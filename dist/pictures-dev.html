@@ -1385,6 +1385,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-title:focus-visible, .ss-note:focus-visible, .ss-sure__ask:focus-visible, .ss-sure__note:focus-visible, .ss-sure__verdict:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 .ss-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
 .ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); text-align: left; }
+/* a change of pace (the December 2026 review, proposal 3.4): a quiet offer under the step's buttons */
+.ss-pace { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--rule); min-width: 0; }
 .ss-go { min-height: 44px; }
 /* the optional quick check-up on Practice: one outlined button and its short note, under the session's box (never a card) */
 .ss-opt { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-3); min-width: 0; }
@@ -16310,6 +16312,15 @@ html { scrollbar-gutter: stable; }
     'ss-stop': 'Stop for now',
     'ss-keep-going': 'Keep going',
     'ss-stopped': 'You stopped for now. Your place is kept for this visit.',
+    // a change of pace inside a session (the December 2026 review, proposal 3.4): offered between practice problems or
+    // after two checks in a row that flag a line; never on "One more on your own"
+    'ss-pace-note': 'Want a change of pace? Spot the slip in another student’s work.',
+    'ss-pace-note-slips': 'Want a short break from this one? Spot the slip in another student’s work, then come back.',
+    'ss-pace-note-which': 'Want a change of pace? Pick the first move for a few equations.',
+    'ss-pace-note-which-slips': 'Want a short break from this one? Pick the first move for a few equations, then come back.',
+    'ss-pace-find': 'Try Find the mistake',
+    'ss-pace-which': 'Try Which move comes first?',
+    'ss-pace-back': 'Back to today’s session',
     'ss-close-title': 'You finished today’s session',
     'ss-close-right': 'You solved one more on your own today.',
     'ss-close-notyet': 'Today’s last problem is a good place to start next time.',
@@ -17871,6 +17882,13 @@ html { scrollbar-gutter: stable; }
     'ss-stop': 'Parar por ahora',
     'ss-keep-going': 'Seguir',
     'ss-stopped': 'Paraste por ahora. Tu lugar se guarda durante esta visita.',
+    'ss-pace-note': '¿Quieres un cambio de ritmo? Encuentra el desliz en el trabajo de otro estudiante.',
+    'ss-pace-note-slips': '¿Quieres un descanso corto de este? Encuentra el desliz en el trabajo de otro estudiante y luego vuelve.',
+    'ss-pace-note-which': '¿Quieres un cambio de ritmo? Elige el primer movimiento de unas ecuaciones.',
+    'ss-pace-note-which-slips': '¿Quieres un descanso corto de este? Elige el primer movimiento de unas ecuaciones y luego vuelve.',
+    'ss-pace-find': 'Probar Encuentra el desliz',
+    'ss-pace-which': 'Probar ¿Qué movimiento va primero?',
+    'ss-pace-back': 'Volver a la sesión de hoy',
     'ss-close-title': 'Terminaste la sesión de hoy',
     'ss-close-right': 'Hoy resolviste uno más por tu cuenta.',
     'ss-close-notyet': 'El último problema de hoy es un buen lugar para empezar la próxima vez.',

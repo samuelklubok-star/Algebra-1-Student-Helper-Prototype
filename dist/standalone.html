@@ -1384,6 +1384,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-title:focus-visible, .ss-note:focus-visible, .ss-sure__ask:focus-visible, .ss-sure__note:focus-visible, .ss-sure__verdict:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 .ss-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
 .ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); text-align: left; }
+/* a change of pace (the December 2026 review, proposal 3.4): a quiet offer under the step's buttons */
+.ss-pace { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--rule); min-width: 0; }
 .ss-go { min-height: 44px; }
 /* the optional quick check-up on Practice: one outlined button and its short note, under the session's box (never a card) */
 .ss-opt { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-3); min-width: 0; }
@@ -16023,6 +16025,13 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-stop': 'Stop for now',
     'ss-keep-going': 'Keep going',
     'ss-stopped': 'You stopped for now. Your place is kept for this visit.',
+    'ss-pace-note': 'Want a change of pace? Spot the slip in another student’s work.',
+    'ss-pace-note-slips': 'Want a short break from this one? Spot the slip in another student’s work, then come back.',
+    'ss-pace-note-which': 'Want a change of pace? Pick the first move for a few equations.',
+    'ss-pace-note-which-slips': 'Want a short break from this one? Pick the first move for a few equations, then come back.',
+    'ss-pace-find': 'Try Find the mistake',
+    'ss-pace-which': 'Try Which move comes first?',
+    'ss-pace-back': 'Back to today’s session',
     'ss-close-title': 'You finished today’s session',
     'ss-close-right': 'You solved one more on your own today.',
     'ss-close-notyet': 'Today’s last problem is a good place to start next time.',
@@ -17523,6 +17532,13 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-stop': 'Parar por ahora',
     'ss-keep-going': 'Seguir',
     'ss-stopped': 'Paraste por ahora. Tu lugar se guarda durante esta visita.',
+    'ss-pace-note': '¿Quieres un cambio de ritmo? Encuentra el desliz en el trabajo de otro estudiante.',
+    'ss-pace-note-slips': '¿Quieres un descanso corto de este? Encuentra el desliz en el trabajo de otro estudiante y luego vuelve.',
+    'ss-pace-note-which': '¿Quieres un cambio de ritmo? Elige el primer movimiento de unas ecuaciones.',
+    'ss-pace-note-which-slips': '¿Quieres un descanso corto de este? Elige el primer movimiento de unas ecuaciones y luego vuelve.',
+    'ss-pace-find': 'Probar Encuentra el desliz',
+    'ss-pace-which': 'Probar ¿Qué movimiento va primero?',
+    'ss-pace-back': 'Volver a la sesión de hoy',
     'ss-close-title': 'Terminaste la sesión de hoy',
     'ss-close-right': 'Hoy resolviste uno más por tu cuenta.',
     'ss-close-notyet': 'El último problema de hoy es un buen lugar para empezar la próxima vez.',
@@ -33251,6 +33267,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto) ssOutside();
+    if (!opts.auto && !opts.byModel) ssSlipCount(r);
     var celeDone = !opts.auto && r.ok ? celeCollect(function () { progressCheck(r, opts); }) : [];
     if (!opts.auto && !opts.byModel && r.ok && r.state === 'complete' && !clWaits(r) && !inWaits(r)) celebrateSolve(r, celeDone);
     else if (celeDone.length && !opts.byModel) celebrateSkills(celeDone);
@@ -37886,7 +37903,7 @@ StepCheckBoot.add("app.js", (function () {
   function whichAvoid() {
     var ids = Object.keys(state.session.finished).filter(function (k) { return !!practice(k); });
     (WMC.mixedSkills || []).forEach(function (id) { var r = tree.prog.skills[id]; if (r) ids = ids.concat(r.clean, r.helped); });
-    return ids;
+    return ids.concat(Object.keys(ssPlanKeys()));
   }
   function whichStart() {
     var out = whichSend({ type: 'start', avoid: whichAvoid() });
@@ -38065,7 +38082,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var FM = window.StepCheckFind, FMC = NXC.find || null;
-  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null };
+  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false };
   function findReady() { return !!(FM && FMC && NX && progReady()); }
   function fmOpts(extra) {
     var o = { es: (T.es && T.es.mistakes) || null };
@@ -38106,7 +38123,7 @@ StepCheckBoot.add("app.js", (function () {
     Object.keys(state.session.finished).forEach(function (k) { if (practice(k)) ex[k] = true; });
     return ex;
   }
-  function fmClear() { FMS.st = null; FMS.row = -1; FMS.words = ''; FMS.fix = null; FMS.typed = ''; FMS.hint = null; FMS.xp = 0; FMS.note = null; FMS.engine = ''; FMS.P = null; }
+  function fmClear() { FMS.st = null; FMS.row = -1; FMS.words = ''; FMS.fix = null; FMS.typed = ''; FMS.hint = null; FMS.xp = 0; FMS.note = null; FMS.engine = ''; FMS.P = null; FMS.pace = false; }
   function fmEnd(stopped) {
     if (FMS.st && stopped && FMS.st.phase !== 'done' && FMS.st.phase !== 'after') fmSend({ type: 'stop' });
     fmClear();
@@ -38116,12 +38133,14 @@ StepCheckBoot.add("app.js", (function () {
     fmEnd(true);
     if (!FMS.seed) FMS.seed = Math.floor(Math.random() * 2147483646) + 1;
     var it = null, seed = FMS.seed + '|' + FMS.n, skip = fmSolved();
-    Object.keys(FMS.seen).forEach(function (k) { skip[k] = true; });
-    try { it = FM.pick(skill, seed, fmOpts({ exclude: skip })) || FM.pick(skill, seed, fmOpts({ exclude: FMS.seen })) || FM.pick(skill, seed, fmOpts()); } catch (e) { it = null; }
+    var plan = ssPlanKeys(), seen = {}, fresh = fmSolved();
+    Object.keys(FMS.seen).forEach(function (k) { skip[k] = true; seen[k] = true; });
+    Object.keys(plan).forEach(function (k) { skip[k] = true; seen[k] = true; fresh[k] = true; });
+    try { it = FM.pick(skill, seed, fmOpts({ exclude: skip })) || FM.pick(skill, seed, fmOpts({ exclude: seen })) || FM.pick(skill, seed, fmOpts({ exclude: plan })); } catch (e) { it = null; }
     if (!it) return false;
     FMS.n++;
     FMS.seen[it.id] = true;
-    FMS.st = FM.init(it, { seed: seed, exclude: fmSolved(), again: Object.prototype.hasOwnProperty.call(FMS.played, it.id) });
+    FMS.st = FM.init(it, { seed: seed, exclude: fresh, again: Object.prototype.hasOwnProperty.call(FMS.played, it.id) });
     return !!FMS.st;
   }
   function fmSend(ev) {
@@ -38161,12 +38180,13 @@ StepCheckBoot.add("app.js", (function () {
     resetWork(['']);
     renderAll();
   }
-  function findGo(skill) {
+  function findGo(skill, pace) {
     if (!findReady() || ssHides('find')) return;
     showView('practice');
     ssLeft();
     if (state.topic !== 'find') selectTopic('find');
     var started = findStart(skill);
+    if (started && pace) FMS.pace = true;
     renderAll();
     $('pick-title').scrollIntoView({ block: 'start' });
     var go = $(started ? 'find-title' : 'find-list-title');
@@ -38234,6 +38254,11 @@ StepCheckBoot.add("app.js", (function () {
   function fmBack(stopped) {
     fmEnd(!!stopped);
     fmRender('#find-list-title');
+  }
+  function fmPaceOn() { var v = ssView(); return !!(FMS.pace && v && v.paused); }
+  function fmPaceBack(stopped) {
+    fmEnd(!!stopped);
+    if (ssView() && ssView().canKeepGoing) ssKeepGoing(); else fmRender('#find-list-title');
   }
   function fmCountSolve() {
     var rec = FMS.st ? FM.record(FMS.st) : null;
@@ -38325,7 +38350,9 @@ StepCheckBoot.add("app.js", (function () {
     box.appendChild(ol);
     var m = FMS.note || v.message, words = m ? fmWords(m) : '';
     var msg = words && (over || fmSafe(v, words)) ? h('p', { class: 'find-msg' + (FM_GOOD[m.key] ? ' is-yes' : ''), id: 'find-msg', 'data-key': m.key, text: words }) : null;
-    var stop = h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', onclick: function () { fmBack(true); } }, t('find-stop-btn'));
+    var pace = fmPaceOn();
+    var stop = pace ? h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', 'data-pace': 'true', onclick: function () { fmPaceBack(true); } }, t('ss-pace-back'))
+      : h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', onclick: function () { fmBack(true); } }, t('find-stop-btn'));
     if (v.phase === 'spot') {
       if (msg) box.appendChild(msg);
       box.appendChild(h('div', { class: 'coach-actions find-actions' }, stop));
@@ -38391,7 +38418,9 @@ StepCheckBoot.add("app.js", (function () {
       h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine)),
         mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
     fmPicture(box, v, X);
-    if (v.fresh && practice(v.fresh.id)) {
+    if (pace) {
+      box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pace-back', onclick: function () { fmPaceBack(false); } }, t('ss-pace-back'))));
+    } else if (v.fresh && practice(v.fresh.id)) {
       box.appendChild(h('p', { class: 'find-next', id: 'find-next-note', text: t('find-next') }));
       box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-next', onclick: fmNext }, t('find-next-btn')),
         h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-back', onclick: function () { fmBack(false); } }, t('find-back-btn'))));
@@ -38816,7 +38845,8 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var SS = window.StepCheckSession, SSC = NXC.session || null;
-  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1, engine: null };
+  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1, engine: null,
+    pace: null, slips: {}, paceKeep: null, paceFind: {} };
   function ssReady() { return !!(SS && SSC && progReady() && gameReady()); }
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
   function ssBankTopic() { return bankTopic() && state.topic !== 'regents'; }
@@ -38898,6 +38928,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!plan.ok) { SSN.rvQs = null; ssRender(); return; }
     SSN.st = SS.init(plan);
     SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false;
+    SSN.pace = null; SSN.slips = {}; SSN.paceKeep = null; SSN.paceFind = {};
     var Q = gameQuest();
     if (!Q.done && !Q.solved && Q.skill !== tg) Q.skill = tg;
     if (tree.view !== 'practice') showView('practice');
@@ -38995,7 +39026,7 @@ StepCheckBoot.add("app.js", (function () {
     return r.effects;
   }
   function ssEffect(e, A) {
-    if (e.type === 'resumed') A.resumed = true;
+    if (e.type === 'resumed') { A.resumed = true; FMS.pace = false; }
     else if (e.type === 'review') { A.all = true; A.review = e.count; }
     else if (e.type === 'example') {
       var plan = SSN.st.plan, keys = plan.practice.concat(plan.mixed).map(function (x) { return x.key; }).concat(plan.exit ? [plan.exit.key] : []);
@@ -39046,7 +39077,15 @@ StepCheckBoot.add("app.js", (function () {
       ssOpen(p, kept || ['']);
       return;
     }
-    if (A.resumed && ssBankTopic() && state.problemId === e.key) return;
+    if (A.resumed && ssBankTopic() && state.problemId === e.key) { SSN.paceKeep = null; return; }
+    var pk = SSN.paceKeep;
+    SSN.paceKeep = null;
+    if (A.resumed && pk && pk.key === e.key) {
+      state.attempt = pk.attempt;
+      ssOpen(p, pk.lines);
+      if (pk.given) state.prefilled = { 0: true };
+      return;
+    }
     var fl = e.finish ? SS.finishLine(p, S.check) : null;
     if (fl && fl.ok) {
       ssOpen(p, [fl.line, '']);
@@ -39166,6 +39205,56 @@ StepCheckBoot.add("app.js", (function () {
     if (v.canNext && isProblem) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
     if (v.canStop) acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause'));
     head.appendChild(acts);
+    var O = ssPaceOffer();
+    if (O) {
+      var note = 'ss-pace-note' + (O.kind === 'which' ? '-which' : '') + (O.why === 'slips' ? '-slips' : '');
+      var go = ssBtn('ss-pace-go', 'btn--ghost', t(O.kind === 'which' ? 'ss-pace-which' : 'ss-pace-find'), ssPaceGo, 'swap');
+      go.setAttribute('aria-describedby', 'ss-pace-note');
+      head.appendChild(h('div', { class: 'ss-pace', id: 'ss-pace', 'data-kind': O.kind, 'data-why': O.why },
+        h('p', { class: 'ss-note ss-pace__note', id: 'ss-pace-note', text: t(note) }), h('div', { class: 'ss-acts' }, go)));
+    }
+  }
+  function ssPlanKeys() {
+    var m = {}, plan = SSN.st ? SSN.st.plan : null;
+    if (!plan) return m;
+    plan.practice.concat(plan.mixed).forEach(function (x) { m[x.key] = true; });
+    if (plan.exit) m[plan.exit.key] = true;
+    return m;
+  }
+  function ssPaceFind(skill) {
+    if (!findReady() || !fmOffered(skill) || !fmHas(skill)) return false;
+    if (!Object.prototype.hasOwnProperty.call(SSN.paceFind, skill)) {
+      var it = null;
+      try { it = FM.pick(skill, 'pace', fmOpts({ exclude: ssPlanKeys() })); } catch (e) { it = null; }
+      SSN.paceFind[skill] = !!it;
+    }
+    return SSN.paceFind[skill];
+  }
+  function ssPaceOffer() {
+    var v = ssView();
+    if (!v || v.phase !== 'running' || (v.step !== 'practice' && v.step !== 'mixed') || !v.problem || !ssOnSheet() || SSN.pace || ssHides('find')) return null;
+    var why = null;
+    if (v.problem.finished) { if (SSN.st.problems.slice(v.n).some(function (x) { return x.status === 'todo'; })) why = 'between'; }
+    else if ((SSN.slips[v.problem.key] || 0) >= 2) why = 'slips';
+    if (!why) return null;
+    var tg = SSN.st.plan.target;
+    if (ssPaceFind(tg)) return { kind: 'find', why: why, skill: tg };
+    if (whichUnlocked() && (WMC.mixedSkills || []).indexOf(tg) >= 0) return { kind: 'which', why: why, skill: tg };
+    return null;
+  }
+  function ssSlipCount(r) {
+    var v = ssView();
+    if (!v || v.phase !== 'running' || !v.problem || v.step === 'exit' || !ssOnSheet() || !r || !r.ok) return;
+    var k = v.problem.key, was = SSN.slips[k] || 0;
+    SSN.slips[k] = r.firstWrong >= 0 ? was + 1 : 0;
+    if ((was >= 2) !== (SSN.slips[k] >= 2)) ssRender();
+  }
+  function ssPaceGo() {
+    var O = ssPaceOffer(), v = ssView();
+    if (!O) return;
+    SSN.pace = { kind: O.kind, why: O.why };
+    SSN.paceKeep = v.problem.finished ? null : { key: v.problem.key, lines: state.lines.slice(), attempt: state.attempt, given: !!SSN.given[v.problem.key] && !!state.prefilled[0] };
+    if (O.kind === 'find') findGo(O.skill, true); else whichOpen();
   }
   function ssRenderSure(v) {
     var el = $('ss-sure'), skip = $('ss-exit-skip');
