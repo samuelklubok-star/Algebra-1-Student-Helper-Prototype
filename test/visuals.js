@@ -797,6 +797,104 @@ const walkShapes = (list) => (list || []).reduce((out, x) => out.concat([x], wal
   ok(PC.visuals.dataPlots && PC.visuals.dataPlots.maxValues > 0 && PC.visuals.dataPlots.histogram.maxBins > 0, 'the data plots\' limits are in src/pictures-config.js');
 }
 
+// ---------------------------------------------------------------------------- worked examples' own pictures (feel review 2.4)
+// exampleModels puts the area model first for a line with parentheses and the tape first for ax + b = c; plotExample
+// draws a plotting example's own last line on a grid, with "right / left" and "up / down" arrows from (0, 0), and never
+// a point that line does not name. Every worked example of every skill: the picture the card would draw is a picture
+// of the example's own problem, and its words are short, kind and in both languages.
+let exPics = 0, exArea = 0, exTape = 0, exPlot = 0;
+{
+  const EXM = require('../src/examples.js');
+  ok(JSON.stringify(V.exampleModels('2(3x − 4) = 10', ['balance', 'area'])) === '["area","balance"]', 'exampleModels: a line with parentheses tries the area model before the balance');
+  ok(JSON.stringify(V.exampleModels('5x − 7 = 18', ['balance', 'tape'])) === '["tape","balance"]', 'exampleModels: ax + b = c tries the tape first');
+  ok(JSON.stringify(V.exampleModels('3(x + 2)', [])) === '["area"]', 'exampleModels: a skill with no picture of its own still gets the area model for a product with parentheses');
+  ok(JSON.stringify(V.exampleModels('3x + 5x + 4 = 20', ['balance', 'termGroups'])) === '["balance","termGroups"]', 'exampleModels: any other line keeps the skill\'s own order');
+  ok(JSON.stringify(V.exampleModels('0 = 3x − 15', [])) === '[]', 'exampleModels: no tape when the side alone is 0 or less');
+  ok(JSON.stringify(V.exampleModels('x^2 + 5x + 6', ['area'])) === '["area"]', 'exampleModels: a trinomial keeps its own area model, listed once');
+  const one = V.plotExample({ line: '(2, −6)', problem: 'Plot the point that is 2 units to the right of the origin and 6 units down.' }, {});
+  ok(one.ok && one.model === 'plotExample' && JSON.stringify(one.points) === '[{"x":2,"y":-6}]', 'plotExample: one point, as written');
+  ['en', 'es'].forEach((lang) => {
+    const w = V.words(one, say(lang));
+    ok(lang === 'en' ? /right 2/.test(w) && /down 6/.test(w) : /2 a la derecha/.test(w) && /Baja 6/.test(w), `plotExample (${lang}): the words say the moves: "${w}"`);
+    const svg = V.draw(one, fakeDoc(), say(lang)), labels = [];
+    (function walk(e) { if (e.tagName === 'text') labels.push(e.textContent); (e.children || []).forEach(walk); })(svg);
+    ok(svg.getAttribute('role') === 'img' && svg.getAttribute('aria-label') === w, `plotExample (${lang}): an <svg role="img"> with its words`);
+    ok(labels.includes(lang === 'en' ? 'right 2' : 'derecha 2') && labels.includes(lang === 'en' ? 'down 6' : 'abajo 6') && labels.includes('(2, −6)'), `plotExample (${lang}): the arrows' labels and the point drawn (${labels.join(' | ')})`);
+  });
+  const three = V.plotExample({ line: '(−1, 1), (0, 0), (1, −1)', problem: 'Plot the points of y = −x for x = −1, 0 and 1.' }, {});
+  ok(three.ok && three.points.length === 3 && V.words(three, say('en')).includes(say('en')('vz-plot-origin')), 'plotExample: three points, (0, 0) said to be where the axes cross');
+  ok(!V.plotExample({ line: '(3, −4)', problem: 'The point (−4, 3) moves 7 units to the right and 7 units down. Where does it land?' }, {}).ok, 'plotExample: a point that moves (its start named in the problem) is refused');
+  ok(!V.plotExample({ line: '(1, 1), (2, 2), (3, 3), (4, 4)', problem: 'Plot' }, {}).ok, 'plotExample: more points than the limit are refused');
+  ok(!V.plotExample({ line: '(1.5, 2)', problem: 'Plot' }, {}).ok && !V.plotExample({ line: '(12, 2)', problem: 'Plot' }, {}).ok, 'plotExample: a point off the whole numbers or past the limit is refused');
+  ok(!V.plotExample({ line: 'y = 2x', problem: 'Plot' }, {}).ok, 'plotExample: a line with no point is refused');
+  ok(!V.plotExample({ line: '(1, 2)', problem: 'Plot' }, { width: 100 }).ok, 'plotExample: a panel too narrow is refused');
+  // square cells: the same step across and up
+  {
+    const xs = three.shapes.filter((s) => s.type === 'line' && /vz-(gridline|axis)/.test(s.cls));
+    const vx = xs.filter((s) => s.x1 === s.x2).map((s) => s.x1).sort((a, b) => a - b), hy = xs.filter((s) => s.y1 === s.y2).map((s) => s.y1).sort((a, b) => a - b);
+    ok(Math.abs((vx[1] - vx[0]) - (hy[1] - hy[0])) < 0.05, 'plotExample: square cells');
+  }
+  ok(PC.visuals.plotExample && PC.visuals.plotExample.maxPoints > 0 && PC.visuals.plotExample.cell > 0, 'the plotting example\'s limits are in src/pictures-config.js');
+  // every point up to the limit, at a phone's width and the widest: each label's middle with room on both sides, the grid
+  // no taller than the limit
+  {
+    let bad = [];
+    const C = PC.visuals.plotExample;
+    for (let x = -C.maxCoord; x <= C.maxCoord; x++) for (let y = -C.maxCoord; y <= C.maxCoord; y++) [288, 520].forEach((w) => {
+      const sc = V.plotExample({ line: '(' + x + ', ' + y + ')', problem: 'Plot' }, { width: w });
+      if (!sc.ok) { bad.push(x + ',' + y + ' refused'); return; }
+      sc.shapes.filter((s) => s.type === 'text').forEach((s) => { if (s.x - 24 < 0 || s.x + 24 > sc.width || s.y < 0 || s.y > sc.height) bad.push(x + ',' + y + '@' + w + ': ' + s.text + ' at ' + s.x + ',' + s.y); });
+      if (sc.height > C.maxHeight + 2 * 8 + 1) bad.push(x + ',' + y + '@' + w + ': ' + sc.height + ' tall');
+    });
+    ok(bad.length === 0, 'plotExample: every point up to the limit draws with its labels inside the picture (' + bad.slice(0, 5).join(' | ') + ')');
+  }
+  // every worked example (hand-written and pool) of every skill, as the card picks its picture
+  EXM.skillsWithExamples().forEach((skill) => {
+    const own = (MAP.skills[skill] && MAP.skills[skill].visuals) || [];
+    EXM.forSkill(skill).forEach((ex) => {
+      const Pq = S.analyzeProblem(ex.problem), from = (Pq.ok && Pq.body) || ex.problem, steps = ex.steps || [], last = steps[steps.length - 1];
+      let sc = null;
+      if (Pq.ok && Pq.kind === 'graph' && last && typeof last === 'object' && last.move === 'plot') {
+        sc = V.plotExample({ line: String(last.line), problem: ex.problem }, {});
+        if (sc.ok) {
+          exPlot++;
+          const want = (String(last.line).replace(/−/g, '-').match(/\(\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*\)/g) || []).map((p) => p.replace(/\s+/g, ''));
+          ok(sc.points.every((p) => want.includes(('(' + p.x + ',' + p.y + ')'))), `${skill} "${ex.problem}": the grid draws only the points its last line names`);
+        } else sc = null;
+      }
+      if (!sc) {
+        const models = V.exampleModels(from, own).filter((m) => V.models.includes(m));
+        for (const m of models) { const s = V.scene({ model: m, line: from, problem: Pq.ok ? Pq : null }, {}); if (s.ok) { sc = s; break; } }
+        if (sc && sc.model === 'area' && /\(/.test(from)) exArea++;
+        if (sc && sc.model === 'tape') exTape++;
+        if (/\d\s*\(/.test(from) && !/\)\s*\(/.test(from) && V.exampleModels(from, []).includes('area')) ok(!sc || sc.model === 'area', `${skill} "${ex.problem}": a line with parentheses draws an area model, not a ${sc && sc.model}`);
+      }
+      if (!sc) return;
+      exPics++;
+      ['en', 'es'].forEach((lang) => {
+        V.texts(sc, say(lang)).forEach((w) => ok(!/\{\w+\}/.test(w) && !/\b(wrong|incorrect|failed|incorrecto)\b/i.test(w), `${skill} "${ex.problem}" (${lang}): "${w}" is filled in and kind`));
+      });
+    });
+  });
+  ok(exArea >= 5 && exTape >= 5 && exPlot >= 2, `worked examples: area models ${exArea}, tapes ${exTape}, plotting grids ${exPlot}`);
+  // the review's two examples: "Solve 2(3x − 4) = 10" (lin-distribute) is an area model now, plotting points draws a grid
+  const dist = EXM.forSkill('lin-distribute').find((e) => /2\(3x − 4\)/.test(e.problem));
+  const dsc = V.first(V.exampleModels(S.analyzeProblem(dist.problem).body, MAP.skills['lin-distribute'].visuals), S.analyzeProblem(dist.problem).body, {});
+  ok(dsc && dsc.model === 'area' && dsc.part === '2(3x − 4)', 'lin-distribute\'s typical example "Solve 2(3x − 4) = 10": an area model of 2(3x − 4), not a balance holding one block');
+  // the session's Learn step checks the example's picture against every problem of the session: the words of a plotting
+  // example with no (0, 0) of its own name no point but the example's, so they pass the leak guard next to every
+  // plotting problem of the bank (a point's words say "where the two axes cross", never "(0, 0)", a point of many answers)
+  {
+    const plotProblems = D.problems.filter((p) => (p.skills || [])[0] === 'found-plot-points').map((p) => S.analyzeProblem(p.target || p.text)).filter((P) => P.ok);
+    ['en', 'es'].forEach((lang) => {
+      const words = V.leakTexts(one, say(lang)), hits = [];
+      plotProblems.forEach((P) => words.forEach((w) => { if (S.leakCheck(String(w), P)) hits.push(P.body + ': ' + w); }));
+      ok(plotProblems.length >= 5 && hits.length === 0 && !words.some((w) => /\(0, 0\)/.test(w)), `plotExample (${lang}): "(2, −6)" passes the leak guard next to every plotting problem of the bank (${hits.slice(0, 3).join(' | ')})`);
+    });
+  }
+  console.log(`  worked examples (feel review 2.4): ${exPics} examples draw a picture of their own numbers (area ${exArea}, tape ${exTape}, plotting grid ${exPlot})`);
+}
+
 fails.slice(0, 60).forEach((f) => console.log('FAIL visuals: ' + f));
 console.log(`  data plots (Part 4, item 13): ${dataPlots} bank problems that name a plot, each through the leak guard in both languages`);
 console.log(`Visual hints: 7 renderers and the grid, ${drawn} bank lines drawn (${Object.keys(byModel).map((k) => k + ' ' + byModel[k]).join(', ')}), ${planPics} of ${planned} "What's next?" level-3 picks drawn, ${leakChecks} words through the leak guard in English and Spanish; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);

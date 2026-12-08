@@ -59,7 +59,10 @@
     'vz-contrast-same-pan', 'vz-contrast-both-pans', 'vz-contrast-one-pan', 'vz-contrast-grouped', 'vz-contrast-removed', 'vz-contrast-up-left', 'vz-contrast-up-right',
     'vz-cap-contrast',
     // data plots (Part 4, item 13)
-    'vz-hist', 'vz-hist-bar', 'vz-box', 'vz-box-values', 'vz-scatter', 'vz-scatter-points', 'vz-cap-dot', 'vz-cap-histogram', 'vz-cap-box', 'vz-cap-scatter'
+    'vz-hist', 'vz-hist-bar', 'vz-box', 'vz-box-values', 'vz-scatter', 'vz-scatter-points', 'vz-cap-dot', 'vz-cap-histogram', 'vz-cap-box', 'vz-cap-scatter',
+    // a worked example's points on a grid (feel review 2.4)
+    'vz-plot', 'vz-plot-point', 'vz-plot-origin', 'vz-plot-go-right', 'vz-plot-go-left', 'vz-plot-go-up', 'vz-plot-go-down',
+    'vz-plot-lab-right', 'vz-plot-lab-left', 'vz-plot-lab-up', 'vz-plot-lab-down'
   ].concat(GRID_TEXT_KEYS);
   var WHY = { 'too-many': 'vz-why-too-many', 'too-narrow': 'vz-why-narrow', 'not-linear': 'vz-why-not-linear', 'negative-copies': 'vz-why-negative-copies', 'fraction': 'vz-why-fraction' };
   var FONT = 15, PAD = 8;
@@ -85,7 +88,8 @@
       tableGraph: { maxPoints: 6, rows: 4, minSpan: 4 },
       parabola: { samples: 48, span: 3 },
       dataPlot: { maxValues: 40, maxTicks: 25 },
-      contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16, examples: {} }
+      contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16, examples: {} },
+      plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 }
     },
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
@@ -1541,6 +1545,68 @@
     return out;
   }
 
+  // ------------------------------------------------------------------ worked examples (feel review 2.4)
+  // A worked example's picture draws the example's own numbers, never the student's line (the example is already worked
+  // out on its card, and the page runs the picture's words through the leak guard against the student's problems).
+  // exampleModels(line, models): the models to try, in order, for an example's problem line. A product with parentheses
+  // (k(a + b), (a + b)(c + d), (a + b)²) is an area model first, ax + b = c with a and c above 0 a tape first, then the
+  // skill's own models (pictures.js names such as tiles pass through for the page to draw).
+  function exampleModels(lineText, models) {
+    var out = [], A = null, Tp = null;
+    try { A = areaParse(lineText); } catch (e) { A = null; }
+    if (A && A.kind !== 'factor') out.push('area');
+    else {
+      try { Tp = tapeParse(lineText); } catch (e2) { Tp = null; }
+      if (Tp && !Tp.why && Tp.c > 0) out.push('tape');
+    }
+    (models || []).forEach(function (m) { if (typeof m === 'string' && out.indexOf(m) < 0) out.push(m); });
+    return out;
+  }
+  // plotExample({ line, problem }): the points of a plotting example's last line (the card already shows them) on a grid
+  // with square cells, each reached from (0, 0) by an arrow across ("right 2") and an arrow up or down ("down 6"). A
+  // problem that names a point of its own (a point that moves) is refused: its arrows would start somewhere else.
+  function plotExample(vis, opts) {
+    var cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.plotExample;
+    if (W < cfg.minWidth) return refuse('plotExample', 'too-narrow');
+    if (!vis || typeof vis.line !== 'string') return refuse('plotExample', 'shape');
+    if (pointsIn(vis.problem || '').length) return refuse('plotExample', 'shape');
+    var pts = pointsIn(vis.line), seen = {};
+    if (!pts.length) return refuse('plotExample', 'shape');
+    pts = pts.filter(function (p) { var k = p.x + ',' + p.y; if (seen[k]) return false; seen[k] = true; return true; });
+    if (pts.length > C.maxPoints) return refuse('plotExample', 'too-many');
+    for (var i = 0; i < pts.length; i++) {
+      if (Math.round(pts[i].x) !== pts[i].x || Math.round(pts[i].y) !== pts[i].y || Math.abs(pts[i].x) > C.maxCoord || Math.abs(pts[i].y) > C.maxCoord) return refuse('plotExample', 'shape');
+    }
+    var xr = rangeAround(pts.map(function (p) { return p.x; }), C.minSpan), yr = rangeAround(pts.map(function (p) { return p.y; }), C.minSpan);
+    var cell = Math.min(C.cell, (W - 2 * PAD) / (xr[1] - xr[0]), C.maxHeight / (yr[1] - yr[0])), gw = cell * (xr[1] - xr[0]), gh = cell * (yr[1] - yr[0]);
+    var x0 = PAD + Math.max(0, (W - 2 * PAD - gw) / 2), y0 = PAD, g = grid(x0, y0, gw, gh, xr, yr), shapes = [], txt = [{ key: 'vz-plot' }];
+    axes(shapes, g, x0, y0, gw, gh, xr, yr);
+    pts.forEach(function (p) {
+      if (p.x === 0 && p.y === 0) { txt.push({ key: 'vz-plot-origin' }); return; }
+      txt.push({ key: 'vz-plot-point', params: { x: p.xs, y: p.ys } });
+      if (p.x !== 0) {
+        shapes = shapes.concat(arrow(g.X(0), g.Y(0), g.X(p.x), g.Y(0), 'vz-step'));
+        // the label on the side of the axis away from the move up or down
+        shapes.push(text(g.X(p.x / 2), g.Y(0) + (p.y > 0 ? 12 : -10), String(Math.abs(p.x)), 'vz-step__label', { key: p.x > 0 ? 'vz-plot-lab-right' : 'vz-plot-lab-left' }));
+        txt.push({ key: p.x > 0 ? 'vz-plot-go-right' : 'vz-plot-go-left', params: { n: String(Math.abs(p.x)) } });
+      }
+      if (p.y !== 0) {
+        shapes = shapes.concat(arrow(g.X(p.x), g.Y(0), g.X(p.x), g.Y(p.y), 'vz-step'));
+        // beside the arrow, away from the y axis (the other side when the panel ends there); about 32 px each way of its middle
+        var vx = g.X(p.x) + (p.x < 0 ? -38 : 38);
+        if (vx + 32 > W - PAD || vx - 32 < PAD) vx = g.X(p.x) + (p.x < 0 ? 38 : -38);
+        shapes.push(text(vx, g.Y(p.y / 2), String(Math.abs(p.y)), 'vz-step__label', { key: p.y > 0 ? 'vz-plot-lab-up' : 'vz-plot-lab-down' }));
+        txt.push({ key: p.y > 0 ? 'vz-plot-go-up' : 'vz-plot-go-down', params: { n: String(Math.abs(p.y)) } });
+      }
+    });
+    pts.forEach(function (p) {
+      shapes.push(circle(g.X(p.x), g.Y(p.y), 4.5, 'vz-point', { label: '(' + p.xs + ', ' + p.ys + ')' }));
+      // each point's own label past its arrow; (0, 0) only a dot where the axes cross (its words say so), clear of the labels
+      if (p.x !== 0 || p.y !== 0) shapes.push(text(g.X(p.x), g.Y(p.y) + (p.y < 0 ? 14 : -12), '(' + p.xs + ', ' + p.ys + ')', 'vz-point__label'));
+    });
+    return { ok: true, model: 'plotExample', width: W, height: y0 + gh + PAD, shapes: shapes, text: txt, labels: [], points: pts.map(function (p) { return { x: p.x, y: p.y }; }) };
+  }
+
   // ------------------------------------------------------------------ scene, texts, draw
   var SCENES = { balance: balance, area: area, tape: tape, machine: machine, tableGraph: tableGraph, parabola: parabola, dataPlot: dataPlot, contrast: contrast };
   function scene(vis, opts) {
@@ -1665,6 +1731,8 @@
     contrastChanged: contrastChanged,
     captionKey: function (model) { return 'vz-cap-' + model; },
     dataScene: dataScene,   // Part 4, item 13: the plot a data problem names
+    exampleModels: exampleModels,   // feel review 2.4: a worked example's own picture
+    plotExample: plotExample,
 
     config: function (opts) { return configOf(opts); },
     // the grid on the page (extension 6, Part 4)

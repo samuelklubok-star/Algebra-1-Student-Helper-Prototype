@@ -12221,6 +12221,149 @@ async function feelGridChecks(browser) {
 // open (320 px default and large, 360 px extra large; the panel itself fits at 320 px extra large). A picture on screen
 // is drawn bigger when the text size goes up. Every placeholder is 4.5:1 on its box in light and dark (and on a focused
 // work line in every accent). E2E_ONLY=look-display runs these checks alone.
+// ---------------------------------------------------------------------------- feel review 2.4
+// A worked example draws its own numbers: "See an example" on a distributing slip shows an area model of the example's
+// k(a + b) (not a balance holding one block), a plotting problem's example shows its points on a grid with "right" /
+// "up" arrows from (0, 0), a two-step equation's example a tape. By keyboard, in Spanish at 320 px, dark and forced
+// colors; the picture never holds the student's own line or answer; nothing stored or sent. E2E_ONLY=feel-2-4.
+async function feel24Checks(browser) {
+  const STR = require('../src/strings.js');
+  const outside = (page, sent) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const exPic = (page) => page.evaluate(() => {
+    const card = document.querySelector('#feedback-body .exm .exm-card'), svg = card && card.querySelector('.next-pic svg');
+    return { card: !!card, problem: card ? (card.querySelector('.ex-problem') || {}).textContent : null, model: svg ? svg.getAttribute('data-model') : null, role: svg ? svg.getAttribute('role') : null,
+      label: svg ? svg.getAttribute('aria-label') : '', texts: svg ? Array.from(svg.querySelectorAll('text')).map((t) => t.textContent) : [],
+      focus: document.activeElement ? document.activeElement.getAttribute('data-fk') : null, wide: document.scrollingElement.scrollWidth > window.innerWidth,
+      fits: svg ? svg.getBoundingClientRect().right <= document.documentElement.clientWidth + 1 || !!svg.closest('.next-pic') : true };
+  });
+  // the student presses "See an example" by keyboard: the focus on the button, Enter
+  const pressExample = async (page) => {
+    await page.focus('#btn-example');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .exm [data-fk="exm-top"]');
+  };
+  // A. a distributing slip, English, keyboard: the example's own k(a + b) as an area model
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = []; outside(page, sent);
+    await customProblem(page, 'Solve 4(x + 3) = 28');
+    await page.fill('#line-0', '4x + 3 = 28');
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong, #row-0 .mark');
+    await pressExample(page);
+    const v = await exPic(page);
+    ok('feel-2-4: "See an example" on a distributing slip by keyboard: the focus on the example, its picture an area model of the example\'s own numbers (an <svg role="img"> with its words), not a balance',
+      v.card && v.focus === 'exm-top' && v.model === 'area' && v.role === 'img' && /^An area model\./.test(v.label) && v.texts.includes('?'), JSON.stringify(v));
+    const part = /\d\(([^)]*)\)/.exec(v.problem || '');
+    ok('feel-2-4: the area model is the example\'s own k(a + b): its multiplier and terms label the sides', !!part && v.label.includes(part[0].replace(/\s+/g, ' ')) , JSON.stringify({ problem: v.problem, label: v.label }));
+    ok('feel-2-4: the picture never shows the student\'s problem, line or answer (x = 4, 4x + 12)', !/\b4x\s*\+\s*12\b|x\s*=\s*4\b|4\(x \+ 3\)/.test(v.label + ' ' + v.texts.join(' ')), v.label);
+    ok('feel-2-4 (A): nothing sent, nothing stored but the teacher toggle, no page errors', sent.length === 0 && errors.length === 0 && await stored(page), sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  // B. a plotting problem: the example's points on a grid, each with its "right / left" and "up / down" arrows
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = []; outside(page, sent);
+    await customProblem(page, 'Plot the point (4, 2).');
+    await pressExample(page);
+    const v = await exPic(page);
+    ok('feel-2-4: a plotting problem\'s worked example draws its points on a grid with the moves from (0, 0) in words ("Go right", "Go up" or "Go down") and on the arrows',
+      v.card && v.model === 'plotExample' && v.role === 'img' && v.label.startsWith(STR.en['vz-plot']) && /Go (right|left) \d/.test(v.label) && /Go (up|down) \d/.test(v.label) && v.texts.some((t) => /^(right|left) \d$/.test(t)) && v.texts.some((t) => /^(up|down) \d$/.test(t)), JSON.stringify(v));
+    ok('feel-2-4: the grid holds only the example\'s own points, never the student\'s (4, 2)', !/\(4, 2\)/.test(v.label + v.texts.join(' ')) && v.texts.filter((t) => /^\(/.test(t)).every((p) => (v.problem + ' ' + (v.label)).includes(p)), JSON.stringify(v));
+    ok('feel-2-4 (B): nothing sent, nothing stored, no page errors', sent.length === 0 && errors.length === 0 && await stored(page), sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  // C. Spanish at 320 px: the area model's words in Spanish, the page never scrolls sideways
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 720 } });
+    const sent = []; outside(page, sent);
+    await customProblem(page, 'Resuelve 4(x + 3) = 28');
+    await page.fill('#line-0', '4x + 3 = 28');
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong, #row-0 .mark');
+    await pressExample(page);
+    const v = await exPic(page);
+    ok('feel-2-4 (es, 320 px): the area model with its Spanish words, and no sideways page scroll', v.model === 'area' && v.label.startsWith(STR.es['vz-area']) && !v.wide, JSON.stringify(v));
+    await customProblem(page, 'Grafica el punto (4, 2).');
+    await pressExample(page);
+    const w = await exPic(page);
+    ok('feel-2-4 (es, 320 px): the plotting example\'s grid says its moves in Spanish ("Ve … a la derecha", "derecha 1" on the arrow), no sideways page scroll',
+      w.model === 'plotExample' && w.label.startsWith(STR.es['vz-plot']) && /Ve \d a la (derecha|izquierda)/.test(w.label) && w.texts.some((t) => /^(derecha|izquierda) \d$/.test(t)) && !w.wide, JSON.stringify(w));
+    ok('feel-2-4 (C): nothing sent, nothing stored, no page errors', sent.length === 0 && errors.length === 0 && await stored(page), sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  // E. "Today's session", Learn step: the example card draws its own picture too (the review's plotting example was
+  // taught with lines of text and no grid), by keyboard, at 320 px in Spanish; nothing stored or sent. The session picks
+  // its example and problems from Math.random, so each run here fixes it to a seed; the seeds are tried in order until
+  // the "(2, −6)" example comes up. The picture is checked against every problem of the session: the y = −x example
+  // names (0, 0), a point of some plotting answers, so next to such a problem its picture is held back (the leak guard).
+  const SCODE = require('../src/savecode.js'), DONE = ['found-integer-add-sub', 'found-integer-mult-div', 'num-accuracy'];
+  const TODAY = (() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+  const seeded = (n) => '(() => { let s = ' + n + '; Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; })();';
+  for (const lang of ['en', 'es']) {
+    const seen = [];
+    let drew = null;
+    for (let seed = 1; seed <= 12 && !drew; seed++) {
+      const { page, ctx, errors } = await newPage(browser, { mode: 'quick', init: seeded(seed), query: lang === 'es' ? '?lang=es' : '', viewport: lang === 'es' ? { width: 320, height: 720 } : undefined });
+      const sent = []; outside(page, sent);
+      // the session's skill is the next on the path; with the open foundations before it done (a save code made today,
+      // so no review is due), that is plotting points, the review's example
+      await page.click('#view-tab-tree');
+      await page.fill('#save-input', SCODE.encode({ day: TODAY, done: DONE, fresh: Object.fromEntries(DONE.map((id) => [id, TODAY])), xp: 0, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+      await page.press('#save-input', 'Enter');
+      await page.waitForSelector('#save-note');
+      await page.click('#view-tab-practice');
+      await page.focus('#ss-start');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.getElementById('ss-box').dataset.mode === 'run');
+      await page.waitForSelector('#ss-learn-go');
+      const v = await page.evaluate(() => {
+        const st = document.getElementById('ss-stage'), card = st.querySelector('.exm-card'), svg = card && card.querySelector('.next-pic svg');
+        return { problem: card ? (card.querySelector('.ex-problem') || {}).textContent : null, model: svg ? svg.getAttribute('data-model') : null, role: svg ? svg.getAttribute('role') : null,
+          label: svg ? svg.getAttribute('aria-label') : '', texts: svg ? Array.from(svg.querySelectorAll('text')).map((t) => t.textContent) : [],
+          lastLine: card ? (Array.from(card.querySelectorAll('.exm-steps li')).pop() || {}).textContent || '' : '', wide: document.scrollingElement.scrollWidth > window.innerWidth };
+      });
+      seen.push(seed + ': ' + v.problem + ' -> ' + (v.model || 'no picture'));
+      ok('feel-2-4 (' + lang + ', seed ' + seed + '): the session\'s Learn step teaches plotting points (the session\'s skill), no sideways page scroll', /\(/.test(v.lastLine) && /(Plot|Ubica)/.test(v.problem || '') && !v.wide, JSON.stringify(v));
+      if (v.model) {
+        const pts = (v.label.match(/\((−?\d+), (−?\d+)\)/g) || []);
+        ok('feel-2-4 (' + lang + ', seed ' + seed + '): the Learn step\'s picture is a grid of the example\'s own points (an <svg role="img"> with its words), each named in the example\'s last line',
+          v.model === 'plotExample' && v.role === 'img' && v.label.startsWith(STR[lang]['vz-plot']) && pts.length > 0 && pts.every((p) => v.lastLine.includes(p)) && v.texts.some((t) => /^(right|left|derecha|izquierda) \d$/.test(t)), JSON.stringify(v));
+        drew = v;
+      }
+      if (/\(2, −6\)/.test(v.lastLine)) ok('feel-2-4 (' + lang + ', seed ' + seed + '): the "(2, −6)" example always gets its grid in the Learn step (its words name no other point)', v.model === 'plotExample', JSON.stringify(v));
+      await page.focus('#ss-learn-go');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => !document.getElementById('ss-learn-go'));
+      ok('feel-2-4 (' + lang + ', seed ' + seed + ', session): nothing sent, nothing stored, no page errors', sent.length === 0 && errors.length === 0 && await stored(page), sent.concat(errors).join(' | '));
+      await ctx.close();
+    }
+    ok('feel-2-4 (' + lang + '): within 12 seeds the session\'s Learn step drew a plotting example on a grid', !!drew, seen.join(' | '));
+  }
+  // D. a two-step equation's example is a tape; dark and forced colors draw the arrows and the points in a visible color
+  for (const mode of [{ dark: true }, { forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, mode);
+    await customProblem(page, 'Solve 3x + 4 = 19');
+    await page.fill('#line-0', '3x = 23');
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong, #row-0 .mark');
+    await pressExample(page);
+    const v = await exPic(page);
+    ok('feel-2-4 (' + Object.keys(mode)[0] + '): a two-step equation\'s worked example is a tape of its own numbers', v.model === 'tape' && /^A tape diagram\./.test(v.label), JSON.stringify(v));
+    await customProblem(page, 'Plot the point (4, 2).');
+    await pressExample(page);
+    const c = await page.evaluate(() => {
+      const svg = document.querySelector('#feedback-body .exm svg[data-model="plotExample"]'), bg = getComputedStyle(document.body).backgroundColor;
+      const st = svg && svg.querySelector('line.vz-step'), pt = svg && svg.querySelector('circle.vz-point');
+      return { step: st ? getComputedStyle(st).stroke : null, point: pt ? getComputedStyle(pt).fill : null, bg };
+    });
+    ok('feel-2-4 (' + Object.keys(mode)[0] + '): the arrows and points are drawn in a color that is not the page background', !!c.step && !!c.point && c.step !== c.bg && c.point !== c.bg && c.step !== 'none', JSON.stringify(c));
+    ok('feel-2-4 (' + Object.keys(mode)[0] + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 async function lookDisplayChecks(browser) {
   const STR = require('../src/strings.js'), LC = require('../src/look-config.js'), PDATA = require('../src/problems.js');
   const DC = LC.display, sol = (id) => PDATA.problems.find((q) => q.id === id).solution;
@@ -12855,6 +12998,7 @@ let browser;
   if (process.env.E2E_ONLY === 'look-display') { await lookDisplayChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-2-3 runs proposal 2.3's checks alone (bigger grid squares and number-line marks on a phone)
   if (process.env.E2E_ONLY === 'feel-2-3') { await feelGridChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'feel-2-4') { await feel24Checks(browser); await finish(); return; }
   // E2E_ONLY=own runs Part B's checks alone ("My own problem" and naming the skills)
   if (process.env.E2E_ONLY === 'own') { await ownChecks(browser); await finish(); return; }
   // E2E_ONLY=used runs the used-skills checks alone ("What you just practiced" lights every skill the problem used)
@@ -15697,9 +15841,9 @@ let browser;
     await page.focus('#btn-example');
     await page.keyboard.press('Enter');
     let v = await xv();
-    ok('s4: Enter opens a typical worked example of the two-step skill (not the student\'s problem), each step with its line, move and why, the balance picture, focus on the panel, "Show a harder one" and Close',
+    ok('s4: Enter opens a typical worked example of the two-step skill (not the student\'s problem), each step with its line, move and why, a tape of the example\'s own 5x − 7 = 18 (feel review 2.4: ax + b = c draws a tape before the balance), focus on the panel, "Show a harder one" and Close',
       v && v.level === 'A typical one' && v.problem === 'Solve 5x − 7 = 18' && v.steps.join('|') === '5x = 25|x = 5' && v.moves.join('|') === 'Move Undo adding or subtracting (on both sides)|Move Undo multiplying or dividing (on both sides)' &&
-      v.whys.join('|') === 'Why 7 was taken away, so add 7 to both sides.|Why Divide both sides by 5.' && v.pic === 1 && v.picLabel === 'A balance scale. On the left pan: 5x, −7. On the right pan: 18. The pans are level.' &&
+      v.whys.join('|') === 'Why 7 was taken away, so add 7 to both sides.|Why Divide both sides by 5.' && v.pic === 1 && /^A tape diagram\./.test(v.picLabel || '') &&
       v.btns.join('|') === 'Show a harder one|Close' && v.focus === 'exm-top' && v.scrollW <= 400, JSON.stringify(v));
     ok('s4: nothing in the example is the student\'s problem or its answer', !/2x \+ 3 = 11|x = 4\b|2x = 8/.test(v.text), v.text);
     await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 's4-example-phone.png') });
@@ -15757,7 +15901,7 @@ let browser;
     await useTyped(ES.page);
     await ES.page.click('#btn-example');
     const es = await ES.page.evaluate(() => { const x = document.querySelector('#feedback-body .exm'); return { btn: document.getElementById('btn-example').textContent, text: x ? x.textContent : null, problem: x && x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null }; });
-    ok('s4, Spanish: the button, the problem (the verb translated), the moves and whys in Spanish', es.btn === 'Ver un ejemplo' && es.problem === 'Resuelve 5x − 7 = 18' && /Uno típico/.test(es.text) && /Movimiento Deshacer una suma o resta/.test(es.text) && /Por qué Se quitó 7, así que suma 7 en los dos lados\./.test(es.text) && /Una balanza\./.test(await ES.page.$eval('#feedback-body .exm svg', (s) => s.getAttribute('aria-label'))), JSON.stringify(es).slice(0, 400));
+    ok('s4, Spanish: the button, the problem (the verb translated), the moves and whys in Spanish', es.btn === 'Ver un ejemplo' && es.problem === 'Resuelve 5x − 7 = 18' && /Uno típico/.test(es.text) && /Movimiento Deshacer una suma o resta/.test(es.text) && /Por qué Se quitó 7, así que suma 7 en los dos lados\./.test(es.text) && /^Un diagrama de cinta\./.test(await ES.page.$eval('#feedback-body .exm svg', (s) => s.getAttribute('aria-label'))), JSON.stringify(es).slice(0, 400));
     ok('s4, Spanish: no page errors', ES.errors.length === 0, ES.errors.join(' | '));
     await ES.ctx.close();
   }

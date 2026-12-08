@@ -3008,7 +3008,12 @@
       'vz-hist': 'A histogram of {n} values in {k} intervals.', 'vz-hist-bar': 'From {a} to {b}: {c} values.',
       'vz-box': 'A box plot: the whiskers reach the smallest and largest values, and the box goes from Q1 to Q3 with a line at the median.',
       'vz-box-values': 'Smallest {min}, Q1 {q1}, median {med}, Q3 {q3}, largest {max}.',
-      'vz-scatter': 'A scatter plot of {n} points.', 'vz-scatter-points': 'The points: {items}.'
+      'vz-scatter': 'A scatter plot of {n} points.', 'vz-scatter-points': 'The points: {items}.',
+      // a worked example's points on a grid (feel review 2.4)
+      'vz-plot': 'A grid with the points of the example.', 'vz-plot-point': 'The point ({x}, {y}): start where the two axes cross.',
+      'vz-plot-origin': 'The point (0, 0) sits where the two axes cross.',
+      'vz-plot-go-right': 'Go right {n}.', 'vz-plot-go-left': 'Go left {n}.', 'vz-plot-go-up': 'Go up {n}.', 'vz-plot-go-down': 'Go down {n}.',
+      'vz-plot-lab-right': 'right', 'vz-plot-lab-left': 'left', 'vz-plot-lab-up': 'up', 'vz-plot-lab-down': 'down'
     });
     put(es, {
       'mt-median-unsorted': 'ordenar los datos', 'mt-mean-median-mixup': 'la media y la mediana',
@@ -3024,7 +3029,11 @@
       'vz-hist': 'Un histograma de {n} valores en {k} intervalos.', 'vz-hist-bar': 'De {a} a {b}: {c} valores.',
       'vz-box': 'Un diagrama de caja: los bigotes llegan al valor más pequeño y al más grande, y la caja va de Q1 a Q3 con una línea en la mediana.',
       'vz-box-values': 'Mínimo {min}, Q1 {q1}, mediana {med}, Q3 {q3}, máximo {max}.',
-      'vz-scatter': 'Un diagrama de dispersión de {n} puntos.', 'vz-scatter-points': 'Los puntos: {items}.'
+      'vz-scatter': 'Un diagrama de dispersión de {n} puntos.', 'vz-scatter-points': 'Los puntos: {items}.',
+      'vz-plot': 'Una cuadrícula con los puntos del ejemplo.', 'vz-plot-point': 'El punto ({x}, {y}): empieza donde se cruzan los dos ejes.',
+      'vz-plot-origin': 'El punto (0, 0) está donde se cruzan los dos ejes.',
+      'vz-plot-go-right': 'Ve {n} a la derecha.', 'vz-plot-go-left': 'Ve {n} a la izquierda.', 'vz-plot-go-up': 'Sube {n}.', 'vz-plot-go-down': 'Baja {n}.',
+      'vz-plot-lab-right': 'derecha', 'vz-plot-lab-left': 'izquierda', 'vz-plot-lab-up': 'arriba', 'vz-plot-lab-down': 'abajo'
     });
     put(es.mistakes, {
       'median-unsorted': ['Tomó el número del medio sin ordenar los datos', '¿La lista está ordenada de menor a mayor? La mediana es el valor del medio de la lista ordenada.', 'Escribe los valores de menor a mayor antes de {n}. Luego busca el del medio.'],

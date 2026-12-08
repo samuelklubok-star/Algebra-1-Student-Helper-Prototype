@@ -257,6 +257,9 @@
       area: { maxCells: 16 },                          // most boxes in an area model (rows × columns)
       tape: { maxCopies: 6 },                          // most boxes of x on the top bar (the coefficient)
       tableGraph: { maxPoints: 6, rows: 4, minSpan: 4 },   // points a line may name; rows of a rule's blank table; the grid's smallest span
+      // feel review 2.4: a plotting worked example's points on a grid (most points, the largest coordinate, the grid's
+      // smallest span, the widest square and the tallest grid in px)
+      plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 },
       parabola: { samples: 48, span: 3 },              // points on the curve; how far past the vertex the sketch reaches
       dataPlot: { maxValues: 40, maxTicks: 25 },       // most values and most tick marks on the dot plot
       // Part 4, item 13: the plot a data problem names (src/visuals.js dataScene): most values; a histogram's most

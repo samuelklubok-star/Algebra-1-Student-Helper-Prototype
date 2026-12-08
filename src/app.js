@@ -1750,19 +1750,32 @@
     var story = ex.story && typeof ex.story === 'object' ? t(ex.story.key, ex.story.params) : (lang === 'es' && ex.storyEs ? ex.storyEs : ex.story);
     if (story) card.appendChild(h('p', { class: 'story' }, h('span', { class: 'ex-tag', text: t('exm-story-tag') }), ' ' + story));
     card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(lang === 'es' && EXM ? EXM.problemIn(ex, 'es') : ex.problem)));
-    if (opts.skill && V && VMAP[opts.skill] && !opts.noPicture) {
+    if (V && !opts.noPicture) {
       try {
-        var models = VMAP[opts.skill].visuals || [], Pq = S.analyzeProblem(ex.problem), from = (Pq.ok && Pq.body) || ex.problem, svg = null;
-        var Pr = state.result && state.result.ok ? state.result.problem : null;
-        // the skill's first picture that draws the example's problem: a section-3 visual, or a V1 picture (tiles, term
-        // groups, number line) through StepCheck.terms; both through the leak guard against the student's problem
+        var Pq = S.analyzeProblem(ex.problem), from = (Pq.ok && Pq.body) || ex.problem, svg = null;
+        var own = opts.skill && VMAP[opts.skill] ? VMAP[opts.skill].visuals || [] : [];
+        // feel review 2.4: the example's own numbers first (parentheses: an area model; ax + b = c: a tape), then the skill's
+        var models = V.exampleModels ? V.exampleModels(from, own) : own;
+        // the student's problems the picture must not give away: the one on the sheet, and the ones a caller names (the
+        // session's problems for its Learn step)
+        var against = [state.result && state.result.ok ? state.result.problem : null].concat(opts.against || []).filter(function (x) { return !!x; });
+        var safe = function (sc) { return against.every(function (Pr) { return vzSafe(sc, Pr); }); };
+        var safeWords = function (w) { return against.every(function (Pr) { return !S.leakCheck(w, Pr); }); };
+        // plotting points: the example's own points on a grid, each reached by "right 2", "down 6" arrows
+        var steps = ex.steps || [], lastSt = steps[steps.length - 1];
+        if (Pq.ok && Pq.kind === 'graph' && lastSt && typeof lastSt === 'object' && lastSt.move === 'plot' && V.plotExample) {
+          var scp = V.plotExample({ line: String(lastSt.line), problem: ex.problem }, { width: PC && PC.width });
+          if (scp.ok && safe(scp)) svg = V.draw(scp, document, t);
+        }
+        // the first of those pictures that draws the example's problem: a section-3 visual, or a V1 picture (tiles, term
+        // groups, number line) through StepCheck.terms; both through the leak guard against the student's problems
         for (var mi = 0; mi < models.length && !svg; mi++) {
           if (V.models.indexOf(models[mi]) >= 0) {
             var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: PC && PC.width });
-            if (sc.ok && vzSafe(sc, Pr)) svg = V.draw(sc, document, t);
+            if (sc.ok && safe(sc)) svg = V.draw(sc, document, t);
           } else if (P && typeof P[models[mi]] === 'function') {
             var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: PC && PC.width }) : null;
-            if (sc1 && sc1.ok && (!Pr || !S.leakCheck(say(sc1.text), Pr))) svg = P.draw(sc1, document, say);
+            if (sc1 && sc1.ok && safeWords(say(sc1.text))) svg = P.draw(sc1, document, say);
           }
         }
         if (svg) card.appendChild(h('div', { class: 'next-pic' }, svg));
@@ -8043,7 +8056,13 @@
     var L = SSN.learn, plan = SSN.st.plan;
     if (!L) return;
     add(stage, raSlot('session', 'speak-example'));   // "Read the example aloud"
-    (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { stage.appendChild(exampleCard(ex, { skill: L.skill })); });
+    // the example's picture is checked against every problem of the session (feel review 2.4), not only the sheet's
+    var against = plan.practice.concat(plan.mixed).concat(plan.exit ? [plan.exit] : []).map(function (x) {
+      var pr = practice(x.key), Pk = null;
+      try { Pk = pr ? S.analyzeProblem(pr.target || pr.text) : null; } catch (e) { Pk = null; }
+      return Pk && Pk.ok ? Pk : null;
+    }).filter(function (x) { return !!x; });
+    (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { stage.appendChild(exampleCard(ex, { skill: L.skill, against: against })); });
     stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next')));
   }
   RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.exm-card'))) : ''; };
