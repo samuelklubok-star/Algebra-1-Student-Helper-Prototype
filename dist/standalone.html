@@ -14929,6 +14929,7 @@ StepCheckBoot.add("strings.js", (function () {
     'dp-text': 'Text size', 'dp-text-default': 'Default', 'dp-text-large': 'Large', 'dp-text-xl': 'Extra large',
     'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.',
     'cele-alone': 'You did every step on your own.',
+    'cele-example': 'You did every step yourself, with a look at an example.',
     'cele-help': 'You got there with some help, and that counts as practice.',
     'cele-given': 'You finished the steps after line 1 on your own.',
     'step1': 'Pick a problem', 'step2': 'Show your work', 'step3': 'Feedback',
@@ -16222,6 +16223,7 @@ StepCheckBoot.add("strings.js", (function () {
     'dp-text': 'Tamaño del texto', 'dp-text-default': 'Normal', 'dp-text-large': 'Grande', 'dp-text-xl': 'Muy grande',
     'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestro apagó el sonido en este dispositivo.',
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
+    'cele-example': 'Hiciste cada paso tú, después de mirar un ejemplo.',
     'cele-help': 'Llegaste con un poco de ayuda, y eso también cuenta como práctica.',
     'cele-given': 'Terminaste por tu cuenta los pasos después de la línea 1.',
     'step1': 'Elige un problema', 'step2': 'Muestra tu trabajo', 'step3': 'Comentarios',
@@ -32681,6 +32683,7 @@ StepCheckBoot.add("app.js", (function () {
     if (pass) { Wm.msg = { key: 'warm-good' }; Wm.shown = null; Wm.help = null; }
     else {
       Wm.msg = { key: 'warm-show' }; Wm.shown = warmAnswer(item, text);
+      celeNoteExample();
       var wid = Wm.items[Wm.at] && Wm.items[Wm.at].id;
       if (wid && wid.indexOf('problem:') === 0) RVS.shown[wid.slice(8)] = true;
     }
@@ -32777,6 +32780,7 @@ StepCheckBoot.add("app.js", (function () {
       }
     }
     if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts() });
+    if (N.plan.ok && N.level === 4 && N.example) celeNoteExample();
     if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level, true);
     liveQuiet(renderFeedback);
     pmLand('.next [data-fk="nx-level-' + N.level + '"]');
@@ -32902,6 +32906,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, stepped: false, template: tpl };
     if (pk) exampleLog(pk.skill);
+    if (pk || tpl) celeNoteExample();
     noteHelp('example', true);
     liveQuiet(renderFeedback);
     pmLand('[data-fk="exm-top"]');
@@ -33316,10 +33321,12 @@ StepCheckBoot.add("app.js", (function () {
     if (LOOK.seen[sig]) return;
     LOOK.seen[sig] = true;
     var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null, sh = solveHelp(A);
-    var kind = sh.clean ? 'alone' : sh.given ? 'given' : 'help', line = r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1;
+    var kind = sh.clean ? (celeLooked(A) ? 'example' : 'alone') : sh.given ? 'given' : 'help', line = r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1;
     if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now() };
     if (!celebrateSkills(done)) sndPlay('solve');
   }
+  function celeNoteExample() { var A = state.attempt; if (A && A.key === problemKey()) A.lookedExample = true; }
+  function celeLooked(A) { return !!(A && A.lookedExample); }
   function celebrateSkills(ids) {
     var fresh = (ids || []).filter(function (id, i, a) { return a.indexOf(id) === i && !LOOK.skills[id]; });
     if (!fresh.length) return false;
@@ -33344,7 +33351,7 @@ StepCheckBoot.add("app.js", (function () {
   function celeLine(v, r) {
     var C = LOOK.cele;
     if (!C || C.result !== r) return;
-    var soft = C.kind !== 'alone';
+    var soft = C.kind !== 'alone' && C.kind !== 'example';
     var p = h('p', { class: 'cele cele--' + (soft ? 'soft' : 'solve'), 'data-cele': C.kind },
       h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null),
       h('span', { class: 'cele__words', text: t('cele-' + C.kind) }));
@@ -33362,9 +33369,9 @@ StepCheckBoot.add("app.js", (function () {
     if (!C || C.result !== r || state.stale || C.line !== i) return;
     var dt = celeMoving(C.at, celeCfg().solveMs || 0);
     if (dt == null) return;
-    row.classList.add(C.kind === 'alone' ? 'is-cele' : 'is-cele-soft');
+    row.classList.add((C.kind === 'alone' || C.kind === 'example') ? 'is-cele' : 'is-cele-soft');
     celeTime(row, dt);
-    if (C.kind === 'alone' && window.StepCheckArt) row.appendChild(h('span', { class: 'cele-spark', 'aria-hidden': 'true' }, window.StepCheckArt.draw('sparkle', document)));
+    if ((C.kind === 'alone' || C.kind === 'example') && window.StepCheckArt) row.appendChild(h('span', { class: 'cele-spark', 'aria-hidden': 'true' }, window.StepCheckArt.draw('sparkle', document)));
   }
   function celeSkillLine(id) {
     var B = LOOK.burst, words = t('tree-fb-done', { skill: skillName(id) });
