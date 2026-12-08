@@ -11074,6 +11074,27 @@ async function feel413Checks(browser) {
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 3b. a flagged line the student typed (a step of algebra) is never replaced by the grid's line: it goes on line 2
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const pr = 'Plot −7/2 on a number line.';
+    await customProblem(page, pr);
+    await page.fill('#line-0', '−7/2 = −4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    const a = await page.evaluate(() => ({ wrong: !!document.querySelector('#row-0.is-wrong'), grid: !!document.getElementById('gd-board') }));
+    if (a.wrong && a.grid) {
+      await page.focus('#gd-board');
+      for (const k of ['Home', 'Enter']) await page.keyboard.press(k);
+      await page.focus('[data-fk="gd-write"]');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.querySelectorAll('.line-input').length === 2);
+      const lines = await page.evaluate(() => Array.from(document.querySelectorAll('.line-input')).map((i) => i.value));
+      ok('4.13 grid (typed line): a flagged line the student typed stays; the grid\'s line goes on line 2', lines.length === 2 && lines[0] === '−7/2 = −4' && lines[1].trim() !== '', JSON.stringify(lines));
+    } else ok('4.13 grid (typed line): the typed line is flagged and the number line shows (setup)', false, JSON.stringify(a));
+    ok('4.13 grid (typed line): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   // 4. a system of inequalities: a flagged boundary written again leaves one boundary drawn lighter per line
   {
     const { page, ctx, errors } = await newPage(browser, {});

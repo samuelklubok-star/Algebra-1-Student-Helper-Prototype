@@ -9420,11 +9420,13 @@
     gdDrawBoard(); gdDrawTools();
     gdSay(t(G.F.dim === 1 ? 'gd-cleared-line' : 'gd-cleared'));
   }
-  // the line a new graph replaces: the checked sheet's flagged line, when it is still as checked (nothing edited since)
-  // and every line after it is empty or an unchanged copy; else -1
+  // the line a new graph replaces: the checked sheet's flagged line, when the grid wrote it (a line the student typed,
+  // such as a step of algebra, is never replaced), it is still as checked (nothing edited since) and every line after
+  // it is empty or an unchanged copy; else -1
   function gdFlaggedLine() {
-    var r = state.result;
+    var r = state.result, G = state.grid;
     if (!r || !r.ok || r.state !== 'wrong' || state.stale || !(r.firstWrong >= 0) || r.firstWrong >= state.lines.length) return -1;
+    if (!G || !G.wrote || G.wrote[r.firstWrong] !== state.lines[r.firstWrong]) return -1;
     for (var i = r.firstWrong + 1; i < state.lines.length; i++) if (String(state.lines[i] || '').trim() !== '' && !isCopy(i)) return -1;
     return r.firstWrong;
   }
@@ -9450,6 +9452,7 @@
       if (G.F.tools === 'ineq' && G.F.system && G.view.done.length === gdWrittenCount() && G.view.done[idx]) G.view.done.splice(idx, 1);
     }
     if (idx === n) state.lines.push(res.text); else state.lines[idx] = res.text;
+    (G.wrote || (G.wrote = {}))[idx] = res.text;   // memory only: which lines the grid wrote, as written
     delete state.copied[idx]; delete state.unclear[idx]; delete state.fromModel[idx]; delete state.prefilled[idx];
     state.edited = true;
     topWrote();
