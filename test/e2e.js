@@ -11261,11 +11261,19 @@ async function lookSizesChecks(browser) {
       g.concat(['\u{10FFFD}']).forEach((ch, i) => { const s = document.createElement('span'); s.id = 'gp-' + i; s.textContent = ch; box.appendChild(s); });
       document.body.appendChild(box);
     }, GLYPHS);
+    // Chromium records the font of a node only once the probe is laid out and drawn: wait for the fonts and two
+    // frames, and ask again a few times while the record is still empty (on a busy machine the first answers can
+    // come before the first paint). A sign no font draws stays empty, so the check below still catches it.
+    await page.evaluate(() => document.fonts.ready.then(() => { document.getElementById('glyph-probe').getBoundingClientRect(); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }));
     const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
     const used = {};
     for (let i = 0; i < GLYPHS.length; i++) {
       const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#gp-' + i });
-      const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+      let fonts = [];
+      for (let t = 0; t < 10 && !fonts.length; t++) {
+        if (t) await page.waitForTimeout(100);
+        fonts = (await cdp.send('CSS.getPlatformFontsForNode', { nodeId })).fonts;
+      }
       used[GLYPHS[i]] = fonts.map((f) => f.familyName).join('+');
     }
     const pix = await page.evaluate((g) => {
