@@ -7231,6 +7231,35 @@
     renderTopicBody();
     var el = focusSel ? document.querySelector(focusSel) : null;
     if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+    if (el && (focusSel === '#find-step' || focusSel === '#find-hint')) fmBoxInView();
+  }
+  // proposal 4.14: on the own-words and fix steps the box to write in comes into view with the step (on a phone it sat
+  // under the fold): the page scrolls just enough for the box and its button ("Check my line", "Go on") to show, never
+  // so far that the box's top goes off the screen; the focus stays where it was put
+  function fmBoxInView() {
+    var box = $('find-fix') || $('find-words'), go = $('find-fix') ? $('find-fix-go') : $('find-say-go');
+    if (!box || !box.getBoundingClientRect || !window.scrollBy) return;
+    var vh = window.innerHeight || document.documentElement.clientHeight, b = box.getBoundingClientRect();
+    var down = (go ? go.getBoundingClientRect().bottom : b.bottom) + 16 - vh;
+    if (down <= 0) return;
+    if (down > b.top - 8) down = Math.max(b.top - 8, b.bottom + 16 - vh);
+    if (down > 0) window.scrollBy(0, down);
+  }
+  // proposal 4.14: "Pick a problem" under the note shown before anything is practiced: the first topic's problems
+  function fmPickProblem() {
+    var tp = D.topics[0];
+    if (!tp) return;
+    selectTopic(tp.id);
+    $('pick-title').scrollIntoView({ block: 'start' });
+    var b = document.querySelector('#topic-body .problem-btn');
+    if (b) b.focus({ preventScroll: true });
+  }
+  // a choice of "What happened on line n?" in plain words (find-ch- + the mistake id) when it is written and passes the
+  // leak guard next to this problem, else the mistake's catalog label as before
+  function fmLabel(v, id, over) {
+    var k = 'find-ch-' + id, plain = (T[lang] && T[lang][k]) || T.en[k];
+    if (plain && (over || fmSafe(v, plain))) return t(k);
+    return cap(mistakeText(id, 'label'));
   }
   // the topic is picked: a round under way is as it was; else the list of skills
   function findEnter() {
@@ -7380,6 +7409,7 @@
       if (i < ids.length) { setTimeout(turn, 0); return; }
       note.textContent = t(shown ? 'find-pick-skill' : 'find-none-yet');
       list.hidden = !shown;
+      if (!shown) box.appendChild(h('div', { class: 'coach-actions find-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pick-problem', onclick: fmPickProblem }, t('find-pick-btn'))));
       box.setAttribute('data-ready', 'true');
     }
     turn();
@@ -7433,13 +7463,17 @@
       return;
     }
     // what happened: three choices while it is asked, then the same three with the one that matches marked
+    // proposal 4.14: praise for the step just done ("Yes, …", "You spotted it.") comes before the next step's heading, so
+    // it is read first; a message about the step being asked ("Look at line n again.") stays under its heading
+    var praise = !!(msg && FM_GOOD[m.key]);
     var asking = v.phase === 'label';
-    if (asking) { box.appendChild(findStepHead(2, t('find-step-2', { n: n }))); if (msg) box.appendChild(msg); }
+    var xpLine = asking && FMS.xp && v.spotted && fmSafe(v, t('find-xp', { n: FMS.xp })) ? h('p', { class: 'find-xp', id: 'find-xp' }, icon('star'), h('span', { text: t('find-xp', { n: FMS.xp }) })) : null;
+    if (asking && praise) { box.appendChild(msg); add(box, xpLine); box.appendChild(findStepHead(2, t('find-step-2', { n: n }))); }
+    else if (asking) { box.appendChild(findStepHead(2, t('find-step-2', { n: n }))); if (msg) box.appendChild(msg); add(box, xpLine); }
     else box.appendChild(h('p', { class: 'find-q', id: 'find-what', text: t('find-step-2', { n: n }) }));
-    if (asking && FMS.xp && v.spotted && fmSafe(v, t('find-xp', { n: FMS.xp }))) box.appendChild(h('p', { class: 'find-xp', id: 'find-xp' }, icon('star'), h('span', { text: t('find-xp', { n: FMS.xp }) })));
     var ul = h('ul', { class: 'find-choices' + (asking ? '' : ' find-choices--still'), id: 'find-choices', 'aria-labelledby': asking ? 'find-step' : 'find-what' });
     v.choices.forEach(function (c) {
-      var label = cap(mistakeText(c.id, 'label'));
+      var label = fmLabel(v, c.id, over);
       if (!over && !fmSafe(v, label)) return;   // src/find.js offers no such item; were one to slip through, its label stays off the screen
       var note = c.right ? t('find-choice-yes') : c.tried ? t('find-choice-no') : '';
       var inner = [h('span', { class: 'find-choice__text', text: label }), note ? h('span', { class: 'find-choice__mark' }, ' ', c.right ? icon('check') : h('span', { 'aria-hidden': 'true', text: '· ' }), h('span', { class: 'sr-only', text: ', ' }), note) : null];
@@ -7453,8 +7487,9 @@
     if (asking) { box.appendChild(h('div', { class: 'coach-actions find-actions' }, stop)); return; }
     // in the student's own words (page only: never graded, stored or sent)
     if (v.phase === 'say') {
+      if (praise) box.appendChild(msg);
       box.appendChild(findStepHead(3, t('find-step-3', { n: n })));
-      if (msg) box.appendChild(msg);
+      if (msg && !praise) box.appendChild(msg);
       var ta = h('textarea', { id: 'find-words', class: 'in-words__text find-words', maxlength: '300', rows: '3', 'aria-labelledby': 'find-step', 'aria-describedby': 'find-say-note' });
       ta.value = FMS.words;
       ta.addEventListener('input', function () { FMS.words = ta.value; });
@@ -7465,8 +7500,9 @@
     }
     if (FMS.words.trim()) box.appendChild(h('p', { class: 'find-said', id: 'find-said' }, h('strong', { text: t('find-said-label') + ' ' }), h('span', { text: FMS.words.trim() })));
     if (v.phase === 'fix') {
+      if (praise) box.appendChild(msg);
       box.appendChild(findStepHead(4, t('find-step-4', { n: n })));
-      if (msg) box.appendChild(msg);
+      if (msg && !praise) box.appendChild(msg);
       if (FMS.engine && fmSafe(v, FMS.engine)) box.appendChild(h('p', { class: 'field-note find-engine', id: 'find-engine', text: FMS.engine }));
       // the mistake's built-in question, behind "I'd like a hint"
       var hintText = FMS.hint ? cap(fillLineLabels(mistakeText(FMS.hint.mistake, 'question'), lineLabel(FMS.hint.n - 1), lineLabel(FMS.hint.p - 1))) : '';
@@ -7488,13 +7524,14 @@
     // mistake's picture where one exists; then one fresh problem with the same move
     // the round is done: its heading with the paper plane beside it (the screen's one drawing, for the eye only)
     var doneHead = findStepHead(5, t('find-step-5', { n: n })), plane = artNode('plane');
+    if (praise) box.appendChild(msg);
     box.appendChild(plane ? h('div', { class: 'find-done' }, doneHead, plane) : doneHead);
-    if (msg) box.appendChild(msg);
+    if (msg && !praise) box.appendChild(msg);
     var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
     var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;   // fixed alone: the student's own line
     box.appendChild(h('div', { class: 'find-side', id: 'find-side', role: 'group', 'aria-labelledby': 'find-step', 'data-shown': side.shown ? 'true' : 'false' },
       h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(side.slip.line)),
-        mv ? h('p', { class: 'find-side__move', text: mv }) : null, h('p', { class: 'find-side__what', text: cap(mistakeText(side.slip.mistake, 'label')) })),
+        mv ? h('p', { class: 'find-side__move', text: mv }) : null, h('p', { class: 'find-side__what', text: fmLabel(v, side.slip.mistake, true) })),
       h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine)),
         mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
     fmPicture(box, v, X);

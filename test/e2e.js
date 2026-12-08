@@ -2132,12 +2132,115 @@ async function handoffShortChecks(browser) {
 // sheet. XP and "Spotted it" only on a first-tap spot; nothing stored or sent; the class server hears nothing from a
 // round. Keyboard only, each feedback line, Spanish at 320 px, dark, forced colors, reduced motion, and a leak scan of
 // everything on screen before the fix step is over against the corrected line. E2E_ONLY=find runs these checks alone.
+// proposal 4.14 of docs/review-2026-12-feel.md, "Smoother Find the mistake" (E2E_ONLY=feel-4-14): "Pick a problem" under
+// the note shown before anything is practiced; the praise for a step above the next step's heading; the box to write in
+// brought into view on a phone; plainer choice labels (find-ch- keys, through the leak guard). Keyboard, Spanish,
+// 320 px, nothing stored or sent.
+async function feel414Checks(browser) {
+  const PDATA = require('../src/problems.js'), FND = require('../src/find.js'), STR = require('../src/strings.js'), ENG = require('../src/engine.js');
+  const SKILL = 'lin-distribute', LIN1 = PDATA.problems.find((p) => p.id === 'lin-1');
+  const itemOf = (id) => FND.item(PDATA.problems.find((p) => p.id === id), { es: STR.es.mistakes });
+  const say = (lang, key, params) => ENG.fillMessage(STR[lang][key], params);
+  const capf = (l) => l.charAt(0).toUpperCase() + l.slice(1);
+  const shownLabel = (id, lang) => capf(STR[lang]['find-ch-' + id] || (lang === 'es' ? STR.es.mistakes[id][0] : PDATA.mistakeById(id).label));
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const outside = (page, sent) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  // the order on screen: is the praise (#find-msg) before the step's heading, and the XP line between them?
+  const order = (page) => page.evaluate(() => {
+    const m = document.getElementById('find-msg'), s = document.getElementById('find-step'), x = document.getElementById('find-xp');
+    const before = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+    return { phase: document.getElementById('find').dataset.phase, key: m ? m.dataset.key : null, msg: m ? m.textContent : '', step: s ? s.textContent : '', msgFirst: before(m, s), xpAfterMsg: x ? before(m, x) && before(x, s) : null,
+      active: document.activeElement ? document.activeElement.id : null, top: m ? Math.round(m.getBoundingClientRect().top) : null };
+  });
+  const inView = (page, id) => page.evaluate((id) => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), vh: window.innerHeight, ok: r.top >= 0 && r.bottom <= window.innerHeight }; }, id);
+  const choices = (page) => page.$$eval('#find-choices .find-choice', (bs) => bs.map((b) => ({ id: b.dataset.id, text: b.querySelector('.find-choice__text').textContent })));
+
+  for (const lang of ['en', 'es']) {
+    const tag = lang === 'en' ? 'feel 4.14 (320)' : 'feel 4.14 (es, 320)';
+    const { page, ctx, errors } = await newPage(browser, lang === 'en' ? { viewport: { width: 320, height: 568 } } : { query: '?lang=es', viewport: { width: 320, height: 568 }, scale: 2 });
+    const sent = []; outside(page, sent);
+    // 1. before anything is practiced: the note and a "Pick a problem" button that leads to the problems, by keyboard
+    await page.focus('#tab-find');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+    const pb = await page.evaluate(() => { const b = document.getElementById('find-pick-problem'), n = document.getElementById('find-list-note'); return b ? { tag: b.tagName, type: b.type, words: b.textContent, label: b.getAttribute('aria-label'), h: b.getBoundingClientRect().height, note: n.textContent, after: !!(n.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING), wide: document.documentElement.scrollWidth > window.innerWidth } : null; });
+    ok(tag + ': before any practice the note has a "' + STR[lang]['find-pick-btn'] + '" button under it (words, 44 px, no sideways scroll)', !!pb && pb.tag === 'BUTTON' && pb.type === 'button' && pb.words === STR[lang]['find-pick-btn'] && pb.label === null && pb.h >= 44 && pb.note === STR[lang]['find-none-yet'] && pb.after && !pb.wide, JSON.stringify(pb));
+    ok(tag + ' (keyboard): Tab reaches "' + STR[lang]['find-pick-btn'] + '"', await tabUntil(page, () => document.activeElement.id === 'find-pick-problem'));
+    await page.keyboard.press('Enter');
+    const went = await page.evaluate(() => { const a = document.activeElement, sel = document.querySelector('#topic-tabs [aria-selected="true"]'); return { find: !!document.getElementById('find'), topic: sel ? sel.id : null, focus: a ? a.className : '', inBody: !!(a && a.closest('#topic-body')), sheet: !document.getElementById('work').hidden }; });
+    ok(tag + ': "' + STR[lang]['find-pick-btn'] + '" opens the first topic\'s problems with the focus on its first problem, and the sheet is back', !went.find && went.topic === 'tab-' + PDATA.topics[0].id && /problem-btn/.test(went.focus) && went.inBody && went.sheet, JSON.stringify(went));
+    // 2. one solve, then a round of the distributive skill whose planted mistake has plain words
+    await page.click('#tab-linear'); await page.click('#btn-clear'); await typeLines(page, LIN1.solution);
+    await page.click('#tab-find');
+    await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+    ok(tag + ': after one solve the list has skills and no "' + STR[lang]['find-pick-btn'] + '" button', !(await page.$('#find-pick-problem')) && (await page.$$('.find-skill')).length > 0);
+    let it = null;
+    for (let i = 0; i < 14 && !it; i++) {
+      await page.click('.find-skill[data-skill="' + SKILL + '"]');
+      await page.waitForSelector('#find[data-phase="spot"]');
+      const x = itemOf(await page.getAttribute('#find', 'data-item'));
+      if (STR.en['find-ch-' + x.mistake]) it = x; else { await page.click('#find-stop'); await page.waitForSelector('#find[data-phase="list"][data-ready="true"]'); }
+    }
+    ok(tag + ': a round whose planted mistake has plain words', !!it, '');
+    if (!it) { await ctx.close(); continue; }
+    const n = it.slip + 1;
+    await page.focus('#find-line-' + n);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#find[data-phase="label"]');
+    let o = await order(page);
+    ok(tag + ': "You spotted it" (with the XP line) comes before "What happened on line ' + n + '?", focus on the question', o.key === 'find-spot-yes' && o.msg === say(lang, 'find-spot-yes', { n }) && o.msgFirst && o.xpAfterMsg === true && o.step === say(lang, 'find-step-2', { n }) && o.active === 'find-step' && o.top >= 0, JSON.stringify(o));
+    const ch = await choices(page);
+    ok(tag + ': the choices are in plain words where written (the planted one: "' + shownLabel(it.mistake, lang) + '"), the catalog label otherwise', ch.length === 3 && ch.every((c) => c.text === shownLabel(c.id, lang)) && ch.find((c) => c.id === it.mistake).text === capf(STR[lang]['find-ch-' + it.mistake]), JSON.stringify(ch));
+    ok(tag + ': each choice on screen passes the leak guard next to this problem', ch.every((c) => ENG.leakCheck(c.text, ENG.analyzeProblem(it.text), it.word ? { model: it.text } : undefined) === null));
+    // a choice that does not match: its message is about the question being asked, so it stays under the question
+    const other = ch.find((c) => c.id !== it.mistake).id;
+    await page.focus('#find-choices [data-id="' + other + '"]');
+    await page.keyboard.press('Enter');
+    o = await order(page);
+    ok(tag + ': "Look at line ' + n + ' again" stays under the question (it is about this step)', o.phase === 'label' && o.key === 'find-pick-again' && !o.msgFirst, JSON.stringify(o));
+    await page.focus('#find-choices [data-id="' + it.mistake + '"]');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#find[data-phase="say"]');
+    o = await order(page);
+    ok(tag + ': "' + say(lang, 'find-pick-yes', { n }) + '" comes before "' + say(lang, 'find-step-3', { n }) + '", focus on the question', o.key === 'find-pick-yes' && o.msgFirst && o.step === say(lang, 'find-step-3', { n }) && o.active === 'find-step', JSON.stringify(o));
+    let iv = await inView(page, 'find-words'), goSay = await inView(page, 'find-say-go');
+    ok(tag + ': the box for the student\'s own words and its "' + STR[lang]['find-say-btn'] + '" button are in view on a 320 x 568 phone', !!iv && iv.ok && !!goSay && goSay.ok, JSON.stringify([iv, goSay]));
+    await page.fill('#find-words', 'times both parts');
+    await page.focus('#find-say-go');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#find[data-phase="fix"]');
+    o = await order(page);
+    iv = await inView(page, 'find-fix');
+    let go = await inView(page, 'find-fix-go');
+    ok(tag + ': "' + say(lang, 'find-say-kept', { n }) + '" comes before "' + say(lang, 'find-step-4', { n }) + '", focus on the step', o.key === 'find-say-kept' && o.msgFirst && o.active === 'find-step', JSON.stringify(o));
+    ok(tag + ': the fix box and its "' + STR[lang]['find-fix-btn'] + '" button are brought into view on a 320 x 568 phone', !!iv && iv.ok && !!go && go.ok, JSON.stringify([iv, go]));
+    await page.focus('#find-hint-go');
+    await page.keyboard.press('Enter');
+    iv = await inView(page, 'find-fix'); go = await inView(page, 'find-fix-go');
+    ok(tag + ': after "I\'d like a hint" the focus is on the hint and the fix box and its button are still in view', !!iv && iv.ok && !!go && go.ok && await page.evaluate(() => document.activeElement.id === 'find-hint'), JSON.stringify([iv, go]));
+    await page.fill('#find-fix', it.corrected);
+    await page.focus('#find-fix');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#find[data-phase="after"]');
+    o = await order(page);
+    const what = await page.evaluate(() => (document.querySelector('.find-side__what') || {}).textContent || '');
+    ok(tag + ': "' + say(lang, 'find-fix-yes', { n }) + '" comes before the side-by-side heading', o.key === 'find-fix-yes' && o.msgFirst, JSON.stringify(o));
+    ok(tag + ': the side-by-side names the slip with the same plain words as its choice', what === shownLabel(it.mistake, lang), what);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    ok(tag + ': no sideways scroll; nothing sent, nothing stored but the teacher toggle, no page errors', !wide && sent.length === 0 && errors.length === 0 && await stored(page), sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+}
+
 async function findChecks(browser) {
   const PDATA = require('../src/problems.js'), FND = require('../src/find.js'), STR = require('../src/strings.js'), ENG = require('../src/engine.js');
   const MOVES = require('../data/moves.json'), TCFG = require('../src/tree-config.js'), FCFG = require('../src/steps-config.js').find;
   const XP = TCFG.game.xp.find, SKILL = 'lin-distribute', LIN1 = PDATA.problems.find((p) => p.id === 'lin-1');
   const itemOf = (id) => FND.item(PDATA.problems.find((p) => p.id === id), { es: STR.es.mistakes });
-  const labelOf = (id, lang) => { const l = lang === 'es' ? STR.es.mistakes[id][0] : PDATA.mistakeById(id).label; return l.charAt(0).toUpperCase() + l.slice(1); };
+  // the choice as the page shows it: plain words (find-ch-<id>, proposal 4.14) when written, else the catalog label
+  const catalogLabelOf = (id, lang) => { const l = lang === 'es' ? STR.es.mistakes[id][0] : PDATA.mistakeById(id).label; return l.charAt(0).toUpperCase() + l.slice(1); };
+  const labelOf = (id, lang) => { const l = STR[lang]['find-ch-' + id] || (lang === 'es' ? STR.es.mistakes[id][0] : PDATA.mistakeById(id).label); return l.charAt(0).toUpperCase() + l.slice(1); };
   const moveOf = (id, lang) => { const m = MOVES.find((x) => x.id === id); return lang === 'es' ? m.es : m.name; };
   const say = (lang, key, params) => ENG.fillMessage(STR[lang][key], params);
   const lineName = (lang, i) => (i > 0 ? say(lang, 'line', { n: i }) : STR[lang]['the-problem']);
@@ -2446,7 +2549,7 @@ async function findChecks(browser) {
     await teacherSwitch(page, '#tree-tutor', true);
     const tut = await page.evaluate(() => { const t = document.getElementById('find-tutor-table'); return t ? { head: Array.from(t.querySelectorAll('th')).map((x) => x.textContent), rows: Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.children).map((x) => x.textContent)),
       line: document.getElementById('find-tutor-line').textContent, card: (document.querySelector('#ho-card-tutor .ho-find') || {}).textContent || null, all: document.getElementById('view-tree').textContent } : null; });
-    const L = (id) => labelOf(id, 'en'), SK = SKILL_NAME[SKILL];
+    const L = (id) => catalogLabelOf(id, 'en'), SK = SKILL_NAME[SKILL];   // the teacher's words keep the catalog label
     ok('find (tutor): a row per round: the skill, the mistake by its catalog label, spotted or marked for them, fixed or shown', !!tut && tut.rows.length === 3 && tut.head.join('|') === 'Skill|Mistake|Spotted|Picked what happened|Own words|Fixed' &&
       tut.rows[0].join('|') === [SK, L(it.mistake), 'yes, first tap', 'first pick', '3 words', 'yes, with the hint'].join('|') &&
       tut.rows[1][0] === SK && tut.rows[1][2] === 'no, marked for them' && tut.rows[1][3] === 'shown' && tut.rows[1][5] === 'no, shown how' &&
@@ -15397,6 +15500,8 @@ let browser;
   if (process.env.E2E_ONLY === 'handoff') { await handoffShortChecks(browser); await finish(); return; }
   // E2E_ONLY=find runs the "Find the mistake" checks alone (six improvements, Part 1, item 3)
   if (process.env.E2E_ONLY === 'find') { await findChecks(browser); await finish(); return; }
+  // E2E_ONLY=feel-4-14 runs the checks of proposal 4.14 of docs/review-2026-12-feel.md ("Smoother Find the mistake") alone
+  if (process.env.E2E_ONLY === 'feel-4-14') { await feel414Checks(browser); await finish(); return; }
   // E2E_ONLY=speak runs the "Read aloud" checks alone (six improvements, Part 1, item 1)
   if (process.env.E2E_ONLY === 'speak') { await speakChecks(browser); await finish(); return; }
   // E2E_ONLY=gloss runs the "math words you can tap" checks alone (six improvements, Part 1, item 2)
