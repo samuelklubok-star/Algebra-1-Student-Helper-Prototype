@@ -21366,6 +21366,8 @@ let browser;
   await feelTopChecks(browser);
   // ------------------------------------------------ the December 2026 review, 4.7: fewer controls around one line of work
   await feel47Checks(browser);
+  // ------------------------------------------------ December 2026 review, proposal 4.10: a skill drawer with one main button
+  await feel410Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);

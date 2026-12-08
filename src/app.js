@@ -6124,7 +6124,7 @@
       h('div', { class: 'qc-offer__acts' },
         h('button', { type: 'button', class: 'btn btn--ghost qc-btn', id: 'qc-offer-go', onclick: function () { if (!qcBusy()) qcStart(u); } }, t('qc-region-go')),
         h('button', { type: 'button', class: 'btn btn--quiet qc-btn', id: 'qc-offer-no', onclick: function () {
-          tree.qcOffer.off = true;   // no more automatic offers this visit; the node panel's button stays
+          tree.qcOffer.off = true;   // no more automatic offers this visit; the region header's button stays (review 4.10)
           if (tree.x) tree.x.renderView();
           var b = document.querySelector('[data-key="nav-map"]');
           if (b) b.focus();
