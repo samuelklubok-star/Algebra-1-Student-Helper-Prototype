@@ -15043,10 +15043,10 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-can': 'I can do this', 'qc-not-sure': 'Not sure', 'qc-new': 'New to me',
     'qc-back': 'Go back', 'qc-stop': 'Stop for now',
     'qc-turn': 'Your turn',
-    'qc-turn-again': 'Your turn: one more',
+    'qc-turn-again': 'One more like this',
     'qc-anyway': 'Want to try one anyway?',
     'qc-yes': 'Yes', 'qc-skip': 'Skip',
-    'qc-end': 'Got it. We\u2019ll work on this one together.',
+    'qc-end': 'Thanks. On to the next one.',
     'qc-next': 'Next',
     'qc-done-some': 'You already know {n} skills. They’re marked done, so you can skip them.',
     'qc-done-one': 'You already know 1 skill. It’s marked done, so you can skip it.',
@@ -15054,6 +15054,8 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-stopped': 'You stopped for now. You can keep going any time during this visit.',
     'qc-keep-going': 'Keep going',
     'qc-start-here': 'Your starting point: {skill}',
+    'qc-why-answers': 'We picked it from your answers today, so it fits where you are now.',
+    'qc-why-path': 'It is the next skill on your path.',
     'qc-others': 'Other starting points',
     'qc-tag': 'Your starting point', 'qc-tag-aria': 'A good place to start.',
     'qc-node-checked': 'Checked once in the check-up.',
@@ -16337,10 +16339,10 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-can': 'Sé hacerlo', 'qc-not-sure': 'No sé bien', 'qc-new': 'Es nuevo para mí',
     'qc-back': 'Volver atrás', 'qc-stop': 'Parar por ahora',
     'qc-turn': 'Tu turno',
-    'qc-turn-again': 'Tu turno: una más',
+    'qc-turn-again': 'Una más como esta',
     'qc-anyway': '¿Quieres intentar una de todos modos?',
     'qc-yes': 'Sí', 'qc-skip': 'Saltar',
-    'qc-end': 'Entendido. Vamos a practicar esta juntos.',
+    'qc-end': 'Gracias. Vamos a la siguiente.',
     'qc-next': 'Siguiente',
     'qc-done-some': 'Ya sabes {n} habilidades. Están marcadas como hechas, así que puedes saltarlas.',
     'qc-done-one': 'Ya sabes 1 habilidad. Está marcada como hecha, así que puedes saltarla.',
@@ -16348,6 +16350,8 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-stopped': 'Paraste por ahora. Puedes seguir cuando quieras durante esta visita.',
     'qc-keep-going': 'Seguir',
     'qc-start-here': 'Tu punto de partida: {skill}',
+    'qc-why-answers': 'La elegimos con tus respuestas de hoy, así que es un buen lugar para ti ahora.',
+    'qc-why-path': 'Es la siguiente habilidad de tu camino.',
     'qc-others': 'Otros puntos de partida',
     'qc-tag': 'Tu punto de partida', 'qc-tag-aria': 'Un buen lugar para empezar.',
     'qc-node-checked': 'Revisada una vez en la revisión rápida.',
@@ -36225,12 +36229,19 @@ StepCheckBoot.add("app.js", (function () {
     var acts = h('div', { class: 'qc-done-acts' });
     var first = shown[0] ? shown[0].id : (gameReady() ? gamePath() : tree.cat.ids).filter(function (id) { var st = nodeStatus(id); return st === 'open' || st === 'working'; })[0];
     var ssGoal = ssPrimaryNow() === 'session' ? ssTarget() : null;
+    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', text: t(qcStartHere().some(function (s0) { return s0.id === (ssGoal || first); }) ? 'qc-why-answers' : 'qc-why-path') }) : null;
     if (ssGoal) {
       el.appendChild(h('p', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssGoal }, iconAs('pin', 'qc-start-point__icon'), t('qc-start-here', { skill: skillName(ssGoal) })));
+      el.appendChild(why);
       acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('ss-start'), function () { tree.qc.closed = true; renderQuick(false); ssStart(); }));
-    } else if (first) acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
+    } else if (first) {
+      acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
+    }
+    var go0 = acts.querySelector('#qc-go');
+    if (why && go0) go0.setAttribute('aria-describedby', 'qc-why');
     if (Gq.stopped) acts.appendChild(qcBtn('qc-resume', 'btn--ghost', 'next', t('qc-keep-going'), function () { qcResume(Gq); }));
     el.appendChild(acts);
+    if (why && !ssGoal) el.appendChild(why);
     if (shown.filter(function (sh) { return sh.id !== (ssGoal || first); }).length) {
       var det = h('details', { class: 'qc-others', id: 'qc-others' }, h('summary', { text: t('qc-others') }));
       if (Gq.otherOpen) det.setAttribute('open', '');
