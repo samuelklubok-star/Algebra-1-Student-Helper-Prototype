@@ -186,6 +186,30 @@
   .vz-bar, .vz-box { fill: Canvas; stroke: CanvasText; }
   .vz-box__mid, .vz-whisker { stroke: CanvasText; }
 }
+/* The later units' pictures (the December 2026 review, proposal 2.5). A shaded strip part carries a slash as well as its
+   fill, so it reads in forced colors and without color; a blank box is the lighter edge with "?" like every blank box. */
+.vz-tri { fill: var(--sheet); stroke: none; }
+.vz-tri__slant { stroke: var(--tile-x-edge); stroke-width: 2.5; }
+.vz-tri__corner { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-strip__on { fill: var(--tile-x); stroke: var(--tile-x-edge); stroke-width: 1.5; }
+.vz-strip__mark { stroke: var(--tile-x-edge); stroke-width: 1.5; }
+.vz-strip__off { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1.5; }
+.vz-card__box { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+/* the number cards on the page: buttons the student swaps (src/app.js vzCards); the picked card has a thicker edge and
+   aria-pressed, never a color alone */
+.vz-cards { margin: 4px 0; }
+.vz-cards__how, .vz-cards__status { margin: 4px 0; color: var(--ink-2); }
+.vz-cards__status:empty { display: none; }
+.vz-cards__list { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.vz-card-btn { min-width: 44px; min-height: 44px; padding: 6px 10px; font: inherit; font-weight: 700; font-size: 1.05em; color: var(--ink); background: var(--sheet); border: 2px solid var(--ink-2); border-radius: 8px; cursor: pointer; }
+.vz-card-btn[aria-pressed="true"] { border-width: 4px; border-color: var(--ink); padding: 4px 8px; text-decoration: underline; }
+.vz-card-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .vz-tri, .vz-card__box, .vz-strip__off, .vz-strip__on { fill: Canvas; stroke: CanvasText; }
+  .vz-tri__slant, .vz-tri__corner, .vz-strip__mark { stroke: CanvasText; }
+  .vz-card-btn { border-color: ButtonText; color: ButtonText; background: ButtonFace; }
+  .vz-card-btn[aria-pressed="true"] { border-color: Highlight; }
+}
 @media (forced-colors: active) {
   .vz-chip__box, .vz-head__box, .vz-cell, .vz-tape__cell, .vz-io, .vz-machine, .vz-table, .vz-grid { fill: Canvas; stroke: CanvasText; }
   .vz-beam, .vz-stand, .vz-pan, .vz-string, .vz-axis, .vz-tick, .vz-line, .vz-curve, .vz-arrow, .vz-step, .vz-gridline, .vz-table__rule, .vz-tape__same, .vz-chip__hatch { stroke: CanvasText; }

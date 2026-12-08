@@ -2982,6 +2982,14 @@
     if (typeof own === 'string') own = [own];
     var map = skill && VMAP[skill], list = own || (map && map.visuals) || [];
     var models = list.filter(function (m) { return V.models.indexOf(m) >= 0; });
+    // a catch-all slip (a sign, arithmetic, other): its home skill (integers) is rarely what the problem practices, so
+    // the problem's own picture when it is one of the later units' (the December 2026 review, proposal 2.5); the older
+    // units keep what they had
+    if (!models.length && (!mid || CATCH_ALL[mid]) && V.laterModels) {
+      var main = attemptSkills()[0], mm = main && VMAP[main];
+      models = ((mm && mm.visuals) || []).filter(function (m) { return V.laterModels.indexOf(m) >= 0; });
+      if (models.length) skill = main;
+    }
     if (!models.length) return;
     // the line before the flagged line; the problem itself only when it is shown as written (a story's equation and the
     // reading of "Subtract A from B" are hidden by design: drawing them would hand over the setup)
@@ -2997,7 +3005,8 @@
   function vzFigure(parent, H) {
     var vz = H.visual, sc = vz.scene, svg = null;
     if (vz.model === 'contrast') return ctFigure(parent, H);   // the "same pan vs both pans" balance (Part 2, item 4)
-    try { svg = V.draw(sc, document, t); } catch (e) { svg = null; }
+    // the number cards (proposal 2.5) are buttons the student swaps, in place of their drawing
+    try { svg = vz.model === 'numberCards' ? vzCards(vz) : V.draw(sc, document, t); } catch (e) { svg = null; }
     if (!svg) return null;
     var fig = h('figure', { class: 'hint vz', 'data-pic': vz.model, 'data-kind': vz.kind || '', 'data-lang': lang, 'data-skill': vz.skill || '' });
     var body = h('div', { class: 'pm-body' }), pics = h('div', { class: 'pm-pics' });
@@ -3010,6 +3019,37 @@
     body.appendChild(h('span', { class: 'hint-src', text: t('pm-src') }));
     parent.appendChild(fig);
     return fig;
+  }
+  // The number cards (the December 2026 review, proposal 2.5): the data as written, one button per card. Tap one, then
+  // another, and the two swap; tap the same one again and it is put back. Nothing is sorted for the student, nothing
+  // says whether the order is right (the engine checks the lines they write), and the order lives in H.visual only,
+  // in memory, for as long as the coach box is about this slip. The cards are quiet as a live region (the feedback box
+  // around them is one); the one status line under them says what a tap did, in words with no number in them.
+  function vzCards(vz) {
+    var cards = vz.order || (vz.order = vz.scene.cards.slice());
+    var wrap = h('div', { class: 'vz-cards', role: 'group', 'aria-label': t('vz-cards-group'), 'aria-live': 'off' });
+    var ol = h('ol', { class: 'vz-cards__list' }), status = h('p', { class: 'vz-cards__status', role: 'status', 'aria-live': 'polite' }), btns = [];
+    wrap.appendChild(h('p', { class: 'vz-cards__how', text: t('vz-cards-how') }));
+    cards.forEach(function (c, i) {
+      var b = h('button', { type: 'button', class: 'vz-card-btn', 'aria-pressed': vz.picked === i ? 'true' : 'false', 'data-card': String(i), text: c });
+      b.addEventListener('click', function () { vzCardTap(vz, btns, status, i); });
+      btns.push(b);
+      ol.appendChild(h('li', null, b));
+    });
+    wrap.appendChild(ol);
+    wrap.appendChild(status);
+    return wrap;
+  }
+  function vzCardTap(vz, btns, status, i) {
+    var cards = vz.order, j = vz.picked;
+    if (j == null) { vz.picked = i; status.textContent = t('vz-cards-picked'); }
+    else if (j === i) { vz.picked = null; status.textContent = t('vz-cards-dropped'); }
+    else {
+      var c = cards[i]; cards[i] = cards[j]; cards[j] = c;
+      btns[i].textContent = cards[i]; btns[j].textContent = cards[j];
+      vz.picked = null; status.textContent = t('vz-cards-swapped');
+    }
+    btns.forEach(function (b, k) { b.setAttribute('aria-pressed', vz.picked === k ? 'true' : 'false'); });
   }
   // the card's record is closed: the hint it belonged to is over (a new line flagged, the work reset, the line fixed)
   function pmClose() { var H = state.hint; if (H && H.record) H.record.open = false; }

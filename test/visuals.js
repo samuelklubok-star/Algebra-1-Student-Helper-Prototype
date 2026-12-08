@@ -89,6 +89,52 @@ const CASES = {
     more: [['2.5, 3, 3.5, 2', (sc) => sc.values.length === 4], ['1, 2', null, 'shape']]
   }
 };
+// the December 2026 review, proposal 2.5: the pictures for the units that had none (their blank boxes draw "?" more than once)
+const LATER = ['twoTables', 'timesChain', 'slopeTriangle', 'squareTiles', 'fractionStrips', 'percentBar', 'numberCards'];
+Object.assign(CASES, {
+  twoTables: {
+    negative: ['2x + 3y = 12 and 4x − 3y = 6', (sc) => sc.equations.join('|') === '2x + 3y = 12|4x − 3y = 6' && sc.vars.join() === 'x,y' && sc.text.some((t) => t.key === 'vz-tables-blank')],
+    one: ['y = x + 1, x + y = 7', (sc) => sc.equations.length === 2],
+    square: ['y = x² and y = x + 2', (sc) => sc.equations[0] === 'y = x²'],
+    more: [['2x + 3 = 11', null, 'shape'], ['a + b = 4 and a − b = 2', (sc) => sc.vars.join() === 'a,b'], ['x + y + z = 1 and x − y = 2', null, 'shape']]
+  },
+  timesChain: {
+    negative: ['a_n = 8(−40)^(n − 1)', (sc) => sc.start === '8' && sc.factor === '(−40)' && sc.arrows === null && sc.labels.includes('…')],
+    one: ['900(0.9)²', (sc) => sc.start === '900' && sc.factor === '0.9' && sc.arrows === 2],
+    square: ['x² + 1', null, 'shape'],
+    more: [['2000(0.1)^t = 2420', (sc) => sc.end === '2420' && sc.arrows === null], ['6(1/3)^m = 54', (sc) => sc.factor === '(1/3)'], ['640(0.5)³', (sc) => sc.arrows === 3], ['5(2)^9', (sc) => sc.arrows === null], ['2x + 3', null, 'shape']]
+  },
+  slopeTriangle: {
+    negative: ['(10 − 30)/(5 − 1)', (sc) => sc.kind === 'differences' && sc.labels.join('|') === '10 − 30|5 − 1'],
+    one: ['(2, 3) and (6, 11)', (sc) => sc.kind === 'points' && sc.labels.join('|') === '(2, 3)|(6, 11)' && sc.text.some((t) => t.key === 'vz-slope-legs-blank')],
+    square: ['x² + 1', null, 'shape'],
+    more: [['(2, 9) and (6, 1)', (sc) => sc.kind === 'points'], ['(2, 3) and (2, 8)', null, 'shape'], ['(1, 4) and (5, 4)', null, 'shape']]
+  },
+  squareTiles: {
+    negative: ['y = x² − 4x + 12', (sc) => sc.b === -4 && sc.part === '−4x' && sc.text.some((t) => t.key === 'vz-square-take')],
+    one: ['x² + x = 6', (sc) => sc.b === 1 && sc.part === 'x'],
+    square: ['x² + 6x = 72', (sc) => sc.b === 6 && sc.labels.join() === 'x²,x,x'],
+    more: [['2x² + 4x = 6', null, 'shape'], ['y = (x² − 4x + 4) + 12', null, 'shape'], ['x² = 9', null, 'shape']]
+  },
+  fractionStrips: {
+    negative: ['5/8 − 1/8', (sc) => sc.fractions.join() === '5/8,1/8'],
+    one: ['1/4 + 1/8', (sc) => sc.fractions.join() === '1/4,1/8' && sc.text.filter((t) => t.key === 'vz-strip').length === 2],
+    square: ['x² + 1', null, 'shape'],
+    more: [['(3/4) · (1/7)', (sc) => sc.fractions.join() === '3/4,1/7'], ['(3/2) ÷ (4/3)', null, 'shape'], ['1/13 + 1/2', null, 'too-many'], ['1/2', null, 'shape']]
+  },
+  percentBar: {
+    negative: ['0.15 · 80', (sc) => sc.whole === '80' && sc.part === '0.15'],
+    one: ['30% of 80', (sc) => sc.whole === '80' && sc.part === '30%'],
+    square: ['x² + 1', null, 'shape'],
+    more: [['40 · 1.5', (sc) => sc.whole === '40' && sc.part === '1.5'], ['4 · 5', null, 'shape'], ['0.5 · 0.5', null, 'shape'], ['40 · 4.5', null, 'too-many']]
+  },
+  numberCards: {
+    negative: ['3, −2, 5', (sc) => sc.cards.join() === '3,−2,5'],
+    one: ['20, 2, 5, 16, 13', (sc) => sc.cards.join() === '20,2,5,16,13'],
+    square: ['x² + 1', null, 'shape'],
+    more: [['lower half: 9, 4, 2', (sc) => sc.cards.join() === '9,4,2'], ['1, 2', null, 'shape'], ['(61 + 85 + 91 + 71)/4', null, 'shape'], ['1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13', null, 'too-many']]
+  }
+});
 const leakWords = (sc, lang) => V.texts(sc, say(lang));
 // the words with the student's own pieces (the labels, the part or rule drawn) taken out: a picture repeats the line it
 // is drawn from, and repeating what the student wrote is not giving an answer away. What is left must pass the guard.
@@ -108,7 +154,7 @@ Object.keys(CASES).forEach((model) => {
       ok(sc.text.every((t) => V.textKeys.includes(t.key) && T.en[t.key] && T.es[t.key]), `${model} "${line}": every text key is listed and in both languages (${sc.text.map((t) => t.key)})`);
       const svg = V.draw(sc, fakeDoc(), say('en'));
       ok(svg && svg.tagName === 'svg' && svg.attrs.role === 'img' && svg.attrs['aria-label'] && svg.attrs['aria-label'] === V.words(sc, say('en')), `${model} "${line}": an SVG with role img and the words as its label`);
-      ok(count(svg, (e) => e.tagName === 'text') === sc.labels.length || model === 'tableGraph' || model === 'area' || model === 'tape' || model === 'dataPlot' || model === 'machine',
+      ok(count(svg, (e) => e.tagName === 'text') === sc.labels.length || model === 'tableGraph' || model === 'area' || model === 'tape' || model === 'dataPlot' || model === 'machine' || LATER.includes(model),
         `${model} "${line}": every label drawn once (${count(svg, (e) => e.tagName === 'text')} texts, ${sc.labels.length} labels)`);
       const drawnTexts = []; walk(svg, (e) => { if (e.tagName === 'text') drawnTexts.push(e.text); });
       ok(drawnTexts.every((tx) => sc.labels.includes(tx) || tx === '?' || tx === '1'), `${model} "${line}": every drawn text is a listed label (${drawnTexts})`);
@@ -188,6 +234,45 @@ Object.keys(CASES).forEach((model) => {
   ok(V.scene({ model: 'nothing', line: 'x = 1' }).ok === false && V.scene(null).ok === false && V.draw(null, fakeDoc()) === null, 'an unknown model or no scene: refused, nothing drawn');
 }
 
+// ---------------------------------------------------------------------------- the later units' pictures (proposal 2.5)
+// Each shows what is written and a blank for every worked value: none of the values worked out from the line (a
+// product, a difference, half of b and its square, a part of the whole, a sum of fractions, the middle card) is in any
+// word, label or drawn text, in English or Spanish; the slope triangle has no grid, tick or axis; the cards keep the
+// order written.
+{
+  const allText = (sc) => ['en', 'es'].map((lg) => V.texts(sc, say(lg)).join(' | ') + ' | ' + V.words(sc, say(lg))).join(' || ');
+  const shapesOf = (sc) => { const out = []; const w = (l) => (l || []).forEach((s) => { out.push(s); if (s.shapes) w(s.shapes); }); w(sc.shapes); return out; };
+  const noNumber = (sc, nums, what) => {
+    const all = allText(sc);
+    nums.forEach((n) => ok(!new RegExp('(^|[^0-9.])' + esc(String(n)) + '($|[^0-9])').test(all), `${what}: "${n}" is nowhere in the picture (${all})`));
+  };
+  const chain = V.scene({ model: 'timesChain', line: '20 (3) ^ (3)', problem: S.analyzeProblem('Evaluate 20(3)^x for x = 3') }, {});
+  ok(chain.ok && chain.arrows === 3 && shapesOf(chain).filter((s) => s.type === 'text' && s.text === '?').length === 3, 'times chain: the Evaluate problem puts three arrows and three blank boxes after 20');
+  noNumber(chain, [60, 180, 540, 27], 'times chain 20(3)^3');
+  const chain2 = V.scene({ model: 'timesChain', line: '3 (3) ^ ((5) - 1)', problem: S.analyzeProblem('Evaluate 3(3)^(n − 1) for n = 5') }, {});
+  ok(chain2.ok && chain2.arrows === null && chain2.text.some((t) => t.key === 'vz-chain-more'), 'times chain: an exponent with arithmetic in it (n − 1) never shows its count of arrows');
+  noNumber(chain2, [4, 9, 27, 81, 243], 'times chain 3(3)^(n − 1)');
+  const tri = V.scene({ model: 'slopeTriangle', line: '(27 − 9)/(5 − 2)' }, {});
+  ok(tri.ok && !shapesOf(tri).some((s) => /vz-grid|vz-tick|vz-axis/.test(s.cls || '')), 'slope triangle: no grid, tick or axis');
+  noNumber(tri, [18, 3, 6], 'slope triangle (27 − 9)/(5 − 2)');
+  const tri2 = V.scene({ model: 'slopeTriangle', line: '(2, 3) and (6, 11)' }, {});
+  noNumber(tri2, [4, 8], 'slope triangle (2, 3) and (6, 11)');
+  const sq = V.scene({ model: 'squareTiles', line: 'x² + 6x = 72' }, {});
+  ok(sq.ok && shapesOf(sq).filter((s) => s.type === 'text' && s.text === '?').length === 5, 'square tiles: both strips, the corner and its two sides are blank');
+  noNumber(sq, [3, 9, 81, 3 + 'x'], 'square tiles x² + 6x');
+  const bar = V.scene({ model: 'percentBar', line: '0.15 · 80' }, {});
+  noNumber(bar, [12], 'percent bar 0.15 · 80');
+  const fr = V.scene({ model: 'fractionStrips', line: '1/4 + 1/8' }, {});
+  noNumber(fr, ['3/8', '2/8', 3], 'fraction strips 1/4 + 1/8');
+  ok(fr.ok && shapesOf(fr).filter((s) => s.cls === 'vz-strip__mark').length === 2, 'fraction strips: each shaded part carries a slash, not only a fill');
+  const cards = V.scene({ model: 'numberCards', line: '20, 2, 5, 16, 13' }, {});
+  ok(cards.ok && cards.cards.join() === '20,2,5,16,13' && !/median|middle number|centro de los|mediana/i.test(V.words(cards, say('en')) + V.words(cards, say('es'))), 'number cards: the order written, no middle named');
+  const tabs = V.scene({ model: 'twoTables', line: '2x + 3y = 12 and 4x − 3y = 6' }, {});
+  ok(tabs.ok && shapesOf(tabs).filter((s) => s.type === 'text' && s.text === '?').length === 12, 'two tables: every one of the twelve cells is blank');
+  ok(V.laterModels.join() === LATER.join(), 'the models of the later units are listed for the page');
+  LATER.forEach((m) => ok(T.en['vz-cap-' + m] && T.es['vz-cap-' + m], `${m}: its caption in both languages`));
+}
+
 // ---------------------------------------------------------------------------- picture leak tests over the bank
 let drawn = 0, leakChecks = 0, planned = 0, planPics = 0;
 const byModel = {};
@@ -203,7 +288,10 @@ D.problems.forEach((p) => {
       if (!sc.ok) return;
       drawn++; byModel[model] = (byModel[model] || 0) + 1;
       // the line after this one in the solution (a story's first solution line repeats its equation: then there is no "next")
-      const next = li < sol.length && noSpace(sol[li]) !== noSpace(line) ? noSpace(sol[li]) : null;
+      // (nor when the problem itself is drawn and its next line is one of the problem's own equations as written: a system's
+      // second equation, or a story's target the page hides by itself; the December 2026 review, proposal 2.5, twoTables)
+      const own = li === 0 ? String(P.body || text).split(/\s+and\s+|\s*[,;]\s*/).map(noSpace) : [];
+      const next = li < sol.length && noSpace(sol[li]) !== noSpace(line) && !own.includes(noSpace(sol[li])) ? noSpace(sol[li]) : null;
       const answers = P.answerText ? String(P.answerText).split(/\s+or\s+/).map(noSpace) : [];
       // no label is the answer (unless the drawn line is itself the last solution line) and no label is the next line
       sc.labels.forEach((l) => {
@@ -265,7 +353,9 @@ ok(Object.keys(byModel).length >= 5, `at least five renderers draw bank lines ($
     const e = MAP.skills[id];
     if (e.visuals.length) {
       mapped++;
-      ok(e.visuals.length <= 2 && e.visuals.every((m) => known.includes(m)) && typeof e.why === 'string' && e.why.length > 20, `${id}: one or two known visuals and a why`);
+      // (the December 2026 review, proposal 2.5: a third picture for a skill whose first two never draw its problem, a system or
+      // x² + bx, so the new one comes first and the older ones stay for the student's own lines)
+      ok(e.visuals.length <= 3 && e.visuals.every((m) => known.includes(m)) && typeof e.why === 'string' && e.why.length > 20, `${id}: one to three known visuals and a why`);
       // at least one practice problem line of this skill draws with one of its visuals (the V1 pictures count through StepCheck.terms)
       const probs = D.problems.filter((p) => (p.skills || []).includes(id));
       let any = false;

@@ -262,6 +262,12 @@
       plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 },
       parabola: { samples: 48, span: 3 },              // points on the curve; how far past the vertex the sketch reaches
       dataPlot: { maxValues: 40, maxTicks: 25 },       // most values and most tick marks on the dot plot
+      // the December 2026 review, proposal 2.5: the pictures for the units that had none (src/visuals.js)
+      twoTables: { rows: 3 },                          // blank rows in each equation's table (a system)
+      timesChain: { maxSteps: 4, steps: 3 },           // most arrows drawn one per step of a whole-number exponent; arrows before "…" otherwise
+      fractionStrips: { maxParts: 12 },                // most equal parts in one fraction strip (the bottom number)
+      percentBar: { maxTimes: 3 },                     // the largest part of the whole drawn (3 = 300%)
+      numberCards: { maxCards: 12 },                   // most number cards the student can put in order
       // Part 4, item 13: the plot a data problem names (src/visuals.js dataScene): most values; a histogram's most
       // intervals, its plot height and most count ticks; the box plot's box height and most ticks; the scatter plot's
       // most points, its plot height and most ticks per axis

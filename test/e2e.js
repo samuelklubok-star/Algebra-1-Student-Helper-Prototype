@@ -12981,6 +12981,129 @@ async function feel22Checks(browser) {
   }
 }
 
+// The December 2026 review, proposal 2.5 (E2E_ONLY=feel-2-5): the pictures for the units that had none. A planted
+// slip of a bank problem opens the coach box with its picture before any hint: a system's two tables, an exponential's
+// times chain, a slope triangle, completing the square's tiles, fraction strips, a percent bar, number cards. Each
+// shows a blank for every worked value (the value worked out is nowhere in the figure), has its words for a screen
+// reader, and its caption; the number cards swap by keyboard and by mouse with a status line in words, never sorted
+// for the student and never judged. Spanish, 320 px (no sideways scroll), dark, forced colors, nothing stored or sent.
+const F25_CASES = [
+  // [bank id, lines, model, values the picture must never hold]
+  ['sys-1', ['2x + 1 = 2x + 1'], 'twoTables', ['x = 2', 'y = 5']],
+  ['pool-exp-evaluate-5', ['20(3)³', '20(9)'], 'timesChain', ['60', '180', '540', '27']],
+  ['pool-func-avg-rate-2', ['−18/3'], 'slopeTriangle', ['18', '18/3', '6']],
+  ['pool-quad-complete-square-2', ['x² + 6x + 9 = 72'], 'squareTiles', ['9', '81', '3']],
+  ['pool-found-fraction-add-sub-10', ['1/6'], 'fractionStrips', ['3/8', '2/8']],
+  ['pool-found-percent-of-6', ['533.33'], 'percentBar', ['12']],
+  ['pool-stat-mean-median-10', ['median = 5'], 'numberCards', ['median']]
+];
+async function f25Open(page, id) {
+  const p = require('../src/problems.js').problems.find((x) => x.id === id);
+  await page.click('#tab-' + p.topic);
+  if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+  await page.click('.problem-btn[data-id="' + id + '"]');
+  await page.waitForSelector('#line-0');
+}
+async function f25Slip(page, id, lines, model) {
+  await f25Open(page, id);
+  for (let i = 0; i < lines.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+  await page.click('#btn-check');
+  await page.waitForSelector('#feedback-body .coach');
+  return page.waitForSelector('#feedback-body .coach figure.vz[data-pic="' + model + '"]', { timeout: 5000 }).then(() => true).catch(() => false);
+}
+const f25Fig = (page) => page.evaluate(() => {
+  const f = document.querySelector('#feedback-body .coach figure.vz');
+  if (!f) return null;
+  const svg = f.querySelector('svg');
+  const cards = Array.from(f.querySelectorAll('.vz-card-btn'));
+  return { pic: f.getAttribute('data-pic'), text: f.textContent, caption: (f.querySelector('figcaption') || {}).textContent || '', role: svg && svg.getAttribute('role'), label: svg && svg.getAttribute('aria-label'),
+    labels: Array.from(f.querySelectorAll('svg text')).map((t) => t.textContent), cards: cards.map((b) => b.textContent), pressed: cards.map((b) => b.getAttribute('aria-pressed')),
+    group: (f.querySelector('.vz-cards') || { getAttribute: () => null }).getAttribute('aria-label'), status: (f.querySelector('.vz-cards__status') || {}).textContent || '',
+    hint: !!document.querySelector('#feedback-body [data-fk="hint-1"]'), width: f.getBoundingClientRect().width, svgW: svg ? svg.getBoundingClientRect().width : 0 };
+});
+const f25Has = (txt, v) => new RegExp('(^|[^0-9./a-z])' + v.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + '($|[^0-9/])', 'i').test(txt);
+async function feel25Checks(browser) {
+  const STR = require('../src/strings.js');
+  const okHost = /^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//;
+  const storedKeys = (page) => page.evaluate(() => ({ local: Object.keys(localStorage).filter((k) => k !== 'stepcheck-teacher'), session: sessionStorage.length, cookie: document.cookie }));
+  // English, 1280 px: every picture, by its slip
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = []; page.on('request', (r) => { if (!okHost.test(r.url())) sent.push(r.method() + ' ' + r.url().slice(0, 80)); });
+    for (const [id, lines, model, never] of F25_CASES) {
+      const shown = await f25Slip(page, id, lines, model);
+      const f = await f25Fig(page);
+      ok('feel-2-5 (' + model + '): the slip on ' + id + ' opens the coach box with the picture, before any hint', shown && f && f.pic === model && !f.hint, JSON.stringify(f));
+      if (!f) continue;
+      ok('feel-2-5 (' + model + '): its caption is the model\'s own words', f.caption === STR.en['vz-cap-' + model], f.caption);
+      if (model === 'numberCards') ok('feel-2-5 (numberCards): one button per card in the order written, none picked, in a named group', f.cards.join() === '20,2,5,16,13' && f.pressed.every((x) => x === 'false') && f.group === STR.en['vz-cards-group'], JSON.stringify(f));
+      else ok('feel-2-5 (' + model + '): an SVG with role img and its words as its label', f.role === 'img' && !!f.label && f.label.length > 20, JSON.stringify(f));
+      const leaked = never.filter((v) => f25Has(f.text + ' ' + (f.label || ''), v));
+      ok('feel-2-5 (' + model + '): no worked value is in the picture, its label or its caption (' + never.join(', ') + ')', leaked.length === 0, leaked.join() + ' | ' + f.text + ' | ' + f.label);
+      if (model !== 'numberCards') ok('feel-2-5 (' + model + '): every value worked out is a blank "?"', f.labels.includes('?') || model === 'fractionStrips', JSON.stringify(f.labels));
+    }
+    // the number cards by keyboard: Tab to the first card, Enter picks it, Tab and Enter on the third swaps them
+    await page.focus('#feedback-body .vz-card-btn[data-card="0"]');
+    await page.keyboard.press('Enter');
+    let f = await f25Fig(page);
+    ok('feel-2-5 (cards, keyboard): Enter picks the card (aria-pressed) and the status says so in words', f.pressed[0] === 'true' && f.status === STR.en['vz-cards-picked'], JSON.stringify(f));
+    await tabKey(page); await tabKey(page);
+    const at = await page.evaluate(() => document.activeElement.getAttribute('data-card'));
+    await page.keyboard.press('Enter');
+    f = await f25Fig(page);
+    ok('feel-2-5 (cards, keyboard): Tab reaches the third card and Enter swaps the two; the focus stays on it', at === '2' && f.cards.join() === '5,2,20,16,13' && f.pressed.every((x) => x === 'false') && f.status === STR.en['vz-cards-swapped'] &&
+      (await page.evaluate(() => document.activeElement.getAttribute('data-card'))) === '2', at + ' ' + JSON.stringify(f));
+    // by mouse: the same card twice puts it back; then two cards swap
+    await page.click('#feedback-body .vz-card-btn[data-card="4"]');
+    await page.click('#feedback-body .vz-card-btn[data-card="4"]');
+    f = await f25Fig(page);
+    ok('feel-2-5 (cards, mouse): the same card twice puts it back, nothing moves', f.cards.join() === '5,2,20,16,13' && f.status === STR.en['vz-cards-dropped'], JSON.stringify(f));
+    await page.click('#feedback-body .vz-card-btn[data-card="1"]');
+    await page.click('#feedback-body .vz-card-btn[data-card="0"]');
+    f = await f25Fig(page);
+    ok('feel-2-5 (cards, mouse): two taps swap two cards; nothing says whether the order is right', f.cards.join() === '2,5,20,16,13' && !/right|correct|sorted|bien|correcto/i.test(f.status), JSON.stringify(f));
+    ok('feel-2-5 (cards): the cards are quiet as a live region; their status line is the one that speaks', await page.evaluate(() => { const w = document.querySelector('.vz-cards'); const s = w.querySelector('.vz-cards__status'); return w.getAttribute('aria-live') === 'off' && s.getAttribute('role') === 'status'; }));
+    // a hint keeps the cards as the student left them (the coach box's tail is drawn again, the figure is not)
+    await askHint(page);
+    f = await f25Fig(page);
+    ok('feel-2-5 (cards): asking for a hint keeps the cards in the student\'s order', f.cards.join() === '2,5,20,16,13', JSON.stringify(f));
+    const mem = await pageMemory(page, 'state', 'function () { var v = this.hint && this.hint.visual; return v ? { order: v.order, picked: v.picked == null ? null : v.picked } : null; }');
+    ok('feel-2-5 (cards): the order lives in the page\'s memory for this slip only', !!mem && mem.order.join() === '2,5,20,16,13', JSON.stringify(mem));
+    const st = await storedKeys(page);
+    ok('feel-2-5: nothing stored (only the teacher-view toggle may be), nothing sent, no page errors', st.local.length === 0 && st.session === 0 && st.cookie === '' && sent.length === 0 && errors.length === 0, JSON.stringify(st) + ' ' + sent.join(' | ') + ' ' + errors.join(' | '));
+    await ctx.close();
+  }
+  // Spanish at 320 px: the words, the caption, the cards' group, no sideways scroll
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 700 } });
+    for (const [id, lines, model] of F25_CASES) {
+      const shown = await f25Slip(page, id, lines, model);
+      const f = await f25Fig(page);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+      ok('feel-2-5 (es, 320 px, ' + model + '): the picture in Spanish, inside the box, no sideways scroll',
+        shown && f && f.caption === STR.es['vz-cap-' + model] && (model === 'numberCards' ? f.group === STR.es['vz-cards-group'] : f.svgW <= f.width + 1) && wide <= 320, JSON.stringify(f) + ' scrollWidth ' + wide);
+    }
+    const lab = await page.evaluate(() => { const s = document.querySelector('#feedback-body figure.vz'); return s ? s.textContent : ''; });
+    ok('feel-2-5 (es): the cards tell how to swap them in Spanish', lab.includes(STR.es['vz-cards-how']), lab);
+    ok('feel-2-5 (es, 320 px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // dark and forced colors: the slope triangle and the strips draw, every part with an edge; the picked card is not a color alone
+  for (const mode of [{ dark: true }, { forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, mode);
+    const name = mode.dark ? 'dark' : 'forced colors';
+    ok('feel-2-5 (' + name + '): the slope triangle draws', await f25Slip(page, 'pool-func-avg-rate-2', ['−18/3'], 'slopeTriangle'));
+    ok('feel-2-5 (' + name + '): the fraction strips draw, each shaded part with its slash', await f25Slip(page, 'pool-found-fraction-add-sub-10', ['1/6'], 'fractionStrips') &&
+      await page.evaluate(() => document.querySelectorAll('#feedback-body figure.vz .vz-strip__mark').length === 2));
+    await f25Slip(page, 'pool-stat-mean-median-10', ['median = 5'], 'numberCards');
+    await page.click('#feedback-body .vz-card-btn[data-card="0"]');
+    const look = await page.evaluate(() => { const a = getComputedStyle(document.querySelector('.vz-card-btn[data-card="0"]')), b = getComputedStyle(document.querySelector('.vz-card-btn[data-card="1"]')); return { a: a.borderTopWidth, b: b.borderTopWidth, deco: a.textDecorationLine }; });
+    ok('feel-2-5 (' + name + '): the picked card has a thicker edge and an underline, not only a color', parseFloat(look.a) > parseFloat(look.b) && /underline/.test(look.deco), JSON.stringify(look));
+    ok('feel-2-5 (' + name + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -13049,6 +13172,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-2-1') { await feel21Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-2-2 runs the typed points on the grid alone (review December 2026, proposal 2.2)
   if (process.env.E2E_ONLY === 'feel-2-2') { await feel22Checks(browser); await finish(); return; }
+  // E2E_ONLY=feel-2-5: the pictures for the units that had none (the December 2026 review, proposal 2.5)
+  if (process.env.E2E_ONLY === 'feel-2-5') { await feel25Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -19309,6 +19434,8 @@ let browser;
   await feel21Checks(browser);
   // ------------------------------------------------ the student's typed points on the grid (review December 2026, 2.2)
   await feel22Checks(browser);
+  // ------------------------------------------------ the December 2026 review, proposal 2.5: pictures for the later units
+  await feel25Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);

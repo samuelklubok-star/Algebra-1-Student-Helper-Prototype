@@ -10,6 +10,8 @@
  *   tableGraph a table linked to a graph: the points a line names, or a rule y = mx + b (its start and its step)
  *   parabola   a sketch of a quadratic: opens up or down, the y-intercept as written, nothing else labelled
  *   dataPlot   a dot plot of a list of numbers
+ * and, for the units that had none (the December 2026 review, proposal 2.5): twoTables, timesChain, slopeTriangle,
+ * squareTiles, fractionStrips, percentBar and numberCards (see their section below).
  * The pictures of V1 to V5 (algebra tiles, term groups, number lines, symbol chips, labeled shapes) stay in
  * src/pictures.js.
  *
@@ -32,7 +34,9 @@
   var VERSION = 1;
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var MINUS = '−';
-  var MODELS = ['balance', 'area', 'tape', 'machine', 'tableGraph', 'parabola', 'dataPlot', 'contrast'];
+  var MODELS = ['balance', 'area', 'tape', 'machine', 'tableGraph', 'parabola', 'dataPlot', 'contrast',
+    // the December 2026 review, proposal 2.5: pictures for the units that had none
+    'twoTables', 'timesChain', 'slopeTriangle', 'squareTiles', 'fractionStrips', 'percentBar', 'numberCards'];
   var CONTRAST_MODES = ['same-pan', 'both-pans', 'one-pan'];   // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance
   // every text key a scene can hold (all in src/strings.js, English and Spanish)
   // the grid on the page (extension 6, Part 4): every text key its scenes can hold
@@ -62,7 +66,12 @@
     'vz-hist', 'vz-hist-bar', 'vz-box', 'vz-box-values', 'vz-scatter', 'vz-scatter-points', 'vz-cap-dot', 'vz-cap-histogram', 'vz-cap-box', 'vz-cap-scatter',
     // a worked example's points on a grid (feel review 2.4)
     'vz-plot', 'vz-plot-point', 'vz-plot-origin', 'vz-plot-go-right', 'vz-plot-go-left', 'vz-plot-go-up', 'vz-plot-go-down',
-    'vz-plot-lab-right', 'vz-plot-lab-left', 'vz-plot-lab-up', 'vz-plot-lab-down'
+    'vz-plot-lab-right', 'vz-plot-lab-left', 'vz-plot-lab-up', 'vz-plot-lab-down',
+    // the later units (the December 2026 review, proposal 2.5)
+    'vz-tables', 'vz-tables-one', 'vz-tables-blank', 'vz-chain', 'vz-chain-step', 'vz-chain-count', 'vz-chain-more', 'vz-chain-end',
+    'vz-slope', 'vz-slope-points', 'vz-slope-legs', 'vz-slope-legs-blank', 'vz-slope-slant', 'vz-square', 'vz-square-take', 'vz-square-sides', 'vz-square-corner',
+    'vz-strips', 'vz-strip', 'vz-bar', 'vz-bar-whole', 'vz-bar-part', 'vz-cards',
+    'vz-cap-twoTables', 'vz-cap-timesChain', 'vz-cap-slopeTriangle', 'vz-cap-squareTiles', 'vz-cap-fractionStrips', 'vz-cap-percentBar', 'vz-cap-numberCards'
   ].concat(GRID_TEXT_KEYS);
   var WHY = { 'too-many': 'vz-why-too-many', 'too-narrow': 'vz-why-narrow', 'not-linear': 'vz-why-not-linear', 'negative-copies': 'vz-why-negative-copies', 'fraction': 'vz-why-fraction' };
   var FONT = 15, PAD = 8;
@@ -89,7 +98,8 @@
       parabola: { samples: 48, span: 3 },
       dataPlot: { maxValues: 40, maxTicks: 25 },
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16, examples: {} },
-      plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 }
+      plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 },
+      twoTables: { rows: 3 }, timesChain: { maxSteps: 4, steps: 3 }, fractionStrips: { maxParts: 12 }, percentBar: { maxTimes: 3 }, numberCards: { maxCards: 12 }
     },
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
@@ -1607,8 +1617,285 @@
     return { ok: true, model: 'plotExample', width: W, height: y0 + gh + PAD, shapes: shapes, text: txt, labels: [], points: pts.map(function (p) { return { x: p.x, y: p.y }; }) };
   }
 
+  // ------------------------------------------------------------------ the later units (December 2026 review, 2.5)
+  // Seven more pictures for the units that had none, each drawn from the line as written with a blank box or "?" for
+  // every value that would be worked out (never a sum, a product, a slope, a corner, a median or the next line):
+  //   twoTables      a system: one small table per equation, every cell blank
+  //   timesChain     an exponential a(b)^n: the start as written, then an arrow "× b" to a blank box, n times
+  //   slopeTriangle  two points, or (y2 − y1)/(x2 − x1) as written: a right triangle with no grid, no ticks, no scale
+  //   squareTiles    x² + bx: the x² tile, the x-term as two strips of the same size, a blank corner
+  //   fractionStrips proper fractions a/b: one strip each, b equal parts, a shaded; no strip for the result
+  //   percentBar     p% of n, or a decimal times n: the whole as written over a bar of that part, its amount blank
+  //   numberCards    a list of numbers: one card each, in the order written (the page lets the student swap them)
+  var SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
+  function plainOf(s) { return String(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (m) { return '^' + m.split('').map(function (c) { return SUP[c]; }).join(''); }).replace(/[−–]/g, '-'); }
+  function qBox(x, y, w, h) { return [rect(x, y, w, h, 'vz-cell vz-cell--blank'), text(x + w / 2, y + h / 2, '?', 'vz-cell__q')]; }
+
+  // a system: two equations joined by "and", a comma or a semicolon, with two letters in all
+  function systemIn(lineText) {
+    var s = String(lineText).replace(/^[^:=]*:\s*/, ''), parts = s.split(/\s+and\s+|\s*[,;]\s*/), eqs = [], letters = {};
+    if (parts.length !== 2) return null;
+    for (var i = 0; i < 2; i++) {
+      var T = S.terms(parts[i]);
+      if (!T.ok || T.sides.length !== 2 || T.ops[0] !== '=') return null;
+      eqs.push(pretty(parts[i].trim()));
+      T.variables.forEach(function (v) { letters[v] = true; });
+    }
+    var vars = Object.keys(letters).sort();
+    return vars.length === 2 ? { eqs: eqs, vars: vars } : null;
+  }
+  function twoTables(vis, opts) {
+    var cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.twoTables;
+    if (W < cfg.minWidth) return refuse('twoTables', 'too-narrow');
+    var Y = systemIn(vis.line);
+    if (!Y) return refuse('twoTables', 'shape');
+    var rowH = 24, colW = 44, tW = 2 * colW, capH = 24, tH = rowH * (C.rows + 1), blockH = capH + tH;
+    var eqW = Math.max.apply(null, Y.eqs.map(function (e) { return textWidth(e, 14); })), boxW = Math.max(tW, eqW + 8);
+    if (boxW > W - 2 * PAD) return refuse('twoTables', 'too-narrow');
+    var side = 2 * boxW + 3 * PAD <= W, shapes = [];
+    Y.eqs.forEach(function (eq, k) {
+      var bx = side ? PAD + k * (boxW + PAD) : PAD, by = side ? PAD : PAD + k * (blockH + PAD), tx = bx + (boxW - tW) / 2, ty = by + capH;
+      shapes.push(text(bx + boxW / 2, by + capH / 2, eq, 'vz-table__h'));
+      shapes.push(rect(tx, ty, tW, tH, 'vz-table'));
+      shapes.push(rect(tx, ty, tW, rowH, 'vz-table__head'));
+      shapes.push(line(tx + colW, ty, tx + colW, ty + tH, 'vz-table__rule'));
+      shapes.push(text(tx + colW / 2, ty + rowH / 2, Y.vars[0], 'vz-table__h'));
+      shapes.push(text(tx + colW * 1.5, ty + rowH / 2, Y.vars[1], 'vz-table__h'));
+      for (var i = 0; i < C.rows; i++) {
+        var y = ty + rowH * (i + 1);
+        shapes.push(line(tx, y, tx + tW, y, 'vz-table__rule'));
+        shapes.push(text(tx + colW / 2, y + rowH / 2, '?', 'vz-cell__q'));
+        shapes.push(text(tx + colW * 1.5, y + rowH / 2, '?', 'vz-cell__q'));
+      }
+    });
+    var txt = [{ key: 'vz-tables' }].concat(Y.eqs.map(function (e) { return { key: 'vz-tables-one', params: { eq: e, x: Y.vars[0], y: Y.vars[1] } }; })).concat([{ key: 'vz-tables-blank' }]);
+    return { ok: true, model: 'twoTables', width: W, height: (side ? blockH : 2 * blockH + PAD) + 2 * PAD, shapes: shapes, text: txt,
+      labels: Y.eqs.concat(Y.vars), equations: Y.eqs.slice(), vars: Y.vars.slice() };
+  }
+
+  // an exponential as written: a(b)^n, a·b^n, "y = ..." / "f(x) = ..." / "a_n = ..." in front, "= c" after. From an
+  // Evaluate problem drawn as written (vis.problem.evaluate, the line is its body), a letter exponent takes the value
+  // the problem gives; an exponent with arithmetic in it, (n − 1), stays a chain that goes on ("…"): counting its
+  // arrows would be the first step of the work.
+  function chainIn(vis) {
+    var Pr = vis.problem, src = vis.line, given = null;
+    if (Pr && Pr.evaluate && Pr.body && S.normalize(vis.line).replace(/\s+/g, '') === S.normalize(Pr.body).replace(/\s+/g, '')) { src = Pr.evaluate.expression; given = Pr.evaluate; }
+    var s = plainOf(S.normalize(src)).replace(/\s+/g, '').replace(/·|×/g, '*');
+    s = s.replace(/^(?:[a-z](?:_[a-z0-9]+)?(?:\([a-z]\))?)=(?=.*\^)/i, '');
+    var B = '-?\\d+(?:\\.\\d+)?(?:\\/\\d+)?', N = '-?\\d+(?:\\.\\d+)?';
+    var m = new RegExp('^(' + N + ')\\*?(?:\\((' + B + ')\\)|(\\d+(?:\\.\\d+)?))\\^(\\d+|[a-z]|\\([a-z0-9+\\-]+\\))(?:=(' + N + '))?$', 'i').exec(s);
+    if (!m) return null;
+    var base = m[2] != null ? m[2] : m[3], ex = m[4], e = null;
+    if (/^\d+$/.test(ex)) e = Number(ex);
+    else if (/^[a-z]$/i.test(ex) && given && given.variable === ex && Math.round(given.value) === given.value && given.value >= 0) e = given.value;
+    if (e === 0) return null;
+    var bText = pretty(base), bShown = /^-|\//.test(base) ? '(' + bText + ')' : bText;
+    return { a: pretty(m[1]), b: bShown, steps: e, end: m[5] != null ? pretty(m[5]) : null };
+  }
+  function timesChain(vis, opts) {
+    var cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.timesChain;
+    if (W < cfg.minWidth) return refuse('timesChain', 'too-narrow');
+    var K = chainIn(vis);
+    if (!K) return refuse('timesChain', 'shape');
+    var exact = K.steps != null && K.steps <= C.maxSteps, n = exact ? K.steps : C.steps, more = !exact;
+    var step = '× ' + K.b, boxH = 38, gap = Math.max(44, textWidth(step, 13) + 14), qW = 36, aW = Math.max(40, textWidth(K.a, FONT) + 16);
+    var units = [];
+    for (var i = 0; i < n; i++) units.push({ kind: 'q', w: qW });
+    if (more) units.push({ kind: 'dots', w: 26 });
+    if (K.end) units.push({ kind: 'end', w: Math.max(40, textWidth(K.end, FONT) + 16) });
+    var shapes = [], rowH = boxH + 34, x = PAD, y = PAD + 18;
+    shapes.push(rect(x, y, aW, boxH, 'vz-io', { role: 'in' }), text(x + aW / 2, y + boxH / 2, K.a, 'vz-io__label'));
+    x += aW;
+    units.forEach(function (u) {
+      var arrowed = u.kind !== 'dots';
+      if (x + (arrowed ? gap : 6) + u.w > W - PAD) { x = PAD; y += rowH; }
+      if (arrowed) {
+        shapes = shapes.concat(arrow(x + 2, y + boxH / 2, x + gap - 2, y + boxH / 2, 'vz-arrow'));
+        if (u.kind === 'q' || !more) shapes.push(text(x + gap / 2, y - 9, step, 'vz-step__label'));
+        x += gap;
+      } else x += 6;
+      if (u.kind === 'q') shapes = shapes.concat(qBox(x, y, u.w, boxH));
+      else if (u.kind === 'dots') shapes.push(text(x + u.w / 2, y + boxH / 2, '…', 'vz-cell__q'));
+      else shapes.push(rect(x, y, u.w, boxH, 'vz-io vz-io--out'), text(x + u.w / 2, y + boxH / 2, K.end, 'vz-io__label'));
+      x += u.w;
+    });
+    var txt = [{ key: 'vz-chain', params: { a: K.a } }, { key: 'vz-chain-step', params: { b: K.b } }];
+    txt.push(more ? { key: 'vz-chain-more' } : { key: 'vz-chain-count', params: { n: n } });
+    if (K.end) txt.push({ key: 'vz-chain-end', params: { c: K.end } });
+    return { ok: true, model: 'timesChain', width: W, height: y + boxH + PAD, shapes: shapes, text: txt,
+      labels: [K.a, step].concat(K.end ? [K.end] : []).concat(more ? ['…'] : []), start: K.a, factor: K.b, arrows: exact ? n : null, end: K.end };
+  }
+
+  // a slope: two points as written (the triangle leans the way they go), or (y2 − y1)/(x2 − x1) as written (the legs
+  // carry the two differences; the triangle is a sketch with two-way arrows on its legs, since working out either
+  // difference would be the work). Never to scale, never a grid or a tick.
+  function slopeIn(lineText) {
+    var s = plainOf(lineText).replace(/\s+/g, ''), N = '(-?\\d+(?:\\.\\d+)?)';
+    var m = new RegExp('^\\(' + N + '-' + N + '\\)/\\(' + N + '-' + N + '\\)$').exec(s);
+    if (m) return { dy: pretty(m[1]) + ' ' + MINUS + ' ' + pretty(m[2]), dx: pretty(m[3]) + ' ' + MINUS + ' ' + pretty(m[4]) };
+    if (/=/.test(String(lineText))) return null;
+    var pts = pointsIn(lineText);
+    if (pts.length !== 2 || pts[0].x === pts[1].x || pts[0].y === pts[1].y) return null;
+    var L = pts[0].x < pts[1].x ? pts[0] : pts[1], R = L === pts[0] ? pts[1] : pts[0];
+    return { from: '(' + pts[0].xs + ', ' + pts[0].ys + ')', to: '(' + pts[1].xs + ', ' + pts[1].ys + ')', L: '(' + L.xs + ', ' + L.ys + ')', R: '(' + R.xs + ', ' + R.ys + ')', down: R.y < L.y };
+  }
+  function slopeTriangle(vis, opts) {
+    var cfg = configOf(opts), W = widthOf(opts, cfg);
+    if (W < cfg.minWidth) return refuse('slopeTriangle', 'too-narrow');
+    var Q = slopeIn(vis.line);
+    if (!Q) return refuse('slopeTriangle', 'shape');
+    var pts = !!Q.L, legY = pts ? '?' : Q.dy, legX = pts ? '?' : Q.dx;
+    var room = Math.max(40, textWidth(legY, 13) + 16), tw = Math.min(230, W - 2 * PAD - room - (pts ? 40 : 10)), th = Math.round(tw * 0.55);
+    if (tw < 90) return refuse('slopeTriangle', 'too-narrow');
+    var x0 = PAD + (pts ? 40 : 10), x1 = x0 + tw, yt = PAD + 22, yb = yt + th, shapes = [], down = pts && Q.down;
+    // the corners: the slanted side from the left point to the right one; the right angle under the higher end
+    var A = down ? [x0, yt] : [x0, yb], Bp = down ? [x1, yb] : [x1, yt], Cn = down ? [x0, yb] : [x1, yb];
+    shapes.push(poly([A, Bp, Cn], 'vz-tri'));
+    shapes.push(line(A[0], A[1], Bp[0], Bp[1], 'vz-tri__slant'));
+    var vx = Cn[0], up = [vx, yt + 4], dn = [vx, yb - 4];
+    shapes = shapes.concat(arrow(vx, (yt + yb) / 2, up[0], up[1], 'vz-step'), arrow(vx, (yt + yb) / 2, dn[0], dn[1], 'vz-step'));
+    shapes = shapes.concat(arrow((x0 + x1) / 2, yb, x0 + 4, yb, 'vz-step'), arrow((x0 + x1) / 2, yb, x1 - 4, yb, 'vz-step'));
+    shapes.push(rect(Cn[0] + (down ? 0 : -10), yb - 10, 10, 10, 'vz-tri__corner'));
+    shapes.push(text(down ? vx - 8 : vx + 8, (yt + yb) / 2, legY, legY === '?' ? 'vz-cell__q' : 'vz-step__label', { anchor: down ? 'end' : 'start' }));
+    shapes.push(text((x0 + x1) / 2, yb + 16, legX, legX === '?' ? 'vz-cell__q' : 'vz-step__label'));
+    // the slope itself: blank, beside the middle of the slanted side, on the side away from the right angle
+    shapes.push(text((A[0] + Bp[0]) / 2 + (down ? 12 : -12), (A[1] + Bp[1]) / 2 - 12, '?', 'vz-cell__q'));
+    var labels = [];
+    if (pts) {
+      shapes.push(text(A[0] - 4, A[1] + (down ? -12 : 14), Q.L, 'vz-point__label', { anchor: 'middle' }));
+      shapes.push(text(Bp[0] + 4, Bp[1] + (down ? 14 : -12), Q.R, 'vz-point__label', { anchor: 'middle' }));
+      labels.push(Q.L, Q.R);
+    } else labels.push(Q.dy, Q.dx);
+    var txt = [{ key: 'vz-slope' }];
+    if (pts) txt.push({ key: 'vz-slope-points', params: { a: Q.from, b: Q.to } }, { key: 'vz-slope-legs-blank' });
+    else txt.push({ key: 'vz-slope-legs', params: { dy: Q.dy, dx: Q.dx } });
+    txt.push({ key: 'vz-slope-slant' });
+    return { ok: true, model: 'slopeTriangle', width: W, height: yb + 26 + PAD, shapes: shapes, text: txt, labels: labels, kind: pts ? 'points' : 'differences', part: pts ? null : Q.dy, expr: pts ? null : Q.dx };
+  }
+
+  // completing the square: a side holding x² (coefficient 1) and one x-term with a whole number, no parentheses.
+  // The strips have the same size whatever b is: their size would be b ÷ 2, which is the work.
+  function squareIn(lineText) {
+    var T = S.terms(lineText);
+    if (!T.ok) return null;
+    for (var i = 0; i < T.sides.length; i++) {
+      var side = T.sides[i], L = likesOf(side);
+      if (side.groups.length || L.other || !L.x2 || !L.x) continue;
+      var x2 = side.terms.filter(function (tm) { return tm.power === 2; }), x1 = side.terms.filter(function (tm) { return tm.power === 1; });
+      if (x2.length !== 1 || x1.length !== 1 || L.x2.n !== 1 || L.x2.d !== 1 || L.x.d !== 1 || L.x.n === 0) continue;
+      return { b: L.x.n, bLabel: termLabel(x1[0]) };
+    }
+    return null;
+  }
+  function squareTiles(vis, opts) {
+    var cfg = configOf(opts), W = widthOf(opts, cfg);
+    if (W < cfg.minWidth) return refuse('squareTiles', 'too-narrow');
+    var Q = squareIn(vis.line);
+    if (!Q) return refuse('squareTiles', 'shape');
+    var side = Math.min(120, Math.floor((W - 2 * PAD - 24) / 1.45)), k = Math.round(side * 0.42), ox = PAD + 22, oy = PAD + 20, shapes = [], take = Q.b < 0;
+    function tile(x, y, w, h, kind, label) {
+      return { type: 'group', cls: 'vz-chip pic-k-' + kind + (take && kind === 'x' ? ' vz-chip--neg' : ''), shapes: [rect(x, y, w, h, 'vz-chip__box')].concat(take && kind === 'x' ? [rect(x + 3, y + 3, w - 6, h - 6, 'vz-chip__hatch')] : []).concat([text(x + w / 2, y + h / 2, label, label === '?' ? 'vz-cell__q' : 'vz-chip__label')]) };
+    }
+    shapes.push(tile(ox, oy, side, side, 'x2', 'x²'));
+    shapes.push(tile(ox + side, oy, k, side, 'x', '?'));
+    shapes.push(tile(ox, oy + side, side, k, 'x', '?'));
+    shapes = shapes.concat(qBox(ox + side, oy + side, k, k));
+    shapes.push(text(ox + side / 2, oy - 10, 'x', 'vz-axis__name'), text(ox + side + k / 2, oy - 10, '?', 'vz-cell__q'));
+    shapes.push(text(ox - 12, oy + side / 2, 'x', 'vz-axis__name'), text(ox - 12, oy + side + k / 2, '?', 'vz-cell__q'));
+    return { ok: true, model: 'squareTiles', width: W, height: oy + side + k + PAD, shapes: shapes,
+      text: [{ key: take ? 'vz-square-take' : 'vz-square', params: { bx: Q.bLabel } }, { key: 'vz-square-sides' }, { key: 'vz-square-corner' }],
+      labels: ['x²', 'x', 'x'], part: Q.bLabel, b: Q.b };
+  }
+
+  // two or three proper fractions a/b joined by +, −, ·, ×, * or ÷ (parentheses around them allowed): one strip each
+  function fractionsIn(lineText) {
+    var s = String(lineText).replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/[()]/g, '');
+    if (!/^\d+\/\d+(?:[-+·×*÷]\d+\/\d+){1,2}$/.test(s)) return null;
+    var out = [], re = /(\d+)\/(\d+)/g, m;
+    while ((m = re.exec(s))) out.push({ a: Number(m[1]), b: Number(m[2]), label: m[1] + '/' + m[2] });
+    return out;
+  }
+  function fractionStrips(vis, opts) {
+    var cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.fractionStrips;
+    if (W < cfg.minWidth) return refuse('fractionStrips', 'too-narrow');
+    var F = fractionsIn(vis.line);
+    if (!F) return refuse('fractionStrips', 'shape');
+    if (F.some(function (f) { return f.a < 1 || f.b < 2 || f.a > f.b; })) return refuse('fractionStrips', 'shape');
+    if (F.some(function (f) { return f.b > C.maxParts; })) return refuse('fractionStrips', 'too-many');
+    var labW = Math.max.apply(null, F.map(function (f) { return textWidth(f.label, FONT); })) + 12, x0 = PAD + labW, barW = W - x0 - PAD, rowH = 30, gap = 12, shapes = [];
+    if (barW / Math.max.apply(null, F.map(function (f) { return f.b; })) < 12) return refuse('fractionStrips', 'too-narrow');
+    F.forEach(function (f, i) {
+      var y = PAD + i * (rowH + gap), cw = barW / f.b;
+      shapes.push(text(PAD + labW / 2 - 4, y + rowH / 2, f.label, 'vz-chip__label'));
+      for (var c = 0; c < f.b; c++) {
+        var cx = x0 + c * cw;
+        if (c < f.a) shapes.push({ type: 'group', cls: 'vz-strip vz-strip--on', shapes: [rect(cx, y, cw, rowH, 'vz-strip__on'), line(cx + 3, y + rowH - 3, cx + cw - 3, y + 3, 'vz-strip__mark')] });
+        else shapes.push(rect(cx, y, cw, rowH, 'vz-strip__off'));
+      }
+    });
+    return { ok: true, model: 'fractionStrips', width: W, height: PAD + F.length * (rowH + gap) - gap + PAD, shapes: shapes,
+      text: [{ key: 'vz-strips', params: { expr: pretty(String(vis.line).trim()) } }].concat(F.map(function (f) { return { key: 'vz-strip', params: { f: f.label, a: f.a, b: f.b } }; })),
+      labels: F.map(function (f) { return f.label; }), fractions: F.map(function (f) { return f.label; }), expr: pretty(String(vis.line).trim()) };
+  }
+
+  // a part of a whole as written: "30% of 80", or a decimal times a whole number in either order ("0.15 · 80",
+  // "40 · 1.5"). The top bar is the whole; the bottom bar is that part of it, its amount blank.
+  function percentIn(lineText) {
+    var s = String(lineText).replace(/[−–]/g, '-').replace(/\s+/g, ' ').trim(), N = '(\\d+(?:\\.\\d+)?)';
+    var m = new RegExp('^' + N + ' ?% ?(?:of|de|·|\\*|×) ?' + N + '$', 'i').exec(s);
+    if (m) return { m: Number(m[1]) / 100, mLabel: m[1] + '%', w: m[2] };
+    m = new RegExp('^' + N + ' ?(?:·|\\*|×) ?' + N + '$').exec(s);
+    if (!m) return null;
+    var d1 = /\./.test(m[1]), d2 = /\./.test(m[2]);
+    if (d1 === d2) return null;
+    return d1 ? { m: Number(m[1]), mLabel: m[1], w: m[2] } : { m: Number(m[2]), mLabel: m[2], w: m[1] };
+  }
+  function percentBar(vis, opts) {
+    var cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.percentBar;
+    if (W < cfg.minWidth) return refuse('percentBar', 'too-narrow');
+    var Q = percentIn(vis.line);
+    if (!Q || !(Q.m > 0)) return refuse('percentBar', 'shape');
+    if (Q.m > C.maxTimes) return refuse('percentBar', 'too-many');
+    var labW = textWidth(Q.mLabel, 13) + 14, x0 = PAD + labW, barW = W - x0 - PAD, unit = barW / Math.max(1, Q.m), barH = 34, y1 = PAD, y2 = y1 + barH + 14, shapes = [];
+    shapes.push({ type: 'group', cls: 'vz-tape__box pic-k-plain', shapes: [rect(x0, y1, unit, barH, 'vz-tape__cell'), text(x0 + unit / 2, y1 + barH / 2, Q.w, 'vz-tape__label')] });
+    shapes.push({ type: 'group', cls: 'vz-tape__box pic-k-x', shapes: qBox(x0, y2, Q.m * unit, barH) });
+    shapes.push(line(x0 + unit, y1, x0 + unit, y2 + barH + 6, 'vz-tape__same'));
+    shapes.push(text(PAD + labW / 2 - 4, y2 + barH / 2, Q.mLabel, 'vz-step__label'));
+    return { ok: true, model: 'percentBar', width: W, height: y2 + barH + 6 + PAD, shapes: shapes,
+      text: [{ key: 'vz-bar' }, { key: 'vz-bar-whole', params: { w: Q.w } }, { key: 'vz-bar-part', params: { m: Q.mLabel } }],
+      labels: [Q.w, Q.mLabel], whole: Q.w, part: Q.mLabel };
+  }
+
+  // a list of numbers as written ("20, 2, 5, 16, 13", "lower half: 2, 4, 9"): one card each, in the order written.
+  // Nothing is sorted, counted or marked: putting them in order is the student's own work (the page's cards swap).
+  function cardsIn(lineText) {
+    var s = String(lineText).replace(/[−–]/g, '-'), body = s.indexOf(':') >= 0 ? s.slice(s.lastIndexOf(':') + 1) : s;
+    body = body.replace(/\.\s*$/, '');
+    if (/[a-zA-Z=]/.test(body)) return null;
+    var parts = body.split(/\s*,\s*/).map(function (p) { return p.trim(); }).filter(function (p) { return p; });
+    if (parts.length < 3 || !parts.every(function (p) { return /^-?\d+(\.\d+)?$/.test(p); })) return null;
+    return parts.map(function (p) { return pretty(p); });
+  }
+  function numberCards(vis, opts) {
+    var cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.numberCards;
+    if (W < cfg.minWidth) return refuse('numberCards', 'too-narrow');
+    var cards = cardsIn(vis.line);
+    if (!cards) return refuse('numberCards', 'shape');
+    if (cards.length > C.maxCards) return refuse('numberCards', 'too-many');
+    var shapes = [], h = 40, gap = 8, x = PAD, y = PAD;
+    cards.forEach(function (c) {
+      var w = Math.max(36, textWidth(c, FONT) + 16);
+      if (x > PAD && x + w > W - PAD) { x = PAD; y += h + gap; }
+      shapes.push({ type: 'group', cls: 'vz-card', shapes: [rect(x, y, w, h, 'vz-card__box'), text(x + w / 2, y + h / 2, c, 'vz-chip__label')] });
+      x += w + gap;
+    });
+    return { ok: true, model: 'numberCards', width: W, height: y + h + PAD, shapes: shapes,
+      text: [{ key: 'vz-cards', params: { n: cards.length, items: cards.join(', ') } }], labels: cards.slice(), cards: cards.slice() };
+  }
+
   // ------------------------------------------------------------------ scene, texts, draw
-  var SCENES = { balance: balance, area: area, tape: tape, machine: machine, tableGraph: tableGraph, parabola: parabola, dataPlot: dataPlot, contrast: contrast };
+  var SCENES = { balance: balance, area: area, tape: tape, machine: machine, tableGraph: tableGraph, parabola: parabola, dataPlot: dataPlot, contrast: contrast,
+    twoTables: twoTables, timesChain: timesChain, slopeTriangle: slopeTriangle, squareTiles: squareTiles, fractionStrips: fractionStrips, percentBar: percentBar, numberCards: numberCards };
   function scene(vis, opts) {
     if (!vis || typeof vis.line !== 'string' || !SCENES[vis.model]) return refuse(vis && vis.model, 'shape');
     // a graph problem (extension 6, Part 4): its picture is the grid the page adds next, never one of these
@@ -1719,6 +2006,7 @@
   return {
     version: VERSION,
     models: MODELS.slice(),
+    laterModels: MODELS.slice(MODELS.indexOf('twoTables')),   // the December 2026 review, proposal 2.5
     scene: scene,
     draw: draw,
     first: first,
