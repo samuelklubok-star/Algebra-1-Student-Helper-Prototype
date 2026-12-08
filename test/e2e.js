@@ -11508,7 +11508,7 @@ async function feel33Checks(browser) {
     const w8 = want('lin-8', 'en');
     ok('feel-3-3: a solve names one thing a line did, after the kind words, in the verdict\'s live region: "' + w8 + '"',
       !!m && w8 === 'Line 1 undid the +8 on both sides.' && m.words === w8 && m.kindWords === STR.en['cele-alone'] && m.live && !m.hidden && m.visible && (await page.$$('#feedback-body .cele__move')).length === 1, JSON.stringify(m));
-    ok('feel-3-3: the sentence never moves focus (Check keeps it)', !!m && m.focus === 'btn-check', JSON.stringify(m));
+    ok('feel-3-3: the sentence never moves focus (it goes to "Next problem", feel review 4.2)', !!m && m.focus === 'next-win', JSON.stringify(m));
     ok('feel-3-3: the sentence names a line by its number and holds only the student\'s own term from the line before it', /^Line 1 /.test(m.words) && prob('lin-8').text.indexOf('+ 8') >= 0);
     // the same work checked again: no second celebration
     await checkByKey(page);
@@ -13410,7 +13410,7 @@ async function feelFoundChecks(browser) {
     if (!f) return null;
     const svg = f.querySelector('svg'), r = f.getBoundingClientRect(), box = document.getElementById('feedback-body').getBoundingClientRect();
     return { kind: f.dataset.found, title: (f.querySelector('.found__title') || {}).textContent, cap: (f.querySelector('figcaption') || {}).textContent,
-      role: svg && svg.getAttribute('role'), label: svg && svg.getAttribute('aria-label'), afterVerdict: !!(f.previousElementSibling && f.previousElementSibling.classList.contains('verdict')),
+      role: svg && svg.getAttribute('role'), label: svg && svg.getAttribute('aria-label'), afterVerdict: !!(f.previousElementSibling && (f.previousElementSibling.classList.contains('verdict') || (f.previousElementSibling.classList.contains('next-win') && f.previousElementSibling.previousElementSibling && f.previousElementSibling.previousElementSibling.classList.contains('verdict')))),
       count: document.querySelectorAll('figure.found').length, fits: r.right <= box.right + 1 && r.left >= box.left - 1, w: r.width,
       badge: !!document.querySelector('#feedback-body .cele__badge'), spark: document.querySelectorAll('.cele-spark').length,
       cele: (document.querySelector('#feedback-body .cele__words') || {}).textContent || null };
@@ -13435,7 +13435,7 @@ async function feelFoundChecks(browser) {
       !!f && f.count === 1 && f.kind === 'balance' && f.afterVerdict && f.title === STR.en['found-title'] && f.cap === STR.en['vz-cap-found-balance'] && f.role === 'img' && /level/.test(f.label) && /\bx\b/.test(f.label) && /7/.test(f.label), JSON.stringify(f));
     ok('feel-3-2: the picture takes the sparkle\'s place: the kind line\'s words stay, with no sparkle beside them or on the finished line',
       !!f && f.cele === STR.en['cele-alone'] && !f.badge && f.spark === 0, JSON.stringify(f));
-    ok('feel-3-2: focus stays on Check', (await page.evaluate(() => document.activeElement.id)) === 'btn-check');
+    ok('feel-3-2: the picture takes no focus (it goes to "Next problem", feel review 4.2)', (await page.evaluate(() => document.activeElement.id)) === 'next-win');
     // the work edited after the check: the old verdict is withdrawn, and so is the picture
     await page.fill('#line-1', 'x = 7 ');
     ok('feel-3-2: editing the finished work takes the picture away until the next Check', (await found(page)) === null);

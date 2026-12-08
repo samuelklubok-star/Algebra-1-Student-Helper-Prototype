@@ -3011,8 +3011,8 @@
         celeLine(okBox, r);   // the one kind line of a solve, read with the verdict (celebrations)
         body.appendChild(okBox);
         var waits = clWaits(r) || inWaits(r);   // a reason or a meaning still to write comes first: "Next problem" waits under it
-        if (!waits) nextWinBox(body);   // one filled "Next problem" right under the win (feel review 4.2)
-        foundFigure(body, r);   // "See what you found": one picture of the answer (feel review 3.2)
+        if (!waits) nextWinBox(body);   // one filled "Next problem" right under the win (feel review 4.2), so the focus on it keeps the win on screen
+        foundFigure(body, r);   // "See what you found": one picture of the answer (feel review 3.2), under the way on
         clWhyBox(body, r);   // one-word classifications: "Why?" (extension 7)
         inWordsBox(body, r);   // a meaning question: the meaning in the student's own words (Part 4, item 14)
         if (waits) nextWinBox(body);

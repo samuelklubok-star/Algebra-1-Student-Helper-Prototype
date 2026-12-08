@@ -742,6 +742,20 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-strip__icon { color: var(--rc, var(--pen)); font-size: .85rem; }
 .tree-strip__text { min-width: 0; overflow-wrap: anywhere; }
 .tree-strip__go { min-height: 44px; }
+/* feel review 4.2: the card is one line (the title, the words, "Open it on your tree"); the maps and the used skills
+   fold under "More about this problem", a native <details> that starts closed */
+.tree-strip__line { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; min-width: 0; }
+.tree-strip__head { margin: 0; flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.tree-strip__head .tree-strip__title { display: inline; margin: 0 .35rem 0 0; }
+.tree-strip__more > summary { min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); cursor: pointer; font-weight: 700; color: var(--ink); list-style: none; }
+.tree-strip__more > summary::-webkit-details-marker { display: none; }
+.tree-strip__more > summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
+.tree-strip__more[open] > summary::before { transform: rotate(45deg); }
+.tree-strip__more[open] > summary { margin-bottom: var(--space-2); }
+/* feel review 4.2: one filled "Next problem" under the win; the visit's counts sit under the open teacher card */
+.next-win { margin-top: var(--space-3); }
+.next-win__btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; }
+.session__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; flex-basis: 100%; }
 .tree-came h4 { margin-bottom: .2rem; }
 .tree-came li { padding: .25rem 0; border-top: 1px dashed var(--rule); font-size: .92rem; }
 @media (forced-colors: active) { .tree-strip { border-left-color: Highlight; } .tree-strip__icon { color: Highlight; } }
@@ -15085,6 +15099,7 @@ StepCheckBoot.add("strings.js", (function () {
     'strip-guess': '{skill}: right on a later try, and that’s good practice. Only a right first try counts toward done here.',
     'strip-done': '{skill}: done.', 'strip-soon': '{skill}: solved on your own.',
     'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open {skill} on your tree',
+    'strip-more': 'More about this problem', 'next-win': 'Next problem',
     'tree-came-up': 'Came up this visit', 'tree-came-row': '{label}: {times}, {fixed}.',
     'tree-came-once': 'once', 'tree-came-n': '{n} times',
     'tree-came-fixed-0': 'not fixed alone yet', 'tree-came-fixed-once': 'fixed alone once', 'tree-came-fixed-n': 'fixed alone {n} times',
@@ -16461,6 +16476,7 @@ StepCheckBoot.add("strings.js", (function () {
     'strip-guess': '{skill}: bien en otro intento, y eso es buena práctica. Aquí solo cuenta para «hecha» si sale bien al primer intento.',
     'strip-done': '{skill}: hecha.', 'strip-soon': '{skill}: resuelto por tu cuenta.',
     'strip-go': 'Ábrela en tu árbol', 'strip-go-aria': 'Abrir {skill} en tu árbol',
+    'strip-more': 'Más sobre este problema', 'next-win': 'Siguiente problema',
     'tree-came-up': 'Salió en esta visita', 'tree-came-row': '{label}: {times}, {fixed}.',
     'tree-came-once': 'una vez', 'tree-came-n': '{n} veces',
     'tree-came-fixed-0': 'todavía no corregido por tu cuenta', 'tree-came-fixed-once': 'corregido por tu cuenta una vez', 'tree-came-fixed-n': 'corregido por tu cuenta {n} veces',
@@ -33386,7 +33402,7 @@ StepCheckBoot.add("app.js", (function () {
     nmOnReset();
     if (r.ok && r.state === 'complete' && !opts.auto) reviewSolved();
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
-    if (!opts.auto && !opts.byModel && !opts.fromGrid) feedbackIntoView(r);
+    if (!opts.auto && !opts.byModel && !opts.fromGrid) { feedbackIntoView(r); nextWinFocus(r); }
   }
   function feedbackIntoView(r) {
     var fb = $('feedback'), v = fb && !fb.hidden ? $('feedback-body').querySelector('.verdict') : null;
@@ -34680,8 +34696,7 @@ StepCheckBoot.add("app.js", (function () {
         progressExplained(E.text); E.saved = true; E.error = ''; renderFeedback();
       } }, t('explain-done')));
     }
-    if (!ssOnSheet()) btnRow.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', onclick: nextProblem }, t('next-problem')));
-    box.appendChild(btnRow);
+    if (btnRow.firstChild) box.appendChild(btnRow);
     if (E.saved && !E.error) box.appendChild(h('p', { class: 'field-note', role: 'status', text: t('explain-saved') }));
     if (E.error) box.appendChild(h('p', { class: 'field-note', text: E.error }));
     if (E.feedback) {
@@ -34726,6 +34741,17 @@ StepCheckBoot.add("app.js", (function () {
     return h('div', { class: 'explain-fb', 'data-verdict': fb.verdict }, h('strong', { text: aiVerdictWord(fb.verdict) }), mathNodes(fb.text, true));
   }
 
+  function nextWinShown() { return !ssOnSheet() && !explorePanelEnds() && state.topic !== 'find' && state.topic !== 'regents'; }
+  function nextWinBox(body) {
+    if (!nextWinShown()) return;
+    body.appendChild(h('div', { class: 'coach-actions next-win' }, h('button', { type: 'button', class: 'btn btn--primary next-win__btn', id: 'next-win', 'data-fk': 'next-win', onclick: nextProblem },
+      iconAs('next', 'next-win__icon'), h('span', { text: t('next-win') }))));
+  }
+  function nextWinFocus(r) {
+    if (!r || !r.ok || r.state !== 'complete' || clWaits(r) || inWaits(r)) return;
+    var b = $('next-win');
+    if (b) b.focus();
+  }
   function nextProblem() {
     if (ssOnSheet()) { ssNext(); return; }
     if (state.topic === 'path') { pathNext(); return; }
@@ -34814,9 +34840,12 @@ StepCheckBoot.add("app.js", (function () {
         var okBox = verdict('ok', t('done-t'), msg);
         celeLine(okBox, r);
         body.appendChild(okBox);
+        var waits = clWaits(r) || inWaits(r);
+        if (!waits) nextWinBox(body);
         foundFigure(body, r);
         clWhyBox(body, r);
         inWordsBox(body, r);
+        if (waits) nextWinBox(body);
         treeNoteBox(body);
         nmOfferBox(body, r);
         pmConfirm(body);
@@ -34843,12 +34872,18 @@ StepCheckBoot.add("app.js", (function () {
     var fixed = Object.keys(s.fixed);
     var fixedCount = fixed.reduce(function (a, k) { return a + s.fixed[k]; }, 0);
     var count = function (n, key) { return n === 1 ? t(key + '-1') : t(key + '-n', { n: n }); };
-    el.appendChild(h('strong', { text: t('session') }));
-    el.appendChild(h('span', { class: 'chip', text: count(s.checks, 'checks') }));
-    el.appendChild(h('span', { class: 'chip', text: count(finished, 'finished') }));
-    el.appendChild(h('span', { class: 'chip', text: count(fixedCount, 'fixed') }));
-    fixed.forEach(function (k) { el.appendChild(h('span', { class: 'chip', text: mistakeText(k, 'label') + (s.fixed[k] > 1 ? ' ×' + s.fixed[k] : '') })); });
+    var chips = function () {
+      var row = h('div', { class: 'session__chips', id: 'session-chips' });
+      row.appendChild(h('strong', { text: t('session') }));
+      row.appendChild(h('span', { class: 'chip', text: count(s.checks, 'checks') }));
+      row.appendChild(h('span', { class: 'chip', text: count(finished, 'finished') }));
+      row.appendChild(h('span', { class: 'chip', text: count(fixedCount, 'fixed') }));
+      fixed.forEach(function (k) { row.appendChild(h('span', { class: 'chip', text: mistakeText(k, 'label') + (s.fixed[k] > 1 ? ' ×' + s.fixed[k] : '') })); });
+      el.appendChild(row);
+    };
+    if (!hoReady()) { chips(); ssRender(); return; }
     hoSessionPart(el, finished);
+    if (state.hoOpen && $('ho-card')) chips();
     ssRender();
   }
 
@@ -36835,6 +36870,7 @@ StepCheckBoot.add("app.js", (function () {
     });
     return p;
   }
+  var stripMore = null;
   function renderStrip() {
     var el = $('tree-strip');
     if (!el) return;
@@ -36843,13 +36879,24 @@ StepCheckBoot.add("app.js", (function () {
     var line = !!words && !hidden && (lit.length > 1 || (stripFresh(Sp) && nmShownNow()));
     var sig = words ? lang + '|' + Sp.skill + '|' + words + '|' + named.join(',') + '|' + (hidden ? 'wait' : lit.join(',')) + '|' + (line ? 'line' : '') + '|' + (usCfg().maxRegions || 0) : '';
     if ((el.getAttribute('data-sig') || '') === sig) return;
+    var oldFold = $('tree-strip-more'), oldOpen = !!(oldFold && oldFold.open);
     clear(el);
     el.removeAttribute('style');
     if (!sig) { el.removeAttribute('data-sig'); return; }
     el.setAttribute('data-sig', sig);
     var skill = Sp.skill, mm = practicedMap(skill, named, lit);
     if (mm) el.setAttribute('style', mm.style);
-    el.appendChild(h('p', { class: 'eyebrow tree-strip__title', id: 'tree-strip-title', tabindex: '-1', text: t('tx-practiced') }));
+    var foldKey = Sp.key + '|' + skill;
+    if (!stripMore || stripMore.key !== foldKey) stripMore = { key: foldKey, open: false };
+    else if (oldFold) stripMore.open = oldOpen;
+    el.appendChild(h('div', { class: 'tree-strip__line' },
+      h('p', { class: 'tree-strip__head' }, h('span', { class: 'eyebrow tree-strip__title', id: 'tree-strip-title', tabindex: '-1', text: t('tx-practiced') }), ' ',
+        h('span', { class: 'tree-strip__text', text: words })),
+      h('button', { type: 'button', class: 'btn btn--ghost tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
+        onclick: function () { selectSkill(skill, true); } }, t('strip-go'))));
+    var fold = h('details', { class: 'tree-strip__more', id: 'tree-strip-more' }, h('summary', { text: t('strip-more') }));
+    if (stripMore.open) fold.open = true;
+    fold.addEventListener('toggle', function () { if (stripMore && stripMore.key === foldKey) stripMore.open = fold.open; });
     var row = h('div', { class: 'tree-strip__row' });
     if (mm) {
       var pic = h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true' }, icon('tree')), h('span', { text: branchName(mm.unit) })));
@@ -36870,17 +36917,14 @@ StepCheckBoot.add("app.js", (function () {
       row.appendChild(pic);
     }
     var col = h('div', { class: 'tree-strip__col' });
-    col.appendChild(h('p', { class: 'tree-strip__text', text: words }));
     if (hidden) {
       col.appendChild(h('p', { class: 'us-wait', id: 'us-wait' }, h('span', { class: 'us-wait__icon', 'aria-hidden': 'true' }, icon('tree')), ' ', t('us-wait')));
       col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost us-show', id: 'us-show', 'aria-describedby': 'us-show-note', onclick: usReveal }, t('us-show')));
       col.appendChild(h('p', { class: 'field-note us-show-note', id: 'us-show-note', text: t('us-show-note') }));
     } else if (line) col.appendChild(usLine(Sp, lit));
     if (named.length) col.appendChild(h('p', { class: 'tree-strip__named', id: 'tree-strip-named' }, iconAs('star', 'tree-strip__icon'), ' ', t('nm-strip', { skills: named.map(skillName).join(', ') })));
-    col.appendChild(h('button', { type: 'button', class: 'btn btn--ghost tree-strip__go', 'aria-label': t('strip-go-aria', { skill: skillName(skill) }),
-      onclick: function () { selectSkill(skill, true); } }, t('strip-go')));
-    row.appendChild(col);
-    el.appendChild(row);
+    if (col.firstChild) row.appendChild(col);
+    if (row.firstChild) { fold.appendChild(row); el.appendChild(fold); }
   }
   function progressExplained(text) {
     var words = String(text || '').trim().split(/\s+/).filter(Boolean).length, skills = attemptSkills();
