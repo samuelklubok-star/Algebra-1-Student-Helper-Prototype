@@ -268,6 +268,7 @@ async function serverPage(browser, url, opts) {
   opts = opts || {};
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: opts.scale || 1 });
   const page = await ctx.newPage();
+  if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -457,6 +458,7 @@ async function sizeChecks(browser) {
     const base = 'http://127.0.0.1:' + server.address().port;
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
+    if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
     page.setDefaultTimeout(15000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -673,6 +675,7 @@ async function useTyped(page) {
   if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
 }
 async function customProblem(page, text) {
+  await page.evaluate(() => { for (let p = document.getElementById('tab-custom'); p; p = p.parentElement) if (p.tagName === 'DETAILS' && !p.open) p.open = true; });   // 4.1, E2E_FOLD=1: its fold first (with the fold off, nothing)
   await page.click('#tab-custom');
   await page.fill('#custom-problem', text);
   await useTyped(page);
@@ -11088,12 +11091,14 @@ async function ariaChecks(browser) {
   const codeFor = (day, done) => SCODE.encode({ day: day, done: done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
   const loadCode = async (page, code) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
   // what a text box says after its name when it has the focus: the words its aria-describedby points at
+  // a pill inside the closed fold of "Pick a problem" (4.1, with E2E_FOLD=1) is shown first; with the fold off this only clicks
+  const pill = async (page, id) => { await page.evaluate((x) => { for (let p = document.getElementById(x); p; p = p.parentElement) if (p.tagName === 'DETAILS' && !p.open) p.open = true; }, id); await page.click('#' + id); };
   const described = (page, sel) => page.$eval(sel, (el) => (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean).map((id) => { const d = document.getElementById(id); return d ? d.textContent.trim() : '(no element #' + id + ')'; }).join(' | '));
 
   // ---- flows 1 and 2: type a problem and check it; the hint ladder
   {
     const { page, ctx, errors } = await fresh();
-    await page.click('#tab-custom');
+    await pill(page, 'tab-custom');
     await page.fill('#custom-problem', 'Solve 3x + 5x + 4 = 20');
     await page.click('#own-use');
     await page.waitForSelector('#own-box[data-stage="confirm"] #own-reading');
@@ -11155,11 +11160,11 @@ async function ariaChecks(browser) {
   // ---- flow 5: "Find the mistake": the work to read, then the choices
   {
     const { page, ctx, errors } = await fresh();
-    await page.click('#tab-linear');
+    await pill(page, 'tab-linear');
     await page.click('#btn-clear');
     await typeLines(page, byId['lin-1'].solution);
     await page.click('#btn-check');
-    await page.click('#tab-find');
+    await pill(page, 'tab-find');
     await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
     await page.click('.find-skill[data-skill="lin-distribute"]');
     await page.waitForSelector('#find[data-phase="spot"]');
@@ -14357,6 +14362,7 @@ let browser;
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
+    if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
     page.setDefaultTimeout(15000);
     const errors = [];
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -17505,6 +17511,7 @@ let browser;
     {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       const page = await ctx.newPage();
+      if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.route('https://standalone.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: fs.readFileSync(path.join(ROOT, 'dist', 'standalone.html'), 'utf8') }));

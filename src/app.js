@@ -2896,7 +2896,7 @@
     if (state.topic === 'which') { whichNext(); return; }
     if (state.topic === 'find') return;
     if (state.topic === 'regents') { rgNext(); return; }   // "Regents practice": on to the next question of the set
-    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); var own = $('custom-problem'); if (own) own.focus(); return; }   // the focus (and the view) goes back to the problem box
+    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); var own = $('custom-problem'); if (own) { pfReveal(own); own.focus(); } return; }   // the focus (and the view) goes back to the problem box
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
     selectProblem(list[(idx + 1) % list.length].id);
@@ -5509,7 +5509,7 @@
     state.customLike = ex ? { skill: skillName(id), example: ex.target || ex.text } : null;
     renderTopicBody();
     $('pick-title').scrollIntoView({ block: 'start' });
-    if ($('custom-problem')) $('custom-problem').focus();
+    if ($('custom-problem')) { pfReveal($('custom-problem')); $('custom-problem').focus(); }
   }
 
   // ---- the check-up (T3): StepCheckDiagnostic (src/diagnostic.js) picks each question; the math engine decides
@@ -7017,7 +7017,7 @@
     renderAll();
     $('pick-title').scrollIntoView({ block: 'start' });
     var go = $(started ? 'find-title' : 'find-list-title');
-    if (go) go.focus({ preventScroll: true });
+    if (go) { pfReveal(go); go.focus({ preventScroll: true }); }
     if (started) pathStatus(t('find-intro') + ' ' + t('find-step-1'));
   }
   function fmTap(k) {
@@ -9750,7 +9750,7 @@
     if (state.topic !== 'custom') selectTopic('custom'); else renderTopicBody();
     $('pick-title').scrollIntoView({ block: 'start' });
     var b = $('custom-problem');
-    if (b) b.focus({ preventScroll: true });
+    if (b) { pfReveal(b); b.focus({ preventScroll: true }); }
   }
   // a new problem, Clear, or a check of changed work ends a naming that belongs to other work: the naming stays open only
   // while the finished work it names is the work on the sheet (the same problem and lines, still finished)
