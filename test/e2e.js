@@ -8953,7 +8953,7 @@ async function fixes2026A11y(browser) {
     const marks = snap.split('\n').filter((l) => /- mark/.test(l));
     ok('a11y 10-12: the marked part is read as the math alone, with no "▸" before it', marks.length > 0 && !snap.includes('▸') && marks.some((l) => l.includes('3x + 5x')), marks.join(' | ') || snap.slice(0, 400));
     // (December 2026 review, 4.12: the triangle stays on What's next's mark only; the look-again line on the sheet has none)
-    ok('a11y 10-12: the triangle still shows on the screen', await page.evaluate(() => /▸/.test(getComputedStyle(document.querySelector('#feedback .look-mark'), '::before').content)));
+    ok('a11y 10-12: the triangle still shows on the screen', await page.evaluate(() => /▸/.test(getComputedStyle(document.querySelector('#feedback .next-mark'), '::before').content)));
     ok('a11y 10-12: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -9009,7 +9009,6 @@ async function fixes2026A11y(browser) {
   }
 }
 
-// look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
 // December 2026 review, 4.12: a clearer "Look again" mark (docs/review-2026-12-feel.md). The marked part sits on the
 // slip (the 4 the −3 did not reach, no longer the 3 it did), with no "▸" inside the math (the screen-reader words stay),
 // and when a new slip comes after hints were shown, one line says why the hints start again. E2E_ONLY=feel-4-12.
@@ -9079,6 +9078,7 @@ async function feel412Checks(browser) {
   }
 }
 
+// look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
 async function fixes2026Look(browser) {
   // fix 1a-1: "Practice this skill" opens one problem with the pool closed and lands the student on the sheet
   for (const vp of [{ width: 320, height: 568 }, { width: 568, height: 320 }, { width: 1280, height: 800 }]) {
