@@ -14999,11 +14999,11 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-suggest-mark': 'Try this', 'tree-suggest-aria': 'A good next step.',
     'tree-explained-yes': 'You explained a step in your own words.', 'tree-explained-no': 'Still to do: explain one step in your own words.',
     'tree-practice': 'Practice this skill',
-    'tree-fb-progress': 'Skill tree: {skill}, {n} of {need} problems with no hints.', 'tree-fb-explain': 'Now explain one step below to finish it.',
+    'tree-fb-progress': 'Skill tree: {skill}, {n} of {need} problems with no hints.', 'tree-fb-explain': 'To finish the skill “{skill}”, explain one step below.',
     'tree-fb-done': 'You finished “{skill}”!', 'tree-fb-opened': 'New skill open: {skill}.', 'tree-fb-see': 'See it on the tree',
     'tree-type-like': 'To practice “{skill}”, type a new problem like this one:',
     'strip-progress': '{skill}: {n} of {need} solved on your own.',
-    'strip-help': '{skill}: solved with help. Help is fine; this one just doesn’t count toward done.',
+    'strip-help': '{skill}: solved with help, and that’s how you learn. Solve one on your own to count it toward done.',
     'strip-given': '{skill}: line 1 was done for you, so this one doesn’t count toward done. The next ones can.',
     'strip-guess': '{skill}: right on a later try, and that’s good practice. Only a right first try counts toward done here.',
     'strip-done': '{skill}: done.', 'strip-soon': '{skill}: solved on your own.',
@@ -15164,6 +15164,7 @@ StepCheckBoot.add("strings.js", (function () {
     'game-xp': '+{n} XP in all.',
     'game-ability': 'New tool for your toolbox: {name}.',
     'game-quest': 'Today’s quest is done.',
+    'game-quest-session': 'Today’s quest is done. Your session keeps going.',
     'game-streak': 'Streak: {n} days.', 'game-streak-one': 'Streak started: 1 day.',
     'game-streak-freeze': 'Streak: {n} days. A freeze day covered the day you missed.',
     'game-launch': 'Liftoff: you finished the {branch} mission.',
@@ -16037,7 +16038,7 @@ StepCheckBoot.add("strings.js", (function () {
     'us-main': '{skill} (main)',
     'us-wait': 'Name the skills to see which ones this problem used.',
     'us-show': 'Show the skills it used',
-    'us-show-note': 'You will see them now, and naming them for this problem won’t earn XP.',
+    'us-show-note': 'You will see them now, in place of naming them.',
     'us-mini-aria': 'Map of {branch}. Lit: {list}.',
     'us-more': 'Also used in:',
     'us-node-tag': 'Just used',
@@ -16291,11 +16292,11 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-suggest-mark': 'Intenta esta', 'tree-suggest-aria': 'Un buen paso siguiente.',
     'tree-explained-yes': 'Explicaste un paso con tus propias palabras.', 'tree-explained-no': 'Falta: explica un paso con tus propias palabras.',
     'tree-practice': 'Practicar esta habilidad',
-    'tree-fb-progress': 'Árbol de habilidades: {skill}, {n} de {need} problemas sin pistas.', 'tree-fb-explain': 'Ahora explica un paso abajo para terminarla.',
+    'tree-fb-progress': 'Árbol de habilidades: {skill}, {n} de {need} problemas sin pistas.', 'tree-fb-explain': 'Para terminar la habilidad «{skill}», explica un paso abajo.',
     'tree-fb-done': '¡Terminaste «{skill}»!', 'tree-fb-opened': 'Nueva habilidad abierta: {skill}.', 'tree-fb-see': 'Verla en el árbol',
     'tree-type-like': 'Para practicar «{skill}», escribe un problema nuevo como este:',
     'strip-progress': '{skill}: {n} de {need} resueltos por tu cuenta.',
-    'strip-help': '{skill}: resuelto con ayuda. Pedir ayuda está bien; este solo no cuenta para «hecha».',
+    'strip-help': '{skill}: resuelto con ayuda, y así se aprende. Resuelve uno por tu cuenta para que cuente para «hecha».',
     'strip-given': '{skill}: la línea 1 ya estaba hecha, así que este no cuenta para «hecha». Los siguientes sí pueden contar.',
     'strip-guess': '{skill}: bien en otro intento, y eso es buena práctica. Aquí solo cuenta para «hecha» si sale bien al primer intento.',
     'strip-done': '{skill}: hecha.', 'strip-soon': '{skill}: resuelto por tu cuenta.',
@@ -16456,6 +16457,7 @@ StepCheckBoot.add("strings.js", (function () {
     'game-xp': '+{n} XP en total.',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
     'game-quest': 'El reto de hoy está terminado.',
+    'game-quest-session': 'El reto de hoy está terminado. Tu sesión sigue.',
     'game-streak': 'Racha: {n} días.', 'game-streak-one': 'Empezó tu racha: 1 día.',
     'game-streak-freeze': 'Racha: {n} días. Un día de pausa cubrió el día que faltaste.',
     'game-launch': 'Despegue: terminaste la misión de {branch}.',
@@ -17443,7 +17445,7 @@ StepCheckBoot.add("strings.js", (function () {
     'us-main': '{skill} (principal)',
     'us-wait': 'Nombra las habilidades para ver cuáles usó este problema.',
     'us-show': 'Mostrar las habilidades que usó',
-    'us-show-note': 'Las verás ahora, y nombrarlas en este problema ya no te dará XP.',
+    'us-show-note': 'Las verás ahora, en lugar de nombrarlas.',
     'us-mini-aria': 'Mapa de {branch}. Habilidades iluminadas: {list}.',
     'us-more': 'También se usó en:',
     'us-node-tag': 'Recién usada',
@@ -35874,8 +35876,8 @@ StepCheckBoot.add("app.js", (function () {
     if (!v || v.status === 'soon') {  }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
       var explain = v.clean >= v.need && v.needExplanation && !v.explained;
-      if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain') : ''));
-      else if (explain) lines.push(t('tree-fb-explain'));
+      if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain', { skill: skillName(N.skill) }) : ''));
+      else if (explain) lines.push(t('tree-fb-explain', { skill: skillName(N.skill) }));
     }
     N.opened.forEach(function (id) { lines.push(t('tree-fb-opened', { skill: skillName(id) })); });
     var Gn = N.game;
@@ -35883,7 +35885,7 @@ StepCheckBoot.add("app.js", (function () {
       if (Gn.launch) lines.unshift(t('game-launch', { branch: branchName(Gn.launch) }));
       if (Gn.bossRetry) lines.push(t(Gn.bossNew ? 'game-boss-retry-new' : 'game-boss-retry'));
       Gn.abilities.forEach(function (a) { lines.push(t('game-ability', { name: t('ab-' + a) })); });
-      if (Gn.quest) lines.push(t('game-quest'));
+      if (Gn.quest) lines.push(t(Gn.questSession ? 'game-quest-session' : 'game-quest'));
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
       if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : 'game-xp-alone', { n: Gn.solveXp }));
       if (Gn.xp && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(t('game-xp', { n: Gn.xp }));
@@ -36491,6 +36493,7 @@ StepCheckBoot.add("app.js", (function () {
       if (Q.refresh && skills.indexOf(Q.refresh) >= 0) Q.refreshed = true;
       if ((!Q.skill || Q.solved >= Q.need) && (!Q.refresh || Q.refreshed)) { Q.done = true; note.quest = true; gameXp('quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; }
     }
+    if (note.quest) { var sv = ssView(); note.questSession = !!sv && sv.phase === 'running' && sv.step !== 'exit' && sv.step !== 'done'; }
     if (state.topic === 'custom' && state.boss && S.normalize(problemText(), { keepVerb: true }) === S.normalize(state.boss.problem, { keepVerb: true })) {
       if (clean && tree.meta.abilities.indexOf('launch-' + state.boss.branch) < 0) {
         tree.meta.abilities.push('launch-' + state.boss.branch); gameXp('launch'); note.launch = state.boss.branch; tree.justLaunched = true;
