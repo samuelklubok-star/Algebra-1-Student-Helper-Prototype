@@ -14854,13 +14854,14 @@ async function feel48Checks(browser) {
     ok(N + ': nothing stored (only the teacher-view toggle may be), nothing sent, no page errors', st.local.every((k) => k === 'stepcheck-teacher') && st.session === 0 && st.cookie === '' && sent.length === 0 && errors.length === 0, JSON.stringify({ st, sent, errors }));
     await ctx.close();
   }
-  // the region check (the drawer's "Check this region") runs in focus mode too, and a stopped one gives the map back
+  // the region check ("Check this region", in the region's header since review 4.10) runs in focus mode too, and a
+  // stopped one gives the map back
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
     await qcOpen(page);
     await treeOpen(page, 'num-simplify-sqrt');
-    ok('feel 4.8: the drawer offers "Check this region"', !!(await page.$('#qc-region-panel')));
-    await page.click('#qc-region-panel');
+    ok('feel 4.8: the region\'s header offers "Check this region"', !!(await page.$('.te-branch #qc-region-go')));
+    await page.click('#qc-region-go');
     await page.waitForSelector('#qc-can');
     ok('feel 4.8: a region check runs in focus mode (the drawer and the map hidden)', JSON.stringify(await tabShows(page)) === FOCUS, JSON.stringify(await tabShows(page)));
     await page.click('#qc-stop');
