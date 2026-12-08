@@ -14331,8 +14331,105 @@ async function feelQuietHeaderChecks(browser) {
   }
 }
 
+// ---- review December 2026, proposal 4.6: a shorter top while working (E2E_ONLY=feel-4-6). During a problem, a session
+// step or a check-up card the eyebrow, the intro paragraph and the AI pill step aside; the title (h1) and the header's
+// buttons stay. The first screen and the tree's map keep the full top.
+async function feelTopChecks(browser) {
+  const STR = require('../src/strings.js');
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const top = (page) => page.evaluate(() => {
+    const vis = (sel) => { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+    const h1 = document.querySelector('.masthead h1'), m = document.querySelector('.masthead');
+    return { short: m.classList.contains('is-short'), eyebrow: vis('.masthead .eyebrow'), lede: vis('.masthead .lede'), pill: vis('#ai-pill'), h1: vis('.masthead h1'), h1Text: h1.textContent,
+      lang: vis('#lang-toggle'), display: vis('#display-toggle'), sound: vis('#sound-toggle'), tabs: vis('#view-tab-practice'), height: Math.round(m.getBoundingClientRect().height),
+      pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+  });
+  const full = (v) => !v.short && v.eyebrow && v.lede && v.pill && v.h1;
+  const shortTop = (v) => v.short && !v.eyebrow && !v.lede && !v.pill && v.h1 && v.lang && v.display && v.sound && v.tabs;
+
+  // A. phone width, keyboard only: the first screen has the full top; a session step shortens it; "Stop for now" brings it back
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 } });
+    outside(page);
+    const v0 = await top(page);
+    ok('feel-4-6: the first screen (the opening sample, nothing typed) keeps the full top: eyebrow, intro, AI pill and the title', full(v0), JSON.stringify(v0));
+    const y0 = await page.evaluate(() => Math.round(document.getElementById('ss-box').getBoundingClientRect().top + window.scrollY));
+    await page.focus('#ss-start');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.getElementById('ss-box').getAttribute('data-mode') === 'run');
+    const v1 = await top(page);
+    const y1 = await page.evaluate(() => Math.round(document.getElementById('ss-box').getBoundingClientRect().top + window.scrollY));
+    ok('feel-4-6: a session step (started by keyboard) hides the eyebrow, the intro and the AI pill; the title, tabs and header buttons stay', shortTop(v1), JSON.stringify(v1));
+    ok('feel-4-6: the session box starts higher on a 390 px phone (at least 80 px)', y0 - y1 >= 80, y0 + ' -> ' + y1);
+    const h1 = await page.evaluate(() => { const e = document.querySelector('.masthead h1'); return { level: e.tagName, count: document.querySelectorAll('h1').length }; });
+    const snap = await page.locator('.masthead').ariaSnapshot();
+    ok('feel-4-6: the page title stays a level-1 heading for screen readers while the top is short', h1.level === 'H1' && h1.count === 1 && /heading "Algebra Step Checker" \[level=1\]/.test(snap), snap);
+    await page.focus('#ss-stop');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.getElementById('ss-box').getAttribute('data-mode') !== 'run');
+    const v2 = await top(page);
+    ok('feel-4-6: "Stop for now" (nothing typed, back on the opening sample) brings the full top back', full(v2), JSON.stringify(v2));
+    ok('feel-4-6 (phone): nothing stored or sent, no page errors', sent.length === 0 && (await stored(page)) && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // B. typing on the sheet, and picking another problem, shorten the top; the tree's map has the full top; a check-up card is short
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    outside(page);
+    await page.focus('#line-0');
+    await page.keyboard.press('End');
+    await page.keyboard.type(' ');
+    const v1 = await top(page);
+    ok('feel-4-6: writing on the sheet shortens the top', shortTop(v1), JSON.stringify(v1));
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#qc-start');
+    const v2 = await top(page);
+    ok('feel-4-6: the skill tree\'s map keeps the full top', full(v2), JSON.stringify(v2));
+    await page.focus('#qc-start');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#qc-can');
+    const v3 = await top(page);
+    ok('feel-4-6: a check-up card shortens the top', shortTop(v3), JSON.stringify(v3));
+    await page.click('#view-tab-practice');
+    const v4 = await top(page);
+    ok('feel-4-6: back on Practice with the student\'s own writing, the top stays short', shortTop(v4), JSON.stringify(v4));
+    ok('feel-4-6 (desktop): nothing stored or sent, no page errors', sent.length === 0 && (await stored(page)) && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const v0 = await top(page);
+    const other = await page.evaluate(() => { const b = document.querySelector('#topic-body .problem-btn[aria-pressed="false"]'); return b ? b.dataset.id : null; });
+    if (other) await page.click('#topic-body .problem-btn[data-id="' + other + '"]');
+    const v1 = await top(page);
+    ok('feel-4-6: picking another problem shortens the top', full(v0) && !!other && shortTop(v1), other + JSON.stringify(v1));
+    ok('feel-4-6 (pick): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // C. Spanish at 320 px, dark, forced colors: the same, the title in Spanish, no sideways scroll
+  for (const o of [{ name: 'Spanish 320 px', viewport: { width: 320, height: 640 }, query: '?lang=es' }, { name: 'dark', dark: true }, { name: 'forced colors', forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, o);
+    outside(page);
+    await page.click('#ss-start');
+    await page.waitForFunction(() => document.getElementById('ss-box').getAttribute('data-mode') === 'run');
+    const v = await top(page);
+    const es = o.query ? v.h1Text === STR.es['title-a'] + STR.es['title-b'] + STR.es['title-c'] : true;
+    ok('feel-4-6 (' + o.name + '): a session step has the short top with the title, and no sideways scroll', shortTop(v) && es && v.pageW <= v.winW, JSON.stringify(v));
+    ok('feel-4-6 (' + o.name + '): nothing stored or sent, no page errors', sent.length === 0 && (await stored(page)) && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
+  // E2E_ONLY=feel-4-6 runs the "shorter top while working" checks alone (review December 2026, proposal 4.6)
+  if (process.env.E2E_ONLY === 'feel-4-6') {
+    browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
+    await feelTopChecks(browser); await finish(); return;
+  }
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
   // E2E_ONLY=explorer runs the skill tree explorer's checks alone (for working on dist/tree-explorer.html)
   if (process.env.E2E_ONLY === 'explorer') { await explorerChecks(browser); await finish(); return; }

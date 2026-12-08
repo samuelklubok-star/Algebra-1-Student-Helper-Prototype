@@ -1090,6 +1090,7 @@
       try { input.setSelectionRange(before.length, before.length); } catch (e) { /* ignore */ }
     }
     state.lines[i] = input.value;
+    if (!TOP.typed) { TOP.typed = true; topUpdate(); }   // a shorter top once the student writes (proposal 4.6)
     state.edited = true;
     nextIdleArm();
     if (state.copied[i] && input.value !== state.copied[i]) { delete state.copied[i]; applyStatuses(); }
@@ -5069,6 +5070,27 @@
   }
 
   // ---------------------------------------------------------------- top level
+  // A shorter top while working (review December 2026, proposal 4.6): during a problem, a session step or a check-up
+  // card, the small eyebrow, the intro paragraph and the AI pill step aside (.masthead.is-short in src/style.css), so
+  // the work starts higher on a phone. The title (the page's h1), the language, Display and sound buttons stay. The
+  // first screen (the opening sample, nobody has typed yet) and the tree's map keep the full top. Memory only.
+  var TOP = { startKey: null, typed: false };
+  function topKey() { return [state.topic, state.problemId, state.custom].join('|'); }
+  function topWorking() {
+    if (tree.view === 'tree') {
+      var q = tree.qc, d = tree.diag;
+      return !!((q && !q.finished) || (d && !d.finished));   // a check-up card or question (quick or full) is up
+    }
+    var v = ssView();
+    if (v && v.phase === 'running') return true;   // a step of "Today's session"
+    if (rgOn()) return true;                        // a "Regents practice" question
+    if (TOP.typed) return true;                     // the student has written on the sheet
+    return TOP.startKey !== null && topKey() !== TOP.startKey;   // a problem other than the opening sample
+  }
+  function topUpdate() {
+    var m = document.querySelector('.masthead');
+    if (m) m.classList.toggle('is-short', topWorking());
+  }
   function renderAiPill() {
     var pill = $('ai-pill');
     if (!AI.checked) { pill.dataset.state = 'pending'; pill.textContent = t('pill-pending'); pill.hidden = false; if ($('how-ai')) $('how-ai').hidden = true; return; }
@@ -5716,6 +5738,7 @@
     diagNext();
   }
   function renderDiagFull(focus) {
+    topUpdate();
     var el = clear($('tree-diag'));
     el.hidden = !diagReady();
     if (el.hidden) return;
@@ -5901,6 +5924,7 @@
     renderQuick(focus);
   }
   function renderQuick(focus) {
+    topUpdate();   // a check-up card shortens the top; its start card and done screen don't (proposal 4.6)
     var el = clear($('tree-diag'));
     el.hidden = !qcReady();
     if (el.hidden) return;
@@ -8296,6 +8320,7 @@
     else if (W.way === 'session') ssHeadEntry(head, v, W);
     ssOptRender(on);
     ssStage(stage, v, on, redraw === true);
+    topUpdate();   // a session step shortens the top (proposal 4.6)
     ssRenderSure(v);
     pfSync();   // one way in (4.1): the fold of "Pick a problem" follows the session's card
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
@@ -10486,6 +10511,7 @@
       try { window.history.pushState(null, '', window.location.pathname + window.location.search); } catch (e) { /* the address keeps it */ }
     }
     if (focusTab) $('view-tab-' + name).focus();
+    topUpdate();   // the full top on the map, a shorter one during a check-up card or a problem (proposal 4.6)
     if (name === 'practice') ssRender();   // "Today's session": the one start button follows what happened on the tree tab (a check-up begun or ended)
     // the tree asked (Back, Forward or a typed link): the explorer draws its view next, in the page's language, and
     // the rest of the tab (the rocket bar, the quest, the missions, the save code, ...) is drawn fresh here
@@ -10976,6 +11002,7 @@
     whichRenderPicker();
     gdRender();   // the grid on the page for a graph problem (Part 4, item 15b)
     rgRender();   // "Regents practice": its panel, in place of "Pick a problem" while a set is on
+    topUpdate();  // a shorter top while working (proposal 4.6)
   }
 
   // math.js (or a module the page needs) did not load: nothing on the page can work. Like src/boot.js's own message:
@@ -11123,6 +11150,7 @@
     resetWork(first.sample, true, true);
     renderAll();
     runCheck({ auto: true });
+    TOP.startKey = topKey(); topUpdate();   // the opening sample keeps the full top (proposal 4.6)
 
     renderAiPill();
     var aiShow = function () { renderAiPill(); setupPhoto(); renderFeedback(); renderTeacher(); };
