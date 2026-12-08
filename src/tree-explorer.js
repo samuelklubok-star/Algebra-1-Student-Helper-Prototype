@@ -1116,9 +1116,16 @@
         var ul = h('ul', { 'class': 'te-chips', 'aria-label': student ? W('tx-chips-aria') : 'Needs from other branches' });
         k.chips.forEach(function (c) {
           var lit = L && L.roles[c.needs];
-          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit), tabindex: student ? -1 : null,
-            'aria-label': student ? W('tx-chip-aria', { skill: nameOf(c.needs), region: M.regions[c.unit].name }) : 'Needs: ' + M.skills[c.needs].name + ', in ' + M.regions[c.unit].name + (lit ? ' (lit)' : '') + '. Go there.',
-            on: { click: function () { st.opener = 'skill-' + c.needs; go('#skill-' + c.needs); } } }, [icon(c.unit, 'te-icon--sm'), h('span', { text: student ? W('tx-needs') + ' ' : 'Needs: ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])])]));
+          // the student's card says what it needs from another region in plain text (review 4.9): no tab stop of its own;
+          // the drawer's "Needs first" list still goes there
+          if (student) {
+            ul.appendChild(h('li', { 'class': 'te-chip te-chip--text' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit) },
+              [icon(c.unit, 'te-icon--sm'), h('span', { text: W('tx-needs') + ' ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])]));
+            return;
+          }
+          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit),
+            'aria-label': 'Needs: ' + M.skills[c.needs].name + ', in ' + M.regions[c.unit].name + (lit ? ' (lit)' : '') + '. Go there.',
+            on: { click: function () { st.opener = 'skill-' + c.needs; go('#skill-' + c.needs); } } }, [icon(c.unit, 'te-icon--sm'), h('span', { text: 'Needs: ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])])]));
         });
         node.appendChild(ul);
       }
@@ -1201,14 +1208,13 @@
       });
     }
     // student mode: a climb is one Tab stop (a roving tabindex): only one skill has tabindex 0, the one last focused or
-    // picked; the arrow keys (climbKeys) move between the skills, and Tab from that skill goes on to its own chips (the
-    // other skills' chips wait until their skill is focused), then out of the climb
+    // picked; the arrow keys (climbKeys) move between the skills, and Tab from that skill goes out of the climb (its
+    // "Needs" chips are plain text since review 4.9)
     function rove(id) {
       var climb = els.view.querySelector('.te-climb');
       if (!climb || !id) return;
       st.rove = id;
       Array.prototype.forEach.call(climb.querySelectorAll('.te-skill'), function (b) { b.tabIndex = b.getAttribute('data-id') === id ? 0 : -1; });
-      Array.prototype.forEach.call(climb.querySelectorAll('.te-chip'), function (c) { var n = c.closest ? c.closest('.te-node') : null; c.tabIndex = n && n.getAttribute('data-id') === id ? 0 : -1; });
     }
     // arrow keys in the climb: left and right along a row, up and down to the nearest skill in the row above or below
     function climbKeys(e) {

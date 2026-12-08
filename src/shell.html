@@ -156,13 +156,12 @@
       <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
       <!-- "Today's session": the one start button of the world map (hidden while a check-up screen is open) -->
       <section class="ss ss--tree" id="ss-tree" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
-      <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
+      <!-- the marks' key: closed until the student asks for it (review 4.9) -->
+      <details class="tree-fold tree-legend-box" id="tree-legend-box" hidden>
+        <summary class="tree-fold__summary" data-i18n="tree-legend">What the marks mean</summary>
+        <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
+      </details>
       <div class="tree-tutor-summary" id="tree-tutor-summary" lang="en" hidden></div>
-      <!-- "My own problem" (Part B): after the check-up, right above the world map -->
-      <div class="tree-own" id="tree-own-box">
-        <button type="button" class="btn btn--ghost tree-own__btn" id="tree-own" aria-describedby="tree-own-note"><span class="ico tree-own__icon" aria-hidden="true">{{icon:practice}}</span><span data-i18n="own-title">My own problem</span></button>
-        <p class="field-note tree-own__note" id="tree-own-note" data-i18n="own-map-note">Have a problem from class? Add it here and solve it one step at a time.</p>
-      </div>
       <!-- naming the skills (Part B): the bar over the tree while the student picks the skill of each step -->
       <section class="nm-bar" id="tree-name" aria-labelledby="nm-bar-title" hidden></section>
       <!-- the world map, a climb per region and the side drawer with the skill's panel (src/tree-explorer.js, student mode) -->
@@ -170,12 +169,18 @@
       <section class="hud" id="tree-hud" aria-label="Your rocket and score" data-i18n-aria="hud-aria" hidden></section>
       <div class="game-row">
         <section class="quest" id="tree-quest" aria-label="Today's quest" data-i18n-aria="quest-aria" hidden></section>
-        <section class="missions-box" id="tree-missions" aria-label="Missions" data-i18n-aria="missions-aria" hidden></section>
       </div>
+      <!-- the missions and the toolbox (with the formula sheet) in one closed fold (review 4.9) -->
+      <details class="tree-fold tree-more" id="tree-more" hidden>
+        <summary class="tree-fold__summary" data-i18n="tree-more">My rocket and tools</summary>
+        <div class="game-row tree-more__body">
+          <section class="missions-box" id="tree-missions" aria-label="Missions" data-i18n-aria="missions-aria" hidden></section>
+          <section class="tools-box" id="tree-tools" aria-label="Your toolbox" data-i18n-aria="tools-aria" hidden></section>
+        </div>
+      </details>
       <section class="save" id="tree-save" aria-labelledby="save-title" hidden></section>
       <!-- the "Quick review" card's place beside a just-loaded save code: empty until a loaded code has skills old enough -->
       <div class="rv-slot" id="rv-slot-tree" hidden></div>
-      <section class="tools-box" id="tree-tools" aria-label="Your toolbox" data-i18n-aria="tools-aria" hidden></section>
     </section>
   </div>
 

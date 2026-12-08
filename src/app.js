@@ -6495,6 +6495,7 @@
   function renderGame() {
     var hud = clear($('tree-hud')), qel = clear($('tree-quest')), mel = clear($('tree-missions')), tel = clear($('tree-tools'));
     hud.hidden = qel.hidden = mel.hidden = tel.hidden = !gameReady();
+    if ($('tree-more')) $('tree-more').hidden = hud.hidden;   // "My rocket and tools": the missions and the toolbox, closed until asked for (review 4.9)
     if (hud.hidden) return;
     gameAbilities();   // a skill done by the check-up or a loaded code earns its tool too
     var w = gameWeights(), ready = GM.regentsReady(w, isDoneId), doneCount = tree.cat.ids.filter(function (id) { return isDoneId(id) && tree.cat.byId[id].canFinish; }).length;
@@ -6525,15 +6526,15 @@
       // upgrade built), it says the next trip, and with no trip left there is no second line
       rocketSecond(R) && h('p', { class: 'hud-rocket__next', id: 'hud-rocket-part', text: rocketNextText(R, rocketSecond(R)) }),
       rocketMap(R));
-    // "Today's session" is the one way in: with a session to offer, this box and the quest box get a plain button that
-    // opens it; the one primary start button of the tab is the check-up's or the session's (ssPrimaryNow)
+    // "Today's session" is the one way in: with a session to offer, the world map's own box (#ss-tree) is the tab's one
+    // session button, so this box and the quest box name the skill with no button of their own (review 4.9)
     var wayNow = ssWay(), way = wayNow.way, nextBox = h('div', { class: 'hud-next' });
     if (next) {
       nextBox.appendChild(h('p', null, h('strong', { text: t('hud-next') + ' ' }), h('span', { text: skillName(next) })));
-      if (way === 'session') nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ss-go', id: 'ss-path-go', onclick: ssGo }, t('ss-quest-go')));
-      else if (PG.status(tree.cat, tree.prog, next, today()) !== 'locked') {
-        nextBox.appendChild(h('button', { type: 'button', class: way ? 'btn btn--ghost' : 'btn btn--primary', id: 'hud-practice', onclick: function () { practiceSkill(next); } }, t('tree-practice')));
-      } else nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { selectSkill(next, true); } }, t('hud-see')));
+      if (way !== 'session') {
+        if (PG.status(tree.cat, tree.prog, next, today()) !== 'locked') nextBox.appendChild(h('button', { type: 'button', class: way ? 'btn btn--ghost' : 'btn btn--primary', id: 'hud-practice', onclick: function () { practiceSkill(next); } }, t('tree-practice')));
+        else nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { selectSkill(next, true); } }, t('hud-see')));
+      }
     }
     hud.appendChild(h('div', { class: 'hud-main' }, rocket, h('div', { class: 'hud-side' }, stats, bar, rgEntry(), nextBox)));   // rgEntry: "Regents practice", under the bar
     tree.justLaunched = false;
@@ -6549,8 +6550,7 @@
     if (!Q.skill && !Q.refresh) ql.appendChild(h('li', { text: t('quest-none') }));
     qel.appendChild(ql);
     qel.appendChild(h('p', { class: 'field-note', text: Q.done ? t('quest-done', { xp: GM.config.xp.quest }) : t('quest-reward', { xp: GM.config.xp.quest }) }));
-    if (!Q.done && way === 'session') qel.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ss-go', id: 'ss-quest-go', onclick: ssGo }, t('ss-quest-go')));
-    else if (!Q.done && (Q.skill || Q.refresh)) {
+    if (!Q.done && way !== 'session' && (Q.skill || Q.refresh)) {
       var target = Q.skill && Q.solved < Q.need ? Q.skill : Q.refresh;
       if (target && PG.status(tree.cat, tree.prog, target, today()) !== 'locked') qel.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'quest-go', onclick: function () { practiceSkill(target); } }, t('quest-go')));
     }
@@ -9893,7 +9893,6 @@
     bar.hidden = !on;
     if ($('tree-diag')) $('tree-diag').classList.toggle('is-naming', on);
     qcFocusSet();   // naming hides the check-up, so the tab is shown in full while it runs
-    if ($('tree-own-box')) $('tree-own-box').hidden = on;
     clear(bar);
     if (!on) return;
     bar.appendChild(h('p', { class: 'eyebrow nm-bar__eyebrow', text: t('nm-title') }));
@@ -9959,15 +9958,6 @@
     bar.appendChild(ws);
     if (O.lit.length) bar.appendChild(h('p', { class: 'nm-lit' }, iconAs('star', 'nm-lit__icon'), ' ', t('nm-done-note')));
     bar.appendChild(h('div', { class: 'coach-actions nm-acts' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'nm-back', onclick: nmBack }, t('nm-back-work'))));
-  }
-  // "My own problem" from the tree tab: the Practice tab with the box ready to type in
-  function ownGo() {
-    showView('practice');
-    ssLeft();   // "Today's session" stops for now, also when it was started on this tab (selectTopic skips it then)
-    if (state.topic !== 'custom') selectTopic('custom'); else renderTopicBody();
-    $('pick-title').scrollIntoView({ block: 'start' });
-    var b = $('custom-problem');
-    if (b) { pfReveal(b); b.focus({ preventScroll: true }); }
   }
   // a new problem, Clear, or a check of changed work ends a naming that belongs to other work: the naming stays open only
   // while the finished work it names is the work on the sheet (the same problem and lines, still finished)
@@ -10773,8 +10763,9 @@
   }
   function renderTreeLegend() {
     var el = clear($('tree-legend'));
-    el.hidden = !progReady();
-    if (el.hidden) return;
+    // the key sits in a closed "What the marks mean" fold until the student asks for it (review 4.9)
+    if ($('tree-legend-box')) $('tree-legend-box').hidden = !progReady();
+    if (!progReady()) return;
     var icons = (TE.config && TE.config.states) || {};
     // "Coming soon" only while some skill is coming soon (with the map today every skill can be finished)
     var soon = tree.cat.ids.some(function (id) { return !tree.cat.byId[id].canFinish; });
@@ -11192,7 +11183,6 @@
     $('btn-read-stop').addEventListener('click', function () { if (state.photo.ctl) state.photo.ctl.abort(); });
     $('btn-undo').addEventListener('click', undoPhoto);
     $('class-toggle').addEventListener('click', openClassForm);
-    $('tree-own').addEventListener('click', ownGo);   // "My own problem" on the tree tab (Part B)
     initExplore();
     initViews();
     initCheckLook();
