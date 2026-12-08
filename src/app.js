@@ -1605,8 +1605,11 @@
         // asks: the problem as read even before the first Check, so a picture that could show its answer (the parabola
         // sketch on a vertex problem, review 2026-12, 2.1) is held back from the start
         var asks = null;
-        try { asks = state.result && state.result.ok ? state.result.problem : S.analyzeProblem(problemText()); } catch (e) { asks = null; }
-        var vopts = { width: pmWidth(box), asks: asks && asks.ok ? asks : null };
+        try {
+          if (state.result && state.result.ok) asks = state.result.problem;
+          else { var askText = problemText(); asks = S.analyzeProblem(askText); if (!asks || !asks.ok) asks = { ok: false, raw: askText }; }
+        } catch (e) { asks = null; }
+        var vopts = { width: pmWidth(box), asks: asks };
         var sc3 = V.scene({ model: vis.model, mode: vis.mode, line: vis.line, focus: vis.focus, problem: state.result && state.result.ok ? state.result.problem : null }, vopts);
         // the contrast balance (Part 2, item 4) refused: the move's plain picture instead (vis.fallback, src/steps.js)
         if (!sc3.ok && vis.fallback && V.models.indexOf(vis.fallback) >= 0) sc3 = V.scene({ model: vis.fallback, line: vis.line, focus: vis.focus, problem: state.result && state.result.ok ? state.result.problem : null }, vopts);
