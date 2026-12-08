@@ -14342,11 +14342,12 @@ async function feelTopChecks(browser) {
     const vis = (sel) => { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };
     const h1 = document.querySelector('.masthead h1'), m = document.querySelector('.masthead');
     return { short: m.classList.contains('is-short'), eyebrow: vis('.masthead .eyebrow'), lede: vis('.masthead .lede'), pill: vis('#ai-pill'), h1: vis('.masthead h1'), h1Text: h1.textContent,
-      lang: vis('#lang-toggle'), display: vis('#display-toggle'), sound: vis('#sound-toggle'), tabs: vis('#view-tab-practice'), height: Math.round(m.getBoundingClientRect().height),
+      lang: vis('#lang-toggle'), display: vis('#display-toggle'), aiOn: document.getElementById('ai-pill').dataset.state === 'on', tabs: vis('#view-tab-practice'), height: Math.round(m.getBoundingClientRect().height),
       pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
   });
-  const full = (v) => !v.short && v.eyebrow && v.lede && v.pill && v.h1;
-  const shortTop = (v) => v.short && !v.eyebrow && !v.lede && !v.pill && v.h1 && v.lang && v.display && v.sound && v.tabs;
+  // since proposal 4.5 the AI pill shows only while the coach is on, and sound lives in the Display panel
+  const full = (v) => !v.short && v.eyebrow && v.lede && v.pill === v.aiOn && v.h1;
+  const shortTop = (v) => v.short && !v.eyebrow && !v.lede && !v.pill && v.h1 && v.lang && v.display && v.tabs;
 
   // A. phone width, keyboard only: the first screen has the full top; a session step shortens it; "Stop for now" brings it back
   {
@@ -14371,6 +14372,19 @@ async function feelTopChecks(browser) {
     const v2 = await top(page);
     ok('feel-4-6: "Stop for now" (nothing typed, back on the opening sample) brings the full top back', full(v2), JSON.stringify(v2));
     ok('feel-4-6 (phone): nothing stored or sent, no page errors', sent.length === 0 && (await stored(page)) && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // A2. the AI coach on (the host mock; since 4.5 the pill shows only then): the first screen shows it, a session step hides it
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: { width: 390, height: 844 } });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    const v0 = await top(page);
+    await page.click('#ss-start');
+    await page.waitForFunction(() => document.getElementById('ss-box').getAttribute('data-mode') === 'run');
+    const v1 = await top(page);
+    ok('feel-4-6 (AI on): the first screen shows the AI pill, a session step hides it with the eyebrow and the intro', full(v0) && v0.pill && shortTop(v1), JSON.stringify([v0, v1]));
+    ok('feel-4-6 (AI on): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 
