@@ -215,6 +215,19 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* the step's number on a sunny dot (the words of the heading say the step; the number is for the eye) */
 .step-no { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--mark); color: var(--on-mark); font-size: var(--step-0); font-weight: 800; flex: none; }
 
+/* one way in on Practice (review 2026-12, 4.1): the pills and the problem list in a native fold ("Or pick a problem
+   myself", later "Pick another problem"), the other ways to practice in a second fold inside it. The summary is a
+   44 px row with the footer's chevron (turned down when open: a shape, not color alone). */
+.pick-fold > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; box-sizing: border-box; padding: var(--space-2) 0; cursor: pointer; list-style: none; font-family: var(--font-heading); font-size: var(--step-0); font-weight: 800; color: var(--ink); }
+.pick-fold > summary::-webkit-details-marker { display: none; }
+.pick-fold > summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 2px 0; transform: rotate(-45deg); transition: transform var(--dur-quick) var(--ease-out); }
+.pick-fold[open] > summary::before { transform: rotate(45deg); }
+.pick-fold > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius); }
+.pick-fold[open] > summary { margin-bottom: var(--space-2); }
+.pick-fold--modes { margin: var(--space-1) 0 var(--space-3); }
+.pick-fold--modes > summary { font-size: var(--step--1); color: var(--ink-2); }
+@media (forced-colors: active) { .pick-fold > summary::before { border-color: CanvasText; } }
+
 /* topic tabs */
 /* the topic tabs wrap onto more lines, so every tab (the last, "Like terms practice", too) shows on a narrow screen */
 .tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-bottom: var(--space-1); }
@@ -15032,6 +15045,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ai-invalid-hint': 'The AI coach sent back something I couldn’t use, so this is a built-in hint.',
     'ai-default-hint': 'The AI coach didn’t answer, so this is a built-in hint.',
     'tab-custom': 'My own problem',
+    'pk-first': 'Or pick a problem myself', 'pk-again': 'Pick another problem', 'pk-modes': 'Other ways to practice',
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
     'tree-intro': 'Each region on the map is one part of Algebra 1. Open a region to climb it one skill at a time, from the bottom up.',
@@ -16407,6 +16421,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ai-invalid-hint': 'El tutor de IA envió algo que no pude usar, así que esta es una pista incluida.',
     'ai-default-hint': 'El tutor de IA no respondió, así que esta es una pista incluida.',
     'tab-custom': 'Mi propio problema',
+    'pk-first': 'O elegir un problema por mi cuenta', 'pk-again': 'Elegir otro problema', 'pk-modes': 'Otras formas de practicar',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región para subirla habilidad por habilidad, desde abajo.',
@@ -31834,7 +31849,8 @@ StepCheckBoot.add("look-config.js", (function () {
       accent: { choices: ['teal', 'coral', 'violet', 'blue', 'green'], start: 'teal', plain: 'teal' },
       theme: { choices: ['device', 'light', 'dark'], start: 'device', plain: 'device' },
       text: { choices: ['default', 'large', 'xl'], start: 'default', plain: 'default' }
-    }
+    },
+    practice: { fold: true }
   };
 }));
 
@@ -32777,8 +32793,16 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   function renderTabs() {
-    var tabs = clear($('topic-tabs'));
-    var list = D.topics.concat([{ id: 'custom', label: t('tab-custom') }], findReady() && !ssHides('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
+    var modes = [{ id: 'custom', label: t('tab-custom') }].concat(findReady() && !ssHides('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
+    if (pfOn()) {
+      pfMake();
+      renderTabList($('topic-tabs'), D.topics.slice());
+      renderTabList($('mode-tabs'), modes);
+      pfSync();
+    } else renderTabList($('topic-tabs'), D.topics.concat(modes));
+  }
+  function renderTabList(tabsEl, list) {
+    var tabs = clear(tabsEl);
     var stop = list.some(function (tp) { return tp.id === state.topic; }) ? state.topic : (list[0] && list[0].id);
     list.forEach(function (tp) {
       tabs.appendChild(h('button', {
@@ -32804,6 +32828,44 @@ StepCheckBoot.add("app.js", (function () {
         all[j].focus();
       });
     }
+  }
+
+  var PF = { made: false, topic: null, key: null, sess: false, declined: false, picked: false, keepOpen: false, pick: false };
+  function pfOn() { var c = window.StepCheckLookConfig; return !!(c && c.practice && c.practice.fold); }
+  function pfIsMode(id) { return id === 'custom' || id === 'find' || id === 'which' || id === 'path'; }
+  function pfMake() {
+    if (PF.made) return;
+    var panel = $('pick-panel'), tabs = $('topic-tabs'), body = $('topic-body');
+    if (!panel || !tabs || !body) return;
+    PF.made = true;
+    var fold = h('details', { class: 'pick-fold', id: 'pick-fold' }, h('summary', { class: 'pick-fold__sum', id: 'pick-fold-sum' }));
+    var modes = h('details', { class: 'pick-fold pick-fold--modes', id: 'mode-fold' },
+      h('summary', { class: 'pick-fold__sum', id: 'mode-fold-sum' }),
+      h('div', { class: 'tabs', role: 'tablist', id: 'mode-tabs', 'aria-labelledby': 'mode-fold-sum' }));
+    panel.insertBefore(fold, tabs);
+    fold.appendChild(tabs); fold.appendChild(modes); fold.appendChild(body);
+  }
+  function pfSessionCard() { var b = $('ss-box'); return !!(b && !b.hidden && b.getAttribute('data-mode') === 'session'); }
+  function pfSync() {
+    if (!pfOn() || !PF.made) return;
+    var fold = $('pick-fold'), modes = $('mode-fold'), sess = pfSessionCard(), key = problemKey(), topic = state.topic, mode = pfIsMode(topic);
+    if (PF.topic === null) {
+      fold.open = !sess;
+      modes.open = mode;
+    } else {
+      if (PF.sess && !sess && !PF.picked) fold.open = true;
+      if (!PF.sess && sess && !PF.picked) fold.open = false;
+      if (SSN && SSN.declined && !PF.declined && !PF.picked) fold.open = true;
+      if (topic !== PF.topic && mode) { fold.open = true; modes.open = true; }
+      else if (PF.keepOpen) fold.open = true;
+      else if ((PF.pick || key !== PF.key) && !mode) { fold.open = false; PF.picked = true; }
+    }
+    PF.keepOpen = false; PF.pick = false; PF.topic = topic; PF.key = key; PF.sess = sess; PF.declined = !!(SSN && SSN.declined);
+    $('pick-fold-sum').textContent = sess && !PF.picked ? t('pk-first') : t('pk-again');
+    $('mode-fold-sum').textContent = t('pk-modes');
+  }
+  function pfReveal(el) {
+    for (var p = el && el.parentNode; p; p = p.parentNode) if (p.tagName === 'DETAILS' && !p.open) p.open = true;
   }
 
   function renderTopicBody() {
@@ -32908,6 +32970,7 @@ StepCheckBoot.add("app.js", (function () {
     glClose(false);
     state.topic = id;
     state.customLike = null;
+    PF.keepOpen = true;
     if (id === 'path') { pathEnter(); return; }
     if (id === 'which') { whichEnter(); return; }
     if (id === 'find') { findEnter(); return; }
@@ -32923,6 +32986,7 @@ StepCheckBoot.add("app.js", (function () {
     glClose(false);
     ssLeft();
     state.problemId = id;
+    PF.pick = true;
     resetWork(['']);
     renderAll();
     focusLine(0);
@@ -34668,7 +34732,7 @@ StepCheckBoot.add("app.js", (function () {
     if (state.topic === 'which') { whichNext(); return; }
     if (state.topic === 'find') return;
     if (state.topic === 'regents') { rgNext(); return; }
-    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); var own = $('custom-problem'); if (own) own.focus(); return; }
+    if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); var own = $('custom-problem'); if (own) { pfReveal(own); own.focus(); } return; }
     var list = D.problems.filter(function (p) { return p.topic === state.topic; });
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
     selectProblem(list[(idx + 1) % list.length].id);
@@ -36885,7 +36949,7 @@ StepCheckBoot.add("app.js", (function () {
     state.customLike = ex ? { skill: skillName(id), example: ex.target || ex.text } : null;
     renderTopicBody();
     $('pick-title').scrollIntoView({ block: 'start' });
-    if ($('custom-problem')) $('custom-problem').focus();
+    if ($('custom-problem')) { pfReveal($('custom-problem')); $('custom-problem').focus(); }
   }
 
   var DG = window.StepCheckDiagnostic;
@@ -37943,7 +38007,7 @@ StepCheckBoot.add("app.js", (function () {
     ssLeft();
     if (state.topic === 'which') renderAll(); else selectTopic('which');
     $('pick-title').scrollIntoView({ block: 'start' });
-    if ($('tab-which')) $('tab-which').focus();
+    if ($('tab-which')) { pfReveal($('tab-which')); $('tab-which').focus(); }
   }
   function whichSolvedEvent(ev) {
     if (state.topic !== 'which' || !WMS.cur || !whichReady()) return ev;
@@ -38190,7 +38254,7 @@ StepCheckBoot.add("app.js", (function () {
     renderAll();
     $('pick-title').scrollIntoView({ block: 'start' });
     var go = $(started ? 'find-title' : 'find-list-title');
-    if (go) go.focus({ preventScroll: true });
+    if (go) { pfReveal(go); go.focus({ preventScroll: true }); }
     if (started) pathStatus(t('find-intro') + ' ' + t('find-step-1'));
   }
   function fmTap(k) {
@@ -39126,6 +39190,7 @@ StepCheckBoot.add("app.js", (function () {
     ssOptRender(on);
     ssStage(stage, v, on, redraw === true);
     ssRenderSure(v);
+    pfSync();
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
   function ssBtn(id, cls, words, fn, icon) {
@@ -40492,7 +40557,7 @@ StepCheckBoot.add("app.js", (function () {
     if (state.topic !== 'custom') selectTopic('custom'); else renderTopicBody();
     $('pick-title').scrollIntoView({ block: 'start' });
     var b = $('custom-problem');
-    if (b) b.focus({ preventScroll: true });
+    if (b) { pfReveal(b); b.focus({ preventScroll: true }); }
   }
   function nmStale() { return !!NM && (!nmOffered(state.result) || NM.sig !== nmSig(state.result)); }
   function nmEndIfStale() {
@@ -40639,7 +40704,7 @@ StepCheckBoot.add("app.js", (function () {
     var first = D.topics[0].id;
     selectTopic(first);
     var tb = $('tab-' + first);
-    if (tb) tb.focus();
+    if (tb) { pfReveal(tb); tb.focus(); }
   }
 
   function rgOrder(item) { return RG.choiceOrder(item, rgSeed()); }

@@ -216,6 +216,19 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* the step's number on a sunny dot (the words of the heading say the step; the number is for the eye) */
 .step-no { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--mark); color: var(--on-mark); font-size: var(--step-0); font-weight: 800; flex: none; }
 
+/* one way in on Practice (review 2026-12, 4.1): the pills and the problem list in a native fold ("Or pick a problem
+   myself", later "Pick another problem"), the other ways to practice in a second fold inside it. The summary is a
+   44 px row with the footer's chevron (turned down when open: a shape, not color alone). */
+.pick-fold > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; box-sizing: border-box; padding: var(--space-2) 0; cursor: pointer; list-style: none; font-family: var(--font-heading); font-size: var(--step-0); font-weight: 800; color: var(--ink); }
+.pick-fold > summary::-webkit-details-marker { display: none; }
+.pick-fold > summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 2px 0; transform: rotate(-45deg); transition: transform var(--dur-quick) var(--ease-out); }
+.pick-fold[open] > summary::before { transform: rotate(45deg); }
+.pick-fold > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius); }
+.pick-fold[open] > summary { margin-bottom: var(--space-2); }
+.pick-fold--modes { margin: var(--space-1) 0 var(--space-3); }
+.pick-fold--modes > summary { font-size: var(--step--1); color: var(--ink-2); }
+@media (forced-colors: active) { .pick-fold > summary::before { border-color: CanvasText; } }
+
 /* topic tabs */
 /* the topic tabs wrap onto more lines, so every tab (the last, "Like terms practice", too) shows on a narrow screen */
 .tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-bottom: var(--space-1); }
@@ -15246,6 +15259,8 @@ html { scrollbar-gutter: stable; }
     'ai-invalid-hint': 'The AI coach sent back something I couldn’t use, so this is a built-in hint.',
     'ai-default-hint': 'The AI coach didn’t answer, so this is a built-in hint.',
     'tab-custom': 'My own problem',
+    // one way in on Practice (review 2026-12, 4.1): the folds of "Pick a problem"
+    'pk-first': 'Or pick a problem myself', 'pk-again': 'Pick another problem', 'pk-modes': 'Other ways to practice',
     // the Practice / Skill tree tabs and the skill tree (T1); skill names and descriptions stay English until T6
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
@@ -16723,6 +16738,7 @@ html { scrollbar-gutter: stable; }
     'ai-invalid-hint': 'El tutor de IA envió algo que no pude usar, así que esta es una pista incluida.',
     'ai-default-hint': 'El tutor de IA no respondió, así que esta es una pista incluida.',
     'tab-custom': 'Mi propio problema',
+    'pk-first': 'O elegir un problema por mi cuenta', 'pk-again': 'Elegir otro problema', 'pk-modes': 'Otras formas de practicar',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región para subirla habilidad por habilidad, desde abajo.',
