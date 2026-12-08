@@ -29,7 +29,8 @@
     // the offer off.
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
-    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] },
+    // `checkupFirst`: the fewer keys the check-up's final-answer box shows first at every width (the rest behind "More keys")
+    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
     // the AI coach (src/app.js): a hint longer than `hintMaxChars` characters is dropped before the leak guard and the
     // built-in hint shows (scripts/coach-eval-score.js reads the same number); an AI worked example keeps at most
     // `exampleMaxSteps` steps; a student's own words are cut at `ownWordsMaxChars` before they are sent, and the AI's

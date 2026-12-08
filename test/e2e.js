@@ -14666,6 +14666,112 @@ async function feelTopChecks(browser) {
   }
 }
 
+// Proposal 4.8 of the December 2026 feel review (docs/review-2026-12-feel.md): focus mode for the check-up. While a
+// check-up runs, the tree tab shows its title and the card alone; a final-answer question shows fewer keys first (x, −,
+// /, then "More keys"); "Go back" is a small text link. Keyboard only, Spanish, 320 px, dark, forced colors, nothing
+// stored or sent. E2E_ONLY=feel-4-8 runs these checks alone.
+async function feel48Checks(browser) {
+  const SC = require('../src/steps-config.js');
+  const FEW = SC.keyboard.checkupFirst;
+  ok('feel 4.8: the check-up\'s first keys are x, −, / in the config', JSON.stringify(FEW) === JSON.stringify(['x', '−', '/']), JSON.stringify(FEW));
+  const FOCUS = JSON.stringify(['tree-title', 'tree-diag']);
+  // what the tree tab shows: the panel's children that take space, by id or class
+  const tabShows = (page) => page.evaluate(() => Array.from(document.querySelector('#view-tree .tree-panel').children)
+    .filter((c) => c.getClientRects().length > 0).map((c) => c.id || c.className));
+  const inFocus = (page) => page.$eval('#view-tree .tree-panel', (p) => p.classList.contains('is-qc-focus'));
+  const keysShown = (page) => page.evaluate(() => ({
+    keys: Array.from(document.querySelectorAll('#qc-keys .key:not(.keys-toggle)')).filter((k) => k.checkVisibility()).map((k) => k.textContent),
+    more: (() => { const m = document.getElementById('qc-keys-more'); return m && m.checkVisibility() ? m.textContent : null; })(),
+    sideways: document.documentElement.scrollWidth > innerWidth }));
+  const backLook = (page) => page.evaluate(() => {
+    const b = document.getElementById('qc-back'), c = document.getElementById('qc-stop'), r = b.getBoundingClientRect(), s = getComputedStyle(b);
+    return { tag: b.tagName, type: b.getAttribute('type'), cls: b.className, text: b.textContent, underline: s.textDecorationLine.includes('underline'),
+      fs: parseFloat(s.fontSize), stopFs: parseFloat(getComputedStyle(c).fontSize), h: r.height, svg: !!b.querySelector('svg'), border: s.borderTopWidth };
+  });
+  const storedOf = (page) => page.evaluate(() => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: o, session: ss, cookie: document.cookie }; });
+  const RUNS = [
+    { name: 'English, 1280 px', opts: {}, back: 'Go back', more: 'More keys' },
+    { name: 'Spanish, 320 px', opts: { query: '?lang=es', viewport: { width: 320, height: 640 } }, back: 'Volver atrás', more: 'Más teclas' },
+    { name: 'English, 390 px, dark', opts: { viewport: { width: 390, height: 844 }, dark: true }, back: 'Go back', more: 'More keys' },
+    { name: 'English, 768 px, forced colors', opts: { viewport: { width: 768, height: 1024 }, forced: true }, back: 'Go back', more: 'More keys' }
+  ];
+  const focusId = (page) => page.evaluate(() => document.activeElement ? document.activeElement.id : null);
+  for (const R of RUNS) {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({ mode: 'quick' }, R.opts));
+    const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+    const N = 'feel 4.8 (' + R.name + ')';
+    await qcOpen(page);
+    const before = await tabShows(page);
+    ok(N + ': before the check-up the tab shows the map and the intro, no focus mode', before.includes('tree-explorer') && before.includes('tree-diag') && before.some((x) => /tree-intro/.test(x)) && !(await inFocus(page)), JSON.stringify(before));
+    // start by keyboard only
+    await page.focus('#view-tab-tree');
+    ok(N + ': Tab reaches "Check what I already know"', await tabUntil(page, () => document.activeElement && document.activeElement.id === 'qc-start'));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#qc-can');
+    const during = await tabShows(page);
+    ok(N + ': while the check-up runs the tab shows its title and the card alone', JSON.stringify(during) === FOCUS, JSON.stringify(during));
+    const heads = await page.evaluate(() => Array.from(document.querySelectorAll('#view-tree h2, #view-tree h3, #view-tree h4')).filter((x) => x.getClientRects().length > 0).map((x) => x.tagName));
+    ok(N + ': the headings shown go h2 then h3 (no level skipped)', heads[0] === 'H2' && heads.length > 1 && heads.slice(1).every((x) => x === 'H3'), JSON.stringify(heads));
+    ok(N + ': the card has the focus and the page does not scroll sideways', (await focusId(page)) === 'qc-head' && !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
+    // "I can do this" by keyboard, card after card, until the final-answer question
+    let reached = true;
+    for (let i = 0; i < 10 && !(await page.$('#qc-answer')); i++) {
+      reached = reached && await tabUntil(page, () => document.activeElement && document.activeElement.id === 'qc-can');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'qc-head');
+    }
+    ok(N + ': Tab reaches "I can do this" on each card, and the question comes', reached && !!(await page.$('#qc-answer')));
+    const a = await keysShown(page);
+    ok(N + ': a final-answer question shows x, −, / and "' + R.more + '" first', JSON.stringify(a.keys) === JSON.stringify(FEW) && a.more === R.more && !a.sideways, JSON.stringify(a));
+    ok(N + ': the question keeps focus mode', JSON.stringify(await tabShows(page)) === FOCUS);
+    ok(N + ': Tab reaches "' + R.more + '"', await tabUntil(page, () => document.activeElement && document.activeElement.id === 'qc-keys-more'));
+    await page.keyboard.press('Enter');
+    const b = await keysShown(page);
+    ok(N + ': "' + R.more + '" opens the rest (√, ±, =) and says it is open', b.keys.includes('√') && b.keys.includes('±') && b.keys.includes('=') && b.keys.length > a.keys.length && !b.sideways &&
+      (await page.getAttribute('#qc-keys-more', 'aria-expanded')) === 'true' && (await focusId(page)) === 'qc-keys-more', JSON.stringify(b));
+    await page.click('#qc-keys .key--first');
+    ok(N + ': a first key writes into the answer box', (await page.inputValue('#qc-answer')) === 'x');
+    // "Go back": a small text link, a button by keyboard
+    const L = await backLook(page);
+    ok(N + ': "Go back" is a small text link: a button with its words, underlined, smaller than "Stop for now", no icon, no border, still 44 px to tap',
+      L.tag === 'BUTTON' && L.type === 'button' && !/\bbtn\b/.test(L.cls) && L.text === R.back && L.underline && L.fs < L.stopFs && !L.svg && L.h >= 44 && L.border === '0px', JSON.stringify(L));
+    ok(N + ': Tab reaches "' + R.back + '"', await tabUntil(page, () => document.activeElement && document.activeElement.id === 'qc-back'));
+    ok(N + ': the focused link shows a focus ring', await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2; }));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#qc-can');
+    ok(N + ': Enter on "' + R.back + '" goes back to the card, still in focus mode', (await focusId(page)) === 'qc-head' && JSON.stringify(await tabShows(page)) === FOCUS);
+    // Stop for now: the done screen and the whole tab come back
+    ok(N + ': Tab reaches "Stop for now"', await tabUntil(page, () => document.activeElement && document.activeElement.id === 'qc-stop'));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#qc-done');
+    const after = await tabShows(page);
+    ok(N + ': after "Stop for now" the done screen shows and the map is back', after.includes('tree-explorer') && after.includes('tree-diag') && !(await inFocus(page)), JSON.stringify(after));
+    await page.click('#qc-resume');
+    await page.waitForSelector('#qc-head');
+    ok(N + ': "Keep going" brings focus mode back', await inFocus(page));
+    await page.click('#view-tab-practice');
+    ok(N + ': the Practice tab is not hidden by the check-up', await page.$eval('#row-0', (r) => r.getClientRects().length > 0));
+    const st = await storedOf(page);
+    ok(N + ': nothing stored (only the teacher-view toggle may be), nothing sent, no page errors', st.local.every((k) => k === 'stepcheck-teacher') && st.session === 0 && st.cookie === '' && sent.length === 0 && errors.length === 0, JSON.stringify({ st, sent, errors }));
+    await ctx.close();
+  }
+  // the region check (the drawer's "Check this region") runs in focus mode too, and a stopped one gives the map back
+  {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
+    await qcOpen(page);
+    await treeOpen(page, 'num-simplify-sqrt');
+    ok('feel 4.8: the drawer offers "Check this region"', !!(await page.$('#qc-region-panel')));
+    await page.click('#qc-region-panel');
+    await page.waitForSelector('#qc-can');
+    ok('feel 4.8: a region check runs in focus mode (the drawer and the map hidden)', JSON.stringify(await tabShows(page)) === FOCUS, JSON.stringify(await tabShows(page)));
+    await page.click('#qc-stop');
+    await page.waitForSelector('#qc-done');
+    ok('feel 4.8: a stopped region check gives the map back', (await tabShows(page)).includes('tree-explorer') && !(await inFocus(page)));
+    ok('feel 4.8, region check: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -14704,6 +14810,8 @@ let browser;
   if (process.env.E2E_ONLY === 'quick') { await quickChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-1-4 runs the check-up's neutral words alone (December 2026 review, proposal 1.4)
   if (process.env.E2E_ONLY === 'feel-1-4') { await feel14Checks(browser); await finish(); return; }
+  // E2E_ONLY=feel-4-8 runs the check-up's focus mode checks alone (docs/review-2026-12-feel.md, proposal 4.8)
+  if (process.env.E2E_ONLY === 'feel-4-8') { await feel48Checks(browser); await finish(); return; }
   // E2E_ONLY=handoff runs the short hand-off card's checks alone (five items, then Details)
   if (process.env.E2E_ONLY === 'handoff') { await handoffShortChecks(browser); await finish(); return; }
   // E2E_ONLY=find runs the "Find the mistake" checks alone (six improvements, Part 1, item 3)
@@ -20982,6 +21090,7 @@ let browser;
 
   // ------------------------------------------------ 4v. The quick check-up (step N): cards, Start here, region checks
   await quickChecks(browser);
+  await feel48Checks(browser);   // the check-up's focus mode (docs/review-2026-12-feel.md, proposal 4.8)
   await handoffShortChecks(browser);
 
   // ------------------------------------------------ 4w. "Find the mistake" (six improvements, Part 1, item 3)

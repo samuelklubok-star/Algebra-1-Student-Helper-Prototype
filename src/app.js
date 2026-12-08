@@ -1200,7 +1200,7 @@
   // review"): on a phone the first keys (steps-config keyboard.first) show, the rest behind "More keys" (o.more, its id).
   // o.open: the rest shown; o.disabled: no key writes; o.insert(text): what a key does; o.toggle(): "More keys".
   function mathKeys(box, o) {
-    var first = NXC.keyboard.first || [];
+    var first = o.first || NXC.keyboard.first || [];
     box.classList.toggle('is-open', !!o.open);
     KEYS.forEach(function (k) {
       var label = k[0] === 'key-or' ? t('key-or') : k[0];
@@ -5765,6 +5765,7 @@
   function renderDiagFull(focus) {
     topUpdate();
     var el = clear($('tree-diag'));
+    qcFocusSet();   // the full check-up (the tutor view's) keeps the whole tab
     el.hidden = !diagReady();
     if (el.hidden) return;
     var G = tree.diag, plan = tree.diagPlan || diagPlanNow();
@@ -5900,8 +5901,9 @@
   // the answer box's phone keys ("More keys"), as on the Practice tab: the first keys, the rest behind the toggle
   function qcKeys() {
     var box = h('div', { class: 'keys qc-keys', id: 'qc-keys', role: 'group', 'aria-label': t('aria-keys') });
+    // a final answer needs few keys: the check-up's own short list first (steps-config keyboard.checkupFirst), then "More keys"
     return mathKeys(box, {
-      more: 'qc-keys-more', open: !!tree.qcKeysOpen,
+      first: NXC.keyboard.checkupFirst, more: 'qc-keys-more', open: !!tree.qcKeysOpen,
       insert: function (text) { var el = $('qc-answer'); if (el) writeAtCaret(el, text); },
       toggle: function () {
         tree.qcKeysOpen = !tree.qcKeysOpen;
@@ -5931,7 +5933,8 @@
   }
   function qcFoot(box) {
     var Gq = tree.qc, row = h('div', { class: 'qc-foot' });
-    if (Gq.st.hist.length) row.appendChild(qcBtn('qc-back', 'btn--quiet', 'back', t('qc-back'), function () { qcAct({ type: 'back' }); }));
+    // "Go back" is a small text link (a button that looks like one: it acts on the card), so the card's own choices lead
+    if (Gq.st.hist.length) row.appendChild(h('button', { type: 'button', class: 'qc-link', id: 'qc-back', onclick: function () { qcAct({ type: 'back' }); } }, t('qc-back')));
     row.appendChild(qcBtn('qc-stop', 'btn--quiet', 'pause', t('qc-stop'), function () { qcAct({ type: 'stop' }); }));
     box.appendChild(row);
   }
@@ -5948,9 +5951,19 @@
     if (qcMode() === 'full' || !QK) { renderDiagFull(focus); return; }
     renderQuick(focus);
   }
+  // focus mode: while a check-up runs (a card, a question, "Want to try one anyway?", a region's end), the rest of the
+  // tree tab is hidden by a class on its panel (src/style.css), so the student sees the title and the card alone; the
+  // done screen, a stopped check-up and naming the skills (which hides the check-up) show the tab again
+  function qcFocusSet() {
+    var panel = $('tree-diag') && $('tree-diag').closest('.tree-panel');
+    if (!panel) return;
+    var naming = !!(NM && NM.active && tree.view === 'tree');
+    panel.classList.toggle('is-qc-focus', qcMode() !== 'full' && qcReady() && qcRunning() && !naming);
+  }
   function renderQuick(focus) {
     topUpdate();   // a check-up card shortens the top; its start card and done screen don't (proposal 4.6)
     var el = clear($('tree-diag'));
+    qcFocusSet();
     el.hidden = !qcReady();
     if (el.hidden) return;
     el.setAttribute('aria-label', t('qc-aria'));
@@ -9879,6 +9892,7 @@
     var on = !!(NM && NM.active && tree.view === 'tree');
     bar.hidden = !on;
     if ($('tree-diag')) $('tree-diag').classList.toggle('is-naming', on);
+    qcFocusSet();   // naming hides the check-up, so the tab is shown in full while it runs
     if ($('tree-own-box')) $('tree-own-box').hidden = on;
     clear(bar);
     if (!on) return;
