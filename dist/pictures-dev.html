@@ -1869,6 +1869,30 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .vz-bar, .vz-box { fill: Canvas; stroke: CanvasText; }
   .vz-box__mid, .vz-whisker { stroke: CanvasText; }
 }
+/* The later units' pictures (the December 2026 review, proposal 2.5). A shaded strip part carries a slash as well as its
+   fill, so it reads in forced colors and without color; a blank box is the lighter edge with "?" like every blank box. */
+.vz-tri { fill: var(--sheet); stroke: none; }
+.vz-tri__slant { stroke: var(--tile-x-edge); stroke-width: 2.5; }
+.vz-tri__corner { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-strip__on { fill: var(--tile-x); stroke: var(--tile-x-edge); stroke-width: 1.5; }
+.vz-strip__mark { stroke: var(--tile-x-edge); stroke-width: 1.5; }
+.vz-strip__off { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1.5; }
+.vz-card__box { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+/* the number cards on the page: buttons the student swaps (src/app.js vzCards); the picked card has a thicker edge and
+   aria-pressed, never a color alone */
+.vz-cards { margin: 4px 0; }
+.vz-cards__how, .vz-cards__status { margin: 4px 0; color: var(--ink-2); }
+.vz-cards__status:empty { display: none; }
+.vz-cards__list { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.vz-card-btn { min-width: 44px; min-height: 44px; padding: 6px 10px; font: inherit; font-weight: 700; font-size: 1.05em; color: var(--ink); background: var(--sheet); border: 2px solid var(--ink-2); border-radius: 8px; cursor: pointer; }
+.vz-card-btn[aria-pressed="true"] { border-width: 4px; border-color: var(--ink); padding: 4px 8px; text-decoration: underline; }
+.vz-card-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .vz-tri, .vz-card__box, .vz-strip__off, .vz-strip__on { fill: Canvas; stroke: CanvasText; }
+  .vz-tri__slant, .vz-tri__corner, .vz-strip__mark { stroke: CanvasText; }
+  .vz-card-btn { border-color: ButtonText; color: ButtonText; background: ButtonFace; }
+  .vz-card-btn[aria-pressed="true"] { border-color: Highlight; }
+}
 @media (forced-colors: active) {
   .vz-chip__box, .vz-head__box, .vz-cell, .vz-tape__cell, .vz-io, .vz-machine, .vz-table, .vz-grid { fill: Canvas; stroke: CanvasText; }
   .vz-beam, .vz-stand, .vz-pan, .vz-string, .vz-axis, .vz-tick, .vz-line, .vz-curve, .vz-arrow, .vz-step, .vz-gridline, .vz-table__rule, .vz-tape__same, .vz-chip__hatch { stroke: CanvasText; }
@@ -15660,6 +15684,41 @@ html { scrollbar-gutter: stable; }
     'vz-of-problem': 'The problem as a picture.',
     'vz-x-axis': 'x axis',
     'vz-y-axis': 'y axis',
+    // the pictures for the later units (the December 2026 review, proposal 2.5); "blank" is the "?" drawn in a box
+    'vz-tables': 'Two small tables, one for each equation.',
+    'vz-tables-one': 'A table for {eq}, with columns {x} and {y}.',
+    'vz-tables-blank': 'Every cell is blank. Each row would be a pair that makes its own equation true.',
+    'vz-chain': 'A times chain that starts at {a}.',
+    'vz-chain-step': 'Each arrow multiplies by {b}, and each box after the start is blank.',
+    'vz-chain-count': 'Arrows in all: {n}.',
+    'vz-chain-more': 'The dots mean more arrows, the same way.',
+    'vz-chain-end': 'The chain ends at {c}.',
+    'vz-slope': 'A slope triangle, with no grid and no scale.',
+    'vz-slope-legs': 'The side going up or down is {dy}. The side going across is {dx}.',
+    'vz-slope-slant': 'The slope goes with the slanted side, and it is blank.',
+    'vz-square': 'The x² tile, with {bx} cut into two strips of the same size.',
+    'vz-square-take': 'The x² tile, with {bx} cut into two strips of the same size, both taken away.',
+    'vz-square-sides': 'Each side is x and then a blank part.',
+    'vz-square-corner': 'The small corner square is blank. What number fills it to make a whole square?',
+    'vz-strips': 'Fraction strips for {expr}, each one whole and the same length.',
+    'vz-strip': '{f}: {b} equal parts, shaded parts: {a}.',
+    'vz-bar': 'A percent bar.',
+    'vz-bar-whole': 'The top bar is the whole, {w}.',
+    'vz-bar-part': 'The bottom bar is {m} of the top bar, and its amount is blank.',
+    'vz-cards': '{n} number cards, in the order written: {items}.',
+    'vz-cap-twoTables': 'Each table holds pairs for its own equation. Which pair would be in both tables?',
+    'vz-cap-timesChain': 'Start at the first box. At each arrow, multiply by the same number.',
+    'vz-cap-slopeTriangle': 'Slope is the change up or down divided by the change across. Take both changes in the same order.',
+    'vz-cap-squareTiles': 'Half of the x-term goes on each side. The corner finishes the square.',
+    'vz-cap-fractionStrips': 'Each strip is one whole, cut into equal parts. The shaded parts show each fraction as written.',
+    'vz-cap-percentBar': 'The top bar is the whole. How much is the bottom bar?',
+    'vz-cap-numberCards': 'Put the cards in order from least to greatest. Then look at the middle.',
+    // the number cards on the page (src/app.js vzCards): the student swaps them; nothing is checked or kept
+    'vz-cards-group': 'Number cards you can move',
+    'vz-cards-how': 'Tap one card, then another, to swap them.',
+    'vz-cards-picked': 'Card picked. Now tap the card to swap it with.',
+    'vz-cards-dropped': 'No card picked.',
+    'vz-cards-swapped': 'Swapped. Keep going until the cards are in order.',
     // V2 explore mode (src/explore.js): the picture helper's words, word for word from the approved list
     // opening and the sheet
     'lab-open': 'Explore with pictures',
@@ -17040,6 +17099,39 @@ html { scrollbar-gutter: stable; }
     'vz-of-problem': 'El problema como dibujo.',
     'vz-x-axis': 'eje x',
     'vz-y-axis': 'eje y',
+    'vz-tables': 'Dos tablas pequeñas, una para cada ecuación.',
+    'vz-tables-one': 'Una tabla para {eq}, con columnas {x} y {y}.',
+    'vz-tables-blank': 'Cada casilla está en blanco. Cada fila sería un par que hace verdadera su propia ecuación.',
+    'vz-chain': 'Una cadena de multiplicar que empieza en {a}.',
+    'vz-chain-step': 'Cada flecha multiplica por {b}, y cada caja después del inicio está en blanco.',
+    'vz-chain-count': 'Flechas en total: {n}.',
+    'vz-chain-more': 'Los puntos indican más flechas, de la misma manera.',
+    'vz-chain-end': 'La cadena termina en {c}.',
+    'vz-slope': 'Un triángulo de pendiente, sin cuadrícula y sin escala.',
+    'vz-slope-legs': 'El lado que sube o baja es {dy}. El lado horizontal es {dx}.',
+    'vz-slope-slant': 'La pendiente va con el lado inclinado, y está en blanco.',
+    'vz-square': 'La ficha x², con {bx} partido en dos tiras del mismo tamaño.',
+    'vz-square-take': 'La ficha x², con {bx} partido en dos tiras del mismo tamaño, las dos quitadas.',
+    'vz-square-sides': 'Cada lado mide x y luego una parte en blanco.',
+    'vz-square-corner': 'El cuadradito de la esquina está en blanco. ¿Qué número lo llena para hacer un cuadrado completo?',
+    'vz-strips': 'Tiras de fracciones para {expr}, cada una es un entero y todas miden lo mismo.',
+    'vz-strip': '{f}: {b} partes iguales, partes sombreadas: {a}.',
+    'vz-bar': 'Una barra de porcentaje.',
+    'vz-bar-whole': 'La barra de arriba es el entero, {w}.',
+    'vz-bar-part': 'La barra de abajo es {m} de la barra de arriba, y su cantidad está en blanco.',
+    'vz-cards': '{n} tarjetas de números, en el orden escrito: {items}.',
+    'vz-cap-twoTables': 'Cada tabla guarda pares para su propia ecuación. ¿Qué par estaría en las dos tablas?',
+    'vz-cap-timesChain': 'Empieza en la primera caja. En cada flecha, multiplica por el mismo número.',
+    'vz-cap-slopeTriangle': 'La pendiente es el cambio vertical dividido entre el cambio horizontal. Toma los dos cambios en el mismo orden.',
+    'vz-cap-squareTiles': 'La mitad del término en x va en cada lado. La esquina completa el cuadrado.',
+    'vz-cap-fractionStrips': 'Cada tira es un entero, partido en partes iguales. Las partes sombreadas muestran cada fracción como está escrita.',
+    'vz-cap-percentBar': 'La barra de arriba es el entero. ¿Cuánto vale la barra de abajo?',
+    'vz-cap-numberCards': 'Ordena las tarjetas de menor a mayor. Luego mira el centro.',
+    'vz-cards-group': 'Tarjetas de números que puedes mover',
+    'vz-cards-how': 'Toca una tarjeta y luego otra para cambiarlas de lugar.',
+    'vz-cards-picked': 'Tarjeta elegida. Ahora toca la tarjeta con la que la quieres cambiar.',
+    'vz-cards-dropped': 'Ninguna tarjeta elegida.',
+    'vz-cards-swapped': 'Cambiadas. Sigue hasta que las tarjetas estén en orden.',
     // V2 explore mode (src/explore.js): the picture helper's words, word for word from the approved list
     // opening and the sheet
     'lab-open': 'Explorar con dibujos',
@@ -18633,6 +18725,12 @@ html { scrollbar-gutter: stable; }
       plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 },
       parabola: { samples: 48, span: 3 },              // points on the curve; how far past the vertex the sketch reaches
       dataPlot: { maxValues: 40, maxTicks: 25 },       // most values and most tick marks on the dot plot
+      // the December 2026 review, proposal 2.5: the pictures for the units that had none (src/visuals.js)
+      twoTables: { rows: 3 },                          // blank rows in each equation's table (a system)
+      timesChain: { maxSteps: 4, steps: 3 },           // most arrows drawn one per step of a whole-number exponent; arrows before "…" otherwise
+      fractionStrips: { maxParts: 12 },                // most equal parts in one fraction strip (the bottom number)
+      percentBar: { maxTimes: 3 },                     // the largest part of the whole drawn (3 = 300%)
+      numberCards: { maxCards: 12 },                   // most number cards the student can put in order
       // Part 4, item 13: the plot a data problem names (src/visuals.js dataScene): most values; a histogram's most
       // intervals, its plot height and most count ticks; the box plot's box height and most ticks; the scatter plot's
       // most points, its plot height and most ticks per axis
