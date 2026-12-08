@@ -9036,6 +9036,8 @@ async function fixes2026Look(browser) {
     for (const [fk, n] of [['pm-hint', 1], ['still-stuck', 2], ['show-example', 3], ['guide-step', 4], ['show-solution', 5]]) {
       await page.click('[data-fk="' + fk + '"]'); await page.waitForSelector('[data-fk="hint-' + n + '"]');
     }
+    // feel review 4.3: hints 1 to 4 sit in the closed "Earlier help" fold; the student opens it to read them
+    await page.evaluate(() => { const d = document.querySelector('#feedback-body .coach .help-earlier'); if (d) d.open = true; });
     const v = await page.evaluate(() => {
       const coach = document.querySelector('#feedback-body .coach'), cw = coach.clientWidth - parseFloat(getComputedStyle(coach).paddingLeft) - parseFloat(getComputedStyle(coach).paddingRight);
       return { cw, phone: matchMedia('(max-width: 30rem)').matches, sideways: document.documentElement.scrollWidth > innerWidth, hints: Array.from(coach.querySelectorAll('[data-fk^="hint-"]')).map((hn) => {
@@ -15646,7 +15648,7 @@ let browser;
       ticks: Array.from(f.querySelectorAll('.pic-nl__tick-label')).map((e) => e.textContent), chips: Array.from(f.querySelectorAll('.pic-chip')).map((c) => c.textContent),
       labels: Array.from(f.querySelectorAll('.pic-shape__label')).map((c) => c.textContent) } : null;
     return { text: b.textContent, card: card(b.querySelector('figure.pm:not(.pm--fixed)')), fixed: card(b.querySelector('figure.pm--fixed')),
-      hints: Array.from(b.querySelectorAll('.hint:not(.pm):not(.vz) .hint-tag')).map((e) => e.textContent), cardFirst: !!b.querySelector('.coach > figure.pm + .hint, .coach > figure.pm + .coach-actions'),
+      hints: Array.from(b.querySelectorAll('.hint:not(.pm):not(.vz) .hint-tag')).map((e) => e.textContent), cardFirst: !!b.querySelector('.coach > figure.pm + .hint, .coach > figure.pm + .coach-actions, .coach > figure.pm + .help-earlier'),   // feel review 4.3: earlier hints fold right under the card
       actions: Array.from(b.querySelectorAll('.coach-actions button')).map((x) => x.textContent), ladder: (b.querySelector('.ladder') || { getAttribute: () => null }).getAttribute('aria-label'),
       ladderRole: (b.querySelector('.ladder') || { getAttribute: () => null }).getAttribute('role'),
       lives: Array.from(b.querySelectorAll('[aria-live], [role="status"], [role="alert"]')).map((e) => e.id || e.className), bodyLive: b.getAttribute('aria-live'),
