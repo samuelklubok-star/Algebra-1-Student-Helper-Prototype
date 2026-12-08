@@ -1054,12 +1054,15 @@
     return { text: span.text, start: span.start, end: span.end };
   }
   function lookPartText(raw, span) { var R = lookRange(raw, span); return R.text.slice(R.start, R.end); }
-  function lookLine(raw, span) {
+  // trim: spaces at the part's ends stay outside the mark (the typed-text map can widen "f(" to " f(")
+  function lookLine(raw, span, trim) {
     var R = lookRange(raw, span), el = h('span', { class: 'look-line look-line--' + span.level, 'aria-hidden': 'true' });
     if (span.level === 'line') { el.appendChild(h('mark', { class: 'look-mark', text: R.text })); return el; }
-    el.appendChild(document.createTextNode(R.text.slice(0, R.start)));
-    el.appendChild(h('mark', { class: 'look-mark', text: R.text.slice(R.start, R.end) }));
-    el.appendChild(document.createTextNode(R.text.slice(R.end)));
+    var a = R.start, b = R.end;
+    if (trim) { while (a < b && /\s/.test(R.text.charAt(a))) a++; while (b > a && /\s/.test(R.text.charAt(b - 1))) b--; }
+    el.appendChild(document.createTextNode(R.text.slice(0, a)));
+    el.appendChild(h('mark', { class: 'look-mark', text: R.text.slice(a, b) }));
+    el.appendChild(document.createTextNode(R.text.slice(b)));
     return el;
   }
 
@@ -1704,7 +1707,7 @@
     if (!pl.text) return null;   // a story from the start: nothing to mark (its equation stays hidden)
     var span = { level: 'part', start: pl.focus.start, end: pl.focus.end, text: pl.text };
     if (raw == null || S.normalize(raw) !== pl.text) return h('p', { class: 'next-line' }, h('mark', { class: 'look-mark next-mark', text: pl.text.slice(pl.focus.start, pl.focus.end) }));
-    var el = lookLine(raw, span);
+    var el = lookLine(raw, span, true);
     el.classList.add('next-line'); el.removeAttribute('aria-hidden');
     var mk = el.querySelector('.look-mark'); if (mk) mk.classList.add('next-mark');
     return el;
@@ -1871,16 +1874,19 @@
   // The shape of a problem whose lines are points, marks, statistics or a graph's move rather than equations (the
   // December 2026 review, 4.4): a catch-all slip there gets hint words of that shape ("kh-" keys), never "both sides"
   // or "which signs changed between line 1 and line 2". null for every other problem (the catalog's words, as before).
-  function hintShape(P) {
+  // A graph problem's line written as an equation or inequality in x and y (an inequality's boundary line, "y = 3x + 9")
+  // keeps the catalog's equation words: "which point" does not fit it.
+  function hintShape(P, line) {
     if (!P) return null;
-    if (P.kind === 'graph') return 'graph';
+    var raw = line && line.raw != null ? String(line.raw) : '';
+    if (P.kind === 'graph') return /[xy]/i.test(raw) && /[=<>≤≥]/.test(raw) && !/:/.test(raw) && !/[a-z]{2,}/i.test(raw.replace(/[xy]\s*\^?\s*\d*/gi, ' ')) ? null : 'graph';
     if (P.kind === 'data') return 'data';
     if (P.kind === 'func' && P.mode === 'compare') return 'shift';
     return null;
   }
   // a catch-all slip's hint 1 ('q') or 2 ('n') in the problem's shape, through the leak guard; null: the catalog's words
   function shapeHint(r, mid, field) {
-    var shape = hintShape(r.problem);
+    var shape = hintShape(r.problem, r.lines[r.firstWrong]);
     if (!shape || !CATCH_ALL[mid]) return null;
     var text = fillMistake(t('kh-' + shape + '-' + mid + '-' + field), r);
     try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
@@ -1895,7 +1901,7 @@
     var part = lookPartText(line.raw, span).replace(/^\s+|\s+$/g, '');
     if (!part || part.length > 24) return null;
     // a graph, data or graph-move problem: check the part against the problem, not "one term at a time" (4.4)
-    var text = fillMistake(t(hintShape(r.problem) ? 'kh-part' : 'catch-nudge-' + mid, { part: part }), r);
+    var text = fillMistake(t(hintShape(r.problem, line) ? 'kh-part' : 'catch-nudge-' + mid, { part: part }), r);
     try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
     return text;
   }

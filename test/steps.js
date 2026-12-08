@@ -835,6 +835,18 @@ let graphParts = 0, graphPlans = 0;
   ok(partOf('The point (2, −4) moves 6 units to the right and 3 units up. Where does it land?') === '(2, -4)', '4.4: the starting point is marked');
   ok(partOf('Plot the point (3, −2).') === 'plot the point (3, -2)', `4.4: a point that is the answer is never the marked part (${partOf('Plot the point (3, −2).')})`);
   ok(partOf('Sketch f(x) = 2x for 0 ≤ x ≤ 2 and f(x) = 4 for 2 < x ≤ 4.') === 'f*(x) = 2x', '4.4: the first piece of a piecewise function is marked');
+  // an absolute value or a square root stays inside the marked equation, never cut at "f(x) = -" or "y ="
+  [['Graph f(x) = −|x − 3| + 2.', 'f*(x) = -abs(x - 3) + 2'], ['Graph f(x) = 2√(x + 4) − 4.', 'f*(x) = 2sqrt(x + 4) - 4'],
+    ['The graph of f is y = √(x + 4) + 2. State the domain and range.', 'y = sqrt(x + 4) + 2'],
+    ['Use the graphs of f(x) = |x| + 1 and g(x) = 3 to solve f(x) = g(x).', 'f*(x) = abs(x) + 1']].forEach(([q, want]) => {
+    ok(partOf(q) === want, `4.4: the whole equation with |…| or √ is marked in "${q}" (${partOf(q)})`);
+  });
+  D.problems.forEach((p) => {
+    const P = S.analyzeProblem(p.target || p.text);
+    if (!P.ok || P.kind !== 'graph' || p.story) return;
+    const pl = ST.plan(P, null, {}), part = pl.ok ? pl.text.slice(pl.focus.start, pl.focus.end) : '';
+    ok(!/[=<>+\-*\/]\s*$/.test(part), `4.4 ${p.id}: the marked part never ends at a sign ("${part}")`);
+  });
 }
 // (b) the hint words of a catch-all slip (sign slip, arithmetic, other) on a graph, data or graph-move problem (the
 // kh- keys of src/strings.js, which src/app.js shapeHint uses): every key in English and Spanish, filled with line

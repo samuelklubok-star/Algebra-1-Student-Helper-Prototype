@@ -14117,6 +14117,22 @@ async function feel44Checks(browser) {
       return { mark: m ? m.textContent : null, line: l ? l.textContent : null, focus: document.activeElement && document.activeElement.getAttribute('data-fk') }; });
     ok(tag + ': "What\'s next?" level 1 marks one part ("7 units to the right") inside the whole problem as written, focus on it',
       nx.mark === '7 units to the right' && nx.line === 'Plot the point that is 7 units to the right of the origin and 1 unit up.' && nx.focus === 'nx-level-1', JSON.stringify(nx));
+    // an absolute value stays inside the marked equation, with no space at its ends
+    await customProblem(page, 'Graph f(x) = −|x − 3| + 2.');
+    await press('#btn-next');
+    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"] .next-mark');
+    const nxAbs = await page.$eval('#feedback-body [data-fk="nx-level-1"] .next-mark', (m) => m.textContent);
+    ok(tag + ': "What\'s next?" level 1 marks the whole equation with its |…|, no space at its ends', nxAbs === 'f(x) = −|x − 3| + 2', JSON.stringify(nxAbs));
+    // a boundary line written as an equation keeps the catalog's equation words, never "which point"
+    await customProblem(page, 'Graph y ≤ −x + 1.');
+    p = await ph();
+    ok(tag + ': an inequality to graph says "' + L['placeholder-boundary'] + '"', p === L['placeholder-boundary'], p);
+    await page.fill('#line-0', 'y = x + 1');
+    await press('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    // (the engine calls it a sign slip, a catch-all: before this, it got "Which point in line 1 landed on the other side of zero?")
+    hs = await hints(1);
+    ok(tag + ': a boundary line written as an equation does not get the point words', !hs.h1.includes(capFirst(fill('kh-graph-sign-slip-q', line1))) && !hs.h1.includes(capFirst(fill('kh-graph-other-q', line1))) && !hs.h1.includes(capFirst(fill('kh-graph-arithmetic-q', line1))), hs.h1);
 
     // (3) a statistic and a graph's move: their own grey text and hint words
     await customProblem(page, 'Find the range of 4, 8, 9, 15.');

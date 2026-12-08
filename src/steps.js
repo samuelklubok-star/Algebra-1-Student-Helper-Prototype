@@ -188,7 +188,8 @@
       c = s.charAt(i);
       if (c >= 'a' && c <= 'z') {
         j = i; while (j < s.length && s.charAt(j) >= 'a' && s.charAt(j) <= 'z') j++;
-        if (j - i === 1) { if (at < 0) at = i; } else close(i);
+        // a letter standing alone, or abs( / sqrt( (how the engine writes |x| and √), stays in the run
+        if (j - i === 1 || (/^(?:abs|sqrt)$/.test(s.slice(i, j)) && s.charAt(j) === '(')) { if (at < 0) at = i; } else close(i);
         i = j; continue;
       }
       if (/[\d+\-*\/^()<>=\s]/.test(c) || (c === '.' && /\d/.test(s.charAt(i + 1)))) { if (at < 0 && c !== ' ') at = i; }
