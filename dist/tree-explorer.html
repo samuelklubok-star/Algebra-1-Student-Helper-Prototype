@@ -350,7 +350,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* section 1: the look-again mark (the line as typed, the part that went wrong under a wavy line) */
 .look-line { grid-column: 2 / 5; padding: 0 var(--space-3) var(--space-2); font-size: 1.05rem; font-variant-numeric: tabular-nums slashed-zero; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .look-mark { background: var(--mark-soft); color: var(--ink); border-radius: 3px; padding: 0 .12em; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .22em; text-decoration-skip-ink: none; }
-.look-mark::before { content: '▸'; content: '▸' / ''; color: var(--warn); font-size: .8em; margin-right: .1em; }
+/* the "▸" stays on "What's next?"'s marked part only; on the look-again line it sat inside the math (December 2026 review, 4.12) */
+.next-mark::before { content: '▸'; content: '▸' / ''; color: var(--warn); font-size: .8em; margin-right: .1em; }
 .row.is-after { box-shadow: inset 4px 0 0 var(--rule); }
 .row.is-after .mark { color: var(--ink-3); background: var(--neutral-soft); }
 .row.is-after .row-note { font-style: italic; font-size: var(--step-0); color: var(--ink-3); line-height: 1.3; }

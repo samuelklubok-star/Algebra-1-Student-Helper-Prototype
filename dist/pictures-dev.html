@@ -350,7 +350,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* section 1: the look-again mark (the line as typed, the part that went wrong under a wavy line) */
 .look-line { grid-column: 2 / 5; padding: 0 var(--space-3) var(--space-2); font-size: 1.05rem; font-variant-numeric: tabular-nums slashed-zero; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .look-mark { background: var(--mark-soft); color: var(--ink); border-radius: 3px; padding: 0 .12em; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .22em; text-decoration-skip-ink: none; }
-.look-mark::before { content: '▸'; content: '▸' / ''; color: var(--warn); font-size: .8em; margin-right: .1em; }
+/* the "▸" stays on "What's next?"'s marked part only; on the look-again line it sat inside the math (December 2026 review, 4.12) */
+.next-mark::before { content: '▸'; content: '▸' / ''; color: var(--warn); font-size: .8em; margin-right: .1em; }
 .row.is-after { box-shadow: inset 4px 0 0 var(--rule); }
 .row.is-after .mark { color: var(--ink-3); background: var(--neutral-soft); }
 .row.is-after .row-note { font-style: italic; font-size: var(--step-0); color: var(--ink-3); line-height: 1.3; }
@@ -7981,7 +7982,10 @@ html { scrollbar-gutter: stable; }
       } catch (e1) { need = null; }
       if (need) {
         var signed = t.coef.n / t.coef.d, flips = need.q === t.power && (need.k < 0) !== (signed < 0) ? 0.25 : 0;
-        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start, kindChange: need.q !== t.power });
+        // fromNowhere breaks a tie only: a fix whose size the line before never had (−3x − 4 + 2x = 10 from −3(x − 4) + 2x = 10:
+        // 5x for −3x would fit, but 5 comes from nowhere; 12 for −4 is −3 times −4) is the less likely slip
+        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start, kindChange: need.q !== t.power,
+          fromNowhere: known && need.q === t.power && !known[fmtNum(Math.abs(need.k))] ? 1 : 0 });
       }
     }
     // terms: a run of 2 to 4 neighbouring terms with every sign flipped (a minus that should have reached them all)
@@ -8002,7 +8006,7 @@ html { scrollbar-gutter: stable; }
       return null;
     };
     if (found.length) {
-      found.sort(function (a, b) { return a.score - b.score || a.at - b.at; });
+      found.sort(function (a, b) { return a.score - b.score || (a.fromNowhere || 0) - (b.fromNowhere || 0) || a.at - b.at; });
       // a term whose only fix changes its kind (− 6x to + 8 in 5x² − 6x − 3 − x² − 3x − 4) is a strange slip: when a run
       // of flipped signs fits (the minus in front of the parentheses that did not reach − 3x − 4), the run is the mark
       if (found[0].kindChange) { var runFirst = termsRun(); if (runFirst) return runFirst; }
@@ -16039,6 +16043,8 @@ html { scrollbar-gutter: stable; }
     'pm-of': '{L} as a picture.',
     'pm-src': 'Picture from the math checker',
     'pm-hint': 'I’d like a hint',
+    // a new slip after hints were shown: the coach box says why the hint ladder is back at the start (December 2026 review, 4.12)
+    'hint-restart': 'This is a new slip, so the hints start again.',
     'pm-ladder': 'Picture, then hint {n} of 5',
     'pm-ladder-0': 'Picture, no hint yet',
     'pm-outlined': 'Outlined: {list}.',
@@ -17518,6 +17524,7 @@ html { scrollbar-gutter: stable; }
     'pm-of': '{L} como dibujo.',
     'pm-src': 'Dibujo del revisor de matemáticas',
     'pm-hint': 'Quiero una pista',
+    'hint-restart': 'Este es un desliz nuevo, así que las pistas empiezan otra vez.',
     'pm-ladder': 'Dibujo, luego pista {n} de 5',
     'pm-ladder-0': 'Dibujo, todavía sin pista',
     'pm-outlined': 'Marcados: {list}.',
