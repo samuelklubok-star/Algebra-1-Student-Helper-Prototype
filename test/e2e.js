@@ -8952,7 +8952,8 @@ async function fixes2026A11y(browser) {
     const snap = await page.locator('#feedback').ariaSnapshot();
     const marks = snap.split('\n').filter((l) => /- mark/.test(l));
     ok('a11y 10-12: the marked part is read as the math alone, with no "▸" before it', marks.length > 0 && !snap.includes('▸') && marks.some((l) => l.includes('3x + 5x')), marks.join(' | ') || snap.slice(0, 400));
-    ok('a11y 10-12: the triangle still shows on the screen', await page.evaluate(() => /▸/.test(getComputedStyle(document.querySelector('.look-mark'), '::before').content)));
+    // (December 2026 review, 4.12: the triangle stays on What's next's mark only; the look-again line on the sheet has none)
+    ok('a11y 10-12: the triangle still shows on the screen', await page.evaluate(() => /▸/.test(getComputedStyle(document.querySelector('#feedback .look-mark'), '::before').content)));
     ok('a11y 10-12: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -9009,6 +9010,75 @@ async function fixes2026A11y(browser) {
 }
 
 // look: one block per fix of the "look" group (E2E_ONLY=fixes-look runs it alone)
+// December 2026 review, 4.12: a clearer "Look again" mark (docs/review-2026-12-feel.md). The marked part sits on the
+// slip (the 4 the −3 did not reach, no longer the 3 it did), with no "▸" inside the math (the screen-reader words stay),
+// and when a new slip comes after hints were shown, one line says why the hints start again. E2E_ONLY=feel-4-12.
+async function feel412Checks(browser) {
+  const STR = require('../src/strings.js');
+  const PROBLEM = 'Solve -3(x - 4) + 2x = 10';
+  for (const c of [{ name: 'English, 1280 px', lang: 'en', opts: {} }, { name: 'Spanish, 320 px', lang: 'es', opts: { query: '?lang=es', viewport: { width: 320, height: 640 } } },
+    { name: 'dark, 390 px', lang: 'en', opts: { dark: true, viewport: { width: 390, height: 844 } } }, { name: 'forced colors', lang: 'en', opts: { forced: true } }]) {
+    const { page, ctx, errors } = await newPage(browser, c.opts);
+    const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+    const W = STR[c.lang], tag = 'feel 4.12 (' + c.name + '): ';
+    await customProblem(page, PROBLEM);
+    await page.fill('#line-0', '-3x - 4 + 2x = 10');
+    await page.focus('#btn-check');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#row-0 .look-mark');
+    const m = await page.evaluate(() => {
+      const mk = document.querySelector('#row-0 .look-mark'), before = getComputedStyle(mk, '::before').content;
+      return { mark: mk.textContent, line: document.querySelector('#row-0 .look-line').textContent, before: before, sr: (document.querySelector('#mark-0 .sr-only') || {}).textContent || '',
+        hidden: document.querySelector('#row-0 .look-line').getAttribute('aria-hidden'), restart: !!document.querySelector('[data-fk="hint-restart"]') };
+    });
+    ok(tag + 'the mark is on the 4 the −3 did not reach, not on the 3', m.mark === '4' && m.line === '-3x - 4 + 2x = 10', JSON.stringify(m));
+    ok(tag + 'no "▸" is drawn inside the marked math', m.before === 'none' || m.before === 'normal' || m.before === '""', JSON.stringify(m));
+    ok(tag + 'the screen-reader words still name line 1 and the part', /1/.test(m.sr) && /4/.test(m.sr) && m.hidden === 'true', JSON.stringify(m));
+    ok(tag + 'a first slip says nothing about hints starting again', !m.restart, JSON.stringify(m));
+    // the hint by keyboard: Tab from Check to "I'd like a hint", Enter
+    const reached = await tabUntil(page, () => !!document.activeElement && document.activeElement.getAttribute('data-fk') === 'pm-hint');
+    ok(tag + '"' + W['pm-hint'] + '" is reached by Tab', reached);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-fk="hint-1"]');
+    // a new slip on line 1 (the sign of the 12): the ladder starts again, and one line says why
+    await page.fill('#line-0', '-3x - 12 + 2x = 10');
+    await page.focus('#btn-check');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-fk="hint-restart"]');
+    const r1 = await page.evaluate(() => ({ note: document.querySelector('[data-fk="hint-restart"]').textContent, hints: document.querySelectorAll('[data-fk^="hint-"]:not([data-fk="hint-restart"])').length,
+      button: !!document.querySelector('[data-fk="pm-hint"]'), inCoach: !!document.querySelector('.coach [data-fk="hint-restart"]'), sideways: document.documentElement.scrollWidth > innerWidth }));
+    ok(tag + 'after a new slip the coach box says "' + W['hint-restart'] + '", with no old hint left and the hint button back', r1.note === W['hint-restart'] && r1.inCoach && r1.hints === 0 && r1.button, JSON.stringify(r1));
+    ok(tag + 'no page scroll sideways', !r1.sideways, JSON.stringify(r1));
+    // asking for a hint again: the note goes, hint 1 comes
+    await page.focus('[data-fk="pm-hint"]');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('[data-fk="hint-1"]');
+    ok(tag + 'the note goes once a hint is asked for again', !(await page.$('[data-fk="hint-restart"]')));
+    // a slip fixed (work right but not finished), then a new slip on a later line: the hints were shown for this problem,
+    // so the line says it too
+    await page.fill('#line-0', '-3x + 12 + 2x = 10');
+    await page.click('#btn-add');
+    await page.fill('#line-1', '-x + 12 = 22');
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-1.is-wrong');
+    ok(tag + 'a new slip on line 2 after hints on line 1 says the hints start again', (await page.$$('[data-fk="hint-restart"]')).length === 1);
+    // a new problem: nothing carried over
+    await customProblem(page, 'Solve 2(x + 3) = 14');
+    await page.fill('#line-0', '2x + 3 = 14');
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0 .look-mark');
+    await page.fill('#line-0', '2x + 6 = 41');
+    await page.click('#btn-check');
+    await page.waitForSelector('#row-0.is-wrong');
+    await page.waitForTimeout(100);
+    ok(tag + 'a new slip with no hint shown before says nothing about hints', !(await page.$('[data-fk="hint-restart"]')));
+    const store = await page.evaluate(() => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: o, session: ss, cookie: document.cookie }; });
+    ok(tag + 'nothing stored or sent', sent.length === 0 && store.local.length === 0 && store.session === 0 && store.cookie === '', JSON.stringify({ sent, store }));
+    ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 async function fixes2026Look(browser) {
   // fix 1a-1: "Practice this skill" opens one problem with the pool closed and lands the student on the sheet
   for (const vp of [{ width: 320, height: 568 }, { width: 568, height: 320 }, { width: 1280, height: 800 }]) {
@@ -15189,6 +15259,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-4-9') { await feel49Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-11 runs the December 2026 feel review's 4.11 checks alone (the region view for phones)
   if (process.env.E2E_ONLY === 'feel-4-11') { await feel411Checks(browser); await finish(); return; }
+  // E2E_ONLY=feel-4-12 runs the clearer "Look again" mark's checks alone (docs/review-2026-12-feel.md, 4.12)
+  if (process.env.E2E_ONLY === 'feel-4-12') { await feel412Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -21483,6 +21555,8 @@ let browser;
   await feel410Checks(browser);
   // ------------------------------------------------ the feel review, 4.11: the region view for phones
   await feel411Checks(browser);
+  // ------------------------------------------------ December 2026 review, 4.12: a clearer "Look again" mark
+  await feel412Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);

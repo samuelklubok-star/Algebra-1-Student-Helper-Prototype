@@ -62,6 +62,8 @@ const STARTER = [
   ['distribute-partial', 'Simplify 3(x − 4) + 2x', null, '3x − 4 + 2x', 'number', '4'],
   ['distribute-partial', 'Simplify 2x(x + 5) − 3x', null, '2x² + 5 − 3x', 'term', '+ 5'],
   ['distribute-partial', 'Solve 4(x + 3) − x = 3x + 3', null, '4x + 3 − x = 3x + 3', 'number', '3'],
+  // December 2026 review (4.12): the 4 the −3 did not reach, not the 3 it did (5x for −3x would fit too, from nowhere)
+  ['distribute-partial', 'Solve −3(x − 4) + 2x = 10', null, '−3x − 4 + 2x = 10', 'number', '4'],
   // a minus sign outside parentheses applied to only part of the group
   ['distribute-negative', 'Solve −3(x − 4) + 2x = 10', null, '−3x − 12 + 2x = 10', 'sign', '-'],
   ['distribute-negative', 'Simplify 5x − 3(x − 2)', null, '5x − 3x − 6', 'sign', '-'],

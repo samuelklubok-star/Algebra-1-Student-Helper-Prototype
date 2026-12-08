@@ -796,6 +796,8 @@
     'pm-of': '{L} as a picture.',
     'pm-src': 'Picture from the math checker',
     'pm-hint': 'I’d like a hint',
+    // a new slip after hints were shown: the coach box says why the hint ladder is back at the start (December 2026 review, 4.12)
+    'hint-restart': 'This is a new slip, so the hints start again.',
     'pm-ladder': 'Picture, then hint {n} of 5',
     'pm-ladder-0': 'Picture, no hint yet',
     'pm-outlined': 'Outlined: {list}.',
@@ -2275,6 +2277,7 @@
     'pm-of': '{L} como dibujo.',
     'pm-src': 'Dibujo del revisor de matemáticas',
     'pm-hint': 'Quiero una pista',
+    'hint-restart': 'Este es un desliz nuevo, así que las pistas empiezan otra vez.',
     'pm-ladder': 'Dibujo, luego pista {n} de 5',
     'pm-ladder-0': 'Dibujo, todavía sin pista',
     'pm-outlined': 'Marcados: {list}.',

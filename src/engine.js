@@ -5793,7 +5793,10 @@
       } catch (e1) { need = null; }
       if (need) {
         var signed = t.coef.n / t.coef.d, flips = need.q === t.power && (need.k < 0) !== (signed < 0) ? 0.25 : 0;
-        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start, kindChange: need.q !== t.power });
+        // fromNowhere breaks a tie only: a fix whose size the line before never had (−3x − 4 + 2x = 10 from −3(x − 4) + 2x = 10:
+        // 5x for −3x would fit, but 5 comes from nowhere; 12 for −4 is −3 times −4) is the less likely slip
+        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start, kindChange: need.q !== t.power,
+          fromNowhere: known && need.q === t.power && !known[fmtNum(Math.abs(need.k))] ? 1 : 0 });
       }
     }
     // terms: a run of 2 to 4 neighbouring terms with every sign flipped (a minus that should have reached them all)
@@ -5814,7 +5817,7 @@
       return null;
     };
     if (found.length) {
-      found.sort(function (a, b) { return a.score - b.score || a.at - b.at; });
+      found.sort(function (a, b) { return a.score - b.score || (a.fromNowhere || 0) - (b.fromNowhere || 0) || a.at - b.at; });
       // a term whose only fix changes its kind (− 6x to + 8 in 5x² − 6x − 3 − x² − 3x − 4) is a strange slip: when a run
       // of flipped signs fits (the minus in front of the parentheses that did not reach − 3x − 4), the run is the mark
       if (found[0].kindChange) { var runFirst = termsRun(); if (runFirst) return runFirst; }

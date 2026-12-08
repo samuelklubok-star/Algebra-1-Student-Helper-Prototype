@@ -70,6 +70,9 @@ module.exports = {
     { id: 'L04', group: 'linear', note: 'variables on both sides', problem: 'Solve 5x - 7 = 3x + 9', lines: ['5x - 3x - 7 = 9', '2x - 7 = 9', '2x = 16', 'x = 8'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'L05', group: 'linear', note: 'moved -7 without changing its sign', problem: 'Solve 5x - 7 = 3x + 9', lines: ['2x - 7 = 9', '2x = 2', 'x = 1'], expect: { firstWrong: 1, state: 'wrong', tags: ['move-term-sign'] } },
     { id: 'L06', group: 'linear', note: 'negative outside parentheses, correct', problem: 'Solve -3(x - 4) + 2x = 10', lines: ['-3x + 12 + 2x = 10', '-x + 12 = 10', '-x = -2', 'x = 2'], expect: { firstWrong: -1, state: 'complete' } },
+    // December 2026 review (4.12): the −3 reached the x but not the −4. The 5 that would fix −3x is a number from nowhere;
+    // the 12 that would fix −4 is −3 times −4 from the problem, so the mark is the 4 (it was the 3)
+    { id: 'L06b', group: 'linear', note: 'the negative reached only the first term: the mark is the 4, not the 3', problem: 'Solve -3(x - 4) + 2x = 10', lines: ['-3x - 4 + 2x = 10'], expect: { firstWrong: 0, state: 'wrong', look: { level: 'number', part: '4' } } },
     { id: 'L07', group: 'linear', note: 'sign error distributing a negative', problem: 'Solve -3(x - 4) + 2x = 10', lines: ['-3x - 12 + 2x = 10', '-x - 12 = 10', '-x = 22', 'x = -22'], expect: { firstWrong: 0, state: 'wrong', tags: ['distribute-negative'] } },
     { id: 'L08', group: 'linear', note: 'fraction coefficient', problem: 'Solve (2/3)x - 4 = 6', lines: ['(2/3)x = 10', 'x = 15'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'L09', group: 'linear', note: 'cleared the fraction by multiplying by 3', problem: 'Solve (2/3)x - 4 = 6', lines: ['2x - 12 = 18', '2x = 30', 'x = 15'], expect: { firstWrong: -1, state: 'complete' } },

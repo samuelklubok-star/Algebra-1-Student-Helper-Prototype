@@ -539,6 +539,7 @@
     undoLines: null,
     sampleUndo: null,   // the lines "Show me sample work" took the place of: { key, lines, sample } (memory only)
     hint: null,         // the coach box: hint items, and the picture card for a like-terms slip (hint.picture, V3)
+    hintsWere: null,    // the problem key whose coach box had hints when a check closed it (4.12: "the hints start again")
     // small steps, part 1, section 1: the flagged spot and its tries (look), where each marked line went wrong
     // (lookSpan for the first flagged line, after[i] for a later line that doesn't follow the one before it), an
     // edit since the last check (edited), and the warm-up panel after a second try that didn't work (warm)
@@ -790,7 +791,7 @@
     if (sample) noteHelp('sample', !opened);
     state.lines = lines && lines.length ? lines.slice() : [''];
     pmClose();
-    state.result = null; state.stale = false; state.hint = null; state.explain = null; state.confirm = null; state.ckWhy = null;
+    state.result = null; state.stale = false; state.hint = null; state.hintsWere = null; state.explain = null; state.confirm = null; state.ckWhy = null;
     state.unclear = {}; state.fromModel = {}; state.prefilled = {}; state.sampleShown = !!sample;
     state.look = null; state.lookSpan = null; state.after = {}; state.edited = false; state.warm = null;
     state.next = null; state.copied = {}; state.example = null;
@@ -1303,7 +1304,11 @@
           if (!same) {
             if (state.hint && state.hint.ctl) state.hint.ctl.abort();
             pmClose();
-            state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: state.look.mistake || mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null };
+            // hints were shown for an earlier slip of this problem: the new box says why its ladder is back at the start
+            // (December 2026 review, 4.12)
+            var restart = hintsShown(key);
+            state.hintsWere = null;
+            state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: state.look.mistake || mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null, restart: restart };
             pmAttach(r, key);
           } else if (state.hint.picture && !pmSameBefore(r, r.firstWrong, state.hint.picture)) {
             // the same flagged line, but the line before it changed: the card is drawn from the line before, so a new one
@@ -1314,12 +1319,14 @@
         } else if (!same) {
           if (state.hint && state.hint.ctl) state.hint.ctl.abort();
           pmClose();
+          if (hintsShown(key)) state.hintsWere = key;
           state.hint = null;
         }
         state.pending = { key: key, line: r.firstWrong, mistake: mid, auto: !!opts.auto };
       } else {
         if (state.hint && state.hint.ctl) state.hint.ctl.abort();
         pmClose();
+        if (hintsShown(key)) state.hintsWere = key;
         state.hint = null;
         state.look = null; state.lookSpan = null; state.after = {}; state.warm = null;
       }
@@ -1334,6 +1341,10 @@
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
     // the grid's "Write this line" (opts.fromGrid) checks like Check, but the page stays put: its button keeps the focus
     if (!opts.auto && !opts.byModel && !opts.fromGrid) { feedbackIntoView(r); nextWinFocus(r); }
+  }
+  // did this problem's coach box show a hint before this check (the box open now, or one a check closed)?
+  function hintsShown(key) {
+    return state.hintsWere === key || !!(state.hint && state.hint.key === key && (state.hint.level > 0 || state.hint.items.length > 0));
   }
   // after the student's Check the verdict comes into view (on a phone the Check button often sits at the bottom edge,
   // with the verdict a screen below); focus stays where it is. A slip: the marked line at the top when it and the
@@ -2818,6 +2829,8 @@
       coach.appendChild(row);
     }
     if (H.error) coach.appendChild(h('p', { class: 'field-note', text: H.error }));
+    // a new slip after hints were shown (4.12): one line says why the ladder starts again, until a hint is asked for
+    if (H.restart && !H.loading && H.level === 0) coach.appendChild(h('p', { class: 'field-note hint-restart', 'data-fk': 'hint-restart', text: t('hint-restart') }));
     // a stuck skill (item 4a), no hint yet: the teacher can go over it (the same line as the tree's stuck box)
     if (!H.loading && H.level === 0 && attemptStuck()) coach.appendChild(h('p', { class: 'field-note stuck-teacher', 'data-fk': 'stuck-teacher', text: t('stuck-teacher') }));
     var actions = h('div', { class: 'coach-actions' });

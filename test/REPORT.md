@@ -1,13 +1,13 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-11-19.
+Engine version 0.13.0, run 2026-12-08.
 
 ```
-Step cases: 1573
-  First wrong step found in the right place: 1573/1573 (100%)
-  Finished / unfinished state correct: 1573/1573 (100%)
+Step cases: 1574
+  First wrong step found in the right place: 1574/1574 (100%)
+  Finished / unfinished state correct: 1574/1574 (100%)
   Mistake type detected (where specified): 518/518 (100%)
-  Cases fully passing: 1573/1573 (100%)
+  Cases fully passing: 1574/1574 (100%)
 Answer-leak guard: 587/587; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -67,6 +67,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | L04 | linear | variables on both sides | none | none (complete) |  | pass |
 | L05 | linear | moved -7 without changing its sign | line 2 | line 2 (wrong) | move-term-sign | pass |
 | L06 | linear | negative outside parentheses, correct | none | none (complete) |  | pass |
+| L06b | linear | the negative reached only the first term: the mark is the 4, not the 3 | line 1 | line 1 (wrong) | distribute-partial | pass |
 | L07 | linear | sign error distributing a negative | line 1 | line 1 (wrong) | distribute-negative | pass |
 | L08 | linear | fraction coefficient | none | none (complete) |  | pass |
 | L09 | linear | cleared the fraction by multiplying by 3 | none | none (complete) |  | pass |
