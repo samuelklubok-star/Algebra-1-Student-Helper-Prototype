@@ -300,14 +300,15 @@
     // squares of a half lands on the half), so a half in the answer changes nothing the student sees or hears.
     // A square is at least minCell px tall, the grid at most maxHeight px tall (taller: the squares get shorter). A tick
     // label at most every labelGapX / labelGapY px. maxPoints: the most points the student places at once (line and
-    // ineq keep the last two, numline one). samples: points per curve of a given graph. given: the picture of a read,
+    // ineq keep the last two, numline one). typedMax: the most points typed on a line that the grid draws as the
+    // student's own (review December 2026, 2.2). samples: points per curve of a given graph. given: the picture of a read,
     // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from).
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
       steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
       maxCells: 30, maxCellsExact: 60, minHalf: 10, slack: 3, round: 5, around: 4, crossReach: 20, halfTap: 0.2,
       minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
-      maxPoints: 8, samples: 200,
+      maxPoints: 8, samples: 200, typedMax: 12,
       numline: { height: 78 },
       given: { maxCells: 20, optionWidth: 230 }
     },

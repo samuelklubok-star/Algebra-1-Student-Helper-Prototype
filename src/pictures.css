@@ -246,6 +246,9 @@
 .gd-mark--open { fill: var(--sheet); stroke: var(--pen); stroke-width: 2.5; }
 .gd-mark-label { fill: var(--ink); font-size: 12px; font-weight: 700; dominant-baseline: central; paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; }
 .gd-userline, .gd-boundary { stroke: var(--pen); stroke-width: 2.5; }
+/* the points the student typed on the sheet (review December 2026, 2.2): an outlined diamond, apart from a placed dot */
+.gd-typed { fill: var(--sheet); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.gd-typed-label { fill: var(--ink-2); font-size: 11px; font-weight: 700; dominant-baseline: central; paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; }
 .gd-boundary--dashed { stroke-dasharray: 9 6; }
 .gd-boundary--draft { stroke-width: 1.5; stroke-dasharray: 2 4; }
 .gd-shade { fill: var(--pen); fill-opacity: .16; stroke: none; }
@@ -266,6 +269,7 @@
   .gd text { fill: CanvasText; stroke: none; }
   .gd-mark { fill: Highlight; stroke: Canvas; }
   .gd-mark--open { fill: Canvas; stroke: Highlight; }
+  .gd-typed { fill: Canvas; stroke: CanvasText; }
   .gd-userline, .gd-boundary, .gd-ray { stroke: Highlight; }
   .gd-ray-head { fill: Highlight; }
   .gd-shade { fill: Highlight; fill-opacity: .25; }

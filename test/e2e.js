@@ -12606,6 +12606,108 @@ async function feel15Checks(browser) {
   }
 }
 
+// ------------------------------------------------ feel-2-2: the student's typed points on the grid (review December 2026, 2.2)
+// The points typed on the sheet appear on the grid as the student's own (outlined diamonds, a note naming the line by its
+// number, the picture's words); only numbers as written, nothing worked out; a typed line, a boundary or an inequality
+// is never graphed for the student; the grid never judges (the verdict comes only from Check). Keyboard only, Spanish at
+// 320 px in dark, forced colors; nothing stored or sent.
+async function feel22Checks(browser) {
+  const STR = require('../src/strings.js');
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const view = (page) => page.evaluate(() => {
+    const svg = document.querySelector('#gd-board svg'), note = document.getElementById('gd-typed-note');
+    return { diamonds: Array.from(document.querySelectorAll('#gd-board polygon.gd-typed')).length,
+      labels: Array.from(document.querySelectorAll('#gd-board text.gd-typed-label')).map((x) => x.textContent),
+      marks: document.querySelectorAll('#gd-board circle[data-value]').length,
+      label: svg ? svg.getAttribute('aria-label') : '', note: note && !note.hidden ? note.textContent : null,
+      lines: Array.from(document.querySelectorAll('.line-input')).map((i) => i.value),
+      verdict: !!document.querySelector('#feedback-body .verdict'), fb: document.getElementById('feedback-body').textContent, status: (document.getElementById('gd-status') || {}).textContent || '' };
+  });
+  const typeLine = async (page, i, text) => { await page.focus('#line-' + i); await page.keyboard.press('Control+A'); await page.keyboard.press('Delete'); if (text) await page.keyboard.type(text); };
+  const TABLE = 'Plot the points in the table x: 1, −1, −3; y: 4, 4, −2.';
+
+  // ---- A. English, keyboard only
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await customProblem(page, TABLE);
+    await page.waitForSelector('#gd-board svg');
+    let v = await view(page);
+    const fb0 = v.fb;
+    ok('feel-2-2: before anything is typed the grid draws no typed point and the note is hidden', v.diamonds === 0 && v.note === null && !/you typed/.test(v.label), JSON.stringify(v));
+    await typeLine(page, 0, '(1, 4), (-1, 4), (-3, 2)');
+    v = await view(page);
+    ok('feel-2-2: the three points typed on line 1 appear on the grid as outlined diamonds with their numbers, while typing; the feedback is as it was (no check run, the grid never judges)',
+      v.diamonds === 3 && v.labels.join('|') === '(1, 4)|(−1, 4)|(−3, 2)' && v.marks === 0 && v.fb === fb0 && (await page.$eval('#row-0', (e) => !e.classList.contains('is-wrong') && !e.classList.contains('is-ok'))), JSON.stringify(v));
+    ok('feel-2-2: a note names the line by its number, and the picture\'s words say the points are the student\'s',
+      v.note === STR.en['gd-typed-note'].replace('{n}', '1') && /Points you typed on line 1: \(1, 4\), \(−1, 4\), \(−3, 2\)\./.test(v.label) && /No points yet\./.test(v.label), JSON.stringify(v));
+    ok('feel-2-2: the note is plain text, not a live region (typing is not read out again)', await page.$eval('#gd-typed-note', (e) => !e.getAttribute('aria-live') && !e.getAttribute('role')));
+    // a new line with arithmetic in a point: nothing worked out, nothing drawn
+    await page.keyboard.press('Enter');
+    await typeLine(page, 1, '(2 + 1, 4)');
+    v = await view(page);
+    ok('feel-2-2: a point with arithmetic in it is never worked out: the grid shows nothing typed and the note goes', v.diamonds === 0 && v.note === null, JSON.stringify(v));
+    await typeLine(page, 1, '(40, 1), (2, 2)');
+    v = await view(page);
+    ok('feel-2-2: the newest line is drawn (line 2); a point outside the window is not drawn and the note says so',
+      v.diamonds === 1 && v.note === STR.en['gd-typed-note'].replace('{n}', '2') + ' ' + STR.en['gd-typed-off'] && /Points you typed on line 2: \(40, 1\), \(2, 2\)\./.test(v.label), JSON.stringify(v));
+    // Backspace on the empty line takes it away: line 1 is drawn again
+    await typeLine(page, 1, '');
+    await page.keyboard.press('Backspace');
+    v = await view(page);
+    ok('feel-2-2: with line 2 taken away, line 1\'s points are drawn again', v.lines.length === 1 && v.diamonds === 3 && v.note === STR.en['gd-typed-note'].replace('{n}', '1'), JSON.stringify(v));
+    // keyboard on the grid: a dot placed on a typed point is not labeled twice
+    await page.focus('#gd-board');
+    for (const k of ['ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter']) await page.keyboard.press(k);
+    v = await view(page);
+    ok('feel-2-2: Enter on the grid still places the student\'s round dot; on a typed point the numbers are said once',
+      v.marks === 1 && v.diamonds === 3 && v.labels.join('|') === '(−1, 4)|(−3, 2)' && /^Point placed at \(1, 4\)\./.test(v.status), JSON.stringify(v));
+    // Check: the engine decides; the diamonds stay the same
+    await page.click('#btn-check');
+    await page.waitForFunction(() => document.getElementById('row-0').classList.contains('is-wrong') || document.getElementById('row-0').classList.contains('is-ok'));
+    v = await view(page);
+    ok('feel-2-2: Check runs the engine as before (line 1 flagged: (−3, 2) is not in the table) and the typed points stay drawn as written',
+      v.verdict && (await page.$eval('#row-0', (e) => e.classList.contains('is-wrong'))) && v.diamonds === 3, JSON.stringify(v));
+    // a line, a boundary and an inequality on a number line are never graphed from what was typed
+    for (const [prob, line] of [['Graph y = 2x + 1.', 'y = 2x + 1'], ['Graph y > 2x − 1.', 'y > 2x − 1'], ['Graph x + 5 > 18 on a number line.', 'x > 13']]) {
+      await customProblem(page, prob);
+      await page.waitForSelector('#gd-board svg');
+      await typeLine(page, 0, line);
+      v = await view(page);
+      ok('feel-2-2: "' + line + '" typed for "' + prob + '" is not graphed for the student (no diamond, no line, no note)',
+        v.diamonds === 0 && v.note === null && !(await page.$('#gd-board .gd-userline, #gd-board .gd-boundary, #gd-board .gd-ray')), JSON.stringify(v));
+    }
+    // a number line of points: the typed numbers
+    await customProblem(page, 'Plot −2 and 3 on a number line.');
+    await page.waitForSelector('#gd-board svg');
+    await typeLine(page, 0, '−2, 3');
+    v = await view(page);
+    ok('feel-2-2: a number line of points draws the typed numbers as diamonds, with its own note', v.diamonds === 2 && v.labels.join('|') === '−2|3' && v.note === STR.en['gd-typed-note-line'].replace('{n}', '1') && /Numbers you typed on line 1: −2, 3\./.test(v.label), JSON.stringify(v));
+    ok('feel-2-2 (English): nothing stored, nothing sent', await stored(page) && sent.length === 0, sent.join(' | '));
+    ok('feel-2-2 (English): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- B. Spanish at 320 px, dark; C. forced colors
+  for (const mode of [{ name: 'Spanish, 320 px, dark', opts: { viewport: { width: 320, height: 700 }, dark: true, query: '?lang=es' }, es: true }, { name: 'forced colors', opts: { forced: true }, es: false }]) {
+    const { page, ctx, errors } = await newPage(browser, mode.opts);
+    outside(page);
+    await customProblem(page, TABLE);
+    await page.waitForSelector('#gd-board svg');
+    await typeLine(page, 0, '(1, 4), (−1, 4)');
+    const v = await view(page);
+    const L = mode.es ? STR.es : STR.en;
+    ok('feel-2-2 (' + mode.name + '): the typed points are drawn with the note in the page\'s language', v.diamonds === 2 && v.note === L['gd-typed-note'].replace('{n}', '1') &&
+      (mode.es ? /Puntos que escribiste en la línea 1: \(1, 4\), \(−1, 4\)\./ : /Points you typed on line 1/).test(v.label), JSON.stringify(v));
+    const look = await page.evaluate(() => { const d = document.querySelector('#gd-board polygon.gd-typed'), cs = getComputedStyle(d); return { stroke: cs.stroke, fill: cs.fill, width: parseFloat(cs.strokeWidth), sideScroll: document.documentElement.scrollWidth > window.innerWidth }; });
+    ok('feel-2-2 (' + mode.name + '): each diamond has a visible outline (a shape apart from the round dots, not color alone) and the page does not scroll sideways',
+      look.stroke && look.stroke !== 'none' && !/rgba\(0, 0, 0, 0\)/.test(look.stroke) && look.width >= 2 && look.stroke !== look.fill && !look.sideScroll, JSON.stringify(look));
+    ok('feel-2-2 (' + mode.name + '): nothing stored, nothing sent', await stored(page) && sent.length === 0, sent.join(' | '));
+    ok('feel-2-2 (' + mode.name + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -12669,6 +12771,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-1-5') { await feel15Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-2-1 runs the feel review's picture fixes alone (proposal 2.1: the parabola sketch, the table's words)
   if (process.env.E2E_ONLY === 'feel-2-1') { await feel21Checks(browser); await finish(); return; }
+  // E2E_ONLY=feel-2-2 runs the typed points on the grid alone (review December 2026, proposal 2.2)
+  if (process.env.E2E_ONLY === 'feel-2-2') { await feel22Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -18926,6 +19030,8 @@ let browser;
   await feel15Checks(browser);
   // ------------------------------------------------ the feel review, proposal 2.1: nothing to count on the parabola sketch
   await feel21Checks(browser);
+  // ------------------------------------------------ the student's typed points on the grid (review December 2026, 2.2)
+  await feel22Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);

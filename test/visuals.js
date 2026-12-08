@@ -516,6 +516,67 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
   ok(V.gridScene(Fn, V.gridView(), { width: 320 }).height === PC.grid.numline.height, 'a number line is as tall as the config says');
   ok(!V.gridFrame(S.analyzeProblem('The graph of y = |x| moves to y = |x − 2| + 3. Describe the move.')).ok, 'a graph that moves is described in words: no grid');
   ok(PC.grid && PC.grid.maxCells > 0 && PC.grid.steps.length && PC.grid.tools.ineq === 'ineq', 'the grid\'s limits are in src/pictures-config.js');
+  // the points the student typed (review December 2026, proposal 2.2): drawn as theirs, numbers only as written
+  {
+    const xy = (r) => JSON.stringify(r && r.pts.map((p) => ({ x: p.x, y: p.y })));
+    const Fp = frameOf('Plot the points in the table x: 1, −1, −3; y: 4, 4, −2.');
+    const r = V.gridTyped(Fp, '(1, 4), (-1, 4), (−3, 2)');
+    ok(r && r.ok && xy(r) === '[{"x":1,"y":4},{"x":-1,"y":4},{"x":-3,"y":2}]' && r.off === 0, 'typed points are read as written, with - or − signs: ' + JSON.stringify(r));
+    ok(xy(V.gridTyped(Fp, '(7/2, 2.5) and (0, -1/2)')) === '[{"x":3.5,"y":2.5},{"x":0,"y":-0.5}]', 'a fraction or a decimal as written is a place on the grid');
+    ok(xy(V.gridTyped(Fp, '(2 + 1, 4), (1, 4)')) === '[{"x":1,"y":4}]', 'a point with arithmetic in it is passed over, never worked out');
+    ok(V.gridTyped(Fp, '(a, 3)') === null && V.gridTyped(Fp, '(3*2, 1)') === null && V.gridTyped(Fp, '') === null && V.gridTyped(Fp, 'y = 2x − 1') === null, 'a letter, a product, an empty line or an equation draws nothing');
+    ok(V.gridTyped(Fp, '(1, 4), (1, 4)').pts.length === 1, 'the same point twice is drawn once');
+    ok(V.gridTyped(Fp, '(40, 1), (1, 1)').off === 1, 'a point outside the window is counted as off the picture');
+    const many = Array.from({ length: 30 }, (_, i) => '(' + (i % 10) + ', ' + Math.floor(i / 10) + ')').join(', ');
+    ok(V.gridTyped(Fp, many).pts.length === PC.grid.typedMax, 'at most typedMax typed points (from the config)');
+    // a number line for an inequality, a line and a boundary are never drawn from the typed words (that would graph them)
+    ok(V.gridTyped(frameOf('Graph x + 5 > 18 on a number line.'), 'x > 13') === null && V.gridTyped(frameOf('Graph x + 5 > 18 on a number line.'), '13') === null, 'an inequality\'s number line draws nothing typed');
+    ok(V.gridTyped(F0, 'y = 2x + 1') === null && V.gridTyped(Fi, 'y ≤ −(1/3)x + 3') === null, 'a typed line or boundary is never graphed for the student');
+    ok(xy(V.gridTyped(F0, 'through (0, 1) and (1, 3)')) === '[{"x":0,"y":1},{"x":1,"y":3}]', 'the typed points of a line are drawn as points only');
+    const Fm = frameOf('Plot −2 and 3 on a number line.');
+    ok(Fm.ok && Fm.dim === 1 && xy(V.gridTyped(Fm, '−2, 3')) === '[{"x":-2,"y":0},{"x":3,"y":0}]' && V.gridTyped(Fm, '−2, 1 + 2') === null, 'a number line of points: a list of numbers as written, nothing with arithmetic');
+    // the scene: outlined diamonds and words, no line, nothing new besides what was typed; the leak guard strips them
+    const plain = V.gridScene(Fp, V.gridView(), { width: 320 });
+    const sc = V.gridScene(Fp, V.gridView(), { width: 320, typed: { line: 2, pts: r.pts, off: 0 } });
+    const added = sc.shapes.length - plain.shapes.length;
+    ok(sc.shapes.filter((x) => x.cls === 'gd-typed').length === 3 && sc.shapes.filter((x) => x.cls === 'gd-typed-label').length === 3 && added === 6, 'three typed points: three diamonds and three labels, nothing else drawn (' + added + ')');
+    ok(sc.text.some((x) => x.key === 'gd-typed' && x.params.n === '2' && x.params.list === '(1, 4), (−1, 4), (−3, 2)'), 'the words name line 2 and its points');
+    ['en', 'es'].forEach((lang) => guardWords(sc, lang).forEach((w) => ok(!/\(\s*−?\d/.test(w), `${lang}: the guard reads the typed words with the points taken out: "${w}"`)));
+    const svg = V.draw(sc, fakeDoc(), say('es'));
+    ok(/Puntos que escribiste en la línea 2: \(1, 4\)/.test(svg.getAttribute('aria-label')), 'the Spanish label says the points are the student\'s');
+    const vm = V.gridToggle(Fp, V.gridView(), { x: 1, y: 4 }).view;
+    const both = V.gridScene(Fp, vm, { width: 320, typed: { line: 2, pts: r.pts, off: 0 } });
+    ok(both.shapes.filter((x) => x.cls === 'gd-typed-label').length === 2, 'a typed point under a placed dot is not labeled twice');
+    const off = V.gridScene(Fp, V.gridView(), { width: 320, typed: { line: 1, pts: [{ x: 40, y: 1 }], off: 1 } });
+    ok(!off.shapes.some((x) => x.cls === 'gd-typed') && off.text.some((x) => x.key === 'gd-typed-off'), 'a point off the window is not drawn and the words say so');
+    const nl = V.gridScene(Fm, V.gridView(), { width: 320, typed: { line: 1, pts: [{ x: -2, y: 0 }, { x: 3, y: 0 }], off: 0 } });
+    ok(nl.shapes.filter((x) => x.cls === 'gd-typed').length === 2 && nl.text.some((x) => x.key === 'gd-typed-nums' && x.params.list === '−2, 3'), 'a number line draws the typed numbers as diamonds, in words too');
+    const asw = V.gridTyped(Fp, '(7/2, -1/2)'), aswSc = V.gridScene(Fp, V.gridView(), { width: 320, typed: { line: 1, pts: asw.pts, off: 0 } });
+    ok(aswSc.shapes.some((x) => x.cls === 'gd-typed-label' && x.text === '(7/2, −1/2)') && aswSc.text.some((x) => x.key === 'gd-typed' && x.params.list === '(7/2, −1/2)'), 'the numbers are shown as the student wrote them (7/2 stays 7/2, never worked out to 3.5)');
+    const aswN = V.gridTyped(frameOf('Plot −7/2 on a number line.'), '-7/2');
+    ok(aswN && aswN.pts[0].x === -3.5 && aswN.pts[0].xs === '−7/2', 'a number line keeps "−7/2" as written for its words');
+    ['gd-typed', 'gd-typed-nums', 'gd-typed-off', 'gd-typed-note', 'gd-typed-note-line'].forEach((k) => ok(T.en[k] && T.es[k], `${k} in both languages`));
+    // every bank graph problem with a grid: each line of its solution and its sample typed in, drawn as the student's
+    // own; the words, with the typed points taken out, pass the leak guard in both languages, and no shape but the
+    // diamonds and their labels is added
+    let typedLines = 0;
+    D.problems.forEach((p) => {
+      const P = S.analyzeProblem(p.target || p.text);
+      if (!(P && P.ok && P.kind === 'graph')) return;
+      const F = V.gridFrame(P);
+      if (!F.ok) return;
+      const base = V.gridScene(F, V.gridView(), { width: 320 });
+      (p.solution || []).concat(p.sample || []).forEach((line, i) => {
+        const tr = V.gridTyped(F, line);
+        if (!tr) return;
+        typedLines++;
+        const tsc = V.gridScene(F, V.gridView(), { width: 320, typed: { line: i + 1, pts: tr.pts, off: tr.off } });
+        ok(tsc.shapes.length - base.shapes.length === tsc.shapes.filter((x) => x.cls === 'gd-typed' || x.cls === 'gd-typed-label').length, `${p.id}: typed "${line}" adds only diamonds and labels`);
+        ['en', 'es'].forEach((lang) => guardWords(tsc, lang).forEach((w) => { const leak = S.leakCheck(w, P, p.story ? { model: p.target } : undefined); ok(!leak, `${p.id} typed (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`); }));
+      });
+    });
+    ok(typedLines > 100, `bank lines drawn as typed points: ${typedLines}`);
+  }
   V.gridTextKeys.forEach((k) => ok(V.textKeys.includes(k), `${k} is listed with the text keys`));
   console.log(`  grid: ${grid.problems} graph problems (${grid.frames} with a grid, ${grid.scripted} written by keyboard: ${grid.finished} finished in English, ${grid.finishedEs} in Spanish; ${grid.notReached.length} not reached: ${grid.notReached.join(", ")}; ${(grid.engineShort || []).length} curves whose own full answer the engine does not finish yet: ${(grid.engineShort || []).join(', ')}), ${grid.given} given pictures, ${grid.givenWords} words through the leak guard`);
 }

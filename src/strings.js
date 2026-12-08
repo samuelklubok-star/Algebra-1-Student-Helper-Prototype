@@ -1414,7 +1414,10 @@
     'gd-dot-open': 'An open circle at {p}.', 'gd-dot-closed': 'A closed dot at {p}.', 'gd-dot-plain': 'A point at {p}.',
     'gd-done': 'Lines you wrote before: {n}, drawn lighter.',
     'gd-given': 'The graph from the problem: {what}', 'gd-given-plain': 'The graph from the problem.', 'gd-given-option': 'Graph {letter}: {what}',
-    'gd-given-table': 'The table from the problem: {what}'
+    'gd-given-table': 'The table from the problem: {what}',
+    'gd-typed': 'Points you typed on line {n}: {list}.', 'gd-typed-nums': 'Numbers you typed on line {n}: {list}.',
+    'gd-typed-off': 'Some of them do not fit in this picture.',
+    'gd-typed-note': 'The diamonds show the points you typed on line {n}.', 'gd-typed-note-line': 'The diamonds show the numbers you typed on line {n}.'
   };
 
   var es = {
@@ -2977,7 +2980,10 @@
     'gd-dot-open': 'Un círculo abierto en {p}.', 'gd-dot-closed': 'Un punto cerrado en {p}.', 'gd-dot-plain': 'Un punto en {p}.',
     'gd-done': 'Líneas que ya escribiste: {n}, dibujadas más claras.',
     'gd-given': 'La gráfica del problema: {what}', 'gd-given-plain': 'La gráfica del problema.', 'gd-given-option': 'Gráfica {letter}: {what}',
-    'gd-given-table': 'La tabla del problema: {what}'
+    'gd-given-table': 'La tabla del problema: {what}',
+    'gd-typed': 'Puntos que escribiste en la línea {n}: {list}.', 'gd-typed-nums': 'Números que escribiste en la línea {n}: {list}.',
+    'gd-typed-off': 'Algunos no caben en este dibujo.',
+    'gd-typed-note': 'Los rombos muestran los puntos que escribiste en la línea {n}.', 'gd-typed-note-line': 'Los rombos muestran los números que escribiste en la línea {n}.'
   };
 
   // ---- data lists (Part 4, item 13; extension 13): the named slips, the plots and the engine's words, English then

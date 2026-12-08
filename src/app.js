@@ -868,6 +868,7 @@
     });
     applyStatuses();
     if (focusIndex != null) focusLine(focusIndex);
+    gdTypedSync();
   }
 
   function applyStatuses() {
@@ -1007,6 +1008,7 @@
     if (state.sampleShown) { state.sampleShown = false; renderProblemLine(); }
     markStale();
     exploreSheetEdited();
+    gdTypedSync();
   }
 
   function onLineKey(i, input, e) {
@@ -8659,6 +8661,8 @@
     board.addEventListener('keydown', gdKey);
     board.addEventListener('click', gdTap);
     inner.appendChild(board);
+    var typedNote = h('p', { class: 'field-note gd-typed-note', id: 'gd-typed-note', hidden: 'hidden' });
+    inner.appendChild(typedNote);
     var tools = h('div', { class: 'gd-tools', role: 'group', 'aria-label': t('gd-tools') });
     inner.appendChild(tools);
     inner.appendChild(h('div', { class: 'coach-actions gd-actions' },
@@ -8667,19 +8671,47 @@
     var status = h('p', { class: 'gd-status', id: 'gd-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     inner.appendChild(status);
     box.appendChild(inner);
-    GD = { board: board, tools: tools, status: status, scene: null };
+    GD = { board: board, tools: tools, status: status, scene: null, typedNote: typedNote, typedSig: null };
     gdDrawBoard();
     gdDrawTools();
   }
   function gdDrawBoard() {
     var G = state.grid;
     if (!GD || !G || !G.F) return;
-    var w = gdWidth(), sc = null;
-    try { sc = V.gridScene(G.F, G.view, { width: w }); if (!gdSafe(sc, G.P)) sc = V.gridScene(G.F, G.view, { width: w, plain: true }); } catch (e) { sc = null; }
+    var w = gdWidth(), sc = null, typed = gdTyped(G);
+    try { sc = V.gridScene(G.F, G.view, { width: w, typed: typed }); if (!gdSafe(sc, G.P)) sc = V.gridScene(G.F, G.view, { width: w, plain: true, typed: typed }); } catch (e) { sc = null; }
     GD.scene = sc && sc.ok ? sc : null;
     clear(GD.board);
     var svg = GD.scene ? V.draw(GD.scene, document, t) : null;
     if (svg) GD.board.appendChild(svg);
+    GD.typedSig = gdTypedSig(typed);
+    if (GD.typedNote) {
+      var shows = !!(typed && GD.scene);
+      GD.typedNote.hidden = !shows;
+      GD.typedNote.textContent = shows ? t(G.F.dim === 1 ? 'gd-typed-note-line' : 'gd-typed-note', { n: typed.line }) + (typed.off ? ' ' + t('gd-typed-off') : '') : '';
+    }
+  }
+  // The points the student typed (review December 2026, 2.2): the last line of the sheet the student wrote (not a line
+  // done for them, a copy not changed yet or the sample work), read by StepCheckVisuals.gridTyped, which reads only
+  // numbers as written and works nothing out. The grid draws them as theirs, as outlined diamonds; it never judges them.
+  // Memory only: they come from state.lines each time and are never kept apart.
+  function gdTyped(G) {
+    if (!G || !G.F || state.sampleShown || typeof V.gridTyped !== 'function') return null;
+    for (var i = state.lines.length - 1; i >= 0; i--) {
+      var line = String(state.lines[i] || '').trim();
+      if (!line || state.prefilled[i] || isCopy(i)) continue;
+      var r = null;
+      try { r = V.gridTyped(G.F, line); } catch (e) { r = null; }
+      return r && r.ok ? { line: i + 1, pts: r.pts, off: r.off } : null;
+    }
+    return null;
+  }
+  function gdTypedSig(typed) { return typed ? typed.line + ':' + typed.off + ':' + typed.pts.map(function (p) { return p.x + ',' + p.y; }).join(';') : ''; }
+  // the sheet changed: draw the grid again only when the typed points did
+  function gdTypedSync() {
+    var G = state.grid;
+    if (!GD || !G || !G.F || G.key !== problemKey() || !GD.board.isConnected) return;
+    if (gdTypedSig(gdTyped(G)) !== GD.typedSig) gdDrawBoard();
   }
   // the buttons of this grid's tools, drawn again after each change; focus stays on the button it was on
   function gdDrawTools() {

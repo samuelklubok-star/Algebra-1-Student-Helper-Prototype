@@ -41,7 +41,7 @@
     'gd-marks-none', 'gd-marks', 'gd-mark-vertex', 'gd-mark-zero', 'gd-mark-yint', 'gd-mark-endpoint', 'gd-mark-open', 'gd-mark-closed',
     'gd-mark-axis', 'gd-mark-asymptote', 'gd-line-two', 'gd-style-dashed', 'gd-style-solid', 'gd-shade-above', 'gd-shade-below',
     'gd-shade-left', 'gd-shade-right', 'gd-dot-open', 'gd-dot-closed', 'gd-dot-plain', 'gd-done',
-    'gd-given', 'gd-given-plain', 'gd-given-option', 'gd-given-table',
+    'gd-given', 'gd-given-plain', 'gd-given-option', 'gd-given-table', 'gd-typed', 'gd-typed-nums', 'gd-typed-off',
     'gd-lab-vertex', 'gd-lab-zero', 'gd-lab-yint', 'gd-lab-endpoint', 'gd-lab-open', 'gd-lab-closed', 'gd-lab-axis', 'gd-lab-asymptote'
   ];
   var TEXT_KEYS = [
@@ -1217,6 +1217,45 @@
     if (lang === 'es' && S && typeof S.graphPhrase === 'function') text = S.graphPhrase(text, 'es') || text;
     return { ok: true, text: text };
   }
+  // The points the student typed on one line of the sheet (review December 2026, proposal 2.2), to draw on the grid as
+  // theirs: { ok: true, pts, off } or null. Only numbers written out as they are (−3, 2.5, 7/2) are read; a point with
+  // anything to work out in it ("(2 + 1, 4)", "(a, 3)") is passed over, so nothing is ever worked out for the student.
+  // A grid reads "(x, y)" pairs; a number line of points to plot reads a line that is only a list of numbers. A number
+  // line for an inequality, a line or a boundary (y = 2x − 1) is never drawn from what was typed: drawing it would graph
+  // it for the student. `off`: how many of the points lie outside the window (listed in the words, not drawn).
+  var TYPED_NUM = /^[+\u2212\-]?\s*(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*[1-9]\d*)?$/;
+  // the number as written ("−7/2" stays "−7/2"): its place on the grid and its own text for the words
+  function typedText(s) { return String(s).replace(/\s+/g, '').replace(/^\+/, '').replace(/-/g, MINUS); }
+  function typedNum(s) {
+    var t = String(s).replace(/\s+/g, '');
+    if (!TYPED_NUM.test(t)) return null;
+    var neg = /^[\u2212\-]/.test(t), body = t.replace(/^[+\u2212\-]/, ''), parts = body.split('/'), v = parseFloat(parts[0]);
+    if (parts.length === 2) v = v / parseFloat(parts[1]);
+    return isFinite(v) ? (neg ? -v : v) : null;
+  }
+  function gridTyped(F, text, opts) {
+    var C = gcfg(opts), raw = String(text == null ? '' : text).trim(), pts = [], m, re = /\(([^()]*)\)/g;
+    if (!F || !F.ok || !raw || F.tools === 'numline') return null;
+    if (F.dim === 1) {
+      if (F.tools !== 'number') return null;
+      var bits = raw.replace(/[.;]\s*$/, '').split(/\s*(?:,|;|\band\b|\by\b|\bor\b|\bo\b)\s*/).filter(function (b) { return b !== ''; });
+      if (!bits.length) return null;
+      for (var i = 0; i < bits.length; i++) { var n = typedNum(bits[i]); if (n === null) return null; pts.push({ x: n, y: 0, xs: typedText(bits[i]) }); }
+    } else {
+      while ((m = re.exec(raw))) {
+        var two = m[1].split(/[,;]/);
+        if (two.length !== 2) continue;
+        var x = typedNum(two[0]), y = typedNum(two[1]);
+        if (x !== null && y !== null) pts.push({ x: x, y: y, xs: typedText(two[0]), ys: typedText(two[1]) });
+      }
+    }
+    var seen = [];
+    pts.forEach(function (p) { if (!seen.some(function (q) { return samePt(p, q); })) seen.push(p); });
+    seen = seen.slice(0, C.typedMax || 12);
+    if (!seen.length) return null;
+    var off = seen.filter(function (p) { return p.x < F.xmin || p.x > F.xmax || (F.dim === 2 && (p.y < F.ymin || p.y > F.ymax)); }).length;
+    return { ok: true, pts: seen, off: off };
+  }
   // a side to shade that fits the boundary: above / below a slanted or flat line, left / right of an upright one
   function gridSideFits(L, side) { return !!L && !!side && (L.vertical ? side === 'left' || side === 'right' : side === 'above' || side === 'below'); }
   // the plot box of a two-axis window W px wide
@@ -1353,6 +1392,30 @@
     }
     return txt;
   }
+  // the points the student typed (opts.typed from gridTyped, with the line's number): an outlined diamond each, apart from
+  // the round dots placed on the grid, with its numbers beside it unless a placed dot already says them
+  function typedShapes(typed, marks, X, Y, box) {
+    var out = [];
+    (typed.pts || []).forEach(function (p) {
+      if (p.x < box.xmin || p.x > box.xmax || p.y < box.ymin || p.y > box.ymax) return;
+      var cx = X(p.x), cy = Y(p.y), r = 7;
+      out.push(poly([[cx, cy - r], [cx + r, cy], [cx, cy + r], [cx - r, cy]], 'gd-typed'));
+      if (!(marks || []).some(function (m) { return samePt(m, p); })) out.push(text(cx + 9, cy + 12, typedLabel(p, box.dim), 'gd-typed-label', { anchor: 'start' }));
+    });
+    return out;
+  }
+  function typedLabel(p, dim) {
+    var xs = p.xs || fmt(p.x);
+    return dim === 1 ? xs : '(' + xs + ', ' + (p.ys || fmt(p.y)) + ')';
+  }
+  function typedWords(typed, dim, labels) {
+    var list = (typed.pts || []).map(function (p) { return typedLabel(p, dim); });
+    list.forEach(function (x) { labels.push(x); });
+    labels.push(list.join(', '));
+    var out = [{ key: dim === 1 ? 'gd-typed-nums' : 'gd-typed', params: { n: String(typed.line), list: list.join(', ') } }];
+    if (typed.off) out.push({ key: 'gd-typed-off' });
+    return out;
+  }
   // the grid with the student's marks: plain data like every scene here ({ ok, model: 'grid', width, height, shapes,
   // text, labels, plot }); opts.plain: words without numbers (when the page's leak guard does not pass the window words)
   function gridScene(F, view, opts) {
@@ -1360,7 +1423,7 @@
     if (!F || !F.ok) return refuse('grid', 'shape');
     var v = view || gridView(), W = Math.max(cfg.minWidth, Math.min(C.maxWidth || cfg.visuals.maxWidth, opts && opts.width ? Math.floor(opts.width) : cfg.width));
     var shapes = [], labels = [], txt = [], cur = v.cursor || { x: 0, y: 0 }, plain = !!(opts && opts.plain);
-    if (F.dim === 1) return numlineScene(F, v, W, C, plain);
+    if (F.dim === 1) return numlineScene(F, v, W, C, plain, opts && opts.typed && opts.typed.pts && opts.typed.pts.length ? opts.typed : null);
     var win = { xmin: F.xmin, xmax: F.xmax, ymin: F.ymin, ymax: F.ymax, xStep: F.xStep, yStep: F.yStep }, G = gridGeom(win, W, C);
     var ticks = gridAxes(shapes, G, win, C);
     (F.backdrop || []).forEach(function (Fn) { shapes = shapes.concat(fnShapes(Fn, G, win, C, 'gd-given')); });
@@ -1369,6 +1432,8 @@
     if (F.tools === 'ineq' && marks.length === 2) shapes = shapes.concat(boundaryShapes(marks[0], marks[1], v.style, v.shade, G, win, false));
     if (F.tools === 'line' && marks.length === 2 && lineOf(marks[0], marks[1])) shapes = shapes.concat(boundaryShapes(marks[0], marks[1], 'solid', null, G, win, false).map(function (s) { s.cls = 'gd-userline'; return s; }));
     if (F.from) { var fs = ptText(F.from); labels.push(fs); shapes.push(rect(G.X(F.from.x) - 5, G.Y(F.from.y) - 5, 10, 10, 'gd-start')); }
+    var typed = opts && opts.typed && opts.typed.pts && opts.typed.pts.length ? opts.typed : null;
+    if (typed) shapes = shapes.concat(typedShapes(typed, marks, G.X, G.Y, { xmin: F.xmin, xmax: F.xmax, ymin: F.ymin, ymax: F.ymax, dim: 2 }));
     marks.forEach(function (m) {
       var lb = m.label || 'none', p = ptText(m);
       if (lb === 'axis') { shapes.push(line(G.X(m.x), G.y0, G.X(m.x), G.y0 + G.h, 'gd-guide')); shapes = shapes.concat(markDot(G, m, 'gd-mark gd-mark--guide', 'x = ' + fmt(m.x), 'gd-lab-axis')); return; }
@@ -1385,11 +1450,12 @@
     if (F.from) txt.push({ key: 'gd-start', params: { p: ptText(F.from) } });
     if ((v.done || []).length) txt.push({ key: 'gd-done', params: { n: String(v.done.length) } });
     txt = txt.concat(marksText(F, v, labels));
+    if (typed) txt = txt.concat(typedWords(typed, 2, labels));
     return { ok: true, model: 'grid', width: W, height: r2(G.height), shapes: shapes, text: txt, labels: labels, ticks: ticks,
       plot: { x0: G.x0, y0: G.y0, w: r2(G.w), h: r2(G.h), xmin: F.xmin, xmax: F.xmax, ymin: F.ymin, ymax: F.ymax } };
   }
   // a number line (numline and "Plot −2 on a number line"): one axis, the dot, the shaded ray
-  function numlineScene(F, v, W, C, plain) {
+  function numlineScene(F, v, W, C, plain, typed) {
     var H = (C.numline && C.numline.height) || 78, x0 = GRID_MARGIN + 8, x1 = W - GRID_MARGIN - 8, ay = Math.round(H / 2) - 4, shapes = [], labels = [], ticks = [], k;
     var X = function (x) { return r2(x0 + (x - F.xmin) / (F.xmax - F.xmin) * (x1 - x0)); };
     var cells = Math.round((F.xmax - F.xmin) / F.xStep), kx = Math.max(1, Math.ceil(C.labelGapX / ((x1 - x0) / Math.max(1, cells))));
@@ -1403,6 +1469,7 @@
       if (big) { shapes.push(text(X(xv), ay + 18, fmt(xv), 'gd-tick')); ticks.push(fmt(xv)); }
     }
     var marks = v.marks || [];
+    if (typed) shapes = shapes.concat(typedShapes(typed, marks, X, function () { return ay; }, { xmin: F.xmin, xmax: F.xmax, ymin: 0, ymax: 0, dim: 1 }));
     if (F.tools === 'numline' && marks.length && (v.shade === 'left' || v.shade === 'right')) {
       var mx = X(marks[0].x), end = v.shade === 'left' ? x0 - 6 : x1 + 6;
       shapes.push(line(mx, ay, end, ay, 'gd-ray'));
@@ -1417,6 +1484,7 @@
     shapes.push({ type: 'group', cls: 'gd-cursor', shapes: [circle(cx, ay, 10, 'gd-cursor__ring'), poly([[cx, ay - 13], [cx - 5, ay - 21], [cx + 5, ay - 21]], 'gd-cursor__head')] });
     var txt = plain ? [{ key: 'gd-numline-plain' }] : [{ key: 'gd-numline', params: { xmin: fmt(F.xmin), xmax: fmt(F.xmax) } }, { key: 'gd-numline-step', params: { xs: fmt(F.xStep) } }];
     txt = txt.concat(marksText(F, v, labels));
+    if (typed) txt = txt.concat(typedWords(typed, 1, labels));
     return { ok: true, model: 'grid', width: W, height: H, shapes: shapes, text: txt, labels: labels, ticks: ticks,
       plot: { x0: x0, y0: 0, w: r2(x1 - x0), h: H, xmin: F.xmin, xmax: F.xmax, ymin: 0, ymax: 0 } };
   }
@@ -1595,6 +1663,7 @@
     gridToggle: gridToggle,
     gridLine: gridLine,
     gridScene: gridScene,
+    gridTyped: gridTyped,
     givenScenes: givenScenes,
     gridLabels: GRID_LABELS.slice(),
     gridTextKeys: GRID_TEXT_KEYS.slice()
