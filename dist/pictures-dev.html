@@ -1169,6 +1169,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .data-plot__cap { font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
 .data-plot svg { display: block; max-width: 100%; height: auto; }
 .data-plot__later { margin: 4px 0 0; }
+/* "See what you found" (feel review, proposal 3.2): one picture of the answer under the verdict of finished work */
+.found { margin: 10px 0 12px; }
+.found__title { font-weight: 700; margin: 0 0 4px; }
+.found__cap { color: var(--ink-2); margin: 4px 0 0; }
+.found svg { display: block; max-width: 100%; height: auto; }
 
 /* meaning questions (Part 4, item 14; extension 9): the question, its choices, and the "own words" box after the right pick */
 .in-q { display: block; overflow-wrap: anywhere; }
@@ -1986,6 +1991,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .gd-cursor__head { fill: Highlight; opacity: 1; }
   .gd-board:focus { outline-color: Highlight; }
   .gd-toggle[aria-pressed="true"] { border-color: Highlight; }
+}
+/* "See what you found" (feel review, proposal 3.2): the second line of a system dashed, the median's mark */
+.vz-line--b { stroke: var(--tile-x2-edge); stroke-dasharray: 7 4; }
+.vz-found-mark { stroke: var(--pen); stroke-width: 2.5; stroke-dasharray: 5 3; }
+@media (forced-colors: active) {
+  .vz-line--b, .vz-found-mark { stroke: CanvasText; }
 }
 
 /* Dev page only (dist/pictures-dev.html). Builds on the tokens in style.css. */
@@ -15680,6 +15691,20 @@ html { scrollbar-gutter: stable; }
     'vz-cap-tableGraph': 'Each row of the table is one point on the grid.',
     'vz-cap-parabola': 'The sketch shows the shape. The numbers come from the algebra.',
     'vz-cap-dataPlot': 'Each dot is one value. Look at where the dots pile up.',
+    // "See what you found" (feel review, proposal 3.2): one picture of the answer, only after the work is finished
+    'found-title': 'See what you found',
+    'vz-found-balance': 'The scale stays level with {v} alone on one pan and {value} on the other.',
+    'vz-found-cross': 'Two lines on a grid, one for each equation.',
+    'vz-found-cross-at': 'They cross at {pt}, the point you found.',
+    'vz-found-roots': 'A sketch of the curve for this equation.',
+    'vz-found-roots-one': 'Its height is 0 only at {a}, the answer you found.',
+    'vz-found-roots-two': 'Its height is 0 at {a} and at {b}, the answers you found.',
+    'vz-found-median': 'A tall mark stands at {m}, the median you found.',
+    'vz-found-median-lab': 'median',
+    'vz-cap-found-balance': 'Your answer keeps both pans level.',
+    'vz-cap-found-cross': 'Both equations are true where the two lines cross.',
+    'vz-cap-found-roots': 'Each answer is a place where the curve meets the x axis.',
+    'vz-cap-found-median': 'The median sits in the middle of the dots.',
     'vz-of-line': 'Line {n} as a picture.',
     'vz-of-problem': 'The problem as a picture.',
     'vz-x-axis': 'x axis',
@@ -17095,6 +17120,19 @@ html { scrollbar-gutter: stable; }
     'vz-cap-tableGraph': 'Cada fila de la tabla es un punto en la cuadrícula.',
     'vz-cap-parabola': 'El bosquejo muestra la forma. Los números salen del álgebra.',
     'vz-cap-dataPlot': 'Cada punto es un valor. Mira dónde se amontonan.',
+    'found-title': 'Mira lo que encontraste',
+    'vz-found-balance': 'La balanza sigue nivelada con {v} sola en un platillo y {value} en el otro.',
+    'vz-found-cross': 'Dos rectas en una cuadrícula, una por cada ecuación.',
+    'vz-found-cross-at': 'Se cruzan en {pt}, el punto que encontraste.',
+    'vz-found-roots': 'Un dibujo de la curva de esta ecuación.',
+    'vz-found-roots-one': 'Su altura es 0 solo en {a}, la respuesta que encontraste.',
+    'vz-found-roots-two': 'Su altura es 0 en {a} y en {b}, las respuestas que encontraste.',
+    'vz-found-median': 'Una marca alta está en {m}, la mediana que encontraste.',
+    'vz-found-median-lab': 'mediana',
+    'vz-cap-found-balance': 'Tu respuesta mantiene los dos platillos nivelados.',
+    'vz-cap-found-cross': 'Las dos ecuaciones son ciertas donde se cruzan las dos rectas.',
+    'vz-cap-found-roots': 'Cada respuesta es un lugar donde la curva toca el eje x.',
+    'vz-cap-found-median': 'La mediana está en el medio de los puntos.',
     'vz-of-line': 'La línea {n} como dibujo.',
     'vz-of-problem': 'El problema como dibujo.',
     'vz-x-axis': 'eje x',
@@ -18750,7 +18788,14 @@ html { scrollbar-gutter: stable; }
       // narrowest frame drawn next to another (narrower, the frames stack); gap between frames. examples: the problem
       // each skill's node panel draws in both modes (same pan and both pans).
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16,
-        examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } }
+        examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } },
+      // feel review (December 2026), proposal 3.2: "See what you found", ONE picture of the answer in its home after the
+      // math engine finds the work finished (src/visuals.js found(), drawn by src/app.js foundFigure in the sparkle's
+      // place). on: false brings back the sparkle alone. kinds: which pictures, tried in this order (balance: the level
+      // scale with the letter alone; cross: two lines crossing at the point found; roots: the curve meeting the x axis at
+      // each solution; median: the dot plot with a line at the median). span: the smallest grid span around the point or
+      // the roots; maxSquares: the widest grid drawn (wider: no picture); maxHeight: the tallest grid, in pixels.
+      found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 }
     },
 
     // Part 4, item 15b (extension 6): the grid on the page under the sheet for a graph problem (src/visuals.js gridFrame,

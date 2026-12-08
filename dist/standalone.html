@@ -1168,6 +1168,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .data-plot__cap { font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
 .data-plot svg { display: block; max-width: 100%; height: auto; }
 .data-plot__later { margin: 4px 0 0; }
+/* "See what you found" (feel review, proposal 3.2): one picture of the answer under the verdict of finished work */
+.found { margin: 10px 0 12px; }
+.found__title { font-weight: 700; margin: 0 0 4px; }
+.found__cap { color: var(--ink-2); margin: 4px 0 0; }
+.found svg { display: block; max-width: 100%; height: auto; }
 
 /* meaning questions (Part 4, item 14; extension 9): the question, its choices, and the "own words" box after the right pick */
 .in-q { display: block; overflow-wrap: anywhere; }
@@ -1985,6 +1990,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .gd-cursor__head { fill: Highlight; opacity: 1; }
   .gd-board:focus { outline-color: Highlight; }
   .gd-toggle[aria-pressed="true"] { border-color: Highlight; }
+}
+/* "See what you found" (feel review, proposal 3.2): the second line of a system dashed, the median's mark */
+.vz-line--b { stroke: var(--tile-x2-edge); stroke-dasharray: 7 4; }
+.vz-found-mark { stroke: var(--pen); stroke-width: 2.5; stroke-dasharray: 5 3; }
+@media (forced-colors: active) {
+  .vz-line--b, .vz-found-mark { stroke: CanvasText; }
 }
 
 /* The skill tree explorer (dist/tree-explorer.html). Builds on the tokens in style.css (desk, sheet, ink, pen, rule,
@@ -15444,6 +15455,19 @@ StepCheckBoot.add("strings.js", (function () {
     'vz-cap-tableGraph': 'Each row of the table is one point on the grid.',
     'vz-cap-parabola': 'The sketch shows the shape. The numbers come from the algebra.',
     'vz-cap-dataPlot': 'Each dot is one value. Look at where the dots pile up.',
+    'found-title': 'See what you found',
+    'vz-found-balance': 'The scale stays level with {v} alone on one pan and {value} on the other.',
+    'vz-found-cross': 'Two lines on a grid, one for each equation.',
+    'vz-found-cross-at': 'They cross at {pt}, the point you found.',
+    'vz-found-roots': 'A sketch of the curve for this equation.',
+    'vz-found-roots-one': 'Its height is 0 only at {a}, the answer you found.',
+    'vz-found-roots-two': 'Its height is 0 at {a} and at {b}, the answers you found.',
+    'vz-found-median': 'A tall mark stands at {m}, the median you found.',
+    'vz-found-median-lab': 'median',
+    'vz-cap-found-balance': 'Your answer keeps both pans level.',
+    'vz-cap-found-cross': 'Both equations are true where the two lines cross.',
+    'vz-cap-found-roots': 'Each answer is a place where the curve meets the x axis.',
+    'vz-cap-found-median': 'The median sits in the middle of the dots.',
     'vz-of-line': 'Line {n} as a picture.',
     'vz-of-problem': 'The problem as a picture.',
     'vz-x-axis': 'x axis',
@@ -16782,6 +16806,19 @@ StepCheckBoot.add("strings.js", (function () {
     'vz-cap-tableGraph': 'Cada fila de la tabla es un punto en la cuadrícula.',
     'vz-cap-parabola': 'El bosquejo muestra la forma. Los números salen del álgebra.',
     'vz-cap-dataPlot': 'Cada punto es un valor. Mira dónde se amontonan.',
+    'found-title': 'Mira lo que encontraste',
+    'vz-found-balance': 'La balanza sigue nivelada con {v} sola en un platillo y {value} en el otro.',
+    'vz-found-cross': 'Dos rectas en una cuadrícula, una por cada ecuación.',
+    'vz-found-cross-at': 'Se cruzan en {pt}, el punto que encontraste.',
+    'vz-found-roots': 'Un dibujo de la curva de esta ecuación.',
+    'vz-found-roots-one': 'Su altura es 0 solo en {a}, la respuesta que encontraste.',
+    'vz-found-roots-two': 'Su altura es 0 en {a} y en {b}, las respuestas que encontraste.',
+    'vz-found-median': 'Una marca alta está en {m}, la mediana que encontraste.',
+    'vz-found-median-lab': 'mediana',
+    'vz-cap-found-balance': 'Tu respuesta mantiene los dos platillos nivelados.',
+    'vz-cap-found-cross': 'Las dos ecuaciones son ciertas donde se cruzan las dos rectas.',
+    'vz-cap-found-roots': 'Cada respuesta es un lugar donde la curva toca el eje x.',
+    'vz-cap-found-median': 'La mediana está en el medio de los puntos.',
     'vz-of-line': 'La línea {n} como dibujo.',
     'vz-of-problem': 'El problema como dibujo.',
     'vz-x-axis': 'eje x',
@@ -24328,7 +24365,8 @@ StepCheckBoot.add("pictures-config.js", (function () {
       dataPlots: { maxValues: 40, histogram: { maxBins: 10, height: 120, maxTicks: 6 }, box: { height: 34, maxTicks: 12 }, scatter: { maxPoints: 30, height: 170, maxTicks: 8 } },
       byMistake: { 'inverse-inside-side': ['contrast'], 'zero-product': [], 'forgot-plus-minus': [], 'inequality-flip': [] },
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16,
-        examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } }
+        examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } },
+      found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 }
     },
 
     grid: {
@@ -25481,7 +25519,9 @@ StepCheckBoot.add("visuals.js", (function () {
     'vz-tables', 'vz-tables-one', 'vz-tables-blank', 'vz-chain', 'vz-chain-step', 'vz-chain-count', 'vz-chain-more', 'vz-chain-end',
     'vz-slope', 'vz-slope-legs', 'vz-slope-slant', 'vz-square', 'vz-square-take', 'vz-square-sides', 'vz-square-corner',
     'vz-strips', 'vz-strip', 'vz-bar', 'vz-bar-whole', 'vz-bar-part', 'vz-cards',
-    'vz-cap-twoTables', 'vz-cap-timesChain', 'vz-cap-slopeTriangle', 'vz-cap-squareTiles', 'vz-cap-fractionStrips', 'vz-cap-percentBar', 'vz-cap-numberCards'
+    'vz-cap-twoTables', 'vz-cap-timesChain', 'vz-cap-slopeTriangle', 'vz-cap-squareTiles', 'vz-cap-fractionStrips', 'vz-cap-percentBar', 'vz-cap-numberCards',
+    'vz-found-balance', 'vz-found-cross', 'vz-found-cross-at', 'vz-found-roots', 'vz-found-roots-one', 'vz-found-roots-two',
+    'vz-found-median', 'vz-found-median-lab', 'vz-cap-found-balance', 'vz-cap-found-cross', 'vz-cap-found-roots', 'vz-cap-found-median'
   ].concat(GRID_TEXT_KEYS);
   var WHY = { 'too-many': 'vz-why-too-many', 'too-narrow': 'vz-why-narrow', 'not-linear': 'vz-why-not-linear', 'negative-copies': 'vz-why-negative-copies', 'fraction': 'vz-why-fraction' };
   var FONT = 15, PAD = 8;
@@ -25508,7 +25548,8 @@ StepCheckBoot.add("visuals.js", (function () {
       dataPlot: { maxValues: 40, maxTicks: 25 },
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16, examples: {} },
       plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 },
-      twoTables: { rows: 3 }, timesChain: { maxSteps: 4, steps: 3 }, fractionStrips: { maxParts: 12 }, percentBar: { maxTimes: 3 }, numberCards: { maxCards: 12 }
+      twoTables: { rows: 3 }, timesChain: { maxSteps: 4, steps: 3 }, fractionStrips: { maxParts: 12 }, percentBar: { maxTimes: 3 }, numberCards: { maxCards: 12 },
+      found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 }
     },
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
@@ -26088,6 +26129,11 @@ StepCheckBoot.add("visuals.js", (function () {
       var key = whole ? String(x) : String(r2(x)), i = seen[key] = (seen[key] || 0) + 1;
       shapes.push(circle(X(x), axisY - 8 - (i - 1) * dotStep, r, 'vz-dot', { value: fmt(x) }));
     });
+    if (typeof vis.mark === 'number' && isFinite(vis.mark) && vis.mark >= lo && vis.mark <= hi) {
+      shapes.push(line(X(vis.mark), PAD, X(vis.mark), axisY, 'vz-found-mark'));
+      var mHalf = ('mediana'.length + 1 + fmt(vis.mark).length) * 7 / 2 + 4, mLeft = X(vis.mark) > W / 2;
+      shapes.push(text(X(vis.mark) + (mLeft ? -mHalf : mHalf), PAD + 4, fmt(vis.mark), 'vz-point__label', { key: 'vz-found-median-lab' }));
+    }
     var list = vals.map(fmt).join(', ');
     return { ok: true, model: 'dataPlot', width: W, height: H, shapes: shapes, text: [{ key: 'vz-dots', params: { n: vals.length } }, { key: 'vz-dots-values', params: { items: list } }, { key: 'vz-dot-each' }], labels: ticks.map(fmt), values: vals.slice() };
   }
@@ -26189,6 +26235,130 @@ StepCheckBoot.add("visuals.js", (function () {
     else sc = boxScene(D, W, C);
     if (sc && sc.ok) { sc.plot = D.plot; if (waits) sc.later = D.plot; sc.caption = 'vz-cap-' + (waits || D.plot === 'dot' ? 'dot' : D.plot); }
     return sc;
+  }
+
+  function exact2(v) { return typeof v === 'number' && isFinite(v) && Math.abs(r2(v) - v) < 1e-9; }
+  function engNum(v) { return String(r2(v)); }
+  function foundBalance(P, opts) {
+    var set = P.set, v = P.variable;
+    if (P.kind !== 'statement' || P.topic !== 'linear' || !set || set.all || set.none || set.allBut || (set.intervals || []).length) return null;
+    if ((set.values || []).length !== 1 || !exact2(set.values[0]) || !v || v.length !== 1) return null;
+    var tries = [], own = String(opts.line || ''), T = null;
+    try { T = own ? S.terms(own) : null; } catch (e) { T = null; }
+    if (T && T.ok && T.sides.length === 2 && T.ops[0] === '=' && T.sides.every(function (sd) { return sd.terms.length === 1 && !sd.groups.length; }) &&
+      T.sides.filter(function (sd) { var tm = sd.terms[0]; return tm.variable === v && tm.power === 1 && tm.coef && tm.coef.n === 1 && tm.coef.d === 1; }).length === 1 &&
+      T.sides.filter(function (sd) { return sd.terms[0].power === 0; }).length === 1) tries.push(own);
+    tries.push(v + ' = ' + engNum(set.values[0]));
+    for (var i = 0; i < tries.length; i++) {
+      var sc = balance({ model: 'balance', line: tries[i] }, opts);
+      if (sc.ok && sc.tilt === 0) { sc.text.push({ key: 'vz-found-balance', params: { v: v, value: fmt(set.values[0]) } }); return sc; }
+    }
+    return null;
+  }
+  function foundCross(P, opts) {
+    var cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.found;
+    if (P.kind !== 'system' || !P.sys || P.sys.type !== 'one' || !P.rows || P.rows.length !== 2 || (P.variables || []).length !== 2) return null;
+    var pt = P.sys.point;
+    if (!pt || !exact2(pt[0]) || !exact2(pt[1])) return null;
+    if (!P.rows.every(function (rw) { return rw.length === 3 && rw.every(function (n) { return typeof n === 'number' && isFinite(n); }) && (rw[0] !== 0 || rw[1] !== 0); })) return null;
+    var xr = rangeAround([pt[0]], C.span), yr = rangeAround([pt[1]], C.span);
+    if ((xr[1] - xr[0]) > C.maxSquares || (yr[1] - yr[0]) > C.maxSquares) return null;
+    var gx = PAD + 18, gy = PAD, side = Math.min(W - gx - PAD, C.maxHeight), g = grid(gx, gy, side, side, xr, yr), shapes = [], box = { x: gx, y: gy, w: side, h: side };
+    axes(shapes, g, gx, gy, side, side, xr, yr);
+    P.rows.forEach(function (rw, i) {
+      var a = rw[0], b = rw[1], c = rw[2], x1, y1, x2, y2;
+      if (b !== 0) { x1 = xr[0] - 1; x2 = xr[1] + 1; y1 = (c - a * x1) / b; y2 = (c - a * x2) / b; } else { x1 = x2 = c / a; y1 = yr[0] - 1; y2 = yr[1] + 1; }
+      shapes.push({ type: 'clipLine', x1: g.X(x1), y1: g.Y(y1), x2: g.X(x2), y2: g.Y(y2), box: box, cls: i ? 'vz-line vz-line--b' : 'vz-line' });
+    });
+    var ptLabel = '(' + fmt(pt[0]) + ', ' + fmt(pt[1]) + ')', px = g.X(pt[0]), py = g.Y(pt[1]);
+    var lw = ptLabel.length * 7, lh = 14, best = null;
+    var dirs = P.rows.map(function (rw) { var dx = g.X(pt[0] + rw[1]) - px, dy = g.Y(pt[1] - rw[0]) - py, n = Math.sqrt(dx * dx + dy * dy) || 1; return [dx / n, dy / n]; });
+    var clear = function (x0, y0) {
+      return Math.min.apply(null, dirs.map(function (d) {
+        var s = [[x0, y0], [x0 + lw, y0], [x0, y0 + lh], [x0 + lw, y0 + lh]].map(function (q) { return (q[0] - px) * d[1] - (q[1] - py) * d[0]; });
+        return Math.min.apply(null, s) < 0 && Math.max.apply(null, s) > 0 ? 0 : Math.min.apply(null, s.map(Math.abs));
+      }));
+    };
+    [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]].forEach(function (c) {
+      for (var k = 0; k <= 32; k += 8) {
+        var x0 = (c[0] > 0 ? px + 8 : c[0] < 0 ? px - 8 - lw : px - lw / 2) + c[0] * k, y0 = (c[1] < 0 ? py - 8 - lh : c[1] > 0 ? py + 8 : py - lh / 2) + c[1] * k;
+        var inside = x0 >= gx + 2 && x0 + lw <= gx + side - 2 && y0 >= gy + 2 && y0 + lh <= gy + side - 2;
+        var score = Math.min(clear(x0, y0), 6) + (inside ? 1000 : 0) - k * 0.01;
+        if (!best || score > best.score + 1e-9) best = { x0: x0, y0: y0, score: score };
+      }
+    });
+    shapes.push(circle(px, py, 5, 'vz-point', { value: ptLabel }));
+    shapes.push(text(best.x0 + lw / 2, best.y0 + lh / 2, ptLabel, 'vz-point__label'));
+    shapes.push(text(gx + side - 4, g.Y(0) - 8, P.variables[0], 'vz-axis__name', { anchor: 'end' }));
+    shapes.push(text(g.X(0) - 10, gy + 10, P.variables[1], 'vz-axis__name'));
+    return { ok: true, model: 'found', width: W, height: gy + side + PAD, shapes: shapes,
+      text: [{ key: 'vz-found-cross' }, { key: 'vz-found-cross-at', params: { pt: ptLabel } }], labels: [ptLabel, P.variables[0], P.variables[1]], point: ptLabel };
+  }
+  function quadOf(P) {
+    var part = P.stmt && P.stmt.parts && P.stmt.parts.length === 1 ? P.stmt.parts[0] : null, v = P.variable;
+    if (!part || !part.sides || part.sides.length !== 2 || !v || !part.sides[0].compiled || !part.sides[1].compiled) return null;
+    var f = function (x) { var sc = {}; sc[v] = x; return Number(part.sides[0].compiled.evaluate(sc)) - Number(part.sides[1].compiled.evaluate(sc)); };
+    try {
+      var c = f(0), a = (f(1) + f(-1)) / 2 - c, b = (f(1) - f(-1)) / 2;
+      if (!isFinite(a) || !isFinite(b) || !isFinite(c) || Math.abs(a) < 1e-12) return null;
+      for (var x = 2; x <= 3; x++) if (Math.abs(f(x) - (a * x * x + b * x + c)) > 1e-7 * (1 + Math.abs(f(x)))) return null;
+      return { a: a, b: b, c: c };
+    } catch (e) { return null; }
+  }
+  function foundRoots(P, opts) {
+    var cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.found, set = P.set;
+    if (P.kind !== 'statement' || P.topic !== 'quadratic' || !set || set.all || set.none || set.allBut || (set.intervals || []).length) return null;
+    var xs = (set.values || []).slice().sort(function (p, q) { return p - q; });
+    if (xs.length < 1 || xs.length > 2 || !xs.every(exact2)) return null;
+    var Q = quadOf(P);
+    if (!Q || !xs.every(function (x) { return Math.abs(Q.a * x * x + Q.b * x + Q.c) < 1e-7 * (1 + Math.abs(Q.c) + Math.abs(Q.b * x) + Math.abs(Q.a * x * x)); })) return null;
+    var xv = -Q.b / (2 * Q.a), yv = Q.a * xv * xv + Q.b * xv + Q.c;
+    var xr = rangeAround(xs.concat([xv - 2, xv + 2]), C.span);
+    if (xr[1] - xr[0] > C.maxSquares) return null;
+    var lo = Math.min(yv, 0), hi = Math.max(yv, 0), room = Math.max(4, (hi - lo) * 1.6);
+    var yr = Q.a > 0 ? [Math.floor(lo - 1), Math.ceil(lo + room)] : [Math.floor(hi - room), Math.ceil(hi + 1)];
+    var gx = PAD + 18, gy = PAD, gw = W - gx - PAD, gh = Math.min(C.maxHeight, Math.max(120, gw * 0.7)), g = grid(gx, gy, gw, gh, xr, yr), shapes = [];
+    shapes.push(rect(gx, gy, gw, gh, 'vz-grid'));
+    shapes.push(line(gx, g.Y(0), gx + gw, g.Y(0), 'vz-axis'));
+    if (0 >= xr[0] && 0 <= xr[1]) shapes.push(line(g.X(0), gy, g.X(0), gy + gh, 'vz-axis'));
+    var pts = [], n = cfg.visuals.parabola.samples * 2;
+    for (var i = 0; i <= n; i++) { var x = xr[0] + (xr[1] - xr[0]) * i / n; pts.push([x, Q.a * x * x + Q.b * x + Q.c]); }
+    var curve = pts.filter(function (p) { return p[1] >= yr[0] - 0.5 && p[1] <= yr[1] + 0.5; }).map(function (p) { return [g.X(p[0]), g.Y(p[1])]; });
+    shapes.push(pathOf(curve, 'vz-curve'));
+    var labels = [];
+    xs.forEach(function (x, k) {
+      shapes.push(circle(g.X(x), g.Y(0), 5, 'vz-point', { value: fmt(x) }));
+      var rHalf = xs.length === 2 ? fmt(x).length * 7 / 2 + 2 : 0;
+      shapes.push(text(g.X(x) + (k ? rHalf : -rHalf), g.Y(0) + (Q.a > 0 ? 16 : -14), fmt(x), 'vz-point__label'));
+      labels.push(fmt(x));
+    });
+    shapes.push(text(gx + gw - 4, g.Y(0) + (Q.a > 0 ? -8 : 10), P.variable, 'vz-axis__name', { anchor: 'end' }));
+    return { ok: true, model: 'found', width: W, height: gy + gh + PAD, shapes: shapes,
+      text: [{ key: 'vz-found-roots', params: { v: P.variable } }, { key: xs.length === 2 ? 'vz-found-roots-two' : 'vz-found-roots-one', params: { a: labels[0], b: labels[1] || '' } }],
+      labels: labels.concat([P.variable]), roots: labels };
+  }
+  function foundMedian(P, opts) {
+    var D = P.data;
+    if (P.kind !== 'data' || !D || D.plot || D.pairs || !D.values || (D.asks || []).indexOf('median') < 0 || !D.stats || !exact2(D.stats.median)) return null;
+    var sc = dataPlot({ model: 'dataPlot', line: D.values.map(engNum).join(', '), mark: D.stats.median }, opts);
+    if (!sc.ok) return null;
+    sc.text.push({ key: 'vz-found-median', params: { m: fmt(D.stats.median) } });
+    sc.labels.push(fmt(D.stats.median));
+    return sc;
+  }
+  var FOUND = { balance: foundBalance, cross: foundCross, roots: foundRoots, median: foundMedian };
+  function found(P, opts) {
+    opts = opts || {};
+    var cfg = configOf(opts), C = cfg.visuals.found, W = widthOf(opts, cfg);
+    if (!C || C.on === false || !opts.done || !P || !P.ok) return refuse('found', 'shape');
+    if (W < cfg.minWidth) return refuse('found', 'too-narrow');
+    var kinds = (C.kinds || []).filter(function (k) { return FOUND[k] && !(opts.story && (k === 'cross' || k === 'roots')); });
+    for (var i = 0; i < kinds.length; i++) {
+      var sc = null;
+      try { sc = FOUND[kinds[i]](P, opts); } catch (e) { sc = null; }
+      if (sc && sc.ok) { sc.found = kinds[i]; sc.model = 'found'; sc.caption = 'vz-cap-found-' + kinds[i]; return sc; }
+    }
+    return refuse('found', 'shape');
   }
 
   var GRID_MARGIN = 14, GRID_LABELS = ['none', 'vertex', 'zero', 'yint', 'endpoint', 'open', 'closed', 'axis', 'asymptote'];
@@ -27189,6 +27359,7 @@ StepCheckBoot.add("visuals.js", (function () {
     dataScene: dataScene,
     exampleModels: exampleModels,
     plotExample: plotExample,
+    found: found,
 
     config: function (opts) { return configOf(opts); },
     gridFrame: gridFrame,
@@ -33875,7 +34046,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
-  var LOOK = { seen: {}, skills: {}, cele: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
+  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
   function celeCfg() { return LKC.celebrate || {}; }
   function celeOn() { return celeCfg().on !== false; }
   function sndPlay(cue) { if (LOOK.player) LOOK.player.play(cue); }
@@ -33892,6 +34063,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function celebrateSolve(r, done) {
     if (!r || !r.ok || r.state !== 'complete') return;
+    LOOK.found = { result: r, key: null, scene: null };
     var sig = celeSig();
     if (LOOK.seen[sig]) return;
     LOOK.seen[sig] = true;
@@ -33926,9 +34098,9 @@ StepCheckBoot.add("app.js", (function () {
   function celeLine(v, r) {
     var C = LOOK.cele;
     if (!C || C.result !== r) return;
-    var soft = C.kind !== 'alone' && C.kind !== 'example';
+    var soft = C.kind !== 'alone' && C.kind !== 'example', spark = !foundScene(r);
     var p = h('p', { class: 'cele cele--' + (soft ? 'soft' : 'solve'), 'data-cele': C.kind },
-      h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null),
+      spark ? h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null) : null,
       h('span', { class: 'cele__words', text: t('cele-' + C.kind) }));
     var dt = celeMoving(C.at, celeCfg().solveMs || 0);
     if (dt != null) celeTime(p, dt);
@@ -33946,7 +34118,31 @@ StepCheckBoot.add("app.js", (function () {
     if (dt == null) return;
     row.classList.add((C.kind === 'alone' || C.kind === 'example') ? 'is-cele' : 'is-cele-soft');
     celeTime(row, dt);
-    if ((C.kind === 'alone' || C.kind === 'example') && window.StepCheckArt) row.appendChild(h('span', { class: 'cele-spark', 'aria-hidden': 'true' }, window.StepCheckArt.draw('sparkle', document)));
+    if ((C.kind === 'alone' || C.kind === 'example') && window.StepCheckArt && !foundScene(r)) row.appendChild(h('span', { class: 'cele-spark', 'aria-hidden': 'true' }, window.StepCheckArt.draw('sparkle', document)));
+  }
+  function foundScene(r) {
+    var F = LOOK.found;
+    if (!V || typeof V.found !== 'function' || !F || !r || F.result !== r || r !== state.result || state.stale || !r.ok || r.state !== 'complete') return null;
+    if (rgOn() || exploreIsOpen()) return null;
+    var fb = $('feedback-body'), room = Math.floor(Math.min(picRoom((fb && fb.clientWidth) || PC.width), (PC.visuals && PC.visuals.maxWidth) || 520)) - 4;
+    var key = String(room);
+    if (F.key !== key) {
+      var line = r.lines[r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1], sc = null;
+      try { sc = V.found(r.problem, { done: true, line: line ? line.raw : '', story: !!wordProblem(), width: Math.max(room, PC.minWidth || 160) }); } catch (e) { sc = null; }
+      F.key = key;
+      F.scene = sc && sc.ok ? sc : null;
+    }
+    return F.scene;
+  }
+  function foundFigure(body, r) {
+    var sc = foundScene(r), svg = null;
+    if (!sc) return;
+    try { svg = V.draw(sc, document, t); } catch (e) { svg = null; }
+    if (!svg) return;
+    body.appendChild(h('figure', { class: 'found', 'data-found': sc.found },
+      h('p', { class: 'found__title', text: t('found-title') }),
+      svg,
+      h('figcaption', { class: 'found__cap', text: t(sc.caption) })));
   }
   function celeSkillLine(id) {
     var B = LOOK.burst, words = t('tree-fb-done', { skill: skillName(id) });
@@ -34410,6 +34606,7 @@ StepCheckBoot.add("app.js", (function () {
         var okBox = verdict('ok', t('done-t'), msg);
         celeLine(okBox, r);
         body.appendChild(okBox);
+        foundFigure(body, r);
         clWhyBox(body, r);
         inWordsBox(body, r);
         treeNoteBox(body);
