@@ -3552,7 +3552,7 @@ async function usedChecks(browser) {
     let c = await usedCard(page);
     ok('used: with naming offered, the card lights only the main skill (starred) and says to name the skills first', c.role === 'status' && c.live === 0 && c.maps.length === 1 && c.maps[0].lit.join() === 'lin-combine-first' && c.maps[0].used.length === 0 &&
       c.maps[0].aria === 'Map of Equations and inequalities. ' + SK('lin-combine-first') + ' is lit.' && c.wait.includes('Name the skills to see which ones this problem used.') && c.line === '' && c.regions.length === 0 && c.offer, JSON.stringify(c));
-    ok('used: "Show the skills it used" is a labeled button whose description says it ends naming with no naming XP; "Open it on your tree" stays', c.show && c.show.text === 'Show the skills it used' && c.show.desc === 'You will see them now, and naming them for this problem won’t earn XP.' && c.show.h >= 44 && c.go === 'Open it on your tree', JSON.stringify(c.show));
+    ok('used: "Show the skills it used" is a labeled button whose description says it ends naming with no naming XP; "Open it on your tree" stays', c.show && c.show.text === 'Show the skills it used' && c.show.desc === 'You will see them now, in place of naming them.' && c.show.h >= 44 && c.go === 'Open it on your tree', JSON.stringify(c.show));
     ok('used: the card\'s words never name the other used skill before the naming', !c.text.includes(SK('found-one-step-equation')), c.text);
     await usedShot(page, 'used-naming-offered-before-1280-light');
     // the tree: only the main skill is "Just used" while the naming is open
@@ -4121,7 +4121,7 @@ async function usedChecks(browser) {
     await ownSolve(page);
     let c = await usedCard(page);
     if (mode.name === 'es') {
-      ok('used (es): the note and the button in Spanish', c.wait.includes('Nombra las habilidades para ver cuáles usó este problema.') && c.show.text === 'Mostrar las habilidades que usó' && c.show.desc === 'Las verás ahora, y nombrarlas en este problema ya no te dará XP.', JSON.stringify(c));
+      ok('used (es): the note and the button in Spanish', c.wait.includes('Nombra las habilidades para ver cuáles usó este problema.') && c.show.text === 'Mostrar las habilidades que usó' && c.show.desc === 'Las verás ahora, en lugar de nombrarlas.', JSON.stringify(c));
     }
     if (mode.name === '390-dark') await usedShot(page, 'used-naming-offered-before-390-dark');
     if (mode.name === '1280-dark') await usedShot(page, 'used-naming-offered-before-1280-dark');
@@ -7689,6 +7689,105 @@ async function fixes2026Hints(browser) {
   }
 }
 
+// December 2026 review, proposal 1.2 (kinder words around help and XP): a solve with help reads as part of learning,
+// the note under "Show the skills it used" has no XP warning right after the win, the explain line names the skill (so
+// "finish" never reads as "Finish today's session"), and the quest done by its old rule in the middle of "Today's
+// session" says the session goes on. Keyboard, English and Spanish, 320 px, nothing stored or sent.
+// E2E_ONLY=feel-1-2 runs these checks alone.
+async function feel12Checks(browser) {
+  const PDATA = require('../src/problems.js'), STR = require('../src/strings.js'), ENG = require('../src/engine.js'), SCODE = require('../src/savecode.js');
+  const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p]));
+  const fill = (lg, key, params) => ENG.fillMessage(STR[lg][key], params);
+  const NAMEOF = (lg, id) => lg === 'es' ? ((ES_SKILLS[id] && ES_SKILLS[id].name) || SKILL_NAME[id]) : SKILL_NAME[id].replace(/\s*\[enrichment\]\s*$/, '');
+  const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
+  const stored = (page) => page.evaluate(async () => {
+    const dbs = window.indexedDB && indexedDB.databases ? await indexedDB.databases() : [];
+    return { local: Object.keys(localStorage).filter((k) => k !== 'stepcheck-teacher'), session: sessionStorage.length, cookie: document.cookie, dbs: dbs.length };
+  });
+  const clean = (s) => s.local.length === 0 && s.session === 0 && s.cookie === '' && s.dbs === 0;
+  const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  const press = async (page, sel) => { await page.focus(sel); await page.keyboard.press('Enter'); };
+  // the words themselves, in both languages: no "XP" in the note, the skill named in the explain line, no "Help is fine"
+  for (const lg of ['en', 'es']) {
+    const T = STR[lg];
+    ok('feel 1.2 (' + lg + '): the note under "Show the skills it used" has no XP warning', !/XP/.test(T['us-show-note']), T['us-show-note']);
+    ok('feel 1.2 (' + lg + '): the explain line names the skill', /\{skill\}/.test(T['tree-fb-explain']), T['tree-fb-explain']);
+    ok('feel 1.2 (' + lg + '): the help line no longer says help "just doesn\'t count"', !/Help is fine|just doesn|Pedir ayuda está bien/.test(T['strip-help']) && /\{skill\}/.test(T['strip-help']), T['strip-help']);
+    ok('feel 1.2 (' + lg + '): a quest line for the middle of a session says the session goes on', typeof T['game-quest-session'] === 'string' && T['game-quest-session'].indexOf(T['game-quest']) === 0 && T['game-quest-session'].length > T['game-quest'].length, T['game-quest-session']);
+  }
+  // a solve with help, then "Show the skills it used", by keyboard, at 320 px, in both languages
+  for (const lg of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({ viewport: { width: 320, height: 800 } }, lg === 'es' ? { query: '?lang=es' } : {}));
+    const sent = watch(page);
+    const p = byId['lin-3'];
+    await page.click('#tab-' + p.topic);
+    await page.click('.problem-btn[data-id="lin-3"]');
+    await page.click('#btn-clear');
+    for (let i = 0; i < p.sample.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, p.sample[i]); }
+    await page.click('#btn-check');
+    await page.waitForSelector('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await press(page, '[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('#feedback-body .coach');
+    for (let i = 0; i < Math.max(p.sample.length, p.solution.length); i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i] || ''); }
+    await press(page, '#btn-check');
+    await page.waitForSelector('.verdict--ok');
+    const strip = await text(page, '#tree-strip .tree-strip__text');
+    ok('feel 1.2 (' + lg + ', 320 px): a solve after a hint reads as part of learning on "What you just practiced"', strip === fill(lg, 'strip-help', { skill: NAMEOF(lg, p.skills[0]) }), strip);
+    const note = (await page.$('#us-show-note')) ? await text(page, '#us-show-note') : null;
+    ok('feel 1.2 (' + lg + ', 320 px): right after the win, the note under "Show the skills it used" says no word about XP', note === null || (note === STR[lg]['us-show-note'] && !/XP/.test(note)), String(note));
+    if (note !== null) {
+      const desc = await page.$eval('#us-show', (b) => b.getAttribute('aria-describedby'));
+      await press(page, '#us-show');
+      await page.waitForSelector('#us-show', { state: 'detached' });
+      ok('feel 1.2 (' + lg + ', 320 px): "Show the skills it used" is described by the note and works by keyboard', desc === 'us-show-note' && !(await page.$('#us-show-note')));
+    }
+    ok('feel 1.2 (' + lg + ', 320 px): no sideways scroll', await fits(page));
+    ok('feel 1.2 (' + lg + '): nothing stored', clean(await stored(page)), JSON.stringify(await stored(page)));
+    ok('feel 1.2 (' + lg + '): nothing sent', sent.length === 0, sent.join(' | '));
+    ok('feel 1.2 (' + lg + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // the quest done by its old rule (two clean solves of its skill) in the middle of "Today's session": the line under
+  // "You solved it" says the session goes on; the session does go on (its "Next" button is there)
+  const ALL = require('../data/skills.json').map((s) => s.id), TARGET = 'lin-two-step';
+  const d = new Date(), TODAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  const done = ALL.filter((id) => id !== TARGET);
+  const code = SCODE.encode({ day: TODAY, done: done, fresh: Object.fromEntries(done.map((id) => [id, TODAY])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  for (const lg of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({ viewport: { width: 320, height: 800 } }, lg === 'es' ? { query: '?lang=es' } : {}));
+    const sent = watch(page);
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', code);
+    await page.press('#save-input', 'Enter');
+    await page.waitForSelector('#save-note');
+    await press(page, '#ss-path-go');
+    await page.waitForSelector('#ss-step-title');
+    if (await page.$('#ss-learn-go')) await press(page, '#ss-learn-go');
+    const seen = [];
+    let at = null;
+    for (let n = 0; n < 5 && !at; n++) {
+      const step = await page.getAttribute('#ss-step-title', 'data-step'), key = await page.getAttribute('#ss-step-title', 'data-key');
+      seen.push(step + ':' + key);
+      if (step !== 'practice' || !byId[key]) break;
+      const p = byId[key], have = await page.$$eval('.line-input', (xs) => xs.map((x) => x.value));
+      const from = have[0] && have[0].trim() ? 1 : 0;
+      for (let k = from; k < p.solution.length; k++) { if (!(await page.$('#line-' + k))) await page.click('#btn-add'); await page.fill('#line-' + k, p.solution[k]); }
+      await press(page, '#btn-check');
+      await page.waitForSelector('.verdict--ok');
+      const fb = await text(page, '#feedback-body');
+      if (fb.includes(STR[lg]['game-quest'])) { at = { fb, step, key }; break; }
+      await press(page, '#ss-next-fb');
+    }
+    ok('feel 1.2 (' + lg + ', 320 px): the quest is done by a practice problem in the middle of the session, and the line says the session goes on', !!at && at.fb.includes(STR[lg]['game-quest-session']), JSON.stringify(seen) + ' ' + (at ? at.fb.slice(0, 500) : ''));
+    ok('feel 1.2 (' + lg + ', 320 px): the session does go on: its next step is one keypress away', !!at && !!(await page.$('#ss-next-fb')) && (await page.getAttribute('#ss-step-title', 'data-step')) === 'practice');
+    ok('feel 1.2 (' + lg + ', 320 px): no sideways scroll', await fits(page));
+    ok('feel 1.2 (' + lg + ', session): nothing stored', clean(await stored(page)), JSON.stringify(await stored(page)));
+    ok('feel 1.2 (' + lg + ', session): nothing sent', sent.length === 0, sent.join(' | '));
+    ok('feel 1.2 (' + lg + ', session): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 // words: one block per fix of the "words" group (E2E_ONLY=fixes-words runs it alone)
 async function fixes2026Words(browser) {
   // review finding S-3: the unlock check's result names the skill to build up once, and "this skill" means only the
@@ -7839,7 +7938,7 @@ async function fixes2026Words(browser) {
     await ownType(page);
     await ownSolve(page);
     const wait = await text(page, '#us-wait'), note = await text(page, '#us-show-note');
-    ok('fix 1a-7: the note under the solved card says what naming shows, with no "naming XP"', /Name the skills to see which ones this problem used\./.test(wait) && note === 'You will see them now, and naming them for this problem won’t earn XP.' && !/naming XP|ends naming/.test(wait + note), wait + ' | ' + note);
+    ok('fix 1a-7: the note under the solved card says what naming shows, with no "naming XP"', /Name the skills to see which ones this problem used\./.test(wait) && note === 'You will see them now, in place of naming them.' && !/XP|ends naming/.test(wait + note), wait + ' | ' + note);
     await treeOpen(page, 'found-integer-add-sub');
     const det = await text(page, '#tree-details');
     ok('fix 1a-7: the drawer counts solves in plain words', det.includes('0 of 3 solved on your own · 0 solved a new way · 0 solved later in this visit') && !/· \d mixed ·/.test(det), det.slice(0, 400));
@@ -12257,6 +12356,7 @@ let browser;
   if (process.env.E2E_ONLY === 'fixes-content') { await fixes2026Content(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'fixes-code') { await fixes2026Code(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'feel-1-1') { await feel11Checks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'feel-1-2') { await feel12Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -15201,7 +15301,7 @@ let browser;
     await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
     const fb = await text(page, '#feedback-body'), stripH = await text(page, '#tree-strip');
-    ok('ladder 4–5: the solve after the full solution is finished but counts as help on the tree', fb.includes('Every step checks out') && stripH.includes(': solved with help.'), fb.slice(0, 300) + ' | ' + stripH);
+    ok('ladder 4–5: the solve after the full solution is finished but counts as help on the tree', fb.includes('Every step checks out') && stripH.includes(': solved with help, and that’s how you learn.'), fb.slice(0, 300) + ' | ' + stripH);
     await page.click('#view-tab-tree');
     await page.check('#tree-tutor');
     await treeOpen(page, 'lin-distribute');
@@ -15990,7 +16090,7 @@ let browser;
       ok('tree progress: the third is new too', !!p3 && p3.id !== p1.id && p3.id !== p2.id, p3 && p3.id);
       await typeLines(page, p3.solution);
       fb = await text(page, '#feedback-body');
-      ok('tree progress: after 3 problems, the note asks for one explained step', (await text(page, '#tree-strip')).includes(': 3 of 3 solved on your own.') && fb.includes('Now explain one step below to finish it.'), fb.slice(0, 400));
+      ok('tree progress: after 3 problems, the note asks for one explained step', (await text(page, '#tree-strip')).includes(': 3 of 3 solved on your own.') && fb.includes('To finish the skill “' + NAME('found-combine-like-terms') + '”, explain one step below.'), fb.slice(0, 400));
       ok('tree progress: not done before the explanation', (await statusOf(page, 'found-combine-like-terms')).startsWith('open|'));
       await page.fill('#explain-text', 'I put the x terms together');
       await page.click('[data-fk="explain-done"]');
@@ -16095,7 +16195,7 @@ let browser;
       }
       await page.click('#btn-check');
       const fb = await text(page, '#feedback-body');
-      ok('tree progress: a problem finished after asking for a hint does not count', (await text(page, '#tree-strip')).includes(': solved with help.') && fb.includes('Every step checks out'), fb.slice(0, 400));
+      ok('tree progress: a problem finished after asking for a hint does not count', (await text(page, '#tree-strip')).includes(': solved with help, and that’s how you learn.') && fb.includes('Every step checks out'), fb.slice(0, 400));
       await page.fill('#explain-text', 'I multiplied both sides by 6');
       await page.click('#feedback-body .explain button:has-text("Check my explanation")');
       await page.click('#view-tab-tree');
@@ -16212,7 +16312,7 @@ let browser;
         await page.waitForSelector('#feedback-body .coach');
         await fixLines(page, prob('lin-3'));
         st = await strip(page);
-        ok('on your tree: a solve after a hint says so kindly and does not count', st.n === 1 && st.text === NAME('lin-distribute') + ': solved with help. Help is fine; this one just doesn’t count toward done.', JSON.stringify(st));
+        ok('on your tree: a solve after a hint says so kindly and does not count', st.n === 1 && st.text === NAME('lin-distribute') + ': solved with help, and that’s how you learn. Solve one on your own to count it toward done.', JSON.stringify(st));
         await page.click('#view-tab-tree');
         await treeShow(page, s3.skill);
         await treeOpen(page, s3.skill);
@@ -18486,6 +18586,7 @@ let browser;
 
   // ------------------------------------------------ the November 2026 review's fixes (docs/review-2026-11.md)
   await fixes2026Checks(browser);
+  await feel12Checks(browser);   // the December 2026 review, proposal 1.2: kinder words around help and XP
 
   // ------------------------------------------------ the skill tree explorer (dist/tree-explorer.html)
   await explorerChecks(browser);

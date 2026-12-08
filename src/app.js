@@ -5196,8 +5196,9 @@
     if (!v || v.status === 'soon') { /* nothing to count yet */ }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
       var explain = v.clean >= v.need && v.needExplanation && !v.explained;
-      if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain') : ''));
-      else if (explain) lines.push(t('tree-fb-explain'));
+      // the explain line names the skill, so "finish" never reads as "Finish today's session" beside it (review 1.2)
+      if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain', { skill: skillName(N.skill) }) : ''));
+      else if (explain) lines.push(t('tree-fb-explain', { skill: skillName(N.skill) }));
     }
     N.opened.forEach(function (id) { lines.push(t('tree-fb-opened', { skill: skillName(id) })); });
     var Gn = N.game;
@@ -5205,7 +5206,7 @@
       if (Gn.launch) lines.unshift(t('game-launch', { branch: branchName(Gn.launch) }));
       if (Gn.bossRetry) lines.push(t(Gn.bossNew ? 'game-boss-retry-new' : 'game-boss-retry'));
       Gn.abilities.forEach(function (a) { lines.push(t('game-ability', { name: t('ab-' + a) })); });
-      if (Gn.quest) lines.push(t('game-quest'));
+      if (Gn.quest) lines.push(t(Gn.questSession ? 'game-quest-session' : 'game-quest'));
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
       // the XP line says why (Part 2, item 5): the solve's own XP, on your own or with help; the total only when more
       // came with it (a skill done, the quest, a launch)
@@ -5888,6 +5889,9 @@
       if (Q.refresh && skills.indexOf(Q.refresh) >= 0) Q.refreshed = true;
       if ((!Q.skill || Q.solved >= Q.need) && (!Q.refresh || Q.refreshed)) { Q.done = true; note.quest = true; gameXp('quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; }
     }
+    // the quest done by its old rule in the middle of "Today's session": the line says the session goes on (kinder
+    // words, Dec 2026 review 1.2); not on the last question, where "Finish today's session" is the next step
+    if (note.quest) { var sv = ssView(); note.questSession = !!sv && sv.phase === 'running' && sv.step !== 'exit' && sv.step !== 'done'; }
     // a boss problem: solved with no help is a launch
     if (state.topic === 'custom' && state.boss && S.normalize(problemText(), { keepVerb: true }) === S.normalize(state.boss.problem, { keepVerb: true })) {
       if (clean && tree.meta.abilities.indexOf('launch-' + state.boss.branch) < 0) {
