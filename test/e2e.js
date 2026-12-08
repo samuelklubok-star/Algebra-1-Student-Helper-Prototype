@@ -11427,6 +11427,118 @@ async function feel21Checks(browser) {
   ok('feel 2.1: nothing sent anywhere', sent.length === 0, sent.join(' | '));
 }
 
+// ------------------------------------------------ feel review 3.3: celebrations that name what the student did
+// After a solve the kind line under "You solved it" adds ONE sentence about one of the student's own lines ("Line 1
+// undid the +8 on both sides."), from src/steps.js doneStep; only for finished work (nothing while a line is flagged
+// or the work is unfinished), inside the verdict's live region, focus kept, keyboard only, Spanish, 320 px, dark and
+// forced colors, the words following a language switch, nothing stored or sent. E2E_ONLY=feel-3-3 runs these alone.
+async function feel33Checks(browser) {
+  const STR = require('../src/strings.js'), PDATA = require('../src/problems.js'), ENG = require('../src/engine.js'), STEPS = require('../src/steps.js');
+  const prob = (id) => PDATA.problems.find((q) => q.id === id);
+  // the sentence the page should show for a bank problem's worked solution, worked out here in Node with the same rules
+  const want = (id, lg, from) => {
+    const p = prob(id), d = STEPS.doneStep(ENG.analyzeProblem(p.target || p.text), p.solution, { word: !!p.story, from: from || 1 });
+    if (!d) return '';
+    let k = 'cm-' + d.move; const f = d.detail ? k + '-' + d.detail.kind : null; if (f && STR.en[f] != null) k = f;
+    return ENG.fillMessage(STR[lg][k], { n: d.line, v: d.detail ? d.detail.value : '' });
+  };
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const open = async (page, id) => { const p = prob(id); await page.click('#tab-' + p.topic); await page.click('.problem-btn[data-id="' + id + '"]'); };
+  const fillLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  const checkByKey = async (page) => { await page.focus('#btn-check'); await page.keyboard.press('Enter'); };
+  const moveLine = (page) => page.evaluate(() => {
+    const m = document.querySelector('#feedback-body .verdict .cele .cele__move');
+    if (!m) return null;
+    const cs = getComputedStyle(m), r = m.getBoundingClientRect();
+    return { words: m.textContent, kind: m.closest('.cele').dataset.cele, kindWords: m.closest('.cele').querySelector('.cele__words').textContent,
+      live: !!m.closest('[aria-live]'), hidden: !!m.closest('[aria-hidden="true"]'), visible: r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.color !== 'rgba(0, 0, 0, 0)',
+      inside: r.right <= window.innerWidth + 0.5 && r.left >= -0.5, focus: document.activeElement && document.activeElement.id };
+  });
+  const noSide = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+  // ---- A. English, keyboard only: nothing before the work is finished, one sentence after, focus kept
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    const s = prob('lin-8').solution;
+    await open(page, 'lin-8');
+    await fillLines(page, s.slice(0, 1));
+    await checkByKey(page);
+    ok('feel-3-3: unfinished work (line 1 only, no flag) names nothing', (await moveLine(page)) === null && (await page.$$('.cele__move')).length === 0);
+    await fillLines(page, [s[0], '5x = 40']);
+    await checkByKey(page);
+    ok('feel-3-3: a flagged line names nothing', (await moveLine(page)) === null && (await page.$('#row-1.is-wrong')) !== null);
+    await fillLines(page, s);
+    await checkByKey(page);
+    let m = await moveLine(page);
+    const w8 = want('lin-8', 'en');
+    ok('feel-3-3: a solve names one thing a line did, after the kind words, in the verdict\'s live region: "' + w8 + '"',
+      !!m && w8 === 'Line 1 undid the +8 on both sides.' && m.words === w8 && m.kindWords === STR.en['cele-alone'] && m.live && !m.hidden && m.visible && (await page.$$('#feedback-body .cele__move')).length === 1, JSON.stringify(m));
+    ok('feel-3-3: the sentence never moves focus (Check keeps it)', !!m && m.focus === 'btn-check', JSON.stringify(m));
+    ok('feel-3-3: the sentence names a line by its number and holds only the student\'s own term from the line before it', /^Line 1 /.test(m.words) && prob('lin-8').text.indexOf('+ 8') >= 0);
+    // the same work checked again: no second celebration
+    await checkByKey(page);
+    ok('feel-3-3: the same finished work checked again: no second sentence', (await moveLine(page)) === null);
+
+    // with help on the problem: the gentler kind words and the same kind of sentence
+    await open(page, 'lin-4');
+    await fillLines(page, ['(2/3)x = 10', 'x = 20']);
+    await page.click('#btn-check');
+    await askHint(page);
+    await page.fill('#line-1', 'x = 15');
+    await checkByKey(page);
+    m = await moveLine(page);
+    const w4 = want('lin-4', 'en');
+    ok('feel-3-3: a solve with help keeps its own kind words and adds the sentence "' + w4 + '"', !!m && m.kind === 'help' && m.kindWords === STR.en['cele-help'] && m.words === w4 && w4 === 'Line 1 undid the −4 on both sides.', JSON.stringify(m));
+
+    // a problem with no move to name (a sure step the config does not list, or no sure step): the kind line alone
+    await open(page, 'lin-1');
+    await fillLines(page, prob('lin-1').solution);
+    await checkByKey(page);
+    m = await moveLine(page);
+    ok('feel-3-3: a distribute line is named: "' + want('lin-1', 'en') + '"', !!m && m.words === want('lin-1', 'en') && m.words === 'Line 1 multiplied out the parentheses.', JSON.stringify(m));
+
+    // a language switch redraws the sentence in Spanish
+    await page.click('#lang-toggle');
+    await page.waitForFunction(() => document.documentElement.lang === 'es');
+    m = await moveLine(page);
+    ok('feel-3-3: after the language switch the sentence is redrawn in Spanish', !!m && m.words === want('lin-1', 'es') && m.kindWords === STR.es['cele-alone'], JSON.stringify(m));
+
+    ok('feel-3-3: nothing stored (only the teacher-view switch) and nothing sent', (await stored(page)) && sent.length === 0, sent.join(' '));
+    ok('feel-3-3: no page errors (English)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. Spanish at 320 px, keyboard only, dark; then forced colors
+  for (const c of [{ name: 'Spanish at 320 px, dark', opts: { query: '?lang=es', viewport: { width: 320, height: 640 }, dark: true } },
+    { name: 'Spanish at 320 px, forced colors', opts: { query: '?lang=es', viewport: { width: 320, height: 640 }, forced: true } }]) {
+    const { page, ctx, errors } = await newPage(browser, c.opts);
+    outside(page);
+    await open(page, 'ineq-1');
+    await fillLines(page, prob('ineq-1').solution);
+    await checkByKey(page);
+    const m = await moveLine(page), w = want('ineq-1', 'es');
+    ok('feel-3-3, ' + c.name + ': the sentence in Spanish, "' + w + '", visible and inside the screen, no sideways scroll',
+      !!m && w === 'La línea 1 deshizo el −5 en los dos lados.' && m.words === w && m.kindWords === STR.es['cele-alone'] && m.visible && m.inside && (await noSide(page)), JSON.stringify(m));
+    ok('feel-3-3, ' + c.name + ': nothing stored or sent, no page errors', (await stored(page)) && sent.length === 0 && errors.length === 0, sent.join(' ') + errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. a word problem: the story's first line (the student's own equation) is never the line named
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const p = prob('word-1');
+    await open(page, 'word-1');
+    await fillLines(page, p.solution);
+    await checkByKey(page);
+    const m = await moveLine(page), w = want('word-1', 'en');
+    ok('feel-3-3: a word problem names a line after its first: "' + w + '"', !!m && m.words === w && /^Line [2-9]/.test(w), JSON.stringify(m));
+    ok('feel-3-3: no page errors (word problem)', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 async function finish() {
   await browser.close();
   const failed = results.filter((r) => !r.pass);
@@ -13352,6 +13464,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-1-3') { await feel13Checks(browser); await finish(); return; }
   // E2E_ONLY=look-celebrate runs the friendly look's celebrations and sound checks alone (step 4)
   if (process.env.E2E_ONLY === 'look-celebrate') { await lookCelebrateChecks(browser); await finish(); return; }
+  // E2E_ONLY=feel-3-3 runs the checks of the feel review's 3.3 alone (celebrations that name what the student did)
+  if (process.env.E2E_ONLY === 'feel-3-3') { await feel33Checks(browser); await finish(); return; }
   // E2E_ONLY=look-display runs the friendly look's Display panel checks alone (step 5)
   if (process.env.E2E_ONLY === 'look-display') { await lookDisplayChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-2-3 runs proposal 2.3's checks alone (bigger grid squares and number-line marks on a phone)
@@ -19660,6 +19774,9 @@ let browser;
 
   // ------------------------------------------------ the December review, proposal 1.3: honest celebration words
   await feel13Checks(browser);
+
+  // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
+  await feel33Checks(browser);
 
   // ------------------------------------------------ the friendly look: the Display panel (accent, theme, text size, sound)
   await lookDisplayChecks(browser);

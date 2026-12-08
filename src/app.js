@@ -2278,7 +2278,7 @@
     LOOK.seen[sig] = true;
     var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null, sh = solveHelp(A);
     var kind = sh.clean ? (celeLooked(A) ? 'example' : 'alone') : sh.given ? 'given' : 'help', line = r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1;
-    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now() };
+    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now(), move: celeMove(r, kind) };
     if (!celebrateSkills(done)) sndPlay('solve');
   }
   // a clean solve after a worked example was on screen ("See an example", "What's next?" level 4, a warm-up answer):
@@ -2287,6 +2287,21 @@
   // Kept on the problem's attempt (memory only); never sent, never read by src/progress.js.
   function celeNoteExample() { var A = state.attempt; if (A && A.key === problemKey()) A.lookedExample = true; }
   function celeLooked(A) { return !!(A && A.lookedExample); }
+  // one thing the student's own lines did (feel review 3.3; src/steps.js doneStep), or null: only for finished work,
+  // never a line done for the student (`given`: line 1 was done for them), from the lines as written (a term or number
+  // it names is one the student wrote in the line before it). Kept as data, so its words follow the page's language.
+  function celeMove(r, kind) {
+    if (!NX || !NX.doneStep || !r || !r.problem) return null;
+    try { return NX.doneStep(r.problem, nmLines(r), { word: !!wordProblem(), from: kind === 'given' ? 2 : 1 }); } catch (e) { return null; }
+  }
+  // its sentence ("Line 2 undid the +5 on both sides."), or '' when the move has no words
+  function celeMoveWords(d) {
+    if (!d || !d.move) return '';
+    var key = 'cm-' + d.move, full = d.detail ? key + '-' + d.detail.kind : null;
+    if (full && T.en[full] != null) key = full;
+    if (T.en[key] == null) return '';
+    return t(key, { n: d.line, v: d.detail ? d.detail.value : '' });
+  }
   // skills finished by the student's work: once per skill per visit. True when there was one (its sound played).
   function celebrateSkills(ids) {
     var fresh = (ids || []).filter(function (id, i, a) { return a.indexOf(id) === i && !LOOK.skills[id]; });
@@ -2316,10 +2331,11 @@
   function celeLine(v, r) {
     var C = LOOK.cele;
     if (!C || C.result !== r) return;
-    var soft = C.kind !== 'alone' && C.kind !== 'example', spark = !foundScene(r);   // "See what you found" takes the sparkle's place
+    var soft = C.kind !== 'alone' && C.kind !== 'example', spark = !foundScene(r), mw = celeMoveWords(C.move);   // "See what you found" takes the sparkle's place
     var p = h('p', { class: 'cele cele--' + (soft ? 'soft' : 'solve'), 'data-cele': C.kind },
       spark ? h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null) : null,
-      h('span', { class: 'cele__words', text: t('cele-' + C.kind) }));
+      mw ? h('span', { class: 'cele__text' }, h('span', { class: 'cele__words', text: t('cele-' + C.kind) }), ' ', h('span', { class: 'cele__move', text: mw }))
+        : h('span', { class: 'cele__words', text: t('cele-' + C.kind) }));
     var dt = celeMoving(C.at, celeCfg().solveMs || 0);
     if (dt != null) celeTime(p, dt);
     var col = v.querySelector('.verdict > div');

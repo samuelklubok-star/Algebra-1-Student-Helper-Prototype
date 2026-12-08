@@ -57,6 +57,13 @@
     // saw and sits under the problem's skills or the seen skill, or, outside those, at most `closeDepth` prerequisite
     // links above or below the seen skill (src/steps.js compareSkills). On the page (src/app.js) a step holds at most
     // `maxPicks` skills ("Add another" for a line that does two things at once).
+    // Celebrations that name what the student did (feel review 3.3; src/steps.js doneStep): after a solve the kind line
+    // under "You solved it" adds ONE sentence about one of the student's own lines ("Line 2 undid the +5 on both
+    // sides."). `moves`: the moves that may be named, the first in this list wins (the earliest line on a tie); a step
+    // with none of them names nothing. `on: false` turns it off.
+    celebrate: { on: true,
+      moves: ['flip-inequality', 'zero-product', 'complete-square', 'quadratic-formula', 'add-equations', 'substitute', 'factor',
+        'distribute', 'clear-fractions', 'combine-like-terms', 'undo-add-sub', 'square-root', 'undo-mult-div', 'exponent-rule'] },
     naming: { closeDepth: 2, maxPicks: 3,
       genericMoves: ['undo-add-sub', 'undo-mult-div', 'add-signed', 'multiply-signed', 'simplify-number'],
       notHome: ['found-term-meaning'] },
