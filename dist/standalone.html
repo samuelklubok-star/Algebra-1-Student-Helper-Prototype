@@ -513,6 +513,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .teacher-link { align-self: flex-start; color: var(--pen); font-weight: 700; text-underline-offset: .2em; }
 .teacher-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--pen); }
+.for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
+.for-teachers .teacher-toggle input { flex: none; }
 /* touch screens: every tap target is at least 44 px (rule 6). The topic pills, the math keys under the sheet, the
    language button, the quiet sheet buttons, the footer's summaries, the teacher-view switch and the row's delete button
    were 23 to 42 px tall; a mouse keeps the smaller look. */
@@ -1225,10 +1227,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .in-words__status { margin: .4rem 0 0; }
 .in-words__status:empty { display: none; }
 @media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }
-/* the tree's drawer is a bottom sheet below 1000 px: the whole tab gets room under it, so every part of the tab (the
-   climb, the rocket, the save code, the switches) can scroll up above the sheet */
+/* the tree's drawer is a bottom sheet below 1000 px: the page gets room under its footer, so every part of the tab (the
+   climb, the rocket, the save code) and the footer ("How it works", "For teachers") can scroll up above the sheet */
 @media (max-width: 999.98px) {
-  #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
+  .page:has(#view-tree:not([hidden]) .te-body.has-panel) > .foot { padding-bottom: 56vh; }
   .te-student .te-body.has-panel { padding-bottom: 0; }
   /* and a control reached by Tab after the drawer is scrolled to above the sheet, never under it */
   html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: 56vh; }
@@ -1627,11 +1629,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
    --dur-skill; src/look-config.js has the same numbers for the page); a redraw continues it (--cele-at, a negative
    delay). Under reduced motion and in forced colors nothing moves: a still badge and the same words. The sound button
    in the header is a quiet pill like the language button. */
-.sound-btn { display: inline-flex; align-items: center; gap: var(--space-2); }
-.sound-btn__icon { display: inline-grid; line-height: 0; }
-.sound-btn__icon svg { width: 1.15rem; height: 1.15rem; }
-.sound-btn[aria-disabled="true"] { color: var(--ink-2); cursor: default; border-style: dashed; }
-.sound-btn[aria-disabled="true"]:hover { background: transparent; border-color: var(--rule-strong); color: var(--ink-2); }
 .verdict .cele { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); color: var(--ink); font-weight: 600; }
 .cele__badge { flex: none; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--celebrate-soft); border: 1px solid transparent; line-height: 0; }
 .cele__badge svg { width: 1.35rem; height: 1.35rem; }
@@ -1671,8 +1668,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .cele *, .cele, .tree-note__done *, .row .mark, .rocket__part { animation: none !important; }
   .cele-spark { display: none !important; }
   .cele__badge, .cele__burst { border-color: CanvasText; }
-  .sound-btn { border-color: ButtonText; }
-  .sound-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
 }
 /* ---------------------------------------------------------------- the Display panel (friendly look, step 5)
    The header's Display button is a quiet outlined pill like the sound button (never filled). Its panel is a disclosure
@@ -2425,7 +2420,6 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         <button type="button" class="btn btn--quiet lang-btn" id="lang-toggle" disabled data-boot-wait lang="es" aria-label="Cambiar a español">Español</button>
         <button type="button" class="btn btn--quiet lang-btn display-btn" id="display-toggle" disabled data-boot-wait aria-expanded="false" aria-controls="display-panel"><span class="display-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--settings"><path d="M4 7h9"/><path d="M17 7h3"/><path d="M13 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"/><path d="M4 17h3"/><path d="M11 17h9"/><path d="M7 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"/></svg></span><span class="display-btn__words" data-i18n="dp-btn">Display</span></button>
         <div class="dp" id="display-panel" role="group" aria-labelledby="dp-title" hidden></div>
-        <button type="button" class="btn btn--quiet lang-btn sound-btn" id="sound-toggle" disabled data-boot-wait aria-label="Sound on. Press to turn it off."><span class="sound-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--speaker-on"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg></span><span class="sound-btn__words">Sound on</span></button>
         <span class="pill" id="ai-pill" data-state="pending">AI coach: connecting&hellip;</span>
       </div>
     </div>
@@ -2547,8 +2541,6 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <section class="save" id="tree-save" aria-labelledby="save-title" hidden></section>
       <div class="rv-slot" id="rv-slot-tree" hidden></div>
       <section class="tools-box" id="tree-tools" aria-label="Your toolbox" data-i18n-aria="tools-aria" hidden></section>
-      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span data-i18n="tree-tutor-toggle">Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)</span></label>
-      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span data-i18n="tree-review-toggle">Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
     </section>
   </div>
 
@@ -2558,11 +2550,17 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <p><strong data-i18n="how-1a">The math checker decides what&rsquo;s right.</strong> <span data-i18n="how-1b">It compares every line with the problem by exact computation: equations and inequalities must keep the same solutions, and expressions must keep the same value for every x. It runs in your browser and doesn&rsquo;t use AI.</span></p>
       <p><strong data-i18n="how-2a">AI only helps with words and pictures.</strong> <span data-i18n="how-2b">When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.</span></p>
       <p id="how-speak" data-i18n="how-speak">The Read aloud button shows only when this device has its own voice for your language. That way the words stay on this device.</p>
+      <p id="how-ai" data-i18n="how-ai-off" hidden>The AI coach is off right now, so the hints come from the checker&rsquo;s own list.</p>
       <p id="gl-help" data-i18n="gl-help">Tap a word with dots under it to see what it means.</p>
       <p><strong data-i18n="how-3a">This is a prototype.</strong> <span data-i18n="how-3b">It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.</span></p>
     </details>
-    <a class="teacher-link" id="class-teacher-link" href="/teacher" target="_blank" rel="noopener" data-i18n="class-teacher-link" hidden>For teachers: make a class code</a>
-    <label class="teacher-toggle"><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
+    <details class="for-teachers" id="for-teachers">
+      <summary data-i18n="ft-summary">For teachers</summary>
+      <a class="teacher-link" id="class-teacher-link" href="/teacher" target="_blank" rel="noopener" data-i18n="class-teacher-link" hidden>For teachers: make a class code</a>
+      <label class="teacher-toggle"><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
+      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span data-i18n="tree-tutor-toggle">Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)</span></label>
+      <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span data-i18n="tree-review-toggle">Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
+    </details>
     <div class="teacher" id="teacher" hidden></div>
   </footer>
 </div>
@@ -15002,9 +15000,6 @@ StepCheckBoot.add("strings.js", (function () {
     'boot-load': 'The page did not finish loading. Please load it again.',
     'boot-wait': 'Loading…',
     'lang-switch': 'Español', 'lang-switch-aria': 'Cambiar a español',
-    'snd-on': 'Sound on', 'snd-off': 'Sound off', 'snd-teacher': 'Sound off (teacher)',
-    'snd-on-aria': 'Sound on. Press to turn it off.', 'snd-off-aria': 'Sound off. Press to turn it on.',
-    'snd-teacher-aria': 'Sound off (teacher). Your teacher turned sound off on this device.',
     'dp-btn': 'Display', 'dp-title': 'Display', 'dp-note': 'Your choices last until you close this page.', 'dp-close': 'Close',
     'dp-accent': 'Color', 'dp-accent-teal': 'Teal', 'dp-accent-coral': 'Coral', 'dp-accent-violet': 'Violet', 'dp-accent-blue': 'Blue', 'dp-accent-green': 'Green',
     'dp-theme': 'Light or dark', 'dp-theme-device': 'Same as my device', 'dp-theme-light': 'Light', 'dp-theme-dark': 'Dark',
@@ -15043,6 +15038,8 @@ StepCheckBoot.add("strings.js", (function () {
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
     'how-3a': 'This is a prototype.', 'how-3b': 'It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.',
     'teacher-toggle': 'Teacher view (shows answers)',
+    'ft-summary': 'For teachers',
+    'how-ai-off': 'The AI coach is off right now, so the hints come from the checker’s own list.',
     'tree-tutor-toggle': 'Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)',
     'tree-review-toggle': 'Map review for teachers: show skill ids, practice problems and what the checker can do (English only)',
     'class-join': 'Join a class', 'class-code-label': 'Class code', 'class-join-btn': 'Join', 'class-cancel': 'Cancel',
@@ -16404,9 +16401,6 @@ StepCheckBoot.add("strings.js", (function () {
     'boot-load': 'La página no terminó de cargar. Vuelve a cargarla.',
     'boot-wait': 'Cargando…',
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
-    'snd-on': 'Sonido activado', 'snd-off': 'Sonido desactivado', 'snd-teacher': 'Sonido desactivado (maestro)',
-    'snd-on-aria': 'Sonido activado. Presiona para apagarlo.', 'snd-off-aria': 'Sonido desactivado. Presiona para encenderlo.',
-    'snd-teacher-aria': 'Sonido desactivado (maestro). Tu maestro apagó el sonido en este dispositivo.',
     'dp-btn': 'Pantalla', 'dp-title': 'Pantalla', 'dp-note': 'Tus opciones duran hasta que cierres esta página.', 'dp-close': 'Cerrar',
     'dp-accent': 'Color', 'dp-accent-teal': 'Verde azulado', 'dp-accent-coral': 'Coral', 'dp-accent-violet': 'Violeta', 'dp-accent-blue': 'Azul', 'dp-accent-green': 'Verde',
     'dp-theme': 'Claro u oscuro', 'dp-theme-device': 'Como mi dispositivo', 'dp-theme-light': 'Claro', 'dp-theme-dark': 'Oscuro',
@@ -16445,6 +16439,8 @@ StepCheckBoot.add("strings.js", (function () {
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
     'how-3a': 'Esto es un prototipo.', 'how-3b': 'Trabaja con ecuaciones y desigualdades de una variable, simplificar y factorizar, cuadráticas, sistemas de dos ecuaciones y problemas verbales. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
     'teacher-toggle': 'Vista del maestro (muestra las respuestas)',
+    'ft-summary': 'Para maestros',
+    'how-ai-off': 'El tutor de IA está apagado ahora, así que las pistas vienen de la lista propia del revisor.',
     'tree-tutor-toggle': 'Notas para el maestro: lo que falta, la ayuda que necesitó cada habilidad y abrir una habilidad para esta visita (solo en inglés)',
     'tree-review-toggle': 'Revisión del mapa para maestros: muestra los ids de las habilidades, los problemas de práctica y lo que el revisor puede comprobar (solo en inglés)',
     'class-join': 'Unirme a una clase', 'class-code-label': 'Código de la clase', 'class-join-btn': 'Unirme', 'class-cancel': 'Cancelar',
@@ -34555,8 +34551,7 @@ StepCheckBoot.add("app.js", (function () {
     return dt;
   }
   function sndInit() {
-    var b = $('sound-toggle');
-    if (!SNDM) { if (b) b.hidden = true; return; }
+    if (!SNDM) return;
     var S0 = LKC.sound || {};
     LOOK.player = SNDM.create({
       config: S0,
@@ -34575,24 +34570,9 @@ StepCheckBoot.add("app.js", (function () {
     };
     document.addEventListener('pointerdown', first, true);
     document.addEventListener('keydown', first, true);
-    if (b) b.addEventListener('click', function () {
-      if (LOOK.classOff) return;
-      LOOK.muted = !LOOK.muted;
-      LOOK.player.setMuted(LOOK.muted);
-      sndRender();
-    });
-    sndRender();
   }
   function sndRender() {
-    var b = $('sound-toggle');
-    if (!b || !SNDM) return;
-    var st = LOOK.classOff ? 'teacher' : LOOK.muted ? 'off' : 'on', ic = b.querySelector('.sound-btn__icon'), w = b.querySelector('.sound-btn__words');
-    if (b.getAttribute('data-sound') !== st && ic && IC) { var svg = IC.draw(st === 'on' ? 'speaker-on' : 'speaker-off', document); if (svg) clear(ic).appendChild(svg); }
-    b.setAttribute('data-sound', st);
-    if (w) w.textContent = t('snd-' + st);
-    b.setAttribute('aria-label', t('snd-' + st + '-aria'));
-    if (st === 'teacher') b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
-    dpSync();
+    if (SNDM) dpSync();
   }
   function sndClassOff(on) {
     LOOK.classOff = !!on;
@@ -36725,9 +36705,11 @@ StepCheckBoot.add("app.js", (function () {
 
   function renderAiPill() {
     var pill = $('ai-pill');
-    if (!AI.checked) { pill.dataset.state = 'pending'; pill.textContent = t('pill-pending'); return; }
+    if (!AI.checked) { pill.dataset.state = 'pending'; pill.textContent = t('pill-pending'); pill.hidden = false; if ($('how-ai')) $('how-ai').hidden = true; return; }
     pill.dataset.state = AI.usable() ? 'on' : 'off';
     pill.textContent = AI.usable() ? t('pill-on') : t('pill-off');
+    pill.hidden = !AI.usable();
+    if ($('how-ai')) $('how-ai').hidden = AI.usable();
   }
 
   var TE = window.StepCheckTreeExplorer, MAP = window.StepCheckSkillMap, PG = window.StepCheckProgress;
@@ -41317,7 +41299,11 @@ StepCheckBoot.add("app.js", (function () {
     return r.view ? r : null;
   }
   function initViews() {
-    if (!treeReady()) { $('view-tabs').hidden = true; return; }
+    if (!treeReady()) {
+      $('view-tabs').hidden = true;
+      ['tree-tutor', 'tree-review'].forEach(function (id) { if ($(id)) $(id).parentNode.hidden = true; });
+      return;
+    }
     progInit();
     ['practice', 'tree'].forEach(function (v) { $('view-tab-' + v).addEventListener('click', function () { showView(v); }); });
     $('view-tabs').addEventListener('keydown', function (e) {
@@ -41326,10 +41312,13 @@ StepCheckBoot.add("app.js", (function () {
       e.preventDefault();
       showView(next, true);
     });
-    $('tree-review').addEventListener('change', function () { tree.review = $('tree-review').checked; renderTree(); });
+    $('tree-review').addEventListener('change', function () {
+      tree.review = $('tree-review').checked;
+      if (tree.review && tree.view !== 'tree') showView('tree'); else renderTree();
+    });
     $('tree-tutor').addEventListener('change', function () {
       tree.tutor = $('tree-tutor').checked;
-      renderTree();
+      if (tree.tutor && tree.view !== 'tree') showView('tree'); else renderTree();
       var hd = tree.tutor && $('tree-tutor-title');
       if (hd) { hd.focus({ preventScroll: true }); hd.scrollIntoView({ block: 'start' }); }
     });
@@ -41425,11 +41414,15 @@ StepCheckBoot.add("app.js", (function () {
     });
     return { quest: quest, missions: missions };
   }
+  function treeEscapeRoot() {
+    var tab = $('view-tree'), foot = document.querySelector('.foot');
+    return { contains: function (n) { return !!n && (tab.contains(n) || (!!foot && foot.contains(n))); } };
+  }
   function treeMount() {
     if (tree.x || !treeReady()) return tree.x;
     var start = tree.start || null;
     tree.start = null;
-    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), escapeRoot: $('view-tree'), model: treeModel(), lang: lang, t: t, start: start,
+    tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), escapeRoot: treeEscapeRoot(), model: treeModel(), lang: lang, t: t, start: start,
       states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers,
       onShow: function () { if (tree.view !== 'tree') showView('tree', false, true); },
       onSelect: function (id) { tree.selected = id; },
@@ -41788,6 +41781,7 @@ StepCheckBoot.add("app.js", (function () {
     Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
     try { state.teacher = window.localStorage.getItem('stepcheck-teacher') === '1'; } catch (e) { state.teacher = false; }
     $('teacher-toggle').checked = state.teacher;
+    if (state.teacher && $('for-teachers')) $('for-teachers').open = true;
     $('teacher-toggle').addEventListener('change', function () {
       state.teacher = $('teacher-toggle').checked;
       try { window.localStorage.setItem('stepcheck-teacher', state.teacher ? '1' : '0'); } catch (e) {  }

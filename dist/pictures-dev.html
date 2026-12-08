@@ -514,6 +514,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .teacher-link { align-self: flex-start; color: var(--pen); font-weight: 700; text-underline-offset: .2em; }
 .teacher-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--pen); }
+.for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
+.for-teachers .teacher-toggle input { flex: none; }
 /* touch screens: every tap target is at least 44 px (rule 6). The topic pills, the math keys under the sheet, the
    language button, the quiet sheet buttons, the footer's summaries, the teacher-view switch and the row's delete button
    were 23 to 42 px tall; a mouse keeps the smaller look. */
@@ -1226,10 +1228,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .in-words__status { margin: .4rem 0 0; }
 .in-words__status:empty { display: none; }
 @media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }
-/* the tree's drawer is a bottom sheet below 1000 px: the whole tab gets room under it, so every part of the tab (the
-   climb, the rocket, the save code, the switches) can scroll up above the sheet */
+/* the tree's drawer is a bottom sheet below 1000 px: the page gets room under its footer, so every part of the tab (the
+   climb, the rocket, the save code) and the footer ("How it works", "For teachers") can scroll up above the sheet */
 @media (max-width: 999.98px) {
-  #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
+  .page:has(#view-tree:not([hidden]) .te-body.has-panel) > .foot { padding-bottom: 56vh; }
   .te-student .te-body.has-panel { padding-bottom: 0; }
   /* and a control reached by Tab after the drawer is scrolled to above the sheet, never under it */
   html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: 56vh; }
@@ -1628,11 +1630,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
    --dur-skill; src/look-config.js has the same numbers for the page); a redraw continues it (--cele-at, a negative
    delay). Under reduced motion and in forced colors nothing moves: a still badge and the same words. The sound button
    in the header is a quiet pill like the language button. */
-.sound-btn { display: inline-flex; align-items: center; gap: var(--space-2); }
-.sound-btn__icon { display: inline-grid; line-height: 0; }
-.sound-btn__icon svg { width: 1.15rem; height: 1.15rem; }
-.sound-btn[aria-disabled="true"] { color: var(--ink-2); cursor: default; border-style: dashed; }
-.sound-btn[aria-disabled="true"]:hover { background: transparent; border-color: var(--rule-strong); color: var(--ink-2); }
 .verdict .cele { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); color: var(--ink); font-weight: 600; }
 .cele__badge { flex: none; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--celebrate-soft); border: 1px solid transparent; line-height: 0; }
 .cele__badge svg { width: 1.35rem; height: 1.35rem; }
@@ -1672,8 +1669,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .cele *, .cele, .tree-note__done *, .row .mark, .rocket__part { animation: none !important; }
   .cele-spark { display: none !important; }
   .cele__badge, .cele__burst { border-color: CanvasText; }
-  .sound-btn { border-color: ButtonText; }
-  .sound-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
 }
 /* ---------------------------------------------------------------- the Display panel (friendly look, step 5)
    The header's Display button is a quiet outlined pill like the sound button (never filled). Its panel is a disclosure
@@ -15207,11 +15202,6 @@ html { scrollbar-gutter: stable; }
     'boot-load': 'The page did not finish loading. Please load it again.',
     'boot-wait': 'Loading…',
     'lang-switch': 'Español', 'lang-switch-aria': 'Cambiar a español',
-    // the header's sound button (friendly look, step 4): its words say the state, its name what a press does; the
-    // teacher's switch in the tutor view turns sound off for everyone on this device
-    'snd-on': 'Sound on', 'snd-off': 'Sound off', 'snd-teacher': 'Sound off (teacher)',
-    'snd-on-aria': 'Sound on. Press to turn it off.', 'snd-off-aria': 'Sound off. Press to turn it on.',
-    'snd-teacher-aria': 'Sound off (teacher). Your teacher turned sound off on this device.',
     // the header's Display button and its panel (friendly look, step 5): accent, light or dark, text size and sound, for
     // this visit only (nothing is stored)
     'dp-btn': 'Display', 'dp-title': 'Display', 'dp-note': 'Your choices last until you close this page.', 'dp-close': 'Close',
@@ -15256,6 +15246,8 @@ html { scrollbar-gutter: stable; }
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
     'how-3a': 'This is a prototype.', 'how-3b': 'It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.',
     'teacher-toggle': 'Teacher view (shows answers)',
+    'ft-summary': 'For teachers',
+    'how-ai-off': 'The AI coach is off right now, so the hints come from the checker’s own list.',
     'tree-tutor-toggle': 'Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)',
     'tree-review-toggle': 'Map review for teachers: show skill ids, practice problems and what the checker can do (English only)',
     'class-join': 'Join a class', 'class-code-label': 'Class code', 'class-join-btn': 'Join', 'class-cancel': 'Cancel',
@@ -16725,9 +16717,6 @@ html { scrollbar-gutter: stable; }
     'boot-load': 'La página no terminó de cargar. Vuelve a cargarla.',
     'boot-wait': 'Cargando…',
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
-    'snd-on': 'Sonido activado', 'snd-off': 'Sonido desactivado', 'snd-teacher': 'Sonido desactivado (maestro)',
-    'snd-on-aria': 'Sonido activado. Presiona para apagarlo.', 'snd-off-aria': 'Sonido desactivado. Presiona para encenderlo.',
-    'snd-teacher-aria': 'Sonido desactivado (maestro). Tu maestro apagó el sonido en este dispositivo.',
     'dp-btn': 'Pantalla', 'dp-title': 'Pantalla', 'dp-note': 'Tus opciones duran hasta que cierres esta página.', 'dp-close': 'Cerrar',
     'dp-accent': 'Color', 'dp-accent-teal': 'Verde azulado', 'dp-accent-coral': 'Coral', 'dp-accent-violet': 'Violeta', 'dp-accent-blue': 'Azul', 'dp-accent-green': 'Verde',
     'dp-theme': 'Claro u oscuro', 'dp-theme-device': 'Como mi dispositivo', 'dp-theme-light': 'Claro', 'dp-theme-dark': 'Oscuro',
@@ -16766,6 +16755,8 @@ html { scrollbar-gutter: stable; }
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
     'how-3a': 'Esto es un prototipo.', 'how-3b': 'Trabaja con ecuaciones y desigualdades de una variable, simplificar y factorizar, cuadráticas, sistemas de dos ecuaciones y problemas verbales. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
     'teacher-toggle': 'Vista del maestro (muestra las respuestas)',
+    'ft-summary': 'Para maestros',
+    'how-ai-off': 'El tutor de IA está apagado ahora, así que las pistas vienen de la lista propia del revisor.',
     'tree-tutor-toggle': 'Notas para el maestro: lo que falta, la ayuda que necesitó cada habilidad y abrir una habilidad para esta visita (solo en inglés)',
     'tree-review-toggle': 'Revisión del mapa para maestros: muestra los ids de las habilidades, los problemas de práctica y lo que el revisor puede comprobar (solo en inglés)',
     'class-join': 'Unirme a una clase', 'class-code-label': 'Código de la clase', 'class-join-btn': 'Unirme', 'class-cancel': 'Cancelar',
