@@ -2320,6 +2320,13 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     // The values below are setting D of the step N report: of the settings A to E it meets the most bars
     // (scripts/quick-checkup-sim.js prints every setting's table; test/diagnostic.js checks the bars).
     // The minutes shown: maxQuestions × secondsEach + maxCards × secondsPerCard.
+    // `start` (the owner's decision 7, December 2026): where Start here goes when the skill the student missed (or rated
+    // "Not sure" / "New to me") is locked. rule 'near': the nearest skill under it on the map (the fewest prerequisite
+    // links) that is not done and is open, one no done skill sits over first, then (`sameBranch`) one in the branch of
+    // the skill missed; so a miss on an inequality starts on two-step equations, not on plotting points in Ground work,
+    // when two-step equations are open and not done. rule 'low' brings back the older rule (the lowest open skill on the
+    // route under it). What is asked and credited is the same either way (START=low node scripts/quick-checkup-sim.js
+    // prints the older rule's tables). The done screen names the skill a moved starting point leads to (`qc-why-under`).
     // region: the region check (a quiet offer in a region's header, or "Check this region" in the node panel): the same
     // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `spine` and `entry`
     // override quick.spine and quick.entry for a region check.
@@ -2343,7 +2350,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
           functions: 'func-evaluate', number: 'num-mult-div-radicals', systems: 'sys-number-of-solutions', exponential: 'exp-graph', sequences: 'seq-geom-term',
           quadratics: 'quad-factor-solve', statistics: 'stat-five-number-iqr' },
         perBranch: { foundations: 2, 'linear-equations': 2, expressions: 1, 'linear-functions': 1, functions: 1 },
-        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3
+        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3,
+        start: { rule: 'near', sameBranch: true }
       },
       // the Equations region check walks the equation-solving chain (distributing, then fractions and decimals), so those
       // skills are reachable from a check even though the quick start's Equations chain is the inequalities one

@@ -15255,6 +15255,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-start-here': 'Your starting point: {skill}',
     'qc-why-answers': 'We picked it from your answers today, so it fits where you are now.',
     'qc-why-path': 'It is the next skill on your path.',
+    'qc-why-under': 'You need it for “{skill}”, so you start here.',
     'qc-others': 'Other starting points',
     'qc-tag': 'Your starting point', 'qc-tag-aria': 'A good place to start.',
     'qc-node-checked': 'Checked once in the check-up.',
@@ -16677,6 +16678,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-start-here': 'Tu punto de partida: {skill}',
     'qc-why-answers': 'La elegimos con tus respuestas de hoy, así que es un buen lugar para ti ahora.',
     'qc-why-path': 'Es la siguiente habilidad de tu camino.',
+    'qc-why-under': 'La necesitas para «{skill}», así que empiezas aquí.',
     'qc-others': 'Otros puntos de partida',
     'qc-tag': 'Tu punto de partida', 'qc-tag-aria': 'Un buen lugar para empezar.',
     'qc-node-checked': 'Vista una vez en el chequeo rápido.',
@@ -18468,7 +18470,8 @@ StepCheckBoot.add("tree-config.js", (function () {
           functions: 'func-evaluate', number: 'num-mult-div-radicals', systems: 'sys-number-of-solutions', exponential: 'exp-graph', sequences: 'seq-geom-term',
           quadratics: 'quad-factor-solve', statistics: 'stat-five-number-iqr' },
         perBranch: { foundations: 2, 'linear-equations': 2, expressions: 1, 'linear-functions': 1, functions: 1 },
-        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3
+        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3,
+        start: { rule: 'near', sameBranch: true }
       },
       region: { maxQuestions: 4, maxCards: 5, spine: { 'linear-equations': ['lin-two-step', 'lin-combine-first', 'lin-distribute', 'lin-fractions-decimals'] },
         entry: { functions: 'func-increase-decrease', 'linear-equations': 'lin-distribute' } } },
@@ -19214,7 +19217,8 @@ StepCheckBoot.add("diagnostic.js", (function () {
     var L = quickLimits(region, opts);
     return { P: P, cat: cat, region: region, order: order, chains: chains, entry: entry, perBranch: per, items: items, gdepth: gdepth,
       branchOrder: branchOrder, maxQuestions: L.maxQuestions, maxCards: L.maxCards,
-      secondsEach: L.secondsEach, secondsPerCard: L.secondsPerCard, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere };
+      secondsEach: L.secondsEach, secondsPerCard: L.secondsPerCard, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere,
+      start: merge({ rule: 'low', sameBranch: true }, Qc.start || {}) };
   }
   function quickLimits(region, opts) {
     var R = merge(CONFIG.diagnostic, (opts && opts.config) || {}), Qc = R.quick || {}, Rg = R.region || {};
@@ -19480,6 +19484,23 @@ StepCheckBoot.add("diagnostic.js", (function () {
     return list.sort(function (a, b) { return Q.gdepth[a] - Q.gdepth[b] || qUnit(Q, a) - qUnit(Q, b) || (a < b ? -1 : 1); });
   }
   function qUnit(Q, id) { var u = Q.cat.byId[id] && Q.cat.byId[id].unit, i = Q.branchOrder.indexOf(u); return i < 0 ? Q.branchOrder.length : i; }
+  function qNearest(Q, from, skip, isDone, open, covered) {
+    var dist = {}, queue = [from], fits = [], y, c, m;
+    dist[from] = 0;
+    while (queue.length) {
+      y = queue.shift(); c = Q.cat.byId[y];
+      for (m = 0; c && m < c.prerequisites.length; m++) if (!own(dist, c.prerequisites[m])) { dist[c.prerequisites[m]] = dist[y] + 1; queue.push(c.prerequisites[m]); }
+    }
+    for (y in dist) if (own(dist, y) && y !== from && y !== skip && !isDone(y) && Q.cat.byId[y] && Q.cat.byId[y].canFinish && open(y)) fits.push(y);
+    if (!fits.length) return null;
+    var unit = Q.cat.byId[from] && Q.cat.byId[from].unit, same = Q.start.sameBranch !== false;
+    fits.sort(function (a, b) {
+      return (covered(a) ? 1 : 0) - (covered(b) ? 1 : 0) ||
+        (same ? (Q.cat.byId[a].unit === unit ? 0 : 1) - (Q.cat.byId[b].unit === unit ? 0 : 1) : 0) ||
+        dist[a] - dist[b] || Q.gdepth[a] - Q.gdepth[b] || qUnit(Q, a) - qUnit(Q, b) || (a < b ? -1 : 1);
+    });
+    return fits[0];
+  }
   function quickResult(Q, st, opts) {
     var P = Q.P, known = {}, notYet = [], id, i;
     for (id in st.decided) {
@@ -19504,9 +19525,13 @@ StepCheckBoot.add("diagnostic.js", (function () {
       var dn = qDescend(Q, st, x, isDone), at = dn.at;
       if (!dn.open && start.some(function (s0) { return has(P.all[at] || [], s0.id) || has(P.all[x] || [], s0.id); })) return;
       if (!dn.open) {
-        var r = route(at).filter(function (y) { return y !== x && !isDone(y) && Q.cat.byId[y] && Q.cat.byId[y].canFinish; });
-        var fits = r.filter(open), clear = fits.filter(function (y) { return !covered(y); });
-        at = clear[0] || fits[0] || r[0] || at;
+        var near = Q.start.rule === 'near' ? qNearest(Q, at, x, isDone, open, covered) : null;
+        if (near) at = near;
+        else {
+          var r = route(at).filter(function (y) { return y !== x && !isDone(y) && Q.cat.byId[y] && Q.cat.byId[y].canFinish; });
+          var fits = r.filter(open), clear = fits.filter(function (y) { return !covered(y); });
+          at = clear[0] || fits[0] || r[0] || at;
+        }
       }
       if (!start.some(function (s) { return s.id === at; })) start.push({ id: at, reason: why, branch: b, from: x });
     });
@@ -37708,7 +37733,10 @@ StepCheckBoot.add("app.js", (function () {
     var acts = h('div', { class: 'qc-done-acts' });
     var first = shown[0] ? shown[0].id : (gameReady() ? gamePath() : tree.cat.ids).filter(function (id) { var st = nodeStatus(id); return st === 'open' || st === 'working'; })[0];
     var ssGoal = ssPrimaryNow() === 'session' ? ssTarget() : null;
-    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', text: t(qcStartHere().some(function (s0) { return s0.id === (ssGoal || first); }) ? 'qc-why-answers' : 'qc-why-path') }) : null;
+    var sp0 = qcStartHere().filter(function (s0) { return s0.id === (ssGoal || first); })[0];
+    var up0 = sp0 && sp0.from && sp0.from !== sp0.id && tree.cat.byId[sp0.from] && !qcIsDone(sp0.from) ? sp0.from : null;
+    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', 'data-from': up0 || null,
+      text: up0 ? t('qc-why-under', { skill: skillName(up0) }) : t(sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
     if (ssGoal) {
       el.appendChild(h('p', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssGoal }, iconAs('pin', 'qc-start-point__icon'), t('qc-start-here', { skill: skillName(ssGoal) })));
       el.appendChild(why);
