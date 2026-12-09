@@ -8523,12 +8523,23 @@ async function fixes2026Words(browser) {
     const { page, ctx, errors } = await newPage(browser, Object.assign({ viewport: { width: 320, height: 640 } }, en ? {} : { query: '?lang=es' }));
     await page.click('#tab-custom');
     await page.waitForSelector('#custom-problem');
+    // Two measures, and both must agree. (1) The text's width against the room inside the box: the border box less its
+    // borders and padding. Not clientWidth: on a text input, Chrome 158 gives clientWidth without the padding (228 px
+    // here) where Chrome 153 gave it with the padding (252 px), so taking the padding off clientWidth counted it twice.
+    // (2) The same words typed into the box must not scroll it (scrollWidth and clientWidth change together, so this
+    // holds on both); the box is emptied again with no input event, so the page never hears of it.
     const m = await page.$eval('#custom-problem', (el) => {
       const cs = getComputedStyle(el), c = document.createElement('canvas').getContext('2d');
       c.font = cs.font;
-      return { ph: el.placeholder, textW: Math.ceil(c.measureText(el.placeholder).width), boxW: el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) };
+      const px = (v) => parseFloat(v) || 0;
+      const boxW = Math.floor(el.getBoundingClientRect().width - px(cs.borderLeftWidth) - px(cs.borderRightWidth) - px(cs.paddingLeft) - px(cs.paddingRight));
+      const was = el.value;
+      el.value = el.placeholder;
+      const scrollW = el.scrollWidth, clientW = el.clientWidth;
+      el.value = was;
+      return { ph: el.placeholder, textW: Math.ceil(c.measureText(el.placeholder).width), boxW, scrollW, clientW };
     });
-    ok('fix 1a-15 (' + lang + '): the own-problem placeholder "' + m.ph + '" fits the box at 320 px', m.textW <= m.boxW && m.ph.includes(en ? 'Solve 3x − 7 = 11' : 'Resuelve 3x − 7 = 11'), JSON.stringify(m));
+    ok('fix 1a-15 (' + lang + '): the own-problem placeholder "' + m.ph + '" fits the box at 320 px', m.textW <= m.boxW && m.scrollW <= m.clientW && m.ph.includes(en ? 'Solve 3x − 7 = 11' : 'Resuelve 3x − 7 = 11'), JSON.stringify(m));
     ok('fix 1a-15 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
