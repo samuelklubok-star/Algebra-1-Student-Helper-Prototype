@@ -18505,6 +18505,11 @@ html { scrollbar-gutter: stable; }
       'done-data': 'Your answer checks out, and every line matches the data.',
       'dp-later-box': 'The box plot shows up here once your answer checks out. For now, here is a dot plot of the data.',
       'dp-later-histogram': 'The histogram shows up here once your answer checks out. For now, here is a dot plot of the data.',
+      // a plot that would show the value asked and has nothing to stand in for it (the December 2026 review, items 9 and 10)
+      'dp-wait-dot': 'The dot plot shows up here once your answer checks out.',
+      'dp-wait-histogram': 'The histogram shows up here once your answer checks out.',
+      'dp-wait-box': 'The box plot shows up here once your answer checks out.',
+      'dp-wait-scatter': 'The scatter plot shows up here once your answer checks out.',
       'vz-cap-dot': 'Dot plot of the data', 'vz-cap-histogram': 'Histogram of the data', 'vz-cap-box': 'Box plot of the data', 'vz-cap-scatter': 'Scatter plot of the points',
       'vz-hist': 'A histogram of {n} values in {k} intervals.', 'vz-hist-bar': 'From {a} to {b}: {c} values.',
       'vz-box': 'A box plot: the whiskers reach the smallest and largest values, and the box goes from Q1 to Q3 with a line at the median.',
@@ -18526,6 +18531,10 @@ html { scrollbar-gutter: stable; }
       'done-data': 'Tu respuesta está bien, y cada línea coincide con los datos.',
       'dp-later-box': 'El diagrama de caja aparece aquí cuando tu respuesta esté bien. Por ahora, aquí tienes un diagrama de puntos de los datos.',
       'dp-later-histogram': 'El histograma aparece aquí cuando tu respuesta esté bien. Por ahora, aquí tienes un diagrama de puntos de los datos.',
+      'dp-wait-dot': 'El diagrama de puntos aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-histogram': 'El histograma aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-box': 'El diagrama de caja aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-scatter': 'El diagrama de dispersión aparece aquí cuando tu respuesta esté bien.',
       'vz-cap-dot': 'Diagrama de puntos de los datos', 'vz-cap-histogram': 'Histograma de los datos', 'vz-cap-box': 'Diagrama de caja de los datos', 'vz-cap-scatter': 'Diagrama de dispersión de los puntos',
       'vz-hist': 'Un histograma de {n} valores en {k} intervalos.', 'vz-hist-bar': 'De {a} a {b}: {c} valores.',
       'vz-box': 'Un diagrama de caja: los bigotes llegan al valor más pequeño y al más grande, y la caja va de Q1 a Q3 con una línea en la mediana.',
@@ -19034,6 +19043,21 @@ html { scrollbar-gutter: stable; }
       // intervals, its plot height and most count ticks; the box plot's box height and most ticks; the scatter plot's
       // most points, its plot height and most ticks per axis
       dataPlots: { maxValues: 40, histogram: { maxBins: 10, height: 120, maxTicks: 6 }, box: { height: 34, maxTicks: 12 }, scatter: { maxPoints: 30, height: 170, maxTicks: 8 } },
+      // a picture of a data problem's own data that would show the value asked waits until the math engine finds the
+      // work complete (rule 2; the owner's decision on the December 2026 review's items 9 and 10). By plot, the asks
+      // (StepCheck's P.data.asks) it would show: a dot plot lays the data out in order, so the middle dot, the ends, the
+      // quartiles, the tallest stack and the dots past a number can be read off it (the mean and the standard deviation
+      // still have to be worked out, so it shows for those); a histogram's bars are the counts; a box plot's box and
+      // whiskers are the five numbers; a scatter plot's points lean the way r and the association go. The dot plot
+      // pictures of "What's next?" and the coach box (dataPlot) follow `dot`, the table and grid of points (tableGraph)
+      // follow `scatter`. A plot that waits says so under the problem (dp-wait- keys); a box plot or histogram that waits
+      // gets the dot plot in its place only when the dot plot itself shows for that ask.
+      dataWaits: {
+        dot: ['median', 'q1', 'q3', 'iqr', 'min', 'max', 'range', 'mode', 'count'],
+        histogram: ['count'],
+        box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'],
+        scatter: ['r', 'association']
+      },
       // Algebra 1 plan, item 1: the pictures for a named slip instead of its home skill's (src/app.js vzAttach), by
       // mistake id; [] means no picture. inverse-inside-side (a term taken away inside one side): its home skill
       // lin-combine-first maps to the balance, whose "both pans" caption would push the very confusion, and termGroups

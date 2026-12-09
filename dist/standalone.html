@@ -18146,6 +18146,10 @@ StepCheckBoot.add("strings.js", (function () {
       'done-data': 'Your answer checks out, and every line matches the data.',
       'dp-later-box': 'The box plot shows up here once your answer checks out. For now, here is a dot plot of the data.',
       'dp-later-histogram': 'The histogram shows up here once your answer checks out. For now, here is a dot plot of the data.',
+      'dp-wait-dot': 'The dot plot shows up here once your answer checks out.',
+      'dp-wait-histogram': 'The histogram shows up here once your answer checks out.',
+      'dp-wait-box': 'The box plot shows up here once your answer checks out.',
+      'dp-wait-scatter': 'The scatter plot shows up here once your answer checks out.',
       'vz-cap-dot': 'Dot plot of the data', 'vz-cap-histogram': 'Histogram of the data', 'vz-cap-box': 'Box plot of the data', 'vz-cap-scatter': 'Scatter plot of the points',
       'vz-hist': 'A histogram of {n} values in {k} intervals.', 'vz-hist-bar': 'From {a} to {b}: {c} values.',
       'vz-box': 'A box plot: the whiskers reach the smallest and largest values, and the box goes from Q1 to Q3 with a line at the median.',
@@ -18166,6 +18170,10 @@ StepCheckBoot.add("strings.js", (function () {
       'done-data': 'Tu respuesta está bien, y cada línea coincide con los datos.',
       'dp-later-box': 'El diagrama de caja aparece aquí cuando tu respuesta esté bien. Por ahora, aquí tienes un diagrama de puntos de los datos.',
       'dp-later-histogram': 'El histograma aparece aquí cuando tu respuesta esté bien. Por ahora, aquí tienes un diagrama de puntos de los datos.',
+      'dp-wait-dot': 'El diagrama de puntos aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-histogram': 'El histograma aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-box': 'El diagrama de caja aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-scatter': 'El diagrama de dispersión aparece aquí cuando tu respuesta esté bien.',
       'vz-cap-dot': 'Diagrama de puntos de los datos', 'vz-cap-histogram': 'Histograma de los datos', 'vz-cap-box': 'Diagrama de caja de los datos', 'vz-cap-scatter': 'Diagrama de dispersión de los puntos',
       'vz-hist': 'Un histograma de {n} valores en {k} intervalos.', 'vz-hist-bar': 'De {a} a {b}: {c} valores.',
       'vz-box': 'Un diagrama de caja: los bigotes llegan al valor más pequeño y al más grande, y la caja va de Q1 a Q3 con una línea en la mediana.',
@@ -24770,6 +24778,12 @@ StepCheckBoot.add("pictures-config.js", (function () {
       percentBar: { maxTimes: 3 },
       numberCards: { maxCards: 12 },
       dataPlots: { maxValues: 40, histogram: { maxBins: 10, height: 120, maxTicks: 6 }, box: { height: 34, maxTicks: 12 }, scatter: { maxPoints: 30, height: 170, maxTicks: 8 } },
+      dataWaits: {
+        dot: ['median', 'q1', 'q3', 'iqr', 'min', 'max', 'range', 'mode', 'count'],
+        histogram: ['count'],
+        box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'],
+        scatter: ['r', 'association']
+      },
       byMistake: { 'inverse-inside-side': ['contrast'], 'zero-product': [], 'forgot-plus-minus': [], 'inequality-flip': [] },
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16,
         examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } },
@@ -25956,7 +25970,9 @@ StepCheckBoot.add("visuals.js", (function () {
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16, examples: {} },
       plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 },
       twoTables: { rows: 3 }, timesChain: { maxSteps: 4, steps: 3 }, fractionStrips: { maxParts: 12 }, percentBar: { maxTimes: 3 }, numberCards: { maxCards: 12 },
-      found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 }
+      found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 },
+      dataWaits: { dot: ['median', 'q1', 'q3', 'iqr', 'min', 'max', 'range', 'mode', 'count'], histogram: ['count'],
+        box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'], scatter: ['r', 'association'] }
     },
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
@@ -26546,7 +26562,12 @@ StepCheckBoot.add("visuals.js", (function () {
   }
 
 
-  var DATA_SHOWS = { histogram: ['count'], box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'] };
+  function dataWaits(Pd, plot, cfg) {
+    if (!Pd || !Pd.ok || Pd.kind !== 'data' || !Pd.data || !isArray(Pd.data.asks)) return false;
+    var list = (cfg.visuals.dataWaits || {})[plot] || [];
+    return Pd.data.asks.some(function (a) { return list.indexOf(a) >= 0; });
+  }
+  var MODEL_PLOT = { dataPlot: 'dot', tableGraph: 'scatter' };
   function niceStep(span, most) {
     var steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
     for (var i = 0; i < steps.length; i++) if (span / steps[i] <= most) return steps[i];
@@ -26632,7 +26653,12 @@ StepCheckBoot.add("visuals.js", (function () {
     var D = Pd.data, cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.dataPlots;
     if (W < cfg.minWidth) return refuse(D.plot, 'too-narrow');
     if (!C || (D.values || D.pairs || []).length > C.maxValues) return refuse(D.plot, 'too-many');
-    var waits = (DATA_SHOWS[D.plot] || []).some(function (a) { return D.asks.indexOf(a) >= 0; }) && !opts.done, sc;
+    var waits = !opts.done && dataWaits(Pd, D.plot, cfg), sc;
+    if (waits && (D.plot === 'dot' || D.plot === 'scatter' || dataWaits(Pd, 'dot', cfg))) {
+      sc = refuse(D.plot, 'waits');
+      sc.later = sc.plot = D.plot;
+      return sc;
+    }
     if (D.plot === 'scatter') sc = scatterScene(D, W, C);
     else if (D.plot === 'dot' || waits) {
       sc = dataPlot({ model: 'dataPlot', line: (D.values || []).join(', ') }, opts);
@@ -27660,6 +27686,8 @@ StepCheckBoot.add("visuals.js", (function () {
   function scene(vis, opts) {
     if (!vis || typeof vis.line !== 'string' || !SCENES[vis.model]) return refuse(vis && vis.model, 'shape');
     if (vis.problem && vis.problem.kind === 'graph') return refuse(vis.model, 'shape');
+    var o = opts || {}, plot = MODEL_PLOT[vis.model];
+    if (plot && !o.done && !o.example && (dataWaits(vis.problem, plot, configOf(o)) || dataWaits(o.asks, plot, configOf(o)) || dataWaits(o.problem, plot, configOf(o)))) return refuse(vis.model, 'waits');
     try { return SCENES[vis.model](vis, opts || {}); } catch (e) { return refuse(vis.model, 'shape'); }
   }
   function texts(sc, say) {
@@ -34219,7 +34247,7 @@ StepCheckBoot.add("app.js", (function () {
         }
         for (var mi = 0; mi < models.length && !svg; mi++) {
           if (V.models.indexOf(models[mi]) >= 0) {
-            var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: PC && PC.width });
+            var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: PC && PC.width, example: true });
             if (sc.ok && safe(sc)) svg = V.draw(sc, document, t);
           } else if (P && typeof P[models[mi]] === 'function') {
             var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: PC && PC.width }) : null;
@@ -40139,10 +40167,16 @@ StepCheckBoot.add("app.js", (function () {
       var room = Math.floor(Math.min(picRoom((el.parentNode && el.parentNode.clientWidth) || PC.width), PC.dataPlot.maxWidth)) - 4;
       try { sc = V.dataScene(P, { width: Math.max(room, PC.dataPlot.minWidth), done: done }); } catch (e2) { sc = null; }
     }
-    var key = sc && sc.ok ? [lang, P.raw, sc.model, sc.later || '', sc.width].join('|') : '';
+    var wait = sc && !sc.ok && sc.reason === 'waits' && sc.plot ? sc.plot : '';
+    var key = sc && sc.ok ? [lang, P.raw, sc.model, sc.later || '', sc.width].join('|') : wait ? [lang, P.raw, 'wait', wait].join('|') : '';
     if (el.getAttribute('data-key') === key) return;
     el.setAttribute('data-key', key);
     clear(el);
+    if (wait) {
+      el.appendChild(h('p', { class: 'field-note data-plot__wait', 'data-plot': wait, 'data-wait': wait, text: t('dp-wait-' + wait) }));
+      el.hidden = false;
+      return;
+    }
     var svg = null;
     if (sc && sc.ok && (done || vzSafe(sc, P))) { try { svg = V.draw(sc, document, t); } catch (e3) { svg = null; } }
     if (!svg) { el.hidden = true; return; }
