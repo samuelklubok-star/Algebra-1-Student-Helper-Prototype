@@ -593,6 +593,24 @@
     if (fns.start && M.skills[fns.start]) here = fns.start;
     return { status: status, view: view, next: next, here: here || next, hereUnit: (here || next) ? M.skills[here || next].unit : null, counts: counts };
   }
+  // What a skill's progress record still needs once its count on your own is met (the review of December 2026,
+  // proposal 1.1): a "3 of 3" card names what is left, so it never reads as finished, or as work that didn't count.
+  // From src/progress.js view(): 'explain' (one step explained), 'varied' (a solve a new way), 'spaced' (a solve later in
+  // this visit), in that order; [] while the count is short or nothing else is missing. Ids only; the done rule is
+  // progress.js's and does not change here.
+  function leftToDo(v) {
+    var out = [];
+    if (!v || !(v.clean >= v.need) || v.status === 'done' || v.status === 'refresh') return out;
+    if (v.needExplanation && !v.explained) out.push('explain');
+    if ((v.varied || 0) < (v.needVaried || 0)) out.push('varied');
+    if ((v.spaced || 0) < (v.needSpaced || 0)) out.push('spaced');
+    return out;
+  }
+  // Whether the student has worked on a skill this visit (a check, a solve, help, a flagged line or a step explained):
+  // a locked skill with work says the work is kept (proposal 1.1). From src/progress.js view().
+  function startedOn(v) {
+    return !!(v && (v.clean > 0 || v.attempts > 0 || v.helped > 0 || v.flagged > 0 || v.explained));
+  }
   // A region as a student sees it: its rows bottom up with the coming-soon skills left out unless the switch is on, and
   // how many were left out. A coming-soon skill never blocks the skills after it (src/progress.js), so hiding it hides
   // nothing a student needs.
@@ -660,7 +678,7 @@
   }
 
   var API = { model: model, ancestors: ancestors, descendants: descendants, route: route, light: light, filter: filter, search: search, searchProblems: searchProblems,
-    miniMap: miniMap, studentStates: studentStates, realStates: realStates, studentRegion: studentRegion, pageData: pageData, notesText: notesText, parseHash: parseHash,
+    miniMap: miniMap, studentStates: studentStates, realStates: realStates, leftToDo: leftToDo, startedOn: startedOn, studentRegion: studentRegion, pageData: pageData, notesText: notesText, parseHash: parseHash,
     practiceWords: practiceWords, config: CONFIG };
   // ------------------------------------------------------------------ the page (the only DOM code)
   // mount(doc, data, opts): builds the explorer into #te-root. opts.config merges into src/tree-explorer-config.js.
@@ -668,7 +686,7 @@
   // the mode and the filters live in this closure until the page is closed.
   // Student mode (opts.mode 'student', the student page's tree tab, src/app.js):
   //   opts.root      the element to build into (default #te-root)
-  //   opts.escapeRoot  the part of the page where Escape closes the drawer (default opts.root)
+  //   opts.escapeRoot  the part of the page where Escape closes the drawer (default opts.root; an element or anything with contains(node))
   //   opts.model     a model already built (src/app.js shares one with the "What you just practiced" mini-map)
   //   opts.t(k, v)   the student's words (src/strings.js), English or Spanish; the explorer adds none of its own
   //   opts.states()  realStates() for the visit's record, read again at every redraw
@@ -765,6 +783,10 @@
     function hiddenSoon(id) {
       if (student) { var S0 = students(); return !st.showSoon && !!S0 && S0.status[id] === 'soon'; }
       return st.student && !st.showSoon && !M.skills[id].canFinish;
+    }
+    // a touch screen with no mouse (a phone or tablet): the region's help says "Tap", not arrow keys and Tab (4.11)
+    function touchScreen() {
+      try { return !!(win.matchMedia && win.matchMedia('(hover: none) and (pointer: coarse)').matches); } catch (e) { return false; }
     }
     function markers() { return (student && opts.markers ? opts.markers() : null) || { quest: [], missions: {} }; }
     // a small rocket drawn in code: the student's rocket on the world map (src/app.js draws the big one)
@@ -1062,12 +1084,21 @@
       var node = h('div', { 'class': cls, 'data-id': id, style: regionStyle(k.unit) });
       var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [student && sb.svg ? lineIcon(sb.svg, sb.icon, 'te-skill__icon') : h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), ' ' + sb.words])];
       var label = nameOf(id) + '. ' + sb.words + '.';
-      if (S && sb.code === 'working') {
+      // the count on a working card; on the student's page also on an open card whose count is met but which is not
+      // done yet (no flag or help made it "working"), so its "+ …" line below has its count (proposal 1.1)
+      if (S && (sb.code === 'working' || student && sb.code === 'open' && leftToDo(S.view[id]).length)) {
         var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = student ? W('tx-own', { n: Math.min(v.clean, v.need), need: v.need }) : v.clean + ' of ' + v.need + ' on your own';
         // the student's dots are drawn (filled for each one done on her own, a ring for each to go); the audit page keeps ● ○
         for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': (student ? 'te-dot' : '') + (d < v.clean ? (student ? ' ' : '') + 'is-on' : ''), text: student ? null : d < v.clean ? '●' : '○' }));
         bits.push(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
         label += ' ' + mine + '.';
+        // the count is met but the skill is not done: name what is left (proposal 1.1), so "3 of 3" never reads as finished
+        var left = student ? leftToDo(v) : [];
+        if (left.length) {
+          var leftWords = left.map(function (k) { return W('tx-left-' + k); });
+          bits.push(h('span', { 'class': 'te-skill__left', 'data-left': left.join(' ') }, [leftWords.map(function (w) { return '+ ' + w; }).join(' · ')]));
+          label += ' ' + W('tx-left-aria', { list: leftWords.join(', ') });
+        }
       }
       if (isNext) { var nx = student ? W('hud-next').replace(/[:：]\s*$/, '') : 'Recommended next'; bits.push(student ? h('span', { 'class': 'te-tag te-tag--next' }, [lineIcon('star', '★'), nx]) : h('span', { 'class': 'te-tag te-tag--next', text: '★ ' + nx })); label += ' ' + nx + '.'; }
       if (!S && k.engine === 'partial') bits.push(h('span', { 'class': 'te-tag te-tag--quiet', text: 'engine: partial' }));
@@ -1089,9 +1120,16 @@
         var ul = h('ul', { 'class': 'te-chips', 'aria-label': student ? W('tx-chips-aria') : 'Needs from other branches' });
         k.chips.forEach(function (c) {
           var lit = L && L.roles[c.needs];
-          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit), tabindex: student ? -1 : null,
-            'aria-label': student ? W('tx-chip-aria', { skill: nameOf(c.needs), region: M.regions[c.unit].name }) : 'Needs: ' + M.skills[c.needs].name + ', in ' + M.regions[c.unit].name + (lit ? ' (lit)' : '') + '. Go there.',
-            on: { click: function () { st.opener = 'skill-' + c.needs; go('#skill-' + c.needs); } } }, [icon(c.unit, 'te-icon--sm'), h('span', { text: student ? W('tx-needs') + ' ' : 'Needs: ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])])]));
+          // the student's card says what it needs from another region in plain text (review 4.9): no tab stop of its own;
+          // the drawer's "Needs first" list still goes there
+          if (student) {
+            ul.appendChild(h('li', { 'class': 'te-chip te-chip--text' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit) },
+              [icon(c.unit, 'te-icon--sm'), h('span', { text: W('tx-needs') + ' ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])]));
+            return;
+          }
+          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit),
+            'aria-label': 'Needs: ' + M.skills[c.needs].name + ', in ' + M.regions[c.unit].name + (lit ? ' (lit)' : '') + '. Go there.',
+            on: { click: function () { st.opener = 'skill-' + c.needs; go('#skill-' + c.needs); } } }, [icon(c.unit, 'te-icon--sm'), h('span', { text: 'Needs: ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])])]));
         });
         node.appendChild(ul);
       }
@@ -1115,7 +1153,7 @@
       var hidden = R.skills.filter(hiddenSoon).length;
       sec.appendChild(h('div', { 'class': 'te-view__head' }, [
         h(student ? 'h3' : 'h2', { id: 'te-branch-title', 'class': 'step-title te-branch__title' }, [icon(u), regionName(u)]),
-        student ? h('p', { 'class': 'te-note', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W('tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') }) :
+        student ? h('p', { 'class': 'te-note', 'data-help': touchScreen() ? 'touch' : 'keys', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W(touchScreen() ? 'tx-climb-help-touch' : 'tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') }) :
         h('p', { 'class': 'te-note', text: plural(R.skills.length, 'skill') + ' in ' + plural(R.rows.length, 'row') + ', climbing from the bottom up. Lines join skills in this branch; a chip names a skill it needs from another branch (tap it to go there). Arrow keys move between skills.' + (hidden ? ' ' + plural(hidden, 'coming-soon skill') + ' hidden.' : '') })
       ]));
       // step N: the page's quiet line in the region's header (the region check's offer), never a pop-up
@@ -1127,6 +1165,7 @@
       climb.appendChild(lines);
       var rows = h('div', { 'class': 'te-rows' });
       var ms = student ? (markers().missions || {})[u] : null;
+      if (ms && ms.near === false) ms = null;   // the feel review, 4.11: a locked mission shows only once it is within reach
       if (ms) {
         rows.appendChild(h('div', { 'class': 'te-boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon('rocket', '♛', 'te-boss__crown'),
           h('span', { 'class': 'te-boss__words' }, [h('strong', { text: W('tx-mission-top') }), ' ' + ms.words]),
@@ -1174,14 +1213,13 @@
       });
     }
     // student mode: a climb is one Tab stop (a roving tabindex): only one skill has tabindex 0, the one last focused or
-    // picked; the arrow keys (climbKeys) move between the skills, and Tab from that skill goes on to its own chips (the
-    // other skills' chips wait until their skill is focused), then out of the climb
+    // picked; the arrow keys (climbKeys) move between the skills, and Tab from that skill goes out of the climb (its
+    // "Needs" chips are plain text since review 4.9)
     function rove(id) {
       var climb = els.view.querySelector('.te-climb');
       if (!climb || !id) return;
       st.rove = id;
       Array.prototype.forEach.call(climb.querySelectorAll('.te-skill'), function (b) { b.tabIndex = b.getAttribute('data-id') === id ? 0 : -1; });
-      Array.prototype.forEach.call(climb.querySelectorAll('.te-chip'), function (c) { var n = c.closest ? c.closest('.te-node') : null; c.tabIndex = n && n.getAttribute('data-id') === id ? 0 : -1; });
     }
     // arrow keys in the climb: left and right along a row, up and down to the nearest skill in the row above or below
     function climbKeys(e) {
@@ -1237,17 +1275,23 @@
     }
     // student mode: the drawer holds the page's own panel for the skill (#tree-details, filled by opts.details), then
     // "Set as goal" and the goal's route
+    // The page's panel may take the Close button into its own title bar (opts.details(el, id, { close }): the skill's
+    // name, its status and its one main button, review 4.10); when it does not, the bar names the region as before.
     function studentPanel() {
       var id = st.skill;
-      els.panel.appendChild(h('div', { 'class': 'te-panel__top' }, [h('span', { 'class': 'te-panel__where', style: regionStyle(M.skills[id].unit) }, [icon(M.skills[id].unit, 'te-icon--sm'), regionName(M.skills[id].unit)]),
-        h('button', { type: 'button', 'class': 'btn btn--quiet te-panel__close', 'data-key': 'panel-close', 'aria-label': W('tx-close-aria'), on: { click: closePanel } }, [lineIcon('close', '✕'), W('tx-close')])]));
+      var closeBtn = h('button', { type: 'button', 'class': 'btn btn--quiet te-panel__close', 'data-key': 'panel-close', 'aria-label': W('tx-close-aria'), on: { click: closePanel } }, [lineIcon('close', '✕'), W('tx-close')]);
       var body = h('div', { 'class': 'te-panel__body' });
       els.panel.appendChild(body);
       var det = h('div', { 'class': 'tree-details', id: 'tree-details' });
       body.appendChild(det);
+      var bar = function () {
+        if (det.contains(closeBtn)) return;
+        els.panel.insertBefore(h('div', { 'class': 'te-panel__top' }, [h('span', { 'class': 'te-panel__where', style: regionStyle(M.skills[id].unit) }, [icon(M.skills[id].unit, 'te-icon--sm'), regionName(M.skills[id].unit)]), closeBtn]), body);
+      };
       // a skill picker (Part B) fills the drawer itself (pick.details): its own panel, and no goal box
-      if (st.pick && typeof st.pick.details === 'function') { st.pick.details(det, id); return; }
-      if (opts.details) opts.details(det, id);
+      if (st.pick && typeof st.pick.details === 'function') { bar(); st.pick.details(det, id); return; }
+      if (opts.details) opts.details(det, id, { close: closeBtn });
+      bar();
       var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;
       var box = h('div', { 'class': 'te-goalbox' });
       box.appendChild(h('div', { 'class': 'te-actions' }, [h('button', { type: 'button', 'class': 'btn btn--ghost te-goal', 'data-key': 'goal', 'aria-pressed': goalOn ? 'true' : 'false',
@@ -1558,9 +1602,22 @@
         if (r.problem && focusKey('problem-' + r.problem)) return;
         if (r.standard && focusKey('stdbtn-' + r.standard)) return;
         if (t) t.focus({ preventScroll: true });
-      } else if (r.view === 'branch') { (student && st.skill && M.skills[st.skill].unit === r.unit && focusKey('skill-' + st.skill)) || focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
+      } else if (r.view === 'branch') { (student && st.skill && M.skills[st.skill].unit === r.unit && focusKey('skill-' + st.skill)) || (student && focusHere(r.unit)) || focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
       else if (st.unit === null && st.lastUnit) focusKey('card-' + st.lastUnit) || focusKey('lcard-' + st.lastUnit) || els.view.focus();
       st.lastUnit = r.view === 'branch' ? r.unit : st.lastUnit;
+    }
+    // the feel review, 4.11: a region opens at "You are here" (the states' `here`: the starting point, the skill being
+    // worked on, else next on the path) when that skill is in it: the climb's Tab stop moves there, it takes focus and
+    // is scrolled to the middle of the screen, so a phone doesn't open on a wall of locks at the top of the climb
+    function focusHere(u) {
+      var S = students(), id = S && S.here;
+      if (!id || !M.skills[id] || M.skills[id].unit !== u) return false;
+      var b = els.view.querySelector('.te-climb .te-skill[data-id="' + id + '"]');
+      if (!b || b.offsetParent === null) return false;
+      rove(id);
+      b.focus({ preventScroll: true });
+      if (b.scrollIntoView) b.scrollIntoView({ block: 'center' });
+      return true;
     }
     doc.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !st.panel) return;

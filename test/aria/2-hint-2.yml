@@ -17,9 +17,8 @@
     - paragraph: "One pan only: taking something off just one pan makes the scale tip. The two sides are no longer equal."
     - paragraph: "Same pan: putting the like terms together does not change what this pan weighs. The other pan stays as it is."
     - text: Picture from the math checker
-  - text: Hint 1
-  - paragraph: Are the two x-terms on the same side of the equals sign? If they are, putting them together only rewrites that side.
-  - text: Built-in hint Hint 2
+  - group: Earlier help (1)
+  - text: Hint 2
   - paragraph:
     - text: In line 1, one side lost a
     - button "term"

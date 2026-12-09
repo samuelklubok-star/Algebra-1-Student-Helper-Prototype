@@ -186,6 +186,30 @@
   .vz-bar, .vz-box { fill: Canvas; stroke: CanvasText; }
   .vz-box__mid, .vz-whisker { stroke: CanvasText; }
 }
+/* The later units' pictures (the December 2026 review, proposal 2.5). A shaded strip part carries a slash as well as its
+   fill, so it reads in forced colors and without color; a blank box is the lighter edge with "?" like every blank box. */
+.vz-tri { fill: var(--sheet); stroke: none; }
+.vz-tri__slant { stroke: var(--tile-x-edge); stroke-width: 2.5; }
+.vz-tri__corner { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.vz-strip__on { fill: var(--tile-x); stroke: var(--tile-x-edge); stroke-width: 1.5; }
+.vz-strip__mark { stroke: var(--tile-x-edge); stroke-width: 1.5; }
+.vz-strip__off { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1.5; }
+.vz-card__box { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+/* the number cards on the page: buttons the student swaps (src/app.js vzCards); the picked card has a thicker edge and
+   aria-pressed, never a color alone */
+.vz-cards { margin: 4px 0; }
+.vz-cards__how, .vz-cards__status { margin: 4px 0; color: var(--ink-2); }
+.vz-cards__status:empty { display: none; }
+.vz-cards__list { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.vz-card-btn { min-width: 44px; min-height: 44px; padding: 6px 10px; font: inherit; font-weight: 700; font-size: 1.05em; color: var(--ink); background: var(--sheet); border: 2px solid var(--ink-2); border-radius: 8px; cursor: pointer; }
+.vz-card-btn[aria-pressed="true"] { border-width: 4px; border-color: var(--ink); padding: 4px 8px; text-decoration: underline; }
+.vz-card-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .vz-tri, .vz-card__box, .vz-strip__off, .vz-strip__on { fill: Canvas; stroke: CanvasText; }
+  .vz-tri__slant, .vz-tri__corner, .vz-strip__mark { stroke: CanvasText; }
+  .vz-card-btn { border-color: ButtonText; color: ButtonText; background: ButtonFace; }
+  .vz-card-btn[aria-pressed="true"] { border-color: Highlight; }
+}
 @media (forced-colors: active) {
   .vz-chip__box, .vz-head__box, .vz-cell, .vz-tape__cell, .vz-io, .vz-machine, .vz-table, .vz-grid { fill: Canvas; stroke: CanvasText; }
   .vz-beam, .vz-stand, .vz-pan, .vz-string, .vz-axis, .vz-tick, .vz-line, .vz-curve, .vz-arrow, .vz-step, .vz-gridline, .vz-table__rule, .vz-tape__same, .vz-chip__hatch { stroke: CanvasText; }
@@ -220,8 +244,10 @@
 .gd-h { margin: 0 0 6px; font-size: 1rem; font-weight: 700; color: var(--ink); }
 .gd-given-figs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; }
 .gd-fig { margin: 0; max-width: 100%; }
-.gd-fig svg, .gd-board svg { display: block; max-width: 100%; height: auto; }
-.gd-board { margin: 6px 0; border-radius: 6px; cursor: crosshair; touch-action: manipulation; max-width: 100%; }
+.gd-fig svg { display: block; max-width: 100%; height: auto; }
+/* the student's grid keeps its squares at least minSquare px (src/pictures-config.js grid): a wider grid slides sideways */
+.gd-board svg { display: block; max-width: none; height: auto; }
+.gd-board { margin: 6px 0; border-radius: 6px; cursor: crosshair; touch-action: manipulation; max-width: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
 .gd-board:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
 .gd-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
 .gd-toggle[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
@@ -246,6 +272,9 @@
 .gd-mark--open { fill: var(--sheet); stroke: var(--pen); stroke-width: 2.5; }
 .gd-mark-label { fill: var(--ink); font-size: 12px; font-weight: 700; dominant-baseline: central; paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; }
 .gd-userline, .gd-boundary { stroke: var(--pen); stroke-width: 2.5; }
+/* the points the student typed on the sheet (review December 2026, 2.2): an outlined diamond, apart from a placed dot */
+.gd-typed { fill: var(--sheet); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.gd-typed-label { fill: var(--ink-2); font-size: 11px; font-weight: 700; dominant-baseline: central; paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; }
 .gd-boundary--dashed { stroke-dasharray: 9 6; }
 .gd-boundary--draft { stroke-width: 1.5; stroke-dasharray: 2 4; }
 .gd-shade { fill: var(--pen); fill-opacity: .16; stroke: none; }
@@ -266,6 +295,7 @@
   .gd text { fill: CanvasText; stroke: none; }
   .gd-mark { fill: Highlight; stroke: Canvas; }
   .gd-mark--open { fill: Canvas; stroke: Highlight; }
+  .gd-typed { fill: Canvas; stroke: CanvasText; }
   .gd-userline, .gd-boundary, .gd-ray { stroke: Highlight; }
   .gd-ray-head { fill: Highlight; }
   .gd-shade { fill: Highlight; fill-opacity: .25; }
@@ -273,4 +303,10 @@
   .gd-cursor__head { fill: Highlight; opacity: 1; }
   .gd-board:focus { outline-color: Highlight; }
   .gd-toggle[aria-pressed="true"] { border-color: Highlight; }
+}
+/* "See what you found" (feel review, proposal 3.2): the second line of a system dashed, the median's mark */
+.vz-line--b { stroke: var(--tile-x2-edge); stroke-dasharray: 7 4; }
+.vz-found-mark { stroke: var(--pen); stroke-width: 2.5; stroke-dasharray: 5 3; }
+@media (forced-colors: active) {
+  .vz-line--b, .vz-found-mark { stroke: CanvasText; }
 }

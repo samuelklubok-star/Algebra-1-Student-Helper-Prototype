@@ -221,6 +221,10 @@
       // Educator Guide to the Regents Examination in Algebra I (Next Generation), updated October 2023: the middle of
       // each range. A skill's category is its first Algebra I standard (AI-N, AI-A, AI-F, AI-S); a category's share is
       // split evenly over its Algebra I skills. Foundations and bonus skills don't count.
+      // How the page shows it (December 2026 review, proposal 1.5; display only, the weights above don't change): until
+      // `readyFrom` skills that count toward the Regents are done, the bar under the tree is a count of them ("3 skills
+      // done toward the Regents"), not a small percentage; from then on, the "Regents ready" bar.
+      readyFrom: 8,
       regents: {
         source: 'NYSED, Educator Guide to the Regents Examination in Algebra I (Next Generation), October 2023: percent of test credits',
         categories: { N: [4, 10], A: [48, 61], F: [24, 32], S: [7, 15] }
@@ -255,6 +259,10 @@
         // problems still to solve, a flame the streak days still to go)
         costs: { skill: 3, quest: 2, launch: 4 }
       },
+      // A region's climb shows its mission while it is locked only once `missionNear` skills or fewer are left to
+      // finish (the feel review, 4.11: no "Finish 15 more skills" at the top of a wall of locks); a ready or launched
+      // mission always shows, and the world map's region card keeps its mission line as before.
+      missionNear: 3,
       // A boss problem at the end of a branch: Regents style, original. It opens when every skill of the branch that
       // can be finished now is done; solving it with no help is a launch. Six of the eleven branches have one so far; the rest have none yet.
       // two Regents-style missions per branch (section 5: part 1 for foundations and linear equations, part 2 for the rest; `problem` is the first,

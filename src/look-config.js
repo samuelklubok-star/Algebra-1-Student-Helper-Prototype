@@ -46,6 +46,13 @@
       accent: { choices: ['teal', 'coral', 'violet', 'blue', 'green'], start: 'teal', plain: 'teal' },
       theme: { choices: ['device', 'light', 'dark'], start: 'device', plain: 'device' },
       text: { choices: ['default', 'large', 'xl'], start: 'default', plain: 'default' }
-    }
+    },
+    // One way in on Practice (docs/review-2026-12-feel.md, 4.1). With `fold: true` the topic pills and the problem list
+    // of "Pick a problem" sit in a native <details>: closed under "Or pick a problem myself" while today's session's card
+    // shows, open otherwise, and closed again under "Pick another problem" once a problem is opened on the sheet. The
+    // four ways to practice that are not a kind of problem (My own problem, Find the mistake, Which move comes first?,
+    // Like terms practice) sit in a second <details>, "Other ways to practice", open while one of them is the topic.
+    // `fold: false` brings back the open panel with one row of pills. Nothing is stored: open or closed lasts the visit.
+    practice: { fold: true }
   };
 }));

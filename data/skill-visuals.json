@@ -9,6 +9,13 @@
   "parabola",
   "dataPlot",
   "contrast",
+  "twoTables",
+  "timesChain",
+  "slopeTriangle",
+  "squareTiles",
+  "fractionStrips",
+  "percentBar",
+  "numberCards",
   "tiles",
   "termGroups",
   "numberLine"
@@ -44,14 +51,16 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "found-fraction-add-sub": {
-   "visuals": [],
-   "reason": "Fraction strips need a renderer of their own (part 2).",
-   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+   "visuals": [
+    "fractionStrips"
+   ],
+   "why": "One fraction strip per fraction as written: equal parts, the top number shaded, no strip for the result."
   },
   "found-fraction-mult-div": {
-   "visuals": [],
-   "reason": "Fraction strips need a renderer of their own (part 2).",
-   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+   "visuals": [
+    "fractionStrips"
+   ],
+   "why": "One fraction strip per fraction as written: equal parts, the top number shaded, no strip for the result."
   },
   "found-powers": {
    "visuals": [],
@@ -126,14 +135,16 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "found-percent-of": {
-   "visuals": [],
-   "reason": "A percent bar needs a renderer of its own (part 2).",
-   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+   "visuals": [
+    "percentBar"
+   ],
+   "why": "A percent bar: the whole as written on top, the part as written underneath with its amount blank."
   },
   "found-percent-change": {
-   "visuals": [],
-   "reason": "A percent bar needs a renderer of its own (part 2).",
-   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+   "visuals": [
+    "percentBar"
+   ],
+   "why": "A percent bar: the whole as written on top, the part as written underneath with its amount blank."
   },
   "num-unit-conversion": {
    "visuals": [],
@@ -363,23 +374,26 @@
   },
   "sys-substitution": {
    "visuals": [
+    "twoTables",
     "machine",
     "balance"
    ],
-   "why": "In, the rule as written, out: the value is never worked out in the picture. Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+   "why": "A system as two small tables, one per equation, every cell blank: the pair that works in both is what the student finds. In, the rule as written, out: the value is never worked out in the picture. Both sides of an equation or inequality as two pans; every term as written sits on its pan."
   },
   "sys-elimination": {
    "visuals": [
+    "twoTables",
     "balance"
    ],
-   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan."
+   "why": "A system as two small tables, one per equation, every cell blank: the pair that works in both is what the student finds. Both sides of an equation or inequality as two pans; every term as written sits on its pan."
   },
   "sys-number-of-solutions": {
    "visuals": [
+    "twoTables",
     "balance",
     "tableGraph"
    ],
-   "why": "Both sides of an equation or inequality as two pans; every term as written sits on its pan. A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "why": "A system as two small tables, one per equation, every cell blank: the pair that works in both is what the student finds. Both sides of an equation or inequality as two pans; every term as written sits on its pan. A table and a grid of the same points, or a rule’s start and one step of its slope."
   },
   "sys-create": {
    "visuals": [],
@@ -457,9 +471,10 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "func-avg-rate": {
-   "visuals": [],
-   "reason": "A table and a grid of two points with the rise and run would fit, but the engine reads this skill only as the arithmetic (f(b) − f(a))/(b − a), which no picture draws. (Engine extension 6 or 13 in docs/content-report.md would bring back the tableGraph picture.)",
-   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+   "visuals": [
+    "slopeTriangle"
+   ],
+   "why": "A slope triangle with no grid, ticks or scale: the two changes as written on its legs, always leaning the same way."
   },
   "func-compare": {
    "visuals": [],
@@ -507,9 +522,10 @@
    "instead": "Color-coding of the part to look at plus a worked example (section 4)."
   },
   "linf-slope-points": {
-   "visuals": [],
-   "reason": "A table and a grid of the two points would fit, but the engine reads this skill only as the arithmetic (y₂ − y₁)/(x₂ − x₁), which no picture draws. (Engine extension 6 or 13 in docs/content-report.md would bring back the tableGraph picture.)",
-   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+   "visuals": [
+    "slopeTriangle"
+   ],
+   "why": "A slope triangle with no grid, ticks or scale: the two changes as written on its legs, always leaning the same way."
   },
   "linf-graph-slope-intercept": {
    "visuals": [],
@@ -570,14 +586,16 @@
   },
   "exp-evaluate": {
    "visuals": [
+    "timesChain",
     "machine"
    ],
-   "why": "In, the rule as written, out: the value is never worked out in the picture."
+   "why": "An exponential as a times chain: the start as written, then an arrow \"× b\" to a blank box at each step. In, the rule as written, out: the value is never worked out in the picture."
   },
   "exp-write-context": {
-   "visuals": [],
-   "reason": "Writing a rule from a story: the starting amount and factor are colored in the words instead.",
-   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+   "visuals": [
+    "timesChain"
+   ],
+   "why": "An exponential as a times chain: the start as written, then an arrow \"× b\" to a blank box at each step."
   },
   "exp-graph": {
    "visuals": [],
@@ -586,14 +604,16 @@
   },
   "exp-write-points": {
    "visuals": [
-    "tableGraph"
+    "tableGraph",
+    "timesChain"
    ],
-   "why": "A table and a grid of the same points, or a rule’s start and one step of its slope."
+   "why": "An exponential as a times chain: the start as written, then an arrow \"× b\" to a blank box at each step. A table and a grid of the same points, or a rule’s start and one step of its slope."
   },
   "exp-solve-table-graph": {
-   "visuals": [],
-   "reason": "The lines are powers of a letter (2^h), which no renderer reads yet (part 2); a table would hold the answer.",
-   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+   "visuals": [
+    "timesChain"
+   ],
+   "why": "An exponential as a times chain: the start as written, then an arrow \"× b\" to a blank box at each step."
   },
   "exp-compare-growth": {
    "visuals": [],
@@ -624,14 +644,16 @@
   },
   "seq-geom-term": {
    "visuals": [
+    "timesChain",
     "machine"
    ],
-   "why": "In, the rule as written, out: the value is never worked out in the picture."
+   "why": "An exponential as a times chain: the start as written, then an arrow \"× b\" to a blank box at each step. In, the rule as written, out: the value is never worked out in the picture."
   },
   "seq-geom-write": {
-   "visuals": [],
-   "reason": "Writing a formula is a renaming; the pattern is colored instead.",
-   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+   "visuals": [
+    "timesChain"
+   ],
+   "why": "An exponential as a times chain: the start as written, then an arrow \"× b\" to a blank box at each step."
   },
   "quad-zero-product": {
    "visuals": [
@@ -689,10 +711,11 @@
   },
   "quad-complete-square": {
    "visuals": [
+    "squareTiles",
     "area",
     "parabola"
    ],
-   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product. A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+   "why": "Completing the square as tiles: the x² tile, the x-term cut into two strips of the same size, the corner blank. A product as a rectangle: the factors along the edges, a blank box for each partial product. A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
   },
   "quad-formula-rational": {
    "visuals": [
@@ -723,10 +746,11 @@
   },
   "quad-vertex-form-convert": {
    "visuals": [
+    "squareTiles",
     "area",
     "parabola"
    ],
-   "why": "A product as a rectangle: the factors along the edges, a blank box for each partial product. A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
+   "why": "Completing the square as tiles: the x² tile, the x-term cut into two strips of the same size, the corner blank. A product as a rectangle: the factors along the edges, a blank box for each partial product. A sketch of the quadratic: opens up or down, the y-intercept as written, no root or vertex named."
   },
   "quad-graph-features": {
    "visuals": [],
@@ -751,15 +775,17 @@
    "why": "The values as stacked dots over a number line; no mean or median is marked."
   },
   "stat-mean-median": {
-   "visuals": [],
-   "reason": "Its practice problems are the arithmetic of the mean (the sum over the count), which no picture draws. A list typed as a data problem (\"Find the median of 3, 8, 5\", extension 13) gets the dot plot from \"What's next?\" instead.",
-   "instead": "Color-coding of the part to look at plus a worked example (section 4)."
+   "visuals": [
+    "numberCards"
+   ],
+   "why": "The data as number cards in the order written; the student swaps them into order on the page."
   },
   "stat-five-number-iqr": {
    "visuals": [
+    "numberCards",
     "dataPlot"
    ],
-   "why": "The values as stacked dots over a number line; no mean or median is marked."
+   "why": "The data as number cards in the order written; the student swaps them into order on the page. The values as stacked dots over a number line; no mean or median is marked."
   },
   "stat-box-plot": {
    "visuals": [

@@ -110,9 +110,11 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   .te-panel { position: sticky; top: .75rem; max-height: calc(100vh - 1.5rem); overflow: auto; }
 }
 @media (max-width: 999.98px) {
-  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 55vh; overflow: auto; border-radius: var(--radius) var(--radius) 0 0; border-bottom: 0; box-shadow: var(--te-sheet-shadow); }
-  .te-body.has-panel { padding-bottom: 56vh; }
-  html:has(#te-root .te-body.has-panel) { scroll-padding-bottom: 56vh; }   /* a control reached by Tab lands above the sheet */
+  /* review 4.10: a taller sheet on a phone (it was 55vh, a small window over a long panel), leaving 10rem above it on
+     a short screen (a laptop zoomed in) so a control reached by Tab still fits there; src/style.css pads the tab to match */
+  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: min(80vh, 100vh - 10rem); overflow: auto; border-radius: var(--radius) var(--radius) 0 0; border-bottom: 0; box-shadow: var(--te-sheet-shadow); }
+  .te-body.has-panel { padding-bottom: calc(min(80vh, 100vh - 10rem) + 1vh); }
+  html:has(#te-root .te-body.has-panel) { scroll-padding-bottom: calc(min(80vh, 100vh - 10rem) + 1vh); }   /* a control reached by Tab lands above the sheet */
 }
 .te-panel { gap: .75rem; min-width: 0; overscroll-behavior: contain; }
 .te-panel__top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; position: sticky; top: calc(-1 * var(--panel-pad, 1.25rem)); margin: calc(-1 * var(--panel-pad, 1.25rem)) calc(-1 * var(--panel-pad, 1.25rem)) 0; padding: .7rem 1rem; background: var(--sheet); border-bottom: 1px solid var(--rule); z-index: 2; }
@@ -231,6 +233,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-student .te-st-open .te-skill__icon, .te-student .te-st-working .te-skill__icon { color: var(--pen); }
 .te-student .te-st-done .te-skill__icon, .te-student .te-st-refresh .te-skill__icon { color: var(--ok); }
 .te-skill__progress { font-size: .8rem; font-weight: 700; }
+/* what a "3 of 3" card still needs (review of December 2026, proposal 1.1): plain words under the count */
+.te-skill__left { display: block; font-size: .78rem; }
 .te-dots { letter-spacing: .1em; color: var(--rc); }
 /* the student's dots are drawn: a ring for each problem to go, filled for each one done on her own (the words beside them say it) */
 .te-student .te-dots { display: inline-flex; align-items: center; gap: .2em; letter-spacing: 0; vertical-align: -.05em; }
@@ -254,6 +258,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; text-align: left; border: 1px dashed var(--rc); background: var(--rc-soft); color: var(--ink); border-radius: var(--radius-sm); padding: .15rem .45rem .15rem .2rem; font-size: .74rem; line-height: 1.25; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
 .te-chip.is-lit { border-style: solid; border-width: 2px; box-shadow: 0 0 0 2px var(--pen); }
 .te-chip__where { color: var(--ink-2); }
+/* the student's card: "Needs …" as plain text, not a button (review 4.9); a lit one is bold and solid, not only colored */
+.te-chip--text { border: 0; border-left: 3px solid var(--rc); border-radius: 0; background: var(--sheet); cursor: default; padding: 0 .2rem 0 .4rem; }
+.te-chip--text.is-lit { border-width: 0 0 0 5px; border-style: solid; box-shadow: none; font-weight: 700; }
 .te-boss { display: flex; align-items: center; gap: .6rem; margin: 0 auto; max-width: 36rem; background: var(--mark-soft); border: 2px solid var(--rc); border-radius: var(--radius); padding: .6rem .9rem; font-size: .9rem; }
 .te-boss__crown { font-size: 1.6rem; line-height: 1; color: var(--rc); }
 svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink); }

@@ -2605,3 +2605,35 @@ minutes note on both tabs (English, and the Spanish label once). `npm run check`
 3,504 browser checks pass.
 
 **By hand:** open the page as a new student on a phone in both languages and read the two buttons on each tab.
+
+## The December 2026 feel review, built (December 2026; 29 stacked branches `feel-1-1-…` to `feel-4-15-…`, then `feel-z-docs`)
+
+`docs/review-2026-12-feel.md` proposed 29 small changes to how the app feels to a student. Each one was built on its
+own branch, stacked in order (`feel-1-1-locked-skill-words` first, `feel-4-15-spanish-names` last), reviewed by a
+skeptic agent, and given its own browser section (`E2E_ONLY=feel-<n>`). `feel-z-docs` adds the docs: `CLAUDE.md` and
+the Copilot instructions (one entry with every new function, key and config value), one paragraph in
+`docs/privacy/privacy-review.md`, and a status line under each proposal in the review.
+
+**What changed:** words, layout and pictures only. No rule, done rule, credit, XP amount, save code or class-total
+field changed, and nothing new is stored or sent. In short: kinder and more honest words (1.1 to 1.5), fixed and new
+pictures (2.1 to 2.5, 3.2), never the same help twice (3.1), a celebration that names the student's move (3.3), a
+change of pace in a session (3.4), fewer controls on each screen (4.1 to 4.10), a phone-friendly region view (4.11), a
+clearer "Look again" mark with one engine fix in `StepCheck.locate` (new case L06b, 4.12), the student's place kept
+(4.13), a smoother "Find the mistake" (4.14) and Spanish check-up names (4.15).
+
+**Partly built:** 2.4 (some worked examples still have no picture), 2.5 (no picture for the number unit; no two-point
+slope triangle), 4.1 (the planted sample is not folded: decision 5), 4.2 (the visit chips are not on the session's
+closing screen), 4.4 (the AI coach's prompt is unchanged) and 4.15 ("Encuentra el desliz" waits for a teacher). The
+"Needs the owner's decision" list is untouched.
+
+**Before merging:** six screen-reader snapshots differ on purpose and were not re-recorded (`2-hint-2.yml`,
+`1-sheet-flagged-line.yml`, `6-session-practice.yml`, `4-check-up-question.yml`, `3-region-equations.yml`,
+`5-find-the-mistake-choices.yml`): re-record them with `ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js` on the top of the
+stack, read the changes and say so in the commit. Run the full `npm run check` on the top of the stack; each branch was
+tested alone, and a few full browser runs (4.4, 4.9) were cut off by a timeout rather than a failure.
+
+**By hand:** each proposal's skeptic report lists what to look at on a real phone. The ones most worth a look: the
+parabola sketch with no ticks (2.1), the tall grids now that a square is at least 24 px (2.3), the fraction strips and
+percent bar (2.5, a teacher should confirm they give nothing away), the folded Practice tab (4.1), the "For teachers"
+box (folded, not locked: any student can still open it, 4.5), the tree's "My rocket and tools" fold (4.9), and the 15
+plain "Find the mistake" choice labels in both languages (4.14).

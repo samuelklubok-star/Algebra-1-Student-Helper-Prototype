@@ -200,6 +200,10 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pill { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2rem; font-size: var(--step--1); font-weight: 600; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); border: 1px solid var(--rule); color: var(--ink-2); background: var(--sheet); }
 .pill::before { content: ''; flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: var(--neutral); }
 .pill[data-state="on"]::before { background: var(--ok); }
+/* a shorter top while working (review December 2026, proposal 4.6; topUpdate in src/app.js): during a problem, a session
+   step or a check-up card the eyebrow, the intro paragraph and the AI pill step aside; the title and the buttons stay */
+.masthead.is-short .eyebrow, .masthead.is-short .lede, .masthead.is-short #ai-pill { display: none; }
+.masthead.is-short .masthead__top { justify-content: flex-end; }
 
 /* class bar: joined a class (class totals for the teacher dashboard), or typing a class code */
 .class-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); background: var(--pen-soft); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); font-size: var(--step-0); }
@@ -215,6 +219,19 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .step-title { display: flex; align-items: center; gap: var(--space-3); font-size: var(--step-1); font-weight: 800; line-height: 1.2; }
 /* the step's number on a sunny dot (the words of the heading say the step; the number is for the eye) */
 .step-no { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--mark); color: var(--on-mark); font-size: var(--step-0); font-weight: 800; flex: none; }
+
+/* one way in on Practice (review 2026-12, 4.1): the pills and the problem list in a native fold ("Or pick a problem
+   myself", later "Pick another problem"), the other ways to practice in a second fold inside it. The summary is a
+   44 px row with the footer's chevron (turned down when open: a shape, not color alone). */
+.pick-fold > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; box-sizing: border-box; padding: var(--space-2) 0; cursor: pointer; list-style: none; font-family: var(--font-heading); font-size: var(--step-0); font-weight: 800; color: var(--ink); }
+.pick-fold > summary::-webkit-details-marker { display: none; }
+.pick-fold > summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 2px 0; transform: rotate(-45deg); transition: transform var(--dur-quick) var(--ease-out); }
+.pick-fold[open] > summary::before { transform: rotate(45deg); }
+.pick-fold > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius); }
+.pick-fold[open] > summary { margin-bottom: var(--space-2); }
+.pick-fold--modes { margin: var(--space-1) 0 var(--space-3); }
+.pick-fold--modes > summary { font-size: var(--step--1); color: var(--ink-2); }
+@media (forced-colors: active) { .pick-fold > summary::before { border-color: CanvasText; } }
 
 /* topic tabs */
 /* the topic tabs wrap onto more lines, so every tab (the last, "Like terms practice", too) shows on a narrow screen */
@@ -244,6 +261,18 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 /* ---------------------------------------------------------------- the sheet */
 .sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+/* "More" (the December 2026 review, 4.7): the sheet's less used tools behind one native disclosure. Closed: only its
+   summary, at the end of the heading's row. Open: the list takes the whole row under the heading. The triangle is only for
+   the eye (the second value gives it no words); the browser itself says whether the list is open. */
+.sheet-more { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+.sheet-more[open] { flex-basis: 100%; }
+.sheet-more__sum { list-style: none; }
+.sheet-more__sum::-webkit-details-marker { display: none; }
+.sheet-more__sum::after { content: '\25B8'; content: '\25B8' / ''; font-size: .85em; }
+.sheet-more[open] > .sheet-more__sum::after { content: '\25BE'; content: '\25BE' / ''; }
+.sheet-more__sum:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sheet-more__list { align-self: stretch; display: flex; flex-direction: column; gap: var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-2) var(--space-3); background: var(--desk); }
+@media (forced-colors: active) { .sheet-more__list { border-color: CanvasText; } }
 .boss-banner { border: 2px solid var(--pen); background: var(--pen-soft); color: var(--ink); border-radius: var(--radius); padding: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); }
 .boss-banner__title { font-weight: 600; margin: 0; }
 .boss-banner .field-note { margin: 0.25rem 0 0; }
@@ -321,7 +350,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* section 1: the look-again mark (the line as typed, the part that went wrong under a wavy line) */
 .look-line { grid-column: 2 / 5; padding: 0 var(--space-3) var(--space-2); font-size: 1.05rem; font-variant-numeric: tabular-nums slashed-zero; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .look-mark { background: var(--mark-soft); color: var(--ink); border-radius: 3px; padding: 0 .12em; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .22em; text-decoration-skip-ink: none; }
-.look-mark::before { content: '▸'; content: '▸' / ''; color: var(--warn); font-size: .8em; margin-right: .1em; }
+/* the "▸" stays on "What's next?"'s marked part only; on the look-again line it sat inside the math (December 2026 review, 4.12) */
+.next-mark::before { content: '▸'; content: '▸' / ''; color: var(--warn); font-size: .8em; margin-right: .1em; }
 .row.is-after { box-shadow: inset 4px 0 0 var(--rule); }
 .row.is-after .mark { color: var(--ink-3); background: var(--neutral-soft); }
 .row.is-after .row-note { font-style: italic; font-size: var(--step-0); color: var(--ink-3); line-height: 1.3; }
@@ -361,11 +391,23 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .next-offer { font-size: var(--step--1); color: var(--ink-2); background: var(--pen-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 .row.is-copy .line-input { color: var(--ink-3); }
 .keys-toggle { display: none; }
+/* "Math keys" (the December 2026 review, 4.7): on a laptop (wider than a phone, with a mouse) the sheet's keys start
+   closed behind this button; on a touch screen or at phone width it is not there and the keys show as before */
+.sheet-tools > .keys-show { display: none; }   /* over .btn, which comes later */
+.keys-show::after { content: '\25B8'; content: '\25B8' / ''; font-size: .85em; }
+.keys-show[aria-expanded="true"]::after { content: '\25BE'; content: '\25BE' / ''; }
+@media (min-width: 40.01rem) and (hover: hover) and (pointer: fine) {
+  .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
+  .sheet-tools:not(.keys-shown) > #keys { display: none; }
+}
 @media (max-width: 40rem) {
   .keys:not(.is-open) .key--more { display: none; }
   .keys-toggle { display: inline-flex; align-items: center; font-size: .9rem; }
 }
 .sheet.is-stale .mark { opacity: .35; }
+/* while the warm-up card is up (src/app.js, renderFeedback: #work.is-warm) Check, "What's next?" and "See an example" are
+   away: the card has its own Check (the December 2026 review, 4.7) */
+#work.is-warm .check-row { display: none; }
 
 .sheet-tools { display: flex; flex-direction: column; gap: var(--space-3); }
 .keys { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -438,6 +480,16 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .hint-text { font-size: 1.08rem; line-height: 1.5; overflow-wrap: anywhere; }
 .hint-src { grid-column: 2; font-size: .8rem; color: var(--ink-3); }
 .hint + .hint { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
+/* help that replaces, not piles up (feel review 4.3): the help already shown, folded under one closed line */
+/* a line above and below, no side padding: a hint opened in the fold keeps the coach box's whole width (fix 11-3) */
+.help-earlier { border-block: 1px dashed var(--rule); padding: 0; }
+.help-earlier > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; box-sizing: border-box; padding: var(--space-2) 0; cursor: pointer; list-style: none; font-weight: 700; color: var(--ink-2); }
+.help-earlier > summary::-webkit-details-marker { display: none; }
+.help-earlier > summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 2px 0; transform: rotate(-45deg); }
+.help-earlier[open] > summary::before { transform: rotate(45deg); }
+.help-earlier[open] { padding-bottom: var(--space-3); }
+.help-earlier > summary ~ * { margin-top: var(--space-3); }
+@media (forced-colors: active) { .help-earlier { border-color: CanvasText; } .help-earlier > summary::before { border-color: CanvasText; } }
 .example { grid-column: 2; display: flex; flex-direction: column; gap: var(--space-1); background: var(--desk); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); }
 .example ol { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: .15rem; font-variant-numeric: tabular-nums slashed-zero; }
 .example .ex-problem { font-weight: 700; }
@@ -491,6 +543,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .teacher-link { align-self: flex-start; color: var(--pen); font-weight: 700; text-underline-offset: .2em; }
 .teacher-toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 700; color: var(--ink); cursor: pointer; align-self: flex-start; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--pen); }
+.for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
+.for-teachers .teacher-toggle input { flex: none; }
 /* touch screens: every tap target is at least 44 px (rule 6). The topic pills, the math keys under the sheet, the
    language button, the quiet sheet buttons, the footer's summaries, the teacher-view switch and the row's delete button
    were 23 to 42 px tall; a mouse keeps the smaller look. */
@@ -689,6 +743,18 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* progress on the tree (T2): every state has an icon and words; the look only adds to them */
 @keyframes tree-glow { 50% { box-shadow: 0 0 0 7px var(--mark-soft), var(--shadow); } }
 /* the key under the intro: one soft pill per state, its icon on a round badge of the state's color */
+/* the tree tab's folds (review 4.9): "What the marks mean" and "My rocket and tools", closed until asked for; the summary
+   is a 44 px control with words and a chevron that turns when open */
+.tree-fold { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); padding: 0 var(--space-4); min-width: 0; }
+.tree-fold[open] { padding-bottom: var(--space-4); }
+.tree-fold__summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; box-sizing: border-box; padding: var(--space-2) 0; cursor: pointer; list-style: none; font-weight: 800; color: var(--ink); }
+.tree-fold__summary::-webkit-details-marker { display: none; }
+.tree-fold__summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 2px 0; transform: rotate(-45deg); transition: transform var(--dur-quick) var(--ease-out); }
+.tree-fold[open] > .tree-fold__summary::before { transform: rotate(45deg); }
+.tree-fold__summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tree-legend-box { align-self: flex-start; max-width: 100%; }
+.tree-more__body { margin-top: var(--space-1); }
+@media (forced-colors: active) { .tree-fold { border-color: CanvasText; } .tree-fold__summary::before { border-color: CanvasText; } }
 .tree-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); color: var(--ink-2); }
 .tree-legend__item { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--sheet); }
 .tree-legend__icon { display: inline-grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--neutral-soft); color: var(--neutral); font-weight: 700; }
@@ -701,6 +767,24 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-status--done, .tree-status--refresh { border-left-color: var(--ok); background: var(--ok-soft); }
 .tree-status ul { width: 100%; max-width: 30rem; }
 .tree-practice { margin-top: var(--space-1); }
+/* the drawer's title bar (review 4.10): the skill's name and Close, then its state in words and the one main button;
+   it is the drawer's sticky .te-panel__top (src/tree-explorer.css), laid out in two rows */
+.te-panel__top.tree-head { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+.tree-head__name { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.tree-head__name h3 { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.tree-head__act { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.tree-head__status { margin: 0; display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 700; font-size: var(--step--1); color: var(--ink); }
+.tree-head__status--open .tree-head__icon, .tree-head__status--working .tree-head__icon { background: var(--pen-soft); color: var(--pen); }
+.tree-head__status--done .tree-head__icon, .tree-head__status--refresh .tree-head__icon { background: var(--ok-soft); color: var(--ok); }
+.tree-head .tree-practice { margin-top: 0; }
+/* what the skill opens, folded (review 4.10) */
+.tree-opens__sum { cursor: pointer; font-weight: 800; min-height: 44px; display: flex; align-items: center; gap: var(--space-2); }
+.tree-opens__sum { list-style: none; }
+.tree-opens__sum::-webkit-details-marker { display: none; }
+.tree-opens__sum::before { content: '▸'; content: '▸' / ''; color: var(--pen); }
+.tree-opens[open] > .tree-opens__sum::before { content: '▾'; content: '▾' / ''; }
+.tree-opens[open] > .tree-opens__sum { margin-bottom: var(--space-2); }
+.qc-head { margin: var(--space-2) 0 var(--space-3); }
 .tree-go__st { color: var(--ink-2); font-size: .9em; }
 /* the tutor's view (English only): a dashed card on the desk, so it reads as the tutor's, not the student's */
 .tree-tutor-summary { border: 1px dashed var(--rule-strong); border-radius: var(--radius); background: var(--desk); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--step--1); }
@@ -730,6 +814,20 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-strip__icon { color: var(--rc, var(--pen)); font-size: .85rem; }
 .tree-strip__text { min-width: 0; overflow-wrap: anywhere; }
 .tree-strip__go { min-height: 44px; }
+/* feel review 4.2: the card is one line (the title, the words, "Open it on your tree"); the maps and the used skills
+   fold under "More about this problem", a native <details> that starts closed */
+.tree-strip__line { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; min-width: 0; }
+.tree-strip__head { margin: 0; flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.tree-strip__head .tree-strip__title { display: inline; margin: 0 .35rem 0 0; }
+.tree-strip__more > summary { min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-2); cursor: pointer; font-weight: 700; color: var(--ink); list-style: none; }
+.tree-strip__more > summary::-webkit-details-marker { display: none; }
+.tree-strip__more > summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
+.tree-strip__more[open] > summary::before { transform: rotate(45deg); }
+.tree-strip__more[open] > summary { margin-bottom: var(--space-2); }
+/* feel review 4.2: one filled "Next problem" under the win; the visit's counts sit under the open teacher card */
+.next-win { margin-top: var(--space-3); }
+.next-win__btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; }
+.session__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; flex-basis: 100%; }
 .tree-came h4 { margin-bottom: .2rem; }
 .tree-came li { padding: .25rem 0; border-top: 1px dashed var(--rule); font-size: .92rem; }
 @media (forced-colors: active) { .tree-strip { border-left-color: Highlight; } .tree-strip__icon { color: Highlight; } }
@@ -765,9 +863,15 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-others summary::before { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 var(--space-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 2px 0; transform: rotate(-45deg); }
 .qc-others[open] > summary::before { transform: rotate(45deg); }
 .qc-others ul { list-style: none; padding: 0; margin: var(--space-1) 0 0; display: flex; flex-direction: column; gap: var(--space-1); }
+/* focus mode (src/app.js qcFocusSet): while a check-up runs, the tree tab shows its title and the check-up card alone */
+.tree-panel.is-qc-focus > :not(.step-title):not(#tree-diag) { display: none; }
+/* "Go back" on a check-up card: a small text link, so the card's own choices lead (44 px tall to tap) */
+.qc-link { background: none; border: 0; color: var(--ink-2); font: inherit; font-size: var(--step--1); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 var(--space-2); cursor: pointer; border-radius: var(--radius-sm); }
+.qc-link:hover { color: var(--ink); }
+.qc-foot { align-items: center; }
 .qc-keys { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .qc-keys .key--more { display: none; }
-/* the check-up's "More keys" shows at every width (the sheet shows every key on a wide screen; this box only its first eight) */
+/* the check-up's "More keys" shows at every width (the sheet shows every key on a wide screen; this box only its first keys, keyboard.checkupFirst) */
 .qc-keys .keys-toggle { display: inline-flex; align-items: center; }
 .qc-keys.is-open .key--more { display: inline-flex; }
 .qc-region { margin: 0; }
@@ -775,7 +879,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-offer__text { margin: 0; font-size: var(--step--1); display: flex; align-items: center; gap: var(--space-2); }
 .qc-offer__icon, .qc-start-point__icon { display: inline-grid; flex: none; color: var(--pen); }
 .qc-offer__icon svg, .qc-start-point__icon svg { width: 1.15rem; height: 1.15rem; }
-.qc-panel { margin: var(--space-2) 0; }
 /* "Your starting point": a sunny note with a map pin */
 .qc-start-point { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 /* a done screen's heading with its one small drawing beside it (the check-up, the session, Regents practice) */
@@ -1169,6 +1272,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .data-plot__cap { font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
 .data-plot svg { display: block; max-width: 100%; height: auto; }
 .data-plot__later { margin: 4px 0 0; }
+/* "See what you found" (feel review, proposal 3.2): one picture of the answer under the verdict of finished work */
+.found { margin: 10px 0 12px; }
+.found__title { font-weight: 700; margin: 0 0 4px; }
+.found__cap { color: var(--ink-2); margin: 4px 0 0; }
+.found svg { display: block; max-width: 100%; height: auto; }
 
 /* meaning questions (Part 4, item 14; extension 9): the question, its choices, and the "own words" box after the right pick */
 .in-q { display: block; overflow-wrap: anywhere; }
@@ -1184,13 +1292,13 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .in-words__status { margin: .4rem 0 0; }
 .in-words__status:empty { display: none; }
 @media (forced-colors: active) { .in-words, .in-words__text { border-color: CanvasText; } }
-/* the tree's drawer is a bottom sheet below 1000 px: the whole tab gets room under it, so every part of the tab (the
-   climb, the rocket, the save code, the switches) can scroll up above the sheet */
+/* the tree's drawer is a bottom sheet below 1000 px: the page gets room under its footer, so every part of the tab (the
+   climb, the rocket, the save code) and the footer ("How it works", "For teachers") can scroll up above the sheet */
 @media (max-width: 999.98px) {
-  #view-tree:has(.te-body.has-panel) { padding-bottom: 56vh; }
+  .page:has(#view-tree:not([hidden]) .te-body.has-panel) > .foot { padding-bottom: calc(min(80vh, 100vh - 10rem) + 1vh); }   /* the sheet's height (src/tree-explorer.css) and a little more */
   .te-student .te-body.has-panel { padding-bottom: 0; }
   /* and a control reached by Tab after the drawer is scrolled to above the sheet, never under it */
-  html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: 56vh; }
+  html:has(#view-tree:not([hidden]) .te-body.has-panel) { scroll-padding-bottom: calc(min(80vh, 100vh - 10rem) + 1vh); }
 }
 /* "My own problem" (Part B): the box (typed, or a photo read by the AI coach and confirmed), the three forms the
    checker reads, and the button on the tree tab */
@@ -1202,9 +1310,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .own-ex { border: 1px dashed var(--rule-strong); min-height: 44px; text-align: left; max-width: 100%; overflow-wrap: anywhere; }
 .own-photo { margin-top: .3rem; }
 .own-or { margin: 0; font-size: .85rem; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
-.tree-own { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
-.tree-own__btn { min-height: 44px; }
-.tree-own__note { margin: 0; flex: 1 1 14rem; min-width: 0; }
 /* naming the skills (Part B): the offer under "You solved it", the bar over the tree while picking, the drawer's
    example, the feedback rows and the counts, the "named" mark on a skill and in "What you just practiced" */
 .nm-offer { display: flex; gap: var(--space-3); align-items: flex-start; border: 1px solid var(--rule); border-left: 6px solid var(--pen); border-radius: var(--radius); padding: var(--space-3) var(--space-4); margin-top: var(--space-3); background: var(--pen-soft); }
@@ -1380,6 +1485,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-title:focus-visible, .ss-note:focus-visible, .ss-sure__ask:focus-visible, .ss-sure__note:focus-visible, .ss-sure__verdict:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 .ss-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
 .ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); text-align: left; }
+/* a change of pace (the December 2026 review, proposal 3.4): a quiet offer under the step's buttons */
+.ss-pace { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--rule); min-width: 0; }
 .ss-go { min-height: 44px; }
 /* the optional quick check-up on Practice: one outlined button and its short note, under the session's box (never a card) */
 .ss-opt { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-3); min-width: 0; }
@@ -1388,9 +1495,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* the progress line: one soft pill per step, its mark an icon (done: a check, now: a filled ring, coming up: an empty
    ring) and its words; the step she is on has a pen edge and bold words (never color alone) */
 .ss-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); }
-.ss-line__step { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--sheet); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); }
-.ss-line__step.is-now { color: var(--ink); font-weight: 700; background: var(--pen-soft); border: 2px solid var(--pen); }
-.ss-line__step.is-done { background: var(--ok-soft); border-color: var(--ok-soft); }
+/* the steps read as a line of text, not as buttons (the December 2026 review, 4.7): the mark and the words, the step now
+   in bold and underlined, a thin arrow between the steps (for the eye only) */
+.ss-line__step { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); }
+.ss-line__step + .ss-line__step::before { content: '\203A'; content: '\203A' / ''; color: var(--ink-3); margin-right: var(--space-1); }
+.ss-line__step.is-now { color: var(--ink); font-weight: 700; }
+.ss-line__step.is-now .ss-line__name { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .ss-line__mark { display: inline-grid; flex: none; color: var(--ink-3); }
 .ss-line__mark svg { width: 1rem; height: 1rem; }
 .ss-line__step.is-now .ss-line__mark { color: var(--pen); }
@@ -1429,8 +1539,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .ss-btn, .ss-go { border: 1px solid ButtonText; }
   .ss-sure__btn.is-picked { border: 3px solid Highlight; }
   .ss-line__step.is-done .ss-line__mark, .ss-sure__verdict[data-ok="true"] > span:first-child, .ss-sure__verdict[data-ok="true"] .ss-sure__icon { color: CanvasText; }
-  .ss-line__step { border: 1px solid CanvasText; }
-  .ss-line__step.is-now { border: 2px solid Highlight; }
+  .ss-line__step.is-now .ss-line__name { text-decoration-color: Highlight; }
   .ss-sure { border-left-color: Highlight; }
   .look-done .art [class^="art-"] { fill: none; stroke: CanvasText; }
 }
@@ -1584,15 +1693,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
    --dur-skill; src/look-config.js has the same numbers for the page); a redraw continues it (--cele-at, a negative
    delay). Under reduced motion and in forced colors nothing moves: a still badge and the same words. The sound button
    in the header is a quiet pill like the language button. */
-.sound-btn { display: inline-flex; align-items: center; gap: var(--space-2); }
-.sound-btn__icon { display: inline-grid; line-height: 0; }
-.sound-btn__icon svg { width: 1.15rem; height: 1.15rem; }
-.sound-btn[aria-disabled="true"] { color: var(--ink-2); cursor: default; border-style: dashed; }
-.sound-btn[aria-disabled="true"]:hover { background: transparent; border-color: var(--rule-strong); color: var(--ink-2); }
 .verdict .cele { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); color: var(--ink); font-weight: 600; }
 .cele__badge { flex: none; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--celebrate-soft); border: 1px solid transparent; line-height: 0; }
 .cele__badge svg { width: 1.35rem; height: 1.35rem; }
 .verdict .cele--soft { font-weight: 400; }
+/* the sentence naming what one of the student's lines did (feel review 3.3): plain weight, after the kind words */
+.cele__move { font-weight: 400; }
 .cele--soft .cele__badge { width: 1.6rem; height: 1.6rem; background: var(--mark-soft); }
 .cele--soft .cele__badge svg { width: 1.05rem; height: 1.05rem; }
 .tree-note__done { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); line-height: 1.25; color: var(--ink); }
@@ -1626,8 +1732,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .cele *, .cele, .tree-note__done *, .row .mark, .rocket__part { animation: none !important; }
   .cele-spark { display: none !important; }
   .cele__badge, .cele__burst { border-color: CanvasText; }
-  .sound-btn { border-color: ButtonText; }
-  .sound-btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
 }
 /* ---------------------------------------------------------------- the Display panel (friendly look, step 5)
    The header's Display button is a quiet outlined pill like the sound button (never filled). Its panel is a disclosure
@@ -1793,9 +1897,11 @@ html:has(.te-page) { scrollbar-gutter: stable; }
   .te-panel { position: sticky; top: .75rem; max-height: calc(100vh - 1.5rem); overflow: auto; }
 }
 @media (max-width: 999.98px) {
-  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 55vh; overflow: auto; border-radius: var(--radius) var(--radius) 0 0; border-bottom: 0; box-shadow: var(--te-sheet-shadow); }
-  .te-body.has-panel { padding-bottom: 56vh; }
-  html:has(#te-root .te-body.has-panel) { scroll-padding-bottom: 56vh; }   /* a control reached by Tab lands above the sheet */
+  /* review 4.10: a taller sheet on a phone (it was 55vh, a small window over a long panel), leaving 10rem above it on
+     a short screen (a laptop zoomed in) so a control reached by Tab still fits there; src/style.css pads the tab to match */
+  .te-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: min(80vh, 100vh - 10rem); overflow: auto; border-radius: var(--radius) var(--radius) 0 0; border-bottom: 0; box-shadow: var(--te-sheet-shadow); }
+  .te-body.has-panel { padding-bottom: calc(min(80vh, 100vh - 10rem) + 1vh); }
+  html:has(#te-root .te-body.has-panel) { scroll-padding-bottom: calc(min(80vh, 100vh - 10rem) + 1vh); }   /* a control reached by Tab lands above the sheet */
 }
 .te-panel { gap: .75rem; min-width: 0; overscroll-behavior: contain; }
 .te-panel__top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; position: sticky; top: calc(-1 * var(--panel-pad, 1.25rem)); margin: calc(-1 * var(--panel-pad, 1.25rem)) calc(-1 * var(--panel-pad, 1.25rem)) 0; padding: .7rem 1rem; background: var(--sheet); border-bottom: 1px solid var(--rule); z-index: 2; }
@@ -1914,6 +2020,8 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-student .te-st-open .te-skill__icon, .te-student .te-st-working .te-skill__icon { color: var(--pen); }
 .te-student .te-st-done .te-skill__icon, .te-student .te-st-refresh .te-skill__icon { color: var(--ok); }
 .te-skill__progress { font-size: .8rem; font-weight: 700; }
+/* what a "3 of 3" card still needs (review of December 2026, proposal 1.1): plain words under the count */
+.te-skill__left { display: block; font-size: .78rem; }
 .te-dots { letter-spacing: .1em; color: var(--rc); }
 /* the student's dots are drawn: a ring for each problem to go, filled for each one done on her own (the words beside them say it) */
 .te-student .te-dots { display: inline-flex; align-items: center; gap: .2em; letter-spacing: 0; vertical-align: -.05em; }
@@ -1937,6 +2045,9 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; text-align: left; border: 1px dashed var(--rc); background: var(--rc-soft); color: var(--ink); border-radius: var(--radius-sm); padding: .15rem .45rem .15rem .2rem; font-size: .74rem; line-height: 1.25; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
 .te-chip.is-lit { border-style: solid; border-width: 2px; box-shadow: 0 0 0 2px var(--pen); }
 .te-chip__where { color: var(--ink-2); }
+/* the student's card: "Needs …" as plain text, not a button (review 4.9); a lit one is bold and solid, not only colored */
+.te-chip--text { border: 0; border-left: 3px solid var(--rc); border-radius: 0; background: var(--sheet); cursor: default; padding: 0 .2rem 0 .4rem; }
+.te-chip--text.is-lit { border-width: 0 0 0 5px; border-style: solid; box-shadow: none; font-weight: 700; }
 .te-boss { display: flex; align-items: center; gap: .6rem; margin: 0 auto; max-width: 36rem; background: var(--mark-soft); border: 2px solid var(--rc); border-radius: var(--radius); padding: .6rem .9rem; font-size: .9rem; }
 .te-boss__crown { font-size: 1.6rem; line-height: 1; color: var(--rc); }
 svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink); }
@@ -2288,6 +2399,10 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       // Educator Guide to the Regents Examination in Algebra I (Next Generation), updated October 2023: the middle of
       // each range. A skill's category is its first Algebra I standard (AI-N, AI-A, AI-F, AI-S); a category's share is
       // split evenly over its Algebra I skills. Foundations and bonus skills don't count.
+      // How the page shows it (December 2026 review, proposal 1.5; display only, the weights above don't change): until
+      // `readyFrom` skills that count toward the Regents are done, the bar under the tree is a count of them ("3 skills
+      // done toward the Regents"), not a small percentage; from then on, the "Regents ready" bar.
+      readyFrom: 8,
       regents: {
         source: 'NYSED, Educator Guide to the Regents Examination in Algebra I (Next Generation), October 2023: percent of test credits',
         categories: { N: [4, 10], A: [48, 61], F: [24, 32], S: [7, 15] }
@@ -2322,6 +2437,10 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         // problems still to solve, a flame the streak days still to go)
         costs: { skill: 3, quest: 2, launch: 4 }
       },
+      // A region's climb shows its mission while it is locked only once `missionNear` skills or fewer are left to
+      // finish (the feel review, 4.11: no "Finish 15 more skills" at the top of a wall of locks); a ready or launched
+      // mission always shows, and the world map's region card keeps its mission line as before.
+      missionNear: 3,
       // A boss problem at the end of a branch: Regents style, original. It opens when every skill of the branch that
       // can be finished now is done; solving it with no help is a launch. Six of the eleven branches have one so far; the rest have none yet.
       // two Regents-style missions per branch (section 5: part 1 for foundations and linear equations, part 2 for the rest; `problem` is the first,
@@ -3054,6 +3173,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
  *   meta = { xp, streak, streakDay ('YYYY-MM-DD' of the last day that counted), freezes, abilities: [ids and launches] }
  *  - weights(skills, opts): each Algebra I skill's share of the Regents (percent; they add up to 100), from the
  *    `regents` section of src/tree-config.js (a named NYSED source). regentsReady(weights, isDone) -> 0..100.
+ *    readyView(weights, isDone, opts) -> { bar, n, from, percent }: how the page shows it (display only): n done skills
+ *    that count toward the Regents; bar is true from `readyFrom` of them on (the "Regents ready" bar), else a count.
  *  - path(ids, weights, statusOf, isStuck, startHere): the skills to work on next, best first: open ones before locked
  *    ones, the quick check-up's Start here skills first within a rank (optional, lowest first), then the bigger Regents
  *    share first, never a skill isStuck(id) says is stuck (the wheel-spinning guard, Part 2, item 4a).
@@ -3114,6 +3235,15 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     var sum = 0;
     for (var id in w) if (Object.prototype.hasOwnProperty.call(w, id) && isDone(id)) sum += w[id];
     return Math.min(100, Math.round(sum));
+  }
+  // how the page shows "Regents ready" (December 2026 review, proposal 1.5): a count of the done skills that carry a
+  // Regents weight until `readyFrom` of them are done, then the percentage bar. Display only: the weights and
+  // regentsReady() are as before. opts.from overrides `readyFrom` (tests).
+  function readyView(w, isDone, opts) {
+    var n = 0, from = opts && typeof opts.from === 'number' ? opts.from : G.readyFrom;
+    for (var id in w) if (Object.prototype.hasOwnProperty.call(w, id) && w[id] > 0 && isDone(id)) n++;
+    from = Math.max(0, Math.floor(Number(from) || 0));
+    return { bar: n >= from, n: n, from: from, percent: regentsReady(w, isDone) };
   }
   // startHere (step N, optional): the quick check-up's Start here skills, lowest first (global depth, then branch order, as
   // src/diagnostic.js quick result() sorts them); within one rank they come first, in that order. Without it, as before.
@@ -3238,7 +3368,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     return { day: today, skill: pathIds[0] || null, need: G.quest.problems, refresh: leastFresh || null, solved: 0, refreshed: false, done: false };
   }
 
-  return { weights: weights, regentsReady: regentsReady, path: path, xp: xp, namedXp: namedXp, dayDone: dayDone, streakNow: streakNow, carry: carry, abilitiesFor: abilitiesFor,
+  return { weights: weights, regentsReady: regentsReady, readyView: readyView, path: path, xp: xp, namedXp: namedXp, dayDone: dayDone, streakNow: streakNow, carry: carry, abilitiesFor: abilitiesFor,
     rocketParts: rocketParts, rocket: rocket, bosses: bosses, quest: quest, category: category, days: days, config: G };
 }));
 
@@ -3951,6 +4081,24 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     if (fns.start && M.skills[fns.start]) here = fns.start;
     return { status: status, view: view, next: next, here: here || next, hereUnit: (here || next) ? M.skills[here || next].unit : null, counts: counts };
   }
+  // What a skill's progress record still needs once its count on your own is met (the review of December 2026,
+  // proposal 1.1): a "3 of 3" card names what is left, so it never reads as finished, or as work that didn't count.
+  // From src/progress.js view(): 'explain' (one step explained), 'varied' (a solve a new way), 'spaced' (a solve later in
+  // this visit), in that order; [] while the count is short or nothing else is missing. Ids only; the done rule is
+  // progress.js's and does not change here.
+  function leftToDo(v) {
+    var out = [];
+    if (!v || !(v.clean >= v.need) || v.status === 'done' || v.status === 'refresh') return out;
+    if (v.needExplanation && !v.explained) out.push('explain');
+    if ((v.varied || 0) < (v.needVaried || 0)) out.push('varied');
+    if ((v.spaced || 0) < (v.needSpaced || 0)) out.push('spaced');
+    return out;
+  }
+  // Whether the student has worked on a skill this visit (a check, a solve, help, a flagged line or a step explained):
+  // a locked skill with work says the work is kept (proposal 1.1). From src/progress.js view().
+  function startedOn(v) {
+    return !!(v && (v.clean > 0 || v.attempts > 0 || v.helped > 0 || v.flagged > 0 || v.explained));
+  }
   // A region as a student sees it: its rows bottom up with the coming-soon skills left out unless the switch is on, and
   // how many were left out. A coming-soon skill never blocks the skills after it (src/progress.js), so hiding it hides
   // nothing a student needs.
@@ -4018,7 +4166,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   }
 
   var API = { model: model, ancestors: ancestors, descendants: descendants, route: route, light: light, filter: filter, search: search, searchProblems: searchProblems,
-    miniMap: miniMap, studentStates: studentStates, realStates: realStates, studentRegion: studentRegion, pageData: pageData, notesText: notesText, parseHash: parseHash,
+    miniMap: miniMap, studentStates: studentStates, realStates: realStates, leftToDo: leftToDo, startedOn: startedOn, studentRegion: studentRegion, pageData: pageData, notesText: notesText, parseHash: parseHash,
     practiceWords: practiceWords, config: CONFIG };
   // ------------------------------------------------------------------ the page (the only DOM code)
   // mount(doc, data, opts): builds the explorer into #te-root. opts.config merges into src/tree-explorer-config.js.
@@ -4026,7 +4174,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   // the mode and the filters live in this closure until the page is closed.
   // Student mode (opts.mode 'student', the student page's tree tab, src/app.js):
   //   opts.root      the element to build into (default #te-root)
-  //   opts.escapeRoot  the part of the page where Escape closes the drawer (default opts.root)
+  //   opts.escapeRoot  the part of the page where Escape closes the drawer (default opts.root; an element or anything with contains(node))
   //   opts.model     a model already built (src/app.js shares one with the "What you just practiced" mini-map)
   //   opts.t(k, v)   the student's words (src/strings.js), English or Spanish; the explorer adds none of its own
   //   opts.states()  realStates() for the visit's record, read again at every redraw
@@ -4123,6 +4271,10 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     function hiddenSoon(id) {
       if (student) { var S0 = students(); return !st.showSoon && !!S0 && S0.status[id] === 'soon'; }
       return st.student && !st.showSoon && !M.skills[id].canFinish;
+    }
+    // a touch screen with no mouse (a phone or tablet): the region's help says "Tap", not arrow keys and Tab (4.11)
+    function touchScreen() {
+      try { return !!(win.matchMedia && win.matchMedia('(hover: none) and (pointer: coarse)').matches); } catch (e) { return false; }
     }
     function markers() { return (student && opts.markers ? opts.markers() : null) || { quest: [], missions: {} }; }
     // a small rocket drawn in code: the student's rocket on the world map (src/app.js draws the big one)
@@ -4420,12 +4572,21 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       var node = h('div', { 'class': cls, 'data-id': id, style: regionStyle(k.unit) });
       var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [student && sb.svg ? lineIcon(sb.svg, sb.icon, 'te-skill__icon') : h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), ' ' + sb.words])];
       var label = nameOf(id) + '. ' + sb.words + '.';
-      if (S && sb.code === 'working') {
+      // the count on a working card; on the student's page also on an open card whose count is met but which is not
+      // done yet (no flag or help made it "working"), so its "+ …" line below has its count (proposal 1.1)
+      if (S && (sb.code === 'working' || student && sb.code === 'open' && leftToDo(S.view[id]).length)) {
         var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = student ? W('tx-own', { n: Math.min(v.clean, v.need), need: v.need }) : v.clean + ' of ' + v.need + ' on your own';
         // the student's dots are drawn (filled for each one done on her own, a ring for each to go); the audit page keeps ● ○
         for (var d = 0; d < v.need; d++) dots.appendChild(h('span', { 'class': (student ? 'te-dot' : '') + (d < v.clean ? (student ? ' ' : '') + 'is-on' : ''), text: student ? null : d < v.clean ? '●' : '○' }));
         bits.push(h('span', { 'class': 'te-skill__progress' }, [dots, ' ' + mine]));
         label += ' ' + mine + '.';
+        // the count is met but the skill is not done: name what is left (proposal 1.1), so "3 of 3" never reads as finished
+        var left = student ? leftToDo(v) : [];
+        if (left.length) {
+          var leftWords = left.map(function (k) { return W('tx-left-' + k); });
+          bits.push(h('span', { 'class': 'te-skill__left', 'data-left': left.join(' ') }, [leftWords.map(function (w) { return '+ ' + w; }).join(' · ')]));
+          label += ' ' + W('tx-left-aria', { list: leftWords.join(', ') });
+        }
       }
       if (isNext) { var nx = student ? W('hud-next').replace(/[:：]\s*$/, '') : 'Recommended next'; bits.push(student ? h('span', { 'class': 'te-tag te-tag--next' }, [lineIcon('star', '★'), nx]) : h('span', { 'class': 'te-tag te-tag--next', text: '★ ' + nx })); label += ' ' + nx + '.'; }
       if (!S && k.engine === 'partial') bits.push(h('span', { 'class': 'te-tag te-tag--quiet', text: 'engine: partial' }));
@@ -4447,9 +4608,16 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         var ul = h('ul', { 'class': 'te-chips', 'aria-label': student ? W('tx-chips-aria') : 'Needs from other branches' });
         k.chips.forEach(function (c) {
           var lit = L && L.roles[c.needs];
-          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit), tabindex: student ? -1 : null,
-            'aria-label': student ? W('tx-chip-aria', { skill: nameOf(c.needs), region: M.regions[c.unit].name }) : 'Needs: ' + M.skills[c.needs].name + ', in ' + M.regions[c.unit].name + (lit ? ' (lit)' : '') + '. Go there.',
-            on: { click: function () { st.opener = 'skill-' + c.needs; go('#skill-' + c.needs); } } }, [icon(c.unit, 'te-icon--sm'), h('span', { text: student ? W('tx-needs') + ' ' : 'Needs: ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])])]));
+          // the student's card says what it needs from another region in plain text (review 4.9): no tab stop of its own;
+          // the drawer's "Needs first" list still goes there
+          if (student) {
+            ul.appendChild(h('li', { 'class': 'te-chip te-chip--text' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit) },
+              [icon(c.unit, 'te-icon--sm'), h('span', { text: W('tx-needs') + ' ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])]));
+            return;
+          }
+          ul.appendChild(h('li', {}, [h('button', { type: 'button', 'class': 'te-chip' + (lit ? ' is-lit' : ''), 'data-key': 'chip-' + id + '-' + c.needs, 'data-needs': c.needs, style: regionStyle(c.unit),
+            'aria-label': 'Needs: ' + M.skills[c.needs].name + ', in ' + M.regions[c.unit].name + (lit ? ' (lit)' : '') + '. Go there.',
+            on: { click: function () { st.opener = 'skill-' + c.needs; go('#skill-' + c.needs); } } }, [icon(c.unit, 'te-icon--sm'), h('span', { text: 'Needs: ' }), skillName(c.needs), h('span', { 'class': 'te-chip__where' }, [' · ', regionName(c.unit)])])]));
         });
         node.appendChild(ul);
       }
@@ -4473,7 +4641,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       var hidden = R.skills.filter(hiddenSoon).length;
       sec.appendChild(h('div', { 'class': 'te-view__head' }, [
         h(student ? 'h3' : 'h2', { id: 'te-branch-title', 'class': 'step-title te-branch__title' }, [icon(u), regionName(u)]),
-        student ? h('p', { 'class': 'te-note', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W('tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') }) :
+        student ? h('p', { 'class': 'te-note', 'data-help': touchScreen() ? 'touch' : 'keys', text: W(R.skills.length === 1 ? 'tx-climb-one' : 'tx-climb', { n: R.skills.length - hidden }) + ' ' + W(touchScreen() ? 'tx-climb-help-touch' : 'tx-climb-help') + (hidden ? ' ' + W('tx-soon-hidden', { n: hidden }) : '') }) :
         h('p', { 'class': 'te-note', text: plural(R.skills.length, 'skill') + ' in ' + plural(R.rows.length, 'row') + ', climbing from the bottom up. Lines join skills in this branch; a chip names a skill it needs from another branch (tap it to go there). Arrow keys move between skills.' + (hidden ? ' ' + plural(hidden, 'coming-soon skill') + ' hidden.' : '') })
       ]));
       // step N: the page's quiet line in the region's header (the region check's offer), never a pop-up
@@ -4485,6 +4653,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       climb.appendChild(lines);
       var rows = h('div', { 'class': 'te-rows' });
       var ms = student ? (markers().missions || {})[u] : null;
+      if (ms && ms.near === false) ms = null;   // the feel review, 4.11: a locked mission shows only once it is within reach
       if (ms) {
         rows.appendChild(h('div', { 'class': 'te-boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon('rocket', '♛', 'te-boss__crown'),
           h('span', { 'class': 'te-boss__words' }, [h('strong', { text: W('tx-mission-top') }), ' ' + ms.words]),
@@ -4532,14 +4701,13 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       });
     }
     // student mode: a climb is one Tab stop (a roving tabindex): only one skill has tabindex 0, the one last focused or
-    // picked; the arrow keys (climbKeys) move between the skills, and Tab from that skill goes on to its own chips (the
-    // other skills' chips wait until their skill is focused), then out of the climb
+    // picked; the arrow keys (climbKeys) move between the skills, and Tab from that skill goes out of the climb (its
+    // "Needs" chips are plain text since review 4.9)
     function rove(id) {
       var climb = els.view.querySelector('.te-climb');
       if (!climb || !id) return;
       st.rove = id;
       Array.prototype.forEach.call(climb.querySelectorAll('.te-skill'), function (b) { b.tabIndex = b.getAttribute('data-id') === id ? 0 : -1; });
-      Array.prototype.forEach.call(climb.querySelectorAll('.te-chip'), function (c) { var n = c.closest ? c.closest('.te-node') : null; c.tabIndex = n && n.getAttribute('data-id') === id ? 0 : -1; });
     }
     // arrow keys in the climb: left and right along a row, up and down to the nearest skill in the row above or below
     function climbKeys(e) {
@@ -4595,17 +4763,23 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     }
     // student mode: the drawer holds the page's own panel for the skill (#tree-details, filled by opts.details), then
     // "Set as goal" and the goal's route
+    // The page's panel may take the Close button into its own title bar (opts.details(el, id, { close }): the skill's
+    // name, its status and its one main button, review 4.10); when it does not, the bar names the region as before.
     function studentPanel() {
       var id = st.skill;
-      els.panel.appendChild(h('div', { 'class': 'te-panel__top' }, [h('span', { 'class': 'te-panel__where', style: regionStyle(M.skills[id].unit) }, [icon(M.skills[id].unit, 'te-icon--sm'), regionName(M.skills[id].unit)]),
-        h('button', { type: 'button', 'class': 'btn btn--quiet te-panel__close', 'data-key': 'panel-close', 'aria-label': W('tx-close-aria'), on: { click: closePanel } }, [lineIcon('close', '✕'), W('tx-close')])]));
+      var closeBtn = h('button', { type: 'button', 'class': 'btn btn--quiet te-panel__close', 'data-key': 'panel-close', 'aria-label': W('tx-close-aria'), on: { click: closePanel } }, [lineIcon('close', '✕'), W('tx-close')]);
       var body = h('div', { 'class': 'te-panel__body' });
       els.panel.appendChild(body);
       var det = h('div', { 'class': 'tree-details', id: 'tree-details' });
       body.appendChild(det);
+      var bar = function () {
+        if (det.contains(closeBtn)) return;
+        els.panel.insertBefore(h('div', { 'class': 'te-panel__top' }, [h('span', { 'class': 'te-panel__where', style: regionStyle(M.skills[id].unit) }, [icon(M.skills[id].unit, 'te-icon--sm'), regionName(M.skills[id].unit)]), closeBtn]), body);
+      };
       // a skill picker (Part B) fills the drawer itself (pick.details): its own panel, and no goal box
-      if (st.pick && typeof st.pick.details === 'function') { st.pick.details(det, id); return; }
-      if (opts.details) opts.details(det, id);
+      if (st.pick && typeof st.pick.details === 'function') { bar(); st.pick.details(det, id); return; }
+      if (opts.details) opts.details(det, id, { close: closeBtn });
+      bar();
       var goalOn = st.light && st.light.kind === 'goal' && st.light.id === id;
       var box = h('div', { 'class': 'te-goalbox' });
       box.appendChild(h('div', { 'class': 'te-actions' }, [h('button', { type: 'button', 'class': 'btn btn--ghost te-goal', 'data-key': 'goal', 'aria-pressed': goalOn ? 'true' : 'false',
@@ -4916,9 +5090,22 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         if (r.problem && focusKey('problem-' + r.problem)) return;
         if (r.standard && focusKey('stdbtn-' + r.standard)) return;
         if (t) t.focus({ preventScroll: true });
-      } else if (r.view === 'branch') { (student && st.skill && M.skills[st.skill].unit === r.unit && focusKey('skill-' + st.skill)) || focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
+      } else if (r.view === 'branch') { (student && st.skill && M.skills[st.skill].unit === r.unit && focusKey('skill-' + st.skill)) || (student && focusHere(r.unit)) || focusKey('skill-' + (M.regions[r.unit].rows[0] || [])[0]) || els.view.focus(); }
       else if (st.unit === null && st.lastUnit) focusKey('card-' + st.lastUnit) || focusKey('lcard-' + st.lastUnit) || els.view.focus();
       st.lastUnit = r.view === 'branch' ? r.unit : st.lastUnit;
+    }
+    // the feel review, 4.11: a region opens at "You are here" (the states' `here`: the starting point, the skill being
+    // worked on, else next on the path) when that skill is in it: the climb's Tab stop moves there, it takes focus and
+    // is scrolled to the middle of the screen, so a phone doesn't open on a wall of locks at the top of the climb
+    function focusHere(u) {
+      var S = students(), id = S && S.here;
+      if (!id || !M.skills[id] || M.skills[id].unit !== u) return false;
+      var b = els.view.querySelector('.te-climb .te-skill[data-id="' + id + '"]');
+      if (!b || b.offsetParent === null) return false;
+      rove(id);
+      b.focus({ preventScroll: true });
+      if (b.scrollIntoView) b.scrollIntoView({ block: 'center' });
+      return true;
     }
     doc.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !st.panel) return;

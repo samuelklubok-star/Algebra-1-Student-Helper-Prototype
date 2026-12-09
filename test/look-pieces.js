@@ -377,6 +377,17 @@ function measure(cue, config, volume) {
   ok(!/'coral'|'violet'|'xl'|'large'/.test(dpSrc), 'display: src/app.js names no accent or size itself (they come from src/look-config.js)');
 }
 
+// ------------------------------------------------------------------ 6b. one way in on Practice (src/look-config.js, practice; review 2026-12, 4.1)
+{
+  const LC = require('../src/look-config.js'), STRS = require('../src/strings.js');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
+  ok(LC.practice && LC.practice.fold === true, 'practice: the fold of "Pick a problem" is on by default');
+  ['en', 'es'].forEach((l) => ok(['pk-first', 'pk-again', 'pk-modes'].every((k) => typeof STRS[l][k] === 'string' && STRS[l][k].length > 0), 'practice: the folds\' words in ' + l));
+  const pfSrc = app.slice(app.indexOf('// ---- one way in on Practice'), app.indexOf('  function renderTopicBody()'));
+  ok(pfSrc.length > 500 && !/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon/.test(pfSrc), 'practice: the fold\'s code stores nothing and sends nothing');
+  ok(/h\('details'/.test(pfSrc) && /h\('summary'/.test(pfSrc), 'practice: the folds are the browser\'s own <details> and <summary> (keyboard and screen readers as for any fold)');
+}
+
 // ------------------------------------------------------------------ 5. the two instruction files
 // CLAUDE.md is a short copy of .github/copilot-instructions.md: both name the look's four modules, and both list the same
 // src modules as plain ES5 (review: the Copilot file named none of the four)

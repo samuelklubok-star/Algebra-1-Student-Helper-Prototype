@@ -89,6 +89,53 @@ const CASES = {
     more: [['2.5, 3, 3.5, 2', (sc) => sc.values.length === 4], ['1, 2', null, 'shape']]
   }
 };
+// the December 2026 review, proposal 2.5: the pictures for the units that had none (their blank boxes draw "?" more than once)
+const LATER = ['twoTables', 'timesChain', 'slopeTriangle', 'squareTiles', 'fractionStrips', 'percentBar', 'numberCards'];
+Object.assign(CASES, {
+  twoTables: {
+    negative: ['2x + 3y = 12 and 4x − 3y = 6', (sc) => sc.equations.join('|') === '2x + 3y = 12|4x − 3y = 6' && sc.vars.join() === 'x,y' && sc.text.some((t) => t.key === 'vz-tables-blank')],
+    one: ['y = x + 1, x + y = 7', (sc) => sc.equations.length === 2],
+    square: ['y = x² and y = x + 2', (sc) => sc.equations[0] === 'y = x²'],
+    more: [['2x + 3 = 11', null, 'shape'], ['a + b = 4 and a − b = 2', (sc) => sc.vars.join() === 'a,b'], ['x + y + z = 1 and x − y = 2', null, 'shape']]
+  },
+  timesChain: {
+    negative: ['a_n = 8(−40)^(n − 1)', (sc) => sc.start === '8' && sc.factor === '(−40)' && sc.arrows === null && sc.labels.includes('…')],
+    one: ['900(0.9)²', (sc) => sc.start === '900' && sc.factor === '0.9' && sc.arrows === 2],
+    square: ['x² + 1', null, 'shape'],
+    more: [['2000(0.1)^t = 2420', (sc) => sc.end === '2420' && sc.arrows === null], ['6(1/3)^m = 54', (sc) => sc.factor === '(1/3)'], ['640(0.5)³', (sc) => sc.arrows === 3], ['5(2)^9', (sc) => sc.arrows === null], ['2x + 3', null, 'shape']]
+  },
+  slopeTriangle: {
+    negative: ['(10 − 30)/(5 − 1)', (sc) => sc.kind === 'differences' && sc.labels.join('|') === '10 − 30|5 − 1'],
+    one: ['(11 − 3)/(6 − 2)', (sc) => sc.kind === 'differences' && sc.labels.join('|') === '11 − 3|6 − 2' && sc.text.some((t) => t.key === 'vz-slope-legs')],
+    square: ['x² + 1', null, 'shape'],
+    // two points alone get no triangle: which way it leans would be the sign of the slope, part of the answer
+    more: [['(2, 3) and (6, 11)', null, 'shape'], ['(2, 9) and (6, 1)', null, 'shape'], ['(1, 4) and (5, 4)', null, 'shape']]
+  },
+  squareTiles: {
+    negative: ['y = x² − 4x + 12', (sc) => sc.b === -4 && sc.part === '−4x' && sc.text.some((t) => t.key === 'vz-square-take')],
+    one: ['x² + x = 6', (sc) => sc.b === 1 && sc.part === 'x'],
+    square: ['x² + 6x = 72', (sc) => sc.b === 6 && sc.labels.join() === 'x²,x,x'],
+    more: [['2x² + 4x = 6', null, 'shape'], ['y = (x² − 4x + 4) + 12', null, 'shape'], ['x² = 9', null, 'shape']]
+  },
+  fractionStrips: {
+    negative: ['5/8 − 1/8', (sc) => sc.fractions.join() === '5/8,1/8'],
+    one: ['1/4 + 1/8', (sc) => sc.fractions.join() === '1/4,1/8' && sc.text.filter((t) => t.key === 'vz-strip').length === 2],
+    square: ['x² + 1', null, 'shape'],
+    more: [['(3/4) · (1/7)', (sc) => sc.fractions.join() === '3/4,1/7'], ['(3/2) ÷ (4/3)', null, 'shape'], ['1/13 + 1/2', null, 'too-many'], ['1/2', null, 'shape']]
+  },
+  percentBar: {
+    negative: ['0.15 · 80', (sc) => sc.whole === '80' && sc.part === '0.15'],
+    one: ['30% of 80', (sc) => sc.whole === '80' && sc.part === '30%'],
+    square: ['x² + 1', null, 'shape'],
+    more: [['40 · 1.5', (sc) => sc.whole === '40' && sc.part === '1.5'], ['4 · 5', null, 'shape'], ['0.5 · 0.5', null, 'shape'], ['40 · 4.5', null, 'too-many']]
+  },
+  numberCards: {
+    negative: ['3, −2, 5', (sc) => sc.cards.join() === '3,−2,5'],
+    one: ['20, 2, 5, 16, 13', (sc) => sc.cards.join() === '20,2,5,16,13'],
+    square: ['x² + 1', null, 'shape'],
+    more: [['lower half: 9, 4, 2', (sc) => sc.cards.join() === '9,4,2'], ['1, 2', null, 'shape'], ['(61 + 85 + 91 + 71)/4', null, 'shape'], ['1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13', null, 'too-many']]
+  }
+});
 const leakWords = (sc, lang) => V.texts(sc, say(lang));
 // the words with the student's own pieces (the labels, the part or rule drawn) taken out: a picture repeats the line it
 // is drawn from, and repeating what the student wrote is not giving an answer away. What is left must pass the guard.
@@ -108,7 +155,7 @@ Object.keys(CASES).forEach((model) => {
       ok(sc.text.every((t) => V.textKeys.includes(t.key) && T.en[t.key] && T.es[t.key]), `${model} "${line}": every text key is listed and in both languages (${sc.text.map((t) => t.key)})`);
       const svg = V.draw(sc, fakeDoc(), say('en'));
       ok(svg && svg.tagName === 'svg' && svg.attrs.role === 'img' && svg.attrs['aria-label'] && svg.attrs['aria-label'] === V.words(sc, say('en')), `${model} "${line}": an SVG with role img and the words as its label`);
-      ok(count(svg, (e) => e.tagName === 'text') === sc.labels.length || model === 'tableGraph' || model === 'area' || model === 'tape' || model === 'dataPlot' || model === 'machine',
+      ok(count(svg, (e) => e.tagName === 'text') === sc.labels.length || model === 'tableGraph' || model === 'area' || model === 'tape' || model === 'dataPlot' || model === 'machine' || LATER.includes(model),
         `${model} "${line}": every label drawn once (${count(svg, (e) => e.tagName === 'text')} texts, ${sc.labels.length} labels)`);
       const drawnTexts = []; walk(svg, (e) => { if (e.tagName === 'text') drawnTexts.push(e.text); });
       ok(drawnTexts.every((tx) => sc.labels.includes(tx) || tx === '?' || tx === '1'), `${model} "${line}": every drawn text is a listed label (${drawnTexts})`);
@@ -139,9 +186,94 @@ Object.keys(CASES).forEach((model) => {
   // review finding 2-6: numbers alone on both pans are never drawn level (12 = 3 would read as true)
   ['12 = 3', '2 + 3 = 5', '7 < 4'].forEach((ln) => { const r = V.scene({ model: 'balance', line: ln }, {}); ok(!r.ok && r.reason === 'no-letter', `balance: no letter on either pan is refused (${ln})`); });
   ok(V.scene({ model: 'balance', line: '12 = 3x' }, {}).ok, 'balance: a letter on one pan still draws');
+  // review 2026-12, 2.1: nothing can be counted off the parabola sketch. No ticks or grid lines on its axes, the window
+  // the same distance either side of the y axis (never centered on the vertex), and no sketch at all on a problem that
+  // asks for the vertex, vertex form, a maximum or minimum or the axis of symmetry
+  [['y = x² − 6x + 5', 3], ['x² + 4x − 3 = 0', -2], ['−x² + 2x + 8 = 0', 1], ['2x² − 3', 0], ['x² − 10x + 21 = 0', 5]].forEach(([ln, xv]) => {
+    const sc = V.scene({ model: 'parabola', line: ln, problem: S.analyzeProblem('Solve ' + ln.replace(/^y = /, '') + (/=/.test(ln.replace(/^y = /, '')) ? '' : ' = 0')) }, { width: 320 });
+    if (!ok(sc.ok, `parabola "${ln}": draws on a solve problem (${sc.reason})`)) return;
+    const flat = []; (function w(list) { (list || []).forEach((s) => { flat.push(s); w(s.shapes); }); })(sc.shapes);
+    ok(!flat.some((s) => /vz-tick|vz-gridline/.test(s.cls || '')), `parabola "${ln}": no ticks or grid lines to count`);
+    ok(flat.filter((s) => s.type === 'line').every((s) => s.cls === 'vz-axis'), `parabola "${ln}": the only lines are the two axes`);
+    const axes = flat.filter((s) => s.type === 'line' && s.cls === 'vz-axis');
+    const grid = flat.filter((s) => s.type === 'rect' && s.cls === 'vz-grid')[0];
+    const yAxis = axes.filter((s) => s.x1 === s.x2)[0];
+    ok(grid && yAxis && Math.abs((yAxis.x1 - grid.x) - (grid.x + grid.w - yAxis.x1)) < 1, `parabola "${ln}": the y axis is in the middle, so the window says nothing about the vertex (${JSON.stringify({ yAxis, grid })})`);
+    // the lowest or highest point of the curve sits on the vertex's side of the y axis (the shape), never in the middle
+    const curve = flat.filter((s) => s.type === 'path')[0], ys = curve ? curve.points.map((p) => p[1]) : [];
+    const turn = curve ? curve.points[ys.indexOf(sc.opens === 'up' ? Math.max.apply(null, ys) : Math.min.apply(null, ys))] : null;
+    ok(turn && (xv === 0 ? Math.abs(turn[0] - yAxis.x1) < 3 : Math.sign(turn[0] - yAxis.x1) === Math.sign(xv)), `parabola "${ln}": the curve turns on the vertex's side of the y axis`);
+    ok(!/tick|marca/i.test(V.words(sc, say('en')) + V.words(sc, say('es'))), `parabola "${ln}": the words no longer speak of tick marks`);
+    ok(V.leakTexts(sc, say('en')).every((w) => !/\{/.test(w)) && V.texts(sc, say('es')).every((w) => !/\{/.test(w)), `parabola "${ln}": every word filled in`);
+  });
+  ['Find the vertex of y = x² − 6x + 5', 'Rewrite in vertex form: y = x² − 4x + 12', 'Find the vertex of y = (x + 5)² + 8', 'Halla el vértice de y = x² − 6x + 5'].forEach((txt) => {
+    const P = S.analyzeProblem(txt), line = txt.replace(/^.*?(y = )/, '$1');
+    const sc = V.scene({ model: 'parabola', line, problem: P.ok ? P : { ok: false, raw: txt } }, { width: 320 });
+    ok(!sc.ok && sc.reason === 'asks-vertex', `parabola: no sketch on "${txt}" (${sc.ok ? 'drew it' : sc.reason})`);
+    const viaFirst = V.first(['parabola'], line, { problem: P.ok ? P : { ok: false, raw: txt }, width: 320 });
+    ok(viaFirst === null, `parabola through first(): none on "${txt}"`);
+    const viaAsks = V.scene({ model: 'parabola', line }, { width: 320, asks: P.ok ? P : { ok: false, raw: txt } });
+    ok(!viaAsks.ok && viaAsks.reason === 'asks-vertex', `parabola: opts.asks (the page's reading before a Check) holds it back on "${txt}"`);
+  });
+  ['the maximum height of y = −x² + 4x + 1', 'el mínimo de y = x² + 2', 'the axis of symmetry of y = x² − 2x', 'el eje de simetría de y = x² − 2x'].forEach((txt) => {
+    const sc = V.scene({ model: 'parabola', line: txt.replace(/^.*?(y = )/, '$1'), problem: { ok: false, raw: txt } }, { width: 320 });
+    ok(!sc.ok && sc.reason === 'asks-vertex', `parabola: no sketch when the problem asks "${txt}"`);
+  });
+  // the table picture's words name its column: "The x column holds …", never "The {x} column" (review 2026-12, 2.1)
+  ['y = x + 2', 'y = −2x + 3', 'y = 4'].forEach((ln) => {
+    const sc = V.scene({ model: 'tableGraph', line: ln }, { width: 320 });
+    const blank = sc.ok && sc.text.filter((t) => t.key === 'vz-table-blank')[0];
+    ok(blank && blank.params.x === 'x', `tableGraph "${ln}": the blank column's words carry its letter`);
+    ['en', 'es'].forEach((lg) => {
+      const words = V.words(sc, say(lg));
+      ok(!/\{|\}/.test(words), `tableGraph "${ln}" (${lg}): every word filled in: ${words}`);
+      ok(lg === 'en' ? /The x column holds/.test(words) : /La columna x tiene/.test(words), `tableGraph "${ln}" (${lg}): names the x column: ${words}`);
+    });
+  });
   ok(V.scene({ model: 'balance', line: '2x + 3 = 11' }, { width: 900 }).width === PC.visuals.maxWidth, 'a wide box: laid out for maxWidth');
   ok(V.scene({ model: 'tape', line: '5x + 1 = 16' }, { config: { visuals: { tape: { maxCopies: 4 } } } }).reason === 'too-many', 'config override: maxCopies');
   ok(V.scene({ model: 'nothing', line: 'x = 1' }).ok === false && V.scene(null).ok === false && V.draw(null, fakeDoc()) === null, 'an unknown model or no scene: refused, nothing drawn');
+}
+
+// ---------------------------------------------------------------------------- the later units' pictures (proposal 2.5)
+// Each shows what is written and a blank for every worked value: none of the values worked out from the line (a
+// product, a difference, half of b and its square, a part of the whole, a sum of fractions, the middle card) is in any
+// word, label or drawn text, in English or Spanish; the slope triangle has no grid, tick or axis; the cards keep the
+// order written.
+{
+  const allText = (sc) => ['en', 'es'].map((lg) => V.texts(sc, say(lg)).join(' | ') + ' | ' + V.words(sc, say(lg))).join(' || ');
+  const shapesOf = (sc) => { const out = []; const w = (l) => (l || []).forEach((s) => { out.push(s); if (s.shapes) w(s.shapes); }); w(sc.shapes); return out; };
+  const noNumber = (sc, nums, what) => {
+    const all = allText(sc);
+    nums.forEach((n) => ok(!new RegExp('(^|[^0-9.])' + esc(String(n)) + '($|[^0-9])').test(all), `${what}: "${n}" is nowhere in the picture (${all})`));
+  };
+  const chain = V.scene({ model: 'timesChain', line: '20 (3) ^ (3)', problem: S.analyzeProblem('Evaluate 20(3)^x for x = 3') }, {});
+  ok(chain.ok && chain.arrows === 3 && shapesOf(chain).filter((s) => s.type === 'text' && s.text === '?').length === 3, 'times chain: the Evaluate problem puts three arrows and three blank boxes after 20');
+  noNumber(chain, [60, 180, 540, 27], 'times chain 20(3)^3');
+  const chain2 = V.scene({ model: 'timesChain', line: '3 (3) ^ ((5) - 1)', problem: S.analyzeProblem('Evaluate 3(3)^(n − 1) for n = 5') }, {});
+  ok(chain2.ok && chain2.arrows === null && chain2.text.some((t) => t.key === 'vz-chain-more'), 'times chain: an exponent with arithmetic in it (n − 1) never shows its count of arrows');
+  noNumber(chain2, [4, 9, 27, 81, 243], 'times chain 3(3)^(n − 1)');
+  const tri = V.scene({ model: 'slopeTriangle', line: '(27 − 9)/(5 − 2)' }, {});
+  ok(tri.ok && !shapesOf(tri).some((s) => /vz-grid|vz-tick|vz-axis/.test(s.cls || '')), 'slope triangle: no grid, tick or axis');
+  noNumber(tri, [18, 3, 6], 'slope triangle (27 − 9)/(5 − 2)');
+  // the triangle leans the same way whatever the signs: a rising and a falling slope draw the very same shapes
+  const shapeKey = (sc) => JSON.stringify(shapesOf(sc).filter((x) => x.type !== 'text'));
+  const up = V.scene({ model: 'slopeTriangle', line: '(30 − 10)/(5 − 1)' }, {}), down = V.scene({ model: 'slopeTriangle', line: '(10 − 30)/(5 − 1)' }, {});
+  ok(up.ok && down.ok && shapeKey(up) === shapeKey(down), 'slope triangle: a positive and a negative slope lean the same way (the sign is part of the answer)');
+  const sq = V.scene({ model: 'squareTiles', line: 'x² + 6x = 72' }, {});
+  ok(sq.ok && shapesOf(sq).filter((s) => s.type === 'text' && s.text === '?').length === 5, 'square tiles: both strips, the corner and its two sides are blank');
+  noNumber(sq, [3, 9, 81, 3 + 'x'], 'square tiles x² + 6x');
+  const bar = V.scene({ model: 'percentBar', line: '0.15 · 80' }, {});
+  noNumber(bar, [12], 'percent bar 0.15 · 80');
+  const fr = V.scene({ model: 'fractionStrips', line: '1/4 + 1/8' }, {});
+  noNumber(fr, ['3/8', '2/8', 3], 'fraction strips 1/4 + 1/8');
+  ok(fr.ok && shapesOf(fr).filter((s) => s.cls === 'vz-strip__mark').length === 2, 'fraction strips: each shaded part carries a slash, not only a fill');
+  const cards = V.scene({ model: 'numberCards', line: '20, 2, 5, 16, 13' }, {});
+  ok(cards.ok && cards.cards.join() === '20,2,5,16,13' && !/median|middle number|centro de los|mediana/i.test(V.words(cards, say('en')) + V.words(cards, say('es'))), 'number cards: the order written, no middle named');
+  const tabs = V.scene({ model: 'twoTables', line: '2x + 3y = 12 and 4x − 3y = 6' }, {});
+  ok(tabs.ok && shapesOf(tabs).filter((s) => s.type === 'text' && s.text === '?').length === 12, 'two tables: every one of the twelve cells is blank');
+  ok(V.laterModels.join() === LATER.join(), 'the models of the later units are listed for the page');
+  LATER.forEach((m) => ok(T.en['vz-cap-' + m] && T.es['vz-cap-' + m], `${m}: its caption in both languages`));
 }
 
 // ---------------------------------------------------------------------------- picture leak tests over the bank
@@ -159,7 +291,10 @@ D.problems.forEach((p) => {
       if (!sc.ok) return;
       drawn++; byModel[model] = (byModel[model] || 0) + 1;
       // the line after this one in the solution (a story's first solution line repeats its equation: then there is no "next")
-      const next = li < sol.length && noSpace(sol[li]) !== noSpace(line) ? noSpace(sol[li]) : null;
+      // (nor when the problem itself is drawn and its next line is one of the problem's own equations as written: a system's
+      // second equation, or a story's target the page hides by itself; the December 2026 review, proposal 2.5, twoTables)
+      const own = li === 0 ? String(P.body || text).split(/\s+and\s+|\s*[,;]\s*/).map(noSpace) : [];
+      const next = li < sol.length && noSpace(sol[li]) !== noSpace(line) && !own.includes(noSpace(sol[li])) ? noSpace(sol[li]) : null;
       const answers = P.answerText ? String(P.answerText).split(/\s+or\s+/).map(noSpace) : [];
       // no label is the answer (unless the drawn line is itself the last solution line) and no label is the next line
       sc.labels.forEach((l) => {
@@ -221,7 +356,9 @@ ok(Object.keys(byModel).length >= 5, `at least five renderers draw bank lines ($
     const e = MAP.skills[id];
     if (e.visuals.length) {
       mapped++;
-      ok(e.visuals.length <= 2 && e.visuals.every((m) => known.includes(m)) && typeof e.why === 'string' && e.why.length > 20, `${id}: one or two known visuals and a why`);
+      // (the December 2026 review, proposal 2.5: a third picture for a skill whose first two never draw its problem, a system or
+      // x² + bx, so the new one comes first and the older ones stay for the student's own lines)
+      ok(e.visuals.length <= 3 && e.visuals.every((m) => known.includes(m)) && typeof e.why === 'string' && e.why.length > 20, `${id}: one to three known visuals and a why`);
       // at least one practice problem line of this skill draws with one of its visuals (the V1 pictures count through StepCheck.terms)
       const probs = D.problems.filter((p) => (p.skills || []).includes(id));
       let any = false;
@@ -470,8 +607,99 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
   ok(JSON.stringify(V.gridMove(F0, { x: 0, y: 0 }, 'ArrowUp', true)) === '{"x":0,"y":0.5}' && JSON.stringify(V.gridMove(F0, { x: 0, y: 0 }, 'PageDown', true)) === '{"x":0,"y":-2.5}', 'Shift halves the arrows and Page Up / Page Down on a grid too');
   ok(JSON.stringify(V.gridSnap(F0, 2.45, 3.1)) === '{"x":2.5,"y":3}' && JSON.stringify(V.gridSnap(F0, 2.25, 2.62)) === '{"x":2,"y":2.5}', 'a tap lands on a half only within halfTap of a square of it, else on the nearest corner');
   ok(V.gridScene(Fn, V.gridView(), { width: 320 }).height === PC.grid.numline.height, 'a number line is as tall as the config says');
+  // proposal 2.3 (docs/review-2026-12-feel.md): on a phone a square of the student's grid, and the room between two marks of
+  // a number line, is at least minSquare px; the picture is then wider than the box (the page slides it sideways), and the
+  // window, the steps and the words stay the same
+  (function () {
+    const MS = PC.grid.minSquare;
+    ok(MS >= 20 && MS <= 48, 'the grid\'s smallest square is in src/pictures-config.js and about a fingertip: ' + MS);
+    const squares = (sc) => { const xs = [], ys = []; sc.shapes.forEach((s) => { if (s.type === 'line' && /\bgd-gridline\b|\bgd-axis\b/.test(s.cls)) { if (s.x1 === s.x2) xs.push(s.x1); else if (s.y1 === s.y2) ys.push(s.y1); } }); xs.sort((a, b) => a - b); ys.sort((a, b) => a - b); const gap = (l) => Math.min(...l.slice(1).map((v, i) => v - l[i])); return { x: gap(xs), y: gap(ys) }; };
+    const phone = V.gridScene(F0, V.gridView(), { width: 300 }), desk = V.gridScene(F0, V.gridView(), { width: 520 });
+    const sp = squares(phone), sd = squares(desk);
+    ok(sp.x >= MS - 0.01 && sp.y >= MS - 0.01 && phone.width > 300 && Math.abs(phone.plot.w - 20 * MS) < 0.5, 'a −10 to 10 grid at 300 px: squares at least minSquare each way, the picture wider than the box (' + JSON.stringify(sp) + ', ' + phone.width + ')');
+    ok(Math.abs(sp.x - sp.y) < 0.01, 'the squares stay square: ' + JSON.stringify(sp));
+    ok(desk.width === 520 && sd.x >= MS && Math.abs(sd.x - (520 - 28) / 20) < 0.01, 'a wide box keeps its layout: ' + JSON.stringify(sd));
+    ok(JSON.stringify(phone.text) === JSON.stringify(V.gridScene(F0, V.gridView(), { width: 520 }).text) && phone.plot.xmin === -10 && phone.plot.xmax === 10, 'the window and the words are the same at every width');
+    const tk = (sc) => { const x = [], y = []; sc.shapes.forEach((s) => { if (s.type === 'text' && /gd-tick/.test(s.cls) && s.text !== '0') (s.anchor ? y : x).push(Number(s.text.replace('−', '-'))); }); return { x, y }; };
+    const tp = tk(phone), stride = (l) => Math.min(...l.filter((v) => v > 0)) ;
+    ok(tp.x.length && tp.y.length && stride(tp.x) === stride(tp.y), 'the two axes count by the same step: ' + JSON.stringify(tp));
+    const nl = V.gridScene(Fn, V.gridView(), { width: 300 }), mk = nl.shapes.filter((s) => s.type === 'line' && /gd-tickmark/.test(s.cls)).map((s) => s.x1).sort((a, b) => a - b);
+    ok(Math.min(...mk.slice(1).map((v, i) => v - mk[i])) >= MS - 0.01 && nl.width > 300 && nl.height === PC.grid.numline.height, 'a number line at 300 px: marks at least minSquare apart, wider than the box, as tall as before (' + nl.width + ')');
+    // a cursor and a mark at the far right are inside the picture
+    let vr = V.gridToggle(F0, V.gridView(), { x: 10, y: 10 }).view; vr.cursor = { x: 10, y: 10 };
+    const far = V.gridScene(F0, vr, { width: 300 }), dot = far.shapes.find((s) => s.type === 'circle' && /gd-mark/.test(s.cls));
+    ok(dot && dot.x <= far.width && dot.x >= far.width - 2 * MS, 'a point at the far edge is drawn inside the wider picture');
+    // a given picture (read, compare, choose) still fits the width it is given
+    const Pg = S.analyzeProblem('Which graph shows y = 2x + 5? A: the line through (0, 5) and (2, 6). B: the line through (0, 5) and (1, 7). C: the line through (5, 0) and (6, 2).');
+    const gv = V.givenScenes(Pg, { width: 230, words: { main: '', options: {} } });
+    ok(gv.length && gv.every((sc) => sc.width <= 230), 'a given picture is not widened: ' + gv.map((sc) => sc.width));
+  })();
   ok(!V.gridFrame(S.analyzeProblem('The graph of y = |x| moves to y = |x − 2| + 3. Describe the move.')).ok, 'a graph that moves is described in words: no grid');
   ok(PC.grid && PC.grid.maxCells > 0 && PC.grid.steps.length && PC.grid.tools.ineq === 'ineq', 'the grid\'s limits are in src/pictures-config.js');
+  // the points the student typed (review December 2026, proposal 2.2): drawn as theirs, numbers only as written
+  {
+    const xy = (r) => JSON.stringify(r && r.pts.map((p) => ({ x: p.x, y: p.y })));
+    const Fp = frameOf('Plot the points in the table x: 1, −1, −3; y: 4, 4, −2.');
+    const r = V.gridTyped(Fp, '(1, 4), (-1, 4), (−3, 2)');
+    ok(r && r.ok && xy(r) === '[{"x":1,"y":4},{"x":-1,"y":4},{"x":-3,"y":2}]' && r.off === 0, 'typed points are read as written, with - or − signs: ' + JSON.stringify(r));
+    ok(xy(V.gridTyped(Fp, '(7/2, 2.5) and (0, -1/2)')) === '[{"x":3.5,"y":2.5},{"x":0,"y":-0.5}]', 'a fraction or a decimal as written is a place on the grid');
+    ok(xy(V.gridTyped(Fp, '(2 + 1, 4), (1, 4)')) === '[{"x":1,"y":4}]', 'a point with arithmetic in it is passed over, never worked out');
+    ok(V.gridTyped(Fp, '(a, 3)') === null && V.gridTyped(Fp, '(3*2, 1)') === null && V.gridTyped(Fp, '') === null && V.gridTyped(Fp, 'y = 2x − 1') === null, 'a letter, a product, an empty line or an equation draws nothing');
+    ok(V.gridTyped(Fp, '(1, 4), (1, 4)').pts.length === 1, 'the same point twice is drawn once');
+    ok(V.gridTyped(Fp, '(40, 1), (1, 1)').off === 1, 'a point outside the window is counted as off the picture');
+    const many = Array.from({ length: 30 }, (_, i) => '(' + (i % 10) + ', ' + Math.floor(i / 10) + ')').join(', ');
+    ok(V.gridTyped(Fp, many).pts.length === PC.grid.typedMax, 'at most typedMax typed points (from the config)');
+    // a number line for an inequality, a line and a boundary are never drawn from the typed words (that would graph them)
+    ok(V.gridTyped(frameOf('Graph x + 5 > 18 on a number line.'), 'x > 13') === null && V.gridTyped(frameOf('Graph x + 5 > 18 on a number line.'), '13') === null, 'an inequality\'s number line draws nothing typed');
+    ok(V.gridTyped(F0, 'y = 2x + 1') === null && V.gridTyped(Fi, 'y ≤ −(1/3)x + 3') === null, 'a typed line or boundary is never graphed for the student');
+    ok(xy(V.gridTyped(F0, 'through (0, 1) and (1, 3)')) === '[{"x":0,"y":1},{"x":1,"y":3}]', 'the typed points of a line are drawn as points only');
+    const Fm = frameOf('Plot −2 and 3 on a number line.');
+    ok(Fm.ok && Fm.dim === 1 && xy(V.gridTyped(Fm, '−2, 3')) === '[{"x":-2,"y":0},{"x":3,"y":0}]' && V.gridTyped(Fm, '−2, 1 + 2') === null, 'a number line of points: a list of numbers as written, nothing with arithmetic');
+    // the scene: outlined diamonds and words, no line, nothing new besides what was typed; the leak guard strips them
+    const plain = V.gridScene(Fp, V.gridView(), { width: 320 });
+    const sc = V.gridScene(Fp, V.gridView(), { width: 320, typed: { line: 2, pts: r.pts, off: 0 } });
+    const added = sc.shapes.length - plain.shapes.length;
+    ok(sc.shapes.filter((x) => x.cls === 'gd-typed').length === 3 && sc.shapes.filter((x) => x.cls === 'gd-typed-label').length === 3 && added === 6, 'three typed points: three diamonds and three labels, nothing else drawn (' + added + ')');
+    ok(sc.text.some((x) => x.key === 'gd-typed' && x.params.n === '2' && x.params.list === '(1, 4), (−1, 4), (−3, 2)'), 'the words name line 2 and its points');
+    ['en', 'es'].forEach((lang) => guardWords(sc, lang).forEach((w) => ok(!/\(\s*−?\d/.test(w), `${lang}: the guard reads the typed words with the points taken out: "${w}"`)));
+    const svg = V.draw(sc, fakeDoc(), say('es'));
+    ok(/Puntos que escribiste en la línea 2: \(1, 4\)/.test(svg.getAttribute('aria-label')), 'the Spanish label says the points are the student\'s');
+    const vm = V.gridToggle(Fp, V.gridView(), { x: 1, y: 4 }).view;
+    const both = V.gridScene(Fp, vm, { width: 320, typed: { line: 2, pts: r.pts, off: 0 } });
+    ok(both.shapes.filter((x) => x.cls === 'gd-typed-label').length === 2, 'a typed point under a placed dot is not labeled twice');
+    const off = V.gridScene(Fp, V.gridView(), { width: 320, typed: { line: 1, pts: [{ x: 40, y: 1 }], off: 1 } });
+    ok(!off.shapes.some((x) => x.cls === 'gd-typed') && off.text.some((x) => x.key === 'gd-typed-off'), 'a point off the window is not drawn and the words say so');
+    const edge = V.gridScene(Fp, V.gridView(), { width: 320, typed: { line: 1, pts: [{ x: Fp.xmax, y: 1 }], off: 0 } });
+    const edgeLab = edge.shapes.find((x) => x.cls === 'gd-typed-label');
+    ok(edgeLab && edgeLab.anchor === 'end' && edgeLab.x < edge.plot.x0 + edge.plot.w, 'a typed point at the right edge has its label to the left, inside the picture: ' + JSON.stringify(edgeLab));
+    const nl = V.gridScene(Fm, V.gridView(), { width: 320, typed: { line: 1, pts: [{ x: -2, y: 0 }, { x: 3, y: 0 }], off: 0 } });
+    ok(nl.shapes.filter((x) => x.cls === 'gd-typed').length === 2 && nl.text.some((x) => x.key === 'gd-typed-nums' && x.params.list === '−2, 3'), 'a number line draws the typed numbers as diamonds, in words too');
+    const asw = V.gridTyped(Fp, '(7/2, -1/2)'), aswSc = V.gridScene(Fp, V.gridView(), { width: 320, typed: { line: 1, pts: asw.pts, off: 0 } });
+    ok(aswSc.shapes.some((x) => x.cls === 'gd-typed-label' && x.text === '(7/2, −1/2)') && aswSc.text.some((x) => x.key === 'gd-typed' && x.params.list === '(7/2, −1/2)'), 'the numbers are shown as the student wrote them (7/2 stays 7/2, never worked out to 3.5)');
+    const aswN = V.gridTyped(frameOf('Plot −7/2 on a number line.'), '-7/2');
+    ok(aswN && aswN.pts[0].x === -3.5 && aswN.pts[0].xs === '−7/2', 'a number line keeps "−7/2" as written for its words');
+    ['gd-typed', 'gd-typed-nums', 'gd-typed-off', 'gd-typed-note', 'gd-typed-note-line'].forEach((k) => ok(T.en[k] && T.es[k], `${k} in both languages`));
+    // every bank graph problem with a grid: each line of its solution and its sample typed in, drawn as the student's
+    // own; the words, with the typed points taken out, pass the leak guard in both languages, and no shape but the
+    // diamonds and their labels is added
+    let typedLines = 0;
+    D.problems.forEach((p) => {
+      const P = S.analyzeProblem(p.target || p.text);
+      if (!(P && P.ok && P.kind === 'graph')) return;
+      const F = V.gridFrame(P);
+      if (!F.ok) return;
+      const base = V.gridScene(F, V.gridView(), { width: 320 });
+      (p.solution || []).concat(p.sample || []).forEach((line, i) => {
+        const tr = V.gridTyped(F, line);
+        if (!tr) return;
+        typedLines++;
+        const tsc = V.gridScene(F, V.gridView(), { width: 320, typed: { line: i + 1, pts: tr.pts, off: tr.off } });
+        ok(tsc.shapes.length - base.shapes.length === tsc.shapes.filter((x) => x.cls === 'gd-typed' || x.cls === 'gd-typed-label').length, `${p.id}: typed "${line}" adds only diamonds and labels`);
+        ['en', 'es'].forEach((lang) => guardWords(tsc, lang).forEach((w) => { const leak = S.leakCheck(w, P, p.story ? { model: p.target } : undefined); ok(!leak, `${p.id} typed (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`); }));
+      });
+    });
+    ok(typedLines > 100, `bank lines drawn as typed points: ${typedLines}`);
+  }
   V.gridTextKeys.forEach((k) => ok(V.textKeys.includes(k), `${k} is listed with the text keys`));
   console.log(`  grid: ${grid.problems} graph problems (${grid.frames} with a grid, ${grid.scripted} written by keyboard: ${grid.finished} finished in English, ${grid.finishedEs} in Spanish; ${grid.notReached.length} not reached: ${grid.notReached.join(", ")}; ${(grid.engineShort || []).length} curves whose own full answer the engine does not finish yet: ${(grid.engineShort || []).join(', ')}), ${grid.given} given pictures, ${grid.givenWords} words through the leak guard`);
 }
@@ -662,7 +890,168 @@ const walkShapes = (list) => (list || []).reduce((out, x) => out.concat([x], wal
   ok(PC.visuals.dataPlots && PC.visuals.dataPlots.maxValues > 0 && PC.visuals.dataPlots.histogram.maxBins > 0, 'the data plots\' limits are in src/pictures-config.js');
 }
 
+// ---------------------------------------------------------------------------- worked examples' own pictures (feel review 2.4)
+// exampleModels puts the area model first for a line with parentheses and the tape first for ax + b = c; plotExample
+// draws a plotting example's own last line on a grid, with "right / left" and "up / down" arrows from (0, 0), and never
+// a point that line does not name. Every worked example of every skill: the picture the card would draw is a picture
+// of the example's own problem, and its words are short, kind and in both languages.
+let exPics = 0, exArea = 0, exTape = 0, exPlot = 0;
+{
+  const EXM = require('../src/examples.js');
+  ok(JSON.stringify(V.exampleModels('2(3x − 4) = 10', ['balance', 'area'])) === '["area","balance"]', 'exampleModels: a line with parentheses tries the area model before the balance');
+  ok(JSON.stringify(V.exampleModels('5x − 7 = 18', ['balance', 'tape'])) === '["tape","balance"]', 'exampleModels: ax + b = c tries the tape first');
+  ok(JSON.stringify(V.exampleModels('3(x + 2)', [])) === '["area"]', 'exampleModels: a skill with no picture of its own still gets the area model for a product with parentheses');
+  ok(JSON.stringify(V.exampleModels('3x + 5x + 4 = 20', ['balance', 'termGroups'])) === '["balance","termGroups"]', 'exampleModels: any other line keeps the skill\'s own order');
+  ok(JSON.stringify(V.exampleModels('0 = 3x − 15', [])) === '[]', 'exampleModels: no tape when the side alone is 0 or less');
+  ok(JSON.stringify(V.exampleModels('x^2 + 5x + 6', ['area'])) === '["area"]', 'exampleModels: a trinomial keeps its own area model, listed once');
+  const one = V.plotExample({ line: '(2, −6)', problem: 'Plot the point that is 2 units to the right of the origin and 6 units down.' }, {});
+  ok(one.ok && one.model === 'plotExample' && JSON.stringify(one.points) === '[{"x":2,"y":-6}]', 'plotExample: one point, as written');
+  ['en', 'es'].forEach((lang) => {
+    const w = V.words(one, say(lang));
+    ok(lang === 'en' ? /right 2/.test(w) && /down 6/.test(w) : /2 a la derecha/.test(w) && /Baja 6/.test(w), `plotExample (${lang}): the words say the moves: "${w}"`);
+    const svg = V.draw(one, fakeDoc(), say(lang)), labels = [];
+    (function walk(e) { if (e.tagName === 'text') labels.push(e.textContent); (e.children || []).forEach(walk); })(svg);
+    ok(svg.getAttribute('role') === 'img' && svg.getAttribute('aria-label') === w, `plotExample (${lang}): an <svg role="img"> with its words`);
+    ok(labels.includes(lang === 'en' ? 'right 2' : 'derecha 2') && labels.includes(lang === 'en' ? 'down 6' : 'abajo 6') && labels.includes('(2, −6)'), `plotExample (${lang}): the arrows' labels and the point drawn (${labels.join(' | ')})`);
+  });
+  const three = V.plotExample({ line: '(−1, 1), (0, 0), (1, −1)', problem: 'Plot the points of y = −x for x = −1, 0 and 1.' }, {});
+  ok(three.ok && three.points.length === 3 && V.words(three, say('en')).includes(say('en')('vz-plot-origin')), 'plotExample: three points, (0, 0) said to be where the axes cross');
+  ok(!V.plotExample({ line: '(3, −4)', problem: 'The point (−4, 3) moves 7 units to the right and 7 units down. Where does it land?' }, {}).ok, 'plotExample: a point that moves (its start named in the problem) is refused');
+  ok(!V.plotExample({ line: '(1, 1), (2, 2), (3, 3), (4, 4)', problem: 'Plot' }, {}).ok, 'plotExample: more points than the limit are refused');
+  ok(!V.plotExample({ line: '(1.5, 2)', problem: 'Plot' }, {}).ok && !V.plotExample({ line: '(12, 2)', problem: 'Plot' }, {}).ok, 'plotExample: a point off the whole numbers or past the limit is refused');
+  ok(!V.plotExample({ line: 'y = 2x', problem: 'Plot' }, {}).ok, 'plotExample: a line with no point is refused');
+  ok(!V.plotExample({ line: '(1, 2)', problem: 'Plot' }, { width: 100 }).ok, 'plotExample: a panel too narrow is refused');
+  // square cells: the same step across and up
+  {
+    const xs = three.shapes.filter((s) => s.type === 'line' && /vz-(gridline|axis)/.test(s.cls));
+    const vx = xs.filter((s) => s.x1 === s.x2).map((s) => s.x1).sort((a, b) => a - b), hy = xs.filter((s) => s.y1 === s.y2).map((s) => s.y1).sort((a, b) => a - b);
+    ok(Math.abs((vx[1] - vx[0]) - (hy[1] - hy[0])) < 0.05, 'plotExample: square cells');
+  }
+  ok(PC.visuals.plotExample && PC.visuals.plotExample.maxPoints > 0 && PC.visuals.plotExample.cell > 0, 'the plotting example\'s limits are in src/pictures-config.js');
+  // every point up to the limit, at a phone's width and the widest: each label's middle with room on both sides, the grid
+  // no taller than the limit
+  {
+    let bad = [];
+    const C = PC.visuals.plotExample;
+    for (let x = -C.maxCoord; x <= C.maxCoord; x++) for (let y = -C.maxCoord; y <= C.maxCoord; y++) [288, 520].forEach((w) => {
+      const sc = V.plotExample({ line: '(' + x + ', ' + y + ')', problem: 'Plot' }, { width: w });
+      if (!sc.ok) { bad.push(x + ',' + y + ' refused'); return; }
+      sc.shapes.filter((s) => s.type === 'text').forEach((s) => { if (s.x - 24 < 0 || s.x + 24 > sc.width || s.y < 0 || s.y > sc.height) bad.push(x + ',' + y + '@' + w + ': ' + s.text + ' at ' + s.x + ',' + s.y); });
+      if (sc.height > C.maxHeight + 2 * 8 + 1) bad.push(x + ',' + y + '@' + w + ': ' + sc.height + ' tall');
+    });
+    ok(bad.length === 0, 'plotExample: every point up to the limit draws with its labels inside the picture (' + bad.slice(0, 5).join(' | ') + ')');
+  }
+  // every worked example (hand-written and pool) of every skill, as the card picks its picture
+  EXM.skillsWithExamples().forEach((skill) => {
+    const own = (MAP.skills[skill] && MAP.skills[skill].visuals) || [];
+    EXM.forSkill(skill).forEach((ex) => {
+      const Pq = S.analyzeProblem(ex.problem), from = (Pq.ok && Pq.body) || ex.problem, steps = ex.steps || [], last = steps[steps.length - 1];
+      let sc = null;
+      if (Pq.ok && Pq.kind === 'graph' && last && typeof last === 'object' && last.move === 'plot') {
+        sc = V.plotExample({ line: String(last.line), problem: ex.problem }, {});
+        if (sc.ok) {
+          exPlot++;
+          const want = (String(last.line).replace(/−/g, '-').match(/\(\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*\)/g) || []).map((p) => p.replace(/\s+/g, ''));
+          ok(sc.points.every((p) => want.includes(('(' + p.x + ',' + p.y + ')'))), `${skill} "${ex.problem}": the grid draws only the points its last line names`);
+        } else sc = null;
+      }
+      if (!sc) {
+        const models = V.exampleModels(from, own).filter((m) => V.models.includes(m));
+        for (const m of models) { const s = V.scene({ model: m, line: from, problem: Pq.ok ? Pq : null }, {}); if (s.ok) { sc = s; break; } }
+        if (sc && sc.model === 'area' && /\(/.test(from)) exArea++;
+        if (sc && sc.model === 'tape') exTape++;
+        if (/\d\s*\(/.test(from) && !/\)\s*\(/.test(from) && V.exampleModels(from, []).includes('area')) ok(!sc || sc.model === 'area', `${skill} "${ex.problem}": a line with parentheses draws an area model, not a ${sc && sc.model}`);
+      }
+      if (!sc) return;
+      exPics++;
+      ['en', 'es'].forEach((lang) => {
+        V.texts(sc, say(lang)).forEach((w) => ok(!/\{\w+\}/.test(w) && !/\b(wrong|incorrect|failed|incorrecto)\b/i.test(w), `${skill} "${ex.problem}" (${lang}): "${w}" is filled in and kind`));
+      });
+    });
+  });
+  ok(exArea >= 5 && exTape >= 5 && exPlot >= 2, `worked examples: area models ${exArea}, tapes ${exTape}, plotting grids ${exPlot}`);
+  // the review's two examples: "Solve 2(3x − 4) = 10" (lin-distribute) is an area model now, plotting points draws a grid
+  const dist = EXM.forSkill('lin-distribute').find((e) => /2\(3x − 4\)/.test(e.problem));
+  const dsc = V.first(V.exampleModels(S.analyzeProblem(dist.problem).body, MAP.skills['lin-distribute'].visuals), S.analyzeProblem(dist.problem).body, {});
+  ok(dsc && dsc.model === 'area' && dsc.part === '2(3x − 4)', 'lin-distribute\'s typical example "Solve 2(3x − 4) = 10": an area model of 2(3x − 4), not a balance holding one block');
+  // the session's Learn step checks the example's picture against every problem of the session: the words of a plotting
+  // example with no (0, 0) of its own name no point but the example's, so they pass the leak guard next to every
+  // plotting problem of the bank (a point's words say "where the two axes cross", never "(0, 0)", a point of many answers)
+  {
+    const plotProblems = D.problems.filter((p) => (p.skills || [])[0] === 'found-plot-points').map((p) => S.analyzeProblem(p.target || p.text)).filter((P) => P.ok);
+    ['en', 'es'].forEach((lang) => {
+      const words = V.leakTexts(one, say(lang)), hits = [];
+      plotProblems.forEach((P) => words.forEach((w) => { if (S.leakCheck(String(w), P)) hits.push(P.body + ': ' + w); }));
+      ok(plotProblems.length >= 5 && hits.length === 0 && !words.some((w) => /\(0, 0\)/.test(w)), `plotExample (${lang}): "(2, −6)" passes the leak guard next to every plotting problem of the bank (${hits.slice(0, 3).join(' | ')})`);
+    });
+  }
+  console.log(`  worked examples (feel review 2.4): ${exPics} examples draw a picture of their own numbers (area ${exArea}, tape ${exTape}, plotting grid ${exPlot})`);
+}
+
+// ---------------------------------------------------------------------------- "See what you found" (feel review 3.2)
+// found(P, opts): one picture of the answer, only once the math engine finds the work finished (opts.done). Every bank
+// problem's worked solution: never drawn without done; with done, the picture names the engine's own answer (the level
+// scale's number, the crossing point, each root, the median), every word in both languages; a story never gets lines
+// or a curve (its hidden equation). Hand cases for each kind and for what it refuses.
+let foundCount = 0;
+const foundBy = {};
+{
+  const onePic = (sc) => sc && sc.ok && sc.model === 'found' && ['balance', 'cross', 'roots', 'median'].includes(sc.found) && sc.caption === 'vz-cap-found-' + sc.found;
+  D.problems.forEach((p) => {
+    const text = p.target || p.text, word = !!p.story;
+    if (!text || !p.solution) return;
+    const r = S.check(text, p.solution, word ? { word: true } : undefined);
+    if (!r.ok || r.state !== 'complete') return;
+    const line = p.solution[p.solution.length - 1];
+    const before = V.found(r.problem, { line, story: word });
+    ok(before && !before.ok, `found ${p.id}: nothing without done (the engine's "finished")`);
+    // the work one line short of finished: the page never asks, and found refuses without done all the same
+    const sc = V.found(r.problem, { done: true, line, story: word });
+    if (!sc.ok) return;
+    foundCount++; foundBy[sc.found] = (foundBy[sc.found] || 0) + 1;
+    ok(onePic(sc), `found ${p.id}: one of the four pictures, with its caption (${sc.found})`);
+    ok(!(word && (sc.found === 'cross' || sc.found === 'roots')), `found ${p.id}: a story's hidden equation is never drawn as lines or a curve`);
+    ['en', 'es'].forEach((lg) => {
+      ok(sc.text.every((t) => V.textKeys.includes(t.key) && T.en[t.key] && T.es[t.key]) && T[lg][sc.caption], `found ${p.id} (${lg}): every key listed and in both languages`);
+      ok(V.texts(sc, say(lg)).every((w) => !/\{|undefined|NaN/.test(w)), `found ${p.id} (${lg}): every word filled in`);
+    });
+    const ans = r.problem;
+    if (sc.found === 'balance') ok(sc.tilt === 0 && sc.labels.some((l) => Math.abs(Number(l.replace('−', '-')) - ans.set.values[0]) < 1e-9), `found ${p.id}: the level scale holds the answer ${ans.set.values[0]}`);
+    if (sc.found === 'cross') ok(sc.point === '(' + ans.sys.point.map((v) => String(Math.round(v * 100) / 100).replace('-', '−')).join(', ') + ')', `found ${p.id}: the lines cross at the point found ${sc.point}`);
+    if (sc.found === 'cross') {
+      // the point's label (about 7 px a character, 14 px tall, centred both ways by the stylesheet) sits clear of both
+      // lines: no line runs through it
+      const lab = sc.shapes.find((s) => s.type === 'text' && s.text === sc.point), w = sc.point.length * 7;
+      const box = lab ? [[lab.x - w / 2, lab.y - 7], [lab.x + w / 2, lab.y - 7], [lab.x - w / 2, lab.y + 7], [lab.x + w / 2, lab.y + 7]] : [];
+      const gap = Math.min(...sc.shapes.filter((s) => s.type === 'clipLine').map((l) => {
+        const dx = l.x2 - l.x1, dy = l.y2 - l.y1, s = box.map((q) => (dy * (q[0] - l.x1) - dx * (q[1] - l.y1)) / Math.hypot(dx, dy));
+        return Math.min(...s) < 0 && Math.max(...s) > 0 ? 0 : Math.min(...s.map(Math.abs));
+      }));
+      ok(lab && !lab.anchor && gap >= 4, `found ${p.id}: the label ${sc.point} sits clear of both lines (${gap.toFixed(1)} px)`);
+    }
+    if (sc.found === 'roots') ok(sc.roots.length === ans.set.values.length && sc.roots.every((l) => ans.set.values.some((v) => Math.abs(Number(l.replace('−', '-')) - v) < 1e-9)), `found ${p.id}: a dot at each solution (${sc.roots})`);
+    if (sc.found === 'median') ok(sc.labels.includes(String(Math.round(ans.data.stats.median * 100) / 100).replace('-', '−')), `found ${p.id}: the mark at the median ${ans.data.stats.median}`);
+  });
+  ok(foundBy.balance > 0 && foundBy.cross > 0 && foundBy.roots > 0 && foundBy.median > 0, `the bank draws all four pictures (${JSON.stringify(foundBy)})`);
+  const F = (text, line, o) => V.found(S.analyzeProblem(text), Object.assign({ done: true, line }, o || {}));
+  const own = F('Solve 3x + 5 = 20', '5 = x');
+  ok(own.ok && own.found === 'balance' && own.labels[0] === '5' && own.labels[1] === 'x', 'balance: the student\'s own finished line as written (5 = x)');
+  ok(F('Solve 3x + 5 = 20', '3x = 15').ok && F('Solve 3x + 5 = 20', '3x = 15').labels.join() === 'x,5', 'balance: a line not written as the letter alone falls back to "x = 5"');
+  ok(!F('Solve 2x + 3 < 11', 'x < 4').ok, 'an inequality: no picture');
+  ok(!F('Solve x^2 + 2x - 1 = 0', '').ok, 'roots with more than two decimal places: no picture');
+  ok(!F('Solve x^2 + 4 = 0', 'no solution').ok, 'no real solution: no picture');
+  ok(!F('Simplify 3x + 2x', '5x').ok, 'a Simplify problem: no picture');
+  ok(!F('Make a dot plot of 2, 3, 3, 5, 6. Find the median.', 'median = 3').ok, 'a data problem that names its own plot: no second picture');
+  ok(!F('Solve the system: y = 2x + 1 and y = -x + 7', 'y = 5', { story: true }).ok, 'a story: never the lines of its hidden system');
+  ok(!F('Solve 3x + 5 = 20', 'x = 5', { config: { visuals: { found: { on: false } } } }).ok, 'visuals.found.on false: no picture (the sparkle comes back)');
+  ok(!F('Solve 3x + 5 = 20', 'x = 5', { width: 100 }).ok, 'too narrow: refused');
+  const md = F('Find the median of 3, 7, 1, 9', 'median = 5');
+  ok(md.ok && md.found === 'median' && md.shapes.some((s) => s.cls === 'vz-found-mark'), 'median of an even list: the mark between the middle dots (5)');
+  ok(PC.visuals.found && PC.visuals.found.kinds.length === 4, 'the switches are in src/pictures-config.js (visuals.found)');
+}
+
 fails.slice(0, 60).forEach((f) => console.log('FAIL visuals: ' + f));
+console.log(`  "See what you found" (feel review 3.2): ${foundCount} finished bank problems drawn (${Object.keys(foundBy).map((k) => k + ' ' + foundBy[k]).join(', ')})`);
 console.log(`  data plots (Part 4, item 13): ${dataPlots} bank problems that name a plot, each through the leak guard in both languages`);
 console.log(`Visual hints: 7 renderers and the grid, ${drawn} bank lines drawn (${Object.keys(byModel).map((k) => k + ' ' + byModel[k]).join(', ')}), ${planPics} of ${planned} "What's next?" level-3 picks drawn, ${leakChecks} words through the leak guard in English and Spanish; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

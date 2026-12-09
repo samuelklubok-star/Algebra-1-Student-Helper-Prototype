@@ -257,8 +257,17 @@
       area: { maxCells: 16 },                          // most boxes in an area model (rows × columns)
       tape: { maxCopies: 6 },                          // most boxes of x on the top bar (the coefficient)
       tableGraph: { maxPoints: 6, rows: 4, minSpan: 4 },   // points a line may name; rows of a rule's blank table; the grid's smallest span
+      // feel review 2.4: a plotting worked example's points on a grid (most points, the largest coordinate, the grid's
+      // smallest span, the widest square and the tallest grid in px)
+      plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 },
       parabola: { samples: 48, span: 3 },              // points on the curve; how far past the vertex the sketch reaches
       dataPlot: { maxValues: 40, maxTicks: 25 },       // most values and most tick marks on the dot plot
+      // the December 2026 review, proposal 2.5: the pictures for the units that had none (src/visuals.js)
+      twoTables: { rows: 3 },                          // blank rows in each equation's table (a system)
+      timesChain: { maxSteps: 4, steps: 3 },           // most arrows drawn one per step of a whole-number exponent; arrows before "…" otherwise
+      fractionStrips: { maxParts: 12 },                // most equal parts in one fraction strip (the bottom number)
+      percentBar: { maxTimes: 3 },                     // the largest part of the whole drawn (3 = 300%)
+      numberCards: { maxCards: 12 },                   // most number cards the student can put in order
       // Part 4, item 13: the plot a data problem names (src/visuals.js dataScene): most values; a histogram's most
       // intervals, its plot height and most count ticks; the box plot's box height and most ticks; the scatter plot's
       // most points, its plot height and most ticks per axis
@@ -278,7 +287,14 @@
       // narrowest frame drawn next to another (narrower, the frames stack); gap between frames. examples: the problem
       // each skill's node panel draws in both modes (same pan and both pans).
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16,
-        examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } }
+        examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } },
+      // feel review (December 2026), proposal 3.2: "See what you found", ONE picture of the answer in its home after the
+      // math engine finds the work finished (src/visuals.js found(), drawn by src/app.js foundFigure in the sparkle's
+      // place). on: false brings back the sparkle alone. kinds: which pictures, tried in this order (balance: the level
+      // scale with the letter alone; cross: two lines crossing at the point found; roots: the curve meeting the x axis at
+      // each solution; median: the dot plot with a line at the median). span: the smallest grid span around the point or
+      // the roots; maxSquares: the widest grid drawn (wider: no picture); maxHeight: the tallest grid, in pixels.
+      found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 }
     },
 
     // Part 4, item 15b (extension 6): the grid on the page under the sheet for a graph problem (src/visuals.js gridFrame,
@@ -299,15 +315,20 @@
     // the first that fits. Every grid takes half squares (Shift with an arrow moves half a square; a tap within halfTap
     // squares of a half lands on the half), so a half in the answer changes nothing the student sees or hears.
     // A square is at least minCell px tall, the grid at most maxHeight px tall (taller: the squares get shorter). A tick
-    // label at most every labelGapX / labelGapY px. maxPoints: the most points the student places at once (line and
-    // ineq keep the last two, numline one). samples: points per curve of a given graph. given: the picture of a read,
+    // label at most every labelGapX / labelGapY px. The student's own grid and number line (not a given picture): a square,
+    // or the room between two marks, is at least minSquare px each way (proposal 2.3 of docs/review-2026-12-feel.md: about
+    // the size of a fingertip), so on a phone the grid is wider than the screen and the page lets the student slide it
+    // sideways; the window stays the same, only the pixels change. Its two axes then count by the same number of squares
+    // when a square is the same number across and up. maxPoints: the most points the student places at once (line and
+    // ineq keep the last two, numline one). typedMax: the most points typed on a line that the grid draws as the
+    // student's own (review December 2026, 2.2). samples: points per curve of a given graph. given: the picture of a read,
     // compare or choose problem (maxCells squares at most each way; optionWidth for each graph to choose from).
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
       steps: [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000],
       maxCells: 30, maxCellsExact: 60, minHalf: 10, slack: 3, round: 5, around: 4, crossReach: 20, halfTap: 0.2,
-      minCell: 9, maxHeight: 460, labelGapX: 26, labelGapY: 18,
-      maxPoints: 8, samples: 200,
+      minCell: 9, minSquare: 24, maxHeight: 460, labelGapX: 26, labelGapY: 18,
+      maxPoints: 8, samples: 200, typedMax: 12,
       numline: { height: 78 },
       given: { maxCells: 20, optionWidth: 230 }
     },

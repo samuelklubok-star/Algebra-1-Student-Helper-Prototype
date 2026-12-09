@@ -72,7 +72,10 @@ function fill(lang, key, params) {
   });
   return s;
 }
-const labelOf = (lang, id) => (lang === 'es' ? ES[id][0] : D.mistakeById(id).label);
+const catalogLabelOf = (lang, id) => (lang === 'es' ? ES[id][0] : D.mistakeById(id).label);
+// the choice as the page shows it (proposal 4.14): the plain words of find-ch-<id> when written, else the catalog label
+const plainOf = (lang, id) => (typeof T[lang]['find-ch-' + id] === 'string' ? T[lang]['find-ch-' + id] : null);
+const labelOf = (lang, id) => plainOf(lang, id) || catalogLabelOf(lang, id);
 const questionOf = (lang, id, n, p) => (lang === 'es' ? ES[id][1] : D.mistakeById(id).question).replace(/\{n\}/g, lineName(lang, n)).replace(/\{p\}/g, lineName(lang, p));
 
 // ---------------------------------------------------------------- 1. the words: short, kind, in both languages
@@ -95,7 +98,12 @@ const questionOf = (lang, id, n, p) => (lang === 'es' ? ES[id][1] : D.mistakeByI
     ok(!VAGUE.test(v), `${lang}:${k}: a line is named by its number ("${v}")`);
     if (lang === 'es') ok(same((v.match(/\{[a-z]+\}/g) || []).sort(), (str('en', k).match(/\{[a-z]+\}/g) || []).sort()), `es:${k}: the same blanks as the English`);
   }));
-  console.log(`  words: ${keys.length} strings in English and Spanish, read from src/strings.js (${SAID.length} are messages the module sends)`);
+  // proposal 4.14: each plain choice names a catalog mistake, in both languages, and is not the catalog label again
+  const plain = keys.filter((k) => /^find-ch-/.test(k));
+  ok(plain.length >= 10 && plain.every((k) => { const id = k.slice('find-ch-'.length); return D.mistakeById(id).id === id && typeof T.es[k] === 'string'; }), `every find-ch- key names a catalog mistake and has Spanish (${plain.length})`);
+  ok(plain.every((k) => { const id = k.slice('find-ch-'.length); return T.en[k] !== D.mistakeById(id).label && T.es[k] !== ES[id][0]; }), 'every plain choice says it in other words than the catalog label');
+  ok(plain.every((k) => !/\{[a-z]+\}/.test(T.en[k]) && !/\{[a-z]+\}/.test(T.es[k])), 'a plain choice has no blanks');
+  console.log(`  words: ${keys.length} strings in English and Spanish, read from src/strings.js (${SAID.length} are messages the module sends; ${plain.length} plain choices)`);
 }
 
 // ---------------------------------------------------------------- 2. the config and the hand-checked lists
@@ -388,7 +396,7 @@ ok(require('../src/tree-config.js').progress.findCountsAsSolve === false, 'progr
 ITEMS.forEach((it) => {
   const P = S.analyzeProblem(it.text), texts = [];
   ['en', 'es'].forEach((lang) => {
-    [it.mistake].concat(it.distractors).forEach((id) => texts.push(labelOf(lang, id)));
+    [it.mistake].concat(it.distractors).forEach((id) => { texts.push(labelOf(lang, id)); texts.push(catalogLabelOf(lang, id)); });
     texts.push(questionOf(lang, it.mistake, it.slip + 1, it.slip));
     it.lines.forEach((l, k) => texts.push(lineName(lang, k + 1)));
     // the page's own words before the fix step is over, {n} filled with the slip line's number

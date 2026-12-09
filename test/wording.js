@@ -4,7 +4,7 @@
  *
  *  - at most two sentences (the page's lead paragraph and the help panel's longer notes are listed below with the reason);
  *  - never "wrong", "incorrect" or "failed" (nor the Spanish equivalents); never "prueba", "examen", "nota", "calificación" or
- *    "puntaje" outside problem statements (step N: the check-up is a "revisión rápida"), and never "test" or "score" in the
+ *    "puntaje" outside problem statements (step N; the check-up is a "chequeo rápido"), and never "test" or "score" in the
  *    quick check-up's words (qc- keys);
  *  - a line is named by its number ("line 2", "line {n}"), never as "that line" or "the previous line";
  * over: every key in src/strings.js (both languages), the mistake catalog's hints (English in src/problems.js, Spanish in
@@ -36,7 +36,9 @@ const BANNED_ES = /\b(prueba|examen|nota|calificación|puntaje)\b/i, BANNED_QC =
 // data/glossary.json, below)
 // (step P: the "Quick review", rv-, and "Today's session", ss-)
 // (step Q: "Regents practice", rg-, and the words of its formula sheet and its questions, below; the word "Regents" is fine)
-const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg)-|how-speak$|glossary |regents )/;
+// (feel review 3.3: the sentences that name what a line did after a solve, cm-)
+// (feel review 4.1: the problem picker's fold, pk-)
+const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk)-|how-speak$|glossary |regents )/;
 let newStrings = 0;
 const CONTENT = /^(story|example .* story|warm-up .* story|check-up .* story|meaning question|problem |example pool .* choice|check-up item .* choice)/;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another
@@ -262,6 +264,18 @@ ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37 + 46), `the new features' string
     ok(!lines.has(ex), `${lg}:${k}: its example ${m[1]} is a line of a practice problem`);
     ok(!D.problems.some((p) => flat(p.text).indexOf(ex) >= 0), `${lg}:${k}: its example ${m[1]} is in a practice problem`);
   }));
+}
+// review 2026-12 (feel), 4.15: in Spanish the check-up is a "chequeo", never a "revisión" (that word means review, and
+// "Repaso rápido" is the Quick review): its words never use "revis…" or the Quick review's name
+{
+  const es = T.es, rvName = String(es['rv-aria'] || '').toLowerCase();
+  ok(/^repaso/.test(rvName), `es:rv-aria is the Quick review's name ("${es['rv-aria']}")`);
+  Object.keys(es).filter((k) => /^(qc|diag)-/.test(k) || k === 'quest-none').forEach((k) => {
+    const text = String(es[k]);
+    ok(!/revis/i.test(text), `es:${k}: the check-up is a "chequeo", never a "revisión": "${text}"`);
+    ok(text.toLowerCase().indexOf(rvName) < 0, `es:${k}: says the Quick review's name: "${text}"`);
+  });
+  ['qc-title', 'qc-aria', 'qc-again-title', 'diag-title', 'diag-aria', 'diag-again-title'].forEach((k) => ok(/^Chequeo /.test(es[k] || ''), `es:${k} names the check-up "Chequeo …": "${es[k]}"`));
 }
 fails.slice(0, 40).forEach((f) => console.log('FAIL wording: ' + f));
 ok(meaning >= 9 * 9 + 9 * 8 + 9 * 3 + 21, `the meaning questions of the pool, the check-up items, the worked examples and the warm-ups are read (${meaning})`);

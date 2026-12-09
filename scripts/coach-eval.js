@@ -125,6 +125,8 @@ async function runSlip(browser, base, slip, STR) {
     out.coachOn = (await page.getAttribute('#ai-pill', 'data-state')) === 'on';
     if (!out.coachOn) return out;
     // "My own problem": type it, "Use this problem", and "Yes, use this problem" when the page shows how it read it
+    // (its pill sits in the Practice tab's folds, closed under today's session's card: open them first)
+    await page.evaluate(() => { for (let p = document.getElementById('tab-custom'); p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true; });
     await page.click('#tab-custom');
     await page.fill('#custom-problem', slip.problem);
     await page.click('#own-use');
@@ -148,6 +150,7 @@ async function runSlip(browser, base, slip, STR) {
     out.hintText = hint.text;
     out.shown = hint.src === STR[slip.lang]['src-ai'] ? 'ai' : 'built-in';
     // the teacher view names the mistake the page's checker saw and keeps the guard's own note about a refused reply
+    await page.evaluate(() => { const d = document.getElementById('for-teachers'); if (d) d.open = true; });   // the switch sits in the footer's closed "For teachers" box
     await page.check('#teacher-toggle');
     const teacher = await page.evaluate(() => {
       const el = document.getElementById('teacher');

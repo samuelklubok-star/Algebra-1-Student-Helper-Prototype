@@ -74,7 +74,15 @@ for (const c of steps) {
   const wrongKeyOk = e.wrongMessageKey === undefined || (r.firstWrong >= 0 && r.lines[r.firstWrong].messageKey === e.wrongMessageKey);
   // optional: each line's note ('side calculation', ...), in order (undefined for a line with no note)
   const notesOk = e.notes === undefined || e.notes.every((n, k) => r.lines[k] && r.lines[k].note === n);
-  const stateOk = finishOk && lineKeyOk && answerOk && reasonsOk && wrongKeyOk && notesOk;
+  // optional: where the first wrong line went wrong (StepCheck.locate, as the page calls it: the line before it, or the
+  // problem), as { level, part } with part the marked text of the normalized line
+  let lookGot = null;
+  if (e.look !== undefined && r.firstWrong >= 0) {
+    const wl = r.lines[r.firstWrong];
+    try { const L = S.locate(r.problem, wl.prevIndex >= 0 ? r.lines[wl.prevIndex].raw : null, wl.raw); lookGot = { level: L.level, part: L.text.slice(L.start, L.end) }; } catch (err) { lookGot = { level: 'error', part: String(err) }; }
+  }
+  const lookOk = e.look === undefined || (!!lookGot && lookGot.level === e.look.level && lookGot.part === e.look.part);
+  const stateOk = finishOk && lineKeyOk && answerOk && reasonsOk && wrongKeyOk && notesOk && lookOk;
   let tagsOk = true, tags = [];
   if (r.firstWrong >= 0) tags = r.lines[r.firstWrong].diag ? r.lines[r.firstWrong].diag.tags : [];
   // optional: tags that must not be there, the reason on the first wrong line (or the first unreadable
@@ -107,6 +115,7 @@ for (const c of steps) {
       !locOk ? `first wrong line ${r.firstWrong + 1 || 'none'} (expected ${e.firstWrong + 1 || 'none'})${e.modelIndex !== undefined ? ', model line ' + r.modelIndex + ' (expected ' + e.modelIndex + ')' : ''}` : '',
       !finishOk ? `state ${r.state}${e.messageKey ? ' / ' + r.messageKey : ''} (expected ${e.state}${e.messageKey ? ' / ' + e.messageKey : ''})` : '',
       !lineKeyOk ? `unreadable line message ${unreadKey} (expected ${e.lineMessageKey})` : '',
+      !lookOk ? `look mark ${JSON.stringify(lookGot)} (expected ${JSON.stringify(e.look)})` : '',
       !notesOk ? `line notes ${JSON.stringify(r.lines.map((x) => x.note))} (expected ${JSON.stringify(e.notes)})` : '',
       !answerOk ? `answer text ${r.problem.answerText} (expected ${e.answerText})` : '',
       !reasonsOk ? `right reason ${rightReasons.map((x) => x.key + ' ' + JSON.stringify(x.params)).join(', ') || 'none'} (expected ${e.reasons}${e.reasonParams ? ' ' + JSON.stringify(e.reasonParams) : ''})` : '',

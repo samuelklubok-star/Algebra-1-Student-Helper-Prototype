@@ -11,7 +11,9 @@
  *                       test/examples.js instead), it is not the student's problem or one of the problems in
  *                       opts.exclude (its practice set), and every word of it passes the answer-leak guard
  *   pick(skills, P, opts)  the first skill (in order) with examples that fit; { skill, items (the fitting ones, easy to
- *                       harder), at (the index of the preferred level, 'typical' unless opts.level) }, or null. For a
+ *                       harder), at (the index of the preferred level, 'typical' unless opts.level) }, or null.
+ *                       opts.seen (the problems of the examples already shown this visit, memory only): at skips them
+ *                       while one of the items was not seen (the nearest level first); the items are the same. For a
  *                       one-word classification (P.kind 'classify', extension 7) the examples are chosen without the
  *                       student's answer and come as a balanced set: every example of the skill that is not the student's
  *                       own item (StepCheck.classifyItem) or in the practice set, which together must end on every answer
@@ -356,9 +358,18 @@
       var needAll = wordsUsed(all, null), haveAll = wordsUsed(items, null);
       if (needAll.some(function (w) { return haveAll.indexOf(w) < 0; })) continue;
       items.sort(function (a, b) { return levelIndex(a.level) - levelIndex(b.level); });
-      return { skill: list[i], items: items, at: textHash(P.raw) % items.length, balanced: true };
+      return { skill: list[i], items: items, at: unseenFrom(items, textHash(P.raw) % items.length, opts.seen), balanced: true };
     }
     return null;
+  }
+  // ---- already seen this visit (review 2026-12, proposal 3.1): opts.seen lists the problems of the examples the page
+  // already showed (memory only). It only moves which example of the set shows first, never what the set holds.
+  function seenHas(seen, ex) { return !!(seen && ex && seen.indexOf && seen.indexOf(ex.problem) >= 0); }
+  // a balanced set's first card: the one at `start` (a hash of the problem's text), or the next one round the set that
+  // was not seen yet; `start` again when every one was seen (the student's answer plays no part)
+  function unseenFrom(items, start, seen) {
+    for (var k = 0; k < items.length; k++) { var j = (start + k) % items.length; if (!seenHas(seen, items[j])) return j; }
+    return start;
   }
   // ---- data lists (Part 4, item 13): an association question alone is a one-word answer too, so its examples are a
   // balanced set like a classification's: every direction the skill's examples end on (positive, negative), offered
@@ -380,7 +391,7 @@
       var need = dirsOf(all), have = dirsOf(items);
       if (!items.length || need.length < 2 || need.some(function (d) { return have.indexOf(d) < 0; })) continue;
       items.sort(function (a, b) { return levelIndex(a.level) - levelIndex(b.level); });
-      return { skill: list[i], items: items, at: textHash(P.raw) % items.length, balanced: true };
+      return { skill: list[i], items: items, at: unseenFrom(items, textHash(P.raw) % items.length, opts.seen), balanced: true };
     }
     return null;
   }
@@ -394,8 +405,9 @@
       var items = forSkill(list[i]).map(function (ex) { return { ex: ex, fit: fits(ex, P, opts) }; }).filter(function (x) { return x.fit.ok && (!opts.shows || showsMove(x.ex, opts.shows)); }).map(function (x) { return x.ex; });
       if (!items.length) continue;
       items.sort(function (a, b) { return levelIndex(a.level) - levelIndex(b.level); });
-      var want = levelIndex(opts.level || 'typical'), at = 0, best = 99;
-      items.forEach(function (ex, j) { var d = Math.abs(levelIndex(ex.level) - want); if (d < best) { best = d; at = j; } });
+      var want = levelIndex(opts.level || 'typical'), at = 0, best = 99, fresh = items.some(function (ex) { return !seenHas(opts.seen, ex); });
+      // the level asked for, or the nearest; an example already seen this visit only when every one of them was
+      items.forEach(function (ex, j) { var d = Math.abs(levelIndex(ex.level) - want); if (d < best && !(fresh && seenHas(opts.seen, ex))) { best = d; at = j; } });
       return { skill: list[i], items: items, at: at };
     }
     return null;

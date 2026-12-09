@@ -29,7 +29,8 @@
     // the offer off.
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
-    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'] },
+    // `checkupFirst`: the fewer keys the check-up's final-answer box shows first at every width (the rest behind "More keys")
+    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
     // the AI coach (src/app.js): a hint longer than `hintMaxChars` characters is dropped before the leak guard and the
     // built-in hint shows (scripts/coach-eval-score.js reads the same number); an AI worked example keeps at most
     // `exampleMaxSteps` steps; a student's own words are cut at `ownWordsMaxChars` before they are sent, and the AI's
@@ -57,6 +58,13 @@
     // saw and sits under the problem's skills or the seen skill, or, outside those, at most `closeDepth` prerequisite
     // links above or below the seen skill (src/steps.js compareSkills). On the page (src/app.js) a step holds at most
     // `maxPicks` skills ("Add another" for a line that does two things at once).
+    // Celebrations that name what the student did (feel review 3.3; src/steps.js doneStep): after a solve the kind line
+    // under "You solved it" adds ONE sentence about one of the student's own lines ("Line 2 undid the +5 on both
+    // sides."). `moves`: the moves that may be named, the first in this list wins (the earliest line on a tie); a step
+    // with none of them names nothing. `on: false` turns it off.
+    celebrate: { on: true,
+      moves: ['flip-inequality', 'zero-product', 'complete-square', 'quadratic-formula', 'add-equations', 'substitute', 'factor',
+        'distribute', 'clear-fractions', 'combine-like-terms', 'undo-add-sub', 'square-root', 'undo-mult-div', 'exponent-rule'] },
     naming: { closeDepth: 2, maxPicks: 3,
       genericMoves: ['undo-add-sub', 'undo-mult-div', 'add-signed', 'multiply-signed', 'simplify-number'],
       notHome: ['found-term-meaning'] },

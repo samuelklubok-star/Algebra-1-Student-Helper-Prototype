@@ -45,6 +45,22 @@ Object.keys(cats).forEach((k) => {
 ok(/NYSED/.test(CFG.game.regents.source), 'the weights name their source');
 ok(GM.regentsReady(w, () => false) === 0 && GM.regentsReady(w, () => true) === 100, 'Regents ready: 0% with nothing done, 100% with everything');
 ok(GM.regentsReady(w, (id) => GM.category(byId[id]) === 'A') === Math.round(mids.A / midTotal * 100), 'Regents ready: all of Algebra is its share');
+// how the page shows it (December 2026 review, proposal 1.5; display only): a count until `readyFrom` skills that carry
+// a Regents weight are done, then the bar
+{
+  const F = CFG.game.readyFrom, wIds = Object.keys(w), first = (k) => { const s = new Set(wIds.slice(0, k)); return (id) => s.has(id); };
+  ok(Number.isInteger(F) && F > 0, `readyFrom is a whole number of skills (${F})`);
+  const v0 = GM.readyView(w, () => false);
+  ok(!v0.bar && v0.n === 0 && v0.from === F && v0.percent === 0, 'readyView: nothing done is a count of 0, not the bar');
+  const vb = GM.readyView(w, first(F - 1)), va = GM.readyView(w, first(F));
+  ok(!vb.bar && vb.n === F - 1 && vb.percent === GM.regentsReady(w, first(F - 1)), `readyView: ${F - 1} done is still a count`);
+  ok(va.bar && va.n === F && va.percent === GM.regentsReady(w, first(F)), `readyView: ${F} done shows the bar with the same percent as regentsReady`);
+  const fnd = skills.filter((s) => !w[s.id]).map((s) => s.id), fset = new Set(fnd);
+  ok(fnd.length > 0 && GM.readyView(w, (id) => fset.has(id)).n === 0, 'readyView: a done skill with no Regents share (foundations, enrichment) is not counted');
+  ok(GM.readyView(w, () => true).bar && GM.readyView(w, () => true).n === wIds.length, 'readyView: everything done is the bar');
+  ok(GM.readyView(w, () => false, { from: 0 }).bar && !GM.readyView(w, first(2), { from: 3 }).bar, 'readyView: opts.from overrides the threshold');
+  const frozen = JSON.stringify(w); GM.readyView(w, first(5)); ok(JSON.stringify(w) === frozen, 'readyView() changes nothing it is given');
+}
 
 // ------------------------------------------------------------------ 2. the path
 const st0 = P.init(), statusOf = (prog) => (id) => P.status(cat, prog, id, DAY);
@@ -158,6 +174,11 @@ B = GM.bosses(cat, unitOf, exprDone, m0);
 ok(B.find((b) => b.branch === 'expressions').status === 'ready' && B.filter((b) => b.status === 'ready').length === 1, 'a branch with every skill done: its boss is ready');
 B = GM.bosses(cat, unitOf, exprDone, Object.assign({}, m0, { abilities: ['launch-expressions'] }));
 ok(B.find((b) => b.branch === 'expressions').status === 'launched', 'after the launch: launched');
+// the feel review, 4.11: a region's climb shows a locked mission only once game.missionNear skills or fewer are left
+// (src/app.js treeMarkers' `near`): a small positive whole number, below every mission branch's skill count, so no
+// branch shows "Finish every skill" at the start
+ok(Number.isInteger(CFG.game.missionNear) && CFG.game.missionNear >= 1 && GM.bosses(cat, unitOf, () => false, m0).every((b) => b.left.length > CFG.game.missionNear),
+  'game.missionNear is a positive whole number smaller than every mission branch, so a fresh region hides its locked mission');
 const Q = GM.quest(DAY, p0, 'found-distribute');
 ok(Q.skill === p0[0] && Q.refresh === 'found-distribute' && Q.need === CFG.game.quest.problems && !Q.done, 'the quest: the next skill on the path and the least fresh done skill');
 

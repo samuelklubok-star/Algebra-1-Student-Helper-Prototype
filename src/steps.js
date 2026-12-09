@@ -176,6 +176,51 @@
     return out;
   }
 
+  // The one part of a graph problem to look at first ("What's next?" level 1; the December 2026 review, 4.4): its first
+  // equation or inequality, else the first point written in it, else a "7 units to the right" phrase. A part that is
+  // the answer as written (a point to plot) is never marked: then the whole line, as before. An empty line marks nothing.
+  // The math runs of a normalized line: numbers, letters standing alone, signs and brackets; a word of two letters or
+  // more, a comma, a colon or a sentence's period ends one. Only a run with a letter and =, < or > is an equation.
+  function mathRuns(s) {
+    var runs = [], at = -1, i = 0, c, j;
+    function close(end) { if (at >= 0) runs.push({ start: at, end: end }); at = -1; }
+    while (i < s.length) {
+      c = s.charAt(i);
+      if (c >= 'a' && c <= 'z') {
+        j = i; while (j < s.length && s.charAt(j) >= 'a' && s.charAt(j) <= 'z') j++;
+        // a letter standing alone, or abs( / sqrt( (how the engine writes |x| and √), stays in the run
+        if (j - i === 1 || (/^(?:abs|sqrt)$/.test(s.slice(i, j)) && s.charAt(j) === '(')) { if (at < 0) at = i; } else close(i);
+        i = j; continue;
+      }
+      if (/[\d+\-*\/^()<>=\s]/.test(c) || (c === '.' && /\d/.test(s.charAt(i + 1)))) { if (at < 0 && c !== ' ') at = i; }
+      else close(i);
+      i++;
+    }
+    close(s.length);
+    return runs.map(function (r) { var t = s.slice(r.start, r.end), e = r.start + t.replace(/\s+$/, '').length; return { start: r.start, end: e, text: s.slice(r.start, e) }; });
+  }
+  var GRAPH_PARTS = [
+    /\(\s*-?[\d.\/]+\s*,\s*-?[\d.\/]+\s*\)/g,
+    /\b\d+(?:\.\d+)?\s+units?\s+(?:to\s+the\s+)?(?:right|left|up|down)\b/g
+  ];
+  function graphFocus(P, gt) {
+    if (!gt) return span(0, 0);
+    var ans = S.normalize(String(P.answerText || '')).replace(/\s+/g, '');
+    function fits(start, end) {
+      var part = gt.slice(start, end);
+      return end > start && end - start < gt.length && S.normalize(part).replace(/\s+/g, '') !== ans;
+    }
+    var runs = mathRuns(gt);
+    for (var r = 0; r < runs.length; r++) {
+      if (/[a-z]/.test(runs[r].text) && /[<>=]/.test(runs[r].text) && fits(runs[r].start, runs[r].end)) return span(runs[r].start, runs[r].end);
+    }
+    for (var i = 0; i < GRAPH_PARTS.length; i++) {
+      var re = new RegExp(GRAPH_PARTS[i].source, 'g'), m;
+      while ((m = re.exec(gt))) if (fits(m.index, m.index + m[0].length)) return span(m.index, m.index + m[0].length);
+    }
+    return whole(gt);
+  }
+
   function plan(P, fromText, opts) {
     opts = opts || {};
     if (!P || !P.ok) return { ok: false, reason: 'unknown' };
@@ -194,7 +239,8 @@
       if (gslope) gmove = fromText == null ? 'unit-rate' : 'simplify-number';
       // a story from the start marks nothing (its hidden target is not the text the student reads); otherwise the whole line
       var gt = opts.word && fromText == null ? '' : S.normalize(fromText == null ? (P.body || P.raw) : fromText);
-      var gout = { ok: true, move: gmove, focus: { start: 0, end: gt.length }, text: gt, kind: 'graph' };
+      // from the problem, one part of it is marked (review 2026-12, 4.4): graphFocus; from a line, the whole line
+      var gout = { ok: true, move: gmove, focus: fromText == null ? graphFocus(P, gt) : { start: 0, end: gt.length }, text: gt, kind: 'graph' };
       if (gslope && fromText == null) gout.desc = 'slope';
       return gout;
     }
@@ -1107,6 +1153,88 @@
     out.skills = entries;
     return out;
   }
+  // Celebrations that name what the student did (feel review 3.3): ONE step of finished work to name after the solve,
+  // read from the student's own lines with moveTaken (sure steps only, one move, or the flip of an inequality sign),
+  // the move picked by the order of `celebrate.moves` in src/steps-config.js, the earliest line on a tie. Only for work
+  // the engine calls finished (so nothing it names can be an answer the student hasn't written). `opts.from`: the
+  // first line number that may be named (a line done for the student is never named); `opts.skip`: line indexes (from 0)
+  // never named either (lines the page's sample work wrote, not the student). Returns { line, move, detail }
+  // or null; `detail` is { kind: 'term', value } (the term taken off both sides, as written in the line before),
+  // { kind: 'by', value } (both sides divided by the number in front of the letter) or { kind: 'times', value } (both
+  // sides multiplied by the number under the letter), only when the two written lines show it exactly; else null.
+  function celebrateCfg(opts) {
+    var c = opts && opts.config ? opts.config : typeof getConfig === 'function' ? getConfig() : null;
+    return (c && c.celebrate) || {};
+  }
+  function signedText(n, d) {
+    var a = Math.abs(n), txt = d && d !== 1 ? a + '/' + d : String(a);
+    return (n < 0 ? '\u2212' : '+') + txt;
+  }
+  function sameTerm(a, b) {
+    return !!a && !!b && a.like === b.like && !a.group && !b.group && !!a.value && !!b.value && a.value.n === b.value.n && a.value.d === b.value.d;
+  }
+  function stepDetail(move, prev, line) {
+    var A, B;
+    try { A = S.terms(prev); B = S.terms(line); } catch (e) { return null; }
+    if (!A || !B || !A.ok || !B.ok || A.sides.length !== 2 || B.sides.length !== 2) return null;
+    if (move === 'undo-add-sub') {
+      var found = null, count = 0;
+      for (var s = 0; s < 2; s++) {
+        var a = A.sides[s].terms, b = B.sides[s].terms;
+        if (A.sides[s].groups.length || B.sides[s].groups.length || b.length !== a.length - 1) continue;
+        for (var j = 0; j < a.length; j++) {
+          var rest = a.slice(0, j).concat(a.slice(j + 1)), same = true;
+          for (var q = 0; q < rest.length; q++) if (!sameTerm(rest[q], b[q])) { same = false; break; }
+          if (same) { found = a[j]; count++; break; }
+        }
+      }
+      // named only as written: a whole number or a fraction (a decimal is never named as a fraction)
+      if (count !== 1 || !found || !found.coef || found.group || (found.written !== 'integer' && found.written !== 'fraction')) return null;
+      if (!found.variable) return { kind: 'term', value: signedText(found.coef.n, found.coef.d) };
+      if (found.power !== 1 || found.coef.d !== 1 || found.written !== 'integer') return null;
+      var sign = found.coef.n < 0 ? '\u2212' : '+', mag = Math.abs(found.coef.n);
+      return { kind: 'term', value: sign + (mag === 1 ? '' : mag) + found.variable };
+    }
+    if (move === 'undo-mult-div') {
+      for (var k = 0; k < 2; k++) {
+        var x = A.sides[k].terms, y = B.sides[k].terms;
+        if (x.length !== 1 || y.length !== 1 || A.sides[k].groups.length || B.sides[k].groups.length) continue;
+        var c = x[0].coef, o = y[0].coef;
+        if (!x[0].variable || x[0].power !== 1 || y[0].variable !== x[0].variable || y[0].power !== 1 || !c || !o) continue;
+        if (o.n !== 1 || o.d !== 1 || (c.n === 1 && c.d === 1)) continue;
+        // the number as the student wrote it: a whole number in front (3x: by 3), or one under the letter (x/2: times 2)
+        if (c.d === 1 && x[0].written === 'integer') return { kind: 'by', value: (c.n < 0 ? '\u2212' : '') + Math.abs(c.n) };
+        if (Math.abs(c.n) === 1 && c.d !== 1 && x[0].written === 'fraction') return { kind: 'times', value: (c.n < 0 ? '\u2212' : '') + c.d };
+        return null;
+      }
+    }
+    return null;
+  }
+  function doneStep(P, lines, opts) {
+    opts = opts || {};
+    var cfg = celebrateCfg(opts);
+    if (cfg.on === false) return null;
+    if (typeof P === 'string') P = S.analyzeProblem(P);
+    if (!P || !P.ok) return null;
+    var list = lines || [], res = null;
+    try { res = S.check(P.raw, list, opts.word ? { word: true } : undefined); } catch (e) { res = null; }
+    if (!res || !res.ok || res.state !== 'complete') return null;
+    var order = cfg.moves || [], from = opts.from > 1 ? opts.from : 1, skip = opts.skip || [], best = null;
+    for (var i = 0; i < res.lines.length && i < list.length; i++) {
+      if (res.lines[i].status !== 'ok') break;
+      if (i + 1 < from || skip.indexOf(i) >= 0) continue;
+      var r = moveTaken(P, i === 0 ? null : list[i - 1], list[i], { word: opts.word });
+      if (!r.sure) continue;
+      var mv = r.moves.indexOf('flip-inequality') >= 0 ? 'flip-inequality' : r.moves.length === 1 ? r.moves[0] : null;
+      var rank = mv ? order.indexOf(mv) : -1;
+      if (rank < 0) continue;
+      if (!best || rank < best.rank) best = { rank: rank, i: i, move: mv };
+    }
+    if (!best) return null;
+    var prev = best.i === 0 ? (P.kind === 'statement' && !opts.word ? P.body : null) : list[best.i - 1];
+    var detail = prev != null && P.kind === 'statement' ? stepDetail(best.move, String(prev), String(list[best.i])) : null;
+    return { line: best.i + 1, move: best.move, detail: detail };
+  }
   // how many prerequisite links lead from `from` down to `to` (at most `limit`), or -1
   function downTo(by, from, to, limit) {
     var level = [from], seen = {}, d = 0;
@@ -1450,5 +1578,5 @@
 
   return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
-    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike };
+    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep };
 }));
