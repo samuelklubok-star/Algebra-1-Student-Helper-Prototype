@@ -70,6 +70,11 @@
     return /^es\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'es' : 'en';
   }
   var lang = 'en';
+  // The teacher view (it shows answers) is offered only with the teacher's link: ?teacher=1 in the address (December 2026
+  // feel review, the owner's decision on item 1). Read once, here; never the hash (the tree's links use it). It keeps a
+  // student from finding the switch by accident; it is not a password. Without it the switch is taken out of the page,
+  // the view stays off and a stored "stepcheck-teacher" is not read.
+  var TEACHER_LINK = /[?&]teacher=1(&|$)/.test(window.location.search || '');
   // the page's own waits and lengths that no config file holds (nothing a student or teacher would tune): a picture is
   // redrawn RESIZE_WAIT_MS after the last resize; a live region is quiet LIVE_QUIET_MS (liveQuiet); the explore panel's
   // clock ticks every EXPLORE_TICK_MS; the teacher view lists the last GUARD_LOG_SHOWN AI replies the guard held back
@@ -1702,8 +1707,9 @@
       }
     }
     if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts() });
-    if (N.plan.ok && N.level === 4 && N.example) celeNoteExample();   // a worked example is on screen (proposal 1.3)
-    if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level, true);
+    // level 4 with its worked example on screen is help, like the hint ladder's example (the owner's decision, December
+    // 2026 feel review, item 3: progress.done.help in src/tree-config.js); the kind note "No example yet" is not
+    if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level + (N.level === 4 && !N.example ? '-none' : ''), true);
     // the box is drawn again with its live region quiet: the focus lands on the new level, which is read once, by the
     // focus (otherwise "More help" read every level already shown, and the coach's buttons, again before the new one)
     liveQuiet(renderFeedback);
@@ -1946,8 +1952,9 @@
     helpTakeOver('example');
     state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, stepped: false, template: tpl };
     if (pk) { exampleLog(pk.skill); exSeenNote(pk.items[pk.at]); }
-    if (pk || tpl) celeNoteExample();   // a worked example is on screen, not the kind note (proposal 1.3)
-    noteHelp('example', true);
+    // a worked example on screen is help, like the hint ladder's example (the owner's decision, December 2026 feel
+    // review, item 3: progress.done.help in src/tree-config.js); the kind note "No example yet" is not
+    noteHelp(pk || tpl ? 'example' : 'example-none', true);
     liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
     pmLand('[data-fk="exm-top"]');
   }
@@ -1993,7 +2000,7 @@
         // groups, number line) through StepCheck.terms; both through the leak guard against the student's problems
         for (var mi = 0; mi < models.length && !svg; mi++) {
           if (V.models.indexOf(models[mi]) >= 0) {
-            var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: PC && PC.width });
+            var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: PC && PC.width, example: true });   // the example's own data: it shows its answer by design
             if (sc.ok && safe(sc)) svg = V.draw(sc, document, t);
           } else if (P && typeof P[models[mi]] === 'function') {
             var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: PC && PC.width }) : null;
@@ -2455,10 +2462,12 @@
     if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now(), move: celeMove(r, sh, A) };
     if (!celebrateSkills(done)) sndPlay('solve');
   }
-  // a clean solve after a worked example was on screen ("See an example", "What's next?" level 4, a warm-up answer):
-  // the kind line says "with a look at an example", so the praise stays true (proposal 1.3). Words only: none of these
-  // is help the done rule counts, and nothing here changes what counts (progress.done.help in src/tree-config.js).
-  // Kept on the problem's attempt (memory only); never sent, never read by src/progress.js.
+  // a clean solve after a warm-up showed one of its answers: the kind line says "with a look at an example", so the
+  // praise stays true (proposal 1.3). Words only: the warm-up is not help the done rule counts (its questions are other
+  // problems), and nothing here changes what counts (progress.done.help in src/tree-config.js). "See an example" and
+  // "What's next?" level 4 no longer set it: an example they show on the problem is help (the owner's decision,
+  // December 2026 feel review, item 3), so the solve after one is "with help". Kept on the problem's attempt (memory
+  // only); never sent, never read by src/progress.js.
   function celeNoteExample() { var A = state.attempt; if (A && A.key === problemKey()) A.lookedExample = true; }
   function celeLooked(A) { return !!(A && A.lookedExample); }
   // one thing the student's own lines did (feel review 3.3; src/steps.js doneStep), or null: only for finished work,
@@ -6082,8 +6091,12 @@
     // button starts the session on it; with no session to offer, the button opens the skill's practice as before
     var ssGoal = ssPrimaryNow() === 'session' ? ssTarget() : null;
     // one sentence on why the starting point is this skill (no verdict on any answer): from the check-up's starting
-    // points, or else the next skill on the path
-    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', text: t(qcStartHere().some(function (s0) { return s0.id === (ssGoal || first); }) ? 'qc-why-answers' : 'qc-why-path') }) : null;
+    // points, or else the next skill on the path. A starting point moved down under a skill of the check-up (its `from`,
+    // the owner's decision 7 of December 2026) names the skill it leads to, so a start in another region makes sense
+    var sp0 = qcStartHere().filter(function (s0) { return s0.id === (ssGoal || first); })[0];
+    var up0 = sp0 && sp0.from && sp0.from !== sp0.id && tree.cat.byId[sp0.from] && !qcIsDone(sp0.from) ? sp0.from : null;
+    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', 'data-from': up0 || null,
+      text: up0 ? t('qc-why-under', { skill: skillName(up0) }) : t(sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
     if (ssGoal) {
       el.appendChild(h('p', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssGoal }, iconAs('pin', 'qc-start-point__icon'), t('qc-start-here', { skill: skillName(ssGoal) })));
       el.appendChild(why);
@@ -6307,6 +6320,16 @@
     renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
     renderSave(true);
   }
+  // the code and its Copy button: one row, drawn the same way in the tree's box and on the closing screen of "Today's
+  // session" (the owner's "Save my progress", December 2026). The code is copied only when Copy is pressed; done(ok)
+  // says whether the browser copied it.
+  function saveCodeRow(code, ids, done) {
+    return h('div', { class: 'save-row' },
+      h('code', { class: 'save-code', id: ids.code, 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
+      h('button', { type: 'button', class: 'btn btn--ghost', id: ids.copy, onclick: function () {
+        try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+      } }, t('save-copy')));
+  }
   function renderSave(focusNote) {
     var el = clear($('tree-save'));
     el.hidden = !saveReady();
@@ -6314,13 +6337,7 @@
     var code = saveCode();
     el.appendChild(h('h3', { id: 'save-title', text: t('save-title') }));
     el.appendChild(h('p', { text: t('save-text') }));
-    var row = h('div', { class: 'save-row' },
-      h('code', { class: 'save-code', id: 'save-code', 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
-      h('button', { type: 'button', class: 'btn btn--ghost', id: 'save-copy', onclick: function () {
-        var done = function (ok) { tree.saveNote = { key: ok ? 'save-copied' : 'save-copy-failed' }; renderSave(true); };
-        try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
-      } }, t('save-copy')));
-    el.appendChild(row);
+    el.appendChild(saveCodeRow(code, { code: 'save-code', copy: 'save-copy' }, function (ok) { tree.saveNote = { key: ok ? 'save-copied' : 'save-copy-failed' }; renderSave(true); }));
     var bad = !!(tree.saveNote && tree.saveNote.bad);   // a code that did not load: the box says so, and the note is its description
     var input = h('input', { type: 'text', id: 'save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
       placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'save-note' : null });
@@ -8094,7 +8111,8 @@
   // teacher); given: session problems whose line 1 was done for her; keep: the lines typed on "One more on your own"
   // when it was stopped; note / verdict: the words by the Check button; learn: the worked example picked for the Learn step
   // rvQs: the review questions picked with the plan; rvDone: the results of a review that ended while the session was stopped
-  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1, engine: null,
+  // teacher / saveShown: the closing screen's "Show your teacher" card is open / "Save my progress" was pressed
+  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, saveShown: false, photoHid: false, unread: 1, engine: null,
     pace: null, slips: {}, paceKeep: null, paceFind: {} };
   function ssReady() { return !!(SS && SSC && progReady() && gameReady()); }
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
@@ -8199,7 +8217,7 @@
     var plan = SS.plan(ssGather(tg, true));
     if (!plan.ok) { SSN.rvQs = null; ssRender(); return; }
     SSN.st = SS.init(plan);
-    SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false;
+    SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false; SSN.saveShown = false;
     SSN.pace = null; SSN.slips = {}; SSN.paceKeep = null; SSN.paceFind = {};
     // the session is today's quest: a quest not begun yet names the session's skill
     var Q = gameQuest();
@@ -8340,7 +8358,7 @@
       // the session is today's quest: done when the session ends (or by the quest's old rule, whichever came first)
       var q = SS.questCounts(SSN.st), Q = gameQuest();
       if (!Q.done && q.finished && q.problems > 0) { Q.done = true; gameXp('quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; SSN.questDone = true; }
-      SSN.teacher = false; hoDetailsOpen['ho-card-ss'] = false;
+      SSN.teacher = false; SSN.saveShown = false; hoDetailsOpen['ho-card-ss'] = false;
       A.all = true; A.focus = 'ss-close-title';
     } else if (e.type === 'closed') { A.closed = true; A.all = true; A.focus = 'pick-title'; }
   }
@@ -8645,7 +8663,7 @@
       iconAs('next', 'ss-btn__icon'), h('span', { text: t('ss-next') }))));
   }
   function ssStage(stage, v, on, redraw) {
-    var sig = !on ? '' : v.phase === 'done' ? 'done|' + lang + '|' + (SSN.teacher ? 1 : 0) : v.step === 'review' ? 'review' : v.step === 'learn' ? 'learn|' + lang : '';
+    var sig = !on ? '' : v.phase === 'done' ? 'done|' + lang + '|' + (SSN.teacher ? 1 : 0) + (SSN.saveShown ? 1 : 0) : v.step === 'review' ? 'review' : v.step === 'learn' ? 'learn|' + lang : '';
     if (sig === 'review') { if (SSN.drawn !== 'review') clear(stage); SSN.drawn = sig; stage.hidden = false; return; }   // the review draws itself in here
     if (sig === SSN.drawn && !redraw) { stage.hidden = !sig; return; }
     SSN.drawn = sig;
@@ -8697,19 +8715,20 @@
     if (c.sentence) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-sentence', 'data-exit': c.exit, text: t(c.sentence) }));
     if (c.extra) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-extra', text: t(c.extra) }));
     if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, iconAs('target', 'ss-close__icon'), t('game-quest')));
-    // the save code is the only way a later visit can review today's work (review 2-11): the same code the tree tab
-    // shows, with one line on why to bring it; nothing new is stored or sent
+    // the save code is the only way to keep progress between visits (review 2-11). The owner's choice (December 2026,
+    // the feel review's open item 6): one outlined "Save my progress" here; pressing it shows the code in its place (the
+    // same code the tree tab's box shows, from saveCode, with the same Copy row) and one line on what to do with it.
+    // The box itself stays on the tree tab, under "My rocket and tools". Nothing new is stored or sent.
     if (saveReady()) {
-      var code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
-      stage.appendChild(h('div', { class: 'ss-code', id: 'ss-code' },
-        h('p', { class: 'ss-close__line', id: 'ss-code-line', text: t('ss-close-code') }),
-        h('div', { class: 'save-row' },
-          h('code', { class: 'save-code', id: 'ss-code-text', 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
-          h('button', { type: 'button', class: 'btn btn--ghost', id: 'ss-code-copy', onclick: function () {
-            var done = function (ok) { cnote.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); };
-            try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
-          } }, t('save-copy'))),
-        cnote));
+      var codeBox = h('div', { class: 'ss-code', id: 'ss-code' });
+      if (!SSN.saveShown) codeBox.appendChild(ssBtn('ss-save', 'btn--ghost', t('ss-save-btn'), ssSaveShow));
+      else {
+        var code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
+        codeBox.appendChild(h('p', { class: 'ss-close__line', id: 'ss-code-line', tabindex: '-1', 'aria-describedby': 'ss-code-text', text: t('ss-close-code') }));
+        codeBox.appendChild(saveCodeRow(code, { code: 'ss-code-text', copy: 'ss-code-copy' }, function (ok) { cnote.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); }));
+        codeBox.appendChild(cnote);
+      }
+      stage.appendChild(codeBox);
     }
     var acts = h('div', { class: 'ss-acts' });
     if (hoReady()) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show ss-btn', id: 'ss-teacher', 'aria-expanded': SSN.teacher ? 'true' : 'false', 'aria-controls': SSN.teacher ? 'ho-card-ss' : null,
@@ -8719,6 +8738,13 @@
     // no Close of its own: "Show your teacher" (aria-expanded) puts it away, and a second "Close" beside the session's own
     // would leave the student guessing which one closes what (review 11-4)
     if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
+  }
+  // "Save my progress": the code shows in the button's place, and the focus moves to its line (the code is read with it)
+  function ssSaveShow() {
+    SSN.saveShown = true;
+    ssRender();
+    var el = $('ss-code-line');
+    if (el) el.focus();
   }
   function ssTeacherToggle(open) {
     SSN.teacher = open;
@@ -9001,8 +9027,10 @@
   // ---------------------------------------------------------------- data plots (Part 4, item 13; extension 13)
   // A data problem that names a plot (a dot plot, a histogram, a box plot, a scatter plot) gets it drawn under the problem
   // from its list (src/visuals.js dataScene: plain data, then an <svg role="img"> whose label is the words). A plot never
-  // labels or marks an answer: a histogram or a box plot that would show the value asked waits until the math engine
-  // finds the work complete (a dot plot of the data stands in, with a note saying so), and until then every word and
+  // labels or marks an answer: a plot that would show the value asked (visuals.dataWaits: a box plot or histogram, a
+  // dot plot on a median problem, a scatter plot on a "Find r" problem) waits until the math engine finds the work
+  // complete (a dot plot of the data stands in for a box plot or histogram when it shows nothing asked, else one line
+  // says the plot comes), and until then every word and
   // label goes through the leak guard first (vzSafe). The same nodes stay while nothing changes, so nothing is read
   // twice. Nothing is stored or sent.
   function dataPlotEl() {
@@ -9023,10 +9051,18 @@
       var room = Math.floor(Math.min(picRoom((el.parentNode && el.parentNode.clientWidth) || PC.width), PC.dataPlot.maxWidth)) - 4;
       try { sc = V.dataScene(P, { width: Math.max(room, PC.dataPlot.minWidth), done: done }); } catch (e2) { sc = null; }
     }
-    var key = sc && sc.ok ? [lang, P.raw, sc.model, sc.later || '', sc.width].join('|') : '';
+    // a plot that would show the value asked with nothing to stand in for it (visuals.dataWaits, the owner's decision on
+    // the December 2026 review's items 9 and 10): one line under the problem says it comes once the answer checks out
+    var wait = sc && !sc.ok && sc.reason === 'waits' && sc.plot ? sc.plot : '';
+    var key = sc && sc.ok ? [lang, P.raw, sc.model, sc.later || '', sc.width].join('|') : wait ? [lang, P.raw, 'wait', wait].join('|') : '';
     if (el.getAttribute('data-key') === key) return;
     el.setAttribute('data-key', key);
     clear(el);
+    if (wait) {
+      el.appendChild(h('p', { class: 'field-note data-plot__wait', 'data-plot': wait, 'data-wait': wait, text: t('dp-wait-' + wait) }));
+      el.hidden = false;
+      return;
+    }
     var svg = null;
     if (sc && sc.ok && (done || vzSafe(sc, P))) { try { svg = V.draw(sc, document, t); } catch (e3) { svg = null; } }
     if (!svg) { el.hidden = true; return; }
@@ -11006,7 +11042,8 @@
   }
   // The tutor view (English only, on the student's device during a session): the help this skill needed, and the
   // tutor's unlock for this visit
-  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
+  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', example: 'an example (See an example)', 'next-4': 'an example (What\'s next? level 4)',
+    card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
     'pictures-wrote': 'lines the pictures wrote', sample: 'sample work', worked: 'a worked problem', partial: 'a half-done problem', 'warm-up': 'a warm-up' };
   // the tutor view's log of the mistakes this visit (section 1e): type, home skill, tries, whether the warm-up ran
   function renderTutorMistakes(el) {
@@ -11259,10 +11296,15 @@
     if (tv) new MutationObserver(function () { treeLook(); }).observe(tv, opts);
   }
 
-  function boot() {
-    if (!window.math || !S || !D || !T) { noMath(); return; }
-    // the frame's buttons wait off while the page loads (src/shell.html); from here they work
-    Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
+  // The teacher view's switch (the owner's decision, December 2026): in the page only with the teacher's link
+  // (TEACHER_LINK) or, for a page whose address can't carry it (a Claude Artifact), after the teacher word typed in the
+  // "Teacher word" box of "For teachers" (src/look-config.js `teachers.word`; for this visit only, in memory). Until
+  // then the switch is out of the page and a stored "stepcheck-teacher" is not read. Once shown, it works and is kept as
+  // it always was (the only thing the page stores). What is typed in the box is never stored or sent.
+  function teacherWord() { var c = window.StepCheckLookConfig; return String((c && c.teachers && c.teachers.word) || '').trim().toLowerCase(); }
+  function teacherSwitchShow() {
+    $('teacher-toggle-row').hidden = false;
+    Array.prototype.forEach.call($('teacher-toggle-row').querySelectorAll('[data-i18n]'), function (el) { el.textContent = t(el.getAttribute('data-i18n')); });   // out of the page while the language changed
     try { state.teacher = window.localStorage.getItem('stepcheck-teacher') === '1'; } catch (e) { state.teacher = false; }
     $('teacher-toggle').checked = state.teacher;
     if (state.teacher && $('for-teachers')) $('for-teachers').open = true;   // the switch that turns it off is in view
@@ -11271,6 +11313,42 @@
       try { window.localStorage.setItem('stepcheck-teacher', state.teacher ? '1' : '0'); } catch (e) { /* ignore */ }
       renderTeacher();
     });
+  }
+  function teacherInit() {
+    state.teacher = false;
+    var row = $('teacher-toggle-row'), box = $('teacher-word');
+    if (TEACHER_LINK) { if (box) box.parentNode.removeChild(box); teacherSwitchShow(); return; }
+    var word = teacherWord(), parent = row.parentNode;
+    parent.removeChild(row);   // no link: no switch in the page at all
+    if (!box) return;
+    if (!word) { parent.removeChild(box); return; }
+    box.hidden = false;
+    var input = $('teacher-word-input'), msg = $('teacher-word-msg');
+    box.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (String(input.value || '').trim().toLowerCase() === word) {
+        input.value = '';
+        parent.insertBefore(row, box);
+        parent.removeChild(box);
+        teacherSwitchShow();
+        renderTeacher();   // a teacher view left on in this browser shows at once, as with the link
+        $('teacher-toggle').focus();   // the switch it shows: its label is read
+        return;
+      }
+      // a word that is not the teacher word: one neutral line (a status, read again on every try) and the focus stays
+      msg.removeAttribute('data-i18n');
+      msg.textContent = '';
+      setTimeout(function () { msg.setAttribute('data-i18n', 'tw-no'); msg.textContent = t('tw-no'); }, LIVE_QUIET_MS);
+      input.focus();
+      input.select();
+    });
+  }
+
+  function boot() {
+    if (!window.math || !S || !D || !T) { noMath(); return; }
+    // the frame's buttons wait off while the page loads (src/shell.html); from here they work
+    Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
+    teacherInit();
     $('btn-check').addEventListener('click', function () { runCheck(); });
     $('btn-next').addEventListener('click', nextPress);
     // "Math keys" (a laptop only, src/style.css): opens and closes the sheet's keys; the focus stays where it was, so a key

@@ -231,9 +231,13 @@ for its first check, the AI coach is not called at all, and the photo reader, wh
 
 **What is stored:** nothing. The save code holds nothing about a session.
 
-The closing screen also shows the visit's save code (the same code the "Skill tree" tab shows, made the same way) with
-one line asking the student to bring it next time for a quick review, and a **Copy code** button (review 2-11). It
-stores and sends nothing new: the code is drawn on the screen and copied to the clipboard only on that press.
+The closing screen has a **Save my progress** button (the owner's choice, December 2026, the feel review's open item
+6; before it, since review 2-11, the code was shown there at once). Pressing it shows the visit's save code right there
+(the same code the "Skill tree" tab shows, made the same way), one line saying to write it down or copy it and type
+it on the "Skill tree" tab next time, and a **Copy code** button. It stores and sends nothing new: the code is drawn on
+the screen only after that press and copied to the clipboard only when **Copy code** is pressed. The page remembers
+only that the button was pressed, in its memory, for that closing screen. The save-code box itself stays on the "Skill
+tree" tab, under "My rocket and tools".
 
 **What it shows the teacher:** on the hand-off card, the last problem's result as first checked ("Exit question on …:
 solved on the first check." or "not yet on the first check.") and the session's skill under "Recheck on paper another
@@ -368,8 +372,8 @@ screen reader is in use.
 
 These changes (`docs/review-2026-12-feel.md`) change words, layout and pictures only. Some of them need the page to
 remember a little during one visit, and all of it stays in the page's memory and is gone when the tab closes: which
-worked examples and pictures were already shown this visit (so the same help is not shown twice), whether a worked
-example was on screen before a solve (for the honest "with a look at an example" line), whether hints were shown for
+worked examples and pictures were already shown this visit (so the same help is not shown twice), whether a warm-up
+answer was on screen before a solve (for the honest "with a look at an example" line), whether hints were shown for
 the problem on screen (for "the hints start again"), which lines the grid wrote, the typed points it reads again from
 the lines on screen, the order of the number cards, a session's change of pace (whether it was taken, how many flagged
 checks in a row, the lines of a problem left in the middle), the one finished step a celebration names, and whether
@@ -377,6 +381,23 @@ each new fold ("Or pick a problem myself", "More", "Math keys", "Earlier help", 
 "What the marks mean", "More about this problem") is open. Nothing new is stored in the browser (the teacher-view
 toggle is still the only thing kept), nothing new is sent, and the class totals have no new field. Moving the teacher
 switches into a closed "For teachers" box folds them away; it does not lock the teacher view.
+
+**The teacher's link (December 2026, the owner's decision on the feel review's first open question).** The teacher view
+(it shows answers) is offered only when the page's address carries `?teacher=1`. The page reads that from the address
+once as it starts; it stores nothing new and sends nothing new. With the link, the teacher-view toggle is stored in the
+browser as before (still the only thing kept). Without it the switch is taken out of the page and a stored toggle is
+neither read nor changed. A page whose address can't carry the link (a Claude Artifact) has a "Teacher word" box in
+"For teachers" instead: the word set in `src/look-config.js` shows the switch for that visit, the same way. What is
+typed in the box is compared in the page and never stored or sent (the box has autocomplete off, so the browser keeps
+no list of it either); a later visit with neither the link nor the word does not read the stored toggle. The link and
+the word keep students from finding the answers by accident; they are not a password or an account (the word is in the
+page's code), and the page has no way to tell who opened it.
+
+A worked example as help (the owner's decision on the feel review's item 3): a worked example that "See an example" or
+"What's next?" level 4 shows on the problem now counts as help, as the hint ladder's example already did. The page
+records it as one more help kind (`example`, `next-4`) in the same visit-only progress record (ids, keys and counts, in
+memory); the teacher card and tutor view count that solve as "with help". Nothing new is stored or sent, and the class
+totals have no new field.
 
 ## Risks and what was done about them
 

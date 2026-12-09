@@ -65,6 +65,8 @@
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
     'how-3a': 'This is a prototype.', 'how-3b': 'It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.',
     'teacher-toggle': 'Teacher view (shows answers)',
+    // the teacher word (for a page whose address can't carry ?teacher=1, like a Claude Artifact): in "For teachers"
+    'tw-label': 'Teacher word', 'tw-go': 'Turn on teacher view', 'tw-no': 'That word doesn’t turn it on.',
     'ft-summary': 'For teachers',
     'how-ai-off': 'The AI coach is off right now, so the hints come from the checker’s own list.',
     'tree-tutor-toggle': 'Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)',
@@ -200,6 +202,7 @@
     'qc-start-here': 'Your starting point: {skill}',
     'qc-why-answers': 'We picked it from your answers today, so it fits where you are now.',
     'qc-why-path': 'It is the next skill on your path.',
+    'qc-why-under': 'You need it for “{skill}”, so you start here.',
     'qc-others': 'Other starting points',
     'qc-tag': 'Your starting point', 'qc-tag-aria': 'A good place to start.',
     'qc-node-checked': 'Checked once in the check-up.',
@@ -1231,7 +1234,10 @@
     'ss-close-notyet': 'Today’s last problem is a good place to start next time.',
     'ss-close-unsure': 'You weren’t sure, and you still solved it on your own.',
     'ss-close-btn': 'Done for today',
-    'ss-close-code': 'Here is your save code. Next time, type it on the Skill tree tab to pick up where you left off.',
+    // the owner's "Save my progress" (December 2026): the closing screen's button, then the line over the code it shows
+    // (the tree box's own words where they fit: "Write this code down", "Next time, type it")
+    'ss-save-btn': 'Save my progress',
+    'ss-close-code': 'Write this code down or copy it. Next time, type it on the Skill tree tab to get your progress back.',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
     'vz-contrast': 'A balance scale, before and after.',
@@ -1598,6 +1604,7 @@
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
     'how-3a': 'Esto es un prototipo.', 'how-3b': 'Trabaja con ecuaciones y desigualdades de una variable, simplificar y factorizar, cuadráticas, sistemas de dos ecuaciones y problemas verbales. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
     'teacher-toggle': 'Vista del maestro (muestra las respuestas)',
+    'tw-label': 'Palabra del maestro', 'tw-go': 'Activar la vista del maestro', 'tw-no': 'Esa palabra no la activa.',
     'ft-summary': 'Para maestros',
     'how-ai-off': 'El tutor de IA está apagado ahora, así que las pistas vienen de la lista propia del revisor.',
     'tree-tutor-toggle': 'Notas para el maestro: lo que falta, la ayuda que necesitó cada habilidad y abrir una habilidad para esta visita (solo en inglés)',
@@ -1723,6 +1730,7 @@
     'qc-start-here': 'Tu punto de partida: {skill}',
     'qc-why-answers': 'La elegimos con tus respuestas de hoy, así que es un buen lugar para ti ahora.',
     'qc-why-path': 'Es la siguiente habilidad de tu camino.',
+    'qc-why-under': 'La necesitas para «{skill}», así que empiezas aquí.',
     'qc-others': 'Otros puntos de partida',
     'qc-tag': 'Tu punto de partida', 'qc-tag-aria': 'Un buen lugar para empezar.',
     'qc-node-checked': 'Vista una vez en el chequeo rápido.',
@@ -2844,7 +2852,8 @@
     'ss-close-notyet': 'El último problema de hoy es un buen lugar para empezar la próxima vez.',
     'ss-close-unsure': 'No tenías mucha confianza, y aun así lo resolviste por tu cuenta.',
     'ss-close-btn': 'Terminar por hoy',
-    'ss-close-code': 'Aquí está tu código para guardar. La próxima vez, escríbelo en la pestaña Árbol de habilidades para seguir donde lo dejaste.',
+    'ss-save-btn': 'Guardar mi progreso',
+    'ss-close-code': 'Anota este código o cópialo. La próxima vez, escríbelo en la pestaña Árbol de habilidades para recuperar tu progreso.',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
@@ -3249,6 +3258,11 @@
       'done-data': 'Your answer checks out, and every line matches the data.',
       'dp-later-box': 'The box plot shows up here once your answer checks out. For now, here is a dot plot of the data.',
       'dp-later-histogram': 'The histogram shows up here once your answer checks out. For now, here is a dot plot of the data.',
+      // a plot that would show the value asked and has nothing to stand in for it (the December 2026 review, items 9 and 10)
+      'dp-wait-dot': 'The dot plot shows up here once your answer checks out.',
+      'dp-wait-histogram': 'The histogram shows up here once your answer checks out.',
+      'dp-wait-box': 'The box plot shows up here once your answer checks out.',
+      'dp-wait-scatter': 'The scatter plot shows up here once your answer checks out.',
       'vz-cap-dot': 'Dot plot of the data', 'vz-cap-histogram': 'Histogram of the data', 'vz-cap-box': 'Box plot of the data', 'vz-cap-scatter': 'Scatter plot of the points',
       'vz-hist': 'A histogram of {n} values in {k} intervals.', 'vz-hist-bar': 'From {a} to {b}: {c} values.',
       'vz-box': 'A box plot: the whiskers reach the smallest and largest values, and the box goes from Q1 to Q3 with a line at the median.',
@@ -3270,6 +3284,10 @@
       'done-data': 'Tu respuesta está bien, y cada línea coincide con los datos.',
       'dp-later-box': 'El diagrama de caja aparece aquí cuando tu respuesta esté bien. Por ahora, aquí tienes un diagrama de puntos de los datos.',
       'dp-later-histogram': 'El histograma aparece aquí cuando tu respuesta esté bien. Por ahora, aquí tienes un diagrama de puntos de los datos.',
+      'dp-wait-dot': 'El diagrama de puntos aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-histogram': 'El histograma aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-box': 'El diagrama de caja aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-scatter': 'El diagrama de dispersión aparece aquí cuando tu respuesta esté bien.',
       'vz-cap-dot': 'Diagrama de puntos de los datos', 'vz-cap-histogram': 'Histograma de los datos', 'vz-cap-box': 'Diagrama de caja de los datos', 'vz-cap-scatter': 'Diagrama de dispersión de los puntos',
       'vz-hist': 'Un histograma de {n} valores en {k} intervalos.', 'vz-hist-bar': 'De {a} a {b}: {c} valores.',
       'vz-box': 'Un diagrama de caja: los bigotes llegan al valor más pequeño y al más grande, y la caja va de Q1 a Q3 con una línea en la mediana.',

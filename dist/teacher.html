@@ -544,6 +544,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--pen); }
 .for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
 .for-teachers .teacher-toggle input { flex: none; }
+/* the teacher word (a page with no ?teacher=1): a labeled box and its button, under the switches' place */
+.teacher-word { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-2); max-width: 28rem; }
+.teacher-word__label { font-weight: 700; color: var(--ink); }
+.teacher-word__row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.teacher-word__input { flex: 1 1 9rem; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-size: var(--step-0); }
+.teacher-word__msg { color: var(--ink); }
 /* touch screens: every tap target is at least 44 px (rule 6). The topic pills, the math keys under the sheet, the
    language button, the quiet sheet buttons, the footer's summaries, the teacher-view switch and the row's delete button
    were 23 to 42 px tall; a mouse keeps the smaller look. */
@@ -1880,6 +1886,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   <main class="t-main" id="t-main"></main>
   <p class="sr-only" id="t-status" aria-live="polite"></p>
   <footer class="foot">
+    <p class="t-privacy">The answers for the problem on screen are in the student page's teacher view. Open the student page with <code>?teacher=1</code> added to its address (or <code>&amp;teacher=1</code> after another setting) and the switch is in "For teachers" at the bottom. Where the address can't be changed, type the teacher word <strong>lighthouse</strong> in the "Teacher word" box there instead (for that visit only). Without the link or the word the switch is not there. This keeps students from finding it by accident; it is not a password.</p>
     <p class="t-privacy">No names, accounts or student work are kept, and nothing tells one student from another. Totals older than 30 days are deleted automatically, and a class with no practice for 30 days is deleted with its code.</p>
   </footer>
 </div>

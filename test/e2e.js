@@ -111,6 +111,21 @@ const twoFilled = (page) => page.evaluate(() => {
   window.scrollTo(0, y0);
   return out;
 });
+// The teacher's link (December 2026, the owner's decision on the feel review's item 1): the teacher view's switch is in
+// the page only with ?teacher=1. The older checks turn the teacher view on, so newPage and serverPage add it to the
+// address unless `teacher: false` (section dec-1 checks the page without it). It goes before a hash (#skill-…) and
+// after any other parameter (?lang=es).
+function teacherQuery(q) {
+  q = q || '';
+  const i = q.indexOf('#'), search = i < 0 ? q : q.slice(0, i), hash = i < 0 ? '' : q.slice(i);
+  return (search && search !== '?' ? search + '&' : '?') + 'teacher=1' + hash;
+}
+function teacherUrl(url) {
+  const u = new URL(url);
+  if (/^\/teacher/.test(u.pathname) || u.searchParams.has('teacher')) return url;   // the teacher dashboard: not the student page
+  u.searchParams.append('teacher', '1');
+  return u.toString();
+}
 async function newPage(browser, opts) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: opts.scale || 1,
     forcedColors: opts.forced ? 'active' : 'none', reducedMotion: opts.reduced ? 'reduce' : 'no-preference', hasTouch: !!opts.touch, isMobile: !!opts.touch });
@@ -135,7 +150,7 @@ async function newPage(browser, opts) {
   if (opts.before) { await page.route('https://other.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p id="other">another page</p>' })); await page.goto('https://other.test/'); }   // a page before the app in the history
   if (opts.clock) await page.clock.install({ time: new Date('2026-10-01T09:00:00Z') });   // timers move only when the test says
   dbg('goto');
-  await page.goto('https://artifact.test/' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
+  await page.goto('https://artifact.test/' + (opts.teacher === false ? (opts.query || '') : teacherQuery(opts.query)), { waitUntil: 'domcontentloaded' });
   dbg('loaded');
   await page.waitForSelector('#row-0', { state: /#(map|branch-|skill-)/.test(opts.query || '') ? 'attached' : 'visible' });   // a tree link opens the tree tab (Part A)
   dbg('rows');
@@ -292,7 +307,7 @@ async function serverPage(browser, url, opts) {
   });
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N, as in newPage
   await page.addInitScript(NO_SPEECH);   // as in newPage
-  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.goto(opts.teacher === false ? url : teacherUrl(url), { waitUntil: 'domcontentloaded' });
   // the student page starts once its data is unpacked (src/boot.js): wait for the app, as newPage does with its first row
   // (the teacher page has no start script and is ready as it loads)
   await page.waitForFunction(() => !window.StepCheckBoot || (window.StepCheckBoot.ready && !!document.getElementById('row-0')));
@@ -1705,6 +1720,64 @@ async function feel14Checks(browser) {
   }
   // the words: neutral and short, in both languages
   ok('feel 1.4: the new words are in both languages, never "wrong" or "together", at most two sentences', ['qc-end', 'qc-turn-again', 'qc-why-answers', 'qc-why-path'].every((k) => ['en', 'es'].every((l) => typeof STRF[l][k] === 'string' && STRF[l][k] && !/wrong|incorrect|failed|together|juntos/i.test(STRF[l][k]) && (STRF[l][k].match(/[.!?](\s|$)/g) || []).length <= 2)));
+}
+// ------------------------------------------------ December 2026, the owner's decision 7: the starting point after a miss
+// The check-up still gives no verdict on an answer, but its starting point is the nearest open skill under what the
+// student missed (src/diagnostic.js qNearest, diagnostic.quick.start in src/tree-config.js). A: the reported case ("I can
+// do this" everywhere, Ground work right, both inequality questions missed twice): the start is two-step equations, never
+// plotting points, and the done screen says which skill it leads to. B: two-step equations right, the inequality's
+// number line graph and plotting points missed: plotting points is the nearest open skill, and the sentence says why.
+// English, then Spanish at 320 px; nothing stored or sent. E2E_ONLY=dec-7 runs these checks alone.
+async function dec7Checks(browser) {
+  const STRF = require('../src/strings.js'), ENG = require('../src/engine.js');
+  const fill = (lg, key, params) => ENG.fillMessage(STRF[lg][key], params);
+  const SK = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]\s*$/, ''), SKES = (id) => (ES_SKILLS[id] && ES_SKILLS[id].name) || SK(id);
+  const quiet = (u) => /^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) || /^(data|blob):/.test(u);
+  const storeOf = (page) => page.evaluate(() => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: o, session: ss, cookie: document.cookie }; });
+  const doneScreen = (page) => page.evaluate(() => {
+    const pt = document.getElementById('qc-start-point'), w = document.getElementById('qc-why'), go = document.getElementById('qc-go'), r = document.documentElement;
+    return { point: pt ? pt.textContent : null, skill: pt ? pt.dataset.skill : null, why: w ? w.textContent : null, from: w ? w.dataset.from || null : null, desc: go ? go.getAttribute('aria-describedby') : null,
+      text: document.getElementById('tree-diag').innerText, right: w ? w.getBoundingClientRect().right : 0, pointRight: pt ? pt.getBoundingClientRect().right : 0, noScroll: r.scrollWidth <= r.clientWidth };
+  });
+  // A: "I can do this" on every card; only Ground work questions right (the six questions run out on the inequalities)
+  const overPolicy = (x) => (x.kind === 'card' ? 'can' : x.kind === 'question' ? (/^found-/.test(x.skill) ? 'right' : 'miss') : x.kind === 'anyway' ? 'yes' : 'next');
+  // B: honest: knows Ground work's chain and two-step equations, "Not sure" on the rest, and "Not sure yet" (a miss) on
+  // the questions it doesn't know (a plotting question takes a point, so a typed number would only be asked again)
+  const KNOWS_B = ['found-integer-add-sub', 'found-integer-mult-div', 'found-one-step-equation', 'lin-two-step'];
+  const honestPolicy = (x) => (x.kind === 'card' ? (KNOWS_B.includes(x.skill) ? 'can' : 'not-sure') : x.kind === 'question' ? (KNOWS_B.includes(x.skill) ? 'right' : 'notyet') : x.kind === 'anyway' ? 'yes' : 'next');
+  for (const lang of ['en', 'es']) {
+    const S = STRF[lang], es = lang === 'es', NM = es ? SKES : SK;
+    for (const kase of ['A', 'B']) {
+      if (es && kase === 'B') continue;   // the Spanish run checks the reported case
+      const { page, ctx, errors } = await newPage(browser, { mode: 'quick', query: es ? '?lang=es' : '', viewport: es ? { width: 320, height: 800 } : null });
+      const sent = []; page.on('request', (r) => { if (!quiet(r.url())) sent.push(r.method() + ' ' + r.url()); });
+      const tag = 'dec-7 ' + kase + ' (' + lang + (es ? ', 320 px' : '') + '): ';
+      await qcOpen(page);
+      await page.click('#qc-start');
+      const seen = await qcDrive(page, kase === 'A' ? overPolicy : honestPolicy, 40);
+      await page.waitForSelector('#qc-done');
+      const qs = seen.filter((x) => x.kind === 'question');
+      const d = await doneScreen(page);
+      if (kase === 'A') {
+        const missed = qs.filter((x) => /^lin-ineq-/.test(x.skill)).map((x) => x.skill);
+        ok(tag + 'the reported case: both inequality questions asked twice, six questions, no gate question', missed.join() === 'lin-ineq-compound,lin-ineq-compound,lin-ineq-flip,lin-ineq-flip' && qs.length === QC_CFG.maxQuestions && !qs.some((x) => x.qkind === 'gate'), JSON.stringify(qs.map((x) => [x.skill, x.qkind])));
+        ok(tag + 'the starting point is two-step equations, the nearest open skill under the inequality missed, never plotting points', d.skill === 'lin-two-step' && d.point.includes(fill(lang, 'qc-start-here', { skill: NM('lin-two-step') })) && !d.point.includes(NM('found-plot-points')), JSON.stringify(d));
+        ok(tag + 'the sentence under it says which skill it leads to: "' + fill(lang, 'qc-why-under', { skill: NM('lin-ineq-flip') }) + '"', d.why === fill(lang, 'qc-why-under', { skill: NM('lin-ineq-flip') }) && d.from === 'lin-ineq-flip', JSON.stringify(d));
+      } else {
+        ok(tag + 'two-step equations right, then the gate questions on the number line graph and plotting points', qs.some((x) => x.skill === 'lin-two-step') && qs.filter((x) => x.qkind === 'gate').map((x) => x.skill).join() === 'found-inequality-graph,found-plot-points', JSON.stringify(qs.map((x) => [x.skill, x.qkind])));
+        ok(tag + 'plotting points is the nearest open skill here, so the starting point stays there', d.skill === 'found-plot-points' && d.point.includes(fill(lang, 'qc-start-here', { skill: NM('found-plot-points') })), JSON.stringify(d));
+        ok(tag + 'and the sentence says why: "' + fill(lang, 'qc-why-under', { skill: NM('lin-ineq-two-step') }) + '"', d.why === fill(lang, 'qc-why-under', { skill: NM('lin-ineq-two-step') }) && d.from === 'lin-ineq-two-step', JSON.stringify(d));
+      }
+      ok(tag + 'the start button is described by the sentence, and the screen gives no verdict', d.desc === 'qc-why' && !/\b(wrong|incorrect|failed|missed|not right|incorrect[oa]s?|fallaste|equivocad[oa])\b/i.test(d.text), JSON.stringify([d.desc, d.text]));
+      if (es) ok(tag + 'fits 320 px with no sideways scroll', d.right <= 320 && d.pointRight <= 320 && d.noScroll, JSON.stringify(d));
+      const st = await storeOf(page);
+      ok(tag + 'nothing stored or sent', sent.length === 0 && st.local.every((k) => k === 'stepcheck-teacher') && st.session === 0 && st.cookie === '', JSON.stringify([sent, st]));
+      ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // the words: one sentence in both languages, never a verdict
+  ok('dec-7: the new sentence is in both languages, one sentence, never "wrong"', ['en', 'es'].every((l) => typeof STRF[l]['qc-why-under'] === 'string' && STRF[l]['qc-why-under'].includes('{skill}') && !/wrong|incorrect|failed|missed/i.test(STRF[l]['qc-why-under']) && (STRF[l]['qc-why-under'].match(/[.!?](\s|$)/g) || []).length === 1));
 }
 async function quickChecks(browser) {
   const F = QC_CFG.spine.foundations;
@@ -10447,7 +10520,7 @@ async function fixes2026Errors(browser) {
       await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', async (r) => { await gate; r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }); });
       await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
       await page.addInitScript(NO_SPEECH);
-      await page.goto('https://artifact.test/' + (lg === 'es' ? '?lang=es' : ''), { waitUntil: 'commit' });
+      await page.goto('https://artifact.test/' + (lg === 'es' ? '?lang=es&teacher=1' : '?teacher=1'), { waitUntil: 'commit' });   // the teacher's link: its switch is one of the frame's buttons
       await page.waitForSelector('#btn-check', { state: 'attached' });
       await page.waitForTimeout(500);
       const ids = ['lang-toggle', 'view-tab-practice', 'view-tab-tree', 'btn-sample', 'btn-clear', 'btn-add', 'btn-check', 'btn-next', 'btn-example', 'teacher-toggle'];
@@ -10621,10 +10694,13 @@ async function fixes2026Students(browser) {
     await page.waitForSelector('#ss-exit-verdict');
     await page.click('#ss-finish');
     await page.waitForSelector('#ss-close-title');
+    // the owner's "Save my progress" (December 2026, E2E_ONLY=dec-6): the code waits behind the button
+    await page.click('#ss-save');
+    await page.waitForSelector('#ss-code-text');
     const c = await page.evaluate(() => ({ line: (document.getElementById('ss-code-line') || {}).textContent || null, code: (document.getElementById('ss-code-text') || {}).textContent || null,
       label: document.getElementById('ss-code-text') ? document.getElementById('ss-code-text').getAttribute('aria-label') : null, copy: (document.getElementById('ss-code-copy') || {}).textContent || null,
       copyH: document.getElementById('ss-code-copy') ? document.getElementById('ss-code-copy').getBoundingClientRect().height : 0 }));
-    ok('fix 2-11: the session\'s closing screen shows the save code with why to bring it next time, and a Copy button', c.line === STR.en['ss-close-code'] && /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/.test(c.code || '') &&
+    ok('fix 2-11: after "Save my progress" the session\'s closing screen shows the save code with what to do with it next time, and a Copy button', c.line === STR.en['ss-close-code'] && /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/.test(c.code || '') &&
       c.label === 'Save code: ' + c.code.split('').join(' ') && c.copy === 'Copy code' && c.copyH >= 44, JSON.stringify(c));
     // review S-4: the Quick review covers done skills only, so the line never promises a review of today's skill
     ok('fix S-4: the save code line says why to bring it back without promising a review (English and Spanish)',
@@ -12604,11 +12680,13 @@ async function lookCelebrateChecks(browser) {
 }
 
 // ------------------------------------------------ Review, December 2026, proposal 1.3: honest celebration words
-// A solve with no help the done rule counts, after a worked example was on screen ("See an example", "What's next?"
-// level 4, or a warm-up answer shown), says "You did every step yourself, with a look at an example." in place of "You
-// did every step on your own." Words only: the solve still counts as on her own (the XP line, the tree), a solve with no
-// example keeps the old words, a solve with a hint keeps "with some help". Keyboard only, Spanish at 320 px, nothing
-// stored or sent. E2E_ONLY=feel-1-3 runs these checks alone.
+// A solve with no help the done rule counts, after a warm-up answer was on screen, says "You did every step yourself,
+// with a look at an example." in place of "You did every step on your own." Words only: the solve still counts as on her
+// own (the XP line, the tree), a solve with no example keeps the old words, a solve with a hint keeps "with some help".
+// Since the owner's decision (December 2026 feel review, "Needs the owner's decision" item 3; E2E_ONLY=dec-3) a worked
+// example that "See an example" or "What's next?" level 4 shows on the problem is help: the solve after one says "with
+// some help" (it said "with a look at an example" before). Keyboard only, Spanish at 320 px, nothing stored or sent.
+// E2E_ONLY=feel-1-3 runs these checks alone.
 async function feel13Checks(browser) {
   const STR = require('../src/strings.js'), PDATA = require('../src/problems.js');
   const sol = (id) => PDATA.problems.find((q) => q.id === id).solution;
@@ -12621,6 +12699,7 @@ async function feel13Checks(browser) {
     return c ? { kind: c.dataset.cele, cls: c.className, words: c.querySelector('.cele__words').textContent, live: !!c.closest('[aria-live]') } : null;
   });
   const xpAlone = (lang) => STR[lang]['game-xp-alone'].split('{n}')[0];
+  const xpHelp = (lang) => STR[lang]['game-xp-help'].split('{n}')[0];
 
   // ---- A. English, keyboard only: "See an example", then the solve
   {
@@ -12635,9 +12714,9 @@ async function feel13Checks(browser) {
     await page.keyboard.press('Enter');
     await page.waitForSelector('#feedback-body .verdict');
     let c = await cele(page);
-    ok('feel-1-3: after "See an example" (by keyboard), a solve with no hint says "' + STR.en['cele-example'] + '"', !!c && c.kind === 'example' && c.words === STR.en['cele-example'] && c.live, JSON.stringify(c));
-    ok('feel-1-3: it is still a solve on her own: the full celebration style and the "solved on your own" XP line (the done rule is unchanged)',
-      !!c && /cele--solve/.test(c.cls) && !/cele--soft/.test(c.cls) && (await text(page, '#feedback-body')).includes(xpAlone('en')), JSON.stringify(c));
+    ok('feel-1-3 (dec-3): after "See an example" (by keyboard), a solve with no hint says "' + STR.en['cele-help'] + '" (a worked example on the problem is help)', !!c && c.kind === 'help' && c.words === STR.en['cele-help'] && c.live, JSON.stringify(c));
+    ok('feel-1-3 (dec-3): it is a solve with help: the soft celebration style and the "solved with help" XP line',
+      !!c && /cele--soft/.test(c.cls) && (await text(page, '#feedback-body')).includes(xpHelp('en')), JSON.stringify(c));
     ok('feel-1-3: the words never claim "on your own" after an example', !!c && !/on your own/.test(c.words), c && c.words);
 
     // no example: the old words
@@ -12654,7 +12733,7 @@ async function feel13Checks(browser) {
     await fillLines(page, sol('lin-3'));
     await page.click('#btn-check');
     c = await cele(page);
-    ok('feel-1-3: after "What\'s next?" level 4 showed a worked example, the solve says "with a look at an example"', !!l4 && !!c && c.kind === 'example' && c.words === STR.en['cele-example'], JSON.stringify(c));
+    ok('feel-1-3 (dec-3): after "What\'s next?" level 4 showed a worked example, the solve says "with some help"', !!l4 && !!c && c.kind === 'help' && c.words === STR.en['cele-help'], JSON.stringify(c));
 
     // an example and a hint: help wins ("with some help"), as before
     await open(page, 'lin-4');
@@ -12683,7 +12762,7 @@ async function feel13Checks(browser) {
     await fillLines(page, sol('lin-8'));
     await page.click('#btn-check');
     const c = await cele(page);
-    ok('feel-1-3: after the warm-up showed its answers, a solve with no hint says "with a look at an example"', shown.length === 3 && !!c && c.kind === 'example' && c.words === STR.en['cele-example'], JSON.stringify({ c, shown }));
+    ok('feel-1-3: after the warm-up showed its answers, a solve with no hint says "with a look at an example" (the warm-up is not help: the "solved on your own" XP line)', shown.length === 3 && !!c && c.kind === 'example' && c.words === STR.en['cele-example'] && (await text(page, '#feedback-body')).includes(xpAlone('en')), JSON.stringify({ c, shown }));
     ok('feel-1-3 (warm-up): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
@@ -12701,10 +12780,132 @@ async function feel13Checks(browser) {
     await page.keyboard.press('Enter');
     await page.waitForSelector('#feedback-body .verdict');
     const c = await cele(page);
-    ok('feel-1-3, Spanish: "' + STR.es['cele-example'] + '"', !!c && c.kind === 'example' && c.words === STR.es['cele-example'] && (await text(page, '#feedback-body')).includes(xpAlone('es')), JSON.stringify(c));
+    ok('feel-1-3 (dec-3), Spanish: after "' + STR.es['exm-btn'] + '", "' + STR.es['cele-help'] + '"', !!c && c.kind === 'help' && c.words === STR.es['cele-help'] && (await text(page, '#feedback-body')).includes(xpHelp('es')), JSON.stringify(c));
     const side = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: window.innerWidth }));
     ok('feel-1-3, Spanish, 320 px: no sideways page scroll', side.sw <= side.w, JSON.stringify(side));
     ok('feel-1-3 (Spanish): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+}
+
+// ------------------------------------------------ dec-3. The owner's decision (December 2026 feel review, "Needs the
+// owner's decision" item 3): a worked example seen on the problem counts as help, whichever button showed it. "See an
+// example" (help kind 'example') and "What's next?" level 4 (kind 'next-4') with an example on screen are help, like the
+// hint ladder's example (hint-3): the solve after one is "solved with help" (the soft kind line, the solvedWithHelp XP,
+// the strip's help line, the teacher card's "With help"), and it does not count toward done. The kind note "No example
+// yet" ('example-none' / 'next-4-none'), "What's next?" levels 1 to 3 and the warm-up stay not help. Keyboard only, the
+// teacher card, Spanish, nothing stored or sent. E2E_ONLY=dec-3 runs these checks alone.
+async function dec3Checks(browser) {
+  const STR = require('../src/strings.js'), PDATA = require('../src/problems.js'), TC = require('../src/tree-config.js');
+  const XP = TC.game.xp;
+  const sol = (id) => PDATA.problems.find((q) => q.id === id).solution;
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const open = async (page, id) => { const p = PDATA.problems.find((q) => q.id === id); await page.click('#tab-' + p.topic); await page.click('.problem-btn[data-id="' + id + '"]'); };
+  const fillLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  const keyPress = async (page, sel) => { await page.focus(sel); await page.keyboard.press('Enter'); };
+  const cele = (page) => page.evaluate(() => {
+    const c = document.querySelector('#feedback-body .verdict .cele');
+    return c ? { kind: c.dataset.cele, words: c.querySelector('.cele__words').textContent } : null;
+  });
+  const xp = (lang, kind, n) => STR[lang][kind].replace('{n}', String(n)).split('. ')[0];
+  const stripHelp = (lang) => STR[lang]['strip-help'].split('{skill}')[1].split(/[,.]/)[0];   // ": solved with help"
+  const card = async (page) => { await page.click('#ho-show'); await page.waitForSelector('#ho-card'); const t = await text(page, '#ho-card'); await page.click('#ho-show'); return t; };
+  const solveBy = async (page, id) => { await fillLines(page, sol(id)); await keyPress(page, '#btn-check'); await page.waitForSelector('#feedback-body .verdict .cele'); };
+
+  // ---- A. English, keyboard only: "See an example", "What's next?" to level 4, levels 1 to 3 only
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await open(page, 'lin-2');
+    await keyPress(page, '#btn-example');
+    await page.waitForSelector('[data-fk="exm-top"]');
+    const note = await text(page, '[data-fk="exm-top"]');
+    await solveBy(page, 'lin-2');
+    let c = await cele(page), body = await text(page, '#feedback-body'), strip = await text(page, '#tree-strip');
+    ok('dec-3: "See an example" (keyboard) showed a worked example, then the solve says "' + STR.en['cele-help'] + '"', !note.includes(STR.en['exm-none']) && !!c && c.kind === 'help' && c.words === STR.en['cele-help'], JSON.stringify({ c, note }));
+    ok('dec-3: … with the solvedWithHelp XP line (+' + XP.solvedWithHelp + ')', body.includes(xp('en', 'game-xp-help', XP.solvedWithHelp)) && !body.includes(STR.en['game-xp-alone'].split('{n}')[0]), body.slice(0, 300));
+    ok('dec-3: … and the strip says it was solved with help (it does not count toward done)', strip.includes(stripHelp('en')), strip);
+    let t = await card(page);
+    ok('dec-3: the teacher card says "Finished alone: 0. With help: 1."', t.includes('Finished alone: 0. With help: 1.'), t.slice(0, 300));
+
+    await open(page, 'lin-3');
+    for (let k = 0; k < 4; k++) await keyPress(page, '#btn-next');
+    const l4 = !!(await page.$('[data-fk="nx-level-4"] .example'));
+    await solveBy(page, 'lin-3');
+    c = await cele(page); body = await text(page, '#feedback-body');
+    ok('dec-3: "What\'s next?" level 4 (keyboard) showed its example, then the solve says "' + STR.en['cele-help'] + '", +' + XP.solvedWithHelp + ' XP', l4 && !!c && c.kind === 'help' && body.includes(xp('en', 'game-xp-help', XP.solvedWithHelp)), JSON.stringify(c));
+    t = await card(page);
+    ok('dec-3: the teacher card says "Finished alone: 0. With help: 2."', t.includes('Finished alone: 0. With help: 2.'), t.slice(0, 300));
+
+    await open(page, 'lin-8');
+    for (let k = 0; k < 3; k++) await keyPress(page, '#btn-next');
+    const l3 = await page.evaluate(() => ({ three: !!document.querySelector('[data-fk="nx-level-3"]'), four: !!document.querySelector('[data-fk="nx-level-4"]') }));
+    await solveBy(page, 'lin-8');
+    c = await cele(page); body = await text(page, '#feedback-body');
+    ok('dec-3: "What\'s next?" levels 1 to 3 only: the solve is still on her own ("' + STR.en['cele-alone'] + '", +' + XP.solvedAlone + ' XP)', l3.three && !l3.four && !!c && c.kind === 'alone' && c.words === STR.en['cele-alone'] && body.includes(xp('en', 'game-xp-alone', XP.solvedAlone)), JSON.stringify({ c, l3 }));
+    t = await card(page);
+    ok('dec-3: the teacher card says "Finished alone: 1. With help: 2."', t.includes('Finished alone: 1. With help: 2.'), t.slice(0, 300));
+    ok('dec-3 (English): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. the kind note "No example yet" (no example fits: the example pickers return none) is not help
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await page.evaluate(() => { window.StepCheckExamples.pick = function () { return null; }; window.StepCheckSteps.example = function () { return null; }; });
+    await open(page, 'lin-2');
+    await keyPress(page, '#btn-example');
+    await page.waitForSelector('[data-fk="exm-top"]');
+    const note = await text(page, '[data-fk="exm-top"]');
+    await solveBy(page, 'lin-2');
+    let c = await cele(page);
+    ok('dec-3: "See an example" with the kind note "' + STR.en['exm-none'] + '" only: the solve is on her own', note.includes(STR.en['exm-none']) && !!c && c.kind === 'alone', JSON.stringify({ c, note }));
+    await open(page, 'lin-3');
+    for (let k = 0; k < 4; k++) await keyPress(page, '#btn-next');
+    const none = await page.evaluate(() => { const e = document.querySelector('[data-fk="nx-level-4"]'); return e ? { ex: !!e.querySelector('.example'), text: e.textContent } : null; });
+    await solveBy(page, 'lin-3');
+    c = await cele(page);
+    ok('dec-3: "What\'s next?" level 4 with "' + STR.en['nx-l4-none'] + '" only: the solve is on her own', !!none && !none.ex && none.text.includes(STR.en['nx-l4-none']) && !!c && c.kind === 'alone', JSON.stringify({ c, none }));
+    const t = await card(page);
+    ok('dec-3: the teacher card says "Finished alone: 2. With help: 0."', t.includes('Finished alone: 2. With help: 0.'), t.slice(0, 300));
+    ok('dec-3 (kind notes): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. the warm-up (three questions on other problems, its answers shown) stays not help
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await open(page, 'lin-8');
+    await fillLines(page, ['5x = 51']);
+    await page.click('#btn-check');
+    for (let k = 0; k < 3 && !(await page.$('#warm-input')); k++) { await tryAgain(page); await page.waitForSelector('#feedback-body .verdict, #warm-input'); }
+    await page.waitForSelector('#warm-input');
+    const shown = await warmThrough(page);
+    await solveBy(page, 'lin-8');
+    const c = await cele(page), body = await text(page, '#feedback-body');
+    ok('dec-3: after the warm-up, the solve is still on her own ("' + STR.en['cele-example'] + '", +' + XP.solvedAlone + ' XP)', shown.length === 3 && !!c && c.kind === 'example' && body.includes(xp('en', 'game-xp-alone', XP.solvedAlone)), JSON.stringify({ c, shown }));
+    const t = await card(page);
+    ok('dec-3: the teacher card after the warm-up says "Finished alone: 1. With help: 0."', t.includes('Finished alone: 1. With help: 0.'), t.slice(0, 300));
+    ok('dec-3 (warm-up): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. Spanish at 320 px, keyboard only
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 720 } });
+    outside(page);
+    await open(page, 'lin-2');
+    await keyPress(page, '#btn-example');
+    await page.waitForSelector('[data-fk="exm-top"]');
+    await solveBy(page, 'lin-2');
+    const c = await cele(page), body = await text(page, '#feedback-body'), strip = await text(page, '#tree-strip');
+    ok('dec-3, Spanish: after "' + STR.es['exm-btn'] + '", "' + STR.es['cele-help'] + '", "' + xp('es', 'game-xp-help', XP.solvedWithHelp) + '" and the strip\'s help line', !!c && c.kind === 'help' && c.words === STR.es['cele-help'] && body.includes(xp('es', 'game-xp-help', XP.solvedWithHelp)) && strip.includes(stripHelp('es')), JSON.stringify({ c, strip }));
+    const side = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: window.innerWidth }));
+    ok('dec-3, Spanish, 320 px: no sideways page scroll', side.sw <= side.w, JSON.stringify(side));
+    ok('dec-3 (Spanish): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
 }
@@ -14144,6 +14345,114 @@ async function feel31Checks(browser) {
   }
 }
 
+// ---- The owner's decision on the December 2026 review's items 9 and 10 (E2E_ONLY=dec-9): a plot that would show the
+// value asked waits until the work checks out (`visuals.dataWaits` in src/pictures-config.js). A scatter plot on a
+// "Find r" problem shows the sign of r; a dot plot on a median problem shows the middle dot. Before the work is finished
+// neither is drawn, under the problem or in the coach box, and one line says the plot comes; once the math engine finds
+// the work finished the plot is drawn. A dot plot on a mean problem draws at once, as before. Spanish, 320 px, nothing
+// stored or sent.
+async function dec9Checks(browser) {
+  const STR = require('../src/strings.js');
+  const okHost = /^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//;
+  const plot = (page) => page.evaluate(() => {
+    const el = document.getElementById('data-plot');
+    if (!el) return null;
+    const fig = el.querySelector('figure'), svg = fig && fig.querySelector('svg'), w = el.querySelector('.data-plot__wait');
+    return { hidden: el.hidden, model: fig ? fig.dataset.model : null, later: fig ? fig.dataset.later : null, svg: el.querySelectorAll('svg').length,
+      dots: svg ? svg.querySelectorAll('.vz-dot').length : 0, fit: svg ? svg.querySelectorAll('.vz-line, .vz-curve').length : 0,
+      label: svg ? svg.getAttribute('aria-label') : '', wait: w ? w.textContent : '', waitPlot: w ? w.dataset.wait : '' };
+  });
+  // every picture of the data anywhere on the sheet and in the coach box (a dot plot, the table and grid of points, a
+  // scatter plot), outside "See what you found"
+  const dataPics = (page) => page.evaluate(() => Array.prototype.slice.call(document.querySelectorAll('#feedback-body figure[data-pic], .next-pic[data-pic]'))
+    .map((f) => f.dataset.pic).filter((m) => /dataPlot|tableGraph|scatter/.test(m)));
+  const check = async (page) => { await page.click('#btn-check'); await page.waitForSelector('#feedback-body .verdict'); };
+  const R = 'Make a scatter plot of (1, 2), (2, 4), (3, 5), (4, 9). Find the correlation coefficient r. Round to the nearest hundredth.';
+  const M = 'Make a dot plot of 3, 8, 5, 10, 2. Find the median.';
+  const A = 'Make a dot plot of 3, 8, 5, 10, 2. Find the mean.';
+
+  // ---- A. English, 1280 px
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = []; page.on('request', (r) => { if (!okHost.test(r.url()) && !/^(data|blob):/.test(r.url())) sent.push(r.method() + ' ' + r.url().slice(0, 80)); });
+    // Find r: no scatter plot until r checks out
+    await customProblem(page, R);
+    let p = await plot(page);
+    ok('dec-9: a "Find r" problem draws no scatter plot before the work checks out; one line says it comes', p && !p.hidden && p.svg === 0 && p.waitPlot === 'scatter' && p.wait === STR.en['dp-wait-scatter'], JSON.stringify(p));
+    // r with the other sign: the slip is named (association-sign), whose home skill's picture is the table and grid of
+    // the points, which would show which way they lean
+    await page.fill('#line-0', 'r = -0.96');
+    await check(page);
+    p = await plot(page);
+    ok('dec-9: a flagged r line keeps the scatter plot waiting', p.svg === 0 && p.waitPlot === 'scatter', JSON.stringify(p));
+    ok('dec-9: the slip is named (the direction of the association)', /the direction of the association/.test(await text(page, '#feedback-body')), (await text(page, '#feedback-body')).slice(0, 300));
+    if (await page.$('[data-fk="pm-hint"], [data-fk="look-hint"]')) await askHint(page);
+    ok('dec-9: the coach box draws no picture of the points (no table and grid, no scatter plot), before or after a hint', /Hint 1/.test(await text(page, '#feedback-body')) && (await dataPics(page)).length === 0, JSON.stringify(await dataPics(page)));
+    await page.fill('#line-0', 'r = 0.96');
+    await check(page);
+    ok('dec-9: r = 0.96 finishes the work', !!(await page.$('#feedback-body .verdict--ok')), await text(page, '#feedback-body'));
+    p = await plot(page);
+    ok('dec-9: once the work checks out the scatter plot is drawn: one dot per point, no line of fit, no note', p.model === 'scatter' && p.dots === 4 && p.fit === 0 && !p.wait && /A scatter plot of 4 points/.test(p.label), JSON.stringify(p));
+    // a median problem: no dot plot until the median checks out, not even after the sorted list
+    await customProblem(page, M);
+    p = await plot(page);
+    ok('dec-9: a median problem draws no dot plot before the work checks out; one line says it comes', p && !p.hidden && p.svg === 0 && p.waitPlot === 'dot' && p.wait === STR.en['dp-wait-dot'], JSON.stringify(p));
+    await page.fill('#line-0', 'median = 8');
+    await check(page);
+    if (await page.$('[data-fk="pm-hint"], [data-fk="look-hint"]')) await askHint(page);
+    ok('dec-9: a flagged median line: no dot plot under the problem or in the coach box', (await plot(page)).svg === 0 && (await dataPics(page)).length === 0, JSON.stringify(await dataPics(page)));
+    await page.fill('#line-0', '2, 3, 5, 8, 10');
+    await check(page);
+    ok('dec-9: the sorted list (right, not finished) keeps the dot plot waiting', (await plot(page)).svg === 0 && !(await page.$('#feedback-body .verdict--ok')));
+    await page.click('#btn-add');
+    await page.fill('#line-1', 'median = 5');
+    await check(page);
+    p = await plot(page);
+    ok('dec-9: once the median checks out the dot plot is drawn (five dots), no note', !!(await page.$('#feedback-body .verdict--ok')) && p.model === 'dataPlot' && p.dots === 5 && !p.wait, JSON.stringify(p));
+    // a mode problem with a dot plot: the slip (the count for the value) is named, whose home skill's picture is the dot
+    // plot; the tallest stack would show the mode, so it waits in the coach box too
+    await customProblem(page, 'Make a dot plot of 2, 4, 4, 4, 5, 6. Find the mode.');
+    ok('dec-9: a mode problem draws no dot plot yet (the tallest stack is the mode)', (await plot(page)).svg === 0 && (await plot(page)).waitPlot === 'dot');
+    await page.fill('#line-0', 'mode = 3');
+    await check(page);
+    if (await page.$('[data-fk="pm-hint"], [data-fk="look-hint"]')) await askHint(page);
+    ok('dec-9: a flagged mode line: no dot plot in the coach box', /Hint 1/.test(await text(page, '#feedback-body')) && (await dataPics(page)).length === 0 && (await plot(page)).svg === 0, JSON.stringify(await dataPics(page)));
+    await page.fill('#line-0', 'mode = 4');
+    await check(page);
+    ok('dec-9: once the mode checks out the dot plot is drawn', (await plot(page)).model === 'dataPlot' && (await plot(page)).dots === 6);
+    // a mean problem: unchanged, the dot plot draws at once
+    await customProblem(page, A);
+    p = await plot(page);
+    ok('dec-9: a mean problem\'s dot plot draws at once, as before', p.model === 'dataPlot' && p.dots === 5 && !p.wait && !p.later, JSON.stringify(p));
+    ok('dec-9: nothing stored but the teacher toggle, nothing sent', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0) && sent.length === 0, sent.join(' | '));
+    ok('dec-9: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- B. Spanish at 320 px
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await page.setViewportSize({ width: 320, height: 700 });
+    await customProblem(page, 'Haz un diagrama de puntos de 3, 8, 5, 10, 2. Halla la mediana.');
+    let p = await plot(page);
+    ok('dec-9 (Spanish, 320 px): a median problem draws no dot plot yet; the line says so in Spanish', p && p.svg === 0 && p.wait === STR.es['dp-wait-dot'], JSON.stringify(p));
+    ok('dec-9 (Spanish, 320 px): no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= 321));
+    await page.fill('#line-0', 'mediana = 5');
+    await check(page);
+    p = await plot(page);
+    ok('dec-9 (Spanish, 320 px): once the median checks out the dot plot is drawn, its words in Spanish, within 320 px', p.model === 'dataPlot' && p.dots === 5 && /Un diagrama de puntos de 5 valores/.test(p.label) &&
+      await page.evaluate(() => document.documentElement.scrollWidth <= 321 && document.querySelector('#data-plot svg').getBoundingClientRect().width <= 320), JSON.stringify(p));
+    await customProblem(page, 'Haz un diagrama de dispersión de (1, 2), (2, 4), (3, 5), (4, 9). Halla el coeficiente de correlación r. Redondea a la centésima más cercana.');
+    p = await plot(page);
+    ok('dec-9 (Spanish, 320 px): a "Find r" problem draws no scatter plot yet; the line says so in Spanish', p && p.svg === 0 && p.wait === STR.es['dp-wait-scatter'], JSON.stringify(p));
+    await page.fill('#line-0', 'r = 0.96');
+    await check(page);
+    p = await plot(page);
+    ok('dec-9 (Spanish, 320 px): once r checks out the scatter plot is drawn', p.model === 'scatter' && p.dots === 4 && p.fit === 0, JSON.stringify(p));
+    ok('dec-9 (Spanish, 320 px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 // ---- "See what you found" (feel review, December 2026, proposal 3.2): one picture of the answer under the verdict of
 // finished work, in the sparkle's place, only after the math engine finds the work finished. E2E_ONLY=feel-3-2.
 async function feelFoundChecks(browser) {
@@ -15510,6 +15819,185 @@ async function feel411Checks(browser) {
   }
 }
 
+// ------------------------------------------------ the owner's decision 6 of the December 2026 feel review: "Save my
+// progress" on the closing screen of "Today's session". The save code is the only way to keep progress between visits;
+// one outlined button on the closing screen shows it right there (the same code the tree tab's box shows, the same Copy
+// row, one line on what to do with it), only when pressed; the box itself stays on the tree tab, under "My rocket and
+// tools". Nothing is copied before Copy is pressed, nothing is stored or sent. E2E_ONLY=dec-6 runs these checks alone.
+async function dec6Checks(browser) {
+  const SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json'), STR = require('../src/strings.js');
+  const d = new Date(), TODAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), TARGET = 'lin-two-step';
+  // a save code with every skill done but one: that one is the session's skill (as in fix 2-11)
+  const done0 = MAPN.map((x) => x.id).filter((id) => id !== TARGET);
+  const code0 = SCODE.encode({ day: TODAY, done: done0, fresh: Object.fromEntries(done0.map((id) => [id, TODAY])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(async () => {
+    const dbs = window.indexedDB && indexedDB.databases ? await indexedDB.databases() : [];
+    return Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '' && dbs.length === 0;
+  });
+  const CODE_RE = /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/;
+  const loadCode = async (page, code) => {
+    if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree');
+    await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+  };
+  // load the code, start the session, step on to its last question (Learn's button, "Skip this one"), solve it, finish
+  const toClosing = async (page) => {
+    await loadCode(page, code0);
+    await page.click('#view-tab-practice');
+    await page.click('#ss-start');
+    await page.waitForSelector('#ss-step-title');
+    const stepOf = () => page.getAttribute('#ss-step-title', 'data-step');
+    for (let i = 0; i < 10 && (await stepOf()) !== 'exit'; i++) await moreClick(page, (await stepOf()) === 'learn' ? '#ss-learn-go' : '#ss-next');
+    const key = await page.getAttribute('#ss-step-title', 'data-key');
+    const sol = await page.evaluate((k) => { const p = window.StepCheckData.problems.find((x) => x.id === k || ('problem:' + x.id) === k); return p ? p.solution : null; }, key);
+    await page.click('#ss-sure-very');
+    for (let i = 0; i < sol.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, sol[i]); }
+    await page.click('#btn-check');
+    await page.waitForSelector('#ss-exit-verdict');
+    await page.click('#ss-finish');
+    await page.waitForSelector('#ss-close-title');
+  };
+  // the closing screen as a person sees it
+  const facts = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), st = $('ss-stage'), vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility(), a = document.activeElement;
+    const one = (e) => { if (!e) return null; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { words: e.textContent, cls: e.className, h: Math.round(r.height), left: Math.round(r.left), right: Math.round(r.right), shown: vis(e), ink: s.color, bg: s.backgroundColor, border: s.borderTopStyle, expanded: e.getAttribute('aria-expanded') }; };
+    const code = $('ss-code-text');
+    return { save: one($('ss-save')), copy: one($('ss-code-copy')), line: $('ss-code-line') ? $('ss-code-line').textContent : null, lineDesc: $('ss-code-line') ? $('ss-code-line').getAttribute('aria-describedby') : null,
+      code: code ? code.textContent : null, label: code ? code.getAttribute('aria-label') : null, codeBorder: code ? getComputedStyle(code).borderTopStyle : null, codeRight: code ? Math.round(code.getBoundingClientRect().right) : 0,
+      note: $('ss-code-note') ? $('ss-code-note').textContent : null, codeOnScreen: /[0-9A-Z]{4}-[0-9A-Z]{4}-/.test(st.textContent),
+      saveInCode: !!($('ss-save') && $('ss-code') && $('ss-code').contains($('ss-save'))), afterLines: !!($('ss-code') && $('ss-close-sentence') && ($('ss-close-sentence').compareDocumentPosition($('ss-code')) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      primaries: Array.from(document.querySelectorAll('#view-practice .btn--primary')).filter(vis).map((b) => b.id), focus: a ? a.id || a.tagName : null,
+      pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+  });
+  // from the closing screen's heading, Tab after Tab: the controls in the order the keyboard meets them, up to "Done for today"
+  const tabOrder = async (page) => {
+    await page.focus('#ss-close-title');
+    const seen = [];
+    for (let i = 0; i < 20; i++) {
+      await tabKey(page);
+      const id = await page.evaluate(() => { const a = document.activeElement; return !a ? null : a.id || (a.dataset && a.dataset.id ? 'skill:' + a.dataset.id : a.tagName); });
+      seen.push(id);
+      if (id === 'ss-close' || !id) break;
+    }
+    return seen;
+  };
+  const clip = (page) => page.evaluate(async () => { try { return await navigator.clipboard.readText(); } catch (e) { return null; } });
+  const treeCode = async (page) => {
+    await page.click('#view-tab-tree');
+    const r = await page.evaluate(() => { const $ = (id) => document.getElementById(id); return { code: ($('save-code') || {}).textContent || null, more: $('tree-more').tagName, inPractice: $('view-practice').contains($('tree-save')),
+      under: !!($('tree-more').compareDocumentPosition($('tree-save')) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+    await page.click('#view-tab-practice');
+    return r;
+  };
+
+  // ---- A. English, 1280 px, by keyboard
+  let madeCode = null, madeDone = null, madeXp = null;
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' }).catch(() => {});
+    await toClosing(page);
+    let f = await facts(page);
+    ok('dec-6: the closing screen has one outlined "Save my progress" (at least 44 px), after the closing lines and before "Show your teacher"; no save code on the screen until it is pressed', !!f.save && f.save.words === STR.en['ss-save-btn'] && /btn--ghost/.test(f.save.cls) && !/btn--primary/.test(f.save.cls) && f.save.h >= 44 &&
+      f.save.expanded === null && f.saveInCode && f.afterLines && f.code === null && f.line === null && !f.codeOnScreen, JSON.stringify(f));
+    ok('dec-6: the closing screen\'s focus and its one filled button are as before (the focus on its heading, "Done for today" the only primary)', f.focus === 'ss-close-title' && f.primaries.join() === 'ss-close', JSON.stringify([f.focus, f.primaries]));
+    const order = await tabOrder(page);
+    ok('dec-6: by keyboard: the practiced skills, then "Save my progress", "Show your teacher" and "Done for today", in that order', order.slice(-3).join() === 'ss-save,ss-teacher,ss-close' && order.slice(0, -3).length >= 1 && order.slice(0, -3).every((x) => /^skill:/.test(x)), order.join(' > '));
+    const clip0 = await clip(page);
+    await page.focus('#ss-save');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#ss-code-text');
+    f = await facts(page);
+    ok('dec-6: Enter on "Save my progress" shows the code in its place: one line on what to do with it (write it down or copy it; type it on the Skill tree tab next time), the code with its letters spoken one by one, and "Copy code"; the focus on the line, which the code describes', f.save === null && f.line === STR.en['ss-close-code'] &&
+      /write this code down or copy it/i.test(f.line) && /next time/i.test(f.line) && /Skill tree/.test(f.line) && CODE_RE.test(f.code || '') && f.label === 'Save code: ' + f.code.split('').join(' ') && !!f.copy && f.copy.words === STR.en['save-copy'] && f.copy.h >= 44 &&
+      f.focus === 'ss-code-line' && f.lineDesc === 'ss-code-text' && f.note === '', JSON.stringify(f));
+    ok('dec-6: pressing "Save my progress" copies nothing (only "Copy code" does)', (await clip(page)) === clip0 && clip0 !== f.code, String(clip0));
+    await page.screenshot({ path: path.join(SHOTS, 'dec-6-save-code-en.png'), fullPage: true });
+    madeCode = f.code;
+    const dec = SCODE.decode(madeCode);
+    ok('dec-6: the code reads back: every skill the loaded code had is still done in it', dec.ok && done0.every((id) => dec.snapshot.done.indexOf(id) >= 0), JSON.stringify({ ok: dec.ok, reason: dec.reason, n: dec.ok ? dec.snapshot.done.length : 0 }));
+    // Tab from the line: "Copy code", then the closing screen's own buttons as before
+    await tabKey(page);
+    const atCopy = await page.evaluate(() => document.activeElement.id);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.getElementById('ss-code-note').textContent !== '', null, { timeout: 5000 }).catch(() => {});
+    const cp = { note: (await facts(page)).note, clip: await clip(page) };
+    ok('dec-6: Tab from the line reaches "Copy code"; Enter copies the code and says so (or says this browser can\'t, and to write it down)', atCopy === 'ss-code-copy' && ((cp.note === STR.en['save-copied'] && cp.clip === madeCode) || cp.note === STR.en['save-copy-failed']), atCopy + ' ' + JSON.stringify(cp));
+    await tabKey(page);
+    const n1 = await page.evaluate(() => document.activeElement.id);
+    await tabKey(page);
+    const n2 = await page.evaluate(() => document.activeElement.id);
+    ok('dec-6: after the code, the keyboard goes on to "Show your teacher" and "Done for today"', n1 === 'ss-teacher' && n2 === 'ss-close', n1 + ' > ' + n2);
+    // the same code as the tree tab's box, which stays where it was (after "My rocket and tools")
+    const tc = await treeCode(page);
+    ok('dec-6: it is the same code the tree tab\'s box shows, and that box is still on the tree tab, under "My rocket and tools"', tc.code === madeCode && tc.more === 'DETAILS' && !tc.inPractice && tc.under, JSON.stringify(tc) + ' / ' + madeCode);
+    // a redraw of the closing screen (its teacher card opened and closed) keeps the code shown, the same code
+    await page.click('#ss-teacher');
+    await page.waitForSelector('#ho-card-ss');
+    f = await facts(page);
+    ok('dec-6: opening "Show your teacher" redraws the screen with the code still shown (the same code) and no "Save my progress" again', f.save === null && f.code === madeCode && f.line === STR.en['ss-close-code'], JSON.stringify(f));
+    await page.click('#ss-teacher');
+    madeXp = await text(page, '#hud-xp');
+    madeDone = doneOf(await treeAllStatus(page));
+    ok('dec-6: the code holds exactly the skills the tree shows done', JSON.stringify(madeDone) === JSON.stringify(dec.snapshot.done.slice().sort()), madeDone.length + ' / ' + dec.snapshot.done.length);
+    await page.click('#ss-close');
+    ok('dec-6 (EN): nothing stored', await stored(page));
+    ok('dec-6 (EN): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. the code typed back in on a new visit's tree tab brings the same progress back
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await loadCode(page, madeCode);
+    const note = await text(page, '#save-note');
+    const back = doneOf(await treeAllStatus(page));
+    ok('dec-6: typed into the tree\'s box on a new visit, the code loads ("Welcome back…") with the same done skills and the same XP', note === STR.en['save-loaded'].replace('{n}', String(madeDone.length)) && JSON.stringify(back) === JSON.stringify(madeDone) &&
+      (await text(page, '#hud-xp')) === madeXp, note + ' | ' + back.length + ' / ' + madeDone.length + ' | XP ' + (await text(page, '#hud-xp')) + ' / ' + madeXp);
+    ok('dec-6 (load): nothing stored', await stored(page));
+    ok('dec-6 (load): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. Spanish at 320 px, dark, by tap
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 720 }, dark: true });
+    outside(page);
+    await toClosing(page);
+    let f = await facts(page);
+    ok('dec-6, Spanish 320 px, dark: "Guardar mi progreso", outlined, at least 44 px, inside the width, its words not its background; no code yet', !!f.save && f.save.words === STR.es['ss-save-btn'] && /btn--ghost/.test(f.save.cls) && f.save.h >= 44 && f.save.left >= 0 && f.save.right <= 320 &&
+      f.save.ink !== f.save.bg && f.code === null && !f.codeOnScreen && f.pageW <= f.winW, JSON.stringify(f));
+    await page.screenshot({ path: path.join(SHOTS, 'dec-6-closing-es-320-dark.png'), fullPage: true });
+    await page.click('#ss-save');
+    await page.waitForSelector('#ss-code-text');
+    f = await facts(page);
+    ok('dec-6, Spanish 320 px: the line, the code ("Código: …") and "Copiar código" in Spanish, all inside the width, no page scroll sideways', f.line === STR.es['ss-close-code'] && /Árbol de habilidades/.test(f.line) && CODE_RE.test(f.code || '') && f.label === 'Código: ' + f.code.split('').join(' ') &&
+      f.copy.words === STR.es['save-copy'] && f.copy.right <= 320 && f.codeRight <= 320 && f.pageW <= f.winW && f.focus === 'ss-code-line', JSON.stringify(f));
+    await page.screenshot({ path: path.join(SHOTS, 'dec-6-save-code-es-320-dark.png'), fullPage: true });
+    const tc = await treeCode(page);
+    ok('dec-6, Spanish: the same code as the tree tab\'s box', tc.code === f.code, tc.code + ' / ' + f.code);
+    ok('dec-6 (ES): nothing stored', await stored(page));
+    ok('dec-6 (ES): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. forced colors: the button keeps its edge, and so does the code
+  {
+    const { page, ctx, errors } = await newPage(browser, { forced: true, viewport: { width: 390, height: 844 } });
+    outside(page);
+    await toClosing(page);
+    const f0 = await facts(page);
+    await page.click('#ss-save');
+    await page.waitForSelector('#ss-code-text');
+    const f = await facts(page);
+    ok('dec-6, forced colors: "Save my progress" keeps an edge, and the code its dashed box, "Copy code" an edge', !!f0.save && f0.save.border === 'solid' && f.codeBorder === 'dashed' && !!f.copy && f.copy.border !== 'none', JSON.stringify([f0.save && f0.save.border, f.codeBorder, f.copy && f.copy.border]));
+    ok('dec-6 (forced): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  ok('dec-6: nothing sent anywhere', sent.length === 0, sent.join(' | '));
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -15523,6 +16011,8 @@ let browser;
   if (process.env.E2E_ONLY === 'look-sizes') { await lookSizesChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-1-3 runs the December review's proposal 1.3 alone (honest celebration words)
   if (process.env.E2E_ONLY === 'feel-1-3') { await feel13Checks(browser); await finish(); return; }
+  // E2E_ONLY=dec-3 runs the owner's decision on worked examples as help alone (the December 2026 feel review's item 3)
+  if (process.env.E2E_ONLY === 'dec-3') { await dec3Checks(browser); await finish(); return; }
   // E2E_ONLY=look-celebrate runs the friendly look's celebrations and sound checks alone (step 4)
   if (process.env.E2E_ONLY === 'look-celebrate') { await lookCelebrateChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-3-3 runs the checks of the feel review's 3.3 alone (celebrations that name what the student did)
@@ -15534,6 +16024,9 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-2-4') { await feel24Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-3-2 runs "See what you found" alone (the feel review, proposal 3.2)
   if (process.env.E2E_ONLY === 'feel-3-2') { await feelFoundChecks(browser); await finish(); return; }
+  // E2E_ONLY=dec-9 runs the owner's decision on the December 2026 review's items 9 and 10 alone (a plot that would show the
+  // value asked, a scatter plot on "Find r" or a dot plot on a median problem, waits until the work checks out)
+  if (process.env.E2E_ONLY === 'dec-9') { await dec9Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-6 runs the "shorter top while working" checks alone (review December 2026, proposal 4.6)
   if (process.env.E2E_ONLY === 'feel-4-6') { await feelTopChecks(browser); await finish(); return; }
   // the December 2026 review, 4.7: fewer controls around one line of work
@@ -15550,6 +16043,8 @@ let browser;
   if (process.env.E2E_ONLY === 'quick') { await quickChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-1-4 runs the check-up's neutral words alone (December 2026 review, proposal 1.4)
   if (process.env.E2E_ONLY === 'feel-1-4') { await feel14Checks(browser); await finish(); return; }
+  // E2E_ONLY=dec-7 runs the owner's decision 7 of December 2026 alone (the check-up's starting point after a miss)
+  if (process.env.E2E_ONLY === 'dec-7') { await dec7Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-8 runs the check-up's focus mode checks alone (docs/review-2026-12-feel.md, proposal 4.8)
   if (process.env.E2E_ONLY === 'feel-4-8') { await feel48Checks(browser); await finish(); return; }
   // E2E_ONLY=handoff runs the short hand-off card's checks alone (five items, then Details)
@@ -15608,6 +16103,8 @@ let browser;
   // E2E_ONLY=feel-4-4: the December 2026 review's proposal 4.4 alone (hints and line 1's grey text fit the problem's kind)
   if (process.env.E2E_ONLY === 'feel-4-4') { await feel44Checks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'feel-4-5') { await feelQuietHeaderChecks(browser); await finish(); return; }
+  // E2E_ONLY=dec-1: the teacher view only with the teacher's link, ?teacher=1 (the owner's decision, December 2026)
+  if (process.env.E2E_ONLY === 'dec-1') { await dec1Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-9: the skill tree tab with the map first and the extras folded (review 4.9)
   if (process.env.E2E_ONLY === 'feel-4-9') { await feel49Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-11 runs the December 2026 feel review's 4.11 checks alone (the region view for phones)
@@ -15616,6 +16113,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-4-12') { await feel412Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-13 runs the checks of review 4.13, "Keep the student's place" (docs/review-2026-12-feel.md)
   if (process.env.E2E_ONLY === 'feel-4-13') { await feel413Checks(browser); await finish(); return; }
+  // E2E_ONLY=dec-6 runs the owner's decision 6 of the feel review alone ("Save my progress" on the session's closing screen)
+  if (process.env.E2E_ONLY === 'dec-6') { await dec6Checks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -16110,7 +16609,7 @@ let browser;
     await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     const requests = [];
     page.on('request', (rq) => { if (rq.url().includes('/api/coach') && rq.method() === 'POST') requests.push(JSON.parse(rq.postData() || '{}')); });
-    await page.goto('http://127.0.0.1:' + server.address().port + '/', { waitUntil: 'domcontentloaded' });
+    await page.goto('http://127.0.0.1:' + server.address().port + '/?teacher=1', { waitUntil: 'domcontentloaded' });   // the teacher's link: the check reads the teacher view
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
     ok('server: pill says the AI coach is on', (await text(page, '#ai-pill')).includes('AI coach: on'), await text(page, '#ai-pill'));
     ok('server: photo box shown (server reads images)', !(await page.$eval('#photo', (el) => el.hidden)));
@@ -21483,7 +21982,8 @@ let browser;
   }
 
   // Data lists (Part 4, item 13; extension 13): a data problem that names a plot gets it drawn under the problem from its
-  // list. A box plot waits until the five numbers check out (a dot plot of the data stands in, with a note), then shows;
+  // list. A box plot waits until the five numbers check out (one line says so: a dot plot would show them too, the
+  // owner's decision on the December 2026 review's items 9 and 10), then shows;
   // nothing in the plot names an answer (the leak guard on every word and label, no line of fit on a scatter plot); a
   // flagged line gets the engine's sentence and the named slip; Spanish words; 320 px; dark and forced colors; nothing
   // stored or sent.
@@ -21493,6 +21993,7 @@ let browser;
       const el = document.getElementById('data-plot'), fig = el && el.querySelector('figure'), svg = fig && fig.querySelector('svg');
       return el ? { hidden: el.hidden, model: fig ? fig.dataset.model : null, later: fig ? fig.dataset.later : null, cap: fig ? fig.querySelector('figcaption').textContent : null,
         role: svg ? svg.getAttribute('role') : null, label: svg ? svg.getAttribute('aria-label') : '', text: fig ? fig.textContent : '', note: fig && fig.querySelector('.data-plot__later') ? fig.querySelector('.data-plot__later').textContent : '',
+        wait: el.querySelector('.data-plot__wait') ? el.querySelector('.data-plot__wait').textContent : '', svgs: el.querySelectorAll('svg').length,
         fit: svg ? svg.querySelectorAll('.vz-line, .vz-curve').length : 0, dots: svg ? svg.querySelectorAll('.vz-dot').length : 0, box: svg ? svg.querySelectorAll('.vz-box').length : 0 } : null;
     });
     const leakIn = (page, problem, words) => page.evaluate(([pr, ws]) => { const P = window.StepCheck.analyzeProblem(pr); return ws.map((w) => window.StepCheck.leakCheck(w, P)).filter(Boolean).map((l) => l.form); }, [problem, words]);
@@ -21501,37 +22002,43 @@ let browser;
     page.on('request', (rq) => { if (!/fonts\.(googleapis|gstatic)\.com|artifact\.test|cdn\.jsdelivr/.test(rq.url())) sent.push(rq.method() + ' ' + rq.url()); });
     await customProblem(page, BOX);
     const before = await plotOf(page);
-    ok('data: a box plot problem shows a dot plot of the data first, labeled (role=img, its words), with a note that the box plot waits',
-      before && !before.hidden && before.model === 'dataPlot' && before.later === 'box' && before.role === 'img' && /A dot plot of 9 values/.test(before.label) && before.cap === 'Dot plot of the data' && /shows up here once your answer checks out/.test(before.note) && before.box === 0, JSON.stringify(before));
-    ok('data: nothing in the waiting plot gives an answer away (the leak guard on the label and every word)', (await leakIn(page, BOX, [before.label, before.text])).length === 0 && !/22\.5|\bQ1\b|median/i.test(before.label + before.text), before.label);
+    ok('data: a five-number box plot problem draws no plot yet (a dot plot would show the five numbers too), one line says the box plot comes',
+      before && !before.hidden && before.svgs === 0 && before.model === null && before.wait === 'The box plot shows up here once your answer checks out.', JSON.stringify(before));
+    ok('data: nothing in the waiting line gives an answer away (the leak guard)', (await leakIn(page, BOX, [before.wait])).length === 0 && !/22\.5|\bQ1\b|median/i.test(before.wait), before.wait);
     // a flagged line: the engine's sentence and the named slip
     await page.fill('#line-0', 'min = 4, Q1 = 9, median = 15, Q3 = 21, max = 30');
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .verdict');
     const fb = await text(page, '#feedback-body');
     ok('data: quartiles with the median in both halves are flagged on line 1 with the engine\'s words and the named slip', /Line 1 gives a value that does not fit the ordered data/.test(fb) && /the halves for the quartiles/.test(fb) && !/22\.5/.test(fb), fb.slice(0, 300));
-    ok('data: the box plot still waits while the work needs another look', (await plotOf(page)).model === 'dataPlot');
+    ok('data: the box plot still waits while the work needs another look', (await plotOf(page)).svgs === 0 && !!(await plotOf(page)).wait);
     await page.fill('#line-0', 'min = 4, Q1 = 8, median = 15, Q3 = 22.5, max = 30');
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .verdict--ok');
     const after = await plotOf(page);
     ok('data: once the five numbers check out, the box plot is drawn (a box, its words with the numbers), no note', after.model === 'boxPlot' && after.box === 1 && !after.note && /Smallest 4, Q1 8, median 15, Q3 22\.5, largest 30/.test(after.label) && after.cap === 'Box plot of the data', JSON.stringify(after));
     ok('data: the done message names the data', /every line matches the data/.test(await text(page, '#feedback-body')));
-    // a scatter plot draws at once: the points only, no line of fit and no r, and no direction word
+    // a scatter plot on an association question waits too (its points lean the way the answer goes); once the work checks
+    // out it is the points only, no line of fit and no r, and no direction word
     const SC = 'Make a scatter plot of (1, 2), (2, 4), (3, 5), (4, 9). Describe the association.';
     await customProblem(page, SC);
-    const sc = await plotOf(page);
-    ok('data: a scatter plot is drawn at once: one dot per point, no line of fit, no r, no direction word', sc.model === 'scatter' && sc.dots === 4 && sc.fit === 0 && !/\br\b|positive|negative/i.test(sc.label + sc.text) && /A scatter plot of 4 points/.test(sc.label), JSON.stringify(sc));
+    const sc0 = await plotOf(page);
+    ok('data: a scatter plot on an association question waits, one line says so', sc0.svgs === 0 && sc0.wait === 'The scatter plot shows up here once your answer checks out.', JSON.stringify(sc0));
     await page.fill('#line-0', 'negative association');
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .verdict');
     const fb2 = await text(page, '#feedback-body');
     ok('data: the other direction is flagged with the engine\'s question about the points and named', /does not match how the points go/.test(fb2) && /the direction of the association/.test(fb2), fb2.slice(0, 300));
+    await page.fill('#line-0', 'positive association');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict--ok');
+    const sc = await plotOf(page);
+    ok('data: once the association checks out the scatter plot is drawn: one dot per point, no line of fit, no r, no direction word', sc.model === 'scatter' && sc.dots === 4 && sc.fit === 0 && !/\br\b|positive|negative/i.test(sc.label + sc.text) && /A scatter plot of 4 points/.test(sc.label), JSON.stringify(sc));
     // a problem with no plot named shows none
     await customProblem(page, 'Find the median of 3, 8, 5, 10, 2.');
     ok('data: a problem that names no plot shows none', (await plotOf(page)).hidden === true);
     await page.setViewportSize({ width: 320, height: 700 });
-    await customProblem(page, BOX);
+    await customProblem(page, 'Make a box plot of 4, 7, 9, 12, 15, 18, 21, 24, 30. Find the mean.');
     ok('data: the plot fits a 320 px phone with no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= 321 && document.querySelector('#data-plot svg').getBoundingClientRect().width <= 320));
     ok('data: nothing stored but the teacher toggle, nothing sent', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0) && sent.length === 0, sent.join(' | '));
     ok('data: no page errors', errors.length === 0, errors.join(' | '));
@@ -21540,8 +22047,8 @@ let browser;
     const es = await newPage(browser, { query: '?lang=es' });
     await customProblem(es.page, BOX);
     const shownEs = (await text(es.page, '#problem-line')).trim(), pEs = await plotOf(es.page);
-    ok('data (Spanish): the problem is shown whole in Spanish, the plot\'s caption, words and note too', shownEs === 'Haz un diagrama de caja de 4, 7, 9, 12, 15, 18, 21, 24, 30. Halla el resumen de cinco números.' &&
-      pEs.cap === 'Diagrama de puntos de los datos' && /Un diagrama de puntos de 9 valores/.test(pEs.label) && /aparece aquí cuando tu respuesta esté bien/.test(pEs.note), shownEs + ' | ' + JSON.stringify(pEs));
+    ok('data (Spanish): the problem is shown whole in Spanish, and the line that the box plot comes too', shownEs === 'Haz un diagrama de caja de 4, 7, 9, 12, 15, 18, 21, 24, 30. Halla el resumen de cinco números.' &&
+      pEs.svgs === 0 && pEs.wait === 'El diagrama de caja aparece aquí cuando tu respuesta esté bien.', shownEs + ' | ' + JSON.stringify(pEs));
     await es.page.fill('#line-0', 'mínimo = 4, Q1 = 8, mediana = 15, Q3 = 22.5, máximo = 30');
     await es.page.click('#btn-check');
     await es.page.waitForSelector('#feedback-body .verdict--ok');
@@ -21834,6 +22341,7 @@ let browser;
 
   // ------------------------------------------------ 4v. The quick check-up (step N): cards, Start here, region checks
   await quickChecks(browser);
+  await dec7Checks(browser);   // the starting point after a miss (the owner's decision 7, December 2026)
   await feel48Checks(browser);   // the check-up's focus mode (docs/review-2026-12-feel.md, proposal 4.8)
   await handoffShortChecks(browser);
 
@@ -21865,6 +22373,7 @@ let browser;
 
   // ------------------------------------------------ the December review, proposal 1.3: honest celebration words
   await feel13Checks(browser);
+  await dec3Checks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);
@@ -21886,6 +22395,8 @@ let browser;
 
   // ------------------------------------------------ the feel review, proposal 3.2: "See what you found"
   await feelFoundChecks(browser);
+  // ------------------------------------------------ the owner's decision on the review's items 9 and 10: plots that wait
+  await dec9Checks(browser);
 
   // ------------------------------------------------ a change of pace inside "Today's session" (December 2026 review, 3.4)
   await feelPaceChecks(browser);
@@ -21899,6 +22410,8 @@ let browser;
   await feel44Checks(browser);
   // ------------------------------------------------ the December 2026 feel review, 4.5: a quiet header
   await feelQuietHeaderChecks(browser);
+  // ------------------------------------------------ the teacher view only with the teacher's link (the owner's decision, December 2026)
+  await dec1Checks(browser);
   // ------------------------------------------------ review December 2026, proposal 4.6: a shorter top while working
   await feelTopChecks(browser);
   // ------------------------------------------------ the December 2026 review, 4.7: fewer controls around one line of work
@@ -21911,6 +22424,8 @@ let browser;
   await feel412Checks(browser);
   // ------------------------------------------------ review 4.13: keep the student's place (docs/review-2026-12-feel.md)
   await feel413Checks(browser);
+  // ------------------------------------------------ the owner's decision 6: "Save my progress" on the session's closing screen
+  await dec6Checks(browser);
 
   // ------------------------------------------------ screen readers: the ARIA snapshots of 8 key flows (test/aria/)
   await ariaChecks(browser);
@@ -21922,3 +22437,300 @@ let browser;
   process.exitCode = 1;
   if (browser) await browser.close().catch(() => {});
 });
+
+// ------------------------------------------------ the teacher's link (December 2026, the owner's decision on item 1 of
+// docs/review-2026-12-feel.md's "Needs the owner's decision"): the teacher view (it shows answers) is offered only with
+// ?teacher=1 in the address. Without it the switch is not in the page, the view stays off and a stored "stepcheck-teacher"
+// of '1' does nothing; with it the switch works and is kept as before (the only thing the page stores); with ?lang=es
+// too; by keyboard; nothing else stored or sent. A hash never counts (the tree's links use it). The server's page too.
+// For a page whose address can't carry the link (a Claude Artifact), the teacher word in "For teachers" does the same
+// for the visit (section E). E2E_ONLY=dec-1 runs these checks alone.
+async function dec1Checks(browser) {
+  const STR = require('../src/strings.js');
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => ({ keys: Object.keys(localStorage), teacher: localStorage.getItem('stepcheck-teacher'), session: sessionStorage.length, cookie: document.cookie }));
+  const onlyTeacherKey = (s) => s.keys.every((k) => k === 'stepcheck-teacher') && s.session === 0 && s.cookie === '';
+  const look = (page) => page.evaluate(() => {
+    const vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility();
+    const tv = document.getElementById('teacher'), ft = document.getElementById('for-teachers');
+    return {
+      toggle: !!document.getElementById('teacher-toggle'), row: !!document.getElementById('teacher-toggle-row'),
+      checked: !!(document.getElementById('teacher-toggle') || {}).checked,
+      view: vis(tv), viewText: tv ? tv.textContent : '', ftOpen: !!ft && ft.open,
+      switches: ['teacher-toggle', 'tree-tutor', 'tree-review'].filter((id) => !!document.getElementById(id) && ft.contains(document.getElementById(id))),
+      label: (document.querySelector('#for-teachers label.teacher-toggle span') || {}).textContent || ''
+    };
+  });
+  const go = async (page, q) => { await page.goto('https://artifact.test/' + q, { waitUntil: 'domcontentloaded' }); await page.waitForSelector('#row-0', { state: 'attached' }); };
+  const SEED = "try { localStorage.setItem('stepcheck-teacher', '1'); } catch (e) {}";
+
+  // ---- A. no link, a stored '1' left from an earlier visit: no switch, the view off, the stored value untouched
+  {
+    const { page, ctx, errors } = await newPage(browser, { teacher: false, init: SEED });
+    outside(page);
+    let v = await look(page);
+    ok('dec-1: without the teacher\'s link the teacher view switch is not in the page at all (not hidden, not disabled: gone)', !v.toggle && !v.row && v.switches.join() === 'tree-tutor,tree-review', JSON.stringify(v));
+    ok('dec-1: without the link a stored "stepcheck-teacher" = 1 does not turn the teacher view on, and "For teachers" starts closed', !v.view && v.viewText === '' && !v.ftOpen, JSON.stringify(v));
+    await page.click('#btn-check');
+    await page.waitForTimeout(300);
+    v = await look(page);
+    ok('dec-1: without the link, after a Check the teacher view (the answer) is still not on the page', !v.view && v.viewText === '' && !(await page.evaluate(() => /Teacher view/.test(document.body.innerText))), JSON.stringify(v));
+    const s = await stored(page);
+    ok('dec-1: without the link the stored value is left as it was (nothing else stored)', s.teacher === '1' && onlyTeacherKey(s), JSON.stringify(s));
+    // keyboard only: "For teachers" opens with Enter and its first switch is the teacher notes
+    await page.focus('#btn-check');
+    const reached = await tabUntil(page, () => { const a = document.activeElement; return !!a && a.matches('#for-teachers > summary'); });
+    await page.keyboard.press('Enter');
+    await tabKey(page);
+    const first = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    await tabKey(page);
+    await tabKey(page);
+    const third = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    ok('dec-1, keyboard, no link: Tab reaches "For teachers", Enter opens it, the next Tabs are the teacher word box, its button and the teacher notes switch (no teacher view switch)',
+      reached && first === 'teacher-word-input' && third === 'tree-tutor', String(reached) + ' ' + first + ' ' + third);
+    // a hash is not the link (the tree's links use the hash)
+    await go(page, '#teacher=1');
+    v = await look(page);
+    ok('dec-1: "#teacher=1" (a hash) is not the link: no switch', !v.toggle && !v.view, JSON.stringify(v));
+    // nearby spellings are not the link either
+    for (const q of ['?teacher=0', '?teacher=10', '?teachers=1', '?lang=es&xteacher=1', '?teacher=true']) {
+      await go(page, q);
+      v = await look(page);
+      ok('dec-1: "' + q + '" is not the link: no switch, the view off', !v.toggle && !v.view, JSON.stringify(v));
+    }
+    ok('dec-1 (no link): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. with ?teacher=1, nothing stored yet: the switch is there, works by keyboard, and is kept as before
+  {
+    const { page, ctx, errors } = await newPage(browser, { teacher: false, query: '?teacher=1' });
+    outside(page);
+    let v = await look(page);
+    ok('dec-1: with ?teacher=1 the teacher view switch is in "For teachers", unticked, the view off, the box closed', v.toggle && v.switches.join() === 'teacher-toggle,tree-tutor,tree-review' && !v.checked && !v.view && !v.ftOpen &&
+      v.label === STR.en['teacher-toggle'], JSON.stringify(v));
+    ok('dec-1: with ?teacher=1 there is no teacher word box', !(await page.$('#teacher-word')) && !(await page.$('#teacher-word-input')));
+    await page.focus('#btn-check');
+    const reached = await tabUntil(page, () => { const a = document.activeElement; return !!a && a.matches('#for-teachers > summary'); });
+    await page.keyboard.press('Enter');
+    await tabKey(page);
+    const first = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    ok('dec-1, keyboard, with the link: Tab reaches "For teachers", Enter opens it, the next Tab is the teacher view switch', reached && first === 'teacher-toggle', String(reached) + ' ' + first);
+    await page.keyboard.press('Space');
+    v = await look(page);
+    ok('dec-1, keyboard, with the link: Space turns the teacher view on and it shows the answer', v.checked && v.view && v.viewText.includes('Teacher view') && v.viewText.includes('Answer'), JSON.stringify(v).slice(0, 400));
+    let s = await stored(page);
+    ok('dec-1: the switch is kept as before ("stepcheck-teacher" = 1) and nothing else is stored', s.teacher === '1' && onlyTeacherKey(s), JSON.stringify(s));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#row-0', { state: 'attached' });
+    v = await look(page);
+    ok('dec-1: the same link again: the teacher view comes back on, "For teachers" open with its switch ticked', v.toggle && v.checked && v.view && v.ftOpen, JSON.stringify(v).slice(0, 300));
+    // the same browser, the page without the link: the stored 1 does nothing
+    await go(page, '');
+    v = await look(page);
+    s = await stored(page);
+    ok('dec-1: the same browser without the link: no switch and no teacher view although "stepcheck-teacher" = 1 is stored', !v.toggle && !v.view && s.teacher === '1', JSON.stringify([v.toggle, v.view, s]));
+    // back with the link: turned off by keyboard, kept as 0
+    await go(page, '?teacher=1');
+    await page.focus('#teacher-toggle');
+    await page.keyboard.press('Space');
+    v = await look(page);
+    s = await stored(page);
+    ok('dec-1, keyboard: Space turns it off and "stepcheck-teacher" = 0 is kept, as before', !v.checked && !v.view && s.teacher === '0' && onlyTeacherKey(s), JSON.stringify([v.checked, v.view, s]));
+    // a tree link with the teacher's link: the tree opens and the switch is there (the hash and the search part together)
+    await go(page, '?teacher=1#map');
+    v = await look(page);
+    ok('dec-1: "?teacher=1#map" opens the tree tab and the switch is in the page', v.toggle && (await page.evaluate(() => !document.getElementById('view-tree').hidden)), JSON.stringify(v));
+    ok('dec-1 (link): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. Spanish, both orders of the parameters, a phone: the switch in Spanish, the view in English
+  for (const q of ['?lang=es&teacher=1', '?teacher=1&lang=es']) {
+    const { page, ctx, errors } = await newPage(browser, { teacher: false, query: q, viewport: { width: 320, height: 740 } });
+    outside(page);
+    let v = await look(page);
+    ok('dec-1 (' + q + ', 320 px): the switch is there, in Spanish', v.toggle && v.label === STR.es['teacher-toggle'] && (await page.evaluate(() => document.documentElement.lang)) === 'es', JSON.stringify(v));
+    await openTeachers(page);
+    await page.focus('#teacher-toggle');
+    await page.keyboard.press('Space');
+    v = await look(page);
+    const s = await stored(page);
+    ok('dec-1 (' + q + '): Space turns it on, the teacher view stays in English, kept as before', v.checked && v.view && v.viewText.includes('Teacher view') && s.teacher === '1' && onlyTeacherKey(s),
+      JSON.stringify([v.checked, v.view, s]));
+    ok('dec-1 (' + q + '): no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    ok('dec-1 (' + q + '): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, { teacher: false, query: '?lang=es', init: SEED });
+    const v = await look(page);
+    ok('dec-1 (?lang=es, no link, stored 1): no switch, no teacher view', !v.toggle && !v.view, JSON.stringify(v));
+    ok('dec-1 (?lang=es, no link): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. the teacher word, for a page whose address can't carry ?teacher=1 (a Claude Artifact inside claude.ai): a
+  // labeled box in "For teachers"; the word (src/look-config.js teachers.word, any capitals, spaces around it ignored)
+  // shows the switch for this visit, as the link does; another word gives one neutral line and the focus stays in the
+  // box; what is typed is never stored or sent; a reload with neither the link nor the word shows no switch
+  {
+    const WORD = require('../src/look-config.js').teachers.word;
+    const wordState = (page) => page.evaluate(() => {
+      const vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility();
+      const input = document.getElementById('teacher-word-input'), go = document.getElementById('teacher-word-go'), msg = document.getElementById('teacher-word-msg');
+      return {
+        box: !!document.getElementById('teacher-word'), inputShown: vis(input), goShown: vis(go),
+        label: input && input.labels && input.labels[0] ? input.labels[0].textContent : null, go: go ? go.textContent : null,
+        msg: msg ? msg.textContent : null, msgRole: msg && msg.getAttribute('role'), described: input && input.getAttribute('aria-describedby'),
+        auto: input && input.getAttribute('autocomplete'), value: input ? input.value : null, focus: document.activeElement && document.activeElement.id
+      };
+    });
+    const typedNowhere = (page, words) => page.evaluate((ws) => {
+      const all = [];
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); all.push(k, localStorage.getItem(k)); }
+      for (let i = 0; i < sessionStorage.length; i++) { const k = sessionStorage.key(i); all.push(k, sessionStorage.getItem(k)); }
+      all.push(document.cookie);
+      const text = all.join(' ').toLowerCase();
+      return ws.every((w) => !text.includes(w.toLowerCase()));
+    }, words);
+    const { page, ctx, errors } = await newPage(browser, { teacher: false });
+    outside(page);
+    let w = await wordState(page);
+    ok('dec-1 (word): without the link "For teachers" holds a labeled "Teacher word" box and its "Turn on teacher view" button, described by its status line; the browser keeps no list of what is typed',
+      w.box && w.label === STR.en['tw-label'] && w.go === STR.en['tw-go'] && w.msg === '' && w.msgRole === 'status' && w.described === 'teacher-word-msg' && w.auto === 'off', JSON.stringify(w));
+    // keyboard only: Tab to the summary, Enter, Tab into the box, type a word that is not the teacher word, Enter
+    await page.focus('#btn-check');
+    await tabUntil(page, () => { const a = document.activeElement; return !!a && a.matches('#for-teachers > summary'); });
+    await page.keyboard.press('Enter');
+    await tabKey(page);
+    w = await wordState(page);
+    ok('dec-1 (word), keyboard: after "For teachers" opens, the next Tab is the teacher word box', w.focus === 'teacher-word-input' && w.inputShown && w.goShown, JSON.stringify(w));
+    await page.keyboard.type('lamp');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.getElementById('teacher-word-msg').textContent !== '');
+    w = await wordState(page);
+    let v = await look(page);
+    ok('dec-1 (word): another word gives one neutral line, the focus stays in the box, no switch', w.msg === STR.en['tw-no'] && !/wrong|incorrect/i.test(w.msg) && w.focus === 'teacher-word-input' && !v.toggle && !v.view, JSON.stringify([w, v.toggle]));
+    // a second try with another word: the same line, still no switch
+    await page.keyboard.type('Light house');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(250);
+    w = await wordState(page);
+    v = await look(page);
+    ok('dec-1 (word): a second other word: the same line again, the focus in the box, no switch', w.msg === STR.en['tw-no'] && w.focus === 'teacher-word-input' && !v.toggle, JSON.stringify([w, v.toggle]));
+    // the teacher word, in other capitals and with spaces, pressed with the button by keyboard
+    await page.fill('#teacher-word-input', '  ' + WORD.toUpperCase() + ' ');
+    await page.focus('#teacher-word-input');
+    await tabKey(page);
+    const onGo = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    await page.keyboard.press('Enter');
+    v = await look(page);
+    w = await wordState(page);
+    ok('dec-1 (word), keyboard: Tab to "Turn on teacher view", Enter: the teacher word (any capitals, spaces around it) shows the switch in "For teachers", unticked, the box gone, the focus on the switch',
+      onGo === 'teacher-word-go' && v.toggle && v.switches.join() === 'teacher-toggle,tree-tutor,tree-review' && !v.checked && !v.view && !w.box && w.focus === 'teacher-toggle' && v.label === STR.en['teacher-toggle'], JSON.stringify([onGo, v, w]));
+    await page.keyboard.press('Space');
+    v = await look(page);
+    ok('dec-1 (word), keyboard: Space turns the teacher view on and it shows the answer, as with the link', v.checked && v.view && v.viewText.includes('Teacher view') && v.viewText.includes('Answer'), JSON.stringify(v).slice(0, 300));
+    let s = await stored(page);
+    ok('dec-1 (word): only the switch is stored ("stepcheck-teacher" = 1, as with the link); nothing typed is stored anywhere', s.teacher === '1' && onlyTeacherKey(s) && await typedNowhere(page, ['lamp', 'light house', WORD]), JSON.stringify(s));
+    // a reload with neither the link nor the word: no switch, the view off, the box back and empty, the stored 1 not read
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#row-0', { state: 'attached' });
+    v = await look(page);
+    w = await wordState(page);
+    s = await stored(page);
+    ok('dec-1 (word): a reload with neither the link nor the word: no switch, no teacher view (the stored 1 is not read), the box back and empty', !v.toggle && !v.view && w.box && w.value === '' && s.teacher === '1', JSON.stringify([v.toggle, v.view, w, s]));
+    // the word again with the teacher view left on in this browser: the switch shows ticked and the view at once, as the link does
+    await openTeachers(page);
+    await page.fill('#teacher-word-input', WORD);
+    await page.press('#teacher-word-input', 'Enter');
+    v = await look(page);
+    ok('dec-1 (word): the word with the teacher view left on in this browser: the switch ticked and the view on at once, as with the link', v.toggle && v.checked && v.view && v.viewText.includes('Answer'), JSON.stringify(v).slice(0, 300));
+    await page.uncheck('#teacher-toggle');
+    s = await stored(page);
+    ok('dec-1 (word): turned off, "stepcheck-teacher" = 0 is kept, as before', s.teacher === '0' && onlyTeacherKey(s), JSON.stringify(s));
+    // the language switched before the word: the box's words and, once shown, the switch follow it
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#row-0', { state: 'attached' });
+    await page.click('#lang-toggle');
+    await openTeachers(page);
+    w = await wordState(page);
+    await page.fill('#teacher-word-input', 'gato');
+    await page.press('#teacher-word-input', 'Enter');
+    await page.waitForFunction(() => document.getElementById('teacher-word-msg').textContent !== '');
+    const esMsg = (await wordState(page)).msg;
+    await page.fill('#teacher-word-input', WORD);
+    await page.press('#teacher-word-input', 'Enter');
+    v = await look(page);
+    ok('dec-1 (word): after "Español" the box, its button and its line are in Spanish, and the switch it shows is too', w.label === STR.es['tw-label'] && w.go === STR.es['tw-go'] && esMsg === STR.es['tw-no'] && v.toggle && v.label === STR.es['teacher-toggle'],
+      JSON.stringify([w.label, w.go, esMsg, v.label]));
+    ok('dec-1 (word): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  // Spanish at 320 px (?lang=es): the box in Spanish, the line, the word, no sideways scroll
+  {
+    const WORD = require('../src/look-config.js').teachers.word;
+    const { page, ctx, errors } = await newPage(browser, { teacher: false, query: '?lang=es', viewport: { width: 320, height: 740 } });
+    outside(page);
+    await openTeachers(page);
+    const g = await page.evaluate(() => {
+      const input = document.getElementById('teacher-word-input'), go = document.getElementById('teacher-word-go'), r = input.getBoundingClientRect(), rb = go.getBoundingClientRect();
+      return { label: input.labels[0].textContent, go: go.textContent, w: Math.round(r.width), h: Math.round(r.height), bh: Math.round(rb.height), right: Math.max(r.right, rb.right), side: document.documentElement.scrollWidth <= window.innerWidth, win: window.innerWidth };
+    });
+    ok('dec-1 (word, es, 320 px): "' + STR.es['tw-label'] + '" and "' + STR.es['tw-go'] + '", the box and button at least 44 px tall, inside the screen, no sideways scroll',
+      g.label === STR.es['tw-label'] && g.go === STR.es['tw-go'] && g.h >= 44 && g.bh >= 44 && g.right <= g.win && g.side, JSON.stringify(g));
+    await page.fill('#teacher-word-input', 'faro');
+    await page.press('#teacher-word-input', 'Enter');
+    await page.waitForFunction(() => document.getElementById('teacher-word-msg').textContent !== '');
+    const m = await page.evaluate(() => ({ msg: document.getElementById('teacher-word-msg').textContent, focus: document.activeElement.id, side: document.documentElement.scrollWidth <= window.innerWidth }));
+    ok('dec-1 (word, es, 320 px): another word: "' + STR.es['tw-no'] + '", the focus in the box, no sideways scroll', m.msg === STR.es['tw-no'] && m.focus === 'teacher-word-input' && m.side, JSON.stringify(m));
+    await page.fill('#teacher-word-input', WORD);
+    await page.press('#teacher-word-input', 'Enter');
+    await page.keyboard.press('Space');
+    const v = await look(page);
+    const s = await stored(page);
+    ok('dec-1 (word, es, 320 px): the word shows the switch in Spanish; Space turns the view on, in English; only the switch stored', v.toggle && v.label === STR.es['teacher-toggle'] && v.checked && v.view && v.viewText.includes('Teacher view') && s.teacher === '1' && onlyTeacherKey(s),
+      JSON.stringify([v.toggle, v.label, v.checked, v.view, s]));
+    ok('dec-1 (word, es, 320 px): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  // forced colors and dark: the label, the box and the button show, the label's text has the system text color
+  for (const o of [{ name: 'forced colors', forced: true }, { name: 'dark', dark: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { teacher: false, forced: !!o.forced, dark: !!o.dark });
+    await openTeachers(page);
+    const f = await page.evaluate(() => {
+      const vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility() && e.getBoundingClientRect().width > 0;
+      const input = document.getElementById('teacher-word-input'), label = input.labels[0], go = document.getElementById('teacher-word-go');
+      const probe = document.createElement('span'); probe.style.color = 'CanvasText'; document.body.appendChild(probe);
+      const sys = getComputedStyle(probe).color; probe.remove();
+      const cs = getComputedStyle(label), bg = getComputedStyle(document.body).backgroundColor;
+      return { label: vis(label), input: vis(input), go: vis(go), color: cs.color, sys, bg, opacity: cs.opacity };
+    });
+    ok('dec-1 (word, ' + o.name + '): the label, the box and the button show; the label\'s text is not the page\'s background' + (o.forced ? ' and has the system text color' : ''),
+      f.label && f.input && f.go && f.opacity === '1' && f.color !== f.bg && (!o.forced || f.color === f.sys), JSON.stringify(f));
+    ok('dec-1 (word, ' + o.name + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. the page from server/index.js: the query string reaches the page, with and without the link
+  {
+    const { createServer } = require('../server/index.js');
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), classes: false });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const A = await serverPage(browser, base + '/', { teacher: false });
+    await A.page.evaluate(() => { try { localStorage.setItem('stepcheck-teacher', '1'); } catch (e) { /* */ } });
+    await A.page.reload({ waitUntil: 'domcontentloaded' });
+    await A.page.waitForSelector('#row-0', { state: 'attached' });
+    let v = await look(A.page);
+    ok('dec-1 (server): "/" with "stepcheck-teacher" = 1 stored: no switch, no teacher view', !v.toggle && !v.view, JSON.stringify(v));
+    await A.page.goto(base + '/?lang=es&teacher=1', { waitUntil: 'domcontentloaded' });
+    await A.page.waitForSelector('#row-0', { state: 'attached' });
+    v = await look(A.page);
+    ok('dec-1 (server): "/?lang=es&teacher=1" serves the page, with the switch in Spanish and the stored view on', v.toggle && v.label === STR.es['teacher-toggle'] && v.checked && v.view, JSON.stringify(v).slice(0, 300));
+    ok('dec-1 (server): no page errors', A.errors.length === 0, A.errors.join(' | '));
+    await A.ctx.close();
+    await new Promise((r) => server.close(r));
+  }
+}

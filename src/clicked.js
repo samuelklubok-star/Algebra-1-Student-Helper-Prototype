@@ -44,7 +44,8 @@
   // English, for the teacher view only
   var SHAPE_WORDS = { flat: 'no parentheses', 'flat-x2': 'x² terms', 'times-group': 'a number times parentheses',
     'negative-times-group': 'a negative number times parentheses', 'minus-group': 'a minus before parentheses' };
-  var HELP_WORDS = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', card: 'a picture card', 'card-demo': 'the flip',
+  var HELP_WORDS = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', example: 'an example (See an example)',
+    'next-4': 'an example (What\'s next? level 4)', card: 'a picture card', 'card-demo': 'the flip',
     explore: 'the explore panel', 'pictures-wrote': 'lines written with the pictures', sample: 'sample work', worked: 'a worked example',
     partial: 'line 1 done for them', flagged: 'a flagged line' };
   var STAGE_WORDS = { worked: 'Watch', partial: 'Finish', fresh: 'On your own' };

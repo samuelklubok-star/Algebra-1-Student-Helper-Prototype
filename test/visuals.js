@@ -352,6 +352,7 @@ ok(Object.keys(byModel).length >= 5, `at least five renderers draw bank lines ($
   ok(Object.keys(MAP.skills).every((id) => ids.includes(id)), 'no stray skill in the map');
   ok(MAP.models.every((m) => known.includes(m)) && MAP.models.length === known.length, 'the map lists the known models');
   let mapped = 0, none = 0, drawsOne = 0, noLine = [];
+  const dataWaitSkills = [];
   ids.forEach((id) => {
     const e = MAP.skills[id];
     if (e.visuals.length) {
@@ -361,17 +362,22 @@ ok(Object.keys(byModel).length >= 5, `at least five renderers draw bank lines ($
       ok(e.visuals.length <= 3 && e.visuals.every((m) => known.includes(m)) && typeof e.why === 'string' && e.why.length > 20, `${id}: one to three known visuals and a why`);
       // at least one practice problem line of this skill draws with one of its visuals (the V1 pictures count through StepCheck.terms)
       const probs = D.problems.filter((p) => (p.skills || []).includes(id));
-      let any = false;
+      let any = false, waitsOnly = false;
       probs.forEach((p) => {
         const text = p.target || p.text, P = S.analyzeProblem(text);
         if (!P.ok) return;
         [P.body || text].concat(p.solution).forEach((line) => {
           e.visuals.forEach((m) => {
-            if (V.models.includes(m)) { if (V.scene({ model: m, line, problem: P }, {}).ok) any = true; } else { const Tm = S.terms(line); if (Tm.ok) any = true; }
+            if (V.models.includes(m)) {
+              const sc = V.scene({ model: m, line, problem: P }, {});
+              if (sc.ok) any = true;
+              // a picture of the data that would show the value asked waits until the work checks out (visuals.dataWaits)
+              else if (sc.reason === 'waits' && V.scene({ model: m, line, problem: P }, { done: true }).ok) waitsOnly = true;
+            } else { const Tm = S.terms(line); if (Tm.ok) any = true; }
           });
         });
       });
-      if (probs.length) { if (any) drawsOne++; else noLine.push(id); }
+      if (probs.length) { if (any) drawsOne++; else if (waitsOnly) dataWaitSkills.push(id); else noLine.push(id); }
     } else {
       none++;
       ok(typeof e.reason === 'string' && e.reason.length > 10 && /color/i.test(e.instead || ''), `${id}: a stated reason and what is used instead`);
@@ -382,6 +388,10 @@ ok(Object.keys(byModel).length >= 5, `at least five renderers draw bank lines ($
   // the 13 mapped graph skills into reason entries, since their picture is the page's grid)
   ok(mapped + none === ids.length && mapped >= 73, `${mapped} skills mapped, ${none} with a stated reason`);
   ok(noLine.length === 0, `every mapped skill with practice problems draws one of their lines (not: ${noLine.join(', ')})`);
+  // the owner's decision on the December 2026 review's items 9 and 10: these skills' practice problems all ask a value
+  // their picture of the data would show, so it waits (each draws once the work is done)
+  ok(dataWaitSkills.every((id) => /^stat-/.test(id)), `only data skills have pictures that wait for the work (${dataWaitSkills.join(', ')})`);
+  console.log(`  pictures that wait until the work checks out on every practice problem of: ${dataWaitSkills.join(', ') || 'none'}`);
   console.log(`  map: ${mapped} mapped (${drawsOne} draw a practice line), ${none} with a reason`);
 }
 
@@ -852,35 +862,89 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
 }
 
 // ---------------------------------------------------------------------------- data plots (Part 4, item 13)
-// Every bank problem that names a plot: the scene before the work is done never marks an answer (a box plot or a
-// histogram whose shape would show the value asked waits, a dot plot stands in), every word and label goes through the
+// Every bank problem that names a plot: the scene before the work is done never marks an answer (a plot that would show
+// the value asked waits: the owner's decision on the December 2026 review's items 9 and 10, `visuals.dataWaits`; a dot
+// plot stands in for a box plot or histogram only when it shows nothing asked), every word and label goes through the
 // leak guard in both languages, a scatter plot has no line of fit and no r, and after the work is done the named plot
-// draws. Plain data, drawn with the stand-in DOM.
-let dataPlots = 0;
+// draws. Every data problem: the coach box's and "What's next?"'s picture of its data waits the same way. Plain data,
+// drawn with the stand-in DOM.
+let dataPlots = 0, dataHeld = 0, dataShown = 0;
 const walkShapes = (list) => (list || []).reduce((out, x) => out.concat([x], walkShapes(x.shapes)), []);
 {
-  const shows = { histogram: ['count'], box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'] };
+  // the owner's rule, written here apart from the config: what each plot shows at a glance
+  const OWNER = { dot: ['median', 'q1', 'q3', 'iqr', 'min', 'max', 'range'], scatter: ['r', 'association'], histogram: ['count'], box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'] };
+  const W = PC.visuals.dataWaits;
+  ok(W && Object.keys(OWNER).every((k) => Array.isArray(W[k]) && OWNER[k].every((a) => W[k].includes(a))), `visuals.dataWaits in src/pictures-config.js holds the owner's rule (${JSON.stringify(W)})`);
+  ok(W && ['mean', 's', 'sigma', 'sd'].every((a) => !W.dot.includes(a)), 'a dot plot still shows on a mean or standard deviation problem (it gives neither)');
+  const waitsFor = (P, plot) => (W[plot] || []).some((a) => P.data.asks.includes(a));
   const seen = {};
+  ['dot', 'histogram', 'box', 'scatter'].forEach((k) => ok(T.en['dp-wait-' + k] && T.es['dp-wait-' + k], `dp-wait-${k} in both languages`));
   D.problems.forEach((p) => {
     const text = p.target || p.text, P = S.analyzeProblem(text);
-    if (!P.ok || P.kind !== 'data' || !P.data.plot) return;
+    if (!P.ok || P.kind !== 'data') return;
+    // the pictures of the data the coach box and "What's next?" draw (a dot plot of the list, the table and grid of the
+    // points): before the work is done they wait when they would show a value asked, read from the problem on the sheet
+    // or from the problem as read before a Check; a worked example's own problem is not held; once done they draw
+    const pic = P.data.pairs ? { model: 'tableGraph', plot: 'scatter', line: P.data.pairs.map((q) => '(' + q[0] + ', ' + q[1] + ')').join(', ') } : { model: 'dataPlot', plot: 'dot', line: P.data.values.join(', ') };
+    const held = waitsFor(P, pic.plot);
+    const b1 = V.scene({ model: pic.model, line: pic.line, problem: P }, {}), b2 = V.scene({ model: pic.model, line: pic.line }, { asks: P }), b3 = V.first([pic.model], pic.line, { problem: P });
+    const a1 = V.scene({ model: pic.model, line: pic.line, problem: P }, { done: true }), ex = V.scene({ model: pic.model, line: pic.line, problem: P }, { example: true });
+    if (held) {
+      dataHeld++;
+      ok(!b1.ok && b1.reason === 'waits' && !b2.ok && b2.reason === 'waits' && b3 === null, `${p.id} (${P.data.asks}): the ${pic.model} picture waits before the work is done (${b1.reason}, ${b2.reason})`);
+      ok(a1.reason !== 'waits' && ex.reason !== 'waits', `${p.id}: the ${pic.model} picture is not held once done, or for a worked example (${a1.reason}, ${ex.reason})`);
+    } else {
+      dataShown++;
+      ok(b1.reason !== 'waits' && b2.reason !== 'waits', `${p.id} (${P.data.asks}): the ${pic.model} picture shows nothing asked, so it does not wait`);
+    }
+    // "What's next?" level 3: the dot plot the plan names waits the same way (the page passes the problem as read)
+    const vis = ST.visual(ST.plan(P, null, { word: !!p.story }));
+    if (vis && vis.model === 'dataPlot') {
+      const sc3 = V.scene({ model: vis.model, line: vis.line, focus: vis.focus, problem: null }, { asks: P });
+      ok(waitsFor(P, 'dot') ? !sc3.ok && sc3.reason === 'waits' : sc3.reason !== 'waits', `${p.id}: level 3's dot plot ${waitsFor(P, 'dot') ? 'waits' : 'does not wait'} (${sc3.reason})`);
+    }
+    if (!P.data.plot) return;
     dataPlots++; seen[P.data.plot] = (seen[P.data.plot] || 0) + 1;
     const sc = V.dataScene(P, {});
-    if (!ok(sc && sc.ok, `${p.id}: the ${P.data.plot} plot draws (${sc && sc.reason})`)) return;
-    const waits = (shows[P.data.plot] || []).some((a) => P.data.asks.includes(a));
-    ok(waits ? sc.later === P.data.plot && sc.model === 'dataPlot' : !sc.later, `${p.id}: the ${P.data.plot} plot ${waits ? 'waits (a dot plot stands in)' : 'draws at once'} (${sc.model}, later ${sc.later})`);
-    ok(!walkShapes(sc.shapes).some((x) => x.cls === 'vz-line' || x.cls === 'vz-curve'), `${p.id}: no line of fit or curve in the plot`);
-    ['en', 'es'].forEach((lang) => {
-      guardWords(sc, lang).forEach((w) => { leakChecks++; const leak = S.leakCheck(w, P, p.story ? { model: p.target } : undefined); ok(!leak, `${p.id} ${sc.model} (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`); });
-      if (P.data.plot === 'scatter') ok(!leakWords(sc, lang).some((w) => /\br\b|positive|negative|positiva|negativa|strong|weak|fuerte|d[eé]bil/i.test(w)), `${p.id} (${lang}): the scatter plot's words name no r, direction or strength`);
-      ok(sc.text.every((t) => V.textKeys.includes(t.key) && T.en[t.key] && T.es[t.key]) && !!T.en[sc.caption] && !!T.es[sc.caption], `${p.id}: every text key and the caption in both languages`);
-    });
-    const svg = V.draw(sc, fakeDoc(), say('en'));
-    ok(svg && svg.getAttribute('role') === 'img' && (svg.getAttribute('aria-label') || '').length > 10, `${p.id}: drawn as an <svg role="img"> with its words as the label`);
+    const waits = waitsFor(P, P.data.plot), standIn = waits && P.data.plot !== 'dot' && P.data.plot !== 'scatter' && !waitsFor(P, 'dot');
+    if (waits && !standIn) {
+      ok(sc && !sc.ok && sc.reason === 'waits' && sc.later === P.data.plot && sc.plot === P.data.plot, `${p.id}: the ${P.data.plot} plot waits and nothing stands in (${sc && sc.reason}, later ${sc && sc.later})`);
+    } else if (ok(sc && sc.ok, `${p.id}: the ${P.data.plot} plot draws (${sc && sc.reason})`)) {
+      ok(standIn ? sc.later === P.data.plot && sc.model === 'dataPlot' : !sc.later, `${p.id}: the ${P.data.plot} plot ${standIn ? 'waits (a dot plot stands in)' : 'draws at once'} (${sc.model}, later ${sc.later})`);
+      ok(!walkShapes(sc.shapes).some((x) => x.cls === 'vz-line' || x.cls === 'vz-curve'), `${p.id}: no line of fit or curve in the plot`);
+      ['en', 'es'].forEach((lang) => {
+        guardWords(sc, lang).forEach((w) => { leakChecks++; const leak = S.leakCheck(w, P, p.story ? { model: p.target } : undefined); ok(!leak, `${p.id} ${sc.model} (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`); });
+        if (P.data.plot === 'scatter') ok(!leakWords(sc, lang).some((w) => /\br\b|positive|negative|positiva|negativa|strong|weak|fuerte|d[eé]bil/i.test(w)), `${p.id} (${lang}): the scatter plot's words name no r, direction or strength`);
+        ok(sc.text.every((t) => V.textKeys.includes(t.key) && T.en[t.key] && T.es[t.key]) && !!T.en[sc.caption] && !!T.es[sc.caption], `${p.id}: every text key and the caption in both languages`);
+      });
+      const svg = V.draw(sc, fakeDoc(), say('en'));
+      ok(svg && svg.getAttribute('role') === 'img' && (svg.getAttribute('aria-label') || '').length > 10, `${p.id}: drawn as an <svg role="img"> with its words as the label`);
+    }
     const after = V.dataScene(P, { done: true });
     ok(after && after.ok && !after.later && after.model === { dot: 'dataPlot', histogram: 'histogram', box: 'boxPlot', scatter: 'scatter' }[P.data.plot], `${p.id}: once the work is done the ${P.data.plot} plot itself draws (${after && after.model})`);
+    if (after && after.ok) {
+      ok(!walkShapes(after.shapes).some((x) => x.cls === 'vz-line' || x.cls === 'vz-curve'), `${p.id}: no line of fit or curve in the plot once done`);
+      ok(after.text.every((t) => V.textKeys.includes(t.key) && T.en[t.key] && T.es[t.key]) && !!T.en[after.caption] && !!T.es[after.caption], `${p.id}: every text key and the caption in both languages, once done`);
+      const svg2 = V.draw(after, fakeDoc(), say('es'));
+      ok(svg2 && svg2.getAttribute('role') === 'img', `${p.id}: drawn once done`);
+    }
   });
   ok(['dot', 'histogram', 'box', 'scatter'].every((k) => seen[k] > 0), `the bank names every plot (${JSON.stringify(seen)})`);
+  ok(dataHeld > 20 && dataShown > 5, `data pictures over the bank: ${dataHeld} wait, ${dataShown} show`);
+  // hand cases: a Find r with a scatter plot, a median with a dot plot (and in Spanish), a mean with a dot plot
+  const R = S.analyzeProblem('Make a scatter plot of (1, 2), (2, 4), (3, 5), (4, 9). Find the correlation coefficient r.');
+  const r0 = V.dataScene(R, {}), r1 = V.dataScene(R, { done: true });
+  ok(!r0.ok && r0.reason === 'waits' && r0.later === 'scatter' && r1.ok && r1.model === 'scatter', `a "Find r" scatter plot waits, then draws (${r0.reason}, ${r1.model})`);
+  ['Make a dot plot of 3, 8, 5, 10, 2. Find the median.', 'Haz un diagrama de puntos de 3, 8, 5, 10, 2. Halla la mediana.', 'Make a dot plot of 3, 8, 5, 10, 2, 7. Find the five-number summary.'].forEach((q) => {
+    const M = S.analyzeProblem(q), m0 = V.dataScene(M, {}), m1 = V.dataScene(M, { done: true });
+    ok(M.ok && !m0.ok && m0.reason === 'waits' && m0.later === 'dot' && m1.ok && m1.model === 'dataPlot', `"${q}": the dot plot waits, then draws (${m0 && m0.reason}, ${m1 && m1.model})`);
+  });
+  const A = S.analyzeProblem('Make a dot plot of 3, 8, 5, 10, 2. Find the mean.'), a0 = V.dataScene(A, {});
+  ok(a0 && a0.ok && a0.model === 'dataPlot' && !a0.later, 'a dot plot on a mean problem draws at once, as before');
+  ok(V.scene({ model: 'dataPlot', line: '3, 8, 5, 10, 2', problem: A }, {}).ok, 'the coach box\'s dot plot on a mean problem draws at once');
+  // the config decides: empty lists let every plot draw at once
+  const open = { config: { visuals: { dataWaits: { dot: [], scatter: [], histogram: [], box: [] } } } };
+  ok(V.dataScene(R, open).ok && V.dataScene(S.analyzeProblem('Make a dot plot of 3, 8, 5, 10, 2. Find the median.'), open).ok, 'config: empty dataWaits lists draw every plot at once');
   // a problem that names no plot gets none; a narrow panel and a list over the limit are refused with a reason
   ok(V.dataScene(S.analyzeProblem('Find the median of 3, 8, 5, 10, 2.'), {}) === null, 'a data problem that names no plot: no scene');
   const narrow = V.dataScene(S.analyzeProblem('Make a dot plot of 2, 3, 3, 5, 6. Find the mode.'), { width: 100 });
@@ -888,6 +952,7 @@ const walkShapes = (list) => (list || []).reduce((out, x) => out.concat([x], wal
   const box = V.dataScene(S.analyzeProblem('Make a box plot of 4, 7, 9, 12, 15, 18, 21, 24, 30. Find the mean.'), {});
   ok(box && box.ok && box.model === 'boxPlot' && !box.later, 'a box plot whose box shows no asked value (the mean) draws at once');
   ok(PC.visuals.dataPlots && PC.visuals.dataPlots.maxValues > 0 && PC.visuals.dataPlots.histogram.maxBins > 0, 'the data plots\' limits are in src/pictures-config.js');
+  console.log(`  data pictures that wait until the work checks out: ${dataHeld} bank problems (${dataShown} show at once)`);
 }
 
 // ---------------------------------------------------------------------------- worked examples' own pictures (feel review 2.4)

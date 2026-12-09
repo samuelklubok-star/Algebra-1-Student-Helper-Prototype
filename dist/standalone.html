@@ -544,6 +544,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--pen); }
 .for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
 .for-teachers .teacher-toggle input { flex: none; }
+/* the teacher word (a page with no ?teacher=1): a labeled box and its button, under the switches' place */
+.teacher-word { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-2); max-width: 28rem; }
+.teacher-word__label { font-weight: 700; color: var(--ink); }
+.teacher-word__row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.teacher-word__input { flex: 1 1 9rem; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-size: var(--step-0); }
+.teacher-word__msg { color: var(--ink); }
 /* touch screens: every tap target is at least 44 px (rule 6). The topic pills, the math keys under the sheet, the
    language button, the quiet sheet buttons, the footer's summaries, the teacher-view switch and the row's delete button
    were 23 to 42 px tall; a mouse keeps the smaller look. */
@@ -2636,7 +2642,13 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     <details class="for-teachers" id="for-teachers">
       <summary data-i18n="ft-summary">For teachers</summary>
       <a class="teacher-link" id="class-teacher-link" href="/teacher" target="_blank" rel="noopener" data-i18n="class-teacher-link" hidden>For teachers: make a class code</a>
-      <label class="teacher-toggle"><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
+      <label class="teacher-toggle" id="teacher-toggle-row" hidden><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
+      <form class="teacher-word" id="teacher-word" hidden novalidate>
+        <label class="teacher-word__label" for="teacher-word-input" data-i18n="tw-label">Teacher word</label>
+        <span class="teacher-word__row"><input class="teacher-word__input" type="text" id="teacher-word-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="teacher-word-msg">
+        <button type="submit" class="btn btn--ghost teacher-word__go" id="teacher-word-go" data-i18n="tw-go">Turn on teacher view</button></span>
+        <span class="teacher-word__msg" id="teacher-word-msg" role="status"></span>
+      </form>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span data-i18n="tree-tutor-toggle">Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)</span></label>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span data-i18n="tree-review-toggle">Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
     </details>
@@ -15118,6 +15130,7 @@ StepCheckBoot.add("strings.js", (function () {
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
     'how-3a': 'This is a prototype.', 'how-3b': 'It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.',
     'teacher-toggle': 'Teacher view (shows answers)',
+    'tw-label': 'Teacher word', 'tw-go': 'Turn on teacher view', 'tw-no': 'That word doesn’t turn it on.',
     'ft-summary': 'For teachers',
     'how-ai-off': 'The AI coach is off right now, so the hints come from the checker’s own list.',
     'tree-tutor-toggle': 'Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)',
@@ -15242,6 +15255,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-start-here': 'Your starting point: {skill}',
     'qc-why-answers': 'We picked it from your answers today, so it fits where you are now.',
     'qc-why-path': 'It is the next skill on your path.',
+    'qc-why-under': 'You need it for “{skill}”, so you start here.',
     'qc-others': 'Other starting points',
     'qc-tag': 'Your starting point', 'qc-tag-aria': 'A good place to start.',
     'qc-node-checked': 'Checked once in the check-up.',
@@ -16198,7 +16212,8 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-notyet': 'Today’s last problem is a good place to start next time.',
     'ss-close-unsure': 'You weren’t sure, and you still solved it on your own.',
     'ss-close-btn': 'Done for today',
-    'ss-close-code': 'Here is your save code. Next time, type it on the Skill tree tab to pick up where you left off.',
+    'ss-save-btn': 'Save my progress',
+    'ss-close-code': 'Write this code down or copy it. Next time, type it on the Skill tree tab to get your progress back.',
     'vz-contrast': 'A balance scale, before and after.',
     'vz-contrast-before': 'Before.',
     'vz-contrast-after': 'After.',
@@ -16538,6 +16553,7 @@ StepCheckBoot.add("strings.js", (function () {
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
     'how-3a': 'Esto es un prototipo.', 'how-3b': 'Trabaja con ecuaciones y desigualdades de una variable, simplificar y factorizar, cuadráticas, sistemas de dos ecuaciones y problemas verbales. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
     'teacher-toggle': 'Vista del maestro (muestra las respuestas)',
+    'tw-label': 'Palabra del maestro', 'tw-go': 'Activar la vista del maestro', 'tw-no': 'Esa palabra no la activa.',
     'ft-summary': 'Para maestros',
     'how-ai-off': 'El tutor de IA está apagado ahora, así que las pistas vienen de la lista propia del revisor.',
     'tree-tutor-toggle': 'Notas para el maestro: lo que falta, la ayuda que necesitó cada habilidad y abrir una habilidad para esta visita (solo en inglés)',
@@ -16662,6 +16678,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-start-here': 'Tu punto de partida: {skill}',
     'qc-why-answers': 'La elegimos con tus respuestas de hoy, así que es un buen lugar para ti ahora.',
     'qc-why-path': 'Es la siguiente habilidad de tu camino.',
+    'qc-why-under': 'La necesitas para «{skill}», así que empiezas aquí.',
     'qc-others': 'Otros puntos de partida',
     'qc-tag': 'Tu punto de partida', 'qc-tag-aria': 'Un buen lugar para empezar.',
     'qc-node-checked': 'Vista una vez en el chequeo rápido.',
@@ -17750,7 +17767,8 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-notyet': 'El último problema de hoy es un buen lugar para empezar la próxima vez.',
     'ss-close-unsure': 'No tenías mucha confianza, y aun así lo resolviste por tu cuenta.',
     'ss-close-btn': 'Terminar por hoy',
-    'ss-close-code': 'Aquí está tu código para guardar. La próxima vez, escríbelo en la pestaña Árbol de habilidades para seguir donde lo dejaste.',
+    'ss-save-btn': 'Guardar mi progreso',
+    'ss-close-code': 'Anota este código o cópialo. La próxima vez, escríbelo en la pestaña Árbol de habilidades para recuperar tu progreso.',
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
     'game-xp-given': 'Resuelto con la línea 1 ya hecha: +{n} XP.',
@@ -18132,6 +18150,10 @@ StepCheckBoot.add("strings.js", (function () {
       'done-data': 'Your answer checks out, and every line matches the data.',
       'dp-later-box': 'The box plot shows up here once your answer checks out. For now, here is a dot plot of the data.',
       'dp-later-histogram': 'The histogram shows up here once your answer checks out. For now, here is a dot plot of the data.',
+      'dp-wait-dot': 'The dot plot shows up here once your answer checks out.',
+      'dp-wait-histogram': 'The histogram shows up here once your answer checks out.',
+      'dp-wait-box': 'The box plot shows up here once your answer checks out.',
+      'dp-wait-scatter': 'The scatter plot shows up here once your answer checks out.',
       'vz-cap-dot': 'Dot plot of the data', 'vz-cap-histogram': 'Histogram of the data', 'vz-cap-box': 'Box plot of the data', 'vz-cap-scatter': 'Scatter plot of the points',
       'vz-hist': 'A histogram of {n} values in {k} intervals.', 'vz-hist-bar': 'From {a} to {b}: {c} values.',
       'vz-box': 'A box plot: the whiskers reach the smallest and largest values, and the box goes from Q1 to Q3 with a line at the median.',
@@ -18152,6 +18174,10 @@ StepCheckBoot.add("strings.js", (function () {
       'done-data': 'Tu respuesta está bien, y cada línea coincide con los datos.',
       'dp-later-box': 'El diagrama de caja aparece aquí cuando tu respuesta esté bien. Por ahora, aquí tienes un diagrama de puntos de los datos.',
       'dp-later-histogram': 'El histograma aparece aquí cuando tu respuesta esté bien. Por ahora, aquí tienes un diagrama de puntos de los datos.',
+      'dp-wait-dot': 'El diagrama de puntos aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-histogram': 'El histograma aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-box': 'El diagrama de caja aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-scatter': 'El diagrama de dispersión aparece aquí cuando tu respuesta esté bien.',
       'vz-cap-dot': 'Diagrama de puntos de los datos', 'vz-cap-histogram': 'Histograma de los datos', 'vz-cap-box': 'Diagrama de caja de los datos', 'vz-cap-scatter': 'Diagrama de dispersión de los puntos',
       'vz-hist': 'Un histograma de {n} valores en {k} intervalos.', 'vz-hist-bar': 'De {a} a {b}: {c} valores.',
       'vz-box': 'Un diagrama de caja: los bigotes llegan al valor más pequeño y al más grande, y la caja va de Q1 a Q3 con una línea en la mediana.',
@@ -18403,7 +18429,7 @@ StepCheckBoot.add("tree-config.js", (function () {
     progress: {
       done: {
         problems: 3,
-        help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+        help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
         autoHelpCounts: false,
         credit: 'used',
         explanation: { need: true, minWords: 3 },
@@ -18444,7 +18470,8 @@ StepCheckBoot.add("tree-config.js", (function () {
           functions: 'func-evaluate', number: 'num-mult-div-radicals', systems: 'sys-number-of-solutions', exponential: 'exp-graph', sequences: 'seq-geom-term',
           quadratics: 'quad-factor-solve', statistics: 'stat-five-number-iqr' },
         perBranch: { foundations: 2, 'linear-equations': 2, expressions: 1, 'linear-functions': 1, functions: 1 },
-        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3
+        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3,
+        start: { rule: 'near', sameBranch: true }
       },
       region: { maxQuestions: 4, maxCards: 5, spine: { 'linear-equations': ['lin-two-step', 'lin-combine-first', 'lin-distribute', 'lin-fractions-decimals'] },
         entry: { functions: 'func-increase-decrease', 'linear-equations': 'lin-distribute' } } },
@@ -19190,7 +19217,8 @@ StepCheckBoot.add("diagnostic.js", (function () {
     var L = quickLimits(region, opts);
     return { P: P, cat: cat, region: region, order: order, chains: chains, entry: entry, perBranch: per, items: items, gdepth: gdepth,
       branchOrder: branchOrder, maxQuestions: L.maxQuestions, maxCards: L.maxCards,
-      secondsEach: L.secondsEach, secondsPerCard: L.secondsPerCard, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere };
+      secondsEach: L.secondsEach, secondsPerCard: L.secondsPerCard, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere,
+      start: merge({ rule: 'low', sameBranch: true }, Qc.start || {}) };
   }
   function quickLimits(region, opts) {
     var R = merge(CONFIG.diagnostic, (opts && opts.config) || {}), Qc = R.quick || {}, Rg = R.region || {};
@@ -19456,6 +19484,23 @@ StepCheckBoot.add("diagnostic.js", (function () {
     return list.sort(function (a, b) { return Q.gdepth[a] - Q.gdepth[b] || qUnit(Q, a) - qUnit(Q, b) || (a < b ? -1 : 1); });
   }
   function qUnit(Q, id) { var u = Q.cat.byId[id] && Q.cat.byId[id].unit, i = Q.branchOrder.indexOf(u); return i < 0 ? Q.branchOrder.length : i; }
+  function qNearest(Q, from, skip, isDone, open, covered) {
+    var dist = {}, queue = [from], fits = [], y, c, m;
+    dist[from] = 0;
+    while (queue.length) {
+      y = queue.shift(); c = Q.cat.byId[y];
+      for (m = 0; c && m < c.prerequisites.length; m++) if (!own(dist, c.prerequisites[m])) { dist[c.prerequisites[m]] = dist[y] + 1; queue.push(c.prerequisites[m]); }
+    }
+    for (y in dist) if (own(dist, y) && y !== from && y !== skip && !isDone(y) && Q.cat.byId[y] && Q.cat.byId[y].canFinish && open(y)) fits.push(y);
+    if (!fits.length) return null;
+    var unit = Q.cat.byId[from] && Q.cat.byId[from].unit, same = Q.start.sameBranch !== false;
+    fits.sort(function (a, b) {
+      return (covered(a) ? 1 : 0) - (covered(b) ? 1 : 0) ||
+        (same ? (Q.cat.byId[a].unit === unit ? 0 : 1) - (Q.cat.byId[b].unit === unit ? 0 : 1) : 0) ||
+        dist[a] - dist[b] || Q.gdepth[a] - Q.gdepth[b] || qUnit(Q, a) - qUnit(Q, b) || (a < b ? -1 : 1);
+    });
+    return fits[0];
+  }
   function quickResult(Q, st, opts) {
     var P = Q.P, known = {}, notYet = [], id, i;
     for (id in st.decided) {
@@ -19480,9 +19525,13 @@ StepCheckBoot.add("diagnostic.js", (function () {
       var dn = qDescend(Q, st, x, isDone), at = dn.at;
       if (!dn.open && start.some(function (s0) { return has(P.all[at] || [], s0.id) || has(P.all[x] || [], s0.id); })) return;
       if (!dn.open) {
-        var r = route(at).filter(function (y) { return y !== x && !isDone(y) && Q.cat.byId[y] && Q.cat.byId[y].canFinish; });
-        var fits = r.filter(open), clear = fits.filter(function (y) { return !covered(y); });
-        at = clear[0] || fits[0] || r[0] || at;
+        var near = Q.start.rule === 'near' ? qNearest(Q, at, x, isDone, open, covered) : null;
+        if (near) at = near;
+        else {
+          var r = route(at).filter(function (y) { return y !== x && !isDone(y) && Q.cat.byId[y] && Q.cat.byId[y].canFinish; });
+          var fits = r.filter(open), clear = fits.filter(function (y) { return !covered(y); });
+          at = clear[0] || fits[0] || r[0] || at;
+        }
       }
       if (!start.some(function (s) { return s.id === at; })) start.push({ id: at, reason: why, branch: b, from: x });
     });
@@ -24756,6 +24805,12 @@ StepCheckBoot.add("pictures-config.js", (function () {
       percentBar: { maxTimes: 3 },
       numberCards: { maxCards: 12 },
       dataPlots: { maxValues: 40, histogram: { maxBins: 10, height: 120, maxTicks: 6 }, box: { height: 34, maxTicks: 12 }, scatter: { maxPoints: 30, height: 170, maxTicks: 8 } },
+      dataWaits: {
+        dot: ['median', 'q1', 'q3', 'iqr', 'min', 'max', 'range', 'mode', 'count'],
+        histogram: ['count'],
+        box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'],
+        scatter: ['r', 'association']
+      },
       byMistake: { 'inverse-inside-side': ['contrast'], 'zero-product': [], 'forgot-plus-minus': [], 'inequality-flip': [] },
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16,
         examples: { 'lin-combine-first': 'Solve 3x + 5x + 4 = 20', 'lin-vars-both-sides': 'Solve 4x + 10 = 2x + 16' } },
@@ -24776,7 +24831,7 @@ StepCheckBoot.add("pictures-config.js", (function () {
       scope: { maxPower: 2 },
       need: 3,
       varied: { distinctShapes: 2, mustInclude: [] },
-      helpKinds: ['hint-1', 'hint-2', 'hint-3', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+      helpKinds: ['hint-1', 'hint-2', 'hint-3', 'example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
       sameProblemAfterHelp: 'not',
       explanation: { counts: 'right-first-try', ask: true, maxAsks: 2, tries: 2, skip: true },
       shapeSkills: {
@@ -25942,7 +25997,9 @@ StepCheckBoot.add("visuals.js", (function () {
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16, examples: {} },
       plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 },
       twoTables: { rows: 3 }, timesChain: { maxSteps: 4, steps: 3 }, fractionStrips: { maxParts: 12 }, percentBar: { maxTimes: 3 }, numberCards: { maxCards: 12 },
-      found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 }
+      found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 },
+      dataWaits: { dot: ['median', 'q1', 'q3', 'iqr', 'min', 'max', 'range', 'mode', 'count'], histogram: ['count'],
+        box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'], scatter: ['r', 'association'] }
     },
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
@@ -26532,7 +26589,12 @@ StepCheckBoot.add("visuals.js", (function () {
   }
 
 
-  var DATA_SHOWS = { histogram: ['count'], box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'] };
+  function dataWaits(Pd, plot, cfg) {
+    if (!Pd || !Pd.ok || Pd.kind !== 'data' || !Pd.data || !isArray(Pd.data.asks)) return false;
+    var list = (cfg.visuals.dataWaits || {})[plot] || [];
+    return Pd.data.asks.some(function (a) { return list.indexOf(a) >= 0; });
+  }
+  var MODEL_PLOT = { dataPlot: 'dot', tableGraph: 'scatter' };
   function niceStep(span, most) {
     var steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
     for (var i = 0; i < steps.length; i++) if (span / steps[i] <= most) return steps[i];
@@ -26618,7 +26680,12 @@ StepCheckBoot.add("visuals.js", (function () {
     var D = Pd.data, cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.dataPlots;
     if (W < cfg.minWidth) return refuse(D.plot, 'too-narrow');
     if (!C || (D.values || D.pairs || []).length > C.maxValues) return refuse(D.plot, 'too-many');
-    var waits = (DATA_SHOWS[D.plot] || []).some(function (a) { return D.asks.indexOf(a) >= 0; }) && !opts.done, sc;
+    var waits = !opts.done && dataWaits(Pd, D.plot, cfg), sc;
+    if (waits && (D.plot === 'dot' || D.plot === 'scatter' || dataWaits(Pd, 'dot', cfg))) {
+      sc = refuse(D.plot, 'waits');
+      sc.later = sc.plot = D.plot;
+      return sc;
+    }
     if (D.plot === 'scatter') sc = scatterScene(D, W, C);
     else if (D.plot === 'dot' || waits) {
       sc = dataPlot({ model: 'dataPlot', line: (D.values || []).join(', ') }, opts);
@@ -27646,6 +27713,8 @@ StepCheckBoot.add("visuals.js", (function () {
   function scene(vis, opts) {
     if (!vis || typeof vis.line !== 'string' || !SCENES[vis.model]) return refuse(vis && vis.model, 'shape');
     if (vis.problem && vis.problem.kind === 'graph') return refuse(vis.model, 'shape');
+    var o = opts || {}, plot = MODEL_PLOT[vis.model];
+    if (plot && !o.done && !o.example && (dataWaits(vis.problem, plot, configOf(o)) || dataWaits(o.asks, plot, configOf(o)) || dataWaits(o.problem, plot, configOf(o)))) return refuse(vis.model, 'waits');
     try { return SCENES[vis.model](vis, opts || {}); } catch (e) { return refuse(vis.model, 'shape'); }
   }
   function texts(sc, say) {
@@ -30111,7 +30180,8 @@ StepCheckBoot.add("clicked.js", (function () {
   var ODD_NOTES = ['letter-times-letter', 'number-times-number', 'power-of-product', 'number-power', 'letter-times-group'];
   var SHAPE_WORDS = { flat: 'no parentheses', 'flat-x2': 'x² terms', 'times-group': 'a number times parentheses',
     'negative-times-group': 'a negative number times parentheses', 'minus-group': 'a minus before parentheses' };
-  var HELP_WORDS = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', card: 'a picture card', 'card-demo': 'the flip',
+  var HELP_WORDS = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', example: 'an example (See an example)',
+    'next-4': 'an example (What\'s next? level 4)', card: 'a picture card', 'card-demo': 'the flip',
     explore: 'the explore panel', 'pictures-wrote': 'lines written with the pictures', sample: 'sample work', worked: 'a worked example',
     partial: 'line 1 done for them', flagged: 'a flagged line' };
   var STAGE_WORDS = { worked: 'Watch', partial: 'Finish', fresh: 'On your own' };
@@ -32102,7 +32172,8 @@ StepCheckBoot.add("look-config.js", (function () {
       theme: { choices: ['device', 'light', 'dark'], start: 'device', plain: 'device' },
       text: { choices: ['default', 'large', 'xl'], start: 'default', plain: 'default' }
     },
-    practice: { fold: true }
+    practice: { fold: true },
+    teachers: { word: 'lighthouse' }
   };
 }));
 
@@ -32574,6 +32645,7 @@ StepCheckBoot.add("app.js", (function () {
     return /^es\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'es' : 'en';
   }
   var lang = 'en';
+  var TEACHER_LINK = /[?&]teacher=1(&|$)/.test(window.location.search || '');
   var RESIZE_WAIT_MS = 150, LIVE_QUIET_MS = 100, EXPLORE_TICK_MS = 1000, GUARD_LOG_SHOWN = 8;
   function t(key, params) {
     var table = T[lang] || T.en, text = table[key] != null ? table[key] : T.en[key];
@@ -33975,8 +34047,7 @@ StepCheckBoot.add("app.js", (function () {
       }
     }
     if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts() });
-    if (N.plan.ok && N.level === 4 && N.example) celeNoteExample();
-    if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level, true);
+    if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level + (N.level === 4 && !N.example ? '-none' : ''), true);
     liveQuiet(renderFeedback);
     pmLand('.next [data-fk="nx-level-' + N.level + '"]');
   }
@@ -34165,8 +34236,7 @@ StepCheckBoot.add("app.js", (function () {
     helpTakeOver('example');
     state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, stepped: false, template: tpl };
     if (pk) { exampleLog(pk.skill); exSeenNote(pk.items[pk.at]); }
-    if (pk || tpl) celeNoteExample();
-    noteHelp('example', true);
+    noteHelp(pk || tpl ? 'example' : 'example-none', true);
     liveQuiet(renderFeedback);
     pmLand('[data-fk="exm-top"]');
   }
@@ -34204,7 +34274,7 @@ StepCheckBoot.add("app.js", (function () {
         }
         for (var mi = 0; mi < models.length && !svg; mi++) {
           if (V.models.indexOf(models[mi]) >= 0) {
-            var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: PC && PC.width });
+            var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: PC && PC.width, example: true });
             if (sc.ok && safe(sc)) svg = V.draw(sc, document, t);
           } else if (P && typeof P[models[mi]] === 'function') {
             var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: PC && PC.width }) : null;
@@ -37663,7 +37733,10 @@ StepCheckBoot.add("app.js", (function () {
     var acts = h('div', { class: 'qc-done-acts' });
     var first = shown[0] ? shown[0].id : (gameReady() ? gamePath() : tree.cat.ids).filter(function (id) { var st = nodeStatus(id); return st === 'open' || st === 'working'; })[0];
     var ssGoal = ssPrimaryNow() === 'session' ? ssTarget() : null;
-    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', text: t(qcStartHere().some(function (s0) { return s0.id === (ssGoal || first); }) ? 'qc-why-answers' : 'qc-why-path') }) : null;
+    var sp0 = qcStartHere().filter(function (s0) { return s0.id === (ssGoal || first); })[0];
+    var up0 = sp0 && sp0.from && sp0.from !== sp0.id && tree.cat.byId[sp0.from] && !qcIsDone(sp0.from) ? sp0.from : null;
+    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', 'data-from': up0 || null,
+      text: up0 ? t('qc-why-under', { skill: skillName(up0) }) : t(sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
     if (ssGoal) {
       el.appendChild(h('p', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssGoal }, iconAs('pin', 'qc-start-point__icon'), t('qc-start-here', { skill: skillName(ssGoal) })));
       el.appendChild(why);
@@ -37866,6 +37939,13 @@ StepCheckBoot.add("app.js", (function () {
     renderSession();
     renderSave(true);
   }
+  function saveCodeRow(code, ids, done) {
+    return h('div', { class: 'save-row' },
+      h('code', { class: 'save-code', id: ids.code, 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
+      h('button', { type: 'button', class: 'btn btn--ghost', id: ids.copy, onclick: function () {
+        try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+      } }, t('save-copy')));
+  }
   function renderSave(focusNote) {
     var el = clear($('tree-save'));
     el.hidden = !saveReady();
@@ -37873,13 +37953,7 @@ StepCheckBoot.add("app.js", (function () {
     var code = saveCode();
     el.appendChild(h('h3', { id: 'save-title', text: t('save-title') }));
     el.appendChild(h('p', { text: t('save-text') }));
-    var row = h('div', { class: 'save-row' },
-      h('code', { class: 'save-code', id: 'save-code', 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
-      h('button', { type: 'button', class: 'btn btn--ghost', id: 'save-copy', onclick: function () {
-        var done = function (ok) { tree.saveNote = { key: ok ? 'save-copied' : 'save-copy-failed' }; renderSave(true); };
-        try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
-      } }, t('save-copy')));
-    el.appendChild(row);
+    el.appendChild(saveCodeRow(code, { code: 'save-code', copy: 'save-copy' }, function (ok) { tree.saveNote = { key: ok ? 'save-copied' : 'save-copy-failed' }; renderSave(true); }));
     var bad = !!(tree.saveNote && tree.saveNote.bad);
     var input = h('input', { type: 'text', id: 'save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
       placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'save-note' : null });
@@ -39352,7 +39426,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var SS = window.StepCheckSession, SSC = NXC.session || null;
-  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1, engine: null,
+  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, saveShown: false, photoHid: false, unread: 1, engine: null,
     pace: null, slips: {}, paceKeep: null, paceFind: {} };
   function ssReady() { return !!(SS && SSC && progReady() && gameReady()); }
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
@@ -39434,7 +39508,7 @@ StepCheckBoot.add("app.js", (function () {
     var plan = SS.plan(ssGather(tg, true));
     if (!plan.ok) { SSN.rvQs = null; ssRender(); return; }
     SSN.st = SS.init(plan);
-    SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false;
+    SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false; SSN.saveShown = false;
     SSN.pace = null; SSN.slips = {}; SSN.paceKeep = null; SSN.paceFind = {};
     var Q = gameQuest();
     if (!Q.done && !Q.solved && Q.skill !== tg) Q.skill = tg;
@@ -39553,7 +39627,7 @@ StepCheckBoot.add("app.js", (function () {
     } else if (e.type === 'closing') {
       var q = SS.questCounts(SSN.st), Q = gameQuest();
       if (!Q.done && q.finished && q.problems > 0) { Q.done = true; gameXp('quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; SSN.questDone = true; }
-      SSN.teacher = false; hoDetailsOpen['ho-card-ss'] = false;
+      SSN.teacher = false; SSN.saveShown = false; hoDetailsOpen['ho-card-ss'] = false;
       A.all = true; A.focus = 'ss-close-title';
     } else if (e.type === 'closed') { A.closed = true; A.all = true; A.focus = 'pick-title'; }
   }
@@ -39819,7 +39893,7 @@ StepCheckBoot.add("app.js", (function () {
       iconAs('next', 'ss-btn__icon'), h('span', { text: t('ss-next') }))));
   }
   function ssStage(stage, v, on, redraw) {
-    var sig = !on ? '' : v.phase === 'done' ? 'done|' + lang + '|' + (SSN.teacher ? 1 : 0) : v.step === 'review' ? 'review' : v.step === 'learn' ? 'learn|' + lang : '';
+    var sig = !on ? '' : v.phase === 'done' ? 'done|' + lang + '|' + (SSN.teacher ? 1 : 0) + (SSN.saveShown ? 1 : 0) : v.step === 'review' ? 'review' : v.step === 'learn' ? 'learn|' + lang : '';
     if (sig === 'review') { if (SSN.drawn !== 'review') clear(stage); SSN.drawn = sig; stage.hidden = false; return; }
     if (sig === SSN.drawn && !redraw) { stage.hidden = !sig; return; }
     SSN.drawn = sig;
@@ -39865,16 +39939,15 @@ StepCheckBoot.add("app.js", (function () {
     if (c.extra) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-extra', text: t(c.extra) }));
     if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, iconAs('target', 'ss-close__icon'), t('game-quest')));
     if (saveReady()) {
-      var code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
-      stage.appendChild(h('div', { class: 'ss-code', id: 'ss-code' },
-        h('p', { class: 'ss-close__line', id: 'ss-code-line', text: t('ss-close-code') }),
-        h('div', { class: 'save-row' },
-          h('code', { class: 'save-code', id: 'ss-code-text', 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
-          h('button', { type: 'button', class: 'btn btn--ghost', id: 'ss-code-copy', onclick: function () {
-            var done = function (ok) { cnote.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); };
-            try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
-          } }, t('save-copy'))),
-        cnote));
+      var codeBox = h('div', { class: 'ss-code', id: 'ss-code' });
+      if (!SSN.saveShown) codeBox.appendChild(ssBtn('ss-save', 'btn--ghost', t('ss-save-btn'), ssSaveShow));
+      else {
+        var code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
+        codeBox.appendChild(h('p', { class: 'ss-close__line', id: 'ss-code-line', tabindex: '-1', 'aria-describedby': 'ss-code-text', text: t('ss-close-code') }));
+        codeBox.appendChild(saveCodeRow(code, { code: 'ss-code-text', copy: 'ss-code-copy' }, function (ok) { cnote.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); }));
+        codeBox.appendChild(cnote);
+      }
+      stage.appendChild(codeBox);
     }
     var acts = h('div', { class: 'ss-acts' });
     if (hoReady()) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show ss-btn', id: 'ss-teacher', 'aria-expanded': SSN.teacher ? 'true' : 'false', 'aria-controls': SSN.teacher ? 'ho-card-ss' : null,
@@ -39882,6 +39955,12 @@ StepCheckBoot.add("app.js", (function () {
     acts.appendChild(ssBtn('ss-close', 'btn--primary', t('ss-close-btn'), ssClose));
     stage.appendChild(acts);
     if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
+  }
+  function ssSaveShow() {
+    SSN.saveShown = true;
+    ssRender();
+    var el = $('ss-code-line');
+    if (el) el.focus();
   }
   function ssTeacherToggle(open) {
     SSN.teacher = open;
@@ -40124,10 +40203,16 @@ StepCheckBoot.add("app.js", (function () {
       var room = Math.floor(Math.min(picRoom((el.parentNode && el.parentNode.clientWidth) || PC.width), PC.dataPlot.maxWidth)) - 4;
       try { sc = V.dataScene(P, { width: Math.max(room, PC.dataPlot.minWidth), done: done }); } catch (e2) { sc = null; }
     }
-    var key = sc && sc.ok ? [lang, P.raw, sc.model, sc.later || '', sc.width].join('|') : '';
+    var wait = sc && !sc.ok && sc.reason === 'waits' && sc.plot ? sc.plot : '';
+    var key = sc && sc.ok ? [lang, P.raw, sc.model, sc.later || '', sc.width].join('|') : wait ? [lang, P.raw, 'wait', wait].join('|') : '';
     if (el.getAttribute('data-key') === key) return;
     el.setAttribute('data-key', key);
     clear(el);
+    if (wait) {
+      el.appendChild(h('p', { class: 'field-note data-plot__wait', 'data-plot': wait, 'data-wait': wait, text: t('dp-wait-' + wait) }));
+      el.hidden = false;
+      return;
+    }
     var svg = null;
     if (sc && sc.ok && (done || vzSafe(sc, P))) { try { svg = V.draw(sc, document, t); } catch (e3) { svg = null; } }
     if (!svg) { el.hidden = true; return; }
@@ -41834,7 +41919,8 @@ StepCheckBoot.add("app.js", (function () {
     });
     el.appendChild(h('div', { class: 'tree-came' }, h('h4', { text: t('tree-came-up') }), ul));
   }
-  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
+  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', example: 'an example (See an example)', 'next-4': 'an example (What\'s next? level 4)',
+    card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
     'pictures-wrote': 'lines the pictures wrote', sample: 'sample work', worked: 'a worked problem', partial: 'a half-done problem', 'warm-up': 'a warm-up' };
   function renderTutorMistakes(el) {
     var log = tree.mistakes || [];
@@ -42058,9 +42144,10 @@ StepCheckBoot.add("app.js", (function () {
     if (tv) new MutationObserver(function () { treeLook(); }).observe(tv, opts);
   }
 
-  function boot() {
-    if (!window.math || !S || !D || !T) { noMath(); return; }
-    Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
+  function teacherWord() { var c = window.StepCheckLookConfig; return String((c && c.teachers && c.teachers.word) || '').trim().toLowerCase(); }
+  function teacherSwitchShow() {
+    $('teacher-toggle-row').hidden = false;
+    Array.prototype.forEach.call($('teacher-toggle-row').querySelectorAll('[data-i18n]'), function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     try { state.teacher = window.localStorage.getItem('stepcheck-teacher') === '1'; } catch (e) { state.teacher = false; }
     $('teacher-toggle').checked = state.teacher;
     if (state.teacher && $('for-teachers')) $('for-teachers').open = true;
@@ -42069,6 +42156,40 @@ StepCheckBoot.add("app.js", (function () {
       try { window.localStorage.setItem('stepcheck-teacher', state.teacher ? '1' : '0'); } catch (e) {  }
       renderTeacher();
     });
+  }
+  function teacherInit() {
+    state.teacher = false;
+    var row = $('teacher-toggle-row'), box = $('teacher-word');
+    if (TEACHER_LINK) { if (box) box.parentNode.removeChild(box); teacherSwitchShow(); return; }
+    var word = teacherWord(), parent = row.parentNode;
+    parent.removeChild(row);
+    if (!box) return;
+    if (!word) { parent.removeChild(box); return; }
+    box.hidden = false;
+    var input = $('teacher-word-input'), msg = $('teacher-word-msg');
+    box.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (String(input.value || '').trim().toLowerCase() === word) {
+        input.value = '';
+        parent.insertBefore(row, box);
+        parent.removeChild(box);
+        teacherSwitchShow();
+        renderTeacher();
+        $('teacher-toggle').focus();
+        return;
+      }
+      msg.removeAttribute('data-i18n');
+      msg.textContent = '';
+      setTimeout(function () { msg.setAttribute('data-i18n', 'tw-no'); msg.textContent = t('tw-no'); }, LIVE_QUIET_MS);
+      input.focus();
+      input.select();
+    });
+  }
+
+  function boot() {
+    if (!window.math || !S || !D || !T) { noMath(); return; }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
+    teacherInit();
     $('btn-check').addEventListener('click', function () { runCheck(); });
     $('btn-next').addEventListener('click', nextPress);
     $('keys-show').addEventListener('mousedown', function (e) { e.preventDefault(); });

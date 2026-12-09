@@ -272,6 +272,21 @@
       // intervals, its plot height and most count ticks; the box plot's box height and most ticks; the scatter plot's
       // most points, its plot height and most ticks per axis
       dataPlots: { maxValues: 40, histogram: { maxBins: 10, height: 120, maxTicks: 6 }, box: { height: 34, maxTicks: 12 }, scatter: { maxPoints: 30, height: 170, maxTicks: 8 } },
+      // a picture of a data problem's own data that would show the value asked waits until the math engine finds the
+      // work complete (rule 2; the owner's decision on the December 2026 review's items 9 and 10). By plot, the asks
+      // (StepCheck's P.data.asks) it would show: a dot plot lays the data out in order, so the middle dot, the ends, the
+      // quartiles, the tallest stack and the dots past a number can be read off it (the mean and the standard deviation
+      // still have to be worked out, so it shows for those); a histogram's bars are the counts; a box plot's box and
+      // whiskers are the five numbers; a scatter plot's points lean the way r and the association go. The dot plot
+      // pictures of "What's next?" and the coach box (dataPlot) follow `dot`, the table and grid of points (tableGraph)
+      // follow `scatter`. A plot that waits says so under the problem (dp-wait- keys); a box plot or histogram that waits
+      // gets the dot plot in its place only when the dot plot itself shows for that ask.
+      dataWaits: {
+        dot: ['median', 'q1', 'q3', 'iqr', 'min', 'max', 'range', 'mode', 'count'],
+        histogram: ['count'],
+        box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'],
+        scatter: ['r', 'association']
+      },
       // Algebra 1 plan, item 1: the pictures for a named slip instead of its home skill's (src/app.js vzAttach), by
       // mistake id; [] means no picture. inverse-inside-side (a term taken away inside one side): its home skill
       // lin-combine-first maps to the balance, whose "both pans" caption would push the very confusion, and termGroups
@@ -340,8 +355,10 @@
       varied: { distinctShapes: 2, mustInclude: [] },
       // what counts as help (a problem with any of them is "finished with help"): the hints (built-in or AI), a picture
       // card and its flip, the explore panel opened, a line the pictures wrote, sample work loaded, a Watch or Finish
-      // problem. 'flagged' (a line the engine flagged that the student fixed alone) is not in the list: allowed.
-      helpKinds: ['hint-1', 'hint-2', 'hint-3', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+      // problem, and a worked example seen on the problem through "See an example" ('example') or "What's next?" level 4
+      // ('next-4'), as on the tree (progress.done.help in src/tree-config.js). 'flagged' (a line the engine flagged that
+      // the student fixed alone) is not in the list: allowed.
+      helpKinds: ['hint-1', 'hint-2', 'hint-3', 'example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
       sameProblemAfterHelp: 'not',   // a problem seen worked or done with help this visit doesn't count when done again
       // the why question after the first finish without help (when the visit has none that counts yet): at most
       // maxAsks times per visit, with a Skip button, tries tries

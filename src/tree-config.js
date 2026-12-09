@@ -25,11 +25,15 @@
       done: {
         problems: 3,
         // what counts as help: the hints, the example (hint-3), the guided step (hint-4) and the full solution (hint-5),
-        // a picture card and its flip, the explore panel, a line the pictures wrote, sample work, a worked (Watch) or
-        // half-done (Finish) problem. A line the checker flagged that the student fixed alone is not help, and neither is a
-        // reason picked in the "Why?" box of a one-word classification (extension 7) that does not fit before the one that
-        // does: the student finds the right reason alone.
-        help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+        // a worked example seen on the problem through the other two doors (the owner's decision, December 2026 feel
+        // review, item 3: "See an example" when it showed one, 'example'; "What's next?" level 4 when it showed one,
+        // 'next-4'; the kind note "No example yet" is 'example-none' / 'next-4-none', not help), a picture card and its
+        // flip, the explore panel, a line the pictures wrote, sample work, a worked (Watch) or half-done (Finish)
+        // problem. The warm-up (three questions on other problems) is not help, nor "What's next?" levels 1 to 3. A line
+        // the checker flagged that the student fixed alone is not help, and neither is a reason picked in the "Why?" box
+        // of a one-word classification (extension 7) that does not fit before the one that does: the student finds the
+        // right reason alone.
+        help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
         // a hint 1 or picture card that opened by itself when a line was flagged: help only when true
         autoHelpCounts: false,
         // which skills a solved problem (and the step explained after it) counts for (the owner's decision, step K):
@@ -132,6 +136,13 @@
     // The values below are setting D of the step N report: of the settings A to E it meets the most bars
     // (scripts/quick-checkup-sim.js prints every setting's table; test/diagnostic.js checks the bars).
     // The minutes shown: maxQuestions × secondsEach + maxCards × secondsPerCard.
+    // `start` (the owner's decision 7, December 2026): where Start here goes when the skill the student missed (or rated
+    // "Not sure" / "New to me") is locked. rule 'near': the nearest skill under it on the map (the fewest prerequisite
+    // links) that is not done and is open, one no done skill sits over first, then (`sameBranch`) one in the branch of
+    // the skill missed; so a miss on an inequality starts on two-step equations, not on plotting points in Ground work,
+    // when two-step equations are open and not done. rule 'low' brings back the older rule (the lowest open skill on the
+    // route under it). What is asked and credited is the same either way (START=low node scripts/quick-checkup-sim.js
+    // prints the older rule's tables). The done screen names the skill a moved starting point leads to (`qc-why-under`).
     // region: the region check (a quiet offer in a region's header, or "Check this region" in the node panel): the same
     // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `spine` and `entry`
     // override quick.spine and quick.entry for a region check.
@@ -155,7 +166,8 @@
           functions: 'func-evaluate', number: 'num-mult-div-radicals', systems: 'sys-number-of-solutions', exponential: 'exp-graph', sequences: 'seq-geom-term',
           quadratics: 'quad-factor-solve', statistics: 'stat-five-number-iqr' },
         perBranch: { foundations: 2, 'linear-equations': 2, expressions: 1, 'linear-functions': 1, functions: 1 },
-        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3
+        maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3,
+        start: { rule: 'near', sameBranch: true }
       },
       // the Equations region check walks the equation-solving chain (distributing, then fractions and decimals), so those
       // skills are reachable from a check even though the quick start's Equations chain is the inequalities one

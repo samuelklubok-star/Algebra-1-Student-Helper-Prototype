@@ -534,6 +534,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--pen); }
 .for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
 .for-teachers .teacher-toggle input { flex: none; }
+/* the teacher word (a page with no ?teacher=1): a labeled box and its button, under the switches' place */
+.teacher-word { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-2); max-width: 28rem; }
+.teacher-word__label { font-weight: 700; color: var(--ink); }
+.teacher-word__row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.teacher-word__input { flex: 1 1 9rem; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-size: var(--step-0); }
+.teacher-word__msg { color: var(--ink); }
 /* touch screens: every tap target is at least 44 px (rule 6). The topic pills, the math keys under the sheet, the
    language button, the quiet sheet buttons, the footer's summaries, the teacher-view switch and the row's delete button
    were 23 to 42 px tall; a mouse keeps the smaller look. */

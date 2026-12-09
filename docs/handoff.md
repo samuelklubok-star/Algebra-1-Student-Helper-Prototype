@@ -43,7 +43,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 - **Apps (Claude Artifacts):**
   - **Presentation build, republished November 7, 2026 from `main` e841b87 (after PRs #49 and #50):** https://claude.ai/artifact/RiRuQSqBTRwnj1rTx6m75A. It has the skill tree world map, all 141 skills with practice, "My own problem", naming the skills and used-skill credit, and keeps the AI coach (the `sample` capability). Private: only the owner can open it until it is shared from its Share menu.
   - **Skill tree audit view, published November 7, 2026:** https://claude.ai/artifact/Vuvh2RvjWXUt7iQZJDDJVH (`dist/tree-explorer.html` from the same build): every skill open, with its problems, standards, audit flags and note boxes, for the teachers' audit of the tree. Private until shared.
-  - **Live app (anyone with the link can open it; shared with one teacher):** https://claude.ai/artifact/7GJXisDNG3FU33XXviSfCo. Republished November 7, 2026 from the same build (`main` e841b87), with the owner's one-time approval; it had run step 9b / engine 0.8.0 since October 22, 2026. The AI coach (`sample`) is kept.
+  - **Live app (anyone with the link can open it; shared with one teacher):** https://claude.ai/artifact/7GJXisDNG3FU33XXviSfCo. Republished December 9, 2026 (version 8) from the build of `owner-z-docs` (the feel review and the owner's decisions; merged into `main` the same day), at the owner's request; before that it ran the November 7 build (`main` e841b87). The AI coach (`sample`) is kept. The teacher view there needs the teacher word (decision 1).
 - **No-account version:** `dist/standalone.html`. It opens in any browser and uses built-in hints only, with no AI coach and no photo reading.
 - **Project rules:** `CLAUDE.md` in the repo (the full version, with every file of the layout) and `.github/copilot-instructions.md` (the version GitHub Copilot reads; it wins if they disagree). Planned work is in `docs/starter-issues.md`.
 
@@ -170,7 +170,7 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
 - **The friendly look (November 25, 2026; branch `step-t-friendly-look`, one pull request, not merged yet):** the whole student app gets a warmer look and voice for teens 15–18 who failed Algebra 1 before: warm tokens and five accent colors (`docs/design-system.md`), Nunito headings and a clear math face, three text sizes, every student screen restyled, small celebrations and soft sounds with a mute button, a Display panel (accent, light or dark, text size, sound; memory only) and warmer words in English and Spanish (`docs/look/strings-changed.md`). Screenshots before and after are in `docs/look/`. Its section is at the end of this file. Not republished.
 - **Optional check-up (November 25, 2026; branch `step-u-optional-checkup`, on #73, not merged yet):** the quick check-up is optional: "Start today's session" is the one filled way in for a new student on both tabs, and the check-up is an outlined "Check what I already know (optional)" button with "About 5 minutes. Skip it if you like." under it. Its section is at the end of this file. Not republished.
 - **The November review (November 18 and 19, 2026):** a full review of the app on `main` at cfbf2c5, written up in `docs/review-2026-11.md` (306 findings, each found by one reviewer and reproduced by a second: 245 to fix now, 52 for the owner to decide, 9 bigger ideas), followed by a round of fixes: 14 stacked draft pull requests, #58 to #71, to be merged in that order (the section at the end of this file lists them). Of the 245 fix-now items, 242 are fixed, 2 are set aside for a decision and 1 was already covered. Each pull request's description says what a student or teacher notices, the test numbers, what to check by hand, and any test whose expected result changed on purpose. Nothing was republished.
-- **Apps:** the links are at the top of this file. On November 7, 2026 the presentation build (`RiRuQ…`, private) was republished from `main` e841b87 (it was last republished October 28, after PR #35) and the skill tree audit view was published (`Vuvh2…`, private). Both rebuilt byte for byte from `main` (`npm run build`), and a scan of both pages found no keys or emails and no outside resources but the pinned math.js and Google Fonts. The public live app (`7GJX…`) was republished the same day from the same build, with the owner's one-time approval (it had run step 9b, engine 0.8.0, since October 22).
+- **Apps:** the links are at the top of this file. On December 9, 2026 the live app (`7GJX…`) was republished from the build with the feel review and the owner's decisions (the presentation build and the audit view were not). On November 7, 2026 the presentation build (`RiRuQ…`, private) was republished from `main` e841b87 (it was last republished October 28, after PR #35) and the skill tree audit view was published (`Vuvh2…`, private). Both rebuilt byte for byte from `main` (`npm run build`), and a scan of both pages found no keys or emails and no outside resources but the pinned math.js and Google Fonts. The public live app (`7GJX…`) was republished the same day from the same build, with the owner's one-time approval (it had run step 9b, engine 0.8.0, since October 22).
 - **Check-up:** the quick check-up is the default (November 11, merged as PR #52); the full one stays in the tutor view. Not republished yet.
 - **Six improvements (November 12 and 13):** the owner's prompt for six improvements is built as four pull requests. **Part 1** ("Find the mistake", "Read aloud", math words you can tap, the short teacher card and a size budget for the page) is **merged** into `main` as PR #54. **Part 2** (one start button on each tab, "Today's session", the "Quick review" of skills finished before, and the exit question's line on the teacher card) was PR #55: it was merged into Part 1's branch, not into `main`, so it reached `main` with Part 3's pull request. **Part 3** ("Regents practice", branch `step-q-regents`) is **merged** into `main` as PR #56, which carried Part 2. **Part 4** (a smaller page, screen readers and the AI coach quality check, branch `step-r-quality`) is **merged** into `main` as PR #57; nothing from the six improvements is open. Each part has its own section near the end of this file. Nothing from them is republished: the apps above still run the November 7 build.
 - **Before a classroom uses Today's session:** its numbers (4 practice problems, 2 review questions, one mixed problem) are first guesses that no class has tried. The Quick review shows only after a save code from an earlier day is loaded, because nothing is stored between visits.
@@ -2626,14 +2626,53 @@ slope triangle), 4.1 (the planted sample is not folded: decision 5), 4.2 (the vi
 closing screen), 4.4 (the AI coach's prompt is unchanged) and 4.15 ("Encuentra el desliz" waits for a teacher). The
 "Needs the owner's decision" list is untouched.
 
-**Before merging:** six screen-reader snapshots differ on purpose and were not re-recorded (`2-hint-2.yml`,
-`1-sheet-flagged-line.yml`, `6-session-practice.yml`, `4-check-up-question.yml`, `3-region-equations.yml`,
-`5-find-the-mistake-choices.yml`): re-record them with `ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js` on the top of the
-stack, read the changes and say so in the commit. Run the full `npm run check` on the top of the stack; each branch was
-tested alone, and a few full browser runs (4.4, 4.9) were cut off by a timeout rather than a failure.
+**Merged** into `main` on December 9, 2026 as PR #106 (merge commit a58d967), which carried the review (#76) and all
+29 proposal branches (#77 to #105, closed with a note). The six screen-reader snapshots that change on purpose
+(`2-hint-2.yml`, `1-sheet-flagged-line.yml`, `6-session-practice.yml`, `4-check-up-question.yml`,
+`3-region-equations.yml`, `5-find-the-mistake-choices.yml`) were re-recorded while the stack was assembled, each in its
+own branch. The full `npm run check` passed on the top of the stack before the merge.
 
 **By hand:** each proposal's skeptic report lists what to look at on a real phone. The ones most worth a look: the
 parabola sketch with no ticks (2.1), the tall grids now that a square is at least 24 px (2.3), the fraction strips and
 percent bar (2.5, a teacher should confirm they give nothing away), the folded Practice tab (4.1), the "For teachers"
 box (folded, not locked: any student can still open it, 4.5), the tree's "My rocket and tools" fold (4.9), and the 15
 plain "Find the mistake" choice labels in both languages (4.14).
+
+## The owner's decisions on the feel review, built (December 9, 2026; branches `owner-1-teacher-link` to `owner-z-docs`)
+
+The review's "Needs the owner's decision" list had 12 items. The owner asked for the recommended choice on each one;
+six were built and six were left as they are, on purpose. `docs/review-2026-12-feel.md` says what was decided for each
+item and why. Each built decision has its own branch and browser section (`E2E_ONLY=dec-<n>`):
+
+- **1, the teacher's link** (`owner-1-teacher-link`): the teacher view (it shows answers) is in the page only with
+  `?teacher=1` in the address, or after the teacher word is typed under "For teachers" (`teachers.word` in
+  `src/look-config.js`, today "lighthouse"; for that visit only). A stored toggle is not read without one of them. It
+  keeps students from finding the answers by accident; it is not a password (the word is in the page's code). The
+  Claude Artifact's address probably can't carry `?teacher=1`, which is why the word exists; whether it does is a
+  check for a person. `README.md`, `docs/for-teachers.md` and the dashboard's footer tell teachers how.
+- **3, an example on the problem is help** (`owner-3-examples-help`): "See an example" and "What's next?" level 4,
+  when they show an example, count as help, as the hint ladder's example already did. The warm-up does not.
+- **6, "Save my progress"** (`owner-6-save-progress`): the closing screen of "Today's session" shows the save code
+  behind one button, with a line on how to use it; the box stays on the Skill tree tab.
+- **7, the check-up's starting point** (`owner-7-checkup-start`): after a miss, the start is the nearest open skill
+  under what was missed (its own branch first), not the lowest one on its route, and the done screen says which skill
+  it leads to. In the reported case (inequalities missed) the start is two-step equations, not plotting points. The
+  simulation's bars all hold; its tables now print how often the start is in the branch of the first miss.
+- **9 and 10, plots that would give the answer wait** (`owner-9-plots-wait`): a scatter plot on an r or association
+  problem and a dot plot on a median, quartile, range or mode problem wait until the work checks out, as a box plot
+  already did (`visuals.dataWaits` in `src/pictures-config.js`). Mode and count waiting, and no picture before the
+  answer on r problems, were the builder's calls; a teacher may want to look.
+
+Not built, on purpose: 2 (one help button), 4 ("Explain one step" behind "Bonus"), 5 (no planted sample), 8 (a story
+bar), 11 (exponent chips), 12 ("Show your teacher" only at the end).
+
+**Tests:** each branch passed its own sections on the stack, and the full `npm run check` passed on `owner-z-docs`
+before the merge. GitHub's CI could not run on these branches or on `main` at the time: GitHub refused to start the
+job because of the account's billing ("recent account payments have failed or your spending limit needs to be
+increased"), which only the owner can fix under Settings, Billing & plans.
+
+**By hand:** the teacher word inside the live Claude Artifact (does the box show, does the word turn the view on, and
+can `?teacher=1` reach the page there at all); the "Save my progress" line read by a screen reader; the done screen's
+new sentence in Spanish ("La necesitas para «…», así que empiezas aquí."); a median and an r problem, to see the
+waiting line.
+

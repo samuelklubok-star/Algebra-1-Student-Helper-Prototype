@@ -320,7 +320,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   anyway?" (Yes / Skip). Credit in quick mode: the skill asked; the level below only after a second right answer
   confirms it (higher in the chain, a gate question or a probe). A gate question (no card) asks about the prerequisite
   that keeps a Start here skill locked, unless a Start here from an earlier region sits under it. `result()` gives what
-  to mark done and `startHere` (never locked, lowest first). At most 6 questions and 10 cards; region checks
+  to mark done and `startHere` (never locked; a locked skill missed or rated moves to the nearest open skill under it
+  that is not done: not under a done skill first, then its own branch, then fewest links, `diagnostic.quick.start`
+  `{ rule: 'near', sameBranch: true }`, `'low'` the older lowest-on-the-route rule, the owner's decision 7 of December
+  2026; the list lowest first; the done screen's `#qc-why` names the skill a moved start leads to, `qc-why-under`). At most 6 questions and 10 cards; region checks
   (`diagnostic.region`) run the same rules on one region's chain. `src/app.js` (`renderQuick`, `qc…`) shows the cards in
   `#tree-diag`, the shared line "Thanks. On to the next one." (`qc-end`, feel review 1.4) at every region's end, the done screen ("Your
   starting point: {skill}", then one sentence on why, `#qc-why` over "Start today's session" since the six improvements' Part 2, "Show your teacher" before
@@ -448,8 +451,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   `LOOK.display`, memory only, never stored or sent. Tested by `test/look-pieces.js` and `test/e2e.js` (`look-display`). The page's
   celebrations (`celebrateSolve`, `celebrateSkills`: a solve's kind line `cele-alone` / `cele-help` / `cele-given` and the
   finished line's sparkle, once per finished work; a finished skill's "You finished …!" with the burst and the rocket's
-  new part, once per skill per visit; the help notion is `solveHelp()`, the tree's own; a clean solve after a worked example on screen says `cele-example`,
-  feel review 1.3) and the tutor view's "Sounds off for everyone on this device" switch (memory only) are in `src/app.js`. UMD, plain ES5.
+  new part, once per skill per visit; the help notion is `solveHelp()`, the tree's own; a clean solve after a warm-up answer on screen says `cele-example`,
+  feel review 1.3; an example from "See an example" or "What's next?" level 4 is help since owner decision 3) and the tutor view's "Sounds off for everyone on this device" switch (memory only) are in `src/app.js`. UMD, plain ES5.
   Tested by `test/look-pieces.js` and `test/e2e.js` (`E2E_ONLY=look-celebrate`, Web Audio replaced by a recorder).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
@@ -977,8 +980,11 @@ this one describes the layout at more length, file by file. If they disagree, th
   (extension 13: a list or (x, y) pairs; mean, median, mode, range, quartiles by the TI-84 rule, IQR, the five-number
   summary, sample or population standard deviation, r and the association; `StepCheck.dataStats`, `dataPhrase`; its
   numbers are the `data` section of `src/steps-config.js`, which the engine reads through a lazy getter; the plots are
-  `StepCheckVisuals.dataScene`: a box plot or histogram that would show the asked value waits until the work checks
-  out, a scatter plot never shows a fit line or r), `interpret` (extension 9: a meaning question with 3 or 4 written
+  `StepCheckVisuals.dataScene`: a plot that would show the asked value waits until the work checks out (`visuals.dataWaits`
+  in `src/pictures-config.js`, owner decisions 9 and 10: a dot plot waits for the median, quartiles, IQR, min, max, range,
+  mode and a count and shows at once for the mean and standard deviation; a scatter plot and the coach box's table and
+  grid of points wait for r and the association; `V.scene` refuses `dataPlot` / `tableGraph` with reason `waits` unless
+  `opts.done` or `opts.example`; a waiting plot shows one `dp-wait-<plot>` line), a scatter plot never shows a fit line or r), `interpret` (extension 9: a meaning question with 3 or 4 written
   choices; the problem text carries its key in markup the page never shows; after the right pick the student writes
   the meaning in their own words, kept on the page only, never graded or sent; done rule `progress.interpret`) and
   `graph` (extension 6: plot, line, number line, inequality, crossing, curve, read, compare, choose and move problems;
@@ -1027,7 +1033,7 @@ this one describes the layout at more length, file by file. If they disagree, th
     "+ …" line (`.te-skill__left`, "Still to do: …" in its label) and `TE.startedOn(view)` (any work this visit) choosing
     `tree-note-locked-started` in a locked skill's drawer. Kinder help lines (`strip-help`, `us-show-note`, the explain
     line names the skill, `game-quest-session` "Your session keeps going" mid-session only). `cele-example`: a clean solve
-    after a worked example was on screen (`A.lookedExample` on the attempt, memory only, never read by `src/progress.js`;
+    after a warm-up answer was on screen (`A.lookedExample` on the attempt, set only by the warm-up since owner decision 3, memory only, never read by `src/progress.js`;
     same XP kind and style). The check-up's `qc-end` "Thanks. On to the next one.", `qc-turn-again` "One more like this"
     and the done screen's `#qc-why` (`qc-why-answers` / `qc-why-path`, described-by on `#qc-go`). `src/game.js`
     `readyView(weights, isDone, opts)` → `{ bar, n, from, percent }`: "Regents ready" is a count of done Regents-weighted
@@ -1122,6 +1128,31 @@ this one describes the layout at more length, file by file. If they disagree, th
   - Snapshots the stack changes on purpose and the owner re-records (`ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js`):
     `2-hint-2.yml` (4.3), `1-sheet-flagged-line.yml` and `6-session-practice.yml` (4.7), `4-check-up-question.yml` (4.8),
     `3-region-equations.yml` (4.9, 4.11) and `5-find-the-mistake-choices.yml` (4.14).
+- The owner's decisions on the December 2026 feel review (its "Needs the owner's decision" list, all 12 decided; stacked
+  branches `owner-1-teacher-link`, `owner-3-examples-help`, `owner-9-plots-wait`, `owner-6-save-progress`,
+  `owner-7-checkup-start`, `owner-z-docs`). Built:
+  - 1, the teacher's link: the teacher view's switch is in the page only with `?teacher=1` in the address (read once from
+    `location.search` as `TEACHER_LINK`, never the hash), or after the teacher word is typed in the "Teacher word" box of
+    "For teachers" (`teachers.word` in `src/look-config.js`, for that visit only; any other word gives the `tw-no` line;
+    `tw-` keys). Until then `teacherInit()` keeps `#teacher-toggle-row` out of the page, the view stays off and a stored
+    `stepcheck-teacher` is not read; the box is gone with the link. What is typed is never stored or sent. It keeps
+    students from finding the answers by accident; it is not a password. Teacher notes and Map review show no answers and
+    stay as they were. `test/e2e.js`'s `newPage` and `serverPage` add `teacher=1` by default (`teacher: false` opts out);
+    `scripts/coach-eval.js` opens `/?lang=xx&teacher=1`. `E2E_ONLY=dec-1`.
+  - 3, a worked example on the problem is help: `progress.done.help` (and `clicked.helpKinds`) also hold `example` ("See an
+    example" when it showed one) and `next-4` ("What's next?" level 4 when it showed one), named apart from `hint-3` so the
+    card's deepest hint rung stays true; `example-none`, `next-4-none`, levels 1 to 3 and the warm-up are not help.
+    `E2E_ONLY=dec-3`.
+  - 6, "Save my progress": the closing screen of "Today's session" has one outlined `#ss-save` (`ss-save-btn`) that shows
+    the save code in its place (`#ss-code-line`, `ss-close-code`, focused; then `saveCodeRow(code, ids, done)`, the same
+    code-and-Copy row as the tree's box, from `saveCode()`; `SSN.saveShown`, memory only). The box stays on the tree tab.
+    `E2E_ONLY=dec-6`.
+  - 7, the check-up's starting point moves to the nearest open skill under a miss (under `src/diagnostic.js` above).
+    `test/quick-sim.js` and `scripts/quick-checkup-sim.js` print `missBranch` and `plotFromIneq`; `START=low` prints the
+    older rule. `E2E_ONLY=dec-7`.
+  - 9 and 10, data plots that would show the answer wait (under Part 4 above). `E2E_ONLY=dec-9`.
+  Not built, on purpose: 2 (one help button), 4 ("Bonus" fold), 5 (no planted sample), 8 (a story bar), 11 (exponent chips),
+  12 ("Show your teacher" only at the end); `docs/review-2026-12-feel.md` says why for each.
 - `.github/` – Copilot instructions, Copilot setup steps, CI.
 
 ## Conventions
@@ -1164,7 +1195,8 @@ npm run test:e2e                               # build + browser tests only (abo
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
                      # explorer, find, gloss, handoff, own, quick, regents, review, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
-                     # to feel-3-4, feel-4-1 to feel-4-15 (the E2E_ONLY === lines near the end of test/e2e.js are the list)
+                     # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
+                     # test/e2e.js are the list)
 E2E_ONLY=aria node test/e2e.js                 # the screen-reader snapshots alone (test/aria/)
 ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js   # re-record them after a change made on purpose; say so in the commit
 node scripts/size-report.js                    # what dist/standalone.html is made of, raw and gzipped

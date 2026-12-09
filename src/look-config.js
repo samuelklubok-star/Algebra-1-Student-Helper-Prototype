@@ -53,6 +53,13 @@
     // four ways to practice that are not a kind of problem (My own problem, Find the mistake, Which move comes first?,
     // Like terms practice) sit in a second <details>, "Other ways to practice", open while one of them is the topic.
     // `fold: false` brings back the open panel with one row of pills. Nothing is stored: open or closed lasts the visit.
-    practice: { fold: true }
+    practice: { fold: true },
+    // The teacher view (it shows answers) is offered only with the teacher's link, ?teacher=1 in the page's address
+    // (December 2026, the owner's decision). A page whose address can't carry it (a Claude Artifact inside claude.ai)
+    // has a "Teacher word" box in the footer's "For teachers" box instead: typing this word (any capitals, spaces
+    // around it ignored) shows the teacher view's switch for this visit, as the link does. It keeps students from
+    // finding the answers by accident; it is not a password (it is in the page for anyone who reads its code). What is
+    // typed is never stored or sent. word: '' takes the box away (then only the link works).
+    teachers: { word: 'lighthouse' }
   };
 }));

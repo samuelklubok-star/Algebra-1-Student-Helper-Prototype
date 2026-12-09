@@ -545,6 +545,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .teacher-toggle input { width: 1.25rem; height: 1.25rem; accent-color: var(--pen); }
 .for-teachers .teacher-toggle, .for-teachers .teacher-link { display: flex; margin-top: var(--space-1); }
 .for-teachers .teacher-toggle input { flex: none; }
+/* the teacher word (a page with no ?teacher=1): a labeled box and its button, under the switches' place */
+.teacher-word { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-2); max-width: 28rem; }
+.teacher-word__label { font-weight: 700; color: var(--ink); }
+.teacher-word__row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.teacher-word__input { flex: 1 1 9rem; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-size: var(--step-0); }
+.teacher-word__msg { color: var(--ink); }
 /* touch screens: every tap target is at least 44 px (rule 6). The topic pills, the math keys under the sheet, the
    language button, the quiet sheet buttons, the footer's summaries, the teacher-view switch and the row's delete button
    were 23 to 42 px tall; a mouse keeps the smaller look. */
@@ -15312,6 +15318,8 @@ html { scrollbar-gutter: stable; }
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
     'how-3a': 'This is a prototype.', 'how-3b': 'It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.',
     'teacher-toggle': 'Teacher view (shows answers)',
+    // the teacher word (for a page whose address can't carry ?teacher=1, like a Claude Artifact): in "For teachers"
+    'tw-label': 'Teacher word', 'tw-go': 'Turn on teacher view', 'tw-no': 'That word doesn’t turn it on.',
     'ft-summary': 'For teachers',
     'how-ai-off': 'The AI coach is off right now, so the hints come from the checker’s own list.',
     'tree-tutor-toggle': 'Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)',
@@ -15447,6 +15455,7 @@ html { scrollbar-gutter: stable; }
     'qc-start-here': 'Your starting point: {skill}',
     'qc-why-answers': 'We picked it from your answers today, so it fits where you are now.',
     'qc-why-path': 'It is the next skill on your path.',
+    'qc-why-under': 'You need it for “{skill}”, so you start here.',
     'qc-others': 'Other starting points',
     'qc-tag': 'Your starting point', 'qc-tag-aria': 'A good place to start.',
     'qc-node-checked': 'Checked once in the check-up.',
@@ -16478,7 +16487,10 @@ html { scrollbar-gutter: stable; }
     'ss-close-notyet': 'Today’s last problem is a good place to start next time.',
     'ss-close-unsure': 'You weren’t sure, and you still solved it on your own.',
     'ss-close-btn': 'Done for today',
-    'ss-close-code': 'Here is your save code. Next time, type it on the Skill tree tab to pick up where you left off.',
+    // the owner's "Save my progress" (December 2026): the closing screen's button, then the line over the code it shows
+    // (the tree box's own words where they fit: "Write this code down", "Next time, type it")
+    'ss-save-btn': 'Save my progress',
+    'ss-close-code': 'Write this code down or copy it. Next time, type it on the Skill tree tab to get your progress back.',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
     'vz-contrast': 'A balance scale, before and after.',
@@ -16845,6 +16857,7 @@ html { scrollbar-gutter: stable; }
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
     'how-3a': 'Esto es un prototipo.', 'how-3b': 'Trabaja con ecuaciones y desigualdades de una variable, simplificar y factorizar, cuadráticas, sistemas de dos ecuaciones y problemas verbales. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
     'teacher-toggle': 'Vista del maestro (muestra las respuestas)',
+    'tw-label': 'Palabra del maestro', 'tw-go': 'Activar la vista del maestro', 'tw-no': 'Esa palabra no la activa.',
     'ft-summary': 'Para maestros',
     'how-ai-off': 'El tutor de IA está apagado ahora, así que las pistas vienen de la lista propia del revisor.',
     'tree-tutor-toggle': 'Notas para el maestro: lo que falta, la ayuda que necesitó cada habilidad y abrir una habilidad para esta visita (solo en inglés)',
@@ -16970,6 +16983,7 @@ html { scrollbar-gutter: stable; }
     'qc-start-here': 'Tu punto de partida: {skill}',
     'qc-why-answers': 'La elegimos con tus respuestas de hoy, así que es un buen lugar para ti ahora.',
     'qc-why-path': 'Es la siguiente habilidad de tu camino.',
+    'qc-why-under': 'La necesitas para «{skill}», así que empiezas aquí.',
     'qc-others': 'Otros puntos de partida',
     'qc-tag': 'Tu punto de partida', 'qc-tag-aria': 'Un buen lugar para empezar.',
     'qc-node-checked': 'Vista una vez en el chequeo rápido.',
@@ -18091,7 +18105,8 @@ html { scrollbar-gutter: stable; }
     'ss-close-notyet': 'El último problema de hoy es un buen lugar para empezar la próxima vez.',
     'ss-close-unsure': 'No tenías mucha confianza, y aun así lo resolviste por tu cuenta.',
     'ss-close-btn': 'Terminar por hoy',
-    'ss-close-code': 'Aquí está tu código para guardar. La próxima vez, escríbelo en la pestaña Árbol de habilidades para seguir donde lo dejaste.',
+    'ss-save-btn': 'Guardar mi progreso',
+    'ss-close-code': 'Anota este código o cópialo. La próxima vez, escríbelo en la pestaña Árbol de habilidades para recuperar tu progreso.',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
@@ -18496,6 +18511,11 @@ html { scrollbar-gutter: stable; }
       'done-data': 'Your answer checks out, and every line matches the data.',
       'dp-later-box': 'The box plot shows up here once your answer checks out. For now, here is a dot plot of the data.',
       'dp-later-histogram': 'The histogram shows up here once your answer checks out. For now, here is a dot plot of the data.',
+      // a plot that would show the value asked and has nothing to stand in for it (the December 2026 review, items 9 and 10)
+      'dp-wait-dot': 'The dot plot shows up here once your answer checks out.',
+      'dp-wait-histogram': 'The histogram shows up here once your answer checks out.',
+      'dp-wait-box': 'The box plot shows up here once your answer checks out.',
+      'dp-wait-scatter': 'The scatter plot shows up here once your answer checks out.',
       'vz-cap-dot': 'Dot plot of the data', 'vz-cap-histogram': 'Histogram of the data', 'vz-cap-box': 'Box plot of the data', 'vz-cap-scatter': 'Scatter plot of the points',
       'vz-hist': 'A histogram of {n} values in {k} intervals.', 'vz-hist-bar': 'From {a} to {b}: {c} values.',
       'vz-box': 'A box plot: the whiskers reach the smallest and largest values, and the box goes from Q1 to Q3 with a line at the median.',
@@ -18517,6 +18537,10 @@ html { scrollbar-gutter: stable; }
       'done-data': 'Tu respuesta está bien, y cada línea coincide con los datos.',
       'dp-later-box': 'El diagrama de caja aparece aquí cuando tu respuesta esté bien. Por ahora, aquí tienes un diagrama de puntos de los datos.',
       'dp-later-histogram': 'El histograma aparece aquí cuando tu respuesta esté bien. Por ahora, aquí tienes un diagrama de puntos de los datos.',
+      'dp-wait-dot': 'El diagrama de puntos aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-histogram': 'El histograma aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-box': 'El diagrama de caja aparece aquí cuando tu respuesta esté bien.',
+      'dp-wait-scatter': 'El diagrama de dispersión aparece aquí cuando tu respuesta esté bien.',
       'vz-cap-dot': 'Diagrama de puntos de los datos', 'vz-cap-histogram': 'Histograma de los datos', 'vz-cap-box': 'Diagrama de caja de los datos', 'vz-cap-scatter': 'Diagrama de dispersión de los puntos',
       'vz-hist': 'Un histograma de {n} valores en {k} intervalos.', 'vz-hist-bar': 'De {a} a {b}: {c} valores.',
       'vz-box': 'Un diagrama de caja: los bigotes llegan al valor más pequeño y al más grande, y la caja va de Q1 a Q3 con una línea en la mediana.',
@@ -19025,6 +19049,21 @@ html { scrollbar-gutter: stable; }
       // intervals, its plot height and most count ticks; the box plot's box height and most ticks; the scatter plot's
       // most points, its plot height and most ticks per axis
       dataPlots: { maxValues: 40, histogram: { maxBins: 10, height: 120, maxTicks: 6 }, box: { height: 34, maxTicks: 12 }, scatter: { maxPoints: 30, height: 170, maxTicks: 8 } },
+      // a picture of a data problem's own data that would show the value asked waits until the math engine finds the
+      // work complete (rule 2; the owner's decision on the December 2026 review's items 9 and 10). By plot, the asks
+      // (StepCheck's P.data.asks) it would show: a dot plot lays the data out in order, so the middle dot, the ends, the
+      // quartiles, the tallest stack and the dots past a number can be read off it (the mean and the standard deviation
+      // still have to be worked out, so it shows for those); a histogram's bars are the counts; a box plot's box and
+      // whiskers are the five numbers; a scatter plot's points lean the way r and the association go. The dot plot
+      // pictures of "What's next?" and the coach box (dataPlot) follow `dot`, the table and grid of points (tableGraph)
+      // follow `scatter`. A plot that waits says so under the problem (dp-wait- keys); a box plot or histogram that waits
+      // gets the dot plot in its place only when the dot plot itself shows for that ask.
+      dataWaits: {
+        dot: ['median', 'q1', 'q3', 'iqr', 'min', 'max', 'range', 'mode', 'count'],
+        histogram: ['count'],
+        box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'],
+        scatter: ['r', 'association']
+      },
       // Algebra 1 plan, item 1: the pictures for a named slip instead of its home skill's (src/app.js vzAttach), by
       // mistake id; [] means no picture. inverse-inside-side (a term taken away inside one side): its home skill
       // lin-combine-first maps to the balance, whose "both pans" caption would push the very confusion, and termGroups
@@ -19093,8 +19132,10 @@ html { scrollbar-gutter: stable; }
       varied: { distinctShapes: 2, mustInclude: [] },
       // what counts as help (a problem with any of them is "finished with help"): the hints (built-in or AI), a picture
       // card and its flip, the explore panel opened, a line the pictures wrote, sample work loaded, a Watch or Finish
-      // problem. 'flagged' (a line the engine flagged that the student fixed alone) is not in the list: allowed.
-      helpKinds: ['hint-1', 'hint-2', 'hint-3', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+      // problem, and a worked example seen on the problem through "See an example" ('example') or "What's next?" level 4
+      // ('next-4'), as on the tree (progress.done.help in src/tree-config.js). 'flagged' (a line the engine flagged that
+      // the student fixed alone) is not in the list: allowed.
+      helpKinds: ['hint-1', 'hint-2', 'hint-3', 'example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
       sameProblemAfterHelp: 'not',   // a problem seen worked or done with help this visit doesn't count when done again
       // the why question after the first finish without help (when the visit has none that counts yet): at most
       // maxAsks times per visit, with a Skip button, tries tries
