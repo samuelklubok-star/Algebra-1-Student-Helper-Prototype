@@ -12619,11 +12619,13 @@ async function lookCelebrateChecks(browser) {
 }
 
 // ------------------------------------------------ Review, December 2026, proposal 1.3: honest celebration words
-// A solve with no help the done rule counts, after a worked example was on screen ("See an example", "What's next?"
-// level 4, or a warm-up answer shown), says "You did every step yourself, with a look at an example." in place of "You
-// did every step on your own." Words only: the solve still counts as on her own (the XP line, the tree), a solve with no
-// example keeps the old words, a solve with a hint keeps "with some help". Keyboard only, Spanish at 320 px, nothing
-// stored or sent. E2E_ONLY=feel-1-3 runs these checks alone.
+// A solve with no help the done rule counts, after a warm-up answer was on screen, says "You did every step yourself,
+// with a look at an example." in place of "You did every step on your own." Words only: the solve still counts as on her
+// own (the XP line, the tree), a solve with no example keeps the old words, a solve with a hint keeps "with some help".
+// Since the owner's decision (December 2026 feel review, "Needs the owner's decision" item 3; E2E_ONLY=dec-3) a worked
+// example that "See an example" or "What's next?" level 4 shows on the problem is help: the solve after one says "with
+// some help" (it said "with a look at an example" before). Keyboard only, Spanish at 320 px, nothing stored or sent.
+// E2E_ONLY=feel-1-3 runs these checks alone.
 async function feel13Checks(browser) {
   const STR = require('../src/strings.js'), PDATA = require('../src/problems.js');
   const sol = (id) => PDATA.problems.find((q) => q.id === id).solution;
@@ -12636,6 +12638,7 @@ async function feel13Checks(browser) {
     return c ? { kind: c.dataset.cele, cls: c.className, words: c.querySelector('.cele__words').textContent, live: !!c.closest('[aria-live]') } : null;
   });
   const xpAlone = (lang) => STR[lang]['game-xp-alone'].split('{n}')[0];
+  const xpHelp = (lang) => STR[lang]['game-xp-help'].split('{n}')[0];
 
   // ---- A. English, keyboard only: "See an example", then the solve
   {
@@ -12650,9 +12653,9 @@ async function feel13Checks(browser) {
     await page.keyboard.press('Enter');
     await page.waitForSelector('#feedback-body .verdict');
     let c = await cele(page);
-    ok('feel-1-3: after "See an example" (by keyboard), a solve with no hint says "' + STR.en['cele-example'] + '"', !!c && c.kind === 'example' && c.words === STR.en['cele-example'] && c.live, JSON.stringify(c));
-    ok('feel-1-3: it is still a solve on her own: the full celebration style and the "solved on your own" XP line (the done rule is unchanged)',
-      !!c && /cele--solve/.test(c.cls) && !/cele--soft/.test(c.cls) && (await text(page, '#feedback-body')).includes(xpAlone('en')), JSON.stringify(c));
+    ok('feel-1-3 (dec-3): after "See an example" (by keyboard), a solve with no hint says "' + STR.en['cele-help'] + '" (a worked example on the problem is help)', !!c && c.kind === 'help' && c.words === STR.en['cele-help'] && c.live, JSON.stringify(c));
+    ok('feel-1-3 (dec-3): it is a solve with help: the soft celebration style and the "solved with help" XP line',
+      !!c && /cele--soft/.test(c.cls) && (await text(page, '#feedback-body')).includes(xpHelp('en')), JSON.stringify(c));
     ok('feel-1-3: the words never claim "on your own" after an example', !!c && !/on your own/.test(c.words), c && c.words);
 
     // no example: the old words
@@ -12669,7 +12672,7 @@ async function feel13Checks(browser) {
     await fillLines(page, sol('lin-3'));
     await page.click('#btn-check');
     c = await cele(page);
-    ok('feel-1-3: after "What\'s next?" level 4 showed a worked example, the solve says "with a look at an example"', !!l4 && !!c && c.kind === 'example' && c.words === STR.en['cele-example'], JSON.stringify(c));
+    ok('feel-1-3 (dec-3): after "What\'s next?" level 4 showed a worked example, the solve says "with some help"', !!l4 && !!c && c.kind === 'help' && c.words === STR.en['cele-help'], JSON.stringify(c));
 
     // an example and a hint: help wins ("with some help"), as before
     await open(page, 'lin-4');
@@ -12698,7 +12701,7 @@ async function feel13Checks(browser) {
     await fillLines(page, sol('lin-8'));
     await page.click('#btn-check');
     const c = await cele(page);
-    ok('feel-1-3: after the warm-up showed its answers, a solve with no hint says "with a look at an example"', shown.length === 3 && !!c && c.kind === 'example' && c.words === STR.en['cele-example'], JSON.stringify({ c, shown }));
+    ok('feel-1-3: after the warm-up showed its answers, a solve with no hint says "with a look at an example" (the warm-up is not help: the "solved on your own" XP line)', shown.length === 3 && !!c && c.kind === 'example' && c.words === STR.en['cele-example'] && (await text(page, '#feedback-body')).includes(xpAlone('en')), JSON.stringify({ c, shown }));
     ok('feel-1-3 (warm-up): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
@@ -12716,10 +12719,132 @@ async function feel13Checks(browser) {
     await page.keyboard.press('Enter');
     await page.waitForSelector('#feedback-body .verdict');
     const c = await cele(page);
-    ok('feel-1-3, Spanish: "' + STR.es['cele-example'] + '"', !!c && c.kind === 'example' && c.words === STR.es['cele-example'] && (await text(page, '#feedback-body')).includes(xpAlone('es')), JSON.stringify(c));
+    ok('feel-1-3 (dec-3), Spanish: after "' + STR.es['exm-btn'] + '", "' + STR.es['cele-help'] + '"', !!c && c.kind === 'help' && c.words === STR.es['cele-help'] && (await text(page, '#feedback-body')).includes(xpHelp('es')), JSON.stringify(c));
     const side = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: window.innerWidth }));
     ok('feel-1-3, Spanish, 320 px: no sideways page scroll', side.sw <= side.w, JSON.stringify(side));
     ok('feel-1-3 (Spanish): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+}
+
+// ------------------------------------------------ dec-3. The owner's decision (December 2026 feel review, "Needs the
+// owner's decision" item 3): a worked example seen on the problem counts as help, whichever button showed it. "See an
+// example" (help kind 'example') and "What's next?" level 4 (kind 'next-4') with an example on screen are help, like the
+// hint ladder's example (hint-3): the solve after one is "solved with help" (the soft kind line, the solvedWithHelp XP,
+// the strip's help line, the teacher card's "With help"), and it does not count toward done. The kind note "No example
+// yet" ('example-none' / 'next-4-none'), "What's next?" levels 1 to 3 and the warm-up stay not help. Keyboard only, the
+// teacher card, Spanish, nothing stored or sent. E2E_ONLY=dec-3 runs these checks alone.
+async function dec3Checks(browser) {
+  const STR = require('../src/strings.js'), PDATA = require('../src/problems.js'), TC = require('../src/tree-config.js');
+  const XP = TC.game.xp;
+  const sol = (id) => PDATA.problems.find((q) => q.id === id).solution;
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const open = async (page, id) => { const p = PDATA.problems.find((q) => q.id === id); await page.click('#tab-' + p.topic); await page.click('.problem-btn[data-id="' + id + '"]'); };
+  const fillLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  const keyPress = async (page, sel) => { await page.focus(sel); await page.keyboard.press('Enter'); };
+  const cele = (page) => page.evaluate(() => {
+    const c = document.querySelector('#feedback-body .verdict .cele');
+    return c ? { kind: c.dataset.cele, words: c.querySelector('.cele__words').textContent } : null;
+  });
+  const xp = (lang, kind, n) => STR[lang][kind].replace('{n}', String(n)).split('. ')[0];
+  const stripHelp = (lang) => STR[lang]['strip-help'].split('{skill}')[1].split(/[,.]/)[0];   // ": solved with help"
+  const card = async (page) => { await page.click('#ho-show'); await page.waitForSelector('#ho-card'); const t = await text(page, '#ho-card'); await page.click('#ho-show'); return t; };
+  const solveBy = async (page, id) => { await fillLines(page, sol(id)); await keyPress(page, '#btn-check'); await page.waitForSelector('#feedback-body .verdict .cele'); };
+
+  // ---- A. English, keyboard only: "See an example", "What's next?" to level 4, levels 1 to 3 only
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await open(page, 'lin-2');
+    await keyPress(page, '#btn-example');
+    await page.waitForSelector('[data-fk="exm-top"]');
+    const note = await text(page, '[data-fk="exm-top"]');
+    await solveBy(page, 'lin-2');
+    let c = await cele(page), body = await text(page, '#feedback-body'), strip = await text(page, '#tree-strip');
+    ok('dec-3: "See an example" (keyboard) showed a worked example, then the solve says "' + STR.en['cele-help'] + '"', !note.includes(STR.en['exm-none']) && !!c && c.kind === 'help' && c.words === STR.en['cele-help'], JSON.stringify({ c, note }));
+    ok('dec-3: … with the solvedWithHelp XP line (+' + XP.solvedWithHelp + ')', body.includes(xp('en', 'game-xp-help', XP.solvedWithHelp)) && !body.includes(STR.en['game-xp-alone'].split('{n}')[0]), body.slice(0, 300));
+    ok('dec-3: … and the strip says it was solved with help (it does not count toward done)', strip.includes(stripHelp('en')), strip);
+    let t = await card(page);
+    ok('dec-3: the teacher card says "Finished alone: 0. With help: 1."', t.includes('Finished alone: 0. With help: 1.'), t.slice(0, 300));
+
+    await open(page, 'lin-3');
+    for (let k = 0; k < 4; k++) await keyPress(page, '#btn-next');
+    const l4 = !!(await page.$('[data-fk="nx-level-4"] .example'));
+    await solveBy(page, 'lin-3');
+    c = await cele(page); body = await text(page, '#feedback-body');
+    ok('dec-3: "What\'s next?" level 4 (keyboard) showed its example, then the solve says "' + STR.en['cele-help'] + '", +' + XP.solvedWithHelp + ' XP', l4 && !!c && c.kind === 'help' && body.includes(xp('en', 'game-xp-help', XP.solvedWithHelp)), JSON.stringify(c));
+    t = await card(page);
+    ok('dec-3: the teacher card says "Finished alone: 0. With help: 2."', t.includes('Finished alone: 0. With help: 2.'), t.slice(0, 300));
+
+    await open(page, 'lin-8');
+    for (let k = 0; k < 3; k++) await keyPress(page, '#btn-next');
+    const l3 = await page.evaluate(() => ({ three: !!document.querySelector('[data-fk="nx-level-3"]'), four: !!document.querySelector('[data-fk="nx-level-4"]') }));
+    await solveBy(page, 'lin-8');
+    c = await cele(page); body = await text(page, '#feedback-body');
+    ok('dec-3: "What\'s next?" levels 1 to 3 only: the solve is still on her own ("' + STR.en['cele-alone'] + '", +' + XP.solvedAlone + ' XP)', l3.three && !l3.four && !!c && c.kind === 'alone' && c.words === STR.en['cele-alone'] && body.includes(xp('en', 'game-xp-alone', XP.solvedAlone)), JSON.stringify({ c, l3 }));
+    t = await card(page);
+    ok('dec-3: the teacher card says "Finished alone: 1. With help: 2."', t.includes('Finished alone: 1. With help: 2.'), t.slice(0, 300));
+    ok('dec-3 (English): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. the kind note "No example yet" (no example fits: the example pickers return none) is not help
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await page.evaluate(() => { window.StepCheckExamples.pick = function () { return null; }; window.StepCheckSteps.example = function () { return null; }; });
+    await open(page, 'lin-2');
+    await keyPress(page, '#btn-example');
+    await page.waitForSelector('[data-fk="exm-top"]');
+    const note = await text(page, '[data-fk="exm-top"]');
+    await solveBy(page, 'lin-2');
+    let c = await cele(page);
+    ok('dec-3: "See an example" with the kind note "' + STR.en['exm-none'] + '" only: the solve is on her own', note.includes(STR.en['exm-none']) && !!c && c.kind === 'alone', JSON.stringify({ c, note }));
+    await open(page, 'lin-3');
+    for (let k = 0; k < 4; k++) await keyPress(page, '#btn-next');
+    const none = await page.evaluate(() => { const e = document.querySelector('[data-fk="nx-level-4"]'); return e ? { ex: !!e.querySelector('.example'), text: e.textContent } : null; });
+    await solveBy(page, 'lin-3');
+    c = await cele(page);
+    ok('dec-3: "What\'s next?" level 4 with "' + STR.en['nx-l4-none'] + '" only: the solve is on her own', !!none && !none.ex && none.text.includes(STR.en['nx-l4-none']) && !!c && c.kind === 'alone', JSON.stringify({ c, none }));
+    const t = await card(page);
+    ok('dec-3: the teacher card says "Finished alone: 2. With help: 0."', t.includes('Finished alone: 2. With help: 0.'), t.slice(0, 300));
+    ok('dec-3 (kind notes): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. the warm-up (three questions on other problems, its answers shown) stays not help
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await open(page, 'lin-8');
+    await fillLines(page, ['5x = 51']);
+    await page.click('#btn-check');
+    for (let k = 0; k < 3 && !(await page.$('#warm-input')); k++) { await tryAgain(page); await page.waitForSelector('#feedback-body .verdict, #warm-input'); }
+    await page.waitForSelector('#warm-input');
+    const shown = await warmThrough(page);
+    await solveBy(page, 'lin-8');
+    const c = await cele(page), body = await text(page, '#feedback-body');
+    ok('dec-3: after the warm-up, the solve is still on her own ("' + STR.en['cele-example'] + '", +' + XP.solvedAlone + ' XP)', shown.length === 3 && !!c && c.kind === 'example' && body.includes(xp('en', 'game-xp-alone', XP.solvedAlone)), JSON.stringify({ c, shown }));
+    const t = await card(page);
+    ok('dec-3: the teacher card after the warm-up says "Finished alone: 1. With help: 0."', t.includes('Finished alone: 1. With help: 0.'), t.slice(0, 300));
+    ok('dec-3 (warm-up): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. Spanish at 320 px, keyboard only
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 720 } });
+    outside(page);
+    await open(page, 'lin-2');
+    await keyPress(page, '#btn-example');
+    await page.waitForSelector('[data-fk="exm-top"]');
+    await solveBy(page, 'lin-2');
+    const c = await cele(page), body = await text(page, '#feedback-body'), strip = await text(page, '#tree-strip');
+    ok('dec-3, Spanish: after "' + STR.es['exm-btn'] + '", "' + STR.es['cele-help'] + '", "' + xp('es', 'game-xp-help', XP.solvedWithHelp) + '" and the strip\'s help line', !!c && c.kind === 'help' && c.words === STR.es['cele-help'] && body.includes(xp('es', 'game-xp-help', XP.solvedWithHelp)) && strip.includes(stripHelp('es')), JSON.stringify({ c, strip }));
+    const side = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: window.innerWidth }));
+    ok('dec-3, Spanish, 320 px: no sideways page scroll', side.sw <= side.w, JSON.stringify(side));
+    ok('dec-3 (Spanish): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
 }
@@ -15538,6 +15663,8 @@ let browser;
   if (process.env.E2E_ONLY === 'look-sizes') { await lookSizesChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-1-3 runs the December review's proposal 1.3 alone (honest celebration words)
   if (process.env.E2E_ONLY === 'feel-1-3') { await feel13Checks(browser); await finish(); return; }
+  // E2E_ONLY=dec-3 runs the owner's decision on worked examples as help alone (the December 2026 feel review's item 3)
+  if (process.env.E2E_ONLY === 'dec-3') { await dec3Checks(browser); await finish(); return; }
   // E2E_ONLY=look-celebrate runs the friendly look's celebrations and sound checks alone (step 4)
   if (process.env.E2E_ONLY === 'look-celebrate') { await lookCelebrateChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-3-3 runs the checks of the feel review's 3.3 alone (celebrations that name what the student did)
@@ -21882,6 +22009,7 @@ let browser;
 
   // ------------------------------------------------ the December review, proposal 1.3: honest celebration words
   await feel13Checks(browser);
+  await dec3Checks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);

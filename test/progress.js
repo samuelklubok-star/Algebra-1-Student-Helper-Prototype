@@ -168,6 +168,13 @@ CFG.progress.done.help.forEach((kind) => {
   ok(P.view(cat, r, ONE, DAY).clean === 0 && P.view(cat, r, ONE, DAY).helped === 1, `help "${kind}" asked for: not clean`);
 });
 ok(P.view(cat, solve(s0, [ONE], 'k', [{ kind: 'flagged', asked: true }]), ONE, DAY).clean === 1, 'a flagged line fixed alone is not help');
+// the owner's decision (December 2026 feel review, item 3): a worked example seen on the problem is help whichever
+// button showed it ("See an example": 'example'; "What's next?" level 4: 'next-4'); the kind note with no example,
+// "What's next?" levels 1 to 3 and the warm-up are not
+['example', 'next-4'].forEach((kind) => ok(CFG.progress.done.help.indexOf(kind) >= 0, `help "${kind}" (a worked example on the problem) is in the help list`));
+['example-none', 'next-4-none', 'next-1', 'next-2', 'next-3', 'warm-up'].forEach((kind) => {
+  ok(P.view(cat, solve(s0, [ONE], 'k', [{ kind, asked: true }]), ONE, DAY).clean === 1, `"${kind}" is not help`);
+});
 // config overrides
 const easy = { config: { done: { problems: 1, explanation: { need: false } } } };
 ok(st(solve(s0, [ONE], 'q', [], easy), ONE) === 'done', 'config: one problem and no explanation');

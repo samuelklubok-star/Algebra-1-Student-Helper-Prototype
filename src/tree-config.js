@@ -25,11 +25,15 @@
       done: {
         problems: 3,
         // what counts as help: the hints, the example (hint-3), the guided step (hint-4) and the full solution (hint-5),
-        // a picture card and its flip, the explore panel, a line the pictures wrote, sample work, a worked (Watch) or
-        // half-done (Finish) problem. A line the checker flagged that the student fixed alone is not help, and neither is a
-        // reason picked in the "Why?" box of a one-word classification (extension 7) that does not fit before the one that
-        // does: the student finds the right reason alone.
-        help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+        // a worked example seen on the problem through the other two doors (the owner's decision, December 2026 feel
+        // review, item 3: "See an example" when it showed one, 'example'; "What's next?" level 4 when it showed one,
+        // 'next-4'; the kind note "No example yet" is 'example-none' / 'next-4-none', not help), a picture card and its
+        // flip, the explore panel, a line the pictures wrote, sample work, a worked (Watch) or half-done (Finish)
+        // problem. The warm-up (three questions on other problems) is not help, nor "What's next?" levels 1 to 3. A line
+        // the checker flagged that the student fixed alone is not help, and neither is a reason picked in the "Why?" box
+        // of a one-word classification (extension 7) that does not fit before the one that does: the student finds the
+        // right reason alone.
+        help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
         // a hint 1 or picture card that opened by itself when a line was flagged: help only when true
         autoHelpCounts: false,
         // which skills a solved problem (and the step explained after it) counts for (the owner's decision, step K):

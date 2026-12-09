@@ -368,8 +368,8 @@ screen reader is in use.
 
 These changes (`docs/review-2026-12-feel.md`) change words, layout and pictures only. Some of them need the page to
 remember a little during one visit, and all of it stays in the page's memory and is gone when the tab closes: which
-worked examples and pictures were already shown this visit (so the same help is not shown twice), whether a worked
-example was on screen before a solve (for the honest "with a look at an example" line), whether hints were shown for
+worked examples and pictures were already shown this visit (so the same help is not shown twice), whether a warm-up
+answer was on screen before a solve (for the honest "with a look at an example" line), whether hints were shown for
 the problem on screen (for "the hints start again"), which lines the grid wrote, the typed points it reads again from
 the lines on screen, the order of the number cards, a session's change of pace (whether it was taken, how many flagged
 checks in a row, the lines of a problem left in the middle), the one finished step a celebration names, and whether
@@ -388,6 +388,12 @@ typed in the box is compared in the page and never stored or sent (the box has a
 no list of it either); a later visit with neither the link nor the word does not read the stored toggle. The link and
 the word keep students from finding the answers by accident; they are not a password or an account (the word is in the
 page's code), and the page has no way to tell who opened it.
+
+A worked example as help (the owner's decision on the feel review's item 3): a worked example that "See an example" or
+"What's next?" level 4 shows on the problem now counts as help, as the hint ladder's example already did. The page
+records it as one more help kind (`example`, `next-4`) in the same visit-only progress record (ids, keys and counts, in
+memory); the teacher card and tutor view count that solve as "with help". Nothing new is stored or sent, and the class
+totals have no new field.
 
 ## Risks and what was done about them
 

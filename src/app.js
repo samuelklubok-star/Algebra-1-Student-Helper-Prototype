@@ -1707,8 +1707,9 @@
       }
     }
     if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts() });
-    if (N.plan.ok && N.level === 4 && N.example) celeNoteExample();   // a worked example is on screen (proposal 1.3)
-    if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level, true);
+    // level 4 with its worked example on screen is help, like the hint ladder's example (the owner's decision, December
+    // 2026 feel review, item 3: progress.done.help in src/tree-config.js); the kind note "No example yet" is not
+    if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level + (N.level === 4 && !N.example ? '-none' : ''), true);
     // the box is drawn again with its live region quiet: the focus lands on the new level, which is read once, by the
     // focus (otherwise "More help" read every level already shown, and the coach's buttons, again before the new one)
     liveQuiet(renderFeedback);
@@ -1951,8 +1952,9 @@
     helpTakeOver('example');
     state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, stepped: false, template: tpl };
     if (pk) { exampleLog(pk.skill); exSeenNote(pk.items[pk.at]); }
-    if (pk || tpl) celeNoteExample();   // a worked example is on screen, not the kind note (proposal 1.3)
-    noteHelp('example', true);
+    // a worked example on screen is help, like the hint ladder's example (the owner's decision, December 2026 feel
+    // review, item 3: progress.done.help in src/tree-config.js); the kind note "No example yet" is not
+    noteHelp(pk || tpl ? 'example' : 'example-none', true);
     liveQuiet(renderFeedback);   // quiet, as in nextPress: the example's top line is read by the focus
     pmLand('[data-fk="exm-top"]');
   }
@@ -2460,10 +2462,12 @@
     if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now(), move: celeMove(r, sh, A) };
     if (!celebrateSkills(done)) sndPlay('solve');
   }
-  // a clean solve after a worked example was on screen ("See an example", "What's next?" level 4, a warm-up answer):
-  // the kind line says "with a look at an example", so the praise stays true (proposal 1.3). Words only: none of these
-  // is help the done rule counts, and nothing here changes what counts (progress.done.help in src/tree-config.js).
-  // Kept on the problem's attempt (memory only); never sent, never read by src/progress.js.
+  // a clean solve after a warm-up showed one of its answers: the kind line says "with a look at an example", so the
+  // praise stays true (proposal 1.3). Words only: the warm-up is not help the done rule counts (its questions are other
+  // problems), and nothing here changes what counts (progress.done.help in src/tree-config.js). "See an example" and
+  // "What's next?" level 4 no longer set it: an example they show on the problem is help (the owner's decision,
+  // December 2026 feel review, item 3), so the solve after one is "with help". Kept on the problem's attempt (memory
+  // only); never sent, never read by src/progress.js.
   function celeNoteExample() { var A = state.attempt; if (A && A.key === problemKey()) A.lookedExample = true; }
   function celeLooked(A) { return !!(A && A.lookedExample); }
   // one thing the student's own lines did (feel review 3.3; src/steps.js doneStep), or null: only for finished work,
@@ -11011,7 +11015,8 @@
   }
   // The tutor view (English only, on the student's device during a session): the help this skill needed, and the
   // tutor's unlock for this visit
-  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
+  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', example: 'an example (See an example)', 'next-4': 'an example (What\'s next? level 4)',
+    card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
     'pictures-wrote': 'lines the pictures wrote', sample: 'sample work', worked: 'a worked problem', partial: 'a half-done problem', 'warm-up': 'a warm-up' };
   // the tutor view's log of the mistakes this visit (section 1e): type, home skill, tries, whether the warm-up ran
   function renderTutorMistakes(el) {
