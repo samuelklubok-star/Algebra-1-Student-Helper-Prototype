@@ -14284,6 +14284,114 @@ async function feel31Checks(browser) {
   }
 }
 
+// ---- The owner's decision on the December 2026 review's items 9 and 10 (E2E_ONLY=dec-9): a plot that would show the
+// value asked waits until the work checks out (`visuals.dataWaits` in src/pictures-config.js). A scatter plot on a
+// "Find r" problem shows the sign of r; a dot plot on a median problem shows the middle dot. Before the work is finished
+// neither is drawn, under the problem or in the coach box, and one line says the plot comes; once the math engine finds
+// the work finished the plot is drawn. A dot plot on a mean problem draws at once, as before. Spanish, 320 px, nothing
+// stored or sent.
+async function dec9Checks(browser) {
+  const STR = require('../src/strings.js');
+  const okHost = /^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//;
+  const plot = (page) => page.evaluate(() => {
+    const el = document.getElementById('data-plot');
+    if (!el) return null;
+    const fig = el.querySelector('figure'), svg = fig && fig.querySelector('svg'), w = el.querySelector('.data-plot__wait');
+    return { hidden: el.hidden, model: fig ? fig.dataset.model : null, later: fig ? fig.dataset.later : null, svg: el.querySelectorAll('svg').length,
+      dots: svg ? svg.querySelectorAll('.vz-dot').length : 0, fit: svg ? svg.querySelectorAll('.vz-line, .vz-curve').length : 0,
+      label: svg ? svg.getAttribute('aria-label') : '', wait: w ? w.textContent : '', waitPlot: w ? w.dataset.wait : '' };
+  });
+  // every picture of the data anywhere on the sheet and in the coach box (a dot plot, the table and grid of points, a
+  // scatter plot), outside "See what you found"
+  const dataPics = (page) => page.evaluate(() => Array.prototype.slice.call(document.querySelectorAll('#feedback-body figure[data-pic], .next-pic[data-pic]'))
+    .map((f) => f.dataset.pic).filter((m) => /dataPlot|tableGraph|scatter/.test(m)));
+  const check = async (page) => { await page.click('#btn-check'); await page.waitForSelector('#feedback-body .verdict'); };
+  const R = 'Make a scatter plot of (1, 2), (2, 4), (3, 5), (4, 9). Find the correlation coefficient r. Round to the nearest hundredth.';
+  const M = 'Make a dot plot of 3, 8, 5, 10, 2. Find the median.';
+  const A = 'Make a dot plot of 3, 8, 5, 10, 2. Find the mean.';
+
+  // ---- A. English, 1280 px
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = []; page.on('request', (r) => { if (!okHost.test(r.url()) && !/^(data|blob):/.test(r.url())) sent.push(r.method() + ' ' + r.url().slice(0, 80)); });
+    // Find r: no scatter plot until r checks out
+    await customProblem(page, R);
+    let p = await plot(page);
+    ok('dec-9: a "Find r" problem draws no scatter plot before the work checks out; one line says it comes', p && !p.hidden && p.svg === 0 && p.waitPlot === 'scatter' && p.wait === STR.en['dp-wait-scatter'], JSON.stringify(p));
+    // r with the other sign: the slip is named (association-sign), whose home skill's picture is the table and grid of
+    // the points, which would show which way they lean
+    await page.fill('#line-0', 'r = -0.96');
+    await check(page);
+    p = await plot(page);
+    ok('dec-9: a flagged r line keeps the scatter plot waiting', p.svg === 0 && p.waitPlot === 'scatter', JSON.stringify(p));
+    ok('dec-9: the slip is named (the direction of the association)', /the direction of the association/.test(await text(page, '#feedback-body')), (await text(page, '#feedback-body')).slice(0, 300));
+    if (await page.$('[data-fk="pm-hint"], [data-fk="look-hint"]')) await askHint(page);
+    ok('dec-9: the coach box draws no picture of the points (no table and grid, no scatter plot), before or after a hint', /Hint 1/.test(await text(page, '#feedback-body')) && (await dataPics(page)).length === 0, JSON.stringify(await dataPics(page)));
+    await page.fill('#line-0', 'r = 0.96');
+    await check(page);
+    ok('dec-9: r = 0.96 finishes the work', !!(await page.$('#feedback-body .verdict--ok')), await text(page, '#feedback-body'));
+    p = await plot(page);
+    ok('dec-9: once the work checks out the scatter plot is drawn: one dot per point, no line of fit, no note', p.model === 'scatter' && p.dots === 4 && p.fit === 0 && !p.wait && /A scatter plot of 4 points/.test(p.label), JSON.stringify(p));
+    // a median problem: no dot plot until the median checks out, not even after the sorted list
+    await customProblem(page, M);
+    p = await plot(page);
+    ok('dec-9: a median problem draws no dot plot before the work checks out; one line says it comes', p && !p.hidden && p.svg === 0 && p.waitPlot === 'dot' && p.wait === STR.en['dp-wait-dot'], JSON.stringify(p));
+    await page.fill('#line-0', 'median = 8');
+    await check(page);
+    if (await page.$('[data-fk="pm-hint"], [data-fk="look-hint"]')) await askHint(page);
+    ok('dec-9: a flagged median line: no dot plot under the problem or in the coach box', (await plot(page)).svg === 0 && (await dataPics(page)).length === 0, JSON.stringify(await dataPics(page)));
+    await page.fill('#line-0', '2, 3, 5, 8, 10');
+    await check(page);
+    ok('dec-9: the sorted list (right, not finished) keeps the dot plot waiting', (await plot(page)).svg === 0 && !(await page.$('#feedback-body .verdict--ok')));
+    await page.click('#btn-add');
+    await page.fill('#line-1', 'median = 5');
+    await check(page);
+    p = await plot(page);
+    ok('dec-9: once the median checks out the dot plot is drawn (five dots), no note', !!(await page.$('#feedback-body .verdict--ok')) && p.model === 'dataPlot' && p.dots === 5 && !p.wait, JSON.stringify(p));
+    // a mode problem with a dot plot: the slip (the count for the value) is named, whose home skill's picture is the dot
+    // plot; the tallest stack would show the mode, so it waits in the coach box too
+    await customProblem(page, 'Make a dot plot of 2, 4, 4, 4, 5, 6. Find the mode.');
+    ok('dec-9: a mode problem draws no dot plot yet (the tallest stack is the mode)', (await plot(page)).svg === 0 && (await plot(page)).waitPlot === 'dot');
+    await page.fill('#line-0', 'mode = 3');
+    await check(page);
+    if (await page.$('[data-fk="pm-hint"], [data-fk="look-hint"]')) await askHint(page);
+    ok('dec-9: a flagged mode line: no dot plot in the coach box', /Hint 1/.test(await text(page, '#feedback-body')) && (await dataPics(page)).length === 0 && (await plot(page)).svg === 0, JSON.stringify(await dataPics(page)));
+    await page.fill('#line-0', 'mode = 4');
+    await check(page);
+    ok('dec-9: once the mode checks out the dot plot is drawn', (await plot(page)).model === 'dataPlot' && (await plot(page)).dots === 6);
+    // a mean problem: unchanged, the dot plot draws at once
+    await customProblem(page, A);
+    p = await plot(page);
+    ok('dec-9: a mean problem\'s dot plot draws at once, as before', p.model === 'dataPlot' && p.dots === 5 && !p.wait && !p.later, JSON.stringify(p));
+    ok('dec-9: nothing stored but the teacher toggle, nothing sent', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0) && sent.length === 0, sent.join(' | '));
+    ok('dec-9: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- B. Spanish at 320 px
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
+    await page.setViewportSize({ width: 320, height: 700 });
+    await customProblem(page, 'Haz un diagrama de puntos de 3, 8, 5, 10, 2. Halla la mediana.');
+    let p = await plot(page);
+    ok('dec-9 (Spanish, 320 px): a median problem draws no dot plot yet; the line says so in Spanish', p && p.svg === 0 && p.wait === STR.es['dp-wait-dot'], JSON.stringify(p));
+    ok('dec-9 (Spanish, 320 px): no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= 321));
+    await page.fill('#line-0', 'mediana = 5');
+    await check(page);
+    p = await plot(page);
+    ok('dec-9 (Spanish, 320 px): once the median checks out the dot plot is drawn, its words in Spanish, within 320 px', p.model === 'dataPlot' && p.dots === 5 && /Un diagrama de puntos de 5 valores/.test(p.label) &&
+      await page.evaluate(() => document.documentElement.scrollWidth <= 321 && document.querySelector('#data-plot svg').getBoundingClientRect().width <= 320), JSON.stringify(p));
+    await customProblem(page, 'Haz un diagrama de dispersión de (1, 2), (2, 4), (3, 5), (4, 9). Halla el coeficiente de correlación r. Redondea a la centésima más cercana.');
+    p = await plot(page);
+    ok('dec-9 (Spanish, 320 px): a "Find r" problem draws no scatter plot yet; the line says so in Spanish', p && p.svg === 0 && p.wait === STR.es['dp-wait-scatter'], JSON.stringify(p));
+    await page.fill('#line-0', 'r = 0.96');
+    await check(page);
+    p = await plot(page);
+    ok('dec-9 (Spanish, 320 px): once r checks out the scatter plot is drawn', p.model === 'scatter' && p.dots === 4 && p.fit === 0, JSON.stringify(p));
+    ok('dec-9 (Spanish, 320 px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 // ---- "See what you found" (feel review, December 2026, proposal 3.2): one picture of the answer under the verdict of
 // finished work, in the sparkle's place, only after the math engine finds the work finished. E2E_ONLY=feel-3-2.
 async function feelFoundChecks(browser) {
@@ -15676,6 +15784,9 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-2-4') { await feel24Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-3-2 runs "See what you found" alone (the feel review, proposal 3.2)
   if (process.env.E2E_ONLY === 'feel-3-2') { await feelFoundChecks(browser); await finish(); return; }
+  // E2E_ONLY=dec-9 runs the owner's decision on the December 2026 review's items 9 and 10 alone (a plot that would show the
+  // value asked, a scatter plot on "Find r" or a dot plot on a median problem, waits until the work checks out)
+  if (process.env.E2E_ONLY === 'dec-9') { await dec9Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-6 runs the "shorter top while working" checks alone (review December 2026, proposal 4.6)
   if (process.env.E2E_ONLY === 'feel-4-6') { await feelTopChecks(browser); await finish(); return; }
   // the December 2026 review, 4.7: fewer controls around one line of work
@@ -21627,7 +21738,8 @@ let browser;
   }
 
   // Data lists (Part 4, item 13; extension 13): a data problem that names a plot gets it drawn under the problem from its
-  // list. A box plot waits until the five numbers check out (a dot plot of the data stands in, with a note), then shows;
+  // list. A box plot waits until the five numbers check out (one line says so: a dot plot would show them too, the
+  // owner's decision on the December 2026 review's items 9 and 10), then shows;
   // nothing in the plot names an answer (the leak guard on every word and label, no line of fit on a scatter plot); a
   // flagged line gets the engine's sentence and the named slip; Spanish words; 320 px; dark and forced colors; nothing
   // stored or sent.
@@ -21637,6 +21749,7 @@ let browser;
       const el = document.getElementById('data-plot'), fig = el && el.querySelector('figure'), svg = fig && fig.querySelector('svg');
       return el ? { hidden: el.hidden, model: fig ? fig.dataset.model : null, later: fig ? fig.dataset.later : null, cap: fig ? fig.querySelector('figcaption').textContent : null,
         role: svg ? svg.getAttribute('role') : null, label: svg ? svg.getAttribute('aria-label') : '', text: fig ? fig.textContent : '', note: fig && fig.querySelector('.data-plot__later') ? fig.querySelector('.data-plot__later').textContent : '',
+        wait: el.querySelector('.data-plot__wait') ? el.querySelector('.data-plot__wait').textContent : '', svgs: el.querySelectorAll('svg').length,
         fit: svg ? svg.querySelectorAll('.vz-line, .vz-curve').length : 0, dots: svg ? svg.querySelectorAll('.vz-dot').length : 0, box: svg ? svg.querySelectorAll('.vz-box').length : 0 } : null;
     });
     const leakIn = (page, problem, words) => page.evaluate(([pr, ws]) => { const P = window.StepCheck.analyzeProblem(pr); return ws.map((w) => window.StepCheck.leakCheck(w, P)).filter(Boolean).map((l) => l.form); }, [problem, words]);
@@ -21645,37 +21758,43 @@ let browser;
     page.on('request', (rq) => { if (!/fonts\.(googleapis|gstatic)\.com|artifact\.test|cdn\.jsdelivr/.test(rq.url())) sent.push(rq.method() + ' ' + rq.url()); });
     await customProblem(page, BOX);
     const before = await plotOf(page);
-    ok('data: a box plot problem shows a dot plot of the data first, labeled (role=img, its words), with a note that the box plot waits',
-      before && !before.hidden && before.model === 'dataPlot' && before.later === 'box' && before.role === 'img' && /A dot plot of 9 values/.test(before.label) && before.cap === 'Dot plot of the data' && /shows up here once your answer checks out/.test(before.note) && before.box === 0, JSON.stringify(before));
-    ok('data: nothing in the waiting plot gives an answer away (the leak guard on the label and every word)', (await leakIn(page, BOX, [before.label, before.text])).length === 0 && !/22\.5|\bQ1\b|median/i.test(before.label + before.text), before.label);
+    ok('data: a five-number box plot problem draws no plot yet (a dot plot would show the five numbers too), one line says the box plot comes',
+      before && !before.hidden && before.svgs === 0 && before.model === null && before.wait === 'The box plot shows up here once your answer checks out.', JSON.stringify(before));
+    ok('data: nothing in the waiting line gives an answer away (the leak guard)', (await leakIn(page, BOX, [before.wait])).length === 0 && !/22\.5|\bQ1\b|median/i.test(before.wait), before.wait);
     // a flagged line: the engine's sentence and the named slip
     await page.fill('#line-0', 'min = 4, Q1 = 9, median = 15, Q3 = 21, max = 30');
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .verdict');
     const fb = await text(page, '#feedback-body');
     ok('data: quartiles with the median in both halves are flagged on line 1 with the engine\'s words and the named slip', /Line 1 gives a value that does not fit the ordered data/.test(fb) && /the halves for the quartiles/.test(fb) && !/22\.5/.test(fb), fb.slice(0, 300));
-    ok('data: the box plot still waits while the work needs another look', (await plotOf(page)).model === 'dataPlot');
+    ok('data: the box plot still waits while the work needs another look', (await plotOf(page)).svgs === 0 && !!(await plotOf(page)).wait);
     await page.fill('#line-0', 'min = 4, Q1 = 8, median = 15, Q3 = 22.5, max = 30');
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .verdict--ok');
     const after = await plotOf(page);
     ok('data: once the five numbers check out, the box plot is drawn (a box, its words with the numbers), no note', after.model === 'boxPlot' && after.box === 1 && !after.note && /Smallest 4, Q1 8, median 15, Q3 22\.5, largest 30/.test(after.label) && after.cap === 'Box plot of the data', JSON.stringify(after));
     ok('data: the done message names the data', /every line matches the data/.test(await text(page, '#feedback-body')));
-    // a scatter plot draws at once: the points only, no line of fit and no r, and no direction word
+    // a scatter plot on an association question waits too (its points lean the way the answer goes); once the work checks
+    // out it is the points only, no line of fit and no r, and no direction word
     const SC = 'Make a scatter plot of (1, 2), (2, 4), (3, 5), (4, 9). Describe the association.';
     await customProblem(page, SC);
-    const sc = await plotOf(page);
-    ok('data: a scatter plot is drawn at once: one dot per point, no line of fit, no r, no direction word', sc.model === 'scatter' && sc.dots === 4 && sc.fit === 0 && !/\br\b|positive|negative/i.test(sc.label + sc.text) && /A scatter plot of 4 points/.test(sc.label), JSON.stringify(sc));
+    const sc0 = await plotOf(page);
+    ok('data: a scatter plot on an association question waits, one line says so', sc0.svgs === 0 && sc0.wait === 'The scatter plot shows up here once your answer checks out.', JSON.stringify(sc0));
     await page.fill('#line-0', 'negative association');
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .verdict');
     const fb2 = await text(page, '#feedback-body');
     ok('data: the other direction is flagged with the engine\'s question about the points and named', /does not match how the points go/.test(fb2) && /the direction of the association/.test(fb2), fb2.slice(0, 300));
+    await page.fill('#line-0', 'positive association');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict--ok');
+    const sc = await plotOf(page);
+    ok('data: once the association checks out the scatter plot is drawn: one dot per point, no line of fit, no r, no direction word', sc.model === 'scatter' && sc.dots === 4 && sc.fit === 0 && !/\br\b|positive|negative/i.test(sc.label + sc.text) && /A scatter plot of 4 points/.test(sc.label), JSON.stringify(sc));
     // a problem with no plot named shows none
     await customProblem(page, 'Find the median of 3, 8, 5, 10, 2.');
     ok('data: a problem that names no plot shows none', (await plotOf(page)).hidden === true);
     await page.setViewportSize({ width: 320, height: 700 });
-    await customProblem(page, BOX);
+    await customProblem(page, 'Make a box plot of 4, 7, 9, 12, 15, 18, 21, 24, 30. Find the mean.');
     ok('data: the plot fits a 320 px phone with no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= 321 && document.querySelector('#data-plot svg').getBoundingClientRect().width <= 320));
     ok('data: nothing stored but the teacher toggle, nothing sent', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0) && sent.length === 0, sent.join(' | '));
     ok('data: no page errors', errors.length === 0, errors.join(' | '));
@@ -21684,8 +21803,8 @@ let browser;
     const es = await newPage(browser, { query: '?lang=es' });
     await customProblem(es.page, BOX);
     const shownEs = (await text(es.page, '#problem-line')).trim(), pEs = await plotOf(es.page);
-    ok('data (Spanish): the problem is shown whole in Spanish, the plot\'s caption, words and note too', shownEs === 'Haz un diagrama de caja de 4, 7, 9, 12, 15, 18, 21, 24, 30. Halla el resumen de cinco números.' &&
-      pEs.cap === 'Diagrama de puntos de los datos' && /Un diagrama de puntos de 9 valores/.test(pEs.label) && /aparece aquí cuando tu respuesta esté bien/.test(pEs.note), shownEs + ' | ' + JSON.stringify(pEs));
+    ok('data (Spanish): the problem is shown whole in Spanish, and the line that the box plot comes too', shownEs === 'Haz un diagrama de caja de 4, 7, 9, 12, 15, 18, 21, 24, 30. Halla el resumen de cinco números.' &&
+      pEs.svgs === 0 && pEs.wait === 'El diagrama de caja aparece aquí cuando tu respuesta esté bien.', shownEs + ' | ' + JSON.stringify(pEs));
     await es.page.fill('#line-0', 'mínimo = 4, Q1 = 8, mediana = 15, Q3 = 22.5, máximo = 30');
     await es.page.click('#btn-check');
     await es.page.waitForSelector('#feedback-body .verdict--ok');
@@ -22031,6 +22150,8 @@ let browser;
 
   // ------------------------------------------------ the feel review, proposal 3.2: "See what you found"
   await feelFoundChecks(browser);
+  // ------------------------------------------------ the owner's decision on the review's items 9 and 10: plots that wait
+  await dec9Checks(browser);
 
   // ------------------------------------------------ a change of pace inside "Today's session" (December 2026 review, 3.4)
   await feelPaceChecks(browser);

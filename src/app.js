@@ -2000,7 +2000,7 @@
         // groups, number line) through StepCheck.terms; both through the leak guard against the student's problems
         for (var mi = 0; mi < models.length && !svg; mi++) {
           if (V.models.indexOf(models[mi]) >= 0) {
-            var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: PC && PC.width });
+            var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: PC && PC.width, example: true });   // the example's own data: it shows its answer by design
             if (sc.ok && safe(sc)) svg = V.draw(sc, document, t);
           } else if (P && typeof P[models[mi]] === 'function') {
             var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: PC && PC.width }) : null;
@@ -9010,8 +9010,10 @@
   // ---------------------------------------------------------------- data plots (Part 4, item 13; extension 13)
   // A data problem that names a plot (a dot plot, a histogram, a box plot, a scatter plot) gets it drawn under the problem
   // from its list (src/visuals.js dataScene: plain data, then an <svg role="img"> whose label is the words). A plot never
-  // labels or marks an answer: a histogram or a box plot that would show the value asked waits until the math engine
-  // finds the work complete (a dot plot of the data stands in, with a note saying so), and until then every word and
+  // labels or marks an answer: a plot that would show the value asked (visuals.dataWaits: a box plot or histogram, a
+  // dot plot on a median problem, a scatter plot on a "Find r" problem) waits until the math engine finds the work
+  // complete (a dot plot of the data stands in for a box plot or histogram when it shows nothing asked, else one line
+  // says the plot comes), and until then every word and
   // label goes through the leak guard first (vzSafe). The same nodes stay while nothing changes, so nothing is read
   // twice. Nothing is stored or sent.
   function dataPlotEl() {
@@ -9032,10 +9034,18 @@
       var room = Math.floor(Math.min(picRoom((el.parentNode && el.parentNode.clientWidth) || PC.width), PC.dataPlot.maxWidth)) - 4;
       try { sc = V.dataScene(P, { width: Math.max(room, PC.dataPlot.minWidth), done: done }); } catch (e2) { sc = null; }
     }
-    var key = sc && sc.ok ? [lang, P.raw, sc.model, sc.later || '', sc.width].join('|') : '';
+    // a plot that would show the value asked with nothing to stand in for it (visuals.dataWaits, the owner's decision on
+    // the December 2026 review's items 9 and 10): one line under the problem says it comes once the answer checks out
+    var wait = sc && !sc.ok && sc.reason === 'waits' && sc.plot ? sc.plot : '';
+    var key = sc && sc.ok ? [lang, P.raw, sc.model, sc.later || '', sc.width].join('|') : wait ? [lang, P.raw, 'wait', wait].join('|') : '';
     if (el.getAttribute('data-key') === key) return;
     el.setAttribute('data-key', key);
     clear(el);
+    if (wait) {
+      el.appendChild(h('p', { class: 'field-note data-plot__wait', 'data-plot': wait, 'data-wait': wait, text: t('dp-wait-' + wait) }));
+      el.hidden = false;
+      return;
+    }
     var svg = null;
     if (sc && sc.ok && (done || vzSafe(sc, P))) { try { svg = V.draw(sc, document, t); } catch (e3) { svg = null; } }
     if (!svg) { el.hidden = true; return; }

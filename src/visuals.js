@@ -103,7 +103,10 @@
       contrast: { autoShowPerVisit: 2, positiveOnly: true, minFrame: 230, gap: 16, examples: {} },
       plotExample: { maxPoints: 3, maxCoord: 9, minSpan: 4, cell: 44, maxHeight: 280 },
       twoTables: { rows: 3 }, timesChain: { maxSteps: 4, steps: 3 }, fractionStrips: { maxParts: 12 }, percentBar: { maxTimes: 3 }, numberCards: { maxCards: 12 },
-      found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 }
+      found: { on: true, kinds: ['balance', 'cross', 'roots', 'median'], span: 8, maxSquares: 24, maxHeight: 240 },
+      // the same as src/pictures-config.js (it wins): with no config, every plot that could show the value asked waits
+      dataWaits: { dot: ['median', 'q1', 'q3', 'iqr', 'min', 'max', 'range', 'mode', 'count'], histogram: ['count'],
+        box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'], scatter: ['r', 'association'] }
     },
     grid: {
       tools: { plot: 'points', move: 'points', cross: 'points', line: 'line', numline: 'numline', ineq: 'ineq', curve: 'curve' },
@@ -772,12 +775,22 @@
   // ------------------------------------------------------------------ data plots (Part 4, item 13; extension 13)
   // dataScene(P, opts): the plot a data problem names (StepCheck kind 'data', P.data.plot: 'dot', 'histogram', 'box' or
   // 'scatter'), drawn from its list as plain data like every scene here. A plot never labels or marks an answer: no line
-  // at the mean, median or quartiles, no line of fit, no r, no number over a bar. A dot plot and a scatter plot are the
-  // data itself and draw at once. A histogram whose bars would show the count asked, or a box plot whose box would show
-  // the quartiles, median, IQR, range or five numbers asked, waits until opts.done (the math engine found the work
-  // complete); until then the dot plot of the data stands in, and scene.later names the plot that waits. null when the
-  // problem names no plot. The limits are `visuals.dataPlots` in src/pictures-config.js; the words are vz- keys.
-  var DATA_SHOWS = { histogram: ['count'], box: ['min', 'q1', 'median', 'q3', 'max', 'iqr', 'range'] };
+  // at the mean, median or quartiles, no line of fit, no r, no number over a bar. A plot that would show the value asked
+  // (`visuals.dataWaits` in src/pictures-config.js: a dot plot's order shows the median, quartiles, ends, mode and counts;
+  // a histogram's bars the count; a box plot the five numbers; a scatter plot's lean the sign of r and the association)
+  // waits until opts.done (the math engine found the work complete). Until then the dot plot of the data stands in for a
+  // box plot or histogram when the dot plot shows nothing asked, and scene.later names the plot that waits; otherwise the
+  // result is a refusal with reason 'waits', `later` and `plot` (the page says the plot comes once the answer checks
+  // out). null when the problem names no plot. The limits are `visuals.dataPlots`; the words are vz- keys.
+  // dataWaits(P, plot, cfg): true when the plot of this data problem would show a value it asks for
+  function dataWaits(Pd, plot, cfg) {
+    if (!Pd || !Pd.ok || Pd.kind !== 'data' || !Pd.data || !isArray(Pd.data.asks)) return false;
+    var list = (cfg.visuals.dataWaits || {})[plot] || [];
+    return Pd.data.asks.some(function (a) { return list.indexOf(a) >= 0; });
+  }
+  // the scene models that draw a data problem's own data as one of those plots (the dot plot, and the table and grid of
+  // points, a scatter plot by another name)
+  var MODEL_PLOT = { dataPlot: 'dot', tableGraph: 'scatter' };
   function niceStep(span, most) {
     var steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
     for (var i = 0; i < steps.length; i++) if (span / steps[i] <= most) return steps[i];
@@ -865,7 +878,14 @@
     var D = Pd.data, cfg = configOf(opts), W = widthOf(opts, cfg), C = cfg.visuals.dataPlots;
     if (W < cfg.minWidth) return refuse(D.plot, 'too-narrow');
     if (!C || (D.values || D.pairs || []).length > C.maxValues) return refuse(D.plot, 'too-many');
-    var waits = (DATA_SHOWS[D.plot] || []).some(function (a) { return D.asks.indexOf(a) >= 0; }) && !opts.done, sc;
+    var waits = !opts.done && dataWaits(Pd, D.plot, cfg), sc;
+    // nothing can stand in (a dot plot that would show the value asked too, or a scatter plot): the plot waits, and the
+    // page says it comes once the answer checks out
+    if (waits && (D.plot === 'dot' || D.plot === 'scatter' || dataWaits(Pd, 'dot', cfg))) {
+      sc = refuse(D.plot, 'waits');
+      sc.later = sc.plot = D.plot;
+      return sc;
+    }
     if (D.plot === 'scatter') sc = scatterScene(D, W, C);
     else if (D.plot === 'dot' || waits) {
       sc = dataPlot({ model: 'dataPlot', line: (D.values || []).join(', ') }, opts);
@@ -2048,6 +2068,11 @@
     if (!vis || typeof vis.line !== 'string' || !SCENES[vis.model]) return refuse(vis && vis.model, 'shape');
     // a graph problem (extension 6, Part 4): its picture is the grid the page adds next, never one of these
     if (vis.problem && vis.problem.kind === 'graph') return refuse(vis.model, 'shape');
+    // a picture of a data problem's own data that would show the value asked (a dot plot on a median problem, the points
+    // of a "Find r" problem): it waits until the work checks out (opts.done; never asked before then), as the plot under
+    // the problem does (dataScene). A worked example's own problem (opts.example) shows its answer by design.
+    var o = opts || {}, plot = MODEL_PLOT[vis.model];
+    if (plot && !o.done && !o.example && (dataWaits(vis.problem, plot, configOf(o)) || dataWaits(o.asks, plot, configOf(o)) || dataWaits(o.problem, plot, configOf(o)))) return refuse(vis.model, 'waits');
     try { return SCENES[vis.model](vis, opts || {}); } catch (e) { return refuse(vis.model, 'shape'); }
   }
   // every word a scene can show: its text items filled by say(key, params) (or the raw keys and params when no say

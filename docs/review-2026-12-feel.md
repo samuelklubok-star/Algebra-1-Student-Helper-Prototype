@@ -305,8 +305,8 @@ Each of these touches a rule, a classroom choice or a deliberate design.
 6. **Where the save code lives.** For example, a "Save my progress" button on the closing screen, with the box under "My rocket and tools." It's the only way to keep progress.
 7. **The check-up gives a verdict, or picks the starting point differently.** One student missed inequalities and was sent to plotting points. This touches the check-up's rules.
 8. **A story bar the student builds for line 1 of a word problem.** Line 1 of a story is hidden from pictures on purpose. Is a bar the student builds their own work? It would probably stay off in Regents practice.
-9. **A scatter plot on "Find r" problems.** The plot shows the sign of r, which is part of the answer.
-10. **The sorted dot plot on a median problem.** The sorted order is the next line, and the middle dot is the median.
+9. **A scatter plot on "Find r" problems.** The plot shows the sign of r, which is part of the answer. *Decided: it waits until the work checks out (below).*
+10. **The sorted dot plot on a median problem.** The sorted order is the next line, and the middle dot is the median. *Decided: it waits until the work checks out.* Both follow the rule a box plot or histogram already kept: a plot that would show the value asked is drawn once the math engine finds the work finished, and until then one line under the problem says it comes. The list of what each plot shows is `visuals.dataWaits` in `src/pictures-config.js`: a dot plot waits for the median, quartiles, IQR, smallest and largest value, range, mode and a count (it still shows at once for the mean and the standard deviation, which it does not give); a scatter plot, and the coach box's table and grid of the points, for r and the association. Checked by `test/visuals.js` and `E2E_ONLY=dec-9`.
 11. **Exponent rules drawn as chips.** For a small exponent, counting the chips gives the answer.
 12. **"Show your teacher" only at the end of a problem or session.** Today it shows before any problem on purpose, after the check-up.
 
