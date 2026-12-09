@@ -231,9 +231,13 @@ for its first check, the AI coach is not called at all, and the photo reader, wh
 
 **What is stored:** nothing. The save code holds nothing about a session.
 
-The closing screen also shows the visit's save code (the same code the "Skill tree" tab shows, made the same way) with
-one line asking the student to bring it next time for a quick review, and a **Copy code** button (review 2-11). It
-stores and sends nothing new: the code is drawn on the screen and copied to the clipboard only on that press.
+The closing screen has a **Save my progress** button (the owner's choice, December 2026, the feel review's open item
+6; before it, since review 2-11, the code was shown there at once). Pressing it shows the visit's save code right there
+(the same code the "Skill tree" tab shows, made the same way), one line saying to write it down or copy it and type
+it on the "Skill tree" tab next time, and a **Copy code** button. It stores and sends nothing new: the code is drawn on
+the screen only after that press and copied to the clipboard only when **Copy code** is pressed. The page remembers
+only that the button was pressed, in its memory, for that closing screen. The save-code box itself stays on the "Skill
+tree" tab, under "My rocket and tools".
 
 **What it shows the teacher:** on the hand-off card, the last problem's result as first checked ("Exit question on …:
 solved on the first check." or "not yet on the first check.") and the session's skill under "Recheck on paper another

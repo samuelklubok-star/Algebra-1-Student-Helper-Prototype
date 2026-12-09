@@ -6316,6 +6316,16 @@
     renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
     renderSave(true);
   }
+  // the code and its Copy button: one row, drawn the same way in the tree's box and on the closing screen of "Today's
+  // session" (the owner's "Save my progress", December 2026). The code is copied only when Copy is pressed; done(ok)
+  // says whether the browser copied it.
+  function saveCodeRow(code, ids, done) {
+    return h('div', { class: 'save-row' },
+      h('code', { class: 'save-code', id: ids.code, 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
+      h('button', { type: 'button', class: 'btn btn--ghost', id: ids.copy, onclick: function () {
+        try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+      } }, t('save-copy')));
+  }
   function renderSave(focusNote) {
     var el = clear($('tree-save'));
     el.hidden = !saveReady();
@@ -6323,13 +6333,7 @@
     var code = saveCode();
     el.appendChild(h('h3', { id: 'save-title', text: t('save-title') }));
     el.appendChild(h('p', { text: t('save-text') }));
-    var row = h('div', { class: 'save-row' },
-      h('code', { class: 'save-code', id: 'save-code', 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
-      h('button', { type: 'button', class: 'btn btn--ghost', id: 'save-copy', onclick: function () {
-        var done = function (ok) { tree.saveNote = { key: ok ? 'save-copied' : 'save-copy-failed' }; renderSave(true); };
-        try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
-      } }, t('save-copy')));
-    el.appendChild(row);
+    el.appendChild(saveCodeRow(code, { code: 'save-code', copy: 'save-copy' }, function (ok) { tree.saveNote = { key: ok ? 'save-copied' : 'save-copy-failed' }; renderSave(true); }));
     var bad = !!(tree.saveNote && tree.saveNote.bad);   // a code that did not load: the box says so, and the note is its description
     var input = h('input', { type: 'text', id: 'save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
       placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'save-note' : null });
@@ -8103,7 +8107,8 @@
   // teacher); given: session problems whose line 1 was done for her; keep: the lines typed on "One more on your own"
   // when it was stopped; note / verdict: the words by the Check button; learn: the worked example picked for the Learn step
   // rvQs: the review questions picked with the plan; rvDone: the results of a review that ended while the session was stopped
-  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, photoHid: false, unread: 1, engine: null,
+  // teacher / saveShown: the closing screen's "Show your teacher" card is open / "Save my progress" was pressed
+  var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, saveShown: false, photoHid: false, unread: 1, engine: null,
     pace: null, slips: {}, paceKeep: null, paceFind: {} };
   function ssReady() { return !!(SS && SSC && progReady() && gameReady()); }
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
@@ -8208,7 +8213,7 @@
     var plan = SS.plan(ssGather(tg, true));
     if (!plan.ok) { SSN.rvQs = null; ssRender(); return; }
     SSN.st = SS.init(plan);
-    SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false;
+    SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false; SSN.saveShown = false;
     SSN.pace = null; SSN.slips = {}; SSN.paceKeep = null; SSN.paceFind = {};
     // the session is today's quest: a quest not begun yet names the session's skill
     var Q = gameQuest();
@@ -8349,7 +8354,7 @@
       // the session is today's quest: done when the session ends (or by the quest's old rule, whichever came first)
       var q = SS.questCounts(SSN.st), Q = gameQuest();
       if (!Q.done && q.finished && q.problems > 0) { Q.done = true; gameXp('quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; SSN.questDone = true; }
-      SSN.teacher = false; hoDetailsOpen['ho-card-ss'] = false;
+      SSN.teacher = false; SSN.saveShown = false; hoDetailsOpen['ho-card-ss'] = false;
       A.all = true; A.focus = 'ss-close-title';
     } else if (e.type === 'closed') { A.closed = true; A.all = true; A.focus = 'pick-title'; }
   }
@@ -8654,7 +8659,7 @@
       iconAs('next', 'ss-btn__icon'), h('span', { text: t('ss-next') }))));
   }
   function ssStage(stage, v, on, redraw) {
-    var sig = !on ? '' : v.phase === 'done' ? 'done|' + lang + '|' + (SSN.teacher ? 1 : 0) : v.step === 'review' ? 'review' : v.step === 'learn' ? 'learn|' + lang : '';
+    var sig = !on ? '' : v.phase === 'done' ? 'done|' + lang + '|' + (SSN.teacher ? 1 : 0) + (SSN.saveShown ? 1 : 0) : v.step === 'review' ? 'review' : v.step === 'learn' ? 'learn|' + lang : '';
     if (sig === 'review') { if (SSN.drawn !== 'review') clear(stage); SSN.drawn = sig; stage.hidden = false; return; }   // the review draws itself in here
     if (sig === SSN.drawn && !redraw) { stage.hidden = !sig; return; }
     SSN.drawn = sig;
@@ -8706,19 +8711,20 @@
     if (c.sentence) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-sentence', 'data-exit': c.exit, text: t(c.sentence) }));
     if (c.extra) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-extra', text: t(c.extra) }));
     if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, iconAs('target', 'ss-close__icon'), t('game-quest')));
-    // the save code is the only way a later visit can review today's work (review 2-11): the same code the tree tab
-    // shows, with one line on why to bring it; nothing new is stored or sent
+    // the save code is the only way to keep progress between visits (review 2-11). The owner's choice (December 2026,
+    // the feel review's open item 6): one outlined "Save my progress" here; pressing it shows the code in its place (the
+    // same code the tree tab's box shows, from saveCode, with the same Copy row) and one line on what to do with it.
+    // The box itself stays on the tree tab, under "My rocket and tools". Nothing new is stored or sent.
     if (saveReady()) {
-      var code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
-      stage.appendChild(h('div', { class: 'ss-code', id: 'ss-code' },
-        h('p', { class: 'ss-close__line', id: 'ss-code-line', text: t('ss-close-code') }),
-        h('div', { class: 'save-row' },
-          h('code', { class: 'save-code', id: 'ss-code-text', 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
-          h('button', { type: 'button', class: 'btn btn--ghost', id: 'ss-code-copy', onclick: function () {
-            var done = function (ok) { cnote.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); };
-            try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
-          } }, t('save-copy'))),
-        cnote));
+      var codeBox = h('div', { class: 'ss-code', id: 'ss-code' });
+      if (!SSN.saveShown) codeBox.appendChild(ssBtn('ss-save', 'btn--ghost', t('ss-save-btn'), ssSaveShow));
+      else {
+        var code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
+        codeBox.appendChild(h('p', { class: 'ss-close__line', id: 'ss-code-line', tabindex: '-1', 'aria-describedby': 'ss-code-text', text: t('ss-close-code') }));
+        codeBox.appendChild(saveCodeRow(code, { code: 'ss-code-text', copy: 'ss-code-copy' }, function (ok) { cnote.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); }));
+        codeBox.appendChild(cnote);
+      }
+      stage.appendChild(codeBox);
     }
     var acts = h('div', { class: 'ss-acts' });
     if (hoReady()) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show ss-btn', id: 'ss-teacher', 'aria-expanded': SSN.teacher ? 'true' : 'false', 'aria-controls': SSN.teacher ? 'ho-card-ss' : null,
@@ -8728,6 +8734,13 @@
     // no Close of its own: "Show your teacher" (aria-expanded) puts it away, and a second "Close" beside the session's own
     // would leave the student guessing which one closes what (review 11-4)
     if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
+  }
+  // "Save my progress": the code shows in the button's place, and the focus moves to its line (the code is read with it)
+  function ssSaveShow() {
+    SSN.saveShown = true;
+    ssRender();
+    var el = $('ss-code-line');
+    if (el) el.focus();
   }
   function ssTeacherToggle(open) {
     SSN.teacher = open;

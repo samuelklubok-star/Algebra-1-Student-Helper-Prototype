@@ -1233,7 +1233,10 @@
     'ss-close-notyet': 'Today’s last problem is a good place to start next time.',
     'ss-close-unsure': 'You weren’t sure, and you still solved it on your own.',
     'ss-close-btn': 'Done for today',
-    'ss-close-code': 'Here is your save code. Next time, type it on the Skill tree tab to pick up where you left off.',
+    // the owner's "Save my progress" (December 2026): the closing screen's button, then the line over the code it shows
+    // (the tree box's own words where they fit: "Write this code down", "Next time, type it")
+    'ss-save-btn': 'Save my progress',
+    'ss-close-code': 'Write this code down or copy it. Next time, type it on the Skill tree tab to get your progress back.',
     // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). The words of each
     // frame for a screen reader, its caption, the three sentences, and the buttons. No total, no next line.
     'vz-contrast': 'A balance scale, before and after.',
@@ -2847,7 +2850,8 @@
     'ss-close-notyet': 'El último problema de hoy es un buen lugar para empezar la próxima vez.',
     'ss-close-unsure': 'No tenías mucha confianza, y aun así lo resolviste por tu cuenta.',
     'ss-close-btn': 'Terminar por hoy',
-    'ss-close-code': 'Aquí está tu código para guardar. La próxima vez, escríbelo en la pestaña Árbol de habilidades para seguir donde lo dejaste.',
+    'ss-save-btn': 'Guardar mi progreso',
+    'ss-close-code': 'Anota este código o cópialo. La próxima vez, escríbelo en la pestaña Árbol de habilidades para recuperar tu progreso.',
     // rewards (Part 2, item 5): the XP line under "You solved it" and the bar under the tree
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
