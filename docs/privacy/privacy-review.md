@@ -382,8 +382,12 @@ switches into a closed "For teachers" box folds them away; it does not lock the 
 (it shows answers) is offered only when the page's address carries `?teacher=1`. The page reads that from the address
 once as it starts; it stores nothing new and sends nothing new. With the link, the teacher-view toggle is stored in the
 browser as before (still the only thing kept). Without it the switch is taken out of the page and a stored toggle is
-neither read nor changed. The link keeps students from finding the answers by accident; it is not a password or an
-account, and the page has no way to tell who opened it.
+neither read nor changed. A page whose address can't carry the link (a Claude Artifact) has a "Teacher word" box in
+"For teachers" instead: the word set in `src/look-config.js` shows the switch for that visit, the same way. What is
+typed in the box is compared in the page and never stored or sent (the box has autocomplete off, so the browser keeps
+no list of it either); a later visit with neither the link nor the word does not read the stored toggle. The link and
+the word keep students from finding the answers by accident; they are not a password or an account (the word is in the
+page's code), and the page has no way to tell who opened it.
 
 ## Risks and what was done about them
 

@@ -21947,7 +21947,8 @@ let browser;
 // ?teacher=1 in the address. Without it the switch is not in the page, the view stays off and a stored "stepcheck-teacher"
 // of '1' does nothing; with it the switch works and is kept as before (the only thing the page stores); with ?lang=es
 // too; by keyboard; nothing else stored or sent. A hash never counts (the tree's links use it). The server's page too.
-// E2E_ONLY=dec-1 runs these checks alone.
+// For a page whose address can't carry the link (a Claude Artifact), the teacher word in "For teachers" does the same
+// for the visit (section E). E2E_ONLY=dec-1 runs these checks alone.
 async function dec1Checks(browser) {
   const STR = require('../src/strings.js');
   const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
@@ -21986,7 +21987,11 @@ async function dec1Checks(browser) {
     await page.keyboard.press('Enter');
     await tabKey(page);
     const first = await page.evaluate(() => document.activeElement && document.activeElement.id);
-    ok('dec-1, keyboard, no link: Tab reaches "For teachers", Enter opens it, the next Tab is the teacher notes switch (no teacher view switch)', reached && first === 'tree-tutor', String(reached) + ' ' + first);
+    await tabKey(page);
+    await tabKey(page);
+    const third = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    ok('dec-1, keyboard, no link: Tab reaches "For teachers", Enter opens it, the next Tabs are the teacher word box, its button and the teacher notes switch (no teacher view switch)',
+      reached && first === 'teacher-word-input' && third === 'tree-tutor', String(reached) + ' ' + first + ' ' + third);
     // a hash is not the link (the tree's links use the hash)
     await go(page, '#teacher=1');
     v = await look(page);
@@ -22008,6 +22013,7 @@ async function dec1Checks(browser) {
     let v = await look(page);
     ok('dec-1: with ?teacher=1 the teacher view switch is in "For teachers", unticked, the view off, the box closed', v.toggle && v.switches.join() === 'teacher-toggle,tree-tutor,tree-review' && !v.checked && !v.view && !v.ftOpen &&
       v.label === STR.en['teacher-toggle'], JSON.stringify(v));
+    ok('dec-1: with ?teacher=1 there is no teacher word box', !(await page.$('#teacher-word')) && !(await page.$('#teacher-word-input')));
     await page.focus('#btn-check');
     const reached = await tabUntil(page, () => { const a = document.activeElement; return !!a && a.matches('#for-teachers > summary'); });
     await page.keyboard.press('Enter');
@@ -22065,6 +22071,149 @@ async function dec1Checks(browser) {
     const v = await look(page);
     ok('dec-1 (?lang=es, no link, stored 1): no switch, no teacher view', !v.toggle && !v.view, JSON.stringify(v));
     ok('dec-1 (?lang=es, no link): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. the teacher word, for a page whose address can't carry ?teacher=1 (a Claude Artifact inside claude.ai): a
+  // labeled box in "For teachers"; the word (src/look-config.js teachers.word, any capitals, spaces around it ignored)
+  // shows the switch for this visit, as the link does; another word gives one neutral line and the focus stays in the
+  // box; what is typed is never stored or sent; a reload with neither the link nor the word shows no switch
+  {
+    const WORD = require('../src/look-config.js').teachers.word;
+    const wordState = (page) => page.evaluate(() => {
+      const vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility();
+      const input = document.getElementById('teacher-word-input'), go = document.getElementById('teacher-word-go'), msg = document.getElementById('teacher-word-msg');
+      return {
+        box: !!document.getElementById('teacher-word'), inputShown: vis(input), goShown: vis(go),
+        label: input && input.labels && input.labels[0] ? input.labels[0].textContent : null, go: go ? go.textContent : null,
+        msg: msg ? msg.textContent : null, msgRole: msg && msg.getAttribute('role'), described: input && input.getAttribute('aria-describedby'),
+        auto: input && input.getAttribute('autocomplete'), value: input ? input.value : null, focus: document.activeElement && document.activeElement.id
+      };
+    });
+    const typedNowhere = (page, words) => page.evaluate((ws) => {
+      const all = [];
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); all.push(k, localStorage.getItem(k)); }
+      for (let i = 0; i < sessionStorage.length; i++) { const k = sessionStorage.key(i); all.push(k, sessionStorage.getItem(k)); }
+      all.push(document.cookie);
+      const text = all.join(' ').toLowerCase();
+      return ws.every((w) => !text.includes(w.toLowerCase()));
+    }, words);
+    const { page, ctx, errors } = await newPage(browser, { teacher: false });
+    outside(page);
+    let w = await wordState(page);
+    ok('dec-1 (word): without the link "For teachers" holds a labeled "Teacher word" box and its "Turn on teacher view" button, described by its status line; the browser keeps no list of what is typed',
+      w.box && w.label === STR.en['tw-label'] && w.go === STR.en['tw-go'] && w.msg === '' && w.msgRole === 'status' && w.described === 'teacher-word-msg' && w.auto === 'off', JSON.stringify(w));
+    // keyboard only: Tab to the summary, Enter, Tab into the box, type a word that is not the teacher word, Enter
+    await page.focus('#btn-check');
+    await tabUntil(page, () => { const a = document.activeElement; return !!a && a.matches('#for-teachers > summary'); });
+    await page.keyboard.press('Enter');
+    await tabKey(page);
+    w = await wordState(page);
+    ok('dec-1 (word), keyboard: after "For teachers" opens, the next Tab is the teacher word box', w.focus === 'teacher-word-input' && w.inputShown && w.goShown, JSON.stringify(w));
+    await page.keyboard.type('lamp');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.getElementById('teacher-word-msg').textContent !== '');
+    w = await wordState(page);
+    let v = await look(page);
+    ok('dec-1 (word): another word gives one neutral line, the focus stays in the box, no switch', w.msg === STR.en['tw-no'] && !/wrong|incorrect/i.test(w.msg) && w.focus === 'teacher-word-input' && !v.toggle && !v.view, JSON.stringify([w, v.toggle]));
+    // a second try with another word: the same line, still no switch
+    await page.keyboard.type('Light house');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(250);
+    w = await wordState(page);
+    v = await look(page);
+    ok('dec-1 (word): a second other word: the same line again, the focus in the box, no switch', w.msg === STR.en['tw-no'] && w.focus === 'teacher-word-input' && !v.toggle, JSON.stringify([w, v.toggle]));
+    // the teacher word, in other capitals and with spaces, pressed with the button by keyboard
+    await page.fill('#teacher-word-input', '  ' + WORD.toUpperCase() + ' ');
+    await page.focus('#teacher-word-input');
+    await tabKey(page);
+    const onGo = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    await page.keyboard.press('Enter');
+    v = await look(page);
+    w = await wordState(page);
+    ok('dec-1 (word), keyboard: Tab to "Turn on teacher view", Enter: the teacher word (any capitals, spaces around it) shows the switch in "For teachers", unticked, the box gone, the focus on the switch',
+      onGo === 'teacher-word-go' && v.toggle && v.switches.join() === 'teacher-toggle,tree-tutor,tree-review' && !v.checked && !v.view && !w.box && w.focus === 'teacher-toggle' && v.label === STR.en['teacher-toggle'], JSON.stringify([onGo, v, w]));
+    await page.keyboard.press('Space');
+    v = await look(page);
+    ok('dec-1 (word), keyboard: Space turns the teacher view on and it shows the answer, as with the link', v.checked && v.view && v.viewText.includes('Teacher view') && v.viewText.includes('Answer'), JSON.stringify(v).slice(0, 300));
+    let s = await stored(page);
+    ok('dec-1 (word): only the switch is stored ("stepcheck-teacher" = 1, as with the link); nothing typed is stored anywhere', s.teacher === '1' && onlyTeacherKey(s) && await typedNowhere(page, ['lamp', 'light house', WORD]), JSON.stringify(s));
+    // a reload with neither the link nor the word: no switch, the view off, the box back and empty, the stored 1 not read
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#row-0', { state: 'attached' });
+    v = await look(page);
+    w = await wordState(page);
+    s = await stored(page);
+    ok('dec-1 (word): a reload with neither the link nor the word: no switch, no teacher view (the stored 1 is not read), the box back and empty', !v.toggle && !v.view && w.box && w.value === '' && s.teacher === '1', JSON.stringify([v.toggle, v.view, w, s]));
+    // the word again with the teacher view left on in this browser: the switch shows ticked and the view at once, as the link does
+    await openTeachers(page);
+    await page.fill('#teacher-word-input', WORD);
+    await page.press('#teacher-word-input', 'Enter');
+    v = await look(page);
+    ok('dec-1 (word): the word with the teacher view left on in this browser: the switch ticked and the view on at once, as with the link', v.toggle && v.checked && v.view && v.viewText.includes('Answer'), JSON.stringify(v).slice(0, 300));
+    await page.uncheck('#teacher-toggle');
+    s = await stored(page);
+    ok('dec-1 (word): turned off, "stepcheck-teacher" = 0 is kept, as before', s.teacher === '0' && onlyTeacherKey(s), JSON.stringify(s));
+    // the language switched before the word: the box's words and, once shown, the switch follow it
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#row-0', { state: 'attached' });
+    await page.click('#lang-toggle');
+    await openTeachers(page);
+    w = await wordState(page);
+    await page.fill('#teacher-word-input', 'gato');
+    await page.press('#teacher-word-input', 'Enter');
+    await page.waitForFunction(() => document.getElementById('teacher-word-msg').textContent !== '');
+    const esMsg = (await wordState(page)).msg;
+    await page.fill('#teacher-word-input', WORD);
+    await page.press('#teacher-word-input', 'Enter');
+    v = await look(page);
+    ok('dec-1 (word): after "Español" the box, its button and its line are in Spanish, and the switch it shows is too', w.label === STR.es['tw-label'] && w.go === STR.es['tw-go'] && esMsg === STR.es['tw-no'] && v.toggle && v.label === STR.es['teacher-toggle'],
+      JSON.stringify([w.label, w.go, esMsg, v.label]));
+    ok('dec-1 (word): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  // Spanish at 320 px (?lang=es): the box in Spanish, the line, the word, no sideways scroll
+  {
+    const WORD = require('../src/look-config.js').teachers.word;
+    const { page, ctx, errors } = await newPage(browser, { teacher: false, query: '?lang=es', viewport: { width: 320, height: 740 } });
+    outside(page);
+    await openTeachers(page);
+    const g = await page.evaluate(() => {
+      const input = document.getElementById('teacher-word-input'), go = document.getElementById('teacher-word-go'), r = input.getBoundingClientRect(), rb = go.getBoundingClientRect();
+      return { label: input.labels[0].textContent, go: go.textContent, w: Math.round(r.width), h: Math.round(r.height), bh: Math.round(rb.height), right: Math.max(r.right, rb.right), side: document.documentElement.scrollWidth <= window.innerWidth, win: window.innerWidth };
+    });
+    ok('dec-1 (word, es, 320 px): "' + STR.es['tw-label'] + '" and "' + STR.es['tw-go'] + '", the box and button at least 44 px tall, inside the screen, no sideways scroll',
+      g.label === STR.es['tw-label'] && g.go === STR.es['tw-go'] && g.h >= 44 && g.bh >= 44 && g.right <= g.win && g.side, JSON.stringify(g));
+    await page.fill('#teacher-word-input', 'faro');
+    await page.press('#teacher-word-input', 'Enter');
+    await page.waitForFunction(() => document.getElementById('teacher-word-msg').textContent !== '');
+    const m = await page.evaluate(() => ({ msg: document.getElementById('teacher-word-msg').textContent, focus: document.activeElement.id, side: document.documentElement.scrollWidth <= window.innerWidth }));
+    ok('dec-1 (word, es, 320 px): another word: "' + STR.es['tw-no'] + '", the focus in the box, no sideways scroll', m.msg === STR.es['tw-no'] && m.focus === 'teacher-word-input' && m.side, JSON.stringify(m));
+    await page.fill('#teacher-word-input', WORD);
+    await page.press('#teacher-word-input', 'Enter');
+    await page.keyboard.press('Space');
+    const v = await look(page);
+    const s = await stored(page);
+    ok('dec-1 (word, es, 320 px): the word shows the switch in Spanish; Space turns the view on, in English; only the switch stored', v.toggle && v.label === STR.es['teacher-toggle'] && v.checked && v.view && v.viewText.includes('Teacher view') && s.teacher === '1' && onlyTeacherKey(s),
+      JSON.stringify([v.toggle, v.label, v.checked, v.view, s]));
+    ok('dec-1 (word, es, 320 px): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  // forced colors and dark: the label, the box and the button show, the label's text has the system text color
+  for (const o of [{ name: 'forced colors', forced: true }, { name: 'dark', dark: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { teacher: false, forced: !!o.forced, dark: !!o.dark });
+    await openTeachers(page);
+    const f = await page.evaluate(() => {
+      const vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility() && e.getBoundingClientRect().width > 0;
+      const input = document.getElementById('teacher-word-input'), label = input.labels[0], go = document.getElementById('teacher-word-go');
+      const probe = document.createElement('span'); probe.style.color = 'CanvasText'; document.body.appendChild(probe);
+      const sys = getComputedStyle(probe).color; probe.remove();
+      const cs = getComputedStyle(label), bg = getComputedStyle(document.body).backgroundColor;
+      return { label: vis(label), input: vis(input), go: vis(go), color: cs.color, sys, bg, opacity: cs.opacity };
+    });
+    ok('dec-1 (word, ' + o.name + '): the label, the box and the button show; the label\'s text is not the page\'s background' + (o.forced ? ' and has the system text color' : ''),
+      f.label && f.input && f.go && f.opacity === '1' && f.color !== f.bg && (!o.forced || f.color === f.sys), JSON.stringify(f));
+    ok('dec-1 (word, ' + o.name + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 

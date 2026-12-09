@@ -202,6 +202,14 @@
       <summary data-i18n="ft-summary">For teachers</summary>
       <a class="teacher-link" id="class-teacher-link" href="/teacher" target="_blank" rel="noopener" data-i18n="class-teacher-link" hidden>For teachers: make a class code</a>
       <label class="teacher-toggle" id="teacher-toggle-row" hidden><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
+      <!-- the teacher word (src/look-config.js `teachers`): shown by src/app.js only without ?teacher=1; the right word
+           shows the switch above for this visit. autocomplete off: the browser keeps no list of what was typed. -->
+      <form class="teacher-word" id="teacher-word" hidden novalidate>
+        <label class="teacher-word__label" for="teacher-word-input" data-i18n="tw-label">Teacher word</label>
+        <span class="teacher-word__row"><input class="teacher-word__input" type="text" id="teacher-word-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="teacher-word-msg">
+        <button type="submit" class="btn btn--ghost teacher-word__go" id="teacher-word-go" data-i18n="tw-go">Turn on teacher view</button></span>
+        <span class="teacher-word__msg" id="teacher-word-msg" role="status"></span>
+      </form>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span data-i18n="tree-tutor-toggle">Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)</span></label>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span data-i18n="tree-review-toggle">Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
     </details>

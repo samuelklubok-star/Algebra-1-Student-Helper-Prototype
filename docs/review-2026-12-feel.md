@@ -297,7 +297,7 @@ Keep these. Students would like them.
 
 Each of these touches a rule, a classroom choice or a deliberate design.
 
-1. **Lock "Teacher view (shows answers)."** Today any student can tick it and see the answer. Options: a special link, a word to type, or the class-code page. This is a classroom and privacy choice. **Decided (December 2026): a special link.** The switch is in the page only with `?teacher=1` in its address; without it the teacher view stays off, even when it was left on in that browser. It keeps students from finding it by accident; it is not a password (`E2E_ONLY=dec-1`).
+1. **Lock "Teacher view (shows answers)."** Today any student can tick it and see the answer. Options: a special link, a word to type, or the class-code page. This is a classroom and privacy choice. **Decided (December 2026): a special link.** The switch is in the page only with `?teacher=1` in its address; without it the teacher view stays off, even when it was left on in that browser. Where the address can't carry it (a Claude Artifact), a teacher word typed under "For teachers" does the same for the visit. It keeps students from finding it by accident; it is not a password (`E2E_ONLY=dec-1`).
 2. **One help button.** Merge "What's next?" and "See an example" into the coach's hint ladder. This changes the order of help and what the teacher card records.
 3. **Count "What's next?" level 4, "See an example" and the warm-up as help.** This changes the done rule. Proposal 1.3 fixes only the words.
 4. **Put "Explain one step" and naming the skills behind a closed "Bonus."** A step explained is part of the done rule, and fewer students might open it.

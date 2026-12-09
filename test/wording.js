@@ -38,7 +38,8 @@ const BANNED_ES = /\b(prueba|examen|nota|calificación|puntaje)\b/i, BANNED_QC =
 // (step Q: "Regents practice", rg-, and the words of its formula sheet and its questions, below; the word "Regents" is fine)
 // (feel review 3.3: the sentences that name what a line did after a solve, cm-)
 // (feel review 4.1: the problem picker's fold, pk-)
-const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk)-|how-speak$|glossary |regents )/;
+// (December 2026, the owner's decision: the teacher word in "For teachers", tw-)
+const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk|tw)-|how-speak$|glossary |regents )/;
 let newStrings = 0;
 const CONTENT = /^(story|example .* story|warm-up .* story|check-up .* story|meaning question|problem |example pool .* choice|check-up item .* choice)/;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another

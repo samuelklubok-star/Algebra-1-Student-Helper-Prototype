@@ -65,6 +65,8 @@
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
     'how-3a': 'This is a prototype.', 'how-3b': 'It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.',
     'teacher-toggle': 'Teacher view (shows answers)',
+    // the teacher word (for a page whose address can't carry ?teacher=1, like a Claude Artifact): in "For teachers"
+    'tw-label': 'Teacher word', 'tw-go': 'Turn on teacher view', 'tw-no': 'That word doesn’t turn it on.',
     'ft-summary': 'For teachers',
     'how-ai-off': 'The AI coach is off right now, so the hints come from the checker’s own list.',
     'tree-tutor-toggle': 'Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)',
@@ -1598,6 +1600,7 @@
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
     'how-3a': 'Esto es un prototipo.', 'how-3b': 'Trabaja con ecuaciones y desigualdades de una variable, simplificar y factorizar, cuadráticas, sistemas de dos ecuaciones y problemas verbales. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
     'teacher-toggle': 'Vista del maestro (muestra las respuestas)',
+    'tw-label': 'Palabra del maestro', 'tw-go': 'Activar la vista del maestro', 'tw-no': 'Esa palabra no la activa.',
     'ft-summary': 'Para maestros',
     'how-ai-off': 'El tutor de IA está apagado ahora, así que las pistas vienen de la lista propia del revisor.',
     'tree-tutor-toggle': 'Notas para el maestro: lo que falta, la ayuda que necesitó cada habilidad y abrir una habilidad para esta visita (solo en inglés)',
