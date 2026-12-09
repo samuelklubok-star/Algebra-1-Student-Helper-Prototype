@@ -19102,8 +19102,10 @@ html { scrollbar-gutter: stable; }
       varied: { distinctShapes: 2, mustInclude: [] },
       // what counts as help (a problem with any of them is "finished with help"): the hints (built-in or AI), a picture
       // card and its flip, the explore panel opened, a line the pictures wrote, sample work loaded, a Watch or Finish
-      // problem. 'flagged' (a line the engine flagged that the student fixed alone) is not in the list: allowed.
-      helpKinds: ['hint-1', 'hint-2', 'hint-3', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+      // problem, and a worked example seen on the problem through "See an example" ('example') or "What's next?" level 4
+      // ('next-4'), as on the tree (progress.done.help in src/tree-config.js). 'flagged' (a line the engine flagged that
+      // the student fixed alone) is not in the list: allowed.
+      helpKinds: ['hint-1', 'hint-2', 'hint-3', 'example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
       sameProblemAfterHelp: 'not',   // a problem seen worked or done with help this visit doesn't count when done again
       // the why question after the first finish without help (when the visit has none that counts yet): at most
       // maxAsks times per visit, with a Skip button, tries tries

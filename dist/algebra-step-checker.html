@@ -18410,7 +18410,7 @@ StepCheckBoot.add("tree-config.js", (function () {
     progress: {
       done: {
         problems: 3,
-        help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+        help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
         autoHelpCounts: false,
         credit: 'used',
         explanation: { need: true, minWords: 3 },
@@ -24783,7 +24783,7 @@ StepCheckBoot.add("pictures-config.js", (function () {
       scope: { maxPower: 2 },
       need: 3,
       varied: { distinctShapes: 2, mustInclude: [] },
-      helpKinds: ['hint-1', 'hint-2', 'hint-3', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
+      helpKinds: ['hint-1', 'hint-2', 'hint-3', 'example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
       sameProblemAfterHelp: 'not',
       explanation: { counts: 'right-first-try', ask: true, maxAsks: 2, tries: 2, skip: true },
       shapeSkills: {
@@ -30118,7 +30118,8 @@ StepCheckBoot.add("clicked.js", (function () {
   var ODD_NOTES = ['letter-times-letter', 'number-times-number', 'power-of-product', 'number-power', 'letter-times-group'];
   var SHAPE_WORDS = { flat: 'no parentheses', 'flat-x2': 'x² terms', 'times-group': 'a number times parentheses',
     'negative-times-group': 'a negative number times parentheses', 'minus-group': 'a minus before parentheses' };
-  var HELP_WORDS = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', card: 'a picture card', 'card-demo': 'the flip',
+  var HELP_WORDS = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', example: 'an example (See an example)',
+    'next-4': 'an example (What\'s next? level 4)', card: 'a picture card', 'card-demo': 'the flip',
     explore: 'the explore panel', 'pictures-wrote': 'lines written with the pictures', sample: 'sample work', worked: 'a worked example',
     partial: 'line 1 done for them', flagged: 'a flagged line' };
   var STAGE_WORDS = { worked: 'Watch', partial: 'Finish', fresh: 'On your own' };
@@ -33984,8 +33985,7 @@ StepCheckBoot.add("app.js", (function () {
       }
     }
     if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts() });
-    if (N.plan.ok && N.level === 4 && N.example) celeNoteExample();
-    if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level, true);
+    if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level + (N.level === 4 && !N.example ? '-none' : ''), true);
     liveQuiet(renderFeedback);
     pmLand('.next [data-fk="nx-level-' + N.level + '"]');
   }
@@ -34174,8 +34174,7 @@ StepCheckBoot.add("app.js", (function () {
     helpTakeOver('example');
     state.example = { key: key, skill: pk ? pk.skill : null, items: pk ? pk.items : [], at: pk ? pk.at : 0, stepped: false, template: tpl };
     if (pk) { exampleLog(pk.skill); exSeenNote(pk.items[pk.at]); }
-    if (pk || tpl) celeNoteExample();
-    noteHelp('example', true);
+    noteHelp(pk || tpl ? 'example' : 'example-none', true);
     liveQuiet(renderFeedback);
     pmLand('[data-fk="exm-top"]');
   }
@@ -41843,7 +41842,8 @@ StepCheckBoot.add("app.js", (function () {
     });
     el.appendChild(h('div', { class: 'tree-came' }, h('h4', { text: t('tree-came-up') }), ul));
   }
-  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
+  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', example: 'an example (See an example)', 'next-4': 'an example (What\'s next? level 4)',
+    card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
     'pictures-wrote': 'lines the pictures wrote', sample: 'sample work', worked: 'a worked problem', partial: 'a half-done problem', 'warm-up': 'a warm-up' };
   function renderTutorMistakes(el) {
     var log = tree.mistakes || [];
