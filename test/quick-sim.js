@@ -91,23 +91,37 @@ function row(S, kind, opts) {
   opts = opts || {};
   const { Q, regions, P } = S, N = opts.n || 600, noise = !!opts.noise;
   const rnd = makeRng(11 + (noise ? 7 : 0) + (kind === 'over' ? 3 : kind === 'under' ? 5 : 0) + (opts.nothing ? 13 : 0));
-  const acc = () => ({ q: 0, cards: 0, cred: 0, fc: 0, under: 0, knownN: 0, below: 0, marks: 0, maxM: 0, reachL: 0, gwAll: 0, gwKnown: 0, two: 0, gap: 0, done: 0, withStart: 0, maxQ: 0, single: 0 });
+  const acc = () => ({ q: 0, cards: 0, cred: 0, fc: 0, under: 0, knownN: 0, below: 0, marks: 0, maxM: 0, reachL: 0, gwAll: 0, gwKnown: 0, two: 0, gap: 0, done: 0, withStart: 0, maxQ: 0, single: 0, missN: 0, missSame: 0, missOwnN: 0, missOwnSame: 0, plotFromIneq: 0 });
   const A = { quick: acc(), both: acc() };
   for (let i = 0; i < N; i++) {
     const knows = student(P, rnd, noise, opts.nothing);
     // each student's answers in the quick start and in the region checks have their own random streams, so a change to
     // one region's chain never moves the quick start's numbers
     const rq = makeRng(1000 + i * 7 + (noise ? 3 : 0) + (kind === 'over' ? 1 : kind === 'under' ? 2 : 0)), rReg = makeRng(500000 + i * 13);
-    const watch = opts.checkSingle ? (st, a, nx) => {
+    let firstMiss = null, missRegion = null;   // the first question answered "not right" (a chain question, a gate or a probe): its skill and region
+    const watch = (st, a, nx) => {
+      if (firstMiss === null && a.type === 'answer' && !a.right) { firstMiss = st.screen.skill; missRegion = st.screen.branch || null; }
+      if (!opts.checkSingle) return;
       // a single miss or a single "Not sure" never decides more than one skill
       const before = Object.keys(st.decided).length, after = Object.keys(nx.decided).length;
       const miss = a.type === 'answer' && !a.right, rate = a.type === 'rate' && a.value !== 'can';
       if ((miss || rate) && after - before > 1) A.quick.single++;
       if (rate && after !== before) A.quick.single++;
-    } : null;
+    };
     const st = walk(Q, knows, kind, noise, rq, {}, watch);
     const res = G.quick.result(Q, st);
     const out = { quick: { res, q: res.questions, cards: res.cards, reached: res.reached, done: st.screen.kind === 'done' } };
+    // the starting point and the first miss (the owner's decision 7, December 2026): the done screen's starting point
+    // (the first Start here, lowest first) in the branch of the first miss, and the Start here of the first miss's own
+    // region; `plotFromIneq` counts the reported case, a first miss on an inequality and a start on plotting points
+    if (firstMiss) {
+      const unit = (x) => cat.byId[x] && cat.byId[x].unit, s0 = res.startHere[0];
+      const mine = res.startHere.find((s) => s.branch === missRegion) || null;
+      A.quick.missN++;
+      if (s0 && unit(s0.id) === unit(firstMiss)) A.quick.missSame++;
+      if (mine) { A.quick.missOwnN++; if (unit(mine.id) === unit(firstMiss)) A.quick.missOwnSame++; }
+      if (/^lin-ineq-/.test(firstMiss) && s0 && s0.id === 'found-plot-points') A.quick.plotFromIneq++;
+    }
     // the region checks, one after another, from what is done so far
     let doneSet = {};
     res.known.forEach((x) => { doneSet[x] = true; });
@@ -148,7 +162,8 @@ function row(S, kind, opts) {
     questions: a.q / N, maxQuestions: a.maxQ, cards: a.cards / N, credited: a.cred / N, falseCredit: a.cred ? a.fc / a.cred : 0, falseN: a.fc,
     underCredit: a.knownN ? a.under / a.knownN : 0, levelsBelow: a.marks ? a.below / a.marks : 0, startHere: a.marks / N, maxStartHere: a.maxM,
     reachLines: a.reachL / N, gwKnown: a.two ? a.gwKnown / a.two : 0, gwAll: a.two ? a.gwAll / a.two : 0, realGap: a.marks ? a.gap / a.marks : 1,
-    doneShare: a.done / N, withStart: a.withStart / N, single: a.single, n: N });
+    doneShare: a.done / N, withStart: a.withStart / N, single: a.single, n: N,
+    missBranch: a.missN ? a.missSame / a.missN : null, missOwnBranch: a.missOwnN ? a.missOwnSame / a.missOwnN : null, missN: a.missN, plotFromIneq: a.plotFromIneq });
   return { quick: fmt(A.quick), both: fmt(A.both) };
 }
 
@@ -158,7 +173,8 @@ function tableRows(label, r) {
     const x = r[w];
     return { setting: label, run: w === 'quick' ? 'quick start' : '+ region checks', questions: x.questions.toFixed(2), cards: x.cards.toFixed(2),
       credited: x.credited.toFixed(2), falseCredit: pct(x.falseCredit), underCredit: pct(x.underCredit), levelsBelow: x.levelsBelow.toFixed(2),
-      startHere: x.startHere.toFixed(2) + ' / ' + x.maxStartHere, reachLines: pct(x.reachLines), gwKnown: pct(x.gwKnown), gwAll: pct(x.gwAll), realGap: pct(x.realGap) };
+      startHere: x.startHere.toFixed(2) + ' / ' + x.maxStartHere, reachLines: pct(x.reachLines), gwKnown: pct(x.gwKnown), gwAll: pct(x.gwAll), realGap: pct(x.realGap),
+      missBranch: x.missBranch === null ? '' : pct(x.missBranch) + ' / ' + (x.missOwnBranch === null ? '' : pct(x.missOwnBranch)), plotFromIneq: w === 'quick' ? String(x.plotFromIneq) : '' };
   });
 }
 // the full check-up (17 questions) on the same honest students, for comparison

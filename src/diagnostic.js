@@ -243,9 +243,12 @@
   //  - quickResult(Q, st, { isDone, route }) -> what to mark done (`known`), the skills asked and answered right
   //    (`right`), the ones credited from them (`credited`), `notYet`, the self-ratings, and `startHere`: per region, the
   //    lowest chain skill "not yet" or rated "Not sure" / "New to me" (only after a question in that region, or a Skip),
-  //    moved down its route (ancestors from the bottom of the map up, the page's light().route order) to the lowest skill
-  //    not done whose prerequisites are done (and, when there is one, that no done skill is over) while one of its own
-  //    prerequisites isn't done, so a Start here skill is never locked; lowest first (global depth, then branch order).
+  //    moved down through the prerequisites found missing (a gate missed, or "not yet"), then, while one of its own
+  //    prerequisites isn't done, to the nearest skill under it (the fewest prerequisite links) that is not done and whose
+  //    prerequisites are done: one no done skill is over first, then one in its own branch (diagnostic.quick.start, the
+  //    owner's decision 7 of December 2026; start.rule 'low' brings back the older move, to the lowest such skill on its
+  //    route, the page's light().route order). So a Start here skill is never locked; `from` names the skill it came
+  //    from. The list is lowest first (global depth, then branch order).
   //  - quickMinutes(Q): maxQuestions × secondsEach + maxCards × secondsPerCard, in minutes. quickMinutesFor(region, opts)
   //    gives the same number from the config alone, with no plan built.
   var RATED = { 'not-sure': true, 'new': true };
@@ -296,7 +299,8 @@
     var L = quickLimits(region, opts);
     return { P: P, cat: cat, region: region, order: order, chains: chains, entry: entry, perBranch: per, items: items, gdepth: gdepth,
       branchOrder: branchOrder, maxQuestions: L.maxQuestions, maxCards: L.maxCards,
-      secondsEach: L.secondsEach, secondsPerCard: L.secondsPerCard, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere };
+      secondsEach: L.secondsEach, secondsPerCard: L.secondsPerCard, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere,
+      start: merge({ rule: 'low', sameBranch: true }, Qc.start || {}) };
   }
   // the limits of a quick start (region null) or a region check, from the config alone (quickPlan's own numbers)
   function quickLimits(region, opts) {
@@ -591,6 +595,29 @@
     return list.sort(function (a, b) { return Q.gdepth[a] - Q.gdepth[b] || qUnit(Q, a) - qUnit(Q, b) || (a < b ? -1 : 1); });
   }
   function qUnit(Q, id) { var u = Q.cat.byId[id] && Q.cat.byId[id].unit, i = Q.branchOrder.indexOf(u); return i < 0 ? Q.branchOrder.length : i; }
+  // The starting point under a locked skill the student missed (or rated "Not sure" / "New to me"), by the owner's
+  // decision of December 2026 (docs/review-2026-12-feel.md, decision 7): the nearest skill under it on the skill map
+  // (prerequisite links counted from it, through coming-soon skills) that is not done, can be finished now and is open.
+  // Preferred in turn: one no done skill sits over (the student showed what is over it), one in the same branch as the
+  // skill missed (diagnostic.quick.start.sameBranch), the fewest links away, then the lowest (global depth, branch order).
+  // null when no skill under it fits: the caller keeps the older rule (the lowest open skill on its route).
+  function qNearest(Q, from, skip, isDone, open, covered) {
+    var dist = {}, queue = [from], fits = [], y, c, m;
+    dist[from] = 0;
+    while (queue.length) {
+      y = queue.shift(); c = Q.cat.byId[y];
+      for (m = 0; c && m < c.prerequisites.length; m++) if (!own(dist, c.prerequisites[m])) { dist[c.prerequisites[m]] = dist[y] + 1; queue.push(c.prerequisites[m]); }
+    }
+    for (y in dist) if (own(dist, y) && y !== from && y !== skip && !isDone(y) && Q.cat.byId[y] && Q.cat.byId[y].canFinish && open(y)) fits.push(y);
+    if (!fits.length) return null;
+    var unit = Q.cat.byId[from] && Q.cat.byId[from].unit, same = Q.start.sameBranch !== false;
+    fits.sort(function (a, b) {
+      return (covered(a) ? 1 : 0) - (covered(b) ? 1 : 0) ||
+        (same ? (Q.cat.byId[a].unit === unit ? 0 : 1) - (Q.cat.byId[b].unit === unit ? 0 : 1) : 0) ||
+        dist[a] - dist[b] || Q.gdepth[a] - Q.gdepth[b] || qUnit(Q, a) - qUnit(Q, b) || (a < b ? -1 : 1);
+    });
+    return fits[0];
+  }
   function quickResult(Q, st, opts) {
     var P = Q.P, known = {}, notYet = [], id, i;
     for (id in st.decided) {
@@ -616,9 +643,15 @@
       // a locked skill with a Start here from an earlier region under it: that place comes first, so no marker here
       if (!dn.open && start.some(function (s0) { return has(P.all[at] || [], s0.id) || has(P.all[x] || [], s0.id); })) return;
       if (!dn.open) {
-        var r = route(at).filter(function (y) { return y !== x && !isDone(y) && Q.cat.byId[y] && Q.cat.byId[y].canFinish; });
-        var fits = r.filter(open), clear = fits.filter(function (y) { return !covered(y); });
-        at = clear[0] || fits[0] || r[0] || at;
+        // the nearest open skill under the one the student missed (the owner's decision, December 2026), else as before:
+        // the lowest open skill on its route
+        var near = Q.start.rule === 'near' ? qNearest(Q, at, x, isDone, open, covered) : null;
+        if (near) at = near;
+        else {
+          var r = route(at).filter(function (y) { return y !== x && !isDone(y) && Q.cat.byId[y] && Q.cat.byId[y].canFinish; });
+          var fits = r.filter(open), clear = fits.filter(function (y) { return !covered(y); });
+          at = clear[0] || fits[0] || r[0] || at;
+        }
       }
       if (!start.some(function (s) { return s.id === at; })) start.push({ id: at, reason: why, branch: b, from: x });
     });

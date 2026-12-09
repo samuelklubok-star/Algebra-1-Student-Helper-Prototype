@@ -1721,6 +1721,64 @@ async function feel14Checks(browser) {
   // the words: neutral and short, in both languages
   ok('feel 1.4: the new words are in both languages, never "wrong" or "together", at most two sentences', ['qc-end', 'qc-turn-again', 'qc-why-answers', 'qc-why-path'].every((k) => ['en', 'es'].every((l) => typeof STRF[l][k] === 'string' && STRF[l][k] && !/wrong|incorrect|failed|together|juntos/i.test(STRF[l][k]) && (STRF[l][k].match(/[.!?](\s|$)/g) || []).length <= 2)));
 }
+// ------------------------------------------------ December 2026, the owner's decision 7: the starting point after a miss
+// The check-up still gives no verdict on an answer, but its starting point is the nearest open skill under what the
+// student missed (src/diagnostic.js qNearest, diagnostic.quick.start in src/tree-config.js). A: the reported case ("I can
+// do this" everywhere, Ground work right, both inequality questions missed twice): the start is two-step equations, never
+// plotting points, and the done screen says which skill it leads to. B: two-step equations right, the inequality's
+// number line graph and plotting points missed: plotting points is the nearest open skill, and the sentence says why.
+// English, then Spanish at 320 px; nothing stored or sent. E2E_ONLY=dec-7 runs these checks alone.
+async function dec7Checks(browser) {
+  const STRF = require('../src/strings.js'), ENG = require('../src/engine.js');
+  const fill = (lg, key, params) => ENG.fillMessage(STRF[lg][key], params);
+  const SK = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]\s*$/, ''), SKES = (id) => (ES_SKILLS[id] && ES_SKILLS[id].name) || SK(id);
+  const quiet = (u) => /^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) || /^(data|blob):/.test(u);
+  const storeOf = (page) => page.evaluate(() => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: o, session: ss, cookie: document.cookie }; });
+  const doneScreen = (page) => page.evaluate(() => {
+    const pt = document.getElementById('qc-start-point'), w = document.getElementById('qc-why'), go = document.getElementById('qc-go'), r = document.documentElement;
+    return { point: pt ? pt.textContent : null, skill: pt ? pt.dataset.skill : null, why: w ? w.textContent : null, from: w ? w.dataset.from || null : null, desc: go ? go.getAttribute('aria-describedby') : null,
+      text: document.getElementById('tree-diag').innerText, right: w ? w.getBoundingClientRect().right : 0, pointRight: pt ? pt.getBoundingClientRect().right : 0, noScroll: r.scrollWidth <= r.clientWidth };
+  });
+  // A: "I can do this" on every card; only Ground work questions right (the six questions run out on the inequalities)
+  const overPolicy = (x) => (x.kind === 'card' ? 'can' : x.kind === 'question' ? (/^found-/.test(x.skill) ? 'right' : 'miss') : x.kind === 'anyway' ? 'yes' : 'next');
+  // B: honest: knows Ground work's chain and two-step equations, "Not sure" on the rest, and "Not sure yet" (a miss) on
+  // the questions it doesn't know (a plotting question takes a point, so a typed number would only be asked again)
+  const KNOWS_B = ['found-integer-add-sub', 'found-integer-mult-div', 'found-one-step-equation', 'lin-two-step'];
+  const honestPolicy = (x) => (x.kind === 'card' ? (KNOWS_B.includes(x.skill) ? 'can' : 'not-sure') : x.kind === 'question' ? (KNOWS_B.includes(x.skill) ? 'right' : 'notyet') : x.kind === 'anyway' ? 'yes' : 'next');
+  for (const lang of ['en', 'es']) {
+    const S = STRF[lang], es = lang === 'es', NM = es ? SKES : SK;
+    for (const kase of ['A', 'B']) {
+      if (es && kase === 'B') continue;   // the Spanish run checks the reported case
+      const { page, ctx, errors } = await newPage(browser, { mode: 'quick', query: es ? '?lang=es' : '', viewport: es ? { width: 320, height: 800 } : null });
+      const sent = []; page.on('request', (r) => { if (!quiet(r.url())) sent.push(r.method() + ' ' + r.url()); });
+      const tag = 'dec-7 ' + kase + ' (' + lang + (es ? ', 320 px' : '') + '): ';
+      await qcOpen(page);
+      await page.click('#qc-start');
+      const seen = await qcDrive(page, kase === 'A' ? overPolicy : honestPolicy, 40);
+      await page.waitForSelector('#qc-done');
+      const qs = seen.filter((x) => x.kind === 'question');
+      const d = await doneScreen(page);
+      if (kase === 'A') {
+        const missed = qs.filter((x) => /^lin-ineq-/.test(x.skill)).map((x) => x.skill);
+        ok(tag + 'the reported case: both inequality questions asked twice, six questions, no gate question', missed.join() === 'lin-ineq-compound,lin-ineq-compound,lin-ineq-flip,lin-ineq-flip' && qs.length === QC_CFG.maxQuestions && !qs.some((x) => x.qkind === 'gate'), JSON.stringify(qs.map((x) => [x.skill, x.qkind])));
+        ok(tag + 'the starting point is two-step equations, the nearest open skill under the inequality missed, never plotting points', d.skill === 'lin-two-step' && d.point.includes(fill(lang, 'qc-start-here', { skill: NM('lin-two-step') })) && !d.point.includes(NM('found-plot-points')), JSON.stringify(d));
+        ok(tag + 'the sentence under it says which skill it leads to: "' + fill(lang, 'qc-why-under', { skill: NM('lin-ineq-flip') }) + '"', d.why === fill(lang, 'qc-why-under', { skill: NM('lin-ineq-flip') }) && d.from === 'lin-ineq-flip', JSON.stringify(d));
+      } else {
+        ok(tag + 'two-step equations right, then the gate questions on the number line graph and plotting points', qs.some((x) => x.skill === 'lin-two-step') && qs.filter((x) => x.qkind === 'gate').map((x) => x.skill).join() === 'found-inequality-graph,found-plot-points', JSON.stringify(qs.map((x) => [x.skill, x.qkind])));
+        ok(tag + 'plotting points is the nearest open skill here, so the starting point stays there', d.skill === 'found-plot-points' && d.point.includes(fill(lang, 'qc-start-here', { skill: NM('found-plot-points') })), JSON.stringify(d));
+        ok(tag + 'and the sentence says why: "' + fill(lang, 'qc-why-under', { skill: NM('lin-ineq-two-step') }) + '"', d.why === fill(lang, 'qc-why-under', { skill: NM('lin-ineq-two-step') }) && d.from === 'lin-ineq-two-step', JSON.stringify(d));
+      }
+      ok(tag + 'the start button is described by the sentence, and the screen gives no verdict', d.desc === 'qc-why' && !/\b(wrong|incorrect|failed|missed|not right|incorrect[oa]s?|fallaste|equivocad[oa])\b/i.test(d.text), JSON.stringify([d.desc, d.text]));
+      if (es) ok(tag + 'fits 320 px with no sideways scroll', d.right <= 320 && d.pointRight <= 320 && d.noScroll, JSON.stringify(d));
+      const st = await storeOf(page);
+      ok(tag + 'nothing stored or sent', sent.length === 0 && st.local.every((k) => k === 'stepcheck-teacher') && st.session === 0 && st.cookie === '', JSON.stringify([sent, st]));
+      ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
+  // the words: one sentence in both languages, never a verdict
+  ok('dec-7: the new sentence is in both languages, one sentence, never "wrong"', ['en', 'es'].every((l) => typeof STRF[l]['qc-why-under'] === 'string' && STRF[l]['qc-why-under'].includes('{skill}') && !/wrong|incorrect|failed|missed/i.test(STRF[l]['qc-why-under']) && (STRF[l]['qc-why-under'].match(/[.!?](\s|$)/g) || []).length === 1));
+}
 async function quickChecks(browser) {
   const F = QC_CFG.spine.foundations;
   // ---- the intro, then the card flow by keyboard only
@@ -15985,6 +16043,8 @@ let browser;
   if (process.env.E2E_ONLY === 'quick') { await quickChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-1-4 runs the check-up's neutral words alone (December 2026 review, proposal 1.4)
   if (process.env.E2E_ONLY === 'feel-1-4') { await feel14Checks(browser); await finish(); return; }
+  // E2E_ONLY=dec-7 runs the owner's decision 7 of December 2026 alone (the check-up's starting point after a miss)
+  if (process.env.E2E_ONLY === 'dec-7') { await dec7Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-8 runs the check-up's focus mode checks alone (docs/review-2026-12-feel.md, proposal 4.8)
   if (process.env.E2E_ONLY === 'feel-4-8') { await feel48Checks(browser); await finish(); return; }
   // E2E_ONLY=handoff runs the short hand-off card's checks alone (five items, then Details)
@@ -22281,6 +22341,7 @@ let browser;
 
   // ------------------------------------------------ 4v. The quick check-up (step N): cards, Start here, region checks
   await quickChecks(browser);
+  await dec7Checks(browser);   // the starting point after a miss (the owner's decision 7, December 2026)
   await feel48Checks(browser);   // the check-up's focus mode (docs/review-2026-12-feel.md, proposal 4.8)
   await handoffShortChecks(browser);
 

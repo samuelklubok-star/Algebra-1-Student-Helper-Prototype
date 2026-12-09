@@ -460,6 +460,72 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
   void runActs;
 }
 {
+  // the starting point under a locked skill the student missed (the owner's decision 7, December 2026): the nearest open
+  // skill under it that is not done, in its own branch when there is one, never plotting points in Ground work when
+  // two-step equations are nearer. The reported case: "I can do this" everywhere, Ground work right, both inequality
+  // questions missed twice; the six questions are used up, so no gate question is asked.
+  ok(QC.start && QC.start.rule === 'near' && Qp.start.rule === 'near', `diagnostic.quick.start.rule is 'near' (${QC.start && QC.start.rule})`);
+  const F0 = Qp.chains.foundations;
+  const knowsG = (s) => F0.includes(s.skill) || (s.probe && cat.byId[s.skill].unit === 'foundations');
+  const overRun = (Q, knows) => {
+    let z = QK.init(Q, {}), g = 0;
+    while (z.screen.kind !== 'done' && g++ < 80) {
+      const s0 = z.screen;
+      z = QK.act(Q, z, s0.kind === 'card' ? { type: 'rate', value: 'can' } : s0.kind === 'question' ? { type: 'answer', right: knows(s0) } : s0.kind === 'anyway' ? { type: 'anyway', yes: true } : { type: 'next' });
+    }
+    return z;
+  };
+  const zi = overRun(Qp, knowsG), ri = QK.result(Qp, zi);
+  const ineqMissed = ['lin-ineq-compound', 'lin-ineq-flip'].every((x) => zi.decided[x] === false);
+  ok(ineqMissed && zi.questions === QC.maxQuestions && !Object.keys(zi.gated).length, `the reported case: both inequality questions missed, ${zi.questions} questions, no gate (${JSON.stringify(zi.decided)})`);
+  const s0 = ri.startHere[0] || {};
+  ok(ri.startHere.length === 1 && s0.id === 'lin-two-step' && s0.from === 'lin-ineq-flip' && s0.reason === 'missed', `a miss on inequalities starts on two-step equations, the nearest open skill under it, not on plotting points (${JSON.stringify(ri.startHere)})`);
+  ok(cat.byId[s0.id] && cat.byId[s0.id].prerequisites.every((p) => ri.known.includes(p)) && cat.byId[s0.id].unit === 'linear-equations', 'that starting point is open and in the Equations branch, like the skill missed');
+  // the older rule (start.rule 'low') on the same answers: plotting points, the lowest open skill on the route
+  const Qlow = QK.plan(cat, D.problems, { items: ITEMS, config: { quick: { start: { rule: 'low' } } } });
+  const rlow = QK.result(Qlow, overRun(Qlow, knowsG));
+  ok(rlow.startHere.length === 1 && rlow.startHere[0].id === 'found-plot-points' && rlow.known.join() === ri.known.join(), `start.rule 'low' brings back the older start, plotting points, with the same credit (${rlow.startHere.map((x) => x.id)})`);
+  // when two-step equations are done, plotting points IS the nearest open skill under an inequality (the number line
+  // graph needs it): the start stays there, and says which skill it came from (the done screen's sentence names it)
+  const knowsT = (s) => knowsG(s) || s.skill === 'lin-two-step';
+  let zt = QK.init(Qp, {}), gt = 0;
+  while (zt.screen.kind !== 'done' && gt++ < 80) {
+    const s1 = zt.screen, k = knowsT(s1);
+    zt = QK.act(Qp, zt, s1.kind === 'card' ? { type: 'rate', value: k ? 'can' : 'not-sure' } : s1.kind === 'question' ? { type: 'answer', right: k } : s1.kind === 'anyway' ? { type: 'anyway', yes: true } : { type: 'next' });
+  }
+  const rt = QK.result(Qp, zt), eq = rt.startHere.find((x) => x.branch === 'linear-equations') || {};
+  ok(rt.known.includes('lin-two-step') && eq.id === 'found-plot-points' && eq.from === 'lin-ineq-two-step', `two-step equations right, the inequality and its number line graph not yet: plotting points, from ${eq.from} (${JSON.stringify(rt.startHere)})`);
+  // every Start here moved down from a locked skill is the nearest open skill under it (300 noisy students of each kind)
+  const near = (Q, st, r) => {
+    const isDone = (x) => r.known.includes(x), open = (x) => cat.byId[x].prerequisites.every((p) => isDone(p) || !cat.byId[p].canFinish);
+    const covered = (x) => r.known.some((k) => Q.P.all[k].includes(x));
+    return r.startHere.every((sh) => {
+      if (!open(sh.id) || isDone(sh.id)) return false;
+      // the skill it came from, or a prerequisite found missing on the way down (a gate missed, "not yet"): the start
+      // itself when it is open, else the nearest open skill under one of them
+      const tops = [sh.from].concat(Q.P.all[sh.from].filter((x) => st.decided[x] === false || (st.gated[x] && st.knows[x] === false)));
+      if (tops.includes(sh.id)) return true;
+      return tops.some((top) => {
+        const dist = { [top]: 0 }, q = [top];
+        while (q.length) { const y = q.shift(); cat.byId[y].prerequisites.forEach((p) => { if (!(p in dist)) { dist[p] = dist[y] + 1; q.push(p); } }); }
+        if (!(sh.id in dist)) return false;
+        const fits = Object.keys(dist).filter((x) => x !== top && !isDone(x) && cat.byId[x].canFinish && open(x));
+        const key = (x) => [covered(x) ? 1 : 0, cat.byId[x].unit === cat.byId[top].unit ? 0 : 1, dist[x]];
+        const best = fits.map(key).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])[0];
+        return best && key(sh.id).join() === best.join();
+      });
+    });
+  };
+  let notNear = 0, moved = 0;
+  const rndN = SIM.makeRng(91);
+  for (let i = 0; i < 300; i++) {
+    const knows = SIM.student(Qp.P, rndN, true, false), z = SIM.walk(Qp, knows, ['honest', 'over', 'under'][i % 3], true, rndN, {}, null), r = QK.result(Qp, z);
+    moved += r.startHere.filter((x) => x.id !== x.from).length;
+    if (!near(Qp, z, r)) notNear++;
+  }
+  ok(notNear === 0 && moved > 0, `300 noisy students: every Start here moved down is the nearest open skill under the skill it came from (${moved} moved, ${notNear} not)`);
+}
+{
   // game.path's fifth argument: Start here first within a rank, in its order; without it, as before
   const GM = require('../src/game.js');
   const w = GM.weights(skills), stF = (id) => (cat.byId[id].prerequisites.length ? 'locked' : 'open');

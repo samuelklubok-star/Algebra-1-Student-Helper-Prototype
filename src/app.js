@@ -6091,8 +6091,12 @@
     // button starts the session on it; with no session to offer, the button opens the skill's practice as before
     var ssGoal = ssPrimaryNow() === 'session' ? ssTarget() : null;
     // one sentence on why the starting point is this skill (no verdict on any answer): from the check-up's starting
-    // points, or else the next skill on the path
-    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', text: t(qcStartHere().some(function (s0) { return s0.id === (ssGoal || first); }) ? 'qc-why-answers' : 'qc-why-path') }) : null;
+    // points, or else the next skill on the path. A starting point moved down under a skill of the check-up (its `from`,
+    // the owner's decision 7 of December 2026) names the skill it leads to, so a start in another region makes sense
+    var sp0 = qcStartHere().filter(function (s0) { return s0.id === (ssGoal || first); })[0];
+    var up0 = sp0 && sp0.from && sp0.from !== sp0.id && tree.cat.byId[sp0.from] && !qcIsDone(sp0.from) ? sp0.from : null;
+    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', 'data-from': up0 || null,
+      text: up0 ? t('qc-why-under', { skill: skillName(up0) }) : t(sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
     if (ssGoal) {
       el.appendChild(h('p', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssGoal }, iconAs('pin', 'qc-start-point__icon'), t('qc-start-here', { skill: skillName(ssGoal) })));
       el.appendChild(why);
