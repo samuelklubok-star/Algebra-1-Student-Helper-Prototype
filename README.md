@@ -474,6 +474,12 @@ Teachers can see how their class is doing without collecting names or student wo
 3. Save the private dashboard link. It opens the totals for the last 7 or 30 days: problems finished, problems started but not finished, and the mistake types that came up most. Anyone with that link can see the totals, and a lost link can't be recovered.
 4. **Delete all class data** deletes the class code and every total at once.
 
+**The teacher view (shows answers)** is offered only with the teacher's link: open the student page with `?teacher=1`
+added to its address (`/?teacher=1`, or `&teacher=1` after another setting, as in `/?lang=es&teacher=1`), and the
+switch appears in "For teachers" at the bottom of the page. Without it the switch is not in the page and the teacher
+view stays off, even if it was left on in that browser. This keeps students from finding it by accident; it is not a
+password.
+
 How it counts:
 - A problem counts as finished when every step checks out.
 - It counts as not finished when the student checked at least once and then moved on or left the page. It moves to finished if the student comes back and finishes.

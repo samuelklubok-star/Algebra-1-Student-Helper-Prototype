@@ -195,11 +195,13 @@
       <p><strong data-i18n="how-3a">This is a prototype.</strong> <span data-i18n="how-3b">It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.</span></p>
     </details>
     <!-- "For teachers" (a quiet header and footer): the teacher's switches in one closed box, on both tabs. Folded, not
-         locked. Teacher notes and the map review show on the Skill tree tab: turning one on from Practice opens that tab. -->
+         locked. Teacher notes and the map review show on the Skill tree tab: turning one on from Practice opens that tab. The
+         teacher view's switch (it shows answers) starts hidden and shows only with ?teacher=1 in the address; without it
+         src/app.js takes it out of the page (December 2026, the owner's decision on the feel review's item 1). -->
     <details class="for-teachers" id="for-teachers">
       <summary data-i18n="ft-summary">For teachers</summary>
       <a class="teacher-link" id="class-teacher-link" href="/teacher" target="_blank" rel="noopener" data-i18n="class-teacher-link" hidden>For teachers: make a class code</a>
-      <label class="teacher-toggle"><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
+      <label class="teacher-toggle" id="teacher-toggle-row" hidden><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span data-i18n="tree-tutor-toggle">Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)</span></label>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-review"> <span data-i18n="tree-review-toggle">Map review for teachers: show skill ids, practice problems and what the checker can do (English only)</span></label>
     </details>

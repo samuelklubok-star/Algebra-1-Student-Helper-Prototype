@@ -111,6 +111,21 @@ const twoFilled = (page) => page.evaluate(() => {
   window.scrollTo(0, y0);
   return out;
 });
+// The teacher's link (December 2026, the owner's decision on the feel review's item 1): the teacher view's switch is in
+// the page only with ?teacher=1. The older checks turn the teacher view on, so newPage and serverPage add it to the
+// address unless `teacher: false` (section dec-1 checks the page without it). It goes before a hash (#skill-…) and
+// after any other parameter (?lang=es).
+function teacherQuery(q) {
+  q = q || '';
+  const i = q.indexOf('#'), search = i < 0 ? q : q.slice(0, i), hash = i < 0 ? '' : q.slice(i);
+  return (search && search !== '?' ? search + '&' : '?') + 'teacher=1' + hash;
+}
+function teacherUrl(url) {
+  const u = new URL(url);
+  if (/^\/teacher/.test(u.pathname) || u.searchParams.has('teacher')) return url;   // the teacher dashboard: not the student page
+  u.searchParams.append('teacher', '1');
+  return u.toString();
+}
 async function newPage(browser, opts) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: opts.scale || 1,
     forcedColors: opts.forced ? 'active' : 'none', reducedMotion: opts.reduced ? 'reduce' : 'no-preference', hasTouch: !!opts.touch, isMobile: !!opts.touch });
@@ -135,7 +150,7 @@ async function newPage(browser, opts) {
   if (opts.before) { await page.route('https://other.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p id="other">another page</p>' })); await page.goto('https://other.test/'); }   // a page before the app in the history
   if (opts.clock) await page.clock.install({ time: new Date('2026-10-01T09:00:00Z') });   // timers move only when the test says
   dbg('goto');
-  await page.goto('https://artifact.test/' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
+  await page.goto('https://artifact.test/' + (opts.teacher === false ? (opts.query || '') : teacherQuery(opts.query)), { waitUntil: 'domcontentloaded' });
   dbg('loaded');
   await page.waitForSelector('#row-0', { state: /#(map|branch-|skill-)/.test(opts.query || '') ? 'attached' : 'visible' });   // a tree link opens the tree tab (Part A)
   dbg('rows');
@@ -292,7 +307,7 @@ async function serverPage(browser, url, opts) {
   });
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N, as in newPage
   await page.addInitScript(NO_SPEECH);   // as in newPage
-  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.goto(opts.teacher === false ? url : teacherUrl(url), { waitUntil: 'domcontentloaded' });
   // the student page starts once its data is unpacked (src/boot.js): wait for the app, as newPage does with its first row
   // (the teacher page has no start script and is ready as it loads)
   await page.waitForFunction(() => !window.StepCheckBoot || (window.StepCheckBoot.ready && !!document.getElementById('row-0')));
@@ -10447,7 +10462,7 @@ async function fixes2026Errors(browser) {
       await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', async (r) => { await gate; r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }); });
       await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
       await page.addInitScript(NO_SPEECH);
-      await page.goto('https://artifact.test/' + (lg === 'es' ? '?lang=es' : ''), { waitUntil: 'commit' });
+      await page.goto('https://artifact.test/' + (lg === 'es' ? '?lang=es&teacher=1' : '?teacher=1'), { waitUntil: 'commit' });   // the teacher's link: its switch is one of the frame's buttons
       await page.waitForSelector('#btn-check', { state: 'attached' });
       await page.waitForTimeout(500);
       const ids = ['lang-toggle', 'view-tab-practice', 'view-tab-tree', 'btn-sample', 'btn-clear', 'btn-add', 'btn-check', 'btn-next', 'btn-example', 'teacher-toggle'];
@@ -15608,6 +15623,8 @@ let browser;
   // E2E_ONLY=feel-4-4: the December 2026 review's proposal 4.4 alone (hints and line 1's grey text fit the problem's kind)
   if (process.env.E2E_ONLY === 'feel-4-4') { await feel44Checks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'feel-4-5') { await feelQuietHeaderChecks(browser); await finish(); return; }
+  // E2E_ONLY=dec-1: the teacher view only with the teacher's link, ?teacher=1 (the owner's decision, December 2026)
+  if (process.env.E2E_ONLY === 'dec-1') { await dec1Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-9: the skill tree tab with the map first and the extras folded (review 4.9)
   if (process.env.E2E_ONLY === 'feel-4-9') { await feel49Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-11 runs the December 2026 feel review's 4.11 checks alone (the region view for phones)
@@ -16110,7 +16127,7 @@ let browser;
     await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     const requests = [];
     page.on('request', (rq) => { if (rq.url().includes('/api/coach') && rq.method() === 'POST') requests.push(JSON.parse(rq.postData() || '{}')); });
-    await page.goto('http://127.0.0.1:' + server.address().port + '/', { waitUntil: 'domcontentloaded' });
+    await page.goto('http://127.0.0.1:' + server.address().port + '/?teacher=1', { waitUntil: 'domcontentloaded' });   // the teacher's link: the check reads the teacher view
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
     ok('server: pill says the AI coach is on', (await text(page, '#ai-pill')).includes('AI coach: on'), await text(page, '#ai-pill'));
     ok('server: photo box shown (server reads images)', !(await page.$eval('#photo', (el) => el.hidden)));
@@ -21899,6 +21916,8 @@ let browser;
   await feel44Checks(browser);
   // ------------------------------------------------ the December 2026 feel review, 4.5: a quiet header
   await feelQuietHeaderChecks(browser);
+  // ------------------------------------------------ the teacher view only with the teacher's link (the owner's decision, December 2026)
+  await dec1Checks(browser);
   // ------------------------------------------------ review December 2026, proposal 4.6: a shorter top while working
   await feelTopChecks(browser);
   // ------------------------------------------------ the December 2026 review, 4.7: fewer controls around one line of work
@@ -21922,3 +21941,151 @@ let browser;
   process.exitCode = 1;
   if (browser) await browser.close().catch(() => {});
 });
+
+// ------------------------------------------------ the teacher's link (December 2026, the owner's decision on item 1 of
+// docs/review-2026-12-feel.md's "Needs the owner's decision"): the teacher view (it shows answers) is offered only with
+// ?teacher=1 in the address. Without it the switch is not in the page, the view stays off and a stored "stepcheck-teacher"
+// of '1' does nothing; with it the switch works and is kept as before (the only thing the page stores); with ?lang=es
+// too; by keyboard; nothing else stored or sent. A hash never counts (the tree's links use it). The server's page too.
+// E2E_ONLY=dec-1 runs these checks alone.
+async function dec1Checks(browser) {
+  const STR = require('../src/strings.js');
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => ({ keys: Object.keys(localStorage), teacher: localStorage.getItem('stepcheck-teacher'), session: sessionStorage.length, cookie: document.cookie }));
+  const onlyTeacherKey = (s) => s.keys.every((k) => k === 'stepcheck-teacher') && s.session === 0 && s.cookie === '';
+  const look = (page) => page.evaluate(() => {
+    const vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility();
+    const tv = document.getElementById('teacher'), ft = document.getElementById('for-teachers');
+    return {
+      toggle: !!document.getElementById('teacher-toggle'), row: !!document.getElementById('teacher-toggle-row'),
+      checked: !!(document.getElementById('teacher-toggle') || {}).checked,
+      view: vis(tv), viewText: tv ? tv.textContent : '', ftOpen: !!ft && ft.open,
+      switches: ['teacher-toggle', 'tree-tutor', 'tree-review'].filter((id) => !!document.getElementById(id) && ft.contains(document.getElementById(id))),
+      label: (document.querySelector('#for-teachers label.teacher-toggle span') || {}).textContent || ''
+    };
+  });
+  const go = async (page, q) => { await page.goto('https://artifact.test/' + q, { waitUntil: 'domcontentloaded' }); await page.waitForSelector('#row-0', { state: 'attached' }); };
+  const SEED = "try { localStorage.setItem('stepcheck-teacher', '1'); } catch (e) {}";
+
+  // ---- A. no link, a stored '1' left from an earlier visit: no switch, the view off, the stored value untouched
+  {
+    const { page, ctx, errors } = await newPage(browser, { teacher: false, init: SEED });
+    outside(page);
+    let v = await look(page);
+    ok('dec-1: without the teacher\'s link the teacher view switch is not in the page at all (not hidden, not disabled: gone)', !v.toggle && !v.row && v.switches.join() === 'tree-tutor,tree-review', JSON.stringify(v));
+    ok('dec-1: without the link a stored "stepcheck-teacher" = 1 does not turn the teacher view on, and "For teachers" starts closed', !v.view && v.viewText === '' && !v.ftOpen, JSON.stringify(v));
+    await page.click('#btn-check');
+    await page.waitForTimeout(300);
+    v = await look(page);
+    ok('dec-1: without the link, after a Check the teacher view (the answer) is still not on the page', !v.view && v.viewText === '' && !(await page.evaluate(() => /Teacher view/.test(document.body.innerText))), JSON.stringify(v));
+    const s = await stored(page);
+    ok('dec-1: without the link the stored value is left as it was (nothing else stored)', s.teacher === '1' && onlyTeacherKey(s), JSON.stringify(s));
+    // keyboard only: "For teachers" opens with Enter and its first switch is the teacher notes
+    await page.focus('#btn-check');
+    const reached = await tabUntil(page, () => { const a = document.activeElement; return !!a && a.matches('#for-teachers > summary'); });
+    await page.keyboard.press('Enter');
+    await tabKey(page);
+    const first = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    ok('dec-1, keyboard, no link: Tab reaches "For teachers", Enter opens it, the next Tab is the teacher notes switch (no teacher view switch)', reached && first === 'tree-tutor', String(reached) + ' ' + first);
+    // a hash is not the link (the tree's links use the hash)
+    await go(page, '#teacher=1');
+    v = await look(page);
+    ok('dec-1: "#teacher=1" (a hash) is not the link: no switch', !v.toggle && !v.view, JSON.stringify(v));
+    // nearby spellings are not the link either
+    for (const q of ['?teacher=0', '?teacher=10', '?teachers=1', '?lang=es&xteacher=1', '?teacher=true']) {
+      await go(page, q);
+      v = await look(page);
+      ok('dec-1: "' + q + '" is not the link: no switch, the view off', !v.toggle && !v.view, JSON.stringify(v));
+    }
+    ok('dec-1 (no link): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. with ?teacher=1, nothing stored yet: the switch is there, works by keyboard, and is kept as before
+  {
+    const { page, ctx, errors } = await newPage(browser, { teacher: false, query: '?teacher=1' });
+    outside(page);
+    let v = await look(page);
+    ok('dec-1: with ?teacher=1 the teacher view switch is in "For teachers", unticked, the view off, the box closed', v.toggle && v.switches.join() === 'teacher-toggle,tree-tutor,tree-review' && !v.checked && !v.view && !v.ftOpen &&
+      v.label === STR.en['teacher-toggle'], JSON.stringify(v));
+    await page.focus('#btn-check');
+    const reached = await tabUntil(page, () => { const a = document.activeElement; return !!a && a.matches('#for-teachers > summary'); });
+    await page.keyboard.press('Enter');
+    await tabKey(page);
+    const first = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    ok('dec-1, keyboard, with the link: Tab reaches "For teachers", Enter opens it, the next Tab is the teacher view switch', reached && first === 'teacher-toggle', String(reached) + ' ' + first);
+    await page.keyboard.press('Space');
+    v = await look(page);
+    ok('dec-1, keyboard, with the link: Space turns the teacher view on and it shows the answer', v.checked && v.view && v.viewText.includes('Teacher view') && v.viewText.includes('Answer'), JSON.stringify(v).slice(0, 400));
+    let s = await stored(page);
+    ok('dec-1: the switch is kept as before ("stepcheck-teacher" = 1) and nothing else is stored', s.teacher === '1' && onlyTeacherKey(s), JSON.stringify(s));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#row-0', { state: 'attached' });
+    v = await look(page);
+    ok('dec-1: the same link again: the teacher view comes back on, "For teachers" open with its switch ticked', v.toggle && v.checked && v.view && v.ftOpen, JSON.stringify(v).slice(0, 300));
+    // the same browser, the page without the link: the stored 1 does nothing
+    await go(page, '');
+    v = await look(page);
+    s = await stored(page);
+    ok('dec-1: the same browser without the link: no switch and no teacher view although "stepcheck-teacher" = 1 is stored', !v.toggle && !v.view && s.teacher === '1', JSON.stringify([v.toggle, v.view, s]));
+    // back with the link: turned off by keyboard, kept as 0
+    await go(page, '?teacher=1');
+    await page.focus('#teacher-toggle');
+    await page.keyboard.press('Space');
+    v = await look(page);
+    s = await stored(page);
+    ok('dec-1, keyboard: Space turns it off and "stepcheck-teacher" = 0 is kept, as before', !v.checked && !v.view && s.teacher === '0' && onlyTeacherKey(s), JSON.stringify([v.checked, v.view, s]));
+    // a tree link with the teacher's link: the tree opens and the switch is there (the hash and the search part together)
+    await go(page, '?teacher=1#map');
+    v = await look(page);
+    ok('dec-1: "?teacher=1#map" opens the tree tab and the switch is in the page', v.toggle && (await page.evaluate(() => !document.getElementById('view-tree').hidden)), JSON.stringify(v));
+    ok('dec-1 (link): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. Spanish, both orders of the parameters, a phone: the switch in Spanish, the view in English
+  for (const q of ['?lang=es&teacher=1', '?teacher=1&lang=es']) {
+    const { page, ctx, errors } = await newPage(browser, { teacher: false, query: q, viewport: { width: 320, height: 740 } });
+    outside(page);
+    let v = await look(page);
+    ok('dec-1 (' + q + ', 320 px): the switch is there, in Spanish', v.toggle && v.label === STR.es['teacher-toggle'] && (await page.evaluate(() => document.documentElement.lang)) === 'es', JSON.stringify(v));
+    await openTeachers(page);
+    await page.focus('#teacher-toggle');
+    await page.keyboard.press('Space');
+    v = await look(page);
+    const s = await stored(page);
+    ok('dec-1 (' + q + '): Space turns it on, the teacher view stays in English, kept as before', v.checked && v.view && v.viewText.includes('Teacher view') && s.teacher === '1' && onlyTeacherKey(s),
+      JSON.stringify([v.checked, v.view, s]));
+    ok('dec-1 (' + q + '): no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    ok('dec-1 (' + q + '): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx, errors } = await newPage(browser, { teacher: false, query: '?lang=es', init: SEED });
+    const v = await look(page);
+    ok('dec-1 (?lang=es, no link, stored 1): no switch, no teacher view', !v.toggle && !v.view, JSON.stringify(v));
+    ok('dec-1 (?lang=es, no link): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. the page from server/index.js: the query string reaches the page, with and without the link
+  {
+    const { createServer } = require('../server/index.js');
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), classes: false });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const A = await serverPage(browser, base + '/', { teacher: false });
+    await A.page.evaluate(() => { try { localStorage.setItem('stepcheck-teacher', '1'); } catch (e) { /* */ } });
+    await A.page.reload({ waitUntil: 'domcontentloaded' });
+    await A.page.waitForSelector('#row-0', { state: 'attached' });
+    let v = await look(A.page);
+    ok('dec-1 (server): "/" with "stepcheck-teacher" = 1 stored: no switch, no teacher view', !v.toggle && !v.view, JSON.stringify(v));
+    await A.page.goto(base + '/?lang=es&teacher=1', { waitUntil: 'domcontentloaded' });
+    await A.page.waitForSelector('#row-0', { state: 'attached' });
+    v = await look(A.page);
+    ok('dec-1 (server): "/?lang=es&teacher=1" serves the page, with the switch in Spanish and the stored view on', v.toggle && v.label === STR.es['teacher-toggle'] && v.checked && v.view, JSON.stringify(v).slice(0, 300));
+    ok('dec-1 (server): no page errors', A.errors.length === 0, A.errors.join(' | '));
+    await A.ctx.close();
+    await new Promise((r) => server.close(r));
+  }
+}

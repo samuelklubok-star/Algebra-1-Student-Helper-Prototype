@@ -119,7 +119,7 @@ async function runSlip(browser, base, slip, STR) {
         out.calls.push({ task: sent.task, promptChars: typeof sent.prompt === 'string' ? sent.prompt.length : 0, status: res.status(), body });
       })());
     });
-    await page.goto(base + '/?lang=' + slip.lang, { waitUntil: 'domcontentloaded' });
+    await page.goto(base + '/?lang=' + slip.lang + '&teacher=1', { waitUntil: 'domcontentloaded' });   // the teacher's link: the teacher view below needs it
     await page.waitForSelector('#row-0');
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
     out.coachOn = (await page.getAttribute('#ai-pill', 'data-state')) === 'on';

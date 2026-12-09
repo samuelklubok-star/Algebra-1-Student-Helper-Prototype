@@ -64,9 +64,13 @@ At the very bottom of the **Skill tree** tab is a switch, **Tutor view**. Tickin
 the gaps, the help each skill needed, the same card with every row open, and a way to unlock a skill for this visit.
 It is meant for you, not for the student. Untick it before handing the device back.
 
-The **Teacher view (shows answers)** switch at the very bottom of the page is different: it shows the answer and
-the mistake the checker found for the problem on screen. Keep it off while a student works. It is the one thing the
-page remembers in the browser.
+The **Teacher view (shows answers)** switch is different: it shows the answer and the mistake the checker found for
+the problem on screen. It is only in the page when you open it with your own link: add `?teacher=1` to the page's
+address (`…/?teacher=1`, or `&teacher=1` after another setting, as in `…/?lang=es&teacher=1`). The switch is then in
+"For teachers" at the very bottom of the page. Without that link the switch is not in the page and the teacher view
+stays off, even on a device where it was left on. This keeps students from finding it by accident; it is not a
+password, so anyone who knows the link can use it. Keep it off while a student works. It is the one thing the page
+remembers in the browser.
 
 ## Between days: the save code
 

@@ -378,6 +378,13 @@ each new fold ("Or pick a problem myself", "More", "Math keys", "Earlier help", 
 toggle is still the only thing kept), nothing new is sent, and the class totals have no new field. Moving the teacher
 switches into a closed "For teachers" box folds them away; it does not lock the teacher view.
 
+**The teacher's link (December 2026, the owner's decision on the feel review's first open question).** The teacher view
+(it shows answers) is offered only when the page's address carries `?teacher=1`. The page reads that from the address
+once as it starts; it stores nothing new and sends nothing new. With the link, the teacher-view toggle is stored in the
+browser as before (still the only thing kept). Without it the switch is taken out of the page and a stored toggle is
+neither read nor changed. The link keeps students from finding the answers by accident; it is not a password or an
+account, and the page has no way to tell who opened it.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

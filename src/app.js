@@ -70,6 +70,11 @@
     return /^es\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'es' : 'en';
   }
   var lang = 'en';
+  // The teacher view (it shows answers) is offered only with the teacher's link: ?teacher=1 in the address (December 2026
+  // feel review, the owner's decision on item 1). Read once, here; never the hash (the tree's links use it). It keeps a
+  // student from finding the switch by accident; it is not a password. Without it the switch is taken out of the page,
+  // the view stays off and a stored "stepcheck-teacher" is not read.
+  var TEACHER_LINK = /[?&]teacher=1(&|$)/.test(window.location.search || '');
   // the page's own waits and lengths that no config file holds (nothing a student or teacher would tune): a picture is
   // redrawn RESIZE_WAIT_MS after the last resize; a live region is quiet LIVE_QUIET_MS (liveQuiet); the explore panel's
   // clock ticks every EXPLORE_TICK_MS; the teacher view lists the last GUARD_LOG_SHOWN AI replies the guard held back
@@ -11263,14 +11268,21 @@
     if (!window.math || !S || !D || !T) { noMath(); return; }
     // the frame's buttons wait off while the page loads (src/shell.html); from here they work
     Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
-    try { state.teacher = window.localStorage.getItem('stepcheck-teacher') === '1'; } catch (e) { state.teacher = false; }
-    $('teacher-toggle').checked = state.teacher;
-    if (state.teacher && $('for-teachers')) $('for-teachers').open = true;   // the switch that turns it off is in view
-    $('teacher-toggle').addEventListener('change', function () {
-      state.teacher = $('teacher-toggle').checked;
-      try { window.localStorage.setItem('stepcheck-teacher', state.teacher ? '1' : '0'); } catch (e) { /* ignore */ }
-      renderTeacher();
-    });
+    state.teacher = false;
+    if (TEACHER_LINK) {
+      // the teacher's link: the switch shows and is kept as before (the only thing the page stores)
+      $('teacher-toggle-row').hidden = false;
+      try { state.teacher = window.localStorage.getItem('stepcheck-teacher') === '1'; } catch (e) { state.teacher = false; }
+      $('teacher-toggle').checked = state.teacher;
+      if (state.teacher && $('for-teachers')) $('for-teachers').open = true;   // the switch that turns it off is in view
+      $('teacher-toggle').addEventListener('change', function () {
+        state.teacher = $('teacher-toggle').checked;
+        try { window.localStorage.setItem('stepcheck-teacher', state.teacher ? '1' : '0'); } catch (e) { /* ignore */ }
+        renderTeacher();
+      });
+    } else {
+      $('teacher-toggle-row').parentNode.removeChild($('teacher-toggle-row'));   // no link: no switch in the page at all
+    }
     $('btn-check').addEventListener('click', function () { runCheck(); });
     $('btn-next').addEventListener('click', nextPress);
     // "Math keys" (a laptop only, src/style.css): opens and closes the sheet's keys; the focus stays where it was, so a key
