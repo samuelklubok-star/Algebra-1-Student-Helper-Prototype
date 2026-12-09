@@ -2626,14 +2626,53 @@ slope triangle), 4.1 (the planted sample is not folded: decision 5), 4.2 (the vi
 closing screen), 4.4 (the AI coach's prompt is unchanged) and 4.15 ("Encuentra el desliz" waits for a teacher). The
 "Needs the owner's decision" list is untouched.
 
-**Before merging:** six screen-reader snapshots differ on purpose and were not re-recorded (`2-hint-2.yml`,
-`1-sheet-flagged-line.yml`, `6-session-practice.yml`, `4-check-up-question.yml`, `3-region-equations.yml`,
-`5-find-the-mistake-choices.yml`): re-record them with `ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js` on the top of the
-stack, read the changes and say so in the commit. Run the full `npm run check` on the top of the stack; each branch was
-tested alone, and a few full browser runs (4.4, 4.9) were cut off by a timeout rather than a failure.
+**Merged** into `main` on December 9, 2026 as PR #106 (merge commit a58d967), which carried the review (#76) and all
+29 proposal branches (#77 to #105, closed with a note). The six screen-reader snapshots that change on purpose
+(`2-hint-2.yml`, `1-sheet-flagged-line.yml`, `6-session-practice.yml`, `4-check-up-question.yml`,
+`3-region-equations.yml`, `5-find-the-mistake-choices.yml`) were re-recorded while the stack was assembled, each in its
+own branch. The full `npm run check` passed on the top of the stack before the merge.
 
 **By hand:** each proposal's skeptic report lists what to look at on a real phone. The ones most worth a look: the
 parabola sketch with no ticks (2.1), the tall grids now that a square is at least 24 px (2.3), the fraction strips and
 percent bar (2.5, a teacher should confirm they give nothing away), the folded Practice tab (4.1), the "For teachers"
 box (folded, not locked: any student can still open it, 4.5), the tree's "My rocket and tools" fold (4.9), and the 15
 plain "Find the mistake" choice labels in both languages (4.14).
+
+## The owner's decisions on the feel review, built (December 9, 2026; branches `owner-1-teacher-link` to `owner-z-docs`)
+
+The review's "Needs the owner's decision" list had 12 items. The owner asked for the recommended choice on each one;
+six were built and six were left as they are, on purpose. `docs/review-2026-12-feel.md` says what was decided for each
+item and why. Each built decision has its own branch and browser section (`E2E_ONLY=dec-<n>`):
+
+- **1, the teacher's link** (`owner-1-teacher-link`): the teacher view (it shows answers) is in the page only with
+  `?teacher=1` in the address, or after the teacher word is typed under "For teachers" (`teachers.word` in
+  `src/look-config.js`, today "lighthouse"; for that visit only). A stored toggle is not read without one of them. It
+  keeps students from finding the answers by accident; it is not a password (the word is in the page's code). The
+  Claude Artifact's address probably can't carry `?teacher=1`, which is why the word exists; whether it does is a
+  check for a person. `README.md`, `docs/for-teachers.md` and the dashboard's footer tell teachers how.
+- **3, an example on the problem is help** (`owner-3-examples-help`): "See an example" and "What's next?" level 4,
+  when they show an example, count as help, as the hint ladder's example already did. The warm-up does not.
+- **6, "Save my progress"** (`owner-6-save-progress`): the closing screen of "Today's session" shows the save code
+  behind one button, with a line on how to use it; the box stays on the Skill tree tab.
+- **7, the check-up's starting point** (`owner-7-checkup-start`): after a miss, the start is the nearest open skill
+  under what was missed (its own branch first), not the lowest one on its route, and the done screen says which skill
+  it leads to. In the reported case (inequalities missed) the start is two-step equations, not plotting points. The
+  simulation's bars all hold; its tables now print how often the start is in the branch of the first miss.
+- **9 and 10, plots that would give the answer wait** (`owner-9-plots-wait`): a scatter plot on an r or association
+  problem and a dot plot on a median, quartile, range or mode problem wait until the work checks out, as a box plot
+  already did (`visuals.dataWaits` in `src/pictures-config.js`). Mode and count waiting, and no picture before the
+  answer on r problems, were the builder's calls; a teacher may want to look.
+
+Not built, on purpose: 2 (one help button), 4 ("Explain one step" behind "Bonus"), 5 (no planted sample), 8 (a story
+bar), 11 (exponent chips), 12 ("Show your teacher" only at the end).
+
+**Tests:** each branch passed its own sections on the stack, and the full `npm run check` passed on `owner-z-docs`
+before the merge. GitHub's CI could not run on these branches or on `main` at the time: GitHub refused to start the
+job because of the account's billing ("recent account payments have failed or your spending limit needs to be
+increased"), which only the owner can fix under Settings, Billing & plans.
+
+**By hand:** the teacher word inside the live Claude Artifact (does the box show, does the word turn the view on, and
+can `?teacher=1` reach the page there at all); the "Save my progress" line read by a screen reader; the done screen's
+new sentence in Spanish ("La necesitas para «…», así que empiezas aquí."); a median and an r problem, to see the
+waiting line.
+
