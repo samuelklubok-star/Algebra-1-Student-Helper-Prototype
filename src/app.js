@@ -27,6 +27,36 @@
   // the phone keyboard (src/steps-config.js)
   var NX = window.StepCheckSteps, NXC = window.StepCheckStepsConfig;
 
+  // ---------------------------------------------------------------- core mode (K16)
+  // One switch for the student page: `core` in src/look-config.js. With core on, every feature id is off unless the
+  // config's `keep` lists it (and every id its `needs` list names); with core off (dist/full.html) every feature is on, as
+  // before. Each feature reads featureOn(id) before it draws. Read defensively: no config means the full page. A teacher's
+  // set link (`set=` in the address or after #) turns core on for the visit on any page (spec G6); the address is read
+  // once, never written, and only ever turns features off. Nothing is stored.
+  var CORE_CFG = (function () {
+    var c = window.StepCheckLookConfig && window.StepCheckLookConfig.core;
+    var on = !!(c && c.on);
+    try { if (/(^|[?&#])set=/.test((window.location.search || '') + '&' + String(window.location.hash || '').replace(/^#/, '&'))) on = true; } catch (e) { /* ignore */ }
+    return { on: on, keep: (c && c.keep) || [], needs: (c && c.needs) || {} };
+  }());
+  function coreOn() { return CORE_CFG.on; }
+  function featureOn(id, seen) {
+    if (!CORE_CFG.on) return true;
+    if (CORE_CFG.keep.indexOf(id) < 0) return false;
+    var n = CORE_NEEDS(id);
+    seen = seen || {};
+    if (seen[id]) return true;
+    seen[id] = true;
+    for (var i = 0; i < n.length; i++) if (!featureOn(n[i], seen)) return false;
+    return true;
+  }
+  function CORE_NEEDS(id) { return CORE_CFG.needs[id] || []; }
+  // the help pieces the session already hides (ssHides) and the ones core turns off, in one guard: helpOff(what) is true
+  // when the feature behind `what` is off, or when "Today's session" hides it (ssHides keeps the session's own rule)
+  var HELP_IDS = { 'whats-next': 'whats-next', 'whats-next-idle': 'idle-offers', example: 'see-example', explore: 'explore', find: 'find' };
+  function helpOff(what) { var id = HELP_IDS[what]; return !!(id && !featureOn(id)) || ssHides(what); }
+  if (!featureOn('path')) { Fd = null; CK = null; }   // K16: Like terms practice and "did it click" (cut candidates, K28)
+
   // ---------------------------------------------------------------- text size
   // The three text sizes (default, large, extra large: data-text on <html>, src/style.css) scale the root font size, and
   // everything sized in rem follows. A picture's labels are in the picture's own units, so a picture is laid out for its
@@ -284,6 +314,7 @@
     // later(): called when the coach turns on after the wait already ran out
     init: function (later) {
       var self = this, waited = false, found;
+      if (!featureOn('ai')) { self.checked = true; return Promise.resolve(false); }   // K16: the coach is off on the core page (rule 3 unchanged)
       try {
         found = window.claude && typeof window.claude.use === 'function' ?
           Promise.resolve(window.claude.use('sample')).then(function (s) {
@@ -305,13 +336,13 @@
         return true;
       });
     },
-    usable: function () { return this.ready && !this.off; },
-    images: function () { return this.usable() && !!(this.limits && this.limits.images); },
+    usable: function () { return this.ready && !this.off && featureOn('ai'); },
+    images: function () { return this.usable() && featureOn('photo') && !!(this.limits && this.limits.images); },
     // opts.task names the request for the server: hint, example, transcribe, or explain.
     // ("Today's session": no call at all while "One more on your own" waits for its first Check)
     // the largest photo the coach takes, in bytes: the server's limit or the host's (null: none known)
     imageMaxBytes: function () { var im = this.limits && this.limits.images; var n = im && (im.maxBytes || im.maxInputBytes); return typeof n === 'number' && n > 0 ? n : null; },
-    json: function (prompt, opts) { if (ssHides('coach')) return Promise.reject({ code: 'cancelled' }); return this.server ? serverJson(prompt, opts || {}) : this.sample.json(prompt, opts || {}); }
+    json: function (prompt, opts) { if (ssHides('coach') || !featureOn('ai')) return Promise.reject({ code: 'cancelled' }); return this.server ? serverJson(prompt, opts || {}) : this.sample.json(prompt, opts || {}); }
   };
 
   function fileToBase64(file) {
@@ -630,7 +661,7 @@
 
   // ---------------------------------------------------------------- problem picker
   function renderTabs() {
-    var modes = [{ id: 'custom', label: t('tab-custom') }].concat(findReady() && !ssHides('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
+    var modes = [{ id: 'custom', label: t('tab-custom') }].concat(findReady() && !helpOff('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
     if (pfOn()) {
       pfMake();
       // one way in (4.1): the kinds of problem in the first row; the other ways to practice in their own fold
@@ -1443,7 +1474,7 @@
     var L = state.look;
     var A = state.attempt, mine = !(A && A.key === problemKey() && A.sample);   // a sample's planted slip is not the student's (as cameUpLog and the class totals)
     if (student) {
-      if (mine && L.skill && progReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
+      if (mine && L.skill && recReady()) progSend({ type: 'stumble', id: L.skill, flagged: attemptSkills().indexOf(L.skill) >= 0 });
       if (mine) tutorLogMistake(L);
       cameUpLog(L);
       if (L.tries >= NXC.tries.warm && !L.warmed) warmStart(L);
@@ -1686,7 +1717,7 @@
     var offer = $('next-offer');
     if (offer) { offer.hidden = true; offer.textContent = ''; }
     var secs = NXC.next && NXC.next.idleSeconds;
-    if (!secs || !NX || !problemText() || pathWatching() || whichPickerUp() || ssHides('whats-next-idle') || ssNoSheet()) return;   // never while the move picker waits ("What's next?" is off then), nor before the first Check of "One more on your own"
+    if (!secs || !NX || !problemText() || pathWatching() || whichPickerUp() || helpOff('whats-next-idle') || ssNoSheet()) return;   // never while the move picker waits ("What's next?" is off then), nor before the first Check of "One more on your own"
     nextIdleTimer = setTimeout(function () {
       nextIdleTimer = null;
       var r = state.result;
@@ -1726,7 +1757,7 @@
   function nextCloseButton() { if (state.next) helpUnfold(); liveQuiet(nextClose); focusEl($('btn-next')); }
   function nextLogMove(move) { var log = tree.nextLog || (tree.nextLog = {}); log[move] = (log[move] || 0) + 1; }
   function nextPress() {
-    if (!NX || ssHides('whats-next')) return;
+    if (!NX || helpOff('whats-next')) return;
     var text = problemText();
     if (!text) return;
     nextIdleArm();
@@ -1974,7 +2005,7 @@
   function exampleLog(skill) { var log = tree.exampleLog || (tree.exampleLog = {}); log[skill] = (log[skill] || 0) + 1; }
   function examplePress() {
     var text = problemText();
-    if (!text || ssHides('example')) return;
+    if (!text || helpOff('example')) return;
     nextIdleArm();
     var key = problemKey(), X = state.example;
     if (X && X.key === key) { liveQuiet(renderFeedback); pmLand('[data-fk="exm-top"]'); return; }
@@ -3821,7 +3852,7 @@
     var text = problemText();
     if (!text || wordProblem()) return null;
     if (state.topic === 'path' && !pathPictures()) return null;   // the practice path: pictures only in Finish (V4)
-    if (ssHides('explore')) return null;   // "Today's session": not before the first Check of "One more on your own"
+    if (helpOff('explore')) return null;   // "Today's session": not before the first Check of "One more on your own"
     var empty = sheetEmpty(), fresh = !!(state.result && state.result.ok && !state.stale);
     if (!empty && !fresh) return null;
     var key = text + '\n' + (empty ? '' : state.lines.join('\n')) + '\n' + (fresh ? state.result.state : '-');
@@ -4339,7 +4370,7 @@
   }
 
   function initExplore() {
-    if (!P || !E || !PC) return;
+    if (!P || !E || !PC || !featureOn('explore')) return;   // K16: E stays loaded for the picture cards
     state.explore = E.init();
     state.session.explore = state.explore.session;
     $('btn-explore').addEventListener('click', exploreOpen);
@@ -5214,11 +5245,13 @@
   // src/strings.js). Progress for this visit (T2) is StepCheckProgress (src/progress.js, rules in src/tree-config.js):
   // practice results update it (progressCheck, noteHelp, the explanation), and "Practice this skill" opens a problem of
   // the skill on the Practice tab. Nothing is stored: the record, the map review and the tutor view are for this visit only.
-  var TE = window.StepCheckTreeExplorer, MAP = window.StepCheckSkillMap, PG = window.StepCheckProgress;
+  var TE = featureOn('tree') ? window.StepCheckTreeExplorer : null, MAP = window.StepCheckSkillMap, PG = window.StepCheckProgress;   // K16: no tree tab with the tree off
   var tree = { view: 'practice', selected: null, review: false, tutor: false, cat: null, prog: null, unlock: null, unlockUsed: {}, unlockLog: [], xm: {}, x: null, index: null,
     meta: { xp: 0, streak: 0, streakDay: null, freezes: 0, abilities: [], solved: 0, quests: 0, helped: 0 } };   // helped: this visit's solves with help (memory only, not in the save code)
   function treeReady() { return !!(TE && MAP && MAP.length); }
   function progReady() { return !!(treeReady() && PG && tree.cat); }
+  // K16: the help and progress records run on the skill map alone (no tree tab), so the teacher's card works in core
+  function recReady() { return !!(MAP && MAP.length && PG && tree.cat); }
   function branchName(unit) { var k = 'branch-' + unit, w = t(k); return w === k ? unit : w; }
   // Each skill as the panel reads it: its plain name (the map marks the two enrichment skills "[enrichment]"; the tree
   // calls them bonus), its region, what it needs and what it opens
@@ -5233,7 +5266,7 @@
   // A skill's name and description in the page's language (T6: Spanish from data/skills-es.json, window.StepCheckSkillMapEs);
   // the tutor view and the map review stay English (skillNameEn)
   var MAP_ES = window.StepCheckSkillMapEs || {};
-  function skillNameEn(id) { var n = treeReady() ? treeIndex()[id] : null; return n ? n.name : id; }
+  function skillNameEn(id) { var n = (MAP && MAP.length) ? treeIndex()[id] : null; return n ? n.name : id; }
   function skillName(id) { return lang === 'es' && MAP_ES[id] && MAP_ES[id].name ? MAP_ES[id].name : skillNameEn(id); }
   function skillDescription(sk) { return lang === 'es' && MAP_ES[sk.id] && MAP_ES[sk.id].studentDescription ? MAP_ES[sk.id].studentDescription : sk.studentDescription; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -5257,12 +5290,12 @@
   }
   // ---- progress (T2)
   function progInit() {
-    if (!treeReady() || !PG) return;
+    if (!(MAP && MAP.length) || !PG || tree.cat) return;   // K16: on the skill map alone (no tree tab needed)
     tree.cat = PG.catalog(MAP, D.problems, D.typedSkillIds || []);
     tree.prog = PG.init();
   }
   function progSend(ev) {
-    if (!progReady()) return [];
+    if (!recReady()) return [];
     var before = {}, after = [];
     tree.cat.ids.forEach(function (id) { before[id] = PG.status(tree.cat, tree.prog, id, today()); });
     ev.today = ev.today || today();
@@ -5278,7 +5311,7 @@
   }
   // several events with one redraw (the check-up's marks)
   function progSendMany(evs) {
-    if (!progReady()) return;
+    if (!recReady()) return;
     evs.forEach(function (ev) { ev.today = ev.today || today(); tree.prog = PG.step(tree.cat, tree.prog, ev); });
   }
   // the skills of the problem being worked on: a practice problem's tags, a typed problem's shape, a path level's
@@ -5314,7 +5347,7 @@
   function progressCheck(r, opts) {
     var A = state.attempt, skills = attemptSkills();
     guessNoteCheck(r, opts);   // a problem a guess can answer: was the first check that picked right? (Part 4 review)
-    if (!progReady() || !A || A.key !== problemKey() || !skills.length) return;
+    if (!recReady() || !A || A.key !== problemKey() || !skills.length) return;
     if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
     if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills });   // a sample's planted slip is not the student's
     inNoteCheck(r);   // a meaning question: the pick made, and whether the first pick was the key (Part 4, item 14)
@@ -5773,7 +5806,7 @@
   // ---- the check-up (T3): StepCheckDiagnostic (src/diagnostic.js) picks each question; the math engine decides
   // whether the typed final answer finishes the problem; known skills are marked done (source 'diagnostic'). The
   // verdict is never shown, so the check-up never says right or wrong; nothing is stored.
-  var DG = window.StepCheckDiagnostic;
+  var DG = featureOn('checkup') ? window.StepCheckDiagnostic : null;   // K16
   function diagReady() { return !!(progReady() && DG); }
   // section 5: each check-up plans its questions again from the item pool (data/diagnostic-items.json), skipping the
   // items asked earlier this visit, so a retake gets new questions; a skill with no item left falls back to a practice
@@ -6218,7 +6251,7 @@
   // decides each answer (finished = right); a pass opens the skill for the visit and marks the prerequisites answered
   // right as done; otherwise the gap is named and practice opens there. Items come from the same pool as the check-up
   // and the keys asked are kept in memory so a retake gets new ones. Nothing is stored.
-  var UNL = window.StepCheckUnlock;
+  var UNL = featureOn('unlock') ? window.StepCheckUnlock : null;   // K16
   function unlockReady() { return !!(progReady() && UNL); }
   // whether a locked skill has a fair question for the check (never one a guess can answer: src/unlock.js, available)
   function unlockOffered(id) { return !UNL.available || UNL.available(tree.cat, tree.prog, id, { items: diagItems(), used: tree.unlockUsed || {}, problems: D.problems }); }
@@ -6319,7 +6352,7 @@
   // ---- the save code (T4): StepCheckSaveCode (src/savecode.js) turns the done skills, how fresh each one is, and
   // the game numbers (tree.meta: XP, streak, freeze days, abilities; T5) into a short code the student keeps. Nothing
   // is stored: the code is shown, copied if the student asks, and typed back in next time.
-  var SC = window.StepCheckSaveCode;
+  var SC = featureOn('savecode') ? window.StepCheckSaveCode : null;   // K16
   function saveReady() { return !!(progReady() && SC); }
   // XP, problems solved and quests come from two places: the codes loaded this visit (codeBase: the largest of each) and
   // what was earned this visit (the rest of tree.meta). A load keeps what was earned this visit on top of the code, so
@@ -6398,7 +6431,7 @@
   // the streak with freeze days and the abilities and launches live in tree.meta, which the save code carries; the
   // day's quest lives in tree.quest for the visit. Nothing is stored.
   var GM = window.StepCheckGame;
-  function gameReady() { return !!(progReady() && GM); }
+  function gameReady() { return !!(featureOn('game') && progReady() && GM); }
   function isDoneId(id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = treeIndex()[id]; return n ? n.unit : null; }
@@ -6693,7 +6726,7 @@
     'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)' };
   var hoLast = { key: null, at: 0 };   // the last hint rung asked: which problem and when it landed, for the interval only
   function hoConfig() { return (PG && PG.handoffConfig) || {}; }   // the handoff section of src/tree-config.js
-  function hoReady() { return !!(progReady() && typeof PG.handoff === 'function'); }
+  function hoReady() { return !!(recReady() && typeof PG.handoff === 'function'); }
   // a hint rung asked for (requestHint with asked): one asked less than rapidHints.seconds after the one before it LANDED
   // (was shown), on the same problem, counts once on each of the problem's skills (tree.rapid, a count per node). The
   // interval starts when the hint is on screen, so the AI coach's wait never hides rapid clicking.
@@ -6838,8 +6871,8 @@
       rowsEl = h('ul', { class: 'ho-rows' });
       d.rows.forEach(function (row) {
         rowsEl.appendChild(h('li', { 'data-skill': row.id, 'data-flags': row.flags.join(' ') },
-          h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { selectSkill(row.id, true); } },
-            iconAs('next', 'tree-go__arrow'), h('span', { text: skillNameEn(row.id) })),
+          treeReady() ? h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { selectSkill(row.id, true); } },
+            iconAs('next', 'tree-go__arrow'), h('span', { text: skillNameEn(row.id) })) : h('strong', { class: 'ho-skill', text: skillNameEn(row.id) }),   // K16: no tree, no tree button
           h('span', { class: 'ho-row__words', text: ' — ' + hoRowWords(row) })));
       });
     } else rowsEl = h('p', { class: 'ho-norows', text: 'No skill touched yet this visit.' });
@@ -6939,7 +6972,7 @@
   // view's rows. Memory only: nothing is stored or sent; a mixed problem counts as "custom" in the class totals.
   var WM = window.StepCheckWhich, WMC = NXC.which || null;
   var WMS = { st: null, cur: null, attempt: null };   // the record, the mixed problem on the sheet (the setProblem effect), its attempt
-  function whichReady() { return !!(WM && WMC && progReady()); }
+  function whichReady() { return !!(featureOn('which') && WM && WMC && progReady()); }
   function whichUnlocked() { return whichReady() && WM.unlocked(tree.prog, tree.cat); }
   function whichNoSheet() { return state.topic === 'which' && !WMS.cur; }
   function whichView() { return whichReady() && WMS.st ? WM.view(WMS.st) : null; }
@@ -7181,7 +7214,7 @@
   // the round ends: never graded, stored or sent; the module gets their count only. A round is not a problem attempt:
   // it runs no check of the sheet, so it sends nothing to the class totals. Teacher rows: FMS.rows (ids, counts and
   // true / false only, memory only).
-  var FM = window.StepCheckFind, FMC = NXC.find || null;
+  var FM = featureOn('find') ? window.StepCheckFind : null, FMC = NXC.find || null;   // K16
   var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false };
   function findReady() { return !!(FM && FMC && NX && progReady()); }
   // the Spanish labels and hints go through the module's leak guard too, whatever the page's language is now
@@ -7326,7 +7359,7 @@
   }
   // a skill's button (the topic's list, or the box in the tree's drawer): the Practice tab, this topic, a new round
   function findGo(skill, pace) {
-    if (!findReady() || ssHides('find')) return;
+    if (!findReady() || helpOff('find')) return;
     showView('practice');
     ssLeft();   // (selectTopic skips it when the topic is already this one)
     if (state.topic !== 'find') selectTopic('find');
@@ -7636,7 +7669,7 @@
   // the box in a skill's drawer on the tree: the way in when the rules offer the skill, a kind line before that, and
   // "Spotted it: n" for the visit. A skill with no item gets no box.
   function findTreeBox(el, id) {
-    if (ssHides('find')) return;   // "Today's session": not before the first Check of "One more on your own"
+    if (helpOff('find')) return;   // "Today's session": not before the first Check of "One more on your own"
     if (!findReady() || !fmHas(id)) return;
     var open = fmOffered(id), n = fmSpotted(id), box = h('div', { class: 'tree-find', id: 'tree-find', 'data-find': open ? 'open' : 'wait' }, h('h4', { text: t('find-title') }));
     box.appendChild(h('p', { class: 'tree-find__note', text: t(open ? 'find-lede' : 'find-tree-wait') }));
@@ -7693,7 +7726,7 @@
   // Everything is in this page's memory for the visit (RVS): the flow's state, the keys asked, the skills reviewed and
   // the typed answer of the question on screen, which is shown back once and then dropped. Nothing is stored or sent.
   // For "Today's session" (the next item): reviewOfferOnPractice(focus) and reviewRunInSession(host, opts), below.
-  var RV = window.StepCheckReview;
+  var RV = featureOn('review') ? window.StepCheckReview : null;   // K16
   var RVS = { cur: null, runs: [], seed: 0, used: {}, opened: {}, shown: {}, skip: [], solvedAt: 0, keysOpen: false, drawing: false };
   function reviewReady() { return !!(progReady() && RV && RV.pick && RV.judge); }
   function rvOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -8146,7 +8179,7 @@
   //    "Recheck on paper another day" (ssTeacherExtra, read by hoExtra); one clause under Details (ssTeacherClause); the
   //    full rows in the tutor view, with the one private line (ssTutorRows) that is never on the card and never shown to
   //    the student.
-  var SS = window.StepCheckSession, SSC = NXC.session || null;
+  var SS = featureOn('session') ? window.StepCheckSession : null, SSC = NXC.session || null;   // K16
   // st: the running or stopped session (StepCheckSession's state) or null; past: the sessions closed this visit (for the
   // teacher); given: session problems whose line 1 was done for her; keep: the lines typed on "One more on your own"
   // when it was stopped; note / verdict: the words by the Check button; learn: the worked example picked for the Learn step
@@ -8518,9 +8551,9 @@
   // until the first Check of "One more on your own": the buttons that are off the page (the rest is guarded where it starts)
   function ssApplyHide() {
     var bn = $('btn-next'), be = $('btn-example'), bs = $('btn-sample'), ph = $('photo'), coach = ssHides('coach');
-    if (bn) bn.hidden = ssHides('whats-next');
-    if (be) be.hidden = ssHides('example');
-    if (bs) bs.hidden = ssHides('example');   // the sample work is a worked example of this very problem
+    if (bn) bn.hidden = helpOff('whats-next');
+    if (be) be.hidden = helpOff('example');
+    if (bs) bs.hidden = helpOff('example') || !featureOn('sample-on-load');   // core: the sample is under How it works (K19)   // the sample work is a worked example of this very problem
     if (ph && coach) ph.hidden = true;        // the photo reader is the AI coach too
     if (SSN.photoHid && !coach) setupPhoto();
     SSN.photoHid = coach;
@@ -8635,7 +8668,7 @@
   }
   function ssPaceOffer() {
     var v = ssView();
-    if (!v || v.phase !== 'running' || (v.step !== 'practice' && v.step !== 'mixed') || !v.problem || !ssOnSheet() || SSN.pace || ssHides('find')) return null;
+    if (!v || v.phase !== 'running' || (v.step !== 'practice' && v.step !== 'mixed') || !v.problem || !ssOnSheet() || SSN.pace || helpOff('find')) return null;
     var why = null;
     if (v.problem.finished) { if (SSN.st.problems.slice(v.n).some(function (x) { return x.status === 'todo'; })) why = 'between'; }
     else if ((SSN.slips[v.problem.key] || 0) >= 2) why = 'slips';
@@ -10165,7 +10198,7 @@
   // and the set counter live in this page's memory only (RGS): never stored, and the class totals hear "custom" with
   // their usual five fields. Teacher text (English only): one clause under the hand-off card's Details and the rows
   // in the tutor view.
-  var RG = window.StepCheckRegents, RGI = (window.StepCheckRegentsItems && window.StepCheckRegentsItems.items) || [], RGREF = window.StepCheckRegentsReference || null;
+  var RG = featureOn('regents') ? window.StepCheckRegents : null, RGI = (window.StepCheckRegentsItems && window.StepCheckRegentsItems.items) || [], RGREF = window.StepCheckRegentsReference || null;
   var RGS = { n: 0, seed: 0, mix: false, set: null, flow: null, prob: null, sheetId: null, lines: {}, best: {}, pick: {}, msg: null, sheetOpen: null, toolOpen: false, hist: [], preview: null, flip: false };
   var RG_PART = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
   function rgReady() { return !!(RG && RGI.length && progReady() && GM); }
@@ -10758,6 +10791,7 @@
   }
   function initViews() {
     if (!treeReady()) {
+      progInit();   // K16: the record runs without the tree (recReady)
       $('view-tabs').hidden = true;
       ['tree-tutor', 'tree-review'].forEach(function (id) { if ($(id)) $(id).parentNode.hidden = true; });   // no tree: no tree switches in "For teachers"
       return;
