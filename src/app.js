@@ -12005,6 +12005,9 @@
     // opens it (K23 §9: no "from your teacher")
     if (LINK.kind === 'skill') bar.appendChild(h('p', { class: 'set-line', id: 'set-line' }, h('strong', { text: t('set-skill-line', { skill: skillName(mainSk), n: LINK.items[cur].n, m: m }) })));
     else bar.appendChild(h('p', { class: 'set-line', id: 'set-line' }, h('strong', { text: t('set-line', { n: LINK.items[cur].n, m: m }) }), mainSk ? h('span', { class: 'set-line__skill', text: skillName(mainSk) }) : null));
+    // K23 C9: line 1, where Next and the list land, carries the set line in its words ("Problem 2 of 5 …" is heard there)
+    var l0 = $('line-0');
+    if (l0) { var ds = (l0.getAttribute('aria-describedby') || '').split(' ').filter(function (x) { return x && x !== 'set-line'; }); ds.unshift('set-line'); l0.setAttribute('aria-describedby', ds.join(' ')); }
     var det = h('details', { class: 'set-all', id: 'set-all', open: LINK.allOpen, ontoggle: function () { LINK.allOpen = det.open; } },
       h('summary', { class: 'set-all__sum', id: 'set-all-sum', text: t('set-all') }));
     det.appendChild(linkAllList());
