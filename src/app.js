@@ -11624,8 +11624,10 @@
       el.appendChild(title);
       el.appendChild(h('ul', { class: 'core-list core-list--own' }, item(t('core-type-own'), coreTypeOwn)));
       var ul = h('ul', { class: 'core-list', 'aria-label': t('core-regions-aria') });
-      coreRegions().forEach(function (u) { ul.appendChild(item(coreRegionName(u), function () { CP.view = 'region'; CP.region = u; corePickerRender(); coreFocusTitle(); })); });
-      ul.appendChild(item(t('core-word'), function () { CP.view = 'region'; CP.region = '#word'; corePickerRender(); coreFocusTitle(); }));
+      // each region with one short line of plain example words (K21 amendment C)
+      var regionLabel = function (name, key) { var ex = T.en[key] != null ? t(key) : ''; return h('span', { class: 'core-region' }, h('span', { class: 'core-region__name', text: name }), ex ? h('span', { class: 'core-region__ex', text: ex }) : null); };
+      coreRegions().forEach(function (u) { ul.appendChild(item(regionLabel(coreRegionName(u), 'core-ex-' + u), function () { CP.view = 'region'; CP.region = u; corePickerRender(); coreFocusTitle(); })); });
+      ul.appendChild(item(regionLabel(t('core-word'), 'core-ex-word'), function () { CP.view = 'region'; CP.region = '#word'; corePickerRender(); coreFocusTitle(); }));
       el.appendChild(ul);
     } else if (CP.view === 'region') {
       var rname = CP.region === '#word' ? t('core-word') : coreRegionName(CP.region);
