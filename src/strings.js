@@ -889,7 +889,7 @@
     // small steps, part 1, section 1: show where (the look-again mark), then what (the named slip), then a warm-up
     'note-look': 'look again',
     'sr-look': 'Take another look at line {n}.',
-    'sr-go-line': 'Goes to that line.', 'sr-math-word': 'Math word.', 'sr-skip-work': 'Skip to my work',
+    'sr-go-line': 'Goes to that line.', 'sr-math-word': 'Math word.', 'sr-skip-work': 'Skip to my work', 'sr-skip-tree': 'Skip to the skill tree',
     'sr-sign-minus': 'the minus sign', 'sr-sign-plus': 'the plus sign', 'sr-word-minus': 'minus', 'sr-word-plus': 'plus',
     'sr-look-part': 'Take another look at line {n}, at {part}.',
     'sr-look-after': 'Line {n} doesn’t follow from the line before it. Take another look.',
@@ -2402,7 +2402,7 @@
     // small steps, part 1, section 1
     'note-look': 'mira otra vez',
     'sr-look': 'Vuelve a mirar la línea {n}.',
-    'sr-go-line': 'Va a esa línea.', 'sr-math-word': 'Palabra de matemáticas.', 'sr-skip-work': 'Ir a mi trabajo',
+    'sr-go-line': 'Va a esa línea.', 'sr-math-word': 'Palabra de matemáticas.', 'sr-skip-work': 'Ir a mi trabajo', 'sr-skip-tree': 'Ir al árbol de habilidades',
     'sr-sign-minus': 'el signo menos', 'sr-sign-plus': 'el signo más', 'sr-word-minus': 'menos', 'sr-word-plus': 'más',
     'sr-look-part': 'Vuelve a mirar la línea {n}, en {part}.',
     'sr-look-after': 'La línea {n} no sale de la línea anterior. Vuelve a mirarla.',

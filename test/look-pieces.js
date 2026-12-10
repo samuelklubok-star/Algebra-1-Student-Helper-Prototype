@@ -388,6 +388,18 @@ function measure(cue, config, volume) {
   ok(/h\('details'/.test(pfSrc) && /h\('summary'/.test(pfSrc), 'practice: the folds are the browser\'s own <details> and <summary> (keyboard and screen readers as for any fold)');
 }
 
+// ------------------------------------------------------------------ 6c. the access supports (src/look-config.js, access; Simplify review K22)
+{
+  const LC = require('../src/look-config.js'), STRS = require('../src/strings.js');
+  const A = LC.access || {};
+  ok(A.focusOnLoad === true && A.shortWindowPx === 450 && A.nextGuardMs === 400, 'access: focusOnLoad on, shortWindowPx 450, nextGuardMs 400');
+  ['en', 'es'].forEach((l) => ok(['sr-skip-work', 'sr-skip-tree', 'sr-go-line', 'sr-math-word'].every((k) => typeof STRS[l][k] === 'string' && STRS[l][k].length > 0), 'access: the skip link\'s and the line button\'s words in ' + l));
+  const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
+  const sk = app.slice(app.indexOf('function accessCfg()'), app.indexOf('  if (document.readyState'));
+  ok(sk.length > 500 && /classPage\(\)/.test(sk) && /focusOnLoad !== false/.test(sk) && /window\.top === window/.test(sk), 'access: focus on load reads the switch, the frame and the class page');
+  ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|XMLHttpRequest|sendBeacon/.test(sk), 'access: the skip link and focus code stores nothing and sends nothing');
+}
+
 // ------------------------------------------------------------------ 5. the two instruction files
 // CLAUDE.md is a short copy of .github/copilot-instructions.md: both name the look's four modules, and both list the same
 // src modules as plain ES5 (review: the Copilot file named none of the four)

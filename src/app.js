@@ -851,7 +851,7 @@
     PF.pick = true;   // one way in (4.1): the picked problem folds "Pick a problem"
     resetWork(['']);
     renderAll();
-    focusLine(0);
+    pageFocusLine0();   // K22: the problem is heard with line 1
   }
   // "My own problem" (Part B): the engine's problem reader decides; one it can't read gets a kind note, three forms it
   // reads and the engine's own tip. The student always confirms before solving (the owner's decision): a typed problem the
@@ -3263,11 +3263,11 @@
   // problem line at the top of the screen, line 1 on screen too, with the focus
   function landOnProblem() {
     var pl = $('problem-line'), ln = $('line-0');
-    if (!(pl && ln && pl.getClientRects().length && pl.scrollIntoView)) { focusLine(0); return; }
+    if (!(pl && ln && pl.getClientRects().length && pl.scrollIntoView)) { pageFocusLine0(); return; }
     pl.scrollIntoView({ block: 'start' });
     var lr = ln.getBoundingClientRect(), ih = window.innerHeight || document.documentElement.clientHeight;
     if (lr.bottom > ih || lr.top < 0) ln.scrollIntoView({ block: 'nearest' });
-    focusLine(0, { preventScroll: true });
+    pageFocusLine0({ preventScroll: true });   // K22: the problem is heard with line 1
   }
 
   // The feedback box is drawn again as a whole, except: while the flagged line is edited a picture card stays
@@ -11637,19 +11637,65 @@
   // K22: the first Tab stop is "Skip to my work". It moves the focus to the work of the tab shown (Practice: line 1; the
   // tree: its title), with no hash change and no history entry (the page routes on the hash). On a wide screen with a fine
   // pointer, line 1 has the focus on load when the sheet opens empty (never into sample work), not inside a frame.
+  // K22 (Simplify review): the access supports of src/look-config.js (access), read defensively
+  function accessCfg() { var c = window.StepCheckLookConfig; return (c && c.access) || {}; }
+  // a class page: a class code in use, or one in the page's address (?class= or after #, read before the class server
+  // answers), so the class notice above is read before the work
+  function classPage() {
+    if (Classes.code) return true;
+    try { return /(?:^|[?&#])class=[^&#]/.test(String(window.location.search || '') + String(window.location.hash || '')); } catch (e) { return false; }
+  }
+  // K22 piece 7: when the page itself puts the focus in line 1 (on load, the skip link, a pick, Next), line 1's
+  // description starts with the problem line, and the first time on a class page with the class notice, until the focus
+  // leaves line 1 (as the check-up's answer box reads qc-problem). A student's own Tab into line 1 hears it as before.
+  var A11Y = { classHeard: false };
+  function pageFocusLine0(opts) {
+    var el = $('line-0');
+    if (!el) return;
+    var pre = [], note = Classes.code ? document.querySelector('#class-bar .class-bar__text') : null, pl = $('problem-line');
+    if (note && !A11Y.classHeard) { if (!note.id) note.id = 'class-bar-note'; pre.push(note.id); A11Y.classHeard = true; }
+    if (pl && /\S/.test(pl.textContent || '')) pre.push('problem-line');
+    if (pre.length) {
+      var rest = function () { return (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && pre.indexOf(x) < 0; }); };
+      el.setAttribute('aria-describedby', pre.concat(rest()).join(' '));
+      var undo = function () {
+        el.removeEventListener('blur', undo);
+        var own = rest();
+        if (own.length) el.setAttribute('aria-describedby', own.join(' ')); else el.removeAttribute('aria-describedby');
+      };
+      el.addEventListener('blur', undo);
+    }
+    focusLine(0, opts);
+  }
   function skipInit() {
     var a = $('skip-work');
-    if (a) a.addEventListener('click', function (e) {
-      e.preventDefault();
-      var tree = $('view-tree'), target = tree && !tree.hidden ? (tree.querySelector('h2') || tree) : $('line-0') || $('work');
-      if (!target) return;
-      if (!/^(input|button|select|textarea|a)$/i.test(target.tagName) && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-      target.focus();
-    });
+    // on the skill tree tab the link says where it goes ("Skip to the skill tree"); its data-i18n key follows the tab
+    // so a language switch keeps the right words
+    function skipWords() {
+      if (!a) return;
+      var tree = $('view-tree'), k = tree && !tree.hidden ? 'sr-skip-tree' : 'sr-skip-work';
+      if (a.getAttribute('data-i18n') !== k) { a.setAttribute('data-i18n', k); a.textContent = t(k); }
+    }
+    if (a) {
+      a.addEventListener('focus', skipWords);
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var tree = $('view-tree'), target = tree && !tree.hidden ? (tree.querySelector('h2') || tree) : $('line-0') || $('work');
+        if (!target) return;
+        if (target === $('line-0')) { pageFocusLine0(); return; }
+        if (!/^(input|button|select|textarea|a)$/i.test(target.tagName) && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus();
+      });
+      var tv = $('view-tree');
+      if (tv && typeof MutationObserver === 'function') new MutationObserver(skipWords).observe(tv, { attributes: true, attributeFilter: ['hidden'] });
+      skipWords();
+    }
+    // focus on load: only with access.focusOnLoad, a wide screen with a fine pointer (the same query as src/style.css),
+    // the top frame (nobody has checked a host frame yet), an empty sheet on Practice, and never on a class page
     var wide = false, top = true;
     try { wide = !!(window.matchMedia && window.matchMedia('(min-width: 40.01rem) and (hover: hover) and (pointer: fine)').matches); } catch (e) { wide = false; }
     try { top = window.top === window; } catch (e2) { top = false; }
-    if (wide && top && state.lines.every(function (x) { return !String(x || '').trim(); }) && $('line-0') && !$('view-practice').hidden) $('line-0').focus();
+    if (accessCfg().focusOnLoad !== false && wide && top && !classPage() && state.lines.every(function (x) { return !String(x || '').trim(); }) && $('line-0') && !$('view-practice').hidden) landOnProblem();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

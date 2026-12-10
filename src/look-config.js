@@ -60,6 +60,13 @@
     // around it ignored) shows the teacher view's switch for this visit, as the link does. It keeps students from
     // finding the answers by accident; it is not a password (it is in the page for anyone who reads its code). What is
     // typed is never stored or sent. word: '' takes the box away (then only the link works).
-    teachers: { word: 'lighthouse' }
+    teachers: { word: 'lighthouse' },
+    // A short keyboard, screen-reader and zoom path (Simplify review, K22). Access supports: never switched off by a
+    // simpler mode. focusOnLoad: line 1 takes the focus when the page opens on an empty sheet, only on a wide screen
+    // with a fine pointer, at the top frame, and never on a class page (the class notice is read first). shortWindowPx:
+    // a window at most this tall (CSS px; 1366 x 768 at 150% or 200%, a phone held sideways) puts the verdict and the
+    // help before a picture in the coach box. nextGuardMs: a key press on "Next problem" this soon after the page put
+    // the focus there, or a key held down, is ignored, so a doubled Enter cannot skip the win.
+    access: { focusOnLoad: true, shortWindowPx: 450, nextGuardMs: 400 }
   };
 }));
