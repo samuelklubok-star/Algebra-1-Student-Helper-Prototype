@@ -3022,7 +3022,7 @@ StepCheckBoot.add("engine.js", (function () {
   function normalize(raw, opts) {
     var s = grBars(String(raw == null ? '' : raw));
     s = s.replace(DASH_RE, '-')
-      .replace(/[×·∙⋅∗✕✖]/g, '*')
+      .replace(/[×·∙⋅∗✕✖•]/g, '*')
       .replace(DOLLAR, '')
       .replace(DIV_FRAC, divFrac)
       .replace(/[÷∕]/g, '/')
@@ -6322,10 +6322,97 @@ StepCheckBoot.add("engine.js", (function () {
     return q;
   }
 
+  var LETTERS = 'a-zA-ZÁÉÍÓÚÑÜáéíóúñü';
+  var MS_LEAD = new RegExp('^\\s*(?:(?:step|paso)\\s*\\d{1,2}\\s*[:.)\\-]?|#\\s*\\d{1,2}\\s*[:.)]?|\\d{1,2}\\s*[):]|[a-h]\\s*\\)|[•▪◦‣])\\s+(?=\\S)', 'i');
+  var MS_SHORT = { is: 1, es: 1, ft: 1, in: 1, cm: 1, mm: 1, km: 1, mi: 1, yd: 1, hr: 1, kg: 1, lb: 1, oz: 1, ml: 1 };
+  var MS_KEEP = /^(?:prime|primo|factor\w*|irreducible|and|or|for|para|plus|minus|times|over|squared|cubed|half|twice|double|triple|divided|multiplied|mas|más|menos|por|entre|sobre|cuadrado|cubo|mitad|doble|sqrt|abs|pi|round|rounded|redondea|redondeado|nearest|to|of|when|if|where|cuando|si|donde)$/i;
+  var MS_REFUSE = /\b(?:not|no|never|extraneous|reject(?:ed)?|invalid|impossible|undefined|false|doesn['’]?t|isn['’]?t|cannot|can['’]?t|won['’]?t|nope|extraña|extrana|rechaz\w*|falso|imposible|nunca)\b/i;
+  var MS_NOTE = /\b(?:subtract\w*|add|adds|added|adding|divid\w*|multipl\w*|distribut\w*|combin\w*|simplif\w*|isolat\w*|move[sd]?|moving|undo\w*|both|sides?|like terms|inverse|opposite|plug\w*|substitut\w*|check\w*|answer|done|yes|true|works|cancel\w*|flip\w*|because|resta\w*|restamos|suma\w*|divide\w*|multiplic\w*|distribu\w*|combin\w*|simplific\w*|despej\w*|ambos|lados|semejantes|comprob\w*|compruebo|respuesta|listo|cierto|verdadero)\b/i;
+  var MS_PAIR = /^\s*([+\-−–—*×·÷\/])\s*(\d+(?:\.\d+)?[a-z]?|[a-z])\s+([+\-−–—*×·÷\/])\s*(\d+(?:\.\d+)?[a-z]?|[a-z])\s*$/i;
+  var MS_OP = function (c) { return /[\-−–—]/.test(c) ? '-' : /[*×·]/.test(c) ? '*' : /[÷\/]/.test(c) ? '/' : c; };
+  var MS_FUNC = /^(?:sqrt|abs)$/i;
+  function lineSpan(raw) {
+    var s = String(raw == null ? '' : raw), a = 0, b = s.length, m;
+    if (!s.trim()) return { start: 0, end: 0 };
+    m = MS_PAIR.exec(s);
+    if (m && MS_OP(m[1]) === MS_OP(m[3]) && m[2].toLowerCase() === m[4].toLowerCase()) return { note: true };
+    m = MS_LEAD.exec(s);
+    if (m) a = m[0].length;
+    m = new RegExp('^\\s*[' + LETTERS + '][' + LETTERS + ' ]{2,40}:\\s*(?=\\S)').exec(s.slice(a));
+    if (m && !MS_REFUSE.test(m[0])) a += m[0].length;
+    var changed = true;
+    while (changed && b > a) {
+      changed = false;
+      var t = s.slice(a, b), k;
+      m = /(?:\s*(?:[!?]+|[:;]-?[)(D]|[✓✔☑]))+\s*$/.exec(t);
+      if (m && m.index > 0 && /[0-9a-zA-Z)]/.test(t.charAt(m.index - 1)) && !/!=\s*$/.test(t)) { b = a + m.index; changed = true; continue; }
+      m = /\s*(?:<-{2,}|←|⟵)[^=<>≤≥≠]*$/.exec(t);
+      if (m && m.index > 0 && !MS_REFUSE.test(m[0])) { b = a + m.index; changed = true; continue; }
+      m = /\s+\(([^()]*)\)\s*$/.exec(t);
+      if (m && m.index > 0 && new RegExp('[' + LETTERS + ']{3,}').test(m[1]) && !MS_REFUSE.test(m[1]) &&
+          !(m[1].match(new RegExp('[' + LETTERS + ']{3,}', 'g')) || []).every(function (w) { return MS_FUNC.test(w); })) {
+        b = a + m.index; changed = true; continue;
+      }
+      var re = new RegExp('\\s+([' + LETTERS + '][' + LETTERS + '\'’]*)', 'g');
+      while ((m = re.exec(t))) {
+        var head = t.slice(0, m.index), tail = t.slice(m.index), w = m[1].toLowerCase();
+        var comp = /[=<>≤≥≠]/.test(head);
+        if (!head.trim() || !(/(?:[0-9)%²³¹⁰⁴-⁹]|(?:^|[^a-zA-Z])[a-zA-Z])$/.test(head) ||
+            (comp && (w.length >= 4 || MS_SHORT[w]) && /(?:[=<>≤≥≠+\-−*\/·×÷(]\s*|[0-9])[a-zA-Z]{2,3}$/.test(head)))) continue;
+        if (/[=<>≤≥≠+*\/^()√×÷·]/.test(tail) || MS_REFUSE.test(tail) || MS_KEEP.test(w)) continue;
+        if (w.length < 3 && !(comp && MS_SHORT[w])) continue;
+        if (!comp && (!/[0-9]/.test(head) || w.length < 3 ||
+            (!MS_NOTE.test(w) && (/\d/.test(tail) || tail.trim().split(/\s+/).length > 3)))) continue;
+        b = a + m.index; changed = true; break;
+      }
+    }
+    var rest = s.slice(a, b);
+    var arrow = /\s*(?:→|⇒|⟹|-{1,2}>|={1,2}>)\s*/g, cuts = [], am;
+    while ((am = arrow.exec(rest))) cuts.push({ i: am.index, j: am.index + am[0].length });
+    if (cuts.length) {
+      var pieces = [], from = 0;
+      cuts.forEach(function (c) { pieces.push(rest.slice(from, c.i)); from = c.j; });
+      pieces.push(rest.slice(from));
+      if (pieces.every(function (q) { return /[=<>≤≥≠]/.test(q.replace(/[=<>]+$|^[=<>]+/g, '')) && /[0-9a-zA-Z]/.test(q); })) {
+        a += cuts[cuts.length - 1].j; rest = s.slice(a, b);
+      }
+    }
+    if (!rest.trim()) return { note: true };
+    if (!/[=<>≤≥≠]/.test(rest) && MS_NOTE.test(rest) && !MS_REFUSE.test(rest) &&
+        new RegExp('[' + LETTERS + ']{3,}').test(rest)) return { note: true };
+    return { start: a, end: b };
+  }
+  function cleanLine(raw) {
+    var sp = lineSpan(raw);
+    return sp.note ? '' : String(raw == null ? '' : raw).slice(sp.start, sp.end);
+  }
+  function cleanable(P) {
+    if (!P || !P.ok) return false;
+    return P.kind === 'statement' || P.kind === 'expr' || P.kind === 'system' || P.kind === 'literal';
+  }
+
   function check(problemRaw, lineTexts, opts) {
-    var word = !!(opts && opts.word);
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
+    var raws = lineTexts || [];
+    if (!cleanable(P)) return checkWith(P, raws, opts);
+    var tidy = raws.map(cleanLine);
+    var res = checkWith(P, tidy, opts);
+    if (res && res.lines) {
+      res.lines.forEach(function (r) {
+        if (r.index == null || r.index >= raws.length) return;
+        if (tidy[r.index] !== raws[r.index]) {
+          if (!tidy[r.index] && String(raws[r.index]).trim()) r.note = 'words';
+          else r.tidy = tidy[r.index];
+        }
+        r.raw = raws[r.index];
+      });
+    }
+    return res;
+  }
+
+  function checkWith(P, lineTexts, opts) {
+    var word = !!(opts && opts.word);
     if (P.kind === 'graph') return checkGraph(P, lineTexts || []);
     if (P.kind === 'literal') return checkLiteral(P, lineTexts || [], opts);
     if (P.kind === 'words') return checkWords(P, lineTexts || [], opts);
@@ -7417,12 +7504,18 @@ StepCheckBoot.add("engine.js", (function () {
     for (k = last; k < t.length; k++) { nf.push(st.from[k]); nt.push(st.to[k]); }
     return { t: out, from: nf, to: nt };
   }
-  function normalizeMap(raw) {
-    var s0 = String(raw == null ? '' : raw), st = { t: s0, from: [], to: [] }, i;
-    for (i = 0; i < s0.length; i++) { st.from.push(i); st.to.push(i + 1); }
+  function normalizeMap(raw, P) {
+    var s0 = String(raw == null ? '' : raw), i, a = 0, b = s0.length;
+    if (P && cleanable(P)) {
+      var sp = lineSpan(s0);
+      if (sp.note) { a = 0; b = 0; } else { a = sp.start; b = sp.end; }
+    }
+    var st = { t: s0.slice(a, b), from: [], to: [] };
+    for (i = a; i < b; i++) { st.from.push(i); st.to.push(i + 1); }
+    raw = st.t;
     var R = function (re, rep) { st = mapReplace(st, re, rep); };
     st = mapBars(st);
-    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(DOLLAR, ''); R(DIV_FRAC, divFrac); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
+    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖•]/g, '*'); R(DOLLAR, ''); R(DIV_FRAC, divFrac); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
     R(SUP_RUN, superscriptRun);
     st = mapMixed(st, VULGAR_MIXED, vulgarMixed);
     R(/½/g, '(1/2)'); R(/¼/g, '(1/4)'); R(/¾/g, '(3/4)'); R(/⅓/g, '(1/3)'); R(/⅔/g, '(2/3)');
@@ -7457,6 +7550,7 @@ StepCheckBoot.add("engine.js", (function () {
   }
 
   function follows(prevText, lineText, P) {
+    if (cleanable(P)) { prevText = cleanLine(prevText); lineText = cleanLine(lineText); }
     if (P && P.kind === 'data') return null;
     if (P && P.kind === 'graph') return null;
     if (P && P.kind === 'interpret') return null;
@@ -7483,6 +7577,7 @@ StepCheckBoot.add("engine.js", (function () {
     return c && c.locate ? c.locate : null;
   }
   function locate(P, prevText, lineText, opts) {
+    if (cleanable(P)) { if (prevText != null) prevText = cleanLine(prevText); lineText = cleanLine(lineText); }
     var norm = normalize(lineText), whole = { level: 'line', start: 0, end: norm.length, text: norm };
     if (!P || !P.ok || P.kind === 'system') return whole;
     if (P.kind === 'literal') return whole;
@@ -14066,6 +14161,8 @@ StepCheckBoot.add("engine.js", (function () {
     version: VERSION,
     normalize: normalize,
     normalizeMap: normalizeMap,
+    cleanLine: cleanLine,
+    lineSpan: lineSpan,
     locate: locate,
     locateLevels: LOCATE_LEVELS.slice(),
     follows: follows,
@@ -15457,7 +15554,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Your first step, like {f} = …',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-words': 'a note about the step', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -16880,7 +16977,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Tu primer paso, como {f} = …',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
@@ -23668,7 +23765,7 @@ StepCheckBoot.add("speak.js", (function () {
   function normalize(raw) {
     var s = String(raw == null ? '' : raw);
     s = s.replace(/[‒﹣－]/g, '−').replace(/―/g, '—')
-      .replace(/[∙⋅]/g, '·').replace(/∗/g, '*').replace(/[✕✖]/g, '×').replace(/∕/g, '/')
+      .replace(/[∙⋅•]/g, '·').replace(/∗/g, '*').replace(/[✕✖]/g, '×').replace(/∕/g, '/')
       .replace(/⩽/g, '≤').replace(/⩾/g, '≥')
       .replace(/^\s*(?:=>|->|→|⇒)\s*(?=\S)/, '')
       .replace(/<=|=</g, '≤').replace(/>=|=>/g, '≥').replace(/!=/g, '≠').replace(/==/g, '=')
@@ -31645,6 +31742,9 @@ StepCheckBoot.add("regents.js", (function () {
     var P = R.problem, rubric = item.rubric || {}, i;
     lines = lines instanceof Array ? lines : R.lines.map(function (l) { return l.raw; });
     var stop = R.firstWrong >= 0 && R.firstUnreadable >= 0 ? Math.min(R.firstWrong, R.firstUnreadable) : Math.max(R.firstWrong, R.firstUnreadable);
+    for (i = 0; i < R.lines.length && (stop < 0 || i < stop); i++) {
+      if (R.lines[i] && R.lines[i].note === 'words') { stop = i; break; }
+    }
     if (tc.checks.length && stop > 0 && !(opts && opts.head)) {
       var headLines = lines.slice(0, stop), hr = safeCheck(item.text, headLines, checkOpts(item));
       if (hr && hr.ok && hr.firstWrong < 0 && hr.firstUnreadable < 0 && hr.state === 'complete') {
@@ -33463,6 +33563,10 @@ StepCheckBoot.add("app.js", (function () {
           row.appendChild(h('span', { class: 'row-note', id: noteSaid ? null : 'row-note-' + i, 'aria-hidden': noteSaid ? 'true' : null, text: note }));
           if (!noteSaid) said.push('row-note-' + i);
         }
+      } else if (line && line.status === 'empty' && line.note === 'words') {
+        row.classList.add(STATUS.side.cls);
+        mark.appendChild(icon(STATUS.side.icon));
+        if (!state.stale) { row.appendChild(h('span', { class: 'row-note', id: 'row-note-' + i, text: t('note-words') })); said.push('row-note-' + i); }
       } else if (state.unclear[i]) {
         row.appendChild(h('span', { class: 'row-note', id: 'row-note-' + i, text: t('note-unclear') }));
         said.push('row-note-' + i);
@@ -33480,15 +33584,16 @@ StepCheckBoot.add("app.js", (function () {
     });
   }
 
+  function lineMath(line) { return line.tidy != null ? line.tidy : line.raw; }
   function lookRange(raw, span) {
-    var M = S.normalizeMap(raw);
+    var M = S.normalizeMap(raw, state.result && state.result.problem);
     if (M.ok && span.end > span.start && span.end <= M.text.length) return { text: raw, start: M.from[span.start], end: M.to[span.end - 1] };
     return { text: span.text, start: span.start, end: span.end };
   }
   function lookPartText(raw, span) { var R = lookRange(raw, span); return R.text.slice(R.start, R.end); }
   function lookLine(raw, span, trim) {
     var R = lookRange(raw, span), el = h('span', { class: 'look-line look-line--' + span.level, 'aria-hidden': 'true' });
-    if (span.level === 'line') { el.appendChild(h('mark', { class: 'look-mark', text: R.text })); return el; }
+    if (span.level === 'line' && !(R.text === raw && (R.start > 0 || R.end < raw.length))) { el.appendChild(h('mark', { class: 'look-mark', text: R.text })); return el; }
     var a = R.start, b = R.end;
     if (trim) { while (a < b && /\s/.test(R.text.charAt(a))) a++; while (b > a && /\s/.test(R.text.charAt(b - 1))) b--; }
     el.appendChild(document.createTextNode(R.text.slice(0, a)));
@@ -34025,7 +34130,7 @@ StepCheckBoot.add("app.js", (function () {
     nextIdleArm();
     var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts());
     if (!r.ok) { helpTakeOver('next'); state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; liveQuiet(renderFeedback); pmLand('.next'); return; }
-    var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? r.lines[fromIndex].raw : null;
+    var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? lineMath(r.lines[fromIndex]) : null;
     var N = state.next;
     helpTakeOver('next');
     if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && N.plan.ok) {
@@ -34221,7 +34326,7 @@ StepCheckBoot.add("app.js", (function () {
       try {
         var r = S.check(text, linesToCheck(), checkOpts());
         if (r.ok && r.state !== 'complete') {
-          var fromRaw = r.lastOkIndex >= 0 ? r.lines[r.lastOkIndex].raw : null, pl = NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
+          var fromRaw = r.lastOkIndex >= 0 ? lineMath(r.lines[r.lastOkIndex]) : null, pl = NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
           if (pl.ok) tpl = NX.example(pl, r.problem, 'exm:' + (state.session.checks || 0) + '|' + text, { leak: leakOpts() });
         }
       } catch (e) { tpl = null; }
@@ -34400,7 +34505,7 @@ StepCheckBoot.add("app.js", (function () {
       return { level: 2, kind: 'nudge', source: 'built-in', text: nudge2 };
     }
     if (level === 4) {
-      var fromRaw = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : null, pl4 = null;
+      var fromRaw = line.prevIndex >= 0 ? lineMath(r.lines[line.prevIndex]) : null, pl4 = null;
       try { pl4 = NX ? NX.plan(r.problem, fromRaw, { word: !!wordProblem() }) : null; } catch (e4) { pl4 = null; }
       var mv4 = pl4 && pl4.ok ? moveById(pl4.move) : null;
       var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
@@ -34737,7 +34842,7 @@ StepCheckBoot.add("app.js", (function () {
     var key = String(room);
     if (F.key !== key) {
       var line = r.lines[r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1], sc = null;
-      try { sc = V.found(r.problem, { done: true, line: line ? line.raw : '', story: !!wordProblem(), width: Math.max(room, PC.minWidth || 160) }); } catch (e) { sc = null; }
+      try { sc = V.found(r.problem, { done: true, line: line ? lineMath(line) : '', story: !!wordProblem(), width: Math.max(room, PC.minWidth || 160) }); } catch (e) { sc = null; }
       F.key = key;
       F.scene = sc && sc.ok ? sc : null;
     }
@@ -35042,7 +35147,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function okSteps(r) {
     return r.lines.filter(function (l) { return l.status === 'ok'; }).map(function (l) {
-      return { index: l.index, label: t('explain-to', { from: l.prevIndex >= 0 ? t('explain-from-line', { n: l.prevIndex + 1 }) : t('explain-from-problem'), n: l.index + 1 }), from: l.prevIndex >= 0 ? r.lines[l.prevIndex].raw : r.problem.raw, to: l.raw };
+      return { index: l.index, label: t('explain-to', { from: l.prevIndex >= 0 ? t('explain-from-line', { n: l.prevIndex + 1 }) : t('explain-from-problem'), n: l.index + 1 }), from: l.prevIndex >= 0 ? lineMath(r.lines[l.prevIndex]) : r.problem.raw, to: lineMath(l) };
     });
   }
 
@@ -35387,7 +35492,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     if (!models.length) return;
     if (line.prevIndex < 0 && (r.problem.subtractFrom || wordProblem())) return;
-    var fromLine = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : r.problem.body || r.problem.raw, sc = null;
+    var fromLine = line.prevIndex >= 0 ? lineMath(r.lines[line.prevIndex]) : r.problem.body || r.problem.raw, sc = null;
     var ctLast = models.indexOf('contrast') >= 0 && picSeen('next').contrast && models.length > 1;
     if (models.indexOf('contrast') >= 0 && !ctLast) { if (ctAttach(r, H, line, fromLine, skill)) { picSeenNote('contrast', 'coach'); return; } models = models.filter(function (m) { return m !== 'contrast'; }); if (!models.length) return; }
     var plain = models.filter(function (m) { return m !== 'contrast'; }), extra = [], seenNx = picSeen('next');
@@ -39017,10 +39122,10 @@ StepCheckBoot.add("app.js", (function () {
     if (typeof mine === 'string') mine = [mine];
     var map = skill && VMAP[skill], models = V ? (mine || (map && map.visuals) || []).filter(function (x) { return V.models.indexOf(x) >= 0; }) : [];
     if (models.length && !(line.prevIndex < 0 && (r.problem.subtractFrom || X.word))) {
-      var fromLine = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : r.problem.body || r.problem.raw, lineNo = line.prevIndex >= 0 ? line.prevIndex + 1 : 0;
+      var fromLine = line.prevIndex >= 0 ? lineMath(r.lines[line.prevIndex]) : r.problem.body || r.problem.raw, lineNo = line.prevIndex >= 0 ? line.prevIndex + 1 : 0;
       if (models.indexOf('contrast') >= 0) {
-        sc = ctScene(fromLine, 'one-pan', line.raw, 'same-pan', r.problem, PC && PC.width);
-        if (sc) H = { visual: { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: line.raw, problem: r.problem, kind: null, lineNo: lineNo, skill: skill, wait: false } };
+        sc = ctScene(fromLine, 'one-pan', lineMath(line), 'same-pan', r.problem, PC && PC.width);
+        if (sc) H = { visual: { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: lineMath(line), problem: r.problem, kind: null, lineNo: lineNo, skill: skill, wait: false } };
         else models = models.filter(function (x) { return x !== 'contrast'; });
       }
       if (!H && models.length) {
@@ -40017,11 +40122,11 @@ StepCheckBoot.add("app.js", (function () {
     return sc && sc.ok && vzSafe(sc, Pr) ? sc : null;
   }
   function ctAttach(r, H, line, fromLine, skill) {
-    var cfg = ctConfig(), Pr = r.problem, sc = ctScene(fromLine, 'one-pan', line.raw, 'same-pan', Pr, PC && PC.width);
+    var cfg = ctConfig(), Pr = r.problem, sc = ctScene(fromLine, 'one-pan', lineMath(line), 'same-pan', Pr, PC && PC.width);
     if (!sc) return false;
     var shows = state.session.contrastShows || 0, wait = shows >= (cfg.autoShowPerVisit || 0) && !attemptStuck();
     if (!wait) { state.session.contrastShows = shows + 1; noteHelp('card', false); }
-    H.visual = { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: line.raw, problem: Pr, kind: null,
+    H.visual = { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: lineMath(line), problem: Pr, kind: null,
       lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill, wait: wait };
     return true;
   }
@@ -40704,7 +40809,7 @@ StepCheckBoot.add("app.js", (function () {
   var NM = null;
   function nmReady() { return !!(progReady() && NX && NX.skillsUsed && NX.compareSkills); }
   function nmMapBy() { if (tree.nmBy) return tree.nmBy; var by = {}; MAP.forEach(function (sk) { by[sk.id] = sk; }); return (tree.nmBy = by); }
-  function nmLines(r) { var out = []; for (var i = 0; i <= r.lastOkIndex && i < r.lines.length; i++) out.push(r.lines[i].raw); return out; }
+  function nmLines(r) { var out = []; for (var i = 0; i <= r.lastOkIndex && i < r.lines.length; i++) { if (r.lines[i].note !== 'words') out.push(lineMath(r.lines[i])); } return out; }
   function nmSig(r) { return problemKey() + '|' + nmLines(r).join('\n'); }
   function nmOffered(r) {
     if (!nmReady() || !r || !r.ok || r.state !== 'complete' || state.topic === 'path' || state.topic === 'regents') return false;

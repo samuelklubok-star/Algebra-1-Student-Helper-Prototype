@@ -318,7 +318,7 @@ level(INEQ, INEQ.solution.concat(['8']), 3, 'full', 'the story inequality, then 
 level(INEQ, INEQ.solution.concat(['c = 8']), 3, 'full', 'the story inequality, then c = 8');
 level(INEQ, INEQ.solution.concat(['8 crates']), 3, 'full', 'the story inequality, then "8 crates" (a line the engine cannot read)', (c) => c.after === 4);
 level(INEQ, ['130 + 80c ≤ 810', '80c ≤ 680', 'c ≤ 8'], 2, 'slip', 'the same line IN the work, in place of the answer, is still a slip', (c) => c.line === 3 && c.after === undefined);
-level(INEQ, ['130 + 80c ≤ 810', '8 crates'], 1, 'unreadable', 'words before the work is finished: the line to fix, as before (the inequality keeps its step)', (c) => c.line === 2 && c.after === undefined);
+level(INEQ, ['130 + 80c ≤ 810', '8 crates'], 1, 'step', 'a unit before the work is finished: read like "8" alone (build step 1), the line to fix, the inequality keeps its step', (c) => c.line === 2 && c.after === undefined);
 ok(msg0(INEQ, INEQ.solution.concat(['8 crates'])) === 'rg-msg-full-above {"earned":3,"of":3,"n":4,"all":3}' && /^rg-msg-full-above /.test(msg0(INEQ, INEQ.solution.concat(['c ≤ 8']))) && (RG.teacherLine(cr(INEQ, INEQ.solution.concat(['8']))) || {}).key === 'rg-msg-teacher-checks-one'
   && /^rg-msg-full /.test(msg0(INEQ, INEQ.solution)) && /^rg-after-full /.test(msg0(INEQ, INEQ.solution.concat(['8 crates']), 'after')),
   '"your work above line 4 would earn all 3 credits", with "your teacher checks this", when the meaning is typed on the sheet (it was "2 of 3", "a teacher would decide" or no sentence)');

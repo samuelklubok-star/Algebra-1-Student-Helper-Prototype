@@ -326,7 +326,7 @@
   function normalize(raw, opts) {
     var s = grBars(String(raw == null ? '' : raw));   // |x − 3| -> abs(x − 3)
     s = s.replace(DASH_RE, '-')
-      .replace(/[×·∙⋅∗✕✖]/g, '*')
+      .replace(/[×·∙⋅∗✕✖•]/g, '*')
       .replace(DOLLAR, '')   // "$25 + $8w = $89": a money sign copied from the story
       .replace(DIV_FRAC, divFrac)   // "1/2 ÷ 1/3": the fraction after ÷ is one number
       .replace(/[÷∕]/g, '/')
@@ -4227,10 +4227,125 @@
 
   // opts.word: the problem is the hidden equation of a word problem. The first line the student writes
   // must be their own equation for the story (any equivalent form), not just the answer.
+  // ---------------------------------------------------------- messy lines (build step 1)
+  // Real work on paper carries words around the math: a step number ("1)", "Step 2:"), a bullet, units on the answer
+  // ("x = 4 hours"), a note on what was done ("2x = 8 (subtract 3)", "x = 4 is the answer"), a line of words alone
+  // ("subtract 3 from both sides") and the same operation written under both sides ("-3 -3", "/2 /2"). Each made the
+  // line unreadable and stopped the check there. lineSpan(raw) gives the part of the typed line that is math:
+  // { start, end } (a slice of raw, so a marked part still maps back to the typed characters), or { note: true } for
+  // a line that is only a note. Only words come off; no number, letter or sign inside the math ever changes, and a
+  // tail that turns down an answer ("x = 3 (extraneous)", "x = 4 is not a solution") is never taken off.
+  // check(), locate(), follows() and normalizeMap() read lines through it for the kinds whose lines are math
+  // (cleanable); a meaning question, a classification, a data list, a graph and function notation read their words.
+  var LETTERS = 'a-zA-ZÁÉÍÓÚÑÜáéíóúñü';
+  var MS_LEAD = new RegExp('^\\s*(?:(?:step|paso)\\s*\\d{1,2}\\s*[:.)\\-]?|#\\s*\\d{1,2}\\s*[:.)]?|\\d{1,2}\\s*[):]|[a-h]\\s*\\)|[•▪◦‣])\\s+(?=\\S)', 'i');
+  // a tail of words may start with one of these only when the math before it is a whole statement (it has a comparison)
+  var MS_SHORT = { is: 1, es: 1, ft: 1, in: 1, cm: 1, mm: 1, km: 1, mi: 1, yd: 1, hr: 1, kg: 1, lb: 1, oz: 1, ml: 1 };
+  // words that are math, or join two answers: a tail never starts with one (x = 4 squared, x = 7 and 2, 3x + 2y = 6 for y)
+  var MS_KEEP = /^(?:prime|primo|factor\w*|irreducible|and|or|for|para|plus|minus|times|over|squared|cubed|half|twice|double|triple|divided|multiplied|mas|más|menos|por|entre|sobre|cuadrado|cubo|mitad|doble|sqrt|abs|pi|round|rounded|redondea|redondeado|nearest|to|of|when|if|where|cuando|si|donde)$/i;
+  // a tail with one of these turns the answer down or says it is false: the line stays as written (unreadable)
+  var MS_REFUSE = /\b(?:not|no|never|extraneous|reject(?:ed)?|invalid|impossible|undefined|false|doesn['’]?t|isn['’]?t|cannot|can['’]?t|won['’]?t|nope|extraña|extrana|rechaz\w*|falso|imposible|nunca)\b/i;
+  // a line of words alone with one of these is a note about the step (not an answer like "no solution" or "prime")
+  var MS_NOTE = /\b(?:subtract\w*|add|adds|added|adding|divid\w*|multipl\w*|distribut\w*|combin\w*|simplif\w*|isolat\w*|move[sd]?|moving|undo\w*|both|sides?|like terms|inverse|opposite|plug\w*|substitut\w*|check\w*|answer|done|yes|true|works|cancel\w*|flip\w*|because|resta\w*|restamos|suma\w*|divide\w*|multiplic\w*|distribu\w*|combin\w*|simplific\w*|despej\w*|ambos|lados|semejantes|comprob\w*|compruebo|respuesta|listo|cierto|verdadero)\b/i;
+  // the same operation written under both sides: "-3 -3", "/2 /2", "÷ 2 ÷ 2", "+5x +5x", "x2 x2" is not one
+  var MS_PAIR = /^\s*([+\-−–—*×·÷\/])\s*(\d+(?:\.\d+)?[a-z]?|[a-z])\s+([+\-−–—*×·÷\/])\s*(\d+(?:\.\d+)?[a-z]?|[a-z])\s*$/i;
+  var MS_OP = function (c) { return /[\-−–—]/.test(c) ? '-' : /[*×·]/.test(c) ? '*' : /[÷\/]/.test(c) ? '/' : c; };
+  var MS_FUNC = /^(?:sqrt|abs)$/i;
+  function lineSpan(raw) {
+    var s = String(raw == null ? '' : raw), a = 0, b = s.length, m;
+    if (!s.trim()) return { start: 0, end: 0 };
+    m = MS_PAIR.exec(s);
+    if (m && MS_OP(m[1]) === MS_OP(m[3]) && m[2].toLowerCase() === m[4].toLowerCase()) return { note: true };
+    m = MS_LEAD.exec(s);
+    if (m) a = m[0].length;
+    // a label of words before a colon: "Combine like terms: 8x - 2", "Paso 2: x = 4"
+    m = new RegExp('^\\s*[' + LETTERS + '][' + LETTERS + ' ]{2,40}:\\s*(?=\\S)').exec(s.slice(a));
+    if (m && !MS_REFUSE.test(m[0])) a += m[0].length;
+    var changed = true;
+    while (changed && b > a) {
+      changed = false;
+      var t = s.slice(a, b), k;
+      // check marks, "!" or "?", a smiley at the end
+      m = /(?:\s*(?:[!?]+|[:;]-?[)(D]|[✓✔☑]))+\s*$/.exec(t);
+      if (m && m.index > 0 && /[0-9a-zA-Z)]/.test(t.charAt(m.index - 1)) && !/!=\s*$/.test(t)) { b = a + m.index; changed = true; continue; }
+      // "<-- answer", "← the answer"
+      m = /\s*(?:<-{2,}|←|⟵)[^=<>≤≥≠]*$/.exec(t);
+      if (m && m.index > 0 && !MS_REFUSE.test(m[0])) { b = a + m.index; changed = true; continue; }
+      // a note in parentheses at the end: "(subtract 3)", "(answer)"
+      m = /\s+\(([^()]*)\)\s*$/.exec(t);
+      if (m && m.index > 0 && new RegExp('[' + LETTERS + ']{3,}').test(m[1]) && !MS_REFUSE.test(m[1]) &&
+          !(m[1].match(new RegExp('[' + LETTERS + ']{3,}', 'g')) || []).every(function (w) { return MS_FUNC.test(w); })) {
+        b = a + m.index; changed = true; continue;
+      }
+      // a tail of words: the leftmost place where one can start
+      var re = new RegExp('\\s+([' + LETTERS + '][' + LETTERS + '\'’]*)', 'g');
+      while ((m = re.exec(t))) {
+        var head = t.slice(0, m.index), tail = t.slice(m.index), w = m[1].toLowerCase();
+        // the math must end right before the words: a number, ")", a power, or one letter (x = 4 hours, 3x + 1 combined)
+        var comp = /[=<>≤≥≠]/.test(head);
+        // or, after a comparison, a short product of letters before a longer word (3V = Bh  simplify)
+        if (!head.trim() || !(/(?:[0-9)%²³¹⁰⁴-⁹]|(?:^|[^a-zA-Z])[a-zA-Z])$/.test(head) ||
+            (comp && (w.length >= 4 || MS_SHORT[w]) && /(?:[=<>≤≥≠+\-−*\/·×÷(]\s*|[0-9])[a-zA-Z]{2,3}$/.test(head)))) continue;
+        if (/[=<>≤≥≠+*\/^()√×÷·]/.test(tail) || MS_REFUSE.test(tail) || MS_KEEP.test(w)) continue;
+        if (w.length < 3 && !(comp && MS_SHORT[w])) continue;
+        // with no comparison (an expression, a number): a note word, or a short tail of words with no number (units)
+        if (!comp && (!/[0-9]/.test(head) || w.length < 3 ||
+            (!MS_NOTE.test(w) && (/\d/.test(tail) || tail.trim().split(/\s+/).length > 3)))) continue;
+        b = a + m.index; changed = true; break;
+      }
+    }
+    var rest = s.slice(a, b);
+    // "2x = 8 → x = 4": two steps on one line joined by an arrow; the line is read as its last step, which is checked
+    // against the line before (a slip in the first step carries into it). Only when every piece is a statement, so
+    // "x -> 4" and "=>" for "≥" stay as they are.
+    var arrow = /\s*(?:→|⇒|⟹|-{1,2}>|={1,2}>)\s*/g, cuts = [], am;
+    while ((am = arrow.exec(rest))) cuts.push({ i: am.index, j: am.index + am[0].length });
+    if (cuts.length) {
+      var pieces = [], from = 0;
+      cuts.forEach(function (c) { pieces.push(rest.slice(from, c.i)); from = c.j; });
+      pieces.push(rest.slice(from));
+      if (pieces.every(function (q) { return /[=<>≤≥≠]/.test(q.replace(/[=<>]+$|^[=<>]+/g, '')) && /[0-9a-zA-Z]/.test(q); })) {
+        a += cuts[cuts.length - 1].j; rest = s.slice(a, b);
+      }
+    }
+    if (!rest.trim()) return { note: true };
+    // what is left is words with no comparison and a note word in it: a line about the step, not math
+    if (!/[=<>≤≥≠]/.test(rest) && MS_NOTE.test(rest) && !MS_REFUSE.test(rest) &&
+        new RegExp('[' + LETTERS + ']{3,}').test(rest)) return { note: true };
+    return { start: a, end: b };
+  }
+  function cleanLine(raw) {
+    var sp = lineSpan(raw);
+    return sp.note ? '' : String(raw == null ? '' : raw).slice(sp.start, sp.end);
+  }
+  // the kinds whose lines are math: their lines are read through lineSpan
+  function cleanable(P) {
+    if (!P || !P.ok) return false;
+    return P.kind === 'statement' || P.kind === 'expr' || P.kind === 'system' || P.kind === 'literal';
+  }
+
   function check(problemRaw, lineTexts, opts) {
-    var word = !!(opts && opts.word);
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
+    var raws = lineTexts || [];
+    if (!cleanable(P)) return checkWith(P, raws, opts);
+    var tidy = raws.map(cleanLine);
+    var res = checkWith(P, tidy, opts);
+    if (res && res.lines) {
+      res.lines.forEach(function (r) {
+        if (r.index == null || r.index >= raws.length) return;
+        if (tidy[r.index] !== raws[r.index]) {
+          if (!tidy[r.index] && String(raws[r.index]).trim()) r.note = 'words';
+          else r.tidy = tidy[r.index];
+        }
+        r.raw = raws[r.index];
+      });
+    }
+    return res;
+  }
+
+  function checkWith(P, lineTexts, opts) {
+    var word = !!(opts && opts.word);
     if (P.kind === 'graph') return checkGraph(P, lineTexts || []);   // graphs (extension 6, Part 4)
     if (P.kind === 'literal') return checkLiteral(P, lineTexts || [], opts);
     if (P.kind === 'words') return checkWords(P, lineTexts || [], opts);
@@ -5494,12 +5609,20 @@
     for (k = last; k < t.length; k++) { nf.push(st.from[k]); nt.push(st.to[k]); }
     return { t: out, from: nf, to: nt };
   }
-  function normalizeMap(raw) {
-    var s0 = String(raw == null ? '' : raw), st = { t: s0, from: [], to: [] }, i;
-    for (i = 0; i < s0.length; i++) { st.from.push(i); st.to.push(i + 1); }
+  // P (optional): the problem (check()'s result.problem); a line of a kind whose lines are math (cleanable) is read
+  // through lineSpan first, as check() and locate() read it, and the map still points at the typed characters
+  function normalizeMap(raw, P) {
+    var s0 = String(raw == null ? '' : raw), i, a = 0, b = s0.length;
+    if (P && cleanable(P)) {
+      var sp = lineSpan(s0);
+      if (sp.note) { a = 0; b = 0; } else { a = sp.start; b = sp.end; }
+    }
+    var st = { t: s0.slice(a, b), from: [], to: [] };
+    for (i = a; i < b; i++) { st.from.push(i); st.to.push(i + 1); }
+    raw = st.t;
     var R = function (re, rep) { st = mapReplace(st, re, rep); };
     st = mapBars(st);   // |x − 3| -> abs(x − 3), each piece of "abs(" on its bar
-    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖]/g, '*'); R(DOLLAR, ''); R(DIV_FRAC, divFrac); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
+    R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖•]/g, '*'); R(DOLLAR, ''); R(DIV_FRAC, divFrac); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
     R(SUP_RUN, superscriptRun);
     st = mapMixed(st, VULGAR_MIXED, vulgarMixed);   // "1½" becomes "3/2", covering the typed "1½"
     R(/½/g, '(1/2)'); R(/¼/g, '(1/4)'); R(/¾/g, '(3/4)'); R(/⅓/g, '(1/3)'); R(/⅔/g, '(2/3)');
@@ -5539,6 +5662,7 @@
   // different kinds). The page uses it for the lines after the first flagged one: a line that continues an earlier
   // slip correctly isn't a new slip. Special lines ("no solution") compare against the line's own solutions.
   function follows(prevText, lineText, P) {
+    if (cleanable(P)) { prevText = cleanLine(prevText); lineText = cleanLine(lineText); }
     if (P && P.kind === 'data') return null;   // data lists (extension 13): each line is its own claim about the data
     if (P && P.kind === 'graph') return null;   // graphs (extension 6): each line is its own claim about the graph
     if (P && P.kind === 'interpret') return null;   // meaning questions (extension 9): each line is its own pick
@@ -5578,6 +5702,7 @@
     return c && c.locate ? c.locate : null;
   }
   function locate(P, prevText, lineText, opts) {
+    if (cleanable(P)) { if (prevText != null) prevText = cleanLine(prevText); lineText = cleanLine(lineText); }
     var norm = normalize(lineText), whole = { level: 'line', start: 0, end: norm.length, text: norm };
     if (!P || !P.ok || P.kind === 'system') return whole;
     if (P.kind === 'literal') return whole;
@@ -13020,6 +13145,8 @@
     version: VERSION,
     normalize: normalize,
     normalizeMap: normalizeMap,
+    cleanLine: cleanLine,
+    lineSpan: lineSpan,
     locate: locate,
     locateLevels: LOCATE_LEVELS.slice(),
     follows: follows,

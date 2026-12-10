@@ -1,13 +1,13 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-12-08.
+Engine version 0.13.0, run 2026-12-10.
 
 ```
-Step cases: 1574
-  First wrong step found in the right place: 1574/1574 (100%)
-  Finished / unfinished state correct: 1574/1574 (100%)
+Step cases: 1602
+  First wrong step found in the right place: 1602/1602 (100%)
+  Finished / unfinished state correct: 1602/1602 (100%)
   Mistake type detected (where specified): 518/518 (100%)
-  Cases fully passing: 1574/1574 (100%)
+  Cases fully passing: 1602/1602 (100%)
 Answer-leak guard: 587/587; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -24,6 +24,33 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 
 | ID | Topic | What it tests | Expected first wrong line | Found | Mistake tags | Result |
 | --- | --- | --- | --- | --- | --- | --- |
+| MS1 | parsing | a line of words about the step is a note, and the lines after it are checked | none | none (complete) |  | pass |
+| MS2 | parsing | the same operation under both sides ("/2 /2") is a note | none | none (complete) |  | pass |
+| MS3 | parsing | ÷ and − under both sides are notes too | none | none (complete) |  | pass |
+| MS4 | parsing | step numbers in front of the lines | none | none (complete) |  | pass |
+| MS5 | parsing | "Step 1:" and a bullet in front of the lines | none | none (complete) |  | pass |
+| MS6 | parsing | words after the answer ("is the answer") and an arrow back to it | none | none (complete) |  | pass |
+| MS7 | parsing | "<-- answer" after the line | none | none (complete) |  | pass |
+| MS8 | parsing | a note after the step with no parentheses | none | none (complete) |  | pass |
+| MS9 | parsing | "!" and a smiley after the answer | none | none (complete) |  | pass |
+| MS10 | parsing | the Spanish note after the answer | none | none (complete) |  | pass |
+| MS11 | parsing | two steps on one line joined by an arrow: read as the last step | none | none (complete) |  | pass |
+| MS12 | parsing | an arrow line whose last step is a slip is still flagged | line 1 | line 1 (wrong) | move-term-sign | pass |
+| MS13 | parsing | a wrong answer with a note after it is still flagged | line 2 | line 2 (wrong) |  | pass |
+| MS14 | parsing | a label before a colon on a Simplify line | none | none (complete) |  | pass |
+| MS15 | parsing | a note word after an expression | none | none (complete) |  | pass |
+| MS16 | parsing | a bullet between a number and a letter is times | none | none (complete) |  | pass |
+| MS17 | parsing | guard: an answer turned down ("extraneous") keeps its words and is not read as the answer | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| MS18 | parsing | guard: "is not the answer" keeps its words | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| MS19 | parsing | guard: a math word after the number ("squared") keeps its words | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| MS20 | parsing | guard: "x -> 6" is no arrow between two steps | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| MS21 | parsing | guard: x => 4 is still x ≥ 4 | none | none (complete) |  | pass |
+| MS22 | parsing | guard: "is prime" after a factor keeps its words (a prime claim) | none | none (complete) |  | pass |
+| MS23 | parsing | a note between two steps of a system | none | none (complete) |  | pass |
+| MS24 | parsing | units on an inequality answer | none | none (complete) |  | pass |
+| MS25 | parsing | a note after a product of letters | none | none (complete) |  | pass |
+| MS26 | parsing | a slip with "is the answer" after a product of letters stays a slip | line 1 | line 1 (wrong) | inverse-operation | pass |
+| MS27 | parsing | a note after a power above 3 | none | none (complete) |  | pass |
 | RS1 | linear | 6 taken off the right side only (2x: the divide-one-term line has the same solution) | line 1 | line 1 (wrong) | one-side-only, divide-one-term | pass |
 | RS2 | linear | 6 taken off the right side only (3x control) | line 1 | line 1 (wrong) | one-side-only | pass |
 | RS3 | linear | multiplied by 4 to clear x/4 but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |
@@ -1457,9 +1484,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV84 | system | y found in a chain: y = 2(2) + 1 = 5 counts as y found | none | none (complete) |  | pass |
 | RV85 | system | y found in a chain after substitution: y = 6 - 4 = 2 | none | none (complete) |  | pass |
 | RV86 | system | guard: a false chain is still a wrong line | line 4 | line 4 (wrong) |  | pass |
-| RV87 | word | a unit word after the answer gets the plain words message, not powers | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
-| RV88 | linear | a short unit or a note in words gets the plain words message | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
-| RV89 | linear | a two-letter unit (cm) is a word | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| RV87 | word | a unit word after the answer is read (build step 1; it was the plain words message) | none | none (complete) |  | pass |
+| RV88 | linear | a note in parentheses after the step is read (build step 1; it was the plain words message) | none | none (complete) |  | pass |
+| RV89 | linear | a two-letter unit (cm) after the answer is read (build step 1) | none | none (complete) |  | pass |
 | RV90 | numeric | a unit on a number-only problem never names a letter the problem lacks | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | RV91 | linear | guard: two letters side by side keep the powers and * message | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
 | RV92 | word | dollar signs copied from a money story are read as numbers | none | none (complete) |  | pass |
@@ -1508,7 +1535,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV135 | parsing | the problem copied as line 1 with its verb is read as its math | none | none (incomplete) |  | pass |
 | RV136 | parsing | the copied problem with "Solve:" and a word after it | none | none (complete) |  | pass |
 | RV137 | parsing | the Spanish verb on a copied problem is read the same way | none | none (complete) |  | pass |
-| RV138 | parsing | a unit word after the answer keeps the plain words message | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RV138 | parsing | a unit word after the answer is read (build step 1); a word inside the math keeps the plain words message (RV138b) | none | none (complete) |  | pass |
+| RV138b | parsing | a word inside the math still gets the plain words message | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | RV139 | data | a mean divided by the wrong count gets the mean sentence, not "put in order" | line 1 | line 1 (wrong) | data-value | pass |
 | RV140 | data | one middle of an even sorted list gets the median sentence (two share the middle) | line 2 | line 2 (wrong) | data-value | pass |
 | RV141 | data | the middle of the unsorted list keeps the "put the values in order" sentence | line 1 | line 1 (wrong) | median-unsorted, data-value | pass |

@@ -125,7 +125,7 @@
   function normalize(raw) {
     var s = String(raw == null ? '' : raw);
     s = s.replace(/[‒﹣－]/g, '−').replace(/―/g, '—')
-      .replace(/[∙⋅]/g, '·').replace(/∗/g, '*').replace(/[✕✖]/g, '×').replace(/∕/g, '/')
+      .replace(/[∙⋅•]/g, '·').replace(/∗/g, '*').replace(/[✕✖]/g, '×').replace(/∕/g, '/')
       .replace(/⩽/g, '≤').replace(/⩾/g, '≥')
       .replace(/^\s*(?:=>|->|→|⇒)\s*(?=\S)/, '')
       .replace(/<=|=</g, '≤').replace(/>=|=>/g, '≥').replace(/!=/g, '≠').replace(/==/g, '=')

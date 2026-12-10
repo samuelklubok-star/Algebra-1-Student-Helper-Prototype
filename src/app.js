@@ -1031,6 +1031,12 @@
           row.appendChild(h('span', { class: 'row-note', id: noteSaid ? null : 'row-note-' + i, 'aria-hidden': noteSaid ? 'true' : null, text: note }));
           if (!noteSaid) said.push('row-note-' + i);
         }
+      } else if (line && line.status === 'empty' && line.note === 'words') {
+        // a line of words about the step ("subtract 3 from both sides", "-3 -3" under the sides): not math to check,
+        // and never a stop for the lines after it (build step 1)
+        row.classList.add(STATUS.side.cls);
+        mark.appendChild(icon(STATUS.side.icon));
+        if (!state.stale) { row.appendChild(h('span', { class: 'row-note', id: 'row-note-' + i, text: t('note-words') })); said.push('row-note-' + i); }
       } else if (state.unclear[i]) {
         row.appendChild(h('span', { class: 'row-note', id: 'row-note-' + i, text: t('note-unclear') }));
         said.push('row-note-' + i);
@@ -1054,8 +1060,10 @@
   // wrong under a wavy line (StepCheck.locate gives the span in the normalized line; StepCheck.normalizeMap maps it
   // back to the typed characters; when the two disagree the normalized copy is shown instead). aria-hidden: the
   // gutter's screen-reader text names the line and the part.
+  // a checked line's math: the typed line with the words around it taken off (check()'s tidy text), else as typed
+  function lineMath(line) { return line.tidy != null ? line.tidy : line.raw; }
   function lookRange(raw, span) {
-    var M = S.normalizeMap(raw);
+    var M = S.normalizeMap(raw, state.result && state.result.problem);   // the problem: words around the math come off first
     if (M.ok && span.end > span.start && span.end <= M.text.length) return { text: raw, start: M.from[span.start], end: M.to[span.end - 1] };
     return { text: span.text, start: span.start, end: span.end };
   }
@@ -1063,7 +1071,8 @@
   // trim: spaces at the part's ends stay outside the mark (the typed-text map can widen "f(" to " f(")
   function lookLine(raw, span, trim) {
     var R = lookRange(raw, span), el = h('span', { class: 'look-line look-line--' + span.level, 'aria-hidden': 'true' });
-    if (span.level === 'line') { el.appendChild(h('mark', { class: 'look-mark', text: R.text })); return el; }
+    // the whole line: all of it, or only its math when words around it came off ("2x = 2 (add 7)")
+    if (span.level === 'line' && !(R.text === raw && (R.start > 0 || R.end < raw.length))) { el.appendChild(h('mark', { class: 'look-mark', text: R.text })); return el; }
     var a = R.start, b = R.end;
     if (trim) { while (a < b && /\s/.test(R.text.charAt(a))) a++; while (b > a && /\s/.test(R.text.charAt(b - 1))) b--; }
     el.appendChild(document.createTextNode(R.text.slice(0, a)));
@@ -1692,7 +1701,7 @@
     nextIdleArm();
     var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts());
     if (!r.ok) { helpTakeOver('next'); state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; liveQuiet(renderFeedback); pmLand('.next'); return; }
-    var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? r.lines[fromIndex].raw : null;
+    var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? lineMath(r.lines[fromIndex]) : null;
     var N = state.next;
     helpTakeOver('next');
     if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && N.plan.ok) {
@@ -1944,7 +1953,7 @@
       try {
         var r = S.check(text, linesToCheck(), checkOpts());
         if (r.ok && r.state !== 'complete') {
-          var fromRaw = r.lastOkIndex >= 0 ? r.lines[r.lastOkIndex].raw : null, pl = NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
+          var fromRaw = r.lastOkIndex >= 0 ? lineMath(r.lines[r.lastOkIndex]) : null, pl = NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
           if (pl.ok) tpl = NX.example(pl, r.problem, 'exm:' + (state.session.checks || 0) + '|' + text, { leak: leakOpts() });
         }
       } catch (e) { tpl = null; }
@@ -2150,7 +2159,7 @@
     // 4: a guided step (built-in only, never the AI coach): the planner's move for the flagged line from the last
     // correct line (src/steps.js), named with its description. Never the line itself; the note says to write it alone.
     if (level === 4) {
-      var fromRaw = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : null, pl4 = null;
+      var fromRaw = line.prevIndex >= 0 ? lineMath(r.lines[line.prevIndex]) : null, pl4 = null;
       try { pl4 = NX ? NX.plan(r.problem, fromRaw, { word: !!wordProblem() }) : null; } catch (e4) { pl4 = null; }
       var mv4 = pl4 && pl4.ok ? moveById(pl4.move) : null;
       var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
@@ -2563,7 +2572,7 @@
     var key = String(room);
     if (F.key !== key) {
       var line = r.lines[r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1], sc = null;
-      try { sc = V.found(r.problem, { done: true, line: line ? line.raw : '', story: !!wordProblem(), width: Math.max(room, PC.minWidth || 160) }); } catch (e) { sc = null; }
+      try { sc = V.found(r.problem, { done: true, line: line ? lineMath(line) : '', story: !!wordProblem(), width: Math.max(room, PC.minWidth || 160) }); } catch (e) { sc = null; }
       F.key = key;
       F.scene = sc && sc.ok ? sc : null;
     }
@@ -2933,7 +2942,7 @@
 
   function okSteps(r) {
     return r.lines.filter(function (l) { return l.status === 'ok'; }).map(function (l) {
-      return { index: l.index, label: t('explain-to', { from: l.prevIndex >= 0 ? t('explain-from-line', { n: l.prevIndex + 1 }) : t('explain-from-problem'), n: l.index + 1 }), from: l.prevIndex >= 0 ? r.lines[l.prevIndex].raw : r.problem.raw, to: l.raw };
+      return { index: l.index, label: t('explain-to', { from: l.prevIndex >= 0 ? t('explain-from-line', { n: l.prevIndex + 1 }) : t('explain-from-problem'), n: l.index + 1 }), from: l.prevIndex >= 0 ? lineMath(r.lines[l.prevIndex]) : r.problem.raw, to: lineMath(l) };
     });
   }
 
@@ -3337,7 +3346,7 @@
     // the line before the flagged line; the problem itself only when it is shown as written (a story's equation and the
     // reading of "Subtract A from B" are hidden by design: drawing them would hand over the setup)
     if (line.prevIndex < 0 && (r.problem.subtractFrom || wordProblem())) return;
-    var fromLine = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : r.problem.body || r.problem.raw, sc = null;
+    var fromLine = line.prevIndex >= 0 ? lineMath(r.lines[line.prevIndex]) : r.problem.body || r.problem.raw, sc = null;
     // the "same pan vs both pans" balance (Part 2, item 4) when the config names it; when it refuses, the other pictures
     // (one drawn already for this problem: the other pictures first, the balance only when none of them draws)
     var ctLast = models.indexOf('contrast') >= 0 && picSeen('next').contrast && models.length > 1;
@@ -7580,10 +7589,10 @@
     if (typeof mine === 'string') mine = [mine];
     var map = skill && VMAP[skill], models = V ? (mine || (map && map.visuals) || []).filter(function (x) { return V.models.indexOf(x) >= 0; }) : [];
     if (models.length && !(line.prevIndex < 0 && (r.problem.subtractFrom || X.word))) {
-      var fromLine = line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : r.problem.body || r.problem.raw, lineNo = line.prevIndex >= 0 ? line.prevIndex + 1 : 0;
+      var fromLine = line.prevIndex >= 0 ? lineMath(r.lines[line.prevIndex]) : r.problem.body || r.problem.raw, lineNo = line.prevIndex >= 0 ? line.prevIndex + 1 : 0;
       if (models.indexOf('contrast') >= 0) {
-        sc = ctScene(fromLine, 'one-pan', line.raw, 'same-pan', r.problem, PC && PC.width);
-        if (sc) H = { visual: { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: line.raw, problem: r.problem, kind: null, lineNo: lineNo, skill: skill, wait: false } };
+        sc = ctScene(fromLine, 'one-pan', lineMath(line), 'same-pan', r.problem, PC && PC.width);
+        if (sc) H = { visual: { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: lineMath(line), problem: r.problem, kind: null, lineNo: lineNo, skill: skill, wait: false } };
         else models = models.filter(function (x) { return x !== 'contrast'; });
       }
       if (!H && models.length) {
@@ -8826,11 +8835,11 @@
   }
   // the coach box: true when the scene fits (H.visual set; wait: the button instead of the picture)
   function ctAttach(r, H, line, fromLine, skill) {
-    var cfg = ctConfig(), Pr = r.problem, sc = ctScene(fromLine, 'one-pan', line.raw, 'same-pan', Pr, PC && PC.width);
+    var cfg = ctConfig(), Pr = r.problem, sc = ctScene(fromLine, 'one-pan', lineMath(line), 'same-pan', Pr, PC && PC.width);
     if (!sc) return false;
     var shows = state.session.contrastShows || 0, wait = shows >= (cfg.autoShowPerVisit || 0) && !attemptStuck();   // a stuck skill (item 4a): the picture first
     if (!wait) { state.session.contrastShows = shows + 1; noteHelp('card', false); }   // opens by itself on a check, like the other visuals
-    H.visual = { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: line.raw, problem: Pr, kind: null,
+    H.visual = { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: lineMath(line), problem: Pr, kind: null,
       lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill, wait: wait };
     return true;
   }
@@ -9656,7 +9665,7 @@
   function nmReady() { return !!(progReady() && NX && NX.skillsUsed && NX.compareSkills); }
   function nmMapBy() { if (tree.nmBy) return tree.nmBy; var by = {}; MAP.forEach(function (sk) { by[sk.id] = sk; }); return (tree.nmBy = by); }
   // the lines the student wrote, up to the last one the engine accepts (a finished problem: all of them)
-  function nmLines(r) { var out = []; for (var i = 0; i <= r.lastOkIndex && i < r.lines.length; i++) out.push(r.lines[i].raw); return out; }
+  function nmLines(r) { var out = []; for (var i = 0; i <= r.lastOkIndex && i < r.lines.length; i++) { if (r.lines[i].note !== 'words') out.push(lineMath(r.lines[i])); } return out; }
   function nmSig(r) { return problemKey() + '|' + nmLines(r).join('\n'); }
   // a finished problem whose steps can be named: not the practice path (its lines can be done for you), not a meaning
   // question, a one-word classification or a graph (their lines are picks and claims, not rewrites)
