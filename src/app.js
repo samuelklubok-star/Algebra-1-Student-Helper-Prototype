@@ -1437,6 +1437,7 @@
   // id, its home skill, how much help had been asked for when it was flagged, and whether it was fixed alone: the spot
   // cleared on a later check with no help asked for in between. Ids and counts only, memory only, never stored or sent.
   function cameUpList() { return tree.cameUp || (tree.cameUp = []); }
+  var hoSeq = 0;   // K09: a visit counter (a count, never a clock) on each "came up" spot and each solve with no help asked
   // the help asked for so far on this attempt, counting the kinds the done rule counts (src/tree-config.js
   // progress.done.help), so "fixed alone" and "solved on your own" mean the same thing
   function helpAskedCount() {
@@ -1452,7 +1453,7 @@
       if (list[i].spot === spot && !list[i].fixed) { list[i].type = L.mistake; list[i].skill = L.skill; return; }   // the same spot checked again
     }
     // on: the node being worked on (the problem's main skill), for the hand-off card's rows (Part 2, item 1)
-    list.push({ spot: spot, type: L.mistake, skill: L.skill, on: attemptSkills()[0] || null, helpAt: helpAskedCount(), fixed: false, alone: false });
+    list.push({ spot: spot, type: L.mistake, skill: L.skill, on: attemptSkills()[0] || null, helpAt: helpAskedCount(), fixed: false, alone: false, seq: ++hoSeq });
   }
   // the flagged line at lineIndex cleared on this check (runCheck, before state.pending is dropped)
   function cameUpFixed(lineIndex) {
@@ -6649,8 +6650,20 @@
     'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem',
     'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks' };
   var HO_REASONS = { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' };
-  var HO_FLAGS = { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
-    'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)' };
+  // K09: the flags' words say only what the visit showed (no "rapid hint clicks": hint speed is a plain fact under Details)
+  var HO_FLAGS = { 'same-mistake': 'the same mistake {n} times', 'unnamed-repeat': '{n} slips the checker could not name', 'warm-up-not-cleared': 'a warm-up that did not clear it',
+    'rapid-hints': 'next hint asked within {s} seconds: {n} times', 'prerequisite-gap': 'the same foundation slip came up more than once', stuck: 'stuck (many tries, no solve alone)' };
+  // K09: the help a row used, from the record's kinds and counts (never hint text, an example or a solution)
+  var HO_HELP = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'hint 3', 'hint-4': 'hint 4 (a guided step)', 'hint-5': 'the full solution', example: 'an example',
+    'next-1': "What's next? step 1", 'next-2': "What's next? step 2", 'next-3': "What's next? step 3", 'next-4': "What's next? step 4", card: 'a picture card', 'card-demo': 'the picture demo',
+    explore: 'Explore with pictures', 'pictures-wrote': 'a line written with the pictures', sample: 'sample work', worked: 'worked lines', partial: 'line 1 done for them' };
+  function hoHelpWords(help) {
+    var kinds = Object.keys(help || {}).filter(function (k) { return help[k] > 0 && HO_HELP[k]; }), top = 0, out = [];
+    kinds.forEach(function (k) { var m = /^hint-(\d)$/.exec(k); if (m && +m[1] <= 4 && +m[1] > top) top = +m[1]; });
+    if (top) out.push('hints up to ' + top + ' of ' + (hoConfig().rungs || 5));
+    kinds.forEach(function (k) { if (/^hint-[1-4]$/.test(k)) return; out.push(HO_HELP[k] + (help[k] > 1 ? ' ×' + help[k] : '')); });
+    return out.length ? 'help used: ' + out.join(', ') : 'help used: none';
+  }
   var hoLast = { key: null, at: 0 };   // the last hint rung asked: which problem and when it landed, for the interval only
   function hoConfig() { return (PG && PG.handoffConfig) || {}; }   // the handoff section of src/tree-config.js
   function hoReady() { return !!(progReady() && typeof PG.handoff === 'function'); }
@@ -6675,9 +6688,19 @@
     cameUpList().forEach(function (x) {
       var node = x.on || x.skill;
       if (!node) return;
-      var by = cameUp[node] || (cameUp[node] = {}), e = by[x.type] || (by[x.type] = { n: 0, alone: 0, home: x.skill || node });
+      var by = cameUp[node] || (cameUp[node] = {}), e = by[x.type] || (by[x.type] = { n: 0, alone: 0, home: x.skill || node, last: 0 });
       e.n++;
       if (x.alone) e.alone++;
+      if ((x.seq || 0) > e.last) e.last = x.seq || 0;
+    });
+    // K09: a repeat is cleared once a later problem on that node was solved with no help asked and no slip of that kind
+    var solves = tree.cleanSolves || [];
+    Object.keys(cameUp).forEach(function (node) {
+      Object.keys(cameUp[node]).forEach(function (type) {
+        var e = cameUp[node][type];
+        e.cleared = solves.some(function (s) { return s.node === node && s.seq > e.last && s.types.indexOf(type) < 0; });
+        delete e.last;
+      });
     });
     (tree.mistakes || []).forEach(function (m) { if (m.practiced && m.skill) warm.push({ skill: m.skill, mistake: m.type, cleared: !!m.cleared }); });
     MAP.forEach(function (s) { units[s.id] = s.unit; });
@@ -6698,39 +6721,35 @@
     for (var i = 0; i < d.rows.length; i++) if (d.rows[i].id === id) return d.rows[i];
     return null;
   }
-  function hoFlagWords(row) {
-    var most = 0;
-    row.mistakes.forEach(function (m) { if (m.n > most) most = m.n; });
-    return row.flags.map(function (f) {
-      var w = (HO_FLAGS[f] || f).replace('{n}', String(most)), gaps = f === 'prerequisite-gap' ? hoGapSkills(row.id) : [];
-      return gaps.length ? w + ': ' + gaps.map(skillNameEn).join(' and ') : w;   // which foundation skill (each once)
+  // K09: each flag's words from what set it (row.why): the mistake's own count, the gap's own foundation skills
+  function hoFlagWords(row, flags) {
+    var why = row.why || {}, list = flags || row.shortFlags || row.flags;
+    return list.map(function (f) {
+      var w = why[f] || {}, n = w.n != null ? w.n : 0;
+      var words = (HO_FLAGS[f] || f).replace('{n}', String(n)).replace('{s}', String((hoConfig().rapidHints || {}).seconds || 5));
+      if (f === 'same-mistake' && w.id) words += ' (' + D.mistakeById(w.id).label.toLowerCase() + ')';
+      if (f === 'prerequisite-gap' && w.skills && w.skills.length) words += ': ' + w.skills.map(skillNameEn).join(' and ');
+      return words;
     });
   }
-  // the foundation skills behind a node's 'prerequisite-gap' flag: the home skills of the slips that came up on it that
-  // sit in handoff.prerequisiteGap.unit (the rule of src/progress.js handoff(), on the same "came up" record)
-  function hoGapSkills(id) {
-    var unit = ((hoConfig().prerequisiteGap || {}).unit) || 'foundations', by = hoExtra().cameUp[id] || {}, out = [];
-    Object.keys(by).forEach(function (mid) {
-      var home = by[mid].home, s = home && home !== id && MAP.filter(function (x) { return x.id === home; })[0];
-      if (s && s.unit === unit && out.indexOf(home) < 0) out.push(home);
-    });
-    return out;
-  }
-  function hoMoveWords(code) { return HO_MOVES[code] || code || HO_MOVES['watch-one-problem']; }
+  function hoMoveWords(code) { return code ? HO_MOVES[code] || code : ''; }   // K09: no fallback move
   function hoRowWords(row) {
     var cfg = hoConfig(), bits = ['alone ' + row.alone + ', with help ' + row.helped];
     if (row.flagged > 0) bits.push('lines flagged ' + row.flagged);
-    if (row.mistakes.length) bits.push('came up: ' + row.mistakes.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + '; fixed alone ' + m.alone + ')'; }).join(', '));
-    bits.push(row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'no hints asked');
+    if (row.mistakes.length) bits.push('came up: ' + row.mistakes.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + '; fixed with no help asked ' + m.alone + ')'; }).join(', '));
+    bits.push(row.help ? hoHelpWords(row.help) : row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'no hints asked');
     if (row.fulls) bits.push('full solutions ' + row.fulls);
-    if (row.flags.length) bits.push('flag: ' + hoFlagWords(row).join(', '));
+    if (row.why && row.why['rapid-hints']) bits.push(hoFlagWords(row, ['rapid-hints'])[0]);
+    var openFlags = (row.shortFlags || row.flags).filter(function (f) { return f !== 'rapid-hints'; });
+    if (openFlags.length) bits.push('flag: ' + hoFlagWords(row, openFlags).join(', '));
+    if (row.resolved && row.resolved.length) bits.push('cleared by the end: ' + hoFlagWords(row, row.resolved).join(', '));
     // naming the skills (Part B): "Named it: matched / close / different / not sure", and each different pick
     if (row.named) {
       var nm = row.named, mv = function (id) { var m = moveById(id); return m ? m.name : id; };
       bits.push('named it: matched ' + nm.match + ' / close ' + nm.close + ' / different ' + nm.different + ' / not sure ' + nm.notsure);
       (nm.pairs || []).forEach(function (pr) { bits.push('picked “' + (pr.picked ? skillNameEn(pr.picked) : 'a skill') + '” where the checker saw “' + (pr.move ? mv(pr.move) : skillNameEn(pr.seen)) + '”'); });
     }
-    bits.push('try: ' + hoMoveWords(row.suggest));
+    if (row.suggest) bits.push('try: ' + hoMoveWords(row.suggest));   // K09: no "try:" without a move
     return bits.join('; ');
   }
   // the card (teacher text, English only). Two layouts from the same data:
@@ -6767,18 +6786,23 @@
     if (S.focus) {
       var F = S.focus, row = null;
       d.rows.forEach(function (r) { if (!row && r.id === F.id) row = r; });
-      var whyWords = F.source === 'flagged' ? (row ? hoFlagWords(row).join(', ') : F.flags.join(', ')) : 'where the check-up starts ' + hoWhy(F);
+      // K09: three kinds: "Needs you most" (a flag the visit shows), "Cleared by the end" (a repeat the student got past:
+      // a later problem solved with no help asked), and "Check-up starting point" (only before any problem is worked)
+      var whyWords = F.source === 'flagged' || F.source === 'cleared' ? (row ? hoFlagWords(row, F.flags).join(', ') : F.flags.join(', ')) : hoWhy(F);
       // three short lines with bold labels, so the item stays short on a phone (review finding 12-17)
       item('focus', '', null, { 'data-focus': F.id, 'data-source': F.source });
       var fli = ul.lastChild;
-      [['Needs you most:', skillNameEn(F.id)], ['Why:', whyWords], ['Try:', hoMoveWords(F.move)]].forEach(function (p, i) {
+      var focusLines = F.source === 'cleared' ? [['Cleared by the end:', skillNameEn(F.id)], ['Why:', whyWords + ', then a problem solved with no help asked.']] :
+        F.source === 'checkup' ? [['Check-up starting point:', skillNameEn(F.id) + ' ' + whyWords + '.'], ['Try:', hoMoveWords(F.move)]] :
+          [['Needs you most:', skillNameEn(F.id)], ['Why:', whyWords]].concat(F.move ? [['Try:', hoMoveWords(F.move)]] : []);
+      focusLines.forEach(function (p, i) {
         if (i) fli.appendChild(document.createTextNode(' '));
         fli.appendChild(h('span', { class: 'ho-line' }, h('strong', { text: p[0] }), ' ' + p[1]));
       });
     }
     // 4. mistakes that came up twice or more (the threshold: handoff.short.repeatMistake.times)
     if (S.repeats.length) {
-      item('repeats', 'Came up ' + (times === 2 ? 'twice' : times + ' times') + ' or more: ' + S.repeats.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + ' times; fixed alone ' + m.alone + ')'; }).join(', ') +
+      item('repeats', 'Came up ' + (times === 2 ? 'twice' : times + ' times') + ' or more: ' + S.repeats.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + ' times; fixed with no help asked ' + m.alone + ')'; }).join(', ') +
         (S.repeatsMore ? ', and ' + S.repeatsMore + ' more under Details' : '') + '.');
     }
     // 5. "Recheck on paper another day": the first few skills by name; the whole list under Details when there are more
@@ -6797,7 +6821,7 @@
     if (d.rows.length) {
       rowsEl = h('ul', { class: 'ho-rows' });
       d.rows.forEach(function (row) {
-        rowsEl.appendChild(h('li', { 'data-skill': row.id, 'data-flags': row.flags.join(' ') },
+        rowsEl.appendChild(h('li', { 'data-skill': row.id, 'data-flags': (full ? row.flags : (row.shortFlags || row.flags)).join(' ') },
           h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { selectSkill(row.id, true); } },
             iconAs('next', 'tree-go__arrow'), h('span', { text: skillNameEn(row.id) })),
           h('span', { class: 'ho-row__words', text: ' — ' + hoRowWords(row) })));
@@ -6863,9 +6887,11 @@
     if (!d) return false;
     var said = tree.hoSaid || (tree.hoSaid = {}), key = problemKey(), show = false;
     d.rows.forEach(function (row) {
-      if (row.flags.indexOf('same-mistake') < 0) return;
+      // K09: a named repeat says "the same kind of step"; slips the checker could not name say "this step" (ho-flag-hard)
+      var kind = row.flags.indexOf('same-mistake') >= 0 ? 'ho-flag' : row.flags.indexOf('unnamed-repeat') >= 0 ? 'ho-flag-hard' : null;
+      if (!kind) return;
       if (!said[row.id]) said[row.id] = key;
-      if (said[row.id] === key) show = true;
+      if (said[row.id] === key && !show) show = { key: kind, n: (row.why && row.why[kind === 'ho-flag' ? 'same-mistake' : 'unnamed-repeat'] || {}).n };
     });
     return show;
   }
@@ -6874,7 +6900,8 @@
   // own check of the opening sample is not a check (state.session.checks stays 0, and renderSession draws nothing)
   function hoSessionPart(el, finished) {
     if (!hoReady()) return;
-    if (hoStudentFlag()) el.appendChild(h('p', { class: 'ho-flag', role: 'note', text: t('ho-flag', { n: (hoConfig().sameMistake || {}).times }) }));
+    var sf = hoStudentFlag();
+    if (sf) el.appendChild(h('p', { class: 'ho-flag', role: 'note', text: t(sf.key, { n: sf.n || (hoConfig().sameMistake || {}).times }) }));
     if (!finished && !state.session.checks) return;
     var open = !!state.hoOpen;
     el.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show', id: 'ho-show', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? 'ho-card' : null,

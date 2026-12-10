@@ -377,9 +377,18 @@
     // touched this visit, computed from memory only and never stored or sent. Each flag's threshold lives here.
     handoff: {
       rungs: 5,                                   // the hint ladder's rungs: "deepest hint r of 5"
-      sameMistake: { times: 3 },                  // 'same-mistake': one mistake id came up this many times on one node
+      // 'same-mistake': one NAMED mistake id came up this many times on one node (an id in `skip` never: the catch-all
+      // "other" is not one mistake; K09)
+      sameMistake: { times: 3, skip: ['other'] },
+      // 'unnamed-repeat' (K09): slips the checker could not name (`ids`) came up this many times on one node
+      unnamedRepeat: { times: 3, ids: ['other'] },
       rapidHints: { seconds: 5, times: 3 },       // 'rapid-hints': a hint rung asked less than `seconds` after the one before it landed, `times` times
-      prerequisiteGap: { unit: 'foundations' },   // 'prerequisite-gap': a mistake whose home skill is in this unit, on a node of another unit
+      // 'prerequisite-gap' (K09): slips whose home skill is the same skill of this unit came up `times` or more on a node of
+      // another unit, and not all of them were fixed with no help asked; an id in `skip` is never counted ("arithmetic"
+      // names no operation)
+      prerequisiteGap: { unit: 'foundations', times: 2, skip: ['other', 'arithmetic'] },
+      // the default move ('watch-one-problem') only for a row with help asked or a slip; a clean row gets no move (K09)
+      defaultWhen: 'help-or-slip',
       // "Recheck on paper another day": the skills done today by these sources only (never 'code', a skill restored from a
       // save code, whatever day the code carries; never 'tutor', a skill the tutor marked done)
       recheckSources: ['practice', 'diagnostic', 'unlock-check'],
@@ -392,11 +401,15 @@
         repeatMistake: { times: 2, show: 3, skip: ['other'] },
         // item 5, "Recheck on paper another day": at most `show` skills are named on the closed card; the full list is
         // under Details
-        recheck: { show: 3 }
+        recheck: { show: 3 },
+        // flags the closed card never draws (K09: hint speed is a plain fact under Details and in Teacher notes)
+        hideFlags: ['rapid-hints'],
+        // the check-up's starting point fills the focus slot only before any problem is worked this visit (K09)
+        checkupFocus: 'before-work'
       },
       // the one suggested teacher move: the first rule that matches, in this order ('same-mistake' looks up the mistake's
       // own id first, then its own row); the codes' English words are in src/app.js (HO_MOVES)
-      order: ['stuck', 'same-mistake', 'rapid-hints', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
+      order: ['stuck', 'same-mistake', 'unnamed-repeat', 'rapid-hints', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
       moves: {
         stuck: 'prerequisite-first',
         'inverse-inside-side': 'balance-objects',
@@ -406,6 +419,7 @@
         'distribute-partial': 'area-model',
         'distribute-negative': 'area-model',
         'same-mistake': 'redo-aloud',
+        'unnamed-repeat': 'sit-one-line',
         'rapid-hints': 'sit-one-line',
         'prerequisite-gap': 'warm-up-prereq',
         'warm-up-not-cleared': 'retry-warm-up',
