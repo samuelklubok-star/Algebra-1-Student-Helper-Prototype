@@ -1425,7 +1425,9 @@
     var fb = $('feedback'), body = fb && !fb.hidden ? $('feedback-body') : null;
     var v = body ? body.querySelector('.verdict') : null, slip = !!(r && r.ok && r.state === 'wrong');
     var tail = slip && body ? body.querySelector('.verdict ~ .coach, .look-box') : null;
-    var start = v || tail, end = tail || v;
+    // K22: the fit ends at the help door (after the newest hint), never at a picture under it on a short window
+    var door = tail && shortWindow() ? tail.querySelector('.coach-actions') : null;
+    var start = v || tail, end = door || tail || v;
     if (!start || !start.scrollIntoView) return;
     var ih = window.innerHeight || document.documentElement.clientHeight, top = start.getBoundingClientRect().top, bottom = end.getBoundingClientRect().bottom;
     if (!ih || (top >= 0 && bottom <= ih)) return;
@@ -3003,6 +3005,20 @@
     if (H.picture) pmFigure(coach, H, false, null);   // the picture card (V3), before any text hint
     else if (H.visual) vzFigure(coach, H);            // the visual hint for the slip's skill (section 3)
     coachTail(coach, H);
+    shortOrder(coach);   // K22: on a short window the help comes before the picture
+  }
+  // K22 (after review): a short window (at most access.shortWindowPx CSS px tall: 1366 x 768 at 150% or 200%, a phone
+  // held sideways) puts the hints and the help door before the picture in the coach box, by their place in the page
+  // (eye, Tab and reader order stay one); the picture stays in the box, under them. Nodes that coachTail just added are
+  // moved in the same task they were added, so a screen reader hears each once; the picture itself never moves.
+  function shortWindow() { var ih = window.innerHeight || 0, mx = accessCfg().shortWindowPx || 450; return ih > 0 && ih <= mx; }
+  function shortOrder(coach) {
+    if (!coach || !shortWindow()) return;
+    var first = null, n, after = [];
+    for (n = coach.firstElementChild; n; n = n.nextElementSibling) if (n.tagName === 'FIGURE') { first = n; break; }
+    if (!first) return;
+    for (n = first.nextElementSibling; n; n = n.nextElementSibling) if (n.tagName !== 'FIGURE') after.push(n);
+    after.forEach(function (x) { coach.insertBefore(x, first); });
   }
   function coachTail(coach, H) {
     // a hint already in the box stays the node it is (pmUpdateCoach keeps them): the box is a live region, and a node
@@ -3082,6 +3098,7 @@
     var kept = function (c) { var m = /^hint-(\d+)$/.exec(c.getAttribute('data-fk') || ''); return !!m && +m[1] <= H.items.length; };
     Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && c !== vfig && !c.classList.contains('coach-label') && !c.classList.contains('help-earlier') && !kept(c)) coach.removeChild(c); });
     coachTail(coach, H);
+    shortOrder(coach);   // K22: the new hint goes before the picture on a short window (placed once, read once)
     return true;
   }
   // is the slip named (section 1c)? at tries.name tries; with tries.name at 1, right away, the opening sample's own check
