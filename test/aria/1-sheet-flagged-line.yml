@@ -28,5 +28,5 @@
   - button "Math keys"
   - button "Check my work"
   - button "What’s next? One small step of help, never the next line.": What’s next?
-  - button "A worked example of this kind of problem, with other numbers. Never your own problem.": See an example
+  - button "See an example"
   - text: Press Enter for a new line.

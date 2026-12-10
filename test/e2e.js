@@ -165,10 +165,13 @@ async function newPage(browser, opts) {
 
 async function text(page, sel) { return (await page.textContent(sel)) || ''; }
 // feel review 4.2: the visit's counts and mistake chips ("This visit: …") show under the teacher card, once it is open
+// K17 (version 1): the visit's counts ("This visit:" chips) are gone; the per-problem card under "Show your teacher" says
+// what the visit showed. This opens the card and gives its text.
 async function visitCounts(page) {
   await page.waitForSelector('#ho-show');
-  if (!(await page.$('#session-chips'))) await page.click('#ho-show');
-  await page.waitForSelector('#session-chips');
+  if ((await page.$eval('#ho-show', (b) => b.getAttribute('aria-expanded'))) !== 'true') await page.click('#ho-show');
+  await page.waitForSelector('#ho-card');
+  return page.$eval('#ho-card', (c) => c.textContent);
 }
 // "A quiet header" (review 4.5): the teacher switches sit in the footer's closed "For teachers" box: open it, then tick
 // or untick one
@@ -1938,6 +1941,7 @@ async function quickChecks(browser) {
     await teacherSwitch(p2, '#tree-tutor', true);
     const tut = await text(p2, '#tree-tutor-summary');
     ok('quick: the tutor view has "Picked I can do this, then started here" and "Picked New to me", and the full check-up', tut.includes('Picked I can do this, then started here:') && tut.includes('Picked New to me:') && !!(await p2.$('#qc-full')), tut.slice(0, 400));
+    await p2.evaluate(() => { const m = document.getElementById('tutor-more'); if (m) m.open = true; });   // K10: the check-up's rows sit under "More from this visit"
     await p2.click('#qc-full');
     ok('quick: the tutor\'s "Full check-up" switches to the 17-question check-up', !!(await p2.$('#diag-start')) && (await text(p2, '#qc-full')).includes('Back to the quick check-up'));
     ok('quick: nothing sent during either check-up (no request beyond the page)', sent.length === 0 && sent2.length === 0 && P2.errors.length === 0, sent.concat(sent2).join(' | ') + P2.errors.join(' | '));
@@ -2120,6 +2124,10 @@ async function handoffShortChecks(browser) {
     };
   }, sel);
   const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  // Version 1 (K09, K17): the card is the per-problem card: item 1 the problems, then the one focus slot (K09: a flag,
+  // "Cleared by the end", or the check-up's starting point before any work), the slips that came up twice or more, the
+  // next day; the skill rows, the check-up row and the line to copy under a closed Details. These checks were rewritten
+  // on purpose at the merge (the old short card's "Finished alone" / "Needs you most: ... Why:" slots are gone).
   const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 720 }, scale: 2 });
   const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
   // ---- a quick check-up alone (no problem yet): the card from its done screen
@@ -2128,78 +2136,73 @@ async function handoffShortChecks(browser) {
   await qcDrive(page, (x) => (x.kind === 'card' ? (x.skill && /^(found|lin|expr-mult|expr-mono)/.test(x.skill) ? 'can' : 'not-sure') : x.kind === 'question' ? (/^(found|lin|expr)/.test(x.skill) ? 'right' : 'miss') : x.kind === 'anyway' ? 'yes' : 'next'), 40);
   await page.click('#qc-teacher');
   let v = await cardView(page, '#ho-card-qc');
-  ok('short card, 320 px, check-up only: the closed card shows five items or fewer (finished, the one skill, recheck), and nothing else but the note', !!v && v.items.length <= 5 && v.items.every((x) => x.shown) && v.seen === v.items.length &&
-    v.items.map((x) => x.kind).join() === 'finished,focus,recheck', JSON.stringify(v && { items: v.items, seen: v.seen }));
-  ok('short card: "Details" is a native <details> that starts closed, its summary at least 44 px tall', !!v.details && v.details.tag === 'DETAILS' && v.details.open === false && v.details.summary === 'Details' && v.details.summaryH >= 44, JSON.stringify(v.details));
+  ok('card, 320 px, check-up only: five items or fewer, all shown: the problems ("No problem checked yet") and the check-up\'s starting point', !!v && v.items.length <= 5 && v.items.every((x) => x.shown) &&
+    v.items.map((x) => x.kind).join() === 'problems,focus' && /No problem checked yet this visit\./.test(v.items[0].text), JSON.stringify(v && { items: v.items, seen: v.seen }));
+  ok('card: "Details" is a native <details> that starts closed, its summary at least 44 px tall', !!v.details && v.details.tag === 'DETAILS' && v.details.open === false && v.details.summary === 'Details' && v.details.summaryH >= 44, JSON.stringify(v.details));
   const foc = v.items.find((x) => x.kind === 'focus');
-  ok('short card: with no flagged skill, the one skill is the check-up\'s first Start here skill, with its reason and one move', !!foc && foc.source === 'checkup' && !!v.firstStart && foc.focus === v.firstStart &&
-    foc.text.startsWith('Needs you most: ' + SK(v.firstStart) + ' Why: where the check-up starts (') && / Try: [a-z0-9]/.test(foc.text), JSON.stringify(foc) + ' / ' + v.firstStart);
-  ok('short card: the full check-up row and the line to copy are inside Details, out of sight while it is closed', v.checkupIn && v.copyIn && !v.copyShown && !v.rowsShown && /^Starting point: .+; also: .+; answered right, recheck another day: /.test(v.copy), JSON.stringify({ in: [v.checkupIn, v.copyIn], shown: [v.copyShown, v.rowsShown], copy: v.copy }));
-  ok('short card: the words the full card had are all still on the card or under Details', ['Finished alone: 0. With help: 0.', 'Recheck on paper another day:', 'Check-up', 'Checked: answered right:', 'Credited from a right answer:', 'Starting at:', 'To copy onto a group sheet:', 'This visit only; nothing here is stored or sent'].every((w) => v.text.includes(w)), v.text);
-  const rc = v.items.find((x) => x.kind === 'recheck');
-  const named = rc.text.replace(/^Recheck on paper another day: /, '').replace(/; and \d+ more under Details\.$|\.$/, '').split('; ').filter((x) => x && x !== 'none yet');
-  ok('short card: "Recheck on paper another day" names at most ' + HCFG.short.recheck.show + ' skills; with more, it says how many and the whole list is under Details', named.length <= HCFG.short.recheck.show &&
-    (/ more under Details\.$/.test(rc.text) ? v.recheckFullIn && named.every((n) => v.recheckFull.includes(n)) : v.recheckFull === rc.text && !v.recheckFullIn), rc.text + ' / ' + v.recheckFull);
-  ok('short card, 320 px: no sideways page scroll, nothing on the card past the edge', v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ pageW: v.pageW, winW: v.winW, right: v.right }));
+  ok('card: before any work the focus slot is the check-up\'s first starting point, with its reason and one move (K09)', !!foc && foc.source === 'checkup' && !!v.firstStart && foc.focus === v.firstStart &&
+    foc.text.startsWith('Check-up starting point: ' + SK(v.firstStart) + ' (') && / Try: [a-z0-9]/.test(foc.text), JSON.stringify(foc) + ' / ' + v.firstStart);
+  ok('card: the full check-up row and the line to copy are inside Details, out of sight while it is closed', v.checkupIn && v.copyIn && !v.copyShown && /^Starting point: .+; also: .+; answered right, recheck another day: /.test(v.copy), JSON.stringify({ in: [v.checkupIn, v.copyIn], shown: v.copyShown, copy: v.copy }));
+  ok('card: the check-up\'s words are all on the card or under Details', ['No problem checked yet this visit.', 'Check-up', 'Checked: answered right:', 'Credited from a right answer:', 'Starting at:', 'To copy onto a group sheet:', 'The app does not keep it or send it'].every((w) => v.text.includes(w)), v.text.slice(0, 600));
+  ok('card, 320 px: no sideways page scroll, nothing on the card past the edge', v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ pageW: v.pageW, winW: v.winW, right: v.right }));
   // Details by keyboard: Tab from the heading reaches it, Enter opens it, the line to copy is on show, Enter closes it
   await page.evaluate(() => document.querySelector('#ho-card-qc .ho-card__title').focus());
   await tabKey(page);
-  ok('short card, keyboard: Tab from the heading reaches "Details" (nothing to tab through before it)', await page.evaluate(() => document.activeElement === document.querySelector('#ho-card-qc details.ho-details > summary')));
+  ok('card, keyboard: Tab from the heading reaches "Details" (nothing to tab through before it)', await page.evaluate(() => document.activeElement === document.querySelector('#ho-card-qc details.ho-details > summary')));
   await page.keyboard.press('Enter');
   v = await cardView(page, '#ho-card-qc');
-  ok('short card, keyboard: Enter opens Details: the check-up row and the line to copy show', v.details.open && v.copyShown && v.copyIn && v.rowsShown, JSON.stringify({ d: v.details, copyShown: v.copyShown, rowsShown: v.rowsShown }));
-  ok('short card, 320 px, Details open: still no sideways scroll', v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ pageW: v.pageW, winW: v.winW, right: v.right }));
+  ok('card, keyboard: Enter opens Details: the check-up row and the line to copy show', v.details.open && v.copyShown && v.copyIn, JSON.stringify({ d: v.details, copyShown: v.copyShown }));
+  ok('card, 320 px, Details open: still no sideways scroll', v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ pageW: v.pageW, winW: v.winW, right: v.right }));
   await page.screenshot({ path: path.join(SHOTS, 'handoff-short-320-details.png'), fullPage: false });
   await page.keyboard.press('Enter');
   v = await cardView(page, '#ho-card-qc');
-  ok('short card, keyboard: Enter again closes Details, focus stays on it', !v.details.open && !v.copyShown && v.active === 'SUMMARY', JSON.stringify({ d: v.details, active: v.active }));
-  await page.click('#ho-card-qc #ho-close');
-  // ---- a problem done after the check-up: the card behind "Show your teacher" in the session summary
+  ok('card, keyboard: Enter again closes Details, focus stays on it', !v.details.open && !v.copyShown && v.active === 'SUMMARY', JSON.stringify({ d: v.details, active: v.active }));
+  // ---- a problem done after the check-up: the card behind "Show your teacher"
   await page.click('#view-tab-practice');
   await moreClick(page, '#btn-clear');
   await typeLines(page, PDATA.problems.find((p) => p.id === 'lin-1').solution);
   await page.focus('#ho-show');
   await page.keyboard.press('Enter');
   v = await cardView(page, '#ho-card');
-  ok('short card, 320 px, a check-up and a problem done: five items or fewer on the closed card, "Finished alone: 1. With help: 0." first', !!v && v.items.length <= 5 && v.seen === v.items.length && v.items[0].kind === 'finished' &&
-    v.items[0].text === 'Finished alone: 1. With help: 0.' && v.items[v.items.length - 1].kind === 'recheck' && !v.details.open, JSON.stringify(v && { items: v.items, seen: v.seen, d: v.details }));
-  ok('short card: the row for the skill worked on, the check-up row and the line to copy are inside Details', v.rowsIn && v.checkupIn && v.copyIn && !v.copyShown && !v.rowsShown && v.text.includes('alone 1, with help 0') && v.text.includes('try: watch one problem start to finish'), JSON.stringify({ in: [v.rowsIn, v.checkupIn, v.copyIn] }));
-  ok('short card: no exit question yet, so no exit item (the slot is filled by "Today\'s session")', !v.items.some((x) => x.kind === 'exit'));
+  ok('card, 320 px, a check-up and a problem done: five items or fewer, the problems first with "Done with no help asked", Details closed', !!v && v.items.length <= 5 && v.items[0].kind === 'problems' &&
+    /Done with no help asked: problem \d+\./.test(v.items[0].text) && !v.details.open, JSON.stringify(v && { items: v.items, seen: v.seen, d: v.details }));
+  ok('card: after work the focus slot is no longer the check-up\'s start (K09: "before any work" only)', !v.items.some((x) => x.kind === 'focus' && x.source === 'checkup'), JSON.stringify(v.items));
+  ok('card: the row for the skill worked on, the check-up row and the line to copy are inside Details', v.rowsIn && v.checkupIn && v.copyIn && !v.copyShown && !v.rowsShown, JSON.stringify({ in: [v.rowsIn, v.checkupIn, v.copyIn], shown: [v.copyShown, v.rowsShown] }));
+  ok('card: no exit question yet, so no exit item (the slot is filled by "Today\'s session")', !v.items.some((x) => x.kind === 'exit'));
   await page.screenshot({ path: path.join(SHOTS, 'handoff-short-320.png'), fullPage: false });
   // open Details by keyboard (Space this time), then the same slip twice on typed problems: the card redraws, Details stays open
+  await page.evaluate(() => document.querySelector('#ho-card .ho-card__title').focus());
   await tabKey(page);
   await page.keyboard.press('Space');
-  ok('short card, keyboard: Space opens Details in the session card too', await page.evaluate(() => document.activeElement.tagName === 'SUMMARY' && document.getElementById('ho-card-details').open));
+  ok('card, keyboard: Space opens Details in the card under the work too', await page.evaluate(() => document.activeElement.tagName === 'SUMMARY' && document.getElementById('ho-card-details').open));
   await customProblem(page, 'Solve −3(x − 5) = 9');
   await typeLines(page, ['−3x − 15 = 9']);
   await customProblem(page, 'Solve −4(x − 2) = 12');
   await typeLines(page, ['−4x − 8 = 12']);
   v = await cardView(page, '#ho-card');
-  const label = PDATA.mistakeById('distribute-negative').label, capLabel = label.charAt(0).toUpperCase() + label.slice(1);
-  const rep = v && v.items.find((x) => x.kind === 'repeats'), foc2 = v && v.items.find((x) => x.kind === 'focus');
-  ok('short card: the same slip twice: "Came up twice or more: <label> (2 times; fixed alone 0)."', !!rep && rep.text === 'Came up twice or more: ' + capLabel + ' (2 times; fixed alone 0).', JSON.stringify(rep));
-  ok('short card: a flagged skill is now the one that most needs the teacher (before the check-up\'s Start here), with its flag in words and its move', !!foc2 && foc2.source === 'flagged' && foc2.focus === 'lin-distribute' &&
-    foc2.text.startsWith('Needs you most: ' + SK('lin-distribute') + ' Why: ') && foc2.text.includes('a prerequisite gap (a foundation skill)') && foc2.text.includes(' Try: '), JSON.stringify(foc2));
-  ok('short card, 320 px, every item that can show today: still five or fewer, in order, and Details stayed open through the redraws', v.items.length <= 5 && v.items.map((x) => x.kind).join() === 'finished,focus,repeats,recheck' && v.details.open && v.copyShown &&
+  const label = PDATA.mistakeById('distribute-negative').label;
+  const rep = v && v.items.find((x) => x.kind === 'repeats');
+  ok('card: the same slip twice: "Came up 2 times on 2 problems: <label> (fixed 0 with no help asked)."', !!rep && rep.text === 'Came up 2 times on 2 problems: ' + label + ' (fixed 0 with no help asked).', JSON.stringify(rep));
+  ok('card, 320 px, every item that can show today: five or fewer, the problems first, Details stayed open through the redraws', v.items.length <= 5 && v.items[0].kind === 'problems' && v.items.some((x) => x.kind === 'repeats') && v.details.open && v.copyShown &&
     v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ kinds: v.items.map((x) => x.kind), d: v.details, pageW: v.pageW, right: v.right }));
-  ok('short card: the card has none of the typed problems or lines', !/[=]|−3x|−4x|\d{4}-\d{2}-\d{2}/.test(v.text), v.text.slice(0, 300));
-  // a row's button (under Details) still opens the skill on the tree; back on Practice the card is as it was
-  await page.click('#ho-card .ho-go');
-  ok('short card: a row\'s button under Details opens the tree tab with that skill selected', await page.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'te-panel-title'));
-  await page.keyboard.press('Escape');
-  // the tutor view keeps every row open: no Details, no short list
+  ok('card: a typed problem is "their own problem": none of the typed problems or lines', !/−3x|−4x|−3\(x|−4\(x|= 9|= 12|\d{4}-\d{2}-\d{2}/.test(v.text) && /their own problem/.test(v.text), v.text.slice(0, 300));
+  ok('card under the work: the skill rows are words, no tree buttons (those are in Teacher notes)', !(await page.$('#ho-card .ho-go')));
+  // Teacher notes keep the full card: Details open, every row with its tree button, the check-up row and the line to copy
   await teacherSwitch(page, '#tree-tutor', true);
-  const tut = await page.evaluate(() => { const c = document.getElementById('ho-card-tutor'); return c ? { details: !!c.querySelector('details'), short: !!c.querySelector('.ho-short'), rows: c.querySelectorAll('.ho-rows li').length, shown: Array.from(c.querySelectorAll('.ho-rows li, .ho-copy, .ho-totals, .ho-recheck')).every((e) => e.getBoundingClientRect().height > 0 && e.checkVisibility()), copy: !!c.querySelector('.ho-copy'), text: c.textContent } : null; });
-  ok('short card: the tutor view keeps the full card: every row, the check-up row and the line to copy open, no Details', !!tut && !tut.details && !tut.short && tut.rows >= 2 && tut.shown && tut.copy && tut.text.includes('Finished alone: 1. With help: 0.') && tut.text.includes('Starting at:'), JSON.stringify(tut).slice(0, 400));
+  const tut = await page.evaluate(() => { const c = document.getElementById('ho-card-tutor'); if (!c) return null; const d = c.querySelector('details.ho-details'); return { open: !!d && d.open, rows: c.querySelectorAll('.ho-rows li').length, go: c.querySelectorAll('.ho-go').length, copy: !!c.querySelector('.ho-copy'), text: c.textContent }; });
+  ok('card: Teacher notes keep the full card: Details open, each skill with its tree button, the check-up row and the line to copy', !!tut && tut.open && tut.rows >= 2 && tut.go === tut.rows && tut.copy && tut.text.includes('Starting at:'), JSON.stringify(tut).slice(0, 400));
+  await page.click('#ho-card-tutor .ho-go');
+  ok('card: a row\'s button in Teacher notes opens the tree tab with that skill selected', await page.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'te-panel-title'));
+  await page.keyboard.press('Escape');
   await teacherSwitch(page, '#tree-tutor', false);
   await page.click('#view-tab-practice');
   // Close, then open again: Details starts closed each time
   await page.click('#ho-close');
   await page.click('#ho-show');
   v = await cardView(page, '#ho-card');
-  ok('short card: closed and opened again, Details starts closed', !!v && v.details.open === false && !v.copyShown && v.seen === v.items.length && v.items.length <= 5, JSON.stringify(v && { d: v.details, seen: v.seen }));
-  ok('short card: nothing sent, nothing stored but the teacher toggle, no page errors', sent.length === 0 && errors.length === 0 &&
-    await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), sent.concat(errors).join(' | '));
+  ok('card: closed and opened again, Details starts closed', !!v && v.details.open === false && !v.copyShown && v.items.length <= 5, JSON.stringify(v && { d: v.details, seen: v.seen }));
+  ok('card: nothing sent, nothing stored (K10: not even the teacher toggle), no page errors', sent.length === 0 && errors.length === 0 &&
+    await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0), sent.concat(errors).join(' | '));
   await ctx.close();
 }
 
@@ -8284,9 +8287,8 @@ async function fixes2026Words(browser) {
   for (const lang of ['en', 'es']) {
     const { page, ctx, errors } = await newPage(browser, lang === 'es' ? { query: '?lang=es' } : {});
     await page.click('#btn-check');
-    await visitCounts(page);
-    const sum = await text(page, '#session-chips strong');
-    ok('fix 9a-11 (' + lang + '): the visit\'s counts start with "This visit:"', sum === (lang === 'en' ? 'This visit:' : 'Esta visita:'), sum);
+    const card0 = await visitCounts(page);
+    ok('fix 9a-11 (' + lang + '): the visit\'s counts are the teacher card now (K17: no "This visit:" chips)', !(await page.$('#session-chips')) && /For your teacher/.test(card0), card0.slice(0, 200));
     await page.click('#view-tab-tree');
     const lab = await page.$eval('#tree-tutor', (el) => el.parentNode.textContent.trim());
     ok('fix 9a-11 (' + lang + '): the tree\'s switch for the teacher says "Teacher notes", never "tutor" or "session"', (lang === 'en' ? /^Teacher notes: / : /^Notas para el maestro: /).test(lab) && !/tutor|session|sesión/i.test(lab), lab);
@@ -9228,7 +9230,8 @@ async function feel412Checks(browser) {
     await page.waitForSelector('[data-fk="hint-restart"]');
     const r1 = await page.evaluate(() => ({ note: document.querySelector('[data-fk="hint-restart"]').textContent, hints: document.querySelectorAll('[data-fk^="hint-"]:not([data-fk="hint-restart"])').length,
       button: !!document.querySelector('[data-fk="pm-hint"]'), inCoach: !!document.querySelector('.coach [data-fk="hint-restart"]'), sideways: document.documentElement.scrollWidth > innerWidth }));
-    ok(tag + 'after a new slip the coach box says "' + W['hint-restart'] + '", with no old hint left and the hint button back', r1.note === W['hint-restart'] && r1.inCoach && r1.hints === 0 && r1.button, JSON.stringify(r1));
+    const restartWords = W['hint-restart'].replace('{n}', '1');   // K05: the restart line names the line ("The hints start again for line 1.")
+    ok(tag + 'after a new slip the coach box says "' + restartWords + '", with no old hint left and the hint button back', r1.note === restartWords && r1.inCoach && r1.hints === 0 && r1.button, JSON.stringify(r1));
     ok(tag + 'no page scroll sideways', !r1.sideways, JSON.stringify(r1));
     // asking for a hint again: the note goes, hint 1 comes
     await page.focus('[data-fk="pm-hint"]');
@@ -10008,9 +10011,8 @@ async function fixes2026Teachers(browser) {
     await moreClick(page, '#btn-clear');
     await page.fill('#line-0', '2x + 6 = 14'); await page.click('#btn-add'); await page.fill('#line-1', '2x = 8'); await page.click('#btn-add'); await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
-    await visitCounts(page);
-    const ses = await page.evaluate(() => document.getElementById('session').textContent);
-    ok('1d-10: Clear and a clean solve: the session line counts no "mistake found and fixed" for the sample\'s planted slip', /0 mistakes found and fixed/.test(ses) && !/Distributed to only part/.test(ses), ses);
+    const ses = await visitCounts(page);
+    ok('1d-10: Clear and a clean solve: the card (K17) names no slip for the sample\'s planted one and says done with no help asked', /done with no help asked/.test(ses) && !/Distributed to only part/.test(ses), ses);
     ok('1d-10: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -14953,7 +14955,7 @@ async function feel42Checks(browser) {
     // the teacher card brings the counts with it
     if (R.keys) { await page.focus('#ho-show'); await page.keyboard.press('Enter'); } else await page.click('#ho-show');
     v = await view(page);
-    ok('feel 4.2 (' + R.name + '): with the teacher card open the visit\'s counts show under it', v.chipsShown && v.sessionText.includes(W['session']) && v.sessionText.includes(W['finished-1']), v.sessionText.slice(0, 300));
+    ok('feel 4.2 (' + R.name + '): with the teacher card open the card says what the visit showed (K17: in place of the visit\'s counts)', !v.chipsShown && /For your teacher/.test(v.sessionText) && v.sessionText.includes(W['hp-top-1']), v.sessionText.slice(0, 300));
     if (R.keys) { await page.focus('#ho-show'); await page.keyboard.press('Enter'); } else await page.click('#ho-show');
     v = await view(page);
     ok('feel 4.2 (' + R.name + '): the card closed again: the counts go with it', !v.chipsShown && v.sessionChips === 0, v.sessionText.slice(0, 300));
@@ -15245,7 +15247,7 @@ async function feelQuietHeaderChecks(browser) {
   const head = (page) => page.evaluate(() => {
     const vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility();
     const ft = document.getElementById('for-teachers'), sum = ft && ft.querySelector('summary');
-    const inBox = ['teacher-toggle', 'tree-tutor', 'tree-review', 'class-teacher-link'].every((id) => { const e = document.getElementById(id); return !!e && ft.contains(e); });
+    const inBox = ['teacher-toggle', 'tree-tutor', 'tree-review'].every((id) => { const e = document.getElementById(id); return !!e && ft.contains(e); });
     return {
       headerControls: Array.from(document.querySelectorAll('header.masthead button, header.masthead input, header.masthead a[href]')).filter(vis).map((e) => e.id),
       pill: vis(document.getElementById('ai-pill')), pillState: document.getElementById('ai-pill').dataset.state,
@@ -16143,15 +16145,15 @@ let browser;
     await askHint(page);
     fb = await text(page, '#feedback-body');
     ok('no-AI: "I’d like a hint" keeps the verdict that names line 1 and its slip', fb.includes('Let’s look at line 1 together') && fb.includes('This looks like a slip with the distributive property. Line 1 doesn’t follow from the problem.'), fb);
-    ok('no-AI: built-in distribution question', fb.includes('which terms inside the group does it multiply'), fb);
+    ok('no-AI: built-in distribution question', fb.includes('Which terms inside does it multiply'), fb);   // K12's shorter words
     ok('no-AI: photo box hidden', await page.$eval('#photo', (el) => el.hidden));
     ok('no-AI: no class controls without the class server', await page.$eval('#class-toggle', (el) => el.hidden) &&
-      await page.$eval('#class-bar', (el) => el.hidden) && await page.$eval('#class-teacher-link', (el) => el.hidden));
+      await page.$eval('#class-bar', (el) => el.hidden) && !(await page.$('#class-teacher-link')));   // K10: the footer link is gone
     await page.screenshot({ path: path.join(SHOTS, 'desktop-light-sample.png'), fullPage: true });
     // ladder without AI
     await page.click('text=I’m still stuck');
     await page.waitForSelector('text=Hint 2');
-    ok('no-AI: nudge shown', (await text(page, '#feedback-body')).includes('number outside the parentheses multiplied every term'));
+    ok('no-AI: nudge shown', (await text(page, '#feedback-body')).includes('multiply every term inside, not only the first one'));   // K12
     await page.click('text=Show me a similar example');
     await page.waitForSelector('text=Hint 3');
     ok('no-AI: a built-in worked example of the slip\'s skill (section 4) with its moves and whys', /Here’s a similar problem, worked correctly:/.test(await text(page, '#feedback-body')) && /Move /.test(await text(page, '#feedback-body')) && /Why /.test(await text(page, '#feedback-body')), (await text(page, '#feedback-body')).slice(0, 300));
@@ -16162,8 +16164,8 @@ let browser;
     await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
     ok('no-AI: fixed work is complete', (await text(page, '#feedback-body')).includes('Every step checks out'));
-    await visitCounts(page);
-    ok('no-AI: session counts the fixed mistake', (await text(page, '#session')).includes('1 mistake found and fixed'));
+    const cardNoAi = await visitCounts(page);
+    ok('no-AI: the card (K17) never lists the opening sample as the student\'s problem; its skill row under Details has the help', /No problem checked yet this visit\./.test(cardNoAi) && /with help 1/.test(cardNoAi), cardNoAi.slice(0, 300));
     ok('no-AI: explain box without AI button', !(await page.$('text=Check my explanation')));
     // unreadable line + Enter adds a line
     await moreClick(page, '#btn-clear');
@@ -16199,7 +16201,7 @@ let browser;
     await page.press('#line-1', 'Enter');
     await page.fill('#line-2', '12 = 3');
     await page.click('#btn-check');
-    ok('no-AI: special-case practice problem finishes', (await text(page, '#feedback-body')).includes('Your last line shows there is no solution'));
+    ok('no-AI: special-case practice problem finishes, with K04\'s heading quoting the false statement', (await text(page, '#feedback-body')).includes('12 = 3 is never true, so there is no solution.'));
     await page.click('#tab-custom');
     // an equation with no solution ends without x by itself, and the finish message says so
     await page.fill('#custom-problem', 'Solve 2(x + 4) = 2x + 5');
@@ -16209,7 +16211,7 @@ let browser;
     await page.fill('#line-1', '8 = 5');
     await page.click('#btn-check');
     const noneFb = await text(page, '#feedback-body');
-    ok('no-AI: no-solution equation finishes with a fitting message', noneFb.includes('Your last line shows there is no solution') && !noneFb.includes('is by itself'), noneFb.slice(0, 200));
+    ok('no-AI: no-solution equation finishes with a fitting message', /is never true, so there is no solution\./.test(noneFb) && !noneFb.includes('is by itself'), noneFb.slice(0, 200));
     // the x terms cancel: a number line that changes the gap between the sides doesn't follow (8 = 4, not 8 = 5)
     await page.fill('#line-1', '8 = 4');
     await page.click('#btn-check');
@@ -16268,7 +16270,7 @@ let browser;
     await page.click('#btn-check');
     await askHint(page);
     const mixFb = await text(page, '#feedback-body');
-    ok('no-AI: "no solution" for an equation every number solves gets the special-case hint', mixFb.includes('When the letters drop out, is the statement that is left true or false?') && !mixFb.includes('parentheses'), mixFb.slice(0, 200));
+    ok('no-AI: "no solution" for an equation every number solves gets the special-case hint', mixFb.includes('When the letters drop out, is what is left true or false?') && !mixFb.includes('parentheses'), mixFb.slice(0, 200));
     // a Factor problem that can't be factored is finished with "prime"; "prime" for one that factors gets its own hint
     await page.fill('#custom-problem', 'Factor x^2 + 49');
     await useTyped(page);
@@ -16284,12 +16286,12 @@ let browser;
     await askHint(page);
     const calledFb = await text(page, '#feedback-body');
     ok('no-AI: "prime" for x² − 49 gets the called-prime hint', calledFb.includes('Do all the terms share a common factor?') && !calledFb.includes('multiply your factors back'), calledFb.slice(0, 200));
-    ok('no-AI: the called-prime question is shown word for word', calledFb.includes('Do all the terms share a common factor? Does it match a pattern you know, like (x + a)(x + b) or a difference of two squares?') && !calledFb.includes(require('../src/strings.js').en['done-t']), calledFb.slice(0, 300));
+    ok('no-AI: the called-prime question is shown word for word', calledFb.includes('Do all the terms share a common factor? Is it a pattern you know, like a difference of two squares?') && !calledFb.includes(require('../src/strings.js').en['done-t']), calledFb.slice(0, 300));
     ok('no-AI: a called-prime line keeps the usual status icon and label', isWrongMark((await marks(page, 1))[0]));
     await page.click('text=I’m still stuck');
     await page.waitForSelector('text=Hint 2');
     const calledNudge = await text(page, '#feedback-body');
-    ok('no-AI: the called-prime nudge names the line', calledNudge.includes('In line 1, you said it can’t be factored. Check for a common factor first, then try the factoring patterns you know.'), calledNudge.slice(0, 300));
+    ok('no-AI: the called-prime nudge names the line', calledNudge.includes('In line 1, you said it can’t be factored. Look for a common factor first, then the patterns you know.'), calledNudge.slice(0, 300));
     // a product with "is prime" after it is the factored answer with a note about its sums, not the "prime" answer
     await page.fill('#custom-problem', 'Factor 2x^2 + 8');
     await useTyped(page);
@@ -16334,7 +16336,7 @@ let browser;
     await page.fill('#line-1', 'no solution');
     await page.click('#btn-check');
     const zeroFb = await text(page, '#feedback-body');
-    ok('no-AI: "0x = −1", then "no solution" finishes', zeroFb.includes('Your last line shows there is no solution') && (await marks(page, 2)).every(isOkMark), zeroFb.slice(0, 200));
+    ok('no-AI: "0x = −1", then "no solution" finishes (K04: "There is no solution.")', zeroFb.includes('There is no solution.') && (await marks(page, 2)).every(isOkMark), zeroFb.slice(0, 200));
     // "0x = −5" after 2x + 6 = 2x + 5 changes the gap between the sides, as "6 = 4" does
     await page.fill('#custom-problem', 'Solve 2(x + 3) = 2x + 5');
     await useTyped(page);
@@ -16517,10 +16519,10 @@ let browser;
     await page.waitForSelector('text=Pista 1');
     let fb = await text(page, '#feedback-body');
     ok('es: verdict in Spanish, the slip named, "del problema"', fb.includes('Veamos la línea 1') && fb.includes('Parece un desliz con la propiedad distributiva. La línea 1 no sale del problema.'), fb.slice(0, 200));
-    ok('es: built-in hint in Spanish', fb.includes('qué términos del grupo multiplica'), fb.slice(0, 300));
+    ok('es: built-in hint in Spanish', fb.includes('¿Qué términos de adentro multiplica?'), fb.slice(0, 300));   // K12
     await page.click('text=Todavía no lo entiendo');
     await page.waitForSelector('text=Pista 2');
-    ok('es: nudge in Spanish, with the line named in Spanish', (await text(page, '#feedback-body')).includes('Mira la línea 1'));
+    ok('es: nudge in Spanish, with the line named in Spanish', (await text(page, '#feedback-body')).includes('En la línea 1'));   // K12
     await page.fill('#line-0', '2x + 6 = 14');
     ok('es: editing marks results stale in Spanish', (await text(page, '#feedback-body')).includes('Cambiaste tu trabajo'));
     await page.fill('#line-1', '2x = 8');
@@ -16528,8 +16530,8 @@ let browser;
     await page.click('#btn-check');
     fb = await text(page, '#feedback-body');
     ok('es: finished work in Spanish', fb.includes('Todos los pasos están bien') && fb.includes('Explica un paso con tus propias palabras'), fb.slice(0, 300));
-    await visitCounts(page);
-    ok('es: session chips in Spanish', (await text(page, '#session')).includes('1 error encontrado y arreglado'));
+    const cardEs = await visitCounts(page);
+    ok('es: the card\'s top line in Spanish (K17)', cardEs.includes('Muéstrale esto a tu maestra o maestro.'), cardEs.slice(0, 300));
     await moreClick(page, '#btn-clear');
     await page.fill('#line-0', '2x + 6 =');
     await page.click('#btn-check');
@@ -16570,11 +16572,11 @@ let browser;
     await page.fill('#line-0', 'no se puede factorizar');
     await page.click('#btn-check');
     const primeEs = await text(page, '#feedback-body');
-    ok('es: "no se puede factorizar" for x² + 49 finishes in Spanish', primeEs.includes('Tu última línea muestra que no se puede factorizar, así que lo resolviste.') && !primeEs.includes('Está factorizado'), primeEs.slice(0, 200));
+    ok('es: "no se puede factorizar" for x² + 49 finishes in Spanish', primeEs.includes('Tu última línea dice que no se factoriza, así que lo resolviste.') && !primeEs.includes('Está factorizado'), primeEs.slice(0, 200));
     await page.fill('#line-0', 'primo');
     await page.click('#btn-check');
     const primoEs = await text(page, '#feedback-body');
-    ok('es: "primo" for x² + 49 shows the same Spanish message', primoEs.includes('Tu última línea muestra que no se puede factorizar, así que lo resolviste.'), primoEs.slice(0, 200));
+    ok('es: "primo" for x² + 49 shows the same Spanish message', primoEs.includes('Tu última línea dice que no se factoriza, así que lo resolviste.'), primoEs.slice(0, 200));
     await page.fill('#custom-problem', 'Resuelve 3x − 7 = 11');
     await useTyped(page);
     await page.fill('#line-0', '3x = 18');
@@ -16685,7 +16687,7 @@ let browser;
     await sp.waitForSelector('#class-leave');
     const bar = await text(sp, '#class-bar');
     ok('class: the student link joins the class, and the bar says what the teacher sees', bar.includes('Class ' + code + '.') && bar.includes('not your name or your work'), bar);
-    ok('class: no "Join a class" button while in a class; the teacher link is in the footer', await sp.$eval('#class-toggle', (el) => el.hidden) && !(await sp.$eval('#class-teacher-link', (el) => el.hidden)));
+    ok('class: no "Join a class" button while in a class; no teacher link in the footer (K10)', await sp.$eval('#class-toggle', (el) => el.hidden) && !(await sp.$('#class-teacher-link')));
     await sp.click('#btn-check');                                   // the untouched sample: not counted
     await sp.fill('#line-0', '2x + 6 = 14');
     await sp.fill('#line-1', '2x = 8');
@@ -16935,8 +16937,8 @@ let browser;
     ok('explore: the last line is written with the pictures and the work is finished, with the usual marks and feedback',
       v.lines.join(' | ') === EX13_LINES.join(' | ') && m.every(isOkMark) && v.badges.length === 3 && (await text(page, '#feedback-body')).includes('Every step checks out') &&
       v.notes.join(' | ') === 'Line 3 shows them as one term. | You guessed 7, and the tiles show 7. You counted every tile. | It’s fully simplified, and that finishes it.', JSON.stringify(v));
-    await visitCounts(page);
-    ok('explore: lines the pictures write count a finish but not a check (the student pressed Check once)', (await text(page, '#session')).includes('1 check') && (await text(page, '#session')).includes('1 problem finished'), await text(page, '#session'));
+    const cardEx = await visitCounts(page);
+    ok('explore: the card (K17) lists the problem the pictures helped finish as done', /done/.test(cardEx) && !/not yet/.test(cardEx), await text(page, '#session'));
     ok('explore: the last question, with the reasons as buttons and focus on the first', v.prompt === 'Last question: why do 3x and −x go together?' && v.focus.startsWith('why:') &&
       (await page.$$eval('#explore [data-fk^="why:"]', (b) => b.length)) === 4, JSON.stringify(v));
     ok('explore: the question is read once: by the group of reasons focus moves into (named by the prompt), not on the status line too',
@@ -16977,7 +16979,7 @@ let browser;
     await page.click('#btn-check');
     ok('explore: after Check the panel goes on', (await exView(page)).buttons.includes('Try another problem') && (await marks(page, 3)).every(isOkMark));
     const stored = await page.evaluate(async () => ({ local: Object.keys(localStorage), session: sessionStorage.length, idb: indexedDB.databases ? (await indexedDB.databases()).length : 0 }));
-    ok('explore: nothing stored: localStorage holds only the teacher-view switch, sessionStorage is empty, no IndexedDB', stored.local.join() === 'stepcheck-teacher' && stored.session === 0 && stored.idb === 0, JSON.stringify(stored));
+    ok('explore: nothing stored: localStorage empty (K10: not even the teacher-view switch), sessionStorage is empty, no IndexedDB', stored.local.length === 0 && stored.session === 0 && stored.idb === 0, JSON.stringify(stored));
     ok('explore: no network requests during the whole flow', requests.length === 0, requests.join(' | '));
     await exBtn(page, 'stop');
     v = await exView(page);
@@ -17609,8 +17611,9 @@ let browser;
     const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
     const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
     ok('class + explore: only /api/class/event is sent while exploring, its bodies have only the 5 fields, and the problem counts as finished',
-      sent.every((x) => x.what === 'POST /api/class/event') && events.length === 1 && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))) &&
-      events[0].problem === 'expr-13' && events[0].outcome === 'finished' && events[0].mistakes.length === 0, JSON.stringify(sent));
+      sent.every((x) => x.what === 'POST /api/class/event') && events.length === 2 && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))) &&
+      // K25: the first counted Check sends "not finished" at once, the finish then moves it ("was")
+      events[0].problem === 'expr-13' && events[0].outcome === 'unfinished' && events[1].outcome === 'finished' && events[1].was === 'unfinished' && events[1].mistakes.length === 0, JSON.stringify(sent));
     server.classes.flush();
     const tot = (await (await fetch(base + '/api/class/' + made.code + '/totals', { headers: { authorization: 'Bearer ' + made.key } })).json()).periods['7'];
     ok('class + explore: the dashboard counts expr-13 finished once', tot.finished['expr-13'] === 1, JSON.stringify(tot));
@@ -17703,13 +17706,14 @@ let browser;
     const skipped = await warmThrough(page);
     ok('pm: a skipped warm-up question shows the item’s own answer to compare with ("Answer" tag), then the way on', skipped.length === 3 && skipped.every((s) => /^Here is how it comes out\. Compare it with your answer\.\|Answer \S/.test(s)), JSON.stringify(skipped));
     v = await pmv(page);
-    ok('pm: back from the warm-up, the slip on the same line has its new card and no hint yet', v.card && v.card.pic === 'termGroups' && v.hints.length === 0, JSON.stringify(v.hints));
-    await page.click('#btn-pm-hint');
-    await page.waitForSelector('text=Hint 1');
+    // K05 (version 1): the same slip on the same line keeps the ladder's place: the card, and hints 1 to 3 kept (folded)
+    ok('pm: back from the warm-up, the same slip on the same line keeps its card and the hints already given (K05)', v.card && v.card.pic === 'termGroups' && v.hints.join() === 'Hint 1,Hint 2,Hint 3', JSON.stringify(v.hints));
+    await page.click('[data-fk="guide-step"], #btn-pm-hint');
+    await page.waitForSelector('text=Hint 4');
     await page.fill('#line-1', '8x');
     await page.click('#btn-check');
     v = await pmv(page);
-    ok('pm: a third card', v.card && v.card.pic === 'termGroups' && v.hints.length === 0, JSON.stringify(v.hints));
+    ok('pm: a third try, the same slip: the card, the ladder still in its place (K05)', v.card && v.card.pic === 'termGroups' && v.hints.length >= 3, JSON.stringify(v.hints));
     // the fix: no confirmation picture for a term-groups card, the explore button comes back once the sheet is right
     await page.fill('#line-1', '2x + 5 + 2');
     await page.click('#btn-check');
@@ -22469,7 +22473,10 @@ async function dec1Checks(browser) {
   const STR = require('../src/strings.js');
   const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
   const stored = (page) => page.evaluate(() => ({ keys: Object.keys(localStorage), teacher: localStorage.getItem('stepcheck-teacher'), session: sessionStorage.length, cookie: document.cookie }));
+  // K10 (version 1, option A): the teacher view is no longer remembered: nothing at all is stored in the browser, and a
+  // stored 'stepcheck-teacher' from an older visit is neither read nor written. These checks were changed on purpose.
   const onlyTeacherKey = (s) => s.keys.every((k) => k === 'stepcheck-teacher') && s.session === 0 && s.cookie === '';
+  const nothingStored = (s) => s.keys.length === 0 && s.session === 0 && s.cookie === '';
   const look = (page) => page.evaluate(() => {
     const vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility();
     const tv = document.getElementById('teacher'), ft = document.getElementById('for-teachers');
@@ -22489,14 +22496,14 @@ async function dec1Checks(browser) {
     const { page, ctx, errors } = await newPage(browser, { teacher: false, init: SEED });
     outside(page);
     let v = await look(page);
-    ok('dec-1: without the teacher\'s link the teacher view switch is not in the page at all (not hidden, not disabled: gone)', !v.toggle && !v.row && v.switches.join() === 'tree-tutor,tree-review', JSON.stringify(v));
+    ok('dec-1: without the teacher\'s link the teacher view switch is not in the page at all, nor Teacher notes and Map review (K10)', !v.toggle && !v.row && v.switches.join() === '', JSON.stringify(v));
     ok('dec-1: without the link a stored "stepcheck-teacher" = 1 does not turn the teacher view on, and "For teachers" starts closed', !v.view && v.viewText === '' && !v.ftOpen, JSON.stringify(v));
     await page.click('#btn-check');
     await page.waitForTimeout(300);
     v = await look(page);
     ok('dec-1: without the link, after a Check the teacher view (the answer) is still not on the page', !v.view && v.viewText === '' && !(await page.evaluate(() => /Teacher view/.test(document.body.innerText))), JSON.stringify(v));
     const s = await stored(page);
-    ok('dec-1: without the link the stored value is left as it was (nothing else stored)', s.teacher === '1' && onlyTeacherKey(s), JSON.stringify(s));
+    ok('dec-1: without the link an older stored value is left alone (never read or written; nothing else stored)', s.teacher === '1' && onlyTeacherKey(s), JSON.stringify(s));
     // keyboard only: "For teachers" opens with Enter and its first switch is the teacher notes
     await page.focus('#btn-check');
     const reached = await tabUntil(page, () => { const a = document.activeElement; return !!a && a.matches('#for-teachers > summary'); });
@@ -22506,8 +22513,8 @@ async function dec1Checks(browser) {
     await tabKey(page);
     await tabKey(page);
     const third = await page.evaluate(() => document.activeElement && document.activeElement.id);
-    ok('dec-1, keyboard, no link: Tab reaches "For teachers", Enter opens it, the next Tabs are the teacher word box, its button and the teacher notes switch (no teacher view switch)',
-      reached && first === 'teacher-word-input' && third === 'tree-tutor', String(reached) + ' ' + first + ' ' + third);
+    ok('dec-1, keyboard, no link: Tab reaches "For teachers", Enter opens it, the next Tabs are the teacher word box and its button; no teacher switch follows (K10)',
+      reached && first === 'teacher-word-input' && ['teacher-toggle', 'tree-tutor', 'tree-review'].indexOf(third) < 0, String(reached) + ' ' + first + ' ' + third);
     // a hash is not the link (the tree's links use the hash)
     await go(page, '#teacher=1');
     v = await look(page);
@@ -22534,29 +22541,33 @@ async function dec1Checks(browser) {
     const reached = await tabUntil(page, () => { const a = document.activeElement; return !!a && a.matches('#for-teachers > summary'); });
     await page.keyboard.press('Enter');
     await tabKey(page);
-    const first = await page.evaluate(() => document.activeElement && document.activeElement.id);
-    ok('dec-1, keyboard, with the link: Tab reaches "For teachers", Enter opens it, the next Tab is the teacher view switch', reached && first === 'teacher-toggle', String(reached) + ' ' + first);
+    let first = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    const maker = first === 'mk-open';   // K24: "Make a link for my class" comes first in "For teachers" with the teacher row
+    if (maker) { await tabKey(page); first = await page.evaluate(() => document.activeElement && document.activeElement.id); }
+    ok('dec-1, keyboard, with the link: Tab reaches "For teachers", Enter opens it, then "Make a link for my class" (K24), then the teacher view switch', reached && maker && first === 'teacher-toggle', String(reached) + ' ' + maker + ' ' + first);
     await page.keyboard.press('Space');
     v = await look(page);
     ok('dec-1, keyboard, with the link: Space turns the teacher view on and it shows the answer', v.checked && v.view && v.viewText.includes('Teacher view') && v.viewText.includes('Answer'), JSON.stringify(v).slice(0, 400));
     let s = await stored(page);
-    ok('dec-1: the switch is kept as before ("stepcheck-teacher" = 1) and nothing else is stored', s.teacher === '1' && onlyTeacherKey(s), JSON.stringify(s));
+    ok('dec-1: nothing is stored, the switch either (K10)', nothingStored(s), JSON.stringify(s));
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#row-0', { state: 'attached' });
     v = await look(page);
-    ok('dec-1: the same link again: the teacher view comes back on, "For teachers" open with its switch ticked', v.toggle && v.checked && v.view && v.ftOpen, JSON.stringify(v).slice(0, 300));
+    ok('dec-1: the same link again: the switch is there, unticked, the view off (K10: not remembered)', v.toggle && !v.checked && !v.view, JSON.stringify(v).slice(0, 300));
     // the same browser, the page without the link: the stored 1 does nothing
     await go(page, '');
     v = await look(page);
     s = await stored(page);
-    ok('dec-1: the same browser without the link: no switch and no teacher view although "stepcheck-teacher" = 1 is stored', !v.toggle && !v.view && s.teacher === '1', JSON.stringify([v.toggle, v.view, s]));
+    ok('dec-1: the same browser without the link: no switch and no teacher view, nothing stored', !v.toggle && !v.view && nothingStored(s), JSON.stringify([v.toggle, v.view, s]));
     // back with the link: turned off by keyboard, kept as 0
     await go(page, '?teacher=1');
+    await openTeachers(page);
     await page.focus('#teacher-toggle');
+    await page.keyboard.press('Space');
     await page.keyboard.press('Space');
     v = await look(page);
     s = await stored(page);
-    ok('dec-1, keyboard: Space turns it off and "stepcheck-teacher" = 0 is kept, as before', !v.checked && !v.view && s.teacher === '0' && onlyTeacherKey(s), JSON.stringify([v.checked, v.view, s]));
+    ok('dec-1, keyboard: Space on, Space off: the view off and nothing stored (K10)', !v.checked && !v.view && nothingStored(s), JSON.stringify([v.checked, v.view, s]));
     // a tree link with the teacher's link: the tree opens and the switch is there (the hash and the search part together)
     await go(page, '?teacher=1#map');
     v = await look(page);
@@ -22576,7 +22587,7 @@ async function dec1Checks(browser) {
     await page.keyboard.press('Space');
     v = await look(page);
     const s = await stored(page);
-    ok('dec-1 (' + q + '): Space turns it on, the teacher view stays in English, kept as before', v.checked && v.view && v.viewText.includes('Teacher view') && s.teacher === '1' && onlyTeacherKey(s),
+    ok('dec-1 (' + q + '): Space turns it on, the teacher view stays in English, nothing stored (K10)', v.checked && v.view && v.viewText.includes('Teacher view') && nothingStored(s),
       JSON.stringify([v.checked, v.view, s]));
     ok('dec-1 (' + q + '): no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     ok('dec-1 (' + q + '): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
@@ -22648,28 +22659,29 @@ async function dec1Checks(browser) {
     v = await look(page);
     w = await wordState(page);
     ok('dec-1 (word), keyboard: Tab to "Turn on teacher view", Enter: the teacher word (any capitals, spaces around it) shows the switch in "For teachers", unticked, the box gone, the focus on the switch',
-      onGo === 'teacher-word-go' && v.toggle && v.switches.join() === 'teacher-toggle,tree-tutor,tree-review' && !v.checked && !v.view && !w.box && w.focus === 'teacher-toggle' && v.label === STR.en['teacher-toggle'], JSON.stringify([onGo, v, w]));
+      onGo === 'teacher-word-go' && v.toggle && v.switches.indexOf('teacher-toggle') === 0 && !v.checked && !v.view && !w.box && w.focus === 'teacher-toggle' && v.label === STR.en['teacher-toggle'], JSON.stringify([onGo, v, w]));
     await page.keyboard.press('Space');
     v = await look(page);
     ok('dec-1 (word), keyboard: Space turns the teacher view on and it shows the answer, as with the link', v.checked && v.view && v.viewText.includes('Teacher view') && v.viewText.includes('Answer'), JSON.stringify(v).slice(0, 300));
     let s = await stored(page);
-    ok('dec-1 (word): only the switch is stored ("stepcheck-teacher" = 1, as with the link); nothing typed is stored anywhere', s.teacher === '1' && onlyTeacherKey(s) && await typedNowhere(page, ['lamp', 'light house', WORD]), JSON.stringify(s));
+    ok('dec-1 (word): nothing is stored (K10), nothing typed anywhere', nothingStored(s) && await typedNowhere(page, ['lamp', 'light house', WORD]), JSON.stringify(s));
     // a reload with neither the link nor the word: no switch, the view off, the box back and empty, the stored 1 not read
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#row-0', { state: 'attached' });
     v = await look(page);
     w = await wordState(page);
     s = await stored(page);
-    ok('dec-1 (word): a reload with neither the link nor the word: no switch, no teacher view (the stored 1 is not read), the box back and empty', !v.toggle && !v.view && w.box && w.value === '' && s.teacher === '1', JSON.stringify([v.toggle, v.view, w, s]));
+    ok('dec-1 (word): a reload with neither the link nor the word: no switch, no teacher view, the box back and empty, nothing stored', !v.toggle && !v.view && w.box && w.value === '' && nothingStored(s), JSON.stringify([v.toggle, v.view, w, s]));
     // the word again with the teacher view left on in this browser: the switch shows ticked and the view at once, as the link does
     await openTeachers(page);
     await page.fill('#teacher-word-input', WORD);
     await page.press('#teacher-word-input', 'Enter');
     v = await look(page);
-    ok('dec-1 (word): the word with the teacher view left on in this browser: the switch ticked and the view on at once, as with the link', v.toggle && v.checked && v.view && v.viewText.includes('Answer'), JSON.stringify(v).slice(0, 300));
+    ok('dec-1 (word): the word again after a reload: the switch shows unticked, the view off (K10: not remembered)', v.toggle && !v.checked && !v.view, JSON.stringify(v).slice(0, 300));
+    await page.check('#teacher-toggle');
     await page.uncheck('#teacher-toggle');
     s = await stored(page);
-    ok('dec-1 (word): turned off, "stepcheck-teacher" = 0 is kept, as before', s.teacher === '0' && onlyTeacherKey(s), JSON.stringify(s));
+    ok('dec-1 (word): turned on and off, nothing stored (K10)', nothingStored(s), JSON.stringify(s));
     // the language switched before the word: the box's words and, once shown, the switch follow it
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#row-0', { state: 'attached' });
@@ -22710,7 +22722,7 @@ async function dec1Checks(browser) {
     await page.keyboard.press('Space');
     const v = await look(page);
     const s = await stored(page);
-    ok('dec-1 (word, es, 320 px): the word shows the switch in Spanish; Space turns the view on, in English; only the switch stored', v.toggle && v.label === STR.es['teacher-toggle'] && v.checked && v.view && v.viewText.includes('Teacher view') && s.teacher === '1' && onlyTeacherKey(s),
+    ok('dec-1 (word, es, 320 px): the word shows the switch in Spanish; Space turns the view on, in English; nothing stored (K10)', v.toggle && v.label === STR.es['teacher-toggle'] && v.checked && v.view && v.viewText.includes('Teacher view') && nothingStored(s),
       JSON.stringify([v.toggle, v.label, v.checked, v.view, s]));
     ok('dec-1 (word, es, 320 px): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
@@ -22748,7 +22760,7 @@ async function dec1Checks(browser) {
     await A.page.goto(base + '/?lang=es&teacher=1', { waitUntil: 'domcontentloaded' });
     await A.page.waitForSelector('#row-0', { state: 'attached' });
     v = await look(A.page);
-    ok('dec-1 (server): "/?lang=es&teacher=1" serves the page, with the switch in Spanish and the stored view on', v.toggle && v.label === STR.es['teacher-toggle'] && v.checked && v.view, JSON.stringify(v).slice(0, 300));
+    ok('dec-1 (server): "/?lang=es&teacher=1" serves the page, with the switch in Spanish, the view off (K10: the stored 1 is not read)', v.toggle && v.label === STR.es['teacher-toggle'] && !v.checked && !v.view, JSON.stringify(v).slice(0, 300));
     ok('dec-1 (server): no page errors', A.errors.length === 0, A.errors.join(' | '));
     await A.ctx.close();
     await new Promise((r) => server.close(r));

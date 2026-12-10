@@ -1413,7 +1413,9 @@
     // opts.byModel: the check after a line the pictures wrote. It counts a finish (and the class totals), but
     // it isn't one of the student's checks.
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
-    if (!opts.auto && !opts.byModel) hpCheck(r);   // K17: the per-problem teacher card hears the student's own check
+    // K17: the per-problem teacher card hears the student's own check, and a finish the pictures wrote (the merge: a problem
+    // finished through "Explore with pictures" is done on the card, with that help, as progress counts it)
+    if (!opts.auto && (!opts.byModel || (r && r.ok && r.state === 'complete'))) hpCheck(r);
     if (!opts.auto && !opts.byModel && LINK.on) linkRender();   // K23: "All problems" says at once the status this Check gave
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto && !opts.byModel && r.ok) coreNoteSlip(r);   // K18, K20 (memory only)

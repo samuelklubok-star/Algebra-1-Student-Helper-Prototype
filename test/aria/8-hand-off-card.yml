@@ -1,16 +1,27 @@
 - region "For your teacher":
   - heading "For your teacher" [level=3]
+  - paragraph: You finished 1 problem. Show this to your teacher.
   - list:
-    - listitem: "Finished alone: 1. With help: 0."
+    - listitem:
+      - list:
+        - listitem: "their own problem: not yet; Sign error with a negative and parentheses"
+        - listitem: "their own problem: not yet; Sign error with a negative and parentheses"
+      - paragraph: "Done with no help asked: Solve 2(x + 3) = 14."
     - listitem:
       - strong: "Needs you most:"
       - text: Solve a linear equation that needs the distributive property
       - strong: "Why:"
-      - text: "a prerequisite gap (a foundation skill): Distribute a negative number over a sum or difference"
+      - text: "the same foundation slip came up more than once: Distribute a negative number over a sum or difference"
       - strong: "Try:"
       - text: a 2-minute warm-up on the foundation skill, then back to this one
-    - listitem: "Came up twice or more: Sign error with a negative and parentheses (2 times; fixed alone 0)."
-    - listitem: "Recheck on paper another day: Add and subtract integers; Multiply and divide integers (credited, not asked); Plot and read points on a number line and the coordinate plane; and 10 more under Details."
+    - listitem:
+      - paragraph: "Came up 2 times on 2 problems: Sign error with a negative and parentheses (fixed 0 with no help asked)."
+    - listitem:
+      - paragraph: "Redo next time: their own problem; their own problem."
+      - paragraph: "Recheck on paper another day: a problem like Solve 2(x + 3) = 14."
   - group: Details
-  - paragraph: This visit only; nothing here is stored or sent, and the app does not remember students between visits.
+  - paragraph: Show this to your teacher now, or print or copy it. The app does not keep it or send it.
+  - button "Print the card"
+  - button "Copy the card"
   - button "Close"
+  - status
