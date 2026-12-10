@@ -2354,6 +2354,109 @@
     return { status: 'wrong', reason: 'changes-solutions', as: L };
   }
 
+  function kindCheck(P, lines, opts) {
+    if (P.kind === 'graph') return checkGraph(P, lines);
+    if (P.kind === 'data') return checkData(P, lines, opts);
+    return checkExpWrite(P, lines, opts);
+  }
+  // Only an equation with one = (an inequality's swap must flip its sign, so it is never swapped here), only a line the
+  // kind's own reader calls unreadable, and only when the swapped line reads. The line keeps its raw text.
+  function swapRetry(P, lineTexts, opts) {
+    var lines = lineTexts.slice(), R = kindCheck(P, lines, opts);
+    for (var tries = 0; tries < 6 && R && R.ok && R.firstUnreadable >= 0 && R.firstWrong < 0; tries++) {
+      var k = R.firstUnreadable, t = String(lines[k] == null ? '' : lines[k]);
+      if (t !== lineTexts[k] || (t.match(/=/g) || []).length !== 1 || /[<>\u2264\u2265\u2260!]/.test(t)) break;
+      var halves = t.split('=');
+      if (!/\S/.test(halves[0]) || !/\S/.test(halves[1])) break;
+      var trial = lines.slice();
+      trial[k] = halves[1].replace(/^\s+|\s+$/g, '') + ' = ' + halves[0].replace(/^\s+|\s+$/g, '');
+      var R2 = kindCheck(P, trial, opts);
+      if (!R2 || !R2.ok || !R2.lines[k] || R2.lines[k].status === 'unreadable') break;
+      R2.lines[k].raw = lineTexts[k];
+      R2.lines[k].readAs = trial[k];
+      lines = trial; R = R2;
+    }
+    if (R && R.ok && R.lines) R.lines.forEach(function (r, i) { if (i < lineTexts.length) r.raw = lineTexts[i]; });
+    return R;
+  }
+
+  // The pieces of a line split at its top-level commas (none inside parentheses or brackets), or null with fewer than 2.
+  function topCommaPieces(t) {
+    var out = [], depth = 0, start = 0;
+    for (var i = 0; i < t.length; i++) {
+      var c = t.charAt(i);
+      if (c === '(' || c === '[' || c === '{') depth++;
+      else if (c === ')' || c === ']' || c === '}') depth--;
+      else if ((c === ',' || c === ';') && depth === 0) { out.push(t.slice(start, i)); start = i + 1; }
+    }
+    out.push(t.slice(start));
+    return out.length >= 2 ? out : null;
+  }
+  // A comma chain of steps on a one-letter equation or inequality (Simplify review K14, part 2): every piece is a
+  // statement in the problem's letter with the problem's whole solution set, so the line is steps in order: its last
+  // piece's text. null otherwise (a list of answers, a guess list, a system's pair, coefficients, a decimal comma).
+  function commaChainLast(P, raw) {
+    if (!P || P.kind !== 'statement' || !P.stmt) return null;
+    var pieces = topCommaPieces(String(raw == null ? '' : raw));
+    if (!pieces) return null;
+    for (var k = 0; k < pieces.length; k++) {
+      if (!/\S/.test(pieces[k])) return null;
+      var L = parseLine(pieces[k], P.variable);
+      if (L.error || L.kind !== 'statement' || L.special || !L.vars.length || varProblem(L, P.variable)) return null;
+      if (!sameSet(P.stmt, L, P.holes || [])) return null;
+    }
+    return pieces[pieces.length - 1].replace(/^\s+|\s+$/g, '');
+  }
+
+  // A true side line with a letter (Simplify review K14, part 1): 3x − 5x = −2x from 3x + 8 − 5x = 2, 3x + 5x = 8x from
+  // Simplify 3x + 5 + 5x, 4(x + 2) = 4x + 8 from 4(x + 2) = 20. Read as a side calculation, as a true number line already
+  // is, only when: the line is one equation true for every value of the letter; its left side is, as written, some of
+  // the terms (or one group) of ONE side of the last correct line (or the problem); and its right side has fewer terms.
+  // The caller asks only where the line would be wrong today, never on Evaluate, a system or a story's model line.
+  function termKeys(node) {
+    return signedTerms(node).map(function (t) {
+      var txt = t.node.toString().replace(/\s+/g, ''), sg = t.sign;
+      if (txt.charAt(0) === '-') { sg = -sg; txt = txt.slice(1); }   // -2x^2 read as (−2)·x²: the same written term
+      return (sg < 0 ? '-' : '+') + txt;
+    });
+  }
+  function letterSideLine(P, L, sources) {
+    if (!L || L.kind !== 'statement' || L.special || L.parts.length !== 1 || !L.vars.length) return false;
+    var ch = L.parts[0];
+    if (ch.sides.length !== 2 || ch.ops[0] !== '=') return false;
+    var left = ch.sides[0], right = ch.sides[1];
+    if (!sameExpr(left, right)) return false;
+    var lk = termKeys(left.node), rk = termKeys(right.node);
+    // one group multiplied out (4(x + 2) = 4x + 8) may have more terms on the right; anything else has fewer
+    var oneGroup = lk.length === 1 && /\(/.test(lk[0]) && !/\(/.test(rk.join(''));
+    if (rk.length >= lk.length && !oneGroup) return false;
+    // on a problem with no solution or every number (2(x + 3) = 2x + 5), an identity can be the slip itself
+    // (2(x + 3) = 2x + 6), so only part of a side may be worked on a side line there, never a whole side
+    var special = P.kind === 'statement' && P.set && (P.set.none || P.set.all || P.set.allBut);
+    for (var s = 0; s < sources.length; s++) {
+      var src = sources[s];
+      if (!src || !src.node) continue;
+      var pool = termKeys(src.node), fits = true;
+      if (special && lk.length >= pool.length) continue;
+      for (var i = 0; i < lk.length && fits; i++) {
+        var at = pool.indexOf(lk[i]);
+        // the first term may be written without its + (a leading term), and a leading − term matches a − term
+        if (at < 0 && i === 0 && lk[i].charAt(0) === '+') at = pool.indexOf('-' + lk[i].slice(1)) >= 0 ? -1 : pool.indexOf(lk[i]);
+        if (at < 0) fits = false; else pool.splice(at, 1);
+      }
+      if (fits) return true;
+    }
+    return false;
+  }
+  function sideSources(P, lastOk, lastFull) {
+    if (P.kind === 'expr') return [lastOk && lastOk.kind === 'expr' ? lastOk : P.expr, P.expr];
+    var out = [];
+    [lastFull, P.stmt].forEach(function (S) {
+      if (S && S.kind === 'statement' && !S.special && S.parts.length === 1) out = out.concat(S.parts[0].sides);
+    });
+    return out;
+  }
+
   // A run-on chain of = signs (3x = 18 = 6, 5x = 43 − 8 = 35 = x = 7): its first link is a correct step, but a later
   // link joins two things that aren't equal. Not a slip in solving: the steps belong on their own lines. Gives the
   // first link that doesn't hold (its two sides as written), or null when the line isn't such a chain.
@@ -4442,6 +4545,9 @@
     var word = !!(opts && opts.word);
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
+    // graphs, an exponential function's formula and data lines: a line written with its sides swapped ("7(6)^x = y",
+    // "13 = median", "6 = f(3)") that is unreadable as written is read the other way round (Simplify review K14, part 3)
+    if (P.kind === 'graph' || P.kind === 'expwrite' || P.kind === 'data') return swapRetry(P, lineTexts || [], opts);
     if (P.kind === 'graph') return checkGraph(P, lineTexts || []);   // graphs (extension 6, Part 4)
     if (P.kind === 'literal') return checkLiteral(P, lineTexts || [], opts);
     if (P.kind === 'words') return checkWords(P, lineTexts || [], opts);
@@ -4473,6 +4579,9 @@
       var labelWork = P.kind === 'expr' && P.numeric ? numberLabel(lineTexts[i], P.evaluate ? P.evaluate.variable : null) : null;
       var lineText = labelWork || lineTexts[i];
       if (labelWork) r.labelText = labelWork;
+      // a comma chain of steps that each keep the problem's whole solution set ("x + 4 = 9, x = 5"): judged as its last
+      // piece (Simplify review K14, part 2); any other comma list keeps today's "or" reading (x = 3, x = −3 on x² = 9)
+      if (P.kind === 'statement') { var cc = null; try { cc = commaChainLast(P, lineText); } catch (ecc) { cc = null; } if (cc) { lineText = cc; r.chainOf = lineTexts[i]; } }
       var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineText)) ||
         parseLine(lineText, P.kind === 'statement' ? P.variable : null);
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
@@ -4508,6 +4617,12 @@
       r.normalized = L.normalized;
       var j = L.kind === 'prime' ? judgePrimeLine(P, L, lastOk) :
         P.kind === 'expr' ? judgeExprLine(P, L, i === lastIdx) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+      // a true side line with a letter (3x − 5x = −2x): a side calculation, not a slip (Simplify review K14, part 1)
+      if (j.status === 'wrong' && (j.reason === 'changes-solutions' || j.reason === 'not-equivalent') && !P.evaluate && !(word && modelIndex < 0)) {
+        var sl = false;
+        try { sl = letterSideLine(P, L, sideSources(P, lastOk, lastFull)); } catch (esl) { sl = false; }
+        if (sl) j = { status: 'side', note: 'side calculation' };
+      }
       // a "prime" line, unless it is a product with a note about its sums ("2(x² + 4) is prime")
       if (L.kind === 'prime' && !j.product) r.claim = 'prime';
       r.status = j.status;
@@ -5897,10 +6012,16 @@
       }
     } catch (e11) {}
     var carried = function (t) { return !known || !!known[fmtNum(Math.abs(t.coef.n / t.coef.d))]; };
+    // a term written exactly as it was, on the same side of the line before (the 2x of "2x = -8" after "2x + 3 = 11"),
+    // is not where the slip is: its sign is never marked (November rule 5b-4; Simplify review K14, part 4)
+    var keptInPlace = function (t, s0) {
+      if (!PT || !PT.ok || PT.sides.length !== sides.length || !PT.sides[s0]) return false;
+      return PT.sides[s0].terms.some(function (u) { return !u.group && u.like === t.like && u.coef.n * t.coef.d === t.coef.n * u.coef.d; });
+    };
     // sign: one term's sign flipped
     for (i = 0; i < loose.length; i++) {
       t = loose[i].t;
-      if (!carried(t)) continue;
+      if (!carried(t) || keptInPlace(t, loose[i].s)) continue;
       var sg = signOf(t), body = norm.slice(bodyStart(t), t.end), flipped;
       if (sg) flipped = splice(t.start, t.end, (sg === '+' ? '-' : '+') + ' ' + body);
       else flipped = splice(t.start, t.end, '-' + body);
@@ -6038,7 +6159,10 @@
       return null;
     };
     if (found.length) {
-      found.sort(function (a, b) { return a.score - b.score || (a.fromNowhere || 0) - (b.fromNowhere || 0) || a.at - b.at; });
+      // a fix whose size the line before never had also outweighs a flipped sign (S02: 4x − 4 − 2x + 3 = 0 from
+      // 4(x − 1) − 2(x + 3) = 0: + 3 for − 6 is a size the line before had, − 4 for − 13 is not; Simplify review K14)
+      var fnw = function (a) { return a.score + (a.fromNowhere ? 0.5 : 0); };
+      found.sort(function (a, b) { return fnw(a) - fnw(b) || a.score - b.score || a.at - b.at; });
       // a term whose only fix changes its kind (− 6x to + 8 in 5x² − 6x − 3 − x² − 3x − 4) is a strange slip: when a run
       // of flipped signs fits (the minus in front of the parentheses that did not reach − 3x − 4), the run is the mark
       if (found[0].kindChange) { var runFirst = termsRun(); if (runFirst) return runFirst; }

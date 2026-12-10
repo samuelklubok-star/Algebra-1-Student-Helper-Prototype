@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-12-10.
 
 ```
-Step cases: 1624
-  First wrong step found in the right place: 1624/1624 (100%)
-  Finished / unfinished state correct: 1624/1624 (100%)
+Step cases: 1648
+  First wrong step found in the right place: 1648/1648 (100%)
+  Finished / unfinished state correct: 1648/1648 (100%)
   Mistake type detected (where specified): 541/541 (100%)
-  Cases fully passing: 1624/1624 (100%)
+  Cases fully passing: 1648/1648 (100%)
 Answer-leak guard: 592/592; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -74,6 +74,30 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V1-K04-11 | v1 | D12 guard: 3x4 on a problem with a power keeps "Did you mean x^4?" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | V1-K04-12 | v1 | D12: a lone ÷5 on an equation asks for the whole equation | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | V1-K04-13 | v1 | D12: the story chain "x=-8+10 so x=2" says to split the line, not "just the numbers" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K14-1 | v1 | K14: 3x − 5x = −2x from the problem is a side calculation (A2, S18) | none | none (no-steps) |  | pass |
+| V1-K14-2 | v1 | K14: the side line, then the steps: finished | none | none (complete) |  | pass |
+| V1-K14-3 | v1 | K14: the side line after a step (its terms are the problem's) | none | none (incomplete) |  | pass |
+| V1-K14-4 | v1 | K14: one group multiplied out on a side line (4(x + 2) = 4x + 8) | none | none (complete) |  | pass |
+| V1-K14-5 | v1 | K14: a like-terms side line on a Simplify problem (judgeExprLine) | none | none (complete) |  | pass |
+| V1-K14-6 | v1 | K14: the leading term written with its minus (−2x² + 5x² = 3x²) | none | none (no-steps) |  | pass |
+| V1-K14-7 | v1 | K14 guard: a false letter side line stays flagged | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-8 | v1 | K14 guard: on a no-solution problem an identity that is the slip stays flagged | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-9 | v1 | K14 guard: on a no-solution problem a whole side is never a side line (2(x + 3) = 2x + 6 drops the 5) | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-10 | v1 | K14 guard: terms only reordered (the right side is not shorter) stay flagged | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-11 | v1 | K14 guard: never on Evaluate (RV38) | line 1 | line 1 (wrong) | degree-changed | pass |
+| V1-K14-12 | v1 | K14 guard: never on a story's model line | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-13 | v1 | K14 guard: a bare −3x keeps "Write this line as a whole equation" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K14-14 | v1 | K14: x + 4 = 9, x = 5 on one line is finished (D13) | none | none (complete) |  | pass |
+| V1-K14-15 | v1 | K14: x = −2·6, x = −12 is finished (D13) | none | none (complete) |  | pass |
+| V1-K14-16 | v1 | K14 guard: a guess list stays wrong | line 1 | line 1 (wrong) | extra-solution | pass |
+| V1-K14-17 | v1 | K14 guard: x = 3, x = 5 stays wrong | line 1 | line 1 (wrong) | extra-solution | pass |
+| V1-K14-18 | v1 | K14 guard: two answers of a quadratic keep the "or" reading | none | none (complete) |  | pass |
+| V1-K14-19 | v1 | K14 guard: x = 2,5 on a quadratic with roots 2 and 5 stays the list it is | none | none (complete) |  | pass |
+| V1-K14-20 | v1 | K14: 7(6)^x = y on an exponential function | none | none (complete) |  | pass |
+| V1-K14-21 | v1 | K14: 6 = f(3) on a graph problem | none | none (complete) |  | pass |
+| V1-K14-22 | v1 | K14: 4 = Q1 on a data problem | none | none (complete) |  | pass |
+| V1-K14-23 | v1 | K14: 2x = −8 from 2x + 3 = 11 never marks the 2x kept as it was | line 1 | line 1 (wrong) | move-term-sign, sign | pass |
+| V1-K14-24 | v1 | K14: S02, 4x − 4 − 2x + 3 = 0 marks the + 3 (−6 is a size the line before had), not the right 4 | line 1 | line 1 (wrong) |  | pass |
 | RS1 | linear | 6 taken off the right side only (2x: the divide-one-term line has the same solution) | line 1 | line 1 (wrong) | one-side-only, divide-one-term | pass |
 | RS2 | linear | 6 taken off the right side only (3x control) | line 1 | line 1 (wrong) | one-side-only | pass |
 | RS3 | linear | multiplied by 4 to clear x/4 but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |
