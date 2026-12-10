@@ -60,11 +60,11 @@
     "wrongName": 0
   },
   "coefficient not raised: (ax^m)^n -> ax^mn": {
-    "named": 0,
+    "named": 40,
     "wrongName": 0
   },
   "zero exponent as 0": {
-    "named": 0,
+    "named": 40,
     "wrongName": 0
   },
   "fraction coefficient: multiplied by it (p/q x = c -> x = c*p/q)": {

@@ -301,6 +301,31 @@ else {
   cnt('function values written both ways', n);
 }
 
+// ---------------------------------------------------------------- 7. the two exponent names' words never state a value
+// (K06 piece 8, rule 2): every question and nudge of power-skipped-coefficient and zero-power-is-zero, in English and
+// Spanish, passes S.leakCheck against every bank and pool problem whose skills list the mistake ("any number to the zero
+// power is 1" would be refused on (8x⁴) ÷ (8x⁴)).
+{
+  const ES = T.es && T.es.mistakes ? T.es.mistakes : (T.strings && T.strings.es && T.strings.es.mistakes) || {};
+  const SK = require('../data/skills.json'), lists = {};
+  SK.forEach((sk) => (sk.commonMistakes || []).forEach((m) => { (lists[m] = lists[m] || []).push(sk.id); }));
+  let n = 0;
+  ['power-skipped-coefficient', 'zero-power-is-zero'].forEach((mid) => {
+    const m = D.mistakeById(mid);
+    if (!ok(!!m, `${mid} is in the catalog`)) return;
+    const words = [m.question, m.nudge].concat((ES[mid] || []).slice(1));
+    ok(words.length === 4 && words.every(Boolean), `${mid}: a question and a nudge in English and Spanish`);
+    const skills = lists[mid] || [];
+    ok(skills.length > 0, `${mid}: listed by a skill`);
+    D.problems.filter((p) => (p.skills || []).some((s) => skills.includes(s))).forEach((p) => {
+      const P = S.analyzeProblem(p.target || p.text);
+      if (!P || !P.ok) return;
+      words.forEach((w) => { n++; trust(!S.leakCheck(String(w).replace(/\{n\}/g, 'line 2').replace(/\{p\}/g, 'line 1'), P), `exp-words ${mid} ${p.id}`, `the words "${w}" pass the leak guard on ${p.id}`); });
+    });
+  });
+  cnt('exponent-name words through the leak guard', n);
+}
+
 // ---------------------------------------------------------------- 0 again: the known list only shrinks
 {
   const known = {}; KNOWN.forEach((k) => { known[k.id] = k; });

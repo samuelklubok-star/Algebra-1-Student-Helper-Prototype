@@ -2,7 +2,7 @@
 
 Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-templates.js` (foundations and linear equations, part 1) and `scripts/content-templates-part2*.js` (the other units, part 2), and `scripts/content-templates-part3-ext*.js` / `scripts/content-templates-part4-ext*.js` (the 49 skills filled in Parts 3 and 4: `FILL` in `scripts/content-gen.js`); the pipeline and its rules are `docs/content-prompts.md`. Every problem below was verified by the engine before it was kept: the solution finishes one move per line, and the sample's planted mistake is flagged on exactly that line. "Named" is how often the engine also names the planted mistake type (the hint and the warm-up then match it; otherwise the student gets the general hint for a line that doesn't follow). Part 2's content for the units the engine only partly reads is stories with a hidden numeric target (a slope, a mean, a term, an intercept): the engine checks every line of the arithmetic, and the reasoning that chooses it lives in the story, the hints and the examples.
 
-**In all:** 1287 practice problems (534 stories), 1134 check-up items and 423 worked examples (120 hand-written, 303 generated) over 141 skills; the engine named the planted mistake in 1084 of 1287 samples. 0 skills got nothing (listed below with the reason).
+**In all:** 1287 practice problems (534 stories), 1134 check-up items and 423 worked examples (120 hand-written, 303 generated) over 141 skills; the engine named the planted mistake in 1087 of 1287 samples. 0 skills got nothing (listed below with the reason).
 
 ## foundations (part 1)
 
@@ -49,7 +49,7 @@ Written by `node scripts/content-gen.js` (seed 20261027) from `scripts/content-t
 | Write a polynomial in standard form and name its parts<br><sub>`expr-poly-standard-form`</sub> | partial | 3 / 3 / 3 (+2 in the bank) | 3 | 8 | 3 | 100% | sign-slip (9) | every line is checked against the line before it; the final form is what the engine can judge |
 | Add and subtract polynomials<br><sub>`expr-add-sub-poly`</sub> | checkable | 3 / 3 / 3 (+3 in the bank) | 3 | 8 | 3 | 100% | combine-unlike (3), distribute-negative (4), setup-reversed-order (2) | every step |
 | Multiply monomials using the product rule<br><sub>`expr-mult-monomials`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 100% | exponent-rules (7), sign-slip (2) | every step |
-| Raise a monomial to a power<br><sub>`expr-power-monomial`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 67% | exponent-rules (6), sign-slip (3) | every step |
+| Raise a monomial to a power<br><sub>`expr-power-monomial`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 100% | power-skipped-coefficient (3), exponent-rules (3), sign-slip (3) | every step |
 | Divide monomials and use the zero exponent<br><sub>`expr-divide-monomials`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 100% | exponent-rules (9) | every step |
 | Multiply a polynomial by a monomial<br><sub>`expr-mono-times-poly`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 78% | distribute-partial (7), distribute-negative (2) | every step |
 | Multiply two binomials<br><sub>`expr-binomial-product`</sub> | checkable | 3 / 3 / 3 (+1 in the bank) | 3 | 8 | 3 | 78% | square-binomial (3), sign-slip (4), distribute-partial (2) | every step |

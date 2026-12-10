@@ -7981,9 +7981,9 @@
     "(2x²)²",
     "4x⁴"
    ],
-   "mistake": "exponent-rules",
+   "mistake": "power-skipped-coefficient",
    "plant": 1,
-   "named": "other"
+   "named": "power-skipped-coefficient"
   },
   {
    "id": "pool-expr-power-monomial-2",
@@ -8000,9 +8000,9 @@
    "solution": [
     "25x^6"
    ],
-   "mistake": "exponent-rules",
+   "mistake": "power-skipped-coefficient",
    "plant": 0,
-   "named": "other"
+   "named": "power-skipped-coefficient"
   },
   {
    "id": "pool-expr-power-monomial-3",
@@ -8019,9 +8019,9 @@
    "solution": [
     "16x⁴"
    ],
-   "mistake": "exponent-rules",
+   "mistake": "power-skipped-coefficient",
    "plant": 0,
-   "named": "other"
+   "named": "power-skipped-coefficient"
   },
   {
    "id": "pool-expr-power-monomial-4",

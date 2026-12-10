@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-12-10.
 
 ```
-Step cases: 1668
-  First wrong step found in the right place: 1666/1668 (99.9%)
-  Finished / unfinished state correct: 1659/1668 (99.5%)
-  Mistake type detected (where specified): 542/543 (99.8%)
-  Cases fully passing: 1658/1668 (99.4%)
+Step cases: 1676
+  First wrong step found in the right place: 1676/1676 (100%)
+  Finished / unfinished state correct: 1675/1676 (99.9%)
+  Mistake type detected (where specified): 544/549 (99.1%)
+  Cases fully passing: 1670/1676 (99.6%)
 Answer-leak guard: 592/592; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -42,6 +42,13 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V1-K02-16 | v1 | K02 C9: the cookie story with = for at least is named inequality-words (the story relation is >=) | line 1 | line 1 (wrong) | changed-symbol | pass |
 | V1-K02-17 | v1 | K02 C9 guard: a strict "more than" story with = keeps word-setup (no at least / at most name) | line 1 | line 1 (wrong) | changed-symbol | pass |
 | V1-K02-18 | v1 | K02 C9: a story slope written change in x over change in y is named slope-flipped | line 1 | line 1 (wrong) | slope-flipped | pass |
+| V1-K06-8a | v1 | K06 piece 8: (5x³)² written 5x⁶, the number in front not raised: power-skipped-coefficient | line 1 | line 1 (wrong) |  | FAIL: tags [] (expected power-skipped-coefficient); mistake other (expected power-skipped-coefficient) |
+| V1-K06-8b | v1 | K06 piece 8: (−3x²)² written −3x⁴: power-skipped-coefficient | line 1 | line 1 (wrong) |  | FAIL: mistake other (expected power-skipped-coefficient) |
+| V1-K06-8c | v1 | K06 piece 8 guard: (x³)² written x⁵ stays exponent-rules (no number in front) | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
+| V1-K06-8d | v1 | K06 piece 8: 2x⁰ written 0: zero-power-is-zero | line 1 | line 1 (wrong) |  | FAIL: tags [] (expected zero-power-is-zero); mistake other (expected zero-power-is-zero) |
+| V1-K06-8e | v1 | K06 piece 8: 3x⁰ + 4 written 4: zero-power-is-zero | line 1 | line 1 (wrong) |  | FAIL: mistake other (expected zero-power-is-zero) |
+| V1-K06-8f | v1 | K06 piece 8: (8x⁴) ÷ (8x⁴) written 0: zero-power-is-zero | line 1 | line 1 (wrong) |  | FAIL: mistake other (expected zero-power-is-zero) |
+| V1-K06-8g | v1 | K06 piece 8 guard: 3x − 3x written 0 is right (no zero power) | none | none (complete) |  | pass |
 | V1-K06-1 | v1 | K06: 2x = 8 then x = 2/8: the division done in the other order | line 2 | line 2 (wrong) | division-flipped | pass |
 | V1-K06-2 | v1 | K06: the flip simplified (x = 1/4) is named the same, by value | line 1 | line 1 (wrong) | division-flipped | pass |
 | V1-K06-3 | v1 | K06: the flip as a decimal (x = 0.25) | line 1 | line 1 (wrong) | division-flipped | pass |
@@ -70,9 +77,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V1-K04-7 | v1 | D11: "x = 7 ok" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | V1-K04-8 | v1 | D11: two steps joined by "so": put the second on its own line | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | V1-K04-9 | v1 | D11: two steps with only a space between | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
-| V1-K04-14 | v1 | review L10: "x = no solution" asks for the words alone, never "leave out words" (the answer is words) | unreadable line 1 | unreadable line 1 (unreadable) |  | FAIL: unreadable line message err-word (expected err-word-answer) |
-| V1-K04-15 | v1 | review L10: "x is any number" asks for the words alone | unreadable line 1 | unreadable line 1 (unreadable) |  | FAIL: unreadable line message err-word (expected err-word-answer) |
-| V1-K04-16 | v1 | review L10: two inequality answers side by side are joined by a word the student picks, never split into two lines | unreadable line 1 | unreadable line 1 (unreadable) |  | FAIL: unreadable line message err-one-line (expected err-join) |
+| V1-K04-14 | v1 | review L10: "x = no solution" asks for the words alone, never "leave out words" (the answer is words) | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-15 | v1 | review L10: "x is any number" asks for the words alone | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-16 | v1 | review L10: two inequality answers side by side are joined by a word the student picks, never split into two lines | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | V1-K04-16b | v1 | review L10 guard: two steps side by side keep "Put … on its own line" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | V1-K04-10 | v1 | D12: 3x4 on a problem with no power asks about times | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | V1-K04-11 | v1 | D12 guard: 3x4 on a problem with a power keeps "Did you mean x^4?" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
@@ -107,14 +114,15 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V1-K14-23 | v1 | K14: 2x = −8 from 2x + 3 = 11 never marks the 2x kept as it was | line 1 | line 1 (wrong) | move-term-sign, sign | pass |
 | V1-K14-23b | v1 | K14: x = −4 from x − 7 = −3 marks the signed −4, never the kept x or a lone sign | line 1 | line 1 (wrong) | move-term-sign, sign | pass |
 | V1-K14-23c | v1 | K14 guard: x = −3 from −2x = −6 keeps today's sign mark (November 5b-7) | line 1 | line 1 (wrong) | sign | pass |
-| V1-K14-23d | v1 | K14 C6: x = −3 from x − 3 = 0 marks the signed −3, never a new lone sign (the kept x moved the mark) | line 1 | line 1 (wrong) | move-term-sign, sign | FAIL: look mark {"level":"sign","part":"-"} (expected {"level":"number","part":"-3"}) |
-| V1-K14-23e | v1 | K14 C6: x = −1 from x + 3 = 4 marks the signed −1, never a lone sign | line 1 | line 1 (wrong) | move-term-sign, sign | FAIL: look mark {"level":"sign","part":"-"} (expected {"level":"number","part":"-1"}) |
-| V1-K14-23f | v1 | K14 C6 guard: −3 = x from x − 3 = 0 keeps today's mark on the number's sign, never the letter | line 1 | line 1 (wrong) | move-term-sign, sign | FAIL: look mark {"level":"sign","part":"x"} (expected {"level":"sign","part":"-"}) |
-| V1-K14-25 | v1 | K14 part 3: 6 = f(3) on "find f(3)" is read as its twin f(3) = 6, finished (never "work it down") | none | none (incomplete) |  | FAIL: state incomplete (expected complete) |
-| V1-K14-25b | v1 | K14 guard: 7 = f(3) is a false value, flagged (a call of the problem on the right is never dropped as a label) | line 1 | none (incomplete) |  | FAIL: first wrong line none (expected 1); state incomplete (expected wrong) |
-| V1-K14-25c | v1 | K02 guard: 7 = y on "find f(3)" is a false value with a label on the right, flagged | line 1 | unreadable line 1 (unreadable) |  | FAIL: first wrong line none (expected 1); state unreadable (expected wrong) |
-| V1-K14-26 | v1 | K14 part 1: a false like-terms side line on Simplify, 3x − 5x = 2x, is named combine-sign as the line it stands for (2x + 4), never "other" | line 1 | line 1 (wrong) |  | FAIL: tags [] (expected combine-sign); mistake other (expected sign-slip) |
+| V1-K14-23d | v1 | K14 C6: x = −3 from x − 3 = 0 marks the signed −3, never a new lone sign (the kept x moved the mark) | line 1 | line 1 (wrong) | move-term-sign, sign | pass |
+| V1-K14-23e | v1 | K14 C6: x = −1 from x + 3 = 4 marks the signed −1, never a lone sign | line 1 | line 1 (wrong) | move-term-sign, sign | pass |
+| V1-K14-23f | v1 | K14 C6 guard: −3 = x from x − 3 = 0 keeps today's mark on the number's sign, never the letter | line 1 | line 1 (wrong) | move-term-sign, sign | pass |
+| V1-K14-25 | v1 | K14 part 3: 6 = f(3) on "find f(3)" is read as its twin f(3) = 6, finished (never "work it down") | none | none (complete) |  | pass |
+| V1-K14-25b | v1 | K14 guard: 7 = f(3) is a false value, flagged (a call of the problem on the right is never dropped as a label) | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-25c | v1 | K02 guard: 7 = y on "find f(3)" is a false value with a label on the right, flagged | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-26 | v1 | K14 part 1: a false like-terms side line on Simplify, 3x − 5x = 2x, is named combine-sign as the line it stands for (2x + 4), never "other" | line 1 | line 1 (wrong) | combine-sign, sign | pass |
 | V1-K14-26b | v1 | K14 guard: the same false side line on an equation keeps its 0.10.0 tags (none) | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-27 | v1 | K14 part 4 term A (S22 v1): x + 8 = 8.6 from 5x + 8 = 43 marks the undivided 8, not the right 8.6 (in step with the pinned divide-one-term rows) | line 1 | line 1 (wrong) | divide-one-term | FAIL: look mark {"level":"number","part":"8.6"} (expected {"level":"number","part":"8"}) |
 | V1-K14-24 | v1 | K14: S02, 4x − 4 − 2x + 3 = 0 marks the + 3 (−6 is a size the line before had), not the right 4 | line 1 | line 1 (wrong) |  | pass |
 | V1-K02-19 | v1 | K02 A3: with modelGiven the quadratic formula lines alone finish the story | none | none (complete) |  | pass |
 | V1-K02-20 | v1 | K02 A3 guard: without the flag the same lines still ask for the equation first | none | none (need-equation) |  | pass |

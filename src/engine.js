@@ -3942,6 +3942,36 @@
     return prod !== sum && w.e === prod;
   }
 
+  // (a·x^m)^n written a·x^(m·n): the power reached the letter but not the number in front ((5x³)² as 5x⁶; Simplify
+  // review K06, piece 8). Only a whole line that is one power of a monomial whose number is not ±1.
+  function powerSkippedCoefficient(P, prev, W) {
+    if (!P || P.kind !== 'expr' || P.evaluate || !prev || !W || prev.kind !== 'expr' || W.kind !== 'expr' || W.vars.length !== 1) return false;
+    var v = W.vars[0], w = monoRead(W.node, v), top = strip(prev.node);
+    if (!w || !top || !top.isOperatorNode || top.fn !== 'pow' || top.args.length !== 2) return false;
+    var b = monoRead(top.args[0], v), k = intOf(top.args[1]);
+    if (!b || k === null || k < 2 || b.e < 1 || near(Math.abs(b.c), 1, 1e-12) || near(b.c, 0, 1e-12)) return false;
+    return w.e === b.e * k && near(Math.abs(w.c), Math.abs(b.c), 1e-9);
+  }
+  // A letter to the zero power read as 0 (2x⁰ as 0, 3x⁰ + 4 as 4), or a quotient whose letter cancels read as 0
+  // ((8x⁴)/(8x⁴) as 0): the line is the one before with those terms made 0 (Simplify review K06, piece 8)
+  function zeroPowerIsZero(P, prev, W) {
+    if (!P || P.kind !== 'expr' || P.evaluate || !prev || !W || prev.kind !== 'expr' || W.kind !== 'expr') return false;
+    var src = String(prev.text || '');
+    if (!src) return false;
+    var zeroed = src.replace(/([a-z])\s*\^\s*\(?\s*0+\s*\)?(?![\d.])/g, '(0)');
+    if (zeroed !== src) {
+      var Z = parseExpr(zeroed);
+      if (Z && !Z.error && sameExpr(Z, W) && !sameExpr(prev, W)) return true;
+    }
+    // a quotient whose letter cancels: the line before has the letter and a division, its value is a number that is
+    // not 0, and the line is 0
+    if (W.vars.length || !prev.vars.length || !/\/|\u00f7/.test(src)) return false;
+    var pc = exprPoly(prev), wc = exprPoly(W);
+    if (!pc || !wc) return false;
+    var deg = function (c) { var d = -1; for (var i = 0; i < c.length; i++) if (!near(c[i], 0, 1e-12)) d = i; return d; };
+    return deg(pc) === 0 && deg(wc) < 0;
+  }
+
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
   // Each detector is best-effort and has its own try, so one that fails can't drop another's tags.
   function diagnose(P, prev, W, dopts) {
@@ -3991,6 +4021,12 @@
     var exs = false;
     try { exs = d.tags.indexOf('exponent') < 0 && exponentSlip(P, prev, W); } catch (e9) { exs = false; }
     if (exs) d.tags.push('exponent');
+    // the two exponent shapes with their own names (piece 8): ahead of the shape tags
+    var psc = false, zpz = false;
+    try { psc = powerSkippedCoefficient(P, prev, W); } catch (e10) { psc = false; }
+    if (psc && d.tags.indexOf('power-skipped-coefficient') < 0) d.tags.unshift('power-skipped-coefficient');
+    try { zpz = zeroPowerIsZero(P, prev, W); } catch (e12) { zpz = false; }
+    if (zpz && d.tags.indexOf('zero-power-is-zero') < 0) d.tags.unshift('zero-power-is-zero');
     // (p/q)x = c answered x = c/p: the opposite operation, not fraction clearing (Simplify review K06, piece 2)
     var ftop = false;
     try { ftop = d.tags.indexOf('fraction-clearing') >= 0 && fractionTopOnly(P, prev, W); } catch (e8) { ftop = false; }
@@ -6206,7 +6242,7 @@
     }
     var unchanged = function (t) { return prevLoose.some(function (u) { return u.like === t.like && u.coef.n * t.coef.d === t.coef.n * u.coef.d; }); };
     var worked = function (t, j) {   // the tie-break above as a score: 1 for a term that is not where the slip is
-      if (scaledBy !== null) return ratioAt[j] === scaledBy ? 1 : 0;
+      if (scaledBy !== null) return ratioAt[j] === scaledBy ? 3 : 0;   // a term scaled as the right step scales it (term A, Simplify review K14 part 4: S22)
       return (unchanged(t) ? 1 : 0) + (numberSpan(t) ? 0 : 1);
     };
     for (i = 0; i < loose.length; i++) {

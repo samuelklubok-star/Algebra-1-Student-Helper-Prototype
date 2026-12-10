@@ -176,7 +176,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `dropped-variable`: 3
 - `early-values-only`: 9
 - `elimination-alignment`: 1
-- `exponent-rules`: 37
+- `exponent-rules`: 34
 - `extra-solution`: 2
 - `factoring`: 38
 - `forgot-plus-minus`: 12
@@ -206,6 +206,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `order-of-operations`: 25
 - `other`: 51
 - `population-sd`: 6
+- `power-skipped-coefficient`: 3
 - `quartile-include-median`: 10
 - `r-sign-strength`: 4
 - `rate-start-swap`: 48
@@ -752,6 +753,12 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - undefined
   - ¿El problema pide la desviación estándar muestral o la poblacional? La muestral divide entre uno menos que la cantidad de datos.
   - En {n}, revisa entre qué dividiste. Usa s para una muestra y σ para una población, la que nombra el problema.
+- `power-skipped-coefficient` (Raised the letter to the power but not the number in front):
+  - In {n}, the power is outside the parentheses. Which parts inside does it reach?
+  - A power outside parentheses reaches every factor inside, the number in front too.
+  - undefined
+  - En {n}, la potencia está fuera del paréntesis. ¿A qué partes de adentro llega?
+  - Una potencia fuera del paréntesis llega a cada factor de adentro, también al número de adelante.
 - `quartile-include-median` (Counted the median in both halves when finding Q1 and Q3):
   - When the list has an odd number of values, is the middle value part of either half?
   - In {n}, leave the median out of both halves. Then find the middle of each half.
