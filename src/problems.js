@@ -399,7 +399,7 @@
       nudge: 'Put each value from {n} into the problem. Which ones make it true?' },
     { id: 'exponent-rules', label: 'Exponent rule error', skill: 'expr-mult-monomials', errorType: 'conceptual',
       question: 'Write out every x, like x · x · x. How many x’s do you end up with?',
-      nudge: 'In {n}, write out the x’s. Count them all to multiply; cross out pairs that cancel to divide.' },
+      nudge: 'In {n}, write out the x’s. Count every x to multiply; cross out pairs that cancel to divide.' },
     { id: 'like-terms-exponent', label: 'Changed the exponent when adding like terms', skill: 'found-term-meaning', errorType: 'conceptual',
       question: '{n} has a higher power than {p}. Is x + x equal to x times x, or two x’s?',
       nudge: 'In {n}, count the x tiles instead. Adding like terms changes the number in front, not the power.' },
@@ -776,6 +776,25 @@
   // catalog entry has one; scripts/check-skills.js checks the skill exists and lists the mistake.
   function skillOfMistake(id) { var m = mistakeById(id); return m && m.skill ? m.skill : null; }
 
+  // K12 (Simplify review): hint 2 on a letter Simplify problem is the try-value sentence and ONE sentence of the nudge,
+  // its action. That sentence must make sense alone: never one that leans on the sentence it follows ("Or …", "Then
+  // …", "Count them all …", "Calcula otra vez su signo …"). nudgeLeans(s) says whether a sentence leans;
+  // nudgeAction(text) gives the nudge's last sentence that does not lean (its action), else its first sentence.
+  var LEAN_START = /^[¿¡"“(\s]*(?:or|then|so|also|not|it|its|they|them|this|that|these|those|which ones|which part|is it|if it|if both|does it|did you undo it|does the other|was every one|was each one|outside|o|luego|después|así|por eso|no al revés|tienen|debe|si la|si ambos|cuáles lo|lo|también|el otro|afuera|uno solo|se dividió cada uno|se multiplicó cada uno|se suma)(?=[\s,;:.?!]|$)/i;
+  var LEAN_ANY = /(?:^|[\s,;:])(?:that part|them|out its|esa parte|cuéntalas|otra vez su)(?=[\s,;:.?!]|$)/i;
+  function nudgeSentences(text) {
+    var t0 = String(text || ''), re = /[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"({0-9])/g, m, at = 0, out = [];
+    while ((m = re.exec(t0))) { out.push(t0.slice(at, m.index + 1)); at = m.index + m[0].length; }
+    out.push(t0.slice(at));
+    return out.filter(function (x) { return /\S/.test(x); });
+  }
+  function nudgeLeans(sentence) { var s = String(sentence || ''); return LEAN_START.test(s) || LEAN_ANY.test(s); }
+  function nudgeAction(text) {
+    var ss = nudgeSentences(text);
+    for (var i = ss.length - 1; i >= 0; i--) if (!nudgeLeans(ss[i])) return ss[i];
+    return ss[0] || '';
+  }
+
   // ---- Skills for a typed problem (Step 10) ----
   // skillsFor(text, StepCheck, opts) reads the problem's shape and gives skill ids from data/skills.json, main skill
   // first, like a practice problem's skills. [] means "not sure". It only reads the problem: check() never uses it.
@@ -1077,5 +1096,5 @@
   }
 
   return { topics: topics, problems: problems, base: base, pool: (pool && pool.problems) || [], mistakes: mistakes, tagToMistake: tagToMistake, mistakeById: mistakeById, pickMistake: pickMistake,
-    skillOfMistake: skillOfMistake, skillsFor: skillsFor, typedSkillIds: typedSkillIds };
+    skillOfMistake: skillOfMistake, skillsFor: skillsFor, typedSkillIds: typedSkillIds, nudgeAction: nudgeAction, nudgeLeans: nudgeLeans };
 }));

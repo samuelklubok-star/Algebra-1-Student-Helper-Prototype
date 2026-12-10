@@ -65,12 +65,12 @@ D.mistakes.forEach((m) => {
 });
 // the core-loop words (CORE_KEYS) at most two sentences of at most 12 words; a {n} in these keys is a number, so only
 // the line placeholders of the catalog read as "line 2"
-const CORE = /^(look-|sr-look|catch-nudge-|kh-|try-value$|false-arith$|hint-|fb-|done-|cele-|src-|ex-none$|move-desc-zero-letter$)/;
+const CORE = /^(look-|sr-look|catch-nudge-|catch-act-|kh-|try-value$|false-arith$|hint-|fb-|done-|cele-|src-|ex-none$|move-desc-zero-letter$)/;
 ['en', 'es'].forEach((lg) => {
   const L = T[lg];
   Object.keys(L).forEach((k) => {
     if (!CORE.test(k) || typeof L[k] !== 'string') return;
-    const lab = /^(catch-nudge-|kh-|try-value$|false-arith$|ex-none$)/.test(k);   // these fill {n} / {p} with "line 2"
+    const lab = /^(catch-nudge-|catch-act-|kh-|try-value$|false-arith$|ex-none$)/.test(k);   // these fill {n} / {p} with "line 2"
     const v = L[k].replace(/\{(\w+)\}/g, (m0, nm) => (lab && (nm === 'n' || nm === 'p') ? m0 : 'X'));
     sentences(v).forEach((x) => ok(words(x, lg) <= 12, `core key ${lg}:${k} has at most 12 words a sentence (${words(x, lg)}): ${L[k]}`));
     ok(sentences(v).length <= 2, `core key ${lg}:${k} is at most two sentences: ${L[k]}`);
@@ -80,13 +80,41 @@ const CORE = /^(look-|sr-look|catch-nudge-|kh-|try-value$|false-arith$|hint-|fb-
     const v = L['look-named'].replace('{what}', L[k]);
     ok(words(v, lg) <= 12, `look-named with ${lg}:${k} is at most 12 words: ${v}`);
   });
-  // try-value with each nudge's last sentence (hint 2 on a letter Simplify problem): two sentences of at most 12 words
-  D.mistakes.forEach((m) => {
-    const nudge = lg === 'es' ? T.es.mistakes[m.id][2] : m.nudge, last = sentences(nudge).pop();
-    const tv = L['try-value'].replace(/\{v\}/g, 'x').replace(/\{x\}|\{a\}|\{b\}/g, '7');
-    const both = tv + ' ' + last;
-    ok(sentences(both).length <= 2 && sentences(both).every((x) => words(x, lg) <= 12), `${lg}: try-value + the last sentence of ${m.id}'s nudge is two short sentences: ${both}`);
+  // hint 2 on a letter Simplify problem, built as the page builds it (src/app.js builtInHint level 2): the try-value
+  // sentence, then ONE action sentence that makes sense alone. For a catch-all slip with a marked part, the
+  // catch-act-* key (kh-part-act on a graph-shaped line) names the part itself; else the nudge's action
+  // (D.nudgeAction: its last sentence that does not lean, else its first). Never a sentence that leans on one the
+  // student does not see: "Or …", "Then …", "Count them all …", "Work out its sign …", "Redo just that part …".
+  const tv = L['try-value'].replace(/\{v\}/g, 'x').replace(/\{x\}|\{a\}|\{b\}/g, '7');
+  const leansHard = (x) => /^[¿¡\s]*(or|then|o|luego|después)\b/i.test(x) || /\b(that part|them|out its|esa parte|vez su)\b/i.test(x) ||
+    /^(work (it|that) out|redo just that|calcula otra vez su|rehaz solo esa)/i.test(x.trim());
+  const composed = [];
+  D.mistakes.forEach((m) => composed.push([m.id, D.nudgeAction(lg === 'es' ? T.es.mistakes[m.id][2] : m.nudge)]));
+  ['catch-act-sign-slip', 'catch-act-arithmetic', 'catch-act-other', 'kh-part-act', 'catch-act-lone-sign'].forEach((k) => {
+    ok(typeof L[k] === 'string' && /\{part\}/.test(L[k]), `${lg}:${k} names the part itself ({part})`);
+    composed.push([k, String(L[k] || '').replace(/\{part\}/g, k === 'catch-act-lone-sign' ? L['sr-sign-minus'] : '4x')]);
   });
+  composed.forEach(([id, act]) => {
+    const both = tv + ' ' + act;
+    ok(sentences(both).length <= 2 && sentences(both).every((x) => words(x, lg) <= 12), `${lg}: try-value + the action of ${id} is two short sentences: ${both}`);
+    ok(!D.nudgeLeans(act) && !leansHard(act), `${lg}: the action of ${id} after try-value makes sense alone: ${act}`);
+  });
+  // a lone sign's words never offer a choice of sign (that would tell the fix)
+  ['catch-act-lone-sign', 'catch-nudge-lone-sign'].forEach((k) => ok(!/plus or minus|más o menos|\+ or −|\+ o −/i.test(L[k] || 'x'), `${lg}:${k} offers no choice of sign`));
+  // the catalog's own nudges as hint 2 without try-value are unchanged in shape; the page never shows a catch nudge's
+  // second sentence alone
+  ['catch-nudge-sign-slip', 'catch-nudge-arithmetic', 'catch-nudge-other'].forEach((k) => {
+    const act = D.nudgeAction(L[k]);
+    ok(!/\{part\}/.test(act) || !leansHard(act), `${lg}:${k}'s action, if ever shown alone, names its part: ${act}`);
+  });
+});
+// nudgeLeans on hand cases (both languages)
+[['Or chain equal expressions with =.', true], ['Then multiply every term by every term.', true], ['Count them all to multiply.', true],
+  ['Work out its sign again from line 2, term by term.', true], ['Redo just that part from line 2: what should it be?', true],
+  ['O une expresiones iguales con =.', true], ['Luego multiplica cada término.', true], ['Calcula otra vez su signo desde la línea 2.', true],
+  ['Rehaz solo esa parte desde la línea 2.', true], ['Look closely at the middle term and its sign.', false], ['Work out the sign of 4x again from line 2.', false],
+  ['Calcula otra vez el signo de 4x desde la línea 2.', false], ['Los términos semejantes tienen la misma parte con letra.', false]].forEach(([x, want]) => {
+  ok(D.nudgeLeans(x) === want, `nudgeLeans("${x}") is ${want}`);
 });
 
 // 3. no value in the lost-solution hints
@@ -104,7 +132,7 @@ const CATCH = new Set(['other', 'arithmetic', 'sign-slip']);
 // mistake + field -> why each refusal is not a giveaway (a person read each one)
 const KEPT = {
   'special-case-mixup n': 'names both special answers side by side as a rule, never one alone',
-  'intercept-axis-swap n': '"x is 0 / y is 0" is the rule for an intercept; the refused problems ask for a slope or a line whose answer is 0',
+  'intercept-axis-swap n': '"x is 0 / y is 0" is the rule for an intercept; the refused problems ask for a slope, a line or a graph feature whose answer holds a 0 (a 0 coordinate or "y = 0"): the rule names no value of the problem',
   'negative-square q': 'a number in the question about squaring a negative, not the problem\'s answer',
   'shaded-wrong-side q': 'the test point (0, 0) or a letter choice named as a way to check, never the answer alone',
   'median-unsorted q': 'the word "median" in a question whose problem asks which center fits',

@@ -2001,8 +2001,25 @@
     if (!L || L.key !== problemKey() || L.lineIndex !== r.firstWrong || !span || span.level === 'line') return null;
     var part = lookPartText(line.raw, span).replace(/^\s+|\s+$/g, '');
     if (!part || part.length > 24) return null;
+    var lone = /^[-−‒–+]$/.test(part);   // K12: a lone sign in words ("the minus sign"), never "its sign" of a sign
+    if (lone) part = t(part === '+' ? 'sr-sign-plus' : 'sr-sign-minus');
     // a graph, data or graph-move problem: check the part against the problem, not "one term at a time" (4.4)
-    var text = fillMistake(t(hintShape(r.problem, line) ? 'kh-part' : 'catch-nudge-' + mid, { part: part }), r);
+    var text = fillMistake(t(lone ? 'catch-nudge-lone-sign' : hintShape(r.problem, line) ? 'kh-part' : 'catch-nudge-' + mid, { part: part }), r);
+    try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
+    return text;
+  }
+  // K12: the same slip's action alone, naming the part itself, for hint 2 after the try-value sentence (the catch nudge's
+  // last sentence says "that part" / "its sign", which lean on its first); null as catchNudge
+  function catchAct(r, mid) {
+    if (!CATCH_ALL[mid]) return null;
+    var L = state.look, span = state.lookSpan, line = r.lines[r.firstWrong];
+    if (!L || L.key !== problemKey() || L.lineIndex !== r.firstWrong || !span || span.level === 'line') return null;
+    var part = lookPartText(line.raw, span).replace(/^\s+|\s+$/g, '');
+    if (!part || part.length > 24) return null;
+    // a lone sign is said in words ("the minus sign"), and its action asks for no choice of sign (that would tell it)
+    var lone = /^[-−‒–+]$/.test(part);
+    if (lone) part = t(part === '+' ? 'sr-sign-plus' : 'sr-sign-minus');
+    var text = fillMistake(t(lone ? 'catch-act-lone-sign' : hintShape(r.problem, line) ? 'kh-part-act' : 'catch-act-' + mid, { part: part }), r);
     try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
     return text;
   }
@@ -2216,7 +2233,10 @@
       if (r.problem.kind === 'expr' && !r.problem.numeric && r.problem.variable && f && isFinite(f.previous) && isFinite(f.line)) {
         var tv = t('try-value', { v: r.problem.variable, x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) });
         // K12: a hint is at most two sentences, so the try-value sentence goes with the nudge's last sentence, its action
-        if (!S.leakCheck(tv, r.problem, leakOpts())) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + lastSentence(nudge2) };
+        // (review): that sentence makes sense alone: the catch-all's action names the part itself, else the nudge's
+        // last sentence that does not lean on the one before it (D.nudgeAction), else its first
+        var act2 = catchAct(r, m.id) || (D.nudgeAction ? D.nudgeAction(nudge2) : lastSentence(nudge2));
+        if (!S.leakCheck(tv, r.problem, leakOpts())) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + act2 };
       }
       return { level: 2, kind: 'nudge', source: 'built-in', text: nudge2 };
     }
