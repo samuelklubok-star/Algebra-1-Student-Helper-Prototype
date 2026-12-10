@@ -470,6 +470,13 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
       T = await tot();
       ok('K26: at 3 tries or more, the top slip with its count and the problem\'s tries; never "other"', JSON.stringify(T.periods.today.top['lin-1']) === JSON.stringify({ id: 'sign-slip', n: 3, tries: 4 }), T.periods.today.top);
       ok('K26: the class-wide mistakes table is unchanged', T.periods.today.mistakes['sign-slip'] === 3 && T.periods.today.mistakes.other === 1, T.periods.today.mistakes);
+      // a slip that came up once on a problem with 4 tries: the server leaves it out (K26 §3, the slip's own count)
+      await ev({ problem: 'lin-3', outcome: 'unfinished', mistakes: ['sign-slip'] });
+      await ev({ problem: 'lin-3', outcome: 'finished' });
+      await ev({ problem: 'lin-3', outcome: 'finished' });
+      await ev({ problem: 'lin-3', outcome: 'finished', mistakes: ['arithmetic'] });
+      T = await tot();
+      ok('K26: a slip that came up once (4 tries) is not given: the browser never receives the small count', !T.periods.today.top['lin-3'] && !JSON.stringify(T).includes('lin-3 '), T.periods.today.top);
       clock = Date.UTC(2026, 11, 10, 1, 30, 0);   // 20:30 New York, still 9 Dec there
       await ev({ problem: 'lin-2', outcome: 'finished' });
       T = await tot();
@@ -543,8 +550,9 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     cs.classes.createLimit.max === 2 && cs.classes.eventLimit.max === 50, cs.classes);
   ok('settings: CLASSES=off turns class totals off', settingsFromEnv({ CLASSES: 'off' }).classes === false);
   const d = settingsFromEnv({});
-  ok('settings: class defaults are 500 classes, 5 new codes per hour and 300 messages per 5 minutes per address, in server/.data/', d.classes.max === 500 &&
-    d.classes.createLimit.max === 5 && d.classes.createLimit.windowMs === 3600000 && d.classes.eventLimit.max === 300 && d.classes.eventLimit.windowMs === 300000 &&
+  ok('settings: class defaults are 500 classes, 5 new codes per hour, 600 messages per 5 minutes per address and class code (K25 §5: above a fast class), 1,500 per address, 120 dashboard loads, in server/.data/', d.classes.max === 500 &&
+    d.classes.createLimit.max === 5 && d.classes.createLimit.windowMs === 3600000 && d.classes.eventLimit.max === 600 && d.classes.eventLimit.windowMs === 300000 &&
+    d.classes.floodLimit.max === 1500 && d.classes.dashLimit.max === 120 &&
     d.classes.file.endsWith(path.join('server', '.data', 'classes.json')), d.classes);
   ok('settings: defaults are Haiku 4.5 / Sonnet 5.5, 10 s / 30 s, 30 requests per 5 minutes, localhost only', d.models.quick === 'claude-haiku-4-5' && d.models.default === 'claude-sonnet-5-5' &&
     d.timeouts.quick === 10000 && d.timeouts.slow === 30000 && d.rateLimit.max === 30 && d.rateLimit.windowMs === 300000 && d.host === '127.0.0.1' && d.apiKey === '', d);

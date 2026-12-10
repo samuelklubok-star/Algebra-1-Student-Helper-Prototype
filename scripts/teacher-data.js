@@ -8,7 +8,7 @@
  *   answers:  { id: answer }   the engine's own answerText (never a solution's last line); shown only behind "Show answers"
  *             on the private dashboard link, after the server accepted its key
  *   skills:   { id: name }, skillsEs: { id: Spanish name }, units: [[unit, region name, [skill ids in the map's order], Spanish
- *             region name]], mistakes: { id: label }
+ *             region name]], mistakes: { id: label }, mistakeSkills: { id: home skill } (for the warm-up link, K26)
  * Ids, names and answers only. Nothing about a student.
  */
 'use strict';
@@ -61,9 +61,9 @@ function build() {
   const esMap = es.skills || es;
   const skillsEs = {};
   Object.keys(skills).forEach((id) => { const x = esMap[id]; skillsEs[id] = (x && (x.name || x)) && typeof (x.name || x) === 'string' ? (x.name || x) : skills[id]; });
-  const mistakes = {};
-  D.mistakes.forEach((m) => { mistakes[m.id] = m.label; });
-  return { problems, answers, skills, skillsEs, units, mistakes };
+  const mistakes = {}, mistakeSkills = {};
+  D.mistakes.forEach((m) => { mistakes[m.id] = m.label; if (m.skill) mistakeSkills[m.id] = m.skill; });
+  return { problems, answers, skills, skillsEs, units, mistakes, mistakeSkills };
 }
 
 module.exports = { build };

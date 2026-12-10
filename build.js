@@ -113,7 +113,7 @@ const withFonts = (f) => {
 // K24 / K25 / K26: the teacher page carries the names, levels and engine answers it needs (scripts/teacher-data.js), never
 // src/problems.js (its hidden story equations, meaning-question keys and solutions), and src/link.js to write the links
 const teacherData = '(function (root) { root.StepCheckTeacherData = ' + JSON.stringify(require('./scripts/teacher-data.js').build(), null, 0) + '; }(typeof self !== \'undefined\' ? self : this));';
-const teacher = fill(withFonts('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@TEACHER_DATA@@*/': teacherData, '/*@@LINK@@*/': src('link.js'), '/*@@TEACHER@@*/': src('teacher.js') });
+const teacher = fill(withFonts('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@TEACHER_DATA@@*/': teacherData, '/*@@LINK@@*/': src('link.js'), '/*@@WARMUP@@*/': src('warmup.js'), '/*@@TEACHER@@*/': src('teacher.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
 const mathjsTag = (src('shell.html').match(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/mathjs@[0-9.]+\/lib\/browser\/math\.js"><\/script>/) || [])[0];

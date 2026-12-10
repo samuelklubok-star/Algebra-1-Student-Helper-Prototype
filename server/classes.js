@@ -69,8 +69,8 @@ function validateEvent(body) {
  *   max   most classes the server will hold
  *   tz    the school's time zone for Today and Yesterday (default America/New_York; '' for UTC days)
  *   slips true: keep the per-problem slip counts and give each problem's top slip (default true)
- *   slipMin  the fewest tries of a problem in a period before its top slip is given (default 3); the server leaves the
- *         cell out below it, so a small group's one student is never named by a cell
+ *   slipMin  the fewest times a slip must come up on a problem in a period before it is that problem's top slip
+ *         (default 3); the server leaves the slip out below it, so a small group's one student is never named by a cell
  */
 function createClassStore(opts) {
   const file = opts.file;
@@ -162,7 +162,9 @@ function createClassStore(opts) {
   }
 
   // Sum of the day sets of some days. K26: each problem's top slip ("other" never) with its count and the problem's
-  // tries, only when the problem has slipMin tries or more in the period; the per-problem slips are never sent as such.
+  // tries, only when that slip itself came up slipMin times or more in the period (K26 §3: below it the server leaves
+  // the slip out, so the browser never receives a small count that could point at one student); the per-problem slips
+  // are never sent as such.
   function sumDays(c, keep) {
     const out = { finished: {}, unfinished: {}, mistakes: {} }, slips = {};
     for (const day of Object.keys(c.days)) {
@@ -180,7 +182,7 @@ function createClassStore(opts) {
         const [problem, mistake] = k.split(' ');
         if (mistake === 'other' || problem === 'custom') continue;
         const tries = (out.finished[problem] || 0) + (out.unfinished[problem] || 0);
-        if (tries < slipMin) continue;
+        if (slips[k] < slipMin) continue;
         const cur = out.top[problem];
         if (!cur || slips[k] > cur.n || (slips[k] === cur.n && mistake < cur.id)) out.top[problem] = { id: mistake, n: slips[k], tries };
       }

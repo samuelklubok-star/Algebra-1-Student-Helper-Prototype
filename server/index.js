@@ -80,7 +80,7 @@ function settingsFromEnv(env) {
       file: env.CLASS_DATA_FILE || CLASS_FILE,
       max: num(env.CLASS_MAX, 500),
       createLimit: { max: num(env.CLASS_CREATE_LIMIT, 5), windowMs: 60 * 60 * 1000 },
-      eventLimit: { max: num(env.CLASS_EVENT_LIMIT, 300), windowMs: 5 * 60 * 1000 },
+      eventLimit: { max: num(env.CLASS_EVENT_LIMIT, 600), windowMs: 5 * 60 * 1000 },   // K25 §5: above a fast class (~453)
       floodLimit: { max: num(env.CLASS_FLOOD_LIMIT, 1500), windowMs: 5 * 60 * 1000 },
       dashLimit: { max: num(env.CLASS_DASH_LIMIT, 120), windowMs: 5 * 60 * 1000 },
       tz: env.CLASS_TZ !== undefined ? env.CLASS_TZ : 'America/New_York',

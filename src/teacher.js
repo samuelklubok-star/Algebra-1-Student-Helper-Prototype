@@ -21,8 +21,8 @@
   var LK = window.StepCheckLink;
   var CLASS_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
   var REFRESH_MS = 45000;          // the dashboard's own refresh while its tab is visible (K25: 30 to 60 s)
+  var BACKOFF_MAX_MS = 300000;     // K25 §2: after failures the wait doubles, up to 5 minutes
   var MAX_PICK = (LK && LK.LIMITS && LK.LIMITS.pMax) || 8;
-  var WARM = { pick: 4, min: 3 };  // K26: a warm-up of up to 4 fresh problems; fewer than 3 are said so
 
   // ---------------------------------------------------------------- DOM helpers (same as src/app.js)
   function $(id) { return document.getElementById(id); }
@@ -120,7 +120,9 @@
     return p === '7' ? 'the last 7 days' : 'the last 30 days';
   }
   function inPeriod(p) { return p === 'today' ? 'today' : 'in ' + periodName(p); }   // "No mistakes found today" / "in the last 7 days"
-  var PERIODS = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7', 'Last 7 days'], ['30', 'Last 30 days']];
+  var PERIODS = [['today', 'Today'], ['yesterday', 'Last practice day'], ['7', 'Last 7 days'], ['30', 'Last 30 days']];
+  // K26 §2: the last practice day's button carries its date in words ("Last practice day, Tue, Dec 9")
+  function periodLabel(p) { return p[0] === 'yesterday' && state.data && state.data.yesterdayDay ? p[1] + ', ' + dayWords(state.data.yesterdayDay) : p[1]; }
 
   // ---------------------------------------------------------------- where the page runs (K24: the localhost warning)
   function loopback(host) {
@@ -313,20 +315,22 @@
   }
 
   // the top slip of one problem, in words with its unit; the server leaves it out under its minimum count
+  // the top slip of one problem, in words with its unit; the server leaves out a slip that came up fewer than its minimum
+  // times (K26 §3), so the browser never holds a small count
   function topSlipWords(sums, id) {
-    var top = sums.top && sums.top[id], n = (sums.finished[id] || 0) + (sums.unfinished[id] || 0), min = (state.data && state.data.slipMin) || 3;
-    if (top) return mistakeName(top.id) + ' (' + top.n + ' of ' + top.tries + ' tries)';
+    var top = sums.top && sums.top[id], min = (state.data && state.data.slipMin) || 3;
+    if (top) return mistakeName(top.id) + ': ' + top.n + ' of ' + top.tries + ' tries';
     if (!state.data || !state.data.slips) return '–';
-    return n < min ? 'Fewer than ' + min + ' tries' : 'None named';
+    return 'No slip came up ' + min + ' or more times';
   }
   // Each problem students worked on: finished, not finished, the share finished as a small meter and the top slip. In
   // Today from a set's dashboard link, the set's problems come first in its order, "Not started" in words.
   function problemsTable(sums) {
-    var live = state.period === 'today';
+    var live = state.period === 'today', setOrder = live || state.period === 'yesterday';
     var ids = Object.keys(sums.finished).concat(Object.keys(sums.unfinished)).filter(function (id, i, all) { return all.indexOf(id) === i; });
     var rows = ids.map(function (id) { return { id: id, done: sums.finished[id] || 0, open: sums.unfinished[id] || 0 }; })
       .filter(function (r) { return r.done + r.open > 0; });
-    if (live && state.set.length) {
+    if (setOrder && state.set.length) {
       var inSet = {};
       state.set.forEach(function (id) { inSet[id] = true; });
       var head = state.set.map(function (id) { return { id: id, done: sums.finished[id] || 0, open: sums.unfinished[id] || 0, set: true }; });
@@ -337,12 +341,13 @@
       rows.sort(function (a, b) { return (a.id === 'custom') - (b.id === 'custom') || b.open - a.open || b.done - a.done || problemOrder(a.id) - problemOrder(b.id); });
     }
     if (!rows.length) return h('p', { class: 't-empty', text: 'No problems counted ' + inPeriod(state.period) + '.' });
+    var WR = state.warm && state.period === 'yesterday' ? warmPick() : null;   // the rows whose top slip the warm-up is for
     var body = h('tbody');
     rows.forEach(function (r, i) {
       var tries = r.done + r.open, share = tries ? r.done / tries : 0;
       var fill = h('span', { class: 't-meter__fill' });
       fill.style.width = (100 * share).toFixed(1) + '%';
-      var warmMark = state.warm && state.warm.from.indexOf(r.id) >= 0 && state.period === 'yesterday' ? h('span', { class: 't-topic', text: 'behind the warm-up' }) : null;
+      var warmMark = WR && WR.why === 'slip' && WR.slips[0] && sums.top && sums.top[r.id] && sums.top[r.id].id === WR.slips[0].id ? h('span', { class: 't-topic', text: 'behind the warm-up' }) : null;
       body.appendChild(h('tr', { 'data-id': r.id },
         h('th', { scope: 'row' }, r.set ? h('span', { class: 't-setno', text: 'Problem ' + (i + 1) + ': ' }) : null, h('span', { class: 't-problem', text: problemName(r.id) }),
           r.id !== 'custom' ? h('span', { class: 't-topic', text: topicName(r.id) }) : null, warmMark),
@@ -361,55 +366,56 @@
   }
 
   // ---------------------------------------------------------------- the warm-up link (K26)
-  // From Yesterday: the problems where a named slip came up in the largest share of tries (with the server's minimum
-  // count; never "other"), their main skills, and 3 or 4 fresh problems of those skills at or below the level the class
-  // missed, not counted that day and never one a guess can answer. The teacher sees why before copying.
+  // From the last practice day (resolved K26 §4): the pick is src/warmup.js (pure, tested in Node): the top named slip's
+  // home skill (a slip counts when it came up in slipMin problems or more; never "other"), three problems of that skill,
+  // easiest first, levels 1 and 2, none counted in the last 7 days, none in the set, never one a guess can answer. The
+  // teacher sees the reason, can pick another skill ("Warm up on"), sets the three options, and copies the link.
+  var WU = window.StepCheckWarmup;
+  function warmPick() {
+    var sums = state.data && state.data.periods.yesterday, W = state.warm;
+    if (!sums || !W || !WU) return null;
+    var used = {}, week = state.data.periods['7'] || { finished: {}, unfinished: {} }, tries = {};
+    [week, sums].forEach(function (x) { Object.keys(x.finished).concat(Object.keys(x.unfinished)).forEach(function (id) { used[id] = true; }); });
+    Object.keys(sums.finished).concat(Object.keys(sums.unfinished)).forEach(function (id) { tries[id] = (sums.finished[id] || 0) + (sums.unfinished[id] || 0); });
+    var day = Object.keys(tries).filter(function (id) { return id !== 'custom' && prob(id); }).sort(function (a, b) { return tries[b] - tries[a] || problemOrder(a) - problemOrder(b); });
+    return WU.pick({ mistakes: sums.mistakes, day: day, used: used, set: state.set, problems: TD.problems, order: ORDER,
+      mistakeSkills: TD.mistakeSkills || {}, skill: W.skill, min: state.data.slipMin || 3 });
+  }
   function makeWarm() {
-    var sums = state.data && state.data.periods.yesterday;
-    if (!sums) return;
-    var cand = Object.keys(sums.top || {}).filter(function (id) { return id !== 'custom' && prob(id); }).map(function (id) {
-      var tp = sums.top[id];
-      return { id: id, rate: tp.n / tp.tries, n: tp.n, tries: tp.tries, slip: tp.id };
-    }).sort(function (a, b) { return b.rate - a.rate || b.tries - a.tries; });
-    var reason = 'slip';
-    if (!cand.length) {   // no named slip over the minimum: the problems least finished that day
-      reason = 'finish';
-      cand = Object.keys(sums.unfinished).filter(function (id) { return id !== 'custom' && prob(id); }).map(function (id) {
-        var d = sums.finished[id] || 0, u = sums.unfinished[id] || 0;
-        return { id: id, rate: u / (d + u), n: u, tries: d + u };
-      }).sort(function (a, b) { return b.rate - a.rate || b.tries - a.tries; });
-    }
-    var from = cand.slice(0, 2), used = {}, picks = [], skillsSeen = [];
-    Object.keys(sums.finished).concat(Object.keys(sums.unfinished)).forEach(function (id) { used[id] = true; });
-    from.forEach(function (c) { var sk = skillOf(c.id); if (sk && skillsSeen.indexOf(sk) < 0) skillsSeen.push(sk); });
-    skillsSeen.forEach(function (sk, k) {
-      var maxLevel = Math.max.apply(null, from.filter(function (c) { return skillOf(c.id) === sk; }).map(function (c) { return levelOf(c.id); }));
-      var fresh = skillList(sk).filter(function (id) { return !used[id] && !TD.problems[id][5] && TD.problems[id][3] <= maxLevel; });
-      var want = skillsSeen.length === 1 ? WARM.pick : (k === 0 ? Math.ceil(WARM.pick / 2) : WARM.pick - picks.length);
-      fresh.slice(0, want).forEach(function (id) { if (picks.length < WARM.pick) picks.push(id); });
-    });
-    var link = picks.length && LK ? LK.write({ base: base(), set: picks, cls: state.code, lang: state.opts.lang, text: state.opts.text, example: state.opts.example }) : '';
-    state.warm = { from: from.map(function (c) { return c.id; }), why: from, reason: reason, picks: picks, link: link, at: new Date() };
+    if (!state.data || !state.data.periods.yesterday) return;
+    state.warm = { at: new Date(), skill: null, opts: { es: state.opts.lang === 'es', large: !!state.opts.text, example: !!state.opts.example } };
     render();
     focus('warm-title');
   }
   function warmBox() {
-    var W = state.warm, sec = panel('warm-title', 'A warm-up for the next class');
-    if (!W.from.length) { sec.appendChild(h('p', { text: 'Nothing on the last day with practice points to one problem yet.' })); return sec; }
-    var why = h('ul', { class: 't-facts' });
-    W.why.forEach(function (c) {
-      why.appendChild(h('li', { text: problemName(c.id) + ': ' + (W.reason === 'slip' ? mistakeName(c.slip).toLowerCase() + ' came up in ' + c.n + ' of ' + c.tries + ' tries.' : c.n + ' of ' + c.tries + ' tries were not finished.') }));
-    });
-    sec.appendChild(h('p', { text: 'Why these skills:' }));
-    sec.appendChild(why);
-    if (W.picks.length) {
-      var ol = h('ol');
-      W.picks.forEach(function (id) { ol.appendChild(h('li', { text: problemName(id) + ' (' + TD.skills[skillOf(id)] + ')' })); });
-      sec.appendChild(h('p', { text: 'Fresh problems of the same skills, not in that day’s problems:' }));
-      sec.appendChild(ol);
-      if (W.picks.length < WARM.min) sec.appendChild(h('p', { class: 'field-note', text: 'Only ' + W.picks.length + ' fresh problem' + (W.picks.length === 1 ? ' is' : 's are') + ' left at that level for these skills.' }));
-      sec.appendChild(copyField('warm-link', 'Warm-up link', W.link, 'Made from the totals at ' + clock(W.at) + '.'));
-    } else sec.appendChild(h('p', { text: 'No fresh problem of these skills is left at that level. Use the same link again.' }));
+    var W = state.warm, R = warmPick(), sec = panel('warm-title', 'A warm-up for the next class');
+    if (!R) return sec;
+    var sums = state.data.periods.yesterday, attempts = total(sums.finished) + total(sums.unfinished), dayW = dayWords(state.data.yesterdayDay);
+    sec.appendChild(h('p', { id: 'warm-why', text: R.slips.length ?
+      mistakeName(R.slips[0].id) + ' came up in ' + R.slips[0].n + ' of ' + attempts + ' problems on ' + dayW + '.' :
+      'No slip came up in ' + R.min + ' or more problems on ' + dayW + '. Pick a skill to warm up on.' }));
+    if (!R.choices.length) { sec.appendChild(h('p', { text: 'Nothing on that day points to a skill yet.' })); return sec; }
+    var sel = h('select', { id: 'warm-skill', onchange: function () { W.skill = sel.value || null; render(); focus('warm-skill'); } });
+    if (!R.skill) sel.appendChild(h('option', { value: '', text: 'Pick a skill' }));
+    R.choices.forEach(function (sk) { sel.appendChild(h('option', { value: sk, selected: sk === R.skill, text: TD.skills[sk] || sk })); });
+    sec.appendChild(h('div', { class: 't-field' }, h('label', { for: 'warm-skill', text: 'Warm up on' }), sel));
+    if (R.skill) {
+      if (R.picks.length) {
+        sec.appendChild(h('p', { text: 'The easiest problems of this skill that the class did not practice in the last 7 days:' }));
+        var ol = h('ol', { id: 'warm-list' });
+        R.picks.forEach(function (id) { ol.appendChild(h('li', { 'data-id': id, text: problemName(id) + ' · for the warm-up' })); });
+        sec.appendChild(ol);
+        if (R.picks.length < R.count) sec.appendChild(h('p', { class: 'field-note', text: 'Only ' + R.picks.length + ' fresh problem' + (R.picks.length === 1 ? ' is' : 's are') + ' left for this skill.' }));
+        var O = W.opts, opt = function (id, label, key) {
+          var cb = h('input', { type: 'checkbox', id: id, checked: !!O[key], onchange: function () { O[key] = cb.checked; render(); focus(id); } });
+          return h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: id, text: label }));
+        };
+        sec.appendChild(h('div', { class: 'mk-opts' }, opt('warm-es', 'Spanish', 'es'), opt('warm-large', 'Large text', 'large'), opt('warm-example', 'A worked example first', 'example')));
+        var link = LK ? LK.write({ base: base(), set: R.picks, cls: state.code, lang: O.es ? 'es' : null, text: O.large ? 'large' : null, example: O.example }) : '';
+        sec.appendChild(copyField('warm-link', 'Warm-up link', link, 'Made from the totals at ' + clock(W.at) + '.'));
+      } else sec.appendChild(h('p', { text: 'No fresh problem of this skill is left at levels 1 and 2. Pick another skill.' }));
+    }
+    sec.appendChild(h('p', { class: 'field-note', text: 'To finish that day’s set instead, send its link again with &from= and the number of the problem to start at.' }));
     return sec;
   }
 
@@ -433,7 +439,7 @@
       h('li', { text: 'Students open the link. They start on problem 1, write one step per line and press Check. A hint asks a question; it never gives the answer.' }),
       h('li', { text: 'Your private dashboard refreshes itself. Today shows each problem: finished, not finished yet, and the slip that came up most. A raised hand is still how a student asks for you.' }),
       h('li', { text: 'At the end, each student opens “Show your teacher”: one card per device, with Print and Copy. The app keeps nothing after the tab closes.' }),
-      h('li', { text: 'The next day, Yesterday shows the class’s last day, and “Make a warm-up link” picks fresh problems of the skills that were hardest.' })));
+      h('li', { text: 'The next day, “Last practice day” shows the class’s last day, and “Make a warm-up link” picks fresh problems of the skills that were hardest.' })));
     how.appendChild(h('p', { class: 'field-note', text: 'Share the student link only with your class, keep the dashboard link private, and delete the class at the end of a unit or year. The privacy review in the project’s docs says what is kept and where.' }));
     main.appendChild(how);
   }
@@ -465,6 +471,9 @@
     main.appendChild(sec);
   }
 
+  function updatedWords() {
+    return state.timedError ? 'Not updated since ' + clock(state.updated) + '. Trying again soon.' : state.updated ? 'Updated ' + clock(state.updated) + (state.paused ? ' · updates paused' : ' · updates by itself') : '';
+  }
   function renderDashboard(main) {
     if (state.error && (state.error === 'gone' || state.error === 'bad-link' || !state.data)) { renderProblem(main); return; }
     main.appendChild(h('div', { class: 'panel t-share-panel' },
@@ -475,34 +484,34 @@
         return h('button', {
           type: 'button', class: 'tab', id: 'period-' + p[0], 'aria-pressed': state.period === p[0] ? 'true' : 'false',
           onclick: function () { state.period = p[0]; render(); announce('Showing ' + periodName(p[0]) + '.'); }
-        }, p[1]);
+        }, periodLabel(p));
       }),
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: function () { load(false); } }, state.loading && !state.timed ? 'Refreshing…' : 'Refresh'),
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-pause', 'aria-pressed': state.paused ? 'true' : 'false', onclick: function () {
         state.paused = !state.paused; render(); announce(state.paused ? 'Updates paused.' : 'Updates on.');
       } }, 'Pause updates'),
-      h('span', { class: 't-updated', id: 't-updated', text: state.timedError ? 'Not updated since ' + clock(state.updated) + '. Trying again.' : state.updated ? 'Updated ' + clock(state.updated) + (state.paused ? ' · updates paused' : ' · updates by itself') : '' })));
-    main.appendChild(h('p', { class: 'field-note t-board', text: 'This page is for your screen, not the board. Its address is your private link.' }));
+      h('span', { class: 't-updated', id: 't-updated', text: updatedWords() })));
+    main.appendChild(h('p', { class: 'field-note t-board', text: 'This page is for your screen, not the board. In a small group the numbers can point to one student, and the address is your private link.' }));
     if (state.error && !state.timedError) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
     if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); return; }
 
     var sums = state.data.periods[state.period] || { finished: {}, unfinished: {}, mistakes: {} };
     var done = total(sums.finished), open = total(sums.unfinished), attempts = done + open;
     var body = h('div', { class: 't-body' + (state.loading && !state.timed ? ' is-loading' : ''), id: 't-body' });
+    var live = state.period === 'today';
     body.appendChild(h('div', { class: 't-tiles' },
       tile('Problems finished', done),
-      tile(state.period === 'today' ? 'Not finished yet' : 'Started, not finished', open),
-      tile('Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null)));
+      tile(live ? 'Not finished yet' : 'Started, not finished', open),
+      tile(live ? 'Finished so far' : 'Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null)));
     if (!attempts && !total(sums.mistakes) && !(state.period === 'today' && state.set.length)) {
       var empty = panel('empty-title', 'No practice counted ' + inPeriod(state.period) + ' yet');
       empty.appendChild(h('p', { text: 'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link above.' }));
       body.appendChild(empty);
     } else {
-      var pro = panel('problems-title', 'Problems', state.period === 'today' && state.set.length ? 'Your set first, in its order, then anything else students worked on.' : 'Problems students started, with the ones left unfinished most often first.');
+      var pro = panel('problems-title', 'Problems', (state.period === 'today' || state.period === 'yesterday') && state.set.length ? 'Your set first, in its order, then anything else students worked on.' : 'Problems students started, with the ones left unfinished most often first.');
       pro.appendChild(problemsTable(sums));
-      if (state.period === 'yesterday') pro.appendChild(h('p', { class: 'field-note', text: 'For your planning. In a small group these numbers can point to one student.' }));
       body.appendChild(pro);
-      var mis = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once. This is the table to show the class.');
+      var mis = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once.');
       mis.appendChild(mistakesTable(sums, attempts));
       body.appendChild(mis);
     }
@@ -519,8 +528,8 @@
       h('ul', { class: 't-facts' },
         h('li', { text: 'A problem counts as finished when every step checks out and the answer is reached.' }),
         h('li', { text: 'It counts as not finished from the student’s first check of it. If the student finishes it later, it moves to finished. A student who leaves the class after checking stays as not finished.' }),
-        h('li', { text: 'Each mistake type counts once per problem. Mistakes in the sample work aren’t counted. A problem’s top slip shows only after ' + ((state.data && state.data.slipMin) || 3) + ' tries in that period.' }),
-        h('li', { text: 'Today and Yesterday are the school’s days. Yesterday is the last day with practice before today, so on a Monday it is the Friday. A problem finished this morning leaves yesterday’s “not finished”.' }),
+        h('li', { text: 'Each mistake type counts once per problem. Mistakes in the sample work aren’t counted. A problem’s top slip shows only when it came up ' + ((state.data && state.data.slipMin) || 3) + ' or more times in that period; “Other or unclear” never does.' }),
+        h('li', { text: 'Today and the last practice day are the school’s days. The last practice day is the last day with practice before today, so on a Monday it is the Friday. A count can move the next morning: a problem finished this morning leaves that day’s “not finished”.' }),
         h('li', { text: 'Only students who joined with your code are counted. Anyone with the code can join, so treat the totals as a guide, not a grade.' }),
         h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' })));
     main.appendChild(how);
@@ -545,19 +554,62 @@
     main.appendChild(sec);
   }
 
+  function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
+  function heads() {
+    var dash = state.view === 'dashboard';
+    setText($('t-title'), dash ? 'Class ' + state.code : 'For teachers');
+    setText($('t-lede'), dash ? 'Totals for the whole class. No names, accounts or student work.' : 'Make a link for your class, and see how the class is doing without collecting names or student work.');
+    var title = (dash ? 'Class ' + state.code + ' · ' : '') + 'Teacher dashboard · Algebra Step Checker';
+    if (document.title !== title) document.title = title;
+  }
+  function build(main) {
+    warnSeq = 0;
+    if (state.view === 'made') renderMade(main);
+    else if (state.view === 'dashboard') renderDashboard(main);
+    else if (state.view === 'deleted') renderDeleted(main);
+    else renderMake(main);
+  }
   function render() {
     var active = document.activeElement && document.activeElement.id;
     var main = clear($('t-main'));
-    var dash = state.view === 'dashboard';
-    warnSeq = 0;
-    $('t-title').textContent = dash ? 'Class ' + state.code : 'For teachers';
-    $('t-lede').textContent = dash ? 'Totals for the whole class. No names and no student work.' : 'Make a link for your class, and see how the class is doing without collecting names or student work.';
-    document.title = (dash ? 'Class ' + state.code + ' · ' : '') + 'Teacher dashboard · Algebra Step Checker';
-    if (state.view === 'made') renderMade(main);
-    else if (dash) renderDashboard(main);
-    else if (state.view === 'deleted') renderDeleted(main);
-    else renderMake(main);
+    heads();
+    build(main);
     if (active && $(active) && document.activeElement !== $(active)) $(active).focus({ preventScroll: true });
+  }
+  // K25 §2: a timed refresh changes the page in place. The new page is built aside, then each node that is the same
+  // element as before (same tag, id and data-id) is kept and only its words and attributes change; a row that is new or
+  // moved is put in. So the focus, the open folds (a <details> keeps its own open state) and a text selection stay.
+  function sameNode(a, b) {
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) return false;
+    if (a.nodeType !== 1) return true;
+    return (a.id || '') === (b.id || '') && (a.getAttribute('data-id') || '') === (b.getAttribute('data-id') || '');
+  }
+  function morph(a, b) {
+    if (a.nodeType === 3 || a.nodeType === 8) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    var keepOpen = a.nodeName === 'DETAILS', i, n;
+    for (i = a.attributes.length - 1; i >= 0; i--) { n = a.attributes[i].name; if (!b.hasAttribute(n) && !(keepOpen && n === 'open')) a.removeAttribute(n); }
+    for (i = 0; i < b.attributes.length; i++) {
+      n = b.attributes[i].name;
+      if (keepOpen && n === 'open') continue;
+      if (n === 'value' && a === document.activeElement) continue;
+      if (a.getAttribute(n) !== b.attributes[i].value) a.setAttribute(n, b.attributes[i].value);
+    }
+    morphKids(a, b);
+  }
+  function morphKids(a, b) {
+    var ak = Array.prototype.slice.call(a.childNodes), bk = Array.prototype.slice.call(b.childNodes), i;
+    for (i = 0; i < bk.length; i++) {
+      if (ak[i] && sameNode(ak[i], bk[i])) morph(ak[i], bk[i]);
+      else if (ak[i]) a.replaceChild(bk[i], ak[i]);
+      else a.appendChild(bk[i]);
+    }
+    for (; i < ak.length; i++) a.removeChild(ak[i]);
+  }
+  function renderQuiet() {
+    var fresh = document.createElement('div');
+    heads();
+    build(fresh);
+    morphKids($('t-main'), fresh);
   }
 
   // ---------------------------------------------------------------- actions
@@ -582,6 +634,7 @@
     if (!timed) render();
     api('GET', '/api/class/' + state.code + '/totals', state.key).then(function (r) {
       state.loading = false;
+      var same = timed && r.status === 200 && r.body.periods && state.data && JSON.stringify(r.body) === JSON.stringify(state.data) && !state.timedError;
       if (r.status === 200 && r.body.periods) { state.data = r.body; state.error = ''; state.updated = new Date(); state.timedError = false; state.fails = 0; state.keyOk = true; }
       else {
         var err = r.status === 404 ? 'gone' : r.status === 403 ? 'bad-link' : r.status === 429 ? 'busy' : 'offline';
@@ -589,16 +642,18 @@
         else { state.error = err; state.timedError = false; }
         if (err === 'gone' || err === 'bad-link') { state.data = null; state.keyOk = false; }
       }
-      if (!(timed && state.confirm)) render();
-      if (!timed) announce(state.error ? 'The totals didn’t load.' : 'Totals updated.');
       state.timed = false;
+      if (same) setText($('t-updated'), updatedWords());   // nothing changed: only the "Updated" time moves
+      else if (timed && !state.confirm) renderQuiet();    // in place: focus, folds and a selection stay
+      else if (!timed) render();
+      if (!timed) announce(state.error ? 'The totals didn’t load.' : 'Totals updated.');
     });
   }
   var ticks = 0;
   function tick() {
     ticks++;
     if (state.view !== 'dashboard' || state.paused || state.confirm || state.loading || document.visibilityState !== 'visible') return;
-    if (state.fails && ticks % Math.min(1 << state.fails, 8) !== 0) return;   // wait longer between tries after each failure
+    if (state.fails && ticks % Math.min(1 << state.fails, Math.floor(BACKOFF_MAX_MS / REFRESH_MS)) !== 0) return;   // wait longer between tries after each failure, at most 5 minutes
     load(true);
   }
 
@@ -637,6 +692,10 @@
   }
   window.addEventListener('hashchange', boot);
   setInterval(tick, REFRESH_MS);
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && state.view === 'dashboard' && !state.paused && state.data && !state.confirm) load(true); });
+  // back on the tab: one refresh when the numbers are older than the refresh time (K25 §2)
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && state.view === 'dashboard' && !state.paused && state.data && !state.confirm &&
+      (!state.updated || Date.now() - state.updated.getTime() >= REFRESH_MS)) load(true);
+  });
   boot();
 }());

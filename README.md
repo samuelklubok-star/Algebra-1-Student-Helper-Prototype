@@ -433,7 +433,11 @@ To check that it really is using your key, ask for a hint and look at the server
 | `CLASS_DATA_FILE` | `server/.data/classes.json` | Where class totals are kept (already in `.gitignore`). |
 | `CLASS_MAX` | `500` | Most classes the server holds at once. |
 | `CLASS_CREATE_LIMIT` | `5` | New class codes per address per hour. |
-| `CLASS_EVENT_LIMIT` | `300` | Class messages (a student finishing or leaving a problem, a code check, a dashboard load) per address per 5 minutes. |
+| `CLASS_EVENT_LIMIT` | `600` | Student messages (a problem's first Check, finishing it, leaving it) per address and class code together per 5 minutes, above a fast class (about 450); also code checks and deletes per address. |
+| `CLASS_FLOOD_LIMIT` | `1500` | All student messages from one address per 5 minutes, so two or three classes behind one school address fit. |
+| `CLASS_DASH_LIMIT` | `120` | Dashboard loads per address and class code per 5 minutes (a dashboard open in class refreshes every 45 seconds, about 7). |
+| `CLASS_TZ` | `America/New_York` | The school's time zone: Today and Yesterday are the school's days (the date only is kept). |
+| `CLASS_SLIPS`, `CLASS_SLIP_MIN` | (on), `3` | Keep each problem's slip counts and show its top slip once that slip came up 3 times or more in the period; `CLASS_SLIPS=off` keeps and shows none. |
 
 ### What it logs and keeps
 
@@ -476,11 +480,13 @@ Teachers can see how their class is doing without collecting names or student wo
 
 **The teacher view (shows answers)** is offered only with the teacher's link: open the student page with `?teacher=1`
 added to its address (`/?teacher=1`, or `&teacher=1` after another setting, as in `/?lang=es&teacher=1`), and the
-switch appears in "For teachers" at the bottom of the page. Without it the switch is not in the page and the teacher
-view stays off, even if it was left on in that browser. Where the address can't be changed (a Claude Artifact inside
-claude.ai), type the teacher word **lighthouse** in the "Teacher word" box under "For teachers" and press **Turn on
-teacher view**: the switch appears for that visit only (the word is `teachers.word` in `src/look-config.js`; what is
-typed is never stored or sent). The link and the word keep students from finding it by accident; they are not a
+switch appears in "For teachers" at the bottom of the page, with Teacher notes, Map review and "Make a link for my
+class". Without it none of these is in the page and the teacher view stays off. Where the address can't be changed (a
+Claude Artifact inside claude.ai), type the teacher word in the "Teacher word" box under "For teachers" and press
+**Show the teacher tools**: they appear for that visit only. The word is set in `src/look-config.js` (`teachers.word`)
+and printed nowhere else; what is typed is never stored or sent. The view starts off on every visit, turns off by
+itself when the problem changes, and nothing about it is stored in the browser. An assignment link (`set=`, `skill=`
+or `p=`) never turns it on. The link and the word keep students from finding it by accident; they are not a
 password.
 
 How it counts:
