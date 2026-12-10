@@ -1,0 +1,7 @@
+{
+  "about": "K19's calm budget for the core page's first screen (test/core.js): task controls in the first window, the page's own words above line 1 (a story's words are reported, never capped), and the access supports counted apart.",
+  "controls": 5,
+  "words": 60,
+  "readAloud": 1,
+  "dotted": 2
+}

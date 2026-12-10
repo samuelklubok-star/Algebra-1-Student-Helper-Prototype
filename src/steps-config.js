@@ -94,7 +94,7 @@
     // the problem, or `shared` or more different numbers (0 turns either rule off). `answer`: an example that states a
     // result (its term's `gives` list in data/glossary.json: "crosses the x-axis at (2, 0)" gives 2) is held back next to
     // a problem whose answer is just those numbers (false turns it off).
-    glossary: { perBlock: 2, dataKinds: ['data'], dataUnits: ['statistics'], wordAnswerKinds: ['classify', 'interpret'],
+    glossary: { problemSkip: ['solve', 'resuelve'], perBlock: 2, dataKinds: ['data'], dataUnits: ['statistics'], wordAnswerKinds: ['classify', 'interpret'],
       alike: { digits: 2, shared: 3, answer: true } },
     // Graphs (extension 6, Part 4; src/engine.js reads this section through its config getter). A "Graph …" problem whose
     // answer is a curve is finished when every key point of its kind is given (labeled or not) and `points` points of

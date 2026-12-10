@@ -817,7 +817,7 @@
     glClose(false);   // a math word's open card goes with the problem line it sat under
     // (the story's and the problem's math words can be tapped: glMark, "math words you can tap"; never a choice)
     if (wp) { el.appendChild(glMark(h('span', { class: 'story', text: problemWords(wp).story }), glMainData())); var inC = inStoryChoices(wp); if (inC) el.appendChild(inC); }   // a meaning question's choices (Part 4, item 14)
-    else if (text) { var pr = practice(state.problemId); el.appendChild(glMark(problemNodes(text, pr && pr.text === text ? pr.textEs : null), glMainData(), { noVerb: coreOn() })); }   // core (K19): the verb is not dotted   // a practice problem's own Spanish words
+    else if (text) { var pr = practice(state.problemId); el.appendChild(glMark(problemNodes(text, pr && pr.text === text ? pr.textEs : null), glMainData(), coreOn() ? { skip: (NXC.glossary && NXC.glossary.problemSkip) || [] } : null)); }   // core (K19): "Solve" is not dotted in the problem line   // a practice problem's own Spanish words
     else el.appendChild(h('span', { class: 'verb', text: t('type-own') }));
     var note = $('example-note');
     note.hidden = !state.sampleShown;
@@ -2788,10 +2788,10 @@
       h('h2', { class: 'dp__title', id: 'dp-title', text: t('dp-title') }),
       h('button', { type: 'button', class: 'btn btn--quiet dp__close', id: 'dp-close', onclick: function () { dpShow(false, true); } }, iconAs('close', 'dp__close-icon'), t('dp-close'))));
     panel.appendChild(h('p', { class: 'dp__note', text: t('dp-note') }));
-    // core (K19): Text size first with the zoom sentence, then light or dark; no accent group
+    // core (K19): the zoom sentence by device at the top, then Text size, then light or dark; no accent group
+    if (coreOn()) panel.appendChild(h('p', { class: 'dp__note dp__zoom', text: t(coarse() ? 'zoom-note-touch' : 'zoom-note') }));
     (coreOn() ? ['text', 'theme'].concat(featureOn('accents') ? ['accent'] : []) : DP_GROUPS).forEach(function (g) {
       panel.appendChild(dpGroup(g, (DPC[g] || {}).choices || [], LOOK.display[g]));
-      if (coreOn() && g === 'text') panel.appendChild(h('p', { class: 'dp__note dp__zoom', text: t(coarse() ? 'zoom-note-touch' : 'zoom-note') }));
     });
     if (LOOK.player) panel.appendChild(dpGroup('sound', ['on', 'off'], dpSoundNow()));
     dpSync();
@@ -5156,7 +5156,7 @@
         else if (c.nodeType === 1) {
           tag = c.tagName.toLowerCase();
           if (tag === 'sup') joined += '^(' + c.textContent + ')';   // a raised power is math: no word in it or against it
-          else if (GL_SKIP[tag] || c.hidden || (gopts && gopts.noVerb && /(^|\s)verb(\s|$)/.test(c.className || '')) || c.getAttribute('aria-hidden') === 'true' || /(^|\s)(sr-only|in-opts|gl-pop|speak|hint-tag|hint-src|ex-tag)(\s|$)/.test(c.className || '')) joined += '\n';
+          else if (GL_SKIP[tag] || c.hidden || (gopts && gopts.skip && /(^|\s)verb(\s|$)/.test(c.className || '') && gopts.skip.indexOf(String(c.textContent || '').trim().toLowerCase()) >= 0) || c.getAttribute('aria-hidden') === 'true' || /(^|\s)(sr-only|in-opts|gl-pop|speak|hint-tag|hint-src|ex-tag)(\s|$)/.test(c.className || '')) joined += '\n';
           else walk(c);
         }
       }
@@ -11697,7 +11697,6 @@
       if (W) txt = W.kind === 'set' ? t(W.skill ? 'core-set-line' : 'core-set-line-noskill', { n: W.ids.indexOf(state.problemId) + 1, total: W.ids.length, skill: W.skill ? skillName(W.skill) : '' })
         : t('core-skill-line', { skill: skillName(W.skill), n: W.ids.indexOf(state.problemId) + 1, total: W.ids.length });
     }
-    if (CP.demo) txt = '';   // "See how the checker works": a demo, not one of the skill's problems
     line.textContent = txt;
     line.hidden = !txt;
   }
@@ -11715,35 +11714,53 @@
     if (more) more.hidden = !has;
   }
 
-  // ---- "See how the checker works" (K19; decision 5 moved, owner question O1): under How it works, one fixed demo
-  // problem (lin-1's planted sample) on the sheet, checked as the page used to open; "Back to my problem" puts the
-  // student's problem and lines back. The demo's own check is never counted (it is the opening sample's auto check).
+  // ---- "See how the checker works" (resolved K19 §2; decision 5, owner question O1): a read-only card right under the
+  // button in How it works. One fixed demo problem (the first of look-config `demo.ids` that is not the open problem): its
+  // planted lines as written and numbered, the "Look again" mark on the slipped line in words, the slip's name and its
+  // first built-in question, later lines "Not checked yet". Computed at the press with StepCheck.check; its words pass the
+  // leak guard against the open problem. It touches nothing of the student's: no runCheck, no record, no class message.
+  function coreDemoIds() { var L = window.StepCheckLookConfig || {}; return (L.demo && L.demo.ids) || ['lin-1', 'lin-3']; }
+  function coreDemoCard() {
+    var open = problemText(), ids = coreDemoIds(), card = null;
+    for (var i = 0; i < ids.length && !card; i++) {
+      var p = practice(ids[i]);
+      if (!p || !p.sample || ids[i] === state.problemId || (state.walk && state.walk.kind === 'set' && state.walk.ids.indexOf(ids[i]) >= 0)) continue;
+      var r = null;
+      try { r = S.check(p.text, p.sample); } catch (e) { r = null; }
+      if (!r || !r.ok || r.firstWrong < 0) continue;
+      var mid = D.pickMistake(r), k = r.firstWrong;
+      if (!mid || mid === 'other') continue;
+      var named = t('look-named', { what: t('mt-' + mid) }), q = fillMistake(mistakeText(mid, 'question'), r);
+      try { if (open && S.leakCheck(named + ' ' + q, S.analyzeProblem(open), undefined)) continue; } catch (e) { /* the guard could not read the open problem */ }
+      var ol = h('ol', { class: 'core-demo__lines' });
+      p.sample.forEach(function (line, j) {
+        var note = j === k ? h('span', { class: 'core-demo__mark' }, icon('look'), ' ' + t('note-look')) : j > k ? h('span', { class: 'core-demo__later', text: ' ' + t('sr-unchecked') }) : h('span', { class: 'core-demo__ok' }, icon('check'));
+        ol.appendChild(h('li', { class: j === k ? 'is-look' : '' }, h('span', { class: 'core-demo__line' }, mathLine(line)), ' ', note));
+      });
+      card = h('div', { class: 'core-demo-card', id: 'core-demo-card', role: 'region', 'aria-labelledby': 'core-demo-title' },
+        h('h3', { class: 'core-demo__title', id: 'core-demo-title', tabindex: '-1', text: t('demo-btn') }),
+        h('p', { class: 'field-note', text: t('demo-note') }),
+        h('p', { class: 'core-demo__problem' }, problemNodes(p.text, p.textEs)),
+        ol,
+        h('p', { class: 'core-demo__named' }, h('strong', { text: t('look-t', { n: k + 1 }) }), ' ', named),
+        h('p', { class: 'core-demo__q', text: q }),
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'core-demo-close', onclick: function () { coreDemoClose(); } }, t('nx-close')));
+    }
+    return card;
+  }
   function coreDemo() {
-    var demo = practice('lin-1');
-    if (!demo) return;
-    if (!CP.demo) CP.demo = { topic: state.topic, problemId: state.problemId, custom: state.custom, lines: state.lines.slice(), walk: state.walk };
-    CP.open = false;
-    state.topic = demo.topic; state.problemId = demo.id;
-    resetWork(demo.sample, true, true);
-    renderAll();
-    runCheck({ auto: true });
-    coreDemoNote();
-    var b = $('core-demo-back');
-    if (b) { b.scrollIntoView({ block: 'center' }); b.focus(); }
+    var old = $('core-demo-card');
+    if (old) { coreDemoClose(); return; }
+    var card = coreDemoCard(), btn = $('core-demo-btn');
+    if (!card || !btn) return;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.parentNode.parentNode.insertBefore(card, btn.parentNode.nextSibling);
+    $('core-demo-title').focus();
   }
-  function coreDemoNote() {
-    var box = $('core-demo');
-    if (!box) return;
-    box.hidden = !CP.demo;
-  }
-  function coreDemoBack() {
-    var d = CP.demo;
-    if (!d) return;
-    CP.demo = null;
-    state.topic = d.topic; state.problemId = d.problemId; state.custom = d.custom; state.walk = d.walk;
-    resetWork(d.lines);
-    renderAll(state.lines.length - 1);
-    coreDemoNote();
+  function coreDemoClose() {
+    var c = $('core-demo-card'), btn = $('core-demo-btn');
+    if (c && c.parentNode) c.parentNode.removeChild(c);
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
   }
 
   // ---- K18 (resolved): one door. The hint button beside Check in every state, with today's three labels ("I'd like a
@@ -11991,27 +12008,32 @@
       if (tools) after.parentNode.insertBefore(tools, after.nextSibling);
     }
     if (tools && more) tools.appendChild(more);
-    // Display and Join a class move to the footer (Display opens on Text size)
+    // Join a class moves to the footer (first); Display moves to the footer after How it works and opens on Text size
     var foot = document.querySelector('.foot');
     var dpb = $('display-toggle'), dpp = $('display-panel'), cls = $('class-toggle');
+    var how = foot ? foot.querySelector('details') : null;
+    if (foot && cls) foot.insertBefore(h('div', { class: 'core-foot-tools' }, cls), foot.firstChild);
     if (foot && dpb && dpp) {
-      var wrap = h('div', { class: 'core-foot-tools' });
-      foot.insertBefore(wrap, foot.firstChild);
-      if (cls) wrap.appendChild(cls);
       var dpw = h('div', { class: 'core-dp' });
       dpw.appendChild(dpb); dpw.appendChild(dpp);
-      wrap.appendChild(dpw);
+      foot.insertBefore(dpw, how ? how.nextSibling : foot.firstChild);
     }
-    // "See how the checker works" under How it works; its note and "Back to my problem" over the sheet
-    var how = foot ? foot.querySelector('details') : null;
-    if (how) how.appendChild(h('p', null, h('button', { type: 'button', class: 'btn btn--quiet', id: 'core-demo-btn', 'data-i18n': 'demo-btn', onclick: coreDemo }, t('demo-btn'))));
-    var demo = h('div', { class: 'sample-undo core-demo', id: 'core-demo', hidden: 'hidden' },
-      h('p', { class: 'field-note', role: 'status', 'data-i18n': 'demo-note', text: t('demo-note') }),
-      h('button', { type: 'button', class: 'btn btn--quiet', id: 'core-demo-back', 'data-i18n': 'demo-back', onclick: coreDemoBack }, t('demo-back')));
-    work.insertBefore(demo, bar);
+    // "See how the checker works" under How it works: a read-only card under the button
+    if (how) how.appendChild(h('p', null, h('button', { type: 'button', class: 'btn btn--quiet', id: 'core-demo-btn', 'aria-expanded': 'false', 'data-i18n': 'demo-btn', onclick: coreDemo }, t('demo-btn'))));
     // the worksheet box ("Type a problem from your worksheet") keeps the pick panel's place, under its own name
     var pt = document.querySelector('#pick-title [data-i18n="step1"]');
     if (pt) pt.setAttribute('data-i18n', 'core-type-own');
+  }
+  // the check row right under the lines; on a graph problem (the grid shows) after the grid, which writes the line
+  function coreCheckRowPlace() {
+    var work = $('work'), row = work && work.querySelector('.check-row'), after = $('door-after'), lines = $('lines'), grid = $('grid-panel');
+    if (!row || !after || !lines) return;
+    var anchor = grid && !grid.hidden ? grid : lines;
+    if (row.previousElementSibling === anchor) return;
+    anchor.parentNode.insertBefore(row, anchor.nextSibling);
+    row.parentNode.insertBefore(after, row.nextSibling);
+    var tools = work.querySelector('.sheet-tools');
+    if (tools && anchor === lines) row.parentNode.insertBefore(tools, after.nextSibling);
   }
   // drawn with every renderAll
   function coreRender() {
@@ -12026,7 +12048,7 @@
     coreToolsSync();
     corePickerRender();
     doorRender();
-    coreDemoNote();
+    coreCheckRowPlace();
     if ($('speak-none')) $('speak-none').hidden = true;   // the no-voice line lives in How it works (#how-speak)
   }
 
@@ -12088,7 +12110,7 @@
     // Open in a working state: the first problem with sample work, already checked. Core mode (K19, K21): the student's own
     // empty sheet on the first plain problem of "Solve a two-step linear equation"; nothing is checked, nothing opens.
     var first = practice('lin-1');
-    if (coreOn() && skillOrderOf('lin-two-step').length) openSkillAt('lin-two-step', 0, { noFocus: true });
+    if (coreOn() && skillOrderOf('lin-two-step').length) liveQuiet(function () { openSkillAt('lin-two-step', 0, { noFocus: true }); });   // the ready line is read in page order, not announced
     else {
       resetWork(first.sample, true, true);
       renderAll();

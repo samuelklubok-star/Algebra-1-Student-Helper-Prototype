@@ -99,7 +99,8 @@ async function browser() {
     await page.route('https://cdn.jsdelivr.net/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: mathjs }));
     await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await page.route('https://fonts.gstatic.com/**', (r) => r.fulfill({ status: 404, body: '' }));
-    await page.addInitScript('(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) {} })();');
+    if (o.voice) await page.addInitScript('(() => { const v = [{ name: "Local", lang: "en-US", localService: true, voiceURI: "local-en", default: true }, { name: "Local es", lang: "es-US", localService: true, voiceURI: "local-es", default: false }]; const sy = { speaking: false, pending: false, paused: false, getVoices() { return v; }, speak() {}, cancel() {}, pause() {}, resume() {}, addEventListener() {}, removeEventListener() {}, onvoiceschanged: null }; try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return sy; } }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; } catch (e) {} })();');
+    else await page.addInitScript('(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) {} })();');
     if (o.cfg) await page.addInitScript('(() => { let v; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return v; }, set(x) { if (x && x.core) { ' + o.cfg + ' } v = x; } }); })();');
     await page.goto('https://core.test/' + (o.query || ''), { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.StepCheckBoot && window.StepCheckBoot.ready, null, { timeout: 60000 });
@@ -110,9 +111,12 @@ async function browser() {
   const measure = (page) => page.evaluate(() => {
     const Hh = innerHeight, Ww = innerWidth;
     const hidden = (el) => { for (let p = el; p; p = p.parentElement) { if (p.tagName === 'DETAILS' && p !== el && !p.open && !(el.closest('summary') && el.closest('summary').parentElement === p)) return true; const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') return true; } const r = el.getBoundingClientRect(); return !(r.width > 1 && r.height > 1); };
-    const ctrls = [];
+    const ctrls = [], read = [], dotted = [];
     document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[tabindex]:not([tabindex="-1"])').forEach((el) => {
-      if (hidden(el)) return; const r = el.getBoundingClientRect(); if (r.bottom > 0 && r.top < Hh && r.right > 0 && r.left < Ww) ctrls.push((el.innerText || el.getAttribute('aria-label') || el.placeholder || el.tagName).trim().slice(0, 30));
+      if (hidden(el)) return; const r = el.getBoundingClientRect(); if (!(r.bottom > 0 && r.top < Hh && r.right > 0 && r.left < Ww)) return;
+      const name = (el.innerText || el.getAttribute('aria-label') || el.placeholder || el.tagName).trim().slice(0, 30);
+      // counted apart (resolved K19 §9): Read aloud and the dotted math words are access supports, never switchable
+      if (el.closest('.speak')) read.push(name); else if (el.classList.contains('gl-term')) dotted.push(name); else ctrls.push(name);
     });
     const top1 = document.getElementById('line-0').getBoundingClientRect().top;
     let words = 0; const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
@@ -122,21 +126,23 @@ async function browser() {
       const rg = document.createRange(); rg.selectNodeContents(n); const rs = Array.from(rg.getClientRects()).filter((b) => b.width > 0);
       if (rs.length && rs[0].top < top1 - 2) words += tx.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
     }
-    return { ctrls, words, inView: document.getElementById('btn-check').getBoundingClientRect().bottom <= Hh };
+    return { ctrls, read, dotted, words, inView: document.getElementById('btn-check').getBoundingClientRect().bottom <= Hh };
   });
-  const rows = [];
+  const rows = [], BUD = JSON.parse(fs.readFileSync(path.join(__dirname, 'calm-budget.json'), 'utf8'));
   for (const sz of [{ w: 390, h: 844, touch: true }, { w: 1366, h: 768 }]) {
     for (const lang of ['en', 'es']) {
-      for (const kind of ['opening', 'story', 'set']) {
-        const o = await open(Object.assign({ query: '?lang=' + lang }, sz));
+      for (const kind of ['opening', 'story', 'set', 'opening+voice']) {
+        const o = await open(Object.assign({ query: '?lang=' + lang, voice: /voice/.test(kind) }, sz));
+        await o.page.waitForTimeout(/voice/.test(kind) ? 1800 : 0);
         if (kind === 'story') await o.page.evaluate(() => window.StepCheckCore.openSkillAt('linf-model', 0, { noFocus: true }));
         if (kind === 'set') await o.page.evaluate(() => window.StepCheckCore.openList(['lin-8', 'lin-1', 'pool-lin-two-step-5'], 0, { kind: 'set', noFocus: true }));
         await o.page.evaluate(() => window.scrollTo(0, 0));
         await o.page.waitForTimeout(150);
         const m = await measure(o.page);
-        rows.push(sz.w + ' ' + lang + ' ' + kind + ': ' + m.ctrls.length + ' controls, ' + m.words + ' words');
-        ok(m.ctrls.length <= 5, 'at most 5 controls in the first window (' + sz.w + ' px, ' + lang + ', ' + kind + ')', m.ctrls);
-        ok(m.words <= 60, 'at most 60 words above line 1 (' + sz.w + ' px, ' + lang + ', ' + kind + ')', m.words);
+        rows.push(sz.w + ' ' + lang + ' ' + kind + ': ' + m.ctrls.length + ' controls (+' + m.read.length + ' read aloud, +' + m.dotted.length + ' dotted), ' + m.words + ' words');
+        ok(m.ctrls.length <= BUD.controls, 'at most ' + BUD.controls + ' controls in the first window (' + sz.w + ' px, ' + lang + ', ' + kind + ')', m.ctrls);
+        ok(m.read.length <= BUD.readAloud && m.dotted.length <= BUD.dotted, 'the supports counted apart stay in their caps (' + sz.w + ', ' + lang + ', ' + kind + ')', [m.read, m.dotted]);
+        if (kind !== 'story') ok(m.words <= BUD.words, 'at most ' + BUD.words + ' words above line 1 (' + sz.w + ' px, ' + lang + ', ' + kind + ')', m.words);
         ok(m.inView, 'Check is in the first window (' + sz.w + ' px, ' + lang + ', ' + kind + ')');
         ok(o.errors.length === 0, 'no page errors (calm, ' + sz.w + ', ' + lang + ', ' + kind + ')', o.errors);
         await o.ctx.close();

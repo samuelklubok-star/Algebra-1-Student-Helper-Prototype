@@ -1801,3 +1801,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .is-core #work .check-row { margin-top: var(--space-3); }
 /* the footer sits below the work's first window on a short core page (the calm budget: the work's 5 controls only) */
 .is-core .foot { margin-top: max(var(--space-6, 3rem), 22vh); }
+.core-demo-card { margin: var(--space-2) 0 var(--space-3); padding: var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet); }
+.core-demo__title { margin: 0 0 var(--space-2); font-size: var(--step-1); }
+.core-demo__lines { margin: var(--space-2) 0; }
+.core-demo__lines li.is-look { font-weight: 600; }
+.core-demo__mark, .core-demo__later { color: var(--ink-2); font-size: var(--step--1); }
+.core-demo__mark svg, .core-demo__ok svg { width: 1rem; height: 1rem; vertical-align: -0.15em; }

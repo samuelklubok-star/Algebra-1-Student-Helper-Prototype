@@ -96,6 +96,8 @@
     // the count picture cards, the class bar and its notice, the teacher-link gate (decision 1), the language, Read
     // aloud, the math words, the teacher card, every label. An older key (visuals.found.on, celebrate.on, sound.on,
     // sheet.copyLine) that says off turns its id off on every page.
+    // "See how the checker works" (K19): the demo problems, the first one that is not the open problem
+    demo: { ids: ['lin-1', 'lin-3'] },
     core: {
       on: true,
       keep: ['copy-line'],
