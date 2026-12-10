@@ -187,6 +187,7 @@ async function browser() {
   console.log('Calm budget: ' + rows.join('; '));
   await reviewFlows(open);
   await mergeFlows(open);
+  await fixFlows(open);
   // the switch matrix (K16): core off, core on, core on with each id alone in keep
   const featureIds = [...ids].sort();
   const bundles = [['tree', 'explain'], ['tree', 'explain', 'game'], ['session', 'tree', 'explain'], ['session', 'tree', 'explain', 'game'], ['find', 'tree', 'explain'], ['ai', 'photo']];
@@ -389,6 +390,93 @@ async function mergeFlows(open) {
     ok(o.errors.length === 0, R.tag + ': no page errors', o.errors);
     await o.ctx.close();
   }
+}
+// The fixes after the merge's two survival reviews (raw/c/merge/fix.md): K05's kept line in core (ladder A and A'), K03's
+// zero-letter words with their letter, K14's swap on the door, the set card's top line, a link by hashchange, Next in a
+// set keeping the set bar in view
+async function fixFlows(open) {
+  const T = require(path.join(ROOT, 'src/strings.js'));
+  const settle = (page, ms) => page.waitForTimeout(ms || 300);
+  const txt = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
+  const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k]);
+  for (const sz of [{ w: 1366, h: 768 }, { w: 390, h: 844, touch: true }]) {
+    for (const lang of ['en', 'es']) {
+      const L = T[lang], tag = 'fix ' + sz.w + ' ' + lang;
+      // (1) ladder A, a named slip: a Check of the same slip after an edit keeps the place and says so (K05 x K18)
+      let o = await open(Object.assign({ query: '?lang=' + lang }, sz)), p = o.page;
+      await p.fill('#line-0', '9x = 32'); await p.click('#btn-check'); await settle(p);
+      await p.click('#btn-hint'); await settle(p, 500);
+      const c1 = await txt(p, '#door-count');
+      await p.fill('#line-0', '9x = 25 + 7'); await p.click('#btn-check'); await settle(p);
+      const kept = await txt(p, '[data-fk="hint-kept"]'), c2 = await txt(p, '#door-count');
+      ok(kept === fill(L['hint-kept'], { n: 1 }) + ' ' + L['hint-kept-next'], tag + ': ladder A, the kept Check line has its words', kept);
+      ok(c1 && c1 === c2, tag + ': ladder A, the counter keeps its place across the kept Check', [c1, c2]);
+      ok(o.errors.length === 0, tag + ': no page errors (ladder A kept)', o.errors);
+      await o.ctx.close();
+      // (2) ladder A', a catch-all slip (K05 in core): the door keeps its rung, the kept line shows, the next press goes on
+      o = await open(Object.assign({ query: '?set=lin-8&lang=' + lang }, sz)); p = o.page;
+      await p.fill('#line-0', '5x = 36'); await p.click('#btn-check'); await settle(p);
+      await p.click('#btn-hint'); await settle(p, 500);
+      const a1 = await txt(p, '#door-count');
+      await p.fill('#line-0', '5x = 37'); await p.click('#btn-check'); await settle(p);
+      const a2 = await txt(p, '#door-count'), akept = await txt(p, '.next [data-fk="hint-kept"]'), alabel = await txt(p, '#btn-hint');
+      ok(a1 === fill(L['ladder-core'], { n: 1, max: 2 }) && a2 === a1, tag + ': ladder A\', the counter stays "1 of 2" across a Check of the same slip', [a1, a2]);
+      ok(akept === fill(L['hint-kept'], { n: 1 }) + ' ' + L['hint-kept-next'], tag + ': ladder A\', the kept line has its words', akept);
+      ok(alabel === L['show-example'] || alabel === L['still-stuck'], tag + ': ladder A\', the door offers the next rung', alabel);
+      await p.click('#btn-hint'); await settle(p, 500);
+      ok((await txt(p, '#door-count')) === fill(L['ladder-core'], { n: 2, max: 2 }), tag + ': ladder A\', the next press goes on to rung 2', await txt(p, '#door-count'));
+      ok(o.errors.length === 0, tag + ': no page errors (ladder A\')', o.errors);
+      await o.ctx.close();
+      // (3) K03 x K18: ladder B's rung 1 on a 0x = c line names the letter (no "{v}" left)
+      o = await open(Object.assign({ query: '?set=lin-10&lang=' + lang }, sz)); p = o.page;
+      const lines10 = ['4x + 12 - x = 3x + 3', '3x + 12 = 3x + 3', '0x = -9'];
+      for (let i = 0; i < lines10.length; i++) { if (i) await p.press('#line-' + (i - 1), 'Enter'); await p.fill('#line-' + i, lines10[i]); }
+      await p.click('#btn-check'); await settle(p);
+      await p.click('#btn-hint'); await settle(p, 500);
+      const nx = await txt(p, '#feedback-body .next');
+      ok(nx && nx.indexOf('{') < 0 && nx.indexOf(fill(L['move-desc-zero-letter'], { v: 'x' })) >= 0, tag + ': the zero-letter words name the letter on the door\'s rung', nx && nx.slice(0, 240));
+      ok(o.errors.length === 0, tag + ': no page errors (zero letter)', o.errors);
+      await o.ctx.close();
+      // (4) K14: a named form with its sides swapped: the door's rung says the swap, never a move
+      o = await open(Object.assign({ query: '?set=pool-func-transform-vertical-2&lang=' + lang }, sz)); p = o.page;
+      await p.fill('#line-0', '4x - 14 = g(x)'); await p.click('#btn-check'); await settle(p);
+      await p.click('#btn-hint'); await settle(p, 500);
+      const sw = await txt(p, '#feedback-body .next');
+      ok(sw && sw.indexOf(fill(L['nx-swap'], { v: 'g(x)' })) >= 0 && sw.indexOf('(4x') < 0, tag + ': the swapped form\'s rung says the swap', sw && sw.slice(0, 240));
+      ok(o.errors.length === 0, tag + ': no page errors (swap)', o.errors);
+      await o.ctx.close();
+    }
+  }
+  const showTeacher = async (p) => { await p.click('#ho-show'); await settle(p); return txt(p, '#ho-card'); };
+  // (5) the set card: a one-problem set says "1 problem", and "Next time, start at problem n" is said once
+  let o = await open({ w: 1366, h: 900, query: '?set=lin-1' }), p = o.page;
+  await p.fill('#line-0', 'x = 4'); await p.click('#btn-check'); await settle(p);
+  let card = await showTeacher(p);
+  ok(card && card.indexOf(T.en['hp-top-1']) >= 0 && card.indexOf('all 1') < 0, 'a one-problem set: "You finished 1 problem."', card && card.slice(0, 200));
+  await o.ctx.close();
+  o = await open({ w: 1366, h: 900, query: '?set=lin-1,lin-3,lin-8' }); p = o.page;
+  await p.fill('#line-0', 'x = 4'); await p.click('#btn-check'); await settle(p);
+  card = await showTeacher(p);
+  const times = card ? (card.match(/start at problem/g) || []).length : -1;
+  ok(times === 1, 'a set card says where to start next time once', card && card.slice(0, 300));
+  ok(o.errors.length === 0, 'no page errors (set card)', o.errors);
+  await o.ctx.close();
+  // (6) a link that arrives by hashchange lands on its problem (focus in line 1, heard with the problem line)
+  o = await open({ w: 1366, h: 900 }); p = o.page;
+  await p.evaluate(() => { location.hash = '#set=lin-8,word-1'; }); await settle(p, 600);
+  const hc = await p.evaluate(() => ({ id: document.activeElement && document.activeElement.id, desc: (document.getElementById('line-0') || {}).getAttribute && document.getElementById('line-0').getAttribute('aria-describedby') }));
+  ok(hc.id === 'line-0' && /problem-line/.test(hc.desc || ''), 'a link by hashchange lands on line 1 with the problem line', hc);
+  ok(o.errors.length === 0, 'no page errors (hashchange)', o.errors);
+  await o.ctx.close();
+  // (7) Next in a set keeps the set bar in view when the bar, the problem and line 1 fit
+  o = await open({ w: 1366, h: 900, query: '?set=pool-lin-two-step-2,lin-8,word-1' }); p = o.page;
+  await p.fill('#line-0', '9x = 18'); await p.press('#line-0', 'Enter'); await p.fill('#line-1', 'x = 2');
+  await p.click('#btn-check'); await settle(p);
+  await p.click('#next-win'); await settle(p, 500);
+  const nv = await p.evaluate(() => { const b = document.getElementById('set-bar'), l = document.getElementById('line-0'), r = b && b.getBoundingClientRect(), q = l && l.getBoundingClientRect(); return { bar: !!b, top: r && r.top, lineBottom: q && q.bottom, ih: innerHeight, focus: document.activeElement && document.activeElement.id, problem: (document.getElementById('problem-line') || {}).textContent }; });
+  ok(nv.bar && nv.top >= -1 && nv.lineBottom <= nv.ih && nv.focus === 'line-0' && /5x \+ 8 = 43/.test(nv.problem || ''), 'Next in a set: the set bar, the problem and line 1 in view, focus in line 1', nv);
+  ok(o.errors.length === 0, 'no page errors (Next in a set)', o.errors);
+  await o.ctx.close();
 }
 function pagesFull() { return fs.existsSync(path.join(ROOT, 'dist/full.html')); }
 
