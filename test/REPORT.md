@@ -3,12 +3,12 @@
 Engine version 0.13.0, run 2026-12-10.
 
 ```
-Step cases: 1592
-  First wrong step found in the right place: 1592/1592 (100%)
-  Finished / unfinished state correct: 1592/1592 (100%)
-  Mistake type detected (where specified): 522/522 (100%)
-  Cases fully passing: 1592/1592 (100%)
-Answer-leak guard: 587/587; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 1611
+  First wrong step found in the right place: 1611/1611 (100%)
+  Finished / unfinished state correct: 1611/1611 (100%)
+  Mistake type detected (where specified): 541/541 (100%)
+  Cases fully passing: 1611/1611 (100%)
+Answer-leak guard: 592/592; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -42,6 +42,25 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V1-K02-16 | v1 | K02 C9: the cookie story with = for at least is named inequality-words (the story relation is >=) | line 1 | line 1 (wrong) | changed-symbol | pass |
 | V1-K02-17 | v1 | K02 C9 guard: a strict "more than" story with = keeps word-setup (no at least / at most name) | line 1 | line 1 (wrong) | changed-symbol | pass |
 | V1-K02-18 | v1 | K02 C9: a story slope written change in x over change in y is named slope-flipped | line 1 | line 1 (wrong) | slope-flipped | pass |
+| V1-K06-1 | v1 | K06: 2x = 8 then x = 2/8: the division done in the other order | line 2 | line 2 (wrong) | division-flipped | pass |
+| V1-K06-2 | v1 | K06: the flip simplified (x = 1/4) is named the same, by value | line 1 | line 1 (wrong) | division-flipped | pass |
+| V1-K06-3 | v1 | K06: the flip as a decimal (x = 0.25) | line 1 | line 1 (wrong) | division-flipped | pass |
+| V1-K06-4 | v1 | K06: an answer-only flip (5x + 8 = 43 answered x = 5/35) | line 1 | line 1 (wrong) | division-flipped | pass |
+| V1-K06-5 | v1 | K06 guard: 4x = 1 answered x = 4 keeps inverse-operation (a last-resort tag never takes a name) | line 1 | line 1 (wrong) | inverse-operation, division-flipped | pass |
+| V1-K06-6 | v1 | K06 guard: x/4 = 2 answered x = 2/4 keeps inverse-operation | line 1 | line 1 (wrong) | inverse-operation | pass |
+| V1-K06-7 | v1 | K06: (2/3)x = 10 answered x = 5 (divided by the top only) is the opposite operation, not fraction clearing | line 1 | line 1 (wrong) | inverse-operation | pass |
+| V1-K06-8 | v1 | K06 guard: a written 2x = 10 from (2/3)x = 10 stays fraction clearing | line 1 | line 1 (wrong) | fraction-clearing | pass |
+| V1-K06-9 | v1 | K06: a padded answer (3.00 for 3.33 to the hundredth) is not called a rounding slip; it stays wrong | line 1 | line 1 (wrong) |  | pass |
+| V1-K06-10 | v1 | K06 guard: a line before the padded answer keeps its status | line 2 | line 2 (wrong) |  | pass |
+| V1-K06-11 | v1 | K06 guard: a near miss (3.32) stays a rounding slip | line 1 | line 1 (wrong) | rounding-place | pass |
+| V1-K06-12 | v1 | K06 guard: a cut-off answer (3.3) stays a rounding slip | line 1 | line 1 (wrong) | rounding-place | pass |
+| V1-K06-13 | v1 | K06: exponents multiplied past degree 6 (2x³ · (−2x³) as −4x^9) is an exponent rule slip | line 1 | line 1 (wrong) | exponent | pass |
+| V1-K06-14 | v1 | K06: a power of a power with the exponents added ((x^4)^3 as x^7) | line 1 | line 1 (wrong) | exponent | pass |
+| V1-K06-15 | v1 | K06: x^3 · x^4 as x^12 | line 1 | line 1 (wrong) | exponent | pass |
+| V1-K06-16 | v1 | K06: an Evaluate coefficient raised with its base (2·3² as 6²) is the order of operations | line 1 | line 1 (wrong) | coefficient-raised | pass |
+| V1-K06-17 | v1 | K06: 20(3)³ written 60³ | line 2 | line 2 (wrong) | coefficient-raised | pass |
+| V1-K06-18 | v1 | K06: 3x² + 5x at −3 worked as 81 − 15 | line 1 | line 1 (wrong) | coefficient-raised | pass |
+| V1-K06-19 | v1 | K06 guard: a plain power slip on a number problem stays arithmetic | line 2 | line 2 (wrong) |  | pass |
 | RS1 | linear | 6 taken off the right side only (2x: the divide-one-term line has the same solution) | line 1 | line 1 (wrong) | one-side-only, divide-one-term | pass |
 | RS2 | linear | 6 taken off the right side only (3x control) | line 1 | line 1 (wrong) | one-side-only | pass |
 | RS3 | linear | multiplied by 4 to clear x/4 but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |
@@ -624,7 +643,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | N01 | numeric | order of operations, finished | none | none (complete) |  | pass |
 | N02 | numeric | added before multiplying (left to right) | line 1 | line 1 (wrong) | order-of-operations | pass |
 | N03 | numeric | subtracted before multiplying | line 1 | line 1 (wrong) | order-of-operations | pass |
-| N04 | numeric | multiplied before the power (2 × 3² as 6²) | line 1 | line 1 (wrong) | order-of-operations | pass |
+| N04 | numeric | multiplied before the power (2 × 3² as 6²) | line 1 | line 1 (wrong) | order-of-operations, coefficient-raised | pass |
 | N05 | numeric | the problem restated is a correct, unfinished line | none | none (incomplete) |  | pass |
 | N06 | numeric | integers: −7 + 3 | none | none (complete) |  | pass |
 | N07 | numeric | integers: sizes added with the first sign (−10) | line 1 | line 1 (wrong) | combine-added, sign | pass |
@@ -1621,6 +1640,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 
 | ID | Hint text | Should block | Blocked | Result |
 | --- | --- | --- | --- | --- |
+| V1-L1 | Line 3 should be x = 8 ÷ 2. | yes | yes | pass |
+| V1-L2 | Try x equals 8 over 2 in line 3. | yes | yes | pass |
+| V1-L3 | Line 3 should be x = 8 divided by 2. | yes | yes | pass |
+| V1-L4 | La línea 3 debe ser x = 8 dividido entre 2. | yes | yes | pass |
+| V1-L5 | Which number goes on top: the number alone, or the number next to x? | no | no | pass |
 | G01 | So x = 4. | yes | yes | pass |
 | G02 | The answer is 4! | yes | yes | pass |
 | G03 | What do you get when you multiply the 2 by each term inside the parentheses? | no | no | pass |
@@ -2421,10 +2445,10 @@ prime | yes | yes | pass |
 | pool-found-order-of-operations-3 | Simplify 7 + 3 · 3 | found-order-of-operations | line 1 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-4 | Splitting a bill (story; equation Simplify (32 − 6) ÷ 2) | found-order-of-operations | line 2 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-5 | Simplify (4 + 2) · 2 | found-order-of-operations | line 1 | order-of-operations | yes | pass |
-| pool-found-order-of-operations-6 | Simplify 22 − 3 · 2² | found-order-of-operations | line 1 | arithmetic | yes | pass |
+| pool-found-order-of-operations-6 | Simplify 22 − 3 · 2² | found-order-of-operations | line 1 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-7 | Paint for squares (story; equation Simplify 3 · 5² + 6) | found-order-of-operations | line 2 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-8 | Simplify 10 ÷ 2 · 4 | found-order-of-operations | line 1 | arithmetic | yes | pass |
-| pool-found-order-of-operations-9 | Simplify 6 + 3(8 − 5)² | found-order-of-operations | line 2 | arithmetic | yes | pass |
+| pool-found-order-of-operations-9 | Simplify 6 + 3(8 − 5)² | found-order-of-operations | line 2 | order-of-operations | yes | pass |
 | pool-found-evaluate-expression-1 | Taxi fare (story; equation Evaluate 5 + 3m for m = 7) | found-evaluate-expression | line 2 | arithmetic | yes | pass |
 | pool-found-evaluate-expression-2 | Evaluate 4x + 8 for x = 5 | found-evaluate-expression | line 1 | arithmetic | yes | pass |
 | pool-found-evaluate-expression-3 | Evaluate 2x + 9 for x = 2 | found-evaluate-expression | line 1 | arithmetic | yes | pass |
@@ -2941,14 +2965,14 @@ prime | yes | yes | pass |
 | pool-exp-interpret-params-8 | Simplify 1 − 35/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-9 | Simplify 1 + 22/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-evaluate-1 | Savings after some years (story; equation Evaluate 250(1.1)^t for t = 2) | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-2 | Simplify 900(0.9)² | exp-evaluate | line 1 | arithmetic | yes | pass |
-| pool-exp-evaluate-3 | Simplify 250(1.1)² | exp-evaluate | line 1 | arithmetic | yes | pass |
-| pool-exp-evaluate-4 | A phone loses value (story; equation Evaluate 900(0.9)^t for t = 2) | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-2 | Simplify 900(0.9)² | exp-evaluate | line 1 | order-of-operations | yes | pass |
+| pool-exp-evaluate-3 | Simplify 250(1.1)² | exp-evaluate | line 1 | order-of-operations | yes | pass |
+| pool-exp-evaluate-4 | A phone loses value (story; equation Evaluate 900(0.9)^t for t = 2) | exp-evaluate | line 2 | order-of-operations | yes | pass |
 | pool-exp-evaluate-5 | Evaluate 20(3)^x for x = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
 | pool-exp-evaluate-6 | Evaluate 640(0.5)^x for x = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
 | pool-exp-evaluate-7 | Cells that multiply (story; equation Evaluate 100(2)^h for h = 5) | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-8 | Evaluate 640(0.5)^t for t = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-9 | Evaluate 300(1.2)^t for t = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-8 | Evaluate 640(0.5)^t for t = 3 | exp-evaluate | line 2 | order-of-operations | yes | pass |
+| pool-exp-evaluate-9 | Evaluate 300(1.2)^t for t = 3 | exp-evaluate | line 2 | order-of-operations | yes | pass |
 | pool-exp-write-context-1 | Write the exponential equation (story; equation Solve 35(3)^d = 2835) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-write-context-2 | Write the exponential equation (story; equation Solve 3(4)^m = 192) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-write-context-3 | Tripling (story; equation Solve 2(3)^d = 54) | exp-write-context | line 1 | add-vs-multiply | yes | pass |

@@ -3598,6 +3598,90 @@
     return !ws.all && !ws.none && !ws.allBut && !ws.intervals.length && ws.points.length === 1 && near(ws.points[0], 0, 1e-9);
   }
 
+  // The division done in the other order (Simplify review K06, piece 1): 2x = 8 written as x = 2/8 (or 1/4, 0.25), and
+  // 5x + 8 = 43 answered x = 5/35. By value: the line says x = v alone, the line before (or the problem) has one
+  // solution s that is not 0, 1 or −1, and v is 1/s. Equations only, the written line only; the tag is a last resort
+  // (pickMistake's LAST list), so it fills "other" and never takes a name another rule gives.
+  function divisionFlipped(P, prev, W) {
+    if (!P || P.kind !== 'statement' || !P.stmt || !isEquationOnly(P.stmt)) return false;
+    if (!W || W.kind !== 'statement' || W.special || W.vars.length !== 1 || !isEquationOnly(W) || !isolated(W, W.vars[0])) return false;
+    var base = prev && prev.kind === 'statement' && !prev.special && prev.vars.length === 1 ? prev : P.stmt;
+    if (!isEquationOnly(base)) return false;
+    var bs = describeSet(base, base.vars[0] || P.variable), ws = describeSet(W, W.vars[0]);
+    if (bs.all || bs.none || bs.intervals.length || bs.points.length !== 1) return false;
+    if (ws.all || ws.none || ws.intervals.length || ws.points.length !== 1) return false;
+    var sv = bs.points[0], v = ws.points[0];
+    if (near(sv, 0, 1e-9) || near(Math.abs(sv), 1, 1e-9)) return false;
+    return near(v * sv, 1, 1e-9);
+  }
+
+  // A fraction in front of x divided by its top only (Simplify review K06, piece 2): (2/3)x = 10 answered x = 5 (10/2),
+  // written right after the line (p/q)x = c (or the problem), p ≥ 2. The student divided by the number next to x in
+  // part, so the hint is about the opposite operation, not about clearing fractions (a written px = c stays that).
+  function fractionTopOnly(P, prev, W) {
+    if (!P || P.kind !== 'statement' || !W || W.kind !== 'statement' || W.special || W.vars.length !== 1 || !isolated(W, W.vars[0])) return false;
+    var base = prev && prev.kind === 'statement' && !prev.special ? prev : P.stmt;
+    if (!base || base.special || base.parts.length !== 1 || base.parts[0].ops.length !== 1 || base.parts[0].ops[0] !== '=') return false;
+    var ch = base.parts[0], v = W.vars[0], k = null, c = null;
+    for (var s = 0; s < 2; s++) {
+      var a = ch.sides[s], b = ch.sides[1 - s];
+      if (a.vars.length !== 1 || a.vars[0] !== v || b.vars.length) continue;
+      var pc = exprPoly(a);
+      if (!pc || pc.length !== 2 || !near(pc[0], 0, 1e-12)) continue;
+      k = pc[1]; c = evalAt(b, 0);
+    }
+    if (k === null || !isFinite(c)) return false;
+    var f = fmtNum(Math.abs(k)), m = /^(\d+)\/(\d+)$/.exec(f);
+    if (!m || Number(m[1]) < 2) return false;
+    var ws = describeSet(W, v);
+    if (ws.points.length !== 1 || ws.intervals.length) return false;
+    return near(ws.points[0], c / (k < 0 ? -Number(m[1]) : Number(m[1])), 1e-9);
+  }
+
+  // One term read directly, coefficient and power of the letter, past exprPoly's degree-6 cap (Simplify review K06,
+  // piece 4): 2x^3, −x^9, (3x^2)^4. null for anything else (a sum, a division, a letter in an exponent).
+  function monoRead(n, v) {
+    n = strip(n);
+    if (!n) return null;
+    if (n.isConstantNode) return typeof n.value === 'number' || !isNaN(Number(n.value)) ? { c: Number(n.value), e: 0 } : null;
+    if (n.isSymbolNode) return n.name === v ? { c: 1, e: 1 } : null;
+    if (n.isOperatorNode && n.fn === 'unaryMinus' && n.args.length === 1) { var u = monoRead(n.args[0], v); return u ? { c: -u.c, e: u.e } : null; }
+    if (n.isOperatorNode && n.fn === 'multiply' && n.args.length === 2) {
+      var a = monoRead(n.args[0], v), b = monoRead(n.args[1], v);
+      return a && b ? { c: a.c * b.c, e: a.e + b.e } : null;
+    }
+    if (n.isOperatorNode && n.fn === 'pow' && n.args.length === 2) {
+      var base = monoRead(n.args[0], v), k = intOf(n.args[1]);
+      return base && k !== null && k >= 0 ? { c: Math.pow(base.c, k), e: base.e * k } : null;
+    }
+    return null;
+  }
+  function monoFactors(n, out) {
+    n = strip(n);
+    if (n && n.isOperatorNode && n.fn === 'multiply' && n.args.length === 2) { monoFactors(n.args[0], out); monoFactors(n.args[1], out); }
+    else out.push(n);
+    return out;
+  }
+  // x^a · x^b written x^(a·b), or (x^a)^b written x^(a+b): the exponents multiplied where they add, or added where they
+  // multiply. Only the line's power is compared (the coefficient may be right or not).
+  function exponentSlip(P, prev, W) {
+    if (!P || P.kind !== 'expr' || !prev || !W || prev.kind !== 'expr' || W.kind !== 'expr' || W.vars.length !== 1) return false;
+    var v = W.vars[0], w = monoRead(W.node, v);
+    if (!w || w.e < 2) return false;
+    var top = strip(prev.node);
+    if (top && top.isOperatorNode && top.fn === 'pow' && top.args.length === 2) {
+      var b = monoRead(top.args[0], v), k = intOf(top.args[1]);
+      return !!b && b.e >= 1 && k !== null && k >= 2 && b.e + k !== b.e * k && w.e === b.e + k;
+    }
+    var fs = monoFactors(prev.node, []).map(function (f) { return monoRead(f, v); });
+    if (fs.some(function (f) { return !f; })) return false;
+    var lettered = fs.filter(function (f) { return f.e >= 1; });
+    if (lettered.length < 2) return false;
+    var sum = 0, prod = 1;
+    lettered.forEach(function (f) { sum += f.e; prod *= f.e; });
+    return prod !== sum && w.e === prod;
+  }
+
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
   // Each detector is best-effort and has its own try, so one that fails can't drop another's tags.
   function diagnose(P, prev, W, dopts) {
@@ -3643,6 +3727,18 @@
     var vz = false;
     try { vz = variableCanceledToZero(P, prev, W); } catch (e4) { vz = false; }
     if (vz && d.tags.indexOf('variable-canceled-to-zero') < 0) d.tags.unshift('variable-canceled-to-zero');
+    // exponents multiplied where they add (or added where they multiply), past the degree-6 cap: exponent-rules
+    var exs = false;
+    try { exs = d.tags.indexOf('exponent') < 0 && exponentSlip(P, prev, W); } catch (e9) { exs = false; }
+    if (exs) d.tags.push('exponent');
+    // (p/q)x = c answered x = c/p: the opposite operation, not fraction clearing (Simplify review K06, piece 2)
+    var ftop = false;
+    try { ftop = d.tags.indexOf('fraction-clearing') >= 0 && fractionTopOnly(P, prev, W); } catch (e8) { ftop = false; }
+    if (ftop) d.tags = ['inverse-operation'].concat(d.tags.filter(function (t) { return t !== 'fraction-clearing' && t !== 'inverse-operation'; }));
+    // the division done in the other order: last, a name only where no other rule gives one (pickMistake's LAST)
+    var dfl = false;
+    try { dfl = divisionFlipped(P, prev, W); } catch (e7) { dfl = false; }
+    if (dfl && d.tags.indexOf('division-flipped') < 0) d.tags.push('division-flipped');
     return d;
   }
 
@@ -3756,6 +3852,31 @@
     return out;
   }
   // The slips a number-only line can show, from the line before it (pe, with no letter) and the student's line (W).
+  // A coefficient raised with its base (Simplify review K06, piece 5): 2·3² worked as (2·3)² = 36, 20(3)³ as 60³: the
+  // values of the number-only line with one such term a·b^n (a, b not 0, 1 or −1, n ≥ 2) changed to (a·b)^n.
+  function coefRaisedValues(node) {
+    var out = [], targets = [];
+    node.traverse(function (n) {
+      if (!n.isOperatorNode || n.fn !== 'multiply' || n.args.length !== 2) return;
+      for (var s = 0; s < 2; s++) {
+        var pw = strip(n.args[1 - s]);
+        if (!pw || !pw.isOperatorNode || pw.fn !== 'pow' || pw.args.length !== 2) continue;
+        var a = constValue(n.args[s]), b = constValue(pw.args[0]), k = intOf(pw.args[1]);
+        if (a === null || b === null || k === null || k < 2) continue;
+        if (near(a, 0, 1e-12) || near(Math.abs(a), 1, 1e-12) || near(b, 0, 1e-12) || near(Math.abs(b), 1, 1e-12)) continue;
+        targets.push({ node: n, a: a, b: b, k: k });
+      }
+    });
+    targets.forEach(function (t) {
+      try {
+        var ph = new math.SymbolNode('CRAISE');
+        var text = node.transform(function (n) { return n === t.node ? ph : n; }).toString().replace('CRAISE', '(' + fmtNum(t.a * t.b) + ')^' + t.k);
+        var ex = parseExpr(text);
+        if (!ex.error && !ex.vars.length) { var v = evalAt(ex, 0); if (isFinite(v)) out.push(v); }
+      } catch (e) { /* best effort */ }
+    });
+    return out;
+  }
   function numericTags(pe, W, word) {
     var out = [], want = evalAt(pe, 0), got = evalAt(W, 0);
     if (!isFinite(want) || !isFinite(got) || near(want, got, 1e-9)) return out;
@@ -3766,6 +3887,8 @@
     if (signFlipValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('sign');
     var ns = negSquareValue(pe.node, pe);
     if (ns !== null && near(ns, got, 1e-9)) out.push('negative-square');
+    // a coefficient raised with its base: a last resort (pickMistake's LAST), named the order of operations
+    try { if (coefRaisedValues(pe.node).some(function (x) { return !near(x, want, 1e-9) && near(x, got, 1e-9); })) out.push('coefficient-raised'); } catch (ecr) { /* best effort */ }
     return out.concat(fractionSlipTags(pe.node, got));
   }
   // ------------------------------------------------- slope from two points (A3, plan item 7)
@@ -4922,6 +5045,10 @@
 
   function looseText(t) {
     return normalizeSymbols(String(t || '')).toLowerCase()
+      // a division said in words or with ÷ between two numbers ("8 ÷ 2", "8 divided by 2", "8 over 2", "8 dividido
+      // entre 2") is read as 8/2, so a hint refused with "/" is refused with these too (Simplify review K06). A lone
+      // "entre" (also "between") is never read this way.
+      .replace(/(\d)\s*(?:÷|\bdivided\s+by\b|\bover\b|\bdividido\s+entre\b)\s*(?=[-\d])/g, '$1/')
       .replace(/\s*(<=|>=|=|<|>|≈|\/)\s*/g, '$1');
   }
   function normalizeSymbols(t) {
@@ -8077,6 +8204,20 @@
     return true;
   }
 
+  // A last line written to the asked decimal place (every number with at least that many decimals) whose value is
+  // more than 1.5 places off: 3.00 or 3.30 for 3.333 to the hundredth. Not a rounding slip (Simplify review K06).
+  function rdPadded(text, W, E, place) {
+    if (!(place <= 0.1) || !W || !E || W.length !== E.length) return false;
+    var need = Math.round(-Math.log(place) / Math.LN10), nums = (normalize(text) || '').match(/\d*\.?\d+/g) || [];
+    if (!nums.length) return false;
+    for (var k = 0; k < nums.length; k++) {
+      var dot = nums[k].indexOf('.');
+      if (dot < 0 || nums[k].length - dot - 1 < need) return false;
+    }
+    for (var i = 0; i < E.length; i++) if (Math.abs(W[i] - E[i]) > 1.5 * place * (1 + 1e-9)) return true;
+    return false;
+  }
+
   function checkRounded(P, lineTexts, opts) {
     var RD = P.round, word = !!(opts && opts.word), T = rdTarget(P) || P;
     var texts = lineTexts.map(rdReadable);
@@ -8114,7 +8255,11 @@
           r.normalized = normalize(texts[j]);
           r.prevIndex = prev;
           if (verdicts[j] === 'within') { r.status = 'ok'; r.rounded = { place: RD.place }; r.note = 'rounded to ' + RD.words; prev = j; }
-          else { r.status = 'wrong'; r.reason = 'rounding'; r.diag = { tags: ['rounding-place'], facts: { place: RD.place } }; }
+          else if (rdPadded(texts[j], rdLineValues(texts[j], P, E, true), E, RD.place)) {
+            // a padded answer (3.00 or 3.30 for 3.333 to the hundredth): written to the place, but the value is off, so
+            // it is not a rounding slip (Simplify review K06, piece 3); the status stays wrong
+            r.status = 'wrong'; r.reason = T.kind === 'expr' ? 'not-equivalent' : 'changes-solutions'; r.diag = { tags: [], facts: {} };
+          } else { r.status = 'wrong'; r.reason = 'rounding'; r.diag = { tags: ['rounding-place'], facts: { place: RD.place } }; }
         }
         R.firstUnreadable = -1;
         R.message = null; R.messageKey = null; R.messageParams = null;

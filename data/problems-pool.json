@@ -1725,7 +1725,7 @@
    ],
    "mistake": "order-of-operations",
    "plant": 0,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-found-order-of-operations-7",
@@ -1800,7 +1800,7 @@
    ],
    "mistake": "order-of-operations",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-found-evaluate-expression-1",
@@ -13827,9 +13827,9 @@
     "900(0.81)",
     "729"
    ],
-   "mistake": "arithmetic",
+   "mistake": "order-of-operations",
    "plant": 0,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-exp-evaluate-3",
@@ -13848,9 +13848,9 @@
     "250(1.21)",
     "302.5"
    ],
-   "mistake": "arithmetic",
+   "mistake": "order-of-operations",
    "plant": 0,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-exp-evaluate-4",
@@ -13875,9 +13875,9 @@
     "900(0.81)",
     "729"
    ],
-   "mistake": "arithmetic",
+   "mistake": "order-of-operations",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-exp-evaluate-5",
@@ -13971,9 +13971,9 @@
     "640(0.125)",
     "80"
    ],
-   "mistake": "arithmetic",
+   "mistake": "order-of-operations",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-exp-evaluate-9",
@@ -13994,9 +13994,9 @@
     "300(1.728)",
     "518.4"
    ],
-   "mistake": "arithmetic",
+   "mistake": "order-of-operations",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-exp-write-context-1",

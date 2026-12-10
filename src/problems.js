@@ -364,6 +364,9 @@
     { id: 'inverse-operation', label: 'Used an opposite operation that doesn’t undo the step', skill: 'found-one-step-equation', errorType: 'conceptual',
       question: 'What operation connects the number to x, and which operation undoes it?',
       nudge: 'In {n}, the number is multiplied or divided with x. Did you undo it with the opposite operation?' },
+    { id: 'divided-other-order', label: 'Divided in the other order', skill: 'found-one-step-equation', errorType: 'computational',
+      question: 'Which number did you divide by in {n}?',
+      nudge: 'To get x by itself, divide by the number next to x. That number goes on the bottom.' },
     { id: 'sign-slip', label: 'Lost or changed a negative sign', skill: 'found-integer-add-sub', errorType: 'computational',
       question: 'Which signs changed between {p} and {n}? Was each change allowed?',
       nudge: 'Compare the signs in {n} with {p}, one term at a time.' },
@@ -700,6 +703,10 @@
     'histogram-bin-edge': 'histogram-bin-edge',
     'n-not-n-minus-1': 'sequence-n-off-by-one',
     'division-reversed': 'exp-division-reversed',
+    // the division done in the other order on an equation (x = 2/8 for 2x = 8; Simplify review K06): a last resort
+    'division-flipped': 'divided-other-order',
+    // a coefficient raised with its base (2·3² as 6², Simplify review K06): a last resort, the order of operations
+    'coefficient-raised': 'order-of-operations',
     'ratio-not-root': 'exp-ratio-not-root',
     'start-not-at-zero': 'exp-start-not-at-zero',
     'shift-axis-swap': 'shift-axis-swap',
@@ -720,6 +727,9 @@
 
   // Specific word-problem, quadratic-formula and completing-the-square tags win over the general tags.
   var FIRST = ['rate-start-swap', 'add-vs-multiply', 'growth-factor-rate', 'setup-wrong-operation', 'inequality-words', 'negative-square', 'discriminant-sign', 'formula-partial-division', 'neg-b-dropped', 'formula-denominator', 'complete-square-unbalanced', 'forgot-plus-minus'];
+
+  // Tags named only when no other tag names the line (Simplify review K06): they fill "other", never take a name.
+  var LAST = ['division-flipped', 'coefficient-raised'];
 
   function mistakeById(id) {
     for (var i = 0; i < mistakes.length; i++) if (mistakes[i].id === id) return mistakes[i];
@@ -769,7 +779,8 @@
     if ((P.kind === 'vertex-form' || P.kind === 'vertex-point') && tags.indexOf('sign') >= 0) return 'sign-slip';
     // factors solved with the wrong sign; a letter in an exponent (2^x = 8) means there are no factors
     if (P.topic === 'quadratic' && !P.nonPoly && tags.indexOf('sign') >= 0 && tags.indexOf('factoring') < 0) return 'zero-product';
-    for (var i = 0; i < tags.length; i++) if (tagToMistake[tags[i]]) return tagToMistake[tags[i]];
+    for (var i = 0; i < tags.length; i++) if (tagToMistake[tags[i]] && LAST.indexOf(tags[i]) < 0) return tagToMistake[tags[i]];
+    for (var jl = 0; jl < LAST.length; jl++) if (tags.indexOf(LAST[jl]) >= 0) return tagToMistake[LAST[jl]];
     // a data list (Part 4, item 13): a number that does not fit the data with no named slip is a slip in the arithmetic;
     // an association in words that does not fit stays unnamed
     if (P.kind === 'data') return line.reason === 'data-assoc' ? 'other' : 'arithmetic';

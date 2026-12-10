@@ -185,7 +185,7 @@ its own rubric.
 The type matters only on 4- and 6-credit questions (on a 2-credit question either kind of single error earns 1).
 
 <!-- the table is checked by test/regents.js: every mistake, its label and its type -->
-The 80 mistakes: 21 computational, 54 conceptual, 1 rounding, 4 graphing. 23 rows are marked "please confirm".
+The 81 mistakes: 22 computational, 54 conceptual, 1 rounding, 4 graphing. 24 rows are marked "please confirm".
 
 | Mistake | What it is | Type | Why | OK / change |
 |---|---|---|---|---|
@@ -194,6 +194,7 @@ The 80 mistakes: 21 computational, 54 conceptual, 1 rounding, 4 graphing. 23 row
 | `move-term-sign` | Moved a term to the other side without changing its sign | computational | A term moved across the equals sign with its sign unchanged: a sign slip. |  |
 | `divide-one-term` | Divided only some of the terms | computational | The right operation done to only some of the terms. |  |
 | `inverse-operation` | Used an opposite operation that doesn’t undo the step | conceptual | An operation that does not undo the step: the procedure itself is off. |  |
+| `divided-other-order` | Divided in the other order | computational | The right operation (divide) with the two numbers the other way round; computational keeps the credit an unnamed slip got. Teacher to confirm (it could be conceptual, like `inverse-operation`). | please confirm |
 | `sign-slip` | Lost or changed a negative sign | computational | A negative sign lost or changed. |  |
 | `arithmetic` | Arithmetic slip | computational | A number worked out with a slip. |  |
 | `combine-unlike` | Combined unlike terms | conceptual | Unlike terms put together: the rule for like terms is not being used. |  |

@@ -159,7 +159,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 
 - `add-across-fractions`: 10
 - `add-vs-multiply`: 51
-- `arithmetic`: 156
+- `arithmetic`: 151
 - `association-sign`: 13
 - `boundary-dashed-solid`: 7
 - `center-only`: 4
@@ -203,7 +203,7 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `negative-square`: 13
 - `non-viable-answer`: 11
 - `one-side-only`: 8
-- `order-of-operations`: 20
+- `order-of-operations`: 25
 - `other`: 51
 - `population-sd`: 6
 - `quartile-include-median`: 10

@@ -90,6 +90,20 @@
       "text": "Solve 5x + 3 = 38"
     }
   ],
+  "divided-other-order": [
+    {
+      "level": 1,
+      "text": "Solve 4x = 36"
+    },
+    {
+      "level": 2,
+      "text": "Solve 9x = 3"
+    },
+    {
+      "level": 3,
+      "text": "Solve 6x + 5 = 8"
+    }
+  ],
   "sign-slip": [
     {
       "level": 1,
