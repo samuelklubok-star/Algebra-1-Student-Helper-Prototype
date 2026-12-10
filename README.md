@@ -526,6 +526,12 @@ shown only on the end screen. Nothing is timed.
 (`docs/readability.md`), and `npm test` keeps each longer text at grade 8 or below and each kind of text at about
 grade 6 on average (rule 5). Today every kind averages grade 3 or below.
 
+**Projector view.** With the teacher view on, a "Find the mistake" round has a "Show on a projector" button: the
+round alone, in big text, for a class to read and talk through together. Escape or "Leave projector view" ends it.
+
+**The first hint on its own** is a switch that stays off (`hints.autoFirst` in `src/steps-config.js`): the first
+hint waits behind "I'd like a hint", so the student tries first.
+
 **The teacher view (shows answers)** is offered only with the teacher's link: open the student page with `?teacher=1`
 added to its address (`/?teacher=1`, or `&teacher=1` after another setting, as in `/?lang=es&teacher=1`), and the
 switch appears in "For teachers" at the bottom of the page. Without it the switch is not in the page and the teacher

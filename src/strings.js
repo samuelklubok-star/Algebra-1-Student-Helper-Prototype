@@ -1095,6 +1095,8 @@
     'find-none-left': 'There is no other problem like this one yet. Pick any problem to keep going.',
     'find-spotted-count': 'Spotted it: {n}',
     'find-stop-btn': 'Stop for now',
+    'find-proj-on': 'Show on a projector',
+    'find-proj-off': 'Leave projector view',
     'find-back-btn': 'Back to the list',
     // proposal 4.14 (December 2026): the way on from "Solve one problem first", and plainer words for some choices of
     // "What happened on line n?" (find-ch- + the mistake id; a mistake not listed shows its catalog label). The page
@@ -1922,7 +1924,7 @@
     'branch-linear-equations': 'Ecuaciones y desigualdades', 'branch-systems': 'Sistemas', 'branch-functions': 'Funciones',
     'branch-linear-functions': 'Rectas y gráficas', 'branch-exponential': 'Crecimiento y decaimiento', 'branch-sequences': 'Patrones y sucesiones',
     'branch-quadratics': 'Cuadráticas', 'branch-statistics': 'Datos y estadística',
-    'custom-placeholder': 'Como: Resuelve 3x − 7 = 11', 'custom-use': 'Usar este problema',
+    'custom-placeholder': 'Resuelve 3x − 7 = 11', 'custom-use': 'Usar este problema',
     'custom-note': 'Empieza con Resuelve, Simplifica o Factoriza. Una variable, como x, o un sistema como: Resuelve el sistema: y = 2x + 1, x + y = 7.',
     'story-verb': 'Historia', 'type-own': 'Escribe tu propio problema arriba.',
     'sample-a': 'Trabajo de muestra.', 'sample-b': ' Tiene un error a propósito para que veas cómo funciona el revisor. Presiona Borrar en Más para empezar el tuyo.',
@@ -2727,6 +2729,8 @@
     'find-none-left': 'Todavía no hay otro problema como este. Elige cualquier problema para seguir.',
     'find-spotted-count': 'Lo encontraste: {n}',
     'find-stop-btn': 'Parar por ahora',
+    'find-proj-on': 'Mostrar en un proyector',
+    'find-proj-off': 'Salir de la vista de proyector',
     'find-back-btn': 'Volver a la lista',
     'find-pick-btn': 'Elige un problema',
     'find-ch-distribute-negative': 'No cambió todos los signos al multiplicar el paréntesis por un menos',

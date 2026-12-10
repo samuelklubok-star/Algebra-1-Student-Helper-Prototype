@@ -12860,6 +12860,78 @@ async function feel13Checks(browser) {
 // The adult brief (build step 7, src/brief.js): in the teacher view only, under a flagged line: what happened, where to
 // look (the student's own text), one question to ask, the move and that move with other numbers. Nothing in it is the
 // answer or the corrected line; finished work, or the teacher view off, shows none; the page's words stay as they were.
+// build step 10, small items: the first hint on its own (a switch that stays off) and the projector view of "Find the mistake"
+async function smallChecks(browser) {
+  const PDATA = require('../src/problems.js'), STR = require('../src/strings.js');
+  const LIN1 = PDATA.problems.find((p) => p.id === 'lin-1');
+  const PROB = 'Solve 2(x + 3) = 14', SLIP = '2x + 3 = 14';
+  const hintShown = (page) => page.evaluate(() => !!document.querySelector('[data-fk="hint-1"]'));
+  // ---- A. the first hint on its own: off by default, on only when the switch is flipped
+  for (const on of [false, true]) {
+    const { page, ctx, errors } = await newPage(browser, {});
+    ok('small: hints.autoFirst is false in the page as built', (await page.evaluate(() => window.StepCheckStepsConfig.hints.autoFirst)) === false);
+    if (on) await page.evaluate(() => { window.StepCheckStepsConfig.hints.autoFirst = true; });
+    await customProblem(page, PROB);
+    await page.fill('#line-0', SLIP);
+    await page.click('#btn-check');
+    await page.waitForSelector('.row.is-wrong');
+    if (on) {
+      await page.waitForSelector('[data-fk="hint-1"]');
+      const v = await page.evaluate(() => ({ fb: document.getElementById('feedback-body').textContent, ask: !!document.querySelector('[data-fk="pm-hint"], [data-fk="look-hint"]'), active: document.activeElement && document.activeElement.id }));
+      ok('small: with autoFirst on, Check shows hint 1 at once, with no "I\'d like a hint" left and the focus where it was', v.fb.includes('Hint 1') && !v.ask && v.active === 'btn-check', JSON.stringify(v));
+      await page.click('#btn-check');
+      await page.waitForSelector('.row.is-wrong');
+      ok('small: the same line checked again adds no hint', (await page.$$('[data-fk="hint-2"]')).length === 0);
+    } else {
+      ok('small: off (the default), hint 1 waits behind "I\'d like a hint"', !(await hintShown(page)) && (await page.$$('[data-fk="pm-hint"], [data-fk="look-hint"]')).length === 1);
+    }
+    ok('small (autoFirst ' + on + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- B. projector view of "Find the mistake"
+  for (const c of [{ lang: 'en', query: '' }, { lang: 'es', query: '?lang=es' }]) {
+    const { page, ctx, errors } = await newPage(browser, { query: c.query });
+    const S = STR[c.lang];
+    await page.click('#tab-linear'); await moreClick(page, '#btn-clear');
+    for (let i = 0; i < LIN1.solution.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, LIN1.solution[i]); }
+    await page.click('#btn-check');
+    await page.waitForFunction(() => !document.querySelector('.row.is-wrong'));
+    await page.click('#tab-find');
+    await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+    await page.click('.find-skill[data-skill="lin-distribute"]');
+    await page.waitForSelector('#find[data-phase="spot"]');
+    ok('small (' + c.lang + '): no projector button while the teacher view is off', (await page.$$('#find-proj')).length === 0);
+    await teacherSwitch(page, '#teacher-toggle', true);
+    await page.waitForSelector('#find-proj');
+    ok('small (' + c.lang + '): the teacher view adds "' + S['find-proj-on'] + '", not pressed', (await text(page, '#find-proj')) === S['find-proj-on'] && (await page.getAttribute('#find-proj', 'aria-pressed')) === 'false');
+    const fs0 = await page.$eval('#find', (e) => parseFloat(getComputedStyle(e).fontSize));
+    await page.focus('#find-proj');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.documentElement.classList.contains('is-projector'));
+    const v = await page.evaluate(() => {
+      const vis = (sel) => { const e = document.querySelector(sel); return !!e && e.checkVisibility(); };
+      return { masthead: vis('.masthead'), tabs: vis('#view-tabs'), foot: vis('.foot'), teacher: vis('#teacher'), topics: vis('#topic-tabs'), lines: vis('#find-lines'),
+        fs: parseFloat(getComputedStyle(document.getElementById('find')).fontSize), active: document.activeElement && document.activeElement.id, pressed: document.getElementById('find-proj').getAttribute('aria-pressed'),
+        label: document.getElementById('find-proj').textContent, pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+    });
+    ok('small (' + c.lang + '): projector view shows the round alone (no header, tabs, footer or teacher panel), in bigger text, the focus on the button', !v.masthead && !v.tabs && !v.foot && !v.teacher && !v.topics && v.lines && v.fs > fs0 * 1.4 && v.active === 'find-proj' && v.pressed === 'true' && v.label === S['find-proj-off'] && v.pageW <= v.winW, JSON.stringify(v) + ' ' + fs0);
+    await page.click('#find-line-1');
+    await page.waitForFunction(() => document.getElementById('find').getAttribute('data-phase') !== 'spot' || document.getElementById('find-msg'));
+    ok('small (' + c.lang + '): a tap on a line works and the view stays', await page.evaluate(() => document.documentElement.classList.contains('is-projector')));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.documentElement.classList.contains('is-projector'));
+    ok('small (' + c.lang + '): Escape leaves projector view', (await page.getAttribute('#find-proj', 'aria-pressed')) === 'false');
+    await page.click('#find-proj');
+    await page.waitForFunction(() => document.documentElement.classList.contains('is-projector'));
+    await page.click('#find-stop');
+    await page.waitForSelector('#find[data-phase="list"]');
+    ok('small (' + c.lang + '): stopping the round ends projector view', !(await page.evaluate(() => document.documentElement.classList.contains('is-projector'))));
+    ok('small (' + c.lang + '): nothing stored but the teacher toggle', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+    ok('small (' + c.lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 async function briefChecks(browser) {
   const B = require('../src/brief.js'), Sx = require('../src/engine.js');
   const D = require('../src/problems.js');
@@ -16575,6 +16647,7 @@ let browser;
   if (process.env.E2E_ONLY === 'links') { await linksChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print') { await printChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'small') { await smallChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'regents-day') { await regentsDayChecks(browser); await finish(); return; }
   // E2E_ONLY=answer-only: build step 2, "answer only" on the card and the line after answers tried with no work
   if (process.env.E2E_ONLY === 'answer-only') { await answerOnlyChecks(browser); await finish(); return; }
@@ -22849,6 +22922,7 @@ let browser;
   await printChecks(browser);
   await briefChecks(browser);
   await regentsDayChecks(browser);
+  await smallChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);

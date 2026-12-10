@@ -581,6 +581,15 @@ this one describes the layout at more length, file by file. If they disagree, th
   more to grade `LIMITS.maxGrade` (8) and each kind's word-weighted average to `LIMITS.meanGrade` (6), in both
   languages, and fails while `docs/readability.md` is out of date (`node scripts/readability.js --md`). A new text over
   the limit is rewritten (shorter sentences, everyday words), never listed as an exception.
+- Small items (build step 10). The first hint on its own: `hints.autoFirst` in `src/steps-config.js` (false, the
+  default, and it stays off; true shows hint 1 on the student's own Check that opens the coach box on a new slip, as
+  help not asked for: `autoFirstHint(opts)` in `src/app.js`; never in the practice path or where `ssHides('hint')`).
+  Projector view of "Find the mistake": with the teacher view on, a round shows `#find-proj` ("Show on a projector" /
+  "Leave projector view", `aria-pressed`, `find-proj-` keys); on, `html.is-projector` (`fmProjectorApply`) hides the
+  header, tabs, session box, footer and teacher panel and sets the round in big text (`src/style.css`). `FMS.projector`
+  is memory only; Escape, the button, the teacher view turned off or leaving the topic ends it (`renderTopicBody` takes
+  the class off first). The Spanish "My own problem" placeholder lost its "Como:" so it fits 320 px. Tested by
+  `test/e2e.js` (`E2E_ONLY=small`).
 - Teacher links (build step 5): `src/links.js` (UMD `window.StepCheckLinks`, plain ES5, after `src/session.js`) reads
   `?skill=<id>` (up to `links.maxSkills` skills), `?standard=<code>` (`A.REI.3`, `AI-A.REI.3`, `a-rei.3`: `standardKey`)
   or `?set=<id>,<id>` (in that order, up to `links.maxSet`) from the address (`parse`; set, then skill, then standard)
@@ -1292,7 +1301,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # explorer, find, gloss, handoff, own, quick, regents, review, school, links, print, brief, regents-day, session, size, speak, used,
+                     # explorer, find, gloss, handoff, own, quick, regents, review, school, links, print, brief, regents-day, small, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
