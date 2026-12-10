@@ -433,7 +433,13 @@
       if (shaped.length) {
         var sAt = -1, sBest = 99, sFresh = shaped.some(function (ex) { return !seenHas(opts.seen, ex); });
         items.forEach(function (ex, j) { if (shaped.indexOf(ex) < 0) return; var d = Math.abs(levelIndex(ex.level) - want); if (d < sBest && !(sFresh && seenHas(opts.seen, ex))) { sBest = d; sAt = j; } });
-        if (sAt >= 0) return { skill: list[i], items: items, at: sAt };
+        // (review) the other example of the chosen one's level leaves the list, so "Show an easier one" / "Show a harder
+        // one" always step to another level, as their words say
+        if (sAt >= 0) {
+          var chosen = items[sAt], lv = levelIndex(chosen.level);
+          var kept = items.filter(function (ex) { return ex === chosen || levelIndex(ex.level) !== lv; });
+          return { skill: list[i], items: kept, at: kept.indexOf(chosen) };
+        }
       }
       // the level asked for, or the nearest; an example already seen this visit only when every one of them was
       items.forEach(function (ex, j) { var d = Math.abs(levelIndex(ex.level) - want); if (d < best && !(fresh && seenHas(opts.seen, ex))) { best = d; at = j; } });

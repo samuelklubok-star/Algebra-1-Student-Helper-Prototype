@@ -562,6 +562,9 @@ Object.keys(T.en).filter((k) => /^exm-/.test(k)).forEach((k) => {
     const flipped = Object.assign({}, P, { answerText: 'x = 999' });
     const pk2 = X.pick(p.skills, flipped, { level: 'typical', shape, leak });
     ok(pk2 && pk && pk2.items[pk2.at].problem === pk.items[pk.at].problem, `K07: the shape choice on ${id} does not read the answer`);
+    // (review) "Show an easier one" / "Show a harder one" step to another level: no two items of one level
+    const lv = pk ? pk.items.map((ex) => ex.level) : [];
+    ok(pk && new Set(lv).size === lv.length, `K07: the shape pick on ${id} keeps one example per level (${lv.join(', ')})`);
   });
   ['en', 'es'].forEach((lg) => {
     const p = D.problems.find((x) => x.id === 'word-3');
