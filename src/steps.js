@@ -630,7 +630,9 @@
   // hasExample(pl): false when example() gives none for this plan whatever the numbers (the page then says so at level 3
   // and 4 instead of promising one: review 2-16)
   function hasExample(pl) {
-    return !(!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph' ||
+    // a classify move (a statement such as 12 = 3 or 0x = −9 to name as no solution or every number) has no example
+    // with other numbers yet: K07 holds that one for the owner (O11), so level 3 says so instead of promising one
+    return !(!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.move === 'classify' || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph' ||
       (pl.kind === 'data' && pl.move !== 'compute-statistic'));
   }
   function example(pl, P, seed, opts) {

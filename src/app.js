@@ -1865,7 +1865,7 @@
   // level 3's picture. A picture already drawn for this problem (the coach box's, an earlier "What's next?") gives way to
   // the skill's other picture when one draws (proposal 3.1: never the same help twice); else it is drawn again. The
   // choice is kept on the panel (N.pic3), so a redraw shows the same picture.
-  function nextPicture(box, vis, N) {
+  function nextPicture(box, vis, N, pl) {
     var got = null, alts = nextPictureAlts(vis), i;
     if (N && N.pic3 && N.pic3 !== vis.model && N.pic3 !== vis.fallback) {
       for (i = 0; i < alts.length && !got; i++) if (alts[i].model === N.pic3) got = nextPictureOf(box, alts[i], true);
@@ -1880,7 +1880,8 @@
         }
       }
     }
-    if (!got) { box.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') })); return; }
+    // no picture drew (refused): as with no picture at all, never promise an example the move has none of (K03 review)
+    if (!got) { box.appendChild(h('p', { class: 'field-note', text: t(pl && NX.hasExample && !NX.hasExample(pl) ? 'nx-l3-none-end' : 'nx-l3-none') })); return; }
     if (N && !N.pic3) N.pic3 = got.model;
     picSeenNote(got.model, 'next');
     box.appendChild(h('div', { class: 'next-pic', 'data-pic': got.model }, got.node));
@@ -2178,7 +2179,7 @@
       body.appendChild(box);   // in the page first, so the picture is laid out for the width it gets
       var vis = NX.visual(pl);
       // no picture: the next press shows an example, or, when this move has none (a graph problem), try it on the work
-      if (vis) nextPicture(l3, vis, N); else l3.appendChild(h('p', { class: 'field-note', text: t(NX.hasExample && !NX.hasExample(pl) ? 'nx-l3-none-end' : 'nx-l3-none') }));
+      if (vis) nextPicture(l3, vis, N, pl); else l3.appendChild(h('p', { class: 'field-note', text: t(NX.hasExample && !NX.hasExample(pl) ? 'nx-l3-none-end' : 'nx-l3-none') }));
     }
     // level 4: the example
     if (N.level >= 4) {
@@ -3118,7 +3119,9 @@
     var last = r.lastOkIndex >= 0 ? r.lines[r.lastOkIndex] : null;
     if (!last) return null;
     var raw = String(last.raw || '').trim(), none = a === 'no solution';
-    if (raw && !/[a-z]/i.test(S.normalize(raw))) return t(none ? 'done-none-line' : 'done-all-line', { line: raw });
+    // the line is quoted only when it is a statement (a relation sign and no letter: 12 = 3); a symbol such as ∅ or ℝ, or
+    // words, get the words alone (K04 review)
+    if (raw && /[=<>≤≥≠]/.test(raw) && !/[a-z]/i.test(S.normalize(raw))) return t(none ? 'done-none-line' : 'done-all-line', { line: raw });
     return t(none ? 'done-none-words' : 'done-all-words');
   }
   // K04: the same flagged line checked again, unchanged, with lines under it added or changed since that check
@@ -3137,7 +3140,13 @@
     var k = r.firstWrong, line = r.lines[k], L = state.look, why = whyText(r, k);
     // K04: lines written under a flagged line that did not change: the body says to change that line itself (in place of
     // the reason said again, so the block stays at two sentences)
-    if (state.underFlag && state.result === r && line.reason !== 'interpret') return verdict('wrong', L && L.key === problemKey() && L.lineIndex === k && lookNamed(L) ? t('look-t', { n: k + 1 }) : t('wrong-t', { n: k + 1 }), t('look-under', { n: k + 1 }), k);
+    // (review: a named slip keeps its name, the only place it shows: "This looks like a slip with …" then the short form)
+    if (state.underFlag && state.result === r && line.reason !== 'interpret') {
+      var named0 = L && L.key === problemKey() && L.lineIndex === k && lookNamed(L);
+      var mid0 = named0 ? (L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other') : 'other';
+      return verdict('wrong', named0 ? t('look-t', { n: k + 1 }) : t('wrong-t', { n: k + 1 }),
+        mid0 !== 'other' ? t('look-named', { what: t('mt-' + mid0) }) + ' ' + t('look-under-named', { n: k + 1 }) : t('look-under', { n: k + 1 }), k);
+    }
     if (L && L.key === problemKey() && L.lineIndex === k && lookNamed(L)) {
       // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
       var mid = L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other';

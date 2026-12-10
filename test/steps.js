@@ -192,6 +192,16 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   const P = S.analyzeProblem('The graph shows the line through (1, 3) and (4, 9). What is its slope?'), pl = ST.plan(P, null, {});
   ok(ST.hasExample && !ST.hasExample(pl) && ST.example(pl, P, 1) === null && ST.hasExample(ST.plan(S.analyzeProblem('Solve 2x + 3 = 11'), null, {})), 'review 2-16: hasExample says when level 4 has no example (a graph problem) and when it has one');
 }
+// Simplify review (K03 after review): a classify move (0x = −9, 12 = 3, 2 = 2) has no example yet, so What's next?
+// level 3 never promises one ("The next press shows an example.") that level 4 then cannot show
+{
+  const P = S.analyzeProblem('Solve 4(x + 3) - x = 3x + 3'), P2 = S.analyzeProblem('Solve 2(x + 1) = 2x + 2');
+  [[P, '0x = -9'], [P, '12 = 3'], [P2, '2 = 2']].forEach(([Q, from]) => {
+    const pl = ST.plan(Q, from, {});
+    ok(pl.ok && pl.move === 'classify' && !ST.hasExample(pl) && ST.example(pl, Q, 1) === null, `K03 review: no example promised for the classify move at ${from} (${pl.move} ${pl.desc || ''})`);
+  });
+  ok(ST.hasExample(ST.plan(P, '3x + 12 = 3x + 3', {})), 'K03 review: a move with an example still has one (3x + 12 = 3x + 3)');
+}
 // the Evaluate menu: substituting, then the arithmetic that follows
 {
   const P = S.analyzeProblem('Evaluate 3x + 2 for x = 4'), m = ST.menu(ST.plan(P, null, {}), 7, 4);
