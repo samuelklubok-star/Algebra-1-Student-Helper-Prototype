@@ -2,7 +2,8 @@
 
 December 9, 2026 (2026-12-09). Revised the same day after three red-team reviews (section 9).
 
-Research report and proposed roadmap. Nothing here is built yet. The owner decides.
+Research report and proposed roadmap. Nothing here is built yet, except part of roadmap step 2: since December 9 the
+Teacher view needs the teacher's link (`?teacher=1`) or a teacher word (section 4.7). The owner decides.
 
 ---
 
@@ -26,7 +27,8 @@ away, and hands the adult a short card of what happened.
   2. "Check the lines I wrote": every line, the first one to look at again, nothing taken away.
 - **Use will be adult-driven.** Struggling students seldom reach for help on their own [P, 23; P vendor, 131].
 - **It is not ready for real students yet.** The false-flag rate on real work is unmeasured, the Spanish is unreviewed,
-  the Teacher view puts answers one click away, and a bare answer counts as a clean solve (repo, section 4.7).
+  the Teacher view (it shows answers) is behind a teacher link or word that is not a password, and a bare answer counts
+  as a clean solve (repo, section 4.7).
 
 It sits next to the paper, JMAP and eMATHinstruction many NY classrooms use [U]. It is not a better DeltaMath. It does
 not roster, assign, grade or report on 30 students; a class view waits until a pilot shows a teacher wants it.
@@ -37,7 +39,10 @@ not roster, assign, grade or report on 30 students; a class view waits until a p
    before building more. Then a teacher-written set of 300 or more lines with a published false-flag rate, a review of
    the Spanish by a bilingual math teacher, and one run of the screen-reader checklist.
 2. **Make it safe in front of a class.** A school mode with the AI coach, the photo reader and the Teacher view (which
-   shows answers) off the student page. A solve with no work shows as "answer only", never "alone".
+   shows answers) off the student page. Part is done: since December 9 the Teacher view shows only with `?teacher=1`
+   or a teacher word, which keeps students from finding it by accident but is not a lock (repo). Left: the coach and
+   the photo reader off, and no way to the Teacher view on a school's student page. A solve with no work shows as
+   "answer only", never "alone".
 3. **Make it allowed, with the district holding the file.** A privacy packet whose first ask is that the district hosts
    the single file itself, with a "who says yes" table, the web-filter allowlist request, and the questions a principal
    and a privacy officer will ask.
@@ -73,7 +78,9 @@ marks mean:
   search quoted it.
 - **[S]**: a secondary source, a source named but not opened, or a fact recorded in this repo and not checked again.
 - **[U]**: not confirmed, or our own inference.
-- **(repo)**: read or run in this checkout (commit a58d967).
+- **(repo)**: read or run in this checkout (commit a58d967). On 2026-12-10 the repo facts were checked again at commit
+  e4fff63, after the owner's changes of December 9 (the Teacher view's link and word, examples counted as help, "Save my
+  progress", the check-up's start, plots that wait). The facts that changed are updated.
 
 A number in brackets points to section 11. Two of the five research tracks (teachers and students) had no searches left,
 so they lean on [S] and [U]. After the red team, sections 1 to 8 carry 235 marks of P, 50 of S and 111 of U (before:
@@ -486,12 +493,16 @@ This is not legal advice. **LAWYER** marks the points the privacy track says nee
 
 ### 4.7 What the repo shows about readiness
 
-The skeptic red team checked these in the repo; they were checked again on 2026-12-09.
+The skeptic red team checked these in the repo; they were checked again on 2026-12-09, and at commit e4fff63 on 2026-12-10.
 
-- **Answers are one click away.** The footer's "For teachers" box holds a switch labeled "Teacher view (shows answers)",
-  folded but not locked (repo, `src/shell.html` line 202). It is the one thing kept in `localStorage`, so on a shared
-  Chromebook it stays on for the next student (repo, `src/app.js` near 11266). The view shows the answer to the current
-  problem (repo, `renderTeacher` near 3198).
+- **Answers sit behind a teacher link or word, not a lock.** Since the owner's decision of December 9, the switch
+  "Teacher view (shows answers)" is in the page only with `?teacher=1` in the address, or after the teacher word is typed
+  in a box under "For teachers" (repo, `src/shell.html` line 204, `teacherInit` in `src/app.js` near 11317,
+  `teachers.word` in `src/look-config.js`). Without one of them a toggle left on in `localStorage` is not read, so on a
+  shared Chromebook it no longer stays on for the next student (repo, `src/app.js` near 11308). What is left: the word
+  is in the page's code and in `README.md`, the live Artifact shows its box to anyone (repo, `docs/handoff.md`), and the
+  repo says the link and the word are "not a password" (repo, `README.md`). Once on, the view still shows the answer to
+  the current problem (repo, `renderTeacher` near 3207).
 - **A bare answer counts as finished work.** `StepCheck.check('Solve 2x + 3 = 11', ['x = 4'])` returns ok and
   "complete"; `['x = 3']` flags line 1 (repo, run 2026-12-09). The card then shows a clean solve. Only Regents practice
   tells answer-only work apart (`workLines`, `answerOnly` in `src/tree-config.js`) (repo).
@@ -500,8 +511,8 @@ The skeptic red team checked these in the repo; they were checked again on 2026-
   students see it" (repo).
 - **Other checks wait for a person.** The screen-reader checklist is unrun, and 23 rows of the Regents error-type table
   (`docs/regents-practice.md`) and the skill-map review wait for a teacher (repo).
-- **One owner, a large code base.** `src/` holds 47,010 lines of JavaScript (`app.js` 11,337, `engine.js` 13,055). 656
-  of 749 commits are by an AI agent. `npm test` takes about 15 minutes, and the browser tests about 15 more (repo).
+- **One owner, a large code base.** `src/` holds 47,201 lines of JavaScript (`app.js` 11,415, `engine.js` 13,055). 670
+  of 764 commits are by an AI agent. `npm test` takes about 15 minutes, and the browser tests about 15 more (repo).
 
 ---
 
@@ -527,7 +538,7 @@ ideas the skeptic red team added. The roadmap's order follows dependencies and t
 | N2 | Readiness gate: a teacher-written set, false-flag and can't-read rates, a Spanish review, the screen-reader run | 2: a wrong label harms (repo research doc) [S] | 3: right answers marked wrong drive teachers away [S, 11] | 3 | 2: people | 3 | **13** | Nothing else should reach students before it (section 4.7). |
 | F9 + E5 | District privacy packet, built on the district hosting the file | 1: none direct | 3 | 3 | 3 | 3 | **13** | Unlocks classrooms [P, 80, 90]. If the district hosts, the owner receives nothing [U]. |
 | N3 | "Answer only" on the card | 1: none direct | 3: pain 5 | 3 | 3 | 2 | **12** | Today a copied answer shows as a solve "alone" (repo). |
-| F8a | School mode: coach, photo reader and Teacher view off the student page | 1 | 3: NYC AI rules [P, 92] | 3: protects rule 2 | 3 | 2 | **12** | Answers are one click away today (repo). |
+| F8a | School mode: coach, photo reader and Teacher view off the student page | 1 | 3: NYC AI rules [P, 92] | 3: protects rule 2 | 3 | 2 | **12** | Answers need only `?teacher=1` or a teacher word, and neither is a lock (repo). |
 | F12 | Teacher use guide, logic model, projector routine | 2: use is the bottleneck [P, 131, 132], other populations | 3 | 3 | 3 | 1 | **12** | The dose and Tier 4 [P, 106] in one step, at no cost. |
 | F14 | "Check my work" as the second door | 2: 43% / 40% check with AI [P, 66], but general chatbots | 2 | 2: photos need care | 3 | 3 | **12** | Uses the engine no answer app has. Many niche students write nothing, so the session stays first. |
 | N1 | Ten teacher calls before building | 1 | 3: tests every [U] pain | 3 | 3 | 1 | **11** | No ERMA and no data needed. |
@@ -613,23 +624,34 @@ fill in from their card with no names, tallies the teacher keeps and interviews.
 ### Step 2. School mode: the AI coach, the photo reader and the Teacher view stay off (F8a)
 
 - **For a student:** the engine, built-in hints, pictures and examples work as now. There is no photo button, and one
-  line says the coach is off. There is no "Teacher view (shows answers)" switch. The tutor view stays, without its
-  unlock: it shows no answers, and the adult with a small group needs it.
-- **For a teacher:** a mode they can promise their privacy officer. It meets NYC's 2026–27 AI rule [P, 92], and a shared
-  Chromebook no longer keeps answers on for the next student.
+  line says the coach is off. There is no "Teacher view (shows answers)" switch and no
+  "Teacher word" box, whatever the address says (today a student can reach the switch with either one). The tutor view
+  stays, without its unlock: it shows no answers, and the adult with a small group needs it.
+- **For a teacher:** a mode they can promise their privacy officer. It meets NYC's 2026–27 AI rule [P, 92], and answers stay off
+  even for a student who adds `?teacher=1` or knows the teacher word. (Since December 9 the plain page no longer turns a
+  stored Teacher view on for the next student on a shared Chromebook; only the link or the word does: section 4.7.)
 - **How it is set:** by the host (a server switch or the school build), never by a link a student can edit [U].
+- **Already done (repo, December 9):** the Teacher view's switch is in the page only with `?teacher=1` in the address,
+  or after the teacher word (`teachers.word` in `src/look-config.js`) is typed under "For teachers", for that visit.
+  Without one of them a stored toggle is not read, so the plain page on a shared Chromebook no longer turns answers on
+  for the next student. Neither is a lock: anyone can add `?teacher=1`, and the word is in the page's code and the
+  README. Left for this step: school mode takes away the switch and the word box whatever the address says, and turns
+  off the coach and the photo reader.
 - **Evidence:**
   - NYC bars student-facing generative AI in 3-K to 8 and limits high schools to five approved programs [P, 92].
   - The coach has never been quality-checked (repo).
   - A photo with a child's face is personal information under COPPA, for children under 13 [P, 141].
-  - The Teacher view shows answers and stays on across students (repo, section 4.7).
+  - The Teacher view shows answers. Since December 9 it needs `?teacher=1` or the teacher word, which a student
+    can find; it is hidden, not locked (repo, section 4.7).
 - **How we will know:** a browser check in school mode: no request to `/api/coach`, no Teacher view switch, no answer
   anywhere on the page. In the pilot, the teacher confirms the line on screen.
 - **Depends on:** nothing.
 - **Files:**
   - `src/app.js`: `AI` (near 277), `serverStatus` (near 261), `transcribePrompt` (3661 / 3685), `ownReadPhoto` (near
-    9602), `renderTeacher` (near 3198), the teacher toggle (near 11266), `tree-tutor` (near 10703).
-  - `src/shell.html` (line 202), `server/index.js` (`apiKey`, near 66).
+    9632), `renderTeacher` (near 3207), the teacher switch (`TEACHER_LINK` near 77, `teacherInit` near 11317),
+    `tree-tutor` (near 10739).
+  - `src/shell.html` (lines 204–212: the switch and the teacher word box), `src/look-config.js` (`teachers.word`),
+    `server/index.js` (`apiKey`, near 66).
   - `test/e2e.js`, `test/server.js`, and the screen-reader snapshots in `test/aria/` if they change (re-recorded on
     purpose).
 - **Size:** M.
@@ -709,7 +731,7 @@ fill in from their card with no names, tallies the teacher keeps and interviews.
 - **How we will know:** exit slips (how many homework checks, how many "answer only") and the teacher interview: did
   homework come back with a card?
 - **Depends on:** steps 2 and 3.
-- **Files:** `src/app.js` (`useCustom` near 866, `renderOwnBox` near 9526, `onLinePaste` near 1121, `ownReadPhoto` and
+- **Files:** `src/app.js` (`useCustom` near 866, `renderOwnBox` near 9562, `onLinePaste` near 1121, `ownReadPhoto` and
   the `transcribe` task), new keys in `src/strings.js`, `test/e2e.js`.
 - **Size:** S to M; the photo box is a second PR.
 
@@ -722,7 +744,7 @@ fill in from their card with no names, tallies the teacher keeps and interviews.
   group is the beachhead.
 - **How we will know:** the interview: did it change what the adult said?
 - **Depends on:** step 2 (the tutor view stays in school mode).
-- **Files:** `src/app.js` (`renderTutorMistakes` near 11012, `HO_MOVES` near 6628), `src/steps.js` `plan()`,
+- **Files:** `src/app.js` (`renderTutorMistakes` near 11049, `HO_MOVES` near 6628), `src/steps.js` `plan()`,
   `src/examples.js` `pick()`, the catalog in `src/problems.js`, `data/moves.json`.
 - **Size:** M (1–2 PRs).
 
@@ -763,8 +785,9 @@ fill in from their card with no names, tallies the teacher keeps and interviews.
   them in IEP or AIS notes.
 - **Depends on:** G1, moving the teacher words out of `src/app.js`; step 3.
 - **Files:**
-  - `src/app.js`: `hoCard` (6772), `hoShortList` (6742), the group-sheet line (6806–07), clipboard code (6321, 8710),
-    and `HO_MOVES` / `HO_REASONS` / `HO_FLAGS` (near 6628), which move to `src/tree-config.js`.
+  - `src/app.js`: `hoCard` (6789), `hoShortList` (6759), the group-sheet line (6823–24), the copy helper `saveCodeRow`
+    (6326; since December 9 the save-code box and "Save my progress" share it), and `HO_MOVES` / `HO_REASONS` /
+    `HO_FLAGS` (near 6645), which move to `src/tree-config.js`.
   - `src/progress.js` (`handoff()` 425, `shortCard` 511).
   - A print block in `src/style.css` that uses only tokens (`test/tokens.js`).
   - `test/e2e.js` (handoff).
@@ -802,7 +825,7 @@ fill in from their card with no names, tallies the teacher keeps and interviews.
 - **Depends on:** a teacher checking the NY-code map, because JMAP's codes and the NY codes need a hand-made match [U].
 - **Files:**
   - `src/tree-explorer.js` (`parseHash`, near 668).
-  - `src/app.js`: `startLang()` (67), `initClasses()` (507–513), `treeHash` / `tree.start` (near 10656–10724),
+  - `src/app.js`: `startLang()` (67), `initClasses()` (507–513), `treeHash` / `tree.start` (near 10692–10760),
     `bankTopic()` (595), `ssTarget()` (8125).
   - `src/session.js` (`target()`), `data/nys-algebra1-standards.json`, new `as-` keys.
 - **Size:** M. The teacher's link builder is a later PR.
@@ -1016,7 +1039,7 @@ rewriting rule 4, and this report does not recommend that now.
 single file outlives the owner, and a fiscal sponsor. Apply to NewSchools' 2027 math call first [P, 117]. Look for NSF
 STEM K-12 through a university partner [P, 115; U]. The Tools Competition's current cycle is closed to the owner
 [P, 116], and Overdeck funds birth to grade 8 only [P, 190]. Pay pilot stipends from the first grant; until then the
-pilot measures only classwork. An open license alone won't make a fork likely, given one owner and 47,010 lines of code
+pilot measures only classwork. An open license alone won't make a fork likely, given one owner and 47,201 lines of code
 (repo); a named backup maintainer matters more (decision 5).
 
 ### Decision 3. New York only, or other states' Algebra 1 exams
@@ -1070,7 +1093,7 @@ before any new language.
 | The auto-opened hint (roadmap step 12) | Off by default; on by default | It reverses a deliberate choice, on evidence from AI chat in middle schools [P, 23]. | Off by default; try it in the pilot |
 | The 8-skill gate on Regents practice (`regents.minDone`, a config, not a rule) | Keep; open for students who say they are retaking; a short mixed set first | Retake teachers meet a "wrong door" today [U, track 2]. Opening early shows credit before the skills. The gate is planned to go [P, 119]. | Keep for now; open for retakers only while the Regents gates their graduation, after the pilot asks retake teachers |
 | The AI coach | Keep optional; off in school mode; retire | Never quality-checked; a real run of `scripts/coach-eval.js` needs a paid key (repo). NYC limits it [P, 92]. Coverage under the AI-companion law is open (LAWYER). | Off in school mode (step 2). Run the quality check before any school turns it on. |
-| A maintenance rule in CLAUDE.md | None; "each new step hides or removes something in school mode"; school mode as the session, the checker, hints and the card only | One owner, 47,010 lines of JavaScript, 656 of 749 commits by an AI agent (repo). A dozen modes for a struggling student to find a way through. | Adopt it, name a backup maintainer, and put an incident plan in the packet |
+| A maintenance rule in CLAUDE.md | None; "each new step hides or removes something in school mode"; school mode as the session, the checker, hints and the card only | One owner, 47,201 lines of JavaScript, 670 of 764 commits by an AI agent (repo). A dozen modes for a struggling student to find a way through. | Adopt it, name a backup maintainer, and put an incident plan in the packet |
 | Rule 4, the receipt | Confirm the receipt fits as written; or reword rule 4 to name it | See decision 1 (b): the skeptic red team found it needs rewording | Reword only if (b) is chosen and a lawyer agrees |
 | Rule 4, seats or accounts | See decision 1 (c), (d) | See decision 1 | Not now |
 | A legal entity or fiscal sponsor | None; a fiscal sponsor; a nonprofit; a company | Likely needed to sign an NDPA, take most grants or hold insurance [U]; IES SBIR needs a for-profit [P, 114] | A fiscal sponsor first |
@@ -1106,7 +1129,9 @@ funding) and a skeptic. Each change is one line.
 
 - Step 0, ten teacher calls, comes first (skeptic 4.4).
 - Step 1, a readiness gate with a false-flag rate, a Spanish review and the screen-reader run (skeptic 4.5).
-- School mode now also takes the Teacher view off the student page (skeptic 3.1).
+- School mode now also takes the Teacher view off the student page (skeptic 3.1). Since then the owner has made its
+  switch show only with `?teacher=1` or a teacher word typed under "For teachers" (a stored toggle is not read
+  without one). The word is in the page's code, so school mode still takes the switch out (repo).
 - Step 3, "answer only" on the card, is new (skeptic 1.5).
 - The packet's first ask is that the district hosts the file; it adds the who-says-yes table, the allowlist request, the
   principal's and privacy officer's questions and an incident plan (skeptic 2.2, 1.4, 5.5, 4.3).
@@ -1388,7 +1413,9 @@ that it is true.
 137. This repository at commit a58d967, including `docs/ALGEBRA1_RESEARCH_AND_RECOMMENDATIONS.md`, `docs/page-size.md`,
      `docs/handoff.md`, `test/size-budget.json`, `test/real/`, `src/shell.html`, `src/app.js`, `src/engine.js`,
      `server/classes.js` and `src/tree-config.js`. Inventory facts and file locations; the red team re-ran one engine
-     check and counted lines and commits the same day. (repo). Read 2026-12-09.
+     check and counted lines and commits the same day. Facts that changed were checked again at commit e4fff63 (the
+     owner's decisions on the December 2026 feel review), with `src/look-config.js`, `README.md`,
+     `docs/for-teachers.md` and `docs/privacy/privacy-review.md`. (repo). Read 2026-12-09; checked again 2026-12-10.
 138. Aleven et al. (2006) and Kai et al. (2018), as cited in `docs/ALGEBRA1_RESEARCH_AND_RECOMMENDATIONS.md` (line 145).
      No link in the notes. Hint abuse: 36% of actions in one tutor, or 14% with rapid repeats collapsed (Aleven et al.
      2006 alone); Kai et al. (2018) is about wheel-spinning. [S]. Checked 2026-12-09, not opened.
