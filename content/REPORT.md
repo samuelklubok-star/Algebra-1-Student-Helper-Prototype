@@ -574,10 +574,10 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - En {n}, alinea x con x e y con y. Alinea también números con números, y luego suma o resta.
 - `exponent-rules` (Exponent rule error):
   - Write out every x, like x · x · x. How many x’s do you end up with?
-  - In {n}, write out the x’s. Count them all to multiply; cross out pairs that cancel to divide.
+  - In {n}, write out the x’s. Count every x to multiply; cross out pairs that cancel to divide.
   - undefined
   - Si escribes cada x, como x · x · x, ¿cuántas x te quedan?
-  - En {n}, escribe todas las x. Al multiplicar, cuéntalas todas; al dividir, tacha las que se cancelan.
+  - En {n}, escribe todas las x. Para multiplicar, cuenta cada x; para dividir, tacha pares que se cancelan.
 - `extra-solution` (Added a value that doesn’t work):
   - Does every value you found make the original problem true?
   - Put each value from {n} into the problem. Which ones make it true?
