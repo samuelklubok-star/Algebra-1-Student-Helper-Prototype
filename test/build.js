@@ -86,7 +86,25 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     shell.indexOf('/*@@BOOT@@*/') < shell.indexOf(mathTag) && shell.indexOf(mathTag) < shell.indexOf('/*@@ENGINE@@*/'), 'shell: the start script first, then math.js, then the modules, the page logic last, then the start', slots);
   const EXPECT_ORDER = ['engine.js', 'problems.js', 'strings.js', 'skills (built from the skill map)', 'tree-config.js', 'progress.js', 'diagnostic.js', 'unlock.js', 'savecode.js', 'game.js', 'tree-explorer-config.js',
     'tree-explorer.js', 'steps-config.js', 'steps.js', 'session.js', 'speak.js', 'glossary.js', 'pictures-config.js', 'pictures.js', 'visuals.js', 'examples.js', 'explore.js', 'fading.js', 'clicked.js', 'which.js',
-    'find.js', 'review.js', 'regents.js', 'look-config.js', 'look-icons.js', 'look-art.js', 'sound.js', 'app.js'];
+    'find.js', 'review.js', 'regents.js', 'link.js', 'look-config.js', 'look-icons.js', 'look-art.js', 'sound.js', 'app.js'];
+  // Classroom-ready version 1 (K10, K24, K25): the teacher page holds no teacher word, no copy of src/problems.js (its
+  // stories' hidden equations, the meaning questions' keys, the worked solutions) and no markup; it names every problem
+  {
+    const tp = fs.readFileSync(path.join(__dirname, '..', 'dist', 'teacher.html'), 'utf8');
+    const word = String((require('../src/look-config.js').teachers || {}).word || '');
+    ok(!word || tp.toLowerCase().indexOf(word.toLowerCase()) < 0, 'dist/teacher.html: the teacher word is printed nowhere');
+    ok(tp.indexOf('StepCheckTeacherData') >= 0 && !/root\.StepCheckData\s*=/.test(tp) && !/\bsolution\s*:/.test(tp), 'dist/teacher.html: its own names and answers, no copy of src/problems.js');
+    const blob = (tp.match(/root\.StepCheckTeacherData = (\{[\s\S]*?\});\s*\}\(/) || [])[1];
+    const TDj = blob ? JSON.parse(blob) : null;
+    const Dp = require('../src/problems.js');
+    ok(TDj && Object.keys(TDj.problems).length === Dp.problems.length, 'dist/teacher.html: a name for every problem');
+    ok(TDj && !/\[\s*(key|tag|skill|es)\b/.test(JSON.stringify(TDj.problems)), 'dist/teacher.html: no markup in any name');
+    const stories = Dp.problems.filter((p) => p.story && p.target);
+    ok(TDj && stories.every((p) => TDj.problems[p.id][0].indexOf(p.target) < 0), 'dist/teacher.html: no story is named by its hidden equation (' + stories.length + ' stories)');
+    global.math = global.math || require('mathjs');
+    const S2 = require('../src/engine.js');
+    ok(TDj && Dp.problems.every((p) => { const P = S2.analyzeProblem(p.target || p.text); return !P.ok || TDj.answers[p.id] === String(P.answerText); }), 'dist/teacher.html: every answer is the engine\'s own answerText');
+  }
   for (const f of ['dist/standalone.html', 'dist/algebra-step-checker.html']) {
     if (!ok(fs.existsSync(path.join(ROOT, f)), f + ' is built (run npm run build first)')) continue;
     const html = read(f);

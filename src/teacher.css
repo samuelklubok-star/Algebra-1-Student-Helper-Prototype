@@ -78,3 +78,19 @@
   /* the share is the two counts divided, so on a phone the counts carry it */
   .t-share-col { display: none; }
 }
+
+/* Classroom-ready version 1 (K24, K25, K26) */
+.t-box { border: 1px solid var(--rule-strong); border-radius: 10px; padding: var(--space-3); margin: var(--space-3) 0; display: grid; gap: var(--space-2); }
+.t-box h3 { margin: 0; font-size: var(--step-0); }
+.t-warn { margin: 0; padding: var(--space-2) var(--space-3); border-left: 4px solid var(--warn); background: var(--warn-soft); color: var(--ink); border-radius: 6px; }
+.t-board { margin: 0 0 var(--space-3); }
+.t-slip { color: var(--ink-2); }
+.t-notyet { font-weight: 600; color: var(--ink-2); }
+.t-setno { font-weight: 600; }
+.t-answers > summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.t-answer-list { margin: var(--space-2) 0; }
+.t-print[hidden] { display: none; }
+@media print {
+  body.t-printing .page > *:not(.t-print) { display: none !important; }
+  body.t-printing .t-print { display: block !important; color: var(--ink); background: var(--sheet); }
+}

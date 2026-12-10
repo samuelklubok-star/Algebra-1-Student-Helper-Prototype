@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Teacher dashboard · Algebra Step Checker</title>
+<meta name="referrer" content="no-referrer">
 <!--@@FONTS@@-->
 <style>
 /*@@CSS@@*/
@@ -22,13 +23,17 @@
   </header>
   <main class="t-main" id="t-main"></main>
   <p class="sr-only" id="t-status" aria-live="polite"></p>
+  <div class="t-print" id="t-print" hidden></div>
   <footer class="foot">
     <p class="t-privacy">The answers for the problem on screen are in the student page's teacher view. Open the student page with <code>?teacher=1</code> added to its address and the switch is in "For teachers" at the bottom; it turns itself off when the problem changes. Where the address can't be changed, the teacher word set in the page's settings does the same; whoever set up the page can tell you. Never share an address that has <code>teacher=1</code> in it. This keeps students from finding the answers by accident; it is not a password.</p>
     <p class="t-privacy">No names, accounts or student work are kept, and nothing tells one student from another. Totals older than 30 days are deleted automatically, and a class with no practice for 30 days is deleted with its code.</p>
   </footer>
 </div>
 <script>
-/*@@PROBLEMS@@*/
+/*@@TEACHER_DATA@@*/
+</script>
+<script>
+/*@@LINK@@*/
 </script>
 <script>
 /*@@TEACHER@@*/

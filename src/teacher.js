@@ -1,15 +1,28 @@
 /*
  * Algebra Step Checker: teacher page, served by server/index.js at /teacher.
- * Make a class code, then see the class totals for the last 7 or 30 days: problems finished and not finished,
- * and the mistake types that came up most. The private dashboard link carries the class code and a secret key
- * after the # (#c=CODE&k=KEY), so the key is never sent in a page request or written to a server log.
- * Nothing is stored in the browser. Needs StepCheckData (src/problems.js) for problem and mistake names.
+ * Classroom-ready version 1 (K24, K25, K26): the one teacher page.
+ *  - Open (no key): "Make a link for your class" (regions, skills, problems to tick, Spanish, large text, a worked
+ *    example first): the link and the pick path in words, "Open it as a student"; and "Make a class code". It shows no
+ *    answers: anyone who knows the address can open it.
+ *  - The private dashboard link (#c=CODE&k=KEY, after the server accepted the key): the same maker with the class code in
+ *    the link, "Show answers" for the picked problems (closed on every load) and a printable answer list (printed from an
+ *    address with no key), the totals for Today, Yesterday (the last day with practice before today), 7 and 30 days, in
+ *    the set's order when the dashboard link carries the set (#…&set=), the top slip per problem (the server leaves the cell
+ *    out under a minimum count), "Make a warm-up link" from Yesterday. The page refreshes itself while its tab is visible
+ *    (quietly: focus and folds stay, nothing is announced, "Pause updates" stops it).
+ * The private dashboard link carries the class code and a secret key after the # (#c=CODE&k=KEY), so the key is never
+ * sent in a page request or written to a server log. Nothing is stored in the browser. Needs StepCheckTeacherData
+ * (scripts/teacher-data.js: names, levels and the engine's answers) and StepCheckLink (src/link.js, write()).
  */
 (function () {
   'use strict';
 
-  var D = window.StepCheckData;
+  var TD = window.StepCheckTeacherData || { problems: {}, answers: {}, skills: {}, units: [], mistakes: {} };
+  var LK = window.StepCheckLink;
   var CLASS_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
+  var REFRESH_MS = 45000;          // the dashboard's own refresh while its tab is visible (K25: 30 to 60 s)
+  var MAX_PICK = (LK && LK.LIMITS && LK.LIMITS.pMax) || 8;
+  var WARM = { pick: 4, min: 3 };  // K26: a warm-up of up to 4 fresh problems; fewer than 3 are said so
 
   // ---------------------------------------------------------------- DOM helpers (same as src/app.js)
   function $(id) { return document.getElementById(id); }
@@ -34,16 +47,21 @@
   function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); return el; }
   function announce(text) { var s = $('t-status'); s.textContent = ''; setTimeout(function () { s.textContent = text; }, 50); }
   function focus(id) { var el = $(id); if (el) el.focus(); }
+  function clock(d) { return d ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''; }
 
   // ---------------------------------------------------------------- state and server calls
   var state = {
     view: 'make',          // make | made | dashboard | deleted
     code: '', key: '',     // the class open in the dashboard
+    set: [], opts: {},     // the set the dashboard link carries (#…&set=), and its lang / text / example
     made: null,            // { code, key } just made
-    data: null,            // { periods: { 7: sums, 30: sums } }
-    period: '7',
-    loading: false, error: '', updated: null,
-    confirm: false, deleteError: '', deleted: ''
+    data: null,            // { periods: { today, yesterday, 7, 30 }, yesterdayDay, today, slips, slipMin }
+    period: 'today',
+    loading: false, timed: false, error: '', updated: null, timedError: false, paused: false, fails: 0,
+    confirm: false, deleteError: '', deleted: '',
+    howOpen: false, answersOpen: false, keyOk: false,
+    pick: { unit: '', skill: '', ticks: {}, es: false, large: false, example: false },
+    warm: null
   };
 
   function readLink() {
@@ -54,10 +72,13 @@
       try { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* skip a broken part */ }
     });
     var code = String(p.c || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-    return CLASS_CODE.test(code) && p.k ? { code: code, key: p.k } : null;
+    if (!(CLASS_CODE.test(code) && p.k)) return null;
+    var set = String(p.set || '').split(',').filter(function (id) { return /^[a-z0-9-]{1,64}$/.test(id) && Object.prototype.hasOwnProperty.call(TD.problems, id); }).slice(0, 10);
+    return { code: code, key: p.k, set: set, opts: { lang: p.lang === 'es' ? 'es' : null, text: p.text === 'large' ? 'large' : null, example: p.example === '1' } };
   }
-  function studentLink(code) { return window.location.origin + '/?class=' + code; }
-  function dashboardHash(code, key) { return '#c=' + code + '&k=' + encodeURIComponent(key); }
+  function base() { return window.location.origin + '/'; }
+  function studentLink(code) { return base() + '?class=' + code; }
+  function dashboardHash(code, key, set) { return '#c=' + code + '&k=' + encodeURIComponent(key) + (set && set.length ? '&set=' + set.join(',') : ''); }
 
   function api(method, path, key) {
     var headers = { accept: 'application/json' };
@@ -68,32 +89,63 @@
   }
 
   // ---------------------------------------------------------------- names and numbers
-  function problemById(id) {
-    for (var i = 0; i < D.problems.length; i++) if (D.problems[i].id === id) return D.problems[i];
+  function prob(id) { return Object.prototype.hasOwnProperty.call(TD.problems, id) ? TD.problems[id] : null; }
+  function problemName(id) {
+    if (id === 'custom') return 'Their own problems (counted together)';
+    var p = prob(id);
+    return p ? p[0] : id;
+  }
+  function topicName(id) { var p = prob(id); return p ? p[1] : ''; }
+  function skillOf(id) { var p = prob(id); return p ? p[2] : ''; }
+  function levelOf(id) { var p = prob(id); return p ? p[3] : 3; }
+  function mistakeName(id) { return TD.mistakes[id] || id; }
+  var ORDER = Object.keys(TD.problems);
+  function problemOrder(id) { var i = ORDER.indexOf(id); return i < 0 ? ORDER.length : i; }
+  // a skill's problems in the order a student meets them (the student page's skillOrder): easiest first, plain before a story
+  function skillList(skill) {
+    return ORDER.filter(function (id) { return TD.problems[id][2] === skill; }).map(function (id, i) { return { id: id, i: i }; }).sort(function (a, b) {
+      return TD.problems[a.id][3] - TD.problems[b.id][3] || TD.problems[a.id][4] - TD.problems[b.id][4] || a.i - b.i;
+    }).map(function (x) { return x.id; });
+  }
+  function total(counts) { return Object.keys(counts || {}).reduce(function (a, k) { return a + counts[k]; }, 0); }
+  function pct(n, d) { return d ? Math.round(100 * n / d) + '%' : '–'; }
+  function dayWords(day) {
+    if (!day) return '';
+    try { return new Date(day + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); } catch (e) { return day; }
+  }
+  // K25 / K26: a name for every period (the captions, the empty lines and the announcement read it)
+  function periodName(p) {
+    if (p === 'today') return 'today';
+    if (p === 'yesterday') return state.data && state.data.yesterdayDay ? 'the last day with practice before today (' + dayWords(state.data.yesterdayDay) + ')' : 'the last day with practice before today';
+    return p === '7' ? 'the last 7 days' : 'the last 30 days';
+  }
+  function inPeriod(p) { return p === 'today' ? 'today' : 'in ' + periodName(p); }   // "No mistakes found today" / "in the last 7 days"
+  var PERIODS = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7', 'Last 7 days'], ['30', 'Last 30 days']];
+
+  // ---------------------------------------------------------------- where the page runs (K24: the localhost warning)
+  function loopback(host) {
+    host = String(host || '').toLowerCase().replace(/^\[|\]$/g, '');
+    return !host || host === 'localhost' || /\.localhost$/.test(host) || /^127\./.test(host) || host === '::1' || host === '0.0.0.0';
+  }
+  function hostWarning() {
+    var loc = window.location;
+    if (loc.protocol === 'file:' || loopback(loc.hostname)) return 'Students can’t open this address. Ask the person who runs the server to put it on the school’s network over HTTPS.';
+    if (loc.protocol === 'http:') return 'This page isn’t using HTTPS. Don’t use it with real students yet.';
     return null;
   }
-  function topicName(id) {
-    for (var i = 0; i < D.topics.length; i++) if (D.topics[i].id === id) return D.topics[i].label;
-    return '';
+  var warnSeq = 0;
+  function warningEl() {
+    var w = hostWarning();
+    return w ? h('p', { class: 't-warn', id: 't-warn-' + (++warnSeq), role: 'note' }, h('span', { class: 't-warn__icon', 'aria-hidden': 'true', text: '⚠ ' }), w) : null;
   }
-  function problemName(id) {
-    if (id === 'custom') return 'Problems students typed in';
-    var p = problemById(id);
-    return p ? (p.story ? p.title : p.text) : id;
-  }
-  function problemOrder(id) {
-    for (var i = 0; i < D.problems.length; i++) if (D.problems[i].id === id) return i;
-    return D.problems.length;
-  }
-  function total(counts) { return Object.keys(counts).reduce(function (a, k) { return a + counts[k]; }, 0); }
-  function pct(n, d) { return d ? Math.round(100 * n / d) + '%' : '–'; }
-  function periodName(p) { return p === '7' ? 'the last 7 days' : 'the last 30 days'; }
 
   // ---------------------------------------------------------------- pieces
+  function closeAnswers() { if (state.answersOpen) { state.answersOpen = false; var det = $('t-answers'); if (det) det.open = false; } }
   function copyField(id, label, value, note) {
     var input = h('input', { type: 'text', id: id, class: 't-copy-input', readonly: true, value: value, 'aria-describedby': note ? id + '-note' : null });
     var btn = h('button', { type: 'button', class: 'btn btn--ghost', id: id + '-copy' }, 'Copy');
     btn.addEventListener('click', function () {
+      closeAnswers();   // the answers close on Copy (K24 C14)
       var done = function (copied) {
         btn.textContent = copied ? 'Copied' : 'Copy';
         if (!copied) { input.focus(); input.select(); }
@@ -123,13 +175,121 @@
     return sec;
   }
 
+  // ---------------------------------------------------------------- the link maker (K24)
+  function pickedIds() {
+    var P = state.pick, order = P.skill ? skillList(P.skill) : [];
+    return Object.keys(P.ticks).filter(function (id) { return P.ticks[id]; }).sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+  }
+  function linkFor(cls) {
+    var P = state.pick, ids = pickedIds();
+    if (!LK || (!P.skill && !ids.length)) return '';
+    var o = { base: base(), set: ids, lang: P.es ? 'es' : null, text: P.large ? 'large' : null, example: P.example, cls: cls || null };
+    if (!ids.length) o.skill = P.skill;
+    return LK.write(o);
+  }
+  // the pick path in words, in English and Spanish, for a host that drops the link; problem numbers only when the set is
+  // the skill's first n in the graded order (else "use the link")
+  function pickPath() {
+    var P = state.pick, unit = null, i;
+    for (i = 0; i < TD.units.length; i++) if (TD.units[i][0] === P.unit) unit = TD.units[i];
+    if (!unit || !P.skill) return null;
+    var ids = pickedIds(), list = skillList(P.skill), firstN = ids.length && ids.every(function (id, k) { return list[k] === id; });
+    var en = 'Pick what to practice → ' + unit[1] + ' → ' + TD.skills[P.skill];
+    var es = 'Elige qué practicar → ' + (unit[3] || unit[1]) + ' → ' + ((TD.skillsEs && TD.skillsEs[P.skill]) || TD.skills[P.skill]);
+    if (ids.length) {
+      en += firstN ? ' → problems 1 to ' + ids.length : ' (use the link for these problems)';
+      es += firstN ? ' → problemas 1 a ' + ids.length : ' (usa el enlace para estos problemas)';
+    }
+    return { en: en, es: es };
+  }
+  function makerPanel(cls) {
+    var P = state.pick;
+    var sec = panel('maker-title', cls ? 'Make a link for class ' + cls : 'Make a link for your class',
+      'Pick a topic and a skill; students who open the link start on its first problem.' + (cls ? '' : ' This page shows no answers.'));
+    var unitSel = h('select', { id: 't-unit', onchange: function () { P.unit = unitSel.value; P.skill = ''; P.ticks = {}; render(); focus('t-skill'); } },
+      h('option', { value: '', text: 'Pick a topic' }));
+    TD.units.forEach(function (u) { unitSel.appendChild(h('option', { value: u[0], selected: P.unit === u[0], text: u[1] })); });
+    sec.appendChild(h('p', { class: 'mk-row' }, h('label', { for: 't-unit', text: 'Topic' }), ' ', unitSel));
+    if (P.unit) {
+      var unit = TD.units.filter(function (u) { return u[0] === P.unit; })[0];
+      var skSel = h('select', { id: 't-skill', onchange: function () { P.skill = skSel.value; P.ticks = {}; render(); focus('t-skill'); } },
+        h('option', { value: '', text: 'Pick a skill' }));
+      unit[2].filter(function (id) { return skillList(id).length; }).forEach(function (id) { skSel.appendChild(h('option', { value: id, selected: P.skill === id, text: TD.skills[id] })); });
+      sec.appendChild(h('p', { class: 'mk-row' }, h('label', { for: 't-skill', text: 'Skill' }), ' ', skSel));
+    }
+    if (!P.skill) return sec;
+    var picked = pickedIds().length;
+    var fs = h('fieldset', { class: 'mk-problems' }, h('legend', { text: 'Problems: tick up to ' + MAX_PICK + ', or none for the whole list' }));
+    skillList(P.skill).forEach(function (id, i) {
+      var cb = h('input', { type: 'checkbox', id: 't-p-' + id, checked: !!P.ticks[id], disabled: !P.ticks[id] && picked >= MAX_PICK, onchange: function () { P.ticks[id] = cb.checked; render(); focus('t-p-' + id); } });
+      fs.appendChild(h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: 't-p-' + id, text: (i + 1) + '. ' + problemName(id) })));
+    });
+    if (picked >= MAX_PICK) fs.appendChild(h('p', { class: 'field-note', role: 'status', text: 'You picked ' + picked + '. That is the most for one link.' }));
+    sec.appendChild(fs);
+    var opt = function (id, label, key) {
+      var cb = h('input', { type: 'checkbox', id: id, checked: !!P[key], onchange: function () { P[key] = cb.checked; render(); focus(id); } });
+      return h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: id, text: label }));
+    };
+    sec.appendChild(h('div', { class: 'mk-opts' }, opt('t-es', 'Spanish', 'es'), opt('t-large', 'Large text', 'large'), opt('t-example', 'A worked example first', 'example')));
+    sec.appendChild(h('p', { class: 'field-note', text: 'Your own worksheet problems: type them in “Make a link for my class” under “For teachers” on the student page, where the checker reads each one before it goes in a link.' }));
+    var forStudents = h('div', { class: 't-box t-box--students', role: 'group', 'aria-labelledby': 't-for-students' }, h('h3', { id: 't-for-students', text: 'For students' }));
+    forStudents.appendChild(copyField('t-set-link', 'The link', linkFor(cls), 'Never share an address that has teacher=1 in it.'));
+    var w = warningEl();
+    if (w) { forStudents.appendChild(w); var f = forStudents.querySelector('#t-set-link'); if (f) f.setAttribute('aria-describedby', 't-set-link-note ' + w.id); }
+    var pp = pickPath();
+    if (pp) forStudents.appendChild(h('div', { class: 'mk-path', id: 't-path' }, h('p', { text: 'If the link does not open, students can pick:' }), h('p', { lang: 'en', text: pp.en }), h('p', { lang: 'es', text: pp.es })));
+    // "Open it as a student": the set link without class= and teacher=1, in a new tab that cannot read this one (K24 C9)
+    forStudents.appendChild(h('p', null, h('a', { class: 'btn btn--ghost', id: 't-open-student', href: linkFor(null), target: '_blank', rel: 'noopener noreferrer', onclick: closeAnswers }, 'Open it as a student')));
+    sec.appendChild(forStudents);
+    if (cls && state.keyOk) {
+      var only = h('div', { class: 't-box', role: 'group', 'aria-labelledby': 't-only-you' }, h('h3', { id: 't-only-you', text: 'Only for you' }));
+      only.appendChild(answersBox());
+      var ids = pickedIds();
+      if (ids.length) only.appendChild(copyField('t-dash-set', 'Your dashboard for this set: Today lists these problems in order', window.location.origin + '/teacher' + dashboardHash(state.code, state.key, ids)));
+      sec.appendChild(only);
+    }
+    return sec;
+  }
+  // "Show answers" (K24 C1, C14): only on the private dashboard link after the server accepted its key; closed on every
+  // load, below the student link; closed again on Copy and "Open it as a student". Each answer is the engine's own.
+  function answersBox() {
+    var ids = pickedIds().length ? pickedIds() : skillList(state.pick.skill);
+    var det = h('details', { class: 't-answers', id: 't-answers', open: state.answersOpen, ontoggle: function () { state.answersOpen = det.open; } },
+      h('summary', { text: 'Show answers' }));
+    var ol = h('ol', { class: 't-answer-list' });
+    ids.forEach(function (id) { ol.appendChild(h('li', null, h('span', { class: 't-problem', text: problemName(id) }), ' — ', h('strong', { text: TD.answers[id] || 'the checker will check this one' }))); });
+    det.appendChild(ol);
+    det.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 't-print-answers', onclick: function () { printAnswers(ids); } }, 'Print the answer list'));
+    return det;
+  }
+  // printed from an address with no key and a title with no class code (K24 C2); the print view holds the list only
+  function printAnswers(ids) {
+    var box = $('t-print'), hash = window.location.hash, title = document.title;
+    clear(box);
+    box.appendChild(h('h2', { text: 'Answer list · ' + (TD.skills[state.pick.skill] || '') }));
+    var ol = h('ol');
+    ids.forEach(function (id) { ol.appendChild(h('li', { text: problemName(id) + ' — ' + (TD.answers[id] || '') })); });
+    box.appendChild(ol);
+    box.hidden = false;
+    document.body.classList.add('t-printing');
+    try { window.history.replaceState(null, '', '/teacher'); } catch (e) { /* the address stays */ }
+    document.title = 'Answer list · Algebra Step Checker';
+    var done = function () {
+      document.body.classList.remove('t-printing'); box.hidden = true; clear(box);
+      document.title = title;
+      try { window.history.replaceState(null, '', '/teacher' + hash); } catch (e) { /* nothing */ }
+    };
+    try { window.print(); } catch (e) { /* no print here */ }
+    setTimeout(done, 0);
+  }
+
+  // ---------------------------------------------------------------- the tables
   // Mistake types, most common first: one bar per type in a single color, with the number at the bar's end.
-  // It is a real table, so screen readers read each name with its number.
   function mistakesTable(sums, attempts) {
     var rows = Object.keys(sums.mistakes).filter(function (id) { return sums.mistakes[id] > 0; })
-      .map(function (id) { return { id: id, n: sums.mistakes[id], label: D.mistakeById(id).label }; })
+      .map(function (id) { return { id: id, n: sums.mistakes[id], label: mistakeName(id) }; })
       .sort(function (a, b) { return b.n - a.n || a.label.localeCompare(b.label); });
-    if (!rows.length) return h('p', { class: 't-empty', text: 'No mistakes found in ' + periodName(state.period) + '.' });
+    if (!rows.length) return h('p', { class: 't-empty', text: 'No mistakes found ' + inPeriod(state.period) + '.' });
     var most = rows[0].n;
     var body = h('tbody');
     rows.forEach(function (r) {
@@ -145,34 +305,110 @@
       body));
   }
 
-  // Each problem students worked on: finished, not finished, and the share finished as a small meter.
+  // the top slip of one problem, in words with its unit; the server leaves it out under its minimum count
+  function topSlipWords(sums, id) {
+    var top = sums.top && sums.top[id], n = (sums.finished[id] || 0) + (sums.unfinished[id] || 0), min = (state.data && state.data.slipMin) || 3;
+    if (top) return mistakeName(top.id) + ' (' + top.n + ' of ' + top.tries + ' tries)';
+    if (!state.data || !state.data.slips) return '–';
+    return n < min ? 'Fewer than ' + min + ' tries' : 'None named';
+  }
+  // Each problem students worked on: finished, not finished, the share finished as a small meter and the top slip. In
+  // Today from a set's dashboard link, the set's problems come first in its order, "Not started" in words.
   function problemsTable(sums) {
+    var live = state.period === 'today';
     var ids = Object.keys(sums.finished).concat(Object.keys(sums.unfinished)).filter(function (id, i, all) { return all.indexOf(id) === i; });
     var rows = ids.map(function (id) { return { id: id, done: sums.finished[id] || 0, open: sums.unfinished[id] || 0 }; })
-      .filter(function (r) { return r.done + r.open > 0; })
-      .sort(function (a, b) { return b.open - a.open || b.done - a.done || problemOrder(a.id) - problemOrder(b.id); });
-    if (!rows.length) return h('p', { class: 't-empty', text: 'No problems counted in ' + periodName(state.period) + '.' });
+      .filter(function (r) { return r.done + r.open > 0; });
+    if (live && state.set.length) {
+      var inSet = {};
+      state.set.forEach(function (id) { inSet[id] = true; });
+      var head = state.set.map(function (id) { return { id: id, done: sums.finished[id] || 0, open: sums.unfinished[id] || 0, set: true }; });
+      var restRows = rows.filter(function (r) { return !inSet[r.id]; }).sort(function (a, b) { return (a.id === 'custom') - (b.id === 'custom') || problemOrder(a.id) - problemOrder(b.id); });
+      rows = head.concat(restRows);
+    } else {
+      // least finished first (7 and 30 days, Yesterday, and Today with no set); their own problems last
+      rows.sort(function (a, b) { return (a.id === 'custom') - (b.id === 'custom') || b.open - a.open || b.done - a.done || problemOrder(a.id) - problemOrder(b.id); });
+    }
+    if (!rows.length) return h('p', { class: 't-empty', text: 'No problems counted ' + inPeriod(state.period) + '.' });
     var body = h('tbody');
-    rows.forEach(function (r) {
-      var p = problemById(r.id), share = r.done / (r.done + r.open);
+    rows.forEach(function (r, i) {
+      var tries = r.done + r.open, share = tries ? r.done / tries : 0;
       var fill = h('span', { class: 't-meter__fill' });
       fill.style.width = (100 * share).toFixed(1) + '%';
-      body.appendChild(h('tr', null,
-        h('th', { scope: 'row' }, h('span', { class: 't-problem', text: problemName(r.id) }), p ? h('span', { class: 't-topic', text: topicName(p.topic) }) : null),
-        h('td', { class: 't-num', text: String(r.done) }),
-        h('td', { class: 't-num', text: String(r.open) }),
-        h('td', { class: 't-share t-share-col' }, h('span', { class: 't-meter', 'aria-hidden': 'true' }, fill), h('span', { class: 't-num', text: pct(r.done, r.done + r.open) }))));
+      var warmMark = state.warm && state.warm.from.indexOf(r.id) >= 0 && state.period === 'yesterday' ? h('span', { class: 't-topic', text: 'behind the warm-up' }) : null;
+      body.appendChild(h('tr', { 'data-id': r.id },
+        h('th', { scope: 'row' }, r.set ? h('span', { class: 't-setno', text: 'Problem ' + (i + 1) + ': ' }) : null, h('span', { class: 't-problem', text: problemName(r.id) }),
+          r.id !== 'custom' ? h('span', { class: 't-topic', text: topicName(r.id) }) : null, warmMark),
+        h('td', { class: 't-num' }, tries ? String(r.done) : h('span', { class: 't-notyet', text: 'Not started' })),
+        h('td', { class: 't-num', text: tries ? String(r.open) : '' }),
+        h('td', { class: 't-share t-share-col' }, tries ? [h('span', { class: 't-meter', 'aria-hidden': 'true' }, fill), h('span', { class: 't-num', text: pct(r.done, tries) })] : null),
+        h('td', { class: 't-slip', text: r.id === 'custom' || !tries ? '' : topSlipWords(sums, r.id) })));
     });
     return h('div', { class: 'table-wrap' }, h('table', { class: 't-table', id: 't-problems' },
-      h('caption', { class: 'sr-only', text: 'Problems finished and not finished, ' + periodName(state.period) }),
+      h('caption', { class: 'sr-only', text: 'Problems finished and not finished, and the slip that came up most, ' + periodName(state.period) }),
       h('thead', null, h('tr', null,
         h('th', { scope: 'col', text: 'Problem' }), h('th', { scope: 'col', class: 't-num', text: 'Finished' }),
-        h('th', { scope: 'col', class: 't-num', text: 'Not finished' }), h('th', { scope: 'col', class: 't-share-col', text: 'Share finished' }))),
+        h('th', { scope: 'col', class: 't-num', text: live ? 'Not finished yet' : 'Not finished' }), h('th', { scope: 'col', class: 't-share-col', text: 'Share finished' }),
+        h('th', { scope: 'col', text: 'Slip that came up most' }))),
       body));
+  }
+
+  // ---------------------------------------------------------------- the warm-up link (K26)
+  // From Yesterday: the problems where a named slip came up in the largest share of tries (with the server's minimum
+  // count; never "other"), their main skills, and 3 or 4 fresh problems of those skills at or below the level the class
+  // missed, not counted that day and never one a guess can answer. The teacher sees why before copying.
+  function makeWarm() {
+    var sums = state.data && state.data.periods.yesterday;
+    if (!sums) return;
+    var cand = Object.keys(sums.top || {}).filter(function (id) { return id !== 'custom' && prob(id); }).map(function (id) {
+      var tp = sums.top[id];
+      return { id: id, rate: tp.n / tp.tries, n: tp.n, tries: tp.tries, slip: tp.id };
+    }).sort(function (a, b) { return b.rate - a.rate || b.tries - a.tries; });
+    var reason = 'slip';
+    if (!cand.length) {   // no named slip over the minimum: the problems least finished that day
+      reason = 'finish';
+      cand = Object.keys(sums.unfinished).filter(function (id) { return id !== 'custom' && prob(id); }).map(function (id) {
+        var d = sums.finished[id] || 0, u = sums.unfinished[id] || 0;
+        return { id: id, rate: u / (d + u), n: u, tries: d + u };
+      }).sort(function (a, b) { return b.rate - a.rate || b.tries - a.tries; });
+    }
+    var from = cand.slice(0, 2), used = {}, picks = [], skillsSeen = [];
+    Object.keys(sums.finished).concat(Object.keys(sums.unfinished)).forEach(function (id) { used[id] = true; });
+    from.forEach(function (c) { var sk = skillOf(c.id); if (sk && skillsSeen.indexOf(sk) < 0) skillsSeen.push(sk); });
+    skillsSeen.forEach(function (sk, k) {
+      var maxLevel = Math.max.apply(null, from.filter(function (c) { return skillOf(c.id) === sk; }).map(function (c) { return levelOf(c.id); }));
+      var fresh = skillList(sk).filter(function (id) { return !used[id] && !TD.problems[id][5] && TD.problems[id][3] <= maxLevel; });
+      var want = skillsSeen.length === 1 ? WARM.pick : (k === 0 ? Math.ceil(WARM.pick / 2) : WARM.pick - picks.length);
+      fresh.slice(0, want).forEach(function (id) { if (picks.length < WARM.pick) picks.push(id); });
+    });
+    var link = picks.length && LK ? LK.write({ base: base(), set: picks, cls: state.code, lang: state.opts.lang, text: state.opts.text, example: state.opts.example }) : '';
+    state.warm = { from: from.map(function (c) { return c.id; }), why: from, reason: reason, picks: picks, link: link, at: new Date() };
+    render();
+    focus('warm-title');
+  }
+  function warmBox() {
+    var W = state.warm, sec = panel('warm-title', 'A warm-up for the next class');
+    if (!W.from.length) { sec.appendChild(h('p', { text: 'Nothing on the last day with practice points to one problem yet.' })); return sec; }
+    var why = h('ul', { class: 't-facts' });
+    W.why.forEach(function (c) {
+      why.appendChild(h('li', { text: problemName(c.id) + ': ' + (W.reason === 'slip' ? mistakeName(c.slip).toLowerCase() + ' came up in ' + c.n + ' of ' + c.tries + ' tries.' : c.n + ' of ' + c.tries + ' tries were not finished.') }));
+    });
+    sec.appendChild(h('p', { text: 'Why these skills:' }));
+    sec.appendChild(why);
+    if (W.picks.length) {
+      var ol = h('ol');
+      W.picks.forEach(function (id) { ol.appendChild(h('li', { text: problemName(id) + ' (' + TD.skills[skillOf(id)] + ')' })); });
+      sec.appendChild(h('p', { text: 'Fresh problems of the same skills, not in that day’s problems:' }));
+      sec.appendChild(ol);
+      if (W.picks.length < WARM.min) sec.appendChild(h('p', { class: 'field-note', text: 'Only ' + W.picks.length + ' fresh problem' + (W.picks.length === 1 ? ' is' : 's are') + ' left at that level for these skills.' }));
+      sec.appendChild(copyField('warm-link', 'Warm-up link', W.link, 'Made from the totals at ' + clock(W.at) + '.'));
+    } else sec.appendChild(h('p', { text: 'No fresh problem of these skills is left at that level. Use the same link again.' }));
+    return sec;
   }
 
   // ---------------------------------------------------------------- views
   function renderMake(main) {
+    main.appendChild(makerPanel(null));
     var sec = panel('make-title', 'Make a class code');
     sec.appendChild(h('p', { text: 'Students join your class with a short code. You see how many problems the class finished, which ones were left unfinished, and which mistakes came up most.' }));
     sec.appendChild(h('ul', { class: 't-facts' },
@@ -183,14 +419,25 @@
       h('button', { type: 'button', class: 'btn btn--primary', id: 'btn-make', disabled: state.loading, onclick: makeClass }, state.loading ? 'Making a code…' : 'Make a class code')));
     if (state.error) sec.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error }));
     main.appendChild(sec);
+    // the one screen of setup words (about 250)
+    var how = panel('use-title', 'Using it in class');
+    how.appendChild(h('ol', { class: 't-facts' },
+      h('li', { text: 'Make a class code, then pick a skill or tick a few problems above. Copy the link for students.' }),
+      h('li', { text: 'Students open the link. They start on problem 1, write one step per line and press Check. A hint asks a question; it never gives the answer.' }),
+      h('li', { text: 'Your private dashboard refreshes itself. Today shows each problem: finished, not finished yet, and the slip that came up most. A raised hand is still how a student asks for you.' }),
+      h('li', { text: 'At the end, each student opens “Show your teacher”: one card per device, with Print and Copy. The app keeps nothing after the tab closes.' }),
+      h('li', { text: 'The next day, Yesterday shows the class’s last day, and “Make a warm-up link” picks fresh problems of the skills that were hardest.' })));
+    how.appendChild(h('p', { class: 'field-note', text: 'Share the student link only with your class, keep the dashboard link private, and delete the class at the end of a unit or year. The privacy review in the project’s docs says what is kept and where.' }));
+    main.appendChild(how);
   }
 
   function renderMade(main) {
     var m = state.made;
     var sec = panel('made-title', 'Your class code');
     sec.appendChild(h('p', { class: 't-code', id: 'made-code', text: m.code }));
-    sec.appendChild(copyField('student-link', 'Link for students', studentLink(m.code), 'Students can also press “Join a class” on the student page and type the code.'));
-    sec.appendChild(h('div', { class: 't-keep' },
+    sec.appendChild(h('div', { class: 't-box t-box--students', role: 'group', 'aria-labelledby': 't-made-students' }, h('h3', { id: 't-made-students', text: 'For students' }),
+      copyField('student-link', 'Link for students', studentLink(m.code), 'Students can also press “Join a class” on the student page and type the code.'), warningEl()));
+    sec.appendChild(h('div', { class: 't-keep t-box', role: 'group', 'aria-labelledby': 't-made-only' }, h('h3', { id: 't-made-only', text: 'Only for you' }),
       copyField('private-link', 'Your private dashboard link', window.location.origin + '/teacher' + dashboardHash(m.code, m.key)),
       h('p', null, h('strong', { text: 'Save this link now.' }), ' Bookmark it or keep it somewhere safe. Anyone with it can see your class totals, and it can’t be recovered if you lose it.')));
     sec.appendChild(h('div', { class: 'check-row' }, h('a', { class: 'btn btn--primary', id: 'open-dashboard', href: dashboardHash(m.code, m.key) }, 'Open my dashboard')));
@@ -207,56 +454,69 @@
     }));
     sec.appendChild(h('div', { class: 'check-row' }, gone || bad ?
       h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code') :
-      h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-retry', onclick: load }, 'Try again')));
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-retry', onclick: function () { load(false); } }, 'Try again')));
     main.appendChild(sec);
   }
 
   function renderDashboard(main) {
     if (state.error && (state.error === 'gone' || state.error === 'bad-link' || !state.data)) { renderProblem(main); return; }
     main.appendChild(h('div', { class: 'panel t-share-panel' },
-      copyField('student-link', 'Students join with code ' + state.code + ' or this link', studentLink(state.code))));
+      copyField('student-link', 'Students join with code ' + state.code + ' or this link', studentLink(state.code)), warningEl()));
 
     main.appendChild(h('div', { class: 't-filter', role: 'group', 'aria-label': 'Time period' },
-      ['7', '30'].map(function (p) {
+      PERIODS.map(function (p) {
         return h('button', {
-          type: 'button', class: 'tab', id: 'period-' + p, 'aria-pressed': state.period === p ? 'true' : 'false',
-          onclick: function () { state.period = p; render(); announce('Showing ' + periodName(p) + '.'); }
-        }, 'Last ' + p + ' days');
+          type: 'button', class: 'tab', id: 'period-' + p[0], 'aria-pressed': state.period === p[0] ? 'true' : 'false',
+          onclick: function () { state.period = p[0]; render(); announce('Showing ' + periodName(p[0]) + '.'); }
+        }, p[1]);
       }),
-      h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: load }, state.loading ? 'Refreshing…' : 'Refresh'),
-      h('span', { class: 't-updated', text: state.updated ? 'Updated ' + state.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '' })));
-    if (state.error) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
+      h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: function () { load(false); } }, state.loading && !state.timed ? 'Refreshing…' : 'Refresh'),
+      h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-pause', 'aria-pressed': state.paused ? 'true' : 'false', onclick: function () {
+        state.paused = !state.paused; render(); announce(state.paused ? 'Updates paused.' : 'Updates on.');
+      } }, 'Pause updates'),
+      h('span', { class: 't-updated', id: 't-updated', text: state.timedError ? 'Not updated since ' + clock(state.updated) + '. Trying again.' : state.updated ? 'Updated ' + clock(state.updated) + (state.paused ? ' · updates paused' : ' · updates by itself') : '' })));
+    main.appendChild(h('p', { class: 'field-note t-board', text: 'This page is for your screen, not the board. Its address is your private link.' }));
+    if (state.error && !state.timedError) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
     if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); return; }
 
-    var sums = state.data.periods[state.period];
+    var sums = state.data.periods[state.period] || { finished: {}, unfinished: {}, mistakes: {} };
     var done = total(sums.finished), open = total(sums.unfinished), attempts = done + open;
-    var body = h('div', { class: 't-body' + (state.loading ? ' is-loading' : ''), id: 't-body' });
+    var body = h('div', { class: 't-body' + (state.loading && !state.timed ? ' is-loading' : ''), id: 't-body' });
     body.appendChild(h('div', { class: 't-tiles' },
       tile('Problems finished', done),
-      tile('Started, not finished', open),
+      tile(state.period === 'today' ? 'Not finished yet' : 'Started, not finished', open),
       tile('Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null)));
-    if (!attempts && !total(sums.mistakes)) {
-      var empty = panel('empty-title', 'No practice counted in ' + periodName(state.period) + ' yet');
+    if (!attempts && !total(sums.mistakes) && !(state.period === 'today' && state.set.length)) {
+      var empty = panel('empty-title', 'No practice counted ' + inPeriod(state.period) + ' yet');
       empty.appendChild(h('p', { text: 'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link above.' }));
       body.appendChild(empty);
     } else {
-      var mis = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once.');
+      var pro = panel('problems-title', 'Problems', state.period === 'today' && state.set.length ? 'Your set first, in its order, then anything else students worked on.' : 'Problems students started, with the ones left unfinished most often first.');
+      pro.appendChild(problemsTable(sums));
+      if (state.period === 'yesterday') pro.appendChild(h('p', { class: 'field-note', text: 'For your planning. In a small group these numbers can point to one student.' }));
+      body.appendChild(pro);
+      var mis = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once. This is the table to show the class.');
       mis.appendChild(mistakesTable(sums, attempts));
       body.appendChild(mis);
-      var pro = panel('problems-title', 'Problems', 'Problems students started, with the ones left unfinished most often first.');
-      pro.appendChild(problemsTable(sums));
-      body.appendChild(pro);
+    }
+    if (state.period === 'yesterday') {
+      if (attempts) body.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-warm', onclick: makeWarm }, 'Make a warm-up link')));
+      if (state.warm) body.appendChild(warmBox());
     }
     main.appendChild(body);
 
-    main.appendChild(h('details', { class: 'panel t-how' },
+    main.appendChild(makerPanel(state.code));
+
+    var how = h('details', { class: 'panel t-how', id: 't-how', open: state.howOpen, ontoggle: function () { state.howOpen = how.open; } },
       h('summary', { text: 'How these totals are counted' }),
       h('ul', { class: 't-facts' },
         h('li', { text: 'A problem counts as finished when every step checks out and the answer is reached.' }),
-        h('li', { text: 'It counts as not finished when a student checked their work at least once, then went to another problem or left the page. If the student comes back and finishes, it moves to finished.' }),
-        h('li', { text: 'Each mistake type counts once per problem. Mistakes in the sample work aren’t counted.' }),
+        h('li', { text: 'It counts as not finished from the student’s first check of it. If the student finishes it later, it moves to finished. A student who leaves the class after checking stays as not finished.' }),
+        h('li', { text: 'Each mistake type counts once per problem. Mistakes in the sample work aren’t counted. A problem’s top slip shows only after ' + ((state.data && state.data.slipMin) || 3) + ' tries in that period.' }),
+        h('li', { text: 'Today and Yesterday are the school’s days. Yesterday is the last day with practice before today, so on a Monday it is the Friday. A problem finished this morning leaves yesterday’s “not finished”.' }),
         h('li', { text: 'Only students who joined with your code are counted. Anyone with the code can join, so treat the totals as a guide, not a grade.' }),
-        h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' }))));
+        h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' })));
+    main.appendChild(how);
 
     var del = panel('delete-title', 'Delete all class data');
     del.classList.add('t-danger');
@@ -282,14 +542,15 @@
     var active = document.activeElement && document.activeElement.id;
     var main = clear($('t-main'));
     var dash = state.view === 'dashboard';
-    $('t-title').textContent = dash ? 'Class ' + state.code : 'Class totals';
-    $('t-lede').textContent = dash ? 'Totals for the whole class. No names and no student work.' : 'See how your class is doing without collecting names or student work.';
+    warnSeq = 0;
+    $('t-title').textContent = dash ? 'Class ' + state.code : 'For teachers';
+    $('t-lede').textContent = dash ? 'Totals for the whole class. No names and no student work.' : 'Make a link for your class, and see how the class is doing without collecting names or student work.';
     document.title = (dash ? 'Class ' + state.code + ' · ' : '') + 'Teacher dashboard · Algebra Step Checker';
     if (state.view === 'made') renderMade(main);
     else if (dash) renderDashboard(main);
     else if (state.view === 'deleted') renderDeleted(main);
     else renderMake(main);
-    if (active && $(active) && document.activeElement !== $(active)) $(active).focus();
+    if (active && $(active) && document.activeElement !== $(active)) $(active).focus({ preventScroll: true });
   }
 
   // ---------------------------------------------------------------- actions
@@ -306,19 +567,32 @@
     });
   }
 
-  function load() {
+  // timed: the page's own refresh (K25): no dimming, nothing announced, an error said in the "Updated" line, never while
+  // the delete question is open
+  function load(timed) {
     if (state.loading) return;
-    state.loading = true; render();
+    state.loading = true; state.timed = !!timed;
+    if (!timed) render();
     api('GET', '/api/class/' + state.code + '/totals', state.key).then(function (r) {
       state.loading = false;
-      if (r.status === 200 && r.body.periods) { state.data = r.body; state.error = ''; state.updated = new Date(); }
+      if (r.status === 200 && r.body.periods) { state.data = r.body; state.error = ''; state.updated = new Date(); state.timedError = false; state.fails = 0; state.keyOk = true; }
       else {
-        state.error = r.status === 404 ? 'gone' : r.status === 403 ? 'bad-link' : r.status === 429 ? 'busy' : 'offline';
-        if (state.error === 'gone' || state.error === 'bad-link') state.data = null;
+        var err = r.status === 404 ? 'gone' : r.status === 403 ? 'bad-link' : r.status === 429 ? 'busy' : 'offline';
+        if (timed && (err === 'busy' || err === 'offline') && state.data) { state.timedError = true; state.fails++; }
+        else { state.error = err; state.timedError = false; }
+        if (err === 'gone' || err === 'bad-link') { state.data = null; state.keyOk = false; }
       }
-      render();
-      announce(state.error ? 'The totals didn’t load.' : 'Totals updated.');
+      if (!(timed && state.confirm)) render();
+      if (!timed) announce(state.error ? 'The totals didn’t load.' : 'Totals updated.');
+      state.timed = false;
     });
+  }
+  var ticks = 0;
+  function tick() {
+    ticks++;
+    if (state.view !== 'dashboard' || state.paused || state.confirm || state.loading || document.visibilityState !== 'visible') return;
+    if (state.fails && ticks % Math.min(1 << state.fails, 8) !== 0) return;   // wait longer between tries after each failure
+    load(true);
   }
 
   function deleteAll() {
@@ -326,7 +600,7 @@
     api('DELETE', '/api/class/' + state.code, state.key).then(function (r) {
       if ((r.status === 200 && r.body.deleted) || r.status === 404) {
         state.deleted = state.code;
-        state.view = 'deleted'; state.data = null; state.key = ''; state.code = ''; state.confirm = false;
+        state.view = 'deleted'; state.data = null; state.key = ''; state.code = ''; state.confirm = false; state.keyOk = false;
         try { window.history.replaceState(null, '', '/teacher'); } catch (e) { /* the old link no longer works anyway */ }
         render(); focus('deleted-title');
       } else {
@@ -339,14 +613,23 @@
   function boot() {
     var link = readLink();
     if (link) {
-      state.view = 'dashboard'; state.code = link.code; state.key = link.key;
-      state.data = null; state.error = ''; state.confirm = false; state.deleteError = '';
-      render(); load();
+      if (state.view === 'dashboard' && state.code === link.code && state.key === link.key && state.set.join() === link.set.join()) return;   // the same dashboard
+      state.view = 'dashboard'; state.code = link.code; state.key = link.key; state.set = link.set; state.opts = link.opts;
+      state.data = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.keyOk = false; state.answersOpen = false; state.warm = null;
+      if (link.set.length) {   // the maker starts on the set's skill, ticked
+        var sk = skillOf(link.set[0]);
+        state.pick.skill = sk; state.pick.ticks = {};
+        link.set.forEach(function (id) { if (skillOf(id) === sk) state.pick.ticks[id] = true; });
+        TD.units.forEach(function (u) { if (u[2].indexOf(sk) >= 0) state.pick.unit = u[0]; });
+      }
+      render(); load(false);
     } else if (state.view === 'dashboard') {
-      state.view = 'make'; state.code = ''; state.key = ''; state.data = null;
+      state.view = 'make'; state.code = ''; state.key = ''; state.data = null; state.keyOk = false;
       render();
     } else render();
   }
   window.addEventListener('hashchange', boot);
+  setInterval(tick, REFRESH_MS);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && state.view === 'dashboard' && !state.paused && state.data && !state.confirm) load(true); });
   boot();
 }());
