@@ -11553,8 +11553,9 @@
     out.push(t('hp-keep'));
     return out.join('\n');
   }
-  // the card's own control ids: hp-print / hp-copy / hp-note on the card under the work, <card id>-print … on the others
-  function hpId(cid, what) { return cid === 'ho-card' ? 'hp-' + what : cid + '-' + what; }
+  // the card's own control ids: hp-print / hp-copy / hp-note on the card under the work, <card id>-hp-print … on the
+  // others (never <card id>-copy: that is the check-up block's line to copy)
+  function hpId(cid, what) { return cid === 'ho-card' ? 'hp-' + what : cid + '-hp-' + what; }
   function hpCopy(cid) {
     cid = cid || 'ho-card';
     var text = hpText(), done = function (ok) { HP.note = ok ? t('hp-copied') : t('hp-copy-failed'); HP.noteKind = ok ? 'ok' : 'off'; HP.noteFor = cid; hpNoteShow(cid); };
@@ -11594,7 +11595,7 @@
     var item = function (kind, kids) { var li = h('li', { class: 'ho-item', 'data-item': kind }); add(li, kids); ul.appendChild(li); return li; };
     // item 1: the problems
     var p1 = h('div', { class: 'hp-problems' });
-    if (!L.lines.some(function (l) { return l.e; }) && !L.set) p1.appendChild(h('p', { class: 'ho-norows', text: 'No problem checked yet this visit.' }));
+    if (!L.lines.some(function (l) { return l.e; }) && !L.set) p1.appendChild(h('p', { class: 'hp-none', text: 'No problem checked yet this visit.' }));
     if (F.need.length) {
       var lines = h('ul', { class: 'hp-lines' });
       F.need.forEach(function (l) { lines.appendChild(h('li', { class: 'hp-line', 'data-status': l.e.done ? 'done' : 'not-yet' }, l.n ? h('strong', { text: 'Problem ' + l.n }) : null, (l.n ? ' (' + String(l.words).trim() + ')' : String(l.words).trim()) + ': ' + l.status)); });
@@ -11649,7 +11650,7 @@
     card.appendChild(h('div', { class: 'hp-acts', lang: lang },
       h('button', { type: 'button', class: 'btn btn--ghost hp-print', id: hpId(cid, 'print'), onclick: function () { hpPrint(cid); } }, t('hp-print')),
       h('button', { type: 'button', class: 'btn btn--ghost hp-copy', id: hpId(cid, 'copy'), onclick: function () { hpCopy(cid); } }, t('hp-copy')),
-      opts.close ? h('button', { type: 'button', class: 'btn btn--ghost', id: cid === 'ho-card' ? 'ho-close' : cid + '-close', onclick: opts.close }, t('tx-close')) : null,
+      opts.close ? h('button', { type: 'button', class: 'btn btn--ghost', id: cid === 'ho-card' ? 'ho-close' : cid + '-hp-close', onclick: opts.close }, t('tx-close')) : null,
       h('span', { class: 'field-note hp-note', id: hpId(cid, 'note'), role: 'status', text: HP.noteFor === cid ? HP.note || '' : '' })));
     return card;
   }
