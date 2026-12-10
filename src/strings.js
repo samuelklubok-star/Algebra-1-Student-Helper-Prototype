@@ -882,6 +882,8 @@
     // small steps, part 1, section 1: show where (the look-again mark), then what (the named slip), then a warm-up
     'note-look': 'look again',
     'sr-look': 'Take another look at line {n}.',
+    'sr-go-line': 'Goes to that line.', 'sr-math-word': 'Math word.', 'sr-skip-work': 'Skip to my work',
+    'sr-sign-minus': 'the minus sign', 'sr-sign-plus': 'the plus sign', 'sr-word-minus': 'minus', 'sr-word-plus': 'plus',
     'sr-look-part': 'Take another look at line {n}, at {part}.',
     'sr-look-after': 'Line {n} doesn’t follow from the line before it. Take another look.',
     'look-mark': 'look here',
@@ -957,7 +959,7 @@
     'nx-step': 'Step {k}',
     // section 4: worked examples ("See an example")
     'exm-btn': 'See an example',
-    'exm-aria': 'A worked example of this kind of problem, with other numbers. Never your own problem.',
+    'exm-aria': 'See an example: a worked problem with other numbers, never your own problem.',
     'exm-title': 'A worked example',
     'exm-intro': 'Here is a problem like yours, worked out one move at a time.',
     'exm-level-easy': 'An easier one',
@@ -2387,6 +2389,8 @@
     // small steps, part 1, section 1
     'note-look': 'mira otra vez',
     'sr-look': 'Vuelve a mirar la línea {n}.',
+    'sr-go-line': 'Va a esa línea.', 'sr-math-word': 'Palabra de matemáticas.', 'sr-skip-work': 'Ir a mi trabajo',
+    'sr-sign-minus': 'el signo menos', 'sr-sign-plus': 'el signo más', 'sr-word-minus': 'menos', 'sr-word-plus': 'más',
     'sr-look-part': 'Vuelve a mirar la línea {n}, en {part}.',
     'sr-look-after': 'La línea {n} no sale de la línea anterior. Vuelve a mirarla.',
     'look-mark': 'mira aquí',
@@ -2461,7 +2465,7 @@
     'nx-step': 'Paso {k}',
     // sección 4: ejemplos resueltos
     'exm-btn': 'Ver un ejemplo',
-    'exm-aria': 'Un ejemplo resuelto de este tipo de problema, con otros números. Nunca tu propio problema.',
+    'exm-aria': 'Ver un ejemplo: un problema resuelto con otros números, nunca tu propio problema.',
     'exm-title': 'Un ejemplo resuelto',
     'exm-intro': 'Aquí tienes un problema como el tuyo, resuelto un movimiento a la vez.',
     'exm-level-easy': 'Uno más fácil',

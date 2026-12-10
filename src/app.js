@@ -1015,7 +1015,7 @@
         } else if (line.status === 'wrong') {
           // show where, without saying anything (section 1a): the look-again marker, the part marked under the line,
           // and the words for a screen reader
-          var span = state.lookSpan, part = span && span.level !== 'line' ? lookPartText(line.raw, span) : null;
+          var span = state.lookSpan, part = span && span.level !== 'line' ? spotWords(lookPartText(line.raw, span)) : null;
           mark.appendChild(h('span', { class: 'sr-only', text: part ? t('sr-look-part', { n: i + 1, part: part }) : t('sr-look', { n: i + 1 }) }));
           note = t('note-look'); noteSaid = true;
           if (!state.stale && span) row.appendChild(lookLine(line.raw, span));
@@ -1058,6 +1058,21 @@
     var M = S.normalizeMap(raw);
     if (M.ok && span.end > span.start && span.end <= M.text.length) return { text: raw, start: M.from[span.start], end: M.to[span.end - 1] };
     return { text: span.text, start: span.start, end: span.end };
+  }
+  // K22: the look-again spot said in words for a screen reader ("at the minus sign", not "at -"): a lone sign is named,
+  // a part that starts with a binary sign keeps "minus" / "plus", anything else is read as Read aloud reads it
+  // (StepCheckSpeak.say); a spot it can only read as a blank or as letters of a function name gives no spot (null)
+  function spotWords(part) {
+    var p = String(part == null ? '' : part).trim(), SP = window.StepCheckSpeak;
+    if (!p) return null;
+    if (/^[-−‒–]$/.test(p)) return t('sr-sign-minus');
+    if (/^\+$/.test(p)) return t('sr-sign-plus');
+    if (!SP || !SP.say) return p;
+    var lead = /^([-−+])\s+(\S[\s\S]*)$/.exec(p), said = null;
+    try { said = lead ? t(lead[1] === '+' ? 'sr-word-plus' : 'sr-word-minus') + ' ' + SP.say(lead[2], lang) : SP.say(p, lang); } catch (e) { said = null; }
+    said = String(said || '').trim();
+    if (!said || /^(blank|en blanco|espacio)$/i.test(said) || /^(sqrt|abs)$/i.test(said)) return null;
+    return said;
   }
   function lookPartText(raw, span) { var R = lookRange(raw, span); return R.text.slice(R.start, R.end); }
   // trim: spaces at the part's ends stay outside the mark (the typed-text map can widen "f(" to " f(")
@@ -2241,6 +2256,9 @@
     if (tpl3) return { level: 3, kind: 'example', source: 'built-in', text: '', example: { problem: tpl3.problem, steps: tpl3.steps, rich: tpl3, skill: null } };
     return { level: 3, kind: 'example', source: 'built-in', none: true, text: t('ex-none', { n: lineLabel(r.firstWrong) }) };
   }
+  // K12: how many sentences a hint text has (a period, question or exclamation mark followed by a space and a capital, a
+  // digit or an opening sign)
+  function sentenceCount(text) { return String(text || '').split(/[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"(0-9])/).filter(function (x) { return /\S/.test(x); }).length; }
   // K07: the move's template example (src/steps.js) for "See an example" and rung 3, planned from the line at fromIdx
   // (-1: the problem). Not on a line that has no letter, whose every letter term has 0 in front, or whose letter terms
   // are the same on both sides (read from what the student wrote); and on a problem that is not a story, only an example
@@ -2256,9 +2274,6 @@
     if (!tpl) return null;
     if (!story && !sameFamily(P, tpl.problem)) return null;
     return tpl;
-  // K12: how many sentences a hint text has (a period, question or exclamation mark followed by a space and a capital, a
-  // digit or an opening sign)
-  function sentenceCount(text) { return String(text || '').split(/[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"(0-9])/).filter(function (x) { return /\S/.test(x); }).length; }
   }
   // the template's own sentences in both languages, for the leak guard in src/steps.js (K07 part 4)
   function tplWords(key, params) {
@@ -2520,11 +2535,30 @@
     var A = window.StepCheckArt, el = A ? A.draw(name, document) : null;
     return el ? h('span', { class: 'art-slot', 'aria-hidden': 'true' }, el) : null;
   }
-  function verdict(kind, title, text) {
+  function verdict(kind, title, text, lineAt) {
     var ico = kind === 'ok' ? 'check' : kind === 'wrong' ? 'look' : 'info';
     return h('div', { class: 'verdict verdict--' + kind },
       h('span', { class: 'verdict-icon' }, icon(ico)),
-      h('div', null, h('h3', { text: title }), text ? h('p', { text: text }) : null));
+      h('div', null, lineAt != null && lineAt >= 0 ? verdictTitle(title, lineAt) : h('h3', { text: title }), text ? h('p', { text: text }) : null,
+        lineAt != null && lineAt >= 0 ? h('span', { id: 'go-line-desc', hidden: true, text: t('sr-go-line') }) : null));
+  }
+  // K22: the words "line n" in a flagged line's heading are a button that puts the focus in that line. Its name is the
+  // words as shown, so the heading reads the same; "Goes to that line" is its description, from a node outside the
+  // heading. The piece is found as this language's own "line n" (t('line')), never the English word.
+  function verdictTitle(title, k) {
+    var h3 = h('h3'), piece = t('line', { n: k + 1 }), at = String(title).toLowerCase().indexOf(piece.toLowerCase());
+    if (at < 0) { h3.textContent = title; return h3; }
+    var shown = String(title).slice(at, at + piece.length);
+    h3.appendChild(document.createTextNode(String(title).slice(0, at)));
+    h3.appendChild(h('button', { type: 'button', class: 'go-line', 'data-fk': 'go-line', 'aria-describedby': 'go-line-desc', onclick: function () { goLine(k); } }, shown));
+    h3.appendChild(document.createTextNode(String(title).slice(at + piece.length)));
+    return h3;
+  }
+  function goLine(k) {
+    var el = $('line-' + k);
+    if (!el) return;
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+    el.focus();
   }
 
   // ---------------------------------------------------------------- celebrations and sound (friendly look, step 4)
@@ -4908,7 +4942,7 @@
     if (node.nodeType !== 1) return;
     tag = node.tagName.toLowerCase();
     // a math word you can tap (a button inside the sentence) is read with its sentence; its open card is not part of the card read
-    if ((RA_SKIP[tag] && !node.classList.contains('gl-term')) || node.hidden || node.getAttribute('aria-hidden') === 'true' || node.classList.contains('sr-only') || node.classList.contains('speak') || node.classList.contains('gl-pop') || (skip && node.matches(skip))) return;
+    if ((RA_SKIP[tag] && !node.classList.contains('gl-term') && !node.classList.contains('go-line')) || node.hidden || node.getAttribute('aria-hidden') === 'true' || node.classList.contains('sr-only') || node.classList.contains('speak') || node.classList.contains('gl-pop') || (skip && node.matches(skip))) return;
     if (tag === 'sup') { exp = node.textContent; out.push(/^[−-]?[0-9a-z.]+$/.test(exp) ? '^' + exp : '^(' + exp + ')'); return; }
     if (RA_BLOCK[tag]) out.push('\n');
     for (i = 0; i < node.childNodes.length; i++) raWalk(node.childNodes[i], skip, out);
@@ -5101,6 +5135,13 @@
   // word leaves the page. Nothing is stored or sent: which card is open lives in this page's memory.
   var GL = window.StepCheckGlossary;
   var GLS = { open: null, sig: null, cache: {}, read: {}, units: null, watch: null };
+  // K22: every dotted word is described as a math word by one shared hidden node (its name stays the word as written)
+  function glDescId() {
+    var el = $('gl-desc');
+    if (!el) { el = h('span', { id: 'gl-desc', hidden: true }); document.body.appendChild(el); }
+    if (el.getAttribute('data-lang') !== lang) { el.textContent = t('sr-math-word'); el.setAttribute('data-lang', lang); }
+    return 'gl-desc';
+  }
   var GL_SKIP = { button: 1, a: 1, input: 1, select: 1, textarea: 1, label: 1, svg: 1, img: 1, script: 1, style: 1, summary: 1 };
   function glReady() { return !!(GL && GL.mark && GL.safeEntry); }
   function glOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -5196,7 +5237,7 @@
       node = todo[i].part.node;
       node.splitText(todo[i].to);
       mid = node.splitText(todo[i].from);
-      btn = h('button', { type: 'button', class: 'gl-term', 'data-term': todo[i].term, 'aria-haspopup': 'dialog', 'aria-expanded': 'false', onclick: glPress }, h('span', { class: 'gl-term__w', text: mid.nodeValue }));
+      btn = h('button', { type: 'button', class: 'gl-term', 'data-term': todo[i].term, 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-describedby': glDescId(), onclick: glPress }, h('span', { class: 'gl-term__w', text: mid.nodeValue }));
       mid.parentNode.replaceChild(btn, mid);
     }
     return el;
@@ -11566,6 +11607,24 @@
     AI.init(aiShow).then(aiShow, function () { AI.checked = true; aiShow(); });   // never "connecting…" for good (review 14a-9)
     initClasses();
     openTreeLink();   // a tree link (#map, #branch-…, #skill-…) opens the tree tab; Practice stays as it is underneath
+    skipInit();       // K22: "Skip to my work", and line 1 takes the focus on a wide screen with a fine pointer (empty sheet only)
+  }
+  // K22: the first Tab stop is "Skip to my work". It moves the focus to the work of the tab shown (Practice: line 1; the
+  // tree: its title), with no hash change and no history entry (the page routes on the hash). On a wide screen with a fine
+  // pointer, line 1 has the focus on load when the sheet opens empty (never into sample work), not inside a frame.
+  function skipInit() {
+    var a = $('skip-work');
+    if (a) a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var tree = $('view-tree'), target = tree && !tree.hidden ? (tree.querySelector('h2') || tree) : $('line-0') || $('work');
+      if (!target) return;
+      if (!/^(input|button|select|textarea|a)$/i.test(target.tagName) && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus();
+    });
+    var wide = false, top = true;
+    try { wide = !!(window.matchMedia && window.matchMedia('(min-width: 40.01rem) and (hover: hover) and (pointer: fine)').matches); } catch (e) { wide = false; }
+    try { top = window.top === window; } catch (e2) { top = false; }
+    if (wide && top && state.lines.every(function (x) { return !String(x || '').trim(); }) && $('line-0') && !$('view-practice').hidden) $('line-0').focus();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
