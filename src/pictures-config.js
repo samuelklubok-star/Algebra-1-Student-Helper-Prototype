@@ -296,6 +296,9 @@
       // zero-product, forgot-plus-minus and inequality-flip: their home skills map to the area model and the balance,
       // pictures of another move (multiplying out, "do the same to both pans") that say nothing about the slip, so none.
       byMistake: { 'inverse-inside-side': ['contrast'], 'zero-product': [], 'forgot-plus-minus': [], 'inequality-flip': [] },
+      // core mode (K18): in the coach box, with the feature `balance-auto` off, the models in coachSkip never show by
+      // themselves and the models in coachLast are tried only after every other picture of the slip refused
+      coachSkip: ['contrast'], coachLast: ['balance'],
       // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). It shows by
       // itself autoShowPerVisit times a visit in the coach box, then waits behind "Show me the balance". positiveOnly:
       // only equations with plus signs and a positive solution (the balance breaks with negatives). minFrame: the

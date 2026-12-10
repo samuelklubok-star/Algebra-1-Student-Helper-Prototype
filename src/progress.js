@@ -570,5 +570,31 @@
     return { done: done, fresh: fresh };
   }
 
-  return { catalog: catalog, init: init, step: step, status: status, view: view, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff };
+  // K08: one order for a skill's problems, used by "Next problem", "Practice this skill" and the core picker. The problems
+  // whose MAIN skill is `id`, by level, then plain before story within a level, then list order. byId: problem id ->
+  // problem (the page's bank and pool). problemLevel: the problem's `level`, else 1 / 2 / 3 by its solution's length.
+  function problemLevel(p) { if (!p) return 3; if (p.level) return p.level; var n = (p.solution || []).length; return n <= 1 ? 1 : n === 2 ? 2 : 3; }
+  function skillOrder(cat, id, byId) {
+    var c = cat && cat.byId && cat.byId[id];
+    if (!c) return [];
+    var rows = [];
+    for (var i = 0; i < c.main.length; i++) { var p = byId[c.main[i]]; if (p) rows.push({ id: p.id, lv: problemLevel(p), story: p.story ? 1 : 0, at: i }); }
+    rows.sort(function (a, b) { return a.lv - b.lv || a.story - b.story || a.at - b.at; });
+    var out = [];
+    for (i = 0; i < rows.length; i++) out.push(rows[i].id);
+    return out;
+  }
+  // the first problem after currentId in skillOrder not in skip (an object of ids); at the end it wraps to the first one
+  // not in skip; null when none is left
+  function nextInSkill(cat, id, byId, currentId, skip) {
+    var list = skillOrder(cat, id, byId), at = list.indexOf(currentId), n = list.length;
+    skip = skip || {};
+    for (var k = 1; k <= n; k++) {
+      var q = list[((at < 0 ? -1 : at) + k + n) % n];
+      if (q !== currentId && !skip[q]) return q;
+    }
+    return null;
+  }
+  return { catalog: catalog, init: init, step: step, status: status, view: view, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
+    skillOrder: skillOrder, nextInSkill: nextInSkill, problemLevel: problemLevel };
 }));
