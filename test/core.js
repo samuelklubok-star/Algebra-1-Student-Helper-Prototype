@@ -65,6 +65,9 @@ const lookSrc = fs.readFileSync(path.join(ROOT, 'src/look-config.js'), 'utf8');
 const LC = require('../src/look-config.js');
 const ids = new Set();
 (app.match(/featureOn\('([a-z0-9-]+)'\)/g) || []).forEach((m) => ids.add(m.slice(11, -2)));
+const coreIds = JSON.parse((app.match(/var CORE_IDS = (\[[^\]]+\])/) || [0, '[]'])[1].replace(/'/g, '"').replace(/\s+/g, ' '));
+ok(coreIds.length === 31, 'the 31 feature ids (resolved K16)', coreIds.length);
+ok([...ids].every((id) => coreIds.indexOf(id) >= 0), 'every id the page reads is one of the 31', [...ids].filter((id) => coreIds.indexOf(id) < 0));
 const named = [...ids].filter((id) => new RegExp('(^|[\\s,])' + id.replace(/-/g, '\\-') + '([\\s,]|$)', 'm').test(lookSrc.split('core: {')[0]));
 ok(named.length === ids.size, 'every feature id the page reads is named in the config comment', [...ids].filter((id) => named.indexOf(id) < 0));
 ok(LC.core && LC.core.on === true && Array.isArray(LC.core.keep), 'core is on by default for the student pages, with a keep list');
@@ -143,7 +146,9 @@ async function browser() {
   console.log('Calm budget: ' + rows.join('; '));
   // the switch matrix (K16): core off, core on, core on with each id alone in keep
   const featureIds = [...ids].sort();
-  const settings = [['core off', 'x.core.on = false;'], ['core on', 'x.core.on = true;']].concat(featureIds.map((id) => ['keep ' + id, 'x.core.on = true; x.core.keep = ["' + id + '"];']));
+  const bundles = [['tree', 'explain'], ['tree', 'explain', 'game'], ['session', 'tree', 'explain'], ['session', 'tree', 'explain', 'game'], ['find', 'tree', 'explain'], ['ai', 'photo']];
+  const settings = [['core off', 'x.core.on = false;'], ['core on', 'x.core.on = true;']].concat(featureIds.map((id) => ['keep ' + id, 'x.core.on = true; x.core.keep = ["' + id + '"];']),
+    bundles.map((b) => ['keep ' + b.join('+'), 'x.core.on = true; x.core.keep = ' + JSON.stringify(b) + ';']));
   let matrixOk = 0;
   for (const [name, cfg] of settings) {
     const o = await open({ w: 1366, h: 900, cfg });

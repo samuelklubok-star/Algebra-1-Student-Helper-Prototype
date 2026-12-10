@@ -40,9 +40,23 @@
     return { on: on, keep: (c && c.keep) || [], needs: (c && c.needs) || {} };
   }());
   function coreOn() { return CORE_CFG.on; }
+  // the 31 ids (resolved K16): an id not in this list is today's page (true); a static test keeps unknown ids out
+  var CORE_IDS = ['tree', 'game', 'session', 'checkup', 'full-checkup', 'unlock', 'savecode', 'review', 'regents', 'find', 'naming', 'explain',
+    'which', 'path', 'explore', 'whats-next', 'see-example', 'sample-on-load', 'warmup', 'rungs-4-5', 'found', 'skill-moment', 'balance-auto',
+    'idle-offers', 'sound', 'accents', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line'];
+  // an older on/off key that already turns a feature off says off here too, on every page
+  function coreOldKeyOff(id) {
+    var L = window.StepCheckLookConfig || {}, PCc = window.StepCheckPicturesConfig || {}, NC = window.StepCheckStepsConfig || {};
+    if (id === 'found') return !!(PCc.visuals && PCc.visuals.found && PCc.visuals.found.on === false);
+    if (id === 'skill-moment') return !!(L.celebrate && L.celebrate.on === false);
+    if (id === 'sound') return !!(L.sound && L.sound.on === false);
+    if (id === 'copy-line') return !!(NC.sheet && NC.sheet.copyLine === false);
+    return false;
+  }
   function featureOn(id, seen) {
-    if (!CORE_CFG.on) return true;
-    if (CORE_CFG.keep.indexOf(id) < 0) return false;
+    if (CORE_IDS.indexOf(id) < 0) return true;
+    if (coreOldKeyOff(id)) return false;
+    if (CORE_CFG.on && CORE_CFG.keep.indexOf(id) < 0) return false;
     var n = CORE_NEEDS(id);
     seen = seen || {};
     if (seen[id]) return true;
@@ -53,8 +67,8 @@
   function CORE_NEEDS(id) { return CORE_CFG.needs[id] || []; }
   // the help pieces the session already hides (ssHides) and the ones core turns off, in one guard: helpOff(what) is true
   // when the feature behind `what` is off, or when "Today's session" hides it (ssHides keeps the session's own rule)
-  var HELP_IDS = { 'whats-next': 'whats-next', 'whats-next-idle': 'idle-offers', example: 'see-example', explore: 'explore', find: 'find' };
-  function helpOff(what) { var id = HELP_IDS[what]; return !!(id && !featureOn(id)) || ssHides(what); }
+  var HELP_IDS = { 'whats-next': ['whats-next'], 'whats-next-idle': ['whats-next', 'idle-offers'], example: ['see-example'], explore: ['explore'], find: ['find'] };
+  function helpOff(what) { var ids = HELP_IDS[what] || []; for (var i = 0; i < ids.length; i++) if (!featureOn(ids[i])) return true; return ssHides(what); }
   if (!featureOn('path')) { Fd = null; CK = null; }   // K16: Like terms practice and "did it click" (cut candidates, K28)
 
   // ---------------------------------------------------------------- text size
@@ -661,7 +675,8 @@
 
   // ---------------------------------------------------------------- problem picker
   function renderTabs() {
-    var modes = [{ id: 'custom', label: t('tab-custom') }].concat(findReady() && !helpOff('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
+    var ow = featureOn('other-ways');   // K16: Find, Which and Like terms in "Other ways to practice"; "My own problem" stays
+    var modes = [{ id: 'custom', label: t('tab-custom') }].concat(ow && findReady() && !helpOff('find') ? [{ id: 'find', label: t('find-title') }] : [], ow && whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], ow && pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
     if (pfOn()) {
       pfMake();
       // one way in (4.1): the kinds of problem in the first row; the other ways to practice in their own fold
@@ -8246,7 +8261,7 @@
   // teacher / saveShown: the closing screen's "Show your teacher" card is open / "Save my progress" was pressed
   var SSN = { st: null, past: [], seed: 0, declined: false, opening: false, given: {}, keep: null, note: null, verdict: null, learn: null, rv: null, rvQs: null, rvDone: null, drawn: '', questDone: false, teacher: false, saveShown: false, photoHid: false, unread: 1, engine: null,
     pace: null, slips: {}, paceKeep: null, paceFind: {} };
-  function ssReady() { return !!(SS && SSC && progReady() && gameReady()); }
+  function ssReady() { return !!(SS && SSC && progReady() && GM); }   // K16: game.js loaded; its screens may be off
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
   function ssBankTopic() { return bankTopic() && state.topic !== 'regents'; }   // (a "Regents practice" question is never a session problem)
   // what the page takes away until the first Check of "One more on your own" (empty at every other moment)
@@ -10851,6 +10866,7 @@
   function initViews() {
     if (!treeReady()) {
       progInit();   // K16: the record runs without the tree (recReady)
+      var vp = $('view-practice'); if (vp) { vp.removeAttribute('role'); vp.removeAttribute('aria-labelledby'); }   // no orphan tab panel
       $('view-tabs').hidden = true;
       ['tree-tutor', 'tree-review'].forEach(function (id) { if ($(id)) $(id).parentNode.hidden = true; });   // no tree: no tree switches in "For teachers"
       return;

@@ -92,12 +92,16 @@
     //   topic-pills   the 8 topic pills (the full page's picker); core uses "Pick what to practice"
     //   explore, path, which, review, full-checkup, photo   cut candidates (K28, K29): off while core is on
     //   copy-line     "Copy line n" under the sheet's More (K01), kept on the core page
+    // Never switchable (no id): Check and the line marks, the leak guard and verifyExample, the hint door and rungs 1-3,
+    // the count picture cards, the class bar and its notice, the teacher-link gate (decision 1), the language, Read
+    // aloud, the math words, the teacher card, every label. An older key (visuals.found.on, celebrate.on, sound.on,
+    // sheet.copyLine) that says off turns its id off on every page.
     core: {
       on: true,
       keep: ['copy-line'],
-      needs: { unlock: ['tree'], naming: ['tree'], checkup: ['tree'], regents: ['tree', 'game'], savecode: ['tree'],
-        session: ['tree', 'game'], game: ['tree'], find: ['tree'], which: ['tree'], review: ['tree', 'savecode'],
-        'full-checkup': ['checkup'] }
+      needs: { tree: ['explain'], game: ['tree'], session: ['tree'], checkup: ['tree'], 'full-checkup': ['checkup'],
+        unlock: ['tree'], savecode: ['tree'], review: ['tree', 'savecode'], regents: ['tree', 'game'], find: ['tree'],
+        naming: ['tree'], which: ['tree'], path: ['other-ways'], 'skill-moment': ['tree'], photo: ['ai'] }
     }
   };
 }));
