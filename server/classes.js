@@ -2,7 +2,10 @@
  * Class totals for the teacher dashboard. Privacy review: docs/privacy/privacy-review.md.
  *
  * For each class code the server keeps only counts, one set per day: how many problems were finished and how
- * many were started but not finished (by problem id), and in how many problems each mistake type came up.
+ * many were started but not finished (by problem id), and in how many problems each mistake type came up, and
+ * (Classroom-ready version 1, K26, behind its own switch) in how many problems of each id each mistake type came up
+ * ("slips": a flat map "problemId mistakeId" -> count, made from the same five fields, never a new field).
+ * A day is the school's day (K25 / K26: one time-zone setting, CLASS_TZ), still the date only, never a time.
  * There are no names, no accounts, no student work, and nothing that tells one student from another.
  * Days older than 30 are deleted, and a class with no practice for 30 days is deleted with its code.
  * The teacher's dashboard key is stored only as a SHA-256 hash.
@@ -27,6 +30,19 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 function normalizeCode(s) { return typeof s === 'string' ? s.toUpperCase().replace(/[^0-9A-Z]/g, '') : ''; }
 function validCode(s) { return CODE_RE.test(normalizeCode(s)); }
 function dayString(ms) { return new Date(ms).toISOString().slice(0, 10); }
+// K25 / K26: the school's calendar day for a moment (the date only), and calendar-date arithmetic (never "now minus 24
+// hours", which is wrong once a year at the clock change)
+function dayIn(tz) {
+  let fmt = null;
+  try { fmt = tz ? new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }) : null; } catch (e) { fmt = null; }
+  return (ms) => {
+    if (!fmt) return dayString(ms);
+    const parts = fmt.formatToParts(new Date(ms)), get = (t) => (parts.find((x) => x.type === t) || {}).value;
+    return get('year') + '-' + get('month') + '-' + get('day');
+  };
+}
+function addDays(day, n) { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+const SLIP_KEY = (problem, mistake) => problem + ' ' + mistake;
 function hashKey(key) { return crypto.createHash('sha256').update(String(key)).digest('hex'); }
 
 // One message from a student's page: { code, problem, outcome, was?, mistakes? }. Any other field is refused,
@@ -51,12 +67,19 @@ function validateEvent(body) {
  *   now   clock in ms (tests pass a fake one)
  *   log   function (line) for problems with the file; lines never include codes, keys or counts
  *   max   most classes the server will hold
+ *   tz    the school's time zone for Today and Yesterday (default America/New_York; '' for UTC days)
+ *   slips true: keep the per-problem slip counts and give each problem's top slip (default true)
+ *   slipMin  the fewest tries of a problem in a period before its top slip is given (default 3); the server leaves the
+ *         cell out below it, so a small group's one student is never named by a cell
  */
 function createClassStore(opts) {
   const file = opts.file;
   const now = opts.now || Date.now;
   const log = opts.log || (() => {});
   const max = opts.max || 500;
+  const localDay = dayIn(opts.tz === undefined ? 'America/New_York' : opts.tz);
+  const keepSlips = opts.slips !== false;
+  const slipMin = typeof opts.slipMin === 'number' && opts.slipMin > 0 ? opts.slipMin : 3;
   let data = { format: 1, classes: {} };
   let timer = null;
   let lastPrune = -Infinity;
@@ -73,7 +96,13 @@ function createClassStore(opts) {
           let dropped = 0;
           for (const d of Object.keys(c.days)) {
             const day = c.days[d];
-            if (!(day && isCounts(day.finished) && isCounts(day.unfinished) && isCounts(day.mistakes))) { delete c.days[d]; dropped++; }
+            if (!(day && isCounts(day.finished) && isCounts(day.unfinished) && isCounts(day.mistakes))) { delete c.days[d]; dropped++; continue; }
+            // K26: the slips map, when there, is checked like the others; a key that is not a known problem and a known
+            // mistake drops the map (never the day's other counts)
+            if (day.slips !== undefined && !(isCounts(day.slips) && Object.keys(day.slips).every((k) => { const p = k.split(' '); return p.length === 2 && PROBLEM_IDS.indexOf(p[0]) >= 0 && MISTAKE_IDS.indexOf(p[1]) >= 0; }))) {
+              delete day.slips; log({ classes: 'data file had a damaged slips map; it was dropped' });
+            }
+            for (const k of Object.keys(day)) if (['finished', 'unfinished', 'mistakes', 'slips'].indexOf(k) < 0) delete day[k];   // a key the store does not know is never kept
           }
           if (dropped) log({ classes: 'data file had ' + dropped + ' damaged day(s); they were dropped' });
           data.classes[code] = c;
@@ -107,7 +136,7 @@ function createClassStore(opts) {
     const t = now();
     if (!force && t - lastPrune < 60 * 1000) return false;
     lastPrune = t;
-    const cutoff = dayString(t - (RETENTION_DAYS - 1) * DAY_MS);
+    const cutoff = addDays(localDay(t), -(RETENTION_DAYS - 1));
     let changed = false;
     for (const code of Object.keys(data.classes)) {
       const c = data.classes[code];
@@ -132,19 +161,35 @@ function createClassStore(opts) {
     return a.length === b.length && crypto.timingSafeEqual(a, b);
   }
 
-  // Sum of the day sets from the last `days` days (today included).
-  function sum(c, days) {
-    const from = dayString(now() - (days - 1) * DAY_MS);
-    const out = { finished: {}, unfinished: {}, mistakes: {} };
+  // Sum of the day sets of some days. K26: each problem's top slip ("other" never) with its count and the problem's
+  // tries, only when the problem has slipMin tries or more in the period; the per-problem slips are never sent as such.
+  function sumDays(c, keep) {
+    const out = { finished: {}, unfinished: {}, mistakes: {} }, slips = {};
     for (const day of Object.keys(c.days)) {
-      if (day < from) continue;
+      if (!keep(day)) continue;
       for (const kind of Object.keys(out)) {
         const counts = c.days[day][kind] || {};
         for (const id of Object.keys(counts)) out[kind][id] = (out[kind][id] || 0) + counts[id];
       }
+      const sl = c.days[day].slips || {};
+      for (const k of Object.keys(sl)) slips[k] = (slips[k] || 0) + sl[k];
+    }
+    if (keepSlips) {
+      out.top = {};
+      for (const k of Object.keys(slips)) {
+        const [problem, mistake] = k.split(' ');
+        if (mistake === 'other' || problem === 'custom') continue;
+        const tries = (out.finished[problem] || 0) + (out.unfinished[problem] || 0);
+        if (tries < slipMin) continue;
+        const cur = out.top[problem];
+        if (!cur || slips[k] > cur.n || (slips[k] === cur.n && mistake < cur.id)) out.top[problem] = { id: mistake, n: slips[k], tries };
+      }
     }
     return out;
   }
+  // the last `days` days of the school's calendar, today included
+  function sum(c, days) { const from = addDays(localDay(now()), -(days - 1)); return sumDays(c, (d) => d >= from); }
+  function hasCounts(day) { return day && ['finished', 'unfinished', 'mistakes'].some((k) => day[k] && Object.keys(day[k]).length); }
 
   return {
     retentionDays: RETENTION_DAYS,
@@ -160,7 +205,7 @@ function createClassStore(opts) {
       }
       if (data.classes[code]) return { error: 'class_limit' };
       const key = crypto.randomBytes(18).toString('base64url');
-      data.classes[code] = { keyHash: hashKey(key), made: dayString(now()), days: {} };
+      data.classes[code] = { keyHash: hashKey(key), made: localDay(now()), days: {} };
       write();
       return { code, key, retentionDays: RETENTION_DAYS };
     },
@@ -173,13 +218,15 @@ function createClassStore(opts) {
     record(ev) {
       const c = find(ev.code);
       if (!c) return false;
-      const today = dayString(now());
+      const today = localDay(now());
       const day = c.days[today] || (c.days[today] = { finished: {}, unfinished: {}, mistakes: {} });
       for (const k of ['finished', 'unfinished', 'mistakes']) if (!day[k] || typeof day[k] !== 'object') day[k] = {};
+      if (keepSlips && (!day.slips || typeof day.slips !== 'object')) day.slips = {};
       if (ev.was !== 'unfinished') {
         day[ev.outcome][ev.problem] = (day[ev.outcome][ev.problem] || 0) + 1;
       } else if (ev.outcome === 'finished') {
-        for (const d of [today, dayString(now() - DAY_MS)]) {
+        // the problem was counted unfinished today or on the calendar day before (the school's days)
+        for (const d of [today, addDays(today, -1)]) {
           const u = c.days[d] && c.days[d].unfinished;
           if (u && u[ev.problem] > 0) {
             if (--u[ev.problem] === 0) delete u[ev.problem];
@@ -188,17 +235,25 @@ function createClassStore(opts) {
         }
         day.finished[ev.problem] = (day.finished[ev.problem] || 0) + 1;
       }
-      new Set(ev.mistakes || []).forEach((m) => { day.mistakes[m] = (day.mistakes[m] || 0) + 1; });
+      new Set(ev.mistakes || []).forEach((m) => {
+        day.mistakes[m] = (day.mistakes[m] || 0) + 1;
+        if (keepSlips) day.slips[SLIP_KEY(ev.problem, m)] = (day.slips[SLIP_KEY(ev.problem, m)] || 0) + 1;
+      });
       writeSoon();
       return true;
     },
 
-    // The dashboard's numbers: sums for the last 7 and last 30 days. Nothing per day, nothing per student.
+    // The dashboard's numbers: sums for today, the last day with practice before today ("yesterday": on a Monday, the
+    // Friday), the last 7 and the last 30 school days. Nothing per student.
     totals(code, key) {
       const c = find(code);
       if (!c) return { error: 'unknown_class' };
       if (!keyMatches(c, key)) return { error: 'forbidden' };
-      return { code: normalizeCode(code), retentionDays: RETENTION_DAYS, periods: { 7: sum(c, 7), 30: sum(c, 30) } };
+      const today = localDay(now());
+      const before = Object.keys(c.days).filter((d) => d < today && hasCounts(c.days[d])).sort();
+      const yday = before.length ? before[before.length - 1] : null;
+      return { code: normalizeCode(code), retentionDays: RETENTION_DAYS, today, yesterdayDay: yday, slips: keepSlips, slipMin,
+        periods: { today: sumDays(c, (d) => d === today), yesterday: sumDays(c, (d) => d === yday), 7: sum(c, 7), 30: sum(c, 30) } };
     },
 
     // The teacher's delete-all button: the class code and every count, gone from memory and disk now.
@@ -218,4 +273,4 @@ function createClassStore(opts) {
 }
 
 // normalizeCode, validCode, CODE_ALPHABET, PROBLEM_IDS and MISTAKE_IDS are exported for tests to reach; nothing reads them today.
-module.exports = { createClassStore, validateEvent, normalizeCode, validCode, RETENTION_DAYS, CODE_ALPHABET, PROBLEM_IDS, MISTAKE_IDS };
+module.exports = { createClassStore, validateEvent, normalizeCode, validCode, RETENTION_DAYS, CODE_ALPHABET, PROBLEM_IDS, MISTAKE_IDS, dayIn, addDays };
