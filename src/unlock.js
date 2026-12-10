@@ -65,7 +65,7 @@
     function fair(text) { return !(DG && DG.guessable && DG.guessable(text, kinds)); }
     for (i = 0; i < (opts.problems || []).length; i++) byProblem[opts.problems[i].id] = opts.problems[i];
     var P = { target: id, chain: chainOf(cat, state || PG.init(), id, R.maxQuestions), pool: {}, minQuestions: R.minQuestions, maxQuestions: R.maxQuestions,
-      targetQuestions: R.targetQuestions, maxMisses: R.maxMisses, direct: [] };
+      targetQuestions: R.targetQuestions, maxMisses: R.maxMisses, direct: [], confirm: R.confirmPrereq !== false };
     // the questions of each skill in the chain: fresh items first, then practice problems, then the used items again
     var items = {};
     (opts.items || []).forEach(function (it, k) { if (!it || !it.skill || !it.text || !has(P.chain, it.skill) || !fair(it.text)) return; (items[it.skill] = items[it.skill] || []).push({ key: 'item:' + it.skill + ':' + k, text: it.text, textEs: it.textEs || null, story: it.story || null, storyEs: it.storyEs || null }); });
@@ -99,7 +99,7 @@
     var n = state.asked.length;
     if (!n || n >= P.maxQuestions) return null;
     var last = state.asked[n - 1];
-    if (state.right[n - 1] || !has(P.direct || [], last) || count(state, last) !== 1) return null;
+    if (P.confirm === false || state.right[n - 1] || !has(P.direct || [], last) || count(state, last) !== 1) return null;
     return (P.pool[last] || []).length > 1 ? last : null;
   }
   function nextUnasked(P, state, from) {
@@ -148,7 +148,7 @@
   }
   function stop(state) { var nx = copy(state || init()); nx.over = true; return nx; }
   // a direct prerequisite whose latest answer is a miss (missed, and missed again or not asked again)
-  function directMissed(P, state) { return (P.direct || []).some(function (d) { return latest(state, d) === false; }); }
+  function directMissed(P, state) { return P.confirm !== false && (P.direct || []).some(function (d) { return latest(state, d) === false; }); }
   // what to practice when the check is not passed, never a skill answered right (Simplify review K15): the first
   // prerequisite whose latest answer is a miss; else the target itself when it was missed; else the nearest
   // prerequisite not answered right; else the target
@@ -166,7 +166,8 @@
     }
     var m = misses(state), enough = state.asked.length >= Math.min(P.minQuestions, P.chain.length + P.targetQuestions - 1);
     var passed = enough && targetAsked > 0 && targetRight === targetAsked && m <= P.maxMisses && !directMissed(P, state);
-    return { passed: passed, gap: passed ? null : gapOf(P, state), covered: covered, asked: state.asked.slice(), misses: m, over: state.over || next(P, state) === null };
+    var gap = passed ? null : gapOf(P, state);
+    return { passed: passed, gap: gap, gapIsTarget: !!gap && gap === P.target, covered: covered, asked: state.asked.slice(), misses: m, over: state.over || next(P, state) === null };
   }
 
   // whether a locked skill can be unlocked by a check (opts as for plan)

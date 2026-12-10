@@ -2366,11 +2366,13 @@
     var lines = lineTexts.slice(), R = kindCheck(P, lines, opts);
     for (var tries = 0; tries < 6 && R && R.ok && R.firstUnreadable >= 0 && R.firstWrong < 0; tries++) {
       var k = R.firstUnreadable, t = String(lines[k] == null ? '' : lines[k]);
-      if (t !== lineTexts[k] || (t.match(/=/g) || []).length !== 1 || /[<>\u2264\u2265\u2260!]/.test(t)) break;
-      var halves = t.split('=');
+      // one = or one ≈ (both read the same either way round), and no other relation
+      var rel = (t.match(/=/g) || []).length === 1 && t.indexOf('\u2248') < 0 ? '=' : (t.match(/\u2248/g) || []).length === 1 && t.indexOf('=') < 0 ? '\u2248' : null;
+      if (t !== lineTexts[k] || !rel || /[<>\u2264\u2265\u2260!]/.test(t)) break;
+      var halves = t.split(rel);
       if (!/\S/.test(halves[0]) || !/\S/.test(halves[1])) break;
       var trial = lines.slice();
-      trial[k] = halves[1].replace(/^\s+|\s+$/g, '') + ' = ' + halves[0].replace(/^\s+|\s+$/g, '');
+      trial[k] = halves[1].replace(/^\s+|\s+$/g, '') + ' ' + rel + ' ' + halves[0].replace(/^\s+|\s+$/g, '');
       var R2 = kindCheck(P, trial, opts);
       if (!R2 || !R2.ok || !R2.lines[k] || R2.lines[k].status === 'unreadable') break;
       R2.lines[k].raw = lineTexts[k];

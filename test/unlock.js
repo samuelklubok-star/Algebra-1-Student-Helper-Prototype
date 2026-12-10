@@ -111,7 +111,7 @@ function run(P, knows) {
   const st2 = run(P, P.chain.slice(1));
   const r2 = U.result(P, st2);
   // Simplify review K15 (changed on purpose): only the target missed names the target itself, never a skill answered right
-  ok(!r2.passed && r2.gap === id, `the target missed: not passed, the gap is the target itself (${r2.gap})`);
+  ok(!r2.passed && r2.gap === id && r2.gapIsTarget, `the target missed: not passed, the gap is the target itself (${r2.gap})`);
   ok(st2.asked[0] === id && st2.asked[1] !== id, `a miss steps down to a prerequisite (${st2.asked.join(', ')})`);
   ok(st2.asked.length >= P.minQuestions, `the target missed: still at least ${P.minQuestions} questions (${st2.asked.length})`);
   // a prerequisite missed and the target right twice: the gap is that prerequisite when the misses are too many
@@ -155,7 +155,7 @@ function run(P, knows) {
   ok(st.asked.filter((x) => x === id).length === 1 && st.asked.length <= 3, `targetQuestions 1, maxQuestions 3: ${st.asked.join(', ')}`);
   const st1 = run(P, P.chain.slice(0, 1).concat(P.chain.slice(2)));
   ok(!U.result(P, st1).passed, 'maxMisses 0: one miss is not a pass');
-  ok(U.config.minQuestions === 4 && U.config.maxQuestions === 6 && U.config.targetQuestions === 2 && U.config.maxMisses === 1, 'the defaults are the config file');
+  ok(U.config.minQuestions === 4 && U.config.maxQuestions === 6 && U.config.targetQuestions === 2 && U.config.maxMisses === 1 && U.config.confirmPrereq === true, 'the defaults are the config file');
   ok(CFG.unlock === U.config, 'the module reads the unlock section of the config');
 }
 
@@ -213,6 +213,10 @@ function run(P, knows) {
   ok(passBad === 0, `K15: no pass with a direct prerequisite missed (${passBad} of ${runs})`);
   ok(gapBad === 0, `K15: no gap names a skill answered right (${gapBad} of ${runs})`);
   console.log(`  K15: ${runs} one-miss runs over ${checkable.length} skills: ${passBad} passes after a missed direct prerequisite, ${gapBad} gaps on a skill answered right`);
+  // the switch: confirmPrereq false brings back the older pass mark (no second question, a missed prerequisite may pass)
+  const Po = U.plan(cat, fresh, id, Object.assign({ config: { confirmPrereq: false } }, opts));
+  const so = run(Po, Po.chain.filter((x) => x !== d));
+  ok(so.asked.filter((x) => x === d).length === 1 && U.result(Po, so).passed === (U.result(Po, so).misses <= Po.maxMisses), `confirmPrereq false: ${d} asked once, the older pass mark (${so.asked.join(', ')})`);
 }
 
 // ---------------------------------------------------------------- 6. plain ES5, no DOM

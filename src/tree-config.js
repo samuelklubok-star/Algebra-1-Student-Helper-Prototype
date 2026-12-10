@@ -179,7 +179,10 @@
     // times while it is answered right), a step down to a prerequisite after a miss. Pass mark: every question on the
     // target right and at most maxMisses misses in all. A pass opens the skill for the visit and marks the
     // prerequisites answered right as done; otherwise the first prerequisite missed is the gap to practice.
-    unlock: { minQuestions: 4, maxQuestions: 6, targetQuestions: 2, maxMisses: 1 },
+    // confirmPrereq (Simplify review K15, held for the owner's yes): a miss on a direct prerequisite gets one more
+    // question on that skill, and the check passes only when every missed direct prerequisite has a later right answer;
+    // false brings back the older pass mark
+    unlock: { minQuestions: 4, maxQuestions: 6, targetQuestions: 2, maxMisses: 1, confirmPrereq: true },
 
     // A short review at the start of a session (six improvements, Part 2, item 4; src/review.js): retrieval practice on
     // skills that are already done. Never forced ("Start" / "Not today"), no hints before answering.

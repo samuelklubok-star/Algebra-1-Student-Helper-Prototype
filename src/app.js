@@ -6299,7 +6299,7 @@
       else if (res.passed) {
         box.appendChild(h('p', { text: t('unl-passed', { skill: skillName(n.id) }) }));
         if (res.covered.length) box.appendChild(h('p', { text: t('unl-covered', { skills: res.covered.map(skillName).join(', ') }) }));
-      } else if (res.gap) box.appendChild(h('p', { text: t(res.gap === n.id ? 'unl-failed-self' : 'unl-failed', { skill: skillName(res.gap) }) }));
+      } else if (res.gap) box.appendChild(h('p', { text: t(res.gapIsTarget ? 'unl-failed-target' : 'unl-failed', { skill: skillName(res.gap) }) }));
       var acts = h('div', { class: 'diag-actions' });
       if (res.passed) acts.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-practice', onclick: function () { tree.unlock = null; practiceSkill(n.id); } }, t('tree-practice')));
       else if (res.gap && !U.stopped) acts.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-practice', onclick: function () { tree.unlock = null; practiceSkill(res.gap); } }, t('unl-practice', { skill: skillName(res.gap) })));
