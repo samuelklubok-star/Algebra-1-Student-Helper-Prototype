@@ -62,6 +62,7 @@
     // around it ignored) shows the teacher view's switch for this visit, as the link does. It keeps students from
     // finding the answers by accident; it is not a password (it is in the page for anyone who reads its code). What is
     // typed is never stored or sent. word: '' takes the box away (then only the link works).
+    // K10: the word is printed on no page and in no doc (only here); whoever shares the page tells the teacher.
     teachers: { word: 'lighthouse' },
     // Core mode (K16, the Simplify review's version 1): ONE switch for the student page. With `on: true` every feature
     // id below is off unless `keep` lists it (and every id it `needs`); src/app.js reads featureOn(id) before a feature

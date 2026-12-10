@@ -84,7 +84,7 @@ const modules = [['ENGINE', 'engine.js'], ['PROBLEMS', 'problems.js'], ['STRINGS
   ['TREE_CONFIG', 'tree-config.js'], ['PROGRESS', 'progress.js'], ['DIAGNOSTIC', 'diagnostic.js'], ['UNLOCK', 'unlock.js'], ['SAVECODE', 'savecode.js'], ['GAME', 'game.js'],
   ['EXPLORER_CONFIG', 'tree-explorer-config.js'], ['EXPLORER', 'tree-explorer.js'], ['STEPS_CONFIG', 'steps-config.js'], ['STEPS', 'steps.js'], ['SESSION', 'session.js'],
   ['SPEAK', 'speak.js'], ['GLOSSARY', 'glossary.js'], ['PICTURES_CONFIG', 'pictures-config.js'], ['PICTURES', 'pictures.js'], ['VISUALS', 'visuals.js'], ['EXAMPLES', 'examples.js'],
-  ['EXPLORE', 'explore.js'], ['FADING', 'fading.js'], ['CLICKED', 'clicked.js'], ['WHICH', 'which.js'], ['FIND', 'find.js'], ['REVIEW', 'review.js'], ['REGENTS', 'regents.js'],
+  ['EXPLORE', 'explore.js'], ['FADING', 'fading.js'], ['CLICKED', 'clicked.js'], ['WHICH', 'which.js'], ['FIND', 'find.js'], ['REVIEW', 'review.js'], ['REGENTS', 'regents.js'], ['LINK', 'link.js'],
   ['LOOK_CONFIG', 'look-config.js'], ['LOOK_ICONS', 'look-icons.js'], ['LOOK_ART', 'look-art.js'], ['SOUND', 'sound.js'], ['APP', 'app.js']].map(([slot, name, code]) => ({ slot, name, code: code || src(name) }));
 // the order above must be the order of the page: a module moved in src/shell.html is moved here too
 const slotOrder = (html.match(/\/\*@@[A-Z_]+@@\*\//g) || []).map((m) => m.slice(4, -4)).filter((k) => !/CSS$/.test(k) && k !== 'BOOT' && k !== 'START');
@@ -116,7 +116,10 @@ const withFonts = (f) => {
   if (t.split('<!--@@FONTS@@-->').length !== 2) throw new Error('placeholder <!--@@FONTS@@--> missing (or twice) in src/' + f);
   return t.replace('<!--@@FONTS@@-->', () => fontsTag);
 };
-const teacher = fill(withFonts('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
+// K24 / K25 / K26: the teacher page carries the names, levels and engine answers it needs (scripts/teacher-data.js), never
+// src/problems.js (its hidden story equations, meaning-question keys and solutions), and src/link.js to write the links
+const teacherData = '(function (root) { root.StepCheckTeacherData = ' + JSON.stringify(require('./scripts/teacher-data.js').build(), null, 0) + '; }(typeof self !== \'undefined\' ? self : this));';
+const teacher = fill(withFonts('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@TEACHER_DATA@@*/': teacherData, '/*@@LINK@@*/': src('link.js'), '/*@@WARMUP@@*/': src('warmup.js'), '/*@@TEACHER@@*/': src('teacher.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
 const mathjsTag = (src('shell.html').match(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/mathjs@[0-9.]+\/lib\/browser\/math\.js"><\/script>/) || [])[0];

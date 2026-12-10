@@ -325,7 +325,10 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
       const file = JSON.parse(fs.readFileSync(cls.file, 'utf8'));
       const keysSeen = new Set();
       Object.values(file.classes).forEach((c) => { Object.keys(c).forEach((k) => keysSeen.add('class.' + k)); Object.values(c.days).forEach((d) => Object.keys(d).forEach((k) => keysSeen.add('day.' + k))); });
-      ok('classes: the file holds only codes, key hashes, dates and counts', [...keysSeen].sort().join() === 'class.days,class.keyHash,class.made,day.finished,day.mistakes,day.unfinished', [...keysSeen].join());
+      // K26 (changed on purpose): a day also holds the per-problem slip counts ("problemId mistakeId" -> count)
+      ok('classes: the file holds only codes, key hashes, dates and counts', [...keysSeen].sort().join() === 'class.days,class.keyHash,class.made,day.finished,day.mistakes,day.slips,day.unfinished', [...keysSeen].join());
+      const slipKeys = Object.values(file.classes).flatMap((c) => Object.values(c.days).flatMap((d) => Object.keys(d.slips || {})));
+      ok('classes: each slip key is a known problem id and a known mistake id, nothing else', slipKeys.length > 0 && slipKeys.every((k) => /^[a-z0-9-]+ [a-z0-9-]+$/.test(k)), slipKeys);
       const line = JSON.stringify(logs);
       ok('log: class routes are logged without the class code or key', !line.includes(code) && !line.includes(key) && line.includes('/api/class/:code/totals') && !line.includes('127.0.0.1'), line.slice(0, 300));
     });
@@ -446,6 +449,98 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     });
   }
 
+  // ---------------------------------------------------------------- Classroom-ready version 1 (K25, K26): the school's day,
+  // Today and Yesterday, the top slip per problem with its minimum count, and the separate budgets
+  {
+    const HOUR = 60 * 60 * 1000;
+    // 9 Dec 2026, 10:00 in New York (15:00 UTC): class work; 20:30 New York (01:30 UTC on 10 Dec): homework
+    let clock = Date.UTC(2026, 11, 9, 15, 0, 0);
+    const cls = tempClasses({ tz: 'America/New_York', slipMin: 3 });
+    await withServer({ client: mockClient(), classes: cls, now: () => clock }, async (base, logs, server) => {
+      const made = (await call(base, 'POST', '/api/class')).body, code = made.code, key = made.key;
+      const ev = (body) => call(base, 'POST', '/api/class/event', Object.assign({ code }, body));
+      const tot = async () => (await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key)).body;
+      await ev({ problem: 'lin-1', outcome: 'unfinished', mistakes: ['sign-slip'] });
+      await ev({ problem: 'lin-1', outcome: 'unfinished', mistakes: ['sign-slip'] });
+      let T = await tot();
+      ok('K25: Today holds the class work, by the school\'s day', T.today === '2026-12-09' && T.periods.today.unfinished['lin-1'] === 2 && T.yesterdayDay === null, T);
+      ok('K26: a problem with 2 tries has no top slip (the server leaves the cell out)', !T.periods.today.top['lin-1'] && T.slipMin === 3 && T.slips === true, T.periods.today);
+      await ev({ problem: 'lin-1', outcome: 'finished', mistakes: ['sign-slip', 'arithmetic'] });
+      await ev({ problem: 'lin-1', outcome: 'finished', mistakes: ['other'] });
+      T = await tot();
+      ok('K26: at 3 tries or more, the top slip with its count and the problem\'s tries; never "other"', JSON.stringify(T.periods.today.top['lin-1']) === JSON.stringify({ id: 'sign-slip', n: 3, tries: 4 }), T.periods.today.top);
+      ok('K26: the class-wide mistakes table is unchanged', T.periods.today.mistakes['sign-slip'] === 3 && T.periods.today.mistakes.other === 1, T.periods.today.mistakes);
+      // a slip that came up once on a problem with 4 tries: the server leaves it out (K26 §3, the slip's own count)
+      await ev({ problem: 'lin-3', outcome: 'unfinished', mistakes: ['sign-slip'] });
+      await ev({ problem: 'lin-3', outcome: 'finished' });
+      await ev({ problem: 'lin-3', outcome: 'finished' });
+      await ev({ problem: 'lin-3', outcome: 'finished', mistakes: ['arithmetic'] });
+      T = await tot();
+      ok('K26: a slip that came up once (4 tries) is not given: the browser never receives the small count', !T.periods.today.top['lin-3'] && !JSON.stringify(T).includes('lin-3 '), T.periods.today.top);
+      clock = Date.UTC(2026, 11, 10, 1, 30, 0);   // 20:30 New York, still 9 Dec there
+      await ev({ problem: 'lin-2', outcome: 'finished' });
+      T = await tot();
+      ok('K25: evening homework is on the school\'s same day (not the next UTC day)', T.today === '2026-12-09' && T.periods.today.finished['lin-2'] === 1, T.today);
+      clock = Date.UTC(2026, 11, 10, 13, 0, 0);   // 8:00 the next morning in New York
+      T = await tot();
+      ok('K26: the next morning, Yesterday holds the class work and the homework', T.today === '2026-12-10' && T.yesterdayDay === '2026-12-09' &&
+        T.periods.yesterday.finished['lin-2'] === 1 && T.periods.yesterday.unfinished['lin-1'] === 2 && !Object.keys(T.periods.today.finished).length, T);
+      clock = Date.UTC(2026, 11, 14, 13, 0, 0);   // the Monday after: Yesterday is the last day with practice
+      T = await tot();
+      ok('K26: on a later day, Yesterday is the last day with practice before today', T.yesterdayDay === '2026-12-09', T.yesterdayDay);
+      ok('K26: the 7-day sums still hold it', T.periods['7'].finished['lin-1'] === 2, T.periods['7']);
+      // a junk key in a day's slips map is dropped on load, never the day; an old file with no slips loads
+      server.classes.flush();
+      const file = JSON.parse(fs.readFileSync(cls.file, 'utf8'));
+      file.classes[code].days['2026-12-09'].slips['Maria Lopez|sign-slip'] = 1;
+      file.classes[code].days['2026-12-08'] = { finished: { 'lin-3': 1 }, unfinished: {}, mistakes: {}, name: 'Ana' };
+      fs.writeFileSync(cls.file, JSON.stringify(file));
+    });
+    await withServer({ client: mockClient(), classes: cls, now: () => clock }, async (base, logs, server) => {
+      const code2 = Object.keys(JSON.parse(fs.readFileSync(cls.file, 'utf8')).classes)[0];
+      await call(base, 'POST', '/api/class/event', { code: code2, problem: 'lin-4', outcome: 'finished' });   // a write, so the file shows what was loaded
+      server.classes.flush();
+      const file = JSON.parse(fs.readFileSync(cls.file, 'utf8'));
+      const c = Object.values(file.classes)[0];
+      ok('K26: a damaged slips map is dropped on load, the day\'s counts kept', c.days['2026-12-09'] && !c.days['2026-12-09'].slips && c.days['2026-12-09'].finished['lin-1'] === 2 &&
+        logs.some((l) => /slips map/.test(l.classes || '')) && !JSON.stringify(logs).includes('Maria'), c.days['2026-12-09']);
+      ok('K26: a key the store does not know is never kept', c.days['2026-12-08'] && !('name' in c.days['2026-12-08']) && c.days['2026-12-08'].finished['lin-3'] === 1, c.days['2026-12-08']);
+    });
+    // CLASS_SLIPS=off: no slips kept, no top slip given
+    await withServer({ client: mockClient(), classes: tempClasses({ slips: false }) }, async (base, logs, server) => {
+      const made = (await call(base, 'POST', '/api/class')).body;
+      for (let i = 0; i < 4; i++) await call(base, 'POST', '/api/class/event', { code: made.code, problem: 'lin-1', outcome: 'finished', mistakes: ['sign-slip'] });
+      const T = (await call(base, 'GET', '/api/class/' + made.code + '/totals', undefined, made.key)).body;
+      server.classes.flush();
+      ok('K26: with slips off, no per-problem slips are kept or given', T.slips === false && !T.periods.today.top && !JSON.stringify(JSON.parse(fs.readFileSync(server.classes ? tempDirs.map((d) => path.join(d, 'classes.json')).filter((f) => fs.existsSync(f)).pop() : '', 'utf8'))).includes('slips'), T.periods.today);
+    });
+    // the same five fields: set, homework, at and time are refused
+    await withServer({ client: mockClient() }, async (base) => {
+      const made = (await call(base, 'POST', '/api/class')).body;
+      for (const f of ['set', 'homework', 'at', 'time', 'position']) {
+        const r = await call(base, 'POST', '/api/class/event', { code: made.code, problem: 'lin-1', outcome: 'finished', [f]: 1 });
+        ok('K25/K26: a sixth field (' + f + ') is refused', r.status === 400 && r.body.error === 'unknown_field', r);
+      }
+    });
+    // K25: the dashboard's own budget; one class's students never use up another's; a flood guard per address
+    await withServer({ client: mockClient(), classes: tempClasses({ eventLimit: { max: 3, windowMs: 300000 }, dashLimit: { max: 2, windowMs: 300000 }, floodLimit: { max: 50, windowMs: 300000 } }) }, async (base) => {
+      const a = (await call(base, 'POST', '/api/class')).body, b = (await call(base, 'POST', '/api/class')).body;
+      const ev = (code) => call(base, 'POST', '/api/class/event', { code, problem: 'lin-1', outcome: 'finished' });
+      const sa = [];
+      for (let i = 0; i < 4; i++) sa.push((await ev(a.code)).status);
+      ok('K25: class A is limited per address and code', sa.join() === '204,204,204,429', sa);
+      ok('K25: class B on the same address still counts', (await ev(b.code)).status === 204);
+      ok('K25: the dashboard reads while class A is at its limit', (await call(base, 'GET', '/api/class/' + a.code + '/totals', undefined, a.key)).status === 200);
+      ok('K25: the dashboard has its own budget', (await call(base, 'GET', '/api/class/' + a.code + '/totals', undefined, a.key)).status === 200 &&
+        (await call(base, 'GET', '/api/class/' + a.code + '/totals', undefined, a.key)).status === 429);
+      ok('K25: a junk code is refused before it is counted', (await ev('ZZZZZZ')).status === 404);
+    });
+    // the school's day is calendar arithmetic: 00:30 the morning after the spring clock change
+    const C = require('../server/classes.js');
+    const ny = C.dayIn('America/New_York');
+    ok('K26: the school\'s day across the spring clock change', ny(Date.UTC(2026, 2, 9, 4, 30)) === '2026-03-09' && C.addDays('2026-03-09', -1) === '2026-03-08' && ny(Date.UTC(2026, 2, 9, 3, 30)) === '2026-03-08');
+  }
+
   // ---------------------------------------------------------------- settings
   const s = settingsFromEnv({ ANTHROPIC_API_KEY: 'k', COACH_MODEL_QUICK: 'claude-opus-5-5', COACH_TIMEOUT_MS: '5000', COACH_RATE_LIMIT: '10' });
   ok('settings: models, timeouts and limits come from the environment', s.apiKey === 'k' && s.models.quick === 'claude-opus-5-5' && s.models.default === 'claude-sonnet-5-5' &&
@@ -455,8 +550,9 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     cs.classes.createLimit.max === 2 && cs.classes.eventLimit.max === 50, cs.classes);
   ok('settings: CLASSES=off turns class totals off', settingsFromEnv({ CLASSES: 'off' }).classes === false);
   const d = settingsFromEnv({});
-  ok('settings: class defaults are 500 classes, 5 new codes per hour and 300 messages per 5 minutes per address, in server/.data/', d.classes.max === 500 &&
-    d.classes.createLimit.max === 5 && d.classes.createLimit.windowMs === 3600000 && d.classes.eventLimit.max === 300 && d.classes.eventLimit.windowMs === 300000 &&
+  ok('settings: class defaults are 500 classes, 5 new codes per hour, 600 messages per 5 minutes per address and class code (K25 §5: above a fast class), 1,500 per address, 120 dashboard loads, in server/.data/', d.classes.max === 500 &&
+    d.classes.createLimit.max === 5 && d.classes.createLimit.windowMs === 3600000 && d.classes.eventLimit.max === 600 && d.classes.eventLimit.windowMs === 300000 &&
+    d.classes.floodLimit.max === 1500 && d.classes.dashLimit.max === 120 &&
     d.classes.file.endsWith(path.join('server', '.data', 'classes.json')), d.classes);
   ok('settings: defaults are Haiku 4.5 / Sonnet 5.5, 10 s / 30 s, 30 requests per 5 minutes, localhost only', d.models.quick === 'claude-haiku-4-5' && d.models.default === 'claude-sonnet-5-5' &&
     d.timeouts.quick === 10000 && d.timeouts.slow === 30000 && d.rateLimit.max === 30 && d.rateLimit.windowMs === 300000 && d.host === '127.0.0.1' && d.apiKey === '', d);

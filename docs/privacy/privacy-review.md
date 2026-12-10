@@ -399,6 +399,48 @@ records it as one more help kind (`example`, `next-4`) in the same visit-only pr
 memory); the teacher card and tutor view count that solve as "with help". Nothing new is stored or sent, and the class
 totals have no new field.
 
+## Classroom-ready version 1, the teacher's side (prototype, December 2026)
+
+Built for the Simplify review's proof track (clusters K09, K10, K17, K23 to K26). Nothing new is stored in the browser and
+no new field is sent; what changes is listed here.
+
+- **Assignment links (K23).** The page reads a teacher's link once at load, from the address and from after the `#`:
+  `skill=`, `set=` (bank ids, checked against the bank), `p=` (the teacher's own problem text, refused when it holds
+  markup, a web address, or a word that is not a math word, so a sentence or a name never rides in), `from=`,
+  `example=1`, `lang=`, `text=`. A link holds problem ids or the teacher's own problems only, never anything about a
+  student. The page never writes the student's place back into the address or into storage; the set lives in the
+  page's memory and is gone when the tab closes. A link with `set`, `skill` or `p` never turns the teacher view on, so
+  a teacher's own address with `teacher=1` passed on by mistake shows no answers. The page asks the browser to send no
+  referrer (`<meta name="referrer" content="no-referrer">`). `class=` is read only from the address, as before.
+- **The per-problem card (K17).** "Show your teacher" shows one line per problem the student checked this visit: its
+  number, its words (a bank problem's words, a story's title, a meaning question without its key, the teacher's own
+  link problem; a problem the student typed is "their own problem", never its text), and a status from the checker
+  and the help record. Never a student's line, explanation, naming pick or meaning words. Print prints that one card;
+  Copy puts its text on the clipboard. Both stay on the device; the app sends nothing. The card says: "Show this to
+  your teacher now, or print or copy it. The app does not keep it or send it." A printout can carry the browser's own
+  header with the page's address (a class code is not a secret within the class).
+- **Teacher tools (K10).** The teacher view, Teacher notes and Map review sit behind `?teacher=1` or the teacher word.
+  The teacher view turns itself off when the problem changes and is no longer remembered in the browser: with it,
+  **nothing** is stored in the browser (the old `stepcheck-teacher` key is neither read nor written). The teacher word
+  is printed on no page.
+- **"Make a link for my class" (K24).** On the student page (For teachers) and on `/teacher`. It holds the teacher's
+  picks in the page's memory only and makes a link from them; it never makes a link from a student's record. The open
+  `/teacher` shows no answers; "Show answers" and the printable answer list show only on the private dashboard link
+  after the server accepted its key (an accident guard, not a lock: the answers are in the page's source, as they are
+  in the student page's today). The answer list prints from an address with no key. `dist/teacher.html` no longer
+  carries `src/problems.js`: only names, levels and the checker's own answers.
+- **The dashboard (K25, K26).** It refreshes itself every 45 seconds while its tab is visible ("Pause updates" stops
+  it). The page sends "not finished" at a problem's first counted Check (the same five fields, sent earlier, not
+  differently); a message the server did not take is sent again later. The server now keeps, per class code and per
+  day, how many problems of each id each mistake type came up in (`slips`, made from the same five fields; `CLASS_SLIPS=off`
+  turns it off; deleted with the day after 30 days and by "Delete all class data"). A problem's top slip is shown only
+  after 3 tries in the period (`CLASS_SLIP_MIN`), so a cell never names one student's slip; the class-wide mistakes table
+  is unchanged. Days are the school's days (`CLASS_TZ`), still the date only, never a time. "Yesterday" is the last day
+  with practice before today. "Make a warm-up link" uses the server's counts only and stores nothing. The dashboard says
+  "This page is for your screen, not the board", and Yesterday says "In a small group these numbers can point to one
+  student". Limits: messages are counted per address and class code, with an outer per-address guard; the dashboard has
+  its own budget.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

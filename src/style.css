@@ -1810,3 +1810,71 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .core-region { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .core-region__name { font-weight: 700; }
 .core-region__ex { font-weight: 400; color: var(--ink-2); font-size: var(--step--1); }
+/* ---- Classroom-ready version 1, the teacher's side (K17, K23, K24) ---- */
+/* a teacher's set: the set line takes the lede's place; the session card, the check-up offer and the picker step away
+   ("All problems" is the set's own list) */
+.has-set #ss-box, .has-set #ss-opt, .has-set #rv-slot-top, .has-set #pick-panel { display: none !important; }
+.set-bar { margin: 0 0 var(--space-3); display: grid; gap: var(--space-2); }
+.set-bar[hidden] { display: none; }
+.set-line { margin: 0; font-size: var(--step-0); color: var(--ink); }
+.set-none { display: flex; gap: var(--space-2); align-items: flex-start; }
+.set-none__icon svg, .set-none__icon { width: 1.1em; height: 1.1em; flex: none; margin-top: 0.2em; }
+.set-all > summary { cursor: pointer; color: var(--pen); font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.set-all > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm, 6px); }
+.set-list { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; gap: var(--space-1); }
+.set-list__btn { display: flex; align-items: center; gap: var(--space-2); width: 100%; text-align: left; min-height: 2.75rem; padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; }
+.set-list__btn[aria-current="step"] { border-width: 2px; border-color: var(--pen); }
+.set-list__btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.set-list__icon svg, .set-list__icon { width: 1.1em; height: 1.1em; flex: none; }
+.set-list__words { flex: 1 1 auto; overflow-wrap: anywhere; }
+.set-list__status { color: var(--ink-2); flex: none; }
+.set-newer { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: 8px; }
+.set-newer p { margin: 0; flex: 1 1 100%; }
+.set-end__title:focus { outline: none; }
+.set-end__title:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.set-end__acts { flex-wrap: wrap; }
+/* the per-problem teacher card */
+.hp-top { margin: var(--space-1) 0 var(--space-2); font-weight: 600; }
+.hp-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: 0 0 var(--space-2); }
+.hp-lines { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: grid; gap: var(--space-1); }
+.hp-line { overflow-wrap: anywhere; }
+.hp-summary p, .hp-clean, .hp-more { margin: var(--space-1) 0; }
+.hp-all { margin: 0; padding-left: var(--space-5); }
+.hp-print-all { display: none; }
+.hp-face { list-style: none; padding: 0; margin: 0 0 var(--space-2); display: grid; gap: var(--space-2); }
+.hp-face p { margin: 0; }
+.ho-foot { margin: 0 0 var(--space-3); }
+/* "Make a link for my class" (For teachers) */
+.mk { margin: var(--space-2) 0 var(--space-3); }
+.mk-panel { display: grid; gap: var(--space-2); margin-top: var(--space-2); padding: var(--space-3); border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); }
+.mk-panel[hidden] { display: none; }
+.mk-row { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.mk-row--col { flex-direction: column; align-items: stretch; }
+.mk-row select, .mk-row textarea { font: inherit; min-height: 2.75rem; max-width: 100%; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 6px; }
+.mk-problems { border: 1px solid var(--rule); border-radius: 8px; margin: 0; padding: var(--space-2) var(--space-3); max-height: 18rem; overflow: auto; }
+.mk-check { margin: var(--space-1) 0; display: flex; gap: var(--space-2); align-items: flex-start; }
+.mk-check input { width: 1.25rem; height: 1.25rem; flex: none; margin-top: .15rem; }
+.mk-typed-list { list-style: none; margin: 0; padding: 0; }
+.mk-typed__icon svg { width: 1em; height: 1em; vertical-align: -.15em; }
+.mk-out .custom-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.mk-out input { flex: 1 1 14rem; min-width: 0; font: inherit; min-height: 2.75rem; }
+.mk-path p { margin: var(--space-1) 0; }
+/* Print: only the card it belongs to, in light ink on white paper (the dark theme's light ink would vanish) */
+@media print {
+  body.hp-printing * { visibility: hidden !important; }
+  body.hp-printing .ho-card.is-print, body.hp-printing .ho-card.is-print * { visibility: visible !important; }
+  body.hp-printing .ho-card.is-print { --ink: #1f2430; --ink-2: #4a4553; --ink-3: #655d68; --sheet: #ffffff; --rule: #ecdfd2; --pen: #0f766e;
+    position: absolute; left: 0; top: 0; width: 100%; color: var(--ink); background: var(--sheet); box-shadow: none; border: 0; }
+  body.hp-printing .ho-card.is-print .hp-acts, body.hp-printing .ho-card.is-print .ho-details, body.hp-printing .ho-card.is-print .hp-problems { display: none !important; }
+  body.hp-printing .ho-card.is-print .hp-print-all { display: block !important; }
+}
+/* the skill's name after a middle dot; on a phone on its own line */
+.set-line__skill::before { content: ' · '; }
+@media (max-width: 40rem) { .set-line__skill { display: block; } .set-line__skill::before { content: none; } }
+.mk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.mk-pick { min-height: 2.75rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+.mk-pick[aria-pressed="true"] { border-width: 2px; border-color: var(--pen); font-weight: 600; }
+.mk-pick:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mk-pick__icon svg { width: 1em; height: 1em; vertical-align: -.15em; margin-right: .25em; }
+.mk-label { margin: 0; font-weight: 600; }

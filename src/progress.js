@@ -428,38 +428,61 @@
     var rows = [], recheck = [], aloneKeys = [], helpedKeys = [], i, k;
     var sources = H.recheckSources instanceof Array ? H.recheckSources : ['practice', 'diagnostic', 'unlock-check'];
     state = state || init();
+    // K09: each flag only when the visit shows it; `why` carries what set it (ids and counts only)
+    var SM = H.sameMistake || {}, UR = H.unnamedRepeat || {}, PGc = H.prerequisiteGap || {};
+    var smSkip = SM.skip instanceof Array ? SM.skip : [], urIds = UR.ids instanceof Array ? UR.ids : [], pgSkip = PGc.skip instanceof Array ? PGc.skip : [];
     function flagsFor(id, r, mistakes) {
-      var flags = [], j;
+      var flags = [], why = {}, resolved = [], j, best = null, unnamed = 0, unnamedOpen = false, bestOpen = false;
       if (r && r.stuck === true) flags.push('stuck');
-      for (j = 0; j < mistakes.length; j++) if (mistakes[j].n >= H.sameMistake.times) { flags.push('same-mistake'); break; }
+      for (j = 0; j < mistakes.length; j++) {
+        var mj = mistakes[j];
+        if (has(urIds, mj.id)) { unnamed += mj.n; if (!mj.cleared) unnamedOpen = true; continue; }
+        if (has(smSkip, mj.id)) continue;
+        if (typeof SM.times === 'number' && mj.n >= SM.times && (!best || mj.n > best.n)) best = mj;
+      }
+      if (best) {
+        flags.push('same-mistake'); why['same-mistake'] = { id: best.id, n: best.n };
+        for (j = 0; j < mistakes.length; j++) if (mistakes[j].n >= SM.times && !has(smSkip, mistakes[j].id) && !has(urIds, mistakes[j].id) && !mistakes[j].cleared) bestOpen = true;
+        if (!bestOpen) resolved.push('same-mistake');
+      }
+      if (typeof UR.times === 'number' && unnamed >= UR.times) {
+        flags.push('unnamed-repeat'); why['unnamed-repeat'] = { n: unnamed };
+        if (!unnamedOpen) resolved.push('unnamed-repeat');
+      }
       for (j = 0; j < warm.length; j++) if (warm[j] && warm[j].skill === id && !warm[j].cleared) { flags.push('warm-up-not-cleared'); break; }
-      if ((rapid[id] || 0) >= H.rapidHints.times) flags.push('rapid-hints');
-      if (units[id] && units[id] !== H.prerequisiteGap.unit) {
+      if ((rapid[id] || 0) >= H.rapidHints.times) { flags.push('rapid-hints'); why['rapid-hints'] = { n: rapid[id] }; }
+      if (units[id] && units[id] !== PGc.unit) {
+        var byHome = {}, homes = [];
         for (j = 0; j < mistakes.length; j++) {
           var home = mistakes[j].home || id;
-          if (home !== id && units[home] === H.prerequisiteGap.unit) { flags.push('prerequisite-gap'); break; }
+          if (home === id || units[home] !== PGc.unit || has(pgSkip, mistakes[j].id)) continue;
+          if (!byHome[home]) { byHome[home] = { n: 0, alone: 0 }; homes.push(home); }
+          byHome[home].n += mistakes[j].n; byHome[home].alone += mistakes[j].alone;
         }
+        var gap = homes.filter(function (hm) { return byHome[hm].n >= (typeof PGc.times === 'number' ? PGc.times : 1) && byHome[hm].alone < byHome[hm].n; });
+        if (gap.length) { flags.push('prerequisite-gap'); why['prerequisite-gap'] = { skills: gap }; }
       }
-      return flags;
+      return { flags: flags, why: why, resolved: resolved };
     }
-    function suggestFor(flags, mistakes) {
+    function suggestFor(flags, mistakes, helped) {
       var M = H.moves || {}, j, m;
+      var dflt = H.defaultWhen === 'help-or-slip' && !helped && !mistakes.length ? null : (M['default'] || null);
       for (j = 0; j < (H.order || []).length; j++) {
         var rule = H.order[j];
-        if (rule === 'default') return M['default'] || null;
+        if (rule === 'default') return dflt;
         if (!has(flags, rule)) continue;
         if (rule === 'same-mistake') {
-          for (m = 0; m < mistakes.length; m++) if (mistakes[m].n >= H.sameMistake.times && M[mistakes[m].id]) return M[mistakes[m].id];
+          for (m = 0; m < mistakes.length; m++) if (mistakes[m].n >= H.sameMistake.times && !has(smSkip, mistakes[m].id) && M[mistakes[m].id]) return M[mistakes[m].id];
         }
         if (M[rule]) return M[rule];
       }
-      return M['default'] || null;
+      return dflt;
     }
     for (i = 0; i < cat.ids.length; i++) {
       var id = cat.ids[i], r = state.skills[id], cu = cameUp[id] || {}, mistakes = [], mids = Object.keys(cu);
       for (k = 0; k < mids.length; k++) {
         var e = cu[mids[k]] || {};
-        mistakes.push({ id: mids[k], n: Number(e.n) || 0, alone: Number(e.alone) || 0, home: typeof e.home === 'string' ? e.home : id });
+        mistakes.push({ id: mids[k], n: Number(e.n) || 0, alone: Number(e.alone) || 0, home: typeof e.home === 'string' ? e.home : id, cleared: e.cleared === true });
       }
       var helpN = r ? helpCount(r) : 0, deepest = 0, fulls = 0;
       if (r) {
@@ -475,10 +498,15 @@
       var worked = !!(r && ((r.attempts && r.attempts.length) || r.clean.length || r.helped.length || helpN || r.stuck === true || r.named));
       var touched = worked || mistakes.length > 0 || (rapid[id] || 0) > 0;
       if (!touched) continue;
-      var flags = flagsFor(id, r, mistakes);
+      var F = flagsFor(id, r, mistakes), flags = F.flags, hide = (H.short && H.short.hideFlags instanceof Array) ? H.short.hideFlags : [];
+      var helpKinds = {};
+      if (r && r.help) for (var hk in r.help) if (Object.prototype.hasOwnProperty.call(r.help, hk) && typeof r.help[hk] === 'number') helpKinds[hk] = r.help[hk];
       rows.push({ id: id, alone: r ? r.clean.length : 0, helped: helpedOnly.length, flagged: r ? r.flagged : 0,
         mistakes: mistakes.map(function (m) { return { id: m.id, n: m.n, alone: m.alone }; }),
-        deepest: deepest, fulls: fulls, flags: flags, suggest: suggestFor(flags, mistakes) });
+        deepest: deepest, fulls: fulls, flags: flags, suggest: suggestFor(flags, mistakes, helpN > 0),
+        // K09: the flags the closed card draws (hidden and resolved ones out), the resolved ones, and what set each
+        shortFlags: flags.filter(function (f) { return !has(hide, f) && !has(F.resolved, f); }), resolved: F.resolved, why: F.why,
+        help: helpKinds, worked: worked });
       // naming the skills (Part B): "Named it: matched / close / different / not sure", and each different pick as ids
       // (the skill picked, the move and skill the checker saw); only on a node named this visit
       if (r && r.named) rows[rows.length - 1].named = { match: r.named.match, close: r.named.close, different: r.named.different, notsure: r.named.notsure, score: namedScore(r.named), pairs: copy(r.named.pairs) };
@@ -490,6 +518,8 @@
     // extra.recheck ("Today's session": its target skill): in front, so the closed card names it
     var asked = [];
     if (X.recheck instanceof Array) for (i = 0; i < X.recheck.length; i++) if (typeof X.recheck[i] === 'string' && cat.byId[X.recheck[i]] && !has(asked, X.recheck[i])) asked.push(X.recheck[i]);
+    // K09: a node with a repeat (cleared or not) goes on the next-day line too, in front of the skills done today
+    for (i = 0; i < rows.length; i++) if ((has(rows[i].flags, 'same-mistake') || has(rows[i].flags, 'unnamed-repeat')) && !has(asked, rows[i].id)) asked.push(rows[i].id);
     if (asked.length) recheck = asked.concat(recheck.filter(function (x) { return !has(asked, x); }));
     var checkup = checkupRow(cat, state, X.checkup, H, recheck);
     return { rows: rows, recheck: recheck, totals: totals, checkup: checkup, short: shortCard(cat, H, rows, recheck, totals, checkup, X.exit) };
@@ -512,8 +542,14 @@
     var S = H.short || {}, RM = S.repeatMistake || {}, RC = S.recheck || {}, skip = RM.skip instanceof Array ? RM.skip : [];
     var cap = function (list, n) { return typeof n === 'number' && n >= 0 ? list.slice(0, n) : list.slice(); };
     var focus = null, byId = {}, order = [], repeats = [], i, j;
-    for (i = 0; i < rows.length && !focus; i++) if (rows[i].flags.length) focus = { id: rows[i].id, source: 'flagged', flags: rows[i].flags.slice(), move: rows[i].suggest };
-    if (!focus && checkup && checkup.starting.length) {
+    // K09: the focus comes only from the flags the closed card draws; else a repeat the student got past ("Cleared by
+    // the end"); else, before any problem was worked this visit, the check-up's starting point (never "Needs you most")
+    var flagsOf = function (row) { return row.shortFlags instanceof Array ? row.shortFlags : row.flags; };
+    for (i = 0; i < rows.length && !focus; i++) if (flagsOf(rows[i]).length) focus = { id: rows[i].id, source: 'flagged', flags: flagsOf(rows[i]).slice(), move: rows[i].suggest };
+    for (i = 0; i < rows.length && !focus; i++) if (rows[i].resolved && rows[i].resolved.length) focus = { id: rows[i].id, source: 'cleared', flags: rows[i].resolved.slice(), move: null };
+    var anyWork = false;
+    for (i = 0; i < rows.length; i++) if (rows[i].worked) anyWork = true;
+    if (!focus && checkup && checkup.starting.length && !(S.checkupFocus === 'before-work' && anyWork)) {
       var st = checkup.starting[0];
       focus = { id: st.id, source: 'checkup', reason: st.reason, from: st.from, move: st.move };
     }

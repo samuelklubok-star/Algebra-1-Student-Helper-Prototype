@@ -71,11 +71,21 @@ function settingsFromEnv(env) {
     rateLimit: { max: num(env.COACH_RATE_LIMIT, 30), windowMs: num(env.COACH_RATE_WINDOW_MS, 5 * 60 * 1000) },
     trustProxy: env.COACH_TRUST_PROXY === '1',
     // Class totals: on unless CLASSES=off. Totals are always deleted after RETENTION_DAYS (30) days.
+    // Classroom-ready version 1 (K25, K26): eventLimit counts one address and one class code together (two classes on one
+    // school address no longer share a budget); floodLimit is the outer per-address guard; dashLimit is the dashboard's
+    // own budget per address and code (its refresh never uses up the students'); tz is the school's day for Today and
+    // Yesterday; slips (CLASS_SLIPS=off turns it off) keeps each problem's slip counts and slipMin hides a problem's top
+    // slip under that many tries in a period.
     classes: env.CLASSES === 'off' ? false : {
       file: env.CLASS_DATA_FILE || CLASS_FILE,
       max: num(env.CLASS_MAX, 500),
       createLimit: { max: num(env.CLASS_CREATE_LIMIT, 5), windowMs: 60 * 60 * 1000 },
-      eventLimit: { max: num(env.CLASS_EVENT_LIMIT, 300), windowMs: 5 * 60 * 1000 }
+      eventLimit: { max: num(env.CLASS_EVENT_LIMIT, 600), windowMs: 5 * 60 * 1000 },   // K25 §5: above a fast class (~453)
+      floodLimit: { max: num(env.CLASS_FLOOD_LIMIT, 1500), windowMs: 5 * 60 * 1000 },
+      dashLimit: { max: num(env.CLASS_DASH_LIMIT, 120), windowMs: 5 * 60 * 1000 },
+      tz: env.CLASS_TZ !== undefined ? env.CLASS_TZ : 'America/New_York',
+      slips: env.CLASS_SLIPS !== 'off',
+      slipMin: num(env.CLASS_SLIP_MIN, 3)
     }
   };
 }
@@ -191,9 +201,14 @@ function createServer(options) {
   const allow = makeRateLimiter(o.rateLimit.max, o.rateLimit.windowMs, now);
   const page = o.page || PAGE;
   const teacherPage = o.teacherPage || TEACHER_PAGE;
-  const classes = o.classes ? createClassStore({ file: o.classes.file, now, log, max: o.classes.max }) : null;
+  const classes = o.classes ? createClassStore({ file: o.classes.file, now, log, max: o.classes.max, tz: o.classes.tz, slips: o.classes.slips, slipMin: o.classes.slipMin }) : null;
   const allowCreate = classes && makeRateLimiter(o.classes.createLimit.max, o.classes.createLimit.windowMs, now);
   const allowClass = classes && makeRateLimiter(o.classes.eventLimit.max, o.classes.eventLimit.windowMs, now);
+  // K25: the outer per-address flood guard and the dashboard's own budget (defaults when a caller's settings predate them)
+  const flood = classes && (o.classes.floodLimit || { max: Math.max(1500, o.classes.eventLimit.max * 5), windowMs: o.classes.eventLimit.windowMs });
+  const dash = classes && (o.classes.dashLimit || { max: 120, windowMs: 5 * 60 * 1000 });
+  const allowFlood = classes && makeRateLimiter(flood.max, flood.windowMs, now);
+  const allowDash = classes && makeRateLimiter(dash.max, dash.windowMs, now);
   // Behind a proxy (COACH_TRUST_PROXY=1) the client's address is the LAST X-Forwarded-For entry: the one our proxy set or
   // appended. Entries before it come from the client and can be anything, so they never pick a rate-limit window.
   const clientIp = (req) => (o.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress || 'unknown';
@@ -236,7 +251,8 @@ function createServer(options) {
       if (made.error) { send(res, 503, { error: made.error }); done(503); return; }
       send(res, 201, made); done(201); return;
     }
-    if (!allowClass(ip)) { send(res, 429, { error: 'rate_limited' }, { 'retry-after': String(Math.ceil(o.classes.eventLimit.windowMs / 1000)) }); done(429); return; }
+    const limited = (lim) => { send(res, 429, { error: 'rate_limited' }, { 'retry-after': String(Math.ceil(lim.windowMs / 1000)) }); done(429); };
+    if (!allowFlood(ip)) { limited(flood); return; }
     if (m[1] === 'event' && !m[2]) {                         // POST /api/class/event: one finished or unfinished problem
       if (req.method !== 'POST') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
       let body;
@@ -246,15 +262,20 @@ function createServer(options) {
       }
       const bad = validateEvent(body);
       if (bad) { send(res, bad === 'unknown_class' ? 404 : 400, { error: bad }); done(bad === 'unknown_class' ? 404 : 400); return; }
+      // K25: counted per address AND class code, and only for a class that exists (junk codes never fill the limiter)
+      if (!classes.exists(body.code)) { send(res, 404, { error: 'unknown_class' }); done(404); return; }
+      if (!allowClass(ip + '|' + String(body.code).toUpperCase())) { limited(o.classes.eventLimit); return; }
       if (!classes.record(body)) { send(res, 404, { error: 'unknown_class' }); done(404); return; }
       sendEmpty(res, 204); done(204); return;
     }
     if (m[2]) {                                              // GET /api/class/:code/totals
       if (req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
+      if (!allowDash(ip + '|' + String(m[1]).toUpperCase())) { limited(dash); return; }   // K25: the dashboard's own budget
       const out = classes.totals(m[1], bearer(req));
       const status = out.error ? (out.error === 'forbidden' ? 403 : 404) : 200;
       send(res, status, out); done(status); return;
     }
+    if (!allowClass(ip)) { limited(o.classes.eventLimit); return; }   // a code check or a delete: the per-address budget, as before
     if (req.method === 'GET') {                              // GET /api/class/:code: does this class exist?
       const found = classes.exists(m[1]);
       send(res, found ? 200 : 404, found ? { ok: true, retentionDays: RETENTION_DAYS } : { error: 'unknown_class' }); done(found ? 200 : 404); return;
@@ -384,6 +405,8 @@ if (require.main === module) {
   const server = createServer(s).listen(s.port, s.host, () => {
     console.log(`Algebra Step Checker on http://${s.host}:${s.port} (AI coach ${s.apiKey ? 'on' : 'off'}; models ${s.models.quick} / ${s.models.default})`);
     console.log(s.classes ? `Class totals on: teacher page http://${s.host}:${s.port}/teacher, data in ${s.classes.file} (deleted after ${RETENTION_DAYS} days)` : 'Class totals off (CLASSES=off)');
+    // K24: a loopback address is only this computer; students can't open it
+    if (/^(127\.|localhost$|::1$|0\.0\.0\.0$)/.test(String(s.host))) console.log('Note: students on other devices can\'t open this address. To use it with a class, set HOST and serve it over HTTPS (README, Settings).');
   });
   // Write any pending counts before the process stops.
   const stop = () => { if (server.classes) server.classes.close(); process.exit(0); };
