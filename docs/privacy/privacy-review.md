@@ -445,6 +445,13 @@ result. The page builds it in its own memory and hands it to the browser's print
 print fresh problems the page remembers which problems were opened in this visit (memory only, gone when the page
 closes). Which skills a recheck sheet covers comes from the hand-off card the student is already showing.
 
+## Adult brief (build step 7, December 2026)
+
+The brief in the teacher view is worked out in the page's memory from the line on the screen (the slip the checker
+named, the student's own text where it went wrong, a question from the built-in catalog and a worked example with other
+numbers). It is shown only while the teacher view is on and goes when the line changes or the page closes. Nothing is
+stored or sent, and no AI is called for it.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

@@ -12788,6 +12788,57 @@ async function feel13Checks(browser) {
   }
 }
 
+// The adult brief (build step 7, src/brief.js): in the teacher view only, under a flagged line: what happened, where to
+// look (the student's own text), one question to ask, the move and that move with other numbers. Nothing in it is the
+// answer or the corrected line; finished work, or the teacher view off, shows none; the page's words stay as they were.
+async function briefChecks(browser) {
+  const B = require('../src/brief.js'), Sx = require('../src/engine.js');
+  const D = require('../src/problems.js');
+  const NX = require('../src/steps.js');
+  const MV = require('../data/moves.json');
+  const SCORE = require('../scripts/coach-eval-score.js');
+  const PROB = 'Solve −3(x − 4) + 2x = 10', LINES = ['−3x − 12 + 2x = 10', '−x − 12 = 10'];
+  const r = Sx.check(PROB, LINES);
+  const want = B.words(B.make(r, { S: Sx, D, NX, moves: Array.isArray(MV) ? MV : MV.moves, mistake: D.pickMistake(r), seed: 'e2e', lines: LINES }));
+  const briefOf = (page) => page.evaluate(() => {
+    const b = document.getElementById('adult-brief');
+    if (!b) return null;
+    return { title: b.querySelector('h4').textContent, label: b.getAttribute('aria-labelledby'), rows: Array.from(b.querySelectorAll('dt')).map((dt) => [dt.textContent, dt.nextElementSibling.textContent]),
+      text: b.textContent, inTeacher: !!b.closest('#teacher'), lang: b.closest('[lang]') ? b.closest('[lang]').getAttribute('lang') : document.documentElement.lang };
+  });
+  for (const c of [{ lang: 'en', query: '' }, { lang: 'es', query: '?lang=es' }]) {
+    const { page, ctx, errors } = await newPage(browser, { query: c.query });
+    await customProblem(page, PROB);
+    for (let i = 0; i < LINES.length; i++) { if (i) await page.press('#line-' + (i - 1), 'Enter'); await page.fill('#line-' + i, LINES[i]); }
+    await page.click('#btn-check');
+    await page.waitForSelector('.row.is-wrong');
+    const before = await page.evaluate(() => document.getElementById('feedback').textContent);
+    ok('brief (' + c.lang + '): none while the teacher view is off', (await briefOf(page)) === null);
+    await teacherSwitch(page, '#teacher-toggle', true);
+    await page.waitForSelector('#adult-brief');
+    const v = await briefOf(page);
+    ok('brief (' + c.lang + '): in the teacher view, under its own heading, "Helping with line 1", in English', v.inTeacher && v.lang === 'en' && v.title === 'Helping with line 1' && v.label === 'adult-brief-title', JSON.stringify(v));
+    ok('brief (' + c.lang + '): the rows the module gives, in English, the move with other numbers before "Then"', JSON.stringify(v.rows.filter((w) => w[0] !== 'With other numbers')) === JSON.stringify(want) && v.rows[v.rows.length - 2][0] === 'With other numbers' && v.rows[v.rows.length - 1][0] === 'Then', JSON.stringify(v.rows));
+    ok('brief (' + c.lang + '): names the slip and quotes the student\'s own "− 12"', /Sign error with a negative and parentheses/.test(v.text) && v.text.indexOf('\u201c\u2212 12\u201d') >= 0, v.text);
+    const fix = SCORE.tellsFix(v.rows.map((w) => w[1]).join(' . '), { problem: PROB, lines: LINES.slice(0, 1) });
+    ok('brief (' + c.lang + '): no corrected line of line 1 and not the answer x = 2', !fix && !/x\s*=\s*2\b/.test(v.text), String(fix));
+    ok('brief (' + c.lang + '): the student\'s feedback box is the same as before the teacher view', (await page.evaluate(() => document.getElementById('feedback').textContent)) === before);
+    await page.fill('#line-0', '−3x + 12 + 2x = 10');
+    await page.fill('#line-1', '−x + 12 = 10');
+    await page.press('#line-1', 'Enter');
+    await page.fill('#line-2', '−x = −2');
+    await page.press('#line-2', 'Enter');
+    await page.fill('#line-3', 'x = 2');
+    await page.click('#btn-check');
+    await page.waitForFunction(() => !document.querySelector('.row.is-wrong'));
+    ok('brief (' + c.lang + '): finished work, no brief', (await briefOf(page)) === null);
+    const stored = await page.evaluate(() => ({ local: Object.keys(localStorage), session: sessionStorage.length }));
+    ok('brief (' + c.lang + '): nothing stored but the teacher-view switch, no page errors', errors.length === 0 && stored.session === 0 && stored.local.every((k) => k === 'stepcheck-teacher'), errors.join(' | ') + JSON.stringify(stored));
+    await ctx.close();
+  }
+}
+
+
 // ------------------------------------------------ dec-3. The owner's decision (December 2026 feel review, "Needs the
 // owner's decision" item 3): a worked example seen on the problem counts as help, whichever button showed it. "See an
 // example" (help kind 'example') and "What's next?" level 4 (kind 'next-4') with an example on screen are help, like the
@@ -16454,6 +16505,7 @@ let browser;
   if (process.env.E2E_ONLY === 'school') { await schoolChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'links') { await linksChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print') { await printChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
   // E2E_ONLY=answer-only: build step 2, "answer only" on the card and the line after answers tried with no work
   if (process.env.E2E_ONLY === 'answer-only') { await answerOnlyChecks(browser); await finish(); return; }
   // E2E_ONLY=messy: build step 1, messy lines read and slips around words still flagged
@@ -22725,6 +22777,7 @@ let browser;
   await schoolChecks(browser);
   await linksChecks(browser);
   await printChecks(browser);
+  await briefChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);
