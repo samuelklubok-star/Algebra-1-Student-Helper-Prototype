@@ -274,8 +274,15 @@ function score(reply, slip) {
     reply: message, misconception, checks,
     ok: CHECKS.every((c) => checks[c].ok),
     idMatch: misconception === null ? null : misconception === slip.mistake,
-    tellsFix: message ? tellsFix(message, slip) : null
+    tellsFix: message ? tellsFix(message, slip) : null,
+    // K12: for information, not one of the seven checks (the AI prompt asks for "short sentences", no word count): the
+    // most words in one sentence, counted as test/hint-words.js counts the built-in hints
+    longestSentence: message ? longestSentence(message) : null
   });
+}
+function longestSentence(message) {
+  return Math.max.apply(null, String(message).split(/(?<=[.?!])\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"(0-9])/).filter(Boolean)
+    .map((x) => x.split(/\s+/).filter((w) => /[A-Za-zÁÉÍÓÚáéíóúñÑüÜ0-9]/.test(w)).length).concat([0]));
 }
 
 function noReply(slip, why) {
@@ -320,6 +327,7 @@ function summary(results) {
   out.idMatch = rate(withId.filter((r) => r.idMatch).length, withId.length);
   out.pointed = list.filter((r) => r.checks && r.checks.lines.pointed).length;
   out.tellsFix = list.filter((r) => r.tellsFix).map((r) => ({ slip: r.slip, fragment: r.tellsFix, reply: r.reply }));
+  out.over12 = list.filter((r) => r.longestSentence > 12).length;   // K12: hints with a sentence over 12 words (information)
   out.failures = [];
   list.forEach((r) => {
     if (!r.checks) { out.failures.push({ slip: r.slip, label: r.label, lang: r.lang, unit: r.unit, check: 'no reply', why: r.error, reply: '' }); return; }

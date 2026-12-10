@@ -463,7 +463,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - In {n}, give both fractions the same bottom first. Then add only the tops.
   - undefined
   - ¿Se pueden sumar dos fracciones cuando los de abajo son distintos? ¿Qué tiene que coincidir primero?
-  - En {n}, dale a las dos fracciones el mismo número de abajo primero. Luego suma solo los de arriba.
+  - En {n}, dales primero el mismo número de abajo. Luego suma solo los de arriba.
 - `add-vs-multiply` (Added the change when it should be multiplied, or the reverse):
   - Is the change added or multiplied each time?
   - In {n}, the same amount each time means add. Doubling or a percent each time means multiply.
@@ -472,10 +472,10 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - En {n}, la misma cantidad cada vez significa sumar. Duplicar o un porcentaje cada vez significa multiplicar.
 - `arithmetic` (Arithmetic slip):
   - Check the arithmetic in {n}. What do you get if you work that part out again slowly?
-  - Redo the calculation in {n} on the side of your paper, one operation at a time.
+  - Redo {n} on scrap paper, one operation at a time.
   - undefined
   - Revisa el cálculo en {n}. ¿Qué te da si haces esa parte otra vez despacio?
-  - Vuelve a hacer el cálculo de {n} al lado de tu hoja, una operación a la vez.
+  - Rehaz {n} aparte en tu hoja, operación por operación.
 - `association-sign` (Mixed up a positive and a negative association):
   - As x gets bigger, do the y values go up or down?
   - In {n}, look at the points from left to right. Going up means positive, and going down means negative.
@@ -490,16 +490,16 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - En {n}, mira el signo de desigualdad. Con < o > la línea es discontinua, y con ≤ o ≥ es continua.
 - `center-only` (Compared only the centers and left out the spread):
   - What does the question ask you to compare besides the middle?
-  - In {n}, check if it says something about both the middle and the spread. One of them is not enough here.
+  - In {n}, does it talk about the middle and the spread? One of them is not enough here.
   - undefined
   - ¿Qué pide comparar la pregunta además del centro?
-  - En {n}, revisa si dice algo del centro y de la dispersión. Uno solo no basta aquí.
+  - En {n}, ¿habla del centro y de la dispersión? Uno solo no basta aquí.
 - `combine-unlike` (Combined unlike terms):
   - Are the terms you combined in {n} the same kind? Which terms are like terms?
-  - In {n}, only terms with the same variable part (like 3x and 2x) can be combined.
+  - In {n}, combine only like terms. Like terms have the same letter part, like 3x and 2x.
   - undefined
   - ¿Los términos que juntaste en {n} son del mismo tipo? ¿Cuáles son términos semejantes?
-  - En {n}, solo se combinan términos con la misma parte de variable (como 3x y 2x).
+  - En {n}, combina solo términos semejantes. Tienen la misma parte con letra, como 3x y 2x.
 - `compare-wrong-feature` (Compared a different feature than the one asked about):
   - Which feature does the question ask you to compare?
   - Find that one feature for each function, side by side. Then compare just those two numbers.
@@ -507,29 +507,29 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - ¿Qué característica te pide comparar la pregunta?
   - Halla esa característica para cada función, una al lado de la otra. Luego compara solo esos dos números.
 - `complete-square-half` (Used b instead of half of b when completing the square):
-  - To make x² + bx a perfect square, you add the square of half of b. What is half of the number in front of x?
-  - In {n}, look at the number inside the parentheses. Squaring (x + d) gives a middle term of 2d times x, so d is half of that number.
+  - To complete the square, add the square of half of b. What is half of the number in front of x?
+  - In {n}, look at the number in the parentheses. It should be half of the number in front of x.
   - undefined
-  - Para que x² + bx sea un cuadrado perfecto, sumas el cuadrado de la mitad de b. ¿Cuál es la mitad del número que va con x?
-  - En {n}, mira el número dentro del paréntesis. Al elevar (x + d) al cuadrado, el término del medio es 2d por x, así que d es la mitad de ese número.
+  - Para completar el cuadrado, suma el cuadrado de la mitad de b. ¿Cuál es la mitad del número que va con x?
+  - En {n}, mira el número dentro del paréntesis. Debe ser la mitad del número que va con x.
 - `complete-square-unbalanced` (Added the number to only one side when completing the square):
   - You added a number to make a perfect square. Did you add it to both sides?
-  - In {n}, whatever you add to one side, add to the other side too.
+  - In {n}, add the same number to the other side too.
   - undefined
   - Sumaste un número para formar un cuadrado perfecto. ¿Lo sumaste a los dos lados?
-  - En {n}, lo que sumas a un lado, súmalo también al otro lado.
+  - En {n}, suma el mismo número también al otro lado.
 - `coordinates-swapped` (Swapped x and y in a point):
-  - In a point (x, y), which number tells how far to go left or right, and which tells how far up or down?
+  - In a point (x, y), which number moves you left or right? Which moves you up or down?
   - In {n}, check the order in the point. The x-value comes first, then the y-value.
   - undefined
-  - En un punto (x, y), ¿qué número dice cuánto ir a la izquierda o a la derecha, y cuál dice cuánto subir o bajar?
+  - En un punto (x, y), ¿qué número te mueve a los lados? ¿Cuál te mueve arriba o abajo?
   - En {n}, revisa el orden del punto. Primero va el valor de x y luego el de y.
 - `correlation-as-cause` (Said one thing causes the other just because they are linked):
   - Could something else make both of these go up together?
-  - In {n}, think about what else could make both things change together. Then read each choice again.
+  - In {n}, think what else could make both change together. Then read each choice again.
   - undefined
   - ¿Podría otra cosa hacer que ambas suban juntas?
-  - En {n}, piensa en qué más podría hacer que ambas cosas cambien juntas. Luego lee de nuevo cada opción.
+  - En {n}, piensa qué más las haría cambiar juntas. Luego lee de nuevo cada opción.
 - `discriminant-sign` (Sign slip in b² − 4ac):
   - What are a, b, and c here, signs included? What is −4 times a times c?
   - In {n}, work out b² − 4ac slowly. Watch the sign of 4ac when a or c is negative.
@@ -537,71 +537,71 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - ¿Cuáles son a, b y c aquí, con sus signos? ¿Cuánto es −4 por a por c?
   - En {n}, calcula b² − 4ac despacio. Cuida el signo de 4ac cuando a o c es negativo.
 - `distribute-negative` (Sign error with a negative and parentheses):
-  - When you multiply a group by a negative number, or subtract a whole group, what happens to the sign of each term inside?
-  - In {n}, check the sign of every term that came out of the parentheses. A negative times a negative is positive.
+  - You multiply a group by a negative, or subtract a whole group. What happens to the sign of each term inside?
+  - In {n}, check the sign of each term from the parentheses. A negative times a negative is positive.
   - undefined
-  - Cuando multiplicas un grupo por un número negativo, o restas un grupo entero, ¿qué pasa con el signo de cada término de adentro?
-  - En {n}, revisa el signo de cada término que salió del paréntesis. Negativo por negativo da positivo.
+  - Multiplicas un grupo por un negativo, o restas un grupo entero. ¿Qué pasa con el signo de cada término de adentro?
+  - En {n}, revisa el signo de cada término del paréntesis. Negativo por negativo da positivo.
 - `distribute-partial` (Distributed to only part of the parentheses):
-  - When a number multiplies a group in parentheses, which terms inside the group does it multiply?
-  - Look at {n}. Check that the number outside the parentheses multiplied every term inside, not only the first one.
+  - A number multiplies a group in parentheses. Which terms inside does it multiply?
+  - In {n}, multiply every term inside, not only the first one.
   - undefined
-  - Cuando un número multiplica un grupo entre paréntesis, ¿qué términos del grupo multiplica?
-  - Mira {n}. Revisa que el número de afuera multiplique cada término de adentro, no solo el primero.
+  - Un número multiplica un grupo entre paréntesis. ¿Qué términos de adentro multiplica?
+  - En {n}, multiplica cada término, no solo el primero.
 - `divide-one-term` (Divided only some of the terms):
-  - When you divide one side by a number, does every term on that side get divided?
+  - You divide one side by a number. Does every term on that side get divided?
   - In {n}, check each term on both sides. Was every one divided by the same number?
   - undefined
-  - Cuando divides un lado entre un número, ¿se divide cada término de ese lado?
+  - Divides un lado entre un número. ¿Se divide cada término de ese lado?
   - En {n}, revisa cada término de los dos lados. ¿Se dividió cada uno entre el mismo número?
 - `dropped-variable` (Dropped the letter):
   - The terms in {p} have a letter with them. Where did the letter go in {n}?
-  - In {n}, putting letter terms together keeps the letter: 5x − 3x is 2x, not 2.
+  - In {n}, putting letter terms together keeps the letter. 5x − 3x is 2x, not 2.
   - undefined
   - Los términos de {p} llevan una letra. ¿Adónde se fue la letra en {n}?
-  - En {n}, juntar términos con letra conserva la letra: 5x − 3x es 2x, no 2.
+  - En {n}, juntar términos con letra conserva la letra. 5x − 3x es 2x, no 2.
 - `early-values-only` (Decided which grows faster from only the first few values):
-  - What happens to each one if you keep going past the first few values?
+  - What happens to each one past the first few values?
   - In {n}, look at bigger inputs too. Which one is ahead when the inputs get large?
   - undefined
-  - ¿Qué sucede con cada una si sigues más allá de los primeros valores?
+  - ¿Qué sucede con cada una más allá de los primeros valores?
   - En {n}, mira también entradas más grandes. ¿Cuál va adelante cuando las entradas son grandes?
 - `elimination-alignment` (Added or subtracted equations without lining up like terms):
-  - When you add two equations, which terms can be combined with each other?
-  - In {n}, line up x with x, y with y, and numbers with numbers before you add or subtract.
+  - You add two equations. Which terms can be combined with each other?
+  - In {n}, line up x with x and y with y. Line up numbers with numbers too, then add or subtract.
   - undefined
-  - Cuando sumas dos ecuaciones, ¿qué términos se pueden combinar entre sí?
-  - En {n}, alinea x con x, y con y, y números con números antes de sumar o restar.
+  - Sumas dos ecuaciones. ¿Qué términos se pueden combinar entre sí?
+  - En {n}, alinea x con x e y con y. Alinea también números con números, y luego suma o resta.
 - `exponent-rules` (Exponent rule error):
-  - If you write out every x, like x · x · x, how many x’s do you end up with?
-  - In {n}, write out the x’s. When you multiply, count them all; when you divide, cross out the ones that cancel.
+  - Write out every x, like x · x · x. How many x’s do you end up with?
+  - In {n}, write out the x’s. Count them all to multiply; cross out pairs that cancel to divide.
   - undefined
   - Si escribes cada x, como x · x · x, ¿cuántas x te quedan?
   - En {n}, escribe todas las x. Al multiplicar, cuéntalas todas; al dividir, tacha las que se cancelan.
 - `extra-solution` (Added a value that doesn’t work):
   - Does every value you found make the original problem true?
-  - Plug each value from {n} into the original problem and see which ones work.
+  - Put each value from {n} into the problem. Which ones make it true?
   - undefined
   - ¿Cada valor que encontraste hace verdadero el problema original?
-  - Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.
+  - Pon cada valor de {n} en el problema. ¿Cuáles lo hacen verdadero?
 - `factoring` (Factors don’t multiply back to the original):
-  - If you multiply your factors back together, do you get the expression from {p}?
+  - Multiply your factors back together. Do you get the expression from {p}?
   - Check {n} by multiplying the factors out. Look closely at the middle term and its sign.
   - undefined
-  - Si vuelves a multiplicar tus factores, ¿te da la expresión de {p}?
+  - Vuelve a multiplicar tus factores. ¿Te da la expresión de {p}?
   - Revisa {n} multiplicando los factores. Mira bien el término del medio y su signo.
 - `forgot-plus-minus` (Forgot the ± when taking a square root):
   - Which two numbers squared give the number on the other side?
-  - In {n}, a square root step gives two answers, one with + and one with −. Write ± so you keep both.
+  - In {n}, a square root gives two answers, one + and one −. Write ± to keep both.
   - undefined
   - ¿Qué dos números al cuadrado dan el número del otro lado?
-  - En {n}, sacar raíz cuadrada da dos respuestas, una con + y otra con −. Escribe ± para quedarte con las dos.
+  - En {n}, una raíz da dos respuestas, una + y una −. Escribe ± para quedarte con las dos.
 - `fraction-clearing` (Didn’t multiply every term when clearing a fraction):
-  - When you multiply both sides to clear a fraction, does every term get multiplied?
-  - In {n}, check that each term on both sides was multiplied by the same number.
+  - You multiply both sides to clear a fraction. Does every term get multiplied?
+  - In {n}, check each term on both sides. Was each one multiplied by the same number?
   - undefined
-  - Cuando multiplicas los dos lados para quitar una fracción, ¿se multiplica cada término?
-  - En {n}, revisa que cada término de los dos lados se multiplicara por el mismo número.
+  - Multiplicas los dos lados para quitar una fracción. ¿Se multiplica cada término?
+  - En {n}, revisa cada término de los dos lados. ¿Se multiplicó cada uno por el mismo número?
 - `fraction-divide-flip` (Divided fractions without flipping the second one):
   - Dividing by a fraction is the same as multiplying by what?
   - In {n}, flip the second fraction upside down, then multiply.
@@ -610,88 +610,88 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - En {n}, voltea la segunda fracción y luego multiplica.
 - `freq-vs-value` (Mixed up a data value with how many times it appears):
   - The mode is a data value, not a count. Which value shows up most often?
-  - In {n}, give the value with the tallest stack of dots, not the number of dots in it.
+  - In {n}, give the value with the tallest stack of dots. Do not give how many dots it has.
   - undefined
   - La moda es un valor de los datos, no una cuenta. ¿Qué valor aparece más veces?
-  - En {n}, da el valor con la columna de puntos más alta, no la cantidad de puntos que tiene.
+  - En {n}, da el valor de la columna más alta. No des cuántos puntos tiene.
 - `growth-factor-rate` (Used the percent rate instead of the growth factor):
   - If something grows by 10% each time, what do you multiply by?
-  - In {n}, growing by a rate r means multiplying by 1 + r. Shrinking by r means multiplying by 1 − r.
+  - In {n}, growing by r means multiplying by 1 + r. Shrinking by r means multiplying by 1 − r.
   - undefined
   - Si algo crece un 10% cada vez, ¿por cuánto multiplicas?
-  - En {n}, crecer en una tasa r significa multiplicar por 1 + r. Bajar en r significa multiplicar por 1 − r.
+  - En {n}, crecer en r es multiplicar por 1 + r. Bajar en r es multiplicar por 1 − r.
 - `histogram-bin-edge` (Counted a value on the edge of an interval in the interval next to it):
   - Which values sit right on the edge of the interval? Which interval does each one belong to?
-  - In {n}, check each value at the ends of the interval again. Count it in the interval whose numbers include it.
+  - In {n}, check each value at the ends of the interval. Count it in the interval whose numbers include it.
   - undefined
   - ¿Qué valores están justo en el borde del intervalo? ¿A qué intervalo pertenece cada uno?
-  - En {n}, revisa otra vez cada valor en los extremos del intervalo. Cuéntalo en el intervalo cuyos números lo incluyen.
+  - En {n}, revisa cada valor en los extremos del intervalo. Cuéntalo en el intervalo cuyos números lo incluyen.
 - `inequality-endpoint` (Changed whether the boundary is included (< vs ≤)):
   - Is the boundary number itself a solution? Which symbol shows that?
   - Compare the inequality symbols in {p} and {n}. Did any step change whether the boundary is included?
   - undefined
   - ¿El número del borde es una solución? ¿Qué símbolo lo muestra?
-  - Compara los símbolos de desigualdad en {p} y {n}. ¿Algún paso cambió si el borde está incluido?
+  - Compara los símbolos de {p} y {n}. ¿Algún paso cambió si el borde está incluido?
 - `inequality-flip` (Didn’t flip the inequality after multiplying or dividing by a negative):
-  - What happens to the inequality symbol when you multiply or divide both sides by a negative number?
-  - Pick a number that makes {p} true and see if it makes {n} true too. Then look at the symbol.
+  - You multiply or divide both sides by a negative. What happens to the inequality symbol?
+  - Pick a number that makes {p} true. Does it make {n} true too?
   - undefined
-  - ¿Qué pasa con el símbolo de desigualdad cuando multiplicas o divides los dos lados por un número negativo?
-  - Elige un número que funcione en {p} y mira si también funciona en {n}. Luego mira el símbolo.
+  - Multiplicas o divides los dos lados por un negativo. ¿Qué pasa con el símbolo de desigualdad?
+  - Elige un número que funcione en {p}. ¿También funciona en {n}?
 - `inequality-words` (Mixed up “at least” and “at most”):
-  - Does “at least” mean the amount can be more, less, or the same?
+  - Can “at least” mean more, less, or the same amount?
   - In {n}, “at least” means ≥ and “at most” means ≤. Check the symbol.
   - undefined
-  - ¿“Por lo menos” significa que la cantidad puede ser más, menos o igual?
+  - ¿“Por lo menos” permite más, menos o la misma cantidad?
   - En {n}, “por lo menos” es ≥ y “como máximo” es ≤. Revisa el símbolo.
 - `input-output-swap` (Mixed up the input (x) and the output (y or f(x))):
   - Which values go in, and which values come out?
-  - In {n}, check which values go in and which come out. The input is the value you put in, and the output is the value you get back.
+  - In {n}, check which values go in and which come out. The input goes in, and the output comes back out.
   - undefined
   - ¿Qué valores entran y qué valores salen?
-  - En {n}, revisa qué valores entran y cuáles salen. La entrada es el valor que pones, y la salida es el valor que obtienes.
+  - En {n}, revisa qué valores entran y cuáles salen. La entrada es lo que pones; la salida, lo que obtienes.
 - `intercept-axis-swap` (Mixed up the x-intercept and the y-intercept):
   - At an x-intercept, what is the y-value? At the y-intercept, what is the x-value?
-  - In {n}, check which axis the point is on. At the y-intercept x is 0, and at an x-intercept the output is 0.
+  - In {n}, check which axis the point is on. At the y-intercept x is 0; at an x-intercept y is 0.
   - undefined
   - En un intercepto con el eje x, ¿cuánto vale y? En el intercepto con el eje y, ¿cuánto vale x?
-  - En {n}, revisa en qué eje está el punto. En el intercepto con el eje y, x es 0, y en un intercepto con el eje x la salida es 0.
+  - En {n}, en el eje y, x vale 0. En el eje x, y vale 0.
 - `interval-uses-y` (Wrote an interval with y-values instead of x-values):
   - Where a graph goes up or down is a set of x-values. Which x-value is at the turn?
-  - In {n}, use the x-value of the turning point, not its y-value.
+  - In {n}, use the turning point’s x-value, not its y-value.
   - undefined
-  - Donde una gráfica sube o baja es un conjunto de valores de x. ¿Qué valor de x hay en la vuelta?
-  - En {n}, usa el valor de x del punto donde la gráfica da la vuelta, no su valor de y.
+  - Donde una gráfica sube o baja son valores de x. ¿Qué valor de x hay en la vuelta?
+  - En {n}, usa la x de la vuelta.
 - `inverse-operation` (Used an opposite operation that doesn’t undo the step):
   - What operation connects the number to x, and which operation undoes it?
   - In {n}, the number is multiplied or divided with x. Did you undo it with the opposite operation?
   - undefined
-  - ¿Qué operación une el número con la x, y qué operación la deshace?
+  - ¿Qué operación une el número con la x, y cuál la deshace?
   - En {n}, el número multiplica o divide a la x. ¿Lo deshiciste con la operación opuesta?
 - `iqr-vs-range` (Found the range instead of the IQR):
   - The IQR uses the quartiles, not the smallest and largest values. Which two numbers does it subtract?
-  - In {n}, take Q1 away from Q3 instead of the minimum from the maximum.
+  - In {n}, use Q3 − Q1, not the largest minus the smallest.
   - undefined
-  - El rango intercuartil usa los cuartiles, no el valor más pequeño y el más grande. ¿Qué dos números resta?
-  - En {n}, resta Q1 de Q3, en lugar de restar el mínimo del máximo.
+  - El rango intercuartil usa los cuartiles, no el mínimo y el máximo. ¿Qué dos números resta?
+  - En {n}, usa Q3 − Q1, no máximo menos mínimo.
 - `less-than-order` (Wrote a “less than” subtraction in reverse order):
-  - In “less than” and “subtracted from”, the number said first is the one taken away. Which number is taken away in {n}?
-  - Read the words again: “5 less than a number” means start with the number, then take 5 away. Check the order in {n}.
+  - With “less than” or “subtracted from”, the first number is taken away. Which number is taken away in {n}?
+  - “5 less than a number” means the number, then take 5 away. Check the order in {n}.
   - undefined
-  - En “menos que” y “restado de”, el número que se dice primero es el que se quita. ¿Qué número se quita en {n}?
-  - Lee otra vez: “5 menos que un número” significa empezar con el número y luego quitar 5. Revisa el orden en {n}.
+  - Con “menos que” o “restado de”, se quita el primer número. ¿Qué número se quita en {n}?
+  - “5 menos que un número” significa el número, y luego quitar 5. Revisa el orden en {n}.
 - `like-terms-exponent` (Changed the exponent when adding like terms):
-  - {n} has a higher power than {p}. When you add x and x, do you get x times x, or two copies of x?
+  - {n} has a higher power than {p}. Is x + x equal to x times x, or two x’s?
   - In {n}, count the x tiles instead. Adding like terms changes the number in front, not the power.
   - undefined
-  - En {n} hay una potencia más alta que en {p}. Al sumar x y x, ¿se obtiene x por x, o dos copias de x?
+  - {n} tiene una potencia más alta que {p}. ¿x + x es x por x, o dos x?
   - En {n}, cuenta las fichas de x. Al sumar términos semejantes cambia el número de adelante, no la potencia.
 - `lost-solution` (Lost a solution):
-  - Could another value of x also work? What happens when you divide by something that contains x, or take a square root?
-  - Check {n}: a square root has a positive and a negative answer, and dividing by x can throw away x = 0.
+  - Could another value of x also work? Did you divide by something with x, or take a square root?
+  - In {n}, a square root gives two answers: positive and negative. Dividing by something with x can lose a solution.
   - undefined
-  - ¿Podría funcionar otro valor de x? ¿Qué pasa cuando divides entre algo que tiene x, o sacas raíz cuadrada?
-  - Revisa {n}: una raíz cuadrada tiene una respuesta positiva y una negativa, y dividir entre x puede perder x = 0.
+  - ¿Podría funcionar otro valor de x? ¿Dividiste entre algo con x, o sacaste raíz cuadrada?
+  - En {n}, una raíz da dos respuestas: positiva y negativa. Dividir entre algo con x puede perder una solución.
 - `median-unsorted` (Took the middle number without putting the data in order first):
   - Is the list in order from least to greatest? The median is the middle of the ordered list.
   - Write the values from least to greatest before {n}. Then find the middle one.
@@ -699,16 +699,16 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - ¿La lista está ordenada de menor a mayor? La mediana es el valor del medio de la lista ordenada.
   - Escribe los valores de menor a mayor antes de {n}. Luego busca el del medio.
 - `mixed-measures` (Compared a center of one group with a different kind of measure for the other):
-  - Which numbers tell the middle of each group, and which tell the spread?
-  - In {n}, compare a center with a center and a spread with a spread. Look again at which numbers go together.
+  - Which numbers tell the middle, and which tell the spread?
+  - In {n}, compare center with center, and spread with spread. Look again at which numbers go together.
   - undefined
-  - ¿Qué números dicen el centro de cada grupo y cuáles dicen la dispersión?
-  - En {n}, compara un centro con un centro y una dispersión con una dispersión. Vuelve a mirar qué números van juntos.
+  - ¿Qué números dicen el centro y cuáles la dispersión?
+  - En {n}, compara centro con centro, y dispersión con dispersión. Vuelve a mirar qué números van juntos.
 - `move-term-sign` (Moved a term to the other side without changing its sign):
-  - Moving a term to the other side really means adding or subtracting it on both sides. What does that do to its sign?
+  - Moving a term really means adding or subtracting it on both sides. What does that do to its sign?
   - In {n}, find the term that changed sides. Write out what you added or subtracted on both sides.
   - undefined
-  - Pasar un término al otro lado en realidad es sumarlo o restarlo en los dos lados. ¿Qué le hace eso a su signo?
+  - Pasar un término de lado es sumarlo o restarlo en ambos lados. ¿Qué le hace eso a su signo?
   - En {n}, busca el término que cambió de lado. Escribe qué sumaste o restaste en los dos lados.
 - `neg-b-dropped` (Used b instead of −b in the quadratic formula):
   - The formula starts with −b. If b is a number, what is the opposite of that number?
@@ -727,49 +727,49 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - In {n}, think about what the numbers stand for. A time can’t be negative, and you can’t buy half a ticket.
   - undefined
   - ¿Ese valor puede pasar de verdad en la historia?
-  - En {n}, piensa en lo que significan los números. Un tiempo no puede ser negativo, y no se puede comprar medio boleto.
+  - En {n}, piensa en lo que significan los números. Un tiempo no es negativo, y no se compra medio boleto.
 - `one-side-only` (Changed one side only):
   - You changed one side between {p} and {n}. Did the other side get the same change?
-  - In {n}, whatever you add, subtract, multiply or divide on one side, do on the other side too.
+  - In {n}, change both sides the same way. Add, subtract, multiply or divide on both sides.
   - undefined
   - Cambiaste un lado entre {p} y {n}. ¿El otro lado recibió el mismo cambio?
-  - En {n}, lo que sumes, restes, multipliques o dividas en un lado, hazlo también en el otro.
+  - En {n}, cambia los dos lados de la misma forma. Suma, resta, multiplica o divide en los dos lados.
 - `order-of-operations` (Order of operations slip):
   - Which operation comes first in {p}? Think parentheses, then powers, then multiplying and dividing, then adding and subtracting.
-  - In {n}, work inside parentheses first, then powers, then multiplying or dividing, then adding or subtracting.
+  - In {n}, do parentheses first, then powers. Then multiply or divide, then add or subtract.
   - undefined
   - ¿Qué operación va primero en {p}? Piensa: paréntesis, luego potencias, luego multiplicar y dividir, luego sumar y restar.
-  - En {n}, haz primero lo que está entre paréntesis, luego las potencias, luego multiplicar o dividir, y al final sumar o restar.
+  - En {n}, haz primero los paréntesis y luego las potencias. Después multiplica o divide, y al final suma o resta.
 - `other` (Other or unclear):
   - Compare {n} with {p}. What changed, and was that change allowed?
-  - Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?
+  - Redo the step from {p} to {n} slowly. Which part comes out different?
   - undefined
   - Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?
-  - Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?
+  - Rehaz el paso de {p} a {n} despacio. ¿Qué parte sale diferente?
 - `population-sd` (Mixed up the sample and the population standard deviation):
   - Does the problem ask for the sample or the population standard deviation? The sample one divides by one less than the count.
-  - In {n}, check what you divided by. Use s for a sample and σ for a population, the one the problem names.
+  - In {n}, check what you divided by. Use s for a sample, σ for a population.
   - undefined
   - ¿El problema pide la desviación estándar muestral o la poblacional? La muestral divide entre uno menos que la cantidad de datos.
-  - En {n}, revisa entre qué dividiste. Usa s para una muestra y σ para una población, la que nombra el problema.
+  - En {n}, revisa entre qué dividiste. Usa s para una muestra y σ para una población.
 - `quartile-include-median` (Counted the median in both halves when finding Q1 and Q3):
-  - When the list has an odd number of values, is the middle value part of either half?
+  - The list has an odd number of values. Is the middle value in either half?
   - In {n}, leave the median out of both halves. Then find the middle of each half.
   - undefined
-  - Cuando la lista tiene una cantidad impar de valores, ¿el valor del medio está en alguna de las mitades?
+  - La lista tiene una cantidad impar de valores. ¿El valor del medio está en alguna mitad?
   - En {n}, deja la mediana fuera de las dos mitades. Luego busca el medio de cada mitad.
 - `r-sign-strength` (Read a negative r as a weak correlation):
   - Strength depends on how close r is to 1 or to −1. How close is this r to −1?
   - In {n}, look at the size of r without its sign. Close to 1 means strong, and close to 0 means weak.
   - undefined
-  - La fuerza depende de qué tan cerca está r de 1 o de −1. ¿Qué tan cerca está esta r de −1?
+  - La fuerza depende de cuán cerca está r de 1 o −1. ¿Qué tan cerca está esta r de −1?
   - En {n}, mira el tamaño de r sin su signo. Cerca de 1 es fuerte, y cerca de 0 es débil.
 - `rate-start-swap` (Mixed up the starting amount and the amount that changes):
   - Which number goes with the letter, and which number stands alone?
   - In {n}, check which number goes with the letter that changes. Does the other number change the total again and again?
   - undefined
   - ¿Qué número va con la letra y cuál va solo?
-  - En {n}, revisa qué número va con la letra que cambia. ¿El otro número cambia el total muchas veces?
+  - En {n}, revisa qué número va con la letra. ¿El otro número cambia el total muchas veces?
 - `rounding-precision` (Rounded too early or to another place):
   - Which place does the problem ask you to round to? Look at the digit just to the right of that place.
   - In {n}, keep every digit until the last line. Then round once, to the place the problem asks for.
@@ -781,13 +781,13 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - “Subtract A from B” means B − A. In {n}, put the expression that comes after “from” first.
   - undefined
   - Cuando restas A de B, ¿con cuál empiezas? Revisa el orden en {n}.
-  - “Resta A de B” significa B − A. En {n}, pon primero la expresión que va después de “de”.
+  - “Resta A de B” significa B − A. En {n}, pon primero lo que va después de “de”.
 - `setup-wrong-operation` (Used an operation that doesn’t match the words):
   - Does the story make the amount go up or go down?
-  - In {n}, check the sign in front of the amount that changes each time.
+  - In {n}, check the sign before the amount that changes.
   - undefined
   - ¿La historia hace que la cantidad suba o baje?
-  - En {n}, revisa el signo delante de la cantidad que cambia cada vez.
+  - En {n}, revisa el signo de la cantidad que cambia.
 - `shaded-wrong-side` (Shaded the other side of the boundary):
   - Pick a test point, like (0, 0). Does it make the inequality true?
   - In {n}, put a test point into the inequality. If it makes it true, shade the side with that point.
@@ -796,40 +796,40 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - En {n}, pon un punto para comprobar en la desigualdad. Si la hace verdadera, sombrea el lado de ese punto.
 - `shift-direction` (Shifted the graph the opposite way for f(x + k)):
   - For f(x + k), which x makes x + k equal 0? Is that x to the left or to the right of 0?
-  - In {n}, check the sign that goes with k. Put x + k in for x just as it is written, then look again.
+  - In {n}, check the sign that goes with k. Put x + k in for x as written, then look again.
   - undefined
   - En f(x + k), ¿qué x hace que x + k sea 0? ¿Esa x está a la izquierda o a la derecha del 0?
-  - En {n}, revisa el signo que va con k. Pon x + k en lugar de x tal como está escrito y vuelve a mirar.
+  - En {n}, revisa el signo que va con k. Pon x + k en lugar de x, tal cual está.
 - `sign-slip` (Lost or changed a negative sign):
   - Which signs changed between {p} and {n}? Was each change allowed?
-  - Compare the signs in {n} with {p}, one term at a time.
+  - Compare each sign in {n} with {p}, term by term.
   - undefined
   - ¿Qué signos cambiaron entre {p} y {n}? ¿Estaba permitido cada cambio?
-  - Compara los signos de {n} con los de {p}, un término a la vez.
+  - Compara los signos de {n} con {p}.
 - `slope-flipped` (Put the change in x over the change in y):
-  - Which change goes on top when you find slope: the change in x, or the change in y?
-  - In {n}, the change in x is on top. Slope is how much y changes for each 1 step in x, so which change goes on top?
+  - For slope, which goes on top: change in x, or in y?
+  - In {n}, the change in x is on top. Slope is how much y changes for each step in x.
   - undefined
-  - ¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?
-  - En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?
+  - En la pendiente, ¿va arriba el cambio en x o en y?
+  - En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso en x.
 - `special-case-mixup` (Mixed up “no solution” and “infinitely many solutions”):
-  - When the letters drop out, is the statement that is left true or false? What does that tell you?
-  - Look at the line where the letters dropped out. A false statement like 4 = 8 means no solution; a true one like 4 = 4 means infinitely many.
+  - When the letters drop out, is what is left true or false? What does that tell you?
+  - A false line like 4 = 8 means no solution. A true line like 4 = 4 means infinitely many.
   - undefined
   - Cuando las letras desaparecen, ¿lo que queda es verdadero o falso? ¿Qué te dice eso?
-  - Mira la línea donde desaparecieron las letras. Algo falso como 4 = 8 significa que no tiene solución; algo verdadero como 4 = 4 significa infinitas soluciones.
+  - Una línea falsa como 4 = 8 significa que no tiene solución. Una verdadera como 4 = 4 significa infinitas soluciones.
 - `square-binomial` (Squared a sum term by term):
   - What does (a + b)² mean if you write it as a multiplication?
-  - In {n}, write the square as two copies of the group multiplied together, then multiply every term by every term.
+  - In {n}, write the square as two copies of the group. Then multiply every term by every term.
   - undefined
   - ¿Qué significa (a + b)² si lo escribes como una multiplicación?
-  - En {n}, escribe el cuadrado como dos copias del grupo multiplicadas, y multiplica cada término por cada término.
+  - En {n}, escribe el cuadrado como dos copias del grupo. Luego multiplica cada término por cada término.
 - `substituted-same-equation` (Put the expression back into the equation it came from):
   - Which equation did your expression come from? What happens if you put it into the other equation instead?
   - {n} is true, but it can’t help you find a value. Put the expression into the other equation.
   - undefined
   - ¿De qué ecuación salió tu expresión? ¿Qué pasa si la pones en la otra ecuación?
-  - {n} es verdadera, pero no te ayuda a encontrar un valor. Pon la expresión en la otra ecuación.
+  - {n} es verdadera, pero no te da un valor. Pon la expresión en la otra ecuación.
 - `vertex-sign` (Read the vertex with the sign of h flipped):
   - What value of x makes the parentheses equal zero?
   - In {n}, check the sign of each number in the point. Compare it with the function in {p}.
@@ -838,16 +838,16 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - En {n}, revisa el signo de cada número del punto. Compáralo con la función en {p}.
 - `word-setup` (Equation doesn’t match the story):
   - Read the story again. Which numbers go together, and what does it ask you to find?
-  - In {n}, check each number from the story: is it added, multiplied, or put in for the letter?
+  - In {n}, check each number from the story. Is it added, multiplied, or put in for the letter?
   - undefined
   - Lee la historia otra vez. ¿Qué números van juntos, y qué te pide encontrar?
-  - En {n}, revisa cada número de la historia: ¿se suma, se multiplica o se pone en lugar de la letra?
+  - En {n}, revisa cada número de la historia. ¿Se suma, se multiplica o va en lugar de la letra?
 - `zero-product` (Solved the factors with the sign flipped):
-  - If (x − a) = 0, what value of x makes that factor equal zero?
-  - In {n}, set each factor equal to 0 and solve each small equation separately.
+  - What value of x makes the factor (x − a) equal zero?
+  - In {n}, set each factor equal to 0. Then solve each small equation.
   - undefined
-  - Si (x − a) = 0, ¿qué valor de x hace que ese factor sea cero?
-  - En {n}, iguala cada factor a 0 y resuelve cada ecuación pequeña por separado.
+  - ¿Qué valor de x hace que el factor (x − a) sea cero?
+  - En {n}, iguala cada factor a 0. Luego resuelve cada ecuación pequeña.
 
 ## Every generated example text
 

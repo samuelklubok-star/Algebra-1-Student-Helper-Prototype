@@ -945,7 +945,7 @@
     state.lines.forEach(function (text, i) {
       var input = h('input', {
         class: 'line-input', id: 'line-' + i, type: 'text', autocomplete: 'off', autocapitalize: 'off',
-        spellcheck: 'false', 'aria-label': t('aria-step', { n: i + 1 }),
+        spellcheck: 'false', translate: 'no', dir: 'ltr', 'aria-label': t('aria-step', { n: i + 1 }),   // K12: a browser translator leaves the student's math alone
         placeholder: i === 0 ? firstPlaceholder() : (i === state.lines.length - 1 ? t('placeholder-next') : '')
       });
       input.value = text;
@@ -1062,7 +1062,7 @@
   function lookPartText(raw, span) { var R = lookRange(raw, span); return R.text.slice(R.start, R.end); }
   // trim: spaces at the part's ends stay outside the mark (the typed-text map can widen "f(" to " f(")
   function lookLine(raw, span, trim) {
-    var R = lookRange(raw, span), el = h('span', { class: 'look-line look-line--' + span.level, 'aria-hidden': 'true' });
+    var R = lookRange(raw, span), el = h('span', { class: 'look-line look-line--' + span.level, 'aria-hidden': 'true', translate: 'no', dir: 'ltr' });   // K12: the student's own line, never translated or reordered
     if (span.level === 'line') { el.appendChild(h('mark', { class: 'look-mark', text: R.text })); return el; }
     var a = R.start, b = R.end;
     if (trim) { while (a < b && /\s/.test(R.text.charAt(a))) a++; while (b > a && /\s/.test(R.text.charAt(b - 1))) b--; }
@@ -2200,7 +2200,8 @@
       // answer. So the try-a-value sentence is only for a problem with a letter, and only when the leak guard passes it.
       if (r.problem.kind === 'expr' && !r.problem.numeric && r.problem.variable && f && isFinite(f.previous) && isFinite(f.line)) {
         var tv = t('try-value', { v: r.problem.variable, x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) });
-        if (!S.leakCheck(tv, r.problem, leakOpts())) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + nudge2 };
+        // K12: a hint is at most two sentences, so the try-value sentence goes with a one-sentence nudge only
+        if (!S.leakCheck(tv, r.problem, leakOpts()) && sentenceCount(nudge2) <= 1) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + nudge2 };
       }
       return { level: 2, kind: 'nudge', source: 'built-in', text: nudge2 };
     }
@@ -2255,6 +2256,9 @@
     if (!tpl) return null;
     if (!story && !sameFamily(P, tpl.problem)) return null;
     return tpl;
+  // K12: how many sentences a hint text has (a period, question or exclamation mark followed by a space and a capital, a
+  // digit or an opening sign)
+  function sentenceCount(text) { return String(text || '').split(/[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"(0-9])/).filter(function (x) { return /\S/.test(x); }).length; }
   }
   // the template's own sentences in both languages, for the leak guard in src/steps.js (K07 part 4)
   function tplWords(key, params) {
@@ -2890,7 +2894,7 @@
     // level 4: the move to make, named and explained, and the note to write only that one change
     if (item.kind === 'guided') {
       node.appendChild(h('div', { class: 'hint-text' }, glMark(h('p', null, mathNodes(item.text, true)), glMainData()), item.note ? h('p', { class: 'field-note' }, item.note) : null));
-      node.appendChild(h('span', { class: 'hint-src', text: t('src-builtin') }));
+      if (AI.usable()) node.appendChild(h('span', { class: 'hint-src', text: t('src-builtin') }));   // K12: a source label only while the coach is on
       return node;
     }
     // level 5: the bank problem's own solution, line by line (with no solution the words of solution-none, below)
@@ -2918,7 +2922,9 @@
       // a hint's math words can be tapped (the coach's own words too: they are text nodes here, cut into pieces, never markup)
       node.appendChild(glMark(h('p', { class: 'hint-text' }, mathNodes(item.text, true)), glMainData()));
     }
-    node.appendChild(h('span', { class: 'hint-src', text: item.source === 'ai' ? (item.kind === 'example' ? t('src-ai-example') : t('src-ai')) : t('src-builtin') }));
+    // K12: "Built-in hint" / "Pista incluida" tells a student nothing while the coach is off; with it on, both kinds are
+    // labeled, so a student (and scripts/coach-eval.js) can tell which hints Claude wrote
+    if (item.source === 'ai' || AI.usable()) node.appendChild(h('span', { class: 'hint-src', text: item.source === 'ai' ? (item.kind === 'example' ? t('src-ai-example') : t('src-ai')) : t('src-builtin') }));
     return node;
   }
 
@@ -3072,17 +3078,17 @@
     var k = r.firstWrong, line = r.lines[k], L = state.look, why = whyText(r, k);
     // K04: lines written under a flagged line that did not change: the body says to change that line itself (in place of
     // the reason said again, so the block stays at two sentences)
-    if (state.underFlag && state.result === r && line.reason !== 'interpret') return verdict('wrong', L && L.key === problemKey() && L.lineIndex === k && lookNamed(L) ? t('look-t', { n: k + 1 }) : t('wrong-t', { n: k + 1 }), t('look-under', { n: k + 1 }));
+    if (state.underFlag && state.result === r && line.reason !== 'interpret') return verdict('wrong', L && L.key === problemKey() && L.lineIndex === k && lookNamed(L) ? t('look-t', { n: k + 1 }) : t('wrong-t', { n: k + 1 }), t('look-under', { n: k + 1 }), k);
     if (L && L.key === problemKey() && L.lineIndex === k && lookNamed(L)) {
       // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
       var mid = L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other';
       // a meaning question (Part 4 review): the engine's nudge alone; a named slip ("the starting amount") can name the
       // key's meaning
-      if (line.reason === 'interpret') return verdict('wrong', t('look-t', { n: k + 1 }), why);
-      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + ' ' + why : why + t('wrong-end'));
+      if (line.reason === 'interpret') return verdict('wrong', t('look-t', { n: k + 1 }), why, k);
+      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + ' ' + why : why + t('wrong-end'), k);
     }
     var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
-    return verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end'));
+    return verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end'), k);
   }
 
   function okSteps(r) {
