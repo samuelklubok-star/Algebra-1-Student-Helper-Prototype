@@ -16559,8 +16559,6 @@ StepCheckBoot.add("strings.js", (function () {
     'sr-go-line': 'Goes to that line.', 'sr-math-word': 'Math word.', 'sr-skip-work': 'Skip to my work', 'sr-skip-tree': 'Skip to the skill tree',
     'sr-sign-minus': 'the minus sign', 'sr-sign-plus': 'the plus sign', 'sr-word-minus': 'minus', 'sr-word-plus': 'plus',
     'sr-look-part': 'Take another look at line {n}, at {part}.',
-    'look-part-minus': 'the minus sign',
-    'look-part-plus': 'the plus sign',
     'sr-look-after': 'Line {n} doesn’t follow from the line before it. Take another look.',
     'look-mark': 'look here',
     'look-t': 'Let’s look at line {n} together',
@@ -16603,7 +16601,7 @@ StepCheckBoot.add("strings.js", (function () {
     'warm-show-btn': 'Show me how',
     'warm-show': 'Here is how it comes out. Compare it with your answer.',
     'warm-answer-tag': 'Answer',
-    'warm-ans-all': 'all real numbers', 'warm-ans-none': 'no solution',
+    'warm-ans-all': 'all real numbers', 'warm-ans-none': 'no solution', 'sol-ans-none-real': 'no real solution',
     'warm-on': 'On to the next one.',
     'warm-back': 'Back to your problem',
     'warm-done': 'Warm-up done. Your work is just as you left it.',
@@ -16627,6 +16625,7 @@ StepCheckBoot.add("strings.js", (function () {
     'nx-l4': 'Here is the same move with other numbers.',
     'nx-done': 'You finished this one. Nice work.',
     'nx-unknown': 'I can’t plan the next move for this line yet. A hint can still help.',
+    'nx-swap': 'Now write it with {v} on the left.',
     'nx-offer': 'If you’re stuck, press “What’s next?” for one small step.',
     'nx-level': 'Help {k} of {n}',
     'nx-more': 'More help',
@@ -17259,7 +17258,7 @@ StepCheckBoot.add("strings.js", (function () {
     'dp-accent': 'Color', 'dp-accent-teal': 'Verde azulado', 'dp-accent-coral': 'Coral', 'dp-accent-violet': 'Violeta', 'dp-accent-blue': 'Azul', 'dp-accent-green': 'Verde',
     'dp-theme': 'Claro u oscuro', 'dp-theme-device': 'Como mi dispositivo', 'dp-theme-light': 'Claro', 'dp-theme-dark': 'Oscuro',
     'dp-text': 'Tamaño del texto', 'dp-text-default': 'Normal', 'dp-text-large': 'Grande', 'dp-text-xl': 'Muy grande',
-    'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestro apagó el sonido en este dispositivo.',
+    'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestra o maestro apagó el sonido en este dispositivo.',
     'cele-alone': 'Hiciste cada paso por tu cuenta.',
     'cele-example': 'Hiciste cada paso tú, después de mirar un ejemplo.',
     'cele-help': 'Llegaste con un poco de ayuda, y eso también cuenta como práctica.',
@@ -17299,8 +17298,8 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-tutor-toggle': 'Notas para el maestro: lo que falta, la ayuda que necesitó cada habilidad y abrir una habilidad para esta visita (solo en inglés)',
     'tree-review-toggle': 'Revisión del mapa para maestros: muestra los ids de las habilidades, los problemas de práctica y lo que el revisor puede comprobar (solo en inglés)',
     'class-join': 'Unirme a una clase', 'class-code-label': 'Código de la clase', 'class-join-btn': 'Unirme', 'class-cancel': 'Cancelar',
-    'class-form-note': 'Tu maestro te da este código.', 'class-checking': 'Revisando el código…',
-    'class-in': 'Clase {c}.', 'class-note': 'Tu maestro ve los totales de toda la clase, no tu nombre ni tu trabajo.',
+    'class-form-note': 'Tu maestra o maestro te da este código.', 'class-checking': 'Revisando el código…',
+    'class-in': 'Clase {c}.', 'class-note': 'Tu maestra o maestro ve los totales de toda la clase, no tu nombre ni tu trabajo.',
     'class-leave': 'Salir de la clase', 'class-left': 'Saliste de la clase {c}. Ya no se cuenta nada más.',
     'class-bad-format': 'Un código de clase tiene 6 letras y números.',
     'class-not-found': 'No encontramos ese código de clase. Revísalo con tu maestra o maestro.',
@@ -17335,7 +17334,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-note-locked': 'Se abre cuando termines estas habilidades:',
     'tree-note-locked-started': 'Ya empezaste esta habilidad, y tu trabajo en ella no se pierde. Se abre cuando termines estas habilidades:',
     'tree-note-soon': 'La práctica de esta habilidad llega pronto. No bloquea las habilidades que siguen.',
-    'tree-unlocked-note': 'Tu maestro abrió esta habilidad por hoy.',
+    'tree-unlocked-note': 'Tu maestra o maestro abrió esta habilidad por hoy.',
     'tree-progress': '{n} de {need} resueltos por tu cuenta · {m} resueltos de otra manera · {k} resueltos más tarde en esta visita',
     'tree-progress-key': 'De otra manera: del grupo mixto, o con un primer movimiento distinto al del problema anterior. Más tarde: después de {others} problemas de otras habilidades.',
     'tree-progress-key-move': 'De otra manera: con un primer movimiento distinto al del problema anterior. Más tarde: después de {others} problemas de otras habilidades.',
@@ -17348,7 +17347,7 @@ StepCheckBoot.add("strings.js", (function () {
     'stuck-sibling': 'Esta cuesta trabajo ahora. Practica «{sibling}» por un rato.',
     'stuck-none': 'Esta cuesta trabajo ahora. Cualquier otra habilidad abierta de tu árbol es un buen lugar por un rato.',
     'stuck-title-break': 'Toma un descanso de esta',
-    'stuck-teacher': 'Tu maestro puede repasar esta contigo, así que es un buen momento para preguntar.',
+    'stuck-teacher': 'Tu maestra o maestro puede repasar esta contigo, así que es un buen momento para preguntar.',
     'stuck-warm': 'Intenta primero un paso más pequeño',
     'tree-suggest-mark': 'Intenta esta', 'tree-suggest-aria': 'Un buen paso siguiente.',
     'tree-explained-yes': 'Explicaste un paso con tus propias palabras.', 'tree-explained-no': 'Falta: explica un paso con tus propias palabras.',
@@ -18064,8 +18063,6 @@ StepCheckBoot.add("strings.js", (function () {
     'sr-go-line': 'Va a esa línea.', 'sr-math-word': 'Palabra de matemáticas.', 'sr-skip-work': 'Ir a mi trabajo', 'sr-skip-tree': 'Ir al árbol de habilidades',
     'sr-sign-minus': 'el signo menos', 'sr-sign-plus': 'el signo más', 'sr-word-minus': 'menos', 'sr-word-plus': 'más',
     'sr-look-part': 'Vuelve a mirar la línea {n}, en {part}.',
-    'look-part-minus': 'el signo menos',
-    'look-part-plus': 'el signo más',
     'sr-look-after': 'La línea {n} no sale de la línea anterior. Vuelve a mirarla.',
     'look-mark': 'mira aquí',
     'look-t': 'Veamos la línea {n}',
@@ -18108,7 +18105,7 @@ StepCheckBoot.add("strings.js", (function () {
     'warm-show-btn': 'Muéstrame cómo',
     'warm-show': 'Así queda. Compáralo con tu respuesta.',
     'warm-answer-tag': 'Respuesta',
-    'warm-ans-all': 'todos los números reales', 'warm-ans-none': 'no hay solución',
+    'warm-ans-all': 'todos los números reales', 'warm-ans-none': 'no hay solución', 'sol-ans-none-real': 'no hay solución real',
     'warm-on': 'Vamos con la siguiente.',
     'warm-back': 'Volver a tu problema',
     'warm-done': 'Calentamiento listo. Tu trabajo está como lo dejaste.',
@@ -18132,6 +18129,7 @@ StepCheckBoot.add("strings.js", (function () {
     'nx-l4': 'Aquí está el mismo movimiento con otros números.',
     'nx-done': 'Terminaste este. Buen trabajo.',
     'nx-unknown': 'Todavía no puedo planear el siguiente movimiento para esta línea. Una pista puede ayudar.',
+    'nx-swap': 'Ahora escríbelo con {v} a la izquierda.',
     'nx-offer': 'Si te atoras, toca “¿Qué sigue?” para un pasito.',
     'nx-level': 'Ayuda {k} de {n}',
     'nx-more': 'Más ayuda',
@@ -18344,8 +18342,8 @@ StepCheckBoot.add("strings.js", (function () {
     },
 
     'ho-show': 'Muéstraselo a tu maestra o maestro',
-    'ho-flag': 'El mismo tipo de paso ha costado trabajo {n} veces ya. Tu maestro puede enseñártelo de otra manera, así que es un buen momento para preguntar.',
-    'ho-flag-hard': 'Este paso ha costado trabajo {n} veces ya. Tu maestro puede ayudarte, así que es un buen momento para preguntar.',
+    'ho-flag': 'El mismo tipo de paso ha costado trabajo {n} veces ya. Tu maestra o maestro puede enseñártelo de otra manera, así que es un buen momento para preguntar.',
+    'ho-flag-hard': 'Este paso ha costado trabajo {n} veces ya. Tu maestra o maestro puede ayudarte, así que es un buen momento para preguntar.',
     'hp-top-of': 'Terminaste {done} de {all}.', 'hp-top-n': 'Terminaste {done} problemas.', 'hp-top-1': 'Terminaste 1 problema.', 'hp-top-show': 'Muéstrale esto a tu maestra o maestro.',
     'hp-top-next': 'La próxima vez, empieza en el problema {n}.',
     'hp-top-lang': 'Lo de abajo está en inglés para tu maestra o maestro.', 'hp-top-all': 'Terminaste los {all}.',
@@ -18495,7 +18493,7 @@ StepCheckBoot.add("strings.js", (function () {
     'speak-find': 'Leer el trabajo en voz alta',
     'speak-stop': 'Dejar de leer',
     'speak-headphones': 'Usa audífonos en clase si puedes.',
-    'speak-no-voice': 'Leer en voz alta necesita una voz en este dispositivo. Tu maestro puede agregar una en la configuración.',
+    'speak-no-voice': 'Leer en voz alta necesita una voz en este dispositivo. Tu maestra o maestro puede agregar una en la configuración.',
     'how-speak': 'El botón Leer en voz alta aparece solo cuando este dispositivo tiene su propia voz para tu idioma. Así las palabras se quedan en este dispositivo.',
     'gl-title': 'Palabra de matemáticas: {word}',
     'gl-example': 'Ejemplo:',
@@ -19198,8 +19196,8 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-msg-none': 'Sigue. En el Regents, cada paso correcto puede ganar crédito.',
       'rg-msg-teacher': 'La línea {n} tiene un desliz. En el Regents, un maestro decidiría el crédito del resto.',
       'rg-msg-teacher-alone': 'La línea {n} tiene un desliz. En el Regents, un maestro decidiría el crédito.',
-      'rg-msg-teacher-checks-one': 'Tu maestro revisa esto: {what}. Va en papel; vale 1 crédito más.',
-      'rg-msg-teacher-checks': 'Tu maestro revisa esto: {what}. Va en papel; vale {n} créditos más.',
+      'rg-msg-teacher-checks-one': 'Tu maestra o maestro revisa esto: {what}. Va en papel; vale 1 crédito más.',
+      'rg-msg-teacher-checks': 'Tu maestra o maestro revisa esto: {what}. Va en papel; vale {n} créditos más.',
       'rg-line-teacher': 'Esta línea es para que la lea tu maestra o maestro.',
       'rg-line-teacher-t': 'La línea {n} es para tu maestra o maestro',
       'rg-line-teacher-b': 'El revisor solo lee las matemáticas de arriba. Escribe esta parte en papel para tu maestra o maestro.',
@@ -19229,8 +19227,8 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-end-go': 'Abrir {skill} en tu árbol',
       'rg-end-credits': 'Ganaste {earned} de {of} créditos. En los Regents recientes, cerca de {one} de cada {outOf} créditos alcanzó para aprobar.',
       'rg-end-partial': 'El trabajo parcial también gana créditos. Escribe lo que puedas en cada parte.',
-      'rg-end-teacher-one': 'Tu maestro revisa 1 crédito más.',
-      'rg-end-teacher': 'Tu maestro revisa {n} créditos más.',
+      'rg-end-teacher-one': 'Tu maestra o maestro revisa 1 crédito más.',
+      'rg-end-teacher': 'Tu maestra o maestro revisa {n} créditos más.',
       'rg-end-decide-one': 'En 1 pregunta, un maestro decidiría el crédito.',
       'rg-end-decide': 'En {n} preguntas, un maestro decidiría el crédito.',
       'rg-end-by-part': 'Ver créditos por parte',
@@ -22900,9 +22898,21 @@ StepCheckBoot.add("steps.js", (function () {
     return whole(gt);
   }
 
+  var SWAP_SIDE = /^\s*([a-z](?:\s*\(\s*[a-z]\s*\))?|[a-z]_\{?[a-z0-9]+\}?)\s*$/i;
+  function swapPlan(P, fromText, opts) {
+    var t = String(fromText == null ? '' : fromText), halves = t.split('=');
+    if (!opts.lines || halves.length !== 2 || !SWAP_SIDE.test(halves[1]) || SWAP_SIDE.test(halves[0])) return null;
+    var r = null;
+    try { r = S.check(P.raw, opts.lines, opts.word ? { word: true } : undefined); } catch (e) { r = null; }
+    if (!r || !r.ok || r.messageKey !== 'fin-swap') return null;
+    return { ok: false, reason: 'swap', name: (r.messageParams && r.messageParams.v) || String(halves[1]).replace(/\s+/g, '') };
+  }
+
   function plan(P, fromText, opts) {
     opts = opts || {};
     if (!P || !P.ok) return { ok: false, reason: 'unknown' };
+    var swp = fromText == null ? null : swapPlan(P, fromText, opts);
+    if (swp) return swp;
     if (P.kind === 'graph') {
       if (opts.lines) { try { var rg = S.check(P.raw, opts.lines, opts.word ? { word: true } : undefined); if (rg.ok && rg.state === 'complete') return { ok: false, reason: 'finished' }; } catch (e11) {  } }
       var gm = P.graph.mode;
@@ -34285,7 +34295,7 @@ StepCheckBoot.add("app.js", (function () {
     var bar = clear($('class-bar'));
     $('class-toggle').hidden = !Classes.available || !!Classes.code || Classes.form;
     bar.hidden = !Classes.available || !(Classes.code || Classes.form || Classes.note);
-    if (bar.hidden) return;
+    if (bar.hidden) { coreBarRender(); return; }
     if (Classes.code) {
       bar.appendChild(h('p', { class: 'class-bar__text' }, h('strong', { text: t('class-in', { c: Classes.code }) }), ' ' + t('class-note')));
       bar.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'class-leave', onclick: leaveClass }, t('class-leave')));
@@ -34312,6 +34322,7 @@ StepCheckBoot.add("app.js", (function () {
     } else {
       bar.appendChild(h('p', { class: 'class-bar__text', text: t(Classes.note, { c: Classes.noteCode }) }));
     }
+    coreBarRender();
   }
 
   function initClasses() {
@@ -35047,7 +35058,12 @@ StepCheckBoot.add("app.js", (function () {
     var r = S.check(text, linesToCheck(), checkOpts());
     var key = problemKey();
     if (!opts.auto && !opts.byModel) underFlagNote(r, key);
-    if (!opts.auto && !opts.byModel) { nextIdleArm(); if (state.next && !state.example) helpUnfold(); nextClose(); }
+    var aKeep = null;
+    if (!opts.auto && !opts.byModel) {
+      nextIdleArm();
+      aKeep = coreOn() && state.next && state.next.aprime && state.next.key === key && state.next.plan && state.next.plan.ok && state.next.slipLine >= 0 ? state.next : null;
+      if (!aKeep) { if (state.next && !state.example) helpUnfold(); nextClose(); }
+    }
     state.result = r; state.stale = false;
     state.feedbackLive = !opts.byModel && !opts.auto && (!r.ok || r.state === 'wrong' || r.state === 'unreadable');
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
@@ -35115,6 +35131,12 @@ StepCheckBoot.add("app.js", (function () {
       if (!opts.auto && !opts.byModel) state.edited = false;
       state.explain = r.state === 'complete' ? (state.explain || { stepIndex: null, text: '', busy: false, feedback: null, error: '' }) : null;
       if (r.state === 'complete' && !opts.auto && !opts.byModel) ckWhyStart();
+    }
+    if (aKeep && state.next === aKeep) {
+      var fromOk = aKeep.fromIndex < 0 || (r.lines && r.lines[aKeep.fromIndex] && r.lines[aKeep.fromIndex].raw === aKeep.fromRaw);
+      if (r.ok && r.firstWrong >= 0 && r.firstWrong === aKeep.slipLine && r.lastOkIndex === aKeep.fromIndex && fromOk && doorUnnamed(r) &&
+          !(state.warm && state.warm.key === key)) { aKeep.kept = true; aKeep.earlierOpen = false; }
+      else { if (!state.example) helpUnfold(); state.next = null; }
     }
     applyStatuses(); renderFeedback(); renderSession(); renderTeacher();
     nmOnReset();
@@ -35782,15 +35804,18 @@ StepCheckBoot.add("app.js", (function () {
     if (old) old.remove();
     var box = h('section', { class: 'next', 'aria-label': t(featureOn('whats-next') ? 'nx-btn' : 'door-region') }), pl = N.plan;
     if (!pl.ok) {
-      box.appendChild(h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: t(pl.reason === 'finished' ? 'nx-done' : 'nx-unknown') }));
+      box.appendChild(h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: pl.reason === 'swap' ? t('nx-swap', { v: pl.name }) : t(pl.reason === 'finished' ? 'nx-done' : 'nx-unknown') }));
       box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextCloseButton }, t('nx-close'))));
       body.appendChild(box);
       return;
     }
     var n = NXC.next.levels;
-    var fold = N.level > 1 ? earlierFold(!featureOn('whats-next') ? Math.max(1, doorRungs(N).indexOf(N.level)) : N.level - 1, !!N.earlierOpen, function (open) { N.earlierOpen = open; }) : null;
+    var kept = !!N.kept && !featureOn('whats-next');
+    var shown = !featureOn('whats-next') ? Math.max(1, doorRungs(N).indexOf(N.level) + (kept ? 1 : 0)) : N.level - 1;
+    var fold = N.level > 1 || kept ? earlierFold(shown, !!N.earlierOpen, function (open) { N.earlierOpen = open; }) : null;
     if (fold) box.appendChild(fold);
-    var place = function (k, el) { (k < N.level ? fold : box).appendChild(el); };
+    if (kept) box.appendChild(h('p', { class: 'field-note hint-kept', 'data-fk': 'hint-kept', text: t('hint-kept', { n: N.slipLine + 1 }) + (!doorOff() && !doorAtEnd() ? ' ' + t('hint-kept-next') : '') }));
+    var place = function (k, el) { (k < N.level || (kept && k === N.level) ? fold : box).appendChild(el); };
     var B = !featureOn('whats-next');
     var fl1 = nextFocusLine(N);
     var look1 = !B || !!fl1 || !pl.move;
@@ -35798,7 +35823,7 @@ StepCheckBoot.add("app.js", (function () {
       look1 ? h('p', { class: 'hint-text', text: N.fromIndex >= 0 ? t('nx-l1', { n: N.fromIndex + 1 }) : t('nx-l1-problem') }) : null);
     if (fl1) l1.appendChild(fl1);
     if (B && pl.move) l1.appendChild(h('p', { class: 'hint-text door-move', text: t('door-move', { move: moveName(pl.move) }) }));
-    if (B && pl.desc && T.en['move-desc-' + pl.desc] != null) l1.appendChild(h('p', { class: 'hint-text door-desc', text: t('move-desc-' + pl.desc) }));
+    if (B && pl.desc && T.en['move-desc-' + pl.desc] != null) l1.appendChild(h('p', { class: 'hint-text door-desc', text: t('move-desc-' + pl.desc, { v: pl.letter || (state.result && state.result.problem && state.result.problem.variable) || 'x' }) }));
     place(1, l1);
     if (N.level >= 2 && !B) {
       var l2 = h('div', { class: 'next-level', 'data-fk': 'nx-level-2', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('nx-level', { k: 2, n: n }) }), h('p', { class: 'hint-text', id: 'nx-menu-label', text: t('nx-l2') }));
@@ -35951,7 +35976,16 @@ StepCheckBoot.add("app.js", (function () {
     var phrase = r.problem.kind === 'func' && r.problem.mode === 'compare' && S.funcPhrase;
     var gphrase = r.problem.kind === 'graph' && lang === 'es' && S.graphPhrase;
     var dphrase = r.problem.kind === 'data' && lang === 'es' && S.dataPhrase;
-    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || (gphrase && S.graphPhrase(st, 'es')) || (dphrase && S.dataPhrase(st, 'es')) || st; }) };
+    var wordEs = function (st) {
+      if (lang !== 'es') return null;
+      var w = String(st).trim().toLowerCase();
+      if (w === 'no solution') return t('warm-ans-none');
+      if (w === 'all real numbers' || w === 'infinitely many solutions') return t('warm-ans-all');
+      if (w === 'no real solution') return t('sol-ans-none-real');
+      var cl = r.problem.kind === 'classify' && r.problem.classify;
+      return cl && w === String(cl.answer).toLowerCase() && cl.answerEs ? cl.answerEs : null;
+    };
+    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || (gphrase && S.graphPhrase(st, 'es')) || (dphrase && S.dataPhrase(st, 'es')) || wordEs(st) || st; }) };
   }
 
   function catalogText() { return D.mistakes.map(function (m) { return '- ' + m.id + ': ' + m.label; }).join('\n'); }
@@ -36139,6 +36173,15 @@ StepCheckBoot.add("app.js", (function () {
     if (!el) return;
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
     el.focus();
+    doorIntoView(el);
+  }
+  function doorIntoView(el) {
+    var d = coreOn() && $('btn-hint'), row = d && !d.hidden && (d.closest('.check-row') || d);
+    if (!row || !row.getClientRects().length || !el.getBoundingClientRect) return;
+    var dr = row.getBoundingClientRect(), er = el.getBoundingClientRect(), ih = window.innerHeight || document.documentElement.clientHeight;
+    if (dr.top >= 0 && dr.bottom <= ih) return;
+    var delta = dr.top - 8;
+    if (dr.top < 0 && er.bottom - delta <= ih) window.scrollBy(0, delta);
   }
 
   function artNode(name) {
@@ -36552,13 +36595,19 @@ StepCheckBoot.add("app.js", (function () {
     if (!H.loading && H.level === 0 && attemptStuck()) coach.appendChild(h('p', { class: 'field-note stuck-teacher', 'data-fk': 'stuck-teacher', text: t('stuck-teacher') }));
     var actions = h('div', { class: 'coach-actions' });
     var door = coreOn() && $('btn-hint');
-    if (door && doorUnnamed(state.result)) { coach.appendChild(actions); return; }
+    function fillKept(more) {
+      if (!keptNote) return;
+      if (!more && coreOn()) more = !doorOff() && !doorAtEnd();
+      keptNote.textContent = t('hint-kept', { n: H.lineIndex + 1 }) + (more ? ' ' + t('hint-kept-next') : '');
+    }
+    if (door && doorUnnamed(state.result)) { coach.appendChild(actions); fillKept(false); return; }
     if (door) {
       var dmax = doorMax();
       var dl = h('span', { class: 'ladder', role: 'img', 'aria-label': doorCountWords(H.level, dmax) });
       for (var di = 1; di <= dmax; di++) dl.appendChild(h('i', { class: di <= H.level ? 'on' : '' }));
       actions.appendChild(dl);
       coach.appendChild(actions);
+      fillKept(false);
       return;
     }
     if (!H.loading && H.level === 0) msWarmButton(actions);
@@ -36572,11 +36621,7 @@ StepCheckBoot.add("app.js", (function () {
     for (var i = 1; i <= 5; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
-    if (keptNote) {
-      var more = !!actions.querySelector('[data-fk="still-stuck"], [data-fk="show-example"], [data-fk="guide-step"], [data-fk="show-solution"], [data-fk="pm-hint"]')
-      if (!more && coreOn()) more = !doorOff() && !doorAtEnd();
-      keptNote.textContent = t('hint-kept', { n: H.lineIndex + 1 }) + (more ? ' ' + t('hint-kept-next') : '');
-    }
+    fillKept(!!actions.querySelector('[data-fk="still-stuck"], [data-fk="show-example"], [data-fk="guide-step"], [data-fk="show-solution"], [data-fk="pm-hint"]'));
   }
   function pmUpdateCoach(body, vnode) {
     var H = state.hint, coach = body.querySelector('.coach:not(.pm-confirm)'), old = body.querySelector('.verdict');
@@ -36770,8 +36815,10 @@ StepCheckBoot.add("app.js", (function () {
   function landOnProblem() {
     var pl = $('problem-line'), ln = $('line-0');
     if (!(pl && ln && pl.getClientRects().length && pl.scrollIntoView)) { pageFocusLine0(); return; }
-    pl.scrollIntoView({ block: 'start' });
-    var lr = ln.getBoundingClientRect(), ih = window.innerHeight || document.documentElement.clientHeight;
+    var bar = LINK.on ? $('set-bar') : null, ih0 = window.innerHeight || document.documentElement.clientHeight;
+    var withBar = bar && !bar.hidden && bar.getClientRects().length && ln.getBoundingClientRect().bottom - bar.getBoundingClientRect().top <= ih0;
+    (withBar ? bar : pl).scrollIntoView({ block: 'start' });
+    var lr = ln.getBoundingClientRect(), ih = ih0;
     if (lr.bottom > ih || lr.top < 0) ln.scrollIntoView({ block: 'nearest' });
     pageFocusLine0({ preventScroll: true });
   }
@@ -39959,7 +40006,9 @@ StepCheckBoot.add("app.js", (function () {
     var cfg = hoConfig(), bits = ['alone ' + row.alone + ', with help ' + row.helped];
     if (row.flagged > 0) bits.push('lines flagged ' + row.flagged);
     if (row.mistakes.length) bits.push('came up: ' + row.mistakes.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + '; fixed with no help asked ' + m.alone + ')'; }).join(', '));
-    bits.push(row.help ? hoHelpWords(row.help) : row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'no hints asked');
+    var hw = row.help ? hoHelpWords(row.help) : row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'no hints asked';
+    if (row.helped > 0 && (hw === 'help used: none' || hw === 'no hints asked')) hw = 'the help was on the problem\'s own skill';
+    bits.push(hw);
     if (row.fulls) bits.push('full solutions ' + row.fulls);
     if (row.why && row.why['rapid-hints']) bits.push(hoFlagWords(row, ['rapid-hints'])[0]);
     var openFlags = (row.shortFlags || row.flags).filter(function (f) { return f !== 'rapid-hints'; });
@@ -43982,12 +44031,14 @@ StepCheckBoot.add("app.js", (function () {
     }
     return out;
   }
+  function hpTopNext(L, F) { return !!(L.set && F.done && F.done < F.all && F.nextN && L.lines.some(function (l) { return l.e; })); }
+  function hpNextDay(L, F) { return [F.redo, F.recheck, hpTopNext(L, F) ? null : F.next].filter(function (x) { return !!x; }); }
   function hpTopWords(L, F) {
     if (!L.lines.some(function (l) { return l.e; })) return t('hp-top-show');
     if (!F.done) return t('set-end-zero');
     if (L.set) {
-      if (F.done >= F.all) return t('hp-top-all', { all: F.all }) + ' ' + t('hp-top-show');
-      return t('hp-top-of', { done: F.done, all: F.all }) + ' ' + (F.nextN ? t('hp-top-next', { n: F.nextN }) : t('hp-top-show'));
+      if (F.done >= F.all) return (F.all === 1 ? t('hp-top-1') : t('hp-top-all', { all: F.all })) + ' ' + t('hp-top-show');
+      return t('hp-top-of', { done: F.done, all: F.all }) + ' ' + (hpTopNext(L, F) ? t('hp-top-next', { n: F.nextN }) : t('hp-top-show'));
     }
     return (F.done === 1 ? t('hp-top-1') : t('hp-top-n', { done: F.done })) + ' ' + t('hp-top-show');
   }
@@ -44001,7 +44052,7 @@ StepCheckBoot.add("app.js", (function () {
     var d = hoData(), fl = d && d.short && d.short.focus ? hoShortList(d).querySelector('[data-item="focus"]') : null;
     if (fl) out.push(fl.textContent);
     F.cameUp.forEach(function (x) { out.push(x); });
-    [F.redo, F.recheck, F.next].forEach(function (x) { if (x) out.push(x); });
+    hpNextDay(L, F).forEach(function (x) { out.push(x); });
     out.push(t('hp-keep'));
     return out.join('\n');
   }
@@ -44055,7 +44106,7 @@ StepCheckBoot.add("app.js", (function () {
     if (sl && d.short.exit) { var ex = sl.querySelector('[data-item="exit"]'); if (ex) ul.appendChild(ex); }
     if (sl && d.short.focus) { var fl = sl.querySelector('[data-item="focus"]'); if (fl) ul.appendChild(fl); }
     if (F.cameUp.length) item('repeats', F.cameUp.map(function (x) { return h('p', { class: 'hp-cameup', text: x }); }));
-    var nd = [F.redo, F.recheck, F.next].filter(function (x) { return !!x; });
+    var nd = hpNextDay(L, F);
     if (nd.length) item('next-day', nd.map(function (x) { return h('p', { class: 'hp-nextday', text: x }); }));
     card.appendChild(ul);
     var pr = h('ul', { class: 'hp-print-all', 'aria-hidden': 'true' });
@@ -44328,8 +44379,8 @@ StepCheckBoot.add("app.js", (function () {
     var typical = good.filter(function (ex) { return ex.level === 'typical'; })[0];
     return { skill: skill, ex: typical || good[0], against: probs.map(function (x) { return x.P; }) };
   }
-  function linkStart(r) {
-    var quiet = !LINK.started;
+  function linkStart(r, later) {
+    var quiet = !later && !LINK.started;
     LINK.started = true;
     LINK.on = true; LINK.kind = r.kind; LINK.items = r.items.slice(); LINK.skill = r.skill; LINK.stage = null; LINK.more = false; LINK.newer = null; LINK.allOpen = false;
     LINK.example = null;
@@ -44343,7 +44394,7 @@ StepCheckBoot.add("app.js", (function () {
     var same = LINK.on && JSON.stringify(r.items) === JSON.stringify(LINK.items);
     if (same) return;
     LINK.newer = r;
-    if (!LINK.on) { linkStart(r); return; }
+    if (!LINK.on) { linkStart(r, true); return; }
     linkRender();
     var b = $('set-new-yes');
     if (b) b.focus();
@@ -45058,10 +45109,10 @@ StepCheckBoot.add("app.js", (function () {
     helpTakeOver('next');
     if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && N.plan.ok && !!N.aprime === aprime) {
       var rungs = doorRungs(N), at = rungs.indexOf(N.level);
-      if (at >= 0 && at + 1 < rungs.length) { N.level = rungs[at + 1]; N.earlierOpen = false; rec(N.level); }
+      if (at >= 0 && at + 1 < rungs.length) { N.level = rungs[at + 1]; N.earlierOpen = false; N.kept = false; rec(N.level); }
     } else {
       var pl = r.state === 'complete' ? { ok: false, reason: 'finished' } : NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
-      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, aprime: aprime, seed: (state.session.checks || 0) + ':' + fromIndex };
+      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, aprime: aprime, slipLine: aprime ? r.firstWrong : -1, seed: (state.session.checks || 0) + ':' + fromIndex };
       if (pl.ok) {
         nextLogMove(pl.move);
         N.example = NX.example(pl, r.problem, N.seed + '|' + text, { leak: leakOpts() });
