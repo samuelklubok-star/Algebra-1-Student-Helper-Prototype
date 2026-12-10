@@ -1799,3 +1799,5 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .door-after:empty { display: none; }
 .door-end p { margin: 0; }
 .is-core #work .check-row { margin-top: var(--space-3); }
+/* the footer sits below the work's first window on a short core page (the calm budget: the work's 5 controls only) */
+.is-core .foot { margin-top: max(var(--space-6, 3rem), 22vh); }

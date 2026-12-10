@@ -14,7 +14,7 @@ var spawnSync = require('child_process').spawnSync;
 var FILES = [
   'test/run.js', 'test/real/selftest.js', 'test/real/run.js', 'test/skills-selftest.js', 'scripts/check-skills.js',
   'test/strings-selftest.js', 'test/pictures.js', 'test/explore.js', 'test/fading.js', 'test/clicked.js',
-  'test/typed-skills.js', 'test/tree-explorer.js', 'test/progress.js', 'test/diagnostic.js', 'test/unlock.js',
+  'test/typed-skills.js', 'test/tree-explorer.js', 'test/progress.js', 'test/core.js', 'test/diagnostic.js', 'test/unlock.js',
   'test/savecode.js', 'test/game.js', 'test/regents.js', 'test/regents-items.js', 'test/pilot.js', 'test/locate.js',
   'test/warmups.js', 'test/steps.js', 'test/celebrate-move.js', 'test/which.js', 'test/find.js', 'test/review.js', 'test/session.js',
   'test/speak.js', 'test/glossary.js', 'test/visuals.js', 'test/examples.js', 'test/content.js', 'test/wording.js',

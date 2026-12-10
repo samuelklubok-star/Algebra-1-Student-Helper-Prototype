@@ -1231,7 +1231,7 @@
   // "Copy line n" (K01): f is the line the student was last in. An empty line f under a line copies that line into f
   // (the student who just pressed Enter); else line f is copied into a new line under it. The copy is fully selected,
   // so one typed key replaces it. Memory only.
-  function copyLineOn() { return !!(NXC && NXC.sheet && NXC.sheet.copyLine); }
+  function copyLineOn() { return !!(NXC && NXC.sheet && NXC.sheet.copyLine) && featureOn('copy-line'); }   // K01 + K16: the id copy-line
   function copyLineSource() {
     var f = Math.max(0, Math.min(state.focusIndex || 0, state.lines.length - 1));
     if (!String(state.lines[f] || '').trim() && f > 0) return { from: f - 1, into: f };
@@ -1348,6 +1348,7 @@
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto && !opts.byModel && r.ok) coreNoteSlip(r);   // K18, K20 (memory only)
+    DOOR.checkFirst = false;
     if (!opts.auto) ssOutside();   // "Today's session": a session problem checked while it is stopped
     if (!opts.auto && !opts.byModel) ssSlipCount(r);   // "Today's session": two slips in a row offer a change of pace
     var celeDone = !opts.auto && r.ok ? celeCollect(function () { progressCheck(r, opts); }) : [];
@@ -2890,6 +2891,8 @@
   function renderCoach(body, r) {
     var H = state.hint;
     if (!H) return;
+    // core (K18, ladder A'): an unnamed slip with nothing to show yet has no empty coach box (the door's move ladder speaks)
+    if (coreOn() && $('btn-hint') && doorUnnamed(r) && !H.picture && !H.visual && !H.items.length && !H.loading) return;
     var coach = h('div', { class: 'coach', 'data-hint': coachKey(H), 'data-lang': lang }, h('span', { class: 'coach-label', text: t('coach') }));
     body.appendChild(coach);   // in the page first, so the picture card is laid out for the width it gets
     if (H.picture) pmFigure(coach, H, false, null);   // the picture card (V3), before any text hint
@@ -2933,9 +2936,11 @@
     if (!H.loading && H.level === 0 && attemptStuck()) coach.appendChild(h('p', { class: 'field-note stuck-teacher', 'data-fk': 'stuck-teacher', text: t('stuck-teacher') }));
     var actions = h('div', { class: 'coach-actions' });
     var door = coreOn() && $('btn-hint');   // core (K18): "I'd like a hint" beside Check is the one door; the box shows the rungs
+    if (door && doorUnnamed(state.result)) { coach.appendChild(actions); return; }
     if (door) {
-      var dl = h('span', { class: 'ladder', role: 'img', 'aria-label': H.level === 0 ? t('ladder-core-0') : t('ladder-core', { n: Math.min(H.level, 3), max: 3 }) });
-      for (var di = 1; di <= 3; di++) dl.appendChild(h('i', { class: di <= H.level ? 'on' : '' }));
+      var dmax = doorMax();
+      var dl = h('span', { class: 'ladder', role: 'img', 'aria-label': H.level === 0 ? t('ladder-core-0') : t('ladder-core', { n: Math.min(H.level, dmax), max: dmax }) });
+      for (var di = 1; di <= dmax; di++) dl.appendChild(h('i', { class: di <= H.level ? 'on' : '' }));
       actions.appendChild(dl);
       coach.appendChild(actions);
       return;
@@ -11559,9 +11564,10 @@
     if (opts.noFocus) return;
     if (opts.land) landOnProblem(); else focusLine(0);
   }
+  var CORE_HOOKS = { listFooter: null };   // filled by a later cluster (K23 / K17); null: nothing extra
   // the page's own hooks for a link reader or a test (K23 opens a skill or a set through them); nothing else reads them
   (function (root) { root.StepCheckCore = { openList: function (ids, n, o) { return openList(ids, n, o); }, openSkillAt: function (id, n, o) { return openSkillAt(id, n, o); },
-    walkNext: function () { return walkNext(); }, featureOn: function (id) { return featureOn(id); } }; }(window));
+    walkNext: function () { return walkNext(); }, featureOn: function (id) { return featureOn(id); }, hooks: CORE_HOOKS }; }(window));
 
   // ---- the regions and the word problems (K21): the skill map's regions in the map's order, by the tree's names
   // without the grade band; "Word problems" holds the skills whose problems are mostly stories (a second list: every
@@ -11632,12 +11638,13 @@
         }, now ? { 'aria-current': 'true' } : null));
       });
       el.appendChild(ol);
+      if (CORE_HOOKS.listFooter) CORE_HOOKS.listFooter(el, W);   // K23 / K17: "Finish for today" in a set
     }
   }
   function coreFocusTitle() { var t0 = $('core-picker-title'); if (t0) t0.focus(); }
   function coreOpenPicker() {
     CP.open = true;
-    CP.view = state.walk && bankTopic() && CP.touched ? 'list' : 'top';
+    CP.view = state.walk && bankTopic() && (CP.touched || state.walk.kind === 'set') ? 'list' : 'top';
     if (CP.view === 'list' && !walkList()) CP.view = 'top';
     raCancel(); glClose(false);
     corePickerRender();
@@ -11664,8 +11671,11 @@
   function coreBarRender() {
     var bar = $('core-bar');
     if (!bar) return;
-    var b = $('core-pick-btn'), line = $('core-skill-line');
-    b.textContent = CP.touched && bankTopic() ? t('core-pick-again') : t('core-pick');
+    var b = $('core-pick-btn'), line = $('core-skill-line'), inSet = !!(state.walk && state.walk.kind === 'set' && bankTopic() && state.walk.ids.indexOf(state.problemId) >= 0);
+    b.textContent = inSet ? t('core-all-problems') : CP.touched && bankTopic() ? t('core-pick-again') : t('core-pick');
+    // in a teacher's set the set line takes the lede's place (spec G1); on the class page the class line does (K19)
+    var lede = document.querySelector('.masthead .lede'), cb = $('class-bar');
+    if (lede) lede.hidden = inSet || !!(cb && !cb.hidden && cb.textContent);
     var txt = '';
     if (state.topic === 'custom') txt = state.custom ? t('core-own-line') : '';
     else if (bankTopic()) {
@@ -11726,10 +11736,17 @@
   // (rung 1 the slip's question, 2 its action, 3 a worked example); with no slip yet it is ladder B, from "What's next?"
   // (rung 1 its level 1, 2 its picture when there is one, 3 its example; help ids next-1, next-3, next-4 unchanged). It
   // ends at rung 3; then one line says to show the teacher or try a different problem.
-  var DOOR = { slipsAt: null, flags: 0 };
+  var DOOR = { slipsAt: null, flags: 0, checkFirst: false };
+  // ladder A' (K18): a flagged line the engine could not name ('other') climbs the move ladder (ladder B) from the last
+  // correct line; its rung 0 is the verdict and the catch-all nudge already on screen
+  function doorUnnamed(r) {
+    if (!r || !r.ok || r.firstWrong < 0) return false;
+    var mid = (state.look && state.look.mistake) || D.pickMistake(r);
+    return !mid || mid === 'other';
+  }
   function doorMode() {
     var r = state.result;
-    if (r && r.ok && !state.stale && r.state === 'wrong' && r.firstWrong >= 0 && !(state.warm && state.warm.key === problemKey())) return 'slip';
+    if (r && r.ok && !state.stale && r.state === 'wrong' && r.firstWrong >= 0 && !(state.warm && state.warm.key === problemKey()) && !doorUnnamed(r)) return 'slip';
     return 'next';
   }
   function doorRung() {
@@ -11739,7 +11756,8 @@
     return N.level === 1 ? 1 : N.level === 3 ? 2 : N.level >= 4 ? 3 : 1;
   }
   function doorMax() {
-    if (doorMode() === 'slip') return 3;
+    // rungs 4 (the guided step) and 5 (a bank problem's full solution) only where a tutor keeps `rungs-4-5`
+    if (doorMode() === 'slip') return featureOn('rungs-4-5') ? (state.result && solutionFor(state.result) ? 5 : 4) : 3;
     var N = state.next;
     return N && N.plan && N.plan.ok && NX.visual && !NX.visual(N.plan) ? 2 : 3;
   }
@@ -11752,15 +11770,16 @@
     if (doorMode() === 'next' && max === 2 && rung >= 2) shown = 2;
     b.hidden = off || shown >= max;
     b.disabled = loading;
-    b.textContent = t(next <= 1 ? 'door-1' : next === 2 ? 'door-2' : 'door-3');
+    b.textContent = t(next <= 1 ? 'door-1' : next === 2 ? 'door-2' : next === 3 ? 'door-3' : next === 4 ? 'guide-step' : 'show-solution');
     if (doorMode() === 'slip' && rung === 0) b.setAttribute('data-fk', 'pm-hint'); else b.removeAttribute('data-fk');
     var c = $('door-count');
     if (c) { c.hidden = off || !rung; c.textContent = rung ? t('ladder-core', { n: shown, max: max }) : ''; }
     var end = $('door-end');
     if (end) {
-      var done = !off && shown >= max;
-      end.hidden = !done;
+      var done = !off && shown >= max, first = !off && DOOR.checkFirst && doorUnchecked();
+      end.hidden = !done && !first;
       clear(end);
+      if (first && !done) end.appendChild(h('p', { class: 'field-note door-end__words', role: 'status', text: t('door-check-first') }));
       if (done) {
         var r = state.result, ln = r && r.ok && r.firstWrong >= 0 && !state.stale ? r.firstWrong + 1 : 0;
         end.appendChild(h('p', { class: 'field-note door-end__words', text: ln ? t('door-end', { n: ln }) : t('door-end-noline') }));
@@ -11768,12 +11787,20 @@
     }
     tryDiffRender();
   }
+  // typed lines that no Check has looked at yet (or edited since): the move ladder would judge them, so the door asks for
+  // a Check first (K18 rules guard C2: ladder B never shows a verdict the student did not ask for)
+  function doorUnchecked() {
+    var typed = state.lines.some(function (l) { return String(l || '').trim(); });
+    return typed && (!state.result || state.stale || !state.result.ok);
+  }
   function doorPress() {
+    DOOR.checkFirst = false;
+    if (doorMode() === 'next' && doorUnchecked()) { DOOR.checkFirst = true; doorRender(); return; }
     if (doorMode() === 'slip') {
       var H = state.hint, r = state.result;
       if (!H || H.key !== problemKey() || H.lineIndex !== r.firstWrong) { lookAskHint(); }
       else if (H.level === 0) pmAskHint();
-      else if (H.level < 3) requestHint(H.level + 1, { asked: true });
+      else if (H.level < doorMax()) requestHint(H.level + 1, { asked: true, noAI: H.level + 1 >= 4 });
       if (state.hint) state.hint.landNext = true;
     } else coreNextPress();
     doorRender();

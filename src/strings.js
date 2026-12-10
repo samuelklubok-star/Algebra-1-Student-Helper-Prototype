@@ -971,7 +971,7 @@
     // Core mode (the Simplify review's version 1: K18, K19, K20, K21, K08)
     'lede-core': 'Write one step per line, then press Check. If a step slips, you get a question, not the answer.',
     'ready-core': 'Stuck on the first step? Press I’d like a hint.',
-    'core-pick': 'Pick what to practice', 'core-pick-again': 'Pick another problem', 'core-all-topics': 'All topics',
+    'core-pick': 'Pick what to practice', 'core-pick-again': 'Pick another problem', 'core-all-topics': 'All topics', 'core-all-problems': 'All problems',
     'core-type-own': 'Type a problem from your worksheet', 'core-word': 'Word problems',
     'core-skill-line': '{skill} · Problem {n} of {total}', 'core-own-line': 'Your problem',
     'core-regions-aria': 'Topics', 'core-skills-aria': 'Skills in {region}', 'core-list-aria': 'Problems in this skill',
@@ -2488,7 +2488,7 @@
     // Modo básico (versión 1 de la revisión "Simplify": K18, K19, K20, K21, K08)
     'lede-core': 'Escribe un paso en cada línea y luego presiona Revisar. Si un paso se desvía, recibes una pregunta, no la respuesta.',
     'ready-core': '¿No sabes cómo empezar? Presiona Quiero una pista.',
-    'core-pick': 'Elige qué practicar', 'core-pick-again': 'Elige otro problema', 'core-all-topics': 'Todos los temas',
+    'core-pick': 'Elige qué practicar', 'core-pick-again': 'Elige otro problema', 'core-all-topics': 'Todos los temas', 'core-all-problems': 'Todos los problemas',
     'core-type-own': 'Escribe un problema de tu hoja', 'core-word': 'Problemas con palabras',
     'core-skill-line': '{skill} · Problema {n} de {total}', 'core-own-line': 'Tu problema',
     'core-regions-aria': 'Temas', 'core-skills-aria': 'Destrezas de {region}', 'core-list-aria': 'Problemas de esta destreza',
