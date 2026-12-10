@@ -93,7 +93,7 @@
     //   explore, path, which, review, full-checkup, photo   cut candidates (K28, K29): off while core is on
     //   copy-line     "Copy line n" under the sheet's More (K01), kept on the core page
     core: {
-      on: false,
+      on: true,
       keep: ['copy-line'],
       needs: { unlock: ['tree'], naming: ['tree'], checkup: ['tree'], regents: ['tree', 'game'], savecode: ['tree'],
         session: ['tree', 'game'], game: ['tree'], find: ['tree'], which: ['tree'], review: ['tree', 'savecode'],

@@ -100,6 +100,12 @@ const parts = { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pi
   '/*@@BOOT@@*/': stripped[0].code + '\nStepCheckBoot.data(' + JSON.stringify(packed, null, 0).replace(/","/g, '",\n"') + ');',
   '/*@@START@@*/': 'StepCheckBoot.start();' };
 modules.forEach((m, i) => { parts['/*@@' + m.slot + '@@*/'] = 'StepCheckBoot.add(' + JSON.stringify(m.name) + ', (function () {\n' + stripped[i + 1].code + '\n}));'; });
+// K27: the full page (dist/full.html, the owner's link) is the same page with one ES5 line after src/look-config.js that
+// turns core mode off; the student pages keep the config's own `core.on` (true). Nothing at run time switches it.
+const lookAt = modules.findIndex((m) => m.slot === 'LOOK_CONFIG');
+const fullParts = Object.assign({}, parts, { '/*@@LOOK_CONFIG@@*/': 'StepCheckBoot.add(' + JSON.stringify(modules[lookAt].name) + ', (function () {\n' + stripped[lookAt + 1].code +
+  '\n(function (r) { if (r && r.StepCheckLookConfig && r.StepCheckLookConfig.core) r.StepCheckLookConfig.core.on = false; }(typeof self !== \'undefined\' ? self : this));\n}));' });
+const fullHtml = fill(html, fullParts);
 html = fill(html, parts);
 // The one Google Fonts <link> (with its two preconnects) lives in src/shell.html; the other pages get a copy of it in
 // place of their <!--@@FONTS@@--> line, so every page asks for the same faces and weights.
@@ -139,10 +145,14 @@ const standalone = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="ut
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist', 'algebra-step-checker.html'), html);
 fs.writeFileSync(path.join(__dirname, 'dist', 'standalone.html'), standalone);
+const fullSplit = fullHtml.indexOf('<div class="page">');
+fs.writeFileSync(path.join(__dirname, 'dist', 'full.html'), '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+  '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
+  fullHtml.slice(0, fullSplit) + '</head>\n<body>\n' + fullHtml.slice(fullSplit) + '</body>\n</html>\n');
 fs.writeFileSync(path.join(__dirname, 'dist', 'teacher.html'), teacher);
 fs.writeFileSync(path.join(__dirname, 'dist', 'pictures-dev.html'), dev);
 fs.writeFileSync(path.join(__dirname, 'dist', 'tree-explorer.html'), explorer);
 // sizes in bytes as written (UTF-8), not characters: the math signs and the Spanish words take more than one byte
 const kb = (text) => (Buffer.byteLength(text, 'utf8') / 1024).toFixed(1) + ' KB';
-console.log('built dist/algebra-step-checker.html (' + kb(html) + '), dist/standalone.html (' + kb(standalone) + '), dist/teacher.html (' + kb(teacher) + '), dist/pictures-dev.html (' + kb(dev) + ') and dist/tree-explorer.html (' + kb(explorer) + ')');
+console.log('built dist/algebra-step-checker.html (' + kb(html) + '), dist/standalone.html (' + kb(standalone) + '), dist/full.html (core off), dist/teacher.html (' + kb(teacher) + '), dist/pictures-dev.html (' + kb(dev) + ') and dist/tree-explorer.html (' + kb(explorer) + ')');
 console.log('student page: ' + pageData.length + ' data pieces packed (' + kb(JSON.stringify(pageData.map((d) => d.value)).slice(1, -1)) + ' of JSON as ' + kb(Object.values(packed).join('')) + ' of text), ' + (commentsSaved / 1024).toFixed(1) + ' KB of comments left out of ' + stripped.filter((r) => r.stripped).length + ' of ' + stripped.length + ' code files');
