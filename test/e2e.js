@@ -12795,6 +12795,48 @@ async function feel13Checks(browser) {
 // the strip's help line, the teacher card's "With help"), and it does not count toward done. The kind note "No example
 // yet" ('example-none' / 'next-4-none'), "What's next?" levels 1 to 3 and the warm-up stay not help. Keyboard only, the
 // teacher card, Spanish, nothing stored or sent. E2E_ONLY=dec-3 runs these checks alone.
+// Build step 3: "Check my work", the second way in beside "Today's session": the problem and the steps already on paper,
+// checked at once. E2E_ONLY=check-work.
+async function checkWorkChecks(browser) {
+  const STR = require('../src/strings.js');
+  const vals = (page) => page.$$eval('[id^="line-"]', (els) => els.filter((e) => /^line-\d+$/.test(e.id)).map((e) => e.value));
+  for (const c of [{ lang: 'en', opts: {} }, { lang: 'es', opts: { query: '?lang=es', viewport: { width: 320, height: 640 } } }]) {
+    const { page, ctx, errors } = await newPage(browser, c.opts);
+    const W = (k) => STR[c.lang][k];
+    await page.waitForSelector('#cw-open');
+    ok('check-work (' + c.lang + '): the way in sits under the session card, with its words', (await text(page, '#cw-open')).trim() === W('cw-open') && await page.$eval('#cw-open', (b) => !!b.closest('#ss-opt')));
+    // keyboard only: the button, the problem, the steps, Yes
+    await page.focus('#cw-open'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#own-work');
+    ok('check-work (' + c.lang + '): it opens "My own problem" with the focus in the problem box and the steps box under it', await page.evaluate(() => document.activeElement && document.activeElement.id) === 'custom-problem' &&
+      await page.$eval('label[for="own-work"]', (l) => l.textContent) === W('cw-label'));
+    ok('check-work (' + c.lang + '): the button is not offered on "My own problem" itself', !(await page.$('#cw-open')));
+    await page.keyboard.type('Solve 5x − 7 = 3x + 9');
+    await page.fill('#own-work', '1) 2x − 7 = 9\n\n2x = 2\n  x = 1  ');
+    await page.focus('#custom-problem'); await page.keyboard.press('Enter');   // "Is this your problem?"
+    await page.waitForSelector('#own-box[data-stage="confirm"]');
+    ok('check-work (' + c.lang + '): the steps stay in their box while the problem is confirmed', (await page.$eval('#own-work', (e) => e.value)).includes('2x = 2'));
+    await page.focus('#own-use'); await page.keyboard.press('Enter');   // "Yes, use this problem"
+    await page.waitForSelector('#row-1.is-wrong');
+    ok('check-work (' + c.lang + '): the sheet holds the steps, one per line, empty lines and spaces taken off', JSON.stringify(await vals(page)) === JSON.stringify(['1) 2x − 7 = 9', '2x = 2', 'x = 1']), JSON.stringify(await vals(page)));
+    ok('check-work (' + c.lang + '): they are checked at once, line 2 marked and line 1 not', !(await page.$('#row-0.is-wrong')) && !!(await page.$('#row-1 .look-mark')));
+    ok('check-work (' + c.lang + '): the focus lands on the line to look at', await page.evaluate(() => document.activeElement && document.activeElement.id) === 'line-1');
+    // right work, on a new problem: the steps box comes back with "Is this your problem?", and the focus lands on the verdict
+    ok('check-work (' + c.lang + '): while the problem is worked on the sheet, the steps box is away', !(await page.$('#own-work')));
+    await page.fill('#custom-problem', 'Solve 3x + 4 = 19');
+    await page.click('#own-use'); await page.waitForSelector('#own-box[data-stage="confirm"] #own-work');
+    await page.fill('#own-work', '3x = 15\nx = 5 is the answer');
+    await page.click('#own-use');
+    await page.waitForSelector('#feedback-body .verdict .cele');
+    ok('check-work (' + c.lang + '): right work is finished at once and the focus is on the verdict', await page.evaluate(() => !!document.activeElement && !!document.activeElement.closest('#feedback-body')));
+    ok('check-work (' + c.lang + '): the steps box empties after it is used', !(await page.$('#own-work')) || (await page.$eval('#own-work', (e) => e.value)) === '');
+    const stored = await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+    ok('check-work (' + c.lang + '): nothing stored', stored);
+    ok('check-work (' + c.lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 // Build step 2: "answer only" on the teacher card, and the kind line after answers tried with no work. E2E_ONLY=answer-only.
 async function answerOnlyChecks(browser) {
   const STR = require('../src/strings.js'), PDATA = require('../src/problems.js');
@@ -16195,6 +16237,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-4-12') { await feel412Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-13 runs the checks of review 4.13, "Keep the student's place" (docs/review-2026-12-feel.md)
   if (process.env.E2E_ONLY === 'feel-4-13') { await feel413Checks(browser); await finish(); return; }
+  // E2E_ONLY=check-work: build step 3, "Check my work" beside "Today's session"
+  if (process.env.E2E_ONLY === 'check-work') { await checkWorkChecks(browser); await finish(); return; }
   // E2E_ONLY=answer-only: build step 2, "answer only" on the card and the line after answers tried with no work
   if (process.env.E2E_ONLY === 'answer-only') { await answerOnlyChecks(browser); await finish(); return; }
   // E2E_ONLY=messy: build step 1, messy lines read and slips around words still flagged
@@ -22462,6 +22506,7 @@ let browser;
   await dec3Checks(browser);
   await messyChecks(browser);
   await answerOnlyChecks(browser);
+  await checkWorkChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);

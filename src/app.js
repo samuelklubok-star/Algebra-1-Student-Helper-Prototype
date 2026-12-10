@@ -881,6 +881,7 @@
       return;
     }
     var keep = O.source === 'photo-work' ? state.lines.slice() : null;   // the lines read from the same photo stay
+    var pasted = cwLines(O.work);   // "Check my work" (build step 3): the steps already on paper
     ownReset();
     state.custom = text.trim(); state.customLike = null;
     if (state.boss && S.normalize(state.custom, { keepVerb: true }) !== S.normalize(state.boss.problem, { keepVerb: true })) state.boss = null;
@@ -892,9 +893,31 @@
       try { resetWork(keep); } finally { photoKeep = false; }
       state.unclear = unclear;
       state.undoLines = null; $('btn-undo').hidden = true;
-    } else resetWork(['']);
+    } else resetWork(pasted.length ? pasted : ['']);
     renderAll();
+    if (pasted.length && !keep) { cwCheck(); return; }
     focusLine(0);
+  }
+  // "Check my work" (build step 3): the pasted work as lines (each line of the box, spaces at its ends and empty lines
+  // taken off, at most cwMaxLines), checked at once with the student's own Check (it counts like one: the class totals,
+  // the tree, the look-again mark on the first line to look at); the focus lands on that line, else on the feedback
+  var CW_MAX_LINES = 30;
+  function cwLines(text) {
+    return String(text == null ? '' : text).split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x; }).slice(0, CW_MAX_LINES);
+  }
+  function cwCheck() {
+    runCheck();
+    var r = state.result, at = r && r.ok ? (r.firstWrong >= 0 ? r.firstWrong : r.firstUnreadable) : -1;
+    if (at >= 0) focusLine(at);
+    else { var fb = $('feedback-body'), v = fb && fb.querySelector('.verdict'); if (v) { if (!v.hasAttribute('tabindex')) v.setAttribute('tabindex', '-1'); v.focus(); } }
+  }
+  // the way in beside "Today's session": "My own problem" with the work box, the focus in the problem box
+  function cwOpen() {
+    var O = ownState();
+    O.workOpen = true;
+    if (state.topic !== 'custom') selectTopic('custom'); else renderAll();
+    var b = $('custom-problem');
+    if (b) { pfReveal(b); b.focus(); }
   }
 
   // ---------------------------------------------------------------- the sheet
@@ -8545,17 +8568,25 @@
     var minutes = full ? Math.round(DG.config.maxQuestions * DG.config.secondsEach / 60) : QK.minutesFor(null);
     return { full: full, back: back, any: any, minutes: minutes };
   }
+  // "Check my work" is offered beside the session's start (build step 3), never while the student is on "My own problem"
+  function cwOffered() { return state.topic !== 'custom'; }
   function ssOptRender(on) {
     var el = $('ss-opt');
     if (!el) return;
     var a = document.activeElement, keep = a && a.id && el.contains(a) ? a.id : null;
     clear(el);
-    var O = on ? null : ssOptCheckup();
-    el.hidden = !O;
-    if (!O) return;
+    var O = on ? null : ssOptCheckup(), cw = !on && cwOffered();
+    el.hidden = !O && !cw;
+    if (!O && !cw) return;
+    var acts = h('div', { class: 'ss-acts' });
+    el.appendChild(acts);
+    // "Check my work" (build step 3): the second way in, a quiet button after the check-up's
+    var cwb = cw ? ssBtn('cw-open', 'btn--quiet', t('cw-open'), cwOpen) : null;
+    if (!O) { acts.appendChild(cwb); if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true }); return; }
     var words = O.back ? t(O.full ? 'diag-optional-back' : 'qc-optional-back') : O.any ? t(O.full ? 'diag-again' : 'qc-again') : t(O.full ? 'diag-start' : 'qc-start');
     var b = ssBtn('ss-checkup', 'btn--ghost', words, ssGoCheckup);
-    el.appendChild(h('div', { class: 'ss-acts' }, b));
+    acts.appendChild(b);
+    if (cwb) acts.appendChild(cwb);
     if (!O.back && !O.any) {
       b.setAttribute('aria-describedby', 'ss-checkup-note');
       el.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
@@ -9603,7 +9634,7 @@
   // light up on the tree and in "What you just practiced". Everything is in this page's memory only.
   function ownState() { return state.own || (state.own = { stage: 'enter', text: null, error: false, note: '', source: null, photo: { file: null, url: null, busy: false, ctl: null, status: '', isError: false } }); }
   function ownPhotoOn() { return AI.images(); }
-  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; }
+  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; O.work = ''; O.workOpen = false; }
   function renderOwnBox(body) {
     var O = ownState(), confirming = O.stage === 'confirm';
     var box = h('div', { class: 'custom own', id: 'own-box', role: 'tabpanel', 'aria-labelledby': 'tab-custom', 'data-stage': confirming ? 'confirm' : 'enter' });
@@ -9618,6 +9649,12 @@
     box.appendChild(h('div', { class: 'custom-row' }, input,
       h('button', { type: 'button', class: confirming ? 'btn btn--primary' : 'btn btn--ghost', id: 'own-use', onclick: function () { useCustom(input.value); } }, confirming ? t('own-yes') : t('custom-use'))));
     if (read && read.ok) box.appendChild(h('p', { class: 'own-reading', id: 'own-reading' }, h('span', { class: 'own-reading__label', text: t('own-reading') + ' ' }), h('span', { class: 'own-reading__math' }, problemNodes(O.text.trim()))));
+    // "Check my work" (build step 3): the steps already on paper, one per line, checked as soon as the problem is used
+    var work = h('textarea', { id: 'own-work', class: 'own-work', rows: '4', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'own-work-note' });
+    work.value = O.work || '';
+    work.addEventListener('input', function () { O.work = work.value; });
+    if (!state.custom || confirming || O.workOpen) box.appendChild(h('div', { class: 'own-work-box' }, h('label', { class: 'own-label own-work-label', for: 'own-work', text: t('cw-label') }), work,
+      h('p', { class: 'field-note', id: 'own-work-note', text: t('cw-note') })));
     var msg = h('div', { id: 'own-msg', class: 'own-msg' });
     if (O.error) {
       msg.appendChild(h('p', { class: 'field-error', role: 'alert', text: t('own-cant-read') }));

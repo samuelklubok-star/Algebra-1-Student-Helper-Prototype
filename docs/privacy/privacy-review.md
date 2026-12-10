@@ -416,6 +416,13 @@ can show one kind line asking for a step, and it counts, per skill, how many pro
 flag. All of it is in the page's memory and gone when the tab closes. Nothing new is stored in the browser or put in the
 save code, nothing new is sent, and the class totals have no new field.
 
+## "Check my work" (build step 3, December 2026)
+
+The steps a student pastes or types into "Your steps, one per line" stay in the page's memory, like the lines typed on
+the sheet, and go onto the sheet when the problem is used. They are checked in the page by the engine. Nothing new is
+stored in the browser or sent: the check is the same as a press of Check, so the class totals get the same five fields
+as before ("custom" for a typed problem) and no line of the work.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
