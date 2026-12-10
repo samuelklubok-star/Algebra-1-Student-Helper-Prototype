@@ -1015,7 +1015,7 @@
         } else if (line.status === 'wrong') {
           // show where, without saying anything (section 1a): the look-again marker, the part marked under the line,
           // and the words for a screen reader
-          var span = state.lookSpan, part = span && span.level !== 'line' ? spotWords(lookPartText(line.raw, span)) : null;
+          var span = state.lookSpan, part = span && span.level !== 'line' ? spotWords(lookPartText(line.raw, span), lookBefore(line.raw, span)) : null;
           mark.appendChild(h('span', { class: 'sr-only', text: part ? t('sr-look-part', { n: i + 1, part: part }) : t('sr-look', { n: i + 1 }) }));
           note = t('note-look'); noteSaid = true;
           if (!state.stale && span) row.appendChild(lookLine(line.raw, span));
@@ -1062,9 +1062,12 @@
   // K22: the look-again spot said in words for a screen reader ("at the minus sign", not "at -"): a lone sign is named,
   // a part that starts with a binary sign keeps "minus" / "plus", anything else is read as Read aloud reads it
   // (StepCheckSpeak.say); a spot it can only read as a blank or as letters of a function name gives no spot (null)
-  function spotWords(part) {
+  // the text of the line before the spot (so a sign can be told binary or not)
+  function lookBefore(raw, span) { var R = lookRange(raw, span); return R.text.slice(0, R.start); }
+  function spotWords(part, before) {
     var p = String(part == null ? '' : part).trim(), SP = window.StepCheckSpeak;
     if (!p) return null;
+    if (SP && typeof SP.spot === 'function') { try { return SP.spot(p, lang, before) || null; } catch (e0) { return null; } }   // src/speak.js (K22 after review)
     if (/^[-−‒–]$/.test(p)) return t('sr-sign-minus');
     if (/^\+$/.test(p)) return t('sr-sign-plus');
     if (!SP || !SP.say) return p;

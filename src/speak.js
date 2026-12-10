@@ -43,7 +43,8 @@
       mixedAnd: 'and', number: 'number', about: 'about', bar: 'bar', range: 'to', square: 'square', cubic: 'cubic',
       y: 'y',
       sign: { eq: 'the equals sign', lt: 'the less than sign', gt: 'the greater than sign', le: 'the less than or equal to sign',
-        ge: 'the greater than or equal to sign', ne: 'the not equal sign', approx: 'the about equal sign' },
+        ge: 'the greater than or equal to sign', ne: 'the not equal sign', approx: 'the about equal sign',
+        minus: 'the minus sign', plus: 'the plus sign' },
       inclBoth: 'including {a} and {b}', inclLeft: 'including {a} but not {b}', inclRight: 'including {b} but not {a}',
       exclBoth: 'not including {a} or {b}', exclOne: 'not including {a}', inclOne: 'including {a}'
     },
@@ -64,7 +65,8 @@
       about: 'aproximadamente', bar: 'barra', range: 'a', square: 'cuadrados', cubic: 'cúbicos',
       y: 'i griega',
       sign: { eq: 'el signo igual', lt: 'el signo menor que', gt: 'el signo mayor que', le: 'el signo menor o igual que',
-        ge: 'el signo mayor o igual que', ne: 'el signo no igual', approx: 'el signo de aproximadamente' },
+        ge: 'el signo mayor o igual que', ne: 'el signo no igual', approx: 'el signo de aproximadamente',
+        minus: 'el signo menos', plus: 'el signo más' },
       inclBoth: 'incluyendo {a} y {b}', inclLeft: 'incluyendo {a} pero no {b}', inclRight: 'incluyendo {b} pero no {a}',
       exclBoth: 'sin incluir {a} ni {b}', exclOne: 'sin incluir {a}', inclOne: 'incluyendo {a}'
     }
@@ -867,6 +869,26 @@
     return out;
   }
 
-  return { say: say, parts: parts, plan: plan, words: words, pickVoice: pickVoice, isLocal: isLocal, canSpeak: canSpeak, settings: settings,
+  // spot(part, lang, before): the look-again spot (the smallest part of a flagged line, StepCheck.locate) in words for a
+  // screen reader (Simplify review, K22): a lone sign is named ("the minus sign"); a part that starts with a sign that
+  // is binary in its line (before ends with a digit, a letter, a closing bracket or a power) says "minus" / "plus" and
+  // then the rest as say() reads it; anything else is say()'s reading. '' when say() can only read a blank, nothing, or
+  // the letters of a function name (sqrt, abs, f): the page then names the line alone. Only words of this file's list.
+  function spot(part, lang, before) {
+    var L = langOf(lang), W = WORDS[L], p = String(part == null ? '' : part).replace(/^\s+|\s+$/g, ''), out;
+    if (!p) return '';
+    if (/^[-−‒–]$/.test(p)) return W.sign.minus;
+    if (p === '+') return W.sign.plus;
+    var lead = /^([-−‒–+])\s*(\S[\s\S]*)$/.exec(p), b = String(before == null ? '' : before).replace(/\s+$/, '');
+    try {
+      if (lead && /[0-9A-Za-z)\]}²³⁰¹⁴-⁹]$/.test(b)) out = (lead[1] === '+' ? W.plus : W.minus) + ' ' + say(lead[2], L);
+      else out = say(p, L);
+    } catch (e) { return ''; }
+    out = String(out || '').replace(/^\s+|\s+$/g, '');
+    if (!out || out === W.blank || /^(sqrt|abs|f|g|h)$/i.test(out)) return '';
+    return out;
+  }
+
+  return { say: say, spot: spot, parts: parts, plan: plan, words: words, pickVoice: pickVoice, isLocal: isLocal, canSpeak: canSpeak, settings: settings,
     config: speech, RAW: RAW, _strict: strict, _plain: plain };
 }));
