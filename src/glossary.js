@@ -146,7 +146,7 @@
         k = lowerKeep(all[j]).replace(/\s+/g, ' ').replace(/^ | $/g, '');
         if (!f || seen[t.id + '|' + k]) continue;
         seen[t.id + '|' + k] = true;
-        forms.push({ id: t.id, form: f, exact: L.exact && k !== f ? k : null, when: t.when || null, basic: !!t.basic, order: i,
+        forms.push({ id: t.id, form: f, exact: L.exact && k !== f ? k : null, when: t.when || null, basic: !!t.basic, last: !!t.last, order: i,
           near: L.near ? { before: foldList(L.near.before), after: foldList(L.near.after) } : null,
           avoid: L.avoid ? { before: foldList(L.avoid.before), after: foldList(L.avoid.after) } : null,
           needs: L.needs ? foldList(L.needs) : null });
@@ -211,7 +211,7 @@
         if (boundaryOk(f, at, end) && !overlaps(taken, at, end) && (!F.exact || lowerKeep(text.slice(at, end)) === F.exact)) {
           // the place is taken whether or not the words around it fit: a shorter term inside it is never marked
           taken.push([at, end]);
-          if (contextOk(F, f, at, end)) out.push({ start: at, end: end, term: F.id, text: text.slice(at, end), basic: F.basic });
+          if (contextOk(F, f, at, end)) out.push({ start: at, end: end, term: F.id, text: text.slice(at, end), basic: F.basic, last: F.last });
         }
         at = f.indexOf(F.form, at + 1);
       }
@@ -234,9 +234,9 @@
       mine[m.term] = true; first.push(m);
     }
     // at most "limit" of them, in the order written; an instruction word ("Solve", "Simplify": basic) only takes a
-    // place the other words leave free
-    for (pass = 0; pass < 2; pass++) {
-      for (i = 0; i < first.length && chosen.length < limit; i++) if (!!first[i].basic === (pass === 1)) chosen.push(first[i]);
+    // place the other words leave free, and a "last" word ("sign", Simplify review K12) a place even those leave free
+    for (pass = 0; pass < 3; pass++) {
+      for (i = 0; i < first.length && chosen.length < limit; i++) if ((first[i].last ? 2 : first[i].basic ? 1 : 0) === pass) chosen.push(first[i]);
     }
     chosen.sort(function (a, b) { return a.start - b.start; });
     for (i = 0; i < chosen.length; i++) {

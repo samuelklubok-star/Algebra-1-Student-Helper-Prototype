@@ -685,7 +685,7 @@
     if (pressed(o.help, config)) return null;
     if (o.lookedExample) return { key: 'cele-example', params: {} };
     if (o.guess) return null;
-    if (o.answerOnly) return { key: 'cele-answer-core', params: {} };
+    if (o.answerOnly) return { key: 'cele-answer-only', params: {} };   // K04 part 2's words (one key)
     var slips = o.slips || [];
     if (slips.length) {
       var ns = [], moved = false;

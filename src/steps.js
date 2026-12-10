@@ -36,6 +36,19 @@
   // ------------------------------------------------------------- the plan
   function span(a, b) { return { start: a, end: b }; }
   function whole(norm) { return span(0, norm.length); }
+  // K03: a line whose every letter term has 0 in front (0x = −9, 0x + 5 = 9, 0x^2 = 5, 0y = 6), at least one of them:
+  // no "undo multiplying or dividing" (that leads into dividing by 0); the line is one to decide. Returns that term.
+  function zeroLetter(T) {
+    var found = null, all = true;
+    (T.sides || []).forEach(function (sd) {
+      sd.terms.forEach(function (u) { if (!u.variable) return; if (u.coef.n === 0) { if (!found) found = u; } else all = false; });
+    });
+    return found && all ? found : null;
+  }
+  function zeroLetterPlan(T) {
+    var z = zeroLetter(T);
+    return z ? { move: 'classify', desc: 'zero-letter', letter: String(z.variable).replace(/[^a-z]/g, '').charAt(0) || null, focus: span(z.start, z.end) } : null;
+  }
   function statementPlan(P, norm, T) {
     var sides = T.sides, i, s, t;
     var ineq = T.kind === 'inequality';
@@ -62,6 +75,9 @@
     var nOn = sides.map(function (sd) { return sd.terms.filter(function (u) { return !u.variable; }); });
     // 4. no letter left (6 = 5, 3 = 3): decide what it says
     if (!xOn[0].length && !xOn[1].length) return { move: 'classify', focus: whole(norm) };
+    // 4b. every letter term has 0 in front (0x = −9): decide what it says, never divide by 0 (K03)
+    var zp = zeroLetterPlan(T);
+    if (zp) return zp;
     // 5. the letter on both sides: undo adding or subtracting the smaller letter term
     if (xOn[0].length && xOn[1].length) {
       var a = xOn[0][0], b = xOn[1][0], move = Math.abs(a.coef.n / a.coef.d) <= Math.abs(b.coef.n / b.coef.d) ? a : b;
@@ -105,6 +121,9 @@
     return null;
   }
   function exprPlan(P, norm, T) {
+    // K04: the letter to the power 0 or 1 (2x^0, 3x^1): an exponent rule writes it more simply
+    var p01 = P.numeric ? null : /[a-z]\s*\^\s*\(?\s*[01](?![\d.])\s*\)?/.exec(norm);
+    if (p01) return { move: 'exponent-rule', focus: span(p01.index, p01.index + p01[0].length) };
     if (P.numeric || (T && T.ok && !T.variables.length)) return numericPlan(norm, T, P.raw);
     // products of groups, powers of groups: multiply them out (desc: the words that fit it at hint 4, review 2-16)
     if (!T || !T.ok) return { move: 'distribute', focus: whole(norm), desc: /\)\s*\^\s*2(?![\d.])/.test(norm) ? 'power-group' : /\)\s*\*?\s*\(/.test(norm) ? 'groups' : null };
@@ -118,6 +137,7 @@
     }
     // a product of letters or a power of one term: an exponent rule; a number part still to work out: simplify it
     if (sd.terms.some(function (u) { return (u.notes || []).some(function (n) { return n === 'letter-times-letter' || n === 'power-of-product'; }); })) return { move: 'exponent-rule', focus: whole(norm) };
+
     for (var i = 0; i < sd.terms.length; i++) {
       var u = sd.terms[i];
       if ((u.notes || []).some(function (n) { return n === 'number-power' || n === 'number-times-number'; })) return { move: 'simplify-number', focus: span(u.start, u.end) };
@@ -132,6 +152,8 @@
     if (/\)\s*\(.*\)\s*=\s*0\s*$/.test(norm) || /^\s*0\s*=\s*\(.*\)\s*\(/.test(norm) || /^[a-z]\s*\(.*\)\s*=\s*0$/.test(norm)) return { move: 'zero-product', focus: whole(norm) };
     if (/^\(.*\)\s*\^\s*2\s*=\s*-?\d+(\.\d+)?$/.test(norm)) return { move: 'square-root', focus: span(0, norm.indexOf('=')) };
     if (T && T.ok && T.sides.length === 2) {
+      var zq = zeroLetterPlan(T);   // K03: 0x^2 = 5 or 0x > 5 is a line to decide, never "undo multiplying" or the formula
+      if (zq) return zq;
       var st = statementPlan(P, norm, T);
       if (st && st.move === 'distribute') return st;
       var L = T.sides[0].terms, R = T.sides[1].terms;
@@ -297,7 +319,7 @@
       if (letters.length === 1 && /=/.test(norm)) {
         try {
           var T1 = S.terms(norm), st1 = T1 && T1.ok && T1.sides.length === 2 ? statementPlan(P, norm, T1) : null;
-          if (st1) return { ok: true, move: st1.move, focus: st1.focus, flip: !!st1.flip, text: norm, kind: 'system' };
+          if (st1) { var so1 = { ok: true, move: st1.move, focus: st1.focus, flip: !!st1.flip, text: norm, kind: 'system' }; if (st1.desc) { so1.desc = st1.desc; so1.letter = st1.letter; } return so1; }
         } catch (e8) { /* fall through */ }
       }
       // else keep working the equation on this line
@@ -355,6 +377,7 @@
     }
     var res = { ok: true, move: out.move, focus: out.focus, flip: !!out.flip, text: norm, kind: P.kind === 'expr' || P.kind === 'words' ? (P.verb === 'factor' ? 'factor' : 'expr') : 'statement' };
     if (out.desc) res.desc = out.desc;
+    if (out.letter) res.letter = out.letter;
     return res;
   }
 
@@ -607,7 +630,9 @@
   // hasExample(pl): false when example() gives none for this plan whatever the numbers (the page then says so at level 3
   // and 4 instead of promising one: review 2-16)
   function hasExample(pl) {
-    return !(!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph' ||
+    // a classify move (a statement such as 12 = 3 or 0x = −9 to name as no solution or every number) has no example
+    // with other numbers yet: K07 holds that one for the owner (O11), so level 3 says so instead of promising one
+    return !(!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.move === 'classify' || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph' ||
       (pl.kind === 'data' && pl.move !== 'compute-statistic'));
   }
   function example(pl, P, seed, opts) {
@@ -629,6 +654,19 @@
       var said = (pl.kind === 'expwrite' || pl.ew) && ex.point && ex.point.params && ex.point.params.q != null ? ['r = ' + ex.point.params.q] : [];
       try { leaks = P && P.ok && [ex.problem].concat(ex.steps, said).some(function (w) { return !!S.leakCheck(w, P, opts && opts.leak); }); } catch (e2) { leaks = false; }
       if (leaks) continue;
+      // K07: the template's own sentences (the point and the story) through the guard too, in every language the page
+      // gives (opts.words(key, params) -> the filled sentences); a refused one tries the next candidate
+      if (opts && opts.words && P && P.ok) {
+        var wl = [];
+        try {
+          if (ex.point && ex.point.key) wl = wl.concat(opts.words(ex.point.key, ex.point.params) || []);
+          if (ex.story && typeof ex.story === 'object' && ex.story.key) wl = wl.concat(opts.words(ex.story.key, ex.story.params) || []);
+          else if (typeof ex.story === 'string') wl.push(ex.story);
+        } catch (e5) { wl = []; }
+        var wleak = false;
+        try { wleak = wl.some(function (w) { return !!S.leakCheck(w, P, opts.leak); }); } catch (e6) { wleak = false; }
+        if (wleak) continue;
+      }
       return { problem: ex.problem, story: ex.story || null, steps: ex.steps, point: ex.point, move: pl.move };
     }
     return null;

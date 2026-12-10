@@ -914,7 +914,7 @@
     PF.pick = true;   // one way in (4.1): the picked problem folds "Pick a problem"
     resetWork(['']);
     renderAll();
-    focusLine(0);
+    pageFocusLine0();   // K22: the problem is heard with line 1
   }
   // "My own problem" (Part B): the engine's problem reader decides; one it can't read gets a kind note, three forms it
   // reads and the engine's own tip. The student always confirms before solving (the owner's decision): a typed problem the
@@ -1016,7 +1016,7 @@
     state.lines.forEach(function (text, i) {
       var input = h('input', {
         class: 'line-input', id: 'line-' + i, type: 'text', autocomplete: 'off', autocapitalize: 'off',
-        spellcheck: 'false', 'aria-label': t('aria-step', { n: i + 1 }),
+        spellcheck: 'false', translate: 'no', dir: 'ltr', 'aria-label': t('aria-step', { n: i + 1 }),   // K12: a browser translator leaves the student's math alone
         placeholder: i === 0 ? firstPlaceholder() : (i === state.lines.length - 1 ? t('placeholder-next') : '')
       });
       input.value = text;
@@ -1088,7 +1088,7 @@
         } else if (line.status === 'wrong') {
           // show where, without saying anything (section 1a): the look-again marker, the part marked under the line,
           // and the words for a screen reader
-          var span = state.lookSpan, part = span && span.level !== 'line' ? lookPartText(line.raw, span) : null;
+          var span = state.lookSpan, part = span && span.level !== 'line' ? spotWords(lookPartText(line.raw, span), lookBefore(line.raw, span)) : null;
           mark.appendChild(h('span', { class: 'sr-only', text: part ? t('sr-look-part', { n: i + 1, part: part }) : t('sr-look', { n: i + 1 }) }));
           note = t('note-look'); noteSaid = true;
           if (!state.stale && span) row.appendChild(lookLine(line.raw, span));
@@ -1132,10 +1132,28 @@
     if (M.ok && span.end > span.start && span.end <= M.text.length) return { text: raw, start: M.from[span.start], end: M.to[span.end - 1] };
     return { text: span.text, start: span.start, end: span.end };
   }
+  // K22: the look-again spot said in words for a screen reader ("at the minus sign", not "at -"): a lone sign is named,
+  // a part that starts with a binary sign keeps "minus" / "plus", anything else is read as Read aloud reads it
+  // (StepCheckSpeak.say); a spot it can only read as a blank or as letters of a function name gives no spot (null)
+  // the text of the line before the spot (so a sign can be told binary or not)
+  function lookBefore(raw, span) { var R = lookRange(raw, span); return R.text.slice(0, R.start); }
+  function spotWords(part, before) {
+    var p = String(part == null ? '' : part).trim(), SP = window.StepCheckSpeak;
+    if (!p) return null;
+    if (SP && typeof SP.spot === 'function') { try { return SP.spot(p, lang, before) || null; } catch (e0) { return null; } }   // src/speak.js (K22 after review)
+    if (/^[-−‒–]$/.test(p)) return t('sr-sign-minus');
+    if (/^\+$/.test(p)) return t('sr-sign-plus');
+    if (!SP || !SP.say) return p;
+    var lead = /^([-−+])\s+(\S[\s\S]*)$/.exec(p), said = null;
+    try { said = lead ? t(lead[1] === '+' ? 'sr-word-plus' : 'sr-word-minus') + ' ' + SP.say(lead[2], lang) : SP.say(p, lang); } catch (e) { said = null; }
+    said = String(said || '').trim();
+    if (!said || /^(blank|en blanco|espacio)$/i.test(said) || /^(sqrt|abs)$/i.test(said)) return null;
+    return said;
+  }
   function lookPartText(raw, span) { var R = lookRange(raw, span); return R.text.slice(R.start, R.end); }
   // trim: spaces at the part's ends stay outside the mark (the typed-text map can widen "f(" to " f(")
   function lookLine(raw, span, trim) {
-    var R = lookRange(raw, span), el = h('span', { class: 'look-line look-line--' + span.level, 'aria-hidden': 'true' });
+    var R = lookRange(raw, span), el = h('span', { class: 'look-line look-line--' + span.level, 'aria-hidden': 'true', translate: 'no', dir: 'ltr' });   // K12: the student's own line, never translated or reordered
     if (span.level === 'line') { el.appendChild(h('mark', { class: 'look-mark', text: R.text })); return el; }
     var a = R.start, b = R.end;
     if (trim) { while (a < b && /\s/.test(R.text.charAt(a))) a++; while (b > a && /\s/.test(R.text.charAt(b - 1))) b--; }
@@ -1377,6 +1395,7 @@
     }
     var r = S.check(text, linesToCheck(), checkOpts());
     var key = problemKey();
+    if (!opts.auto && !opts.byModel) underFlagNote(r, key);   // K04: lines written under a flagged line that stayed the same
     // feel review 4.3: a Check that closes "What's next?" gives the coach's newest hint its place back (no panel is left
     // open: "What's next?" opening closed the example panel)
     if (!opts.auto && !opts.byModel) { nextIdleArm(); if (state.next && !state.example) helpUnfold(); nextClose(); }
@@ -1418,7 +1437,11 @@
         lookCheck(r, key, mid, opts);
         var named = lookNamed(state.look);
         // the same line as the coach box is about (spacing aside: a space added and a check again is not a new slip)
-        var same = state.hint && state.hint.key === key && state.hint.lineIndex === r.firstWrong && sameRaw(state.hint.raw, line.raw);
+        var exact = state.hint && state.hint.key === key && state.hint.lineIndex === r.firstWrong && sameRaw(state.hint.raw, line.raw);
+        // K05: the line was edited, but it is the same flagged line and the same slip as the page names it: the ladder
+        // keeps its place (the box follows the new text: kept Check)
+        var keep = !exact && sameSlip(state.hint, r, key, mid);
+        var same = exact || keep;
         // the coach box (the named slip, its picture card and the hint ladder) opens at tries.name tries (section 1c; 1
         // since the owner asked for the kind of slip to be clear right away), or when the student asks for a hint
         // (lookAskHint); with tries.name above 1 the first check only marks the line
@@ -1432,6 +1455,8 @@
             state.hintsWere = null;
             state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: state.look.mistake || mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null, restart: restart };
             pmAttach(r, key);
+          } else if (keep) {
+            keptCheck(r, key, line);
           } else if (state.hint.picture && !pmSameBefore(r, r.firstWrong, state.hint.picture)) {
             // the same flagged line, but the line before it changed: the card is drawn from the line before, so a new one
             pmClose();
@@ -1443,7 +1468,7 @@
           pmClose();
           if (hintsShown(key)) state.hintsWere = key;
           state.hint = null;
-        }
+        } else if (keep) keptCheck(r, key, line);
         state.pending = { key: key, line: r.firstWrong, mistake: mid, auto: !!opts.auto };
       } else {
         if (state.hint && state.hint.ctl) state.hint.ctl.abort();
@@ -1464,6 +1489,47 @@
     // the grid's "Write this line" (opts.fromGrid) checks like Check, but the page stays put: its button keeps the focus
     if (!opts.auto && !opts.byModel && !opts.fromGrid) { feedbackIntoView(r); nextWinFocus(r); }
   }
+  // K05: the same slip as the coach box is about: the same problem, the same flagged line, and the same slip as the
+  // page names it (lookCheck already ran: a slip the engine can't name keeps the earlier name on the same line). Reads
+  // only the engine's ids, never the AI's pick (H.aiMistake).
+  function sameSlip(H, r, key, mid) {
+    if (!H || H.key !== key || H.lineIndex !== r.firstWrong) return false;
+    return ((state.look && state.look.mistake) || mid) === H.builtInMistake;
+  }
+  // K05: a Check of the same slip whose line text changed. The ladder keeps its place, and the box follows the new text:
+  // the hints shown so far are made again for the new line (built-in, each through its own guard; an AI hint 1 or 2 is
+  // replaced by the built-in one, an AI example stays), the picture is drawn again only when it no longer fits, every
+  // hint shown folds (nothing long is read again), and one short line says what happened (hint-kept). Nothing in the
+  // help record moves.
+  function keptCheck(r, key, line) {
+    var H = state.hint;
+    if (!H) return;
+    if (H.ctl) { H.ctl.abort(); H.ctl = null; }
+    H.raw = line.raw; H.restart = false; H.aiMistake = null; H.loading = false;
+    H.builtInMistake = (state.look && state.look.mistake) || H.builtInMistake;
+    if (H.items.length) { rebuildHints(H, true); H.kept = true; H.foldAll = true; H.earlierOpen = false; }
+    // the V3 card: made again from this check; replaced when it differs or no longer fits (the level and items stay)
+    if (H.picture) {
+      var card = null;
+      try { card = E.forMistake(r, { count: Math.max(0, pmRecords(key).length - 1) }); } catch (e) { card = null; }
+      var sig = function (c) { return c ? [pmSrc(c), c.caption && c.caption.key, c.groupId, JSON.stringify(c.marks || null), JSON.stringify(c.like || null)].join('#') : ''; };
+      if (!card || sig(card) !== sig(H.picture)) { pmClose(); H.picture = null; H.demo = false; H.record = null; pmAttach(r, key); }
+    } else if (H.visual && H.visual.model === 'contrast') {
+      // the "one pan only" frame is the flagged line as written: drawn again from the new line, or dropped
+      var sc = ctScene(H.visual.line, H.visual.mode, line.raw, H.visual.also, r.problem, PC && PC.width);
+      if (sc) { H.visual.after = line.raw; H.visual.scene = sc; } else H.visual = null;
+    }
+  }
+  // The built-in hints shown so far, made again from state.result (a kept Check, K05; a language switch). A worked
+  // example keeps its own example (EX_KEEP). With aiToo, an AI hint 1 or 2 is replaced by the built-in one (it may quote
+  // text that is gone); an AI example stays (other numbers, already checked by verifyExample for this problem).
+  function rebuildHints(H, aiToo) {
+    H.items = H.items.map(function (it) {
+      if (it.source !== 'built-in' && !(aiToo && it.level <= 2)) return it;
+      EX_KEEP = it.example && it.example.rich ? it.example.rich.problem : null;
+      try { return builtInHint(it.level); } finally { EX_KEEP = null; }
+    });
+  }
   // did this problem's coach box show a hint before this check (the box open now, or one a check closed)?
   function hintsShown(key) {
     return state.hintsWere === key || !!(state.hint && state.hint.key === key && (state.hint.level > 0 || state.hint.items.length > 0));
@@ -1476,7 +1542,9 @@
     var fb = $('feedback'), body = fb && !fb.hidden ? $('feedback-body') : null;
     var v = body ? body.querySelector('.verdict') : null, slip = !!(r && r.ok && r.state === 'wrong');
     var tail = slip && body ? body.querySelector('.verdict ~ .coach, .look-box') : null;
-    var start = v || tail, end = tail || v;
+    // K22: the fit ends at the help door (after the newest hint), never at a picture under it on a short window
+    var door = tail && shortWindow() ? tail.querySelector('.coach-actions') : null;
+    var start = v || tail, end = door || tail || v;
     if (!start || !start.scrollIntoView) return;
     var ih = window.innerHeight || document.documentElement.clientHeight, top = start.getBoundingClientRect().top, bottom = end.getBoundingClientRect().bottom;
     if (!ih || (top >= 0 && bottom <= ih)) return;
@@ -1538,7 +1606,7 @@
     if (!r || !r.ok || r.firstWrong < 0 || state.stale || ssHides('hint')) return;
     var key = problemKey(), line = r.lines[r.firstWrong], mid = D.pickMistake(r);
     if (!state.hint) {
-      state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null };
+      state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: (state.look && state.look.mistake) || mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null };
       pmAttach(r, key);
     }
     requestHint(1, { asked: true });
@@ -1824,7 +1892,7 @@
         noteHelp('next-' + 1, true);
       }
     }
-    if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts() });
+    if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts(), words: tplWords });
     // level 4 with its worked example on screen is help, like the hint ladder's example (the owner's decision, December
     // 2026 feel review, item 3: progress.done.help in src/tree-config.js); the kind note "No example yet" is not
     if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level + (N.level === 4 && !N.example ? '-none' : ''), true);
@@ -1921,7 +1989,7 @@
   // level 3's picture. A picture already drawn for this problem (the coach box's, an earlier "What's next?") gives way to
   // the skill's other picture when one draws (proposal 3.1: never the same help twice); else it is drawn again. The
   // choice is kept on the panel (N.pic3), so a redraw shows the same picture.
-  function nextPicture(box, vis, N) {
+  function nextPicture(box, vis, N, pl) {
     var got = null, alts = nextPictureAlts(vis), i;
     if (N && N.pic3 && N.pic3 !== vis.model && N.pic3 !== vis.fallback) {
       for (i = 0; i < alts.length && !got; i++) if (alts[i].model === N.pic3) got = nextPictureOf(box, alts[i], true);
@@ -1936,7 +2004,8 @@
         }
       }
     }
-    if (!got) { box.appendChild(h('p', { class: 'field-note', text: t('nx-l3-none') })); return; }
+    // no picture drew (refused): as with no picture at all, never promise an example the move has none of (K03 review)
+    if (!got) { box.appendChild(h('p', { class: 'field-note', text: t(pl && NX.hasExample && !NX.hasExample(pl) ? 'nx-l3-none-end' : 'nx-l3-none') })); return; }
     if (N && !N.pic3) N.pic3 = got.model;
     picSeenNote(got.model, 'next');
     box.appendChild(h('div', { class: 'next-pic', 'data-pic': got.model }, got.node));
@@ -1994,15 +2063,27 @@
     if (given.length && order[0] !== given[0] && EXM.showsMove) {
       var home = given[0], hm = (window.StepCheckSkillMap || []).filter(function (x) { return x.id === home; })[0];
       var pk0 = hm && hm.moves && hm.moves.length ? EXM.pick([order[0]], P, { exclude: exampleExclude(order[0]), leak: leakOpts(), level: level || 'typical', lang: lang,
-        shows: { moves: hm.moves, negative: /negative/.test(home) }, seen: exSeenList() }) : null;
+        shows: { moves: hm.moves, negative: /negative/.test(home) }, seen: exSeenList(), shape: problemShape(P) }) : null;
       if (pk0) return pk0;
       order = given;
     }
     for (var i = 0; i < order.length; i++) {
-      var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang, seen: exSeenList() });
+      var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang, seen: exSeenList(), shape: problemShape(P) });
       if (pk) return pk;
     }
     return null;
+  }
+  // K07: the shape of the problem from the words the student sees: a story's text in both languages, else the problem
+  // as shown (never a story's hidden target, its solution or its answer). null: no shape to prefer.
+  function problemShape(P) {
+    if (!EXM || !EXM.shapeOf) return null;
+    var wp = wordProblem(), texts = [];
+    if (wp) {
+      texts.push(wp.story || '');
+      var es = T.es && T.es.problems && T.es.problems[wp.id];
+      texts.push(es ? es[1] : wp.storyEs || '');
+    } else if (P && P.ok) texts.push(P.raw || '');
+    return EXM.shapeOf(texts.join(' \n '));
   }
   // a catch-all slip's example: the first skill with one that fits; for a sign slip, an example with a negative in it
   // when one of the skill's levels has one, else the usual one
@@ -2045,8 +2126,25 @@
     if (!L || L.key !== problemKey() || L.lineIndex !== r.firstWrong || !span || span.level === 'line') return null;
     var part = lookPartText(line.raw, span).replace(/^\s+|\s+$/g, '');
     if (!part || part.length > 24) return null;
+    var lone = /^[-−‒–+]$/.test(part);   // K12: a lone sign in words ("the minus sign"), never "its sign" of a sign
+    if (lone) part = t(part === '+' ? 'sr-sign-plus' : 'sr-sign-minus');
     // a graph, data or graph-move problem: check the part against the problem, not "one term at a time" (4.4)
-    var text = fillMistake(t(hintShape(r.problem, line) ? 'kh-part' : 'catch-nudge-' + mid, { part: part }), r);
+    var text = fillMistake(t(lone ? 'catch-nudge-lone-sign' : hintShape(r.problem, line) ? 'kh-part' : 'catch-nudge-' + mid, { part: part }), r);
+    try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
+    return text;
+  }
+  // K12: the same slip's action alone, naming the part itself, for hint 2 after the try-value sentence (the catch nudge's
+  // last sentence says "that part" / "its sign", which lean on its first); null as catchNudge
+  function catchAct(r, mid) {
+    if (!CATCH_ALL[mid]) return null;
+    var L = state.look, span = state.lookSpan, line = r.lines[r.firstWrong];
+    if (!L || L.key !== problemKey() || L.lineIndex !== r.firstWrong || !span || span.level === 'line') return null;
+    var part = lookPartText(line.raw, span).replace(/^\s+|\s+$/g, '');
+    if (!part || part.length > 24) return null;
+    // a lone sign is said in words ("the minus sign"), and its action asks for no choice of sign (that would tell it)
+    var lone = /^[-−‒–+]$/.test(part);
+    if (lone) part = t(part === '+' ? 'sr-sign-plus' : 'sr-sign-minus');
+    var text = fillMistake(t(lone ? 'catch-act-lone-sign' : hintShape(r.problem, line) ? 'kh-part-act' : 'catch-act-' + mid, { part: part }), r);
     try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
     return text;
   }
@@ -2059,13 +2157,10 @@
     if (X && X.key === key) { liveQuiet(renderFeedback); pmLand('[data-fk="exm-top"]'); return; }
     var pk = exampleFor(exampleSkills()), tpl = null;
     if (!pk && NX) {
-      // the template example of the next move (section 2's level 4), with other numbers
+      // the template example of the next move (section 2's level 4), with other numbers: the same choice as rung 3 (K07)
       try {
         var r = S.check(text, linesToCheck(), checkOpts());
-        if (r.ok && r.state !== 'complete') {
-          var fromRaw = r.lastOkIndex >= 0 ? r.lines[r.lastOkIndex].raw : null, pl = NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
-          if (pl.ok) tpl = NX.example(pl, r.problem, 'exm:' + (state.session.checks || 0) + '|' + text, { leak: leakOpts() });
-        }
+        if (r.ok && r.state !== 'complete') tpl = templateExample(r, r.lastOkIndex, 'exm:' + (state.session.checks || 0) + '|' + text, linesToCheck());
       } catch (e) { tpl = null; }
     }
     helpTakeOver('example');
@@ -2214,7 +2309,7 @@
       body.appendChild(box);   // in the page first, so the picture is laid out for the width it gets
       var vis = NX.visual(pl);
       // no picture: the next press shows an example, or, when this move has none (a graph problem), try it on the work
-      if (vis) nextPicture(l3, vis, N); else l3.appendChild(h('p', { class: 'field-note', text: t(NX.hasExample && !NX.hasExample(pl) ? 'nx-l3-none-end' : 'nx-l3-none') }));
+      if (vis) nextPicture(l3, vis, N, pl); else l3.appendChild(h('p', { class: 'field-note', text: t(NX.hasExample && !NX.hasExample(pl) ? 'nx-l3-none-end' : 'nx-l3-none') }));
     }
     // level 4: the example
     if (N.level >= 4) {
@@ -2268,9 +2363,13 @@
       var nudge2 = catchNudge(r, m.id) || shapeHint(r, m.id, 'n') || fillMistake(mistakeText(m.id, 'nudge'), r);
       // A number-only problem (or an Evaluate with its x given) has no letter to try: the value it "comes out to" is the
       // answer. So the try-a-value sentence is only for a problem with a letter, and only when the leak guard passes it.
-      if (r.problem.kind === 'expr' && !r.problem.numeric && f && isFinite(f.previous) && isFinite(f.line)) {
-        var tv = t('try-value', { x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) });
-        if (!S.leakCheck(tv, r.problem, leakOpts())) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + nudge2 };
+      if (r.problem.kind === 'expr' && !r.problem.numeric && r.problem.variable && f && isFinite(f.previous) && isFinite(f.line)) {
+        var tv = t('try-value', { v: r.problem.variable, x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) });
+        // K12: a hint is at most two sentences, so the try-value sentence goes with the nudge's last sentence, its action
+        // (review): that sentence makes sense alone: the catch-all's action names the part itself, else the nudge's
+        // last sentence that does not lean on the one before it (D.nudgeAction), else its first
+        var act2 = catchAct(r, m.id) || (D.nudgeAction ? D.nudgeAction(nudge2) : lastSentence(nudge2));
+        if (!S.leakCheck(tv, r.problem, leakOpts())) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + act2 };
       }
       return { level: 2, kind: 'nudge', source: 'built-in', text: nudge2 };
     }
@@ -2281,7 +2380,7 @@
       try { pl4 = NX ? NX.plan(r.problem, fromRaw, { word: !!wordProblem() }) : null; } catch (e4) { pl4 = null; }
       var mv4 = pl4 && pl4.ok ? moveById(pl4.move) : null;
       var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
-      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: pl4.desc ? t('move-desc-' + pl4.desc) : lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
+      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: pl4.desc ? t('move-desc-' + pl4.desc, { v: pl4.letter || r.problem.variable }) : lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
       return { level: 4, kind: 'guided', source: 'built-in', text: t('guided-none', { from: from4 }), note: note4 };
     }
     // 5: the full worked solution of a bank problem (built-in only), only after every other level; the engine checks
@@ -2302,12 +2401,66 @@
       var ex3 = pk.items[pk.at];   // logged for the tutor view where the hint lands (requestHint), never here (a language switch calls this again)
       return { level: 3, kind: 'example', source: 'built-in', text: '', example: { problem: ex3.problem, steps: EXM.lines(ex3), rich: ex3, skill: pk.skill } };
     }
-    return {
-      level: 3, kind: 'example', source: 'built-in',
-      text: line.model && wordProblem() ?
-        t('ex-word', { n: lineLabel(r.firstWrong) }) :
-        t('ex-notes', { n: lineLabel(r.firstWrong) })
-    };
+    // a story line with its model: the story words, as before (a hint with words: it logs hint-3)
+    if (line.model && wordProblem()) return { level: 3, kind: 'example', source: 'built-in', text: t('ex-word', { n: lineLabel(r.firstWrong) }) };
+    // K07: else the move's template example when it is of the student's family (never on a story at rung 3), else the
+    // plain words that no example fits (not help: hint-3-none)
+    var tpl3 = wordProblem() ? null : templateExample(r, line.prevIndex, 'hint3:' + r.firstWrong + '|' + r.problem.raw);
+    if (tpl3) return { level: 3, kind: 'example', source: 'built-in', text: '', example: { problem: tpl3.problem, steps: tpl3.steps, rich: tpl3, skill: null } };
+    return { level: 3, kind: 'example', source: 'built-in', none: true, text: t('ex-none', { n: lineLabel(r.firstWrong) }) };
+  }
+  // K12: how many sentences a hint text has (a period, question or exclamation mark followed by a space and a capital, a
+  // digit or an opening sign)
+  function sentenceCount(text) { return String(text || '').split(/[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"(0-9])/).filter(function (x) { return /\S/.test(x); }).length; }
+  function lastSentence(text) {
+    var t0 = String(text || ''), re = /[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"(0-9])/g, m, at = 0;
+    while ((m = re.exec(t0))) at = m.index + m[0].length;
+    return t0.slice(at);
+  }
+  // K07: the move's template example (src/steps.js) for "See an example" and rung 3, planned from the line at fromIdx
+  // (-1: the problem). Not on a line that has no letter, whose every letter term has 0 in front, or whose letter terms
+  // are the same on both sides (read from what the student wrote); and on a problem that is not a story, only an example
+  // of the student's family (the engine's kind, a power or not, an inequality sign or not, read from the problem as
+  // shown). A story ("See an example" only) keeps the template with no family check, as before. null when none fits.
+  function templateExample(r, fromIdx, seed, lines) {
+    if (!NX || !r || !r.ok) return null;
+    var story = !!wordProblem(), P = r.problem, fromRaw = fromIdx >= 0 ? r.lines[fromIdx].raw : null, pl = null, tpl = null;
+    if (!story && !templateLineOk(P, fromRaw == null ? (P.body || P.raw) : fromRaw)) return null;
+    try { pl = NX.plan(P, fromRaw, lines ? { word: story, lines: lines } : { word: story }); } catch (e) { pl = null; }
+    if (!pl || !pl.ok) return null;
+    try { tpl = NX.example(pl, P, seed, { leak: leakOpts(), words: tplWords }); } catch (e2) { tpl = null; }
+    if (!tpl) return null;
+    if (!story && !sameFamily(P, tpl.problem)) return null;
+    return tpl;
+  }
+  // the template's own sentences in both languages, for the leak guard in src/steps.js (K07 part 4)
+  function tplWords(key, params) {
+    var out = [];
+    ['en', 'es'].forEach(function (lg) { var tpl = T[lg] && T[lg][key]; if (tpl != null) out.push(String(tpl).replace(/\{(\w+)\}/g, function (m, k) { return params && params[k] != null ? String(params[k]) : m; })); });
+    return out;
+  }
+  function templateLineOk(P, text) {
+    if (P.kind !== 'statement' && P.kind !== 'system') return true;
+    var norm = S.normalize(String(text || ''));
+    if (!/[a-z]/.test(norm.replace(/sqrt|\band\b|\bor\b/g, ''))) return false;
+    var T2 = null;
+    try { T2 = S.terms(norm); } catch (e) { T2 = null; }
+    if (!T2 || !T2.ok) return true;
+    var letters = T2.sides.map(function (sd) { return sd.terms.filter(function (u) { return !!u.variable; }); });
+    var all = letters[0].concat(letters[1] || []);
+    if (all.length && all.every(function (u) { return u.coef && u.coef.n === 0; })) return false;   // 0x = −9 (K03's zero-letter read)
+    if (T2.sides.length === 2 && letters[0].length && letters[1].length) {
+      var key = function (ts) { return ts.map(function (u) { return u.variable + '^' + u.power + '*' + u.coef.n + '/' + u.coef.d; }).sort().join('|'); };
+      if (key(letters[0]) === key(letters[1])) return false;   // 4x + 8 = 4x + 8: the letters cancel
+    }
+    return true;
+  }
+  function sameFamily(P, text) {
+    var Q = null;
+    try { Q = S.analyzeProblem(text); } catch (e) { Q = null; }
+    if (!Q || !Q.ok) return false;
+    var pow = function (s) { return /\^|²|³/.test(String(s || '')); }, ineq = function (s) { return /[<>≤≥]/.test(String(s || '')); };
+    return Q.kind === P.kind && pow(Q.raw) === pow(P.raw) && ineq(Q.raw) === ineq(P.raw);
   }
 
   // The bank's own stored solution for the problem on the sheet (none for a typed or path problem), only when the
@@ -2484,7 +2637,7 @@
     H.loading = true; H.error = ''; H.loadingLevel = level; H.landNext = fromBox;
     // help that replaces, not piles up (feel review 4.3): the coach's hints move on, so "What's next?" and the example
     // panel close, and the hints already shown fold (closed) under "Earlier help"
-    H.foldAll = false; H.earlierOpen = false;
+    H.foldAll = false; H.earlierOpen = false; H.kept = false;
     state.next = null; state.example = null;
     if (opts && opts.asked) hoHintAsked();   // the hand-off card's rapid-hints count (Part 2, item 1)
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
@@ -2507,10 +2660,13 @@
       // the tutor view's worked examples: counted once, when the example lands (setLang redraws it with builtInHint)
       if (item.kind === 'example' && item.source === 'built-in' && item.example && item.example.skill) exampleLog(item.example.skill);
       if (item.kind === 'example' && item.example && item.example.rich) exSeenNote(item.example.rich);   // the next example asked for is another one
-      noteHelp('hint-' + level, !!(opts && opts.asked));
+      // K07: rung 3 with no example that fits says so in words; that is not help (like example-none)
+      noteHelp(item.none ? 'hint-3-none' : 'hint-' + level, !!(opts && opts.asked));
       // a bank problem's full solution on screen (resolved K08 part 4, rule 2's level-5 clause): a later solve of it this
       // visit counts with help (rvNoteOpened), and Next, "Practice this skill", the review and the session skip it
       if (level === 5 && item.solution && bankTopic() && state.problemId && H.key === problemKey()) RVS.shown[state.problemId] = true;
+      // K07: when hint 2 lands, rung 3 is worked out once, so the button never promises an example that is not there
+      if (level === 2 && H.items.length) { var r3 = null; try { r3 = builtInHint(3); } catch (e3) { r3 = null; } H.r3none = !!(r3 && r3.none); }
       if (opts && opts.asked) hoHintLanded();   // the rapid-hints interval starts when the hint is on screen (Part 2, item 1)
       // the highest hint the student asked for (not hint 1 opening by itself on a check): the practice path's moves
       if (opts && opts.asked && state.attempt && state.attempt.key === H.key) state.attempt.hintTop = Math.max(state.attempt.hintTop || 0, level);
@@ -2540,11 +2696,30 @@
     var A = window.StepCheckArt, el = A ? A.draw(name, document) : null;
     return el ? h('span', { class: 'art-slot', 'aria-hidden': 'true' }, el) : null;
   }
-  function verdict(kind, title, text) {
+  function verdict(kind, title, text, lineAt) {
     var ico = kind === 'ok' ? 'check' : kind === 'wrong' ? 'look' : 'info';
     return h('div', { class: 'verdict verdict--' + kind },
       h('span', { class: 'verdict-icon' }, icon(ico)),
-      h('div', null, h('h3', { text: title }), text ? h('p', { text: text }) : null));
+      h('div', null, lineAt != null && lineAt >= 0 ? verdictTitle(title, lineAt) : h('h3', { text: title }), text ? h('p', { text: text }) : null,
+        lineAt != null && lineAt >= 0 ? h('span', { id: 'go-line-desc', hidden: true, text: t('sr-go-line') }) : null));
+  }
+  // K22: the words "line n" in a flagged line's heading are a button that puts the focus in that line. Its name is the
+  // words as shown, so the heading reads the same; "Goes to that line" is its description, from a node outside the
+  // heading. The piece is found as this language's own "line n" (t('line')), never the English word.
+  function verdictTitle(title, k) {
+    var h3 = h('h3'), piece = t('line', { n: k + 1 }), at = String(title).toLowerCase().indexOf(piece.toLowerCase());
+    if (at < 0) { h3.textContent = title; return h3; }
+    var shown = String(title).slice(at, at + piece.length);
+    h3.appendChild(document.createTextNode(String(title).slice(0, at)));
+    h3.appendChild(h('button', { type: 'button', class: 'go-line', 'data-fk': 'go-line', 'aria-describedby': 'go-line-desc', onclick: function () { goLine(k); } }, shown));
+    h3.appendChild(document.createTextNode(String(title).slice(at + piece.length)));
+    return h3;
+  }
+  function goLine(k) {
+    var el = $('line-' + k);
+    if (!el) return;
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+    el.focus();
   }
 
   // ---------------------------------------------------------------- celebrations and sound (friendly look, step 4)
@@ -2589,7 +2764,7 @@
     LOOK.seen[sig] = true;
     var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null, sh = solveHelp(A);
     var kind = sh.clean ? (celeLooked(A) ? 'example' : 'alone') : sh.given ? 'given' : 'help', line = r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1;
-    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now(), move: celeMove(r, sh, A) };
+    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now(), move: celeMove(r, sh, A), answerOnly: kind === 'alone' && celeAnswerOnly(r, sh, A) };
     if (!celebrateSkills(done)) sndPlay('solve');
   }
   // a clean solve after a warm-up showed one of its answers: the kind line says "with a look at an example", so the
@@ -2598,6 +2773,23 @@
   // "What's next?" level 4 no longer set it: an example they show on the problem is help (the owner's decision,
   // December 2026 feel review, item 3), so the solve after one is "with help". Kept on the problem's attempt (memory
   // only); never sent, never read by src/progress.js.
+  // K04: a clean solve with one line of the student's own (not a copy of the problem, a line done for them or a line of
+  // the sample) on a bank problem whose worked solution has 3 or more lines, not a graph or data problem: the praise says
+  // "the right answer" and asks for the steps next time. Words only: the kind stays 'alone' everywhere else.
+  function celeAnswerOnly(r, sh, A) {
+    if (!r || !r.problem || r.problem.kind === 'graph' || r.problem.kind === 'data') return false;
+    var p = bankTopic() ? practice(state.problemId) : null;
+    if (!p || !p.solution || p.solution.length < 3) return false;
+    var given = !!(sh && sh.help && sh.help.some(function (x) { return x.kind === 'partial'; }));
+    var body = String(S.normalize(r.problem.body || r.problem.raw || '')).replace(/\s+/g, '');
+    var own = r.lines.filter(function (L, i) {
+      var raw = String(L.raw || ''), n = String(S.normalize(raw)).replace(/\s+/g, '');
+      if (!n || (given && i === 0) || n === body) return false;
+      if (A && A.sample && p.sample && p.sample.some(function (y) { return sameRaw(raw, y); })) return false;
+      return true;
+    });
+    return own.length === 1;
+  }
   function celeNoteExample() { var A = state.attempt; if (A && A.key === problemKey()) A.lookedExample = true; }
   function celeLooked(A) { return !!(A && A.lookedExample); }
   // one thing the student's own lines did (feel review 3.3; src/steps.js doneStep), or null: only for finished work,
@@ -2654,11 +2846,11 @@
     if (!C || C.result !== r) return;
     var kindWords = featureOn('solve-kind');   // K20: off on the student page: one look for every solve, the competence line
     var soft = kindWords && C.kind !== 'alone' && C.kind !== 'example', spark = !foundScene(r), mw = celeMoveWords(C.move);   // "See what you found" takes the sparkle's place
-    var words = kindWords ? t('cele-' + C.kind) : coreCompetence(r);
+    var words = kindWords ? (C.answerOnly ? t('cele-answer-only') : t('cele-' + C.kind)) : coreCompetence(r);   // K04 part 2, K20: one answer-only key
     if (!words && !mw) return;
     var p = h('p', { class: 'cele cele--' + (soft ? 'soft' : 'solve'), 'data-cele': C.kind },
       spark ? h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null) : null,
-      mw && words ? h('span', { class: 'cele__text' }, h('span', { class: 'cele__words', text: words }), ' ', h('span', { class: 'cele__move', text: mw }))
+      mw && words && !C.answerOnly ? h('span', { class: 'cele__text' }, h('span', { class: 'cele__words', text: words }), ' ', h('span', { class: 'cele__move', text: mw }))
         : h('span', { class: words ? 'cele__words' : 'cele__move', text: words || mw }));
     var dt = celeMoving(C.at, celeCfg().solveMs || 0);
     if (dt != null) celeTime(p, dt);
@@ -2907,7 +3099,7 @@
     // level 4: the move to make, named and explained, and the note to write only that one change
     if (item.kind === 'guided') {
       node.appendChild(h('div', { class: 'hint-text' }, glMark(h('p', null, mathNodes(item.text, true)), glMainData()), item.note ? h('p', { class: 'field-note' }, item.note) : null));
-      node.appendChild(h('span', { class: 'hint-src', text: t('src-builtin') }));
+      if (AI.usable()) node.appendChild(h('span', { class: 'hint-src', text: t('src-builtin') }));   // K12: a source label only while the coach is on
       return node;
     }
     // level 5: the bank problem's own solution, line by line (with no solution the words of solution-none, below)
@@ -2935,7 +3127,9 @@
       // a hint's math words can be tapped (the coach's own words too: they are text nodes here, cut into pieces, never markup)
       node.appendChild(glMark(h('p', { class: 'hint-text' }, mathNodes(item.text, true)), glMainData()));
     }
-    node.appendChild(h('span', { class: 'hint-src', text: item.source === 'ai' ? (item.kind === 'example' ? t('src-ai-example') : t('src-ai')) : t('src-builtin') }));
+    // K12: "Built-in hint" / "Pista incluida" tells a student nothing while the coach is off; with it on, both kinds are
+    // labeled, so a student (and scripts/coach-eval.js) can tell which hints Claude wrote
+    if (item.source === 'ai' || AI.usable()) node.appendChild(h('span', { class: 'hint-src', text: item.source === 'ai' ? (item.kind === 'example' ? t('src-ai-example') : t('src-ai')) : t('src-builtin') }));
     return node;
   }
 
@@ -2957,6 +3151,20 @@
     if (H.picture) pmFigure(coach, H, false, null);   // the picture card (V3), before any text hint
     else if (H.visual) vzFigure(coach, H);            // the visual hint for the slip's skill (section 3)
     coachTail(coach, H);
+    shortOrder(coach);   // K22: on a short window the help comes before the picture
+  }
+  // K22 (after review): a short window (at most access.shortWindowPx CSS px tall: 1366 x 768 at 150% or 200%, a phone
+  // held sideways) puts the hints and the help door before the picture in the coach box, by their place in the page
+  // (eye, Tab and reader order stay one); the picture stays in the box, under them. Nodes that coachTail just added are
+  // moved in the same task they were added, so a screen reader hears each once; the picture itself never moves.
+  function shortWindow() { var ih = window.innerHeight || 0, mx = accessCfg().shortWindowPx || 450; return ih > 0 && ih <= mx; }
+  function shortOrder(coach) {
+    if (!coach || !shortWindow()) return;
+    var first = null, n, after = [];
+    for (n = coach.firstElementChild; n; n = n.nextElementSibling) if (n.tagName === 'FIGURE') { first = n; break; }
+    if (!first) return;
+    for (n = first.nextElementSibling; n; n = n.nextElementSibling) if (n.tagName !== 'FIGURE') after.push(n);
+    after.forEach(function (x) { coach.insertBefore(x, first); });
   }
   function coachTail(coach, H) {
     // a hint already in the box stays the node it is (pmUpdateCoach keeps them): the box is a live region, and a node
@@ -2990,7 +3198,11 @@
     }
     if (H.error) coach.appendChild(h('p', { class: 'field-note', text: H.error }));
     // a new slip after hints were shown (4.12): one line says why the ladder starts again, until a hint is asked for
-    if (H.restart && !H.loading && H.level === 0) coach.appendChild(h('p', { class: 'field-note hint-restart', 'data-fk': 'hint-restart', text: t('hint-restart') }));
+    if (H.restart && !H.loading && H.level === 0) coach.appendChild(h('p', { class: 'field-note hint-restart', 'data-fk': 'hint-restart', text: t('hint-restart', { n: H.lineIndex + 1 }) }));
+    // K05: the same slip checked again after an edit: the ladder kept its place (its second sentence only when a next
+    // hint button is there; placed over the buttons once they are made)
+    var keptNote = H.kept && !H.loading && H.items.length ? h('p', { class: 'field-note hint-kept', 'data-fk': 'hint-kept' }) : null;
+    if (keptNote) coach.appendChild(keptNote);
     // a stuck skill (item 4a), no hint yet: the teacher can go over it (the same line as the tree's stuck box)
     if (!H.loading && H.level === 0 && attemptStuck()) coach.appendChild(h('p', { class: 'field-note stuck-teacher', 'data-fk': 'stuck-teacher', text: t('stuck-teacher') }));
     var actions = h('div', { class: 'coach-actions' });
@@ -3008,7 +3220,7 @@
     if (!H.loading && H.level === 0) msWarmButton(actions);   // a stuck skill (item 4a): the warm-up offered first
     if (!H.loading && H.level === 0) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
     if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2, { asked: true }); } }, t('still-stuck')));
-    if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, t('show-example')));
+    if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, H.r3none && !AI.usable() ? t('still-stuck') : t('show-example')));
     // levels 4 and 5 are built in only (noAI): the guided step after the example, and the bank problem's full solution
     // after that, only when the engine finishes the stored solution (a typed or path problem has none)
     if (!H.loading && H.level === 3) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'guide-step', onclick: function () { requestHint(4, { asked: true, noAI: true }); } }, t('guide-step')));
@@ -3019,6 +3231,11 @@
     for (var i = 1; i <= 5; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
+    if (keptNote) {
+      var more = !!actions.querySelector('[data-fk="still-stuck"], [data-fk="show-example"], [data-fk="guide-step"], [data-fk="show-solution"], [data-fk="pm-hint"]')
+      if (!more && coreOn()) more = !doorOff() && !doorAtEnd();   // the merge: in core the next rung is the one door beside Check (K18)
+      keptNote.textContent = t('hint-kept', { n: H.lineIndex + 1 }) + (more ? ' ' + t('hint-kept-next') : '');
+    }
   }
   // A hint request on the same flagged line (the ladder: "I'd like a hint", "I'm still stuck", the example) changes
   // only the coach box's tail: the verdict and the picture card stay the same nodes, so a screen reader hears the new
@@ -3038,6 +3255,7 @@
     var kept = function (c) { var m = /^hint-(\d+)$/.exec(c.getAttribute('data-fk') || ''); return !!m && +m[1] <= H.items.length; };
     Array.prototype.slice.call(coach.children).forEach(function (c) { if (c !== fig && c !== vfig && !c.classList.contains('coach-label') && !c.classList.contains('help-earlier') && !kept(c)) coach.removeChild(c); });
     coachTail(coach, H);
+    shortOrder(coach);   // K22: the new hint goes before the picture on a short window (placed once, read once)
     return true;
   }
   // is the slip named (section 1c)? at tries.name tries; with tries.name at 1, right away, the opening sample's own check
@@ -3068,6 +3286,28 @@
   // engine's reason (section 1c); with a slip the engine can't name, the reason and "fix that line" alone; before
   // tries.name (the student asked for a hint on a line that is only marked) it says what it said before section 1
   // the coach's message over the box: its sentence (not its title) can have math words to tap
+  // K04: the heading of finished work whose answer is "no solution" or "all real numbers", chosen from engine data only
+  // (the problem's answer text and the last line that checks out): a last line with no letter is quoted as written
+  // ("12 = 3 is never true, so there is no solution."); a last line in words says the answer plainly. null otherwise.
+  function specialDone(r) {
+    if (!r || !r.ok || !r.problem || r.problem.kind !== 'statement') return null;
+    var a = r.problem.answerText;
+    if (a !== 'no solution' && a !== 'all real numbers') return null;
+    var last = r.lastOkIndex >= 0 ? r.lines[r.lastOkIndex] : null;
+    if (!last) return null;
+    var raw = String(last.raw || '').trim(), none = a === 'no solution';
+    // the line is quoted only when it is a statement (a relation sign and no letter: 12 = 3); a symbol such as ∅ or ℝ, or
+    // words, get the words alone (K04 review)
+    if (raw && /[=<>≤≥≠]/.test(raw) && !/[a-z]/i.test(S.normalize(raw))) return t(none ? 'done-none-line' : 'done-all-line', { line: raw });
+    return t(none ? 'done-none-words' : 'done-all-words');
+  }
+  // K04: the same flagged line checked again, unchanged, with lines under it added or changed since that check
+  function belowSig(r, k) { return r.lines.slice(k + 1).map(function (l) { return String(l.raw || '').replace(/\s+/g, ''); }).filter(function (x) { return x; }).join('|'); }
+  function underFlagNote(r, key) {
+    var LF = state.lastFlag, k = r && r.ok ? r.firstWrong : -1;
+    state.underFlag = !!(LF && k >= 0 && LF.key === key && LF.k === k && sameRaw(LF.raw, r.lines[k].raw) && LF.below !== belowSig(r, k));
+    state.lastFlag = k >= 0 ? { key: key, k: k, raw: r.lines[k].raw, below: belowSig(r, k) } : null;
+  }
   function wrongVerdict(r) {
     var v = wrongVerdictPlain(r);
     glMark(v.querySelector('p'), glMainData());
@@ -3075,16 +3315,25 @@
   }
   function wrongVerdictPlain(r) {
     var k = r.firstWrong, line = r.lines[k], L = state.look, why = whyText(r, k);
+    // K04: lines written under a flagged line that did not change: the body says to change that line itself (in place of
+    // the reason said again, so the block stays at two sentences)
+    // (review: a named slip keeps its name, the only place it shows: "This looks like a slip with …" then the short form)
+    if (state.underFlag && state.result === r && line.reason !== 'interpret') {
+      var named0 = L && L.key === problemKey() && L.lineIndex === k && lookNamed(L);
+      var mid0 = named0 ? (L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other') : 'other';
+      return verdict('wrong', named0 ? t('look-t', { n: k + 1 }) : t('wrong-t', { n: k + 1 }),
+        mid0 !== 'other' ? t('look-named', { what: t('mt-' + mid0) }) + ' ' + t('look-under-named', { n: k + 1 }) : t('look-under', { n: k + 1 }), k);
+    }
     if (L && L.key === problemKey() && L.lineIndex === k && lookNamed(L)) {
       // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
       var mid = L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other';
       // a meaning question (Part 4 review): the engine's nudge alone; a named slip ("the starting amount") can name the
       // key's meaning
-      if (line.reason === 'interpret') return verdict('wrong', t('look-t', { n: k + 1 }), why);
-      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + ' ' + why : why + t('wrong-end'));
+      if (line.reason === 'interpret') return verdict('wrong', t('look-t', { n: k + 1 }), why, k);
+      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + ' ' + why : why + t('wrong-end'), k);
     }
     var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
-    return verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end'));
+    return verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end'), k);
   }
 
   function okSteps(r) {
@@ -3220,11 +3469,11 @@
   // problem line at the top of the screen, line 1 on screen too, with the focus
   function landOnProblem() {
     var pl = $('problem-line'), ln = $('line-0');
-    if (!(pl && ln && pl.getClientRects().length && pl.scrollIntoView)) { focusLine(0); return; }
+    if (!(pl && ln && pl.getClientRects().length && pl.scrollIntoView)) { pageFocusLine0(); return; }
     pl.scrollIntoView({ block: 'start' });
     var lr = ln.getBoundingClientRect(), ih = window.innerHeight || document.documentElement.clientHeight;
     if (lr.bottom > ih || lr.top < 0) ln.scrollIntoView({ block: 'nearest' });
-    focusLine(0, { preventScroll: true });
+    pageFocusLine0({ preventScroll: true });   // K22: the problem is heard with line 1
   }
 
   // The feedback box is drawn again as a whole, except: while the flagged line is edited a picture card stays
@@ -3326,7 +3575,8 @@
           // every number except a few excluded values (x ≠ 2)
           r.problem.set && r.problem.set.allBut ? t('done-all-except') :
           t('done-solve', { v: v });
-        var okBox = verdict('ok', t('done-t'), msg);
+        var spec = specialDone(r);   // K04: a special case gets its own heading (never "checks out" over 12 = 3)
+        var okBox = verdict('ok', spec || t('done-t'), spec ? '' : msg);
         celeLine(okBox, r);   // the one kind line of a solve, read with the verdict (celebrations)
         body.appendChild(okBox);
         var waits = clWaits(r) || inWaits(r);   // a reason or a meaning still to write comes first: "Next problem" waits under it
@@ -4940,7 +5190,7 @@
     if (node.nodeType !== 1) return;
     tag = node.tagName.toLowerCase();
     // a math word you can tap (a button inside the sentence) is read with its sentence; its open card is not part of the card read
-    if ((RA_SKIP[tag] && !node.classList.contains('gl-term')) || node.hidden || node.getAttribute('aria-hidden') === 'true' || node.classList.contains('sr-only') || node.classList.contains('speak') || node.classList.contains('gl-pop') || (skip && node.matches(skip))) return;
+    if ((RA_SKIP[tag] && !node.classList.contains('gl-term') && !node.classList.contains('go-line')) || node.hidden || node.getAttribute('aria-hidden') === 'true' || node.classList.contains('sr-only') || node.classList.contains('speak') || node.classList.contains('gl-pop') || (skip && node.matches(skip))) return;
     if (tag === 'sup') { exp = node.textContent; out.push(/^[−-]?[0-9a-z.]+$/.test(exp) ? '^' + exp : '^(' + exp + ')'); return; }
     if (RA_BLOCK[tag]) out.push('\n');
     for (i = 0; i < node.childNodes.length; i++) raWalk(node.childNodes[i], skip, out);
@@ -5133,6 +5383,13 @@
   // word leaves the page. Nothing is stored or sent: which card is open lives in this page's memory.
   var GL = window.StepCheckGlossary;
   var GLS = { open: null, sig: null, cache: {}, read: {}, units: null, watch: null };
+  // K22: every dotted word is described as a math word by one shared hidden node (its name stays the word as written)
+  function glDescId() {
+    var el = $('gl-desc');
+    if (!el) { el = h('span', { id: 'gl-desc', hidden: true }); document.body.appendChild(el); }
+    if (el.getAttribute('data-lang') !== lang) { el.textContent = t('sr-math-word'); el.setAttribute('data-lang', lang); }
+    return 'gl-desc';
+  }
   var GL_SKIP = { button: 1, a: 1, input: 1, select: 1, textarea: 1, label: 1, svg: 1, img: 1, script: 1, style: 1, summary: 1 };
   function glReady() { return !!(GL && GL.mark && GL.safeEntry); }
   function glOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -5230,7 +5487,7 @@
       node = todo[i].part.node;
       node.splitText(todo[i].to);
       mid = node.splitText(todo[i].from);
-      btn = h('button', { type: 'button', class: 'gl-term', 'data-term': todo[i].term, 'aria-haspopup': 'dialog', 'aria-expanded': 'false', onclick: glPress }, h('span', { class: 'gl-term__w', text: mid.nodeValue }));
+      btn = h('button', { type: 'button', class: 'gl-term', 'data-term': todo[i].term, 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-describedby': glDescId(), onclick: glPress }, h('span', { class: 'gl-term__w', text: mid.nodeValue }));
       mid.parentNode.replaceChild(btn, mid);
     }
     return el;
@@ -5351,12 +5608,38 @@
   }
   function renderAiPill() {
     var pill = $('ai-pill');
-    if (!AI.checked) { pill.dataset.state = 'pending'; pill.textContent = t('pill-pending'); pill.hidden = false; if ($('how-ai')) $('how-ai').hidden = true; return; }
+    // K11: while the coach check runs the pill stays hidden (no "connecting…" for the whole load); it shows only when on
+    if (!AI.checked) { pill.dataset.state = 'pending'; pill.textContent = t('pill-pending'); pill.hidden = true; if ($('how-ai')) $('how-ai').hidden = true; return; }
     pill.dataset.state = AI.usable() ? 'on' : 'off';
     pill.textContent = AI.usable() ? t('pill-on') : t('pill-off');
     // "A quiet header": with the coach off the pill is away and "How it works" says so in one sentence
     pill.hidden = !AI.usable();
     if ($('how-ai')) $('how-ai').hidden = AI.usable();
+    pillPlace();
+  }
+  // K11 (after review): the "on" pill never adds a row to the header. When it would wrap the tools onto a new row (a
+  // narrow screen with Español and Display beside it), it sits on the eyebrow's line instead, in the eyebrow's place
+  // (the eyebrow is decorative and hidden then), so the title does not move when the coach comes on. Measured, so it
+  // follows the words of each language and any header layout; again on a resize.
+  var pillResizeOn = false;
+  function pillPlace() {
+    var pill = $('ai-pill'), mast = document.querySelector('.masthead'), eye = mast && mast.querySelector('.eyebrow');
+    if (!pill || !mast) return;
+    if (!pillResizeOn) { pillResizeOn = true; window.addEventListener('resize', function () { pillPlace(); }); }
+    mast.classList.remove('pill-on-eyebrow'); pill.style.top = '';
+    if (pill.hidden || !eye || !eye.offsetHeight || !pill.offsetHeight) return;
+    // the header's top row without the pill, then with it: only a pill that makes it taller moves to the eyebrow's line
+    var top = eye.parentNode, ref = null, el;
+    pill.style.display = 'none';
+    var h0 = top.offsetHeight;
+    for (el = pill.parentNode && pill.parentNode.firstElementChild; el; el = el.nextElementSibling) if (el !== pill && el.offsetHeight) { ref = el; break; }
+    // the room on the eyebrow's line: up to the tools when they share that line, else the whole line
+    var mid = eye.offsetTop + eye.offsetHeight / 2, row = !!ref && mid > ref.offsetTop && mid < ref.offsetTop + ref.offsetHeight;
+    var room = row ? ref.offsetLeft - eye.offsetLeft - 8 : top.offsetWidth;
+    pill.style.display = '';
+    if (top.offsetHeight <= h0 || pill.offsetWidth > room) return;
+    mast.classList.add('pill-on-eyebrow');
+    pill.style.top = Math.round(eye.offsetTop + (eye.offsetHeight - pill.offsetHeight) / 2) + 'px';
   }
 
   // ---------------------------------------------------------------- Practice / Skill tree tabs, the skill tree (T1, T2, Part A)
@@ -11274,7 +11557,7 @@
   }
   // The tutor view (English only, on the student's device during a session): the help this skill needed, and the
   // tutor's unlock for this visit
-  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', example: 'an example (See an example)', 'next-4': 'an example (What\'s next? level 4)',
+  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-3-none': 'no example fitted', 'hint-4': 'the guided step', 'hint-5': 'the full solution', example: 'an example (See an example)', 'next-4': 'an example (What\'s next? level 4)',
     card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
     'pictures-wrote': 'lines the pictures wrote', sample: 'sample work', worked: 'a worked problem', partial: 'a half-done problem', 'warm-up': 'a warm-up' };
   // the tutor view's log of the mistakes this visit (section 1e): type, home skill, tries, whether the warm-up ran
@@ -11409,11 +11692,7 @@
     // Built-in hints are rebuilt in the new language; AI hints stay as written and the next one uses the new language.
     if (state.hint && state.result && state.result.firstWrong >= 0) {
       // a worked example keeps its own example in the other language (it is not "already seen" for itself)
-      state.hint.items = state.hint.items.map(function (it) {
-        if (it.source !== 'built-in') return it;
-        EX_KEEP = it.example && it.example.rich ? it.example.rich.problem : null;
-        try { return builtInHint(it.level); } finally { EX_KEEP = null; }
-      });
+      rebuildHints(state.hint, false);
     }
     renderAll();
     renderTree();
@@ -13012,7 +13291,7 @@
       sample: !!(A && A.sample), partial: sh.help.some(function (x) { return x.kind === 'partial'; }),
       help: sh.help, lookedExample: celeLooked(A),
       guess: !!(r.problem && (r.problem.kind === 'classify' || r.problem.kind === 'interpret' || r.problem.guessAs || guessIs(r))),
-      answerOnly: own <= 1 && !!p && (p.solution || []).length >= 3 && r.problem.kind !== 'graph' && r.problem.kind !== 'data',
+      answerOnly: LOOK.cele && LOOK.cele.result === r ? !!LOOK.cele.answerOnly : own <= 1 && !!p && (p.solution || []).length >= 3 && r.problem.kind !== 'graph' && r.problem.kind !== 'data',   // K04's rule (celeAnswerOnly) when the solve celebrated
       slips: ((A && A.slips) || []).map(function (sl) { return { n: sl.i + 1, same: sl.i < state.lines.length && coreHashLines(state.lines.slice(0, sl.i)) === sl.above }; })
     };
     var c = PG && PG.competence ? PG.competence(o, PG.config ? { done: PG.config.done } : null) : null;
@@ -13190,6 +13469,70 @@
     initClasses();
     openTreeLink();   // a tree link (#map, #branch-…, #skill-…) opens the tree tab; Practice stays as it is underneath
     mkInit();   // K24: "Make a link for my class" (the teacher's link itself opened above, before the opening problem)
+    skipInit();       // K22: "Skip to my work", and line 1 takes the focus on a wide screen with a fine pointer (empty sheet only)
+  }
+  // K22: the first Tab stop is "Skip to my work". It moves the focus to the work of the tab shown (Practice: line 1; the
+  // tree: its title), with no hash change and no history entry (the page routes on the hash). On a wide screen with a fine
+  // pointer, line 1 has the focus on load when the sheet opens empty (never into sample work), not inside a frame.
+  // K22 (Simplify review): the access supports of src/look-config.js (access), read defensively
+  function accessCfg() { var c = window.StepCheckLookConfig; return (c && c.access) || {}; }
+  // a class page: a class code in use, or one in the page's address (?class= or after #, read before the class server
+  // answers), so the class notice above is read before the work
+  function classPage() {
+    if (Classes.code) return true;
+    try { return /(?:^|[?&#])class=[^&#]/.test(String(window.location.search || '') + String(window.location.hash || '')); } catch (e) { return false; }
+  }
+  // K22 piece 7: when the page itself puts the focus in line 1 (on load, the skip link, a pick, Next), line 1's
+  // description starts with the problem line, and the first time on a class page with the class notice, until the focus
+  // leaves line 1 (as the check-up's answer box reads qc-problem). A student's own Tab into line 1 hears it as before.
+  var A11Y = { classHeard: false };
+  function pageFocusLine0(opts) {
+    var el = $('line-0');
+    if (!el) return;
+    var pre = [], note = Classes.code ? document.querySelector('#class-bar .class-bar__text') : null, pl = $('problem-line');
+    if (note && !A11Y.classHeard) { if (!note.id) note.id = 'class-bar-note'; pre.push(note.id); A11Y.classHeard = true; }
+    if (pl && /\S/.test(pl.textContent || '')) pre.push('problem-line');
+    if (pre.length) {
+      var rest = function () { return (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && pre.indexOf(x) < 0; }); };
+      el.setAttribute('aria-describedby', pre.concat(rest()).join(' '));
+      var undo = function () {
+        el.removeEventListener('blur', undo);
+        var own = rest();
+        if (own.length) el.setAttribute('aria-describedby', own.join(' ')); else el.removeAttribute('aria-describedby');
+      };
+      el.addEventListener('blur', undo);
+    }
+    focusLine(0, opts);
+  }
+  function skipInit() {
+    var a = $('skip-work');
+    // on the skill tree tab the link says where it goes ("Skip to the skill tree"); its data-i18n key follows the tab
+    // so a language switch keeps the right words
+    function skipWords() {
+      if (!a) return;
+      var tree = $('view-tree'), k = tree && !tree.hidden ? 'sr-skip-tree' : 'sr-skip-work';
+      if (a.getAttribute('data-i18n') !== k) { a.setAttribute('data-i18n', k); a.textContent = t(k); }
+    }
+    if (a) {
+      a.addEventListener('focus', skipWords);
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var tree = $('view-tree'), target = tree && !tree.hidden ? (tree.querySelector('h2') || tree) : $('line-0') || $('work');
+        if (!target) return;
+        if (target === $('line-0')) { pageFocusLine0(); return; }
+        if (!/^(input|button|select|textarea|a)$/i.test(target.tagName) && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus();
+      });
+      var tv = $('view-tree');
+      if (tv && typeof MutationObserver === 'function') new MutationObserver(skipWords).observe(tv, { attributes: true, attributeFilter: ['hidden'] });
+      skipWords();
+    }
+    // focus on load: only with access.focusOnLoad, a wide screen with a fine pointer (the same query as src/style.css),
+    // the top frame (nobody has checked a host frame yet), an empty sheet on Practice, and never on a class page
+    var wide = false, top = true;
+    try { wide = !!(window.matchMedia && window.matchMedia('(min-width: 40.01rem) and (hover: hover) and (pointer: fine)').matches); } catch (e) { wide = false; }
+    try { top = window.top === window; } catch (e2) { top = false; }
+    if (accessCfg().focusOnLoad !== false && wide && top && !classPage() && state.lines.every(function (x) { return !String(x || '').trim(); }) && $('line-0') && !$('view-practice').hidden) landOnProblem();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

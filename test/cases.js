@@ -1756,6 +1756,28 @@ module.exports = {
     { id: 'RC24', group: 'review', note: '2-19: guard: a product of two whole numbers never gets the growth-factor tag', problem: 'Simplify 6 · 3', lines: ['12'], expect: { firstWrong: 0, state: 'wrong', notTags: ['growth-factor-rate'] } },
     { id: 'RC25', group: 'review', note: 'S-1: guard: plain decimal multiplication (no growth story) is an arithmetic slip, not the growth-factor mix-up', problem: 'Simplify 4 * 1.5', lines: ['2'], expect: { firstWrong: 0, state: 'wrong', notTags: ['growth-factor-rate'], mistake: 'arithmetic' } },
     { id: 'RC26', group: 'review', note: 'S-1: guard: 10 · 0.25 as 7.5 with no growth story stays an arithmetic slip', problem: 'Simplify 10 * 0.25', lines: ['7.5'], expect: { firstWrong: 0, state: 'wrong', notTags: ['growth-factor-rate'], mistake: 'arithmetic' } },
+    // K03 (Simplify review, proof track): no try-value fact when the line before has one value whatever the letter is
+    { id: 'K3F1', group: 'review', note: 'K03: 8y − 8y + 4 has one value, so no try-value fact (it would state the answer)', problem: 'Simplify 8y - 8y + 4', lines: ['16y + 4'], expect: { firstWrong: 0, state: 'wrong', noFacts: ['substitution'] } },
+    { id: 'K3F2', group: 'review', note: 'K03: a power of 0 after dividing, no try-value fact', problem: 'Simplify (8x^4) ÷ (4x^4)', lines: ['2x'], expect: { firstWrong: 0, state: 'wrong', noFacts: ['substitution'] } },
+    { id: 'K3F3', group: 'review', note: 'K03: a fraction shape whose value is one number, no try-value fact', problem: 'Simplify (2x + 2)/(x + 1)', lines: ['2x'], expect: { firstWrong: 0, state: 'wrong', noFacts: ['substitution'] } },
+    { id: 'K3F4', group: 'review', note: 'K03: a group that cancels its letter, no try-value fact', problem: 'Simplify 3(x + 2) - 3x', lines: ['3x + 2 - 3x'], expect: { firstWrong: 0, state: 'wrong', noFacts: ['substitution'] } },
+    // K04 (Simplify review, proof track): c·x^0 and a·x^1 are not finished (fin-power); unreadable lines name the real
+    // reason (two-letter words, two steps on one line, 3x4 as times, a lone ÷5). Only message keys change.
+    { id: 'K4P1', group: 'review', note: 'K04: 2x^0 is not finished; its own message', problem: 'Simplify (6x^2) ÷ (3x^2)', lines: ['2x^0'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-power' } },
+    { id: 'K4P2', group: 'review', note: 'K04: 2x^1 is not finished; its own message', problem: 'Simplify 3x - x', lines: ['2x^1'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-power' } },
+    { id: 'K4P3', group: 'review', note: 'K04: x^5x^0 is not finished', problem: 'Simplify x^5 * x^0', lines: ['x^5x^0'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-power' } },
+    { id: 'K4P4', group: 'review', note: 'K04 guard: 2 and 2x are finished', problem: 'Simplify (6x^2) ÷ (3x^2)', lines: ['2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'K4P5', group: 'review', note: 'K04 guard: 2x is finished', problem: 'Simplify 3x - x', lines: ['2x'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'K4W1', group: 'review', note: 'K04: "x is 7" is words', problem: 'Solve 5x + 35 = 70', lines: ['x is 7'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-word' } },
+    { id: 'K4W2', group: 'review', note: 'K04: "x es 7" is words', problem: 'Solve 5x + 35 = 70', lines: ['x es 7'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-word' } },
+    { id: 'K4W3', group: 'review', note: 'K04: "x = 7 ok" is words', problem: 'Solve 5x + 35 = 70', lines: ['x = 7 ok'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-word' } },
+    { id: 'K4W4', group: 'review', note: 'K04: "2x = 8 of" is words', problem: 'Solve 2x = 8', lines: ['2x = 8 of'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-word' } },
+    { id: 'K4C1', group: 'review', note: 'K04: two steps joined by "so" on one line', problem: 'Solve 5x + 8 = 43', lines: ['5x+8=43 so 5x=35'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-one-line' } },
+    { id: 'K4C2', group: 'review', note: 'K04: two steps joined by a space on one line', problem: 'Solve 2x + 6 = 14', lines: ['2x+6=14 2x=8'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-one-line' } },
+    { id: 'K4T1', group: 'review', note: 'K04: 3x4 on a problem with no power is 3 times 4', problem: 'Solve 3x + 4 = 16', lines: ['3x4'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-times' } },
+    { id: 'K4T2', group: 'review', note: 'K04 guard: 3x4 on a problem with a power keeps "did you mean x^4"', problem: 'Simplify (3x^2)(x^2)', lines: ['3x4'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-symbol-power' } },
+    { id: 'K4S1', group: 'review', note: 'K04: a lone ÷5 needs both sides', problem: 'Solve 5x + 8 = 43', lines: ['5x = 35', '÷5'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-one-side' } },
+    { id: 'K4S2', group: 'review', note: 'K04 guard: two letters that are no word keep err-symbol', problem: 'Solve x = 6', lines: ['x = 6ab'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-symbol' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).
@@ -2640,6 +2662,24 @@ module.exports = {
     // November 2026 review: engine, part 2 (14b-1): the answer past the sample window is known to the guard
     { id: 'RE12L', problem: 'Solve sqrt(x) = 8', text: 'Try x = 64.', leak: true },
     { id: 'RF5', problem: 'Solve sqrt(x) = 35', text: 'Try x = 1225.', leak: true },
+    // K03 (Simplify review, proof track): a Simplify problem whose value does not depend on its letter has one number for
+    // an answer. Level (a), every caller: that number after a verb. Level (b), AI text (anyLetter): that number anywhere.
+    { id: 'K3L1', problem: 'Simplify 8y - 8y + 4', text: 'Try y = 2 in both: the problem comes out to 4, but line 1 comes out to 36.', leak: true },
+    { id: 'K3L2', problem: 'Simplify (8x^4) ÷ (4x^4)', text: 'Try x = 2 in both: the problem comes out to 2, but line 1 comes out to 4.', leak: true },
+    { id: 'K3L3', problem: 'Simplify (6x^2) ÷ (3x^2)', text: 'Usa x = 2 en las dos: el problema da 2, pero la línea 1 da 4.', leak: true },
+    { id: 'K3L4', problem: 'Simplify (2x + 2)/(x + 1)', text: 'Try x = 3 in both: the problem comes out to 2, but line 1 comes out to 6.', leak: true },
+    { id: 'K3L5', problem: 'Simplify 3(x + 2) - 3x', text: 'Usa x = 2 en las dos: el problema da 6, pero la línea 1 da 8.', leak: true },
+    { id: 'K3L6', problem: 'Simplify (x^2 - 1)/(x - 1) - x', text: 'Try x = 2 in both: the problem comes out to 1.0, but line 1 comes out to 3.', leak: true },
+    { id: 'K3L7', problem: 'Simplify (8x^4) ÷ (4x^4)', opts: { anyLetter: true }, text: 'The answer is 2.', leak: true },
+    { id: 'K3L8', problem: 'Simplify (8x^4) ÷ (4x^4)', opts: { anyLetter: true }, text: 'Line 1 should simplify to 2.', leak: true },
+    { id: 'K3L9', problem: 'Simplify 8y - 8y + 4', opts: { anyLetter: true }, text: 'You get 4.', leak: true },
+    { id: 'K3L10', problem: 'Simplify 8y - 8y + 4', opts: { anyLetter: true }, text: 'Queda 4.', leak: true },
+    { id: 'K3L11', problem: 'Simplify (8x^4) ÷ (4x^4)', opts: { anyLetter: true }, text: 'It comes out to 2.0.', leak: true },
+    { id: 'K3L12', problem: 'Simplify (8x^4) ÷ (4x^4)', note: 'guard: a line number is not the answer', text: 'Look at line 2.', leak: false },
+    { id: 'K3L13', problem: 'Simplify (8x^4) ÷ (4x^4)', opts: { anyLetter: true }, note: 'guard: a line number is not the answer, AI text too', text: 'Look at line 2.', leak: false },
+    { id: 'K3L14', problem: 'Simplify (8x^4) ÷ (4x^4)', opts: { anyLetter: true }, note: 'guard: a digit joined to a letter or a power', text: 'Look at 4x⁴ in the problem.', leak: false },
+    { id: 'K3L15', problem: 'Simplify (8x^4) ÷ (4x^4)', note: 'guard: a worked example of another problem, built-in', text: 'Solve 3x = 6, so x = 2.', leak: false },
+    { id: 'K3L16', problem: 'Simplify 3x + 2x + 4', note: 'guard: a letter problem keeps its try-value sentence', text: 'Try x = 2 in both: the problem comes out to 14, but line 1 comes out to 12.', leak: false },
   ],
 
   // An answer line in the other language's words (Part 4 review): fn is 'dataPhrase' or 'graphPhrase', lang the

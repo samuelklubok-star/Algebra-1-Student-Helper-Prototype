@@ -373,6 +373,16 @@
       "es": { "word": "correlación", "forms": ["correlaciones", "coeficiente de correlación"],
         "meaning": "La correlación dice qué tan juntos se mueven dos conjuntos de datos a lo largo de una recta.",
         "example": "La altura y la talla de zapato tienen una correlación: las personas más altas suelen tener pies más grandes." }
+    },
+    { "id": "sign", "basic": true, "last": true,
+      "en": { "word": "sign", "forms": ["signs"],
+        "avoid": { "before": ["equals", "equal", "inequality", "root", "radical", "than", "greater", "less", "multiplication", "division", "times", "dollar", "percent", "power"], "after": ["up", "in"] },
+        "meaning": "A sign is the + or − in front of a number or term; it shows if it is positive or negative.",
+        "example": "In 7 − 2x, the term 2x has a minus sign." },
+      "es": { "word": "signo", "forms": ["signos"],
+        "avoid": { "before": [], "after": ["igual", "de", "mayor", "menor", "por", "dividido"] },
+        "meaning": "Un signo es el + o el − delante de un número o término; dice si es positivo o negativo.",
+        "example": "En 7 − 2x, el término 2x tiene signo menos." }
     }
   ]
 }

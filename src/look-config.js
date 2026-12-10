@@ -109,6 +109,13 @@
       needs: { tree: ['explain'], game: ['tree'], session: ['tree'], checkup: ['tree'], 'full-checkup': ['checkup'],
         unlock: ['tree'], savecode: ['tree'], review: ['tree', 'savecode'], regents: ['tree', 'game'], find: ['tree'],
         naming: ['tree'], which: ['tree'], path: ['other-ways'], 'skill-moment': ['tree'], photo: ['ai'] }
-    }
+    },
+    // A short keyboard, screen-reader and zoom path (Simplify review, K22). Access supports: never switched off by a
+    // simpler mode. focusOnLoad: line 1 takes the focus when the page opens on an empty sheet, only on a wide screen
+    // with a fine pointer, at the top frame, and never on a class page (the class notice is read first). shortWindowPx:
+    // a window at most this tall (CSS px; 1366 x 768 at 150% or 200%, a phone held sideways) puts the verdict and the
+    // help before a picture in the coach box. nextGuardMs: a key press on "Next problem" this soon after the page put
+    // the focus there, or a key held down, is ignored, so a doubled Enter cannot skip the win.
+    access: { focusOnLoad: true, shortWindowPx: 450, nextGuardMs: 400 }
   };
 }));

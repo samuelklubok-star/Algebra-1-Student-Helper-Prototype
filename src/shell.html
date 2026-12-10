@@ -1,5 +1,7 @@
-<title>Algebra Step Checker</title>
 <meta name="referrer" content="no-referrer">
+<title>Algebra Step Checker</title>
+{{boot-line}}
+<noscript><style>#boot-line { display: none; }</style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Lexend:wght@400;600;700&family=Nunito:wght@700;800&display=swap">
@@ -9,6 +11,8 @@
 /*@@EXPLORER_CSS@@*/
 </style>
 <div class="page">
+  <!-- K22: the first Tab stop; src/app.js skipInit moves the focus to the work (no hash change) -->
+  <a class="skip-link" id="skip-work" href="#work" data-i18n="sr-skip-work">Skip to my work</a>
   <header class="masthead">
     <div class="masthead__top">
       <span class="eyebrow" data-i18n="eyebrow">Algebra 1 &middot; Prototype</span>
@@ -22,12 +26,13 @@
         <div class="dp" id="display-panel" role="group" aria-labelledby="dp-title" hidden></div>
         <!-- the AI coach's state: hidden while the coach is off ("A quiet header": its sentence is under "How it works",
              #how-ai); soft sounds are turned on and off in the Display panel's Sound group -->
-        <span class="pill" id="ai-pill" data-state="pending">AI coach: connecting&hellip;</span>
+        <span class="pill" id="ai-pill" data-state="pending" hidden>AI coach: connecting&hellip;</span>
       </div>
     </div>
     <h1><span data-i18n="title-a">Algebra </span><span class="underline" data-i18n="title-b">Step</span><span data-i18n="title-c"> Checker</span></h1>
-    <p class="lede" data-i18n="lede">Write your work one step per line. The checker finds the first step that doesn’t follow and asks you a question so you can fix it yourself, and it never gives away the answer.</p>
+    <p class="lede" data-i18n="lede">Write your work one step per line. The checker finds the first step that doesn&rsquo;t follow and asks you a question so you can fix it yourself, and it never gives away the answer.</p>
   </header>
+  <main id="main">
   <div class="class-bar" id="class-bar" aria-live="polite" hidden></div>
   <div class="views" role="tablist" aria-label="Sections" data-i18n-aria="aria-views" id="view-tabs">
     <button type="button" class="view-tab" role="tab" id="view-tab-practice" disabled data-boot-wait aria-controls="view-practice" aria-selected="true" tabindex="0"><span class="view-tab__icon" aria-hidden="true">{{icon:practice}}</span><span data-i18n="view-practice">Practice</span></button>
@@ -130,7 +135,7 @@
     <div class="check-row">
       <button type="button" class="btn btn--primary" id="btn-check" disabled data-boot-wait data-i18n="btn-check">Check my work</button>
       <button type="button" class="btn btn--ghost" id="btn-next" disabled data-boot-wait data-i18n="nx-btn" data-i18n-aria="nx-aria">What’s next?</button>
-      <button type="button" class="btn btn--ghost" id="btn-example" disabled data-boot-wait data-i18n="exm-btn" data-i18n-aria="exm-aria">See an example</button>
+      <button type="button" class="btn btn--ghost" id="btn-example" disabled data-boot-wait data-i18n="exm-btn" aria-describedby="exm-desc">See an example</button><span id="exm-desc" hidden data-i18n="exm-desc">A worked problem with other numbers, never your own problem.</span>
       <span class="check-hint" data-i18n="check-hint">Press Enter for a new line.</span>
     </div>
     <p class="next-offer" id="next-offer" role="status" aria-live="polite" hidden></p>
@@ -186,6 +191,7 @@
       <div class="rv-slot" id="rv-slot-tree" hidden></div>
     </section>
   </div>
+  </main>
 
   <footer class="foot">
     <details>
@@ -209,7 +215,7 @@
       <form class="teacher-word" id="teacher-word" hidden novalidate>
         <label class="teacher-word__label" for="teacher-word-input" data-i18n="tw-label">Teacher word</label>
         <span class="teacher-word__row"><input class="teacher-word__input" type="text" id="teacher-word-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="teacher-word-msg">
-        <button type="submit" class="btn btn--ghost teacher-word__go" id="teacher-word-go" data-i18n="tw-go">Turn on teacher view</button></span>
+        <button type="submit" class="btn btn--ghost teacher-word__go" id="teacher-word-go" data-i18n="tw-go">Show the teacher tools</button></span>
         <span class="teacher-word__msg" id="teacher-word-msg" role="status"></span>
       </form>
       <label class="teacher-toggle tree-review-toggle"><input type="checkbox" id="tree-tutor"> <span data-i18n="tree-tutor-toggle">Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)</span></label>

@@ -350,84 +350,84 @@
   // one (test/regents.js); docs/regents-practice.md lists them all with a reason, for a teacher to confirm.
   var mistakes = [
     { id: 'distribute-partial', label: 'Distributed to only part of the parentheses', skill: 'found-distribute', errorType: 'computational',
-      question: 'When a number multiplies a group in parentheses, which terms inside the group does it multiply?',
-      nudge: 'Look at {n}. Check that the number outside the parentheses multiplied every term inside, not only the first one.' },
+      question: 'A number multiplies a group in parentheses. Which terms inside does it multiply?',
+      nudge: 'In {n}, multiply every term inside, not only the first one.' },
     { id: 'distribute-negative', label: 'Sign error with a negative and parentheses', skill: 'found-distribute-negative', errorType: 'computational',
-      question: 'When you multiply a group by a negative number, or subtract a whole group, what happens to the sign of each term inside?',
-      nudge: 'In {n}, check the sign of every term that came out of the parentheses. A negative times a negative is positive.' },
+      question: 'You multiply a group by a negative, or subtract a whole group. What happens to the sign of each term inside?',
+      nudge: 'In {n}, check the sign of each term from the parentheses. A negative times a negative is positive.' },
     { id: 'move-term-sign', label: 'Moved a term to the other side without changing its sign', skill: 'found-one-step-equation', errorType: 'computational',
-      question: 'Moving a term to the other side really means adding or subtracting it on both sides. What does that do to its sign?',
+      question: 'Moving a term really means adding or subtracting it on both sides. What does that do to its sign?',
       nudge: 'In {n}, find the term that changed sides. Write out what you added or subtracted on both sides.' },
     { id: 'divide-one-term', label: 'Divided only some of the terms', skill: 'lin-two-step', errorType: 'computational',
-      question: 'When you divide one side by a number, does every term on that side get divided?',
+      question: 'You divide one side by a number. Does every term on that side get divided?',
       nudge: 'In {n}, check each term on both sides. Was every one divided by the same number?' },
     { id: 'inverse-operation', label: 'Used an opposite operation that doesn’t undo the step', skill: 'found-one-step-equation', errorType: 'conceptual',
       question: 'What operation connects the number to x, and which operation undoes it?',
       nudge: 'In {n}, the number is multiplied or divided with x. Did you undo it with the opposite operation?' },
     { id: 'sign-slip', label: 'Lost or changed a negative sign', skill: 'found-integer-add-sub', errorType: 'computational',
       question: 'Which signs changed between {p} and {n}? Was each change allowed?',
-      nudge: 'Compare the signs in {n} with {p}, one term at a time.' },
+      nudge: 'Compare each sign in {n} with {p}, term by term.' },
     { id: 'arithmetic', label: 'Arithmetic slip', skill: 'found-integer-add-sub', errorType: 'computational',
       question: 'Check the arithmetic in {n}. What do you get if you work that part out again slowly?',
-      nudge: 'Redo the calculation in {n} on the side of your paper, one operation at a time.' },
+      nudge: 'Redo {n} on scrap paper, one operation at a time.' },
     { id: 'combine-unlike', label: 'Combined unlike terms', skill: 'found-combine-like-terms', errorType: 'conceptual',
       question: 'Are the terms you combined in {n} the same kind? Which terms are like terms?',
-      nudge: 'In {n}, only terms with the same variable part (like 3x and 2x) can be combined.' },
+      nudge: 'In {n}, combine only like terms. Like terms have the same letter part, like 3x and 2x.' },
     { id: 'inequality-flip', label: 'Didn’t flip the inequality after multiplying or dividing by a negative', skill: 'lin-ineq-flip', errorType: 'conceptual',
-      question: 'What happens to the inequality symbol when you multiply or divide both sides by a negative number?',
-      nudge: 'Pick a number that makes {p} true and see if it makes {n} true too. Then look at the symbol.' },
+      question: 'You multiply or divide both sides by a negative. What happens to the inequality symbol?',
+      nudge: 'Pick a number that makes {p} true. Does it make {n} true too?' },
     { id: 'inequality-endpoint', label: 'Changed whether the boundary is included (< vs ≤)', skill: 'found-inequality-graph', errorType: 'computational',
       question: 'Is the boundary number itself a solution? Which symbol shows that?',
       nudge: 'Compare the inequality symbols in {p} and {n}. Did any step change whether the boundary is included?' },
     { id: 'square-binomial', label: 'Squared a sum term by term', skill: 'expr-square-binomial', errorType: 'conceptual',
       question: 'What does (a + b)² mean if you write it as a multiplication?',
-      nudge: 'In {n}, write the square as two copies of the group multiplied together, then multiply every term by every term.' },
+      nudge: 'In {n}, write the square as two copies of the group. Then multiply every term by every term.' },
     { id: 'factoring', label: 'Factors don’t multiply back to the original', skill: 'expr-factor-trinomial', errorType: 'computational',
-      question: 'If you multiply your factors back together, do you get the expression from {p}?',
+      question: 'Multiply your factors back together. Do you get the expression from {p}?',
       nudge: 'Check {n} by multiplying the factors out. Look closely at the middle term and its sign.' },
     { id: 'called-prime', label: 'Said it can’t be factored when it can', skill: 'expr-factor-trinomial', errorType: 'conceptual',
-      question: 'Do all the terms share a common factor? Does it match a pattern you know, like (x + a)(x + b) or a difference of two squares?',
-      nudge: 'In {n}, you said it can’t be factored. Check for a common factor first, then try the factoring patterns you know.' },
+      question: 'Do all the terms share a common factor? Is it a pattern you know, like a difference of two squares?',
+      nudge: 'In {n}, you said it can’t be factored. Look for a common factor first, then the patterns you know.' },
     { id: 'zero-product', label: 'Solved the factors with the sign flipped', skill: 'quad-zero-product', errorType: 'computational',
-      question: 'If (x − a) = 0, what value of x makes that factor equal zero?',
-      nudge: 'In {n}, set each factor equal to 0 and solve each small equation separately.' },
+      question: 'What value of x makes the factor (x − a) equal zero?',
+      nudge: 'In {n}, set each factor equal to 0. Then solve each small equation.' },
     { id: 'lost-solution', label: 'Lost a solution', skill: 'quad-sqrt-solve', errorType: 'computational',
-      question: 'Could another value of x also work? What happens when you divide by something that contains x, or take a square root?',
-      nudge: 'Check {n}: a square root has a positive and a negative answer, and dividing by x can throw away x = 0.' },
+      question: 'Could another value of x also work? Did you divide by something with x, or take a square root?',
+      nudge: 'In {n}, a square root gives two answers: positive and negative. Dividing by something with x can lose a solution.' },
     { id: 'extra-solution', label: 'Added a value that doesn’t work', skill: 'lin-special-cases', errorType: 'conceptual',
       question: 'Does every value you found make the original problem true?',
-      nudge: 'Plug each value from {n} into the original problem and see which ones work.' },
+      nudge: 'Put each value from {n} into the problem. Which ones make it true?' },
     { id: 'exponent-rules', label: 'Exponent rule error', skill: 'expr-mult-monomials', errorType: 'conceptual',
-      question: 'If you write out every x, like x · x · x, how many x’s do you end up with?',
-      nudge: 'In {n}, write out the x’s. When you multiply, count them all; when you divide, cross out the ones that cancel.' },
+      question: 'Write out every x, like x · x · x. How many x’s do you end up with?',
+      nudge: 'In {n}, write out the x’s. Count every x to multiply; cross out pairs that cancel to divide.' },
     { id: 'like-terms-exponent', label: 'Changed the exponent when adding like terms', skill: 'found-term-meaning', errorType: 'conceptual',
-      question: '{n} has a higher power than {p}. When you add x and x, do you get x times x, or two copies of x?',
+      question: '{n} has a higher power than {p}. Is x + x equal to x times x, or two x’s?',
       nudge: 'In {n}, count the x tiles instead. Adding like terms changes the number in front, not the power.' },
     // V5: "Subtract A from B" written as A − B (the engine's tag subtract-order)
     { id: 'setup-reversed-order', label: 'Wrote a subtraction in reverse order', skill: 'found-write-expression', errorType: 'conceptual',
       question: 'When you subtract A from B, which one do you start with? Check the order in {n}.',
       nudge: '“Subtract A from B” means B − A. In {n}, put the expression that comes after “from” first.' },
     { id: 'fraction-clearing', label: 'Didn’t multiply every term when clearing a fraction', skill: 'lin-fractions-decimals', errorType: 'computational',
-      question: 'When you multiply both sides to clear a fraction, does every term get multiplied?',
-      nudge: 'In {n}, check that each term on both sides was multiplied by the same number.' },
+      question: 'You multiply both sides to clear a fraction. Does every term get multiplied?',
+      nudge: 'In {n}, check each term on both sides. Was each one multiplied by the same number?' },
     { id: 'changed-symbol', label: 'Changed the symbol between lines', skill: 'lin-ineq-two-step', errorType: 'computational',
       question: 'Which symbol (=, <, ≤, >, ≥) should carry through every line?',
       nudge: 'Compare the symbol in {n} with the one in {p}.' },
     { id: 'changed-type', label: 'Turned an expression into an equation', skill: 'found-combine-like-terms', errorType: 'conceptual',
-      question: 'Simplifying keeps the expression’s value the same. Should this line have an equals sign with something new on the other side?',
-      nudge: 'In {n}, write only the simplified expression, or chain equal expressions together.' },
+      question: 'Simplifying keeps the expression’s value the same. Should this line add an equals sign and something new?',
+      nudge: 'In {n}, write only the simplified expression. Or chain equal expressions with =.' },
     { id: 'substituted-same-equation', label: 'Put the expression back into the equation it came from', skill: 'sys-substitution', errorType: 'conceptual',
       question: 'Which equation did your expression come from? What happens if you put it into the other equation instead?',
       nudge: '{n} is true, but it can’t help you find a value. Put the expression into the other equation.' },
     { id: 'elimination-alignment', label: 'Added or subtracted equations without lining up like terms', skill: 'sys-elimination', errorType: 'conceptual',
-      question: 'When you add two equations, which terms can be combined with each other?',
-      nudge: 'In {n}, line up x with x, y with y, and numbers with numbers before you add or subtract.' },
+      question: 'You add two equations. Which terms can be combined with each other?',
+      nudge: 'In {n}, line up x with x and y with y. Line up numbers with numbers too, then add or subtract.' },
     { id: 'special-case-mixup', label: 'Mixed up “no solution” and “infinitely many solutions”', skill: 'lin-special-cases', errorType: 'conceptual',
-      question: 'When the letters drop out, is the statement that is left true or false? What does that tell you?',
-      nudge: 'Look at the line where the letters dropped out. A false statement like 4 = 8 means no solution; a true one like 4 = 4 means infinitely many.' },
+      question: 'When the letters drop out, is what is left true or false? What does that tell you?',
+      nudge: 'A false line like 4 = 8 means no solution. A true line like 4 = 4 means infinitely many.' },
     { id: 'forgot-plus-minus', label: 'Forgot the ± when taking a square root', skill: 'quad-sqrt-solve', errorType: 'conceptual',
       question: 'Which two numbers squared give the number on the other side?',
-      nudge: 'In {n}, a square root step gives two answers, one with + and one with −. Write ± so you keep both.' },
+      nudge: 'In {n}, a square root gives two answers, one + and one −. Write ± to keep both.' },
     { id: 'negative-square', label: 'Squared a negative without parentheses (−3² instead of (−3)²)', skill: 'found-powers', errorType: 'computational',
       question: 'What is (−3)² compared with −3²? Which one is b² when b is −3?',
       nudge: 'In {n}, b² is always positive or zero. Put the number for b in parentheses before you square it.' },
@@ -438,14 +438,14 @@
       question: 'The formula starts with −b. If b is a number, what is the opposite of that number?',
       nudge: 'In {n}, check the first number on top. It should be the opposite of b.' },
     { id: 'formula-denominator', label: 'Divided by 2 instead of 2a in the quadratic formula', skill: 'quad-formula-rational', errorType: 'computational',
-      question: 'What is under the fraction bar in the formula: 2, or 2 times a?',
+      question: 'In the formula, is the bottom 2, or 2 times a?',
       nudge: 'In {n}, look at the bottom of the fraction. It should be 2 times a, and a is not 1 here.' },
     { id: 'complete-square-unbalanced', label: 'Added the number to only one side when completing the square', skill: 'quad-complete-square', errorType: 'conceptual',
       question: 'You added a number to make a perfect square. Did you add it to both sides?',
-      nudge: 'In {n}, whatever you add to one side, add to the other side too.' },
+      nudge: 'In {n}, add the same number to the other side too.' },
     { id: 'word-setup', label: 'Equation doesn’t match the story', skill: 'lin-create-equation', errorType: 'conceptual',
       question: 'Read the story again. Which numbers go together, and what does it ask you to find?',
-      nudge: 'In {n}, check each number from the story: is it added, multiplied, or put in for the letter?' },
+      nudge: 'In {n}, check each number from the story. Is it added, multiplied, or put in for the letter?' },
     { id: 'rate-start-swap', label: 'Mixed up the starting amount and the amount that changes', skill: 'lin-create-equation', errorType: 'conceptual',
       question: 'Which number goes with the letter, and which number stands alone?',
       nudge: 'In {n}, check which number goes with the letter that changes. Does the other number change the total again and again?' },
@@ -454,24 +454,24 @@
       nudge: 'In {n}, the same amount each time means add. Doubling or a percent each time means multiply.' },
     { id: 'setup-wrong-operation', label: 'Used an operation that doesn’t match the words', skill: 'lin-create-equation', errorType: 'conceptual',
       question: 'Does the story make the amount go up or go down?',
-      nudge: 'In {n}, check the sign in front of the amount that changes each time.' },
+      nudge: 'In {n}, check the sign before the amount that changes.' },
     { id: 'growth-factor-rate', label: 'Used the percent rate instead of the growth factor', skill: 'found-percent-change', errorType: 'conceptual',
       question: 'If something grows by 10% each time, what do you multiply by?',
-      nudge: 'In {n}, growing by a rate r means multiplying by 1 + r. Shrinking by r means multiplying by 1 − r.' },
+      nudge: 'In {n}, growing by r means multiplying by 1 + r. Shrinking by r means multiplying by 1 − r.' },
     { id: 'inequality-words', label: 'Mixed up “at least” and “at most”', skill: 'lin-ineq-create', errorType: 'conceptual',
-      question: 'Does “at least” mean the amount can be more, less, or the same?',
+      question: 'Can “at least” mean more, less, or the same amount?',
       nudge: 'In {n}, “at least” means ≥ and “at most” means ≤. Check the symbol.' },
     // small steps, part 1: the starter list's gaps (a change to one side only, the order of operations, the letter
     // dropped) and two fraction slips the number-only problems can now name
     { id: 'one-side-only', label: 'Changed one side only', skill: 'found-one-step-equation', errorType: 'conceptual',
       question: 'You changed one side between {p} and {n}. Did the other side get the same change?',
-      nudge: 'In {n}, whatever you add, subtract, multiply or divide on one side, do on the other side too.' },
+      nudge: 'In {n}, change both sides the same way. Add, subtract, multiply or divide on both sides.' },
     { id: 'order-of-operations', label: 'Order of operations slip', skill: 'found-order-of-operations', errorType: 'conceptual',
       question: 'Which operation comes first in {p}? Think parentheses, then powers, then multiplying and dividing, then adding and subtracting.',
-      nudge: 'In {n}, work inside parentheses first, then powers, then multiplying or dividing, then adding or subtracting.' },
+      nudge: 'In {n}, do parentheses first, then powers. Then multiply or divide, then add or subtract.' },
     { id: 'dropped-variable', label: 'Dropped the letter', skill: 'found-combine-like-terms', errorType: 'computational',
       question: 'The terms in {p} have a letter with them. Where did the letter go in {n}?',
-      nudge: 'In {n}, putting letter terms together keeps the letter: 5x − 3x is 2x, not 2.' },
+      nudge: 'In {n}, putting letter terms together keeps the letter. 5x − 3x is 2x, not 2.' },
     { id: 'add-across-fractions', label: 'Added the tops and the bottoms', skill: 'found-fraction-add-sub', errorType: 'conceptual',
       question: 'Can you add two fractions when their bottoms are different? What has to match first?',
       nudge: 'In {n}, give both fractions the same bottom first. Then add only the tops.' },
@@ -483,24 +483,24 @@
     // the stumble, the warm-up and the level-3 example land on combining first.
     { id: 'inverse-inside-side', label: 'Took a term away inside one side instead of combining', skill: 'lin-combine-first', errorType: 'conceptual',
       question: 'Are the two x-terms on the same side of the equals sign? If they are, putting them together only rewrites that side.',
-      nudge: 'In {n}, one side lost a term and the other side stayed the same. Put the like terms on that side together instead, and leave the other side as it is.' },
+      nudge: 'In {n}, one side lost a term; the other did not. Put the like terms on that side together instead.' },
     // slope from two points (A3, plan item 7): (y2 − y1)/(x2 − x1) worked upside down, or the change in y left alone.
     // Kept ahead of 'other', which stays the last entry (mistakeById falls back to it).
     { id: 'slope-flipped', label: 'Put the change in x over the change in y', skill: 'linf-slope-points', errorType: 'conceptual',
-      question: 'Which change goes on top when you find slope: the change in x, or the change in y?',
-      nudge: 'In {n}, the change in x is on top. Slope is how much y changes for each 1 step in x, so which change goes on top?' },
+      question: 'For slope, which goes on top: change in x, or in y?',
+      nudge: 'In {n}, the change in x is on top. Slope is how much y changes for each step in x.' },
     { id: 'rate-ignores-x-step', label: 'Used the change in y without dividing by the change in x', skill: 'linf-slope-points', errorType: 'conceptual',
       question: 'Look at how far x moved between the two points. Is it 1 step, or more than 1?',
-      nudge: 'In {n}, y changed by the whole amount while x moved more than 1 step. How much does y change for each single step in x?' },
+      nudge: 'In {n}, x moved more than 1 step. How much does y change for each single step?' },
     // plan item 8 (A4): x = 0 written when the x terms canceled in an equation every number solves
     { id: 'variable-canceled-to-zero', label: 'Wrote x = 0 when the x terms canceled', skill: 'lin-special-cases', errorType: 'conceptual',
-      question: 'When the x-terms cancel on both sides, what is left is a true statement with no x. What does that tell you about which numbers work?',
-      nudge: 'Try two different numbers for the letter in the problem. If both make it true, the 0 in {n} is not the only answer.' },
+      question: 'The x-terms canceled, and what is left is true with no x. What does that tell you about which numbers work?',
+      nudge: 'Try two different numbers for the letter in the problem. If both work, 0 in {n} is not the only answer.' },
     // Part 3, extension 2 (expressions from words): "8 less than three times a number" written 8 − 3n, or "7 subtracted
     // from a number" written 7 − n; the engine's tag less-than-order. Kept ahead of 'other', which stays the last entry.
     { id: 'less-than-order', label: 'Wrote a “less than” subtraction in reverse order', skill: 'found-write-expression', errorType: 'conceptual',
-      question: 'In “less than” and “subtracted from”, the number said first is the one taken away. Which number is taken away in {n}?',
-      nudge: 'Read the words again: “5 less than a number” means start with the number, then take 5 away. Check the order in {n}.' },
+      question: 'With “less than” or “subtracted from”, the first number is taken away. Which number is taken away in {n}?',
+      nudge: '“5 less than a number” means the number, then take 5 away. Check the order in {n}.' },
     // rounding (extension 8, Part 3 item 9): a rounded last line off by about one in the last place or rounded to
     // another place (the engine's reason 'rounding', tag rounding-place), or a decimal rounded on a line before the end
     // (tag rounded-early). Home skill num-accuracy.
@@ -510,16 +510,16 @@
     // an answer rounded on a problem that doesn't ask to round (x = 0.33 for 1/3; the engine's tag exact-needed). Home
     // skill num-accuracy.
     { id: 'exact-needed', label: 'Rounded when the exact answer was needed', skill: 'num-accuracy', errorType: 'rounding',
-      question: 'The problem didn’t ask you to round. Can you write the exact value, as a fraction or with a square root?',
-      nudge: 'In {n}, keep the exact value. Write it as a fraction or with a square root, not a rounded decimal.' },
+      question: 'The problem didn’t ask you to round. Can you write the exact value, as a fraction or a root?',
+      nudge: 'In {n}, keep the exact value. Write a fraction or a square root, not a rounded decimal.' },
     // vertex form (Part 3, extension 10): the vertex of a(x − h)² + k read as (−h, k), and b (or b²) used where half
     // of b belongs when completing the square (the engine's tags vertex-sign and complete-square-half)
     { id: 'vertex-sign', label: 'Read the vertex with the sign of h flipped', skill: 'quad-vertex-form-read', errorType: 'computational',
       question: 'What value of x makes the parentheses equal zero?',
       nudge: 'In {n}, check the sign of each number in the point. Compare it with the function in {p}.' },
     { id: 'complete-square-half', label: 'Used b instead of half of b when completing the square', skill: 'quad-vertex-form-convert', errorType: 'conceptual',
-      question: 'To make x² + bx a perfect square, you add the square of half of b. What is half of the number in front of x?',
-      nudge: 'In {n}, look at the number inside the parentheses. Squaring (x + d) gives a middle term of 2d times x, so d is half of that number.' },
+      question: 'To complete the square, add the square of half of b. What is half of the number in front of x?',
+      nudge: 'In {n}, look at the number in the parentheses. It should be half of the number in front of x.' },
     // half of b used rightly, but the number taken away after completing the square is h instead of h², or h²
     // instead of a·h² when a number is in front (the engine's tag complete-square-take-away)
     { id: 'complete-square-take-away', label: 'Took away a different amount than was added when completing the square', skill: 'quad-vertex-form-convert', errorType: 'computational',
@@ -528,7 +528,7 @@
     // function notation (Algebra 1 plan, Part 3, item 12): g(x) = f(x + 2) written as f(x − 2), or "right 2" for it
     { id: 'shift-direction', label: 'Shifted the graph the opposite way for f(x + k)', skill: 'func-transform-horizontal', errorType: 'conceptual',
       question: 'For f(x + k), which x makes x + k equal 0? Is that x to the left or to the right of 0?',
-      nudge: 'In {n}, check the sign that goes with k. Put x + k in for x just as it is written, then look again.' },
+      nudge: 'In {n}, check the sign that goes with k. Put x + k in for x as written, then look again.' },
     // data lists (Part 4, item 13; extension 13): the engine's tags for a statistic that does not fit the data (src/engine.js
     // dlSlips): the middle of the unsorted list, the mean for the median (or back), quartiles with the median in both
     // halves, the range for the IQR, the other standard deviation, the count of the mode for the mode, a value on an
@@ -537,17 +537,17 @@
       question: 'Is the list in order from least to greatest? The median is the middle of the ordered list.',
       nudge: 'Write the values from least to greatest before {n}. Then find the middle one.' },
     { id: 'mean-median-mixup', label: 'Mixed up the mean and the median', skill: 'stat-mean-median', errorType: 'conceptual',
-      question: 'Which one does the problem ask for: the middle value, or the total shared out equally?',
-      nudge: 'In {n}, check the word. The median is the middle of the ordered list, and the mean is the total divided by how many.' },
+      question: 'Does it ask for the middle value, or the total shared equally?',
+      nudge: 'In {n}, check the word. Median is the middle, and mean is the total over the count.' },
     { id: 'quartile-include-median', label: 'Counted the median in both halves when finding Q1 and Q3', skill: 'stat-five-number-iqr', errorType: 'computational',
-      question: 'When the list has an odd number of values, is the middle value part of either half?',
+      question: 'The list has an odd number of values. Is the middle value in either half?',
       nudge: 'In {n}, leave the median out of both halves. Then find the middle of each half.' },
     { id: 'iqr-vs-range', label: 'Found the range instead of the IQR', skill: 'stat-five-number-iqr', errorType: 'conceptual',
       question: 'The IQR uses the quartiles, not the smallest and largest values. Which two numbers does it subtract?',
-      nudge: 'In {n}, take Q1 away from Q3 instead of the minimum from the maximum.' },
+      nudge: 'In {n}, use Q3 − Q1, not the largest minus the smallest.' },
     { id: 'population-sd', label: 'Mixed up the sample and the population standard deviation', skill: 'stat-std-dev', errorType: 'conceptual',
       question: 'Does the problem ask for the sample or the population standard deviation? The sample one divides by one less than the count.',
-      nudge: 'In {n}, check what you divided by. Use s for a sample and σ for a population, the one the problem names.' },
+      nudge: 'In {n}, check what you divided by. Use s for a sample, σ for a population.' },
     { id: 'association-sign', label: 'Mixed up a positive and a negative association', skill: 'stat-scatter-association', errorType: 'conceptual',
       question: 'As x gets bigger, do the y values go up or down?',
       nudge: 'In {n}, look at the points from left to right. Going up means positive, and going down means negative.' },
@@ -556,10 +556,10 @@
       nudge: 'In {n}, look at the size of r without its sign. Close to 1 means strong, and close to 0 means weak.' },
     { id: 'freq-vs-value', label: 'Mixed up a data value with how many times it appears', skill: 'stat-dot-plot-histogram', errorType: 'conceptual',
       question: 'The mode is a data value, not a count. Which value shows up most often?',
-      nudge: 'In {n}, give the value with the tallest stack of dots, not the number of dots in it.' },
+      nudge: 'In {n}, give the value with the tallest stack of dots. Do not give how many dots it has.' },
     { id: 'histogram-bin-edge', label: 'Counted a value on the edge of an interval in the interval next to it', skill: 'stat-dot-plot-histogram', errorType: 'graphing',
       question: 'Which values sit right on the edge of the interval? Which interval does each one belong to?',
-      nudge: 'In {n}, check each value at the ends of the interval again. Count it in the interval whose numbers include it.' },
+      nudge: 'In {n}, check each value at the ends of the interval. Count it in the interval whose numbers include it.' },
     // slips the engine already tagged with no catalog entry (November 2026 review): sequences, exponential functions
     // from points or a table, a graph change on the other axis, the strength of an association
     { id: 'sequence-n-off-by-one', label: 'Used n where the formula needs n − 1', skill: 'seq-geom-write', errorType: 'conceptual',
@@ -567,16 +567,16 @@
       nudge: 'In {n}, the first term has no ratio multiplied in yet. So the exponent should be 0 when n = 1.' },
     { id: 'exp-division-reversed', label: 'Used the ratio upside down', skill: 'exp-write-points', errorType: 'conceptual',
       question: 'Divide one value by the value just before it. Do you get the number you used in {n}?',
-      nudge: 'In {n}, the ratio is a value divided by the value just before it, not the other way around.' },
+      nudge: 'In {n}, divide a value by the one just before it. Not the other way around.' },
     { id: 'exp-ratio-not-root', label: 'Used the change over two or more steps as the change for one step', skill: 'exp-write-points', errorType: 'conceptual',
-      question: 'In {n}, how many steps of x are between the two points? What do you multiply by for each step?',
-      nudge: 'In {n}, the points are more than one step apart. Find the number that, used once for each step, gives the whole change.' },
+      question: 'How many steps of x are between the points in {n}? What do you multiply by for each step?',
+      nudge: 'In {n}, the points are more than one step apart. Find the number that, used once per step, gives the whole change.' },
     { id: 'exp-start-not-at-zero', label: 'Used a starting value that is not at x = 0', skill: 'exp-write-points', errorType: 'conceptual',
       question: 'What is y when x = 0? Is that the number in front in {n}?',
-      nudge: 'In {n}, the number in front is the value at x = 0. Work back from the first point to x = 0.' },
+      nudge: 'In {n}, the front number is the value at x = 0. Work back from the first point to x = 0.' },
     { id: 'shift-axis-swap', label: 'Mixed up a change left and right with a change up and down', skill: 'func-transform-horizontal', errorType: 'conceptual',
-      question: 'In {n}, is the change inside f( ) with the x, or outside it?',
-      nudge: 'In {n}, a change inside f( ) moves or stretches the graph left and right. A change outside moves or stretches it up and down.' },
+      question: 'In {n}, is the change inside f( ), or outside?',
+      nudge: 'In {n}, inside f( ) the graph changes left and right. Outside, it changes up and down.' },
     { id: 'association-strength', label: 'Mixed up how strong the association is', skill: 'stat-scatter-association', errorType: 'conceptual',
       question: 'How close do the points come to a straight line?',
       nudge: 'In {n}, points close to a line show a strong association. Points spread far from a line show a weak one.' },
@@ -584,30 +584,30 @@
     // option; each option that is not the key carries the slip it stands for (the engine's tag is that id)
     { id: 'input-output-swap', label: 'Mixed up the input (x) and the output (y or f(x))', skill: 'func-domain-range', errorType: 'conceptual',
       question: 'Which values go in, and which values come out?',
-      nudge: 'In {n}, check which values go in and which come out. The input is the value you put in, and the output is the value you get back.' },
+      nudge: 'In {n}, check which values go in and which come out. The input goes in, and the output comes back out.' },
     { id: 'non-viable-answer', label: 'Gave an answer that can’t happen in the story', skill: 'func-domain-context', errorType: 'conceptual',
       question: 'Could that value really happen in the story?',
       nudge: 'In {n}, think about what the numbers stand for. A time can’t be negative, and you can’t buy half a ticket.' },
     { id: 'intercept-axis-swap', label: 'Mixed up the x-intercept and the y-intercept', skill: 'func-intercepts-sign', errorType: 'conceptual',
       question: 'At an x-intercept, what is the y-value? At the y-intercept, what is the x-value?',
-      nudge: 'In {n}, check which axis the point is on. At the y-intercept x is 0, and at an x-intercept the output is 0.' },
+      nudge: 'In {n}, check which axis the point is on. At the y-intercept x is 0; at an x-intercept y is 0.' },
     { id: 'mixed-measures', label: 'Compared a center of one group with a different kind of measure for the other', skill: 'stat-compare-distributions', errorType: 'conceptual',
-      question: 'Which numbers tell the middle of each group, and which tell the spread?',
-      nudge: 'In {n}, compare a center with a center and a spread with a spread. Look again at which numbers go together.' },
+      question: 'Which numbers tell the middle, and which tell the spread?',
+      nudge: 'In {n}, compare center with center, and spread with spread. Look again at which numbers go together.' },
     { id: 'center-only', label: 'Compared only the centers and left out the spread', skill: 'stat-compare-distributions', errorType: 'conceptual',
       question: 'What does the question ask you to compare besides the middle?',
-      nudge: 'In {n}, check if it says something about both the middle and the spread. One of them is not enough here.' },
+      nudge: 'In {n}, does it talk about the middle and the spread? One of them is not enough here.' },
     { id: 'correlation-as-cause', label: 'Said one thing causes the other just because they are linked', skill: 'stat-correlation-causation', errorType: 'conceptual',
       question: 'Could something else make both of these go up together?',
-      nudge: 'In {n}, think about what else could make both things change together. Then read each choice again.' },
+      nudge: 'In {n}, think what else could make both change together. Then read each choice again.' },
     { id: 'early-values-only', label: 'Decided which grows faster from only the first few values', skill: 'exp-compare-growth', errorType: 'conceptual',
-      question: 'What happens to each one if you keep going past the first few values?',
+      question: 'What happens to each one past the first few values?',
       nudge: 'In {n}, look at bigger inputs too. Which one is ahead when the inputs get large?' },
     // graphs (extension 6, Part 4): a point with x and y swapped, a boundary line of the other kind, the other side
     // shaded, the two intercepts mixed up, an interval written with y-values, inputs and outputs mixed up, and a compare
     // answer that follows another feature
     { id: 'coordinates-swapped', label: 'Swapped x and y in a point', skill: 'found-plot-points', errorType: 'graphing',
-      question: 'In a point (x, y), which number tells how far to go left or right, and which tells how far up or down?',
+      question: 'In a point (x, y), which number moves you left or right? Which moves you up or down?',
       nudge: 'In {n}, check the order in the point. The x-value comes first, then the y-value.' },
     { id: 'boundary-dashed-solid', label: 'Used a dashed line for ≤ or ≥, or a solid line for < or >', skill: 'sys-ineq-graph', errorType: 'graphing',
       question: 'Are the points on the boundary line solutions? Which sign tells you that?',
@@ -617,13 +617,13 @@
       nudge: 'In {n}, put a test point into the inequality. If it makes it true, shade the side with that point.' },
     { id: 'interval-uses-y', label: 'Wrote an interval with y-values instead of x-values', skill: 'func-increase-decrease', errorType: 'conceptual',
       question: 'Where a graph goes up or down is a set of x-values. Which x-value is at the turn?',
-      nudge: 'In {n}, use the x-value of the turning point, not its y-value.' },
+      nudge: 'In {n}, use the turning point’s x-value, not its y-value.' },
     { id: 'compare-wrong-feature', label: 'Compared a different feature than the one asked about', skill: 'func-compare', errorType: 'conceptual',
       question: 'Which feature does the question ask you to compare?',
       nudge: 'Find that one feature for each function, side by side. Then compare just those two numbers.' },
     { id: 'other', label: 'Other or unclear', errorType: 'computational',
       question: 'Compare {n} with {p}. What changed, and was that change allowed?',
-      nudge: 'Redo the step from {p} to {n} slowly, doing the same thing to both sides. Which part comes out different?' }
+      nudge: 'Redo the step from {p} to {n} slowly. Which part comes out different?' }
   ];
 
   // Engine tags -> catalog ids (first match wins, in tag order: the engine puts a rule it rebuilt the line with,
@@ -775,6 +775,25 @@
   // The one skill a mistake type belongs to (its home: the skill to mark "working on it" and to warm up on). Every
   // catalog entry has one; scripts/check-skills.js checks the skill exists and lists the mistake.
   function skillOfMistake(id) { var m = mistakeById(id); return m && m.skill ? m.skill : null; }
+
+  // K12 (Simplify review): hint 2 on a letter Simplify problem is the try-value sentence and ONE sentence of the nudge,
+  // its action. That sentence must make sense alone: never one that leans on the sentence it follows ("Or …", "Then
+  // …", "Count them all …", "Calcula otra vez su signo …"). nudgeLeans(s) says whether a sentence leans;
+  // nudgeAction(text) gives the nudge's last sentence that does not lean (its action), else its first sentence.
+  var LEAN_START = /^[¿¡"“(\s]*(?:or|then|so|also|not|it|its|they|them|this|that|these|those|which ones|which part|is it|if it|if both|does it|did you undo it|does the other|was every one|was each one|outside|o|luego|después|así|por eso|no al revés|tienen|debe|si la|si ambos|cuáles lo|lo|también|el otro|afuera|uno solo|se dividió cada uno|se multiplicó cada uno|se suma)(?=[\s,;:.?!]|$)/i;
+  var LEAN_ANY = /(?:^|[\s,;:])(?:that part|them|out its|esa parte|cuéntalas|otra vez su)(?=[\s,;:.?!]|$)/i;
+  function nudgeSentences(text) {
+    var t0 = String(text || ''), re = /[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"({0-9])/g, m, at = 0, out = [];
+    while ((m = re.exec(t0))) { out.push(t0.slice(at, m.index + 1)); at = m.index + m[0].length; }
+    out.push(t0.slice(at));
+    return out.filter(function (x) { return /\S/.test(x); });
+  }
+  function nudgeLeans(sentence) { var s = String(sentence || ''); return LEAN_START.test(s) || LEAN_ANY.test(s); }
+  function nudgeAction(text) {
+    var ss = nudgeSentences(text);
+    for (var i = ss.length - 1; i >= 0; i--) if (!nudgeLeans(ss[i])) return ss[i];
+    return ss[0] || '';
+  }
 
   // ---- Skills for a typed problem (Step 10) ----
   // skillsFor(text, StepCheck, opts) reads the problem's shape and gives skill ids from data/skills.json, main skill
@@ -1077,5 +1096,5 @@
   }
 
   return { topics: topics, problems: problems, base: base, pool: (pool && pool.problems) || [], mistakes: mistakes, tagToMistake: tagToMistake, mistakeById: mistakeById, pickMistake: pickMistake,
-    skillOfMistake: skillOfMistake, skillsFor: skillsFor, typedSkillIds: typedSkillIds };
+    skillOfMistake: skillOfMistake, skillsFor: skillsFor, typedSkillIds: typedSkillIds, nudgeAction: nudgeAction, nudgeLeans: nudgeLeans };
 }));

@@ -886,27 +886,28 @@
     return hasSqrt && isSimplifiedRadical(n);
   }
 
-  function monoDeg(n, v) {
-    if (n.isParenthesisNode) return monoDeg(n.content, v);
+  // strict (K04): the letter to the power 0 or 1 (2x^0, 3x^1) is not written as simply as it can be
+  function monoDeg(n, v, strict) {
+    if (n.isParenthesisNode) return monoDeg(n.content, v, strict);
     if (n.isConstantNode) return { deg: 0, consts: 1 };
     if (n.isSymbolNode) return n.name === v ? { deg: 1, consts: 0 } : (CONSTANTS[n.name] ? { deg: 0, consts: 1 } : null);
     if (n.isOperatorNode) {
-      if (n.fn === 'unaryMinus' || n.fn === 'unaryPlus') return monoDeg(n.args[0], v);
+      if (n.fn === 'unaryMinus' || n.fn === 'unaryPlus') return monoDeg(n.args[0], v, strict);
       if (n.fn === 'pow') {
         var base = strip(n.args[0]), e = intOf(n.args[1]);
         if (e == null || e < 0) return null;
-        if (base.isSymbolNode && base.name === v) return { deg: e, consts: 0 };
+        if (base.isSymbolNode && base.name === v) return strict && (e === 0 || e === 1) ? null : { deg: e, consts: 0 };
         return null;
       }
       if (n.fn === 'multiply') {
-        var a = monoDeg(n.args[0], v), b = monoDeg(n.args[1], v);
+        var a = monoDeg(n.args[0], v, strict), b = monoDeg(n.args[1], v, strict);
         if (!a || !b) return null;
         if (a.consts + b.consts > 1) return null;
         if (a.deg > 0 && b.deg > 0) return null;
         return { deg: a.deg + b.deg, consts: a.consts + b.consts };
       }
       if (n.fn === 'divide') {
-        var num = monoDeg(n.args[0], v), den = monoDeg(n.args[1], v);
+        var num = monoDeg(n.args[0], v, strict), den = monoDeg(n.args[1], v, strict);
         if (!num || !den || den.deg > 0) return null;
         return { deg: num.deg, consts: 1 };
       }
@@ -921,10 +922,10 @@
     return out;
   }
 
-  function isSimplified(node, v) {
+  function isSimplified(node, v, strict) {
     var terms = flattenTerms(strip(node), []), seen = {};
     for (var i = 0; i < terms.length; i++) {
-      var m = monoDeg(terms[i], v);
+      var m = monoDeg(terms[i], v, strict);
       if (!m || seen[m.deg]) return false;
       seen[m.deg] = true;
     }
@@ -1397,6 +1398,9 @@
     'err-chain': 'This chain mixes directions (like 1 < x > 3). Write it as two lines.',
     'err-mixed': 'This line mixes “and” with “or”. Split it into separate lines.',
     'err-one-side': 'Write this line as a whole equation, with both sides.',
+    'err-one-line': 'Put {s} on its own line.',
+    'err-one-line-all': 'Put each step on its own line.',
+    'err-times': 'Did you mean {a}*{b}? Use * for times.',
     'why-run-on': 'Line {n} puts = between {a} and {b}, but they aren’t equal. Put each step on its own line.',
     'err-pm': 'I couldn’t read the ± in this line.',
     'err-empty-side': 'One side of this line is empty.',
@@ -1406,6 +1410,7 @@
     'fin-factor': 'Every step is correct so far. Keep going until it’s written as a product of factors.',
     'fin-factor-more': 'Every step is correct so far. Can one of the factors in parentheses be factored again?',
     'fin-simplify': 'Every step is correct so far. Can you simplify more, like multiplying out parentheses or combining like terms?',
+    'fin-power': 'Every step is correct so far. Can you write the power more simply?',
     'fin-number': 'Every step is correct so far. Work it down to one simple number.',
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
@@ -1602,13 +1607,42 @@
   // A run of three or more letters ("weeks", "because", "divide"), or a short unit, is a word, not two letters
   // multiplied: it gets err-word. Two letters that are no unit ("ab") keep err-symbol.
   var UNIT_WORDS = { cm: 1, mm: 1, km: 1, ft: 1, yd: 1, mi: 1, kg: 1, lb: 1, oz: 1, hr: 1, ml: 1 };
-  function isWordSymbol(sym) { return !!sym && (/^[a-z]{3,}$/.test(sym) || UNIT_WORDS[sym] === 1); }
+  // K04: two-letter words students write in a line ("x is 7", "x es 7", "x = 7 ok"). Read only on a line that is
+  // already unreadable, so a verdict never changes; "ab" and the like keep err-symbol.
+  var SHORT_WORDS = { is: 1, so: 1, to: 1, of: 1, ok: 1, no: 1, es: 1, si: 1, la: 1, en: 1, lo: 1 };
+  function isWordSymbol(sym) { return !!sym && (/^[a-z]{3,}$/.test(sym) || UNIT_WORDS[sym] === 1 || SHORT_WORDS[sym] === 1); }
+  // K04: two steps on one line ("5x+8=43 so 5x=35", "2x+6=14 2x=8"): two math pieces that each read, joined by a word
+  // (so, then, entonces, luego), an arrow or only a space. Returns the second piece, or null.
+  var CHAIN_JOIN = /\s+(?:so|then|entonces|luego)\s+|\s*(?:=>|→|⇒)\s*/;
+  function stepChain(L) {
+    var t = String(L && L.normalized || '').trim(), m = CHAIN_JOIN.exec(t), cut = [], i;
+    var reads = function (x) { var Q = parseLine(x); return !Q.error && Q.kind !== 'empty' && /[=<>≤≥]/.test(x); };
+    if (m) cut.push([t.slice(0, m.index), t.slice(m.index + m[0].length)]);
+    for (i = 1; i < t.length - 1; i++) if (t.charAt(i) === ' ') cut.push([t.slice(0, i), t.slice(i + 1)]);
+    for (i = 0; i < cut.length; i++) if (cut[i][0].trim() && cut[i][1].trim() && reads(cut[i][0]) && reads(cut[i][1])) return cut[i][1].trim();
+    return null;
+  }
   // P (optional): on a number-only problem with no letter of its own (P.numeric, not Evaluate) a letter is a unit
   // or a word ("0.73 m"), so it gets err-word and never names a letter the problem doesn't have.
   function errorInfo(L, P) {
+    // K04: a line that holds two steps says so (checked before the word list); the step named is the student's own
+    if (L.error === 'symbol' || L.error === 'syntax') {
+      var two = null;
+      try { two = stepChain(L); } catch (e0) { two = null; }
+      if (two) return two.length <= 20 ? { key: 'err-one-line', params: { s: two } } : { key: 'err-one-line-all', params: {} };
+    }
+    // K04: a lone operator and a number (÷5) on an equation or inequality: the line needs both sides
+    if (L.error === 'syntax' && P && P.kind === 'statement' && /^\s*[÷\/*×+]/.test(String(L.normalized || '')) && !/[=<>≤≥]/.test(String(L.normalized || ''))) {
+      return { key: 'err-one-side', params: {} };
+    }
     switch (L.error) {
       case 'symbol':
-        if (L.symbol && /^[a-z][0-9]+$/.test(L.symbol)) return { key: 'err-symbol-power', params: { s: L.symbol[0] + '^' + L.symbol.slice(1) } };
+        if (L.symbol && /^[a-z][0-9]+$/.test(L.symbol)) {
+          // K04: 3x4 on a problem with no power is 3 times 4 (x as a times sign); with a power, x^4 as before
+          var pw = P && /\^|²|³/.test(String(P.raw || '')), tm = !pw && L.symbol.charAt(0) === 'x' ? /(\d+)x(\d+)/.exec(String(L.normalized || '')) : null;
+          if (tm) return { key: 'err-times', params: { a: tm[1], b: tm[2] } };
+          return { key: 'err-symbol-power', params: { s: L.symbol[0] + '^' + L.symbol.slice(1) } };
+        }
         if (isWordSymbol(L.symbol)) return { key: 'err-word', params: {} };
         return { key: 'err-symbol', params: {} };
       case 'system-ineq': return { key: 'err-system-ineq', params: {} };
@@ -3901,7 +3935,11 @@
       }
       var x0 = 2;
       if (!isFinite(evalAt(pe, x0)) || !isFinite(evalAt(W, x0))) x0 = 3;
-      facts.substitution = { value: x0, previous: evalAt(pe, x0), line: evalAt(W, x0) };
+      // K03: no try-value fact when the line before has one value whatever the letter is (8y − 8y + 4, (2x + 2)/(x + 1)):
+      // that value is the problem's answer, so a hint built from it would give the answer away
+      var c2 = evalAt(pe, 2), c3 = evalAt(pe, 3), c5 = evalAt(pe, 5);
+      var constLine = isFinite(c2) && isFinite(c3) && isFinite(c5) && near(c2, c3, 1e-9) && near(c2, c5, 1e-9);
+      if (!constLine) facts.substitution = { value: x0, previous: evalAt(pe, x0), line: evalAt(W, x0) };
       return { tags: tags, facts: facts };
     }
     var ref = P.set, wset = W && W.kind === 'statement' ? describeSet(W, v) : null;
@@ -4132,8 +4170,9 @@
       }
       // a number-only problem ends with one simple number (−4, 5/6, 3√2), not 6/20 or 2 + 12
       if (P.numeric) return isSimpleNumber(last.node) ? { done: true } : withMsg({ done: false }, 'fin-number');
-      return isSimplified(last.node, v) ? { done: true } :
-        withMsg({ done: false }, 'fin-simplify');
+      // K04: c·x^0 and a·x^1 are not finished; when that is the only thing left, the message says so
+      if (isSimplified(last.node, v, true)) return { done: true };
+      return withMsg({ done: false }, isSimplified(last.node, v) ? 'fin-power' : 'fin-simplify');
     }
     // A quadratic with no real roots: a last line with a square root of a negative number (x = ±√(−4),
     // √(9 − 40) = √(−31)) is a step toward the answer, not the answer. Ask what the negative means.
@@ -4948,6 +4987,33 @@
     return null;
   }
 
+  // K03: the one value of an expression problem whose value does not depend on its letter, or null. Read only: P is
+  // never written (P.numeric decides verdicts). The same finite value at 2, 3 and 5 counts as one value.
+  function constantValue(P) {
+    if (!P || !P.expr || !P.expr.vars || !P.expr.vars.length) return null;
+    var a = evalAt(P.expr, 2), b = evalAt(P.expr, 3), c = evalAt(P.expr, 5);
+    if (!isFinite(a) || !isFinite(b) || !isFinite(c) || !near(a, b, 1e-9) || !near(a, c, 1e-9)) return null;
+    return Math.abs(a) < 1e-12 ? 0 : a;
+  }
+  // Level (a), every caller: the value right after a verb ("comes out to 2", "is 2", "da 2"). Level (b), AI text only:
+  // the value anywhere, the problem's own numbers too, except a line number ("line 2") and a digit joined to a letter,
+  // a power or a bracket ("4x⁴", "x^2", "(2", "2)").
+  var CONST_VERB = '\\b(?:comes? out to|is|equals?|gives?|da|sale|es|vale|queda)\\s+';
+  function constantLeak(t, value, anyText) {
+    var forms = numberForms(value), texts = answerSpellings(t, true, false), tail = '(?![0-9]|[./][0-9])', i, k;
+    for (k = 0; k < forms.length; k++) {
+      var e = escRe(forms[k]), verb = new RegExp(CONST_VERB + e + tail);
+      for (i = 0; i < texts.length; i++) if (verb.test(texts[i])) return forms[k];
+      if (!anyText) continue;
+      var alone = new RegExp('(?:^|[^0-9./a-z^(])' + e + '(?![0-9]|[./][0-9]|[a-z(^)²³⁴⁵⁶⁷⁸⁹])');
+      for (i = 0; i < texts.length; i++) {
+        var u = texts[i].replace(/\b(?:lines?|l[ií]neas?)\s+\d+/g, ' ');
+        if (alone.test(u)) return forms[k];
+      }
+    }
+    return null;
+  }
+
   // opts.model: the hidden equation of a word problem, which a hint must not give away either.
   function leakCheck(text, P, opts) {
     if (!text || !P || !P.ok) return null;
@@ -5020,6 +5086,12 @@
       // review fix 6-6: "11.0", "11,0", and a number word after a verb ("the answer is eleven", "da once")
       var nsf = numberSaid(t, ansForms, []);
       if (nsf) return { value: ans, form: nsf };
+    }
+    // K03: a Simplify problem whose value does not depend on its letter (8y − 8y + 4, (2x + 2)/(x + 1)) has one number
+    // for an answer. Every caller: that number right after a verb. AI text (opts.anyLetter): the number anywhere.
+    if (!P.numeric && P.kind === 'expr') {
+      var cv = constantValue(P);
+      if (cv != null) { var cfl = constantLeak(t, cv, !!(opts && opts.anyLetter)); if (cfl) return { value: cv, form: cfl }; }
     }
     var compact = t.replace(/\s+/g, ''), noStar = compact.replace(/\*/g, '');
     var fs = expressionAnswerForms(P);

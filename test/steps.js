@@ -192,6 +192,16 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   const P = S.analyzeProblem('The graph shows the line through (1, 3) and (4, 9). What is its slope?'), pl = ST.plan(P, null, {});
   ok(ST.hasExample && !ST.hasExample(pl) && ST.example(pl, P, 1) === null && ST.hasExample(ST.plan(S.analyzeProblem('Solve 2x + 3 = 11'), null, {})), 'review 2-16: hasExample says when level 4 has no example (a graph problem) and when it has one');
 }
+// Simplify review (K03 after review): a classify move (0x = −9, 12 = 3, 2 = 2) has no example yet, so What's next?
+// level 3 never promises one ("The next press shows an example.") that level 4 then cannot show
+{
+  const P = S.analyzeProblem('Solve 4(x + 3) - x = 3x + 3'), P2 = S.analyzeProblem('Solve 2(x + 1) = 2x + 2');
+  [[P, '0x = -9'], [P, '12 = 3'], [P2, '2 = 2']].forEach(([Q, from]) => {
+    const pl = ST.plan(Q, from, {});
+    ok(pl.ok && pl.move === 'classify' && !ST.hasExample(pl) && ST.example(pl, Q, 1) === null, `K03 review: no example promised for the classify move at ${from} (${pl.move} ${pl.desc || ''})`);
+  });
+  ok(ST.hasExample(ST.plan(P, '3x + 12 = 3x + 3', {})), 'K03 review: a move with an example still has one (3x + 12 = 3x + 3)');
+}
 // the Evaluate menu: substituting, then the arithmetic that follows
 {
   const P = S.analyzeProblem('Evaluate 3x + 2 for x = 4'), m = ST.menu(ST.plan(P, null, {}), 7, 4);
@@ -879,6 +889,45 @@ let shapeLeaks = 0;
       const v = (lang === 'es' ? T.es : T.en)[k];
       ok(typeof v === 'string' && v.length > 0 && v.length <= 42 && !/\d/.test(v), `4.4: ${lang}:${k} is short words with no number ("${v}")`);
     });
+  });
+}
+
+// K03 (Simplify review, proof track): a line whose every letter term has 0 in front is a line to decide ("classify",
+// desc zero-letter, the term's letter), never "undo multiplying or dividing" or the formula; hint 4's words built from
+// the frame stay at two sentences and pass the leak guard on every special-answer bank problem, English and Spanish.
+{
+  const zp = (prob, line) => ST.plan(S.analyzeProblem(prob), line, {});
+  [['Solve 4(x + 3) - x = 3x + 3', '0x = -9', 'x'], ['Solve 4(x + 3) - x = 3x + 3', '0x = 0', 'x'], ['Solve 4(x + 3) - x = 3x + 3', '0x > 5', 'x'],
+    ['Solve 4(x + 3) - x = 3x + 3', '0x >= -2', 'x'], ['Solve 4(x + 3) - x = 3x + 3', '0x^2 = 5', 'x'], ['Solve x^2 - 5x + 6 = 0', '0x^2 = 5', 'x'],
+    ['Solve x^2 - 5x + 6 = 0', '0x > 5', 'x'], ['Solve the system: x + y = 4, x + y = 10', '0y = 6', 'y'], ['Solve 4(x + 3) - x = 3x + 3', '0x + 5 = 9', 'x']].forEach(([prob, line, letter]) => {
+    const p = zp(prob, line);
+    ok(p && p.ok && p.move === 'classify' && p.desc === 'zero-letter' && p.letter === letter, `K03: ${line} on "${prob}" plans classify / zero-letter / ${letter}: ${p && p.move} ${p && p.desc} ${p && p.letter}`);
+  });
+  const two = zp('Solve 4(x + 3) - x = 3x + 3', '2x + 0x = 6');
+  ok(two && two.ok && two.move !== 'classify' && !two.desc, `K03: 2x + 0x = 6 is not a zero-letter line: ${two && two.move}`);
+  const fill = (tpl, prm) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => (prm[k] != null ? prm[k] : '{' + k + '}'));
+  const sentences = (s) => s.split(/(?<=[.?!])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/).filter(Boolean).length;
+  let zeroChecked = 0;
+  D.problems.filter((pr) => { const P = S.analyzeProblem(pr.text); return P.ok && P.kind === 'statement' && P.set && (P.set.none || P.set.all); }).forEach((pr) => {
+    const P = S.analyzeProblem(pr.text);
+    ['en', 'es'].forEach((lg) => {
+      const L = lg === 'es' ? T.es : T.en;
+      const desc = fill(L['move-desc-zero-letter'], { v: P.variable || 'x' });
+      const move = lg === 'es' ? 'Decide el tipo' : 'Decide the type';
+      const text = fill(L.guided, { from: lg === 'es' ? 'la línea 2' : 'line 2', move, desc });
+      zeroChecked++;
+      ok(sentences(text) <= 2, `K03: hint 4 with the zero-letter words is at most two sentences (${lg}): ${text}`);
+      ok(!S.leakCheck(text, P), `K03: hint 4 with the zero-letter words passes the leak guard on ${pr.id} (${lg}): ${text}`);
+    });
+  });
+  ok(zeroChecked >= 16, `K03: the zero-letter words checked on the special-answer bank problems (${zeroChecked})`);
+}
+
+// K04 (Simplify review, proof track): a letter to the power 0 or 1 left in the work plans an exponent rule
+{
+  [['Simplify (6x^2) ÷ (3x^2)', '2x^0'], ['Simplify 3x - x', '2x^1'], ['Simplify x^5 * x^0', 'x^5x^0'], ['Simplify (4x^3)(x^0)', '4x^3 * x^0']].forEach(([prob, line]) => {
+    const p = ST.plan(S.analyzeProblem(prob), line, {});
+    ok(p && p.ok && p.move === 'exponent-rule', `K04: ${line} on "${prob}" plans exponent-rule: ${p && (p.move || p.reason)}`);
   });
 }
 

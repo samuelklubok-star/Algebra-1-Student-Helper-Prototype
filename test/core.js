@@ -60,7 +60,7 @@ ok(C({ help: [{ kind: 'card', asked: false }], slips: [{ n: 2, same: true }] }) 
 ok(C({ slips: [{ n: 4, same: true }, { n: 2, same: true }] }) === 'cele-fixed-2{"a":2,"b":4}', 'two slips, smaller line first');
 ok(C({ slips: [{ n: 2, same: false }] }) === 'cele-fixed', 'a slip whose lines above moved: no number');
 ok(C({ slips: [{ n: 1, same: true }, { n: 2, same: true }, { n: 3, same: true }] }) === 'cele-fixed', 'three slips: no numbers');
-ok(C({ guess: true }) === 'none' && C({ answerOnly: true }) === 'cele-answer-core' && C({ sample: true }) === 'none' && C({ partial: true }) === 'none' && C({ lookedExample: true }) === 'cele-example',
+ok(C({ guess: true }) === 'none' && C({ answerOnly: true }) === 'cele-answer-only' && C({ sample: true }) === 'none' && C({ partial: true }) === 'none' && C({ lookedExample: true }) === 'cele-example',
   'a guess, an answer alone, the sample, a line done for the student, a warm-up answer seen');
 
 // ---- K21: the picker's lists (every skill with problems once among the regions; the word-problem list)
@@ -132,9 +132,11 @@ async function browser() {
   const measure = (page) => page.evaluate(() => {
     const Hh = innerHeight, Ww = innerWidth;
     const hidden = (el) => { for (let p = el; p; p = p.parentElement) { if (p.tagName === 'DETAILS' && p !== el && !p.open && !(el.closest('summary') && el.closest('summary').parentElement === p)) return true; const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') return true; } const r = el.getBoundingClientRect(); return !(r.width > 1 && r.height > 1); };
+    // "Skip to my work" (K22) is counted apart, as resolved K19 §9 says: an access support, never a task control or the page's words
+    const skip = Array.from(document.querySelectorAll('.skip-link')).map((el) => (el.textContent || '').trim());
     const ctrls = [], read = [], dotted = [], above = [], line0 = document.getElementById('line-0').getBoundingClientRect().top + scrollY;
     document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[tabindex]:not([tabindex="-1"])').forEach((el) => {
-      if (hidden(el)) return; const r = el.getBoundingClientRect(); if (r.bottom + scrollY <= line0 && !el.closest('.speak') && !el.classList.contains('gl-term')) above.push((el.innerText || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 30)); if (!(r.bottom > 0 && r.top < Hh && r.right > 0 && r.left < Ww)) return;
+      if (hidden(el) || el.classList.contains('skip-link')) return; const r = el.getBoundingClientRect(); if (r.bottom + scrollY <= line0 && !el.closest('.speak') && !el.classList.contains('gl-term')) above.push((el.innerText || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 30)); if (!(r.bottom > 0 && r.top < Hh && r.right > 0 && r.left < Ww)) return;
       const name = (el.innerText || el.getAttribute('aria-label') || el.placeholder || el.tagName).trim().slice(0, 30);
       // counted apart (resolved K19 §9): Read aloud and the dotted math words are access supports, never switchable
       if (el.closest('.speak')) read.push(name); else if (el.classList.contains('gl-term')) dotted.push(name); else ctrls.push(name);
@@ -143,11 +145,11 @@ async function browser() {
     let words = 0; const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
     while ((n = tw.nextNode())) {
       const tx = n.textContent.replace(/\s+/g, ' ').trim(), el = n.parentElement;
-      if (!tx || !el || el.closest('script,style') || hidden(el)) continue;
+      if (!tx || !el || el.closest('script,style,.skip-link') || hidden(el)) continue;
       const rg = document.createRange(); rg.selectNodeContents(n); const rs = Array.from(rg.getClientRects()).filter((b) => b.width > 0);
       if (rs.length && rs[0].top < top1 - 2) words += tx.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
     }
-    return { ctrls, read, dotted, words, above, inView: document.getElementById('btn-check').getBoundingClientRect().bottom <= Hh };
+    return { ctrls, read, dotted, words, above, skip, inView: document.getElementById('btn-check').getBoundingClientRect().bottom <= Hh };
   });
   const rows = [], BUD = JSON.parse(fs.readFileSync(path.join(__dirname, 'calm-budget.json'), 'utf8'));
   for (const sz of [{ w: 390, h: 844, touch: true }, { w: 1366, h: 768 }]) {
@@ -160,7 +162,8 @@ async function browser() {
         await o.page.evaluate(() => window.scrollTo(0, 0));
         await o.page.waitForTimeout(150);
         const m = await measure(o.page);
-        rows.push(sz.w + ' ' + lang + ' ' + kind + ': ' + m.ctrls.length + ' controls (+' + m.read.length + ' read aloud, +' + m.dotted.length + ' dotted), ' + m.words + ' words');
+        rows.push(sz.w + ' ' + lang + ' ' + kind + ': ' + m.ctrls.length + ' controls (+' + m.read.length + ' read aloud, +' + m.dotted.length + ' dotted, +' + m.skip.length + ' skip link), ' + m.words + ' words');
+        ok(m.skip.length === 1, 'the skip link is there, once, and counted apart (K22, resolved K19 §9) (' + sz.w + ', ' + lang + ', ' + kind + ')', m.skip);
         ok(m.ctrls.length <= BUD.controls, 'at most ' + BUD.controls + ' controls in the first window (' + sz.w + ' px, ' + lang + ', ' + kind + ')', m.ctrls);
         ok(m.read.length <= BUD.readAloud && m.dotted.length <= BUD.dotted, 'the supports counted apart stay in their caps (' + sz.w + ', ' + lang + ', ' + kind + ')', [m.read, m.dotted]);
         if (kind !== 'story') ok(m.words <= BUD.words, 'at most ' + BUD.words + ' words above line 1 (' + sz.w + ' px, ' + lang + ', ' + kind + ')', m.words);

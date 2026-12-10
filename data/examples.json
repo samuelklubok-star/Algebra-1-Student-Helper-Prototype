@@ -428,5 +428,19 @@
     "steps": [
       {"line": "6d + 15k + 40 > 200", "move": "write-equation", "why": "The $40 he has stands alone, and each job adds its pay: 6d + 15k + 40. \"More than $200\" leaves out 200 itself, so use >.", "whyEs": "Los $40 que tiene van solos, y cada trabajo suma su pago: 6d + 15k + 40. \"Más de $200\" deja fuera el 200, así que usa >."}]}
   ]
+ },
+ "extra": {
+  "lin-ineq-create": [
+   {"level": "typical", "problem": "Solve 40 + 5c ≥ 100",
+    "story": "A club has $40 and earns $5 for each car it washes. How many cars (c) must it wash to have at least $100?",
+    "storyEs": "Un club tiene $40 y gana $5 por cada carro que lava. ¿Cuántos carros (c) debe lavar para tener al menos $100?",
+    "steps": [
+     {"line": "5c ≥ 60", "move": "undo-add-sub", "why": "\"At least\" means ≥. Take 40 from both sides.", "whyEs": "\"Al menos\" quiere decir ≥. Resta 40 en los dos lados."},
+     {"line": "c ≥ 12", "move": "undo-mult-div", "why": "Divide both sides by 5: 12 cars or more.", "whyEs": "Divide los dos lados entre 5: 12 carros o más."}]}
+  ],
+  "found-one-step-equation": [
+   {"level": "typical", "problem": "Solve x/4 = 5", "steps": [
+    {"line": "x = 20", "move": "undo-mult-div", "why": "x was divided by 4. Multiply both sides by 4 to undo it.", "whyEs": "x se dividió entre 4. Multiplica los dos lados por 4 para deshacerlo."}]}
+  ]
  }
 }

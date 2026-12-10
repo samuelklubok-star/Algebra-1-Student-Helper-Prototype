@@ -311,7 +311,7 @@ ok(NO_CHOICE.filter((id) => anyBy[id]).length >= 2, 'two of the skills with no m
     if (it.template === 'w4-story-inequality') {
       const whole = String(Math.floor(Number(/([\d.]+)$/.exec(last)[1]))), v = last.charAt(0);
       [v + ' ≤ ' + whole, whole, v + ' = ' + whole].forEach((extra) => ok(cr(it, sol.concat([extra])).earned === of && cr(it, sol.concat([extra])).key === 'full', `${it.id}: the meaning for whole things (${extra}) after the answer keeps all ${of} credits (${says(it, sol.concat([extra]))})`));
-      ok(/^Tell your teacher /.test(it.tasks[2]) && /^Dile a tu maestro /.test(it.tasksEs[2]), `${it.id}: the last task says the explanation is for the teacher`);
+      ok(/^Tell your teacher /.test(it.tasks[2]) && /^Dile a tu maestra o maestro /.test(it.tasksEs[2]), `${it.id}: the last task says the explanation is for the teacher`);
     }
     // "find r and describe": the strength is needed, and nothing is left for the teacher
     if (it.template === 'w4-r-describe') {
