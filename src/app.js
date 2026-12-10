@@ -11963,7 +11963,7 @@
     if (!ft || $('mk-box') || !LK || !MAP) return;
     var box = h('div', { class: 'mk', id: 'mk-box' });
     var btn = h('button', { type: 'button', class: 'btn btn--ghost mk-open', id: 'mk-open', 'aria-expanded': 'false', 'aria-controls': 'mk-panel', onclick: function () {
-      MK.open = !MK.open; mkRender(); var f = MK.open ? $('mk-unit') : $('mk-open'); if (f) f.focus();
+      MK.open = !MK.open; mkRender(); var f = MK.open ? document.querySelector('#mk-unit .mk-pick') : $('mk-open'); if (f) f.focus();
     } }, t('mk-open'));
     btn.setAttribute('data-i18n', 'mk-open');
     box.appendChild(btn);
@@ -11980,15 +11980,24 @@
     clear(panel);
     if (!MK.open) return;
     panel.appendChild(h('p', { class: 'field-note', text: t('mk-intro') }));
-    var unitSel = h('select', { id: 'mk-unit', onchange: function () { MK.unit = unitSel.value; MK.skill = ''; MK.ticks = {}; MK.link = ''; mkRender(); var s = $('mk-skill'); if (s) s.focus(); } },
-      h('option', { value: '', text: t('mk-pick-region') }));
-    mkUnits().forEach(function (u) { unitSel.appendChild(h('option', { value: u, selected: MK.unit === u, text: branchName(u) })); });
-    panel.appendChild(h('p', { class: 'mk-row' }, h('label', { for: 'mk-unit', text: t('mk-region') }), ' ', unitSel));
+    // the regions, then the region's skills: buttons that say which one is picked (aria-pressed), as the picker does
+    var pickList = function (id, label, items, now, onPick) {
+      var ul = h('ul', { class: 'mk-list', id: id, 'aria-label': label });
+      items.forEach(function (it) {
+        ul.appendChild(h('li', null, h('button', { type: 'button', class: 'mk-pick', 'data-id': it.id, 'aria-pressed': it.id === now ? 'true' : 'false', onclick: function () { onPick(it.id); } },
+          it.id === now ? iconAs('check', 'mk-pick__icon') : null, h('span', { text: it.name }))));
+      });
+      return h('div', { class: 'mk-row mk-row--col' }, h('p', { class: 'mk-label', text: label }), ul);
+    };
+    panel.appendChild(pickList('mk-unit', t('mk-region'), mkUnits().map(function (u) { return { id: u, name: branchName(u) }; }), MK.unit, function (u) {
+      MK.unit = MK.unit === u ? '' : u; MK.skill = ''; MK.ticks = {}; MK.link = ''; mkRender();
+      var b = document.querySelector('#mk-skill .mk-pick') || document.querySelector('#mk-unit [data-id="' + u + '"]'); if (b) b.focus();
+    }));
     if (MK.unit) {
-      var skSel = h('select', { id: 'mk-skill', onchange: function () { MK.skill = skSel.value; MK.ticks = {}; MK.link = ''; mkRender(); var s = $('mk-skill'); if (s) s.focus(); } },
-        h('option', { value: '', text: t('mk-pick-skill') }));
-      mkSkills(MK.unit).forEach(function (s) { skSel.appendChild(h('option', { value: s.id, selected: MK.skill === s.id, text: skillName(s.id) })); });
-      panel.appendChild(h('p', { class: 'mk-row' }, h('label', { for: 'mk-skill', text: t('mk-skill') }), ' ', skSel));
+      panel.appendChild(pickList('mk-skill', t('mk-skill'), mkSkills(MK.unit).map(function (sk) { return { id: sk.id, name: skillName(sk.id) }; }), MK.skill, function (id) {
+        MK.skill = MK.skill === id ? '' : id; MK.ticks = {}; MK.link = ''; mkRender();
+        var b = document.querySelector('#mk-skill [data-id="' + id + '"]'); if (b) b.focus();
+      }));
     }
     var max = (LK && LK.LIMITS.pMax) || 8;
     if (MK.skill) {

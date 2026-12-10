@@ -1838,3 +1838,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* the skill's name after a middle dot; on a phone on its own line */
 .set-line__skill::before { content: ' · '; }
 @media (max-width: 40rem) { .set-line__skill { display: block; } .set-line__skill::before { content: none; } }
+.mk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.mk-pick { min-height: 2.75rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+.mk-pick[aria-pressed="true"] { border-width: 2px; border-color: var(--pen); font-weight: 600; }
+.mk-pick:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mk-pick__icon svg { width: 1em; height: 1em; vertical-align: -.15em; margin-right: .25em; }
+.mk-label { margin: 0; font-weight: 600; }

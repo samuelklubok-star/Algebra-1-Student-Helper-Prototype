@@ -206,16 +206,23 @@
     var P = state.pick;
     var sec = panel('maker-title', cls ? 'Make a link for class ' + cls : 'Make a link for your class',
       'Pick a topic and a skill; students who open the link start on its first problem.' + (cls ? '' : ' This page shows no answers.'));
-    var unitSel = h('select', { id: 't-unit', onchange: function () { P.unit = unitSel.value; P.skill = ''; P.ticks = {}; render(); focus('t-skill'); } },
-      h('option', { value: '', text: 'Pick a topic' }));
-    TD.units.forEach(function (u) { unitSel.appendChild(h('option', { value: u[0], selected: P.unit === u[0], text: u[1] })); });
-    sec.appendChild(h('p', { class: 'mk-row' }, h('label', { for: 't-unit', text: 'Topic' }), ' ', unitSel));
+    // the regions, then the region's skills: buttons that say which one is picked (aria-pressed), as the student picker does
+    var pickList = function (id, label, items, now, onPick) {
+      var ul = h('ul', { class: 'mk-list', id: id, 'aria-label': label });
+      items.forEach(function (it) {
+        ul.appendChild(h('li', null, h('button', { type: 'button', class: 'mk-pick', id: id + '-' + it.id, 'aria-pressed': it.id === now ? 'true' : 'false', onclick: function () { onPick(it.id); } },
+          it.id === now ? '✓ ' : '', it.name)));
+      });
+      return h('div', { class: 'mk-row mk-row--col' }, h('p', { class: 'mk-label', text: label }), ul);
+    };
+    sec.appendChild(pickList('t-unit', 'Topic', TD.units.map(function (u) { return { id: u[0], name: u[1] }; }), P.unit, function (u) {
+      P.unit = P.unit === u ? '' : u; P.skill = ''; P.ticks = {}; render(); focus('t-unit-' + u);
+    }));
     if (P.unit) {
       var unit = TD.units.filter(function (u) { return u[0] === P.unit; })[0];
-      var skSel = h('select', { id: 't-skill', onchange: function () { P.skill = skSel.value; P.ticks = {}; render(); focus('t-skill'); } },
-        h('option', { value: '', text: 'Pick a skill' }));
-      unit[2].filter(function (id) { return skillList(id).length; }).forEach(function (id) { skSel.appendChild(h('option', { value: id, selected: P.skill === id, text: TD.skills[id] })); });
-      sec.appendChild(h('p', { class: 'mk-row' }, h('label', { for: 't-skill', text: 'Skill' }), ' ', skSel));
+      sec.appendChild(pickList('t-skill', 'Skill', unit[2].filter(function (id) { return skillList(id).length; }).map(function (id) { return { id: id, name: TD.skills[id] }; }), P.skill, function (id) {
+        P.skill = P.skill === id ? '' : id; P.ticks = {}; render(); focus('t-skill-' + id);
+      }));
     }
     if (!P.skill) return sec;
     var picked = pickedIds().length;
