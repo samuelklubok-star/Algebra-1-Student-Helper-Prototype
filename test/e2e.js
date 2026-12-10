@@ -8128,7 +8128,7 @@ async function fixes2026Words(browser) {
       await page.waitForSelector('#feedback-body .verdict');
       coach = await text(page, '#feedback-body');
     }
-    const teach = lang === 'en' ? 'Your teacher can go over this one with you, so it’s a good time to ask.' : 'Tu maestro puede repasar esta contigo, así que es un buen momento para preguntar.';
+    const teach = lang === 'en' ? 'Your teacher can go over this one with you, so it’s a good time to ask.' : 'Tu maestra o maestro puede repasar esta contigo, así que es un buen momento para preguntar.';
     await page.click('#view-tab-tree');
     await treeShow(page, SKID);
     await treeOpen(page, SKID);
@@ -16786,7 +16786,7 @@ let browser;
     ok('class: a typed code joins (lower case and a dash are fine) and goes into the address', s2.url().includes('class=' + code));
     await s2.click('#lang-toggle');
     const esBar = await text(s2, '#class-bar');
-    ok('class: the class bar in Spanish', esBar.includes('Clase ' + code + '.') && esBar.includes('Tu maestro ve los totales de toda la clase') && (await text(s2, '#class-leave')) === 'Salir de la clase', esBar);
+    ok('class: the class bar in Spanish', esBar.includes('Clase ' + code + '.') && esBar.includes('Tu maestra o maestro ve los totales de toda la clase') && (await text(s2, '#class-leave')) === 'Salir de la clase', esBar);
     errors.push(...S2.errors);
     await S2.ctx.close();
 
