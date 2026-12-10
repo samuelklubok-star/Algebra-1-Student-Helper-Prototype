@@ -1753,7 +1753,7 @@
         noteHelp('next-' + 1, true);
       }
     }
-    if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts() });
+    if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts(), words: tplWords });
     // level 4 with its worked example on screen is help, like the hint ladder's example (the owner's decision, December
     // 2026 feel review, item 3: progress.done.help in src/tree-config.js); the kind note "No example yet" is not
     if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level + (N.level === 4 && !N.example ? '-none' : ''), true);
@@ -1922,15 +1922,27 @@
     if (given.length && order[0] !== given[0] && EXM.showsMove) {
       var home = given[0], hm = (window.StepCheckSkillMap || []).filter(function (x) { return x.id === home; })[0];
       var pk0 = hm && hm.moves && hm.moves.length ? EXM.pick([order[0]], P, { exclude: exampleExclude(order[0]), leak: leakOpts(), level: level || 'typical', lang: lang,
-        shows: { moves: hm.moves, negative: /negative/.test(home) }, seen: exSeenList() }) : null;
+        shows: { moves: hm.moves, negative: /negative/.test(home) }, seen: exSeenList(), shape: problemShape(P) }) : null;
       if (pk0) return pk0;
       order = given;
     }
     for (var i = 0; i < order.length; i++) {
-      var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang, seen: exSeenList() });
+      var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: level || 'typical', lang: lang, seen: exSeenList(), shape: problemShape(P) });
       if (pk) return pk;
     }
     return null;
+  }
+  // K07: the shape of the problem from the words the student sees: a story's text in both languages, else the problem
+  // as shown (never a story's hidden target, its solution or its answer). null: no shape to prefer.
+  function problemShape(P) {
+    if (!EXM || !EXM.shapeOf) return null;
+    var wp = wordProblem(), texts = [];
+    if (wp) {
+      texts.push(wp.story || '');
+      var es = T.es && T.es.problems && T.es.problems[wp.id];
+      texts.push(es ? es[1] : wp.storyEs || '');
+    } else if (P && P.ok) texts.push(P.raw || '');
+    return EXM.shapeOf(texts.join(' \n '));
   }
   // a catch-all slip's example: the first skill with one that fits; for a sign slip, an example with a negative in it
   // when one of the skill's levels has one, else the usual one
@@ -1987,13 +1999,10 @@
     if (X && X.key === key) { liveQuiet(renderFeedback); pmLand('[data-fk="exm-top"]'); return; }
     var pk = exampleFor(exampleSkills()), tpl = null;
     if (!pk && NX) {
-      // the template example of the next move (section 2's level 4), with other numbers
+      // the template example of the next move (section 2's level 4), with other numbers: the same choice as rung 3 (K07)
       try {
         var r = S.check(text, linesToCheck(), checkOpts());
-        if (r.ok && r.state !== 'complete') {
-          var fromRaw = r.lastOkIndex >= 0 ? r.lines[r.lastOkIndex].raw : null, pl = NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
-          if (pl.ok) tpl = NX.example(pl, r.problem, 'exm:' + (state.session.checks || 0) + '|' + text, { leak: leakOpts() });
-        }
+        if (r.ok && r.state !== 'complete') tpl = templateExample(r, r.lastOkIndex, 'exm:' + (state.session.checks || 0) + '|' + text, linesToCheck());
       } catch (e) { tpl = null; }
     }
     helpTakeOver('example');
@@ -2222,12 +2231,58 @@
       var ex3 = pk.items[pk.at];   // logged for the tutor view where the hint lands (requestHint), never here (a language switch calls this again)
       return { level: 3, kind: 'example', source: 'built-in', text: '', example: { problem: ex3.problem, steps: EXM.lines(ex3), rich: ex3, skill: pk.skill } };
     }
-    return {
-      level: 3, kind: 'example', source: 'built-in',
-      text: line.model && wordProblem() ?
-        t('ex-word', { n: lineLabel(r.firstWrong) }) :
-        t('ex-notes', { n: lineLabel(r.firstWrong) })
-    };
+    // a story line with its model: the story words, as before (a hint with words: it logs hint-3)
+    if (line.model && wordProblem()) return { level: 3, kind: 'example', source: 'built-in', text: t('ex-word', { n: lineLabel(r.firstWrong) }) };
+    // K07: else the move's template example when it is of the student's family (never on a story at rung 3), else the
+    // plain words that no example fits (not help: hint-3-none)
+    var tpl3 = wordProblem() ? null : templateExample(r, line.prevIndex, 'hint3:' + r.firstWrong + '|' + r.problem.raw);
+    if (tpl3) return { level: 3, kind: 'example', source: 'built-in', text: '', example: { problem: tpl3.problem, steps: tpl3.steps, rich: tpl3, skill: null } };
+    return { level: 3, kind: 'example', source: 'built-in', none: true, text: t('ex-none', { n: lineLabel(r.firstWrong) }) };
+  }
+  // K07: the move's template example (src/steps.js) for "See an example" and rung 3, planned from the line at fromIdx
+  // (-1: the problem). Not on a line that has no letter, whose every letter term has 0 in front, or whose letter terms
+  // are the same on both sides (read from what the student wrote); and on a problem that is not a story, only an example
+  // of the student's family (the engine's kind, a power or not, an inequality sign or not, read from the problem as
+  // shown). A story ("See an example" only) keeps the template with no family check, as before. null when none fits.
+  function templateExample(r, fromIdx, seed, lines) {
+    if (!NX || !r || !r.ok) return null;
+    var story = !!wordProblem(), P = r.problem, fromRaw = fromIdx >= 0 ? r.lines[fromIdx].raw : null, pl = null, tpl = null;
+    if (!story && !templateLineOk(P, fromRaw == null ? (P.body || P.raw) : fromRaw)) return null;
+    try { pl = NX.plan(P, fromRaw, lines ? { word: story, lines: lines } : { word: story }); } catch (e) { pl = null; }
+    if (!pl || !pl.ok) return null;
+    try { tpl = NX.example(pl, P, seed, { leak: leakOpts(), words: tplWords }); } catch (e2) { tpl = null; }
+    if (!tpl) return null;
+    if (!story && !sameFamily(P, tpl.problem)) return null;
+    return tpl;
+  }
+  // the template's own sentences in both languages, for the leak guard in src/steps.js (K07 part 4)
+  function tplWords(key, params) {
+    var out = [];
+    ['en', 'es'].forEach(function (lg) { var tpl = T[lg] && T[lg][key]; if (tpl != null) out.push(String(tpl).replace(/\{(\w+)\}/g, function (m, k) { return params && params[k] != null ? String(params[k]) : m; })); });
+    return out;
+  }
+  function templateLineOk(P, text) {
+    if (P.kind !== 'statement' && P.kind !== 'system') return true;
+    var norm = S.normalize(String(text || ''));
+    if (!/[a-z]/.test(norm.replace(/sqrt|\band\b|\bor\b/g, ''))) return false;
+    var T2 = null;
+    try { T2 = S.terms(norm); } catch (e) { T2 = null; }
+    if (!T2 || !T2.ok) return true;
+    var letters = T2.sides.map(function (sd) { return sd.terms.filter(function (u) { return !!u.variable; }); });
+    var all = letters[0].concat(letters[1] || []);
+    if (all.length && all.every(function (u) { return u.coef && u.coef.n === 0; })) return false;   // 0x = −9 (K03's zero-letter read)
+    if (T2.sides.length === 2 && letters[0].length && letters[1].length) {
+      var key = function (ts) { return ts.map(function (u) { return u.variable + '^' + u.power + '*' + u.coef.n + '/' + u.coef.d; }).sort().join('|'); };
+      if (key(letters[0]) === key(letters[1])) return false;   // 4x + 8 = 4x + 8: the letters cancel
+    }
+    return true;
+  }
+  function sameFamily(P, text) {
+    var Q = null;
+    try { Q = S.analyzeProblem(text); } catch (e) { Q = null; }
+    if (!Q || !Q.ok) return false;
+    var pow = function (s) { return /\^|²|³/.test(String(s || '')); }, ineq = function (s) { return /[<>≤≥]/.test(String(s || '')); };
+    return Q.kind === P.kind && pow(Q.raw) === pow(P.raw) && ineq(Q.raw) === ineq(P.raw);
   }
 
   // The bank's own stored solution for the problem on the sheet (none for a typed or path problem), only when the
@@ -2427,7 +2482,10 @@
       // the tutor view's worked examples: counted once, when the example lands (setLang redraws it with builtInHint)
       if (item.kind === 'example' && item.source === 'built-in' && item.example && item.example.skill) exampleLog(item.example.skill);
       if (item.kind === 'example' && item.example && item.example.rich) exSeenNote(item.example.rich);   // the next example asked for is another one
-      noteHelp('hint-' + level, !!(opts && opts.asked));
+      // K07: rung 3 with no example that fits says so in words; that is not help (like example-none)
+      noteHelp(item.none ? 'hint-3-none' : 'hint-' + level, !!(opts && opts.asked));
+      // K07: when hint 2 lands, rung 3 is worked out once, so the button never promises an example that is not there
+      if (level === 2 && H.items.length) { var r3 = null; try { r3 = builtInHint(3); } catch (e3) { r3 = null; } H.r3none = !!(r3 && r3.none); }
       if (opts && opts.asked) hoHintLanded();   // the rapid-hints interval starts when the hint is on screen (Part 2, item 1)
       // the highest hint the student asked for (not hint 1 opening by itself on a check): the practice path's moves
       if (opts && opts.asked && state.attempt && state.attempt.key === H.key) state.attempt.hintTop = Math.max(state.attempt.hintTop || 0, level);
@@ -2903,7 +2961,7 @@
     if (!H.loading && H.level === 0) msWarmButton(actions);   // a stuck skill (item 4a): the warm-up offered first
     if (!H.loading && H.level === 0) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-pm-hint', 'data-fk': 'pm-hint', onclick: pmAskHint }, t('pm-hint')));
     if (!H.loading && H.level === 1) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'still-stuck', onclick: function () { requestHint(2, { asked: true }); } }, t('still-stuck')));
-    if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, t('show-example')));
+    if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, H.r3none && !AI.usable() ? t('still-stuck') : t('show-example')));
     // levels 4 and 5 are built in only (noAI): the guided step after the example, and the bank problem's full solution
     // after that, only when the engine finishes the stored solution (a typed or path problem has none)
     if (!H.loading && H.level === 3) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'guide-step', onclick: function () { requestHint(4, { asked: true, noAI: true }); } }, t('guide-step')));
@@ -11097,7 +11155,7 @@
   }
   // The tutor view (English only, on the student's device during a session): the help this skill needed, and the
   // tutor's unlock for this visit
-  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-4': 'the guided step', 'hint-5': 'the full solution', example: 'an example (See an example)', 'next-4': 'an example (What\'s next? level 4)',
+  var HELP_NAMES = { 'hint-1': 'hint 1', 'hint-2': 'hint 2', 'hint-3': 'the example', 'hint-3-none': 'no example fitted', 'hint-4': 'the guided step', 'hint-5': 'the full solution', example: 'an example (See an example)', 'next-4': 'an example (What\'s next? level 4)',
     card: 'a picture card', 'card-demo': 'the flip', explore: 'the pictures',
     'pictures-wrote': 'lines the pictures wrote', sample: 'sample work', worked: 'a worked problem', partial: 'a half-done problem', 'warm-up': 'a warm-up' };
   // the tutor view's log of the mistakes this visit (section 1e): type, home skill, tries, whether the warm-up ran

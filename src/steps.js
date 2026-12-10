@@ -648,6 +648,19 @@
       var said = (pl.kind === 'expwrite' || pl.ew) && ex.point && ex.point.params && ex.point.params.q != null ? ['r = ' + ex.point.params.q] : [];
       try { leaks = P && P.ok && [ex.problem].concat(ex.steps, said).some(function (w) { return !!S.leakCheck(w, P, opts && opts.leak); }); } catch (e2) { leaks = false; }
       if (leaks) continue;
+      // K07: the template's own sentences (the point and the story) through the guard too, in every language the page
+      // gives (opts.words(key, params) -> the filled sentences); a refused one tries the next candidate
+      if (opts && opts.words && P && P.ok) {
+        var wl = [];
+        try {
+          if (ex.point && ex.point.key) wl = wl.concat(opts.words(ex.point.key, ex.point.params) || []);
+          if (ex.story && typeof ex.story === 'object' && ex.story.key) wl = wl.concat(opts.words(ex.story.key, ex.story.params) || []);
+          else if (typeof ex.story === 'string') wl.push(ex.story);
+        } catch (e5) { wl = []; }
+        var wleak = false;
+        try { wleak = wl.some(function (w) { return !!S.leakCheck(w, P, opts.leak); }); } catch (e6) { wleak = false; }
+        if (wleak) continue;
+      }
       return { problem: ex.problem, story: ex.story || null, steps: ex.steps, point: ex.point, move: pl.move };
     }
     return null;
