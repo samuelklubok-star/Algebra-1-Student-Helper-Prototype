@@ -636,7 +636,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - You multiply or divide both sides by a negative. What happens to the inequality symbol?
   - Pick a number that makes {p} true. Does it make {n} true too?
   - undefined
-  - Multiplicas o divides los dos lados por un negativo. ¿Qué pasa con el símbolo de desigualdad?
+  - Multiplicas o divides los dos lados por un número negativo. ¿Qué pasa con el símbolo de desigualdad?
   - Elige un número que funcione en {p}. ¿También funciona en {n}?
 - `inequality-words` (Mixed up “at least” and “at most”):
   - Can “at least” mean more, less, or the same amount?
@@ -655,7 +655,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - In {n}, check which axis the point is on. At the y-intercept x is 0; at an x-intercept y is 0.
   - undefined
   - En un intercepto con el eje x, ¿cuánto vale y? En el intercepto con el eje y, ¿cuánto vale x?
-  - En {n}, en el eje y, x vale 0. En el eje x, y vale 0.
+  - En {n}, en el intercepto en y, x vale 0. En el intercepto en x, y vale 0.
 - `interval-uses-y` (Wrote an interval with y-values instead of x-values):
   - Where a graph goes up or down is a set of x-values. Which x-value is at the turn?
   - In {n}, use the turning point’s x-value, not its y-value.

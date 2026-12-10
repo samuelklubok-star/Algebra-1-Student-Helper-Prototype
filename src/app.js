@@ -2215,8 +2215,8 @@
       // answer. So the try-a-value sentence is only for a problem with a letter, and only when the leak guard passes it.
       if (r.problem.kind === 'expr' && !r.problem.numeric && r.problem.variable && f && isFinite(f.previous) && isFinite(f.line)) {
         var tv = t('try-value', { v: r.problem.variable, x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) });
-        // K12: a hint is at most two sentences, so the try-value sentence goes with a one-sentence nudge only
-        if (!S.leakCheck(tv, r.problem, leakOpts()) && sentenceCount(nudge2) <= 1) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + nudge2 };
+        // K12: a hint is at most two sentences, so the try-value sentence goes with the nudge's last sentence, its action
+        if (!S.leakCheck(tv, r.problem, leakOpts())) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + lastSentence(nudge2) };
       }
       return { level: 2, kind: 'nudge', source: 'built-in', text: nudge2 };
     }
@@ -2259,6 +2259,11 @@
   // K12: how many sentences a hint text has (a period, question or exclamation mark followed by a space and a capital, a
   // digit or an opening sign)
   function sentenceCount(text) { return String(text || '').split(/[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"(0-9])/).filter(function (x) { return /\S/.test(x); }).length; }
+  function lastSentence(text) {
+    var t0 = String(text || ''), re = /[.?!]\s+(?=[A-ZÁÉÍÓÚÑ¿¡“"(0-9])/g, m, at = 0;
+    while ((m = re.exec(t0))) at = m.index + m[0].length;
+    return t0.slice(at);
+  }
   // K07: the move's template example (src/steps.js) for "See an example" and rung 3, planned from the line at fromIdx
   // (-1: the problem). Not on a line that has no letter, whose every letter term has 0 in front, or whose letter terms
   // are the same on both sides (read from what the student wrote); and on a problem that is not a story, only an example

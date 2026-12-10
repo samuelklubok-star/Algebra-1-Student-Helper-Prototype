@@ -107,8 +107,8 @@ Snapshots: `2-hint-1.yml`, `2-hint-2.yml`.
 |---|---|---|---|---|
 | 2.1 | In **Feedback**, read down from **Let’s look at line 1 together**. | **Coach**, **Picture**, **The problem as a picture.**, then a group **A balance scale, before and after.** with three pictures, each described in words (the first: **Before. On the left pan: 3x, 5x, 4. On the right pan: 20. The pans are level.**). Then the button **I’d like a hint**. | ☐ | |
 | 2.2 | Press **I’d like a hint**. | You are taken to the hint and it is read: **Hint 1**, **Are the two x-terms on the same side of the equals sign? If they are, putting them together only rewrites that side.** The picture is not read again. | ☐ | |
-| 2.3 | Read on. | **Built-in hint** (when the AI coach is on: **From the AI coach, checked for answer giveaways**), the button **I’m still stuck**, and where you are on the ladder: **Picture, then hint 1 of 5**. | ☐ | |
-| 2.4 | Press **I’m still stuck**. | **Hint 2**, then **In line 1, one side lost a term and the other side stayed the same. Put the like terms on that side together instead, and leave the other side as it is.** Then the button **Show me a similar example**. | ☐ | |
+| 2.3 | Read on. | With the AI coach on, the hint's source (**Built-in hint**, or **From the AI coach, checked for answer giveaways**); with it off, no source line. Then the button **I’m still stuck**, and where you are on the ladder: **Picture, then hint 1 of 5**. | ☐ | |
+| 2.4 | Press **I’m still stuck**. | **Hint 2**, then **In line 1, one side lost a term; the other did not. Put the like terms on that side together instead.** Then the button **Show me a similar example**. | ☐ | |
 | 2.5 | Listen to both hints again. | Each hint names the line by its number (**line 1**). Neither hint says the answer (`8x`, `x = 2`). | ☐ | |
 | 2.6 | Change Step 1 to `8x + 4 = 20` and do not press Check yet. Move to Step 2 and back to Step 1. | **Step 1** … **Not checked yet**: the old **Take another look at line 1** is gone, because the line has changed. In **Feedback**: **You changed your work**, **Press Check my work when you’re ready.** | ☐ | |
 

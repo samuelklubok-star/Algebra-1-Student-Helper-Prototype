@@ -48,6 +48,47 @@ const D2 = (id) => D.mistakeById(id);
   const m = D2(id);
   ok((m.question + ' ' + m.nudge).toLowerCase().indexOf(words2) >= 0, `${id} keeps the words students credited: "${words2}"`);
 });
+// the Spanish of the same credited phrases (K12 resolved pin table)
+[['distribute-partial', 'no solo el primero'], ['exponent-rules', 'escribes cada x'], ['inequality-flip', 'multiplicas o divides los dos lados por un número negativo'],
+  ['divide-one-term', 'cada término de ese lado'], ['factoring', 'multiplicar tus factores'], ['move-term-sign', 'qué sumaste o restaste en los dos lados'],
+  ['arithmetic', 'esa parte otra vez despacio'], ['setup-wrong-operation', 'suba o baje']].forEach(([id, w]) => {
+  const es = T.es.mistakes[id];
+  ok((es[1] + ' ' + es[2]).toLowerCase().indexOf(w) >= 0, `${id} keeps the credited Spanish words: "${w}"`);
+});
+[['arithmetic', 'work that part out again slowly'], ['setup-wrong-operation', 'go up or go down']].forEach(([id, w]) => {
+  const m = D2(id); ok((m.question + ' ' + m.nudge).toLowerCase().indexOf(w) >= 0, `${id} keeps the words students credited: "${w}"`);
+});
+// a hint 1 stays a question (English ends with ?, Spanish has ¿)
+D.mistakes.forEach((m) => {
+  const es = T.es.mistakes[m.id];
+  if (/\?\s*$/.test(m.question)) ok(/\?/.test(es[1]) && /¿/.test(es[1]), `${m.id}: hint 1 is a question in Spanish too`);
+});
+// the core-loop words (CORE_KEYS) at most two sentences of at most 12 words; a {n} in these keys is a number, so only
+// the line placeholders of the catalog read as "line 2"
+const CORE = /^(look-|sr-look|catch-nudge-|kh-|try-value$|false-arith$|hint-|fb-|done-|cele-|src-|ex-none$|move-desc-zero-letter$)/;
+['en', 'es'].forEach((lg) => {
+  const L = T[lg];
+  Object.keys(L).forEach((k) => {
+    if (!CORE.test(k) || typeof L[k] !== 'string') return;
+    const lab = /^(catch-nudge-|kh-|try-value$|false-arith$|ex-none$)/.test(k);   // these fill {n} / {p} with "line 2"
+    const v = L[k].replace(/\{(\w+)\}/g, (m0, nm) => (lab && (nm === 'n' || nm === 'p') ? m0 : 'X'));
+    sentences(v).forEach((x) => ok(words(x, lg) <= 12, `core key ${lg}:${k} has at most 12 words a sentence (${words(x, lg)}): ${L[k]}`));
+    ok(sentences(v).length <= 2, `core key ${lg}:${k} is at most two sentences: ${L[k]}`);
+  });
+  // the slip sentence with every slip's name
+  Object.keys(L).filter((k) => /^mt-/.test(k)).forEach((k) => {
+    const v = L['look-named'].replace('{what}', L[k]);
+    ok(words(v, lg) <= 12, `look-named with ${lg}:${k} is at most 12 words: ${v}`);
+  });
+  // try-value with each nudge's last sentence (hint 2 on a letter Simplify problem): two sentences of at most 12 words
+  D.mistakes.forEach((m) => {
+    const nudge = lg === 'es' ? T.es.mistakes[m.id][2] : m.nudge, last = sentences(nudge).pop();
+    const tv = L['try-value'].replace(/\{v\}/g, 'x').replace(/\{x\}|\{a\}|\{b\}/g, '7');
+    const both = tv + ' ' + last;
+    ok(sentences(both).length <= 2 && sentences(both).every((x) => words(x, lg) <= 12), `${lg}: try-value + the last sentence of ${m.id}'s nudge is two short sentences: ${both}`);
+  });
+});
+
 // 3. no value in the lost-solution hints
 const ls = D2('lost-solution'), lse = T.es.mistakes['lost-solution'];
 ok(![ls.question, ls.nudge, lse[1], lse[2]].some((x) => /=\s*-?\d/.test(x)), 'lost-solution names no value (it said x = 0)');
@@ -74,7 +115,10 @@ const KEPT = {
   'fraction-divide-flip n': 'the word "negative" in a rule about flipping a fraction, on an r problem',
   'called-prime n': 'says what the student wrote ("you said it can\'t be factored") on a problem whose answer is prime',
   'association-strength n': 'names strong and weak side by side as a rule',
-  'negative-square n': 'a number from the rule about squaring a negative, on a problem whose answer is that number (before K12 too)'
+  'negative-square n': 'a number from the rule about squaring a negative, on a problem whose answer is that number (before K12 too)',
+  'special-case-mixup s': 'the slip\'s name holds both special answers side by side, never one alone',
+  'r-sign-strength s': 'the slip\'s name is about a negative r the student wrote; the word is the student\'s own sign',
+  'negative-square s': 'the slip\'s name "squaring a negative number" on an r problem whose answer word is negative (a coincidence; this slip is not named there)'
 };
 const out = {}; let pairs = 0, refusals = 0;
 D.problems.forEach((p) => {
@@ -86,7 +130,8 @@ D.problems.forEach((p) => {
   ms.forEach((mid) => {
     const m = D.mistakeById(mid); if (!m) return;
     const es = T.es.mistakes[mid] || [];
-    [['q', 'en', m.question], ['n', 'en', m.nudge], ['q', 'es', es[1]], ['n', 'es', es[2]]].forEach(([f, lg, txt]) => {
+    const slip = (lg) => (T[lg]['look-named'] || '').replace('{what}', T[lg]['mt-' + mid] || '');
+    [['q', 'en', m.question], ['n', 'en', m.nudge], ['q', 'es', es[1]], ['n', 'es', es[2]], ['s', 'en', T.en['mt-' + mid] ? slip('en') : ''], ['s', 'es', T.es['mt-' + mid] ? slip('es') : '']].forEach(([f, lg, txt]) => {
       if (!txt) return; pairs++;
       let lk = null; try { lk = S.leakCheck(fill(txt), P, opts); } catch (e) { lk = { form: 'threw' }; }
       if (lk) { refusals++; const k = mid + ' ' + f; (out[k] = out[k] || []).push(p.id + ' (' + lg + '): ' + (lk.form || '?')); }
@@ -94,7 +139,9 @@ D.problems.forEach((p) => {
   });
 });
 Object.keys(out).forEach((k) => ok(!!KEPT[k], `leak sweep: ${k} is refused on ${out[k].length} problem(s) and is not on the checked list: ${out[k].slice(0, 3).join('; ')}`));
-ok(refusals <= 130, `leak sweep: refusals may only go down (${refusals}; 150 before K12)`);
+const slipRef = Object.keys(out).filter((k) => / s$/.test(k)).reduce((n, k) => n + out[k].length, 0);
+ok(refusals - slipRef <= 130, `leak sweep: hint refusals may only go down (${refusals - slipRef}; 150 before K12)`);
+ok(slipRef <= 54, `leak sweep: slip-sentence refusals may only go down (${slipRef}; 72 before K12, when sign-slip said "a negative sign")`);
 
 fails.slice(0, 40).forEach((f) => console.log('FAIL hint-words: ' + f));
 console.log(`Hint words (K12): ${texts} catalog hint texts at most two sentences of at most 12 words, English and Spanish; leak sweep ${pairs} pairs, ${refusals} refusals (${Object.keys(out).map((k) => k + ' ' + out[k].length).join(', ')}); ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
