@@ -1589,7 +1589,25 @@
     return r && (r.state === 'wrong' || r.state === 'incomplete') ? ex : null;
   }
 
+  // A side path's one typed answer judged like the sheet and the Quick review (Simplify review K15): 'right' when the
+  // engine finds it finished (a story: its own equation checks out as line 1), 'miss' when the engine flags it, 'keep'
+  // when it can't read it or it is a right step that is not the end (the same try; the page shows the engine's own
+  // sentence from r). Never a verdict of its own: every word comes from StepCheck.check.
+  function judgeAnswer(text, answer, opts) {
+    var a = String(answer == null ? '' : answer).replace(/^\s+|\s+$/g, ''), word = !!(opts && opts.word), r = null;
+    if (!a) return { verdict: 'keep', r: null, empty: true };
+    try { r = S.check(text, [a], word ? { word: true } : undefined); } catch (e) { r = null; }
+    if (!r || !r.ok) return { verdict: 'keep', r: null };
+    if (word) {
+      if (r.firstWrong < 0 && r.firstUnreadable < 0 && r.modelIndex === 0) return { verdict: 'right', r: r };
+      return { verdict: r.firstWrong >= 0 ? 'miss' : 'keep', r: r };
+    }
+    if (r.state === 'complete') return { verdict: 'right', r: r };
+    if (r.firstWrong >= 0) return { verdict: 'miss', r: r };
+    return { verdict: 'keep', r: r };
+  }
+
   return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
-    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep };
+    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep, judgeAnswer: judgeAnswer };
 }));

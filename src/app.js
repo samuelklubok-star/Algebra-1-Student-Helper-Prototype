@@ -1487,7 +1487,40 @@
     var open = problemText();
     if (!open || !NX || !NX.sameProblem) return false;
     var P = nmRead(open), Q = nmRead(it.check || it.text);
-    try { return !!(P && Q && NX.sameProblem(P, Q)); } catch (e) { return false; }
+    try { if (P && Q && NX.sameProblem(P, Q)) return true; } catch (e) { return false; }
+    return warmLeaks(it, open, Q);
+  }
+  // A warm-up item whose shown answer would give the open problem away (Simplify review K06, rules guard R3): its answer
+  // refused by the leak guard against the open problem, or the item is "Solve" plus a line on the student's sheet
+  // ("Solve 6x = 42" when line 1 of the open problem is 6x = 42), whose answer is the next step of their own work.
+  function warmLeaks(it, open, Q) {
+    try {
+      if (it.story) return false;
+      var OP = S.analyzeProblem(open);
+      if (OP && OP.ok) {
+        var ans = it.answer || null;
+        if (!ans) { var wp = S.check(it.check || it.text, []).problem; ans = wp && wp.answerText; }
+        if (ans && S.leakCheck(ans, OP, leakOpts())) return true;
+      }
+      if (!Q || !NX || !NX.sameProblem) return false;
+      return (state.lines || []).some(function (ln) {
+        var tx = String(ln || '').replace(/^\s+|\s+$/g, '');
+        if (!tx || !/[=<>\u2264\u2265]/.test(tx)) return false;
+        var L = nmRead('Solve ' + tx);
+        return !!(L && NX.sameProblem(L, Q));
+      });
+    } catch (e) { return false; }
+  }
+  // The warm-up judges an answer as the Quick review does (Simplify review K15; src/review.js judge): finished work is
+  // right, a flagged line is a miss, and an answer the engine can't read or a right step that is not the end keeps the
+  // same try, with the engine's own sentence (a story: its equation is the answer). Rule 1: the engine decides.
+  function warmJudge(item, answer) {
+    var j = NX && NX.judgeAnswer ? NX.judgeAnswer(item.check || item.text, answer, { word: !!item.story }) : { verdict: 'keep', r: null }, r = j.r;
+    if (j.verdict === 'right') return { pass: true };
+    if (j.verdict === 'miss') return { pass: false, mid: D.pickMistake(r) };
+    if (!r) return { pass: null, keep: t('diag-unreadable-any') };
+    if (r.firstUnreadable >= 0) return { pass: null, keep: engineText(r.lines[r.firstUnreadable]) || t('diag-unreadable-any') };
+    return { pass: null, keep: item.story ? t('diag-incomplete') : (engineText(r) || t('diag-incomplete')) };
   }
   // the catch-all slips (an arithmetic slip, a sign slip, a slip the engine can't name) have no kind of step of their
   // own: their warm-up is three problems of the problem's own main skill (plain ones, easiest first, finished by the
@@ -1554,12 +1587,18 @@
     var Wm = state.warm, item = warmItem();
     if (!Wm || !item || (Wm.msg && !Wm.retry)) return;
     var text = item.check || item.text, answer = (skip || show) ? '' : Wm.answer.trim(), pass = false, mid = null;
+    Wm.keep = null;
     if (answer) {
-      var r = S.check(text, [answer], item.story ? { word: true } : undefined);
-      if (r.ok) {
-        pass = item.story ? (r.firstWrong < 0 && r.firstUnreadable < 0 && r.modelIndex === 0) : r.state === 'complete';
-        if (!pass && r.firstWrong >= 0) mid = D.pickMistake(r);
+      var wj = warmJudge(item, answer);
+      // unreadable or a step on the way: the same try, the engine's own sentence, Check and Skip stay (never a miss)
+      if (wj.pass === null) {
+        Wm.keep = wj.keep;
+        renderFeedback();
+        var wi = $('warm-input');
+        if (wi) { wi.setAttribute('aria-describedby', 'warm-keep'); wi.focus(); }
+        return;
       }
+      pass = wj.pass; mid = wj.mid || null;
     }
     // the first miss: a hint (the question for the slip the engine saw, else for the warm-up's mistake type) and one
     // more try; the same slip as the student's own is said so
@@ -1591,7 +1630,7 @@
   function warmNext() {
     var Wm = state.warm;
     if (!Wm) return;
-    Wm.at++; Wm.answer = ''; Wm.msg = null; Wm.help = null; Wm.retry = false; Wm.shown = null;
+    Wm.at++; Wm.answer = ''; Wm.msg = null; Wm.help = null; Wm.retry = false; Wm.shown = null; Wm.keep = null;
     if (Wm.at >= Wm.items.length) { Wm.done = true; }
     renderFeedback();
     pmLand(Wm.done ? '[data-fk="warm-back"]' : '#warm-input');
@@ -1626,6 +1665,8 @@
       if (Wm.help) q.appendChild(h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: t('hint-1') }), glMark(h('p', { class: 'hint-text' }, mathNodes(Wm.help, true)), glData(item.text))));
       if (Wm.shown) q.appendChild(h('p', { class: 'warm-shown' }, h('span', { class: 'hint-tag', text: t('warm-answer-tag') }), ' ', mathNodes(Wm.shown, true)));
     }
+    // a step on the way, or a line the engine can't read: its sentence, and the same try (Simplify review K15)
+    if (Wm.keep && (!Wm.msg || Wm.retry)) q.appendChild(h('p', { class: 'warm-msg warm-keep', id: 'warm-keep', role: 'status', 'data-fk': 'warm-keep', text: Wm.keep }));
     // no answer checked yet: Check and Skip; after the first miss: Check again and Show me how; then the way on
     if (!Wm.msg || Wm.retry) {
       row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-check', onclick: function () { warmCheck(false); } }, t(Wm.retry ? 'warm-again' : 'warm-check')));
@@ -5797,7 +5838,7 @@
       var r = S.check(p.text, [text]);
       if (!r.ok || r.state === 'unreadable') { G.typed = text; G.note = 'diag-unreadable'; renderDiag(true); return; }
       // a step on the way, or a "solve for x" answer typed as the expression alone (no "x ="), gets one more try
-      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { text: noStepsNote(p.text) } : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
+      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { text: noStepsNote(p.text) } : finishNote(r); G.again = true; renderDiag(true); return; }
       knows = r.state === 'complete';
     }
     G.again = false;
@@ -5967,7 +6008,7 @@
     // an answer the checker can't read, or a step on the way, gets one more try (as in the full check-up)
     if (!r.ok || r.state === 'unreadable') { Gq.typed = text; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     // (the expression alone for a "solve for x" question, with no "x =", is state no-steps: "write it like x = 5")
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = text; Gq.note = r.state === 'no-steps' ? { text: noStepsNote(s.text) } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = text; Gq.note = r.state === 'no-steps' ? { text: noStepsNote(s.text) } : finishNote(r); Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     qcAct({ type: 'answer', right: r.state === 'complete' });
   }
   // one button with an icon (hidden from screen readers) and its words
@@ -6220,6 +6261,13 @@
     renderTreeDetails();
     if ($('unl-done')) $('unl-done').focus();
   }
+  // a right step that is not the end, on a check-up or unlock question: the engine's own sentence about what is left
+  // ("x is by itself. Now simplify the number on the other side."; Simplify review K15); a check with no sentence keeps
+  // the general note
+  function finishNote(r) {
+    var e = r && r.messageKey ? engineText(r) : '';
+    return e ? { text: e } : 'diag-incomplete';
+  }
   function unlockAnswer() {
     var U = tree.unlock, input = $('unl-answer');
     if (!U || !U.current) return;
@@ -6227,7 +6275,7 @@
     if (!text) { U.note = 'unl-empty'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     var r = S.check(q.text, [text]);
     if (!r.ok || r.state === 'unreadable') { U.typed = text; U.note = 'diag-unreadable'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { text: noStepsNote(q.text) } : 'diag-incomplete'; U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { text: noStepsNote(q.text) } : finishNote(r); U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     U.state = UNL.answer(U.plan, U.state, U.current, r.state === 'complete');
     unlockNext();
   }
@@ -6251,7 +6299,7 @@
       else if (res.passed) {
         box.appendChild(h('p', { text: t('unl-passed', { skill: skillName(n.id) }) }));
         if (res.covered.length) box.appendChild(h('p', { text: t('unl-covered', { skills: res.covered.map(skillName).join(', ') }) }));
-      } else if (res.gap) box.appendChild(h('p', { text: t('unl-failed', { skill: skillName(res.gap) }) }));
+      } else if (res.gap) box.appendChild(h('p', { text: t(res.gap === n.id ? 'unl-failed-self' : 'unl-failed', { skill: skillName(res.gap) }) }));
       var acts = h('div', { class: 'diag-actions' });
       if (res.passed) acts.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-practice', onclick: function () { tree.unlock = null; practiceSkill(n.id); } }, t('tree-practice')));
       else if (res.gap && !U.stopped) acts.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-practice', onclick: function () { tree.unlock = null; practiceSkill(res.gap); } }, t('unl-practice', { skill: skillName(res.gap) })));
