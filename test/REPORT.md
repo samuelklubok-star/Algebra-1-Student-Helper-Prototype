@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-12-10.
 
 ```
-Step cases: 1611
-  First wrong step found in the right place: 1611/1611 (100%)
-  Finished / unfinished state correct: 1611/1611 (100%)
+Step cases: 1624
+  First wrong step found in the right place: 1624/1624 (100%)
+  Finished / unfinished state correct: 1624/1624 (100%)
   Mistake type detected (where specified): 541/541 (100%)
-  Cases fully passing: 1611/1611 (100%)
+  Cases fully passing: 1624/1624 (100%)
 Answer-leak guard: 592/592; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -61,6 +61,19 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V1-K06-17 | v1 | K06: 20(3)³ written 60³ | line 2 | line 2 (wrong) | coefficient-raised | pass |
 | V1-K06-18 | v1 | K06: 3x² + 5x at −3 worked as 81 − 15 | line 1 | line 1 (wrong) | coefficient-raised | pass |
 | V1-K06-19 | v1 | K06 guard: a plain power slip on a number problem stays arithmetic | line 2 | line 2 (wrong) |  | pass |
+| V1-K04-1 | v1 | B6: 2x^0 is not finished, with its own message | none | none (incomplete) |  | pass |
+| V1-K04-2 | v1 | B6: 2x^1 is not finished | none | none (incomplete) |  | pass |
+| V1-K04-3 | v1 | B6: x^5x^0 is not finished | none | none (incomplete) |  | pass |
+| V1-K04-4 | v1 | B6 guard: 2 and 2x are finished | none | none (complete) |  | pass |
+| V1-K04-5 | v1 | D11: "x is 7" leaves out words (never "use ^ for powers") | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-6 | v1 | D11: "x es 7" in Spanish | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-7 | v1 | D11: "x = 7 ok" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-8 | v1 | D11: two steps joined by "so": put the second on its own line | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-9 | v1 | D11: two steps with only a space between | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-10 | v1 | D12: 3x4 on a problem with no power asks about times | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-11 | v1 | D12 guard: 3x4 on a problem with a power keeps "Did you mean x^4?" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-12 | v1 | D12: a lone ÷5 on an equation asks for the whole equation | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-13 | v1 | D12: the story chain "x=-8+10 so x=2" says to split the line, not "just the numbers" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | RS1 | linear | 6 taken off the right side only (2x: the divide-one-term line has the same solution) | line 1 | line 1 (wrong) | one-side-only, divide-one-term | pass |
 | RS2 | linear | 6 taken off the right side only (3x control) | line 1 | line 1 (wrong) | one-side-only | pass |
 | RS3 | linear | multiplied by 4 to clear x/4 but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |

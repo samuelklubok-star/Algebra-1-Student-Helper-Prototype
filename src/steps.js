@@ -105,6 +105,9 @@
     return null;
   }
   function exprPlan(P, norm, T) {
+    // the letter to the power 0 or 1 (2x^0, 2x^1): an exponent rule, the power marked (Simplify review K04 part 4)
+    var tp = P.numeric ? null : new RegExp(P.variable + '\\s*\\^\\s*(?:0+|0*1)(?![\\d.])').exec(norm);
+    if (tp) return { move: 'exponent-rule', focus: span(tp.index, tp.index + tp[0].length) };
     if (P.numeric || (T && T.ok && !T.variables.length)) return numericPlan(norm, T, P.raw);
     // products of groups, powers of groups: multiply them out (desc: the words that fit it at hint 4, review 2-16)
     if (!T || !T.ok) return { move: 'distribute', focus: whole(norm), desc: /\)\s*\^\s*2(?![\d.])/.test(norm) ? 'power-group' : /\)\s*\*?\s*\(/.test(norm) ? 'groups' : null };

@@ -921,6 +921,17 @@
     return out;
   }
 
+  // The letter raised to the power 0 or 1 somewhere in the line (x^0, x^1, x^00): a power that can be written more simply.
+  function trivialPower(node, v) {
+    var hit = false;
+    node.traverse(function (n) {
+      if (hit || !n.isOperatorNode || n.fn !== 'pow' || n.args.length !== 2) return;
+      var b = strip(n.args[0]), e = intOf(n.args[1]);
+      if (b && b.isSymbolNode && b.name === v && (e === 0 || e === 1)) hit = true;
+    });
+    return hit;
+  }
+
   function isSimplified(node, v) {
     var terms = flattenTerms(strip(node), []), seen = {};
     for (var i = 0; i < terms.length; i++) {
@@ -1394,6 +1405,9 @@
     'err-numeric': 'Write just the numbers for this step.',
     'err-many-vars': 'This line has more than one letter. Use only {v}.',
     'err-label-expr': 'Write just the expression, with nothing in front of it.',
+    'err-one-line': 'Put {s} on its own line.',
+    'err-one-line-each': 'Put each step on its own line.',
+    'err-times': 'Did you mean {a}*{b}? Use * for times.',
     'err-neq': 'I can’t check ≠ yet.',
     'err-chain': 'This chain mixes directions (like 1 < x > 3). Write it as two lines.',
     'err-mixed': 'This line mixes “and” with “or”. Split it into separate lines.',
@@ -1408,6 +1422,7 @@
     'fin-factor-more': 'Every step is correct so far. Can one of the factors in parentheses be factored again?',
     'fin-simplify': 'Every step is correct so far. Can you simplify more, like multiplying out parentheses or combining like terms?',
     'fin-number': 'Every step is correct so far. Work it down to one simple number.',
+    'fin-power': 'Every step is correct so far. Can you write the power more simply?',
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
     'fin-isolate': 'Every step is correct so far. Keep going until {v} is by itself.',
@@ -1627,6 +1642,53 @@
   }
   // Mark a line unreadable with the reason's message (English text plus key and params).
   function unreadableMsg(r, L, P) { var e = errorInfo(L, P); return withMsg(r, e.key, e.params); }
+
+  // A better message for a line that is unreadable anyway (Simplify review K04 part 5, built by the engine builder; no
+  // status moves, and every number in a message is one the student typed): two steps on one line joined by "so", "then",
+  // an arrow or a space ("2x+6=14 so 2x=8": put the second on its own line); a two-letter word ("x is 7", "x = 7 ok":
+  // leave out words, never "use ^ for powers"); 3x4 on a problem with no power (did you mean 3*4?); a lone "÷5" on an
+  // equation (write the whole equation). null keeps today's message.
+  var TWO_LETTER_WORDS = { is: 1, so: 1, to: 1, of: 1, ok: 1, no: 1, es: 1, si: 1, la: 1, en: 1, lo: 1 };
+  var CHAIN_JOIN = /\s+(?:so|then|entonces|luego|asi que|así que)\s+|\s*(?:=>|->|\u2192|\u21d2)\s*/i;
+  function chainPieces(raw) {
+    var t = String(raw == null ? '' : raw).replace(/^\s+|\s+$/g, ''), m = CHAIN_JOIN.exec(t), a, b;
+    var reads = function (x) { var L = parseLine(x); return !!normalize(x) && !L.error && L.kind !== 'empty'; };
+    var stmt = function (x) { return /[=<>\u2264\u2265]/.test(x); };
+    if (m) {
+      a = t.slice(0, m.index); b = t.slice(m.index + m[0].length);
+      return reads(a) && reads(b) ? { a: a, b: b } : null;
+    }
+    // only a space between two equations or inequalities ("2x+6=14 2x=8"); never a line with a comma (a list: K14)
+    if (t.indexOf(',') >= 0 || t.indexOf(';') >= 0) return null;
+    var sp = /\s+/g, mm;
+    while ((mm = sp.exec(t))) {
+      a = t.slice(0, mm.index); b = t.slice(mm.index + mm[0].length);
+      if (stmt(a) && stmt(b) && /[0-9a-z)]$/i.test(a) && /^[-\u2212(0-9a-z]/i.test(b) && reads(a) && reads(b)) return { a: a, b: b };
+    }
+    return null;
+  }
+  function refineUnreadable(raw, L, P) {
+    if (!L || !L.error) return null;
+    var t = String(raw == null ? '' : raw);
+    var ch = null;
+    try { ch = chainPieces(t); } catch (e) { ch = null; }
+    if (ch) {
+      var piece = ch.b.replace(/^\s+|\s+$/g, '');
+      return piece.length <= 24 ? { key: 'err-one-line', params: { s: piece } } : { key: 'err-one-line-each', params: {} };
+    }
+    if (L.error === 'symbol' || L.error === 'numeric' || L.error === 'variable' || L.error === 'many-vars') {
+      var words = t.toLowerCase().match(/[a-zñ]+/g) || [];
+      for (var i = 0; i < words.length; i++) if (TWO_LETTER_WORDS[words[i]] === 1) return { key: 'err-word', params: {} };
+    }
+    // 3x4 with no power in the problem: the x may be a times sign
+    if (L.error === 'symbol' && P && P.normalized && P.normalized.indexOf('^') < 0) {
+      var tm = /(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/.exec(t);
+      if (tm && Number(tm[1]) !== 0) return { key: 'err-times', params: { a: tm[1], b: tm[2] } };
+    }
+    // a lone operator and a number ("÷5", "/ 2") on an equation or inequality problem: write the whole line
+    if (P && P.kind === 'statement' && /^\s*[\u00f7\/*\u00d7]/.test(t) && !/[=<>\u2264\u2265]/.test(t)) return { key: 'err-one-side', params: {} };
+    return null;
+  }
 
 
   // ------------------------------------------------------------- judging
@@ -4279,8 +4341,10 @@
       }
       // a number-only problem ends with one simple number (−4, 5/6, 3√2), not 6/20 or 2 + 12
       if (P.numeric) return isSimpleNumber(last.node) ? { done: true } : withMsg({ done: false }, 'fin-number');
-      return isSimplified(last.node, v) ? { done: true } :
-        withMsg({ done: false }, 'fin-simplify');
+      if (!isSimplified(last.node, v)) return withMsg({ done: false }, 'fin-simplify');
+      // the letter to the power 0 or 1 left in the answer (2x^0, 2x^1, x^5x^0) is not finished: its own message, which
+      // names no value (Simplify review K04 part 4, built by the engine builder)
+      return trivialPower(last.node, v) ? withMsg({ done: false }, 'fin-power') : { done: true };
     }
     // A quadratic with no real roots: a last line with a square root of a negative number (x = ±√(−4),
     // √(9 − 40) = √(−31)) is a step toward the answer, not the answer. Ask what the negative means.
@@ -4435,7 +4499,10 @@
         firstWrong = i; stopped = true; continue;
       }
       if (L.error) {
-        r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L, P);
+        r.status = 'unreadable'; r.reason = L.error;
+        var ref = null;
+        try { ref = refineUnreadable(lineTexts[i], L, P); } catch (eru) { ref = null; }
+        if (ref) withMsg(r, ref.key, ref.params); else unreadableMsg(r, L, P);
         firstUnreadable = i; stopped = true; continue;
       }
       r.normalized = L.normalized;
@@ -13204,6 +13271,20 @@
     interpretText: interpretText,
     interpretShow: interpretShow,
     check: check,
+    // B8's fact (Simplify review; the words are K04's): finished work whose only line of the student's own is the answer.
+    // { complete, own: the non-empty lines that are not a copy of the problem, answerOnly: complete with own === 1 }.
+    // A line done for the student or from the sample is the page's to leave out before calling this.
+    answerOnly: function (problemRaw, lines, opts) {
+      var r = check(problemRaw, lines || [], opts);
+      if (!r.ok) return { complete: false, own: 0, answerOnly: false };
+      var body = (normalize(r.problem.body || '') || '').replace(/\s+/g, ''), own = 0;
+      var swapped = body.split('=').length === 2 ? body.split('=')[1] + '=' + body.split('=')[0] : null;
+      (lines || []).forEach(function (t) {
+        var n = (normalize(t) || '').replace(/\s+/g, '');
+        if (n && n !== body && n !== swapped) own++;
+      });
+      return { complete: r.state === 'complete', own: own, answerOnly: r.state === 'complete' && own === 1 };
+    },
     // the number work after a label on a number-only problem ("x = -8 + 10", "-8 + 10 = x", "m = 12/3"), as check()
     // reads it, or null (never the Evaluate letter; Simplify review K02)
     labelWork: function (P, raw) { return P && P.ok && P.kind === 'expr' && P.numeric ? numberLabel(raw, P.evaluate ? P.evaluate.variable : null) : null; },
