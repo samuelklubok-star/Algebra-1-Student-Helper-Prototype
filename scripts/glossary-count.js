@@ -48,7 +48,6 @@ const CANDIDATES = [
   c('negative', 'negative', ['negatives'], 'negativo', ['negativa', 'negativos', 'negativas']),
   c('positive', 'positive', [], 'positivo', ['positiva', 'positivos', 'positivas']),
   c('fraction', 'fraction', ['fractions'], 'fracción', ['fracciones']),
-  c('sign', 'sign', ['signs'], 'signo', ['signos']),
   c('formula', 'formula', ['formulas'], 'fórmula', ['fórmulas']),
   c('value', 'value', ['values'], 'valor', ['valores']),
   c('multiply', 'multiply', ['multiplies', 'multiplied', 'multiplying'], 'multiplicar', ['multiplica', 'multiplicas', 'multiplicado', 'multiplicada', 'multiplicando']),
@@ -122,7 +121,7 @@ const CANDIDATES = [
 const EVERYDAY = 'an everyday school word a grade 6 reader already knows';
 const LEFT_OUT = {
   number: EVERYDAY, graph: EVERYDAY, line: EVERYDAY, point: EVERYDAY, table: EVERYDAY, negative: EVERYDAY, positive: EVERYDAY,
-  fraction: EVERYDAY, sign: EVERYDAY, formula: EVERYDAY, value: EVERYDAY, multiply: EVERYDAY, divide: EVERYDAY,
+  fraction: EVERYDAY, formula: EVERYDAY, value: EVERYDAY, multiply: EVERYDAY, divide: EVERYDAY,
   subtract: EVERYDAY, round: EVERYDAY, square: EVERYDAY, data: EVERYDAY, 'whole-number': EVERYDAY,
   maximum: 'everyday words; in Spanish mostly "como máximo" (at most) in stories',
   base: 'mostly the base of a box or a tank in stories, an everyday word',

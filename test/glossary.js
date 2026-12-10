@@ -273,6 +273,28 @@ ok(blocks === corpus.length && blocks > 10000, `mark() ran over every block stud
   const never = ids.filter((id) => !usedTerms[lg].has(id));
   ok(never.length <= 3, `${lg}: nearly every term is marked somewhere in the app's own text (never: ${never.join(', ') || 'none'})`);
 });
+// K12 (Simplify review, after review): the "sign" card. It takes only a place the other words leave free (basic), so
+// no block loses a card it shows without it; and it is never dotted where "sign" means = or < (equals sign, inequality
+// sign, signo igual, signo de desigualdad).
+{
+  const noSign = terms.filter((t) => t.id !== 'sign');
+  ok(terms.some((t) => t.id === 'sign' && t.basic === true && t.last === true), 'sign: the card is there, after even the instruction words (basic, last)');
+  ok(terms.every((t) => t.last === undefined || (t.last === true && t.basic === true)), '"last" is only on a basic word');
+  let lost = 0, signMarked = 0;
+  corpus.forEach((b) => {
+    const was = G.mark(b.text, b.lang, { data: b.data, terms: noSign, skip: (DATA.skip || {})[b.lang] || [] }).filter((p) => p.term).map((p) => p.term);
+    const now = G.mark(b.text, b.lang, { data: b.data }).filter((p) => p.term).map((p) => p.term);
+    if (now.indexOf('sign') >= 0) signMarked++;
+    if (was.some((x) => now.indexOf(x) < 0)) { lost++; if (lost <= 3) ok(false, `sign: ${b.where} (${b.lang}) lost a card it showed without "sign": ${was.join(', ')} -> ${now.join(', ')}`); }
+  });
+  ok(lost === 0, `sign: no block loses a card it shows today (${lost})`);
+  ok(signMarked > 10, `sign: dotted in some blocks students read (${signMarked})`);
+  [['Check the equals sign in line 2.', 'en'], ['Check the inequality sign.', 'en'], ['Is the less than sign still right?', 'en'], ['Mira el signo igual.', 'es'],
+    ['Revisa el signo de desigualdad.', 'es'], ['Revisa el signo de la desigualdad.', 'es']].forEach(([x, lg]) =>
+    ok(!G.mark(x, lg, { data: DATA }).some((p) => p.term === 'sign'), `sign: not dotted in "${x}"`));
+  [['Work out the sign of 4x again from line 1.', 'en'], ['Which signs changed between the problem and line 1?', 'en'], ['Calcula otra vez su signo desde el problema.', 'es'], ['¿Qué signos cambiaron?', 'es']].forEach(([x, lg]) =>
+    ok(G.mark(x, lg, { data: DATA }).some((p) => p.term === 'sign'), `sign: dotted in "${x}"`));
+}
 // odd input: cut-off texts, texts glued together, symbols, a very long line; never throws, always joins back
 {
   let seed = 12345, odd = 0;
