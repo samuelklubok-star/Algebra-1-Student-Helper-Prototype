@@ -11915,6 +11915,10 @@
       else if (e.checks === 1 && filled === 1 && p && (p.solution || []).length >= 3 && kind !== 'graph' && kind !== 'data') e.answerOnly = true;
       var sh = solveHelp(A);
       e.clean = sh.clean;
+      // the merge: help the done rule counts that was not a press (worked lines from a review, line 1 done for them) is on
+      // the card too, so a solve the tree counts "with help" never reads "done with no help asked"
+      var kinds = hpKinds();
+      (sh.help || []).forEach(function (x) { if (x && x.kind && kinds.indexOf(x.kind) >= 0 && !e.help[x.kind]) e.help[x.kind] = 1; });
       // K09: a solve with no help asked clears a repeat on its node (a later problem, no slip of that kind on it)
       if (sh.clean) (tree.cleanSolves || (tree.cleanSolves = [])).push({ node: e.skills[0] || null, seq: ++hoSeq, types: hpSlips(key).map(function (x) { return x.id; }) });
     }
@@ -12166,7 +12170,10 @@
       if (d.recheck && d.recheck.length) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
     }
     if (d && d.checkup) det.appendChild(hoCheckupBlock(d.checkup, cid + '-', hl + 1));
-    [findTeacherClause(), reviewTeacherClause(), ssTeacherClause(), regentsTeacherClause()].forEach(function (c) { if (c) det.appendChild(h('p', { class: 'ho-clause', text: c })); });
+    // each feature's one clause keeps the old card's class and id (ho-find, ho-review, ho-session, ho-regents), so Details reads the same
+    [['find', findTeacherClause()], ['review', reviewTeacherClause()], ['session', ssTeacherClause()], ['regents', regentsTeacherClause()]].forEach(function (c) {
+      if (c[1]) det.appendChild(h('p', { class: 'ho-clause ho-' + c[0], id: cid + '-' + c[0], text: c[1] }));
+    });
     card.appendChild(det);
     card.appendChild(h('p', { class: 'field-note hp-keep', lang: lang, text: t('hp-keep') }));
     card.appendChild(h('div', { class: 'hp-acts', lang: lang },
