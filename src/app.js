@@ -803,6 +803,7 @@
   // opened: the page opened with this sample (the student didn't ask for it, so the skill tree doesn't count it as help)
   function resetWork(lines, sample, opened) {
     rgKeepLines();   // "Regents practice": the lines of a question left for later stay with it
+    linkKeepLines();   // K23: the lines of a teacher's set problem left for later stay with it
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
     if (!state.attempt || state.attempt.key !== problemKey()) startAttempt();
     state.attempt.sample = !!sample;
@@ -1288,6 +1289,7 @@
     // it isn't one of the student's checks.
     if (!opts.auto) { if (!opts.byModel) state.session.checks++; countCheck(r); }
     if (!opts.auto && !opts.byModel) hpCheck(r);   // K17: the per-problem teacher card hears the student's own check
+    if (!opts.auto && !opts.byModel && LINK.on) linkRender();   // K23: "All problems" says at once the status this Check gave
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto) ssOutside();   // "Today's session": a session problem checked while it is stopped
     if (!opts.auto && !opts.byModel) ssSlipCount(r);   // "Today's session": two slips in a row offer a change of pace
@@ -3037,7 +3039,7 @@
   function nextWinBox(body) {
     if (!nextWinShown()) return;
     body.appendChild(h('div', { class: 'coach-actions next-win' }, h('button', { type: 'button', class: 'btn btn--primary next-win__btn', id: 'next-win', 'data-fk': 'next-win', onclick: nextProblem },
-      iconAs('next', 'next-win__icon'), h('span', { text: linkOnSheet() ? (LINK.at + 1 < LINK.items.length ? t('set-next', { n: LINK.at + 2, m: LINK.items.length }) : t('set-finish')) : t('next-win') }))));
+      iconAs('next', 'next-win__icon'), h('span', { text: linkOnSheet() ? linkNextWords() : t('next-win') }))));
   }
   function nextWinFocus(r) {
     if (!r || !r.ok || r.state !== 'complete' || clWaits(r) || inWaits(r)) return;   // a reason or a meaning still to write comes first
@@ -11451,7 +11453,7 @@
   // skill's list when they all come from one, else by the words alone
   function hpLines() {
     var lines = [], i;
-    if (LINK.on && LINK.items.length) {
+    if (LINK.on && LINK.kind === 'set' && LINK.items.length) {
       LINK.items.forEach(function (it) {
         var key = linkItemKey(it), e = key ? HP.by[key] : null;
         lines.push({ n: it.n, key: key, e: e && e.checks ? e : null, words: it.dropped ? 'a problem to do on paper' : it.text ? it.text : teacherProblemName(it.id),
@@ -11477,7 +11479,7 @@
   }
   function hpWords(e) { return e.linkText ? e.linkText : e.regents ? 'a Regents practice question' : e.typed ? 'their own problem' : e.id ? teacherProblemName(e.id) : 'a practice problem'; }
   function hpNums(list) { return !list.length ? '' : list.length === 1 ? 'problem ' + list[0] : 'problems ' + list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]; }
-  function hpLineWords(l) { return (l.n ? 'Problem ' + l.n + ' (' + l.words + ')' : l.words) + ': ' + l.status; }
+  function hpLineWords(l) { return (l.n ? 'Problem ' + l.n + ' (' + String(l.words).trim() + ')' : String(l.words).trim()) + ': ' + l.status; }
   // the face's items as data (the card, Copy and Print draw the same words). K17 resolved: 1 problems (the lines that need
   // the teacher, at most short.problems.lines, then the clean ones on one line and the set's not-started ones on one line),
   // 3 the focus (K09, drawn by the card), 4 "Came up" with its unit, 5 the next day (Redo, Recheck on paper, Next time).
@@ -11514,7 +11516,8 @@
     if (redo.length) out.redo = 'Redo next time: ' + (redo.every(function (l) { return l.n; }) && L.set ? hpNums(redo.map(function (l) { return l.n; })) : redo.slice(0, redoShow).map(function (l) { return l.words; }).join('; ') + (redo.length > redoShow ? '; and ' + (redo.length - redoShow) + ' more under Details' : '')) + '.';
     // Recheck on paper another day: up to 3 problems finished today with no help asked, newest first, in problem words
     var rc = L.lines.filter(function (l) { return hpClean(l.e); }).sort(function (a, b) { return b.e.seq - a.e.seq; }).slice(0, ((hoConfig().short || {}).recheck || {}).show || 3);
-    if (rc.length) out.recheck = 'Recheck on paper another day: ' + (L.set && rc.every(function (l) { return l.n; }) ? 'one like ' + hpNums(rc.map(function (l) { return l.n; })) : rc.map(function (l) { return 'a problem like ' + l.words; }).join('; ')) + '.';
+    var rcNums = rc.map(function (l) { return l.n; }).sort(function (a, b) { return a - b; });
+    if (rc.length) out.recheck = 'Recheck on paper another day: ' + (L.set && rc.every(function (l) { return l.n; }) ? (rc.length === 1 ? 'a problem like ' : 'a problem like each of ') + hpNums(rcNums) : rc.map(function (l) { return 'a problem like ' + l.words; }).join('; ')) + '.';
     // in a set: the first set problem the student never checked
     if (L.set) {
       var first = L.lines.filter(function (l) { return l.set && l.n && !l.e && !l.paper; })[0];
@@ -11523,19 +11526,24 @@
     return out;
   }
   // the card's top line in the page's language, built from the card's own numbers (so it cannot disagree with them)
+  // (never "You finished 0 of 5": with none finished it is "You made a start. Show this to your teacher.", K23 C12; at
+  // most two sentences: the language note is a line of its own, hpLangNote)
   function hpTopWords(L, F) {
-    var a;
-    if (!L.lines.some(function (l) { return l.e; })) a = t('hp-top-show');
-    else if (L.set) a = t('hp-top-of', { done: F.done, all: F.all }) + (F.nextN ? ' ' + t('hp-top-next', { n: F.nextN }) : '');
-    else a = (F.done === 1 ? t('hp-top-1') : t('hp-top-n', { done: F.done })) + ' ' + t('hp-top-show');
-    var note = t('hp-top-lang');
-    return note && note !== 'hp-top-lang' ? a + ' ' + note : a;
+    if (!L.lines.some(function (l) { return l.e; })) return t('hp-top-show');
+    if (!F.done) return t('set-end-zero');
+    if (L.set) {
+      if (F.done >= F.all) return t('hp-top-all', { all: F.all }) + ' ' + t('hp-top-show');
+      return t('hp-top-of', { done: F.done, all: F.all }) + ' ' + (F.nextN ? t('hp-top-next', { n: F.nextN }) : t('hp-top-show'));
+    }
+    return (F.done === 1 ? t('hp-top-1') : t('hp-top-n', { done: F.done })) + ' ' + t('hp-top-show');
   }
+  function hpLangNote() { var n = t('hp-top-lang'); return n && n !== 'hp-top-lang' ? n : ''; }
   // the card as plain text, for Copy (the same strings, never the page's DOM text), its problem list uncapped
   function hpText() {
     var L = hpLines(), F = hpFace(L), out = [];
     out.push('For your teacher' + (L.skill ? ' · ' + skillNameEn(L.skill) : ''));
     out.push(hpTopWords(L, F));
+    if (hpLangNote()) out.push(hpLangNote());
     L.lines.forEach(function (l) { out.push(hpLineWords(l)); });
     var d = hoData(), fl = d && d.short && d.short.focus ? hoShortList(d).querySelector('[data-item="focus"]') : null;
     if (fl) out.push(fl.textContent);
@@ -11570,11 +11578,12 @@
   // teacher's set. Its face: at most five items; then Details (closed); the privacy line; Print, Copy and Close.
   function hpCard(opts) {
     opts = opts || {};
-    var L = hpLines(), F = hpFace(L), cid = opts.id || 'ho-card';
+    var L = hpLines(), F = hpFace(L), cid = opts.id || 'ho-card', hl = opts.level || 3;
     var card = h('section', { class: 'ho-card ho-card--short hp-card', lang: 'en', role: 'region', 'aria-label': 'For your teacher', id: cid });
-    card.appendChild(h('h3', { class: 'ho-card__title', tabindex: '-1', text: 'For your teacher' + (L.skill ? ' · ' + skillNameEn(L.skill) : '') }));
+    card.appendChild(h('h' + hl, { class: 'ho-card__title', id: opts.titleId || null, tabindex: '-1', text: 'For your teacher' + (L.skill ? ' · ' + skillNameEn(L.skill) : '') }));
     // the top line in the page's language, right after the heading (a screen reader that lands on the heading hears it next)
     card.appendChild(h('p', { class: 'hp-top', lang: lang, text: hpTopWords(L, F) }));
+    if (hpLangNote()) card.appendChild(h('p', { class: 'field-note hp-lang', lang: lang, text: hpLangNote() }));
     var ul = h('ul', { class: 'ho-short hp-face' });
     var item = function (kind, kids) { var li = h('li', { class: 'ho-item', 'data-item': kind }); add(li, kids); ul.appendChild(li); return li; };
     // item 1: the problems
@@ -11582,7 +11591,7 @@
     if (!L.lines.some(function (l) { return l.e; }) && !L.set) p1.appendChild(h('p', { class: 'ho-norows', text: 'No problem checked yet this visit.' }));
     if (F.need.length) {
       var lines = h('ul', { class: 'hp-lines' });
-      F.need.forEach(function (l) { lines.appendChild(h('li', { class: 'hp-line', 'data-status': l.e.done ? 'done' : 'not-yet' }, l.n ? h('strong', { text: 'Problem ' + l.n + ' ' }) : null, h('span', { class: 'hp-words', text: l.n ? '(' + l.words + ')' : l.words }), ': ' + l.status)); });
+      F.need.forEach(function (l) { lines.appendChild(h('li', { class: 'hp-line', 'data-status': l.e.done ? 'done' : 'not-yet' }, l.n ? h('strong', { text: 'Problem ' + l.n }) : null, (l.n ? ' (' + String(l.words).trim() + ')' : String(l.words).trim()) + ': ' + l.status)); });
       p1.appendChild(lines);
     }
     if (F.more) p1.appendChild(h('p', { class: 'hp-more', text: 'And ' + F.more + ' more under Details.' }));
@@ -11606,13 +11615,14 @@
     var det = h('details', { class: 'ho-details', id: cid + '-details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
       h('summary', { class: 'ho-details__summary', text: 'Details' }));
     if (L.lines.length) {
-      det.appendChild(h('h4', { text: 'Each problem' }));
+      det.appendChild(h('h' + (hl + 1), { text: 'Each problem' }));
       var all = h('ul', { class: 'hp-all' });
-      L.lines.forEach(function (l) { all.appendChild(h('li', { text: hpLineWords(l) + (l.e ? '; ' + hoHelpWords(l.e.help) : '') })); });
+      // (the help the done rule counts is in the status already; only help it does not count is added here, once)
+      L.lines.forEach(function (l) { var more = l.e && !hpHelpWords(l.e.help) ? hoHelpWords(l.e.help) : ''; all.appendChild(h('li', { text: hpLineWords(l) + (more && more !== 'help used: none' ? '; ' + more : '') })); });
       det.appendChild(all);
     }
     if (d && d.rows.length) {
-      det.appendChild(h('h4', { text: 'Each skill worked on' }));
+      det.appendChild(h('h' + (hl + 1), { text: 'Each skill worked on' }));
       var rows = h('ul', { class: 'ho-rows' });
       d.rows.forEach(function (row) { rows.appendChild(h('li', { 'data-skill': row.id, 'data-flags': (row.shortFlags || row.flags).join(' '), text: skillNameEn(row.id) + ' — ' + hoRowWords(row) })); });
       det.appendChild(rows);
@@ -11640,7 +11650,7 @@
   // set; the end screen opens the teacher card. Merge note: K21's picker owns the skill lists; skillOrder() below is the
   // one function to point at it.
   var LK = window.StepCheckLink;
-  var LINK = { on: false, kind: null, items: [], at: 0, skill: null, stage: null, example: null, more: false, newer: null, allOpen: false };
+  var LINK = { on: false, kind: null, items: [], at: 0, skill: null, stage: null, example: null, more: false, newer: null, allOpen: false, sheet: null, kept: {}, none: false };
   var LINK_READ = null;   // what the address said at load (read once, before the language and the teacher switch)
   var BANK_INDEX = null;
   function bankById(id) {
@@ -11691,27 +11701,65 @@
     var e = HP.by[linkItemKey(it)];
     return !e || !e.checks ? 'new' : e.done ? 'done' : 'started';
   }
-  function linkCounts() {
-    var all = LINK.items.filter(function (it) { return !it.dropped; });
-    return { all: all.length, done: all.filter(function (it) { return linkStatus(it) === 'done'; }).length };
-  }
-  // the problem's words for the student, in the page's language (never a story's hidden equation or a key's markup)
-  function linkLabel(it) {
-    if (it.dropped) return t('set-st-paper');
-    if (it.text) return it.text;
+  // the problem's words for the student, in the page's language, as the picker's own buttons show them (K23 §13: one
+  // label function; never a story's hidden equation or a key's markup; a teacher's own problem as the engine's math)
+  function linkLabelNodes(it) {
+    if (it.dropped) return document.createTextNode(t('set-st-paper'));
+    if (it.text) return problemNodes(it.text, null, { short: true });
     var p = bankById(it.id);
-    if (!p) return '';
-    if (p.story) return problemWords(p).title;
-    if (inIsText(p.text)) return inPlainText(S.analyzeProblem(p.text));
-    return lang === 'es' && p.textEs ? p.textEs : p.text;
+    if (!p) return document.createTextNode('');
+    if (p.story) return h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title);
+    return problemNodes(p.text, p.textEs, { short: true });
   }
-  // open set problem i on an empty sheet (a dropped one: its "do this one on paper" screen)
+  function linkLabel(it) { return linkLabelNodes(it).textContent; }
+  // "Problem 2: <the problem>", with the problem drawn as the picker draws it
+  function linkItemNodes(it) {
+    var parts = t('set-item', { n: it.n, p: '\u0001' }).split('\u0001');
+    return h('span', { class: 'set-list__words' }, parts[0], linkLabelNodes(it), parts[1] || '');
+  }
+  // K23 §7: the lines of a set problem left for another one stay with it for the visit (resetWork calls this first, as
+  // rgKeepLines), with its attempt, so "Started" in the list means the lines are there and its help still counts
+  function linkKeepLines() {
+    if (!LINK || !LINK.sheet) return;
+    var key = progressKey();
+    if (key === LINK.sheet) return;
+    if (state.lines.some(function (x) { return String(x || '').trim(); })) LINK.kept[LINK.sheet] = { lines: state.lines.slice(), attempt: state.attempt };
+    LINK.sheet = null;
+  }
+  // the next set problem after i that is not finished and not "on paper", wrapping around; -1 when none is left
+  function linkNextIdx(i) {
+    var m = LINK.items.length;
+    for (var k = 1; k <= m; k++) {
+      var j = (i + k + m) % m, it = LINK.items[j];
+      if (j !== i && !it.dropped && linkStatus(it) !== 'done') return j;
+    }
+    return -1;
+  }
+  // the filled button's words after a solve in a set: "Next problem (3 of 5)", or "Finish for today" when none is left
+  function linkNextWords() {
+    var j = linkNextIdx(LINK.at);
+    if (j < 0) return t('set-finish');
+    return LINK.kind === 'skill' ? t('next-win') : t('set-next', { n: LINK.items[j].n, m: LINK.items.length });
+  }
+  // open set problem i (a dropped one: its "do this one on paper" screen); a problem left earlier comes back with its
+  // lines and its attempt; the problem already open stays as it is
   function linkOpen(i, quiet) {
     var it = LINK.items[i];
     if (!it) return;
+    var wasEnd = LINK.stage === 'end';
     LINK.at = i; LINK.more = false; LINK.free = false; LINK.stage = it.dropped ? 'paper' : null;
+    state.hoOpen = false;   // the card the end screen opened closes when a problem opens again
     if (typeof showView === 'function' && tree.view !== 'practice') showView('practice');
     if (it.dropped) { renderAll(); linkFocusTitle(); return; }
+    var key = linkItemKey(it);
+    if (LINK.sheet === key && progressKey() === key) { renderAll(); if (!quiet) landOnProblem(); return; }
+    var kept = LINK.kept[key];
+    if (kept) {
+      delete LINK.kept[key];
+      var prev = state.attempt;
+      if (prev && prev !== kept.attempt) { reportAttempt('unfinished'); if (prev.usPkey) usLeave(prev.usPkey); }
+      state.attempt = kept.attempt;   // (resetWork keeps an attempt whose key is the problem's, as "Today's session" does)
+    }
     if (it.id) {
       var p = bankById(it.id);
       if (state.topic !== p.topic) selectTopic(p.topic);
@@ -11721,13 +11769,19 @@
       if (state.topic !== 'custom') selectTopic('custom');
       state.custom = it.text; state.customLike = null; state.boss = null; ownReset();
       resetWork(['']);
-      renderAll();
     }
-    if (!quiet) landOnProblem();
+    LINK.sheet = key;
+    if (kept) state.lines = kept.lines.slice();
+    // K23 §5: the lede stays on the link's first problem, as on the opening problem, until the student's first Check
+    if (!LINK.topSet) { LINK.topSet = true; TOP.startKey = topKey(); }
+    renderAll();
+    topUpdate();
+    if (!quiet || wasEnd) landOnProblem();
   }
   function linkNext() {
-    if (LINK.at + 1 >= LINK.items.length) { linkEnd(); return; }
-    linkOpen(LINK.at + 1);
+    var j = linkNextIdx(LINK.at);
+    if (j < 0) { linkEnd(); return; }
+    linkOpen(j);
   }
   // Next on a set problem walks the set; in "Keep practicing" it stays on the set's main skill (nextProblem's first line)
   function linkNextHook() {
@@ -11742,6 +11796,7 @@
   function linkOpenBank(id) {
     var p = bankById(id);
     if (!p) return;
+    state.hoOpen = false;
     if (state.topic !== p.topic) selectTopic(p.topic);
     selectProblem(id);
     landOnProblem();
@@ -11764,17 +11819,29 @@
     LINK.items.forEach(function (it) { if (it.id) inSet[it.id] = true; });
     return skill ? skillOrder(skill).filter(function (id) { return !inSet[id]; }) : [];
   }
+  function linkKeepList() { return linkMoreList().filter(function (id) { return !(HP.by[id] && HP.by[id].done); }); }
   function linkKeep() {
-    var list = linkMoreList().filter(function (id) { return !(HP.by[id] && HP.by[id].done); });
-    LINK.stage = null; LINK.more = true;
+    var list = linkKeepList();
+    LINK.stage = null; LINK.more = true; state.hoOpen = false;
     if (list.length) { linkOpenBank(list[0]); return; }
     LINK.more = false;
     linkOpen(0);
   }
+  // "Pick what to practice" at the end of a set with nothing left: the picker back, the set kept for the visit
+  function linkPick() {
+    LINK.stage = null; LINK.free = true; state.hoOpen = false;
+    var w = $('work'), fb = $('feedback');
+    if (w) w.hidden = false;
+    if (fb) fb.hidden = false;
+    renderAll();
+    var pk = $('pick-panel');
+    if (pk) { pfReveal(pk.querySelector('.tab') || pk); if (pk.scrollIntoView) pk.scrollIntoView({ block: 'start' }); var f = pk.querySelector('summary, .tab, button'); if (f) f.focus(); }
+  }
+  // back to the set: the problem the student was on when it is not finished, else the next one left, else that one
   function linkBack() {
     LINK.more = false; LINK.free = false;
-    var i = 0, k;
-    for (k = 0; k < LINK.items.length; k++) if (linkStatus(LINK.items[k]) !== 'done' && !LINK.items[k].dropped) { i = k; break; }
+    var cur = LINK.items[LINK.at], i = LINK.at;
+    if (!cur || cur.dropped || linkStatus(cur) === 'done') { var j = linkNextIdx(LINK.at); if (j >= 0) i = j; }
     linkOpen(i);
   }
   // example=1: one worked example of the set's main skill before problem 1, checked against EVERY set problem (the leak
@@ -11830,14 +11897,24 @@
     if (!r) return;
     if (r.text && LOOK.display && DPC) { LOOK.display.text = r.text; dpApply('text', false); }   // large text for this visit (nothing stored)
     if (r.kind) linkStart(r);
+    else if (r.assign) { LINK.none = true; linkRender(); }
   }
   function linkStatusWords(st) { return t(st === 'done' ? 'set-st-done' : st === 'started' ? 'set-st-started' : st === 'paper' ? 'set-st-paper' : 'set-st-new'); }
   function linkStatusIcon(st) { return st === 'done' ? 'check' : st === 'started' ? 'pending' : st === 'paper' ? 'sheet' : 'current'; }
   function linkRender() {
     var work = $('work'), fb = $('feedback'), bar = $('set-bar'), end = $('set-end'), pl = $('problem-line');
     if (document.body) document.body.classList.toggle('has-set', !!(LINK.on && !LINK.free));   // G6: a set stays calm, also in "Keep practicing"; "Pick something else" brings the picker back
-    if (!LINK.on) { if (bar) bar.hidden = true; if (end) end.hidden = true; return; }
-    if (!bar && pl) { bar = h('div', { class: 'set-bar', id: 'set-bar' }); pl.parentNode.insertBefore(bar, pl); }
+    if (!bar && pl && (LINK.on || LINK.none)) { bar = h('div', { class: 'set-bar', id: 'set-bar' }); pl.parentNode.insertBefore(bar, pl); }
+    if (!LINK.on) {
+      if (end) end.hidden = true;
+      if (!bar) return;
+      // a link where nothing could open (K23 §3): the page opens as with no link, with one line over the problem, until
+      // the student's first Check
+      clear(bar);
+      bar.hidden = !(LINK.none && !state.session.checks);
+      if (!bar.hidden) bar.appendChild(h('p', { class: 'set-line set-none', id: 'set-none' }, iconAs('info', 'set-none__icon'), h('span', { text: t('set-none') })));
+      return;
+    }
     if (!end && work) { end = h('section', { class: 'panel set-end', id: 'set-end', 'aria-labelledby': 'set-end-title' }); work.parentNode.insertBefore(end, work); }
     if (!bar || !end) return;
     var stage = LINK.stage, cur = linkCurIndex(), m = LINK.items.length;
@@ -11863,30 +11940,33 @@
       var it = LINK.items[LINK.at];
       end.appendChild(h('h2', { class: 'step-title set-end__title', id: 'set-end-title', tabindex: '-1', text: t('set-item', { n: it.n, p: t('set-st-paper') }) }));
       end.appendChild(linkAllList());
-      end.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'set-paper-next', onclick: linkNext },
-        LINK.at + 1 < m ? t('set-next', { n: LINK.at + 2, m: m }) : t('set-finish'))));
+      end.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'set-paper-next', onclick: linkNext }, linkNextWords())));
       return;
     }
     if (stage === 'end') {
-      var c = linkCounts();
-      end.appendChild(h('h2', { class: 'step-title set-end__title', id: 'set-end-title', tabindex: '-1',
-        text: !c.done ? t('set-end-zero') : c.done === c.all ? t('set-end-all', { m: c.all }) : t('set-end-some', { n: c.done, m: c.all }) }));
-      end.appendChild(hpCard({ id: 'ho-card' }));
-      end.appendChild(h('div', { class: 'check-row set-end__acts' },
-        h('button', { type: 'button', class: 'btn btn--ghost', id: 'set-keep', onclick: linkKeep }, t('set-keep')),
-        h('button', { type: 'button', class: 'btn btn--quiet', id: 'set-back', onclick: linkBack }, t('set-back'))));
+      // the end screen IS the card (K17 §10, K23 §8): its heading takes the focus and its top line carries the count, said
+      // once. Under it one way on: problems left: back to them; none left: more of the skill, or the picker
+      end.appendChild(hpCard({ id: 'ho-card', level: 2, titleId: 'set-end-title' }));
+      var left = LINK.items.some(function (x) { return !x.dropped && linkStatus(x) !== 'done'; });
+      var acts = h('div', { class: 'check-row set-end__acts' });
+      if (left) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'set-back', onclick: linkBack }, t(LINK.kind === 'skill' ? 'set-back-list' : 'set-back')));
+      else if (LINK.kind === 'set' && linkMainSkill() && linkKeepList().length) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'set-keep', onclick: linkKeep }, t('set-keep')));
+      else acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'set-pick', onclick: linkPick }, t('set-pick')));
+      end.appendChild(acts);
       hpFootSync();
       return;
     }
     if (LINK.more || cur < 0) {
       var sk = linkMainSkill();
       if (LINK.more && sk) bar.appendChild(h('p', { class: 'set-line', id: 'set-line', text: t('set-more-line', { skill: skillName(sk) }) }));
-      bar.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'set-back', onclick: linkBack }, t('set-back')));
+      bar.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'set-back', onclick: linkBack }, t(LINK.kind === 'skill' ? 'set-back-list' : 'set-back')));
       return;
     }
     var mainSk = linkMainSkill();
-    bar.appendChild(h('p', { class: 'set-line', id: 'set-line' }, h('strong', { text: t('set-line', { n: LINK.items[cur].n, m: m }) }), mainSk ? h('span', { class: 'set-line__skill', text: skillName(mainSk) }) : null));
-    if (!state.session.checks) bar.appendChild(h('p', { class: 'set-job', text: t('set-job') }));   // the job sentence, until the first Check
+    // a teacher's set: "Problem 2 of 5 from your teacher · <skill>"; a skill link is the skill's own list, as the picker
+    // opens it (K23 §9: no "from your teacher")
+    if (LINK.kind === 'skill') bar.appendChild(h('p', { class: 'set-line', id: 'set-line' }, h('strong', { text: t('set-skill-line', { skill: skillName(mainSk), n: LINK.items[cur].n, m: m }) })));
+    else bar.appendChild(h('p', { class: 'set-line', id: 'set-line' }, h('strong', { text: t('set-line', { n: LINK.items[cur].n, m: m }) }), mainSk ? h('span', { class: 'set-line__skill', text: skillName(mainSk) }) : null));
     var det = h('details', { class: 'set-all', id: 'set-all', open: LINK.allOpen, ontoggle: function () { LINK.allOpen = det.open; } },
       h('summary', { class: 'set-all__sum', id: 'set-all-sum', text: t('set-all') }));
     det.appendChild(linkAllList());
@@ -11899,14 +11979,15 @@
   }
   // each set problem with its status in words and an icon (never color alone); a button opens it
   function linkAllList() {
-    var ol = h('ol', { class: 'set-list' }), cur = LINK.stage ? LINK.at : linkCurIndex();
+    var ol = h('ol', { class: 'set-list' }), cur = LINK.stage ? LINK.at : linkCurIndex(), skill = LINK.kind === 'skill';
     LINK.items.forEach(function (it, i) {
       var st = linkStatus(it), here = i === cur;
-      var words = t('set-item', { n: it.n, p: linkLabel(it) });
+      // a skill's list says only what was done (no "Not started" on a list nobody assigned: K23 §9)
+      var quiet = skill && st === 'new';
       ol.appendChild(h('li', { class: 'set-list__item', 'data-status': st },
         h('button', { type: 'button', class: 'set-list__btn', 'aria-current': here ? 'step' : null, onclick: function () { linkOpen(i); } },
-          iconAs(linkStatusIcon(st), 'set-list__icon'), h('span', { class: 'set-list__words', text: words }),
-          h('span', { class: 'set-list__status', text: (st === 'paper' ? '' : ' · ' + linkStatusWords(st)) + (here ? ' ' + t('set-here') : '') }))));
+          quiet ? null : iconAs(linkStatusIcon(st), 'set-list__icon'), linkItemNodes(it),
+          h('span', { class: 'set-list__status', text: (st === 'paper' || quiet ? '' : ' · ' + linkStatusWords(st)) + (here ? ' ' + t('set-here') : '') }))));
     });
     return ol;
   }
@@ -11918,19 +11999,27 @@
   // link to copy and the pick path in words for a host that drops links. Its own panel: it never opens a problem, never
   // touches the student's lines and never shows an answer. The link is built from the page's address without its query
   // and hash (so teacher=1 never rides along), with src/link.js write(); nothing is stored or sent.
-  var MK = { open: false, unit: '', skill: '', ticks: {}, typed: '', es: false, large: false, example: false, link: '', note: '', typedNotes: [] };
+  // K24 §4: only with the teacher row (the teacher's link or the teacher word), never on an assignment link
+  var MK = { open: false, allowed: false, unit: '', skill: '', ticks: {}, typed: '', es: false, large: false, example: false, cls: '', link: '', tail: '', kind: '', note: '', typedNotes: [] };
   function mkUnits() {
     var order = [], seen = {};
     (MAP || []).forEach(function (s) { if (!seen[s.unit]) { seen[s.unit] = true; order.push(s.unit); } });
     return order;
   }
   function mkSkills(unit) { return (MAP || []).filter(function (s) { return s.unit === unit && skillOrder(s.id).length; }); }
+  function mkLoopback(host) {
+    host = String(host || '').toLowerCase().replace(/^\[|\]$/g, '');
+    return !host || host === 'localhost' || /\.localhost$/.test(host) || /^127\./.test(host) || host === '::1' || host === '0.0.0.0';
+  }
+  // the page's own address with no query and no hash; null inside a frame or on a file; 'loopback' on this computer only
+  // (a whole link would not open for students: the maker gives the end of the link to add to the class page's address)
   function mkBase() {
     try {
       if (window.top !== window.self) return null;   // inside a frame (a Claude Artifact): the shareable address is not this one
     } catch (e) { return null; }
-    var loc = window.location, host = String(loc.hostname || '');
+    var loc = window.location;
     if (!/^https?:$/.test(loc.protocol)) return null;
+    if (mkLoopback(loc.hostname)) return 'loopback';
     return loc.origin + loc.pathname;
   }
   function mkTyped() {
@@ -11947,17 +12036,20 @@
     ids.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
     var typed = mkTyped(), okTyped = typed.filter(function (x) { return x.ok; }).map(function (x) { return x.text; });
     if (!MK.skill && !okTyped.length) { MK.note = t('mk-none'); MK.link = ''; mkRender(); return; }
-    var base = mkBase();
-    var o = { set: ids, p: okTyped, example: MK.example, lang: MK.es ? 'es' : null, text: MK.large ? 'large' : null };
+    var base = mkBase(), cls = classCode(MK.cls);
+    if (MK.cls && !CLASS_CODE.test(cls)) { MK.note = t('mk-class-bad'); MK.link = ''; MK.tail = ''; mkRender(); var cf = $('mk-class'); if (cf) cf.focus(); return; }
+    var o = { set: ids, p: okTyped, example: MK.example, lang: MK.es ? 'es' : null, text: MK.large ? 'large' : null, cls: cls || null };
     if (!ids.length && !okTyped.length) o.skill = MK.skill;
-    MK.note = base ? '' : t('mk-host');
-    MK.link = base ? LK.write(Object.assign({ base: base }, o)) : '';
+    MK.kind = o.skill ? 'skill' : 'set';   // the pick path leads to the skill's list: shown only for a link that is that list
+    MK.note = base === 'loopback' ? t('mk-loopback') : base ? '' : t('mk-host');
+    MK.link = base && base !== 'loopback' ? LK.write(Object.assign({ base: base }, o)) : '';
+    MK.tail = base === 'loopback' ? LK.write(Object.assign({ base: '' }, o)) : '';
     mkRender();
-    var f = $('mk-link-field');
+    var f = $('mk-link-field') || $('mk-tail-field');
     if (f) f.focus();
   }
   function mkCopy() {
-    var f = $('mk-link-field'), done = function (ok) {
+    var f = $('mk-link-field') || $('mk-tail-field'), done = function (ok) {
       var n = $('mk-copy-note');
       if (!ok && f) { f.focus(); f.select(); }
       if (n) { n.textContent = ''; setTimeout(function () { n.textContent = ok ? t('mk-copied') : t('mk-copy-failed'); }, LIVE_QUIET_MS); }
@@ -11969,7 +12061,7 @@
   }
   function mkInit() {
     var ft = $('for-teachers');
-    if (!ft || $('mk-box') || !LK || !MAP) return;
+    if (!MK.allowed || (LINK_READ && LINK_READ.assign) || !ft || $('mk-box') || !LK || !MAP) return;
     var box = h('div', { class: 'mk', id: 'mk-box' });
     var btn = h('button', { type: 'button', class: 'btn btn--ghost mk-open', id: 'mk-open', 'aria-expanded': 'false', 'aria-controls': 'mk-panel', onclick: function () {
       MK.open = !MK.open; mkRender(); var f = MK.open ? document.querySelector('#mk-unit .mk-pick') : $('mk-open'); if (f) f.focus();
@@ -12014,7 +12106,7 @@
       var picked = Object.keys(MK.ticks).filter(function (id) { return MK.ticks[id]; }).length;
       skillOrder(MK.skill).forEach(function (id, i) {
         var cb = h('input', { type: 'checkbox', id: 'mk-p-' + id, checked: !!MK.ticks[id], disabled: !MK.ticks[id] && picked >= max, onchange: function () { MK.ticks[id] = cb.checked; MK.link = ''; mkRender(); var again = $('mk-p-' + id); if (again) again.focus(); } });
-        fs.appendChild(h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: 'mk-p-' + id, text: (i + 1) + '. ' + linkLabel({ id: id }) })));
+        fs.appendChild(h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: 'mk-p-' + id }, (i + 1) + '. ', linkLabelNodes({ id: id }))));
       });
       if (picked >= max) fs.appendChild(h('p', { class: 'field-note', role: 'status', text: t('mk-limit', { n: max }) }));
       panel.appendChild(fs);
@@ -12027,7 +12119,10 @@
     var typed = mkTyped();
     if (typed.length) {
       var tl = h('ul', { class: 'mk-typed-list', id: 'mk-typed-list' });
-      typed.forEach(function (x) { tl.appendChild(h('li', { 'data-ok': x.ok ? 'yes' : 'no' }, iconAs(x.ok ? 'check' : 'info', 'mk-typed__icon'), ' ', x.ok ? t('mk-typed-ok', { n: x.n, p: x.text }) : t('mk-typed-bad', { n: x.n }))); });
+      typed.forEach(function (x) {
+        var parts = t('mk-typed-ok', { n: x.n, p: '\u0001' }).split('\u0001');
+        tl.appendChild(h('li', { 'data-ok': x.ok ? 'yes' : 'no' }, iconAs(x.ok ? 'check' : 'info', 'mk-typed__icon'), ' ', x.ok ? [parts[0], problemNodes(x.text, null, { short: true }), parts[1] || ''] : t('mk-typed-bad', { n: x.n })));
+      });
       panel.appendChild(tl);
     }
     var opt = function (key, id, on, set) {
@@ -12038,16 +12133,22 @@
       opt('mk-opt-es', 'mk-es', MK.es, function (v) { MK.es = v; }),
       opt('mk-opt-large', 'mk-large', MK.large, function (v) { MK.large = v; }),
       opt('mk-opt-example', 'mk-example', MK.example, function (v) { MK.example = v; })));
+    // a class code, for the class server's totals (the link carries class=; never a name)
+    var cc = h('input', { type: 'text', id: 'mk-class', class: 'mk-class', maxlength: '9', autocomplete: 'off', spellcheck: 'false', value: MK.cls });
+    cc.addEventListener('input', function () { MK.cls = cc.value; MK.link = ''; MK.tail = ''; });
+    panel.appendChild(h('p', { class: 'mk-row mk-row--col' }, h('label', { for: 'mk-class', text: t('mk-class') }), cc));
     panel.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'mk-make', onclick: mkMake }, t('mk-make'))));
-    if (MK.note) panel.appendChild(h('p', { class: 'field-note', id: 'mk-note', role: 'status', text: MK.note }));
-    if (MK.link) {
-      var f = h('input', { type: 'text', id: 'mk-link-field', class: 't-copy-input', readonly: true, value: MK.link });
-      panel.appendChild(h('div', { class: 'mk-out' }, h('label', { for: 'mk-link-field', text: t('mk-link') }),
+    if (MK.note) panel.appendChild(h('p', { class: 'field-note mk-note', id: 'mk-note', role: 'status' }, MK.tail ? iconAs('info', 'mk-note__icon') : null, h('span', { text: MK.note })));
+    if (MK.link || MK.tail) {
+      var fid = MK.link ? 'mk-link-field' : 'mk-tail-field';
+      var f = h('input', { type: 'text', id: fid, class: 't-copy-input', readonly: true, value: MK.link || MK.tail });
+      panel.appendChild(h('div', { class: 'mk-out' }, h('label', { for: fid, text: t(MK.link ? 'mk-link' : 'mk-tail') }),
         h('div', { class: 'custom-row' }, f, h('button', { type: 'button', class: 'btn btn--ghost', id: 'mk-copy', onclick: mkCopy }, t('mk-copy'))),
         h('p', { class: 'field-note', id: 'mk-copy-note', role: 'status' })));
     }
-    // the pick path in words (both languages), for a host that drops the link
-    if (MK.skill && (MK.link || MK.note)) {
+    // the pick path in words (both languages), for a host that drops the link: only for a link that is the skill's list
+    // (a pick path to the list would not reach ticked or typed problems)
+    if (MK.skill && MK.kind === 'skill' && (MK.link || MK.tail || MK.note)) {
       var region = function (l) { var k = 'branch-' + MK.unit; return (T[l] && T[l][k]) || (T.en[k] || MK.unit); };
       var name = function (l) { return l === 'es' && MAP_ES[MK.skill] && MAP_ES[MK.skill].name ? MAP_ES[MK.skill].name : skillNameEn(MK.skill); };
       var pathWords = function (l) { return S.fillMessage((T[l] || T.en)['mk-path'], { region: region(l), skill: name(l) }); };
@@ -12102,7 +12203,7 @@
   function teacherInit() {
     state.teacher = false;
     var row = $('teacher-toggle-row'), box = $('teacher-word');
-    if (TEACHER_LINK) { if (box) box.parentNode.removeChild(box); teacherSwitchShow(); return; }
+    if (TEACHER_LINK) { if (box) box.parentNode.removeChild(box); MK.allowed = true; teacherSwitchShow(); return; }
     var word = teacherWord(), parent = row.parentNode;
     parent.removeChild(row);   // no link: no switch in the page at all
     teacherToolsOut();   // K10: nor Teacher notes and Map review
@@ -12117,6 +12218,7 @@
         parent.insertBefore(row, box);
         teacherToolsBack(box);   // K10: the three teacher tools come back together
         parent.removeChild(box);
+        MK.allowed = true; mkInit();   // K24: "Make a link for my class" comes with them
         teacherSwitchShow();
         renderTeacher();   // a teacher view left on in this browser shows at once, as with the link
         $('teacher-toggle').focus();   // the switch it shows: its label is read

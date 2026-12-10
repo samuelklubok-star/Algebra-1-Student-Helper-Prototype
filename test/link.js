@@ -90,8 +90,17 @@ r = read('', '#p=' + encodeURIComponent('Solve ' + 'x + '.repeat(60) + '1 = 2'))
 ok(r.items[0].dropped && r.items[0].why === 'too-long', 'a p= over the length cap is dropped');
 r = read('', '#' + Array.from({ length: 12 }, (x, i) => 'p=' + encodeURIComponent('Solve x + ' + i + ' = 20')).join('&'));
 ok(r.items.length === L.LIMITS.pMax, `at most ${L.LIMITS.pMax} p=`);
-r = read('?set=lin-8', '#p=' + encodeURIComponent('Solve 2x = 6'));
+r = read('?set=lin-8&p=' + encodeURIComponent('Solve 2x = 6'));
 ok(r.items.length === 2 && r.items[0].id === 'lin-8' && r.items[1].text === 'Solve 2x = 6' && r.items[1].n === 2, 'set= first, then p=, numbered on');
+r = read('?p=' + encodeURIComponent('Solve 2x = 6') + '&set=lin-8&set=word-1');
+ok(r.items.length === 3 && r.items[0].text === 'Solve 2x = 6' && r.items[1].id === 'lin-8' && r.items[2].id === 'word-1' && r.items[2].n === 3,
+  'numbered in the order the keys appear; set= may repeat (K23 §2)');
+r = read('?set=lin-8', '#p=' + encodeURIComponent('Solve 2x = 6') + '&lang=es');
+ok(r.items.length === 1 && r.items[0].id === 'lin-8' && r.lang === null, 'a query with link keys: the keys after the # are not read (K23 §1, one place)');
+r = read('?class=ABCDEF', '#set=lin-8&lang=es');
+ok(r.kind === 'set' && r.items[0].id === 'lin-8' && r.lang === 'es', 'a query with none of the keys (only class=): the keys after the # are read');
+r = read('?lang=es', '#skill=lin-two-step&text=large');
+ok(r.kind === 'skill' && r.text === 'large', 'a query with only lang= and a hash that opens problems: the hash is the link (the page reads lang= itself)');
 
 // ---- never read from here
 r = read('?set=lin-8&teacher=1&class=ABCDEF');
@@ -105,7 +114,7 @@ ok(r.lang === null && r.text === null, 'lang and text from fixed lists only');
 const base = 'https://school.example/step-checker/';
 let link = L.write({ base: base + '?teacher=1#old', set: ['lin-8', 'word-1'], lang: 'es', text: 'large', example: true, p: ['Solve 2x+3=11'] });
 ok(link.indexOf('teacher=1') < 0 && link.indexOf('#old') < 0, `the writer builds from the page's address without its query and hash (${link})`);
-ok(/^https:\/\/school\.example\/step-checker\/\?set=lin-8,word-1&example=1&lang=es&text=large#p=Solve%202x%2B3%3D11$/.test(link), `the link: ids and options in the query, p= after the # (${link})`);
+ok(/^https:\/\/school\.example\/step-checker\/\?set=lin-8,word-1&example=1&lang=es&text=large&p=Solve%202x%2B3%3D11$/.test(link), `the link: ids, options and p= in the query (${link})`);
 const u = new URL(link);
 r = read(u.search, u.hash);
 ok(r.items.length === 3 && r.items[2].text === 'Solve 2x+3=11' && r.lang === 'es' && r.example, 'the written link reads back to the same set');

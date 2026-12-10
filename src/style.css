@@ -1783,11 +1783,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* ---- Classroom-ready version 1, the teacher's side (K17, K23, K24) ---- */
 /* a teacher's set: the set line takes the lede's place; the session card, the check-up offer and the picker step away
    ("All problems" is the set's own list) */
-.has-set .masthead .lede, .has-set #ss-box, .has-set #ss-opt, .has-set #rv-slot-top, .has-set #pick-panel { display: none !important; }
+.has-set #ss-box, .has-set #ss-opt, .has-set #rv-slot-top, .has-set #pick-panel { display: none !important; }
 .set-bar { margin: 0 0 var(--space-3); display: grid; gap: var(--space-2); }
 .set-bar[hidden] { display: none; }
 .set-line { margin: 0; font-size: var(--step-0); color: var(--ink); }
-.set-job { margin: 0; color: var(--ink-2); font-size: var(--step--1); }
+.set-none { display: flex; gap: var(--space-2); align-items: flex-start; }
+.set-none__icon svg, .set-none__icon { width: 1.1em; height: 1.1em; flex: none; margin-top: 0.2em; }
 .set-all > summary { cursor: pointer; color: var(--pen); font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
 .set-all > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm, 6px); }
 .set-list { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; gap: var(--space-1); }

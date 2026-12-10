@@ -2,8 +2,9 @@
  * Algebra Step Checker: assignment links (Classroom-ready version 1, clusters K23 "Assign by link" and K24 "Make a link
  * for my class"). Pure: no DOM, storage, clock or network. UMD (Node require / window.StepCheckLink), plain ES5.
  *
- *   read(search, hash, env) -> the teacher's link, read ONCE at load from the query and from after the # (for a host that
- *                              passes only the hash). The keys:
+ *   read(search, hash, env) -> the teacher's link, read ONCE at load from the query, or from after the # when the query
+ *                              holds none of the keys (for a host that passes only the hash). The keys, numbered
+ *                              in the order they appear (set= may repeat):
  *       skill=<id>              that skill's problems, easiest first (env.skillList gives the order)
  *       set=<id,id,...>         these bank problems in this order (at most LIMITS.setMax; each id checked with env.has)
  *       p=<problem>             the teacher's own problem (repeatable, at most LIMITS.pMax), read by the engine
@@ -16,8 +17,8 @@
  *     server's query always arrives; src/app.js initClasses). A link with set, skill or p never turns the teacher view on.
  *     The link holds problem ids or the teacher's own problem text only, never anything about a student. It is read,
  *     never written back to the address or to storage.
- *   write(opts)            -> the link a teacher copies: skill, set, from, example, lang, text in the query; p after the #
- *                             (encodeURIComponent, so a "+" stays a plus); class in the query; never teacher=1.
+ *   write(opts)            -> the link a teacher copies: skill, set, p, from, example, lang, text and class, all in the
+ *                             query (p by encodeURIComponent, so a "+" stays a plus); never teacher=1.
  *   pSafe(text)            -> the reason a typed problem may not ride in a link, or null (the characters and words only).
  *   LIMITS                 -> the numbers.
  */
@@ -78,12 +79,15 @@
     env = env || {};
     var q = pairs(search), hsh = pairs(hash), out = { any: false, kind: null, items: [], skill: null, from: 1, example: false,
       lang: null, text: null, dropped: [], ignored: [] };
-    // a key from the query wins over the same key after the #; p is taken from one place only (the query if it has any)
+    // K23 §1: the query is read; the keys after the # only when the query holds none of them (a host that passes only
+    // the hash). One place, never a mix of the two.
+    // The place is decided by the keys that open problems (skill, set, p), then by any key (lang, text alone).
+    var opens = function (x) { return x.k === 'skill' || x.k === 'set' || x.k === 'p'; };
+    var linkKey = function (x) { return KEYS.indexOf(x.k) >= 0; };
+    var src = q.some(opens) ? q : hsh.some(opens) ? hsh : q.some(linkKey) ? q : hsh;
     function all(k) {
-      var a = [], i;
-      for (i = 0; i < q.length; i++) if (q[i].k === k) a.push(q[i].v);
-      if (a.length) return a;
-      for (i = 0; i < hsh.length; i++) if (hsh[i].k === k) a.push(hsh[i].v);
+      var a = [];
+      for (var i = 0; i < src.length; i++) if (src[i].k === k) a.push(src[i].v);
       return a;
     }
     function one(k) { var a = all(k); return a.length ? a[0] : null; }
@@ -97,28 +101,30 @@
     if (skill && ID_RE.test(skill) && (!env.hasSkill || env.hasSkill(skill))) out.skill = skill;
     else if (skill) out.ignored.push('skill');
 
-    var set = one('set'), n = 0, i;
-    if (set) {
-      var ids = set.split(',');
-      for (i = 0; i < ids.length && out.items.length < LIMITS.setMax; i++) {
-        var id = ids[i].replace(/^\s+|\s+$/g, '');
-        if (!id) continue;
-        n++;
-        if (ID_RE.test(id) && env.has && env.has(id)) out.items.push({ n: n, id: id });
-        else { out.items.push({ n: n, dropped: true, why: 'unknown-id' }); out.dropped.push(n); }
+    // set= (it may repeat) and p= are numbered in the order their keys appear (K23 §2), at most LIMITS.setMax in all
+    var set = all('set'), ps = all('p'), n = 0, typed = 0, i, j;
+    for (i = 0; i < src.length && out.items.length < LIMITS.setMax; i++) {
+      var pr = src[i];
+      if (pr.k === 'set') {
+        var ids = String(pr.v).split(',');
+        for (j = 0; j < ids.length && out.items.length < LIMITS.setMax; j++) {
+          var id = ids[j].replace(/^\s+|\s+$/g, '');
+          if (!id) continue;
+          n++;
+          if (ID_RE.test(id) && env.has && env.has(id)) out.items.push({ n: n, id: id });
+          else { out.items.push({ n: n, dropped: true, why: 'unknown-id' }); out.dropped.push(n); }
+        }
+      } else if (pr.k === 'p' && typed < LIMITS.pMax) {
+        typed++; n++;
+        var text = String(pr.v).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''), why = pSafe(text), P = null;
+        if (!why && env.analyze) {
+          try { P = env.analyze(text); } catch (e) { P = null; }
+          if (!P || !P.ok) why = 'unreadable';
+          else if (BY_ID_ONLY[P.kind]) why = 'by-id-only';
+        }
+        if (why) { out.items.push({ n: n, dropped: true, why: why }); out.dropped.push(n); }
+        else out.items.push({ n: n, text: text });
       }
-    }
-    var ps = all('p');
-    for (i = 0; i < ps.length && i < LIMITS.pMax && out.items.length < LIMITS.setMax; i++) {
-      n++;
-      var text = String(ps[i]).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''), why = pSafe(text), P = null;
-      if (!why && env.analyze) {
-        try { P = env.analyze(text); } catch (e) { P = null; }
-        if (!P || !P.ok) why = 'unreadable';
-        else if (BY_ID_ONLY[P.kind]) why = 'by-id-only';
-      }
-      if (why) { out.items.push({ n: n, dropped: true, why: why }); out.dropped.push(n); }
-      else out.items.push({ n: n, text: text });
     }
     if (out.items.length) out.kind = 'set';
     else if (out.skill && env.skillList) {
@@ -132,7 +138,7 @@
     if (out.kind && !out.items.some(function (it) { return !it.dropped; })) out.kind = null;
     out.any = !!(out.kind || out.lang || out.text);
     // set, skill or p in the address: the teacher view never turns on from this address (K23 rules guard C13)
-    out.assign = !!(set || ps.length || skill);
+    out.assign = !!(set.length || ps.length || skill);
     return out;
   }
 
@@ -149,8 +155,9 @@
     if (o.lang === 'es') q.push('lang=es');
     if (o.text === 'large' || o.text === 'xl') q.push('text=' + o.text);
     if (o.cls && /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(o.cls)) q.push('class=' + o.cls);
+    // p= in the query too (encodeURIComponent, so a "+" stays a plus): the reader reads one place, the query first
     var ps = o.p || [];
-    for (i = 0; i < ps.length && i < LIMITS.pMax; i++) if (!pSafe(ps[i])) hsh.push('p=' + enc(ps[i]));
+    for (i = 0; i < ps.length && i < LIMITS.pMax; i++) if (!pSafe(ps[i])) q.push('p=' + enc(ps[i]));
     var base = String(o.base || '').replace(/[?#].*$/, '');
     return base + (q.length ? '?' + q.join('&') : '') + (hsh.length ? '#' + hsh.join('&') : '');
   }
