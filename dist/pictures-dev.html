@@ -171,6 +171,12 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; text-wrap: bala
 p { margin: 0; }
 button, input, textarea, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* K22: "Skip to my work", the first Tab stop: out of sight until it has the focus */
+.skip-link { position: absolute; left: var(--space-3); top: -10rem; z-index: 60; padding: var(--space-2) var(--space-3); border: 2px solid var(--pen); border-radius: var(--radius-pill);
+  background: var(--sheet); color: var(--pen-ink); font-weight: 700; text-decoration: underline; }
+.skip-link:focus, .skip-link:focus-visible { top: var(--space-2); }
+/* K22: "line n" in a flagged line's heading is a button that goes to that line: underlined, never shown by color alone */
+.go-line { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertical-align: baseline; }
 /* math text: the problem, the student's lines and every line of math shown back (worked examples, the math keys, the
@@ -347,6 +353,11 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .row.is-wrong .row-note { grid-column: 3; grid-row: 1; margin: 0 0 0 var(--space-2); white-space: nowrap; }
 }
 .sheet.is-stale .row { background: none; box-shadow: none; }
+/* K04: on a narrow sheet, after a Check, the rows under a flagged line say "Not checked yet" in words under the line (the
+   margin's words are still what a screen reader hears; these are aria-hidden), never on a sheet edited since */
+@container sheet (max-width: 29.99rem) {
+  .sheet:not(.is-stale) .row.is-unchecked .row-status--unchecked { display: inline-flex; grid-column: 2 / 5; grid-row: auto; justify-self: start; margin: 0 var(--space-3) var(--space-2); }
+}
 /* section 1: the look-again mark (the line as typed, the part that went wrong under a wavy line) */
 .look-line { grid-column: 2 / 5; padding: 0 var(--space-3) var(--space-2); font-size: 1.05rem; font-variant-numeric: tabular-nums slashed-zero; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .look-mark { background: var(--mark-soft); color: var(--ink); border-radius: 3px; padding: 0 .12em; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .22em; text-decoration-skip-ink: none; }
@@ -1791,6 +1802,110 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .dp-group:disabled .dp-opt__face { color: GrayText; border-color: GrayText; }
 }
 
+/* ---- core mode (the Simplify review's version 1: K18, K19, K21). html.is-core is set by src/app.js coreInit. */
+.is-core .eyebrow, .is-core .step-no { display: none; }
+.is-core #lines .row:only-child .row-del { display: none; }
+.core-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); }
+.core-skill-line { margin: 0; color: var(--ink-2); font-size: var(--step--1); }
+.core-picker__title { margin-top: var(--space-2); }
+.core-list { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.core-item { width: 100%; justify-content: flex-start; text-align: left; }
+.core-back { display: inline-flex; align-items: center; gap: var(--space-1); }
+.core-back__icon svg { width: 1.1rem; height: 1.1rem; }
+.core-now { color: var(--ink-2); font-weight: 400; }
+.core-foot-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; margin-bottom: var(--space-3); }
+.core-dp { position: relative; }
+.is-core .core-dp .dp { position: static; width: auto; margin-top: var(--space-2); }
+.door-count { align-self: center; }
+.door-after { margin: var(--space-2) 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.door-after:empty { display: none; }
+.door-end p { margin: 0; }
+.is-core #work .check-row { margin-top: var(--space-3); }
+/* the footer sits below the work's first window on a short core page (the calm budget: the work's 5 controls only) */
+.is-core .foot { margin-top: max(var(--space-6, 3rem), 22vh); }
+.core-demo-card { margin: var(--space-2) 0 var(--space-3); padding: var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet); }
+.core-demo__title { margin: 0 0 var(--space-2); font-size: var(--step-1); }
+.core-demo__lines { margin: var(--space-2) 0; }
+.core-demo__lines li.is-look { font-weight: 600; }
+.core-demo__mark, .core-demo__later { color: var(--ink-2); font-size: var(--step--1); }
+.core-demo__mark svg, .core-demo__ok svg { width: 1rem; height: 1rem; vertical-align: -0.15em; }
+.core-region { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.core-region__name { font-weight: 700; }
+.core-region__ex { font-weight: 400; color: var(--ink-2); font-size: var(--step--1); }
+/* ---- Classroom-ready version 1, the teacher's side (K17, K23, K24) ---- */
+/* a teacher's set: the set line takes the lede's place; the session card, the check-up offer and the picker step away
+   ("All problems" is the set's own list) */
+.has-set #ss-box, .has-set #ss-opt, .has-set #rv-slot-top, .has-set #pick-panel { display: none !important; }
+.set-bar { margin: 0 0 var(--space-3); display: grid; gap: var(--space-2); }
+.set-bar[hidden] { display: none; }
+.set-line { margin: 0; font-size: var(--step-0); color: var(--ink); }
+.set-none { display: flex; gap: var(--space-2); align-items: flex-start; }
+.set-none__icon svg, .set-none__icon { width: 1.1em; height: 1.1em; flex: none; margin-top: 0.2em; }
+.set-all > summary { cursor: pointer; color: var(--pen); font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.set-all > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm, 6px); }
+.set-list { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; gap: var(--space-1); }
+.set-list__btn { display: flex; align-items: center; gap: var(--space-2); width: 100%; text-align: left; min-height: 2.75rem; padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; }
+.set-list__btn[aria-current="step"] { border-width: 2px; border-color: var(--pen); }
+.set-list__btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.set-list__icon svg, .set-list__icon { width: 1.1em; height: 1.1em; flex: none; }
+.set-list__words { flex: 1 1 auto; overflow-wrap: anywhere; }
+.set-list__status { color: var(--ink-2); flex: none; }
+.set-newer { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: 8px; }
+.set-newer p { margin: 0; flex: 1 1 100%; }
+.set-end__title:focus { outline: none; }
+.set-end__title:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.set-end__acts { flex-wrap: wrap; }
+/* the per-problem teacher card */
+.hp-top { margin: var(--space-1) 0 var(--space-2); font-weight: 600; }
+.hp-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: 0 0 var(--space-2); }
+.hp-lines { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: grid; gap: var(--space-1); }
+.hp-line { overflow-wrap: anywhere; }
+.hp-summary p, .hp-clean, .hp-more { margin: var(--space-1) 0; }
+.hp-all { margin: 0; padding-left: var(--space-5); }
+.hp-print-all { display: none; }
+.hp-face { list-style: none; padding: 0; margin: 0 0 var(--space-2); display: grid; gap: var(--space-2); }
+.hp-face p { margin: 0; }
+.ho-foot { margin: 0 0 var(--space-3); }
+/* "Make a link for my class" (For teachers) */
+.mk { margin: var(--space-2) 0 var(--space-3); }
+.mk-panel { display: grid; gap: var(--space-2); margin-top: var(--space-2); padding: var(--space-3); border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); }
+.mk-panel[hidden] { display: none; }
+.mk-row { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.mk-row--col { flex-direction: column; align-items: stretch; }
+.mk-row select, .mk-row textarea { font: inherit; min-height: 2.75rem; max-width: 100%; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 6px; }
+.mk-problems { border: 1px solid var(--rule); border-radius: 8px; margin: 0; padding: var(--space-2) var(--space-3); max-height: 18rem; overflow: auto; }
+.mk-check { margin: var(--space-1) 0; display: flex; gap: var(--space-2); align-items: flex-start; }
+.mk-check input { width: 1.25rem; height: 1.25rem; flex: none; margin-top: .15rem; }
+.mk-typed-list { list-style: none; margin: 0; padding: 0; }
+.mk-typed__icon svg { width: 1em; height: 1em; vertical-align: -.15em; }
+.mk-out .custom-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.mk-out input { flex: 1 1 14rem; min-width: 0; font: inherit; min-height: 2.75rem; }
+.mk-path p { margin: var(--space-1) 0; }
+/* Print: only the card it belongs to, in light ink on white paper (the dark theme's light ink would vanish) */
+@media print {
+  body.hp-printing * { visibility: hidden !important; }
+  body.hp-printing .ho-card.is-print, body.hp-printing .ho-card.is-print * { visibility: visible !important; }
+  body.hp-printing .ho-card.is-print { --ink: #1f2430; --ink-2: #4a4553; --ink-3: #655d68; --sheet: #ffffff; --rule: #ecdfd2; --pen: #0f766e;
+    position: absolute; left: 0; top: 0; width: 100%; color: var(--ink); background: var(--sheet); box-shadow: none; border: 0; }
+  body.hp-printing .ho-card.is-print .hp-acts, body.hp-printing .ho-card.is-print .ho-details, body.hp-printing .ho-card.is-print .hp-problems { display: none !important; }
+  body.hp-printing .ho-card.is-print .hp-print-all { display: block !important; }
+}
+/* the skill's name after a middle dot; on a phone on its own line */
+.set-line__skill::before { content: ' · '; }
+@media (max-width: 40rem) { .set-line__skill { display: block; } .set-line__skill::before { content: none; } }
+.mk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.mk-pick { min-height: 2.75rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+.mk-pick[aria-pressed="true"] { border-width: 2px; border-color: var(--pen); font-weight: 600; }
+.mk-pick:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mk-pick__icon svg { width: 1em; height: 1em; vertical-align: -.15em; margin-right: .25em; }
+.mk-label { margin: 0; font-weight: 600; }
+/* K11 (Simplify review, after review): the AI coach's "on" pill on the eyebrow's line when the tools' row has no room
+   for it (src/app.js pillPlace), so the header keeps its height when the coach comes on. The eyebrow is decorative and
+   is hidden then; the pill is a little smaller so it fits the eyebrow's line. */
+.masthead.pill-on-eyebrow .eyebrow { visibility: hidden; }
+.masthead.pill-on-eyebrow #ai-pill { position: absolute; left: 0; min-height: 0; padding: 0 var(--space-2); line-height: 1.4; }
+
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
    The kind of a term is shown by shape, a letter or label, and color. The sign of a tile is shown by stripes
@@ -3081,27 +3196,28 @@ html { scrollbar-gutter: stable; }
     return hasSqrt && isSimplifiedRadical(n);
   }
 
-  function monoDeg(n, v) {
-    if (n.isParenthesisNode) return monoDeg(n.content, v);
+  // strict (K04): the letter to the power 0 or 1 (2x^0, 3x^1) is not written as simply as it can be
+  function monoDeg(n, v, strict) {
+    if (n.isParenthesisNode) return monoDeg(n.content, v, strict);
     if (n.isConstantNode) return { deg: 0, consts: 1 };
     if (n.isSymbolNode) return n.name === v ? { deg: 1, consts: 0 } : (CONSTANTS[n.name] ? { deg: 0, consts: 1 } : null);
     if (n.isOperatorNode) {
-      if (n.fn === 'unaryMinus' || n.fn === 'unaryPlus') return monoDeg(n.args[0], v);
+      if (n.fn === 'unaryMinus' || n.fn === 'unaryPlus') return monoDeg(n.args[0], v, strict);
       if (n.fn === 'pow') {
         var base = strip(n.args[0]), e = intOf(n.args[1]);
         if (e == null || e < 0) return null;
-        if (base.isSymbolNode && base.name === v) return { deg: e, consts: 0 };
+        if (base.isSymbolNode && base.name === v) return strict && (e === 0 || e === 1) ? null : { deg: e, consts: 0 };
         return null;
       }
       if (n.fn === 'multiply') {
-        var a = monoDeg(n.args[0], v), b = monoDeg(n.args[1], v);
+        var a = monoDeg(n.args[0], v, strict), b = monoDeg(n.args[1], v, strict);
         if (!a || !b) return null;
         if (a.consts + b.consts > 1) return null;
         if (a.deg > 0 && b.deg > 0) return null;
         return { deg: a.deg + b.deg, consts: a.consts + b.consts };
       }
       if (n.fn === 'divide') {
-        var num = monoDeg(n.args[0], v), den = monoDeg(n.args[1], v);
+        var num = monoDeg(n.args[0], v, strict), den = monoDeg(n.args[1], v, strict);
         if (!num || !den || den.deg > 0) return null;
         return { deg: num.deg, consts: 1 };
       }
@@ -3116,10 +3232,21 @@ html { scrollbar-gutter: stable; }
     return out;
   }
 
-  function isSimplified(node, v) {
+  // The letter raised to the power 0 or 1 somewhere in the line (x^0, x^1, x^00): a power that can be written more simply.
+  function trivialPower(node, v) {
+    var hit = false;
+    node.traverse(function (n) {
+      if (hit || !n.isOperatorNode || n.fn !== 'pow' || n.args.length !== 2) return;
+      var b = strip(n.args[0]), e = intOf(n.args[1]);
+      if (b && b.isSymbolNode && b.name === v && (e === 0 || e === 1)) hit = true;
+    });
+    return hit;
+  }
+
+  function isSimplified(node, v, strict) {
     var terms = flattenTerms(strip(node), []), seen = {};
     for (var i = 0; i < terms.length; i++) {
-      var m = monoDeg(terms[i], v);
+      var m = monoDeg(terms[i], v, strict);
       if (!m || seen[m.deg]) return false;
       seen[m.deg] = true;
     }
@@ -3588,10 +3715,17 @@ html { scrollbar-gutter: stable; }
     'err-variable': 'Use the same letter as the problem ({v}).',
     'err-numeric': 'Write just the numbers for this step.',
     'err-many-vars': 'This line has more than one letter. Use only {v}.',
+    'err-label-expr': 'Write just the expression, with nothing in front of it.',
+    'err-one-line': 'Put {s} on its own line.',
+    'err-one-line-each': 'Put each step on its own line.',
+    'err-join': 'Join the two parts with “and” or “or”.',
+    'err-word-answer': 'Write the words on their own, with nothing in front of them.',
+    'err-times': 'Did you mean {a}*{b}? Use * for times.',
     'err-neq': 'I can’t check ≠ yet.',
     'err-chain': 'This chain mixes directions (like 1 < x > 3). Write it as two lines.',
     'err-mixed': 'This line mixes “and” with “or”. Split it into separate lines.',
     'err-one-side': 'Write this line as a whole equation, with both sides.',
+    'err-one-line-all': 'Put each step on its own line.',
     'why-run-on': 'Line {n} puts = between {a} and {b}, but they aren’t equal. Put each step on its own line.',
     'err-pm': 'I couldn’t read the ± in this line.',
     'err-empty-side': 'One side of this line is empty.',
@@ -3601,7 +3735,9 @@ html { scrollbar-gutter: stable; }
     'fin-factor': 'Every step is correct so far. Keep going until it’s written as a product of factors.',
     'fin-factor-more': 'Every step is correct so far. Can one of the factors in parentheses be factored again?',
     'fin-simplify': 'Every step is correct so far. Can you simplify more, like multiplying out parentheses or combining like terms?',
+    'fin-power': 'Every step is correct so far. Can you write the power more simply?',
     'fin-number': 'Every step is correct so far. Work it down to one simple number.',
+    'fin-swap': 'Every step is correct so far. Now write it with {v} on the left.',
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
     'fin-isolate': 'Every step is correct so far. Keep going until {v} is by itself.',
@@ -3797,13 +3933,42 @@ html { scrollbar-gutter: stable; }
   // A run of three or more letters ("weeks", "because", "divide"), or a short unit, is a word, not two letters
   // multiplied: it gets err-word. Two letters that are no unit ("ab") keep err-symbol.
   var UNIT_WORDS = { cm: 1, mm: 1, km: 1, ft: 1, yd: 1, mi: 1, kg: 1, lb: 1, oz: 1, hr: 1, ml: 1 };
-  function isWordSymbol(sym) { return !!sym && (/^[a-z]{3,}$/.test(sym) || UNIT_WORDS[sym] === 1); }
+  // K04: two-letter words students write in a line ("x is 7", "x es 7", "x = 7 ok"). Read only on a line that is
+  // already unreadable, so a verdict never changes; "ab" and the like keep err-symbol.
+  var SHORT_WORDS = { is: 1, so: 1, to: 1, of: 1, ok: 1, no: 1, es: 1, si: 1, la: 1, en: 1, lo: 1 };
+  function isWordSymbol(sym) { return !!sym && (/^[a-z]{3,}$/.test(sym) || UNIT_WORDS[sym] === 1 || SHORT_WORDS[sym] === 1); }
+  // K04: two steps on one line ("5x+8=43 so 5x=35", "2x+6=14 2x=8"): two math pieces that each read, joined by a word
+  // (so, then, entonces, luego), an arrow or only a space. Returns the second piece, or null.
+  var CHAIN_JOIN = /\s+(?:so|then|entonces|luego)\s+|\s*(?:=>|→|⇒)\s*/;
+  function stepChain(L) {
+    var t = String(L && L.normalized || '').trim(), m = CHAIN_JOIN.exec(t), cut = [], i;
+    var reads = function (x) { var Q = parseLine(x); return !Q.error && Q.kind !== 'empty' && /[=<>≤≥]/.test(x); };
+    if (m) cut.push([t.slice(0, m.index), t.slice(m.index + m[0].length)]);
+    for (i = 1; i < t.length - 1; i++) if (t.charAt(i) === ' ') cut.push([t.slice(0, i), t.slice(i + 1)]);
+    for (i = 0; i < cut.length; i++) if (cut[i][0].trim() && cut[i][1].trim() && reads(cut[i][0]) && reads(cut[i][1])) return cut[i][1].trim();
+    return null;
+  }
   // P (optional): on a number-only problem with no letter of its own (P.numeric, not Evaluate) a letter is a unit
   // or a word ("0.73 m"), so it gets err-word and never names a letter the problem doesn't have.
   function errorInfo(L, P) {
+    // K04: a line that holds two steps says so (checked before the word list); the step named is the student's own
+    if (L.error === 'symbol' || L.error === 'syntax') {
+      var two = null;
+      try { two = stepChain(L); } catch (e0) { two = null; }
+      if (two) return two.length <= 20 ? { key: 'err-one-line', params: { s: two } } : { key: 'err-one-line-all', params: {} };
+    }
+    // K04: a lone operator and a number (÷5) on an equation or inequality: the line needs both sides
+    if (L.error === 'syntax' && P && P.kind === 'statement' && /^\s*[÷\/*×+]/.test(String(L.normalized || '')) && !/[=<>≤≥]/.test(String(L.normalized || ''))) {
+      return { key: 'err-one-side', params: {} };
+    }
     switch (L.error) {
       case 'symbol':
-        if (L.symbol && /^[a-z][0-9]+$/.test(L.symbol)) return { key: 'err-symbol-power', params: { s: L.symbol[0] + '^' + L.symbol.slice(1) } };
+        if (L.symbol && /^[a-z][0-9]+$/.test(L.symbol)) {
+          // K04: 3x4 on a problem with no power is 3 times 4 (x as a times sign); with a power, x^4 as before
+          var pw = P && /\^|²|³/.test(String(P.raw || '')), tm = !pw && L.symbol.charAt(0) === 'x' ? /(\d+)x(\d+)/.exec(String(L.normalized || '')) : null;
+          if (tm) return { key: 'err-times', params: { a: tm[1], b: tm[2] } };
+          return { key: 'err-symbol-power', params: { s: L.symbol[0] + '^' + L.symbol.slice(1) } };
+        }
         if (isWordSymbol(L.symbol)) return { key: 'err-word', params: {} };
         return { key: 'err-symbol', params: {} };
       case 'system-ineq': return { key: 'err-system-ineq', params: {} };
@@ -3812,6 +3977,7 @@ html { scrollbar-gutter: stable; }
         if (P && P.numeric && !P.evaluate) return { key: 'err-word', params: {} };
         return { key: 'err-variable', params: { v: L.expected } };
       case 'many-vars': return { key: 'err-many-vars', params: { v: L.expected || 'x' } };
+      case 'label-expr': return { key: 'err-label-expr', params: {} };
       case 'numeric': return { key: 'err-numeric', params: {} };
       case 'neq': case 'chain': case 'mixed': case 'one-side': case 'pm': case 'empty-side': case 'function': case 'operator':
         return { key: 'err-' + L.error, params: {} };
@@ -3821,20 +3987,85 @@ html { scrollbar-gutter: stable; }
   // Mark a line unreadable with the reason's message (English text plus key and params).
   function unreadableMsg(r, L, P) { var e = errorInfo(L, P); return withMsg(r, e.key, e.params); }
 
+  // A better message for a line that is unreadable anyway (Simplify review K04 part 5, built by the engine builder; no
+  // status moves, and every number in a message is one the student typed): two steps on one line joined by "so", "then",
+  // an arrow or a space ("2x+6=14 so 2x=8": put the second on its own line); a two-letter word ("x is 7", "x = 7 ok":
+  // leave out words, never "use ^ for powers"); 3x4 on a problem with no power (did you mean 3*4?); a lone "÷5" on an
+  // equation (write the whole equation). null keeps today's message.
+  var TWO_LETTER_WORDS = { is: 1, so: 1, to: 1, of: 1, ok: 1, no: 1, es: 1, si: 1, la: 1, en: 1, lo: 1 };
+  var CHAIN_JOIN = /\s+(?:so|then|entonces|luego|asi que|así que)\s+|\s*(?:=>|->|\u2192|\u21d2)\s*/i;
+  function chainPieces(raw) {
+    var t = String(raw == null ? '' : raw).replace(/^\s+|\s+$/g, ''), m = CHAIN_JOIN.exec(t), a, b;
+    var reads = function (x) { var L = parseLine(x); return !!normalize(x) && !L.error && L.kind !== 'empty'; };
+    var stmt = function (x) { return /[=<>\u2264\u2265]/.test(x); };
+    if (m) {
+      a = t.slice(0, m.index); b = t.slice(m.index + m[0].length);
+      return reads(a) && reads(b) ? { a: a, b: b } : null;
+    }
+    // only a space between two equations or inequalities ("2x+6=14 2x=8"); never a line with a comma (a list: K14)
+    if (t.indexOf(',') >= 0 || t.indexOf(';') >= 0) return null;
+    var sp = /\s+/g, mm;
+    while ((mm = sp.exec(t))) {
+      a = t.slice(0, mm.index); b = t.slice(mm.index + mm[0].length);
+      if (stmt(a) && stmt(b) && /[0-9a-z)]$/i.test(a) && /^[-\u2212(0-9a-z]/i.test(b) && reads(a) && reads(b)) return { a: a, b: b };
+    }
+    return null;
+  }
+  function refineUnreadable(raw, L, P) {
+    if (!L || !L.error) return null;
+    var t = String(raw == null ? '' : raw);
+    var ch = null;
+    try { ch = chainPieces(t); } catch (e) { ch = null; }
+    if (ch) {
+      // two answer pieces of an inequality in one letter ("x > 2 x < -2"): one line, joined by a word the student
+      // picks ("and" or "or"), never two lines (line 1 alone would be flagged) and never a pick made for them
+      var ansPiece = /^\s*([a-z])\s*(?:<=|>=|<|>|\u2264|\u2265)\s*[-\u2212]?\s*\d+(?:\.\d+)?(?:\s*\/\s*\d+)?\s*$/i, pa = ansPiece.exec(ch.a), pb = ansPiece.exec(ch.b);
+      if (pa && pb && pa[1].toLowerCase() === pb[1].toLowerCase()) return { key: 'err-join', params: {} };
+      var piece = ch.b.replace(/^\s+|\s+$/g, '');
+      return piece.length <= 24 ? { key: 'err-one-line', params: { s: piece } } : { key: 'err-one-line-each', params: {} };
+    }
+    // a word answer with a letter in front ("x = no solution", "x is any number"): the words alone are the answer's
+    // form; the note says only that, never whether the words are right (the engine judges the words alone)
+    var wa = t.toLowerCase().replace(/^\s+|\s+$/g, '').replace(/\.$/, '').replace(/\s+/g, ' ');
+    var wb = wa.replace(/^[a-z] ?(?:=|is|es) ?/, '');
+    if (wb !== wa && wb && (SPECIAL_NONE.test(wb) || SPECIAL_ALL.test(wb))) return { key: 'err-word-answer', params: {} };
+    if (L.error === 'symbol' || L.error === 'numeric' || L.error === 'variable' || L.error === 'many-vars') {
+      var words = t.toLowerCase().match(/[a-zñ]+/g) || [];
+      for (var i = 0; i < words.length; i++) if (TWO_LETTER_WORDS[words[i]] === 1) return { key: 'err-word', params: {} };
+    }
+    // 3x4 with no power in the problem: the x may be a times sign
+    if (L.error === 'symbol' && P && P.normalized && P.normalized.indexOf('^') < 0) {
+      var tm = /(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/.exec(t);
+      if (tm && Number(tm[1]) !== 0) return { key: 'err-times', params: { a: tm[1], b: tm[2] } };
+    }
+    // a lone operator and a number ("÷5", "/ 2") on an equation or inequality problem: write the whole line
+    if (P && P.kind === 'statement' && /^\s*[\u00f7\/*\u00d7]/.test(t) && !/[=<>\u2264\u2265]/.test(t)) return { key: 'err-one-side', params: {} };
+    return null;
+  }
+
 
   // ------------------------------------------------------------- judging
 
   // A label in front of number-only work ("m = 12/3", "f(3) = 2(3) + 5", "a_15 = 109", "mean = 16.5", "y = 31"):
-  // the text after the label, or null. The caller asks only on a number-only problem; never the problem's own
-  // letter (an Evaluate for x = 3 keeps x), and only when what follows the one = is number-only (review 4a-3, 4c-3).
+  // the text after the label, or null. The caller asks only on a number-only problem; never the Evaluate letter
+  // (an Evaluate for x = 3 keeps x), and only when what follows the one = is number-only (review 4a-3, 4c-3).
+  // A plain number problem has no letter of its own, so "x = -8 + 10" (the story's grey text asks for x) is a label
+  // too (Simplify review K02). The label may also stand on the right: "-8 + 10 = x" (NUMBER_LABEL_R).
   var NUMBER_LABEL = /^\s*([a-z]{1,12}|[a-z]\s*\(\s*[-\u2212]?\s*[0-9.]+\s*\)|[a-z]_\{?[0-9]+\}?)\s*=\s*([^=<>\u2264\u2265\u2260]+)$/i;
+  var NUMBER_LABEL_R = /^([^=<>\u2264\u2265\u2260]+)=\s*([a-z]{1,12}|[a-z]\s*\(\s*[-\u2212]?\s*[0-9.]+\s*\)|[a-z]_\{?[0-9]+\}?)\s*$/i;
   function numberLabel(raw, letter) {
-    var m = NUMBER_LABEL.exec(String(raw == null ? '' : raw));
-    if (!m) return null;
-    if (letter && m[1].toLowerCase() === letter) return null;
-    var L = parseLine(m[2]);
+    var s = String(raw == null ? '' : raw), m = NUMBER_LABEL.exec(s), label, work;
+    if (m) { label = m[1]; work = m[2]; }
+    else {
+      m = NUMBER_LABEL_R.exec(s);
+      if (!m) return null;
+      label = m[2]; work = m[1];
+    }
+    if (letter && label.toLowerCase() === letter) return null;
+    if (!/\S/.test(work)) return null;
+    var L = parseLine(work);
     if (L.kind !== 'expr' || L.error || (L.vars || []).length) return null;
-    return m[2];
+    return work.replace(/^\s+|\s+$/g, '');
   }
   // A letter on a number-only problem with no letter the student sees (a plain number problem, or a story):
   // "the same letter as the problem (x)" would name a letter that is not there, so ask for just the numbers.
@@ -3844,6 +4075,19 @@ html { scrollbar-gutter: stable; }
     if (/\d\s*[a-z]{1,2}\.?$/i.test(String(text || '')) && !/[a-z].*\d/i.test(String(text || ''))) return L;
     if (L.error !== 'variable' && L.error !== 'many-vars' && !(L.error === 'symbol' && errorInfo(L).key === 'err-symbol')) return L;
     return err('numeric');
+  }
+
+  // "P = 3n + 5 + 2n" on a letter expression (a story's perimeter, volume or cost): a one-letter name the problem does
+  // not have, then = and the expression in the problem's own letter. It stays unreadable (the engine never reads it as
+  // work), but its message says to write just the expression, not "more than one letter" (Simplify review K02, A5).
+  var LABEL_EXPR = /^\s*([a-z])\s*=\s*([^=<>\u2264\u2265\u2260]+)$/i;
+  function labelExprLine(raw, P) {
+    if (!P || P.kind !== 'expr' || P.numeric) return false;
+    var m = LABEL_EXPR.exec(String(raw == null ? '' : raw));
+    if (!m || m[1].toLowerCase() === P.variable) return false;
+    var L = parseLine(m[2]);
+    if (L.kind !== 'expr' || L.error) return false;
+    return (L.vars || []).every(function (u) { return u === P.variable; });
   }
 
   function varProblem(L, v) {
@@ -4461,6 +4705,192 @@ html { scrollbar-gutter: stable; }
     var ro = runOn(P, L);
     if (ro) return { status: 'wrong', reason: 'run-on', as: L, runOn: ro };
     return { status: 'wrong', reason: 'changes-solutions', as: L };
+  }
+
+  function kindCheck(P, lines, opts) {
+    if (P.kind === 'graph') return checkGraph(P, lines);
+    if (P.kind === 'data') return checkData(P, lines, opts);
+    return checkExpWrite(P, lines, opts);
+  }
+  // Only an equation with one = (an inequality's swap must flip its sign, so it is never swapped here), only a line the
+  // kind's own reader calls unreadable, and only when the swapped line reads. The line keeps its raw text.
+  function swapRetry(P, lineTexts, opts) {
+    var lines = lineTexts.slice(), R = kindCheck(P, lines, opts);
+    for (var tries = 0; tries < 6 && R && R.ok && R.firstUnreadable >= 0 && R.firstWrong < 0; tries++) {
+      var k = R.firstUnreadable, t = String(lines[k] == null ? '' : lines[k]);
+      // one = or one ≈ (both read the same either way round), and no other relation
+      var rel = (t.match(/=/g) || []).length === 1 && t.indexOf('\u2248') < 0 ? '=' : (t.match(/\u2248/g) || []).length === 1 && t.indexOf('=') < 0 ? '\u2248' : null;
+      if (t !== lineTexts[k] || !rel || /[<>\u2264\u2265\u2260!]/.test(t)) break;
+      var halves = t.split(rel);
+      if (!/\S/.test(halves[0]) || !/\S/.test(halves[1])) break;
+      var trial = lines.slice();
+      trial[k] = halves[1].replace(/^\s+|\s+$/g, '') + ' ' + rel + ' ' + halves[0].replace(/^\s+|\s+$/g, '');
+      var R2 = kindCheck(P, trial, opts);
+      if (!R2 || !R2.ok || !R2.lines[k] || R2.lines[k].status === 'unreadable') break;
+      R2.lines[k].raw = lineTexts[k];
+      R2.lines[k].readAs = trial[k];
+      // a function's rule written y = … asked for (expwrite): a swapped last line is right but not finished
+      var lastK = -1;
+      for (var q = 0; q < lineTexts.length; q++) if (normalize(lineTexts[q])) lastK = q;
+      if (P.kind === 'expwrite' && k === lastK && R2.state === 'complete') {
+        var swn = swapName(lineTexts[k]);
+        if (swn) { R2.state = 'incomplete'; withMsg(R2, 'fin-swap', { v: swn.name }); }
+      }
+      lines = trial; R = R2;
+    }
+    if (R && R.ok && R.lines) R.lines.forEach(function (r, i) { if (i < lineTexts.length) r.raw = lineTexts[i]; });
+    return R;
+  }
+
+  // A named form written with its sides swapped as the last line (3x + 12 = g(x), (x − 2)² + 13 = m(x), 7(6)^x = y):
+  // the line is right and the work is not finished, but the nudge says what is left, never "simplify more" (Simplify
+  // review K14, part 3): fin-swap, with the name as the student wrote it (never a value).
+  var SWAP_NAME = /^\s*([a-z](?:\s*\(\s*[a-z]\s*\))?|[a-z]_\{?[a-z0-9]+\}?)\s*$/i;
+  function swapName(raw) {
+    var t = String(raw == null ? '' : raw);
+    if ((t.match(/=/g) || []).length !== 1 || /[<>\u2264\u2265\u2260!]/.test(t)) return null;
+    var halves = t.split('='), m = SWAP_NAME.exec(halves[1]);
+    if (!m || SWAP_NAME.test(halves[0]) || !/\S/.test(halves[0])) return null;
+    return { name: m[1].replace(/\s+/g, ''), swapped: m[1].replace(/^\s+|\s+$/g, '') + ' = ' + halves[0].replace(/^\s+|\s+$/g, '') };
+  }
+  // A function's value written with its sides swapped (6 = f(3) for "find f(3)"): a value, not a named form, so the
+  // line is read as its twin f(3) = 6 and gets the twin's status (Simplify review K14, part 3)
+  var SWAP_VALUE = /^\s*([a-z]\s*\(\s*[-+]?\s*\d+(?:\.\d+)?(?:\s*\/\s*\d+)?\s*\))\s*$/i;
+  function swapValue(raw) {
+    var t = String(raw == null ? '' : raw);
+    if ((t.match(/=/g) || []).length !== 1 || /[<>\u2264\u2265\u2260!]/.test(t)) return null;
+    var halves = t.split('='), m = SWAP_VALUE.exec(halves[1]);
+    if (!m || SWAP_VALUE.test(halves[0]) || /[a-z]\s*\(/i.test(halves[0]) || !/\S/.test(halves[0])) return null;
+    return m[1].replace(/^\s+|\s+$/g, '') + ' = ' + halves[0].replace(/^\s+|\s+$/g, '');
+  }
+  function swapNudge(P, lineTexts, R, recheck) {
+    if (!R || !R.ok || R.state !== 'incomplete' || R.firstWrong >= 0 || R.firstUnreadable >= 0) return R;
+    var last = -1;
+    for (var i = 0; i < lineTexts.length; i++) if (normalize(lineTexts[i])) last = i;
+    if (last < 0) return R;
+    if (P && P.kind === 'func' && P.mode === 'evaluate') {
+      var sv = swapValue(lineTexts[last]);
+      if (sv) {
+        var tv = lineTexts.slice(); tv[last] = sv;
+        var Rv = null;
+        try { Rv = recheck(tv); } catch (e0) { Rv = null; }
+        if (Rv && Rv.ok && Rv.state === 'complete') {
+          if (Rv.lines) Rv.lines.forEach(function (r, j) { if (j < lineTexts.length) { r.raw = lineTexts[j]; r.normalized = normalize(lineTexts[j]); } });
+          return Rv;
+        }
+      }
+    }
+    var sw = swapName(lineTexts[last]);
+    if (!sw) return R;
+    var trial = lineTexts.slice(); trial[last] = sw.swapped;
+    var R2 = null;
+    try { R2 = recheck(trial); } catch (e) { R2 = null; }
+    if (R2 && R2.ok && R2.state === 'complete') withMsg(R, 'fin-swap', { v: sw.name });
+    return R;
+  }
+
+  // The pieces of a line split at its top-level commas (none inside parentheses or brackets), or null with fewer than 2.
+  function topCommaPieces(t) {
+    var out = [], depth = 0, start = 0;
+    for (var i = 0; i < t.length; i++) {
+      var c = t.charAt(i);
+      if (c === '(' || c === '[' || c === '{') depth++;
+      else if (c === ')' || c === ']' || c === '}') depth--;
+      else if ((c === ',' || c === ';') && depth === 0) { out.push(t.slice(start, i)); start = i + 1; }
+    }
+    out.push(t.slice(start));
+    return out.length >= 2 ? out : null;
+  }
+  // A comma chain of steps on a one-letter equation or inequality (Simplify review K14, part 2): every piece is a
+  // statement in the problem's letter with the problem's whole solution set, so the line is steps in order: its last
+  // piece's text. null otherwise (a list of answers, a guess list, a system's pair, coefficients, a decimal comma).
+  function commaChainLast(P, raw) {
+    if (!P || P.kind !== 'statement' || !P.stmt) return null;
+    var pieces = topCommaPieces(String(raw == null ? '' : raw));
+    if (!pieces) return null;
+    for (var k = 0; k < pieces.length; k++) {
+      if (!/\S/.test(pieces[k])) return null;
+      var L = parseLine(pieces[k], P.variable);
+      if (L.error || L.kind !== 'statement' || L.special || !L.vars.length || varProblem(L, P.variable)) return null;
+      if (!sameSet(P.stmt, L, P.holes || [])) return null;
+    }
+    return pieces[pieces.length - 1].replace(/^\s+|\s+$/g, '');
+  }
+
+  // A true side line with a letter (Simplify review K14, part 1): 3x − 5x = −2x from 3x + 8 − 5x = 2, 3x + 5x = 8x from
+  // Simplify 3x + 5 + 5x. Read as a side calculation, as a true number line already is, only when: the line is one
+  // equation true for every value of the letter; its left side is, as written, two or more of the terms of ONE side of
+  // the last correct line (or of the problem); and its right side has fewer terms.
+  // The caller asks only where the line would be wrong today, never on Evaluate, a system or a story's model line.
+  function termKeys(node) {
+    return signedTerms(node).map(function (t) {
+      var txt = t.node.toString().replace(/\s+/g, ''), sg = t.sign;
+      if (txt.charAt(0) === '-') { sg = -sg; txt = txt.slice(1); }   // -2x^2 read as (−2)·x²: the same written term
+      return (sg < 0 ? '-' : '+') + txt;
+    });
+  }
+  function letterSideLine(P, L, sources) {
+    if (!L || L.kind !== 'statement' || L.special || L.parts.length !== 1 || !L.vars.length) return false;
+    var ch = L.parts[0];
+    if (ch.sides.length !== 2 || ch.ops[0] !== '=') return false;
+    var left = ch.sides[0], right = ch.sides[1];
+    if (!sameExpr(left, right)) return false;
+    var lk = termKeys(left.node), rk = termKeys(right.node);
+    // two or more written terms on the left, fewer on the right (a group on the left, 2(x + 3) = 2x + 6, is left out on
+    // purpose: resolved K14 part 1)
+    if (lk.length < 2 || rk.length >= lk.length) return false;
+    // on a problem with no solution or every number (2(x + 3) = 2x + 5), an identity can be the slip itself
+    // (2(x + 3) = 2x + 6), so only part of a side may be worked on a side line there, never a whole side
+    var special = P.kind === 'statement' && P.set && (P.set.none || P.set.all || P.set.allBut);
+    for (var s = 0; s < sources.length; s++) {
+      var src = sources[s];
+      if (!src || !src.node) continue;
+      var pool = termKeys(src.node), fits = true;
+      if (special && lk.length >= pool.length) continue;
+      for (var i = 0; i < lk.length && fits; i++) {
+        var at = pool.indexOf(lk[i]);
+        // the first term may be written without its + (a leading term), and a leading − term matches a − term
+        if (at < 0 && i === 0 && lk[i].charAt(0) === '+') at = pool.indexOf('-' + lk[i].slice(1)) >= 0 ? -1 : pool.indexOf(lk[i]);
+        if (at < 0) fits = false; else pool.splice(at, 1);
+      }
+      if (fits) return true;
+    }
+    return false;
+  }
+  // A false side line on a Simplify problem (3x − 5x = 2x for 3x − 5x + 4): the line the student would have written
+  // with that side's work put in (2x + 4), so the slip is named as on that line (combine-sign), never "other"
+  // (Simplify review K14, part 1). Same shape as letterSideLine: two or more written terms of the source on the left,
+  // fewer on the right; null otherwise.
+  function falseSideLine(P, L, sources) {
+    if (!P || P.kind !== 'expr' || P.evaluate || !L || L.kind !== 'statement' || L.special || L.parts.length !== 1 || !L.vars.length) return null;
+    var ch = L.parts[0];
+    if (ch.sides.length !== 2 || ch.ops[0] !== '=') return null;
+    var left = ch.sides[0], right = ch.sides[1];
+    if (sameExpr(left, right)) return null;
+    var lk = termKeys(left.node), rk = termKeys(right.node);
+    if (lk.length < 2 || !rk.length || rk.length >= lk.length) return null;
+    for (var s = 0; s < sources.length; s++) {
+      var src = sources[s];
+      if (!src || !src.node) continue;
+      var pool = termKeys(src.node), fits = true;
+      for (var i = 0; i < lk.length && fits; i++) {
+        var at = pool.indexOf(lk[i]);
+        if (at < 0) fits = false; else pool.splice(at, 1);
+      }
+      if (!fits) continue;
+      var text = rk.concat(pool).join(' ').replace(/^\+/, '').replace(/ ([+-])/g, ' $1 ').replace(/([+-]) {2}/g, '$1 ');
+      var V = parseExpr(text);
+      return V && !V.error ? V : null;
+    }
+    return null;
+  }
+  function sideSources(P, lastOk, lastFull) {
+    if (P.kind === 'expr') return [lastOk && lastOk.kind === 'expr' ? lastOk : P.expr, P.expr];
+    var out = [];
+    [lastFull, P.stmt].forEach(function (S) {
+      if (S && S.kind === 'statement' && !S.special && S.parts.length === 1) out = out.concat(S.parts[0].sides);
+    });
+    return out;
   }
 
   // A run-on chain of = signs (3x = 18 = 6, 5x = 43 − 8 = 35 = x = 7): its first link is a correct step, but a later
@@ -5769,6 +6199,120 @@ html { scrollbar-gutter: stable; }
     return !ws.all && !ws.none && !ws.allBut && !ws.intervals.length && ws.points.length === 1 && near(ws.points[0], 0, 1e-9);
   }
 
+  // The division done in the other order (Simplify review K06, piece 1): 2x = 8 written as x = 2/8 (or 1/4, 0.25), and
+  // 5x + 8 = 43 answered x = 5/35. By value: the line says x = v alone, the line before (or the problem) has one
+  // solution s that is not 0, 1 or −1, and v is 1/s. Equations only, the written line only; the tag is a last resort
+  // (pickMistake's LAST list), so it fills "other" and never takes a name another rule gives.
+  function divisionFlipped(P, prev, W) {
+    if (!P || P.kind !== 'statement' || !P.stmt || !isEquationOnly(P.stmt)) return false;
+    if (!W || W.kind !== 'statement' || W.special || W.vars.length !== 1 || !isEquationOnly(W) || !isolated(W, W.vars[0])) return false;
+    var base = prev && prev.kind === 'statement' && !prev.special && prev.vars.length === 1 ? prev : P.stmt;
+    if (!isEquationOnly(base)) return false;
+    var bs = describeSet(base, base.vars[0] || P.variable), ws = describeSet(W, W.vars[0]);
+    if (bs.all || bs.none || bs.intervals.length || bs.points.length !== 1) return false;
+    if (ws.all || ws.none || ws.intervals.length || ws.points.length !== 1) return false;
+    var sv = bs.points[0], v = ws.points[0];
+    if (near(sv, 0, 1e-9) || near(Math.abs(sv), 1, 1e-9)) return false;
+    return near(v * sv, 1, 1e-9);
+  }
+
+  // A fraction in front of x divided by its top only (Simplify review K06, piece 2): (2/3)x = 10 answered x = 5 (10/2),
+  // written right after the line (p/q)x = c (or the problem), p ≥ 2. The student divided by the number next to x in
+  // part, so the hint is about the opposite operation, not about clearing fractions (a written px = c stays that).
+  function fractionTopOnly(P, prev, W) {
+    if (!P || P.kind !== 'statement' || !W || W.kind !== 'statement' || W.special || W.vars.length !== 1 || !isolated(W, W.vars[0])) return false;
+    var base = prev && prev.kind === 'statement' && !prev.special ? prev : P.stmt;
+    if (!base || base.special || base.parts.length !== 1 || base.parts[0].ops.length !== 1 || base.parts[0].ops[0] !== '=') return false;
+    var ch = base.parts[0], v = W.vars[0], k = null, c = null;
+    for (var s = 0; s < 2; s++) {
+      var a = ch.sides[s], b = ch.sides[1 - s];
+      if (a.vars.length !== 1 || a.vars[0] !== v || b.vars.length) continue;
+      var pc = exprPoly(a);
+      if (!pc || pc.length !== 2 || !near(pc[0], 0, 1e-12)) continue;
+      k = pc[1]; c = evalAt(b, 0);
+    }
+    if (k === null || !isFinite(c)) return false;
+    var f = fmtNum(Math.abs(k)), m = /^(\d+)\/(\d+)$/.exec(f);
+    if (!m || Number(m[1]) < 2) return false;
+    var ws = describeSet(W, v);
+    if (ws.points.length !== 1 || ws.intervals.length) return false;
+    return near(ws.points[0], c / (k < 0 ? -Number(m[1]) : Number(m[1])), 1e-9);
+  }
+
+  // One term read directly, coefficient and power of the letter, past exprPoly's degree-6 cap (Simplify review K06,
+  // piece 4): 2x^3, −x^9, (3x^2)^4. null for anything else (a sum, a division, a letter in an exponent).
+  function monoRead(n, v) {
+    n = strip(n);
+    if (!n) return null;
+    if (n.isConstantNode) return typeof n.value === 'number' || !isNaN(Number(n.value)) ? { c: Number(n.value), e: 0 } : null;
+    if (n.isSymbolNode) return n.name === v ? { c: 1, e: 1 } : null;
+    if (n.isOperatorNode && n.fn === 'unaryMinus' && n.args.length === 1) { var u = monoRead(n.args[0], v); return u ? { c: -u.c, e: u.e } : null; }
+    if (n.isOperatorNode && n.fn === 'multiply' && n.args.length === 2) {
+      var a = monoRead(n.args[0], v), b = monoRead(n.args[1], v);
+      return a && b ? { c: a.c * b.c, e: a.e + b.e } : null;
+    }
+    if (n.isOperatorNode && n.fn === 'pow' && n.args.length === 2) {
+      var base = monoRead(n.args[0], v), k = intOf(n.args[1]);
+      return base && k !== null && k >= 0 ? { c: Math.pow(base.c, k), e: base.e * k } : null;
+    }
+    return null;
+  }
+  function monoFactors(n, out) {
+    n = strip(n);
+    if (n && n.isOperatorNode && n.fn === 'multiply' && n.args.length === 2) { monoFactors(n.args[0], out); monoFactors(n.args[1], out); }
+    else out.push(n);
+    return out;
+  }
+  // x^a · x^b written x^(a·b), or (x^a)^b written x^(a+b): the exponents multiplied where they add, or added where they
+  // multiply. Only the line's power is compared (the coefficient may be right or not).
+  function exponentSlip(P, prev, W) {
+    if (!P || P.kind !== 'expr' || !prev || !W || prev.kind !== 'expr' || W.kind !== 'expr' || W.vars.length !== 1) return false;
+    var v = W.vars[0], w = monoRead(W.node, v);
+    if (!w || w.e < 2) return false;
+    var top = strip(prev.node);
+    if (top && top.isOperatorNode && top.fn === 'pow' && top.args.length === 2) {
+      var b = monoRead(top.args[0], v), k = intOf(top.args[1]);
+      return !!b && b.e >= 1 && k !== null && k >= 2 && b.e + k !== b.e * k && w.e === b.e + k;
+    }
+    var fs = monoFactors(prev.node, []).map(function (f) { return monoRead(f, v); });
+    if (fs.some(function (f) { return !f; })) return false;
+    var lettered = fs.filter(function (f) { return f.e >= 1; });
+    if (lettered.length < 2) return false;
+    var sum = 0, prod = 1;
+    lettered.forEach(function (f) { sum += f.e; prod *= f.e; });
+    return prod !== sum && w.e === prod;
+  }
+
+  // (a·x^m)^n written a·x^(m·n): the power reached the letter but not the number in front ((5x³)² as 5x⁶; Simplify
+  // review K06, piece 8). Only a whole line that is one power of a monomial whose number is not ±1.
+  function powerSkippedCoefficient(P, prev, W) {
+    if (!P || P.kind !== 'expr' || P.evaluate || !prev || !W || prev.kind !== 'expr' || W.kind !== 'expr' || W.vars.length !== 1) return false;
+    var v = W.vars[0], w = monoRead(W.node, v), top = strip(prev.node);
+    if (!w || !top || !top.isOperatorNode || top.fn !== 'pow' || top.args.length !== 2) return false;
+    var b = monoRead(top.args[0], v), k = intOf(top.args[1]);
+    if (!b || k === null || k < 2 || b.e < 1 || near(Math.abs(b.c), 1, 1e-12) || near(b.c, 0, 1e-12)) return false;
+    return w.e === b.e * k && near(Math.abs(w.c), Math.abs(b.c), 1e-9);
+  }
+  // A letter to the zero power read as 0 (2x⁰ as 0, 3x⁰ + 4 as 4), or a quotient whose letter cancels read as 0
+  // ((8x⁴)/(8x⁴) as 0): the line is the one before with those terms made 0 (Simplify review K06, piece 8)
+  function zeroPowerIsZero(P, prev, W) {
+    if (!P || P.kind !== 'expr' || P.evaluate || !prev || !W || prev.kind !== 'expr' || W.kind !== 'expr') return false;
+    var src = String(prev.text || '');
+    if (!src) return false;
+    var zeroed = src.replace(/([a-z])\s*\^\s*\(?\s*0+\s*\)?(?![\d.])/g, '(0)');
+    if (zeroed !== src) {
+      var Z = parseExpr(zeroed);
+      if (Z && !Z.error && sameExpr(Z, W) && !sameExpr(prev, W)) return true;
+    }
+    // a quotient whose letter cancels: the line before has the letter and a division, its value is a number that is
+    // not 0, and the line is 0
+    if (W.vars.length || !prev.vars.length || !/\/|\u00f7/.test(src)) return false;
+    var pc = exprPoly(prev), wc = exprPoly(W);
+    if (!pc || !wc) return false;
+    var deg = function (c) { var d = -1; for (var i = 0; i < c.length; i++) if (!near(c[i], 0, 1e-12)) d = i; return d; };
+    return deg(pc) === 0 && deg(wc) < 0;
+  }
+
   // Deterministic clues about a wrong line, for the hint writer and the teacher view.
   // Each detector is best-effort and has its own try, so one that fails can't drop another's tags.
   function diagnose(P, prev, W, dopts) {
@@ -5814,6 +6358,24 @@ html { scrollbar-gutter: stable; }
     var vz = false;
     try { vz = variableCanceledToZero(P, prev, W); } catch (e4) { vz = false; }
     if (vz && d.tags.indexOf('variable-canceled-to-zero') < 0) d.tags.unshift('variable-canceled-to-zero');
+    // exponents multiplied where they add (or added where they multiply), past the degree-6 cap: exponent-rules
+    var exs = false;
+    try { exs = d.tags.indexOf('exponent') < 0 && exponentSlip(P, prev, W); } catch (e9) { exs = false; }
+    if (exs) d.tags.push('exponent');
+    // the two exponent shapes with their own names (piece 8): ahead of the shape tags
+    var psc = false, zpz = false;
+    try { psc = powerSkippedCoefficient(P, prev, W); } catch (e10) { psc = false; }
+    if (psc && d.tags.indexOf('power-skipped-coefficient') < 0) d.tags.unshift('power-skipped-coefficient');
+    try { zpz = zeroPowerIsZero(P, prev, W); } catch (e12) { zpz = false; }
+    if (zpz && d.tags.indexOf('zero-power-is-zero') < 0) d.tags.unshift('zero-power-is-zero');
+    // (p/q)x = c answered x = c/p: the opposite operation, not fraction clearing (Simplify review K06, piece 2)
+    var ftop = false;
+    try { ftop = d.tags.indexOf('fraction-clearing') >= 0 && fractionTopOnly(P, prev, W); } catch (e8) { ftop = false; }
+    if (ftop) d.tags = ['inverse-operation'].concat(d.tags.filter(function (t) { return t !== 'fraction-clearing' && t !== 'inverse-operation'; }));
+    // the division done in the other order: last, a name only where no other rule gives one (pickMistake's LAST)
+    var dfl = false;
+    try { dfl = divisionFlipped(P, prev, W); } catch (e7) { dfl = false; }
+    if (dfl && d.tags.indexOf('division-flipped') < 0) d.tags.push('division-flipped');
     return d;
   }
 
@@ -5927,6 +6489,31 @@ html { scrollbar-gutter: stable; }
     return out;
   }
   // The slips a number-only line can show, from the line before it (pe, with no letter) and the student's line (W).
+  // A coefficient raised with its base (Simplify review K06, piece 5): 2·3² worked as (2·3)² = 36, 20(3)³ as 60³: the
+  // values of the number-only line with one such term a·b^n (a, b not 0, 1 or −1, n ≥ 2) changed to (a·b)^n.
+  function coefRaisedValues(node) {
+    var out = [], targets = [];
+    node.traverse(function (n) {
+      if (!n.isOperatorNode || n.fn !== 'multiply' || n.args.length !== 2) return;
+      for (var s = 0; s < 2; s++) {
+        var pw = strip(n.args[1 - s]);
+        if (!pw || !pw.isOperatorNode || pw.fn !== 'pow' || pw.args.length !== 2) continue;
+        var a = constValue(n.args[s]), b = constValue(pw.args[0]), k = intOf(pw.args[1]);
+        if (a === null || b === null || k === null || k < 2) continue;
+        if (near(a, 0, 1e-12) || near(Math.abs(a), 1, 1e-12) || near(b, 0, 1e-12) || near(Math.abs(b), 1, 1e-12)) continue;
+        targets.push({ node: n, a: a, b: b, k: k });
+      }
+    });
+    targets.forEach(function (t) {
+      try {
+        var ph = new math.SymbolNode('CRAISE');
+        var text = node.transform(function (n) { return n === t.node ? ph : n; }).toString().replace('CRAISE', '(' + fmtNum(t.a * t.b) + ')^' + t.k);
+        var ex = parseExpr(text);
+        if (!ex.error && !ex.vars.length) { var v = evalAt(ex, 0); if (isFinite(v)) out.push(v); }
+      } catch (e) { /* best effort */ }
+    });
+    return out;
+  }
   function numericTags(pe, W, word) {
     var out = [], want = evalAt(pe, 0), got = evalAt(W, 0);
     if (!isFinite(want) || !isFinite(got) || near(want, got, 1e-9)) return out;
@@ -5937,6 +6524,8 @@ html { scrollbar-gutter: stable; }
     if (signFlipValues(pe.node).some(function (x) { return near(x, got, 1e-9); })) out.push('sign');
     var ns = negSquareValue(pe.node, pe);
     if (ns !== null && near(ns, got, 1e-9)) out.push('negative-square');
+    // a coefficient raised with its base: a last resort (pickMistake's LAST), named the order of operations
+    try { if (coefRaisedValues(pe.node).some(function (x) { return !near(x, want, 1e-9) && near(x, got, 1e-9); })) out.push('coefficient-raised'); } catch (ecr) { /* best effort */ }
     return out.concat(fractionSlipTags(pe.node, got));
   }
   // ------------------------------------------------- slope from two points (A3, plan item 7)
@@ -6096,7 +6685,11 @@ html { scrollbar-gutter: stable; }
       }
       var x0 = 2;
       if (!isFinite(evalAt(pe, x0)) || !isFinite(evalAt(W, x0))) x0 = 3;
-      facts.substitution = { value: x0, previous: evalAt(pe, x0), line: evalAt(W, x0) };
+      // K03: no try-value fact when the line before has one value whatever the letter is (8y − 8y + 4, (2x + 2)/(x + 1)):
+      // that value is the problem's answer, so a hint built from it would give the answer away
+      var c2 = evalAt(pe, 2), c3 = evalAt(pe, 3), c5 = evalAt(pe, 5);
+      var constLine = isFinite(c2) && isFinite(c3) && isFinite(c5) && near(c2, c3, 1e-9) && near(c2, c5, 1e-9);
+      if (!constLine) facts.substitution = { value: x0, previous: evalAt(pe, x0), line: evalAt(W, x0) };
       return { tags: tags, facts: facts };
     }
     var ref = P.set, wset = W && W.kind === 'statement' ? describeSet(W, v) : null;
@@ -6327,8 +6920,9 @@ html { scrollbar-gutter: stable; }
       }
       // a number-only problem ends with one simple number (−4, 5/6, 3√2), not 6/20 or 2 + 12
       if (P.numeric) return isSimpleNumber(last.node) ? { done: true } : withMsg({ done: false }, 'fin-number');
-      return isSimplified(last.node, v) ? { done: true } :
-        withMsg({ done: false }, 'fin-simplify');
+      // K04 part 4 (both builders): c·x^0 and a·x^1 are not finished; when that is the only thing left, the message says so
+      if (!isSimplified(last.node, v)) return withMsg({ done: false }, 'fin-simplify');
+      return isSimplified(last.node, v, true) && !trivialPower(last.node, v) ? { done: true } : withMsg({ done: false }, 'fin-power');
     }
     // A quadratic with no real roots: a last line with a square root of a negative number (x = ±√(−4),
     // √(9 − 40) = √(−31)) is a step toward the answer, not the answer. Ask what the negative means.
@@ -6426,6 +7020,9 @@ html { scrollbar-gutter: stable; }
     var word = !!(opts && opts.word);
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
+    // graphs, an exponential function's formula and data lines: a line written with its sides swapped ("7(6)^x = y",
+    // "13 = median", "6 = f(3)") that is unreadable as written is read the other way round (Simplify review K14, part 3)
+    if (P.kind === 'graph' || P.kind === 'expwrite' || P.kind === 'data') return swapRetry(P, lineTexts || [], opts);
     if (P.kind === 'graph') return checkGraph(P, lineTexts || []);   // graphs (extension 6, Part 4)
     if (P.kind === 'literal') return checkLiteral(P, lineTexts || [], opts);
     if (P.kind === 'words') return checkWords(P, lineTexts || [], opts);
@@ -6433,9 +7030,10 @@ html { scrollbar-gutter: stable; }
     if (P.kind === 'data') return checkData(P, lineTexts || [], opts);   // data lists (extension 13): reads its rounding itself
     if (P.kind === 'interpret') return checkInterpret(P, lineTexts || []);
     if (P.round) return checkRounded(P, lineTexts || [], opts);
+    if (P.kind === 'vertex-form') return swapNudge(P, lineTexts || [], checkVertex(P, lineTexts || [], opts), function (ls) { return checkVertex(P, ls, opts); });
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return checkVertex(P, lineTexts || [], opts);
     if (P.kind === 'expwrite') return checkExpWrite(P, lineTexts || [], opts);
-    if (P.kind === 'func') return checkFunc(P, lineTexts || [], opts);
+    if (P.kind === 'func') return swapNudge(P, lineTexts || [], checkFunc(P, lineTexts || [], opts), function (ls) { return checkFunc(P, ls, opts); });
     if (P.kind === 'system') return checkSystem(P, lineTexts || [], opts);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
@@ -6454,7 +7052,12 @@ html { scrollbar-gutter: stable; }
       // "prime" ("can't be factored") is read only on Factor problems.
       // "all real numbers except 2" is read only in one-variable statement work (not next to an expression)
       // number-only work after a label ("m = 12/3", "f(3) = 11") on a number-only problem: the work is read
-      var lineText = (P.kind === 'expr' && P.numeric && numberLabel(lineTexts[i], P.variable)) || lineTexts[i];
+      var labelWork = P.kind === 'expr' && P.numeric ? numberLabel(lineTexts[i], P.evaluate ? P.evaluate.variable : null) : null;
+      var lineText = labelWork || lineTexts[i];
+      if (labelWork) r.labelText = labelWork;
+      // a comma chain of steps that each keep the problem's whole solution set ("x + 4 = 9, x = 5"): judged as its last
+      // piece (Simplify review K14, part 2); any other comma list keeps today's "or" reading (x = 3, x = −3 on x² = 9)
+      if (P.kind === 'statement') { var cc = null; try { cc = commaChainLast(P, lineText); } catch (ecc) { cc = null; } if (cc) { lineText = cc; r.chainOf = lineTexts[i]; } }
       var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineText)) ||
         parseLine(lineText, P.kind === 'statement' ? P.variable : null);
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
@@ -6462,6 +7065,7 @@ html { scrollbar-gutter: stable; }
       if (L.error === 'pm' && P.kind === 'statement' && i === lastIdx) L = pmAnswer(P, lineTexts[i]) || L;
       if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');   // x ≠ 2 next to an expression
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
+      if (L.error === 'many-vars' && labelExprLine(lineTexts[i], P)) L = err('label-expr');
       L = numericLineError(P, L, word, lineTexts[i]);
       // A line that can't be read otherwise may name a, b and c for the quadratic formula: a side line when
       // they are right, a wrong line (reason 'coefficients') when they aren't.
@@ -6480,12 +7084,22 @@ html { scrollbar-gutter: stable; }
         firstWrong = i; stopped = true; continue;
       }
       if (L.error) {
-        r.status = 'unreadable'; r.reason = L.error; unreadableMsg(r, L, P);
+        r.status = 'unreadable'; r.reason = L.error;
+        var ref = null;
+        try { ref = refineUnreadable(lineTexts[i], L, P); } catch (eru) { ref = null; }
+        if (ref) withMsg(r, ref.key, ref.params); else unreadableMsg(r, L, P);
         firstUnreadable = i; stopped = true; continue;
       }
       r.normalized = L.normalized;
       var j = L.kind === 'prime' ? judgePrimeLine(P, L, lastOk) :
         P.kind === 'expr' ? judgeExprLine(P, L, i === lastIdx) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+      // a true side line with a letter (3x − 5x = −2x): a side calculation, not a slip (Simplify review K14, part 1)
+      if (j.status === 'wrong' && (j.reason === 'changes-solutions' || j.reason === 'not-equivalent') && !P.evaluate && !(word && modelIndex < 0)) {
+        var sl = false;
+        try { sl = letterSideLine(P, L, sideSources(P, lastOk, lastFull)); } catch (esl) { sl = false; }
+        if (sl) j = { status: 'side', note: 'side calculation' };
+        else if (P.kind === 'expr') { try { j.sideAs = falseSideLine(P, L, sideSources(P, lastOk, lastFull)); } catch (efs) { j.sideAs = null; } }
+      }
       // a "prime" line, unless it is a product with a note about its sums ("2(x² + 4) is prime")
       if (L.kind === 'prime' && !j.product) r.claim = 'prime';
       r.status = j.status;
@@ -6518,6 +7132,12 @@ html { scrollbar-gutter: stable; }
       } else if (r.status === 'wrong') {
         r.prevIndex = lastOkIndex;
         r.diag = diagnose(P, lastOk || (P.kind === 'expr' ? P.expr : P.stmt), as, { word: word });
+        // a false side line on Simplify: named as the line it stands for, its tags only (its facts name that line's terms)
+        if (j.sideAs && !(r.diag.tags || []).length) {
+          var sd = null;
+          try { sd = diagnose(P, lastOk || P.expr, j.sideAs, { word: word }); } catch (esd) { sd = null; }
+          if (sd && sd.tags && sd.tags.length) r.diag = { tags: sd.tags.slice(), facts: {} };
+        }
         // x = 0.33 for an exact answer of 1/3 on a problem that doesn't ask to round: the verdict stays (answers are
         // exact unless the problem says to round), and the slip is named (exact-needed) ahead of a chance match
         var xn = false;
@@ -6551,7 +7171,9 @@ html { scrollbar-gutter: stable; }
     else if (firstUnreadable >= 0) state = 'unreadable';
     else if (lastOkIndex < 0) state = nonEmpty.length ? 'no-steps' : 'empty';
     else if (lastZeroCheck) { state = 'incomplete'; msg = withMsg({}, 'fin-keep-going'); }
-    else if (word && modelIndex >= 0 && answerOnly(P, lines[modelIndex], lineTexts[modelIndex])) {
+    // opts.modelGiven: the story prints its own equation (a data flag on the problem, Simplify review K02 part 6), so the
+    // student need not write it first
+    else if (word && modelIndex >= 0 && !(opts && opts.modelGiven) && answerOnly(P, lines[modelIndex], lines[modelIndex].labelText || lineTexts[modelIndex])) {
       state = 'need-equation';
       msg = withMsg({}, 'need-equation', { v: P.variable });
     } else if (zpLine && zp) {
@@ -7090,6 +7712,10 @@ html { scrollbar-gutter: stable; }
 
   function looseText(t) {
     return normalizeSymbols(String(t || '')).toLowerCase()
+      // a division said in words or with ÷ between two numbers ("8 ÷ 2", "8 divided by 2", "8 over 2", "8 dividido
+      // entre 2") is read as 8/2, so a hint refused with "/" is refused with these too (Simplify review K06). A lone
+      // "entre" (also "between") is never read this way.
+      .replace(/(\d)\s*(?:÷|\bdivided\s+by\b|\bover\b|\bdividido\s+entre\b)\s*(?=[-\d])/g, '$1/')
       .replace(/\s*(<=|>=|=|<|>|≈|\/)\s*/g, '$1');
   }
   function normalizeSymbols(t) {
@@ -7140,6 +7766,33 @@ html { scrollbar-gutter: stable; }
       });
     }
     for (var i = 0; i < forms.length; i++) if (forms[i].length >= 3 && t.indexOf(forms[i]) >= 0) return { form: forms[i] };
+    return null;
+  }
+
+  // K03: the one value of an expression problem whose value does not depend on its letter, or null. Read only: P is
+  // never written (P.numeric decides verdicts). The same finite value at 2, 3 and 5 counts as one value.
+  function constantValue(P) {
+    if (!P || !P.expr || !P.expr.vars || !P.expr.vars.length) return null;
+    var a = evalAt(P.expr, 2), b = evalAt(P.expr, 3), c = evalAt(P.expr, 5);
+    if (!isFinite(a) || !isFinite(b) || !isFinite(c) || !near(a, b, 1e-9) || !near(a, c, 1e-9)) return null;
+    return Math.abs(a) < 1e-12 ? 0 : a;
+  }
+  // Level (a), every caller: the value right after a verb ("comes out to 2", "is 2", "da 2"). Level (b), AI text only:
+  // the value anywhere, the problem's own numbers too, except a line number ("line 2") and a digit joined to a letter,
+  // a power or a bracket ("4x⁴", "x^2", "(2", "2)").
+  var CONST_VERB = '\\b(?:comes? out to|is|equals?|gives?|da|sale|es|vale|queda)\\s+';
+  function constantLeak(t, value, anyText) {
+    var forms = numberForms(value), texts = answerSpellings(t, true, false), tail = '(?![0-9]|[./][0-9])', i, k;
+    for (k = 0; k < forms.length; k++) {
+      var e = escRe(forms[k]), verb = new RegExp(CONST_VERB + e + tail);
+      for (i = 0; i < texts.length; i++) if (verb.test(texts[i])) return forms[k];
+      if (!anyText) continue;
+      var alone = new RegExp('(?:^|[^0-9./a-z^(])' + e + '(?![0-9]|[./][0-9]|[a-z(^)²³⁴⁵⁶⁷⁸⁹])');
+      for (i = 0; i < texts.length; i++) {
+        var u = texts[i].replace(/\b(?:lines?|l[ií]neas?)\s+\d+/g, ' ');
+        if (alone.test(u)) return forms[k];
+      }
+    }
     return null;
   }
 
@@ -7215,6 +7868,12 @@ html { scrollbar-gutter: stable; }
       // review fix 6-6: "11.0", "11,0", and a number word after a verb ("the answer is eleven", "da once")
       var nsf = numberSaid(t, ansForms, []);
       if (nsf) return { value: ans, form: nsf };
+    }
+    // K03: a Simplify problem whose value does not depend on its letter (8y − 8y + 4, (2x + 2)/(x + 1)) has one number
+    // for an answer. Every caller: that number right after a verb. AI text (opts.anyLetter): the number anywhere.
+    if (!P.numeric && P.kind === 'expr') {
+      var cv = constantValue(P);
+      if (cv != null) { var cfl = constantLeak(t, cv, !!(opts && opts.anyLetter)); if (cfl) return { value: cv, form: cfl }; }
     }
     var compact = t.replace(/\s+/g, ''), noStar = compact.replace(/\*/g, '');
     var fs = expressionAnswerForms(P);
@@ -7871,14 +8530,39 @@ html { scrollbar-gutter: stable; }
       }
     } catch (e11) {}
     var carried = function (t) { return !known || !!known[fmtNum(Math.abs(t.coef.n / t.coef.d))]; };
+    // a term written exactly as it was, on the same side of the line before (the 2x of "2x = -8" after "2x + 3 = 11"),
+    // is not where the slip is: its sign is never marked (November rule 5b-4; Simplify review K14, part 4)
+    var keptInPlace = function (t, s0) {
+      if (!PT || !PT.ok || PT.sides.length !== sides.length || !PT.sides[s0]) return false;
+      return PT.sides[s0].terms.some(function (u) { return !u.group && u.like === t.like && u.coef.n * t.coef.d === t.coef.n * u.coef.d; });
+    };
+    // a line of the answer's form: the letter alone on one side, one plain number on the other (x = -3, -3 = x)
+    var answerForm = T.kind !== 'expr' && sides.length === 2 && loose.length === 2 && sides[0].terms.length === 1 && sides[1].terms.length === 1 &&
+      sides.every(function (sd) { return !sd.groups || !sd.groups.length; }) &&
+      sides.some(function (sd) { var u = sd.terms[0]; return u.variable && u.power === 1 && u.coef.n === u.coef.d && !signOf(u); }) &&
+      sides.some(function (sd) { var u = sd.terms[0]; return !u.variable && !u.power; });
     // sign: one term's sign flipped
+    var movedByKept = false;
+    var flipOf = function (t) {
+      var sg0 = signOf(t), body0 = norm.slice(bodyStart(t), t.end);
+      return sg0 ? splice(t.start, t.end, (sg0 === '+' ? '-' : '+') + ' ' + body0) : splice(t.start, t.end, '-' + body0);
+    };
     for (i = 0; i < loose.length; i++) {
       t = loose[i].t;
       if (!carried(t)) continue;
-      var sg = signOf(t), body = norm.slice(bodyStart(t), t.end), flipped;
-      if (sg) flipped = splice(t.start, t.end, (sg === '+' ? '-' : '+') + ' ' + body);
-      else flipped = splice(t.start, t.end, '-' + body);
-      if (fits(flipped)) return sg ? { level: 'sign', start: t.start, end: t.start + 1, text: norm } : { level: 'sign', start: t.start, end: t.end, text: norm };
+      // (on an answer line only the letter counts as kept: -3 = x from x - 3 = 0 keeps its mark on the number)
+      if ((!answerForm || t.variable) && keptInPlace(t, loose[i].s)) { if (!movedByKept && fits(flipOf(t))) movedByKept = true; continue; }
+      var sg = signOf(t);
+      if (fits(flipOf(t))) {
+        // never a new lone sign on an answer line (Simplify review K14, C6): when the kept term's flip would have been
+        // the mark, the mark that moved onto a sign covers the signed number (-3 in x = -3 from x - 3 = 0), never the
+        // lone "-"; a lone sign that was the mark before this rule (x = -3 from -2x = -6) stays as it was
+        if (sg && movedByKept && answerForm) {
+          var nsg = /^\(?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?\)?\s*$/.exec(norm.slice(bodyStart(t), t.end));
+          if (nsg) return { level: 'number', start: t.start, end: t.end, text: norm };
+        }
+        return sg ? { level: 'sign', start: t.start, end: t.start + 1, text: norm } : { level: 'sign', start: t.start, end: t.end, text: norm };
+      }
     }
     // number / term: another number in the term, or another term in its place (found by what the line is missing)
     var x0 = null;
@@ -7935,7 +8619,7 @@ html { scrollbar-gutter: stable; }
     }
     var unchanged = function (t) { return prevLoose.some(function (u) { return u.like === t.like && u.coef.n * t.coef.d === t.coef.n * u.coef.d; }); };
     var worked = function (t, j) {   // the tie-break above as a score: 1 for a term that is not where the slip is
-      if (scaledBy !== null) return ratioAt[j] === scaledBy ? 1 : 0;
+      if (scaledBy !== null) return ratioAt[j] === scaledBy ? 3 : 0;   // a term scaled as the right step scales it (term A, Simplify review K14 part 4: S22)
       return (unchanged(t) ? 1 : 0) + (numberSpan(t) ? 0 : 1);
     };
     for (i = 0; i < loose.length; i++) {
@@ -7990,7 +8674,11 @@ html { scrollbar-gutter: stable; }
         var signed = t.coef.n / t.coef.d, flips = need.q === t.power && (need.k < 0) !== (signed < 0) ? 0.25 : 0;
         // fromNowhere breaks a tie only: a fix whose size the line before never had (−3x − 4 + 2x = 10 from −3(x − 4) + 2x = 10:
         // 5x for −3x would fit, but 5 comes from nowhere; 12 for −4 is −3 times −4) is the less likely slip
-        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start, kindChange: need.q !== t.power,
+        var nsp = spanFor(t, need.q === t.power ? 'number' : 'term');
+        // a fix that only turns the number's sign (−8 for 8, when the sign loop above left the term alone): the signed
+        // number is marked (−8), never the bare 8 or a lone sign (Simplify review K14, part 4)
+        if (need.q === t.power && signOf(t) === '-' && nsp.level === 'number' && near(need.k, -signed, 1e-9)) nsp = { level: 'number', start: t.start, end: nsp.end, text: norm };
+        found.push({ span: nsp, score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start, kindChange: need.q !== t.power,
           fromNowhere: known && need.q === t.power && !known[fmtNum(Math.abs(need.k))] ? 1 : 0 });
       }
     }
@@ -8012,7 +8700,10 @@ html { scrollbar-gutter: stable; }
       return null;
     };
     if (found.length) {
-      found.sort(function (a, b) { return a.score - b.score || (a.fromNowhere || 0) - (b.fromNowhere || 0) || a.at - b.at; });
+      // a fix whose size the line before never had also outweighs a flipped sign (S02: 4x − 4 − 2x + 3 = 0 from
+      // 4(x − 1) − 2(x + 3) = 0: + 3 for − 6 is a size the line before had, − 4 for − 13 is not; Simplify review K14)
+      var fnw = function (a) { return a.score + (a.fromNowhere ? 0.5 : 0); };
+      found.sort(function (a, b) { return fnw(a) - fnw(b) || a.score - b.score || a.at - b.at; });
       // a term whose only fix changes its kind (− 6x to + 8 in 5x² − 6x − 3 − x² − 3x − 4) is a strange slip: when a run
       // of flipped signs fits (the minus in front of the parentheses that did not reach − 3x − 4), the run is the mark
       if (found[0].kindChange) { var runFirst = termsRun(); if (runFirst) return runFirst; }
@@ -10245,6 +10936,20 @@ html { scrollbar-gutter: stable; }
     return true;
   }
 
+  // A last line written to the asked decimal place (every number with at least that many decimals) whose value is
+  // more than 1.5 places off: 3.00 or 3.30 for 3.333 to the hundredth. Not a rounding slip (Simplify review K06).
+  function rdPadded(text, W, E, place) {
+    if (!(place <= 0.1) || !W || !E || W.length !== E.length) return false;
+    var need = Math.round(-Math.log(place) / Math.LN10), nums = (normalize(text) || '').match(/\d*\.?\d+/g) || [];
+    if (!nums.length) return false;
+    for (var k = 0; k < nums.length; k++) {
+      var dot = nums[k].indexOf('.');
+      if (dot < 0 || nums[k].length - dot - 1 < need) return false;
+    }
+    for (var i = 0; i < E.length; i++) if (Math.abs(W[i] - E[i]) > 1.5 * place * (1 + 1e-9)) return true;
+    return false;
+  }
+
   function checkRounded(P, lineTexts, opts) {
     var RD = P.round, word = !!(opts && opts.word), T = rdTarget(P) || P;
     var texts = lineTexts.map(rdReadable);
@@ -10282,13 +10987,17 @@ html { scrollbar-gutter: stable; }
           r.normalized = normalize(texts[j]);
           r.prevIndex = prev;
           if (verdicts[j] === 'within') { r.status = 'ok'; r.rounded = { place: RD.place }; r.note = 'rounded to ' + RD.words; prev = j; }
-          else { r.status = 'wrong'; r.reason = 'rounding'; r.diag = { tags: ['rounding-place'], facts: { place: RD.place } }; }
+          else if (rdPadded(texts[j], rdLineValues(texts[j], P, E, true), E, RD.place)) {
+            // a padded answer (3.00 or 3.30 for 3.333 to the hundredth): written to the place, but the value is off, so
+            // it is not a rounding slip (Simplify review K06, piece 3); the status stays wrong
+            r.status = 'wrong'; r.reason = T.kind === 'expr' ? 'not-equivalent' : 'changes-solutions'; r.diag = { tags: [], facts: {} };
+          } else { r.status = 'wrong'; r.reason = 'rounding'; r.diag = { tags: ['rounding-place'], facts: { place: RD.place } }; }
         }
         R.firstUnreadable = -1;
         R.message = null; R.messageKey = null; R.messageParams = null;
         if (verdicts[lastIdx] === 'within') {
           R.firstWrong = -1; R.lastOkIndex = lastIdx;
-          if (word && R.modelIndex === stop && T.kind === 'statement') { R.state = 'need-equation'; withMsg(R, 'need-equation', { v: T.variable }); }
+          if (word && R.modelIndex === stop && T.kind === 'statement' && !(opts && opts.modelGiven)) { R.state = 'need-equation'; withMsg(R, 'need-equation', { v: T.variable }); }
           else R.state = 'complete';
         } else { R.firstWrong = lastIdx; R.lastOkIndex = prev; R.state = 'wrong'; }
         return R;
@@ -12485,7 +13194,12 @@ html { scrollbar-gutter: stable; }
           if (same) pieces = pieces.slice(1);
         }
         // a label that is no call of the problem ("y = 3.5(6) + 10", "a_6 = 31") in front of number-only work
-        else if (!lead && ask.mode === 'evaluate' && pieces.length === 2 && numberLabel(t, P.variable)) pieces = pieces.slice(1);
+        else if (!lead && ask.mode === 'evaluate' && pieces.length === 2 && numberLabel(t, P.variable)) {
+          // the label on the left drops the left piece; on the right ("2(3) + 10 = y", Simplify review K02) the right
+          // piece, and never a call of the problem's functions, which is the claim itself (7 = f(3) stays false)
+          if (NUMBER_LABEL.test(t)) pieces = pieces.slice(1);
+          else if (!new RegExp('^\\s*[' + FN_NAMES + ']\\s*\\(', 'i').test(pieces[1])) pieces = pieces.slice(0, 1);
+        }
         for (var i = 0; i < pieces.length; i++) {
           if (!pieces[i].trim()) return { parts: [t] };   // "f(3) =": the engine names the empty side
           var r = fnResolve(pieces[i], F, 0);
@@ -15227,6 +15941,23 @@ html { scrollbar-gutter: stable; }
     interpretText: interpretText,
     interpretShow: interpretShow,
     check: check,
+    // B8's fact (Simplify review; the words are K04's): finished work whose only line of the student's own is the answer.
+    // { complete, own: the non-empty lines that are not a copy of the problem, answerOnly: complete with own === 1 }.
+    // A line done for the student or from the sample is the page's to leave out before calling this.
+    answerOnly: function (problemRaw, lines, opts) {
+      var r = check(problemRaw, lines || [], opts);
+      if (!r.ok) return { complete: false, own: 0, answerOnly: false };
+      var body = (normalize(r.problem.body || '') || '').replace(/\s+/g, ''), own = 0;
+      var swapped = body.split('=').length === 2 ? body.split('=')[1] + '=' + body.split('=')[0] : null;
+      (lines || []).forEach(function (t) {
+        var n = (normalize(t) || '').replace(/\s+/g, '');
+        if (n && n !== body && n !== swapped) own++;
+      });
+      return { complete: r.state === 'complete', own: own, answerOnly: r.state === 'complete' && own === 1 };
+    },
+    // the number work after a label on a number-only problem ("x = -8 + 10", "-8 + 10 = x", "m = 12/3"), as check()
+    // reads it, or null (never the Evaluate letter; Simplify review K02)
+    labelWork: function (P, raw) { return P && P.ok && P.kind === 'expr' && P.numeric ? numberLabel(raw, P.evaluate ? P.evaluate.variable : null) : null; },
     funcLine: funcLine,
     // a graph phrase ("left 7", "shifted 2 units to the left") in one language's words ("izquierda 7"), or null
     funcPhrase: function (text, lang) { var g = fnPhrase(text); return g ? fnEffectText(g, lang) : null; },
@@ -15319,7 +16050,7 @@ html { scrollbar-gutter: stable; }
     'how-3a': 'This is a prototype.', 'how-3b': 'It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.',
     'teacher-toggle': 'Teacher view (shows answers)',
     // the teacher word (for a page whose address can't carry ?teacher=1, like a Claude Artifact): in "For teachers"
-    'tw-label': 'Teacher word', 'tw-go': 'Turn on teacher view', 'tw-no': 'That word doesn’t turn it on.',
+    'tw-label': 'Teacher word', 'tw-go': 'Show the teacher tools', 'tw-no': 'That word doesn’t turn it on.',
     'ft-summary': 'For teachers',
     'how-ai-off': 'The AI coach is off right now, so the hints come from the checker’s own list.',
     'tree-tutor-toggle': 'Teacher notes: gaps, the help each skill needed, and unlocking a skill for this visit (English only)',
@@ -15331,7 +16062,6 @@ html { scrollbar-gutter: stable; }
     'class-bad-format': 'A class code has 6 letters and numbers.',
     'class-not-found': 'We can’t find that class code. Check it with your teacher.',
     'class-offline': 'The class server didn’t answer. Try again.',
-    'class-teacher-link': 'For teachers: make a class code',
     'pill-pending': 'AI coach: connecting…', 'pill-on': 'AI coach: on', 'pill-off': 'AI coach: off · built-in hints',
     'ai-off': 'The AI coach is off for this view, so you’ll get built-in hints.',
     'ai-rate': 'Too many requests right now. Wait a minute, then try again.',
@@ -15479,6 +16209,7 @@ html { scrollbar-gutter: stable; }
     'unl-failed-title': 'Not yet, and that is fine',
     'unl-stopped-title': 'Paused for now',
     'unl-failed': 'Let’s build up “{skill}” first. It is the step this skill needs.',
+    'unl-failed-target': 'Practice “{skill}” itself, then try the check again. Your work on it is kept.',
     'unl-practice': 'Practice: {skill}',
     'unl-again': 'Try the check again',
     'unl-stopped': 'You stopped the check. You can try it again any time.',
@@ -15665,12 +16396,14 @@ html { scrollbar-gutter: stable; }
     'sr-ok': 'This step checks out', 'sr-side': 'Side calculation, not counted as a step', 'sr-wrong': 'This step needs another look',
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
     'placeholder-first': 'Your first step, like 5x + 2 = 17', 'placeholder-word': 'Your equation for the story, using {v}', 'placeholder-next': 'Next step',
+    'placeholder-word-num': 'Your math for the story', 'placeholder-word-expr': 'Your expression, using {v}',
     // line 1's grey text on a problem whose lines are not equations (the December 2026 review, 4.4): words only
     'placeholder-point': 'Your first line, like (x, y)', 'placeholder-number-line': 'A number on the number line',
     'placeholder-boundary': 'Your first line, like y = mx + b', 'placeholder-choose': 'The letter of the graph you pick',
     'placeholder-read': 'What the graph or table shows', 'placeholder-data': 'Your first step with the values',
     'placeholder-data-word': 'Your answer, in a word or two', 'placeholder-shift': 'Which way it moves, and how far',
     'placeholder-func': 'Your first step, like {f} = …',
+    'placeholder-type': 'Your first step. Type {sign} as {typed}',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
     'note-side': 'side calculation', 'note-unclear': 'Hard to read in the photo. Check this line.',
@@ -15679,24 +16412,31 @@ html { scrollbar-gutter: stable; }
     'line': 'line {n}', 'the-problem': 'the problem',
     'warm-your-answer': 'your answer',
     'false-arith': '{L} isn’t a true statement. Work out each side again: do they really match?',
-    'try-value': 'Try x = {x} in both: {p} comes out to {a}, but {n} comes out to {b}. Equal expressions always match.',
-    'catch-nudge-sign-slip': 'In {n}, look at {part}. Work out the sign of that part again from {p}, one term at a time.',
-    'catch-nudge-arithmetic': 'In {n}, look at {part}. Work that part out again from {p} on the side of your paper.',
+    'try-value': 'If {v} = {x}, {p} gives {a}, but {n} gives {b}.',
+    'catch-nudge-sign-slip': 'In {n}, look at {part}. Work out its sign again from {p}, term by term.',
+    'catch-nudge-arithmetic': 'In {n}, look at {part}. Work that part out again from {p}, on scrap paper.',
     'catch-nudge-other': 'In {n}, look at {part}. Redo just that part from {p}: what should it be?',
+    // K12: the action alone, for hint 2 after the try-value sentence (it names {part} itself)
+    'catch-act-sign-slip': 'Work out the sign of {part} again from {p}.',
+    'catch-act-arithmetic': 'Work out {part} again from {p}, on scrap paper.',
+    'catch-act-other': 'Redo {part} from {p}: what should it be?',
+    'kh-part-act': 'Check {part} against the problem again.',
+    'catch-act-lone-sign': 'Check {part} against {p}, term by term.',
+    'catch-nudge-lone-sign': 'In {n}, look at {part}. Check it against {p}, term by term.',
     // hints 1 (-q) and 2 (-n) of a catch-all slip on a graph, data or graph-move problem, in that problem's shape (the
     // December 2026 review, 4.4); kh-part is hint 2 when the page marks a part of the line
     'kh-graph-sign-slip-q': 'Which point in {n} landed on the other side of zero? Check the sign of each number.',
-    'kh-graph-sign-slip-n': 'In {n}, check each sign against the problem, one number at a time. A negative number sits on the other side of zero.',
+    'kh-graph-sign-slip-n': 'In {n}, check each sign against the problem. A negative number sits on the other side of zero.',
     'kh-graph-arithmetic-q': 'Check each number in {n} against the problem. Where does each number come from?',
-    'kh-graph-arithmetic-n': 'In {n}, work out each number again on the side of your paper, one at a time.',
-    'kh-graph-other-q': 'Read the problem again. Which point or mark in {n} does not match what it asks?',
-    'kh-graph-other-n': 'Check {n} one piece at a time: each point, each sign and each word. Which piece does not match the problem?',
+    'kh-graph-arithmetic-n': 'In {n}, work out each number again, one at a time.',
+    'kh-graph-other-q': 'Read the problem again. Which point or mark in {n} does not match the problem?',
+    'kh-graph-other-n': 'Check {n} piece by piece: each point, sign and word. Which piece does not match the problem?',
     'kh-data-sign-slip-q': 'Compare the numbers in {n} with the list. Did a sign change on the way?',
-    'kh-data-sign-slip-n': 'In {n}, check each value against the list in the problem, one at a time.',
+    'kh-data-sign-slip-n': 'In {n}, check each value against the problem’s list.',
     'kh-data-arithmetic-q': 'Check the arithmetic in {n}. Did you use every value in the list, each one once?',
     'kh-data-arithmetic-n': 'In {n}, count the values in the list again. Then redo the math on the side of your paper.',
     'kh-data-other-q': 'Read the question again: which number does it ask for? How does {n} find that number?',
-    'kh-data-other-n': 'Work that number out again on your paper, one step at a time. Which part of {n} comes out different?',
+    'kh-data-other-n': 'Work that number out again on paper, step by step. Which part of {n} comes out different?',
     'kh-shift-sign-slip-q': 'Which way does the change in the problem move the graph? Check the direction in {n}.',
     'kh-shift-sign-slip-n': 'In {n}, try one input in both functions. Which way did the point move, and how far?',
     'kh-shift-arithmetic-q': 'How far does the change in the problem move the graph? Check the number in {n}.',
@@ -15705,10 +16445,10 @@ html { scrollbar-gutter: stable; }
     'kh-shift-other-n': 'In {n}, try one input in both functions. Which way did the point move, and how far?',
     'kh-part': 'In {n}, look at {part}. Check that part against the problem again.',
     'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
-    'ex-notes': 'Look in your notes for a worked example of this kind of step, or ask your teacher to show you one. Then try {n} again.',
+    'ex-none': 'There is no example for this one yet. Show your teacher {n}, or try a different problem.',
     'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3', 'hint-4': 'Hint 4', 'hint-5': 'Solution',
     'ex-intro': 'Here’s a similar problem, worked correctly:',
-    'src-ai': 'From the AI coach, checked for answer giveaways', 'src-ai-example': 'From the AI coach, checked for answer giveaways and verified step by step', 'src-builtin': 'Built-in hint',
+    'src-ai': 'From the AI coach, checked for answer giveaways', 'src-ai-example': 'From the AI coach, checked for giveaways and verified step by step', 'src-builtin': 'Built-in hint',
     'coach': 'Coach', 'thinking-example': 'Writing a similar example and checking every step…', 'thinking-question': 'Writing a question for you…',
     // the ladder's levels 4 (a guided step: the move, never the line) and 5 (the bank problem's own worked solution)
     'guide-step': 'Guide me through this step', 'show-solution': 'Show the full solution',
@@ -15718,7 +16458,7 @@ html { scrollbar-gutter: stable; }
     'solution-intro': 'Here is this problem worked out, one change per line.',
     'solution-after': 'Read each line and ask what changed. Then clear your work and try it again without looking.',
     'solution-src': 'Solution checked step by step by the math checker',
-    'solution-none': 'There is no worked solution for a problem you typed. Try Show me a similar example, or ask your teacher.',
+    'solution-none': 'There is no worked solution for a problem you typed. Ask your teacher, or try a different problem.',
     'stop': 'Stop', 'still-stuck': 'I’m still stuck', 'show-example': 'Show me a similar example', 'ladder': 'Hint {n} of 5',
     'explain-from-line': 'Line {n}', 'explain-from-problem': 'The problem', 'explain-to': '{from} → line {n}',
     'explain-aria': 'Step to explain', 'explain-placeholder': 'I did this because…', 'explain-label': 'Explain one step in your own words',
@@ -15734,12 +16474,17 @@ html { scrollbar-gutter: stable; }
     'unread-t': 'I can’t read line {n} yet', 'unread-default': 'Check for a typo.', 'unread-end': ' Then check again.',
     'incomplete-t': 'So far, so good', 'incomplete-default': 'Every step is correct so far. Keep going.',
     'done-t': 'Every step checks out', 'done-sys-one': 'You found both {a} and {b}, so you solved it.',
-    'done-sys-special': 'You named what kind of answer the system has, so you solved it.',
+    'done-sys-special': 'You named the system’s kind of answer, so you solved it.',
     'done-factor': 'It’s factored, and that finishes it.', 'done-simplify': 'It’s fully simplified, and that finishes it.',
     'done-story': 'Your last line answers the question, so you solved it.',
     'done-prime': 'Your last line shows it can’t be factored, so you solved it.',
     'done-solve': '{v} is by itself, so you solved it.',
     'done-none': 'Your last line shows there is no solution, so you solved it.',
+    'done-none-line': '{line} is never true, so there is no solution.', 'done-all-line': '{line} is always true, so every number is a solution.',
+    'done-none-words': 'There is no solution.', 'done-all-words': 'Every number is a solution.',
+    'look-under': 'Change line {n} itself. The lines under it wait until line {n} checks out.',
+    'look-under-named': 'Change line {n} itself; the lines under it wait.',
+    'cele-answer-only': 'You got the right answer on your own. Next time, show your steps.',
     'done-all': 'Your last line shows every number works, so you solved it.',
     'done-all-except': 'Your last line shows which numbers work, so you solved it.',
     'need-eq-t': 'Write the equation first',
@@ -16053,7 +16798,8 @@ html { scrollbar-gutter: stable; }
     'pm-src': 'Picture from the math checker',
     'pm-hint': 'I’d like a hint',
     // a new slip after hints were shown: the coach box says why the hint ladder is back at the start (December 2026 review, 4.12)
-    'hint-restart': 'This is a new slip, so the hints start again.',
+    'hint-restart': 'The hints start again for line {n}.',
+    'hint-kept': 'Line {n} still needs a look.', 'hint-kept-next': 'Your next hint is ready.',
     'pm-ladder': 'Picture, then hint {n} of 5',
     'pm-ladder-0': 'Picture, no hint yet',
     'pm-outlined': 'Outlined: {list}.',
@@ -16130,30 +16876,39 @@ html { scrollbar-gutter: stable; }
     // small steps, part 1, section 1: show where (the look-again mark), then what (the named slip), then a warm-up
     'note-look': 'look again',
     'sr-look': 'Take another look at line {n}.',
+    'sr-go-line': 'Goes to that line.', 'sr-math-word': 'Math word.', 'sr-skip-work': 'Skip to my work', 'sr-skip-tree': 'Skip to the skill tree',
+    'sr-sign-minus': 'the minus sign', 'sr-sign-plus': 'the plus sign', 'sr-word-minus': 'minus', 'sr-word-plus': 'plus',
     'sr-look-part': 'Take another look at line {n}, at {part}.',
+    'look-part-minus': 'the minus sign',
+    'look-part-plus': 'the plus sign',
     'sr-look-after': 'Line {n} doesn’t follow from the line before it. Take another look.',
     'look-mark': 'look here',
     'look-t': 'Let’s look at line {n} together',
     'look-named': 'This looks like a slip with {what}.',
     'look-named-help': 'The picture and the example below show the move.',
     'look-tries': 'Change the line, then check again.',
-    'mt-distribute-partial': 'the distributive property', 'mt-distribute-negative': 'a minus sign in front of parentheses',
-    'mt-move-term-sign': 'moving a term to the other side', 'mt-divide-one-term': 'dividing every term', 'mt-inverse-operation': 'the opposite operation',
-    'mt-sign-slip': 'a negative sign', 'mt-arithmetic': 'the arithmetic', 'mt-combine-unlike': 'like terms', 'mt-inequality-flip': 'the inequality sign',
+    'mt-distribute-partial': 'the distributive property', 'mt-distribute-negative': 'a minus sign before parentheses',
+    'mt-move-term-sign': 'moving a term over', 'mt-divide-one-term': 'dividing every term', 'mt-inverse-operation': 'the opposite operation',
+    'mt-sign-slip': 'the sign of a term', 'mt-arithmetic': 'the arithmetic', 'mt-combine-unlike': 'like terms', 'mt-inequality-flip': 'the inequality sign',
     'mt-inequality-endpoint': 'the boundary number (< or ≤)', 'mt-square-binomial': 'squaring a sum', 'mt-factoring': 'the factors',
     'mt-called-prime': 'a factoring pattern', 'mt-zero-product': 'setting each factor to 0', 'mt-lost-solution': 'keeping both solutions',
-    'mt-extra-solution': 'checking the answer', 'mt-exponent-rules': 'an exponent rule', 'mt-like-terms-exponent': 'adding x and x',
+    'mt-extra-solution': 'checking the answer', 'mt-exponent-rules': 'an exponent rule', 'mt-power-skipped-coefficient': 'raising the number in front too', 'mt-zero-power-is-zero': 'what a zero power means', 'mt-like-terms-exponent': 'adding x and x',
     'mt-setup-reversed-order': 'the order of a subtraction', 'mt-fraction-clearing': 'clearing the fractions', 'mt-changed-symbol': 'the symbol between the sides',
     'mt-changed-type': 'an equals sign that doesn’t belong', 'mt-substituted-same-equation': 'which equation to substitute into',
     'mt-elimination-alignment': 'lining up the terms', 'mt-special-case-mixup': '“no solution” and “all real numbers”', 'mt-forgot-plus-minus': 'the ± after a square root',
     'mt-negative-square': 'squaring a negative number', 'mt-discriminant-sign': 'the signs in b² − 4ac', 'mt-neg-b-dropped': 'the −b in the formula', 'mt-formula-denominator': 'the 2a under the formula',
     'mt-complete-square-unbalanced': 'adding to both sides', 'mt-word-setup': 'matching the equation to the story', 'mt-rate-start-swap': 'the starting amount',
     'mt-add-vs-multiply': 'adding or multiplying', 'mt-setup-wrong-operation': 'going up or going down', 'mt-growth-factor-rate': 'the growth factor',
-    'mt-inequality-words': '“at least” and “at most”', 'mt-one-side-only': 'doing the same thing to both sides', 'mt-order-of-operations': 'the order of operations',
+    'mt-inequality-words': '“at least” and “at most”', 'mt-one-side-only': 'doing the same to both sides', 'mt-order-of-operations': 'the order of operations',
     'mt-dropped-variable': 'keeping the letter', 'mt-add-across-fractions': 'adding fractions', 'mt-fraction-divide-flip': 'dividing fractions', 'mt-other': 'this step',
     'mt-inverse-inside-side': 'combining terms on one side',   // Algebra 1 plan, item 1
-    'mt-slope-flipped': 'the top and bottom of the slope', 'mt-rate-ignores-x-step': 'dividing by the change in x',
-    'mt-variable-canceled-to-zero': 'what is left when the x-terms cancel',
+    'mt-slope-flipped': 'the top and bottom of slope', 'mt-rate-ignores-x-step': 'dividing by the change in x',
+    'mt-variable-canceled-to-zero': 'what is left after x cancels',
+    // Simplify review K06: the new catalog entry, and six ids pickMistake can return that had no phrase
+    'mt-divided-other-order': 'which number goes on the bottom',
+    'mt-sequence-n-off-by-one': 'n − 1 in the formula', 'mt-exp-division-reversed': 'the order of the ratio',
+    'mt-exp-ratio-not-root': 'the change for one step', 'mt-exp-start-not-at-zero': 'the starting value at x = 0',
+    'mt-shift-axis-swap': 'the direction of the shift', 'mt-association-strength': 'reading the scatter plot',
     'warm-t': 'Let’s warm up on this move.',
     'warm-intro': 'Three quick questions, then back to your problem. Your work stays as it is.',
     'warm-q': 'Question {i} of {n}',
@@ -16190,6 +16945,7 @@ html { scrollbar-gutter: stable; }
     'move-desc-power-group': 'Write the square as two copies of the group, then multiply every term by every term.',
     'move-desc-groups': 'Multiply every term in one group by every term in the other.',
     'move-desc-slope': 'Divide the change in y by the change in x.',
+    'move-desc-zero-letter': 'Zero times any {v} is 0, so is this line ever true?',
     'nx-l4': 'Here is the same move with other numbers.',
     'nx-done': 'You finished this one. Nice work.',
     'nx-unknown': 'I can’t plan the next move for this line yet. A hint can still help.',
@@ -16204,7 +16960,8 @@ html { scrollbar-gutter: stable; }
     'nx-step': 'Step {k}',
     // section 4: worked examples ("See an example")
     'exm-btn': 'See an example',
-    'exm-aria': 'A worked example of this kind of problem, with other numbers. Never your own problem.',
+    'exm-aria': 'See an example: a worked problem with other numbers, never your own problem.',
+    'exm-desc': 'A worked problem with other numbers, never your own problem.',
     'exm-title': 'A worked example',
     'exm-intro': 'Here is a problem like yours, worked out one move at a time.',
     'exm-level-easy': 'An easier one',
@@ -16220,6 +16977,32 @@ html { scrollbar-gutter: stable; }
     'fewer-practice': 'Fewer problems',
     'diag-story': 'Read the story, then type the final answer.',
     'copy-badge': 'Copied from the line above. Change the part you’re working on.',
+    'copy-line': 'Copy line {n}',
+    // Core mode (the Simplify review's version 1: K18, K19, K20, K21, K08)
+    'lede-core': 'Write one step per line, then press Check. If a step slips, you get a question, not the answer.',
+    'ready-core': 'Write one step per line, then press Check my work. If you get stuck on the first step, press I’d like a hint.',
+    'core-pick': 'Pick what to practice', 'core-pick-again': 'Pick another problem', 'core-all-topics': 'All topics', 'core-all-problems': 'All problems',
+    'core-type-own': 'Type a problem from your worksheet', 'core-word': 'Word problems',
+    'core-skill-line': '{skill} · Problem {n} of {total}', 'core-own-line': 'Your own problem', 'pk-r-foundations': 'Ground work', 'pk-more': 'Show 10 more', 'next-end-list': 'You did every problem in this list today.',
+    'core-regions-aria': 'Topics', 'core-skills-aria': 'Skills in {region}', 'core-list-aria': 'Problems in this skill',
+    'core-open-now': '(open now)',
+    'core-ex-foundations': 'integers, fractions, like terms, one-step equations', 'core-ex-number': 'square roots, rational and irrational numbers, exponents',
+    'core-ex-expressions': 'exponent rules, distribute, polynomials, factoring', 'core-ex-linear-equations': 'two-step and multi-step equations, inequalities, formulas',
+    'core-ex-systems': 'two equations at once, where two lines cross', 'core-ex-functions': 'f(x), domain and range, reading a graph',
+    'core-ex-linear-functions': 'slope, y = mx + b, graphing lines', 'core-ex-exponential': 'growth, decay, percent change',
+    'core-ex-sequences': 'arithmetic and geometric patterns', 'core-ex-quadratics': 'x², factor and solve, the quadratic formula, parabolas',
+    'core-ex-statistics': 'mean, median, box plots, scatter plots', 'core-ex-word': 'stories: write the equation, then solve it', 'core-set-title': 'Problems from your teacher', 'core-set-line': 'Problem {n} of {total} from your teacher · {skill}', 'core-set-line-noskill': 'Problem {n} of {total} from your teacher',
+    'next-end-skill': 'You did every problem in this skill today.',
+    'ladder-core': 'Hint {n} of {max}', 'ladder-core-0': 'No hints yet', 'door-region': 'Hint', 'ladder-core-pic': 'Picture, then hint {n} of {max}',
+    'door-move': 'The next move is: {move}.', 'door-look-part': 'In line {n}, look at {part}.',
+    'door-end': 'Still stuck? Show your teacher line {n}, or try a different problem.',
+    'door-end-noline': 'Still stuck? Show your teacher this problem, or try a different problem.',
+    'try-different': 'Try a different problem',
+    'door-check-first': 'Press Check my work first. Then a hint can help with the next step.',
+    'demo-btn': 'See how the checker works', 'demo-note': 'This is sample work with one planted slip.', 'demo-back': 'Back to my problem',
+    'zoom-note': 'To make everything bigger, press Ctrl and + (⌘ and + on a Mac). Your browser keeps that size.',
+    'zoom-note-touch': 'To make everything bigger, spread two fingers on the screen.',
+    'cele-fixed-1': 'You fixed the slip in line {n}.', 'cele-fixed-2': 'You fixed the slips in lines {a} and {b}.', 'cele-fixed': 'You fixed it.',
     'keys-more': 'More keys',
     'keys-fewer': 'Fewer keys',
     // the December 2026 review, 4.7: the sheet's keys behind one button on a laptop, and the sheet's less used tools in one list
@@ -16254,6 +17037,38 @@ html { scrollbar-gutter: stable; }
     // card itself is teacher text, English only, in src/app.js
     'ho-show': 'Show your teacher',
     'ho-flag': 'The same kind of step has been hard {n} times now. Your teacher can show it another way, so it’s a good time to ask.',
+    // Classroom-ready version 1, the teacher's side (K09, K17, K23, K24): the student's words around the teacher card,
+    // the teacher's set, and "Make a link for my class" (For teachers). The card itself stays English teacher text.
+    'ho-flag-hard': 'This step has been hard {n} times now. Your teacher can help, so it’s a good time to ask.',
+    'hp-top-of': 'You finished {done} of {all}.', 'hp-top-n': 'You finished {done} problems.', 'hp-top-1': 'You finished 1 problem.', 'hp-top-show': 'Show this to your teacher.',
+    'hp-top-next': 'Next time, start at problem {n}.', 'hp-top-lang': '', 'hp-top-all': 'You finished all {all}.',
+    'hp-print': 'Print the card', 'hp-copy': 'Copy the card', 'hp-copied': 'Copied.',
+    'hp-copy-failed': 'This browser can’t copy it. Show your screen or write it down.',
+    'hp-print-off': 'Printing is not open here. Copy it or show your screen.',
+    'hp-keep': 'Show this to your teacher now, or print or copy it. The app does not keep it or send it.',
+    'set-line': 'Problem {n} of {m} from your teacher', 'set-skill-line': '{skill} · Problem {n} of {m}',
+    'set-none': 'The link’s problems could not open here. Ask your teacher, or pick what to practice.',
+    'set-all': 'All problems', 'set-item': 'Problem {n}: {p}', 'set-here': '(you are here)',
+    'set-st-done': 'Finished', 'set-st-started': 'Started', 'set-st-new': 'Not started', 'set-st-paper': 'Do this one on paper',
+    'set-finish': 'Finish for today', 'set-next': 'Next problem ({n} of {m})',
+    'set-end-zero': 'You made a start. Show this to your teacher.', 'set-pick': 'Pick what to practice', 'set-back-list': 'Back to the list',
+    'set-keep': 'Keep practicing', 'set-other': 'Pick something else', 'set-back': 'Back to my teacher’s problems', 'set-more-line': 'More practice: {skill}',
+    'set-example-title': 'First, an example', 'set-example-go': 'Start problem 1',
+    'set-new': 'Your teacher sent new problems. Open them?', 'set-new-yes': 'Open them', 'set-new-no': 'Not now',
+    'mk-open': 'Make a link for my class', 'mk-intro': 'Pick a topic and a skill; students who open the link start on its first problem. This shows no answers.',
+    'mk-region': 'Topic', 'mk-skill': 'Skill', 'mk-pick-region': 'Pick a topic', 'mk-pick-skill': 'Pick a skill',
+    'mk-problems': 'Problems: tick up to {n}, or none for the whole list', 'mk-typed': 'Or type problems from your worksheet, one per line',
+    'mk-typed-ok': 'Line {n} reads as: {p}', 'mk-typed-bad': 'Line {n} can’t go in a link. Type the math only, like Solve 2x + 3 = 11.',
+    'mk-opt-es': 'Spanish', 'mk-opt-large': 'Large text', 'mk-opt-example': 'A worked example first',
+    'mk-make': 'Make the link', 'mk-link': 'The link', 'mk-copy': 'Copy the link', 'mk-copied': 'Copied.',
+    'mk-copy-failed': 'The link is selected. Press Ctrl+C or Command+C to copy it.',
+    'mk-path-label': 'If the link does not open, students can pick:', 'mk-path': 'Pick what to practice → {region} → {skill}',
+    'mk-limit': 'You picked {n}. That is the most for one link.', 'mk-none': 'Pick a skill or type a problem first.',
+    'mk-host': 'This page can’t tell its own address here. Give students the steps below.',
+    'mk-never': 'Never share an address that has teacher=1 in it.',
+    'mk-loopback': 'This page runs on this computer only, so a whole link would not open for students.',
+    'mk-tail': 'Put this at the end of your class page’s address', 'mk-class': 'Class code (if you have one)',
+    'mk-class-bad': 'A class code has 6 letters and numbers. Leave it empty if you have none.',
     // Algebra 1 plan, part 2, item 2: "Which move comes first?" (the sort, the reason, mixed practice, the tree box)
     'tab-which': 'Which move comes first?',
     'wm-locked': 'This opens after you solve one problem of each of these skills, or finish both: “{a}” and “{b}”.',
@@ -16357,9 +17172,12 @@ html { scrollbar-gutter: stable; }
     'find-ch-distribute-partial': 'Multiplied only part of what is in the parentheses',
     'find-ch-inverse-inside-side': 'Took away a term on one side instead of putting like terms together',
     'find-ch-inverse-operation': 'Used a step that doesn’t undo the operation',
+    'find-ch-divided-other-order': 'Divided the numbers in the other order',
     'find-ch-combine-unlike': 'Put together terms that are not alike',
     'find-ch-changed-type': 'Added an equals sign that doesn’t belong',
     'find-ch-exponent-rules': 'Mixed up an exponent rule',
+    'find-ch-power-skipped-coefficient': 'Did not raise the number in front to the power',
+    'find-ch-zero-power-is-zero': 'Made a term with a zero power into 0',
     'find-ch-order-of-operations': 'Didn’t follow the order of operations',
     'find-ch-discriminant-sign': 'Lost or changed a sign inside b² − 4ac',
     'find-ch-inequality-endpoint': 'Mixed up < and ≤ (or > and ≥)',
@@ -16726,14 +17544,14 @@ html { scrollbar-gutter: stable; }
     'cl-r-median-always': 'The middle value is always the best center.',
     'cl-r-iqr-always': 'The spread of the middle half is always the best spread.',
     // rounding (extension 8, Part 3 item 9)
-    'mt-rounding-precision': 'rounding to the place the problem asks for',
+    'mt-rounding-precision': 'rounding to the right place',
     'mt-exact-needed': 'keeping the exact value',
     'why-rounding': 'Line {n} is close, but it isn’t rounded to the place the problem asks for.',
     // a rounding phrase in a problem's text, shown in the page's language (extension 8 content; problemNodes in src/app.js)
     'round-verb': 'Round', 'round-to-whole': 'to the nearest whole number', 'round-to-tenth': 'to the nearest tenth',
     'round-to-hundredth': 'to the nearest hundredth', 'round-to-thousandth': 'to the nearest thousandth', 'round-2dp': 'to 2 decimal places',
     // vertex form (Part 3, extension 10)
-    'mt-vertex-sign': 'the sign inside the parentheses', 'mt-complete-square-half': 'half of the number in front of x',
+    'mt-vertex-sign': 'the sign inside the parentheses', 'mt-complete-square-half': 'half of the number with x',
     'mt-complete-square-take-away': 'the number you took away',
     'why-complete-vertex': 'Half of {b} is {h}, and {h} squared is {hh}: add it and take it away, so the value stays the same.',
     'why-vertex': 'In (x − h)² + k, the parentheses are 0 when x is h, so the vertex is (h, k).',
@@ -16746,7 +17564,7 @@ html { scrollbar-gutter: stable; }
     'done-func-value': 'You found the value, so you’re done.',
     'done-func-rule': 'The new rule is fully simplified, so you’re done.',
     'done-func-compare': 'Yes, that is how the graph changes.',
-    'mt-shift-direction': 'the direction of a shift inside f( )',
+    'mt-shift-direction': 'a shift’s direction inside f( )',
     // written explanations (Algebra 1 plan, Part 4, item 14; extension 9): a meaning question answered by a choice, then
     // the meaning in the student's own words (kept on this page only, never graded)
     'in-choices': 'Choices',
@@ -16763,14 +17581,14 @@ html { scrollbar-gutter: stable; }
     'tree-in-count': 'Right on the first pick, with your own words: {n} of {need}',
     'tree-in-rule': 'A choice can be a lucky guess, so only a first pick that is right counts, with the meaning in your own words.',
     'mt-input-output-swap': 'the input and the output',
-    'mt-non-viable-answer': 'values that can happen in the story',
+    'mt-non-viable-answer': 'values the story allows',
     'mt-intercept-axis-swap': 'the x-intercept and the y-intercept',
     'mt-mixed-measures': 'comparing the same kind of measure',
-    'mt-center-only': 'looking at the spread, not only the center',
-    'mt-correlation-as-cause': 'a link that is not a cause',
-    'mt-early-values-only': 'the later values, not just the first few',
+    'mt-center-only': 'the spread, not only the center',
+    'mt-correlation-as-cause': 'a link that isn’t a cause',
+    'mt-early-values-only': 'later values, not just the first',
     // graphs (Part 4, item 15a; extension 6): the named slips and the finished message of a graph problem
-    'mt-coordinates-swapped': 'the order of x and y in a point', 'mt-boundary-dashed-solid': 'a dashed or a solid boundary line',
+    'mt-coordinates-swapped': 'a point’s x and y', 'mt-boundary-dashed-solid': 'a dashed or solid boundary',
     'mt-shaded-wrong-side': 'which side to shade',
     'mt-interval-uses-y': 'x-values in an interval', 'mt-compare-wrong-feature': 'the feature the question asks about',
     'done-graph': 'Every line fits the graph, and your answer is complete.',
@@ -16857,7 +17675,7 @@ html { scrollbar-gutter: stable; }
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
     'how-3a': 'Esto es un prototipo.', 'how-3b': 'Trabaja con ecuaciones y desigualdades de una variable, simplificar y factorizar, cuadráticas, sistemas de dos ecuaciones y problemas verbales. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
     'teacher-toggle': 'Vista del maestro (muestra las respuestas)',
-    'tw-label': 'Palabra del maestro', 'tw-go': 'Activar la vista del maestro', 'tw-no': 'Esa palabra no la activa.',
+    'tw-label': 'Palabra del maestro', 'tw-go': 'Mostrar las herramientas del maestro', 'tw-no': 'Esa palabra no la activa.',
     'ft-summary': 'Para maestros',
     'how-ai-off': 'El tutor de IA está apagado ahora, así que las pistas vienen de la lista propia del revisor.',
     'tree-tutor-toggle': 'Notas para el maestro: lo que falta, la ayuda que necesitó cada habilidad y abrir una habilidad para esta visita (solo en inglés)',
@@ -16867,9 +17685,8 @@ html { scrollbar-gutter: stable; }
     'class-in': 'Clase {c}.', 'class-note': 'Tu maestro ve los totales de toda la clase, no tu nombre ni tu trabajo.',
     'class-leave': 'Salir de la clase', 'class-left': 'Saliste de la clase {c}. Ya no se cuenta nada más.',
     'class-bad-format': 'Un código de clase tiene 6 letras y números.',
-    'class-not-found': 'No encontramos ese código de clase. Revísalo con tu maestro.',
+    'class-not-found': 'No encontramos ese código de clase. Revísalo con tu maestra o maestro.',
     'class-offline': 'El servidor de la clase no respondió. Inténtalo otra vez.',
-    'class-teacher-link': 'Para maestros: crear un código de clase',
     'pill-pending': 'Tutor de IA: conectando…', 'pill-on': 'Tutor de IA: activo', 'pill-off': 'Tutor de IA: apagado · pistas incluidas',
     'ai-off': 'El tutor de IA está apagado aquí, así que verás las pistas incluidas.',
     'ai-rate': 'Hay demasiadas solicitudes ahora. Espera un minuto y vuelve a intentarlo.',
@@ -16932,7 +17749,7 @@ html { scrollbar-gutter: stable; }
     'tree-came-up': 'Salió en esta visita', 'tree-came-row': '{label}: {times}, {fixed}.',
     'tree-came-once': 'una vez', 'tree-came-n': '{n} veces',
     'tree-came-fixed-0': 'todavía no corregido por tu cuenta', 'tree-came-fixed-once': 'corregido por tu cuenta una vez', 'tree-came-fixed-n': 'corregido por tu cuenta {n} veces',
-    'explain-done': 'Ya lo expliqué', 'explain-saved': 'Gracias por explicarlo. Puedes leerlo con tu maestro.',
+    'explain-done': 'Ya lo expliqué', 'explain-saved': 'Gracias por explicarlo. Puedes leerlo con tu maestra o maestro.',
     'diag-aria': 'Chequeo completo',
     'diag-title': 'Chequeo completo',
     'diag-text': 'Toma unos {minutes} minutos y encuentra las habilidades que ya sabes. Algunas preguntas son difíciles a propósito, así que presiona Todavía no sé cuando quieras.',
@@ -17006,6 +17823,7 @@ html { scrollbar-gutter: stable; }
     'unl-failed-title': 'Todavía no, y está bien',
     'unl-stopped-title': 'En pausa por ahora',
     'unl-failed': 'Primero vamos a reforzar «{skill}». Es el paso que esta habilidad necesita.',
+    'unl-failed-target': 'Practica «{skill}» primero y luego intenta la revisión otra vez. Tu trabajo se guarda.',
     'unl-practice': 'Practicar: {skill}',
     'unl-again': 'Intentar la revisión otra vez',
     'unl-stopped': 'Paraste la revisión. Puedes intentarla otra vez cuando quieras.',
@@ -17018,7 +17836,7 @@ html { scrollbar-gutter: stable; }
     'save-load-label': '¿Tienes un código? Escríbelo aquí.', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
     'save-empty': 'Primero escribe tu código.',
     'save-typo': 'Ese código no coincide. Revisa cada letra y número, e intenta otra vez.',
-    'save-newer': 'Este código es de una versión más nueva de la app. Pregúntale a tu maestro.',
+    'save-newer': 'Este código es de una versión más nueva de la app. Pregúntale a tu maestra o maestro.',
     'save-loaded': 'Hola de nuevo. Tu árbol está cargado con {n} habilidades hechas.',
     'save-loaded-one': 'Hola de nuevo. Tu árbol está cargado con 1 habilidad hecha.',
     'save-loaded-kept': 'Hola de nuevo. Tu árbol está cargado con {n} habilidades hechas, y la XP que ganaste hoy sigue contando.',
@@ -17177,7 +17995,7 @@ html { scrollbar-gutter: stable; }
     'branch-quadratics': 'Cuadráticas', 'branch-statistics': 'Datos y estadística',
     'custom-placeholder': 'Como: Resuelve 3x − 7 = 11', 'custom-use': 'Usar este problema',
     'custom-note': 'Empieza con Resuelve, Simplifica o Factoriza. Una variable, como x, o un sistema como: Resuelve el sistema: y = 2x + 1, x + y = 7.',
-    'story-verb': 'Historia', 'type-own': 'Escribe tu propio problema arriba.',
+    'story-verb': 'Problema verbal', 'type-own': 'Escribe tu propio problema arriba.',
     'sample-a': 'Trabajo de muestra.', 'sample-b': ' Tiene un error a propósito para que veas cómo funciona el revisor. Presiona Borrar en Más para empezar el tuyo.',
     'verb-solve': 'Resuelve', 'verb-simplify': 'Simplifica', 'verb-factor': 'Factoriza', 'verb-expand': 'Desarrolla', 'verb-multiply': 'Multiplica', 'verb-combine': 'Combina los términos semejantes', 'verb-combine-in': 'Combina los términos semejantes en',
     'verb-subtract': 'Resta', 'subtract-from': ' de ',
@@ -17185,11 +18003,13 @@ html { scrollbar-gutter: stable; }
     'sr-ok': 'Este paso está bien', 'sr-side': 'Cálculo aparte, no cuenta como paso', 'sr-wrong': 'Este paso necesita otra mirada',
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía sin revisar',
     'placeholder-first': 'Tu primer paso, como 5x + 2 = 17', 'placeholder-word': 'Tu ecuación para la historia, con {v}', 'placeholder-next': 'Siguiente paso',
+    'placeholder-word-num': 'Tu cálculo para la historia', 'placeholder-word-expr': 'Tu expresión, con {v}',
     'placeholder-point': 'Tu primera línea, como (x, y)', 'placeholder-number-line': 'Un número de la recta numérica',
     'placeholder-boundary': 'Primera línea, como y = mx + b', 'placeholder-choose': 'La letra de la gráfica elegida',
     'placeholder-read': 'Lo que muestra la gráfica o tabla', 'placeholder-data': 'Tu primer paso con los valores',
     'placeholder-data-word': 'Tu respuesta en pocas palabras', 'placeholder-shift': 'Hacia dónde y cuánto se mueve',
     'placeholder-func': 'Tu primer paso, como {f} = …',
+    'placeholder-type': 'Tu primer paso. Escribe {sign} como {typed}',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
     'note-side': 'cálculo aparte', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
@@ -17198,20 +18018,26 @@ html { scrollbar-gutter: stable; }
     'line': 'la línea {n}', 'the-problem': 'el problema',
     'warm-your-answer': 'tu respuesta',
     'false-arith': '{L} no es una afirmación verdadera. Calcula cada lado otra vez: ¿de verdad son iguales?',
-    'try-value': 'Usa x = {x} en las dos: {p} da {a}, pero {n} da {b}. Las expresiones iguales siempre coinciden.',
-    'catch-nudge-sign-slip': 'En {n}, mira {part}. Vuelve a sacar el signo de esa parte desde {p}, un término a la vez.',
-    'catch-nudge-arithmetic': 'En {n}, mira {part}. Vuelve a calcular esa parte desde {p} al lado de tu hoja.',
+    'try-value': 'Con {v} = {x}, {p} da {a}; {n}, {b}.',
+    'catch-nudge-sign-slip': 'En {n}, mira {part}. Calcula otra vez su signo desde {p}, término por término.',
+    'catch-nudge-arithmetic': 'En {n}, mira {part}. Rehaz esa parte desde {p}, aparte en tu hoja.',
     'catch-nudge-other': 'En {n}, mira {part}. Rehaz solo esa parte desde {p}: ¿qué debería ser?',
+    'catch-act-sign-slip': 'Calcula otra vez el signo de {part} desde {p}.',
+    'catch-act-arithmetic': 'Calcula {part} otra vez desde {p}, aparte en tu hoja.',
+    'catch-act-other': 'Rehaz {part} desde {p}: ¿qué debería ser?',
+    'kh-part-act': 'Compara {part} con el problema otra vez.',
+    'catch-act-lone-sign': 'Compara {part} con {p}, término por término.',
+    'catch-nudge-lone-sign': 'En {n}, mira {part}. Compáralo con {p}, término por término.',
     'kh-graph-sign-slip-q': '¿Qué punto de {n} quedó al otro lado del cero? Revisa el signo de cada número.',
-    'kh-graph-sign-slip-n': 'En {n}, compara cada signo con el problema, un número a la vez. Un número negativo queda al otro lado del cero.',
+    'kh-graph-sign-slip-n': 'En {n}, compara cada signo con el problema. Un número negativo queda al otro lado del cero.',
     'kh-graph-arithmetic-q': 'Compara cada número de {n} con el problema. ¿De dónde sale cada número?',
-    'kh-graph-arithmetic-n': 'En {n}, calcula cada número otra vez al lado de tu hoja, uno a la vez.',
-    'kh-graph-other-q': 'Lee el problema otra vez. ¿Qué punto o marca de {n} no coincide con lo que pide?',
-    'kh-graph-other-n': 'Revisa {n} pieza por pieza: cada punto, cada signo y cada palabra. ¿Qué pieza no coincide con el problema?',
+    'kh-graph-arithmetic-n': 'En {n}, calcula otra vez cada número.',
+    'kh-graph-other-q': 'Lee el problema otra vez. ¿Qué punto o marca de {n} no coincide?',
+    'kh-graph-other-n': 'Revisa {n} pieza por pieza: cada punto, signo y palabra. ¿Qué pieza no coincide con el problema?',
     'kh-data-sign-slip-q': 'Compara los números de {n} con la lista. ¿Cambió algún signo en el camino?',
-    'kh-data-sign-slip-n': 'En {n}, compara cada valor con la lista del problema, uno a la vez.',
+    'kh-data-sign-slip-n': 'En {n}, compara cada valor con la lista del problema.',
     'kh-data-arithmetic-q': 'Revisa las cuentas de {n}. ¿Usaste cada valor de la lista una sola vez?',
-    'kh-data-arithmetic-n': 'En {n}, cuenta otra vez los valores de la lista. Luego rehaz la cuenta al lado de tu hoja.',
+    'kh-data-arithmetic-n': 'En {n}, cuenta otra vez los valores de la lista. Luego rehaz la cuenta aparte, en tu hoja.',
     'kh-data-other-q': 'Lee la pregunta otra vez: ¿qué número pide? ¿Cómo encuentra {n} ese número?',
     'kh-data-other-n': 'Calcula ese número otra vez en tu hoja, paso a paso. ¿Qué parte de {n} sale diferente?',
     'kh-shift-sign-slip-q': '¿Hacia dónde mueve la gráfica el cambio del problema? Revisa la dirección en {n}.',
@@ -17222,10 +18048,10 @@ html { scrollbar-gutter: stable; }
     'kh-shift-other-n': 'En {n}, usa la misma entrada en las dos funciones. ¿Hacia dónde se movió el punto y cuánto?',
     'kh-part': 'En {n}, mira {part}. Compara esa parte con el problema otra vez.',
     'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
-    'ex-notes': 'Busca en tus apuntes un ejemplo resuelto de este tipo de paso, o pide a tu maestro que te muestre uno. Luego intenta {n} otra vez.',
+    'ex-none': 'Todavía no hay un ejemplo para este. Muéstrale {n} a tu maestra o maestro, o elige otro.',
     'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Solución',
     'ex-intro': 'Aquí tienes un problema parecido, resuelto bien:',
-    'src-ai': 'Del tutor de IA, revisada para que no dé la respuesta', 'src-ai-example': 'Del tutor de IA, revisado para que no dé la respuesta y comprobado paso a paso', 'src-builtin': 'Pista incluida',
+    'src-ai': 'Del tutor de IA, revisada para que no dé la respuesta', 'src-ai-example': 'Del tutor de IA: sin la respuesta y revisado paso a paso', 'src-builtin': 'Pista del programa',
     'coach': 'Tutor', 'thinking-example': 'Escribiendo un ejemplo parecido y revisando cada paso…', 'thinking-question': 'Escribiendo una pregunta para ti…',
     'guide-step': 'Guíame en este paso', 'show-solution': 'Mostrar la solución completa',
     'guided': 'Usa este movimiento en {from}: {move}. {desc}',
@@ -17234,7 +18060,7 @@ html { scrollbar-gutter: stable; }
     'solution-intro': 'Aquí está este problema resuelto, un cambio por línea.',
     'solution-after': 'Lee cada línea y pregúntate qué cambió. Luego borra tu trabajo e inténtalo otra vez sin mirar.',
     'solution-src': 'Solución revisada paso a paso por el revisor de matemáticas',
-    'solution-none': 'No hay una solución resuelta para un problema que escribiste. Intenta Muéstrame un ejemplo parecido o pregúntale a tu maestro.',
+    'solution-none': 'No hay una solución resuelta para un problema que escribiste. Pregúntale a tu maestra o maestro, o elige otro problema.',
     'stop': 'Parar', 'still-stuck': 'Todavía no lo entiendo', 'show-example': 'Muéstrame un ejemplo parecido', 'ladder': 'Pista {n} de 5',
     'explain-from-line': 'Línea {n}', 'explain-from-problem': 'El problema', 'explain-to': '{from} → línea {n}',
     'explain-aria': 'Paso para explicar', 'explain-placeholder': 'Hice esto porque…', 'explain-label': 'Explica un paso con tus propias palabras',
@@ -17253,9 +18079,14 @@ html { scrollbar-gutter: stable; }
     'done-sys-special': 'Dijiste qué tipo de respuesta tiene el sistema, así que lo resolviste.',
     'done-factor': 'Está factorizado, y con eso terminaste.', 'done-simplify': 'Está simplificado del todo, y con eso terminaste.',
     'done-story': 'Tu última línea responde la pregunta, así que lo resolviste.',
-    'done-prime': 'Tu última línea muestra que no se puede factorizar, así que lo resolviste.',
+    'done-prime': 'Tu última línea dice que no se factoriza, así que lo resolviste.',
     'done-solve': '{v} quedó sola, así que lo resolviste.',
     'done-none': 'Tu última línea muestra que no hay solución, así que lo resolviste.',
+    'done-none-line': '{line} nunca es verdad, así que no hay solución.', 'done-all-line': '{line} siempre es verdad, así que cualquier número es solución.',
+    'done-none-words': 'No hay solución.', 'done-all-words': 'Cualquier número es solución.',
+    'look-under': 'Cambia la línea {n} misma. Las líneas de abajo esperan hasta que la línea {n} esté bien.',
+    'look-under-named': 'Cambia la línea {n} misma; las de abajo esperan.',
+    'cele-answer-only': 'Llegaste a la respuesta por tu cuenta. La próxima vez, muestra tus pasos.',
     'done-all': 'Tu última línea muestra que cualquier número funciona, así que lo resolviste.',
     'done-all-except': 'Tu última línea muestra qué números funcionan, así que lo resolviste.',
     'need-eq-t': 'Primero escribe la ecuación',
@@ -17557,7 +18388,8 @@ html { scrollbar-gutter: stable; }
     'pm-of': '{L} como dibujo.',
     'pm-src': 'Dibujo del revisor de matemáticas',
     'pm-hint': 'Quiero una pista',
-    'hint-restart': 'Este es un desliz nuevo, así que las pistas empiezan otra vez.',
+    'hint-restart': 'Las pistas empiezan otra vez para la línea {n}.',
+    'hint-kept': 'La línea {n} todavía necesita otra mirada.', 'hint-kept-next': 'Tu siguiente pista está lista.',
     'pm-ladder': 'Dibujo, luego pista {n} de 5',
     'pm-ladder-0': 'Dibujo, todavía sin pista',
     'pm-outlined': 'Marcados: {list}.',
@@ -17629,19 +18461,23 @@ html { scrollbar-gutter: stable; }
     // small steps, part 1, section 1
     'note-look': 'mira otra vez',
     'sr-look': 'Vuelve a mirar la línea {n}.',
+    'sr-go-line': 'Va a esa línea.', 'sr-math-word': 'Palabra de matemáticas.', 'sr-skip-work': 'Ir a mi trabajo', 'sr-skip-tree': 'Ir al árbol de habilidades',
+    'sr-sign-minus': 'el signo menos', 'sr-sign-plus': 'el signo más', 'sr-word-minus': 'menos', 'sr-word-plus': 'más',
     'sr-look-part': 'Vuelve a mirar la línea {n}, en {part}.',
+    'look-part-minus': 'el signo menos',
+    'look-part-plus': 'el signo más',
     'sr-look-after': 'La línea {n} no sale de la línea anterior. Vuelve a mirarla.',
     'look-mark': 'mira aquí',
     'look-t': 'Veamos la línea {n}',
     'look-named': 'Parece un desliz con {what}.',
-    'look-named-help': 'El dibujo y el ejemplo de abajo muestran el movimiento.',
+    'look-named-help': 'El dibujo y el ejemplo de abajo muestran qué hacer.',
     'look-tries': 'Cambia la línea y revisa otra vez.',
     'mt-distribute-partial': 'la propiedad distributiva', 'mt-distribute-negative': 'un signo menos delante de un paréntesis',
     'mt-move-term-sign': 'pasar un término al otro lado', 'mt-divide-one-term': 'dividir cada término', 'mt-inverse-operation': 'la operación opuesta',
-    'mt-sign-slip': 'un signo negativo', 'mt-arithmetic': 'la aritmética', 'mt-combine-unlike': 'los términos semejantes', 'mt-inequality-flip': 'el signo de la desigualdad',
+    'mt-sign-slip': 'el signo de un término', 'mt-arithmetic': 'la aritmética', 'mt-combine-unlike': 'los términos semejantes', 'mt-inequality-flip': 'el signo de la desigualdad',
     'mt-inequality-endpoint': 'el número del borde (< o ≤)', 'mt-square-binomial': 'elevar una suma al cuadrado', 'mt-factoring': 'los factores',
     'mt-called-prime': 'un patrón de factorización', 'mt-zero-product': 'igualar cada factor a 0', 'mt-lost-solution': 'las dos soluciones',
-    'mt-extra-solution': 'comprobar la respuesta', 'mt-exponent-rules': 'una regla de exponentes', 'mt-like-terms-exponent': 'sumar x y x',
+    'mt-extra-solution': 'comprobar la respuesta', 'mt-exponent-rules': 'una regla de exponentes', 'mt-power-skipped-coefficient': 'elevar también el número de adelante', 'mt-zero-power-is-zero': 'lo que significa una potencia cero', 'mt-like-terms-exponent': 'sumar x y x',
     'mt-setup-reversed-order': 'el orden de una resta', 'mt-fraction-clearing': 'quitar las fracciones', 'mt-changed-symbol': 'el símbolo entre los lados',
     'mt-changed-type': 'un signo igual que no va', 'mt-substituted-same-equation': 'en qué ecuación sustituir',
     'mt-elimination-alignment': 'alinear los términos', 'mt-special-case-mixup': '“sin solución” y “todos los números reales”', 'mt-forgot-plus-minus': 'el ± después de una raíz cuadrada',
@@ -17651,8 +18487,12 @@ html { scrollbar-gutter: stable; }
     'mt-inequality-words': '“por lo menos” y “como máximo”', 'mt-one-side-only': 'hacer lo mismo en los dos lados', 'mt-order-of-operations': 'el orden de las operaciones',
     'mt-dropped-variable': 'conservar la letra', 'mt-add-across-fractions': 'sumar fracciones', 'mt-fraction-divide-flip': 'dividir fracciones', 'mt-other': 'este paso',
     'mt-inverse-inside-side': 'juntar los términos de un mismo lado',   // Algebra 1 plan, item 1
-    'mt-slope-flipped': 'la parte de arriba y la de abajo de la pendiente', 'mt-rate-ignores-x-step': 'dividir entre el cambio en x',
-    'mt-variable-canceled-to-zero': 'lo que queda cuando los términos con x se cancelan',
+    'mt-slope-flipped': 'arriba y abajo de la pendiente', 'mt-rate-ignores-x-step': 'dividir entre el cambio en x',
+    'mt-variable-canceled-to-zero': 'lo que queda al cancelar la x',
+    'mt-divided-other-order': 'qué número va abajo',
+    'mt-sequence-n-off-by-one': 'n − 1 en la fórmula', 'mt-exp-division-reversed': 'el orden de la razón',
+    'mt-exp-ratio-not-root': 'el cambio en un solo paso', 'mt-exp-start-not-at-zero': 'el valor inicial en x = 0',
+    'mt-shift-axis-swap': 'la dirección del desplazamiento', 'mt-association-strength': 'leer el diagrama de dispersión',
     'warm-t': 'Vamos a calentar con este movimiento.',
     'warm-intro': 'Tres preguntas rápidas, y luego volvemos a tu problema. Tu trabajo se queda como está.',
     'warm-q': 'Pregunta {i} de {n}',
@@ -17689,6 +18529,7 @@ html { scrollbar-gutter: stable; }
     'move-desc-power-group': 'Escribe el cuadrado como dos copias del grupo y multiplica cada término por cada término.',
     'move-desc-groups': 'Multiplica cada término de un grupo por cada término del otro.',
     'move-desc-slope': 'Divide el cambio en y entre el cambio en x.',
+    'move-desc-zero-letter': 'Cero por cualquier {v} es 0: ¿esta línea es verdad alguna vez?',
     'nx-l4': 'Aquí está el mismo movimiento con otros números.',
     'nx-done': 'Terminaste este. Buen trabajo.',
     'nx-unknown': 'Todavía no puedo planear el siguiente movimiento para esta línea. Una pista puede ayudar.',
@@ -17702,21 +18543,48 @@ html { scrollbar-gutter: stable; }
     'nx-step': 'Paso {k}',
     // sección 4: ejemplos resueltos
     'exm-btn': 'Ver un ejemplo',
-    'exm-aria': 'Un ejemplo resuelto de este tipo de problema, con otros números. Nunca tu propio problema.',
+    'exm-aria': 'Ver un ejemplo: un problema resuelto con otros números, nunca tu propio problema.',
+    'exm-desc': 'Un problema resuelto con otros números, nunca tu propio problema.',
     'exm-title': 'Un ejemplo resuelto',
-    'exm-intro': 'Aquí tienes un problema como el tuyo, resuelto un movimiento a la vez.',
+    'exm-intro': 'Aquí tienes un problema como el tuyo, resuelto por partes.',
     'exm-level-easy': 'Uno más fácil',
     'exm-level-typical': 'Uno típico',
     'exm-level-harder': 'Uno más difícil',
     'exm-easier': 'Ver uno más fácil',
     'exm-harder': 'Ver uno más difícil',
     'exm-none': 'Todavía no hay ejemplo para este. Una pista igual puede ayudar.',
-    'exm-story-tag': 'Historia',
+    'exm-story-tag': 'Problema verbal',
     'exm-src': 'Ejemplo resuelto, comprobado paso a paso por el revisor de matemáticas',
     'more-practice': 'Más práctica ({n})',
     'fewer-practice': 'Menos problemas',
     'diag-story': 'Lee la historia y luego escribe la respuesta final.',
     'copy-badge': 'Copiada de la línea de arriba. Cambia la parte en la que estás trabajando.',
+    'copy-line': 'Copiar la línea {n}',
+    // Modo básico (versión 1 de la revisión "Simplify": K18, K19, K20, K21, K08)
+    'lede-core': 'Escribe un paso en cada línea y luego presiona Revisar. Si un paso se desvía, recibes una pregunta, no la respuesta.',
+    'ready-core': 'Escribe un paso por línea y presiona Revisar mi trabajo. Si no sabes cómo empezar, presiona Quiero una pista.',
+    'core-pick': 'Elige qué practicar', 'core-pick-again': 'Elige otro problema', 'core-all-topics': 'Todos los temas', 'core-all-problems': 'Todos los problemas',
+    'core-type-own': 'Escribe un problema de tu hoja', 'core-word': 'Problemas verbales',
+    'core-skill-line': '{skill} · Problema {n} de {total}', 'core-own-line': 'Tu propio problema', 'pk-r-foundations': 'Bases', 'pk-more': 'Mostrar 10 más', 'next-end-list': 'Hoy hiciste todos los problemas de esta lista.',
+    'core-regions-aria': 'Temas', 'core-skills-aria': 'Destrezas de {region}', 'core-list-aria': 'Problemas de esta destreza',
+    'core-open-now': '(abierto ahora)',
+    'core-ex-foundations': 'enteros, fracciones, términos semejantes, ecuaciones de un paso', 'core-ex-number': 'raíces cuadradas, números racionales e irracionales, exponentes',
+    'core-ex-expressions': 'reglas de exponentes, distribuir, polinomios, factorizar', 'core-ex-linear-equations': 'ecuaciones de dos o más pasos, desigualdades, fórmulas',
+    'core-ex-systems': 'dos ecuaciones a la vez, donde se cruzan dos rectas', 'core-ex-functions': 'f(x), dominio y rango, leer una gráfica',
+    'core-ex-linear-functions': 'pendiente, y = mx + b, graficar rectas', 'core-ex-exponential': 'crecimiento, decaimiento, cambio porcentual',
+    'core-ex-sequences': 'patrones aritméticos y geométricos', 'core-ex-quadratics': 'x², factorizar y resolver, la fórmula cuadrática, parábolas',
+    'core-ex-statistics': 'media, mediana, diagramas de caja, diagramas de dispersión', 'core-ex-word': 'problemas verbales: escribe la ecuación y luego resuélvela', 'core-set-title': 'Problemas de tu maestra o maestro', 'core-set-line': 'Problema {n} de {total} de tu maestra o maestro · {skill}', 'core-set-line-noskill': 'Problema {n} de {total} de tu maestra o maestro',
+    'next-end-skill': 'Hoy hiciste todos los problemas de esta destreza.',
+    'ladder-core': 'Pista {n} de {max}', 'ladder-core-0': 'Todavía sin pistas', 'door-region': 'Pista', 'ladder-core-pic': 'Dibujo, luego pista {n} de {max}',
+    'door-move': 'El siguiente paso es: {move}.', 'door-look-part': 'En la línea {n}, mira {part}.',
+    'door-end': '¿Sigues sin poder? Muéstrale la línea {n} a tu maestra o maestro, o intenta otro problema.',
+    'door-end-noline': '¿Sigues sin poder? Muéstrale este problema a tu maestra o maestro, o intenta otro.',
+    'try-different': 'Intenta otro problema',
+    'door-check-first': 'Primero presiona Revisar mi trabajo. Luego una pista te puede ayudar con el siguiente paso.',
+    'demo-btn': 'Mira cómo funciona el revisor', 'demo-note': 'Este es un trabajo de ejemplo con un desliz a propósito.', 'demo-back': 'Volver a mi problema',
+    'zoom-note': 'Para ver todo más grande, presiona Ctrl y + (⌘ y + en una Mac). El navegador guarda ese tamaño.',
+    'zoom-note-touch': 'Para ver todo más grande, separa dos dedos sobre la pantalla.',
+    'cele-fixed-1': 'Arreglaste el desliz de la línea {n}.', 'cele-fixed-2': 'Arreglaste los deslices de las líneas {a} y {b}.', 'cele-fixed': 'Lo arreglaste.',
     'keys-more': 'Más teclas',
     'keys-fewer': 'Menos teclas',
     'keys-show': 'Teclas de matemáticas',
@@ -17870,13 +18738,13 @@ html { scrollbar-gutter: stable; }
     'tree-in-rule': 'Una opción puede salir bien por suerte, así que solo cuenta una primera elección correcta, con el significado en tus palabras.',
     'mt-input-output-swap': 'la entrada y la salida',
     'mt-non-viable-answer': 'los valores que pueden pasar en la historia',
-    'mt-intercept-axis-swap': 'el intercepto con el eje x y el intercepto con el eje y',
+    'mt-intercept-axis-swap': 'los interceptos en x y en y',
     'mt-mixed-measures': 'comparar el mismo tipo de medida',
     'mt-center-only': 'la dispersión además del centro',
     'mt-correlation-as-cause': 'una relación que no es una causa',
-    'mt-early-values-only': 'los valores de más adelante, no solo los primeros',
+    'mt-early-values-only': 'los valores de después, no solo los primeros',
     // graphs (Part 4, item 15a; extension 6)
-    'mt-coordinates-swapped': 'el orden de x e y en un punto', 'mt-boundary-dashed-solid': 'una línea del borde discontinua o continua',
+    'mt-coordinates-swapped': 'el orden de x e y', 'mt-boundary-dashed-solid': 'una línea del borde discontinua o continua',
     'mt-shaded-wrong-side': 'qué lado sombrear',
     'mt-interval-uses-y': 'los valores de x en un intervalo', 'mt-compare-wrong-feature': 'la característica que pide la pregunta',
     'done-graph': 'Cada línea va con la gráfica, y tu respuesta está completa.',
@@ -17887,8 +18755,40 @@ html { scrollbar-gutter: stable; }
     },
 
     // the teacher hand-off card (Part 2, item 1): the student's button and message; the card stays English
-    'ho-show': 'Muéstraselo a tu maestro',
+    'ho-show': 'Muéstraselo a tu maestra o maestro',
     'ho-flag': 'El mismo tipo de paso ha costado trabajo {n} veces ya. Tu maestro puede enseñártelo de otra manera, así que es un buen momento para preguntar.',
+    // Classroom-ready version 1, el lado del maestro (K09, K17, K23, K24)
+    'ho-flag-hard': 'Este paso ha costado trabajo {n} veces ya. Tu maestro puede ayudarte, así que es un buen momento para preguntar.',
+    'hp-top-of': 'Terminaste {done} de {all}.', 'hp-top-n': 'Terminaste {done} problemas.', 'hp-top-1': 'Terminaste 1 problema.', 'hp-top-show': 'Muéstrale esto a tu maestra o maestro.',
+    'hp-top-next': 'La próxima vez, empieza en el problema {n}.',
+    'hp-top-lang': 'Lo de abajo está en inglés para tu maestra o maestro.', 'hp-top-all': 'Terminaste los {all}.',
+    'hp-print': 'Imprimir la tarjeta', 'hp-copy': 'Copiar la tarjeta', 'hp-copied': 'Copiado.',
+    'hp-copy-failed': 'Este navegador no puede copiarlo. Muestra tu pantalla o anótalo en papel.',
+    'hp-print-off': 'Imprimir no está disponible aquí. Cópiala o muestra tu pantalla.',
+    'hp-keep': 'Muéstrale esto a tu maestra o maestro ahora, o imprímelo o cópialo. La app no lo guarda ni lo envía.',
+    'set-line': 'Problema {n} de {m} de tu maestra o maestro', 'set-skill-line': '{skill} · Problema {n} de {m}',
+    'set-none': 'Los problemas del enlace no se pudieron abrir aquí. Pregúntale a tu maestra o maestro, o elige qué practicar.',
+    'set-all': 'Todos los problemas', 'set-item': 'Problema {n}: {p}', 'set-here': '(estás aquí)',
+    'set-st-done': 'Terminado', 'set-st-started': 'Empezado', 'set-st-new': 'Sin empezar', 'set-st-paper': 'Haz este en papel',
+    'set-finish': 'Terminar por hoy', 'set-next': 'Siguiente problema ({n} de {m})',
+    'set-end-zero': 'Ya empezaste. Muéstrale esto a tu maestra o maestro.', 'set-pick': 'Elige qué practicar', 'set-back-list': 'Volver a la lista',
+    'set-keep': 'Seguir practicando', 'set-other': 'Elegir otra cosa', 'set-back': 'Volver a los problemas de mi maestra o maestro', 'set-more-line': 'Más práctica: {skill}',
+    'set-example-title': 'Primero, un ejemplo', 'set-example-go': 'Empezar el problema 1',
+    'set-new': 'Tu maestra o maestro envió problemas nuevos. ¿Los abres?', 'set-new-yes': 'Abrirlos', 'set-new-no': 'Ahora no',
+    'mk-open': 'Hacer un enlace para mi clase', 'mk-intro': 'Elige un tema y una destreza; quien abra el enlace empieza en su primer problema. Esto no muestra respuestas.',
+    'mk-region': 'Tema', 'mk-skill': 'Destreza', 'mk-pick-region': 'Elige un tema', 'mk-pick-skill': 'Elige una destreza',
+    'mk-problems': 'Problemas: marca hasta {n}, o ninguno para toda la lista', 'mk-typed': 'O escribe problemas de tu hoja, uno por línea',
+    'mk-typed-ok': 'La línea {n} se lee así: {p}', 'mk-typed-bad': 'La línea {n} no puede ir en un enlace. Escribe solo la matemática, como Resuelve 2x + 3 = 11.',
+    'mk-opt-es': 'Español', 'mk-opt-large': 'Letra grande', 'mk-opt-example': 'Primero un ejemplo resuelto',
+    'mk-make': 'Hacer el enlace', 'mk-link': 'El enlace', 'mk-copy': 'Copiar el enlace', 'mk-copied': 'Copiado.',
+    'mk-copy-failed': 'El enlace está seleccionado. Presiona Ctrl+C o Comando+C para copiarlo.',
+    'mk-path-label': 'Si el enlace no abre, los estudiantes pueden elegir:', 'mk-path': 'Elige qué practicar → {region} → {skill}',
+    'mk-limit': 'Elegiste {n}. Es lo máximo para un enlace.', 'mk-none': 'Primero elige una destreza o escribe un problema.',
+    'mk-host': 'Esta página no puede saber su propia dirección aquí. Da a los estudiantes los pasos de abajo.',
+    'mk-never': 'Nunca compartas una dirección que tenga teacher=1.',
+    'mk-loopback': 'Esta página funciona solo en esta computadora, así que un enlace completo no abriría para los estudiantes.',
+    'mk-tail': 'Pon esto al final de la dirección de la página de tu clase', 'mk-class': 'Código de la clase (si tienes uno)',
+    'mk-class-bad': 'Un código de clase tiene 6 letras y números. Déjalo vacío si no tienes uno.',
     // Algebra 1 plan, part 2, item 2: "Which move comes first?"
     'tab-which': '¿Qué movimiento va primero?',
     'wm-locked': 'Resuelve un problema de «{a}» y uno de «{b}», o termina las dos habilidades, y esto se abre.',
@@ -17986,9 +18886,12 @@ html { scrollbar-gutter: stable; }
     'find-ch-distribute-partial': 'Multiplicó solo una parte de lo que está en el paréntesis',
     'find-ch-inverse-inside-side': 'Quitó un término en un lado en vez de juntar los términos semejantes',
     'find-ch-inverse-operation': 'Usó un paso que no deshace la operación',
+    'find-ch-divided-other-order': 'Dividió los números en el otro orden',
     'find-ch-combine-unlike': 'Juntó términos que no son semejantes',
     'find-ch-changed-type': 'Agregó un signo igual que no va',
     'find-ch-exponent-rules': 'Confundió una regla de los exponentes',
+    'find-ch-power-skipped-coefficient': 'No elevó el número de adelante a la potencia',
+    'find-ch-zero-power-is-zero': 'Hizo 0 un término con potencia cero',
     'find-ch-order-of-operations': 'No siguió el orden de las operaciones',
     'find-ch-discriminant-sign': 'Perdió o cambió un signo dentro de b² − 4ac',
     'find-ch-inequality-endpoint': 'Confundió < con ≤ (o > con ≥)',
@@ -18245,80 +19148,83 @@ html { scrollbar-gutter: stable; }
 
     // {n} = the wrong line, {p} = the line before it ("la línea 2", "el problema")
     mistakes: {
-      'distribute-partial': ['Distribuyó solo a una parte del paréntesis', 'Cuando un número multiplica un grupo entre paréntesis, ¿qué términos del grupo multiplica?', 'Mira {n}. Revisa que el número de afuera multiplique cada término de adentro, no solo el primero.'],
-      'distribute-negative': ['Error de signo con un negativo y un paréntesis', 'Cuando multiplicas un grupo por un número negativo, o restas un grupo entero, ¿qué pasa con el signo de cada término de adentro?', 'En {n}, revisa el signo de cada término que salió del paréntesis. Negativo por negativo da positivo.'],
-      'move-term-sign': ['Pasó un término al otro lado sin cambiar su signo', 'Pasar un término al otro lado en realidad es sumarlo o restarlo en los dos lados. ¿Qué le hace eso a su signo?', 'En {n}, busca el término que cambió de lado. Escribe qué sumaste o restaste en los dos lados.'],
-      'divide-one-term': ['Dividió solo algunos términos', 'Cuando divides un lado entre un número, ¿se divide cada término de ese lado?', 'En {n}, revisa cada término de los dos lados. ¿Se dividió cada uno entre el mismo número?'],
-      'inverse-operation': ['Usó una operación opuesta que no deshace el paso', '¿Qué operación une el número con la x, y qué operación la deshace?', 'En {n}, el número multiplica o divide a la x. ¿Lo deshiciste con la operación opuesta?'],
-      'sign-slip': ['Perdió o cambió un signo negativo', '¿Qué signos cambiaron entre {p} y {n}? ¿Estaba permitido cada cambio?', 'Compara los signos de {n} con los de {p}, un término a la vez.'],
-      'arithmetic': ['Error de cálculo', 'Revisa el cálculo en {n}. ¿Qué te da si haces esa parte otra vez despacio?', 'Vuelve a hacer el cálculo de {n} al lado de tu hoja, una operación a la vez.'],
-      'combine-unlike': ['Combinó términos que no son semejantes', '¿Los términos que juntaste en {n} son del mismo tipo? ¿Cuáles son términos semejantes?', 'En {n}, solo se combinan términos con la misma parte de variable (como 3x y 2x).'],
-      'inequality-flip': ['No volteó la desigualdad al multiplicar o dividir por un negativo', '¿Qué pasa con el símbolo de desigualdad cuando multiplicas o divides los dos lados por un número negativo?', 'Elige un número que funcione en {p} y mira si también funciona en {n}. Luego mira el símbolo.'],
-      'inequality-endpoint': ['Cambió si el número del borde está incluido (< o ≤)', '¿El número del borde es una solución? ¿Qué símbolo lo muestra?', 'Compara los símbolos de desigualdad en {p} y {n}. ¿Algún paso cambió si el borde está incluido?'],
-      'square-binomial': ['Elevó al cuadrado una suma término por término', '¿Qué significa (a + b)² si lo escribes como una multiplicación?', 'En {n}, escribe el cuadrado como dos copias del grupo multiplicadas, y multiplica cada término por cada término.'],
-      'factoring': ['Los factores no dan la expresión original al multiplicarlos', 'Si vuelves a multiplicar tus factores, ¿te da la expresión de {p}?', 'Revisa {n} multiplicando los factores. Mira bien el término del medio y su signo.'],
-      'called-prime': ['Dijo que no se puede factorizar, pero sí se puede', '¿Todos los términos tienen un factor común? ¿Se parece a un patrón que conoces, como (x + a)(x + b) o una diferencia de dos cuadrados?', 'En {n}, dijiste que no se puede factorizar. Busca primero un factor común y luego intenta los patrones de factorización que conoces.'],
-      'zero-product': ['Resolvió los factores con el signo volteado', 'Si (x − a) = 0, ¿qué valor de x hace que ese factor sea cero?', 'En {n}, iguala cada factor a 0 y resuelve cada ecuación pequeña por separado.'],
-      'lost-solution': ['Perdió una solución', '¿Podría funcionar otro valor de x? ¿Qué pasa cuando divides entre algo que tiene x, o sacas raíz cuadrada?', 'Revisa {n}: una raíz cuadrada tiene una respuesta positiva y una negativa, y dividir entre x puede perder x = 0.'],
-      'extra-solution': ['Agregó un valor que no funciona', '¿Cada valor que encontraste hace verdadero el problema original?', 'Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.'],
-      'setup-reversed-order': ['Escribió una resta en el orden contrario', 'Cuando restas A de B, ¿con cuál empiezas? Revisa el orden en {n}.', '“Resta A de B” significa B − A. En {n}, pon primero la expresión que va después de “de”.'],
-      'like-terms-exponent': ['Cambió el exponente al sumar términos semejantes', 'En {n} hay una potencia más alta que en {p}. Al sumar x y x, ¿se obtiene x por x, o dos copias de x?', 'En {n}, cuenta las fichas de x. Al sumar términos semejantes cambia el número de adelante, no la potencia.'],
-      'exponent-rules': ['Error con las reglas de los exponentes', 'Si escribes cada x, como x · x · x, ¿cuántas x te quedan?', 'En {n}, escribe todas las x. Al multiplicar, cuéntalas todas; al dividir, tacha las que se cancelan.'],
-      'fraction-clearing': ['No multiplicó cada término al quitar una fracción', 'Cuando multiplicas los dos lados para quitar una fracción, ¿se multiplica cada término?', 'En {n}, revisa que cada término de los dos lados se multiplicara por el mismo número.'],
-      'changed-symbol': ['Cambió el símbolo entre líneas', '¿Qué símbolo (=, <, ≤, >, ≥) debe seguir en cada línea?', 'Compara el símbolo de {n} con el de {p}.'],
-      'changed-type': ['Convirtió una expresión en una ecuación', 'Simplificar mantiene el mismo valor de la expresión. ¿Esta línea debe tener un signo igual con algo nuevo al otro lado?', 'En {n}, escribe solo la expresión simplificada, o une expresiones iguales en cadena.'],
-      'substituted-same-equation': ['Puso la expresión otra vez en la ecuación de donde salió', '¿De qué ecuación salió tu expresión? ¿Qué pasa si la pones en la otra ecuación?', '{n} es verdadera, pero no te ayuda a encontrar un valor. Pon la expresión en la otra ecuación.'],
-      'elimination-alignment': ['Sumó o restó ecuaciones sin alinear los términos semejantes', 'Cuando sumas dos ecuaciones, ¿qué términos se pueden combinar entre sí?', 'En {n}, alinea x con x, y con y, y números con números antes de sumar o restar.'],
-      'special-case-mixup': ['Confundió “no tiene solución” con “infinitas soluciones”', 'Cuando las letras desaparecen, ¿lo que queda es verdadero o falso? ¿Qué te dice eso?', 'Mira la línea donde desaparecieron las letras. Algo falso como 4 = 8 significa que no tiene solución; algo verdadero como 4 = 4 significa infinitas soluciones.'],
-      'forgot-plus-minus': ['Olvidó el ± al sacar raíz cuadrada', '¿Qué dos números al cuadrado dan el número del otro lado?', 'En {n}, sacar raíz cuadrada da dos respuestas, una con + y otra con −. Escribe ± para quedarte con las dos.'],
+      'distribute-partial': ['Distribuyó solo a una parte del paréntesis', 'Un número multiplica un grupo entre paréntesis. ¿Qué términos de adentro multiplica?', 'En {n}, multiplica cada término, no solo el primero.'],
+      'distribute-negative': ['Error de signo con un negativo y un paréntesis', 'Multiplicas un grupo por un negativo, o restas un grupo entero. ¿Qué pasa con el signo de cada término de adentro?', 'En {n}, revisa el signo de cada término del paréntesis. Negativo por negativo da positivo.'],
+      'move-term-sign': ['Pasó un término al otro lado sin cambiar su signo', 'Pasar un término de lado es sumarlo o restarlo en ambos lados. ¿Qué le hace eso a su signo?', 'En {n}, busca el término que cambió de lado. Escribe qué sumaste o restaste en los dos lados.'],
+      'divide-one-term': ['Dividió solo algunos términos', 'Divides un lado entre un número. ¿Se divide cada término de ese lado?', 'En {n}, revisa cada término de los dos lados. ¿Se dividió cada uno entre el mismo número?'],
+      'divided-other-order': ['Dividió en el otro orden', '¿Entre qué número dividiste en {n}?', 'Para dejar la letra sola, divide entre el número junto a ella. Ese número va abajo.'],
+      'inverse-operation': ['Usó una operación opuesta que no deshace el paso', '¿Qué operación une el número con la x, y cuál la deshace?', 'En {n}, el número multiplica o divide a la x. ¿Lo deshiciste con la operación opuesta?'],
+      'sign-slip': ['Perdió o cambió un signo negativo', '¿Qué signos cambiaron entre {p} y {n}? ¿Estaba permitido cada cambio?', 'Compara los signos de {n} con {p}.'],
+      'arithmetic': ['Error de cálculo', 'Revisa el cálculo en {n}. ¿Qué te da si haces esa parte otra vez despacio?', 'Rehaz {n} aparte en tu hoja, operación por operación.'],
+      'combine-unlike': ['Combinó términos que no son semejantes', '¿Los términos que juntaste en {n} son del mismo tipo? ¿Cuáles son términos semejantes?', 'En {n}, combina solo términos semejantes. Tienen la misma parte con letra, como 3x y 2x.'],
+      'inequality-flip': ['No volteó la desigualdad al multiplicar o dividir por un negativo', 'Multiplicas o divides los dos lados por un número negativo. ¿Qué pasa con el símbolo de desigualdad?', 'Elige un número que funcione en {p}. ¿También funciona en {n}?'],
+      'inequality-endpoint': ['Cambió si el número del borde está incluido (< o ≤)', '¿El número del borde es una solución? ¿Qué símbolo lo muestra?', 'Compara los símbolos de {p} y {n}. ¿Algún paso cambió si el borde está incluido?'],
+      'square-binomial': ['Elevó al cuadrado una suma término por término', '¿Qué significa (a + b)² si lo escribes como una multiplicación?', 'En {n}, escribe el cuadrado como dos copias del grupo. Luego multiplica cada término por cada término.'],
+      'factoring': ['Los factores no dan la expresión original al multiplicarlos', 'Vuelve a multiplicar tus factores. ¿Te da la expresión de {p}?', 'Revisa {n} multiplicando los factores. Mira bien el término del medio y su signo.'],
+      'called-prime': ['Dijo que no se puede factorizar, pero sí se puede', '¿Todos los términos tienen un factor común? ¿Es un patrón que conoces, como una diferencia de dos cuadrados?', 'En {n}, dijiste que no se puede factorizar. Busca primero un factor común y luego los patrones que conoces.'],
+      'zero-product': ['Resolvió los factores con el signo volteado', '¿Qué valor de x hace que el factor (x − a) sea cero?', 'En {n}, iguala cada factor a 0. Luego resuelve cada ecuación pequeña.'],
+      'lost-solution': ['Perdió una solución', '¿Podría funcionar otro valor de x? ¿Dividiste entre algo con x, o sacaste raíz cuadrada?', 'En {n}, una raíz da dos respuestas: positiva y negativa. Dividir entre algo con x puede perder una solución.'],
+      'extra-solution': ['Agregó un valor que no funciona', '¿Cada valor que encontraste hace verdadero el problema original?', 'Pon cada valor de {n} en el problema. ¿Cuáles lo hacen verdadero?'],
+      'setup-reversed-order': ['Escribió una resta en el orden contrario', 'Cuando restas A de B, ¿con cuál empiezas? Revisa el orden en {n}.', '“Resta A de B” significa B − A. En {n}, pon primero lo que va después de “de”.'],
+      'like-terms-exponent': ['Cambió el exponente al sumar términos semejantes', '{n} tiene una potencia más alta que {p}. ¿x + x es x por x, o dos x?', 'En {n}, cuenta las fichas de x. Al sumar términos semejantes cambia el número de adelante, no la potencia.'],
+      'power-skipped-coefficient': ['Elevó la letra a la potencia pero no el número de adelante', 'En {n}, la potencia está fuera del paréntesis. ¿A qué partes de adentro llega?', 'La potencia de afuera llega a cada factor, también al número.'],
+      'zero-power-is-zero': ['Pensó que un exponente cero hace 0 el término', 'En {n}, un término con potencia cero se volvió 0. ¿Qué obtienes al dividir un número entre sí mismo?', 'Una potencia cero no hace 0 el término. Piensa en la letra dividida entre sí misma.'],
+      'exponent-rules': ['Error con las reglas de los exponentes', 'Si escribes cada x, como x · x · x, ¿cuántas x te quedan?', 'En {n}, escribe todas las x. Para multiplicar, cuenta cada x; para dividir, tacha pares que se cancelan.'],
+      'fraction-clearing': ['No multiplicó cada término al quitar una fracción', 'Multiplicas los dos lados para quitar una fracción. ¿Se multiplica cada término?', 'En {n}, revisa cada término de los dos lados. ¿Se multiplicó cada uno por el mismo número?'],
+      'changed-symbol': ['Cambió el símbolo entre líneas', '¿Qué símbolo (=, <, ≤, >, ≥) debe seguir en cada línea?', 'Compara el símbolo de {n} y de {p}.'],
+      'changed-type': ['Convirtió una expresión en una ecuación', 'Simplificar mantiene el mismo valor de la expresión. ¿Esta línea debe añadir un signo igual y algo nuevo?', 'En {n}, escribe solo la expresión simplificada. O une expresiones iguales con =.'],
+      'substituted-same-equation': ['Puso la expresión otra vez en la ecuación de donde salió', '¿De qué ecuación salió tu expresión? ¿Qué pasa si la pones en la otra ecuación?', '{n} es verdadera, pero no te da un valor. Pon la expresión en la otra ecuación.'],
+      'elimination-alignment': ['Sumó o restó ecuaciones sin alinear los términos semejantes', 'Sumas dos ecuaciones. ¿Qué términos se pueden combinar entre sí?', 'En {n}, alinea x con x e y con y. Alinea también números con números, y luego suma o resta.'],
+      'special-case-mixup': ['Confundió “no tiene solución” con “infinitas soluciones”', 'Cuando las letras desaparecen, ¿lo que queda es verdadero o falso? ¿Qué te dice eso?', 'Una línea falsa como 4 = 8 significa que no tiene solución. Una verdadera como 4 = 4 significa infinitas soluciones.'],
+      'forgot-plus-minus': ['Olvidó el ± al sacar raíz cuadrada', '¿Qué dos números al cuadrado dan el número del otro lado?', 'En {n}, una raíz da dos respuestas, una + y una −. Escribe ± para quedarte con las dos.'],
       'negative-square': ['Elevó al cuadrado un negativo sin paréntesis (−3² en vez de (−3)²)', '¿Cuánto es (−3)² comparado con −3²? ¿Cuál de los dos es b² cuando b es −3?', 'En {n}, b² siempre es positivo o cero. Pon el número de b entre paréntesis antes de elevarlo al cuadrado.'],
       'discriminant-sign': ['Error de signo en b² − 4ac', '¿Cuáles son a, b y c aquí, con sus signos? ¿Cuánto es −4 por a por c?', 'En {n}, calcula b² − 4ac despacio. Cuida el signo de 4ac cuando a o c es negativo.'],
       'neg-b-dropped': ['Usó b en vez de −b en la fórmula cuadrática', 'La fórmula empieza con −b. Si b es un número, ¿cuál es el opuesto de ese número?', 'En {n}, revisa el primer número de arriba. Debe ser el opuesto de b.'],
-      'formula-denominator': ['Dividió entre 2 en vez de 2a en la fórmula cuadrática', '¿Qué va debajo de la raya de fracción en la fórmula: 2, o 2 por a?', 'En {n}, mira la parte de abajo de la fracción. Debe ser 2 por a, y aquí a no es 1.'],
-      'complete-square-unbalanced': ['Sumó el número a un solo lado al completar el cuadrado', 'Sumaste un número para formar un cuadrado perfecto. ¿Lo sumaste a los dos lados?', 'En {n}, lo que sumas a un lado, súmalo también al otro lado.'],
-      'word-setup': ['La ecuación no coincide con la historia', 'Lee la historia otra vez. ¿Qué números van juntos, y qué te pide encontrar?', 'En {n}, revisa cada número de la historia: ¿se suma, se multiplica o se pone en lugar de la letra?'],
-      'rate-start-swap': ['Confundió la cantidad inicial con la cantidad que cambia', '¿Qué número va con la letra y cuál va solo?', 'En {n}, revisa qué número va con la letra que cambia. ¿El otro número cambia el total muchas veces?'],
+      'formula-denominator': ['Dividió entre 2 en vez de 2a en la fórmula cuadrática', 'En la fórmula, ¿abajo va 2, o 2 por a?', 'En {n}, mira la parte de abajo de la fracción. Debe ser 2 por a, y aquí a no es 1.'],
+      'complete-square-unbalanced': ['Sumó el número a un solo lado al completar el cuadrado', 'Sumaste un número para formar un cuadrado perfecto. ¿Lo sumaste a los dos lados?', 'En {n}, suma el mismo número también al otro lado.'],
+      'word-setup': ['La ecuación no coincide con la historia', 'Lee la historia otra vez. ¿Qué números van juntos, y qué te pide encontrar?', 'En {n}, revisa cada número de la historia. ¿Se suma, se multiplica o va en lugar de la letra?'],
+      'rate-start-swap': ['Confundió la cantidad inicial con la cantidad que cambia', '¿Qué número va con la letra y cuál va solo?', 'En {n}, revisa qué número va con la letra. ¿El otro número cambia el total muchas veces?'],
       'add-vs-multiply': ['Sumó el cambio cuando debía multiplicarlo, o al revés', '¿El cambio se suma o se multiplica cada vez?', 'En {n}, la misma cantidad cada vez significa sumar. Duplicar o un porcentaje cada vez significa multiplicar.'],
-      'setup-wrong-operation': ['Usó una operación que no va con las palabras', '¿La historia hace que la cantidad suba o baje?', 'En {n}, revisa el signo delante de la cantidad que cambia cada vez.'],
-      'growth-factor-rate': ['Usó el porcentaje en vez del factor de crecimiento', 'Si algo crece un 10% cada vez, ¿por cuánto multiplicas?', 'En {n}, crecer en una tasa r significa multiplicar por 1 + r. Bajar en r significa multiplicar por 1 − r.'],
-      'inequality-words': ['Confundió “por lo menos” con “como máximo”', '¿“Por lo menos” significa que la cantidad puede ser más, menos o igual?', 'En {n}, “por lo menos” es ≥ y “como máximo” es ≤. Revisa el símbolo.'],
-      'one-side-only': ['Cambió solo un lado', 'Cambiaste un lado entre {p} y {n}. ¿El otro lado recibió el mismo cambio?', 'En {n}, lo que sumes, restes, multipliques o dividas en un lado, hazlo también en el otro.'],
-      'order-of-operations': ['Desliz en el orden de las operaciones', '¿Qué operación va primero en {p}? Piensa: paréntesis, luego potencias, luego multiplicar y dividir, luego sumar y restar.', 'En {n}, haz primero lo que está entre paréntesis, luego las potencias, luego multiplicar o dividir, y al final sumar o restar.'],
-      'dropped-variable': ['Se le perdió la letra', 'Los términos de {p} llevan una letra. ¿Adónde se fue la letra en {n}?', 'En {n}, juntar términos con letra conserva la letra: 5x − 3x es 2x, no 2.'],
-      'add-across-fractions': ['Sumó los de arriba y los de abajo', '¿Se pueden sumar dos fracciones cuando los de abajo son distintos? ¿Qué tiene que coincidir primero?', 'En {n}, dale a las dos fracciones el mismo número de abajo primero. Luego suma solo los de arriba.'],
+      'setup-wrong-operation': ['Usó una operación que no va con las palabras', '¿La historia hace que la cantidad suba o baje?', 'En {n}, revisa el signo de la cantidad que cambia.'],
+      'growth-factor-rate': ['Usó el porcentaje en vez del factor de crecimiento', 'Si algo crece un 10% cada vez, ¿por cuánto multiplicas?', 'En {n}, crecer en r es multiplicar por 1 + r. Bajar en r es multiplicar por 1 − r.'],
+      'inequality-words': ['Confundió “por lo menos” con “como máximo”', '¿“Por lo menos” permite más, menos o la misma cantidad?', 'En {n}, “por lo menos” es ≥ y “como máximo” es ≤. Revisa el símbolo.'],
+      'one-side-only': ['Cambió solo un lado', 'Cambiaste un lado entre {p} y {n}. ¿El otro lado recibió el mismo cambio?', 'En {n}, cambia los dos lados de la misma forma. Suma, resta, multiplica o divide en los dos lados.'],
+      'order-of-operations': ['Desliz en el orden de las operaciones', '¿Qué operación va primero en {p}? Piensa: paréntesis, luego potencias, luego multiplicar y dividir, luego sumar y restar.', 'En {n}, haz primero los paréntesis y luego las potencias. Después multiplica o divide, y al final suma o resta.'],
+      'dropped-variable': ['Se le perdió la letra', 'Los términos de {p} llevan una letra. ¿Adónde se fue la letra en {n}?', 'En {n}, juntar términos con letra conserva la letra. 5x − 3x es 2x, no 2.'],
+      'add-across-fractions': ['Sumó los de arriba y los de abajo', '¿Se pueden sumar dos fracciones cuando los de abajo son distintos? ¿Qué tiene que coincidir primero?', 'En {n}, dales primero el mismo número de abajo. Luego suma solo los de arriba.'],
       'fraction-divide-flip': ['Dividió fracciones sin voltear la segunda', 'Dividir entre una fracción es lo mismo que multiplicar por otra. ¿Por cuál?', 'En {n}, voltea la segunda fracción y luego multiplica.'],
       // Algebra 1 plan, item 1
-      'inverse-inside-side': ['Quitó un término dentro de un solo lado en vez de combinar', '¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.', 'En {n}, un lado perdió un término y el otro lado se quedó igual. Junta los términos semejantes de ese lado y deja el otro lado como está.'],
+      'inverse-inside-side': ['Quitó un término dentro de un solo lado en vez de combinar', '¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.', 'En {n}, solo un lado perdió un término. Junta los términos semejantes de ese lado.'],
       // Part 3, extension 2
-      'less-than-order': ['Escribió una resta con “menos que” en el orden contrario', 'En “menos que” y “restado de”, el número que se dice primero es el que se quita. ¿Qué número se quita en {n}?', 'Lee otra vez: “5 menos que un número” significa empezar con el número y luego quitar 5. Revisa el orden en {n}.'],
+      'less-than-order': ['Escribió una resta con “menos que” en el orden contrario', 'Con “menos que” o “restado de”, se quita el primer número. ¿Qué número se quita en {n}?', '“5 menos que un número” significa el número, y luego quitar 5. Revisa el orden en {n}.'],
       // rounding (extension 8, Part 3 item 9)
       'rounding-precision': ['Redondeó muy pronto o a otro lugar', '¿A qué lugar pide redondear el problema? Mira el dígito justo a la derecha de ese lugar.', 'En {n}, conserva todos los dígitos hasta la última línea. Luego redondea una sola vez, al lugar que pide el problema.'],
       'exact-needed': ['Redondeó cuando se necesitaba la respuesta exacta', 'El problema no pidió redondear. ¿Puedes escribir el valor exacto, como fracción o con raíz cuadrada?', 'En {n}, conserva el valor exacto. Escríbelo como fracción o con raíz cuadrada, no como decimal redondeado.'],
       // vertex form (Part 3, extension 10)
       'vertex-sign': ['Leyó el vértice con el signo de h al revés', '¿Qué valor de x hace que el paréntesis sea cero?', 'En {n}, revisa el signo de cada número del punto. Compáralo con la función en {p}.'],
       'complete-square-take-away': ['Restó una cantidad distinta de la que sumó al completar el cuadrado', 'Sumaste un número dentro del paréntesis para formar un cuadrado perfecto. ¿Cuánto le sumó eso de verdad a la función?', 'En {n}, revisa el número que restaste. Debe deshacer justo lo que sumaste dentro del paréntesis.'],
-      'complete-square-half': ['Usó b en vez de la mitad de b al completar el cuadrado', 'Para que x² + bx sea un cuadrado perfecto, sumas el cuadrado de la mitad de b. ¿Cuál es la mitad del número que va con x?', 'En {n}, mira el número dentro del paréntesis. Al elevar (x + d) al cuadrado, el término del medio es 2d por x, así que d es la mitad de ese número.'],
-      'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio, haciendo lo mismo en los dos lados. ¿Qué parte sale diferente?'],
+      'complete-square-half': ['Usó b en vez de la mitad de b al completar el cuadrado', 'Para completar el cuadrado, suma el cuadrado de la mitad de b. ¿Cuál es la mitad del número que va con x?', 'En {n}, mira el número dentro del paréntesis. Debe ser la mitad del número que va con x.'],
+      'other': ['Otro o no está claro', 'Compara {n} con {p}. ¿Qué cambió, y estaba permitido ese cambio?', 'Rehaz el paso de {p} a {n} despacio. ¿Qué parte sale diferente?'],
       // slope from two points (A3, plan item 7)
-      'slope-flipped': ['Puso el cambio en x sobre el cambio en y', '¿Qué cambio va arriba cuando hallas la pendiente: el cambio en x o el cambio en y?', 'En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso de 1 en x, así que ¿qué cambio va arriba?'],
-      'rate-ignores-x-step': ['Usó el cambio en y sin dividir entre el cambio en x', 'Mira cuánto se movió x entre los dos puntos. ¿Fue 1 paso, o más de 1?', 'En {n}, y cambió la cantidad completa mientras x se movió más de 1 paso. ¿Cuánto cambia y por cada paso de 1 en x?'],
+      'slope-flipped': ['Puso el cambio en x sobre el cambio en y', 'En la pendiente, ¿va arriba el cambio en x o en y?', 'En {n}, el cambio en x quedó arriba. La pendiente es cuánto cambia y por cada paso en x.'],
+      'rate-ignores-x-step': ['Usó el cambio en y sin dividir entre el cambio en x', 'Mira cuánto se movió x entre los dos puntos. ¿Fue 1 paso, o más de 1?', 'En {n}, x se movió más de 1 paso. ¿Cuánto cambia y por cada paso de 1?'],
       // plan item 8 (A4)
-      'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Cuando los términos con x se cancelan en los dos lados, lo que queda es una afirmación verdadera sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Usa dos números distintos para la letra en el problema. Si los dos lo hacen verdadero, el 0 de {n} no es la única respuesta.'],
+      'variable-canceled-to-zero': ['Escribió x = 0 cuando los términos con x se cancelaron', 'Los términos con x se cancelaron y queda algo verdadero sin x. ¿Qué te dice eso sobre qué números funcionan?', 'Usa dos números distintos para la letra en el problema. Si ambos funcionan, {n} no da la única respuesta.'],
       // function notation (Algebra 1 plan, Part 3, item 12)
-      'shift-direction': ['Movió la gráfica hacia el lado contrario en f(x + k)', 'En f(x + k), ¿qué x hace que x + k sea 0? ¿Esa x está a la izquierda o a la derecha del 0?', 'En {n}, revisa el signo que va con k. Pon x + k en lugar de x tal como está escrito y vuelve a mirar.'],
+      'shift-direction': ['Movió la gráfica hacia el lado contrario en f(x + k)', 'En f(x + k), ¿qué x hace que x + k sea 0? ¿Esa x está a la izquierda o a la derecha del 0?', 'En {n}, revisa el signo que va con k. Pon x + k en lugar de x, tal cual está.'],
       // explicaciones escritas (Parte 4, punto 14; extensión 9)
-      'input-output-swap': ['Confundió la entrada (x) con la salida (y o f(x))', '¿Qué valores entran y qué valores salen?', 'En {n}, revisa qué valores entran y cuáles salen. La entrada es el valor que pones, y la salida es el valor que obtienes.'],
-      'non-viable-answer': ['Dio una respuesta que no puede pasar en la historia', '¿Ese valor puede pasar de verdad en la historia?', 'En {n}, piensa en lo que significan los números. Un tiempo no puede ser negativo, y no se puede comprar medio boleto.'],
-      'intercept-axis-swap': ['Confundió el intercepto con el eje x y el intercepto con el eje y', 'En un intercepto con el eje x, ¿cuánto vale y? En el intercepto con el eje y, ¿cuánto vale x?', 'En {n}, revisa en qué eje está el punto. En el intercepto con el eje y, x es 0, y en un intercepto con el eje x la salida es 0.'],
-      'mixed-measures': ['Comparó un centro de un grupo con otro tipo de medida del otro grupo', '¿Qué números dicen el centro de cada grupo y cuáles dicen la dispersión?', 'En {n}, compara un centro con un centro y una dispersión con una dispersión. Vuelve a mirar qué números van juntos.'],
-      'center-only': ['Comparó solo los centros y dejó fuera la dispersión', '¿Qué pide comparar la pregunta además del centro?', 'En {n}, revisa si dice algo del centro y de la dispersión. Uno solo no basta aquí.'],
-      'correlation-as-cause': ['Dijo que una cosa causa la otra solo porque están relacionadas', '¿Podría otra cosa hacer que ambas suban juntas?', 'En {n}, piensa en qué más podría hacer que ambas cosas cambien juntas. Luego lee de nuevo cada opción.'],
-      'early-values-only': ['Decidió cuál crece más rápido mirando solo los primeros valores', '¿Qué sucede con cada una si sigues más allá de los primeros valores?', 'En {n}, mira también entradas más grandes. ¿Cuál va adelante cuando las entradas son grandes?'],
+      'input-output-swap': ['Confundió la entrada (x) con la salida (y o f(x))', '¿Qué valores entran y qué valores salen?', 'En {n}, revisa qué valores entran y cuáles salen. La entrada es lo que pones; la salida, lo que obtienes.'],
+      'non-viable-answer': ['Dio una respuesta que no puede pasar en la historia', '¿Ese valor puede pasar de verdad en la historia?', 'En {n}, piensa en lo que significan los números. Un tiempo no es negativo, y no se compra medio boleto.'],
+      'intercept-axis-swap': ['Confundió el intercepto con el eje x y el intercepto con el eje y', 'En un intercepto con el eje x, ¿cuánto vale y? En el intercepto con el eje y, ¿cuánto vale x?', 'En {n}, en el intercepto en y, x vale 0. En el intercepto en x, y vale 0.'],
+      'mixed-measures': ['Comparó un centro de un grupo con otro tipo de medida del otro grupo', '¿Qué números dicen el centro y cuáles la dispersión?', 'En {n}, compara centro con centro, y dispersión con dispersión. Vuelve a mirar qué números van juntos.'],
+      'center-only': ['Comparó solo los centros y dejó fuera la dispersión', '¿Qué pide comparar la pregunta además del centro?', 'En {n}, ¿habla del centro y de la dispersión? Uno solo no basta aquí.'],
+      'correlation-as-cause': ['Dijo que una cosa causa la otra solo porque están relacionadas', '¿Podría otra cosa hacer que ambas suban juntas?', 'En {n}, piensa qué más las haría cambiar juntas. Luego lee de nuevo cada opción.'],
+      'early-values-only': ['Decidió cuál crece más rápido mirando solo los primeros valores', '¿Qué sucede con cada una más allá de los primeros valores?', 'En {n}, mira también entradas más grandes. ¿Cuál va adelante cuando las entradas son grandes?'],
       // graphs (Part 4, item 15a; extension 6)
-      'coordinates-swapped': ['Cambió el orden de x e y en un punto', 'En un punto (x, y), ¿qué número dice cuánto ir a la izquierda o a la derecha, y cuál dice cuánto subir o bajar?', 'En {n}, revisa el orden del punto. Primero va el valor de x y luego el de y.'],
+      'coordinates-swapped': ['Cambió el orden de x e y en un punto', 'En un punto (x, y), ¿qué número te mueve a los lados? ¿Cuál te mueve arriba o abajo?', 'En {n}, revisa el orden del punto. Primero va el valor de x y luego el de y.'],
       'boundary-dashed-solid': ['Usó una línea discontinua con ≤ o ≥, o una continua con < o >', '¿Los puntos de la línea del borde son soluciones? ¿Qué signo te lo dice?', 'En {n}, mira el signo de desigualdad. Con < o > la línea es discontinua, y con ≤ o ≥ es continua.'],
       'shaded-wrong-side': ['Sombreó el otro lado del borde', 'Elige un punto para comprobar, como (0, 0). ¿Hace verdadera la desigualdad?', 'En {n}, pon un punto para comprobar en la desigualdad. Si la hace verdadera, sombrea el lado de ese punto.'],
-      'interval-uses-y': ['Escribió un intervalo con valores de y en vez de valores de x', 'Donde una gráfica sube o baja es un conjunto de valores de x. ¿Qué valor de x hay en la vuelta?', 'En {n}, usa el valor de x del punto donde la gráfica da la vuelta, no su valor de y.'],
+      'interval-uses-y': ['Escribió un intervalo con valores de y en vez de valores de x', 'Donde una gráfica sube o baja son valores de x. ¿Qué valor de x hay en la vuelta?', 'En {n}, usa la x de la vuelta.'],
       'compare-wrong-feature': ['Comparó una característica distinta de la que se pregunta', '¿Qué característica te pide comparar la pregunta?', 'Halla esa característica para cada función, una al lado de la otra. Luego compara solo esos dos números.']
     },
 
@@ -18344,6 +19250,9 @@ html { scrollbar-gutter: stable; }
       'problem-system': 'Escribe un sistema como dos ecuaciones con un = cada una, separadas por una coma, como y = 2x + 1, x + y = 7.',
       'problem-system-nonlinear': 'Este prototipo revisa sistemas de dos ecuaciones de rectas, como y = 2x + 1, x + y = 7.',
       'err-symbol-power': '¿Quisiste decir {s}? Usa ^ para las potencias.',
+      'err-one-line': 'Pon {s} en su propia línea.',
+      'err-one-line-all': 'Pon cada paso en su propia línea.',
+      'err-times': '¿Quisiste decir {a}*{b}? Usa * para multiplicar.',
       'err-symbol': 'Usa ^ para las potencias (x^2) y pon un * entre dos letras.',
       'err-word': 'Quita las palabras y las unidades como cm o semanas, y deja solo la cuenta.',
       'err-system-ineq': 'En un sistema, escribe cada línea como una ecuación con =.',
@@ -18351,6 +19260,10 @@ html { scrollbar-gutter: stable; }
       'err-variable': 'Usa la misma letra que el problema ({v}).',
       'err-numeric': 'Escribe solo los números en este paso.',
       'err-many-vars': 'Esta línea tiene más de una letra. Usa solo {v}.',
+      'err-label-expr': 'Escribe solo la expresión, sin nada delante.',
+      'err-join': 'Une las dos partes con «y» o «o».',
+      'err-word-answer': 'Escribe las palabras solas, sin nada delante.',
+      'err-one-line-each': 'Escribe cada paso en su propia línea.',
       'err-neq': 'Todavía no puedo revisar ≠.',
       'err-chain': 'Esta cadena mezcla direcciones (como 1 < x > 3). Escríbela en dos líneas.',
       'err-mixed': 'Esta línea mezcla “and” con “or”. Sepárala en líneas distintas.',
@@ -18364,6 +19277,8 @@ html { scrollbar-gutter: stable; }
       'fin-factor': 'Todos los pasos están bien hasta ahora. Sigue hasta que quede escrito como un producto de factores.',
       'fin-factor-more': 'Todos los pasos están bien hasta ahora. ¿Se puede factorizar otra vez alguno de los factores entre paréntesis?',
       'fin-number': 'Todos los pasos están bien hasta ahora. Llévalo hasta un solo número simple.',
+      'fin-power': 'Todos los pasos están bien hasta ahora. ¿Puedes escribir la potencia de forma más simple?',
+      'fin-swap': 'Todos los pasos están bien hasta ahora. Ahora escríbelo con {v} a la izquierda.',
       'fin-simplify': 'Todos los pasos están bien hasta ahora. ¿Puedes simplificar más, como multiplicar paréntesis o combinar términos semejantes?',
       'fin-isolated-simplify': '{v} quedó sola. Ahora simplifica el número del otro lado.',
       'fin-isolated-radical': '{v} quedó sola. Ahora simplifica el número del otro lado: saca de la raíz cualquier cuadrado perfecto y reduce la fracción si puedes.',
@@ -18505,8 +19420,8 @@ html { scrollbar-gutter: stable; }
       'mt-median-unsorted': 'putting the data in order', 'mt-mean-median-mixup': 'the mean and the median',
       'mt-quartile-include-median': 'the halves for the quartiles', 'mt-iqr-vs-range': 'the IQR and the range',
       'mt-population-sd': 'which standard deviation to use', 'mt-association-sign': 'the direction of the association',
-      'mt-r-sign-strength': 'how strong a negative r is', 'mt-freq-vs-value': 'a value and how often it appears',
-      'mt-histogram-bin-edge': 'values on the edge of an interval',
+      'mt-r-sign-strength': 'how strong a negative r is', 'mt-freq-vs-value': 'a value versus its count',
+      'mt-histogram-bin-edge': 'values on an interval’s edge',
       'why-data-stat': 'Put the data in order first. Then work out what the problem asks for, one step on each line.',
       'done-data': 'Your answer checks out, and every line matches the data.',
       'dp-later-box': 'The box plot shows up here once your answer checks out. For now, here is a dot plot of the data.',
@@ -18553,20 +19468,20 @@ html { scrollbar-gutter: stable; }
     });
     put(es.mistakes, {
       'median-unsorted': ['Tomó el número del medio sin ordenar los datos', '¿La lista está ordenada de menor a mayor? La mediana es el valor del medio de la lista ordenada.', 'Escribe los valores de menor a mayor antes de {n}. Luego busca el del medio.'],
-      'mean-median-mixup': ['Confundió la media y la mediana', '¿Cuál pide el problema: el valor del medio, o el total repartido en partes iguales?', 'En {n}, revisa la palabra. La mediana es el medio de la lista ordenada, y la media es el total dividido entre cuántos hay.'],
-      'quartile-include-median': ['Contó la mediana en las dos mitades al hallar Q1 y Q3', 'Cuando la lista tiene una cantidad impar de valores, ¿el valor del medio está en alguna de las mitades?', 'En {n}, deja la mediana fuera de las dos mitades. Luego busca el medio de cada mitad.'],
-      'iqr-vs-range': ['Halló el rango en lugar del rango intercuartil', 'El rango intercuartil usa los cuartiles, no el valor más pequeño y el más grande. ¿Qué dos números resta?', 'En {n}, resta Q1 de Q3, en lugar de restar el mínimo del máximo.'],
-      'population-sd': ['Confundió la desviación estándar muestral y la poblacional', '¿El problema pide la desviación estándar muestral o la poblacional? La muestral divide entre uno menos que la cantidad de datos.', 'En {n}, revisa entre qué dividiste. Usa s para una muestra y σ para una población, la que nombra el problema.'],
+      'mean-median-mixup': ['Confundió la media y la mediana', '¿Pide el valor del medio, o el total repartido por igual?', 'En {n}, revisa la palabra. Mediana es el medio, y media es el total entre cuántos hay.'],
+      'quartile-include-median': ['Contó la mediana en las dos mitades al hallar Q1 y Q3', 'La lista tiene una cantidad impar de valores. ¿El valor del medio está en alguna mitad?', 'En {n}, deja la mediana fuera de las dos mitades. Luego busca el medio de cada mitad.'],
+      'iqr-vs-range': ['Halló el rango en lugar del rango intercuartil', 'El rango intercuartil usa los cuartiles, no el mínimo y el máximo. ¿Qué dos números resta?', 'En {n}, usa Q3 − Q1, no máximo menos mínimo.'],
+      'population-sd': ['Confundió la desviación estándar muestral y la poblacional', '¿El problema pide la desviación estándar muestral o la poblacional? La muestral divide entre uno menos que la cantidad de datos.', 'En {n}, revisa entre qué dividiste. Usa s para una muestra y σ para una población.'],
       'association-sign': ['Confundió una asociación positiva con una negativa', 'Cuando x crece, ¿los valores de y suben o bajan?', 'En {n}, mira los puntos de izquierda a derecha. Si suben es positiva, y si bajan es negativa.'],
-      'r-sign-strength': ['Leyó una r negativa como una correlación débil', 'La fuerza depende de qué tan cerca está r de 1 o de −1. ¿Qué tan cerca está esta r de −1?', 'En {n}, mira el tamaño de r sin su signo. Cerca de 1 es fuerte, y cerca de 0 es débil.'],
-      'freq-vs-value': ['Confundió un valor de los datos con cuántas veces aparece', 'La moda es un valor de los datos, no una cuenta. ¿Qué valor aparece más veces?', 'En {n}, da el valor con la columna de puntos más alta, no la cantidad de puntos que tiene.'],
-      'histogram-bin-edge': ['Puso un valor del borde de un intervalo en otro intervalo', '¿Qué valores están justo en el borde del intervalo? ¿A qué intervalo pertenece cada uno?', 'En {n}, revisa otra vez cada valor en los extremos del intervalo. Cuéntalo en el intervalo cuyos números lo incluyen.'],
-      'sequence-n-off-by-one': ['Usó n donde la fórmula necesita n − 1', 'Pon n = 1 en tu fórmula de {n}. ¿Te da el primer término?', 'En {n}, el primer término todavía no se multiplica por la razón. Por eso el exponente debe ser 0 cuando n = 1.'],
-      'exp-division-reversed': ['Usó la razón al revés', 'Divide un valor entre el valor justo antes. ¿Te da el número que usaste en {n}?', 'En {n}, la razón es un valor dividido entre el valor justo antes, no al revés.'],
-      'exp-ratio-not-root': ['Usó el cambio de varios pasos como el cambio de un paso', 'En {n}, ¿cuántos pasos de x hay entre los dos puntos? ¿Por cuánto multiplicas en cada paso?', 'En {n}, los puntos están a más de un paso. Busca el número que, usado una vez en cada paso, da todo el cambio.'],
-      'exp-start-not-at-zero': ['Usó un valor inicial que no está en x = 0', '¿Cuánto vale y cuando x = 0? ¿Es ese el número de adelante en {n}?', 'En {n}, el número de adelante es el valor en x = 0. Vuelve desde el primer punto hasta x = 0.'],
-      'shift-axis-swap': ['Confundió un cambio a la izquierda y a la derecha con uno hacia arriba y hacia abajo', 'En {n}, ¿el cambio está dentro de f( ) con la x, o afuera?', 'En {n}, un cambio dentro de f( ) mueve o estira la gráfica a la izquierda y a la derecha. Un cambio afuera la mueve o la estira hacia arriba y hacia abajo.'],
-      'association-strength': ['Confundió qué tan fuerte es la asociación', '¿Qué tan cerca de una línea recta quedan los puntos?', 'En {n}, los puntos cerca de una línea muestran una asociación fuerte. Los puntos lejos de una línea muestran una débil.']
+      'r-sign-strength': ['Leyó una r negativa como una correlación débil', 'La fuerza depende de cuán cerca está r de 1 o −1. ¿Qué tan cerca está esta r de −1?', 'En {n}, mira el tamaño de r sin su signo. Cerca de 1 es fuerte, y cerca de 0 es débil.'],
+      'freq-vs-value': ['Confundió un valor de los datos con cuántas veces aparece', 'La moda es un valor de los datos, no una cuenta. ¿Qué valor aparece más veces?', 'En {n}, da el valor de la columna más alta. No des cuántos puntos tiene.'],
+      'histogram-bin-edge': ['Puso un valor del borde de un intervalo en otro intervalo', '¿Qué valores están justo en el borde del intervalo? ¿A qué intervalo pertenece cada uno?', 'En {n}, revisa cada valor en los extremos del intervalo. Cuéntalo en el intervalo cuyos números lo incluyen.'],
+      'sequence-n-off-by-one': ['Usó n donde la fórmula necesita n − 1', 'Pon n = 1 en tu fórmula de {n}. ¿Te da el primer término?', 'En {n}, el primer término no lleva la razón. Por eso el exponente debe ser 0 cuando n = 1.'],
+      'exp-division-reversed': ['Usó la razón al revés', 'Divide un valor entre el valor justo antes. ¿Te da el número que usaste en {n}?', 'En {n}, divide un valor entre el de justo antes. No al revés.'],
+      'exp-ratio-not-root': ['Usó el cambio de varios pasos como el cambio de un paso', '¿Cuántos pasos de x hay entre los puntos de {n}? ¿Por cuánto multiplicas en cada paso?', 'En {n}, los puntos están a más de un paso. Busca el número que, usado en cada paso, da todo el cambio.'],
+      'exp-start-not-at-zero': ['Usó un valor inicial que no está en x = 0', '¿Cuánto vale y cuando x = 0? ¿Es ese el número de adelante en {n}?', 'En {n}, adelante va el valor en x = 0. Vuelve desde el primer punto hasta x = 0.'],
+      'shift-axis-swap': ['Confundió un cambio a la izquierda y a la derecha con uno hacia arriba y hacia abajo', 'En {n}, ¿el cambio está dentro de f( ), o afuera?', 'En {n}, dentro de f( ) va a izquierda o derecha. Afuera, va hacia arriba o hacia abajo.'],
+      'association-strength': ['Confundió qué tan fuerte es la asociación', '¿Qué tan cerca de una línea recta quedan los puntos?', 'En {n}, cerca de una línea es una asociación fuerte. Lejos de una línea es débil.']
     });
     put(es.engine, {
       'problem-data-list': 'No sé dónde termina un número y empieza el siguiente. Separa los valores con una coma y un espacio, como 3, 8, 5.',
@@ -18697,7 +19612,7 @@ html { scrollbar-gutter: stable; }
       'rg-progress': 'Pregunta {n} de {count}',
       'rg-part-mc': 'Opción múltiple · {n} créditos',
       'rg-part-cr': 'Muestra tu trabajo · {n} créditos',
-      'rg-calc': 'Puedes usar una calculadora gráfica, como en el Regents. Si no tienes una, pregúntale a tu maestro.',
+      'rg-calc': 'Puedes usar una calculadora gráfica, como en el Regents. Si no tienes una, pregúntale a tu maestra o maestro.',
       'rg-calc-item': 'Esta es una pregunta de calculadora. Con la línea de la respuesta basta para todo el crédito.',
       'rg-grid-item': 'Usa la cuadrícula en esta.',
       'rg-grid-cross': 'Usa la cuadrícula en esta. Marca dos puntos de cada recta y luego el punto donde se cruzan.',
@@ -18732,9 +19647,9 @@ html { scrollbar-gutter: stable; }
       'rg-msg-teacher-alone': 'La línea {n} tiene un desliz. En el Regents, un maestro decidiría el crédito.',
       'rg-msg-teacher-checks-one': 'Tu maestro revisa esto: {what}. Va en papel; vale 1 crédito más.',
       'rg-msg-teacher-checks': 'Tu maestro revisa esto: {what}. Va en papel; vale {n} créditos más.',
-      'rg-line-teacher': 'Esta línea es para que la lea tu maestro.',
-      'rg-line-teacher-t': 'La línea {n} es para tu maestro',
-      'rg-line-teacher-b': 'El revisor solo lee las matemáticas de arriba. Escribe esta parte en papel para tu maestro.',
+      'rg-line-teacher': 'Esta línea es para que la lea tu maestra o maestro.',
+      'rg-line-teacher-t': 'La línea {n} es para tu maestra o maestro',
+      'rg-line-teacher-b': 'El revisor solo lee las matemáticas de arriba. Escribe esta parte en papel para tu maestra o maestro.',
       'rg-tc-explanation': 'tu explicación',
       'rg-tc-justification': 'cómo lo sabes',
       'rg-tc-label': 'tus etiquetas',
@@ -19073,6 +19988,9 @@ html { scrollbar-gutter: stable; }
       // zero-product, forgot-plus-minus and inequality-flip: their home skills map to the area model and the balance,
       // pictures of another move (multiplying out, "do the same to both pans") that say nothing about the slip, so none.
       byMistake: { 'inverse-inside-side': ['contrast'], 'zero-product': [], 'forgot-plus-minus': [], 'inequality-flip': [] },
+      // core mode (resolved K18): in the coach box, with the feature `balance-auto` off, the models in coachLast are tried
+      // only after every other picture of the slip refused (the balance last, not never); the contrast keeps its own rules
+      coachLast: ['balance'],
       // Algebra 1 plan, Part 2, item 4: the "same pan vs both pans" balance (src/visuals.js contrast). It shows by
       // itself autoShowPerVisit times a visit in the coach box, then waits behind "Show me the balance". positiveOnly:
       // only equations with plus signs and a positive solution (the balance breaks with negatives). minFrame: the
