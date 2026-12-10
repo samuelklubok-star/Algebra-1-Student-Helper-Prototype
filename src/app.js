@@ -3140,16 +3140,10 @@
           if (coreOn()) { CP.touched = true; coreOpenPicker(); return; }
           var f = $('pick-fold'); if (f) f.open = true; var tab = document.querySelector('#topic-tabs [aria-selected="true"]'); if (tab) { pfReveal(tab); tab.focus(); }
         } }, h('span', { text: t('core-pick-again') }))));
-      coreShowTeacherBtn(body);
       return;
     }
     nextWinBoxNext(body);
-    coreShowTeacherBtn(body);
-  }
-  // K20: "Show your teacher" right under Next on the core page (its own id; it opens the same card as #ho-show)
-  function coreShowTeacherBtn(body) {
-    if (!coreOn() || !hoReady()) return;
-    body.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-show-win', 'data-fk': 'ho-show-win', onclick: function () { hoToggle(true); } }, t('ho-show'))));
+    // K20: "Show your teacher" is the one #ho-show button right under the feedback (src/app.js hoSessionPart): one id
   }
   function nextWinBoxNext(body) {
     body.appendChild(h('div', { class: 'coach-actions next-win' }, h('button', { type: 'button', class: 'btn btn--primary next-win__btn', id: 'next-win', 'data-fk': 'next-win', onclick: nextProblem },
