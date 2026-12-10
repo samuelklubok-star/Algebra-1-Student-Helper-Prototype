@@ -186,6 +186,7 @@ async function browser() {
   }
   console.log('Calm budget: ' + rows.join('; '));
   await reviewFlows(open);
+  await mergeFlows(open);
   // the switch matrix (K16): core off, core on, core on with each id alone in keep
   const featureIds = [...ids].sort();
   const bundles = [['tree', 'explain'], ['tree', 'explain', 'game'], ['session', 'tree', 'explain'], ['session', 'tree', 'explain', 'game'], ['find', 'tree', 'explain'], ['ai', 'photo']];
@@ -350,6 +351,42 @@ async function reviewFlows(open) {
     const fb = await p.evaluate(() => document.getElementById('feedback-body').innerText);
     ok(fb.indexOf(T.en['cele-alone']) < 0 && fb.indexOf(T.en['cele-help']) >= 0, 'full page: lin-1 solved after its full solution counts with help, never "on your own"', fb.slice(0, 300));
     ok(o.errors.length === 0, 'full page: no page errors (flows 5)', o.errors);
+    await o.ctx.close();
+  }
+}
+// The version 1 merge's joins (ui x teacher x hints x engine): a teacher's link on the core page and the full page (a
+// slip, Check, the verdict, 0 page errors: a link once read the skill lists before the record started), the set opened
+// through the walk (one set line, "All problems" as the core bar's button with the set's own list and "Finish for
+// today"), the lede kept on a link, the focus on load leaving the first window where it is
+async function mergeFlows(open) {
+  const T = require(path.join(ROOT, 'src/strings.js'));
+  const runs = [
+    { tag: 'core skill link', query: '?skill=lin-two-step' }, { tag: 'core skill link es', query: '?skill=lin-two-step&lang=es', lang: 'es' },
+    { tag: 'core set link', query: '?set=lin-8,word-1,pool-lin-two-step-2' }, { tag: 'full skill link', query: '?skill=lin-two-step', full: true },
+    { tag: 'full set link', query: '?set=lin-8,word-1', full: true }
+  ];
+  for (const R of runs) {
+    if (R.full && !pagesFull()) continue;
+    const o = await open({ w: 1366, h: 900, query: R.query, full: R.full });
+    const p = o.page;
+    const first = await p.evaluate(() => ({ y: scrollY, lede: !!(document.querySelector('.masthead .lede') && !document.querySelector('.masthead .lede').hidden),
+      setLines: Array.from(document.querySelectorAll('#set-line, #core-skill-line')).filter((e) => !e.hidden && e.offsetParent && e.textContent.trim()).map((e) => e.textContent.trim()) }));
+    ok(first.setLines.length === 1, R.tag + ': the link\'s line is said once', first.setLines);
+    if (!R.full) ok(first.y === 0 && first.lede, R.tag + ': the first window stays at the top with the lede (focus on load does not scroll it away)', first);
+    await p.fill('#line-0', '9x = 32');
+    await p.click('#btn-check'); await p.waitForTimeout(300);
+    const fb = await p.evaluate(() => document.getElementById('feedback-body').innerText);
+    const L = R.lang === 'es' ? T.es : T.en;
+    ok(fb.indexOf(L['ready-t']) < 0 && /1/.test(fb) && fb.length > 40, R.tag + ': Check gives a verdict on a link', fb.slice(0, 160));
+    if (!R.full && /set=/.test(R.query)) {
+      await p.click('#core-pick-btn'); await p.waitForTimeout(200);
+      const pk = await p.evaluate(() => ({ items: document.querySelectorAll('#core-picker .set-list__btn').length, finish: !!document.getElementById('set-finish'), status: (document.querySelector('#core-picker .set-list__status') || {}).textContent || '' }));
+      ok(pk.items === 3 && pk.finish && /Started/.test(pk.status), 'core set link: "All problems" lists the set with its statuses and Finish for today', pk);
+      await p.click('#set-finish'); await p.waitForTimeout(300);
+      const end = await p.evaluate(() => ({ end: !!(document.getElementById('set-end') && !document.getElementById('set-end').hidden), card: !!document.querySelector('#set-end #ho-card'), focus: document.activeElement && document.activeElement.id }));
+      ok(end.end && end.card && end.focus === 'set-end-title', 'core set link: Finish for today opens the end screen, which is the card, with the focus on its title', end);
+    }
+    ok(o.errors.length === 0, R.tag + ': no page errors', o.errors);
     await o.ctx.close();
   }
 }

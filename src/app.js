@@ -5748,8 +5748,10 @@
   }
   // ---- progress (T2)
   function progInit() {
-    if (!(MAP && MAP.length) || !PG || tree.cat) return;   // K16: on the skill map alone (no tree tab needed)
-    tree.cat = PG.catalog(MAP, D.problems, D.typedSkillIds || []);
+    if (!(MAP && MAP.length) || !PG || tree.prog) return;   // K16: on the skill map alone (no tree tab needed)
+    // the merge: the catalog may already be there (a teacher's link reads the skill lists through coreCat() first, in
+    // boot), so the record starts whenever it has not
+    if (!tree.cat) tree.cat = PG.catalog(MAP, D.problems, D.typedSkillIds || []);
     tree.prog = PG.init();
   }
   function progSend(ev) {
@@ -13064,7 +13066,7 @@
     b.textContent = inSet ? t('core-all-problems') : CP.touched && bankTopic() ? t('core-pick-again') : t('core-pick');
     // in a teacher's set the set line takes the lede's place (spec G1); on the class page the class line does (K19)
     var lede = document.querySelector('.masthead .lede'), cb = $('class-bar');
-    if (lede) lede.hidden = inSet || !!(cb && !cb.hidden && cb.textContent);
+    if (lede) lede.hidden = (inSet && !LINK.on) || !!(cb && !cb.hidden && cb.textContent);   // the merge: a teacher's link keeps the lede (resolved K23 §5)
     var txt = '';
     if (state.topic === 'custom') txt = state.custom ? t('core-own-line') : '';
     else if (bankTopic()) {
@@ -13564,6 +13566,14 @@
     }
     focusLine(0, opts);
   }
+  // the merge (K19 x K22): on load, when the problem line and line 1 are already in the first window, line 1 takes the
+  // focus where it is, so the calm first screen (the lede, the bar and its skill line) stays in view; else as a pick lands
+  function focusOnLoad() {
+    var pl = $('problem-line'), ln = $('line-0'), ih = window.innerHeight || document.documentElement.clientHeight;
+    var a = pl && pl.getBoundingClientRect(), b = ln && ln.getBoundingClientRect();
+    if (a && b && a.top >= 0 && b.bottom <= ih) { pageFocusLine0({ preventScroll: true }); return; }
+    landOnProblem();
+  }
   function skipInit() {
     var a = $('skip-work');
     // on the skill tree tab the link says where it goes ("Skip to the skill tree"); its data-i18n key follows the tab
@@ -13592,7 +13602,7 @@
     var wide = false, top = true;
     try { wide = !!(window.matchMedia && window.matchMedia('(min-width: 40.01rem) and (hover: hover) and (pointer: fine)').matches); } catch (e) { wide = false; }
     try { top = window.top === window; } catch (e2) { top = false; }
-    if (accessCfg().focusOnLoad !== false && wide && top && !classPage() && state.lines.every(function (x) { return !String(x || '').trim(); }) && $('line-0') && !$('view-practice').hidden) landOnProblem();
+    if (accessCfg().focusOnLoad !== false && wide && top && !classPage() && state.lines.every(function (x) { return !String(x || '').trim(); }) && $('line-0') && !$('view-practice').hidden) focusOnLoad();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
