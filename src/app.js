@@ -40,10 +40,10 @@
     return { on: on, keep: (c && c.keep) || [], needs: (c && c.needs) || {} };
   }());
   function coreOn() { return CORE_CFG.on; }
-  // the 31 ids (resolved K16): an id not in this list is today's page (true); a static test keeps unknown ids out
+  // the 31 ids of resolved K16 and K20's solve-kind: an id not in this list is today's page (true); a static test keeps unknown ids out
   var CORE_IDS = ['tree', 'game', 'session', 'checkup', 'full-checkup', 'unlock', 'savecode', 'review', 'regents', 'find', 'naming', 'explain',
     'which', 'path', 'explore', 'whats-next', 'see-example', 'sample-on-load', 'warmup', 'rungs-4-5', 'found', 'skill-moment', 'balance-auto',
-    'idle-offers', 'sound', 'accents', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line'];
+    'idle-offers', 'sound', 'accents', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line', 'solve-kind'];
   // an older on/off key that already turns a feature off says off here too, on every page
   function coreOldKeyOff(id) {
     var L = window.StepCheckLookConfig || {}, PCc = window.StepCheckPicturesConfig || {}, NC = window.StepCheckStepsConfig || {};
@@ -2614,9 +2614,9 @@
   function celeLine(v, r) {
     var C = LOOK.cele;
     if (!C || C.result !== r) return;
-    var soft = C.kind !== 'alone' && C.kind !== 'example', spark = !foundScene(r), mw = celeMoveWords(C.move);   // "See what you found" takes the sparkle's place
-    // core (K20): one competence line, only when true; after help nothing about help (the move sentence stays)
-    var words = coreOn() && C.kind !== 'example' ? coreCompetence(r, C.kind) : t('cele-' + C.kind);
+    var kindWords = featureOn('solve-kind');   // K20: off on the student page: one look for every solve, the competence line
+    var soft = kindWords && C.kind !== 'alone' && C.kind !== 'example', spark = !foundScene(r), mw = celeMoveWords(C.move);   // "See what you found" takes the sparkle's place
+    var words = kindWords ? t('cele-' + C.kind) : coreCompetence(r);
     if (!words && !mw) return;
     var p = h('p', { class: 'cele cele--' + (soft ? 'soft' : 'solve'), 'data-cele': C.kind },
       spark ? h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null) : null,
@@ -2637,9 +2637,10 @@
     if (!C || C.result !== r || state.stale || C.line !== i) return;
     var dt = celeMoving(C.at, celeCfg().solveMs || 0);
     if (dt == null) return;
-    row.classList.add((C.kind === 'alone' || C.kind === 'example') ? 'is-cele' : 'is-cele-soft');
+    var full = !featureOn('solve-kind') || C.kind === 'alone' || C.kind === 'example';   // K20: one look for every solve on the student page
+    row.classList.add(full ? 'is-cele' : 'is-cele-soft');
     celeTime(row, dt);
-    if ((C.kind === 'alone' || C.kind === 'example') && window.StepCheckArt && !foundScene(r)) row.appendChild(h('span', { class: 'cele-spark', 'aria-hidden': 'true' }, window.StepCheckArt.draw('sparkle', document)));
+    if (full && window.StepCheckArt && !foundScene(r)) row.appendChild(h('span', { class: 'cele-spark', 'aria-hidden': 'true' }, window.StepCheckArt.draw('sparkle', document)));
   }
   // ---- "See what you found" (feel review, December 2026, proposal 3.2): ONE picture of the answer in its home under the
   // verdict of finished work, in the sparkle's place (the sparkle comes back when no picture fits): the level scale
@@ -11932,7 +11933,8 @@
     var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null;
     if (A) {
       A.slips = A.slips || [];
-      A.slips.push({ i: r.firstWrong, above: state.lines.slice(0, r.firstWrong).map(function (x) { return S.normalize(String(x || '')); }).join('\n') });
+      A.slips = A.slips.filter(function (x) { return x.i !== r.firstWrong; });   // the latest Check wins for a position
+      A.slips.push({ i: r.firstWrong, above: coreHashLines(state.lines.slice(0, r.firstWrong)) });
     }
     var k = problemKey() + '|' + r.firstWrong;
     if (DOOR.slipsAt === k) DOOR.flags++; else { DOOR.slipsAt = k; DOOR.flags = 1; }
@@ -11954,28 +11956,26 @@
     if (W) openList(W.ids, W.ids.indexOf(nx), { kind: W.kind, skill: W.skill, label: W.label });
   }
 
-  // ---- K20: the one competence line after a solve, only when true. "You did every step on your own." for a clean
-  // solve with no help pressed and no slip; "You fixed the slip in line n." for slips fixed with no help; nothing about
-  // help after help; nothing on a one-word or meaning question (a pick is not steps). The move sentence stays.
-  function corePressedHelp(A) {
-    return !!(A && (A.help || []).some(function (x) { return x.asked && x.kind !== 'example-none' && x.kind !== 'next-4-none'; }));
+  // ---- K20 (resolved): the one competence line after a solve, from src/progress.js competence (one notion of "pressed
+  // help" with the teacher card), shown with the feature `solve-kind` off (the student page); the full page keeps today's
+  // kind words. The slip record is positions and a hash of the lines above, in memory only.
+  function coreHashLines(lines) {
+    var text = lines.map(function (x) { return S.normalize(String(x || '')); }).join('\n'), hsh = 5381;
+    for (var i = 0; i < text.length; i++) hsh = ((hsh << 5) + hsh + text.charCodeAt(i)) | 0;
+    return hsh;
   }
-  function coreCompetence(r, kind) {
-    var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null;
-    if (kind !== 'alone' || corePressedHelp(A)) return '';
-    if (r.problem && (r.problem.kind === 'classify' || r.problem.kind === 'interpret' || r.problem.guessAs)) return '';
+  function coreCompetence(r) {
+    var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null, sh = solveHelp(A);
     var own = state.lines.filter(function (l) { return String(l || '').trim(); }).length, p = bankTopic() ? practice(state.problemId) : null;
-    if (own <= 1 && p && (p.solution || []).length >= 3 && r.problem.kind !== 'graph') return '';   // an answer alone is not every step (K04)
-    var slips = A && A.slips ? A.slips : [];
-    if (!slips.length) return t('cele-alone');
-    var now = state.lines.slice(), found = [], unknown = false;
-    slips.forEach(function (s) {
-      var above = now.slice(0, s.i).map(function (x) { return S.normalize(String(x || '')); }).join('\n');
-      if (above === s.above && s.i < now.length) { if (found.indexOf(s.i + 1) < 0) found.push(s.i + 1); } else unknown = true;
-    });
-    found.sort(function (a, b) { return a - b; });
-    if (unknown || !found.length || found.length > 2) return t('cele-fixed-any');
-    return found.length === 1 ? t('cele-fixed', { n: found[0] }) : t('cele-fixed-two', { n: found[0], m: found[1] });
+    var o = {
+      sample: !!(A && A.sample), partial: sh.help.some(function (x) { return x.kind === 'partial'; }),
+      help: sh.help, lookedExample: celeLooked(A),
+      guess: !!(r.problem && (r.problem.kind === 'classify' || r.problem.kind === 'interpret' || r.problem.guessAs || guessIs(r))),
+      answerOnly: own <= 1 && !!p && (p.solution || []).length >= 3 && r.problem.kind !== 'graph' && r.problem.kind !== 'data',
+      slips: ((A && A.slips) || []).map(function (sl) { return { n: sl.i + 1, same: sl.i < state.lines.length && coreHashLines(state.lines.slice(0, sl.i)) === sl.above }; })
+    };
+    var c = PG && PG.competence ? PG.competence(o, PG.config ? { done: PG.config.done } : null) : null;
+    return c ? t(c.key, c.params) : '';
   }
 
   // ---- the first screen's frame in core (K19): the calm lede, no eyebrow or step numbers, the check row right under the

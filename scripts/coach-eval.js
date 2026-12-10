@@ -108,6 +108,9 @@ async function runSlip(browser, base, slip, STR) {
     await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await page.route('https://fonts.gstatic.com/**', (r) => r.abort());
     await page.addInitScript(NO_SPEECH);
+    // K27: the student pages are built with core mode on (no topic pills, the AI coach off); the quality check runs the
+    // full page's "My own problem" with the coach on, so it turns core off for its own visit (test-only, nothing stored)
+    await page.addInitScript('(() => { let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.core) v.core.on = false; c = v; } }); })();');
     // every request the page makes to the coach, with the server's answer: this is how the reply reaches the page
     page.on('response', (res) => {
       const rq = res.request();

@@ -51,6 +51,18 @@ cat.ids.filter((id) => id !== 'lin-special-cases' && id !== 'sys-number-of-solut
 ok(intoSpecial === 0, 'Next never enters a special-case skill from another skill', intoSpecial);
 const withProblems = sizes.filter((n) => n > 0);
 
+// ---- K20: the competence line (src/progress.js pressed / competence)
+const C = (o) => { const c = PG.competence(o); return c ? c.key + (c.params && Object.keys(c.params).length ? JSON.stringify(c.params) : '') : 'none'; };
+ok(C({}) === 'cele-alone', 'a clean solve: every step on your own');
+ok(C({ help: [{ kind: 'next-1', asked: true }] }) === 'none', 'a door press before a slip: no competence line (not "on your own")');
+ok(C({ help: [{ kind: 'example-none', asked: true }] }) === 'cele-alone', 'a press that showed nothing is not a press');
+ok(C({ help: [{ kind: 'card', asked: false }], slips: [{ n: 2, same: true }] }) === 'cele-fixed-1{"n":2}', 'a picture card that opened by itself is not a press; one slip fixed');
+ok(C({ slips: [{ n: 4, same: true }, { n: 2, same: true }] }) === 'cele-fixed-2{"a":2,"b":4}', 'two slips, smaller line first');
+ok(C({ slips: [{ n: 2, same: false }] }) === 'cele-fixed', 'a slip whose lines above moved: no number');
+ok(C({ slips: [{ n: 1, same: true }, { n: 2, same: true }, { n: 3, same: true }] }) === 'cele-fixed', 'three slips: no numbers');
+ok(C({ guess: true }) === 'none' && C({ answerOnly: true }) === 'cele-answer-core' && C({ sample: true }) === 'none' && C({ partial: true }) === 'none' && C({ lookedExample: true }) === 'cele-example',
+  'a guess, an answer alone, the sample, a line done for the student, a warm-up answer seen');
+
 // ---- K21: the picker's lists (every skill with problems once among the regions; the word-problem list)
 const units = [];
 MAP.forEach((sk) => { if (units.indexOf(sk.unit) < 0) units.push(sk.unit); });
@@ -66,7 +78,7 @@ const LC = require('../src/look-config.js');
 const ids = new Set();
 (app.match(/featureOn\('([a-z0-9-]+)'\)/g) || []).forEach((m) => ids.add(m.slice(11, -2)));
 const coreIds = JSON.parse((app.match(/var CORE_IDS = (\[[^\]]+\])/) || [0, '[]'])[1].replace(/'/g, '"').replace(/\s+/g, ' '));
-ok(coreIds.length === 31, 'the 31 feature ids (resolved K16)', coreIds.length);
+ok(coreIds.length === 32, 'the 31 feature ids of resolved K16 and K20\'s solve-kind', coreIds.length);
 ok([...ids].every((id) => coreIds.indexOf(id) >= 0), 'every id the page reads is one of the 31', [...ids].filter((id) => coreIds.indexOf(id) < 0));
 const named = [...ids].filter((id) => new RegExp('(^|[\\s,])' + id.replace(/-/g, '\\-') + '([\\s,]|$)', 'm').test(lookSrc.split('core: {')[0]));
 ok(named.length === ids.size, 'every feature id the page reads is named in the config comment', [...ids].filter((id) => named.indexOf(id) < 0));

@@ -595,6 +595,35 @@
     }
     return null;
   }
+  // K20: the one competence line after a solve, from one notion of "pressed help" the teacher card can share.
+  // pressed(help): any help the student asked for (asked: true) that showed something (not progress.done.showedNothing).
+  function pressed(help, config) {
+    var none = ((config || CONFIG.progress).done || {}).showedNothing || [];
+    help = help || [];
+    for (var i = 0; i < help.length; i++) if (help[i] && help[i].asked && none.indexOf(help[i].kind) < 0) return true;
+    return false;
+  }
+  // competence(o): { key, params } or null. o: { sample, partial, help, lookedExample, guess, answerOnly, slips: [{ n, same }] }
+  // (slips: the lines the engine flagged on the student's own Checks of this problem, n the line number, same: the lines
+  // above it are as they were). First match wins: the sample or a line done for the student, any press, a warm-up answer
+  // seen, a guessable pick, an answer alone, fixed slips, else every step on your own. Words only: nothing is recorded.
+  function competence(o, config) {
+    o = o || {};
+    if (o.sample || o.partial) return null;
+    if (pressed(o.help, config)) return null;
+    if (o.lookedExample) return { key: 'cele-example', params: {} };
+    if (o.guess) return null;
+    if (o.answerOnly) return { key: 'cele-answer-core', params: {} };
+    var slips = o.slips || [];
+    if (slips.length) {
+      var ns = [], moved = false;
+      for (var i = 0; i < slips.length; i++) { if (!slips[i].same) moved = true; else if (ns.indexOf(slips[i].n) < 0) ns.push(slips[i].n); }
+      ns.sort(function (a, b) { return a - b; });
+      if (moved || !ns.length || ns.length > 2) return { key: 'cele-fixed', params: {} };
+      return ns.length === 1 ? { key: 'cele-fixed-1', params: { n: ns[0] } } : { key: 'cele-fixed-2', params: { a: ns[0], b: ns[1] } };
+    }
+    return { key: 'cele-alone', params: {} };
+  }
   return { catalog: catalog, init: init, step: step, status: status, view: view, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
-    skillOrder: skillOrder, nextInSkill: nextInSkill, problemLevel: problemLevel };
+    skillOrder: skillOrder, nextInSkill: nextInSkill, problemLevel: problemLevel, pressed: pressed, competence: competence };
 }));
