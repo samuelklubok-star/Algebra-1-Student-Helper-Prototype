@@ -356,6 +356,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .row.is-after .row-note { font-style: italic; font-size: var(--step-0); color: var(--ink-3); line-height: 1.3; }
 .look-box { border: 1px dashed var(--rule-strong); border-radius: var(--radius); padding: var(--space-3) var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
 .look-box__note { color: var(--ink-2); }
+/* answers tried with no work (build step 2): one kind line over the feedback, with its icon */
+.ao-nudge { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0 0 var(--space-3); color: var(--ink); }
 .warm { display: flex; flex-direction: column; gap: var(--space-4); }
 .warm-q { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4); background: var(--desk); display: flex; flex-direction: column; gap: var(--space-3); }
 .warm-problem { font-size: 1.3rem; font-weight: 500; }
@@ -15561,7 +15563,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Your first step, like {f} = …',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-words': 'a note about the step', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -16984,7 +16986,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Tu primer paso, como {f} = …',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
@@ -18658,13 +18660,14 @@ StepCheckBoot.add("tree-config.js", (function () {
       rungs: 5,
       sameMistake: { times: 3 },
       rapidHints: { seconds: 5, times: 3 },
+      answerGuessing: { times: 1 },
       prerequisiteGap: { unit: 'foundations' },
       recheckSources: ['practice', 'diagnostic', 'unlock-check'],
       short: {
         repeatMistake: { times: 2, show: 3, skip: ['other'] },
         recheck: { show: 3 }
       },
-      order: ['stuck', 'same-mistake', 'rapid-hints', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
+      order: ['stuck', 'same-mistake', 'rapid-hints', 'answer-guessing', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
       moves: {
         stuck: 'prerequisite-first',
         'inverse-inside-side': 'balance-objects',
@@ -18675,6 +18678,7 @@ StepCheckBoot.add("tree-config.js", (function () {
         'distribute-negative': 'area-model',
         'same-mistake': 'redo-aloud',
         'rapid-hints': 'sit-one-line',
+        'answer-guessing': 'show-one-step',
         'prerequisite-gap': 'warm-up-prereq',
         'warm-up-not-cleared': 'retry-warm-up',
         default: 'watch-one-problem',
@@ -18857,6 +18861,8 @@ StepCheckBoot.add("progress.js", (function () {
           var others = R.done.spaced && typeof R.done.spaced.others === 'number' ? R.done.spaced.others : 0;
           if (spacedCount(next, key, ids[i], late) >= others) r.spaced++;
         }
+        if (!helped && ev.answerOnly === true) { if (!(r.answerOnly instanceof Array)) r.answerOnly = []; if (!has(r.answerOnly, key)) r.answerOnly.push(key); }
+        else if (!helped && r.answerOnly instanceof Array) r.answerOnly = r.answerOnly.filter(function (x) { return x !== key; });
         if (!helped) { r.stuck = false; r.fulls = []; r.attempts = []; }
         if (!helped && r.done && ev.today) r.freshOn = ev.today;
         if (!helped && r.done) r.stale = false;
@@ -18865,6 +18871,9 @@ StepCheckBoot.add("progress.js", (function () {
         next.lastMove = move;
         next.lastPrev = evKey ? { key: evKey, prev: last } : null;
       }
+    } else if (ev.type === 'work-shown' && evKey) {
+      var wk = Object.keys(next.skills);
+      for (i = 0; i < wk.length; i++) { var wr = next.skills[wk[i]]; if (wr && wr.answerOnly instanceof Array) wr.answerOnly = wr.answerOnly.filter(function (x) { return x !== evKey; }); }
     } else if (ev.type === 'flagged') {
       for (i = 0; i < ids.length; i++) rec(next, ids[i]).flagged++;
     } else if (ev.type === 'help') {
@@ -18978,8 +18987,8 @@ StepCheckBoot.add("progress.js", (function () {
   function handoffRules(opts) { return merge(CONFIG.handoff, (opts && opts.config) || {}); }
   function handoff(cat, state, extra, opts) {
     var H = handoffRules(opts), today = (opts && opts.today) || (extra && extra.today) || null, X = extra || {};
-    var cameUp = X.cameUp || {}, warm = X.warmups || [], rapid = X.rapid || {}, units = X.units || {};
-    var rows = [], recheck = [], aloneKeys = [], helpedKeys = [], i, k;
+    var cameUp = X.cameUp || {}, warm = X.warmups || [], rapid = X.rapid || {}, units = X.units || {}, guessing = X.guessing || {};
+    var rows = [], recheck = [], aloneKeys = [], helpedKeys = [], answerKeys = [], i, k;
     var sources = H.recheckSources instanceof Array ? H.recheckSources : ['practice', 'diagnostic', 'unlock-check'];
     state = state || init();
     function flagsFor(id, r, mistakes) {
@@ -18988,6 +18997,7 @@ StepCheckBoot.add("progress.js", (function () {
       for (j = 0; j < mistakes.length; j++) if (mistakes[j].n >= H.sameMistake.times) { flags.push('same-mistake'); break; }
       for (j = 0; j < warm.length; j++) if (warm[j] && warm[j].skill === id && !warm[j].cleared) { flags.push('warm-up-not-cleared'); break; }
       if ((rapid[id] || 0) >= H.rapidHints.times) flags.push('rapid-hints');
+      if (H.answerGuessing && (guessing[id] || 0) >= H.answerGuessing.times) flags.push('answer-guessing');
       if (units[id] && units[id] !== H.prerequisiteGap.unit) {
         for (j = 0; j < mistakes.length; j++) {
           var home = mistakes[j].home || id;
@@ -19019,22 +19029,26 @@ StepCheckBoot.add("progress.js", (function () {
       if (r) {
         for (k = 1; k <= H.rungs; k++) if (r.help['hint-' + k]) { deepest = k; if (k === H.rungs) fulls = r.help['hint-' + k]; }
         for (k = 0; k < r.clean.length; k++) if (!has(aloneKeys, r.clean[k])) aloneKeys.push(r.clean[k]);
+        if (r.answerOnly instanceof Array) for (k = 0; k < r.answerOnly.length; k++) if (has(r.clean, r.answerOnly[k]) && !has(answerKeys, r.answerOnly[k])) answerKeys.push(r.answerOnly[k]);
         for (k = 0; k < r.helped.length; k++) if (!has(helpedKeys, r.helped[k])) helpedKeys.push(r.helped[k]);
         if (r.done && today && r.doneOn === today && has(sources, r.source)) recheck.push(id);
       }
       var helpedOnly = r ? r.helped.filter(function (key) { return !has(r.clean, key); }) : [];
       var worked = !!(r && ((r.attempts && r.attempts.length) || r.clean.length || r.helped.length || helpN || r.stuck === true || r.named));
-      var touched = worked || mistakes.length > 0 || (rapid[id] || 0) > 0;
+      var touched = worked || mistakes.length > 0 || (rapid[id] || 0) > 0 || (guessing[id] || 0) > 0;
       if (!touched) continue;
       var flags = flagsFor(id, r, mistakes);
       rows.push({ id: id, alone: r ? r.clean.length : 0, helped: helpedOnly.length, flagged: r ? r.flagged : 0,
         mistakes: mistakes.map(function (m) { return { id: m.id, n: m.n, alone: m.alone }; }),
         deepest: deepest, fulls: fulls, flags: flags, suggest: suggestFor(flags, mistakes) });
+      var aoN = r && r.answerOnly instanceof Array ? r.answerOnly.filter(function (key) { return has(r.clean, key); }).length : 0;
+      if (aoN) rows[rows.length - 1].answerOnly = aoN;
       if (r && r.named) rows[rows.length - 1].named = { match: r.named.match, close: r.named.close, different: r.named.different, notsure: r.named.notsure, score: namedScore(r.named), pairs: copy(r.named.pairs) };
     }
     var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
     rows = rows.map(function (row, idx) { return { row: row, idx: idx }; }).sort(function (a, b) { return (weight(b.row) - weight(a.row)) || (a.idx - b.idx); }).map(function (x) { return x.row; });
-    var totals = { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length };
+    var totals = { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length,
+      answerOnly: answerKeys.length };
     var asked = [];
     if (X.recheck instanceof Array) for (i = 0; i < X.recheck.length; i++) if (typeof X.recheck[i] === 'string' && cat.byId[X.recheck[i]] && !has(asked, X.recheck[i])) asked.push(X.recheck[i]);
     if (asked.length) recheck = asked.concat(recheck.filter(function (x) { return !has(asked, x); }));
@@ -19061,7 +19075,7 @@ StepCheckBoot.add("progress.js", (function () {
     repeats = repeats.sort(function (a, b) { return (b.item.n - a.item.n) || (a.idx - b.idx); }).map(function (x) { return x.item; });
     var shownRepeats = cap(repeats, RM.show), shownRecheck = cap(recheck, RC.show);
     var ex = exit && typeof exit.id === 'string' && cat.byId[exit.id] && typeof exit.ok === 'boolean' ? { id: exit.id, ok: exit.ok } : null;
-    return { totals: { alone: totals.alone, helped: totals.helped }, exit: ex, focus: focus,
+    return { totals: { alone: totals.alone, helped: totals.helped, answerOnly: totals.answerOnly || 0 }, exit: ex, focus: focus,
       repeats: shownRepeats, repeatsMore: repeats.length - shownRepeats.length,
       recheck: shownRecheck, recheckMore: recheck.length - shownRecheck.length,
       items: 2 + (ex ? 1 : 0) + (focus ? 1 : 0) + (shownRepeats.length ? 1 : 0) };
@@ -21812,6 +21826,7 @@ StepCheckBoot.add("steps-config.js", (function () {
       }
     },
     speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } },
+    answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,
@@ -23135,9 +23150,43 @@ StepCheckBoot.add("steps.js", (function () {
     return r && (r.state === 'wrong' || r.state === 'incomplete') ? ex : null;
   }
 
+  function ownLines(r) {
+    var out = { work: 0, line: -1 }, i, L, pn;
+    if (!r || !r.ok || !(r.lines instanceof Array)) return out;
+    pn = r.problem && r.problem.normalized;
+    for (i = 0; i < r.lines.length; i++) {
+      L = r.lines[i];
+      if (!L || L.status === 'empty' || !String(L.raw == null ? '' : L.raw).trim()) continue;
+      if (pn && L.normalized === pn) continue;
+      out.work++; out.line = i;
+    }
+    if (out.work !== 1) out.line = -1;
+    return out;
+  }
+  function aoConfig(config) {
+    var C = config || (getConfig() || {}).answerOnly || {};
+    return { minSolutionLines: typeof C.minSolutionLines === 'number' ? C.minSolutionLines : 2,
+      guessTries: typeof C.guessTries === 'number' ? C.guessTries : 3, kinds: C.kinds instanceof Array ? C.kinds : ['statement', 'literal', 'expr'] };
+  }
+  function answerOnly(r, solution, opts) {
+    var C = aoConfig(opts && opts.config);
+    if (!r || !r.ok || r.state !== 'complete' || !r.problem || C.kinds.indexOf(r.problem.kind) < 0) return false;
+    if (!(solution instanceof Array) || solution.length < C.minSolutionLines) return false;
+    return ownLines(r).work === 1;
+  }
+  function guessTried(r, opts) {
+    var C = aoConfig(opts && opts.config), o = ownLines(r), L;
+    if (!r || !r.ok || r.state !== 'wrong' || !r.problem || C.kinds.indexOf(r.problem.kind) < 0) return null;
+    if (o.work !== 1 || r.firstWrong !== o.line) return null;
+    L = r.lines[o.line];
+    var n = String(L.normalized == null ? '' : L.normalized).replace(/\s+/g, '');
+    return /^(?:[a-z]=)?-?[0-9.\/]+$/.test(n) ? n : null;
+  }
+
   return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
-    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep };
+    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep,
+    ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, answerOnlyConfig: aoConfig };
 }));
 
 }));
@@ -33795,6 +33844,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto) ssOutside();
     if (!opts.auto && !opts.byModel) ssSlipCount(r);
+    if (!opts.auto && !opts.byModel) aoGuessNote(r);
     var celeDone = !opts.auto && r.ok ? celeCollect(function () { progressCheck(r, opts); }) : [];
     if (!opts.auto && !opts.byModel && r.ok && r.state === 'complete' && !clWaits(r) && !inWaits(r)) celebrateSolve(r, celeDone);
     else if (celeDone.length && !opts.byModel) celebrateSkills(celeDone);
@@ -35284,7 +35334,7 @@ StepCheckBoot.add("app.js", (function () {
     var r = state.result;
     body.setAttribute('aria-live', feedbackLiveValue());
     if (r && state.stale && pmKeepWhileEditing(body)) { renderEntry(); return; }
-    if (r && !state.stale && r.ok && r.state === 'wrong' && state.hint && pmUpdateCoach(body, wrongVerdict(r))) { renderEntry(); return; }
+    if (r && !state.stale && r.ok && r.state === 'wrong' && state.hint && !aoNudgeShows() && !body.querySelector('[data-fk="ao-nudge"]') && pmUpdateCoach(body, wrongVerdict(r))) { renderEntry(); return; }
     clear(body);
     renderEntry();
     if (!r) {
@@ -35301,6 +35351,7 @@ StepCheckBoot.add("app.js", (function () {
     var v = r.problem.variable;
     switch (r.state) {
       case 'wrong': {
+        if (aoNudgeShows()) body.appendChild(h('p', { class: 'ao-nudge', role: 'note', 'data-fk': 'ao-nudge' }, icon('sheet'), h('span', { text: t('ao-nudge') })));
         if (state.warm && state.warm.key === problemKey()) { renderWarm(body); break; }
         if (!state.hint) {
           var Lk = state.look, kk = r.firstWrong;
@@ -37164,6 +37215,28 @@ StepCheckBoot.add("app.js", (function () {
     bossTryUsed();
     ssOutside();
   }
+  function aoIs(r) {
+    var A = state.attempt;
+    if (!bankTopic() || (A && A.sample) || !NX || typeof NX.answerOnly !== 'function') return false;
+    var p = practice(state.problemId);
+    return !!p && !p.story && NX.answerOnly(r, p.solution);
+  }
+  function aoGuessNote(r) {
+    if (!NX || typeof NX.guessTried !== 'function' || (state.attempt && state.attempt.sample)) return;
+    var key = problemKey(), tried = state.aoTried || (state.aoTried = {}), list = tried[key] || (tried[key] = []), g = NX.guessTried(r);
+    if (!g) { if (r && r.ok && NX.ownLines(r).work > 1) tried[key] = []; return; }
+    if (list.indexOf(g) >= 0) return;
+    list.push(g);
+    if (list.length === NX.answerOnlyConfig().guessTries) {
+      var nudged = tree.aoNudged || (tree.aoNudged = {});
+      attemptSkills().slice(0, 1).forEach(function (id) { nudged[id] = (nudged[id] || 0) + 1; });
+    }
+  }
+  function aoNudgeShows() {
+    if (!NX || typeof NX.answerOnlyConfig !== 'function' || ssHides('coach')) return false;
+    var list = state.aoTried && state.aoTried[problemKey()];
+    return !!list && list.length >= NX.answerOnlyConfig().guessTries;
+  }
   function progressCheck(r, opts) {
     var A = state.attempt, skills = attemptSkills();
     guessNoteCheck(r, opts);
@@ -37176,6 +37249,7 @@ StepCheckBoot.add("app.js", (function () {
     if (clWaits(r)) return;
     if (inWaits(r)) return;
     if (A.progressed) {
+      if (A.answerOnly && !aoIs(r)) { A.answerOnly = false; progSend({ type: 'work-shown', key: progressKey() }); }
       if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);
       var N0 = state.treeNote;
       if (N0 && N0.key === problemKey()) { N0.game = null; N0.done = []; N0.opened = []; }
@@ -37186,6 +37260,7 @@ StepCheckBoot.add("app.js", (function () {
     var solvedEv = { type: 'solved', key: progressKey(), skills: skills, help: help }, inF = inSolvedFields(r);
     if (inF) solvedEv.interpret = inF;
     if (guessIs(r)) solvedEv.guess = { firstTry: guessFirstRight() };
+    if (aoIs(r)) { solvedEv.answerOnly = true; A.answerOnly = true; }
     var stepIds = usStepSkills(r, skills), hold = stepIds.length > 0 && usHold(r);
     if (stepIds.length && !hold) solvedEv.used = stepIds;
     var sev = msSolvedEvent(whichSolvedEvent(solvedEv)), prevMove = tree.prog.lastMove || null;
@@ -38323,10 +38398,10 @@ StepCheckBoot.add("app.js", (function () {
     'warm-up-prereq': 'a 2-minute warm-up on the foundation skill, then back to this one', 'area-model': 'draw the area model together, then watch one problem',
     'redo-aloud': 'have the student redo one line aloud while you watch', 'retry-warm-up': 'retry the warm-up questions together on paper',
     'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem',
-    'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks' };
+    'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks', 'show-one-step': 'ask for one written step before the answer, then watch one problem' };
   var HO_REASONS = { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' };
   var HO_FLAGS = { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
-    'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)' };
+    'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)', 'answer-guessing': 'answers tried with no work shown' };
   var hoLast = { key: null, at: 0 };
   function hoConfig() { return (PG && PG.handoffConfig) || {}; }
   function hoReady() { return !!(progReady() && typeof PG.handoff === 'function'); }
@@ -38352,7 +38427,7 @@ StepCheckBoot.add("app.js", (function () {
     });
     (tree.mistakes || []).forEach(function (m) { if (m.practiced && m.skill) warm.push({ skill: m.skill, mistake: m.type, cleared: !!m.cleared }); });
     MAP.forEach(function (s) { units[s.id] = s.unit; });
-    var X = { cameUp: cameUp, warmups: warm, rapid: tree.rapid || {}, units: units };
+    var X = { cameUp: cameUp, warmups: warm, rapid: tree.rapid || {}, units: units, guessing: tree.aoNudged || {} };
     if (tree.qcFound || (tree.startHere && tree.startHere.length)) { var F0 = tree.qcFound || { right: [], credited: [] }; X.checkup = { right: F0.right.slice(), credited: F0.credited.slice(), startHere: qcStartHere() }; }
     var sx = ssTeacherExtra();
     if (sx.exit) X.exit = sx.exit;
@@ -38384,7 +38459,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function hoMoveWords(code) { return HO_MOVES[code] || code || HO_MOVES['watch-one-problem']; }
   function hoRowWords(row) {
-    var cfg = hoConfig(), bits = ['alone ' + row.alone + ', with help ' + row.helped];
+    var cfg = hoConfig(), bits = ['alone ' + row.alone + (row.answerOnly ? ' (answer only ' + row.answerOnly + ')' : '') + ', with help ' + row.helped];
     if (row.flagged > 0) bits.push('lines flagged ' + row.flagged);
     if (row.mistakes.length) bits.push('came up: ' + row.mistakes.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + '; fixed alone ' + m.alone + ')'; }).join(', '));
     bits.push(row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'no hints asked');
@@ -38408,10 +38483,13 @@ StepCheckBoot.add("app.js", (function () {
     return function (id) { return skillNameEn(id) + (cr.indexOf(id) >= 0 ? ' (credited, not asked)' : ''); };
   }
   function hoRecheckWords(ids, d) { return 'Recheck on paper another day: ' + (ids.length ? ids.map(hoRecheckName(d)).join('; ') : 'none yet') + '.'; }
+  function hoTotalsWords(T) {
+    return 'Finished alone: ' + T.alone + (T.answerOnly ? ' (' + T.answerOnly + ' with the answer only)' : '') + '. With help: ' + T.helped + '.';
+  }
   function hoShortList(d) {
     var S = d.short, cfg = hoConfig(), times = ((cfg.short || {}).repeatMistake || {}).times, ul = h('ul', { class: 'ho-short' });
     var item = function (kind, words, cls, attrs) { var li = h('li', attrs || null); li.className = 'ho-item' + (cls ? ' ' + cls : ''); li.setAttribute('data-item', kind); li.textContent = words; ul.appendChild(li); };
-    item('finished', 'Finished alone: ' + S.totals.alone + '. With help: ' + S.totals.helped + '.', 'ho-totals');
+    item('finished', hoTotalsWords(S.totals), 'ho-totals');
     if (S.exit) item('exit', 'Exit question on ' + skillNameEn(S.exit.id) + ': ' + (S.exit.ok ? 'solved on the first check.' : 'not yet on the first check.'));
     if (S.focus) {
       var F = S.focus, row = null;
@@ -38470,7 +38548,7 @@ StepCheckBoot.add("app.js", (function () {
     var ssClause = ssTeacherClause(), ssEl = ssClause ? h('p', { class: 'ho-session', id: pre + 'session', text: ssClause }) : null;
     var rgClause = regentsTeacherClause(), rgEl = rgClause ? h('p', { class: 'ho-regents', id: pre + 'regents', text: rgClause }) : null;
     if (full) {
-      card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
+      card.appendChild(h('p', { class: 'ho-totals', text: hoTotalsWords(d.totals) }));
       card.appendChild(rowsEl);
       card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
       if (fmEl) card.appendChild(fmEl);

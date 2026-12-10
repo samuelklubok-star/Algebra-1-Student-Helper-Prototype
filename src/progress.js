@@ -4,7 +4,8 @@
  *    its built-in practice problems (main skill first) and whether it can be finished now. A skill that can't is
  *    "coming soon" and never blocks the skills after it: they need only what is under it.
  *  - init(): an empty record. step(cat, state, ev, opts) -> the next record (the one given is never changed). Events:
- *      { type: 'solved', key, skills, used, help: [{ kind, asked }], today, mixed, firstMove, interpret, guess }
+ *      { type: 'solved', key, skills, used, help: [{ kind, asked }], today, mixed, firstMove, interpret, guess, answerOnly }
+ *      { type: 'work-shown', key }   (build step 2: a problem solved with the answer only, checked again with work)
  *                                                                        a problem finished (every line checks out); mixed: true
  *                                                                        from the mixed set of "Which move comes first?";
  *                                                                        firstMove: 'distribute' | 'combine' | 'both-sides' | ...
@@ -261,6 +262,10 @@
           var others = R.done.spaced && typeof R.done.spaced.others === 'number' ? R.done.spaced.others : 0;
           if (spacedCount(next, key, ids[i], late) >= others) r.spaced++;
         }
+        // "answer only" (build step 2): a clean solve whose only line was the answer still counts; the key is kept for
+        // the teacher card, and a later clean solve of the same problem with work takes it off
+        if (!helped && ev.answerOnly === true) { if (!(r.answerOnly instanceof Array)) r.answerOnly = []; if (!has(r.answerOnly, key)) r.answerOnly.push(key); }
+        else if (!helped && r.answerOnly instanceof Array) r.answerOnly = r.answerOnly.filter(function (x) { return x !== key; });
         if (!helped) { r.stuck = false; r.fulls = []; r.attempts = []; }   // a clean solve clears the guard and starts its counts again
         if (!helped && r.done && ev.today) r.freshOn = ev.today;   // solving it again keeps a done skill fresh
         if (!helped && r.done) r.stale = false;                     // and clears a "ready for a refresh" from a slip
@@ -269,6 +274,11 @@
         next.lastMove = move;   // the problem before the next one, whatever it was (a problem with no first move too)
         next.lastPrev = evKey ? { key: evKey, prev: last } : null;   // for a 'used' event of this problem (a key and a move word only)
       }
+    } else if (ev.type === 'work-shown' && evKey) {
+      // the same problem, solved before with the answer line only, checked again with work (build step 2): it is no longer
+      // "answer only" on any skill; nothing else in the record moves
+      var wk = Object.keys(next.skills);
+      for (i = 0; i < wk.length; i++) { var wr = next.skills[wk[i]]; if (wr && wr.answerOnly instanceof Array) wr.answerOnly = wr.answerOnly.filter(function (x) { return x !== evKey; }); }
     } else if (ev.type === 'flagged') {
       for (i = 0; i < ids.length; i++) rec(next, ids[i]).flagged++;
     } else if (ev.type === 'help') {
@@ -424,8 +434,8 @@
   function handoffRules(opts) { return merge(CONFIG.handoff, (opts && opts.config) || {}); }
   function handoff(cat, state, extra, opts) {
     var H = handoffRules(opts), today = (opts && opts.today) || (extra && extra.today) || null, X = extra || {};
-    var cameUp = X.cameUp || {}, warm = X.warmups || [], rapid = X.rapid || {}, units = X.units || {};
-    var rows = [], recheck = [], aloneKeys = [], helpedKeys = [], i, k;
+    var cameUp = X.cameUp || {}, warm = X.warmups || [], rapid = X.rapid || {}, units = X.units || {}, guessing = X.guessing || {};
+    var rows = [], recheck = [], aloneKeys = [], helpedKeys = [], answerKeys = [], i, k;
     var sources = H.recheckSources instanceof Array ? H.recheckSources : ['practice', 'diagnostic', 'unlock-check'];
     state = state || init();
     function flagsFor(id, r, mistakes) {
@@ -434,6 +444,7 @@
       for (j = 0; j < mistakes.length; j++) if (mistakes[j].n >= H.sameMistake.times) { flags.push('same-mistake'); break; }
       for (j = 0; j < warm.length; j++) if (warm[j] && warm[j].skill === id && !warm[j].cleared) { flags.push('warm-up-not-cleared'); break; }
       if ((rapid[id] || 0) >= H.rapidHints.times) flags.push('rapid-hints');
+      if (H.answerGuessing && (guessing[id] || 0) >= H.answerGuessing.times) flags.push('answer-guessing');
       if (units[id] && units[id] !== H.prerequisiteGap.unit) {
         for (j = 0; j < mistakes.length; j++) {
           var home = mistakes[j].home || id;
@@ -465,6 +476,7 @@
       if (r) {
         for (k = 1; k <= H.rungs; k++) if (r.help['hint-' + k]) { deepest = k; if (k === H.rungs) fulls = r.help['hint-' + k]; }
         for (k = 0; k < r.clean.length; k++) if (!has(aloneKeys, r.clean[k])) aloneKeys.push(r.clean[k]);
+        if (r.answerOnly instanceof Array) for (k = 0; k < r.answerOnly.length; k++) if (has(r.clean, r.answerOnly[k]) && !has(answerKeys, r.answerOnly[k])) answerKeys.push(r.answerOnly[k]);
         for (k = 0; k < r.helped.length; k++) if (!has(helpedKeys, r.helped[k])) helpedKeys.push(r.helped[k]);
         if (r.done && today && r.doneOn === today && has(sources, r.source)) recheck.push(id);
       }
@@ -473,12 +485,15 @@
       // worked on this visit: a problem tried, solved or helped on it, or a spot that came up on it. A node reached only
       // through a stumble (a slip's home skill, never worked on) gets no row: its mistake shows on the node worked on.
       var worked = !!(r && ((r.attempts && r.attempts.length) || r.clean.length || r.helped.length || helpN || r.stuck === true || r.named));
-      var touched = worked || mistakes.length > 0 || (rapid[id] || 0) > 0;
+      var touched = worked || mistakes.length > 0 || (rapid[id] || 0) > 0 || (guessing[id] || 0) > 0;
       if (!touched) continue;
       var flags = flagsFor(id, r, mistakes);
       rows.push({ id: id, alone: r ? r.clean.length : 0, helped: helpedOnly.length, flagged: r ? r.flagged : 0,
         mistakes: mistakes.map(function (m) { return { id: m.id, n: m.n, alone: m.alone }; }),
         deepest: deepest, fulls: fulls, flags: flags, suggest: suggestFor(flags, mistakes) });
+      // "answer only" (build step 2): of the problems finished alone, how many had only the answer line (only when some did)
+      var aoN = r && r.answerOnly instanceof Array ? r.answerOnly.filter(function (key) { return has(r.clean, key); }).length : 0;
+      if (aoN) rows[rows.length - 1].answerOnly = aoN;
       // naming the skills (Part B): "Named it: matched / close / different / not sure", and each different pick as ids
       // (the skill picked, the move and skill the checker saw); only on a node named this visit
       if (r && r.named) rows[rows.length - 1].named = { match: r.named.match, close: r.named.close, different: r.named.different, notsure: r.named.notsure, score: namedScore(r.named), pairs: copy(r.named.pairs) };
@@ -486,7 +501,8 @@
     // the rows a teacher should see first: flagged nodes, then the most help and mistakes
     var weight = function (row) { var n = 0; for (var j = 0; j < row.mistakes.length; j++) n += row.mistakes[j].n; return row.flags.length * 100 + row.helped * 3 + n * 2 + row.deepest; };
     rows = rows.map(function (row, idx) { return { row: row, idx: idx }; }).sort(function (a, b) { return (weight(b.row) - weight(a.row)) || (a.idx - b.idx); }).map(function (x) { return x.row; });
-    var totals = { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length };
+    var totals = { alone: aloneKeys.length, helped: helpedKeys.filter(function (key) { return !has(aloneKeys, key); }).length,
+      answerOnly: answerKeys.length };   // of the problems finished alone, those with only the answer line (build step 2)
     // extra.recheck ("Today's session": its target skill): in front, so the closed card names it
     var asked = [];
     if (X.recheck instanceof Array) for (i = 0; i < X.recheck.length; i++) if (typeof X.recheck[i] === 'string' && cat.byId[X.recheck[i]] && !has(asked, X.recheck[i])) asked.push(X.recheck[i]);
@@ -497,7 +513,8 @@
   // The closed card (Reviewer 5, point B: "the hand-off card stays short"): the at most five items a teacher reads first,
   // as plain data. The page puts everything else (the rows, the full check-up row, the line to copy) under "Details".
   //   short: { totals, exit, focus, repeats, repeatsMore, recheck, recheckMore, items }
-  //   1 totals   { alone, helped }: problems finished alone and with help (always shown)
+  //   1 totals   { alone, helped, answerOnly }: problems finished alone and with help (always shown); answerOnly: of
+  //              the alone ones, those whose only line was the answer (build step 2)
   //   2 exit     the exit question's result, or null. "Today's session" (src/session.js teacherSummary().exit) passes
   //              extra.exit = { id: the session's target skill, ok: true | false, as first checked } and it comes back
   //              here as { id, ok }; anything else (no id in the catalog, no true / false) is null.
@@ -528,7 +545,7 @@
     repeats = repeats.sort(function (a, b) { return (b.item.n - a.item.n) || (a.idx - b.idx); }).map(function (x) { return x.item; });
     var shownRepeats = cap(repeats, RM.show), shownRecheck = cap(recheck, RC.show);
     var ex = exit && typeof exit.id === 'string' && cat.byId[exit.id] && typeof exit.ok === 'boolean' ? { id: exit.id, ok: exit.ok } : null;
-    return { totals: { alone: totals.alone, helped: totals.helped }, exit: ex, focus: focus,
+    return { totals: { alone: totals.alone, helped: totals.helped, answerOnly: totals.answerOnly || 0 }, exit: ex, focus: focus,
       repeats: shownRepeats, repeatsMore: repeats.length - shownRepeats.length,
       recheck: shownRecheck, recheckMore: recheck.length - shownRecheck.length,
       items: 2 + (ex ? 1 : 0) + (focus ? 1 : 0) + (shownRepeats.length ? 1 : 0) };

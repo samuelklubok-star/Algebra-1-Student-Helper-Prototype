@@ -407,6 +407,15 @@ check. The cleaned text of a line lives only in that check's result in the page'
 Nothing new is stored in the browser and nothing new is sent. The class totals have no new field, and a note line
 counts as nothing. `test/messy.js` and `docs/messy-work.md` use only the bank's own worked solutions, never student work.
 
+## "Answer only" and answers tried without work (build step 2, December 2026)
+
+When a bank problem is finished with only the answer line, the page's visit-only progress record keeps that problem's key
+(a practice id) on the skill, so the teacher card can say "1 with the answer only". When different answers are tried on
+one problem with no work, the page keeps the engine's reading of each answer for that problem while the tab is open, so it
+can show one kind line asking for a step, and it counts, per skill, how many problems reached that line, for the card's
+flag. All of it is in the page's memory and gone when the tab closes. Nothing new is stored in the browser or put in the
+save code, nothing new is sent, and the class totals have no new field.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

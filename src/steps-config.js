@@ -282,6 +282,11 @@
     //  - confidence: the three picks of "How sure are you about this answer?", most sure first.
     //  - related: the mixed problem comes from a done prerequisite of the target (nearest first), else, with
     //    `sameBranch`, another done skill of its branch.
+    // "Answer only" and answers tried without work (build step 2). A finished bank problem whose only line is the answer,
+    // when its worked solution has `minSolutionLines` lines or more, is "answer only" on the teacher card (it still counts
+    // toward done). After `guessTries` different answers tried with no work on one problem, a kind line asks for one step
+    // first (2: before the warm-up, which opens on the third try). Only for these kinds (the others are answered with a word, a pick or a list).
+    answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,

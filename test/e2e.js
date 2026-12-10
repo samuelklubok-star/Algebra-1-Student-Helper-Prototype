@@ -12795,6 +12795,54 @@ async function feel13Checks(browser) {
 // the strip's help line, the teacher card's "With help"), and it does not count toward done. The kind note "No example
 // yet" ('example-none' / 'next-4-none'), "What's next?" levels 1 to 3 and the warm-up stay not help. Keyboard only, the
 // teacher card, Spanish, nothing stored or sent. E2E_ONLY=dec-3 runs these checks alone.
+// Build step 2: "answer only" on the teacher card, and the kind line after answers tried with no work. E2E_ONLY=answer-only.
+async function answerOnlyChecks(browser) {
+  const STR = require('../src/strings.js'), PDATA = require('../src/problems.js');
+  const open = async (page, id) => { const p = PDATA.problems.find((q) => q.id === id); await page.click('#tab-' + p.topic); await page.click('.problem-btn[data-id="' + id + '"]'); };
+  const fillLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  const check = async (page) => { await page.focus('#btn-check'); await page.keyboard.press('Enter'); await page.waitForSelector('#feedback-body .verdict, #feedback-body .look-box'); };
+  const card = async (page) => { await page.click('#ho-show'); await page.waitForSelector('#ho-card'); const t = await text(page, '#ho-card'); await page.click('#ho-show'); return t; };
+  for (const c of [{ lang: 'en', opts: {} }, { lang: 'es', opts: { query: '?lang=es', viewport: { width: 320, height: 640 } } }]) {
+    const { page, ctx, errors } = await newPage(browser, c.opts);
+    // the answer alone, on a problem with steps: it counts, and the card says so
+    await open(page, 'lin-2');   // Solve 5x − 7 = 3x + 9 (three worked lines)
+    await fillLines(page, ['x = 8']);
+    await check(page);
+    ok('answer-only (' + c.lang + '): the answer alone finishes the problem', !!(await page.$('#feedback-body .verdict .cele')));
+    let t = await card(page);
+    ok('answer-only (' + c.lang + '): the teacher card says "Finished alone: 1 (1 with the answer only)"', t.includes('Finished alone: 1 (1 with the answer only). With help: 0.'), t.slice(0, 200));
+    // the same problem again with work: no longer answer only
+    await open(page, 'lin-2');
+    await fillLines(page, PDATA.problems.find((q) => q.id === 'lin-2').solution);
+    await check(page);
+    t = await card(page);
+    ok('answer-only (' + c.lang + '): solved again with work, the card no longer says answer only', t.includes('Finished alone: 1. With help: 0.'), t.slice(0, 200));
+    // different answers tried with no work: the kind line from the second, and the flag on the card
+    await open(page, 'lin-3');
+    const nudge = STR[c.lang]['ao-nudge'];
+    const seen = [];
+    for (const a of ['x = 100', 'x = 100', 'x = 101', 'x = 102']) {
+      await fillLines(page, [a]);
+      await check(page);
+      seen.push(await page.$('[data-fk="ao-nudge"]') ? (await text(page, '[data-fk="ao-nudge"]')).trim() : null);
+    }
+    ok('answer-only (' + c.lang + '): the line waits for two different answers (the same one twice is one) and stays', seen[0] === null && seen[1] === null && seen[2] === nudge && seen[3] === nudge, JSON.stringify(seen));
+    const role = await page.$eval('[data-fk="ao-nudge"]', (el) => el.getAttribute('role'));
+    ok('answer-only (' + c.lang + '): it is a note with words, never "wrong"', role === 'note' && !/wrong|incorrect|incorrecto/i.test(nudge));
+    t = await card(page);
+    ok('answer-only (' + c.lang + '): the card names it and its move', t.includes('answers tried with no work shown') && t.includes('ask for one written step before the answer'), t.slice(0, 400));
+    // a step written: the count starts again and the line goes
+    const L3 = PDATA.problems.find((q) => q.id === 'lin-3').solution;
+    await fillLines(page, [L3[0], 'x = 100']);
+    await check(page);
+    ok('answer-only (' + c.lang + '): with a step written the line goes', !(await page.$('[data-fk="ao-nudge"]')));
+    const stored = await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+    ok('answer-only (' + c.lang + '): nothing stored', stored);
+    ok('answer-only (' + c.lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 // Build step 1: messy lines. Right work written the way students write it is read (numbering, a line of words, a note
 // after the math, "is the answer"), a line of words says "a note about the step", and a slip with words around it is
 // still flagged, marked inside its math. E2E_ONLY=messy.
@@ -16147,6 +16195,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-4-12') { await feel412Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-13 runs the checks of review 4.13, "Keep the student's place" (docs/review-2026-12-feel.md)
   if (process.env.E2E_ONLY === 'feel-4-13') { await feel413Checks(browser); await finish(); return; }
+  // E2E_ONLY=answer-only: build step 2, "answer only" on the card and the line after answers tried with no work
+  if (process.env.E2E_ONLY === 'answer-only') { await answerOnlyChecks(browser); await finish(); return; }
   // E2E_ONLY=messy: build step 1, messy lines read and slips around words still flagged
   if (process.env.E2E_ONLY === 'messy') { await messyChecks(browser); await finish(); return; }
   // E2E_ONLY=dec-6 runs the owner's decision 6 of the feel review alone ("Save my progress" on the session's closing screen)
@@ -22411,6 +22461,7 @@ let browser;
   await feel13Checks(browser);
   await dec3Checks(browser);
   await messyChecks(browser);
+  await answerOnlyChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);
