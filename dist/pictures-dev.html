@@ -359,6 +359,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .look-box__note { color: var(--ink-2); }
 /* answers tried with no work (build step 2): one kind line over the feedback, with its icon */
 /* school mode (build step 4): one quiet line under the header */
+.link-intro, .link-none { margin: 0 0 var(--space-3); color: var(--ink-2); }
 .school-note { margin: 0 0 var(--space-3); color: var(--ink-2); font-size: var(--step--1); }
 /* "Check my work" (build step 3): the steps already on paper, under the problem box */
 .own-work-box { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); }
@@ -15807,7 +15808,7 @@ html { scrollbar-gutter: stable; }
     'placeholder-func': 'Your first step, like {f} = …',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -17326,7 +17327,7 @@ html { scrollbar-gutter: stable; }
     'placeholder-func': 'Tu primer paso, como {f} = …',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',

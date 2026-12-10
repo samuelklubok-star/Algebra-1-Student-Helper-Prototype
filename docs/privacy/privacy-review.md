@@ -431,6 +431,13 @@ goes to Anthropic or to any host, and the server refuses `POST /api/coach` for e
 answers, is not in the page. The page reads the school line from its own head; it reads nothing from the browser's
 storage for it and stores nothing. Class totals are unchanged: the same five fields, counts only, deleted after 30 days.
 
+## Teacher links (build step 5, December 2026)
+
+A teacher link (`?skill=`, `?standard=` or `?set=`) carries only skill ids, a standard's code or problem ids, chosen
+by the teacher. The page reads it from its own address, works out the problems in the browser and keeps nothing: no
+list of who opened it, no record that a set was assigned or finished. Nothing new is sent: the problems are bank
+problems, so class totals get the same five fields as before. A link names no student and holds no student work.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

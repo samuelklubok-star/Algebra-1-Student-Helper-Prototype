@@ -287,6 +287,10 @@
     // toward done). After `guessTries` different answers tried with no work on one problem, a kind line asks for one step
     // first (2: before the warm-up, which opens on the third try). Only for these kinds (the others are answered with a word, a pick or a list).
     answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
+    // Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens a short set of problems.
+    // maxProblems for a skill or a standard, maxSet for a set of problem ids, maxSkills skills or standards in one link,
+    // maxChars of the address's value read at most.
+    links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400 },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,

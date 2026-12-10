@@ -488,6 +488,18 @@ Teachers can see how their class is doing without collecting names or student wo
 3. Save the private dashboard link. It opens the totals for the last 7 or 30 days: problems finished, problems started but not finished, and the mistake types that came up most. Anyone with that link can see the totals, and a lost link can't be recovered.
 4. **Delete all class data** deletes the class code and every total at once.
 
+**Teacher links: send a class to one skill or standard.** No account is needed. Add one of these to the student
+page's address and share it:
+
+- `?skill=lin-distribute`: up to 10 problems of that skill.
+- `?standard=A.REI.3`: up to 10 problems from the skills under that NYS Algebra I standard.
+- `?set=lin-3,lin-4,expr-2`: exactly these problems, in this order (up to 12). The teacher view shows each problem's
+  id in its "Teacher link" row.
+
+The page opens on Practice with the set under "From your teacher" and its first problem ready. Join a teacher link to a
+class code with `&` (`/?class=K7QM-2P&skill=lin-distribute`). Every link, with how many problems it opens, is in
+[`docs/teacher-links.md`](docs/teacher-links.md). The set is in the address only: nothing is stored or sent.
+
 **The teacher view (shows answers)** is offered only with the teacher's link: open the student page with `?teacher=1`
 added to its address (`/?teacher=1`, or `&teacher=1` after another setting, as in `/?lang=es&teacher=1`), and the
 switch appears in "For teachers" at the bottom of the page. Without it the switch is not in the page and the teacher

@@ -12797,6 +12797,86 @@ async function feel13Checks(browser) {
 // teacher card, Spanish, nothing stored or sent. E2E_ONLY=dec-3 runs these checks alone.
 // Build step 3: "Check my work", the second way in beside "Today's session": the problem and the steps already on paper,
 // checked at once. E2E_ONLY=check-work.
+// Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens Practice on a short set
+// under "From your teacher". Which problems is worked out in Node with the same rule, so a check knows the set.
+async function linksChecks(browser) {
+  const STR = require('../src/strings.js');
+  const LKS = require('../src/links.js');
+  const D = require('../src/problems.js');
+  const CFG = require('../src/steps-config.js');
+  const SKILLS = require('../data/skills.json');
+  const setFor = (q) => LKS.resolve(LKS.parse(q, CFG.links), { problems: D.problems, skills: Array.isArray(SKILLS) ? SKILLS : SKILLS.skills }, CFG.links).ids;
+  const byId = {}; D.problems.forEach((p) => { byId[p.id] = p; });
+  const listIds = (page) => page.$$eval('#topic-body .problem-btn', (bs) => bs.map((b) => b.getAttribute('data-id')));
+  const lineVals = (page) => page.$$eval('[id^="line-"]', (els) => els.filter((e) => /^line-\d+$/.test(e.id)).map((e) => e.value));
+  for (const c of [{ lang: 'en', q: '?skill=lin-distribute', opts: {} }, { lang: 'es', q: '?lang=es&skill=lin-distribute', opts: { viewport: { width: 320, height: 640 } } }]) {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({ query: c.q }, c.opts));
+    const W = (k, p) => { let s = STR[c.lang][k]; Object.keys(p || {}).forEach((x) => { s = s.replace('{' + x + '}', p[x]); }); return s; };
+    const want = setFor(c.q);
+    await page.waitForSelector('#tab-link');
+    ok('links (' + c.lang + '): "From your teacher" is the first pill and it is open', (await text(page, '#tab-link')).trim() === W('tab-link') &&
+      await page.$eval('#tab-link', (b) => b.getAttribute('aria-selected') === 'true' && b.parentNode.firstElementChild === b));
+    ok('links (' + c.lang + '): the set is the skill\'s problems, in the rule\'s order', JSON.stringify(await listIds(page)) === JSON.stringify(want), JSON.stringify(await listIds(page)));
+    ok('links (' + c.lang + '): one line says the teacher picked them', (await text(page, '#link-intro')).trim() === W('link-intro', { n: want.length }));
+    ok('links (' + c.lang + '): the first problem is on the sheet with an empty line, no sample work', await page.$eval('#topic-body .problem-btn', (b) => b.getAttribute('aria-pressed') === 'true') &&
+      JSON.stringify(await lineVals(page)) === '[""]' && (await text(page, '#feedback-body')).includes(W('ready-t')),
+      JSON.stringify({ lines: await lineVals(page), verdict: await page.$eval('#feedback-body', (f) => f.textContent.slice(0, 200)) }));
+    ok('links (' + c.lang + '): the list is in sight, not folded away', await page.$eval('#topic-body', (b) => b.getClientRects().length > 0));
+    ok('links (' + c.lang + '): no page scroll sideways', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    // the first problem worked to the end: "Next problem" opens the set's second problem
+    const p1 = byId[want[0]];
+    for (let i = 0; i < p1.solution.length; i++) {
+      if (i) { await page.click('#btn-add').catch(() => {}); }
+      await page.fill('#line-' + i, p1.solution[i]);
+    }
+    await page.click('#btn-check');
+    await page.waitForSelector('#next-win');
+    await page.click('#next-win');
+    await page.waitForFunction((id) => { const b = document.querySelector('#topic-body .problem-btn[aria-pressed="true"]'); return b && b.getAttribute('data-id') === id; }, want[1]);
+    ok('links (' + c.lang + '): "Next problem" follows the teacher\'s set', true);
+    ok('links (' + c.lang + '): nothing stored', await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ''));
+    ok('links (' + c.lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // a standard, and a set in its own order with an unknown id left out
+  for (const q of ['?standard=A.REI.3', '?standard=ai-a.rei.3', '?set=lin-3,nope,lin-1']) {
+    const { page, ctx, errors } = await newPage(browser, { query: q });
+    await page.waitForSelector('#tab-link');
+    const want = setFor(q);
+    ok('links ' + q + ': the set on the page is the rule\'s set', want.length > 0 && JSON.stringify(await listIds(page)) === JSON.stringify(want), JSON.stringify({ want, got: await listIds(page) }));
+    ok('links ' + q + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // the teacher view names the links for the open problem
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?set=lin-3' });
+    await page.waitForSelector('#tab-link');
+    await teacherSwitch(page, '#teacher-toggle', true);
+    await page.waitForSelector('#teacher');
+    const tv = await text(page, '#teacher');
+    ok('links: the teacher view gives the link to this problem and to its skill', tv.includes('?set=lin-3') && tv.includes('?skill=' + byId['lin-3'].skills[0]), tv.slice(0, 400));
+    ok('links: teacher view, no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // a link the page can't use: one line, the page as usual
+  for (const c of [{ lang: 'en', q: '?skill=nope' }, { lang: 'es', q: '?lang=es&standard=Z.ZZ.9' }]) {
+    const { page, ctx, errors } = await newPage(browser, { query: c.q });
+    await page.waitForSelector('#link-none');
+    ok('links ' + c.q + ': one line says the link has no problems, in the page\'s language', (await text(page, '#link-none')).trim() === STR[c.lang]['link-none'] &&
+      await page.$eval('#link-none', (e) => e.getAttribute('role') === 'status'));
+    ok('links ' + c.q + ': no "From your teacher" pill, and the opening sample as usual', !(await page.$('#tab-link')) && !!(await page.$('#feedback-body .verdict')));
+    ok('links ' + c.q + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // no link: nothing new on the page
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    ok('links: with no link, no pill and no line', !(await page.$('#tab-link')) && !(await page.$('#link-none')) && !(await page.$('#link-intro')));
+    ok('links: no link, no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 // School mode (build step 4): the page with <meta name="stepcheck-school" content="on"> in its head, as server/index.js
 // sends it with SCHOOL_MODE=on. The AI coach (even with the mock host there), the photo reader and the teacher view are
 // off, one line says so, and nothing in the link turns it on or off.
@@ -16293,6 +16373,7 @@ let browser;
   // E2E_ONLY=check-work: build step 3, "Check my work" beside "Today's session"
   if (process.env.E2E_ONLY === 'check-work') { await checkWorkChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'school') { await schoolChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'links') { await linksChecks(browser); await finish(); return; }
   // E2E_ONLY=answer-only: build step 2, "answer only" on the card and the line after answers tried with no work
   if (process.env.E2E_ONLY === 'answer-only') { await answerOnlyChecks(browser); await finish(); return; }
   // E2E_ONLY=messy: build step 1, messy lines read and slips around words still flagged
@@ -22562,6 +22643,7 @@ let browser;
   await answerOnlyChecks(browser);
   await checkWorkChecks(browser);
   await schoolChecks(browser);
+  await linksChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);

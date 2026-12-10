@@ -79,6 +79,23 @@
   // <meta name="stepcheck-school" content="on"> (server/index.js adds it with SCHOOL_MODE=on; scripts/school-page.js writes a
   // copy with it). Read once as the page starts: the AI coach, the photo reader and the teacher view are off, and one line
   // says the coach is off. Nothing in the address, the storage or the page itself can turn it on or off.
+  // Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens Practice on a short set
+  // of bank problems, the topic "From your teacher" ('link'). Worked out once from the address and the bank, never
+  // stored; a link the page can't use opens the page as usual with one line (link-none).
+  var LINK = null;
+  function linkSet() {
+    if (LINK) return LINK;
+    var LKS = window.StepCheckLinks, cfg = window.StepCheckStepsConfig && window.StepCheckStepsConfig.links;
+    var parsed = LKS ? LKS.parse(window.location.search || '', cfg) : null;
+    LINK = parsed ? LKS.resolve(parsed, { problems: D.problems, skills: window.StepCheckSkillMap || [] }, cfg) : { kind: null, ids: [], skills: [], standards: [], unknown: [] };
+    return LINK;
+  }
+  function linkOn() { return linkSet().ids.length > 0; }
+  // the problems of a topic: the teacher's set in its order, else the bank's problems of that topic
+  function topicList(id) {
+    if (id === 'link') return linkSet().ids.map(function (pid) { return practice(pid); }).filter(Boolean);
+    return D.problems.filter(function (p) { return p.topic === id; });
+  }
   var SCHOOL = (function () {
     var m = document.querySelector('meta[name="stepcheck-school"]');
     return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
@@ -106,7 +123,7 @@
     var m = D.mistakeById(id), es = lang !== 'en' && T[lang] && T[lang].mistakes && T[lang].mistakes[m.id];
     return es ? es[MISTAKE_FIELDS[field]] : m[field];
   }
-  function topicLabel(tp) { var es = lang !== 'en' && T[lang] && T[lang].topics; return (es && es[tp.id]) || tp.label; }
+  function topicLabel(tp) { if (tp.id === 'link') return t('tab-link'); var es = lang !== 'en' && T[lang] && T[lang].topics; return (es && es[tp.id]) || tp.label; }
   function problemWords(p) {
     var es = lang !== 'en' && T[lang] && T[lang].problems && T[lang].problems[p.id];
     if (!es && lang !== 'en' && p.storyEs) es = [p.titleEs || p.title, p.storyEs];   // the generated pool carries its own Spanish
@@ -597,7 +614,7 @@
     if (p.story) return 'a story problem';
     return inIsText(p.text) ? inPlainText(S.analyzeProblem(p.text)) : p.text;
   }
-  var TOPIC_MORE = { factoring: 'Simplify & factor', function: 'Functions', graph: 'Graphs', interpret: 'What it means (pick a meaning)',
+  var TOPIC_MORE = { link: 'From your teacher (teacher link)', factoring: 'Simplify & factor', function: 'Functions', graph: 'Graphs', interpret: 'What it means (pick a meaning)',
     literal: 'Formulas (solve for a letter)', statistics: 'Data and statistics' };
   function teacherTopicName(id) {
     for (var i = 0; i < D.topics.length; i++) if (D.topics[i].id === id) return D.topics[i].label;
@@ -643,11 +660,13 @@
     if (pfOn()) {
       pfMake();
       // one way in (4.1): the kinds of problem in the first row; the other ways to practice in their own fold
-      renderTabList($('topic-tabs'), D.topics.slice());
+      renderTabList($('topic-tabs'), linkTopics().concat(D.topics));
       renderTabList($('mode-tabs'), modes);
       pfSync();
-    } else renderTabList($('topic-tabs'), D.topics.concat(modes));
+    } else renderTabList($('topic-tabs'), linkTopics().concat(D.topics, modes));
   }
+  // teacher links: "From your teacher" first, only when the link opened a set
+  function linkTopics() { return linkOn() ? [{ id: 'link', label: t('tab-link') }] : []; }
   function renderTabList(tabsEl, list) {
     var tabs = clear(tabsEl);
     // one Tab stop for the whole list (the selected pill, else the first): the arrow keys move between the pills
@@ -708,7 +727,7 @@
     if (!pfOn() || !PF.made) return;
     var fold = $('pick-fold'), modes = $('mode-fold'), sess = pfSessionCard(), key = problemKey(), topic = state.topic, mode = pfIsMode(topic);
     if (PF.topic === null) {   // the page's first drawing
-      fold.open = !sess;
+      fold.open = !sess || topic === 'link';   // a teacher link: its set is the way in
       modes.open = mode;
     } else {
       if (PF.sess && !sess && !PF.picked) fold.open = true;   // the session's card went away ("Not today") with nothing picked
@@ -744,8 +763,10 @@
     // the hand-written problems of the topic, then the generated pool (section 5) behind "More practice"; the pool shows
     // only when the student opened it (a pool problem the page opened itself, from the skill tree or a review, stays in
     // the closed list alone: hundreds of buttons would push the sheet screens away)
-    var all = D.problems.filter(function (p) { return p.topic === state.topic; }), poolHere = all.filter(function (p) { return p.pool; });
-    var open = !!state.morePractice[state.topic];
+    var isLink = state.topic === 'link';
+    var all = topicList(state.topic), poolHere = isLink ? [] : all.filter(function (p) { return p.pool; });
+    var open = isLink || !!state.morePractice[state.topic];
+    if (isLink) body.appendChild(h('p', { class: 'link-intro', id: 'link-intro', text: all.length === 1 ? t('link-intro-1') : t('link-intro', { n: all.length }) }));
     var shown = all.filter(function (p) { return !p.pool || open || p.id === state.problemId; });   // closed: only the pool problem being worked on stays
     // a story's button is its title; when two stories in the list share one, each says its main skill under the title,
     // and a number when the skill is shared too, so no two buttons have the same name
@@ -846,7 +867,7 @@
     if (id === 'which') { whichEnter(); return; }
     if (id === 'find') { findEnter(); return; }
     if (id !== 'custom') {
-      var first = D.problems.filter(function (p) { return p.topic === id; })[0];
+      var first = topicList(id)[0];
       state.problemId = first.id;
     }
     resetWork(['']);
@@ -3077,7 +3098,7 @@
     if (state.topic === 'find') return;
     if (state.topic === 'regents') { rgNext(); return; }   // "Regents practice": on to the next question of the set
     if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); var own = $('custom-problem'); if (own) { pfReveal(own); own.focus(); } return; }   // the focus (and the view) goes back to the problem box
-    var list = D.problems.filter(function (p) { return p.topic === state.topic; });
+    var list = topicList(state.topic);
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
     selectProblem(list[(idx + 1) % list.length].id);
     landOnProblem();
@@ -3270,6 +3291,8 @@
     var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : state.topic === 'which' ? { skills: attemptSkills() } : state.topic === 'find' ? null : practice(state.problemId);
     var skillNames = function (ids) { return ids.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '); };
     if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) row('Skills', skillNames(tagged.skills));
+    // teacher links (build step 5): what to add to the page's address to share this problem or its main skill
+    if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn()) row('Teacher link', '?set=' + tagged.id + '  ·  this skill: ?skill=' + tagged.skills[0]);
     // A typed problem gets its skills from its shape (StepCheckData.skillsFor); none means the shape isn't one it knows.
     if (state.topic === 'custom' && problemText() && window.StepCheckSkills) {
       var typed = typedSkills();
@@ -11406,6 +11429,12 @@
     });
   }
   // school mode's one line, under the header (build step 4)
+  // a teacher link the page could not use: one line over "Pick a problem", the page as usual
+  function linkNone() {
+    var panel = $('pick-panel');
+    if (!panel || $('link-none')) return;
+    panel.parentNode.insertBefore(h('p', { class: 'link-none', id: 'link-none', role: 'status', 'data-i18n': 'link-none', text: t('link-none') }), panel);
+  }
   function schoolInit() {
     var el = $('school-note');
     if (!el) return;
@@ -11496,11 +11525,20 @@
     applyStaticText();
     renderKeys();
 
-    // Open in a working state: the first problem with sample work, already checked.
-    var first = practice('lin-1');
-    resetWork(first.sample, true, true);
-    renderAll();
-    runCheck({ auto: true });
+    // Open in a working state: the first problem with sample work, already checked. A teacher link (build step 5) opens
+    // its first problem with an empty sheet instead, under "From your teacher".
+    if (linkOn()) {
+      state.topic = 'link';
+      state.problemId = linkSet().ids[0];
+      resetWork(['']);
+      renderAll();
+    } else {
+      var first = practice('lin-1');
+      resetWork(first.sample, true, true);
+      renderAll();
+      runCheck({ auto: true });
+      if (linkSet().kind) linkNone();
+    }
     TOP.startKey = topKey(); topUpdate();   // the opening sample keeps the full top (proposal 4.6)
 
     renderAiPill();

@@ -17,7 +17,7 @@ var FILES = [
   'test/typed-skills.js', 'test/tree-explorer.js', 'test/progress.js', 'test/diagnostic.js', 'test/unlock.js',
   'test/savecode.js', 'test/game.js', 'test/regents.js', 'test/regents-items.js', 'test/pilot.js', 'test/locate.js', 'test/messy.js', 'test/answer-only.js',
   'test/warmups.js', 'test/steps.js', 'test/celebrate-move.js', 'test/which.js', 'test/find.js', 'test/review.js', 'test/session.js',
-  'test/speak.js', 'test/glossary.js', 'test/visuals.js', 'test/examples.js', 'test/content.js', 'test/wording.js',
+  'test/speak.js', 'test/links.js', 'test/glossary.js', 'test/visuals.js', 'test/examples.js', 'test/content.js', 'test/wording.js',
   'test/look-pieces.js', 'test/tokens.js', 'test/size.js', 'test/build.js', 'test/coach-eval.js', 'test/server.js'
 ];
 

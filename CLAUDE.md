@@ -537,6 +537,19 @@ this one describes the layout at more length, file by file. If they disagree, th
   script run with Node's own `DecompressionStream` (data before the first module, the two messages, nothing uncaught);
   the comment stripper on hard cases (`//` in strings, URLs, regular expressions, template text) and V8's check
   noticing one changed character in a string, a regular expression and template text of the real files.
+- Teacher links (build step 5): `src/links.js` (UMD `window.StepCheckLinks`, plain ES5, after `src/session.js`) reads
+  `?skill=<id>` (up to `links.maxSkills` skills), `?standard=<code>` (`A.REI.3`, `AI-A.REI.3`, `a-rei.3`: `standardKey`)
+  or `?set=<id>,<id>` (in that order, up to `links.maxSet`) from the address (`parse`; set, then skill, then standard)
+  and gives bank problem ids (`resolve`: a skill's own problems, hand-written before the pool; a standard's skills taken
+  in turn; at most `links.maxProblems`). The numbers are `links` in `src/steps-config.js`. `src/app.js` (`linkSet`,
+  `linkOn`, `topicList`, `linkTopics`, `linkNone`) works the set out once, never stores it, and opens Practice on the
+  topic `'link'` ("From your teacher", the first pill, `#link-intro`) with its first problem on an empty sheet; "Next
+  problem" follows the set; the problems are bank problems in every other way (progress, class totals by their id). A
+  link it can't use opens the page as usual with `#link-none` (role status). The teacher view's "Teacher link" row gives
+  `?set=` for the open problem and `?skill=` for its main skill. `scripts/teacher-links.js` writes
+  `docs/teacher-links.md` (every standard and skill with its link and problem count); `test/links.js` (in `npm test`)
+  fails while it is out of date. Words: `tab-link` and the `link-` keys. Tested by `test/links.js` and `test/e2e.js`
+  (`E2E_ONLY=links`).
 - School mode (build step 4): one switch set by whoever hosts the page, never by a student's link. The page reads
   `<meta name="stepcheck-school" content="on">` in its head once as it starts (`SCHOOL` in `src/app.js`): `AI.init` makes
   no call and `AI.usable()` is false (no coach, no photo reader, the AI pill away), `teacherInit` takes the teacher switch
@@ -1234,7 +1247,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # explorer, find, gloss, handoff, own, quick, regents, review, school, session, size, speak, used,
+                     # explorer, find, gloss, handoff, own, quick, regents, review, school, links, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
