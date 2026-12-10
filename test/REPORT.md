@@ -5,14 +5,14 @@ Engine version 0.13.0, run 2026-12-10.
 ```
 Step cases: 1676
   First wrong step found in the right place: 1676/1676 (100%)
-  Finished / unfinished state correct: 1675/1676 (99.9%)
-  Mistake type detected (where specified): 544/549 (99.1%)
-  Cases fully passing: 1670/1676 (99.6%)
+  Finished / unfinished state correct: 1676/1676 (100%)
+  Mistake type detected (where specified): 549/549 (100%)
+  Cases fully passing: 1676/1676 (100%)
 Answer-leak guard: 592/592; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1351/1351 problems valid; samples with a detected mistake type: 1235/1351; planted mistake listed by its skills: 1351/1351
+Problem bank: 1351/1351 problems valid; samples with a detected mistake type: 1238/1351; planted mistake listed by its skills: 1351/1351
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
   Practice and real-work lines: 7020/7020 pass (4452 read, 2568 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
@@ -42,12 +42,12 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V1-K02-16 | v1 | K02 C9: the cookie story with = for at least is named inequality-words (the story relation is >=) | line 1 | line 1 (wrong) | changed-symbol | pass |
 | V1-K02-17 | v1 | K02 C9 guard: a strict "more than" story with = keeps word-setup (no at least / at most name) | line 1 | line 1 (wrong) | changed-symbol | pass |
 | V1-K02-18 | v1 | K02 C9: a story slope written change in x over change in y is named slope-flipped | line 1 | line 1 (wrong) | slope-flipped | pass |
-| V1-K06-8a | v1 | K06 piece 8: (5x³)² written 5x⁶, the number in front not raised: power-skipped-coefficient | line 1 | line 1 (wrong) |  | FAIL: tags [] (expected power-skipped-coefficient); mistake other (expected power-skipped-coefficient) |
-| V1-K06-8b | v1 | K06 piece 8: (−3x²)² written −3x⁴: power-skipped-coefficient | line 1 | line 1 (wrong) |  | FAIL: mistake other (expected power-skipped-coefficient) |
+| V1-K06-8a | v1 | K06 piece 8: (5x³)² written 5x⁶, the number in front not raised: power-skipped-coefficient | line 1 | line 1 (wrong) | power-skipped-coefficient | pass |
+| V1-K06-8b | v1 | K06 piece 8: (−3x²)² written −3x⁴: power-skipped-coefficient | line 1 | line 1 (wrong) | power-skipped-coefficient | pass |
 | V1-K06-8c | v1 | K06 piece 8 guard: (x³)² written x⁵ stays exponent-rules (no number in front) | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
-| V1-K06-8d | v1 | K06 piece 8: 2x⁰ written 0: zero-power-is-zero | line 1 | line 1 (wrong) |  | FAIL: tags [] (expected zero-power-is-zero); mistake other (expected zero-power-is-zero) |
-| V1-K06-8e | v1 | K06 piece 8: 3x⁰ + 4 written 4: zero-power-is-zero | line 1 | line 1 (wrong) |  | FAIL: mistake other (expected zero-power-is-zero) |
-| V1-K06-8f | v1 | K06 piece 8: (8x⁴) ÷ (8x⁴) written 0: zero-power-is-zero | line 1 | line 1 (wrong) |  | FAIL: mistake other (expected zero-power-is-zero) |
+| V1-K06-8d | v1 | K06 piece 8: 2x⁰ written 0: zero-power-is-zero | line 1 | line 1 (wrong) | zero-power-is-zero | pass |
+| V1-K06-8e | v1 | K06 piece 8: 3x⁰ + 4 written 4: zero-power-is-zero | line 1 | line 1 (wrong) | zero-power-is-zero | pass |
+| V1-K06-8f | v1 | K06 piece 8: (8x⁴) ÷ (8x⁴) written 0: zero-power-is-zero | line 1 | line 1 (wrong) | zero-power-is-zero | pass |
 | V1-K06-8g | v1 | K06 piece 8 guard: 3x − 3x written 0 is right (no zero power) | none | none (complete) |  | pass |
 | V1-K06-1 | v1 | K06: 2x = 8 then x = 2/8: the division done in the other order | line 2 | line 2 (wrong) | division-flipped | pass |
 | V1-K06-2 | v1 | K06: the flip simplified (x = 1/4) is named the same, by value | line 1 | line 1 (wrong) | division-flipped | pass |
@@ -122,7 +122,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V1-K14-25c | v1 | K02 guard: 7 = y on "find f(3)" is a false value with a label on the right, flagged | line 1 | line 1 (wrong) |  | pass |
 | V1-K14-26 | v1 | K14 part 1: a false like-terms side line on Simplify, 3x − 5x = 2x, is named combine-sign as the line it stands for (2x + 4), never "other" | line 1 | line 1 (wrong) | combine-sign, sign | pass |
 | V1-K14-26b | v1 | K14 guard: the same false side line on an equation keeps its 0.10.0 tags (none) | line 1 | line 1 (wrong) |  | pass |
-| V1-K14-27 | v1 | K14 part 4 term A (S22 v1): x + 8 = 8.6 from 5x + 8 = 43 marks the undivided 8, not the right 8.6 (in step with the pinned divide-one-term rows) | line 1 | line 1 (wrong) | divide-one-term | FAIL: look mark {"level":"number","part":"8.6"} (expected {"level":"number","part":"8"}) |
+| V1-K14-27 | v1 | K14 part 4 term A (S22 v1): x + 8 = 8.6 from 5x + 8 = 43 marks the undivided 8, not the right 8.6 (in step with the pinned divide-one-term rows) | line 1 | line 1 (wrong) | divide-one-term | pass |
 | V1-K14-24 | v1 | K14: S02, 4x − 4 − 2x + 3 = 0 marks the + 3 (−6 is a size the line before had), not the right 4 | line 1 | line 1 (wrong) |  | pass |
 | V1-K02-19 | v1 | K02 A3: with modelGiven the quadratic formula lines alone finish the story | none | none (complete) |  | pass |
 | V1-K02-20 | v1 | K02 A3 guard: without the flag the same lines still ask for the equation first | none | none (need-equation) |  | pass |
@@ -2784,9 +2784,9 @@ prime | yes | yes | pass |
 | pool-expr-mult-monomials-7 | A prism (story; equation Simplify 3x · 3x³ · x) | expr-mult-monomials | line 3 | exponent-rules | yes | pass |
 | pool-expr-mult-monomials-8 | Simplify (2x)(4x³)(−2x) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
 | pool-expr-mult-monomials-9 | Simplify (2x)(2x²)(−x) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
-| pool-expr-power-monomial-1 | A square with a side of a term (story; equation Simplify (2x²)²) | expr-power-monomial | line 2 | other | yes | pass |
-| pool-expr-power-monomial-2 | Simplify (5x³)² | expr-power-monomial | line 1 | other | yes | pass |
-| pool-expr-power-monomial-3 | Simplify (4x²)² | expr-power-monomial | line 1 | other | yes | pass |
+| pool-expr-power-monomial-1 | A square with a side of a term (story; equation Simplify (2x²)²) | expr-power-monomial | line 2 | power-skipped-coefficient | yes | pass |
+| pool-expr-power-monomial-2 | Simplify (5x³)² | expr-power-monomial | line 1 | power-skipped-coefficient | yes | pass |
+| pool-expr-power-monomial-3 | Simplify (4x²)² | expr-power-monomial | line 1 | power-skipped-coefficient | yes | pass |
 | pool-expr-power-monomial-4 | A cube (story; equation Simplify (3x)³) | expr-power-monomial | line 2 | exponent-rules | yes | pass |
 | pool-expr-power-monomial-5 | Simplify (3x²)³ | expr-power-monomial | line 1 | exponent-rules | yes | pass |
 | pool-expr-power-monomial-6 | Simplify (2x)³ | expr-power-monomial | line 1 | exponent-rules | yes | pass |
