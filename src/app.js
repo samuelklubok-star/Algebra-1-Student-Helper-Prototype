@@ -1406,7 +1406,14 @@
     if (!opts.auto && !opts.byModel) underFlagNote(r, key);   // K04: lines written under a flagged line that stayed the same
     // feel review 4.3: a Check that closes "What's next?" gives the coach's newest hint its place back (no panel is left
     // open: "What's next?" opening closed the example panel)
-    if (!opts.auto && !opts.byModel) { nextIdleArm(); if (state.next && !state.example) helpUnfold(); nextClose(); }
+    // K05 in core: ladder A' (a catch-all slip's rungs live on state.next) may keep its place; decided below, once the
+    // slip is read
+    var aKeep = null;
+    if (!opts.auto && !opts.byModel) {
+      nextIdleArm();
+      aKeep = coreOn() && state.next && state.next.aprime && state.next.key === key && state.next.plan && state.next.plan.ok && state.next.slipLine >= 0 ? state.next : null;
+      if (!aKeep) { if (state.next && !state.example) helpUnfold(); nextClose(); }
+    }
     state.result = r; state.stale = false;
     // the student pressed Check and a line needs another look: the feedback box speaks even with the panel open
     state.feedbackLive = !opts.byModel && !opts.auto && (!r.ok || r.state === 'wrong' || r.state === 'unreadable');
@@ -1490,6 +1497,12 @@
       if (!opts.auto && !opts.byModel) state.edited = false;
       state.explain = r.state === 'complete' ? (state.explain || { stepIndex: null, text: '', busy: false, feedback: null, error: '' }) : null;
       if (r.state === 'complete' && !opts.auto && !opts.byModel) ckWhyStart();
+    }
+    if (aKeep && state.next === aKeep) {
+      var fromOk = aKeep.fromIndex < 0 || (r.lines && r.lines[aKeep.fromIndex] && r.lines[aKeep.fromIndex].raw === aKeep.fromRaw);
+      if (r.ok && r.firstWrong >= 0 && r.firstWrong === aKeep.slipLine && r.lastOkIndex === aKeep.fromIndex && fromOk && doorUnnamed(r) &&
+          !(state.warm && state.warm.key === key)) { aKeep.kept = true; aKeep.earlierOpen = false; }
+      else { if (!state.example) helpUnfold(); state.next = null; }
     }
     applyStatuses(); renderFeedback(); renderSession(); renderTeacher();
     nmOnReset();   // naming the skills of work that changed (a line edited, a line flagged) ends (Part B)
@@ -2320,16 +2333,21 @@
     if (old) old.remove();
     var box = h('section', { class: 'next', 'aria-label': t(featureOn('whats-next') ? 'nx-btn' : 'door-region') }), pl = N.plan;
     if (!pl.ok) {
-      box.appendChild(h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: t(pl.reason === 'finished' ? 'nx-done' : 'nx-unknown') }));
+      box.appendChild(h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: pl.reason === 'swap' ? t('nx-swap', { v: pl.name }) : t(pl.reason === 'finished' ? 'nx-done' : 'nx-unknown') }));   // K14: the swap sentence, as the verdict says it
       box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextCloseButton }, t('nx-close'))));
       body.appendChild(box);
       return;
     }
     var n = NXC.next.levels;
     // the levels before the newest fold under one closed "Earlier help (n)" (feel review 4.3)
-    var fold = N.level > 1 ? earlierFold(!featureOn('whats-next') ? Math.max(1, doorRungs(N).indexOf(N.level)) : N.level - 1, !!N.earlierOpen, function (open) { N.earlierOpen = open; }) : null;   // core: the door's rungs shown before
+    // K05 in core, ladder A': a Check of the same unnamed slip keeps the door's place; every rung shown folds, and one
+    // short line says so (the same words as ladder A's kept Check)
+    var kept = !!N.kept && !featureOn('whats-next');
+    var shown = !featureOn('whats-next') ? Math.max(1, doorRungs(N).indexOf(N.level) + (kept ? 1 : 0)) : N.level - 1;
+    var fold = N.level > 1 || kept ? earlierFold(shown, !!N.earlierOpen, function (open) { N.earlierOpen = open; }) : null;   // core: the door's rungs shown before
     if (fold) box.appendChild(fold);
-    var place = function (k, el) { (k < N.level ? fold : box).appendChild(el); };
+    if (kept) box.appendChild(h('p', { class: 'field-note hint-kept', 'data-fk': 'hint-kept', text: t('hint-kept', { n: N.slipLine + 1 }) + (!doorOff() && !doorAtEnd() ? ' ' + t('hint-kept-next') : '') }));
+    var place = function (k, el) { (k < N.level || (kept && k === N.level) ? fold : box).appendChild(el); };
     // level 1: the part to look at
     var B = !featureOn('whats-next');   // core (K18): ladder B, the door's rungs; level 2's quiz is not shown
     var fl1 = nextFocusLine(N);
@@ -2340,7 +2358,7 @@
     if (fl1) l1.appendChild(fl1);
     if (B && pl.move) l1.appendChild(h('p', { class: 'hint-text door-move', text: t('door-move', { move: moveName(pl.move) }) }));   // K18: the move's name
     // the plan's own question when it has one (K03's move-desc keys, e.g. "Decide the type" on a 0x = c line; review 7)
-    if (B && pl.desc && T.en['move-desc-' + pl.desc] != null) l1.appendChild(h('p', { class: 'hint-text door-desc', text: t('move-desc-' + pl.desc) }));
+    if (B && pl.desc && T.en['move-desc-' + pl.desc] != null) l1.appendChild(h('p', { class: 'hint-text door-desc', text: t('move-desc-' + pl.desc, { v: pl.letter || (state.result && state.result.problem && state.result.problem.variable) || 'x' }) }));
     place(1, l1);
     // level 2: pick the move
     if (N.level >= 2 && !B) {
@@ -2750,6 +2768,17 @@
     if (!el) return;
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
     el.focus();
+    doorIntoView(el);
+  }
+  // core (K18): the one door sits beside Check, over the box; when a rung lands, the door's row comes into view with it
+  // when both fit in the window (else the new rung alone, as before)
+  function doorIntoView(el) {
+    var d = coreOn() && $('btn-hint'), row = d && !d.hidden && (d.closest('.check-row') || d);
+    if (!row || !row.getClientRects().length || !el.getBoundingClientRect) return;
+    var dr = row.getBoundingClientRect(), er = el.getBoundingClientRect(), ih = window.innerHeight || document.documentElement.clientHeight;
+    if (dr.top >= 0 && dr.bottom <= ih) return;
+    var delta = dr.top - 8;
+    if (dr.top < 0 && er.bottom - delta <= ih) window.scrollBy(0, delta);
   }
 
   // ---------------------------------------------------------------- feedback panel
@@ -3270,13 +3299,20 @@
     if (!H.loading && H.level === 0 && attemptStuck()) coach.appendChild(h('p', { class: 'field-note stuck-teacher', 'data-fk': 'stuck-teacher', text: t('stuck-teacher') }));
     var actions = h('div', { class: 'coach-actions' });
     var door = coreOn() && $('btn-hint');   // core (K18): "I'd like a hint" beside Check is the one door; the box shows the rungs
-    if (door && doorUnnamed(state.result)) { coach.appendChild(actions); return; }
+    // K05's kept line: its second sentence only when a next hint is there (a button in the box, or in core the door)
+    function fillKept(more) {
+      if (!keptNote) return;
+      if (!more && coreOn()) more = !doorOff() && !doorAtEnd();   // the merge: in core the next rung is the one door beside Check (K18)
+      keptNote.textContent = t('hint-kept', { n: H.lineIndex + 1 }) + (more ? ' ' + t('hint-kept-next') : '');
+    }
+    if (door && doorUnnamed(state.result)) { coach.appendChild(actions); fillKept(false); return; }
     if (door) {
       var dmax = doorMax();
       var dl = h('span', { class: 'ladder', role: 'img', 'aria-label': doorCountWords(H.level, dmax) });
       for (var di = 1; di <= dmax; di++) dl.appendChild(h('i', { class: di <= H.level ? 'on' : '' }));
       actions.appendChild(dl);
       coach.appendChild(actions);
+      fillKept(false);
       return;
     }
     // no hint yet: hint 1 waits behind this button (V3 with a picture card; since section 1, always)
@@ -3294,11 +3330,7 @@
     for (var i = 1; i <= 5; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
-    if (keptNote) {
-      var more = !!actions.querySelector('[data-fk="still-stuck"], [data-fk="show-example"], [data-fk="guide-step"], [data-fk="show-solution"], [data-fk="pm-hint"]')
-      if (!more && coreOn()) more = !doorOff() && !doorAtEnd();   // the merge: in core the next rung is the one door beside Check (K18)
-      keptNote.textContent = t('hint-kept', { n: H.lineIndex + 1 }) + (more ? ' ' + t('hint-kept-next') : '');
-    }
+    fillKept(!!actions.querySelector('[data-fk="still-stuck"], [data-fk="show-example"], [data-fk="guide-step"], [data-fk="show-solution"], [data-fk="pm-hint"]'));
   }
   // A hint request on the same flagged line (the ladder: "I'd like a hint", "I'm still stuck", the example) changes
   // only the coach box's tail: the verdict and the picture card stay the same nodes, so a screen reader hears the new
@@ -13286,10 +13318,10 @@
     helpTakeOver('next');
     if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && N.plan.ok && !!N.aprime === aprime) {
       var rungs = doorRungs(N), at = rungs.indexOf(N.level);
-      if (at >= 0 && at + 1 < rungs.length) { N.level = rungs[at + 1]; N.earlierOpen = false; rec(N.level); }
+      if (at >= 0 && at + 1 < rungs.length) { N.level = rungs[at + 1]; N.earlierOpen = false; N.kept = false; rec(N.level); }
     } else {
       var pl = r.state === 'complete' ? { ok: false, reason: 'finished' } : NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
-      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, aprime: aprime, seed: (state.session.checks || 0) + ':' + fromIndex };
+      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, aprime: aprime, slipLine: aprime ? r.firstWrong : -1, seed: (state.session.checks || 0) + ':' + fromIndex };
       if (pl.ok) {
         nextLogMove(pl.move);
         // the ladder's length is fixed now, from what will really draw
