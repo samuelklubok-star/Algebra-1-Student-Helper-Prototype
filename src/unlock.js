@@ -149,13 +149,17 @@
   function stop(state) { var nx = copy(state || init()); nx.over = true; return nx; }
   // a direct prerequisite whose latest answer is a miss (missed, and missed again or not asked again)
   function directMissed(P, state) { return P.confirm !== false && (P.direct || []).some(function (d) { return latest(state, d) === false; }); }
+  // a miss on a skill at some point in the check (later answered right or not)
+  function everMissed(state, id) { for (var i = 0; i < state.asked.length; i++) if (state.asked[i] === id && !state.right[i]) return true; return false; }
   // what to practice when the check is not passed, never a skill answered right (Simplify review K15): the first
   // prerequisite whose latest answer is a miss; else the target itself when it was missed; else the nearest
-  // prerequisite not answered right; else the target
+  // prerequisite not answered right; else the nearest prerequisite that had a miss and then a right answer (two such
+  // slips are over maxMisses while the target was answered right); else the target
   function gapOf(P, state) {
     for (var i = 0; i < state.asked.length; i++) if (state.asked[i] !== P.target && latest(state, state.asked[i]) === false) return state.asked[i];
     if (targetMissed(P, state)) return P.target;
     for (var k = 1; k < P.chain.length; k++) if (latest(state, P.chain[k]) !== true) return P.chain[k];
+    for (var j = 1; j < P.chain.length; j++) if (everMissed(state, P.chain[j])) return P.chain[j];
     return P.target;
   }
   function result(P, state) {

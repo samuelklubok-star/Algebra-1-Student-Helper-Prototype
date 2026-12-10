@@ -1021,7 +1021,7 @@
           // show where, without saying anything (section 1a): the look-again marker, the part marked under the line,
           // and the words for a screen reader
           var span = state.lookSpan, part = span && span.level !== 'line' ? lookPartText(line.raw, span) : null;
-          mark.appendChild(h('span', { class: 'sr-only', text: part ? t('sr-look-part', { n: i + 1, part: part }) : t('sr-look', { n: i + 1 }) }));
+          mark.appendChild(h('span', { class: 'sr-only', text: part ? t('sr-look-part', { n: i + 1, part: lookPartWords(part) }) : t('sr-look', { n: i + 1 }) }));
           note = t('note-look'); noteSaid = true;
           if (!state.stale && span) row.appendChild(lookLine(line.raw, span));
         } else {
@@ -1065,6 +1065,17 @@
     return { text: span.text, start: span.start, end: span.end };
   }
   function lookPartText(raw, span) { var R = lookRange(raw, span); return R.text.slice(R.start, R.end); }
+  // a lone sign or relation sign as a mark's part is said in words ("the minus sign", "the less than sign"), so a
+  // screen reader and the nudge never say "at -." (Simplify review K14, C8)
+  function lookPartWords(part) {
+    var p = String(part == null ? '' : part).replace(/^\s+|\s+$/g, '');
+    if (p === '-' || p === '\u2212') return t('look-part-minus');
+    if (p === '+') return t('look-part-plus');
+    if (!/^(?:[<>=\u00b1\u2264\u2265\u2260]|<=|>=|!=)$/.test(p)) return part;
+    var Sp = window.StepCheckSpeak, w = '';
+    try { w = Sp && Sp.say ? Sp.say(p, lang) || '' : ''; } catch (e) { w = ''; }
+    return w || part;
+  }
   // trim: spaces at the part's ends stay outside the mark (the typed-text map can widen "f(" to " f(")
   function lookLine(raw, span, trim) {
     var R = lookRange(raw, span), el = h('span', { class: 'look-line look-line--' + span.level, 'aria-hidden': 'true' });
@@ -1494,6 +1505,7 @@
   // refused by the leak guard against the open problem, or the item is "Solve" plus a line on the student's sheet
   // ("Solve 6x = 42" when line 1 of the open problem is 6x = 42), whose answer is the next step of their own work.
   function warmLeaks(it, open, Q) {
+    if (NX && NX.warmLeak) return NX.warmLeak(it, open, state.lines || [], leakOpts());   // the pure check (src/steps.js), tested in Node
     try {
       if (it.story) return false;
       var OP = S.analyzeProblem(open);
@@ -1519,7 +1531,7 @@
     if (j.verdict === 'right') return { pass: true };
     if (j.verdict === 'miss') return { pass: false, mid: D.pickMistake(r) };
     if (!r) return { pass: null, keep: t('diag-unreadable-any') };
-    if (r.firstUnreadable >= 0) return { pass: null, keep: engineText(r.lines[r.firstUnreadable]) || t('diag-unreadable-any') };
+    if (r.firstUnreadable >= 0) return { pass: null, keep: t('diag-unreadable-any') };   // the check-ups' own note (resolved K15, part 1)
     return { pass: null, keep: item.story ? t('diag-incomplete') : (engineText(r) || t('diag-incomplete')) };
   }
   // the catch-all slips (an arithmetic slip, a sign slip, a slip the engine can't name) have no kind of step of their
@@ -1661,7 +1673,8 @@
     var row = h('div', { class: 'coach-actions' });
     // the message, the hint after a miss, and the answer when it is shown ("Answer" tag)
     if (Wm.msg) {
-      q.appendChild(h('p', { class: 'warm-msg', role: 'status', 'data-fk': 'warm-msg', tabindex: '-1', text: t(Wm.msg.key) }));
+      // after a miss, a kept try's own note replaces "Not yet …", so the box never says both at once
+      if (!(Wm.retry && Wm.keep)) q.appendChild(h('p', { class: 'warm-msg', role: 'status', 'data-fk': 'warm-msg', tabindex: '-1', text: t(Wm.msg.key) }));
       if (Wm.help) q.appendChild(h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: t('hint-1') }), glMark(h('p', { class: 'hint-text' }, mathNodes(Wm.help, true)), glData(item.text))));
       if (Wm.shown) q.appendChild(h('p', { class: 'warm-shown' }, h('span', { class: 'hint-tag', text: t('warm-answer-tag') }), ' ', mathNodes(Wm.shown, true)));
     }
@@ -1973,7 +1986,7 @@
     var part = lookPartText(line.raw, span).replace(/^\s+|\s+$/g, '');
     if (!part || part.length > 24) return null;
     // a graph, data or graph-move problem: check the part against the problem, not "one term at a time" (4.4)
-    var text = fillMistake(t(hintShape(r.problem, line) ? 'kh-part' : 'catch-nudge-' + mid, { part: part }), r);
+    var text = fillMistake(t(hintShape(r.problem, line) ? 'kh-part' : 'catch-nudge-' + mid, { part: lookPartWords(part) }), r);
     try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
     return text;
   }
@@ -5838,7 +5851,7 @@
       var r = S.check(p.text, [text]);
       if (!r.ok || r.state === 'unreadable') { G.typed = text; G.note = 'diag-unreadable'; renderDiag(true); return; }
       // a step on the way, or a "solve for x" answer typed as the expression alone (no "x ="), gets one more try
-      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { text: noStepsNote(p.text) } : finishNote(r); G.again = true; renderDiag(true); return; }
+      if ((r.state === 'incomplete' || r.state === 'no-steps') && !G.again) { G.typed = text; G.note = r.state === 'no-steps' ? { text: noStepsNote(p.text) } : 'diag-incomplete'; G.again = true; renderDiag(true); return; }
       knows = r.state === 'complete';
     }
     G.again = false;
@@ -6008,7 +6021,7 @@
     // an answer the checker can't read, or a step on the way, gets one more try (as in the full check-up)
     if (!r.ok || r.state === 'unreadable') { Gq.typed = text; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     // (the expression alone for a "solve for x" question, with no "x =", is state no-steps: "write it like x = 5")
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = text; Gq.note = r.state === 'no-steps' ? { text: noStepsNote(s.text) } : finishNote(r); Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = text; Gq.note = r.state === 'no-steps' ? { text: noStepsNote(s.text) } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     qcAct({ type: 'answer', right: r.state === 'complete' });
   }
   // one button with an icon (hidden from screen readers) and its words
@@ -6264,6 +6277,8 @@
   // a right step that is not the end, on a check-up or unlock question: the engine's own sentence about what is left
   // ("x is by itself. Now simplify the number on the other side."; Simplify review K15); a check with no sentence keeps
   // the general note
+  // the unlock check's note on a first unfinished answer: the engine's own finish sentence (Simplify review K15, part 2);
+  // the two check-ups keep their own note, since the check-up never shows a verdict (owner decision 7)
   function finishNote(r) {
     var e = r && r.messageKey ? engineText(r) : '';
     return e ? { text: e } : 'diag-incomplete';

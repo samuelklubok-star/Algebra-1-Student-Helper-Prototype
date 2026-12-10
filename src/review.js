@@ -257,10 +257,18 @@
     return interleave(chosen.concat(later));
   }
   // the typed final answer, as the check-up reads one: the engine's call
+  // the one judge the warm-up uses too (src/steps.js judgeAnswer, Simplify review K15): finished = true, flagged = false
   function judge(question, typed) {
     var text = String(typed == null ? '' : typed).replace(/^\s+|\s+$/g, ''), r = null;
     if (!text) return { ok: null, reason: 'empty' };
-    try { r = S.check(question.check, [text]); } catch (e) { r = null; }
+    if (ST && ST.judgeAnswer) {
+      var j = ST.judgeAnswer(question.check, text);
+      if (j.verdict === 'right') return { ok: true, reason: null };
+      if (j.verdict === 'miss') return { ok: false, reason: null };
+      r = j.r;
+    } else {
+      try { r = S.check(question.check, [text]); } catch (e) { r = null; }
+    }
     if (!r || !r.ok || r.state === 'unreadable' || r.firstUnreadable >= 0) return { ok: null, reason: 'unreadable' };
     if (r.state === 'complete') return { ok: true, reason: null };
     if (r.firstWrong >= 0) return { ok: false, reason: null };

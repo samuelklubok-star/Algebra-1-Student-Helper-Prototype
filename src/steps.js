@@ -1607,7 +1607,31 @@
     return { verdict: 'keep', r: r };
   }
 
-  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample,
+  // A warm-up item whose shown answer would give the open problem away (Simplify review K06, rules guard R3): its answer
+  // refused by the leak guard against the open problem, or the item is "Solve" plus a line on the student's sheet
+  // ("Solve 6x = 42" when line 1 of the open problem is 6x = 42), whose answer is the next step of their own work.
+  // item: { text, check, answer, story }; open: the open problem's text; lines: the sheet's lines; leakOpts: as the
+  // page passes to S.leakCheck (a story's hidden target). A story item is never refused (its answer is its equation).
+  function warmLeak(item, open, lines, leakOpts) {
+    try {
+      if (!item || item.story) return false;
+      var OP = S.analyzeProblem(open);
+      if (OP && OP.ok) {
+        var ans = item.answer || null;
+        if (!ans) { var wp = S.check(item.check || item.text, []).problem; ans = wp && wp.answerText; }
+        if (ans && S.leakCheck(ans, OP, leakOpts)) return true;
+      }
+      var Q = readProblem(item.check || item.text);
+      return (lines || []).some(function (ln) {
+        var tx = String(ln || '').replace(/^\s+|\s+$/g, '');
+        if (!tx || !/[=<>\u2264\u2265]/.test(tx)) return false;
+        var L = readProblem('Solve ' + tx);
+        return !!(L && L.ok && Q && Q.ok && sameProblem(L, Q));
+      });
+    } catch (e) { return false; }
+  }
+
+  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
     readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep, judgeAnswer: judgeAnswer };
 }));

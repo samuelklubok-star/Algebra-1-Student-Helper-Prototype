@@ -366,7 +366,7 @@
       nudge: 'In {n}, the number is multiplied or divided with x. Did you undo it with the opposite operation?' },
     { id: 'divided-other-order', label: 'Divided in the other order', skill: 'found-one-step-equation', errorType: 'computational',
       question: 'Which number did you divide by in {n}?',
-      nudge: 'To get x by itself, divide by the number next to x. That number goes on the bottom.' },
+      nudge: 'To get the letter by itself, divide by the number next to it. That number goes on the bottom.' },
     { id: 'sign-slip', label: 'Lost or changed a negative sign', skill: 'found-integer-add-sub', errorType: 'computational',
       question: 'Which signs changed between {p} and {n}? Was each change allowed?',
       nudge: 'Compare the signs in {n} with {p}, one term at a time.' },

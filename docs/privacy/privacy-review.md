@@ -399,6 +399,15 @@ records it as one more help kind (`example`, `next-4`) in the same visit-only pr
 memory); the teacher card and tutor view count that solve as "with help". Nothing new is stored or sent, and the class
 totals have no new field.
 
+## The checker's fixes from the Simplify review (December 2026)
+
+The engine's fixes for the Simplify review (the story line the grey text asks for, more common slips named, side lines,
+comma chains, swapped sides and the "look again" mark, and the side paths judging like the engine: the warm-up, the
+unlock check, the check-ups and the Quick review) store and send nothing new. Mistake ids stay catalog ids (the one new
+mistake, `divided-other-order`, is a catalog id), which `server/classes.js` checks before it counts a message, and the
+class totals have no new field. The warm-up's note on an unfinished answer and the unlock check's record live in the
+page's memory for the visit, as before.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
