@@ -617,7 +617,7 @@
   }
   // Skill ids for the typed problem, from its shape; [] when not sure. Only the teacher view and the click record use them.
   function typedSkills() { return D.skillsFor ? D.skillsFor(problemText(), S, { prereqs: window.StepCheckSkillPrereqs || null }) : []; }
-  function checkOpts() { if (state.topic === 'regents') return rgCheckOpts(); return wordProblem() ? { word: true } : undefined; }   // a Regents question says itself whether its first line is the student's own equation
+  function checkOpts() { if (state.topic === 'regents') return rgCheckOpts(); var wp = wordProblem(); return wp ? (wp.modelGiven ? { word: true, modelGiven: true } : { word: true }) : undefined; }   // a Regents question says itself whether its first line is the student's own equation
   function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
   // An AI hint is also checked for the answer said with another letter ("x = 2" on a problem in n): anyLetter.
   function aiLeakOpts() { var w = wordProblem(); return w ? { model: w.target, anyLetter: true } : { anyLetter: true }; }

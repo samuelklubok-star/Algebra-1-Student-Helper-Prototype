@@ -4724,7 +4724,9 @@
     else if (firstUnreadable >= 0) state = 'unreadable';
     else if (lastOkIndex < 0) state = nonEmpty.length ? 'no-steps' : 'empty';
     else if (lastZeroCheck) { state = 'incomplete'; msg = withMsg({}, 'fin-keep-going'); }
-    else if (word && modelIndex >= 0 && answerOnly(P, lines[modelIndex], lines[modelIndex].labelText || lineTexts[modelIndex])) {
+    // opts.modelGiven: the story prints its own equation (a data flag on the problem, Simplify review K02 part 6), so the
+    // student need not write it first
+    else if (word && modelIndex >= 0 && !(opts && opts.modelGiven) && answerOnly(P, lines[modelIndex], lines[modelIndex].labelText || lineTexts[modelIndex])) {
       state = 'need-equation';
       msg = withMsg({}, 'need-equation', { v: P.variable });
     } else if (zpLine && zp) {
@@ -8496,7 +8498,7 @@
         R.message = null; R.messageKey = null; R.messageParams = null;
         if (verdicts[lastIdx] === 'within') {
           R.firstWrong = -1; R.lastOkIndex = lastIdx;
-          if (word && R.modelIndex === stop && T.kind === 'statement') { R.state = 'need-equation'; withMsg(R, 'need-equation', { v: T.variable }); }
+          if (word && R.modelIndex === stop && T.kind === 'statement' && !(opts && opts.modelGiven)) { R.state = 'need-equation'; withMsg(R, 'need-equation', { v: T.variable }); }
           else R.state = 'complete';
         } else { R.firstWrong = lastIdx; R.lastOkIndex = prev; R.state = 'wrong'; }
         return R;

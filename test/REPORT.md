@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-12-10.
 
 ```
-Step cases: 1654
-  First wrong step found in the right place: 1654/1654 (100%)
-  Finished / unfinished state correct: 1654/1654 (100%)
+Step cases: 1656
+  First wrong step found in the right place: 1656/1656 (100%)
+  Finished / unfinished state correct: 1656/1656 (100%)
   Mistake type detected (where specified): 541/541 (100%)
-  Cases fully passing: 1654/1654 (100%)
+  Cases fully passing: 1656/1656 (100%)
 Answer-leak guard: 592/592; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -104,6 +104,8 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V1-K14-23b | v1 | K14: x = −4 from x − 7 = −3 marks the signed −4, never the kept x or a lone sign | line 1 | line 1 (wrong) | move-term-sign, sign | pass |
 | V1-K14-23c | v1 | K14 guard: x = −3 from −2x = −6 keeps today's sign mark (November 5b-7) | line 1 | line 1 (wrong) | sign | pass |
 | V1-K14-24 | v1 | K14: S02, 4x − 4 − 2x + 3 = 0 marks the + 3 (−6 is a size the line before had), not the right 4 | line 1 | line 1 (wrong) |  | pass |
+| V1-K02-19 | v1 | K02 A3: with modelGiven the quadratic formula lines alone finish the story | none | none (complete) |  | pass |
+| V1-K02-20 | v1 | K02 A3 guard: without the flag the same lines still ask for the equation first | none | none (need-equation) |  | pass |
 | RS1 | linear | 6 taken off the right side only (2x: the divide-one-term line has the same solution) | line 1 | line 1 (wrong) | one-side-only, divide-one-term | pass |
 | RS2 | linear | 6 taken off the right side only (3x control) | line 1 | line 1 (wrong) | one-side-only | pass |
 | RS3 | linear | multiplied by 4 to clear x/4 but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |
