@@ -1,0 +1,98 @@
+{
+  "move-term-sign (ax+b=c -> ax=c+b)": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "upside-down division (ax=c -> x=a/c)": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "upside-down after a step (ax+b=c; ax=d; x=a/d)": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "distribute first term only": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "distribute a negative, sign kept": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "combine unlike (ax + b -> (a+b)x)": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "inequality not flipped": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "divide one term only": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "move x term without its sign (ax+b=cx+d -> (a+c)x+b=d)": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "integer: same sign subtract as opposite (-a - b -> b-a)": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "integer: dropped negative (a - b, b>a -> b-a)": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "answer only, sign of moved term (ax+b=c -> x=(c+b)/a)": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "product rule: multiplied exponents": {
+    "named": 34,
+    "wrongName": 0
+  },
+  "product rule with coefficients, multiplied exponents": {
+    "named": 38,
+    "wrongName": 0
+  },
+  "power of a power: added exponents": {
+    "named": 37,
+    "wrongName": 0
+  },
+  "coefficient not raised: (ax^m)^n -> ax^mn": {
+    "named": 0,
+    "wrongName": 0
+  },
+  "zero exponent as 0": {
+    "named": 0,
+    "wrongName": 0
+  },
+  "fraction coefficient: multiplied by it (p/q x = c -> x = c*p/q)": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "fraction coefficient: divided by the top only": {
+    "named": 28,
+    "wrongName": 0
+  },
+  "x/a = b -> x = b/a": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "x - a = b -> x = b - a": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "order of operations: add before multiply": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "evaluate: coefficient squared with the base": {
+    "named": 40,
+    "wrongName": 0
+  },
+  "negative squared without parentheses": {
+    "named": 40,
+    "wrongName": 0
+  }
+}
