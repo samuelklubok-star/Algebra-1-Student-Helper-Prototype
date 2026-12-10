@@ -22,7 +22,7 @@ a stricter leak guard, new words in both languages, clearer screens) the page wa
 (Part way through those fixes it was 2,751.5 KB raw and 905.2 KB gzipped.) The friendly look (a new design system on
 every student screen: the tokens, three web fonts by link, line icons and small drawings in code, the restyled
 components, and the fixes from its review before the pull request) brought it to 2,888.9 KB raw (2958284 bytes) and
-941.3 KB gzipped (963902 bytes). The December 2026 feel review's proposals up to 4.7 brought it to 2,992.2 KB raw (3064049 bytes) and 968.6 KB gzipped (991830 bytes). The Simplify review's version 1 prototype (branch `proto/v1`: the core switch with `dist/full.html`, the teacher's links and card, the hint and engine fixes) brings it to 3,205.8 KB raw (3282730 bytes) and 1,025.1 KB gzipped (1049711 bytes): the target of 1,800 KB is not met by 1,406 KB. The recorded size
+941.3 KB gzipped (963902 bytes). The December 2026 feel review's proposals up to 4.7 brought it to 2,992.2 KB raw (3064049 bytes) and 968.6 KB gzipped (991830 bytes). The Simplify review's version 1 prototype (branch `proto/v1`: the core switch with `dist/full.html`, the teacher's links and card, the hint and engine fixes) brings it to 3,210.5 KB raw (3287502 bytes) and 1,026.5 KB gzipped (1051087 bytes): the target of 1,800 KB is not met by 1,411 KB. The recorded size
 (`test/size-budget.json`) is that one; the table of pieces below is for that page. The waits were not measured again.
 
 "After" is the page as it stands at the end of Part 4, with Regents practice (Part 3), the screen-reader step and
@@ -81,14 +81,14 @@ itself, about what it adds to the download; "unpacked" is a data piece's size as
 
 | Piece | Kind | In the file (KB) | Gzipped alone (KB) | Unpacked (KB) | Share of the file |
 |---|---|---:|---:|---:|---:|
-| app.js | code | 679.6 | 177.9 |  | 21.2% |
+| app.js | code | 683.4 | 179.0 |  | 21.3% |
 | engine.js | code | 674.7 | 182.0 |  | 21.0% |
-| strings.js | code | 294.0 | 81.7 |  | 9.2% |
+| strings.js | code | 294.2 | 81.7 |  | 9.2% |
 | style.css | styles | 164.0 | 32.7 |  | 5.1% |
 | StepCheckProblemPool (packed) | data | 137.4 | 103.5 | 610.9 | 4.3% |
 | visuals.js | code | 129.8 | 35.1 |  | 4.0% |
 | tree-explorer.js | code | 108.4 | 28.5 |  | 3.4% |
-| steps.js | code | 88.4 | 22.8 |  | 2.8% |
+| steps.js | code | 89.1 | 23.0 |  | 2.8% |
 | explore.js | code | 78.7 | 21.1 |  | 2.5% |
 | problems.js | code | 73.7 | 18.2 |  | 2.3% |
 | StepCheckRegentsItems (packed) | data | 70.2 | 52.9 | 445.4 | 2.2% |
@@ -136,11 +136,11 @@ itself, about what it adds to the download; "unpacked" is a data piece's size as
 | styles (other) | styles | 0.0 | 0.0 |  | 0.0% |
 | start (one line) | code | 0.0 | 0.0 |  | 0.0% |
 
-- code: 2590.1 KB in the file in 36 pieces (80.8%), 705.2 KB gzipped piece by piece
+- code: 2594.8 KB in the file in 36 pieces (80.8%), 706.5 KB gzipped piece by piece
 - data: 380.8 KB in the file in 13 pieces (11.9%), 287.1 KB gzipped piece by piece
 - styles: 218.2 KB in the file in 4 pieces (6.8%), 45.3 KB gzipped piece by piece
 - html: 16.4 KB in the file in 1 piece (0.5%), 4.4 KB gzipped piece by piece
-- total: 3205.8 KB raw (3282730 bytes), 1025.1 KB gzipped as one file (1049711 bytes)
+- total: 3210.5 KB raw (3287502 bytes), 1026.5 KB gzipped as one file (1051087 bytes)
 - not counted in a piece: 349 bytes
 
 Before this step the same four kinds were: code 2,758.3 KB, data 1,721.7 KB, styles 139.9 KB, HTML 13.7 KB.
@@ -182,7 +182,7 @@ node scripts/load-time.js            # five cold loads each way on the slow prof
 node scripts/load-time.js --page path/to/an/older/standalone.html   # the same for an older build
 ```
 
-`test/size.js` fails when the page grows more than 50 KB past the recorded size (3,205.8 KB now). It prints the target
+`test/size.js` fails when the page grows more than 50 KB past the recorded size (3,210.5 KB now). It prints the target
 line ("target 1,800 KB: not met by N KB") and never fails on it. It also fails when this file or the README's line
 on page size no longer quotes the recorded sizes, so a re-recorded size cannot leave these numbers behind: after
 `node test/size.js --record`, put the new sizes in the table at the top, paste the output of
