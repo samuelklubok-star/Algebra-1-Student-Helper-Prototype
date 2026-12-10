@@ -10664,7 +10664,7 @@
   // a line that can't be read: what a line of this mode looks like, with letters in place of numbers (never an answer)
   MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a grid, or a number for a number line.';
   MESSAGES['err-graph-line-line'] = 'Write a point as (x, y), the line’s equation, or “through (a, b) and (c, d)”.';
-  MESSAGES['err-graph-line-numline'] = 'Say what goes at the boundary and which way to shade, like “open circle at a, shaded left” or “closed dot at a, shaded right”.';
+  MESSAGES['err-graph-line-numline'] = 'Say what goes at the boundary and which way to shade. For example, “open circle at a, shaded left” or “closed dot at a, shaded right”.';
   MESSAGES['err-graph-line-ineq'] = 'Describe each boundary, like “dashed line y = mx + b, shaded above” or “solid line …, shaded below”.';
   MESSAGES['err-graph-line-cross'] = 'Write a point as (x, y), or the x-value as x = and a number.';
   MESSAGES['err-graph-line-curve'] = 'Write points as (x, y), or a labeled point like “vertex (h, k)”.';

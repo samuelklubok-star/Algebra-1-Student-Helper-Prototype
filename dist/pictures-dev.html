@@ -12885,7 +12885,7 @@ html { scrollbar-gutter: stable; }
   // a line that can't be read: what a line of this mode looks like, with letters in place of numbers (never an answer)
   MESSAGES['err-graph-line-plot'] = 'Write each point as (x, y), like a point on a grid, or a number for a number line.';
   MESSAGES['err-graph-line-line'] = 'Write a point as (x, y), the line’s equation, or “through (a, b) and (c, d)”.';
-  MESSAGES['err-graph-line-numline'] = 'Say what goes at the boundary and which way to shade, like “open circle at a, shaded left” or “closed dot at a, shaded right”.';
+  MESSAGES['err-graph-line-numline'] = 'Say what goes at the boundary and which way to shade. For example, “open circle at a, shaded left” or “closed dot at a, shaded right”.';
   MESSAGES['err-graph-line-ineq'] = 'Describe each boundary, like “dashed line y = mx + b, shaded above” or “solid line …, shaded below”.';
   MESSAGES['err-graph-line-cross'] = 'Write a point as (x, y), or the x-value as x = and a number.';
   MESSAGES['err-graph-line-curve'] = 'Write points as (x, y), or a labeled point like “vertex (h, k)”.';
@@ -15862,7 +15862,7 @@ html { scrollbar-gutter: stable; }
     'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3', 'hint-4': 'Hint 4', 'hint-5': 'Solution',
     'ex-intro': 'Here’s a similar problem, worked correctly:',
     'src-ai': 'From the AI coach, checked for answer giveaways', 'src-ai-example': 'From the AI coach, checked for answer giveaways and verified step by step', 'src-builtin': 'Built-in hint',
-    'coach': 'Coach', 'thinking-example': 'Writing a similar example and checking every step…', 'thinking-question': 'Writing a question for you…',
+    'coach': 'Coach', 'thinking-example': 'Making a new example and checking each step…', 'thinking-question': 'Writing a question for you…',
     // the ladder's levels 4 (a guided step: the move, never the line) and 5 (the bank problem's own worked solution)
     'guide-step': 'Guide me through this step', 'show-solution': 'Show the full solution',
     'guided': 'Use this move on {from}: {move}. {desc}',
@@ -17379,7 +17379,7 @@ html { scrollbar-gutter: stable; }
     'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Solución',
     'ex-intro': 'Aquí tienes un problema parecido, resuelto bien:',
     'src-ai': 'Del tutor de IA, revisada para que no dé la respuesta', 'src-ai-example': 'Del tutor de IA, revisado para que no dé la respuesta y comprobado paso a paso', 'src-builtin': 'Pista incluida',
-    'coach': 'Tutor', 'thinking-example': 'Escribiendo un ejemplo parecido y revisando cada paso…', 'thinking-question': 'Escribiendo una pregunta para ti…',
+    'coach': 'Tutor', 'thinking-example': 'Haciendo un ejemplo nuevo y revisando cada paso…', 'thinking-question': 'Escribiendo una pregunta para ti…',
     'guide-step': 'Guíame en este paso', 'show-solution': 'Mostrar la solución completa',
     'guided': 'Usa este movimiento en {from}: {move}. {desc}',
     'guided-none': 'Empieza desde {from} y haz un cambio pequeño que mantenga los dos lados iguales.',
@@ -18408,12 +18408,12 @@ html { scrollbar-gutter: stable; }
       'combine-unlike': ['Combinó términos que no son semejantes', '¿Los términos que juntaste en {n} son del mismo tipo? ¿Cuáles son términos semejantes?', 'En {n}, solo se combinan términos con la misma parte de variable (como 3x y 2x).'],
       'inequality-flip': ['No volteó la desigualdad al multiplicar o dividir por un negativo', '¿Qué pasa con el símbolo de desigualdad cuando multiplicas o divides los dos lados por un número negativo?', 'Elige un número que funcione en {p} y mira si también funciona en {n}. Luego mira el símbolo.'],
       'inequality-endpoint': ['Cambió si el número del borde está incluido (< o ≤)', '¿El número del borde es una solución? ¿Qué símbolo lo muestra?', 'Compara los símbolos de desigualdad en {p} y {n}. ¿Algún paso cambió si el borde está incluido?'],
-      'square-binomial': ['Elevó al cuadrado una suma término por término', '¿Qué significa (a + b)² si lo escribes como una multiplicación?', 'En {n}, escribe el cuadrado como dos copias del grupo multiplicadas, y multiplica cada término por cada término.'],
+      'square-binomial': ['Elevó al cuadrado una suma término por término', '¿Qué significa (a + b)² si lo escribes como una multiplicación?', 'En {n}, escribe el cuadrado como el grupo por sí mismo. Luego multiplica cada término por cada término.'],
       'factoring': ['Los factores no dan la expresión original al multiplicarlos', 'Si vuelves a multiplicar tus factores, ¿te da la expresión de {p}?', 'Revisa {n} multiplicando los factores. Mira bien el término del medio y su signo.'],
       'called-prime': ['Dijo que no se puede factorizar, pero sí se puede', '¿Todos los términos tienen un factor común? ¿Se parece a un patrón que conoces, como (x + a)(x + b) o una diferencia de dos cuadrados?', 'En {n}, dijiste que no se puede factorizar. Busca primero un factor común y luego intenta los patrones de factorización que conoces.'],
       'zero-product': ['Resolvió los factores con el signo volteado', 'Si (x − a) = 0, ¿qué valor de x hace que ese factor sea cero?', 'En {n}, iguala cada factor a 0 y resuelve cada ecuación pequeña por separado.'],
       'lost-solution': ['Perdió una solución', '¿Podría funcionar otro valor de x? ¿Qué pasa cuando divides entre algo que tiene x, o sacas raíz cuadrada?', 'Revisa {n}: una raíz cuadrada tiene una respuesta positiva y una negativa, y dividir entre x puede perder x = 0.'],
-      'extra-solution': ['Agregó un valor que no funciona', '¿Cada valor que encontraste hace verdadero el problema original?', 'Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.'],
+      'extra-solution': ['Agregó un valor que no funciona', 'Pon cada valor que encontraste otra vez en el problema. ¿Lo hace verdadero?', 'Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.'],
       'setup-reversed-order': ['Escribió una resta en el orden contrario', 'Cuando restas A de B, ¿con cuál empiezas? Revisa el orden en {n}.', '“Resta A de B” significa B − A. En {n}, pon primero la expresión que va después de “de”.'],
       'like-terms-exponent': ['Cambió el exponente al sumar términos semejantes', 'En {n} hay una potencia más alta que en {p}. Al sumar x y x, ¿se obtiene x por x, o dos copias de x?', 'En {n}, cuenta las fichas de x. Al sumar términos semejantes cambia el número de adelante, no la potencia.'],
       'exponent-rules': ['Error con las reglas de los exponentes', 'Si escribes cada x, como x · x · x, ¿cuántas x te quedan?', 'En {n}, escribe todas las x. Al multiplicar, cuéntalas todas; al dividir, tacha las que se cancelan.'],
@@ -18578,7 +18578,7 @@ html { scrollbar-gutter: stable; }
       'problem-graph-config': 'Esta página no puede revisar problemas de gráficas.',
       'err-graph-line-plot': 'Escribe cada punto como (x, y), como un punto en la cuadrícula, o un número para una recta numérica.',
       'err-graph-line-line': 'Escribe un punto como (x, y), la ecuación de la recta, o «pasa por (a, b) y (c, d)».',
-      'err-graph-line-numline': 'Di qué va en el borde y hacia dónde sombrear, como «círculo abierto en a, sombreado a la izquierda» o «punto cerrado en a, sombreado a la derecha».',
+      'err-graph-line-numline': 'Di qué va en el borde y hacia dónde sombrear. Por ejemplo, «círculo abierto en a, sombreado a la izquierda» o «punto cerrado en a, sombreado a la derecha».',
       'err-graph-line-ineq': 'Describe cada borde, como «línea discontinua y = mx + b, sombreado arriba» o «línea continua …, sombreado abajo».',
       'err-graph-line-cross': 'Escribe un punto como (x, y), o el valor de x como x = y un número.',
       'err-graph-line-curve': 'Escribe puntos como (x, y), o un punto con nombre como «vértice (h, k)».',
