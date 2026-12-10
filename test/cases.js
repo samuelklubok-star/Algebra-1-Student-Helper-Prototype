@@ -1761,6 +1761,23 @@ module.exports = {
     { id: 'K3F2', group: 'review', note: 'K03: a power of 0 after dividing, no try-value fact', problem: 'Simplify (8x^4) ÷ (4x^4)', lines: ['2x'], expect: { firstWrong: 0, state: 'wrong', noFacts: ['substitution'] } },
     { id: 'K3F3', group: 'review', note: 'K03: a fraction shape whose value is one number, no try-value fact', problem: 'Simplify (2x + 2)/(x + 1)', lines: ['2x'], expect: { firstWrong: 0, state: 'wrong', noFacts: ['substitution'] } },
     { id: 'K3F4', group: 'review', note: 'K03: a group that cancels its letter, no try-value fact', problem: 'Simplify 3(x + 2) - 3x', lines: ['3x + 2 - 3x'], expect: { firstWrong: 0, state: 'wrong', noFacts: ['substitution'] } },
+    // K04 (Simplify review, proof track): c·x^0 and a·x^1 are not finished (fin-power); unreadable lines name the real
+    // reason (two-letter words, two steps on one line, 3x4 as times, a lone ÷5). Only message keys change.
+    { id: 'K4P1', group: 'review', note: 'K04: 2x^0 is not finished; its own message', problem: 'Simplify (6x^2) ÷ (3x^2)', lines: ['2x^0'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-power' } },
+    { id: 'K4P2', group: 'review', note: 'K04: 2x^1 is not finished; its own message', problem: 'Simplify 3x - x', lines: ['2x^1'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-power' } },
+    { id: 'K4P3', group: 'review', note: 'K04: x^5x^0 is not finished', problem: 'Simplify x^5 * x^0', lines: ['x^5x^0'], expect: { firstWrong: -1, state: 'incomplete', messageKey: 'fin-power' } },
+    { id: 'K4P4', group: 'review', note: 'K04 guard: 2 and 2x are finished', problem: 'Simplify (6x^2) ÷ (3x^2)', lines: ['2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'K4P5', group: 'review', note: 'K04 guard: 2x is finished', problem: 'Simplify 3x - x', lines: ['2x'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'K4W1', group: 'review', note: 'K04: "x is 7" is words', problem: 'Solve 5x + 35 = 70', lines: ['x is 7'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-word' } },
+    { id: 'K4W2', group: 'review', note: 'K04: "x es 7" is words', problem: 'Solve 5x + 35 = 70', lines: ['x es 7'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-word' } },
+    { id: 'K4W3', group: 'review', note: 'K04: "x = 7 ok" is words', problem: 'Solve 5x + 35 = 70', lines: ['x = 7 ok'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-word' } },
+    { id: 'K4W4', group: 'review', note: 'K04: "2x = 8 of" is words', problem: 'Solve 2x = 8', lines: ['2x = 8 of'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-word' } },
+    { id: 'K4C1', group: 'review', note: 'K04: two steps joined by "so" on one line', problem: 'Solve 5x + 8 = 43', lines: ['5x+8=43 so 5x=35'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-one-line' } },
+    { id: 'K4C2', group: 'review', note: 'K04: two steps joined by a space on one line', problem: 'Solve 2x + 6 = 14', lines: ['2x+6=14 2x=8'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-one-line' } },
+    { id: 'K4T1', group: 'review', note: 'K04: 3x4 on a problem with no power is 3 times 4', problem: 'Solve 3x + 4 = 16', lines: ['3x4'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-times' } },
+    { id: 'K4T2', group: 'review', note: 'K04 guard: 3x4 on a problem with a power keeps "did you mean x^4"', problem: 'Simplify (3x^2)(x^2)', lines: ['3x4'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-symbol-power' } },
+    { id: 'K4S1', group: 'review', note: 'K04: a lone ÷5 needs both sides', problem: 'Solve 5x + 8 = 43', lines: ['5x = 35', '÷5'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-one-side' } },
+    { id: 'K4S2', group: 'review', note: 'K04 guard: two letters that are no word keep err-symbol', problem: 'Solve x = 6', lines: ['x = 6ab'], expect: { firstWrong: -1, state: 'unreadable', lineMessageKey: 'err-symbol' } },
   ],
 
   // StepCheck.terms(): the terms a line is split into, as written (the pictures are drawn from this).

@@ -1264,6 +1264,7 @@
     }
     var r = S.check(text, linesToCheck(), checkOpts());
     var key = problemKey();
+    if (!opts.auto && !opts.byModel) underFlagNote(r, key);   // K04: lines written under a flagged line that stayed the same
     // feel review 4.3: a Check that closes "What's next?" gives the coach's newest hint its place back (no panel is left
     // open: "What's next?" opening closed the example panel)
     if (!opts.auto && !opts.byModel) { nextIdleArm(); if (state.next && !state.example) helpUnfold(); nextClose(); }
@@ -2564,7 +2565,7 @@
     LOOK.seen[sig] = true;
     var A = state.attempt && state.attempt.key === problemKey() ? state.attempt : null, sh = solveHelp(A);
     var kind = sh.clean ? (celeLooked(A) ? 'example' : 'alone') : sh.given ? 'given' : 'help', line = r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1;
-    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now(), move: celeMove(r, sh, A) };
+    if (celeOn()) LOOK.cele = { result: r, kind: kind, line: line, at: Date.now(), move: celeMove(r, sh, A), answerOnly: kind === 'alone' && celeAnswerOnly(r, sh, A) };
     if (!celebrateSkills(done)) sndPlay('solve');
   }
   // a clean solve after a warm-up showed one of its answers: the kind line says "with a look at an example", so the
@@ -2573,6 +2574,23 @@
   // "What's next?" level 4 no longer set it: an example they show on the problem is help (the owner's decision,
   // December 2026 feel review, item 3), so the solve after one is "with help". Kept on the problem's attempt (memory
   // only); never sent, never read by src/progress.js.
+  // K04: a clean solve with one line of the student's own (not a copy of the problem, a line done for them or a line of
+  // the sample) on a bank problem whose worked solution has 3 or more lines, not a graph or data problem: the praise says
+  // "the right answer" and asks for the steps next time. Words only: the kind stays 'alone' everywhere else.
+  function celeAnswerOnly(r, sh, A) {
+    if (!r || !r.problem || r.problem.kind === 'graph' || r.problem.kind === 'data') return false;
+    var p = bankTopic() ? practice(state.problemId) : null;
+    if (!p || !p.solution || p.solution.length < 3) return false;
+    var given = !!(sh && sh.help && sh.help.some(function (x) { return x.kind === 'partial'; }));
+    var body = String(S.normalize(r.problem.body || r.problem.raw || '')).replace(/\s+/g, '');
+    var own = r.lines.filter(function (L, i) {
+      var raw = String(L.raw || ''), n = String(S.normalize(raw)).replace(/\s+/g, '');
+      if (!n || (given && i === 0) || n === body) return false;
+      if (A && A.sample && p.sample && p.sample.some(function (y) { return sameRaw(raw, y); })) return false;
+      return true;
+    });
+    return own.length === 1;
+  }
   function celeNoteExample() { var A = state.attempt; if (A && A.key === problemKey()) A.lookedExample = true; }
   function celeLooked(A) { return !!(A && A.lookedExample); }
   // one thing the student's own lines did (feel review 3.3; src/steps.js doneStep), or null: only for finished work,
@@ -2629,8 +2647,8 @@
     var soft = C.kind !== 'alone' && C.kind !== 'example', spark = !foundScene(r), mw = celeMoveWords(C.move);   // "See what you found" takes the sparkle's place
     var p = h('p', { class: 'cele cele--' + (soft ? 'soft' : 'solve'), 'data-cele': C.kind },
       spark ? h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null) : null,
-      mw ? h('span', { class: 'cele__text' }, h('span', { class: 'cele__words', text: t('cele-' + C.kind) }), ' ', h('span', { class: 'cele__move', text: mw }))
-        : h('span', { class: 'cele__words', text: t('cele-' + C.kind) }));
+      mw && !C.answerOnly ? h('span', { class: 'cele__text' }, h('span', { class: 'cele__words', text: t('cele-' + C.kind) }), ' ', h('span', { class: 'cele__move', text: mw }))
+        : h('span', { class: 'cele__words', text: C.answerOnly ? t('cele-answer-only') : t('cele-' + C.kind) }));
     var dt = celeMoving(C.at, celeCfg().solveMs || 0);
     if (dt != null) celeTime(p, dt);
     var col = v.querySelector('.verdict > div');
@@ -3025,6 +3043,26 @@
   // engine's reason (section 1c); with a slip the engine can't name, the reason and "fix that line" alone; before
   // tries.name (the student asked for a hint on a line that is only marked) it says what it said before section 1
   // the coach's message over the box: its sentence (not its title) can have math words to tap
+  // K04: the heading of finished work whose answer is "no solution" or "all real numbers", chosen from engine data only
+  // (the problem's answer text and the last line that checks out): a last line with no letter is quoted as written
+  // ("12 = 3 is never true, so there is no solution."); a last line in words says the answer plainly. null otherwise.
+  function specialDone(r) {
+    if (!r || !r.ok || !r.problem || r.problem.kind !== 'statement') return null;
+    var a = r.problem.answerText;
+    if (a !== 'no solution' && a !== 'all real numbers') return null;
+    var last = r.lastOkIndex >= 0 ? r.lines[r.lastOkIndex] : null;
+    if (!last) return null;
+    var raw = String(last.raw || '').trim(), none = a === 'no solution';
+    if (raw && !/[a-z]/i.test(S.normalize(raw))) return t(none ? 'done-none-line' : 'done-all-line', { line: raw });
+    return t(none ? 'done-none-words' : 'done-all-words');
+  }
+  // K04: the same flagged line checked again, unchanged, with lines under it added or changed since that check
+  function belowSig(r, k) { return r.lines.slice(k + 1).map(function (l) { return String(l.raw || '').replace(/\s+/g, ''); }).filter(function (x) { return x; }).join('|'); }
+  function underFlagNote(r, key) {
+    var LF = state.lastFlag, k = r && r.ok ? r.firstWrong : -1;
+    state.underFlag = !!(LF && k >= 0 && LF.key === key && LF.k === k && sameRaw(LF.raw, r.lines[k].raw) && LF.below !== belowSig(r, k));
+    state.lastFlag = k >= 0 ? { key: key, k: k, raw: r.lines[k].raw, below: belowSig(r, k) } : null;
+  }
   function wrongVerdict(r) {
     var v = wrongVerdictPlain(r);
     glMark(v.querySelector('p'), glMainData());
@@ -3032,6 +3070,9 @@
   }
   function wrongVerdictPlain(r) {
     var k = r.firstWrong, line = r.lines[k], L = state.look, why = whyText(r, k);
+    // K04: lines written under a flagged line that did not change: the body says to change that line itself (in place of
+    // the reason said again, so the block stays at two sentences)
+    if (state.underFlag && state.result === r && line.reason !== 'interpret') return verdict('wrong', L && L.key === problemKey() && L.lineIndex === k && lookNamed(L) ? t('look-t', { n: k + 1 }) : t('wrong-t', { n: k + 1 }), t('look-under', { n: k + 1 }));
     if (L && L.key === problemKey() && L.lineIndex === k && lookNamed(L)) {
       // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
       var mid = L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other';
@@ -3261,7 +3302,8 @@
           // every number except a few excluded values (x ≠ 2)
           r.problem.set && r.problem.set.allBut ? t('done-all-except') :
           t('done-solve', { v: v });
-        var okBox = verdict('ok', t('done-t'), msg);
+        var spec = specialDone(r);   // K04: a special case gets its own heading (never "checks out" over 12 = 3)
+        var okBox = verdict('ok', spec || t('done-t'), spec ? '' : msg);
         celeLine(okBox, r);   // the one kind line of a solve, read with the verdict (celebrations)
         body.appendChild(okBox);
         var waits = clWaits(r) || inWaits(r);   // a reason or a meaning still to write comes first: "Next problem" waits under it

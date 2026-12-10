@@ -121,6 +121,9 @@
     return null;
   }
   function exprPlan(P, norm, T) {
+    // K04: the letter to the power 0 or 1 (2x^0, 3x^1): an exponent rule writes it more simply
+    var p01 = P.numeric ? null : /[a-z]\s*\^\s*\(?\s*[01](?![\d.])\s*\)?/.exec(norm);
+    if (p01) return { move: 'exponent-rule', focus: span(p01.index, p01.index + p01[0].length) };
     if (P.numeric || (T && T.ok && !T.variables.length)) return numericPlan(norm, T, P.raw);
     // products of groups, powers of groups: multiply them out (desc: the words that fit it at hint 4, review 2-16)
     if (!T || !T.ok) return { move: 'distribute', focus: whole(norm), desc: /\)\s*\^\s*2(?![\d.])/.test(norm) ? 'power-group' : /\)\s*\*?\s*\(/.test(norm) ? 'groups' : null };
@@ -134,6 +137,7 @@
     }
     // a product of letters or a power of one term: an exponent rule; a number part still to work out: simplify it
     if (sd.terms.some(function (u) { return (u.notes || []).some(function (n) { return n === 'letter-times-letter' || n === 'power-of-product'; }); })) return { move: 'exponent-rule', focus: whole(norm) };
+
     for (var i = 0; i < sd.terms.length; i++) {
       var u = sd.terms[i];
       if ((u.notes || []).some(function (n) { return n === 'number-power' || n === 'number-times-number'; })) return { move: 'simplify-number', focus: span(u.start, u.end) };

@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-12-10.
 
 ```
-Step cases: 1578
-  First wrong step found in the right place: 1578/1578 (100%)
-  Finished / unfinished state correct: 1578/1578 (100%)
+Step cases: 1593
+  First wrong step found in the right place: 1593/1593 (100%)
+  Finished / unfinished state correct: 1593/1593 (100%)
   Mistake type detected (where specified): 522/522 (100%)
-  Cases fully passing: 1578/1578 (100%)
+  Cases fully passing: 1593/1593 (100%)
 Answer-leak guard: 603/603; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1602,6 +1602,21 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | K3F2 | review | K03: a power of 0 after dividing, no try-value fact | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
 | K3F3 | review | K03: a fraction shape whose value is one number, no try-value fact | line 1 | line 1 (wrong) |  | pass |
 | K3F4 | review | K03: a group that cancels its letter, no try-value fact | line 1 | line 1 (wrong) | distribute-partial | pass |
+| K4P1 | review | K04: 2x^0 is not finished; its own message | none | none (incomplete) |  | pass |
+| K4P2 | review | K04: 2x^1 is not finished; its own message | none | none (incomplete) |  | pass |
+| K4P3 | review | K04: x^5x^0 is not finished | none | none (incomplete) |  | pass |
+| K4P4 | review | K04 guard: 2 and 2x are finished | none | none (complete) |  | pass |
+| K4P5 | review | K04 guard: 2x is finished | none | none (complete) |  | pass |
+| K4W1 | review | K04: "x is 7" is words | none | unreadable line 1 (unreadable) |  | pass |
+| K4W2 | review | K04: "x es 7" is words | none | unreadable line 1 (unreadable) |  | pass |
+| K4W3 | review | K04: "x = 7 ok" is words | none | unreadable line 1 (unreadable) |  | pass |
+| K4W4 | review | K04: "2x = 8 of" is words | none | unreadable line 1 (unreadable) |  | pass |
+| K4C1 | review | K04: two steps joined by "so" on one line | none | unreadable line 1 (unreadable) |  | pass |
+| K4C2 | review | K04: two steps joined by a space on one line | none | unreadable line 1 (unreadable) |  | pass |
+| K4T1 | review | K04: 3x4 on a problem with no power is 3 times 4 | none | unreadable line 1 (unreadable) |  | pass |
+| K4T2 | review | K04 guard: 3x4 on a problem with a power keeps "did you mean x^4" | none | unreadable line 1 (unreadable) |  | pass |
+| K4S1 | review | K04: a lone ÷5 needs both sides | none | unreadable line 2 (unreadable) |  | pass |
+| K4S2 | review | K04 guard: two letters that are no word keep err-symbol | none | unreadable line 1 (unreadable) |  | pass |
 
 ## Answer-leak guard
 

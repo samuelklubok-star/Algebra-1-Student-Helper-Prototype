@@ -336,6 +336,11 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .row.is-wrong .row-note { grid-column: 3; grid-row: 1; margin: 0 0 0 var(--space-2); white-space: nowrap; }
 }
 .sheet.is-stale .row { background: none; box-shadow: none; }
+/* K04: on a narrow sheet, after a Check, the rows under a flagged line say "Not checked yet" in words under the line (the
+   margin's words are still what a screen reader hears; these are aria-hidden), never on a sheet edited since */
+@container sheet (max-width: 29.99rem) {
+  .sheet:not(.is-stale) .row.is-unchecked .row-status--unchecked { display: inline-flex; grid-column: 2 / 5; grid-row: auto; justify-self: start; margin: 0 var(--space-3) var(--space-2); }
+}
 /* section 1: the look-again mark (the line as typed, the part that went wrong under a wavy line) */
 .look-line { grid-column: 2 / 5; padding: 0 var(--space-3) var(--space-2); font-size: 1.05rem; font-variant-numeric: tabular-nums slashed-zero; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .look-mark { background: var(--mark-soft); color: var(--ink); border-radius: 3px; padding: 0 .12em; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .22em; text-decoration-skip-ink: none; }

@@ -913,6 +913,14 @@ let shapeLeaks = 0;
   ok(zeroChecked >= 16, `K03: the zero-letter words checked on the special-answer bank problems (${zeroChecked})`);
 }
 
+// K04 (Simplify review, proof track): a letter to the power 0 or 1 left in the work plans an exponent rule
+{
+  [['Simplify (6x^2) ÷ (3x^2)', '2x^0'], ['Simplify 3x - x', '2x^1'], ['Simplify x^5 * x^0', 'x^5x^0'], ['Simplify (4x^3)(x^0)', '4x^3 * x^0']].forEach(([prob, line]) => {
+    const p = ST.plan(S.analyzeProblem(prob), line, {});
+    ok(p && p.ok && p.move === 'exponent-rule', `K04: ${line} on "${prob}" plans exponent-rule: ${p && (p.move || p.reason)}`);
+  });
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL steps: ' + f));
 console.log(`What's next?: ${plans} plans over ${D.problems.length} problems (${finished} finished), ${examples} examples finished by the engine, ${leakChecks} words through the leak guard in English and Spanish, moves: ${Object.keys(byMove).map((k) => k + ' ' + byMove[k]).join(', ')}; sameProblem: ${samePairs} hand pairs, ${sameBankCompared} bank pairs compared (${sameBank} the same problem), ${templateSummary}; 4.4: ${graphParts} of ${graphPlans} graph problems mark one part, ${shapeLeaks} shape hints through the leak guard; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;
