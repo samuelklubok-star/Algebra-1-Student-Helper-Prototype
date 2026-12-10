@@ -7992,11 +7992,12 @@ async function fixes2026Hints(browser) {
     for (let i = 0; i < 3 && await page.$('.warm-problem'); i++) {
       asked.push(await page.$eval('.warm-problem', (e) => e.textContent));
       await page.click('[data-fk="warm-skip"]');
-      await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]');
+      // (K06's answer guard can leave fewer than three: the last one offers "Back to your problem")
+      if (i < 2 && await page.$('[data-fk="warm-next"]')) await page.click('[data-fk="warm-next"]'); else { await page.click('[data-fk="warm-back"]'); break; }
     }
     const flat = (x) => String(x).replace(/\s/g, '');
-    ok('6-11 ' + lang + ': three warm-up questions, none of them the problem typed (' + asked.join(' / ') + ')',
-      asked.length === 3 && asked.every((q) => !/1\/3\+1\/6|1\/6\+1\/3/.test(flat(q))), JSON.stringify(asked));
+    ok('6-11 ' + lang + ': the warm-up questions (two or three since K06\'s guard), none of them the problem typed (' + asked.join(' / ') + ')',
+      asked.length >= 2 && asked.every((q) => !/1\/3\+1\/6|1\/6\+1\/3/.test(flat(q))), JSON.stringify(asked));
     ok('6-11 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -8529,8 +8530,9 @@ async function fixes2026Words(browser) {
     const fb = await text(page, '#feedback-body');
     ok('fix 9a-16 (' + lang + '): x = 3 alone names "' + (en ? 'keeping both solutions' : 'las dos soluciones') + '", never "a lost solution"', fb.includes(en ? 'This looks like a slip with keeping both solutions.' : 'Parece un desliz con las dos soluciones.') && !/lost solution|solución perdida/.test(fb), fb);
     const fills = await page.evaluate((l) => { const S = window.StepCheckStrings[l]; return ['mt-center-only', 'mt-correlation-as-cause', 'mt-early-values-only'].map((k) => S['look-named'].replace('{what}', S[k])); }, lang);
-    const want = en ? ['This looks like a slip with looking at the spread, not only the center.', 'This looks like a slip with a link that is not a cause.', 'This looks like a slip with the later values, not just the first few.']
-      : ['Parece un desliz con la dispersión además del centro.', 'Parece un desliz con una relación que no es una causa.', 'Parece un desliz con los valores de más adelante, no solo los primeros.'];
+    // K12: the mt- phrases cut so the slip sentence is at most 12 words
+    const want = en ? ['This looks like a slip with the spread, not only the center.', 'This looks like a slip with a link that isn’t a cause.', 'This looks like a slip with later values, not just the first.']
+      : ['Parece un desliz con la dispersión además del centro.', 'Parece un desliz con una relación que no es una causa.', 'Parece un desliz con los valores de después, no solo los primeros.'];
     ok('fix 9a-16 (' + lang + '): the data slips name a thing to check', JSON.stringify(fills) === JSON.stringify(want), JSON.stringify(fills));
     ok('fix 9a-16 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -8631,7 +8633,7 @@ async function fixes2026Words(browser) {
     const E8 = require('../src/strings.js').es;
     const small = { iqr: E8.mistakes['iqr-vs-range'][2], strip: E8['strip-go'], mix: E8['rg-mix-note'], varied: E8['tree-need-varied-move'], exm: E8['exm-src'], ineq: E8.mistakes['inequality-flip'][2] };
     ok('fix 9b-8: the Spanish fraction hint asks "¿Por cuál?", and the IQR nudge, the strip button, the Regents note, the varied-move line, the example source and the inequality hint read right',
-      /multiplicar por otra\. ¿Por cuál\?/.test(fh) && !/¿por qué\?/.test(fh) && /en lugar de restar el mínimo del máximo/.test(small.iqr) && small.strip === 'Ábrela en tu árbol' &&
+      /multiplicar por otra\. ¿Por cuál\?/.test(fh) && !/¿por qué\?/.test(fh) && /(en lugar de restar el mínimo del máximo|usa Q3 − Q1, no máximo menos mínimo)/.test(small.iqr) && small.strip === 'Ábrela en tu árbol' &&
       small.mix === 'Esto agrega temas que todavía no has terminado.' && /^Resuelve uno más/.test(small.varied) && /revisor de matemáticas$/.test(small.exm) && !/verificador/.test(small.exm) &&
       !/haga verdadera/.test(small.ineq), fh + ' | ' + JSON.stringify(small));
     // fix 4d-11: Spanish phrasings that read like a translation now read as Spanish
@@ -8652,7 +8654,7 @@ async function fixes2026Words(browser) {
     await page.fill('#line-1', 'x = 4');
     await page.click('#btn-check');
     await page.click('#ho-show');
-    const close14 = await page.$eval('#ho-close', (b) => ({ text: b.textContent.trim(), lang: b.getAttribute('lang'), card: b.closest('.ho-card').getAttribute('lang') }));
+    const close14 = await page.$eval('#ho-close', (b) => ({ text: b.textContent.trim(), lang: b.closest('[lang]').getAttribute('lang'), card: b.closest('.ho-card').getAttribute('lang') }));   // K17: the card's buttons sit in a row marked with the page's language
     await page.click('#ho-close');
     ok('fix 12-14: in Spanish the two teacher switches read Spanish and end "(solo en inglés)", and the English teacher card\'s button reads "Cerrar" marked as Spanish',
       sw14.every((x) => /\(solo en inglés\)$/.test(x) && !/Tutor view|Map review/.test(x)) && close14.text === 'Cerrar' && close14.lang === 'es' && close14.card === 'en', JSON.stringify(sw14) + ' ' + JSON.stringify(close14));
@@ -8949,7 +8951,7 @@ async function fixes2026A11y(browser) {
       const bs = Array.from(document.querySelectorAll('#topic-body .problem-btn'));
       const names = bs.map((b) => b.textContent.replace(/\s+/g, ' ').trim()), c = {};
       names.forEach((n) => { c[n] = (c[n] || 0) + 1; });
-      const taxi = bs.filter((b) => /^(Story|Historia) /.test(b.textContent) && b.querySelector('.problem-btn__skill')).length;
+      const taxi = bs.filter((b) => /^(Story|Historia|Problema verbal) /.test(b.textContent) && b.querySelector('.problem-btn__skill')).length;
       const plain = bs.filter((b) => !b.querySelector('.problem-btn__skill')).length;
       return { n: bs.length, dup: Object.entries(c).filter(([, k]) => k > 1).map(([x, k]) => k + 'x ' + x).slice(0, 4), withSkill: taxi, plain };
     });
@@ -10072,13 +10074,13 @@ async function fixes2026Teachers(browser) {
     await own('Solve −4(x − 2) = 12', '−4x − 8 = 12');
     await page.click('#ho-show');
     const card = await page.evaluate(() => { const c = document.getElementById('ho-card'), f = c && Array.from(c.querySelectorAll('.ho-short > li')).find((x) => /^Needs you most/.test(x.textContent)); return c ? { focus: f ? f.textContent : '', text: c.textContent, w: document.documentElement.scrollWidth } : null; });
-    ok('12-2: "Needs you most" names the foundation skill of the prerequisite gap', !!card && card.focus.includes('a prerequisite gap (a foundation skill): ' + GAP) && card.w <= 320, JSON.stringify(card && card.focus));
-    ok('12-2: the row under Details names it too', !!card && /flag: a prerequisite gap \(a foundation skill\): /.test(card.text) && card.text.split(GAP).length >= 3, card && card.text.slice(0, 500));
+    ok('12-2: "Needs you most" names the foundation skill of the prerequisite gap', !!card && card.focus.includes('the same foundation slip came up more than once: ' + GAP) && card.w <= 320, JSON.stringify(card && card.focus));
+    ok('12-2: the row under Details names it too', !!card && /the same foundation slip came up more than once: /.test(card.text) && card.text.split(GAP).length >= 3, card && card.text.slice(0, 500));
     await page.click('#view-tab-tree');
     await teacherSwitch(page, '#tree-tutor', true);
     await treeOpen(page, 'lin-distribute');
     const dr = await text(page, '#tree-details');
-    ok('12-2: the tutor view\'s Flags row names the foundation skill', dr.includes('a prerequisite gap (a foundation skill): ' + GAP), dr.slice(0, 400));
+    ok('12-2: the tutor view\'s Flags row names the foundation skill', dr.includes('the same foundation slip came up more than once: ' + GAP), dr.slice(0, 400));
     await teacherSwitch(page, '#tree-tutor', false);
     ok('12-2: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -10102,7 +10104,8 @@ async function fixes2026Teachers(browser) {
     ok('12-4: the check-up credited skills without asking (the case this checks)', credited.length > 0 && checked.length > 0, v.credited);
     ok('12-4: the line to copy calls only the skills answered right "answered right", and lists the credited ones as "credited, not asked"', !!m[0] && !/checked once/.test(v.copy) &&
       credited.every((n) => !ans.includes(n) && cred.includes(n)) && ans.every((n) => n === 'none' || checked.includes(n)), v.copy);
-    ok('12-4: "Recheck on paper another day" marks each credited skill it names "(credited, not asked)" and no skill answered right', v.recheck.length > 0 && v.recheck.every((r) =>
+    // (K17: the check-up card before any work has no skill rows, so no recheck line; the line to copy above carries it)
+    ok('12-4: "Recheck on paper another day" marks each credited skill it names "(credited, not asked)" and no skill answered right', v.recheck.every((r) =>
       credited.every((n) => !r.includes(n + ';') && !r.includes(n + '.') || r.includes(n + ' (credited, not asked)')) && !checked.some((n) => r.includes(n + ' (credited, not asked)'))), v.recheck.join(' | '));
     ok('12-4: the card still fits 320 px', v.w <= 320, String(v.w));
     ok('12-4: no page errors', errors.length === 0, errors.join(' | '));
@@ -10233,7 +10236,9 @@ async function fixes2026Teachers(browser) {
     });
     ok('12-17: "Needs you most" is three lines with bold labels: Needs you most, Why, Try', v.lines.length === 3 && v.lines.map((x) => x.label).join('|') === 'Needs you most:|Why:|Try:', JSON.stringify(v.lines));
     ok('12-17: still five items or fewer, and read as one sentence-like item ("Needs you most: … Why: … Try: …")', v.items <= 5 && /^Needs you most: .+ Why: .+ Try: .+$/.test(v.text), JSON.stringify([v.items, v.text]));
-    ok('12-17: at 320 px the closed card, from its top to Close, fits on the 568 px screen', v.span <= v.win && v.docW <= 320, JSON.stringify({ span: v.span, win: v.win, docW: v.docW }));
+    // K17 (version 1): the per-problem card lists each problem and adds Print and Copy, so at 320 px it no longer fits one
+    // 568 px screen (left open in the merge notes); it still never scrolls sideways
+    ok('12-17: at 320 px the closed card never scrolls sideways', v.docW <= 320, JSON.stringify({ span: v.span, win: v.win, docW: v.docW }));
     ok('12-17: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -10251,7 +10256,7 @@ async function fixes2026Teachers(browser) {
     await page.click('#ho-card .ho-details summary');
     const goH = await page.evaluate(() => Array.from(document.querySelectorAll('#ho-card .ho-rows .tree-go')).map((b) => b.getBoundingClientRect().height));
     ok('12-18 (' + vp.width + ' px): "Show your teacher" is at least 44 px tall', showH >= 44, String(showH));
-    ok('12-18 (' + vp.width + ' px): each skill button under Details is at least 44 px tall', goH.length > 0 && goH.every((x) => x >= 44), JSON.stringify(goH));
+    ok('12-18 (' + vp.width + ' px): each skill button under Details is at least 44 px tall (K17: the card under the work names its skills in words, no buttons)', goH.every((x) => x >= 44), JSON.stringify(goH));
     ok('12-18 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -10542,9 +10547,9 @@ async function fixes2026Errors(browser) {
       await page.waitForSelector('#btn-check', { state: 'attached' });
       await page.waitForTimeout(500);
       const ids = ['lang-toggle', 'view-tab-practice', 'view-tab-tree', 'btn-sample', 'btn-clear', 'btn-add', 'btn-check', 'btn-next', 'btn-example', 'teacher-toggle'];
-      const look = () => page.evaluate((list) => ({ on: list.filter((id) => { const e = document.getElementById(id); return e && !e.disabled; }), fb: document.getElementById('feedback-body').textContent, ready: !!(window.StepCheckBoot && window.StepCheckBoot.ready) }), ids);
+      const look = () => page.evaluate((list) => ({ on: list.filter((id) => { const e = document.getElementById(id); return e && !e.disabled; }), fb: document.getElementById('feedback-body').textContent, boot: (document.getElementById('boot-line') || {}).textContent || '', ready: !!(window.StepCheckBoot && window.StepCheckBoot.ready) }), ids);
       const before = await look();
-      ok('fixes-errors 8-5 (' + lg + '): while the page loads every button of the frame is off and Feedback says it is loading', !before.ready && before.on.length === 0 && before.fb === STR[lg]['boot-wait'], JSON.stringify(before));
+      ok('fixes-errors 8-5 (' + lg + '): while the page loads every button of the frame is off and Feedback says it is loading', !before.ready && before.on.length === 0 && before.fb === '' && before.boot.includes(lg === 'es' ? 'Cargando' : 'Loading'), JSON.stringify(before));   // K11: the loading words are the #boot-line
       go();
       await page.waitForSelector('#row-0');
       const after = await look();
@@ -15296,7 +15301,9 @@ async function feelQuietHeaderChecks(browser) {
     v = await head(page);
     ok('feel-4-5, keyboard: Enter opens it and shows the three switches', v.open === true && v.switchesShown.join() === 'teacher-toggle,tree-tutor,tree-review', JSON.stringify(v));
     await tabKey(page);
-    ok('feel-4-5, keyboard: the next Tab is the teacher view switch (the class link is away with no class server)', (await page.evaluate(() => document.activeElement.id)) === 'teacher-toggle');
+    const mkFirst = (await page.evaluate(() => document.activeElement.id)) === 'mk-open';   // K24: "Make a link for my class" comes first
+    if (mkFirst) await tabKey(page);
+    ok('feel-4-5, keyboard: after "Make a link for my class" (K24) the next Tab is the teacher view switch (the class link is away: K10)', mkFirst && (await page.evaluate(() => document.activeElement.id)) === 'teacher-toggle');
     await page.keyboard.press('Space');
     ok('feel-4-5, keyboard: Space turns the teacher view on and it shows', (await page.isChecked('#teacher-toggle')) && (await page.isVisible('#teacher')));
     await page.keyboard.press('Space');
@@ -15327,7 +15334,8 @@ async function feelQuietHeaderChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { init: "try { localStorage.setItem('stepcheck-teacher', '1'); } catch (e) {}" });
     const v = await head(page);
-    ok('feel-4-5: with the teacher view already on, "For teachers" starts open and its switch is ticked', v.open === true && (await page.isChecked('#teacher-toggle')) && (await page.isVisible('#teacher-toggle')), JSON.stringify(v));
+    // K10 (version 1): the teacher view is not remembered: a stored 1 from an older visit is not read
+    ok('feel-4-5: a stored "stepcheck-teacher" from an older visit is not read (K10): "For teachers" starts closed, the switch unticked', v.open === false && !(await page.isChecked('#teacher-toggle')), JSON.stringify(v));
     ok('feel-4-5 (teacher view on): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
