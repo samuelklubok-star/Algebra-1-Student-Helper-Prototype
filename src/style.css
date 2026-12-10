@@ -1790,3 +1790,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .dp-dot { forced-color-adjust: none; border: 1px solid CanvasText; }
   .dp-group:disabled .dp-opt__face { color: GrayText; border-color: GrayText; }
 }
+/* K11 (Simplify review, after review): the AI coach's "on" pill on the eyebrow's line when the tools' row has no room
+   for it (src/app.js pillPlace), so the header keeps its height when the coach comes on. The eyebrow is decorative and
+   is hidden then; the pill is a little smaller so it fits the eyebrow's line. */
+.masthead.pill-on-eyebrow .eyebrow { visibility: hidden; }
+.masthead.pill-on-eyebrow #ai-pill { position: absolute; left: 0; min-height: 0; padding: 0 var(--space-2); line-height: 1.4; }

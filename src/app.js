@@ -5399,6 +5399,31 @@
     // "A quiet header": with the coach off the pill is away and "How it works" says so in one sentence
     pill.hidden = !AI.usable();
     if ($('how-ai')) $('how-ai').hidden = AI.usable();
+    pillPlace();
+  }
+  // K11 (after review): the "on" pill never adds a row to the header. When it would wrap the tools onto a new row (a
+  // narrow screen with Español and Display beside it), it sits on the eyebrow's line instead, in the eyebrow's place
+  // (the eyebrow is decorative and hidden then), so the title does not move when the coach comes on. Measured, so it
+  // follows the words of each language and any header layout; again on a resize.
+  var pillResizeOn = false;
+  function pillPlace() {
+    var pill = $('ai-pill'), mast = document.querySelector('.masthead'), eye = mast && mast.querySelector('.eyebrow');
+    if (!pill || !mast) return;
+    if (!pillResizeOn) { pillResizeOn = true; window.addEventListener('resize', function () { pillPlace(); }); }
+    mast.classList.remove('pill-on-eyebrow'); pill.style.top = '';
+    if (pill.hidden || !eye || !eye.offsetHeight || !pill.offsetHeight) return;
+    // the header's top row without the pill, then with it: only a pill that makes it taller moves to the eyebrow's line
+    var top = eye.parentNode, ref = null, el;
+    pill.style.display = 'none';
+    var h0 = top.offsetHeight;
+    for (el = pill.parentNode && pill.parentNode.firstElementChild; el; el = el.nextElementSibling) if (el !== pill && el.offsetHeight) { ref = el; break; }
+    // the room on the eyebrow's line: up to the tools when they share that line, else the whole line
+    var mid = eye.offsetTop + eye.offsetHeight / 2, row = !!ref && mid > ref.offsetTop && mid < ref.offsetTop + ref.offsetHeight;
+    var room = row ? ref.offsetLeft - eye.offsetLeft - 8 : top.offsetWidth;
+    pill.style.display = '';
+    if (top.offsetHeight <= h0 || pill.offsetWidth > room) return;
+    mast.classList.add('pill-on-eyebrow');
+    pill.style.top = Math.round(eye.offsetTop + (eye.offsetHeight - pill.offsetHeight) / 2) + 'px';
   }
 
   // ---------------------------------------------------------------- Practice / Skill tree tabs, the skill tree (T1, T2, Part A)
