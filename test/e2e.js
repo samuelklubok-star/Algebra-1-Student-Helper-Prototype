@@ -18770,22 +18770,28 @@ let browser;
     ok('s2, next 4: a worked example of the move with other numbers, its steps, the move and the why; never the student’s line or answer', v.levels === 4 && v.example && v.example.includes('Move') && v.example.includes('Why') &&
       /Solve \d\(x \+ \d\) = \d+/.test(v.example) && !v.example.includes('2(x + 3)') && !/x = 4\b/.test(v.example) && !(await page.$('[data-fk="nx-more"]')), v.example);
     await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 's2-next-levels.png') });
-    // copy-down: Enter makes the next line a copy of the line above, marked until changed; an unchanged copy isn't checked
+    // K01: Enter gives an empty line; "Copy line n" under More copies the line, marked (in words too) until changed; an
+    // unchanged copy isn't checked; "+ Add a line" gives an empty line
     await page.fill('#line-0', '2x + 6 = 14');
     await page.press('#line-0', 'Enter');
     v = await nx();
-    ok('s2, copy: Enter starts the new line as a copy of the line above, marked as a copy, with its words for a screen reader', v.lines.join('|') === '2x + 6 = 14|2x + 6 = 14*' &&
-      (await page.$eval('#line-1', (i) => document.getElementById(i.getAttribute('aria-describedby').split(' ').pop()).textContent)) === 'Copied from the line above. Change the part you’re working on.', JSON.stringify(v.lines));
-    ok('s2, copy: focus is at the end of the copied line', await page.evaluate(() => document.activeElement.id === 'line-1' && document.activeElement.selectionStart === document.activeElement.value.length));
+    ok('s2, copy: Enter gives an empty line with the caret in it', v.lines.join('|') === '2x + 6 = 14|' && await page.evaluate(() => document.activeElement.id === 'line-1'), JSON.stringify(v.lines));
+    await page.evaluate(() => { document.getElementById('sheet-more').open = true; });
+    ok('s2, copy: "Copy line 1" is the first item under More', await page.evaluate(() => { const b = document.getElementById('btn-copy-line'); return !!b && !b.hidden && b.textContent === 'Copy line 1' && b.parentNode.firstElementChild === b; }));
+    await page.click('#btn-copy-line');
+    v = await nx();
+    ok('s2, copy: "Copy line 1" fills the empty line 2, marked as a copy, its words on screen and for a screen reader, the copy selected', v.lines.join('|') === '2x + 6 = 14|2x + 6 = 14*' &&
+      (await page.$eval('#line-1', (i) => document.getElementById(i.getAttribute('aria-describedby').split(' ').pop()).textContent)) === 'Copied from the line above. Change the part you’re working on.' &&
+      await page.evaluate(() => { const e = document.activeElement; const b = document.querySelector('#row-1 .copy-note'); return e.id === 'line-1' && e.selectionStart === 0 && e.selectionEnd === e.value.length && !!b && b.offsetParent !== null && !document.getElementById('sheet-more').open; }), JSON.stringify(v.lines));
     await page.click('#btn-check');
     v = await nx();
     ok('s2, copy: an unchanged copy isn’t a step: the check sees one line, unfinished, and no mark on the copy', !(await page.$('#row-1.is-wrong')) && !(await page.$('#row-1.is-ok')) && (await text(page, '#feedback-body')).includes('Every step is correct so far'), (await text(page, '#feedback-body')).slice(0, 200));
     await page.fill('#line-1', '2x = 8');
     v = await nx();
-    ok('s2, copy: once changed, the copy mark goes', v.lines.join('|') === '2x + 6 = 14|2x = 8', JSON.stringify(v.lines));
+    ok('s2, copy: once changed, the copy mark goes', v.lines.join('|') === '2x + 6 = 14|2x = 8' && !(await page.$('#row-1 .copy-note')), JSON.stringify(v.lines));
     await page.click('#btn-add');
     v = await nx();
-    ok('s2, copy: "+ Add a line" copies the last line too', v.lines.join('|') === '2x + 6 = 14|2x = 8|2x = 8*', JSON.stringify(v.lines));
+    ok('s2, copy: "+ Add a line" gives an empty line', v.lines.join('|') === '2x + 6 = 14|2x = 8|', JSON.stringify(v.lines));
     await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
     ok('s2, copy: finished', (await text(page, '#feedback-body')).includes('Every step checks out'));
