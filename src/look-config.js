@@ -53,13 +53,61 @@
     // four ways to practice that are not a kind of problem (My own problem, Find the mistake, Which move comes first?,
     // Like terms practice) sit in a second <details>, "Other ways to practice", open while one of them is the topic.
     // `fold: false` brings back the open panel with one row of pills. Nothing is stored: open or closed lasts the visit.
-    practice: { fold: true },
+    // wordShare (K21): a skill is "mostly stories" when more than this share of its problems are word problems; its word
+    // problems make the core picker's "Word problems" list. openSkill: the no-link opening skill (problem 1 by K08's order).
+    practice: { fold: true, wordShare: 0.5, openSkill: 'lin-two-step' },
     // The teacher view (it shows answers) is offered only with the teacher's link, ?teacher=1 in the page's address
     // (December 2026, the owner's decision). A page whose address can't carry it (a Claude Artifact inside claude.ai)
     // has a "Teacher word" box in the footer's "For teachers" box instead: typing this word (any capitals, spaces
     // around it ignored) shows the teacher view's switch for this visit, as the link does. It keeps students from
     // finding the answers by accident; it is not a password (it is in the page for anyone who reads its code). What is
     // typed is never stored or sent. word: '' takes the box away (then only the link works).
-    teachers: { word: 'lighthouse' }
+    teachers: { word: 'lighthouse' },
+    // Core mode (K16, the Simplify review's version 1): ONE switch for the student page. With `on: true` every feature
+    // id below is off unless `keep` lists it (and every id it `needs`); src/app.js reads featureOn(id) before a feature
+    // draws. build.js writes dist/full.html with `on: false` (the full app, for the owner's link). No address or hash key
+    // turns core off; only a teacher's set link may turn it on for a visit. Nothing is stored.
+    // The ids (what each hides; the owner decision it touches in brackets):
+    //   tree          the Skill tree tab, statuses, locks, the done rule shown, "What you just practiced"
+    //   game          XP, streak, rocket, quest, missions, boss banner, Regents-ready bar
+    //   session       Today's session (decision 6: its save button)
+    //   checkup       the quick check-up, region check (decisions 7, 12)
+    //   unlock        the unlock check for a locked skill
+    //   savecode      the save code (decision 6)
+    //   regents       Regents practice
+    //   find          Find the mistake
+    //   naming        "Which skills did you use?"
+    //   explain       "Explain one step in your own words" (decision 4)
+    //   whats-next    the What's next? button (decision 2); its levels 1, 3, 4 become the one door's no-slip rungs
+    //   see-example   the See an example button (decision 2); the door's rung 3 shows the example
+    //   sample-on-load the planted sample checked on load (decision 5); "See how the checker works" loads it on request
+    //   warmup        the warm-up after 3 tries
+    //   rungs-4-5     hint rungs 4 (guided step) and 5 (full solution)
+    //   found         "See what you found"
+    //   skill-moment  "You finished ...!" with the burst and the rocket part
+    //   balance-auto  the balance or contrast picture shown by itself in the coach box
+    //   idle-offers   the What's next? and Explore idle offers
+    //   sound         the soft sounds (the friendly look's default)
+    //   accents       the Display panel's accent colors (the friendly look)
+    //   ai            the AI coach: off until docs/coach-eval.md shows a pass (rule 3 unchanged)
+    //   other-ways    the "Other ways to practice" fold
+    //   topic-pills   the 8 topic pills (the full page's picker); core uses "Pick what to practice"
+    //   explore, path, which, review, full-checkup, photo   cut candidates (K28, K29): off while core is on
+    //   copy-line     "Copy line n" under the sheet's More (K01), kept on the core page
+    //   solve-kind    the kind words under a solve (on your own / with help / after line 1 / with a look at an example);
+    //                 off: the competence line (src/progress.js competence). Owner rule: Algebra 1 plan Part 2 item 5.
+    // Never switchable (no id): Check and the line marks, the leak guard and verifyExample, the hint door and rungs 1-3,
+    // the count picture cards, the class bar and its notice, the teacher-link gate (decision 1), the language, Read
+    // aloud, the math words, the teacher card, every label. An older key (visuals.found.on, celebrate.on, sound.on,
+    // sheet.copyLine) that says off turns its id off on every page.
+    // "See how the checker works" (K19): the demo problems, the first one that is not the open problem
+    demo: { ids: ['lin-1', 'lin-3'] },
+    core: {
+      on: true,
+      keep: ['copy-line', 'found'],
+      needs: { tree: ['explain'], game: ['tree'], session: ['tree'], checkup: ['tree'], 'full-checkup': ['checkup'],
+        unlock: ['tree'], savecode: ['tree'], review: ['tree', 'savecode'], regents: ['tree', 'game'], find: ['tree'],
+        naming: ['tree'], which: ['tree'], path: ['other-ways'], 'skill-moment': ['tree'], photo: ['ai'] }
+    }
   };
 }));

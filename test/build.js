@@ -317,7 +317,40 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   ok(stripped.every((r, i) => r.code.length < read('src/' + srcFiles[i]).length && !/^\s*\/\/ |^\s*\/\*/m.test(r.code.replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g, '""'))), 'strip: no line of the page\'s code starts with a comment any more');
   const savedKB = stripped.reduce((n, r) => n + r.saved, 0) / 1024;
 
+  // ------------------------------------------------------------------ K27: dist/full.html, the full page, is the student
+  // page with one line added in its look-config slot: core.on false there, true on the student pages, every other key the same
+  let fullNote = 'dist/full.html not built';
+  if (fs.existsSync(path.join(ROOT, 'dist/full.html'))) {
+    const sa = read('dist/standalone.html'), fu = read('dist/full.html'), saL = sa.split('\n'), fuL = fu.split('\n');
+    let at = 0;
+    while (at < saL.length && saL[at] === fuL[at]) at++;
+    ok(fuL.length === saL.length + 1 && fuL.slice(at + 1).join('\n') === saL.slice(at).join('\n'), 'K27: dist/full.html is dist/standalone.html with one line added', [fuL.length - saL.length, at]);
+    ok(fuL[at] === "(function (r) { if (r && r.StepCheckLookConfig && r.StepCheckLookConfig.core) r.StepCheckLookConfig.core.on = false; }(typeof self !== 'undefined' ? self : this));", 'K27: the added line turns core off and nothing else', fuL[at]);
+    const slotOf = (text) => {
+      const head = 'StepCheckBoot.add("look-config.js", (function () {\n', a = text.indexOf(head), ends = a < 0 ? [] : [text.indexOf('StepCheckBoot.add(', a + head.length), text.indexOf('</script>', a + head.length)].filter((x) => x >= 0), b = ends.length ? Math.min.apply(null, ends) : -1;
+      if (a < 0 || b < 0) return null;
+      const body = text.slice(a + head.length, b).replace(/\s+$/, '');
+      return /\n\}\)\);$/.test(body) ? body.slice(0, -5) : null;
+    };
+    const runSlot = (code) => { const box = { self: {} }; box.self.self = box.self; vm.runInNewContext('var self = this.self; (function () {\n' + code + '\n}).call(self);', box); return box.self.StepCheckLookConfig; };
+    const pagesCfg = [['dist/standalone.html', sa], ['dist/algebra-step-checker.html', read('dist/algebra-step-checker.html')], ['dist/full.html', fu]].map(([f, text]) => {
+      const code = slotOf(text);
+      ok(!!code, 'K27: ' + f + ' has its look-config slot');
+      let cfg = null;
+      try { cfg = code ? runSlot(code) : null; } catch (e) { ok(false, 'K27: ' + f + '\'s look-config slot runs in Node', e.message); }
+      return [f, cfg];
+    });
+    const [[, cS], [, cA], [, cF]] = pagesCfg;
+    ok(!!(cS && cS.core && cS.core.on === true), 'K27: core.on is true on dist/standalone.html');
+    ok(!!(cA && cA.core && cA.core.on === true), 'K27: core.on is true on dist/algebra-step-checker.html');
+    ok(!!(cF && cF.core && cF.core.on === false), 'K27: core.on is false on dist/full.html');
+    const rest = (c) => { const x = JSON.parse(JSON.stringify(c || {})); if (x.core) delete x.core.on; return x; };
+    ok(same(rest(cS), rest(cF)) && same(rest(cS), rest(cA)), 'K27: every other key of the look config is the same on the three pages');
+    fullNote = 'dist/full.html = standalone + 1 line at line ' + (at + 1);
+  }
+
   fails.forEach((f) => console.log('FAIL build: ' + f));
+  console.log('Full page (K27): ' + fullNote);
   console.log('Build: ' + values.length + ' data pieces, ' + srcFiles.length + ' code files (' + savedKB.toFixed(0) + ' KB of comments left out), ' + HARD.length + ' hard cases for the comment stripper, ' + mutants.length +
     ' changed characters tried on V8\'s check; ' + checks + ' checks: ' + (fails.length ? fails.length + ' failed' : 'all pass'));
   process.exitCode = fails.length ? 1 : 0;

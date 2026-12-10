@@ -18,6 +18,9 @@
     branches: ['number', 'expressions', 'linear-equations', 'systems', 'functions', 'linear-functions', 'exponential',
       'sequences', 'quadratics', 'statistics'],
 
+    // K08 / K21: a walk across skills (the Word problems list) never enters these skills; they open only when picked
+    next: { neverEnter: ['lin-special-cases', 'sys-number-of-solutions'] },
+
     // Progress for one visit (T2, src/progress.js). Change a rule here after testing, never in the code.
     progress: {
       // The done rule: `problems` different problems that use the skill, each solved with no help, plus one step
@@ -36,6 +39,8 @@
         help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
         // a hint 1 or picture card that opened by itself when a line was flagged: help only when true
         autoHelpCounts: false,
+        // K20: a help press that showed nothing (the kind note "No example yet"): not a press for the competence line
+        showedNothing: ['example-none', 'next-4-none'],
         // which skills a solved problem (and the step explained after it) counts for (the owner's decision, step K):
         // 'used': every skill it lists and the skills of the steps src/steps.js skillsUsed was sure of on the student's
         // own correct lines (the set "What you just practiced" lights; never a step it wasn't sure of); 'all': every

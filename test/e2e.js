@@ -96,6 +96,9 @@ const FULL_MODE = '(() => { const prev = Object.getOwnPropertyDescriptor(window,
 // click the pills and the problems directly, so they run with the fold switched off (practice.fold in
 // src/look-config.js): the older open panel with one row of pills. The fold's own checks (section feel-4-1) pass
 // { fold: true }, and E2E_FOLD=1 runs every check with the fold on.
+// K27: the student pages are built with core mode on (src/look-config.js core.on); the existing checks run on the full
+// page, so the five page openers add CORE_OFF (E2E_CORE=1 runs them on the core page instead). Test-only, chained like NO_FOLD.
+const CORE_OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.core) v.core.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 const NO_FOLD = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.practice) v.practice.fold = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 const NO_SPEECH = '(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) { /* as it is */ } })();';
 // The owner's "one way in" rule (docs/design-system.md, Buttons): a tab never shows two filled (primary) buttons in the
@@ -145,6 +148,7 @@ async function newPage(browser, opts) {
   if (opts.mock) await page.addInitScript(MOCK);
   if (!opts.speech) await page.addInitScript(NO_SPEECH);
   if (!opts.fold && !process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills directly
+  if (!process.env.E2E_CORE) await page.addInitScript(CORE_OFF);   // K27: the existing checks run on the full page
   if (opts.init) await page.addInitScript(opts.init);   // a script that runs before the page's own (a config override)
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N: the checks written for the full check-up run it (4h, 4o, the plan)
   if (opts.before) { await page.route('https://other.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p id="other">another page</p>' })); await page.goto('https://other.test/'); }   // a page before the app in the history
@@ -294,6 +298,7 @@ async function serverPage(browser, url, opts) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: opts.scale || 1 });
   const page = await ctx.newPage();
   if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
+  if (!process.env.E2E_CORE) await page.addInitScript(CORE_OFF);   // K27: the existing checks run on the full page
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -484,6 +489,7 @@ async function sizeChecks(browser) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
+    if (!process.env.E2E_CORE) await page.addInitScript(CORE_OFF);   // K27: the existing checks run on the full page
     page.setDefaultTimeout(15000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -14888,7 +14894,13 @@ async function feel41Checks(browser) {
 async function feel42Checks(browser) {
   const STR = require('../src/strings.js');
   const PDATA = require('../src/problems.js');
-  const lin1 = PDATA.problems.find((p) => p.id === 'lin-1'), lin2 = PDATA.problems.find((p) => p.id === 'lin-2');
+  // K08: "Next problem" walks lin-1's own skill in src/progress.js's order (no longer the Equations pill's list)
+  const lin1 = PDATA.problems.find((p) => p.id === 'lin-1'), lin2 = (() => {
+    const PGm = require('../src/progress.js'), MAPm = require('../data/skills.json'), by = {};
+    PDATA.problems.forEach((p) => { by[p.id] = p; });
+    const catm = PGm.catalog(MAPm.skills || MAPm, PDATA.problems, PDATA.typedSkillIds || []);
+    return by[PGm.nextInSkill(catm, lin1.skills[0], by, 'lin-1', {})];
+  })();
   const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
   const typeLines = async (page, lines) => { await moreClick(page, '#btn-clear'); for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
   const view = (page) => page.evaluate(() => {
@@ -16602,6 +16614,7 @@ let browser;
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
+    if (!process.env.E2E_CORE) await page.addInitScript(CORE_OFF);   // K27: the existing checks run on the full page
     page.setDefaultTimeout(15000);
     const errors = [];
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -18757,22 +18770,28 @@ let browser;
     ok('s2, next 4: a worked example of the move with other numbers, its steps, the move and the why; never the student’s line or answer', v.levels === 4 && v.example && v.example.includes('Move') && v.example.includes('Why') &&
       /Solve \d\(x \+ \d\) = \d+/.test(v.example) && !v.example.includes('2(x + 3)') && !/x = 4\b/.test(v.example) && !(await page.$('[data-fk="nx-more"]')), v.example);
     await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 's2-next-levels.png') });
-    // copy-down: Enter makes the next line a copy of the line above, marked until changed; an unchanged copy isn't checked
+    // K01: Enter gives an empty line; "Copy line n" under More copies the line, marked (in words too) until changed; an
+    // unchanged copy isn't checked; "+ Add a line" gives an empty line
     await page.fill('#line-0', '2x + 6 = 14');
     await page.press('#line-0', 'Enter');
     v = await nx();
-    ok('s2, copy: Enter starts the new line as a copy of the line above, marked as a copy, with its words for a screen reader', v.lines.join('|') === '2x + 6 = 14|2x + 6 = 14*' &&
-      (await page.$eval('#line-1', (i) => document.getElementById(i.getAttribute('aria-describedby').split(' ').pop()).textContent)) === 'Copied from the line above. Change the part you’re working on.', JSON.stringify(v.lines));
-    ok('s2, copy: focus is at the end of the copied line', await page.evaluate(() => document.activeElement.id === 'line-1' && document.activeElement.selectionStart === document.activeElement.value.length));
+    ok('s2, copy: Enter gives an empty line with the caret in it', v.lines.join('|') === '2x + 6 = 14|' && await page.evaluate(() => document.activeElement.id === 'line-1'), JSON.stringify(v.lines));
+    await page.evaluate(() => { document.getElementById('sheet-more').open = true; });
+    ok('s2, copy: "Copy line 1" is the first item under More', await page.evaluate(() => { const b = document.getElementById('btn-copy-line'); return !!b && !b.hidden && b.textContent === 'Copy line 1' && b.parentNode.firstElementChild === b; }));
+    await page.click('#btn-copy-line');
+    v = await nx();
+    ok('s2, copy: "Copy line 1" fills the empty line 2, marked as a copy, its words on screen and for a screen reader, the copy selected', v.lines.join('|') === '2x + 6 = 14|2x + 6 = 14*' &&
+      (await page.$eval('#line-1', (i) => document.getElementById(i.getAttribute('aria-describedby').split(' ').pop()).textContent)) === 'Copied from the line above. Change the part you’re working on.' &&
+      await page.evaluate(() => { const e = document.activeElement; const b = document.querySelector('#row-1 .copy-note'); return e.id === 'line-1' && e.selectionStart === 0 && e.selectionEnd === e.value.length && !!b && b.offsetParent !== null && !document.getElementById('sheet-more').open; }), JSON.stringify(v.lines));
     await page.click('#btn-check');
     v = await nx();
     ok('s2, copy: an unchanged copy isn’t a step: the check sees one line, unfinished, and no mark on the copy', !(await page.$('#row-1.is-wrong')) && !(await page.$('#row-1.is-ok')) && (await text(page, '#feedback-body')).includes('Every step is correct so far'), (await text(page, '#feedback-body')).slice(0, 200));
     await page.fill('#line-1', '2x = 8');
     v = await nx();
-    ok('s2, copy: once changed, the copy mark goes', v.lines.join('|') === '2x + 6 = 14|2x = 8', JSON.stringify(v.lines));
+    ok('s2, copy: once changed, the copy mark goes', v.lines.join('|') === '2x + 6 = 14|2x = 8' && !(await page.$('#row-1 .copy-note')), JSON.stringify(v.lines));
     await page.click('#btn-add');
     v = await nx();
-    ok('s2, copy: "+ Add a line" copies the last line too', v.lines.join('|') === '2x + 6 = 14|2x = 8|2x = 8*', JSON.stringify(v.lines));
+    ok('s2, copy: "+ Add a line" gives an empty line', v.lines.join('|') === '2x + 6 = 14|2x = 8|', JSON.stringify(v.lines));
     await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
     ok('s2, copy: finished', (await text(page, '#feedback-body')).includes('Every step checks out'));
@@ -19749,6 +19768,7 @@ let browser;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       const page = await ctx.newPage();
       if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
+      if (!process.env.E2E_CORE) await page.addInitScript(CORE_OFF);   // K27: the existing checks run on the full page
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.route('https://standalone.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: fs.readFileSync(path.join(ROOT, 'dist', 'standalone.html'), 'utf8') }));

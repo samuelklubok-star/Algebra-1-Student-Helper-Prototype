@@ -1779,3 +1779,34 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .dp-dot { forced-color-adjust: none; border: 1px solid CanvasText; }
   .dp-group:disabled .dp-opt__face { color: GrayText; border-color: GrayText; }
 }
+
+/* ---- core mode (the Simplify review's version 1: K18, K19, K21). html.is-core is set by src/app.js coreInit. */
+.is-core .eyebrow, .is-core .step-no { display: none; }
+.is-core #lines .row:only-child .row-del { display: none; }
+.core-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); }
+.core-skill-line { margin: 0; color: var(--ink-2); font-size: var(--step--1); }
+.core-picker__title { margin-top: var(--space-2); }
+.core-list { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.core-item { width: 100%; justify-content: flex-start; text-align: left; }
+.core-back { display: inline-flex; align-items: center; gap: var(--space-1); }
+.core-back__icon svg { width: 1.1rem; height: 1.1rem; }
+.core-now { color: var(--ink-2); font-weight: 400; }
+.core-foot-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; margin-bottom: var(--space-3); }
+.core-dp { position: relative; }
+.is-core .core-dp .dp { position: static; width: auto; margin-top: var(--space-2); }
+.door-count { align-self: center; }
+.door-after { margin: var(--space-2) 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.door-after:empty { display: none; }
+.door-end p { margin: 0; }
+.is-core #work .check-row { margin-top: var(--space-3); }
+/* the footer sits below the work's first window on a short core page (the calm budget: the work's 5 controls only) */
+.is-core .foot { margin-top: max(var(--space-6, 3rem), 22vh); }
+.core-demo-card { margin: var(--space-2) 0 var(--space-3); padding: var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet); }
+.core-demo__title { margin: 0 0 var(--space-2); font-size: var(--step-1); }
+.core-demo__lines { margin: var(--space-2) 0; }
+.core-demo__lines li.is-look { font-weight: 600; }
+.core-demo__mark, .core-demo__later { color: var(--ink-2); font-size: var(--step--1); }
+.core-demo__mark svg, .core-demo__ok svg { width: 1rem; height: 1rem; vertical-align: -0.15em; }
+.core-region { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.core-region__name { font-weight: 700; }
+.core-region__ex { font-weight: 400; color: var(--ink-2); font-size: var(--step--1); }
