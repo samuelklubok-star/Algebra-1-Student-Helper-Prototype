@@ -2532,7 +2532,17 @@
     var gphrase = r.problem.kind === 'graph' && lang === 'es' && S.graphPhrase;
     // a data answer line (extension 13) the same way: "median = 5" is "mediana = 5", "IQR = 5" is "RIC = 5"
     var dphrase = r.problem.kind === 'data' && lang === 'es' && S.dataPhrase;
-    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || (gphrase && S.graphPhrase(st, 'es')) || (dphrase && S.dataPhrase(st, 'es')) || st; }) };
+    // a word answer line ("no solution", a classification's word) in Spanish words on the Spanish page
+    var wordEs = function (st) {
+      if (lang !== 'es') return null;
+      var w = String(st).trim().toLowerCase();
+      if (w === 'no solution') return t('warm-ans-none');
+      if (w === 'all real numbers' || w === 'infinitely many solutions') return t('warm-ans-all');
+      if (w === 'no real solution') return t('sol-ans-none-real');
+      var cl = r.problem.kind === 'classify' && r.problem.classify;
+      return cl && w === String(cl.answer).toLowerCase() && cl.answerEs ? cl.answerEs : null;
+    };
+    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || (gphrase && S.graphPhrase(st, 'es')) || (dphrase && S.dataPhrase(st, 'es')) || wordEs(st) || st; }) };
   }
 
   function catalogText() { return D.mistakes.map(function (m) { return '- ' + m.id + ': ' + m.label; }).join('\n'); }

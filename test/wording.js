@@ -280,6 +280,16 @@ ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37 + 46), `the new features' string
   });
   ['qc-title', 'qc-aria', 'qc-again-title', 'diag-title', 'diag-aria', 'diag-again-title'].forEach((k) => ok(/^Chequeo /.test(es[k] || ''), `es:${k} names the check-up "Chequeo …": "${es[k]}"`));
 }
+// K12: a Spanish string a student reads names the teacher "tu maestra o maestro", never "tu maestro" alone (any case);
+// the verb stays singular
+{
+  const lone = /\b[Tt]u maestro\b/;
+  Object.keys(T.es).forEach((k) => {
+    const v = T.es[k];
+    if (typeof v !== 'string') return;
+    ok(!lone.test(v.replace(/\b([Tt]u) maestra o maestro\b/g, '$1 MAESTRA_O_MAESTRO')), `es:${k} says "tu maestra o maestro", not "tu maestro": "${v}"`);
+  });
+}
 fails.slice(0, 40).forEach((f) => console.log('FAIL wording: ' + f));
 ok(meaning >= 9 * 9 + 9 * 8 + 9 * 3 + 21, `the meaning questions of the pool, the check-up items, the worked examples and the warm-ups are read (${meaning})`);
 console.log(`Wording: ${strings} student-facing strings in English and Spanish, each at most two sentences (${Object.keys(LONGER).length} listed as longer; ${meaning} meaning questions, question and choices), no banned words, lines by number; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
