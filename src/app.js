@@ -5220,7 +5220,7 @@
   // A skill's name and description in the page's language (T6: Spanish from data/skills-es.json, window.StepCheckSkillMapEs);
   // the tutor view and the map review stay English (skillNameEn)
   var MAP_ES = window.StepCheckSkillMapEs || {};
-  function skillNameEn(id) { var n = treeReady() ? treeIndex()[id] : null; return n ? n.name : id; }
+  function skillNameEn(id) { var n = treeReady() ? treeIndex()[id] : null; return n ? n.name : (window.StepCheckSkills && window.StepCheckSkills[id] ? String(window.StepCheckSkills[id]).replace(BONUS_TAG, '') : id); }   // (no tree, a core page: the skill map's own names)
   function skillName(id) { return lang === 'es' && MAP_ES[id] && MAP_ES[id].name ? MAP_ES[id].name : skillNameEn(id); }
   function skillDescription(sk) { return lang === 'es' && MAP_ES[sk.id] && MAP_ES[sk.id].studentDescription ? MAP_ES[sk.id].studentDescription : sk.studentDescription; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -11704,7 +11704,7 @@
   function linkOpen(i, quiet) {
     var it = LINK.items[i];
     if (!it) return;
-    LINK.at = i; LINK.more = false; LINK.stage = it.dropped ? 'paper' : null;
+    LINK.at = i; LINK.more = false; LINK.free = false; LINK.stage = it.dropped ? 'paper' : null;
     if (typeof showView === 'function' && tree.view !== 'practice') showView('practice');
     if (it.dropped) { renderAll(); linkFocusTitle(); return; }
     if (it.id) {
@@ -11767,7 +11767,7 @@
     linkOpen(0);
   }
   function linkBack() {
-    LINK.more = false;
+    LINK.more = false; LINK.free = false;
     var i = 0, k;
     for (k = 0; k < LINK.items.length; k++) if (linkStatus(LINK.items[k]) !== 'done' && !LINK.items[k].dropped) { i = k; break; }
     linkOpen(i);
@@ -11830,7 +11830,7 @@
   function linkStatusIcon(st) { return st === 'done' ? 'check' : st === 'started' ? 'pending' : st === 'paper' ? 'sheet' : 'current'; }
   function linkRender() {
     var work = $('work'), fb = $('feedback'), bar = $('set-bar'), end = $('set-end'), pl = $('problem-line');
-    if (document.body) document.body.classList.toggle('has-set', !!LINK.on);   // G6: a set stays calm, also in "Keep practicing"
+    if (document.body) document.body.classList.toggle('has-set', !!(LINK.on && !LINK.free));   // G6: a set stays calm, also in "Keep practicing"; "Pick something else" brings the picker back
     if (!LINK.on) { if (bar) bar.hidden = true; if (end) end.hidden = true; return; }
     if (!bar && pl) { bar = h('div', { class: 'set-bar', id: 'set-bar' }); pl.parentNode.insertBefore(bar, pl); }
     if (!end && work) { end = h('section', { class: 'panel set-end', id: 'set-end', 'aria-labelledby': 'set-end-title' }); work.parentNode.insertBefore(end, work); }
@@ -11886,6 +11886,10 @@
       h('summary', { class: 'set-all__sum', id: 'set-all-sum', text: t('set-all') }));
     det.appendChild(linkAllList());
     det.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'set-finish', onclick: linkEnd }, t('set-finish')));
+    // one side door (K23 defender amendment 2): the picker, with the set kept for the visit and "Back to my teacher's problems"
+    det.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'set-other', onclick: function () {
+      LINK.free = true; renderAll(); var pk = $('pick-panel'); if (pk) { pfReveal(pk.querySelector('.tab') || pk); if (pk.scrollIntoView) pk.scrollIntoView({ block: 'start' }); var f = pk.querySelector('summary, .tab, button'); if (f) f.focus(); }
+    } }, t('set-other')));
     bar.appendChild(det);
   }
   // each set problem with its status in words and an icon (never color alone); a button opens it
