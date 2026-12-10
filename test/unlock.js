@@ -110,7 +110,8 @@ function run(P, knows) {
   // the target missed: never a pass; the gap is the nearest prerequisite not missed, or the missed one
   const st2 = run(P, P.chain.slice(1));
   const r2 = U.result(P, st2);
-  ok(!r2.passed && r2.gap === P.chain[1], `the target missed: not passed, the gap is the nearest prerequisite (${r2.gap})`);
+  // Simplify review K15 (changed on purpose): only the target missed names the target itself, never a skill answered right
+  ok(!r2.passed && r2.gap === id && r2.gapIsTarget, `the target missed: not passed, the gap is the target itself (${r2.gap})`);
   ok(st2.asked[0] === id && st2.asked[1] !== id, `a miss steps down to a prerequisite (${st2.asked.join(', ')})`);
   ok(st2.asked.length >= P.minQuestions, `the target missed: still at least ${P.minQuestions} questions (${st2.asked.length})`);
   // a prerequisite missed and the target right twice: the gap is that prerequisite when the misses are too many
@@ -154,7 +155,7 @@ function run(P, knows) {
   ok(st.asked.filter((x) => x === id).length === 1 && st.asked.length <= 3, `targetQuestions 1, maxQuestions 3: ${st.asked.join(', ')}`);
   const st1 = run(P, P.chain.slice(0, 1).concat(P.chain.slice(2)));
   ok(!U.result(P, st1).passed, 'maxMisses 0: one miss is not a pass');
-  ok(U.config.minQuestions === 4 && U.config.maxQuestions === 6 && U.config.targetQuestions === 2 && U.config.maxMisses === 1, 'the defaults are the config file');
+  ok(U.config.minQuestions === 4 && U.config.maxQuestions === 6 && U.config.targetQuestions === 2 && U.config.maxMisses === 1 && U.config.confirmPrereq === false, 'the defaults are the config file (the confirm question waits for the owner: off)');
   ok(CFG.unlock === U.config, 'the module reads the unlock section of the config');
 }
 
@@ -172,7 +173,8 @@ function run(P, knows) {
     ok(st.asked.length <= P.maxQuestions && st.asked.length >= 1, `${id}: at most ${P.maxQuestions} questions`);
     ok(st.asked[0] === id, `${id}: the target comes first`);
     if (res.passed) { passes++; if (!knowsTarget) wrongPass++; }
-    else { fails2++; if (res.gap) gaps++; if (knowsTarget && res.misses <= P.maxMisses && st.asked.length >= P.minQuestions) wrongFail++; }
+    // Simplify review K15 (changed on purpose): a miss on a direct prerequisite, asked twice when it can be, is not a pass
+    else { fails2++; if (res.gap) gaps++; if (knowsTarget && res.misses <= P.maxMisses && st.asked.length >= P.minQuestions && P.direct.every((d) => !st.asked.includes(d) || knows.includes(d))) wrongFail++; }
     ok(res.covered.every((c) => knows.includes(c)), `${id}: covered prerequisites were answered right`);
     ok(!res.gap || !knows.includes(res.gap) || !st.asked.includes(res.gap) || res.gap === P.chain[1], `${id}: the gap is a missed prerequisite or the nearest one`);
     ok(JSON.stringify(st).length < 2000 && /^\{"asked":\[.*\],"right":\{.*\},"keys":\{.*\},"over":(true|false)\}$/.test(JSON.stringify(st)), `${id}: the record holds ids, keys and true / false only`);
@@ -181,6 +183,59 @@ function run(P, knows) {
   ok(wrongFail === 0, `no student who knows the target with at most one miss fails (${wrongFail})`);
   ok(gaps === fails2, `every check not passed names a gap (${gaps} of ${fails2})`);
   console.log(`  students: 400 simulated, ${passes} passed, ${fails2} not yet (each with a gap)`);
+}
+
+// ---------------------------------------------------------------- 5b. Simplify review K15: no pass after a missed direct prerequisite
+{
+  // a direct prerequisite missed once, then right on its second question: a pass; missed twice: not a pass, and it is the gap
+  // the confirm question is held for the owner's yes (off in the config): these runs turn it on
+  const on = Object.assign({}, opts, { config: { confirmPrereq: true } });
+  const id = 'lin-two-step', P = U.plan(cat, fresh, id, on), d = P.direct[0];
+  ok(!!d && P.pool[d].length > 1, `${id}: a direct prerequisite (${d}) with a second question`);
+  let st = U.init(), guard = 0, seenD = 0;
+  while (!st.over && guard++ < 20) { const sk = U.next(P, st); if (sk === null) break; const right = sk === d ? seenD++ > 0 : true; st = U.answer(P, st, sk, right); }
+  const ra = U.result(P, st);
+  ok(st.asked.filter((x) => x === d).length === 2 && ra.passed, `a slip on ${d}, then right: asked twice, passed (${st.asked.join(', ')})`);
+  const st2 = run(P, P.chain.filter((x) => x !== d));
+  const rb = U.result(P, st2);
+  ok(st2.asked.filter((x) => x === d).length === 2 && !rb.passed && rb.gap === d, `${d} missed twice: not passed, the gap is ${d} (${rb.gap})`);
+  // every locked skill, every answer pattern of a student who knows everything but one skill: never a pass with a direct
+  // prerequisite's latest answer a miss, and the gap is never a skill whose latest answer was right
+  let passBad = 0, gapBad = 0, runs = 0;
+  checkable.forEach((sk) => {
+    const Q = U.plan(cat, fresh, sk, on);
+    Q.chain.forEach((miss) => {
+      runs++;
+      const s3 = run(Q, Q.chain.filter((x) => x !== miss)), r3 = U.result(Q, s3);
+      const last = (x) => { let v = null; s3.asked.forEach((a, i) => { if (a === x) v = !!s3.right[i]; }); return v; };
+      if (r3.passed && Q.direct.some((x) => last(x) === false)) passBad++;
+      if (!r3.passed && r3.gap && last(r3.gap) === true) gapBad++;
+    });
+  });
+  ok(passBad === 0, `K15: no pass with a direct prerequisite missed (${passBad} of ${runs})`);
+  ok(gapBad === 0, `K15: no gap names a skill answered right (${gapBad} of ${runs})`);
+  console.log(`  K15: ${runs} one-miss runs over ${checkable.length} skills: ${passBad} passes after a missed direct prerequisite, ${gapBad} gaps on a skill answered right`);
+  // every answer pattern (each question right or missed, in order), the confirm question on and off: when the target
+  // was never missed, the gap is never the target ("Practice X itself" only after a miss on X); two slips each answered
+  // right later name the nearest of them
+  let pats = 0, targetBlamed = 0;
+  [on, opts].forEach((o) => checkable.forEach((sk) => {
+    const Q = U.plan(cat, fresh, sk, o);
+    for (let mask = 0; mask < 64; mask++) {
+      let s4 = U.init(), k = 0;
+      while (!s4.over && k < 6) { const nx = U.next(Q, s4); if (nx === null) break; s4 = U.answer(Q, s4, nx, !((mask >> k) & 1)); k++; }
+      const r4 = U.result(Q, s4);
+      if (r4.passed) continue;
+      pats++;
+      const tMissed = s4.asked.some((a, i) => a === Q.target && !s4.right[i]);
+      if (!tMissed && r4.gap === Q.target && s4.asked.some((a, i) => a !== Q.target && !s4.right[i])) targetBlamed++;
+    }
+  }));
+  ok(targetBlamed === 0, `K15: the target is never the gap when only its prerequisites were missed (${targetBlamed} of ${pats} failing patterns)`);
+  // the switch: confirmPrereq false brings back the older pass mark (no second question, a missed prerequisite may pass)
+  const Po = U.plan(cat, fresh, id, Object.assign({ config: { confirmPrereq: false } }, opts));
+  const so = run(Po, Po.chain.filter((x) => x !== d));
+  ok(so.asked.filter((x) => x === d).length === 1 && U.result(Po, so).passed === (U.result(Po, so).misses <= Po.maxMisses), `confirmPrereq false: ${d} asked once, the older pass mark (${so.asked.join(', ')})`);
 }
 
 // ---------------------------------------------------------------- 6. plain ES5, no DOM

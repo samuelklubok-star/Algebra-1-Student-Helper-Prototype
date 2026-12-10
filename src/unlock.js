@@ -11,9 +11,11 @@
  *  - init() -> an empty record; next(P, state) -> the skill to ask about next, or null when the check is over;
  *    question(P, state, id) -> the question for it (a key, the text, a story); answer(P, state, id, right) -> the next
  *    record (the one given is never changed); result(P, state) -> { passed, gap, covered, asked, misses }.
- * The pass mark (config): every question on the target right, and at most maxMisses misses over the whole check. When
- * it is not passed, `gap` names the prerequisite to practice: the first one missed, or the nearest one not done when
- * only the target was missed. `covered` lists the prerequisites answered right (the page marks them done). Whether an
+ * The pass mark (config): every question on the target right, and at most maxMisses misses over the whole check, and
+ * (Simplify review K15) no direct prerequisite whose latest answer is a miss: a direct prerequisite missed once is asked
+ * once more, and only a right second answer lets the check pass. When it is not passed, `gap` names what to practice,
+ * never a skill answered right: the first prerequisite whose latest answer is a miss, else the target itself when only
+ * the target was missed. `covered` lists the prerequisites answered right (the page marks them done). Whether an
  * answer is right is the math engine's call: the page checks the typed answer with StepCheck.check and passes right =
  * true only when the problem is finished. Keeps skill ids, question keys and true / false only. No DOM, storage, clock
  * or network. UMD (window.StepCheckUnlock). Plain ES5.
@@ -63,7 +65,7 @@
     function fair(text) { return !(DG && DG.guessable && DG.guessable(text, kinds)); }
     for (i = 0; i < (opts.problems || []).length; i++) byProblem[opts.problems[i].id] = opts.problems[i];
     var P = { target: id, chain: chainOf(cat, state || PG.init(), id, R.maxQuestions), pool: {}, minQuestions: R.minQuestions, maxQuestions: R.maxQuestions,
-      targetQuestions: R.targetQuestions, maxMisses: R.maxMisses };
+      targetQuestions: R.targetQuestions, maxMisses: R.maxMisses, direct: [], confirm: R.confirmPrereq !== false };
     // the questions of each skill in the chain: fresh items first, then practice problems, then the used items again
     var items = {};
     (opts.items || []).forEach(function (it, k) { if (!it || !it.skill || !it.text || !has(P.chain, it.skill) || !fair(it.text)) return; (items[it.skill] = items[it.skill] || []).push({ key: 'item:' + it.skill + ':' + k, text: it.text, textEs: it.textEs || null, story: it.story || null, storyEs: it.storyEs || null }); });
@@ -78,6 +80,8 @@
     }
     // a prerequisite with no fair question is left out of the chain: never asked, never covered
     P.chain = P.chain.filter(function (sk, k) { return !k || P.pool[sk].length > 0; });
+    // the direct prerequisites in the chain: a miss on one is asked once more, and the check never passes on a miss
+    P.direct = ((cat.byId[id] && cat.byId[id].prerequisites) || []).filter(function (sk) { return has(P.chain, sk) && sk !== id; });
     // the check can run only when the target has a fair question (a skill whose every question is a guess has none:
     // the page offers no unlock check for it, and practice or the tutor opens it)
     P.ready = P.pool[id] ? P.pool[id].length > 0 : false;
@@ -88,6 +92,16 @@
   function count(state, id) { var k = 0; for (var i = 0; i < state.asked.length; i++) if (state.asked[i] === id) k++; return k; }
   function misses(state) { var k = 0; for (var i = 0; i < state.asked.length; i++) if (!state.right[i]) k++; return k; }
   function targetMissed(P, state) { for (var i = 0; i < state.asked.length; i++) if (state.asked[i] === P.target && !state.right[i]) return true; return false; }
+  // the latest answer on a skill: true, false, or null when it was not asked
+  function latest(state, id) { var v = null; for (var i = 0; i < state.asked.length; i++) if (state.asked[i] === id) v = !!state.right[i]; return v; }
+  // a direct prerequisite just missed once, with a second question left: ask it once more (Simplify review K15)
+  function retryDue(P, state) {
+    var n = state.asked.length;
+    if (!n || n >= P.maxQuestions) return null;
+    var last = state.asked[n - 1];
+    if (P.confirm === false || state.right[n - 1] || !has(P.direct || [], last) || count(state, last) !== 1) return null;
+    return (P.pool[last] || []).length > 1 ? last : null;
+  }
   function nextUnasked(P, state, from) {
     for (var i = from; i < P.chain.length; i++) if (count(state, P.chain[i]) === 0 && P.pool[P.chain[i]].length) return P.chain[i];
     return null;
@@ -98,7 +112,9 @@
     if (state.over) return null;
     var n = state.asked.length;
     if (n >= P.maxQuestions) return null;
-    var decided = n >= P.minQuestions && (targetMissed(P, state) || misses(state) > P.maxMisses);
+    var again = retryDue(P, state);
+    if (again) return again;
+    var decided = n >= P.minQuestions && (targetMissed(P, state) || misses(state) > P.maxMisses || directMissed(P, state));
     if (decided && gapOf(P, state)) return null;
     if (!n) return P.pool[P.target].length ? P.target : null;
     var last = state.asked[n - 1], lastRight = state.right[n - 1];
@@ -131,10 +147,20 @@
     return nx;
   }
   function stop(state) { var nx = copy(state || init()); nx.over = true; return nx; }
-  // the prerequisite to practice when the check is not passed: the first one missed, else the nearest one not done
+  // a direct prerequisite whose latest answer is a miss (missed, and missed again or not asked again)
+  function directMissed(P, state) { return P.confirm !== false && (P.direct || []).some(function (d) { return latest(state, d) === false; }); }
+  // a miss on a skill at some point in the check (later answered right or not)
+  function everMissed(state, id) { for (var i = 0; i < state.asked.length; i++) if (state.asked[i] === id && !state.right[i]) return true; return false; }
+  // what to practice when the check is not passed, never a skill answered right (Simplify review K15): the first
+  // prerequisite whose latest answer is a miss; else the target itself when it was missed; else the nearest
+  // prerequisite not answered right; else the nearest prerequisite that had a miss and then a right answer (two such
+  // slips are over maxMisses while the target was answered right); else the target
   function gapOf(P, state) {
-    for (var i = 0; i < state.asked.length; i++) if (state.asked[i] !== P.target && !state.right[i]) return state.asked[i];
-    return P.chain.length > 1 ? P.chain[1] : null;
+    for (var i = 0; i < state.asked.length; i++) if (state.asked[i] !== P.target && latest(state, state.asked[i]) === false) return state.asked[i];
+    if (targetMissed(P, state)) return P.target;
+    for (var k = 1; k < P.chain.length; k++) if (latest(state, P.chain[k]) !== true) return P.chain[k];
+    for (var j = 1; j < P.chain.length; j++) if (everMissed(state, P.chain[j])) return P.chain[j];
+    return P.target;
   }
   function result(P, state) {
     var covered = [], i, targetAsked = count(state, P.target), targetRight = 0;
@@ -143,8 +169,9 @@
       else if (state.right[i] && !has(covered, state.asked[i])) covered.push(state.asked[i]);
     }
     var m = misses(state), enough = state.asked.length >= Math.min(P.minQuestions, P.chain.length + P.targetQuestions - 1);
-    var passed = enough && targetAsked > 0 && targetRight === targetAsked && m <= P.maxMisses;
-    return { passed: passed, gap: passed ? null : gapOf(P, state), covered: covered, asked: state.asked.slice(), misses: m, over: state.over || next(P, state) === null };
+    var passed = enough && targetAsked > 0 && targetRight === targetAsked && m <= P.maxMisses && !directMissed(P, state);
+    var gap = passed ? null : gapOf(P, state);
+    return { passed: passed, gap: gap, gapIsTarget: !!gap && gap === P.target, covered: covered, asked: state.asked.slice(), misses: m, over: state.over || next(P, state) === null };
   }
 
   // whether a locked skill can be unlocked by a check (opts as for plan)

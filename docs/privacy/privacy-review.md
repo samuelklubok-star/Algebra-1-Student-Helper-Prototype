@@ -440,6 +440,14 @@ no new field is sent; what changes is listed here.
   "This page is for your screen, not the board", and Yesterday says "In a small group these numbers can point to one
   student". Limits: messages are counted per address and class code, with an outer per-address guard; the dashboard has
   its own budget.
+## The checker's fixes from the Simplify review (December 2026)
+
+The engine's fixes for the Simplify review (the story line the grey text asks for, more common slips named, side lines,
+comma chains, swapped sides and the "look again" mark, and the side paths judging like the engine: the warm-up, the
+unlock check, the check-ups and the Quick review) store and send nothing new. Mistake ids stay catalog ids (the one new
+mistake, `divided-other-order`, is a catalog id), which `server/classes.js` checks before it counts a message, and the
+class totals have no new field. The warm-up's note on an unfinished answer and the unlock check's record live in the
+page's memory for the visit, as before.
 
 ## Risks and what was done about them
 

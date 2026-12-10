@@ -94,6 +94,46 @@ PLANTED.forEach(([id, problem, line]) => {
   ok(r.ok && r.firstWrong === 0 && D.pickMistake(r) === id, `${id}: the slip "${line}" on "${problem}" is named ${r.ok ? D.pickMistake(r) : 'unread'}`);
 });
 
+// the answer guard (Simplify review K06, rules guard R3; src/steps.js warmLeak, which the page calls): a warm-up that
+// is "Solve" plus a line of a bank or pool problem's worked solution is refused while that problem is open with the line
+// on the sheet (its shown answer would be the next step of the student's own work), and an item whose answer the leak
+// guard refuses against the open problem is refused. STILL: the same item with an empty sheet and an open problem it
+// has nothing to do with is offered.
+let guarded = 0, sheetHits = 0;
+{
+  const solves = [];
+  ids.forEach((id) => W[id].forEach((it) => { if (!it.story && /^Solve\b/i.test(it.check || it.text)) solves.push(it); }));
+  const read = solves.map((it) => ST.readProblem(it.check || it.text));
+  D.problems.forEach((p) => {
+    const sheet = (p.solution || []).slice(0, -1);
+    sheet.forEach((l) => {
+      if (!/=/.test(l) || /[<>≤≥]/.test(l)) return;
+      const L = ST.readProblem('Solve ' + l);
+      if (!L || !L.ok) return;
+      solves.forEach((it, k) => {
+        let same = false; try { same = ST.sameProblem(L, read[k]); } catch (e) { same = false; }
+        if (!same) return;
+        sheetHits++;
+        ok(ST.warmLeak(it, p.text, sheet), `warm-up "${it.check || it.text}" is refused while ${p.id} is open with "${l}" on the sheet`);
+      });
+    });
+  });
+  // the leak guard against the open problem: an item whose answer is the open problem's answer is refused
+  solves.slice(0, 40).forEach((it) => {
+    const Q = S.check(it.check || it.text, []).problem, ans = it.answer || (Q && Q.answerText);
+    if (!ans || !Q || !Q.ok || Q.kind !== 'statement') return;
+    guarded++;
+    ok(ST.warmLeak(it, it.check || it.text, []), `warm-up "${it.check || it.text}": refused when its own problem is open (its answer ${ans})`);
+    ok(!ST.warmLeak(it, 'Simplify 7a + 2a - 3', []), `warm-up "${it.check || it.text}": offered next to an unrelated problem with an empty sheet`);
+  });
+  // the case the rules guard found: inverse-operation's "Solve 6x = 42" and pool-lin-justify-steps-5's line 1
+  const io = (W['inverse-operation'] || []).find((x) => S.normalize(x.text || '') === S.normalize('Solve 6x = 42'));
+  const pj = D.problems.find((p) => p.id === 'pool-lin-justify-steps-5');
+  if (io && pj) ok(ST.warmLeak(io, pj.text, [pj.solution[0]]), `"Solve 6x = 42" is refused with ${pj.id}'s line 1 (${pj.solution[0]}) on the sheet`);
+  else console.log('  (the rules guard\'s case is not in the data any more: skipped)');
+  ok(sheetHits > 0, `warm-ups equal to a solution line were found (${sheetHits})`);
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL warmups: ' + f));
-console.log(`Warm-ups: ${ids.length} mistake types, ${items} questions, each read and finished by the engine; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`Warm-ups: ${ids.length} mistake types, ${items} questions, each read and finished by the engine; the answer guard on ${sheetHits} sheet lines and ${guarded} items; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

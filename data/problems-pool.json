@@ -1725,7 +1725,7 @@
    ],
    "mistake": "order-of-operations",
    "plant": 0,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-found-order-of-operations-7",
@@ -1800,7 +1800,7 @@
    ],
    "mistake": "order-of-operations",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-found-evaluate-expression-1",
@@ -7981,9 +7981,9 @@
     "(2x²)²",
     "4x⁴"
    ],
-   "mistake": "exponent-rules",
+   "mistake": "power-skipped-coefficient",
    "plant": 1,
-   "named": "other"
+   "named": "power-skipped-coefficient"
   },
   {
    "id": "pool-expr-power-monomial-2",
@@ -8000,9 +8000,9 @@
    "solution": [
     "25x^6"
    ],
-   "mistake": "exponent-rules",
+   "mistake": "power-skipped-coefficient",
    "plant": 0,
-   "named": "other"
+   "named": "power-skipped-coefficient"
   },
   {
    "id": "pool-expr-power-monomial-3",
@@ -8019,9 +8019,9 @@
    "solution": [
     "16x⁴"
    ],
-   "mistake": "exponent-rules",
+   "mistake": "power-skipped-coefficient",
    "plant": 0,
-   "named": "other"
+   "named": "power-skipped-coefficient"
   },
   {
    "id": "pool-expr-power-monomial-4",
@@ -13827,9 +13827,9 @@
     "900(0.81)",
     "729"
    ],
-   "mistake": "arithmetic",
+   "mistake": "order-of-operations",
    "plant": 0,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-exp-evaluate-3",
@@ -13848,9 +13848,9 @@
     "250(1.21)",
     "302.5"
    ],
-   "mistake": "arithmetic",
+   "mistake": "order-of-operations",
    "plant": 0,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-exp-evaluate-4",
@@ -13875,9 +13875,9 @@
     "900(0.81)",
     "729"
    ],
-   "mistake": "arithmetic",
+   "mistake": "order-of-operations",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-exp-evaluate-5",
@@ -13971,9 +13971,9 @@
     "640(0.125)",
     "80"
    ],
-   "mistake": "arithmetic",
+   "mistake": "order-of-operations",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-exp-evaluate-9",
@@ -13994,9 +13994,9 @@
     "300(1.728)",
     "518.4"
    ],
-   "mistake": "arithmetic",
+   "mistake": "order-of-operations",
    "plant": 1,
-   "named": "arithmetic"
+   "named": "order-of-operations"
   },
   {
    "id": "pool-exp-write-context-1",
@@ -15616,7 +15616,8 @@
    ],
    "mistake": "zero-product",
    "plant": 2,
-   "named": "zero-product"
+   "named": "zero-product",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-zero-product-2",
@@ -15684,7 +15685,8 @@
    ],
    "mistake": "inverse-operation",
    "plant": 2,
-   "named": "inverse-operation"
+   "named": "inverse-operation",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-zero-product-5",
@@ -15752,7 +15754,8 @@
    ],
    "mistake": "lost-solution",
    "plant": 1,
-   "named": "lost-solution"
+   "named": "lost-solution",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-zero-product-8",
@@ -15825,7 +15828,8 @@
    ],
    "mistake": "zero-product",
    "plant": 2,
-   "named": "zero-product"
+   "named": "zero-product",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-factor-solve-2",
@@ -15894,7 +15898,8 @@
    ],
    "mistake": "lost-solution",
    "plant": 2,
-   "named": "lost-solution"
+   "named": "lost-solution",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-factor-solve-5",
@@ -15963,7 +15968,8 @@
    ],
    "mistake": "factoring",
    "plant": 1,
-   "named": "factoring"
+   "named": "factoring",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-factor-solve-8",
@@ -16032,7 +16038,8 @@
    ],
    "mistake": "move-term-sign",
    "plant": 1,
-   "named": "divide-one-term"
+   "named": "divide-one-term",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-factor-rearrange-2",
@@ -16101,7 +16108,8 @@
    ],
    "mistake": "lost-solution",
    "plant": 1,
-   "named": "lost-solution"
+   "named": "lost-solution",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-factor-rearrange-5",
@@ -16171,7 +16179,8 @@
    ],
    "mistake": "zero-product",
    "plant": 1,
-   "named": "other"
+   "named": "other",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-factor-rearrange-8",
@@ -16242,7 +16251,8 @@
    ],
    "mistake": "lost-solution",
    "plant": 1,
-   "named": "lost-solution"
+   "named": "lost-solution",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-factor-gcf-2",
@@ -16313,7 +16323,8 @@
    ],
    "mistake": "extra-solution",
    "plant": 3,
-   "named": "extra-solution"
+   "named": "extra-solution",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-factor-gcf-5",
@@ -16384,7 +16395,8 @@
    ],
    "mistake": "divide-one-term",
    "plant": 1,
-   "named": "other"
+   "named": "other",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-factor-gcf-8",
@@ -16453,7 +16465,8 @@
    ],
    "mistake": "factoring",
    "plant": 1,
-   "named": "factoring"
+   "named": "factoring",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-factor-a-not-1-2",
@@ -16523,7 +16536,8 @@
    ],
    "mistake": "inverse-operation",
    "plant": 2,
-   "named": "other"
+   "named": "other",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-factor-a-not-1-5",
@@ -16593,7 +16607,8 @@
    ],
    "mistake": "zero-product",
    "plant": 2,
-   "named": "zero-product"
+   "named": "zero-product",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-factor-a-not-1-8",
@@ -16895,7 +16910,8 @@
    ],
    "mistake": "forgot-plus-minus",
    "plant": 1,
-   "named": "forgot-plus-minus"
+   "named": "forgot-plus-minus",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-sqrt-solve-2",
@@ -16960,7 +16976,8 @@
    ],
    "mistake": "forgot-plus-minus",
    "plant": 2,
-   "named": "forgot-plus-minus"
+   "named": "forgot-plus-minus",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-sqrt-solve-5",
@@ -17027,7 +17044,8 @@
    ],
    "mistake": "move-term-sign",
    "plant": 1,
-   "named": "move-term-sign"
+   "named": "move-term-sign",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-sqrt-solve-8",
@@ -17096,7 +17114,8 @@
    ],
    "mistake": "forgot-plus-minus",
    "plant": 1,
-   "named": "forgot-plus-minus"
+   "named": "forgot-plus-minus",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-sqrt-binomial-2",
@@ -17165,7 +17184,8 @@
    ],
    "mistake": "move-term-sign",
    "plant": 1,
-   "named": "move-term-sign"
+   "named": "move-term-sign",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-sqrt-binomial-5",
@@ -17234,7 +17254,8 @@
    ],
    "mistake": "forgot-plus-minus",
    "plant": 1,
-   "named": "forgot-plus-minus"
+   "named": "forgot-plus-minus",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-sqrt-binomial-8",
@@ -17305,7 +17326,8 @@
    ],
    "mistake": "complete-square-unbalanced",
    "plant": 1,
-   "named": "complete-square-unbalanced"
+   "named": "complete-square-unbalanced",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-complete-square-2",
@@ -17380,7 +17402,8 @@
    ],
    "mistake": "forgot-plus-minus",
    "plant": 3,
-   "named": "forgot-plus-minus"
+   "named": "forgot-plus-minus",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-complete-square-5",
@@ -17459,7 +17482,8 @@
    ],
    "mistake": "neg-b-dropped",
    "plant": 4,
-   "named": "neg-b-dropped"
+   "named": "neg-b-dropped",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-complete-square-8",
@@ -17534,7 +17558,8 @@
    ],
    "mistake": "neg-b-dropped",
    "plant": 1,
-   "named": "neg-b-dropped"
+   "named": "neg-b-dropped",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-formula-rational-2",
@@ -17608,7 +17633,8 @@
    ],
    "mistake": "divide-one-term",
    "plant": 3,
-   "named": "divide-one-term"
+   "named": "divide-one-term",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-formula-rational-5",
@@ -17688,7 +17714,8 @@
    ],
    "mistake": "lost-solution",
    "plant": 4,
-   "named": "lost-solution"
+   "named": "lost-solution",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-formula-rational-8",
@@ -17759,7 +17786,8 @@
    ],
    "mistake": "neg-b-dropped",
    "plant": 1,
-   "named": "neg-b-dropped"
+   "named": "neg-b-dropped",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-formula-irrational-2",
@@ -17830,7 +17858,8 @@
    ],
    "mistake": "divide-one-term",
    "plant": 4,
-   "named": "divide-one-term"
+   "named": "divide-one-term",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-formula-irrational-5",
@@ -17907,7 +17936,8 @@
    ],
    "mistake": "divide-one-term",
    "plant": 4,
-   "named": "divide-one-term"
+   "named": "divide-one-term",
+   "modelGiven": true
   },
   {
    "id": "pool-quad-formula-irrational-8",

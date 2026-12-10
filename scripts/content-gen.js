@@ -64,6 +64,16 @@ const WRITE_ES = /^Write (the exponential function through|an exponential functi
 // under them (the bank rule test/run.js checks); a candidate the engine names outside that set is dropped
 const skillById = {};
 SKILLS.forEach((s) => { skillById[s.id] = s; });
+// A story that prints its own equation (Simplify review K02 part 6): the hidden target's equation, normalized, is in the
+// story's text, so the page's check passes { modelGiven: true } and the student need not write it first. A data flag the
+// engine reads, never a text search on the page.
+function modelGiven(p) {
+  if (!p.story || !p.target) return false;
+  const P = S.analyzeProblem(p.target);
+  if (!P.ok || P.kind !== 'statement' || !P.body) return false;
+  const body = S.normalize(P.body).replace(/\s+/g, ''), st = S.normalize(p.story).replace(/\s+/g, '');
+  return !!body && st.indexOf(body) >= 0;
+}
 function allowedMistakes(ids) {
   const out = new Set(), seenS = {};
   const walk = (id) => { const s = skillById[id]; if (!s || seenS[id]) return; seenS[id] = true; (s.commonMistakes || []).forEach((m) => out.add(m)); (s.prerequisites || []).forEach(walk); };
@@ -363,6 +373,7 @@ unitSkills.forEach((skill) => {
     const p = { id: 'pool-' + skill.id + '-' + (mine.length + 1), topic: tpl.topic, level: tpl.level, pool: true, skills: ids };
     if (c.story) { p.title = c.title; p.titleEs = c.titleEs; p.story = c.story; p.storyEs = c.storyEs; p.target = c.target; } else { p.text = c.text; if (c.textEs) p.textEs = c.textEs; }   // textEs: a problem that is words (an expression from words) in Spanish, shown on the Spanish page
     p.sample = c.sample; p.solution = c.solution; p.mistake = c.mistake; p.plant = v.plant; p.named = v.named;
+    if (modelGiven(p)) p.modelGiven = true;
     mine.push(p); pool.push(p);
     row.levels[tpl.level - 1]++; row.total++; if (c.story) row.words++;
     if (v.named === c.mistake) row.named++;
@@ -424,6 +435,7 @@ unitSkills.forEach((skill) => {
     const p = { id: 'pool-' + skill.id + '-' + (mine.length + 1), topic: tpl.topic, level: tpl.level, pool: true, skills: ids };
     if (c.story) { p.title = c.title; p.titleEs = c.titleEs; p.story = c.story; p.storyEs = c.storyEs; p.target = c.target; } else { p.text = c.text; if (c.textEs) p.textEs = c.textEs; }
     p.sample = c.sample; p.solution = c.solution; p.mistake = c.mistake; p.plant = v.plant; p.named = v.named;
+    if (modelGiven(p)) p.modelGiven = true;
     mine.push(p); added.push(p);
     row.levels[tpl.level - 1]++; row.total++; if (c.story) row.words++;
     if (v.named === c.mistake) row.named++;

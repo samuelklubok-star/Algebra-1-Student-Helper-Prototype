@@ -67,6 +67,12 @@ POOL.problems.forEach((p) => {
   if (ok(rs.ok && rs.firstWrong === p.plant, `${p.id}: the sample is flagged at the planted line ${p.plant + 1} (${rs.ok ? rs.firstWrong + 1 : '?'})`)) caught++;
   if (rs.ok && D.pickMistake(rs) === p.mistake) named++;
   ok(p.named === (rs.ok ? D.pickMistake(rs) : null), `${p.id}: the recorded name matches what the engine says now`);
+  // Simplify review K02 part 6: modelGiven exactly where the story prints its own target equation, and nowhere else;
+  // with it, the solution without its first line (the printed equation) is never "write the equation first"
+  const PT = p.story ? S.analyzeProblem(p.target) : null;
+  const prints = !!(PT && PT.ok && PT.kind === 'statement' && PT.body && norm(p.story).replace(/\s+/g, '').indexOf(norm(PT.body).replace(/\s+/g, '')) >= 0);
+  ok(!!p.modelGiven === prints, `${p.id}: modelGiven ${!!p.modelGiven}, the story ${prints ? 'prints' : 'does not print'} its equation`);
+  if (p.modelGiven && p.solution.length > 1) { const rg = S.check(text, p.solution.slice(1), { word: true, modelGiven: true }); ok(rg.ok && rg.state !== 'need-equation', `${p.id}: with modelGiven the work need not copy the printed equation (${rg.state})`); }
   const key = norm(body(text));
   ok(!seen.has(key), `${p.id}: a new problem (not ${seen.get(key)})`);
   seen.set(key, p.id);

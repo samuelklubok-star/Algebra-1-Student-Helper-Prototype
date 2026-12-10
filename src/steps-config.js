@@ -161,7 +161,7 @@
           // undoing a step ("Used an opposite operation that doesn't undo the step" and "Used an operation that doesn't
           // match the words" also read alike)
           ['move-term-sign', 'inverse-operation', 'neg-b-dropped'],
-          ['inverse-operation', 'fraction-divide-flip', 'setup-wrong-operation'],
+          ['inverse-operation', 'fraction-divide-flip', 'setup-wrong-operation', 'divided-other-order'],
           // a number that reaches only some of the terms (multiplying in, dividing every term, clearing a fraction)
           ['distribute-partial', 'distribute-negative', 'divide-one-term', 'fraction-clearing'],
           ['divide-one-term', 'fraction-clearing'],

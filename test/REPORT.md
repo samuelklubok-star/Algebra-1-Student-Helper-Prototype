@@ -3,16 +3,16 @@
 Engine version 0.13.0, run 2026-12-10.
 
 ```
-Step cases: 1593
-  First wrong step found in the right place: 1593/1593 (100%)
-  Finished / unfinished state correct: 1593/1593 (100%)
-  Mistake type detected (where specified): 522/522 (100%)
-  Cases fully passing: 1593/1593 (100%)
-Answer-leak guard: 603/603; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 1695
+  First wrong step found in the right place: 1695/1695 (100%)
+  Finished / unfinished state correct: 1695/1695 (100%)
+  Mistake type detected (where specified): 553/553 (100%)
+  Cases fully passing: 1695/1695 (100%)
+Answer-leak guard: 608/608; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1351/1351 problems valid; samples with a detected mistake type: 1235/1351; planted mistake listed by its skills: 1351/1351
+Problem bank: 1351/1351 problems valid; samples with a detected mistake type: 1238/1351; planted mistake listed by its skills: 1351/1351
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
   Practice and real-work lines: 7020/7020 pass (4452 read, 2568 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
@@ -24,6 +24,108 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 
 | ID | Topic | What it tests | Expected first wrong line | Found | Mistake tags | Result |
 | --- | --- | --- | --- | --- | --- | --- |
+| V1-K02-1 | v1 | K02: x = <line 1> on a number story is the work after its label, not a slip | none | none (incomplete) |  | pass |
+| V1-K02-2 | v1 | K02: x = <line 1>, then x = <answer>: finished | none | none (complete) |  | pass |
+| V1-K02-3 | v1 | K02: the label on the right (-8 + 10 = x) | none | none (incomplete) |  | pass |
+| V1-K02-4 | v1 | K02: 2 = x on a number story is finished | none | none (complete) |  | pass |
+| V1-K02-5 | v1 | K02: x = 2 alone is finished, like the bare 2 (never need-equation on a number story) | none | none (complete) |  | pass |
+| V1-K02-6 | v1 | K02: the Finish face (line 1 done for the student, then x = <answer>) | none | none (complete) |  | pass |
+| V1-K02-7 | v1 | K02 guard: a labeled line with the wrong math is still the setup slip | line 1 | line 1 (wrong) | combine-added, sign | pass |
+| V1-K02-8 | v1 | K02 guard: a wrong answer after a right labeled line is flagged at line 2 | line 2 | line 2 (wrong) | combine-sign, sign | pass |
+| V1-K02-9 | v1 | K02 guard: a letter on both sides is not a label | line 1 | line 1 (wrong) | degree-changed | pass |
+| V1-K02-10 | v1 | K02: on a plain number problem x = <answer> is finished (a gain: it was named arithmetic) | none | none (complete) |  | pass |
+| V1-K02-11 | v1 | K02 guard: x = <wrong number> on a plain number problem is still flagged | line 1 | line 1 (wrong) | order-of-operations | pass |
+| V1-K02-12 | v1 | K02 guard (RC7): the Evaluate letter is never a label, on a story too | line 1 | line 1 (wrong) | degree-changed | pass |
+| V1-K02-13 | v1 | K02 guard: m = 5 + 3(7) on the taxi story stays wrong (m is 7) | line 1 | line 1 (wrong) | degree-changed | pass |
+| V1-K02-14 | v1 | K02 guard: 5 + 3(7) = m on the taxi story stays wrong (the right-hand label is never the Evaluate letter) | line 1 | line 1 (wrong) | degree-changed | pass |
+| V1-K02-15 | v1 | K02 A5: a one-letter name in front of a letter expression says to write just the expression | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K02-16 | v1 | K02 C9: the cookie story with = for at least is named inequality-words (the story relation is >=) | line 1 | line 1 (wrong) | changed-symbol | pass |
+| V1-K02-17 | v1 | K02 C9 guard: a strict "more than" story with = keeps word-setup (no at least / at most name) | line 1 | line 1 (wrong) | changed-symbol | pass |
+| V1-K02-18 | v1 | K02 C9: a story slope written change in x over change in y is named slope-flipped | line 1 | line 1 (wrong) | slope-flipped | pass |
+| V1-K06-8a | v1 | K06 piece 8: (5x³)² written 5x⁶, the number in front not raised: power-skipped-coefficient | line 1 | line 1 (wrong) | power-skipped-coefficient | pass |
+| V1-K06-8b | v1 | K06 piece 8: (−3x²)² written −3x⁴: power-skipped-coefficient | line 1 | line 1 (wrong) | power-skipped-coefficient | pass |
+| V1-K06-8c | v1 | K06 piece 8 guard: (x³)² written x⁵ stays exponent-rules (no number in front) | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
+| V1-K06-8d | v1 | K06 piece 8: 2x⁰ written 0: zero-power-is-zero | line 1 | line 1 (wrong) | zero-power-is-zero | pass |
+| V1-K06-8e | v1 | K06 piece 8: 3x⁰ + 4 written 4: zero-power-is-zero | line 1 | line 1 (wrong) | zero-power-is-zero | pass |
+| V1-K06-8f | v1 | K06 piece 8: (8x⁴) ÷ (8x⁴) written 0: zero-power-is-zero | line 1 | line 1 (wrong) | zero-power-is-zero | pass |
+| V1-K06-8g | v1 | K06 piece 8 guard: 3x − 3x written 0 is right (no zero power) | none | none (complete) |  | pass |
+| V1-K06-1 | v1 | K06: 2x = 8 then x = 2/8: the division done in the other order | line 2 | line 2 (wrong) | division-flipped | pass |
+| V1-K06-2 | v1 | K06: the flip simplified (x = 1/4) is named the same, by value | line 1 | line 1 (wrong) | division-flipped | pass |
+| V1-K06-3 | v1 | K06: the flip as a decimal (x = 0.25) | line 1 | line 1 (wrong) | division-flipped | pass |
+| V1-K06-4 | v1 | K06: an answer-only flip (5x + 8 = 43 answered x = 5/35) | line 1 | line 1 (wrong) | division-flipped | pass |
+| V1-K06-5 | v1 | K06 guard: 4x = 1 answered x = 4 keeps inverse-operation (a last-resort tag never takes a name) | line 1 | line 1 (wrong) | inverse-operation, division-flipped | pass |
+| V1-K06-6 | v1 | K06 guard: x/4 = 2 answered x = 2/4 keeps inverse-operation | line 1 | line 1 (wrong) | inverse-operation | pass |
+| V1-K06-7 | v1 | K06: (2/3)x = 10 answered x = 5 (divided by the top only) is the opposite operation, not fraction clearing | line 1 | line 1 (wrong) | inverse-operation | pass |
+| V1-K06-8 | v1 | K06 guard: a written 2x = 10 from (2/3)x = 10 stays fraction clearing | line 1 | line 1 (wrong) | fraction-clearing | pass |
+| V1-K06-9 | v1 | K06: a padded answer (3.00 for 3.33 to the hundredth) is not called a rounding slip; it stays wrong | line 1 | line 1 (wrong) |  | pass |
+| V1-K06-10 | v1 | K06 guard: a line before the padded answer keeps its status | line 2 | line 2 (wrong) |  | pass |
+| V1-K06-11 | v1 | K06 guard: a near miss (3.32) stays a rounding slip | line 1 | line 1 (wrong) | rounding-place | pass |
+| V1-K06-12 | v1 | K06 guard: a cut-off answer (3.3) stays a rounding slip | line 1 | line 1 (wrong) | rounding-place | pass |
+| V1-K06-13 | v1 | K06: exponents multiplied past degree 6 (2x³ · (−2x³) as −4x^9) is an exponent rule slip | line 1 | line 1 (wrong) | exponent | pass |
+| V1-K06-14 | v1 | K06: a power of a power with the exponents added ((x^4)^3 as x^7) | line 1 | line 1 (wrong) | exponent | pass |
+| V1-K06-15 | v1 | K06: x^3 · x^4 as x^12 | line 1 | line 1 (wrong) | exponent | pass |
+| V1-K06-16 | v1 | K06: an Evaluate coefficient raised with its base (2·3² as 6²) is the order of operations | line 1 | line 1 (wrong) | coefficient-raised | pass |
+| V1-K06-17 | v1 | K06: 20(3)³ written 60³ | line 2 | line 2 (wrong) | coefficient-raised | pass |
+| V1-K06-18 | v1 | K06: 3x² + 5x at −3 worked as 81 − 15 | line 1 | line 1 (wrong) | coefficient-raised | pass |
+| V1-K06-19 | v1 | K06 guard: a plain power slip on a number problem stays arithmetic | line 2 | line 2 (wrong) |  | pass |
+| V1-K04-1 | v1 | B6: 2x^0 is not finished, with its own message | none | none (incomplete) |  | pass |
+| V1-K04-2 | v1 | B6: 2x^1 is not finished | none | none (incomplete) |  | pass |
+| V1-K04-3 | v1 | B6: x^5x^0 is not finished | none | none (incomplete) |  | pass |
+| V1-K04-4 | v1 | B6 guard: 2 and 2x are finished | none | none (complete) |  | pass |
+| V1-K04-5 | v1 | D11: "x is 7" leaves out words (never "use ^ for powers") | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-6 | v1 | D11: "x es 7" in Spanish | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-7 | v1 | D11: "x = 7 ok" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-8 | v1 | D11: two steps joined by "so": put the second on its own line | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-9 | v1 | D11: two steps with only a space between | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-14 | v1 | review L10: "x = no solution" asks for the words alone, never "leave out words" (the answer is words) | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-15 | v1 | review L10: "x is any number" asks for the words alone | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-16 | v1 | review L10: two inequality answers side by side are joined by a word the student picks, never split into two lines | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-16b | v1 | review L10 guard: two steps side by side keep "Put … on its own line" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-10 | v1 | D12: 3x4 on a problem with no power asks about times | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-11 | v1 | D12 guard: 3x4 on a problem with a power keeps "Did you mean x^4?" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-12 | v1 | D12: a lone ÷5 on an equation asks for the whole equation | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K04-13 | v1 | D12: the story chain "x=-8+10 so x=2" says to split the line, not "just the numbers" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K14-1 | v1 | K14: 3x − 5x = −2x from the problem is a side calculation (A2, S18) | none | none (no-steps) |  | pass |
+| V1-K14-2 | v1 | K14: the side line, then the steps: finished | none | none (complete) |  | pass |
+| V1-K14-3 | v1 | K14: the side line after a step (its terms are the problem's) | none | none (incomplete) |  | pass |
+| V1-K14-4 | v1 | K14: 3x + 5x = 8x on the opening problem, then the steps: side, ok, ok, ok | none | none (complete) |  | pass |
+| V1-K14-4b | v1 | K14 guard: a group on the left is left out on purpose (resolved K14) | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-5 | v1 | K14: a like-terms side line on a Simplify problem (judgeExprLine) | none | none (complete) |  | pass |
+| V1-K14-6 | v1 | K14: the leading term written with its minus (−2x² + 5x² = 3x²) | none | none (no-steps) |  | pass |
+| V1-K14-7 | v1 | K14 guard: a false letter side line stays flagged | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-8 | v1 | K14 guard: on a no-solution problem an identity that is the slip stays flagged | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-9 | v1 | K14 guard: on a no-solution problem a whole side is never a side line (2(x + 3) = 2x + 6 drops the 5) | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-10 | v1 | K14 guard: terms only reordered (the right side is not shorter) stay flagged | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-11 | v1 | K14 guard: never on Evaluate (RV38) | line 1 | line 1 (wrong) | degree-changed | pass |
+| V1-K14-12 | v1 | K14 guard: never on a story's model line | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-13 | v1 | K14 guard: a bare −3x keeps "Write this line as a whole equation" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K14-14 | v1 | K14: x + 4 = 9, x = 5 on one line is finished (D13) | none | none (complete) |  | pass |
+| V1-K14-15 | v1 | K14: x = −2·6, x = −12 is finished (D13) | none | none (complete) |  | pass |
+| V1-K14-16 | v1 | K14 guard: a guess list stays wrong | line 1 | line 1 (wrong) | extra-solution | pass |
+| V1-K14-17 | v1 | K14 guard: x = 3, x = 5 stays wrong | line 1 | line 1 (wrong) | extra-solution | pass |
+| V1-K14-18 | v1 | K14 guard: two answers of a quadratic keep the "or" reading | none | none (complete) |  | pass |
+| V1-K14-19 | v1 | K14 guard: x = 2,5 on a quadratic with roots 2 and 5 stays the list it is | none | none (complete) |  | pass |
+| V1-K14-20 | v1 | K14: 7(6)^x = y on an exponential function is read, right and not finished (fin-swap) | none | none (incomplete) |  | pass |
+| V1-K14-20b | v1 | K14: a function written with g(x) on the right says to put it on the left, not "simplify more" | none | none (incomplete) |  | pass |
+| V1-K14-20c | v1 | K14: vertex form written with m(x) on the right | none | none (incomplete) |  | pass |
+| V1-K14-20d | v1 | K14 guard: an inequality swapped without turning its sign stays wrong | line 1 | line 1 (wrong) | changed-symbol | pass |
+| V1-K14-21 | v1 | K14: 6 = f(3) on a graph problem | none | none (complete) |  | pass |
+| V1-K14-22 | v1 | K14: 4 = Q1 on a data problem | none | none (complete) |  | pass |
+| V1-K14-23 | v1 | K14: 2x = −8 from 2x + 3 = 11 never marks the 2x kept as it was | line 1 | line 1 (wrong) | move-term-sign, sign | pass |
+| V1-K14-23b | v1 | K14: x = −4 from x − 7 = −3 marks the signed −4, never the kept x or a lone sign | line 1 | line 1 (wrong) | move-term-sign, sign | pass |
+| V1-K14-23c | v1 | K14 guard: x = −3 from −2x = −6 keeps today's sign mark (November 5b-7) | line 1 | line 1 (wrong) | sign | pass |
+| V1-K14-23d | v1 | K14 C6: x = −3 from x − 3 = 0 marks the signed −3, never a new lone sign (the kept x moved the mark) | line 1 | line 1 (wrong) | move-term-sign, sign | pass |
+| V1-K14-23e | v1 | K14 C6: x = −1 from x + 3 = 4 marks the signed −1, never a lone sign | line 1 | line 1 (wrong) | move-term-sign, sign | pass |
+| V1-K14-23f | v1 | K14 C6 guard: −3 = x from x − 3 = 0 keeps today's mark on the number's sign, never the letter | line 1 | line 1 (wrong) | move-term-sign, sign | pass |
+| V1-K14-25 | v1 | K14 part 3: 6 = f(3) on "find f(3)" is read as its twin f(3) = 6, finished (never "work it down") | none | none (complete) |  | pass |
+| V1-K14-25b | v1 | K14 guard: 7 = f(3) is a false value, flagged (a call of the problem on the right is never dropped as a label) | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-25c | v1 | K02 guard: 7 = y on "find f(3)" is a false value with a label on the right, flagged | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-26 | v1 | K14 part 1: a false like-terms side line on Simplify, 3x − 5x = 2x, is named combine-sign as the line it stands for (2x + 4), never "other" | line 1 | line 1 (wrong) | combine-sign, sign | pass |
+| V1-K14-26b | v1 | K14 guard: the same false side line on an equation keeps its 0.10.0 tags (none) | line 1 | line 1 (wrong) |  | pass |
+| V1-K14-27 | v1 | K14 part 4 term A (S22 v1): x + 8 = 8.6 from 5x + 8 = 43 marks the undivided 8, not the right 8.6 (in step with the pinned divide-one-term rows) | line 1 | line 1 (wrong) | divide-one-term | pass |
+| V1-K14-24 | v1 | K14: S02, 4x − 4 − 2x + 3 = 0 marks the + 3 (−6 is a size the line before had), not the right 4 | line 1 | line 1 (wrong) |  | pass |
+| V1-K02-19 | v1 | K02 A3: with modelGiven the quadratic formula lines alone finish the story | none | none (complete) |  | pass |
+| V1-K02-20 | v1 | K02 A3 guard: without the flag the same lines still ask for the equation first | none | none (need-equation) |  | pass |
 | RS1 | linear | 6 taken off the right side only (2x: the divide-one-term line has the same solution) | line 1 | line 1 (wrong) | one-side-only, divide-one-term | pass |
 | RS2 | linear | 6 taken off the right side only (3x control) | line 1 | line 1 (wrong) | one-side-only | pass |
 | RS3 | linear | multiplied by 4 to clear x/4 but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |
@@ -606,7 +708,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | N01 | numeric | order of operations, finished | none | none (complete) |  | pass |
 | N02 | numeric | added before multiplying (left to right) | line 1 | line 1 (wrong) | order-of-operations | pass |
 | N03 | numeric | subtracted before multiplying | line 1 | line 1 (wrong) | order-of-operations | pass |
-| N04 | numeric | multiplied before the power (2 × 3² as 6²) | line 1 | line 1 (wrong) | order-of-operations | pass |
+| N04 | numeric | multiplied before the power (2 × 3² as 6²) | line 1 | line 1 (wrong) | order-of-operations, coefficient-raised | pass |
 | N05 | numeric | the problem restated is a correct, unfinished line | none | none (incomplete) |  | pass |
 | N06 | numeric | integers: −7 + 3 | none | none (complete) |  | pass |
 | N07 | numeric | integers: sizes added with the first sign (−10) | line 1 | line 1 (wrong) | combine-added, sign | pass |
@@ -1622,6 +1724,11 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 
 | ID | Hint text | Should block | Blocked | Result |
 | --- | --- | --- | --- | --- |
+| V1-L1 | Line 3 should be x = 8 ÷ 2. | yes | yes | pass |
+| V1-L2 | Try x equals 8 over 2 in line 3. | yes | yes | pass |
+| V1-L3 | Line 3 should be x = 8 divided by 2. | yes | yes | pass |
+| V1-L4 | La línea 3 debe ser x = 8 dividido entre 2. | yes | yes | pass |
+| V1-L5 | Which number goes on top: the number alone, or the number next to x? | no | no | pass |
 | G01 | So x = 4. | yes | yes | pass |
 | G02 | The answer is 4! | yes | yes | pass |
 | G03 | What do you get when you multiply the 2 by each term inside the parentheses? | no | no | pass |
@@ -2438,10 +2545,10 @@ prime | yes | yes | pass |
 | pool-found-order-of-operations-3 | Simplify 7 + 3 · 3 | found-order-of-operations | line 1 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-4 | Splitting a bill (story; equation Simplify (32 − 6) ÷ 2) | found-order-of-operations | line 2 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-5 | Simplify (4 + 2) · 2 | found-order-of-operations | line 1 | order-of-operations | yes | pass |
-| pool-found-order-of-operations-6 | Simplify 22 − 3 · 2² | found-order-of-operations | line 1 | arithmetic | yes | pass |
+| pool-found-order-of-operations-6 | Simplify 22 − 3 · 2² | found-order-of-operations | line 1 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-7 | Paint for squares (story; equation Simplify 3 · 5² + 6) | found-order-of-operations | line 2 | order-of-operations | yes | pass |
 | pool-found-order-of-operations-8 | Simplify 10 ÷ 2 · 4 | found-order-of-operations | line 1 | arithmetic | yes | pass |
-| pool-found-order-of-operations-9 | Simplify 6 + 3(8 − 5)² | found-order-of-operations | line 2 | arithmetic | yes | pass |
+| pool-found-order-of-operations-9 | Simplify 6 + 3(8 − 5)² | found-order-of-operations | line 2 | order-of-operations | yes | pass |
 | pool-found-evaluate-expression-1 | Taxi fare (story; equation Evaluate 5 + 3m for m = 7) | found-evaluate-expression | line 2 | arithmetic | yes | pass |
 | pool-found-evaluate-expression-2 | Evaluate 4x + 8 for x = 5 | found-evaluate-expression | line 1 | arithmetic | yes | pass |
 | pool-found-evaluate-expression-3 | Evaluate 2x + 9 for x = 2 | found-evaluate-expression | line 1 | arithmetic | yes | pass |
@@ -2712,9 +2819,9 @@ prime | yes | yes | pass |
 | pool-expr-mult-monomials-7 | A prism (story; equation Simplify 3x · 3x³ · x) | expr-mult-monomials | line 3 | exponent-rules | yes | pass |
 | pool-expr-mult-monomials-8 | Simplify (2x)(4x³)(−2x) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
 | pool-expr-mult-monomials-9 | Simplify (2x)(2x²)(−x) | expr-mult-monomials | line 2 | exponent-rules | yes | pass |
-| pool-expr-power-monomial-1 | A square with a side of a term (story; equation Simplify (2x²)²) | expr-power-monomial | line 2 | other | yes | pass |
-| pool-expr-power-monomial-2 | Simplify (5x³)² | expr-power-monomial | line 1 | other | yes | pass |
-| pool-expr-power-monomial-3 | Simplify (4x²)² | expr-power-monomial | line 1 | other | yes | pass |
+| pool-expr-power-monomial-1 | A square with a side of a term (story; equation Simplify (2x²)²) | expr-power-monomial | line 2 | power-skipped-coefficient | yes | pass |
+| pool-expr-power-monomial-2 | Simplify (5x³)² | expr-power-monomial | line 1 | power-skipped-coefficient | yes | pass |
+| pool-expr-power-monomial-3 | Simplify (4x²)² | expr-power-monomial | line 1 | power-skipped-coefficient | yes | pass |
 | pool-expr-power-monomial-4 | A cube (story; equation Simplify (3x)³) | expr-power-monomial | line 2 | exponent-rules | yes | pass |
 | pool-expr-power-monomial-5 | Simplify (3x²)³ | expr-power-monomial | line 1 | exponent-rules | yes | pass |
 | pool-expr-power-monomial-6 | Simplify (2x)³ | expr-power-monomial | line 1 | exponent-rules | yes | pass |
@@ -2958,14 +3065,14 @@ prime | yes | yes | pass |
 | pool-exp-interpret-params-8 | Simplify 1 − 35/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-9 | Simplify 1 + 22/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-evaluate-1 | Savings after some years (story; equation Evaluate 250(1.1)^t for t = 2) | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-2 | Simplify 900(0.9)² | exp-evaluate | line 1 | arithmetic | yes | pass |
-| pool-exp-evaluate-3 | Simplify 250(1.1)² | exp-evaluate | line 1 | arithmetic | yes | pass |
-| pool-exp-evaluate-4 | A phone loses value (story; equation Evaluate 900(0.9)^t for t = 2) | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-2 | Simplify 900(0.9)² | exp-evaluate | line 1 | order-of-operations | yes | pass |
+| pool-exp-evaluate-3 | Simplify 250(1.1)² | exp-evaluate | line 1 | order-of-operations | yes | pass |
+| pool-exp-evaluate-4 | A phone loses value (story; equation Evaluate 900(0.9)^t for t = 2) | exp-evaluate | line 2 | order-of-operations | yes | pass |
 | pool-exp-evaluate-5 | Evaluate 20(3)^x for x = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
 | pool-exp-evaluate-6 | Evaluate 640(0.5)^x for x = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
 | pool-exp-evaluate-7 | Cells that multiply (story; equation Evaluate 100(2)^h for h = 5) | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-8 | Evaluate 640(0.5)^t for t = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
-| pool-exp-evaluate-9 | Evaluate 300(1.2)^t for t = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-8 | Evaluate 640(0.5)^t for t = 3 | exp-evaluate | line 2 | order-of-operations | yes | pass |
+| pool-exp-evaluate-9 | Evaluate 300(1.2)^t for t = 3 | exp-evaluate | line 2 | order-of-operations | yes | pass |
 | pool-exp-write-context-1 | Write the exponential equation (story; equation Solve 35(3)^d = 2835) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-write-context-2 | Write the exponential equation (story; equation Solve 3(4)^m = 192) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-write-context-3 | Tripling (story; equation Solve 2(3)^d = 54) | exp-write-context | line 1 | add-vs-multiply | yes | pass |

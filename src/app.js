@@ -676,7 +676,7 @@
   }
   // Skill ids for the typed problem, from its shape; [] when not sure. Only the teacher view and the click record use them.
   function typedSkills() { return D.skillsFor ? D.skillsFor(problemText(), S, { prereqs: window.StepCheckSkillPrereqs || null }) : []; }
-  function checkOpts() { if (state.topic === 'regents') return rgCheckOpts(); return wordProblem() ? { word: true } : undefined; }   // a Regents question says itself whether its first line is the student's own equation
+  function checkOpts() { if (state.topic === 'regents') return rgCheckOpts(); var wp = wordProblem(); return wp ? (wp.modelGiven ? { word: true, modelGiven: true } : { word: true }) : undefined; }   // a Regents question says itself whether its first line is the student's own equation
   function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
   // An AI hint is also checked for the answer said with another letter ("x = 2" on a problem in n): anyLetter.
   function aiLeakOpts() { var w = wordProblem(); return w ? { model: w.target, anyLetter: true } : { anyLetter: true }; }
@@ -1000,7 +1000,13 @@
     if (inIsText(text)) return t('in-placeholder');
     var own = shapePlaceholder(text);
     if (own) return own;
-    if (wordProblem() && checkOpts()) return t('placeholder-word', { v: S.analyzeProblem(text).variable || 'x' });
+    if (wordProblem() && checkOpts()) {
+      // by the story's family, read from its hidden target (Simplify review K02): a number target asks for the math, a
+      // letter expression for the expression; an equation or inequality target keeps "your equation" (fixed words only)
+      var WP = S.analyzeProblem(text);
+      if (WP.ok && WP.kind === 'expr') return WP.numeric ? t('placeholder-word-num') : t('placeholder-word-expr', { v: WP.variable || 'x' });
+      return t('placeholder-word', { v: WP.variable || 'x' });
+    }
     // core (resolved K19 §3): Math keys wait until line 1 has text, so a problem with ≤, ≥ or √ says how to type it
     if (coreOn()) {
       var sign = /≤|<=/.test(text) ? ['≤', '<='] : /≥|>=/.test(text) ? ['≥', '>='] : /√|sqrt\(/.test(text) ? ['√', 'sqrt('] : null;
@@ -1151,6 +1157,8 @@
     return said;
   }
   function lookPartText(raw, span) { var R = lookRange(raw, span); return R.text.slice(R.start, R.end); }
+  // (the merge: K14 C8's lone-sign words are spotWords above, through src/speak.js spot(), the hints builder's K22 copy;
+  // the engine builder's lookPartWords was the same job and is not kept)
   // trim: spaces at the part's ends stay outside the mark (the typed-text map can widen "f(" to " f(")
   function lookLine(raw, span, trim) {
     var R = lookRange(raw, span), el = h('span', { class: 'look-line look-line--' + span.level, 'aria-hidden': 'true', translate: 'no', dir: 'ltr' });   // K12: the student's own line, never translated or reordered
@@ -1668,7 +1676,41 @@
     var open = problemText();
     if (!open || !NX || !NX.sameProblem) return false;
     var P = nmRead(open), Q = nmRead(it.check || it.text);
-    try { return !!(P && Q && NX.sameProblem(P, Q)); } catch (e) { return false; }
+    try { if (P && Q && NX.sameProblem(P, Q)) return true; } catch (e) { return false; }
+    return warmLeaks(it, open, Q);
+  }
+  // A warm-up item whose shown answer would give the open problem away (Simplify review K06, rules guard R3): its answer
+  // refused by the leak guard against the open problem, or the item is "Solve" plus a line on the student's sheet
+  // ("Solve 6x = 42" when line 1 of the open problem is 6x = 42), whose answer is the next step of their own work.
+  function warmLeaks(it, open, Q) {
+    if (NX && NX.warmLeak) return NX.warmLeak(it, open, state.lines || [], leakOpts());   // the pure check (src/steps.js), tested in Node
+    try {
+      if (it.story) return false;
+      var OP = S.analyzeProblem(open);
+      if (OP && OP.ok) {
+        var ans = it.answer || null;
+        if (!ans) { var wp = S.check(it.check || it.text, []).problem; ans = wp && wp.answerText; }
+        if (ans && S.leakCheck(ans, OP, leakOpts())) return true;
+      }
+      if (!Q || !NX || !NX.sameProblem) return false;
+      return (state.lines || []).some(function (ln) {
+        var tx = String(ln || '').replace(/^\s+|\s+$/g, '');
+        if (!tx || !/[=<>\u2264\u2265]/.test(tx)) return false;
+        var L = nmRead('Solve ' + tx);
+        return !!(L && NX.sameProblem(L, Q));
+      });
+    } catch (e) { return false; }
+  }
+  // The warm-up judges an answer as the Quick review does (Simplify review K15; src/review.js judge): finished work is
+  // right, a flagged line is a miss, and an answer the engine can't read or a right step that is not the end keeps the
+  // same try, with the engine's own sentence (a story: its equation is the answer). Rule 1: the engine decides.
+  function warmJudge(item, answer) {
+    var j = NX && NX.judgeAnswer ? NX.judgeAnswer(item.check || item.text, answer, { word: !!item.story }) : { verdict: 'keep', r: null }, r = j.r;
+    if (j.verdict === 'right') return { pass: true };
+    if (j.verdict === 'miss') return { pass: false, mid: D.pickMistake(r) };
+    if (!r) return { pass: null, keep: t('diag-unreadable-any') };
+    if (r.firstUnreadable >= 0) return { pass: null, keep: t('diag-unreadable-any') };   // the check-ups' own note (resolved K15, part 1)
+    return { pass: null, keep: item.story ? t('diag-incomplete') : (engineText(r) || t('diag-incomplete')) };
   }
   // the catch-all slips (an arithmetic slip, a sign slip, a slip the engine can't name) have no kind of step of their
   // own: their warm-up is three problems of the problem's own main skill (plain ones, easiest first, finished by the
@@ -1735,12 +1777,18 @@
     var Wm = state.warm, item = warmItem();
     if (!Wm || !item || (Wm.msg && !Wm.retry)) return;
     var text = item.check || item.text, answer = (skip || show) ? '' : Wm.answer.trim(), pass = false, mid = null;
+    Wm.keep = null;
     if (answer) {
-      var r = S.check(text, [answer], item.story ? { word: true } : undefined);
-      if (r.ok) {
-        pass = item.story ? (r.firstWrong < 0 && r.firstUnreadable < 0 && r.modelIndex === 0) : r.state === 'complete';
-        if (!pass && r.firstWrong >= 0) mid = D.pickMistake(r);
+      var wj = warmJudge(item, answer);
+      // unreadable or a step on the way: the same try, the engine's own sentence, Check and Skip stay (never a miss)
+      if (wj.pass === null) {
+        Wm.keep = wj.keep;
+        renderFeedback();
+        var wi = $('warm-input');
+        if (wi) { wi.setAttribute('aria-describedby', 'warm-keep'); wi.focus(); }
+        return;
       }
+      pass = wj.pass; mid = wj.mid || null;
     }
     // the first miss: a hint (the question for the slip the engine saw, else for the warm-up's mistake type) and one
     // more try; the same slip as the student's own is said so
@@ -1772,7 +1820,7 @@
   function warmNext() {
     var Wm = state.warm;
     if (!Wm) return;
-    Wm.at++; Wm.answer = ''; Wm.msg = null; Wm.help = null; Wm.retry = false; Wm.shown = null;
+    Wm.at++; Wm.answer = ''; Wm.msg = null; Wm.help = null; Wm.retry = false; Wm.shown = null; Wm.keep = null;
     if (Wm.at >= Wm.items.length) { Wm.done = true; }
     renderFeedback();
     pmLand(Wm.done ? '[data-fk="warm-back"]' : '#warm-input');
@@ -1803,10 +1851,13 @@
     var row = h('div', { class: 'coach-actions' });
     // the message, the hint after a miss, and the answer when it is shown ("Answer" tag)
     if (Wm.msg) {
-      q.appendChild(h('p', { class: 'warm-msg', role: 'status', 'data-fk': 'warm-msg', tabindex: '-1', text: t(Wm.msg.key) }));
+      // after a miss, a kept try's own note replaces "Not yet …", so the box never says both at once
+      if (!(Wm.retry && Wm.keep)) q.appendChild(h('p', { class: 'warm-msg', role: 'status', 'data-fk': 'warm-msg', tabindex: '-1', text: t(Wm.msg.key) }));
       if (Wm.help) q.appendChild(h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: t('hint-1') }), glMark(h('p', { class: 'hint-text' }, mathNodes(Wm.help, true)), glData(item.text))));
       if (Wm.shown) q.appendChild(h('p', { class: 'warm-shown' }, h('span', { class: 'hint-tag', text: t('warm-answer-tag') }), ' ', mathNodes(Wm.shown, true)));
     }
+    // a step on the way, or a line the engine can't read: its sentence, and the same try (Simplify review K15)
+    if (Wm.keep && (!Wm.msg || Wm.retry)) q.appendChild(h('p', { class: 'warm-msg warm-keep', id: 'warm-keep', role: 'status', 'data-fk': 'warm-keep', text: Wm.keep }));
     // no answer checked yet: Check and Skip; after the first miss: Check again and Show me how; then the way on
     if (!Wm.msg || Wm.retry) {
       row.appendChild(h('button', { type: 'button', class: 'btn btn--primary', 'data-fk': 'warm-check', onclick: function () { warmCheck(false); } }, t(Wm.retry ? 'warm-again' : 'warm-check')));
@@ -6696,6 +6747,15 @@
     renderTreeDetails();
     if ($('unl-done')) $('unl-done').focus();
   }
+  // a right step that is not the end, on a check-up or unlock question: the engine's own sentence about what is left
+  // ("x is by itself. Now simplify the number on the other side."; Simplify review K15); a check with no sentence keeps
+  // the general note
+  // the unlock check's note on a first unfinished answer: the engine's own finish sentence (Simplify review K15, part 2);
+  // the two check-ups keep their own note, since the check-up never shows a verdict (owner decision 7)
+  function finishNote(r) {
+    var e = r && r.messageKey ? engineText(r) : '';
+    return e ? { text: e } : 'diag-incomplete';
+  }
   function unlockAnswer() {
     var U = tree.unlock, input = $('unl-answer');
     if (!U || !U.current) return;
@@ -6703,7 +6763,7 @@
     if (!text) { U.note = 'unl-empty'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     var r = S.check(q.text, [text]);
     if (!r.ok || r.state === 'unreadable') { U.typed = text; U.note = 'diag-unreadable'; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { text: noStepsNote(q.text) } : 'diag-incomplete'; U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !U.again) { U.typed = text; U.note = r.state === 'no-steps' ? { text: noStepsNote(q.text) } : finishNote(r); U.again = true; renderTreeDetails(); if ($('unl-answer')) $('unl-answer').focus(); return; }
     U.state = UNL.answer(U.plan, U.state, U.current, r.state === 'complete');
     unlockNext();
   }
@@ -6727,7 +6787,7 @@
       else if (res.passed) {
         box.appendChild(h('p', { text: t('unl-passed', { skill: skillName(n.id) }) }));
         if (res.covered.length) box.appendChild(h('p', { text: t('unl-covered', { skills: res.covered.map(skillName).join(', ') }) }));
-      } else if (res.gap) box.appendChild(h('p', { text: t('unl-failed', { skill: skillName(res.gap) }) }));
+      } else if (res.gap) box.appendChild(h('p', { text: t(res.gapIsTarget ? 'unl-failed-target' : 'unl-failed', { skill: skillName(res.gap) }) }));
       var acts = h('div', { class: 'diag-actions' });
       if (res.passed) acts.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-practice', onclick: function () { tree.unlock = null; practiceSkill(n.id); } }, t('tree-practice')));
       else if (res.gap && !U.stopped) acts.appendChild(h('button', { type: 'button', class: 'btn btn--primary', id: 'unl-practice', onclick: function () { tree.unlock = null; practiceSkill(res.gap); } }, t('unl-practice', { skill: skillName(res.gap) })));

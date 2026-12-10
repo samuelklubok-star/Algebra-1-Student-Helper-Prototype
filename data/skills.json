@@ -523,6 +523,7 @@
     ],
     "commonMistakes": [
       "inverse-operation",
+      "divided-other-order",
       "move-term-sign",
       "sign-slip",
       "arithmetic",
@@ -1001,18 +1002,14 @@
     ],
     "commonMistakes": [
       "exponent-rules",
+      "power-skipped-coefficient",
       "sign-slip"
     ],
     "moves": [
       "exponent-rule",
       "power"
     ],
-    "proposedMistakes": [
-      {
-        "id": "power-skipped-coefficient",
-        "label": "Raised the variable to the power but not the number in front"
-      }
-    ],
+    "proposedMistakes": [],
     "engineSupport": "checkable",
     "reviewNotes": "The codes follow the same reasoning as expr-mult-monomials. Students need this later for squaring binomials and for spotting squares like 16x² = (4x)²."
   },
@@ -1033,16 +1030,13 @@
     ],
     "commonMistakes": [
       "exponent-rules",
+      "zero-power-is-zero",
       "arithmetic"
     ],
     "moves": [
       "exponent-rule"
     ],
     "proposedMistakes": [
-      {
-        "id": "zero-power-is-zero",
-        "label": "Thought a zero exponent makes the term 0"
-      },
       {
         "id": "divided-exponents",
         "label": "Divided the exponents instead of subtracting them"
@@ -1407,6 +1401,7 @@
     ],
     "commonMistakes": [
       "inverse-operation",
+      "divided-other-order",
       "move-term-sign",
       "divide-one-term",
       "sign-slip",

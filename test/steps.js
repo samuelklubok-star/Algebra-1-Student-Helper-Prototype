@@ -157,7 +157,14 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   ['f(x) = 2x + 1 and g(x) = f(x + 2). Write g(x).', 'g(x) = 2x + 4 + 1', 'combine-like-terms', '+ 4 + 1', 'expr'],
   ['f(x) = 2x + 1 and g(x) = f(x + 2). Write g(x).', 'g(x) = 2x + 5', null, null, null],
   ['f(x) = 2x + 1. If g(x) = f(x) + k and g(0) = 6, find k.', '6 = 1 + k', 'undo-add-sub', '1', 'statement'],
-  ['f(x) = 2x + 1. If g(x) = f(x) + k and g(0) = 6, find k.', 'k = 5', null, null, null]
+  ['f(x) = 2x + 1. If g(x) = f(x) + k and g(0) = 6, find k.', 'k = 5', null, null, null],
+  // Simplify review K02: a label the story's grey text asks for ("x = -8 + 10", "-8 + 10 = x") plans from the work
+  // after it, as check() reads it, and marks the part in the line as written
+  ['Simplify -8 + 10', 'x = -8 + 10', 'add-signed', '-8 + 10', 'expr', 'x = -8 + 10'],
+  ['Simplify -8 + 10', '-8 + 10 = x', 'add-signed', '-8 + 10', 'expr', '-8 + 10 = x'],
+  // K04 part 4: the letter to the power 0 or 1 left in the answer is an exponent rule, the power marked
+  ['Simplify (6x^2) ÷ (3x^2)', '2x^0', 'exponent-rule', 'x^0', 'expr'],
+  ['Simplify 4x^2 ÷ (2x)', '2x^1', 'exponent-rule', 'x^1', 'expr']
 ].forEach(([text, from, move, part, kind, shown]) => {
   const P = S.analyzeProblem(text), pl = ST.plan(P, from, {}), where = `hand case ${text} from ${from || 'the problem'}`;
   if (move === null) {

@@ -124,6 +124,9 @@
     // K04: the letter to the power 0 or 1 (2x^0, 3x^1): an exponent rule writes it more simply
     var p01 = P.numeric ? null : /[a-z]\s*\^\s*\(?\s*[01](?![\d.])\s*\)?/.exec(norm);
     if (p01) return { move: 'exponent-rule', focus: span(p01.index, p01.index + p01[0].length) };
+    // the letter to the power 0 or 1 (2x^0, 2x^1): an exponent rule, the power marked (Simplify review K04 part 4)
+    var tp = p01 || P.numeric ? null : new RegExp(P.variable + '\\s*\\^\\s*(?:0+|0*1)(?![\\d.])').exec(norm);
+    if (tp) return { move: 'exponent-rule', focus: span(tp.index, tp.index + tp[0].length) };
     if (P.numeric || (T && T.ok && !T.variables.length)) return numericPlan(norm, T, P.raw);
     // products of groups, powers of groups: multiply them out (desc: the words that fit it at hint 4, review 2-16)
     if (!T || !T.ok) return { move: 'distribute', focus: whole(norm), desc: /\)\s*\^\s*2(?![\d.])/.test(norm) ? 'power-group' : /\)\s*\*?\s*\(/.test(norm) ? 'groups' : null };
@@ -272,6 +275,16 @@
       var ft = fromText == null ? null : S.funcLine(P, fromText);
       if (fromText != null && !ft) return { ok: false, reason: 'unknown' };
       return plan(P.inner, ft, { word: opts.word });
+    }
+    // a label in front of number work ("x = -8 + 10", the story's grey text asks for x): plan from the work after it,
+    // as check() reads it, and mark the part in the line as written (Simplify review K02, part 2)
+    if (fromText != null && P.kind === 'expr' && P.numeric && S.labelWork) {
+      var lw = S.labelWork(P, fromText);
+      if (lw) {
+        var lp = plan(P, lw, opts), full = S.normalize(fromText), lwn = S.normalize(lw), at = full.lastIndexOf(lwn);
+        if (lp.ok && lp.text === lwn && at >= 0 && lp.focus) { lp.focus = { start: lp.focus.start + at, end: lp.focus.end + at }; lp.text = full; }
+        return lp;
+      }
     }
     var norm = S.normalize(fromText == null ? P.body : fromText);
     // the whole work so far (opts.lines): finished means there is no next move
@@ -1614,7 +1627,49 @@
     return r && (r.state === 'wrong' || r.state === 'incomplete') ? ex : null;
   }
 
-  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample,
+  // A side path's one typed answer judged like the sheet and the Quick review (Simplify review K15): 'right' when the
+  // engine finds it finished (a story: its own equation checks out as line 1), 'miss' when the engine flags it, 'keep'
+  // when it can't read it or it is a right step that is not the end (the same try; the page shows the engine's own
+  // sentence from r). Never a verdict of its own: every word comes from StepCheck.check.
+  function judgeAnswer(text, answer, opts) {
+    var a = String(answer == null ? '' : answer).replace(/^\s+|\s+$/g, ''), word = !!(opts && opts.word), r = null;
+    if (!a) return { verdict: 'keep', r: null, empty: true };
+    try { r = S.check(text, [a], word ? { word: true } : undefined); } catch (e) { r = null; }
+    if (!r || !r.ok) return { verdict: 'keep', r: null };
+    if (word) {
+      if (r.firstWrong < 0 && r.firstUnreadable < 0 && r.modelIndex === 0) return { verdict: 'right', r: r };
+      return { verdict: r.firstWrong >= 0 ? 'miss' : 'keep', r: r };
+    }
+    if (r.state === 'complete') return { verdict: 'right', r: r };
+    if (r.firstWrong >= 0) return { verdict: 'miss', r: r };
+    return { verdict: 'keep', r: r };
+  }
+
+  // A warm-up item whose shown answer would give the open problem away (Simplify review K06, rules guard R3): its answer
+  // refused by the leak guard against the open problem, or the item is "Solve" plus a line on the student's sheet
+  // ("Solve 6x = 42" when line 1 of the open problem is 6x = 42), whose answer is the next step of their own work.
+  // item: { text, check, answer, story }; open: the open problem's text; lines: the sheet's lines; leakOpts: as the
+  // page passes to S.leakCheck (a story's hidden target). A story item is never refused (its answer is its equation).
+  function warmLeak(item, open, lines, leakOpts) {
+    try {
+      if (!item || item.story) return false;
+      var OP = S.analyzeProblem(open);
+      if (OP && OP.ok) {
+        var ans = item.answer || null;
+        if (!ans) { var wp = S.check(item.check || item.text, []).problem; ans = wp && wp.answerText; }
+        if (ans && S.leakCheck(ans, OP, leakOpts)) return true;
+      }
+      var Q = readProblem(item.check || item.text);
+      return (lines || []).some(function (ln) {
+        var tx = String(ln || '').replace(/^\s+|\s+$/g, '');
+        if (!tx || !/[=<>\u2264\u2265]/.test(tx)) return false;
+        var L = readProblem('Solve ' + tx);
+        return !!(L && L.ok && Q && Q.ok && sameProblem(L, Q));
+      });
+    } catch (e) { return false; }
+  }
+
+  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
-    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep };
+    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep, judgeAnswer: judgeAnswer };
 }));
