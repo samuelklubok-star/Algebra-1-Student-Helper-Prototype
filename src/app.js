@@ -11918,7 +11918,7 @@
       // the merge: help the done rule counts that was not a press (worked lines from a review, line 1 done for them) is on
       // the card too, so a solve the tree counts "with help" never reads "done with no help asked"
       var kinds = hpKinds();
-      (sh.help || []).forEach(function (x) { if (x && x.kind && kinds.indexOf(x.kind) >= 0 && !e.help[x.kind]) e.help[x.kind] = 1; });
+      if (!sh.clean) (sh.help || []).forEach(function (x) { if (x && x.kind && kinds.indexOf(x.kind) >= 0 && !e.help[x.kind]) e.help[x.kind] = 1; });
       // K09: a solve with no help asked clears a repeat on its node (a later problem, no slip of that kind on it)
       if (sh.clean) (tree.cleanSolves || (tree.cleanSolves = [])).push({ node: e.skills[0] || null, seq: ++hoSeq, types: hpSlips(key).map(function (x) { return x.id; }) });
     }
@@ -11968,7 +11968,8 @@
     var used = hpHelpWords(e.help);
     if (e.done) {
       if (e.guess) return e.guess === 'first' ? 'right on the first pick' : 'right after ' + (e.picks || 2) + ' picks';
-      if (used || hpPressed(e)) return 'done with help' + (used ? ': ' + used : '');
+      // (a press the done rule does not count, such as "What's next?" steps 1 to 3, is still named: K18, K20 "pressed")
+      if (used || hpPressed(e)) { var said = used || hoHelpWords(e.help).replace(/^help used: (none)?/, ''); return 'done with help' + (said ? ': ' + said : ''); }
       if (e.answerOnly) return 'right answer in one line, no steps shown';
       return 'done with no help asked';
     }

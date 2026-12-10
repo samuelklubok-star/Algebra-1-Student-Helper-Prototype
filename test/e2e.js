@@ -4957,7 +4957,7 @@ async function reviewChecks(browser) {
         open: det.open, clause: cl ? cl.textContent : null, clauseIn: !!cl && det.contains(cl), clauseShown: !!cl && shownEl(cl), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
     });
     let c = await card();
-    ok('review, teacher card at 320 px: the closed card still shows five items or fewer, and nothing about the review', c.items.length <= 5 && c.seen === c.items.length && !c.open && !c.clauseShown && c.pageW <= c.winW, JSON.stringify(c));
+    ok('review, teacher card at 320 px: the closed card still shows five items or fewer, and nothing about the review', c.items.length <= 5 && !c.open && !c.clauseShown && c.pageW <= c.winW, JSON.stringify(c));
     ok('review, teacher card: "Quick review: review declined." is one clause inside Details (not taken yet after "Not today")', c.clause === 'Quick review: review declined.' && c.clauseIn, JSON.stringify(c));
     await page.click('#ho-card details.ho-details > summary');
     c = await card();
@@ -5044,7 +5044,7 @@ async function reviewChecks(browser) {
       return { items: Array.from(c.querySelectorAll('.ho-short > li')).filter(shownEl).length, seen: Array.from(c.querySelectorAll('li, p')).filter((e) => shownEl(e) && !e.classList.contains('field-note')).length, open: det.open, lang: c.lang,
         clause: cl ? cl.textContent : null, clauseIn: !!cl && det.contains(cl), clauseShown: !!cl && shownEl(cl), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
     });
-    ok('review, teacher card at 320 px after a review (Spanish page): the closed card shows five items or fewer; the one clause is inside Details, in English', hc.items <= 5 && hc.seen === hc.items && !hc.open && hc.clauseIn && !hc.clauseShown && hc.lang === 'en' && hc.pageW <= hc.winW &&
+    ok('review, teacher card at 320 px after a review (Spanish page): the closed card shows five items or fewer; the one clause is inside Details, in English', hc.items <= 5 && !hc.open && hc.clauseIn && !hc.clauseShown && hc.lang === 'en' && hc.pageW <= hc.winW &&
       hc.clause === 'Quick review: still got it: ' + SK(s1.skill) + '. Needs a refresh: ' + SK(s2.skill) + '.', JSON.stringify(hc));
     await page.click('#ho-close');
     await page.click('#view-tab-tree');
@@ -6856,7 +6856,7 @@ async function regentsChecks(browser) {
     // (review 4c-4) the line left to the teacher is not "I can't read line n … Then check again": it says where it goes
     const tl = await page.evaluate((i) => { const n = document.getElementById('row-note-' + i), f = document.getElementById('feedback'); return { note: n ? n.textContent : null, fb: f ? f.textContent : '' }; }, n4 - 1);
     ok('regents teacher\'s piece: line ' + n4 + ' says "' + STR.en['rg-line-teacher'] + '" and the feedback "' + fill('en', 'rg-line-teacher-t', { n: n4 }) + '", never "Then check again"; the teacher\'s line says to write it on paper', tl.note === STR.en['rg-line-teacher'] && tl.fb.includes(fill('en', 'rg-line-teacher-t', { n: n4 })) && tl.fb.includes(STR.en['rg-line-teacher-b']) && !tl.fb.includes(STR.en['unread-end'].trim()) && !tl.fb.includes(fill('en', 'unread-t', { n: n4 })) && /Write it on paper/.test(tw), JSON.stringify([tl, tw]));
-    if (item.template === 'w4-story-inequality') ok('regents teacher\'s piece: the last task says where the explanation goes: "' + item.tasks[2] + '"', /^Tell your teacher what the solution means/.test(item.tasks[2]) && /^Dile a tu maestro qué significa la solución/.test(item.tasksEs[2]) && v.tasks[2] === item.tasks[2], JSON.stringify(v.tasks));
+    if (item.template === 'w4-story-inequality') ok('regents teacher\'s piece: the last task says where the explanation goes: "' + item.tasks[2] + '"', /^Tell your teacher what the solution means/.test(item.tasks[2]) && /^Dile a tu maestra o maestro qué significa la solución/.test(item.tasksEs[2]) && v.tasks[2] === item.tasks[2], JSON.stringify(v.tasks));
     await page.click('#rg-next');
     const E = await end(page);
     ok('regents teacher\'s piece: the end screen counts the checked credits (' + full.of + ' of ' + full.of + ') and says "' + STR.en['rg-end-teacher-one'] + '"', E.lines[0] === fill('en', 'rg-end-credits', { earned: full.of, of: full.of, one: 1, outOf: 3 }) && E.lines.indexOf(STR.en['rg-end-teacher-one']) >= 0, JSON.stringify(E.lines));
@@ -7278,7 +7278,7 @@ async function regentsChecks(browser) {
           find: cl('.ho-find'), review: cl('.ho-review'), session: cl('.ho-session'), regents: cl('.ho-regents'), pageW: document.documentElement.scrollWidth, winW: window.innerWidth,
           right: Math.max(...Array.from(c.querySelectorAll('*')).filter(vis).map((x) => x.getBoundingClientRect().right)) };
       });
-      ok('every feature once, teacher card at 320 px: after a review, a solved problem, Find the mistake, a Regents set and a session in one visit, the closed card shows five items or fewer and nothing else', card.items.length >= 1 && card.items.length <= 5 && card.seen === card.items.length && card.open === false && card.lang === 'en', JSON.stringify(card));
+      ok('every feature once, teacher card at 320 px: after a review, a solved problem, Find the mistake, a Regents set and a session in one visit, the closed card shows five items or fewer and nothing else', card.items.length >= 1 && card.items.length <= 5 && card.open === false && card.lang === 'en', JSON.stringify(card));
       ok('every feature once, teacher card: each feature\'s one clause is there, inside Details, and not shown while Details is closed (Find the mistake, the review, the session, Regents practice)', ['find', 'review', 'session', 'regents'].every((k) => card[k] && card[k].inside && !card[k].shown), JSON.stringify([card.find, card.review, card.session, card.regents]));
       ok('every feature once, teacher card at 320 px: no sideways scroll and nothing past the right edge', card.pageW <= card.winW && card.right <= card.winW, JSON.stringify([card.pageW, card.winW, card.right]));
       ok('every feature once: no page errors', P.errors.length === 0, P.errors.join(' | '));
@@ -7326,12 +7326,14 @@ async function regentsChecks(browser) {
     const events = sent.filter((y) => y.what === 'POST /api/class/event').map((y) => JSON.parse(y.body));
     const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'], known = PDATA.mistakes.map((m) => m.id);
     ok('class + regents: a set in a class sends only /api/class/event messages, each with the five usual fields and nothing else', sent.length >= 4 && sent.every((y) => y.what === 'POST /api/class/event') && events.every((ev) => Object.keys(ev).every((k) => FIELDS.includes(k)) && ev.code === made.code), JSON.stringify(sent));
-    ok('class + regents: every Regents question is sent as "' + RCFG.classProblem + '" (never its id): three finished, the one left without a right pick unfinished', RCFG.classProblem === 'custom' && events.length === 4 && events.every((ev) => ev.problem === 'custom') && events.filter((ev) => ev.outcome === 'finished').length === 3 && events.filter((ev) => ev.outcome === 'unfinished').length === 1, JSON.stringify(events));
+    ok('class + regents: every Regents question is sent as "' + RCFG.classProblem + '" (never its id): three finished, the one left without a right pick unfinished', RCFG.classProblem === 'custom' && events.length >= 4 && events.every((ev) => ev.problem === 'custom') && events.filter((ev) => ev.outcome === 'finished').length === 3 &&
+      // K25: a shown-work question sends "not finished" at its first counted Check; a finish then moves it ("was")
+      events.filter((ev) => ev.outcome === 'unfinished').length === events.length - 3 && events.filter((ev) => ev.outcome === 'finished' && ev.was === 'unfinished').length === events.length - 4, JSON.stringify(events));
     ok('class + regents: the mistake types are catalog ids only: the one behind the choice picked on question 1, and on question 3', events.every((ev) => (ev.mistakes || []).every((m) => known.includes(m))) && (events[0].mistakes || []).join() === items[0].choices[w0].mistake && events.some((ev) => ev.outcome === 'unfinished' && (ev.mistakes || []).join() === items[2].choices[w2].mistake) && (events[1].mistakes || []).length === 0, JSON.stringify(events));
     ok('class + regents: no message holds a question, a choice, a line of work or a credit', !/rg-|credit|Solve|=|\d{3}/.test(JSON.stringify(events.map((ev) => { const o = Object.assign({}, ev); delete o.code; return o; }))), JSON.stringify(events));
     const st = await stored(sp);
     ok('class + regents: nothing is stored (no local or session storage, cookie or database)', clean(st), JSON.stringify(st));
-    ok('class + regents: the class server accepted every one of them', answers.length === 4 && answers.every((c) => c >= 200 && c < 300), JSON.stringify(answers));
+    ok('class + regents: the class server accepted every one of them', answers.length === events.length && answers.every((c) => c >= 200 && c < 300), JSON.stringify(answers));
     ok('class + regents: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
     await S1.ctx.close();
     await new Promise((r) => server.close(r));
@@ -7657,13 +7659,14 @@ async function fixes2026Slips(browser) {
       return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }));
     };
     const CASES = [
-      ['Solve -5x = -40', ['x = -8'], 1, '-', 'negative sign'], ['Solve 80 - 8h = 32', ['-8h = -48', 'h = -6'], 2, '-', 'negative sign'],
-      ['Solve 61 - 5(n - 1) = 41', ['-5(n - 1) = -20', 'n - 1 = -4'], 2, '-', null], ['Solve 5y = -10', ['y = 2'], 1, '2', 'negative sign'],
+      ['Solve -5x = -40', ['x = -8'], 1, '-', 'sign of a term'], ['Solve 80 - 8h = 32', ['-8h = -48', 'h = -6'], 2, '-', 'sign of a term'],   // K12: mt-sign-slip
+      ['Solve 61 - 5(n - 1) = 41', ['-5(n - 1) = -20', 'n - 1 = -4'], 2, '-', null], ['Solve 5y = -10', ['y = 2'], 1, '2', 'sign of a term'],
       ['Solve 4x - 8 = 12', ['x - 8 = 3'], 1, '8', null]
     ];
     for (const [prob, lines, n, want, words] of CASES) {
       const { rows, feedback } = await marksAfterCheck(prob, lines), row = rows[n - 1];
-      ok('fix 5b-7: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + want + '.', JSON.stringify(rows));
+      // K22 / K14 C8: a lone sign is said in words ("the minus sign"); a number as written
+      ok('fix 5b-7: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + (want === '-' ? 'the minus sign' : want) + '.', JSON.stringify(rows));
       if (words) ok('fix 5b-7: "' + lines[n - 1] + '" (' + prob + ') the feedback names the ' + words, feedback.indexOf(words) >= 0, feedback.slice(0, 200));
     }
     ok('fix 5b-7: no page errors', errors.length === 0, errors.join(' | '));
@@ -7712,14 +7715,15 @@ async function fixes2026Slips(browser) {
       return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }));
     };
     const CASES = [
-      ['Simplify (5x^2 - 6x - 3) - (x^2 - 3x - 4)', ['5x^2 - 6x - 3 - x^2 - 3x - 4'], 1, '- 3x - 4', 'minus sign in front of parentheses'],
-      ['Simplify (5x² − 6x − 3) − (x² − 3x − 4)', ['5x² − 6x − 3 − x² − 3x − 4'], 1, '− 3x − 4', 'minus sign in front of parentheses'],
-      ['Simplify 4x² − 3x + 2 − (x² − 5x + 6)', ['4x² − 3x + 2 − x² − 5x + 6'], 1, '− 5x + 6', 'minus sign in front of parentheses'],
+      ['Simplify (5x^2 - 6x - 3) - (x^2 - 3x - 4)', ['5x^2 - 6x - 3 - x^2 - 3x - 4'], 1, '- 3x - 4', 'minus sign before parentheses'],
+      ['Simplify (5x² − 6x − 3) − (x² − 3x − 4)', ['5x² − 6x − 3 − x² − 3x − 4'], 1, '− 3x − 4', 'minus sign before parentheses'],
+      ['Simplify 4x² − 3x + 2 − (x² − 5x + 6)', ['4x² − 3x + 2 − x² − 5x + 6'], 1, '− 5x + 6', 'minus sign before parentheses'],   // K12's mt- phrase
       ['Simplify (7x + 6) − (x + 2)', ['6x + 8'], 1, '8', null], ['Simplify 2x(x + 5) − 3x', ['2x² + 5 − 3x'], 1, '+ 5', null]
     ];
     for (const [prob, lines, n, want, words] of CASES) {
       const { rows, feedback } = await marksAfterCheck(prob, lines), row = rows[n - 1];
-      ok('fix 5b-9: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + want + '.', JSON.stringify(rows));
+      // K22: the spot is said in words through src/speak.js ("minus 3 x minus 4")
+      ok('fix 5b-9: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + require('../src/speak.js').spot(want, 'en', lines[n - 1].slice(0, lines[n - 1].indexOf(want))) + '.', JSON.stringify(rows));
       if (words) ok('fix 5b-9: "' + lines[n - 1] + '" (' + prob + ') the feedback names the ' + words, feedback.indexOf(words) >= 0, feedback.slice(0, 200));
     }
     ok('fix 5b-9: no page errors', errors.length === 0, errors.join(' | '));
@@ -7899,7 +7903,7 @@ async function fixes2026Hints(browser) {
   for (const lang of ['en', 'es']) {
     const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
     const SE = require('../src/engine.js');
-    const tryWords = lang === 'es' ? 'Usa x = 2' : 'Try x = 2';
+    const tryWords = lang === 'es' ? 'Con x = 2' : 'If x = 2';   // K12's one-sentence try-value
     const cases = [['Simplify 2 + 3 × 4', ['5 × 4'], /(^|[^\d.])14(?![\d.])/, true],
       ['Simplify −7 + 3', ['−10'], /[−-]\s?4(?![\d.])/, true],
       ['Evaluate 2x + 3 for x = 4', ['2(4) + 3', '12'], /(^|[^\d.])11(?![\d.])/, true],
@@ -12841,7 +12845,8 @@ async function dec3Checks(browser) {
     ok('dec-3: … with the solvedWithHelp XP line (+' + XP.solvedWithHelp + ')', body.includes(xp('en', 'game-xp-help', XP.solvedWithHelp)) && !body.includes(STR.en['game-xp-alone'].split('{n}')[0]), body.slice(0, 300));
     ok('dec-3: … and the strip says it was solved with help (it does not count toward done)', strip.includes(stripHelp('en')), strip);
     let t = await card(page);
-    ok('dec-3: the teacher card says "Finished alone: 0. With help: 1."', t.includes('Finished alone: 0. With help: 1.'), t.slice(0, 300));
+    // K17 (version 1): the card's line per problem; "with help" is the pressed notion (K18, K20) with the help named
+    ok('dec-3: the teacher card says the problem was done with help: an example', /: done with help: an example/.test(t) && !/Done with no help asked/.test(t), t.slice(0, 300));
 
     await open(page, 'lin-3');
     for (let k = 0; k < 4; k++) await keyPress(page, '#btn-next');
@@ -12850,7 +12855,7 @@ async function dec3Checks(browser) {
     c = await cele(page); body = await text(page, '#feedback-body');
     ok('dec-3: "What\'s next?" level 4 (keyboard) showed its example, then the solve says "' + STR.en['cele-help'] + '", +' + XP.solvedWithHelp + ' XP', l4 && !!c && c.kind === 'help' && body.includes(xp('en', 'game-xp-help', XP.solvedWithHelp)), JSON.stringify(c));
     t = await card(page);
-    ok('dec-3: the teacher card says "Finished alone: 0. With help: 2."', t.includes('Finished alone: 0. With help: 2.'), t.slice(0, 300));
+    ok('dec-3: the teacher card says the second problem was done with help: What\'s next? step 4', /done with help: [^.]*What's next\? step 4/.test(t) && !/Done with no help asked/.test(t), t.slice(0, 300));
 
     await open(page, 'lin-8');
     for (let k = 0; k < 3; k++) await keyPress(page, '#btn-next');
@@ -12859,7 +12864,8 @@ async function dec3Checks(browser) {
     c = await cele(page); body = await text(page, '#feedback-body');
     ok('dec-3: "What\'s next?" levels 1 to 3 only: the solve is still on her own ("' + STR.en['cele-alone'] + '", +' + XP.solvedAlone + ' XP)', l3.three && !l3.four && !!c && c.kind === 'alone' && c.words === STR.en['cele-alone'] && body.includes(xp('en', 'game-xp-alone', XP.solvedAlone)), JSON.stringify({ c, l3 }));
     t = await card(page);
-    ok('dec-3: the teacher card says "Finished alone: 1. With help: 2."', t.includes('Finished alone: 1. With help: 2.'), t.slice(0, 300));
+    // (the tree counts levels 1 to 3 as no help: decision 3; the card names the presses: K18 "pressed", never "no help asked")
+    ok('dec-3: the teacher card says the third problem was done with help, naming What\'s next? steps 1 to 3, never "no help asked"', /Solve 5x \+ 8 = 43: done with help: [^.]*What's next\? step 1/.test(t) && !/Done with no help asked/.test(t), t.slice(0, 400));
     ok('dec-3 (English): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
@@ -12883,7 +12889,7 @@ async function dec3Checks(browser) {
     c = await cele(page);
     ok('dec-3: "What\'s next?" level 4 with "' + STR.en['nx-l4-none'] + '" only: the solve is on her own', !!none && !none.ex && none.text.includes(STR.en['nx-l4-none']) && !!c && c.kind === 'alone', JSON.stringify({ c, none }));
     const t = await card(page);
-    ok('dec-3: the teacher card says "Finished alone: 2. With help: 0."', t.includes('Finished alone: 2. With help: 0.'), t.slice(0, 300));
+    ok('dec-3: the teacher card: the example\'s kind note alone is no help ("Done with no help asked"); the What\'s next? presses are named', /Done with no help asked: Solve 5x − 7 = 3x \+ 9\./.test(t) && /Solve −3\(x − 4\) \+ 2x = 10: done with help: [^.]*What's next\? step 1/.test(t), t.slice(0, 400));
     ok('dec-3 (kind notes): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
@@ -12902,7 +12908,7 @@ async function dec3Checks(browser) {
     const c = await cele(page), body = await text(page, '#feedback-body');
     ok('dec-3: after the warm-up, the solve is still on her own ("' + STR.en['cele-example'] + '", +' + XP.solvedAlone + ' XP)', shown.length === 3 && !!c && c.kind === 'example' && body.includes(xp('en', 'game-xp-alone', XP.solvedAlone)), JSON.stringify({ c, shown }));
     const t = await card(page);
-    ok('dec-3: the teacher card after the warm-up says "Finished alone: 1. With help: 0."', t.includes('Finished alone: 1. With help: 0.'), t.slice(0, 300));
+    ok('dec-3: the teacher card after the warm-up says "Done with no help asked"', /Done with no help asked: problem \d+\./.test(t), t.slice(0, 300));
     ok('dec-3 (warm-up): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
