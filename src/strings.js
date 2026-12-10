@@ -968,6 +968,7 @@
     // section 4: worked examples ("See an example")
     'exm-btn': 'See an example',
     'exm-aria': 'See an example: a worked problem with other numbers, never your own problem.',
+    'exm-desc': 'A worked problem with other numbers, never your own problem.',
     'exm-title': 'A worked example',
     'exm-intro': 'Here is a problem like yours, worked out one move at a time.',
     'exm-level-easy': 'An easier one',
@@ -2481,6 +2482,7 @@
     // sección 4: ejemplos resueltos
     'exm-btn': 'Ver un ejemplo',
     'exm-aria': 'Ver un ejemplo: un problema resuelto con otros números, nunca tu propio problema.',
+    'exm-desc': 'Un problema resuelto con otros números, nunca tu propio problema.',
     'exm-title': 'Un ejemplo resuelto',
     'exm-intro': 'Aquí tienes un problema como el tuyo, resuelto por partes.',
     'exm-level-easy': 'Uno más fácil',
