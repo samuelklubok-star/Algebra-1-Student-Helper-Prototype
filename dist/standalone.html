@@ -357,6 +357,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .look-box { border: 1px dashed var(--rule-strong); border-radius: var(--radius); padding: var(--space-3) var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
 .look-box__note { color: var(--ink-2); }
 /* answers tried with no work (build step 2): one kind line over the feedback, with its icon */
+/* school mode (build step 4): one quiet line under the header */
+.school-note { margin: 0 0 var(--space-3); color: var(--ink-2); font-size: var(--step--1); }
 /* "Check my work" (build step 3): the steps already on paper, under the problem box */
 .own-work-box { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); }
 .own-work { width: 100%; max-width: 32rem; min-height: 6rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font: inherit; font-size: 1.05rem; background: var(--sheet); color: var(--ink); }
@@ -2505,6 +2507,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     <h1><span data-i18n="title-a">Algebra </span><span class="underline" data-i18n="title-b">Step</span><span data-i18n="title-c"> Checker</span></h1>
     <p class="lede" data-i18n="lede">Write your work one step per line. The checker finds the first step that went wrong, then asks you a question so you can fix it yourself. It never gives away the answer.</p>
   </header>
+  <p class="school-note" id="school-note" data-i18n="school-note" hidden>Your school turned off the AI coach. The checker and its own hints still work.</p>
   <div class="class-bar" id="class-bar" aria-live="polite" hidden></div>
   <div class="views" role="tablist" aria-label="Sections" data-i18n-aria="aria-views" id="view-tabs">
     <button type="button" class="view-tab" role="tab" id="view-tab-practice" disabled data-boot-wait aria-controls="view-practice" aria-selected="true" tabindex="0"><span class="view-tab__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--practice"><path d="M4 20l1-4L15.5 5.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M13.5 7.5l3 3"/></svg></span><span data-i18n="view-practice">Practice</span></button>
@@ -15566,7 +15569,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Your first step, like {f} = …',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -16989,7 +16992,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Tu primer paso, como {f} = …',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
@@ -32798,6 +32801,10 @@ StepCheckBoot.add("app.js", (function () {
   }
   var lang = 'en';
   var TEACHER_LINK = /[?&]teacher=1(&|$)/.test(window.location.search || '');
+  var SCHOOL = (function () {
+    var m = document.querySelector('meta[name="stepcheck-school"]');
+    return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
+  })();
   var RESIZE_WAIT_MS = 150, LIVE_QUIET_MS = 100, EXPLORE_TICK_MS = 1000, GUARD_LOG_SHOWN = 8;
   function t(key, params) {
     var table = T[lang] || T.en, text = table[key] != null ? table[key] : T.en[key];
@@ -32967,6 +32974,7 @@ StepCheckBoot.add("app.js", (function () {
     sample: null, server: false, limits: null, ready: false, off: false, checked: false,
     init: function (later) {
       var self = this, waited = false, found;
+      if (SCHOOL) { self.off = true; self.checked = true; return Promise.resolve(false); }
       try {
         found = window.claude && typeof window.claude.use === 'function' ?
           Promise.resolve(window.claude.use('sample')).then(function (s) {
@@ -32988,7 +32996,7 @@ StepCheckBoot.add("app.js", (function () {
         return true;
       });
     },
-    usable: function () { return this.ready && !this.off; },
+    usable: function () { return !SCHOOL && this.ready && !this.off; },
     images: function () { return this.usable() && !!(this.limits && this.limits.images); },
     imageMaxBytes: function () { var im = this.limits && this.limits.images; var n = im && (im.maxBytes || im.maxInputBytes); return typeof n === 'number' && n > 0 ? n : null; },
     json: function (prompt, opts) { if (ssHides('coach')) return Promise.reject({ code: 'cancelled' }); return this.server ? serverJson(prompt, opts || {}) : this.sample.json(prompt, opts || {}); }
@@ -42373,9 +42381,15 @@ StepCheckBoot.add("app.js", (function () {
       renderTeacher();
     });
   }
+  function schoolInit() {
+    var el = $('school-note');
+    if (!el) return;
+    el.hidden = !SCHOOL;
+  }
   function teacherInit() {
     state.teacher = false;
     var row = $('teacher-toggle-row'), box = $('teacher-word');
+    if (SCHOOL) { if (row) row.parentNode.removeChild(row); if (box) box.parentNode.removeChild(box); return; }
     if (TEACHER_LINK) { if (box) box.parentNode.removeChild(box); teacherSwitchShow(); return; }
     var word = teacherWord(), parent = row.parentNode;
     parent.removeChild(row);
@@ -42406,6 +42420,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!window.math || !S || !D || !T) { noMath(); return; }
     Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
     teacherInit();
+    schoolInit();
     $('btn-check').addEventListener('click', function () { runCheck(); });
     $('btn-next').addEventListener('click', nextPress);
     $('keys-show').addEventListener('mousedown', function (e) { e.preventDefault(); });

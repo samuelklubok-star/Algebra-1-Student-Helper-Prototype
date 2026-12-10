@@ -537,6 +537,16 @@ this one describes the layout at more length, file by file. If they disagree, th
   script run with Node's own `DecompressionStream` (data before the first module, the two messages, nothing uncaught);
   the comment stripper on hard cases (`//` in strings, URLs, regular expressions, template text) and V8's check
   noticing one changed character in a string, a regular expression and template text of the real files.
+- School mode (build step 4): one switch set by whoever hosts the page, never by a student's link. The page reads
+  `<meta name="stepcheck-school" content="on">` in its head once as it starts (`SCHOOL` in `src/app.js`): `AI.init` makes
+  no call and `AI.usable()` is false (no coach, no photo reader, the AI pill away), `teacherInit` takes the teacher switch
+  and the "Teacher word" box out of the page (even with `?teacher=1`; a stored toggle is not read), and `schoolInit` shows
+  `#school-note` (`school-note`: the coach is off, the checker and its own hints still work). `server/index.js` with
+  `SCHOOL_MODE=on` adds the line to the page it sends (`schoolHtml`, `SCHOOL_META`; gzipped or not), says `school: true`
+  and `configured: false` on `/api/coach/status` and answers `POST /api/coach` with 403 `school_mode`; the teacher
+  dashboard and class totals are unchanged. For a static host `node scripts/school-page.js` writes `dist/school.html`
+  (not committed). Nothing in the address or the storage turns it on or off; a meta line that says anything but "on" is
+  not school mode. Tested by `test/server.js` and `test/e2e.js` (`E2E_ONLY=school`).
 - "Check my work" (build step 3), the second way in: a quiet "Check work I already did" button (`#cw-open`, `cwOpen`,
   `cwOffered`) sits in `#ss-opt` under the session card (after the optional check-up's button; not on "My own problem"
   itself) and opens "My own problem" with a steps box (`#own-work`, `O.work`, memory only; shown before a problem is used,
@@ -1224,7 +1234,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # explorer, find, gloss, handoff, own, quick, regents, review, session, size, speak, used,
+                     # explorer, find, gloss, handoff, own, quick, regents, review, school, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

@@ -5,7 +5,10 @@
  * server can use Claude without each student signing in. The API key stays here, in ANTHROPIC_API_KEY.
  *
  *   GET  /                    the page (dist/standalone.html; run npm run build first), gzipped for a browser that reads gzip
- *   GET  /api/coach/status    { ok, configured, limits, classes } so the page knows what is on
+ *   GET  /api/coach/status    { ok, configured, school, limits, classes } so the page knows what is on
+ *
+ * School mode (SCHOOL_MODE=on): the page is sent with <meta name="stepcheck-school" content="on">, so the AI coach, the
+ * photo reader and the teacher view are off in it, and POST /api/coach answers 403 { error: "school_mode" }.
  *   POST /api/coach           { task: "hint" | "example" | "transcribe" | "explain", prompt, image? }
  *                             -> { result: <the JSON object the prompt asked for> } or { error: code }
  *
@@ -70,6 +73,8 @@ function settingsFromEnv(env) {
     timeouts: { quick: num(env.COACH_TIMEOUT_MS, 10000), slow: num(env.COACH_SLOW_TIMEOUT_MS, 30000) },
     rateLimit: { max: num(env.COACH_RATE_LIMIT, 30), windowMs: num(env.COACH_RATE_WINDOW_MS, 5 * 60 * 1000) },
     trustProxy: env.COACH_TRUST_PROXY === '1',
+    // School mode (build step 4): SCHOOL_MODE=on (or 1) turns off the AI coach, the photo reader and the teacher view
+    school: /^(on|1|true)$/i.test(String(env.SCHOOL_MODE || '').trim()),
     // Class totals: on unless CLASSES=off. Totals are always deleted after RETENTION_DAYS (30) days.
     classes: env.CLASSES === 'off' ? false : {
       file: env.CLASS_DATA_FILE || CLASS_FILE,
@@ -197,6 +202,8 @@ function createServer(options) {
   // Behind a proxy (COACH_TRUST_PROXY=1) the client's address is the LAST X-Forwarded-For entry: the one our proxy set or
   // appended. Entries before it come from the client and can be anything, so they never pick a rate-limit window.
   const clientIp = (req) => (o.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress || 'unknown';
+  // school mode (SCHOOL_MODE=on, build step 4): the page is sent with the school meta line, the coach answers nothing
+  const schoolPage = (html) => Buffer.from(schoolHtml(html.toString('utf8')), 'utf8');
   const bearer = (req) => { const m = /^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || '')); return m ? m[1] : ''; };
 
   // A page is sent gzipped (Node's own zlib) to a browser that says it reads gzip: about a third of the bytes, which is
@@ -207,10 +214,11 @@ function createServer(options) {
     const m = /^\s*(?:x-)?gzip\s*(?:;\s*q\s*=\s*([\d.]+))?\s*$/i.exec(p);
     return !!m && (m[1] === undefined || parseFloat(m[1]) > 0);
   });
-  function servePage(req, res, file, headers, done) {
+  function servePage(req, res, file, headers, done, change) {
     if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
     fs.readFile(file, (err, html) => {
       if (err) { send(res, 500, { error: 'page_missing', hint: 'Run npm run build first.' }); done(500); return; }
+      if (change) html = change(html);
       const head = Object.assign({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'accept-encoding' }, headers);
       const end = (body, extra) => { res.writeHead(200, Object.assign(head, extra)); res.end(req.method === 'HEAD' ? undefined : body); done(200); };
       if (!readsGzip(req.headers['accept-encoding'])) { end(html); return; }
@@ -329,7 +337,7 @@ function createServer(options) {
       const site = String(req.headers['sec-fetch-site'] || '').toLowerCase();
       if (site === 'cross-site' || site === 'same-site') { send(res, 403, { error: 'forbidden' }); done(403); return; }
     }
-    if (url === '/' || url === '/index.html') { servePage(req, res, page, {}, done); return; }
+    if (url === '/' || url === '/index.html') { servePage(req, res, page, {}, done, o.school ? schoolPage : null); return; }
     if (url === '/teacher' && classes) {
       // frame-ancestors keeps other sites from framing the delete button
       servePage(req, res, teacherPage, { 'content-security-policy': "frame-ancestors 'none'", 'x-frame-options': 'DENY' }, done);
@@ -338,7 +346,7 @@ function createServer(options) {
 
     if (url === '/api/coach/status') {
       if (req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
-      send(res, 200, { ok: true, configured: !!client, limits: { images: { mediaTypes: MEDIA_TYPES, maxBytes: MAX_IMAGE_BYTES } }, classes: classes ? { retentionDays: RETENTION_DAYS } : false });
+      send(res, 200, { ok: true, configured: !!client && !o.school, school: !!o.school, limits: { images: { mediaTypes: MEDIA_TYPES, maxBytes: MAX_IMAGE_BYTES } }, classes: classes ? { retentionDays: RETENTION_DAYS } : false });
       done(200); return;
     }
 
@@ -350,6 +358,7 @@ function createServer(options) {
 
     if (url !== '/api/coach') { send(res, 404, { error: 'not_found' }); done(404, null, null, true); return; }
     if (req.method !== 'POST') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
+    if (o.school) { send(res, 403, { error: 'school_mode' }); done(403); return; }   // school mode: the coach is off for everyone
     if (!client) { send(res, 503, { error: 'not_configured' }); done(503); return; }
 
     const ip = clientIp(req);
@@ -370,6 +379,16 @@ function createServer(options) {
   server.classes = classes;
   server.on('close', () => { if (classes) classes.close(); });
   return server;
+}
+
+// School mode (build step 4): the page's head carries <meta name="stepcheck-school" content="on">, which the page reads
+// once as it starts (src/app.js SCHOOL). Added right after <head> (or at the start when there is none); a page that has
+// it already is left as it is.
+const SCHOOL_META = '<meta name="stepcheck-school" content="on">';
+function schoolHtml(html) {
+  if (/<meta\s+name="stepcheck-school"/i.test(html)) return html;
+  const m = /<head[^>]*>/i.exec(html);
+  return m ? html.slice(0, m.index + m[0].length) + SCHOOL_META + html.slice(m.index + m[0].length) : SCHOOL_META + html;
 }
 
 // The repo root's .env as plain values ({} when there is none): parsed, not loaded, so nothing global changes.
@@ -395,4 +414,4 @@ if (require.main === module) {
 }
 
 // envFile, parseJsonReply and TASKS are exported for tests to reach; nothing reads them today.
-module.exports = { createServer, settingsFromEnv, envFile, parseJsonReply, validate, TASKS, SYSTEM };
+module.exports = { createServer, settingsFromEnv, envFile, parseJsonReply, validate, TASKS, SYSTEM, schoolHtml, SCHOOL_META };
