@@ -2141,7 +2141,7 @@
     if (!N || N.key !== problemKey() || state.stale) return;
     var old = body.querySelector('.next');
     if (old) old.remove();
-    var box = h('section', { class: 'next', 'aria-label': t('nx-btn') }), pl = N.plan;
+    var box = h('section', { class: 'next', 'aria-label': t(featureOn('whats-next') ? 'nx-btn' : 'door-region') }), pl = N.plan;
     if (!pl.ok) {
       box.appendChild(h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: t(pl.reason === 'finished' ? 'nx-done' : 'nx-unknown') }));
       box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextCloseButton }, t('nx-close'))));
@@ -2150,7 +2150,7 @@
     }
     var n = NXC.next.levels;
     // the levels before the newest fold under one closed "Earlier help (n)" (feel review 4.3)
-    var fold = N.level > 1 ? earlierFold(N.level - 1, !!N.earlierOpen, function (open) { N.earlierOpen = open; }) : null;
+    var fold = N.level > 1 ? earlierFold(!featureOn('whats-next') ? Math.max(1, doorRungs(N).indexOf(N.level)) : N.level - 1, !!N.earlierOpen, function (open) { N.earlierOpen = open; }) : null;   // core: the door's rungs shown before
     if (fold) box.appendChild(fold);
     var place = function (k, el) { (k < N.level ? fold : box).appendChild(el); };
     // level 1: the part to look at
@@ -2159,6 +2159,7 @@
       h('p', { class: 'hint-text', text: N.fromIndex >= 0 ? t('nx-l1', { n: N.fromIndex + 1 }) : t('nx-l1-problem') }));
     var fl1 = nextFocusLine(N);
     if (fl1) l1.appendChild(fl1);
+    if (B && pl.move) l1.appendChild(h('p', { class: 'hint-text door-move', text: t('door-move', { move: moveName(pl.move) }) }));   // K18: the move's name
     place(1, l1);
     // level 2: pick the move
     if (N.level >= 2 && !B) {
@@ -2173,8 +2174,8 @@
       if (N.picked.length) l2.appendChild(h('p', { class: 'next-note', role: 'status', 'data-fk': 'nx-pick-note', tabindex: '-1', text: N.right ? t('nx-right') : t('nx-wrong') }));
       place(2, l2);
     }
-    // level 3: the picture
-    if (N.level >= 3) {
+    // level 3: the picture (core: only when it is one of the door's rungs)
+    if (N.level >= 3 && (!B || doorRungs(N).indexOf(3) >= 0)) {
       var l3 = h('div', { class: 'next-level', 'data-fk': 'nx-level-3', tabindex: '-1' }, h('span', { class: 'hint-tag', text: B ? doorLevelTag(3) : t('nx-level', { k: 3, n: n }) }), h('p', { class: 'hint-text', text: t('nx-l3') }));
       place(3, l3);
       body.appendChild(box);   // in the page first, so the picture is laid out for the width it gets
@@ -2907,7 +2908,11 @@
     var H = state.hint;
     if (!H) return;
     // core (K18, ladder A'): an unnamed slip with nothing to show yet has no empty coach box (the door's move ladder speaks)
-    if (coreOn() && $('btn-hint') && doorUnnamed(r) && !H.picture && !H.visual && !H.items.length && !H.loading) return;
+    if (coreOn() && $('btn-hint') && doorUnnamed(r) && !H.picture && !H.visual && !H.items.length && !H.loading) {
+      var lp = coreLookPart(r);
+      if (lp) body.appendChild(h('p', { class: 'field-note door-look', 'data-fk': 'door-look', text: lp }));
+      return;
+    }
     var coach = h('div', { class: 'coach', 'data-hint': coachKey(H), 'data-lang': lang }, h('span', { class: 'coach-label', text: t('coach') }));
     body.appendChild(coach);   // in the page first, so the picture card is laid out for the width it gets
     if (H.picture) pmFigure(coach, H, false, null);   // the picture card (V3), before any text hint
@@ -3458,10 +3463,8 @@
     // a picture already drawn for this problem ("What's next?" level 3) goes last (proposal 3.1: never the same help twice)
     var models = picFreshFirst(list.filter(function (m) { return V.models.indexOf(m) >= 0; }));
     if (!featureOn('balance-auto')) {
-      // core (K18, conflict 1 with the defender's amendment): count pictures first; the contrast frames never by
-      // themselves (visuals.coachSkip) and the balance only when no other picture of the slip draws (visuals.coachLast)
-      var vzc = (PC && PC.visuals) || {}, skipL = vzc.coachSkip || [], lastL = vzc.coachLast || [];
-      models = models.filter(function (m) { return skipL.indexOf(m) < 0; });
+      // core (resolved K18): the balance is tried last, only when no other picture of the slip draws (visuals.coachLast)
+      var lastL = ((PC && PC.visuals) || {}).coachLast || [];
       models = models.filter(function (m) { return lastL.indexOf(m) < 0; }).concat(models.filter(function (m) { return lastL.indexOf(m) >= 0; }));
     }
     // a catch-all slip (a sign, arithmetic, other): its home skill (integers) is rarely what the problem practices, so
@@ -8970,6 +8973,7 @@
     var cfg = ctConfig(), Pr = r.problem, sc = ctScene(fromLine, 'one-pan', line.raw, 'same-pan', Pr, PC && PC.width);
     if (!sc) return false;
     var shows = state.session.contrastShows || 0, wait = shows >= (cfg.autoShowPerVisit || 0) && !attemptStuck();   // a stuck skill (item 4a): the picture first
+    if (wait && !featureOn('balance-auto')) return false;   // core (resolved K18): never a "Show me the balance" button; after its shows, no picture
     if (!wait) { state.session.contrastShows = shows + 1; noteHelp('card', false); }   // opens by itself on a check, like the other visuals
     H.visual = { scene: sc, model: 'contrast', mode: 'one-pan', also: 'same-pan', line: fromLine, after: line.raw, problem: Pr, kind: null,
       lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill, wait: wait };
@@ -11742,63 +11746,89 @@
     coreDemoNote();
   }
 
-  // ---- K18: one door. "I'd like a hint" beside Check in every state: with a flagged line it climbs the coach's ladder
-  // (rung 1 the slip's question, 2 its action, 3 a worked example); with no slip yet it is ladder B, from "What's next?"
-  // (rung 1 its level 1, 2 its picture when there is one, 3 its example; help ids next-1, next-3, next-4 unchanged). It
-  // ends at rung 3; then one line says to show the teacher or try a different problem.
+  // ---- K18 (resolved): one door. The hint button beside Check in every state, with today's three labels ("I'd like a
+  // hint", "I'm still stuck", "Show me a similar example"). Ladder A (a named slip): the coach's rungs 1-3 (rung 3 skipped
+  // when no example fits). Ladder A' (a catch-all slip): rung 0 "In line n, look at part.", then the move's name from the
+  // last correct line (recorded hint-1) and its worked example (hint-3). Ladder B (no slip yet): What's next? levels 1, 3
+  // and 4 as rungs (next-1, next-3, next-4), each skipped when it would not draw. The ladder's length is fixed at rung 1.
+  // Then one line says to show the teacher or try a different problem. Page memory only.
   var DOOR = { slipsAt: null, flags: 0, checkFirst: false };
-  // ladder A' (K18): a flagged line the engine could not name ('other') climbs the move ladder (ladder B) from the last
-  // correct line; its rung 0 is the verdict and the catch-all nudge already on screen
   function doorUnnamed(r) {
     if (!r || !r.ok || r.firstWrong < 0) return false;
     var mid = (state.look && state.look.mistake) || D.pickMistake(r);
     return !mid || mid === 'other';
   }
-  function doorMode() {
+  function doorFlagged() {
     var r = state.result;
-    if (r && r.ok && !state.stale && r.state === 'wrong' && r.firstWrong >= 0 && !(state.warm && state.warm.key === problemKey()) && !doorUnnamed(r)) return 'slip';
-    return 'next';
+    return !!(r && r.ok && !state.stale && r.state === 'wrong' && r.firstWrong >= 0 && !(state.warm && state.warm.key === problemKey()));
+  }
+  function doorMode() { return doorFlagged() && !doorUnnamed(state.result) ? 'slip' : 'next'; }
+  // the move ladder's rungs (What's next? levels) for this plan: [1, 3 when its picture draws, 4 when an example fits];
+  // ladder A' has no picture rung
+  function doorRungs(N) {
+    if (!N || !N.plan || !N.plan.ok) return [1];
+    var out = [1];
+    if (!N.aprime && N.hasPic) out.push(3);
+    if (N.hasEx) out.push(4);
+    return out;
   }
   function doorRung() {
     if (doorMode() === 'slip') { var H = state.hint; return H && H.key === problemKey() ? H.level : 0; }
     var N = state.next;
-    if (!N || N.key !== problemKey() || !N.plan || !N.plan.ok) return 0;
-    return N.level === 1 ? 1 : N.level === 3 ? 2 : N.level >= 4 ? 3 : 1;
+    if (!N || N.key !== problemKey()) return 0;
+    if (!N.plan || !N.plan.ok) return 1;
+    var i = doorRungs(N).indexOf(N.level);
+    return i < 0 ? 1 : i + 1;
+  }
+  // ladder A's rung 3 is skipped when no worked example fits (K07's builtInHint(3).none), so the ladder is "of 2"
+  function doorExNone(H) {
+    if (!H) return false;
+    if (H.exNone === undefined) { try { var it = builtInHint(3); H.exNone = !!(it && it.none); } catch (e) { H.exNone = false; } }
+    return H.exNone;
   }
   function doorMax() {
     // rungs 4 (the guided step) and 5 (a bank problem's full solution) only where a tutor keeps `rungs-4-5`
-    if (doorMode() === 'slip') return featureOn('rungs-4-5') ? (state.result && solutionFor(state.result) ? 5 : 4) : 3;
+    if (doorMode() === 'slip') return featureOn('rungs-4-5') ? (state.result && solutionFor(state.result) ? 5 : 4) : (doorExNone(state.hint) ? 2 : 3);
     var N = state.next;
-    return N && N.plan && N.plan.ok && NX.visual && !NX.visual(N.plan) ? 2 : 3;
+    return N && N.key === problemKey() ? doorRungs(N).length : 3;
   }
+  // the door's guards: the union of the guards of every help button it replaces (resolved K18, C6)
+  function doorOff() {
+    var r = state.result;
+    return !problemText() || state.topic === 'find' || ssHides('hint') || ssHides('whats-next') || rgOn() || pathWatching() || whichPickerUp() || ssNoSheet() ||
+      $('work').classList.contains('is-warm') || (r && r.ok && r.state === 'complete' && !state.stale);
+  }
+  var DOOR_LABEL = ['pm-hint', 'still-stuck', 'show-example', 'guide-step', 'show-solution'];
   function doorRender() {
     var b = $('btn-hint');
     if (!b) return;
-    var off = !problemText() || state.topic === 'find' || ssHides('hint') || rgOn() || (state.result && state.result.ok && state.result.state === 'complete' && !state.stale);
-    var rung = doorRung(), max = doorMax(), loading = !!(state.hint && state.hint.loading);
-    var shown = rung, next = rung + 1;
-    if (doorMode() === 'next' && max === 2 && rung >= 2) shown = 2;
-    b.hidden = off || shown >= max;
+    var off = doorOff(), rung = doorRung(), max = doorMax(), loading = !!(state.hint && state.hint.loading);
+    var started = doorMode() === 'slip' ? rung > 0 : !!(state.next && state.next.key === problemKey());
+    b.hidden = off || (started && rung >= max);
     b.disabled = loading;
-    b.textContent = t(next <= 1 ? 'door-1' : next === 2 ? 'door-2' : next === 3 ? 'door-3' : next === 4 ? 'guide-step' : 'show-solution');
-    if (doorMode() === 'slip' && rung === 0) b.setAttribute('data-fk', 'pm-hint'); else b.removeAttribute('data-fk');
+    // today's labels: the next rung's; the last rung of a move ladder is its example
+    var nextRung = started ? rung + 1 : 1, key = DOOR_LABEL[Math.min(nextRung, 5) - 1];
+    if (doorMode() === 'next' && started && nextRung === max && state.next && state.next.hasEx) key = 'show-example';
+    b.textContent = t(key);
+    b.setAttribute('data-fk', key);
+    b.setAttribute('aria-describedby', 'door-count');
     var c = $('door-count');
-    if (c) { c.hidden = off || !rung; c.textContent = rung ? t('ladder-core', { n: shown, max: max }) : ''; }
+    if (c) { c.hidden = off || !started; c.textContent = started ? t('ladder-core', { n: Math.min(rung, max), max: max }) : ''; }
     var end = $('door-end');
     if (end) {
-      var done = !off && shown >= max, first = !off && DOOR.checkFirst && doorUnchecked();
+      var done = !off && started && rung >= max, first = !off && DOOR.checkFirst && doorUnchecked();
       end.hidden = !done && !first;
       clear(end);
       if (first && !done) end.appendChild(h('p', { class: 'field-note door-end__words', role: 'status', text: t('door-check-first') }));
       if (done) {
-        var r = state.result, ln = r && r.ok && r.firstWrong >= 0 && !state.stale ? r.firstWrong + 1 : 0;
+        var r = state.result, ln = doorFlagged() ? r.firstWrong + 1 : 0;
         end.appendChild(h('p', { class: 'field-note door-end__words', text: ln ? t('door-end', { n: ln }) : t('door-end-noline') }));
       }
     }
     tryDiffRender();
   }
   // typed lines that no Check has looked at yet (or edited since): the move ladder would judge them, so the door asks for
-  // a Check first (K18 rules guard C2: ladder B never shows a verdict the student did not ask for)
+  // a Check first (rules guard C2: the move ladder never shows a verdict the student did not ask for)
   function doorUnchecked() {
     var typed = state.lines.some(function (l) { return String(l || '').trim(); });
     return typed && (!state.result || state.stale || !state.result.ok);
@@ -11810,38 +11840,70 @@
       var H = state.hint, r = state.result;
       if (!H || H.key !== problemKey() || H.lineIndex !== r.firstWrong) { lookAskHint(); }
       else if (H.level === 0) pmAskHint();
-      else if (H.level < doorMax()) requestHint(H.level + 1, { asked: true, noAI: H.level + 1 >= 4 });
-      if (state.hint) state.hint.landNext = true;
+      else if (H.level < doorMax()) requestHint(doorExNone(H) && H.level === 2 && !featureOn('rungs-4-5') ? 3 : H.level + 1, { asked: true, noAI: H.level + 1 >= 4 });
+      if (state.hint) state.hint.landNext = true;   // the focus lands on the thinking row, then the new rung (as fromBox)
     } else coreNextPress();
     doorRender();
   }
-  // ladder B: What's next? levels 1, 3 and 4 as rungs 1, 2 and 3 (level 2's quiz is not shown; no picture: on to 4)
+  // the move ladder: What's next? levels 1, 3 and 4 as the door's rungs (level 2's quiz is not shown). Ladder A' (a
+  // catch-all slip) records them as hint-1 and hint-3, ladder B as next-1, next-3 and next-4 (only next-4 is help).
   function coreNextPress() {
     if (!NX) return;
     var text = problemText();
     if (!text) return;
-    var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts());
+    var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts()), aprime = doorFlagged() && doorUnnamed(state.result);
     if (!r.ok) { helpTakeOver('next'); state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; liveQuiet(renderFeedback); pmLand('.next'); return; }
-    var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? r.lines[fromIndex].raw : null, N = state.next;
+    var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? r.lines[fromIndex].raw : null, N = state.next, rec = function (lv) {
+      if (aprime) noteHelp(lv === 1 ? 'hint-1' : 'hint-3' + (N.example ? '' : '-none'), true);
+      else noteHelp('next-' + lv + (lv === 4 && !N.example ? '-none' : ''), true);
+    };
     helpTakeOver('next');
-    if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && N.plan.ok) {
-      var target = N.level === 1 ? (NX.visual(N.plan) ? 3 : 4) : 4;
-      if (N.level < target) { N.level = target; N.earlierOpen = false; }
+    if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && N.plan.ok && !!N.aprime === aprime) {
+      var rungs = doorRungs(N), at = rungs.indexOf(N.level);
+      if (at >= 0 && at + 1 < rungs.length) { N.level = rungs[at + 1]; N.earlierOpen = false; rec(N.level); }
     } else {
       var pl = r.state === 'complete' ? { ok: false, reason: 'finished' } : NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
-      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, seed: (state.session.checks || 0) + ':' + fromIndex };
-      if (pl.ok) { nextLogMove(pl.move); noteHelp('next-1', true); }
+      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, aprime: aprime, seed: (state.session.checks || 0) + ':' + fromIndex };
+      if (pl.ok) {
+        nextLogMove(pl.move);
+        // the ladder's length is fixed now, from what will really draw
+        N.example = NX.example(pl, r.problem, N.seed + '|' + text, { leak: leakOpts() });
+        N.hasEx = !!N.example;
+        N.hasPic = !aprime && doorPictureDraws(pl);
+        rec(1);
+      }
     }
-    if (N.plan.ok && N.level === 4 && !N.example) N.example = NX.example(N.plan, r.problem, N.seed + '|' + text, { leak: leakOpts() });
-    if (N.plan.ok && N.level > 1) noteHelp('next-' + N.level + (N.level === 4 && !N.example ? '-none' : ''), true);
     liveQuiet(renderFeedback);
     pmLand('.next [data-fk="nx-level-' + N.level + '"]');
   }
+  // does the move's picture draw for this plan? (tried once, off screen, at rung 1)
+  function doorPictureDraws(pl) {
+    var vis = NX.visual ? NX.visual(pl) : null, fb = $('feedback-body'), got = null;
+    if (!vis || !fb) return false;
+    var tmp = h('div', { 'aria-hidden': 'true' });
+    tmp.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:' + Math.max(fb.clientWidth || 0, 320) + 'px');
+    fb.appendChild(tmp);
+    try {
+      got = nextPictureOf(tmp, vis, false);
+      if (!got) { var alts = nextPictureAlts(vis); for (var i = 0; i < alts.length && !got; i++) got = nextPictureOf(tmp, alts[i], true); }
+    } catch (e) { got = null; }
+    if (tmp.parentNode) tmp.parentNode.removeChild(tmp);
+    return !!got;
+  }
   // the counter words of a What's next? level shown as a door rung
   function doorLevelTag(level) {
-    var N = state.next, max = N && N.plan && N.plan.ok && NX.visual && !NX.visual(N.plan) ? 2 : 3;
-    var rung = level === 1 ? 1 : level === 3 ? 2 : Math.min(3, max);
-    return t('ladder-core', { n: rung, max: max });
+    var N = state.next, rungs = doorRungs(N), i = rungs.indexOf(level);
+    return t('ladder-core', { n: i < 0 ? 1 : i + 1, max: rungs.length });
+  }
+  // ladder A' rung 0: "In line n, look at part." (the look-again part, through the leak guard), or nothing
+  function coreLookPart(r) {
+    var L = state.look, span = state.lookSpan, line = r && r.ok && r.firstWrong >= 0 ? r.lines[r.firstWrong] : null;
+    if (!line || !L || L.key !== problemKey() || L.lineIndex !== r.firstWrong || !span || span.level === 'line') return null;
+    var part = lookPartText(line.raw, span).replace(/^\s+|\s+$/g, '');
+    if (!part || part.length > 24) return null;
+    var text = t('door-look-part', { n: r.firstWrong + 1, part: part });
+    try { if (S.leakCheck(text, r.problem, leakOpts())) return null; } catch (e) { return null; }
+    return text;
   }
   // "Try a different problem" (K18): after the second flagged Check on the same line, and at the ladder's end. It opens
   // the next problem of the walk that is not finished (in a set: the next set problem); the record already counts the
@@ -11861,7 +11923,7 @@
     if (!b) return;
     var r = state.result, flagged = !!(r && r.ok && !state.stale && r.firstWrong >= 0);
     var atEnd = !$('door-end') ? false : !$('door-end').hidden;
-    var twice = flagged && DOOR.slipsAt === problemKey() + '|' + r.firstWrong && DOOR.flags >= 2;
+    var twice = flagged && DOOR.slipsAt === problemKey() + '|' + r.firstWrong && DOOR.flags >= ((NXC.help && NXC.help.differentAfter) || 2);
     b.hidden = !(bankTopic() && (twice || atEnd) && walkNext({ keepUnfinished: true }));
   }
   function tryDifferent() {
@@ -11919,7 +11981,7 @@
     if (row && lines) {
       lines.parentNode.insertBefore(row, lines.nextSibling);
       var check = $('btn-check');
-      var door = h('button', { type: 'button', class: 'btn btn--ghost door-btn', id: 'btn-hint', onclick: doorPress }, t('door-1'));
+      var door = h('button', { type: 'button', class: 'btn btn--ghost door-btn', id: 'btn-hint', 'data-fk': 'pm-hint', onclick: doorPress }, t('pm-hint'));
       check.parentNode.insertBefore(door, check.nextSibling);
       row.appendChild(h('span', { class: 'door-count field-note', id: 'door-count', hidden: 'hidden' }));
       var after = h('div', { class: 'door-after', id: 'door-after' },

@@ -31,6 +31,8 @@
     // K01: Enter and "+ Add a line" give an empty line. `copyLine`: "Copy line n" under the sheet's More copies the line the
     // student was last in (into the empty line under it, or into a new line), fully selected; false takes the item away.
     sheet: { copyLine: true },
+    // K18: "Try a different problem" shows after this many flagged Checks on the same spot (and at every ladder's end)
+    help: { differentAfter: 2 },
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
     // `checkupFirst`: the fewer keys the check-up's final-answer box shows first at every width (the rest behind "More keys")
     keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
