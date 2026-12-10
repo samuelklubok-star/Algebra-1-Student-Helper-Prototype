@@ -5311,7 +5311,8 @@
   }
   function renderAiPill() {
     var pill = $('ai-pill');
-    if (!AI.checked) { pill.dataset.state = 'pending'; pill.textContent = t('pill-pending'); pill.hidden = false; if ($('how-ai')) $('how-ai').hidden = true; return; }
+    // K11: while the coach check runs the pill stays hidden (no "connecting…" for the whole load); it shows only when on
+    if (!AI.checked) { pill.dataset.state = 'pending'; pill.textContent = t('pill-pending'); pill.hidden = true; if ($('how-ai')) $('how-ai').hidden = true; return; }
     pill.dataset.state = AI.usable() ? 'on' : 'off';
     pill.textContent = AI.usable() ? t('pill-on') : t('pill-off');
     // "A quiet header": with the coach off the pill is away and "How it works" says so in one sentence

@@ -53,6 +53,14 @@ const bootWords = { old: { en: T.en['boot-old'], es: T.es['boot-old'] }, load: {
 if (!bootWords.old.en || !bootWords.old.es || !bootWords.load.en || !bootWords.load.es || !bootWords.wait.en || !bootWords.wait.es) throw new Error('boot-old / boot-load / boot-wait missing in src/strings.js');
 if (!src('boot.js').includes('/*@@BOOT_WORDS@@*/null')) throw new Error('placeholder /*@@BOOT_WORDS@@*/ missing in src/boot.js');
 const bootCode = src('boot.js').replace('/*@@BOOT_WORDS@@*/null', () => JSON.stringify(bootWords));
+// K11: one "Loading…" line in view from the first bytes, before the fonts and the stylesheet: fixed at the bottom edge
+// (it takes no room, so removing it moves nothing), system colors (it keeps its contrast in light, dark and forced colors
+// before the page's tokens exist), both languages until src/boot.js runs and narrows it to the page's language, gone on
+// ready or when a message replaces it. A <noscript> rule in src/shell.html hides it with no JavaScript.
+const escHtml = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const bootLine = '<div id="boot-line" role="status" style="position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; margin: 0; padding: .75rem 1rem; ' +
+  'font: 1rem/1.4 system-ui, sans-serif; background: Canvas; color: CanvasText; border-top: .0625rem solid CanvasText;">' +
+  escHtml(bootWords.wait.en) + '<span aria-hidden="true"> · </span><span lang="es">' + escHtml(bootWords.wait.es) + '</span></div>';
 function fill(template, parts) {
   for (const [k, v] of Object.entries(parts)) {
     if (/<\/script/i.test(v) || /<\/style/i.test(v)) throw new Error('closing tag inside ' + k);
@@ -101,6 +109,8 @@ const parts = { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pi
   '/*@@START@@*/': 'StepCheckBoot.start();' };
 modules.forEach((m, i) => { parts['/*@@' + m.slot + '@@*/'] = 'StepCheckBoot.add(' + JSON.stringify(m.name) + ', (function () {\n' + stripped[i + 1].code + '\n}));'; });
 html = fill(html, parts);
+if (html.split('{{boot-line}}').length !== 2) throw new Error('placeholder {{boot-line}} missing (or twice) in src/shell.html');
+html = html.replace('{{boot-line}}', () => bootLine);
 // The one Google Fonts <link> (with its two preconnects) lives in src/shell.html; the other pages get a copy of it in
 // place of their <!--@@FONTS@@--> line, so every page asks for the same faces and weights.
 const fontsTag = (src('shell.html').match(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]+">/) || [])[0];
@@ -130,8 +140,10 @@ const explorer = fill(withFonts('tree-explorer.html'), { '/*@@CSS@@*/': src('sty
   '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@GAME@@*/': src('game.js'),
   '/*@@EXPLORER_CONFIG@@*/': src('tree-explorer-config.js'), '/*@@DATA@@*/': explorerData, '/*@@EXPLORER@@*/': src('tree-explorer.js') });
 
-const split = html.indexOf('<div class="page">');
-if (split < 0) throw new Error('page wrapper not found in shell.html');
+// K11: the standalone's head holds only the meta tags and the title; the body starts with the loading line, then the
+// fonts, the stylesheet and the page (content before a stylesheet in the body is drawn right away)
+const split = html.indexOf('</title>') + '</title>'.length;
+if (split < '</title>'.length) throw new Error('</title> not found in shell.html');
 const standalone = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
   html.slice(0, split) + '</head>\n<body>\n' + html.slice(split) + '</body>\n</html>\n';

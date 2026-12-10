@@ -237,6 +237,47 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     B3.data({ A: zlib.gzipSync(Buffer.from('{"not": json')).toString('base64') }); B3.start(); await settle();
     ok(B3.failed === 'load', 'boot, unpacked text that is not JSON: the message', B3.failed);
   }
+  // K11 (Simplify review, proof track): the "Loading…" line. In the built pages it comes before the fonts and the
+  // stylesheet, in both languages, with system colors and no motion; boot.js narrows it to the page's language, never
+  // writes the Feedback box, and removes it on ready and in fail(). Every static text of src/shell.html is its string.
+  {
+    for (const f of ['dist/standalone.html', 'dist/algebra-step-checker.html']) {
+      const page = read(f), at = page.indexOf('id="boot-line"'), fonts = page.indexOf('fonts.googleapis.com'), style = page.indexOf('<style');
+      ok(at > 0 && at < fonts && at < style, 'K11: ' + f + ': the loading line comes before the fonts and the stylesheet', [at, fonts, style]);
+      const tag = (/<div id="boot-line"[^>]*>[\s\S]*?<\/div>/.exec(page) || [''])[0], st = (/style="([^"]*)"/.exec(tag) || ['', ''])[1];
+      ok(/role="status"/.test(tag) && tag.indexOf(T.en['boot-wait']) > 0 && tag.indexOf('<span lang="es">' + T.es['boot-wait'] + '</span>') > 0, 'K11: ' + f + ': the line is a status with boot-wait in English and Spanish', tag);
+      ok(st && !/#|rgb\(|hsl\(|animation|transition/.test(st) && /position: fixed/.test(st) && /Canvas/.test(st) && !/\dpx/.test(st), 'K11: ' + f + ': the line has system colors, rem sizes and no motion', st);
+      ok((page.match(/id="boot-line"/g) || []).length === 1 && /<noscript><style>#boot-line \{ display: none; \}<\/style><\/noscript>/.test(page), 'K11: ' + f + ': one line, hidden with no JavaScript');
+    }
+    const sa = read('dist/standalone.html'), head = sa.slice(sa.indexOf('<head>'), sa.indexOf('</head>'));
+    ok(head.indexOf('<div') < 0 && /<\/title>\n?$/.test(head), 'K11: the standalone\'s head holds only the meta tags and the title', head.slice(-80));
+    // boot.js with a fake line
+    const mk = (over) => {
+      const F = fakeRoot(over), line = { textContent: 'Loading… · Cargando…', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, parentNode: null }, fb = { textContent: '' };
+      const holder = { removeChild(c) { c.parentNode = null; holder.gone = true; } };
+      line.parentNode = holder;
+      F.root.document.getElementById = (id) => (id === 'boot-line' ? (line.parentNode ? line : null) : id === 'feedback-body' ? fb : null);
+      return { F, line, fb, holder };
+    };
+    const W2 = Object.assign({}, WORDS, { wait: { en: T.en['boot-wait'], es: T.es['boot-wait'] } });
+    {
+      const X = mk({ location: { search: '?lang=es' } }), B = makeBoot(X.F.root, W2);
+      B.data({ A: PD.pack([1]) });
+      ok(X.line.textContent === T.es['boot-wait'] && X.line.attrs.lang === 'es' && X.fb.textContent === '', 'K11: boot.js narrows the line to the page\'s language and leaves the Feedback box empty', [X.line.textContent, X.line.attrs, X.fb.textContent]);
+      B.add('one', function () {}); B.start(); await settle();
+      ok(B.ready && X.holder.gone === true, 'K11: the line is gone on ready');
+    }
+    for (const kind of ['old', 'load']) {
+      const X = mk(kind === 'old' ? { DecompressionStream: undefined } : {}), B = makeBoot(X.F.root, W2);
+      B.data(kind === 'old' ? { A: PD.pack([1]) } : { A: 'not base64 !!' }); B.start(); await settle();
+      ok(B.failed === kind && X.holder.gone === true, 'K11: the line is gone when the page cannot start (' + kind + ')', [B.failed, X.holder.gone]);
+    }
+    // the frame's static words are the strings' (so the wording rules hold for them too)
+    const shell = read('src/shell.html'), dec = (x) => x.replace(/&rsquo;/g, '’').replace(/&lsquo;/g, '‘').replace(/&middot;/g, '·').replace(/&hellip;/g, '…').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&times;/g, '×').replace(/&minus;/g, '−');
+    let n = 0; const differ = [];
+    shell.replace(/<([a-z0-9]+)[^>]*\bdata-i18n="([^"]+)"[^>]*>([^<]*)<\/\1>/g, (m, tg, key, text) => { n++; if (T.en[key] != null && dec(text).trim() !== String(T.en[key]).trim()) differ.push(key + ': ' + text); return m; });
+    ok(n >= 40 && differ.length === 0, 'K11: every static data-i18n text of src/shell.html is its English string (' + n + ' read)', differ);
+  }
   await settle();
   ok(unhandled.length === 0, 'boot: no promise is left rejected with nobody listening', unhandled);
 

@@ -14,7 +14,8 @@
  *   StepCheckBoot.failed                   '' or why the page did not start: 'old' (no DecompressionStream) or 'load'
  *                                          (the data is damaged: not base64, not gzip or not JSON; loading again can help)
  *
- * While the data unpacks the page shows its frame, its buttons off and "Loading…" in the Feedback box (waiting()).
+ * While the data unpacks the page shows its frame, its buttons off and the "Loading…" line at the bottom edge (#boot-line,
+ * written by build.js in both languages; waiting() narrows it to the page's language; gone on ready and in fail()).
  * A browser without DecompressionStream (Chrome and Edge before 80, Firefox before 113, Safari before 16.4) or a page whose data does not
  * unpack gets a plain message in English or Spanish instead of the app, never a blank page and never an uncaught error.
  * The words are 'boot-old' and 'boot-load' of src/strings.js (build.js writes them in here, because the strings module
@@ -42,6 +43,7 @@
   // The plain message in place of the app: the title stays, everything that needs the app is hidden.
   function fail(kind) {
     var doc = root.document, page, kids, i, l, box, p, off;
+    bootLineGone();   // K11: never "Loading…" over a message that says the page cannot start
     if (B.failed) return;
     B.failed = kind;
     page = doc && doc.querySelector && doc.querySelector('.page');
@@ -63,10 +65,15 @@
   }
 
   // While the page loads its buttons are off (src/shell.html gives them "disabled"; src/app.js boot() turns them on) and
-  // the Feedback box says "Loading…" ('boot-wait'), which the app's first feedback replaces.
+  // the loading line at the bottom edge says "Loading…" ('boot-wait') in the page's language (K11: in view on a phone,
+  // and the Feedback box stays empty, so a screen reader hears it once).
+  function bootLine() { var doc = root.document; return doc && doc.getElementById ? doc.getElementById('boot-line') : null; }
+  function bootLineGone() { var el = bootLine(); if (el && el.parentNode) el.parentNode.removeChild(el); }
   function waiting() {
-    var doc = root.document, box = doc && doc.getElementById && doc.getElementById('feedback-body'), w = WORDS && WORDS.wait;
-    if (box && w && !box.textContent) box.textContent = w[lang()] || w.en || '';
+    var el = bootLine(), w = WORDS && WORDS.wait, l = lang();
+    if (!el || !w) return;
+    el.textContent = w[l] || w.en || '';
+    if (el.setAttribute) el.setAttribute('lang', l);
   }
 
   function unpack(text) {
@@ -104,6 +111,7 @@
       mods = null;
       for (i = 0; i < list.length; i++) run(list[i][1]);
       B.ready = true;
+      bootLineGone();   // K11: the app is here
     }, function () { /* the message is already up */ });
   }
 

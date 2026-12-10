@@ -1,4 +1,6 @@
 <title>Algebra Step Checker</title>
+{{boot-line}}
+<noscript><style>#boot-line { display: none; }</style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Lexend:wght@400;600;700&family=Nunito:wght@700;800&display=swap">
@@ -21,11 +23,11 @@
         <div class="dp" id="display-panel" role="group" aria-labelledby="dp-title" hidden></div>
         <!-- the AI coach's state: hidden while the coach is off ("A quiet header": its sentence is under "How it works",
              #how-ai); soft sounds are turned on and off in the Display panel's Sound group -->
-        <span class="pill" id="ai-pill" data-state="pending">AI coach: connecting&hellip;</span>
+        <span class="pill" id="ai-pill" data-state="pending" hidden>AI coach: connecting&hellip;</span>
       </div>
     </div>
     <h1><span data-i18n="title-a">Algebra </span><span class="underline" data-i18n="title-b">Step</span><span data-i18n="title-c"> Checker</span></h1>
-    <p class="lede" data-i18n="lede">Write your work one step per line. The checker finds the first step that went wrong, then asks you a question so you can fix it yourself. It never gives away the answer.</p>
+    <p class="lede" data-i18n="lede">Write your work one step per line. The checker finds the first step that doesn&rsquo;t follow and asks you a question so you can fix it yourself, and it never gives away the answer.</p>
   </header>
   <div class="class-bar" id="class-bar" aria-live="polite" hidden></div>
   <div class="views" role="tablist" aria-label="Sections" data-i18n-aria="aria-views" id="view-tabs">
