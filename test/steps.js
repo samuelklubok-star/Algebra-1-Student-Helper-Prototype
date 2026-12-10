@@ -938,6 +938,29 @@ let shapeLeaks = 0;
   });
 }
 
+// K14 (after the merge): a named form written with its sides swapped as the last line gets fin-swap from the engine, and
+// the plan says the same (reason 'swap', the name as written), never a move such as distribute, write-equation or
+// simplify-number on a line that has nothing left of them
+{
+  const NAME = /^\s*([a-z](?:\s*\(\s*[a-z]\s*\))?|[a-z]_\{?[a-z0-9]+\}?)\s*$/i;
+  let swaps = 0;
+  D.problems.forEach((p) => {
+    const text = p.target || p.text, sol = p.solution || [];
+    if (!sol.length) return;
+    const h = String(sol[sol.length - 1]).split('=');
+    if (h.length !== 2 || !NAME.test(h[0]) || NAME.test(h[1])) return;
+    const sw = h[1].trim() + ' = ' + h[0].trim(), lines = sol.slice(0, -1).concat([sw]);
+    const r = S.check(text, lines, p.story ? { word: true } : undefined);
+    if (r.messageKey !== 'fin-swap') return;
+    swaps++;
+    const pl = ST.plan(S.analyzeProblem(text), sw, { word: !!p.story, lines });
+    ok(!pl.ok && pl.reason === 'swap' && pl.name === r.messageParams.v, `K14: ${p.id}: the swapped last line ${sw} plans the swap sentence, not ${pl.move || pl.reason}`);
+  });
+  ok(swaps >= 35, `K14: the bank's swapped named forms are read (${swaps})`);
+  const P = S.analyzeProblem('Write g(x) = f(x) - 6 for f(x) = 4x - 8');
+  if (P.ok) { const pl = ST.plan(P, '4x - 8 - 6 = g(x)', {}); ok(!pl.ok ? pl.reason !== 'swap' : true, 'K14: without the lines the plan does not guess a swap'); }
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL steps: ' + f));
 console.log(`What's next?: ${plans} plans over ${D.problems.length} problems (${finished} finished), ${examples} examples finished by the engine, ${leakChecks} words through the leak guard in English and Spanish, moves: ${Object.keys(byMove).map((k) => k + ' ' + byMove[k]).join(', ')}; sameProblem: ${samePairs} hand pairs, ${sameBankCompared} bank pairs compared (${sameBank} the same problem), ${templateSummary}; 4.4: ${graphParts} of ${graphPlans} graph problems mark one part, ${shapeLeaks} shape hints through the leak guard; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

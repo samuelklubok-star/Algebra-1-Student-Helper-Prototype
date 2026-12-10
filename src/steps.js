@@ -246,9 +246,24 @@
     return whole(gt);
   }
 
+  // a named form written with its sides swapped as the last line (4x − 14 = g(x)): the engine's verdict says what is left
+  // (fin-swap, Simplify review K14), so the plan says the same and names no move (the line has nothing left to distribute
+  // or work out). Read only when the line looks like one, then confirmed by the engine on the lines.
+  var SWAP_SIDE = /^\s*([a-z](?:\s*\(\s*[a-z]\s*\))?|[a-z]_\{?[a-z0-9]+\}?)\s*$/i;
+  function swapPlan(P, fromText, opts) {
+    var t = String(fromText == null ? '' : fromText), halves = t.split('=');
+    if (!opts.lines || halves.length !== 2 || !SWAP_SIDE.test(halves[1]) || SWAP_SIDE.test(halves[0])) return null;
+    var r = null;
+    try { r = S.check(P.raw, opts.lines, opts.word ? { word: true } : undefined); } catch (e) { r = null; }
+    if (!r || !r.ok || r.messageKey !== 'fin-swap') return null;
+    return { ok: false, reason: 'swap', name: (r.messageParams && r.messageParams.v) || String(halves[1]).replace(/\s+/g, '') };
+  }
+
   function plan(P, fromText, opts) {
     opts = opts || {};
     if (!P || !P.ok) return { ok: false, reason: 'unknown' };
+    var swp = fromText == null ? null : swapPlan(P, fromText, opts);
+    if (swp) return swp;
     // function notation (Algebra 1 plan, Part 3, item 12): the plan of the plain problem the rule stands for, from the
     // line with the function names resolved; a graph phrase (compare) has no move to plan
     // graphs (Part 4, item 15a; extension 6): the move a graph problem asks for: plot a point, draw or read the graph,
