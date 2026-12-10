@@ -3132,6 +3132,7 @@
       'fin-factor-more': 'Todos los pasos están bien hasta ahora. ¿Se puede factorizar otra vez alguno de los factores entre paréntesis?',
       'fin-number': 'Todos los pasos están bien hasta ahora. Llévalo hasta un solo número simple.',
       'fin-power': 'Todos los pasos están bien hasta ahora. ¿Puedes escribir la potencia de forma más simple?',
+      'fin-swap': 'Todos los pasos están bien hasta ahora. Ahora escríbelo con {v} a la izquierda.',
       'fin-simplify': 'Todos los pasos están bien hasta ahora. ¿Puedes simplificar más, como multiplicar paréntesis o combinar términos semejantes?',
       'fin-isolated-simplify': '{v} quedó sola. Ahora simplifica el número del otro lado.',
       'fin-isolated-radical': '{v} quedó sola. Ahora simplifica el número del otro lado: saca de la raíz cualquier cuadrado perfecto y reduce la fracción si puedes.',

@@ -1423,6 +1423,7 @@
     'fin-simplify': 'Every step is correct so far. Can you simplify more, like multiplying out parentheses or combining like terms?',
     'fin-number': 'Every step is correct so far. Work it down to one simple number.',
     'fin-power': 'Every step is correct so far. Can you write the power more simply?',
+    'fin-swap': 'Every step is correct so far. Now write it with {v} on the left.',
     'fin-isolated-simplify': '{v} is by itself. Now simplify the number on the other side.',
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
     'fin-isolate': 'Every step is correct so far. Keep going until {v} is by itself.',
@@ -2374,9 +2375,41 @@
       if (!R2 || !R2.ok || !R2.lines[k] || R2.lines[k].status === 'unreadable') break;
       R2.lines[k].raw = lineTexts[k];
       R2.lines[k].readAs = trial[k];
+      // a function's rule written y = … asked for (expwrite): a swapped last line is right but not finished
+      var lastK = -1;
+      for (var q = 0; q < lineTexts.length; q++) if (normalize(lineTexts[q])) lastK = q;
+      if (P.kind === 'expwrite' && k === lastK && R2.state === 'complete') {
+        var swn = swapName(lineTexts[k]);
+        if (swn) { R2.state = 'incomplete'; withMsg(R2, 'fin-swap', { v: swn.name }); }
+      }
       lines = trial; R = R2;
     }
     if (R && R.ok && R.lines) R.lines.forEach(function (r, i) { if (i < lineTexts.length) r.raw = lineTexts[i]; });
+    return R;
+  }
+
+  // A named form written with its sides swapped as the last line (3x + 12 = g(x), (x − 2)² + 13 = m(x), 7(6)^x = y):
+  // the line is right and the work is not finished, but the nudge says what is left, never "simplify more" (Simplify
+  // review K14, part 3): fin-swap, with the name as the student wrote it (never a value).
+  var SWAP_NAME = /^\s*([a-z](?:\s*\(\s*[a-z]\s*\))?|[a-z]_\{?[a-z0-9]+\}?)\s*$/i;
+  function swapName(raw) {
+    var t = String(raw == null ? '' : raw);
+    if ((t.match(/=/g) || []).length !== 1 || /[<>\u2264\u2265\u2260!]/.test(t)) return null;
+    var halves = t.split('='), m = SWAP_NAME.exec(halves[1]);
+    if (!m || SWAP_NAME.test(halves[0]) || !/\S/.test(halves[0])) return null;
+    return { name: m[1].replace(/\s+/g, ''), swapped: m[1].replace(/^\s+|\s+$/g, '') + ' = ' + halves[0].replace(/^\s+|\s+$/g, '') };
+  }
+  function swapNudge(P, lineTexts, R, recheck) {
+    if (!R || !R.ok || R.state !== 'incomplete' || R.firstWrong >= 0 || R.firstUnreadable >= 0) return R;
+    var last = -1;
+    for (var i = 0; i < lineTexts.length; i++) if (normalize(lineTexts[i])) last = i;
+    if (last < 0) return R;
+    var sw = swapName(lineTexts[last]);
+    if (!sw) return R;
+    var trial = lineTexts.slice(); trial[last] = sw.swapped;
+    var R2 = null;
+    try { R2 = recheck(trial); } catch (e) { R2 = null; }
+    if (R2 && R2.ok && R2.state === 'complete') withMsg(R, 'fin-swap', { v: sw.name });
     return R;
   }
 
@@ -2409,9 +2442,9 @@
   }
 
   // A true side line with a letter (Simplify review K14, part 1): 3x − 5x = −2x from 3x + 8 − 5x = 2, 3x + 5x = 8x from
-  // Simplify 3x + 5 + 5x, 4(x + 2) = 4x + 8 from 4(x + 2) = 20. Read as a side calculation, as a true number line already
-  // is, only when: the line is one equation true for every value of the letter; its left side is, as written, some of
-  // the terms (or one group) of ONE side of the last correct line (or the problem); and its right side has fewer terms.
+  // Simplify 3x + 5 + 5x. Read as a side calculation, as a true number line already is, only when: the line is one
+  // equation true for every value of the letter; its left side is, as written, two or more of the terms of ONE side of
+  // the last correct line (or of the problem); and its right side has fewer terms.
   // The caller asks only where the line would be wrong today, never on Evaluate, a system or a story's model line.
   function termKeys(node) {
     return signedTerms(node).map(function (t) {
@@ -2427,9 +2460,9 @@
     var left = ch.sides[0], right = ch.sides[1];
     if (!sameExpr(left, right)) return false;
     var lk = termKeys(left.node), rk = termKeys(right.node);
-    // one group multiplied out (4(x + 2) = 4x + 8) may have more terms on the right; anything else has fewer
-    var oneGroup = lk.length === 1 && /\(/.test(lk[0]) && !/\(/.test(rk.join(''));
-    if (rk.length >= lk.length && !oneGroup) return false;
+    // two or more written terms on the left, fewer on the right (a group on the left, 2(x + 3) = 2x + 6, is left out on
+    // purpose: resolved K14 part 1)
+    if (lk.length < 2 || rk.length >= lk.length) return false;
     // on a problem with no solution or every number (2(x + 3) = 2x + 5), an identity can be the slip itself
     // (2(x + 3) = 2x + 6), so only part of a side may be worked on a side line there, never a whole side
     var special = P.kind === 'statement' && P.set && (P.set.none || P.set.all || P.set.allBut);
@@ -4555,9 +4588,10 @@
     if (P.kind === 'data') return checkData(P, lineTexts || [], opts);   // data lists (extension 13): reads its rounding itself
     if (P.kind === 'interpret') return checkInterpret(P, lineTexts || []);
     if (P.round) return checkRounded(P, lineTexts || [], opts);
+    if (P.kind === 'vertex-form') return swapNudge(P, lineTexts || [], checkVertex(P, lineTexts || [], opts), function (ls) { return checkVertex(P, ls, opts); });
     if (P.kind === 'vertex-form' || P.kind === 'vertex-point') return checkVertex(P, lineTexts || [], opts);
     if (P.kind === 'expwrite') return checkExpWrite(P, lineTexts || [], opts);
-    if (P.kind === 'func') return checkFunc(P, lineTexts || [], opts);
+    if (P.kind === 'func') return swapNudge(P, lineTexts || [], checkFunc(P, lineTexts || [], opts), function (ls) { return checkFunc(P, ls, opts); });
     if (P.kind === 'system') return checkSystem(P, lineTexts || [], opts);
     lineTexts = lineTexts || [];
     var lines = [], firstWrong = -1, firstUnreadable = -1, stopped = false;
@@ -6137,7 +6171,11 @@
         var signed = t.coef.n / t.coef.d, flips = need.q === t.power && (need.k < 0) !== (signed < 0) ? 0.25 : 0;
         // fromNowhere breaks a tie only: a fix whose size the line before never had (−3x − 4 + 2x = 10 from −3(x − 4) + 2x = 10:
         // 5x for −3x would fit, but 5 comes from nowhere; 12 for −4 is −3 times −4) is the less likely slip
-        found.push({ span: spanFor(t, need.q === t.power ? 'number' : 'term'), score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start, kindChange: need.q !== t.power,
+        var nsp = spanFor(t, need.q === t.power ? 'number' : 'term');
+        // a fix that only turns the number's sign (−8 for 8, when the sign loop above left the term alone): the signed
+        // number is marked (−8), never the bare 8 or a lone sign (Simplify review K14, part 4)
+        if (need.q === t.power && signOf(t) === '-' && nsp.level === 'number' && near(need.k, -signed, 1e-9)) nsp = { level: 'number', start: t.start, end: nsp.end, text: norm };
+        found.push({ span: nsp, score: plainness(need.k) + (need.q === t.power ? 0 : 3) + (kept[s] ? 0.5 : 0) + flips + worked(t, i), at: t.start, kindChange: need.q !== t.power,
           fromNowhere: known && need.q === t.power && !known[fmtNum(Math.abs(need.k))] ? 1 : 0 });
       }
     }
