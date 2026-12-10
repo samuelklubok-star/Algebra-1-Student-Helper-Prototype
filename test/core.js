@@ -110,13 +110,13 @@ async function browser() {
   try { br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch()); } catch (e) { console.log('Core browser checks left out (no Chromium).'); return; }
   const mathjs = fs.readFileSync(path.join(ROOT, 'node_modules/mathjs/lib/browser/math.js'));
   const pageHtml = (file) => '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + fs.readFileSync(path.join(ROOT, 'dist', file), 'utf8') + '</body></html>';
-  const pages = { core: pageHtml('algebra-step-checker.html') };
+  const pages = { core: pageHtml('algebra-step-checker.html'), full: fs.existsSync(path.join(ROOT, 'dist/full.html')) ? fs.readFileSync(path.join(ROOT, 'dist/full.html'), 'utf8') : null };
   async function open(o) {
     const ctx = await br.newContext({ viewport: { width: o.w, height: o.h }, hasTouch: !!o.touch, isMobile: !!o.touch });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.route('https://core.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: pages.core }));
+    await page.route('https://core.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: o.full ? pages.full : pages.core }));
     await page.route('https://cdn.jsdelivr.net/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: mathjs }));
     await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await page.route('https://fonts.gstatic.com/**', (r) => r.fulfill({ status: 404, body: '' }));
@@ -132,9 +132,9 @@ async function browser() {
   const measure = (page) => page.evaluate(() => {
     const Hh = innerHeight, Ww = innerWidth;
     const hidden = (el) => { for (let p = el; p; p = p.parentElement) { if (p.tagName === 'DETAILS' && p !== el && !p.open && !(el.closest('summary') && el.closest('summary').parentElement === p)) return true; const cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden') return true; } const r = el.getBoundingClientRect(); return !(r.width > 1 && r.height > 1); };
-    const ctrls = [], read = [], dotted = [];
+    const ctrls = [], read = [], dotted = [], above = [], line0 = document.getElementById('line-0').getBoundingClientRect().top + scrollY;
     document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[tabindex]:not([tabindex="-1"])').forEach((el) => {
-      if (hidden(el)) return; const r = el.getBoundingClientRect(); if (!(r.bottom > 0 && r.top < Hh && r.right > 0 && r.left < Ww)) return;
+      if (hidden(el)) return; const r = el.getBoundingClientRect(); if (r.bottom + scrollY <= line0 && !el.closest('.speak') && !el.classList.contains('gl-term')) above.push((el.innerText || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 30)); if (!(r.bottom > 0 && r.top < Hh && r.right > 0 && r.left < Ww)) return;
       const name = (el.innerText || el.getAttribute('aria-label') || el.placeholder || el.tagName).trim().slice(0, 30);
       // counted apart (resolved K19 §9): Read aloud and the dotted math words are access supports, never switchable
       if (el.closest('.speak')) read.push(name); else if (el.classList.contains('gl-term')) dotted.push(name); else ctrls.push(name);
@@ -147,7 +147,7 @@ async function browser() {
       const rg = document.createRange(); rg.selectNodeContents(n); const rs = Array.from(rg.getClientRects()).filter((b) => b.width > 0);
       if (rs.length && rs[0].top < top1 - 2) words += tx.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
     }
-    return { ctrls, read, dotted, words, inView: document.getElementById('btn-check').getBoundingClientRect().bottom <= Hh };
+    return { ctrls, read, dotted, words, above, inView: document.getElementById('btn-check').getBoundingClientRect().bottom <= Hh };
   });
   const rows = [], BUD = JSON.parse(fs.readFileSync(path.join(__dirname, 'calm-budget.json'), 'utf8'));
   for (const sz of [{ w: 390, h: 844, touch: true }, { w: 1366, h: 768 }]) {
@@ -165,12 +165,24 @@ async function browser() {
         ok(m.read.length <= BUD.readAloud && m.dotted.length <= BUD.dotted, 'the supports counted apart stay in their caps (' + sz.w + ', ' + lang + ', ' + kind + ')', [m.read, m.dotted]);
         if (kind !== 'story') ok(m.words <= BUD.words, 'at most ' + BUD.words + ' words above line 1 (' + sz.w + ' px, ' + lang + ', ' + kind + ')', m.words);
         ok(m.inView, 'Check is in the first window (' + sz.w + ' px, ' + lang + ', ' + kind + ')');
+        // the screen after the first Check (review, problem 1): the same controls above line 1, the same words budget
+        if (kind === 'opening') {
+          await o.page.fill('#line-0', '9x = 32');
+          await o.page.click('#btn-check');
+          await o.page.waitForTimeout(250);
+          await o.page.evaluate(() => window.scrollTo(0, 0));
+          const m2 = await measure(o.page);
+          rows.push(sz.w + ' ' + lang + ' after the first Check: ' + m2.ctrls.length + ' controls in the first window, ' + m2.above.length + ' above line 1 (' + m.above.length + ' before), ' + m2.words + ' words');
+          ok(m2.above.join('|') === m.above.join('|'), 'after the first Check, the same controls above line 1 (' + sz.w + ' px, ' + lang + ')', [m.above, m2.above]);
+          ok(m2.words <= BUD.words, 'after the first Check, at most ' + BUD.words + ' words above line 1 (' + sz.w + ' px, ' + lang + ')', m2.words);
+        }
         ok(o.errors.length === 0, 'no page errors (calm, ' + sz.w + ', ' + lang + ', ' + kind + ')', o.errors);
         await o.ctx.close();
       }
     }
   }
   console.log('Calm budget: ' + rows.join('; '));
+  await reviewFlows(open);
   // the switch matrix (K16): core off, core on, core on with each id alone in keep
   const featureIds = [...ids].sort();
   const bundles = [['tree', 'explain'], ['tree', 'explain', 'game'], ['session', 'tree', 'explain'], ['session', 'tree', 'explain', 'game'], ['find', 'tree', 'explain'], ['ai', 'photo']];
@@ -200,6 +212,145 @@ async function browser() {
   console.log('Switch matrix: ' + matrixOk + ' of ' + settings.length + ' settings with 0 page errors and Check working');
   await br.close();
 }
+
+// ---- the review's flows (raw/c/build/ui-review.md, problems 1 to 5, 8, 9, 12): on the core page the old pick panel
+// never comes back after a Check, a door press or a solve; the worksheet level has "All topics" after Next and a language
+// switch; the check-first line shows no "Try a different problem"; ladder B's rung 1 says "Look at" only with a part
+// marked; one counter per ladder; "Show your teacher" before "See what you found"; and on the full page a problem whose
+// full solution was shown is never walked back to, and a later solve of it counts with help.
+async function reviewFlows(open) {
+  const T = require('../src/strings.js');
+  const shown = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e) return false; for (let p = e; p; p = p.parentElement) { if (p.hidden || getComputedStyle(p).display === 'none') return false; } const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }, sel);
+  const words = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, sel);
+  const settle = (page) => page.waitForTimeout(250);
+  for (const sz of [{ w: 1366, h: 768 }, { w: 390, h: 844, touch: true }]) {
+    for (const lang of ['en', 'es']) {
+      const L = T[lang], tag = sz.w + ' ' + lang;
+      // (1) the old pick panel stays away: after a Check, a door press and a solve
+      let o = await open(Object.assign({ query: '?lang=' + lang }, sz));
+      let p = o.page;
+      await p.fill('#line-0', '9x = 32');
+      await p.click('#btn-check'); await settle(p);
+      ok(!(await shown(p, '#pick-panel')), tag + ': the old pick panel stays away after a Check (review 1)');
+      ok(!(await shown(p, '#topic-tabs')) && !(await shown(p, '#topic-body .problem-btn')), tag + ': no full-page list after a Check');
+      await p.click('#btn-hint'); await settle(p);
+      ok(!(await shown(p, '#pick-panel')), tag + ': the old pick panel stays away after a door press');
+      // one counter per ladder (review 8): the coach box's dots agree with the words beside Check; the words once
+      const cnt = await words(p, '#door-count');
+      ok(cnt === L['ladder-core'].replace('{n}', 1).replace('{max}', 3) || cnt === L['ladder-core'].replace('{n}', 1).replace('{max}', 2) || cnt === L['ladder-core-pic'].replace('{n}', 1).replace('{max}', 3) || cnt === L['ladder-core-pic'].replace('{n}', 1).replace('{max}', 2), tag + ': the counter beside Check names the rung', cnt);
+      const fbText = await words(p, '#feedback-body');
+      ok(fbText.indexOf(cnt) < 0, tag + ': the counter\'s words are not in the box a second time', fbText.slice(0, 200));
+      // a solve: Next, then "Show your teacher", then "See what you found" (review 9)
+      await p.fill('#line-0', '9x = 18');
+      await p.press('#line-0', 'Enter');
+      await p.fill('#line-1', 'x = 2');
+      await p.click('#btn-check'); await settle(p);
+      ok(!(await shown(p, '#pick-panel')), tag + ': the old pick panel stays away after a solve');
+      const order = await p.evaluate(() => {
+        const a = document.getElementById('next-win'), b = document.getElementById('ho-show'), c = document.querySelector('.found');
+        const pos = (x, y) => !!(x && y && (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING));
+        return { next: !!a, ho: !!b, found: !!c, nextBeforeHo: pos(a, b), hoBeforeFound: c ? pos(b, c) : null };
+      });
+      ok(order.next && order.ho && order.nextBeforeHo && order.hoBeforeFound !== false, tag + ': after a solve, Next, then "Show your teacher", then the found picture', order);
+      ok(o.errors.length === 0, tag + ': no page errors (flows 1)', o.errors);
+      await o.ctx.close();
+
+      // (2) the worksheet level: "All topics" there, after Next on a typed problem and after a language switch
+      o = await open(Object.assign({ query: '?lang=' + lang }, sz));
+      p = o.page;
+      await p.click('#core-pick-btn'); await settle(p);
+      await p.click('#pick-own'); await settle(p);
+      ok(await shown(p, '#core-own-back'), tag + ': the worksheet level has "All topics" (review 2)');
+      ok((await words(p, '#core-own-back')) === L['core-all-topics'], tag + ': it says "' + L['core-all-topics'] + '"', await words(p, '#core-own-back'));
+      await p.click('#lang-toggle'); await settle(p);
+      ok(await shown(p, '#core-own-back'), tag + ': "All topics" is there after a language switch');
+      ok((await words(p, '#core-own-back')) === T[lang === 'en' ? 'es' : 'en']['core-all-topics'], tag + ': in the other language', await words(p, '#core-own-back'));
+      await p.click('#lang-toggle'); await settle(p);
+      await p.fill('#custom-problem', lang === 'es' ? 'Resuelve 3x + 1 <= 7' : 'Solve 3x + 1 <= 7');
+      await p.click('#own-use'); await settle(p);
+      ok(!(await shown(p, '#work')), tag + ': while "Is this your problem?" asks, the sheet waits (the worksheet level alone)');
+      if (await shown(p, '#own-use')) { await p.click('#own-use'); await settle(p); }   // "Yes, use this problem" (the same button)
+      const pl = await p.evaluate(() => ({ dotted: Array.from(document.querySelectorAll('#problem-line .gl-term')).map((b) => b.textContent.trim().toLowerCase()), ph: document.getElementById('line-0').placeholder }));
+      ok(pl.dotted.indexOf('solve') < 0 && pl.dotted.indexOf('resuelve') < 0, tag + ': a typed problem\'s first word Solve is not dotted (K19 §4)', pl.dotted);
+      ok(pl.ph === L['placeholder-type'].replace('{sign}', '≤').replace('{typed}', '<='), tag + ': line 1\'s grey text says how to type ≤ (K19 §3)', pl.ph);
+      await p.fill('#line-0', '3x <= 6');
+      await p.press('#line-0', 'Enter');
+      await p.fill('#line-1', 'x <= 2');
+      await p.click('#btn-check'); await settle(p);
+      const nb = await p.$('#next-win');
+      ok(!!nb, tag + ': a typed problem solved shows Next');
+      if (nb) { await nb.click(); await settle(p); }
+      ok(await shown(p, '#core-own-back'), tag + ': after Next on a typed problem the worksheet level has "All topics"');
+      // by keyboard: from the box, Shift+Tab reaches it, and Enter opens the picker's top level with the focus on its title
+      await p.focus('#custom-problem');
+      let reached = false;
+      for (let k = 0; k < 6 && !reached; k++) { await p.keyboard.press('Shift+Tab'); reached = await p.evaluate(() => document.activeElement && document.activeElement.id === 'core-own-back'); }
+      ok(reached, tag + ': "All topics" is reachable by keyboard from the box');
+      if (reached) { await p.keyboard.press('Enter'); await settle(p); }
+      const top = await p.evaluate(() => ({ focus: document.activeElement && document.activeElement.id, own: !!document.getElementById('pick-own') && !document.getElementById('core-picker').hidden }));
+      ok(top.focus === 'core-picker-title' && top.own, tag + ': "All topics" opens the picker\'s top level, the focus on its title', top);
+      ok(!(await shown(p, '#pick-panel')), tag + ': the worksheet box is away while the picker is open');
+      ok(o.errors.length === 0, tag + ': no page errors (flows 2)', o.errors);
+      await o.ctx.close();
+
+      // (3) the check-first line has no "Try a different problem" (review 3); (4) ladder B's rung 1 on a story
+      o = await open(Object.assign({ query: '?lang=' + lang }, sz));
+      p = o.page;
+      await p.fill('#line-0', '9x = 32');
+      await p.click('#btn-hint'); await settle(p);
+      ok((await words(p, '#door-end')) === L['door-check-first'], tag + ': the door on unchecked lines says to Check first', await words(p, '#door-end'));
+      ok(!(await shown(p, '#btn-try-diff')), tag + ': no "Try a different problem" with the check-first line (review 3)');
+      await p.click('#btn-check'); await settle(p);
+      await p.fill('#line-0', '9x = 31');
+      await p.click('#btn-hint'); await settle(p);
+      ok(!(await shown(p, '#btn-try-diff')), tag + ': none on lines edited since the Check either');
+      await p.evaluate(() => window.StepCheckCore.openSkillAt('linf-model', 0, { noFocus: true })); await settle(p);
+      await p.click('#btn-hint'); await settle(p);
+      const l1 = await p.evaluate(() => { const n = document.querySelector('#feedback-body [data-fk="nx-level-1"]'); return n ? { text: n.innerText, mark: !!n.querySelector('.next-mark'), tag: (n.querySelector('.hint-tag') || {}).textContent, desc: n.getAttribute('aria-describedby') } : null; });
+      ok(!!l1, tag + ': ladder B rung 1 shows on a story');
+      if (l1) {
+        ok(l1.mark || l1.text.indexOf(L['nx-l1-problem']) < 0, tag + ': with no part marked, rung 1 does not say "' + L['nx-l1-problem'] + '" (review 4)', l1.text.slice(0, 160));
+        ok(l1.tag === L['door-region'], tag + ': rung 1\'s tag is "' + L['door-region'] + '", the count only beside Check (review 8)', l1.tag);
+        ok(l1.desc === 'door-count', tag + ': the rung is described by the counter beside Check', l1.desc);
+      }
+      ok(o.errors.length === 0, tag + ': no page errors (flows 3)', o.errors);
+      await o.ctx.close();
+    }
+  }
+  // (5) the full page (core off): a full solution on screen (hint 5) is never walked back to, and a later solve counts with help
+  if (pagesFull()) {
+    const o = await open({ w: 1366, h: 900, full: true });
+    const p = o.page;
+    const isCore = await p.evaluate(() => document.documentElement.classList.contains('is-core'));
+    ok(!isCore, 'full page: core is off');
+    for (const fk of ['pm-hint', 'still-stuck', 'show-example', 'guide-step', 'show-solution']) {
+      const b = await p.$('#feedback-body [data-fk="' + fk + '"]');
+      if (!b) break;
+      await b.click();
+      await p.waitForSelector('#feedback-body [data-fk="hint-' + (['pm-hint', 'still-stuck', 'show-example', 'guide-step', 'show-solution'].indexOf(fk) + 1) + '"]', { timeout: 10000 }).catch(() => {});
+    }
+    ok(!!(await p.$('#feedback-body [data-fk="hint-5"]')), 'full page: hint 5, the full solution of lin-1, is on screen');
+    const ids = PG.skillOrder(cat, 'lin-distribute', byId), at1 = ids.indexOf('lin-1');
+    const back = [];
+    for (let i = 0; i < ids.length; i++) {
+      if (i === at1) continue;
+      const nx = await p.evaluate(([list, n]) => { window.StepCheckCore.openList(list, n, { kind: 'skill', skill: 'lin-distribute', noFocus: true }); return window.StepCheckCore.walkNext(); }, [ids, i]);
+      if (nx === 'lin-1') back.push(ids[i]);
+    }
+    ok(ids.length > 3 && back.length === 0, 'full page: after the full solution, Next from every other problem of the skill never leads back to lin-1 (K08 part 4)', back);
+    await p.evaluate(([list, n]) => window.StepCheckCore.openList(list, n, { kind: 'skill', skill: 'lin-distribute', noFocus: true }), [ids, at1]);
+    await p.waitForTimeout(200);
+    await p.fill('#line-0', '2x + 6 = 14');
+    await p.press('#line-0', 'Enter'); await p.fill('#line-1', '2x = 8');
+    await p.press('#line-1', 'Enter'); await p.fill('#line-2', 'x = 4');
+    await p.click('#btn-check'); await p.waitForTimeout(300);
+    const fb = await p.evaluate(() => document.getElementById('feedback-body').innerText);
+    ok(fb.indexOf(T.en['cele-alone']) < 0 && fb.indexOf(T.en['cele-help']) >= 0, 'full page: lin-1 solved after its full solution counts with help, never "on your own"', fb.slice(0, 300));
+    ok(o.errors.length === 0, 'full page: no page errors (flows 5)', o.errors);
+    await o.ctx.close();
+  }
+}
+function pagesFull() { return fs.existsSync(path.join(ROOT, 'dist/full.html')); }
 
 browser().then(() => {
   console.log('Core: ' + checks + ' checks: ' + (failed ? failed + ' failed' : 'all pass'));
