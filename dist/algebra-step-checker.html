@@ -573,6 +573,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .foot summary { min-height: 44px; box-sizing: border-box; }
   .row-del { width: 2.75rem; height: 2.75rem; }
 }
+/* "Like the real day" (build step 8): the question, the sheet and the formula sheet a step bigger while a question is on */
+.is-rg-day #regents, .is-rg-day #work { font-size: 1.15em; }
+.rg-choice.is-picked { border-color: var(--pen); }
 .teacher { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
 .teacher h3 { font-size: 1.05rem; }
 /* the adult brief (build step 7): the few lines about the flagged line, set apart by a rule on the left (and its heading) */
@@ -18354,6 +18357,21 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-count-one': '1 question',
       'rg-mix': 'Mix in every topic',
       'rg-mix-note': 'This adds topics you have not finished yet.',
+      'rg-day': 'Like the real day',
+      'rg-day-note': 'Bigger text, the formula sheet open and no hints. You see how each question went at the end.',
+      'rg-day-tools': 'Have your graphing calculator and a ruler ready, like on the real day.',
+      'rg-day-saved': 'Your answer is saved. You will see how it went at the end.',
+      'rg-day-picked': 'Your choice',
+      'rg-day-hand-in': 'Hand in this question',
+      'rg-day-hand-in-last': 'Hand in and see how it went',
+      'rg-day-handed': 'Handed in. On to the next question.',
+      'rg-day-review-h': 'How each question went',
+      'rg-day-mc-right': 'Question {n}: your choice earned {earned} of {of} credits.',
+      'rg-day-mc-miss': 'Question {n}: your choice did not earn credit.',
+      'rg-day-mc-none': 'Question {n}: no choice picked.',
+      'rg-day-cr': 'Question {n}:',
+      'rg-day-cr-none': 'Question {n}: nothing handed in.',
+      'speak-regents': 'Read the question aloud',
       'rg-short': 'There are {n} questions for you right now. More open up as you finish skills.',
       'rg-short-mix': 'Only a few questions fit your skills so far. So this set mixes in every topic.',
       'rg-none': 'No questions fit yet. Turn on “Mix in every topic” to practice with all of them.',
@@ -18438,6 +18456,21 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-count-one': '1 pregunta',
       'rg-mix': 'Mezclar todos los temas',
       'rg-mix-note': 'Esto agrega temas que todavía no has terminado.',
+      'rg-day': 'Como el día real',
+      'rg-day-note': 'Letra más grande, la hoja de fórmulas abierta y sin pistas. Al final ves cómo te fue en cada pregunta.',
+      'rg-day-tools': 'Ten listas tu calculadora gráfica y una regla, como el día real.',
+      'rg-day-saved': 'Tu respuesta quedó guardada. Al final verás cómo te fue.',
+      'rg-day-picked': 'Tu elección',
+      'rg-day-hand-in': 'Entregar esta pregunta',
+      'rg-day-hand-in-last': 'Entregar y ver cómo te fue',
+      'rg-day-handed': 'Entregada. A la siguiente pregunta.',
+      'rg-day-review-h': 'Cómo te fue en cada pregunta',
+      'rg-day-mc-right': 'Pregunta {n}: tu elección ganó {earned} de {of} créditos.',
+      'rg-day-mc-miss': 'Pregunta {n}: tu elección no ganó crédito.',
+      'rg-day-mc-none': 'Pregunta {n}: no elegiste ninguna.',
+      'rg-day-cr': 'Pregunta {n}:',
+      'rg-day-cr-none': 'Pregunta {n}: no entregaste nada.',
+      'speak-regents': 'Leer la pregunta en voz alta',
       'rg-short': 'Ahora hay {n} preguntas para ti. Se abren más cuando terminas habilidades.',
       'rg-short-mix': 'Por ahora hay pocas preguntas para tus habilidades. Por eso esta serie mezcla todos los temas.',
       'rg-none': 'Todavía no hay preguntas para ti. Activa “Mezclar todos los temas” para practicar con todas.',
@@ -18637,6 +18670,7 @@ StepCheckBoot.add("tree-config.js", (function () {
       minDone: 8,
       timer: false,
       examPaceMinutes: 45,
+      day: { hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'] },
       sheetClosedBelowPx: 600,
       classProblem: 'custom',
       set: { mc: 6, two: 2, four: 1, sixEvery: 3, minGrid: 1, minItems: 5, from: ['done', 'refresh', 'working'] },
@@ -34164,6 +34198,7 @@ StepCheckBoot.add("app.js", (function () {
     raCancel();
     glClose(false);
     if (!opts.auto && !opts.byModel && ssExitPending()) { ssExitPress(); return; }
+    if (!opts.auto && !opts.byModel && rgDay() && rgItem('cr')) { rgDayHandIn(); return; }
     if (!opts.auto) topChecked();
     var text = problemText();
     if (!text) {
@@ -37174,6 +37209,11 @@ StepCheckBoot.add("app.js", (function () {
   }
   function raCoach() { return $('feedback-body').querySelector('.coach:not(.pm-confirm)'); }
   var RA_TEXT = {
+    regents: function () {
+      var g = $('rg-choices'), out = [raRead([$('rg-question'), $('rg-ask')])];
+      if (g) Array.prototype.forEach.call(g.querySelectorAll('.rg-choice'), function (b) { out.push(raRead([b.querySelector('.rg-choice__n'), b.querySelector('.rg-choice__text')])); });
+      return out.join('\n');
+    },
     problem: function () { return raRead([$('problem-line')]); },
     coach: function () {
       var c = raCoach(), hs = c ? c.querySelectorAll('[data-fk^="hint-"]') : [];
@@ -39996,7 +40036,7 @@ StepCheckBoot.add("app.js", (function () {
   function ssReady() { return !!(SS && SSC && progReady() && gameReady()); }
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
   function ssBankTopic() { return bankTopic() && state.topic !== 'regents'; }
-  function ssHides(what) { var v = ssView(); return !!v && v.hide.indexOf(what) >= 0; }
+  function ssHides(what) { if (rgDayHides(what)) return true; var v = ssView(); return !!v && v.hide.indexOf(what) >= 0; }
   function ssOnSheet() { var v = ssView(); return !!v && v.phase === 'running' && !!v.problem && ssBankTopic() && state.problemId === v.problem.key; }
   function ssExitPending() { var v = ssView(); return !!v && v.hide.length > 0 && ssOnSheet(); }
   function ssNoSheet() { var v = ssView(); return !!v && ((v.phase === 'running' && (v.step === 'review' || v.step === 'learn')) || v.phase === 'done'); }
@@ -41702,10 +41742,13 @@ StepCheckBoot.add("app.js", (function () {
   function nmNumber(x) { return String(Math.round(x * 10) / 10); }
 
   var RG = window.StepCheckRegents, RGI = (window.StepCheckRegentsItems && window.StepCheckRegentsItems.items) || [], RGREF = window.StepCheckRegentsReference || null;
-  var RGS = { n: 0, seed: 0, mix: false, set: null, flow: null, prob: null, sheetId: null, lines: {}, best: {}, pick: {}, msg: null, sheetOpen: null, toolOpen: false, hist: [], preview: null, flip: false };
+  var RGS = { n: 0, seed: 0, mix: false, day: false, daySets: {}, handed: {}, set: null, flow: null, prob: null, sheetId: null, lines: {}, best: {}, pick: {}, msg: null, sheetOpen: null, toolOpen: false, hist: [], preview: null, flip: false };
   var RG_PART = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
   function rgReady() { return !!(RG && RGI.length && progReady() && GM); }
   function rgCfg() { return (RG && RG.config) || {}; }
+  function rgDaySet() { return !!RGS.flow && !!RGS.daySets[RGS.n]; }
+  function rgDay() { return rgOn() && rgDaySet() && RGS.flow.phase === 'item'; }
+  function rgDayHides(what) { var d = rgCfg().day; return !!d && (d.hide || []).indexOf(what) >= 0 && rgDay(); }
   function rgOn() { return state.topic === 'regents' && !!RGS.flow; }
   function rgView() { return RGS.flow ? RG.view(RGS.flow) : null; }
   function rgItem(type) {
@@ -41761,6 +41804,11 @@ StepCheckBoot.add("app.js", (function () {
     sw.addEventListener('change', function () { RGS.mix = sw.checked; renderGame(); var again = $('rg-mix'); if (again) again.focus(); });
     box.appendChild(h('label', { class: 'rg-switch', for: 'rg-mix' }, sw, h('span', { class: 'rg-switch__track', 'aria-hidden': 'true' }), h('span', { class: 'rg-switch__words', text: t('rg-mix') })));
     box.appendChild(h('p', { class: 'field-note rg-entry__note', id: 'rg-mix-note', text: t('rg-mix-note') }));
+    var dy = h('input', { type: 'checkbox', role: 'switch', id: 'rg-day', class: 'rg-switch__input', 'aria-describedby': 'rg-day-note' });
+    dy.checked = !!RGS.day;
+    dy.addEventListener('change', function () { RGS.day = dy.checked; renderGame(); var again = $('rg-day'); if (again) again.focus(); });
+    box.appendChild(h('label', { class: 'rg-switch', for: 'rg-day' }, dy, h('span', { class: 'rg-switch__track', 'aria-hidden': 'true' }), h('span', { class: 'rg-switch__words', text: t('rg-day') })));
+    box.appendChild(h('p', { class: 'field-note rg-entry__note', id: 'rg-day-note', text: t('rg-day-note') }));
     var line = !count ? t('rg-none') : auto ? t('rg-short-mix') : set.short ? t('rg-short', { n: count }) : '';
     if (line) box.appendChild(h('p', { class: 'rg-entry__line', id: 'rg-entry-line', text: line }));
     return box;
@@ -41772,7 +41820,8 @@ StepCheckBoot.add("app.js", (function () {
     if (!set.count) return;
     RGS.n++;
     RGS.set = set; RGS.flow = RG.init(set);
-    RGS.lines = {}; RGS.best = {}; RGS.pick = {}; RGS.msg = null; RGS.preview = null;
+    RGS.lines = {}; RGS.best = {}; RGS.pick = {}; RGS.msg = null; RGS.preview = null; RGS.handed = {};
+    if (RGS.day) RGS.daySets[RGS.n] = true;
     rgChanged();
     rgOpen();
   }
@@ -41811,6 +41860,22 @@ StepCheckBoot.add("app.js", (function () {
     if (live) live.textContent = '';
     renderAll();
     if (kept) runCheck({ auto: true });
+  }
+  function rgDayHandIn() {
+    var item = rgItem('cr');
+    if (!item || !rgDay()) return;
+    var r = null;
+    try { r = S.check(problemText(), linesToCheck(), checkOpts()); } catch (e) { r = null; }
+    if (r) {
+      state.session.checks++;
+      countCheck(r);
+      if (r.ok) celeCollect(function () { progressCheck(r, {}); });
+      rgChecked(r, {});
+    }
+    RGS.handed[item.id] = true;
+    state.strip = null; state.treeNote = null; RGS.msg = null;
+    rgNext();
+    rgSay(t('rg-day-handed'));
   }
   function rgNext() {
     if (!rgItem()) return;
@@ -41853,6 +41918,7 @@ StepCheckBoot.add("app.js", (function () {
   function rgPickWords(item, P) {
     var L = P.last, out = [];
     if (!L) return out;
+    if (rgDay()) return [t('rg-day-saved')];
     if (L.right && L.first) {
       out.push(t('rg-mc-right', { n: item.credits }));
       P.done.forEach(function (id) { out.push(t('tree-fb-done', { skill: skillName(id) })); });
@@ -41872,6 +41938,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!item || !v.canPick) return;
     var P = rgPickState(item.id), orig = rgOrder(item)[pos];
     if (P.tried[pos] || orig == null) return;
+    if (rgDay() && Object.keys(P.tried).length) return;
     var res = RG.mc(item, orig, v.tries === 0), out = RG.step(RGS.flow, { type: 'pick', choice: orig });
     if (!res.ok) return;
     RGS.flow = out.state;
@@ -41900,7 +41967,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     rgChanged();
     rgRender();
-    var go = res.right ? $('rg-next') : document.querySelector('#rg-choices [data-choice="' + pos + '"]');
+    var go = res.right || rgDay() ? $('rg-next') : document.querySelector('#rg-choices [data-choice="' + pos + '"]');
     if (go) go.focus();
     rgSay(rgPickWords(item, P).join(' '));
   }
@@ -41933,9 +42000,9 @@ StepCheckBoot.add("app.js", (function () {
     if (!box) return;
     var item = rgItem('cr'), v = item ? rgView() : null;
     if (!item) { if (!box.hidden || box.firstChild) { box.hidden = true; clear(box); box.removeAttribute('data-sig'); box.removeAttribute('data-at'); } return; }
-    var M = RGS.msg && RGS.msg.id === item.id && !state.stale && state.result ? RGS.msg : null;
+    var M = RGS.msg && RGS.msg.id === item.id && !state.stale && state.result && !rgDay() ? RGS.msg : null;
     var m = M ? RG.message(M.credit) : null, words = m ? t(m.key, m.params) : '', teach = M && words ? rgTeacherWords(M.credit) : '';
-    var at = lang + '|' + RGS.n + '|' + v.index, sig = [at, words, teach, v.last ? 1 : 0].join('|');
+    var day = rgDay(), at = lang + '|' + RGS.n + '|' + v.index + '|' + (day ? 'day' : ''), sig = [at, words, teach, v.last ? 1 : 0].join('|');
     box.hidden = false;
     if (box.getAttribute('data-sig') === sig && box.firstChild) { rgAfterSheet(box); return; }
     var fresh = box.getAttribute('data-at') !== at || !$('rg-credit') || !$('rg-nav-work');
@@ -41958,7 +42025,8 @@ StepCheckBoot.add("app.js", (function () {
     if (fresh || nav.getAttribute('data-last') !== (v.last ? '1' : '0')) {
       clear(nav);
       nav.setAttribute('data-last', v.last ? '1' : '0');
-      nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')));
+      if (day) nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-hand-in', onclick: rgDayHandIn }, t(v.last ? 'rg-day-hand-in-last' : 'rg-day-hand-in')));
+      else nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')));
       nav.appendChild(h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-stop', onclick: rgStop }, t('rg-stop')));
     }
     rgAfterSheet(box);
@@ -41991,7 +42059,7 @@ StepCheckBoot.add("app.js", (function () {
     $('feedback').hidden = !cr;
   }
 
-  function rgSheetOpenNow() { return RGS.sheetOpen == null ? window.innerWidth >= (rgCfg().sheetClosedBelowPx || 0) : RGS.sheetOpen; }
+  function rgSheetOpenNow() { return RGS.sheetOpen == null ? (rgDay() || window.innerWidth >= (rgCfg().sheetClosedBelowPx || 0)) : RGS.sheetOpen; }
   function rgSheet(pre, level) {
     var es = lang === 'es', R = RGREF;
     var box = h('section', { class: 'rg-ref', id: pre + '-sheet', 'aria-labelledby': pre + '-sheet-title' }, h('h' + level, { class: 'rg-ref__title', id: pre + '-sheet-title', text: t('rg-sheet-title') }));
@@ -42027,13 +42095,16 @@ StepCheckBoot.add("app.js", (function () {
   function rgRender() {
     var sec = $('regents'), pick = $('pick-title') ? $('pick-title').parentNode : null;
     if (!sec) return;
-    var on = rgOn();
+    var on = rgOn(), day = rgDay(), bc = $('btn-check');
     sec.hidden = !on;
+    document.documentElement.classList.toggle('is-rg-day', day);
+    if (bc) bc.hidden = day && !!rgItem('cr');
+    ssApplyHide();
     if (pick) pick.hidden = on || ssHasTab();
     if (!on) { if (sec.firstChild) { clear(sec); sec.removeAttribute('data-sig'); } rgAfterRender(); return; }
     var v = rgView(), item = rgItem(), P = item && item.type === 'mc' ? rgPickState(item.id) : null;
     var open = rgSheetOpenNow();
-    var sig = [lang, RGS.n, v.phase, v.index, v.tries, v.right ? 1 : 0, v.left, open ? 1 : 0, P ? Object.keys(P.tried).join('.') : '', v.phase === 'done' ? JSON.stringify(RGS.flow.items.map(function (x) { return [x.earned, x.tries, x.passed ? 1 : 0]; })) : ''].join('|');
+    var sig = [lang, RGS.n, day ? 'day' : '', v.phase, v.index, v.tries, v.right ? 1 : 0, v.left, open ? 1 : 0, P ? Object.keys(P.tried).join('.') : '', v.phase === 'done' ? JSON.stringify(RGS.flow.items.map(function (x) { return [x.earned, x.tries, x.passed ? 1 : 0]; })) : ''].join('|');
     if (sec.getAttribute('data-sig') === sig) { rgAfterRender(); return; }
     sec.setAttribute('data-sig', sig);
     var body = $('rg-body'), live = $('rg-live');
@@ -42061,6 +42132,7 @@ StepCheckBoot.add("app.js", (function () {
     body.appendChild(h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', text: t('rg-progress', { n: v.number, count: v.count }) }));
     body.appendChild(h('p', { class: 'rg-part', id: 'rg-part', text: t(item.type === 'mc' ? 'rg-part-mc' : 'rg-part-cr', { n: item.credits }) }));
     var notes = h('div', { class: 'rg-notes' });
+    if (rgDay() && v.number === 1) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-day-tools' }, iconAs('calculator', 'rg-note__icon'), t('rg-day-tools')));
     if (v.calculator) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-calc-item' }, iconAs('calculator', 'rg-note__icon'), t('rg-calc-item')));
     var cross = false;
     if (v.grid) { try { var gfr = V.gridFrame(S.analyzeProblem(item.text)); cross = !!(gfr && gfr.ok && gfr.mode === 'cross'); } catch (e) { cross = false; } }
@@ -42070,39 +42142,66 @@ StepCheckBoot.add("app.js", (function () {
     if (notes.firstChild) body.appendChild(notes);
     if (item.type === 'mc') {
       body.appendChild(h('p', { class: 'rg-question story', id: 'rg-question' }, rgMath(lang === 'es' && item.storyEs ? item.storyEs : item.story || '')));
+      var rs = rgDay() ? raSlot('regents', 'speak-regents') : null;
+      if (rs) body.appendChild(rs);
       body.appendChild(h('p', { class: 'rg-ask', id: 'rg-ask', text: t('rg-mc-ask') }));
       var group = h('div', { class: 'rg-choices', id: 'rg-choices', role: 'group', 'aria-label': t('rg-choices-h'), 'aria-describedby': 'rg-question rg-ask' });
       rgOrder(item).forEach(function (orig, pos) {
         var c = item.choices[orig], tried = !!P.tried[pos], mine = !!(P.last && P.last.right && P.last.pos === pos), off = tried || v.right;
-        var b = h('button', { type: 'button', class: 'rg-choice' + (mine ? ' is-right' : tried ? ' is-tried' : ''), 'data-choice': String(pos), 'aria-disabled': off ? 'true' : null,
+        var dayPick = rgDay() && !!P.last;
+        if (dayPick) { off = true; mine = false; }
+        var b = h('button', { type: 'button', class: 'rg-choice' + (mine ? ' is-right' : dayPick && tried ? ' is-picked' : tried ? ' is-tried' : ''), 'data-choice': String(pos), 'aria-disabled': off ? 'true' : null,
           onclick: function () { rgPick(pos); } },
           h('span', { class: 'rg-choice__n', text: '(' + (pos + 1) + ')' }), h('span', { class: 'rg-choice__text' }, rgMath(lang === 'es' && c.textEs ? c.textEs : c.text)));
-        if (mine) b.appendChild(h('span', { class: 'rg-choice__tag' }, iconAs('check', 'rg-choice__icon'), t('rg-mc-yours')));
+        if (dayPick && tried) b.appendChild(h('span', { class: 'rg-choice__tag' }, iconAs('pin', 'rg-choice__icon'), t('rg-day-picked')));
+        else if (mine) b.appendChild(h('span', { class: 'rg-choice__tag' }, iconAs('check', 'rg-choice__icon'), t('rg-mc-yours')));
         else if (tried) b.appendChild(h('span', { class: 'rg-choice__tag' }, iconAs('look', 'rg-choice__icon'), t('rg-mc-tried')));
         group.appendChild(b);
       });
       body.appendChild(group);
       var words = rgPickWords(item, P);
       if (words.length) {
-        var fb = h('div', { class: 'rg-fb' + (P.last.right ? ' rg-fb--right' : ' rg-fb--look'), id: 'rg-fb', 'data-right': P.last.right ? 'true' : 'false' }, h('span', { class: 'rg-fb__icon' }, icon(P.last.right ? 'check' : 'look')));
+        var dayFb = rgDay();
+        var fb = h('div', { class: 'rg-fb' + (dayFb ? ' rg-fb--saved' : P.last.right ? ' rg-fb--right' : ' rg-fb--look'), id: 'rg-fb', 'data-right': dayFb ? null : P.last.right ? 'true' : 'false' }, h('span', { class: 'rg-fb__icon' }, icon(dayFb ? 'pin' : P.last.right ? 'check' : 'look')));
         var col = h('div', { class: 'rg-fb__words' });
         words.forEach(function (w) { col.appendChild(h('p', null, rgMath(w))); });
         fb.appendChild(col);
         body.appendChild(fb);
       }
       body.appendChild(h('div', { class: 'rg-nav', id: 'rg-nav' },
-        h('button', { type: 'button', class: 'btn ' + (v.right ? 'btn--primary' : 'btn--ghost') + ' rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')),
+        h('button', { type: 'button', class: 'btn ' + (v.right || (rgDay() && P.last) ? 'btn--primary' : 'btn--ghost') + ' rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')),
         h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-stop', onclick: rgStop }, t('rg-stop'))));
       var sheet = rgSheetBox('rg-item', 3, open, rgItemSheetToggle);
       if (sheet) body.appendChild(sheet);
     }
     body.appendChild(h('p', { class: 'field-note rg-calc', id: 'rg-calc', text: t('rg-calc') }));
   }
+  function rgDayReview(body) {
+    var sec = h('section', { class: 'rg-end__part', id: 'rg-day-review', 'aria-labelledby': 'rg-day-review-h' }, h('h3', { id: 'rg-day-review-h', text: t('rg-day-review-h') }));
+    var ul = h('ul', { class: 'rg-end__list' });
+    RGS.set.items.forEach(function (item, i) {
+      var n = i + 1, rec = RGS.flow.items[i] || {}, li = h('li', { 'data-n': String(n) }), words = '';
+      if (item.type === 'mc') {
+        var P = RGS.pick[item.id], L = P && P.last;
+        if (!L) words = t('rg-day-mc-none', { n: n });
+        else if (L.right) words = t('rg-day-mc-right', { n: n, earned: rec.earned || item.credits, of: item.credits });
+        else words = t('rg-day-mc-miss', { n: n }) + (L.mistake && T.en['mt-' + L.mistake] ? ' ' + cap(t('mt-' + L.mistake)) + '.' : '');
+      } else {
+        var best = RGS.best[item.id], m = best ? RG.message(best, { when: 'after' }) : null;
+        words = RGS.handed[item.id] && m ? t('rg-day-cr', { n: n }) + ' ' + t(m.key, m.params) : t('rg-day-cr-none', { n: n });
+      }
+      li.appendChild(h('span', { text: words }));
+      ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+    body.appendChild(sec);
+  }
   function rgRenderEnd(body) {
     var E = RG.ending(RGS.flow), at = {};
     RGS.flow.items.forEach(function (x, i) { at[x.id] = i; });
     var rgTitle = h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', text: t(E.stopped ? 'rg-end-title-stopped' : 'rg-end-title') }), rgArt = artNode('stars');
     body.appendChild(rgArt ? h('div', { class: 'look-done' }, rgTitle, rgArt) : rgTitle);
+    if (rgDaySet()) rgDayReview(body);
     var earned = h('section', { class: 'rg-end__part', id: 'rg-end-earned', 'aria-labelledby': 'rg-end-earned-h' }, h('h3', { id: 'rg-end-earned-h', text: t('rg-end-earned-h') }));
     if (E.earned.length) {
       var ul = h('ul', { class: 'rg-end__list' });
@@ -42148,16 +42247,16 @@ StepCheckBoot.add("app.js", (function () {
   function rgTried(F) { return !!F && F.items.some(function (x) { return x.tries > 0 || x.passed; }); }
   function regentsTeacherClause() {
     if (!RG) return '';
-    var F = null;
-    RGS.hist.forEach(function (x) { if (rgTried(x)) F = x; });
+    var F = null, at = -1;
+    RGS.hist.forEach(function (x, i) { if (rgTried(x)) { F = x; at = i; } });
     if (!F) return '';
-    var S2 = RG.teacherSummary(F);
+    var S2 = RG.teacherSummary(F), day = !!RGS.daySets[at + 1];
     var parts = S2.byPart.map(function (p) {
       var name = 'Part ' + (RG_PART[p.part] || p.part) + ': ';
       if (p.tried === 0) { var of = rgSetOf(F, p.part); return name + 'not tried (' + p.items + (p.items === 1 ? ' question, ' : ' questions, ') + of + (of === 1 ? ' credit)' : ' credits)'); }
       return name + p.tried + ' of ' + p.items + ' tried, ' + p.earned + ' of ' + p.of + ' credits';
     }).join('; ');
-    return 'Regents practice, set ' + S2.setNumber + ': ' + S2.tried + ' of ' + S2.items + ' questions tried (' + parts + '); ' + rgCreditWords(F, S2) +
+    return 'Regents practice, set ' + S2.setNumber + (day ? ' (like the real day: no help, how it went shown at the end)' : '') + ': ' + S2.tried + ' of ' + S2.items + ' questions tried (' + parts + '); ' + rgCreditWords(F, S2) +
       (S2.share != null ? ', ' + S2.share + '% next to about ' + S2.passShare + '% to pass (' + (RG_GUIDE[S2.guide] || S2.guide) + ')' : '') +
       '; skills behind the missed credits: ' + (S2.skills.length ? S2.skills.map(function (x) { return skillNameEn(x.id); }).join('; ') : 'none') + '.';
   }

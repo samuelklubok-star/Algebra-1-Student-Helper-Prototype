@@ -6363,6 +6363,75 @@ async function sessionChecks(browser) {
   }
 }
 
+// "Like the real day" (build step 8): a Regents set taken as on the exam day. The switch under the button; bigger text,
+// the formula sheet open, the tools line, no help on the page; one pick a question and nothing said about it; a
+// shown-work question handed in (no Check, no marks); how each question went on the end screen only.
+async function regentsDayChecks(browser) {
+  const RGN = require('../src/regents.js'), STR = require('../src/strings.js'), ITEMS = require('../data/regents-items.json').items, ENG = require('../src/engine.js'), PDATA = require('../src/problems.js');
+  const over = { set: { mc: 2, two: 1, four: 0, sixEvery: 0, minGrid: 0, minItems: 1 } };
+  const nodeSet = (seed) => RGN.set({ items: ITEMS, seed: seed, setNumber: 1, mixAll: false, statusOf: () => 'locked', config: { set: over.set } });
+  let seed = 0, set = null;
+  for (let sd = 1; sd < 4000 && !set; sd++) { const st = nodeSet(sd); const cr = st.items[2]; if (st.count === 3 && cr && cr.type === 'cr' && !cr.grid && !(cr.teacherChecks || []).length && !cr.calculator) { seed = sd; set = st; } }
+  const fill = (lg, key, params) => ENG.fillMessage(STR[lg][key], params);
+  const cap = (x) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : x);
+  for (const c of [{ lang: 'en', query: '' }, { lang: 'es', query: '?lang=es' }]) {
+    const lg = c.lang, L = (k, p) => (p ? fill(lg, k, p) : STR[lg][k]);
+    const { page, ctx, errors } = await newPage(browser, { query: c.query });
+    await page.evaluate((o) => { const cf = window.StepCheckTreeConfig.regents; cf.seed = o.seed; cf.minDone = 0; Object.keys(o.set).forEach((k) => { cf.set[k] = o.set[k]; }); }, { seed: seed, set: over.set });
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#rg-day');
+    const sw = await page.evaluate(() => ({ checked: document.getElementById('rg-day').checked, role: document.getElementById('rg-day').getAttribute('role'), label: document.querySelector('label[for="rg-day"]').textContent, note: document.getElementById('rg-day-note').textContent }));
+    ok('regents day (' + lg + '): a switch under the button, off at first, with its words', !sw.checked && sw.role === 'switch' && sw.label === L('rg-day') && sw.note === L('rg-day-note'), JSON.stringify(sw));
+    await page.click('label[for="rg-day"]');
+    await page.click('#rg-start');
+    await page.waitForSelector('#rg-title');
+    const q1 = await page.evaluate(() => ({ day: document.documentElement.classList.contains('is-rg-day'), sheet: (document.getElementById('rg-item-toggle') || {}).getAttribute ? document.getElementById('rg-item-toggle').getAttribute('aria-expanded') : null,
+      tools: (document.getElementById('rg-day-tools') || {}).textContent || null, speak: !!document.querySelector('#regents [data-speak="regents"]'),
+      size: parseFloat(getComputedStyle(document.getElementById('regents')).fontSize), body: parseFloat(getComputedStyle(document.body).fontSize) }));
+    ok('regents day (' + lg + '): bigger text, the formula sheet open, the tools line on question 1, a Read aloud slot', q1.day && q1.sheet === 'true' && q1.tools === L('rg-day-tools') && q1.speak && q1.size > q1.body, JSON.stringify(q1));
+    // question 1: a choice that is not the key; question 2: the key. Neither says how it went.
+    const order = (item) => RGN.choiceOrder(item, seed);
+    const key = (item) => item.choices.findIndex((x) => x.mistake === null);
+    const i1 = set.items[0], miss = order(i1).findIndex((orig) => orig !== key(i1));
+    await page.click('#rg-choices [data-choice="' + miss + '"]');
+    const p1 = await page.evaluate(() => ({ fb: Array.from(document.querySelectorAll('#rg-fb p')).map((p) => p.textContent), right: document.getElementById('rg-fb').dataset.right || null,
+      cls: Array.from(document.querySelectorAll('.rg-choice')).map((b) => b.className), off: Array.from(document.querySelectorAll('.rg-choice')).every((b) => b.getAttribute('aria-disabled') === 'true'), focus: document.activeElement.id, live: document.getElementById('rg-live').textContent }));
+    ok('regents day (' + lg + '): a pick is saved and nothing says how it went; one pick only', p1.fb.length === 1 && p1.fb[0] === L('rg-day-saved') && p1.right === null && p1.off && p1.cls.every((k) => !/is-right|is-tried/.test(k)) && p1.cls.filter((k) => /is-picked/.test(k)).length === 1 && p1.focus === 'rg-next' && p1.live.trim() === L('rg-day-saved'), JSON.stringify(p1));
+    await page.click('#rg-next');
+    const i2 = set.items[1], kpos = order(i2).indexOf(key(i2));
+    await page.click('#rg-choices [data-choice="' + kpos + '"]');
+    const p2 = await page.evaluate(() => ({ fb: Array.from(document.querySelectorAll('#rg-fb p')).map((p) => p.textContent), cls: Array.from(document.querySelectorAll('.rg-choice')).map((b) => b.className) }));
+    ok('regents day (' + lg + '): the key picked says the same, no mark of a right answer', p2.fb.length === 1 && p2.fb[0] === L('rg-day-saved') && p2.cls.every((k) => !/is-right/.test(k)), JSON.stringify(p2));
+    await page.click('#rg-next');
+    await page.waitForSelector('#rg-hand-in');
+    const i3 = set.items[2];
+    const q3 = await page.evaluate(() => { const vis = (id) => { const e = document.getElementById(id); return !!e && !e.hidden && e.getClientRects().length > 0; }; return { check: vis('btn-check'), next: vis('btn-next'), example: vis('btn-example'), hand: document.getElementById('rg-hand-in').textContent, day: document.documentElement.classList.contains('is-rg-day') }; });
+    ok('regents day (' + lg + '): shown work has "Hand in" in place of Check, and no "What\'s next?" or example', !q3.check && !q3.next && !q3.example && q3.hand === L('rg-day-hand-in-last') && q3.day, JSON.stringify(q3));
+    // the worked lines, one slip in the last one: handed in, nothing marked
+    const lines = i3.solution.slice(0, -1).concat([i3.solution[i3.solution.length - 1].replace(/(\d)\s*$/, (m, d) => String((Number(d) + 1) % 10))]);
+    for (let k = 0; k < lines.length; k++) { if (k > 0) await page.click('#btn-add'); await page.fill('#line-' + k, lines[k]); }
+    ok('regents day (' + lg + '): nothing is marked while the question is on', (await page.evaluate(() => document.querySelectorAll('#lines .row.is-wrong, #lines .row.is-ok').length)) === 0);
+    await page.click('#rg-hand-in');
+    await page.waitForSelector('#rg-day-review');
+    const r3 = ENG.check(i3.text, lines, RGN.checkOpts(i3)), cr3 = RGN.credit(i3, r3, lines), m3 = RGN.message(cr3, { when: 'after' });
+    const mc1 = i1.choices[order(i1)[miss]].mistake;
+    const want = [fill(lg, 'rg-day-mc-miss', { n: 1 }) + (mc1 && STR.en['mt-' + mc1] ? ' ' + cap(STR[lg]['mt-' + mc1]) + '.' : ''), fill(lg, 'rg-day-mc-right', { n: 2, earned: i2.credits, of: i2.credits }), fill(lg, 'rg-day-cr', { n: 3 }) + ' ' + fill(lg, m3.key, m3.params)];
+    const e = await page.evaluate(() => ({ h: document.getElementById('rg-day-review-h').textContent, rows: Array.from(document.querySelectorAll('#rg-day-review li')).map((li) => li.textContent), day: document.documentElement.classList.contains('is-rg-day'), check: !document.getElementById('btn-check').hidden }));
+    ok('regents day (' + lg + '): the end screen says how each question went, in order', e.h === L('rg-day-review-h') && JSON.stringify(e.rows) === JSON.stringify(want), JSON.stringify(e.rows) + ' / ' + JSON.stringify(want));
+    ok('regents day (' + lg + '): after the set, the page is itself again (text, the Check button)', !e.day && e.check, JSON.stringify(e));
+    if (lg === 'en') {
+      await page.click('#ho-show');
+      await page.waitForSelector('#ho-card');
+      const cl = await page.evaluate(() => (document.getElementById('ho-card-regents') || {}).textContent || '');
+      ok('regents day: the teacher card\'s clause says the set was taken like the real day', cl.indexOf('Regents practice, set 1 (like the real day: no help, how it went shown at the end): 3 of 3 questions tried') === 0, cl);
+    }
+    const st = await page.evaluate(() => ({ local: Object.keys(localStorage), session: sessionStorage.length }));
+    ok('regents day (' + lg + '): nothing stored but the teacher-view switch, no page errors', errors.length === 0 && st.session === 0 && st.local.every((k) => k === 'stepcheck-teacher'), errors.join(' | ') + JSON.stringify(st));
+    await ctx.close();
+  }
+}
+
+
 // ------------------------------------------------ 4aa. "Regents practice" (six improvements, Part 3, item 6)
 // A button under the "Regents ready" bar from 8 done skills (never a tab), with the real number of questions and the
 // "Mix in every topic" switch; a set on the Practice tab: multiple choice (a right first pick, a pick that is not
@@ -16506,6 +16575,7 @@ let browser;
   if (process.env.E2E_ONLY === 'links') { await linksChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print') { await printChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'regents-day') { await regentsDayChecks(browser); await finish(); return; }
   // E2E_ONLY=answer-only: build step 2, "answer only" on the card and the line after answers tried with no work
   if (process.env.E2E_ONLY === 'answer-only') { await answerOnlyChecks(browser); await finish(); return; }
   // E2E_ONLY=messy: build step 1, messy lines read and slips around words still flagged
@@ -22778,6 +22848,7 @@ let browser;
   await linksChecks(browser);
   await printChecks(browser);
   await briefChecks(browser);
+  await regentsDayChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);

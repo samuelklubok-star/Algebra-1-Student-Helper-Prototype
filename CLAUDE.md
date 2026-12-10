@@ -563,6 +563,17 @@ this one describes the layout at more length, file by file. If they disagree, th
   shows `#adult-brief` ("Helping with line n", `lang="en"`) in the teacher view under a flagged line only, worked out once
   per flagged line (`state.hint.brief`, memory only). Tested by `test/brief.js` (every flagged sample of the bank, the
   corrected line checked again with `scripts/coach-eval-score.js`'s own `tellsFix`) and `test/e2e.js` (`E2E_ONLY=brief`).
+- "Like the real day" (build step 8): a switch under "Regents practice"'s button (`#rg-day`, `RGS.day`, memory only); a set
+  started with it on (`RGS.daySets` by set number, `rgDaySet()`; `rgDay()` while one of its questions is on) is taken as on
+  the exam day: bigger text (`html.is-rg-day` in `src/style.css`), the formula sheet open from the start, the tools line
+  on question 1 (`rg-day-tools`), Read aloud for a multiple-choice question and its choices (`RA_TEXT.regents`), and the
+  help of `regents.day.hide` in `src/tree-config.js` off the page (`rgDayHides`, read by `ssHides`, so every guard of
+  "Today's session"'s hide list holds for it too). A choice is picked once and only "saved" is said; a shown-work question
+  has "Hand in" (`#rg-hand-in`, `rgDayHandIn`) in place of Check: the lines are checked once as a Check would (class
+  totals, the tree, no celebration, no mark on the sheet) and the credit is kept; a Check pressed anyway hands it in. How
+  each question went is said on the end screen only (`rgDayReview`, `#rg-day-review`), and the teacher clause says the set
+  was taken like the real day. Words: the `rg-day-` keys and `speak-regents`. Tested by `test/e2e.js`
+  (`E2E_ONLY=regents-day`).
 - Teacher links (build step 5): `src/links.js` (UMD `window.StepCheckLinks`, plain ES5, after `src/session.js`) reads
   `?skill=<id>` (up to `links.maxSkills` skills), `?standard=<code>` (`A.REI.3`, `AI-A.REI.3`, `a-rei.3`: `standardKey`)
   or `?set=<id>,<id>` (in that order, up to `links.maxSet`) from the address (`parse`; set, then skill, then standard)
@@ -1274,7 +1285,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # explorer, find, gloss, handoff, own, quick, regents, review, school, links, print, brief, session, size, speak, used,
+                     # explorer, find, gloss, handoff, own, quick, regents, review, school, links, print, brief, regents-day, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

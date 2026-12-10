@@ -452,6 +452,11 @@ named, the student's own text where it went wrong, a question from the built-in 
 numbers). It is shown only while the teacher view is on and goes when the line changes or the page closes. Nothing is
 stored or sent, and no AI is called for it.
 
+## Regents practice "Like the real day" (build step 8, December 2026)
+
+The switch and which sets were started with it on stay in the page's memory for the visit. A handed-in question is
+checked and counted exactly as a Check is (the class totals get the same five fields); nothing new is stored or sent.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
