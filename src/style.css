@@ -1810,6 +1810,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .hp-line { overflow-wrap: anywhere; }
 .hp-summary p, .hp-clean, .hp-more { margin: var(--space-1) 0; }
 .hp-all { margin: 0; padding-left: var(--space-5); }
+.hp-print-all { display: none; }
+.hp-face { list-style: none; padding: 0; margin: 0 0 var(--space-2); display: grid; gap: var(--space-2); }
+.hp-face p { margin: 0; }
 .ho-foot { margin: 0 0 var(--space-3); }
 /* "Make a link for my class" (For teachers) */
 .mk { margin: var(--space-2) 0 var(--space-3); }
@@ -1832,8 +1835,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   body.hp-printing .ho-card.is-print, body.hp-printing .ho-card.is-print * { visibility: visible !important; }
   body.hp-printing .ho-card.is-print { --ink: #1f2430; --ink-2: #4a4553; --ink-3: #655d68; --sheet: #ffffff; --rule: #ecdfd2; --pen: #0f766e;
     position: absolute; left: 0; top: 0; width: 100%; color: var(--ink); background: var(--sheet); box-shadow: none; border: 0; }
-  body.hp-printing .ho-card.is-print .hp-acts, body.hp-printing .ho-card.is-print #ho-close { display: none !important; }
-  body.hp-printing .ho-card.is-print details > *:not(summary) { display: block; }
+  body.hp-printing .ho-card.is-print .hp-acts, body.hp-printing .ho-card.is-print .ho-details, body.hp-printing .ho-card.is-print .hp-problems { display: none !important; }
+  body.hp-printing .ho-card.is-print .hp-print-all { display: block !important; }
 }
 /* the skill's name after a middle dot; on a phone on its own line */
 .set-line__skill::before { content: ' · '; }

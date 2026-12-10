@@ -402,6 +402,10 @@
         // item 5, "Recheck on paper another day": at most `show` skills are named on the closed card; the full list is
         // under Details
         recheck: { show: 3 },
+        // K17: the per-problem card's face: at most `lines` problems that need the teacher, then "and n more under
+        // Details"; with no set, "Redo next time" names at most `redo.show` problems by their words
+        problems: { lines: 5, listNumbers: 6 },
+        redo: { show: 3 },
         // flags the closed card never draws (K09: hint speed is a plain fact under Details and in Teacher notes)
         hideFlags: ['rapid-hints'],
         // the check-up's starting point fills the focus slot only before any problem is worked this visit (K09)

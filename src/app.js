@@ -11391,8 +11391,10 @@
     if (r.state === 'complete' && !e.done) {
       e.done = true;
       var filled = state.lines.filter(function (x) { return String(x || '').trim(); }).length, p = e.id ? practice(e.id) : null;
-      if (guessIs(r)) e.guess = guessFirstRight() ? 'first' : 'later';
-      else if (e.checks === 1 && filled === 1 && p && (p.solution || []).length >= 3) e.answerOnly = true;
+      var kind = r.problem && r.problem.kind;
+      if (guessIs(r)) { e.guess = guessFirstRight() ? 'first' : 'later'; e.picks = e.checks; }
+      // K04 Part 2's rule: one line of the student's own, a worked solution of 3 lines or more, not a graph or data problem
+      else if (e.checks === 1 && filled === 1 && p && (p.solution || []).length >= 3 && kind !== 'graph' && kind !== 'data') e.answerOnly = true;
       var sh = solveHelp(A);
       e.clean = sh.clean;
       // K09: a solve with no help asked clears a repeat on its node (a later problem, no slip of that kind on it)
@@ -11415,38 +11417,45 @@
     });
     return out.sort(function (a, b) { return (a.id === 'other' ? 1 : 0) - (b.id === 'other' ? 1 : 0) || b.n - a.n; });
   }
-  var HP_HELP = { 'hint-4': 'a guided step', 'hint-5': 'the full solution', example: 'an example', 'next-4': 'an example in What’s next?', card: 'a picture card',
-    'card-demo': 'the picture demo', explore: 'the pictures', 'pictures-wrote': 'a line from the pictures', sample: 'sample work', worked: 'worked lines', partial: 'line 1 done for them' };
-  // the help the done rule counts, in words: "2 hints and an example"
+  // the help the done rule counts, in K09's words (HO_HELP): "hints up to 2, an example"
   function hpHelpWords(help) {
-    var kinds = hpKinds(), hints = 0, out = [];
-    ['hint-1', 'hint-2', 'hint-3'].forEach(function (k) { if (help[k] && kinds.indexOf(k) >= 0) hints++; });
-    if (hints) out.push(hints === 1 ? '1 hint' : hints + ' hints');
-    Object.keys(HP_HELP).forEach(function (k) { if (help[k] && kinds.indexOf(k) >= 0) out.push(HP_HELP[k]); });
-    return out.length > 1 ? out.slice(0, -1).join(', ') + ' and ' + out[out.length - 1] : out.join('');
+    var kinds = hpKinds(), top = 0, out = [];
+    Object.keys(help || {}).forEach(function (k) { var m = /^hint-([1-4])$/.exec(k); if (m && help[k] && kinds.indexOf(k) >= 0 && +m[1] > top) top = +m[1]; });
+    if (top) out.push('hints up to ' + top);
+    ['example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'].forEach(function (k) { if (help && help[k] && kinds.indexOf(k) >= 0) out.push(HO_HELP[k]); });
+    if (help && help['hint-5']) out.push('saw the full solution');
+    return out.join(', ');
   }
-  // a line's status (teacher text): from check() and the help record only
+  // the slips of one problem in words, with their unit: "Lost or changed a negative sign on 2 lines"
+  function hpSlipWords(key) {
+    return hpSlips(key).map(function (x) {
+      var what = x.id === 'other' ? 'a slip the checker could not name' : D.mistakeById(x.id).label;
+      return what + (x.n > 1 ? ' on ' + x.n + ' lines' : '');
+    }).join('; ');
+  }
+  // a line's status (fixed English teacher words, from check() and the help record only: no new verdict)
   function hpStatus(e) {
     if (!e || !e.checks) return 'not started';
     var used = hpHelpWords(e.help);
     if (e.done) {
-      if (e.guess) return e.guess === 'first' ? 'right on the first pick' : 'right after more than one pick';
-      if (e.answerOnly && !used) return 'answer only';
-      return 'done, ' + (used ? 'used ' + used : 'no help asked');
+      if (e.guess) return e.guess === 'first' ? 'right on the first pick' : 'right after ' + (e.picks || 2) + ' picks';
+      if (used) return 'done with help: ' + used;
+      if (e.answerOnly) return 'right answer in one line, no steps shown';
+      return 'done with no help asked';
     }
-    var sl = hpSlips(e.key).filter(function (x) { return x.id !== 'other'; })[0];
-    return 'not yet' + (sl ? ': ' + D.mistakeById(sl.id).label.toLowerCase() + ' (' + (sl.n === 1 ? 'once' : sl.n + ' times') + ')' : '') + (used ? '; used ' + used : '');
+    var sl = hpSlipWords(e.key);
+    return 'not yet' + (sl ? '; ' + sl : '') + (used ? '; help used: ' + used : '');
   }
-  function hpNeedsTeacher(e) { return !e || !e.done || e.answerOnly || !!hpHelpWords(e.help) || hpSlips(e.key).length > 0; }
+  function hpClean(e) { return !!(e && e.done && !e.guess && !hpHelpWords(e.help) && !e.answerOnly); }
   // the card's lines: a set's problems in its order (its numbers), else every problem checked this visit; numbered by one
   // skill's list when they all come from one, else by the words alone
   function hpLines() {
     var lines = [], i;
-    if (LINK.on && LINK.items.length && !LINK.more) {
+    if (LINK.on && LINK.items.length) {
       LINK.items.forEach(function (it) {
         var key = linkItemKey(it), e = key ? HP.by[key] : null;
         lines.push({ n: it.n, key: key, e: e && e.checks ? e : null, words: it.dropped ? 'a problem to do on paper' : it.text ? it.text : teacherProblemName(it.id),
-          status: it.dropped ? 'on paper' : hpStatus(e && e.checks ? e : null), paper: !!it.dropped });
+          status: it.dropped ? 'on paper' : hpStatus(e && e.checks ? e : null), paper: !!it.dropped, set: true });
       });
       // problems checked outside the set ("Keep practicing", or another one picked) come after it, by their words
       HP.order.forEach(function (key) {
@@ -11467,61 +11476,71 @@
     return { lines: lines, set: false, skill: main, list: order };
   }
   function hpWords(e) { return e.linkText ? e.linkText : e.regents ? 'a Regents practice question' : e.typed ? 'their own problem' : e.id ? teacherProblemName(e.id) : 'a practice problem'; }
-  function hpName(l) { return l.n ? 'Problem ' + l.n : ''; }
-  function hpNums(list) {   // "problems 3 and 5" / "problem 3"
-    if (!list.length) return '';
-    var w = list.length === 1 ? 'problem ' + list[0] : 'problems ' + list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1];
-    return w;
-  }
-  // the summary under the lines, as data (the card and Copy draw the same words)
-  function hpSummary(L) {
-    var out = { cameUp: [], redo: '', next: '', recheck: '', done: 0, all: 0 };
-    var named = {}, order = [];
+  function hpNums(list) { return !list.length ? '' : list.length === 1 ? 'problem ' + list[0] : 'problems ' + list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]; }
+  function hpLineWords(l) { return (l.n ? 'Problem ' + l.n + ' (' + l.words + ')' : l.words) + ': ' + l.status; }
+  // the face's items as data (the card, Copy and Print draw the same words). K17 resolved: 1 problems (the lines that need
+  // the teacher, at most short.problems.lines, then the clean ones on one line and the set's not-started ones on one line),
+  // 3 the focus (K09, drawn by the card), 4 "Came up" with its unit, 5 the next day (Redo, Recheck on paper, Next time).
+  function hpFace(L) {
+    var cfg = ((hoConfig().short || {}).problems) || {}, max = cfg.lines || 5, out = { need: [], more: 0, clean: '', notStarted: '', cameUp: [], redo: '', recheck: '', next: '', nextN: null, done: 0, all: 0 };
+    var need = L.lines.filter(function (l) { return l.e && !hpClean(l.e); });
+    out.need = need.slice(0, max); out.more = need.length - out.need.length;
+    var clean = L.lines.filter(function (l) { return hpClean(l.e); });
+    if (clean.length) out.clean = 'Done with no help asked: ' + (clean.every(function (l) { return l.n; }) ? hpNums(clean.map(function (l) { return l.n; })).replace(/^p/, 'p') : clean.map(function (l) { return l.words; }).join('; ')) + '.';
+    var notStarted = L.lines.filter(function (l) { return l.set && l.n && !l.e && !l.paper; });
+    if (notStarted.length) out.notStarted = 'Not started: ' + hpNums(notStarted.map(function (l) { return l.n; })) + '.';
+    var paper = L.lines.filter(function (l) { return l.paper; });
+    if (paper.length) out.notStarted += (out.notStarted ? ' ' : '') + 'To do on paper: ' + hpNums(paper.map(function (l) { return l.n; })) + '.';
+    // "Came up n times on m problems: <label> (fixed k with no help asked)", named slips only, twice or more
+    var named = {}, order = [], times = (((hoConfig().short || {}).repeatMistake) || {}).times || 2;
     L.lines.forEach(function (l) {
       if (!l.e) return;
       hpSlips(l.key).forEach(function (x) {
         if (x.id === 'other') return;
-        if (!named[x.id]) { named[x.id] = { id: x.id, n: 0, alone: 0 }; order.push(x.id); }
-        named[x.id].n += x.n; named[x.id].alone += x.alone;
+        if (!named[x.id]) { named[x.id] = { id: x.id, n: 0, alone: 0, on: 0 }; order.push(x.id); }
+        named[x.id].n += x.n; named[x.id].alone += x.alone; named[x.id].on++;
       });
     });
-    order.map(function (id) { return named[id]; }).filter(function (m) { return m.n >= 2; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3).forEach(function (m) {
-      out.cameUp.push('Came up ' + m.n + ' times: ' + D.mistakeById(m.id).label.toLowerCase() + ' (fixed ' + m.alone + ' with no help asked).');
+    order.map(function (id) { return named[id]; }).filter(function (m) { return m.n >= times; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3).forEach(function (m) {
+      out.cameUp.push('Came up ' + m.n + ' times on ' + m.on + (m.on === 1 ? ' problem' : ' problems') + ': ' + D.mistakeById(m.id).label + ' (fixed ' + m.alone + ' with no help asked).');
     });
-    var countable = L.lines.filter(function (l) { return !l.paper && (L.set ? l.n : true); });
+    var countable = L.lines.filter(function (l) { return !l.paper && (L.set ? l.set : true); });
     out.all = countable.length;
     out.done = countable.filter(function (l) { return l.e && l.e.done; }).length;
-    var redo = L.lines.filter(function (l) { return !l.paper && !(l.e && l.e.done) && (l.e || L.set); });
-    if (redo.length) out.redo = 'Redo next time: ' + (redo.every(function (l) { return l.n; }) ? hpNums(redo.map(function (l) { return l.n; })) : redo.slice(0, 3).map(function (l) { return l.words; }).join('; ')) + '.';
+    // Redo next time: checked and not finished, a right answer with no steps, a slip that came up sameMistake.times or more
+    var smTimes = (hoConfig().sameMistake || {}).times || 3;
+    var redo = L.lines.filter(function (l) { return l.e && (!l.e.done || l.e.answerOnly || hpSlips(l.key).some(function (x) { return x.n >= smTimes; })); });
+    var redoShow = ((hoConfig().short || {}).redo || {}).show || 3;
+    if (redo.length) out.redo = 'Redo next time: ' + (redo.every(function (l) { return l.n; }) && L.set ? hpNums(redo.map(function (l) { return l.n; })) : redo.slice(0, redoShow).map(function (l) { return l.words; }).join('; ') + (redo.length > redoShow ? '; and ' + (redo.length - redoShow) + ' more under Details' : '')) + '.';
+    // Recheck on paper another day: up to 3 problems finished today with no help asked, newest first, in problem words
+    var rc = L.lines.filter(function (l) { return hpClean(l.e); }).sort(function (a, b) { return b.e.seq - a.e.seq; }).slice(0, ((hoConfig().short || {}).recheck || {}).show || 3);
+    if (rc.length) out.recheck = 'Recheck on paper another day: ' + (L.set && rc.every(function (l) { return l.n; }) ? 'one like ' + hpNums(rc.map(function (l) { return l.n; })) : rc.map(function (l) { return 'a problem like ' + l.words; }).join('; ')) + '.';
+    // in a set: the first set problem the student never checked
     if (L.set) {
-      var firstOpen = L.lines.filter(function (l) { return l.n && !l.paper && !(l.e && l.e.done); })[0];
-      if (firstOpen) out.next = 'Next time: start at problem ' + firstOpen.n + '.';
-      out.nextN = firstOpen ? firstOpen.n : null;
-    } else if (L.skill && L.list) {
-      var worked = L.lines.filter(function (l) { return l.n; }), last = worked[worked.length - 1];
-      var nn = last ? (last.e && last.e.done ? last.n + 1 : last.n) : null;
-      if (nn && nn <= L.list.length) { out.next = 'Next time: ' + skillNameEn(L.skill) + ', start at problem ' + nn + '.'; out.nextN = nn; }
+      var first = L.lines.filter(function (l) { return l.set && l.n && !l.e && !l.paper; })[0];
+      if (first) { out.next = 'Next time: start at problem ' + first.n + '.'; out.nextN = first.n; }
     }
-    // the paper recheck of finished work (owner, October 29 brief): at most 3 problems finished with no help asked, newest first
-    var clean = L.lines.filter(function (l) { return l.e && l.e.done && l.e.clean && !l.e.guess; }).sort(function (a, b) { return b.e.seq - a.e.seq; }).slice(0, 3);
-    if (clean.length) out.recheck = 'Recheck on paper another day: one problem like ' + (clean.every(function (l) { return l.n; }) ? hpNums(clean.map(function (l) { return l.n; })) : clean.map(function (l) { return l.words; }).join(' or ')) + '.';
     return out;
   }
   // the card's top line in the page's language, built from the card's own numbers (so it cannot disagree with them)
-  function hpTopWords(L, Sm) {
-    var a = L.set ? t('hp-top-of', { done: Sm.done, all: Sm.all }) : t('hp-top-n', { done: Sm.done });
-    if (Sm.nextN && L.set) a += ' ' + t('hp-top-next', { n: Sm.nextN });
+  function hpTopWords(L, F) {
+    var a;
+    if (!L.lines.some(function (l) { return l.e; })) a = t('hp-top-show');
+    else if (L.set) a = t('hp-top-of', { done: F.done, all: F.all }) + (F.nextN ? ' ' + t('hp-top-next', { n: F.nextN }) : '');
+    else a = (F.done === 1 ? t('hp-top-1') : t('hp-top-n', { done: F.done })) + ' ' + t('hp-top-show');
     var note = t('hp-top-lang');
     return note && note !== 'hp-top-lang' ? a + ' ' + note : a;
   }
-  // the card as plain text, for Copy (the same strings, never the page's DOM text)
+  // the card as plain text, for Copy (the same strings, never the page's DOM text), its problem list uncapped
   function hpText() {
-    var L = hpLines(), Sm = hpSummary(L), out = [];
+    var L = hpLines(), F = hpFace(L), out = [];
     out.push('For your teacher' + (L.skill ? ' · ' + skillNameEn(L.skill) : ''));
-    out.push(hpTopWords(L, Sm));
-    L.lines.forEach(function (l) { out.push((hpName(l) ? hpName(l) + '  ' : '') + l.words + '  ' + l.status); });
-    Sm.cameUp.forEach(function (x) { out.push(x); });
-    [Sm.redo, Sm.next, Sm.recheck].forEach(function (x) { if (x) out.push(x); });
+    out.push(hpTopWords(L, F));
+    L.lines.forEach(function (l) { out.push(hpLineWords(l)); });
+    var d = hoData(), fl = d && d.short && d.short.focus ? hoShortList(d).querySelector('[data-item="focus"]') : null;
+    if (fl) out.push(fl.textContent);
+    F.cameUp.forEach(function (x) { out.push(x); });
+    [F.redo, F.recheck, F.next].forEach(function (x) { if (x) out.push(x); });
     out.push(t('hp-keep'));
     return out.join('\n');
   }
@@ -11547,51 +11566,49 @@
     hpNoteShow();
   }
   function hpNoteShow() { var n = $('hp-note'); if (n) { n.textContent = ''; var w = HP.note; setTimeout(function () { n.textContent = w; }, LIVE_QUIET_MS); } }
-  // the card (one instance, id ho-card): behind "Show your teacher" under the work, the footer's button, or open on the
-  // end screen of a teacher's set. opts.close: the Close button's action.
+  // the card (one instance, id ho-card): behind "Show your teacher" under the work, or open on the end screen of a
+  // teacher's set. Its face: at most five items; then Details (closed); the privacy line; Print, Copy and Close.
   function hpCard(opts) {
     opts = opts || {};
-    var L = hpLines(), Sm = hpSummary(L), cid = opts.id || 'ho-card';
+    var L = hpLines(), F = hpFace(L), cid = opts.id || 'ho-card';
     var card = h('section', { class: 'ho-card ho-card--short hp-card', lang: 'en', role: 'region', 'aria-label': 'For your teacher', id: cid });
     card.appendChild(h('h3', { class: 'ho-card__title', tabindex: '-1', text: 'For your teacher' + (L.skill ? ' · ' + skillNameEn(L.skill) : '') }));
     // the top line in the page's language, right after the heading (a screen reader that lands on the heading hears it next)
-    card.appendChild(h('p', { class: 'hp-top', lang: lang, text: hpTopWords(L, Sm) }));
-    card.appendChild(h('div', { class: 'hp-acts', lang: lang },
-      h('button', { type: 'button', class: 'btn btn--ghost hp-print', id: 'hp-print', onclick: hpPrint }, t('hp-print')),
-      h('button', { type: 'button', class: 'btn btn--ghost hp-copy', id: 'hp-copy', onclick: hpCopy }, t('hp-copy')),
-      h('span', { class: 'field-note hp-note', id: 'hp-note', role: 'status', text: HP.note || '' })));
-    if (!L.lines.length) card.appendChild(h('p', { class: 'ho-norows', text: 'No problem checked yet this visit.' }));
-    // the face: a set of 5 or fewer shows every problem; else the lines that need the teacher one each (at most 5) and the
-    // clean ones on one line, the rest under Details
-    var face = L.lines, rest = [], clean = [];
-    if (!(L.set && L.lines.length <= 5) && L.lines.length > 5) {
-      face = []; L.lines.forEach(function (l) { if (l.e && !hpNeedsTeacher(l.e)) clean.push(l); else if (face.length < 5) face.push(l); else rest.push(l); });
+    card.appendChild(h('p', { class: 'hp-top', lang: lang, text: hpTopWords(L, F) }));
+    var ul = h('ul', { class: 'ho-short hp-face' });
+    var item = function (kind, kids) { var li = h('li', { class: 'ho-item', 'data-item': kind }); add(li, kids); ul.appendChild(li); return li; };
+    // item 1: the problems
+    var p1 = h('div', { class: 'hp-problems' });
+    if (!L.lines.some(function (l) { return l.e; }) && !L.set) p1.appendChild(h('p', { class: 'ho-norows', text: 'No problem checked yet this visit.' }));
+    if (F.need.length) {
+      var lines = h('ul', { class: 'hp-lines' });
+      F.need.forEach(function (l) { lines.appendChild(h('li', { class: 'hp-line', 'data-status': l.e.done ? 'done' : 'not-yet' }, l.n ? h('strong', { text: 'Problem ' + l.n + ' ' }) : null, h('span', { class: 'hp-words', text: l.n ? '(' + l.words + ')' : l.words }), ': ' + l.status)); });
+      p1.appendChild(lines);
     }
-    var ul = h('ul', { class: 'hp-lines' });
-    face.forEach(function (l) {
-      ul.appendChild(h('li', { class: 'hp-line', 'data-status': l.e ? (l.e.done ? 'done' : 'not-yet') : l.paper ? 'paper' : 'not-started' },
-        hpName(l) ? h('strong', { text: hpName(l) + ' ' }) : null, h('span', { class: 'hp-words', text: l.words }), ' — ' + l.status));
-    });
-    if (face.length) card.appendChild(ul);
-    if (clean.length) card.appendChild(h('p', { class: 'hp-clean', text: 'Done with no help asked: ' + (clean.every(function (l) { return l.n; }) ? hpNums(clean.map(function (l) { return l.n; })) : clean.map(function (l) { return l.words; }).join('; ')) + '.' }));
-    if (rest.length) card.appendChild(h('p', { class: 'hp-more', text: 'And ' + rest.length + ' more under Details.' }));
-    // K09: the one focus slot (Needs you most / Cleared by the end / Check-up starting point), when the record is on
+    if (F.more) p1.appendChild(h('p', { class: 'hp-more', text: 'And ' + F.more + ' more under Details.' }));
+    if (F.clean) p1.appendChild(h('p', { class: 'hp-clean', text: F.clean }));
+    if (F.notStarted) p1.appendChild(h('p', { class: 'hp-notstarted', text: F.notStarted }));
+    item('problems', p1);
+    // item 3: the one focus slot (K09: Needs you most / Cleared by the end / Check-up starting point), when the record is on
     var d = hoData();
-    if (d && d.short && d.short.focus) {
-      var focusLi = hoShortList(d).querySelector('[data-item="focus"]');
-      if (focusLi) { var fu = h('ul', { class: 'ho-short' }); fu.appendChild(focusLi); card.appendChild(fu); }
-    }
-    var sumEl = h('div', { class: 'hp-summary' });
-    Sm.cameUp.forEach(function (x) { sumEl.appendChild(h('p', { class: 'hp-cameup', text: x })); });
-    [['hp-redo', Sm.redo], ['hp-next', Sm.next], ['hp-recheck', Sm.recheck]].forEach(function (x) { if (x[1]) sumEl.appendChild(h('p', { class: x[0], text: x[1] })); });
-    card.appendChild(sumEl);
-    // Details: every line with the help it used, the skills worked on, the check-up row and the features' clauses
+    if (d && d.short && d.short.focus) { var fl = hoShortList(d).querySelector('[data-item="focus"]'); if (fl) ul.appendChild(fl); }
+    // item 4: came up, with its unit
+    if (F.cameUp.length) item('repeats', F.cameUp.map(function (x) { return h('p', { class: 'hp-cameup', text: x }); }));
+    // item 5: the next day
+    var nd = [F.redo, F.recheck, F.next].filter(function (x) { return !!x; });
+    if (nd.length) item('next-day', nd.map(function (x) { return h('p', { class: 'hp-nextday', text: x }); }));
+    card.appendChild(ul);
+    // printed only: the problem list uncapped (Details is not printed)
+    var pr = h('ul', { class: 'hp-print-all', 'aria-hidden': 'true' });
+    L.lines.forEach(function (l) { pr.appendChild(h('li', { text: hpLineWords(l) })); });
+    card.appendChild(pr);
+    // Details: every line with the help it used, the skills worked on and the features' clauses
     var det = h('details', { class: 'ho-details', id: cid + '-details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
       h('summary', { class: 'ho-details__summary', text: 'Details' }));
     if (L.lines.length) {
       det.appendChild(h('h4', { text: 'Each problem' }));
       var all = h('ul', { class: 'hp-all' });
-      L.lines.forEach(function (l) { all.appendChild(h('li', { text: (hpName(l) ? hpName(l) + ': ' : '') + l.words + ' — ' + l.status + (l.e ? '; ' + hoHelpWords(l.e.help) : '') })); });
+      L.lines.forEach(function (l) { all.appendChild(h('li', { text: hpLineWords(l) + (l.e ? '; ' + hoHelpWords(l.e.help) : '') })); });
       det.appendChild(all);
     }
     if (d && d.rows.length) {
@@ -11603,27 +11620,15 @@
     [findTeacherClause(), reviewTeacherClause(), ssTeacherClause(), regentsTeacherClause()].forEach(function (c) { if (c) det.appendChild(h('p', { class: 'ho-clause', text: c })); });
     card.appendChild(det);
     card.appendChild(h('p', { class: 'field-note hp-keep', lang: lang, text: t('hp-keep') }));
-    if (opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', lang: lang, onclick: opts.close }, t('tx-close')));
+    card.appendChild(h('div', { class: 'hp-acts', lang: lang },
+      h('button', { type: 'button', class: 'btn btn--ghost hp-print', id: 'hp-print', onclick: hpPrint }, t('hp-print')),
+      h('button', { type: 'button', class: 'btn btn--ghost hp-copy', id: 'hp-copy', onclick: hpCopy }, t('hp-copy')),
+      opts.close ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', onclick: opts.close }, t('tx-close')) : null,
+      h('span', { class: 'field-note hp-note', id: 'hp-note', role: 'status', text: HP.note || '' })));
     return card;
   }
-  // "Show your teacher" first in the footer: the same one card (it opens under the work, or on the set's end screen)
-  function hpFootInit() {
-    var foot = document.querySelector('.foot');
-    if (!foot || $('ho-foot')) return;
-    var b = h('button', { type: 'button', class: 'btn btn--quiet ho-foot', id: 'ho-foot', 'aria-expanded': 'false', onclick: function () {
-      if (LINK.on && LINK.stage === 'end') { var tt = $('ho-card') && $('ho-card').querySelector('.ho-card__title'); if (tt) { tt.scrollIntoView({ block: 'start' }); tt.focus(); } return; }
-      hoToggle(!state.hoOpen, 'foot');
-    } }, t('ho-show'));
-    b.setAttribute('data-i18n', 'ho-show');
-    foot.insertBefore(b, foot.firstChild);
-  }
-  function hpFootSync() {
-    var b = $('ho-foot');
-    if (!b) return;
-    var open = !!(state.hoOpen && $('ho-card'));
-    b.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) b.setAttribute('aria-controls', 'ho-card'); else b.removeAttribute('aria-controls');
-  }
+  // (K17 resolved: no second "Show your teacher" in the footer; one button, one card)
+  function hpFootSync() { /* nothing: the footer has no copy of the button */ }
 
   // ---------------------------------------------------------------- assignment links (Classroom-ready v1, K23)
   // The teacher's link (src/link.js, read ONCE at load from the query and from after the #): a set of bank problems or the
@@ -12191,7 +12196,7 @@
     AI.init(aiShow).then(aiShow, function () { AI.checked = true; aiShow(); });   // never "connecting…" for good (review 14a-9)
     initClasses();
     openTreeLink();   // a tree link (#map, #branch-…, #skill-…) opens the tree tab; Practice stays as it is underneath
-    hpFootInit(); mkInit(); hpFootSync();   // K17: "Show your teacher" first in the footer; K24: "Make a link for my class"
+    mkInit();   // K24: "Make a link for my class"
     linkApply();   // K23: a teacher's link opens problem 1 of the set (or the worked example first)
   }
 
