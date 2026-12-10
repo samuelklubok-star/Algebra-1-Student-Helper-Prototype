@@ -545,8 +545,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   `linkOn`, `topicList`, `linkTopics`, `linkNone`) works the set out once, never stores it, and opens Practice on the
   topic `'link'` ("From your teacher", the first pill, `#link-intro`) with its first problem on an empty sheet; "Next
   problem" follows the set; the problems are bank problems in every other way (progress, class totals by their id). A
-  link it can't use opens the page as usual with `#link-none` (role status). The teacher view's "Teacher link" row gives
-  `?set=` for the open problem and `?skill=` for its main skill. `scripts/teacher-links.js` writes
+  link it can't use opens the page as usual with `#link-none` (role status). The teacher view's "Teacher link" row copies a
+  link (`?set=` for the open problem, `?skill=` for its main skill; `linkCopyRow`, `linkUrl`, keeping `class=`) and shows
+  no problem id (review 12-6). `scripts/teacher-links.js` writes
   `docs/teacher-links.md` (every standard and skill with its link and problem count); `test/links.js` (in `npm test`)
   fails while it is out of date. Words: `tab-link` and the `link-` keys. Tested by `test/links.js` and `test/e2e.js`
   (`E2E_ONLY=links`).

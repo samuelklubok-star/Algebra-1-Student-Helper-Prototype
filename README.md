@@ -493,8 +493,8 @@ page's address and share it:
 
 - `?skill=lin-distribute`: up to 10 problems of that skill.
 - `?standard=A.REI.3`: up to 10 problems from the skills under that NYS Algebra I standard.
-- `?set=lin-3,lin-4,expr-2`: exactly these problems, in this order (up to 12). The teacher view shows each problem's
-  id in its "Teacher link" row.
+- `?set=lin-3,lin-4,expr-2`: exactly these problems, in this order (up to 12). In the teacher view, "Copy a link to
+  this problem" and "Copy a link to this skill" copy a ready link for the problem on the sheet.
 
 The page opens on Practice with the set under "From your teacher" and its first problem ready. Join a teacher link to a
 class code with `&` (`/?class=K7QM-2P&skill=lin-distribute`). Every link, with how many problems it opens, is in

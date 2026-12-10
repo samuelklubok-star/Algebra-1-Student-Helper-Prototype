@@ -3291,8 +3291,9 @@
     var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : state.topic === 'which' ? { skills: attemptSkills() } : state.topic === 'find' ? null : practice(state.problemId);
     var skillNames = function (ids) { return ids.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '); };
     if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) row('Skills', skillNames(tagged.skills));
-    // teacher links (build step 5): what to add to the page's address to share this problem or its main skill
-    if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn()) row('Teacher link', '?set=' + tagged.id + '  ·  this skill: ?skill=' + tagged.skills[0]);
+    // teacher links (build step 5): copy a link to this problem or to its main skill. The id goes into the copied link
+    // only; the teacher view names problems by their words (review 12-6)
+    if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn()) row('Teacher link', linkCopyRow(tagged.id, tagged.skills[0]));
     // A typed problem gets its skills from its shape (StepCheckData.skillsFor); none means the shape isn't one it knows.
     if (state.topic === 'custom' && problemText() && window.StepCheckSkills) {
       var typed = typedSkills();
@@ -11429,6 +11430,23 @@
     });
   }
   // school mode's one line, under the header (build step 4)
+  // the teacher view's "Teacher link" row: two Copy buttons and one line that says whether the browser copied it. The
+  // link is this page's address with ?set= or ?skill= (and the class code when the page has one); nothing is sent.
+  function linkUrl(q) {
+    var m = /[?&]class=([^&#]*)/.exec(window.location.search || '');
+    return window.location.origin + window.location.pathname + '?' + (m ? 'class=' + m[1] + '&' : '') + q;
+  }
+  function linkCopyRow(problemId, skillId) {
+    var said = h('span', { class: 'link-copied', id: 'link-copied', role: 'status' });
+    var copy = function (q) {
+      var done = function (ok) { said.textContent = ok ? ' Copied.' : ' Your browser did not copy it.'; };
+      try { navigator.clipboard.writeText(linkUrl(q)).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+    };
+    return h('span', null,
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-problem', onclick: function () { copy('set=' + encodeURIComponent(problemId)); } }, 'Copy a link to this problem'), ' ',
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-skill', onclick: function () { copy('skill=' + encodeURIComponent(skillId)); } }, 'Copy a link to this skill'),
+      said);
+  }
   // a teacher link the page could not use: one line over "Pick a problem", the page as usual
   function linkNone() {
     var panel = $('pick-panel');

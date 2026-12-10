@@ -7,7 +7,7 @@ Add one of these to the page's address (after `?`, or after `&` when the address
 
 - `skill=<id>`: the problems of one skill, up to 10 (up to 3 skills, joined by commas).
 - `standard=<code>`: the problems of the skills tagged with that NYS Algebra I standard, up to 10 (`A.REI.3` and `AI-A.REI.3` both work).
-- `set=<id>,<id>,...`: these problems in this order, up to 12. A problem's id is shown in the teacher view.
+- `set=<id>,<id>,...`: these problems in this order, up to 12. In the teacher view, "Copy a link to this problem" gives one problem's link.
 
 For example `/?standard=A.REI.3`, or `/?class=K7QM-2P&skill=lin-distribute` with a class code. The set shows on
 Practice as "From your teacher" and the first problem opens on the sheet. A link the page cannot use opens the

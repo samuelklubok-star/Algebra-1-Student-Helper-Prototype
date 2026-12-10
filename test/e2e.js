@@ -12851,10 +12851,18 @@ async function linksChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { query: '?set=lin-3' });
     await page.waitForSelector('#tab-link');
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' });
     await teacherSwitch(page, '#teacher-toggle', true);
-    await page.waitForSelector('#teacher');
+    await page.waitForSelector('#link-copy-problem');
     const tv = await text(page, '#teacher');
-    ok('links: the teacher view gives the link to this problem and to its skill', tv.includes('?set=lin-3') && tv.includes('?skill=' + byId['lin-3'].skills[0]), tv.slice(0, 400));
+    ok('links: the teacher view names no problem id (review 12-6), only the two Copy buttons', !/lin-3/.test(tv) && tv.includes('Copy a link to this problem') && tv.includes('Copy a link to this skill'), tv.slice(0, 400));
+    await page.click('#link-copy-problem');
+    await page.waitForFunction(() => /Copied/.test(document.getElementById('link-copied').textContent));
+    const c1 = await page.evaluate(() => navigator.clipboard.readText());
+    await page.click('#link-copy-skill');
+    await page.waitForTimeout(200);
+    const c2 = await page.evaluate(() => navigator.clipboard.readText());
+    ok('links: Copy gives the page\'s address with ?set= for the problem and ?skill= for its main skill', c1 === 'https://artifact.test/?set=lin-3' && c2 === 'https://artifact.test/?skill=' + byId['lin-3'].skills[0], JSON.stringify([c1, c2]));
     ok('links: teacher view, no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

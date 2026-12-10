@@ -35600,7 +35600,7 @@ StepCheckBoot.add("app.js", (function () {
     var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : state.topic === 'which' ? { skills: attemptSkills() } : state.topic === 'find' ? null : practice(state.problemId);
     var skillNames = function (ids) { return ids.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '); };
     if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) row('Skills', skillNames(tagged.skills));
-    if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn()) row('Teacher link', '?set=' + tagged.id + '  ·  this skill: ?skill=' + tagged.skills[0]);
+    if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn()) row('Teacher link', linkCopyRow(tagged.id, tagged.skills[0]));
     if (state.topic === 'custom' && problemText() && window.StepCheckSkills) {
       var typed = typedSkills();
       if (typed.length) row("Skills (from the problem's shape)", skillNames(typed));
@@ -42490,6 +42490,21 @@ StepCheckBoot.add("app.js", (function () {
       try { window.localStorage.setItem('stepcheck-teacher', state.teacher ? '1' : '0'); } catch (e) {  }
       renderTeacher();
     });
+  }
+  function linkUrl(q) {
+    var m = /[?&]class=([^&#]*)/.exec(window.location.search || '');
+    return window.location.origin + window.location.pathname + '?' + (m ? 'class=' + m[1] + '&' : '') + q;
+  }
+  function linkCopyRow(problemId, skillId) {
+    var said = h('span', { class: 'link-copied', id: 'link-copied', role: 'status' });
+    var copy = function (q) {
+      var done = function (ok) { said.textContent = ok ? ' Copied.' : ' Your browser did not copy it.'; };
+      try { navigator.clipboard.writeText(linkUrl(q)).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+    };
+    return h('span', null,
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-problem', onclick: function () { copy('set=' + encodeURIComponent(problemId)); } }, 'Copy a link to this problem'), ' ',
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-skill', onclick: function () { copy('skill=' + encodeURIComponent(skillId)); } }, 'Copy a link to this skill'),
+      said);
   }
   function linkNone() {
     var panel = $('pick-panel');

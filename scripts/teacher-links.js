@@ -30,7 +30,7 @@ function build() {
   lines.push('');
   lines.push('- `skill=<id>`: the problems of one skill, up to ' + config.maxProblems + ' (up to ' + config.maxSkills + ' skills, joined by commas).');
   lines.push('- `standard=<code>`: the problems of the skills tagged with that NYS Algebra I standard, up to ' + config.maxProblems + ' (`A.REI.3` and `AI-A.REI.3` both work).');
-  lines.push('- `set=<id>,<id>,...`: these problems in this order, up to ' + config.maxSet + '. A problem\'s id is shown in the teacher view.');
+  lines.push('- `set=<id>,<id>,...`: these problems in this order, up to ' + config.maxSet + '. In the teacher view, "Copy a link to this problem" gives one problem\'s link.');
   lines.push('');
   lines.push('For example `/?standard=A.REI.3`, or `/?class=K7QM-2P&skill=lin-distribute` with a class code. The set shows on');
   lines.push('Practice as "From your teacher" and the first problem opens on the sheet. A link the page cannot use opens the');
