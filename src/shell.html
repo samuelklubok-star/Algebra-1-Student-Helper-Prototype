@@ -1,4 +1,5 @@
 <title>Algebra Step Checker</title>
+<meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Lexend:wght@400;600;700&family=Nunito:wght@700;800&display=swap">
@@ -200,7 +201,6 @@
          src/app.js takes it out of the page (December 2026, the owner's decision on the feel review's item 1). -->
     <details class="for-teachers" id="for-teachers">
       <summary data-i18n="ft-summary">For teachers</summary>
-      <a class="teacher-link" id="class-teacher-link" href="/teacher" target="_blank" rel="noopener" data-i18n="class-teacher-link" hidden>For teachers: make a class code</a>
       <label class="teacher-toggle" id="teacher-toggle-row" hidden><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
       <!-- the teacher word (src/look-config.js `teachers`): shown by src/app.js only without ?teacher=1; the right word
            shows the switch above for this visit. autocomplete off: the browser keeps no list of what was typed. -->
@@ -304,6 +304,10 @@
 </script>
 <script>
 /*@@REGENTS@@*/
+</script>
+<!-- Classroom-ready version 1, K23: the teacher's assignment link (src/link.js: read once at load, never written back) -->
+<script>
+/*@@LINK@@*/
 </script>
 <script>
 /*@@LOOK_CONFIG@@*/
