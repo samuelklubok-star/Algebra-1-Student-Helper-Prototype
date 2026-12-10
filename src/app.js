@@ -6158,7 +6158,7 @@
       if (at) focusSkill(at);
     } }, t('diag-close')));
     el.appendChild(row);
-    if (Gq.teacher) { var hc = hoCard({ id: 'ho-card-qc', close: function () { Gq.teacher = false; hoDetailsOpen['ho-card-qc'] = false; renderQuick(false); if ($('qc-teacher')) $('qc-teacher').focus(); } }); if (hc) el.appendChild(hc); }
+    if (Gq.teacher) { var hc = hpCard({ id: 'ho-card-qc', close: function () { Gq.teacher = false; hoDetailsOpen['ho-card-qc'] = false; renderQuick(false); if ($('qc-teacher')) $('qc-teacher').focus(); } }); if (hc) el.appendChild(hc); }
     if (focus) title.focus();
   }
   // the region check's quiet offer in a region's header (src/tree-explorer.js regionNote): only after a tap on that region
@@ -6839,6 +6839,7 @@
     else item('recheck', hoRecheckWords(d.recheck, d), 'ho-recheck');
     return ul;
   }
+  // (K17 §1: every caller now draws the one card, hpCard; this older card is kept unused for the merge with the ui branch)
   function hoCard(opts) {
     var d = hoData();
     if (!d) return null;
@@ -8797,7 +8798,7 @@
     stage.appendChild(acts);
     // no Close of its own: "Show your teacher" (aria-expanded) puts it away, and a second "Close" beside the session's own
     // would leave the student guessing which one closes what (review 11-4)
-    if (SSN.teacher) { var hc = hoCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
+    if (SSN.teacher) { var hc = hpCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
   }
   // "Save my progress": the code shows in the button's place, and the focus moves to its line (the code is read with it)
   function ssSaveShow() {
@@ -11173,7 +11174,7 @@
         if ($('tutor-sound-off')) $('tutor-sound-off').focus();
       } }), ' Sounds off for everyone on this device'));
     }
-    var hc = hoCard({ id: 'ho-card-tutor', full: true });   // the teacher hand-off card with every row open (behind "Show your teacher" the same rows sit under Details)
+    var hc = hpCard({ id: 'ho-card-tutor', full: true });   // K17 §1: the one card, with Details open (each problem, each skill with its tree button, the check-up)
     if (hc) el.appendChild(hc);
     renderTutorMistakes(el);
     var more = h('details', { class: 'tutor-more', id: 'tutor-more', open: ttMoreOpen, ontoggle: function () { ttMoreOpen = more.open; } },
@@ -11372,7 +11373,7 @@
   // engine's check() and the help record only (no new verdict). Then "Came up n times", "Redo next time", "Next time:
   // start at problem n" and "Recheck on paper another day"; the skills, the help used and the features under a closed
   // Details. Print and Copy stay on the device. Ids, counts and bank words only; memory only, never stored or sent.
-  var HP = { order: [], by: {}, note: '', noteKind: '' };
+  var HP = { order: [], by: {}, note: '', noteKind: '', noteFor: 'ho-card' };
   function hpKinds() { var R = PG && PG.config && PG.config.done; return R && R.help ? R.help : ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'example', 'next-4']; }
   function hpNew(key) {
     var e = HP.by[key];
@@ -11552,16 +11553,21 @@
     out.push(t('hp-keep'));
     return out.join('\n');
   }
-  function hpCopy() {
-    var text = hpText(), done = function (ok) { HP.note = ok ? t('hp-copied') : t('hp-copy-failed'); HP.noteKind = ok ? 'ok' : 'off'; hpNoteShow(); };
+  // the card's own control ids: hp-print / hp-copy / hp-note on the card under the work, <card id>-print … on the others
+  function hpId(cid, what) { return cid === 'ho-card' ? 'hp-' + what : cid + '-' + what; }
+  function hpCopy(cid) {
+    cid = cid || 'ho-card';
+    var text = hpText(), done = function (ok) { HP.note = ok ? t('hp-copied') : t('hp-copy-failed'); HP.noteKind = ok ? 'ok' : 'off'; HP.noteFor = cid; hpNoteShow(cid); };
     try {
       if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
       else done(false);
     } catch (e) { done(false); }
   }
-  function hpPrint() {
-    var card = $('ho-card'), fired = false;
-    if (!card || typeof window.print !== 'function') { HP.note = t('hp-print-off'); hpNoteShow(); return; }
+  function hpPrint(cid) {
+    cid = cid || 'ho-card';
+    var card = $(cid), fired = false;
+    HP.noteFor = cid;
+    if (!card || typeof window.print !== 'function') { HP.note = t('hp-print-off'); hpNoteShow(cid); return; }
     var before = function () { fired = true; };
     var after = function () { document.body.classList.remove('hp-printing'); card.classList.remove('is-print'); window.removeEventListener('afterprint', after); };
     window.addEventListener('beforeprint', before);
@@ -11571,9 +11577,9 @@
     window.removeEventListener('beforeprint', before);
     setTimeout(after, 0);
     HP.note = fired ? '' : t('hp-print-off');
-    hpNoteShow();
+    hpNoteShow(cid);
   }
-  function hpNoteShow() { var n = $('hp-note'); if (n) { n.textContent = ''; var w = HP.note; setTimeout(function () { n.textContent = w; }, LIVE_QUIET_MS); } }
+  function hpNoteShow(cid) { var n = $(hpId(cid || 'ho-card', 'note')); if (n) { n.textContent = ''; var w = HP.note; setTimeout(function () { n.textContent = w; }, LIVE_QUIET_MS); } }
   // the card (one instance, id ho-card): behind "Show your teacher" under the work, or open on the end screen of a
   // teacher's set. Its face: at most five items; then Details (closed); the privacy line; Print, Copy and Close.
   function hpCard(opts) {
@@ -11598,9 +11604,11 @@
     if (F.clean) p1.appendChild(h('p', { class: 'hp-clean', text: F.clean }));
     if (F.notStarted) p1.appendChild(h('p', { class: 'hp-notstarted', text: F.notStarted }));
     item('problems', p1);
-    // item 3: the one focus slot (K09: Needs you most / Cleared by the end / Check-up starting point), when the record is on
-    var d = hoData();
-    if (d && d.short && d.short.focus) { var fl = hoShortList(d).querySelector('[data-item="focus"]'); if (fl) ul.appendChild(fl); }
+    // item 2: the exit question of "Today's session"; item 3: the one focus slot (K09: Needs you most / Cleared by the end /
+    // Check-up starting point), when the record is on
+    var d = hoData(), sl = d && d.short ? hoShortList(d) : null;
+    if (sl && d.short.exit) { var ex = sl.querySelector('[data-item="exit"]'); if (ex) ul.appendChild(ex); }
+    if (sl && d.short.focus) { var fl = sl.querySelector('[data-item="focus"]'); if (fl) ul.appendChild(fl); }
     // item 4: came up, with its unit
     if (F.cameUp.length) item('repeats', F.cameUp.map(function (x) { return h('p', { class: 'hp-cameup', text: x }); }));
     // item 5: the next day
@@ -11612,7 +11620,8 @@
     L.lines.forEach(function (l) { pr.appendChild(h('li', { text: hpLineWords(l) })); });
     card.appendChild(pr);
     // Details: every line with the help it used, the skills worked on and the features' clauses
-    var det = h('details', { class: 'ho-details', id: cid + '-details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
+    var full = !!opts.full;
+    var det = h('details', { class: 'ho-details', id: cid + '-details', open: full || !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
       h('summary', { class: 'ho-details__summary', text: 'Details' }));
     if (L.lines.length) {
       det.appendChild(h('h' + (hl + 1), { text: 'Each problem' }));
@@ -11624,18 +11633,43 @@
     if (d && d.rows.length) {
       det.appendChild(h('h' + (hl + 1), { text: 'Each skill worked on' }));
       var rows = h('ul', { class: 'ho-rows' });
-      d.rows.forEach(function (row) { rows.appendChild(h('li', { 'data-skill': row.id, 'data-flags': (row.shortFlags || row.flags).join(' '), text: skillNameEn(row.id) + ' — ' + hoRowWords(row) })); });
+      d.rows.forEach(function (row) {
+        rows.appendChild(full ? h('li', { 'data-skill': row.id, 'data-flags': row.flags.join(' ') },
+          h('button', { type: 'button', class: 'tree-go ho-go', 'aria-label': 'Open ' + skillNameEn(row.id) + ' on the tree', onclick: function () { selectSkill(row.id, true); } },
+            iconAs('next', 'tree-go__arrow'), h('span', { text: skillNameEn(row.id) })), h('span', { class: 'ho-row__words', text: ' — ' + hoRowWords(row) })) :
+          h('li', { 'data-skill': row.id, 'data-flags': (row.shortFlags || row.flags).join(' '), text: skillNameEn(row.id) + ' — ' + hoRowWords(row) }));
+      });
       det.appendChild(rows);
+      if (d.recheck && d.recheck.length) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
     }
+    if (d && d.checkup) det.appendChild(hoCheckupBlock(d.checkup, cid + '-', hl + 1));
     [findTeacherClause(), reviewTeacherClause(), ssTeacherClause(), regentsTeacherClause()].forEach(function (c) { if (c) det.appendChild(h('p', { class: 'ho-clause', text: c })); });
     card.appendChild(det);
     card.appendChild(h('p', { class: 'field-note hp-keep', lang: lang, text: t('hp-keep') }));
     card.appendChild(h('div', { class: 'hp-acts', lang: lang },
-      h('button', { type: 'button', class: 'btn btn--ghost hp-print', id: 'hp-print', onclick: hpPrint }, t('hp-print')),
-      h('button', { type: 'button', class: 'btn btn--ghost hp-copy', id: 'hp-copy', onclick: hpCopy }, t('hp-copy')),
-      opts.close ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', onclick: opts.close }, t('tx-close')) : null,
-      h('span', { class: 'field-note hp-note', id: 'hp-note', role: 'status', text: HP.note || '' })));
+      h('button', { type: 'button', class: 'btn btn--ghost hp-print', id: hpId(cid, 'print'), onclick: function () { hpPrint(cid); } }, t('hp-print')),
+      h('button', { type: 'button', class: 'btn btn--ghost hp-copy', id: hpId(cid, 'copy'), onclick: function () { hpCopy(cid); } }, t('hp-copy')),
+      opts.close ? h('button', { type: 'button', class: 'btn btn--ghost', id: cid === 'ho-card' ? 'ho-close' : cid + '-close', onclick: opts.close }, t('tx-close')) : null,
+      h('span', { class: 'field-note hp-note', id: hpId(cid, 'note'), role: 'status', text: HP.noteFor === cid ? HP.note || '' : '' })));
     return card;
+  }
+  // the check-up row under Details (step N), neutral, with one line to copy onto a group sheet
+  function hoCheckupBlock(C, pre, level) {
+    var cu = h('div', { class: 'ho-checkup', id: pre + 'checkup' }, h('h' + (level || 4), { text: 'Check-up' }));
+    cu.appendChild(h('p', { class: 'ho-checked', text: 'Checked: answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
+    cu.appendChild(h('p', { class: 'ho-credited', text: 'Credited from a right answer: ' + (C.credited.length ? C.credited.map(skillNameEn).join('; ') : 'none') + '.' }));
+    var su = h('ul', { class: 'ho-starting' });
+    C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + hoWhy(x) + ' — try: ' + hoMoveWords(x.move) })); });
+    cu.appendChild(h('p', { text: 'Starting at:' + (C.starting.length ? '' : ' no place yet.') }));
+    if (C.starting.length) cu.appendChild(su);
+    var line = C.starting.length ? 'Starting point: ' + skillNameEn(C.starting[0].id) + ' ' + hoWhy(C.starting[0]) : 'Starting point: none yet';
+    line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
+    var rcAns = C.recheck.filter(function (id) { return C.checked.indexOf(id) >= 0; }), rcCred = C.recheck.filter(function (id) { return C.checked.indexOf(id) < 0; });
+    line += '; answered right, recheck another day: ' + (rcAns.length ? rcAns.map(skillNameEn).join(', ') : 'none');
+    if (rcCred.length) line += '; credited, not asked: ' + rcCred.map(skillNameEn).join(', ');
+    cu.appendChild(h('p', { class: 'ho-copy-label', text: 'To copy onto a group sheet:' }));
+    cu.appendChild(h('p', { class: 'ho-copy', id: pre + 'copy', text: line }));
+    return cu;
   }
   // (K17 resolved: no second "Show your teacher" in the footer; one button, one card)
   function hpFootSync() { /* nothing: the footer has no copy of the button */ }
@@ -11680,14 +11714,18 @@
     for (var i = 0; i < text.length; i++) hsh = ((hsh << 5) + hsh + text.charCodeAt(i)) | 0;
     return 'typed:' + (hsh >>> 0).toString(36);
   }
+  // the set's skill (K23 §5): skill= in the link, or the one main skill every bank problem of the set shares; never a
+  // guess from a typed problem's shape (D.skillsFor stays the teacher view's)
   function linkMainSkill() {
     if (LINK.skill) return LINK.skill;
+    var one = null;
     for (var i = 0; i < LINK.items.length; i++) {
-      var it = LINK.items[i];
-      if (it.id && bankById(it.id) && bankById(it.id).skills) return bankById(it.id).skills[0];
+      var p = LINK.items[i].id ? bankById(LINK.items[i].id) : null, sk = p && p.skills ? p.skills[0] : null;
+      if (!sk) continue;
+      if (one && sk !== one) return null;
+      one = sk;
     }
-    for (i = 0; i < LINK.items.length; i++) if (LINK.items[i].text && D.skillsFor) { var sk = D.skillsFor(LINK.items[i].text, S, { prereqs: window.StepCheckSkillPrereqs || null }); if (sk && sk[0]) return sk[0]; }
-    return null;
+    return one;
   }
   function linkCurIndex() {
     if (!LINK.on) return -1;
@@ -12072,7 +12110,23 @@
     var sum = ft.querySelector('summary');
     ft.insertBefore(box, sum ? sum.nextSibling : ft.firstChild);
   }
+  // the typed lines as the engine reads them ("Line 1 reads as: …", drawn as the problem line draws it), or why one
+  // can't ride in a link
+  function mkTypedList() {
+    var tl = h('ul', { class: 'mk-typed-list', id: 'mk-typed-list' });
+    mkTyped().forEach(function (x) {
+      var parts = t('mk-typed-ok', { n: x.n, p: '\u0001' }).split('\u0001');
+      tl.appendChild(h('li', { 'data-ok': x.ok ? 'yes' : 'no' }, iconAs(x.ok ? 'check' : 'info', 'mk-typed__icon'), ' ', x.ok ? [parts[0], problemNodes(x.text, null, { short: true }), parts[1] || ''] : t('mk-typed-bad', { n: x.n })));
+    });
+    return tl;
+  }
+  var MK_DRAWING = false;
   function mkRender() {
+    if (MK_DRAWING) return;   // a field's blur while the panel is drawn again (its change event) never draws it twice at once
+    MK_DRAWING = true;
+    try { mkRenderNow(); } finally { MK_DRAWING = false; }
+  }
+  function mkRenderNow() {
     var panel = $('mk-panel'), btn = $('mk-open');
     if (!panel || !btn) return;
     btn.setAttribute('aria-expanded', MK.open ? 'true' : 'false');
@@ -12113,18 +12167,11 @@
     }
     var ta = h('textarea', { id: 'mk-typed', rows: '3', spellcheck: 'false', autocomplete: 'off' });
     ta.value = MK.typed;
-    ta.addEventListener('input', function () { MK.typed = ta.value; MK.link = ''; });
-    ta.addEventListener('change', function () { mkRender(); var again = $('mk-typed'); if (again) again.focus(); });
+    ta.addEventListener('input', function () { MK.typed = ta.value; MK.link = ''; MK.tail = ''; });
+    // (only the list under the box is drawn again on change: the box and the button the teacher is pressing stay)
+    ta.addEventListener('change', function () { var old = $('mk-typed-list'), nu = mkTypedList(); if (old) old.parentNode.replaceChild(nu, old); });
     panel.appendChild(h('p', { class: 'mk-row mk-row--col' }, h('label', { for: 'mk-typed', text: t('mk-typed') }), ta));
-    var typed = mkTyped();
-    if (typed.length) {
-      var tl = h('ul', { class: 'mk-typed-list', id: 'mk-typed-list' });
-      typed.forEach(function (x) {
-        var parts = t('mk-typed-ok', { n: x.n, p: '\u0001' }).split('\u0001');
-        tl.appendChild(h('li', { 'data-ok': x.ok ? 'yes' : 'no' }, iconAs(x.ok ? 'check' : 'info', 'mk-typed__icon'), ' ', x.ok ? [parts[0], problemNodes(x.text, null, { short: true }), parts[1] || ''] : t('mk-typed-bad', { n: x.n })));
-      });
-      panel.appendChild(tl);
-    }
+    panel.appendChild(mkTypedList());
     var opt = function (key, id, on, set) {
       var cb = h('input', { type: 'checkbox', id: id, checked: on, onchange: function () { set(cb.checked); MK.link = ''; } });
       return h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: id, text: t(key) }));
