@@ -251,6 +251,16 @@
       if (fromText != null && !ft) return { ok: false, reason: 'unknown' };
       return plan(P.inner, ft, { word: opts.word });
     }
+    // a label in front of number work ("x = -8 + 10", the story's grey text asks for x): plan from the work after it,
+    // as check() reads it, and mark the part in the line as written (Simplify review K02, part 2)
+    if (fromText != null && P.kind === 'expr' && P.numeric && S.labelWork) {
+      var lw = S.labelWork(P, fromText);
+      if (lw) {
+        var lp = plan(P, lw, opts), full = S.normalize(fromText), lwn = S.normalize(lw), at = full.lastIndexOf(lwn);
+        if (lp.ok && lp.text === lwn && at >= 0 && lp.focus) { lp.focus = { start: lp.focus.start + at, end: lp.focus.end + at }; lp.text = full; }
+        return lp;
+      }
+    }
     var norm = S.normalize(fromText == null ? P.body : fromText);
     // the whole work so far (opts.lines): finished means there is no next move
     if (opts.lines) {

@@ -937,7 +937,12 @@
     if (inIsText(text)) return t('in-placeholder');
     var own = shapePlaceholder(text);
     if (own) return own;
-    return wordProblem() && checkOpts() ? t('placeholder-word', { v: S.analyzeProblem(text).variable || 'x' }) : t('placeholder-first');
+    if (!(wordProblem() && checkOpts())) return t('placeholder-first');
+    // by the story's family, read from its hidden target (Simplify review K02): a number target asks for the math, a
+    // letter expression for the expression; an equation or inequality target keeps "your equation" (fixed words only)
+    var WP = S.analyzeProblem(text);
+    if (WP.ok && WP.kind === 'expr') return WP.numeric ? t('placeholder-word-num') : t('placeholder-word-expr', { v: WP.variable || 'x' });
+    return t('placeholder-word', { v: WP.variable || 'x' });
   }
 
   function renderSheet(focusIndex) {

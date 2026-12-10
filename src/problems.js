@@ -754,7 +754,13 @@
     if (P.verb === 'factor' && (line.reason === 'changed-type' || tags.indexOf('changed-type') >= 0)) return 'changed-type';
     if (P.verb === 'factor' && tags.indexOf('distribute-partial') < 0 && tags.indexOf('distribute-negative') < 0) return 'factoring';
     for (var j = 0; j < FIRST.length; j++) if (tags.indexOf(FIRST[j]) >= 0) return tagToMistake[FIRST[j]];
-    if (line.reason === 'model-mismatch') return 'word-setup';
+    // a story's line keeps two real tags ahead of the setup fallback (Simplify review K02, C9): the slope flipped
+    // (change in x over change in y), and = written for "at least / at most" when the story's own relation is ≤ or ≥
+    if (line.reason === 'model-mismatch') {
+      if (tags.indexOf('slope-flipped') >= 0) return tagToMistake['slope-flipped'];
+      if (tags.indexOf('changed-symbol') >= 0 && /<=|>=|\u2264|\u2265/.test(String(P.normalized || ''))) return 'inequality-words';
+      return 'word-setup';
+    }
     // vertex form (Part 3, extension 10): a point read with h's sign flipped, and b used where half of b belongs; a
     // sign slip there is a sign slip, not factors solved with the sign flipped (there are no factors)
     if (tags.indexOf('vertex-sign') >= 0) return 'vertex-sign';

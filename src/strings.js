@@ -412,6 +412,7 @@
     'sr-ok': 'This step checks out', 'sr-side': 'Side calculation, not counted as a step', 'sr-wrong': 'This step needs another look',
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
     'placeholder-first': 'Your first step, like 5x + 2 = 17', 'placeholder-word': 'Your equation for the story, using {v}', 'placeholder-next': 'Next step',
+    'placeholder-word-num': 'Your math for the story', 'placeholder-word-expr': 'Your expression, using {v}',
     // line 1's grey text on a problem whose lines are not equations (the December 2026 review, 4.4): words only
     'placeholder-point': 'Your first line, like (x, y)', 'placeholder-number-line': 'A number on the number line',
     'placeholder-boundary': 'Your first line, like y = mx + b', 'placeholder-choose': 'The letter of the graph you pick',
@@ -1932,6 +1933,7 @@
     'sr-ok': 'Este paso está bien', 'sr-side': 'Cálculo aparte, no cuenta como paso', 'sr-wrong': 'Este paso necesita otra mirada',
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía sin revisar',
     'placeholder-first': 'Tu primer paso, como 5x + 2 = 17', 'placeholder-word': 'Tu ecuación para la historia, con {v}', 'placeholder-next': 'Siguiente paso',
+    'placeholder-word-num': 'Tu cálculo para la historia', 'placeholder-word-expr': 'Tu expresión, con {v}',
     'placeholder-point': 'Tu primera línea, como (x, y)', 'placeholder-number-line': 'Un número de la recta numérica',
     'placeholder-boundary': 'Primera línea, como y = mx + b', 'placeholder-choose': 'La letra de la gráfica elegida',
     'placeholder-read': 'Lo que muestra la gráfica o tabla', 'placeholder-data': 'Tu primer paso con los valores',
@@ -3098,6 +3100,7 @@
       'err-variable': 'Usa la misma letra que el problema ({v}).',
       'err-numeric': 'Escribe solo los números en este paso.',
       'err-many-vars': 'Esta línea tiene más de una letra. Usa solo {v}.',
+      'err-label-expr': 'Escribe solo la expresión, sin nada delante.',
       'err-neq': 'Todavía no puedo revisar ≠.',
       'err-chain': 'Esta cadena mezcla direcciones (como 1 < x > 3). Escríbela en dos líneas.',
       'err-mixed': 'Esta línea mezcla “and” con “or”. Sepárala en líneas distintas.',

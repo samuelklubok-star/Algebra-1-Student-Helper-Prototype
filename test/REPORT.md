@@ -1,13 +1,13 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-12-08.
+Engine version 0.13.0, run 2026-12-10.
 
 ```
-Step cases: 1574
-  First wrong step found in the right place: 1574/1574 (100%)
-  Finished / unfinished state correct: 1574/1574 (100%)
-  Mistake type detected (where specified): 518/518 (100%)
-  Cases fully passing: 1574/1574 (100%)
+Step cases: 1592
+  First wrong step found in the right place: 1592/1592 (100%)
+  Finished / unfinished state correct: 1592/1592 (100%)
+  Mistake type detected (where specified): 522/522 (100%)
+  Cases fully passing: 1592/1592 (100%)
 Answer-leak guard: 587/587; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -24,6 +24,24 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 
 | ID | Topic | What it tests | Expected first wrong line | Found | Mistake tags | Result |
 | --- | --- | --- | --- | --- | --- | --- |
+| V1-K02-1 | v1 | K02: x = <line 1> on a number story is the work after its label, not a slip | none | none (incomplete) |  | pass |
+| V1-K02-2 | v1 | K02: x = <line 1>, then x = <answer>: finished | none | none (complete) |  | pass |
+| V1-K02-3 | v1 | K02: the label on the right (-8 + 10 = x) | none | none (incomplete) |  | pass |
+| V1-K02-4 | v1 | K02: 2 = x on a number story is finished | none | none (complete) |  | pass |
+| V1-K02-5 | v1 | K02: x = 2 alone is finished, like the bare 2 (never need-equation on a number story) | none | none (complete) |  | pass |
+| V1-K02-6 | v1 | K02: the Finish face (line 1 done for the student, then x = <answer>) | none | none (complete) |  | pass |
+| V1-K02-7 | v1 | K02 guard: a labeled line with the wrong math is still the setup slip | line 1 | line 1 (wrong) | combine-added, sign | pass |
+| V1-K02-8 | v1 | K02 guard: a wrong answer after a right labeled line is flagged at line 2 | line 2 | line 2 (wrong) | combine-sign, sign | pass |
+| V1-K02-9 | v1 | K02 guard: a letter on both sides is not a label | line 1 | line 1 (wrong) | degree-changed | pass |
+| V1-K02-10 | v1 | K02: on a plain number problem x = <answer> is finished (a gain: it was named arithmetic) | none | none (complete) |  | pass |
+| V1-K02-11 | v1 | K02 guard: x = <wrong number> on a plain number problem is still flagged | line 1 | line 1 (wrong) | order-of-operations | pass |
+| V1-K02-12 | v1 | K02 guard (RC7): the Evaluate letter is never a label, on a story too | line 1 | line 1 (wrong) | degree-changed | pass |
+| V1-K02-13 | v1 | K02 guard: m = 5 + 3(7) on the taxi story stays wrong (m is 7) | line 1 | line 1 (wrong) | degree-changed | pass |
+| V1-K02-14 | v1 | K02 guard: 5 + 3(7) = m on the taxi story stays wrong (the right-hand label is never the Evaluate letter) | line 1 | line 1 (wrong) | degree-changed | pass |
+| V1-K02-15 | v1 | K02 A5: a one-letter name in front of a letter expression says to write just the expression | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| V1-K02-16 | v1 | K02 C9: the cookie story with = for at least is named inequality-words (the story relation is >=) | line 1 | line 1 (wrong) | changed-symbol | pass |
+| V1-K02-17 | v1 | K02 C9 guard: a strict "more than" story with = keeps word-setup (no at least / at most name) | line 1 | line 1 (wrong) | changed-symbol | pass |
+| V1-K02-18 | v1 | K02 C9: a story slope written change in x over change in y is named slope-flipped | line 1 | line 1 (wrong) | slope-flipped | pass |
 | RS1 | linear | 6 taken off the right side only (2x: the divide-one-term line has the same solution) | line 1 | line 1 (wrong) | one-side-only, divide-one-term | pass |
 | RS2 | linear | 6 taken off the right side only (3x control) | line 1 | line 1 (wrong) | one-side-only | pass |
 | RS3 | linear | multiplied by 4 to clear x/4 but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |

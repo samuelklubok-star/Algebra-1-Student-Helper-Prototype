@@ -1393,6 +1393,7 @@
     'err-variable': 'Use the same letter as the problem ({v}).',
     'err-numeric': 'Write just the numbers for this step.',
     'err-many-vars': 'This line has more than one letter. Use only {v}.',
+    'err-label-expr': 'Write just the expression, with nothing in front of it.',
     'err-neq': 'I can’t check ≠ yet.',
     'err-chain': 'This chain mixes directions (like 1 < x > 3). Write it as two lines.',
     'err-mixed': 'This line mixes “and” with “or”. Split it into separate lines.',
@@ -1617,6 +1618,7 @@
         if (P && P.numeric && !P.evaluate) return { key: 'err-word', params: {} };
         return { key: 'err-variable', params: { v: L.expected } };
       case 'many-vars': return { key: 'err-many-vars', params: { v: L.expected || 'x' } };
+      case 'label-expr': return { key: 'err-label-expr', params: {} };
       case 'numeric': return { key: 'err-numeric', params: {} };
       case 'neq': case 'chain': case 'mixed': case 'one-side': case 'pm': case 'empty-side': case 'function': case 'operator':
         return { key: 'err-' + L.error, params: {} };
@@ -1630,16 +1632,25 @@
   // ------------------------------------------------------------- judging
 
   // A label in front of number-only work ("m = 12/3", "f(3) = 2(3) + 5", "a_15 = 109", "mean = 16.5", "y = 31"):
-  // the text after the label, or null. The caller asks only on a number-only problem; never the problem's own
-  // letter (an Evaluate for x = 3 keeps x), and only when what follows the one = is number-only (review 4a-3, 4c-3).
+  // the text after the label, or null. The caller asks only on a number-only problem; never the Evaluate letter
+  // (an Evaluate for x = 3 keeps x), and only when what follows the one = is number-only (review 4a-3, 4c-3).
+  // A plain number problem has no letter of its own, so "x = -8 + 10" (the story's grey text asks for x) is a label
+  // too (Simplify review K02). The label may also stand on the right: "-8 + 10 = x" (NUMBER_LABEL_R).
   var NUMBER_LABEL = /^\s*([a-z]{1,12}|[a-z]\s*\(\s*[-\u2212]?\s*[0-9.]+\s*\)|[a-z]_\{?[0-9]+\}?)\s*=\s*([^=<>\u2264\u2265\u2260]+)$/i;
+  var NUMBER_LABEL_R = /^([^=<>\u2264\u2265\u2260]+)=\s*([a-z]{1,12}|[a-z]\s*\(\s*[-\u2212]?\s*[0-9.]+\s*\)|[a-z]_\{?[0-9]+\}?)\s*$/i;
   function numberLabel(raw, letter) {
-    var m = NUMBER_LABEL.exec(String(raw == null ? '' : raw));
-    if (!m) return null;
-    if (letter && m[1].toLowerCase() === letter) return null;
-    var L = parseLine(m[2]);
+    var s = String(raw == null ? '' : raw), m = NUMBER_LABEL.exec(s), label, work;
+    if (m) { label = m[1]; work = m[2]; }
+    else {
+      m = NUMBER_LABEL_R.exec(s);
+      if (!m) return null;
+      label = m[2]; work = m[1];
+    }
+    if (letter && label.toLowerCase() === letter) return null;
+    if (!/\S/.test(work)) return null;
+    var L = parseLine(work);
     if (L.kind !== 'expr' || L.error || (L.vars || []).length) return null;
-    return m[2];
+    return work.replace(/^\s+|\s+$/g, '');
   }
   // A letter on a number-only problem with no letter the student sees (a plain number problem, or a story):
   // "the same letter as the problem (x)" would name a letter that is not there, so ask for just the numbers.
@@ -1649,6 +1660,19 @@
     if (/\d\s*[a-z]{1,2}\.?$/i.test(String(text || '')) && !/[a-z].*\d/i.test(String(text || ''))) return L;
     if (L.error !== 'variable' && L.error !== 'many-vars' && !(L.error === 'symbol' && errorInfo(L).key === 'err-symbol')) return L;
     return err('numeric');
+  }
+
+  // "P = 3n + 5 + 2n" on a letter expression (a story's perimeter, volume or cost): a one-letter name the problem does
+  // not have, then = and the expression in the problem's own letter. It stays unreadable (the engine never reads it as
+  // work), but its message says to write just the expression, not "more than one letter" (Simplify review K02, A5).
+  var LABEL_EXPR = /^\s*([a-z])\s*=\s*([^=<>\u2264\u2265\u2260]+)$/i;
+  function labelExprLine(raw, P) {
+    if (!P || P.kind !== 'expr' || P.numeric) return false;
+    var m = LABEL_EXPR.exec(String(raw == null ? '' : raw));
+    if (!m || m[1].toLowerCase() === P.variable) return false;
+    var L = parseLine(m[2]);
+    if (L.kind !== 'expr' || L.error) return false;
+    return (L.vars || []).every(function (u) { return u === P.variable; });
   }
 
   function varProblem(L, v) {
@@ -4259,7 +4283,9 @@
       // "prime" ("can't be factored") is read only on Factor problems.
       // "all real numbers except 2" is read only in one-variable statement work (not next to an expression)
       // number-only work after a label ("m = 12/3", "f(3) = 11") on a number-only problem: the work is read
-      var lineText = (P.kind === 'expr' && P.numeric && numberLabel(lineTexts[i], P.variable)) || lineTexts[i];
+      var labelWork = P.kind === 'expr' && P.numeric ? numberLabel(lineTexts[i], P.evaluate ? P.evaluate.variable : null) : null;
+      var lineText = labelWork || lineTexts[i];
+      if (labelWork) r.labelText = labelWork;
       var L = (P.kind === 'expr' && P.verb === 'factor' && primeClaim(lineText)) ||
         parseLine(lineText, P.kind === 'statement' ? P.variable : null);
       if (L.kind === 'empty') { r.status = 'empty'; continue; }
@@ -4267,6 +4293,7 @@
       if (L.error === 'pm' && P.kind === 'statement' && i === lastIdx) L = pmAnswer(P, lineTexts[i]) || L;
       if (P.kind === 'expr' && hasNeq(L) && L.normalized.indexOf('!=') >= 0) L = err('neq');   // x ≠ 2 next to an expression
       if (!L.error) { var bad = varProblem(L, P.variable); if (bad) L = bad; }
+      if (L.error === 'many-vars' && labelExprLine(lineTexts[i], P)) L = err('label-expr');
       L = numericLineError(P, L, word, lineTexts[i]);
       // A line that can't be read otherwise may name a, b and c for the quadratic formula: a side line when
       // they are right, a wrong line (reason 'coefficients') when they aren't.
@@ -4356,7 +4383,7 @@
     else if (firstUnreadable >= 0) state = 'unreadable';
     else if (lastOkIndex < 0) state = nonEmpty.length ? 'no-steps' : 'empty';
     else if (lastZeroCheck) { state = 'incomplete'; msg = withMsg({}, 'fin-keep-going'); }
-    else if (word && modelIndex >= 0 && answerOnly(P, lines[modelIndex], lineTexts[modelIndex])) {
+    else if (word && modelIndex >= 0 && answerOnly(P, lines[modelIndex], lines[modelIndex].labelText || lineTexts[modelIndex])) {
       state = 'need-equation';
       msg = withMsg({}, 'need-equation', { v: P.variable });
     } else if (zpLine && zp) {
@@ -13032,6 +13059,9 @@
     interpretText: interpretText,
     interpretShow: interpretShow,
     check: check,
+    // the number work after a label on a number-only problem ("x = -8 + 10", "-8 + 10 = x", "m = 12/3"), as check()
+    // reads it, or null (never the Evaluate letter; Simplify review K02)
+    labelWork: function (P, raw) { return P && P.ok && P.kind === 'expr' && P.numeric ? numberLabel(raw, P.evaluate ? P.evaluate.variable : null) : null; },
     funcLine: funcLine,
     // a graph phrase ("left 7", "shifted 2 units to the left") in one language's words ("izquierda 7"), or null
     funcPhrase: function (text, lang) { var g = fnPhrase(text); return g ? fnEffectText(g, lang) : null; },
