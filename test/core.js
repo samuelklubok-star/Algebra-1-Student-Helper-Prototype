@@ -69,7 +69,16 @@ MAP.forEach((sk) => { if (units.indexOf(sk.unit) < 0) units.push(sk.unit); });
 const seen = {};
 units.forEach((u) => MAP.filter((sk) => sk.unit === u && PG.skillOrder(cat, sk.id, byId).length).forEach((sk) => { seen[sk.id] = (seen[sk.id] || 0) + 1; }));
 ok(Object.keys(seen).length === withProblems.length && Object.keys(seen).every((k) => seen[k] === 1), 'every skill with problems appears once among the regions');
-const word = MAP.filter((sk) => { const o = PG.skillOrder(cat, sk.id, byId); return o.length && o.filter((pid) => byId[pid].story).length * 2 >= o.length; });
+const TC = require('../src/tree-config.js');
+const model = PG.pickerModel(cat, MAP, D.problems, { wordShare: 0.5, neverEnter: TC.next.neverEnter, order: [TC.roots].concat(TC.branches) });
+const inModel = {};
+model.regions.forEach((r) => r.skills.forEach((id) => { inModel[id] = (inModel[id] || 0) + 1; }));
+ok(model.regions.length === 11 && model.regions[0].unit === 'foundations', 'the picker: 11 regions, Ground work first', model.regions.map((r) => r.unit));
+ok(Object.keys(inModel).length === withProblems.length && Object.keys(inModel).every((k) => inModel[k] === 1), 'the picker: every skill with problems once, in its own region');
+const word = model.word;
+ok(word.every((id) => byId[id].topic === 'word') && word.every((id) => TC.next.neverEnter.indexOf(byId[id].skills[0]) < 0), 'Word problems: word problems only, never a special-case skill');
+const handN = word.filter((id) => !byId[id].pool).length;
+ok(word.slice(0, handN).every((id) => !byId[id].pool) && handN === D.problems.filter((p) => p.topic === 'word' && !p.pool && word.indexOf(p.id) >= 0).length, 'Word problems: the hand-written stories first');
 
 // ---- K16: the switch. Every featureOn('id') in src/app.js is named in src/look-config.js's comment; the config is ES5 data
 const app = fs.readFileSync(path.join(ROOT, 'src/app.js'), 'utf8');
@@ -89,7 +98,7 @@ const full = fs.existsSync(path.join(ROOT, 'dist/full.html')) ? fs.readFileSync(
 ok(!full || /core\.on = false/.test(full), 'dist/full.html turns core off');
 
 console.log('Core walk: ' + cat.ids.length + ' skills, ' + withProblems.length + ' with problems (' + Math.min.apply(null, withProblems) + ' to ' + Math.max.apply(null, withProblems) +
-  ' each), ' + storyFirst + ' with a story first; ' + word.length + ' skills in "Word problems"; ' + ids.size + ' feature ids read by the page');
+  ' each), ' + storyFirst + ' with a story first; ' + word.length + ' problems in "Word problems" (' + handN + ' hand-written first); ' + ids.size + ' feature ids read by the page');
 
 // ---- the browser part
 async function browser() {

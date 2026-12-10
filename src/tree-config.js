@@ -18,6 +18,9 @@
     branches: ['number', 'expressions', 'linear-equations', 'systems', 'functions', 'linear-functions', 'exponential',
       'sequences', 'quadratics', 'statistics'],
 
+    // K08 / K21: a walk across skills (the Word problems list) never enters these skills; they open only when picked
+    next: { neverEnter: ['lin-special-cases', 'sys-number-of-solutions'] },
+
     // Progress for one visit (T2, src/progress.js). Change a rule here after testing, never in the code.
     progress: {
       // The done rule: `problems` different problems that use the skill, each solved with no help, plus one step

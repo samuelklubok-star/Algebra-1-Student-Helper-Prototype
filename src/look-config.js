@@ -53,7 +53,9 @@
     // four ways to practice that are not a kind of problem (My own problem, Find the mistake, Which move comes first?,
     // Like terms practice) sit in a second <details>, "Other ways to practice", open while one of them is the topic.
     // `fold: false` brings back the open panel with one row of pills. Nothing is stored: open or closed lasts the visit.
-    practice: { fold: true },
+    // wordShare (K21): a skill is "mostly stories" when more than this share of its problems are word problems; its word
+    // problems make the core picker's "Word problems" list. openSkill: the no-link opening skill (problem 1 by K08's order).
+    practice: { fold: true, wordShare: 0.5, openSkill: 'lin-two-step' },
     // The teacher view (it shows answers) is offered only with the teacher's link, ?teacher=1 in the page's address
     // (December 2026, the owner's decision). A page whose address can't carry it (a Claude Artifact inside claude.ai)
     // has a "Teacher word" box in the footer's "For teachers" box instead: typing this word (any capitals, spaces

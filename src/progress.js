@@ -595,6 +595,42 @@
     }
     return null;
   }
+  // K21: the picker's lists, one pure builder. regions: the units in `order`, each with its skills in map order (only
+  // skills with problems; no skill leaves its region). word: the word problems (topic 'word') whose main skill is mostly
+  // stories (more than `wordShare` of its problems), never a `neverEnter` skill, the hand-written ones first in list
+  // order, then the pool by level and list order.
+  function pickerModel(cat, map, problems, cfg) {
+    cfg = cfg || {};
+    var share = cfg.wordShare == null ? 0.5 : cfg.wordShare, never = cfg.neverEnter || [], order = cfg.order || [], byId = {}, at = {}, i;
+    for (i = 0; i < problems.length; i++) { byId[problems[i].id] = problems[i]; at[problems[i].id] = i; }
+    var units = [];
+    for (i = 0; i < map.length; i++) if (units.indexOf(map[i].unit) < 0) units.push(map[i].unit);
+    units.sort(function (a, b) { var x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+    var regions = [];
+    for (i = 0; i < units.length; i++) {
+      var sk = [];
+      for (var j = 0; j < map.length; j++) if (map[j].unit === units[i] && skillOrder(cat, map[j].id, byId).length) sk.push(map[j].id);
+      if (sk.length) regions.push({ unit: units[i], skills: sk });
+    }
+    var mostly = {};
+    for (i = 0; i < map.length; i++) {
+      var c = cat.byId[map[i].id], w = 0;
+      if (!c || !c.main.length || never.indexOf(map[i].id) >= 0) continue;
+      for (j = 0; j < c.main.length; j++) if (byId[c.main[j]] && byId[c.main[j]].topic === 'word') w++;
+      if (w / c.main.length > share) mostly[map[i].id] = true;
+    }
+    var hand = [], pool = [];
+    for (i = 0; i < problems.length; i++) {
+      var p = problems[i];
+      if (p.topic !== 'word' || !p.skills || !mostly[p.skills[0]]) continue;
+      (p.pool ? pool : hand).push(p);
+    }
+    pool.sort(function (a, b) { return problemLevel(a) - problemLevel(b) || at[a.id] - at[b.id]; });
+    var word = [];
+    for (i = 0; i < hand.length; i++) word.push(hand[i].id);
+    for (i = 0; i < pool.length; i++) word.push(pool[i].id);
+    return { regions: regions, word: word };
+  }
   // K20: the one competence line after a solve, from one notion of "pressed help" the teacher card can share.
   // pressed(help): any help the student asked for (asked: true) that showed something (not progress.done.showedNothing).
   function pressed(help, config) {
@@ -625,5 +661,5 @@
     return { key: 'cele-alone', params: {} };
   }
   return { catalog: catalog, init: init, step: step, status: status, view: view, suggest: suggest, tutor: tutor, handoff: handoff, snapshot: snapshot, config: CONFIG.progress, handoffConfig: CONFIG.handoff,
-    skillOrder: skillOrder, nextInSkill: nextInSkill, problemLevel: problemLevel, pressed: pressed, competence: competence };
+    skillOrder: skillOrder, nextInSkill: nextInSkill, problemLevel: problemLevel, pressed: pressed, competence: competence, pickerModel: pickerModel };
 }));

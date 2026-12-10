@@ -3141,7 +3141,7 @@
     if (bankTopic() && walkList() && !walkNext()) {
       // K08: every problem of this skill done or seen today: one line and "Pick another problem" (the picker)
       body.appendChild(h('div', { class: 'coach-actions next-win next-win--end' },
-        h('p', { class: 'field-note next-end', text: t('next-end-skill') }),
+        h('p', { class: 'field-note next-end', text: t(walkList() && walkList().kind === 'word' ? 'next-end-list' : 'next-end-skill') }),
         h('button', { type: 'button', class: 'btn btn--primary next-win__btn', id: 'next-win', 'data-fk': 'next-win', onclick: function () {
           if (coreOn()) { CP.touched = true; coreOpenPicker(); return; }
           var f = $('pick-fold'); if (f) f.open = true; var tab = document.querySelector('#topic-tabs [aria-selected="true"]'); if (tab) { pfReveal(tab); tab.focus(); }
@@ -11587,21 +11587,18 @@
   // ---- the regions and the word problems (K21): the skill map's regions in the map's order, by the tree's names
   // without the grade band; "Word problems" holds the skills whose problems are mostly stories (a second list: every
   // skill also stays in its own region)
-  function coreRegions() {
-    var units = [];
-    MAP.forEach(function (sk) { if (units.indexOf(sk.unit) < 0) units.push(sk.unit); });
-    var tc = window.StepCheckTreeConfig || {}, order = tc.branches ? [tc.roots].concat(tc.branches) : null;   // Ground work first (the roots)
-    if (order && order.length) units.sort(function (a, b) { var i = order.indexOf(a), j = order.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
-    return units.filter(function (u) { return coreSkills(u).length; });
+  // the picker's lists come from one pure builder (src/progress.js pickerModel), built once
+  var CORE_MODEL = null;
+  function coreModel() {
+    if (CORE_MODEL) return CORE_MODEL;
+    var tc = window.StepCheckTreeConfig || {}, L = window.StepCheckLookConfig || {}, cat = coreCat();
+    if (!cat || !PG.pickerModel) return { regions: [], word: [] };
+    return (CORE_MODEL = PG.pickerModel(cat, MAP, D.problems, { wordShare: L.practice && L.practice.wordShare != null ? L.practice.wordShare : 0.5,
+      neverEnter: (tc.next && tc.next.neverEnter) || [], order: tc.branches ? [tc.roots].concat(tc.branches) : [] }));
   }
-  function coreRegionName(unit) { return branchName(unit).replace(/\s*\([^)]*\)\s*$/, ''); }
-  function coreSkills(unit) {
-    var by = coreById();
-    return MAP.filter(function (sk) {
-      if (unit === '#word') { var ids = skillOrderOf(sk.id); var st = ids.filter(function (i) { return by[i] && by[i].story; }).length; return ids.length && st * 2 >= ids.length; }
-      return sk.unit === unit && skillOrderOf(sk.id).length;
-    }).map(function (sk) { return sk.id; });
-  }
+  function coreRegions() { return coreModel().regions.map(function (r) { return r.unit; }); }
+  function coreRegionName(unit) { var k = 'pk-r-' + unit; return T.en[k] != null ? t(k) : branchName(unit); }
+  function coreSkills(unit) { var r = coreModel().regions.filter(function (x) { return x.unit === unit; })[0]; return r ? r.skills.slice() : []; }
   function coreProblemLabel(p, i) {
     var lab = p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title) : problemNodes(p.text, p.textEs, { short: true });
     return h('span', null, h('span', { class: 'core-num', text: (i + 1) + '. ' }), lab);
@@ -11623,20 +11620,51 @@
       title.textContent = t('core-pick');
       if (hasProblem) el.appendChild(back(t('demo-back'), function () { coreClosePicker(); }));
       el.appendChild(title);
-      el.appendChild(h('ul', { class: 'core-list core-list--own' }, item(t('core-type-own'), coreTypeOwn)));
+      el.appendChild(h('ul', { class: 'core-list core-list--own' }, item(t('core-type-own'), coreTypeOwn, { id: 'pick-own' })));   // a stable id (K21 §14)
       var ul = h('ul', { class: 'core-list', 'aria-label': t('core-regions-aria') });
       // each region with one short line of plain example words (K21 amendment C)
       var regionLabel = function (name, key) { var ex = T.en[key] != null ? t(key) : ''; return h('span', { class: 'core-region' }, h('span', { class: 'core-region__name', text: name }), ex ? h('span', { class: 'core-region__ex', text: ex }) : null); };
       coreRegions().forEach(function (u) { ul.appendChild(item(regionLabel(coreRegionName(u), 'core-ex-' + u), function () { CP.view = 'region'; CP.region = u; corePickerRender(); coreFocusTitle(); })); });
-      ul.appendChild(item(regionLabel(t('core-word'), 'core-ex-word'), function () { CP.view = 'region'; CP.region = '#word'; corePickerRender(); coreFocusTitle(); }));
+      ul.appendChild(item(regionLabel(t('core-word'), 'core-ex-word'), function () { CP.view = 'word'; CP.shown = 10; corePickerRender(); coreFocusTitle(); }));
       el.appendChild(ul);
+    } else if (CP.view === 'word' || (CP.view === 'list' && state.walk && state.walk.kind === 'word' && state.walk.ids.indexOf(state.problemId) >= 0)) {
+      // "Word problems" (resolved K21 §5): a numbered list of story titles, 10 at a time; Next walks this list
+      var wids = coreModel().word, now0 = wids.indexOf(state.problemId);
+      CP.shown = Math.max(CP.shown || 10, now0 + 1);
+      title.textContent = t('core-word');
+      el.appendChild(back(t('core-all-topics'), function () { CP.view = 'top'; corePickerRender(); coreFocusTitle(); }));
+      el.appendChild(title);
+      var wl = h('ul', { class: 'core-list core-list--problems', 'aria-label': t('core-word') }), tcount = {}, scount = {};
+      // a title that appears more than once says its skill under it (and a number when the skill is shared too)
+      wids.forEach(function (id) { var p = practice(id); if (p && p.story) { var k = problemWords(p).title; tcount[k] = (tcount[k] || 0) + 1; } });
+      wids.slice(0, CP.shown).forEach(function (id, i) {
+        var p = practice(id), now = id === state.problemId;
+        if (!p) return;
+        var sub = null;
+        if (p.story && tcount[problemWords(p).title] > 1) { var sk = skillName(p.skills[0]), key = problemWords(p).title + '|' + sk; scount[key] = (scount[key] || 0) + 1; sub = h('span', { class: 'problem-btn__skill', text: sk + (scount[key] > 1 ? ' · ' + scount[key] : '') }); }
+        wl.appendChild(item(h('span', null, coreProblemLabel(p, i), sub, now ? h('span', { class: 'core-now', text: ' ' + t('core-open-now') }) : null), function () {
+          CP.touched = true;
+          if (now) { coreClosePicker(); return; }
+          openList(wids, i, { kind: 'word', label: t('core-word') });
+        }, now ? { 'aria-current': 'true' } : null));
+      });
+      el.appendChild(wl);
+      if (CP.shown < wids.length) el.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'core-more', onclick: function () {
+        var from = CP.shown; CP.shown += 10; corePickerRender();
+        var b = document.querySelectorAll('.core-list--problems .core-item')[from]; if (b) b.focus();
+      } }, t('pk-more')));
     } else if (CP.view === 'region') {
       var rname = CP.region === '#word' ? t('core-word') : coreRegionName(CP.region);
       title.textContent = rname;
       el.appendChild(back(t('core-all-topics'), function () { CP.view = 'top'; corePickerRender(); coreFocusTitle(); }));
       el.appendChild(title);
       var sl = h('ul', { class: 'core-list', 'aria-label': t('core-skills-aria', { region: rname }) });
-      coreSkills(CP.region).forEach(function (id) { sl.appendChild(item(skillName(id), function () { CP.touched = true; openSkillAt(id, 0); })); });
+      coreSkills(CP.region).forEach(function (id) { sl.appendChild(item(skillName(id), function () {
+        CP.touched = true;
+        var ids = skillOrderOf(id), done = state.session.finished || {}, first = 0;
+        for (var q = 0; q < ids.length; q++) if (!done[ids[q]]) { first = q; break; }
+        openSkillAt(id, first);
+      })); });
       el.appendChild(sl);
     } else {
       var W = state.walk && state.walk.ids && state.walk.ids.indexOf(state.problemId) >= 0 ? state.walk : walkList();
@@ -11697,7 +11725,8 @@
     if (state.topic === 'custom') txt = state.custom ? t('core-own-line') : '';
     else if (bankTopic()) {
       var W = walkList();
-      if (W) txt = W.kind === 'set' ? t(W.skill ? 'core-set-line' : 'core-set-line-noskill', { n: W.ids.indexOf(state.problemId) + 1, total: W.ids.length, skill: W.skill ? skillName(W.skill) : '' })
+      if (W && W.kind === 'word') txt = t('core-skill-line', { skill: t('core-word'), n: W.ids.indexOf(state.problemId) + 1, total: W.ids.length });
+      else if (W) txt = W.kind === 'set' ? t(W.skill ? 'core-set-line' : 'core-set-line-noskill', { n: W.ids.indexOf(state.problemId) + 1, total: W.ids.length, skill: W.skill ? skillName(W.skill) : '' })
         : t('core-skill-line', { skill: skillName(W.skill), n: W.ids.indexOf(state.problemId) + 1, total: W.ids.length });
     }
     line.textContent = txt;
@@ -12112,7 +12141,8 @@
     // Open in a working state: the first problem with sample work, already checked. Core mode (K19, K21): the student's own
     // empty sheet on the first plain problem of "Solve a two-step linear equation"; nothing is checked, nothing opens.
     var first = practice('lin-1');
-    if (coreOn() && skillOrderOf('lin-two-step').length) liveQuiet(function () { openSkillAt('lin-two-step', 0, { noFocus: true }); });   // the ready line is read in page order, not announced
+    var openSkill = ((window.StepCheckLookConfig || {}).practice || {}).openSkill || 'lin-two-step';   // K21 §9: problem 1 of this skill by K08's order
+    if (coreOn() && skillOrderOf(openSkill).length) liveQuiet(function () { openSkillAt(openSkill, 0, { noFocus: true }); });   // the ready line is read in page order, not announced
     else {
       resetWork(first.sample, true, true);
       renderAll();
