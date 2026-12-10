@@ -66,6 +66,8 @@
         <summary class="btn btn--quiet sheet-more__sum" id="sheet-more-sum"><span data-i18n="sheet-more">More</span></summary>
         <div class="sheet-more__list" id="sheet-more-list">
           <div class="sheet-actions">
+            <!-- K01: "Copy line n" (src/steps-config.js sheet.copyLine), first, never next to Clear -->
+            <button type="button" class="btn btn--quiet" id="btn-copy-line" hidden>Copy line 1</button>
             <button type="button" class="btn btn--quiet" id="btn-sample" disabled data-boot-wait data-i18n="btn-sample">Show me sample work</button>
             <button type="button" class="btn btn--ghost explore-entry" id="btn-explore" data-i18n="lab-open" hidden>Explore with pictures</button>
             <button type="button" class="btn btn--quiet" id="btn-clear" disabled data-boot-wait data-i18n="btn-clear">Clear</button>

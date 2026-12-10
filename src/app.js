@@ -952,7 +952,7 @@
       if (whichPickerUp()) input.disabled = true;   // "Which move comes first?": the first move is picked before line 1
       input.addEventListener('input', function () { onLineInput(i, input); });
       input.addEventListener('keydown', function (e) { onLineKey(i, input, e); });
-      input.addEventListener('focus', function () { state.focusIndex = i; });
+      input.addEventListener('focus', function () { state.focusIndex = i; copyLineSync(); });
       input.addEventListener('paste', function (e) { onLinePaste(i, e); });
       var row = h('li', { class: 'row', id: 'row-' + i },
         h('span', { class: 'gutter' }, h('span', { class: 'num', 'aria-hidden': 'true', text: String(i + 1) }), h('span', { class: 'mark', id: 'mark-' + i })),
@@ -963,6 +963,7 @@
     applyStatuses();
     if (focusIndex != null) focusLine(focusIndex);
     gdTypedSync();
+    copyLineSync();
   }
 
   function applyStatuses() {
@@ -1038,7 +1039,7 @@
       row.classList.toggle('is-copy', isCopy(i));
       var oldCopy = row.querySelector('.copy-note');
       if (oldCopy) oldCopy.remove();
-      if (isCopy(i) && input) { row.appendChild(h('span', { class: 'sr-only copy-note', id: 'copy-' + i, text: t('copy-badge') })); said.push('copy-' + i); }
+      if (isCopy(i) && input) { row.appendChild(h('span', { class: 'row-badge copy-note', id: 'copy-' + i }, icon('sheet'), t('copy-badge'))); said.push('copy-' + i); }   // K01: words on screen too
       // a line the pictures wrote (checked like any typed line), or one the practice path filled in for a Finish
       // problem: a badge, also read with the line
       if (state.fromModel[i] || state.prefilled[i]) {
@@ -1112,7 +1113,7 @@
   function onLineKey(i, input, e) {
     if (e.key === 'Enter') {
       e.preventDefault();
-      addCopiedLine(i);
+      insertLines(i + 1, ['']);   // K01: Enter gives an empty line (never a copy of the line above)
     } else if (e.key === 'Backspace' && input.value === '' && state.lines.length > 1) {
       e.preventDefault();
       removeLine(i, false);
@@ -1183,8 +1184,9 @@
     state.prefilled = move(state.prefilled);
     state.copied = move(state.copied);
   }
-  // Section 2: a new line starts as a copy of the line above it (one change per line). The copy is marked until the
-  // student changes it, and a copy left as it is isn't checked (it isn't a step).
+  // K01: Enter and "+ Add a line" give an empty line. "One change per line" lives on as "Copy line n" under the sheet's
+  // More (steps-config `sheet.copyLine`): copyLinePress below. A copy is marked until the student changes it, and a copy
+  // left as it is isn't checked (it isn't a step). addCopiedLine stays for older callers.
   function addCopiedLine(after) {
     var src = after >= 0 && after < state.lines.length ? String(state.lines[after] || '').trim() : '';
     if (!src || (state.copied[after] && state.lines[after] === state.copied[after])) { insertLines(after + 1, ['']); return; }
@@ -1193,6 +1195,44 @@
     applyStatuses();
   }
   function isCopy(i) { return !!state.copied[i] && state.lines[i] === state.copied[i]; }
+  // "Copy line n" (K01): f is the line the student was last in. An empty line f under a line copies that line into f
+  // (the student who just pressed Enter); else line f is copied into a new line under it. The copy is fully selected,
+  // so one typed key replaces it. Memory only.
+  function copyLineOn() { return !!(NXC && NXC.sheet && NXC.sheet.copyLine); }
+  function copyLineSource() {
+    var f = Math.max(0, Math.min(state.focusIndex || 0, state.lines.length - 1));
+    if (!String(state.lines[f] || '').trim() && f > 0) return { from: f - 1, into: f };
+    return { from: f, into: -1 };
+  }
+  function copyLineSync() {
+    var b = $('btn-copy-line');
+    if (!b) return;
+    if (!copyLineOn()) { b.hidden = true; return; }
+    var c = copyLineSource(), src = String(state.lines[c.from] || '').trim();
+    b.hidden = !src;
+    b.textContent = t('copy-line', { n: c.from + 1 });
+  }
+  function copyLinePress() {
+    var c = copyLineSource(), src = String(state.lines[c.from] || '').trim(), at;
+    if (!src) return;
+    var more = $('sheet-more');
+    if (more) more.open = false;
+    if (c.into >= 0) {
+      at = c.into;
+      state.lines[at] = src;
+      state.edited = true;
+      markStale();
+      renderSheet(at);
+    } else {
+      at = c.from + 1;
+      insertLines(at, [src]);
+    }
+    state.copied[at] = src;
+    applyStatuses();
+    var el = $('line-' + at);
+    if (el) { el.focus(); try { el.setSelectionRange(0, el.value.length); } catch (e) { /* ignore */ } }
+    gdTypedSync();
+  }
   function linesToCheck() { return state.lines.map(function (l, i) { return isCopy(i) ? '' : l; }); }
 
   var KEYS = [
@@ -11360,7 +11400,9 @@
       $('keys-show').parentNode.classList.toggle('keys-shown', state.keysShown);
     });
     $('btn-example').addEventListener('click', examplePress);
-    $('btn-add').addEventListener('click', function () { addCopiedLine(state.lines.length - 1); });
+    $('btn-add').addEventListener('click', function () { insertLines(state.lines.length, ['']); });   // K01: an empty line
+    if ($('btn-copy-line')) $('btn-copy-line').addEventListener('click', copyLinePress);
+    if ($('sheet-more')) $('sheet-more').addEventListener('toggle', copyLineSync);
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
       if (!p || !bankTopic()) return;

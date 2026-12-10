@@ -967,6 +967,7 @@
     'fewer-practice': 'Fewer problems',
     'diag-story': 'Read the story, then type the final answer.',
     'copy-badge': 'Copied from the line above. Change the part you’re working on.',
+    'copy-line': 'Copy line {n}',
     'keys-more': 'More keys',
     'keys-fewer': 'Fewer keys',
     // the December 2026 review, 4.7: the sheet's keys behind one button on a laptop, and the sheet's less used tools in one list
@@ -2464,6 +2465,7 @@
     'fewer-practice': 'Menos problemas',
     'diag-story': 'Lee la historia y luego escribe la respuesta final.',
     'copy-badge': 'Copiada de la línea de arriba. Cambia la parte en la que estás trabajando.',
+    'copy-line': 'Copiar la línea {n}',
     'keys-more': 'Más teclas',
     'keys-fewer': 'Menos teclas',
     'keys-show': 'Teclas de matemáticas',
