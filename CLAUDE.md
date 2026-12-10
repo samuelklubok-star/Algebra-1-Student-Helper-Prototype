@@ -537,6 +537,20 @@ this one describes the layout at more length, file by file. If they disagree, th
   script run with Node's own `DecompressionStream` (data before the first module, the two messages, nothing uncaught);
   the comment stripper on hard cases (`//` in strings, URLs, regular expressions, template text) and V8's check
   noticing one changed character in a string, a regular expression and template text of the real files.
+- Print pack (build step 6): `src/printpack.js` (UMD `window.StepCheckPrint`, plain ES5, after `src/links.js`):
+  `pick(skills, problems, { n, avoid, seed, kindOf })` gives each skill's own problems for paper (the pool first, shuffled
+  by the page's seed, a problem seen this visit only when nothing else is left and last, the kinds in `print.skipKinds`
+  left out: graphs, classify, meaning questions, word answers) and `answer(p)` the last worked line for the key. The
+  numbers are `print` in `src/steps-config.js` (109 of 141 skills can be printed today; `node test/printpack.js` lists
+  the others). `src/app.js` "Print pack" (`PRN`, `prnPick`, `prnSheet`, `prnRecheck`, `prnSkill`): `prnSheet` draws
+  `#print-sheet` (`.print-sheet`, `aria-hidden`, not drawn on screen) at the end of the body in the page's language (the
+  `pr-` keys), sets `html.is-printing` (the print styles hide everything else) and calls `window.print()`; `afterprint`
+  takes the class off. `PRN.seen` (memory only) holds the problems opened this visit. Two ways in: one button under the
+  hand-off card's Details, "Print a recheck sheet (no answers)" (`perSkill` problems for each skill of "Recheck on paper
+  another day"), and the teacher view's "Print" row (`#prn-skill`: `skillProblems` fresh problems of the open problem's
+  main skill). The answer key (`.print-key`, English, a page of its own) is printed only from the teacher view
+  (`#prn-skill-key`, and `-print-key` on the card while the teacher view is on). Tested by `test/printpack.js` and
+  `test/e2e.js` (`E2E_ONLY=print`, with `window.print` replaced by a counter and print media emulated).
 - Teacher links (build step 5): `src/links.js` (UMD `window.StepCheckLinks`, plain ES5, after `src/session.js`) reads
   `?skill=<id>` (up to `links.maxSkills` skills), `?standard=<code>` (`A.REI.3`, `AI-A.REI.3`, `a-rei.3`: `standardKey`)
   or `?set=<id>,<id>` (in that order, up to `links.maxSet`) from the address (`parse`; set, then skill, then standard)
@@ -1248,7 +1262,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # explorer, find, gloss, handoff, own, quick, regents, review, school, links, session, size, speak, used,
+                     # explorer, find, gloss, handoff, own, quick, regents, review, school, links, print, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

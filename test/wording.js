@@ -39,7 +39,7 @@ const BANNED_ES = /\b(prueba|examen|nota|calificación|puntaje)\b/i, BANNED_QC =
 // (feel review 3.3: the sentences that name what a line did after a solve, cm-)
 // (feel review 4.1: the problem picker's fold, pk-)
 // (December 2026, the owner's decision: the teacher word in "For teachers", tw-)
-const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk|tw|ao|cw|link)-|how-speak$|glossary |regents )/;
+const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk|tw|ao|cw|link|pr)-|how-speak$|glossary |regents )/;
 let newStrings = 0;
 const CONTENT = /^(story|example .* story|warm-up .* story|check-up .* story|meaning question|problem |example pool .* choice|check-up item .* choice)/;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another

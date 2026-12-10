@@ -500,6 +500,17 @@ The page opens on Practice with the set under "From your teacher" and its first 
 class code with `&` (`/?class=K7QM-2P&skill=lin-distribute`). Every link, with how many problems it opens, is in
 [`docs/teacher-links.md`](docs/teacher-links.md). The set is in the address only: nothing is stored or sent.
 
+**Print pack: fresh problems on paper.** Two buttons print a sheet with the browser's own print (or save it as a PDF):
+
+- Under "Details" on the card behind "Show your teacher": **Print a recheck sheet (no answers)**. Two fresh problems
+  for each skill on the card's "Recheck on paper another day" list, for the paper check another day.
+- In the teacher view, the **Print** row: six fresh problems of the open problem's skill, with or without the answer
+  key. The key is printed only from the teacher view, on a page of its own.
+
+"Fresh" means problems the student has not opened in this visit, from the generated practice pool first. Graphs,
+meaning questions and sorting questions need the screen and are never printed (so 109 of the 141 skills can be
+printed). Nothing about the student is on the sheet, and nothing is stored or sent.
+
 **The teacher view (shows answers)** is offered only with the teacher's link: open the student page with `?teacher=1`
 added to its address (`/?teacher=1`, or `&teacher=1` after another setting, as in `/?lang=es&teacher=1`), and the
 switch appears in "For teachers" at the bottom of the page. Without it the switch is not in the page and the teacher
@@ -574,7 +585,7 @@ An older browser does not get a blank page. It gets the page's title and one pla
 - Today's session picks its numbers from first guesses in the config (4 practice problems, 2 review questions, one mixed problem); no classroom has tried them yet. A stopped session can be picked up again for the rest of the visit, not given up.
 - AI hints can take a few seconds; worked examples take longer because each one is verified. On the coach server, hints stop after 10 seconds and examples and photos after 30, then the page falls back to built-in hints.
 - Regents practice gives a likely credit, not a rating: the sentence follows NYSED's General Rules as far as the math engine can see. It cannot check an explanation or a label ("your teacher checks this"), cannot see whether a required method was used, and on systems, graphs and data lists a slip keeps only the credit the work had already reached (or "a teacher would decide"). Which mistake counts as computational or conceptual is our reading of the Rating Guide, for a teacher to confirm (`docs/regents-practice.md`). The exam's figures from NYSED's Educator Guide are as quoted in the owner's prompt, not yet checked against NYSED. No question shows a picture to read, and the grid marks points without drawing lines.
-- The page is 2,992.2 KB raw (968.6 KB gzipped; 2,888.9 KB and 941.3 KB before the December 2026 feel review's proposals up to 4.7, 2,804.7 KB and 920.2 KB before the friendly look, 2,694.7 KB and 889.7 KB before the November 2026 review fixes) and takes about 6.6 s on a slow phone connection before Check can be used. The targets of 1,800 KB and 3 s are not met (the size target not met by 1,193 KB); the ways to get there (packing or minifying the page's code, starting before all the data has arrived) are the owner's decision ([`docs/page-size.md`](docs/page-size.md)). A browser older than the versions under "Browser support" gets a plain message, not the app.
+- The page is 3,042.3 KB raw (982.1 KB gzipped; 2,992.2 KB and 968.6 KB before build steps 1 to 6 of December 2026, 2,888.9 KB and 941.3 KB before the December 2026 feel review's proposals up to 4.7, 2,804.7 KB and 920.2 KB before the friendly look, 2,694.7 KB and 889.7 KB before the November 2026 review fixes) and takes about 6.6 s on a slow phone connection before Check can be used. The targets of 1,800 KB and 3 s are not met (the size target not met by 1,243 KB); the ways to get there (packing or minifying the page's code, starting before all the data has arrived) are the owner's decision ([`docs/page-size.md`](docs/page-size.md)). A browser older than the versions under "Browser support" gets a plain message, not the app.
 - Screen readers: nobody has listened to the page with one yet. The recorded snapshots prove names, kinds and order on 8 screens, in English, with the built-in hints; the checklist for a person has not been run, and five things it lists need a design decision.
 - The AI coach's hints have never been through the quality check: it needs the owner's key. Four of its seven checks are rough, and it looks at the first hint only.
 - Not ready for real students: the teacher dashboard and the privacy documents still need a school's review and a signed data-privacy agreement. Class totals are a guide: anyone with a class code can add counts.

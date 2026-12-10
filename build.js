@@ -75,7 +75,8 @@ function fill(template, parts) {
 // (src/review.js: which done skills are due, the questions and the flow; after src/tree-config.js, the engine,
 // src/diagnostic.js and src/steps.js, which it reads), "Today's session" (src/session.js: the plan of one session and
 // its flow; right after src/steps-config.js, which holds its numbers and is all it reads), teacher links (src/links.js:
-// ?skill=, ?standard=, ?set= turned into problem ids; after src/steps-config.js), "Regents practice"
+// ?skill=, ?standard=, ?set= turned into problem ids; after src/steps-config.js), the print pack (src/printpack.js: fresh
+// problems for paper and their answers; after src/steps-config.js), "Regents practice"
 // (src/regents.js; its items and the reference sheet are in the page's data), the friendly look's line icons, small
 // pictures and soft sounds (src/look-config.js, the one config file for the look's celebrations and sounds, then
 // src/look-icons.js, src/look-art.js, src/sound.js: they read nothing), then the page logic. Every piece of
@@ -83,7 +84,7 @@ function fill(template, parts) {
 // The student page's modules, in the order of the <script> blocks of src/shell.html: [placeholder, name, code].
 const modules = [['ENGINE', 'engine.js'], ['PROBLEMS', 'problems.js'], ['STRINGS', 'strings.js'], ['SKILLS', 'skills (built from the skill map)', skillNames],
   ['TREE_CONFIG', 'tree-config.js'], ['PROGRESS', 'progress.js'], ['DIAGNOSTIC', 'diagnostic.js'], ['UNLOCK', 'unlock.js'], ['SAVECODE', 'savecode.js'], ['GAME', 'game.js'],
-  ['EXPLORER_CONFIG', 'tree-explorer-config.js'], ['EXPLORER', 'tree-explorer.js'], ['STEPS_CONFIG', 'steps-config.js'], ['STEPS', 'steps.js'], ['SESSION', 'session.js'], ['LINKS', 'links.js'],
+  ['EXPLORER_CONFIG', 'tree-explorer-config.js'], ['EXPLORER', 'tree-explorer.js'], ['STEPS_CONFIG', 'steps-config.js'], ['STEPS', 'steps.js'], ['SESSION', 'session.js'], ['LINKS', 'links.js'], ['PRINT', 'printpack.js'],
   ['SPEAK', 'speak.js'], ['GLOSSARY', 'glossary.js'], ['PICTURES_CONFIG', 'pictures-config.js'], ['PICTURES', 'pictures.js'], ['VISUALS', 'visuals.js'], ['EXAMPLES', 'examples.js'],
   ['EXPLORE', 'explore.js'], ['FADING', 'fading.js'], ['CLICKED', 'clicked.js'], ['WHICH', 'which.js'], ['FIND', 'find.js'], ['REVIEW', 'review.js'], ['REGENTS', 'regents.js'],
   ['LOOK_CONFIG', 'look-config.js'], ['LOOK_ICONS', 'look-icons.js'], ['LOOK_ART', 'look-art.js'], ['SOUND', 'sound.js'], ['APP', 'app.js']].map(([slot, name, code]) => ({ slot, name, code: code || src(name) }));
