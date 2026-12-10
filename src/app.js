@@ -539,7 +539,7 @@
     var bar = clear($('class-bar'));
     $('class-toggle').hidden = !Classes.available || !!Classes.code || Classes.form;
     bar.hidden = !Classes.available || !(Classes.code || Classes.form || Classes.note);
-    if (bar.hidden) return;
+    if (bar.hidden) { coreBarRender(); return; }
     if (Classes.code) {
       bar.appendChild(h('p', { class: 'class-bar__text' }, h('strong', { text: t('class-in', { c: Classes.code }) }), ' ' + t('class-note')));
       bar.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'class-leave', onclick: leaveClass }, t('class-leave')));
@@ -566,6 +566,7 @@
     } else {
       bar.appendChild(h('p', { class: 'class-bar__text', text: t(Classes.note, { c: Classes.noteCode }) }));
     }
+    coreBarRender();   // K19 x K25: the class line takes the lede's place once it is filled (the class check is asynchronous)
   }
 
   function initClasses() {
@@ -3565,8 +3566,11 @@
   function landOnProblem() {
     var pl = $('problem-line'), ln = $('line-0');
     if (!(pl && ln && pl.getClientRects().length && pl.scrollIntoView)) { pageFocusLine0(); return; }
-    pl.scrollIntoView({ block: 'start' });
-    var lr = ln.getBoundingClientRect(), ih = window.innerHeight || document.documentElement.clientHeight;
+    // in a teacher's set (K23), the set bar comes along when the bar, the problem and line 1 fit in the window
+    var bar = LINK.on ? $('set-bar') : null, ih0 = window.innerHeight || document.documentElement.clientHeight;
+    var withBar = bar && !bar.hidden && bar.getClientRects().length && ln.getBoundingClientRect().bottom - bar.getBoundingClientRect().top <= ih0;
+    (withBar ? bar : pl).scrollIntoView({ block: 'start' });
+    var lr = ln.getBoundingClientRect(), ih = ih0;
     if (lr.bottom > ih || lr.top < 0) ln.scrollIntoView({ block: 'nearest' });
     pageFocusLine0({ preventScroll: true });   // K22: the problem is heard with line 1
   }
@@ -7323,7 +7327,10 @@
     var cfg = hoConfig(), bits = ['alone ' + row.alone + ', with help ' + row.helped];
     if (row.flagged > 0) bits.push('lines flagged ' + row.flagged);
     if (row.mistakes.length) bits.push('came up: ' + row.mistakes.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + '; fixed with no help asked ' + m.alone + ')'; }).join(', '));
-    bits.push(row.help ? hoHelpWords(row.help) : row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'no hints asked');
+    var hw = row.help ? hoHelpWords(row.help) : row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'no hints asked';
+    // a with-help solve that reached this skill by step credit: the help events stay with the problem's listed skill
+    if (row.helped > 0 && (hw === 'help used: none' || hw === 'no hints asked')) hw = 'the help was on the problem\'s own skill';
+    bits.push(hw);
     if (row.fulls) bits.push('full solutions ' + row.fulls);
     if (row.why && row.why['rapid-hints']) bits.push(hoFlagWords(row, ['rapid-hints'])[0]);
     var openFlags = (row.shortFlags || row.flags).filter(function (f) { return f !== 'rapid-hints'; });
@@ -12098,12 +12105,15 @@
   // the card's top line in the page's language, built from the card's own numbers (so it cannot disagree with them)
   // (never "You finished 0 of 5": with none finished it is "You made a start. Show this to your teacher.", K23 C12; at
   // most two sentences: the language note is a line of its own, hpLangNote)
+  // the top line already says where to start next time (then the next-day item leaves it out: said once, K23 C12)
+  function hpTopNext(L, F) { return !!(L.set && F.done && F.done < F.all && F.nextN && L.lines.some(function (l) { return l.e; })); }
+  function hpNextDay(L, F) { return [F.redo, F.recheck, hpTopNext(L, F) ? null : F.next].filter(function (x) { return !!x; }); }
   function hpTopWords(L, F) {
     if (!L.lines.some(function (l) { return l.e; })) return t('hp-top-show');
     if (!F.done) return t('set-end-zero');
     if (L.set) {
-      if (F.done >= F.all) return t('hp-top-all', { all: F.all }) + ' ' + t('hp-top-show');
-      return t('hp-top-of', { done: F.done, all: F.all }) + ' ' + (F.nextN ? t('hp-top-next', { n: F.nextN }) : t('hp-top-show'));
+      if (F.done >= F.all) return (F.all === 1 ? t('hp-top-1') : t('hp-top-all', { all: F.all })) + ' ' + t('hp-top-show');
+      return t('hp-top-of', { done: F.done, all: F.all }) + ' ' + (hpTopNext(L, F) ? t('hp-top-next', { n: F.nextN }) : t('hp-top-show'));
     }
     return (F.done === 1 ? t('hp-top-1') : t('hp-top-n', { done: F.done })) + ' ' + t('hp-top-show');
   }
@@ -12118,7 +12128,7 @@
     var d = hoData(), fl = d && d.short && d.short.focus ? hoShortList(d).querySelector('[data-item="focus"]') : null;
     if (fl) out.push(fl.textContent);
     F.cameUp.forEach(function (x) { out.push(x); });
-    [F.redo, F.recheck, F.next].forEach(function (x) { if (x) out.push(x); });
+    hpNextDay(L, F).forEach(function (x) { out.push(x); });
     out.push(t('hp-keep'));
     return out.join('\n');
   }
@@ -12182,7 +12192,7 @@
     // item 4: came up, with its unit
     if (F.cameUp.length) item('repeats', F.cameUp.map(function (x) { return h('p', { class: 'hp-cameup', text: x }); }));
     // item 5: the next day
-    var nd = [F.redo, F.recheck, F.next].filter(function (x) { return !!x; });
+    var nd = hpNextDay(L, F);
     if (nd.length) item('next-day', nd.map(function (x) { return h('p', { class: 'hp-nextday', text: x }); }));
     card.appendChild(ul);
     // printed only: the problem list uncapped (Details is not printed)
@@ -12495,8 +12505,8 @@
     var typical = good.filter(function (ex) { return ex.level === 'typical'; })[0];
     return { skill: skill, ex: typical || good[0], against: probs.map(function (x) { return x.P; }) };
   }
-  function linkStart(r) {
-    var quiet = !LINK.started;
+  function linkStart(r, later) {
+    var quiet = !later && !LINK.started;   // only the link read at load is quiet; one that comes by hashchange lands
     LINK.started = true;
     LINK.on = true; LINK.kind = r.kind; LINK.items = r.items.slice(); LINK.skill = r.skill; LINK.stage = null; LINK.more = false; LINK.newer = null; LINK.allOpen = false;
     LINK.example = null;
@@ -12511,7 +12521,7 @@
     var same = LINK.on && JSON.stringify(r.items) === JSON.stringify(LINK.items);
     if (same) return;
     LINK.newer = r;
-    if (!LINK.on) { linkStart(r); return; }
+    if (!LINK.on) { linkStart(r, true); return; }
     linkRender();
     var b = $('set-new-yes');
     if (b) b.focus();
