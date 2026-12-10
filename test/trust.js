@@ -283,6 +283,24 @@ else {
   cnt('warm-up items judged', items); cnt('unfinished warm-up answers kept', keeps); cnt('keep sentences through the leak guard', words);
 }
 
+// ---------------------------------------------------------------- 6. a label on either side never hides the claim
+// (K02's label on the right and K14's swapped value, found after the review): on "find f(c)", the value written either
+// way round is finished (6 = f(3) as f(3) = 6); NEVER a false value accepted, whichever side the call or a label is on
+// (7 = f(3) and f(3) = 7 are flagged; 7 = y and y = 7 too); STILL the work with a label on the right is a right step.
+{
+  let n = 0;
+  [[2, 0], [3, 1], [-2, 5], [4, -3]].forEach(([a, b]) => [3, -2, 5].forEach((c) => {
+    const rule = (b ? `${a}x ${b < 0 ? '-' : '+'} ${Math.abs(b)}` : `${a}x`), prob = `If f(x) = ${rule}, find f(${c})`, v = a * c + b, work = `${a}(${c})${b ? (b < 0 ? ' - ' : ' + ') + Math.abs(b) : ''}`;
+    const st = (lines) => { const r = S.check(prob, lines); return r.ok ? r.state : 'error'; };
+    n++;
+    trust(st([`f(${c}) = ${v}`]) === 'complete' && st([`${v} = f(${c})`]) === 'complete', `swap-value ${prob}`, `${v} = f(${c}) is finished, as f(${c}) = ${v}`);
+    trust(st([`${v + 1} = f(${c})`]) === 'wrong' && st([`f(${c}) = ${v + 1}`]) === 'wrong', `false-value ${prob}`, `${v + 1} = f(${c}) and f(${c}) = ${v + 1} are flagged`);
+    trust(st([`${v + 1} = y`]) === 'wrong' && st([`y = ${v + 1}`]) === 'wrong', `false-label ${prob}`, `${v + 1} = y and y = ${v + 1} are flagged`);
+    trust(st([`${work} = y`]) !== 'wrong' && st([`${work} = y`]) !== 'unreadable', `label-right ${prob}`, `${work} = y is a right step`);
+  }));
+  cnt('function values written both ways', n);
+}
+
 // ---------------------------------------------------------------- 0 again: the known list only shrinks
 {
   const known = {}; KNOWN.forEach((k) => { known[k.id] = k; });
