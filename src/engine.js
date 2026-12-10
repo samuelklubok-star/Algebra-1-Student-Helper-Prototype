@@ -3901,7 +3901,11 @@
       }
       var x0 = 2;
       if (!isFinite(evalAt(pe, x0)) || !isFinite(evalAt(W, x0))) x0 = 3;
-      facts.substitution = { value: x0, previous: evalAt(pe, x0), line: evalAt(W, x0) };
+      // K03: no try-value fact when the line before has one value whatever the letter is (8y − 8y + 4, (2x + 2)/(x + 1)):
+      // that value is the problem's answer, so a hint built from it would give the answer away
+      var c2 = evalAt(pe, 2), c3 = evalAt(pe, 3), c5 = evalAt(pe, 5);
+      var constLine = isFinite(c2) && isFinite(c3) && isFinite(c5) && near(c2, c3, 1e-9) && near(c2, c5, 1e-9);
+      if (!constLine) facts.substitution = { value: x0, previous: evalAt(pe, x0), line: evalAt(W, x0) };
       return { tags: tags, facts: facts };
     }
     var ref = P.set, wset = W && W.kind === 'statement' ? describeSet(W, v) : null;
@@ -4948,6 +4952,33 @@
     return null;
   }
 
+  // K03: the one value of an expression problem whose value does not depend on its letter, or null. Read only: P is
+  // never written (P.numeric decides verdicts). The same finite value at 2, 3 and 5 counts as one value.
+  function constantValue(P) {
+    if (!P || !P.expr || !P.expr.vars || !P.expr.vars.length) return null;
+    var a = evalAt(P.expr, 2), b = evalAt(P.expr, 3), c = evalAt(P.expr, 5);
+    if (!isFinite(a) || !isFinite(b) || !isFinite(c) || !near(a, b, 1e-9) || !near(a, c, 1e-9)) return null;
+    return Math.abs(a) < 1e-12 ? 0 : a;
+  }
+  // Level (a), every caller: the value right after a verb ("comes out to 2", "is 2", "da 2"). Level (b), AI text only:
+  // the value anywhere, the problem's own numbers too, except a line number ("line 2") and a digit joined to a letter,
+  // a power or a bracket ("4x⁴", "x^2", "(2", "2)").
+  var CONST_VERB = '\\b(?:comes? out to|is|equals?|gives?|da|sale|es|vale|queda)\\s+';
+  function constantLeak(t, value, anyText) {
+    var forms = numberForms(value), texts = answerSpellings(t, true, false), tail = '(?![0-9]|[./][0-9])', i, k;
+    for (k = 0; k < forms.length; k++) {
+      var e = escRe(forms[k]), verb = new RegExp(CONST_VERB + e + tail);
+      for (i = 0; i < texts.length; i++) if (verb.test(texts[i])) return forms[k];
+      if (!anyText) continue;
+      var alone = new RegExp('(?:^|[^0-9./a-z^(])' + e + '(?![0-9]|[./][0-9]|[a-z(^)²³⁴⁵⁶⁷⁸⁹])');
+      for (i = 0; i < texts.length; i++) {
+        var u = texts[i].replace(/\b(?:lines?|l[ií]neas?)\s+\d+/g, ' ');
+        if (alone.test(u)) return forms[k];
+      }
+    }
+    return null;
+  }
+
   // opts.model: the hidden equation of a word problem, which a hint must not give away either.
   function leakCheck(text, P, opts) {
     if (!text || !P || !P.ok) return null;
@@ -5020,6 +5051,12 @@
       // review fix 6-6: "11.0", "11,0", and a number word after a verb ("the answer is eleven", "da once")
       var nsf = numberSaid(t, ansForms, []);
       if (nsf) return { value: ans, form: nsf };
+    }
+    // K03: a Simplify problem whose value does not depend on its letter (8y − 8y + 4, (2x + 2)/(x + 1)) has one number
+    // for an answer. Every caller: that number right after a verb. AI text (opts.anyLetter): the number anywhere.
+    if (!P.numeric && P.kind === 'expr') {
+      var cv = constantValue(P);
+      if (cv != null) { var cfl = constantLeak(t, cv, !!(opts && opts.anyLetter)); if (cfl) return { value: cv, form: cfl }; }
     }
     var compact = t.replace(/\s+/g, ''), noStar = compact.replace(/\*/g, '');
     var fs = expressionAnswerForms(P);

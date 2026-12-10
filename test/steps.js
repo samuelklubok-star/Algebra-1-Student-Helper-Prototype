@@ -882,6 +882,37 @@ let shapeLeaks = 0;
   });
 }
 
+// K03 (Simplify review, proof track): a line whose every letter term has 0 in front is a line to decide ("classify",
+// desc zero-letter, the term's letter), never "undo multiplying or dividing" or the formula; hint 4's words built from
+// the frame stay at two sentences and pass the leak guard on every special-answer bank problem, English and Spanish.
+{
+  const zp = (prob, line) => ST.plan(S.analyzeProblem(prob), line, {});
+  [['Solve 4(x + 3) - x = 3x + 3', '0x = -9', 'x'], ['Solve 4(x + 3) - x = 3x + 3', '0x = 0', 'x'], ['Solve 4(x + 3) - x = 3x + 3', '0x > 5', 'x'],
+    ['Solve 4(x + 3) - x = 3x + 3', '0x >= -2', 'x'], ['Solve 4(x + 3) - x = 3x + 3', '0x^2 = 5', 'x'], ['Solve x^2 - 5x + 6 = 0', '0x^2 = 5', 'x'],
+    ['Solve x^2 - 5x + 6 = 0', '0x > 5', 'x'], ['Solve the system: x + y = 4, x + y = 10', '0y = 6', 'y'], ['Solve 4(x + 3) - x = 3x + 3', '0x + 5 = 9', 'x']].forEach(([prob, line, letter]) => {
+    const p = zp(prob, line);
+    ok(p && p.ok && p.move === 'classify' && p.desc === 'zero-letter' && p.letter === letter, `K03: ${line} on "${prob}" plans classify / zero-letter / ${letter}: ${p && p.move} ${p && p.desc} ${p && p.letter}`);
+  });
+  const two = zp('Solve 4(x + 3) - x = 3x + 3', '2x + 0x = 6');
+  ok(two && two.ok && two.move !== 'classify' && !two.desc, `K03: 2x + 0x = 6 is not a zero-letter line: ${two && two.move}`);
+  const fill = (tpl, prm) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => (prm[k] != null ? prm[k] : '{' + k + '}'));
+  const sentences = (s) => s.split(/(?<=[.?!])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/).filter(Boolean).length;
+  let zeroChecked = 0;
+  D.problems.filter((pr) => { const P = S.analyzeProblem(pr.text); return P.ok && P.kind === 'statement' && P.set && (P.set.none || P.set.all); }).forEach((pr) => {
+    const P = S.analyzeProblem(pr.text);
+    ['en', 'es'].forEach((lg) => {
+      const L = lg === 'es' ? T.es : T.en;
+      const desc = fill(L['move-desc-zero-letter'], { v: P.variable || 'x' });
+      const move = lg === 'es' ? 'Decide el tipo' : 'Decide the type';
+      const text = fill(L.guided, { from: lg === 'es' ? 'la línea 2' : 'line 2', move, desc });
+      zeroChecked++;
+      ok(sentences(text) <= 2, `K03: hint 4 with the zero-letter words is at most two sentences (${lg}): ${text}`);
+      ok(!S.leakCheck(text, P), `K03: hint 4 with the zero-letter words passes the leak guard on ${pr.id} (${lg}): ${text}`);
+    });
+  });
+  ok(zeroChecked >= 16, `K03: the zero-letter words checked on the special-answer bank problems (${zeroChecked})`);
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL steps: ' + f));
 console.log(`What's next?: ${plans} plans over ${D.problems.length} problems (${finished} finished), ${examples} examples finished by the engine, ${leakChecks} words through the leak guard in English and Spanish, moves: ${Object.keys(byMove).map((k) => k + ' ' + byMove[k]).join(', ')}; sameProblem: ${samePairs} hand pairs, ${sameBankCompared} bank pairs compared (${sameBank} the same problem), ${templateSummary}; 4.4: ${graphParts} of ${graphPlans} graph problems mark one part, ${shapeLeaks} shape hints through the leak guard; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

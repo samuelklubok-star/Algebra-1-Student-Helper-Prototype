@@ -1301,7 +1301,11 @@
         lookCheck(r, key, mid, opts);
         var named = lookNamed(state.look);
         // the same line as the coach box is about (spacing aside: a space added and a check again is not a new slip)
-        var same = state.hint && state.hint.key === key && state.hint.lineIndex === r.firstWrong && sameRaw(state.hint.raw, line.raw);
+        var exact = state.hint && state.hint.key === key && state.hint.lineIndex === r.firstWrong && sameRaw(state.hint.raw, line.raw);
+        // K05: the line was edited, but it is the same flagged line and the same slip as the page names it: the ladder
+        // keeps its place (the box follows the new text: kept Check)
+        var keep = !exact && sameSlip(state.hint, r, key, mid);
+        var same = exact || keep;
         // the coach box (the named slip, its picture card and the hint ladder) opens at tries.name tries (section 1c; 1
         // since the owner asked for the kind of slip to be clear right away), or when the student asks for a hint
         // (lookAskHint); with tries.name above 1 the first check only marks the line
@@ -1315,6 +1319,8 @@
             state.hintsWere = null;
             state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: state.look.mistake || mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null, restart: restart };
             pmAttach(r, key);
+          } else if (keep) {
+            keptCheck(r, key, line);
           } else if (state.hint.picture && !pmSameBefore(r, r.firstWrong, state.hint.picture)) {
             // the same flagged line, but the line before it changed: the card is drawn from the line before, so a new one
             pmClose();
@@ -1326,7 +1332,7 @@
           pmClose();
           if (hintsShown(key)) state.hintsWere = key;
           state.hint = null;
-        }
+        } else if (keep) keptCheck(r, key, line);
         state.pending = { key: key, line: r.firstWrong, mistake: mid, auto: !!opts.auto };
       } else {
         if (state.hint && state.hint.ctl) state.hint.ctl.abort();
@@ -1346,6 +1352,47 @@
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
     // the grid's "Write this line" (opts.fromGrid) checks like Check, but the page stays put: its button keeps the focus
     if (!opts.auto && !opts.byModel && !opts.fromGrid) { feedbackIntoView(r); nextWinFocus(r); }
+  }
+  // K05: the same slip as the coach box is about: the same problem, the same flagged line, and the same slip as the
+  // page names it (lookCheck already ran: a slip the engine can't name keeps the earlier name on the same line). Reads
+  // only the engine's ids, never the AI's pick (H.aiMistake).
+  function sameSlip(H, r, key, mid) {
+    if (!H || H.key !== key || H.lineIndex !== r.firstWrong) return false;
+    return ((state.look && state.look.mistake) || mid) === H.builtInMistake;
+  }
+  // K05: a Check of the same slip whose line text changed. The ladder keeps its place, and the box follows the new text:
+  // the hints shown so far are made again for the new line (built-in, each through its own guard; an AI hint 1 or 2 is
+  // replaced by the built-in one, an AI example stays), the picture is drawn again only when it no longer fits, every
+  // hint shown folds (nothing long is read again), and one short line says what happened (hint-kept). Nothing in the
+  // help record moves.
+  function keptCheck(r, key, line) {
+    var H = state.hint;
+    if (!H) return;
+    if (H.ctl) { H.ctl.abort(); H.ctl = null; }
+    H.raw = line.raw; H.restart = false; H.aiMistake = null; H.loading = false;
+    H.builtInMistake = (state.look && state.look.mistake) || H.builtInMistake;
+    if (H.items.length) { rebuildHints(H, true); H.kept = true; H.foldAll = true; H.earlierOpen = false; }
+    // the V3 card: made again from this check; replaced when it differs or no longer fits (the level and items stay)
+    if (H.picture) {
+      var card = null;
+      try { card = E.forMistake(r, { count: Math.max(0, pmRecords(key).length - 1) }); } catch (e) { card = null; }
+      var sig = function (c) { return c ? [pmSrc(c), c.caption && c.caption.key, c.groupId, JSON.stringify(c.marks || null), JSON.stringify(c.like || null)].join('#') : ''; };
+      if (!card || sig(card) !== sig(H.picture)) { pmClose(); H.picture = null; H.demo = false; H.record = null; pmAttach(r, key); }
+    } else if (H.visual && H.visual.model === 'contrast') {
+      // the "one pan only" frame is the flagged line as written: drawn again from the new line, or dropped
+      var sc = ctScene(H.visual.line, H.visual.mode, line.raw, H.visual.also, r.problem, PC && PC.width);
+      if (sc) { H.visual.after = line.raw; H.visual.scene = sc; } else H.visual = null;
+    }
+  }
+  // The built-in hints shown so far, made again from state.result (a kept Check, K05; a language switch). A worked
+  // example keeps its own example (EX_KEEP). With aiToo, an AI hint 1 or 2 is replaced by the built-in one (it may quote
+  // text that is gone); an AI example stays (other numbers, already checked by verifyExample for this problem).
+  function rebuildHints(H, aiToo) {
+    H.items = H.items.map(function (it) {
+      if (it.source !== 'built-in' && !(aiToo && it.level <= 2)) return it;
+      EX_KEEP = it.example && it.example.rich ? it.example.rich.problem : null;
+      try { return builtInHint(it.level); } finally { EX_KEEP = null; }
+    });
   }
   // did this problem's coach box show a hint before this check (the box open now, or one a check closed)?
   function hintsShown(key) {
@@ -1421,7 +1468,7 @@
     if (!r || !r.ok || r.firstWrong < 0 || state.stale || ssHides('hint')) return;
     var key = problemKey(), line = r.lines[r.firstWrong], mid = D.pickMistake(r);
     if (!state.hint) {
-      state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null };
+      state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: (state.look && state.look.mistake) || mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null };
       pmAttach(r, key);
     }
     requestHint(1, { asked: true });
@@ -2141,8 +2188,8 @@
       var nudge2 = catchNudge(r, m.id) || shapeHint(r, m.id, 'n') || fillMistake(mistakeText(m.id, 'nudge'), r);
       // A number-only problem (or an Evaluate with its x given) has no letter to try: the value it "comes out to" is the
       // answer. So the try-a-value sentence is only for a problem with a letter, and only when the leak guard passes it.
-      if (r.problem.kind === 'expr' && !r.problem.numeric && f && isFinite(f.previous) && isFinite(f.line)) {
-        var tv = t('try-value', { x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) });
+      if (r.problem.kind === 'expr' && !r.problem.numeric && r.problem.variable && f && isFinite(f.previous) && isFinite(f.line)) {
+        var tv = t('try-value', { v: r.problem.variable, x: f.value, p: lineLabel(line.prevIndex), a: S.fmtNum(f.previous), n: lineLabel(r.firstWrong), b: S.fmtNum(f.line) });
         if (!S.leakCheck(tv, r.problem, leakOpts())) return { level: 2, kind: 'nudge', source: 'built-in', text: tv + ' ' + nudge2 };
       }
       return { level: 2, kind: 'nudge', source: 'built-in', text: nudge2 };
@@ -2154,7 +2201,7 @@
       try { pl4 = NX ? NX.plan(r.problem, fromRaw, { word: !!wordProblem() }) : null; } catch (e4) { pl4 = null; }
       var mv4 = pl4 && pl4.ok ? moveById(pl4.move) : null;
       var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
-      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: pl4.desc ? t('move-desc-' + pl4.desc) : lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
+      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: pl4.desc ? t('move-desc-' + pl4.desc, { v: pl4.letter || r.problem.variable }) : lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
       return { level: 4, kind: 'guided', source: 'built-in', text: t('guided-none', { from: from4 }), note: note4 };
     }
     // 5: the full worked solution of a bank problem (built-in only), only after every other level; the engine checks
@@ -2357,7 +2404,7 @@
     H.loading = true; H.error = ''; H.loadingLevel = level; H.landNext = fromBox;
     // help that replaces, not piles up (feel review 4.3): the coach's hints move on, so "What's next?" and the example
     // panel close, and the hints already shown fold (closed) under "Earlier help"
-    H.foldAll = false; H.earlierOpen = false;
+    H.foldAll = false; H.earlierOpen = false; H.kept = false;
     state.next = null; state.example = null;
     if (opts && opts.asked) hoHintAsked();   // the hand-off card's rapid-hints count (Part 2, item 1)
     var modelLine = wordProblem() && state.result && state.result.lines[state.result.firstWrong] && state.result.lines[state.result.firstWrong].model;
@@ -2844,7 +2891,11 @@
     }
     if (H.error) coach.appendChild(h('p', { class: 'field-note', text: H.error }));
     // a new slip after hints were shown (4.12): one line says why the ladder starts again, until a hint is asked for
-    if (H.restart && !H.loading && H.level === 0) coach.appendChild(h('p', { class: 'field-note hint-restart', 'data-fk': 'hint-restart', text: t('hint-restart') }));
+    if (H.restart && !H.loading && H.level === 0) coach.appendChild(h('p', { class: 'field-note hint-restart', 'data-fk': 'hint-restart', text: t('hint-restart', { n: H.lineIndex + 1 }) }));
+    // K05: the same slip checked again after an edit: the ladder kept its place (its second sentence only when a next
+    // hint button is there; placed over the buttons once they are made)
+    var keptNote = H.kept && !H.loading && H.items.length ? h('p', { class: 'field-note hint-kept', 'data-fk': 'hint-kept' }) : null;
+    if (keptNote) coach.appendChild(keptNote);
     // a stuck skill (item 4a), no hint yet: the teacher can go over it (the same line as the tree's stuck box)
     if (!H.loading && H.level === 0 && attemptStuck()) coach.appendChild(h('p', { class: 'field-note stuck-teacher', 'data-fk': 'stuck-teacher', text: t('stuck-teacher') }));
     var actions = h('div', { class: 'coach-actions' });
@@ -2863,6 +2914,10 @@
     for (var i = 1; i <= 5; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
+    if (keptNote) {
+      var more = !!actions.querySelector('[data-fk="still-stuck"], [data-fk="show-example"], [data-fk="guide-step"], [data-fk="show-solution"], [data-fk="pm-hint"]');
+      keptNote.textContent = t('hint-kept', { n: H.lineIndex + 1 }) + (more ? ' ' + t('hint-kept-next') : '');
+    }
   }
   // A hint request on the same flagged line (the ladder: "I'd like a hint", "I'm still stuck", the example) changes
   // only the coach box's tail: the verdict and the picture card stay the same nodes, so a screen reader hears the new
@@ -11171,11 +11226,7 @@
     // Built-in hints are rebuilt in the new language; AI hints stay as written and the next one uses the new language.
     if (state.hint && state.result && state.result.firstWrong >= 0) {
       // a worked example keeps its own example in the other language (it is not "already seen" for itself)
-      state.hint.items = state.hint.items.map(function (it) {
-        if (it.source !== 'built-in') return it;
-        EX_KEEP = it.example && it.example.rich ? it.example.rich.problem : null;
-        try { return builtInHint(it.level); } finally { EX_KEEP = null; }
-      });
+      rebuildHints(state.hint, false);
     }
     renderAll();
     renderTree();

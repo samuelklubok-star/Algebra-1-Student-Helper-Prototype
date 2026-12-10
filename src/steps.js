@@ -36,6 +36,19 @@
   // ------------------------------------------------------------- the plan
   function span(a, b) { return { start: a, end: b }; }
   function whole(norm) { return span(0, norm.length); }
+  // K03: a line whose every letter term has 0 in front (0x = −9, 0x + 5 = 9, 0x^2 = 5, 0y = 6), at least one of them:
+  // no "undo multiplying or dividing" (that leads into dividing by 0); the line is one to decide. Returns that term.
+  function zeroLetter(T) {
+    var found = null, all = true;
+    (T.sides || []).forEach(function (sd) {
+      sd.terms.forEach(function (u) { if (!u.variable) return; if (u.coef.n === 0) { if (!found) found = u; } else all = false; });
+    });
+    return found && all ? found : null;
+  }
+  function zeroLetterPlan(T) {
+    var z = zeroLetter(T);
+    return z ? { move: 'classify', desc: 'zero-letter', letter: String(z.variable).replace(/[^a-z]/g, '').charAt(0) || null, focus: span(z.start, z.end) } : null;
+  }
   function statementPlan(P, norm, T) {
     var sides = T.sides, i, s, t;
     var ineq = T.kind === 'inequality';
@@ -62,6 +75,9 @@
     var nOn = sides.map(function (sd) { return sd.terms.filter(function (u) { return !u.variable; }); });
     // 4. no letter left (6 = 5, 3 = 3): decide what it says
     if (!xOn[0].length && !xOn[1].length) return { move: 'classify', focus: whole(norm) };
+    // 4b. every letter term has 0 in front (0x = −9): decide what it says, never divide by 0 (K03)
+    var zp = zeroLetterPlan(T);
+    if (zp) return zp;
     // 5. the letter on both sides: undo adding or subtracting the smaller letter term
     if (xOn[0].length && xOn[1].length) {
       var a = xOn[0][0], b = xOn[1][0], move = Math.abs(a.coef.n / a.coef.d) <= Math.abs(b.coef.n / b.coef.d) ? a : b;
@@ -132,6 +148,8 @@
     if (/\)\s*\(.*\)\s*=\s*0\s*$/.test(norm) || /^\s*0\s*=\s*\(.*\)\s*\(/.test(norm) || /^[a-z]\s*\(.*\)\s*=\s*0$/.test(norm)) return { move: 'zero-product', focus: whole(norm) };
     if (/^\(.*\)\s*\^\s*2\s*=\s*-?\d+(\.\d+)?$/.test(norm)) return { move: 'square-root', focus: span(0, norm.indexOf('=')) };
     if (T && T.ok && T.sides.length === 2) {
+      var zq = zeroLetterPlan(T);   // K03: 0x^2 = 5 or 0x > 5 is a line to decide, never "undo multiplying" or the formula
+      if (zq) return zq;
       var st = statementPlan(P, norm, T);
       if (st && st.move === 'distribute') return st;
       var L = T.sides[0].terms, R = T.sides[1].terms;
@@ -297,7 +315,7 @@
       if (letters.length === 1 && /=/.test(norm)) {
         try {
           var T1 = S.terms(norm), st1 = T1 && T1.ok && T1.sides.length === 2 ? statementPlan(P, norm, T1) : null;
-          if (st1) return { ok: true, move: st1.move, focus: st1.focus, flip: !!st1.flip, text: norm, kind: 'system' };
+          if (st1) { var so1 = { ok: true, move: st1.move, focus: st1.focus, flip: !!st1.flip, text: norm, kind: 'system' }; if (st1.desc) { so1.desc = st1.desc; so1.letter = st1.letter; } return so1; }
         } catch (e8) { /* fall through */ }
       }
       // else keep working the equation on this line
@@ -355,6 +373,7 @@
     }
     var res = { ok: true, move: out.move, focus: out.focus, flip: !!out.flip, text: norm, kind: P.kind === 'expr' || P.kind === 'words' ? (P.verb === 'factor' ? 'factor' : 'expr') : 'statement' };
     if (out.desc) res.desc = out.desc;
+    if (out.letter) res.letter = out.letter;
     return res;
   }
 

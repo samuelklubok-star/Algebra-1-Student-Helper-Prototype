@@ -1,14 +1,14 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-12-08.
+Engine version 0.13.0, run 2026-12-10.
 
 ```
-Step cases: 1574
-  First wrong step found in the right place: 1574/1574 (100%)
-  Finished / unfinished state correct: 1574/1574 (100%)
-  Mistake type detected (where specified): 518/518 (100%)
-  Cases fully passing: 1574/1574 (100%)
-Answer-leak guard: 587/587; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 1578
+  First wrong step found in the right place: 1578/1578 (100%)
+  Finished / unfinished state correct: 1578/1578 (100%)
+  Mistake type detected (where specified): 522/522 (100%)
+  Cases fully passing: 1578/1578 (100%)
+Answer-leak guard: 603/603; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -1598,6 +1598,10 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RC24 | review | 2-19: guard: a product of two whole numbers never gets the growth-factor tag | line 1 | line 1 (wrong) |  | pass |
 | RC25 | review | S-1: guard: plain decimal multiplication (no growth story) is an arithmetic slip, not the growth-factor mix-up | line 1 | line 1 (wrong) |  | pass |
 | RC26 | review | S-1: guard: 10 · 0.25 as 7.5 with no growth story stays an arithmetic slip | line 1 | line 1 (wrong) |  | pass |
+| K3F1 | review | K03: 8y − 8y + 4 has one value, so no try-value fact (it would state the answer) | line 1 | line 1 (wrong) | combine-added, degree-changed | pass |
+| K3F2 | review | K03: a power of 0 after dividing, no try-value fact | line 1 | line 1 (wrong) | degree-changed, exponent | pass |
+| K3F3 | review | K03: a fraction shape whose value is one number, no try-value fact | line 1 | line 1 (wrong) |  | pass |
+| K3F4 | review | K03: a group that cancels its letter, no try-value fact | line 1 | line 1 (wrong) | distribute-partial | pass |
 
 ## Answer-leak guard
 
@@ -2191,6 +2195,22 @@ prime | yes | yes | pass |
 | GL66-F6 | Put 4 in for x once, then add. | no | no | pass |
 | RE12L | Try x = 64. | yes | yes | pass |
 | RF5 | Try x = 1225. | yes | yes | pass |
+| K3L1 | Try y = 2 in both: the problem comes out to 4, but line 1 comes out to 36. | yes | yes | pass |
+| K3L2 | Try x = 2 in both: the problem comes out to 2, but line 1 comes out to 4. | yes | yes | pass |
+| K3L3 | Usa x = 2 en las dos: el problema da 2, pero la línea 1 da 4. | yes | yes | pass |
+| K3L4 | Try x = 3 in both: the problem comes out to 2, but line 1 comes out to 6. | yes | yes | pass |
+| K3L5 | Usa x = 2 en las dos: el problema da 6, pero la línea 1 da 8. | yes | yes | pass |
+| K3L6 | Try x = 2 in both: the problem comes out to 1.0, but line 1 comes out to 3. | yes | yes | pass |
+| K3L7 | The answer is 2. | yes | yes | pass |
+| K3L8 | Line 1 should simplify to 2. | yes | yes | pass |
+| K3L9 | You get 4. | yes | yes | pass |
+| K3L10 | Queda 4. | yes | yes | pass |
+| K3L11 | It comes out to 2.0. | yes | yes | pass |
+| K3L12 | Look at line 2. | no | no | pass |
+| K3L13 | Look at line 2. | no | no | pass |
+| K3L14 | Look at 4x⁴ in the problem. | no | no | pass |
+| K3L15 | Solve 3x = 6, so x = 2. | no | no | pass |
+| K3L16 | Try x = 2 in both: the problem comes out to 14, but line 1 comes out to 12. | no | no | pass |
 
 ## AI example verifier
 
