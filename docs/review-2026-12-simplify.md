@@ -1,14 +1,16 @@
 # Review: a simpler app a teacher can assign (December 2026)
 
 This is the "Simplify" review. It asks one question: what is the smallest version of the Algebra Step Checker that a
-teacher can assign, that a student can use alone, and that both trust? It changed no app code. The AI coach (an
+teacher can assign, that a student can use alone, and that both trust? It changed no app code on main. The AI coach (an
 optional helper that writes hints with Claude) was off in every run, so every hint quoted here is a built-in hint.
 Every student and reviewer in it is an AI agent playing a written persona, not a real person (part 8). Nobody has run
-version 1 on students: a number marked "predicted" is a prediction, and "inferred" marks a claim no run showed.
+version 1 on real students. A prototype of it was built on its own unpushed branch and run with the same simulated
+students (part 10). A number marked "predicted" is a prediction, "measured" comes from that prototype, and "inferred"
+marks a claim no run showed.
 
 Contents:
 1. [The plan on one page](#1-the-plan-on-one-page)
-2. [The 11 criteria: now and predicted](#2-the-11-criteria-now-and-predicted)
+2. [The 11 criteria: now, predicted and measured](#2-the-11-criteria-now-predicted-and-measured)
 3. [Classroom-ready version 1](#3-classroom-ready-version-1)
 4. [The change list, in build order](#4-the-change-list-in-build-order)
 5. [What was defended and kept](#5-what-was-defended-and-kept)
@@ -16,6 +18,7 @@ Contents:
 7. [Method](#7-method)
 8. [The limits of simulated students](#8-the-limits-of-simulated-students)
 9. [Screenshots](#9-screenshots)
+10. [Proof: version 1 built and measured](#10-proof-version-1-built-and-measured)
 
 ---
 
@@ -24,13 +27,20 @@ Contents:
 **What people said.** People who tried the app found it too complicated and overwhelming, and not ready to use as a
 tool in a class. The last two reviews mostly added features. This one asks what can go.
 
-**Where things stand.** Version 1 is a plan, not an app yet: this review changed no app code. Today's app is a
-prototype. Its README calls the claude.ai link "good for demos and teacher feedback; not for real students", and says a
-class server needs a school's review and a signed data-privacy agreement first (`README.md`, "Publish and share" and
-"Limits of this prototype"). So tomorrow a teacher can try today's app with made-up work, or show it on a projector,
-but should not assign it yet. From the owner's go to a first real class is about 2 to 5 weeks if the pull requests are
-merged in stacks (inferred, part 4 and O22). Review, hosting and finding a class drive that time more than writing
-code.
+**Where things stand.** On main, version 1 is a plan, not an app yet: this review changed no app code there (the
+prototype below is on its own branch). Today's app is a prototype. Its README calls the claude.ai link "good for demos
+and teacher feedback; not for real students", and says a class server needs a school's review and a signed
+data-privacy agreement first (`README.md`, "Publish and share" and "Limits of this prototype"). So tomorrow a teacher
+can try today's app with made-up work, or show it on a projector, but should not assign it yet. From the owner's go to
+a first real class is about 2 to 5 weeks if the pull requests are merged in stacks (inferred, part 4 and O22). Review,
+hosting and finding a class drive that time more than writing code.
+
+**Measured on a prototype.** A working version 1 was built on an unpushed branch and run against today's app with the
+same 25 simulated students, with today's app run twice to show the noise (part 10). Beyond that noise, version 1 made
+the first Check sooner (visit-1 median 52 s against 82 and 109 s), slips named by their own name rose from 50% to 75%,
+and 19 of 25 would come back (14 and 13); its first screen has 5 controls and 47 words, not 8 and 141. Endings did not
+move. Fix first: a picture rung shows the answer on 44 problems (today's app too), and one regression ends the help
+with no worked example when "What's next?" cannot plan the line (one student solved nothing in two visits).
 
 **What we found.**
 
@@ -58,6 +68,8 @@ code.
     summary a student shows the teacher at the end) and in the class totals (the counts a class server keeps). Every
     one of the 25 students met this.
   - On 4 problems the second hint states the answer. That breaks the rule that hints never give the answer away.
+    (A later sweep counts 13, with 9 quadratics whose hint names x = 0, and finds a picture that draws the answer on
+    44: part 10.)
 - **The teacher cannot assign anything.** No link opens a chosen problem or skill. Every new student starts on the same
   integers lesson. The card over-claims (one slip, fixed alone, became "a prerequisite gap"), and nothing carries to
   the next day.
@@ -107,7 +119,8 @@ own." with no slip and no help, or "You fixed the slip in line 2." after a slip 
 there is no line about help. Nothing is saved: closing the tab ends the visit, so the student shows, prints or copies
 the card first.
 
-**What a teacher does.** Make a link for the class in about 1 to 2 minutes once it is hosted (predicted): pick a
+**What a teacher does.** Make a link for the class in about 1 to 2 minutes once it is hosted (predicted; modeled on
+the prototype's test server at about 4.5 to 5, part 10): pick a
 skill, tick up to 8 of the app's problems, or type up to 8 problems from a worksheet. Say one thing: "Open this link."
 Students work alone. If the school runs a class server (a small program someone must host, with HTTPS and a signed
 data-privacy agreement), a dashboard updates itself and shows, for each problem, how many students are still working on
@@ -152,26 +165,31 @@ Part 6 lists the measures to run first.
 
 ---
 
-## 2. The 11 criteria: now and predicted
+## 2. The 11 criteria: now, predicted and measured
 
-Version 1 is not built, so no row is measured under it: every "version 1" entry below is a prediction. "Now" is
-measured on today's app, with simulated students and scripts (part 8 says what that can and cannot show).
+A working prototype of version 1 was built and measured (part 10): branch `proto/v1` at commit `db07bad`, in the
+owner's working copy, not pushed. So the tables now hold three kinds of numbers. "Now" is measured on today's app, with
+simulated students and scripts (part 8 says what that can and cannot show). "Predicted" is what this review wrote before
+the prototype existed, kept as written. "Measured" comes from the prototype, with the same scripts and the same 25
+simulated students, and each measure was checked by a second agent whose corrections win. Where a measured number
+disagrees with the prediction, its cell says so. What a prototype cannot show (a real class, real student work, whether
+claude.ai passes a link into the page) says "Not measured" and why.
 
 **At a glance.**
 
-| # | Criterion | Now (today's app) | Version 1 (predicted) |
-|---|---|---|---|
-| 1 | One clear job | Not met: 0 of 25 first Checks within 30 s | Met with a teacher's link on a laptop; 2 taps on a phone; partly met with no link |
-| 2 | It helps them learn | Partly: 69% of slips named, 80% fixed | Likely met (about 85% named, 85% fixed); to check on real work |
-| 3 | Few ideas | Not met: 43 ideas in 3 minutes | Met if the owner counts taught ideas (3); not met if every app word counts (about 22; O3) |
-| 4 | Calm screens | Not met: 8 controls and 141 words above line 1 | Met for the page's own words in English; in Spanish after 2 fixes; not met if a story's words count (O3) |
-| 5 | One way to get unstuck | Not met: 3 help buttons, up to 3 kinds of help at once | Met |
-| 6 | It keeps them going | Partly: all 25 reached a Check and solved one; 7 quits from confusion | Likely met |
-| 7 | Everyone can use it | Not met: 3 students blocked | 0 or 1 blocked, if the host compresses the page |
-| 8 | Ready for a teacher | Not met: no class setup on claude.ai; a terminal and 2,527 words of guides on the server | Met on a hosted class server; partly elsewhere |
-| 9 | Teacher and student together | Not met: no hand-off from teacher to student | Met on a class server; mostly elsewhere |
-| 10 | Trust | Not met: 10 families of wrong verdicts | Met for the known issues once O11 is built; real work may find more |
-| 11 | Simple in the code | Not met: 2 of 24 extras can be switched off | Met |
+| # | Criterion | Now (today's app) | Version 1 (predicted) | Version 1 (measured on the prototype) | Met? (measured) |
+|---|---|---|---|---|---|
+| 1 | One clear job | Not met: 0 of 25 first Checks within 30 s | Met with a teacher's link on a laptop; 2 taps on a phone; partly met with no link | 5 of 25 first Checks within 30 s, median 52 s; 1 tap at 1366, 2 on a phone or in a frame | Not met (far better than now) |
+| 2 | It helps them learn | Partly: 69% of slips named, 80% fixed | Likely met (about 85% named, 85% fixed); to check on real work | 85% named, 88% fixed as counted; 78% and 79% on today's slip mix | Met as counted; real work not measured |
+| 3 | Few ideas | Not met: 43 ideas in 3 minutes | Met if the owner counts taught ideas (3); not met if every app word counts (about 22; O3) | 24-27 ideas in 3 minutes; taught ideas 3 (the spec's reading) or 4-5 (the judge's); 25 app words | Partly |
+| 4 | Calm screens | Not met: 8 controls and 141 words above line 1 | Met for the page's own words in English; in Spanish after 2 fixes; not met if a story's words count (O3) | 5 controls; 43 own words in English, 48 in Spanish; over 60 when a story counts | Met (O3 reading A) |
+| 5 | One way to get unstuck | Not met: 3 help buttons, up to 3 kinds of help at once | Met | 1 help button on the page; on a phone, out of the window after a flagged Check on 8 of 26 problems | Partly |
+| 6 | It keeps them going | Partly: all 25 reached a Check and solved one; 7 quits from confusion | Likely met | 25 reached a Check, 24 solved one; 8 quits from confusion; 19 would come back | Not met |
+| 7 | Everyone can use it | Not met: 3 students blocked | 0 or 1 blocked, if the host compresses the page | 1 of the 3 still blocked (S06, by story text); the decimal comma unchanged | Not met |
+| 8 | Ready for a teacher | Not met: no class setup on claude.ai; a terminal and 2,527 words of guides on the server | Met on a hosted class server; partly elsewhere | On a test class server: 0 clicks in class, setup about 4.5-5 min (modeled); claude.ai not measured | Partly (met on a server) |
+| 9 | Teacher and student together | Not met: no hand-off from teacher to student | Met on a class server; mostly elsewhere | Link read in 10 of 11 cases; card 2nd after a solve; 0 of 23 misleading readings; frame and home gaps | Partly (met on a server) |
+| 10 | Trust | Not met: 10 families of wrong verdicts | Met for the known issues once O11 is built; real work may find more | Hint words leak on 0 problems, but a picture shows the answer on 44; a story family still flagged | Not met |
+| 11 | Simple in the code | Not met: 2 of 24 extras can be switched off | Met | 1 switch, 32 ids, two pages one line apart, 0 code deleted; gaps in the matrix test and the O18 rule | Partly |
 
 **Where the sources are.** The working files of this review are not in the repository. They stay in the owner's
 working copy, in `.simplify-work/` (left out of git), so a "Source" cell below names a file the owner can open and
@@ -184,23 +202,32 @@ marks a claim no run showed.
 
 **The full table.**
 
-| # | Criterion and target | Now (measured) | Source of "now" | Predicted under version 1 | Met? (predicted) |
-|---|---|---|---|---|---|
-| 1 | **One clear job.** First Check in 30 s or less and 1 tap; can say what the app is for after a minute | 0 of 25 first Checks within 30 s on visit 1 (1 of 50 visits in all). Median 77 s on visit 1, 121 s on visit 2. The fastest route to a Check of one's own work takes 3 taps and a scroll. The biggest button starts an off-topic lesson | Workflow A: panel report §1. Workflow B: judge C1 | With a link, or on the opening problem: 1 tap (2 on a phone), about 20-30 s; line 1, Check and the help button in the first window at 390 and 1366 px. A topic named with no link: 4 taps, about 40-60 s. "Can say what it is for" is not measured until a real class (measure 5) | Met with a link on a laptop (inferred); 2 taps on a phone; partly without a link |
-| 2 | **It helps them learn.** 80% or more of typed mistakes named right; 80% or more fixed after 2 hints or fewer, answer not shown | 103 of 150 named (69%); 120 of 150 fixed (80%). On the sheet only: 103 of 143 named (72%), 120 of 143 fixed (84%) | Workflow A: panel report §2 | Named about 85% (inferred, judge C2's estimate once dividing in the other order, exponent shapes and unreadable-line reasons are named, and the check-ups, which never name a slip, are off). Fixed about 85% (inferred). "Fixed" is still not "learned": the card names repeats for the teacher | Likely met; not yet checked on real work (measure 6) |
-| 3 | **Few ideas.** 3 or fewer new ideas on the first visit | 43 ideas in the first 3 minutes, 36 not needed for the core loop; 11 on the first screen; 25 before any tap on a phone | Workflow A: ideas census | 3 taught ideas (one step per line; Check with its marks and slip name; the hint), plus "Show your teacher", which the teacher introduces. About 22 app words (labels and names a student reads) on the first-visit walk, kept as a watch number | Met if the owner counts taught ideas (O3); not met if every app word counts |
-| 4 | **Calm screens.** First screen 5 or fewer controls in view; 60 or fewer words above the work lines, at 390 and 1366 px | First screen 8 controls at both widths, 141 words above line 1. 8 of 21 work screens at 60 words or fewer, all inside Today's session. After a solve: 128 words and 7 to 14 controls under the verdict | Workflow A: screen census. Workflow B: judge C4 | 5 controls with or without a link. The page's own words above line 1 as a sighted student sees them, measured on the proof-track prototype (a branch built from this plan, not main): 43 (no link) and 44 (set link) in English, 48 and 53 in Spanish (47, 48, 52 and 57 with the 4 words of the skip link, the census rule). Problem 1 of a story set before its first Check: at most 54 in English, at most 63 in Spanish (2 data-plot skills over until fixed). After a solve: 2 controls and about 31-43 words. The story's own words are printed apart and never capped | Met for the page's own words in English; Spanish once 2 screens are fixed; not met if the story counts (O3) |
-| 5 | **One way to get unstuck.** One help entry point; 2 or fewer kinds of help on screen | 3 help buttons after every slip; up to 3 kinds at once; 12 pieces of help on one flagged line (16 by judge C5's count); 17 help-button labels in the code | Workflow A: inventory (practice), screen census. Workflow B: judge C5 | 1 help button in every state; at most 1 piece that shows by itself (a picture of the student's own numbers; the balance only when nothing else draws); at most 2 kinds at once; 3 labels | Met (inferred) |
-| 6 | **It keeps them going.** 80% reach a Check, 60% solve one, no quit from confusion alone, they would come back | 25 of 25 reached a Check and solved one. 7 quits from confusion by 6 students. Would come back: 15 yes (if assigned), 4 maybe, 6 only if made to | Workflow A: panel report §1, §3 | Each of the 12 quit-type endings (the 7 from confusion, 4 from patience, 1 from boredom) has a direct fix. Confusion quits 0-1; about 21 of 25 "yes" (inferred, not re-run). S09 still "only if made to"; S20 (points) loses XP on the student link | Likely met (inferred) |
-| 7 | **Everyone can use it.** No student blocked | 3 blocked (S06 reading level, S18 words in lines, S19 messy notation), 2 nearly or partly (S24 slow Chromebook, S08 Haitian Creole), 4 slowed. Plus R04's decimal comma flagged, RP10's slow first load (a 16 s blank screen in the helper, which hands over the file at once; on a host that streams the page, the frame shows at 1.0-2.1 s, K11), R10's IEP plans unmet | Workflow A: panel report §4. Workflow B: judge C7 | S18 unblocked and S19's day-1 block gone (real reasons for unreadable lines, K04); S19's day-2 quit is fixed by K03, K05 and K07. S06 unblocked (12-word hints, story fixes). R04 unblocked once the decimal comma is decided (O11). S24 and RP10 see "Loading…" while the page loads; on a host that does not compress, the first load still takes about 17 s on a slow phone profile before Check works (about 6-8 s where it compresses). S08 partly (no Creole; the student's own text is marked so a browser translator leaves it alone). The rewritten Spanish waits for a Spanish-speaking teacher's read | 0-1 blocked, 1 partly; met only if the host compresses the page |
-| 8 | **Ready for a teacher.** Set up in 10 minutes or less from one page; no teacher clicks in class; one result view | On the artifact no class setup is possible. On the server: 2,527 words of guides (about 12.6 min) plus a terminal; the link it shows opens only on the teacher's own computer. 6 board instructions, 10 clicks during class, 4 result views | Workflow B: judge C8 (R06, R07 walkthroughs) | "Make a link for my class" in about 1-2 min once hosted (inferred); 1 board line; 0 clicks in class. End: 1 view on the server ("Today"); elsewhere the teacher looks at each student's card on that student's device. Whether claude.ai passes a link into the app is unknown (measure 1) | Met on the server once hosted (inferred); partly elsewhere |
-| 9 | **Teacher and student together.** One clear hand-off each way, and a next-day follow-up | No teacher-to-student hand-off. 13 of 23 "Needs you most" readings were misleading and 2 more used a shaming word. Next day: 7 of 8 returning save codes showed "0 done skills" | Workflow B: judge C9. Workflow A: panel report §1 | In: the link or the pick path in words. Out: the card open on the end screen, with Print, Copy and a top line in the student's language; live counts on the server. Next day: "Redo next time", "Next time: start at problem n", "Last practice day" and a warm-up link. Misleading readings about 0-1 of 23 (inferred) | Met on the server (inferred); mostly elsewhere |
-| 10 | **Trust.** Zero wrong verdicts; nothing confusing or embarrassing | 10 families of wrong verdicts in the bank. 10 of 25 students saw a correct line called a slip. Rule 2 (hints never give the answer) broken on 4 problems. 9 of 25 embarrassed, 7 of them by the card | Workflow B: judge C10, trust census | No known wrong-verdict family on the student page once the decimal comma (O11) is built; until then a comma decimal stays flagged on one problem and unreadable on 26. Rule 2 holds on all 1,351 problems. The card's over-claims, "Locked" and "0 done skills" are off the student page. A trust test guards it on every commit. Unknown families from real students remain | Met for the known issues once O11 is built; not yet checked on real work |
-| 11 | **Simple in the code.** Every extra behind one switch; a core mode without deleting code | 14 of 571 config keys take a feature off the screen; 2 of 24 extras can be switched off (1 more in part); no master switch; 7 of 14 off states untested | Workflow A: code audit. Workflow B: judge C11 | One `core` switch; 33 feature ids; every feature reads one helper; two pages built from one commit; a switch matrix test; a project rule (O18). 0 code deleted to get core; cuts come last and depend on O10a and O10b | Met |
+| # | Criterion and target | Now (measured) | Source of "now" | Predicted under version 1 | Met? (predicted) | Measured on the prototype |
+|---|---|---|---|---|---|---|
+| 1 | **One clear job.** First Check in 30 s or less and 1 tap; can say what the app is for after a minute | 0 of 25 first Checks within 30 s on visit 1 (1 of 50 visits in all). Median 77 s on visit 1, 121 s on visit 2. The fastest route to a Check of one's own work takes 3 taps and a scroll. The biggest button starts an off-topic lesson | Workflow A: panel report §1. Workflow B: judge C1 | With a link, or on the opening problem: 1 tap (2 on a phone), about 20-30 s; line 1, Check and the help button in the first window at 390 and 1366 px. A topic named with no link: 4 taps, about 40-60 s. "Can say what it is for" is not measured until a real class (measure 5) | Met with a link on a laptop (inferred); 2 taps on a phone; partly without a link | Visit 1: 5 of 25 first Checks within 30 s (today 0 and 0 in two runs), 15 within 60 s (7 and 8), median 52 s (82 and 109 s); the 4 students with no link were faster too. Line 1, Check and the help button in the first window at 390 x 844 and 1366 x 768. 1 tap at 1366 and 2 at 390; inside a frame line 1 gets no focus, so 2 taps at 1366 too. In a 390 x 664 window the help button falls below on Spanish links and story sets. "Can say what it is for": not measured on real students (the 12 reviewers said yes or partly). Disagrees: the predicted 20-30 s held for 5 of 25. Panel comparison §2; M1, verified |
+| 2 | **It helps them learn.** 80% or more of typed mistakes named right; 80% or more fixed after 2 hints or fewer, answer not shown | 103 of 150 named (69%); 120 of 150 fixed (80%). On the sheet only: 103 of 143 named (72%), 120 of 143 fixed (84%) | Workflow A: panel report §2 | Named about 85% (inferred, judge C2's estimate once dividing in the other order, exponent shapes and unreadable-line reasons are named, and the check-ups, which never name a slip, are off). Fixed about 85% (inferred). "Fixed" is still not "learned": the card names repeats for the teacher | Likely met; not yet checked on real work (measure 6) | 85.0% named (74.7% by the slip's own name; today 50%) and 88.4% fixed, as counted. On today's slip mix, paired by student: 78.3% named and 79.0% fixed, within noise of today; only "named by its own name" (67.1% against 49.7%) is beyond noise. Engine: judge C2's slip families 63.7% → 82.1%. Real work: not measured (measure 6). Agrees as counted; most of the gain is the slip mix the links chose. Panel comparison §0.2 and §2; M3, verified |
+| 3 | **Few ideas.** 3 or fewer new ideas on the first visit | 43 ideas in the first 3 minutes, 36 not needed for the core loop; 11 on the first screen; 25 before any tap on a phone | Workflow A: ideas census | 3 taught ideas (one step per line; Check with its marks and slip name; the hint), plus "Show your teacher", which the teacher introduces. About 22 app words (labels and names a student reads) on the first-visit walk, kept as a watch number | Met if the owner counts taught ideas (O3); not met if every app word counts | Ideas met in 3 minutes: 24-27 (today 41-44 with the same coder); 8 on the first screen (11); 11 before any tap on a phone (25). Taught ideas: 3 on the spec's reading, 4-5 on judge C3's, which also counts the "Earlier help (n)" fold and the Move / Why tags. App words 25. Disagrees: about 22 app words were predicted, and "3" holds only if the fold counts as part of the hint (O3). M2, verified |
+| 4 | **Calm screens.** First screen 5 or fewer controls in view; 60 or fewer words above the work lines, at 390 and 1366 px | First screen 8 controls at both widths, 141 words above line 1. 8 of 21 work screens at 60 words or fewer, all inside Today's session. After a solve: 128 words and 7 to 14 controls under the verdict | Workflow A: screen census. Workflow B: judge C4 | 5 controls with or without a link. The page's own words above line 1 as a sighted student sees them, measured on the proof-track prototype (a branch built from this plan, not main): 43 (no link) and 44 (set link) in English, 48 and 53 in Spanish (47, 48, 52 and 57 with the 4 words of the skip link, the census rule). Problem 1 of a story set before its first Check: at most 54 in English, at most 63 in Spanish (2 data-plot skills over until fixed). After a solve: 2 controls and about 31-43 words. The story's own words are printed apart and never capped | Met for the page's own words in English; Spanish once 2 screens are fixed; not met if the story counts (O3) | First screen 5 controls (today 8), every way in, English and Spanish, both widths. The page's own words above line 1: 43 English / 48 Spanish with no link, 40-41 / 47-48 with a link (44-47 / 51-52 with the 4-word skip link; today 141 / 152). Problem 1 of a story set: 44 / 53 own words; with the story 68-78, over 60 on 12 of 12 stories sampled. After a solve: 2 controls and 26-52 words (today 8-13 controls, 113-155 words). Agrees, Spanish included; the after-solve words run past the predicted 31-43 on 3 of 8 problems (51, 52 and 44 words). M1, verified |
+| 5 | **One way to get unstuck.** One help entry point; 2 or fewer kinds of help on screen | 3 help buttons after every slip; up to 3 kinds at once; 12 pieces of help on one flagged line (16 by judge C5's count); 17 help-button labels in the code | Workflow A: inventory (practice), screen census. Workflow B: judge C5 | 1 help button in every state; at most 1 piece that shows by itself (a picture of the student's own numbers; the balance only when nothing else draws); at most 2 kinds at once; 3 labels | Met (inferred) | 1 help button on the page in each of 308 states (26 problems, 2 widths); at most 2 kinds of help at once; 1 counter; nothing starts by itself but the picture; 5 help labels reachable (18 in the code: today's published 17 was a miscount). In the window it is less: after a flagged Check on a phone, no help button in view on 8 of 26 problems (today 26 of 26 show one), and after hints 1 and 2 on a slip with a picture the button is above the window on 15 of 15. Disagrees: one button, but not always in view. M1, verified |
+| 6 | **It keeps them going.** 80% reach a Check, 60% solve one, no quit from confusion alone, they would come back | 25 of 25 reached a Check and solved one. 7 quits from confusion by 6 students. Would come back: 15 yes (if assigned), 4 maybe, 6 only if made to | Workflow A: panel report §1, §3 | Each of the 12 quit-type endings (the 7 from confusion, 4 from patience, 1 from boredom) has a direct fix. Confusion quits 0-1; about 21 of 25 "yes" (inferred, not re-run). S09 still "only if made to"; S20 (points) loses XP on the student link | Likely met (inferred) | 25 of 25 reached a Check; 24 of 25 solved one on each visit (S05 solved none). Solve rate 94.3% (today 95.3% and 93.5%). Quits from confusion: 8 visits by 6 students (today 7 and 12: within noise). Patience quits 9 (6 and 7: worse). Would come back: 19 of 25 (14 and 13: better). S20 would come back only if made to. Disagrees: 0-1 confusion quits and about 21 "yes" were predicted. Panel comparison §2 and §3.4; funnel.md |
+| 7 | **Everyone can use it.** No student blocked | 3 blocked (S06 reading level, S18 words in lines, S19 messy notation), 2 nearly or partly (S24 slow Chromebook, S08 Haitian Creole), 4 slowed. Plus R04's decimal comma flagged, RP10's slow first load (a 16 s blank screen in the helper, which hands over the file at once; on a host that streams the page, the frame shows at 1.0-2.1 s, K11), R10's IEP plans unmet | Workflow A: panel report §4. Workflow B: judge C7 | S18 unblocked and S19's day-1 block gone (real reasons for unreadable lines, K04); S19's day-2 quit is fixed by K03, K05 and K07. S06 unblocked (12-word hints, story fixes). R04 unblocked once the decimal comma is decided (O11). S24 and RP10 see "Loading…" while the page loads; on a host that does not compress, the first load still takes about 17 s on a slow phone profile before Check works (about 6-8 s where it compresses). S08 partly (no Creole; the student's own text is marked so a browser translator leaves it alone). The rewritten Spanish waits for a Spanish-speaking teacher's read | 0-1 blocked, 1 partly; met only if the host compresses the page | Blocked 3 → 1: S06 still quit on a story sentence over 12 words (237 of 542 stories have one, on both apps). S18 and S19 unblocked (10 of 10 of S19's notation lines get a message that names the issue). S24 still nearly (22.5-23.3 s on the helper's slow profile); S08 still partly; R04's decimal comma unchanged (O11 not built). A slow phone profile: Check works after 7.3 s compressed and 18.4 s plain (today 7.2 and 17.6). Inside the predicted 0-1, but the one left is S06, whom the plan expected to unblock. M6, verified; load-time.md |
+| 8 | **Ready for a teacher.** Set up in 10 minutes or less from one page; no teacher clicks in class; one result view | On the artifact no class setup is possible. On the server: 2,527 words of guides (about 12.6 min) plus a terminal; the link it shows opens only on the teacher's own computer. 6 board instructions, 10 clicks during class, 4 result views | Workflow B: judge C8 (R06, R07 walkthroughs) | "Make a link for my class" in about 1-2 min once hosted (inferred); 1 board line; 0 clicks in class. End: 1 view on the server ("Today"); elsewhere the teacher looks at each student's card on that student's device. Whether claude.ai passes a link into the app is unknown (measure 1) | Met on the server once hosted (inferred); partly elsewhere | On version 1's own class server (a test host): 0 teacher clicks in class; the dashboard refreshed itself every 45 s and showed the stuck student from the first Check (today's showed nothing for 165 s). Setup about 4.5 min for a skill link and about 5 for a set (modeled from 737 instruction words and 6 to 12 clicks plus a paste; inferred); the reviewer walkthroughs took 0.3 to 6 min. Result views 2, counting the cards (today 4). The guides grew from 2,527 to 2,731 words. Inside a frame, "Make a link for my class" makes no link. Hosting and claude.ai: not measured. Disagrees: 1-2 min was predicted. M4, verified; R04-R11 |
+| 9 | **Teacher and student together.** One clear hand-off each way, and a next-day follow-up | No teacher-to-student hand-off. 13 of 23 "Needs you most" readings were misleading and 2 more used a shaming word. Next day: 7 of 8 returning save codes showed "0 done skills" | Workflow B: judge C9. Workflow A: panel report §1 | In: the link or the pick path in words. Out: the card open on the end screen, with Print, Copy and a top line in the student's language; live counts on the server. Next day: "Redo next time", "Next time: start at problem n", "Last practice day" and a warm-up link. Misleading readings about 0-1 of 23 (inferred) | Met on the server (inferred); mostly elsewhere | The page reads its link in 10 of 11 address cases, a frame included (today 0 of 11; only a key on the outer page is not read). "Show your teacher" is the 2nd control after a solve (today 8th). Judge C9's 23 readings: 0 misleading or shaming (today 14). Next day: "Next time, start at problem n" with its `&from=n` link, and a warm-up link in 2 clicks. Open: from home the card cannot reach the teacher (15 students, V1-13); Print and Copy depend on the frame. claude.ai passing a link: not measured. Agrees on the server. M4, verified; panel comparison §4.4 |
+| 10 | **Trust.** Zero wrong verdicts; nothing confusing or embarrassing | 10 families of wrong verdicts in the bank. 10 of 25 students saw a correct line called a slip. Rule 2 (hints never give the answer) broken on 4 problems. 9 of 25 embarrassed, 7 of them by the card | Workflow B: judge C10, trust census | No known wrong-verdict family on the student page once the decimal comma (O11) is built; until then a comma decimal stays flagged on one problem and unreadable on 26. Rule 2 holds on all 1,351 problems. The card's over-claims, "Locked" and "0 done skills" are off the student page. A trust test guards it on every commit. Unknown families from real students remain | Met for the known issues once O11 is built; not yet checked on real work | Hint words that state the answer: 0 problems (today 13). Shown statuses equal the engine's on 2,353 sheet checks. Enter glues lines on 0 of 101 (today 101 of 101). The trust test keeps 1 known row (the comma). But algebra tiles at a hint rung show the answer on 44 problems, the same on today's app and both version 1 pages. Panel: 3 correct lines flagged (S25, a quadratic story, V1-07; all 19 such stories) and 1 wrong method accepted (S15, V1-53). The comma: 4 flagged and 28 unreadable of 60 answers, unchanged. Disagrees: rule 2 was predicted to hold on all 1,351 problems. M3, verified; panel comparison §4.2-4.3 |
+| 11 | **Simple in the code.** Every extra behind one switch; a core mode without deleting code | 14 of 571 config keys take a feature off the screen; 2 of 24 extras can be switched off (1 more in part); no master switch; 7 of 14 off states untested | Workflow A: code audit. Workflow B: judge C11 | One `core` switch; 33 feature ids; every feature reads one helper; two pages built from one commit; a switch matrix test; a project rule (O18). 0 code deleted to get core; cuts come last and depend on O10a and O10b | Met | One `core` switch with 32 feature ids (predicted 33: the link maker got none); 23 of 24 extras behind an id; with core on, 16 of the 17 extras a short flow reaches are gone ("See what you found" kept on purpose); every id read through one helper; two pages from one commit, one line apart; 0 lines of feature code deleted. Gaps: the switch-matrix test turns nothing on in 15 of its 30 keep-one rows; one dependency between ids is not declared; the O18 rule is not written. Disagrees in part: met in its main parts, with those gaps. M5, verified |
 
 Sources for the predicted column: the merged spec §9, corrected by the critic rounds (G1-2 for row 10, G2-3 for row 4,
 K11 for row 7, G3-2 and F3-2 for rows 1, 2 and 10). The proof-track numbers in row 4 come from critic G2-3, which
 measured them on a prototype branch, not on main.
+
+Sources for the measured column: the files part 10 names, all in `.simplify-work/raw/c/` (the panel comparison, the
+measures M1 to M6 with their verifiers, and the load-time run). A verifier's correction always wins, and so do the
+panel comparison's skeptic corrections. "Within noise" and "beyond noise" are defined in 10.2. Today's numbers in that
+column come from a recount of today's runs from the raw logs, so a few differ from the published "Now" column: the
+visit-1 median first Check is 82 s, not 77 s (the recount adds the opening read); no first Check within 30 s on either
+visit (published 1 of 50); 14 would come back, not 15 (S10's "maybe"); 6 patience quits, not 4; 10 embarrassed, not
+9; 9 students saw a correct line called a slip, not 10; and hint words state the answer on 13 problems, not 4 (M3's
+sweep adds 9 quadratics whose hint 2 names x = 0).
 
 ---
 
@@ -401,7 +428,8 @@ host.
   link), a warning when the page's own address is `127.0.0.1` or `localhost`, and one screen of setup words (about 250,
   against 2,527 today).
 - **A stopgap** ships with K24's first PR: "Copy a link to this skill" in the tree explorer's audit drawer.
-- Time once hosted: about 1-2 minutes (inferred). Hosting is the owner's work.
+- Time once hosted: about 1-2 minutes (inferred; the prototype's model gives about 4.5 to 5, part 2 row 8).
+  Hosting is the owner's work.
 
 **Assign** (K23). The teacher says one thing: "Open this link." (or writes the pick path on the board). The link's keys
 are read once at load, never written back, and (all but `class=`) also read after `#` for a host that passes only the
@@ -579,6 +607,8 @@ the "This visit" chips (K17); the separate log blocks of Teacher notes (their ro
 2. **Hints never give the answer.** K03 stops hint 2 stating constant answers (4 problems today). K12 removes the
    lost-solution hints' "x = 0". No special-case example ships until O13; rule 2's text, `verifyExample` and
    `leakCheck` are unchanged. Rung 5 is off for students. `&example=1` is checked against every problem of the set.
+   Measured on the prototype, hint words state the answer on 0 problems, but a picture rung (algebra tiles) still
+   draws it on 44, as on today's app; no change in part 4 covers that yet (part 10.5 (a)).
 3. **All AI calls go through `AI`.** Core turns the coach off; it does not move it.
 4. **No student data stored or sent.** The link is read, never written. Print and Copy stay on the device. The page
    sends the same five fields; "not finished" is sent earlier, not differently. With O4, the server also counts the
@@ -1320,7 +1350,8 @@ shown work); K14's list of 32 lone-sign marks on final answers; K12's hand check
    if the page opens in Spanish, or on the Skill tree tab, that part of the address arrives. (The teacher-flow map saw
    both arrive in the helper, which is not claude.ai.)
 2. Does the class host compress the page? On a slow phone profile, Check works after 5.8 to 7.6 s on a host that
-   compresses and after 17.0 to 17.9 s on one that does not. K11 measures each candidate host and records it in
+   compresses and after 17.0 to 17.9 s on one that does not (the prototype, timed later on a quiet machine: 7.3 s
+   and 18.4 s, part 10.1). K11 measures each candidate host and records it in
    `docs/page-size.md`. If none compresses, consider K27c.
 3. Print and Copy inside the artifact's frame and on managed Chromebooks (K17). A teacher on a school Chromebook, a few
    minutes, once K17 is built.
@@ -1336,7 +1367,8 @@ shown work); K14's list of 32 lone-sign marks on final answers; K12's hand check
 ## 7. Method
 
 Main was at `e4fff63` for every run. The working files stay in `.simplify-work/` in the owner's working copy, left out
-of git. The question ids follow the critic's renumbering (critic G1-2), with O22 and O23 from G2-4 and the O-F ids from
+of git. The proof track, which built a version 1 prototype and measured it against today's app, has its own method in
+10.2. The question ids follow the critic's renumbering (critic G1-2), with O22 and O23 from G2-4 and the O-F ids from
 the follow-up changes F1-1, F1-4 and F3-2.
 
 **Workflow A: evidence** (Workflow A evidence files).
@@ -1396,7 +1428,8 @@ From the panel report §9, kept short.
 - **A stressed, chosen panel.** All 25 are struggling students picked to cover needs. Its percentages describe this
   panel only.
 - **The personas knew the review** and its 11 criteria.
-- **One run each.** There is no variance estimate.
+- **One run each.** Workflow A has no variance estimate. The proof track ran today's app a second time (control), a
+  single measure of the noise (part 10.2).
 
 The firmest findings are the ones a script, an engine call or many runs confirm: the story flag, the Enter copy (34
 sessions), the hint-2 leak, the unlock pass after a miss, the slow load, and "0 done skills" after loading a code.
@@ -1565,3 +1598,231 @@ by myself." (S23, simulated student).*
 *Shot 29 (probe). Judge C4's probe of a calm first screen at 390 px on a scratch copy: the problem, line 1 and "Check
 my work" in the first window. Not version 1 itself (it names the picker "Pick a problem", where version 1 says "Pick
 what to practice").*
+
+---
+
+## 10. Proof: version 1 built and measured
+
+Version 1 was built as a working prototype and measured against today's app with the same scripts and simulated
+students (AI agents playing personas, part 8). A source below names a file in `.simplify-work/raw/c/`.
+
+### 10.1 What was built
+
+- **Where.** Branch `proto/v1` at commit `db07bad`, made from main `e4fff63` in the owner's working copy; not pushed,
+  no pull request. Four builders (screens, teacher side, hints, engine) were merged in that order; two survival reviews
+  then found 15 problems (one of them by both), 14 fixed and 1 (the help button leaving the window) in part
+  (`merge/merge.md`, `fix.md`).
+- **What.** K01 to K29, some in part. Not built: K04's decimal comma (it waits for O11), K12b, K13's browser trust
+  check, K15 parts 3 to 5, the docs; K30 and the F changes are not in it (inferred from the merge log). Owner questions
+  took the recommended answer: K10 A, K17's next-day A, K26's top slip from 3 tries, `unlock.confirmPrereq` off.
+- **The switch.** One `core` switch in `src/look-config.js` with 32 feature ids: tree, game, session, checkup,
+  full-checkup, unlock, savecode, review, regents, find, naming, explain, which, path, explore, whats-next, see-example,
+  sample-on-load, warmup, rungs-4-5, found, skill-moment, balance-auto, idle-offers, sound, accents, ai, photo,
+  other-ways, topic-pills, copy-line and solve-kind. Every feature reads one helper, `featureOn`. One commit builds two
+  pages one line apart: the student page (`dist/standalone.html`, core on) and the full page (`dist/full.html`, core
+  off). 0 lines of feature code were deleted (M5, verified).
+- **Tests** (on the builders' machine; no CI ran, since nothing was pushed): all 46 Node test files pass
+  (`node test/all.js`, on the merged code; after the survival fixes the files they touch were run again);
+  `test/core.js` 4,082 checks, with a 38-row switch matrix; the browser run 4,490 of 4,490 on the full page;
+  `test/steps.js` 262,668; `test/trust.js` 13,247, with 1 known row left (the decimal comma).
+- **Size.** The page grew 6.6%: 3,012.5 to 3,210.3 KB raw, and 973.6 to 1,026.4 KB compressed (5.4%). `src/app.js`
+  is 58% of the growth. The student page is no smaller than the full page: a switch at run time saves 0 bytes (M5,
+  verified).
+- **Load time** (`measure/load-time.md`: one sitting on a quiet machine, 5 cold loads each, a slow phone profile at
+  1.6 Mbps with the processor slowed 4 times). Neither app meets the 3 s target. Version 1 shows its frame sooner and
+  is ready a little later on a plain host.
+
+| Slow phone profile | Today's app | Version 1 |
+|---|---|---|
+| Check works, host compresses the page | 7.2 s | 7.3 s |
+| Check works, plain host | 17.6 s | 18.4 s |
+| The page frame on screen | 1.2-1.7 s | 0.6 s |
+
+![Version 1's first screen on a 390 px phone](review-2026-12-simplify/31-v1-first-screen-390.png)
+
+*Shot 31 (prototype). Version 1's first screen at 390 x 844 with no link: the problem, line 1, "Check my work" and
+"I'd like a hint" in the first window, 5 controls (measure M1).*
+
+![Version 1 opened from a teacher's set link at 1366 px](review-2026-12-simplify/32-v1-set-link-1366.png)
+
+*Shot 32 (prototype). A teacher's set link at 1366 x 768: "Problem 1 of 4 from your teacher", the cursor in line 1.
+Its grey text ("like 5x + 2 = 17") does not fit this problem (M1, new problem 5).*
+
+### 10.2 How it was measured
+
+- **Read only.** Both checkouts (main `e4fff63`, `db07bad`) were only read. The AI coach was off in every run.
+- **Six measures, each checked by a verifier.** M1 the screens (criteria 1, 4 and 5), M2 the ideas (3), M3 trust (10,
+  and the engine side of 2), M4 the teacher side (8 and 9), M5 the code and the page size (11), M6 access (7). Each
+  measure ran one script on both apps. Each verifier re-ran it, wrote probes of its own and widened the sample (for
+  example 26 problems where M1 used one). A verifier's correction always wins. Load time was timed apart.
+- **The 25-student panel on three arms**, two visits each, 50 visits an arm. **A** is today's app, the original
+  evidence run. **Control** is today's app again with the same prompts, to show the noise between two runs of one app.
+  **Version 1** is the prototype: 21 of 25 students opened a teacher's link to their own topic ("Open the link and do
+  the problems") and 4 the plain page. In A and control everyone started on the start page.
+- **12 reviewer walkthroughs** (R01 to R12, the personas of part 7) on version 1. They have no control run, so their
+  counts are not tested against noise.
+- **Reproductions.** The issue counter grouped 261 student confusions and 166 reviewer findings into 74 families and
+  marked 57 to reproduce. 10 were re-run on both apps: V1-01 to V1-08, V1-38 and V1-53.
+- **"Beyond noise".** Version 1 is better or worse only when its gap from A and its gap from control are both larger
+  than the gap between A and control, in the same direction. Otherwise it is "within noise". For the mistake rates a
+  paired bootstrap by student and a re-weighting to control's slip mix were run too. A skeptic re-counted the headlines
+  from the raw logs; its corrections are used here (`compare/panel-comparison.md` §0).
+
+### 10.3 The headline numbers
+
+Rates, not raw counts: version 1 students typed more slips and solved more problems because the links sent them to
+their own gap topic, in sets of 9 to 15 problems. Sources: `compare/panel-comparison.md` §2 (skeptic-corrected); the
+screen rows `measure/M1.md` with `M1-verify.md`.
+
+| Metric | Today's app (A) | Today's app repeated (control) | Version 1 | Beyond noise? |
+|---|---:|---:|---:|---|
+| First Check within 30 s, visit 1 | 0 of 25 | 0 | 5 | better |
+| First Check within 60 s, visit 1 | 7 | 8 | 15 | better |
+| Median first Check, visit 1 | 82 s | 109 s | 52 s | better |
+| Solve rate (solved / attempted) | 95.3% | 93.5% | 94.3% | within noise |
+| Visits ended done | 72% | 62% | 62% | within noise |
+| Visits ended in a quit from confusion | 14% | 24% | 16% | within noise |
+| Visits ended in a quit on patience | 12% | 14% | 18% | **worse** |
+| Visits at frustration 4 or 5 | 60% | 68% | 46% | better |
+| App confusions per visit | 7.14 | 6.84 | 5.22 | better |
+| Slips named right (broad) | 71.8% | 73.5% | 85.0% | within noise, paired and on control's slip mix (78.3%) |
+| Slips named by their own name | 50.0% | 49.7% | 74.7% | better (67.1% on control's slip mix) |
+| Fixed after 2 hints or fewer, answer never shown | 84.5% | 80.3% | 88.4% | within noise (79.0% on control's slip mix) |
+| Slips named wrongly, per 100 | 14.1 | 8.8 | 6.4 | within noise |
+| Would come back (yes, or yes if assigned) | 56% | 52% | 76% | better |
+| Embarrassed students | 10 | 6 | 7 | within noise |
+| **Screens** (M1, verified: one script on both apps, so no noise band) | | | | |
+| Controls on the first screen | 8 | – | 5 | – |
+| Words above line 1 on the first screen, English / Spanish | 141 / 152 | – | 47 / 52 (43 / 48 without the skip link) | – |
+| Line 1 and Check in the first window (390 x 844 and 1366 x 768) | no | – | yes | – |
+| Taps to a Check of one's own line, 1366 / 390 | 3 + 1 scroll / 3 + 1 scroll | – | 1 / 2 (2 / 2 in a frame) | – |
+| Tab presses from the top to Check, 1366 / 390 | 18 / 26 | – | 5 / 5 | – |
+| Help buttons in view after a flagged Check (lin-1, 1366 px) | 3 | – | 1 | – |
+| After a solve, verdict to footer: controls / words | 8-13 / 113-155 | – | 2 / 26-52 | – |
+
+### 10.4 What the teacher link explains, and what the calmer page explains
+
+21 of the 25 version 1 students came in by a teacher's link, so some changes come from the link and not from the page
+(`compare/panel-comparison.md` §5).
+
+- **The link chose the problems.** It decided which slips were typed: S11, S13, S21 and S24 met their gap only in
+  version 1. So the fixed-rate gain goes away on control's slip mix. No version 1 student met the integer stories that
+  flagged correct lines in A and control, and the links put integer slips inside equations, which showed the misname in
+  (d). The links likely explain the "hard 3 times … ask your teacher" nudge reaching 14 students (2 and 4 before) and
+  most of the extra patience quits (inferred).
+- **The page made the start faster, the names better and the screens quieter.** The 4 students with no link also
+  checked sooner than in both runs of today's app: 108 s against 187 and 158, 39 against 75 and 58, 112 against 328 and
+  363, 27 against 55 and 55. Version 1 opens on problem 1 with the cursor in line 1, with or without a link. The engine
+  fixes raised "named by its own name" for those 4 too: 58%, against 45% and 42%. Most of the confusions that went
+  away are page features: the Enter copy, the stack after a solve, the done rule, three help buttons (inferred split).
+- **Both** caused S05's 0 solves: ten division problems in a row (the link) and the regression in (b) (the page).
+  **Neither** moved the endings, frustration 5, or the fix rate of the same slips.
+
+### 10.5 Problems found, most serious first
+
+"Reproduced" means re-run on both apps (`compare/repro/`). Every other item is the issue counter's reading
+(`compare/issues.md`) or a measure's finding, and its fix is inferred.
+
+**(a) Rule 2 broken by a picture (pre-existing, high: fix first).** At a hint rung, the algebra-tiles picture draws one
+group of unit tiles whose count is the answer on 44 problems, the same on today's app and on both version 1 pages. On
+21 of them the number is written nowhere on the sheet. Example: `pool-linf-slope-points-1`; after `(16 − 4)/(6 − 3)` and
+`12/3`, the second help press draws 4 unit tiles, and the answer is 4. Who: the M3 verifier's sweep of 728 states (M3
+found 31, because it never tested two correct lines); no simulated student reported it. Smallest fix (inferred): run
+the leak guard on a picture's tile counts, refuse the tiles when a group's signed count equals the answer, and test
+every correct-prefix state. Source: `measure/M3-verify.md` rows 1 and 1b.
+
+**(b) The one regression: the help ends with no worked example (V1-05, with the matching part of V1-03; reproduced).**
+When "What's next?" cannot plan the line (`x = 18/9`, a graph story, an empty quadratic sheet), the one help ladder
+collapses to "Hint 1 of 1" with no worked example, and the help button goes away. With no slip yet, or a slip with no
+name, the button shows the move's template example without K07's check ("Solve 5(x + 4) = 40" for Simplify 6(x + 2)).
+Who: S05 (three presses on the empty rung, quit both visits, solved 0 problems, against 8 and 3 in A and 8 and 8 in
+control), S15 (a graph); off-skill examples for S03, S04, S16, S21, S25 and R12. Cause: ladders B and A′ take their
+example only from the planner's move template, where the spec says K07's shared choice, examples file first. Today's
+app showed a fitting example on the same screens. Smallest fix: in `coreNextPress` and `doorRungs`, fill the last rung
+from `exampleFor(attemptSkills())`, then `templateExample`, as `builtInHint(3)` already does, also when the plan is not
+ok. Separately (pre-existing): `statementPlan` should return `simplify-number` for a lone fraction such as 18/9.
+
+**(c) Wrong verdicts still there (pre-existing).** On a quadratic story that says to decide which value makes sense,
+the correct final choice is flagged ("keeping both solutions", "the ± after a square root"). It happens on all 19 such
+stories in both apps; hint 2 then says "Write ± to keep both", and the problem finishes only once the student deletes
+the right answer. Who: S25 (3 lines), R03 (rated it blocks); V1-07, reproduced. Smallest fix: mark each such story with
+its rule, pass it through `checkOpts()`, skip the roots it rules out, with a failing `test/cases.js` case first. The
+decimal comma (O11, not built): `0,5x = 2,5` is not readable, and the advice sends the student away from a correct
+step (R04, rated it blocks). Of 60 comma answers, 4 are flagged and 28 unreadable, the same on both apps (M3).
+Smallest fix: build O11 (recommended: say "Write 2,75 as 2.75, with a point.").
+
+**(d) A slip named wrongly (V1-04, reproduced, pre-existing).** An arithmetic slip inside an equation is named "moving
+a term over". S01 wrote `x = −3 + 6`, then `x = −9`, and quit both visits; S23, R02 and R08 met it too. 13 of version
+1's 15 misnames are this one. Today's engine gives the same tag; the links put more integer slips inside equations.
+Smallest fix: in `mistakeRules`, drop a move-term match that holds only by the solution set when one side is unchanged
+and the other is just a number, and tag it arithmetic. A smaller relative, not reproduced: the inequality-flip name
+fires after dividing by a positive number (V1-51; S13, R11).
+
+**(e) In a frame, as on claude.ai.** Line 1 gets the focus on load only when the page is the top frame. In a frame a
+first Check takes 2 taps at 1366, and at 200% zoom Check sits below the window (M1 and M6 verifiers). Inside a frame,
+the student page's "Make a link for my class" makes no link and, for a set, promises steps it does not show. Print
+and Copy on the card depend on the frame's permissions (M4). 7 reviewers met line 1 with no focus on a class link or a
+phone (V1-62). Smallest fix (inferred): measure claude.ai first (part 6, measures 1 and 3); then focus line 1 in a
+frame where the host allows it, and show the link as text to copy when the clipboard is blocked.
+
+**(f) On a 390 px phone the help button leaves the window.** After a flagged Check, no help button is in the window on
+8 of 26 problems (today's app shows one on 26 of 26). After hints 1 and 2 on a slip with a picture, the button is above
+the window on 15 of 15 such problems, at both widths. Cause: K18 put the one button beside Check, above the verdict
+and the picture, and the page scrolls the verdict into view; the partial fix (`doorIntoView`) does not reach these
+cases. Who: M1 and its verifier; 3 students and 5 reviewers (V1-29). Smallest fix: repeat the button under the newest
+hint, or move the focus to it (the owner's call from K18). Source: `measure/M1-verify.md` corrections 1 and 2,
+`merge/fix.md` item 5.
+
+**(g) Patience quits rose: 9 visits, against 6 and 7.** 5 of the 9 follow the longer linked sets with no "you
+finished" line: S02, S10 (both visits), S11 and S13 (inferred). After the last problem, "Next problem" goes back to
+problem 1 (V1-17, 10 students). Smallest fix: a "You finished the set" line with "Finish for today" after n of n. By
+design, not a fix: S20 stopped with "nothing to earn".
+
+**(h) Not yet done.** The teacher guides were not rewritten: they grew from 2,527 to 2,731 words, and the README and
+`docs/for-teachers.md` still describe the old app (M4; V1-60, 10 reviewers). The O18 project rule is not written in
+`CLAUDE.md` or the Copilot copy. `CLAUDE.md` rule 4 still says the teacher-view toggle is stored, and version 1 stores
+nothing (M5). The switch-matrix test turns nothing on in 15 of its 30 keep-one rows (12 of the 32 ids are on in no core
+row), has no row that turns one id off alone, and one dependency between ids (`topic-pills`) is not declared (M5,
+verified; M5's own 67-row matrix showed 0 page errors). Smallest fix: one docs pull request; the O18 paragraph and rule
+4's new wording once the owner agrees; matrix rows that keep each id with its needs, and one off-alone row per id.
+
+### 10.6 Which criteria are met as measured
+
+Met: 4 (the page's own words), and 2 as counted. Partly: 3, 5, 8, 9 and 11. Not met: 1, 6, 7 and 10. Not measured: a
+real class, real student work, and whether claude.ai passes a link.
+
+### 10.7 Limits
+
+- **Simulated students.** One model played every persona in every arm, and the personas knew the review. Seconds are
+  their own estimates. They planted their own slips, so a named slip turned into a fix 87-93% of the time in every
+  arm. Real students may do that less, and version 1's learning gain runs through that step (inferred).
+- **One run.** Each arm ran once, so A against control is a single measure of noise. With 25 students, endings cannot
+  show an effect smaller than about a third of the visits. The link is tied to version 1: only 4 came in without one.
+- **Reproduction.** Only 10 of the 57 families marked for reproduction were re-run on both apps, to save cost. The
+  others rest on the issue counter's reading. The walkthroughs have no control run.
+- **The harness incident** (S01's text typed into S04's session) changed no counted number: every S04 number comes
+  from a clean restart. A second, smaller one (S15's note in S19's session) is already taken out of S19's numbers.
+- **Stand-ins.** An iframe stood in for claude.ai's frame, a test host for a school's class server and an emulated
+  profile for a slow phone; no real screen reader ran. About ten agents shared the machine, so no wall-clock time
+  counts as a number except the load-time run, done on a quiet machine.
+
+### 10.8 What the owner decides next
+
+1. **Push `proto/v1` and open it as pull requests, or not.** It is one merged branch from four builders, not part 4's
+   reviewed pull requests. A: push it as a reference and land the work as part 4's stacks, (a) and (b) fixed first;
+   B: open it as it is, in a few large pull requests; C: keep it local and build again from part 4. Recommendation
+   (inferred): **A**, which keeps the measured code and the merge plan of O22.
+2. **The open decisions that matter most now.**
+   - **O2** (where the class link is hosted). On a test class server the teacher side works as planned. Inside a frame
+     the link maker makes no link and Print and Copy are uncertain, so claude.ai looks weaker for a class than predicted
+     (inferred until measure 1).
+   - **O4** (the top slip per problem, from 3 tries). Built at 3. In a test class of 4 it never showed.
+   - **O7** (the save code leaves the student page). Built that way. The next day the set restarts at problem 1, which
+     23 of 25 students met (V1-11).
+   - **O11** (the decimal comma). The last known wrong-verdict family that version 1 left as it was.
+   - **The K15 confirm question** (O17, item 1). `unlock.confirmPrereq` was built off, so on the full page a skill
+     still opens after a missed prerequisite, in all 121 locked skills (M3).
+   - **The `CLAUDE.md` rule 4 wording.** Version 1 stores nothing in the browser. The rule should say so once the owner
+     agrees.
+   - **K18** (one help button). Let the button sit above the window after a hint, add a pointer to it inside the coach
+     box, or move the picture (`merge/fix.md` item 5).
