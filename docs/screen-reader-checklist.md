@@ -1,7 +1,9 @@
 # Screen reader checklist
 
-*Six improvements, Part 4, item 7b. About 30 minutes. Written for a teacher or a tester who has never used a screen
-reader.*
+*Six improvements, Part 4, item 7b; brought up to date in December 2026 (ideas step 9) with what came after it: the
+steps box under "My own problem", the print buttons and the card code on the teacher's card, the "Like the real day"
+switch, the Learn lines of "Today's session", a link from a teacher and the save code under "You finished …!". About
+35 minutes. Written for a teacher or a tester who has never used a screen reader.*
 
 **A person has to run this.** A screen reader is the program a blind student uses: it reads the page aloud and is
 driven from the keyboard or by touch. The project has automated checks for it (`test/aria/`, 22 recorded "snapshots"
@@ -76,11 +78,11 @@ off.
 | Jump to the next heading | **Control + Option + Command + H** |
 | Type in a text box | Move to it and type |
 
-## The 8 flows
+## The 9 flows
 
-Each flow names the recorded snapshots it goes with (`test/aria/…yml`) and keeps their number. The flows come in the
-order that needs the least set-up, so flow 5 is third: 1, 2, 5, 3, 4, 6, 7, 8. If what you hear has the right words in
-a different order than the sheet, write that down too.
+Each flow names the recorded snapshots it goes with (`test/aria/…yml`) and keeps their number (flow 9 has none yet). The
+flows come in the order that needs the least set-up, so flow 5 is third: 1, 2, 5, 3, 4, 6, 7, 8, then flow 9 in a new
+tab. If what you hear has the right words in a different order than the sheet, write that down too.
 
 ### Flow 1: type a problem and check it (4 minutes)
 
@@ -90,7 +92,7 @@ Snapshots: `1-type-a-problem.yml`, `1-sheet-flagged-line.yml`, `1-feedback.yml`.
 |---|---|---|---|---|
 | 1.1 | Load the page. Jump by headings from the top. | **Algebra Step Checker** (heading level 1), then **Today’s session** (level 2), **Pick a problem** (level 2), **Show your work** (level 2), **Feedback** (level 2). No level is skipped. | ☐ | |
 | 1.2 | Under "Pick a problem", move through the topics to **My own problem** and press it. | A row of topics, each one a "tab": **Numbers**, **Equations**, … **My own problem**. Then a text box named **Type your problem**. | ☐ | |
-| 1.3 | Type `Solve 3x + 5x + 4 = 20` in the box and press **Use this problem**. | The box is now named **Is this your problem?**, then the button **Yes, use this problem**, then **The checker reads: Solve 3x + 5x + 4 = 20**. | ☐ | |
+| 1.3 | Type `Solve 3x + 5x + 4 = 20` in the box and press **Use this problem**. | The box is now named **Is this your problem?**, then the button **Yes, use this problem**, then **The checker reads: Solve 3x + 5x + 4 = 20**. Then a second box, **Your steps, one per line (if you already have them)**, with **Paste or type them. They are checked when you use the problem.** Leave that box empty. | ☐ | |
 | 1.4 | Press **Yes, use this problem**. | You land in a text box named **Step 1**. | ☐ | |
 | 1.5 | Type `2x + 4 = 20` and press **Enter**. | A new box, **Step 2**. It starts as a copy of the line above, and says so: **Copied from the line above. Change the part you’re working on.** | ☐ | |
 | 1.5b | Clear the box (Ctrl + A, on a Mac Command + A, then type over it) and type `2x = 16`. Press Enter, clear the new box the same way and type `x = 8`. | **Step 3** for the third box. What you type is what is read back, with nothing left of the copy. | ☐ | |
@@ -187,7 +189,7 @@ nothing about any person):
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
 | 7.1 | On the Skill tree tab, find the box **Have a save code? Type it here.**, type the code (the dashes can be left out) and press **Load my tree**. | You are taken to: **Welcome back. Your tree is loaded with 10 done skills.** | ☐ | |
-| 7.2 | Find the button **Regents practice · 9 questions** (the number can differ) and read around it. | **Questions like the ones on the Regents. Nothing is timed.**, then a switch named **Mix in every topic** (it says "off" or "not checked"). | ☐ | |
+| 7.2 | Find the button **Regents practice · 9 questions** (the number can differ) and read around it. | **Questions like the ones on the Regents. Nothing is timed.**, then a switch named **Mix in every topic** (it says "off" or "not checked") and **This adds topics you have not finished yet.**, then a second switch, **Like the real day**, with **Bigger text, the formula sheet open and no hints. You see how each question went at the end.** Leave both switches off. | ☐ | |
 | 7.3 | Press **Regents practice · 9 questions**. | You land on the heading **Question 1 of 9**. Around it: **Regents practice · 9 questions** and **Multiple choice · 2 credits**. | ☐ | |
 | 7.4 | Read the question. | The question, **Choose one answer.**, and a group **Choices** with four buttons named **(1) …**, **(2) …**, **(3) …**, **(4) …**; after **Next question** and **Stop for now**, the button **Hide the formula sheet** (on a phone: **Show the formula sheet**). | ☐ | |
 | 7.5 | If the formula sheet is open, read a little of it, then press **Hide the formula sheet**. | A heading **Formula sheet**, smaller headings (**Lines**, **Quadratics**, …), and each formula read in words, for example **Slope:** **m equals y two minus y one, over x two minus x one**. | ☐ | |
@@ -206,8 +208,24 @@ Snapshots: `8-hand-off-card.yml`, `8-hand-off-card-details.yml`.
 | 8.1 | Press **Back to practice**. On the Practice tab, go to the end of the page and press **Show your teacher**. | You land on the heading **For your teacher**. | ☐ | |
 | 8.2 | Read the card. | A short list, five items or fewer. It starts with **Finished alone: … With help: …** and ends with **Recheck on paper another day: …**. In between there can be **Needs you most: …** and **Came up twice or more: …**. Skills are named by their names. No problem, no line of work and no date is on the card. After the list, **Card code: …** with its letters and numbers read one by one. | ☐ | |
 | 8.3 | Move to **Details**. | It says that it is closed ("collapsed"). | ☐ | |
-| 8.4 | Press **Details** and read on. | The heading **Each skill worked on** and one row for each skill (a button with the skill's name, then its counts in words), one line each for today's session and the Regents set, then the heading **Check-up**, **Starting at:** (said once), and **To copy onto a group sheet:** with one line under it. | ☐ | |
-| 8.5 | Read to the end of the card. | **This visit only; nothing here is stored or sent.**, then **Close**. | ☐ | |
+| 8.4 | Press **Details** and read on. | The heading **Each skill worked on** and one row for each skill (a button with the skill's name, then its counts in words), one line each for today's session and the Regents set, the whole list of skills to recheck, then three buttons: **Print a recheck sheet (no answers)**, **Print an exit ticket (no answers)** and **Print a “Find the mistake” sheet (no answers)**. Then the heading **Check-up**, **Starting at:** (said once), and **To copy onto a group sheet:** with one line under it. | ☐ | |
+| 8.5 | Press **Print an exit ticket (no answers)**. | The browser's print window opens with a sheet of short problems. Close it without printing (Esc, or Cancel). You are back on the same button, and the sheet itself is never read out on the page. Write down what the print window let you hear. | ☐ | |
+| 8.6 | Read to the end of the card. | **This visit only; nothing here is stored or sent.**, then **Close**. | ☐ | |
+
+### Flow 9: a link from a teacher, and a finished skill (5 minutes)
+
+No recorded snapshot yet. A teacher can send a class a link with their own problems (the teacher page makes it). Here
+five easy problems finish one skill, so you hear the line that a finished skill brings: the save code. Do this flow in a
+**new tab**, so nothing from the flows before counts.
+
+| # | Do | You should hear | OK? | Notes |
+|---|---|---|---|---|
+| 9.1 | Open a new tab with the student page, and put this at the end of its address: `?p=Simplify -5 + 7&p=Simplify -3 + 9&p=Solve x + 4 = 9&p=Simplify 2x + 3x&p=Simplify -8 + 2` (if the address already has a `?` in it, start with `&` in place of the `?`). Load it. | Under "Pick a problem", the topic **From your teacher** is the selected tab, with **Your teacher picked these 5 problems for you.** The first problem is on the sheet. | ☐ | |
+| 9.2 | Move to the box **Step 1**, type `2` and press **Check my work**. | **Every step checks out** and **You did every step on your own.** You land on the button **Next problem**. | ☐ | |
+| 9.3 | Press **Next problem**. Do the next three problems the same way: type `6`, then `x = 5`, then `5x`, each time **Check my work** and then **Next problem**. | Each one checks out the same way. After the fourth one a quick question asks why 2x and 3x go together; you can leave it. | ☐ | |
+| 9.4 | On the last problem, type `-6` and press **Check my work**. | **Every step checks out**, then **That was the last problem from your teacher.** (there is no **Next problem** now), and **To finish the skill “Add and subtract integers”, explain one step below.** | ☐ | |
+| 9.5 | Move down to the box **Explain one step in your own words**, type `I added the two numbers with their signs.` and press **Done explaining** (with the AI coach on, the button is **Check my explanation**). | **Thanks for explaining. You can read it with your teacher.** (with the AI coach on, the coach's reply). | ☐ | |
+| 9.6 | Jump to the heading **Feedback** and read down. | **Every step checks out**, **That was the last problem from your teacher.**, **You finished “Add and subtract integers”!**, then **Your save code** and its letters and numbers read one by one, group by group, then **Write it down. Next time, type it on the Skill tree tab.** The code is read once, never as one long word. Nothing in this line is a button. | ☐ | |
 
 ## In Spanish: two flows (3 minutes)
 
@@ -217,7 +235,7 @@ named **Cambiar a español**). The screen reader should change to a Spanish voic
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
 | S.1 | Load the page with `?lang=es`. | The two tabs are **Práctica** and **Árbol de habilidades**. The voice is a Spanish one (or English reading Spanish words: write down which). | ☐ | |
-| S.2 | Flow 1 in Spanish: topic **Mi propio problema**, type `Resuelve 3x + 5x + 4 = 20`, press **Usar este problema**. | **¿Es este tu problema?**, **Sí, usar este problema**, **El revisor lee:** Resuelve 3x + 5x + 4 = 20. | ☐ | |
+| S.2 | Flow 1 in Spanish: topic **Mi propio problema**, type `Resuelve 3x + 5x + 4 = 20`, press **Usar este problema**. | **¿Es este tu problema?**, **Sí, usar este problema**, **El revisor lee:** Resuelve 3x + 5x + 4 = 20, then the box **Tus pasos, uno por línea (si ya los tienes)**. | ☐ | |
 | S.3 | Press **Sí, usar este problema**. Type `2x + 4 = 20`, `2x = 16`, `x = 8` and press **Revisar mi trabajo**. | **Veamos la línea 1**, then **Parece un desliz con juntar los términos de un mismo lado. La línea 1 no sale del problema.** | ☐ | |
 | S.4 | Go back to the box **Paso 1**, then to **Paso 2**. | **Paso 1** … **Vuelve a mirar la línea 1, en 2.** and **Paso 2** … **Todavía sin revisar**. | ☐ | |
 | S.5 | Press **Quiero una pista**. | **Pista 1**, **¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.**, **Pista incluida**, then the button **Todavía no lo entiendo**. | ☐ | |
@@ -251,7 +269,8 @@ get in each other's way. Do this once with the screen reader **on**, in English.
    after pressing a button.
 5. In Spanish: did the voice change to Spanish by itself? Any English left?
 6. Read aloud: what happened in R.3 and R.4.
-7. How long the whole sheet took you.
+7. Flow 9: could you write the save code down from what you heard?
+8. How long the whole sheet took you.
 
 ## Already known (no need to report these again, unless they got in your way)
 

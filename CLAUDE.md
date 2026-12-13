@@ -554,15 +554,16 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template (ideas step 2 adds the paragraph on typed problems in a link and the link maker, ideas step 4 the one on "What
   to reteach tomorrow", ideas step 5 the one on class pacing, ideas step 6 the one on card codes, ideas step 7 the one on
-  the save code's line under "You finished …!", ideas step 8 the one on the Learn lines of "Today's session"). Update the review when the dashboard collects or shows anything new, and for every new feature: one
+  the save code's line under "You finished …!", ideas step 8 the one on the Learn lines of "Today's session", ideas step 9
+  the one on the hand-over docs: what the tryout collects, real work for `test/real/`, the Spanish terms script). Update the review when the dashboard collects or shows anything new, and for every new feature: one
   paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
   mistake", "Read aloud", the math words you can tap and the short hand-off card; Part 2 one each for the "Quick
   review" and "Today's session"; Part 3 one for "Regents practice"; Part 4 one each for the AI coach quality check,
   the smaller page and the screen-reader checks).
 - The six improvements' Part 4 in three docs for the owner: `docs/page-size.md` (what the page is made of, the sizes
   and the load times before and after, the two targets, neither met, and what each next step would cost),
-  `docs/screen-reader-checklist.md` (the 30-minute script a person runs with NVDA and VoiceOver; nobody has run it yet)
-  and `docs/coach-eval.md` (written only by the owner's real run of `scripts/coach-eval.js`; not in the repo until
+  `docs/screen-reader-checklist.md` (the script of about 35 minutes a person runs with NVDA and VoiceOver, 9 flows since
+  ideas step 9; nobody has run it yet) and `docs/coach-eval.md` (written only by the owner's real run of `scripts/coach-eval.js`; not in the repo until
   then: never write it by hand or from a dry run).
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures, explore, fading and
   click-record code inline, each skill's prerequisites as `window.StepCheckSkillPrereqs`, and the skill tree with the
@@ -1122,6 +1123,21 @@ this one describes the layout at more length, file by file. If they disagree, th
   formula at 320 px with the largest text and no sideways scroll, nothing stored or sent). Memory only; nothing is
   stored or sent. `data/glossary.json` skips "zero power" (as "zero exponent"), so "zero" there is not a function's
   zero.
+- The hand-over docs (ideas step 9; docs and one script, nothing new in the app). `docs/tryout-guide.md`: a one-week
+  tryout of today's app for one or two teachers (before the week: the host or the Artifact link (adults only), the class
+  code, the link maker with its class code and unit, the pacing link, print sheets from the teacher view; each day what
+  to do and one board line; the end of the week: the reteach box, card codes, what to collect and never to collect; real
+  work into `test/real/` by its README's rules). Its button names are the page's; keep them so when a label changes.
+  `docs/screen-reader-checklist.md` brought up to date (flow 1's steps box, 7.2's "Like the real day" switch, 8.4's print
+  buttons and 8.5 pressing one, flow 9 above under `test/aria/`). `scripts/spanish-terms.js` (not in `npm test`): `TERMS`,
+  each English classroom term with its Spanish spellings as patterns (a `catch` pattern finds spellings not listed yet),
+  over every Spanish word a student can see (`corpus()`: `src/strings.js` `es`, the glossary (its `forms` counted apart,
+  "the glossary taps it too"), the worked examples, the Learn lines, the warm-ups, the move names, the skill names, the
+  practice pool, the check-up items, Regents practice, the formula sheet and the engine's `es ? '…'` graph words); per
+  text the longer of two overlapping matches wins; writes `docs/spanish-terms.md` (a term with two or more spellings: each
+  spelling, how often, where by id, a blank "Teacher's pick" column; then the terms checked and spelled one way). Run it
+  after a Spanish wording change. The README's "Checking the AI coach" has the owner's steps for the real run, with the
+  key kept off the screen, out of the shell's history and out of every commit.
 - `src/regents.js`, `data/regents-items.json`, `data/regents-reference.json` – "Regents practice" (six improvements,
   Part 3, item 6): a short mixed set in the format of the Regents Examination in Algebra I, original questions only.
   The rules, as a pure module: `offered(doneCount)` (from `regents.minDone`, 8, done skills), `set({ items, seed,
@@ -1281,11 +1297,15 @@ this one describes the layout at more length, file by file. If they disagree, th
   differs prints the first lines that differ, expected and got. A commit that changes what a screen reader hears ON
   PURPOSE re-records them with `ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js`, reads the changed files, and says so in
   its message; never re-record to make a failure go away. The section also fails when a YAML file is used by no flow,
-  when the page's headings skip a level at any snapshot, and when `docs/screen-reader-checklist.md` (the 30-minute
-  script a person runs with NVDA and VoiceOver; nobody has run it yet) names a snapshot that is not there, quotes
+  when the page's headings skip a level at any snapshot, and when `docs/screen-reader-checklist.md` (the script of
+  about 35 minutes a person runs with NVDA and VoiceOver; nobody has run it yet) names a snapshot that is not there, quotes
   words in bold that are in no snapshot and in no string of `src/strings.js`, or holds a save code that no longer
   loads, or when a step the review found unfollowable no longer says what the page does (4.5 and R.6 are driven on the
-  page as written; 2.6 and the two key tables are read). What the first reading fixed in `src/app.js` (each with its own check there): a line's text box is described
+  page as written; 2.6 and the two key tables are read). Flow 9 (ideas step 9: a `?p=` link from a teacher, five easy
+  problems and an explanation that finish "Add and subtract integers", so the tester hears "That was the last problem
+  from your teacher." and the save code under "You finished …!") has no snapshot: the section drives it on a fresh page
+  from the sheet's own code spans (the address, the lines, the explanation) and checks the page says the sheet's bold
+  words in the sheet's order. A change that moves those words, the done rule or the problems' skills updates flow 9. What the first reading fixed in `src/app.js` (each with its own check there): a line's text box is described
   by its status (`aria-describedby`: the mark, then a note of its own, the copy note, the badge; once the work is
   edited after a check, `state.stale`, every mark's words are `sr-unchecked`, "Not checked yet", because the old verdict
   is withdrawn on screen too), "look again" is not
@@ -1644,6 +1664,7 @@ ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js   # re-record them after a change m
 node scripts/size-report.js                    # what dist/standalone.html is made of, raw and gzipped
 node scripts/load-time.js                      # five cold loads each way on a slow phone connection (about 2 minutes; quiet machine)
 node scripts/coach-eval.js --dry-run           # the AI coach quality check with made-up replies (no key, writes no doc)
+node scripts/spanish-terms.js                  # docs/spanish-terms.md: Spanish math terms spelled two or more ways (not in npm test)
 ```
 
 ## How to work

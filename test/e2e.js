@@ -11932,6 +11932,53 @@ async function ariaChecks(browser) {
         at1.indexOf('Read hint 1 aloud') >= 0 && at2.indexOf('Read hint 2 aloud') >= 0 && at2.indexOf('Read hint 1 aloud') < 0 && errors.length === 0, JSON.stringify([at1, at2, errors]));
       await ctx.close();
     }
+    // flow 9 (ideas step 9): a link from a teacher and a finished skill, with its save code under "You finished …!". It has
+    // no snapshot, so it is driven on the page as written: the address, the five lines and the explanation are the sheet's
+    // own (its code spans), and the page says the sheet's words in the sheet's order
+    {
+      const E = STR.en, ENG = require('../src/engine.js');
+      const spans = (n) => (rowOf(n).split('|')[2] || '').match(/`[^`]+`/g) || [], code = (n) => spans(n).map((x) => x.slice(1, -1));
+      const query = code('9.1').filter((x) => /^\?p=/.test(x))[0] || '', answers = code('9.2').concat(code('9.3'), code('9.4')), why = code('9.5')[0] || '';
+      const skill = MAPN.find((s) => s.id === 'found-integer-add-sub').name, five = ENG.fillMessage(E['link-intro'], { n: 5 });
+      const doneW = ENG.fillMessage(E['tree-fb-done'], { skill: skill }), toFinish = ENG.fillMessage(E['tree-fb-explain'], { skill: skill });
+      ok('aria, the checklist, flow 9: it gives the address, five lines to type and an explanation, and the page\'s words in the page\'s order',
+        !!query && answers.length === 5 && why.length > 10 && inOrder(rowOf('9.1'), [E['tab-link'], five]) && inOrder(rowOf('9.2'), [E['done-t'], E['cele-alone'], E['next-win']]) &&
+        inOrder(rowOf('9.4'), [E['done-t'], E['link-done'], E['next-win'], toFinish]) && inOrder(rowOf('9.5'), [E['explain-label'], E['explain-done'], E['explain-check'], E['explain-saved']]) &&
+        inOrder(rowOf('9.6'), [E['done-t'], E['link-done'], doneW, E['save-title'], E['save-line']]), JSON.stringify({ query, answers, why }));
+      const { page, ctx, errors } = await fresh({ query: query });
+      const start = { intro: (await text(page, '#link-intro')).trim(), tab: await page.getAttribute('#tab-link', 'aria-selected') };
+      const seen = [];
+      for (let i = 0; i < answers.length; i++) {
+        const before = (await text(page, '#problem-line')).trim();
+        await page.fill('#line-0', answers[i]);
+        await page.click('#btn-check');
+        await page.waitForSelector('#feedback-body .verdict');
+        seen.push({ problem: before, fb: (await text(page, '#feedback-body')).replace(/\s+/g, ' '), focus: await page.evaluate(() => document.activeElement ? document.activeElement.id : '') });
+        if (i < answers.length - 1) {
+          await page.click('#next-win');
+          await page.waitForFunction((b) => document.getElementById('problem-line').textContent.trim() !== b, before);
+        }
+      }
+      const last = seen[seen.length - 1] || { fb: '' };
+      ok('aria, the checklist, flow 9: followed as written the link opens "' + E['tab-link'] + '" with "' + five + '", each line checks out alone, and the focus lands on "' + E['next-win'] + '" (' + seen.map((x) => x.focus || '-').join(', ') + ')',
+        start.intro === five && start.tab === 'true' && seen.length === 5 && seen.every((x) => x.fb.includes(E['done-t']) && x.fb.includes(E['cele-alone'])) && seen.slice(0, 4).every((x) => x.focus === 'next-win'),
+        JSON.stringify({ start, seen: seen.map((x) => [x.problem, x.focus, x.fb.slice(0, 90)]) }));
+      ok('aria, the checklist, step 9.4: the last problem says "' + E['link-done'] + '" in place of "' + E['next-win'] + '", and "' + toFinish + '"',
+        last.fb.includes(E['link-done']) && last.fb.includes(toFinish) && !(await page.$('#next-win')), last.fb.slice(0, 300));
+      await page.fill('#explain-text', why);
+      await page.click('[data-fk="explain-done"]');
+      await page.waitForSelector('#save-line');
+      const fin = await page.evaluate(() => {
+        const el = document.getElementById('save-line'), sr = el.querySelector('.sr-only'), code = document.getElementById('save-line-code');
+        return { fb: document.getElementById('feedback-body').innerText.replace(/\s+/g, ' '), sr: sr ? sr.textContent : '', code: code ? code.textContent : '', hidden: code ? !!code.closest('[aria-hidden="true"]') : false,
+          controls: el.querySelectorAll('a, button, input, select, textarea, [tabindex]').length };
+      });
+      const order = [E['done-t'], E['link-done'], doneW, E['save-title'], E['save-line']].map((w) => fin.fb.indexOf(w));
+      ok('aria, the checklist, steps 9.5 and 9.6: "' + E['explain-done'] + '" says "' + E['explain-saved'] + '", and the feedback reads "' + doneW + '", the save code spelled once, then "' + E['save-line'] + '"',
+        fin.fb.includes(E['explain-saved']) && order.every((at, k) => at >= 0 && (!k || at > order[k - 1])) && fin.hidden && fin.sr === E['save-title'] + ': ' + spellSave(fin.code) + '.' && fin.controls === 0 && errors.length === 0,
+        JSON.stringify({ order, sr: fin.sr, code: fin.code, hidden: fin.hidden, controls: fin.controls, errors }));
+      await ctx.close();
+    }
     // the key tables: NVDA types only after it switches to typing, and Safari on a Mac can skip buttons with Tab
     {
       const nvda = doc.split('\n').filter((l) => /^\| Type in a text box \|/.test(l))[0] || '', mac = (doc.split('### VoiceOver on a Mac')[1] || '').split('\n').filter((l) => /^\| Go to the next button, box or link \|/.test(l))[0] || '';

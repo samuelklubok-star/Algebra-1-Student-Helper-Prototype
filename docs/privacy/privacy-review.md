@@ -577,6 +577,22 @@ there and nothing about her is used to choose them. "Read aloud" reads them with
 example, and the math words in them open the same glossary card as elsewhere. Nothing is stored in the browser (no
 storage, no cookie), nothing is sent, the class totals and the teacher's card have no new field, and no AI is called.
 
+## The hand-over docs (ideas step 9, December 2026)
+
+Nothing in the app changed: no screen, rule, stored value or sent field. Three documents and one script were added or
+rewritten. The tryout guide (`docs/tryout-guide.md`) asks a teacher to keep notes on paper with no names, to have
+students copy card codes onto slips with a number in place of a name when the slips leave the classroom, and to send the
+owner only those notes, the card codes' lines by slip number, the lines where the teacher and the checker disagreed, the
+dashboard's counts and the answers to its questions: never names, photos of student work, or a save code or card code
+next to a name. Real student work goes into `test/real/` only with the district's written OK, typed by an adult, under a
+number, with no names, initials, IDs, class periods, school or teacher names or dates (the rules of
+`test/real/README.md`, which the runner enforces by refusing any other field), and only after asking the owner where the
+files go, since a committed file stays in the project's history. The screen-reader checklist adds steps a tester follows
+on the page with made-up problems; the save code it hears is the tester's own. `scripts/spanish-terms.js` reads only the
+app's own Spanish words in the project's files and writes `docs/spanish-terms.md`; it reads no student data and sends
+nothing. The README's steps for the AI coach quality check say how to keep the API key out of the screen, the shell's
+history and every commit; the check still sends the model only the 60 hand-written slips.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
@@ -605,3 +621,4 @@ storage, no cookie), nothing is sent, the class totals and the teacher's card ha
 - [ ] The rate limits are checked against the school's network, since a whole school often shares one address.
 - [ ] Teachers know to share the student link only with the class, keep the dashboard link private, and delete the class at the end of a unit or school year.
 - [ ] The privacy notice students see (the class bar) is checked by the school, in English and Spanish.
+- [ ] Student work collected for `test/real/` (the tryout guide's last part) has the district's written OK first, and the district agrees where the typed files are kept.
