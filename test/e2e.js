@@ -18563,12 +18563,19 @@ async function learnChecks(browser) {
     await page.click('label.dp-opt[for="dp-text-xl"]'); await page.click('#dp-close');
     await start(page, T);
     const v = await view(page);
-    const m = await page.evaluate(() => Array.from(document.querySelectorAll('#ss-idea .ss-idea__math')).map((x) => ({ t: x.textContent, right: Math.round(x.getBoundingClientRect().right), h: Math.round(x.getBoundingClientRect().height), lh: parseFloat(getComputedStyle(x).lineHeight) || 0 })));
+    // each piece's width on one row (measured with nowrap for a moment) against the width its line has: a piece that fits
+    // must stay on one row; one that cannot fit, or fits only to the last pixel (CI's fonts are a little wider than a laptop's), may wrap, like the formula
+    const m = await page.evaluate(() => Array.from(document.querySelectorAll('#ss-idea .ss-idea__math')).map((x) => {
+      const r = x.getBoundingClientRect(), par = x.parentElement, ps = getComputedStyle(par);
+      const room = par.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+      const ws = x.style.whiteSpace; x.style.whiteSpace = 'nowrap'; const one = x.getBoundingClientRect().width; x.style.whiteSpace = ws;
+      return { t: x.textContent, right: Math.round(r.right), h: Math.round(r.height), lh: parseFloat(getComputedStyle(x).lineHeight) || 0, fits: one <= room - 1, one: Math.round(one * 10) / 10, room: Math.round(room * 10) / 10 };
+    }));
     const text = await page.evaluate(() => document.documentElement.getAttribute('data-text'));
     const long = m.find((x) => x.t.includes('±')), short = m.filter((x) => x !== long);
     ok('learn (320 px, text xl): the quadratic formula wraps inside its piece of math; the page is no wider than the screen', text === 'xl' && !!long && long.right <= v.winW && v.pageW <= v.winW && v.right <= v.winW,
       JSON.stringify({ text: text, w: v.pageW, win: v.winW, r: v.right, long: long }));
-    ok('learn (320 px, text xl): the short pieces of math stay on one row each (' + short.map((x) => x.t).join(' | ') + ')', short.length > 0 && short.every((x) => x.right <= v.winW && (!x.lh || x.h <= x.lh * 1.5)), JSON.stringify(short));
+    ok('learn (320 px, text xl): the pieces of math that fit on one row stay on one row, and none runs off the screen (' + short.map((x) => x.t).join(' | ') + ')', short.length > 0 && short.some((x) => x.fits) && short.every((x) => x.right <= v.winW && (!x.fits || !x.lh || x.h <= x.lh * 1.5)), JSON.stringify(short));
     await page.screenshot({ path: path.join(SHOTS, 'learn-320-xl.png'), fullPage: true });
     ok('learn (G): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
