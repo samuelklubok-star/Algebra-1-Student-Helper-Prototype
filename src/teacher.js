@@ -318,6 +318,8 @@
     var out = h('div', { class: 'lk-out', id: 'lk-out' });
     lkResult(out);
     sec.appendChild(out);
+    // the way to the printables (ideas step 3): the student page's teacher view prints them for the open problem's skill
+    sec.appendChild(h('p', { class: 'field-note', id: 'lk-print', text: 'To print an exit ticket or a “Find the mistake” sheet on a skill, open its link with &teacher=1 added at the end, turn on the teacher view in “For teachers” at the bottom of the page, and use “More to print”.' }));
     if (focusId && $(focusId)) $(focusId).focus();
     return sec;
   }

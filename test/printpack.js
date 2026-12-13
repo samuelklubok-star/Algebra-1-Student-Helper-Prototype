@@ -56,6 +56,13 @@ ok(printableSkills >= 105, 'most skills can be printed (109 today; the others ne
   ok(g.ids.every((x) => !avoid[x]) && g.seen === 0, 'seen problems left out while two others are left', g);
   const g3 = PR.pick([id], D.problems, { n: 3, seed: 3, avoid, kindOf }, config)[0];
   ok(g3.ids.length === 3 && g3.ids.filter((x) => avoid[x]).length === 1 && g3.seen === 1 && avoid[g3.ids[2]], 'a seen problem only when nothing else is left, and last', g3);
+  // already on a sheet this visit (opts.later, ideas step 3 review): after the fresh ones, before the seen ones
+  const later = {}; all.slice(0, 3).forEach((x) => { later[x] = true; });
+  const seen2 = {}; all.slice(3, all.length - 2).forEach((x) => { seen2[x] = true; });
+  const g4 = PR.pick([id], D.problems, { n: 6, seed: 3, avoid: seen2, later, kindOf }, config)[0];
+  ok(g4.ids.length === 6 && g4.ids.slice(0, 2).every((x) => !later[x] && !seen2[x]) && g4.ids.slice(2, 5).every((x) => later[x]) && seen2[g4.ids[5]] && g4.seen === 1,
+    'the fresh problems first, then those already printed, then a seen one', g4);
+  ok(JSON.stringify(PR.pick([id], D.problems, { n: 4, seed: 9, kindOf }, config)) === JSON.stringify(PR.pick([id], D.problems, { n: 4, seed: 9, later: {}, kindOf }, config)), 'an empty later list changes nothing (pick)');
 }
 
 // ---- 4. the seed, several skills, the caps
@@ -127,6 +134,24 @@ ok(longestEs <= Math.ceil(EX.maxChars * 1.25), 'the Spanish words fit half a pag
   for (let seed = 22; seed < 40 && !differ; seed++) differ = JSON.stringify(PR.exitPick(['lin-distribute'], D.problems, { seed, kindOf }, config)) !== JSON.stringify(PR.exitPick(['lin-distribute'], D.problems, { seed: 21, kindOf }, config));
   ok(differ, 'another seed can give another ticket');
   ok(PR.exitPick(['lin-distribute'], D.problems, { seed: 4, kindOf }, Object.assign({}, config, { exit: { problems: 1 } })).length === 1, 'a config override of one number keeps the others (one problem)');
+  // a skill with nothing to print (graphs and the like) takes no place: the next skills practiced are on the ticket
+  const screenOnly = skills.map((s) => s.id).filter((id) => PR.exitPick([id], D.problems, { seed: 4, kindOf }, config).length === 0);
+  ok(screenOnly.length >= 3, 'some skills have no exit ticket (they need the screen)', screenOnly.length);
+  const front = PR.exitPick(screenOnly.slice(0, 3).concat(['lin-distribute']), D.problems, { seed: 4, kindOf }, config);
+  ok(front.length === 3 && front.every((x) => x.skill === 'lin-distribute'), 'three screen-only skills first: the ticket is of the printable skill after them', front);
+  const mixed = PR.exitPick([screenOnly[0], 'lin-distribute', 'lin-two-step', 'lin-combine-first'], D.problems, { seed: 4, kindOf }, config);
+  ok(mixed.length === 3 && mixed.map((x) => x.skill).join() === 'lin-distribute,lin-two-step,lin-combine-first', 'a screen-only skill first: the next three skills practiced, one problem each', mixed);
+  // already on a sheet this visit (opts.later): only when no other is left
+  const t1 = PR.exitPick(['lin-distribute'], D.problems, { seed: 4, kindOf }, config);
+  const printed = {}; t1.forEach((x) => { printed[x.id] = true; });
+  const t2 = PR.exitPick(['lin-distribute'], D.problems, { seed: 4, later: printed, kindOf }, config);
+  ok(t2.length === 3 && t2.every((x) => !printed[x.id]), 'the next ticket: none of the problems already printed while others are left', t2);
+  const lastOne = {}; fitD.slice(0, fitD.length - 1).forEach((x) => { lastOne[x] = true; });
+  const t3 = PR.exitPick(['lin-distribute'], D.problems, { seed: 4, later: lastOne, kindOf }, config);
+  ok(t3.length === 3 && t3[0].id === fitD[fitD.length - 1] && lastOne[t3[1].id] && lastOne[t3[2].id], 'one problem left that was never printed: it first, then printed ones fill the ticket', t3);
+  const t4 = PR.exitPick(['lin-distribute'], D.problems, { seed: 4, avoid: lastOne, later: lastOne, kindOf }, config);
+  ok(t4.length === 1 && t4[0].id === fitD[fitD.length - 1], 'avoid wins over later: a problem opened or shown this visit is never on a ticket', t4);
+  ok(JSON.stringify(PR.exitPick(['lin-distribute', 'lin-two-step'], D.problems, { seed: 13, kindOf }, config)) === JSON.stringify(PR.exitPick(['lin-distribute', 'lin-two-step'], D.problems, { seed: 13, later: {}, kindOf }, config)), 'an empty later list changes nothing');
 }
 
 // ---- 8. the "Find the mistake" worksheet (ideas step 3): offered items only, fresh, fair choices
@@ -137,6 +162,8 @@ ok(FP && FP.items >= 3 && FP.items <= 4 && FP.minItems >= 1 && FP.minItems <= FP
 const skillById = {}; skills.forEach((s) => { skillById[s.id] = s; });
 const prereqs = (id) => (skillById[id] && skillById[id].prerequisites) || [];
 const findOpts = { es: T.es.mistakes };
+// an item on paper: its problem's kind needs no screen (print.skipKinds; 54 of the 474 items are graphs)
+const onPaper = (it) => config.skipKinds.indexOf(kindOf(byId[it.id])) < 0;
 const confusable = (a, b) => F.confusable(a, b);
 const leakOf = (text, P, lo) => { try { return S.leakCheck(String(text), P, lo); } catch (e) { return true; } };
 // the page's own rule for a choice on paper (src/app.js prnFindLabel): the plain words when they pass the leak guard
@@ -153,6 +180,7 @@ function checkSheet(name, sheet, tier, avoid, under) {
     const p = byId[x.id], it = p ? F.item(p, findOpts) : null;
     if (!it || !it.ok) { ok(false, name + ': ' + x.id + ' is an item Find the mistake offers', it && it.reason); return; }
     ok(!avoid[x.id], name + ': ' + x.id + ' is fresh (not opened or shown this visit)');
+    ok(onPaper(it), name + ': ' + x.id + ' needs no screen (its kind is not in print.skipKinds)', kindOf(p));
     ok(it.skill === x.skill && (tier.indexOf(x.skill) >= 0 || under.indexOf(x.skill) >= 0), name + ': ' + x.id + ' is of a skill given (or one right under it)', x.skill);
     const ch = x.choices;
     ok(ch.length === FC.choices && new Set(ch).size === ch.length && ch.indexOf(it.mistake) >= 0, name + ': ' + x.id + ': three different choices, the planted mistake among them', ch);
@@ -172,8 +200,8 @@ function checkSheet(name, sheet, tier, avoid, under) {
 let findSkills = 0, fromUnder = 0, shortSheets = 0;
 const t0 = Date.now();
 skills.forEach((s) => {
-  const sheet = PR.findPick([s.id], F, { seed: 3, prereqs, findOpts }, config);
-  const own = F.forSkill(s.id, findOpts);
+  const sheet = PR.findPick([s.id], F, { seed: 3, prereqs, findOpts, kindOf }, config);
+  const own = F.forSkill(s.id, findOpts).filter(onPaper);
   const below = prereqs(s.id);
   checkSheet(s.id, sheet, [s.id], {}, below);
   const ownN = sheet.filter((x) => x.skill === s.id).length;
@@ -187,24 +215,42 @@ console.log('Skills with a Find the mistake sheet (' + FP.minItems + ' items or 
 ok(findSkills >= 60, 'many skills can have a Find the mistake sheet', findSkills);
 {
   // several skills: one item from each in turn
-  const sh = PR.findPick(['lin-distribute', 'lin-combine-first'], F, { seed: 5, prereqs, findOpts }, config);
+  const sh = PR.findPick(['lin-distribute', 'lin-combine-first'], F, { seed: 5, prereqs, findOpts, kindOf }, config);
   checkSheet('two skills', sh, ['lin-distribute', 'lin-combine-first'], {}, []);
   ok(sh.length === FP.items && sh.map((x) => x.skill).join() === 'lin-distribute,lin-combine-first,lin-distribute,lin-combine-first', 'two skills: one item of each in turn', sh.map((x) => x.skill));
   // fresh: avoided problems (opened this visit, or shown in Find the mistake) never come back
   const avoid = {}; sh.forEach((x) => { avoid[x.id] = true; });
-  const sh2 = PR.findPick(['lin-distribute', 'lin-combine-first'], F, { seed: 5, avoid, prereqs, findOpts }, config);
+  const sh2 = PR.findPick(['lin-distribute', 'lin-combine-first'], F, { seed: 5, avoid, prereqs, findOpts, kindOf }, config);
   checkSheet('two skills, the first sheet seen', sh2, ['lin-distribute', 'lin-combine-first'], avoid, []);
   ok(sh2.length >= FP.minItems && sh2.every((x) => !avoid[x.id]), 'the next sheet: other items', sh2.map((x) => x.id));
   // every item of a skill seen: the skills under it fill the sheet, or there is none
-  const allOwn = {}; F.forSkill('lin-distribute', findOpts).forEach((it) => { allOwn[it.id] = true; });
-  const sh3 = PR.findPick(['lin-distribute'], F, { seed: 5, avoid: allOwn, prereqs, findOpts }, config);
+  const allOwn = {}; F.forSkill('lin-distribute', findOpts).filter(onPaper).forEach((it) => { allOwn[it.id] = true; });
+  const sh3 = PR.findPick(['lin-distribute'], F, { seed: 5, avoid: allOwn, prereqs, findOpts, kindOf }, config);
   checkSheet('every item of the skill seen', sh3, ['lin-distribute'], allOwn, prereqs('lin-distribute'));
   ok(sh3.every((x) => x.skill !== 'lin-distribute'), 'every item of the skill seen: none of its own', sh3);
-  ok(PR.findPick(['lin-distribute'], F, { seed: 5, avoid: allOwn, findOpts }, config).length === 0, 'no prerequisites given: nothing from under');
-  ok(PR.findPick(['lin-distribute'], F, { seed: 5, avoid: allOwn, prereqs, findOpts }, Object.assign({}, config, { find: { under: 0 } })).length === 0, 'find.under 0: never from the skills under');
-  ok(JSON.stringify(PR.findPick(['lin-distribute'], F, { seed: 8, prereqs, findOpts }, config)) === JSON.stringify(PR.findPick(['lin-distribute'], F, { seed: 8, prereqs, findOpts }, config)), 'the same seed gives the same sheet');
+  ok(PR.findPick(['lin-distribute'], F, { seed: 5, avoid: allOwn, findOpts, kindOf }, config).length === 0, 'no prerequisites given: nothing from under');
+  ok(PR.findPick(['lin-distribute'], F, { seed: 5, avoid: allOwn, prereqs, findOpts, kindOf }, Object.assign({}, config, { find: { under: 0 } })).length === 0, 'find.under 0: never from the skills under');
+  ok(JSON.stringify(PR.findPick(['lin-distribute'], F, { seed: 8, prereqs, findOpts, kindOf }, config)) === JSON.stringify(PR.findPick(['lin-distribute'], F, { seed: 8, prereqs, findOpts, kindOf }, config)), 'the same seed gives the same sheet');
   ok(PR.findPick([], F, { seed: 1 }, config).length === 0 && PR.findPick(['lin-distribute'], null, { seed: 1 }, config).length === 0, 'no skill or no Find the mistake: nothing');
-  ok(PR.findPick(['lin-distribute'], F, { seed: 5, prereqs, findOpts }, Object.assign({}, config, { find: { items: 3 } })).length === 3, 'find.items 3: three items');
+  ok(PR.findPick(['lin-distribute'], F, { seed: 5, prereqs, findOpts, kindOf }, Object.assign({}, config, { find: { items: 3 } })).length === 3, 'find.items 3: three items');
+  // a skill whose items are graphs: none of them on paper (they need the grid), the skills under fill the sheet
+  const graphy = skills.map((s) => s.id).filter((id) => F.forSkill(id, findOpts).some((it) => !onPaper(it)));
+  ok(graphy.length > 0, 'some skills have graph items in Find the mistake', graphy.length);
+  graphy.forEach((id) => {
+    const sh = PR.findPick([id], F, { seed: 6, prereqs, findOpts, kindOf }, config);
+    ok(sh.every((x) => onPaper(byId[x.id])), id + ': no graph item on the worksheet', sh.map((x) => x.id));
+  });
+  // already on a sheet this visit (opts.later): only to fill a sheet that would be too short
+  const first = PR.findPick(['lin-distribute'], F, { seed: 5, prereqs, findOpts, kindOf }, config);
+  const later = {}; first.forEach((x) => { later[x.id] = true; });
+  const next = PR.findPick(['lin-distribute'], F, { seed: 5, later, prereqs, findOpts, kindOf }, config);
+  checkSheet('the next sheet after one printed', next, ['lin-distribute'], {}, prereqs('lin-distribute'));
+  ok(next.length >= FP.minItems && next.every((x) => !later[x.id]), 'the next sheet after one printed: none of the printed items while others are left', next.map((x) => x.id));
+  const allLater = {}; F.forSkill('lin-distribute', findOpts).filter(onPaper).forEach((it) => { allLater[it.id] = true; });
+  const filled = PR.findPick(['lin-distribute'], F, { seed: 5, later: allLater, findOpts, kindOf }, config);
+  ok(filled.length >= FP.minItems && filled.every((x) => allLater[x.id]), 'every item of the skill printed and no skill under: the printed ones fill the sheet rather than no sheet', filled.map((x) => x.id));
+  const both = PR.findPick(['lin-distribute'], F, { seed: 5, avoid: allLater, later: allLater, findOpts, kindOf }, config);
+  ok(both.length === 0, 'avoid wins over later: a problem opened or shown this visit is never on a worksheet', both);
 }
 
 // ---- 9. the new words: every pr- key in both languages

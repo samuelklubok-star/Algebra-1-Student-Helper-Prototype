@@ -13082,7 +13082,25 @@ async function printMoreChecks(browser) {
     return l.charAt(0).toUpperCase() + l.slice(1);
   };
   const sq = (t) => String(t).replace(/[−–]/g, '-').replace(/·/g, '*').replace(/\^/g, '').replace(/\s+/g, '').replace(/\*/g, '').toLowerCase();
-  const pdfPages = async (page) => { const buf = await page.pdf({ format: 'Letter' }); return (buf.toString('latin1').match(/\/Type\s*\/Page(?![a-z])/g) || []).length; };
+  // a PDF as Chromium prints it with its default margins (0.4 in), on Letter unless said
+  const pdfPages = async (page, format) => { const m = '0.4in'; const buf = await page.pdf({ format: format || 'Letter', margin: { top: m, bottom: m, left: m, right: m } }); return (buf.toString('latin1').match(/\/Type\s*\/Page(?![a-z])/g) || []).length; };
+  const SKN = Object.fromEntries(require('../data/skills.json').map((x) => [x.id, x.name]));
+  const keySkills = (ids) => 'Skills: ' + ids.map((id) => byId[id].skills[0]).filter((x, i, a) => a.indexOf(x) === i).map((x) => SKN[x]).join('; ') + '.';
+  // the exit ticket's two copies at the printable width of a page (Letter 739 px, A4 717 px, with 0.4 in margins): each
+  // copy within its half (4.7 in), nothing hidden, every problem's room to write at least 0.5 in, the numbers drawn
+  const paperFit = async (page) => {
+    const out = [];
+    for (const w of [739, 717]) {
+      await page.setViewportSize({ width: w, height: 980 });
+      await page.emulateMedia({ media: 'print' });
+      out.push(await page.evaluate((w) => ({ w, copies: Array.from(document.querySelectorAll('#print-sheet .print-copy')).map((c) => ({ h: Math.round(c.getBoundingClientRect().height),
+        over: c.scrollHeight > c.clientHeight + 1, work: Array.from(c.querySelectorAll('.print-work')).map((x) => Math.round(x.getBoundingClientRect().height)),
+        nums: Array.from(c.querySelectorAll('.print-q')).map((q) => getComputedStyle(q, '::before').content) })) }), w));
+    }
+    await page.emulateMedia({ media: 'screen' });
+    return out;
+  };
+  const fitsPaper = (fit) => fit.every((f) => f.copies.length === 2 && f.copies.every((c) => c.h <= 4.7 * 96 + 1 && !c.over && c.work.length && c.work.every((x) => x >= 48) && c.nums.every((n) => /counter\(exit-q\)/.test(n))));
   const sheetOf = (page) => page.evaluate(() => {
     const s = document.getElementById('print-sheet');
     if (!s) return null;
@@ -13094,8 +13112,9 @@ async function printMoreChecks(browser) {
         lines: Array.from(li.querySelectorAll('.print-find-lines > li')).map((x) => ({ n: x.dataset.line, no: txt(x.querySelector('.print-find-no')), text: x.textContent.replace(txt(x.querySelector('.print-find-no')), '') })),
         qs: Array.from(li.querySelectorAll('.print-find-q')).map((x) => x.textContent.trim()), choices: Array.from(li.querySelectorAll('.print-find-choices > li')).map((x) => ({ letter: x.dataset.choice, text: x.textContent })),
         work: li.querySelectorAll('.print-work').length })),
-      key: s.querySelector('.print-key') ? { lang: s.querySelector('.print-key').getAttribute('lang'), title: txt(s.querySelector('.print-key h1')), rows: Array.from(s.querySelectorAll('.print-key li')).map((li) => ({ id: li.dataset.id, text: li.textContent })),
+      key: s.querySelector('.print-key') ? { lang: s.querySelector('.print-key').getAttribute('lang'), title: txt(s.querySelector('.print-key h1')), skills: txt(s.querySelector('.print-key .print-key-skills')), rows: Array.from(s.querySelectorAll('.print-key li')).map((li) => ({ id: li.dataset.id, text: li.textContent })),
         breaks: getComputedStyle(s.querySelector('.print-key')).breakBefore } : null,
+      all: Array.from(s.querySelectorAll('[data-id]')).filter((e) => !e.closest('.print-key')).map((e) => e.dataset.id),
       text: s.textContent };
   });
   // ---- A. the teacher view (English, 1280 px): two problems of two skills solved, then every sheet
@@ -13123,6 +13142,8 @@ async function printMoreChecks(browser) {
     const rows = ['lin-vars-both-sides', 'lin-distribute'].concat(cardRows.filter((x) => x !== 'lin-vars-both-sides' && x !== 'lin-distribute'));
     ok('print more: the card\'s rows hold both problems\' skills', cardRows.indexOf('lin-vars-both-sides') >= 0 && cardRows.indexOf('lin-distribute') >= 0, JSON.stringify(cardRows));
     ok('print more, teacher view: "More to print" has the exit ticket and the Find the mistake sheet, each with its key', await page.evaluate(() => ['prn-exit', 'prn-exit-key', 'prn-find', 'prn-find-key'].every((id) => !!document.getElementById(id))));
+    const onWords = await page.evaluate(() => { const e = document.getElementById('prn-on'); return e ? e.textContent.trim() : ''; });
+    ok('print more, teacher view: after the buttons, the skills the sheets are on, in English (the card\'s first skills, not only the open problem\'s)', /^(On|Exit ticket on): /.test(onWords) && onWords.includes(SKN['lin-vars-both-sides']) && onWords.includes(SKN['lin-distribute']), onWords);
     // the exit ticket
     await page.click('#prn-exit');
     v = await sheetOf(page);
@@ -13136,28 +13157,36 @@ async function printMoreChecks(browser) {
     const leaked = [];
     ids.forEach((id) => byId[id].solution.forEach((l) => { if (/=/.test(l) && sq(l).length >= 4 && sq(byId[id].text).indexOf(sq(l)) < 0 && sq(v.text).indexOf(sq(l)) >= 0) leaked.push(id + ': ' + l); }));
     ok('print more, exit ticket: no worked line on the ticket', leaked.length === 0, leaked.join(' | '));
+    ok('print more, teacher view: the skills on the ticket are among those named after the buttons', ids.every((id) => onWords.includes(SKN[byId[id].skills[0]])), onWords);
     await page.emulateMedia({ media: 'print' });
-    const fit = await page.evaluate(() => {
-      const pm = Array.from(document.body.children).filter((e) => e.id !== 'print-sheet' && getComputedStyle(e).display !== 'none').map((e) => e.tagName + '#' + e.id);
-      return { others: pm, copies: Array.from(document.querySelectorAll('#print-sheet .print-copy')).map((c) => ({ h: c.clientHeight, need: c.scrollHeight })) };
-    });
-    ok('print media: only the ticket prints, and each copy\'s problems fit in its half', fit.others.length === 0 && fit.copies.length === 2 && fit.copies.every((c) => c.need <= c.h + 1), JSON.stringify(fit));
-    ok('print more, exit ticket: both copies on one page (a PDF of the sheet)', (await pdfPages(page)) === 1);
+    const others = await page.evaluate(() => Array.from(document.body.children).filter((e) => e.id !== 'print-sheet' && getComputedStyle(e).display !== 'none').map((e) => e.tagName + '#' + e.id));
+    const bg = await page.evaluate(() => [getComputedStyle(document.documentElement).backgroundImage + getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.body).backgroundImage + getComputedStyle(document.body).backgroundColor]);
+    ok('print media: only the ticket prints, and no desk color under it (with "Background graphics" ticked: white)', others.length === 0 && bg.every((b) => b === 'nonergb(255, 255, 255)'), JSON.stringify({ others, bg }));
+    // (measured before the PDF: printing one fires afterprint, which takes the sheet away; section D prints on A4)
+    const fit = await paperFit(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    ok('print more, exit ticket at the printable width of Letter and A4: each copy in its half, nothing cut off, every problem\'s room to write at least 0.5 in, the problems numbered', fitsPaper(fit), JSON.stringify(fit));
+    await page.emulateMedia({ media: 'print' });
+    ok('print more, exit ticket: both copies on one page (a PDF of the sheet on Letter, the default margins)', (await pdfPages(page)) === 1);
     await page.emulateMedia({ media: 'screen' });
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     ok('print more: after printing the page is itself again', !(await page.evaluate(() => document.documentElement.classList.contains('is-printing'))));
     await page.click('#prn-exit-key');
     v = await sheetOf(page);
+    ok('print more, exit ticket with the key: its first line names the ticket\'s skills in English', !!v && v.key && v.key.skills === keySkills(v.copies[0].ids), JSON.stringify(v && v.key && v.key.skills) + ' / ' + keySkills(v ? v.copies[0].ids : []));
     ok('print more, exit ticket with the key: one answer per problem in its order, in English', !!v && v.key && v.key.lang === 'en' && v.key.title === 'Exit ticket: answer key' &&
       v.key.rows.length === v.copies[0].ids.length && v.key.rows.every((k, i) => k.id === v.copies[0].ids[i] && sq(k.text) === sq(byId[k.id].solution[byId[k.id].solution.length - 1])), JSON.stringify(v && v.key));
     await page.emulateMedia({ media: 'print' });
     ok('print more, exit ticket with the key: the key on a page of its own (two pages: the ticket, then the key)', (await pdfPages(page)) === 2 && (await sheetOf(page)).key.breaks === 'page');
     await page.emulateMedia({ media: 'screen' });
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-    // the Find the mistake worksheet
+    // the Find the mistake worksheet, right after the two tickets: none of their problems (a worksheet shows a problem's
+    // first lines and its key the fix: an exit ticket of the same visit would have its work on the other sheet)
+    const onTickets = ids.concat(v ? v.copies[0].ids : []);
     await page.click('#prn-find');
     v = await sheetOf(page);
     const items = v ? v.items : [];
+    ok('print more: the worksheet printed after the exit tickets shares no problem with them', items.length > 0 && items.every((x) => onTickets.indexOf(x.id) < 0), JSON.stringify({ tickets: onTickets, sheet: items.map((x) => x.id) }));
     ok('print more, Find the mistake sheet: its title and note in the page\'s words, ' + PRC.find.minItems + ' to ' + PRC.find.items + ' items, no key', !!v && v.kind === 'find' && v.title === STR.en['find-title'] && v.note === STR.en['pr-find-note'] &&
       items.length >= PRC.find.minItems && items.length <= PRC.find.items && v.key === null, JSON.stringify(v && { t: v.title, n: items.length }));
     const bad = [];
@@ -13184,17 +13213,21 @@ async function printMoreChecks(browser) {
     (v && v.key ? v.key.rows : []).forEach((k, i) => {
       const it = itemOf(k.id), x = v.items[i];
       const at = x.choices.findIndex((c) => c.text === c.letter + '. ' + choiceWords(it, it.mistake));   // the letter of the planted mistake's choice on the sheet
-      const want = 'Line ' + (it.slip + 1) + '. ' + 'ABC'.charAt(at) + ': ' + D.mistakeById(it.mistake).label + '. Should be: ';
+      // the same words the sheet shows for that letter (English): "Slip on line 2 · B (…) · Should be: …"
+      const want = 'Slip on line ' + (it.slip + 1) + ' · ' + 'ABC'.charAt(at) + ' (' + choiceWords(it, it.mistake) + ') · Should be: ';
       if (at < 0 || k.id !== x.id || k.text.indexOf(want) !== 0 || sq(k.text.slice(want.length)) !== sq(it.corrected)) kbad.push(k.id + ': ' + k.text + ' / want ' + want + it.corrected);
     });
-    ok('print more, Find the mistake key: per item the line, the choice\'s letter and the catalog label, and the corrected line, in English on a page of its own', !!v && v.key && v.key.lang === 'en' && v.key.title === 'Find the mistake: answer key' &&
+    ok('print more, Find the mistake key: per item the slip\'s line, the choice\'s letter with the words the sheet shows for it, and the corrected line, in English on a page of its own', !!v && v.key && v.key.lang === 'en' && v.key.title === 'Find the mistake: answer key' &&
       v.key.breaks === 'page' && findPages >= 2 && v.key.rows.length === v.items.length && kbad.length === 0, kbad.join(' | ') + ' pages ' + findPages);
+    ok('print more, Find the mistake key: its first line names the sheet\'s skills in English', !!v && v.key && v.key.skills === 'Skills: ' + v.items.map((x) => itemOf(x.id).skill).filter((x, i, a) => a.indexOf(x) === i).map((x) => SKN[x]).join('; ') + '.', JSON.stringify(v && v.key && v.key.skills));
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     // the teacher's card with the teacher view on (open since the rows were read): the keys there too
     await page.waitForSelector('#ho-card details.ho-details');
     await page.evaluate(() => { document.querySelector('#ho-card details.ho-details').open = true; });
-    ok('print more, the card with the teacher view on: the exit ticket and the sheet, with and without the key, under Details', await page.evaluate(() =>
-      ['ho-card-print-exit', 'ho-card-print-exit-key', 'ho-card-print-find', 'ho-card-print-find-key'].every((id) => { const b = document.getElementById(id); return b && !!b.closest('details.ho-details'); })));
+    ok('print more, the card with the teacher view on: the exit ticket and the sheet under Details, with no answers; their keys only in the teacher view\'s row (one place)', await page.evaluate(() =>
+      ['ho-card-print-exit', 'ho-card-print-find'].every((id) => { const b = document.getElementById(id); return b && !!b.closest('details.ho-details'); }) &&
+      !document.getElementById('ho-card-print-exit-key') && !document.getElementById('ho-card-print-find-key') && !!document.getElementById('prn-exit-key') && !!document.getElementById('prn-find-key') &&
+      document.getElementById('ho-card-print-find').textContent === 'Print a “Find the mistake” sheet (no answers)'));
     ok('print more: one sheet in the page at a time', await page.evaluate(() => document.querySelectorAll('.print-sheet').length === 1));
     // a "Find the mistake" round shown on screen: its problem is on no later ticket or worksheet (four prints of each)
     await page.click('#tab-find');
@@ -13202,15 +13235,20 @@ async function printMoreChecks(browser) {
     await page.click('.find-skill[data-skill="lin-distribute"]');
     await page.waitForSelector('#find[data-phase="spot"]');
     const roundId = await page.getAttribute('#find', 'data-item');
-    const onPaper = [];
+    const onPaper = [], pairs = [];
     for (let k = 0; k < 4; k++) {
+      const pair = [];
       for (const b of ['#prn-exit', '#prn-find']) {
         await page.click(b);
         const w = await sheetOf(page);
-        (w.kind === 'exit' ? w.copies[0].ids : w.items.map((x) => x.id)).forEach((id) => onPaper.push(id));
+        const got = w.kind === 'exit' ? w.copies[0].ids : w.items.map((x) => x.id);
+        got.forEach((id) => onPaper.push(id));
+        pair.push(got);
         await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
       }
+      pairs.push(pair);
     }
+    ok('print more: the first ticket and worksheet after the round share no problem, and the next ticket none of theirs', pairs[0][1].every((id) => pairs[0][0].indexOf(id) < 0) && pairs[1][0].every((id) => pairs[0][0].indexOf(id) < 0 && pairs[0][1].indexOf(id) < 0), JSON.stringify(pairs.slice(0, 2)));
     ok('print more: a Find the mistake round\'s problem, and the problems opened, are on no later sheet', !!roundId && onPaper.length > 0 && onPaper.indexOf(roundId) < 0 && seen.every((id) => onPaper.indexOf(id) < 0), roundId + ' / ' + onPaper.join(','));
     const stored = await page.evaluate(() => ({ local: Object.keys(localStorage), session: sessionStorage.length }));
     ok('print more, teacher view: nothing stored but the teacher-view switch (rule 4), no page errors', errors.length === 0 && stored.session === 0 && stored.local.every((k) => k === 'stepcheck-teacher'), errors.join(' | ') + JSON.stringify(stored));
@@ -13227,7 +13265,7 @@ async function printMoreChecks(browser) {
     await page.evaluate(() => { document.querySelector('#ho-card details.ho-details').open = true; });
     ok('print more, card (es): the exit ticket and the sheet under Details with no key buttons while the teacher view is off', await page.evaluate(() =>
       !!document.getElementById('ho-card-print-exit') && !!document.getElementById('ho-card-print-find') && !document.getElementById('ho-card-print-exit-key') && !document.getElementById('ho-card-print-find-key') &&
-      document.getElementById('ho-card-print-exit').textContent === 'Print an exit ticket (no answers)' && !!document.getElementById('ho-card-print-find').closest('details.ho-details')));
+      document.getElementById('ho-card-print-exit').textContent === 'Print an exit ticket (no answers)' && document.getElementById('ho-card-print-find').textContent === 'Print a “Find the mistake” sheet (no answers)' && !!document.getElementById('ho-card-print-find').closest('details.ho-details')));
     await page.click('#ho-card-print-exit');
     let v = await sheetOf(page);
     ok('print more, card (es): the exit ticket in Spanish, two copies, fresh problems of the skill, no key', !!v && v.kind === 'exit' && v.lang === 'es' && v.copies.length === 2 && v.copies.every((c) => c.title === STR.es['pr-exit-title'] && c.note === STR.es['pr-note']) &&
@@ -13250,9 +13288,83 @@ async function printMoreChecks(browser) {
     const ink = await page.evaluate(() => { const s = getComputedStyle(document.getElementById('print-sheet')); return { color: s.color, rule: getComputedStyle(document.querySelector('#print-sheet .print-work')).borderBottomColor }; });
     const lum = (c) => { const m = /(\d+),\s*(\d+),\s*(\d+)/.exec(c); return m ? (Number(m[1]) + Number(m[2]) + Number(m[3])) / 3 : 255; };
     ok('print more, card (es, dark theme): the sheet prints dark ink, and the writing lines show', lum(ink.color) < 60 && lum(ink.rule) < 200, JSON.stringify(ink));
+    const pageBg = await page.evaluate(() => [document.documentElement, document.body].map((e) => getComputedStyle(e).backgroundImage + getComputedStyle(e).backgroundColor));
+    ok('print more, card (es, dark theme): no dark canvas around the sheet either (with "Background graphics" ticked: white)', pageBg.every((b) => b === 'nonergb(255, 255, 255)'), JSON.stringify(pageBg));
     await page.emulateMedia({ media: 'screen' });
     ok('print more, card (es): 320 px, no page scroll sideways', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     ok('print more, card (es): nothing stored, no page errors', errors.length === 0 && await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0), errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- C. fresh means fresh (the ideas step 3 review): the warm-up's problems, whose answers were on screen, are on no
+  // sheet. A catch-all slip three times opens the warm-up on three other problems of the skill (src/app.js warmOwn)
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?set=pool-lin-vars-both-sides-5', init: PRINT_STUB });
+    await page.waitForSelector('#tab-link');
+    await teacherSwitch(page, '#teacher-toggle', true);
+    await page.fill('#line-0', 'x + 9 = 18');
+    for (let i = 1; await page.$('#line-' + i); i++) await page.fill('#line-' + i, '');
+    await page.click('#btn-check');
+    await tryAgain(page); await tryAgain(page);
+    await page.waitForSelector('.warm-problem');
+    const norm = (t) => String(t).replace(/\s+/g, ' ').trim();
+    const warmIds = [];
+    for (let i = 0; i < 3; i++) {
+      const q = norm(await text(page, '.warm-problem'));
+      const wp = D.problems.find((p) => p.text && !p.story && norm(p.text) === q);
+      if (wp) warmIds.push(wp.id);
+      if (i === 0) {   // a miss, then "Show me how": the answer on screen
+        await page.fill('#warm-input', 'x = 999');
+        await page.press('#warm-input', 'Enter');
+        await page.click('[data-fk="warm-show"]');
+      } else await page.click('[data-fk="warm-skip"]');
+      await page.waitForSelector('.warm-shown');
+      await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]');
+    }
+    ok('print more, fresh: the warm-up asked three other problems of the skill', warmIds.length === 3 && new Set(warmIds).size === 3 && warmIds.every((id) => byId[id].skills[0] === 'lin-vars-both-sides' && id !== 'pool-lin-vars-both-sides-5'), JSON.stringify(warmIds));
+    await page.waitForSelector('#prn-exit');
+    const sheets = [];
+    const printOne = async (sel) => {
+      if (!(await page.$(sel))) return null;
+      await page.click(sel);
+      const w = await sheetOf(page);
+      await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+      sheets.push({ sel, ids: w ? w.all : [] });
+      return w;
+    };
+    await printOne('#prn-exit');
+    await printOne('#prn-find');
+    await printOne('#prn-skill');   // the teacher view's "Fresh problems of this skill" (build step 6): fresh and printed ones first
+    for (let k = 0; k < 5; k++) await printOne('#prn-exit');
+    for (let k = 0; k < 2; k++) await printOne('#prn-find');
+    const onWarm = sheets.filter((x) => x.ids.some((id) => warmIds.indexOf(id) >= 0 || id === 'pool-lin-vars-both-sides-5'));
+    ok('print more, fresh: after a warm-up whose answers were shown, none of its problems (nor the open one) is on any of ' + sheets.length + ' sheets (tickets, worksheets, the skill\'s sheet)',
+      sheets.length >= 10 && sheets.filter((x) => x.sel === '#prn-exit').length === 6 && sheets.some((x) => x.sel === '#prn-find') && sheets.some((x) => x.sel === '#prn-skill') && onWarm.length === 0, JSON.stringify(onWarm.length ? onWarm : sheets.map((x) => x.sel)));
+    ok('print more, fresh: the first worksheet shares no problem with the first ticket', sheets[1].sel !== '#prn-find' || sheets[1].ids.every((id) => sheets[0].ids.indexOf(id) < 0), JSON.stringify(sheets.slice(0, 2)));
+    ok('print more, fresh: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- D. long stories at the printable width of the paper (the ideas step 3 review: a third story lost its room to
+  // write): a story-only skill in English on Letter and a long Spanish story skill on A4, three tickets each
+  for (const c of [{ lang: 'en', id: D.problems.find((p) => p.skills[0] === 'lin-interpret-solution' && p.story).id, format: 'Letter' }, { lang: 'es', id: 'pool-seq-arith-find-n-1', format: 'A4' }]) {
+    const { page, ctx, errors } = await newPage(browser, { query: '?' + (c.lang === 'es' ? 'lang=es&' : '') + 'set=' + c.id, init: PRINT_STUB });
+    await page.waitForSelector('#tab-link');
+    await teacherSwitch(page, '#teacher-toggle', true);
+    await page.waitForSelector('#prn-exit');
+    const fits = [], pages = [], stories = [];
+    for (let k = 0; k < 3; k++) {
+      await page.click('#prn-exit');
+      const v = await sheetOf(page);
+      stories.push(v && v.copies[0].ids.every((id) => !!byId[id].story));
+      fits.push(await paperFit(page));
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.emulateMedia({ media: 'print' });
+      pages.push(await pdfPages(page, c.format));
+      await page.emulateMedia({ media: 'screen' });
+      await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    }
+    ok('print more, ' + c.lang + ' stories (' + byId[c.id].skills[0] + '): three tickets of stories, each copy in its half at Letter and A4 width, every room to write at least 0.5 in, one page each (' + c.format + ' PDF)',
+      stories.every(Boolean) && fits.every(fitsPaper) && pages.every((n) => n === 1), JSON.stringify({ stories, pages, fits: fits.map((f) => f.map((x) => x.copies.map((y) => y.h + (y.over ? ' cut off' : '') + ':' + y.work.join('/')))) }));
+    ok('print more, ' + c.lang + ' stories: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 }

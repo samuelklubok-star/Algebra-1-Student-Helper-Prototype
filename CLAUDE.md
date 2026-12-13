@@ -555,31 +555,49 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`#prn-skill-key`, and `-print-key` on the card while the teacher view is on). Tested by `test/printpack.js` and
   `test/e2e.js` (`E2E_ONLY=print`, with `window.print` replaced by a counter and print media emulated).
   Ideas step 3, two more sheets. `exitPick(skills, problems, opts)` (the exit ticket: `print.exit.problems` (3) fresh
-  problems, one skill after another over the first `exit.maxSkills`, only problems whose words are at most `maxChars`
-  and whose worked solution has at most `maxLines` lines; a problem opened this visit or shown in a "Find the mistake"
-  round (`prnAvoid`: `PRN.seen` and `FMS.seen`) never, even when none is left) and
-  `findPick(skills, F, opts)` (the "Find the mistake" worksheet: up to `print.find.items` (4) items from `src/find.js`,
-  `F.pick` so only offered items, never a problem in `opts.avoid`, one skill after another, then, only while fewer than
-  `find.minItems` (3), the skills `find.under` links below (`opts.prereqs`); each with `F.choices`: the planted mistake
-  and two fair others). The skills (`prnPracticed` in `src/app.js`): the hand-off card's rows, the main skill of the
-  problem opened last first (`PRN.seen` keeps the order of opening), else the open problem's main skill. `prnExit` draws
-  the ticket twice on one page (`.print-exit`, two `.print-copy` of 4.7 in with a dashed `.print-cut`); `prnFind` draws
-  each item (the problem, a story by its words and never its equation, "Here is a student’s work.", "Line n:" and the
-  sample's lines as written, then `pr-find-which` with a blank, `pr-find-what` with the three choices A to C, each a box
-  and its words: the `find-ch-` plain words when they pass the leak guard next to the item's problem, else the catalog
-  label, as on screen, and `pr-find-write` with a line to write on); a print moves on to another set (`PRN.findN`). The
-  worksheet's plan is worked out once per skills, visit's problems and print (`prnFindPlan`; `PRN.kinds` keeps each
+  problems, one skill after another over the first `exit.maxSkills` skills that have a problem to print (a screen-only
+  skill takes no place), only problems whose words are at most `maxChars` and whose worked solution has at most
+  `maxLines` lines; a problem in `opts.avoid` never, even when none is left; one in `opts.later` (already on a sheet this
+  visit) only when no other is left) and `findPick(skills, F, opts)` (the "Find the mistake" worksheet: up to
+  `print.find.items` (4) items from `src/find.js`, `F.pick` so only offered items, never one whose problem's kind is in
+  `print.skipKinds` (`opts.kindOf(item)`: no graph item on paper, so the "graphs are never printed" rule holds on every
+  sheet), never a problem in `opts.avoid`, one skill after another, then, only while fewer than `find.minItems` (3), the
+  skills `find.under` links below (`opts.prereqs`); items in `opts.later` only to fill a sheet that would be shorter than
+  `minItems`; each with `F.choices`: the planted mistake and two fair others). `pick()` (build step 6) takes `opts.later`
+  too: after the fresh problems, before the seen ones. Fresh (`prnAvoid` in `src/app.js`): every problem the student saw
+  this visit, from what the page already keeps (`warmAvoid`: `rvUsed()`, so the check-ups' and unlock checks' questions,
+  the Quick review's questions and the worked lines or answers it showed, the problems solved, `FMS.seen`, and "Today's
+  session"'s problems and review questions; `PRN.seen`; every `state.session.warmSeen` "problem:" id; `ssPlanKeys()`);
+  `PRN.printed` (the ids put on any sheet this visit, read from the sheet's `[data-id]` in `prnOut`) is every picker's
+  `later`, so a ticket and a worksheet printed one after the other share no problem while others are left. The skills
+  (`prnPracticed`): the hand-off card's rows, the main skill of the problem opened last first (`PRN.seen` keeps the
+  order of opening), else the open problem's main skill. `prnExit` draws the ticket twice on one page (`.print-exit`,
+  two `.print-copy` of at least 4.7 in with a dashed `.print-cut`; each copy a flex column whose problems share the half
+  page, each problem's `.print-work` taking what its words leave, at least .5 in, numbered by a CSS counter on `.print-q`;
+  no `overflow: hidden`: a copy that needs more grows rather than cut a problem off); `prnFind` draws each item (the
+  problem, a story by its words and never its equation, "Here is a student’s work.", "Line n:" and the sample's lines as
+  written, then `pr-find-which` with a blank, `pr-find-what` with the three choices A to C, each a box and its words: the
+  `find-ch-` plain words when they pass the leak guard next to the item's problem, else the catalog label, as on screen,
+  and `pr-find-write` with a line to write on); a print moves on to another set (`PRN.findN`). The worksheet's plan is
+  worked out once per skills, visit's problems, printed problems and print (`prnFindPlan`; `PRN.kinds` keeps each
   problem's kind), and its button shows only with at least `minItems` items. Ways in (`prnMoreButtons`): the same
-  paragraph under the hand-off card's Details ("Print an exit ticket (no answers)", "Print a Find the mistake sheet (no
-  answers)", ids `-print-exit` / `-print-find`) and the teacher view's "More to print" row (`#prn-exit`, `#prn-find`);
-  the keys only with the teacher view on (`-exit-key`, `-find-key`: English, on a page of their own; the ticket's
-  answers in order, and per item "Line n. B: <catalog label>. Should be: <corrected line>"). Nothing about the student
-  is on a sheet (no name line either). The sheets print dark ink on white whatever the screen's theme (`color-scheme:
-  light; color: CanvasText` in the print styles). Words: `pr-exit-title`, `pr-find-note`, `pr-line`, `pr-find-which`,
+  paragraph under the hand-off card's Details, with no answers only ("Print an exit ticket (no answers)", "Print a
+  “Find the mistake” sheet (no answers)", ids `-print-exit` / `-print-find`), and the teacher view's "More to print" row
+  (`#prn-exit`, `#prn-find`, and with `words.keys` the keys `#prn-exit-key`, `#prn-find-key`: the one place for them),
+  with `#prn-on` under it naming the skills each sheet would be on (`prnOnWords`, English). A key (English, on a page of
+  its own) starts with "Skills: …" (`prnKeySkills`), then the ticket's answers in order, or per item "Slip on line n · B
+  (the English words of the sheet's choice, `prnFindLabelEn`) · Should be: <corrected line>". The link maker on
+  `/teacher` (`#lk-print` in `src/teacher.js`) says in one sentence how to reach "More to print" for a skill. Nothing
+  about the student is on a sheet (no name line either: the owner's call). The sheets print dark ink on white whatever
+  the screen's theme (`color-scheme: light; color: CanvasText` in the print styles), with no desk color under them
+  (`html.is-printing body { background: none }`). Words: `pr-exit-title`, `pr-find-note`, `pr-line`, `pr-find-which`,
   `pr-find-what`, `pr-find-write` (and the `find-` keys). Tested by `test/printpack.js` (every skill's ticket and sheet,
-  fresh, offered, fair choices whose words pass the leak guard in both languages, the fill rule) and `test/e2e.js`
-  (`E2E_ONLY=print-more`: both sheets with and without the key, the page count of a PDF Chromium prints, Spanish at 320
-  px in the dark theme, nothing stored); the snapshot `8-hand-off-card-details.yml` carries the two new buttons.
+  fresh, offered, on paper, fair choices whose words pass the leak guard in both languages, the fill rule, `later`, a
+  screen-only skill first) and `test/e2e.js` (`E2E_ONLY=print-more`: both sheets with and without the key, the page
+  count of a PDF Chromium prints with its default margins, the copies measured at the printable width of Letter (739 px)
+  and A4 (717 px) with long English and Spanish stories, a warm-up's problems on no sheet, a ticket and the next
+  worksheet sharing nothing, Spanish at 320 px in the dark theme, nothing stored); the snapshot
+  `8-hand-off-card-details.yml` carries the two new buttons.
 - Adult brief (build step 7): `src/brief.js` (UMD `window.StepCheckBrief`, plain ES5, after `src/printpack.js`; it reads
   the engine, `src/problems.js` and `src/steps.js` only when called). `make(r, ctx)` gives, for a check's first flagged
   line, the slip the engine named (`mistake`, never the AI coach's pick; `safe: false` when its name says the answer, and

@@ -470,10 +470,14 @@ Two more sheets of the same kind. The exit ticket holds fresh bank problems on t
 skills worked on in this visit, ids the page already keeps in memory), twice on one page; the worksheet holds planted
 sample work from the bank ("a student's work" is the bank's made-up sample, never the student's own lines) with three
 choices from the built-in catalog. Neither holds a name, a name line, the student's work or a result. To keep them fresh
-the page uses the problems opened in this visit and the "Find the mistake" rounds shown (memory only, gone when the page
-closes), and remembers how many worksheets it printed in this visit so the next one is another set. The answer keys print
-only from the teacher view. Everything is built in the page's memory and handed to the browser's print dialog; nothing is
-stored or sent, and no AI is called.
+the page leaves out every problem the student saw in this visit, using only lists it already keeps in memory for its own
+features: the problems opened, the warm-up questions asked, the Quick review's questions and the worked lines it showed,
+the check-up and unlock questions, Today's session's planned problems and the "Find the mistake" rounds shown. It also
+remembers which problems it put on a sheet in this visit and how many worksheets it printed, so the next sheet is
+another set (ids and a count, memory only, gone when the page closes). The answer keys print only from the teacher view;
+a key names the skills the sheet covers. Everything is built in the page's memory and handed to the browser's print
+dialog; nothing is stored or sent, and no AI is called. The teacher page's link maker only says in words how to reach
+these sheets; it adds nothing to a link.
 
 ## Adult brief (build step 7, December 2026)
 

@@ -370,10 +370,22 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .print-sheet li { margin: 0 0 6pt; break-inside: avoid; }
   .print-sheet .print-work { height: 7em; border-bottom: 1px solid GrayText; margin-bottom: 8pt; }
   .print-sheet .print-key { break-before: page; }
-  /* ideas step 3: the exit ticket, two copies of half a page each with a line to cut between them */
-  .print-exit .print-copy { height: 4.7in; overflow: hidden; break-inside: avoid; }
+  /* with "Background graphics" ticked in the print dialog, neither the desk color nor the dark theme's canvas shows
+     around the sheet: while a sheet prints, the page is in the light scheme and white (html:root outranks the dark
+     theme's :root blocks) */
+  html:root.is-printing { color-scheme: light; }
+  html.is-printing, html.is-printing body { background: Canvas; }
+  /* ideas step 3: the exit ticket, two copies of half a page each with a line to cut between them. Each copy is a column:
+     its problems share the half page, and each problem's room to write takes what its words leave (at least .5in), so a
+     long story never cuts off the last problem's room. A copy that needs more grows (and moves the second copy to a page
+     of its own) rather than hide anything. The numbers are drawn by a counter: a flex box has no list marker. */
+  .print-exit .print-copy { min-height: 4.7in; display: flex; flex-direction: column; break-inside: avoid; }
   .print-exit h1 { font-size: 14pt; }
-  .print-exit .print-work { height: .85in; margin-bottom: 4pt; }
+  .print-exit .print-copy > ol { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding-left: 0; list-style: none; counter-reset: exit-q; }
+  .print-exit .print-copy > ol > li { flex: 1 1 0; display: flex; flex-direction: column; counter-increment: exit-q; }
+  .print-exit .print-q { padding-left: 1.6em; text-indent: -1.6em; }
+  .print-exit .print-q::before { content: counter(exit-q) "."; display: inline-block; width: 1.6em; text-indent: 0; }
+  .print-exit .print-work { flex: 1 1 auto; height: auto; min-height: .5in; margin-bottom: 0; }
   .print-exit .print-cut { border-top: 1px dashed GrayText; margin: .15in 0; }
   /* the "Find the mistake" worksheet: each problem kept on one page, its lines numbered by words, a box per choice */
   .print-find .print-find-item { break-inside: avoid; margin-bottom: 14pt; }
