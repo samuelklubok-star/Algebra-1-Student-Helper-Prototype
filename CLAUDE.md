@@ -499,10 +499,15 @@ this one describes the layout at more length, file by file. If they disagree, th
   new part, once per skill per visit; under it, ideas step 7 (review item 254), the save code's ONE line in the tree note
   (`saveLineFor` / `saveLineEl`: `p.save-line#save-line`, "Your save code: " (`save-title`) and `code.save-line__code#save-line-code`,
   the tree box's code from `saveCode()` in groups of 4 (`span.save-line__g`, a `<wbr>` after each dash), `aria-hidden`, then
-  its letters spelled in `.sr-only`, not selectable, then `save-line` "Write it down to keep today's progress."), only with
+  its letters spelled in `.sr-only` by `spellCode()` (group by group, ", " between them; the tree box's label too), not
+  selectable, then `save-line` "Write it down. Next time, type it on the Skill tree tab."), only with
   the feedback of the work that finished the skill (`LOOK.saveLine`, set by `celebrateSkills` with the celebrations on or
-  off; a later check drops it), `saveLineSync()` bringing the code up to date as the Practice tab comes back (still hidden,
-  so nothing is read again); not a control, no focus move, no pop-up or leave prompt, nothing stored or sent
+  off; a later check drops it; not in Regents practice's multiple-choice panel), `saveLineSync()` bringing the code up to
+  date as the Practice tab comes back (still hidden, so nothing is read again) and `saveLineResync()` (the same, the
+  feedback quiet through `liveQuiet`) when a "Quick review" answer under the feedback changes the record (`rvSend`);
+  `saveLineIntoView()` scrolls just enough to show the tree note's top to the line's bottom after the student's own Check
+  (never taking the verdict off the top) and after the explanation that finished the skill (`progressExplained` returns
+  true); not a control, no focus move, no pop-up or leave prompt, nothing stored or sent
   (`E2E_ONLY=save-line`); the help notion is `solveHelp()`, the tree's own; a clean solve after a warm-up answer on screen says `cele-example`,
   feel review 1.3; an example from "See an example" or "What's next?" level 4 is help since owner decision 3) and the tutor view's "Sounds off for everyone on this device" switch (memory only) are in `src/app.js`. UMD, plain ES5.
   Tested by `test/look-pieces.js` and `test/e2e.js` (`E2E_ONLY=look-celebrate`, Web Audio replaced by a recorder).

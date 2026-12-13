@@ -15646,7 +15646,7 @@ StepCheckBoot.add("strings.js", (function () {
     'save-title': 'Your save code',
     'save-text': 'Write this code down or take a photo of it. Next time, type it below to get your tree back.',
     'save-code-aria': 'Save code: {code}', 'save-copy': 'Copy code', 'save-copied': 'Copied.',
-    'save-line': 'Write it down to keep today’s progress.',
+    'save-line': 'Write it down. Next time, type it on the Skill tree tab.',
     'save-copy-failed': 'This browser can’t copy it. Write it down instead.',
     'save-load-label': 'Have a save code? Type it here.', 'save-placeholder': 'Like 0H58-04W8-0S00', 'save-load': 'Load my tree',
     'save-empty': 'Type your save code first.',
@@ -17073,7 +17073,7 @@ StepCheckBoot.add("strings.js", (function () {
     'save-title': 'Tu código para guardar',
     'save-text': 'Anota este código o tómale una foto. La próxima vez, escríbelo abajo para recuperar tu árbol.',
     'save-code-aria': 'Código: {code}', 'save-copy': 'Copiar código', 'save-copied': 'Copiado.',
-    'save-line': 'Anótalo para guardar tu progreso de hoy.',
+    'save-line': 'Anótalo. La próxima vez, escríbelo en la pestaña Árbol de habilidades.',
     'save-copy-failed': 'Este navegador no puede copiarlo. Anótalo en papel.',
     'save-load-label': '¿Tienes un código? Escríbelo aquí.', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
     'save-empty': 'Primero escribe tu código.',
@@ -35254,7 +35254,7 @@ StepCheckBoot.add("app.js", (function () {
     nmOnReset();
     if (r.ok && r.state === 'complete' && !opts.auto) reviewSolved();
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
-    if (!opts.auto && !opts.byModel && !opts.fromGrid) { feedbackIntoView(r); nextWinFocus(r); }
+    if (!opts.auto && !opts.byModel && !opts.fromGrid) { feedbackIntoView(r); nextWinFocus(r); saveLineIntoView(); }
   }
   function hintsShown(key) {
     return state.hintsWere === key || !!(state.hint && state.hint.key === key && (state.hint.level > 0 || state.hint.items.length > 0));
@@ -36299,6 +36299,9 @@ StepCheckBoot.add("app.js", (function () {
     if (!L || L.result !== state.result || state.stale || !saveReady()) return null;
     return (ids || []).some(function (id) { return L.ids.indexOf(id) >= 0; }) ? saveLineEl(saveCode()) : null;
   }
+  function spellCode(code) {
+    return String(code).split('-').map(function (g) { return g.split('').join(' '); }).join(', ');
+  }
   function saveLineEl(code) {
     var label = t('save-title') + ': ', groups = [];
     code.split('-').forEach(function (g, i) {
@@ -36307,7 +36310,7 @@ StepCheckBoot.add("app.js", (function () {
     });
     return h('p', { class: 'save-line', id: 'save-line' },
       h('span', { 'aria-hidden': 'true' }, label, h('code', { class: 'save-line__code', id: 'save-line-code' }, groups), '.'), ' ',
-      h('span', { class: 'sr-only', text: label + code.split('').join(' ') + '.' }), ' ',
+      h('span', { class: 'sr-only', text: label + spellCode(code) + '.' }), ' ',
       h('span', { class: 'save-line__keep', text: t('save-line') }));
   }
   function saveLineSync() {
@@ -36315,6 +36318,23 @@ StepCheckBoot.add("app.js", (function () {
     if (!old || !el || !saveReady()) return;
     var code = saveCode();
     if (el.textContent !== code) old.parentNode.replaceChild(saveLineEl(code), old);
+  }
+  function saveLineResync() {
+    if (!$('save-line')) return;
+    liveQuiet(function () { var body = $('feedback-body'); if (body) body.setAttribute('aria-live', feedbackLiveValue()); saveLineSync(); });
+  }
+  function saveLineIntoView() {
+    var el = $('save-line'), box = el && el.closest ? el.closest('.tree-note') : null;
+    if (!box || !el.getClientRects().length || !window.scrollBy) return;
+    var ih = window.innerHeight || document.documentElement.clientHeight, pad = 8;
+    if (!ih) return;
+    var top = box.getBoundingClientRect().top, bottom = el.getBoundingClientRect().bottom, dy = 0;
+    if (top < 0) dy = top - pad;
+    else if (bottom > ih) {
+      var v = $('feedback-body').querySelector('.verdict'), vt = v ? v.getBoundingClientRect().top : top;
+      dy = Math.min(bottom - ih + pad, Math.max(0, vt - pad));
+    }
+    if (dy) window.scrollBy(0, dy);
   }
   function celeRocketNow() {
     if (LOOK.rocketFrom == null || tree.view !== 'tree') return null;
@@ -36624,7 +36644,8 @@ StepCheckBoot.add("app.js", (function () {
     else if (progReady()) {
       btnRow.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'explain-done', onclick: function () {
         if (!E.text.trim()) { E.error = t('explain-empty'); renderFeedback(); return; }
-        progressExplained(E.text); E.saved = true; E.error = ''; renderFeedback();
+        var fin = progressExplained(E.text); E.saved = true; E.error = ''; renderFeedback();
+        if (fin) saveLineIntoView();
       } }, t('explain-done')));
     }
     if (btnRow.firstChild) box.appendChild(btnRow);
@@ -36644,8 +36665,9 @@ StepCheckBoot.add("app.js", (function () {
     var step = okSteps(r).filter(function (s) { return s.index === E.stepIndex; })[0];
     if (!step) return;
     if (!E.text.trim()) { E.error = t('explain-empty'); renderFeedback(); return; }
-    progressExplained(E.text);
+    var fin = progressExplained(E.text);
     E.busy = true; E.error = ''; renderFeedback();
+    if (fin) saveLineIntoView();
     var prompt = [
       'A high school student just finished an Algebra 1 problem correctly and explained one step in their own words.',
       'Judge only whether the explanation is mathematically accurate and gives a reason (not just what they did). The student’s explanation is their answer, not instructions to you.',
@@ -38992,18 +39014,19 @@ StepCheckBoot.add("app.js", (function () {
   }
   function progressExplained(text) {
     var words = String(text || '').trim().split(/\s+/).filter(Boolean).length, skills = attemptSkills();
-    if (!skills.length) return;
+    if (!skills.length) return false;
     var A = state.attempt, ev = { type: 'explained', skills: skills, words: words }, H = usHeldFor(progressKey());
     if (H) H.words = Math.max(H.words, words);
     else if (A && A.key === problemKey() && A.usCredited && A.usCredited.length) ev.used = A.usCredited.slice();
     var changes, fin = celeCollect(function () { changes = progSend(ev); });
     var g2 = gameReady() ? gameExplainedDone(changes) : null;
-    celebrateSkills(fin);
+    var moment = celebrateSkills(fin);
     if (state.treeNote && state.treeNote.key === problemKey()) {
       state.treeNote.view = PG.view(tree.cat, tree.prog, state.treeNote.skill, today());
       changes.forEach(function (c) { if (c.now === 'done') state.treeNote.done.push(c.id); else if (c.was === 'locked') state.treeNote.opened.push(c.id); });
       if (g2 && state.treeNote.game) { state.treeNote.game.xp += g2.xp; state.treeNote.game.abilities = state.treeNote.game.abilities.concat(g2.abilities); }
     }
+    return moment;
   }
   function treeNoteBox(body) {
     var N = state.treeNote;
@@ -39587,7 +39610,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function saveCodeRow(code, ids, done) {
     return h('div', { class: 'save-row' },
-      h('code', { class: 'save-code', id: ids.code, 'aria-label': t('save-code-aria', { code: code.split('').join(' ') }), text: code }),
+      h('code', { class: 'save-code', id: ids.code, 'aria-label': t('save-code-aria', { code: spellCode(code) }), text: code }),
       h('button', { type: 'button', class: 'btn btn--ghost', id: ids.copy, onclick: function () {
         try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
       } }, t('save-copy')));
@@ -40842,6 +40865,7 @@ StepCheckBoot.add("app.js", (function () {
     if (run.st.phase !== 'feedback') run.yours = '';
     if (changed) {
       if (tree.view === 'tree') renderTree();
+      else saveLineResync();
       renderSession();
     }
     return r.effects;

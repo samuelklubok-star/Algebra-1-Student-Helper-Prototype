@@ -235,8 +235,9 @@
     'save-title': 'Your save code',
     'save-text': 'Write this code down or take a photo of it. Next time, type it below to get your tree back.',
     'save-code-aria': 'Save code: {code}', 'save-copy': 'Copy code', 'save-copied': 'Copied.',
-    // ideas step 7: the line under “You finished …!” after the save code (src/app.js saveLineEl)
-    'save-line': 'Write it down to keep today’s progress.',
+    // ideas step 7: the line under “You finished …!” after the save code (src/app.js saveLineEl); it names the tab where the
+    // code goes next time by the tab's own label (view-tree), since many students never leave Practice
+    'save-line': 'Write it down. Next time, type it on the Skill tree tab.',
     'save-copy-failed': 'This browser can’t copy it. Write it down instead.',
     'save-load-label': 'Have a save code? Type it here.', 'save-placeholder': 'Like 0H58-04W8-0S00', 'save-load': 'Load my tree',
     'save-empty': 'Type your save code first.',
@@ -1766,7 +1767,7 @@
     'save-title': 'Tu código para guardar',
     'save-text': 'Anota este código o tómale una foto. La próxima vez, escríbelo abajo para recuperar tu árbol.',
     'save-code-aria': 'Código: {code}', 'save-copy': 'Copiar código', 'save-copied': 'Copiado.',
-    'save-line': 'Anótalo para guardar tu progreso de hoy.',
+    'save-line': 'Anótalo. La próxima vez, escríbelo en la pestaña Árbol de habilidades.',
     'save-copy-failed': 'Este navegador no puede copiarlo. Anótalo en papel.',
     'save-load-label': '¿Tienes un código? Escríbelo aquí.', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
     'save-empty': 'Primero escribe tu código.',

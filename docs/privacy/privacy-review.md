@@ -555,11 +555,13 @@ teacher; like the card, it says nothing about who the student is. No AI is calle
 ## The save code under "You finished …!" (ideas step 7, December 2026)
 
 When a skill becomes done through the student's own work (a solve, the step explained after it, or the skills named after
-it), the "You finished …!" line in the feedback now has one more line under it: "Your save code: 0H74-…. Write it down to
-keep today's progress." The code is the same save code the Skill tree tab's box shows, worked out in the page's memory
-from the visit's progress when the line is drawn (and again when the student comes back to the Practice tab), so it holds
-exactly what the save code holds (the section on the skill tree's save code above) and nothing more; the save code's
-format is unchanged. It shows once per finished skill per visit and goes with the next check. Nothing is stored in the
+it), the "You finished …!" line in the feedback now has one more line under it: "Your save code: 0H74-…. Write it down.
+Next time, type it on the Skill tree tab." (Regents practice's multiple-choice panel says "You finished …!" in its own
+words with no code line.) The code is the same save code the Skill tree tab's box shows, worked out in the page's memory
+from the visit's progress when the line is drawn (and again when the student comes back to the Practice tab or a "Quick
+review" answer changes the progress), so it holds exactly what the save code holds (the section on the skill tree's save
+code above) and nothing more; the save code's format is unchanged. The page scrolls just enough to show the line; the
+focus does not move. It shows once per finished skill per visit and goes with the next check. Nothing is stored in the
 browser (no storage, no cookie), nothing is sent, the class totals have no new field, there is no pop-up and the page sets
 no leave prompt (`beforeunload`). The code is on the student's screen, as it already was on the tree tab and on the
 closing screen of "Today's session"; it says nothing about who the student is. No AI is called.

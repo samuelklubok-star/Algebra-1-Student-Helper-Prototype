@@ -203,6 +203,9 @@ async function treeAllStatus(page) {
   return out;
 }
 const doneOf = (all) => Object.keys(all).filter((id) => all[id] === 'done').sort();
+// a save code as a screen reader hears it (src/app.js spellCode, ideas step 7 review): each group's letters one by one,
+// ", " between the groups (the tree box's label and the line under "You finished …!")
+const spellSave = (code) => String(code).split('-').map((g) => g.split('').join(' ')).join(', ');
 // a skill's state as the tree shows it (data-status), read on the tree tab; the tab that was open comes back after
 async function treeStatus(page, id, withText) {
   const onPractice = await page.evaluate(() => document.getElementById('view-tree').hidden);
@@ -10783,7 +10786,7 @@ async function fixes2026Students(browser) {
       label: document.getElementById('ss-code-text') ? document.getElementById('ss-code-text').getAttribute('aria-label') : null, copy: (document.getElementById('ss-code-copy') || {}).textContent || null,
       copyH: document.getElementById('ss-code-copy') ? document.getElementById('ss-code-copy').getBoundingClientRect().height : 0 }));
     ok('fix 2-11: after "Save my progress" the session\'s closing screen shows the save code with what to do with it next time, and a Copy button', c.line === STR.en['ss-close-code'] && /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/.test(c.code || '') &&
-      c.label === 'Save code: ' + c.code.split('').join(' ') && c.copy === 'Copy code' && c.copyH >= 44, JSON.stringify(c));
+      c.label === 'Save code: ' + spellSave(c.code) && c.copy === 'Copy code' && c.copyH >= 44, JSON.stringify(c));
     // review S-4: the Quick review covers done skills only, so the line never promises a review of today's skill
     ok('fix S-4: the save code line says why to bring it back without promising a review (English and Spanish)',
       !/review/i.test(STR.en['ss-close-code']) && !/repaso/i.test(STR.es['ss-close-code']) && /next time/i.test(STR.en['ss-close-code']), STR.en['ss-close-code'] + ' | ' + STR.es['ss-close-code']);
@@ -18295,7 +18298,7 @@ async function dec6Checks(browser) {
     await page.waitForSelector('#ss-code-text');
     f = await facts(page);
     ok('dec-6: Enter on "Save my progress" shows the code in its place: one line on what to do with it (write it down or copy it; type it on the Skill tree tab next time), the code with its letters spoken one by one, and "Copy code"; the focus on the line, which the code describes', f.save === null && f.line === STR.en['ss-close-code'] &&
-      /write this code down or copy it/i.test(f.line) && /next time/i.test(f.line) && /Skill tree/.test(f.line) && CODE_RE.test(f.code || '') && f.label === 'Save code: ' + f.code.split('').join(' ') && !!f.copy && f.copy.words === STR.en['save-copy'] && f.copy.h >= 44 &&
+      /write this code down or copy it/i.test(f.line) && /next time/i.test(f.line) && /Skill tree/.test(f.line) && CODE_RE.test(f.code || '') && f.label === 'Save code: ' + spellSave(f.code) && !!f.copy && f.copy.words === STR.en['save-copy'] && f.copy.h >= 44 &&
       f.focus === 'ss-code-line' && f.lineDesc === 'ss-code-text' && f.note === '', JSON.stringify(f));
     ok('dec-6: pressing "Save my progress" copies nothing (only "Copy code" does)', (await clip(page)) === clip0 && clip0 !== f.code, String(clip0));
     await page.screenshot({ path: path.join(SHOTS, 'dec-6-save-code-en.png'), fullPage: true });
@@ -18358,7 +18361,7 @@ async function dec6Checks(browser) {
     await page.click('#ss-save');
     await page.waitForSelector('#ss-code-text');
     f = await facts(page);
-    ok('dec-6, Spanish 320 px: the line, the code ("Código: …") and "Copiar código" in Spanish, all inside the width, no page scroll sideways', f.line === STR.es['ss-close-code'] && /Árbol de habilidades/.test(f.line) && CODE_RE.test(f.code || '') && f.label === 'Código: ' + f.code.split('').join(' ') &&
+    ok('dec-6, Spanish 320 px: the line, the code ("Código: …") and "Copiar código" in Spanish, all inside the width, no page scroll sideways', f.line === STR.es['ss-close-code'] && /Árbol de habilidades/.test(f.line) && CODE_RE.test(f.code || '') && f.label === 'Código: ' + spellSave(f.code) &&
       f.copy.words === STR.es['save-copy'] && f.copy.right <= 320 && f.codeRight <= 320 && f.pageW <= f.winW && f.focus === 'ss-code-line', JSON.stringify(f));
     await page.screenshot({ path: path.join(SHOTS, 'dec-6-save-code-es-320-dark.png'), fullPage: true });
     const tc = await treeCode(page);
@@ -18385,14 +18388,17 @@ async function dec6Checks(browser) {
 }
 
 // ------------------------------------------------ ideas step 7: the save code under "You finished …!" (review item 254)
-// A skill finished by the student's work gets ONE line under its "You finished …!": "Your save code: 0H74-…. Write it down
-// to keep today's progress." The code is the tree tab's box's code, its letters read one by one by a screen reader (a
-// spelled copy that is not selectable), never a control and never a focus move; once per finished skill per visit (a later
-// check, or another problem of the done skill, has none); after the tree tab changed the progress, back on Practice the line
-// shows the new code; with the celebrations turned off the line still shows. Spanish at 320 px with a long code: the
-// groups whole, wrapping after a dash, no sideways scroll. No pop-up, no leave prompt, nothing stored or sent.
-// The done rule is one solve with no explanation here (as in look-celebrate B), so one problem finishes the skill.
-// E2E_ONLY=save-line runs these checks alone.
+// A skill finished by the student's work gets ONE line under its "You finished …!": "Your save code: 0H74-…. Write it down.
+// Next time, type it on the Skill tree tab." The code is the tree tab's box's code, its letters read one by one by a screen
+// reader, a pause between the groups (a spelled copy that is not selectable), never a control and never a focus move; once
+// per finished skill per visit (a later check, or another problem of the done skill, has none); after the tree tab changed
+// the progress, back on Practice the line shows the new code; with the celebrations turned off the line still shows.
+// Spanish at 320 px with a long code: the groups whole, wrapping after a dash, no sideways scroll. No pop-up, no leave
+// prompt, nothing stored or sent. The review's fixes: the words name the tab; a "Quick review" answered under the feedback
+// brings the line's code up to date, quietly; after the explanation that finishes the skill, and after the student's own
+// Check on a laptop screen or in "Today's session", the line is inside the window.
+// The done rule is one solve with no explanation here (as in look-celebrate B), so one problem finishes the skill (G turns
+// the explanation back on). E2E_ONLY=save-line runs these checks alone.
 async function saveLineChecks(browser) {
   const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json'), ENG = require('../src/engine.js');
   const NAME = (id) => MAPN.find((x) => x.id === id).name;
@@ -18450,7 +18456,7 @@ async function saveLineChecks(browser) {
     let L = await line(page);
     ok('save-line: a finished skill\'s "' + done + '" has ONE line under it in the feedback box: "Your save code: … ' + STR.en['save-line'] + '"', !!L && L.lines === 1 && L.inNote && L.afterDone && L.doneCount === 1 &&
       (await text(page, '#feedback-body')).includes(done) && CODE_RE.test(L.code || '') && L.visible === STR.en['save-title'] + ': ' + L.code + '.' && L.keep === STR.en['save-line'], JSON.stringify(L));
-    ok('save-line: a screen reader reads the code\'s letters one by one (the spelled copy, not selectable; the code itself aria-hidden), inside the feedback\'s live region', !!L && L.sr === STR.en['save-title'] + ': ' + L.code.split('').join(' ') + '.' && L.srSelect === 'none' && L.live === 'polite', JSON.stringify(L));
+    ok('save-line: a screen reader reads the code\'s letters one by one (the spelled copy, not selectable; the code itself aria-hidden), inside the feedback\'s live region', !!L && L.sr === STR.en['save-title'] + ': ' + spellSave(L.code) + '.' && L.srSelect === 'none' && L.live === 'polite', JSON.stringify(L));
     ok('save-line: not a control and no focus move: nothing in it to Tab to, the focus where a solve puts it', !!L && L.controls === 0 && !L.focusIn && L.focus === 'next-win', JSON.stringify(L));
     const tc = await treeCode(page);
     ok('save-line: the code is the tree tab\'s save box\'s code', !!L && tc === L.code, tc + ' / ' + (L && L.code));
@@ -18478,7 +18484,7 @@ async function saveLineChecks(browser) {
     const tc = await page.textContent('#save-code');
     await page.click('#view-tab-practice');
     const L1 = await line(page);
-    ok('save-line: after a code loaded on the tree tab, back on Practice the line shows the new code, the tree box\'s', !!L0 && !!L1 && L1.code === tc && L1.code !== L0.code && L1.lines === 1 && L1.sr === STR.en['save-title'] + ': ' + tc.split('').join(' ') + '.', JSON.stringify([L0 && L0.code, L1 && L1.code, tc]));
+    ok('save-line: after a code loaded on the tree tab, back on Practice the line shows the new code, the tree box\'s', !!L0 && !!L1 && L1.code === tc && L1.code !== L0.code && L1.lines === 1 && L1.sr === STR.en['save-title'] + ': ' + spellSave(tc) + '.', JSON.stringify([L0 && L0.code, L1 && L1.code, tc]));
     ok('save-line (B): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
@@ -18494,7 +18500,7 @@ async function saveLineChecks(browser) {
     await solveOwn(page, 'Simplify −5 + 7', '2');
     const L = await line(page);
     ok('save-line, Spanish: "' + STR.es['save-title'] + ': … ' + STR.es['save-line'] + '" under "' + ENG.fillMessage(STR.es['tree-fb-done'], { skill: '…' }) + '", spelled for a screen reader', !!L && L.visible === STR.es['save-title'] + ': ' + L.code + '.' && L.keep === STR.es['save-line'] &&
-      L.sr === STR.es['save-title'] + ': ' + L.code.split('').join(' ') + '.' && L.afterDone, JSON.stringify(L));
+      L.sr === STR.es['save-title'] + ': ' + spellSave(L.code) + '.' && L.afterDone, JSON.stringify(L));
     ok('save-line, 320 px: a long code (' + (L && L.code.length) + ' characters) wraps after a dash, each group of 4 whole, inside the screen; no sideways page scroll', !!L && L.code.length > 40 && L.codeRows >= 2 && L.groups.every((n) => n === 1) && L.right <= L.winW && L.pageW <= L.winW, JSON.stringify(L));
     ok('save-line, Spanish: the code is the tree tab\'s save box\'s code', !!L && (await treeCode(page)) === L.code);
     ok('save-line (C): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
@@ -18509,6 +18515,124 @@ async function saveLineChecks(browser) {
     ok('save-line: with the celebrations off (no burst), the save code\'s line still shows', !!L && L.lines === 1 && CODE_RE.test(L.code || '') && (await page.$$('#feedback-body .cele__burst')).length === 0, JSON.stringify(L));
     ok('save-line (D): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
+  }
+
+  // ---- the review's fixes (ideas step 7 review)
+  // where the line and the tree note's top ("You finished …!") sit in the window, and where the verdict and the focus are
+  const where = (page) => page.evaluate(() => {
+    const el = document.getElementById('save-line'), a = document.activeElement, v = document.querySelector('#feedback-body .verdict');
+    if (!el) return null;
+    const note = el.closest('.tree-note').getBoundingClientRect(), r = el.getBoundingClientRect(), fr = a && a !== document.body ? a.getBoundingClientRect() : null;
+    return { noteTop: Math.round(note.top), top: Math.round(r.top), bottom: Math.round(r.bottom), ih: window.innerHeight, verdictTop: v ? Math.round(v.getBoundingClientRect().top) : null,
+      focus: a ? a.id || a.getAttribute('data-fk') || a.tagName : null, focusTop: fr ? Math.round(fr.top) : null, focusBottom: fr ? Math.round(fr.bottom) : null, code: (document.getElementById('save-line-code') || {}).textContent || null };
+  });
+  const shown = (w) => !!w && w.noteTop >= 0 && w.bottom <= w.ih;
+
+  // ---- E. the words say where the code goes next time, by the tab's own label (English and Spanish)
+  ok('save-line: the words name the tab the code is typed on next time, by its own label ("' + STR.en['view-tree'] + '" / "' + STR.es['view-tree'] + '"), and Spanish no longer says "guardar" twice',
+    STR.en['save-line'].includes(STR.en['view-tree'] + ' tab') && /next time/i.test(STR.en['save-line']) && STR.es['save-line'].includes('pestaña ' + STR.es['view-tree']) && /próxima vez/i.test(STR.es['save-line']) &&
+    !/guardar/.test(STR.es['save-line']), STR.en['save-line'] + ' | ' + STR.es['save-line']);
+
+  // ---- F. the "Quick review" answered under the feedback while the line is on screen: the line follows the record
+  {
+    const PDATA = require('../src/problems.js'), RVN = require('../src/review.js');
+    const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p]));
+    const DONE = ['found-combine-like-terms', 'found-distribute', 'lin-two-step', 'expr-binomial-product', 'quad-zero-product'];
+    const { page, ctx, errors } = await newPage(browser, { init: ONE });
+    outside(page);
+    await loadCode(page, SCODE.encode({ day: day(10), done: DONE, fresh: Object.fromEntries(DONE.map((id) => [id, day(10)])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+    await page.waitForSelector('#rv-not-today');
+    await page.click('#rv-not-today');
+    await page.click('#view-tab-practice');
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    await page.waitForSelector('#rv-slot-after #rv-start');
+    const L0 = await line(page);
+    await page.click('#rv-start');
+    // every swap of the line is made while the feedback box is quiet (aria-live off), so it is not read again
+    await page.evaluate(() => { const body = document.getElementById('feedback-body'); window.__slSwaps = []; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.id === 'save-line') window.__slSwaps.push(body.getAttribute('aria-live')); }))).observe(body, { childList: true, subtree: true }); });
+    let rights = 0;
+    for (let i = 0; i < 3; i++) {
+      await page.waitForSelector('#rv-answer');
+      const key = await page.getAttribute('#rv-title', 'data-key');
+      await page.fill('#rv-answer', RVN.finalAnswer(byId[key]));
+      await page.press('#rv-answer', 'Enter');
+      await page.waitForFunction(() => { const b = document.getElementById('rv-box'); return b && b.dataset.phase !== 'question'; });
+      if ((await page.getAttribute('#rv-title', 'data-ok')) === 'true') rights++;
+      if (i < 2) await page.click('#rv-next');
+    }
+    const L1 = await line(page), swaps = await page.evaluate(() => window.__slSwaps);
+    const live = await page.waitForFunction(() => document.getElementById('feedback-body').getAttribute('aria-live') === 'polite', null, { timeout: 3000 }).then(() => 'polite', () => page.getAttribute('#feedback-body', 'aria-live'));
+    const tc = await treeCode(page);
+    ok('save-line: three "Quick review" questions answered right under the feedback (XP and freshness changed): the line on Practice shows the new code, the tree box\'s, still one line and spelled',
+      rights === 3 && !!L0 && !!L1 && L1.code !== L0.code && L1.code === tc && L1.lines === 1 && L1.afterDone && L1.sr === STR.en['save-title'] + ': ' + spellSave(tc) + '.', JSON.stringify({ rights, before: L0 && L0.code, after: L1 && L1.code, tc }));
+    ok('save-line: each swap is made with the feedback box quiet (aria-live off), so the line is not read again; then the box speaks politely again', swaps.length >= 1 && swaps.every((x) => x === 'off') && live === 'polite', JSON.stringify({ swaps, live }));
+    ok('save-line (F): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- G. the explanation that finishes the skill (the done rule's explanation on): "You finished …!" and the line,
+  // drawn far above the explain box, come into view; the focus stays on "Done explaining"
+  const EXPLAIN = ONE.replace('v.progress.done.explanation.need = false;', 'v.progress.done.explanation.need = true;');
+  for (const vp of [{ width: 390, height: 844 }, { width: 1366, height: 768 }]) {
+    const { page, ctx, errors } = await newPage(browser, { init: EXPLAIN, viewport: vp });
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    const before = await line(page), ask = (await text(page, '#feedback-body')).includes(ENG.fillMessage(STR.en['tree-fb-explain'], { skill: NAME(SK) }));
+    await page.fill('#explain-text', 'I added the two numbers because seven is more');
+    await page.focus('[data-fk="explain-done"]');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#save-line');
+    const w = await where(page), L = await line(page);
+    ok('save-line, ' + vp.width + '×' + vp.height + ': the solve asks for an explanation (no line yet); "Done explaining" finishes the skill, and "You finished …!" with the save code line comes into the window (tree note top ' + (w && w.noteTop) + ', line bottom ' + (w && w.bottom) + ' of ' + (w && w.ih) + ')',
+      ask && before === null && shown(w) && !!L && L.lines === 1 && L.afterDone && (await text(page, '#feedback-body')).includes(ENG.fillMessage(STR.en['tree-fb-done'], { skill: NAME(SK) })), JSON.stringify(w));
+    ok('save-line, ' + vp.width + ' px, after the explanation: the focus did not move (still "Done explaining")', !!w && w.focus === 'explain-done', JSON.stringify(w));
+    ok('save-line (G, ' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- H. laptop screens: after the student's own Check (by keyboard) the line is inside the window, the verdict and
+  // the focused "Next problem" still on screen
+  for (const vp of [{ width: 1280, height: 800 }, { width: 1536, height: 864 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }]) {
+    const { page, ctx, errors } = await newPage(browser, { init: ONE, viewport: vp, fold: true });   // the Practice tab as a student meets it (the picker folded)
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    const w = await where(page);
+    ok('save-line, ' + vp.width + '×' + vp.height + ', after Check: the line is inside the window (tree note top ' + (w && w.noteTop) + ', line bottom ' + (w && w.bottom) + ' of ' + (w && w.ih) + '), the verdict and the focused "Next problem" on screen',
+      shown(w) && w.verdictTop >= 0 && w.focus === 'next-win' && w.focusTop >= 0 && w.focusBottom <= w.ih, JSON.stringify(w));
+    ok('save-line (H, ' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- I. "Today's session": a practice problem that finishes the session's skill; after Check the line is in the window
+  {
+    const PDATA = require('../src/problems.js'), byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p]));
+    const TARGET = 'lin-two-step', rest = MAPN.map((x) => x.id).filter((id) => id !== TARGET);
+    for (const vp of [{ width: 390, height: 844 }, { width: 1366, height: 768 }]) {
+      const { page, ctx, errors } = await newPage(browser, { init: ONE, viewport: vp });
+      await loadCode(page, SCODE.encode({ day: day(0), done: rest, fresh: Object.fromEntries(rest.map((id) => [id, day(0)])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+      await page.click('#view-tab-practice');
+      await page.click('#ss-start');
+      await page.waitForSelector('#ss-step-title');
+      const stepOf = () => page.getAttribute('#ss-step-title', 'data-step');
+      let w = null, steps = [];
+      for (let i = 0; i < 12 && !w; i++) {
+        const st = await stepOf();
+        steps.push(st);
+        if (st === 'exit' || st === 'done' || st == null) break;
+        if (st === 'learn') { await moreClick(page, '#ss-learn-go'); continue; }
+        if (st !== 'practice') { await moreClick(page, '#ss-next'); continue; }
+        const key = await page.getAttribute('#ss-step-title', 'data-key'), p = byId[key];
+        const have = await page.$$eval('.line-input', (xs) => xs.map((x) => x.value));
+        for (let k = have[0] && have[0].trim() ? 1 : 0; k < p.solution.length; k++) { if (!(await page.$('#line-' + k))) await page.click('#btn-add'); await page.fill('#line-' + k, p.solution[k]); }
+        await page.focus('#btn-check');
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('#feedback-body .verdict');
+        w = await where(page);
+        if (!w) await page.click('#ss-next-fb');
+      }
+      ok('save-line, "Today\'s session" at ' + vp.width + '×' + vp.height + ': the practice problem that finishes the skill shows the line inside the window after Check, the verdict on screen (tree note top ' + (w && w.noteTop) + ', line bottom ' + (w && w.bottom) + ' of ' + (w && w.ih) + ')',
+        shown(w) && w.verdictTop >= 0, JSON.stringify({ w, steps }));
+      ok('save-line (I, ' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
   }
 }
 
