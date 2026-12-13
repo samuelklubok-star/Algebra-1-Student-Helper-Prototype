@@ -357,6 +357,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .look-box { border: 1px dashed var(--rule-strong); border-radius: var(--radius); padding: var(--space-3) var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
 .look-box__note { color: var(--ink-2); }
 /* answers tried with no work (build step 2): one kind line over the feedback, with its icon */
+/* "Check my work" (build step 3): the steps already on paper, under the problem box */
+.own-work-box { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); }
+.own-work { width: 100%; max-width: 32rem; min-height: 6rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font: inherit; font-size: 1.05rem; background: var(--sheet); color: var(--ink); }
 .ao-nudge { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0 0 var(--space-3); color: var(--ink); }
 .warm { display: flex; flex-direction: column; gap: var(--space-4); }
 .warm-q { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4); background: var(--desk); display: flex; flex-direction: column; gap: var(--space-3); }
@@ -15563,7 +15566,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Your first step, like {f} = …',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -16986,7 +16989,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Tu primer paso, como {f} = …',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
@@ -33486,6 +33489,7 @@ StepCheckBoot.add("app.js", (function () {
       return;
     }
     var keep = O.source === 'photo-work' ? state.lines.slice() : null;
+    var pasted = cwLines(O.work);
     ownReset();
     state.custom = text.trim(); state.customLike = null;
     if (state.boss && S.normalize(state.custom, { keepVerb: true }) !== S.normalize(state.boss.problem, { keepVerb: true })) state.boss = null;
@@ -33495,9 +33499,27 @@ StepCheckBoot.add("app.js", (function () {
       try { resetWork(keep); } finally { photoKeep = false; }
       state.unclear = unclear;
       state.undoLines = null; $('btn-undo').hidden = true;
-    } else resetWork(['']);
+    } else resetWork(pasted.length ? pasted : ['']);
     renderAll();
+    if (pasted.length && !keep) { cwCheck(); return; }
     focusLine(0);
+  }
+  var CW_MAX_LINES = 30;
+  function cwLines(text) {
+    return String(text == null ? '' : text).split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x; }).slice(0, CW_MAX_LINES);
+  }
+  function cwCheck() {
+    runCheck();
+    var r = state.result, at = r && r.ok ? (r.firstWrong >= 0 ? r.firstWrong : r.firstUnreadable) : -1;
+    if (at >= 0) focusLine(at);
+    else { var fb = $('feedback-body'), v = fb && fb.querySelector('.verdict'); if (v) { if (!v.hasAttribute('tabindex')) v.setAttribute('tabindex', '-1'); v.focus(); } }
+  }
+  function cwOpen() {
+    var O = ownState();
+    O.workOpen = true;
+    if (state.topic !== 'custom') selectTopic('custom'); else renderAll();
+    var b = $('custom-problem');
+    if (b) { pfReveal(b); b.focus(); }
   }
 
   var STATUS = {
@@ -39930,17 +39952,23 @@ StepCheckBoot.add("app.js", (function () {
     var minutes = full ? Math.round(DG.config.maxQuestions * DG.config.secondsEach / 60) : QK.minutesFor(null);
     return { full: full, back: back, any: any, minutes: minutes };
   }
+  function cwOffered() { return state.topic !== 'custom'; }
   function ssOptRender(on) {
     var el = $('ss-opt');
     if (!el) return;
     var a = document.activeElement, keep = a && a.id && el.contains(a) ? a.id : null;
     clear(el);
-    var O = on ? null : ssOptCheckup();
-    el.hidden = !O;
-    if (!O) return;
+    var O = on ? null : ssOptCheckup(), cw = !on && cwOffered();
+    el.hidden = !O && !cw;
+    if (!O && !cw) return;
+    var acts = h('div', { class: 'ss-acts' });
+    el.appendChild(acts);
+    var cwb = cw ? ssBtn('cw-open', 'btn--quiet', t('cw-open'), cwOpen) : null;
+    if (!O) { acts.appendChild(cwb); if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true }); return; }
     var words = O.back ? t(O.full ? 'diag-optional-back' : 'qc-optional-back') : O.any ? t(O.full ? 'diag-again' : 'qc-again') : t(O.full ? 'diag-start' : 'qc-start');
     var b = ssBtn('ss-checkup', 'btn--ghost', words, ssGoCheckup);
-    el.appendChild(h('div', { class: 'ss-acts' }, b));
+    acts.appendChild(b);
+    if (cwb) acts.appendChild(cwb);
     if (!O.back && !O.any) {
       b.setAttribute('aria-describedby', 'ss-checkup-note');
       el.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
@@ -40802,7 +40830,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function ownState() { return state.own || (state.own = { stage: 'enter', text: null, error: false, note: '', source: null, photo: { file: null, url: null, busy: false, ctl: null, status: '', isError: false } }); }
   function ownPhotoOn() { return AI.images(); }
-  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; }
+  function ownReset() { var O = ownState(); O.text = null; O.error = false; O.note = ''; O.stage = 'enter'; O.source = null; O.confirmed = null; O.work = ''; O.workOpen = false; }
   function renderOwnBox(body) {
     var O = ownState(), confirming = O.stage === 'confirm';
     var box = h('div', { class: 'custom own', id: 'own-box', role: 'tabpanel', 'aria-labelledby': 'tab-custom', 'data-stage': confirming ? 'confirm' : 'enter' });
@@ -40816,6 +40844,11 @@ StepCheckBoot.add("app.js", (function () {
     box.appendChild(h('div', { class: 'custom-row' }, input,
       h('button', { type: 'button', class: confirming ? 'btn btn--primary' : 'btn btn--ghost', id: 'own-use', onclick: function () { useCustom(input.value); } }, confirming ? t('own-yes') : t('custom-use'))));
     if (read && read.ok) box.appendChild(h('p', { class: 'own-reading', id: 'own-reading' }, h('span', { class: 'own-reading__label', text: t('own-reading') + ' ' }), h('span', { class: 'own-reading__math' }, problemNodes(O.text.trim()))));
+    var work = h('textarea', { id: 'own-work', class: 'own-work', rows: '4', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'own-work-note' });
+    work.value = O.work || '';
+    work.addEventListener('input', function () { O.work = work.value; });
+    if (!state.custom || confirming || O.workOpen) box.appendChild(h('div', { class: 'own-work-box' }, h('label', { class: 'own-label own-work-label', for: 'own-work', text: t('cw-label') }), work,
+      h('p', { class: 'field-note', id: 'own-work-note', text: t('cw-note') })));
     var msg = h('div', { id: 'own-msg', class: 'own-msg' });
     if (O.error) {
       msg.appendChild(h('p', { class: 'field-error', role: 'alert', text: t('own-cant-read') }));

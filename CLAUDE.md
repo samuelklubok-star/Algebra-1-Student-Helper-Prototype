@@ -537,6 +537,14 @@ this one describes the layout at more length, file by file. If they disagree, th
   script run with Node's own `DecompressionStream` (data before the first module, the two messages, nothing uncaught);
   the comment stripper on hard cases (`//` in strings, URLs, regular expressions, template text) and V8's check
   noticing one changed character in a string, a regular expression and template text of the real files.
+- "Check my work" (build step 3), the second way in: a quiet "Check work I already did" button (`#cw-open`, `cwOpen`,
+  `cwOffered`) sits in `#ss-opt` under the session card (after the optional check-up's button; not on "My own problem"
+  itself) and opens "My own problem" with a steps box (`#own-work`, `O.work`, memory only; shown before a problem is used,
+  under "Is this your problem?" and after the button). "Yes, use this problem" puts the pasted lines on the sheet
+  (`cwLines`: trimmed, empty lines out, at most 30) and checks them at once as the student's own Check (`cwCheck`: the class
+  totals, the tree and the look-again mark as for any check); the focus lands on the first line to look at, else on the
+  verdict. Words: the `cw-` keys. Tested by `test/e2e.js` (`E2E_ONLY=check-work`); the snapshot `1-type-a-problem.yml`
+  carries the box.
 - "Answer only" and answers tried without work (build step 2): `src/steps.js` `ownLines(r)` (the student's own lines of a
   check: not empty, not a note, not a copy of the problem), `answerOnly(r, solution)` (finished with one own line, on a
   problem whose worked solution has `answerOnly.minSolutionLines` lines or more) and `guessTried(r)` (a flagged answer
