@@ -111,6 +111,14 @@ code is not a disaster: the check-up rebuilds most of it.
 - On the class dashboard (if you made a class code): problems finished, problems started but not finished, and the
   mistake types that came up most, for the last 7 or 30 days. No names and no work, only counts. **Delete all class
   data** removes everything at once.
+- **What to reteach tomorrow** (on the dashboard, in the **Last 7 days** view, above the mistakes table): the three
+  mistake types that came up most in the last 7 days. Each has its name, how many problems it came up in, one question
+  to ask the class (the same guiding question the app asks a student first) and three warm-up problems on that mistake,
+  easiest first. **Print for the board** prints them on a page for the board or a document camera, with the answers on
+  a page of their own (the key is the last page: leave it out in the print dialog if you don't want it). "Other or unclear" is left out, since it is
+  not one thing to reteach. Until at least 5 slips of the other kinds came up in the last 7 days, the box says so in
+  one line instead. It uses the same counts as the table: nothing new is collected, and the sheet has no class code or
+  names on it.
 
 ## What is kept, and where
 

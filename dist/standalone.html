@@ -22094,6 +22094,7 @@ StepCheckBoot.add("steps-config.js", (function () {
     print: { perSkill: 2, skillProblems: 6, maxSkills: 6, skipKinds: ['graph', 'classify', 'interpret', 'words'],
       exit: { problems: 3, maxSkills: 3, maxChars: 140, maxLines: 6 },
       find: { items: 4, minItems: 3, under: 1 } },
+    reteach: { period: '7', top: 3, minSlips: 5, warmups: 3, skip: ['other'] },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,

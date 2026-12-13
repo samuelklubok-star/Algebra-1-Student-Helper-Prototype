@@ -310,6 +310,7 @@ async function serverPage(browser, url, opts) {
   });
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N, as in newPage
   await page.addInitScript(NO_SPEECH);   // as in newPage
+  if (opts.init) await page.addInitScript(opts.init);   // as in newPage (a print counter: PRINT_STUB)
   await page.goto(opts.teacher === false ? url : teacherUrl(url), { waitUntil: 'domcontentloaded' });
   // the student page starts once its data is unpacked (src/boot.js): wait for the app, as newPage does with its first row
   // (the teacher page has no start script and is ready as it loads)
@@ -13457,6 +13458,367 @@ async function linksChecks(browser) {
   }
 }
 
+// 3b. Class totals: a teacher makes a class, students practice, the dashboard counts (and, since ideas step 4, what
+// it says to reteach). In the default run; E2E_ONLY=classes runs it alone.
+async function classTotalsChecks(browser) {
+  const os = require('os');
+  const { createServer } = require('../server/index.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-classes-'));
+  const server = createServer({
+    client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+    classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } }
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const errors = [];
+
+  // The teacher makes a class.
+  const T1 = await serverPage(browser, base + '/teacher');
+  const tp = T1.page;
+  await tp.waitForSelector('#btn-make');
+  ok('class: teacher page says what is kept and for how long', (await text(tp, '#t-main')).includes('No names, accounts or student work') && (await text(tp, '#t-main')).includes('30 days'));
+  await tp.click('#btn-make');
+  await tp.waitForSelector('#made-code');
+  const code = (await text(tp, '#made-code')).trim();
+  const studentUrl = await tp.inputValue('#student-link');
+  const privateUrl = await tp.inputValue('#private-link');
+  const key = decodeURIComponent(privateUrl.split('&k=')[1] || '');
+  ok('class: a 6-character code, a student link and a private dashboard link', /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(code) &&
+    studentUrl === base + '/?class=' + code && privateUrl.startsWith(base + '/teacher#c=' + code + '&k=') && key.length >= 22, [code, studentUrl, privateUrl]);
+  ok('class: the teacher is told to save the private link', (await text(tp, '.t-keep')).includes('Save this link now'));
+  await tp.screenshot({ path: path.join(SHOTS, 'teacher-made.png'), fullPage: true });
+  errors.push(...T1.errors);
+  await T1.ctx.close();
+
+  const totals = async () => (await (await fetch(base + '/api/class/' + code + '/totals', { headers: { authorization: 'Bearer ' + key } })).json()).periods['7'];
+  const waitTotals = async (pred) => {
+    let last;
+    for (let i = 0; i < 40; i++) { last = await totals(); if (pred(last)) return last; await new Promise((r) => setTimeout(r, 100)); }
+    return last;
+  };
+
+  // A student opens the teacher's link and practices.
+  const S1 = await serverPage(browser, studentUrl);
+  const sp = S1.page;
+  await sp.waitForSelector('#class-leave');
+  const bar = await text(sp, '#class-bar');
+  ok('class: the student link joins the class, and the bar says what the teacher sees', bar.includes('Class ' + code + '.') && bar.includes('not your name or your work'), bar);
+  ok('class: no "Join a class" button while in a class; the teacher link is in the footer', await sp.$eval('#class-toggle', (el) => el.hidden) && !(await sp.$eval('#class-teacher-link', (el) => el.hidden)));
+  await sp.click('#btn-check');                                   // the untouched sample: not counted
+  await sp.fill('#line-0', '2x + 6 = 14');
+  await sp.fill('#line-1', '2x = 8');
+  await sp.fill('#line-2', 'x = 4');
+  await sp.click('#btn-check');                                   // fixed the sample: finished, but its planted mistake isn't the student's
+  await sp.waitForSelector('text=Every step checks out');
+  let tot = await waitTotals((w) => w.finished['lin-1'] === 1);
+  ok('class: finishing a problem is counted', tot.finished['lin-1'] === 1, tot);
+  ok('class: the mistake planted in the sample is not counted', !tot.mistakes['distribute-partial'], tot.mistakes);
+
+  await sp.click('text=Solve 5x − 7 = 3x + 9');
+  await sp.fill('#line-0', '2x − 7 = 9');
+  await sp.press('#line-0', 'Enter');
+  await sp.fill('#line-1', '2x = 2');
+  await sp.click('#btn-check');
+  await sp.waitForSelector('#row-1.is-wrong');
+  await sp.click('text=Solve −3(x − 4) + 2x = 10');               // moving on: lin-2 counts as not finished, with its mistake
+  tot = await waitTotals((w) => w.unfinished['lin-2'] === 1);
+  ok('class: a problem left after a check counts as not finished, with its mistake type', tot.unfinished['lin-2'] === 1 && tot.mistakes['move-term-sign'] === 1, tot);
+
+  await sp.fill('#line-0', '−3x − 12 + 2x = 10');
+  await sp.click('#btn-check');
+  await sp.waitForSelector('#row-0.is-wrong');
+  // The student switches away from the page: counted as not finished at once (sendBeacon) ...
+  await sp.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  tot = await waitTotals((w) => w.unfinished['lin-3'] === 1);
+  ok('class: leaving the page counts the problem as not finished', tot.unfinished['lin-3'] === 1 && tot.mistakes['distribute-negative'] === 1, tot);
+  // ... then comes back and finishes: the count moves to finished.
+  await sp.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  const lin3 = ['−3x + 12 + 2x = 10', '−x + 12 = 10', '−x = −2', 'x = 2'];
+  for (let i = 0; i < lin3.length; i++) {
+    await sp.fill('#line-' + i, lin3[i]);
+    if (i < lin3.length - 1) await sp.press('#line-' + i, 'Enter');
+  }
+  await sp.click('#btn-check');
+  await sp.waitForSelector('text=Every step checks out');
+  tot = await waitTotals((w) => w.finished['lin-3'] === 1);
+  ok('class: coming back and finishing moves the count to finished', tot.finished['lin-3'] === 1 && !tot.unfinished['lin-3'] && tot.mistakes['distribute-negative'] === 1, tot);
+  await teacherSwitch(sp, '#teacher-toggle', true);
+  ok('class: teacher view shows the class being counted', (await text(sp, '#teacher')).includes('counting for class ' + code));
+  await teacherSwitch(sp, '#teacher-toggle', false);
+
+  await sp.click('#class-leave');
+  ok('class: leaving the class says so and takes the code out of the address', (await text(sp, '#class-bar')).includes('You left class ' + code) && !sp.url().includes('class=') &&
+    !(await sp.$eval('#class-toggle', (el) => el.hidden)));
+  await sp.click('text=Solve (2/3)x − 4 = 6');
+  await sp.fill('#line-0', '(2/3)x = 10');
+  await sp.press('#line-0', 'Enter');
+  await sp.fill('#line-1', 'x = 15');
+  await sp.click('#btn-check');
+  await sp.waitForSelector('text=Every step checks out');
+  await new Promise((r) => setTimeout(r, 500));
+  tot = await totals();
+  ok('class: after leaving, nothing more is counted', !tot.finished['lin-4'], tot.finished);
+  await sp.setViewportSize({ width: 390, height: 844 });
+  await sp.click('#class-toggle');
+  await sp.screenshot({ path: path.join(SHOTS, 'phone-class-form.png') });
+  errors.push(...S1.errors);
+  await S1.ctx.close();
+
+  // Another student types the code.
+  const S2 = await serverPage(browser, base + '/');
+  const s2 = S2.page;
+  await s2.waitForSelector('#class-toggle:not([hidden])');
+  await s2.click('#class-toggle');
+  await s2.fill('#class-code', 'abc');
+  await s2.press('#class-code', 'Enter');
+  ok('class: a code in the wrong shape gets a kind message', (await text(s2, '#class-msg')).includes('6 letters and numbers'));
+  await s2.fill('#class-code', code === 'ZZZZZZ' ? 'YYYYYY' : 'ZZZZZZ');
+  await s2.click('#class-join');
+  await s2.waitForSelector('text=We can’t find that class code');
+  ok('class: an unknown code is explained', (await s2.getAttribute('#class-code', 'aria-invalid')) === 'true');
+  await s2.fill('#class-code', code.slice(0, 3).toLowerCase() + '-' + code.slice(3).toLowerCase());
+  await s2.click('#class-join');
+  await s2.waitForSelector('#class-leave');
+  ok('class: a typed code joins (lower case and a dash are fine) and goes into the address', s2.url().includes('class=' + code));
+  await s2.click('#lang-toggle');
+  const esBar = await text(s2, '#class-bar');
+  ok('class: the class bar in Spanish', esBar.includes('Clase ' + code + '.') && esBar.includes('Tu maestro ve los totales de toda la clase') && (await text(s2, '#class-leave')) === 'Salir de la clase', esBar);
+  errors.push(...S2.errors);
+  await S2.ctx.close();
+
+  // The dashboard.
+  const T2 = await serverPage(browser, privateUrl);
+  const dp = T2.page;
+  await dp.waitForSelector('#t-mistakes');
+  const tiles = await dp.$$eval('.t-tile__value', (els) => els.map((e) => e.textContent));
+  ok('dashboard: tiles show 2 finished, 1 not finished, 67% finished', tiles.join('|') === '2|1|67%', tiles.join('|'));
+  const mistakes = await dp.$$eval('#t-mistakes tbody th', (els) => els.map((e) => e.textContent));
+  ok('dashboard: the mistake types the students made, and not the sample\'s', mistakes.includes('Moved a term to the other side without changing its sign') &&
+    mistakes.includes('Sign error with a negative and parentheses') && !mistakes.includes('Distributed to only part of the parentheses'), mistakes.join(' | '));
+  const firstProblem = await text(dp, '#t-problems tbody tr:first-child th');
+  ok('dashboard: the problem left unfinished most often comes first', firstProblem.includes('Solve 5x − 7 = 3x + 9') && firstProblem.includes('Equations'), firstProblem);
+  ok('dashboard: h1 names the class, and the student link is there to share', (await text(dp, 'h1')) === 'Class ' + code && (await dp.inputValue('#student-link')) === studentUrl);
+  ok('dashboard: "What to reteach tomorrow" says in one line that 2 slips are too few to choose from (ideas step 4)', (await text(dp, '#rt-few')).includes('2 so far') && !(await dp.$('#rt-print')), await text(dp, '#rt'));
+  await dp.click('#period-30');
+  ok('dashboard: the 30-day view', (await dp.getAttribute('#period-30', 'aria-pressed')) === 'true' && (await dp.$$eval('.t-tile__value', (els) => els.map((e) => e.textContent))).join('|') === '2|1|67%');
+  await dp.screenshot({ path: path.join(SHOTS, 'teacher-dashboard.png'), fullPage: true });
+  await dp.click('#btn-delete');
+  ok('dashboard: delete asks first, with Cancel focused', await dp.evaluate(() => document.activeElement && document.activeElement.id === 'btn-delete-no'));
+  await dp.click('#btn-delete-yes');
+  await dp.waitForSelector('#deleted-title');
+  ok('dashboard: delete all removes the class from the server', (await text(dp, '#deleted-title')).includes('Class ' + code + ' is deleted') &&
+    (await fetch(base + '/api/class/' + code)).status === 404 && !fs.readFileSync(path.join(dir, 'classes.json'), 'utf8').includes(code));
+  await dp.goto(privateUrl);
+  await dp.waitForSelector('#problem-title');
+  ok('dashboard: the old link says the class is gone', (await text(dp, '#problem-title')).includes('doesn’t exist anymore'));
+  errors.push(...T2.errors);
+  await T2.ctx.close();
+
+  // Phone and dark mode: a class with a little data.
+  const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+  const post = (b) => fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ code: made.code }, b)) });
+  await post({ problem: 'quad-6', outcome: 'unfinished', mistakes: ['neg-b-dropped', 'discriminant-sign'] });
+  await post({ problem: 'quad-6', outcome: 'finished', mistakes: ['discriminant-sign'] });
+  await post({ problem: 'word-2', outcome: 'finished', mistakes: ['rate-start-swap'] });
+  await post({ problem: 'custom', outcome: 'unfinished', mistakes: ['arithmetic'] });
+  server.classes.flush();
+  const dash = base + '/teacher#c=' + made.code + '&k=' + encodeURIComponent(made.key);
+  const P = await serverPage(browser, dash, { viewport: { width: 390, height: 844 }, scale: 2 });
+  await P.page.waitForSelector('#t-mistakes');
+  ok('dashboard phone: no horizontal scroll', !(await P.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
+  ok('dashboard phone: "What to reteach tomorrow" with 5 slips: the top 3 (the tie by label), above the table', await P.page.evaluate(() =>
+    Array.from(document.querySelectorAll('#rt .rt-item')).map((e) => e.dataset.mistake).join() === 'discriminant-sign,arithmetic,rate-start-swap' &&
+    !!(document.getElementById('rt').compareDocumentPosition(document.getElementById('t-mistakes')) & Node.DOCUMENT_POSITION_FOLLOWING) && !!document.getElementById('rt-print')));
+  await P.page.screenshot({ path: path.join(SHOTS, 'teacher-phone.png'), fullPage: true });
+  errors.push(...P.errors);
+  await P.ctx.close();
+  const K = await serverPage(browser, dash, { dark: true });
+  await K.page.waitForSelector('#t-mistakes');
+  await K.page.screenshot({ path: path.join(SHOTS, 'teacher-dark.png'), fullPage: true });
+  errors.push(...K.errors);
+  await K.ctx.close();
+
+  ok('class: no page errors', errors.length === 0, errors.join(' | '));
+  await new Promise((r) => server.close(r));
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
+// Ideas step 4: "What to reteach tomorrow" on the teacher dashboard (src/reteach.js, scripts/reteach-data.js): in the
+// 7-day view, above the mistakes table, the top 3 mistake types of the class totals, each with the catalog's label, how
+// many problems it came up in, its question as asked at the board and 3 warm-ups, easiest first; "Print for the board"
+// prints them on one page and the answers on a page of their own. A server whose clock the test moves: slips 10 days
+// old count in the 30-day table and never in the box; "Other or unclear" is left out though it came up most. Too few
+// slips, and none: one line. Nothing but the totals is asked of the server, nothing is stored. E2E_ONLY=reteach.
+async function reteachChecks(browser) {
+  const os = require('os');
+  const { createServer } = require('../server/index.js');
+  const D = require('../src/problems.js');
+  const R = require('../src/reteach.js');
+  const RC = require('../src/steps-config.js').reteach;
+  const RD = require('../scripts/reteach-data.js').build();
+  const DAY = 24 * 60 * 60 * 1000;
+  let clock = Date.UTC(2026, 11, 1, 15, 0, 0);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-reteach-'));
+  const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'), now: () => clock,
+    classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const errors = [];
+  const makeClass = async () => (await fetch(base + '/api/class', { method: 'POST' })).json();
+  const post = (code, b) => fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ code }, b)) });
+  const dashOf = (m) => base + '/teacher#c=' + m.code + '&k=' + encodeURIComponent(m.key);
+  // the math as the page writes it, squashed: a real minus, a raised power (its text with no "^"), no spaces
+  const sq = (t) => String(t).replace(/[−–]/g, '-').replace(/\^/g, '').replace(/[()]/g, '').replace(/\s+/g, '');
+  const box = (page) => page.evaluate(() => {
+    const rt = document.getElementById('rt');
+    if (!rt) return null;
+    const txt = (e) => (e ? e.textContent : '');
+    return { title: txt(rt.querySelector('h2')), headingTag: rt.querySelector('h2').tagName, few: txt(rt.querySelector('#rt-few')), sub: txt(rt.querySelector('#rt-sub')),
+      before: !!document.getElementById('t-mistakes') && !!(rt.compareDocumentPosition(document.getElementById('t-mistakes')) & Node.DOCUMENT_POSITION_FOLLOWING),
+      items: Array.from(rt.querySelectorAll('.rt-item')).map((li) => ({ id: li.dataset.mistake, label: txt(li.querySelector('h3')), count: txt(li.querySelector('.rt-count')),
+        ask: txt(li.querySelector('.rt-ask')), warm: Array.from(li.querySelectorAll('.rt-warm > li')).map((x) => x.textContent),
+        warmName: li.querySelector('.rt-warm').getAttribute('aria-labelledby').split(' ').map((id) => txt(document.getElementById(id))).join(' ') })),
+      print: !!rt.querySelector('#rt-print'), printLabel: txt(rt.querySelector('#rt-print')), text: rt.textContent };
+  });
+  const sheetOf = (page) => page.evaluate(() => {
+    const s = document.getElementById('print-sheet');
+    if (!s) return null;
+    const txt = (e) => (e ? e.textContent : '');
+    return { kind: s.dataset.kind, lang: s.getAttribute('lang'), hidden: s.getAttribute('aria-hidden'), onScreen: getComputedStyle(s).display, printed: window.__printed,
+      printing: document.documentElement.classList.contains('is-printing'), title: txt(s.querySelector(':scope > h1')),
+      types: Array.from(s.querySelectorAll(':scope > .rt-sheet-type')).map((t) => ({ id: t.dataset.mistake, head: txt(t.querySelector('h2')), ask: txt(t.querySelector('.rt-sheet-ask')),
+        warm: Array.from(t.querySelectorAll('.rt-sheet-warm > li')).map((x) => x.textContent) })),
+      key: s.querySelector('.print-key') ? { title: txt(s.querySelector('.print-key h1')), types: Array.from(s.querySelectorAll('.print-key .rt-key-type')).map((t) => ({ id: t.dataset.mistake,
+        head: txt(t.querySelector('h2')), answers: Array.from(t.querySelectorAll('ol > li')).map((x) => x.textContent) })) } : null,
+      text: Array.from(s.querySelectorAll(':scope > .rt-sheet-type')).map((t) => t.textContent).join(' ') };
+  });
+  const pdfPages = async (page) => { const m = '0.4in'; const buf = await page.pdf({ format: 'Letter', margin: { top: m, bottom: m, left: m, right: m } }); return (buf.toString('latin1').match(/\/Type\s*\/Page(?![a-z])/g) || []).length; };
+
+  // A class: ten days ago 6 problems with an exponent slip (30-day totals only); this week "Other or unclear" in 5
+  // problems (the most, but not one thing to reteach), then 4, 3, 2 and 2 of four types (the tie goes by label).
+  const A = await makeClass();
+  for (let i = 0; i < 6; i++) await post(A.code, { problem: 'lin-1', outcome: 'finished', mistakes: ['exponent-rules'] });
+  clock += 10 * DAY;
+  const week = [['distribute-negative', 'other'], ['distribute-negative', 'other'], ['distribute-negative', 'move-term-sign', 'other'], ['distribute-negative', 'move-term-sign', 'other'],
+    ['move-term-sign', 'combine-unlike', 'other'], ['combine-unlike', 'sign-slip'], ['sign-slip']];
+  for (const ms of week) await post(A.code, { problem: 'lin-2', outcome: 'unfinished', mistakes: ms });
+  server.classes.flush();
+  const want = ['distribute-negative', 'move-term-sign', 'combine-unlike'];
+  const counts = { 'distribute-negative': 4, 'move-term-sign': 3, 'combine-unlike': 2 };
+  ok('reteach: the rules pick the same three from these counts (src/reteach.js)', JSON.stringify(R.pick({ 'distribute-negative': 4, 'move-term-sign': 3, 'combine-unlike': 2, 'sign-slip': 2, other: 5 }, RC,
+    { label: (id) => D.mistakeById(id).label }).rows.map((r) => r.id)) === JSON.stringify(want));
+
+  // ---- the dashboard at 1280 px: the box, then print
+  {
+    const T = await serverPage(browser, dashOf(A), { init: PRINT_STUB });
+    const page = T.page;
+    const asked = [];
+    page.on('request', (rq) => { if (rq.url().startsWith(base)) asked.push(rq.method() + ' ' + rq.url().slice(base.length).replace(A.code, ':code')); });
+    await page.waitForSelector('#t-mistakes');
+    await page.waitForSelector('#rt');
+    const b = await box(page);
+    ok('reteach: the box is in the 7-day view, above the mistakes table, its heading an h2 like the panels\'', !!b && b.title === 'What to reteach tomorrow' && b.headingTag === 'H2' && b.before, JSON.stringify(b && { t: b.title, before: b.before }));
+    ok('reteach: the top 3 mistake types of the last 7 days, most first, the tie by label; not "Other or unclear" though it came up most, not last week\'s exponent slips',
+      JSON.stringify(b.items.map((x) => x.id)) === JSON.stringify(want), JSON.stringify(b.items.map((x) => x.id)));
+    ok('reteach: each with the catalog\'s label and how many problems it came up in', b.items.every((x) => x.label === D.mistakeById(x.id).label && x.count === 'Came up in ' + counts[x.id] + ' problems.'), JSON.stringify(b.items.map((x) => [x.label, x.count])));
+    ok('reteach: each with its built-in question as asked at the board (no {n} or {p}, a capital first)', b.items.every((x) => x.ask === 'Ask: ' + R.ask(D.mistakeById(x.id).question) && !/[{}]/.test(x.ask) && /^Ask: [A-Z]/.test(x.ask)),
+      JSON.stringify(b.items.map((x) => x.ask)));
+    ok('reteach: each with ' + RC.warmups + ' warm-ups of data/warmups.json, easiest first, the list named by its type', b.items.every((x) => x.warm.length === RC.warmups && x.warm.every((w, i) => sq(w) === sq(RD[x.id][i].text)) &&
+      RD[x.id].every((it, i, a) => !i || a[i - 1].level <= it.level) && x.warmName === 'Warm-ups ' + x.label), JSON.stringify(b.items.map((x) => x.warm)));
+    ok('reteach: the sub line says what the box is', b.sub === 'The 3 mistakes that came up most in the last 7 days, each with a question to ask and ' + RC.warmups + ' warm-ups, easiest first.', b.sub);
+    const shown = [];
+    b.items.forEach((x) => RD[x.id].forEach((it) => { if (/=/.test(it.answer) && it.answer.length >= 5 && it.text.indexOf(it.answer) < 0 && sq(b.text).indexOf(sq(it.answer)) >= 0) shown.push(it.answer); }));
+    ok('reteach: no answer on the screen (they are on the printed key only)', shown.length === 0, shown.join(' | '));
+    ok('reteach: one button, "Print for the board", described by its note', b.print && b.printLabel === 'Print for the board' && (await page.getAttribute('#rt-print', 'aria-describedby')) === 'rt-print-note');
+    await page.screenshot({ path: path.join(SHOTS, 'teacher-reteach.png'), fullPage: true });
+
+    // print by keyboard: Tab from the period buttons reaches the button, Enter prints
+    await page.focus('#period-7');
+    let reached = false;
+    for (let i = 0; i < 12 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => document.activeElement && document.activeElement.id === 'rt-print'); }
+    ok('reteach: the print button is reached by Tab', reached);
+    await page.keyboard.press('Enter');
+    let v = await sheetOf(page);
+    ok('reteach: Enter prints one sheet, not drawn on the screen and skipped by a screen reader', !!v && v.printed === 1 && v.printing && v.kind === 'reteach' && v.onScreen === 'none' && v.hidden === 'true' && v.lang === 'en', JSON.stringify(v && { p: v.printed, s: v.onScreen }));
+    ok('reteach, sheet: the title, then each type numbered with its label, its question and its warm-ups in the order of the box', v.title === 'What to reteach tomorrow' && v.types.length === 3 &&
+      v.types.every((t, i) => t.id === want[i] && t.head === (i + 1) + '. ' + D.mistakeById(t.id).label && t.ask === 'Ask: ' + R.ask(D.mistakeById(t.id).question) &&
+        t.warm.length === RC.warmups && t.warm.every((w, j) => sq(w) === sq(RD[t.id][j].text))), JSON.stringify(v.types.map((t) => t.head)));
+    ok('reteach, key: "Answer key", then each type\'s answers in the same order', !!v.key && v.key.title === 'Answer key' && v.key.types.length === 3 &&
+      v.key.types.every((t, i) => t.id === want[i] && t.head === v.types[i].head && t.answers.length === RC.warmups && t.answers.every((a, j) => sq(a).indexOf(sq(RD[t.id][j].answer)) === 0)), JSON.stringify(v.key && v.key.types.map((t) => t.answers)));
+    const onSheet = [];
+    v.types.forEach((t) => RD[t.id].forEach((it) => { if (/=/.test(it.answer) && it.answer.length >= 5 && it.text.indexOf(it.answer) < 0 && sq(v.text).indexOf(sq(it.answer)) >= 0) onSheet.push(it.answer); }));
+    ok('reteach, sheet: no answer on the page for the board', onSheet.length === 0, onSheet.join(' | '));
+    await page.emulateMedia({ media: 'print' });
+    const pm = await page.evaluate(() => ({ sheet: getComputedStyle(document.getElementById('print-sheet')).display, key: getComputedStyle(document.querySelector('#print-sheet .print-key')).breakBefore,
+      others: Array.from(document.body.children).filter((e) => e.id !== 'print-sheet' && getComputedStyle(e).display !== 'none').map((e) => e.tagName + '#' + e.id),
+      size: parseFloat(getComputedStyle(document.getElementById('print-sheet')).fontSize), ink: getComputedStyle(document.getElementById('print-sheet')).color }));
+    ok('reteach, print media: only the sheet prints, in big type for the board, the key on a page of its own', pm.sheet === 'block' && pm.others.length === 0 && pm.key === 'page' && pm.size >= 19, JSON.stringify(pm));
+    await page.emulateMedia({ media: null });   // (not 'screen': page.pdf() would then print the screen's styles)
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    ok('reteach: after printing the page is itself again', !(await page.evaluate(() => document.documentElement.classList.contains('is-printing'))));
+    await page.click('#rt-print');
+    v = await sheetOf(page);
+    ok('reteach: a second print makes the sheet again, one in the page at a time', v.printed === 2 && v.printing && await page.evaluate(() => document.querySelectorAll('.print-sheet').length === 1));
+    const pages = await pdfPages(page);
+    ok('reteach, print: two pages on Letter, the board\'s and the key\'s', pages === 2, pages);
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+
+    // the 30-day view: no box (it is about the last 7 days); the table has last week's exponent slips too
+    await page.click('#period-30');
+    ok('reteach: the 30-day view has no box, and its table counts the older slips', !(await page.$('#rt')) && (await text(page, '#t-mistakes')).includes(D.mistakeById('exponent-rules').label));
+    await page.click('#period-7');
+    await page.waitForSelector('#rt');
+    await page.click('#btn-refresh');
+    await page.waitForFunction(() => document.getElementById('btn-refresh').textContent === 'Refresh');
+    ok('reteach: Refresh and the period buttons bring the same box back', JSON.stringify((await box(page)).items.map((x) => x.id)) === JSON.stringify(want));
+    const stored = await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }));
+    ok('reteach: nothing stored, and the page asked the server for the totals only (no new route)', stored.local === 0 && stored.session === 0 &&
+      asked.length > 0 && asked.every((x) => /^GET \/api\/class\/:code\/totals$/.test(x)), JSON.stringify({ stored, asked }));
+    errors.push(...T.errors);
+    await T.ctx.close();
+  }
+
+  // ---- 320 px, dark: one column, nothing sideways; forced colors: the cards keep a border
+  {
+    const T = await serverPage(browser, dashOf(A), { viewport: { width: 320, height: 800 }, dark: true });
+    await T.page.waitForSelector('#rt');
+    ok('reteach, 320 px dark: no page scroll sideways, the cards one under another', await T.page.evaluate(() => {
+      const li = Array.from(document.querySelectorAll('.rt-item')).map((e) => e.getBoundingClientRect());
+      return document.documentElement.scrollWidth <= window.innerWidth && li.length === 3 && li[1].top >= li[0].bottom && li.every((r) => r.right <= window.innerWidth);
+    }));
+    await T.page.screenshot({ path: path.join(SHOTS, 'teacher-reteach-phone-dark.png'), fullPage: true });
+    await T.page.emulateMedia({ forcedColors: 'active' });
+    ok('reteach, forced colors: each card keeps its border', await T.page.evaluate(() => Array.from(document.querySelectorAll('.rt-item')).every((e) => getComputedStyle(e).borderTopStyle === 'solid' && parseFloat(getComputedStyle(e).borderTopWidth) >= 1)));
+    errors.push(...T.errors);
+    await T.ctx.close();
+  }
+
+  // ---- too few slips: one line; no slips at all: one line
+  {
+    const B = await makeClass();
+    await post(B.code, { problem: 'lin-1', outcome: 'unfinished', mistakes: ['distribute-partial', 'other'] });
+    await post(B.code, { problem: 'lin-2', outcome: 'unfinished', mistakes: ['move-term-sign'] });
+    const C = await makeClass();
+    await post(C.code, { problem: 'lin-1', outcome: 'finished' });
+    server.classes.flush();
+    const T = await serverPage(browser, dashOf(B));
+    await T.page.waitForSelector('#rt');
+    let b = await box(T.page);
+    ok('reteach, too few: one line saying so (the slips it can name: 2 of the ' + RC.minSlips + ' it takes), no list and no print button',
+      b.few === 'Too few mistakes came up in the last 7 days to choose what to reteach: 2 so far, and it takes ' + RC.minSlips + '.' && b.items.length === 0 && !b.print, JSON.stringify(b));
+    await T.page.goto(dashOf(C));
+    await T.page.waitForFunction((code) => document.getElementById('t-title').textContent === 'Class ' + code && !!document.getElementById('rt'), C.code);
+    b = await box(T.page);
+    ok('reteach, no slips: one line', b.few === 'No mistakes came up in the last 7 days, so there is nothing to reteach yet.' && !b.print, b.few);
+    errors.push(...T.errors);
+    await T.ctx.close();
+  }
+
+  ok('reteach: no page errors', errors.length === 0, errors.join(' | '));
+  await new Promise((r) => server.close(r));
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
 // Ideas step 2: the teacher's own typed problems in a link (?p=) and "Make a link for my class" on the teacher page.
 // Which problems a link opens is worked out in Node with the same rules (src/links.js and the engine).
 async function linksPlusChecks(browser) {
@@ -17377,6 +17739,10 @@ let browser;
   if (process.env.E2E_ONLY === 'links-plus') { await linksPlusChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print') { await printChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print-more') { await printMoreChecks(browser); await finish(); return; }
+  // E2E_ONLY=reteach: ideas step 4, "What to reteach tomorrow" on the teacher dashboard
+  if (process.env.E2E_ONLY === 'reteach') { await reteachChecks(browser); await finish(); return; }
+  // E2E_ONLY=classes: section 3b alone, the class totals from making a class to deleting it
+  if (process.env.E2E_ONLY === 'classes') { await classTotalsChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'small') { await smallChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'regents-day') { await regentsDayChecks(browser); await finish(); return; }
@@ -17901,184 +18267,7 @@ let browser;
   }
 
   // ------------------------------------------------ 3b. Class totals: a teacher makes a class, students practice, the dashboard counts
-  {
-    const os = require('os');
-    const { createServer } = require('../server/index.js');
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-classes-'));
-    const server = createServer({
-      client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
-      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } }
-    });
-    await new Promise((r) => server.listen(0, '127.0.0.1', r));
-    const base = 'http://127.0.0.1:' + server.address().port;
-    const errors = [];
-
-    // The teacher makes a class.
-    const T1 = await serverPage(browser, base + '/teacher');
-    const tp = T1.page;
-    await tp.waitForSelector('#btn-make');
-    ok('class: teacher page says what is kept and for how long', (await text(tp, '#t-main')).includes('No names, accounts or student work') && (await text(tp, '#t-main')).includes('30 days'));
-    await tp.click('#btn-make');
-    await tp.waitForSelector('#made-code');
-    const code = (await text(tp, '#made-code')).trim();
-    const studentUrl = await tp.inputValue('#student-link');
-    const privateUrl = await tp.inputValue('#private-link');
-    const key = decodeURIComponent(privateUrl.split('&k=')[1] || '');
-    ok('class: a 6-character code, a student link and a private dashboard link', /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(code) &&
-      studentUrl === base + '/?class=' + code && privateUrl.startsWith(base + '/teacher#c=' + code + '&k=') && key.length >= 22, [code, studentUrl, privateUrl]);
-    ok('class: the teacher is told to save the private link', (await text(tp, '.t-keep')).includes('Save this link now'));
-    await tp.screenshot({ path: path.join(SHOTS, 'teacher-made.png'), fullPage: true });
-    errors.push(...T1.errors);
-    await T1.ctx.close();
-
-    const totals = async () => (await (await fetch(base + '/api/class/' + code + '/totals', { headers: { authorization: 'Bearer ' + key } })).json()).periods['7'];
-    const waitTotals = async (pred) => {
-      let last;
-      for (let i = 0; i < 40; i++) { last = await totals(); if (pred(last)) return last; await new Promise((r) => setTimeout(r, 100)); }
-      return last;
-    };
-
-    // A student opens the teacher's link and practices.
-    const S1 = await serverPage(browser, studentUrl);
-    const sp = S1.page;
-    await sp.waitForSelector('#class-leave');
-    const bar = await text(sp, '#class-bar');
-    ok('class: the student link joins the class, and the bar says what the teacher sees', bar.includes('Class ' + code + '.') && bar.includes('not your name or your work'), bar);
-    ok('class: no "Join a class" button while in a class; the teacher link is in the footer', await sp.$eval('#class-toggle', (el) => el.hidden) && !(await sp.$eval('#class-teacher-link', (el) => el.hidden)));
-    await sp.click('#btn-check');                                   // the untouched sample: not counted
-    await sp.fill('#line-0', '2x + 6 = 14');
-    await sp.fill('#line-1', '2x = 8');
-    await sp.fill('#line-2', 'x = 4');
-    await sp.click('#btn-check');                                   // fixed the sample: finished, but its planted mistake isn't the student's
-    await sp.waitForSelector('text=Every step checks out');
-    let tot = await waitTotals((w) => w.finished['lin-1'] === 1);
-    ok('class: finishing a problem is counted', tot.finished['lin-1'] === 1, tot);
-    ok('class: the mistake planted in the sample is not counted', !tot.mistakes['distribute-partial'], tot.mistakes);
-
-    await sp.click('text=Solve 5x − 7 = 3x + 9');
-    await sp.fill('#line-0', '2x − 7 = 9');
-    await sp.press('#line-0', 'Enter');
-    await sp.fill('#line-1', '2x = 2');
-    await sp.click('#btn-check');
-    await sp.waitForSelector('#row-1.is-wrong');
-    await sp.click('text=Solve −3(x − 4) + 2x = 10');               // moving on: lin-2 counts as not finished, with its mistake
-    tot = await waitTotals((w) => w.unfinished['lin-2'] === 1);
-    ok('class: a problem left after a check counts as not finished, with its mistake type', tot.unfinished['lin-2'] === 1 && tot.mistakes['move-term-sign'] === 1, tot);
-
-    await sp.fill('#line-0', '−3x − 12 + 2x = 10');
-    await sp.click('#btn-check');
-    await sp.waitForSelector('#row-0.is-wrong');
-    // The student switches away from the page: counted as not finished at once (sendBeacon) ...
-    await sp.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
-    tot = await waitTotals((w) => w.unfinished['lin-3'] === 1);
-    ok('class: leaving the page counts the problem as not finished', tot.unfinished['lin-3'] === 1 && tot.mistakes['distribute-negative'] === 1, tot);
-    // ... then comes back and finishes: the count moves to finished.
-    await sp.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
-    const lin3 = ['−3x + 12 + 2x = 10', '−x + 12 = 10', '−x = −2', 'x = 2'];
-    for (let i = 0; i < lin3.length; i++) {
-      await sp.fill('#line-' + i, lin3[i]);
-      if (i < lin3.length - 1) await sp.press('#line-' + i, 'Enter');
-    }
-    await sp.click('#btn-check');
-    await sp.waitForSelector('text=Every step checks out');
-    tot = await waitTotals((w) => w.finished['lin-3'] === 1);
-    ok('class: coming back and finishing moves the count to finished', tot.finished['lin-3'] === 1 && !tot.unfinished['lin-3'] && tot.mistakes['distribute-negative'] === 1, tot);
-    await teacherSwitch(sp, '#teacher-toggle', true);
-    ok('class: teacher view shows the class being counted', (await text(sp, '#teacher')).includes('counting for class ' + code));
-    await teacherSwitch(sp, '#teacher-toggle', false);
-
-    await sp.click('#class-leave');
-    ok('class: leaving the class says so and takes the code out of the address', (await text(sp, '#class-bar')).includes('You left class ' + code) && !sp.url().includes('class=') &&
-      !(await sp.$eval('#class-toggle', (el) => el.hidden)));
-    await sp.click('text=Solve (2/3)x − 4 = 6');
-    await sp.fill('#line-0', '(2/3)x = 10');
-    await sp.press('#line-0', 'Enter');
-    await sp.fill('#line-1', 'x = 15');
-    await sp.click('#btn-check');
-    await sp.waitForSelector('text=Every step checks out');
-    await new Promise((r) => setTimeout(r, 500));
-    tot = await totals();
-    ok('class: after leaving, nothing more is counted', !tot.finished['lin-4'], tot.finished);
-    await sp.setViewportSize({ width: 390, height: 844 });
-    await sp.click('#class-toggle');
-    await sp.screenshot({ path: path.join(SHOTS, 'phone-class-form.png') });
-    errors.push(...S1.errors);
-    await S1.ctx.close();
-
-    // Another student types the code.
-    const S2 = await serverPage(browser, base + '/');
-    const s2 = S2.page;
-    await s2.waitForSelector('#class-toggle:not([hidden])');
-    await s2.click('#class-toggle');
-    await s2.fill('#class-code', 'abc');
-    await s2.press('#class-code', 'Enter');
-    ok('class: a code in the wrong shape gets a kind message', (await text(s2, '#class-msg')).includes('6 letters and numbers'));
-    await s2.fill('#class-code', code === 'ZZZZZZ' ? 'YYYYYY' : 'ZZZZZZ');
-    await s2.click('#class-join');
-    await s2.waitForSelector('text=We can’t find that class code');
-    ok('class: an unknown code is explained', (await s2.getAttribute('#class-code', 'aria-invalid')) === 'true');
-    await s2.fill('#class-code', code.slice(0, 3).toLowerCase() + '-' + code.slice(3).toLowerCase());
-    await s2.click('#class-join');
-    await s2.waitForSelector('#class-leave');
-    ok('class: a typed code joins (lower case and a dash are fine) and goes into the address', s2.url().includes('class=' + code));
-    await s2.click('#lang-toggle');
-    const esBar = await text(s2, '#class-bar');
-    ok('class: the class bar in Spanish', esBar.includes('Clase ' + code + '.') && esBar.includes('Tu maestro ve los totales de toda la clase') && (await text(s2, '#class-leave')) === 'Salir de la clase', esBar);
-    errors.push(...S2.errors);
-    await S2.ctx.close();
-
-    // The dashboard.
-    const T2 = await serverPage(browser, privateUrl);
-    const dp = T2.page;
-    await dp.waitForSelector('#t-mistakes');
-    const tiles = await dp.$$eval('.t-tile__value', (els) => els.map((e) => e.textContent));
-    ok('dashboard: tiles show 2 finished, 1 not finished, 67% finished', tiles.join('|') === '2|1|67%', tiles.join('|'));
-    const mistakes = await dp.$$eval('#t-mistakes tbody th', (els) => els.map((e) => e.textContent));
-    ok('dashboard: the mistake types the students made, and not the sample\'s', mistakes.includes('Moved a term to the other side without changing its sign') &&
-      mistakes.includes('Sign error with a negative and parentheses') && !mistakes.includes('Distributed to only part of the parentheses'), mistakes.join(' | '));
-    const firstProblem = await text(dp, '#t-problems tbody tr:first-child th');
-    ok('dashboard: the problem left unfinished most often comes first', firstProblem.includes('Solve 5x − 7 = 3x + 9') && firstProblem.includes('Equations'), firstProblem);
-    ok('dashboard: h1 names the class, and the student link is there to share', (await text(dp, 'h1')) === 'Class ' + code && (await dp.inputValue('#student-link')) === studentUrl);
-    await dp.click('#period-30');
-    ok('dashboard: the 30-day view', (await dp.getAttribute('#period-30', 'aria-pressed')) === 'true' && (await dp.$$eval('.t-tile__value', (els) => els.map((e) => e.textContent))).join('|') === '2|1|67%');
-    await dp.screenshot({ path: path.join(SHOTS, 'teacher-dashboard.png'), fullPage: true });
-    await dp.click('#btn-delete');
-    ok('dashboard: delete asks first, with Cancel focused', await dp.evaluate(() => document.activeElement && document.activeElement.id === 'btn-delete-no'));
-    await dp.click('#btn-delete-yes');
-    await dp.waitForSelector('#deleted-title');
-    ok('dashboard: delete all removes the class from the server', (await text(dp, '#deleted-title')).includes('Class ' + code + ' is deleted') &&
-      (await fetch(base + '/api/class/' + code)).status === 404 && !fs.readFileSync(path.join(dir, 'classes.json'), 'utf8').includes(code));
-    await dp.goto(privateUrl);
-    await dp.waitForSelector('#problem-title');
-    ok('dashboard: the old link says the class is gone', (await text(dp, '#problem-title')).includes('doesn’t exist anymore'));
-    errors.push(...T2.errors);
-    await T2.ctx.close();
-
-    // Phone and dark mode: a class with a little data.
-    const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
-    const post = (b) => fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ code: made.code }, b)) });
-    await post({ problem: 'quad-6', outcome: 'unfinished', mistakes: ['neg-b-dropped', 'discriminant-sign'] });
-    await post({ problem: 'quad-6', outcome: 'finished', mistakes: ['discriminant-sign'] });
-    await post({ problem: 'word-2', outcome: 'finished', mistakes: ['rate-start-swap'] });
-    await post({ problem: 'custom', outcome: 'unfinished', mistakes: ['arithmetic'] });
-    server.classes.flush();
-    const dash = base + '/teacher#c=' + made.code + '&k=' + encodeURIComponent(made.key);
-    const P = await serverPage(browser, dash, { viewport: { width: 390, height: 844 }, scale: 2 });
-    await P.page.waitForSelector('#t-mistakes');
-    ok('dashboard phone: no horizontal scroll', !(await P.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
-    await P.page.screenshot({ path: path.join(SHOTS, 'teacher-phone.png'), fullPage: true });
-    errors.push(...P.errors);
-    await P.ctx.close();
-    const K = await serverPage(browser, dash, { dark: true });
-    await K.page.waitForSelector('#t-mistakes');
-    await K.page.screenshot({ path: path.join(SHOTS, 'teacher-dark.png'), fullPage: true });
-    errors.push(...K.errors);
-    await K.ctx.close();
-
-    ok('class: no page errors', errors.length === 0, errors.join(' | '));
-    await new Promise((r) => server.close(r));
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
+  await classTotalsChecks(browser);
 
   // ------------------------------------------------ 4. Screenshots: phone light/dark, desktop dark
   {
@@ -23655,6 +23844,7 @@ let browser;
   await linksPlusChecks(browser);
   await printChecks(browser);
   await printMoreChecks(browser);
+  await reteachChecks(browser);
   await briefChecks(browser);
   await regentsDayChecks(browser);
   await smallChecks(browser);

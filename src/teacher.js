@@ -4,6 +4,9 @@
  * and the mistake types that came up most. The private dashboard link carries the class code and a secret key
  * after the # (#c=CODE&k=KEY), so the key is never sent in a page request or written to a server log.
  * Nothing is stored in the browser. Needs StepCheckData (src/problems.js) for problem and mistake names.
+ * "What to reteach tomorrow" (ideas step 4): in the 7-day view, the top mistake types of those totals with the catalog's
+ * question and warm-up questions for each (src/reteach.js, window.StepCheckReteachData), and a sheet to print for the
+ * board with the answers on a page of their own. It reads only the counts the dashboard already shows.
  * "Make a link for my class" (ideas step 2): a link to the student page that opens one skill's problems, a standard's,
  * problems by id, or the teacher's own worksheet (one problem per line, read by the engine here, in the browser, so the
  * lines it can't read are named before the link is shared), with the class code if there is one. The rules of a link
@@ -174,6 +177,115 @@
         h('th', { scope: 'col', text: 'Problem' }), h('th', { scope: 'col', class: 't-num', text: 'Finished' }),
         h('th', { scope: 'col', class: 't-num', text: 'Not finished' }), h('th', { scope: 'col', class: 't-share-col', text: 'Share finished' }))),
       body));
+  }
+
+  // ---------------------------------------------------------------- "What to reteach tomorrow" (ideas step 4)
+  // In the 7-day view (the `period` of the config), above the mistakes table: the top mistake types of the totals the
+  // server already sends (src/reteach.js pick: the catalog types only, "Other or unclear" left out, ties by label as in
+  // the table), each with the catalog's label, how many problems it came up in, its built-in question as the teacher asks
+  // it at the board (ask) and its warm-up questions, easiest first (window.StepCheckReteachData: data/warmups.json with
+  // the answers the engine gave at build time, scripts/reteach-data.js). Fewer slips than `minSlips`: one line saying so.
+  // "Print for the board" prints them on a sheet with the answers on a page of their own (the student page's print
+  // styles: .print-sheet, html.is-printing, .print-key). Only counts the dashboard already shows; nothing is sent or kept.
+  var RT = window.StepCheckReteach, RTD = window.StepCheckReteachData || {};
+  var RCFG = (window.StepCheckStepsConfig && window.StepCheckStepsConfig.reteach) || null;
+  function rtOn() { return !!(RT && RCFG) && state.period === String(RCFG.period); }
+  function rtHas(id) { return Object.prototype.hasOwnProperty.call(RTD, id) && RTD[id].length > 0; }
+  function rtLabel(id) { return D.mistakeById(id).label; }
+  // math as the student page shows it (src/app.js mathNodes, the parts a warm-up needs): ≤ ≥ · √, a real minus sign, a
+  // power raised; in words (prose) only a minus sign before a number or a letter, so "x-axis" keeps its hyphen
+  function mathText(text, prose) {
+    var s = String(text == null ? '' : text).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\*/g, '·').replace(/sqrt\(/g, '√(');
+    s = prose ? s.replace(/(^|[\s(=<>+≤≥·])-(?=[\s0-9a-z(.])/g, '$1−') : s.replace(/-/g, function (m, i) {
+      return /[A-Za-z]/.test(s.charAt(i - 1)) && /^[A-Za-z]{3,}(?![0-9^(])/.test(s.slice(i + 1)) ? '-' : '−';
+    });
+    var out = [], buf = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i), exp = '';
+      if (ch === '^') {
+        if (s.charAt(i + 1) === '(') {
+          var depth = 0, j = i + 1;
+          for (; j < s.length; j++) {
+            if (s.charAt(j) === '(') depth++;
+            else if (s.charAt(j) === ')') { depth--; if (depth === 0) break; }
+          }
+          exp = s.slice(i + 2, j);
+          if (exp) i = j;
+        } else {
+          var mm = /^[−-]?[0-9a-z.]+/.exec(s.slice(i + 1));
+          if (mm) { exp = mm[0]; i += mm[0].length; }
+        }
+        if (exp) { if (buf) out.push(buf); buf = ''; out.push(h('sup', { text: exp })); continue; }
+      }
+      buf += ch;
+    }
+    if (buf) out.push(buf);
+    return out;
+  }
+  // one warm-up question: the problem, a story's words or a meaning question's stem, and its choices
+  function rtProblem(it) {
+    return h('li', null, mathText(it.text, it.prose),
+      it.choices ? h('ul', { class: 'rt-choices' }, it.choices.map(function (c) { return h('li', null, mathText(c, true)); })) : null);
+  }
+  function rtBox(sums) {
+    var sec = panel('rt-title', 'What to reteach tomorrow');
+    sec.id = 'rt';
+    sec.classList.add('t-reteach');
+    var r = RT.pick(sums.mistakes, RCFG, { label: rtLabel, has: rtHas });
+    if (!r.enough) {
+      sec.appendChild(h('p', { class: 't-empty', id: 'rt-few', text: r.total ?
+        'Too few mistakes came up in ' + periodName(state.period) + ' to choose what to reteach: ' + r.total + ' so far, and it takes ' + r.need + '.' :
+        'No mistakes came up in ' + periodName(state.period) + ', so there is nothing to reteach yet.' }));
+      return sec;
+    }
+    sec.appendChild(h('p', { class: 't-sub', id: 'rt-sub', text: (r.rows.length === 1 ? 'The mistake that came up most' : 'The ' + r.rows.length + ' mistakes that came up most') +
+      ' in ' + periodName(state.period) + ', each with a question to ask and ' + RCFG.warmups + ' warm-ups, easiest first.' }));
+    sec.appendChild(h('ol', { class: 'rt-list', id: 'rt-list' }, r.rows.map(function (row, i) {
+      var m = D.mistakeById(row.id), n = i + 1;
+      return h('li', { class: 'rt-item', 'data-mistake': row.id },
+        h('div', { class: 'rt-about' },
+          h('h3', { class: 'rt-label', id: 'rt-' + n + '-title', text: m.label }),
+          h('p', { class: 'rt-count', text: 'Came up in ' + plural(row.n, 'problem', 'problems') + '.' }),
+          h('p', { class: 'rt-ask' }, h('strong', { text: 'Ask: ' }), RT.ask(m.question))),
+        h('div', { class: 'rt-warm-box' },
+          h('p', { class: 'rt-warm-title', id: 'rt-' + n + '-warm', text: 'Warm-ups' }),
+          h('ol', { class: 'rt-warm', 'aria-labelledby': 'rt-' + n + '-warm rt-' + n + '-title' }, RTD[row.id].map(rtProblem))));
+    })));
+    sec.appendChild(h('div', { class: 'check-row' },
+      h('button', { type: 'button', class: 'btn btn--primary', id: 'rt-print', 'aria-describedby': 'rt-print-note', onclick: function () { rtPrint(r.rows); } }, 'Print for the board')));
+    sec.appendChild(h('p', { class: 'field-note', id: 'rt-print-note', text: 'One page with the questions and warm-ups, then the answers on a page of their own.' }));
+    return sec;
+  }
+  // the sheet: each type's label, its question and its warm-ups; the key (answers, in the same order) on a page of its own
+  function rtSheet(rows) {
+    var sheet = h('section', { class: 'print-sheet rt-sheet', id: 'print-sheet', lang: 'en', 'aria-hidden': 'true', 'data-kind': 'reteach' },
+      h('h1', { text: 'What to reteach tomorrow' }),
+      h('p', { class: 'rt-sheet-note', text: 'Warm-ups for the board, easiest first.' }));
+    var key = h('section', { class: 'print-key' }, h('h1', { text: 'Answer key' }));
+    rows.forEach(function (row, i) {
+      var m = D.mistakeById(row.id), items = RTD[row.id], head = (i + 1) + '. ' + m.label;
+      sheet.appendChild(h('section', { class: 'rt-sheet-type', 'data-mistake': row.id },
+        h('h2', { text: head }),
+        h('p', { class: 'rt-sheet-ask' }, h('strong', { text: 'Ask: ' }), RT.ask(m.question)),
+        h('ol', { class: 'rt-sheet-warm' }, items.map(rtProblem))));
+      key.appendChild(h('section', { class: 'rt-key-type', 'data-mistake': row.id },
+        h('h2', { text: head }),
+        h('ol', null, items.map(function (it) { return h('li', null, mathText(it.answer, it.answerProse), it.story ? ' (or an equivalent equation)' : null); }))));
+    });
+    sheet.appendChild(key);
+    return sheet;
+  }
+  // one sheet in the page at a time, at the end of the body, printed with the browser's own print; the print styles show
+  // only it while html.is-printing is on, and that goes after printing
+  function rtPrint(rows) {
+    var old = document.querySelector('.print-sheet');
+    if (old) old.parentNode.removeChild(old);
+    document.body.appendChild(rtSheet(rows));
+    var root = document.documentElement;
+    root.classList.add('is-printing');
+    var done = function () { root.classList.remove('is-printing'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    try { window.print(); } catch (e) { done(); }
   }
 
   // ---------------------------------------------------------------- "Make a link for my class" (ideas step 2)
@@ -498,6 +610,7 @@
     } else {
       var mis = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once.');
       mis.appendChild(mistakesTable(sums, attempts));
+      if (rtOn()) body.appendChild(rtBox(sums));   // "What to reteach tomorrow", above the table (ideas step 4)
       body.appendChild(mis);
       var pro = panel('problems-title', 'Problems', 'Problems students started, with the ones left unfinished most often first.');
       pro.appendChild(problemsTable(sums));
@@ -511,6 +624,7 @@
         h('li', { text: 'A problem counts as finished when every step checks out and the answer is reached.' }),
         h('li', { text: 'It counts as not finished when a student checked their work at least once, then went to another problem or left the page. If the student comes back and finishes, it moves to finished.' }),
         h('li', { text: 'Each mistake type counts once per problem. Mistakes in the sample work aren’t counted.' }),
+        h('li', { text: '“What to reteach tomorrow” is in the 7-day view: the mistake types that came up most, from the same counts. “Other or unclear” is left out of it.' }),
         h('li', { text: 'Only students who joined with your code are counted. Anyone with the code can join, so treat the totals as a guide, not a grade.' }),
         h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' }))));
 

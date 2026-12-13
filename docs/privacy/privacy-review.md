@@ -9,7 +9,7 @@ This is a plain-language review, not legal advice. A district's data protection 
 1. A teacher opens `/teacher` on the coach server and presses **Make a class code**. They get a 6-character class code (like `K7M2QX`), a link for students, and a private dashboard link.
 2. A student opens the teacher's link, or presses **Join a class** and types the code. A bar at the top of the page says: "Your teacher sees totals for the whole class, not your name or your work." The student can press **Leave class** at any time.
 3. After each problem, the student's page sends the server one small message. The message says which practice problem it was, whether it was finished, and which mistake types the math checker found.
-4. The teacher's dashboard shows totals for the last 7 or 30 days: problems finished, problems started but not finished, and how often each mistake type came up.
+4. The teacher's dashboard shows totals for the last 7 or 30 days: problems finished, problems started but not finished, and how often each mistake type came up. From the same counts, "What to reteach tomorrow" names the three mistake types that came up most in the last 7 days, with built-in questions and warm-up problems for the board (ideas step 4, below).
 
 The class feature only exists on the coach server (`server/index.js`). The Claude Artifact version and the page opened as a file have no class feature and send nothing.
 
@@ -24,7 +24,7 @@ All of it is in one file on the server (`server/.data/classes.json`, or `CLASS_D
 | The day the class was made | `2026-10-05` | Lets an unused class be deleted after 30 days. |
 | For each day: finished problems, by problem id | `{"lin-1": 4}` | The dashboard's "Problems finished". |
 | For each day: unfinished problems, by problem id | `{"quad-6": 2}` | "Started, not finished". |
-| For each day: mistake types | `{"distribute-partial": 3}` | "Mistakes that came up most". Each type counts once per problem. |
+| For each day: mistake types | `{"distribute-partial": 3}` | "Mistakes that came up most", and the three biggest of the last 7 days in "What to reteach tomorrow". Each type counts once per problem. |
 
 A problem a student typed in themselves is counted as `custom`. Its text is never sent. A "Regents practice" question (six improvements, Part 3) is counted as `custom` too, never under an id of its own, so the totals cannot tell which question it was.
 
@@ -478,6 +478,17 @@ another set (ids and a count, memory only, gone when the page closes). The answe
 a key names the skills the sheet covers. Everything is built in the page's memory and handed to the browser's print
 dialog; nothing is stored or sent, and no AI is called. The teacher page's link maker only says in words how to reach
 these sheets; it adds nothing to a link.
+
+## "What to reteach tomorrow" (ideas step 4, December 2026)
+
+The teacher dashboard's new box shows only counts the dashboard already showed: the 7-day number of problems in which
+each mistake type came up, the same numbers as the "Mistakes that came up most" table. It picks the three biggest in the
+teacher's browser and puts beside each the built-in catalog's name and guiding question and three warm-up problems from
+the app's own list, with their answers worked out when the page was built. The server is unchanged: no new field in the
+totals, no new route, nothing new kept in the data file. "Print for the board" builds the sheet in the page's memory and
+hands it to the browser's print dialog; the sheet holds the mistake names, the questions, the warm-ups and their answers,
+and no class code, name, date or count. Nothing is stored in the browser or sent, and no AI is called. As with the table,
+a small class's counts can be one student's: the box adds nothing to what the totals already say about them.
 
 ## Adult brief (build step 7, December 2026)
 

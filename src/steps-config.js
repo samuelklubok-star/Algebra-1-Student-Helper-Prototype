@@ -306,6 +306,11 @@
     print: { perSkill: 2, skillProblems: 6, maxSkills: 6, skipKinds: ['graph', 'classify', 'interpret', 'words'],
       exit: { problems: 3, maxSkills: 3, maxChars: 140, maxLines: 6 },
       find: { items: 4, minItems: 3, under: 1 } },
+    // "What to reteach tomorrow" on the teacher dashboard (ideas step 4, src/reteach.js; the teacher page only reads it):
+    // the `top` mistake types of the class totals' last `period` days, each with `warmups` warm-up questions of
+    // data/warmups.json (easiest first, picked by scripts/reteach-data.js), once at least `minSlips` slips of a type it
+    // can name came up (fewer: one line saying so). The types in `skip` are not one thing to reteach ("Other or unclear").
+    reteach: { period: '7', top: 3, minSlips: 5, warmups: 3, skip: ['other'] },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,

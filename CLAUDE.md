@@ -491,10 +491,11 @@ this one describes the layout at more length, file by file. If they disagree, th
   127.0.0.1 that answers 401 (through `ANTHROPIC_BASE_URL`), both of which must write nothing; the browser part is left out with a line saying so when
   `dist/standalone.html` or Chromium is missing, or with `COACH_EVAL_NO_BROWSER=1`).
 - `src/teacher.html`, `src/teacher.js`, `src/teacher.css` – the teacher page (make a
-  class code, 7/30-day totals, delete all, and "Make a link for my class", ideas step 2, under Teacher links below).
-  English only, like the teacher view.
+  class code, 7/30-day totals, delete all, and "Make a link for my class", ideas step 2, under Teacher links below;
+  "What to reteach tomorrow", ideas step 4, below). English only, like the teacher view.
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
-  template (ideas step 2 adds the paragraph on typed problems in a link and the link maker). Update the review when the dashboard collects or shows anything new, and for every new feature: one
+  template (ideas step 2 adds the paragraph on typed problems in a link and the link maker, ideas step 4 the one on "What
+  to reteach tomorrow"). Update the review when the dashboard collects or shows anything new, and for every new feature: one
   paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
   mistake", "Read aloud", the math words you can tap and the short hand-off card; Part 2 one each for the "Quick
   review" and "Today's session"; Part 3 one for "Regents practice"; Part 4 one each for the AI coach quality check,
@@ -508,7 +509,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   click-record code inline, each skill's prerequisites as `window.StepCheckSkillPrereqs`, and the skill tree with the
   whole skill map as `window.StepCheckSkillMap`, drawn by `src/tree-explorer*.js`/`.css` in student mode), `dist/standalone.html`, `dist/teacher.html` (since ideas step 2 with
   the engine, `src/steps-config.js`, `src/links.js` and `scripts/link-maker-data.js`'s lists, and the address and SRI hash
-  of `src/shell.html`'s math.js line, loaded only for a worksheet), `dist/pictures-dev.html` (it copies
+  of `src/shell.html`'s math.js line, loaded only for a worksheet; since ideas step 4 with `src/reteach.js` and
+  `scripts/reteach-data.js`'s warm-ups as `window.StepCheckReteachData`), `dist/pictures-dev.html` (it copies
   the math.js `<script>` line from `src/shell.html`) and `dist/tree-explorer.html` (no math.js). `dist/` is committed; rebuild
   before committing. Six improvements, Part 1: the student page also carries `src/speak.js`, `src/glossary.js` and
   `src/find.js` inline (after `src/steps-config.js` and `src/steps.js`, which they read) and `data/glossary.json` as
@@ -695,6 +697,34 @@ this one describes the layout at more length, file by file. If they disagree, th
   read the same after a reload, the maker for each kind by mouse and keyboard, no CDN code before a worksheet, the SRI
   hash, a failed copy, a class code made after a link, the dashboard at 320 px dark, and the maker inside another site's
   frame; the e2e math.js mocks send the CDN's `access-control-allow-origin`).
+- "What to reteach tomorrow" (ideas step 4; the teacher page only, nothing new on the student's screen or on the server):
+  in the dashboard's 7-day view (`reteach.period`), above the mistakes table, `#rt` (`.t-reteach`, h2 `#rt-title`) shows
+  the top `reteach.top` (3) mistake types of the totals the server already sends (`periods['7'].mistakes`: problems per
+  type), each a card `.rt-item` (`data-mistake`): the catalog's `label` (h3), "Came up in n problems.", "Ask:" and the
+  catalog `question` as asked at the board, and `reteach.warmups` (3) warm-ups easiest first (`.rt-warm`). No answer is on
+  the screen. "Print for the board" (`#rt-print`, `rtPrint`) draws `#print-sheet` (`.print-sheet.rt-sheet`,
+  `data-kind="reteach"`, `aria-hidden`, English) at the end of the body with the student page's print styles (`.print-sheet`,
+  `html.is-printing`, `afterprint`) from `src/style.css`, which the teacher page carries: the title, each type numbered with
+  its label, question and warm-ups (no count, class code or name), then `.print-key` (a page of its own: "Answer key", each
+  type's answers; a story's equation "(or an equivalent equation)"); `src/teacher.css` prints it at 15 pt for a document
+  camera, a type never split across pages. Fewer than `reteach.minSlips` (5) slips of the types it names: one line
+  (`#rt-few`), no list and no button. `src/reteach.js` (UMD `window.StepCheckReteach`, plain ES5, the teacher page only):
+  `pick(mistakes, config, { label, has })` → `{ total, need, enough, rows: [{ id, n }] }` (most first, ties by label as
+  the table sorts them; `reteach.skip`, `['other']`, and types with no warm-ups left out of the rows and the total; counts
+  that are not whole numbers above 0 ignored) and `ask(question)` ("{n}" is "the new line", "{p}" "the line before", a
+  capital first). `scripts/reteach-data.js` (`build()`, read by `build.js`) picks each catalog type's first warm-ups of
+  `data/warmups.json` by level and works out their answers with the engine at build time (an item's `answer`, a story's
+  equation, a meaning question's key letter with its English words, else `answerText`; the text shown is the problem, a
+  story's words or a meaning question's English stem and choices, never the engine markup), so the dashboard needs no
+  math.js for it. The numbers are `reteach` in `src/steps-config.js` (the student page carries the line, 0.1 KB). Words:
+  English, in `src/teacher.js` (`rt…`). Tested by `test/reteach.js` (in `npm test`: `pick` hand cases, `ask` on every
+  catalog question with the leak guard against its warm-ups, every warm-up's answer finished by the engine, the built
+  page up to date, ES5), `test/server.js` (the totals answer unchanged, the page's rules on the server's own totals, no
+  route of its own, the served page carrying the box) and `test/e2e.js` (`E2E_ONLY=reteach`: the box above the table, the
+  top 3 with older slips and "Other or unclear" left out, the tie by label, no answer on the screen, print by keyboard, the
+  sheet and its key, print media, two PDF pages on Letter, the 30-day view with no box, Refresh, 320 px dark, forced colors,
+  too few and no slips, nothing stored, only the totals asked for; and section 3b, now `classTotalsChecks`,
+  `E2E_ONLY=classes`, with a too-few line and a phone box).
 - School mode (build step 4): one switch set by whoever hosts the page, never by a student's link. The page reads
   `<meta name="stepcheck-school" content="on">` in its head once as it starts (`SCHOOL` in `src/app.js`): `AI.init` makes
   no call and `AI.usable()` is false (no coach, no photo reader, the AI pill away), `teacherInit` takes the teacher switch
@@ -1411,7 +1441,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/reteach.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
@@ -1429,7 +1459,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # explorer, find, gloss, handoff, natural, own, quick, regents, review, school, links, links-plus, print, print-more, brief, regents-day, small, session, size, speak, used,
+                     # classes, explorer, find, gloss, handoff, natural, own, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, small, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

@@ -2,9 +2,10 @@
  * Builds five files from src/:
  *  - dist/algebra-step-checker.html  page content for a Claude Artifact (the host adds <html>, <head>, <body>)
  *  - dist/standalone.html            a complete page for any web host or for opening locally (AI coach off)
- *  - dist/teacher.html               the teacher page that server/index.js serves at /teacher (class totals, and
- *                                    "Make a link for my class", which loads math.js, with its SRI hash, only for a
- *                                    worksheet, then runs the engine it carries)
+ *  - dist/teacher.html               the teacher page that server/index.js serves at /teacher (class totals, "What to
+ *                                    reteach tomorrow" with its warm-ups and their answers worked out here, and "Make a
+ *                                    link for my class", which loads math.js, with its SRI hash, only for a worksheet,
+ *                                    then runs the engine it carries)
  *  - dist/pictures-dev.html          the hidden dev page for reviewing the visual models (src/pictures*.js):
  *                                    not linked from any page and not served by server/index.js
  *  - dist/tree-explorer.html         the skill tree explorer (src/tree-explorer*): an audit mockup of a redesigned
@@ -141,10 +142,16 @@ const mathjsRef = '(function (root) { root.StepCheckMathJs = ' + JSON.stringify(
   '; }(typeof self !== \'undefined\' ? self : this));';
 // the engine, run by src/teacher.js once math.js is there (the engine reads window.math as it starts)
 const teacherEngine = '(function (root) { root.StepCheckTeacherEngine = function () {\n' + strippedOf['engine.js'] + '\n}; }(typeof self !== \'undefined\' ? self : this));';
+// "What to reteach tomorrow" (ideas step 4): the top mistake types of the class totals with their warm-up questions,
+// whose answers the engine works out here, once (scripts/reteach-data.js), so the dashboard needs no math.js for them;
+// the rules are src/reteach.js (a teacher-page module, with its comments as the page's own code is)
+const reteachData = '(function (root) { root.StepCheckReteachData = ' + JSON.stringify(require('./scripts/reteach-data.js').build(), null, 0) +
+  '; }(typeof self !== \'undefined\' ? self : this));';
 const teacherTemplate = withFonts('teacher.html');
 const teacher = fill(teacherTemplate, { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@MATHJS_REF@@*/': mathjsRef,
   '/*@@STEPS_CONFIG@@*/': strippedOf['steps-config.js'], '/*@@ENGINE@@*/': teacherEngine, '/*@@PROBLEMS@@*/': src('problems.js'),
-  '/*@@LINKS@@*/': strippedOf['links.js'], '/*@@LINK_DATA@@*/': linkMakerData, '/*@@TEACHER@@*/': src('teacher.js') });
+  '/*@@LINKS@@*/': strippedOf['links.js'], '/*@@LINK_DATA@@*/': linkMakerData, '/*@@RETEACH@@*/': src('reteach.js'), '/*@@RETEACH_DATA@@*/': reteachData,
+  '/*@@TEACHER@@*/': src('teacher.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
 const devTemplate = withFonts('pictures-dev.html');
