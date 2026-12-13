@@ -712,6 +712,29 @@ const realMs = Date.now() - t0;
   let st1 = PG.step(cat, state0, { type: 'mark-done', id: open[open.length - 1], source: 'diagnostic', today: '2026-11-12' });
   const status1 = (id) => PG.status(cat, st1, id, '2026-11-12');
   ok(SS.target({ startHere: [open[open.length - 1]], path: GM.path(cat.ids, GM.weights(SKILLS), status1, null, []), statusOf: status1 }) !== open[open.length - 1], 'real map: a starting point that is done is no longer the target');
+  // class pacing (ideas step 5): the page gives target() the path src/game.js pace() steered to the class's unit and only
+  // the starting points that path keeps (src/app.js paceStart): for every unit and three records, the target is a skill
+  // of the unit when one can be practiced now, else an open skill under the unit, else the usual target
+  {
+    const units = [];
+    SKILLS.forEach((s) => { if (units.indexOf(s.unit) < 0) units.push(s.unit); });
+    const recFor = (doneUnits) => { let st = PG.init(); cat.ids.filter((id) => doneUnits.indexOf(cat.byId[id].unit) >= 0).forEach((id) => { st = PG.step(cat, st, { type: 'mark-done', id, source: 'diagnostic', today: '2026-11-12' }); }); return st; };
+    let bad = 0, seen = { unit: 0, route: 0, none: 0 };
+    [recFor([]), recFor(['foundations']), recFor(['foundations', 'number', 'expressions'])].forEach((st) => {
+      const sOf = (id) => PG.status(cat, st, id, '2026-11-12'), pth = GM.path(cat.ids, GM.weights(SKILLS), sOf, null, []), usual = SS.target({ startHere: [], path: pth, statusOf: sOf });
+      const startHere = cat.ids.filter((id) => sOf(id) === 'open').slice(-1);   // a starting point of the check-up
+      units.forEach((u) => {
+        const P = GM.pace(pth, { unit: u, cat, statusOf: sOf }), keep = P.from === 'unit' || P.from === 'route';
+        const tg = SS.target({ startHere: keep ? startHere.filter((id) => P.ids.indexOf(id) >= 0) : startHere, path: P.ids, statusOf: sOf });
+        seen[P.from]++;
+        if (P.from === 'unit' && !(tg && cat.byId[tg].unit === u)) bad++;
+        if (P.from === 'route' && !(tg && P.ids.indexOf(tg) >= 0 && cat.byId[tg].unit !== u && ['open', 'working'].indexOf(sOf(tg)) >= 0)) bad++;
+        if (P.from === 'none' && tg !== SS.target({ startHere, path: pth, statusOf: sOf })) bad++;
+        if (P.from === 'none' && !startHere.length && tg !== usual) bad++;
+      });
+    });
+    ok(bad === 0 && seen.unit && seen.route && seen.none, 'class pacing: the session\'s target follows the unit (' + JSON.stringify(seen) + ', ' + bad + ' off)');
+  }
   // related(): prerequisites nearest first, then the branch
   const deep = CAN.filter((id) => under(id).length >= 4)[0], all = new Set(cat.ids);
   const rel = SS.related({ target: deep, cat, isDone: (id) => all.has(id) });

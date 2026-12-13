@@ -522,6 +522,17 @@ itself (the teacher view's Notes may say "read as x = 2.5"). The page does not a
 for this (the comma is read the same way in every language). Nothing new is stored in the browser or sent, and the class
 totals have no new field.
 
+## Class pacing: the unit in a link (ideas step 5, December 2026)
+
+A link may now carry the unit the class is on (`?unit=quadratics`): a skill tree region the teacher picks, the same
+for every student who opens the link, and never anything about a student. The student page reads it once from its own
+address and keeps it in memory for the visit; it changes which skills "Next on your path", today's quest and "Today's
+session" pick, which region the skill tree tab opens on, and adds the words "Not this unit yet" to the other regions.
+Which skills it picks is worked out in the page from the visit's own progress record, as before; nothing is stored in the
+browser, nothing new is written to the address (the teacher view's "Copy a link" keeps the unit, as it keeps the class
+code), and nothing is sent: the class totals have no new field, and no AI is called. The teacher page's "Unit" picker
+only adds `unit=` to the link it builds in the teacher's browser; nothing is sent to the class server for it.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

@@ -929,6 +929,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-offer__text { margin: 0; font-size: var(--step--1); display: flex; align-items: center; gap: var(--space-2); }
 .qc-offer__icon, .qc-start-point__icon { display: inline-grid; flex: none; color: var(--pen); }
 .qc-offer__icon svg, .qc-start-point__icon svg { width: 1.15rem; height: 1.15rem; }
+/* class pacing (ideas step 5): "Not this unit yet" in another region's header, and the one line when the unit can't be
+   the pick now; words only, never a lock */
+.te-pace { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 var(--space-2); }
+.te-pace__icon { display: inline-grid; flex: none; color: var(--ink-3); }
+.te-pace__icon svg { width: 1.05rem; height: 1.05rem; }
+.ss-pace { margin: 0 0 var(--space-2); }
 /* "Your starting point": a sunny note with a map pin */
 .qc-start-point { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 /* a done screen's heading with its one small drawing beside it (the check-up, the session, Regents practice) */

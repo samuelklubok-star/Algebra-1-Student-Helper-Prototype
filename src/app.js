@@ -107,6 +107,23 @@
     if (id === 'link') return linkSet().ids.map(function (pid) { var tx = linkTypedText(pid); return tx != null ? { id: pid, text: tx, typed: true } : practice(pid); }).filter(Boolean);
     return D.problems.filter(function (p) { return p.topic === id; });
   }
+  // Class pacing (ideas step 5, src/links.js unit, src/game.js pace): ?unit=<region> names the skill tree's region the
+  // class is on (a region id or one of links.unitAliases in src/steps-config.js). Read once from the address, never stored.
+  // It goes with class= and any teacher link: the link's set is the Practice list, the unit steers the path. "Next on your
+  // path", today's quest and "Today's session" pick from the unit (gamePath, paceStart, leastFresh), the tree tab opens on
+  // it (treeMount), and the other regions' climbs say "Not this unit yet" (paceRegionNote); nothing is locked by it. When
+  // the unit has nothing to practice now, one line says why (paceWords). A unit the map does not have: one line over "Pick
+  // a problem" (unit-none), and the page as usual.
+  var UNIT = null;
+  function unitLink() {
+    if (UNIT) return UNIT;
+    var LKS = window.StepCheckLinks, cfg = window.StepCheckStepsConfig && window.StepCheckStepsConfig.links, units = [];
+    (window.StepCheckSkillMap || []).forEach(function (s) { if (s.unit && units.indexOf(s.unit) < 0) units.push(s.unit); });
+    var u = LKS && LKS.unit ? LKS.unit(window.location.search || '', units, cfg) : null;
+    UNIT = { id: u && u.id ? u.id : null, unknown: !!u && !u.id };
+    return UNIT;
+  }
+  function paceUnit() { return unitLink().id; }
   var SCHOOL = (function () {
     var m = document.querySelector('meta[name="stepcheck-school"]');
     return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
@@ -6591,15 +6608,48 @@
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = treeIndex()[id]; return n ? n.unit : null; }
   function gameXp(kind) { if (gameReady()) tree.meta = GM.xp(tree.meta, kind); }
-  function gamePath() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId, qcMode() === 'quick' && QK ? qcShownIds() : []); }   // never a stuck skill (item 4a)
+  function gamePathAll() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId, qcMode() === 'quick' && QK ? qcShownIds() : []); }   // never a stuck skill (item 4a)
+  // the path the page uses: steered to the class's unit when a ?unit= link names one (ideas step 5), else as it is
+  function gamePace() { return GM.pace(gamePathAll(), { unit: paceUnit(), cat: tree.cat, statusOf: nodeStatus }); }
+  function gamePath() { return paceUnit() && GM.pace ? gamePace().ids : gamePathAll(); }
+  // the check-up's starting points the pick may use (ids or { id }): with a unit steering the path, only the skills it
+  // steers to; with a unit that has nothing left now ('none'), all of them, as the path is then the usual one
+  function paceStart(list) {
+    if (!paceUnit() || !GM.pace) return list;
+    var P = gamePace();
+    if (P.from !== 'unit' && P.from !== 'route') return list;
+    return list.filter(function (x) { return P.ids.indexOf(typeof x === 'string' ? x : x && x.id) >= 0; });
+  }
+  // one line when the unit can't be the pick now: its skills need others first ('route'), or nothing is left in it ('none')
+  function paceWords() {
+    var u = paceUnit();
+    if (!u || !gameReady() || !GM.pace) return null;
+    var from = gamePace().from;
+    return from === 'route' ? t('pace-route', { unit: branchName(u) }) : from === 'none' ? t('pace-none', { unit: branchName(u) }) : null;
+  }
+  function paceLine(id) { var w = paceWords(); return w ? h('p', { class: 'field-note ss-pace', id: id, text: w }) : null; }
+  // "Not this unit yet" in the header of another region's climb (never a lock): not while the unit has nothing left now,
+  // and not on a region the path steers to on the way to the unit
+  function paceRegionNote(u) {
+    var id = paceUnit();
+    if (!id || u === id || !gameReady() || !GM.pace) return null;
+    var P = gamePace();
+    if (P.from !== 'unit' && P.from !== 'route') return null;
+    if (P.from === 'route' && P.ids.some(function (x) { return unitOf(x) === u; })) return null;
+    return h('p', { class: 'field-note te-pace', id: 'pace-region', 'data-unit': u }, iconAs('map', 'te-pace__icon'), h('span', { text: t('pace-region', { unit: branchName(id) }) }));
+  }
   function leastFresh() {
-    var best = null, bestDay = null;
-    tree.cat.ids.forEach(function (id) {
-      var r = tree.prog.skills[id];
-      if (!r || !r.done || !tree.cat.byId[id].canFinish) return;
-      if (!best || (r.freshOn || '') < bestDay) { best = id; bestDay = r.freshOn || ''; }
-    });
-    return best;
+    // with a class unit, the least fresh done skill of the unit when it has one (ideas step 5), else of every skill
+    var u = paceUnit(), pick = function (inUnit) {
+      var best = null, bestDay = null;
+      tree.cat.ids.forEach(function (id) {
+        var r = tree.prog.skills[id];
+        if (!r || !r.done || !tree.cat.byId[id].canFinish || (inUnit && unitOf(id) !== u)) return;
+        if (!best || (r.freshOn || '') < bestDay) { best = id; bestDay = r.freshOn || ''; }
+      });
+      return best;
+    };
+    return (u && pick(true)) || pick(false);
   }
   function gameQuest() {
     if (!tree.quest || tree.quest.day !== today()) tree.quest = GM.quest(today(), gamePath(), leastFresh());
@@ -6814,6 +6864,8 @@
     if (next) {
       nextBox.appendChild(h('p', null, h('strong', { text: t('hud-next') + ' ' }), h('span', { text: skillName(next) })));
       if (way !== 'session') {
+        var hp = paceLine('hud-pace');   // with no session box to say it (ideas step 5)
+        if (hp) nextBox.appendChild(hp);
         if (PG.status(tree.cat, tree.prog, next, today()) !== 'locked') nextBox.appendChild(h('button', { type: 'button', class: way ? 'btn btn--ghost' : 'btn btn--primary', id: 'hud-practice', onclick: function () { practiceSkill(next); } }, t('tree-practice')));
         else nextBox.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { selectSkill(next, true); } }, t('hud-see')));
       }
@@ -8411,7 +8463,7 @@
     if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
   }
   // ---- where to start
-  function ssTarget() { return ssReady() ? SS.target({ startHere: qcStartHere(), path: gamePath(), statusOf: nodeStatus }) : null; }
+  function ssTarget() { return ssReady() ? SS.target({ startHere: paceStart(qcStartHere()), path: gamePath(), statusOf: nodeStatus }) : null; }   // a class unit steers both lists (ideas step 5)
   function ssCheckup() {
     if (qcMode() === 'full' || !QK) return { finished: !!tree.diagLast && !(tree.diag && tree.diag.stopped), stopped: !!(tree.diag && tree.diag.finished && tree.diag.stopped), available: diagReady() };
     return { finished: !!tree.qcFound, stopped: !!(tree.qc && tree.qc.finished && tree.qc.stopped) || !!tree.qcPaused, available: qcReady() };
@@ -8809,10 +8861,12 @@
       acts.appendChild(ssBtn('ss-keep-going', 'btn--primary', t('ss-keep-going'), ssKeepGoing, 'next'));
     } else {
       head.appendChild(h('p', { class: 'ss-note', id: 'ss-note', tabindex: '-1', 'data-skill': W.target, text: SSN.declined ? t('ss-put-away') : t(W.full ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
+      var pl = SSN.declined ? null : paceLine('ss-pace');   // a class unit that can't be the pick now: one line why (ideas step 5)
+      if (pl) head.appendChild(pl);
       acts.appendChild(ssBtn('ss-start', 'btn--primary', t('ss-start'), ssStart, 'next'));
       if (!SSN.declined) acts.appendChild(ssBtn('ss-not-today', 'btn--quiet', t('ss-not-today'), ssNotToday));
     }
-    acts.firstChild.setAttribute('aria-describedby', 'ss-note');
+    acts.firstChild.setAttribute('aria-describedby', pl ? 'ss-note ss-pace' : 'ss-note');
     head.appendChild(acts);
   }
   // the progress line: the steps that will really happen, each with its state in words as well as its mark
@@ -9049,8 +9103,10 @@
     var v = ssView();
     el.appendChild(h('h3', { class: 'ss-title', id: 'ss-tree-title', text: t('ss-aria') }));
     el.appendChild(h('p', { class: 'ss-note', id: 'ss-tree-note', 'data-skill': W.target, text: v && v.paused ? t('ss-stopped') : t(W.full && !v ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
+    var pl = v ? null : paceLine('ss-tree-pace');   // a class unit that can't be the pick now: one line why (ideas step 5)
+    if (pl) el.appendChild(pl);
     var b = ssBtn('ss-start-tree', 'btn--primary', t(v ? 'ss-keep-going' : 'ss-start'), ssGo, 'next');
-    b.setAttribute('aria-describedby', 'ss-tree-note');
+    b.setAttribute('aria-describedby', pl ? 'ss-tree-note ss-tree-pace' : 'ss-tree-note');
     el.appendChild(h('div', { class: 'ss-acts' }, b));
   }
   // ---- teacher text (English only; skill names from ids, counts, yes / no; memory only)
@@ -11149,7 +11205,7 @@
     // a skill that opened keeps its mark until its climb is drawn once (treeDecorate takes it off)
     var M = treeModel(), nowSt = {}, prev = tree.prevStatus || null, marks = { suggest: {}, opened: (tree.marks && tree.marks.opened) || {} };
     var out = TE.realStates(M, { status: function (id) { return (nowSt[id] = nodeStatus(id) || 'open'); }, view: function (id) { return progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null; },
-      next: gameReady() ? gamePath()[0] || null : null, start: progReady() && QK && qcMode() === 'quick' ? qcShownIds()[0] || null : null });   // "You are here" follows the first Start here (step N)
+      next: gameReady() ? gamePath()[0] || null : null, start: progReady() && QK && qcMode() === 'quick' ? paceStart(qcShownIds())[0] || null : null });   // "You are here" follows the first Start here (step N)
     if (prev) tree.cat.ids.forEach(function (id) { if (prev[id] === 'locked' && (nowSt[id] === 'open' || nowSt[id] === 'working')) marks.opened[id] = true; });
     tree.prevStatus = nowSt;
     marks.suggest = msMarks();
@@ -11217,15 +11273,24 @@
     var tab = $('view-tree'), foot = document.querySelector('.foot');
     return { contains: function (n) { return !!n && (tab.contains(n) || (!!foot && foot.contains(n))); } };
   }
+  // a region's header: "Not this unit yet" (class pacing, ideas step 5), then the region check's offer or button (step N)
+  function treeRegionNote(u) {
+    var a = paceRegionNote(u), b = qcRegionNote(u);
+    if (!a || !b) return a || b;
+    var f = document.createDocumentFragment();
+    f.appendChild(a); f.appendChild(b);
+    return f;
+  }
   function treeMount() {
     if (tree.x || !treeReady()) return tree.x;
-    var start = tree.start || null;
+    // a class unit (ideas step 5): the tab opens on its region, unless something asked for another view
+    var start = tree.start || (paceUnit() ? '#branch-' + paceUnit() : null);
     tree.start = null;
     tree.x = TE.mount(document, null, { mode: 'student', root: $('tree-explorer'), escapeRoot: treeEscapeRoot(), model: treeModel(), lang: lang, t: t, start: start,
       states: treeStates, details: renderTreeDetails, decorate: treeDecorate, markers: treeMarkers,
       onShow: function () { if (tree.view !== 'tree') showView('tree', false, true); },
       onSelect: function (id) { tree.selected = id; },
-      onRegionTap: function (u) { tree.qcTapped = u; tree.qcTapNow = true; }, regionNote: qcRegionNote,
+      onRegionTap: function (u) { tree.qcTapped = u; tree.qcTapNow = true; }, regionNote: treeRegionNote,
       // a view reached any other way (a hash link, a chip, the goal route, Back) forgets an earlier tap on another region
       onRoute: function (r) { if (!tree.qcTapNow && r && r.unit !== tree.qcTapped) tree.qcTapped = null; tree.qcTapNow = false; } });   // the region check's offer (step N)
     tree.xLang = lang;
@@ -11677,8 +11742,8 @@
   // the teacher view's "Teacher link" row: two Copy buttons and one line that says whether the browser copied it. The
   // link is this page's address with ?set= or ?skill= (and the class code when the page has one); nothing is sent.
   function linkUrl(q) {
-    var m = /[?&]class=([^&#]*)/.exec(window.location.search || '');
-    return window.location.origin + window.location.pathname + '?' + (m ? 'class=' + m[1] + '&' : '') + q;
+    var m = /[?&]class=([^&#]*)/.exec(window.location.search || ''), u = paceUnit();
+    return window.location.origin + window.location.pathname + '?' + (m ? 'class=' + m[1] + '&' : '') + q + (u ? '&unit=' + u : '');   // the class's unit stays (ideas step 5)
   }
   // typed: a typed problem ("My own problem", or a teacher link's own), copied as ?p= with its words (one button)
   function linkCopyRow(problemId, skillId, typed) {
@@ -11952,6 +12017,12 @@
     if (!panel || $('link-none')) return;
     panel.parentNode.insertBefore(h('p', { class: 'link-none', id: 'link-none', role: 'status', 'data-i18n': 'link-none', text: t('link-none') }), panel);
   }
+  // a class unit the map does not have (ideas step 5): one line over "Pick a problem" (after link-none), the page as usual
+  function unitNone() {
+    var panel = $('pick-panel');
+    if (!panel || $('unit-none')) return;
+    panel.parentNode.insertBefore(h('p', { class: 'link-none', id: 'unit-none', role: 'status', 'data-i18n': 'unit-none', text: t('unit-none') }), panel);
+  }
   function schoolInit() {
     var el = $('school-note');
     if (!el) return;
@@ -12062,6 +12133,7 @@
       runCheck({ auto: true });
       if (linkSet().kind) linkNone();
     }
+    if (unitLink().unknown) unitNone();   // a ?unit= the map does not have (ideas step 5): one line, the path as usual
     TOP.startKey = topKey(); topUpdate();   // the opening sample keeps the full top (proposal 4.6)
 
     renderAiPill();

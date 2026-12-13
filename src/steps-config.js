@@ -296,7 +296,16 @@
     // maxProblems for a skill or a standard, maxSet for a set of problem ids, maxSkills skills or standards in one link,
     // maxChars of the address's value read at most. Ideas step 2: ?p= (repeated) carries the teacher's own typed problems,
     // at most maxTyped of them, each at most maxTypedChars characters (a longer one is skipped, never cut).
-    links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200 },
+    // Ideas step 5, class pacing: ?unit=<region id> (data/skills.json's `unit`, the skill tree's regions) steers the path,
+    // today's quest and "Today's session" to that unit. unitAliases: a few readable words a teacher may type in its place
+    // (capitals, spaces and "_" do not matter: "Linear Equations" is linear-equations). Never a word two units could mean.
+    links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200,
+      unitAliases: { foundation: 'foundations', ground: 'foundations', 'ground-work': 'foundations', numbers: 'number', radicals: 'number',
+        'numbers-and-roots': 'number', expression: 'expressions', polynomials: 'expressions', 'expressions-and-polynomials': 'expressions',
+        equations: 'linear-equations', inequalities: 'linear-equations', 'equations-and-inequalities': 'linear-equations',
+        system: 'systems', function: 'functions', lines: 'linear-functions', 'linear-function': 'linear-functions', 'lines-and-graphs': 'linear-functions',
+        exponentials: 'exponential', 'growth-and-decay': 'exponential', sequence: 'sequences', 'patterns-and-sequences': 'sequences',
+        quadratic: 'quadratics', stats: 'statistics', data: 'statistics', 'data-and-statistics': 'statistics' } },
     // Print pack (build step 6, src/printpack.js): perSkill problems for each skill of a recheck sheet (at most maxSkills
     // skills), skillProblems on the teacher view's sheet for one skill; kinds that need the screen are left out.
     // Ideas step 3: exit, the exit ticket (problems fresh problems, one skill after another, at most maxSkills skills; only

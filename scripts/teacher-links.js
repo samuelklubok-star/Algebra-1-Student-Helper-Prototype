@@ -1,7 +1,8 @@
 'use strict';
 // Teacher links (build step 5): writes docs/teacher-links.md, the list of every link a teacher can share: one per NYS
 // Algebra I standard and one per skill, each with the problems it opens (src/links.js resolve(), the same rule the
-// page runs), and how to send your own typed problems (p=) or make a link on the teacher page. Run it after editing data/skills.json, src/problems.js, the pool or src/links.js: npm test
+// page runs), and how to send your own typed problems (p=) or make a link on the teacher page. Ideas step 5: one per
+// unit (?unit=, class pacing), with the words also accepted (links.unitAliases in src/steps-config.js). Run it after editing data/skills.json, src/problems.js, the pool or src/links.js: npm test
 // (test/links.js) fails while the file is out of date.
 //   node scripts/teacher-links.js            write the file
 //   node scripts/teacher-links.js --print    print it
@@ -13,6 +14,7 @@ const D = require('../src/problems.js');
 const CFG = require('../src/steps-config.js');
 const SK = require('../data/skills.json');
 const NYS = require('../data/nys-algebra1-standards.json');
+const STR = require('../src/strings.js');
 
 function build() {
   const skills = Array.isArray(SK) ? SK : SK.skills;
@@ -46,6 +48,29 @@ function build() {
   lines.push('Practice as "From your teacher" and the first problem opens on the sheet. When a link has more than one of these,');
   lines.push('the first in the order `set`, `p`, `skill`, `standard` is used. A link the page cannot use opens the page as usual');
   lines.push('with one line saying so.');
+  lines.push('');
+  // class pacing (ideas step 5): ?unit=
+  lines.push('**Class pacing.** Add `unit=<unit>` to any of these, or use it alone (`/?unit=quadratics`, or');
+  lines.push('`/?class=K7M2QX&unit=quadratics` with a class code). Each student\'s "Next on your path", today\'s quest and');
+  lines.push('"Today\'s session" then pick skills of that unit. When the unit\'s skills need others first, they pick the skills under');
+  lines.push('them, nearest first; when nothing is left in the unit, the usual path, with one line saying why. The skill tree tab');
+  lines.push('opens on the unit, and the other units say "Not this unit yet" but stay open: nothing is locked. With `set`, `p`,');
+  lines.push('`skill` or `standard` too, the link\'s problems are the Practice list and the unit steers the path. A unit the page');
+  lines.push('does not know shows one line, and the page works as usual. Nothing about it is stored. "Make a link for my class"');
+  lines.push('has a "Unit" picker for it.');
+  lines.push('');
+  lines.push('## By unit');
+  lines.push('');
+  lines.push('| Unit | Link | Also accepted | Skills |');
+  lines.push('| --- | --- | --- | --- |');
+  const aliases = config.unitAliases || {};
+  units.forEach((u) => {
+    const also = Object.keys(aliases).filter((a) => aliases[a] === u).map((a) => '`' + a + '`');
+    lines.push('| ' + (STR.en['branch-' + u] || u) + ' | `?unit=' + u + '` | ' + (also.length ? also.join(', ') : '') + ' | ' + skills.filter((s) => s.unit === u).length + ' |');
+  });
+  lines.push('');
+  lines.push('Capitals, spaces and `_` do not matter (`?unit=Linear%20Equations` is `linear-equations`, `?unit=Lines%20and%20graphs` is');
+  lines.push('`linear-functions`).');
   lines.push('');
   lines.push('## By standard');
   lines.push('');

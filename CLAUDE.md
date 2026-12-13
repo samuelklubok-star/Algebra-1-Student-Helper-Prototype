@@ -366,6 +366,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   taken away; the line under "You solved it" says which, the bar under the tree says both amounts; the rocket's
   upgrades count a helped solve at `upgrades.helpedWeight` (0.5) through `meta.helped`, a per-visit count the save
   code does not carry (a loaded code's solves count fully). `path(ids, w, statusOf, isStuck)` skips stuck skills.
+  Ideas step 5: `pace(pathIds, { unit, cat, statusOf })` steers the path to the class's unit (under Class pacing below).
 - `src/which.js`, `data/which-move.json` – "Which move comes first?" (Algebra 1 plan, Part 2, item 2), its own topic
   on the Practice tab and a box on the node panels of `lin-combine-first`, `lin-vars-both-sides` and `lin-distribute`:
   `legalMoves(text)` / `recommendedMove(text)` over three bins (distribute, combine on one side, the same thing to
@@ -491,11 +492,12 @@ this one describes the layout at more length, file by file. If they disagree, th
   127.0.0.1 that answers 401 (through `ANTHROPIC_BASE_URL`), both of which must write nothing; the browser part is left out with a line saying so when
   `dist/standalone.html` or Chromium is missing, or with `COACH_EVAL_NO_BROWSER=1`).
 - `src/teacher.html`, `src/teacher.js`, `src/teacher.css` – the teacher page (make a
-  class code, 7/30-day totals, delete all, and "Make a link for my class", ideas step 2, under Teacher links below;
-  "What to reteach tomorrow", ideas step 4, below). English only, like the teacher view.
+  class code, 7/30-day totals, delete all, and "Make a link for my class", ideas step 2, under Teacher links below, with
+  its "Unit" picker, ideas step 5, under Class pacing below; "What to reteach tomorrow", ideas step 4, below). English
+  only, like the teacher view.
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template (ideas step 2 adds the paragraph on typed problems in a link and the link maker, ideas step 4 the one on "What
-  to reteach tomorrow"). Update the review when the dashboard collects or shows anything new, and for every new feature: one
+  to reteach tomorrow", ideas step 5 the one on class pacing). Update the review when the dashboard collects or shows anything new, and for every new feature: one
   paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
   mistake", "Read aloud", the math words you can tap and the short hand-off card; Part 2 one each for the "Quick
   review" and "Today's session"; Part 3 one for "Regents practice"; Part 4 one each for the AI coach quality check,
@@ -744,6 +746,38 @@ this one describes the layout at more length, file by file. If they disagree, th
   Letter, a stats week's pages, the key's inequality words, the 30-day view with no box, Refresh, 320 px dark, forced
   colors, the four one-line cases, nothing stored, only the totals asked for; and `classTotalsChecks`, `E2E_ONLY=classes`,
   with a too-few line and a phone box).
+- Class pacing (ideas step 5): `?unit=<region>` in the student page's address names the skill tree's region (the
+  `unit` of `data/skills.json`) the class is on; `src/links.js` `unit(search, units, config)` reads it (`{ raw, id }`; an
+  empty `unit=` is none; the first `unit=` of the address) and `unitKey(text, units, config)` gives the region id from the
+  id itself or a word of `links.unitAliases` in `src/steps-config.js` (capitals, spaces, "_" and "." do not matter, so a
+  region's English name works; never a word two units could mean: `test/links.js` checks "linear", "exponents", "roots",
+  "graphs" are not aliases), '' when the map does not have it. It goes with `class=` and any teacher link: the link's set
+  (set, p, skill, standard) is the Practice list and the session's card waits for it as before (`ssLinkQuiet`), the unit
+  steers the path. `src/game.js` `pace(pathIds, { unit, cat, statusOf })` -> `{ ids, from, unit }`: 'unit' when a skill
+  of the unit on the path is open or working (ids: the path's skills of the unit, in its order); else 'route' (ids: the
+  path's open or working skills under a skill of the unit that is not done, at any depth, the fewest links up first, then
+  the path's order, then the unit's own skills); else 'none' (the path as given); `from: null` with no unit. `src/app.js`
+  (read once, memory only: `UNIT`, `unitLink()`, `paceUnit()`): `gamePathAll()` is the old path, `gamePace()` steers it,
+  and `gamePath()` (next on the path, the quest, the session's target, "You are here", the check-up's done screen) is the
+  steered one; `paceStart(list)` keeps only the check-up's starting points the steered path holds (in 'unit' and 'route';
+  all of them in 'none'), for `ssTarget()` and the tree's "You are here"; `leastFresh()` (the quest's refresh) prefers the
+  unit's least fresh done skill. In 'route' and 'none' one line says why (`paceWords`, `paceLine`): `#ss-pace` under the
+  Practice session card's note (and in the start button's `aria-describedby`), `#ss-tree-pace` on the world map's session
+  box, and `#hud-pace` under "Next on your path" when no session is offered; never while a session runs. The tree tab's
+  first mount opens on `#branch-<unit>` (`treeMount`, unless something asked for another view: a tree link in the
+  address, naming the skills, a skill opened from Practice). Other regions' climbs carry `#pace-region` ("Not this unit
+  yet. Your class is on {unit}.", `.te-pace`, an icon and words) through `treeRegionNote` (before the region check's
+  offer, `qcRegionNote`), in 'unit' and 'route' only and never on a region the route goes through; nothing is ever locked
+  by it. A unit the map does not have: `#unit-none` (`link-none` style, `role="status"`, `data-i18n`) over "Pick a
+  problem", and the page as usual. The teacher view's "Copy a link" keeps `unit=` (`linkUrl`). The link maker on
+  `/teacher` has "Unit (optional)" (`#lk-unit`, `lk.unit`; `LM.units` from `scripts/link-maker-data.js`): with a kind's
+  value the summary adds "The path follows the unit …", with nothing else picked or typed (`lkKindEmpty`) it makes a link
+  that only sets the pace; `write()` puts `unit=` last (an id of letters, digits and "-" only). `docs/teacher-links.md`
+  has a "By unit" table (`scripts/teacher-links.js`). Words: `pace-route`, `pace-none`, `pace-region`, `unit-none` (EN and
+  ES). Tested by `test/game.js` (section 9), `test/session.js` (the target for every unit and three records),
+  `test/links.js` (7e) and `test/e2e.js` (`E2E_ONLY=pacing`: a new student's route with its line, a save code where the
+  unit changes the pick and every skill keeps its status, nothing left in the unit, an unknown unit, Spanish at 320 px in
+  dark with the language switch, a set with a class code and a unit, the link maker's picker and its link opened).
 - School mode (build step 4): one switch set by whoever hosts the page, never by a student's link. The page reads
   `<meta name="stepcheck-school" content="on">` in its head once as it starts (`SCHOOL` in `src/app.js`): `AI.init` makes
   no call and `AI.usable()` is false (no coach, no photo reader, the AI pill away), `teacherInit` takes the teacher switch
@@ -856,7 +890,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   versions, lengths, what a code holds, save and load with the progress record, ES5.
 - `test/game.js` – the game layer in Node (in `npm test`): the Regents weights and their source, the path, XP, streaks
   and freeze days, abilities, the rocket (helped solves at half weight), bosses (original, finished by the engine), the
-  quest, the XP kinds (never zero, never taken away), ES5. `test/which.js` – "Which move comes first?" in Node (in
+  quest, the XP kinds (never zero, never taken away), class pacing (`pace()` on four records and every unit, the
+  nearest first, the session's target and the quest from the paced path), ES5. `test/which.js` – "Which move comes first?" in Node (in
   `npm test`): S1–S10 verified by the engine, the bins, the state machine, the unlock rule, mixed sets, `moveTaken`, `firstMoveOf`.
 - `test/find.js` – "Find the mistake" in Node (in `npm test`, about 25 seconds): every offered item checked again
   without the module (first flagged line = the planted line, the planted mistake named, the choices real, different and
@@ -1478,7 +1513,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # classes, explorer, find, gloss, handoff, natural, own, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, small, session, size, speak, used,
+                     # classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, small, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

@@ -13939,6 +13939,253 @@ async function reteachChecks(browser) {
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
+// Ideas step 5, class pacing: ?unit=<region>. "Next on your path", today's quest and "Today's session" pick from the
+// unit (or the open skills under it, with one line; or the usual path, with one line, when nothing is left in it), the
+// tree tab opens on the unit's region, other regions say "Not this unit yet" and stay open, a unit the map does not have
+// gets one kind line, a teacher's set still is the Practice list, the teacher view's links keep the unit, and the teacher
+// page's link maker has a "Unit" picker. What each page should pick is worked out in Node with the same rules
+// (src/game.js path and pace, src/session.js target, src/progress.js). E2E_ONLY=pacing runs these alone.
+async function pacingChecks(browser) {
+  const STR = require('../src/strings.js'), GMN = require('../src/game.js'), PGN = require('../src/progress.js'), SSN = require('../src/session.js');
+  const PD = require('../src/problems.js'), SCODE = require('../src/savecode.js'), SK = require('../data/skills.json'), SKES = require('../data/skills-es.json');
+  const os = require('os'), { createServer } = require('../server/index.js');
+  const cat = PGN.catalog(SK, PD.problems, PD.typedSkillIds), w = GMN.weights(SK), byId = Object.fromEntries(SK.map((s) => [s.id, s]));
+  const W = (lang, k, p) => { let s = STR[lang][k]; Object.keys(p || {}).forEach((x) => { s = s.split('{' + x + '}').join(p[x]); }); return s; };
+  const branch = (lang, u) => STR[lang]['branch-' + u];
+  const nameOf = (lang, id) => (lang === 'es' && SKES[id] && SKES[id].name) || byId[id].name;
+  const d = new Date(), DAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  const doneOfUnits = (units) => cat.ids.filter((id) => units.indexOf(cat.byId[id].unit) >= 0);
+  // what the page should pick: the session's target with and without the unit (no check-up starting point in these pages)
+  const expect = (doneIds, unit) => {
+    let st = PGN.init();
+    doneIds.forEach((id) => { st = PGN.step(cat, st, { type: 'mark-done', id, source: 'diagnostic', today: DAY }); });
+    const statusOf = (id) => PGN.status(cat, st, id, DAY), pth = GMN.path(cat.ids, w, statusOf, null, []), P = GMN.pace(pth, { unit, cat, statusOf });
+    return { P, statusOf, target: SSN.target({ startHere: [], path: P.ids, statusOf }), usual: SSN.target({ startHere: [], path: pth, statusOf }) };
+  };
+  const codeFor = (doneIds) => SCODE.encode({ day: DAY, done: doneIds, fresh: Object.fromEntries(doneIds.map((id) => [id, DAY])), xp: 0, streak: 0, freezes: 0, abilities: [], solved: 0, quests: 0 });
+  const toTree = async (page) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.waitForSelector('#tree-explorer .te-view, #tree-explorer section'); };
+  const loadCode = async (page, code) => { await toTree(page); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+  const region = async (page, u) => { await page.evaluate((x) => { location.hash = '#branch-' + x; }, u); await page.waitForSelector('#tree-explorer .te-branch[data-unit="' + u + '"]'); };
+  const see = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), vis = (e) => !!e && e.getClientRects().length > 0, tx = (id) => (vis($(id)) ? $(id).textContent.trim() : null);
+    const br = document.querySelector('#tree-explorer .te-branch');
+    return { ss: vis($('ss-note')) ? $('ss-note').getAttribute('data-skill') : null, ssPace: tx('ss-pace'), ssDesc: $('ss-start') ? $('ss-start').getAttribute('aria-describedby') : null,
+      tree: $('ss-tree-note') ? $('ss-tree-note').getAttribute('data-skill') : null, treePace: $('ss-tree-pace') ? $('ss-tree-pace').textContent.trim() : null,
+      treeDesc: $('ss-start-tree') ? $('ss-start-tree').getAttribute('aria-describedby') : null, hudPace: $('hud-pace') ? $('hud-pace').textContent : null,
+      quest: $('tree-quest') ? $('tree-quest').textContent : '', hud: document.querySelector('.hud-next') ? document.querySelector('.hud-next').textContent : '',
+      shown: $('tree-explorer') ? $('tree-explorer').getAttribute('data-shown') : null, unitNone: tx('unit-none'), unitNoneRole: $('unit-none') ? $('unit-none').getAttribute('role') : null,
+      region: br ? br.getAttribute('data-unit') : null, note: $('pace-region') && br && br.contains($('pace-region')) ? $('pace-region').textContent.trim() : null,
+      statuses: br ? Object.fromEntries(Array.from(br.querySelectorAll('.tree-node')).map((b) => [b.dataset.id, b.dataset.status])) : {},
+      wide: document.documentElement.scrollWidth > window.innerWidth };
+  });
+  const quiet = async (page, label, reqs, errors) => {
+    ok(label + ': nothing stored', await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ''));
+    ok(label + ': nothing sent (no request to any other place)', reqs.every((u) => /^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) || /^data:/.test(u)), reqs.filter((u) => !/artifact\.test|jsdelivr|fonts\./.test(u)).join(' '));
+    ok(label + ': no page errors', errors.length === 0, errors.join(' | '));
+  };
+  const open = async (q, opts) => {
+    const r = await newPage(browser, Object.assign({ query: q }, opts || {}));
+    r.reqs = [];
+    r.page.on('request', (req) => r.reqs.push(req.url()));
+    return r;
+  };
+
+  // ---- 1. a new student, ?unit=quadratics: every quadratics skill is locked, so the pick is an open skill under them
+  {
+    const E = expect([], 'quadratics');
+    const { page, ctx, errors, reqs } = await open('?unit=quadratics');
+    let v = await see(page);
+    ok('pacing (route): Node agrees the unit is locked for a new student ("route")', E.P.from === 'route' && cat.byId[E.target].unit !== 'quadratics' && E.P.ids.indexOf(E.target) >= 0, JSON.stringify(E.P).slice(0, 200));
+    ok('pacing (route): "Today\'s session" on Practice names the skill under the unit the rules pick', v.ss === E.target, JSON.stringify(v));
+    ok('pacing (route): one line says the class unit needs a few skills first, read with the start button', v.ssPace === W('en', 'pace-route', { unit: branch('en', 'quadratics') }) && v.ssDesc === 'ss-note ss-pace', JSON.stringify(v));
+    ok('pacing (route): no "unknown unit" line', v.unitNone === null);
+    await toTree(page);
+    v = await see(page);
+    ok('pacing (route): the tree tab opens on the unit\'s region, and the address says so', v.shown === '#branch-quadratics' && v.region === 'quadratics' && /#branch-quadratics$/.test(page.url()), JSON.stringify({ shown: v.shown, url: page.url() }));
+    ok('pacing (route): the unit\'s own region has no "Not this unit yet"', v.note === null, v.note);
+    ok('pacing (route): the world map\'s session box names the same skill, with the same line', v.tree === E.target && v.treePace === W('en', 'pace-route', { unit: branch('en', 'quadratics') }) && v.treeDesc === 'ss-tree-note ss-tree-pace', JSON.stringify(v));
+    ok('pacing (route): today\'s quest and "Next on your path" name it too', v.quest.includes(nameOf('en', E.target)) && v.hud.includes(nameOf('en', E.P.ids[0])), JSON.stringify({ q: v.quest, h: v.hud, want: E.P.ids[0] }));
+    await region(page, 'statistics');
+    v = await see(page);
+    ok('pacing (route): another region says "Not this unit yet" and names the class unit', v.note === W('en', 'pace-region', { unit: branch('en', 'quadratics') }), v.note);
+    await region(page, cat.byId[E.target].unit);
+    v = await see(page);
+    ok('pacing (route): the region the path goes through on the way has no such note', v.note === null, v.note);
+    await quiet(page, 'pacing (route)', reqs, errors);
+    await ctx.close();
+  }
+
+  // ---- 2. foundations, numbers and expressions done (a save code): ?unit=statistics changes the pick, nothing is locked
+  {
+    const done = doneOfUnits(['foundations', 'number', 'expressions']), code = codeFor(done);
+    const E = expect(done, 'statistics');
+    ok('pacing (unit): Node: a statistics skill, where the usual pick is another unit\'s', E.P.from === 'unit' && cat.byId[E.target].unit === 'statistics' && E.usual !== E.target, JSON.stringify({ t: E.target, u: E.usual }));
+    // the same page with no unit: the usual pick
+    {
+      const { page, ctx, errors } = await open('');
+      await loadCode(page, code);
+      const v0 = await see(page);
+      ok('pacing (unit): with no unit the page picks the usual skill', v0.tree === E.usual && v0.treePace === null && v0.shown === '#map', JSON.stringify(v0));
+      await region(page, 'linear-equations');
+      const base = (await see(page)).statuses;
+      ok('pacing: no unit, no errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+      const { page: p2, ctx: c2, errors: e2, reqs: r2 } = await open('?unit=statistics');
+      await toTree(p2);
+      let v = await see(p2);
+      ok('pacing (unit): the tree tab opens on Data and statistics', v.shown === '#branch-statistics' && v.region === 'statistics', v.shown);
+      await loadCode(p2, code);
+      v = await see(p2);
+      ok('pacing (unit): the world map\'s session box names a statistics skill, with no extra line', v.tree === E.target && v.treePace === null && v.treeDesc === 'ss-tree-note', JSON.stringify(v));
+      ok('pacing (unit): today\'s quest and "Next on your path" name a statistics skill', v.quest.includes(nameOf('en', E.target)) && v.hud.includes(nameOf('en', E.P.ids[0])) && v.hudPace === null, JSON.stringify({ q: v.quest, h: v.hud }));
+      await region(p2, 'linear-equations');
+      v = await see(p2);
+      ok('pacing (unit): Equations and inequalities says "Not this unit yet: your class is on Data and statistics"', v.note === W('en', 'pace-region', { unit: branch('en', 'statistics') }), v.note);
+      ok('pacing (unit): ... and is never locked by it: every skill there has the status it has with no unit', JSON.stringify(v.statuses) === JSON.stringify(base) && v.statuses[E.usual] === 'open', JSON.stringify({ v: v.statuses, base }));
+      await region(p2, 'statistics');
+      ok('pacing (unit): the unit\'s region has no note', (await see(p2)).note === null);
+      await p2.click('#view-tab-practice');
+      v = await see(p2);
+      ok('pacing (unit): Practice\'s session box names the same statistics skill, no extra line', v.ss === E.target && v.ssPace === null && v.ssDesc === 'ss-note', JSON.stringify(v));
+      // a session started there runs on that skill
+      await p2.click('#ss-start');
+      await p2.waitForFunction(() => document.getElementById('ss-box').dataset.mode === 'run');
+      await p2.click('#view-tab-tree');
+      ok('pacing (unit): "Start today\'s session" runs a session on the unit\'s skill', (await see(p2)).tree === E.target, JSON.stringify(await see(p2)));
+      await p2.click('#view-tab-practice');
+      await quiet(p2, 'pacing (unit)', r2, e2);
+      await c2.close();
+    }
+  }
+
+  // ---- 3. the unit has nothing left now (?unit=foundations, Ground work done): the usual path, with one line
+  {
+    const done = doneOfUnits(['foundations']), E = expect(done, 'foundations');
+    const { page, ctx, errors, reqs } = await open('?unit=foundations');
+    await loadCode(page, codeFor(done));
+    let v = await see(page);
+    ok('pacing (none): Node: nothing left in Ground work, the usual pick', E.P.from === 'none' && E.target === E.usual, JSON.stringify(E.P.from));
+    ok('pacing (none): the session box names the usual skill and one line says why', v.tree === E.usual && v.treePace === W('en', 'pace-none', { unit: branch('en', 'foundations') }), JSON.stringify(v));
+    await region(page, 'statistics');
+    ok('pacing (none): no region says "Not this unit yet" while the unit has nothing left', (await see(page)).note === null);
+    await page.click('#view-tab-practice');
+    v = await see(page);
+    ok('pacing (none): Practice says it too', v.ss === E.usual && v.ssPace === W('en', 'pace-none', { unit: branch('en', 'foundations') }), JSON.stringify(v));
+    await quiet(page, 'pacing (none)', reqs, errors);
+    await ctx.close();
+  }
+
+  // ---- 4. a unit the map does not have: one kind line, the page as usual
+  {
+    const E = expect([], null);
+    const { page, ctx, errors, reqs } = await open('?unit=algebra-two');
+    let v = await see(page);
+    ok('pacing (unknown): one line says the unit is not on the map, as a status', v.unitNone === W('en', 'unit-none') && v.unitNoneRole === 'status', JSON.stringify(v));
+    ok('pacing (unknown): the usual pick, with no pacing line', v.ss === E.usual && v.ssPace === null, JSON.stringify(v));
+    await toTree(page);
+    v = await see(page);
+    ok('pacing (unknown): the tree tab opens on the world map as usual', v.shown === '#map', v.shown);
+    await quiet(page, 'pacing (unknown)', reqs, errors);
+    await ctx.close();
+  }
+
+  // ---- 5. Spanish at 320 px, dark: the words, no sideways scroll, the language switch
+  {
+    const E = expect([], 'quadratics');
+    const { page, ctx, errors, reqs } = await open('?lang=es&unit=cuadratica&x=1', { viewport: { width: 320, height: 640 }, dark: true });
+    let v = await see(page);
+    ok('pacing (es): an alias the map does not have ("cuadratica"): the line in Spanish', v.unitNone === W('es', 'unit-none'), v.unitNone);
+    await page.click('#lang-toggle');
+    ok('pacing (es): the line follows the language switch', (await see(page)).unitNone === W('en', 'unit-none'));
+    await ctx.close();
+    const { page: p2, ctx: c2, errors: e2, reqs: r2 } = await open('?lang=es&unit=Quadratics', { viewport: { width: 320, height: 640 }, dark: true });
+    v = await see(p2);
+    ok('pacing (es): "Quadratics" with a capital is the unit; the session\'s line in Spanish', v.ss === E.target && v.ssPace === W('es', 'pace-route', { unit: branch('es', 'quadratics') }) && !v.wide, JSON.stringify(v));
+    await toTree(p2);
+    await region(p2, 'statistics');
+    v = await see(p2);
+    ok('pacing (es): "Aún no es esta unidad" in Spanish, no sideways scroll at 320 px', v.note === W('es', 'pace-region', { unit: branch('es', 'quadratics') }) && !v.wide, JSON.stringify({ note: v.note, wide: v.wide }));
+    await p2.click('#lang-toggle');
+    await p2.waitForFunction(() => document.documentElement.lang === 'en');
+    v = await see(p2);
+    ok('pacing (es): the language switch redraws the note in English', v.note === W('en', 'pace-region', { unit: branch('en', 'quadratics') }), v.note);
+    await quiet(p2, 'pacing (es)', r2, e2.concat(errors));
+    await c2.close();
+  }
+
+  // ---- 6. a teacher set, a class code and a unit: the set is the Practice list, the unit steers the path, links keep it
+  {
+    const done = doneOfUnits(['foundations', 'number', 'expressions']), E = expect(done, 'statistics');
+    const { page, ctx, errors } = await open('?class=K7M2QX&set=lin-3&unit=statistics');
+    await page.waitForSelector('#tab-link');
+    let v = await see(page);
+    ok('pacing + set: "From your teacher" is open on the set\'s first problem; the session box waits, as with any link', await page.$eval('#tab-link', (b) => b.getAttribute('aria-selected') === 'true') &&
+      await page.$eval('#topic-body .problem-btn[aria-pressed="true"]', (b) => b.getAttribute('data-id') === 'lin-3') && v.ss === null, JSON.stringify(v));
+    await loadCode(page, codeFor(done));
+    v = await see(page);
+    ok('pacing + set: the tree tab opened on the unit and its session box names the unit\'s skill', v.tree === E.target && cat.byId[v.tree].unit === 'statistics', JSON.stringify(v));
+    await page.click('#view-tab-practice');
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' });
+    await teacherSwitch(page, '#teacher-toggle', true);
+    await page.waitForSelector('#link-copy-problem');
+    await page.click('#link-copy-problem');
+    await page.waitForFunction(() => /Copied/.test(document.getElementById('link-copied').textContent));
+    const c1 = await page.evaluate(() => navigator.clipboard.readText());
+    ok('pacing + set: the teacher view\'s link keeps the class code and the unit', c1 === 'https://artifact.test/?class=K7M2QX&set=lin-3&unit=statistics', c1);
+    ok('pacing + set: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- 7. the teacher page's link maker: the "Unit" picker
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-pacing-'));
+    const server = createServer({
+      client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } }
+    });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    try {
+      const T = await serverPage(browser, base + '/teacher');
+      const tp = T.page;
+      await tp.waitForSelector('#lk-unit');
+      const LMD = require('../scripts/link-maker-data.js').build();
+      const opts = await tp.$$eval('#lk-unit option', (os) => os.map((o) => [o.value, o.textContent]));
+      ok('maker: "Unit (optional)" is a labeled picker of every unit, "No unit" first', (await tp.$eval('label[for="lk-unit"]', (l) => l.textContent)) === 'Unit (optional)' &&
+        JSON.stringify(opts) === JSON.stringify([['', 'No unit']].concat(LMD.units.map((u) => [u.id, u.name]))) && await tp.$eval('#lk-unit', (s) => s.getAttribute('aria-describedby') === 'lk-unit-note'), JSON.stringify(opts));
+      await tp.selectOption('#lk-skill', 'lin-distribute');
+      await tp.selectOption('#lk-unit', 'quadratics');
+      await tp.click('#lk-make');
+      await tp.waitForSelector('#lk-link');
+      ok('maker: a skill and a unit give ?skill=…&unit=…, and the summary names the unit', (await tp.inputValue('#lk-link')) === base + '/?skill=lin-distribute&unit=quadratics' && (await text(tp, '#lk-summary')).includes('The path follows the unit “Quadratics”.'),
+        [await tp.inputValue('#lk-link'), await text(tp, '#lk-summary')]);
+      // a unit alone, by keyboard: the skill set back to none
+      await tp.selectOption('#lk-skill', '');
+      ok('maker: a change takes the old link away', !(await tp.$('#lk-link')));
+      await tp.focus('#lk-make');
+      await tp.keyboard.press('Enter');
+      await tp.waitForSelector('#lk-link');
+      ok('maker: a unit alone makes a link that only sets the pace', (await tp.inputValue('#lk-link')) === base + '/?unit=quadratics' && (await text(tp, '#lk-summary')).startsWith('This link opens no problems.'), [await tp.inputValue('#lk-link'), await text(tp, '#lk-summary')]);
+      await tp.selectOption('#lk-unit', '');
+      await tp.click('#lk-make');
+      await tp.waitForSelector('#lk-error');
+      ok('maker: no unit and no skill: "Pick a skill first."', (await text(tp, '#lk-error')) === 'Pick a skill first.');
+      ok('maker (unit): no page errors', T.errors.length === 0, T.errors.join(' | '));
+      await T.ctx.close();
+      // the link the maker made opens the student page on the unit's region
+      const S1 = await serverPage(browser, base + '/?unit=quadratics', { teacher: false });
+      await S1.page.click('#view-tab-tree');
+      await S1.page.waitForFunction(() => document.getElementById('tree-explorer').getAttribute('data-shown') === '#branch-quadratics');
+      ok('maker: the made link opens the student page with the tree on the unit and the pacing line', (await text(S1.page, '#ss-tree-pace')).trim() === W('en', 'pace-route', { unit: branch('en', 'quadratics') }));
+      ok('maker: the student page from the link, no page errors', S1.errors.length === 0, S1.errors.join(' | '));
+      await S1.ctx.close();
+    } finally {
+      await new Promise((r) => server.close(r));
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+}
+
 // Ideas step 2: the teacher's own typed problems in a link (?p=) and "Make a link for my class" on the teacher page.
 // Which problems a link opens is worked out in Node with the same rules (src/links.js and the engine).
 async function linksPlusChecks(browser) {
@@ -17857,6 +18104,8 @@ let browser;
   if (process.env.E2E_ONLY === 'links') { await linksChecks(browser); await finish(); return; }
   // E2E_ONLY=links-plus: ideas step 2, the teacher's typed problems in a link (?p=) and the link maker on /teacher
   if (process.env.E2E_ONLY === 'links-plus') { await linksPlusChecks(browser); await finish(); return; }
+  // E2E_ONLY=pacing: ideas step 5, class pacing (?unit=) on the student page and the link maker's "Unit" picker
+  if (process.env.E2E_ONLY === 'pacing') { await pacingChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print') { await printChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print-more') { await printMoreChecks(browser); await finish(); return; }
   // E2E_ONLY=reteach: ideas step 4, "What to reteach tomorrow" on the teacher dashboard
@@ -23962,6 +24211,7 @@ let browser;
   await schoolChecks(browser);
   await linksChecks(browser);
   await linksPlusChecks(browser);
+  await pacingChecks(browser);
   await printChecks(browser);
   await printMoreChecks(browser);
   await reteachChecks(browser);
