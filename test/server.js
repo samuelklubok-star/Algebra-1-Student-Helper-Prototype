@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const Anthropic = require('@anthropic-ai/sdk');
-const { createServer, settingsFromEnv, SYSTEM } = require('../server/index.js');
+const { createServer, settingsFromEnv, SYSTEM, schoolHtml, SCHOOL_META } = require('../server/index.js');
 
 let pass = 0, fail = 0;
 function ok(name, cond, detail) {
@@ -103,6 +103,39 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     const hd = await new Promise((resolve, reject) => { const rq = require('http').request(base + '/', { method: 'HEAD', headers: { 'accept-encoding': 'gzip' } }, (res) => { res.resume(); res.on('end', () => resolve(res)); }); rq.on('error', reject); rq.end(); });
     ok('page: HEAD answers 200 with no body', hd.statusCode === 200 && hd.headers['content-encoding'] === 'gzip');
   });
+
+  // ---------------------------------------------------------------- school mode (build step 4)
+  {
+    const m = mockClient();
+    await withServer({ client: m, school: true }, async (base, logs) => {
+      const s = await (await fetch(base + '/api/coach/status')).json();
+      ok('school: status says school mode and the coach is not configured, even with a client', s.school === true && s.configured === false, s);
+      const r = await post(base, { task: 'hint', prompt: PROMPT });
+      ok('school: the coach answers 403 school_mode and calls no model', r.status === 403 && r.body && r.body.error === 'school_mode' && m.calls.length === 0, r);
+      const t = await post(base, { task: 'transcribe', prompt: 'Read this.', image: { mediaType: 'image/png', data: PNG } });
+      ok('school: the photo reader answers 403 too', t.status === 403 && m.calls.length === 0, t);
+      ok('school: the refused call is logged with its status and no student text', logs.some((l) => l.status === 403) && !JSON.stringify(logs).includes('2x + 3'), logs);
+      const plain = await (await fetch(base + '/', { headers: { 'accept-encoding': 'identity' } })).text();
+      ok('school: the page is sent with the school meta line', plain.includes(SCHOOL_META) && plain.split(SCHOOL_META).length === 2, plain.slice(0, 200));
+      const gz = await new Promise((resolve, reject) => { require('http').get(base + '/', { headers: { 'accept-encoding': 'gzip' } }, (res) => { const b = []; res.on('data', (c) => b.push(c)); res.on('end', () => resolve({ headers: res.headers, body: Buffer.concat(b) })); }).on('error', reject); });
+      ok('school: the gzipped page carries the meta line too', gz.headers['content-encoding'] === 'gzip' && require('zlib').gunzipSync(gz.body).toString('utf8').includes(SCHOOL_META), gz.headers);
+      const q = await (await fetch(base + '/?school=0', { headers: { 'accept-encoding': 'identity' } })).text();
+      ok('school: a query on the link does not take the meta line away', q.includes(SCHOOL_META));
+      const tp = await (await fetch(base + '/teacher', { headers: { 'accept-encoding': 'identity' } })).text();
+      ok('school: the teacher dashboard page is not changed', !tp.includes(SCHOOL_META));
+    });
+    await withServer({ client: mockClient() }, async (base) => {
+      const s = await (await fetch(base + '/api/coach/status')).json();
+      ok('not school: status says school false and the coach configured', s.school === false && s.configured === true, s);
+      const plain = await (await fetch(base + '/?school=1', { headers: { 'accept-encoding': 'identity' } })).text();
+      ok('not school: no meta line, and ?school=1 on the link adds none', !plain.includes('stepcheck-school'), plain.slice(0, 200));
+    });
+    ok('school: schoolHtml puts the line right after <head>', schoolHtml('<!doctype html><html><head><title>x</title></head></html>') === '<!doctype html><html><head>' + SCHOOL_META + '<title>x</title></head></html>');
+    ok('school: schoolHtml adds the line once only', schoolHtml(schoolHtml('<head></head>')) === '<head>' + SCHOOL_META + '</head>');
+    ok('school: schoolHtml on a page with no head puts the line first', schoolHtml('<p>hi</p>') === SCHOOL_META + '<p>hi</p>');
+    ok('settings: SCHOOL_MODE=on, 1 or true turns school mode on; anything else leaves it off', settingsFromEnv({ SCHOOL_MODE: 'on' }).school === true && settingsFromEnv({ SCHOOL_MODE: '1' }).school === true &&
+      settingsFromEnv({ SCHOOL_MODE: 'TRUE' }).school === true && settingsFromEnv({ SCHOOL_MODE: 'off' }).school === false && settingsFromEnv({}).school === false);
+  }
 
   // ---------------------------------------------------------------- no API key
   await withServer({ client: null }, async (base) => {

@@ -75,6 +75,14 @@
   // student from finding the switch by accident; it is not a password. Without it the switch is taken out of the page,
   // the view stays off and a stored "stepcheck-teacher" is not read.
   var TEACHER_LINK = /[?&]teacher=1(&|$)/.test(window.location.search || '');
+  // School mode (build step 4): set by whoever hosts the page, never by a link. The page carries
+  // <meta name="stepcheck-school" content="on"> (server/index.js adds it with SCHOOL_MODE=on; scripts/school-page.js writes a
+  // copy with it). Read once as the page starts: the AI coach, the photo reader and the teacher view are off, and one line
+  // says the coach is off. Nothing in the address, the storage or the page itself can turn it on or off.
+  var SCHOOL = (function () {
+    var m = document.querySelector('meta[name="stepcheck-school"]');
+    return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
+  })();
   // the page's own waits and lengths that no config file holds (nothing a student or teacher would tune): a picture is
   // redrawn RESIZE_WAIT_MS after the last resize; a live region is quiet LIVE_QUIET_MS (liveQuiet); the explore panel's
   // clock ticks every EXPLORE_TICK_MS; the teacher view lists the last GUARD_LOG_SHOWN AI replies the guard held back
@@ -284,6 +292,7 @@
     // later(): called when the coach turns on after the wait already ran out
     init: function (later) {
       var self = this, waited = false, found;
+      if (SCHOOL) { self.off = true; self.checked = true; return Promise.resolve(false); }   // school mode: no coach, no call to a host or server
       try {
         found = window.claude && typeof window.claude.use === 'function' ?
           Promise.resolve(window.claude.use('sample')).then(function (s) {
@@ -305,7 +314,7 @@
         return true;
       });
     },
-    usable: function () { return this.ready && !this.off; },
+    usable: function () { return !SCHOOL && this.ready && !this.off; },
     images: function () { return this.usable() && !!(this.limits && this.limits.images); },
     // opts.task names the request for the server: hint, example, transcribe, or explain.
     // ("Today's session": no call at all while "One more on your own" waits for its first Check)
@@ -11396,9 +11405,17 @@
       renderTeacher();
     });
   }
+  // school mode's one line, under the header (build step 4)
+  function schoolInit() {
+    var el = $('school-note');
+    if (!el) return;
+    el.hidden = !SCHOOL;
+  }
   function teacherInit() {
     state.teacher = false;
     var row = $('teacher-toggle-row'), box = $('teacher-word');
+    // school mode (build step 4): no teacher view, whatever the link or the word; a stored toggle is not read
+    if (SCHOOL) { if (row) row.parentNode.removeChild(row); if (box) box.parentNode.removeChild(box); return; }
     if (TEACHER_LINK) { if (box) box.parentNode.removeChild(box); teacherSwitchShow(); return; }
     var word = teacherWord(), parent = row.parentNode;
     parent.removeChild(row);   // no link: no switch in the page at all
@@ -11431,6 +11448,7 @@
     // the frame's buttons wait off while the page loads (src/shell.html); from here they work
     Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
     teacherInit();
+    schoolInit();
     $('btn-check').addEventListener('click', function () { runCheck(); });
     $('btn-next').addEventListener('click', nextPress);
     // "Math keys" (a laptop only, src/style.css): opens and closes the sheet's keys; the focus stays where it was, so a key

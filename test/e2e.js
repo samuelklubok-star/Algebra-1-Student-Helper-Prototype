@@ -134,7 +134,7 @@ async function newPage(browser, opts) {
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  await page.route('https://artifact.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: page_html }));
+  await page.route('https://artifact.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: opts.html || page_html }));   // opts.html: another page (school mode's)
   await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
   await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fontCss }));
   await page.route('https://fonts.gstatic.com/local/**', async (r) => {
@@ -12797,6 +12797,59 @@ async function feel13Checks(browser) {
 // teacher card, Spanish, nothing stored or sent. E2E_ONLY=dec-3 runs these checks alone.
 // Build step 3: "Check my work", the second way in beside "Today's session": the problem and the steps already on paper,
 // checked at once. E2E_ONLY=check-work.
+// School mode (build step 4): the page with <meta name="stepcheck-school" content="on"> in its head, as server/index.js
+// sends it with SCHOOL_MODE=on. The AI coach (even with the mock host there), the photo reader and the teacher view are
+// off, one line says so, and nothing in the link turns it on or off.
+async function schoolChecks(browser) {
+  const STR = require('../src/strings.js');
+  const META = '<meta name="stepcheck-school" content="on">';
+  const schoolPage = page_html.replace('<head>', '<head>' + META);
+  for (const c of [{ lang: 'en', opts: {} }, { lang: 'es', opts: { query: '?lang=es', viewport: { width: 320, height: 640 } } }]) {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({ mock: true, html: schoolPage }, c.opts));   // the teacher link (?teacher=1) is on too
+    const W = (k) => STR[c.lang][k];
+    await page.waitForTimeout(600);
+    const v = await page.evaluate(() => {
+      const note = document.getElementById('school-note'), pill = document.getElementById('ai-pill'), photo = document.getElementById('photo');
+      return { note: note && !note.hidden && note.offsetParent !== null ? note.textContent.trim() : null, pill: pill ? pill.hidden : null, pillState: pill && pill.dataset.state,
+        photo: !photo || photo.hidden, toggle: !!document.getElementById('teacher-toggle-row'), word: !!document.getElementById('teacher-word'), wide: document.documentElement.scrollWidth <= window.innerWidth };
+    });
+    ok('school (' + c.lang + '): one line says the coach is off, in the page\'s language', v.note === W('school-note'), v.note);
+    ok('school (' + c.lang + '): the AI pill is away and the coach is off, though a host could answer', v.pill === true && v.pillState === 'off', JSON.stringify(v));
+    ok('school (' + c.lang + '): no photo reader', v.photo);
+    ok('school (' + c.lang + '): no teacher switch and no teacher word box, even with ?teacher=1 on the link', !v.toggle && !v.word, JSON.stringify(v));
+    ok('school (' + c.lang + '): no page scroll sideways', v.wide);
+    // a flagged check and a hint: built-in words, no call to the host
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    const hintBtn = await page.$('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    ok('school (' + c.lang + '): the opening sample is flagged and a hint is offered', !!hintBtn);
+    if (hintBtn) { await hintBtn.click(); await page.waitForSelector('[data-fk="hint-1"]'); }
+    await page.waitForTimeout(600);
+    const calls = await page.evaluate(() => (window.__calls || []).length);
+    ok('school (' + c.lang + '): a check and a hint send nothing to the AI host', calls === 0, String(calls));
+    ok('school (' + c.lang + '): the hint is the built-in one', !!hintBtn && !(await text(page, '#feedback-body')).includes('AI coach'), await text(page, '#feedback-body'));
+    ok('school (' + c.lang + '): nothing stored', await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ''));
+    ok('school (' + c.lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // the same page with no meta line: ?school=1 on the link changes nothing
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, query: '?school=1' });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    ok('school: ?school=1 on a student\'s link does not turn school mode on', await page.evaluate(() => document.getElementById('school-note').hidden && !!document.getElementById('teacher-toggle-row')));
+    ok('school: no page errors with ?school=1', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // a meta line saying something other than "on" is not school mode
+  {
+    const { page, ctx, errors } = await newPage(browser, { mock: true, html: page_html.replace('<head>', '<head><meta name="stepcheck-school" content="off">') });
+    await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    ok('school: content="off" leaves the coach on and the note away', await page.evaluate(() => document.getElementById('school-note').hidden));
+    ok('school: no page errors with content="off"', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 async function checkWorkChecks(browser) {
   const STR = require('../src/strings.js');
   const vals = (page) => page.$$eval('[id^="line-"]', (els) => els.filter((e) => /^line-\d+$/.test(e.id)).map((e) => e.value));
@@ -16242,6 +16295,7 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-4-13') { await feel413Checks(browser); await finish(); return; }
   // E2E_ONLY=check-work: build step 3, "Check my work" beside "Today's session"
   if (process.env.E2E_ONLY === 'check-work') { await checkWorkChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'school') { await schoolChecks(browser); await finish(); return; }
   // E2E_ONLY=answer-only: build step 2, "answer only" on the card and the line after answers tried with no work
   if (process.env.E2E_ONLY === 'answer-only') { await answerOnlyChecks(browser); await finish(); return; }
   // E2E_ONLY=messy: build step 1, messy lines read and slips around words still flagged
@@ -22510,6 +22564,7 @@ let browser;
   await messyChecks(browser);
   await answerOnlyChecks(browser);
   await checkWorkChecks(browser);
+  await schoolChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);

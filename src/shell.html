@@ -27,6 +27,8 @@
     <h1><span data-i18n="title-a">Algebra </span><span class="underline" data-i18n="title-b">Step</span><span data-i18n="title-c"> Checker</span></h1>
     <p class="lede" data-i18n="lede">Write your work one step per line. The checker finds the first step that went wrong, then asks you a question so you can fix it yourself. It never gives away the answer.</p>
   </header>
+  <!-- school mode (build step 4): the one line that says the coach is off; shown only when the host turned school mode on -->
+  <p class="school-note" id="school-note" data-i18n="school-note" hidden>Your school turned off the AI coach. The checker and its own hints still work.</p>
   <div class="class-bar" id="class-bar" aria-live="polite" hidden></div>
   <div class="views" role="tablist" aria-label="Sections" data-i18n-aria="aria-views" id="view-tabs">
     <button type="button" class="view-tab" role="tab" id="view-tab-practice" disabled data-boot-wait aria-controls="view-practice" aria-selected="true" tabindex="0"><span class="view-tab__icon" aria-hidden="true">{{icon:practice}}</span><span data-i18n="view-practice">Practice</span></button>

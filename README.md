@@ -434,6 +434,20 @@ To check that it really is using your key, ask for a hint and look at the server
 | `CLASS_MAX` | `500` | Most classes the server holds at once. |
 | `CLASS_CREATE_LIMIT` | `5` | New class codes per address per hour. |
 | `CLASS_EVENT_LIMIT` | `300` | Class messages (a student finishing or leaving a problem, a code check, a dashboard load) per address per 5 minutes. |
+| `SCHOOL_MODE` | (off) | Set to `on` for school mode: the page is sent with the AI coach, the photo reader and the teacher view turned off, and one line on it says the coach is off. The coach route answers no one. Class totals still work. |
+
+### School mode
+
+Some schools want the checker without any AI. Whoever hosts the page turns this on; a student's link can't.
+
+- With this server: start it with `SCHOOL_MODE=on`. The page it sends has no AI coach, no photo reader and no teacher
+  view, one line on it says "Your school turned off the AI coach. The checker and its own hints still work.", and
+  `POST /api/coach` answers 403 even with an API key set.
+- On a static host: run `node scripts/school-page.js` after `npm run build` and host `dist/school.html`. It is
+  `dist/standalone.html` with one line added to its head, `<meta name="stepcheck-school" content="on">`.
+
+The math engine, the built-in hints, the pictures, the skill tree and class totals work as before. Nothing in the
+address (`?school=0`, `?teacher=1`) or the browser's storage turns school mode on or off.
 
 ### What it logs and keeps
 

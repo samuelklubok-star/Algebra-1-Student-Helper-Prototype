@@ -423,6 +423,14 @@ the sheet, and go onto the sheet when the problem is used. They are checked in t
 stored in the browser or sent: the check is the same as a press of Check, so the class totals get the same five fields
 as before ("custom" for a typed problem) and no line of the work.
 
+## School mode (build step 4, December 2026)
+
+School mode sends less, never more. With it on (`SCHOOL_MODE=on` on the server, or the page written by
+`scripts/school-page.js`), the page makes no call to the AI coach: no hint, worked example, explanation feedback or photo
+goes to Anthropic or to any host, and the server refuses `POST /api/coach` for everyone. The teacher view, which shows
+answers, is not in the page. The page reads the school line from its own head; it reads nothing from the browser's
+storage for it and stores nothing. Class totals are unchanged: the same five fields, counts only, deleted after 30 days.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
