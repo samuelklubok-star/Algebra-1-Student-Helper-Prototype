@@ -179,6 +179,11 @@ const typical = { totals: { alone: 3, helped: 1, answerOnly: 0 }, exit: null, fo
 const tc = CC.encode(typical);
 const looser = [tc.toLowerCase(), raw(tc), tc.replace(/-/g, ' '), ' ' + tc + ' ', tc.replace(/0/g, 'O').replace(/1/g, 'l'), tc.replace(/1/g, 'I'), tc.replace(/-/g, '–')];
 ok(looser.every((x) => CC.decode(x).ok && same(CC.decode(x).card, CC.normalize(typical))), 'forgiving: any case, no dashes, spaces, O for 0, I or L for 1, a long dash');
+// a line copied from the student's screen keeps its label ("Card code: …"): the label is taken off first (review: a copied
+// code did not read)
+const labeled = ['Card code: ' + tc, 'card code ' + raw(tc), '  CARD CODE:' + tc + '\n', 'Card code:' + tc.toLowerCase(), 'Card Code - ' + tc];
+ok(labeled.every((x) => CC.decode(x).ok && same(CC.decode(x).card, CC.normalize(typical))), 'a line copied with its label ("Card code: …") reads: ' + labeled.filter((x) => !CC.decode(x).ok).join(' | '));
+ok(CC.decode('Card code: ').reason === 'empty' && CC.decode('code card: ' + tc).reason === 'letters' && CC.decode('the card code ' + tc).reason === 'typo', 'the label alone is an empty box; other words in front still do not read');
 ok(CC.decode('').reason === 'empty' && CC.decode('  - ').reason === 'empty' && CC.decode(null).reason === 'empty', 'an empty box: "empty"');
 ok(CC.decode('7K').reason === 'short' && CC.decode('7KH').reason === 'short', 'fewer than 4 characters: "short"');
 ok(CC.decode('7KH!').reason === 'letters' && CC.decode('ABCU-1234').reason === 'letters' && CC.decode('Code: 7KHD').reason === 'letters', 'a character a code never has (U, !, a colon): "letters"');
@@ -211,6 +216,9 @@ ok(CC.decode(rawCode(repeatBits(1))).ok && same(CC.decode(rawCode(repeatBits(1))
   'a card no page could make (fixed alone more often than it came up) does not read; the same card with a count that fits does');
 // every reason has a kind line for the teacher
 ok(['empty', 'short', 'letters', 'typo', 'savecode', 'newer'].every((r) => typeof CC.notes[r] === 'string' && CC.notes[r].length > 20 && !/\b(wrong|incorrect|invalid|error)\b/i.test(CC.notes[r])), 'every reason has a kind line (never "wrong", "incorrect", "invalid" or "error")');
+// the teacher reads the code from a distance: a code that does not read sends them to the student, never to the student's
+// screen (review: the point is not walking over); a typo asks for the code again, one letter at a time
+ok(['short', 'letters', 'typo'].every((r) => !/screen/i.test(CC.notes[r]) && /student/.test(CC.notes[r])) && /one letter at a time/.test(CC.notes.typo), 'a code that does not read: "check it with the student", never "against the student’s screen"');
 
 // ------------------------------------------------------------------ 5. privacy
 const KEYS = 'totals,exit,focus,repeats,times,repeatsMore,recheck,credited,recheckMore';

@@ -1121,23 +1121,40 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-short .ho-line { display: block; }
 /* on a phone the card is held up to a teacher: less padding, so the lines wrap less (review finding 12-17) */
 @media (max-width: 30rem) { .ho-card { padding: var(--space-2) var(--space-3); gap: var(--space-1); } .ho-short { gap: var(--space-1); } .ho-short li[data-item="focus"] { padding-left: var(--space-2); border-left-width: 3px; } }
+/* ...and the closed card's last line (the privacy note) shares its row with Close, so a card code that wraps onto a second
+   or third line still leaves the card, from its top to Close, on a 320 x 568 screen (ideas step 6 review); the order of
+   the parts is unchanged */
+@media (max-width: 30rem) {
+  .ho-card.ho-card--short { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); }
+  .ho-card.ho-card--short > * { grid-column: 1 / -1; }
+  .ho-card.ho-card--short > .field-note { grid-column: 1; align-self: center; }
+  .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
+}
 .ho-details { border-top: 1px solid var(--rule); }
 .ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
 .ho-details h4 { font-size: .88rem; margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
-/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters */
+/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters. Each group of 4
+   stays whole and a long code wraps after a dash (a <wbr> there), so a phone's page never scrolls sideways; the screen
+   reader's spelled copy is not selectable, so a copied line is the label and the code */
 .ho-code { color: var(--ink-2); line-height: 1.35; }
 .ho-code__code, .cc-input { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
-.ho-code__code { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.ho-code__code { font-weight: 700; color: var(--ink); }
+.ho-code__g { white-space: nowrap; }
+.ho-code .sr-only { -webkit-user-select: none; user-select: none; }
 /* "Read a card code" (the teacher page and the teacher view): the box, then the card read from the code */
 .cc-reader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .cc-field label { font-weight: 700; color: var(--ink); }
 .custom-row .cc-input { flex: 1 1 10rem; color: var(--ink); text-transform: uppercase; }
+/* on a phone the box takes the whole width, so a long code typed without dashes stays in sight; the button goes under it */
+@media (max-width: 30rem) { .cc-row .cc-input { flex-basis: 100%; } }
 .cc-card { margin-top: 0; }
 .cc-from { color: var(--ink-2); }
+/* in the teacher view: last, under its own heading, apart from the rows about the problem on screen */
+.tv-cc { display: flex; flex-direction: column; gap: var(--space-2); border-top: 1px solid var(--rule); padding-top: .75rem; min-width: 0; }
 @media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go, .ho-short li[data-item="focus"] { border-left-color: Highlight; } .ho-details { border-top-color: CanvasText; } }
 /* "Which move comes first?" (Algebra 1 plan, part 2, item 2): the sort, the reason, mixed practice, the move picker over the
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */

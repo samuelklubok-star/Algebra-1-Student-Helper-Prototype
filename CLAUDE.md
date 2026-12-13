@@ -359,9 +359,11 @@ this one describes the layout at more length, file by file. If they disagree, th
   ctx)` / `draw(doc, card, ctx)` (the closed card's at most five items in words, teacher text, English, and as
   `ul.ho-short`: the ONE renderer of the student's short card and of a decoded card; `ctx.details` false says the rest is
   "under Details on the student’s card"), `reader(doc, { id, level, name, label, intro })` (the "Read a card code" box:
-  a labeled text box, "Show the card", one kind line per reason (`notes`, `role="alert"`, the box `aria-invalid` and
-  described by it), the card under "The student’s card" with "From card code …" read letter by letter, the focus on its
-  title), `spell()`, and `words` (the English words of the hand-off codes: moves, reasons, flags; `src/app.js` reads them
+  a labeled text box with the example "Like 5D5S-02GG-80ZB-D", "Show the card", one kind line per reason (`notes`, never
+  "the student's screen": "check it with the student", a typo "Ask the student to read it again, one letter at a time.";
+  `role="alert"`, the box `aria-invalid` and described by it), the card under "The student’s card" with "From card code …"
+  read letter by letter, the focus on its title; back in the box, a code whose card is on show is selected, so the next
+  code typed replaces it, while words not read yet keep their caret), `spell()`, and `words` (the English words of the hand-off codes: moves, reasons, flags; `src/app.js` reads them
   from here). The card holds ids and counts only (totals; the exit question's skill and result; the focus skill with its
   flags, move, count and gap skills, or its check-up reason and the skill it stepped down from; mistake ids that came up
   twice or more with two counts; up to three skills to recheck and whether each was credited; how many more of each sit
@@ -370,16 +372,25 @@ this one describes the layout at more length, file by file. If they disagree, th
   (append only), `FLAGS` (in `handoff()`'s order), `MOVES` (0 is none) and `REASONS`; Crockford base32 in groups of 4
   with 2 check characters (a weighted sum mod 1021 from a salt of its own: any one typo or swap is caught, and a save code
   never reads as a card code nor the other way round); a code with more than its padding, a 1 in it, or a card no page
-  could make does not read. 4 characters for an empty card, 13 to 19 for a typical one, at most about 40. UMD
+  could make does not read; a "Card code:" label copied in front is taken off (`clean()`). 4 characters for an empty card, 13 to 19 for a typical one, at most about 40. UMD
   (`window.StepCheckCardCode`, after `src/savecode.js`, which it reads), plain ES5; the DOM only in `draw()` and `reader()`.
   `src/app.js`: `hoCardOf(d)` (the card, once per drawing), `hoShortList(c)` (`CC.draw`), `hoCodeLine(c, pre)` (the one
   new line on the student's screen: `p.ho-code#<card>-code`, "Card code: " and `code.ho-code__code` for the eye
-  (`aria-hidden`), "Card code: 5 D 5 S - …" in `.sr-only`; under the five items, before Details, on every short card:
-  `ho-card`, `ho-card-qc`, `ho-card-ss`; never on the tutor view's full card), and the teacher view's row "Read a card
-  code" (`tvCardReader`, `TVCC`: built once and moved back on every redraw, the focus kept; ids `tv-cc-…`, the card's
-  title an h4). The teacher page: `ccPlace` in `src/teacher.js` (the panel `#cc-panel`, built once, after the link maker
-  on every screen but the new class code's; ids `cc-…`, the card's title an h3). Words: English, in `src/cardcode.js`.
-  Nothing typed is stored or sent. Tested by `test/cardcode.js` and `test/e2e.js` (`E2E_ONLY=cardcode`; the handoff
+  (`aria-hidden`; each group of 4 a `span.ho-code__g` that never breaks, a `<wbr>` after each dash, so a long code wraps
+  between groups and a 320 px page never scrolls sideways), a space, then "Card code: 5 D 5 S - …" in `.sr-only` (not
+  selectable, so a copied line is the label and the code); under the five items, before Details, on every short card:
+  `ho-card`, `ho-card-qc`, `ho-card-ss`; never on the tutor view's full card; below 30rem the card's privacy note shares
+  its row with Close, so the closed card of review finding 12-17 still fits 320 x 568 with a 34-character code), the save
+  box's `save-is-card` line (a card code typed into "Have a save code?" is named as the card code for the teacher), and
+  the teacher view's last part "Read a card code" (`div.tv-cc` under its own h3, the whole width, after every row about
+  the problem on screen; `tvCardReader`, `TVCC`: built once and moved back on every redraw, the focus kept; ids `tv-cc-…`,
+  the card's title an h4). The teacher page: `ccPlace` in `src/teacher.js` (the panel `#cc-panel`, built once: on a class
+  dashboard right under the totals inside `#t-body`, before "What to reteach tomorrow", and not dimmed while the totals
+  refresh; on the other screens but the new class code's before the link maker; ids `cc-…`, the card's title an h3).
+  Words: English, in `src/cardcode.js`.
+  Nothing typed is stored or sent. Tested by `test/cardcode.js` and `test/e2e.js` (`E2E_ONLY=cardcode`: also a copied
+  line, the save box, the box selecting a code read, long codes of 26 to 34 characters on the check-up's card and the
+  card behind "Show your teacher" at 320 x 568, the panel's place on /teacher and the box's width on a phone; the handoff
   section and the aria snapshots `8-hand-off-card.yml` and `8-hand-off-card-details.yml` carry the line).
 - `src/game.js` – the game layer (T5): Regents weights (`weights()`, `regentsReady()`: each category's share is the middle
   of the NYSED range in the `game.regents` section of `src/tree-config.js`, split over its Algebra I skills), `path()`
@@ -942,7 +953,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `test/cardcode.js` – the card code in Node (in `npm test`, about 2 seconds): the lists (every skill and catalog mistake
   numbered, every handoff flag and move placed and worded, the flags in `handoff()`'s order), 20,000 random cards and the
   cards of 3,000 random visits through `handoff()` round-trip (their items are `short.items`), every typo and swap
-  caught on 400 codes (dropped or added characters printed), forgiving input and every reason, a save code never read as
+  caught on 400 codes (dropped or added characters printed), forgiving input (a copied "Card code:" label too) and every
+  reason (the kind lines send the teacher to the student, never to the student's screen), a save code never read as
   a card code nor the other way, a privacy fuzz (names, text, work, dates and class codes added never come back), the
   words of every item and `draw()` on a stand-in DOM, the lengths (printed), ES5, the built pages.
 - `test/game.js` – the game layer in Node (in `npm test`): the Regents weights and their source, the path, XP, streaks

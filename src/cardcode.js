@@ -25,7 +25,8 @@
  *     repeats: [{ id: mistake id, n, alone }], times (null with no repeats), repeatsMore,
  *     recheck: [ids], credited: [the ids of recheck credited by the check-up, not asked], recheckMore }
  * The format (version 1), as bits, then Crockford base32 (as the save code: 0-9 and A-Z without I, L, O, U; any case;
- * O reads as 0, I and L as 1; dashes and spaces are skipped) in groups of 4, with 2 check characters at the end:
+ * O reads as 0, I and L as 1; dashes and spaces are skipped; a "Card code:" label copied in front is taken off) in groups of 4,
+ * with 2 check characters at the end:
  *    3  format version (1)
  *       totals: alone, helped, answerOnly, each in Elias gamma (+1)
  *    1  exit question? then 8 skill, 1 solved on the first check
@@ -72,7 +73,8 @@
     'correlation-as-cause', 'early-values-only', 'coordinates-swapped', 'boundary-dashed-solid', 'shaded-wrong-side', 'interval-uses-y',
     'compare-wrong-feature', 'other'];
   // the flags in src/progress.js handoff()'s order (a row's flags come back in it), and the suggested moves (the values of
-  // handoff.moves in src/tree-config.js); a new one starts a new version
+  // handoff.moves in src/tree-config.js). A new flag starts a new version (one bit each); a new move goes at the end of
+  // MOVES (4 bits hold 15), with its words in WORDS.moves
   var FLAGS = ['stuck', 'same-mistake', 'warm-up-not-cleared', 'rapid-hints', 'answer-guessing', 'prerequisite-gap'];
   var MOVES = ['prerequisite-first', 'balance-objects', 'number-line', 'area-model', 'redo-aloud', 'sit-one-line', 'show-one-step',
     'warm-up-prereq', 'retry-warm-up', 'watch-one-problem', 'first-teach', 'ask-on-paper'];
@@ -211,8 +213,9 @@
     return vals.map(function (v) { return ALPHABET.charAt(v); }).join('').replace(/(.{4})(?=.)/g, '$1-');
   }
 
+  // a copied line keeps its label ("Card code: 5D5S-…", from the student's screen): it is taken off first
   function clean(code) {
-    return String(code || '').toUpperCase().replace(/[\s\-–—_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+    return String(code || '').replace(/^\s*card\s*code\s*:?/i, '').toUpperCase().replace(/[\s\-–—_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
   }
   function decode(code) {
     var s = clean(code), vals = [], i;
@@ -349,9 +352,9 @@
   // What is typed stays in the box; nothing is stored or sent. A code that does not read gets one kind line.
   var READ_NOTES = {
     empty: 'Type the code from under “Show your teacher” on the student’s screen.',
-    short: 'That code is too short. A card code has at least 4 letters and numbers; check it against the student’s screen.',
-    letters: 'A card code uses only the letters and numbers on the student’s screen. Check it and try again.',
-    typo: 'That code doesn’t read. Check each letter and number against the student’s screen, then try again.',
+    short: 'That code is too short. A card code has at least 4 letters and numbers; check it with the student.',
+    letters: 'A card code has only letters, numbers and dashes. Check it with the student, then try again.',
+    typo: 'That code doesn’t read. Ask the student to read it again, one letter at a time.',
     savecode: 'That is a save code, which keeps the student’s progress. The card code is the one under “Show your teacher”.',
     newer: 'That code is from a newer version of the app. Reload this page and try again.'
   };
@@ -367,7 +370,7 @@
     var input = el('input', 'cc-input');
     input.type = 'text'; input.id = pre + '-input';
     input.setAttribute('autocomplete', 'off'); input.setAttribute('autocapitalize', 'characters'); input.setAttribute('spellcheck', 'false');
-    input.setAttribute('placeholder', 'XXXX-XXXX');
+    input.setAttribute('placeholder', 'Like 5D5S-02GG-80ZB-D');
     var btn = el('button', 'btn btn--ghost', 'Show the card');
     btn.type = 'button'; btn.id = pre + '-read';
     var row = el('div', 'custom-row cc-row');
@@ -383,10 +386,12 @@
     var out = el('div', 'cc-out');
     out.id = pre + '-out';
     box.appendChild(out);
+    var shownFor = null;   // the words in the box when a card was last drawn from them
     function show() {
       var res = decode(input.value);
       while (out.firstChild) out.removeChild(out.firstChild);
       if (!res.ok) {
+        shownFor = null;   // (the card is gone)
         note.textContent = READ_NOTES[res.reason] || READ_NOTES.typo;
         note.hidden = false;
         input.setAttribute('aria-invalid', 'true');
@@ -394,6 +399,7 @@
         input.focus();
         return res;
       }
+      shownFor = input.value;
       note.textContent = ''; note.hidden = true;
       input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby');
       var code = encode(res.card);
@@ -419,6 +425,21 @@
     }
     btn.addEventListener('click', show);
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); show(); } });
+    // back in the box for the next student's code: a code whose card is on show is selected, so typing replaces it (no
+    // Ctrl+A first). Anything else (words not read yet, a code that did not read) is left as it is, so a page redraw that
+    // gives the focus back mid-code keeps the caret. A click that lands in the box would otherwise put the caret where it
+    // landed and undo the selection.
+    var byClick = false;
+    var readAlready = function () { return shownFor !== null && input.value === shownFor && input.value !== ''; };
+    input.addEventListener('mousedown', function () { byClick = doc.activeElement !== input; });
+    input.addEventListener('focus', function () { if (readAlready()) input.select(); });
+    input.addEventListener('mouseup', function (e) {
+      if (!byClick) return;
+      byClick = false;
+      if (!readAlready() || (input.selectionStart === 0 && input.selectionEnd === input.value.length)) return;
+      e.preventDefault();
+      input.select();
+    });
     return box;
   }
 

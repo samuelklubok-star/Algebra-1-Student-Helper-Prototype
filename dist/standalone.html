@@ -1131,23 +1131,40 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-short .ho-line { display: block; }
 /* on a phone the card is held up to a teacher: less padding, so the lines wrap less (review finding 12-17) */
 @media (max-width: 30rem) { .ho-card { padding: var(--space-2) var(--space-3); gap: var(--space-1); } .ho-short { gap: var(--space-1); } .ho-short li[data-item="focus"] { padding-left: var(--space-2); border-left-width: 3px; } }
+/* ...and the closed card's last line (the privacy note) shares its row with Close, so a card code that wraps onto a second
+   or third line still leaves the card, from its top to Close, on a 320 x 568 screen (ideas step 6 review); the order of
+   the parts is unchanged */
+@media (max-width: 30rem) {
+  .ho-card.ho-card--short { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); }
+  .ho-card.ho-card--short > * { grid-column: 1 / -1; }
+  .ho-card.ho-card--short > .field-note { grid-column: 1; align-self: center; }
+  .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
+}
 .ho-details { border-top: 1px solid var(--rule); }
 .ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
 .ho-details h4 { font-size: .88rem; margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
-/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters */
+/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters. Each group of 4
+   stays whole and a long code wraps after a dash (a <wbr> there), so a phone's page never scrolls sideways; the screen
+   reader's spelled copy is not selectable, so a copied line is the label and the code */
 .ho-code { color: var(--ink-2); line-height: 1.35; }
 .ho-code__code, .cc-input { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
-.ho-code__code { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.ho-code__code { font-weight: 700; color: var(--ink); }
+.ho-code__g { white-space: nowrap; }
+.ho-code .sr-only { -webkit-user-select: none; user-select: none; }
 /* "Read a card code" (the teacher page and the teacher view): the box, then the card read from the code */
 .cc-reader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .cc-field label { font-weight: 700; color: var(--ink); }
 .custom-row .cc-input { flex: 1 1 10rem; color: var(--ink); text-transform: uppercase; }
+/* on a phone the box takes the whole width, so a long code typed without dashes stays in sight; the button goes under it */
+@media (max-width: 30rem) { .cc-row .cc-input { flex-basis: 100%; } }
 .cc-card { margin-top: 0; }
 .cc-from { color: var(--ink-2); }
+/* in the teacher view: last, under its own heading, apart from the rows about the problem on screen */
+.tv-cc { display: flex; flex-direction: column; gap: var(--space-2); border-top: 1px solid var(--rule); padding-top: .75rem; min-width: 0; }
 @media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go, .ho-short li[data-item="focus"] { border-left-color: Highlight; } .ho-details { border-top-color: CanvasText; } }
 /* "Which move comes first?" (Algebra 1 plan, part 2, item 2): the sort, the reason, mixed practice, the move picker over the
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
@@ -15632,6 +15649,7 @@ StepCheckBoot.add("strings.js", (function () {
     'save-load-label': 'Have a save code? Type it here.', 'save-placeholder': 'Like 0H58-04W8-0S00', 'save-load': 'Load my tree',
     'save-empty': 'Type your save code first.',
     'save-typo': 'That code doesn’t match. Check each letter and number, then try again.',
+    'save-is-card': 'That is the card code for your teacher. Your save code is the one under “Save my progress”.',
     'save-newer': 'This code is from a newer version of the app. Ask your teacher.',
     'save-loaded': 'Welcome back. Your tree is loaded with {n} done skills.',
     'save-loaded-kept': 'Welcome back. Your tree is loaded with {n} done skills, and the XP you earned today still counts.',
@@ -17057,6 +17075,7 @@ StepCheckBoot.add("strings.js", (function () {
     'save-load-label': '¿Tienes un código? Escríbelo aquí.', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
     'save-empty': 'Primero escribe tu código.',
     'save-typo': 'Ese código no coincide. Revisa cada letra y número, e intenta otra vez.',
+    'save-is-card': 'Ese es el código de la tarjeta para tu maestro. Tu código para guardar es el que está bajo «Guardar mi progreso».',
     'save-newer': 'Este código es de una versión más nueva de la app. Pregúntale a tu maestro.',
     'save-loaded': 'Hola de nuevo. Tu árbol está cargado con {n} habilidades hechas.',
     'save-loaded-one': 'Hola de nuevo. Tu árbol está cargado con 1 habilidad hecha.',
@@ -20427,7 +20446,7 @@ StepCheckBoot.add("cardcode.js", (function () {
   }
 
   function clean(code) {
-    return String(code || '').toUpperCase().replace(/[\s\-–—_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+    return String(code || '').replace(/^\s*card\s*code\s*:?/i, '').toUpperCase().replace(/[\s\-–—_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
   }
   function decode(code) {
     var s = clean(code), vals = [], i;
@@ -20553,9 +20572,9 @@ StepCheckBoot.add("cardcode.js", (function () {
 
   var READ_NOTES = {
     empty: 'Type the code from under “Show your teacher” on the student’s screen.',
-    short: 'That code is too short. A card code has at least 4 letters and numbers; check it against the student’s screen.',
-    letters: 'A card code uses only the letters and numbers on the student’s screen. Check it and try again.',
-    typo: 'That code doesn’t read. Check each letter and number against the student’s screen, then try again.',
+    short: 'That code is too short. A card code has at least 4 letters and numbers; check it with the student.',
+    letters: 'A card code has only letters, numbers and dashes. Check it with the student, then try again.',
+    typo: 'That code doesn’t read. Ask the student to read it again, one letter at a time.',
     savecode: 'That is a save code, which keeps the student’s progress. The card code is the one under “Show your teacher”.',
     newer: 'That code is from a newer version of the app. Reload this page and try again.'
   };
@@ -20571,7 +20590,7 @@ StepCheckBoot.add("cardcode.js", (function () {
     var input = el('input', 'cc-input');
     input.type = 'text'; input.id = pre + '-input';
     input.setAttribute('autocomplete', 'off'); input.setAttribute('autocapitalize', 'characters'); input.setAttribute('spellcheck', 'false');
-    input.setAttribute('placeholder', 'XXXX-XXXX');
+    input.setAttribute('placeholder', 'Like 5D5S-02GG-80ZB-D');
     var btn = el('button', 'btn btn--ghost', 'Show the card');
     btn.type = 'button'; btn.id = pre + '-read';
     var row = el('div', 'custom-row cc-row');
@@ -20587,10 +20606,12 @@ StepCheckBoot.add("cardcode.js", (function () {
     var out = el('div', 'cc-out');
     out.id = pre + '-out';
     box.appendChild(out);
+    var shownFor = null;
     function show() {
       var res = decode(input.value);
       while (out.firstChild) out.removeChild(out.firstChild);
       if (!res.ok) {
+        shownFor = null;
         note.textContent = READ_NOTES[res.reason] || READ_NOTES.typo;
         note.hidden = false;
         input.setAttribute('aria-invalid', 'true');
@@ -20598,6 +20619,7 @@ StepCheckBoot.add("cardcode.js", (function () {
         input.focus();
         return res;
       }
+      shownFor = input.value;
       note.textContent = ''; note.hidden = true;
       input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby');
       var code = encode(res.card);
@@ -20623,6 +20645,17 @@ StepCheckBoot.add("cardcode.js", (function () {
     }
     btn.addEventListener('click', show);
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); show(); } });
+    var byClick = false;
+    var readAlready = function () { return shownFor !== null && input.value === shownFor && input.value !== ''; };
+    input.addEventListener('mousedown', function () { byClick = doc.activeElement !== input; });
+    input.addEventListener('focus', function () { if (readAlready()) input.select(); });
+    input.addEventListener('mouseup', function (e) {
+      if (!byClick) return;
+      byClick = false;
+      if (!readAlready() || (input.selectionStart === 0 && input.selectionEnd === input.value.length)) return;
+      e.preventDefault();
+      input.select();
+    });
     return box;
   }
 
@@ -36863,12 +36896,10 @@ StepCheckBoot.add("app.js", (function () {
       var card = state.hint.picture;
       row('Picture for the mistake', card ? PM_NAMES[card.model] + ' picture of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') : 'none');
     }
-    row('Read a card code', tvCardReader());
     row('AI coach', AI.usable() ? (AI.server ? 'on (coach server)' : 'on (Claude page)') : 'off (built-in hints)');
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
     row('Checker version', S.version);
     el.appendChild(dl);
-    if (hadFocus && document.activeElement !== hadFocus && TVCC.contains(hadFocus)) hadFocus.focus();
     if (r && r.ok && r.firstWrong >= 0 && state.hint) renderBrief(el, r);
     if (r && r.ok) {
       var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'The line works out to' }), h('th', { text: 'Notes' }))));
@@ -36901,6 +36932,8 @@ StepCheckBoot.add("app.js", (function () {
       state.guardLog.slice(-GUARD_LOG_SHOWN).forEach(function (g) { ul.appendChild(h('li', null, g.what + ' — ', h('em', { text: g.text }))); });
       el.appendChild(ul);
     }
+    el.appendChild(h('div', { class: 'tv-cc' }, h('h3', { id: 'tv-cc-title', text: 'Read a card code' }), tvCardReader()));
+    if (hadFocus && document.activeElement !== hadFocus && TVCC.contains(hadFocus)) hadFocus.focus();
   }
 
   var PM_NAMES = { tiles: 'algebra tiles', termGroups: 'term groups', numberLine: 'number line', shapes: 'labeled shapes', symbols: 'symbol chips' };
@@ -39493,7 +39526,12 @@ StepCheckBoot.add("app.js", (function () {
   }
   function loadCode(text) {
     var res = SC.decode(text);
-    if (!res.ok) { tree.saveNote = { key: res.reason === 'empty' ? 'save-empty' : res.reason === 'newer' ? 'save-newer' : 'save-typo', bad: true }; renderSave(true); return; }
+    if (!res.ok) {
+      var isCard = res.reason !== 'empty' && res.reason !== 'newer' && CC && CC.decode(text).ok;
+      tree.saveNote = { key: res.reason === 'empty' ? 'save-empty' : res.reason === 'newer' ? 'save-newer' : isCard ? 'save-is-card' : 'save-typo', bad: true };
+      renderSave(true);
+      return;
+    }
     var sn = res.snapshot;
     progSendMany(sn.done.map(function (id) { return { type: 'restore', id: id, doneOn: sn.fresh[id] || sn.day, freshOn: sn.fresh[id] || sn.day }; }));
     var m = tree.meta, B = codeBase(), V = visitEarned(), canon = null;
@@ -39907,9 +39945,13 @@ StepCheckBoot.add("app.js", (function () {
   function hoCardWords(details) { return { name: skillNameEn, label: function (id) { return D.mistakeById(id).label; }, details: details }; }
   function hoShortList(c) { return CC.draw(document, c, hoCardWords(true)); }
   function hoCodeLine(c, pre) {
-    var code = CC.encode(c);
+    var code = CC.encode(c), groups = [];
+    code.split('-').forEach(function (g, i) {
+      if (i) groups.push('-', h('wbr'));
+      groups.push(h('span', { class: 'ho-code__g', text: g }));
+    });
     return h('p', { class: 'ho-code', id: (pre || 'ho-card-') + 'code' },
-      h('span', { 'aria-hidden': 'true' }, 'Card code: ', h('code', { class: 'ho-code__code', text: code })),
+      h('span', { 'aria-hidden': 'true' }, 'Card code: ', h('code', { class: 'ho-code__code' }, groups)), ' ',
       h('span', { class: 'sr-only', text: 'Card code: ' + CC.spell(code) }));
   }
   function hoCard(opts) {

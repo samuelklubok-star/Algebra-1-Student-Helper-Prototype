@@ -1131,23 +1131,40 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-short .ho-line { display: block; }
 /* on a phone the card is held up to a teacher: less padding, so the lines wrap less (review finding 12-17) */
 @media (max-width: 30rem) { .ho-card { padding: var(--space-2) var(--space-3); gap: var(--space-1); } .ho-short { gap: var(--space-1); } .ho-short li[data-item="focus"] { padding-left: var(--space-2); border-left-width: 3px; } }
+/* ...and the closed card's last line (the privacy note) shares its row with Close, so a card code that wraps onto a second
+   or third line still leaves the card, from its top to Close, on a 320 x 568 screen (ideas step 6 review); the order of
+   the parts is unchanged */
+@media (max-width: 30rem) {
+  .ho-card.ho-card--short { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); }
+  .ho-card.ho-card--short > * { grid-column: 1 / -1; }
+  .ho-card.ho-card--short > .field-note { grid-column: 1; align-self: center; }
+  .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
+}
 .ho-details { border-top: 1px solid var(--rule); }
 .ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
 .ho-details h4 { font-size: .88rem; margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
-/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters */
+/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters. Each group of 4
+   stays whole and a long code wraps after a dash (a <wbr> there), so a phone's page never scrolls sideways; the screen
+   reader's spelled copy is not selectable, so a copied line is the label and the code */
 .ho-code { color: var(--ink-2); line-height: 1.35; }
 .ho-code__code, .cc-input { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
-.ho-code__code { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.ho-code__code { font-weight: 700; color: var(--ink); }
+.ho-code__g { white-space: nowrap; }
+.ho-code .sr-only { -webkit-user-select: none; user-select: none; }
 /* "Read a card code" (the teacher page and the teacher view): the box, then the card read from the code */
 .cc-reader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .cc-field label { font-weight: 700; color: var(--ink); }
 .custom-row .cc-input { flex: 1 1 10rem; color: var(--ink); text-transform: uppercase; }
+/* on a phone the box takes the whole width, so a long code typed without dashes stays in sight; the button goes under it */
+@media (max-width: 30rem) { .cc-row .cc-input { flex-basis: 100%; } }
 .cc-card { margin-top: 0; }
 .cc-from { color: var(--ink-2); }
+/* in the teacher view: last, under its own heading, apart from the rows about the problem on screen */
+.tv-cc { display: flex; flex-direction: column; gap: var(--space-2); border-top: 1px solid var(--rule); padding-top: .75rem; min-width: 0; }
 @media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go, .ho-short li[data-item="focus"] { border-left-color: Highlight; } .ho-details { border-top-color: CanvasText; } }
 /* "Which move comes first?" (Algebra 1 plan, part 2, item 2): the sort, the reason, mixed practice, the move picker over the
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
@@ -1896,9 +1913,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .t-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .t-filter .tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 .t-updated { margin-left: auto; font-size: .85rem; color: var(--ink-3); }
-.t-body { display: flex; flex-direction: column; gap: 1.25rem; transition: opacity .2s; }
-.t-body.is-loading { opacity: .55; }
-@media (prefers-reduced-motion: reduce) { .t-body { transition: none; } }
+.t-body { display: flex; flex-direction: column; gap: 1.25rem; }
+/* while the totals refresh they dim; "Read a card code" (under the totals) does not, since a teacher may be typing in it */
+.t-body > * { transition: opacity .2s; }
+.t-body.is-loading > :not(#cc-panel) { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .t-body > * { transition: none; } }
 
 /* stat tiles: label, then the value in the body sans with proportional figures */
 .t-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr)); gap: .75rem; }
@@ -15536,7 +15555,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   }
 
   function clean(code) {
-    return String(code || '').toUpperCase().replace(/[\s\-–—_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+    return String(code || '').replace(/^\s*card\s*code\s*:?/i, '').toUpperCase().replace(/[\s\-–—_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
   }
   function decode(code) {
     var s = clean(code), vals = [], i;
@@ -15662,9 +15681,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
   var READ_NOTES = {
     empty: 'Type the code from under “Show your teacher” on the student’s screen.',
-    short: 'That code is too short. A card code has at least 4 letters and numbers; check it against the student’s screen.',
-    letters: 'A card code uses only the letters and numbers on the student’s screen. Check it and try again.',
-    typo: 'That code doesn’t read. Check each letter and number against the student’s screen, then try again.',
+    short: 'That code is too short. A card code has at least 4 letters and numbers; check it with the student.',
+    letters: 'A card code has only letters, numbers and dashes. Check it with the student, then try again.',
+    typo: 'That code doesn’t read. Ask the student to read it again, one letter at a time.',
     savecode: 'That is a save code, which keeps the student’s progress. The card code is the one under “Show your teacher”.',
     newer: 'That code is from a newer version of the app. Reload this page and try again.'
   };
@@ -15680,7 +15699,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     var input = el('input', 'cc-input');
     input.type = 'text'; input.id = pre + '-input';
     input.setAttribute('autocomplete', 'off'); input.setAttribute('autocapitalize', 'characters'); input.setAttribute('spellcheck', 'false');
-    input.setAttribute('placeholder', 'XXXX-XXXX');
+    input.setAttribute('placeholder', 'Like 5D5S-02GG-80ZB-D');
     var btn = el('button', 'btn btn--ghost', 'Show the card');
     btn.type = 'button'; btn.id = pre + '-read';
     var row = el('div', 'custom-row cc-row');
@@ -15696,10 +15715,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     var out = el('div', 'cc-out');
     out.id = pre + '-out';
     box.appendChild(out);
+    var shownFor = null;
     function show() {
       var res = decode(input.value);
       while (out.firstChild) out.removeChild(out.firstChild);
       if (!res.ok) {
+        shownFor = null;
         note.textContent = READ_NOTES[res.reason] || READ_NOTES.typo;
         note.hidden = false;
         input.setAttribute('aria-invalid', 'true');
@@ -15707,6 +15728,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
         input.focus();
         return res;
       }
+      shownFor = input.value;
       note.textContent = ''; note.hidden = true;
       input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby');
       var code = encode(res.card);
@@ -15732,6 +15754,17 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     }
     btn.addEventListener('click', show);
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); show(); } });
+    var byClick = false;
+    var readAlready = function () { return shownFor !== null && input.value === shownFor && input.value !== ''; };
+    input.addEventListener('mousedown', function () { byClick = doc.activeElement !== input; });
+    input.addEventListener('focus', function () { if (readAlready()) input.select(); });
+    input.addEventListener('mouseup', function (e) {
+      if (!byClick) return;
+      byClick = false;
+      if (!readAlready() || (input.selectionStart === 0 && input.selectionEnd === input.value.length)) return;
+      e.preventDefault();
+      input.select();
+    });
     return box;
   }
 
@@ -16347,7 +16380,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   // A student's closed hand-off card ("Show your teacher") carries a short card code; typed here, the card is drawn with
   // the student page's own renderer (src/cardcode.js draw(), every skill's English name from window.StepCheckSkills and
   // the catalog's labels), so the teacher reads it without walking over. Read in this browser; stored and sent nowhere.
-  // One panel, built once and moved into place on every render, so what was typed and the card shown stay.
+  // One panel, built once and moved into place on every render, so what was typed and the card shown stay: on the
+  // dashboard right under the totals, on the other screens before the link maker (a teacher reading codes in class
+  // scrolls as little as it can be made).
   var CCD = window.StepCheckCardCode, SKN = window.StepCheckSkills || {};
   var cc = { node: null };
   function ccPlace(main) {
@@ -16373,8 +16408,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       h('button', { type: 'button', class: 'btn btn--primary', id: 'btn-make', disabled: state.loading, onclick: makeClass }, state.loading ? 'Making a code…' : 'Make a class code')));
     if (state.error) sec.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error }));
     main.appendChild(sec);
+    ccPlace(main);   // "Read a card code" before the link maker: a teacher reading codes in class finds it with less scrolling
     lkPlace(main);
-    ccPlace(main);
   }
 
   function renderMade(main) {
@@ -16403,8 +16438,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code') :
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-retry', onclick: load }, 'Try again')));
     main.appendChild(sec);
-    lkPlace(main);
     ccPlace(main);
+    lkPlace(main);
   }
 
   function renderDashboard(main) {
@@ -16422,7 +16457,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: load }, state.loading ? 'Refreshing…' : 'Refresh'),
       h('span', { class: 't-updated', text: state.updated ? 'Updated ' + state.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '' })));
     if (state.error) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
-    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); lkPlace(main); ccPlace(main); return; }
+    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); ccPlace(main); lkPlace(main); return; }
 
     var sums = state.data.periods[state.period];
     var done = total(sums.finished), open = total(sums.unfinished), attempts = done + open;
@@ -16431,6 +16466,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       tile('Problems finished', done),
       tile('Started, not finished', open),
       tile('Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null)));
+    // "Read a card code" (ideas step 6) right under the totals, before "What to reteach tomorrow" and the tables: a teacher
+    // reading codes in class finds it on the first screen (it does not dim while the totals refresh: src/teacher.css)
+    ccPlace(body);
     if (!attempts && !total(sums.mistakes)) {
       var empty = panel('empty-title', 'No practice counted in ' + periodName(state.period) + ' yet');
       empty.appendChild(h('p', { text: 'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link above.' }));
@@ -16457,7 +16495,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
         h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' }))));
 
     lkPlace(main);   // the link maker, above the one panel that deletes
-    ccPlace(main);   // "Read a card code" (ideas step 6)
 
     var del = panel('delete-title', 'Delete all class data');
     del.classList.add('t-danger');
@@ -16477,8 +16514,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     sec.appendChild(h('p', { text: 'The class code and all its totals are gone from the server. Students using the code are no longer counted.' }));
     sec.appendChild(h('div', { class: 'check-row' }, h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code')));
     main.appendChild(sec);
-    lkPlace(main);
     ccPlace(main);
+    lkPlace(main);
   }
 
   function render() {

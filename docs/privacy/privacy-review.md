@@ -548,7 +548,8 @@ codes added to 3,000 cards). The student shows the code or reads it out; nothing
 the class totals have no new field. The teacher types it into "Read a card code" on the teacher page (`/teacher`, any
 screen but the one that shows a new class code) or in the student page's teacher view; it is read there, in the
 teacher's browser, and drawn as the same card. Nothing typed into the box is stored or sent (no request is made), and the
-card goes when the page closes. A code read by someone else tells them only what the student's screen showed the
+card goes when the page closes. A card code typed into the student's own save box by mistake is read the same way, in the
+page's memory, only to say which code it is; nothing is stored or sent there either. A code read by someone else tells them only what the student's screen showed the
 teacher; like the card, it says nothing about who the student is. No AI is called.
 
 ## Risks and what was done about them

@@ -3456,12 +3456,10 @@
       var card = state.hint.picture;
       row('Picture for the mistake', card ? PM_NAMES[card.model] + ' picture of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') : 'none');
     }
-    row('Read a card code', tvCardReader());   // a student's closed hand-off card from its code (ideas step 6)
     row('AI coach', AI.usable() ? (AI.server ? 'on (coach server)' : 'on (Claude page)') : 'off (built-in hints)');
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
     row('Checker version', S.version);
     el.appendChild(dl);
-    if (hadFocus && document.activeElement !== hadFocus && TVCC.contains(hadFocus)) hadFocus.focus();
     if (r && r.ok && r.firstWrong >= 0 && state.hint) renderBrief(el, r);
     if (r && r.ok) {
       var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'The line works out to' }), h('th', { text: 'Notes' }))));
@@ -3494,6 +3492,10 @@
       state.guardLog.slice(-GUARD_LOG_SHOWN).forEach(function (g) { ul.appendChild(h('li', null, g.what + ' — ', h('em', { text: g.text }))); });
       el.appendChild(ul);
     }
+    // "Read a card code" (ideas step 6): last, under a heading of its own and the whole width, apart from the rows about
+    // the problem on this screen, so another student's card is not taken for this one's
+    el.appendChild(h('div', { class: 'tv-cc' }, h('h3', { id: 'tv-cc-title', text: 'Read a card code' }), tvCardReader()));
+    if (hadFocus && document.activeElement !== hadFocus && TVCC.contains(hadFocus)) hadFocus.focus();
   }
 
   // ---------------------------------------------------------------- pictures for mistakes (V3)
@@ -6551,7 +6553,14 @@
   }
   function loadCode(text) {
     var res = SC.decode(text);
-    if (!res.ok) { tree.saveNote = { key: res.reason === 'empty' ? 'save-empty' : res.reason === 'newer' ? 'save-newer' : 'save-typo', bad: true }; renderSave(true); return; }
+    if (!res.ok) {
+      // a card code typed here (the two look alike, and both are on the closing screen of "Today's session"): say which
+      // code it is, so the student looks for the other one instead of checking each letter of this one
+      var isCard = res.reason !== 'empty' && res.reason !== 'newer' && CC && CC.decode(text).ok;
+      tree.saveNote = { key: res.reason === 'empty' ? 'save-empty' : res.reason === 'newer' ? 'save-newer' : isCard ? 'save-is-card' : 'save-typo', bad: true };
+      renderSave(true);
+      return;
+    }
     var sn = res.snapshot;
     progSendMany(sn.done.map(function (id) { return { type: 'restore', id: id, doneOn: sn.fresh[id] || sn.day, freshOn: sn.fresh[id] || sn.day }; }));
     var m = tree.meta, B = codeBase(), V = visitEarned(), canon = null;
@@ -7060,11 +7069,18 @@
   // few skills by name, the whole list under Details when there are more)
   function hoShortList(c) { return CC.draw(document, c, hoCardWords(true)); }
   // the card code under the closed card (ideas step 6): one line, its letters read one by one by a screen reader (as the
-  // save code's label); nothing else is new for the student
+  // save code's label); nothing else is new for the student. Each group of 4 stays whole and a long code wraps after a
+  // dash, so it never pushes a phone's page sideways; the space before the screen reader's copy keeps a double-click on
+  // the last group to the code alone, and that copy is not selectable (src/style.css), so a copied line is the label and
+  // the code, which the teacher's box reads as it is.
   function hoCodeLine(c, pre) {
-    var code = CC.encode(c);
+    var code = CC.encode(c), groups = [];
+    code.split('-').forEach(function (g, i) {
+      if (i) groups.push('-', h('wbr'));
+      groups.push(h('span', { class: 'ho-code__g', text: g }));
+    });
     return h('p', { class: 'ho-code', id: (pre || 'ho-card-') + 'code' },
-      h('span', { 'aria-hidden': 'true' }, 'Card code: ', h('code', { class: 'ho-code__code', text: code })),
+      h('span', { 'aria-hidden': 'true' }, 'Card code: ', h('code', { class: 'ho-code__code' }, groups)), ' ',
       h('span', { class: 'sr-only', text: 'Card code: ' + CC.spell(code) }));
   }
   function hoCard(opts) {

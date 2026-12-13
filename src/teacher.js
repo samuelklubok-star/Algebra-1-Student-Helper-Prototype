@@ -600,7 +600,9 @@
   // A student's closed hand-off card ("Show your teacher") carries a short card code; typed here, the card is drawn with
   // the student page's own renderer (src/cardcode.js draw(), every skill's English name from window.StepCheckSkills and
   // the catalog's labels), so the teacher reads it without walking over. Read in this browser; stored and sent nowhere.
-  // One panel, built once and moved into place on every render, so what was typed and the card shown stay.
+  // One panel, built once and moved into place on every render, so what was typed and the card shown stay: on the
+  // dashboard right under the totals, on the other screens before the link maker (a teacher reading codes in class
+  // scrolls as little as it can be made).
   var CCD = window.StepCheckCardCode, SKN = window.StepCheckSkills || {};
   var cc = { node: null };
   function ccPlace(main) {
@@ -626,8 +628,8 @@
       h('button', { type: 'button', class: 'btn btn--primary', id: 'btn-make', disabled: state.loading, onclick: makeClass }, state.loading ? 'Making a code…' : 'Make a class code')));
     if (state.error) sec.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error }));
     main.appendChild(sec);
+    ccPlace(main);   // "Read a card code" before the link maker: a teacher reading codes in class finds it with less scrolling
     lkPlace(main);
-    ccPlace(main);
   }
 
   function renderMade(main) {
@@ -656,8 +658,8 @@
       h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code') :
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-retry', onclick: load }, 'Try again')));
     main.appendChild(sec);
-    lkPlace(main);
     ccPlace(main);
+    lkPlace(main);
   }
 
   function renderDashboard(main) {
@@ -675,7 +677,7 @@
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: load }, state.loading ? 'Refreshing…' : 'Refresh'),
       h('span', { class: 't-updated', text: state.updated ? 'Updated ' + state.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '' })));
     if (state.error) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
-    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); lkPlace(main); ccPlace(main); return; }
+    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); ccPlace(main); lkPlace(main); return; }
 
     var sums = state.data.periods[state.period];
     var done = total(sums.finished), open = total(sums.unfinished), attempts = done + open;
@@ -684,6 +686,9 @@
       tile('Problems finished', done),
       tile('Started, not finished', open),
       tile('Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null)));
+    // "Read a card code" (ideas step 6) right under the totals, before "What to reteach tomorrow" and the tables: a teacher
+    // reading codes in class finds it on the first screen (it does not dim while the totals refresh: src/teacher.css)
+    ccPlace(body);
     if (!attempts && !total(sums.mistakes)) {
       var empty = panel('empty-title', 'No practice counted in ' + periodName(state.period) + ' yet');
       empty.appendChild(h('p', { text: 'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link above.' }));
@@ -710,7 +715,6 @@
         h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' }))));
 
     lkPlace(main);   // the link maker, above the one panel that deletes
-    ccPlace(main);   // "Read a card code" (ideas step 6)
 
     var del = panel('delete-title', 'Delete all class data');
     del.classList.add('t-danger');
@@ -730,8 +734,8 @@
     sec.appendChild(h('p', { text: 'The class code and all its totals are gone from the server. Students using the code are no longer counted.' }));
     sec.appendChild(h('div', { class: 'check-row' }, h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code')));
     main.appendChild(sec);
-    lkPlace(main);
     ccPlace(main);
+    lkPlace(main);
   }
 
   function render() {
