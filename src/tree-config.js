@@ -302,6 +302,11 @@
       // takes at the pace of the real exam (3 hours for 82 credits is about 2.2 minutes a credit; 20 credits, about 45)
       timer: false,
       examPaceMinutes: 45,
+      // "Like the real day" (build step 8): a set taken as on the day of the exam. One question at a time with bigger text
+      // and the formula sheet open; a choice is picked once and a shown-work question is handed in once, and how each
+      // went is said on the end screen only. `hide`: the help that is off the page while a question is on (the names of
+      // "Today's session"'s hide list, src/steps-config.js session.exit.hide); Read aloud and the math words stay.
+      day: { hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'] },
       // the formula sheet is a toggle above the item; it starts closed when the page is narrower than this
       sheetClosedBelowPx: 600,
       // class totals (Reviewer 5): a Regents item is sent as this problem id, with the usual five fields and nothing else

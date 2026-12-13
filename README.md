@@ -517,6 +517,11 @@ line, one question to ask, the move to make, and that move with other numbers. I
 answer (the checker tries every piece of math in it in place of the flagged line, and leaves out any that would work),
 and it ends with "Let the student write the line again." It is in English, like the rest of the teacher view.
 
+**Regents practice "Like the real day".** A switch under the Regents practice button. A set started with it on is
+taken as on the exam day: one question at a time with bigger text, the formula sheet open, Read aloud, and no hints,
+examples or coach. A choice is picked once, and shown work is handed in instead of checked. How each question went is
+shown only on the end screen. Nothing is timed.
+
 **The teacher view (shows answers)** is offered only with the teacher's link: open the student page with `?teacher=1`
 added to its address (`/?teacher=1`, or `&teacher=1` after another setting, as in `/?lang=es&teacher=1`), and the
 switch appears in "For teachers" at the bottom of the page. Without it the switch is not in the page and the teacher

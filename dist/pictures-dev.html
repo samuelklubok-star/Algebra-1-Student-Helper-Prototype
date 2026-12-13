@@ -579,6 +579,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .foot summary { min-height: 44px; box-sizing: border-box; }
   .row-del { width: 2.75rem; height: 2.75rem; }
 }
+/* "Like the real day" (build step 8): the question, the sheet and the formula sheet a step bigger while a question is on */
+.is-rg-day #regents, .is-rg-day #work { font-size: 1.15em; }
+.rg-choice.is-picked { border-color: var(--pen); }
 .teacher { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
 .teacher h3 { font-size: 1.05rem; }
 /* the adult brief (build step 7): the few lines about the flagged line, set apart by a rule on the left (and its heading) */
@@ -18757,6 +18760,21 @@ html { scrollbar-gutter: stable; }
       'rg-count-one': '1 question',
       'rg-mix': 'Mix in every topic',
       'rg-mix-note': 'This adds topics you have not finished yet.',
+      'rg-day': 'Like the real day',
+      'rg-day-note': 'Bigger text, the formula sheet open and no hints. You see how each question went at the end.',
+      'rg-day-tools': 'Have your graphing calculator and a ruler ready, like on the real day.',
+      'rg-day-saved': 'Your answer is saved. You will see how it went at the end.',
+      'rg-day-picked': 'Your choice',
+      'rg-day-hand-in': 'Hand in this question',
+      'rg-day-hand-in-last': 'Hand in and see how it went',
+      'rg-day-handed': 'Handed in. On to the next question.',
+      'rg-day-review-h': 'How each question went',
+      'rg-day-mc-right': 'Question {n}: your choice earned {earned} of {of} credits.',
+      'rg-day-mc-miss': 'Question {n}: your choice did not earn credit.',
+      'rg-day-mc-none': 'Question {n}: no choice picked.',
+      'rg-day-cr': 'Question {n}:',
+      'rg-day-cr-none': 'Question {n}: nothing handed in.',
+      'speak-regents': 'Read the question aloud',
       'rg-short': 'There are {n} questions for you right now. More open up as you finish skills.',
       'rg-short-mix': 'Only a few questions fit your skills so far. So this set mixes in every topic.',
       'rg-none': 'No questions fit yet. Turn on “Mix in every topic” to practice with all of them.',
@@ -18841,6 +18859,21 @@ html { scrollbar-gutter: stable; }
       'rg-count-one': '1 pregunta',
       'rg-mix': 'Mezclar todos los temas',
       'rg-mix-note': 'Esto agrega temas que todavía no has terminado.',
+      'rg-day': 'Como el día real',
+      'rg-day-note': 'Letra más grande, la hoja de fórmulas abierta y sin pistas. Al final ves cómo te fue en cada pregunta.',
+      'rg-day-tools': 'Ten listas tu calculadora gráfica y una regla, como el día real.',
+      'rg-day-saved': 'Tu respuesta quedó guardada. Al final verás cómo te fue.',
+      'rg-day-picked': 'Tu elección',
+      'rg-day-hand-in': 'Entregar esta pregunta',
+      'rg-day-hand-in-last': 'Entregar y ver cómo te fue',
+      'rg-day-handed': 'Entregada. A la siguiente pregunta.',
+      'rg-day-review-h': 'Cómo te fue en cada pregunta',
+      'rg-day-mc-right': 'Pregunta {n}: tu elección ganó {earned} de {of} créditos.',
+      'rg-day-mc-miss': 'Pregunta {n}: tu elección no ganó crédito.',
+      'rg-day-mc-none': 'Pregunta {n}: no elegiste ninguna.',
+      'rg-day-cr': 'Pregunta {n}:',
+      'rg-day-cr-none': 'Pregunta {n}: no entregaste nada.',
+      'speak-regents': 'Leer la pregunta en voz alta',
       'rg-short': 'Ahora hay {n} preguntas para ti. Se abren más cuando terminas habilidades.',
       'rg-short-mix': 'Por ahora hay pocas preguntas para tus habilidades. Por eso esta serie mezcla todos los temas.',
       'rg-none': 'Todavía no hay preguntas para ti. Activa “Mezclar todos los temas” para practicar con todas.',

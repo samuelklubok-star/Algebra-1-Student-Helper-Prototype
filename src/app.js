@@ -1318,6 +1318,7 @@
     glClose(false);   // a math word's open card closes when Check runs
     // "Today's session": until "One more on your own" is decided, the student's Check goes through the session first
     if (!opts.auto && !opts.byModel && ssExitPending()) { ssExitPress(); return; }
+    if (!opts.auto && !opts.byModel && rgDay() && rgItem('cr')) { rgDayHandIn(); return; }   // "Like the real day": handed in, not checked on screen
     if (!opts.auto) topChecked();   // a shorter top once the student has written and checked (proposal 4.6)
     var text = problemText();
     if (!text) {
@@ -4873,6 +4874,12 @@
   }
   function raCoach() { return $('feedback-body').querySelector('.coach:not(.pm-confirm)'); }
   var RA_TEXT = {
+    // a multiple-choice question "Like the real day" (build step 8): its words, the ask, then each choice by its number
+    regents: function () {
+      var g = $('rg-choices'), out = [raRead([$('rg-question'), $('rg-ask')])];
+      if (g) Array.prototype.forEach.call(g.querySelectorAll('.rg-choice'), function (b) { out.push(raRead([b.querySelector('.rg-choice__n'), b.querySelector('.rg-choice__text')])); });
+      return out.join('\n');
+    },
     // the problem as the problem line shows it: a story by its words (its equation is never on the page)
     problem: function () { return raRead([$('problem-line')]); },
     // the newest hint; before any hint, the coach's message (the verdict over the box and the picture's caption)
@@ -8271,7 +8278,8 @@
   function ssView() { return SSN.st && SS ? SS.view(SSN.st) : null; }
   function ssBankTopic() { return bankTopic() && state.topic !== 'regents'; }   // (a "Regents practice" question is never a session problem)
   // what the page takes away until the first Check of "One more on your own" (empty at every other moment)
-  function ssHides(what) { var v = ssView(); return !!v && v.hide.indexOf(what) >= 0; }
+  // (a Regents set "Like the real day" takes the same help off the page while a question is on: rgDayHides)
+  function ssHides(what) { if (rgDayHides(what)) return true; var v = ssView(); return !!v && v.hide.indexOf(what) >= 0; }
   // the session's current problem is the one on the sheet
   function ssOnSheet() { var v = ssView(); return !!v && v.phase === 'running' && !!v.problem && ssBankTopic() && state.problemId === v.problem.key; }
   function ssExitPending() { var v = ssView(); return !!v && v.hide.length > 0 && ssOnSheet(); }
@@ -10293,10 +10301,16 @@
   // their usual five fields. Teacher text (English only): one clause under the hand-off card's Details and the rows
   // in the tutor view.
   var RG = window.StepCheckRegents, RGI = (window.StepCheckRegentsItems && window.StepCheckRegentsItems.items) || [], RGREF = window.StepCheckRegentsReference || null;
-  var RGS = { n: 0, seed: 0, mix: false, set: null, flow: null, prob: null, sheetId: null, lines: {}, best: {}, pick: {}, msg: null, sheetOpen: null, toolOpen: false, hist: [], preview: null, flip: false };
+  var RGS = { n: 0, seed: 0, mix: false, day: false, daySets: {}, handed: {}, set: null, flow: null, prob: null, sheetId: null, lines: {}, best: {}, pick: {}, msg: null, sheetOpen: null, toolOpen: false, hist: [], preview: null, flip: false };
   var RG_PART = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
   function rgReady() { return !!(RG && RGI.length && progReady() && GM); }
   function rgCfg() { return (RG && RG.config) || {}; }
+  // "Like the real day" (build step 8): the set now on was started with the switch on (RGS.daySets, by set number), and
+  // a question of it is on screen. The switch is memory only; the end screen and a question looked at again after the
+  // set is over are as usual.
+  function rgDaySet() { return !!RGS.flow && !!RGS.daySets[RGS.n]; }
+  function rgDay() { return rgOn() && rgDaySet() && RGS.flow.phase === 'item'; }
+  function rgDayHides(what) { var d = rgCfg().day; return !!d && (d.hide || []).indexOf(what) >= 0 && rgDay(); }
   function rgOn() { return state.topic === 'regents' && !!RGS.flow; }
   function rgView() { return RGS.flow ? RG.view(RGS.flow) : null; }
   // the question on the page now (type: 'mc' or 'cr' to ask for that kind only), or null
@@ -10362,6 +10376,12 @@
     sw.addEventListener('change', function () { RGS.mix = sw.checked; renderGame(); var again = $('rg-mix'); if (again) again.focus(); });
     box.appendChild(h('label', { class: 'rg-switch', for: 'rg-mix' }, sw, h('span', { class: 'rg-switch__track', 'aria-hidden': 'true' }), h('span', { class: 'rg-switch__words', text: t('rg-mix') })));
     box.appendChild(h('p', { class: 'field-note rg-entry__note', id: 'rg-mix-note', text: t('rg-mix-note') }));
+    // "Like the real day" (build step 8): a switch like the one above, memory only
+    var dy = h('input', { type: 'checkbox', role: 'switch', id: 'rg-day', class: 'rg-switch__input', 'aria-describedby': 'rg-day-note' });
+    dy.checked = !!RGS.day;
+    dy.addEventListener('change', function () { RGS.day = dy.checked; renderGame(); var again = $('rg-day'); if (again) again.focus(); });
+    box.appendChild(h('label', { class: 'rg-switch', for: 'rg-day' }, dy, h('span', { class: 'rg-switch__track', 'aria-hidden': 'true' }), h('span', { class: 'rg-switch__words', text: t('rg-day') })));
+    box.appendChild(h('p', { class: 'field-note rg-entry__note', id: 'rg-day-note', text: t('rg-day-note') }));
     var line = !count ? t('rg-none') : auto ? t('rg-short-mix') : set.short ? t('rg-short', { n: count }) : '';
     if (line) box.appendChild(h('p', { class: 'rg-entry__line', id: 'rg-entry-line', text: line }));
     return box;
@@ -10373,7 +10393,8 @@
     if (!set.count) return;
     RGS.n++;
     RGS.set = set; RGS.flow = RG.init(set);
-    RGS.lines = {}; RGS.best = {}; RGS.pick = {}; RGS.msg = null; RGS.preview = null;
+    RGS.lines = {}; RGS.best = {}; RGS.pick = {}; RGS.msg = null; RGS.preview = null; RGS.handed = {};
+    if (RGS.day) RGS.daySets[RGS.n] = true;
     rgChanged();
     rgOpen();
   }
@@ -10415,6 +10436,25 @@
     if (live) live.textContent = '';   // what was said about the question before does not stay behind
     renderAll();
     if (kept) runCheck({ auto: true });   // the marks come back with the lines; not one of the student's checks
+  }
+  // a shown-work question "Like the real day": the lines are checked once, as the student's Check would (the class
+  // totals and the tree hear it, with no celebration and nothing on the sheet), the credit is kept for the end screen,
+  // and the set goes on to the next question. Nothing about how it went is shown until the end.
+  function rgDayHandIn() {
+    var item = rgItem('cr');
+    if (!item || !rgDay()) return;
+    var r = null;
+    try { r = S.check(problemText(), linesToCheck(), checkOpts()); } catch (e) { r = null; }
+    if (r) {
+      state.session.checks++;
+      countCheck(r);
+      if (r.ok) celeCollect(function () { progressCheck(r, {}); });
+      rgChecked(r, {});
+    }
+    RGS.handed[item.id] = true;
+    state.strip = null; state.treeNote = null; RGS.msg = null;   // nothing on the page says how it went
+    rgNext();
+    rgSay(t('rg-day-handed'));
   }
   function rgNext() {
     if (!rgItem()) return;
@@ -10462,6 +10502,7 @@
   function rgPickWords(item, P) {
     var L = P.last, out = [];
     if (!L) return out;
+    if (rgDay()) return [t('rg-day-saved')];   // "Like the real day": how it went is said at the end
     if (L.right && L.first) {
       out.push(t('rg-mc-right', { n: item.credits }));
       P.done.forEach(function (id) { out.push(t('tree-fb-done', { skill: skillName(id) })); });
@@ -10482,6 +10523,7 @@
     if (!item || !v.canPick) return;
     var P = rgPickState(item.id), orig = rgOrder(item)[pos];
     if (P.tried[pos] || orig == null) return;
+    if (rgDay() && Object.keys(P.tried).length) return;   // "Like the real day": one pick
     var res = RG.mc(item, orig, v.tries === 0), out = RG.step(RGS.flow, { type: 'pick', choice: orig });
     if (!res.ok) return;
     RGS.flow = out.state;
@@ -10513,7 +10555,7 @@
     }
     rgChanged();
     rgRender();
-    var go = res.right ? $('rg-next') : document.querySelector('#rg-choices [data-choice="' + pos + '"]');
+    var go = res.right || rgDay() ? $('rg-next') : document.querySelector('#rg-choices [data-choice="' + pos + '"]');
     if (go) go.focus();
     rgSay(rgPickWords(item, P).join(' '));
   }
@@ -10551,10 +10593,10 @@
     if (!box) return;
     var item = rgItem('cr'), v = item ? rgView() : null;
     if (!item) { if (!box.hidden || box.firstChild) { box.hidden = true; clear(box); box.removeAttribute('data-sig'); box.removeAttribute('data-at'); } return; }
-    var M = RGS.msg && RGS.msg.id === item.id && !state.stale && state.result ? RGS.msg : null;
+    var M = RGS.msg && RGS.msg.id === item.id && !state.stale && state.result && !rgDay() ? RGS.msg : null;
     var m = M ? RG.message(M.credit) : null, words = m ? t(m.key, m.params) : '', teach = M && words ? rgTeacherWords(M.credit) : '';
     // (the question by its place in the set, never by its id: nothing on the page names an item)
-    var at = lang + '|' + RGS.n + '|' + v.index, sig = [at, words, teach, v.last ? 1 : 0].join('|');
+    var day = rgDay(), at = lang + '|' + RGS.n + '|' + v.index + '|' + (day ? 'day' : ''), sig = [at, words, teach, v.last ? 1 : 0].join('|');
     box.hidden = false;
     if (box.getAttribute('data-sig') === sig && box.firstChild) { rgAfterSheet(box); return; }
     var fresh = box.getAttribute('data-at') !== at || !$('rg-credit') || !$('rg-nav-work');
@@ -10578,7 +10620,8 @@
     if (fresh || nav.getAttribute('data-last') !== (v.last ? '1' : '0')) {
       clear(nav);
       nav.setAttribute('data-last', v.last ? '1' : '0');
-      nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')));
+      if (day) nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-hand-in', onclick: rgDayHandIn }, t(v.last ? 'rg-day-hand-in-last' : 'rg-day-hand-in')));
+      else nav.appendChild(h('button', { type: 'button', class: 'btn btn--primary rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')));
       nav.appendChild(h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-stop', onclick: rgStop }, t('rg-stop')));
     }
     rgAfterSheet(box);
@@ -10617,7 +10660,7 @@
 
   // ---- the formula sheet: our own layout of NYSED's reference sheet (data/regents-reference.json), a real list under
   // headings; each formula also has its words for a screen reader. level: the heading level of its title.
-  function rgSheetOpenNow() { return RGS.sheetOpen == null ? window.innerWidth >= (rgCfg().sheetClosedBelowPx || 0) : RGS.sheetOpen; }
+  function rgSheetOpenNow() { return RGS.sheetOpen == null ? (rgDay() || window.innerWidth >= (rgCfg().sheetClosedBelowPx || 0)) : RGS.sheetOpen; }   // open from the start on the real day
   function rgSheet(pre, level) {
     var es = lang === 'es', R = RGREF;
     var box = h('section', { class: 'rg-ref', id: pre + '-sheet', 'aria-labelledby': pre + '-sheet-title' }, h('h' + level, { class: 'rg-ref__title', id: pre + '-sheet-title', text: t('rg-sheet-title') }));
@@ -10655,13 +10698,16 @@
   function rgRender() {
     var sec = $('regents'), pick = $('pick-title') ? $('pick-title').parentNode : null;
     if (!sec) return;
-    var on = rgOn();
+    var on = rgOn(), day = rgDay(), bc = $('btn-check');
     sec.hidden = !on;
+    document.documentElement.classList.toggle('is-rg-day', day);   // "Like the real day": bigger text (src/style.css)
+    if (bc) bc.hidden = day && !!rgItem('cr');                      // a shown-work question is handed in from #rg-after
+    ssApplyHide();
     if (pick) pick.hidden = on || ssHasTab();   // ("Today's session" keeps the picker away while it has the tab: ssRender)
     if (!on) { if (sec.firstChild) { clear(sec); sec.removeAttribute('data-sig'); } rgAfterRender(); return; }
     var v = rgView(), item = rgItem(), P = item && item.type === 'mc' ? rgPickState(item.id) : null;
     var open = rgSheetOpenNow();
-    var sig = [lang, RGS.n, v.phase, v.index, v.tries, v.right ? 1 : 0, v.left, open ? 1 : 0, P ? Object.keys(P.tried).join('.') : '', v.phase === 'done' ? JSON.stringify(RGS.flow.items.map(function (x) { return [x.earned, x.tries, x.passed ? 1 : 0]; })) : ''].join('|');
+    var sig = [lang, RGS.n, day ? 'day' : '', v.phase, v.index, v.tries, v.right ? 1 : 0, v.left, open ? 1 : 0, P ? Object.keys(P.tried).join('.') : '', v.phase === 'done' ? JSON.stringify(RGS.flow.items.map(function (x) { return [x.earned, x.tries, x.passed ? 1 : 0]; })) : ''].join('|');
     if (sec.getAttribute('data-sig') === sig) { rgAfterRender(); return; }
     sec.setAttribute('data-sig', sig);
     var body = $('rg-body'), live = $('rg-live');
@@ -10692,6 +10738,7 @@
     body.appendChild(h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', text: t('rg-progress', { n: v.number, count: v.count }) }));
     body.appendChild(h('p', { class: 'rg-part', id: 'rg-part', text: t(item.type === 'mc' ? 'rg-part-mc' : 'rg-part-cr', { n: item.credits }) }));
     var notes = h('div', { class: 'rg-notes' });
+    if (rgDay() && v.number === 1) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-day-tools' }, iconAs('calculator', 'rg-note__icon'), t('rg-day-tools')));
     if (v.calculator) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-calc-item' }, iconAs('calculator', 'rg-note__icon'), t('rg-calc-item')));
     // (two lines that cross: the grid marks points and does not draw the lines, so the note says how to show them)
     var cross = false;
@@ -10704,28 +10751,34 @@
     if (item.type === 'mc') {
       // the question's own words, never the engine's text; the choices in the place the visit's seed gives each
       body.appendChild(h('p', { class: 'rg-question story', id: 'rg-question' }, rgMath(lang === 'es' && item.storyEs ? item.storyEs : item.story || '')));
+      var rs = rgDay() ? raSlot('regents', 'speak-regents') : null;   // "Like the real day": Read aloud for the question and its choices
+      if (rs) body.appendChild(rs);
       body.appendChild(h('p', { class: 'rg-ask', id: 'rg-ask', text: t('rg-mc-ask') }));
       var group = h('div', { class: 'rg-choices', id: 'rg-choices', role: 'group', 'aria-label': t('rg-choices-h'), 'aria-describedby': 'rg-question rg-ask' });
       rgOrder(item).forEach(function (orig, pos) {
         var c = item.choices[orig], tried = !!P.tried[pos], mine = !!(P.last && P.last.right && P.last.pos === pos), off = tried || v.right;
-        var b = h('button', { type: 'button', class: 'rg-choice' + (mine ? ' is-right' : tried ? ' is-tried' : ''), 'data-choice': String(pos), 'aria-disabled': off ? 'true' : null,
+        var dayPick = rgDay() && !!P.last;   // "Like the real day": one pick, and nothing says how it went
+        if (dayPick) { off = true; mine = false; }
+        var b = h('button', { type: 'button', class: 'rg-choice' + (mine ? ' is-right' : dayPick && tried ? ' is-picked' : tried ? ' is-tried' : ''), 'data-choice': String(pos), 'aria-disabled': off ? 'true' : null,
           onclick: function () { rgPick(pos); } },
           h('span', { class: 'rg-choice__n', text: '(' + (pos + 1) + ')' }), h('span', { class: 'rg-choice__text' }, rgMath(lang === 'es' && c.textEs ? c.textEs : c.text)));
-        if (mine) b.appendChild(h('span', { class: 'rg-choice__tag' }, iconAs('check', 'rg-choice__icon'), t('rg-mc-yours')));
+        if (dayPick && tried) b.appendChild(h('span', { class: 'rg-choice__tag' }, iconAs('pin', 'rg-choice__icon'), t('rg-day-picked')));
+        else if (mine) b.appendChild(h('span', { class: 'rg-choice__tag' }, iconAs('check', 'rg-choice__icon'), t('rg-mc-yours')));
         else if (tried) b.appendChild(h('span', { class: 'rg-choice__tag' }, iconAs('look', 'rg-choice__icon'), t('rg-mc-tried')));
         group.appendChild(b);
       });
       body.appendChild(group);
       var words = rgPickWords(item, P);
       if (words.length) {
-        var fb = h('div', { class: 'rg-fb' + (P.last.right ? ' rg-fb--right' : ' rg-fb--look'), id: 'rg-fb', 'data-right': P.last.right ? 'true' : 'false' }, h('span', { class: 'rg-fb__icon' }, icon(P.last.right ? 'check' : 'look')));
+        var dayFb = rgDay();   // "Like the real day": the saved line only, no mark of how it went
+        var fb = h('div', { class: 'rg-fb' + (dayFb ? ' rg-fb--saved' : P.last.right ? ' rg-fb--right' : ' rg-fb--look'), id: 'rg-fb', 'data-right': dayFb ? null : P.last.right ? 'true' : 'false' }, h('span', { class: 'rg-fb__icon' }, icon(dayFb ? 'pin' : P.last.right ? 'check' : 'look')));
         var col = h('div', { class: 'rg-fb__words' });
         words.forEach(function (w) { col.appendChild(h('p', null, rgMath(w))); });
         fb.appendChild(col);
         body.appendChild(fb);
       }
       body.appendChild(h('div', { class: 'rg-nav', id: 'rg-nav' },
-        h('button', { type: 'button', class: 'btn ' + (v.right ? 'btn--primary' : 'btn--ghost') + ' rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')),
+        h('button', { type: 'button', class: 'btn ' + (v.right || (rgDay() && P.last) ? 'btn--primary' : 'btn--ghost') + ' rg-btn', id: 'rg-next', onclick: rgNext }, t(v.last ? 'rg-finish' : 'rg-next')),
         h('button', { type: 'button', class: 'btn btn--quiet rg-btn', id: 'rg-stop', onclick: rgStop }, t('rg-stop'))));
       // the formula sheet is a reference, not the task: it comes after the question, its choices and the buttons, so the
       // question is on screen first (a shown-work question has it under the work: rgAfterRender)
@@ -10736,12 +10789,35 @@
   }
   // the end screen, in this order: the questions that earned credit, the skills to practice (each opens on the tree),
   // the sentences (credits next to the pass line, never a number on a scale), then credits by part behind a switch
+  // the end screen of a set taken "Like the real day": one row per question in its order, a choice by whether it earned
+  // credit (the slip behind it named in a few words), shown work by the sentence of its best check
+  function rgDayReview(body) {
+    var sec = h('section', { class: 'rg-end__part', id: 'rg-day-review', 'aria-labelledby': 'rg-day-review-h' }, h('h3', { id: 'rg-day-review-h', text: t('rg-day-review-h') }));
+    var ul = h('ul', { class: 'rg-end__list' });
+    RGS.set.items.forEach(function (item, i) {
+      var n = i + 1, rec = RGS.flow.items[i] || {}, li = h('li', { 'data-n': String(n) }), words = '';
+      if (item.type === 'mc') {
+        var P = RGS.pick[item.id], L = P && P.last;
+        if (!L) words = t('rg-day-mc-none', { n: n });
+        else if (L.right) words = t('rg-day-mc-right', { n: n, earned: rec.earned || item.credits, of: item.credits });
+        else words = t('rg-day-mc-miss', { n: n }) + (L.mistake && T.en['mt-' + L.mistake] ? ' ' + cap(t('mt-' + L.mistake)) + '.' : '');
+      } else {
+        var best = RGS.best[item.id], m = best ? RG.message(best, { when: 'after' }) : null;
+        words = RGS.handed[item.id] && m ? t('rg-day-cr', { n: n }) + ' ' + t(m.key, m.params) : t('rg-day-cr-none', { n: n });
+      }
+      li.appendChild(h('span', { text: words }));
+      ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+    body.appendChild(sec);
+  }
   function rgRenderEnd(body) {
     var E = RG.ending(RGS.flow), at = {};
     RGS.flow.items.forEach(function (x, i) { at[x.id] = i; });
     // the set is over: its heading with a few stars beside it (the screen's one drawing, for the eye only)
     var rgTitle = h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', text: t(E.stopped ? 'rg-end-title-stopped' : 'rg-end-title') }), rgArt = artNode('stars');
     body.appendChild(rgArt ? h('div', { class: 'look-done' }, rgTitle, rgArt) : rgTitle);
+    if (rgDaySet()) rgDayReview(body);   // "Like the real day": how each question went, said here for the first time
     var earned = h('section', { class: 'rg-end__part', id: 'rg-end-earned', 'aria-labelledby': 'rg-end-earned-h' }, h('h3', { id: 'rg-end-earned-h', text: t('rg-end-earned-h') }));
     if (E.earned.length) {
       var ul = h('ul', { class: 'rg-end__list' });
@@ -10791,16 +10867,16 @@
   // one clause for the hand-off card's Details: the latest set with a question tried
   function regentsTeacherClause() {
     if (!RG) return '';
-    var F = null;
-    RGS.hist.forEach(function (x) { if (rgTried(x)) F = x; });
+    var F = null, at = -1;
+    RGS.hist.forEach(function (x, i) { if (rgTried(x)) { F = x; at = i; } });
     if (!F) return '';
-    var S2 = RG.teacherSummary(F);
+    var S2 = RG.teacherSummary(F), day = !!RGS.daySets[at + 1];   // (RGS.hist[n - 1] is set n's flow)
     var parts = S2.byPart.map(function (p) {
       var name = 'Part ' + (RG_PART[p.part] || p.part) + ': ';
       if (p.tried === 0) { var of = rgSetOf(F, p.part); return name + 'not tried (' + p.items + (p.items === 1 ? ' question, ' : ' questions, ') + of + (of === 1 ? ' credit)' : ' credits)'); }
       return name + p.tried + ' of ' + p.items + ' tried, ' + p.earned + ' of ' + p.of + ' credits';
     }).join('; ');
-    return 'Regents practice, set ' + S2.setNumber + ': ' + S2.tried + ' of ' + S2.items + ' questions tried (' + parts + '); ' + rgCreditWords(F, S2) +
+    return 'Regents practice, set ' + S2.setNumber + (day ? ' (like the real day: no help, how it went shown at the end)' : '') + ': ' + S2.tried + ' of ' + S2.items + ' questions tried (' + parts + '); ' + rgCreditWords(F, S2) +
       (S2.share != null ? ', ' + S2.share + '% next to about ' + S2.passShare + '% to pass (' + (RG_GUIDE[S2.guide] || S2.guide) + ')' : '') +
       '; skills behind the missed credits: ' + (S2.skills.length ? S2.skills.map(function (x) { return skillNameEn(x.id); }).join('; ') : 'none') + '.';
   }
