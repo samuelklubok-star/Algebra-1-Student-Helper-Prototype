@@ -1285,6 +1285,7 @@
     if (!opts.auto && !opts.byModel && r.ok) ckCheck(r);
     if (!opts.auto) ssOutside();   // "Today's session": a session problem checked while it is stopped
     if (!opts.auto && !opts.byModel) ssSlipCount(r);   // "Today's session": two slips in a row offer a change of pace
+    if (!opts.auto && !opts.byModel) aoGuessNote(r);   // answers tried with no work (build step 2)
     var celeDone = !opts.auto && r.ok ? celeCollect(function () { progressCheck(r, opts); }) : [];
     // a solve the tree counts now (a classification or a meaning question counts once its reason or words are in)
     if (!opts.auto && !opts.byModel && r.ok && r.state === 'complete' && !clWaits(r) && !inWaits(r)) celebrateSolve(r, celeDone);
@@ -3092,7 +3093,8 @@
     // while the flagged line is edited, a picture card stays where it is (V3, decision 6): nothing is read again
     if (r && state.stale && pmKeepWhileEditing(body)) { renderEntry(); return; }
     // the same flagged line, a hint more or a hint on its way: only the coach box's tail changes
-    if (r && !state.stale && r.ok && r.state === 'wrong' && state.hint && pmUpdateCoach(body, wrongVerdict(r))) { renderEntry(); return; }
+    // (not while the line about answers tried with no work is up or due: the whole box is drawn, build step 2)
+    if (r && !state.stale && r.ok && r.state === 'wrong' && state.hint && !aoNudgeShows() && !body.querySelector('[data-fk="ao-nudge"]') && pmUpdateCoach(body, wrongVerdict(r))) { renderEntry(); return; }
     clear(body);
     renderEntry();
     if (!r) {
@@ -3111,6 +3113,7 @@
     switch (r.state) {
       case 'wrong': {
         // the warm-up (1d) takes the box over until the student goes back to their problem
+        if (aoNudgeShows()) body.appendChild(h('p', { class: 'ao-nudge', role: 'note', 'data-fk': 'ao-nudge' }, icon('sheet'), h('span', { text: t('ao-nudge') })));
         if (state.warm && state.warm.key === problemKey()) { renderWarm(body); break; }
         if (!state.hint) {
           // the first check (1a): the line is marked on the sheet and nothing is said; a hint waits behind a button
@@ -5280,6 +5283,33 @@
     ssOutside();   // "Today's session": help on a session problem while it is stopped
   }
   // A check of the sheet: a flagged line marks "working on it"; a finished problem counts once, with its help
+  // "Answer only" and answers tried without work (build step 2; src/steps.js ownLines, answerOnly, guessTried; the
+  // numbers are answerOnly in src/steps-config.js). Memory only: the answers tried per problem key (state.aoTried, the
+  // engine's reading of each, never stored or sent) and, per skill, how many problems reached the "one step first" line
+  // (tree.aoNudged, counts for the teacher card).
+  function aoIs(r) {
+    var A = state.attempt;
+    if (!bankTopic() || (A && A.sample) || !NX || typeof NX.answerOnly !== 'function') return false;
+    var p = practice(state.problemId);
+    return !!p && !p.story && NX.answerOnly(r, p.solution);
+  }
+  function aoGuessNote(r) {
+    if (!NX || typeof NX.guessTried !== 'function' || (state.attempt && state.attempt.sample)) return;
+    var key = problemKey(), tried = state.aoTried || (state.aoTried = {}), list = tried[key] || (tried[key] = []), g = NX.guessTried(r);
+    if (!g) { if (r && r.ok && NX.ownLines(r).work > 1) tried[key] = []; return; }   // a step written: the count starts again
+    if (list.indexOf(g) >= 0) return;
+    list.push(g);
+    if (list.length === NX.answerOnlyConfig().guessTries) {
+      var nudged = tree.aoNudged || (tree.aoNudged = {});
+      attemptSkills().slice(0, 1).forEach(function (id) { nudged[id] = (nudged[id] || 0) + 1; });
+    }
+  }
+  // the kind line over the feedback: shown while the answers tried with no work on this problem reach guessTries
+  function aoNudgeShows() {
+    if (!NX || typeof NX.answerOnlyConfig !== 'function' || ssHides('coach')) return false;
+    var list = state.aoTried && state.aoTried[problemKey()];
+    return !!list && list.length >= NX.answerOnlyConfig().guessTries;
+  }
   function progressCheck(r, opts) {
     var A = state.attempt, skills = attemptSkills();
     guessNoteCheck(r, opts);   // a problem a guess can answer: was the first check that picked right? (Part 4 review)
@@ -5292,6 +5322,7 @@
     if (clWaits(r)) return;   // a one-word classification counts once its reason is picked (extension 7)
     if (inWaits(r)) return;   // a meaning question counts once the student's own words are saved (Part 4, item 14)
     if (A.progressed) {   // solved again (checked again, fixed, or after Clear): the same strip (the used skills of these lines)
+      if (A.answerOnly && !aoIs(r)) { A.answerOnly = false; progSend({ type: 'work-shown', key: progressKey() }); }   // "answer only" no longer (build step 2)
       if (A.stripInfo) state.strip = stripRecord(r, A.stripInfo);   // with the skills named for this work (stripRecord)
       // nothing new was given: the streak, XP, quest, skill done and skill opened lines were said once (review 3-14)
       var N0 = state.treeNote;
@@ -5303,6 +5334,7 @@
     var solvedEv = { type: 'solved', key: progressKey(), skills: skills, help: help }, inF = inSolvedFields(r);
     if (inF) solvedEv.interpret = inF;   // a meaning question: first pick right, words saved (Part 4, item 14)
     if (guessIs(r)) solvedEv.guess = { firstTry: guessFirstRight() };   // a problem a guess can answer (Part 4 review)
+    if (aoIs(r)) { solvedEv.answerOnly = true; A.answerOnly = true; }   // only the answer line on a problem with steps: "answer only" on the teacher card (build step 2)
     // credit 'used' (step K): the step skills of this work count too; while naming the skills is offered they wait
     var stepIds = usStepSkills(r, skills), hold = stepIds.length > 0 && usHold(r);
     if (stepIds.length && !hold) solvedEv.used = stepIds;
@@ -6656,10 +6688,10 @@
     'warm-up-prereq': 'a 2-minute warm-up on the foundation skill, then back to this one', 'area-model': 'draw the area model together, then watch one problem',
     'redo-aloud': 'have the student redo one line aloud while you watch', 'retry-warm-up': 'retry the warm-up questions together on paper',
     'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem',
-    'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks' };
+    'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks', 'show-one-step': 'ask for one written step before the answer, then watch one problem' };
   var HO_REASONS = { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' };
   var HO_FLAGS = { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
-    'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)' };
+    'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)', 'answer-guessing': 'answers tried with no work shown' };
   var hoLast = { key: null, at: 0 };   // the last hint rung asked: which problem and when it landed, for the interval only
   function hoConfig() { return (PG && PG.handoffConfig) || {}; }   // the handoff section of src/tree-config.js
   function hoReady() { return !!(progReady() && typeof PG.handoff === 'function'); }
@@ -6690,7 +6722,7 @@
     });
     (tree.mistakes || []).forEach(function (m) { if (m.practiced && m.skill) warm.push({ skill: m.skill, mistake: m.type, cleared: !!m.cleared }); });
     MAP.forEach(function (s) { units[s.id] = s.unit; });
-    var X = { cameUp: cameUp, warmups: warm, rapid: tree.rapid || {}, units: units };
+    var X = { cameUp: cameUp, warmups: warm, rapid: tree.rapid || {}, units: units, guessing: tree.aoNudged || {} };
     // step N: the check-up row (what the quick check-ups found this visit, and the Start here skills)
     if (tree.qcFound || (tree.startHere && tree.startHere.length)) { var F0 = tree.qcFound || { right: [], credited: [] }; X.checkup = { right: F0.right.slice(), credited: F0.credited.slice(), startHere: qcStartHere() }; }
     // "Today's session": the exit question's result as first checked (the closed card's item 2) and its target skill on
@@ -6727,7 +6759,7 @@
   }
   function hoMoveWords(code) { return HO_MOVES[code] || code || HO_MOVES['watch-one-problem']; }
   function hoRowWords(row) {
-    var cfg = hoConfig(), bits = ['alone ' + row.alone + ', with help ' + row.helped];
+    var cfg = hoConfig(), bits = ['alone ' + row.alone + (row.answerOnly ? ' (answer only ' + row.answerOnly + ')' : '') + ', with help ' + row.helped];
     if (row.flagged > 0) bits.push('lines flagged ' + row.flagged);
     if (row.mistakes.length) bits.push('came up: ' + row.mistakes.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + '; fixed alone ' + m.alone + ')'; }).join(', '));
     bits.push(row.deepest ? 'deepest hint ' + row.deepest + ' of ' + cfg.rungs : 'no hints asked');
@@ -6765,11 +6797,15 @@
   }
   function hoRecheckWords(ids, d) { return 'Recheck on paper another day: ' + (ids.length ? ids.map(hoRecheckName(d)).join('; ') : 'none yet') + '.'; }
   // the at most five items of the closed card, in the spec's order; each an <li> with data-item
+  // "Finished alone: 3 (1 with the answer only). With help: 1." (the part in parentheses only when there is one: build step 2)
+  function hoTotalsWords(T) {
+    return 'Finished alone: ' + T.alone + (T.answerOnly ? ' (' + T.answerOnly + ' with the answer only)' : '') + '. With help: ' + T.helped + '.';
+  }
   function hoShortList(d) {
     var S = d.short, cfg = hoConfig(), times = ((cfg.short || {}).repeatMistake || {}).times, ul = h('ul', { class: 'ho-short' });
     var item = function (kind, words, cls, attrs) { var li = h('li', attrs || null); li.className = 'ho-item' + (cls ? ' ' + cls : ''); li.setAttribute('data-item', kind); li.textContent = words; ul.appendChild(li); };
     // 1. problems finished alone and with help
-    item('finished', 'Finished alone: ' + S.totals.alone + '. With help: ' + S.totals.helped + '.', 'ho-totals');
+    item('finished', hoTotalsWords(S.totals), 'ho-totals');
     // 2. the exit question's result, if there was one (PG.handoff's extra.exit; "Today's session" in Part 2 sets it)
     if (S.exit) item('exit', 'Exit question on ' + skillNameEn(S.exit.id) + ': ' + (S.exit.ok ? 'solved on the first check.' : 'not yet on the first check.'));
     // 3. the one skill that most needs the teacher, with its move: the top flagged row, else the check-up's first Start here
@@ -6841,7 +6877,7 @@
     // "Regents practice" (six improvements, Part 3, item 6): one clause, under Details on the short card too
     var rgClause = regentsTeacherClause(), rgEl = rgClause ? h('p', { class: 'ho-regents', id: pre + 'regents', text: rgClause }) : null;
     if (full) {
-      card.appendChild(h('p', { class: 'ho-totals', text: 'Finished alone: ' + d.totals.alone + '. With help: ' + d.totals.helped + '.' }));
+      card.appendChild(h('p', { class: 'ho-totals', text: hoTotalsWords(d.totals) }));
       card.appendChild(rowsEl);
       card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
       if (fmEl) card.appendChild(fmEl);

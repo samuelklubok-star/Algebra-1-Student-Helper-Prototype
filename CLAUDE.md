@@ -537,6 +537,17 @@ this one describes the layout at more length, file by file. If they disagree, th
   script run with Node's own `DecompressionStream` (data before the first module, the two messages, nothing uncaught);
   the comment stripper on hard cases (`//` in strings, URLs, regular expressions, template text) and V8's check
   noticing one changed character in a string, a regular expression and template text of the real files.
+- "Answer only" and answers tried without work (build step 2): `src/steps.js` `ownLines(r)` (the student's own lines of a
+  check: not empty, not a note, not a copy of the problem), `answerOnly(r, solution)` (finished with one own line, on a
+  problem whose worked solution has `answerOnly.minSolutionLines` lines or more) and `guessTried(r)` (a flagged answer
+  alone, "x = 7" or "7", as the engine read it). The numbers are `answerOnly` in `src/steps-config.js` (`guessTries` 2,
+  before the warm-up's third try; `kinds`). A bank solve that is answer only still counts (the owner's choice): the solved
+  event carries `answerOnly`, `src/progress.js` keeps the key on the skill (`r.answerOnly`, memory only, not in the save
+  code), and a later check of the same problem with work sends `work-shown`, which takes it off. `handoff()` gives
+  `totals.answerOnly` and a row's `answerOnly`; the card reads "Finished alone: 3 (1 with the answer only)". Two different
+  answers tried with no work on one problem (`state.aoTried`, memory only) show the `ao-nudge` line over the feedback;
+  `tree.aoNudged` counts those problems per skill for the flag `answer-guessing` (move `show-one-step`; `handoff.answerGuessing`
+  in `src/tree-config.js`). Tested by `test/answer-only.js` (in `npm test`) and `test/e2e.js` (`E2E_ONLY=answer-only`).
 - Messy lines (build step 1): before checking a Solve, Simplify, Factor, Evaluate, system or literal-equation problem
   (`cleanable(P)`), `check()` reads each line through `StepCheck.lineSpan(raw)` / `cleanLine(raw)`: step numbers,
   "Step 2:", bullets and a label before a colon in front; check marks, "!", smileys, "<-- answer", a note in

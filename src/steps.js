@@ -1576,7 +1576,46 @@
     return r && (r.state === 'wrong' || r.state === 'incomplete') ? ex : null;
   }
 
+  // "Answer only" and answers tried without work (build step 2). The student's own lines of a check: not empty, not a
+  // note about the step, not a copy of the problem. Plain data: { work: how many, line: the one line's index or -1 }.
+  function ownLines(r) {
+    var out = { work: 0, line: -1 }, i, L, pn;
+    if (!r || !r.ok || !(r.lines instanceof Array)) return out;
+    pn = r.problem && r.problem.normalized;
+    for (i = 0; i < r.lines.length; i++) {
+      L = r.lines[i];
+      if (!L || L.status === 'empty' || !String(L.raw == null ? '' : L.raw).trim()) continue;
+      if (pn && L.normalized === pn) continue;
+      out.work++; out.line = i;
+    }
+    if (out.work !== 1) out.line = -1;
+    return out;
+  }
+  function aoConfig(config) {
+    var C = config || (getConfig() || {}).answerOnly || {};
+    return { minSolutionLines: typeof C.minSolutionLines === 'number' ? C.minSolutionLines : 2,
+      guessTries: typeof C.guessTries === 'number' ? C.guessTries : 3, kinds: C.kinds instanceof Array ? C.kinds : ['statement', 'literal', 'expr'] };
+  }
+  // a finished problem whose only work is the answer line, on a problem whose worked solution has minSolutionLines lines
+  // or more (solution: the bank problem's own lines; a problem with none is never "answer only")
+  function answerOnly(r, solution, opts) {
+    var C = aoConfig(opts && opts.config);
+    if (!r || !r.ok || r.state !== 'complete' || !r.problem || C.kinds.indexOf(r.problem.kind) < 0) return false;
+    if (!(solution instanceof Array) || solution.length < C.minSolutionLines) return false;
+    return ownLines(r).work === 1;
+  }
+  // a check whose only line is a flagged answer ("x = 7", "12"): the answer tried, as the engine read it, else null
+  function guessTried(r, opts) {
+    var C = aoConfig(opts && opts.config), o = ownLines(r), L;
+    if (!r || !r.ok || r.state !== 'wrong' || !r.problem || C.kinds.indexOf(r.problem.kind) < 0) return null;
+    if (o.work !== 1 || r.firstWrong !== o.line) return null;
+    L = r.lines[o.line];
+    var n = String(L.normalized == null ? '' : L.normalized).replace(/\s+/g, '');
+    return /^(?:[a-z]=)?-?[0-9.\/]+$/.test(n) ? n : null;
+  }
+
   return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
-    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep };
+    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep,
+    ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, answerOnlyConfig: aoConfig };
 }));

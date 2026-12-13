@@ -379,6 +379,7 @@
       rungs: 5,                                   // the hint ladder's rungs: "deepest hint r of 5"
       sameMistake: { times: 3 },                  // 'same-mistake': one mistake id came up this many times on one node
       rapidHints: { seconds: 5, times: 3 },       // 'rapid-hints': a hint rung asked less than `seconds` after the one before it landed, `times` times
+      answerGuessing: { times: 1 },               // 'answer-guessing': this many problems of the node reached the "one step first" line (build step 2)
       prerequisiteGap: { unit: 'foundations' },   // 'prerequisite-gap': a mistake whose home skill is in this unit, on a node of another unit
       // "Recheck on paper another day": the skills done today by these sources only (never 'code', a skill restored from a
       // save code, whatever day the code carries; never 'tutor', a skill the tutor marked done)
@@ -396,7 +397,7 @@
       },
       // the one suggested teacher move: the first rule that matches, in this order ('same-mistake' looks up the mistake's
       // own id first, then its own row); the codes' English words are in src/app.js (HO_MOVES)
-      order: ['stuck', 'same-mistake', 'rapid-hints', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
+      order: ['stuck', 'same-mistake', 'rapid-hints', 'answer-guessing', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
       moves: {
         stuck: 'prerequisite-first',
         'inverse-inside-side': 'balance-objects',
@@ -407,6 +408,7 @@
         'distribute-negative': 'area-model',
         'same-mistake': 'redo-aloud',
         'rapid-hints': 'sit-one-line',
+        'answer-guessing': 'show-one-step',
         'prerequisite-gap': 'warm-up-prereq',
         'warm-up-not-cleared': 'retry-warm-up',
         default: 'watch-one-problem',
