@@ -8587,6 +8587,27 @@
     try { pk = EXM.pick([skill], P && P.ok ? P : null, { exclude: exclude, leak: ref && ref.story ? { model: ref.target } : undefined, level: 'typical', lang: lang, seen: exSeenList() }); } catch (e2) { pk = null; }
     return pk && pk.items && pk.items.length ? pk : null;
   }
+  // the Learn step's lines of a skill (ideas step 8: data/learn.json as window.StepCheckLearn) in the page's language, each
+  // a list of pieces ({ text, math }); none at all when one of them, or all of them read together, could give away a
+  // problem of `keys` (the session's problems), by the same leak guard as every hint (test/learn.js already holds every
+  // line to every bank and pool problem of its own skill)
+  function ssIdeaFor(skill, keys) {
+    var lines = SS.learnLines(window.StepCheckLearn || null, skill, lang), i, j, pr, P, lk;
+    if (!lines.length) return lines;
+    var texts = lines.map(function (pcs) { return pcs.map(function (pc) { return pc.text; }).join(''); });
+    texts.push(texts.join(' '));
+    for (i = 0; i < (keys || []).length; i++) {
+      pr = practice(keys[i]); P = null;
+      if (!pr) continue;
+      try { P = S.analyzeProblem(pr.target || pr.text); } catch (e) { P = null; }
+      if (!P || !P.ok) continue;
+      for (j = 0; j < texts.length; j++) {
+        try { lk = S.leakCheck(texts[j], P, pr.story ? { model: pr.target } : undefined); } catch (e2) { lk = true; }   // not sure: not shown
+        if (lk) return [];
+      }
+    }
+    return lines;
+  }
   // what the plan is made from (ids, levels and true / false only). full: with the engine's word on "line 1 done", the
   // review due now and a worked example that fits; without it, the cheap look that only says whether a session can be offered
   function ssGather(target, full) {
@@ -8598,7 +8619,7 @@
     return SS.gather({ target: target, cat: tree.cat, problems: D.problems.filter(function (p) { return !reviewShown(p.id) && !asked[p.id]; }), statusOf: nodeStatus,
       solved: ssSolvedKeys(), seen: ssSeenKeys(), guessable: DG && DG.guessable ? function (text) { return DG.guessable(text); } : null, check: full ? S.check : null,
       hasAttempts: full ? SS.hasAttempts(tree.prog.skills[target]) : true, reviewDue: full ? qs.length : 0, example: full ? !!ssExampleFor(target, null, []) : true,
-      seed: SSN.seed + '|' + SSN.past.length });
+      learnLines: ssIdeaFor(target, []).length, seed: SSN.seed + '|' + SSN.past.length });
   }
   // the ONE primary start button of each tab: { way: 'session' | null, target, full } (the check-up is never the way in)
   function ssWay() {
@@ -8753,7 +8774,8 @@
       var plan = SSN.st.plan, keys = plan.practice.concat(plan.mixed).map(function (x) { return x.key; }).concat(plan.exit ? [plan.exit.key] : []);
       SSN.learn = ssExampleFor(e.skill, practice(plan.exit ? plan.exit.key : keys[0]), keys);
       A.all = true;
-      if (SSN.learn) A.focus = 'ss-step-title'; else A.none = true;
+      // the skill's lines on its idea (ideas step 8) above the example: either one is a Learn step
+      if (SSN.learn || ssIdeaFor(e.skill, keys).length) A.focus = 'ss-step-title'; else A.none = true;
     } else if (e.type === 'problem') ssShowProblem(e, A);
     else if (e.type === 'ask-confidence') { SSN.note = { key: e.key, ask: true }; A.focus = 'ss-sure-ask'; }
     // she picked: the line that asked her to pick first has done its job (the other notes still hold after a pick)
@@ -9100,22 +9122,36 @@
     if (v.phase === 'done') ssDrawClosing(stage);
     else ssDrawLearn(stage);
   }
-  // Learn: the worked example in the page's own example card (its story, each step with its move and its why, and the
-  // skill's picture where the page has one). A one-word skill shows its balanced set, as "See an example" does.
+  // Learn: the skill's 2 or 3 lines on its idea (ideas step 8), then the worked example in the page's own example card
+  // (its story, each step with its move and its why, and the skill's picture where the page has one). A one-word skill
+  // shows its balanced set, as "See an example" does. The lines are drawn in the page's language each time, so a language
+  // switch shows them in the other one; their math words can be tapped, and "Read aloud" reads them with the example.
   function ssDrawLearn(stage) {
-    var L = SSN.learn, plan = SSN.st.plan;
-    if (!L) return;
-    add(stage, raSlot('session', 'speak-example'));   // "Read the example aloud"
-    // the example's picture is checked against every problem of the session (feel review 2.4), not only the sheet's
-    var against = plan.practice.concat(plan.mixed).concat(plan.exit ? [plan.exit] : []).map(function (x) {
-      var pr = practice(x.key), Pk = null;
-      try { Pk = pr ? S.analyzeProblem(pr.target || pr.text) : null; } catch (e) { Pk = null; }
-      return Pk && Pk.ok ? Pk : null;
-    }).filter(function (x) { return !!x; });
-    (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { exSeenNote(ex); stage.appendChild(exampleCard(ex, { skill: L.skill, against: against })); });
+    var L = SSN.learn, plan = SSN.st.plan, keys = Object.keys(ssPlanKeys()), idea = ssIdeaFor(plan.target, keys);
+    // (nothing to show, as after a language switch whose lines are held back: only the way on)
+    if (L || idea.length) add(stage, raSlot('session', L && idea.length ? 'speak-learn' : idea.length ? 'speak-idea' : 'speak-example'));   // "Read the idea and the example aloud"
+    if (idea.length) {
+      var sk = tree.cat && tree.cat.byId ? tree.cat.byId[plan.target] : null, data = !!(sk && glReady() && GL.dataSkill(sk));
+      var ul = h('ul', { class: 'ss-idea', id: 'ss-idea', 'data-skill': plan.target });
+      idea.forEach(function (pieces, i) {
+        var li = h('li', { class: 'ss-idea__line', 'data-line': String(i + 1) });
+        pieces.forEach(function (pc) { li.appendChild(pc.math ? h('span', { class: 'ss-idea__math' }, mathNodes(pc.text)) : document.createTextNode(pc.text)); });
+        ul.appendChild(glMark(li, data));   // math words you can tap
+      });
+      stage.appendChild(ul);
+    }
+    if (L) {
+      // the example's picture is checked against every problem of the session (feel review 2.4), not only the sheet's
+      var against = plan.practice.concat(plan.mixed).concat(plan.exit ? [plan.exit] : []).map(function (x) {
+        var pr = practice(x.key), Pk = null;
+        try { Pk = pr ? S.analyzeProblem(pr.target || pr.text) : null; } catch (e) { Pk = null; }
+        return Pk && Pk.ok ? Pk : null;
+      }).filter(function (x) { return !!x; });
+      (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { exSeenNote(ex); stage.appendChild(exampleCard(ex, { skill: L.skill, against: against })); });
+    }
     stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next')));
   }
-  RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.exm-card'))) : ''; };
+  RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.ss-idea, .exm-card'))) : ''; };
   // The closing screen: what was practiced, lit on "What you just practiced" (the same mini-map as after a solve), ONE
   // sentence about the last question (with the word "today"), the extra line only for "not very sure, and solved it",
   // never a count of right answers; then the usual ways on.

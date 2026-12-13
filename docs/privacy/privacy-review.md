@@ -566,6 +566,17 @@ browser (no storage, no cookie), nothing is sent, the class totals have no new f
 no leave prompt (`beforeunload`). The code is on the student's screen, as it already was on the tree tab and on the
 closing screen of "Today's session"; it says nothing about who the student is. No AI is called.
 
+## The Learn lines of "Today's session" (ideas step 8, December 2026)
+
+The Learn step of "Today's session" now shows two or three short lines on the idea of the skill above its worked
+example ("Like terms have the same letter with the same power."), in English or Spanish. The lines are fixed text written
+for each skill in `data/learn.json` and carried inside the page, like the worked examples; nothing is fetched to show
+them. The page only picks the lines of the session's skill in the page's language, and leaves them out when one of them
+could give away a problem of the session (the leak guard, worked out in the page's memory). The student types nothing
+there and nothing about her is used to choose them. "Read aloud" reads them with the device's own voice, as it reads the
+example, and the math words in them open the same glossary card as elsewhere. Nothing is stored in the browser (no
+storage, no cookie), nothing is sent, the class totals and the teacher's card have no new field, and no AI is called.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

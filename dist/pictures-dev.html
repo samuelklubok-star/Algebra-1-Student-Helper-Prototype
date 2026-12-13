@@ -1609,6 +1609,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-line__step.is-now .ss-line__mark { color: var(--pen); }
 .ss-line__step.is-done .ss-line__mark { color: var(--ok); }
 .ss-stage .exm-card { background: var(--desk); }
+/* ideas step 8: the Learn step's 2 or 3 lines on the idea of the skill, above its worked example (a piece of math is not
+   broken across lines) */
+.ss-idea { margin: 0; padding-left: 1.25rem; font-size: 1.05rem; line-height: 1.5; min-width: 0; }
+.ss-idea__line + .ss-idea__line { margin-top: var(--space-1); }
+.ss-idea__math { white-space: nowrap; }
 .ss-stage .rv { border: 0; box-shadow: none; padding: 0; background: transparent; }
 .ss-practiced { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-3) var(--space-4); background: var(--desk); }
 .ss-practiced__title { flex-basis: 100%; }
@@ -16821,6 +16826,9 @@ html { scrollbar-gutter: stable; }
     'speak-solution': 'Read the solution aloud',
     'speak-coach': 'Read the coach’s message aloud',
     'speak-example': 'Read the example aloud',
+    // ideas step 8: the Learn step of "Today's session", its lines on the idea (with the worked example, or alone)
+    'speak-learn': 'Read the idea and the example aloud',
+    'speak-idea': 'Read the idea aloud',
     'speak-card': 'Read the card aloud',
     'speak-question': 'Read the question aloud',
     'speak-find': 'Read the work aloud',
@@ -16893,7 +16901,7 @@ html { scrollbar-gutter: stable; }
     'ss-line-done': 'done',
     'ss-line-now': 'you are here',
     'ss-line-todo': 'coming up',
-    'ss-learn-title': 'First, look at one example',
+    'ss-learn-title': 'First, learn the idea',
     'ss-learn-go': 'I read it. Start practicing',
     'ss-learn-on': 'I read it. Go on',
     'ss-count': 'Problem {n} of {m}',
@@ -18452,6 +18460,8 @@ html { scrollbar-gutter: stable; }
     'speak-solution': 'Leer la solución en voz alta',
     'speak-coach': 'Leer el mensaje del tutor en voz alta',
     'speak-example': 'Leer el ejemplo en voz alta',
+    'speak-learn': 'Leer la idea y el ejemplo en voz alta',
+    'speak-idea': 'Leer la idea en voz alta',
     'speak-card': 'Leer la tarjeta en voz alta',
     'speak-question': 'Leer la pregunta en voz alta',
     'speak-find': 'Leer el trabajo en voz alta',
@@ -18517,7 +18527,7 @@ html { scrollbar-gutter: stable; }
     'ss-line-done': 'hecho',
     'ss-line-now': 'estás aquí',
     'ss-line-todo': 'sigue después',
-    'ss-learn-title': 'Primero, mira un ejemplo',
+    'ss-learn-title': 'Primero, aprende la idea',
     'ss-learn-go': 'Ya lo leí. Empezar a practicar',
     'ss-learn-on': 'Ya lo leí. Seguir adelante',
     'ss-count': 'Problema {n} de {m}',

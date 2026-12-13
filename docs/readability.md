@@ -15,8 +15,10 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 | glossary | Spanish | 92 | 1160 | 1.4 | 0 |
 | hints | English | 162 | 2812 | 2.2 | 0 |
 | hints | Spanish | 162 | 2718 | 2.0 | 0 |
-| page words | English | 1934 | 13781 | 1.2 | 0 |
-| page words | Spanish | 1933 | 13678 | 1.6 | 0 |
+| learn lines | English | 44 | 1250 | 2.0 | 0 |
+| learn lines | Spanish | 44 | 1262 | 2.1 | 0 |
+| page words | English | 1936 | 13791 | 1.2 | 0 |
+| page words | Spanish | 1935 | 13693 | 1.6 | 0 |
 | stories (Regents practice) | English | 422 | 6108 | 1.5 | 0 |
 | stories (Regents practice) | Spanish | 422 | 6069 | 1.6 | 0 |
 | stories (check-up) | English | 120 | 2994 | 1.4 | 0 |
@@ -69,6 +71,18 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 - 5.2 (`square-binomial question`): ¿Qué significa (a + b)² si lo escribes como una multiplicación?
 - 4.8 (`extra-solution nudge`): Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.
 - 4.8 (`special-case-mixup nudge`): Mira la línea donde desaparecieron las letras. Algo falso como 4 = 8 significa que no tiene solución; algo verdadero como 4 = 4 significa infinitas soluciones.
+
+**learn lines, English**
+
+- 4.4 (`found-distribute`): The number outside the parentheses multiplies every term inside. Multiply it by the first term, then by the second. This works because you have that many copies of the whole group.
+- 4.2 (`found-distribute-negative`): A negative outside the parentheses multiplies every term inside. Each sign inside flips: plus becomes minus, minus becomes plus. A minus sign alone in front works like times negative one.
+- 4.1 (`expr-poly-product`): Each term of the binomial multiplies all three terms of the trinomial. That makes six products before you combine. Line up like terms, then add them carefully.
+
+**learn lines, Spanish**
+
+- 3.8 (`found-percent-change`): Un aumento en porcentaje suma una parte de la cantidad. Para aumentar, multiplica por uno más el porcentaje en decimal. Para una disminución, multiplica por uno menos el porcentaje.
+- 3.4 (`found-fraction-add-sub`): Solo puedes sumar fracciones cuando los denominadores son iguales. Primero escribe cada fracción con un denominador común. Luego suma o resta los numeradores y deja el denominador.
+- 3.4 (`found-fraction-mult-div`): Para multiplicar fracciones, multiplica los numeradores y los denominadores. Dividir entre una fracción es igual que multiplicar por su inversa. Simplifica el resultado si arriba y abajo comparten un factor.
 
 **page words, English**
 

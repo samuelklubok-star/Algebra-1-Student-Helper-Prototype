@@ -1609,6 +1609,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-line__step.is-now .ss-line__mark { color: var(--pen); }
 .ss-line__step.is-done .ss-line__mark { color: var(--ok); }
 .ss-stage .exm-card { background: var(--desk); }
+/* ideas step 8: the Learn step's 2 or 3 lines on the idea of the skill, above its worked example (a piece of math is not
+   broken across lines) */
+.ss-idea { margin: 0; padding-left: 1.25rem; font-size: 1.05rem; line-height: 1.5; min-width: 0; }
+.ss-idea__line + .ss-idea__line { margin-top: var(--space-1); }
+.ss-idea__math { white-space: nowrap; }
 .ss-stage .rv { border: 0; box-shadow: none; padding: 0; background: transparent; }
 .ss-practiced { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-3) var(--space-4); background: var(--desk); }
 .ss-practiced__title { flex-basis: 100%; }

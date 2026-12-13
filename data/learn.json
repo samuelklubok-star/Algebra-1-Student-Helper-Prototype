@@ -1,0 +1,540 @@
+{
+  "version": 1,
+  "about": [
+    "The Learn step of \"Today's session\" (ideas step 8): for every skill of data/skills.json, 2 or 3 short lines that explain the idea of the skill before its worked example, in English (en) and Spanish (es). Shown only in that step, above the worked example (src/session.js learnLines, src/app.js ssDrawLearn).",
+    "Each line: at most 12 words (a piece of math counts as one word), about a grade 6 reading level, one short sentence, never wrong, incorrect, failed, test or score (nor the Spanish words). The same number of lines in both languages.",
+    "Math goes between backticks, like `3x + 5`, written so the engine reads it; no digit or math sign outside them. Line n in Spanish holds the same pieces of math as line n in English.",
+    "A line never gives the answer of any bank or pool problem of its skill: test/learn.js runs StepCheck.leakCheck on every line against every one of them. A rational / irrational line names both words or neither.",
+    "After an edit: node scripts/learn-review.js (docs/learn-review.md) and node scripts/readability.js --md (docs/readability.md); npm test fails while either is out of date."
+  ],
+  "skills": {
+    "found-integer-add-sub": {
+      "en": [
+        "Adding a positive number moves right on the number line.",
+        "Adding a negative number moves left.",
+        "Subtracting a number is the same as adding its opposite."
+      ],
+      "es": [
+        "Sumar un positivo mueve a la derecha en la recta numérica.",
+        "Sumar un número negativo mueve a la izquierda.",
+        "Restar un número es lo mismo que sumar su opuesto."
+      ]
+    },
+    "found-integer-mult-div": {
+      "en": [
+        "First multiply or divide the numbers without their signs.",
+        "Two signs that match give a positive answer.",
+        "Two different signs give a negative answer."
+      ],
+      "es": [
+        "Primero multiplica o divide los números sin sus signos.",
+        "Dos signos iguales dan una respuesta positiva.",
+        "Dos signos distintos dan una respuesta negativa."
+      ]
+    },
+    "found-plot-points": {
+      "en": [
+        "Negative numbers sit left of zero on a number line.",
+        "A point on a grid has two numbers in order.",
+        "Move across by the first, then up or down by the second."
+      ],
+      "es": [
+        "Los negativos van a la izquierda del cero en la recta numérica.",
+        "Un punto en la cuadrícula tiene dos números en orden.",
+        "Avanza de lado con el primero; sube o baja con el segundo."
+      ]
+    },
+    "found-inequality-graph": {
+      "en": [
+        "The open side of the symbol faces the bigger number.",
+        "An open dot leaves the number out; a closed dot keeps it.",
+        "The arrow shows all the other numbers that work."
+      ],
+      "es": [
+        "El lado abierto del símbolo mira hacia el número mayor.",
+        "Un punto abierto deja fuera el número; uno cerrado lo incluye.",
+        "La flecha muestra todos los otros números que funcionan."
+      ]
+    },
+    "found-gcf": {
+      "en": [
+        "A factor divides a number with nothing left over.",
+        "The greatest common factor is the biggest factor two numbers share.",
+        "Divide the top and bottom by it to simplify a fraction."
+      ],
+      "es": [
+        "Un factor divide a un número sin que sobre nada.",
+        "El máximo común divisor es el mayor factor que comparten dos números.",
+        "Divide arriba y abajo entre él para simplificar una fracción."
+      ]
+    },
+    "found-fraction-add-sub": {
+      "en": [
+        "You can add fractions only when their denominators match.",
+        "Rename each fraction so they share a common denominator.",
+        "Then add or subtract the numerators and keep the denominator."
+      ],
+      "es": [
+        "Solo puedes sumar fracciones cuando los denominadores son iguales.",
+        "Primero escribe cada fracción con un denominador común.",
+        "Luego suma o resta los numeradores y deja el denominador."
+      ]
+    },
+    "found-fraction-mult-div": {
+      "en": [
+        "To multiply fractions, multiply the numerators and multiply the denominators.",
+        "Dividing by a fraction is the same as multiplying by its flip.",
+        "Simplify the result if the top and bottom share a factor."
+      ],
+      "es": [
+        "Para multiplicar fracciones, multiplica los numeradores y los denominadores.",
+        "Dividir entre una fracción es igual que multiplicar por su inversa.",
+        "Simplifica el resultado si arriba y abajo comparten un factor."
+      ]
+    },
+    "found-powers": {
+      "en": [
+        "A power is a short way to write repeated multiplying.",
+        "The exponent says how many times to use the base.",
+        "`(−3)²` and `−3²` are not the same."
+      ],
+      "es": [
+        "Una potencia es una forma corta de escribir una multiplicación repetida.",
+        "El exponente dice cuántas veces se usa la base.",
+        "`(−3)²` y `−3²` no son iguales."
+      ]
+    },
+    "found-perfect-square-roots": {
+      "en": [
+        "A square root undoes squaring a number.",
+        "Ask which number times itself makes the number inside.",
+        "A perfect square has a whole number as its square root."
+      ],
+      "es": [
+        "La raíz cuadrada deshace elevar un número al cuadrado.",
+        "Pregunta qué número por sí mismo da el número de adentro.",
+        "Un cuadrado perfecto tiene un número entero como raíz cuadrada."
+      ]
+    },
+    "found-classify-rational": {
+      "en": [
+        "Rational numbers are fractions of integers, but irrational numbers are not.",
+        "Decimals that end or repeat are rational, and the rest are irrational.",
+        "Square roots of perfect squares are rational, others are irrational."
+      ],
+      "es": [
+        "Los racionales son fracciones de enteros, pero los irracionales no.",
+        "Decimales que terminan o se repiten son racionales, y los demás irracionales.",
+        "Las raíces de cuadrados perfectos son racionales, y las demás irracionales."
+      ]
+    },
+    "found-order-of-operations": {
+      "en": [
+        "Work inside parentheses first, then do powers.",
+        "Next multiply and divide from left to right.",
+        "Last, add and subtract from left to right."
+      ],
+      "es": [
+        "Primero resuelve lo que está dentro de los paréntesis, luego las potencias.",
+        "Después multiplica y divide de izquierda a derecha.",
+        "Al final, suma y resta de izquierda a derecha."
+      ]
+    },
+    "found-evaluate-expression": {
+      "en": [
+        "To evaluate, put the number in place of the letter.",
+        "Write the number in parentheses, most of all when it is negative.",
+        "Then use the order of operations to find the value."
+      ],
+      "es": [
+        "Para evaluar, pon el número en lugar de la letra.",
+        "Escribe el número entre paréntesis, sobre todo si es negativo.",
+        "Luego usa el orden de las operaciones para hallar el valor."
+      ]
+    },
+    "found-write-expression": {
+      "en": [
+        "Give the unknown number a letter, like `n`.",
+        "Turn each phrase into an operation, like twice into times two.",
+        "In less than, the amount taken away is written last."
+      ],
+      "es": [
+        "Dale una letra al número desconocido, como `n`.",
+        "Convierte cada frase en una operación, como el doble en por dos.",
+        "En menos que, la cantidad que se quita va al final."
+      ]
+    },
+    "found-term-meaning": {
+      "en": [
+        "A term like `3a` means three copies of `a`.",
+        "So `3a` is `a + a + a`, not `3 + a`.",
+        "The number in front, the coefficient, counts the copies."
+      ],
+      "es": [
+        "Un término como `3a` significa tres copias de `a`.",
+        "Así que `3a` es `a + a + a`, no `3 + a`.",
+        "El número de adelante, el coeficiente, cuenta las copias."
+      ]
+    },
+    "found-combine-like-terms": {
+      "en": [
+        "Like terms have the same letter with the same power.",
+        "Add their numbers in front and keep the letter part.",
+        "Each term keeps its sign when you move it around."
+      ],
+      "es": [
+        "Los términos semejantes tienen la misma letra con la misma potencia.",
+        "Suma los números de adelante y deja igual la parte de letras.",
+        "Cada término lleva su signo cuando lo cambias de lugar."
+      ]
+    },
+    "found-distribute": {
+      "en": [
+        "The number outside the parentheses multiplies every term inside.",
+        "Multiply it by the first term, then by the second.",
+        "This works because you have that many copies of the whole group."
+      ],
+      "es": [
+        "El número de afuera multiplica a cada término de adentro.",
+        "Multiplícalo por el primer término y luego por el segundo.",
+        "Funciona porque tienes esa cantidad de copias del grupo entero."
+      ]
+    },
+    "found-distribute-negative": {
+      "en": [
+        "A negative outside the parentheses multiplies every term inside.",
+        "Each sign inside flips: plus becomes minus, minus becomes plus.",
+        "A minus sign alone in front works like times negative one."
+      ],
+      "es": [
+        "Un negativo afuera de los paréntesis multiplica cada término de adentro.",
+        "Cada signo de adentro cambia: más pasa a menos, menos a más.",
+        "Un signo menos solo, adelante, funciona como por menos uno."
+      ]
+    },
+    "found-one-step-equation": {
+      "en": [
+        "An equation is like a balance: both sides are equal.",
+        "Undo what is done to `x` with the opposite operation.",
+        "Do the same thing to both sides to keep it balanced."
+      ],
+      "es": [
+        "Una ecuación es como una balanza: los dos lados son iguales.",
+        "Deshaz lo que le hacen a `x` con la operación opuesta.",
+        "Haz lo mismo en los dos lados para mantener el equilibrio."
+      ]
+    },
+    "found-unit-rate": {
+      "en": [
+        "A unit rate tells the amount for just one unit.",
+        "Divide the total by the number of units.",
+        "For price per pound, divide the cost by the pounds."
+      ],
+      "es": [
+        "Una tasa unitaria dice la cantidad para una sola unidad.",
+        "Divide el total entre el número de unidades.",
+        "Para el precio por libra, divide el costo entre las libras."
+      ]
+    },
+    "found-percent-of": {
+      "en": [
+        "Percent means out of one hundred.",
+        "Write the percent as a decimal: divide it by one hundred.",
+        "Then multiply the decimal by the whole to find the part."
+      ],
+      "es": [
+        "Por ciento quiere decir de cada cien.",
+        "Escribe el porcentaje como decimal: divídelo entre cien.",
+        "Luego multiplica el decimal por el total para hallar la parte."
+      ]
+    },
+    "found-percent-change": {
+      "en": [
+        "A percent increase adds a part of the amount on top.",
+        "Multiply by one plus the percent as a decimal to grow it.",
+        "For a decrease, multiply by one minus the percent instead."
+      ],
+      "es": [
+        "Un aumento en porcentaje suma una parte de la cantidad.",
+        "Para aumentar, multiplica por uno más el porcentaje en decimal.",
+        "Para una disminución, multiplica por uno menos el porcentaje."
+      ]
+    },
+    "num-unit-conversion": {
+      "en": [
+        "A conversion factor is a fraction that equals one.",
+        "Its top and bottom are the same amount in different units.",
+        "Multiplying by one changes the units but not the amount."
+      ],
+      "es": [
+        "Un factor de conversión es una fracción que vale uno.",
+        "Su numerador y su denominador son la misma cantidad en unidades distintas.",
+        "Multiplicar por uno cambia las unidades, pero no la cantidad."
+      ]
+    },
+    "num-accuracy": {
+      "en": [
+        "Round your answer to a place that fits the situation.",
+        "Money usually goes to the nearest cent.",
+        "Look at the next digit: five or more rounds up."
+      ],
+      "es": [
+        "Redondea tu respuesta a un lugar que tenga sentido.",
+        "El dinero casi siempre va al centavo más cercano.",
+        "Mira el dígito que sigue: cinco o más redondea hacia arriba."
+      ]
+    },
+    "num-simplify-sqrt": {
+      "en": [
+        "Look for a perfect square factor inside the root.",
+        "Split the root into two roots, one for each factor.",
+        "The perfect square's root comes out front as a whole number."
+      ],
+      "es": [
+        "Busca un factor que sea cuadrado perfecto dentro de la raíz.",
+        "Separa la raíz en dos raíces, una para cada factor.",
+        "La raíz del cuadrado perfecto sale adelante como número entero."
+      ]
+    },
+    "num-add-sub-radicals": {
+      "en": [
+        "Roots with the same number inside are like terms.",
+        "Add or subtract the numbers in front, and keep the root.",
+        "Simplify each root first to see if they match."
+      ],
+      "es": [
+        "Las raíces con el mismo número adentro son términos semejantes.",
+        "Suma o resta los números de adelante y deja igual la raíz.",
+        "Simplifica cada raíz primero para ver si coinciden."
+      ]
+    },
+    "num-mult-div-radicals": {
+      "en": [
+        "To multiply or divide roots, work with the numbers inside.",
+        "Numbers in front of the roots go together on their own.",
+        "Then simplify the root that you get."
+      ],
+      "es": [
+        "Para multiplicar o dividir raíces, opera con los números de adentro.",
+        "Los números de adelante de las raíces se operan aparte.",
+        "Luego simplifica la raíz que te queda."
+      ]
+    },
+    "num-rationalize": {
+      "en": [
+        "Rationalizing means clearing the root out of the denominator.",
+        "Multiply the top and bottom by that same root.",
+        "This is multiplying by one, so the value stays the same."
+      ],
+      "es": [
+        "Racionalizar es sacar la raíz del denominador.",
+        "Multiplica arriba y abajo por esa misma raíz.",
+        "Es multiplicar por uno, así que el valor no cambia."
+      ]
+    },
+    "num-classify-sum-product": {
+      "en": [
+        "Rational plus rational is rational, but rational plus irrational is irrational.",
+        "Rational times rational is rational, and rational times irrational is irrational.",
+        "But zero times an irrational number is zero, which is rational."
+      ],
+      "es": [
+        "Racional más racional es racional, pero racional más irracional es irracional.",
+        "Racional por racional es racional, y racional por irracional es irracional.",
+        "Pero cero por un número irracional es cero, que es racional."
+      ]
+    },
+    "expr-poly-standard-form": {
+      "en": [
+        "Standard form lists terms from the highest power to the lowest.",
+        "The degree is the highest power of the variable.",
+        "The leading coefficient is the number in front of that term."
+      ],
+      "es": [
+        "La forma estándar va de la potencia mayor a la menor.",
+        "El grado es la potencia más alta de la variable.",
+        "El coeficiente principal es el número delante de ese término."
+      ]
+    },
+    "expr-interpret-context": {
+      "en": [
+        "Each number in an expression stands for something in the story.",
+        "A number times the variable is a rate, like per hour.",
+        "A number added alone is a one-time amount, like a fee."
+      ],
+      "es": [
+        "Cada número de la expresión representa algo de la historia.",
+        "Un número por la variable es una tasa, como por hora.",
+        "Un número sumado solo es una cantidad única, como una cuota."
+      ]
+    },
+    "expr-add-sub-poly": {
+      "en": [
+        "To add polynomials, combine the like terms.",
+        "To subtract, change the sign of every term in the second one.",
+        "Then combine like terms, just like adding."
+      ],
+      "es": [
+        "Para sumar polinomios, combina los términos semejantes.",
+        "Para restar, cambia el signo de cada término del segundo.",
+        "Luego combina los términos semejantes, igual que al sumar."
+      ]
+    },
+    "expr-mult-monomials": {
+      "en": [
+        "Multiply the numbers in front first.",
+        "Then add the exponents of the same letter.",
+        "This works because `x² · x³` means `x · x · x · x · x`."
+      ],
+      "es": [
+        "Primero multiplica los números de adelante.",
+        "Luego suma los exponentes de la misma letra.",
+        "Funciona porque `x² · x³` es `x · x · x · x · x`."
+      ]
+    },
+    "expr-power-monomial": {
+      "en": [
+        "A power outside parentheses applies to every factor inside.",
+        "Raise the number to the power, and multiply the exponents.",
+        "A negative number to an even power turns positive."
+      ],
+      "es": [
+        "Una potencia afuera del paréntesis se aplica a cada factor de adentro.",
+        "Eleva el número a la potencia y multiplica los exponentes.",
+        "Un número negativo a una potencia par se vuelve positivo."
+      ]
+    },
+    "expr-divide-monomials": {
+      "en": [
+        "Divide the numbers in front first.",
+        "Then subtract the exponents of the same letter.",
+        "Any nonzero number to the zero power equals one."
+      ],
+      "es": [
+        "Primero divide los números de adelante.",
+        "Luego resta los exponentes de la misma letra.",
+        "Cualquier número distinto de cero elevado a cero vale uno."
+      ]
+    },
+    "expr-mono-times-poly": {
+      "en": [
+        "Multiply the outside term by every term inside the parentheses.",
+        "Multiply the numbers, then add the exponents on `x`.",
+        "Keep the sign of each product."
+      ],
+      "es": [
+        "Multiplica el término de afuera por cada término de adentro.",
+        "Multiplica los números y luego suma los exponentes de `x`.",
+        "Cuida el signo de cada producto."
+      ]
+    },
+    "expr-binomial-product": {
+      "en": [
+        "Each term in the first binomial multiplies each term in the second.",
+        "That gives four products in all.",
+        "Then combine the like terms, usually the two in the middle."
+      ],
+      "es": [
+        "Cada término del primer binomio multiplica a cada término del segundo.",
+        "Eso da cuatro productos en total.",
+        "Luego combina los términos semejantes, casi siempre los dos del medio."
+      ]
+    },
+    "expr-square-binomial": {
+      "en": [
+        "Squaring means multiplying the binomial by itself.",
+        "Write it twice, like `(x + a)(x + a)`, then multiply.",
+        "Keep the middle term: squaring is more than squaring each part."
+      ],
+      "es": [
+        "Elevar al cuadrado es multiplicar el binomio por sí mismo.",
+        "Escríbelo dos veces, como `(x + a)(x + a)`, y multiplica.",
+        "No olvides el término del medio: no basta elevar cada parte."
+      ]
+    },
+    "expr-poly-product": {
+      "en": [
+        "Each term of the binomial multiplies all three terms of the trinomial.",
+        "That makes six products before you combine.",
+        "Line up like terms, then add them carefully."
+      ],
+      "es": [
+        "Cada término del binomio multiplica los tres términos del trinomio.",
+        "Eso da seis productos antes de combinar.",
+        "Alinea los términos semejantes y luego súmalos con cuidado."
+      ]
+    },
+    "expr-factor-gcf": {
+      "en": [
+        "Factoring is distributing backwards.",
+        "Find the biggest number and power of `x` in every term.",
+        "Pull it out front, then multiply back to check."
+      ],
+      "es": [
+        "Factorizar es distribuir al revés.",
+        "Halla el mayor número y potencia de `x` en cada término.",
+        "Sácalo adelante y luego multiplica para comprobar."
+      ]
+    },
+    "expr-factor-trinomial": {
+      "en": [
+        "Look for two numbers that multiply to the last number.",
+        "The same two numbers must add to the middle number.",
+        "Each number goes with `x` in its own parentheses."
+      ],
+      "es": [
+        "Busca dos números que multiplicados den el último número.",
+        "Esos mismos dos números deben sumar el número del medio.",
+        "Cada número va con `x` en su propio paréntesis."
+      ]
+    },
+    "expr-factor-dos": {
+      "en": [
+        "A difference of squares is one square minus another square.",
+        "It factors as the sum times the difference of the square roots.",
+        "Both terms must be perfect squares, with a minus sign between them."
+      ],
+      "es": [
+        "Una diferencia de cuadrados es un cuadrado menos otro cuadrado.",
+        "Se factoriza como la suma por la diferencia de las raíces.",
+        "Ambos términos deben ser cuadrados perfectos, con un signo menos en medio."
+      ]
+    },
+    "expr-factor-completely": {
+      "en": [
+        "First pull out the greatest common factor.",
+        "Then check if what is left factors again.",
+        "Keep going until no part can be factored further."
+      ],
+      "es": [
+        "Primero saca el máximo factor común.",
+        "Luego mira si lo que queda se factoriza otra vez.",
+        "Sigue hasta que ninguna parte se pueda factorizar más."
+      ]
+    },
+    "expr-factor-structure": {
+      "en": [
+        "Look for a pattern you know hiding inside.",
+        "Think of `x²` as one block, like a new letter.",
+        "Factor it the usual way, then write `x²` back in."
+      ],
+      "es": [
+        "Busca un patrón que ya conoces escondido adentro.",
+        "Piensa en `x²` como un solo bloque, como una letra nueva.",
+        "Factoriza como siempre y luego vuelve a escribir `x²`."
+      ]
+    },
+    "expr-exp-rewrite": {
+      "en": [
+        "When bases match and you multiply, add the exponents.",
+        "A power of a power multiplies the exponents.",
+        "`a^(x + 3)` means `a^x` times `a^3`, not plus."
+      ],
+      "es": [
+        "Si las bases son iguales y multiplicas, suma los exponentes.",
+        "Una potencia de una potencia multiplica los exponentes.",
+        "`a^(x + 3)` es `a^x` por `a^3`, no más."
+      ]
+    }
+  }
+}

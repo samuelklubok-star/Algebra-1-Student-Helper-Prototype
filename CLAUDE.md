@@ -554,7 +554,7 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template (ideas step 2 adds the paragraph on typed problems in a link and the link maker, ideas step 4 the one on "What
   to reteach tomorrow", ideas step 5 the one on class pacing, ideas step 6 the one on card codes, ideas step 7 the one on
-  the save code's line under "You finished …!"). Update the review when the dashboard collects or shows anything new, and for every new feature: one
+  the save code's line under "You finished …!", ideas step 8 the one on the Learn lines of "Today's session"). Update the review when the dashboard collects or shows anything new, and for every new feature: one
   paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
   mistake", "Read aloud", the math words you can tap and the short hand-off card; Part 2 one each for the "Quick
   review" and "Today's session"; Part 3 one for "Regents practice"; Part 4 one each for the AI coach quality check,
@@ -1084,6 +1084,32 @@ this one describes the layout at more length, file by file. If they disagree, th
   say "Your starting point" (`qc-tag`, `qc-start-here`; `tx-tier-0` keeps "Start here"). Words: `ss-` keys. Memory
   only; nothing is stored or sent. Tested by `test/session.js` (in `npm test`, about 7 seconds) and `test/e2e.js`
   (4zb, `E2E_ONLY=session`).
+- The Learn lines (ideas step 8): `data/learn.json` holds, for every skill, 2 or 3 short lines in English and Spanish
+  that explain the idea of the skill before its worked example (`skills: { id: { en: [...], es: [...] } }`, the
+  writers' rules in its `about`: at most 12 words a line, a piece of math counting as one, one sentence, grade 6, no
+  "wrong" / "incorrect" / "failed" / "test" / "score", math between backticks written so the engine reads it, line n in
+  Spanish with the same math as line n in English, never an answer of a bank or pool problem of the skill, a rational /
+  irrational line naming both words or neither). Shown ONLY in the Learn step of "Today's session", above the worked
+  example: `scripts/page-data.js` packs the `skills` part as `window.StepCheckLearn`; `src/session.js`
+  `learnLines(data, skill, lang)` cuts a skill's lines into pieces `{ text, math }` ([] for a language with none, never
+  the other language's), and `plan()` takes `learnLines` (how many; `gather()` passes it on): the Learn step happens with
+  lines or an example (`{ id: 'learn', skill, example, lines }`; `kind: 'full'` still needs the example). `src/app.js`:
+  `ssIdeaFor(skill, keys)` (the lines in the page's language, none at all when one of them, or all of them together,
+  fails `StepCheck.leakCheck` against a problem of the session), `ssDrawLearn` (`ul.ss-idea#ss-idea`, one
+  `li.ss-idea__line` a line, each piece of math in `span.ss-idea__math` through `mathNodes`, never broken across lines;
+  `glMark` on each line; above the example card; the Read aloud slot `session` says `speak-learn`, `speak-idea` with no
+  example or `speak-example` with no lines, and `RA_TEXT.session` reads `.ss-idea` then the example), the heading
+  `ss-learn-title` "First, learn the idea". `test/learn.js` (in `npm test`, about a second): every skill covered in both
+  languages (the coverage failures come last, one per skill), each rule above, `StepCheck.leakCheck` of each line and
+  of a skill's lines together against every bank and pool problem of that skill (`D.base`, `D.pool`) in both languages
+  (and the guard itself noticing a line that tells), the reading level (`scripts/readability.js`), `learnLines()`, the
+  packed data piece, and `docs/learn-review.md` up to date: `node scripts/learn-review.js` writes it (every skill's lines
+  by unit, English with its Spanish under it, for a teacher to skim). The lines are also read by `test/wording.js`
+  (`learn ` in `NEW_KEYS`), `test/speak.js` and `scripts/readability.js` (the kind `learn lines`; run
+  `node scripts/readability.js --md` after an edit). Browser checks: `E2E_ONLY=learn` (the lines above the example by
+  keyboard, a math word opened and closed, Read aloud reading the lines then the example, Spanish at 320 px with each
+  piece of math whole, the lines alone with no example, the example alone with no lines, a line that names a session
+  problem's answer held back, nothing stored or sent). Memory only; nothing is stored or sent.
 - `src/regents.js`, `data/regents-items.json`, `data/regents-reference.json` – "Regents practice" (six improvements,
   Part 3, item 6): a short mixed set in the format of the Regents Examination in Algebra I, original questions only.
   The rules, as a pure module: `offered(doneCount)` (from `regents.minDone`, 8, done skills), `set({ items, seed,
@@ -1268,7 +1294,7 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
   "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`, `speak-`, `gl-`, `how-speak`,
-  `rv-`, `ss-`, `save-line` (ideas step 7), and the meanings and examples in `data/glossary.json`) never say "test"
+  `rv-`, `ss-`, `save-line` (ideas step 7), the Learn lines of `data/learn.json` (ideas step 8), and the meanings and examples in `data/glossary.json`) never say "test"
   or "score" either. Part 2: no session or quest button or title carries minutes, and the closing sentences about the
   last question say "today". In `npm test`.
 - `test/size.js`, `test/size-budget.json` – the size budget (in `npm test`): prints `dist/standalone.html`'s raw and
@@ -1597,7 +1623,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, small, session, size, speak, used,
+                     # cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

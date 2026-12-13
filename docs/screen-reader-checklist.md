@@ -161,9 +161,9 @@ Snapshots: `6-session-start.yml`, `6-session-review-question.yml`, `6-session-pr
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 6.1 | Press **Start today’s session**. | The Practice tab opens and you land on a heading: **First, look at one example**. | ☐ | |
+| 6.1 | Press **Start today’s session**. | The Practice tab opens and you land on a heading: **First, learn the idea**. | ☐ | |
 | 6.2 | Read back to the start of the box. | A list named **Today’s session, step 1 of 4: Learn.** with four items: Learn **(you are here)**, then **Practice (coming up)**, **One more on your own (coming up)**, **Done (coming up)**. Where you are is said in words. | ☐ | |
-| 6.3 | Read the example. | A problem, then each line of work with its **Move** and its **Why**, then the button **I read it. Start practicing**. | ☐ | |
+| 6.3 | Read the example. | A list of 2 or 3 short lines on the idea of the skill (once the skill has its lines in `data/learn.json`), then a problem, then each line of work with its **Move** and its **Why**, then the button **I read it. Start practicing**. | ☐ | |
 | 6.4 | Press **I read it. Start practicing**. | The heading **Practice: Problem 1 of 4** (the number can differ), **Line 1 is done for you. Finish the problem, then press Check my work.**, and the buttons **Skip this one** and **Stop for now**. | ☐ | |
 | 6.5 | Move to the box **Step 1**. | **Step 1**, a line that is already filled in, **This step checks out** and **Done for you**. | ☐ | |
 | 6.6 | Press **Skip this one** until the heading says **One more on your own**. | The list at the top now says **Practice (done)** and **One more on your own (you are here)**. Then **Work the whole problem, then press Check my work. Your first check is the one that counts today.** and **Hints and examples come back after your first check.** | ☐ | |

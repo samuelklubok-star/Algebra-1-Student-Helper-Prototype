@@ -22,7 +22,7 @@ a stricter leak guard, new words in both languages, clearer screens) the page wa
 (Part way through those fixes it was 2,751.5 KB raw and 905.2 KB gzipped.) The friendly look (a new design system on
 every student screen: the tokens, three web fonts by link, line icons and small drawings in code, the restyled
 components, and the fixes from its review before the pull request) brought it to 2,888.9 KB raw (2958284 bytes) and
-941.3 KB gzipped (963902 bytes). The December 2026 feel review's proposals up to 4.7 brought it to 2,992.2 KB raw (3064049 bytes) and 968.6 KB gzipped (991830 bytes). Build steps 1 to 6 of December 2026 (messy lines, answer only, "Check my work", school mode, teacher links, the print pack) brought it to 3,042.3 KB raw (3115344 bytes) and 982.1 KB gzipped (1005698 bytes). Build steps 7 to 10 and ideas steps 1 and 2 (the adult brief, "Like the real day", readability, the small items, natural work, the teacher's typed problems in a link) brought it to 3,078.7 KB raw (3152613 bytes) and 992.2 KB gzipped (1016006 bytes). Ideas step 3 (the exit ticket and the "Find the mistake" worksheet, with the fixes from its review) brought it to 3,099.1 KB raw (3173518 bytes) and 997.5 KB gzipped (1021426 bytes). Ideas steps 4 and 5 ("What to reteach tomorrow", on the teacher page only, and class pacing, the ?unit= link key) brought it to 3,106.4 KB raw (3180945 bytes) and 999.4 KB gzipped (1023338 bytes). Ideas step 6 (card codes: `src/cardcode.js`, the closed hand-off card as a short code, its renderer and the "Read a card code" box, with the fixes from its review) brought it to 3,128.5 KB raw (3203612 bytes). Ideas step 7 (the save code's line under "You finished …!", with the fixes from its review) brings it to 3,131.4 KB raw (3206538 bytes) and 1,006.2 KB gzipped (1030360 bytes): the target of 1,800 KB is not met by 1,332 KB. The recorded size
+941.3 KB gzipped (963902 bytes). The December 2026 feel review's proposals up to 4.7 brought it to 2,992.2 KB raw (3064049 bytes) and 968.6 KB gzipped (991830 bytes). Build steps 1 to 6 of December 2026 (messy lines, answer only, "Check my work", school mode, teacher links, the print pack) brought it to 3,042.3 KB raw (3115344 bytes) and 982.1 KB gzipped (1005698 bytes). Build steps 7 to 10 and ideas steps 1 and 2 (the adult brief, "Like the real day", readability, the small items, natural work, the teacher's typed problems in a link) brought it to 3,078.7 KB raw (3152613 bytes) and 992.2 KB gzipped (1016006 bytes). Ideas step 3 (the exit ticket and the "Find the mistake" worksheet, with the fixes from its review) brought it to 3,099.1 KB raw (3173518 bytes) and 997.5 KB gzipped (1021426 bytes). Ideas steps 4 and 5 ("What to reteach tomorrow", on the teacher page only, and class pacing, the ?unit= link key) brought it to 3,106.4 KB raw (3180945 bytes) and 999.4 KB gzipped (1023338 bytes). Ideas step 6 (card codes: `src/cardcode.js`, the closed hand-off card as a short code, its renderer and the "Read a card code" box, with the fixes from its review) brought it to 3,128.5 KB raw (3203612 bytes). Ideas step 7 (the save code's line under "You finished …!", with the fixes from its review) brought it to 3,131.4 KB raw (3206538 bytes) and 1,006.2 KB gzipped (1030360 bytes). Ideas step 8 (the Learn lines of "Today's session": `data/learn.json`, packed as `StepCheckLearn`, with the lines of 44 of the 141 skills so far, and the page code that shows them) brings it to 3,142.0 KB raw (3217385 bytes) and 1,012.3 KB gzipped (1036552 bytes): the target of 1,800 KB is not met by 1,342 KB. The recorded size
 (`test/size-budget.json`) is that one; the table of pieces below is for that page. The waits were not measured again.
 
 "After" is the page as it stands at the end of Part 4, with Regents practice (Part 3), the screen-reader step and
@@ -81,10 +81,10 @@ itself, about what it adds to the download; "unpacked" is a data piece's size as
 
 | Piece | Kind | In the file (KB) | Gzipped alone (KB) | Unpacked (KB) | Share of the file |
 |---|---|---:|---:|---:|---:|
-| engine.js | code | 662.7 | 180.4 |  | 21.2% |
-| app.js | code | 604.2 | 157.6 |  | 19.3% |
-| strings.js | code | 282.1 | 78.1 |  | 9.0% |
-| style.css | styles | 162.4 | 33.0 |  | 5.2% |
+| engine.js | code | 662.7 | 180.4 |  | 21.1% |
+| app.js | code | 605.8 | 158.1 |  | 19.3% |
+| strings.js | code | 282.3 | 78.1 |  | 9.0% |
+| style.css | styles | 162.8 | 33.1 |  | 5.2% |
 | StepCheckProblemPool (packed) | data | 137.3 | 103.4 | 610.2 | 4.4% |
 | visuals.js | code | 129.0 | 34.9 |  | 4.1% |
 | tree-explorer.js | code | 108.4 | 28.5 |  | 3.5% |
@@ -96,7 +96,7 @@ itself, about what it adds to the download; "unpacked" is a data piece's size as
 | StepCheckDiagnosticItems (packed) | data | 47.2 | 35.6 | 204.2 | 1.5% |
 | speak.js | code | 44.5 | 12.8 |  | 1.4% |
 | regents.js | code | 38.2 | 10.8 |  | 1.2% |
-| session.js | code | 32.8 | 9.2 |  | 1.0% |
+| session.js | code | 33.7 | 9.4 |  | 1.1% |
 | StepCheckSkillMap (packed) | data | 31.7 | 23.9 | 98.8 | 1.0% |
 | tree-explorer.css | styles | 31.3 | 7.0 |  | 1.0% |
 | diagnostic.js | code | 29.9 | 7.8 |  | 1.0% |
@@ -116,12 +116,13 @@ itself, about what it adds to the download; "unpacked" is a data piece's size as
 | glossary.js | code | 12.4 | 3.8 |  | 0.4% |
 | clicked.js | code | 12.0 | 4.1 |  | 0.4% |
 | links.js | code | 11.9 | 3.8 |  | 0.4% |
-| game.js | code | 11.0 | 3.4 |  | 0.4% |
+| game.js | code | 11.0 | 3.4 |  | 0.3% |
 | savecode.js | code | 10.0 | 3.5 |  | 0.3% |
 | tree-config.js | code | 9.8 | 3.4 |  | 0.3% |
 | steps-config.js | code | 9.1 | 3.0 |  | 0.3% |
 | pictures-config.js | code | 8.8 | 3.0 |  | 0.3% |
 | StepCheckGlossaryData (packed) | data | 8.5 | 6.4 | 22.6 | 0.3% |
+| StepCheckLearn (packed) | data | 7.5 | 5.7 | 16.6 | 0.2% |
 | printpack.js | code | 6.9 | 2.2 |  | 0.2% |
 | unlock.js | code | 6.7 | 2.1 |  | 0.2% |
 | look-art.js | code | 6.5 | 2.1 |  | 0.2% |
@@ -138,12 +139,12 @@ itself, about what it adds to the download; "unpacked" is a data piece's size as
 | skills (built from the skill map) | code | 0.4 | 0.2 |  | 0.0% |
 | start (one line) | code | 0.0 | 0.0 |  | 0.0% |
 
-- code: 2518.6 KB in the file in 39 pieces (80.4%), 689.0 KB gzipped piece by piece
-- data: 379.9 KB in the file in 13 pieces (12.1%), 286.4 KB gzipped piece by piece
-- styles: 216.6 KB in the file in 3 pieces (6.9%), 45.6 KB gzipped piece by piece
+- code: 2521.3 KB in the file in 39 pieces (80.2%), 689.8 KB gzipped piece by piece
+- data: 387.4 KB in the file in 14 pieces (12.3%), 292.1 KB gzipped piece by piece
+- styles: 217.0 KB in the file in 3 pieces (6.9%), 45.7 KB gzipped piece by piece
 - html: 16.0 KB in the file in 1 piece (0.5%), 4.2 KB gzipped piece by piece
-- total: 3131.4 KB raw (3206538 bytes), 1006.2 KB gzipped as one file (1030360 bytes)
-- not counted in a piece: 349 bytes
+- total: 3142.0 KB raw (3217385 bytes), 1012.3 KB gzipped as one file (1036552 bytes)
+- not counted in a piece: 368 bytes
 
 Before this step the same four kinds were: code 2,758.3 KB, data 1,721.7 KB, styles 139.9 KB, HTML 13.7 KB.
 
@@ -184,7 +185,7 @@ node scripts/load-time.js            # five cold loads each way on the slow prof
 node scripts/load-time.js --page path/to/an/older/standalone.html   # the same for an older build
 ```
 
-`test/size.js` fails when the page grows more than 50 KB past the recorded size (3,131.4 KB now). It prints the target
+`test/size.js` fails when the page grows more than 50 KB past the recorded size (3,142.0 KB now). It prints the target
 line ("target 1,800 KB: not met by N KB") and never fails on it. It also fails when this file or the README's line
 on page size no longer quotes the recorded sizes, so a re-recorded size cannot leave these numbers behind: after
 `node test/size.js --record`, put the new sizes in the table at the top, paste the output of
