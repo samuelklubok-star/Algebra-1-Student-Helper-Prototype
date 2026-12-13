@@ -463,6 +463,14 @@ Whether a "Find the mistake" round is shown in projector view stays in the page'
 offered only with the teacher view on; it changes how the round looks, nothing else. The first hint switch is a
 line in the page's own code, off, read from no address or storage. Nothing new is stored or sent.
 
+## Natural work: story side work and the decimal comma (ideas step 1, December 2026)
+
+The engine now reads more of what students write on paper: a true number line worked out on the side of a story
+("5 + 1 + 13 + 9 + 12 = 40" before "40/5 = 8") and a decimal comma ("x = 2,5"). Both are read in the page, on the lines
+on screen, during the check; the results of the side lines live only in that check's result in the page's memory, like
+the check itself. The page does not ask for or keep the student's language for this (the comma is read the same way in
+every language). Nothing new is stored in the browser or sent, and the class totals have no new field.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

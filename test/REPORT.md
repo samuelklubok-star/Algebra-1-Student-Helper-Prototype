@@ -1,13 +1,13 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-12-10.
+Engine version 0.13.0, run 2026-12-13.
 
 ```
-Step cases: 1602
-  First wrong step found in the right place: 1602/1602 (100%)
-  Finished / unfinished state correct: 1602/1602 (100%)
-  Mistake type detected (where specified): 518/518 (100%)
-  Cases fully passing: 1602/1602 (100%)
+Step cases: 1628
+  First wrong step found in the right place: 1628/1628 (100%)
+  Finished / unfinished state correct: 1628/1628 (100%)
+  Mistake type detected (where specified): 524/524 (100%)
+  Cases fully passing: 1628/1628 (100%)
 Answer-leak guard: 587/587; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -24,6 +24,32 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 
 | ID | Topic | What it tests | Expected first wrong line | Found | Mistake tags | Result |
 | --- | --- | --- | --- | --- | --- | --- |
+| NW1 | word | a mean story: the numbers added first, then divided (was: model-mismatch on line 1) | none | none (complete) |  | pass |
+| NW2 | word | a slope story: the rise and the run worked out first | none | none (complete) |  | pass |
+| NW3 | word | a ticket story: each product first | none | none (complete) |  | pass |
+| NW4 | word | a taxi story (Evaluate): the substituted term first | none | none (complete) |  | pass |
+| NW5 | word | a running total: a side line may use an earlier side line's result | none | none (complete) |  | pass |
+| NW6 | word | two of the numbers added in another order | none | none (complete) |  | pass |
+| NW7 | word | side work after the whole calculation | none | none (complete) |  | pass |
+| NW8 | word | side work, then the answer alone | none | none (complete) |  | pass |
+| NW9 | word | side work with its result off is a slip with the arithmetic, not with the story | line 1 | line 1 (wrong) |  | pass |
+| NW10 | word | guard: a true line with numbers the story does not use keeps "doesn't match the story" | line 1 | line 1 (wrong) |  | pass |
+| NW11 | word | guard: a true line whose value is no part of the target keeps "doesn't match the story" | line 1 | line 1 (wrong) |  | pass |
+| NW12 | word | guard: the story's numbers put together the wrong way keep "doesn't match the story" | line 1 | line 1 (wrong) |  | pass |
+| NW13 | numeric | guard: on a plain Simplify problem (no story) a number line is the work itself, judged as before | line 1 | line 1 (wrong) |  | pass |
+| DC1 | linear | a Spanish decimal comma (was: read as x = 2 or x = 5) | none | none (complete) |  | pass |
+| DC2 | linear | a decimal comma in English too | none | none (complete) |  | pass |
+| DC3 | rounding | a rounded answer with a decimal comma | none | none (complete) |  | pass |
+| DC4 | rounding | decimal commas in the problem and in every line | none | none (complete) |  | pass |
+| DC5 | linear | a decimal comma inside parentheses that is no point | none | none (complete) |  | pass |
+| DC6 | linear | three digits after a comma with a whole part of 0 are a decimal | none | none (complete) |  | pass |
+| DC7 | numeric | a decimal comma under a square root | none | none (complete) |  | pass |
+| DC8 | quadratic | x = 2,5 is the decimal 2.5, not the roots 2 and 5 (the owner's decision; was complete) | line 1 | line 1 (wrong) |  | pass |
+| DC9 | quadratic | guard: with a space after the comma, x = 2, 5 stays two answers | none | none (complete) |  | pass |
+| DC10 | quadratic | guard: "x = 2 or x = 5" stays two answers | none | none (complete) |  | pass |
+| DC11 | linear | guard: a thousands comma stays a thousands comma | none | none (complete) |  | pass |
+| DC12 | quadratic | guard: a run of bare commas stays a list of answers | none | none (complete) |  | pass |
+| DC13 | system | guard: a point alone in its parentheses stays a point | none | none (complete) |  | pass |
 | MS1 | parsing | a line of words about the step is a note, and the lines after it are checked | none | none (complete) |  | pass |
 | MS2 | parsing | the same operation under both sides ("/2 /2") is a note | none | none (complete) |  | pass |
 | MS3 | parsing | ÷ and − under both sides are notes too | none | none (complete) |  | pass |
@@ -1542,9 +1568,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV141 | data | the middle of the unsorted list keeps the "put the values in order" sentence | line 1 | line 1 (wrong) | median-unsorted, data-value | pass |
 | RV142 | literal | guard: x = 2 y - 1 with y a letter of the problem is one answer | none | none (complete) |  | pass |
 | RV143 | literal | guard: x = 2 y -1 with y a letter of the problem is one answer | none | none (complete) |  | pass |
-| RV144 | linear | guard: "2,5" alone stays unreadable, as before | none | unreadable line 1 (unreadable) |  | pass |
+| RV144 | linear | a decimal comma (ideas step 1, the owner's decision; was unreadable): "2,5" alone is 2.5, the answer | none | none (complete) |  | pass |
 | RV145 | linear | guard: "x = {2,5}" stays unreadable, as before | none | unreadable line 1 (unreadable) |  | pass |
-| RV146 | linear | guard: "2,5" after a right line stays unreadable | none | unreadable line 2 (unreadable) |  | pass |
+| RV146 | linear | a decimal comma (ideas step 1, the owner's decision; was unreadable): "2,5" after a right line is 2.5, the answer | none | none (complete) |  | pass |
 | RV147 | quadratic | a bare list with no space after the comma, -3,-2, is still the two answers | none | none (complete) |  | pass |
 | RE1 | linear | abs(x − 10) = 3 has two answers; x = 7 alone loses x = 13 | line 1 | line 1 (wrong) | lost-solution | pass |
 | RE2 | linear | abs(x − 10) = 3: both answers finish it | none | none (complete) |  | pass |

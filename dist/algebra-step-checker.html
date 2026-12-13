@@ -3044,6 +3044,13 @@ StepCheckBoot.add("engine.js", (function () {
   var PM_ASCII = /\+-(?=\s*[\d(√s])/g;
   var SET_BRACES = /^(\s*(?:[a-zA-Z]\s*(?:=|∈)\s*)?)\{(?![^{}]*\d,\d)([^{}]*,[^{}]*)\}(?=[\s.]*$)/g;
   function setBraces(m, head, list) { return head.replace('∈', '=') + list; }
+  var DECIMAL_COMMA = /(^|[^\d,.])(\d+),(\d+)(?![\d,])/g;
+  function decimalComma(m, pre, ip, fp, idx, t) {
+    if (fp.length === 3 && !/^0+$/.test(ip)) return m;
+    var before = t.slice(0, idx + pre.length), after = t.slice(idx + m.length);
+    if (/\(\s*[-+]?\s*$/.test(before) && /^\s*\)/.test(after)) return m;
+    return pre + ip + '.' + fp;
+  }
   var DOLLAR = /\$\s*(?=[\d.(-])/g;
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
   var DASH_RE = /[−‒–—―﹣－]/g;
@@ -3074,6 +3081,7 @@ StepCheckBoot.add("engine.js", (function () {
       .replace(PM_ASCII, pmAscii)
       .replace(/∓/g, '±');
     s = s.toLowerCase().replace(/\s+/g, ' ').trim();
+    s = s.replace(DECIMAL_COMMA, decimalComma);
     s = s.replace(/(\d),(\d{3})(?!\d)/g, '$1$2');
     s = s.replace(MIXED_RUN, mixedNumber);
     s = s.replace(/[✓✔✗✘☑☒]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -4652,6 +4660,56 @@ StepCheckBoot.add("engine.js", (function () {
       return { status: 'ok', as: sides[last] };
     }
     return { status: 'wrong', reason: 'changed-type', as: L };
+  }
+
+  var SIDE_MAX_TERMS = 10;
+  function sideNum(n) {
+    try { var x = n.compile().evaluate({}); return typeof x === 'number' && isFinite(x) ? x : null; } catch (e) { return null; }
+  }
+  function sideIn(x, list) { return list.some(function (y) { return near(x, y, 1e-9); }); }
+  function storySide(P, L, trees, known) {
+    if (!(P && P.kind === 'expr' && P.numeric) || !L || L.kind !== 'statement' || L.special || L.parts.length !== 1) return null;
+    if ((L.vars || []).length || !isEquationOnly(L) || L.parts[0].sides.length < 2) return null;
+    var nums = (known || []).slice(), vals = [];
+    var combos = function (items, add) {
+      if (items.length < 2 || items.length > SIDE_MAX_TERMS || items.some(function (x) { return x === null; })) return;
+      for (var mask = 1; mask < (1 << items.length); mask++) {
+        var count = 0, total = add ? 0 : 1;
+        for (var k = 0; k < items.length; k++) if (mask & (1 << k)) { count++; total = add ? total + items[k] : total * items[k]; }
+        if (count >= 2 && isFinite(total)) vals.push(total);
+      }
+    };
+    (trees || []).forEach(function (root) {
+      if (!root || !root.node) return;
+      root.node.traverse(function (n, path, parent) {
+        if (n.isConstantNode) { if (typeof n.value === 'number') nums.push(Math.abs(n.value)); return; }
+        if (!n.isOperatorNode && !n.isFunctionNode) return;
+        var x = sideNum(n);
+        if (x !== null) vals.push(x);
+        var pf = parent && parent.isOperatorNode ? parent.fn : null;
+        if (n.isOperatorNode && (n.fn === 'add' || n.fn === 'subtract') && !/^(?:add|subtract|unaryMinus)$/.test(pf || '')) {
+          combos(signedTerms(n).map(function (t) { var v = sideNum(t.node); return v === null ? null : t.sign * v; }), true);
+        } else if (n.isOperatorNode && n.fn === 'multiply' && pf !== 'multiply') {
+          var fs = [];
+          (function walk(m) { if (m.isOperatorNode && m.fn === 'multiply') m.args.forEach(walk); else fs.push(sideNum(m)); })(n);
+          combos(fs, false);
+        }
+      });
+    });
+    var worked = 0, plain = 0;
+    var sides = L.parts[0].sides;
+    for (var i = 0; i < sides.length; i++) {
+      var sn = strip(sides[i].node), x = sideNum(sides[i].node);
+      if (x === null) return null;
+      if (sn.isConstantNode || (sn.isOperatorNode && sn.fn === 'unaryMinus' && strip(sn.args[0]).isConstantNode)) { plain++; continue; }
+      var own = true;
+      sides[i].node.traverse(function (n) { if (n.isConstantNode && !sideIn(Math.abs(Number(n.value)), nums)) own = false; });
+      if (!own || !sideIn(x, vals)) return null;
+      worked++;
+    }
+    if (!worked) return null;
+    if (stmtTruth(L, 0)) return 'side';
+    return worked === 1 && plain === sides.length - 1 ? 'false' : null;
   }
 
   function isZeroSide(ex) {
@@ -6466,6 +6524,7 @@ StepCheckBoot.add("engine.js", (function () {
     var lastIdx = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : -1;
     var canGiven = givensEligible(P, word), group = null;
     var zp = null, zpLine = false;
+    var storyKnown = [];
     for (var i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
       lines.push(r);
@@ -6499,6 +6558,13 @@ StepCheckBoot.add("engine.js", (function () {
       r.normalized = L.normalized;
       var j = L.kind === 'prime' ? judgePrimeLine(P, L, lastOk) :
         P.kind === 'expr' ? judgeExprLine(P, L, i === lastIdx) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+      if (word && j.status === 'wrong' && P.kind === 'expr' && P.numeric && L.kind === 'statement') {
+        var sw = storySide(P, L, [P.expr, lastOk && lastOk.kind === 'expr' ? lastOk : null], storyKnown);
+        if (sw === 'side') {
+          j = { status: 'side', note: 'side calculation' };
+          storyKnown.push(sideNum(L.parts[0].sides[0].node));
+        } else if (sw === 'false' && modelIndex < 0) j = { status: 'wrong', reason: 'false-arithmetic', as: L, notModel: true };
+      }
       if (L.kind === 'prime' && !j.product) r.claim = 'prime';
       r.status = j.status;
       if (j.note) r.note = j.note;
@@ -6508,7 +6574,7 @@ StepCheckBoot.add("engine.js", (function () {
       if (j.readAs || L.readAs) r.readAs = j.readAs || L.readAs;
       lastZeroCheck = !!j.zeroCheck;
       var as = j.as || L;
-      if (word && modelIndex < 0 && (r.status === 'ok' || r.status === 'wrong')) { modelIndex = i; r.model = true; }
+      if (word && modelIndex < 0 && !j.notModel && (r.status === 'ok' || r.status === 'wrong')) { modelIndex = i; r.model = true; }
       if (r.status === 'ok' || r.status === 'wrong') {
         if (as.kind === 'statement') r.solution = r.status === 'ok' && P.exact ? P.exact.text : describeSet(as, P.variable).text;
         else if (as.kind === 'expr') { var pc = exprPoly(as); if (pc) r.simplified = polyToString(pc, P.variable); }
@@ -7558,6 +7624,7 @@ StepCheckBoot.add("engine.js", (function () {
     for (i = 0; i < st.t.length; i++) { var c = st.t.charAt(i).toLowerCase(); if (c.length !== 1) c = st.t.charAt(i); low += c; lf.push(st.from[i]); lt.push(st.to[i]); }
     st = { t: low, from: lf, to: lt };
     R(/\s+/g, ' '); st = mapTrim(st);
+    R(DECIMAL_COMMA, decimalComma);
     R(/(\d),(\d{3})(?!\d)/g, '$1$2');
     st = mapMixed(st);
     R(/[✓✔✗✘☑☒]/g, ' '); R(/\s+/g, ' '); st = mapTrim(st);

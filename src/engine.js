@@ -307,6 +307,18 @@
   // between two digits: "{2,5}" may be the Spanish way to write 2.5, so it stays as it was.
   var SET_BRACES = /^(\s*(?:[a-zA-Z]\s*(?:=|∈)\s*)?)\{(?![^{}]*\d,\d)([^{}]*,[^{}]*)\}(?=[\s.]*$)/g;
   function setBraces(m, head, list) { return head.replace('∈', '=') + list; }
+  // A decimal comma (ideas step 1, review item 248; the owner: read as a decimal wherever it is clear, in any language):
+  // a comma between digits with no space after it is a decimal point, "x = 2,5" is x = 2.5 and "x ≈ 3,33" is 3.33, the
+  // same rule the data kind reads "r ≈ 0,85" by. Never a thousands comma (three digits after it, "1,000", unless the
+  // whole part is 0: "0,125" is 0.125), a list ("1,3,5": a comma right before or after the number), a point alone in
+  // its parentheses ("(2,5)", "(-2,5)") or a comma with a space after it ("x = 2, 5" stays two answers).
+  var DECIMAL_COMMA = /(^|[^\d,.])(\d+),(\d+)(?![\d,])/g;
+  function decimalComma(m, pre, ip, fp, idx, t) {
+    if (fp.length === 3 && !/^0+$/.test(ip)) return m;
+    var before = t.slice(0, idx + pre.length), after = t.slice(idx + m.length);
+    if (/\(\s*[-+]?\s*$/.test(before) && /^\s*\)/.test(after)) return m;
+    return pre + ip + '.' + fp;
+  }
   // a dollar sign right before a number, ".", "(" or a minus is dropped: $25, $8w, x = $6, $202.50 (as rdReadable)
   var DOLLAR = /\$\s*(?=[\d.(-])/g;
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
@@ -344,6 +356,7 @@
       .replace(PM_ASCII, pmAscii)   // "x = +-7": +- typed for ± right after = (not after <=, >=, !=) or at the start
       .replace(/∓/g, '±');
     s = s.toLowerCase().replace(/\s+/g, ' ').trim();
+    s = s.replace(DECIMAL_COMMA, decimalComma);   // 2,5 -> 2.5 (a decimal comma)
     s = s.replace(/(\d),(\d{3})(?!\d)/g, '$1$2');   // 1,000 -> 1000 (a comma with no space)
     s = s.replace(MIXED_RUN, mixedNumber);   // 1 1/2 -> 3/2, -2 3/4 -> -11/4
     s = s.replace(/[✓✔✗✘☑☒]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -2164,6 +2177,67 @@
       return { status: 'ok', as: sides[last] };
     }
     return { status: 'wrong', reason: 'changed-type', as: L };
+  }
+
+  // Side work on a story whose answer is one number (ideas step 1, review item 246). On a numeric target (P.numeric:
+  // a Simplify or an Evaluate story) a student who adds the numbers first ("5 + 1 + 13 + 9 + 12 = 40", then
+  // "40/5 = 8" on a mean), works out a product ("2 · 9 = 18") or a substituted term ("3 · 7 = 21" on "Evaluate
+  // 5 + 3m for m = 7") writes a number line that is a part of the target, not an equation for the story.
+  // storySide(P, L, trees, known): 'side' when such a line is true, 'false' when its result is off (a slip with the
+  // arithmetic, never with the story), null for any other line, which is judged as before. The line has no letter and
+  // only "="; each side that is worked out (not a plain number) uses only numbers the target uses (or the result of an
+  // earlier side line: known) and is worth a part of the target (trees: the target, and the last line that checked
+  // out): any piece of it, or the sum or product of two or more terms or factors of one of its sums or products, in
+  // any order. A line whose value is unrelated to the target keeps "doesn't match the story".
+  var SIDE_MAX_TERMS = 10;
+  function sideNum(n) {
+    try { var x = n.compile().evaluate({}); return typeof x === 'number' && isFinite(x) ? x : null; } catch (e) { return null; }
+  }
+  function sideIn(x, list) { return list.some(function (y) { return near(x, y, 1e-9); }); }
+  function storySide(P, L, trees, known) {
+    if (!(P && P.kind === 'expr' && P.numeric) || !L || L.kind !== 'statement' || L.special || L.parts.length !== 1) return null;
+    if ((L.vars || []).length || !isEquationOnly(L) || L.parts[0].sides.length < 2) return null;
+    var nums = (known || []).slice(), vals = [];
+    // the values of every sum (or product) of two or more of the items: a running total over the subsets
+    var combos = function (items, add) {
+      if (items.length < 2 || items.length > SIDE_MAX_TERMS || items.some(function (x) { return x === null; })) return;
+      for (var mask = 1; mask < (1 << items.length); mask++) {
+        var count = 0, total = add ? 0 : 1;
+        for (var k = 0; k < items.length; k++) if (mask & (1 << k)) { count++; total = add ? total + items[k] : total * items[k]; }
+        if (count >= 2 && isFinite(total)) vals.push(total);
+      }
+    };
+    (trees || []).forEach(function (root) {
+      if (!root || !root.node) return;
+      root.node.traverse(function (n, path, parent) {
+        if (n.isConstantNode) { if (typeof n.value === 'number') nums.push(Math.abs(n.value)); return; }
+        if (!n.isOperatorNode && !n.isFunctionNode) return;
+        var x = sideNum(n);
+        if (x !== null) vals.push(x);
+        var pf = parent && parent.isOperatorNode ? parent.fn : null;
+        if (n.isOperatorNode && (n.fn === 'add' || n.fn === 'subtract') && !/^(?:add|subtract|unaryMinus)$/.test(pf || '')) {
+          combos(signedTerms(n).map(function (t) { var v = sideNum(t.node); return v === null ? null : t.sign * v; }), true);
+        } else if (n.isOperatorNode && n.fn === 'multiply' && pf !== 'multiply') {
+          var fs = [];
+          (function walk(m) { if (m.isOperatorNode && m.fn === 'multiply') m.args.forEach(walk); else fs.push(sideNum(m)); })(n);
+          combos(fs, false);
+        }
+      });
+    });
+    var worked = 0, plain = 0;
+    var sides = L.parts[0].sides;
+    for (var i = 0; i < sides.length; i++) {
+      var sn = strip(sides[i].node), x = sideNum(sides[i].node);
+      if (x === null) return null;
+      if (sn.isConstantNode || (sn.isOperatorNode && sn.fn === 'unaryMinus' && strip(sn.args[0]).isConstantNode)) { plain++; continue; }
+      var own = true;
+      sides[i].node.traverse(function (n) { if (n.isConstantNode && !sideIn(Math.abs(Number(n.value)), nums)) own = false; });
+      if (!own || !sideIn(x, vals)) return null;
+      worked++;
+    }
+    if (!worked) return null;
+    if (stmtTruth(L, 0)) return 'side';
+    return worked === 1 && plain === sides.length - 1 ? 'false' : null;
   }
 
   function isZeroSide(ex) {
@@ -4367,6 +4441,8 @@
     var canGiven = givensEligible(P, word), group = null;
     // one factor, or one part, at a time: the pieces of lastFull, how they join and the latest line on each (branchPieces)
     var zp = null, zpLine = false;
+    // the results of the story's side lines so far (storySide): a later side line may use them
+    var storyKnown = [];
     for (var i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
       lines.push(r);
@@ -4406,6 +4482,15 @@
       r.normalized = L.normalized;
       var j = L.kind === 'prime' ? judgePrimeLine(P, L, lastOk) :
         P.kind === 'expr' ? judgeExprLine(P, L, i === lastIdx) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+      // side work on a story with a number answer (storySide): a true line that works out a part of the target is a
+      // side line; one with its result off, where it would be the student's equation, is a slip with the arithmetic
+      if (word && j.status === 'wrong' && P.kind === 'expr' && P.numeric && L.kind === 'statement') {
+        var sw = storySide(P, L, [P.expr, lastOk && lastOk.kind === 'expr' ? lastOk : null], storyKnown);
+        if (sw === 'side') {
+          j = { status: 'side', note: 'side calculation' };
+          storyKnown.push(sideNum(L.parts[0].sides[0].node));
+        } else if (sw === 'false' && modelIndex < 0) j = { status: 'wrong', reason: 'false-arithmetic', as: L, notModel: true };
+      }
       // a "prime" line, unless it is a product with a note about its sums ("2(x² + 4) is prime")
       if (L.kind === 'prime' && !j.product) r.claim = 'prime';
       r.status = j.status;
@@ -4416,7 +4501,7 @@
       if (j.readAs || L.readAs) r.readAs = j.readAs || L.readAs;
       lastZeroCheck = !!j.zeroCheck;
       var as = j.as || L;
-      if (word && modelIndex < 0 && (r.status === 'ok' || r.status === 'wrong')) { modelIndex = i; r.model = true; }
+      if (word && modelIndex < 0 && !j.notModel && (r.status === 'ok' || r.status === 'wrong')) { modelIndex = i; r.model = true; }
       if (r.status === 'ok' || r.status === 'wrong') {
         if (as.kind === 'statement') r.solution = r.status === 'ok' && P.exact ? P.exact.text : describeSet(as, P.variable).text;
         else if (as.kind === 'expr') { var pc = exprPoly(as); if (pc) r.simplified = polyToString(pc, P.variable); }
@@ -5632,6 +5717,7 @@
     for (i = 0; i < st.t.length; i++) { var c = st.t.charAt(i).toLowerCase(); if (c.length !== 1) c = st.t.charAt(i); low += c; lf.push(st.from[i]); lt.push(st.to[i]); }
     st = { t: low, from: lf, to: lt };
     R(/\s+/g, ' '); st = mapTrim(st);
+    R(DECIMAL_COMMA, decimalComma);
     R(/(\d),(\d{3})(?!\d)/g, '$1$2');
     st = mapMixed(st);   // "1 1/2" becomes "3/2": the fraction covers the typed mixed number
     R(/[✓✔✗✘☑☒]/g, ' '); R(/\s+/g, ' '); st = mapTrim(st);

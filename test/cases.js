@@ -25,6 +25,37 @@
  */
 module.exports = {
   steps: [
+    // ---------------------------------------------------------------- ideas step 1: natural work
+    // review item 246: side work on a story whose answer is one number (a Simplify or Evaluate target, word mode) is a
+    // side line when it is true and works out a part of the target, never "doesn't match the story"
+    { id: 'NW1', group: 'word', note: 'a mean story: the numbers added first, then divided (was: model-mismatch on line 1)', problem: 'Simplify (5 + 1 + 13 + 9 + 12)/5', opts: { word: true }, lines: ['5 + 1 + 13 + 9 + 12 = 40', '40/5 = 8'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'NW2', group: 'word', note: 'a slope story: the rise and the run worked out first', problem: 'Simplify (12 − 2)/(5 − 0)', opts: { word: true }, lines: ['12 − 2 = 10', '5 − 0 = 5', '10/5', '2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'NW3', group: 'word', note: 'a ticket story: each product first', problem: 'Simplify 2 · 9 + 5 · 3', opts: { word: true }, lines: ['2 · 9 = 18', '5 · 3 = 15', '18 + 15', '33'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'NW4', group: 'word', note: 'a taxi story (Evaluate): the substituted term first', problem: 'Evaluate 5 + 3m for m = 7', opts: { word: true }, lines: ['3 · 7 = 21', '5 + 21', '26'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'NW5', group: 'word', note: 'a running total: a side line may use an earlier side line\'s result', problem: 'Simplify (5 + 1 + 13 + 9 + 12)/5', opts: { word: true }, lines: ['5 + 1 = 6', '6 + 13 = 19', '19 + 9 + 12 = 40', '40/5 = 8'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'NW6', group: 'word', note: 'two of the numbers added in another order', problem: 'Simplify (5 + 1 + 13 + 9 + 12)/5', opts: { word: true }, lines: ['13 + 12 = 25', '5 + 1 + 9 + 25 = 40', '40/5', '8'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'NW7', group: 'word', note: 'side work after the whole calculation', problem: 'Simplify 2 · 9 + 5 · 3', opts: { word: true }, lines: ['2 · 9 + 5 · 3', '2 · 9 = 18', '18 + 15', '33'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'NW8', group: 'word', note: 'side work, then the answer alone', problem: 'Simplify (5 + 1 + 13 + 9 + 12)/5', opts: { word: true }, lines: ['5 + 1 + 13 + 9 + 12 = 40', '8'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'NW9', group: 'word', note: 'side work with its result off is a slip with the arithmetic, not with the story', problem: 'Simplify (5 + 1 + 13 + 9 + 12)/5', opts: { word: true }, lines: ['5 + 1 + 13 + 9 + 12 = 41', '41/5'], expect: { firstWrong: 0, state: 'wrong', reason: 'false-arithmetic', mistake: 'arithmetic' } },
+    { id: 'NW10', group: 'word', note: 'guard: a true line with numbers the story does not use keeps "doesn\'t match the story"', problem: 'Simplify (5 + 1 + 13 + 9 + 12)/5', opts: { word: true }, lines: ['20 + 20 = 40', '40/5 = 8'], expect: { firstWrong: 0, state: 'wrong', reason: 'model-mismatch' } },
+    { id: 'NW11', group: 'word', note: 'guard: a true line whose value is no part of the target keeps "doesn\'t match the story"', problem: 'Simplify (5 + 1 + 13 + 9 + 12)/5', opts: { word: true }, lines: ['5 · 13 = 65', '40/5 = 8'], expect: { firstWrong: 0, state: 'wrong', reason: 'model-mismatch' } },
+    { id: 'NW12', group: 'word', note: 'guard: the story\'s numbers put together the wrong way keep "doesn\'t match the story"', problem: 'Simplify 2 · 9 + 5 · 3', opts: { word: true }, lines: ['2 · 3 = 6', '9 + 15'], expect: { firstWrong: 0, state: 'wrong', reason: 'model-mismatch' } },
+    { id: 'NW13', group: 'numeric', note: 'guard: on a plain Simplify problem (no story) a number line is the work itself, judged as before', problem: 'Simplify 2 · 9 + 5 · 3', lines: ['2 · 9 = 18', '18 + 15', '33'], expect: { firstWrong: 0, state: 'wrong', reason: 'not-equivalent' } },
+    // review item 248 (the owner: a decimal comma is read as a decimal wherever it is clear, in any language): a comma
+    // between digits with no space after it is a decimal point; a thousands comma, a list, a point and "2, 5" are not
+    { id: 'DC1', group: 'linear', note: 'a Spanish decimal comma (was: read as x = 2 or x = 5)', problem: 'Resuelve 2x = 5', lines: ['x = 2,5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'DC2', group: 'linear', note: 'a decimal comma in English too', problem: 'Solve 2x = -5', lines: ['x = -2,5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'DC3', group: 'rounding', note: 'a rounded answer with a decimal comma', problem: 'Solve 2.4x = 8. Round to the nearest hundredth.', lines: ['x ≈ 3,33'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'DC4', group: 'rounding', note: 'decimal commas in the problem and in every line', problem: 'Resuelve 2,4x = 8. Redondea a la centésima.', lines: ['x = 8/2,4', 'x ≈ 3,33'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'DC5', group: 'linear', note: 'a decimal comma inside parentheses that is no point', problem: 'Resuelve 2(x + 1,5) = 6', lines: ['x + 1,5 = 3', 'x = 1,5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'DC6', group: 'linear', note: 'three digits after a comma with a whole part of 0 are a decimal', problem: 'Solve 8x = 1', lines: ['x = 0,125'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'DC7', group: 'numeric', note: 'a decimal comma under a square root', problem: 'Simplify √6,25', lines: ['2,5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'DC8', group: 'quadratic', note: 'x = 2,5 is the decimal 2.5, not the roots 2 and 5 (the owner\'s decision; was complete)', problem: 'Solve x^2 - 7x + 10 = 0', lines: ['x = 2,5'], expect: { firstWrong: 0, state: 'wrong', reason: 'changes-solutions' } },
+    { id: 'DC9', group: 'quadratic', note: 'guard: with a space after the comma, x = 2, 5 stays two answers', problem: 'Solve x^2 - 7x + 10 = 0', lines: ['x = 2, 5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'DC10', group: 'quadratic', note: 'guard: "x = 2 or x = 5" stays two answers', problem: 'Solve x^2 - 7x + 10 = 0', lines: ['x = 2 or x = 5'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'DC11', group: 'linear', note: 'guard: a thousands comma stays a thousands comma', problem: 'Solve x + 1000 = 3000', lines: ['x = 2,000'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'DC12', group: 'quadratic', note: 'guard: a run of bare commas stays a list of answers', problem: 'Solve (x - 1)(x - 2)(x - 3) = 0', lines: ['x = 1,2,3'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'DC13', group: 'system', note: 'guard: a point alone in its parentheses stays a point', problem: 'Solve the system: x + y = 7 and x - y = -3', lines: ['(2,5)'], expect: { firstWrong: -1, state: 'complete' } },
     // ---------------------------------------------------------------- build step 1: messy lines from paper
     { id: 'MS1', group: 'parsing', note: 'a line of words about the step is a note, and the lines after it are checked', problem: 'Solve 2x + 3 = 11', lines: ['subtract 3 from both sides', '2x = 8', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'MS2', group: 'parsing', note: 'the same operation under both sides ("/2 /2") is a note', problem: 'Solve 2x + 3 = 11', lines: ['-3 -3', '2x = 8', '/2 /2', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },
@@ -1688,10 +1719,11 @@ module.exports = {
     // 5a-13: a literal equation with y as a second letter never reads " y " as the Spanish "and"
     { id: 'RV142', group: 'literal', note: 'guard: x = 2 y - 1 with y a letter of the problem is one answer', problem: 'Solve x - 2y = -1 for x', lines: ['x = 2 y - 1'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV143', group: 'literal', note: 'guard: x = 2 y -1 with y a letter of the problem is one answer', problem: 'Solve x - 2y = -1 for x', lines: ['x = 2 y -1'], expect: { firstWrong: -1, state: 'complete' } },
-    // 5a-17: a comma between two digits ("2,5", the Spanish way to write 2.5) is never read as a list of answers
-    { id: 'RV144', group: 'linear', note: 'guard: "2,5" alone stays unreadable, as before', problem: 'Resuelve 2x = 5', lines: ['2,5'], expect: { firstWrong: -1, state: 'unreadable' } },
+    // 5a-17: a comma between two digits ("2,5", the Spanish way to write 2.5) is never read as a list of answers; since
+    // ideas step 1 (review item 248) it is read as the decimal 2.5
+    { id: 'RV144', group: 'linear', note: 'a decimal comma (ideas step 1, the owner\'s decision; was unreadable): "2,5" alone is 2.5, the answer', problem: 'Resuelve 2x = 5', lines: ['2,5'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV145', group: 'linear', note: 'guard: "x = {2,5}" stays unreadable, as before', problem: 'Resuelve 2x = 5', lines: ['x = {2,5}'], expect: { firstWrong: -1, state: 'unreadable' } },
-    { id: 'RV146', group: 'linear', note: 'guard: "2,5" after a right line stays unreadable', problem: 'Resuelve 4x = 10', lines: ['2x = 5', '2,5'], expect: { firstWrong: -1, state: 'unreadable' } },
+    { id: 'RV146', group: 'linear', note: 'a decimal comma (ideas step 1, the owner\'s decision; was unreadable): "2,5" after a right line is 2.5, the answer', problem: 'Resuelve 4x = 10', lines: ['2x = 5', '2,5'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RV147', group: 'quadratic', note: 'a bare list with no space after the comma, -3,-2, is still the two answers', problem: 'Solve x^2 + 5x + 6 = 0', lines: ['(x + 2)(x + 3) = 0', '-3,-2'], expect: { firstWrong: -1, state: 'complete' } },
     // ---------------------------------------------------------------- November 2026 review: engine, part 2
     // 14b-1: an abs, square-root or 1-over-x equation whose answers lie past the sample window is solved right

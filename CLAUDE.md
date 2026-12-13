@@ -633,6 +633,22 @@ this one describes the layout at more length, file by file. If they disagree, th
   answers tried with no work on one problem (`state.aoTried`, memory only) show the `ao-nudge` line over the feedback;
   `tree.aoNudged` counts those problems per skill for the flag `answer-guessing` (move `show-one-step`; `handoff.answerGuessing`
   in `src/tree-config.js`). Tested by `test/answer-only.js` (in `npm test`) and `test/e2e.js` (`E2E_ONLY=answer-only`).
+- Natural work (ideas step 1; engine only, nothing new on the page). Story side work (review item 246): in word mode on
+  a story whose answer is one number (`P.numeric`: a Simplify or Evaluate target), a line with no letter and only "="
+  whose worked-out sides use only the target's numbers (or an earlier side line's result) and are worth a part of the
+  target (any piece of it, or the sum or product of two or more terms or factors of one of its sums or products, in any
+  order: `storySide(P, L, trees, known)` in `src/engine.js`) is `status: 'side'` when true ("5 + 1 + 13 + 9 + 12 = 40"
+  then "40/5 = 8" on a mean; "3 · 7 = 21" on "Evaluate 5 + 3m for m = 7"); with its result off, where it would be the
+  student's equation, it is `false-arithmetic` and not the model line. A line worth no part of the target, or with other
+  numbers, keeps `model-mismatch`; a plain Simplify problem (no story) and a story checked without `word` (Regents
+  practice) are judged as before. The decimal comma (review item 248; the owner: a decimal wherever it is clear, in any
+  language): `normalize()` and `normalizeMap()` read a comma between digits with no space after it as a decimal point
+  (`DECIMAL_COMMA`, `decimalComma`: "x = 2,5" is 2.5, "x ≈ 3,33", "√6,25", "2,4x"), the rule the data kind reads
+  "r ≈ 0,85" by; never a thousands comma (three digits after it unless the whole part is 0: "1,000" is 1000, "0,125" is
+  0.125), a list ("1,2,3": a comma right before or after the number), a point alone in its parentheses ("(2,5)",
+  "(-2,5)") or a comma with a space ("x = 2, 5" and "x = 2 or x = 5" stay two answers, so "x = 2,5" on a quadratic with
+  roots 2 and 5 is now the decimal 2.5). Tested by `test/cases.js` (NW1 to NW13, DC1 to DC13; RV144 and RV146 now read
+  "2,5" as 2.5).
 - Messy lines (build step 1): before checking a Solve, Simplify, Factor, Evaluate, system or literal-equation problem
   (`cleanable(P)`), `check()` reads each line through `StepCheck.lineSpan(raw)` / `cleanLine(raw)`: step numbers,
   "Step 2:", bullets and a label before a colon in front; check marks, "!", smileys, "<-- answer", a note in
