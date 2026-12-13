@@ -57,6 +57,24 @@
 .t-how summary { cursor: pointer; font-weight: 700; color: var(--ink); }
 .t-how[open] summary { margin-bottom: .2rem; }
 
+/* "Make a link for my class" (ideas step 2): one panel, the kind of link, its picker, the class code, the link */
+.t-links { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
+.t-links .t-sub { margin-top: -.4rem; }
+.lk-kinds { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; min-width: 0; }
+.lk-kinds legend { font-weight: 700; color: var(--ink); padding: 0; margin-bottom: .35rem; }
+.lk-kind { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; }
+.lk-kind input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--pen); }
+.lk-select, .lk-text, .lk-class { width: 100%; max-width: 100%; min-width: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm);
+  padding: .55rem .7rem; background: var(--sheet); color: var(--ink); font: inherit; font-size: .95rem; }
+.lk-select, .lk-class { min-height: 44px; }
+.lk-class { max-width: 14rem; text-transform: uppercase; }
+.lk-text { resize: vertical; line-height: 1.45; }
+.lk-out { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+.lk-out:empty { display: none; }
+.lk-left-title, .lk-summary { font-weight: 700; color: var(--ink); }
+.lk-left li, .lk-list li { overflow-wrap: anywhere; }
+.lk-list { margin: 0; padding-left: 1.6rem; color: var(--ink); }
+
 /* delete all */
 .t-danger { border-color: color-mix(in srgb, var(--warn) 45%, var(--rule)); }
 .t-btn-outline { background: transparent; border-color: var(--warn); color: var(--warn); }

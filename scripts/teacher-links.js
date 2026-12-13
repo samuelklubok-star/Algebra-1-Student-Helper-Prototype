@@ -1,7 +1,7 @@
 'use strict';
 // Teacher links (build step 5): writes docs/teacher-links.md, the list of every link a teacher can share: one per NYS
 // Algebra I standard and one per skill, each with the problems it opens (src/links.js resolve(), the same rule the
-// page runs). Run it after editing data/skills.json, src/problems.js, the pool or src/links.js: npm test
+// page runs), and how to send your own typed problems (p=) or make a link on the teacher page. Run it after editing data/skills.json, src/problems.js, the pool or src/links.js: npm test
 // (test/links.js) fails while the file is out of date.
 //   node scripts/teacher-links.js            write the file
 //   node scripts/teacher-links.js --print    print it
@@ -31,10 +31,21 @@ function build() {
   lines.push('- `skill=<id>`: the problems of one skill, up to ' + config.maxProblems + ' (up to ' + config.maxSkills + ' skills, joined by commas).');
   lines.push('- `standard=<code>`: the problems of the skills tagged with that NYS Algebra I standard, up to ' + config.maxProblems + ' (`A.REI.3` and `AI-A.REI.3` both work).');
   lines.push('- `set=<id>,<id>,...`: these problems in this order, up to ' + config.maxSet + '. In the teacher view, "Copy a link to this problem" gives one problem\'s link.');
+  lines.push('- `p=<problem>`: your own problem, typed as you would write it on the board. Repeat `p=` once for each problem');
+  lines.push('  (`?p=Solve%203x%20%2B%205%20%3D%2020&p=Factor%20x%5E2%20-%209`), up to ' + config.maxTyped + ', each at most ' + config.maxTypedChars + ' characters, in the order of');
+  lines.push('  the link. Each problem is written with `encodeURIComponent` (a `+` is `%2B`; a `+` typed by hand stays a plus, never a');
+  lines.push('  space). The page reads each one as "My own problem" does; one it can\'t read is left out, and one line tells the');
+  lines.push('  student how many were left out. A meaning question goes by its id (`set=`): typed into a link, its answer would');
+  lines.push('  be in the address. Your problems count as "custom" in class totals, like a problem a student types.');
   lines.push('');
-  lines.push('For example `/?standard=A.REI.3`, or `/?class=K7QM-2P&skill=lin-distribute` with a class code. The set shows on');
-  lines.push('Practice as "From your teacher" and the first problem opens on the sheet. A link the page cannot use opens the');
-  lines.push('page as usual with one line saying so.');
+  lines.push('The easiest way to make any of these is **Make a link for my class** on the teacher page (`/teacher`): pick a skill or a');
+  lines.push('standard, paste problem ids or links, or type a worksheet one problem per line (it says which lines the checker');
+  lines.push('can\'t read before you share the link), add your class code if you have one, and copy the link.');
+  lines.push('');
+  lines.push('For example `/?standard=A.REI.3`, or `/?class=K7M2QX&skill=lin-distribute` with a class code. The set shows on');
+  lines.push('Practice as "From your teacher" and the first problem opens on the sheet. When a link has more than one of these,');
+  lines.push('the first in the order `set`, `p`, `skill`, `standard` is used. A link the page cannot use opens the page as usual');
+  lines.push('with one line saying so.');
   lines.push('');
   lines.push('## By standard');
   lines.push('');

@@ -81,19 +81,30 @@
   // says the coach is off. Nothing in the address, the storage or the page itself can turn it on or off.
   // Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens Practice on a short set
   // of bank problems, the topic "From your teacher" ('link'). Worked out once from the address and the bank, never
-  // stored; a link the page can't use opens the page as usual with one line (link-none).
+  // stored; a link the page can't use opens the page as usual with one line (link-none). Ideas step 2: ?p= carries the
+  // teacher's own typed problems, read by the engine as "My own problem" reads one; each gets an id of its own ("link:1")
+  // and is a typed problem everywhere else (linkTypedNow: not a bank problem, "custom" in the class totals, a hash in the
+  // tree's record). One the engine can't read is skipped, and one line says how many (link-skipped).
   var LINK = null;
   function linkSet() {
     if (LINK) return LINK;
     var LKS = window.StepCheckLinks, cfg = window.StepCheckStepsConfig && window.StepCheckStepsConfig.links;
     var parsed = LKS ? LKS.parse(window.location.search || '', cfg) : null;
-    LINK = parsed ? LKS.resolve(parsed, { problems: D.problems, skills: window.StepCheckSkillMap || [] }, cfg) : { kind: null, ids: [], skills: [], standards: [], unknown: [] };
+    LINK = parsed ? LKS.resolve(parsed, { problems: D.problems, skills: window.StepCheckSkillMap || [], analyze: function (tx) { return S.analyzeProblem(tx); } }, cfg) :
+      { kind: null, ids: [], skills: [], standards: [], unknown: [], typed: {}, skipped: [] };
     return LINK;
   }
   function linkOn() { return linkSet().ids.length > 0; }
-  // the problems of a topic: the teacher's set in its order, else the bank's problems of that topic
+  // a typed problem of the link: its words, else null (a bank id, or no link)
+  function linkTypedText(id) { var ty = linkSet().typed; return ty && Object.prototype.hasOwnProperty.call(ty, id) ? ty[id] : null; }
+  // the problem on the sheet is one of the teacher's typed problems (under "From your teacher")
+  function linkTypedNow() { return state.topic === 'link' && linkTypedText(state.problemId) != null; }
+  // the problem on the sheet is typed text, not a bank problem: "My own problem", or a typed problem of a teacher link
+  function ownTopic() { return state.topic === 'custom' || linkTypedNow(); }
+  // the problems of a topic: the teacher's set in its order (a typed problem as { id, text, typed }), else the bank's
+  // problems of that topic
   function topicList(id) {
-    if (id === 'link') return linkSet().ids.map(function (pid) { return practice(pid); }).filter(Boolean);
+    if (id === 'link') return linkSet().ids.map(function (pid) { var tx = linkTypedText(pid); return tx != null ? { id: pid, text: tx, typed: true } : practice(pid); }).filter(Boolean);
     return D.problems.filter(function (p) { return p.topic === id; });
   }
   var SCHOOL = (function () {
@@ -622,15 +633,16 @@
     return TOPIC_MORE[id] || id;
   }
   // the open problem is a bank problem (practice(state.problemId) reads it): not "My own problem", the path, "Which move
-  // comes first?" or "Find the mistake". A "Regents practice" question with shown work counts (practice() answers it
-  // through rgBank); "Today's session" leaves it out by itself (ssBankTopic).
-  function bankTopic() { return state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which' && state.topic !== 'find'; }
+  // comes first?", "Find the mistake" or a teacher link's typed problem. A "Regents practice" question with shown work
+  // counts (practice() answers it through rgBank); "Today's session" leaves it out by itself (ssBankTopic).
+  function bankTopic() { return state.topic !== 'custom' && state.topic !== 'path' && state.topic !== 'which' && state.topic !== 'find' && !linkTypedNow(); }
   function practice(id) {
     for (var i = 0; i < D.problems.length; i++) if (D.problems[i].id === id) return D.problems[i];
     return rgBank(id);   // "Regents practice": the question with shown work that is on the sheet now, else null
   }
   function problemText() {
     if (state.topic === 'custom') return state.custom;
+    if (linkTypedNow()) return linkTypedText(state.problemId);   // a teacher link's typed problem (ideas step 2)
     if (state.topic === 'path') return state.pathProblem || '';
     if (state.topic === 'which') return WMS.cur ? WMS.cur.text : '';
     if (state.topic === 'find') return '';   // "Find the mistake" shows a student's work in place of the sheet: no problem is on it
@@ -652,7 +664,7 @@
     if (state.topic === 'path') return 'path:' + S.normalize(state.pathProblem || '', { keepVerb: true });
     if (state.topic === 'which') return 'which:' + S.normalize(WMS.cur ? WMS.cur.text : '', { keepVerb: true });
     if (state.topic === 'find') return 'find:';
-    return state.topic === 'custom' ? 'custom:' + S.normalize(state.custom, { keepVerb: true }) : state.problemId;
+    return ownTopic() ? 'custom:' + S.normalize(problemText(), { keepVerb: true }) : state.problemId;
   }
 
   // ---------------------------------------------------------------- problem picker
@@ -769,6 +781,9 @@
     var all = topicList(state.topic), poolHere = isLink ? [] : all.filter(function (p) { return p.pool; });
     var open = isLink || !!state.morePractice[state.topic];
     if (isLink) body.appendChild(h('p', { class: 'link-intro', id: 'link-intro', text: all.length === 1 ? t('link-intro-1') : t('link-intro', { n: all.length }) }));
+    // typed problems the engine could not read, or left out (ideas step 2): one kind line with how many
+    var skipped = isLink ? linkSet().skipped.length : 0;
+    if (skipped) body.appendChild(h('p', { class: 'link-intro link-skipped', id: 'link-skipped', text: skipped === 1 ? t('link-skipped-1') : t('link-skipped', { n: skipped }) }));
     var shown = all.filter(function (p) { return !p.pool || open || p.id === state.problemId; });   // closed: only the pool problem being worked on stays
     // a story's button is its title; when two stories in the list share one, each says its main skill under the title,
     // and a number when the skill is shared too, so no two buttons have the same name
@@ -3361,12 +3376,13 @@
     }
     inTeacherRows(row);   // a meaning question: the key, the picks and the student's own words (Part 4, item 14)
     // Skills from the skill map (data/skills.json) that this practice problem is tagged with, main skill first.
-    var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : state.topic === 'which' ? { skills: attemptSkills() } : state.topic === 'find' ? null : practice(state.problemId);
+    var tagged = ownTopic() ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : state.topic === 'which' ? { skills: attemptSkills() } : state.topic === 'find' ? null : practice(state.problemId);
     var skillNames = function (ids) { return ids.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '); };
     if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) row('Skills', skillNames(tagged.skills));
     // teacher links (build step 5): copy a link to this problem or to its main skill. The id goes into the copied link
     // only; the teacher view names problems by their words (review 12-6)
     if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn()) row('Teacher link', linkCopyRow(tagged.id, tagged.skills[0]));
+    else if (ownTopic() && linkTypedOk(problemText())) row('Teacher link', linkCopyRow(null, null, problemText()));   // a typed problem: ?p= (ideas step 2)
     // the print pack (build step 6): fresh problems of this skill, with or without the answer key
     if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn() && window.StepCheckPrint && prnPick([tagged.skills[0]], 1).length) {   // (a skill whose problems all need the screen: none)
       var pSkill = tagged.skills[0];
@@ -3377,7 +3393,7 @@
       }));
     }
     // A typed problem gets its skills from its shape (StepCheckData.skillsFor); none means the shape isn't one it knows.
-    if (state.topic === 'custom' && problemText() && window.StepCheckSkills) {
+    if (ownTopic() && problemText() && window.StepCheckSkills) {
       var typed = typedSkills();
       if (typed.length) row("Skills (from the problem's shape)", skillNames(typed));
       else row('Skills', 'not sure for this problem');
@@ -3453,7 +3469,7 @@
     H.picture = card; H.demo = false;
     picSeenNote(card.model, 'coach');   // proposal 3.1: "What's next?" level 3 then draws the skill's other picture
     noteHelp('card', false);   // opens by itself on a check
-    H.record = { key: key, problem: state.topic === 'custom' || state.topic === 'path' ? state.topic : state.problemId, lineNo: card.lineNo, kind: card.kind, model: card.model, tag: card.tag,
+    H.record = { key: key, problem: ownTopic() ? 'custom' : state.topic === 'path' ? 'path' : state.problemId, lineNo: card.lineNo, kind: card.kind, model: card.model, tag: card.tag,
       caption: card.caption.key, canDemo: !!card.demo, demo: false, hintAfter: false, checks: 0, fixed: false, open: true };
     state.session.pictures.push(H.record);
   }
@@ -4727,10 +4743,10 @@
   function ckSend(ev) { if (ckReady()) state.clicked = CK.step(state.clicked, ev).state; }
   function ckId() { var A = state.attempt; return A && A.key === problemKey() ? A.id : null; }
   function ckStart() {
-    var A = state.attempt, path = state.topic === 'path', custom = state.topic === 'custom', tagged = custom || path ? null : practice(state.problemId), set = path ? state.pathSet : null;
+    var A = state.attempt, path = state.topic === 'path', custom = ownTopic(), tagged = custom || path ? null : practice(state.problemId), set = path ? state.pathSet : null;
     // "Which move comes first?" and "Find the mistake" are not like-terms practice: no start (state.problemId is not theirs)
     if (!A || !ckReady() || wordProblem() || state.topic === 'which' || state.topic === 'find') return;
-    ckSend({ type: 'start', id: A.id, problem: path ? 'path' : state.topic === 'custom' || state.topic === 'regents' ? 'custom' : state.problemId, text: problemText(),
+    ckSend({ type: 'start', id: A.id, problem: path ? 'path' : custom || state.topic === 'regents' ? 'custom' : state.problemId, text: problemText(),
       skills: set ? set.skills : tagged ? tagged.skills : custom ? typedSkills() : [], source: path ? 'path' : 'page', level: set ? set.level : null, stage: set ? set.stage : null,
       prefilled: set ? set.prefill.length > 0 : null });
   }
@@ -5403,7 +5419,7 @@
     if (state.topic === 'path') return state.pathSet ? state.pathSet.skills || [] : [];
     if (state.topic === 'which') return WMS.cur ? (WMS.cur.skills || []).slice() : [];
     if (state.topic === 'find') return [];
-    if (state.topic === 'custom') return typedSkills();
+    if (ownTopic()) return typedSkills();
     var p = practice(state.problemId);
     return p && p.skills ? p.skills.slice() : [];
   }
@@ -11621,16 +11637,27 @@
     var m = /[?&]class=([^&#]*)/.exec(window.location.search || '');
     return window.location.origin + window.location.pathname + '?' + (m ? 'class=' + m[1] + '&' : '') + q;
   }
-  function linkCopyRow(problemId, skillId) {
+  // typed: a typed problem ("My own problem", or a teacher link's own), copied as ?p= with its words (one button)
+  function linkCopyRow(problemId, skillId, typed) {
     var said = h('span', { class: 'link-copied', id: 'link-copied', role: 'status' });
     var copy = function (q) {
       var done = function (ok) { said.textContent = ok ? ' Copied.' : ' Your browser did not copy it.'; };
       try { navigator.clipboard.writeText(linkUrl(q)).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
     };
+    if (typed != null) {
+      return h('span', null,
+        h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-problem', onclick: function () { copy('p=' + encodeURIComponent(typed)); } }, 'Copy a link to this problem'),
+        said);
+    }
     return h('span', null,
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-problem', onclick: function () { copy('set=' + encodeURIComponent(problemId)); } }, 'Copy a link to this problem'), ' ',
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-skill', onclick: function () { copy('skill=' + encodeURIComponent(skillId)); } }, 'Copy a link to this skill'),
       said);
+  }
+  // a typed problem a link can carry (the reader's own rule, src/links.js typedCheck)
+  function linkTypedOk(text) {
+    var LKS = window.StepCheckLinks;
+    return !!(text && LKS && LKS.typedCheck(text, function (tx) { return S.analyzeProblem(tx); }, window.StepCheckStepsConfig && window.StepCheckStepsConfig.links).ok);
   }
   // ---- Print pack (build step 6, src/printpack.js): fresh problems on paper. A sheet is drawn into .print-sheet at the
   // end of the body and printed with the browser's own print; html.is-printing hides the rest of the page for it, and the

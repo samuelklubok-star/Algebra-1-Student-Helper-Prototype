@@ -13146,6 +13146,246 @@ async function linksChecks(browser) {
   }
 }
 
+// Ideas step 2: the teacher's own typed problems in a link (?p=) and "Make a link for my class" on the teacher page.
+// Which problems a link opens is worked out in Node with the same rules (src/links.js and the engine).
+async function linksPlusChecks(browser) {
+  const STR = require('../src/strings.js');
+  const LKS = require('../src/links.js');
+  const SE = require('../src/engine.js');
+  const CFG = require('../src/steps-config.js');
+  const os = require('os');
+  const { createServer } = require('../server/index.js');
+  const enc = encodeURIComponent;
+  const listIds = (page) => page.$$eval('#topic-body .problem-btn', (bs) => bs.map((b) => b.getAttribute('data-id')));
+  const lineVals = (page) => page.$$eval('[id^="line-"]', (els) => els.filter((e) => /^line-\d+$/.test(e.id)).map((e) => e.value));
+  const P1 = 'Solve 3x + 5 = 20', BAD = 'Sovle 2x = 4', P2 = 'Factor x^2 - 9', P3 = 'Simplify 2(x + 3) - 4';
+  const Q = '?p=' + enc(P1) + '&p=' + enc(BAD) + '&p=' + enc(P2) + '&p=' + enc(P3) + '&p=' + enc('solve 3x+5 = 20');
+  const want = LKS.resolve(LKS.parse(Q, CFG.links), { analyze: (t) => SE.analyzeProblem(t) }, CFG.links);
+  ok('links-plus: the rule in Node gives three typed problems and one skipped', JSON.stringify(want.ids) === '["link:1","link:2","link:3"]' && want.skipped.length === 1, want);
+  const solve = async (page, lines) => {
+    for (let i = 0; i < lines.length; i++) {
+      if (i) await page.press('#line-' + (i - 1), 'Enter');
+      await page.fill('#line-' + i, lines[i]);
+    }
+    await page.click('#btn-check');
+  };
+  // 1. the student page, English at 1280 px and Spanish at 320 px
+  for (const c of [{ lang: 'en', q: Q, opts: {} }, { lang: 'es', q: '?lang=es&' + Q.slice(1), opts: { viewport: { width: 320, height: 640 } } }]) {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({ query: c.q }, c.opts));
+    const W = (k, p) => { let s = STR[c.lang][k]; Object.keys(p || {}).forEach((x) => { s = s.replace('{' + x + '}', p[x]); }); return s; };
+    await page.waitForSelector('#tab-link');
+    ok('links-plus (' + c.lang + '): "From your teacher" is the first pill and it is open', await page.$eval('#tab-link', (b) => b.getAttribute('aria-selected') === 'true' && b.parentNode.firstElementChild === b));
+    ok('links-plus (' + c.lang + '): the teacher\'s three readable problems, in the link\'s order, the same one once', JSON.stringify(await listIds(page)) === JSON.stringify(want.ids), JSON.stringify(await listIds(page)));
+    const btns = await page.$$eval('#topic-body .problem-btn', (bs) => bs.map((b) => b.textContent.replace(/\s+/g, ' ').trim()));
+    ok('links-plus (' + c.lang + '): each button shows the problem\'s math', /3x \+ 5 = 20/.test(btns[0]) && /x\s*²|x\^2|x2/.test(btns[1]) && /2\(x \+ 3\)/.test(btns[2]), JSON.stringify(btns));
+    ok('links-plus (' + c.lang + '): one line says the teacher picked them', (await text(page, '#link-intro')).trim() === W('link-intro', { n: 3 }));
+    ok('links-plus (' + c.lang + '): one kind line says one problem could not open', (await text(page, '#link-skipped')).trim() === W('link-skipped-1'), await text(page, '#link-skipped'));
+    ok('links-plus (' + c.lang + '): the skipped problem\'s words are nowhere on the page', !(await page.evaluate(() => document.body.textContent)).includes('Sovle'));
+    ok('links-plus (' + c.lang + '): the first problem on the sheet, an empty line, no sample work', /3x \+ 5 = 20/.test(await text(page, '#problem-line')) &&
+      JSON.stringify(await lineVals(page)) === '[""]' && (await text(page, '#feedback-body')).includes(W('ready-t')) && await page.$eval('#btn-sample', (b) => b.disabled));
+    ok('links-plus (' + c.lang + '): no page scroll sideways', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    // a step that needs another look gets the engine's mark, as on any problem
+    await solve(page, ['3x = 25']);
+    await page.waitForSelector('#row-0.is-wrong');
+    ok('links-plus (' + c.lang + '): a slip on the teacher\'s problem is marked like any slip', true);
+    await page.fill('#line-0', '3x = 15');
+    await solve(page, ['3x = 15', 'x = 5']);
+    await page.waitForSelector('#next-win');
+    await page.click('#next-win');
+    await page.waitForFunction(() => { const b = document.querySelector('#topic-body .problem-btn[aria-pressed="true"]'); return b && b.getAttribute('data-id') === 'link:2'; });
+    ok('links-plus (' + c.lang + '): "Next problem" follows the teacher\'s set to the second typed problem', /x/.test(await text(page, '#problem-line')) && JSON.stringify(await lineVals(page)) === '[""]');
+    // a bank pill and back: the pill opens the teacher's first problem again
+    await page.click('#tab-linear');
+    await page.click('#tab-link');
+    ok('links-plus (' + c.lang + '): the pill opens the set again at its first problem', await page.$eval('#topic-body .problem-btn', (b) => b.getAttribute('aria-pressed') === 'true' && b.getAttribute('data-id') === 'link:1'));
+    ok('links-plus (' + c.lang + '): nothing stored', await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ''));
+    ok('links-plus (' + c.lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 2. a link whose typed problems the engine can't read: the page as usual, with link-none
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?p=' + enc(BAD) + '&p=' + enc('hello there') });
+    await page.waitForSelector('#link-none');
+    ok('links-plus: no readable problem, one line and the page as usual', (await text(page, '#link-none')).trim() === STR.en['link-none'] && !(await page.$('#tab-link')) && !!(await page.$('#feedback-body .verdict')));
+    ok('links-plus: no readable problem, its words are nowhere on the page', !(await page.evaluate(() => document.body.textContent)).includes('Sovle'));
+    ok('links-plus: no readable problem, no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 3. the teacher view: the typed problem is "their own problem" in every row, and its link is ?p=
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?p=' + enc(P1) });
+    await page.waitForSelector('#tab-link');
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' });
+    await teacherSwitch(page, '#teacher-toggle', true);
+    await page.waitForSelector('#link-copy-problem');
+    const tv = await text(page, '#teacher');
+    ok('links-plus: the teacher view shows the problem, its answer and its skills from its shape, no "link:" id', tv.includes(P1) && tv.includes("Skills (from the problem's shape)") && !/link:1/.test(tv) && !(await page.$('#link-copy-skill')), tv.slice(0, 500));
+    await page.click('#link-copy-problem');
+    await page.waitForFunction(() => /Copied/.test(document.getElementById('link-copied').textContent));
+    const c1 = await page.evaluate(() => navigator.clipboard.readText());
+    ok('links-plus: "Copy a link to this problem" gives ?p= with the problem\'s words', c1 === 'https://artifact.test/?p=' + enc(P1), c1);
+    ok('links-plus: teacher view, no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 4. class totals: a typed problem counts as "custom", with the five fields and nothing more
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-linksplus-'));
+  const server = createServer({
+    client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+    classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } }
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  try {
+    const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+    const totals = async () => (await (await fetch(base + '/api/class/' + made.code + '/totals', { headers: { authorization: 'Bearer ' + made.key } })).json()).periods['7'];
+    const S1 = await serverPage(browser, base + '/?class=' + made.code + '&p=' + enc(P1) + '&p=' + enc(P2));
+    const sp = S1.page;
+    const bodies = [];
+    sp.on('request', (req) => { if (/\/api\/class\/event$/.test(req.url())) { try { bodies.push(JSON.parse(req.postData() || '{}')); } catch (e) { bodies.push({ bad: true }); } } });
+    await sp.waitForSelector('#class-leave');
+    await sp.waitForSelector('#tab-link');
+    await solve(sp, ['3x = 25']);
+    await sp.waitForSelector('#row-0.is-wrong');
+    await sp.fill('#line-0', '3x = 15');
+    await solve(sp, ['3x = 15', 'x = 5']);
+    await sp.waitForSelector('#next-win');
+    let tot;
+    for (let i = 0; i < 40; i++) { tot = await totals(); if (tot.finished.custom === 1) break; await new Promise((r) => setTimeout(r, 100)); }
+    ok('links-plus class: the teacher\'s typed problem counts as "custom" (never "link:1")', tot.finished.custom === 1 && !Object.keys(tot.finished).some((k) => /link/.test(k)), tot);
+    ok('links-plus class: every message has the five fields only, and names no typed words', bodies.length > 0 && bodies.every((b) => Object.keys(b).every((k) => ['code', 'problem', 'outcome', 'was', 'mistakes'].includes(k)) && b.problem === 'custom') &&
+      !JSON.stringify(bodies).includes('3x'), JSON.stringify(bodies));
+    // joining the class wrote the address again (URLSearchParams: a space is "+"): a reload opens the same problems
+    ok('links-plus class: the page wrote the class into the address in its own way', /p=Solve\+3x/.test(sp.url()), sp.url());
+    await sp.reload();
+    await sp.waitForSelector('#tab-link');
+    ok('links-plus class: after the address was written again, a reload opens the same two problems', JSON.stringify(await listIds(sp)) === '["link:1","link:2"]' && /3x \+ 5 = 20/.test(await text(sp, '#problem-line')), [sp.url(), await listIds(sp)]);
+    ok('links-plus class: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
+    await S1.ctx.close();
+
+    // 5. "Make a link for my class" on the teacher page
+    const T = await serverPage(browser, base + '/teacher');
+    const tp = T.page;
+    await T.ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
+    await tp.waitForSelector('#lk');
+    ok('maker: the panel and its heading are on the teacher page', (await text(tp, '#lk-title')).trim() === 'Make a link for my class' && (await text(tp, '#lk')).includes('never anything about a student'));
+    const unlabeled = async () => tp.$$eval('#lk input, #lk select, #lk textarea', (els) => els.filter((e) => !(e.id && document.querySelector('label[for="' + e.id + '"]'))).map((e) => e.id || e.name));
+    ok('maker: every control has a label', (await unlabeled()).length === 0, await unlabeled());
+    // a skill
+    await tp.selectOption('#lk-skill', 'lin-distribute');
+    await tp.click('#lk-make');
+    await tp.waitForSelector('#lk-link');
+    const LMD = require('../scripts/link-maker-data.js').build();
+    const nDist = LMD.skills.find((s) => s.id === 'lin-distribute').n;
+    ok('maker: a skill gives ?skill= and says how many problems it opens', (await tp.inputValue('#lk-link')) === base + '/?skill=lin-distribute' && (await text(tp, '#lk-summary')).includes(nDist + ' problems'), [await tp.inputValue('#lk-link'), await text(tp, '#lk-summary')]);
+    ok('maker: the focus is on the link, ready to copy', await tp.evaluate(() => document.activeElement && document.activeElement.id === 'lk-link'));
+    await tp.click('#lk-copy');
+    await tp.waitForFunction(() => /Copied/.test(document.getElementById('lk-copy-msg').textContent));
+    ok('maker: Copy link copies the link', (await tp.evaluate(() => navigator.clipboard.readText())) === base + '/?skill=lin-distribute');
+    // a standard, by keyboard: the arrow keys move between the kinds
+    await tp.focus('#lk-kind-skill');
+    await tp.keyboard.press('ArrowDown');
+    await tp.waitForSelector('#lk-standard');
+    ok('maker: the arrow keys pick "A standard", the old link goes, the focus stays on the choice', await tp.evaluate(() => document.activeElement && document.activeElement.id === 'lk-kind-standard') && !(await tp.$('#lk-link')));
+    await tp.selectOption('#lk-standard', 'A.REI.3');
+    await tp.focus('#lk-make');
+    await tp.keyboard.press('Enter');
+    await tp.waitForSelector('#lk-link');
+    ok('maker: a standard gives ?standard=', (await tp.inputValue('#lk-link')) === base + '/?standard=A.REI.3', await tp.inputValue('#lk-link'));
+    // problems by id or link, with one that is not an id and a class code typed in lower case
+    await tp.check('#lk-kind-set');
+    await tp.fill('#lk-ids', base + '/?set=lin-3\nlin-1, nope');
+    await tp.fill('#lk-class', 'k7m-2qx');
+    await tp.click('#lk-make');
+    await tp.waitForSelector('#lk-link');
+    ok('maker: ids and pasted links give ?set= in order, with the class code first', (await tp.inputValue('#lk-link')) === base + '/?class=K7M2QX&set=lin-3,lin-1', await tp.inputValue('#lk-link'));
+    ok('maker: the id it does not know is named', (await text(tp, '#lk-left')).includes('nope'), await text(tp, '#lk-left'));
+    await tp.fill('#lk-class', 'abc');
+    await tp.click('#lk-make');
+    await tp.waitForSelector('#lk-error');
+    ok('maker: a class code of the wrong shape is said, and no link is made', (await text(tp, '#lk-error')).includes('6 letters and numbers') && !(await tp.$('#lk-link')) && await tp.$eval('#lk-error', (e) => e.getAttribute('role') === 'alert'));
+    await tp.fill('#lk-class', '');
+    // a worksheet: one line it can't read is named by its number, the rest make the link
+    await tp.check('#lk-kind-p');
+    const sheet = ['1. ' + P1, BAD, '', P2, 'solve 3x+5=20', P3].join('\n');
+    await tp.fill('#lk-sheet', sheet);
+    await tp.click('#lk-make');
+    await tp.waitForSelector('#lk-link');
+    const link = await tp.inputValue('#lk-link');
+    const left = await text(tp, '#lk-left');
+    ok('maker: a worksheet gives one p= per problem, in order, the numbering left out', link === base + '/?p=' + enc(P1) + '&p=' + enc(P2) + '&p=' + enc(P3), link);
+    ok('maker: the line the checker can\'t read is named by its number, with the checker\'s own tip', /Line 2 \(“Sovle 2x = 4”\): the checker can’t read it yet\./.test(left) && /Line 5/.test(left) && /same problem as line 1/.test(left), left);
+    ok('maker: the problems in the link are listed', JSON.stringify(await tp.$$eval('#lk-list li', (ls) => ls.map((l) => l.textContent))) === JSON.stringify([P1, P2, P3]));
+    await tp.fill('#lk-sheet', BAD + '\nhello there');
+    await tp.click('#lk-make');
+    await tp.waitForSelector('#lk-error');
+    ok('maker: no line it can read, no link, and both lines named', !(await tp.$('#lk-link')) && (await text(tp, '#lk-left')).includes('Line 1') && (await text(tp, '#lk-left')).includes('Line 2'));
+    // the copy that fails: the link is selected and one line says how to copy it
+    await tp.fill('#lk-sheet', P1);
+    await tp.click('#lk-make');
+    await tp.waitForSelector('#lk-link');
+    await tp.evaluate(() => { window.__opened = 0; window.open = () => { window.__opened++; return null; }; navigator.clipboard.writeText = () => Promise.reject(new Error('blocked')); document.execCommand = () => false; });
+    await tp.click('#lk-copy');
+    await tp.waitForFunction(() => /select/i.test(document.getElementById('lk-copy-msg').textContent));
+    const sel = await tp.evaluate(() => { const i = document.getElementById('lk-link'); return { focus: document.activeElement === i, all: i.selectionStart === 0 && i.selectionEnd === i.value.length, opened: window.__opened }; });
+    ok('maker: a copy that fails selects the whole link and says to copy it, no new window', sel.focus && sel.all && sel.opened === 0 && (await text(tp, '#lk-copy-msg')).includes('Ctrl+C'), sel);
+    // the link it made opens the same problems on the student page
+    const S2 = await serverPage(browser, link);
+    await S2.page.waitForSelector('#tab-link');
+    ok('maker: the made link opens the worksheet on the student page', JSON.stringify(await listIds(S2.page)) === '["link:1","link:2","link:3"]' && /3x \+ 5 = 20/.test(await text(S2.page, '#problem-line')), await listIds(S2.page));
+    ok('maker: student page, no page errors', S2.errors.length === 0, S2.errors.join(' | '));
+    await S2.ctx.close();
+    ok('maker: nothing stored, no page errors', await tp.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0) && T.errors.length === 0, T.errors.join(' | '));
+    await T.ctx.close();
+    // the dashboard: the class code is already in the box; 320 px, dark: no page scroll sideways
+    const T3 = await serverPage(browser, base + '/teacher#c=' + made.code + '&k=' + enc(made.key), { viewport: { width: 320, height: 720 }, dark: true });
+    await T3.page.waitForSelector('#t-body');
+    await T3.page.waitForSelector('#lk-class');
+    ok('maker: on the dashboard the class code is in the box, and the panel sits above "Delete all class data"', (await T3.page.inputValue('#lk-class')) === made.code &&
+      await T3.page.evaluate(() => !!(document.getElementById('lk').compareDocumentPosition(document.getElementById('delete-title')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+    await T3.page.check('#lk-kind-p');
+    await T3.page.fill('#lk-sheet', P1 + '\n' + 'Solve ' + 'x + '.repeat(20) + 'x = 40');
+    await T3.page.click('#lk-make');
+    await T3.page.waitForSelector('#lk-link');
+    ok('maker 320 px: no page scroll sideways with a long link', await T3.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), await T3.page.evaluate(() => document.documentElement.scrollWidth));
+    ok('maker 320 px: the link carries the class code', (await T3.page.inputValue('#lk-link')).startsWith(base + '/?class=' + made.code + '&p='));
+    await T3.page.screenshot({ path: path.join(SHOTS, 'teacher-link-maker-phone.png'), fullPage: true });
+    ok('maker 320 px: no page errors', T3.errors.length === 0, T3.errors.join(' | '));
+    await T3.ctx.close();
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+  // 6. inside a frame: dist/teacher.html in a frame of another site, where the clipboard is not allowed. The link points
+  // at standalone.html beside it, and Copy says to select and copy (the frame's older copy command made to fail too)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+    // (the browser's own line about the clipboard being blocked in the frame is what this check is about: not an error)
+    page.on('console', (m) => { if (m.type() === 'error' && !/status of 404|Failed to load resource|Clipboard API has been blocked/.test(m.text())) errors.push('console: ' + m.text()); });
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+    await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fontCss }));
+    await page.route('https://fonts.gstatic.com/local/**', (r) => r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, r.request().url().split('/local/')[1])) }));
+    await page.route('https://teach.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: fs.readFileSync(path.join(ROOT, 'dist', 'teacher.html')) }));
+    await page.route('https://lms.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>LMS</title><iframe id="f" title="Teacher page" src="https://teach.test/dist/teacher.html" style="width:960px;height:860px"></iframe>' }));
+    await page.goto('https://lms.test/');
+    const fh = await (await page.waitForSelector('#f')).contentFrame();
+    await fh.waitForSelector('#lk-make');
+    await fh.check('#lk-kind-p');
+    await fh.fill('#lk-sheet', P1);
+    await fh.click('#lk-make');
+    await fh.waitForSelector('#lk-link');
+    ok('maker in a frame: the link opens standalone.html beside the teacher page', (await fh.inputValue('#lk-link')) === 'https://teach.test/dist/standalone.html?p=' + enc(P1), await fh.inputValue('#lk-link'));
+    await fh.evaluate(() => { window.__opened = 0; window.open = () => { window.__opened++; return null; }; document.execCommand = () => false; });
+    await fh.click('#lk-copy');
+    await fh.waitForFunction(() => /Copied|select/i.test(document.getElementById('lk-copy-msg').textContent));
+    const r = await fh.evaluate(() => { const i = document.getElementById('lk-link'); return { msg: document.getElementById('lk-copy-msg').textContent, focus: document.activeElement === i, all: i.selectionStart === 0 && i.selectionEnd === i.value.length, opened: window.__opened }; });
+    ok('maker in a frame: the clipboard is not allowed there, so the link is selected and one line says to copy it; no new window', /select/i.test(r.msg) && r.focus && r.all && r.opened === 0, r);
+    ok('maker in a frame: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 // School mode (build step 4): the page with <meta name="stepcheck-school" content="on"> in its head, as server/index.js
 // sends it with SCHOOL_MODE=on. The AI coach (even with the mock host there), the photo reader and the teacher view are
 // off, one line says so, and nothing in the link turns it on or off.
@@ -16744,6 +16984,8 @@ let browser;
   if (process.env.E2E_ONLY === 'check-work') { await checkWorkChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'school') { await schoolChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'links') { await linksChecks(browser); await finish(); return; }
+  // E2E_ONLY=links-plus: ideas step 2, the teacher's typed problems in a link (?p=) and the link maker on /teacher
+  if (process.env.E2E_ONLY === 'links-plus') { await linksPlusChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print') { await printChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'small') { await smallChecks(browser); await finish(); return; }
@@ -23020,6 +23262,7 @@ let browser;
   await checkWorkChecks(browser);
   await schoolChecks(browser);
   await linksChecks(browser);
+  await linksPlusChecks(browser);
   await printChecks(browser);
   await briefChecks(browser);
   await regentsDayChecks(browser);

@@ -27,8 +27,26 @@
     <p class="t-privacy">No names, accounts or student work are kept, and nothing tells one student from another. Totals older than 30 days are deleted automatically, and a class with no practice for 30 days is deleted with its code.</p>
   </footer>
 </div>
+<!-- "Make a link for my class" (ideas step 2) reads the teacher's typed problems with the engine, here in the browser:
+     math.js (the same <script> line as src/shell.html, copied by build.js), the engine's config, the engine (only when
+     math.js loaded), the link rules (src/links.js) and the lists of skills, standards and problem ids it offers -->
+<!--@@MATHJS@@-->
+<script>
+/*@@STEPS_CONFIG@@*/
+</script>
+<script>
+if (window.math) {
+/*@@ENGINE@@*/
+}
+</script>
 <script>
 /*@@PROBLEMS@@*/
+</script>
+<script>
+/*@@LINKS@@*/
+</script>
+<script>
+/*@@LINK_DATA@@*/
 </script>
 <script>
 /*@@TEACHER@@*/

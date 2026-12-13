@@ -8,10 +8,21 @@ Add one of these to the page's address (after `?`, or after `&` when the address
 - `skill=<id>`: the problems of one skill, up to 10 (up to 3 skills, joined by commas).
 - `standard=<code>`: the problems of the skills tagged with that NYS Algebra I standard, up to 10 (`A.REI.3` and `AI-A.REI.3` both work).
 - `set=<id>,<id>,...`: these problems in this order, up to 12. In the teacher view, "Copy a link to this problem" gives one problem's link.
+- `p=<problem>`: your own problem, typed as you would write it on the board. Repeat `p=` once for each problem
+  (`?p=Solve%203x%20%2B%205%20%3D%2020&p=Factor%20x%5E2%20-%209`), up to 12, each at most 200 characters, in the order of
+  the link. Each problem is written with `encodeURIComponent` (a `+` is `%2B`; a `+` typed by hand stays a plus, never a
+  space). The page reads each one as "My own problem" does; one it can't read is left out, and one line tells the
+  student how many were left out. A meaning question goes by its id (`set=`): typed into a link, its answer would
+  be in the address. Your problems count as "custom" in class totals, like a problem a student types.
 
-For example `/?standard=A.REI.3`, or `/?class=K7QM-2P&skill=lin-distribute` with a class code. The set shows on
-Practice as "From your teacher" and the first problem opens on the sheet. A link the page cannot use opens the
-page as usual with one line saying so.
+The easiest way to make any of these is **Make a link for my class** on the teacher page (`/teacher`): pick a skill or a
+standard, paste problem ids or links, or type a worksheet one problem per line (it says which lines the checker
+can't read before you share the link), add your class code if you have one, and copy the link.
+
+For example `/?standard=A.REI.3`, or `/?class=K7M2QX&skill=lin-distribute` with a class code. The set shows on
+Practice as "From your teacher" and the first problem opens on the sheet. When a link has more than one of these,
+the first in the order `set`, `p`, `skill`, `standard` is used. A link the page cannot use opens the page as usual
+with one line saying so.
 
 ## By standard
 

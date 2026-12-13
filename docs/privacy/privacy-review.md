@@ -438,6 +438,21 @@ by the teacher. The page reads it from its own address, works out the problems i
 list of who opened it, no record that a set was assigned or finished. Nothing new is sent: the problems are bank
 problems, so class totals get the same five fields as before. A link names no student and holds no student work.
 
+## Typed problems in a link and the link maker (ideas step 2, December 2026)
+
+A link may now carry the teacher's own typed problems (`?p=`, up to 12). The link holds problems, never student data:
+the problems' words, and the class code when the teacher adds one, chosen by the teacher. The student page reads them
+from its own address with the engine, in the browser, and keeps nothing; the words are shown under "From your teacher"
+and never sent. A problem with a web or mail address in it is left out, so a link can't put an address in front of a
+student. A typed problem counts in class totals as "custom", exactly as a problem a student types: the same five
+fields, no problem text. The page writes nothing new to the address or the browser's storage.
+
+"Make a link for my class" on the teacher page builds the link in the teacher's browser. What the teacher types (the
+worksheet, the ids, the class code) stays in that page's memory: it is read by the engine there, never sent to the class
+server or anywhere else, and gone when the page closes. The link is copied with the browser's clipboard, or selected for
+the teacher to copy; nothing is stored. To read the worksheet, the teacher page now loads math.js from the same CDN
+(jsDelivr) the student page loads it from; that request carries no class code and no typed words.
+
 ## Print pack (build step 6, December 2026)
 
 A printed sheet holds bank problems and, from the teacher view only, their answers: no name, no student work, no

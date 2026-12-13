@@ -294,8 +294,9 @@
     answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
     // Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens a short set of problems.
     // maxProblems for a skill or a standard, maxSet for a set of problem ids, maxSkills skills or standards in one link,
-    // maxChars of the address's value read at most.
-    links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400 },
+    // maxChars of the address's value read at most. Ideas step 2: ?p= (repeated) carries the teacher's own typed problems,
+    // at most maxTyped of them, each at most maxTypedChars characters (a longer one is skipped, never cut).
+    links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200 },
     // Print pack (build step 6, src/printpack.js): perSkill problems for each skill of a recheck sheet (at most maxSkills
     // skills), skillProblems on the teacher view's sheet for one skill; kinds that need the screen are left out.
     print: { perSkill: 2, skillProblems: 6, maxSkills: 6, skipKinds: ['graph', 'classify', 'interpret', 'words'] },

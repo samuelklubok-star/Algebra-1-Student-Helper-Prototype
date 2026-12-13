@@ -1,7 +1,10 @@
 /*
  * Teacher links (build step 5, src/links.js) in Node: reading the address, the standard codes, every skill and every
  * standard of the real map giving a set, a set kept in its order, unknown values, the numbers from the config, the
- * teacher's list (docs/teacher-links.md) up to date, ES5.
+ * teacher's list (docs/teacher-links.md) up to date, ES5. Ideas step 2: the teacher's typed problems (?p=: a plus kept,
+ * the cap, a broken piece, each read by the engine, the ones it can't read skipped and counted, the same problem once),
+ * the link maker's pieces (write() read back by parse() and resolve() for every kind and hard words, idsFrom(),
+ * worksheet() line by line, classCode()) and its data (scripts/link-maker-data.js against the rule).
  * Usage: node test/links.js
  */
 const fs = require('fs');
@@ -98,6 +101,102 @@ ok(full.kind === 'set' && full.ids.join() === ids[1] + ',' + ids[0], 'parse then
 const small = L.resolve({ kind: 'skill', values: ['lin-distribute'] }, data, { maxProblems: 2 });
 ok(small.ids.length === 2, 'maxProblems from the config', small.ids);
 ok(L.parse('?skill=a,b,c', { maxSkills: 1 }).values.length === 1, 'maxSkills from the config');
+
+// ---- 7b. the teacher's typed problems (?p=, ideas step 2)
+const S = require('../src/engine.js');
+const analyze = (t) => S.analyzeProblem(t);
+const dataP = { problems: D.problems, skills, config, analyze };
+ok(config.maxTyped === 12 && config.maxTypedChars >= 120, 'the config: at most 12 typed problems, each of a fair length', config);
+const enc = encodeURIComponent;
+const pq = '?p=' + enc('Solve 3x + 5 = 20') + '&lang=es&p=' + enc('Factor x^2 - 9');
+ok(JSON.stringify(P(pq)) === JSON.stringify({ kind: 'p', values: ['Solve 3x + 5 = 20', 'Factor x^2 - 9'], dropped: 0 }), 'parse: p= repeated, in order, other settings between', P(pq));
+ok(P('?p=Solve 3x+5=20').values[0] === 'Solve 3x+5=20', 'parse: a "+" typed by hand stays a plus (never a space)', P('?p=Solve 3x+5=20'));
+ok(P('?p=Solve%203x%2B5%3D20').values[0] === 'Solve 3x+5=20', 'parse: %2B is a plus too');
+ok(P('?p=' + enc('Simplify  2(x + 3)\n − 4 ')).values[0] === 'Simplify 2(x + 3) − 4', 'parse: spaces and line breaks tidied, the minus sign kept', P('?p=' + enc('Simplify  2(x + 3)\n − 4 ')));
+ok(JSON.stringify(P('?p=x%2B1%3D2&p=%E0%A4%A&p=&p=%20')) === JSON.stringify({ kind: 'p', values: ['x+1=2'], dropped: 1 }), 'parse: a piece that does not decode is counted, an empty one is not', P('?p=x%2B1%3D2&p=%E0%A4%A&p=&p=%20'));
+const many = '?' + Array.from({ length: 15 }, (_, i) => 'p=' + enc('Solve x + ' + (i + 1) + ' = 20')).join('&');
+ok(P(many).values.length === config.maxTyped && P(many).dropped === 15 - config.maxTyped, 'parse: at most maxTyped, the rest counted', P(many));
+ok(P('?set=lin-1&p=x%3D1').kind === 'set' && P('?skill=lin-distribute&p=x%3D1').kind === 'p' && P('?p=x%3D1&standard=A.REI.3').kind === 'p', 'parse: set, then p, then skill, then standard');
+ok(P('?pp=x') === null && P('?ap=x') === null && P('?map=1') === null, 'parse: only the exact name p');
+// an address a form or URLSearchParams wrote again (a space is "+", a plus %2B) still reads; so does a hand-typed plus
+const reenc = (q) => { const u = new URL('https://x.test/' + q); u.searchParams.append('teacher', '1'); return u.search; };
+const formQ = reenc('?p=' + enc('Solve 3x + 5 = 20') + '&p=' + enc('Factor x^2 - 9'));
+ok(/\+/.test(formQ) && JSON.stringify(P(formQ).values) === JSON.stringify(['Solve 3x + 5 = 20', 'Factor x^2 - 9']), 'parse: a link written again by URLSearchParams reads the same', [formQ, P(formQ)]);
+ok(P('?p=Solve%203x+5=20').values[0] === 'Solve 3x+5=20' && !P('?p=Solve%203x+5=20').alt, 'parse: with %20 in it, a "+" is a plus');
+ok(JSON.stringify(P('?p=x+1%3D2')) === JSON.stringify({ kind: 'p', values: ['x+1=2'], dropped: 0, alt: ['x 1=2'] }) && P('?p=Solve+x%3D5').values[0] === 'Solve x=5', 'parse: with neither, read both ways (a "+" after a word a space first)', [P('?p=x+1%3D2'), P('?p=Solve+x%3D5')]);
+const rAlt = L.resolve(P('?p=Simplify+x%5E2+x&p=x+1%3D2'), { analyze: (t) => S.analyzeProblem(t) }, config);
+ok(rAlt.typed['link:1'] === 'Simplify x^2 x' || rAlt.typed['link:1'] === 'Simplify x^2+x', 'resolve: the reading the engine reads is kept', rAlt);
+ok(rAlt.typed['link:2'] === 'x+1=2', 'resolve: "x+1=2" with a hand-typed plus', rAlt);
+
+const TC = (t) => L.typedCheck(t, analyze, config);
+ok(TC('Solve 3x + 5 = 20').ok && TC('Factor x^2 - 9').ok && TC('Find the mean of 3, 5, 7').ok && TC('Solve x + y = 5, x - y = 1').ok && TC('Evaluate 3x + 2 for x = 4').ok,
+  'typedCheck: equations, factoring, data, a system and Evaluate open');
+ok(TC('Sovle 2x = 4').why === 'unreadable' && TC('hello there').why === 'unreadable' && TC('').why === 'empty' && TC('   ').why === 'empty', 'typedCheck: what the engine can\'t read, and nothing, are skipped');
+ok(TC('Solve x = ' + '1 + '.repeat(80) + '1').why === 'too-long', 'typedCheck: a problem longer than maxTypedChars is skipped, never cut');
+ok(TC('Solve 3x + 5 = 20 https://example.com').why === 'address' && TC('Solve 3x + 5 = 20 www.example.com').why === 'address' && TC('Solve x@y = 2').why === 'address', 'typedCheck: a web or mail address never rides in a link');
+ok(TC('Solve 3x + 5 = 20\u0007').why === 'characters', 'typedCheck: a control character is refused');
+const inText = D.problems.find((p) => { try { return S.analyzeProblem(p.text).kind === 'interpret'; } catch (e) { return false; } });
+const TCL = (t) => L.typedCheck(t, analyze, Object.assign({}, config, { maxTypedChars: 5000 }));
+ok(!!inText && TCL(inText.text).why === 'by-id', 'typedCheck: a meaning question (its key is in its words) goes by its id only, whatever its length', inText && TCL(inText.text));
+ok(!L.typedCheck('Solve 3x + 5 = 20', null, config).ok, 'typedCheck: with no engine nothing opens');
+
+const R = (q) => L.resolve(P(q), dataP, config);
+const r1 = R('?p=' + enc('Solve 3x + 5 = 20') + '&p=' + enc('Sovle 2x = 4') + '&p=' + enc('Factor x^2 - 9') + '&p=' + enc('solve 3x+5 = 20') + '&p=' + enc('Graph y = 2x + 1'));
+ok(JSON.stringify(r1.ids) === JSON.stringify(['link:1', 'link:2', 'link:3']) && r1.typed['link:1'] === 'Solve 3x + 5 = 20' && r1.typed['link:2'] === 'Factor x^2 - 9' && r1.typed['link:3'] === 'Graph y = 2x + 1',
+  'resolve: the typed problems in order, each an id of its own, the same problem (spaces and capitals aside) once', r1);
+ok(JSON.stringify(r1.skipped) === JSON.stringify([{ n: 2, why: 'unreadable' }]) && r1.skills.length === 0 && r1.unknown.length === 0, 'resolve: the one the engine can\'t read is skipped, with its place; no skill guessed', r1);
+ok(r1.ids.every((id) => id.indexOf(L.typedPrefix) === 0) && D.problems.every((p) => p.id.indexOf(':') < 0), 'a typed problem\'s id can never be a bank id');
+const r2 = R(many);
+ok(r2.ids.length === config.maxTyped && r2.skipped.length === 15 - config.maxTyped && r2.skipped.every((x) => x.why === 'left-out' && x.n === null), 'resolve: past the cap, counted as left out', r2.skipped);
+const r3 = R('?p=' + enc('hello') + '&p=' + enc('Sovle 2x = 4'));
+ok(r3.ids.length === 0 && r3.skipped.length === 2, 'resolve: none readable, no problems (the page opens as usual)', r3);
+ok(L.resolve(P('?p=' + enc('Solve 3x + 5 = 20')), { problems: D.problems, skills }, config).ids.length === 0, 'resolve: no engine given, nothing opens');
+ok(JSON.stringify(Object.keys(L.resolve(P('?skill=lin-distribute'), data, config)).sort()) === JSON.stringify(Object.keys(r1).sort()), 'resolve: every kind gives the same fields');
+
+// ---- 7c. the link maker's pieces: write() read back, idsFrom(), worksheet(), classCode()
+const W = (o) => L.write(o, config);
+ok(W({ kind: 'skill', values: ['lin-distribute'] }) === 'skill=lin-distribute' && W({ kind: 'standard', values: ['A.REI.3'] }) === 'standard=A.REI.3', 'write: a skill, a standard');
+ok(W({ kind: 'set', values: ['lin-3', 'lin-4', 'lin-3'], cls: 'k7m2qx' }) === 'class=K7M2QX&set=lin-3,lin-4', 'write: a set, each once, the class code first and in capitals');
+ok(W({ kind: 'set', values: ['lin-3'], cls: 'nope' }) === 'set=lin-3' && W({ kind: 'skill', values: [] }) === '' && W({ kind: 'zzz', values: ['x'] }) === '' && W(null) === '', 'write: no class code that is not one, nothing to open is ""');
+const hard = ['Solve 3x + 5 = 20', 'Simplify 2(x + 3) − 4', 'Factor x^2 − 9', 'Solve 2x + 3 ≤ 7', 'Evaluate 3x² + 2 for x = −1', 'Solve x + y = 5, x − y = 1', 'Find the mean of 3, 5, 7',
+  'Solve 2,5x = 10', 'Simplify 12/3·2', 'Solve |x − 2| = 5 & more', 'Solve 50% of x = 20 #1', 'Solve x/2 = 3; then x', 'Resuelve 3x + 5 = 20'];
+const back = P('?' + W({ kind: 'p', values: hard, cls: 'K7M2QX' }));
+ok(JSON.stringify(back.values) === JSON.stringify(hard.slice(0, config.maxTyped)) && back.dropped === 0, 'write then parse: every typed problem comes back letter for letter (+, &, #, %, ;, =, ², −, ≤, a comma), up to the cap', back);
+ok(L.classCode('k7m-2qx') === 'K7M2QX' && L.classCode('K7M2Q') === '' && L.classCode('K7M2Q0') === '' && L.classCode('') === '', 'classCode: as the server writes it, or ""');
+[['skill', ['lin-distribute']], ['standard', ['A.REI.3']], ['set', ['lin-3', 'lin-1']]].forEach(([kind, values]) => {
+  const q = '?' + W({ kind, values, cls: 'K7M2QX' });
+  const viaLink = L.resolve(P(q), data, config).ids, direct = L.resolve({ kind, values }, data, config).ids;
+  ok(viaLink.length > 0 && JSON.stringify(viaLink) === JSON.stringify(direct), 'write then parse then resolve: ' + kind + ' opens the same problems', { q, viaLink, direct });
+});
+ok(JSON.stringify(L.idsFrom('https://x.test/?set=lin-3\nlin-4, expr-2;lin-1  https://x.test/?class=K7M2QX&set=lin-5,lin-6 lin-4 https://x.test/?skill=lin-distribute')) ===
+  JSON.stringify(['lin-3', 'lin-4', 'expr-2', 'lin-1', 'lin-5', 'lin-6', 'https://x.test/?skill=lin-distribute']), 'idsFrom: ids and set= links, in order, each once; another link stays as it is',
+  L.idsFrom('https://x.test/?set=lin-3\nlin-4, expr-2;lin-1  https://x.test/?class=K7M2QX&set=lin-5,lin-6 lin-4 https://x.test/?skill=lin-distribute'));
+ok(L.idsFrom('').length === 0 && L.idsFrom(null).length === 0, 'idsFrom: nothing pasted, no ids');
+const ws = L.worksheet('1. Solve 3x + 5 = 20\n\nb) Sovle 2x = 4\r\n(3) Factor x^2 - 9\nSolve 3x+5 = 20\n  \n12) Solve 2.5x = 10\nSolve x = ' + '1 + '.repeat(80) + '1', analyze, config);
+ok(JSON.stringify(ws.problems) === JSON.stringify(['Solve 3x + 5 = 20', 'Factor x^2 - 9', 'Solve 2.5x = 10']), 'worksheet: the problems that open, the numbering ("1.", "b)", "(3)", "12)") left out, a decimal kept', ws.problems);
+ok(JSON.stringify(ws.lines.map((r) => [r.n, r.ok, r.why, r.same])) === JSON.stringify([[1, true, null, 0], [3, false, 'unreadable', 0], [4, true, null, 0], [5, false, 'same', 1], [7, true, null, 0], [8, false, 'too-long', 0]]),
+  'worksheet: each line by its number in the box (empty lines counted, not listed): unreadable, the same as line 1, too long', ws.lines.map((r) => [r.n, r.ok, r.why, r.same]));
+ok(ws.lines[1].P && ws.lines[1].P.ok === false && /read/.test(ws.lines[1].P.message || ''), 'worksheet: a line it can\'t read carries the engine\'s own words', ws.lines[1].P);
+const ws2 = L.worksheet(Array.from({ length: 14 }, (_, i) => 'Solve x + ' + (i + 1) + ' = 20').join('\n'), analyze, config);
+ok(ws2.problems.length === config.maxTyped && ws2.lines.filter((r) => r.why === 'over').map((r) => r.n).join() === '13,14', 'worksheet: past maxTyped, the lines are named', ws2.lines.slice(-2));
+// every bank problem a teacher could type (no story, not a meaning question) opens from a link as itself
+let typedBank = 0, typedOff = [];
+D.problems.filter((p) => !p.pool && !p.story).forEach((p) => {
+  const r = L.resolve(P('?' + W({ kind: 'p', values: [p.text] })), dataP, config);
+  const k = S.analyzeProblem(p.text).kind;
+  if (k === 'interpret') { ok(r.ids.length === 0 && r.skipped[0].why === 'by-id', 'a meaning question by id only: ' + p.id); return; }
+  if (r.ids.length === 1 && r.typed['link:1'] === p.text.replace(/\s+/g, ' ').trim()) typedBank++; else typedOff.push(p.id);
+});
+ok(typedOff.length === 0, 'every hand-written bank problem (no story) typed into a link opens as itself', typedOff);
+console.log('Hand-written bank problems typed into a link: ' + typedBank + ' open');
+
+// ---- 7d. the link maker's data (scripts/link-maker-data.js, inlined in dist/teacher.html)
+const LMD = require('../scripts/link-maker-data.js').build();
+ok(LMD.skills.length === skillsWith && LMD.skills.every((s) => s.n === L.resolve({ kind: 'skill', values: [s.id] }, data, config).ids.length && s.name && LMD.units.some((u) => u.id === s.unit)),
+  'maker data: every skill with a link, its count by the rule, its branch named', LMD.skills.length);
+ok(LMD.standards.length === stdWith && LMD.standards.every((s) => s.n === L.resolve({ kind: 'standard', values: [s.code] }, data, config).ids.length && s.n > 0), 'maker data: every standard with a link, its count by the rule', LMD.standards.length);
+ok(LMD.ids.length === D.problems.length && LMD.ids.every((id, i) => id === D.problems[i].id), 'maker data: every problem id a set can name');
+ok(!/"(?:text|story|solution|sample|target)"/.test(JSON.stringify(LMD)), 'maker data: names, codes and ids only (no problem text, story, solution or work)');
 
 // ---- 8. the teacher's list is up to date
 const TL = require('../scripts/teacher-links.js');

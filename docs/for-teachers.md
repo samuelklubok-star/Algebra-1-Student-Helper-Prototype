@@ -19,6 +19,24 @@ to keep, you write down on paper while the page is open, or the student writes d
   Save the private dashboard link: it is the only way back to the totals, and a lost link can't be recovered. The
   README's "Teacher dashboard (class totals)" section has the details.
 
+## Sending a class to the same problems: a link
+
+On the teacher page (`/teacher` on the class server; without a server, `dist/teacher.html` next to
+`dist/standalone.html`), **Make a link for my class** makes a link to the student page. Pick what it opens:
+
+- **One skill** or **A standard** (NYS Algebra I): up to 10 problems of it from the app.
+- **Problems from the app (ids or links)**: paste the links that "Copy a link to this problem" gives in the teacher
+  view, one per line. Up to 12, in your order.
+- **My own worksheet**: type your problems one per line, as you would write them on the board ("Solve 3x + 5 = 20").
+  Up to 12. Numbers in front ("1.", "2)") are fine. The checker reads them right there, in your browser, and names
+  each line it can't read yet before you share anything; the others go in the link.
+
+Add your class code if you made one (the problems then count in your class totals), press **Make the link**, then
+**Copy link**. If the browser does not copy (some school systems show the page inside a frame), the link is selected:
+press Ctrl+C (Command+C on a Mac). A student who opens the link finds the problems under **From your teacher** on
+Practice, the first one ready. If a problem in the link can't open, one line tells the student how many were left
+out. The link holds the problems only, never anything about a student, and nothing about who opened it is kept.
+
 ## The first visit of a student
 
 - A new student's way in is **Start today's session** (on both tabs): it begins on the next skill of the path.
@@ -93,7 +111,9 @@ code is not a disaster: the check-up rebuilds most of it.
 ## What is kept, and where
 
 - **In the open page only (gone when it is closed):** the work on screen, the progress on the tree, the card for you,
-  the tutor view.
+  the tutor view, and on the teacher page the worksheet you typed into "Make a link for my class".
+- **In a link you share:** the problems (skill or standard codes, problem ids, or your typed problems) and the class
+  code if you add it. Nothing about a student.
 - **In the browser:** only whether the Teacher view switch is on.
 - **On the class server (only with a class code):** counts per class code per day, no names, no work, nothing that
   tells students apart. Days older than 30 are deleted, and a class with no practice for 30 days is deleted with its
