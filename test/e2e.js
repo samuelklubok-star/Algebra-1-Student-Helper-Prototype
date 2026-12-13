@@ -13061,6 +13061,202 @@ async function printChecks(browser) {
   }
 }
 
+// Ideas step 3 (src/printpack.js exitPick / findPick): an exit ticket (fresh problems on the skills worked on this visit,
+// two copies on one page to cut) and a "Find the mistake" worksheet (3 to 4 offered items, the student's lines numbered,
+// three questions with room to write, three fair choices). The keys only from the teacher view, in English, on a page
+// of their own. window.print is replaced by a counter; the page count is read from a PDF Chromium prints of the sheet.
+async function printMoreChecks(browser) {
+  const STR = require('../src/strings.js');
+  const D = require('../src/problems.js');
+  const F = require('../src/find.js');
+  const ENG = require('../src/engine.js');
+  const PRC = require('../src/steps-config.js').print;
+  const byId = {}; D.problems.forEach((p) => { byId[p.id] = p; });
+  const itemOf = (id) => F.item(byId[id], { es: STR.es.mistakes });
+  // a choice on paper as the page writes it (src/app.js prnFindLabel): the plain words when they pass the leak guard
+  // next to the item's problem, else the catalog label with a capital (English)
+  const choiceWords = (it, id) => {
+    const w = STR.en['find-ch-' + id];
+    if (w && !ENG.leakCheck(w, ENG.analyzeProblem(it.text), it.word ? { model: it.text } : undefined)) return w;
+    const l = D.mistakeById(id).label;
+    return l.charAt(0).toUpperCase() + l.slice(1);
+  };
+  const sq = (t) => String(t).replace(/[−–]/g, '-').replace(/·/g, '*').replace(/\^/g, '').replace(/\s+/g, '').replace(/\*/g, '').toLowerCase();
+  const pdfPages = async (page) => { const buf = await page.pdf({ format: 'Letter' }); return (buf.toString('latin1').match(/\/Type\s*\/Page(?![a-z])/g) || []).length; };
+  const sheetOf = (page) => page.evaluate(() => {
+    const s = document.getElementById('print-sheet');
+    if (!s) return null;
+    const txt = (e) => (e ? e.textContent : '');
+    return { kind: s.dataset.kind || 'problems', lang: s.getAttribute('lang'), hidden: s.getAttribute('aria-hidden'), onScreen: getComputedStyle(s).display, printed: window.__printed,
+      copies: Array.from(s.querySelectorAll(':scope > .print-copy')).map((c) => ({ title: txt(c.querySelector('h1')), note: txt(c.querySelector('p')), ids: Array.from(c.querySelectorAll('ol > li')).map((li) => li.dataset.id), text: c.textContent })),
+      cut: !!s.querySelector(':scope > .print-cut'), title: txt(s.querySelector(':scope > h1')), note: txt(s.querySelector(':scope > p')),
+      items: Array.from(s.querySelectorAll('.print-find-item')).map((li) => ({ id: li.dataset.id, problem: txt(li.querySelector('.print-find-problem')),
+        lines: Array.from(li.querySelectorAll('.print-find-lines > li')).map((x) => ({ n: x.dataset.line, no: txt(x.querySelector('.print-find-no')), text: x.textContent.replace(txt(x.querySelector('.print-find-no')), '') })),
+        qs: Array.from(li.querySelectorAll('.print-find-q')).map((x) => x.textContent.trim()), choices: Array.from(li.querySelectorAll('.print-find-choices > li')).map((x) => ({ letter: x.dataset.choice, text: x.textContent })),
+        work: li.querySelectorAll('.print-work').length })),
+      key: s.querySelector('.print-key') ? { lang: s.querySelector('.print-key').getAttribute('lang'), title: txt(s.querySelector('.print-key h1')), rows: Array.from(s.querySelectorAll('.print-key li')).map((li) => ({ id: li.dataset.id, text: li.textContent })),
+        breaks: getComputedStyle(s.querySelector('.print-key')).breakBefore } : null,
+      text: s.textContent };
+  });
+  // ---- A. the teacher view (English, 1280 px): two problems of two skills solved, then every sheet
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?set=lin-3,lin-2', init: PRINT_STUB });
+    await page.waitForSelector('#tab-link');
+    await teacherSwitch(page, '#teacher-toggle', true);
+    // nothing worked on yet: the open problem's skill
+    await page.waitForSelector('#prn-exit');
+    await page.click('#prn-exit');
+    let v = await sheetOf(page);
+    ok('print more, teacher view, nothing solved yet: the exit ticket is of the open problem\'s skill', !!v && v.kind === 'exit' && v.copies.length === 2 && v.copies[0].ids.every((id) => byId[id].skills[0] === 'lin-distribute'), JSON.stringify(v && v.copies[0].ids));
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await solveOnPage(page, byId['lin-3']);
+    await page.waitForSelector('#next-win');
+    await page.click('#next-win');
+    await page.waitForFunction((id) => { const b = document.querySelector('#topic-body .problem-btn[aria-pressed="true"]'); return b && b.getAttribute('data-id') === id; }, 'lin-2');
+    await solveOnPage(page, byId['lin-2']);
+    await page.waitForSelector('#prn-exit');
+    const seen = ['lin-3', 'lin-2'];
+    // the skills worked on: the card's rows, the last problem's main skill first, then the one before, then the others
+    await page.click('#ho-show');
+    await page.waitForSelector('#ho-card .ho-rows li', { state: 'attached' });
+    const cardRows = await page.$$eval('#ho-card .ho-rows li', (ls) => ls.map((l) => l.dataset.skill));
+    const rows = ['lin-vars-both-sides', 'lin-distribute'].concat(cardRows.filter((x) => x !== 'lin-vars-both-sides' && x !== 'lin-distribute'));
+    ok('print more: the card\'s rows hold both problems\' skills', cardRows.indexOf('lin-vars-both-sides') >= 0 && cardRows.indexOf('lin-distribute') >= 0, JSON.stringify(cardRows));
+    ok('print more, teacher view: "More to print" has the exit ticket and the Find the mistake sheet, each with its key', await page.evaluate(() => ['prn-exit', 'prn-exit-key', 'prn-find', 'prn-find-key'].every((id) => !!document.getElementById(id))));
+    // the exit ticket
+    await page.click('#prn-exit');
+    v = await sheetOf(page);
+    const ids = v ? v.copies[0].ids : [];
+    ok('print more, exit ticket: two copies of the same problems, a line to cut between them, in the page\'s words', !!v && v.kind === 'exit' && v.copies.length === 2 && v.cut && JSON.stringify(v.copies[0].ids) === JSON.stringify(v.copies[1].ids) &&
+      v.copies.every((c) => c.title === STR.en['pr-exit-title'] && c.note === STR.en['pr-note']) && v.lang === 'en', JSON.stringify(v && v.copies.map((c) => c.ids)));
+    ok('print more, exit ticket: ' + PRC.exit.problems + ' fresh problems, one skill after another (the skills worked on, in the card\'s order)', ids.length === PRC.exit.problems && ids.every((id) => seen.indexOf(id) < 0) &&
+      ids.map((id) => byId[id].skills[0]).join() === rows.slice(0, ids.length).join(), JSON.stringify(ids.map((id) => [id, byId[id].skills[0]])) + ' / ' + rows.join());
+    ok('print more, exit ticket: each fits half a page and is printable', ids.every((id) => (byId[id].story || byId[id].text).length <= PRC.exit.maxChars && byId[id].solution.length <= PRC.exit.maxLines));
+    ok('print more, exit ticket: no key without asking, not drawn on screen, skipped by a screen reader', v.key === null && v.onScreen === 'none' && v.hidden === 'true');
+    const leaked = [];
+    ids.forEach((id) => byId[id].solution.forEach((l) => { if (/=/.test(l) && sq(l).length >= 4 && sq(byId[id].text).indexOf(sq(l)) < 0 && sq(v.text).indexOf(sq(l)) >= 0) leaked.push(id + ': ' + l); }));
+    ok('print more, exit ticket: no worked line on the ticket', leaked.length === 0, leaked.join(' | '));
+    await page.emulateMedia({ media: 'print' });
+    const fit = await page.evaluate(() => {
+      const pm = Array.from(document.body.children).filter((e) => e.id !== 'print-sheet' && getComputedStyle(e).display !== 'none').map((e) => e.tagName + '#' + e.id);
+      return { others: pm, copies: Array.from(document.querySelectorAll('#print-sheet .print-copy')).map((c) => ({ h: c.clientHeight, need: c.scrollHeight })) };
+    });
+    ok('print media: only the ticket prints, and each copy\'s problems fit in its half', fit.others.length === 0 && fit.copies.length === 2 && fit.copies.every((c) => c.need <= c.h + 1), JSON.stringify(fit));
+    ok('print more, exit ticket: both copies on one page (a PDF of the sheet)', (await pdfPages(page)) === 1);
+    await page.emulateMedia({ media: 'screen' });
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    ok('print more: after printing the page is itself again', !(await page.evaluate(() => document.documentElement.classList.contains('is-printing'))));
+    await page.click('#prn-exit-key');
+    v = await sheetOf(page);
+    ok('print more, exit ticket with the key: one answer per problem in its order, in English', !!v && v.key && v.key.lang === 'en' && v.key.title === 'Exit ticket: answer key' &&
+      v.key.rows.length === v.copies[0].ids.length && v.key.rows.every((k, i) => k.id === v.copies[0].ids[i] && sq(k.text) === sq(byId[k.id].solution[byId[k.id].solution.length - 1])), JSON.stringify(v && v.key));
+    await page.emulateMedia({ media: 'print' });
+    ok('print more, exit ticket with the key: the key on a page of its own (two pages: the ticket, then the key)', (await pdfPages(page)) === 2 && (await sheetOf(page)).key.breaks === 'page');
+    await page.emulateMedia({ media: 'screen' });
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    // the Find the mistake worksheet
+    await page.click('#prn-find');
+    v = await sheetOf(page);
+    const items = v ? v.items : [];
+    ok('print more, Find the mistake sheet: its title and note in the page\'s words, ' + PRC.find.minItems + ' to ' + PRC.find.items + ' items, no key', !!v && v.kind === 'find' && v.title === STR.en['find-title'] && v.note === STR.en['pr-find-note'] &&
+      items.length >= PRC.find.minItems && items.length <= PRC.find.items && v.key === null, JSON.stringify(v && { t: v.title, n: items.length }));
+    const bad = [];
+    items.forEach((x) => {
+      const it = itemOf(x.id);
+      if (!it || !it.ok) { bad.push(x.id + ': not an offered item'); return; }
+      if (seen.indexOf(x.id) >= 0) bad.push(x.id + ': opened this visit');
+      if (rows.indexOf(it.skill) < 0) bad.push(x.id + ': skill ' + it.skill);
+      if (x.lines.length !== it.lines.length || x.lines.some((L, k) => L.no.trim() !== 'Line ' + (k + 1) + ':' || sq(L.text) !== sq(it.lines[k]))) bad.push(x.id + ': the lines ' + JSON.stringify(x.lines));
+      if (x.lines.some((L) => sq(L.text) === sq(it.corrected))) bad.push(x.id + ': the corrected line is on the sheet');
+      if (JSON.stringify(x.qs) !== JSON.stringify([STR.en['pr-find-which'], STR.en['pr-find-what'], STR.en['pr-find-write']]) || x.work !== 1) bad.push(x.id + ': the questions ' + JSON.stringify(x.qs));
+      const texts = x.choices.map((c) => c.text.replace(/^[A-C]\. /, ''));
+      if (x.choices.map((c) => c.letter).join('') !== 'ABC' || texts.indexOf(choiceWords(it, it.mistake)) < 0 || texts.filter((tx) => it.distractors.some((d) => choiceWords(it, d) === tx)).length !== 2) bad.push(x.id + ': the choices ' + JSON.stringify(texts));
+      if (it.word && x.problem.indexOf(it.text) >= 0) bad.push(x.id + ': a story\'s equation on paper');
+    });
+    ok('print more, Find the mistake sheet: each an offered item of a skill worked on, fresh, its lines numbered as written, the three questions, three fair choices, no corrected line', bad.length === 0, bad.join(' | '));
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await page.click('#prn-find-key');
+    await page.emulateMedia({ media: 'print' });
+    v = await sheetOf(page);
+    const findPages = await pdfPages(page);
+    await page.emulateMedia({ media: 'screen' });
+    const kbad = [];
+    (v && v.key ? v.key.rows : []).forEach((k, i) => {
+      const it = itemOf(k.id), x = v.items[i];
+      const at = x.choices.findIndex((c) => c.text === c.letter + '. ' + choiceWords(it, it.mistake));   // the letter of the planted mistake's choice on the sheet
+      const want = 'Line ' + (it.slip + 1) + '. ' + 'ABC'.charAt(at) + ': ' + D.mistakeById(it.mistake).label + '. Should be: ';
+      if (at < 0 || k.id !== x.id || k.text.indexOf(want) !== 0 || sq(k.text.slice(want.length)) !== sq(it.corrected)) kbad.push(k.id + ': ' + k.text + ' / want ' + want + it.corrected);
+    });
+    ok('print more, Find the mistake key: per item the line, the choice\'s letter and the catalog label, and the corrected line, in English on a page of its own', !!v && v.key && v.key.lang === 'en' && v.key.title === 'Find the mistake: answer key' &&
+      v.key.breaks === 'page' && findPages >= 2 && v.key.rows.length === v.items.length && kbad.length === 0, kbad.join(' | ') + ' pages ' + findPages);
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    // the teacher's card with the teacher view on (open since the rows were read): the keys there too
+    await page.waitForSelector('#ho-card details.ho-details');
+    await page.evaluate(() => { document.querySelector('#ho-card details.ho-details').open = true; });
+    ok('print more, the card with the teacher view on: the exit ticket and the sheet, with and without the key, under Details', await page.evaluate(() =>
+      ['ho-card-print-exit', 'ho-card-print-exit-key', 'ho-card-print-find', 'ho-card-print-find-key'].every((id) => { const b = document.getElementById(id); return b && !!b.closest('details.ho-details'); })));
+    ok('print more: one sheet in the page at a time', await page.evaluate(() => document.querySelectorAll('.print-sheet').length === 1));
+    // a "Find the mistake" round shown on screen: its problem is on no later ticket or worksheet (four prints of each)
+    await page.click('#tab-find');
+    await page.waitForSelector('#find[data-phase="list"][data-ready="true"]');
+    await page.click('.find-skill[data-skill="lin-distribute"]');
+    await page.waitForSelector('#find[data-phase="spot"]');
+    const roundId = await page.getAttribute('#find', 'data-item');
+    const onPaper = [];
+    for (let k = 0; k < 4; k++) {
+      for (const b of ['#prn-exit', '#prn-find']) {
+        await page.click(b);
+        const w = await sheetOf(page);
+        (w.kind === 'exit' ? w.copies[0].ids : w.items.map((x) => x.id)).forEach((id) => onPaper.push(id));
+        await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+      }
+    }
+    ok('print more: a Find the mistake round\'s problem, and the problems opened, are on no later sheet', !!roundId && onPaper.length > 0 && onPaper.indexOf(roundId) < 0 && seen.every((id) => onPaper.indexOf(id) < 0), roundId + ' / ' + onPaper.join(','));
+    const stored = await page.evaluate(() => ({ local: Object.keys(localStorage), session: sessionStorage.length }));
+    ok('print more, teacher view: nothing stored but the teacher-view switch (rule 4), no page errors', errors.length === 0 && stored.session === 0 && stored.local.every((k) => k === 'stepcheck-teacher'), errors.join(' | ') + JSON.stringify(stored));
+    await ctx.close();
+  }
+  // ---- B. the card in Spanish at 320 px, dark, with the teacher view off: the sheets with no key, in Spanish
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es&set=lin-3', init: PRINT_STUB, viewport: { width: 320, height: 720 }, dark: true });
+    await page.waitForSelector('#tab-link');
+    await solveOnPage(page, byId['lin-3'], 'es');
+    await page.waitForSelector('#ho-show');
+    await page.click('#ho-show');
+    await page.waitForSelector('#ho-card details.ho-details');
+    await page.evaluate(() => { document.querySelector('#ho-card details.ho-details').open = true; });
+    ok('print more, card (es): the exit ticket and the sheet under Details with no key buttons while the teacher view is off', await page.evaluate(() =>
+      !!document.getElementById('ho-card-print-exit') && !!document.getElementById('ho-card-print-find') && !document.getElementById('ho-card-print-exit-key') && !document.getElementById('ho-card-print-find-key') &&
+      document.getElementById('ho-card-print-exit').textContent === 'Print an exit ticket (no answers)' && !!document.getElementById('ho-card-print-find').closest('details.ho-details')));
+    await page.click('#ho-card-print-exit');
+    let v = await sheetOf(page);
+    ok('print more, card (es): the exit ticket in Spanish, two copies, fresh problems of the skill, no key', !!v && v.kind === 'exit' && v.lang === 'es' && v.copies.length === 2 && v.copies.every((c) => c.title === STR.es['pr-exit-title'] && c.note === STR.es['pr-note']) &&
+      v.copies[0].ids.length === PRC.exit.problems && v.copies[0].ids.every((id) => id !== 'lin-3' && byId[id].skills[0] === 'lin-distribute') && v.key === null, JSON.stringify(v && v.copies[0]));
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await page.click('#ho-card-print-find');
+    v = await sheetOf(page);
+    const esBad = [];
+    (v ? v.items : []).forEach((x) => {
+      const it = itemOf(x.id);
+      if (!it || !it.ok || x.id === 'lin-3') esBad.push(x.id);
+      if (x.lines.some((L, k) => L.no.trim() !== 'Línea ' + (k + 1) + ':')) esBad.push(x.id + ': line names');
+      if (JSON.stringify(x.qs) !== JSON.stringify([STR.es['pr-find-which'], STR.es['pr-find-what'], STR.es['pr-find-write']])) esBad.push(x.id + ': ' + JSON.stringify(x.qs));
+      if (it && it.word && x.problem.indexOf(it.text) >= 0) esBad.push(x.id + ': a story\'s equation');
+    });
+    ok('print more, card (es): the Find the mistake sheet in Spanish (title, note, "Línea n:", the questions), no key', !!v && v.kind === 'find' && v.lang === 'es' && v.title === STR.es['find-title'] && v.note === STR.es['pr-find-note'] &&
+      v.items.length >= PRC.find.minItems && v.key === null && esBad.length === 0, esBad.join(' | '));
+    // the dark theme on screen, paper white: the ink is dark on the printed sheet (it came out pale before ideas step 3)
+    await page.emulateMedia({ media: 'print' });
+    const ink = await page.evaluate(() => { const s = getComputedStyle(document.getElementById('print-sheet')); return { color: s.color, rule: getComputedStyle(document.querySelector('#print-sheet .print-work')).borderBottomColor }; });
+    const lum = (c) => { const m = /(\d+),\s*(\d+),\s*(\d+)/.exec(c); return m ? (Number(m[1]) + Number(m[2]) + Number(m[3])) / 3 : 255; };
+    ok('print more, card (es, dark theme): the sheet prints dark ink, and the writing lines show', lum(ink.color) < 60 && lum(ink.rule) < 200, JSON.stringify(ink));
+    await page.emulateMedia({ media: 'screen' });
+    ok('print more, card (es): 320 px, no page scroll sideways', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    ok('print more, card (es): nothing stored, no page errors', errors.length === 0 && await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0), errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 // Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens Practice on a short set
 // under "From your teacher". Which problems is worked out in Node with the same rule, so a check knows the set.
 async function linksChecks(browser) {
@@ -17068,6 +17264,7 @@ let browser;
   // E2E_ONLY=links-plus: ideas step 2, the teacher's typed problems in a link (?p=) and the link maker on /teacher
   if (process.env.E2E_ONLY === 'links-plus') { await linksPlusChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print') { await printChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'print-more') { await printMoreChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'small') { await smallChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'regents-day') { await regentsDayChecks(browser); await finish(); return; }
@@ -23345,6 +23542,7 @@ let browser;
   await linksChecks(browser);
   await linksPlusChecks(browser);
   await printChecks(browser);
+  await printMoreChecks(browser);
   await briefChecks(browser);
   await regentsDayChecks(browser);
   await smallChecks(browser);

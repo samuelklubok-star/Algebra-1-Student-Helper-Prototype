@@ -464,6 +464,17 @@ result. The page builds it in its own memory and hands it to the browser's print
 print fresh problems the page remembers which problems were opened in this visit (memory only, gone when the page
 closes). Which skills a recheck sheet covers comes from the hand-off card the student is already showing.
 
+## Exit ticket and "Find the mistake" worksheet (ideas step 3, December 2026)
+
+Two more sheets of the same kind. The exit ticket holds fresh bank problems on the skills of the hand-off card (the
+skills worked on in this visit, ids the page already keeps in memory), twice on one page; the worksheet holds planted
+sample work from the bank ("a student's work" is the bank's made-up sample, never the student's own lines) with three
+choices from the built-in catalog. Neither holds a name, a name line, the student's work or a result. To keep them fresh
+the page uses the problems opened in this visit and the "Find the mistake" rounds shown (memory only, gone when the page
+closes), and remembers how many worksheets it printed in this visit so the next one is another set. The answer keys print
+only from the teacher view. Everything is built in the page's memory and handed to the browser's print dialog; nothing is
+stored or sent, and no AI is called.
+
 ## Adult brief (build step 7, December 2026)
 
 The brief in the teacher view is worked out in the page's memory from the line on the screen (the slip the checker

@@ -299,7 +299,13 @@
     links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200 },
     // Print pack (build step 6, src/printpack.js): perSkill problems for each skill of a recheck sheet (at most maxSkills
     // skills), skillProblems on the teacher view's sheet for one skill; kinds that need the screen are left out.
-    print: { perSkill: 2, skillProblems: 6, maxSkills: 6, skipKinds: ['graph', 'classify', 'interpret', 'words'] },
+    // Ideas step 3: exit, the exit ticket (problems fresh problems, one skill after another, at most maxSkills skills; only
+    // a problem whose words are at most maxChars characters and whose worked solution has at most maxLines lines, so two
+    // copies fit on one page); find, the "Find the mistake" worksheet (items from src/find.js, the skills practiced first,
+    // then, only while they give fewer than minItems, the skills `under` links below them).
+    print: { perSkill: 2, skillProblems: 6, maxSkills: 6, skipKinds: ['graph', 'classify', 'interpret', 'words'],
+      exit: { problems: 3, maxSkills: 3, maxChars: 140, maxLines: 6 },
+      find: { items: 4, minItems: 3, under: 1 } },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,

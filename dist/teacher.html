@@ -361,12 +361,28 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .print-sheet { display: none; }
 @media print {
   html.is-printing body > *:not(.print-sheet) { display: none !important; }
-  html.is-printing .print-sheet { display: block; color: var(--ink); background: var(--sheet); font-size: 12pt; }
+  /* paper is white whatever the screen's theme: the sheet takes the light scheme's own system colors (ideas step 3: in
+     the dark theme the tokens' light ink came out pale on paper) */
+  html.is-printing .print-sheet { display: block; color-scheme: light; color: CanvasText; background: Canvas; font-size: 12pt; }
   .print-sheet h1 { font-size: 16pt; margin: 0 0 4pt; }
   .print-sheet h2 { font-size: 13pt; margin: 14pt 0 4pt; }
   .print-sheet li { margin: 0 0 6pt; break-inside: avoid; }
-  .print-sheet .print-work { height: 7em; border-bottom: 1px solid var(--rule-strong); margin-bottom: 8pt; }
+  .print-sheet .print-work { height: 7em; border-bottom: 1px solid GrayText; margin-bottom: 8pt; }
   .print-sheet .print-key { break-before: page; }
+  /* ideas step 3: the exit ticket, two copies of half a page each with a line to cut between them */
+  .print-exit .print-copy { height: 4.7in; overflow: hidden; break-inside: avoid; }
+  .print-exit h1 { font-size: 14pt; }
+  .print-exit .print-work { height: .85in; margin-bottom: 4pt; }
+  .print-exit .print-cut { border-top: 1px dashed GrayText; margin: .15in 0; }
+  /* the "Find the mistake" worksheet: each problem kept on one page, its lines numbered by words, a box per choice */
+  .print-find .print-find-item { break-inside: avoid; margin-bottom: 14pt; }
+  .print-find p { margin: 2pt 0; }
+  .print-find .print-find-lines, .print-find .print-find-choices { list-style: none; padding-left: 0; margin: 2pt 0 4pt; }
+  .print-find .print-find-lines li, .print-find .print-find-choices li { margin: 0 0 2pt; }
+  .print-find .print-find-no { font-weight: 600; }
+  .print-find .print-box { display: inline-block; width: .8em; height: .8em; border: 1px solid CanvasText; margin-right: .4em; vertical-align: -.05em; }
+  .print-find .print-blank { display: inline-block; width: 4em; border-bottom: 1px solid CanvasText; }
+  .print-find .print-work--line { height: 2.4em; }
 }
 .link-intro, .link-none { margin: 0 0 var(--space-3); color: var(--ink-2); }
 .school-note { margin: 0 0 var(--space-3); color: var(--ink-2); font-size: var(--step--1); }
@@ -2068,7 +2084,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } },
     answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
     links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200 },
-    print: { perSkill: 2, skillProblems: 6, maxSkills: 6, skipKinds: ['graph', 'classify', 'interpret', 'words'] },
+    print: { perSkill: 2, skillProblems: 6, maxSkills: 6, skipKinds: ['graph', 'classify', 'interpret', 'words'],
+      exit: { problems: 3, maxSkills: 3, maxChars: 140, maxLines: 6 },
+      find: { items: 4, minItems: 3, under: 1 } },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,

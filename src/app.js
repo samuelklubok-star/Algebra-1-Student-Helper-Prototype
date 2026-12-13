@@ -437,7 +437,7 @@
     // back on the practice tab with the same problem: the same attempt (its hints, flagged checks and help still count)
     if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
     if (state.topic === 'which' && WMS.attempt && WMS.attempt.key === problemKey()) { state.attempt = WMS.attempt; return; }
-    if (bankTopic() && state.topic !== 'regents' && state.problemId) PRN.seen[state.problemId] = true;   // the print pack prints fresh problems
+    if (bankTopic() && state.topic !== 'regents' && state.problemId) { delete PRN.seen[state.problemId]; PRN.seen[state.problemId] = true; }   // the print pack prints fresh problems (kept in the order last opened)
     state.attempt = {
       key: problemKey(), problem: state.topic === 'regents' ? rgClassProblem() : bankTopic() ? state.problemId : 'custom',
       counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0,
@@ -3407,6 +3407,13 @@
         box.appendChild(document.createTextNode(' '));
         box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill-key', onclick: function () { prnSkill(pSkill, true); } }, 'The same, with the answer key'));
       }));
+    }
+    // ideas step 3: an exit ticket and a "Find the mistake" sheet on the skills worked on this visit (else this problem's
+    // main skill), each with or without the key
+    if (!rgOn() && window.StepCheckPrint) {
+      var exSkills = prnPracticed(tagged && tagged.id && tagged.skills && tagged.skills.length ? tagged.skills[0] : null);
+      var exBox = prnButtons(function () {});
+      if (exSkills.length && prnMoreButtons(exBox, 'prn-', exSkills, { exit: 'Print an exit ticket', find: 'Print a Find the mistake sheet' })) row('More to print', exBox);
     }
     // A typed problem gets its skills from its shape (StepCheckData.skillsFor); none means the shape isn't one it knows.
     if (ownTopic() && problemText() && window.StepCheckSkills) {
@@ -7053,11 +7060,21 @@
     var ssClause = ssTeacherClause(), ssEl = ssClause ? h('p', { class: 'ho-session', id: pre + 'session', text: ssClause }) : null;
     // "Regents practice" (six improvements, Part 3, item 6): one clause, under Details on the short card too
     var rgClause = regentsTeacherClause(), rgEl = rgClause ? h('p', { class: 'ho-regents', id: pre + 'regents', text: rgClause }) : null;
-    // the print pack (build step 6): the recheck skills on paper, no answers; the key only from the teacher view
-    var prEl = d.recheck && d.recheck.length && window.StepCheckPrint ? prnButtons(function (box) {
-      box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print', onclick: function () { prnRecheck(d.recheck, false); } }, 'Print a recheck sheet (no answers)'));
-      if (state.teacher) { box.appendChild(document.createTextNode(' ')); box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print-key', onclick: function () { prnRecheck(d.recheck, true); } }, 'With the answer key')); }
-    }) : null;
+    // the print pack (build step 6): the recheck skills on paper, no answers; the key only from the teacher view.
+    // Ideas step 3: an exit ticket and a "Find the mistake" sheet on the skills worked on this visit, in the same line
+    var prEl = null;
+    if (window.StepCheckPrint) {
+      var prSkills = prnPracticed(null), prAny = false;
+      prEl = prnButtons(function (box) {
+        if (d.recheck && d.recheck.length) {
+          prAny = true;
+          box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print', onclick: function () { prnRecheck(d.recheck, false); } }, 'Print a recheck sheet (no answers)'));
+          if (state.teacher) { box.appendChild(document.createTextNode(' ')); box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print-key', onclick: function () { prnRecheck(d.recheck, true); } }, 'With the answer key')); }
+        }
+        if (prSkills.length && prnMoreButtons(box, pre + 'print-', prSkills, { exit: 'Print an exit ticket (no answers)', find: 'Print a Find the mistake sheet (no answers)' })) prAny = true;
+      });
+      if (!prAny) prEl = null;
+    }
     if (full) {
       card.appendChild(h('p', { class: 'ho-totals', text: hoTotalsWords(d.totals) }));
       card.appendChild(rowsEl);
@@ -11684,9 +11701,15 @@
   // end of the body and printed with the browser's own print; html.is-printing hides the rest of the page for it, and the
   // sheet goes away after printing. Problems seen this visit (PRN.seen) are left out while others are left. The student's
   // words are in the page's language; the answer key, printed only from the teacher view, is in English. Memory only.
-  var PRN = { seen: {}, last: null };
+  var PRN = { seen: {}, last: null, kinds: {}, findN: 0, findPlan: null };
   function prnConfig() { var c = window.StepCheckStepsConfig; return (c && c.print) || null; }
-  function prnKind(p) { var P = null; try { P = S.analyzeProblem(p.target || p.text); } catch (e) { P = null; } return P && P.kind; }
+  function prnKind(p) {   // (kept by problem id: the bank never changes on a page)
+    if (p.id && Object.prototype.hasOwnProperty.call(PRN.kinds, p.id)) return PRN.kinds[p.id];
+    var P = null;
+    try { P = S.analyzeProblem(p.target || p.text); } catch (e) { P = null; }
+    if (p.id) PRN.kinds[p.id] = P && P.kind;
+    return P && P.kind;
+  }
   function prnPick(skills, n) {
     var PR = window.StepCheckPrint;
     if (!PR) return [];
@@ -11694,8 +11717,7 @@
   }
   // groups: [{ skill, ids }]; key: print the answer key after the problems (teacher view only)
   function prnSheet(title, groups, key) {
-    var PR = window.StepCheckPrint, old = document.querySelector('.print-sheet');
-    if (old) old.parentNode.removeChild(old);
+    var PR = window.StepCheckPrint;
     var sheet = h('section', { class: 'print-sheet', id: 'print-sheet', lang: lang, 'aria-hidden': 'true' }, h('h1', { text: title }), h('p', { text: t('pr-note') }));
     var n = 0, keyList = h('ol', null);
     groups.forEach(function (g) {
@@ -11712,8 +11734,15 @@
       sheet.appendChild(ol);
     });
     if (key) sheet.appendChild(h('section', { class: 'print-key', lang: 'en' }, h('h1', { text: 'Answer key' }), keyList));
+    return prnOut(sheet, n, key, 'problems');
+  }
+  // one sheet in the page at a time: the new one at the end of the body, printed with the browser's own print, gone
+  // from print after it (the next sheet replaces it)
+  function prnOut(sheet, n, key, kind) {
+    var old = document.querySelector('.print-sheet');
+    if (old) old.parentNode.removeChild(old);
     document.body.appendChild(sheet);
-    PRN.last = { count: n, key: !!key };
+    PRN.last = { count: n, key: !!key, kind: kind };
     var root = document.documentElement;
     root.classList.add('is-printing');
     var done = function () { root.classList.remove('is-printing'); window.removeEventListener('afterprint', done); };
@@ -11736,6 +11765,140 @@
     var box = h('p', { class: 'print-btns' });
     make(box);
     return box;
+  }
+
+  // ---- Ideas step 3: an exit ticket and a "Find the mistake" worksheet (src/printpack.js exitPick / findPick). Neither
+  // sheet carries the student's name, work or results: fresh problems (never one opened this visit or shown in a "Find
+  // the mistake" round), and the bank's planted samples. The key, in English on a page of its own, is printed only from
+  // the teacher view. The skills are those worked on this visit: the hand-off card's rows, the main skills of the
+  // problems opened first (the last one opened first), then the card's other rows; with no row, the open problem's skill
+  function prnPracticed(openSkill) {
+    var d = hoData(), ids = d ? d.rows.map(function (r) { return r.id; }) : [], recent = [];
+    if (!ids.length) return openSkill ? [openSkill] : [];
+    Object.keys(PRN.seen).reverse().forEach(function (pid) {
+      var p = practice(pid), sk = p && p.skills && p.skills[0];
+      if (sk && ids.indexOf(sk) >= 0 && recent.indexOf(sk) < 0) recent.push(sk);
+    });
+    return recent.concat(ids.filter(function (x) { return recent.indexOf(x) < 0; }));
+  }
+  function prnExitPick(skills) {
+    var PR = window.StepCheckPrint;
+    if (!PR || !PR.exitPick || !skills.length) return [];
+    return PR.exitPick(skills, D.problems, { avoid: prnAvoid(), seed: Math.floor(Math.random() * 4294967295) + 1, kindOf: prnKind }, prnConfig());
+  }
+  // the problems to leave off a ticket or a worksheet: those opened this visit and the rounds of "Find the mistake" shown
+  function prnAvoid() {
+    var ex = {};
+    Object.keys(PRN.seen).forEach(function (k) { ex[k] = true; });
+    Object.keys(FMS.seen).forEach(function (k) { ex[k] = true; });
+    return ex;
+  }
+  // the worksheet's items, worked out once for these skills and this visit's problems (the engine reads every item:
+  // asked again only when either changes, or after a print, so the next print is another set)
+  function prnFindPlan(skills) {
+    var PR = window.StepCheckPrint, F = window.StepCheckFind;
+    if (!PR || !PR.findPick || !F || !skills.length) return [];
+    var avoid = prnAvoid(), key = skills.join(',') + '|' + Object.keys(avoid).sort().join(',') + '|' + PRN.findN;
+    if (PRN.findPlan && PRN.findPlan.key === key) return PRN.findPlan.items;
+    if (!PRN.findSeed) PRN.findSeed = Math.floor(Math.random() * 2147483646) + 1;
+    var by = treeReady() ? treeIndex() : {}, items = [];
+    try {
+      items = PR.findPick(skills, F, { avoid: avoid, seed: PRN.findSeed + PRN.findN, findOpts: { es: (T.es && T.es.mistakes) || null },
+        prereqs: function (id) { return (by[id] && by[id].prerequisites) || []; } }, prnConfig());
+    } catch (e) { items = []; }
+    PRN.findPlan = { key: key, items: items };
+    return items;
+  }
+  function prnFindReady(skills) { var c = prnConfig(); return prnFindPlan(skills).length >= ((c && c.find && c.find.minItems) || 3); }
+  // the exit ticket: the same problems twice on one page, a line to cut between them; the key on a page of its own
+  function prnExit(skills, key) {
+    var picks = prnExitPick(skills);
+    if (!picks.length) return 0;
+    var PR = window.StepCheckPrint;
+    var sheet = h('section', { class: 'print-sheet print-exit', id: 'print-sheet', lang: lang, 'aria-hidden': 'true', 'data-kind': 'exit' });
+    var copy = function (k) {
+      var c = h('div', { class: 'print-copy', 'data-copy': String(k) }, h('h1', { text: t('pr-exit-title') }), h('p', { text: t('pr-note') }));
+      var ol = h('ol', null);
+      picks.forEach(function (x) {
+        var p = practice(x.id);
+        if (!p) return;
+        var wp = p.story ? problemWords(p) : null;
+        ol.appendChild(h('li', { 'data-id': x.id }, wp ? h('span', { text: wp.story }) : problemNodes(p.text, p.textEs), h('div', { class: 'print-work' })));
+      });
+      c.appendChild(ol);
+      return c;
+    };
+    sheet.appendChild(copy(1));
+    sheet.appendChild(h('div', { class: 'print-cut' }));
+    sheet.appendChild(copy(2));
+    if (key) {
+      var kl = h('ol', null);
+      picks.forEach(function (x) { var p = practice(x.id); if (p) kl.appendChild(h('li', { 'data-id': x.id }, mathNodes(PR.answer(p)))); });
+      sheet.appendChild(h('section', { class: 'print-key', lang: 'en' }, h('h1', { text: 'Exit ticket: answer key' }), kl));
+    }
+    return prnOut(sheet, picks.length, key, 'exit');
+  }
+  // a choice of "What happened?" on paper: the plain words of the round (find-ch-) when they pass the leak guard next
+  // to this problem, else the mistake's catalog label, as on screen (fmLabel)
+  function prnFindLabel(id, P, lo) {
+    var k = 'find-ch-' + id, plain = (T[lang] && T[lang][k]) || T.en[k];
+    if (plain && P) { var leak = true; try { leak = S.leakCheck(String(t(k)), P, lo); } catch (e) { leak = true; } if (!leak) return t(k); }
+    return cap(mistakeText(id, 'label'));
+  }
+  // the worksheet: each problem, its student's lines numbered, then the three questions with room to write
+  function prnFind(skills, key) {
+    var F = window.StepCheckFind, plan = prnFindPlan(skills);
+    if (!F || !plan.length) return 0;
+    var sheet = h('section', { class: 'print-sheet print-find', id: 'print-sheet', lang: lang, 'aria-hidden': 'true', 'data-kind': 'find' },
+      h('h1', { text: t('find-title') }), h('p', { text: t('pr-find-note') }));
+    var ol = h('ol', { class: 'print-find-items' }), kl = h('ol', null), n = 0, letters = 'ABCDEF';
+    plan.forEach(function (x) {
+      var p = practice(x.id), it = p ? F.item(p, { es: (T.es && T.es.mistakes) || null }) : null;
+      if (!it || !it.ok) return;
+      n++;
+      var P = null, lo = it.word ? { model: it.text } : undefined;
+      try { P = S.analyzeProblem(it.text); } catch (e) { P = null; }
+      var li = h('li', { class: 'print-find-item', 'data-id': x.id });
+      // a story by its words: its equation (it.text) is never on paper
+      li.appendChild(h('p', { class: 'print-find-problem' }, it.word ? h('span', { text: problemWords(p).story }) : problemNodes(it.text, p.text === it.text ? p.textEs : null)));
+      li.appendChild(h('p', { text: t('find-intro') }));
+      var lines = h('ol', { class: 'print-find-lines' });
+      it.lines.forEach(function (text, k) { lines.appendChild(h('li', { 'data-line': String(k + 1) }, h('span', { class: 'print-find-no', text: t('pr-line', { n: k + 1 }) + ' ' }), mathLine(text))); });
+      li.appendChild(lines);
+      li.appendChild(h('p', { class: 'print-find-q' }, h('span', { text: t('pr-find-which') + ' ' }), h('span', { class: 'print-blank' })));
+      li.appendChild(h('p', { class: 'print-find-q', text: t('pr-find-what') }));
+      var ul = h('ul', { class: 'print-find-choices' });
+      x.choices.forEach(function (id, k) { ul.appendChild(h('li', { 'data-choice': letters.charAt(k) }, h('span', { class: 'print-box' }), h('span', { text: letters.charAt(k) + '. ' + prnFindLabel(id, P && P.ok ? P : null, lo) }))); });
+      li.appendChild(ul);
+      li.appendChild(h('p', { class: 'print-find-q', text: t('pr-find-write') }));
+      li.appendChild(h('div', { class: 'print-work print-work--line' }));
+      ol.appendChild(li);
+      if (key) {
+        var at = x.choices.indexOf(it.mistake);
+        kl.appendChild(h('li', { 'data-id': x.id }, h('span', { text: 'Line ' + (it.slip + 1) + '. ' + letters.charAt(at) + ': ' + D.mistakeById(it.mistake).label + '. Should be: ' }),
+          mathNodes(it.corrected)));
+      }
+    });
+    if (!n) return 0;
+    sheet.appendChild(ol);
+    if (key) sheet.appendChild(h('section', { class: 'print-key', lang: 'en' }, h('h1', { text: 'Find the mistake: answer key' }), kl));
+    PRN.findN++;   // the next print is another set
+    return prnOut(sheet, n, key, 'find');
+  }
+  // the two new sheets' buttons, each when it has something to print: the plain sheet, and with the teacher view on the
+  // same with the key. ids: pre + 'exit' / 'exit-key' / 'find' / 'find-key'
+  function prnMoreButtons(box, pre, skills, words) {
+    var any = false, sp = function () { if (box.childNodes.length) box.appendChild(document.createTextNode(' ')); };
+    var b = function (id, text, fn) { sp(); box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + id, onclick: fn }, text)); any = true; };
+    if (prnExitPick(skills).length) {
+      b('exit', words.exit, function () { prnExit(skills, false); });
+      if (state.teacher) b('exit-key', 'Exit ticket with the answer key', function () { prnExit(skills, true); });
+    }
+    if (prnFindReady(skills)) {
+      b('find', words.find, function () { prnFind(skills, false); });
+      if (state.teacher) b('find-key', 'Find the mistake sheet with the answer key', function () { prnFind(skills, true); });
+    }
+    return any;
   }
 
   // a teacher link the page could not use: one line over "Pick a problem", the page as usual

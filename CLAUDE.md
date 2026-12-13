@@ -554,6 +554,32 @@ this one describes the layout at more length, file by file. If they disagree, th
   main skill). The answer key (`.print-key`, English, a page of its own) is printed only from the teacher view
   (`#prn-skill-key`, and `-print-key` on the card while the teacher view is on). Tested by `test/printpack.js` and
   `test/e2e.js` (`E2E_ONLY=print`, with `window.print` replaced by a counter and print media emulated).
+  Ideas step 3, two more sheets. `exitPick(skills, problems, opts)` (the exit ticket: `print.exit.problems` (3) fresh
+  problems, one skill after another over the first `exit.maxSkills`, only problems whose words are at most `maxChars`
+  and whose worked solution has at most `maxLines` lines; a problem opened this visit or shown in a "Find the mistake"
+  round (`prnAvoid`: `PRN.seen` and `FMS.seen`) never, even when none is left) and
+  `findPick(skills, F, opts)` (the "Find the mistake" worksheet: up to `print.find.items` (4) items from `src/find.js`,
+  `F.pick` so only offered items, never a problem in `opts.avoid`, one skill after another, then, only while fewer than
+  `find.minItems` (3), the skills `find.under` links below (`opts.prereqs`); each with `F.choices`: the planted mistake
+  and two fair others). The skills (`prnPracticed` in `src/app.js`): the hand-off card's rows, the main skill of the
+  problem opened last first (`PRN.seen` keeps the order of opening), else the open problem's main skill. `prnExit` draws
+  the ticket twice on one page (`.print-exit`, two `.print-copy` of 4.7 in with a dashed `.print-cut`); `prnFind` draws
+  each item (the problem, a story by its words and never its equation, "Here is a student’s work.", "Line n:" and the
+  sample's lines as written, then `pr-find-which` with a blank, `pr-find-what` with the three choices A to C, each a box
+  and its words: the `find-ch-` plain words when they pass the leak guard next to the item's problem, else the catalog
+  label, as on screen, and `pr-find-write` with a line to write on); a print moves on to another set (`PRN.findN`). The
+  worksheet's plan is worked out once per skills, visit's problems and print (`prnFindPlan`; `PRN.kinds` keeps each
+  problem's kind), and its button shows only with at least `minItems` items. Ways in (`prnMoreButtons`): the same
+  paragraph under the hand-off card's Details ("Print an exit ticket (no answers)", "Print a Find the mistake sheet (no
+  answers)", ids `-print-exit` / `-print-find`) and the teacher view's "More to print" row (`#prn-exit`, `#prn-find`);
+  the keys only with the teacher view on (`-exit-key`, `-find-key`: English, on a page of their own; the ticket's
+  answers in order, and per item "Line n. B: <catalog label>. Should be: <corrected line>"). Nothing about the student
+  is on a sheet (no name line either). The sheets print dark ink on white whatever the screen's theme (`color-scheme:
+  light; color: CanvasText` in the print styles). Words: `pr-exit-title`, `pr-find-note`, `pr-line`, `pr-find-which`,
+  `pr-find-what`, `pr-find-write` (and the `find-` keys). Tested by `test/printpack.js` (every skill's ticket and sheet,
+  fresh, offered, fair choices whose words pass the leak guard in both languages, the fill rule) and `test/e2e.js`
+  (`E2E_ONLY=print-more`: both sheets with and without the key, the page count of a PDF Chromium prints, Spanish at 320
+  px in the dark theme, nothing stored); the snapshot `8-hand-off-card-details.yml` carries the two new buttons.
 - Adult brief (build step 7): `src/brief.js` (UMD `window.StepCheckBrief`, plain ES5, after `src/printpack.js`; it reads
   the engine, `src/problems.js` and `src/steps.js` only when called). `make(r, ctx)` gives, for a check's first flagged
   line, the slip the engine named (`mistake`, never the AI coach's pick; `safe: false` when its name says the answer, and
@@ -1385,7 +1411,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # explorer, find, gloss, handoff, natural, own, quick, regents, review, school, links, links-plus, print, brief, regents-day, small, session, size, speak, used,
+                     # explorer, find, gloss, handoff, natural, own, quick, regents, review, school, links, links-plus, print, print-more, brief, regents-day, small, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

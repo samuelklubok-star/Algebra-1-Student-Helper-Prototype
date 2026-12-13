@@ -24,6 +24,8 @@
     - paragraph: "Recheck on paper another day: Add and subtract integers; Multiply and divide integers (credited, not asked); Plot and read points on a number line and the coordinate plane; Use inequality symbols and graph a simple inequality on a number line (credited, not asked); Combine like terms in a linear expression; Distribute a negative number over a sum or difference (credited, not asked); Solve a one-step linear equation; Multiply monomials using the product rule (credited, not asked); Multiply a polynomial by a monomial; Solve a two-step linear equation (credited, not asked); Solve a two-step linear inequality (credited, not asked); Solve a linear inequality that requires reversing the sign (credited, not asked); Solve a compound inequality (and / or)."
     - paragraph:
       - button "Print a recheck sheet (no answers)"
+      - button "Print an exit ticket (no answers)"
+      - button "Print a Find the mistake sheet (no answers)"
     - heading "Check-up" [level=4]
     - paragraph: "Checked: answered right: Solve a one-step linear equation; Add and subtract integers; Solve a compound inequality (and / or); Plot and read points on a number line and the coordinate plane; Multiply a polynomial by a monomial; Combine like terms in a linear expression."
     - paragraph: "Credited from a right answer: Multiply monomials using the product rule; Distribute a negative number over a sum or difference; Use inequality symbols and graph a simple inequality on a number line; Multiply and divide integers; Solve a linear inequality that requires reversing the sign; Solve a two-step linear inequality; Solve a two-step linear equation."
