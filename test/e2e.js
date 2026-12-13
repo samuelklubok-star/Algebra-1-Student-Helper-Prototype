@@ -16431,6 +16431,9 @@ async function dec6Checks(browser) {
     ok('dec-6: the closing screen\'s focus and its one filled button are as before (the focus on its heading, "Done for today" the only primary)', f.focus === 'ss-close-title' && f.primaries.join() === 'ss-close', JSON.stringify([f.focus, f.primaries]));
     const order = await tabOrder(page);
     ok('dec-6: by keyboard: the practiced skills, then "Save my progress", "Show your teacher" and "Done for today", in that order', order.slice(-3).join() === 'ss-save,ss-teacher,ss-close' && order.slice(0, -3).length >= 1 && order.slice(0, -3).every((x) => /^skill:/.test(x)), order.join(' > '));
+    // The clipboard belongs to the whole browser, not to this page: an earlier check (fix 2-11's Copy, or the save box's)
+    // may already have copied this very code, the same skills on the same day. Put a known value there first.
+    await page.evaluate(async () => { try { await navigator.clipboard.writeText('dec-6: nothing copied yet'); } catch (e) { /* no clipboard: clip() reads null */ } });
     const clip0 = await clip(page);
     await page.focus('#ss-save');
     await page.keyboard.press('Enter');
