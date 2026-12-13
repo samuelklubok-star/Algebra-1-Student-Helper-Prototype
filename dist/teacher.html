@@ -939,12 +939,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-offer__text { margin: 0; font-size: var(--step--1); display: flex; align-items: center; gap: var(--space-2); }
 .qc-offer__icon, .qc-start-point__icon { display: inline-grid; flex: none; color: var(--pen); }
 .qc-offer__icon svg, .qc-start-point__icon svg { width: 1.15rem; height: 1.15rem; }
-/* class pacing (ideas step 5): "Not this unit yet" in another region's header, and the one line when the unit can't be
-   the pick now; words only, never a lock */
+/* class pacing (ideas step 5): "Your class is on {unit}." in another region's header, and the one line when the unit
+   can't be the pick now; words only, never a lock (not .ss-pace: that is the session's "change of pace" box) */
 .te-pace { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 var(--space-2); }
 .te-pace__icon { display: inline-grid; flex: none; color: var(--ink-3); }
 .te-pace__icon svg { width: 1.05rem; height: 1.05rem; }
-.ss-pace { margin: 0 0 var(--space-2); }
+.unit-pace { margin: 0 0 var(--space-2); }
 /* "Your starting point": a sunny note with a map pin */
 .qc-start-point { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 /* a done screen's heading with its one small drawing beside it (the check-up, the session, Regents practice) */
@@ -2129,7 +2129,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } },
     answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
     links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200,
-      unitAliases: { foundation: 'foundations', ground: 'foundations', 'ground-work': 'foundations', numbers: 'number', radicals: 'number',
+      unitAliases: { foundation: 'foundations', ground: 'foundations', 'ground-work': 'foundations', 'ground-work-grades-6-8': 'foundations', numbers: 'number', radicals: 'number',
         'numbers-and-roots': 'number', expression: 'expressions', polynomials: 'expressions', 'expressions-and-polynomials': 'expressions',
         equations: 'linear-equations', inequalities: 'linear-equations', 'equations-and-inequalities': 'linear-equations',
         system: 'systems', function: 'functions', lines: 'linear-functions', 'linear-function': 'linear-functions', 'lines-and-graphs': 'linear-functions',
@@ -14924,7 +14924,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
   function unitKey(text, units, config) {
     var list = units || [], al = (config && config.unitAliases) || {};
-    var k = String(text == null ? '' : text).toLowerCase().replace(/[\s_.]+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    var k = String(text == null ? '' : text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     if (!k) return '';
     if (list.indexOf(k) >= 0) return k;
     var a = Object.prototype.hasOwnProperty.call(al, k) ? al[k] : '';
@@ -14932,7 +14932,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   }
   function unit(search, units, config) {
     var c = cfg(config), v = param(search, 'unit');
-    if (v == null) return null;
+    if (v == null) return /[?&]unit=[^&#]/.test(search || '') ? { raw: '', id: '' } : null;
     v = tidy(String(v).slice(0, c.maxChars));
     return v ? { raw: v, id: unitKey(v, units, config) } : null;
   }
@@ -15193,8 +15193,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
  * "Make a link for my class" (ideas step 2): a link to the student page that opens one skill's problems, a standard's,
  * problems by id, or the teacher's own worksheet (one problem per line, read by the engine here, in the browser, so the
  * lines it can't read are named before the link is shared), with the class code if there is one, and (ideas step 5) the
- * unit the class is on ("Unit", ?unit=: the student's path follows it; a unit alone makes a link that only sets the
- * pace). The rules of a link
+ * unit the class is on ("Unit", ?unit=: the student's path follows it; a unit with no skill picked makes a link that
+ * only sets the unit, and the summary says to share it in place of the plain join link). The rules of a link
  * are src/links.js's, the lists scripts/link-maker-data.js's (window.StepCheckLinkMaker). The worksheet is never sent:
  * the link is built in the page and copied by the teacher (or selected, where the browser does not copy).
  */
@@ -15565,12 +15565,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   function lkSkill(id) { for (var i = 0; i < LM.skills.length; i++) if (LM.skills[i].id === id) return LM.skills[i]; return null; }
   function lkStandard(code) { for (var i = 0; i < LM.standards.length; i++) if (LM.standards[i].code === code) return LM.standards[i]; return null; }
   function lkUnit(id) { for (var i = 0; i < LM.units.length; i++) if (LM.units[i].id === id) return LM.units[i]; return null; }
-  // nothing picked or typed for the kind of link chosen (a unit alone then makes a link that only sets the pace)
-  function lkKindEmpty() {
-    if (lk.kind === 'skill') return !lk.skill;
-    if (lk.kind === 'standard') return !lk.standard;
-    return !String((lk.kind === 'set' ? lk.ids : lk.sheet) || '').trim();
-  }
+  // a link that only sets the unit: the default kind ("A skill") with no skill picked, as the Unit note says. Any other
+  // kind with nothing picked or typed keeps its "Pick … first" line, so a link that opens nothing is never made by mistake
+  function lkUnitOnly() { return lk.kind === 'skill' && !lk.skill; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   // the student page beside this one: "/" when the server serves this page at /teacher, standalone.html beside a
   // teacher.html opened from the files
@@ -15645,7 +15642,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     if (!sec) sec = lk.node = h('section', { class: 'panel t-links', id: 'lk', 'aria-labelledby': 'lk-title' });
     clear(sec);
     sec.appendChild(h('h2', { class: 'step-title', id: 'lk-title', tabindex: '-1' }, 'Make a link for my class'));
-    sec.appendChild(h('p', { class: 't-sub', text: 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems only, never anything about a student.' }));
+    sec.appendChild(h('p', { class: 't-sub', text: 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems or a unit only, never anything about a student.' }));
     var fs = h('fieldset', { class: 'lk-kinds' }, h('legend', { text: 'What the link opens' }));
     LK_KINDS.forEach(function (k) {
       var r = h('input', { type: 'radio', name: 'lk-kind', id: 'lk-kind-' + k.id, value: k.id, checked: lk.kind === k.id });
@@ -15660,7 +15657,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     LM.units.forEach(function (u) { su.appendChild(h('option', { value: u.id, text: u.name })); });
     su.value = lk.unit;
     su.addEventListener('change', function () { lk.unit = su.value; lkStale(); });
-    sec.appendChild(lkField('lk-unit', 'Unit (optional)', su, 'The unit your class is on. Each student’s path, today’s quest and “Today’s session” follow it; the other units stay open. Pick a unit with nothing above for a link that only sets the pace.'));
+    sec.appendChild(lkField('lk-unit', 'Unit (optional)', su, 'Students’ suggested practice follows this unit. Nothing is locked. Leave the skill empty for a link that only sets the unit.'));
     var cls = h('input', { type: 'text', id: 'lk-class', class: 'lk-class', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', maxlength: '12', 'aria-describedby': 'lk-class-note' });
     cls.value = lk.cls;
     cls.addEventListener('input', function () { lk.cls = cls.value; lk.clsTouched = true; lkStale(); });
@@ -15693,10 +15690,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     return at + ' has a character a link can’t carry.';
   }
   function lkMake() {
-    var un = lkUnit(lk.unit), unitOnly = !!un && lkKindEmpty();
+    var un = lkUnit(lk.unit), unitOnly = !!un && lkUnitOnly();
     var o = { kind: lk.kind, values: [], cls: lk.cls, unit: un ? un.id : '' }, notes = [], error = '', list = null, summary = '', tip = false;
     if (String(lk.cls || '').trim() && !LKS.classCode(lk.cls)) error = 'A class code has 6 letters and numbers, like K7M2QX. Check it, or leave the box empty.';
-    if (unitOnly) summary = 'This link opens no problems. It sets the pace: each student’s path follows the unit “' + un.name + '”.';
+    if (unitOnly) summary = 'This link opens no problems. It sets the unit: students’ suggested practice follows “' + un.name + '”.';
     else if (lk.kind === 'skill') {
       var sk = lkSkill(lk.skill);
       if (!sk) error = error || 'Pick a skill first.';
@@ -15723,7 +15720,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       if (!w.problems.length) error = error || (w.lines.length ? 'The checker can’t read any of these lines yet, so there is no link.' : 'Type at least one problem first.');
       else { o.values = w.problems; list = w.problems; summary = 'This link opens ' + (w.problems.length === 1 ? 'your problem.' : 'your ' + w.problems.length + ' problems, in this order.'); }
     }
-    if (un && !unitOnly && summary) summary += ' The path follows the unit “' + un.name + '”.';
+    if (un && !unitOnly && summary) summary += ' Students’ suggested practice follows the unit “' + un.name + '”.';
+    // only a student who opens this link follows the unit, not one who joins with the code or the join link at the top
+    if (un && summary) summary += $('student-link') ? ' Share this link in place of the join link at the top: only students who open it follow the unit.' : ' Only students who open this link follow the unit.';
     var q = error ? '' : LKS.write(o, LCFG);
     if (!error && !q) error = 'There is nothing for this link to open yet.';
     lk.error = error; lk.notes = notes; lk.tip = tip;

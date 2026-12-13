@@ -243,6 +243,15 @@ ok(!/"(?:text|story|solution|sample|target)"/.test(JSON.stringify(LMD)), 'maker 
     'unit: every alias names a real region and is not itself a region id');
   ok(['linear', 'exponents', 'roots', 'graphs'].every((a) => !Object.prototype.hasOwnProperty.call(config.unitAliases, a)), 'unit: no alias two units could mean (linear, exponents, roots, graphs)');
   ok(JSON.stringify(U('?unit=bogus')) === JSON.stringify({ raw: 'bogus', id: '' }) && U('?unit=%3Cb%3Equadratics').id === '' && U('?unit=linear').id === '', 'unit: one the map does not have: id \'\', the words as typed', U('?unit=bogus'));
+  // a unit= that does not decode is a unit the page does not know (the page says so), never "no unit"
+  ok(['?unit=quad%ratics', '?unit=%E0%A4%A', '?class=K7M2QX&unit=%&set=lin-1'].every((q) => JSON.stringify(U(q)) === JSON.stringify({ raw: '', id: '' })) && U('?unit=') === null && U('?units=quadratics') === null,
+    'unit: a value that does not decode is an unknown unit ({ raw: \'\', id: \'\' }); an empty one and another key are none', [U('?unit=quad%ratics'), U('?unit=%E0%A4%A')]);
+  // every region's English name (the skill tree, the "By unit" table and the link maker's picker) reads as its unit
+  const STRL = require('../src/strings.js');
+  units.forEach((u) => {
+    const nm = STRL.en['branch-' + u];
+    ok(nm && U('?unit=' + encodeURIComponent(nm)).id === u && L.unitKey(nm, units, config) === u, 'unit: the English name "' + nm + '" reads as ' + u, U('?unit=' + encodeURIComponent(nm)));
+  });
   ok(U('?unit=quadratics&unit=systems').id === 'quadratics', 'unit: the first unit= of the address');
   ok(U('?class=K7M2QX&set=lin-1,lin-2&unit=systems&lang=es').id === 'systems' && P('?class=K7M2QX&set=lin-1,lin-2&unit=systems').kind === 'set' &&
     JSON.stringify(P('?class=K7M2QX&set=lin-1,lin-2&unit=systems').values) === '["lin-1","lin-2"]', 'unit: beside class= and a set, both read; the set is still the set');
@@ -258,6 +267,7 @@ ok(!/"(?:text|story|solution|sample|target)"/.test(JSON.stringify(LMD)), 'maker 
   units.forEach((u) => { const q = W({ kind: 'set', values: ['lin-1'], unit: u, cls: 'K7M2QX' }); ok(U('?' + q).id === u && P('?' + q).values[0] === 'lin-1', 'write -> unit/parse round trip: ' + u); });
   // the maker's list of units: the map's regions in its order, each named
   ok(JSON.stringify(LMD.units.map((u) => u.id)) === JSON.stringify(units) && LMD.units.every((u) => u.name && u.name !== u.id), 'maker data: every unit for the "Unit" picker, named');
+  ok(LMD.units.every((u) => L.unitKey(u.name, units, config) === u.id), 'maker data: each name in the "Unit" picker reads back as its unit');
 }
 
 // ---- 8. the teacher's list is up to date

@@ -11,8 +11,8 @@
  * "Make a link for my class" (ideas step 2): a link to the student page that opens one skill's problems, a standard's,
  * problems by id, or the teacher's own worksheet (one problem per line, read by the engine here, in the browser, so the
  * lines it can't read are named before the link is shared), with the class code if there is one, and (ideas step 5) the
- * unit the class is on ("Unit", ?unit=: the student's path follows it; a unit alone makes a link that only sets the
- * pace). The rules of a link
+ * unit the class is on ("Unit", ?unit=: the student's path follows it; a unit with no skill picked makes a link that
+ * only sets the unit, and the summary says to share it in place of the plain join link). The rules of a link
  * are src/links.js's, the lists scripts/link-maker-data.js's (window.StepCheckLinkMaker). The worksheet is never sent:
  * the link is built in the page and copied by the teacher (or selected, where the browser does not copy).
  */
@@ -383,12 +383,9 @@
   function lkSkill(id) { for (var i = 0; i < LM.skills.length; i++) if (LM.skills[i].id === id) return LM.skills[i]; return null; }
   function lkStandard(code) { for (var i = 0; i < LM.standards.length; i++) if (LM.standards[i].code === code) return LM.standards[i]; return null; }
   function lkUnit(id) { for (var i = 0; i < LM.units.length; i++) if (LM.units[i].id === id) return LM.units[i]; return null; }
-  // nothing picked or typed for the kind of link chosen (a unit alone then makes a link that only sets the pace)
-  function lkKindEmpty() {
-    if (lk.kind === 'skill') return !lk.skill;
-    if (lk.kind === 'standard') return !lk.standard;
-    return !String((lk.kind === 'set' ? lk.ids : lk.sheet) || '').trim();
-  }
+  // a link that only sets the unit: the default kind ("A skill") with no skill picked, as the Unit note says. Any other
+  // kind with nothing picked or typed keeps its "Pick … first" line, so a link that opens nothing is never made by mistake
+  function lkUnitOnly() { return lk.kind === 'skill' && !lk.skill; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   // the student page beside this one: "/" when the server serves this page at /teacher, standalone.html beside a
   // teacher.html opened from the files
@@ -463,7 +460,7 @@
     if (!sec) sec = lk.node = h('section', { class: 'panel t-links', id: 'lk', 'aria-labelledby': 'lk-title' });
     clear(sec);
     sec.appendChild(h('h2', { class: 'step-title', id: 'lk-title', tabindex: '-1' }, 'Make a link for my class'));
-    sec.appendChild(h('p', { class: 't-sub', text: 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems only, never anything about a student.' }));
+    sec.appendChild(h('p', { class: 't-sub', text: 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems or a unit only, never anything about a student.' }));
     var fs = h('fieldset', { class: 'lk-kinds' }, h('legend', { text: 'What the link opens' }));
     LK_KINDS.forEach(function (k) {
       var r = h('input', { type: 'radio', name: 'lk-kind', id: 'lk-kind-' + k.id, value: k.id, checked: lk.kind === k.id });
@@ -478,7 +475,7 @@
     LM.units.forEach(function (u) { su.appendChild(h('option', { value: u.id, text: u.name })); });
     su.value = lk.unit;
     su.addEventListener('change', function () { lk.unit = su.value; lkStale(); });
-    sec.appendChild(lkField('lk-unit', 'Unit (optional)', su, 'The unit your class is on. Each student’s path, today’s quest and “Today’s session” follow it; the other units stay open. Pick a unit with nothing above for a link that only sets the pace.'));
+    sec.appendChild(lkField('lk-unit', 'Unit (optional)', su, 'Students’ suggested practice follows this unit. Nothing is locked. Leave the skill empty for a link that only sets the unit.'));
     var cls = h('input', { type: 'text', id: 'lk-class', class: 'lk-class', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', maxlength: '12', 'aria-describedby': 'lk-class-note' });
     cls.value = lk.cls;
     cls.addEventListener('input', function () { lk.cls = cls.value; lk.clsTouched = true; lkStale(); });
@@ -511,10 +508,10 @@
     return at + ' has a character a link can’t carry.';
   }
   function lkMake() {
-    var un = lkUnit(lk.unit), unitOnly = !!un && lkKindEmpty();
+    var un = lkUnit(lk.unit), unitOnly = !!un && lkUnitOnly();
     var o = { kind: lk.kind, values: [], cls: lk.cls, unit: un ? un.id : '' }, notes = [], error = '', list = null, summary = '', tip = false;
     if (String(lk.cls || '').trim() && !LKS.classCode(lk.cls)) error = 'A class code has 6 letters and numbers, like K7M2QX. Check it, or leave the box empty.';
-    if (unitOnly) summary = 'This link opens no problems. It sets the pace: each student’s path follows the unit “' + un.name + '”.';
+    if (unitOnly) summary = 'This link opens no problems. It sets the unit: students’ suggested practice follows “' + un.name + '”.';
     else if (lk.kind === 'skill') {
       var sk = lkSkill(lk.skill);
       if (!sk) error = error || 'Pick a skill first.';
@@ -541,7 +538,9 @@
       if (!w.problems.length) error = error || (w.lines.length ? 'The checker can’t read any of these lines yet, so there is no link.' : 'Type at least one problem first.');
       else { o.values = w.problems; list = w.problems; summary = 'This link opens ' + (w.problems.length === 1 ? 'your problem.' : 'your ' + w.problems.length + ' problems, in this order.'); }
     }
-    if (un && !unitOnly && summary) summary += ' The path follows the unit “' + un.name + '”.';
+    if (un && !unitOnly && summary) summary += ' Students’ suggested practice follows the unit “' + un.name + '”.';
+    // only a student who opens this link follows the unit, not one who joins with the code or the join link at the top
+    if (un && summary) summary += $('student-link') ? ' Share this link in place of the join link at the top: only students who open it follow the unit.' : ' Only students who open this link follow the unit.';
     var q = error ? '' : LKS.write(o, LCFG);
     if (!error && !q) error = 'There is nothing for this link to open yet.';
     lk.error = error; lk.notes = notes; lk.tip = tip;

@@ -940,12 +940,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-offer__text { margin: 0; font-size: var(--step--1); display: flex; align-items: center; gap: var(--space-2); }
 .qc-offer__icon, .qc-start-point__icon { display: inline-grid; flex: none; color: var(--pen); }
 .qc-offer__icon svg, .qc-start-point__icon svg { width: 1.15rem; height: 1.15rem; }
-/* class pacing (ideas step 5): "Not this unit yet" in another region's header, and the one line when the unit can't be
-   the pick now; words only, never a lock */
+/* class pacing (ideas step 5): "Your class is on {unit}." in another region's header, and the one line when the unit
+   can't be the pick now; words only, never a lock (not .ss-pace: that is the session's "change of pace" box) */
 .te-pace { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 var(--space-2); }
 .te-pace__icon { display: inline-grid; flex: none; color: var(--ink-3); }
 .te-pace__icon svg { width: 1.05rem; height: 1.05rem; }
-.ss-pace { margin: 0 0 var(--space-2); }
+.unit-pace { margin: 0 0 var(--space-2); }
 /* "Your starting point": a sunny note with a map pin */
 .qc-start-point { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 /* a done screen's heading with its one small drawing beside it (the check-up, the session, Regents practice) */
@@ -3289,9 +3289,10 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
  *    ones, the quick check-up's Start here skills first within a rank (optional, lowest first), then the bigger Regents
  *    share first, never a skill isStuck(id) says is stuck (the wheel-spinning guard, Part 2, item 4a).
  *    The first is "next on your path".
- *  - pace(pathIds, { unit, cat, statusOf }) -> { ids, from, unit }: the path steered to the class's unit (ideas step 5,
- *    a ?unit= link): the unit's skills when one can be practiced now ('unit'), else the open skills under them ('route'),
- *    else the path as given ('none'; the page says so in one line). Never locks anything.
+ *  - pace(pathIds, { unit, cat, statusOf }) -> { ids, from, unit, under }: the path steered to the class's unit (ideas
+ *    step 5, a ?unit= link): the unit's skills when one can be practiced now ('unit'), else the open skills under them
+ *    ('route'), else the path as given ('none'; the page says so in one line). under: the skills of other units that lead
+ *    into the unit (not done, under a skill of it that is not done). Never locks anything.
  *  - xp(meta, kind) -> meta with the XP for an attempt, a fixed line, a problem solved with no help ('solvedAlone') or
  *    with help ('solvedWithHelp', smaller, never zero: Part 2, item 5), a done skill, the quest, a launch. XP only
  *    ever goes up: an unknown kind adds nothing, and nothing is taken away.
@@ -3372,13 +3373,15 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   }
   // Class pacing (ideas step 5): a ?unit= link names the region (unit) the class is on, and the path follows it. Nothing is
   // locked by it; only the pick of "next on your path", today's quest and "Today's session" changes.
-  // pace(pathIds, o) -> { ids, from, unit }. pathIds: path()'s list (never a done, refreshing, coming-soon or stuck skill);
-  // o.unit: the region id; o.cat: the catalog (src/progress.js: each skill's unit and prerequisites); o.statusOf(id).
+  // pace(pathIds, o) -> { ids, from, unit, under }. pathIds: path()'s list (never a done, refreshing, coming-soon or stuck
+  // skill); o.unit: the region id; o.cat: the catalog (src/progress.js: each skill's unit and prerequisites); o.statusOf(id).
+  //   under:        the skills of other units that lead into the unit: not done, and under a skill of the unit that is
+  //                 not done through skills that are not done (a done skill is in place already, so what sits under it
+  //                 opens nothing more in the unit), each with its fewest links up to the unit ({ id: links })
   //   from 'unit':  a skill of the unit on the path can be practiced now (open or working): ids are the path's skills of
   //                 the unit, in the path's order
-  //   from 'route': none can yet (they are locked): ids are the path's open or working skills that sit under a skill of the
-  //                 unit that is not done (at any depth), the fewest links up to the unit first, then in the path's
-  //                 order, and after them the unit's own skills on the path
+  //   from 'route': none can yet (they are locked): ids are the path's open or working skills of `under`, the fewest
+  //                 links up to the unit first, then in the path's order, and after them the unit's own skills on the path
   //   from 'none':  neither (the unit has nothing left to work on now): ids are the path as given; the page says so in
   //                 one line
   //   from null:    no unit, or a unit the catalog has no skill of: the path as given
@@ -3388,22 +3391,27 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     var statusOf = typeof o.statusOf === 'function' ? o.statusOf : function () { return null; };
     var unitOf = function (id) { var c = cat && cat.byId && cat.byId[id]; return c ? c.unit : null; };
     var own = cat && cat.ids ? cat.ids.filter(function (id) { return unitOf(id) === unit; }) : [];
-    if (!unit || !own.length) return { ids: list, from: null, unit: null };
+    if (!unit || !own.length) return { ids: list, from: null, unit: null, under: {} };
     var now = function (id) { var s = statusOf(id); return s === 'open' || s === 'working'; };
-    var mine = list.filter(function (id) { return unitOf(id) === unit; });
-    if (mine.some(now)) return { ids: mine, from: 'unit', unit: unit };
-    // the skills under the unit's skills not done yet (prerequisites at any depth), each with its fewest links up to one
-    var dist = {}, queue = own.filter(function (id) { var s = statusOf(id); return s !== 'done' && s !== 'refresh'; }), at = 0;
+    var notDone = function (id) { var s = statusOf(id); return s !== 'done' && s !== 'refresh'; };
+    // the skills under the unit's skills not done yet, reached through skills not done (prerequisites at any depth), each
+    // with its fewest links up to one
+    var dist = {}, queue = own.filter(notDone), at = 0, under = {};
     queue.forEach(function (id) { dist[id] = 0; });
     while (at < queue.length) {
       var c = cat.byId[queue[at++]], d = dist[c.id] + 1;
-      (c.prerequisites || []).forEach(function (p) { if (cat.byId[p] && !Object.prototype.hasOwnProperty.call(dist, p)) { dist[p] = d; queue.push(p); } });
+      (c.prerequisites || []).forEach(function (p) {
+        if (cat.byId[p] && !Object.prototype.hasOwnProperty.call(dist, p) && notDone(p)) { dist[p] = d; queue.push(p); }
+      });
     }
+    Object.keys(dist).forEach(function (x) { if (dist[x] > 0 && unitOf(x) !== unit) under[x] = dist[x]; });
+    var mine = list.filter(function (id) { return unitOf(id) === unit; });
+    if (mine.some(now)) return { ids: mine, from: 'unit', unit: unit, under: under };
     // the nearest first (a skill right under the unit before one far down), then the path's order
-    var route = list.filter(function (x) { return dist[x] > 0 && unitOf(x) !== unit && now(x); })
-      .sort(function (a, b) { return dist[a] - dist[b] || list.indexOf(a) - list.indexOf(b); });
-    if (route.length) return { ids: route.concat(mine), from: 'route', unit: unit };
-    return { ids: list, from: 'none', unit: unit };
+    var route = list.filter(function (x) { return Object.prototype.hasOwnProperty.call(under, x) && now(x); })
+      .sort(function (a, b) { return under[a] - under[b] || list.indexOf(a) - list.indexOf(b); });
+    if (route.length) return { ids: route.concat(mine), from: 'route', unit: unit, under: under };
+    return { ids: list, from: 'none', unit: unit, under: under };
   }
 
   function xp(meta, kind) {

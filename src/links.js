@@ -121,23 +121,25 @@
   }
 
   // ---- class pacing (ideas step 5): ?unit=<region id>
-  // A unit as typed ("quadratics", "Linear Equations", "linear_equations", "stats"): the region id from `units` (the
-  // skill tree's regions, data/skills.json's `unit`), or one of config.unitAliases that names one of them; '' when it is
-  // neither. Capitals, spaces, "_" and "." do not matter.
+  // A unit as typed ("quadratics", "Linear Equations", "linear_equations", "stats", "Ground work (grades 6–8)"): the
+  // region id from `units` (the skill tree's regions, data/skills.json's `unit`), or one of config.unitAliases that names
+  // one of them; '' when it is neither. Capitals do not matter, and every run of characters that are not letters or
+  // digits (spaces, "_", ".", brackets, a dash) is one "-", so each region's English name works.
   function unitKey(text, units, config) {
     var list = units || [], al = (config && config.unitAliases) || {};
-    var k = String(text == null ? '' : text).toLowerCase().replace(/[\s_.]+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    var k = String(text == null ? '' : text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     if (!k) return '';
     if (list.indexOf(k) >= 0) return k;
     var a = Object.prototype.hasOwnProperty.call(al, k) ? al[k] : '';
     return a && list.indexOf(a) >= 0 ? a : '';
   }
   // The unit in the address: { raw (as typed, decoded, at most maxChars), id (unitKey's, '' when the page does not know
-  // it) }, or null when the address has no unit= (or an empty one). It goes with any other link (set, p, skill, standard, class): those
-  // choose the Practice list, the unit only steers the path.
+  // it) }, or null when the address has no unit= (or an empty one). A unit= whose value does not decode ("quad%ratics")
+  // is one the page does not know ({ raw: '', id: '' }), so the page says so. It goes with any other link (set, p, skill,
+  // standard, class): those choose the Practice list, the unit only steers the path.
   function unit(search, units, config) {
     var c = cfg(config), v = param(search, 'unit');
-    if (v == null) return null;
+    if (v == null) return /[?&]unit=[^&#]/.test(search || '') ? { raw: '', id: '' } : null;
     v = tidy(String(v).slice(0, c.maxChars));
     return v ? { raw: v, id: unitKey(v, units, config) } : null;
   }

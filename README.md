@@ -516,15 +516,17 @@ class code with `&` (`/?class=K7M2QX&skill=lin-distribute`). Every link, with ho
 link holds problems, never anything about a student.
 
 **Class pacing: follow the unit you are teaching.** Add `unit=` with a skill tree region to any student link, or use
-it alone: `/?unit=quadratics`, `/?class=K7M2QX&unit=linear-equations`. A few plain words work too (`equations`,
-`stats`, `Lines and graphs`; the list is in [`docs/teacher-links.md`](docs/teacher-links.md)). Each student's "Next on
-your path", today's quest and "Today's session" then pick skills of that unit. When the unit's skills still need others,
-they pick the skills right under them, and one line says so; when nothing is left in the unit, the usual path comes
-back with one line. The skill tree tab opens on the unit, and the other regions say "Not this unit yet", but nothing is
-locked. With a set, typed problems, a skill or a standard in the same link, those are the Practice list and the unit
-steers the path. A unit the page does not know shows one kind line, and the page works as usual. **Make a link for my
-class** has a **Unit** picker; a unit with nothing else makes a link that only sets the pace. Nothing about it is
-stored or sent.
+it alone: `/?unit=quadratics`, `/?class=K7M2QX&unit=linear-equations`. Each region's name and a few plain words work
+too (`equations`, `stats`, `Lines and graphs`; the list is in [`docs/teacher-links.md`](docs/teacher-links.md)). Each
+student's "Next on your path", today's quest and "Today's session" then pick skills of that unit. When the unit's
+skills still need others, they pick the skills that lead into it, nearest first, and one line says "This skill comes
+first."; when nothing is left in the unit, the usual path comes back with one line. The skill tree tab opens on the
+unit when the student has a skill there to practice now (else on the world map, as usual), and regions off the way say
+"Your class is on …", but nothing is locked. With a set, typed problems, a skill or a standard in the same link, those
+are the Practice list and the unit steers the path. A unit the page does not know shows one kind line, and the page
+works as usual. **Make a link for my class** has a **Unit** picker; a unit with no skill picked makes a link that only
+sets the unit. Only students who open a link with the unit follow it, so share that link in place of the plain join
+link. Nothing about it is stored or sent.
 
 **Print pack: fresh problems on paper.** These buttons print a sheet with the browser's own print (or save it as a PDF):
 

@@ -54,10 +54,12 @@ function build() {
   lines.push('`/?class=K7M2QX&unit=quadratics` with a class code). Each student\'s "Next on your path", today\'s quest and');
   lines.push('"Today\'s session" then pick skills of that unit. When the unit\'s skills need others first, they pick the skills under');
   lines.push('them, nearest first; when nothing is left in the unit, the usual path, with one line saying why. The skill tree tab');
-  lines.push('opens on the unit, and the other units say "Not this unit yet" but stay open: nothing is locked. With `set`, `p`,');
-  lines.push('`skill` or `standard` too, the link\'s problems are the Practice list and the unit steers the path. A unit the page');
-  lines.push('does not know shows one line, and the page works as usual. Nothing about it is stored. "Make a link for my class"');
-  lines.push('has a "Unit" picker for it.');
+  lines.push('opens on the unit when the student has a skill there to practice now, and the other units say "Your class is on …"');
+  lines.push('but stay open: nothing is locked. With `set`, `p`, `skill` or `standard` too, the link\'s problems are the Practice');
+  lines.push('list and the unit steers the path. A unit the page does not know shows one line, and the page works as usual.');
+  lines.push('Nothing about it is stored. Only students who open a link with `unit=` follow the unit: one who joins with the class');
+  lines.push('code alone does not, so share the link with the unit in place of the plain join link. "Make a link for my class" has a');
+  lines.push('"Unit" picker for it.');
   lines.push('');
   lines.push('## By unit');
   lines.push('');
@@ -69,8 +71,8 @@ function build() {
     lines.push('| ' + (STR.en['branch-' + u] || u) + ' | `?unit=' + u + '` | ' + (also.length ? also.join(', ') : '') + ' | ' + skills.filter((s) => s.unit === u).length + ' |');
   });
   lines.push('');
-  lines.push('Capitals, spaces and `_` do not matter (`?unit=Linear%20Equations` is `linear-equations`, `?unit=Lines%20and%20graphs` is');
-  lines.push('`linear-functions`).');
+  lines.push('Capitals, spaces and other marks do not matter, so each name in the first column works too (`?unit=Linear%20Equations`');
+  lines.push('is `linear-equations`, `?unit=Lines%20and%20graphs` is `linear-functions`).');
   lines.push('');
   lines.push('## By standard');
   lines.push('');

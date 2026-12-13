@@ -719,6 +719,13 @@ const realMs = Date.now() - t0;
     const units = [];
     SKILLS.forEach((s) => { if (units.indexOf(s.unit) < 0) units.push(s.unit); });
     const recFor = (doneUnits) => { let st = PG.init(); cat.ids.filter((id) => doneUnits.indexOf(cat.byId[id].unit) >= 0).forEach((id) => { st = PG.step(cat, st, { type: 'mark-done', id, source: 'diagnostic', today: '2026-11-12' }); }); return st; };
+    // a skill leads into the unit when a chain of skills not done runs from it up to a skill of the unit not done (a done
+    // skill is in place already: what sits only under it opens nothing more in the unit), written here on its own
+    const leadsInto = (id, u, sOf) => {
+      const live = (x) => ['done', 'refresh'].indexOf(sOf(x)) < 0, seenUp = {}, todo = cat.ids.filter((x) => cat.byId[x].unit === u && live(x));
+      while (todo.length) { const x = todo.pop(); for (const p of cat.byId[x].prerequisites || []) { if (p === id && live(p)) return true; if (!seenUp[p] && live(p)) { seenUp[p] = true; todo.push(p); } } }
+      return false;
+    };
     let bad = 0, seen = { unit: 0, route: 0, none: 0 };
     [recFor([]), recFor(['foundations']), recFor(['foundations', 'number', 'expressions'])].forEach((st) => {
       const sOf = (id) => PG.status(cat, st, id, '2026-11-12'), pth = GM.path(cat.ids, GM.weights(SKILLS), sOf, null, []), usual = SS.target({ startHere: [], path: pth, statusOf: sOf });
@@ -728,12 +735,31 @@ const realMs = Date.now() - t0;
         const tg = SS.target({ startHere: keep ? startHere.filter((id) => P.ids.indexOf(id) >= 0) : startHere, path: P.ids, statusOf: sOf });
         seen[P.from]++;
         if (P.from === 'unit' && !(tg && cat.byId[tg].unit === u)) bad++;
-        if (P.from === 'route' && !(tg && P.ids.indexOf(tg) >= 0 && cat.byId[tg].unit !== u && ['open', 'working'].indexOf(sOf(tg)) >= 0)) bad++;
+        if (P.from === 'route' && !(tg && P.ids.indexOf(tg) >= 0 && cat.byId[tg].unit !== u && ['open', 'working'].indexOf(sOf(tg)) >= 0 && leadsInto(tg, u, sOf))) bad++;
         if (P.from === 'none' && tg !== SS.target({ startHere, path: pth, statusOf: sOf })) bad++;
         if (P.from === 'none' && !startHere.length && tg !== usual) bad++;
       });
     });
     ok(bad === 0 && seen.unit && seen.route && seen.none, 'class pacing: the session\'s target follows the unit (' + JSON.stringify(seen) + ', ' + bad + ' off)');
+    // random records, as the quick check-up's credit makes them (a skill done with skills under it not done): in 'route'
+    // the target always leads into the unit (the review's probe found 240 of 17,650 route targets that did not)
+    let rs = 99, routeN = 0, off = 0, offEx = '';
+    const rnd = () => { rs = (rs * 1103515245 + 12345) % 2147483648; return rs / 2147483648; };
+    for (let k = 0; k < 120; k++) {
+      let st = PG.init();
+      const share = rnd() * 0.6;
+      cat.ids.forEach((id) => { if (rnd() < share) st = PG.step(cat, st, { type: 'mark-done', id, source: 'diagnostic', today: '2026-11-12' }); });
+      const sOf = (id) => PG.status(cat, st, id, '2026-11-12'), pth = GM.path(cat.ids, GM.weights(SKILLS), sOf, null, []);
+      units.forEach((u) => {
+        const P = GM.pace(pth, { unit: u, cat, statusOf: sOf });
+        if (P.from !== 'route') return;
+        routeN++;
+        const tg = SS.target({ startHere: [], path: P.ids, statusOf: sOf });
+        const wrong = P.ids.filter((id) => cat.byId[id].unit !== u && !leadsInto(id, u, sOf));
+        if (!tg || !leadsInto(tg, u, sOf) || wrong.length) { off++; offEx = offEx || u + ': ' + tg + ' / ' + wrong.slice(0, 3).join(','); }
+      });
+    }
+    ok(routeN > 100 && off === 0, 'class pacing: on 120 random records every route skill, and the session\'s target, leads into the unit (' + routeN + ' route cases, ' + off + ' off' + (offEx ? ': ' + offEx : '') + ')');
   }
   // related(): prerequisites nearest first, then the branch
   const deep = CAN.filter((id) => under(id).length >= 4)[0], all = new Set(cat.ids);

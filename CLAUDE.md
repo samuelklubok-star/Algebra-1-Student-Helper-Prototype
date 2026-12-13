@@ -366,7 +366,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   taken away; the line under "You solved it" says which, the bar under the tree says both amounts; the rocket's
   upgrades count a helped solve at `upgrades.helpedWeight` (0.5) through `meta.helped`, a per-visit count the save
   code does not carry (a loaded code's solves count fully). `path(ids, w, statusOf, isStuck)` skips stuck skills.
-  Ideas step 5: `pace(pathIds, { unit, cat, statusOf })` steers the path to the class's unit (under Class pacing below).
+  Ideas step 5: `pace(pathIds, { unit, cat, statusOf })` steers the path to the class's unit and names the skills that
+  lead into it (`under`; under Class pacing below).
 - `src/which.js`, `data/which-move.json` – "Which move comes first?" (Algebra 1 plan, Part 2, item 2), its own topic
   on the Practice tab and a box on the node panels of `lin-combine-first`, `lin-vars-both-sides` and `lin-distribute`:
   `legalMoves(text)` / `recommendedMove(text)` over three bins (distribute, combine on one side, the same thing to
@@ -748,36 +749,54 @@ this one describes the layout at more length, file by file. If they disagree, th
   with a too-few line and a phone box).
 - Class pacing (ideas step 5): `?unit=<region>` in the student page's address names the skill tree's region (the
   `unit` of `data/skills.json`) the class is on; `src/links.js` `unit(search, units, config)` reads it (`{ raw, id }`; an
-  empty `unit=` is none; the first `unit=` of the address) and `unitKey(text, units, config)` gives the region id from the
-  id itself or a word of `links.unitAliases` in `src/steps-config.js` (capitals, spaces, "_" and "." do not matter, so a
-  region's English name works; never a word two units could mean: `test/links.js` checks "linear", "exponents", "roots",
-  "graphs" are not aliases), '' when the map does not have it. It goes with `class=` and any teacher link: the link's set
-  (set, p, skill, standard) is the Practice list and the session's card waits for it as before (`ssLinkQuiet`), the unit
-  steers the path. `src/game.js` `pace(pathIds, { unit, cat, statusOf })` -> `{ ids, from, unit }`: 'unit' when a skill
-  of the unit on the path is open or working (ids: the path's skills of the unit, in its order); else 'route' (ids: the
-  path's open or working skills under a skill of the unit that is not done, at any depth, the fewest links up first, then
-  the path's order, then the unit's own skills); else 'none' (the path as given); `from: null` with no unit. `src/app.js`
-  (read once, memory only: `UNIT`, `unitLink()`, `paceUnit()`): `gamePathAll()` is the old path, `gamePace()` steers it,
-  and `gamePath()` (next on the path, the quest, the session's target, "You are here", the check-up's done screen) is the
-  steered one; `paceStart(list)` keeps only the check-up's starting points the steered path holds (in 'unit' and 'route';
-  all of them in 'none'), for `ssTarget()` and the tree's "You are here"; `leastFresh()` (the quest's refresh) prefers the
-  unit's least fresh done skill. In 'route' and 'none' one line says why (`paceWords`, `paceLine`): `#ss-pace` under the
-  Practice session card's note (and in the start button's `aria-describedby`), `#ss-tree-pace` on the world map's session
-  box, and `#hud-pace` under "Next on your path" when no session is offered; never while a session runs. The tree tab's
-  first mount opens on `#branch-<unit>` (`treeMount`, unless something asked for another view: a tree link in the
-  address, naming the skills, a skill opened from Practice). Other regions' climbs carry `#pace-region` ("Not this unit
-  yet. Your class is on {unit}.", `.te-pace`, an icon and words) through `treeRegionNote` (before the region check's
-  offer, `qcRegionNote`), in 'unit' and 'route' only and never on a region the route goes through; nothing is ever locked
-  by it. A unit the map does not have: `#unit-none` (`link-none` style, `role="status"`, `data-i18n`) over "Pick a
-  problem", and the page as usual. The teacher view's "Copy a link" keeps `unit=` (`linkUrl`). The link maker on
-  `/teacher` has "Unit (optional)" (`#lk-unit`, `lk.unit`; `LM.units` from `scripts/link-maker-data.js`): with a kind's
-  value the summary adds "The path follows the unit …", with nothing else picked or typed (`lkKindEmpty`) it makes a link
-  that only sets the pace; `write()` puts `unit=` last (an id of letters, digits and "-" only). `docs/teacher-links.md`
-  has a "By unit" table (`scripts/teacher-links.js`). Words: `pace-route`, `pace-none`, `pace-region`, `unit-none` (EN and
-  ES). Tested by `test/game.js` (section 9), `test/session.js` (the target for every unit and three records),
-  `test/links.js` (7e) and `test/e2e.js` (`E2E_ONLY=pacing`: a new student's route with its line, a save code where the
-  unit changes the pick and every skill keeps its status, nothing left in the unit, an unknown unit, Spanish at 320 px in
-  dark with the language switch, a set with a class code and a unit, the link maker's picker and its link opened).
+  empty `unit=` is none; the first `unit=` of the address; a value that does not decode is `{ raw: '', id: '' }`, an
+  unknown unit) and `unitKey(text, units, config)` gives the region id from the id itself or a word of
+  `links.unitAliases` in `src/steps-config.js` (capitals do not matter and every run of characters that are not letters
+  or digits is one "-", so every region's English name works, "Ground work (grades 6–8)" through the alias
+  `ground-work-grades-6-8`: `test/links.js` reads each name, and the link maker's; never a word two units could mean:
+  `test/links.js` checks "linear", "exponents", "roots", "graphs" are not aliases), '' when the map does not have it. It
+  goes with `class=` and any teacher link: the link's set (set, p, skill, standard) is the Practice list and the
+  session's card waits for it as before (`ssLinkQuiet`), the unit steers the path. `src/game.js` `pace(pathIds, { unit,
+  cat, statusOf })` -> `{ ids, from, unit, under }`: `under` is the skills of other units that lead into the unit (not
+  done, under a skill of the unit that is not done through skills that are not done: a done skill is in place, so an
+  open skill only under it opens nothing more in the unit; each with its fewest links up); 'unit' when a skill of the
+  unit on the path is open or working (ids: the path's skills of the unit, in its order); else 'route' (ids: the path's
+  open or working skills of `under`, the fewest links up first, then the path's order, then the unit's own skills); else
+  'none' (the path as given); `from: null` with no unit. `src/app.js` (read once, memory only: `UNIT`, `unitLink()`,
+  `paceUnit()`): `gamePathAll()` is the old path, `gamePace()` steers it, and `gamePath()` (next on the path, the quest,
+  the session's target, "You are here", the check-up's done screen) is the steered one; `paceStart(list)` keeps only the
+  check-up's starting points the steered path holds (in 'unit' and 'route'; all of them in 'none'), for `ssTarget()` and
+  the tree's "You are here"; `leastFresh()` (the quest's refresh) prefers the unit's least fresh done skill. In 'route'
+  and 'none' one line says why (`paceWords`, `paceLine`, class `unit-pace`, never `.ss-pace`, the session's "change of
+  pace" box): `#ss-unit` under the Practice session card's note (and in the start button's `aria-describedby`),
+  `#ss-tree-unit` on the world map's session box, and `#hud-unit` under "Next on your path" when no session is offered;
+  never while a session runs. The words: 'route' "Your class is on {unit}. This skill comes first." (the skill named just
+  above is one of the route's), 'none' "You are done with {unit} for now, so this skill comes next."; the unit is named
+  without its grade band (`paceName`: "Ground work"). The tree tab's first mount opens on `#branch-<unit>` only when the
+  student can practice a skill of the unit now and "You are here" is in it (`paceOpensRegion`, `treeMount`; `treeStateFns`
+  is what `TE.realStates` reads), unless something asked for another view (a tree link in the address, naming the
+  skills, a skill opened from Practice); else the world map, as with no unit (a region of locked skills is no place to
+  land). Regions off the way carry `#pace-region` ("Your class is on {unit}.", `.te-pace`, an icon and words) through
+  `treeRegionNote` (before the region check's offer, `qcRegionNote`), in 'unit' and 'route' only, never on a region with
+  a skill of `under` (the student climbs through it), and never while the tree is the picker for "Which skills did you
+  use?" (`NM` active, as `qcOfferOk`); nothing is ever locked by it. A unit the map does not have: `#unit-none`
+  (`link-none` style, `role="status"`, `data-i18n`: "This link names a unit the app doesn’t have. You can practice as
+  usual.") over "Pick a problem", and the page as usual. The teacher view's "Copy a link" keeps `unit=` (`linkUrl`). The
+  link maker on `/teacher` has "Unit (optional)" (`#lk-unit`, `lk.unit`; `LM.units` from `scripts/link-maker-data.js`):
+  with a kind's value the summary adds "Students’ suggested practice follows the unit …"; with the default kind ("A
+  skill") and no skill picked (`lkUnitOnly`) it makes a link that only sets the unit (any other kind with nothing picked
+  or typed keeps its "Pick … first" line); with a unit the summary also says only students who open the link follow it
+  (on a class's dashboard: share it in place of the join link at the top). `write()` puts `unit=` last (an id of
+  letters, digits and "-" only). `docs/teacher-links.md` has a "By unit" table (`scripts/teacher-links.js`). Words:
+  `pace-route`, `pace-none`, `pace-region`, `unit-none` (EN and ES). Tested by `test/game.js` (section 9: an oracle of
+  its own that stops at done skills, a done skill in the middle of a chain, the review's record), `test/session.js` (the
+  target for every unit and three records, and 120 random records: every route skill and the target lead into the unit),
+  `test/links.js` (7e) and `test/e2e.js` (`E2E_ONLY=pacing`: a new student's route with its line, the tree on the world
+  map with the focus on the tab, no note on the regions on the way, none while naming, a new student's Ground work
+  opening at "You are here", a save code where the unit changes the pick and every skill keeps its status, nothing left
+  in the unit, an unknown unit and one that does not decode, Spanish at 320 px in dark with the language switch, a set
+  with a class code and a unit, the link maker's picker, its words, the kinds that keep their line and the dashboard's
+  summary, and its link opened).
 - School mode (build step 4): one switch set by whoever hosts the page, never by a student's link. The page reads
   `<meta name="stepcheck-school" content="on">` in its head once as it starts (`SCHOOL` in `src/app.js`): `AI.init` makes
   no call and `AI.usable()` is false (no coach, no photo reader, the AI pill away), `teacherInit` takes the teacher switch
