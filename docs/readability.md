@@ -15,10 +15,10 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 | glossary | Spanish | 92 | 1160 | 1.4 | 0 |
 | hints | English | 162 | 2812 | 2.2 | 0 |
 | hints | Spanish | 162 | 2718 | 2.0 | 0 |
-| learn lines | English | 44 | 1250 | 2.0 | 0 |
-| learn lines | Spanish | 44 | 1262 | 2.1 | 0 |
-| page words | English | 1936 | 13791 | 1.2 | 0 |
-| page words | Spanish | 1935 | 13693 | 1.6 | 0 |
+| learn lines | English | 141 | 4253 | 2.1 | 0 |
+| learn lines | Spanish | 141 | 4224 | 2.2 | 0 |
+| page words | English | 1936 | 13790 | 1.2 | 0 |
+| page words | Spanish | 1935 | 13692 | 1.6 | 0 |
 | stories (Regents practice) | English | 422 | 6108 | 1.5 | 0 |
 | stories (Regents practice) | Spanish | 422 | 6069 | 1.6 | 0 |
 | stories (check-up) | English | 120 | 2994 | 1.4 | 0 |
@@ -74,15 +74,15 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 
 **learn lines, English**
 
-- 4.4 (`found-distribute`): The number outside the parentheses multiplies every term inside. Multiply it by the first term, then by the second. This works because you have that many copies of the whole group.
-- 4.2 (`found-distribute-negative`): A negative outside the parentheses multiplies every term inside. Each sign inside flips: plus becomes minus, minus becomes plus. A minus sign alone in front works like times negative one.
-- 4.1 (`expr-poly-product`): Each term of the binomial multiplies all three terms of the trinomial. That makes six products before you combine. Line up like terms, then add them carefully.
+- 5.9 (`linf-horizontal-vertical`): On a horizontal line, every point has the same y value. A vertical line has no run, so its slope is undefined. Lines like y = 3 are horizontal, and lines like x = 3 are vertical.
+- 5.5 (`stat-five-number-iqr`): Order the values, then find the lowest, highest and median. Each quartile is the median of one half, without the middle value. The IQR is the third quartile minus the first quartile.
+- 4.8 (`func-piecewise`): A piecewise function uses different rules for different inputs. Find the one rule whose condition fits your input, then use it. At an end number, see which rule's sign includes it.
 
 **learn lines, Spanish**
 
-- 3.8 (`found-percent-change`): Un aumento en porcentaje suma una parte de la cantidad. Para aumentar, multiplica por uno más el porcentaje en decimal. Para una disminución, multiplica por uno menos el porcentaje.
-- 3.4 (`found-fraction-add-sub`): Solo puedes sumar fracciones cuando los denominadores son iguales. Primero escribe cada fracción con un denominador común. Luego suma o resta los numeradores y deja el denominador.
-- 3.4 (`found-fraction-mult-div`): Para multiplicar fracciones, multiplica los numeradores y los denominadores. Dividir entre una fracción es igual que multiplicar por su inversa. Simplifica el resultado si arriba y abajo comparten un factor.
+- 4.6 (`stat-correlation-causation`): Una correlación significa que dos cantidades cambian juntas. Pregúntate si una tercera cosa, como el clima, podría cambiar las dos.
+- 4.5 (`func-piecewise-graph`): Dibuja cada parte solo sobre las entradas que su condición permite. Un punto cerrado incluye el extremo y uno abierto lo deja fuera. Una función escalón está hecha de partes planas, como escalones.
+- 4.1 (`linf-horizontal-vertical`): En una recta horizontal, todos los puntos tienen la misma y. Una recta vertical no avanza, así que su pendiente no está definida. Rectas como y = 3 son horizontales, y como x = 3 son verticales.
 
 **page words, English**
 

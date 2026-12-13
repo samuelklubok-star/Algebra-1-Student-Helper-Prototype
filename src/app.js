@@ -5274,6 +5274,12 @@
     }
     X = reviewOpenProblem();   // the "Quick review" question on screen (Part 2, item 4)
     if (X) push(X.text, X.leak, X.shown);
+    // "Today's session" (ideas step 8): every problem the session will ask, so a word in the Learn lines (or a hint on
+    // problem 1) never shows an example that gives away a problem coming later in it
+    if (SSN && SSN.st) Object.keys(ssPlanKeys()).forEach(function (k) {   // (SSN is set further down in this file)
+      var pr = practice(k);
+      if (pr) push(pr.target || pr.text, pr.story ? { model: pr.target } : undefined, pr.story ? problemWords(pr).story : '');
+    });
     return out;
   }
   // the card's words for a term: { id, word, meaning, example }, the example null when it is held back; null when the
@@ -5298,8 +5304,9 @@
     return (GLS.cache[term] = out);
   }
   // One block of text already on the page (built with text nodes): its math words become buttons. `data`: true when
-  // the block belongs to a data problem or a statistics skill. The block's own text is not changed.
-  function glMark(el, data) {
+  // the block belongs to a data problem or a statistics skill. `seen` (optional): an object the caller keeps across
+  // several blocks (a list), so each term is dotted once in all of them. The block's own text is not changed.
+  function glMark(el, data, seen) {
     if (!glReady() || !el) return el;
     var parts = [], joined = '', todo = [], at = 0, pieces, i, j, pc, part, node, mid, btn;
     (function walk(n) {
@@ -5316,7 +5323,7 @@
       }
     }(el));
     if (!joined) return el;
-    pieces = GL.mark(joined, lang, { data: !!data });
+    pieces = GL.mark(joined, lang, { data: !!data, seen: seen || null });
     for (i = 0; i < pieces.length; i++) {
       pc = pieces[i];
       if (pc.term && glEntry(pc.term)) {
@@ -9132,11 +9139,12 @@
     if (L || idea.length) add(stage, raSlot('session', L && idea.length ? 'speak-learn' : idea.length ? 'speak-idea' : 'speak-example'));   // "Read the idea and the example aloud"
     if (idea.length) {
       var sk = tree.cat && tree.cat.byId ? tree.cat.byId[plan.target] : null, data = !!(sk && glReady() && GL.dataSkill(sk));
-      var ul = h('ul', { class: 'ss-idea', id: 'ss-idea', 'data-skill': plan.target });
+      var ul = h('ul', { class: 'ss-idea', id: 'ss-idea', 'data-skill': plan.target }), seen = {};
       idea.forEach(function (pieces, i) {
-        var li = h('li', { class: 'ss-idea__line', 'data-line': String(i + 1) });
-        pieces.forEach(function (pc) { li.appendChild(pc.math ? h('span', { class: 'ss-idea__math' }, mathNodes(pc.text)) : document.createTextNode(pc.text)); });
-        ul.appendChild(glMark(li, data));   // math words you can tap
+        // the line's words in a paragraph of its own, so a math word's card opens inside the list item, not in the list
+        var p = h('p', { class: 'ss-idea__text' });
+        pieces.forEach(function (pc) { p.appendChild(pc.math ? h('span', { class: 'ss-idea__math' }, mathNodes(pc.text)) : document.createTextNode(pc.text)); });
+        ul.appendChild(h('li', { class: 'ss-idea__line', 'data-line': String(i + 1) }, glMark(p, data, seen)));   // math words you can tap, each once in the list
       });
       stage.appendChild(ul);
     }

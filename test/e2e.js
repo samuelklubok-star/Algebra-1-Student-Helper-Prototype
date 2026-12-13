@@ -18387,27 +18387,19 @@ async function dec6Checks(browser) {
   ok('dec-6: nothing sent anywhere', sent.length === 0, sent.join(' | '));
 }
 
-// ------------------------------------------------ ideas step 7: the save code under "You finished …!" (review item 254)
-// A skill finished by the student's work gets ONE line under its "You finished …!": "Your save code: 0H74-…. Write it down.
-// Next time, type it on the Skill tree tab." The code is the tree tab's box's code, its letters read one by one by a screen
-// reader, a pause between the groups (a spelled copy that is not selectable), never a control and never a focus move; once
-// per finished skill per visit (a later check, or another problem of the done skill, has none); after the tree tab changed
-// the progress, back on Practice the line shows the new code; with the celebrations turned off the line still shows.
-// Spanish at 320 px with a long code: the groups whole, wrapping after a dash, no sideways scroll. No pop-up, no leave
-// prompt, nothing stored or sent. The review's fixes: the words name the tab; a "Quick review" answered under the feedback
-// brings the line's code up to date, quietly; after the explanation that finishes the skill, and after the student's own
-// Check on a laptop screen or in "Today's session", the line is inside the window.
-// The done rule is one solve with no explanation here (as in look-celebrate B), so one problem finishes the skill (G turns
-// the explanation back on). E2E_ONLY=save-line runs these checks alone.
 // ------------------------------------------------ ideas step 8: the Learn lines of "Today's session" (data/learn.json)
 // The Learn step shows the skill's 2 or 3 lines on its idea above its worked example, and nowhere else: by keyboard, the
 // lines in order with their math in one piece each, the math words you can tap (opened and closed by keyboard), "Read
 // aloud" reading the lines and then the example (a mocked device voice), Spanish at 320 px with no sideways scroll, the
 // lines alone when the skill has no worked example, the example alone when it has no lines, no lines when one of them
-// could give away a problem of the session, nothing stored or sent. E2E_ONLY=learn runs these alone.
+// could give away a problem of the session, nothing stored or sent. The review's fixes: each line is a paragraph in its
+// list item, so a word's card opens inside the item (never a child of the list); each math word is dotted once in the
+// list; the math is in the math face; at 320 px with the largest text a long formula wraps and the page never scrolls
+// sideways; a word's card in the Learn step holds back an example that gives away a problem coming later in the session
+// (func-intercepts-sign: "x-intercept" next to "y = 2x − 4"). E2E_ONLY=learn runs these alone.
 async function learnChecks(browser) {
   const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json'), PDATA = require('../src/problems.js'), ENG = require('../src/engine.js');
-  const SP = require('../src/speak.js'), LEARN = require('../data/learn.json').skills;
+  const SP = require('../src/speak.js'), LEARN = require('../data/learn.json').skills, GLS = require('../src/glossary.js');
   const d = new Date(), TODAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), ALL = MAPN.map((x) => x.id);
   const codeFor = (done) => SCODE.encode({ day: TODAY, done: done, fresh: Object.fromEntries(done.map((id) => [id, TODAY])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
   const plainOf = (line) => line.replace(/`/g, '');
@@ -18429,6 +18421,10 @@ async function learnChecks(browser) {
     const all = Array.from(st.querySelectorAll('*'));
     return { title: tt ? tt.textContent : null, step: tt ? tt.dataset.step : null, skill: tt ? tt.dataset.skill : null, focus: a ? a.id || a.className : null,
       lines: ul ? Array.from(ul.children).map((li) => li.textContent) : null, tags: ul ? Array.from(ul.children).map((li) => li.tagName) : [], list: ul ? ul.tagName : null,
+      paras: !!ul && Array.from(ul.children).every((li) => li.children.length === 1 && li.firstElementChild.tagName === 'P' && li.firstElementChild.classList.contains('ss-idea__text')),
+      terms: ul ? Array.from(ul.querySelectorAll('.gl-term')).map((b) => b.dataset.term) : [],
+      mathFont: ul && ul.querySelector('.ss-idea__math') ? getComputedStyle(ul.querySelector('.ss-idea__math')).fontFamily : null, lineFont: ul ? getComputedStyle(ul.querySelector('.ss-idea__text')).fontFamily : null,
+      exFont: st.querySelector('.exm-line') ? getComputedStyle(st.querySelector('.exm-line')).fontFamily : null,
       math: ul ? Array.from(ul.querySelectorAll('.ss-idea__math')).map((x) => x.textContent) : [], mathRows: ul ? Array.from(ul.querySelectorAll('.ss-idea__math')).map((x) => new Set(Array.from(x.getClientRects()).map((q) => Math.round(q.top))).size) : [],
       before: !!(ul && card) && all.indexOf(ul) < all.indexOf(card) && ul.getBoundingClientRect().bottom <= card.getBoundingClientRect().top + 1, cards: st.querySelectorAll('.exm-card').length,
       gl: ul ? Array.from(ul.querySelectorAll('.gl-term')).map((b) => b.textContent) : [], speak: Array.from(st.querySelectorAll('.speak-btn')).filter((b) => b.checkVisibility()).map((b) => b.textContent),
@@ -18449,12 +18445,16 @@ async function learnChecks(browser) {
     let v = await view(page);
     ok('learn: the Learn step of a session on "' + SKILL_NAME[T] + '" has the heading "' + STR.en['ss-learn-title'] + '" (the focus on it)', v.step === 'learn' && v.skill === T && v.title === STR.en['ss-learn-title'] && v.focus === 'ss-step-title' && v.workHidden, JSON.stringify(v));
     ok('learn: the skill\'s ' + want.length + ' lines from data/learn.json, in order, as a list, above the worked example', v.list === 'UL' && JSON.stringify(v.lines) === JSON.stringify(want) && v.tags.every((x) => x === 'LI') && v.before && v.cards === 1 && v.ideas === 1, JSON.stringify(v.lines) + ' ' + v.before);
+    ok('learn: each line is a paragraph inside its list item (li > p.ss-idea__text)', v.paras, JSON.stringify(v.tags));
+    ok('learn: each math word is dotted once in the list (' + v.terms.join(', ') + ')', v.terms.length > 0 && new Set(v.terms).size === v.terms.length, JSON.stringify(v.terms));
     ok('learn: one "Read aloud" button for the lines and the example: "' + STR.en['speak-learn'] + '", over them', JSON.stringify(v.speak) === JSON.stringify([STR.en['speak-learn']]) && v.speakFirst, JSON.stringify(v.speak));
     ok('learn: the math words in the lines can be tapped (' + v.gl.join(', ') + ')', v.gl.length >= 2 && v.gl.some((w) => /like terms/i.test(w)), JSON.stringify(v.gl));
     // a math word by keyboard: Enter opens its card under the line, Escape closes it and the focus is back on the word
     await press(page, '#ss-idea .gl-term');
     await page.waitForSelector('#gl-pop');
-    const pop = await page.evaluate(() => ({ title: document.getElementById('gl-pop-title').textContent, inStage: document.getElementById('ss-stage').contains(document.getElementById('gl-pop')), focus: document.activeElement.id, expanded: document.querySelector('#ss-idea .gl-term').getAttribute('aria-expanded') }));
+    const pop = await page.evaluate(() => ({ title: document.getElementById('gl-pop-title').textContent, inStage: document.getElementById('ss-stage').contains(document.getElementById('gl-pop')), focus: document.activeElement.id, expanded: document.querySelector('#ss-idea .gl-term').getAttribute('aria-expanded'),
+      parent: document.getElementById('gl-pop').parentElement.tagName, listKids: Array.from(document.getElementById('ss-idea').children).map((c) => c.tagName).join(',') }));
+    ok('learn: the word\'s card opens inside the line\'s list item, after its paragraph: the list holds list items only', pop.parent === 'LI' && /^(LI,)*LI$/.test(pop.listKids), JSON.stringify(pop));
     await page.keyboard.press('Escape');
     const back = await page.evaluate(() => ({ pop: !!document.getElementById('gl-pop'), focus: document.activeElement.classList.contains('gl-term') && !!document.activeElement.closest('#ss-idea') }));
     ok('learn: a math word in a line opens its card by keyboard (in the Learn step, the focus in the card); Escape closes it, the focus back on the word', pop.inStage && pop.focus === 'gl-pop' && pop.expanded === 'true' && /like terms/i.test(pop.title) && !back.pop && back.focus, JSON.stringify(pop) + JSON.stringify(back));
@@ -18486,6 +18486,7 @@ async function learnChecks(browser) {
     ok('learn (es, 320 px): each piece of math in one piece (' + mathWant.join(' | ') + '), never broken across lines', JSON.stringify(v.math) === JSON.stringify(mathWant) && v.mathRows.every((n) => n === 1), JSON.stringify(v.math) + JSON.stringify(v.mathRows));
     ok('learn (es, 320 px): the math words in Spanish can be tapped (' + v.gl.join(', ') + ')', v.gl.some((w) => /término|coeficiente/i.test(w)), JSON.stringify(v.gl));
     ok('learn (es, 320 px): nothing wider than the screen', v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ w: v.pageW, win: v.winW, r: v.right }));
+    ok('learn (es): the math in the lines is in the math face (the worked example\'s), the words around it in the body face', !!v.mathFont && v.mathFont === v.exFont && v.mathFont !== v.lineFont, JSON.stringify({ math: v.mathFont, ex: v.exFont, line: v.lineFont }));
     await page.screenshot({ path: path.join(SHOTS, 'learn-es-320.png'), fullPage: true });
     ok('learn (B): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -18531,9 +18532,62 @@ async function learnChecks(browser) {
     ok('learn (E): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // ---- F. a math word's card in the Learn step is checked against every problem of the session, not only the sheet's
+  // (none of them is open yet): on func-intercepts-sign, with "y = 2x − 4" the skill's only problem (so the session asks
+  // it), the "x-intercept" card shows its meaning and holds back its example, which crosses the x-axis at (2, 0)
+  {
+    const T = 'func-intercepts-sign', KEEP = 'pool-func-intercepts-sign-3';
+    const kept = PDATA.problems.find((p) => p.id === KEEP), held = GLS.safeEntry('x-intercept', 'en', ENG.analyzeProblem(kept.target || kept.text), {});
+    ok('learn (F): the glossary holds the "x-intercept" example back next to "' + (kept.target || kept.text) + '" and shows it on its own', !!held && !held.example && !!GLS.entry('x-intercept', 'en').example, JSON.stringify(held));
+    const ONLY = swap('StepCheckProblemPool', '(v) => Object.assign({}, v, { problems: v.problems.filter((p) => (p.skills || []).indexOf(' + JSON.stringify(T) + ') < 0 || p.id === ' + JSON.stringify(KEEP) + ') })');
+    const { page, ctx, errors } = await newPage(browser, { init: ONLY });
+    outside(page);
+    await start(page, T);
+    const v = await view(page);
+    ok('learn (F): the Learn step on "' + SKILL_NAME[T] + '" dots "x-intercept" in its lines', v.step === 'learn' && v.terms.includes('x-intercept'), JSON.stringify(v.terms));
+    await press(page, '#ss-idea .gl-term[data-term="x-intercept"]');
+    await page.waitForSelector('#gl-pop');
+    const c = await page.evaluate(() => ({ meaning: (document.getElementById('gl-pop-meaning') || {}).textContent, example: !!document.getElementById('gl-pop-example'), text: document.getElementById('gl-pop').textContent }));
+    ok('learn: in the Learn step the "x-intercept" card shows its meaning and holds back its example (the answer of a session problem coming later)', !!c.meaning && !c.example && !c.text.includes('(2, 0)'), JSON.stringify(c));
+    ok('learn (F): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- G. 320 px with the largest text (the Display panel's "xl"): the quadratic formula wraps inside its piece of math
+  // and the page never scrolls sideways
+  {
+    const T = 'quad-formula-rational';
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 760 } });
+    outside(page);
+    await page.click('#display-toggle'); await page.waitForSelector('#display-panel fieldset');
+    await page.click('label.dp-opt[for="dp-text-xl"]'); await page.click('#dp-close');
+    await start(page, T);
+    const v = await view(page);
+    const m = await page.evaluate(() => Array.from(document.querySelectorAll('#ss-idea .ss-idea__math')).map((x) => ({ t: x.textContent, right: Math.round(x.getBoundingClientRect().right), h: Math.round(x.getBoundingClientRect().height), lh: parseFloat(getComputedStyle(x).lineHeight) || 0 })));
+    const text = await page.evaluate(() => document.documentElement.getAttribute('data-text'));
+    const long = m.find((x) => x.t.includes('±')), short = m.filter((x) => x !== long);
+    ok('learn (320 px, text xl): the quadratic formula wraps inside its piece of math; the page is no wider than the screen', text === 'xl' && !!long && long.right <= v.winW && v.pageW <= v.winW && v.right <= v.winW,
+      JSON.stringify({ text: text, w: v.pageW, win: v.winW, r: v.right, long: long }));
+    ok('learn (320 px, text xl): the short pieces of math stay on one row each (' + short.map((x) => x.t).join(' | ') + ')', short.length > 0 && short.every((x) => x.right <= v.winW && (!x.lh || x.h <= x.lh * 1.5)), JSON.stringify(short));
+    await page.screenshot({ path: path.join(SHOTS, 'learn-320-xl.png'), fullPage: true });
+    ok('learn (G): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   ok('learn: nothing was sent anywhere', sent.length === 0, sent.join(' | '));
 }
 
+// ------------------------------------------------ ideas step 7: the save code under "You finished …!" (review item 254)
+// A skill finished by the student's work gets ONE line under its "You finished …!": "Your save code: 0H74-…. Write it down.
+// Next time, type it on the Skill tree tab." The code is the tree tab's box's code, its letters read one by one by a screen
+// reader, a pause between the groups (a spelled copy that is not selectable), never a control and never a focus move; once
+// per finished skill per visit (a later check, or another problem of the done skill, has none); after the tree tab changed
+// the progress, back on Practice the line shows the new code; with the celebrations turned off the line still shows.
+// Spanish at 320 px with a long code: the groups whole, wrapping after a dash, no sideways scroll. No pop-up, no leave
+// prompt, nothing stored or sent. The review's fixes: the words name the tab; a "Quick review" answered under the feedback
+// brings the line's code up to date, quietly; after the explanation that finishes the skill, and after the student's own
+// Check on a laptop screen or in "Today's session", the line is inside the window.
+// The done rule is one solve with no explanation here (as in look-celebrate B), so one problem finishes the skill (G turns
+// the explanation back on). E2E_ONLY=save-line runs these checks alone.
 async function saveLineChecks(browser) {
   const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json'), ENG = require('../src/engine.js');
   const NAME = (id) => MAPN.find((x) => x.id === id).name;

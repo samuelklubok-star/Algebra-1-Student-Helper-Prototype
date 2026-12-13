@@ -15,8 +15,8 @@
         "Subtracting a number is the same as adding its opposite."
       ],
       "es": [
-        "Sumar un positivo mueve a la derecha en la recta numérica.",
-        "Sumar un número negativo mueve a la izquierda.",
+        "En la recta numérica, sumar un positivo te mueve a la derecha.",
+        "Sumar un negativo te mueve a la izquierda.",
         "Restar un número es lo mismo que sumar su opuesto."
       ]
     },
@@ -58,13 +58,11 @@
     },
     "found-gcf": {
       "en": [
-        "A factor divides a number with nothing left over.",
         "The greatest common factor is the biggest factor two numbers share.",
         "Divide the top and bottom by it to simplify a fraction."
       ],
       "es": [
-        "Un factor divide a un número sin que sobre nada.",
-        "El máximo común divisor es el mayor factor que comparten dos números.",
+        "El máximo factor común es el mayor factor que comparten dos números.",
         "Divide arriba y abajo entre él para simplificar una fracción."
       ]
     },
@@ -143,35 +141,35 @@
     "found-evaluate-expression": {
       "en": [
         "To evaluate, put the number in place of the letter.",
-        "Write the number in parentheses, most of all when it is negative.",
+        "Put a negative number in parentheses so its sign stays with it.",
         "Then use the order of operations to find the value."
       ],
       "es": [
         "Para evaluar, pon el número en lugar de la letra.",
-        "Escribe el número entre paréntesis, sobre todo si es negativo.",
+        "Pon un número negativo entre paréntesis para no perder su signo.",
         "Luego usa el orden de las operaciones para hallar el valor."
       ]
     },
     "found-write-expression": {
       "en": [
         "Give the unknown number a letter, like `n`.",
-        "Turn each phrase into an operation, like twice into times two.",
-        "In less than, the amount taken away is written last."
+        "Change words into math: “twice” means times two.",
+        "With “less than,” write the amount taken away last."
       ],
       "es": [
         "Dale una letra al número desconocido, como `n`.",
-        "Convierte cada frase en una operación, como el doble en por dos.",
-        "En menos que, la cantidad que se quita va al final."
+        "Cambia las palabras a operaciones: «el doble» es por dos.",
+        "Con «menos que», la cantidad que se quita va al final."
       ]
     },
     "found-term-meaning": {
       "en": [
-        "A term like `3a` means three copies of `a`.",
+        "A term like `3a` means three copies of the letter `a`.",
         "So `3a` is `a + a + a`, not `3 + a`.",
         "The number in front, the coefficient, counts the copies."
       ],
       "es": [
-        "Un término como `3a` significa tres copias de `a`.",
+        "Un término como `3a` significa tres copias de la letra `a`.",
         "Así que `3a` es `a + a + a`, no `3 + a`.",
         "El número de adelante, el coeficiente, cuenta las copias."
       ]
@@ -238,26 +236,24 @@
     },
     "found-percent-of": {
       "en": [
-        "Percent means out of one hundred.",
-        "Write the percent as a decimal: divide it by one hundred.",
-        "Then multiply the decimal by the whole to find the part."
+        "Percent means out of one hundred, so divide by one hundred.",
+        "Then multiply that decimal by the whole to find the part."
       ],
       "es": [
-        "Por ciento quiere decir de cada cien.",
-        "Escribe el porcentaje como decimal: divídelo entre cien.",
-        "Luego multiplica el decimal por el total para hallar la parte."
+        "Por ciento es de cada cien, así que divide entre cien.",
+        "Luego multiplica ese decimal por el total para hallar la parte."
       ]
     },
     "found-percent-change": {
       "en": [
         "A percent increase adds a part of the amount on top.",
-        "Multiply by one plus the percent as a decimal to grow it.",
-        "For a decrease, multiply by one minus the percent instead."
+        "Write the percent as a decimal `r`, then multiply by `1 + r`.",
+        "For a decrease, multiply by `1 − r` instead."
       ],
       "es": [
         "Un aumento en porcentaje suma una parte de la cantidad.",
-        "Para aumentar, multiplica por uno más el porcentaje en decimal.",
-        "Para una disminución, multiplica por uno menos el porcentaje."
+        "Escribe el porcentaje como decimal `r` y multiplica por `1 + r`.",
+        "Para una disminución, multiplica por `1 − r`."
       ]
     },
     "num-unit-conversion": {
@@ -311,12 +307,12 @@
     "num-mult-div-radicals": {
       "en": [
         "To multiply or divide roots, work with the numbers inside.",
-        "Numbers in front of the roots go together on their own.",
+        "Do the same with the numbers in front of the roots.",
         "Then simplify the root that you get."
       ],
       "es": [
         "Para multiplicar o dividir raíces, opera con los números de adentro.",
-        "Los números de adelante de las raíces se operan aparte.",
+        "Haz lo mismo con los números de adelante de las raíces.",
         "Luego simplifica la raíz que te queda."
       ]
     },
@@ -334,13 +330,13 @@
     },
     "num-classify-sum-product": {
       "en": [
-        "Rational plus rational is rational, but rational plus irrational is irrational.",
-        "Rational times rational is rational, and rational times irrational is irrational.",
+        "Two rationals add to a rational, but rational plus irrational is irrational.",
+        "Two rationals multiply to a rational, but rational times irrational is irrational.",
         "But zero times an irrational number is zero, which is rational."
       ],
       "es": [
-        "Racional más racional es racional, pero racional más irracional es irracional.",
-        "Racional por racional es racional, y racional por irracional es irracional.",
+        "Dos racionales suman un racional, pero racional más irracional es irracional.",
+        "Dos racionales multiplicados dan un racional, pero racional por irracional es irracional.",
         "Pero cero por un número irracional es cero, que es racional."
       ]
     },
@@ -444,7 +440,7 @@
       "en": [
         "Squaring means multiplying the binomial by itself.",
         "Write it twice, like `(x + a)(x + a)`, then multiply.",
-        "Keep the middle term: squaring is more than squaring each part."
+        "Keep the middle term: do not just square each part."
       ],
       "es": [
         "Elevar al cuadrado es multiplicar el binomio por sí mismo.",
@@ -534,6 +530,1168 @@
         "Si las bases son iguales y multiplicas, suma los exponentes.",
         "Una potencia de una potencia multiplica los exponentes.",
         "`a^(x + 3)` es `a^x` por `a^3`, no más."
+      ]
+    },
+    "lin-two-step": {
+      "en": [
+        "A two-step equation does two operations to `x`.",
+        "Undo them in reverse order: first the adding or subtracting.",
+        "Then undo the multiplying or dividing to get `x` alone."
+      ],
+      "es": [
+        "Una ecuación de dos pasos le hace dos operaciones a `x`.",
+        "Deshazlas en orden inverso: primero la suma o la resta.",
+        "Luego deshaz la multiplicación o la división para dejar sola a `x`."
+      ]
+    },
+    "lin-combine-first": {
+      "en": [
+        "First put like terms together on each side of the equation.",
+        "Each term takes the sign in front of it.",
+        "Then solve the shorter equation, one step at a time."
+      ],
+      "es": [
+        "Primero junta los términos semejantes en cada lado de la ecuación.",
+        "Cada término lleva el signo que tiene delante.",
+        "Luego resuelve la ecuación más corta, paso a paso."
+      ]
+    },
+    "lin-distribute": {
+      "en": [
+        "First multiply the number outside by each term in the parentheses.",
+        "Watch the signs, most of all with a negative outside.",
+        "Then combine like terms and solve as usual."
+      ],
+      "es": [
+        "Primero multiplica el número de afuera por cada término del paréntesis.",
+        "Cuida los signos, sobre todo con un negativo afuera.",
+        "Luego combina los términos semejantes y resuelve como siempre."
+      ]
+    },
+    "lin-vars-both-sides": {
+      "en": [
+        "When `x` is on both sides, gather its terms on one side.",
+        "Add or subtract the same `x` term on both sides.",
+        "What is left is a two-step equation."
+      ],
+      "es": [
+        "Si `x` está en ambos lados, junta sus términos en un lado.",
+        "Suma o resta el mismo término con `x` en los dos lados.",
+        "Lo que queda es una ecuación de dos pasos."
+      ]
+    },
+    "lin-fractions-decimals": {
+      "en": [
+        "To clear fractions, multiply every term by the common denominator.",
+        "To clear decimals, multiply every term by ten or one hundred.",
+        "Then solve the new equation, which has whole numbers."
+      ],
+      "es": [
+        "Para quitar fracciones, multiplica cada término por el denominador común.",
+        "Para quitar decimales, multiplica cada término por diez o por cien.",
+        "Luego resuelve la nueva ecuación, que tiene números enteros."
+      ]
+    },
+    "lin-special-cases": {
+      "en": [
+        "Sometimes the `x` terms cancel and only numbers are left.",
+        "Check if what is left, like `3 = 3` or `3 = 7`, is true.",
+        "That statement tells you how many solutions the equation has."
+      ],
+      "es": [
+        "A veces los términos con `x` se cancelan y solo quedan números.",
+        "Revisa si lo que queda, como `3 = 3` o `3 = 7`, es verdad.",
+        "Esa igualdad te dice cuántas soluciones tiene la ecuación."
+      ]
+    },
+    "lin-justify-steps": {
+      "en": [
+        "Each step of solving uses a rule called a property.",
+        "Adding to both sides uses the addition property of equality.",
+        "Multiplying out parentheses uses the distributive property."
+      ],
+      "es": [
+        "Cada paso al resolver usa una regla llamada propiedad.",
+        "Sumar en ambos lados usa la propiedad aditiva de la igualdad.",
+        "Multiplicar para quitar paréntesis usa la propiedad distributiva."
+      ]
+    },
+    "lin-create-equation": {
+      "en": [
+        "Let a letter stand for the number you do not know.",
+        "Turn each phrase of the story into numbers and operations.",
+        "A rate goes with the letter, and a one-time amount stands alone."
+      ],
+      "es": [
+        "Usa una letra para el número que no conoces.",
+        "Convierte cada frase de la historia en números y operaciones.",
+        "Una tasa va con la letra, y una cantidad única va sola."
+      ]
+    },
+    "lin-ineq-two-step": {
+      "en": [
+        "Solve an inequality with the same steps as an equation.",
+        "Adding, subtracting, or dividing by a positive keeps the sign the same.",
+        "The answer is not one number but a whole set of numbers."
+      ],
+      "es": [
+        "Resuelve una desigualdad con los mismos pasos que una ecuación.",
+        "Sumar, restar o dividir entre un positivo no cambia el signo.",
+        "La respuesta no es un número, sino todo un conjunto de números."
+      ]
+    },
+    "lin-ineq-flip": {
+      "en": [
+        "Multiplying or dividing by a negative number flips the inequality sign.",
+        "For example, `2 < 5`, but `−2 > −5`.",
+        "Adding or subtracting a number does not flip the sign."
+      ],
+      "es": [
+        "Multiplicar o dividir por un número negativo invierte el signo de desigualdad.",
+        "Por ejemplo, `2 < 5`, pero `−2 > −5`.",
+        "Sumar o restar un número no invierte el signo."
+      ]
+    },
+    "lin-ineq-create": {
+      "en": [
+        "At least means that amount or more.",
+        "At most and no more than mean that amount or less.",
+        "Put the total on one side and the limit on the other."
+      ],
+      "es": [
+        "Al menos quiere decir esa cantidad o más.",
+        "Como máximo y no más de quieren decir esa cantidad o menos.",
+        "Pon el total de un lado y el límite del otro."
+      ]
+    },
+    "lin-interpret-solution": {
+      "en": [
+        "After you solve, check that the answer fits the story.",
+        "Some things come only in whole numbers, like tickets or people.",
+        "A time or a length cannot be negative."
+      ],
+      "es": [
+        "Después de resolver, revisa que la respuesta tenga sentido en la historia.",
+        "Algunas cosas solo vienen en números enteros, como boletos o personas.",
+        "Un tiempo o una longitud no puede ser negativo."
+      ]
+    },
+    "lin-formula-rearrange": {
+      "en": [
+        "To solve for one letter, treat the other letters like numbers.",
+        "Undo each operation on that letter, doing the same to both sides.",
+        "When you divide, divide every term on the other side."
+      ],
+      "es": [
+        "Para despejar una letra, trata las otras letras como números.",
+        "Deshaz cada operación sobre esa letra, igual en los dos lados.",
+        "Al dividir, divide cada término del otro lado."
+      ]
+    },
+    "lin-literal-coef": {
+      "en": [
+        "Letters like `a` and `b` stand for numbers you do not know.",
+        "Solve for `x` with the same steps you use with numbers.",
+        "If `x` is in two terms, factor it out, then divide."
+      ],
+      "es": [
+        "Letras como `a` y `b` son números que no conoces.",
+        "Despeja `x` con los mismos pasos que usas con números.",
+        "Si `x` está en dos términos, sácala como factor y luego divide."
+      ]
+    },
+    "lin-ineq-compound": {
+      "en": [
+        "When two inequalities are joined by and, both must be true.",
+        "When they are joined by or, at least one must be true.",
+        "For `1 < x + 2 < 6`, do each step to all three parts."
+      ],
+      "es": [
+        "Si dos desigualdades se unen con y, las dos deben cumplirse.",
+        "Si se unen con o, al menos una debe cumplirse.",
+        "Para `1 < x + 2 < 6`, haz cada paso en las tres partes."
+      ]
+    },
+    "sys-graph-solve": {
+      "en": [
+        "Each equation is a line, and the line shows all its solutions.",
+        "The point where the two lines cross works in both equations.",
+        "Name the point with the `x` value first, then the `y` value."
+      ],
+      "es": [
+        "Cada ecuación es una recta, y la recta muestra todas sus soluciones.",
+        "El punto donde se cruzan las rectas cumple las dos ecuaciones.",
+        "Escribe primero el valor de `x` y luego el de `y`."
+      ]
+    },
+    "sys-substitution": {
+      "en": [
+        "Find an equation with one letter alone on one side.",
+        "Put what that letter equals into the other equation, in parentheses.",
+        "Solve for the letter that is left, then find the other one."
+      ],
+      "es": [
+        "Busca una ecuación con una letra sola en un lado.",
+        "Pon lo que vale esa letra en la otra ecuación, entre paréntesis.",
+        "Despeja la letra que queda y luego halla la otra."
+      ]
+    },
+    "sys-elimination": {
+      "en": [
+        "Line up the equations so like terms sit in the same column.",
+        "Add or subtract them so one letter cancels out.",
+        "If no letter cancels yet, multiply an equation by a number first."
+      ],
+      "es": [
+        "Alinea las ecuaciones para que los términos semejantes queden en columna.",
+        "Súmalas o réstalas para que una letra se cancele.",
+        "Si ninguna se cancela, primero multiplica una ecuación por un número."
+      ]
+    },
+    "sys-number-of-solutions": {
+      "en": [
+        "Two lines can meet once, never meet, or match all the way.",
+        "Compare their slopes and their y-intercepts to tell which one.",
+        "When solving, if the letters drop out, read what is left."
+      ],
+      "es": [
+        "Dos rectas pueden cruzarse una vez, nunca, o coincidir en todo.",
+        "Compara sus pendientes y sus interceptos en y para saberlo.",
+        "Si al resolver se van las letras, mira lo que queda."
+      ]
+    },
+    "sys-create": {
+      "en": [
+        "Use one letter for each unknown number in the story.",
+        "Each fact in the story gives you one equation.",
+        "Often one equation counts things and the other counts money."
+      ],
+      "es": [
+        "Usa una letra para cada número desconocido de la historia.",
+        "Cada dato de la historia te da una ecuación.",
+        "A menudo una ecuación cuenta cosas y la otra cuenta dinero."
+      ]
+    },
+    "sys-create-ineq": {
+      "en": [
+        "Use a letter for each amount, like `x` and `y`.",
+        "Multiply each price by its amount and add to get the total.",
+        "Phrases like at most or at least decide the sign."
+      ],
+      "es": [
+        "Usa una letra para cada cantidad, como `x` y `y`.",
+        "Multiplica cada precio por su cantidad y suma para tener el total.",
+        "Frases como a lo sumo o al menos deciden el signo."
+      ]
+    },
+    "sys-ineq-graph": {
+      "en": [
+        "First graph the boundary line as if it were an equation.",
+        "Dashed means the line is left out, and solid means it counts.",
+        "Try a point like `(0, 0)` to see which side to shade."
+      ],
+      "es": [
+        "Primero grafica la recta del borde como si fuera una ecuación.",
+        "Punteada quiere decir que la recta no cuenta, y continua que sí.",
+        "Usa un punto como `(0, 0)` para ver qué lado sombrear."
+      ]
+    },
+    "sys-ineq-system-graph": {
+      "en": [
+        "Graph each inequality with its own boundary and shading.",
+        "The solution is where the two shaded parts overlap.",
+        "A point in that part works in both inequalities."
+      ],
+      "es": [
+        "Grafica cada desigualdad con su borde y su sombreado.",
+        "La solución es donde se superponen las dos zonas sombreadas.",
+        "Un punto de esa zona cumple las dos desigualdades."
+      ]
+    },
+    "sys-intersect-solve": {
+      "en": [
+        "Where the graphs of `f` and `g` meet, the outputs match.",
+        "The `x` value at that point solves `f(x) = g(x)`.",
+        "In a table, look for the input where both outputs match."
+      ],
+      "es": [
+        "Donde se cruzan las gráficas de `f` y `g`, las salidas coinciden.",
+        "El valor de `x` en ese punto resuelve `f(x) = g(x)`.",
+        "En una tabla, busca la entrada donde las dos salidas son iguales."
+      ]
+    },
+    "sys-linquad-solve": {
+      "en": [
+        "Set the two expressions for `y` equal to each other.",
+        "Get every term on one side, with zero on the other.",
+        "Then solve that equation, often by factoring, to find `x`."
+      ],
+      "es": [
+        "Iguala las dos expresiones de `y`.",
+        "Pasa todos los términos a un lado, con cero en el otro.",
+        "Luego resuelve esa ecuación, muchas veces factorizando, para hallar `x`."
+      ]
+    },
+    "func-is-function": {
+      "en": [
+        "Check that each input goes with just one output.",
+        "An input that repeats with two different outputs breaks the rule.",
+        "On a graph, a vertical line should cross it at most once."
+      ],
+      "es": [
+        "Revisa que cada entrada tenga una sola salida.",
+        "Una entrada que se repite con dos salidas distintas rompe la regla.",
+        "En una gráfica, cada recta vertical la corta una vez como máximo."
+      ]
+    },
+    "func-evaluate": {
+      "en": [
+        "The number inside the parentheses of `f` is the input.",
+        "Put that number in place of every `x`, using parentheses.",
+        "Then use the order of operations to find the output."
+      ],
+      "es": [
+        "El número dentro de los paréntesis de `f` es la entrada.",
+        "Pon ese número en lugar de cada `x`, entre paréntesis.",
+        "Luego usa el orden de las operaciones para hallar la salida."
+      ]
+    },
+    "func-interpret-notation": {
+      "en": [
+        "In function notation, the number in parentheses is the input.",
+        "The number after the equal sign is the output.",
+        "Say both in story words, with units like hours or miles."
+      ],
+      "es": [
+        "En la notación de funciones, el número entre paréntesis es la entrada.",
+        "El número después del signo igual es la salida.",
+        "Dilos con palabras de la historia y sus unidades, como horas."
+      ]
+    },
+    "func-domain-range": {
+      "en": [
+        "The domain is the inputs, the `x` values of the graph.",
+        "The range is the outputs, the `y` values of the graph.",
+        "Closed dots keep the value and open dots leave it out."
+      ],
+      "es": [
+        "El dominio son las entradas, los valores de `x` de la gráfica.",
+        "El rango son las salidas, los valores de `y` de la gráfica.",
+        "Un punto cerrado incluye su valor y uno abierto lo deja fuera."
+      ]
+    },
+    "func-domain-context": {
+      "en": [
+        "The domain is the inputs that make sense in the story.",
+        "Can the input really be negative, or a fraction?",
+        "Ask how big the input can get, like seats in a room."
+      ],
+      "es": [
+        "El dominio son las entradas que tienen sentido en la historia.",
+        "¿De verdad puede la entrada ser negativa, o una fracción?",
+        "Pregúntate qué tan grande puede ser, como los asientos de una sala."
+      ]
+    },
+    "func-intercepts-sign": {
+      "en": [
+        "An x-intercept is where the graph meets the x-axis.",
+        "The y-intercept is where the graph meets the y-axis.",
+        "The function is positive above the x-axis and negative below it."
+      ],
+      "es": [
+        "Un intercepto con el eje x es donde la gráfica lo toca.",
+        "El intercepto con el eje y es donde la gráfica lo toca.",
+        "La función es positiva arriba del eje x y negativa debajo."
+      ]
+    },
+    "func-increase-decrease": {
+      "en": [
+        "Read the graph from left to right, like a sentence.",
+        "It increases where it goes up and decreases where it goes down.",
+        "Give the `x` values where that happens, not the `y` values."
+      ],
+      "es": [
+        "Lee la gráfica de izquierda a derecha, como una oración.",
+        "Es creciente donde sube y decreciente donde baja.",
+        "Da los valores de `x` donde pasa eso, no los de `y`."
+      ]
+    },
+    "func-graph-story": {
+      "en": [
+        "Match each part of the story to a piece of the graph.",
+        "A flat piece means the amount is not changing.",
+        "A steeper piece means the amount changes faster."
+      ],
+      "es": [
+        "Relaciona cada parte de la historia con un tramo de la gráfica.",
+        "Un tramo plano quiere decir que la cantidad no cambia.",
+        "Un tramo más empinado quiere decir que la cantidad cambia más rápido."
+      ]
+    },
+    "func-avg-rate": {
+      "en": [
+        "Average rate of change tells how fast the output changes.",
+        "Divide the change in output by the change in input.",
+        "Subtract in the same order on the top and the bottom."
+      ],
+      "es": [
+        "La tasa de cambio promedio dice qué tan rápido cambia la salida.",
+        "Divide el cambio en la salida entre el cambio en la entrada.",
+        "Resta en el mismo orden arriba y abajo."
+      ]
+    },
+    "func-compare": {
+      "en": [
+        "Find the same feature for both functions before you compare.",
+        "The rate of change is how fast the output grows.",
+        "The y-intercept is the value the function starts at."
+      ],
+      "es": [
+        "Busca la misma característica en las dos funciones antes de comparar.",
+        "La tasa de cambio dice qué tan rápido crece la salida.",
+        "El intercepto con el eje y es el valor con que empieza."
+      ]
+    },
+    "func-graph-abs-sqrt": {
+      "en": [
+        "Make a table of a few inputs, then plot the points.",
+        "The graph of `y = |x|` is a V shape with one corner.",
+        "The graph of `y = √x` starts at an end point and slowly rises."
+      ],
+      "es": [
+        "Haz una tabla con algunas entradas y luego ubica los puntos.",
+        "La gráfica de `y = |x|` tiene forma de V con una esquina.",
+        "La gráfica de `y = √x` empieza en un punto y sube despacio."
+      ]
+    },
+    "func-piecewise": {
+      "en": [
+        "A piecewise function uses different rules for different inputs.",
+        "Find the one rule whose condition fits your input, then use it.",
+        "At an end number, see which rule's sign includes it."
+      ],
+      "es": [
+        "Una función por partes usa reglas distintas para entradas distintas.",
+        "Busca la regla cuya condición cumple tu entrada y úsala.",
+        "En un número del borde, mira qué regla lo incluye."
+      ]
+    },
+    "func-piecewise-graph": {
+      "en": [
+        "Draw each piece only over the inputs its condition allows.",
+        "Closed dots keep an end point and open dots leave it out.",
+        "A step function is made of flat pieces, like stairs."
+      ],
+      "es": [
+        "Dibuja cada parte solo sobre las entradas que su condición permite.",
+        "Un punto cerrado incluye el extremo y uno abierto lo deja fuera.",
+        "Una función escalón está hecha de partes planas, como escalones."
+      ]
+    },
+    "func-transform-vertical": {
+      "en": [
+        "Adding `k` outside, like in `f(x) + k`, moves the whole graph.",
+        "Positive `k` moves it up, and negative `k` moves it down.",
+        "To write `g(x)`, add `k` to the whole rule for `f(x)`."
+      ],
+      "es": [
+        "Sumar `k` afuera, como en `f(x) + k`, mueve toda la gráfica.",
+        "Un `k` positivo la sube y un `k` negativo la baja.",
+        "Para escribir `g(x)`, suma `k` a toda la regla de `f(x)`."
+      ]
+    },
+    "func-transform-horizontal": {
+      "en": [
+        "A number added inside, like in `f(x + k)`, slides the graph sideways.",
+        "Inside, plus slides it left and minus slides it right.",
+        "To write the new rule, put `(x + k)` in place of every `x`."
+      ],
+      "es": [
+        "Un número sumado adentro, como en `f(x + k)`, mueve la gráfica de lado.",
+        "Adentro, sumar la mueve a la izquierda y restar a la derecha.",
+        "Para escribir la nueva regla, pon `(x + k)` en lugar de cada `x`."
+      ]
+    },
+    "func-transform-stretch": {
+      "en": [
+        "Multiplying the whole function by `k` multiplies every output by `k`.",
+        "If `k > 1`, it stretches; if `0 < k < 1`, it shrinks.",
+        "A negative `k` also flips the graph over the x-axis."
+      ],
+      "es": [
+        "Multiplicar toda la función por `k` multiplica cada salida por `k`.",
+        "Si `k > 1`, se estira; si `0 < k < 1`, se encoge.",
+        "Un `k` negativo además la voltea sobre el eje x."
+      ]
+    },
+    "linf-slope-graph": {
+      "en": [
+        "Pick two points on the line that sit on grid corners.",
+        "Count the rise, up or down, then the run to the right.",
+        "Slope is rise over run, and a falling line has negative slope."
+      ],
+      "es": [
+        "Elige dos puntos de la recta en esquinas de la cuadrícula.",
+        "Cuenta la subida, arriba o abajo, y luego el avance.",
+        "La pendiente es subida entre avance; si la recta baja, es negativa."
+      ]
+    },
+    "linf-slope-points": {
+      "en": [
+        "Slope is the change in `y` divided by the change in `x`.",
+        "Subtract the `y` values and the `x` values in the same order.",
+        "In a table, see if `x` jumps by more than one."
+      ],
+      "es": [
+        "La pendiente es el cambio en `y` entre el cambio en `x`.",
+        "Resta las `y` y las `x` en el mismo orden.",
+        "En una tabla, mira si las `x` saltan más de uno."
+      ]
+    },
+    "linf-graph-slope-intercept": {
+      "en": [
+        "In `y = mx + b`, `b` is where the line crosses the y-axis.",
+        "Plot that point first, then use the slope `m` to find more.",
+        "Read the slope as rise over run to reach the next point."
+      ],
+      "es": [
+        "En `y = mx + b`, `b` es donde la recta cruza el eje y.",
+        "Ubica ese punto y luego usa la pendiente `m` para hallar más.",
+        "Lee la pendiente como subida entre avance para llegar al siguiente punto."
+      ]
+    },
+    "linf-horizontal-vertical": {
+      "en": [
+        "On a horizontal line, every point has the same `y` value.",
+        "A vertical line has no run, so its slope is undefined.",
+        "Lines like `y = 3` are horizontal, and lines like `x = 3` are vertical."
+      ],
+      "es": [
+        "En una recta horizontal, todos los puntos tienen la misma `y`.",
+        "Una recta vertical no avanza, así que su pendiente no está definida.",
+        "Rectas como `y = 3` son horizontales, y como `x = 3` son verticales."
+      ]
+    },
+    "linf-point-on-line": {
+      "en": [
+        "A point is a solution if it makes the statement true.",
+        "Replace `x` and `y` with the point's two numbers, in order.",
+        "For a system, the point must make every part true."
+      ],
+      "es": [
+        "Un punto es solución si hace verdadero el enunciado.",
+        "Cambia `x` y `y` por los dos números del punto, en orden.",
+        "En un sistema, el punto debe cumplir todas las partes."
+      ]
+    },
+    "linf-graph-intercepts": {
+      "en": [
+        "To find the y-intercept, put zero in for `x` and solve.",
+        "To find the x-intercept, put zero in for `y` and solve.",
+        "Plot both points and draw the line through them."
+      ],
+      "es": [
+        "Para el intercepto en y, haz `x` igual a cero y resuelve.",
+        "Para el intercepto en x, haz `y` igual a cero y resuelve.",
+        "Ubica los dos puntos y traza la recta que pasa por ellos."
+      ]
+    },
+    "linf-write-equation": {
+      "en": [
+        "Start with `y = mx + b` and put in the slope for `m`.",
+        "Put the point's `x` and `y` in too, then solve for `b`.",
+        "With two points, find the slope first."
+      ],
+      "es": [
+        "Empieza con `y = mx + b` y pon la pendiente en lugar de `m`.",
+        "Pon también la `x` y la `y` del punto, y despeja `b`.",
+        "Con dos puntos, primero halla la pendiente."
+      ]
+    },
+    "linf-interpret": {
+      "en": [
+        "The slope is the rate, the change for each unit of input.",
+        "The y-intercept is the starting value, when the input is zero.",
+        "Use the story's words and units, like dollars per hour."
+      ],
+      "es": [
+        "La pendiente es la tasa, el cambio por cada unidad de entrada.",
+        "El intercepto en y es el valor inicial, con entrada cero.",
+        "Usa las palabras y unidades de la historia, como dólares por hora."
+      ]
+    },
+    "linf-model": {
+      "en": [
+        "A linear model has a starting amount and a steady rate.",
+        "Write it as start plus rate times the input, like `y = b + mx`.",
+        "Then put in a value or solve to answer the question."
+      ],
+      "es": [
+        "Un modelo lineal tiene una cantidad inicial y una tasa constante.",
+        "Escríbelo como inicio más tasa por la entrada, como `y = b + mx`.",
+        "Luego sustituye un valor o resuelve para responder la pregunta."
+      ]
+    },
+    "exp-linear-or-exp-table": {
+      "en": [
+        "Find how each output changes from the one before it.",
+        "Linear adds the same amount, and exponential multiplies by the same number.",
+        "Check every step, since the change must stay the same."
+      ],
+      "es": [
+        "Mira cómo cambia cada salida respecto a la salida anterior.",
+        "Lineal suma la misma cantidad, y exponencial multiplica por el mismo número.",
+        "Revisa cada paso, porque el cambio debe ser siempre igual."
+      ]
+    },
+    "exp-linear-or-exp-context": {
+      "en": [
+        "Ask how the amount changes each time in the story.",
+        "Adding the same amount is linear, and the same percent is exponential.",
+        "Words like doubles or halves mean you multiply each time."
+      ],
+      "es": [
+        "Pregunta cómo cambia la cantidad cada vez en la historia.",
+        "Sumar la misma cantidad es lineal, y el mismo porcentaje es exponencial.",
+        "Palabras como se duplica o la mitad indican que multiplicas cada vez."
+      ]
+    },
+    "exp-interpret-params": {
+      "en": [
+        "In `a(b)^x`, `a` is the starting amount.",
+        "If `b > 1` it grows, and if `b < 1` it shrinks.",
+        "The rate is the gap between `b` and `1`, as a percent."
+      ],
+      "es": [
+        "En `a(b)^x`, `a` es la cantidad inicial.",
+        "Si `b > 1` crece, y si `b < 1` disminuye.",
+        "La tasa es la diferencia entre `b` y `1`, escrita como porcentaje."
+      ]
+    },
+    "exp-evaluate": {
+      "en": [
+        "Put the number in place of the letter in the exponent.",
+        "Do the power first, then multiply by the number in front.",
+        "Round only at the end, if the problem asks."
+      ],
+      "es": [
+        "Pon el número en lugar de la letra del exponente.",
+        "Primero calcula la potencia y luego multiplica por el número de adelante.",
+        "Redondea solo al final, si el problema lo pide."
+      ]
+    },
+    "exp-write-context": {
+      "en": [
+        "Write it as `y = a(b)^x`, with `a` the starting amount.",
+        "For `b`, use `1 + r` to grow or `1 − r` to shrink.",
+        "Write the rate `r` as a decimal before you use it."
+      ],
+      "es": [
+        "Escríbela como `y = a(b)^x`, con `a` la cantidad inicial.",
+        "Para `b`, usa `1 + r` si crece o `1 − r` si disminuye.",
+        "Escribe la tasa `r` como decimal antes de usarla."
+      ]
+    },
+    "exp-graph": {
+      "en": [
+        "Make a table using negative inputs, zero, and positive inputs.",
+        "The curve crosses the y-axis at the starting amount `a`.",
+        "If `b > 1` it rises to the right, and if `b < 1` it falls."
+      ],
+      "es": [
+        "Haz una tabla con entradas negativas, cero y positivas.",
+        "La curva corta el eje y en la cantidad inicial `a`.",
+        "Si `b > 1` sube hacia la derecha, y si `b < 1` baja."
+      ]
+    },
+    "exp-write-points": {
+      "en": [
+        "Divide an output by the one before it to find `b`.",
+        "If inputs are two apart, take the square root of that ratio.",
+        "The output at `x = 0` is the starting amount `a`."
+      ],
+      "es": [
+        "Divide una salida entre la salida anterior para hallar `b`.",
+        "Con entradas de dos en dos, saca la raíz de esa razón.",
+        "La salida en `x = 0` es la cantidad inicial `a`."
+      ]
+    },
+    "exp-solve-table-graph": {
+      "en": [
+        "Make a table of outputs for inputs that go up by one.",
+        "Find the input where the output first reaches the goal.",
+        "On a graph, look where the curve reaches the goal."
+      ],
+      "es": [
+        "Haz una tabla de salidas con entradas de uno en uno.",
+        "Busca la entrada donde la salida llega primero a la meta.",
+        "En la gráfica, mira dónde la curva alcanza la meta."
+      ]
+    },
+    "exp-compare-growth": {
+      "en": [
+        "Look far out in the table, not only at the first values.",
+        "Multiplying grows slowly at first, then faster and faster.",
+        "In time, exponential growth passes linear and quadratic growth."
+      ],
+      "es": [
+        "Mira lejos en la tabla, no solo los primeros valores.",
+        "Multiplicar crece despacio al principio y luego cada vez más rápido.",
+        "Con el tiempo, lo exponencial supera a lo lineal y lo cuadrático."
+      ]
+    },
+    "seq-identify-type": {
+      "en": [
+        "The small number next to `a` tells which term it is.",
+        "Arithmetic sequences add the same number, and geometric ones multiply by it.",
+        "Subtract or divide two terms in a row to find that number."
+      ],
+      "es": [
+        "El número pequeño junto a la `a` dice qué término es.",
+        "La aritmética suma el mismo número, y la geométrica multiplica por él.",
+        "Resta o divide dos términos seguidos para hallar ese número."
+      ]
+    },
+    "seq-arith-term": {
+      "en": [
+        "Use `a + (n − 1)d`, where `a` is the first term.",
+        "`d` is the common difference, the amount added each time.",
+        "Multiply by `n − 1`, not `n`, since the first term adds nothing."
+      ],
+      "es": [
+        "Usa `a + (n − 1)d`, donde `a` es el primer término.",
+        "`d` es la diferencia común, lo que se suma cada vez.",
+        "Multiplica por `n − 1`, no por `n`, porque el primero no suma nada."
+      ]
+    },
+    "seq-arith-write": {
+      "en": [
+        "Find the first term and the common difference `d`.",
+        "If the terms go down, `d` is negative.",
+        "Put them into `a + (n − 1)d`, then simplify."
+      ],
+      "es": [
+        "Halla el primer término y la diferencia común `d`.",
+        "Si los términos bajan, `d` es negativa.",
+        "Ponlos en `a + (n − 1)d` y luego simplifica."
+      ]
+    },
+    "seq-arith-find-n": {
+      "en": [
+        "Set the formula equal to the value you were given.",
+        "Undo the adding, then the multiplying, then solve for `n`.",
+        "`n` tells the term's place, so it is a counting number."
+      ],
+      "es": [
+        "Iguala la fórmula al valor que te dan.",
+        "Deshaz la suma, luego la multiplicación, y despeja `n`.",
+        "`n` dice el lugar del término, así que es un número natural."
+      ]
+    },
+    "seq-geom-term": {
+      "en": [
+        "Use `a(r)^(n − 1)`, where `a` is the first term.",
+        "`r` is the common ratio, the number you multiply by each time.",
+        "Do the power first, then multiply by `a`."
+      ],
+      "es": [
+        "Usa `a(r)^(n − 1)`, donde `a` es el primer término.",
+        "`r` es la razón común, el número por el que multiplicas siempre.",
+        "Primero calcula la potencia y luego multiplica por `a`."
+      ]
+    },
+    "seq-geom-write": {
+      "en": [
+        "Divide a term by the one before to find the ratio `r`.",
+        "Write `a(r)^(n − 1)`, with `a` as the first term.",
+        "The exponent is `n − 1` because the first term is not multiplied yet."
+      ],
+      "es": [
+        "Divide un término entre el anterior para hallar la razón `r`.",
+        "Escribe `a(r)^(n − 1)`, con `a` como primer término.",
+        "El exponente es `n − 1` porque el primer término aún no se multiplica."
+      ]
+    },
+    "quad-zero-product": {
+      "en": [
+        "If `a·b = 0`, then `a = 0` or `b = 0`.",
+        "Set each factor equal to zero and solve each one.",
+        "Keep both answers, one from each factor."
+      ],
+      "es": [
+        "Si `a·b = 0`, entonces `a = 0` o `b = 0`.",
+        "Iguala cada factor a cero y resuelve cada uno.",
+        "Guarda las dos respuestas, una de cada factor."
+      ]
+    },
+    "quad-factor-solve": {
+      "en": [
+        "For `x² + b·x + c`, find two numbers with product `c` and sum `b`.",
+        "Use them to write the left side as two factors.",
+        "Set each factor equal to zero and solve."
+      ],
+      "es": [
+        "Para `x² + b·x + c`, halla dos números con producto `c` y suma `b`.",
+        "Úsalos para escribir el lado izquierdo como dos factores.",
+        "Iguala cada factor a cero y resuelve."
+      ]
+    },
+    "quad-factor-rearrange": {
+      "en": [
+        "Move every term to one side so the other side is zero.",
+        "Never divide both sides by `x`, or you lose an answer.",
+        "Then factor and set each factor equal to zero."
+      ],
+      "es": [
+        "Primero pasa todo a un lado, para que el otro sea cero.",
+        "No dividas ambos lados entre `x`, o pierdes una respuesta.",
+        "Luego factoriza e iguala cada factor a cero."
+      ]
+    },
+    "quad-factor-gcf": {
+      "en": [
+        "First take out the greatest common factor of all the terms.",
+        "Then factor what is left inside the parentheses.",
+        "A number factor is never zero, so it gives no answer."
+      ],
+      "es": [
+        "Primero saca el máximo factor común de todos los términos.",
+        "Luego factoriza lo que queda dentro del paréntesis.",
+        "Un número como factor nunca es cero, así que no da respuesta."
+      ]
+    },
+    "quad-factor-a-not-1": {
+      "en": [
+        "Try factor pairs of the first term and of the last term.",
+        "Multiply the binomials back out to check the middle term.",
+        "To solve each factor, divide by the number in front of `x`."
+      ],
+      "es": [
+        "Intenta con pares de factores del primer término y del último.",
+        "Multiplica los binomios para comprobar el término del medio.",
+        "Al resolver cada factor, divide entre el número delante de `x`."
+      ]
+    },
+    "quad-zeros-factors": {
+      "en": [
+        "The zeros are where the graph meets the x-axis.",
+        "A factor `x − p` gives the zero `x = p`.",
+        "The zero has the opposite sign of the number in the factor."
+      ],
+      "es": [
+        "Los ceros son donde la gráfica toca el eje x.",
+        "Un factor `x − p` da el cero `x = p`.",
+        "El cero tiene el signo opuesto al número del factor."
+      ]
+    },
+    "quad-sqrt-solve": {
+      "en": [
+        "Get `x²` alone on one side first.",
+        "Then take the square root of both sides.",
+        "If `x² = k` and `k > 0`, then `x = ±√k`."
+      ],
+      "es": [
+        "Primero deja `x²` solo en un lado.",
+        "Luego saca la raíz cuadrada de ambos lados.",
+        "Si `x² = k` y `k > 0`, entonces `x = ±√k`."
+      ]
+    },
+    "quad-sqrt-binomial": {
+      "en": [
+        "Get the squared part alone on one side.",
+        "If `(x − p)² = q`, then `x − p = ±√q`.",
+        "Then undo the number inside the parentheses to get two answers."
+      ],
+      "es": [
+        "Deja sola la parte al cuadrado en un lado.",
+        "Si `(x − p)² = q`, entonces `x − p = ±√q`.",
+        "Luego deshaz el número del paréntesis para obtener dos respuestas."
+      ]
+    },
+    "quad-complete-square": {
+      "en": [
+        "Get the `x²` and `x` terms alone on one side.",
+        "Add `(b/2)²` to both sides, where `b` is the coefficient of `x`.",
+        "Write the left side as a square, then take square roots."
+      ],
+      "es": [
+        "Deja solos los términos con `x²` y con `x` en un lado.",
+        "Suma `(b/2)²` a ambos lados, donde `b` es el coeficiente de `x`.",
+        "Escribe el lado izquierdo como un cuadrado y saca raíces cuadradas."
+      ]
+    },
+    "quad-formula-rational": {
+      "en": [
+        "Write the equation as `a·x² + b·x + c = 0` first.",
+        "Read `a`, `b` and `c`, keeping each sign.",
+        "Put them into `x = (−b ± √(b² − 4a·c))/(2a)` and simplify."
+      ],
+      "es": [
+        "Primero escribe la ecuación como `a·x² + b·x + c = 0`.",
+        "Lee `a`, `b` y `c` con su signo.",
+        "Ponlos en `x = (−b ± √(b² − 4a·c))/(2a)` y simplifica."
+      ]
+    },
+    "quad-formula-irrational": {
+      "en": [
+        "Find `a`, `b` and `c`, then use the quadratic formula.",
+        "Simplify the square root, then divide the whole top by `2a`.",
+        "Round only at the end, and only if the problem asks."
+      ],
+      "es": [
+        "Halla `a`, `b` y `c`, y usa la fórmula cuadrática.",
+        "Simplifica la raíz y luego divide todo el numerador entre `2a`.",
+        "Redondea solo al final, y solo si el problema lo pide."
+      ]
+    },
+    "quad-discriminant": {
+      "en": [
+        "The discriminant `b² − 4a·c` tells how many real solutions there are.",
+        "Positive gives two real solutions, zero gives one, negative gives none.",
+        "Remember `b²` is never negative, even when `b` is."
+      ],
+      "es": [
+        "El discriminante `b² − 4a·c` dice cuántas soluciones reales hay.",
+        "Positivo da dos soluciones reales, cero da una y negativo ninguna.",
+        "Recuerda que `b²` nunca es negativo, aunque `b` lo sea."
+      ]
+    },
+    "quad-axis-vertex": {
+      "en": [
+        "The axis of symmetry is the line `x = −b/(2a)`.",
+        "Watch the sign: if `b` is negative, `−b` is positive.",
+        "Put that `x` into the function to find the vertex's y-value."
+      ],
+      "es": [
+        "El eje de simetría es la recta `x = −b/(2a)`.",
+        "Cuidado con el signo: si `b` es negativo, `−b` es positivo.",
+        "Pon esa `x` en la función para hallar la y del vértice."
+      ]
+    },
+    "quad-vertex-form-read": {
+      "en": [
+        "In `y = a(x − h)² + k`, the vertex is at `x = h` and `y = k`.",
+        "Read `h` with the opposite sign of the number inside.",
+        "If `a > 0` the vertex is a minimum, and if `a < 0` a maximum."
+      ],
+      "es": [
+        "En `y = a(x − h)² + k`, el vértice está en `x = h` y `y = k`.",
+        "Lee `h` con el signo opuesto al del número de adentro.",
+        "Si `a > 0` el vértice es un mínimo, y si `a < 0` un máximo."
+      ]
+    },
+    "quad-vertex-form-convert": {
+      "en": [
+        "If `x²` has a number in front, factor it out first.",
+        "Take half the `x` coefficient, square it, then add and subtract it.",
+        "Write the first three terms as a square, then combine the rest."
+      ],
+      "es": [
+        "Si `x²` tiene un número delante, sácalo primero como factor.",
+        "Eleva al cuadrado la mitad del coeficiente de `x`; súmalo y réstalo.",
+        "Escribe los tres primeros términos como un cuadrado y combina el resto."
+      ]
+    },
+    "quad-graph-features": {
+      "en": [
+        "Find the vertex first, since the axis of symmetry passes through it.",
+        "The zeros are where the curve crosses the x-axis.",
+        "Draw a smooth U, the same on each side of the axis."
+      ],
+      "es": [
+        "Halla primero el vértice, porque el eje de simetría pasa por él.",
+        "Los ceros son donde la curva cruza el eje x.",
+        "Dibuja una U suave, igual a ambos lados del eje."
+      ]
+    },
+    "quad-interpret-context": {
+      "en": [
+        "The vertex shows the highest or lowest value and when it happens.",
+        "The y-intercept gives the starting value, when the input is zero.",
+        "A zero is the input that makes the amount zero."
+      ],
+      "es": [
+        "El vértice da el valor mayor o menor, y cuándo ocurre.",
+        "El intercepto en y es el valor cuando la entrada es cero.",
+        "Un cero es la entrada que hace que la cantidad valga cero."
+      ]
+    },
+    "quad-create-equation": {
+      "en": [
+        "Name the unknown with a letter, like `x` for the width.",
+        "Write the other lengths using that same letter.",
+        "Then use the story's rule, like area equals length times width."
+      ],
+      "es": [
+        "Nombra lo desconocido con una letra, como `x` para el ancho.",
+        "Escribe las otras medidas con esa misma letra.",
+        "Usa la regla de la historia, como área es largo por ancho."
+      ]
+    },
+    "stat-dot-plot-histogram": {
+      "en": [
+        "A dot plot shows each value as a dot above its number.",
+        "A histogram counts how many values fall in each interval.",
+        "Bar heights are counts, not the data values themselves."
+      ],
+      "es": [
+        "Un diagrama de puntos dibuja cada valor como un punto.",
+        "Un histograma cuenta cuántos valores caen en cada intervalo.",
+        "La altura de una barra es un conteo, no un dato."
+      ]
+    },
+    "stat-mean-median": {
+      "en": [
+        "To find the mean, add the values and divide by how many.",
+        "To find the median, put the values in order first.",
+        "The median is the middle, or the mean of the middle two."
+      ],
+      "es": [
+        "Para la media, suma los valores y divide entre cuántos son.",
+        "Para la mediana, primero ordena los valores.",
+        "La mediana es el centro, o la media de los dos centrales."
+      ]
+    },
+    "stat-five-number-iqr": {
+      "en": [
+        "Order the values, then find the lowest, highest and median.",
+        "Each quartile is the median of one half, without the middle value.",
+        "The IQR is the third quartile minus the first quartile."
+      ],
+      "es": [
+        "Ordena los valores y halla el menor, el mayor y la mediana.",
+        "Cada cuartil es la mediana de una mitad, sin el valor central.",
+        "El rango intercuartil es el tercer cuartil menos el primer cuartil."
+      ]
+    },
+    "stat-box-plot": {
+      "en": [
+        "A box plot is drawn from the five-number summary.",
+        "The box goes from quartile to quartile, with the median inside.",
+        "The whiskers reach out to the lowest and highest values."
+      ],
+      "es": [
+        "Un diagrama de caja se dibuja con el resumen de cinco números.",
+        "La caja va de cuartil a cuartil, con la mediana dentro.",
+        "Los bigotes llegan hasta el valor menor y el mayor."
+      ]
+    },
+    "stat-std-dev": {
+      "en": [
+        "Standard deviation tells how spread out the values are from the mean.",
+        "Use a calculator, and pick sample or population as the problem asks.",
+        "Round only at the end, to the place the problem asks."
+      ],
+      "es": [
+        "La desviación estándar mide cuánto se alejan los valores de la media.",
+        "Usa la calculadora y elige muestra o población, según el problema.",
+        "Redondea solo al final, al lugar que pide el problema."
+      ]
+    },
+    "stat-shape-center": {
+      "en": [
+        "An outlier or a long tail makes the data lopsided.",
+        "Balanced data fits the mean, and lopsided data fits the median.",
+        "The median goes with the IQR, and the mean with standard deviation."
+      ],
+      "es": [
+        "Un valor atípico o una cola larga vuelve los datos sesgados.",
+        "Datos parejos usan la media, y datos sesgados usan la mediana.",
+        "La mediana usa el rango intercuartil, y la media, la desviación estándar."
+      ]
+    },
+    "stat-compare-distributions": {
+      "en": [
+        "Compare the centers, like the means or the medians.",
+        "Then compare the spreads, like the ranges or the IQRs.",
+        "Use the same kind of measure for both groups."
+      ],
+      "es": [
+        "Compara los centros, como las medias o las medianas.",
+        "Luego compara las dispersiones, como los rangos o los rangos intercuartiles.",
+        "Usa el mismo tipo de medida para los dos grupos."
+      ]
+    },
+    "stat-two-way-table": {
+      "en": [
+        "Each row and column of a two-way table has a total.",
+        "Use the totals to fill in any missing numbers.",
+        "A relative frequency is a count divided by the grand total."
+      ],
+      "es": [
+        "Cada fila y cada columna de la tabla tiene un total.",
+        "Usa los totales para llenar los números que faltan.",
+        "Una frecuencia relativa es un conteo dividido entre el total general."
+      ]
+    },
+    "stat-conditional-association": {
+      "en": [
+        "A conditional frequency uses the total of just one row or column.",
+        "Divide each count by the total of its row or column.",
+        "If the rows give very different parts, the two seem linked."
+      ],
+      "es": [
+        "Una frecuencia condicional usa el total de una sola fila o columna.",
+        "Divide cada conteo entre el total de su fila o columna.",
+        "Si las filas dan partes muy distintas, las dos cosas parecen ligadas."
+      ]
+    },
+    "stat-scatter-association": {
+      "en": [
+        "Plot each pair as a point, with the first number across.",
+        "If points trend up, the association is positive, and if down, negative.",
+        "Tight points mean a strong link, and loose points a weak one."
+      ],
+      "es": [
+        "Marca cada par como un punto, con el primer número en horizontal.",
+        "Si los puntos suben, la asociación es positiva, y si bajan, negativa.",
+        "Puntos juntos indican un vínculo fuerte, y puntos sueltos uno débil."
+      ]
+    },
+    "stat-regression-line": {
+      "en": [
+        "Use a calculator to find the linear regression line.",
+        "Round the slope and the intercept the way the problem asks.",
+        "To predict, put the given `x` into the equation to find `y`."
+      ],
+      "es": [
+        "Usa la calculadora para hallar la recta de regresión lineal.",
+        "Redondea la pendiente y el intercepto como pide el problema.",
+        "Para predecir, pon la `x` dada en la ecuación y halla `y`."
+      ]
+    },
+    "stat-interpret-slope-intercept": {
+      "en": [
+        "The slope is how much `y` changes per one unit of `x`.",
+        "The intercept is the value of `y` when `x` is zero.",
+        "Say both in the story's words, with units."
+      ],
+      "es": [
+        "La pendiente es cuánto cambia `y` por cada unidad de `x`.",
+        "El intercepto es el valor de `y` cuando `x` vale cero.",
+        "Di ambos con las palabras de la historia y con unidades."
+      ]
+    },
+    "stat-correlation-r": {
+      "en": [
+        "Use a calculator to find `r` from the data pairs.",
+        "The sign of `r` shows whether the trend goes up or down.",
+        "Near `1` or `−1` means strong, and near `0` means weak."
+      ],
+      "es": [
+        "Usa la calculadora para hallar `r` con los pares de datos.",
+        "El signo de `r` muestra si la tendencia sube o baja.",
+        "Cerca de `1` o `−1` es fuerte, y cerca de `0`, débil."
+      ]
+    },
+    "stat-correlation-causation": {
+      "en": [
+        "A correlation means two amounts change together.",
+        "Ask if a third thing, like the weather, could change both."
+      ],
+      "es": [
+        "Una correlación significa que dos cantidades cambian juntas.",
+        "Pregúntate si una tercera cosa, como el clima, podría cambiar las dos."
       ]
     }
   }

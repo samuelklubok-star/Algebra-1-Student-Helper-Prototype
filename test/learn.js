@@ -5,7 +5,8 @@
  *    "failed", "test", "score", nor the Spanish ones), no digit or math sign outside the backticks, every piece of math
  *    one the engine reads, and line n in Spanish holds the same pieces of math as line n in English
  *  - StepCheck.leakCheck of each line, and of a skill's lines read together, against every bank and pool problem of that
- *    skill (src/problems.js D.base and D.pool), in both languages: no line gives an answer away
+ *    skill (src/problems.js D.base and D.pool), in both languages: no line gives an answer away; and no line says such a
+ *    problem's answer as a number word ("x is seven"), which the leak guard does not read
  *  - the reading level of each skill's lines (scripts/readability.js): at most grade 8 for 8 words or more
  *  - src/session.js learnLines() on every line (the pieces join back to the line), the page's data piece
  *    (scripts/page-data.js), and docs/learn-review.md up to date (node scripts/learn-review.js)
@@ -116,7 +117,29 @@ const readOf = (p) => {
   tells.forEach(([q, line]) => ok(!!S.leakCheck(plain(line), S.analyzeProblem(q)), `the leak guard notices "${line}" next to "${q}"`));
   ok(!S.leakCheck('Rational numbers are fractions of integers, but irrational numbers are not.', S.analyzeProblem('Is √81 rational or irrational?')), 'a line that names both words gives nothing away');
 }
-let leakChecks = 0, against = 0;
+// an answer written as a number word: the leak guard reads digits, so "So `x` is seven." next to "Solve x + 2 = 9" passes
+// it. A line fails when a problem of its skill has one whole number from 0 to 12 (or 100) as its answer and the line says
+// that number's word right after "is" / "es" / "=" / "equals" / "vale" ("x is seven", "the slope is two", "vale dos").
+// Other uses of a number word ("a two-step equation", "pick two points", "one hundred") stay fine.
+const NUM_WORDS = {
+  en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'],
+  es: ['cero', 'uno|una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce']
+};
+const HUNDRED = { en: 'one hundred|a hundred', es: 'cien' };
+function numberAnswer(P) {
+  const m = /^(?:[a-z]\s*=\s*)?(\d+)$/.exec(String(P && P.answerText || '').trim());
+  if (!m) return null;
+  const n = Number(m[1]);
+  return n <= 12 || n === 100 ? n : null;
+}
+function saysNumber(line, n, lg) {
+  const w = n === 100 ? HUNDRED[lg] : NUM_WORDS[lg][n];
+  return new RegExp('(?:^|[^a-záéíóúñ])(?:is|es|equals|vale|son|=)\\s+(?:' + w + ')(?![a-záéíóúñ-])', 'i').test(plain(line));
+}
+ok(saysNumber('So `x` is seven here.', 7, 'en') && saysNumber('Here the slope is two.', 2, 'en') && saysNumber('Así que `x` vale siete.', 7, 'es') &&
+  !saysNumber('Pick two points on the line.', 2, 'en') && !saysNumber('A two-step equation does two operations.', 2, 'en') && !saysNumber('It is two-step.', 2, 'en'),
+  'the number-word check notices "x is seven" and "the slope is two", and not "pick two points" or "two-step"');
+let leakChecks = 0, against = 0, numberChecks = 0;
 Object.keys(L).filter((id) => ids.has(id)).forEach((id) => {
   const e = L[id], probs = PROBLEMS.filter((p) => (p.skills || []).includes(id));
   ['en', 'es'].forEach((lg) => {
@@ -133,6 +156,8 @@ Object.keys(L).filter((id) => ids.has(id)).forEach((id) => {
         try { lk = S.leakCheck(t, P, o); } catch (err) { lk = { form: 'the leak guard threw: ' + err.message }; }
         ok(!lk, `${id} (${lg}) ${i < e[lg].length ? 'line ' + (i + 1) : 'the lines together'} give away the answer of ${p.id} (${p.target || p.text}): ${lk && (lk.form || lk.value)}`);
       });
+      const n = numberAnswer(P);
+      if (n != null) e[lg].forEach((line, i) => { numberChecks++; ok(!saysNumber(line, n, lg), `${id} (${lg}) line ${i + 1} says the answer of ${p.id} (${p.target || p.text}) as a word: "${line}"`); });
     });
   });
 });
@@ -153,7 +178,7 @@ if (missing.length) {
   SKILLS.filter((s) => missing.includes(s.id)).forEach((s) => { (byUnit[s.unit] = byUnit[s.unit] || []).push(s.id); });
   console.log('Skills with no Learn lines yet: ' + missing.length + ' of ' + SKILLS.length + ' (' + Object.keys(byUnit).map((u) => u + ' ' + byUnit[u].length).join(', ') + ')');
 }
-console.log(`Learn lines: ${SKILLS.length - missing.length} of ${SKILLS.length} skills, ${lines} lines, ${pieces} pieces of math, ${leakChecks} leak checks against ${against} problem readings`);
+console.log(`Learn lines: ${SKILLS.length - missing.length} of ${SKILLS.length} skills, ${lines} lines, ${pieces} pieces of math, ${leakChecks} leak checks against ${against} problem readings, ${numberChecks} number-word checks`);
 const other = fails.filter((f) => !/: no Learn lines yet in English and Spanish/.test(f));
 if (fails.length) console.log('FAIL:\n  ' + (other.length ? other : fails).slice(0, 60).join('\n  ') + (other.length && missing.length ? '\n  (and ' + missing.length + ' skills with no lines yet)' : ''));
 console.log(`Learn: ${pass}/${pass + fail}`);

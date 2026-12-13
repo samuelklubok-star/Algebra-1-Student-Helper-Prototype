@@ -1096,20 +1096,32 @@ this one describes the layout at more length, file by file. If they disagree, th
   lines or an example (`{ id: 'learn', skill, example, lines }`; `kind: 'full'` still needs the example). `src/app.js`:
   `ssIdeaFor(skill, keys)` (the lines in the page's language, none at all when one of them, or all of them together,
   fails `StepCheck.leakCheck` against a problem of the session), `ssDrawLearn` (`ul.ss-idea#ss-idea`, one
-  `li.ss-idea__line` a line, each piece of math in `span.ss-idea__math` through `mathNodes`, never broken across lines;
-  `glMark` on each line; above the example card; the Read aloud slot `session` says `speak-learn`, `speak-idea` with no
-  example or `speak-example` with no lines, and `RA_TEXT.session` reads `.ss-idea` then the example), the heading
-  `ss-learn-title` "First, learn the idea". `test/learn.js` (in `npm test`, about a second): every skill covered in both
+  `li.ss-idea__line` a line holding one `p.ss-idea__text`, so a word's card opens inside the item and the list holds
+  list items only; each piece of math in `span.ss-idea__math` through `mathNodes`, in the math face, an inline block
+  that stays whole when it fits and wraps only when it is longer than the line (the quadratic formula at 320 px with the
+  largest text); the lines at the body's size; `glMark(p, data, seen)` on each line with one `seen` for the list, so
+  each math word is dotted once; above the example card; the Read aloud slot `session` says `speak-learn`, `speak-idea`
+  with no example or `speak-example` with no lines, and `RA_TEXT.session` reads `.ss-idea` then the example), the
+  heading `ss-learn-title` "Learn the idea" (it can come after Review). While a session runs, `glProblems()` holds every
+  problem of the session (`ssPlanKeys`), so a word's card in the Learn step (or on problem 1) holds back an example that
+  gives away a problem coming later. `test/learn.js` (in `npm test`, about a second): every skill covered in both
   languages (the coverage failures come last, one per skill), each rule above, `StepCheck.leakCheck` of each line and
   of a skill's lines together against every bank and pool problem of that skill (`D.base`, `D.pool`) in both languages
-  (and the guard itself noticing a line that tells), the reading level (`scripts/readability.js`), `learnLines()`, the
-  packed data piece, and `docs/learn-review.md` up to date: `node scripts/learn-review.js` writes it (every skill's lines
-  by unit, English with its Spanish under it, for a teacher to skim). The lines are also read by `test/wording.js`
+  (and the guard itself noticing a line that tells), no line saying such a problem's one-number answer (0 to 12, or 100)
+  as a word after "is" / "es" / "=" / "equals" / "vale" (the leak guard reads digits only), the reading level
+  (`scripts/readability.js`), `learnLines()`, the packed data piece, and `docs/learn-review.md` up to date:
+  `node scripts/learn-review.js` writes it (every skill's lines by unit, English with its Spanish under it, then the
+  math words a student can tap in them as `src/glossary.js` marks them, for a teacher to skim and to check that each
+  word's card fits the line; a teacher reads the lines there, nowhere in the app). The lines are also read by `test/wording.js`
   (`learn ` in `NEW_KEYS`), `test/speak.js` and `scripts/readability.js` (the kind `learn lines`; run
   `node scripts/readability.js --md` after an edit). Browser checks: `E2E_ONLY=learn` (the lines above the example by
-  keyboard, a math word opened and closed, Read aloud reading the lines then the example, Spanish at 320 px with each
-  piece of math whole, the lines alone with no example, the example alone with no lines, a line that names a session
-  problem's answer held back, nothing stored or sent). Memory only; nothing is stored or sent.
+  keyboard, each a paragraph in its item, each math word dotted once, a math word opened and closed with its card inside
+  the item, Read aloud reading the lines then the example, Spanish at 320 px with each piece of math whole and in the
+  math face, the lines alone with no example, the example alone with no lines, a line that names a session problem's
+  answer held back, the "x-intercept" card holding back its example next to a later session problem, the quadratic
+  formula at 320 px with the largest text and no sideways scroll, nothing stored or sent). Memory only; nothing is
+  stored or sent. `data/glossary.json` skips "zero power" (as "zero exponent"), so "zero" there is not a function's
+  zero.
 - `src/regents.js`, `data/regents-items.json`, `data/regents-reference.json` – "Regents practice" (six improvements,
   Part 3, item 6): a short mixed set in the format of the Regents Examination in Algebra I, original questions only.
   The rules, as a pure module: `offered(doneCount)` (from `regents.minDone`, 8, done skills), `set({ items, seed,
@@ -1478,7 +1490,7 @@ this one describes the layout at more length, file by file. If they disagree, th
     words without them, and a typed scene that fails the guard is drawn without them. The student's own grid and number
     line keep each square or mark gap at least `grid.minSquare` (24 px) both ways; a wider one slides in `#gd-board`
     (`#gd-wide`), a taller one lengthens the page and `gdCursorInView` keeps the cursor in sight; pictures given with a
-    problem are unchanged. `exampleModels(line, models)` (area model first for parentheses, tape first for ax + b = c)
+    problem are unchanged. `exampleModels(line, models)` (area model first for parentheses, never for a group something is divided by, as in 4x⁶/(2x⁴); tape first for ax + b = c; every whole-number power in a picture's labels raised by `pretty`)
     and `plotExample({ line, problem })` (`visuals.plotExample`, `vz-plot` keys) draw worked examples' own numbers;
     `exampleCard` checks them against `opts.against` (every session problem in the Learn step). Seven later models,
     `V.laterModels`: `twoTables`, `timesChain`, `slopeTriangle` (only (y2 − y1)/(x2 − x1) as written, always leaning the
