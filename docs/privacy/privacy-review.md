@@ -399,6 +399,14 @@ records it as one more help kind (`example`, `next-4`) in the same visit-only pr
 memory); the teacher card and tutor view count that solve as "with help". Nothing new is stored or sent, and the class
 totals have no new field.
 
+## Reading messy work (build step 1, December 2026)
+
+The engine now takes step numbers, labels, short notes and "is the answer" off a line before it checks the math, and
+reads a line that is only words as a note about the step. This happens in the page, on the lines on screen, during the
+check. The cleaned text of a line lives only in that check's result in the page's memory, like the check itself.
+Nothing new is stored in the browser and nothing new is sent. The class totals have no new field, and a note line
+counts as nothing. `test/messy.js` and `docs/messy-work.md` use only the bank's own worked solutions, never student work.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

@@ -537,6 +537,18 @@ this one describes the layout at more length, file by file. If they disagree, th
   script run with Node's own `DecompressionStream` (data before the first module, the two messages, nothing uncaught);
   the comment stripper on hard cases (`//` in strings, URLs, regular expressions, template text) and V8's check
   noticing one changed character in a string, a regular expression and template text of the real files.
+- Messy lines (build step 1): before checking a Solve, Simplify, Factor, Evaluate, system or literal-equation problem
+  (`cleanable(P)`), `check()` reads each line through `StepCheck.lineSpan(raw)` / `cleanLine(raw)`: step numbers,
+  "Step 2:", bullets and a label before a colon in front; check marks, "!", smileys, "<-- answer", a note in
+  parentheses and a tail of words ("x = 4 is the answer", "x = 4 hours", "8x − 2  combine like terms") at the end; two
+  steps joined by an arrow ("2x = 8 → x = 4", read as the last one). A line that is only a note ("subtract 3 from both
+  sides", "/2 /2") is `status: 'empty'` with `note: 'words'` (the page shows "a note about the step"); a changed line
+  carries `tidy` (what was checked) and keeps `raw`. Words that change the meaning stay and the line is not read
+  (`not`, `extraneous`, `isn't`, `prime`, `and`, `or`, `when` ...: `MS_REFUSE`, `MS_KEEP`), so a turned-down answer is
+  never taken as the answer. `locate`, `follows` and `normalizeMap(raw, P)` read the same span; the page passes the
+  problem (`lookRange`) and uses `lineMath(line)` wherever it reads a line's math. `test/messy.js` (in `npm test`)
+  writes the bank's right work in 18 messy ways and fails on any false flag, unread line or lost planted slip;
+  `node test/messy.js --write` rewrites `docs/messy-work.md`, which `npm test` checks is up to date.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
   holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
   `rewrite` hand cases, and `run.js` fuzzes `StepCheck.rewrite`); writes `test/REPORT.md`. A case's

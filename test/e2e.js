@@ -12795,6 +12795,40 @@ async function feel13Checks(browser) {
 // the strip's help line, the teacher card's "With help"), and it does not count toward done. The kind note "No example
 // yet" ('example-none' / 'next-4-none'), "What's next?" levels 1 to 3 and the warm-up stay not help. Keyboard only, the
 // teacher card, Spanish, nothing stored or sent. E2E_ONLY=dec-3 runs these checks alone.
+// Build step 1: messy lines. Right work written the way students write it is read (numbering, a line of words, a note
+// after the math, "is the answer"), a line of words says "a note about the step", and a slip with words around it is
+// still flagged, marked inside its math. E2E_ONLY=messy.
+async function messyChecks(browser) {
+  const STR = require('../src/strings.js'), PDATA = require('../src/problems.js');
+  const open = async (page, id) => { const p = PDATA.problems.find((q) => q.id === id); await page.click('#tab-' + p.topic); await page.click('.problem-btn[data-id="' + id + '"]'); };
+  const fillLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  const rows = (page) => page.$$eval('.line-row, [id^="row-"]', (els) => els.filter((e) => /^row-\d+$/.test(e.id)).map((e) => ({ id: e.id, wrong: e.classList.contains('is-wrong'), note: (e.querySelector('.row-note') || {}).textContent || '', mark: (e.querySelector('.look-mark') || {}).textContent || null })));
+  for (const c of [{ lang: 'en', opts: {} }, { lang: 'es', opts: { query: '?lang=es', viewport: { width: 320, height: 640 } } }]) {
+    const { page, ctx, errors } = await newPage(browser, c.opts);
+    await open(page, 'lin-2');   // Solve 5x − 7 = 3x + 9
+    const words = c.lang === 'en' ? 'add 7 to both sides' : 'suma 7 a los dos lados';
+    await fillLines(page, ['1) 2x − 7 = 9', words, '2x = 16  combine', 'x = 8 is the answer ✓']);
+    await page.focus('#btn-check'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .verdict');
+    let r = await rows(page);
+    const done = !!(await page.$('#feedback-body .verdict .cele'));
+    ok('messy (' + c.lang + '): right work with a number, a line of words, a note and "is the answer" is finished, nothing flagged', done && r.every((x) => !x.wrong), JSON.stringify(r));
+    ok('messy (' + c.lang + '): the line of words says "' + STR[c.lang]['note-words'] + '"', r[1] && r[1].note === STR[c.lang]['note-words'], JSON.stringify(r[1]));
+    const desc = await page.$eval('#line-1', (el) => (el.getAttribute('aria-describedby') || '').split(' ').map((id) => (document.getElementById(id) || {}).textContent || '').join(' '));
+    ok('messy (' + c.lang + '): a screen reader hears it with the line', desc.includes(STR[c.lang]['note-words']), desc);
+
+    await open(page, 'lin-2');
+    await fillLines(page, ['Step 1: 2x − 7 = 9', '2x = 2 (add 7)']);
+    await page.focus('#btn-check'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#row-1.is-wrong');
+    r = await rows(page);
+    ok('messy (' + c.lang + '): a slip with a note after it is still flagged on its line, line 1 is not', r[1].wrong && !r[0].wrong, JSON.stringify(r));
+    ok('messy (' + c.lang + '): its mark is inside the math, not on the note', r[1].mark != null && r[1].mark.trim() !== '' && !/add|\(/.test(r[1].mark), JSON.stringify(r[1]));
+    ok('messy (' + c.lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 async function dec3Checks(browser) {
   const STR = require('../src/strings.js'), PDATA = require('../src/problems.js'), TC = require('../src/tree-config.js');
   const XP = TC.game.xp;
@@ -16116,6 +16150,8 @@ let browser;
   if (process.env.E2E_ONLY === 'feel-4-12') { await feel412Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-13 runs the checks of review 4.13, "Keep the student's place" (docs/review-2026-12-feel.md)
   if (process.env.E2E_ONLY === 'feel-4-13') { await feel413Checks(browser); await finish(); return; }
+  // E2E_ONLY=messy: build step 1, messy lines read and slips around words still flagged
+  if (process.env.E2E_ONLY === 'messy') { await messyChecks(browser); await finish(); return; }
   // E2E_ONLY=dec-6 runs the owner's decision 6 of the feel review alone ("Save my progress" on the session's closing screen)
   if (process.env.E2E_ONLY === 'dec-6') { await dec6Checks(browser); await finish(); return; }
 
@@ -22377,6 +22413,7 @@ let browser;
   // ------------------------------------------------ the December review, proposal 1.3: honest celebration words
   await feel13Checks(browser);
   await dec3Checks(browser);
+  await messyChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);
