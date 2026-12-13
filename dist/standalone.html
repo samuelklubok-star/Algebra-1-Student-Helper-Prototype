@@ -358,6 +358,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .look-box__note { color: var(--ink-2); }
 /* answers tried with no work (build step 2): one kind line over the feedback, with its icon */
 /* school mode (build step 4): one quiet line under the header */
+.link-intro, .link-none { margin: 0 0 var(--space-3); color: var(--ink-2); }
 .school-note { margin: 0 0 var(--space-3); color: var(--ink-2); font-size: var(--step--1); }
 /* "Check my work" (build step 3): the steps already on paper, under the problem box */
 .own-work-box { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); }
@@ -15569,7 +15570,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Your first step, like {f} = …',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -16992,7 +16993,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Tu primer paso, como {f} = …',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
@@ -21833,6 +21834,7 @@ StepCheckBoot.add("steps-config.js", (function () {
     },
     speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } },
     answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
+    links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400 },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,
@@ -23725,6 +23727,104 @@ StepCheckBoot.add("session.js", (function () {
     finishLine: finishLine, levelOf: levelOf, gather: gather, plan: plan, init: init, step: step, view: view, closing: closing, teacherSummary: teacherSummary,
     teacherWords: teacherWords, questCounts: questCounts, exitVerdict: exitVerdict, keys: KEYS, config: CONFIG.session, VERSION: VERSION };
 }));
+
+}));
+</script>
+<script>
+StepCheckBoot.add("links.js", (function () {
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.StepCheckLinks = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var DEFAULTS = { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400 };
+  var KINDS = ['set', 'skill', 'standard'];
+
+  function cfg(c) {
+    var o = {}, k;
+    for (k in DEFAULTS) if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) o[k] = c && typeof c[k] === 'number' ? c[k] : DEFAULTS[k];
+    return o;
+  }
+  function param(search, name) {
+    var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(search || '');
+    if (!m) return null;
+    try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return null; }
+  }
+  function split(v, max) {
+    var out = [];
+    String(v).split(/[,;\s]+/).forEach(function (x) { if (x && out.indexOf(x) < 0) out.push(x); });
+    return out.slice(0, max);
+  }
+
+  function standardKey(s) {
+    s = String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase();
+    s = s.replace(/^AI[-.]?/, '');
+    s = s.replace(/^([A-Z])[-.]/, '$1.');
+    var m = /^([A-Z])\.([A-Z]{1,4})\.(\d{1,2})([A-Z]?)$/.exec(s);
+    if (!m) return '';
+    return 'AI-' + m[1] + '.' + m[2] + '.' + m[3] + m[4].toLowerCase();
+  }
+
+  function parse(search, config) {
+    var c = cfg(config);
+    for (var i = 0; i < KINDS.length; i++) {
+      var v = param(search, KINDS[i]);
+      if (v == null) continue;
+      v = String(v).slice(0, c.maxChars);
+      var max = KINDS[i] === 'set' ? c.maxSet : c.maxSkills;
+      return { kind: KINDS[i], values: split(v, max) };
+    }
+    return null;
+  }
+
+  function ownProblems(problems, id) {
+    var hand = [], pool = [];
+    problems.forEach(function (p) { if (p.skills && p.skills[0] === id) (p.pool ? pool : hand).push(p.id); });
+    return hand.concat(pool);
+  }
+  function interleave(lists, max) {
+    var out = [], i = 0, any = true;
+    while (out.length < max && any) {
+      any = false;
+      for (var k = 0; k < lists.length && out.length < max; k++) {
+        if (i < lists[k].length) { any = true; if (out.indexOf(lists[k][i]) < 0) out.push(lists[k][i]); }
+      }
+      i++;
+    }
+    return out;
+  }
+
+  function resolve(link, data, config) {
+    var c = cfg(config || (data && data.config));
+    var problems = (data && data.problems) || [], skills = (data && data.skills) || [];
+    var out = { kind: link ? link.kind : null, ids: [], skills: [], standards: [], unknown: [] };
+    if (!link) return out;
+    var byId = {};
+    problems.forEach(function (p) { byId[p.id] = p; });
+    var skillIds = {};
+    skills.forEach(function (s) { skillIds[s.id] = s; });
+    if (link.kind === 'set') {
+      link.values.forEach(function (v) { if (byId[v]) { if (out.ids.indexOf(v) < 0) out.ids.push(v); } else out.unknown.push(v); });
+      out.ids = out.ids.slice(0, c.maxSet);
+      out.ids.forEach(function (id) { var s = byId[id].skills && byId[id].skills[0]; if (s && out.skills.indexOf(s) < 0) out.skills.push(s); });
+      return out;
+    }
+    if (link.kind === 'skill') {
+      link.values.forEach(function (v) { if (skillIds[v]) out.skills.push(v); else out.unknown.push(v); });
+    } else if (link.kind === 'standard') {
+      link.values.forEach(function (v) {
+        var key = standardKey(v), found = false;
+        if (key) skills.forEach(function (s) { if ((s.standards || []).indexOf(key) >= 0) { found = true; if (out.skills.indexOf(s.id) < 0) out.skills.push(s.id); } });
+        if (found) out.standards.push(key); else out.unknown.push(v);
+      });
+    }
+    out.ids = interleave(out.skills.map(function (id) { return ownProblems(problems, id); }), c.maxProblems);
+    return out;
+  }
+
+  return { parse: parse, resolve: resolve, standardKey: standardKey, defaults: DEFAULTS };
+});
 
 }));
 </script>
@@ -32801,6 +32901,19 @@ StepCheckBoot.add("app.js", (function () {
   }
   var lang = 'en';
   var TEACHER_LINK = /[?&]teacher=1(&|$)/.test(window.location.search || '');
+  var LINK = null;
+  function linkSet() {
+    if (LINK) return LINK;
+    var LKS = window.StepCheckLinks, cfg = window.StepCheckStepsConfig && window.StepCheckStepsConfig.links;
+    var parsed = LKS ? LKS.parse(window.location.search || '', cfg) : null;
+    LINK = parsed ? LKS.resolve(parsed, { problems: D.problems, skills: window.StepCheckSkillMap || [] }, cfg) : { kind: null, ids: [], skills: [], standards: [], unknown: [] };
+    return LINK;
+  }
+  function linkOn() { return linkSet().ids.length > 0; }
+  function topicList(id) {
+    if (id === 'link') return linkSet().ids.map(function (pid) { return practice(pid); }).filter(Boolean);
+    return D.problems.filter(function (p) { return p.topic === id; });
+  }
   var SCHOOL = (function () {
     var m = document.querySelector('meta[name="stepcheck-school"]');
     return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
@@ -32824,7 +32937,7 @@ StepCheckBoot.add("app.js", (function () {
     var m = D.mistakeById(id), es = lang !== 'en' && T[lang] && T[lang].mistakes && T[lang].mistakes[m.id];
     return es ? es[MISTAKE_FIELDS[field]] : m[field];
   }
-  function topicLabel(tp) { var es = lang !== 'en' && T[lang] && T[lang].topics; return (es && es[tp.id]) || tp.label; }
+  function topicLabel(tp) { if (tp.id === 'link') return t('tab-link'); var es = lang !== 'en' && T[lang] && T[lang].topics; return (es && es[tp.id]) || tp.label; }
   function problemWords(p) {
     var es = lang !== 'en' && T[lang] && T[lang].problems && T[lang].problems[p.id];
     if (!es && lang !== 'en' && p.storyEs) es = [p.titleEs || p.title, p.storyEs];
@@ -33243,7 +33356,7 @@ StepCheckBoot.add("app.js", (function () {
     if (p.story) return 'a story problem';
     return inIsText(p.text) ? inPlainText(S.analyzeProblem(p.text)) : p.text;
   }
-  var TOPIC_MORE = { factoring: 'Simplify & factor', function: 'Functions', graph: 'Graphs', interpret: 'What it means (pick a meaning)',
+  var TOPIC_MORE = { link: 'From your teacher (teacher link)', factoring: 'Simplify & factor', function: 'Functions', graph: 'Graphs', interpret: 'What it means (pick a meaning)',
     literal: 'Formulas (solve for a letter)', statistics: 'Data and statistics' };
   function teacherTopicName(id) {
     for (var i = 0; i < D.topics.length; i++) if (D.topics[i].id === id) return D.topics[i].label;
@@ -33281,11 +33394,12 @@ StepCheckBoot.add("app.js", (function () {
     var modes = [{ id: 'custom', label: t('tab-custom') }].concat(findReady() && !ssHides('find') ? [{ id: 'find', label: t('find-title') }] : [], whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
     if (pfOn()) {
       pfMake();
-      renderTabList($('topic-tabs'), D.topics.slice());
+      renderTabList($('topic-tabs'), linkTopics().concat(D.topics));
       renderTabList($('mode-tabs'), modes);
       pfSync();
-    } else renderTabList($('topic-tabs'), D.topics.concat(modes));
+    } else renderTabList($('topic-tabs'), linkTopics().concat(D.topics, modes));
   }
+  function linkTopics() { return linkOn() ? [{ id: 'link', label: t('tab-link') }] : []; }
   function renderTabList(tabsEl, list) {
     var tabs = clear(tabsEl);
     var stop = list.some(function (tp) { return tp.id === state.topic; }) ? state.topic : (list[0] && list[0].id);
@@ -33335,7 +33449,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!pfOn() || !PF.made) return;
     var fold = $('pick-fold'), modes = $('mode-fold'), sess = pfSessionCard(), key = problemKey(), topic = state.topic, mode = pfIsMode(topic);
     if (PF.topic === null) {
-      fold.open = !sess;
+      fold.open = !sess || topic === 'link';
       modes.open = mode;
     } else {
       if (PF.sess && !sess && !PF.picked) fold.open = true;
@@ -33364,8 +33478,10 @@ StepCheckBoot.add("app.js", (function () {
     if (state.topic === 'find') { renderFind(body); return; }
     if (state.topic === 'custom') { renderOwnBox(body); return; }
     var list = h('div', { class: 'problems', role: 'tabpanel', 'aria-labelledby': 'tab-' + state.topic });
-    var all = D.problems.filter(function (p) { return p.topic === state.topic; }), poolHere = all.filter(function (p) { return p.pool; });
-    var open = !!state.morePractice[state.topic];
+    var isLink = state.topic === 'link';
+    var all = topicList(state.topic), poolHere = isLink ? [] : all.filter(function (p) { return p.pool; });
+    var open = isLink || !!state.morePractice[state.topic];
+    if (isLink) body.appendChild(h('p', { class: 'link-intro', id: 'link-intro', text: all.length === 1 ? t('link-intro-1') : t('link-intro', { n: all.length }) }));
     var shown = all.filter(function (p) { return !p.pool || open || p.id === state.problemId; });
     var seen = {}, sub = {};
     shown.forEach(function (p) { if (p.story) { var k = problemWords(p).title; (seen[k] = seen[k] || []).push(p); } });
@@ -33460,7 +33576,7 @@ StepCheckBoot.add("app.js", (function () {
     if (id === 'which') { whichEnter(); return; }
     if (id === 'find') { findEnter(); return; }
     if (id !== 'custom') {
-      var first = D.problems.filter(function (p) { return p.topic === id; })[0];
+      var first = topicList(id)[0];
       state.problemId = first.id;
     }
     resetWork(['']);
@@ -35329,7 +35445,7 @@ StepCheckBoot.add("app.js", (function () {
     if (state.topic === 'find') return;
     if (state.topic === 'regents') { rgNext(); return; }
     if (state.topic === 'custom') { state.custom = ''; ownReset(); resetWork(['']); renderAll(); var own = $('custom-problem'); if (own) { pfReveal(own); own.focus(); } return; }
-    var list = D.problems.filter(function (p) { return p.topic === state.topic; });
+    var list = topicList(state.topic);
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
     selectProblem(list[(idx + 1) % list.length].id);
     landOnProblem();
@@ -35491,6 +35607,7 @@ StepCheckBoot.add("app.js", (function () {
     var tagged = state.topic === 'custom' ? null : state.topic === 'path' ? { skills: state.pathSet ? state.pathSet.skills : [] } : state.topic === 'which' ? { skills: attemptSkills() } : state.topic === 'find' ? null : practice(state.problemId);
     var skillNames = function (ids) { return ids.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '); };
     if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) row('Skills', skillNames(tagged.skills));
+    if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn()) row('Teacher link', linkCopyRow(tagged.id, tagged.skills[0]));
     if (state.topic === 'custom' && problemText() && window.StepCheckSkills) {
       var typed = typedSkills();
       if (typed.length) row("Skills (from the problem's shape)", skillNames(typed));
@@ -42381,6 +42498,26 @@ StepCheckBoot.add("app.js", (function () {
       renderTeacher();
     });
   }
+  function linkUrl(q) {
+    var m = /[?&]class=([^&#]*)/.exec(window.location.search || '');
+    return window.location.origin + window.location.pathname + '?' + (m ? 'class=' + m[1] + '&' : '') + q;
+  }
+  function linkCopyRow(problemId, skillId) {
+    var said = h('span', { class: 'link-copied', id: 'link-copied', role: 'status' });
+    var copy = function (q) {
+      var done = function (ok) { said.textContent = ok ? ' Copied.' : ' Your browser did not copy it.'; };
+      try { navigator.clipboard.writeText(linkUrl(q)).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+    };
+    return h('span', null,
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-problem', onclick: function () { copy('set=' + encodeURIComponent(problemId)); } }, 'Copy a link to this problem'), ' ',
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-skill', onclick: function () { copy('skill=' + encodeURIComponent(skillId)); } }, 'Copy a link to this skill'),
+      said);
+  }
+  function linkNone() {
+    var panel = $('pick-panel');
+    if (!panel || $('link-none')) return;
+    panel.parentNode.insertBefore(h('p', { class: 'link-none', id: 'link-none', role: 'status', 'data-i18n': 'link-none', text: t('link-none') }), panel);
+  }
   function schoolInit() {
     var el = $('school-note');
     if (!el) return;
@@ -42465,10 +42602,18 @@ StepCheckBoot.add("app.js", (function () {
     applyStaticText();
     renderKeys();
 
-    var first = practice('lin-1');
-    resetWork(first.sample, true, true);
-    renderAll();
-    runCheck({ auto: true });
+    if (linkOn()) {
+      state.topic = 'link';
+      state.problemId = linkSet().ids[0];
+      resetWork(['']);
+      renderAll();
+    } else {
+      var first = practice('lin-1');
+      resetWork(first.sample, true, true);
+      renderAll();
+      runCheck({ auto: true });
+      if (linkSet().kind) linkNone();
+    }
     TOP.startKey = topKey(); topUpdate();
 
     renderAiPill();
