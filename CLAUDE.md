@@ -700,31 +700,50 @@ this one describes the layout at more length, file by file. If they disagree, th
 - "What to reteach tomorrow" (ideas step 4; the teacher page only, nothing new on the student's screen or on the server):
   in the dashboard's 7-day view (`reteach.period`), above the mistakes table, `#rt` (`.t-reteach`, h2 `#rt-title`) shows
   the top `reteach.top` (3) mistake types of the totals the server already sends (`periods['7'].mistakes`: problems per
-  type), each a card `.rt-item` (`data-mistake`): the catalog's `label` (h3), "Came up in n problems.", "Ask:" and the
-  catalog `question` as asked at the board, and `reteach.warmups` (3) warm-ups easiest first (`.rt-warm`). No answer is on
-  the screen. "Print for the board" (`#rt-print`, `rtPrint`) draws `#print-sheet` (`.print-sheet.rt-sheet`,
-  `data-kind="reteach"`, `aria-hidden`, English) at the end of the body with the student page's print styles (`.print-sheet`,
-  `html.is-printing`, `afterprint`) from `src/style.css`, which the teacher page carries: the title, each type numbered with
-  its label, question and warm-ups (no count, class code or name), then `.print-key` (a page of its own: "Answer key", each
-  type's answers; a story's equation "(or an equivalent equation)"); `src/teacher.css` prints it at 15 pt for a document
-  camera, a type never split across pages. Fewer than `reteach.minSlips` (5) slips of the types it names: one line
-  (`#rt-few`), no list and no button. `src/reteach.js` (UMD `window.StepCheckReteach`, plain ES5, the teacher page only):
-  `pick(mistakes, config, { label, has })` → `{ total, need, enough, rows: [{ id, n }] }` (most first, ties by label as
-  the table sorts them; `reteach.skip`, `['other']`, and types with no warm-ups left out of the rows and the total; counts
-  that are not whole numbers above 0 ignored) and `ask(question)` ("{n}" is "the new line", "{p}" "the line before", a
-  capital first). `scripts/reteach-data.js` (`build()`, read by `build.js`) picks each catalog type's first warm-ups of
-  `data/warmups.json` by level and works out their answers with the engine at build time (an item's `answer`, a story's
-  equation, a meaning question's key letter with its English words, else `answerText`; the text shown is the problem, a
-  story's words or a meaning question's English stem and choices, never the engine markup), so the dashboard needs no
-  math.js for it. The numbers are `reteach` in `src/steps-config.js` (the student page carries the line, 0.1 KB). Words:
-  English, in `src/teacher.js` (`rt…`). Tested by `test/reteach.js` (in `npm test`: `pick` hand cases, `ask` on every
-  catalog question with the leak guard against its warm-ups, every warm-up's answer finished by the engine, the built
-  page up to date, ES5), `test/server.js` (the totals answer unchanged, the page's rules on the server's own totals, no
-  route of its own, the served page carrying the box) and `test/e2e.js` (`E2E_ONLY=reteach`: the box above the table, the
-  top 3 with older slips and "Other or unclear" left out, the tie by label, no answer on the screen, print by keyboard, the
-  sheet and its key, print media, two PDF pages on Letter, the 30-day view with no box, Refresh, 320 px dark, forced colors,
-  too few and no slips, nothing stored, only the totals asked for; and section 3b, now `classTotalsChecks`,
-  `E2E_ONLY=classes`, with a too-few line and a phone box).
+  type), each a card `.rt-item` (`data-mistake`): the catalog's `label` (h3) and "Came up in n problems." on one line
+  (`.rt-head`), "Ask:" and the type's question as asked at the board, and a closed native `<details>` "Warm-ups (3)"
+  (`.rt-warm-box`, summary `#rt-n-warm`) with `reteach.warmups` (3) warm-ups easiest first (`.rt-warm`). No answer is on
+  the screen. "Print for the board" (`#rt-print`, `rtPrint`; its note `#rt-print-note` promises no number of pages) draws
+  `#print-sheet` (`.print-sheet.rt-sheet`, `data-kind="reteach"`, `aria-hidden`, English) at the end of the body with the
+  student page's print styles (`.print-sheet`, `html.is-printing`, `afterprint`) from `src/style.css`, which the teacher
+  page carries. The board's part is for students: titled "Warm-ups" (`RT_SHEET`), each type numbered by its `name` (the
+  student page's `mt-<id>` words), its question with no "Ask:" and its warm-ups; no catalog label, count, class code or
+  name. Then `.print-key` (a page of its own, for the teacher): "Answer key", each type numbered by its catalog label,
+  "Ask:" and its question, its answers (a story's "(or an equivalent equation)", "(… inequality)" for an inequality).
+  While it prints, `document.title` is "Warm-ups" and the address has no `#` part (`rtAddress`: `history.replaceState`,
+  no new entry, no hashchange), since browsers print both in their header and footer and the dashboard's carry the class
+  code and the key; both go back on `afterprint`, or on the next press or key where a browser never fires it.
+  `src/teacher.css` prints it at 15 pt for a document camera: a type may run on to the next page (each warm-up whole,
+  headings and questions kept with what follows; a stats week takes up to 3 pages for the board). Fewer than
+  `reteach.minSlips` (5) slips of the types it names, only "Other or unclear", or no type in `reteach.minEach` (2) problems:
+  one line each (`#rt-few`, naming what is not counted), no list and no button. `src/reteach.js` (UMD
+  `window.StepCheckReteach`, plain ES5, the teacher page only): `pick(mistakes, config, { label, has })` → `{ total, need,
+  each, enough, rows: [{ id, n }] }` (most first, ties by label as the table sorts them; a type under `minEach` is not a
+  row but counts toward the total; `reteach.skip`, `['other']`, and types with no warm-ups left out of the rows and the
+  total; counts that are not whole numbers above 0 ignored) and `ask(question, board)` (a catalog question with "{n}" or
+  "{p}", which points at a student's own line, is replaced by `board`; any other is itself; a capital first).
+  `scripts/reteach-data.js` (`build()`, read by `build.js`) gives each type but the skipped `{ name, ask, items }`: `name`
+  from `mt-<id>` of `src/strings.js` (English) or its `NAME` map for the six types the student page has no words for;
+  `ask` with its `ASK` map, a board question for each of the 15 catalog questions that point at a line (the build throws
+  when one is missing or unused); `items`, the type's first warm-ups of `data/warmups.json` by level with their answers
+  worked out by the engine at build time (an item's `answer`, a story's equation, a meaning question's key letter with its
+  English words, else `answerText`; the text shown is the problem, a story's words or a meaning question's English stem
+  and choices, never the engine markup), except the two slope slips (`slope-flipped`, `rate-ignores-x-step`), whose board
+  warm-ups start from two points (`POINTS`; the answer is the engine's for `slopeCheck`, (y2 − y1)/(x2 − x1), since the
+  engine can't read "the slope through two points"; the student page's warm-ups for them are unchanged). So the dashboard
+  needs no math.js for it. The numbers are `reteach` in `src/steps-config.js` (the student page carries the line, 0.1
+  KB). Words: English, in `src/teacher.js` (`rt…`) and the two maps. Tested by `test/reteach.js` (in `npm test`: `pick`
+  hand cases with `minEach`, every question as asked at the board (never "the new line" or "the line before", one or two
+  sentences, kind words, the leak guard against its warm-ups), every board name, every warm-up's answer finished by the
+  engine, the slope questions, the built page up to date, ES5), `test/server.js` (the totals answer unchanged, the page's
+  rules on the server's own totals, no route of its own, the served page carrying the box) and `test/e2e.js`
+  (`E2E_ONLY=reteach`: the box above the table, the top 3 with older slips and "Other or unclear" left out, the tie by
+  label, each card's and the box's exact text (so no answer), the warm-ups closed and opened by keyboard, print by
+  keyboard, the title and address at print time (`PRINT_STUB` keeps them) and back after, a PDF with the browser's header
+  and footer read back by pdftotext where installed, the board's page and the key exactly, print media, two PDF pages on
+  Letter, a stats week's pages, the key's inequality words, the 30-day view with no box, Refresh, 320 px dark, forced
+  colors, the four one-line cases, nothing stored, only the totals asked for; and `classTotalsChecks`, `E2E_ONLY=classes`,
+  with a too-few line and a phone box).
 - School mode (build step 4): one switch set by whoever hosts the page, never by a student's link. The page reads
   `<meta name="stepcheck-school" content="on">` in its head once as it starts (`SCHOOL` in `src/app.js`): `AI.init` makes
   no call and `AI.usable()` is false (no coach, no photo reader, the AI pill away), `teacherInit` takes the teacher switch

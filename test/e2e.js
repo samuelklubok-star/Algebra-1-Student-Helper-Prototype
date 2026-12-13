@@ -12993,7 +12993,8 @@ async function briefChecks(browser) {
 // teacher card, Spanish, nothing stored or sent. E2E_ONLY=dec-3 runs these checks alone.
 // Print pack (build step 6, src/printpack.js): fresh problems on paper. window.print is replaced by a counter, so the
 // sheet stays in the page to be read; print media is emulated to see what would print.
-const PRINT_STUB = 'window.__printed = 0; window.print = function () { window.__printed++; };';
+// It also keeps the page's title and address at each print (the browser prints both in its header and footer).
+const PRINT_STUB = 'window.__printed = 0; window.__printedAs = []; window.print = function () { window.__printed++; window.__printedAs.push({ title: document.title, href: String(location.href) }); };';
 async function printChecks(browser) {
   const STR = require('../src/strings.js');
   const D = require('../src/problems.js');
@@ -13598,7 +13599,7 @@ async function classTotalsChecks(browser) {
   const firstProblem = await text(dp, '#t-problems tbody tr:first-child th');
   ok('dashboard: the problem left unfinished most often comes first', firstProblem.includes('Solve 5x − 7 = 3x + 9') && firstProblem.includes('Equations'), firstProblem);
   ok('dashboard: h1 names the class, and the student link is there to share', (await text(dp, 'h1')) === 'Class ' + code && (await dp.inputValue('#student-link')) === studentUrl);
-  ok('dashboard: "What to reteach tomorrow" says in one line that 2 slips are too few to choose from (ideas step 4)', (await text(dp, '#rt-few')).includes('2 so far') && !(await dp.$('#rt-print')), await text(dp, '#rt'));
+  ok('dashboard: "What to reteach tomorrow" says in one line that 2 slips are too few to choose from (ideas step 4)', (await text(dp, '#rt-few')).startsWith('Only 2 mistakes of a named type came up') && !(await dp.$('#rt-print')), await text(dp, '#rt'));
   await dp.click('#period-30');
   ok('dashboard: the 30-day view', (await dp.getAttribute('#period-30', 'aria-pressed')) === 'true' && (await dp.$$eval('.t-tile__value', (els) => els.map((e) => e.textContent))).join('|') === '2|1|67%');
   await dp.screenshot({ path: path.join(SHOTS, 'teacher-dashboard.png'), fullPage: true });
@@ -13621,13 +13622,14 @@ async function classTotalsChecks(browser) {
   await post({ problem: 'quad-6', outcome: 'finished', mistakes: ['discriminant-sign'] });
   await post({ problem: 'word-2', outcome: 'finished', mistakes: ['rate-start-swap'] });
   await post({ problem: 'custom', outcome: 'unfinished', mistakes: ['arithmetic'] });
+  await post({ problem: 'custom', outcome: 'finished', mistakes: ['arithmetic', 'rate-start-swap'] });
   server.classes.flush();
   const dash = base + '/teacher#c=' + made.code + '&k=' + encodeURIComponent(made.key);
   const P = await serverPage(browser, dash, { viewport: { width: 390, height: 844 }, scale: 2 });
   await P.page.waitForSelector('#t-mistakes');
   ok('dashboard phone: no horizontal scroll', !(await P.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
-  ok('dashboard phone: "What to reteach tomorrow" with 5 slips: the top 3 (the tie by label), above the table', await P.page.evaluate(() =>
-    Array.from(document.querySelectorAll('#rt .rt-item')).map((e) => e.dataset.mistake).join() === 'discriminant-sign,arithmetic,rate-start-swap' &&
+  ok('dashboard phone: "What to reteach tomorrow" with 7 slips: the top 3, each in 2 problems (the tie by label; the slip in one problem left out), above the table', await P.page.evaluate(() =>
+    Array.from(document.querySelectorAll('#rt .rt-item')).map((e) => e.dataset.mistake).join() === 'arithmetic,rate-start-swap,discriminant-sign' &&
     !!(document.getElementById('rt').compareDocumentPosition(document.getElementById('t-mistakes')) & Node.DOCUMENT_POSITION_FOLLOWING) && !!document.getElementById('rt-print')));
   await P.page.screenshot({ path: path.join(SHOTS, 'teacher-phone.png'), fullPage: true });
   errors.push(...P.errors);
@@ -13644,13 +13646,19 @@ async function classTotalsChecks(browser) {
 }
 
 // Ideas step 4: "What to reteach tomorrow" on the teacher dashboard (src/reteach.js, scripts/reteach-data.js): in the
-// 7-day view, above the mistakes table, the top 3 mistake types of the class totals, each with the catalog's label, how
-// many problems it came up in, its question as asked at the board and 3 warm-ups, easiest first; "Print for the board"
-// prints them on one page and the answers on a page of their own. A server whose clock the test moves: slips 10 days
-// old count in the 30-day table and never in the box; "Other or unclear" is left out though it came up most. Too few
-// slips, and none: one line. Nothing but the totals is asked of the server, nothing is stored. E2E_ONLY=reteach.
+// 7-day view, above the mistakes table, the top 3 mistake types of the class totals (each in at least `minEach`
+// problems), each with the catalog's label, how many problems it came up in, its question as asked at the board and,
+// behind a closed "Warm-ups (3)", 3 warm-ups, easiest first. "Print for the board" prints a sheet for the class
+// ("Warm-ups": each type in the student page's own words, its question, its warm-ups) and the answer key on a page of its
+// own. While it prints, the page's title and address hold no class code or key (the browser prints both in its header and
+// footer); a PDF with the browser's header and footer is read back with pdftotext where it is installed. A server whose
+// clock the test moves: slips 10 days old count in the 30-day table and never in the box; "Other or unclear" is left out
+// though it came up most. Too few slips, none of a named type, none that stands out, and none at all: one line each. A
+// stats week (the longest warm-ups): the board part runs on over pages, then the key. Nothing but the totals is asked of
+// the server, nothing is stored. E2E_ONLY=reteach.
 async function reteachChecks(browser) {
   const os = require('os');
+  const { spawnSync } = require('child_process');
   const { createServer } = require('../server/index.js');
   const D = require('../src/problems.js');
   const R = require('../src/reteach.js');
@@ -13667,8 +13675,18 @@ async function reteachChecks(browser) {
   const makeClass = async () => (await fetch(base + '/api/class', { method: 'POST' })).json();
   const post = (code, b) => fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ code }, b)) });
   const dashOf = (m) => base + '/teacher#c=' + m.code + '&k=' + encodeURIComponent(m.key);
-  // the math as the page writes it, squashed: a real minus, a raised power (its text with no "^"), no spaces
-  const sq = (t) => String(t).replace(/[−–]/g, '-').replace(/\^/g, '').replace(/[()]/g, '').replace(/\s+/g, '');
+  const label = (id) => D.mistakeById(id).label;
+  // the math as the page writes it and as the data has it, squashed alike: ≤ ≥ · √ and a real minus, a raised power and
+  // a lowered index as their text, no parentheses or spaces
+  const sq = (t) => String(t).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\*/g, '·').replace(/sqrt\(/g, '√(').replace(/[−–]/g, '-').replace(/[\^_()]/g, '').replace(/\s+/g, '');
+  const warmText = (it) => it.text + (it.choices || []).join('');
+  // exactly what each place shows, built from the data: a card on the screen, a type on the board's page, a type in the key
+  const cardWant = (id, n) => label(id) + 'Came up in ' + n + ' problem' + (n === 1 ? '' : 's') + '.' + 'Ask: ' + RD[id].ask + 'Warm-ups (' + RD[id].items.length + ')' + RD[id].items.map(warmText).join('');
+  const boardWant = (id, i) => (i + 1) + '. ' + RD[id].name + RD[id].ask + RD[id].items.map(warmText).join('');
+  const keyWant = (id, i) => (i + 1) + '. ' + label(id) + 'Ask: ' + RD[id].ask +
+    RD[id].items.map((it) => it.answer + (it.story ? ' (or an equivalent ' + (/[<>≤≥]/.test(it.answer) ? 'inequality' : 'equation') + ')' : '')).join('');
+  const SUB = 'The 3 mistakes that came up most in the last 7 days, not counting “Other or unclear”, each with a question to ask and ' + RC.warmups + ' warm-ups, easiest first.';
+  const NOTE = 'The questions and warm-ups for the class, then the answers starting on a new page.';
   const box = (page) => page.evaluate(() => {
     const rt = document.getElementById('rt');
     if (!rt) return null;
@@ -13677,22 +13695,33 @@ async function reteachChecks(browser) {
       before: !!document.getElementById('t-mistakes') && !!(rt.compareDocumentPosition(document.getElementById('t-mistakes')) & Node.DOCUMENT_POSITION_FOLLOWING),
       items: Array.from(rt.querySelectorAll('.rt-item')).map((li) => ({ id: li.dataset.mistake, label: txt(li.querySelector('h3')), count: txt(li.querySelector('.rt-count')),
         ask: txt(li.querySelector('.rt-ask')), warm: Array.from(li.querySelectorAll('.rt-warm > li')).map((x) => x.textContent),
-        warmName: li.querySelector('.rt-warm').getAttribute('aria-labelledby').split(' ').map((id) => txt(document.getElementById(id))).join(' ') })),
-      print: !!rt.querySelector('#rt-print'), printLabel: txt(rt.querySelector('#rt-print')), text: rt.textContent };
+        open: li.querySelector('details.rt-warm-box').open, summary: txt(li.querySelector('details.rt-warm-box > summary')),
+        warmName: li.querySelector('.rt-warm').getAttribute('aria-labelledby').split(' ').map((id) => txt(document.getElementById(id))).join(' '), all: li.textContent })),
+      print: !!rt.querySelector('#rt-print'), printLabel: txt(rt.querySelector('#rt-print')), note: txt(rt.querySelector('#rt-print-note')), text: rt.textContent };
   });
   const sheetOf = (page) => page.evaluate(() => {
     const s = document.getElementById('print-sheet');
     if (!s) return null;
     const txt = (e) => (e ? e.textContent : '');
     return { kind: s.dataset.kind, lang: s.getAttribute('lang'), hidden: s.getAttribute('aria-hidden'), onScreen: getComputedStyle(s).display, printed: window.__printed,
-      printing: document.documentElement.classList.contains('is-printing'), title: txt(s.querySelector(':scope > h1')),
+      at: window.__printedAs.slice(), printing: document.documentElement.classList.contains('is-printing'), title: txt(s.querySelector(':scope > h1')),
+      board: Array.from(s.children).filter((e) => !e.classList.contains('print-key')).map((e) => e.textContent).join(' '), paragraphs: s.querySelectorAll(':scope > p').length,
       types: Array.from(s.querySelectorAll(':scope > .rt-sheet-type')).map((t) => ({ id: t.dataset.mistake, head: txt(t.querySelector('h2')), ask: txt(t.querySelector('.rt-sheet-ask')),
-        warm: Array.from(t.querySelectorAll('.rt-sheet-warm > li')).map((x) => x.textContent) })),
+        warm: Array.from(t.querySelectorAll('.rt-sheet-warm > li')).map((x) => x.textContent), all: t.textContent })),
       key: s.querySelector('.print-key') ? { title: txt(s.querySelector('.print-key h1')), types: Array.from(s.querySelectorAll('.print-key .rt-key-type')).map((t) => ({ id: t.dataset.mistake,
-        head: txt(t.querySelector('h2')), answers: Array.from(t.querySelectorAll('ol > li')).map((x) => x.textContent) })) } : null,
-      text: Array.from(s.querySelectorAll(':scope > .rt-sheet-type')).map((t) => t.textContent).join(' ') };
+        head: txt(t.querySelector('h2')), ask: txt(t.querySelector('.rt-key-ask')), answers: Array.from(t.querySelectorAll('ol > li')).map((x) => x.textContent), all: t.textContent })) } : null };
   });
-  const pdfPages = async (page) => { const m = '0.4in'; const buf = await page.pdf({ format: 'Letter', margin: { top: m, bottom: m, left: m, right: m } }); return (buf.toString('latin1').match(/\/Type\s*\/Page(?![a-z])/g) || []).length; };
+  const pdfOf = (page, opts) => { const m = '0.4in'; return page.pdf(Object.assign({ format: 'Letter', margin: { top: m, bottom: m, left: m, right: m } }, opts || {})); };
+  const pagesIn = (buf) => (buf.toString('latin1').match(/\/Type\s*\/Page(?![a-z])/g) || []).length;
+  const pdfPages = async (page) => pagesIn(await pdfOf(page));
+  // a PDF as the browser prints it by default (its header: the date and the page's title; its footer: the address and
+  // the page number), read back as text; null where pdftotext is not installed
+  const pdfText = async (page) => {
+    const file = path.join(dir, 'sheet.pdf');
+    await pdfOf(page, { path: file, displayHeaderFooter: true, margin: { top: '0.6in', bottom: '0.6in', left: '0.4in', right: '0.4in' } });
+    const r = spawnSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' });
+    return r.error || r.status !== 0 ? null : r.stdout;
+  };
 
   // A class: ten days ago 6 problems with an exponent slip (30-day totals only); this week "Other or unclear" in 5
   // problems (the most, but not one thing to reteach), then 4, 3, 2 and 2 of four types (the tie goes by label).
@@ -13706,7 +13735,7 @@ async function reteachChecks(browser) {
   const want = ['distribute-negative', 'move-term-sign', 'combine-unlike'];
   const counts = { 'distribute-negative': 4, 'move-term-sign': 3, 'combine-unlike': 2 };
   ok('reteach: the rules pick the same three from these counts (src/reteach.js)', JSON.stringify(R.pick({ 'distribute-negative': 4, 'move-term-sign': 3, 'combine-unlike': 2, 'sign-slip': 2, other: 5 }, RC,
-    { label: (id) => D.mistakeById(id).label }).rows.map((r) => r.id)) === JSON.stringify(want));
+    { label }).rows.map((r) => r.id)) === JSON.stringify(want));
 
   // ---- the dashboard at 1280 px: the box, then print
   {
@@ -13716,56 +13745,102 @@ async function reteachChecks(browser) {
     page.on('request', (rq) => { if (rq.url().startsWith(base)) asked.push(rq.method() + ' ' + rq.url().slice(base.length).replace(A.code, ':code')); });
     await page.waitForSelector('#t-mistakes');
     await page.waitForSelector('#rt');
+    const home = await page.evaluate(() => ({ title: document.title, href: String(location.href) }));
     const b = await box(page);
     ok('reteach: the box is in the 7-day view, above the mistakes table, its heading an h2 like the panels\'', !!b && b.title === 'What to reteach tomorrow' && b.headingTag === 'H2' && b.before, JSON.stringify(b && { t: b.title, before: b.before }));
     ok('reteach: the top 3 mistake types of the last 7 days, most first, the tie by label; not "Other or unclear" though it came up most, not last week\'s exponent slips',
       JSON.stringify(b.items.map((x) => x.id)) === JSON.stringify(want), JSON.stringify(b.items.map((x) => x.id)));
-    ok('reteach: each with the catalog\'s label and how many problems it came up in', b.items.every((x) => x.label === D.mistakeById(x.id).label && x.count === 'Came up in ' + counts[x.id] + ' problems.'), JSON.stringify(b.items.map((x) => [x.label, x.count])));
-    ok('reteach: each with its built-in question as asked at the board (no {n} or {p}, a capital first)', b.items.every((x) => x.ask === 'Ask: ' + R.ask(D.mistakeById(x.id).question) && !/[{}]/.test(x.ask) && /^Ask: [A-Z]/.test(x.ask)),
-      JSON.stringify(b.items.map((x) => x.ask)));
-    ok('reteach: each with ' + RC.warmups + ' warm-ups of data/warmups.json, easiest first, the list named by its type', b.items.every((x) => x.warm.length === RC.warmups && x.warm.every((w, i) => sq(w) === sq(RD[x.id][i].text)) &&
-      RD[x.id].every((it, i, a) => !i || a[i - 1].level <= it.level) && x.warmName === 'Warm-ups ' + x.label), JSON.stringify(b.items.map((x) => x.warm)));
-    ok('reteach: the sub line says what the box is', b.sub === 'The 3 mistakes that came up most in the last 7 days, each with a question to ask and ' + RC.warmups + ' warm-ups, easiest first.', b.sub);
-    const shown = [];
-    b.items.forEach((x) => RD[x.id].forEach((it) => { if (/=/.test(it.answer) && it.answer.length >= 5 && it.text.indexOf(it.answer) < 0 && sq(b.text).indexOf(sq(it.answer)) >= 0) shown.push(it.answer); }));
-    ok('reteach: no answer on the screen (they are on the printed key only)', shown.length === 0, shown.join(' | '));
-    ok('reteach: one button, "Print for the board", described by its note', b.print && b.printLabel === 'Print for the board' && (await page.getAttribute('#rt-print', 'aria-describedby')) === 'rt-print-note');
+    ok('reteach: each with the catalog\'s label and how many problems it came up in', b.items.every((x) => x.label === label(x.id) && x.count === 'Came up in ' + counts[x.id] + ' problems.'), JSON.stringify(b.items.map((x) => [x.label, x.count])));
+    ok('reteach: each with its question as asked at the board (a question that points at a student\'s line has its board question: never "the new line" or "the line before")',
+      b.items.every((x) => x.ask === 'Ask: ' + RD[x.id].ask && RD[x.id].ask === R.ask(D.mistakeById(x.id).question, require('../scripts/reteach-data.js').ASK[x.id]) && !/[{}]|new line|line before/.test(x.ask) && /^Ask: [A-Z]/.test(x.ask)) &&
+        b.items.find((x) => x.id === 'combine-unlike').ask === 'Ask: Which terms are like terms? Are the terms you put together the same kind?', JSON.stringify(b.items.map((x) => x.ask)));
+    ok('reteach: each with ' + RC.warmups + ' warm-ups of data/warmups.json, easiest first, behind a closed "Warm-ups (' + RC.warmups + ')" that names the list with its type',
+      b.items.every((x) => !x.open && x.summary === 'Warm-ups (' + RC.warmups + ')' && x.warm.length === RC.warmups && x.warm.every((w, i) => sq(w) === sq(warmText(RD[x.id].items[i]))) &&
+        RD[x.id].items.every((it, i, a) => !i || a[i - 1].level <= it.level) && x.warmName === 'Warm-ups (' + RC.warmups + ') ' + x.label), JSON.stringify(b.items.map((x) => [x.open, x.summary, x.warmName])));
+    ok('reteach: the sub line says what the box is and that "Other or unclear" is not counted', b.sub === SUB, b.sub);
+    // no answer on the screen: each card holds exactly its label, its count, its question and its warm-ups, and the box
+    // nothing but those, its title, the sub line, the button and its note (review: a scan for answers skipped short ones)
+    const odd = b.items.filter((x) => sq(x.all) !== sq(cardWant(x.id, counts[x.id])));
+    ok('reteach: no answer on the screen: each card is its label, count, question and warm-ups, nothing else', odd.length === 0, JSON.stringify(odd.map((x) => [x.all, cardWant(x.id, counts[x.id])])));
+    ok('reteach: the box is its title, the sub line, the cards, the button and its note, nothing else',
+      sq(b.text) === sq('What to reteach tomorrow' + SUB + want.map((id) => cardWant(id, counts[id])).join('') + 'Print for the board' + NOTE), b.text);
+    ok('reteach: one button, "Print for the board", described by its note, which promises no number of pages', b.print && b.printLabel === 'Print for the board' && b.note === NOTE &&
+      (await page.getAttribute('#rt-print', 'aria-describedby')) === 'rt-print-note');
+    // the warm-ups open by keyboard (a native <details>)
+    await page.focus('#rt-1-warm');
+    await page.keyboard.press('Enter');
+    ok('reteach: "Warm-ups (3)" opens by keyboard and shows the list', await page.evaluate(() => document.querySelector('#rt .rt-item details').open && document.querySelector('#rt .rt-item .rt-warm').getBoundingClientRect().height > 0));
+    await page.keyboard.press('Enter');
     await page.screenshot({ path: path.join(SHOTS, 'teacher-reteach.png'), fullPage: true });
 
     // print by keyboard: Tab from the period buttons reaches the button, Enter prints
     await page.focus('#period-7');
     let reached = false;
-    for (let i = 0; i < 12 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => document.activeElement && document.activeElement.id === 'rt-print'); }
+    for (let i = 0; i < 20 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => document.activeElement && document.activeElement.id === 'rt-print'); }
     ok('reteach: the print button is reached by Tab', reached);
     await page.keyboard.press('Enter');
     let v = await sheetOf(page);
     ok('reteach: Enter prints one sheet, not drawn on the screen and skipped by a screen reader', !!v && v.printed === 1 && v.printing && v.kind === 'reteach' && v.onScreen === 'none' && v.hidden === 'true' && v.lang === 'en', JSON.stringify(v && { p: v.printed, s: v.onScreen }));
-    ok('reteach, sheet: the title, then each type numbered with its label, its question and its warm-ups in the order of the box', v.title === 'What to reteach tomorrow' && v.types.length === 3 &&
-      v.types.every((t, i) => t.id === want[i] && t.head === (i + 1) + '. ' + D.mistakeById(t.id).label && t.ask === 'Ask: ' + R.ask(D.mistakeById(t.id).question) &&
-        t.warm.length === RC.warmups && t.warm.every((w, j) => sq(w) === sq(RD[t.id][j].text))), JSON.stringify(v.types.map((t) => t.head)));
-    ok('reteach, key: "Answer key", then each type\'s answers in the same order', !!v.key && v.key.title === 'Answer key' && v.key.types.length === 3 &&
-      v.key.types.every((t, i) => t.id === want[i] && t.head === v.types[i].head && t.answers.length === RC.warmups && t.answers.every((a, j) => sq(a).indexOf(sq(RD[t.id][j].answer)) === 0)), JSON.stringify(v.key && v.key.types.map((t) => t.answers)));
-    const onSheet = [];
-    v.types.forEach((t) => RD[t.id].forEach((it) => { if (/=/.test(it.answer) && it.answer.length >= 5 && it.text.indexOf(it.answer) < 0 && sq(v.text).indexOf(sq(it.answer)) >= 0) onSheet.push(it.answer); }));
-    ok('reteach, sheet: no answer on the page for the board', onSheet.length === 0, onSheet.join(' | '));
+    // review: the browser prints the title in its header and the address in its footer, and the sheet goes on a document
+    // camera; the dashboard's own title has the class code, its address the code and the key that can delete the class
+    ok('reteach: while it prints, the title is the sheet\'s and the address has no class code or key', v.at.length === 1 && v.at[0].title === 'Warm-ups' &&
+      v.at[0].href === base + '/teacher' && [A.code, A.key, encodeURIComponent(A.key), '#'].every((s) => v.at[0].title.indexOf(s) < 0 && v.at[0].href.indexOf(s) < 0) &&
+      home.title.indexOf(A.code) >= 0 && home.href.indexOf('#c=' + A.code) >= 0, JSON.stringify({ at: v.at, home }));
+    ok('reteach, sheet: the board\'s page is titled "Warm-ups", then each type numbered in the student page\'s own words, its question (no "Ask:") and its warm-ups in the order of the box',
+      v.title === 'Warm-ups' && v.paragraphs === 0 && v.types.length === 3 && v.types.every((t, i) => t.id === want[i] && t.head === (i + 1) + '. ' + RD[t.id].name && t.ask === RD[t.id].ask &&
+        t.warm.length === RC.warmups && t.warm.every((w, j) => sq(w) === sq(warmText(RD[t.id].items[j])))), JSON.stringify(v.types.map((t) => [t.head, t.ask])));
+    ok('reteach, sheet: the board\'s page names "A minus sign in front of parentheses", not the catalog\'s "Sign error with a negative and parentheses"',
+      v.types[0].head === '1. A minus sign in front of parentheses' && v.board.indexOf(label('distribute-negative')) < 0, v.types[0].head);
+    // the board's page holds exactly its title and its types, so no answer, label, count, class code or teacher word
+    const oddB = v.types.filter((t, i) => sq(t.all) !== sq(boardWant(t.id, i)));
+    ok('reteach, sheet: no answer on the board\'s page: each type is its name, question and warm-ups, nothing else', oddB.length === 0 && sq(v.board) === sq('Warm-ups' + want.map(boardWant).join('')),
+      JSON.stringify(oddB.map((t) => t.all)));
+    ok('reteach, sheet: no catalog label, count, "Ask:", class code or "reteach" on the board\'s page',
+      want.every((id) => v.board.indexOf(label(id)) < 0) && !/Ask:|Came up|reteach|error|mistake/i.test(v.board) && v.board.indexOf(A.code) < 0, v.board);
+    ok('reteach, key: "Answer key", then each type numbered with its catalog label, "Ask:" and its question, and its answers in the same order', !!v.key && v.key.title === 'Answer key' && v.key.types.length === 3 &&
+      v.key.types.every((t, i) => t.id === want[i] && t.head === (i + 1) + '. ' + label(t.id) && t.ask === 'Ask: ' + RD[t.id].ask && t.answers.length === RC.warmups &&
+        t.answers.every((a, j) => sq(a).indexOf(sq(RD[t.id].items[j].answer)) === 0) && sq(t.all) === sq(keyWant(t.id, i))), JSON.stringify(v.key && v.key.types.map((t) => t.all)));
     await page.emulateMedia({ media: 'print' });
     const pm = await page.evaluate(() => ({ sheet: getComputedStyle(document.getElementById('print-sheet')).display, key: getComputedStyle(document.querySelector('#print-sheet .print-key')).breakBefore,
       others: Array.from(document.body.children).filter((e) => e.id !== 'print-sheet' && getComputedStyle(e).display !== 'none').map((e) => e.tagName + '#' + e.id),
-      size: parseFloat(getComputedStyle(document.getElementById('print-sheet')).fontSize), ink: getComputedStyle(document.getElementById('print-sheet')).color }));
+      size: parseFloat(getComputedStyle(document.getElementById('print-sheet')).fontSize), ink: getComputedStyle(document.getElementById('print-sheet')).color,
+      type: getComputedStyle(document.querySelector('#print-sheet .rt-sheet-type')).breakInside, head: getComputedStyle(document.querySelector('#print-sheet .rt-sheet-type h2')).breakAfter,
+      item: getComputedStyle(document.querySelector('#print-sheet .rt-sheet-warm > li')).breakInside }));
     ok('reteach, print media: only the sheet prints, in big type for the board, the key on a page of its own', pm.sheet === 'block' && pm.others.length === 0 && pm.key === 'page' && pm.size >= 19, JSON.stringify(pm));
+    ok('reteach, print media: a type may run on to the next page, each warm-up whole and no heading left alone at a page\'s foot (review: whole types left pages half empty)',
+      pm.type !== 'avoid' && pm.item === 'avoid' && pm.head === 'avoid', JSON.stringify(pm));
     await page.emulateMedia({ media: null });   // (not 'screen': page.pdf() would then print the screen's styles)
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-    ok('reteach: after printing the page is itself again', !(await page.evaluate(() => document.documentElement.classList.contains('is-printing'))));
+    const back = await page.evaluate(() => ({ printing: document.documentElement.classList.contains('is-printing'), title: document.title, href: String(location.href), len: history.length }));
+    ok('reteach: after printing the page is itself again: its title and its address with the class code and key, as before', !back.printing && back.title === home.title && back.href === home.href, JSON.stringify(back));
     await page.click('#rt-print');
     v = await sheetOf(page);
-    ok('reteach: a second print makes the sheet again, one in the page at a time', v.printed === 2 && v.printing && await page.evaluate(() => document.querySelectorAll('.print-sheet').length === 1));
-    const pages = await pdfPages(page);
-    ok('reteach, print: two pages on Letter, the board\'s and the key\'s', pages === 2, pages);
+    ok('reteach: a second print makes the sheet again, one in the page at a time, the title and address the sheet\'s again', v.printed === 2 && v.printing && v.at[1].title === 'Warm-ups' &&
+      v.at[1].href === base + '/teacher' && await page.evaluate(() => document.querySelectorAll('.print-sheet').length === 1), JSON.stringify(v.at));
+    // the first PDF of this print, as the browser prints it (page.pdf() then says printing is over, as the browser does)
+    const pdf = await pdfText(page);
+    if (pdf === null) console.log('reteach: pdftotext is not installed, so the printed header and footer are checked through the title and the address only');
+    else ok('reteach, print with the browser\'s header and footer: the sheet\'s title and the bare address, no class code or key on any page', pdf.indexOf('Warm-ups') >= 0 && pdf.indexOf(base + '/teacher ') >= 0 &&
+      [A.code, A.key, encodeURIComponent(A.key), '#c='].every((s) => pdf.indexOf(s) < 0), pdf.split('\n').filter((l) => /127\.0\.0\.1|Warm-ups/.test(l)).join(' | '));
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    ok('reteach: after the second print, the title and the address are back again', await page.evaluate((h) => document.title === h.title && String(location.href) === h.href, home));
+    await page.click('#rt-print');
+    const pages = await pdfPages(page);
+    ok('reteach, print: two pages on Letter for these three types, the board\'s and the key\'s', pages === 2, pages);
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    // a browser that never says printing is over: the next key on the page puts the title and address back
+    await page.click('#rt-print');
+    await page.waitForTimeout(50);
+    const mid = await page.evaluate(() => ({ title: document.title, href: String(location.href) }));
+    await page.keyboard.press('Shift');
+    const late = await page.evaluate(() => ({ title: document.title, href: String(location.href), printing: document.documentElement.classList.contains('is-printing') }));
+    ok('reteach: with no word that printing is over, the next key puts the title and the address back', mid.title === 'Warm-ups' && mid.href === base + '/teacher' && late.title === home.title && late.href === home.href && !late.printing,
+      JSON.stringify({ mid, late }));
+    ok('reteach: printing changed no history (Back still leaves the dashboard as before)', (await page.evaluate(() => history.length)) === back.len);
 
     // the 30-day view: no box (it is about the last 7 days); the table has last week's exponent slips too
     await page.click('#period-30');
-    ok('reteach: the 30-day view has no box, and its table counts the older slips', !(await page.$('#rt')) && (await text(page, '#t-mistakes')).includes(D.mistakeById('exponent-rules').label));
+    ok('reteach: the 30-day view has no box, and its table counts the older slips', !(await page.$('#rt')) && (await text(page, '#t-mistakes')).includes(label('exponent-rules')));
     await page.click('#period-7');
     await page.waitForSelector('#rt');
     await page.click('#btn-refresh');
@@ -13782,7 +13857,8 @@ async function reteachChecks(browser) {
   {
     const T = await serverPage(browser, dashOf(A), { viewport: { width: 320, height: 800 }, dark: true });
     await T.page.waitForSelector('#rt');
-    ok('reteach, 320 px dark: no page scroll sideways, the cards one under another', await T.page.evaluate(() => {
+    await T.page.$$eval('#rt details', (ds) => ds.forEach((d) => { d.open = true; }));
+    ok('reteach, 320 px dark: no page scroll sideways with every warm-up open, the cards one under another', await T.page.evaluate(() => {
       const li = Array.from(document.querySelectorAll('.rt-item')).map((e) => e.getBoundingClientRect());
       return document.documentElement.scrollWidth <= window.innerWidth && li.length === 3 && li[1].top >= li[0].bottom && li.every((r) => r.right <= window.innerWidth);
     }));
@@ -13793,22 +13869,66 @@ async function reteachChecks(browser) {
     await T.ctx.close();
   }
 
-  // ---- too few slips: one line; no slips at all: one line
+  // ---- a stats week (the longest warm-ups: meaning questions with choices) and a story week (the key's inequalities)
+  {
+    const S = await makeClass();
+    for (const ms of [['center-only', 'mixed-measures'], ['center-only', 'correlation-as-cause'], ['mixed-measures', 'correlation-as-cause'], ['center-only']]) await post(S.code, { problem: 'custom', outcome: 'unfinished', mistakes: ms });
+    const Y = await makeClass();
+    for (const ms of [['inequality-words', 'word-setup'], ['inequality-words', 'word-setup'], ['inequality-words']]) await post(Y.code, { problem: 'custom', outcome: 'unfinished', mistakes: ms });
+    server.classes.flush();
+    const T = await serverPage(browser, dashOf(S), { init: PRINT_STUB });
+    await T.page.waitForSelector('#rt-print');
+    const sb = await box(T.page);
+    ok('reteach, stats week: the box stays short with the warm-ups closed (review: 2,791 px with every choice shown)', sb.items.length === 3 && sb.items.every((x) => !x.open) &&
+      (await T.page.evaluate(() => document.getElementById('rt').getBoundingClientRect().height)) < 900, sb.items.map((x) => x.id).join());
+    await T.page.click('#rt-print');
+    const all = await pdfPages(T.page);
+    await T.page.evaluate(() => { document.querySelector('#print-sheet .print-key').remove(); document.documentElement.classList.add('is-printing'); });
+    const boardPages = await pdfPages(T.page);
+    ok('reteach, stats week: the board\'s part runs on over at most 3 pages (it was 3 with half-empty pages), then the key on its own', boardPages <= 3 && all === boardPages + 1, JSON.stringify({ all, boardPages }));
+    await T.page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await T.page.goto(dashOf(Y));
+    await T.page.waitForFunction((code) => document.getElementById('t-title').textContent === 'Class ' + code && !!document.getElementById('rt-print'), Y.code);
+    await T.page.click('#rt-print');
+    const yk = (await sheetOf(T.page)).key.types;
+    const ineq = yk.find((t) => t.id === 'inequality-words'), eq = yk.find((t) => t.id === 'word-setup');
+    ok('reteach, key: a story\'s inequality says "(or an equivalent inequality)", a story\'s equation "(or an equivalent equation)"', !!ineq && !!eq &&
+      ineq.answers.every((a) => /\(or an equivalent inequality\)$/.test(a)) && eq.answers.every((a) => /\(or an equivalent equation\)$/.test(a)), JSON.stringify([ineq && ineq.answers, eq && eq.answers]));
+    await T.page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    errors.push(...T.errors);
+    await T.ctx.close();
+  }
+
+  // ---- the lines in place of the list: too few slips of a named type; only "Other or unclear"; enough slips but none
+  // that stands out (each type in one problem); no slips at all
   {
     const B = await makeClass();
     await post(B.code, { problem: 'lin-1', outcome: 'unfinished', mistakes: ['distribute-partial', 'other'] });
     await post(B.code, { problem: 'lin-2', outcome: 'unfinished', mistakes: ['move-term-sign'] });
+    for (let i = 0; i < 6; i++) await post(B.code, { problem: 'lin-3', outcome: 'unfinished', mistakes: ['other'] });
+    const O = await makeClass();
+    for (let i = 0; i < 3; i++) await post(O.code, { problem: 'lin-1', outcome: 'unfinished', mistakes: ['other'] });
+    const E = await makeClass();
+    for (const id of ['arithmetic', 'sign-slip', 'combine-unlike', 'factoring', 'move-term-sign']) await post(E.code, { problem: 'lin-1', outcome: 'unfinished', mistakes: [id, 'other'] });
     const C = await makeClass();
     await post(C.code, { problem: 'lin-1', outcome: 'finished' });
     server.classes.flush();
     const T = await serverPage(browser, dashOf(B));
     await T.page.waitForSelector('#rt');
     let b = await box(T.page);
-    ok('reteach, too few: one line saying so (the slips it can name: 2 of the ' + RC.minSlips + ' it takes), no list and no print button',
-      b.few === 'Too few mistakes came up in the last 7 days to choose what to reteach: 2 so far, and it takes ' + RC.minSlips + '.' && b.items.length === 0 && !b.print, JSON.stringify(b));
-    await T.page.goto(dashOf(C));
-    await T.page.waitForFunction((code) => document.getElementById('t-title').textContent === 'Class ' + code && !!document.getElementById('rt'), C.code);
-    b = await box(T.page);
+    ok('reteach, too few: one line naming what is counted (2 of a named type, "Other or unclear" not counted, though the table lists 9), no list and no print button',
+      b.few === 'Only 2 mistakes of a named type came up in the last 7 days (“Other or unclear” is not counted). It takes at least ' + RC.minSlips + ' to choose what to reteach.' && b.items.length === 0 && !b.print, JSON.stringify(b));
+    const show = async (m) => {
+      await T.page.goto(dashOf(m));
+      await T.page.waitForFunction((code) => document.getElementById('t-title').textContent === 'Class ' + code && !!document.getElementById('rt'), m.code);
+      return box(T.page);
+    };
+    b = await show(O);
+    ok('reteach, only "Other or unclear": one line saying so', b.few === 'No mistakes of a named type came up in the last 7 days (“Other or unclear” is not counted), so there is nothing to reteach yet.' && !b.print, b.few);
+    b = await show(E);
+    ok('reteach, five one-off slips: enough of them, but none came up in ' + RC.minEach + ' problems, so no cards of one-off slips (review: three full cards chosen by the alphabet)',
+      b.few === 'No mistake type came up in ' + RC.minEach + ' or more problems in the last 7 days (“Other or unclear” is not counted), so none stands out to reteach yet.' && b.items.length === 0 && !b.print, b.few);
+    b = await show(C);
     ok('reteach, no slips: one line', b.few === 'No mistakes came up in the last 7 days, so there is nothing to reteach yet.' && !b.print, b.few);
     errors.push(...T.errors);
     await T.ctx.close();

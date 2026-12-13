@@ -309,8 +309,9 @@
     // "What to reteach tomorrow" on the teacher dashboard (ideas step 4, src/reteach.js; the teacher page only reads it):
     // the `top` mistake types of the class totals' last `period` days, each with `warmups` warm-up questions of
     // data/warmups.json (easiest first, picked by scripts/reteach-data.js), once at least `minSlips` slips of a type it
-    // can name came up (fewer: one line saying so). The types in `skip` are not one thing to reteach ("Other or unclear").
-    reteach: { period: '7', top: 3, minSlips: 5, warmups: 3, skip: ['other'] },
+    // can name came up (fewer: one line saying so); a type that came up in fewer than `minEach` problems is not shown. The
+    // types in `skip` are not one thing to reteach ("Other or unclear").
+    reteach: { period: '7', top: 3, minSlips: 5, minEach: 2, warmups: 3, skip: ['other'] },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,

@@ -487,8 +487,12 @@ teacher's browser and puts beside each the built-in catalog's name and guiding q
 the app's own list, with their answers worked out when the page was built. The server is unchanged: no new field in the
 totals, no new route, nothing new kept in the data file. "Print for the board" builds the sheet in the page's memory and
 hands it to the browser's print dialog; the sheet holds the mistake names, the questions, the warm-ups and their answers,
-and no class code, name, date or count. Nothing is stored in the browser or sent, and no AI is called. As with the table,
-a small class's counts can be one student's: the box adds nothing to what the totals already say about them.
+and no class code, name, date or count. Most browsers add a header and footer to a printout by default: the date, the
+page's title and its address, and the dashboard's own title has the class code and its address the code and the key
+that can delete the class. So while the sheet prints, the title is "Warm-ups" and the address has no # part (changed in
+place, nothing loaded or sent); both go back when printing ends (the review of ideas step 4). Nothing is stored in the
+browser or sent, and no AI is called. As with the table, a small class's counts can be one student's: the box adds
+nothing to what the totals already say about them.
 
 ## Adult brief (build step 7, December 2026)
 

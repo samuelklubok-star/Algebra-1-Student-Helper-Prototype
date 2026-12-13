@@ -6,7 +6,8 @@
  * Nothing is stored in the browser. Needs StepCheckData (src/problems.js) for problem and mistake names.
  * "What to reteach tomorrow" (ideas step 4): in the 7-day view, the top mistake types of those totals with the catalog's
  * question and warm-up questions for each (src/reteach.js, window.StepCheckReteachData), and a sheet to print for the
- * board with the answers on a page of their own. It reads only the counts the dashboard already shows.
+ * board ("Warm-ups", in the student page's words) with the answers on a page of their own; while it prints, the page's
+ * title and address hold no class code or key. It reads only the counts the dashboard already shows.
  * "Make a link for my class" (ideas step 2): a link to the student page that opens one skill's problems, a standard's,
  * problems by id, or the teacher's own worksheet (one problem per line, read by the engine here, in the browser, so the
  * lines it can't read are named before the link is shared), with the class code if there is one. The rules of a link
@@ -181,19 +182,28 @@
 
   // ---------------------------------------------------------------- "What to reteach tomorrow" (ideas step 4)
   // In the 7-day view (the `period` of the config), above the mistakes table: the top mistake types of the totals the
-  // server already sends (src/reteach.js pick: the catalog types only, "Other or unclear" left out, ties by label as in
-  // the table), each with the catalog's label, how many problems it came up in, its built-in question as the teacher asks
-  // it at the board (ask) and its warm-up questions, easiest first (window.StepCheckReteachData: data/warmups.json with
-  // the answers the engine gave at build time, scripts/reteach-data.js). Fewer slips than `minSlips`: one line saying so.
-  // "Print for the board" prints them on a sheet with the answers on a page of their own (the student page's print
-  // styles: .print-sheet, html.is-printing, .print-key). Only counts the dashboard already shows; nothing is sent or kept.
+  // server already sends (src/reteach.js pick: the catalog types only, "Other or unclear" left out, a type only once it
+  // came up in `minEach` problems, ties by label as in the table), each with the catalog's label, how many problems it
+  // came up in, its question as the teacher asks it at the board and, behind a closed "Warm-ups (3)", its warm-up
+  // questions, easiest first (window.StepCheckReteachData, scripts/reteach-data.js: data/warmups.json with the answers the
+  // engine gave at build time). Too few slips, or none that stands out: one line saying so.
+  // "Print for the board" prints a sheet for the class, titled "Warm-ups" (each type by the student page's own words for
+  // the slip, its question and its warm-ups: no catalog label, count, class code or name), then the key on a page of its
+  // own for the teacher (the labels, the questions, the answers), with the student page's print styles (.print-sheet,
+  // html.is-printing, .print-key). The browser prints the page's title and address in its header and footer, so while it
+  // prints the title is the sheet's and the address has no # part (the class code and the key). Only counts the dashboard
+  // already shows; nothing is sent or kept.
   var RT = window.StepCheckReteach, RTD = window.StepCheckReteachData || {};
   var RCFG = (window.StepCheckStepsConfig && window.StepCheckStepsConfig.reteach) || null;
+  var RT_SHEET = 'Warm-ups';
   function rtOn() { return !!(RT && RCFG) && state.period === String(RCFG.period); }
-  function rtHas(id) { return Object.prototype.hasOwnProperty.call(RTD, id) && RTD[id].length > 0; }
+  function rtHas(id) { return Object.prototype.hasOwnProperty.call(RTD, id) && !!RTD[id].items && RTD[id].items.length > 0; }
   function rtLabel(id) { return D.mistakeById(id).label; }
+  // the types the box leaves out, as the table names them: "“Other or unclear”"
+  function rtSkipped() { return (RCFG.skip || []).map(function (id) { return '“' + rtLabel(id) + '”'; }).join(' or '); }
   // math as the student page shows it (src/app.js mathNodes, the parts a warm-up needs): ≤ ≥ · √, a real minus sign, a
-  // power raised; in words (prose) only a minus sign before a number or a letter, so "x-axis" keeps its hyphen
+  // power raised and an index lowered ("a_n"); in words (prose) only a minus sign before a number or a letter, so
+  // "x-axis" keeps its hyphen
   function mathText(text, prose) {
     var s = String(text == null ? '' : text).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\*/g, '·').replace(/sqrt\(/g, '√(');
     s = prose ? s.replace(/(^|[\s(=<>+≤≥·])-(?=[\s0-9a-z(.])/g, '$1−') : s.replace(/-/g, function (m, i) {
@@ -202,7 +212,7 @@
     var out = [], buf = '';
     for (var i = 0; i < s.length; i++) {
       var ch = s.charAt(i), exp = '';
-      if (ch === '^') {
+      if (ch === '^' || (ch === '_' && /[A-Za-z]/.test(s.charAt(i - 1)))) {
         if (s.charAt(i + 1) === '(') {
           var depth = 0, j = i + 1;
           for (; j < s.length; j++) {
@@ -215,7 +225,7 @@
           var mm = /^[−-]?[0-9a-z.]+/.exec(s.slice(i + 1));
           if (mm) { exp = mm[0]; i += mm[0].length; }
         }
-        if (exp) { if (buf) out.push(buf); buf = ''; out.push(h('sup', { text: exp })); continue; }
+        if (exp) { if (buf) out.push(buf); buf = ''; out.push(h(ch === '^' ? 'sup' : 'sub', { text: exp })); continue; }
       }
       buf += ch;
     }
@@ -227,65 +237,96 @@
     return h('li', null, mathText(it.text, it.prose),
       it.choices ? h('ul', { class: 'rt-choices' }, it.choices.map(function (c) { return h('li', null, mathText(c, true)); })) : null);
   }
+  // the line in place of the list: no slips; too few of the types it names; or no one type came up `each` times
+  function rtFewText(r, sums) {
+    var when = periodName(state.period), skipped = rtSkipped(), not = skipped ? ' (' + skipped + ' is not counted)' : '';
+    var any = Object.keys(sums.mistakes || {}).some(function (id) { return sums.mistakes[id] > 0; });
+    if (!r.total) return any ? 'No mistakes of a named type came up in ' + when + not + ', so there is nothing to reteach yet.' :
+      'No mistakes came up in ' + when + ', so there is nothing to reteach yet.';
+    if (r.total < r.need) return 'Only ' + plural(r.total, 'mistake', 'mistakes') + ' of a named type came up in ' + when + not + '. It takes at least ' + r.need + ' to choose what to reteach.';
+    return 'No mistake type came up in ' + r.each + ' or more problems in ' + when + not + ', so none stands out to reteach yet.';
+  }
   function rtBox(sums) {
     var sec = panel('rt-title', 'What to reteach tomorrow');
     sec.id = 'rt';
     sec.classList.add('t-reteach');
     var r = RT.pick(sums.mistakes, RCFG, { label: rtLabel, has: rtHas });
     if (!r.enough) {
-      sec.appendChild(h('p', { class: 't-empty', id: 'rt-few', text: r.total ?
-        'Too few mistakes came up in ' + periodName(state.period) + ' to choose what to reteach: ' + r.total + ' so far, and it takes ' + r.need + '.' :
-        'No mistakes came up in ' + periodName(state.period) + ', so there is nothing to reteach yet.' }));
+      sec.appendChild(h('p', { class: 't-empty', id: 'rt-few', text: rtFewText(r, sums) }));
       return sec;
     }
+    var skipped = rtSkipped();
     sec.appendChild(h('p', { class: 't-sub', id: 'rt-sub', text: (r.rows.length === 1 ? 'The mistake that came up most' : 'The ' + r.rows.length + ' mistakes that came up most') +
-      ' in ' + periodName(state.period) + ', each with a question to ask and ' + RCFG.warmups + ' warm-ups, easiest first.' }));
+      ' in ' + periodName(state.period) + (skipped ? ', not counting ' + skipped : '') + ', each with a question to ask and ' + RCFG.warmups + ' warm-ups, easiest first.' }));
     sec.appendChild(h('ol', { class: 'rt-list', id: 'rt-list' }, r.rows.map(function (row, i) {
-      var m = D.mistakeById(row.id), n = i + 1;
+      var d = RTD[row.id], n = i + 1;
       return h('li', { class: 'rt-item', 'data-mistake': row.id },
-        h('div', { class: 'rt-about' },
-          h('h3', { class: 'rt-label', id: 'rt-' + n + '-title', text: m.label }),
-          h('p', { class: 'rt-count', text: 'Came up in ' + plural(row.n, 'problem', 'problems') + '.' }),
-          h('p', { class: 'rt-ask' }, h('strong', { text: 'Ask: ' }), RT.ask(m.question))),
-        h('div', { class: 'rt-warm-box' },
-          h('p', { class: 'rt-warm-title', id: 'rt-' + n + '-warm', text: 'Warm-ups' }),
-          h('ol', { class: 'rt-warm', 'aria-labelledby': 'rt-' + n + '-warm rt-' + n + '-title' }, RTD[row.id].map(rtProblem))));
+        h('div', { class: 'rt-head' },
+          h('h3', { class: 'rt-label', id: 'rt-' + n + '-title', text: rtLabel(row.id) }),
+          h('p', { class: 'rt-count', text: 'Came up in ' + plural(row.n, 'problem', 'problems') + '.' })),
+        h('p', { class: 'rt-ask' }, h('strong', { text: 'Ask: ' }), d.ask),
+        h('details', { class: 'rt-warm-box' },
+          h('summary', { id: 'rt-' + n + '-warm', text: 'Warm-ups (' + d.items.length + ')' }),
+          h('ol', { class: 'rt-warm', 'aria-labelledby': 'rt-' + n + '-warm rt-' + n + '-title' }, d.items.map(rtProblem))));
     })));
     sec.appendChild(h('div', { class: 'check-row' },
       h('button', { type: 'button', class: 'btn btn--primary', id: 'rt-print', 'aria-describedby': 'rt-print-note', onclick: function () { rtPrint(r.rows); } }, 'Print for the board')));
-    sec.appendChild(h('p', { class: 'field-note', id: 'rt-print-note', text: 'One page with the questions and warm-ups, then the answers on a page of their own.' }));
+    sec.appendChild(h('p', { class: 'field-note', id: 'rt-print-note', text: 'The questions and warm-ups for the class, then the answers starting on a new page.' }));
     return sec;
   }
-  // the sheet: each type's label, its question and its warm-ups; the key (answers, in the same order) on a page of its own
+  // the sheet for the board: each type in the student page's own words, its question and its warm-ups; then the key for
+  // the teacher (the catalog label, "Ask:" and the answers, in the same order) on a page of its own
   function rtSheet(rows) {
     var sheet = h('section', { class: 'print-sheet rt-sheet', id: 'print-sheet', lang: 'en', 'aria-hidden': 'true', 'data-kind': 'reteach' },
-      h('h1', { text: 'What to reteach tomorrow' }),
-      h('p', { class: 'rt-sheet-note', text: 'Warm-ups for the board, easiest first.' }));
+      h('h1', { text: RT_SHEET }));
     var key = h('section', { class: 'print-key' }, h('h1', { text: 'Answer key' }));
     rows.forEach(function (row, i) {
-      var m = D.mistakeById(row.id), items = RTD[row.id], head = (i + 1) + '. ' + m.label;
+      var d = RTD[row.id], n = (i + 1) + '. ';
       sheet.appendChild(h('section', { class: 'rt-sheet-type', 'data-mistake': row.id },
-        h('h2', { text: head }),
-        h('p', { class: 'rt-sheet-ask' }, h('strong', { text: 'Ask: ' }), RT.ask(m.question)),
-        h('ol', { class: 'rt-sheet-warm' }, items.map(rtProblem))));
+        h('h2', { text: n + d.name }),
+        h('p', { class: 'rt-sheet-ask', text: d.ask }),
+        h('ol', { class: 'rt-sheet-warm' }, d.items.map(rtProblem))));
       key.appendChild(h('section', { class: 'rt-key-type', 'data-mistake': row.id },
-        h('h2', { text: head }),
-        h('ol', null, items.map(function (it) { return h('li', null, mathText(it.answer, it.answerProse), it.story ? ' (or an equivalent equation)' : null); }))));
+        h('h2', { text: n + rtLabel(row.id) }),
+        h('p', { class: 'rt-key-ask' }, h('strong', { text: 'Ask: ' }), d.ask),
+        h('ol', null, d.items.map(function (it) {
+          return h('li', null, mathText(it.answer, it.answerProse), it.story ? ' (or an equivalent ' + (/[<>≤≥]/.test(it.answer) ? 'inequality' : 'equation') + ')' : null);
+        }))));
     });
     sheet.appendChild(key);
     return sheet;
   }
   // one sheet in the page at a time, at the end of the body, printed with the browser's own print; the print styles show
-  // only it while html.is-printing is on, and that goes after printing
+  // only it while html.is-printing is on. The title and the address are the sheet's while it prints (the browser's header
+  // and footer show them, and the address after # is the class code and the key); all three go back after printing, or
+  // on the next press or key in a browser that never says printing is over.
   function rtPrint(rows) {
     var old = document.querySelector('.print-sheet');
     if (old) old.parentNode.removeChild(old);
     document.body.appendChild(rtSheet(rows));
-    var root = document.documentElement;
+    var root = document.documentElement, title = document.title, href = String(window.location.href), finished = false;
+    var bare = href.indexOf('#') >= 0 && rtAddress(href.split('#')[0]);
+    var done = function () {
+      if (finished) return;
+      finished = true;
+      window.removeEventListener('afterprint', done);
+      document.removeEventListener('pointerdown', done, true);
+      document.removeEventListener('keydown', done, true);
+      root.classList.remove('is-printing');
+      if (document.title === RT_SHEET) document.title = title;
+      if (bare && String(window.location.href) === href.split('#')[0]) rtAddress(href);
+    };
+    document.title = RT_SHEET;
     root.classList.add('is-printing');
-    var done = function () { root.classList.remove('is-printing'); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
+    window.setTimeout(function () {
+      if (!finished) { document.addEventListener('pointerdown', done, true); document.addEventListener('keydown', done, true); }
+    }, 0);
     try { window.print(); } catch (e) { done(); }
+  }
+  // the page's address, changed in place (no new history entry, no hashchange, nothing loaded); false when the browser refuses
+  function rtAddress(url) {
+    try { window.history.replaceState(window.history.state, '', url); return true; } catch (e) { return false; }
   }
 
   // ---------------------------------------------------------------- "Make a link for my class" (ideas step 2)

@@ -113,12 +113,17 @@ code is not a disaster: the check-up rebuilds most of it.
   data** removes everything at once.
 - **What to reteach tomorrow** (on the dashboard, in the **Last 7 days** view, above the mistakes table): the three
   mistake types that came up most in the last 7 days. Each has its name, how many problems it came up in, one question
-  to ask the class (the same guiding question the app asks a student first) and three warm-up problems on that mistake,
-  easiest first. **Print for the board** prints them on a page for the board or a document camera, with the answers on
-  a page of their own (the key is the last page: leave it out in the print dialog if you don't want it). "Other or unclear" is left out, since it is
-  not one thing to reteach. Until at least 5 slips of the other kinds came up in the last 7 days, the box says so in
-  one line instead. It uses the same counts as the table: nothing new is collected, and the sheet has no class code or
-  names on it.
+  to ask the class (the same guiding question the app asks a student first, said without a line number) and, under
+  **Warm-ups (3)**, three warm-up problems on that mistake, easiest first. **Print for the board** prints a sheet for
+  the board or a document camera, titled "Warm-ups": each type in the words the app uses with students ("A minus sign
+  in front of parentheses"), its question and its warm-ups, with no class code, names, counts or mistake labels. A set
+  of long questions (about data, with choices) can take more than one page. The answers start on a new page, with the
+  labels and the questions (the key comes last: leave it out in the print dialog if you don't want it). While the sheet
+  prints, the page's title is "Warm-ups" and its address leaves out your private link's code and key, so the header and
+  footer your browser adds show neither; both come back after printing. The sheet is in English only for now.
+  "Other or unclear" is left out, since it is not one thing to reteach, and so is a type that came up in only one
+  problem. Until at least 5 slips of the other kinds came up in the last 7 days, the box says so in one line instead.
+  It uses the same counts as the table: nothing new is collected.
 
 ## What is kept, and where
 
