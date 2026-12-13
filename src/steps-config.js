@@ -15,6 +15,11 @@
     // owner asked for the kind of slip to be clear right away, so 1: the first check marks the line and names it; 2 was
     // the part-1 design, where the first check only marked the line); at `warm` tries the warm-up opens, once per spot.
     tries: { name: 1, warm: 3 },
+    // The first hint on its own (build step 10): with autoFirst true, a Check that opens the coach box on a new slip also
+    // shows hint 1 at once, as if the student had pressed "I'd like a hint" (it counts as help the student did not ask
+    // for). Off (false), the default: hint 1 waits behind "I'd like a hint", as it always has. Never in the practice path
+    // (its hint 1 always waits), the last question of "Today's session" or Regents practice on the Regents-day switch.
+    hints: { autoFirst: false },
     // where a wrong line went wrong (StepCheck.locate, the "look again" mark): the search for the one term, sign or number
     // to fix parses the whole line once per term, so on a pasted line of hundreds of terms it takes seconds with the page
     // frozen. A line with more than `maxTerms` terms outside parentheses, or more than `maxChars` characters once

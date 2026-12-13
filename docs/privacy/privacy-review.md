@@ -457,6 +457,12 @@ stored or sent, and no AI is called for it.
 The switch and which sets were started with it on stay in the page's memory for the visit. A handed-in question is
 checked and counted exactly as a Check is (the class totals get the same five fields); nothing new is stored or sent.
 
+## Projector view and the first hint switch (build step 10, December 2026)
+
+Whether a "Find the mistake" round is shown in projector view stays in the page's memory for the visit and is
+offered only with the teacher view on; it changes how the round looks, nothing else. The first hint switch is a
+line in the page's own code, off, read from no address or storage. Nothing new is stored or sent.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

@@ -1186,6 +1186,13 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    the box in a skill's drawer. Every control is at least 44 px tall; a mark is words (and a sign) as well as color. */
 .find { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; min-width: 0; }
 .find-title { font-size: 1.15rem; }
+/* projector view of "Find the mistake" (build step 10): the round alone, in big text, for a class to read together */
+.find-proj { align-self: flex-start; }
+.is-projector .masthead, .is-projector #class-bar, .is-projector #view-tabs, .is-projector #ss-box, .is-projector #ss-opt,
+.is-projector #rv-slot-top, .is-projector #pick-title, .is-projector #topic-tabs, .is-projector #pick-fold > summary,
+.is-projector .foot, .is-projector #teacher, .is-projector #tree-strip { display: none !important; }
+.is-projector #find { font-size: 1.6em; }
+.is-projector #find .find-title { font-size: 1.3em; }
 .find-title:focus, .find-step:focus, .find-hint:focus { outline: none; }
 .find-title:focus-visible, .find-step:focus-visible, .find-hint:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .find-lede, .find-intro { color: var(--ink-2); }
@@ -16207,6 +16214,8 @@ StepCheckBoot.add("strings.js", (function () {
     'find-none-left': 'There is no other problem like this one yet. Pick any problem to keep going.',
     'find-spotted-count': 'Spotted it: {n}',
     'find-stop-btn': 'Stop for now',
+    'find-proj-on': 'Show on a projector',
+    'find-proj-off': 'Leave projector view',
     'find-back-btn': 'Back to the list',
     'find-pick-btn': 'Pick a problem',
     'find-ch-distribute-negative': 'Didn’t change every sign when a minus multiplied the parentheses',
@@ -16987,7 +16996,7 @@ StepCheckBoot.add("strings.js", (function () {
     'branch-linear-equations': 'Ecuaciones y desigualdades', 'branch-systems': 'Sistemas', 'branch-functions': 'Funciones',
     'branch-linear-functions': 'Rectas y gráficas', 'branch-exponential': 'Crecimiento y decaimiento', 'branch-sequences': 'Patrones y sucesiones',
     'branch-quadratics': 'Cuadráticas', 'branch-statistics': 'Datos y estadística',
-    'custom-placeholder': 'Como: Resuelve 3x − 7 = 11', 'custom-use': 'Usar este problema',
+    'custom-placeholder': 'Resuelve 3x − 7 = 11', 'custom-use': 'Usar este problema',
     'custom-note': 'Empieza con Resuelve, Simplifica o Factoriza. Una variable, como x, o un sistema como: Resuelve el sistema: y = 2x + 1, x + y = 7.',
     'story-verb': 'Historia', 'type-own': 'Escribe tu propio problema arriba.',
     'sample-a': 'Trabajo de muestra.', 'sample-b': ' Tiene un error a propósito para que veas cómo funciona el revisor. Presiona Borrar en Más para empezar el tuyo.',
@@ -17762,6 +17771,8 @@ StepCheckBoot.add("strings.js", (function () {
     'find-none-left': 'Todavía no hay otro problema como este. Elige cualquier problema para seguir.',
     'find-spotted-count': 'Lo encontraste: {n}',
     'find-stop-btn': 'Parar por ahora',
+    'find-proj-on': 'Mostrar en un proyector',
+    'find-proj-off': 'Salir de la vista de proyector',
     'find-back-btn': 'Volver a la lista',
     'find-pick-btn': 'Elige un problema',
     'find-ch-distribute-negative': 'No cambió todos los signos al multiplicar el paréntesis por un menos',
@@ -21767,6 +21778,7 @@ StepCheckBoot.add("steps-config.js", (function () {
 
   return {
     tries: { name: 1, warm: 3 },
+    hints: { autoFirst: false },
     locate: { maxTerms: 40, maxChars: 400 },
     warm: { questions: 3 },
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
@@ -33693,6 +33705,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function renderTopicBody() {
     var body = clear($('topic-body'));
+    document.documentElement.classList.remove('is-projector');
     $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet();
     $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet();
     if (!renderingAll) ssRender();
@@ -34234,7 +34247,7 @@ StepCheckBoot.add("app.js", (function () {
       }
       if (r.state === 'complete' && !opts.auto) { state.session.finished[key] = true; ckSend({ type: 'finish', id: ckId() }); }
       if (r.firstWrong >= 0) {
-        var mid = D.pickMistake(r);
+        var mid = D.pickMistake(r), autoHint = false;
         var line = r.lines[r.firstWrong];
         lookCheck(r, key, mid, opts);
         var named = lookNamed(state.look);
@@ -34247,6 +34260,7 @@ StepCheckBoot.add("app.js", (function () {
             state.hintsWere = null;
             state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: state.look.mistake || mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null, restart: restart };
             pmAttach(r, key);
+            autoHint = autoFirstHint(opts);
           } else if (state.hint.picture && !pmSameBefore(r, r.firstWrong, state.hint.picture)) {
             pmClose();
             state.hint.picture = null; state.hint.demo = false; state.hint.record = null;
@@ -34271,6 +34285,7 @@ StepCheckBoot.add("app.js", (function () {
       if (r.state === 'complete' && !opts.auto && !opts.byModel) ckWhyStart();
     }
     applyStatuses(); renderFeedback(); renderSession(); renderTeacher();
+    if (autoHint && state.hint && state.hint.level === 0 && !state.warm) requestHint(1, {});
     nmOnReset();
     if (r.ok && r.state === 'complete' && !opts.auto) reviewSolved();
     if (r.ok && state.explore && state.explore.p) exploreSend({ type: 'sheetChecked', result: r, lines: state.lines.slice() }, { fromCheck: true });
@@ -34328,6 +34343,11 @@ StepCheckBoot.add("app.js", (function () {
   function lookSkill(r, mid) {
     if (inIs(r)) return r.problem.interpret.skill || attemptSkills()[0] || D.skillOfMistake(mid);
     return D.skillOfMistake(mid);
+  }
+  function autoFirstHint(opts) {
+    var cfg = NXC.hints;
+    if (!cfg || cfg.autoFirst !== true || opts.auto || opts.byModel) return false;
+    return state.topic !== 'path' && !ssHides('hint');
   }
   function lookAskHint() {
     var r = state.result;
@@ -39239,7 +39259,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var FM = window.StepCheckFind, FMC = NXC.find || null;
-  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false };
+  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false, projector: false };
   function findReady() { return !!(FM && FMC && NX && progReady()); }
   function fmOpts(extra) {
     var o = { es: (T.es && T.es.mistakes) || null };
@@ -39469,6 +39489,21 @@ StepCheckBoot.add("app.js", (function () {
     if (!findReady()) return;
     var v = fmView();
     if (v) renderFindRound(box, v); else renderFindList(box);
+    fmProjectorApply(!!v);
+  }
+  function fmProjectorOn() { return !!(FMS.projector && state.teacher && state.topic === 'find' && !fmPaceOn()); }
+  function fmProjectorApply(round) {
+    var on = round && fmProjectorOn();
+    document.documentElement.classList.toggle('is-projector', on);
+  }
+  function fmProjectorButton() {
+    if (!state.teacher || fmPaceOn()) return null;
+    var on = fmProjectorOn();
+    return h('button', { type: 'button', class: 'btn btn--quiet find-proj', id: 'find-proj', 'aria-pressed': on ? 'true' : 'false', onclick: function () { fmProjector(!on); } }, icon('sheet'), h('span', { text: t(on ? 'find-proj-off' : 'find-proj-on') }));
+  }
+  function fmProjector(on) {
+    FMS.projector = !!on;
+    fmRender('#find-proj');
   }
   function renderFindList(box) {
     box.setAttribute('data-phase', 'list');
@@ -39505,6 +39540,7 @@ StepCheckBoot.add("app.js", (function () {
     var X = fmProblem(v), p = X.p, n = v.slip, over = v.phase === 'after' || v.phase === 'done';
     box.setAttribute('data-phase', v.phase); box.setAttribute('data-item', v.item); box.setAttribute('data-skill', v.skill);
     box.appendChild(h('h3', { class: 'find-title', id: 'find-title', tabindex: '-1', text: t('find-title') }));
+    add(box, fmProjectorButton());
     box.appendChild(h('p', { class: 'find-intro', id: 'find-intro', text: t('find-intro') }));
     var prob = h('p', { class: 'problem-line find-problem', id: 'find-problem' });
     if (v.word) prob.appendChild(h('span', { class: 'story', text: p ? problemWords(p).story : '' }));
@@ -42830,6 +42866,7 @@ StepCheckBoot.add("app.js", (function () {
       state.teacher = $('teacher-toggle').checked;
       try { window.localStorage.setItem('stepcheck-teacher', state.teacher ? '1' : '0'); } catch (e) {  }
       renderTeacher();
+      if (state.topic === 'find' && fmView()) fmRender(null);
     });
   }
   function linkUrl(q) {
@@ -42982,6 +43019,11 @@ StepCheckBoot.add("app.js", (function () {
     lang = startLang();
     initSpeak();
     initGloss();
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || e.defaultPrevented || !document.documentElement.classList.contains('is-projector')) return;
+      e.preventDefault();
+      fmProjector(false);
+    });
     $('lang-toggle').addEventListener('click', function () { setLang(lang === 'es' ? 'en' : 'es'); });
     applyStaticText();
     renderKeys();

@@ -1181,6 +1181,13 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    the box in a skill's drawer. Every control is at least 44 px tall; a mark is words (and a sign) as well as color. */
 .find { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; min-width: 0; }
 .find-title { font-size: 1.15rem; }
+/* projector view of "Find the mistake" (build step 10): the round alone, in big text, for a class to read together */
+.find-proj { align-self: flex-start; }
+.is-projector .masthead, .is-projector #class-bar, .is-projector #view-tabs, .is-projector #ss-box, .is-projector #ss-opt,
+.is-projector #rv-slot-top, .is-projector #pick-title, .is-projector #topic-tabs, .is-projector #pick-fold > summary,
+.is-projector .foot, .is-projector #teacher, .is-projector #tree-strip { display: none !important; }
+.is-projector #find { font-size: 1.6em; }
+.is-projector #find .find-title { font-size: 1.3em; }
 .find-title:focus, .find-step:focus, .find-hint:focus { outline: none; }
 .find-title:focus-visible, .find-step:focus-visible, .find-hint:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .find-lede, .find-intro { color: var(--ink-2); }

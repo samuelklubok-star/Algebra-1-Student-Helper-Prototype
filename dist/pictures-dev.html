@@ -1192,6 +1192,13 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    the box in a skill's drawer. Every control is at least 44 px tall; a mark is words (and a sign) as well as color. */
 .find { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; min-width: 0; }
 .find-title { font-size: 1.15rem; }
+/* projector view of "Find the mistake" (build step 10): the round alone, in big text, for a class to read together */
+.find-proj { align-self: flex-start; }
+.is-projector .masthead, .is-projector #class-bar, .is-projector #view-tabs, .is-projector #ss-box, .is-projector #ss-opt,
+.is-projector #rv-slot-top, .is-projector #pick-title, .is-projector #topic-tabs, .is-projector #pick-fold > summary,
+.is-projector .foot, .is-projector #teacher, .is-projector #tree-strip { display: none !important; }
+.is-projector #find { font-size: 1.6em; }
+.is-projector #find .find-title { font-size: 1.3em; }
 .find-title:focus, .find-step:focus, .find-hint:focus { outline: none; }
 .find-title:focus-visible, .find-step:focus-visible, .find-hint:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .find-lede, .find-intro { color: var(--ink-2); }
@@ -16501,6 +16508,8 @@ html { scrollbar-gutter: stable; }
     'find-none-left': 'There is no other problem like this one yet. Pick any problem to keep going.',
     'find-spotted-count': 'Spotted it: {n}',
     'find-stop-btn': 'Stop for now',
+    'find-proj-on': 'Show on a projector',
+    'find-proj-off': 'Leave projector view',
     'find-back-btn': 'Back to the list',
     // proposal 4.14 (December 2026): the way on from "Solve one problem first", and plainer words for some choices of
     // "What happened on line n?" (find-ch- + the mistake id; a mistake not listed shows its catalog label). The page
@@ -17328,7 +17337,7 @@ html { scrollbar-gutter: stable; }
     'branch-linear-equations': 'Ecuaciones y desigualdades', 'branch-systems': 'Sistemas', 'branch-functions': 'Funciones',
     'branch-linear-functions': 'Rectas y gráficas', 'branch-exponential': 'Crecimiento y decaimiento', 'branch-sequences': 'Patrones y sucesiones',
     'branch-quadratics': 'Cuadráticas', 'branch-statistics': 'Datos y estadística',
-    'custom-placeholder': 'Como: Resuelve 3x − 7 = 11', 'custom-use': 'Usar este problema',
+    'custom-placeholder': 'Resuelve 3x − 7 = 11', 'custom-use': 'Usar este problema',
     'custom-note': 'Empieza con Resuelve, Simplifica o Factoriza. Una variable, como x, o un sistema como: Resuelve el sistema: y = 2x + 1, x + y = 7.',
     'story-verb': 'Historia', 'type-own': 'Escribe tu propio problema arriba.',
     'sample-a': 'Trabajo de muestra.', 'sample-b': ' Tiene un error a propósito para que veas cómo funciona el revisor. Presiona Borrar en Más para empezar el tuyo.',
@@ -18133,6 +18142,8 @@ html { scrollbar-gutter: stable; }
     'find-none-left': 'Todavía no hay otro problema como este. Elige cualquier problema para seguir.',
     'find-spotted-count': 'Lo encontraste: {n}',
     'find-stop-btn': 'Parar por ahora',
+    'find-proj-on': 'Mostrar en un proyector',
+    'find-proj-off': 'Salir de la vista de proyector',
     'find-back-btn': 'Volver a la lista',
     'find-pick-btn': 'Elige un problema',
     'find-ch-distribute-negative': 'No cambió todos los signos al multiplicar el paréntesis por un menos',

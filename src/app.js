@@ -752,6 +752,7 @@
     // the practice path's Watch stage has no sheet to type on and nothing to check yet (V4)
     // "Find the mistake" has its own screen in the topic's body: a student's work, not the student's own sheet
     // (and "Today's session" on a step with no sheet: its review, its worked example, its closing screen)
+    document.documentElement.classList.remove('is-projector');   // "Find the mistake" puts it back while its round is projected
     $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet();
     $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet();
     if (!renderingAll) ssRender();   // "Today's session": its box follows the topic (a topic opened outside it stops it for now); renderAll draws it once, in renderSession
@@ -1361,7 +1362,7 @@
       }
       if (r.state === 'complete' && !opts.auto) { state.session.finished[key] = true; ckSend({ type: 'finish', id: ckId() }); }
       if (r.firstWrong >= 0) {
-        var mid = D.pickMistake(r);
+        var mid = D.pickMistake(r), autoHint = false;
         var line = r.lines[r.firstWrong];
         lookCheck(r, key, mid, opts);
         var named = lookNamed(state.look);
@@ -1380,6 +1381,7 @@
             state.hintsWere = null;
             state.hint = { key: key, lineIndex: r.firstWrong, raw: line.raw, level: 0, items: [], builtInMistake: state.look.mistake || mid, aiMistake: null, loading: false, error: '', picture: null, demo: false, record: null, restart: restart };
             pmAttach(r, key);
+            autoHint = autoFirstHint(opts);
           } else if (state.hint.picture && !pmSameBefore(r, r.firstWrong, state.hint.picture)) {
             // the same flagged line, but the line before it changed: the card is drawn from the line before, so a new one
             pmClose();
@@ -1405,6 +1407,7 @@
       if (r.state === 'complete' && !opts.auto && !opts.byModel) ckWhyStart();
     }
     applyStatuses(); renderFeedback(); renderSession(); renderTeacher();
+    if (autoHint && state.hint && state.hint.level === 0 && !state.warm) requestHint(1, {});   // the first hint on its own (off by default)
     nmOnReset();   // naming the skills of work that changed (a line edited, a line flagged) ends (Part B)
     if (r.ok && r.state === 'complete' && !opts.auto) reviewSolved();   // the "Quick review": offered once more after a solved problem (Part 2, item 4)
     // the explore flow hears about every check of the sheet, the student's and the pictures' own
@@ -1479,6 +1482,13 @@
   function lookSkill(r, mid) {
     if (inIs(r)) return r.problem.interpret.skill || attemptSkills()[0] || D.skillOfMistake(mid);
     return D.skillOfMistake(mid);
+  }
+  // the first hint on its own (build step 10, hints.autoFirst in src/steps-config.js, false by default): only on the
+  // student's own Check, never in the practice path (hint 1 always waits there) or where the hint ladder is hidden
+  function autoFirstHint(opts) {
+    var cfg = NXC.hints;
+    if (!cfg || cfg.autoFirst !== true || opts.auto || opts.byModel) return false;
+    return state.topic !== 'path' && !ssHides('hint');
   }
   // the student asks for a hint on a line that is only marked so far: the coach box opens with the hint ladder
   function lookAskHint() {
@@ -7302,7 +7312,7 @@
   // it runs no check of the sheet, so it sends nothing to the class totals. Teacher rows: FMS.rows (ids, counts and
   // true / false only, memory only).
   var FM = window.StepCheckFind, FMC = NXC.find || null;
-  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false };
+  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false, projector: false };
   function findReady() { return !!(FM && FMC && NX && progReady()); }
   // the Spanish labels and hints go through the module's leak guard too, whatever the page's language is now
   function fmOpts(extra) {
@@ -7564,6 +7574,24 @@
     if (!findReady()) return;
     var v = fmView();
     if (v) renderFindRound(box, v); else renderFindList(box);
+    fmProjectorApply(!!v);
+  }
+  // Projector view (build step 10): with the teacher view on, a round can be shown to a class on a projector: the round
+  // alone in big text, the header, tabs, session box, sheet and footer away (src/style.css, html.is-projector). Memory
+  // only; it ends with "Leave projector view", Escape, the teacher view turned off, or leaving "Find the mistake".
+  function fmProjectorOn() { return !!(FMS.projector && state.teacher && state.topic === 'find' && !fmPaceOn()); }
+  function fmProjectorApply(round) {
+    var on = round && fmProjectorOn();
+    document.documentElement.classList.toggle('is-projector', on);
+  }
+  function fmProjectorButton() {
+    if (!state.teacher || fmPaceOn()) return null;
+    var on = fmProjectorOn();
+    return h('button', { type: 'button', class: 'btn btn--quiet find-proj', id: 'find-proj', 'aria-pressed': on ? 'true' : 'false', onclick: function () { fmProjector(!on); } }, icon('sheet'), h('span', { text: t(on ? 'find-proj-off' : 'find-proj-on') }));
+  }
+  function fmProjector(on) {
+    FMS.projector = !!on;
+    fmRender('#find-proj');
   }
   // The list: one button per skill that is offered now and has an item. Whether a skill has one takes the engine, so
   // the skills not asked yet this visit are worked out a few per turn (find.listBatch), each button added as it is found.
@@ -7602,6 +7630,7 @@
     var X = fmProblem(v), p = X.p, n = v.slip, over = v.phase === 'after' || v.phase === 'done';
     box.setAttribute('data-phase', v.phase); box.setAttribute('data-item', v.item); box.setAttribute('data-skill', v.skill);
     box.appendChild(h('h3', { class: 'find-title', id: 'find-title', tabindex: '-1', text: t('find-title') }));
+    add(box, fmProjectorButton());
     box.appendChild(h('p', { class: 'find-intro', id: 'find-intro', text: t('find-intro') }));
     // the problem as the student of the sample read it: a story by its words (its equation stays hidden)
     var prob = h('p', { class: 'problem-line find-problem', id: 'find-problem' });
@@ -11555,6 +11584,7 @@
       state.teacher = $('teacher-toggle').checked;
       try { window.localStorage.setItem('stepcheck-teacher', state.teacher ? '1' : '0'); } catch (e) { /* ignore */ }
       renderTeacher();
+      if (state.topic === 'find' && fmView()) fmRender(null);   // a round's projector button comes and goes with the teacher view (build step 10)
     });
   }
   // school mode's one line, under the header (build step 4)
@@ -11725,6 +11755,12 @@
     lang = startLang();
     initSpeak();   // "Read aloud": the device's voices are looked for now, and the buttons show when one can read the page
     initGloss();   // "math words you can tap": Escape and a tap outside close the open card
+    // projector view (build step 10): Escape leaves it, after a math word's card or the display panel had the key
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || e.defaultPrevented || !document.documentElement.classList.contains('is-projector')) return;
+      e.preventDefault();
+      fmProjector(false);
+    });
     $('lang-toggle').addEventListener('click', function () { setLang(lang === 'es' ? 'en' : 'es'); });
     applyStaticText();
     renderKeys();
