@@ -3,7 +3,8 @@
  *  - dist/algebra-step-checker.html  page content for a Claude Artifact (the host adds <html>, <head>, <body>)
  *  - dist/standalone.html            a complete page for any web host or for opening locally (AI coach off)
  *  - dist/teacher.html               the teacher page that server/index.js serves at /teacher (class totals, and
- *                                    "Make a link for my class", which loads math.js and the engine)
+ *                                    "Make a link for my class", which loads math.js, with its SRI hash, only for a
+ *                                    worksheet, then runs the engine it carries)
  *  - dist/pictures-dev.html          the hidden dev page for reviewing the visual models (src/pictures*.js):
  *                                    not linked from any page and not served by server/index.js
  *  - dist/tree-explorer.html         the skill tree explorer (src/tree-explorer*): an audit mockup of a redesigned
@@ -19,8 +20,9 @@
  * The teacher page and the two review pages are built as before: they do not carry the student page's data, and the
  * review pages are read by people, comments included (the teacher page's copy of the engine, its config and
  * src/links.js is the student page's, without comments).
- * The dev page and the teacher page load math.js with the <script> line copied from src/shell.html, so the math.js
- * version stays pinned in three places only (package.json, src/shell.html, test/e2e.js).
+ * The dev page loads math.js with the <script> line copied from src/shell.html, and the teacher page with its address
+ * (and an SRI hash of node_modules' copy), so the math.js version stays pinned in three places only (package.json,
+ * src/shell.html, test/e2e.js).
  */
 const fs = require('fs');
 const path = require('path');
@@ -126,10 +128,22 @@ const strippedOf = {};
 modules.forEach((m, i) => { strippedOf[m.name] = stripped[i + 1].code; });
 const linkMakerData = '(function (root) { root.StepCheckLinkMaker = ' + JSON.stringify(require('./scripts/link-maker-data.js').build(), null, 0) +
   '; }(typeof self !== \'undefined\' ? self : this));';
+// The teacher page loads math.js only when the teacher picks "My own worksheet" (src/teacher.js lkEngine adds the
+// <script> then), so the dashboard, which holds the class's key in its address, runs no code from the CDN; the
+// <script> it adds carries the file's SRI hash (integrity, crossorigin="anonymous"), worked out here from the pinned copy
+// in node_modules, which is the file the CDN serves for that version (npm's own files).
+const mathjsSrc = mathjsTag.match(/src="([^"]+)"/)[1];
+const mathjsVersion = (mathjsSrc.match(/mathjs@([0-9.]+)\//) || [])[1];
+const mathjsFile = path.join(__dirname, 'node_modules', 'mathjs', 'lib', 'browser', 'math.js');
+const mathjsPkg = JSON.parse(fs.readFileSync(path.join(__dirname, 'node_modules', 'mathjs', 'package.json'), 'utf8'));
+if (mathjsPkg.version !== mathjsVersion) throw new Error('node_modules has mathjs ' + mathjsPkg.version + ', src/shell.html loads ' + mathjsVersion + ': run npm ci');
+const mathjsRef = '(function (root) { root.StepCheckMathJs = ' + JSON.stringify({ src: mathjsSrc, integrity: 'sha384-' + require('crypto').createHash('sha384').update(fs.readFileSync(mathjsFile)).digest('base64') }) +
+  '; }(typeof self !== \'undefined\' ? self : this));';
+// the engine, run by src/teacher.js once math.js is there (the engine reads window.math as it starts)
+const teacherEngine = '(function (root) { root.StepCheckTeacherEngine = function () {\n' + strippedOf['engine.js'] + '\n}; }(typeof self !== \'undefined\' ? self : this));';
 const teacherTemplate = withFonts('teacher.html');
-if (!teacherTemplate.includes('<!--@@MATHJS@@-->')) throw new Error('placeholder <!--@@MATHJS@@--> missing in teacher.html');
-const teacher = fill(teacherTemplate.replace('<!--@@MATHJS@@-->', () => mathjsTag), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'),
-  '/*@@STEPS_CONFIG@@*/': strippedOf['steps-config.js'], '/*@@ENGINE@@*/': strippedOf['engine.js'], '/*@@PROBLEMS@@*/': src('problems.js'),
+const teacher = fill(teacherTemplate, { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@MATHJS_REF@@*/': mathjsRef,
+  '/*@@STEPS_CONFIG@@*/': strippedOf['steps-config.js'], '/*@@ENGINE@@*/': teacherEngine, '/*@@PROBLEMS@@*/': src('problems.js'),
   '/*@@LINKS@@*/': strippedOf['links.js'], '/*@@LINK_DATA@@*/': linkMakerData, '/*@@TEACHER@@*/': src('teacher.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.

@@ -852,6 +852,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-strip__more[open] > summary { margin-bottom: var(--space-2); }
 /* feel review 4.2: one filled "Next problem" under the win; the visit's counts sit under the open teacher card */
 .next-win { margin-top: var(--space-3); }
+.link-done { margin-bottom: 0; font-weight: 600; }
 .next-win__btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; }
 .session__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; flex-basis: 100%; }
 .tree-came h4 { margin-bottom: .2rem; }
@@ -15753,7 +15754,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Your first step, like {f} = …',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem in this link could not open here, so it is not in the list.', 'link-skipped': '{n} problems in this link could not open here, so they are not in the list.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -17178,7 +17179,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Tu primer paso, como {f} = …',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de este enlace no se pudo abrir aquí, así que no está en la lista.', 'link-skipped': '{n} problemas de este enlace no se pudieron abrir aquí, así que no están en la lista.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
@@ -23990,7 +23991,7 @@ StepCheckBoot.add("links.js", (function () {
     if (raw.indexOf('+') < 0) return dec(raw) == null ? [] : [dec(raw)];
     var spaced = /%20| /i.test(raw), plusCoded = /%2b/i.test(raw);
     var plus = dec(raw), space = dec(raw.replace(/\+/g, ' '));
-    var out = spaced ? [plus] : plusCoded ? [space] : /[a-z]{2}\+/i.test(raw) ? [space, plus] : [plus, space];
+    var out = spaced ? [plus] : plusCoded ? [space] : /[a-z]{2}\+|\+(?:[-=*\/]|%[0-9a-f]{2})\+/i.test(raw) ? [space, plus] : [plus, space];
     return out.filter(function (x, i) { return x != null && out.indexOf(x) === i; });
   }
   function split(v, max) {
@@ -24000,6 +24001,19 @@ StepCheckBoot.add("links.js", (function () {
   }
   function tidy(text) { return String(text == null ? '' : text).replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
   function sameKey(text) { return tidy(text).toLowerCase().replace(/ /g, '').replace(/\u2212/g, '-'); }
+  function problemKey(text, P) {
+    if (!P || !P.ok) return sameKey(text);
+    var first = /^[a-z]+/i.exec(tidy(text));
+    return (first ? first[0].toLowerCase() : '') + '|' + P.kind + '|' + P.verb + '|' + sameKey(P.normalized != null ? P.normalized : text);
+  }
+  function withVerb(text, P, analyze) {
+    if (!P || !P.ok || P.body !== P.raw || typeof analyze !== 'function') return text;
+    var verb = (P.kind === 'statement' || P.kind === 'system') && P.verb === 'solve' ? 'Solve ' : P.kind === 'expr' && P.verb === 'simplify' ? 'Simplify ' : '';
+    if (!verb) return text;
+    var Q = null;
+    try { Q = analyze(verb + text); } catch (e) { Q = null; }
+    return Q && Q.ok && Q.kind === P.kind && Q.verb === P.verb && Q.body === P.body ? verb + text : text;
+  }
 
   function standardKey(s) {
     s = String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase();
@@ -24050,7 +24064,9 @@ StepCheckBoot.add("links.js", (function () {
     if (typeof analyze === 'function') { try { P = analyze(t); } catch (e) { P = null; } }
     if (!P || !P.ok) return { ok: false, why: 'unreadable', text: t, P: P };
     if (BY_ID_ONLY[P.kind]) return { ok: false, why: 'by-id', text: t, P: P };
-    return { ok: true, why: null, text: t, P: P };
+    var v = withVerb(t, P, analyze);
+    if (v.length > c.maxTypedChars) v = t;
+    return { ok: true, why: null, text: v, P: P };
   }
 
   function ownProblems(problems, id) {
@@ -24081,7 +24097,7 @@ StepCheckBoot.add("links.js", (function () {
         var r = typedCheck(v, data && data.analyze, c), other = link.alt && link.alt[i];
         if (!r.ok && other) { var r2 = typedCheck(other, data && data.analyze, c); if (r2.ok) r = r2; }
         if (!r.ok) { out.skipped.push({ n: i + 1, why: r.why }); return; }
-        var k = sameKey(r.text);
+        var k = problemKey(r.text, r.P);
         if (seen[k] || out.ids.length >= c.maxTyped) return;
         seen[k] = true;
         var id = TYPED + (out.ids.length + 1);
@@ -24151,19 +24167,35 @@ StepCheckBoot.add("links.js", (function () {
 
   var NUMBERED = /^(?:\(?\d{1,2}[.)]|\(?[a-h]\))\s+/i;
 
+  function headingLike(t) { return !/[0-9=]/.test(t); }
+  function suggest(text, analyze, config) {
+    var t = tidy(text), tries = [], i, r;
+    var bare = t.replace(/\s*\([^()0-9=]*\)\s*\.?$/, '').replace(/\s*\b(?:show|check) (?:all )?your (?:work|answers?)\s*\.?$/i, '');
+    if (bare && bare !== t) tries.push(bare);
+    var at = bare.lastIndexOf(':');
+    if (at > 0 && /[a-z]{2}/i.test(bare.slice(0, at))) tries.push(bare.slice(at + 1));
+    for (i = 0; i < tries.length; i++) {
+      r = typedCheck(tries[i], analyze, config);
+      if (r.ok && r.text !== t) return r.text;
+    }
+    return null;
+  }
+
   function worksheet(text, analyze, config) {
     var c = cfg(config), out = { problems: [], lines: [] }, seen = {};
     String(text == null ? '' : text).split(/\r\n|\r|\n/).forEach(function (raw, i) {
       var t = tidy(raw).replace(NUMBERED, '');
       if (!t) return;
-      var row = { n: i + 1, text: t, ok: false, why: null, same: 0, P: null };
+      var row = { n: i + 1, text: t, ok: false, why: null, same: 0, P: null, suggest: null };
       if (out.problems.length >= c.maxTyped) row.why = 'over';
       else {
-        var r = typedCheck(t, analyze, c);
+        var r = typedCheck(t, analyze, c), k = r.ok ? problemKey(r.text, r.P) : null;
         row.P = r.P;
-        if (!r.ok) row.why = r.why;
-        else if (seen[sameKey(r.text)]) { row.why = 'same'; row.same = seen[sameKey(r.text)]; }
-        else { row.ok = true; seen[sameKey(r.text)] = i + 1; out.problems.push(r.text); }
+        if (!r.ok) {
+          row.why = r.why === 'unreadable' && headingLike(t) ? 'heading' : r.why;
+          if (r.why === 'unreadable' && row.why !== 'heading') row.suggest = suggest(t, analyze, c);
+        } else if (seen[k]) { row.why = 'same'; row.same = seen[k]; }
+        else { row.ok = true; seen[k] = i + 1; out.problems.push(r.text); }
       }
       out.lines.push(row);
     });
@@ -28631,6 +28663,7 @@ StepCheckBoot.add("examples.js", (function () {
   var VERSION = 1;
   var LEVELS = ['easy', 'typical', 'harder'];
   var VERBS = [
+    [/^Solve the system\s*:?\s*/i, 'Resuelve el sistema: '],
     [/^Solve\b/i, 'Resuelve'], [/^Simplify\b/i, 'Simplifica'], [/^Evaluate\b/i, 'Evalúa'], [/^Factor\b/i, 'Factoriza'],
     [/^Expand\b/i, 'Desarrolla'], [/^Combine like terms in\b/i, 'Combina los términos semejantes en'], [/^Combine like terms\b/i, 'Combina los términos semejantes'], [/^Combine\b/i, 'Combina'], [/^Distribute\b/i, 'Distribuye'],
     [/^Write an inequality\b/i, 'Escribe una desigualdad'], [/^Write an equation\b/i, 'Escribe una ecuación'],
@@ -28671,7 +28704,7 @@ StepCheckBoot.add("examples.js", (function () {
     [/^Complete the square to write (.+?) in vertex form$/i, 'Completa el cuadrado para escribir $1 en forma de vértice'],
     [/^Write (.+?) in vertex form$/i, 'Escribe $1 en forma de vértice'],
     [/^Rewrite (.+?) for ([a-z])$/i, 'Despeja $2 en $1'],
-    [/^Solve the system:\s*(.+?)\s+and\s+(.+)$/i, 'Resuelve el sistema: $1, $2'], [/^Subtract (.+?) from (.+)$/i, 'Resta $1 de $2'],
+    [/^Solve the system:?\s*(.+?)\s+and\s+(.+)$/i, 'Resuelve el sistema: $1, $2'], [/^Subtract (.+?) from (.+)$/i, 'Resta $1 de $2'],
     [/^Round (.+?) to the nearest whole number\s*\.?$/i, 'Redondea $1 al entero más cercano.'], [/^Round (.+?) to the nearest tenth\s*\.?$/i, 'Redondea $1 a la décima.'],
     [/^Round (.+?) to the nearest hundredth\s*\.?$/i, 'Redondea $1 a la centésima.'], [/^Round (.+?) to the nearest thousandth\s*\.?$/i, 'Redondea $1 a la milésima.']
   ];
@@ -33752,9 +33785,13 @@ StepCheckBoot.add("app.js", (function () {
 
   function setClassInUrl(code) {
     try {
-      var u = new URL(window.location.href);
-      if (code) u.searchParams.set('class', code); else u.searchParams.delete('class');
-      window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+      var loc = window.location, q = String(loc.search || '').replace(/^\?/, ''), out = [], put = false;
+      (q ? q.split('&') : []).forEach(function (piece) {
+        if (!/^class(?:=|$)/.test(piece)) { out.push(piece); return; }
+        if (code && !put) { out.push('class=' + code); put = true; }
+      });
+      if (code && !put) out.push('class=' + code);
+      window.history.replaceState(null, '', loc.pathname + (out.length ? '?' + out.join('&') : '') + loc.hash);
     } catch (e) {  }
   }
   function joinClass(text, fromLink) {
@@ -33987,7 +34024,7 @@ StepCheckBoot.add("app.js", (function () {
       modes.open = mode;
     } else {
       if (PF.sess && !sess && !PF.picked) fold.open = true;
-      if (!PF.sess && sess && !PF.picked) fold.open = false;
+      if (!PF.sess && sess && !PF.picked && topic !== 'link') fold.open = false;
       if (SSN && SSN.declined && !PF.declined && !PF.picked) fold.open = true;
       if (topic !== PF.topic && mode) { fold.open = true; modes.open = true; }
       else if (PF.keepOpen) fold.open = true;
@@ -35996,8 +36033,14 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   function nextWinShown() { return !ssOnSheet() && !explorePanelEnds() && state.topic !== 'find' && state.topic !== 'regents'; }
+  function linkAtEnd() {
+    if (state.topic !== 'link') return false;
+    var ids = topicList('link').map(function (p) { return p.id; });
+    return ids.length > 0 && ids.indexOf(state.problemId) === ids.length - 1;
+  }
   function nextWinBox(body) {
     if (!nextWinShown()) return;
+    if (linkAtEnd()) { body.appendChild(h('p', { class: 'next-win link-done', id: 'link-done', text: t('link-done') })); return; }
     body.appendChild(h('div', { class: 'coach-actions next-win' }, h('button', { type: 'button', class: 'btn btn--primary next-win__btn', id: 'next-win', 'data-fk': 'next-win', onclick: nextProblem },
       iconAs('next', 'next-win__icon'), h('span', { text: t('next-win') }))));
   }
@@ -40664,12 +40707,13 @@ StepCheckBoot.add("app.js", (function () {
     var a = document.activeElement, keep = a && a.id && head.contains(a) ? a.id : null;
     clear(head);
     if ($('pick-panel')) $('pick-panel').hidden = on || rgOn();
-    box.hidden = !W.way;
+    box.hidden = !W.way || ssLinkQuiet(on);
     box.setAttribute('data-mode', on ? 'run' : W.way || 'none');
     box.setAttribute('aria-label', t('ss-aria'));
     if (on) ssHeadRun(head, v);
     else if (W.way === 'session') ssHeadEntry(head, v, W);
     ssOptRender(on);
+    if (ssLinkQuiet(on) && $('ss-opt')) $('ss-opt').hidden = true;
     ssStage(stage, v, on, redraw === true);
     topUpdate();
     ssRenderSure(v);
@@ -40677,6 +40721,7 @@ StepCheckBoot.add("app.js", (function () {
     ssSkipSlot(on ? v : null);
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
+  function ssLinkQuiet(on) { return !on && state.topic === 'link' && linkOn(); }
   function ssSkipInMore(v) {
     return !!v && v.phase === 'running' && v.canNext && v.next === 'leave' && (v.step === 'practice' || v.step === 'mixed') && ssOnSheet();
   }

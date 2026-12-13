@@ -27,6 +27,9 @@ const page_html = '<!doctype html><html><head><meta charset="utf-8"><meta name="
 // The hidden dev page for the pictures: a complete document, loaded as it is.
 const devHtml = fs.readFileSync(path.join(ROOT, 'dist', 'pictures-dev.html'), 'utf8');
 const MATHJS = path.join(ROOT, 'node_modules/mathjs/lib/browser/math.js');
+// the CDN's own header on math.js (jsDelivr sends it): the teacher page loads math.js with an SRI hash and
+// crossorigin="anonymous", which needs it (ideas step 2 review)
+const CDN_HEADERS = { 'access-control-allow-origin': '*' };
 const FONT_DIR = path.join(ROOT, 'node_modules/@fontsource');
 // The web faces the page asks Google Fonts for, served from local files where a copy is installed (Lexend, from
 // @fontsource); the heading face (Nunito) and the math face (Atkinson Hyperlegible Next) have none here, so they fall back
@@ -135,7 +138,7 @@ async function newPage(browser, opts) {
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   await page.route('https://artifact.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: opts.html || page_html }));   // opts.html: another page (school mode's)
-  await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+  await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
   await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fontCss }));
   await page.route('https://fonts.gstatic.com/local/**', async (r) => {
     const rel = r.request().url().split('/local/')[1];
@@ -299,7 +302,7 @@ async function serverPage(browser, url, opts) {
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   // A 404 the test asks for (an unknown class code, a deleted class) is expected; anything else is an error.
   page.on('console', (m) => { if (m.type() === 'error' && !/status of 404/.test(m.text())) errors.push('console: ' + m.text()); });
-  await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+  await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
   await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fontCss }));
   await page.route('https://fonts.gstatic.com/local/**', (r) => {
     const rel = r.request().url().split('/local/')[1];
@@ -353,7 +356,7 @@ async function sizeChecks(browser) {
     page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push('console ' + m.type() + ': ' + m.text()); });
     const sent = watch(page);
     await page.route('https://artifact.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: page_html }));
-    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
     await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await page.addInitScript(NO_SPEECH);
     for (const init of opts.inits || []) await page.addInitScript(init);
@@ -489,7 +492,7 @@ async function sizeChecks(browser) {
     page.on('pageerror', (e) => errors.push(e.message));
     const heads = {};
     page.on('response', (r) => { if (r.url() === base + '/') Object.assign(heads, r.headers()); });
-    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
     await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await page.addInitScript(NO_SPEECH);
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
@@ -519,7 +522,7 @@ async function devPage(browser, opts) {
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   await page.route('https://dev.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: devHtml }));
-  await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+  await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
   await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fontCss }));
   await page.route('https://fonts.gstatic.com/local/**', (r) => {
     const rel = r.request().url().split('/local/')[1];
@@ -10586,7 +10589,7 @@ async function fixes2026Errors(browser) {
       let go;
       const gate = new Promise((r) => { go = r; });
       await page.route('https://artifact.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: page_html }));
-      await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', async (r) => { await gate; r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }); });
+      await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', async (r) => { await gate; r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }); });
       await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
       await page.addInitScript(NO_SPEECH);
       await page.goto('https://artifact.test/' + (lg === 'es' ? '?lang=es&teacher=1' : '?teacher=1'), { waitUntil: 'commit' });   // the teacher's link: its switch is one of the frame's buttons
@@ -13198,8 +13201,32 @@ async function linksPlusChecks(browser) {
     await page.click('#tab-linear');
     await page.click('#tab-link');
     ok('links-plus (' + c.lang + '): the pill opens the set again at its first problem', await page.$eval('#topic-body .problem-btn', (b) => b.getAttribute('aria-pressed') === 'true' && b.getAttribute('data-id') === 'link:1'));
+    // the last problem of the set: one line says it was the last, in place of "Next problem" (review: Next went round)
+    await page.click('#topic-body .problem-btn[data-id="link:3"]');
+    await solve(page, ['2x + 6 - 4', '2x + 2']);
+    await page.waitForSelector('#link-done');
+    ok('links-plus (' + c.lang + '): after the last problem, one line says it was the last one from the teacher, and no "Next problem"', (await text(page, '#link-done')).trim() === W('link-done') && !(await page.$('#next-win')), await text(page, '#feedback-body'));
     ok('links-plus (' + c.lang + '): nothing stored', await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ''));
     ok('links-plus (' + c.lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // 1b. the page as it ships, with the picker fold on (feel review 4.1): a teacher link's set stays in sight, open, and
+  // the session's card and the check-up's buttons wait while the set is the topic (review: the fold opened, then closed
+  // when the session's card came, so the teacher's problems were hidden). Another topic brings the session's card back.
+  for (const c of [{ lang: 'en', q: Q, opts: {} }, { lang: 'es', q: '?lang=es&' + Q.slice(1), opts: { viewport: { width: 390, height: 800 } } }]) {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({ query: c.q, fold: true }, c.opts));
+    const W = (k, p) => { let s = STR[c.lang][k]; Object.keys(p || {}).forEach((x) => { s = s.replace('{' + x + '}', p[x]); }); return s; };
+    await page.waitForSelector('#tab-link');
+    await page.waitForTimeout(600);
+    const v = await page.evaluate(() => { const vis = (id) => { const e = document.getElementById(id); return !!(e && e.getClientRects().length && !e.closest('[hidden]')); }; const f = document.getElementById('pick-fold');
+      return { fold: !!(f && f.open), intro: vis('link-intro'), skipped: vis('link-skipped'), pill: vis('tab-link'), list: document.querySelectorAll('#topic-body .problem-btn').length, ss: vis('ss-box'), opt: vis('ss-opt') }; });
+    ok('links-plus fold (' + c.lang + '): the fold is open and the teacher\'s line, the skipped line, the pill and the list are in sight', v.fold && v.intro && v.skipped && v.pill && v.list === 3, v);
+    ok('links-plus fold (' + c.lang + '): the session\'s card and the check-up\'s buttons wait: the teacher\'s set is the one way in', !v.ss && !v.opt, v);
+    ok('links-plus fold (' + c.lang + '): the lines read as written', (await text(page, '#link-intro')).trim() === W('link-intro', { n: 3 }) && (await text(page, '#link-skipped')).trim() === W('link-skipped-1'));
+    await page.click('#tab-linear');
+    await page.waitForFunction(() => { const b = document.getElementById('ss-box'); return b && !b.hidden; });
+    ok('links-plus fold (' + c.lang + '): another topic brings the session\'s card back', true);
+    ok('links-plus fold (' + c.lang + '): no page scroll sideways, no page errors', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) && errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
   // 2. a link whose typed problems the engine can't read: the page as usual, with link-none
@@ -13254,13 +13281,39 @@ async function linksPlusChecks(browser) {
     ok('links-plus class: the teacher\'s typed problem counts as "custom" (never "link:1")', tot.finished.custom === 1 && !Object.keys(tot.finished).some((k) => /link/.test(k)), tot);
     ok('links-plus class: every message has the five fields only, and names no typed words', bodies.length > 0 && bodies.every((b) => Object.keys(b).every((k) => ['code', 'problem', 'outcome', 'was', 'mistakes'].includes(k)) && b.problem === 'custom') &&
       !JSON.stringify(bodies).includes('3x'), JSON.stringify(bodies));
-    // joining the class wrote the address again (URLSearchParams: a space is "+"): a reload opens the same problems
-    ok('links-plus class: the page wrote the class into the address in its own way', /p=Solve\+3x/.test(sp.url()), sp.url());
+    // (the test's own teacherUrl wrote this address with URLSearchParams, a space as "+"): a reload opens the same problems
     await sp.reload();
     await sp.waitForSelector('#tab-link');
-    ok('links-plus class: after the address was written again, a reload opens the same two problems', JSON.stringify(await listIds(sp)) === '["link:1","link:2"]' && /3x \+ 5 = 20/.test(await text(sp, '#problem-line')), [sp.url(), await listIds(sp)]);
+    ok('links-plus class: a reload opens the same two problems', JSON.stringify(await listIds(sp)) === '["link:1","link:2"]' && /3x \+ 5 = 20/.test(await text(sp, '#problem-line')), [sp.url(), await listIds(sp)]);
     ok('links-plus class: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
     await S1.ctx.close();
+    // joining the class writes only the class= piece of the address: the typed problems stay letter for letter, so a
+    // reload opens the very same problems (review: URLSearchParams wrote every %20 as "+", and "4x - 2 (x - 1)" came
+    // back as 4x+-+2+(x+-+1), another problem whose right first line was flagged)
+    const PQ = '/?class=' + made.code + '&p=Simplify%3A%202%20(x%20-%204)%20-%20x&p=4x%20-%202%20(x%20-%201)';
+    const S4 = await serverPage(browser, base + PQ, { teacher: false });
+    const sp4 = S4.page;
+    const pline = async () => (await text(sp4, '#problem-line')).replace(/\u2212/g, '-').replace(/\s+/g, ' ').trim();
+    await sp4.waitForSelector('#class-leave');
+    await sp4.waitForSelector('#tab-link');
+    ok('links-plus class: joining the class left the typed problems in the address as they were', sp4.url() === base + PQ, sp4.url());
+    for (let round = 0; round < 2; round++) {
+      if (round) { await sp4.reload(); await sp4.waitForSelector('#tab-link'); }
+      const when = round ? 'after a reload' : 'before a reload';
+      ok('links-plus class (' + when + '): the first problem reads as the teacher wrote it', /^Simplify:? 2 \(x - 4\) - x$/.test(await pline()), await pline());
+      await solve(sp4, ['2x - 8 - x', 'x - 8']);
+      await sp4.waitForSelector('#next-win');
+      ok('links-plus class (' + when + '): its right lines finish it, no line flagged', !(await sp4.$('.is-wrong')));
+      await sp4.click('#next-win');
+      await sp4.waitForFunction(() => { const b = document.querySelector('#topic-body .problem-btn[aria-pressed="true"]'); return b && b.getAttribute('data-id') === 'link:2'; });
+      ok('links-plus class (' + when + '): the second problem reads as the teacher wrote it, with its verb', /^Simplify 4x - 2 \(x - 1\)$/.test(await pline()), await pline());
+      await solve(sp4, ['4x - 2x + 2', '2x + 2']);
+      await sp4.waitForSelector('#link-done');
+      ok('links-plus class (' + when + '): "4x - 2x + 2" and "2x + 2" finish "4x - 2 (x - 1)", no line flagged', !(await sp4.$('.is-wrong')));
+    }
+    ok('links-plus class: the address is the same after the reload', sp4.url() === base + PQ, sp4.url());
+    ok('links-plus class: typed problems in the address, no page errors', S4.errors.length === 0, S4.errors.join(' | '));
+    await S4.ctx.close();
 
     // 5. "Make a link for my class" on the teacher page
     const T = await serverPage(browser, base + '/teacher');
@@ -13268,6 +13321,10 @@ async function linksPlusChecks(browser) {
     await T.ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
     await tp.waitForSelector('#lk');
     ok('maker: the panel and its heading are on the teacher page', (await text(tp, '#lk-title')).trim() === 'Make a link for my class' && (await text(tp, '#lk')).includes('never anything about a student'));
+    const cdnNow = (pg) => pg.evaluate(() => ({ asked: performance.getEntriesByType('resource').some((e) => /cdn\.jsdelivr\.net/.test(e.name)) || !!document.querySelector('script[src*="jsdelivr"]'), math: !!window.math, engine: !!window.StepCheck }));
+    ok('maker: the teacher page loads no code from the CDN until "My own worksheet" is picked', JSON.stringify(await cdnNow(tp)) === JSON.stringify({ asked: false, math: false, engine: false }), await cdnNow(tp));
+    ok('maker: the kinds are one column, "Make the link" the panel\'s main button', await tp.evaluate(() => { const ks = [...document.querySelectorAll('.lk-kind')].map((k) => k.getBoundingClientRect()); return ks.length === 4 && ks.every((r, i) => !i || r.top >= ks[i - 1].bottom - 1) && ks.every((r) => Math.abs(r.left - ks[0].left) < 1); }) &&
+      await tp.$eval('#lk-make', (b) => b.classList.contains('btn--primary')));
     const unlabeled = async () => tp.$$eval('#lk input, #lk select, #lk textarea', (els) => els.filter((e) => !(e.id && document.querySelector('label[for="' + e.id + '"]'))).map((e) => e.id || e.name));
     ok('maker: every control has a label', (await unlabeled()).length === 0, await unlabeled());
     // a skill
@@ -13304,17 +13361,24 @@ async function linksPlusChecks(browser) {
     await tp.waitForSelector('#lk-error');
     ok('maker: a class code of the wrong shape is said, and no link is made', (await text(tp, '#lk-error')).includes('6 letters and numbers') && !(await tp.$('#lk-link')) && await tp.$eval('#lk-error', (e) => e.getAttribute('role') === 'alert'));
     await tp.fill('#lk-class', '');
-    // a worksheet: one line it can't read is named by its number, the rest make the link
+    // a worksheet: math.js loads now, with its SRI hash; one line it can't read is named by its number, the rest make the link
     await tp.check('#lk-kind-p');
-    const sheet = ['1. ' + P1, BAD, '', P2, 'solve 3x+5=20', P3].join('\n');
+    await tp.waitForFunction(() => !!(window.StepCheck && window.StepCheck.analyzeProblem));
+    const mj = await tp.$eval('script[src*="jsdelivr"]', (e) => ({ integrity: e.integrity, cors: e.crossOrigin }));
+    ok('maker: "My own worksheet" loads math.js with its SRI hash, crossorigin="anonymous", and the engine runs', /^sha384-[A-Za-z0-9+/]{64}$/.test(mj.integrity) && mj.cors === 'anonymous' &&
+      mj.integrity === 'sha384-' + require('crypto').createHash('sha384').update(fs.readFileSync(MATHJS)).digest('base64'), mj);
+    const sheet = ['Solve each equation.', '1. ' + P1, BAD, '', P2, 'solve 3x+5=20', P3, 'Find the value of x: 4x - 1 = 11', '2x + 1 = 9'].join('\n');
     await tp.fill('#lk-sheet', sheet);
     await tp.click('#lk-make');
     await tp.waitForSelector('#lk-link');
     const link = await tp.inputValue('#lk-link');
     const left = await text(tp, '#lk-left');
-    ok('maker: a worksheet gives one p= per problem, in order, the numbering left out', link === base + '/?p=' + enc(P1) + '&p=' + enc(P2) + '&p=' + enc(P3), link);
-    ok('maker: the line the checker can\'t read is named by its number, with the checker\'s own tip', /Line 2 \(“Sovle 2x = 4”\): the checker can’t read it yet\./.test(left) && /Line 5/.test(left) && /same problem as line 1/.test(left), left);
-    ok('maker: the problems in the link are listed', JSON.stringify(await tp.$$eval('#lk-list li', (ls) => ls.map((l) => l.textContent))) === JSON.stringify([P1, P2, P3]));
+    ok('maker: a worksheet gives one p= per problem, in order, the numbering left out, "Solve " in front of a line with no verb', link === base + '/?p=' + enc(P1) + '&p=' + enc(P2) + '&p=' + enc(P3) + '&p=' + enc('Solve 2x + 1 = 9'), link);
+    ok('maker: the line the checker can\'t read is named by its number, in the teacher\'s words (never the student\'s "I can\'t")', /Line 3 \(“Sovle 2x = 4”\): the checker can’t read it yet\./.test(left) && /Line 6/.test(left) && /same problem as line 2/.test(left) && !/\bI can/.test(left), left);
+    ok('maker: a heading is named as one', /Line 1 \(“Solve each equation\.”\) looks like a heading or directions/.test(left), left);
+    ok('maker: a common wording gets words the checker reads', /Line 8 .*it can read “Solve 4x - 1 = 11”\. Type the line that way/.test(left), left);
+    ok('maker: one line says how to start each problem', (await text(tp, '#lk-tip')).trim() === 'Start each problem with Solve, Simplify, Factor or Evaluate, then the math.');
+    ok('maker: the problems in the link are listed', JSON.stringify(await tp.$$eval('#lk-list li', (ls) => ls.map((l) => l.textContent))) === JSON.stringify([P1, P2, P3, 'Solve 2x + 1 = 9']));
     await tp.fill('#lk-sheet', BAD + '\nhello there');
     await tp.click('#lk-make');
     await tp.waitForSelector('#lk-error');
@@ -13331,15 +13395,32 @@ async function linksPlusChecks(browser) {
     // the link it made opens the same problems on the student page
     const S2 = await serverPage(browser, link);
     await S2.page.waitForSelector('#tab-link');
-    ok('maker: the made link opens the worksheet on the student page', JSON.stringify(await listIds(S2.page)) === '["link:1","link:2","link:3"]' && /3x \+ 5 = 20/.test(await text(S2.page, '#problem-line')), await listIds(S2.page));
+    ok('maker: the made link opens the worksheet on the student page', JSON.stringify(await listIds(S2.page)) === '["link:1","link:2","link:3","link:4"]' && /3x \+ 5 = 20/.test(await text(S2.page, '#problem-line')), await listIds(S2.page));
     ok('maker: student page, no page errors', S2.errors.length === 0, S2.errors.join(' | '));
     await S2.ctx.close();
+    // a class code made after a link: the made view has no link maker (one link to copy less there); the dashboard's box
+    // shows the code, and the link made without it is gone (review: the box looked empty while the link carried the code)
+    await tp.check('#lk-kind-skill');
+    await tp.selectOption('#lk-skill', 'lin-distribute');
+    await tp.click('#lk-make');
+    await tp.waitForSelector('#lk-link');
+    await tp.click('#btn-make');
+    await tp.waitForSelector('#made-code');
+    const newCode = (await text(tp, '#made-code')).trim();
+    ok('maker: the screen with the new class code has no link maker', !(await tp.$('#lk')) && !(await tp.$('#lk-link')));
+    await tp.click('#open-dashboard');
+    await tp.waitForSelector('#lk-class');
+    ok('maker: on the dashboard the box shows the new class code, and the old link without it is gone', (await tp.inputValue('#lk-class')) === newCode && !(await tp.$('#lk-link')), [await tp.inputValue('#lk-class'), newCode]);
+    await tp.click('#lk-make');
+    await tp.waitForSelector('#lk-link');
+    ok('maker: the link made there carries the code the box shows', (await tp.inputValue('#lk-link')) === base + '/?class=' + newCode + '&skill=lin-distribute', await tp.inputValue('#lk-link'));
     ok('maker: nothing stored, no page errors', await tp.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0) && T.errors.length === 0, T.errors.join(' | '));
     await T.ctx.close();
     // the dashboard: the class code is already in the box; 320 px, dark: no page scroll sideways
     const T3 = await serverPage(browser, base + '/teacher#c=' + made.code + '&k=' + enc(made.key), { viewport: { width: 320, height: 720 }, dark: true });
     await T3.page.waitForSelector('#t-body');
     await T3.page.waitForSelector('#lk-class');
+    ok('maker: the dashboard (it holds the class key) runs no code from the CDN until a worksheet is picked', JSON.stringify(await cdnNow(T3.page)) === JSON.stringify({ asked: false, math: false, engine: false }), await cdnNow(T3.page));
     ok('maker: on the dashboard the class code is in the box, and the panel sits above "Delete all class data"', (await T3.page.inputValue('#lk-class')) === made.code &&
       await T3.page.evaluate(() => !!(document.getElementById('lk').compareDocumentPosition(document.getElementById('delete-title')) & Node.DOCUMENT_POSITION_FOLLOWING)));
     await T3.page.check('#lk-kind-p');
@@ -13363,7 +13444,7 @@ async function linksPlusChecks(browser) {
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     // (the browser's own line about the clipboard being blocked in the frame is what this check is about: not an error)
     page.on('console', (m) => { if (m.type() === 'error' && !/status of 404|Failed to load resource|Clipboard API has been blocked/.test(m.text())) errors.push('console: ' + m.text()); });
-    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
     await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fontCss }));
     await page.route('https://fonts.gstatic.com/local/**', (r) => r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, r.request().url().split('/local/')[1])) }));
     await page.route('https://teach.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: fs.readFileSync(path.join(ROOT, 'dist', 'teacher.html')) }));
@@ -17487,7 +17568,7 @@ let browser;
     page.setDefaultTimeout(15000);
     const errors = [];
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
     await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     const requests = [];
     page.on('request', (rq) => { if (rq.url().includes('/api/coach') && rq.method() === 'POST') requests.push(JSON.parse(rq.postData() || '{}')); });
@@ -20634,7 +20715,7 @@ let browser;
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.route('https://standalone.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: fs.readFileSync(path.join(ROOT, 'dist', 'standalone.html'), 'utf8') }));
-      await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MATHJS) }));
+      await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
       await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
       await page.goto('https://standalone.test/', { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('#row-0');

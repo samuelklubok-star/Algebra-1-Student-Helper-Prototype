@@ -507,7 +507,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures, explore, fading and
   click-record code inline, each skill's prerequisites as `window.StepCheckSkillPrereqs`, and the skill tree with the
   whole skill map as `window.StepCheckSkillMap`, drawn by `src/tree-explorer*.js`/`.css` in student mode), `dist/standalone.html`, `dist/teacher.html` (since ideas step 2 with
-  math.js, the engine, `src/steps-config.js`, `src/links.js` and `scripts/link-maker-data.js`'s lists), `dist/pictures-dev.html` (both copy
+  the engine, `src/steps-config.js`, `src/links.js` and `scripts/link-maker-data.js`'s lists, and the address and SRI hash
+  of `src/shell.html`'s math.js line, loaded only for a worksheet), `dist/pictures-dev.html` (it copies
   the math.js `<script>` line from `src/shell.html`) and `dist/tree-explorer.html` (no math.js). `dist/` is committed; rebuild
   before committing. Six improvements, Part 1: the student page also carries `src/speak.js`, `src/glossary.js` and
   `src/find.js` inline (after `src/steps-config.js` and `src/steps.js`, which they read) and `data/glossary.json` as
@@ -608,32 +609,48 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`E2E_ONLY=links`).
   Ideas step 2, typed problems: `?p=<problem>`, one `p=` per problem (up to `links.maxTyped`, 12, each at most
   `maxTypedChars`, 200; written with `encodeURIComponent`; the order set, p, skill, standard). `parse` keeps a hand-typed
-  "+" a plus and reads an address a form or `URLSearchParams` wrote again (a space as "+": `readings()`; the page's own
-  `setClassInUrl` does that), `resolve(link, { analyze })` reads each with the engine (`typedCheck`: not empty, not too
+  "+" a plus and reads an address a form or `URLSearchParams` wrote again (a space as "+": `readings()`, a space first
+  after a word or around a sign, "4+-+x", "2x+%3D+10"). The page's own `setClassInUrl` writes only the `class=` piece of
+  the query, as text, so it never writes the typed problems again (review: "4x - 2 (x - 1)" came back as another
+  problem after a reload). `resolve(link, { analyze })` reads each with the engine (`typedCheck`: not empty, not too
   long, no control character, no web or mail address, `analyze(text).ok`, not a meaning question, whose key would be in
-  the address) and gives each an id of its own (`link:1`, never a bank id), its words in `typed` and the rest in
-  `skipped`; the same problem twice (spaces and capitals aside) once. `src/app.js`: `linkTypedText`, `linkTypedNow()`
+  the address; a problem with no verb gets "Solve " or "Simplify " in front, `withVerb`, only when the engine reads it
+  the same) and gives each an id of its own (`link:1`, never a bank id), its words in `typed` and the rest in
+  `skipped`; the same problem twice (as the engine reads it, `problemKey`: "Solve: 3x+5=20" and "3x + 5 = 20") once.
+  `src/app.js`: `linkTypedText`, `linkTypedNow()`
   (the sheet holds one), `ownTopic()` (`'custom'` or a typed link problem: what the "custom" checks of the teacher view,
   the picture-card record, the click record and `attemptSkills` read), `bankTopic()` false for it, `problemText()` its
   words, `problemKey()` `custom:…`, so it is a typed problem everywhere (class totals `custom`, a hash in the tree's
-  record, no skill guessed). The list shows it as a problem button; `#link-skipped` (`link-skipped-1` / `link-skipped`)
-  says how many could not open; none readable is `#link-none`. The teacher view's "Teacher link" row on a typed problem
+  record, no skill guessed). The list shows it as a problem button; `#link-skipped` (`link-skipped-1` / `link-skipped`,
+  one short line) says how many could not open; none readable is `#link-none`. Every link (any kind): the picker fold
+  stays open while the topic is `'link'` (`pfSync`), the session's card and `#ss-opt` wait while it is (`ssLinkQuiet`;
+  the tree tab still offers the session), and the set's last problem, finished, shows `#link-done` (`link-done`,
+  `linkAtEnd`) in place of "Next problem". The teacher view's "Teacher link" row on a typed problem
   (`ownTopic()`, also "My own problem") copies `?p=` (`linkCopyRow(null, null, text)`, `linkTypedOk`).
   "Make a link for my class" on the teacher page (`src/teacher.js` `lk…`, English only; the panel is built once and moved
   into `#t-main` on every render, above "Delete all class data" on the dashboard): One skill / A standard (selects from
   `window.StepCheckLinkMaker`, `scripts/link-maker-data.js`: units, skills and standards with their counts by the rule,
   every problem id), Problems from the app (`idsFrom`: ids or pasted `?set=` links; unknown ids named), My own worksheet
   (`worksheet(text, analyze)`: one problem per line, a "1." / "2)" / "a)" in front left out, each line it can't read named
-  by its number with the engine's own tip, the same problem or past 12 named too), the class code (`classCode`; prefilled
-  from the dashboard or the code just made; a wrong shape is an error). `write()` gives the query; the base is
+  by its number in the teacher's words (`lkLineNote`: a line with no math is "a heading or directions", a common wording
+  like "Find the value of x: …" or "… (show your work)" gets words the engine reads, `suggest()`, never applied by
+  itself; then `#lk-tip`, "Start each problem with Solve, Simplify, Factor or Evaluate, then the math."), the same
+  problem or past 12 named too), the class code (`classCode`; follows the dashboard's code until the teacher types in
+  the box, and again for another class, `lkSyncCode`, which takes away a link made without it; a wrong shape is an
+  error). The panel is on the first screen and the dashboard, not on the screen with a new class code (`renderMade`). `write()` gives the query; the base is
   `studentBase()` (`/` beside `/teacher`, `standalone.html` beside `teacher.html`). "Copy link": the clipboard, else the
   older copy command, else the link selected and one line saying Ctrl+C (inside a frame too; never `window.open`).
-  `dist/teacher.html` now carries math.js (the line copied from `src/shell.html`), the engine (inside `if (window.math)`),
-  its config and `src/links.js` (the student page's copies, comments out): the worksheet is read in the browser and never
-  sent. Tested by `test/links.js` and `test/e2e.js` (`E2E_ONLY=links-plus`: the typed set in English and at 320 px in
-  Spanish, the skipped line, Next, the teacher view's `?p=`, class totals `custom` with five fields and a reload after
-  the class was written into the address, the maker for each kind by mouse and keyboard, a failed copy, the dashboard at
-  320 px dark, and the maker inside another site's frame).
+  `dist/teacher.html` carries the engine (as `window.StepCheckTeacherEngine`, run once math.js loaded), its config and
+  `src/links.js` (the student page's copies, comments out), and `window.StepCheckMathJs` (`build.js`: the address of
+  `src/shell.html`'s math.js line and the SRI hash of node_modules' copy, which must be that version). `lkLoadEngine`
+  adds the math.js `<script>` (`integrity`, `crossorigin="anonymous"`) only when "My own worksheet" is picked, so the
+  dashboard runs no code from the CDN; a "Make the link" pressed while it loads runs once it is ready. The worksheet is
+  read in the browser and never sent. Tested by `test/links.js` and `test/e2e.js` (`E2E_ONLY=links-plus`: the typed set
+  in English and at 320 px in Spanish, the skipped line, Next, the last problem's line, the fold on at 1280 and 390 px,
+  the teacher view's `?p=`, class totals `custom` with five fields, typed problems with spaces kept in the address and
+  read the same after a reload, the maker for each kind by mouse and keyboard, no CDN code before a worksheet, the SRI
+  hash, a failed copy, a class code made after a link, the dashboard at 320 px dark, and the maker inside another site's
+  frame; the e2e math.js mocks send the CDN's `access-control-allow-origin`).
 - School mode (build step 4): one switch set by whoever hosts the page, never by a student's link. The page reads
   `<meta name="stepcheck-school" content="on">` in its head once as it starts (`SCHOOL` in `src/app.js`): `AI.init` makes
   no call and `AI.usable()` is false (no coach, no photo reader, the AI pill away), `teacherInit` takes the teacher switch

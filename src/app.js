@@ -474,11 +474,19 @@
     } catch (e) { /* counting is best effort; nothing on the page depends on it */ }
   }
 
+  // The class code in the address bar: only the class= piece of the query is written (put in, replaced or taken out),
+  // as text. Every other piece stays letter for letter: a teacher link's typed problems (?p=) are never written again,
+  // so "%20" stays a space and a reload opens the same problems (ideas step 2 review: URLSearchParams turned each space
+  // into "+", and "4x - 2 (x - 1)" came back as another problem).
   function setClassInUrl(code) {
     try {
-      var u = new URL(window.location.href);
-      if (code) u.searchParams.set('class', code); else u.searchParams.delete('class');
-      window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+      var loc = window.location, q = String(loc.search || '').replace(/^\?/, ''), out = [], put = false;
+      (q ? q.split('&') : []).forEach(function (piece) {
+        if (!/^class(?:=|$)/.test(piece)) { out.push(piece); return; }
+        if (code && !put) { out.push('class=' + code); put = true; }
+      });
+      if (code && !put) out.push('class=' + code);
+      window.history.replaceState(null, '', loc.pathname + (out.length ? '?' + out.join('&') : '') + loc.hash);
     } catch (e) { /* the address bar just won't show it */ }
   }
   function joinClass(text, fromLink) {
@@ -744,7 +752,7 @@
       modes.open = mode;
     } else {
       if (PF.sess && !sess && !PF.picked) fold.open = true;   // the session's card went away ("Not today") with nothing picked
-      if (!PF.sess && sess && !PF.picked) fold.open = false;   // the session's card came (it is drawn after the pills)
+      if (!PF.sess && sess && !PF.picked && topic !== 'link') fold.open = false;   // the session's card came (it is drawn after the pills); a teacher link's set stays in sight
       if (SSN && SSN.declined && !PF.declined && !PF.picked) fold.open = true;   // "Not today": she picks herself
       if (topic !== PF.topic && mode) { fold.open = true; modes.open = true; }   // another way to practice: its screen is inside
       else if (PF.keepOpen) fold.open = true;   // a pill: its list is inside
@@ -3135,8 +3143,16 @@
   // its own end), or while the picture helper's end has its own "Try another problem". The student's Check that
   // finished the problem moves the focus to it (nextWinFocus).
   function nextWinShown() { return !ssOnSheet() && !explorePanelEnds() && state.topic !== 'find' && state.topic !== 'regents'; }
+  // the last problem of a teacher link's set (ideas step 2 review): one line in place of "Next problem", so the student
+  // knows the teacher's problems are done ("Next" used to go round to the first one again, already solved)
+  function linkAtEnd() {
+    if (state.topic !== 'link') return false;
+    var ids = topicList('link').map(function (p) { return p.id; });
+    return ids.length > 0 && ids.indexOf(state.problemId) === ids.length - 1;
+  }
   function nextWinBox(body) {
     if (!nextWinShown()) return;
+    if (linkAtEnd()) { body.appendChild(h('p', { class: 'next-win link-done', id: 'link-done', text: t('link-done') })); return; }
     body.appendChild(h('div', { class: 'coach-actions next-win' }, h('button', { type: 'button', class: 'btn btn--primary next-win__btn', id: 'next-win', 'data-fk': 'next-win', onclick: nextProblem },
       iconAs('next', 'next-win__icon'), h('span', { text: t('next-win') }))));
   }
@@ -8676,12 +8692,13 @@
     var a = document.activeElement, keep = a && a.id && head.contains(a) ? a.id : null;
     clear(head);
     if ($('pick-panel')) $('pick-panel').hidden = on || rgOn();   // the session has the tab: the picker comes back with "Stop for now" (a "Regents practice" set takes its place too: rgRender)
-    box.hidden = !W.way;
+    box.hidden = !W.way || ssLinkQuiet(on);
     box.setAttribute('data-mode', on ? 'run' : W.way || 'none');
     box.setAttribute('aria-label', t('ss-aria'));
     if (on) ssHeadRun(head, v);
     else if (W.way === 'session') ssHeadEntry(head, v, W);
     ssOptRender(on);
+    if (ssLinkQuiet(on) && $('ss-opt')) $('ss-opt').hidden = true;
     ssStage(stage, v, on, redraw === true);
     topUpdate();   // a session step shortens the top (proposal 4.6)
     ssRenderSure(v);
@@ -8689,6 +8706,10 @@
     ssSkipSlot(on ? v : null);
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
+  // While a teacher link's set is the open topic (and no session runs), its problems are the one way in on Practice: the
+  // session's card and the check-up's quiet buttons wait until the student opens another topic (ideas step 2 review).
+  // The tree tab still offers the session.
+  function ssLinkQuiet(on) { return !on && state.topic === 'link' && linkOn(); }
   // "Skip this one" of a session problem that is on the sheet: in the sheet's "More" list with the other less used tools
   // (the December 2026 review, 4.7), the same button (id ss-next) and the same press as in the session's box
   function ssSkipInMore(v) {

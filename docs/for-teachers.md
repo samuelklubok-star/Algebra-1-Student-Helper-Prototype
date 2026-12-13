@@ -28,14 +28,18 @@ On the teacher page (`/teacher` on the class server; without a server, `dist/tea
 - **Problems from the app (ids or links)**: paste the links that "Copy a link to this problem" gives in the teacher
   view, one per line. Up to 12, in your order.
 - **My own worksheet**: type your problems one per line, as you would write them on the board ("Solve 3x + 5 = 20").
-  Up to 12. Numbers in front ("1.", "2)") are fine. The checker reads them right there, in your browser, and names
-  each line it can't read yet before you share anything; the others go in the link.
+  Up to 12. Numbers in front ("1.", "2)") are fine, and a line with no verb gets "Solve" or "Simplify" in front, as
+  students see every problem. The checker reads them right there, in your browser, and names each line it can't read
+  yet before you share anything (a heading is left out; for wording like "Find the value of x: …" it offers words it
+  can read); the others go in the link.
 
 Add your class code if you made one (the problems then count in your class totals), press **Make the link**, then
 **Copy link**. If the browser does not copy (some school systems show the page inside a frame), the link is selected:
 press Ctrl+C (Command+C on a Mac). A student who opens the link finds the problems under **From your teacher** on
-Practice, the first one ready. If a problem in the link can't open, one line tells the student how many were left
-out. The link holds the problems only, never anything about a student, and nothing about who opened it is kept.
+Practice, the first one ready, and after the last one a line says it was the last problem from you. If a problem in
+the link can't open, one short line tells the student how many. The link holds the problems only, never anything about
+a student, and nothing about who opened it is kept. The link maker is on the first screen and on your dashboard (not
+on the screen that shows a new class code, so the private link is the one thing to save there).
 
 ## The first visit of a student
 

@@ -857,6 +857,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-strip__more[open] > summary { margin-bottom: var(--space-2); }
 /* feel review 4.2: one filled "Next problem" under the win; the visit's counts sit under the open teacher card */
 .next-win { margin-top: var(--space-3); }
+.link-done { margin-bottom: 0; font-weight: 600; }
 .next-win__btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; }
 .session__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; flex-basis: 100%; }
 .tree-came h4 { margin-bottom: .2rem; }
@@ -1885,7 +1886,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* "Make a link for my class" (ideas step 2): one panel, the kind of link, its picker, the class code, the link */
 .t-links { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
 .t-links .t-sub { margin-top: -.4rem; }
-.lk-kinds { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; min-width: 0; }
+.lk-kinds { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
 .lk-kinds legend { font-weight: 700; color: var(--ink); padding: 0; margin-bottom: .35rem; }
 .lk-kind { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; }
 .lk-kind input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--pen); }
@@ -1942,10 +1943,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   </footer>
 </div>
 <!-- "Make a link for my class" (ideas step 2) reads the teacher's typed problems with the engine, here in the browser:
-     math.js (the same <script> line as src/shell.html, copied by build.js), the engine's config, the engine (only when
-     math.js loaded), the link rules (src/links.js) and the lists of skills, standards and problem ids it offers -->
-<script src="https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js"></script>
+     where to load math.js (the address of src/shell.html's line and its SRI hash, written by build.js: src/teacher.js
+     adds the <script> only when "My own worksheet" is picked, so the dashboard runs no code from the CDN), the engine's
+     config, the engine (run once math.js loaded), the link rules (src/links.js) and the lists of skills, standards and
+     problem ids it offers -->
 <script>
+(function (root) { root.StepCheckMathJs = {"src":"https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js","integrity":"sha384-LpGn2lk7TOLDOAQyf9Cu2w4SbGlD90sKeqiB5fOIRGdb46dR4SDki4prCSrx5OUl"}; }(typeof self !== 'undefined' ? self : this));
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.StepCheckStepsConfig = factory();
@@ -2084,7 +2087,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 </script>
 <script>
-if (window.math) {
+(function (root) { root.StepCheckTeacherEngine = function () {
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('mathjs'), function () { return require('./steps-config.js'); });
   else root.StepCheck = factory(root.math, function () { return root.StepCheckStepsConfig; });
@@ -13693,7 +13696,7 @@ if (window.math) {
   };
 }));
 
-}
+}; }(typeof self !== 'undefined' ? self : this));
 </script>
 <script>
 /*
@@ -14812,7 +14815,7 @@ if (window.math) {
     if (raw.indexOf('+') < 0) return dec(raw) == null ? [] : [dec(raw)];
     var spaced = /%20| /i.test(raw), plusCoded = /%2b/i.test(raw);
     var plus = dec(raw), space = dec(raw.replace(/\+/g, ' '));
-    var out = spaced ? [plus] : plusCoded ? [space] : /[a-z]{2}\+/i.test(raw) ? [space, plus] : [plus, space];
+    var out = spaced ? [plus] : plusCoded ? [space] : /[a-z]{2}\+|\+(?:[-=*\/]|%[0-9a-f]{2})\+/i.test(raw) ? [space, plus] : [plus, space];
     return out.filter(function (x, i) { return x != null && out.indexOf(x) === i; });
   }
   function split(v, max) {
@@ -14822,6 +14825,19 @@ if (window.math) {
   }
   function tidy(text) { return String(text == null ? '' : text).replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
   function sameKey(text) { return tidy(text).toLowerCase().replace(/ /g, '').replace(/\u2212/g, '-'); }
+  function problemKey(text, P) {
+    if (!P || !P.ok) return sameKey(text);
+    var first = /^[a-z]+/i.exec(tidy(text));
+    return (first ? first[0].toLowerCase() : '') + '|' + P.kind + '|' + P.verb + '|' + sameKey(P.normalized != null ? P.normalized : text);
+  }
+  function withVerb(text, P, analyze) {
+    if (!P || !P.ok || P.body !== P.raw || typeof analyze !== 'function') return text;
+    var verb = (P.kind === 'statement' || P.kind === 'system') && P.verb === 'solve' ? 'Solve ' : P.kind === 'expr' && P.verb === 'simplify' ? 'Simplify ' : '';
+    if (!verb) return text;
+    var Q = null;
+    try { Q = analyze(verb + text); } catch (e) { Q = null; }
+    return Q && Q.ok && Q.kind === P.kind && Q.verb === P.verb && Q.body === P.body ? verb + text : text;
+  }
 
   function standardKey(s) {
     s = String(s == null ? '' : s).replace(/\s+/g, '').toUpperCase();
@@ -14872,7 +14888,9 @@ if (window.math) {
     if (typeof analyze === 'function') { try { P = analyze(t); } catch (e) { P = null; } }
     if (!P || !P.ok) return { ok: false, why: 'unreadable', text: t, P: P };
     if (BY_ID_ONLY[P.kind]) return { ok: false, why: 'by-id', text: t, P: P };
-    return { ok: true, why: null, text: t, P: P };
+    var v = withVerb(t, P, analyze);
+    if (v.length > c.maxTypedChars) v = t;
+    return { ok: true, why: null, text: v, P: P };
   }
 
   function ownProblems(problems, id) {
@@ -14903,7 +14921,7 @@ if (window.math) {
         var r = typedCheck(v, data && data.analyze, c), other = link.alt && link.alt[i];
         if (!r.ok && other) { var r2 = typedCheck(other, data && data.analyze, c); if (r2.ok) r = r2; }
         if (!r.ok) { out.skipped.push({ n: i + 1, why: r.why }); return; }
-        var k = sameKey(r.text);
+        var k = problemKey(r.text, r.P);
         if (seen[k] || out.ids.length >= c.maxTyped) return;
         seen[k] = true;
         var id = TYPED + (out.ids.length + 1);
@@ -14973,19 +14991,35 @@ if (window.math) {
 
   var NUMBERED = /^(?:\(?\d{1,2}[.)]|\(?[a-h]\))\s+/i;
 
+  function headingLike(t) { return !/[0-9=]/.test(t); }
+  function suggest(text, analyze, config) {
+    var t = tidy(text), tries = [], i, r;
+    var bare = t.replace(/\s*\([^()0-9=]*\)\s*\.?$/, '').replace(/\s*\b(?:show|check) (?:all )?your (?:work|answers?)\s*\.?$/i, '');
+    if (bare && bare !== t) tries.push(bare);
+    var at = bare.lastIndexOf(':');
+    if (at > 0 && /[a-z]{2}/i.test(bare.slice(0, at))) tries.push(bare.slice(at + 1));
+    for (i = 0; i < tries.length; i++) {
+      r = typedCheck(tries[i], analyze, config);
+      if (r.ok && r.text !== t) return r.text;
+    }
+    return null;
+  }
+
   function worksheet(text, analyze, config) {
     var c = cfg(config), out = { problems: [], lines: [] }, seen = {};
     String(text == null ? '' : text).split(/\r\n|\r|\n/).forEach(function (raw, i) {
       var t = tidy(raw).replace(NUMBERED, '');
       if (!t) return;
-      var row = { n: i + 1, text: t, ok: false, why: null, same: 0, P: null };
+      var row = { n: i + 1, text: t, ok: false, why: null, same: 0, P: null, suggest: null };
       if (out.problems.length >= c.maxTyped) row.why = 'over';
       else {
-        var r = typedCheck(t, analyze, c);
+        var r = typedCheck(t, analyze, c), k = r.ok ? problemKey(r.text, r.P) : null;
         row.P = r.P;
-        if (!r.ok) row.why = r.why;
-        else if (seen[sameKey(r.text)]) { row.why = 'same'; row.same = seen[sameKey(r.text)]; }
-        else { row.ok = true; seen[sameKey(r.text)] = i + 1; out.problems.push(r.text); }
+        if (!r.ok) {
+          row.why = r.why === 'unreadable' && headingLike(t) ? 'heading' : r.why;
+          if (r.why === 'unreadable' && row.why !== 'heading') row.suggest = suggest(t, analyze, c);
+        } else if (seen[k]) { row.why = 'same'; row.same = seen[k]; }
+        else { row.ok = true; seen[k] = i + 1; out.problems.push(r.text); }
       }
       out.lines.push(row);
     });
@@ -15181,17 +15215,48 @@ if (window.math) {
 
   // ---------------------------------------------------------------- "Make a link for my class" (ideas step 2)
   // One panel, built once and moved into place on every render (render() clears #t-main), so what the teacher typed and
-  // the focus stay. The engine reads a worksheet only while math.js loaded (the engine's <script> waits for it).
+  // the focus stay. The engine reads a worksheet; math.js, which it needs, is loaded only when "My own worksheet" is
+  // picked (lkLoadEngine: a <script> with the address and SRI hash build.js wrote, window.StepCheckMathJs), so the
+  // dashboard, which holds the class's key, runs no code from the CDN, and its totals never wait for that download.
   var LKS = window.StepCheckLinks, LM = window.StepCheckLinkMaker || { units: [], skills: [], standards: [], ids: [] };
   var LCFG = (window.StepCheckStepsConfig && window.StepCheckStepsConfig.links) || (LKS && LKS.defaults) || {};
-  var ENGINE = window.StepCheck && typeof window.StepCheck.analyzeProblem === 'function' ? window.StepCheck : null;
+  var MJ = window.StepCheckMathJs || null;
+  var LK_OFF = 'The checker did not load, so your problems can’t be read here. Check your connection and reload the page.';
+  // the engine once math.js and the engine ran: 'idle', 'loading', 'ready' or 'failed'
+  var lkMath = 'idle';
+  function lkEngine() { var S = window.StepCheck; return S && typeof S.analyzeProblem === 'function' ? S : null; }
+  function lkLoadEngine() {
+    if (lkEngine()) { lkMath = 'ready'; return; }
+    if (lkMath === 'loading') return;
+    var run = function () {
+      try { if (window.math && typeof window.StepCheckTeacherEngine === 'function') window.StepCheckTeacherEngine(); } catch (e) { /* not ready: said below */ }
+      lkMath = lkEngine() ? 'ready' : 'failed';
+      lkEngineState();
+    };
+    if (window.math) { run(); return; }
+    if (!MJ || !MJ.src) { lkMath = 'failed'; lkEngineState(); return; }
+    lkMath = 'loading';
+    var sc = document.createElement('script');
+    sc.src = MJ.src;
+    if (MJ.integrity) { sc.integrity = MJ.integrity; sc.crossOrigin = 'anonymous'; }
+    sc.onload = run;
+    sc.onerror = function () { lkMath = 'failed'; lkEngineState(); };
+    document.head.appendChild(sc);
+  }
+  function lkStateText() { return lkMath === 'loading' ? 'Getting the checker ready…' : lkMath === 'failed' ? LK_OFF : ''; }
+  // the worksheet's status line follows the engine; a "Make the link" pressed while it loaded runs once it is there
+  function lkEngineState() {
+    var el = $('lk-sheet-state');
+    if (el) { el.className = lkMath === 'failed' ? 'field-error' : 'field-note'; el.textContent = lkStateText(); }
+    if (lk.pendingMake && lkMath !== 'loading') { lk.pendingMake = false; lkMake(); }
+  }
   var LK_KINDS = [
     { id: 'skill', label: 'One skill' },
     { id: 'standard', label: 'A standard' },
     { id: 'set', label: 'Problems from the app (ids or links)' },
     { id: 'p', label: 'My own worksheet' }
   ];
-  var lk = { node: null, kind: 'skill', skill: '', standard: '', ids: '', sheet: '', cls: '', clsTouched: false, made: null, error: '', notes: [] };
+  var lk = { node: null, kind: 'skill', skill: '', standard: '', ids: '', sheet: '', cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
   var lkIds = null;
   function lkHasId(id) {
     if (!lkIds) { lkIds = {}; LM.ids.forEach(function (x) { lkIds[x] = true; }); }
@@ -15210,17 +15275,25 @@ if (window.math) {
   }
   // the class code the page knows: the dashboard's, or the one just made
   function lkPageCode() { return state.view === 'dashboard' ? state.code : state.view === 'made' && state.made ? state.made.code : ''; }
+  // The class code box follows the code the page knows (until the teacher types in it; another class, made or opened,
+  // and it follows again). It reads the panel's own box, which may not be in the page yet; a code that changed takes
+  // away a link made without it (review: a link made on the landing page stayed on screen, without the class, after a
+  // class code was made, and the box looked empty while the link carried the code).
   function lkSyncCode() {
+    var code = lkPageCode() || '';
+    if (code !== lk.pageCode) { lk.pageCode = code; lk.clsTouched = false; }
     if (lk.clsTouched) return;
-    lk.cls = lkPageCode();
-    var input = $('lk-class');
+    var changed = code !== lk.cls;
+    lk.cls = code;
+    var input = lk.node && lk.node.querySelector('#lk-class');
     if (input && input.value !== lk.cls) input.value = lk.cls;
+    if (changed) lkStale();
   }
   // what the teacher changed after making a link: the link shown is no longer theirs, so it goes
   function lkStale() {
     if (!lk.made && !lk.error && !lk.notes.length) return;
-    lk.made = null; lk.error = ''; lk.notes = [];
-    var out = $('lk-out');
+    lk.made = null; lk.error = ''; lk.notes = []; lk.tip = false;
+    var out = lk.node && lk.node.querySelector('#lk-out');
     if (out) clear(out);
   }
   function lkField(id, label, control, note) {
@@ -15251,12 +15324,12 @@ if (window.math) {
       box.appendChild(lkField('lk-ids', 'Problem ids or links', ta,
         'Paste the links that “Copy a link to this problem” gives in the student page’s teacher view, or ids like lin-3, one per line or with commas. Up to ' + LCFG.maxSet + ', in the order you want them.'));
     } else {
-      var tw = h('textarea', { id: 'lk-sheet', class: 'lk-text', rows: '7', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'lk-sheet-note' + (ENGINE ? '' : ' lk-sheet-off') });
+      var tw = h('textarea', { id: 'lk-sheet', class: 'lk-text', rows: '7', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'lk-sheet-note lk-sheet-state' });
       tw.value = lk.sheet;
       tw.addEventListener('input', function () { lk.sheet = tw.value; lkStale(); });
       box.appendChild(lkField('lk-sheet', 'Your problems, one per line', tw,
         'Write each one as you would on the board, like “Solve 3x + 5 = 20” or “Factor x^2 − 9”. Up to ' + LCFG.maxTyped + '. The checker reads them here, in your browser; nothing is sent.'));
-      if (!ENGINE) box.appendChild(h('p', { class: 'field-error', id: 'lk-sheet-off', text: 'The checker did not load, so your problems can’t be read here. Check your connection and reload the page.' }));
+      box.appendChild(h('p', { class: lkMath === 'failed' ? 'field-error' : 'field-note', id: 'lk-sheet-state', role: 'status', text: lkStateText() }));
     }
     return box;
   }
@@ -15269,7 +15342,7 @@ if (window.math) {
     var fs = h('fieldset', { class: 'lk-kinds' }, h('legend', { text: 'What the link opens' }));
     LK_KINDS.forEach(function (k) {
       var r = h('input', { type: 'radio', name: 'lk-kind', id: 'lk-kind-' + k.id, value: k.id, checked: lk.kind === k.id });
-      r.addEventListener('change', function () { if (!r.checked) return; lk.kind = k.id; lkStale(); lkRender('lk-kind-' + k.id); });
+      r.addEventListener('change', function () { if (!r.checked) return; lk.kind = k.id; lkStale(); if (k.id === 'p') lkLoadEngine(); lkRender('lk-kind-' + k.id); });
       fs.appendChild(h('div', { class: 'lk-kind' }, r, h('label', { for: 'lk-kind-' + k.id, text: k.label })));
     });
     sec.appendChild(fs);
@@ -15278,17 +15351,24 @@ if (window.math) {
     cls.value = lk.cls;
     cls.addEventListener('input', function () { lk.cls = cls.value; lk.clsTouched = true; lkStale(); });
     sec.appendChild(lkField('lk-class', 'Class code (optional)', cls, 'With a code, the problems your students finish count in that class’s totals. Leave it empty for no class.'));
-    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'lk-make', onclick: lkMake }, 'Make the link')));
+    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'lk-make', onclick: lkMake }, 'Make the link')));
     var out = h('div', { class: 'lk-out', id: 'lk-out' });
     lkResult(out);
     sec.appendChild(out);
     if (focusId && $(focusId)) $(focusId).focus();
     return sec;
   }
-  // a worksheet line left out, in words
+  // a worksheet line left out, in words, to the teacher: the checker's own tip when it helps here (not its words to a
+  // student, "I can't check this kind of line yet"), or words it can read in place of a common wording (row.suggest)
   function lkLineNote(row) {
     var at = 'Line ' + row.n + ' (“' + (row.text.length > 60 ? row.text.slice(0, 57) + '…' : row.text) + '”)';
-    if (row.why === 'unreadable') return (at + ': the checker can’t read it yet. ' + (row.P && row.P.message ? row.P.message.replace(/^I can.t read this problem\.\s*/, '') : '')).trim();
+    if (row.why === 'heading') return at + ' looks like a heading or directions, so it is left out.';
+    if (row.why === 'unreadable') {
+      if (row.suggest) return at + ': the checker can’t read it yet, but it can read “' + row.suggest + '”. Type the line that way to put it in the link.';
+      var tip = row.P && row.P.message ? row.P.message.replace(/^I can.t read this problem\.\s*/, '') : '';
+      if (/^I\b|\bI can.t\b/.test(tip) || /words and units/.test(tip)) tip = '';
+      return (at + ': the checker can’t read it yet. ' + tip).trim();
+    }
     if (row.why === 'same') return at + ' is the same problem as line ' + row.same + ', so it is in the link once.';
     if (row.why === 'over') return at + ' is past the ' + LCFG.maxTyped + ' problems a link holds.';
     if (row.why === 'too-long') return at + ' is longer than ' + LCFG.maxTypedChars + ' characters.';
@@ -15297,7 +15377,7 @@ if (window.math) {
     return at + ' has a character a link can’t carry.';
   }
   function lkMake() {
-    var o = { kind: lk.kind, values: [], cls: lk.cls }, notes = [], error = '', list = null, summary = '';
+    var o = { kind: lk.kind, values: [], cls: lk.cls }, notes = [], error = '', list = null, summary = '', tip = false;
     if (String(lk.cls || '').trim() && !LKS.classCode(lk.cls)) error = 'A class code has 6 letters and numbers, like K7M2QX. Check it, or leave the box empty.';
     if (lk.kind === 'skill') {
       var sk = lkSkill(lk.skill);
@@ -15314,17 +15394,20 @@ if (window.math) {
       known = known.slice(0, LCFG.maxSet);
       if (!known.length) error = error || (ids.length ? 'None of these is a problem id in the app, so there is no link yet.' : 'Paste at least one problem id or link first.');
       else { o.values = known; summary = known.length === 1 ? 'This link opens this one problem.' : 'This link opens these ' + known.length + ' problems, in this order.'; }
-    } else if (!ENGINE) {
-      error = error || 'The checker did not load, so your problems can’t be read here. Check your connection and reload the page.';
+    } else if (!lkEngine() && (lkLoadEngine(), !lkEngine())) {
+      // math.js still on its way: the link is made once the checker is ready (lkEngineState); else it did not load
+      if (lkMath === 'loading' && !error) { lk.pendingMake = true; return; }
+      error = error || LK_OFF;
     } else {
-      var w = LKS.worksheet(lk.sheet, ENGINE.analyzeProblem, LCFG);
+      var w = LKS.worksheet(lk.sheet, lkEngine().analyzeProblem, LCFG);
       w.lines.forEach(function (row) { if (!row.ok) notes.push(lkLineNote(row)); });
+      tip = w.lines.some(function (row) { return row.why === 'unreadable'; });
       if (!w.problems.length) error = error || (w.lines.length ? 'The checker can’t read any of these lines yet, so there is no link.' : 'Type at least one problem first.');
       else { o.values = w.problems; list = w.problems; summary = 'This link opens ' + (w.problems.length === 1 ? 'your problem.' : 'your ' + w.problems.length + ' problems, in this order.'); }
     }
     var q = error ? '' : LKS.write(o, LCFG);
     if (!error && !q) error = 'There is nothing for this link to open yet.';
-    lk.error = error; lk.notes = notes;
+    lk.error = error; lk.notes = notes; lk.tip = tip;
     lk.made = error ? null : { url: studentBase() + '?' + q, summary: summary, list: list };
     var out = $('lk-out');
     clear(out);
@@ -15336,6 +15419,7 @@ if (window.math) {
     if (lk.notes.length) {
       out.appendChild(h('p', { class: 'lk-left-title', id: 'lk-left-title', text: lk.made ? 'Left out of the link:' : 'What the checker found:' }));
       out.appendChild(h('ul', { class: 't-facts lk-left', id: 'lk-left', 'aria-labelledby': 'lk-left-title' }, lk.notes.map(function (n) { return h('li', { text: n }); })));
+      if (lk.tip) out.appendChild(h('p', { class: 'field-note', id: 'lk-tip', text: 'Start each problem with Solve, Simplify, Factor or Evaluate, then the math.' }));
     }
     if (!lk.made) return;
     out.appendChild(h('p', { class: 'lk-summary', id: 'lk-summary', text: lk.made.summary }));
@@ -15369,9 +15453,9 @@ if (window.math) {
   // the panel in its place in #t-main (render() cleared it), with the class code the page knows
   function lkPlace(main) {
     if (!LKS) return;
-    if (!lk.node) { lk.cls = lkPageCode(); lkRender(); }
-    lkSyncCode();
+    if (!lk.node) { lk.cls = lk.pageCode = lkPageCode() || ''; lkRender(); }
     main.appendChild(lk.node);
+    lkSyncCode();
   }
 
   // ---------------------------------------------------------------- views
@@ -15399,7 +15483,8 @@ if (window.math) {
       h('p', null, h('strong', { text: 'Save this link now.' }), ' Bookmark it or keep it somewhere safe. Anyone with it can see your class totals, and it can’t be recovered if you lose it.')));
     sec.appendChild(h('div', { class: 'check-row' }, h('a', { class: 'btn btn--primary', id: 'open-dashboard', href: dashboardHash(m.code, m.key) }, 'Open my dashboard')));
     main.appendChild(sec);
-    lkPlace(main);
+    // no link maker here: this screen is for saving the private link (one link to copy less); the dashboard has it, with
+    // the class code in its box
   }
 
   function renderProblem(main) {

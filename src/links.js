@@ -12,13 +12,15 @@
  *                                    The page reads each one with the engine (resolve's data.analyze, the reader "My own
  *                                    problem" uses); one it can't read, one longer than maxTypedChars, one with a web or
  *                                    mail address in it, and a meaning question (its key would be in the address) are
- *                                    skipped and counted (skipped). The same problem twice (spaces and capitals aside)
- *                                    opens once.
+ *                                    skipped and counted (skipped). The same problem twice (as the engine reads it:
+ *                                    "Solve: 3x+5=20" and "3x + 5 = 20") opens once. A problem with no verb opens with
+ *                                    "Solve " or "Simplify " in front (withVerb), as a student sees every problem.
  * When a link has more than one of them, the first in the order set, p, skill, standard is used.
  * parse(search) reads the address's query; resolve(link, { problems, skills, analyze, config }) gives the problem ids (a
  * typed problem gets an id of its own, "link:1", "link:2", ..., and its words in `typed`). For the link maker on the
  * teacher page (src/teacher.js): write(o) gives the query of a link, idsFrom(text) the problem ids in pasted ids or
- * links, worksheet(text, analyze) a worksheet typed one problem per line, line by line, and classCode(text) a class code
+ * links, worksheet(text, analyze) a worksheet typed one problem per line, line by line (a heading named as one, and words
+ * the engine reads suggested for a line in a common wording it can't: "Find the value of x: …"), and classCode(text) a class code
  * as the server writes it. The numbers are the links section of src/steps-config.js. UMD (window.StepCheckLinks), plain
  * ES5, no DOM, storage, clock or network. Tested by test/links.js.
  */
@@ -58,14 +60,15 @@
   // plus when the link was written by encodeURIComponent (the maker: a space is %20, a plus %2B, never a "+") or typed by
   // hand ("Solve 3x+5=20"), and a space when a form or a page's URLSearchParams wrote the address again (a space is "+",
   // a plus %2B). So: a value with %20 or a space in it reads "+" as a plus; one with %2B and no %20 reads it as a space;
-  // one with neither is read both ways (resolve keeps the first reading the engine can read).
+  // one with neither is read both ways (resolve keeps the first reading the engine can read), a space first when the
+  // "+" sits right after a word ("Solve+x") or around a sign the way a form writes "a - b" or "a = b" ("4+-+x",
+  // "2x+%3D+10"): nobody types "+-+", else a plus first ("x+1=2").
   function readings(raw) {
     var dec = function (x) { try { return decodeURIComponent(x); } catch (e) { return null; } };
     if (raw.indexOf('+') < 0) return dec(raw) == null ? [] : [dec(raw)];
     var spaced = /%20| /i.test(raw), plusCoded = /%2b/i.test(raw);
     var plus = dec(raw), space = dec(raw.replace(/\+/g, ' '));
-    // read both ways: a "+" right after a word ("Solve+x") is likelier a space, else a plus ("x+1=2")
-    var out = spaced ? [plus] : plusCoded ? [space] : /[a-z]{2}\+/i.test(raw) ? [space, plus] : [plus, space];
+    var out = spaced ? [plus] : plusCoded ? [space] : /[a-z]{2}\+|\+(?:[-=*\/]|%[0-9a-f]{2})\+/i.test(raw) ? [space, plus] : [plus, space];
     return out.filter(function (x, i) { return x != null && out.indexOf(x) === i; });
   }
   function split(v, max) {
@@ -77,6 +80,25 @@
   function tidy(text) { return String(text == null ? '' : text).replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
   // two typed problems that differ only in spaces and capitals are the same problem ("Solve 3x+5=20", "solve 3x + 5 = 20")
   function sameKey(text) { return tidy(text).toLowerCase().replace(/ /g, '').replace(/\u2212/g, '-'); }
+  // Two typed problems are the same problem when the engine reads them the same way: the same first word (the verb:
+  // "Evaluate 2x + 3 for x = 4" and "Simplify 2(4) + 3" stay two), the same kind and verb, and the same math as the
+  // engine keeps it, spaces and capitals aside ("Solve: 3x+5=20", "a) 3x + 5 = 20" and "solve 3x + 5 = 20" are one).
+  function problemKey(text, P) {
+    if (!P || !P.ok) return sameKey(text);
+    var first = /^[a-z]+/i.exec(tidy(text));
+    return (first ? first[0].toLowerCase() : '') + '|' + P.kind + '|' + P.verb + '|' + sameKey(P.normalized != null ? P.normalized : text);
+  }
+  // A worksheet line with no verb ("3x + 5 = 20", "2(x + 3) - 4"), as a student sees every problem of the app: "Solve "
+  // in front of an equation, an inequality or a system to solve, "Simplify " in front of an expression to simplify. Only
+  // when the engine reads the line with the verb as the very same problem (the same kind, verb and math); else as typed.
+  function withVerb(text, P, analyze) {
+    if (!P || !P.ok || P.body !== P.raw || typeof analyze !== 'function') return text;
+    var verb = (P.kind === 'statement' || P.kind === 'system') && P.verb === 'solve' ? 'Solve ' : P.kind === 'expr' && P.verb === 'simplify' ? 'Simplify ' : '';
+    if (!verb) return text;
+    var Q = null;
+    try { Q = analyze(verb + text); } catch (e) { Q = null; }
+    return Q && Q.ok && Q.kind === P.kind && Q.verb === P.verb && Q.body === P.body ? verb + text : text;
+  }
 
   // A standard as data/skills.json writes it: AI-A.REI.3, AI-A.SSE.1a. Accepts "A.REI.3", "a-rei.3", "AI A.REI.3".
   // '' when it does not look like one.
@@ -127,7 +149,8 @@
   // Whether a typed problem may open from a link: { ok, why, text, P }. why: 'empty', 'too-long' (over maxTypedChars),
   // 'characters' (a control character), 'address' (a web or mail address in it: a link shows its words to a student
   // under "From your teacher"), 'unreadable' (the engine can't read it: analyze(text).ok is false) or 'by-id' (a meaning
-  // question). analyze is StepCheck.analyzeProblem; P is what it gave.
+  // question). analyze is StepCheck.analyzeProblem; P is what it gave. A problem with no verb gets "Solve " or
+  // "Simplify " in front (withVerb), so text is what a student sees.
   function typedCheck(text, analyze, config) {
     var c = cfg(config), t = tidy(text), P = null;
     if (!t) return { ok: false, why: 'empty', text: t, P: null };
@@ -137,7 +160,9 @@
     if (typeof analyze === 'function') { try { P = analyze(t); } catch (e) { P = null; } }
     if (!P || !P.ok) return { ok: false, why: 'unreadable', text: t, P: P };
     if (BY_ID_ONLY[P.kind]) return { ok: false, why: 'by-id', text: t, P: P };
-    return { ok: true, why: null, text: t, P: P };
+    var v = withVerb(t, P, analyze);
+    if (v.length > c.maxTypedChars) v = t;
+    return { ok: true, why: null, text: v, P: P };
   }
 
   // a skill's problems: the hand-written ones first, then the generated pool, each in the bank's order
@@ -175,7 +200,7 @@
         var r = typedCheck(v, data && data.analyze, c), other = link.alt && link.alt[i];
         if (!r.ok && other) { var r2 = typedCheck(other, data && data.analyze, c); if (r2.ok) r = r2; }   // the value's other reading
         if (!r.ok) { out.skipped.push({ n: i + 1, why: r.why }); return; }
-        var k = sameKey(r.text);
+        var k = problemKey(r.text, r.P);
         if (seen[k] || out.ids.length >= c.maxTyped) return;   // the same problem twice: it opens once
         seen[k] = true;
         var id = TYPED + (out.ids.length + 1);
@@ -253,22 +278,47 @@
   // a worksheet's own numbering in front of a problem ("1. ", "2) ", "(3) ", "a) "): left out, the problem stays
   var NUMBERED = /^(?:\(?\d{1,2}[.)]|\(?[a-h]\))\s+/i;
 
+  // a line the engine can't read with no digit and no "=" in it: a heading or directions ("Solve each equation.")
+  function headingLike(t) { return !/[0-9=]/.test(t); }
+  // A line the engine can't read, in a teacher's common wording, read again without it: what follows the last colon
+  // ("Find the value of x: 3x + 5 = 20", "Solve and check: 2x + 1 = 9") or the line without the words in parentheses
+  // or "Show your work." at its end ("3x + 5 = 20 (show your work)"). The words the engine reads (with their verb,
+  // withVerb), else null. Only ever a suggestion: the maker names it and the teacher decides (the words before a colon
+  // can change what is asked).
+  function suggest(text, analyze, config) {
+    var t = tidy(text), tries = [], i, r;
+    var bare = t.replace(/\s*\([^()0-9=]*\)\s*\.?$/, '').replace(/\s*\b(?:show|check) (?:all )?your (?:work|answers?)\s*\.?$/i, '');
+    if (bare && bare !== t) tries.push(bare);
+    var at = bare.lastIndexOf(':');
+    if (at > 0 && /[a-z]{2}/i.test(bare.slice(0, at))) tries.push(bare.slice(at + 1));
+    for (i = 0; i < tries.length; i++) {
+      r = typedCheck(tries[i], analyze, config);
+      if (r.ok && r.text !== t) return r.text;
+    }
+    return null;
+  }
+
   // A worksheet typed one problem per line: { problems: [the problems that open, in order], lines: [{ n: the line's
-  // number in the box, text, ok, why, same, P }] } for every line that is not empty. why is typedCheck's, or 'same'
-  // (the same problem as line `same`) or 'over' (past maxTyped problems).
+  // number in the box, text (as typed, the numbering left out), ok, why, same, P, suggest }] } for every line that is not
+  // empty. why is typedCheck's, or 'heading' (a line with no math that the engine can't read: a heading or directions),
+  // 'same' (the same problem as line `same`, as the engine reads it) or 'over' (past maxTyped problems). suggest: for a
+  // line the engine can't read, words it can (suggest()), else null. A problem with no verb opens with "Solve " or
+  // "Simplify " in front (typedCheck).
   function worksheet(text, analyze, config) {
     var c = cfg(config), out = { problems: [], lines: [] }, seen = {};
     String(text == null ? '' : text).split(/\r\n|\r|\n/).forEach(function (raw, i) {
       var t = tidy(raw).replace(NUMBERED, '');
       if (!t) return;
-      var row = { n: i + 1, text: t, ok: false, why: null, same: 0, P: null };
+      var row = { n: i + 1, text: t, ok: false, why: null, same: 0, P: null, suggest: null };
       if (out.problems.length >= c.maxTyped) row.why = 'over';
       else {
-        var r = typedCheck(t, analyze, c);
+        var r = typedCheck(t, analyze, c), k = r.ok ? problemKey(r.text, r.P) : null;
         row.P = r.P;
-        if (!r.ok) row.why = r.why;
-        else if (seen[sameKey(r.text)]) { row.why = 'same'; row.same = seen[sameKey(r.text)]; }
-        else { row.ok = true; seen[sameKey(r.text)] = i + 1; out.problems.push(r.text); }
+        if (!r.ok) {
+          row.why = r.why === 'unreadable' && headingLike(t) ? 'heading' : r.why;
+          if (r.why === 'unreadable' && row.why !== 'heading') row.suggest = suggest(t, analyze, c);
+        } else if (seen[k]) { row.why = 'same'; row.same = seen[k]; }
+        else { row.ok = true; seen[k] = i + 1; out.problems.push(r.text); }
       }
       out.lines.push(row);
     });

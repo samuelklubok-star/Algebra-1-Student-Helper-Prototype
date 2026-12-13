@@ -60,7 +60,7 @@
 /* "Make a link for my class" (ideas step 2): one panel, the kind of link, its picker, the class code, the link */
 .t-links { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
 .t-links .t-sub { margin-top: -.4rem; }
-.lk-kinds { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; min-width: 0; }
+.lk-kinds { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
 .lk-kinds legend { font-weight: 700; color: var(--ink); padding: 0; margin-bottom: .35rem; }
 .lk-kind { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; }
 .lk-kind input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--pen); }

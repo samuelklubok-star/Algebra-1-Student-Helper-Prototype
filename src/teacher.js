@@ -178,17 +178,48 @@
 
   // ---------------------------------------------------------------- "Make a link for my class" (ideas step 2)
   // One panel, built once and moved into place on every render (render() clears #t-main), so what the teacher typed and
-  // the focus stay. The engine reads a worksheet only while math.js loaded (the engine's <script> waits for it).
+  // the focus stay. The engine reads a worksheet; math.js, which it needs, is loaded only when "My own worksheet" is
+  // picked (lkLoadEngine: a <script> with the address and SRI hash build.js wrote, window.StepCheckMathJs), so the
+  // dashboard, which holds the class's key, runs no code from the CDN, and its totals never wait for that download.
   var LKS = window.StepCheckLinks, LM = window.StepCheckLinkMaker || { units: [], skills: [], standards: [], ids: [] };
   var LCFG = (window.StepCheckStepsConfig && window.StepCheckStepsConfig.links) || (LKS && LKS.defaults) || {};
-  var ENGINE = window.StepCheck && typeof window.StepCheck.analyzeProblem === 'function' ? window.StepCheck : null;
+  var MJ = window.StepCheckMathJs || null;
+  var LK_OFF = 'The checker did not load, so your problems can’t be read here. Check your connection and reload the page.';
+  // the engine once math.js and the engine ran: 'idle', 'loading', 'ready' or 'failed'
+  var lkMath = 'idle';
+  function lkEngine() { var S = window.StepCheck; return S && typeof S.analyzeProblem === 'function' ? S : null; }
+  function lkLoadEngine() {
+    if (lkEngine()) { lkMath = 'ready'; return; }
+    if (lkMath === 'loading') return;
+    var run = function () {
+      try { if (window.math && typeof window.StepCheckTeacherEngine === 'function') window.StepCheckTeacherEngine(); } catch (e) { /* not ready: said below */ }
+      lkMath = lkEngine() ? 'ready' : 'failed';
+      lkEngineState();
+    };
+    if (window.math) { run(); return; }
+    if (!MJ || !MJ.src) { lkMath = 'failed'; lkEngineState(); return; }
+    lkMath = 'loading';
+    var sc = document.createElement('script');
+    sc.src = MJ.src;
+    if (MJ.integrity) { sc.integrity = MJ.integrity; sc.crossOrigin = 'anonymous'; }
+    sc.onload = run;
+    sc.onerror = function () { lkMath = 'failed'; lkEngineState(); };
+    document.head.appendChild(sc);
+  }
+  function lkStateText() { return lkMath === 'loading' ? 'Getting the checker ready…' : lkMath === 'failed' ? LK_OFF : ''; }
+  // the worksheet's status line follows the engine; a "Make the link" pressed while it loaded runs once it is there
+  function lkEngineState() {
+    var el = $('lk-sheet-state');
+    if (el) { el.className = lkMath === 'failed' ? 'field-error' : 'field-note'; el.textContent = lkStateText(); }
+    if (lk.pendingMake && lkMath !== 'loading') { lk.pendingMake = false; lkMake(); }
+  }
   var LK_KINDS = [
     { id: 'skill', label: 'One skill' },
     { id: 'standard', label: 'A standard' },
     { id: 'set', label: 'Problems from the app (ids or links)' },
     { id: 'p', label: 'My own worksheet' }
   ];
-  var lk = { node: null, kind: 'skill', skill: '', standard: '', ids: '', sheet: '', cls: '', clsTouched: false, made: null, error: '', notes: [] };
+  var lk = { node: null, kind: 'skill', skill: '', standard: '', ids: '', sheet: '', cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
   var lkIds = null;
   function lkHasId(id) {
     if (!lkIds) { lkIds = {}; LM.ids.forEach(function (x) { lkIds[x] = true; }); }
@@ -207,17 +238,25 @@
   }
   // the class code the page knows: the dashboard's, or the one just made
   function lkPageCode() { return state.view === 'dashboard' ? state.code : state.view === 'made' && state.made ? state.made.code : ''; }
+  // The class code box follows the code the page knows (until the teacher types in it; another class, made or opened,
+  // and it follows again). It reads the panel's own box, which may not be in the page yet; a code that changed takes
+  // away a link made without it (review: a link made on the landing page stayed on screen, without the class, after a
+  // class code was made, and the box looked empty while the link carried the code).
   function lkSyncCode() {
+    var code = lkPageCode() || '';
+    if (code !== lk.pageCode) { lk.pageCode = code; lk.clsTouched = false; }
     if (lk.clsTouched) return;
-    lk.cls = lkPageCode();
-    var input = $('lk-class');
+    var changed = code !== lk.cls;
+    lk.cls = code;
+    var input = lk.node && lk.node.querySelector('#lk-class');
     if (input && input.value !== lk.cls) input.value = lk.cls;
+    if (changed) lkStale();
   }
   // what the teacher changed after making a link: the link shown is no longer theirs, so it goes
   function lkStale() {
     if (!lk.made && !lk.error && !lk.notes.length) return;
-    lk.made = null; lk.error = ''; lk.notes = [];
-    var out = $('lk-out');
+    lk.made = null; lk.error = ''; lk.notes = []; lk.tip = false;
+    var out = lk.node && lk.node.querySelector('#lk-out');
     if (out) clear(out);
   }
   function lkField(id, label, control, note) {
@@ -248,12 +287,12 @@
       box.appendChild(lkField('lk-ids', 'Problem ids or links', ta,
         'Paste the links that “Copy a link to this problem” gives in the student page’s teacher view, or ids like lin-3, one per line or with commas. Up to ' + LCFG.maxSet + ', in the order you want them.'));
     } else {
-      var tw = h('textarea', { id: 'lk-sheet', class: 'lk-text', rows: '7', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'lk-sheet-note' + (ENGINE ? '' : ' lk-sheet-off') });
+      var tw = h('textarea', { id: 'lk-sheet', class: 'lk-text', rows: '7', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'lk-sheet-note lk-sheet-state' });
       tw.value = lk.sheet;
       tw.addEventListener('input', function () { lk.sheet = tw.value; lkStale(); });
       box.appendChild(lkField('lk-sheet', 'Your problems, one per line', tw,
         'Write each one as you would on the board, like “Solve 3x + 5 = 20” or “Factor x^2 − 9”. Up to ' + LCFG.maxTyped + '. The checker reads them here, in your browser; nothing is sent.'));
-      if (!ENGINE) box.appendChild(h('p', { class: 'field-error', id: 'lk-sheet-off', text: 'The checker did not load, so your problems can’t be read here. Check your connection and reload the page.' }));
+      box.appendChild(h('p', { class: lkMath === 'failed' ? 'field-error' : 'field-note', id: 'lk-sheet-state', role: 'status', text: lkStateText() }));
     }
     return box;
   }
@@ -266,7 +305,7 @@
     var fs = h('fieldset', { class: 'lk-kinds' }, h('legend', { text: 'What the link opens' }));
     LK_KINDS.forEach(function (k) {
       var r = h('input', { type: 'radio', name: 'lk-kind', id: 'lk-kind-' + k.id, value: k.id, checked: lk.kind === k.id });
-      r.addEventListener('change', function () { if (!r.checked) return; lk.kind = k.id; lkStale(); lkRender('lk-kind-' + k.id); });
+      r.addEventListener('change', function () { if (!r.checked) return; lk.kind = k.id; lkStale(); if (k.id === 'p') lkLoadEngine(); lkRender('lk-kind-' + k.id); });
       fs.appendChild(h('div', { class: 'lk-kind' }, r, h('label', { for: 'lk-kind-' + k.id, text: k.label })));
     });
     sec.appendChild(fs);
@@ -275,17 +314,24 @@
     cls.value = lk.cls;
     cls.addEventListener('input', function () { lk.cls = cls.value; lk.clsTouched = true; lkStale(); });
     sec.appendChild(lkField('lk-class', 'Class code (optional)', cls, 'With a code, the problems your students finish count in that class’s totals. Leave it empty for no class.'));
-    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'lk-make', onclick: lkMake }, 'Make the link')));
+    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'lk-make', onclick: lkMake }, 'Make the link')));
     var out = h('div', { class: 'lk-out', id: 'lk-out' });
     lkResult(out);
     sec.appendChild(out);
     if (focusId && $(focusId)) $(focusId).focus();
     return sec;
   }
-  // a worksheet line left out, in words
+  // a worksheet line left out, in words, to the teacher: the checker's own tip when it helps here (not its words to a
+  // student, "I can't check this kind of line yet"), or words it can read in place of a common wording (row.suggest)
   function lkLineNote(row) {
     var at = 'Line ' + row.n + ' (“' + (row.text.length > 60 ? row.text.slice(0, 57) + '…' : row.text) + '”)';
-    if (row.why === 'unreadable') return (at + ': the checker can’t read it yet. ' + (row.P && row.P.message ? row.P.message.replace(/^I can.t read this problem\.\s*/, '') : '')).trim();
+    if (row.why === 'heading') return at + ' looks like a heading or directions, so it is left out.';
+    if (row.why === 'unreadable') {
+      if (row.suggest) return at + ': the checker can’t read it yet, but it can read “' + row.suggest + '”. Type the line that way to put it in the link.';
+      var tip = row.P && row.P.message ? row.P.message.replace(/^I can.t read this problem\.\s*/, '') : '';
+      if (/^I\b|\bI can.t\b/.test(tip) || /words and units/.test(tip)) tip = '';
+      return (at + ': the checker can’t read it yet. ' + tip).trim();
+    }
     if (row.why === 'same') return at + ' is the same problem as line ' + row.same + ', so it is in the link once.';
     if (row.why === 'over') return at + ' is past the ' + LCFG.maxTyped + ' problems a link holds.';
     if (row.why === 'too-long') return at + ' is longer than ' + LCFG.maxTypedChars + ' characters.';
@@ -294,7 +340,7 @@
     return at + ' has a character a link can’t carry.';
   }
   function lkMake() {
-    var o = { kind: lk.kind, values: [], cls: lk.cls }, notes = [], error = '', list = null, summary = '';
+    var o = { kind: lk.kind, values: [], cls: lk.cls }, notes = [], error = '', list = null, summary = '', tip = false;
     if (String(lk.cls || '').trim() && !LKS.classCode(lk.cls)) error = 'A class code has 6 letters and numbers, like K7M2QX. Check it, or leave the box empty.';
     if (lk.kind === 'skill') {
       var sk = lkSkill(lk.skill);
@@ -311,17 +357,20 @@
       known = known.slice(0, LCFG.maxSet);
       if (!known.length) error = error || (ids.length ? 'None of these is a problem id in the app, so there is no link yet.' : 'Paste at least one problem id or link first.');
       else { o.values = known; summary = known.length === 1 ? 'This link opens this one problem.' : 'This link opens these ' + known.length + ' problems, in this order.'; }
-    } else if (!ENGINE) {
-      error = error || 'The checker did not load, so your problems can’t be read here. Check your connection and reload the page.';
+    } else if (!lkEngine() && (lkLoadEngine(), !lkEngine())) {
+      // math.js still on its way: the link is made once the checker is ready (lkEngineState); else it did not load
+      if (lkMath === 'loading' && !error) { lk.pendingMake = true; return; }
+      error = error || LK_OFF;
     } else {
-      var w = LKS.worksheet(lk.sheet, ENGINE.analyzeProblem, LCFG);
+      var w = LKS.worksheet(lk.sheet, lkEngine().analyzeProblem, LCFG);
       w.lines.forEach(function (row) { if (!row.ok) notes.push(lkLineNote(row)); });
+      tip = w.lines.some(function (row) { return row.why === 'unreadable'; });
       if (!w.problems.length) error = error || (w.lines.length ? 'The checker can’t read any of these lines yet, so there is no link.' : 'Type at least one problem first.');
       else { o.values = w.problems; list = w.problems; summary = 'This link opens ' + (w.problems.length === 1 ? 'your problem.' : 'your ' + w.problems.length + ' problems, in this order.'); }
     }
     var q = error ? '' : LKS.write(o, LCFG);
     if (!error && !q) error = 'There is nothing for this link to open yet.';
-    lk.error = error; lk.notes = notes;
+    lk.error = error; lk.notes = notes; lk.tip = tip;
     lk.made = error ? null : { url: studentBase() + '?' + q, summary: summary, list: list };
     var out = $('lk-out');
     clear(out);
@@ -333,6 +382,7 @@
     if (lk.notes.length) {
       out.appendChild(h('p', { class: 'lk-left-title', id: 'lk-left-title', text: lk.made ? 'Left out of the link:' : 'What the checker found:' }));
       out.appendChild(h('ul', { class: 't-facts lk-left', id: 'lk-left', 'aria-labelledby': 'lk-left-title' }, lk.notes.map(function (n) { return h('li', { text: n }); })));
+      if (lk.tip) out.appendChild(h('p', { class: 'field-note', id: 'lk-tip', text: 'Start each problem with Solve, Simplify, Factor or Evaluate, then the math.' }));
     }
     if (!lk.made) return;
     out.appendChild(h('p', { class: 'lk-summary', id: 'lk-summary', text: lk.made.summary }));
@@ -366,9 +416,9 @@
   // the panel in its place in #t-main (render() cleared it), with the class code the page knows
   function lkPlace(main) {
     if (!LKS) return;
-    if (!lk.node) { lk.cls = lkPageCode(); lkRender(); }
-    lkSyncCode();
+    if (!lk.node) { lk.cls = lk.pageCode = lkPageCode() || ''; lkRender(); }
     main.appendChild(lk.node);
+    lkSyncCode();
   }
 
   // ---------------------------------------------------------------- views
@@ -396,7 +446,8 @@
       h('p', null, h('strong', { text: 'Save this link now.' }), ' Bookmark it or keep it somewhere safe. Anyone with it can see your class totals, and it can’t be recovered if you lose it.')));
     sec.appendChild(h('div', { class: 'check-row' }, h('a', { class: 'btn btn--primary', id: 'open-dashboard', href: dashboardHash(m.code, m.key) }, 'Open my dashboard')));
     main.appendChild(sec);
-    lkPlace(main);
+    // no link maker here: this screen is for saving the private link (one link to copy less); the dashboard has it, with
+    // the class code in its box
   }
 
   function renderProblem(main) {

@@ -450,8 +450,12 @@ fields, no problem text. The page writes nothing new to the address or the brows
 "Make a link for my class" on the teacher page builds the link in the teacher's browser. What the teacher types (the
 worksheet, the ids, the class code) stays in that page's memory: it is read by the engine there, never sent to the class
 server or anywhere else, and gone when the page closes. The link is copied with the browser's clipboard, or selected for
-the teacher to copy; nothing is stored. To read the worksheet, the teacher page now loads math.js from the same CDN
-(jsDelivr) the student page loads it from; that request carries no class code and no typed words.
+the teacher to copy; nothing is stored. To read the worksheet, the teacher page loads math.js from the same CDN
+(jsDelivr) the student page loads it from; that request carries no class code and no typed words. It loads it only when
+the teacher picks "My own worksheet", so the dashboard (whose address holds the class's key) runs no code from the CDN
+otherwise, and its totals never wait for that download; the script carries the file's SRI hash (`integrity`, worked out
+by `build.js` from the pinned copy), so the browser runs it only if it is exactly math.js 15.2.0. When the student page
+writes the class code into its address, it changes only the `class=` piece; the typed problems stay as they were.
 
 ## Print pack (build step 6, December 2026)
 

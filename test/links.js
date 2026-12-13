@@ -126,7 +126,15 @@ ok(P('?p=Solve%203x+5=20').values[0] === 'Solve 3x+5=20' && !P('?p=Solve%203x+5=
 ok(JSON.stringify(P('?p=x+1%3D2')) === JSON.stringify({ kind: 'p', values: ['x+1=2'], dropped: 0, alt: ['x 1=2'] }) && P('?p=Solve+x%3D5').values[0] === 'Solve x=5', 'parse: with neither, read both ways (a "+" after a word a space first)', [P('?p=x+1%3D2'), P('?p=Solve+x%3D5')]);
 const rAlt = L.resolve(P('?p=Simplify+x%5E2+x&p=x+1%3D2'), { analyze: (t) => S.analyzeProblem(t) }, config);
 ok(rAlt.typed['link:1'] === 'Simplify x^2 x' || rAlt.typed['link:1'] === 'Simplify x^2+x', 'resolve: the reading the engine reads is kept', rAlt);
-ok(rAlt.typed['link:2'] === 'x+1=2', 'resolve: "x+1=2" with a hand-typed plus', rAlt);
+ok(rAlt.typed['link:2'] === 'Solve x+1=2', 'resolve: "x+1=2" with a hand-typed plus (and "Solve " in front)', rAlt);
+// what a form or URLSearchParams writes (a space is "+") reads back as typed, also with no %20 and no %2B in it: a sign
+// between two "+" ("4+-+x") or an escape between two "+" ("2x+%3D+10") is a space (review: the page's own address used to
+// be written again this way, and "4x - 2 (x - 1)" came back as 4x+-+2+(x+-+1), another problem)
+['Simplify: 2 (x - 4) - x', '4x - 2 (x - 1)', 'Factor: x^2 - 9', '4 - x', '2x = 10', 'Solve 3x + 5 = 20', 'Evaluate 3x + 2 for x = 4'].forEach((v) => {
+  const q = '?' + new URLSearchParams({ class: 'K7M2QX', p: v }).toString();
+  ok(P(q).values[0] === v, 'parse: written again by URLSearchParams, "' + v + '" reads back as typed', [q, P(q)]);
+});
+ok(P('?p=x^2+1').values[0] === 'x^2+1' && P('?p=3x+5=20').values[0] === '3x+5=20', 'parse: a hand-typed plus beside "^" or "=" stays a plus');
 
 const TC = (t) => L.typedCheck(t, analyze, config);
 ok(TC('Solve 3x + 5 = 20').ok && TC('Factor x^2 - 9').ok && TC('Find the mean of 3, 5, 7').ok && TC('Solve x + y = 5, x - y = 1').ok && TC('Evaluate 3x + 2 for x = 4').ok,
@@ -139,6 +147,17 @@ const inText = D.problems.find((p) => { try { return S.analyzeProblem(p.text).ki
 const TCL = (t) => L.typedCheck(t, analyze, Object.assign({}, config, { maxTypedChars: 5000 }));
 ok(!!inText && TCL(inText.text).why === 'by-id', 'typedCheck: a meaning question (its key is in its words) goes by its id only, whatever its length', inText && TCL(inText.text));
 ok(!L.typedCheck('Solve 3x + 5 = 20', null, config).ok, 'typedCheck: with no engine nothing opens');
+// a problem with no verb opens as a student sees every problem: "Solve " or "Simplify " in front, only when the engine
+// reads it with the verb as the very same problem
+ok(TC('3x + 5 = 20').text === 'Solve 3x + 5 = 20' && TC('2x + 1 > 5').text === 'Solve 2x + 1 > 5' && TC('x + y = 10, x - y = 2').text === 'Solve x + y = 10, x - y = 2' &&
+  TC('4x - 2 (x - 1)').text === 'Simplify 4x - 2 (x - 1)', 'typedCheck: "Solve " in front of an equation, an inequality or a system, "Simplify " in front of an expression',
+  ['3x + 5 = 20', '2x + 1 > 5', 'x + y = 10, x - y = 2', '4x - 2 (x - 1)'].map((t) => TC(t).text));
+ok(TC('Solve: 3x+5=20').text === 'Solve: 3x+5=20' && TC('Factor x^2 - 9').text === 'Factor x^2 - 9' && TC('y = 2x + 3').text === 'y = 2x + 3' && TC('Graph y = 2x + 1').text === 'Graph y = 2x + 1',
+  'typedCheck: a problem with its verb, and one whose verb is not sure (y = 2x + 3), as typed');
+['3x + 5 = 20', '4x - 2 (x - 1)', 'x + y = 10, x - y = 2', '12/3*2'].forEach((t) => {
+  const a = S.analyzeProblem(t), b = S.analyzeProblem(TC(t).text);
+  ok(b.ok && a.kind === b.kind && a.verb === b.verb && a.normalized === b.normalized && a.answerText === b.answerText, 'typedCheck: "' + TC(t).text + '" is the same problem as "' + t + '"');
+});
 
 const R = (q) => L.resolve(P(q), dataP, config);
 const r1 = R('?p=' + enc('Solve 3x + 5 = 20') + '&p=' + enc('Sovle 2x = 4') + '&p=' + enc('Factor x^2 - 9') + '&p=' + enc('solve 3x+5 = 20') + '&p=' + enc('Graph y = 2x + 1'));
@@ -151,6 +170,8 @@ ok(r2.ids.length === config.maxTyped && r2.skipped.length === 15 - config.maxTyp
 const r3 = R('?p=' + enc('hello') + '&p=' + enc('Sovle 2x = 4'));
 ok(r3.ids.length === 0 && r3.skipped.length === 2, 'resolve: none readable, no problems (the page opens as usual)', r3);
 ok(L.resolve(P('?p=' + enc('Solve 3x + 5 = 20')), { problems: D.problems, skills }, config).ids.length === 0, 'resolve: no engine given, nothing opens');
+const rSame = R('?p=' + enc('Solve: 3x+5=20') + '&p=' + enc('3x + 5 = 20') + '&p=' + enc('Evaluate 2x + 3 for x = 4') + '&p=' + enc('Simplify 2(4) + 3'));
+ok(JSON.stringify(rSame.ids) === JSON.stringify(['link:1', 'link:2', 'link:3']) && rSame.typed['link:1'] === 'Solve: 3x+5=20', 'resolve: the same problem as the engine reads it opens once ("Solve: 3x+5=20" and "3x + 5 = 20"); Evaluate and Simplify of the same numbers stay two', rSame.typed);
 ok(JSON.stringify(Object.keys(L.resolve(P('?skill=lin-distribute'), data, config)).sort()) === JSON.stringify(Object.keys(r1).sort()), 'resolve: every kind gives the same fields');
 
 // ---- 7c. the link maker's pieces: write() read back, idsFrom(), worksheet(), classCode()
@@ -179,13 +200,21 @@ ok(JSON.stringify(ws.lines.map((r) => [r.n, r.ok, r.why, r.same])) === JSON.stri
 ok(ws.lines[1].P && ws.lines[1].P.ok === false && /read/.test(ws.lines[1].P.message || ''), 'worksheet: a line it can\'t read carries the engine\'s own words', ws.lines[1].P);
 const ws2 = L.worksheet(Array.from({ length: 14 }, (_, i) => 'Solve x + ' + (i + 1) + ' = 20').join('\n'), analyze, config);
 ok(ws2.problems.length === config.maxTyped && ws2.lines.filter((r) => r.why === 'over').map((r) => r.n).join() === '13,14', 'worksheet: past maxTyped, the lines are named', ws2.lines.slice(-2));
+// a real worksheet: a heading, numbering, no verbs, the same problem written two ways, and wordings the engine can't read
+const ws3 = L.worksheet(['Solve each equation.', '1. 3x + 5 = 20', 'a) Solve: 3x+5=20', '2) 2(x + 3) - 4', 'Find the value of x: 4x - 1 = 11', 'Solve and check: 2x+1=9',
+  '5x = 10 (show your work)', 'Find the slope of the line through (1,2) and (3,6)', 'y = 2x + 3'].join('\n'), analyze, config);
+ok(JSON.stringify(ws3.problems) === JSON.stringify(['Solve 3x + 5 = 20', 'Simplify 2(x + 3) - 4', 'y = 2x + 3']), 'worksheet: a problem with no verb opens with "Solve " or "Simplify " in front', ws3.problems);
+ok(JSON.stringify(ws3.lines.map((r) => [r.n, r.why, r.same])) === JSON.stringify([[1, 'heading', 0], [2, null, 0], [3, 'same', 2], [4, null, 0], [5, 'unreadable', 0], [6, 'unreadable', 0], [7, 'unreadable', 0], [8, 'unreadable', 0], [9, null, 0]]),
+  'worksheet: a line with no math is a heading; "Solve: 3x+5=20" is the same problem as "3x + 5 = 20"', ws3.lines.map((r) => [r.n, r.why, r.same]));
+ok(JSON.stringify(ws3.lines.map((r) => r.suggest)) === JSON.stringify([null, null, null, null, 'Solve 4x - 1 = 11', 'Solve 2x+1=9', 'Solve 5x = 10', null, null]),
+  'worksheet: a line in a common wording the engine can\'t read gets words it can read, as a suggestion only (a heading and the slope line none)', ws3.lines.map((r) => r.suggest));
 // every bank problem a teacher could type (no story, not a meaning question) opens from a link as itself
 let typedBank = 0, typedOff = [];
 D.problems.filter((p) => !p.pool && !p.story).forEach((p) => {
   const r = L.resolve(P('?' + W({ kind: 'p', values: [p.text] })), dataP, config);
   const k = S.analyzeProblem(p.text).kind;
   if (k === 'interpret') { ok(r.ids.length === 0 && r.skipped[0].why === 'by-id', 'a meaning question by id only: ' + p.id); return; }
-  if (r.ids.length === 1 && r.typed['link:1'] === p.text.replace(/\s+/g, ' ').trim()) typedBank++; else typedOff.push(p.id);
+  if (r.ids.length === 1 && r.typed['link:1'] === p.text.replace(/\s+/g, ' ').trim()) typedBank++; else typedOff.push(p.id);   // every bank problem has its verb
 });
 ok(typedOff.length === 0, 'every hand-written bank problem (no story) typed into a link opens as itself', typedOff);
 console.log('Hand-written bank problems typed into a link: ' + typedBank + ' open');
