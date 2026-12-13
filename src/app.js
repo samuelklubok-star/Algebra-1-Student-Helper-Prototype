@@ -1077,7 +1077,10 @@
         } else {
           mark.appendChild(h('span', { class: 'sr-only', text: t(st.sr) }));
           if (line.status === 'unreadable') note = rgTeacherLineAt() === i ? t('rg-line-teacher') : engineText(line) || t('note-unreadable');
-          else if (line.status === 'side') note = line.note === 'one side worked separately' ? t('note-side-one') : line.note === 'equation of a line' ? t('note-side-line') : t('note-side');
+          else if (line.status === 'side') {
+            note = line.note === 'one side worked separately' ? t('note-side-one') : line.note === 'equation of a line' ? t('note-side-line') : t('note-side');
+            noteSaid = note === t('note-side');   // the plain "side calculation": the mark's words say it (not read twice)
+          }
         }
         if (note && !state.stale && line.status === 'wrong') {
           // "look again": a soft badge with its icon under the line (its words are the mark's, so it is not read again)
@@ -1247,11 +1250,22 @@
     state.prefilled = move(state.prefilled);
     state.copied = move(state.copied);
   }
+  // side work on a story whose answer is a number (ideas step 1): "5 + 1 + 13 + 9 + 12 = 40" is never continued by
+  // copying it down, so the line after a number line with "=" (or one the last check called side work) starts empty
+  function sideWorkAt(i, src) {
+    var r = state.result, ln = r && r.ok && r.lines ? r.lines[i] : null;
+    if (ln && ln.status === 'side' && String(ln.raw == null ? '' : ln.raw).trim() === src) return true;
+    var o = checkOpts();
+    if (!o || !o.word || src.indexOf('=') < 0 || /[a-z]/i.test(src.replace(/(\d)\s*x\s*(?=\d)/gi, '$1'))) return false;
+    var P = null;
+    try { P = S.analyzeProblem(problemText()); } catch (e) { P = null; }
+    return !!(P && P.ok && P.kind === 'expr' && P.numeric);
+  }
   // Section 2: a new line starts as a copy of the line above it (one change per line). The copy is marked until the
   // student changes it, and a copy left as it is isn't checked (it isn't a step).
   function addCopiedLine(after) {
     var src = after >= 0 && after < state.lines.length ? String(state.lines[after] || '').trim() : '';
-    if (!src || (state.copied[after] && state.lines[after] === state.copied[after])) { insertLines(after + 1, ['']); return; }
+    if (!src || (state.copied[after] && state.lines[after] === state.copied[after]) || sideWorkAt(after, src)) { insertLines(after + 1, ['']); return; }
     insertLines(after + 1, [src]);
     state.copied[after + 1] = src;
     applyStatuses();
@@ -2640,9 +2654,22 @@
       var line = r.lines[r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1], sc = null;
       try { sc = V.found(r.problem, { done: true, line: line ? lineMath(line) : '', story: !!wordProblem(), width: Math.max(room, PC.minWidth || 160) }); } catch (e) { sc = null; }
       F.key = key;
-      F.scene = sc && sc.ok ? sc : null;
+      F.scene = sc && sc.ok ? foundOwnCommas(sc, line ? lineMath(line) : '') : null;
     }
     return F.scene;
+  }
+  // the student's own number as written (ideas step 1 review): a decimal comma the engine read as a decimal ("x = 2,5"
+  // is 2.5) stays "2,5" in the picture's labels and words
+  function foundOwnCommas(sc, raw) {
+    var text = String(raw || ''), norm = S.normalize(text), pairs = [], m, re = /(\d+),(\d+)/g;
+    while ((m = re.exec(text))) if (norm.indexOf(m[1] + '.' + m[2]) >= 0) pairs.push([new RegExp('(^|[^\\d.])' + m[1] + '\\.' + m[2] + '(?!\\d)', 'g'), m[0]]);
+    if (!pairs.length) return sc;
+    var swap = function (x) {
+      if (typeof x === 'string') { pairs.forEach(function (p) { x = x.replace(p[0], '$1' + p[1]); }); return x; }
+      if (x && typeof x === 'object') for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) x[k] = swap(x[k]);
+      return x;
+    };
+    return swap(sc);
   }
   function foundFigure(body, r) {
     var sc = foundScene(r), svg = null;
@@ -8464,7 +8491,7 @@
     SSN.unread = r && r.firstUnreadable >= 0 ? r.firstUnreadable + 1 : 1;
     // a story's answer with no equation yet: the note by Check is the engine's own sentence (it says what is missing);
     // a line that is not a whole step: the page's own words for that
-    SSN.engine = r && r.state === 'need-equation' ? { message: r.message, messageKey: r.messageKey, messageParams: r.messageParams } : r && r.state === 'no-steps' ? { words: 'nosteps-b' } : null;
+    SSN.engine = r && (r.state === 'need-equation' || r.messageKey === 'fin-side-work') ? { message: r.message, messageKey: r.messageKey, messageParams: r.messageParams } : r && r.state === 'no-steps' ? { words: 'nosteps-b' } : null;
     var fx = ssSend({ type: 'exit-checked', ok: verdict === 'right', verdict: verdict });
     if (!fx.some(function (e) { return e.type === 'exit-decided'; })) return;
     runCheck();
@@ -8841,7 +8868,7 @@
       el.appendChild(row);
       if (SSN.note) {
         var ng = SSN.note.engine;
-        el.appendChild(h('p', { class: 'field-note ss-sure__note', id: 'ss-exit-note', role: 'status', tabindex: '-1', 'data-note': ng ? ng.words || 'need-equation' : SSN.note.key,
+        el.appendChild(h('p', { class: 'field-note ss-sure__note', id: 'ss-exit-note', role: 'status', tabindex: '-1', 'data-note': ng ? ng.words || (ng.messageKey === 'fin-side-work' ? ng.messageKey : 'need-equation') : SSN.note.key,
           text: ng ? (ng.words ? t(ng.words) : engineText(ng)) : t(SSN.note.key, { n: SSN.note.n }) }));
       }
       var check = $('btn-check');

@@ -633,22 +633,43 @@ this one describes the layout at more length, file by file. If they disagree, th
   answers tried with no work on one problem (`state.aoTried`, memory only) show the `ao-nudge` line over the feedback;
   `tree.aoNudged` counts those problems per skill for the flag `answer-guessing` (move `show-one-step`; `handoff.answerGuessing`
   in `src/tree-config.js`). Tested by `test/answer-only.js` (in `npm test`) and `test/e2e.js` (`E2E_ONLY=answer-only`).
-- Natural work (ideas step 1; engine only, nothing new on the page). Story side work (review item 246): in word mode on
-  a story whose answer is one number (`P.numeric`: a Simplify or Evaluate target), a line with no letter and only "="
-  whose worked-out sides use only the target's numbers (or an earlier side line's result) and are worth a part of the
-  target (any piece of it, or the sum or product of two or more terms or factors of one of its sums or products, in any
-  order: `storySide(P, L, trees, known)` in `src/engine.js`) is `status: 'side'` when true ("5 + 1 + 13 + 9 + 12 = 40"
-  then "40/5 = 8" on a mean; "3 · 7 = 21" on "Evaluate 5 + 3m for m = 7"); with its result off, where it would be the
-  student's equation, it is `false-arithmetic` and not the model line. A line worth no part of the target, or with other
-  numbers, keeps `model-mismatch`; a plain Simplify problem (no story) and a story checked without `word` (Regents
-  practice) are judged as before. The decimal comma (review item 248; the owner: a decimal wherever it is clear, in any
+- Natural work (ideas step 1; the engine, and nothing new on the screen). Story side work (review item 246): in word
+  mode on a story whose answer is one number (`P.numeric`: a Simplify or Evaluate target), a line with no letter and
+  only "=" whose worked-out sides use only the target's numbers (or an earlier side line's result) and are worth a part
+  of the target (any piece of it, one signed term of one of its sums, or the sum or product of two or more terms or
+  factors of one of its sums or products, in any order: `storySide(P, L, trees, known)` in `src/engine.js`) is
+  `status: 'side'` when true ("5 + 1 + 13 + 9 + 12 = 40" then "40/5 = 8" on a mean; "3 · 7 = 21" on "Evaluate 5 + 3m for
+  m = 7"; "−3 · −2 = 6" on 2x² − 3x for x = −2); with its result off, where it would be the student's equation, it is
+  `false-arithmetic` and not the model line. Before any line checks out, a sum or product of the story's numbers with no
+  "=" ("5 + 1 + 13 + 9 + 12") is side work too (never one with a division, a root or a power: "9√3/9" on 9/√3 is a try
+  at the whole problem). Side work alone is `state: 'incomplete'` with `fin-side-work` ("Your side work is correct. Keep
+  going until a line answers the question."), never `no-steps`. A line worth no part of the target, or with other
+  numbers, keeps `model-mismatch`; a plain Simplify problem (no story) is judged as before, while Regents practice's
+  word items (`checkOpts` in `src/regents.js`, `word: true`) get side lines too. On a problem with no letter at all
+  (`letterFree(P)`) an "x" between two numbers is read as × ("2 x 9 = 18": the phone's first keys have x), in `check()`,
+  `locate()`, `follows()` and `normalizeMap(raw, P)` alike (`timesX`). On a story, a last line of words with one number,
+  the value of the last line that checked out ("The mean is 8 goals"), is a note about the step (`sentenceAnswer`; a
+  story with one unknown, never with "not", "at least", "or", "equals" ...), and a word label in front of a chain of number work ("mean = 40/5 = 8") is read like
+  "mean = 8" (`NUMBER_LABEL_CHAIN`). The page starts an empty line, not a copy, after a story's number line with "=" or a
+  line the last check called side work (`sideWorkAt` in `src/app.js`), and a side line's mark is read once ("Side work,
+  set apart from your steps"). The decimal comma (review item 248; the owner: a decimal wherever it is clear, in any
   language): `normalize()` and `normalizeMap()` read a comma between digits with no space after it as a decimal point
-  (`DECIMAL_COMMA`, `decimalComma`: "x = 2,5" is 2.5, "x ≈ 3,33", "√6,25", "2,4x"), the rule the data kind reads
-  "r ≈ 0,85" by; never a thousands comma (three digits after it unless the whole part is 0: "1,000" is 1000, "0,125" is
-  0.125), a list ("1,2,3": a comma right before or after the number), a point alone in its parentheses ("(2,5)",
-  "(-2,5)") or a comma with a space ("x = 2, 5" and "x = 2 or x = 5" stay two answers, so "x = 2,5" on a quadratic with
-  roots 2 and 5 is now the decimal 2.5). Tested by `test/cases.js` (NW1 to NW13, DC1 to DC13; RV144 and RV146 now read
-  "2,5" as 2.5).
+  (`DECIMAL_COMMA`, `decimalComma`: "x = 2,5" is 2.5, "x ≈ 3,33", "√6,25", "2,4x", "4(2,5) + 8", "(−2,5)^2"), the rule
+  the data kind reads "r ≈ 0,85" by; never a thousands comma (three digits after it unless the whole part is 0: "1,000"
+  is 1000, "0,125" is 0.125), a list ("1,2,3": a comma right before or after the number), a point alone in its
+  parentheses ("(2,5)", "(-2,5)"; not after a number, a letter or ")" and not before a power or "("), the comma between
+  two equations ("2x+y=5,3x-y=10", a system) or a comma with a space ("x = 2, 5" and "x = 2 or x = 5" stay two answers).
+  A comma that may mean either is read both ways (`commaRead` in `check()`, by the comma's digits through `COMMA_READ`):
+  when the decimal reading leaves the line needing another look and the list reading checks out ("x=4,5" on a quadratic
+  with roots 4 and 5, "x=-3,3"), or a thousands comma does and the decimal does not ("x = 2,625" on 4x = 10,5), the
+  other reading stands; else the decimal. A line with a comma read as a decimal carries `readAs` ("x = -3.3": the
+  teacher view's Notes say "read as …"), "See what you found" labels the student's own "2,5", and on a system two
+  numbers alone ("2,5", "2, 5") are the point (`BARE_PAIR`). The leak guard reads a decimal comma the same way
+  (`answerSpellings`: "0,125", "x ≈ 0,333"; also "1,125" as 1.125 and "2,000" as 2000, to stay on the safe side).
+  "What's next?" on a story whose answer is a number plans its first piece of number work (or substituting on an
+  Evaluate story), not "Write the equation from the words". Tested by `test/cases.js` (NW1 to NW25, DC1 to DC31, the
+  leak cases DCL1 to DCL7; RV144 and RV146 read "2,5" as 2.5; a case's `expect.readAs` checks each line's reading) and
+  `test/e2e.js` (`E2E_ONLY=natural`: the words, marks, Enter, "What's next?", the picture and the teacher's Notes).
 - Messy lines (build step 1): before checking a Solve, Simplify, Factor, Evaluate, system or literal-equation problem
   (`cleanable(P)`), `check()` reads each line through `StepCheck.lineSpan(raw)` / `cleanLine(raw)`: step numbers,
   "Step 2:", bullets and a label before a colon in front; check marks, "!", smileys, "<-- answer", a note in
@@ -1317,7 +1338,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # explorer, find, gloss, handoff, own, quick, regents, review, school, links, print, brief, regents-day, small, session, size, speak, used,
+                     # explorer, find, gloss, handoff, natural, own, quick, regents, review, school, links, print, brief, regents-day, small, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

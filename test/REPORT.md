@@ -3,12 +3,12 @@
 Engine version 0.13.0, run 2026-12-13.
 
 ```
-Step cases: 1628
-  First wrong step found in the right place: 1628/1628 (100%)
-  Finished / unfinished state correct: 1628/1628 (100%)
-  Mistake type detected (where specified): 524/524 (100%)
-  Cases fully passing: 1628/1628 (100%)
-Answer-leak guard: 587/587; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 1658
+  First wrong step found in the right place: 1658/1658 (100%)
+  Finished / unfinished state correct: 1658/1658 (100%)
+  Mistake type detected (where specified): 523/523 (100%)
+  Cases fully passing: 1658/1658 (100%)
+Answer-leak guard: 594/594; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -37,6 +37,18 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | NW11 | word | guard: a true line whose value is no part of the target keeps "doesn't match the story" | line 1 | line 1 (wrong) |  | pass |
 | NW12 | word | guard: the story's numbers put together the wrong way keep "doesn't match the story" | line 1 | line 1 (wrong) |  | pass |
 | NW13 | numeric | guard: on a plain Simplify problem (no story) a number line is the work itself, judged as before | line 1 | line 1 (wrong) |  | pass |
+| NW14 | word | side work alone is correct so far (was: no-steps, "Write a full step") | none | none (incomplete) |  | pass |
+| NW15 | word | one signed term of a sum (−3 · −2 = 6 in 2(−2)² − 3(−2)) is side work (was: model-mismatch on line 3) | none | none (complete) |  | pass |
+| NW16 | word | the sum written with no "=" before any line checks out is side work (was: model-mismatch) | none | none (complete) |  | pass |
+| NW17 | word | "x" typed for times on a story with no letter (was: model-mismatch) | none | none (complete) |  | pass |
+| NW18 | numeric | "x" typed for times on a plain Simplify problem with no letter | none | none (complete) |  | pass |
+| NW19 | word | guard: a try at the whole problem with no "=" is never side work (9√3/9 is √3, a piece of 9/√3) | line 2 | line 2 (wrong) |  | pass |
+| NW20 | word | a sentence answer after the work is a note about the step (was: unreadable line 3) | none | none (complete) |  | pass |
+| NW21 | word | guard: a sentence with another number stays unreadable | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
+| NW22 | word | guard: a sentence that turns the answer down stays unreadable | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
+| NW23 | word | a sentence answer after a story's equation is a note too | none | none (complete) |  | pass |
+| NW25 | word | guard: "a equals 4" on a system story is a line of math, never a sentence answer (b = 4 is the line before) | unreadable line 8 | unreadable line 8 (unreadable) |  | pass |
+| NW24 | word | a word label in front of a chain of number work (was: unreadable) | none | none (complete) |  | pass |
 | DC1 | linear | a Spanish decimal comma (was: read as x = 2 or x = 5) | none | none (complete) |  | pass |
 | DC2 | linear | a decimal comma in English too | none | none (complete) |  | pass |
 | DC3 | rounding | a rounded answer with a decimal comma | none | none (complete) |  | pass |
@@ -44,12 +56,30 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | DC5 | linear | a decimal comma inside parentheses that is no point | none | none (complete) |  | pass |
 | DC6 | linear | three digits after a comma with a whole part of 0 are a decimal | none | none (complete) |  | pass |
 | DC7 | numeric | a decimal comma under a square root | none | none (complete) |  | pass |
-| DC8 | quadratic | x = 2,5 is the decimal 2.5, not the roots 2 and 5 (the owner's decision; was complete) | line 1 | line 1 (wrong) |  | pass |
+| DC8 | quadratic | x = 2,5 on a quadratic with roots 2 and 5: the decimal 2.5 needs another look and the list checks out, so the list stands | none | none (complete) |  | pass |
 | DC9 | quadratic | guard: with a space after the comma, x = 2, 5 stays two answers | none | none (complete) |  | pass |
 | DC10 | quadratic | guard: "x = 2 or x = 5" stays two answers | none | none (complete) |  | pass |
 | DC11 | linear | guard: a thousands comma stays a thousands comma | none | none (complete) |  | pass |
 | DC12 | quadratic | guard: a run of bare commas stays a list of answers | none | none (complete) |  | pass |
 | DC13 | system | guard: a point alone in its parentheses stays a point | none | none (complete) |  | pass |
+| DC14 | quadratic | two answers with a comma and no space, smallest first (was: flagged as the decimal 4.5) | none | none (complete) |  | pass |
+| DC15 | quadratic | two answers with a comma and no space, the negative first (was: flagged as -2.3) | none | none (complete) |  | pass |
+| DC16 | quadratic | x=-3,3 on x² − 9 = 0 (was: flagged as -3.3) | none | none (complete) |  | pass |
+| DC17 | absolute | x=-4,4 on \|x\| = 4 (was: flagged as -4.4) | none | none (complete) |  | pass |
+| DC18 | quadratic | neither reading checks out: the decimal reading stands, and the teacher sees how it was read | line 1 | line 1 (wrong) |  | pass |
+| DC19 | system | a system's two equations joined by a bare comma (was: the problem was not read) | none | none (complete) |  | pass |
+| DC20 | system | a Spanish system joined by a bare comma (was: the problem was not read) | none | none (complete) |  | pass |
+| DC21 | system | the two equations copied with a bare comma are a correct line (was: changes-solutions) | none | none (complete) |  | pass |
+| DC22 | quadratic | guard: x = 2,5 or x = 3 stays the decimal 2.5 and 3 | none | none (complete) |  | pass |
+| DC23 | numeric | a decimal comma in a product with parentheses (was: unreadable) | none | none (complete) |  | pass |
+| DC24 | numeric | a decimal comma in parentheses raised to a power (was: unreadable) | none | none (complete) |  | pass |
+| DC25 | numeric | a negative decimal comma squared, in Spanish (was: unreadable) | none | none (complete) |  | pass |
+| DC26 | numeric | a number times a negative decimal comma (was: unreadable) | none | none (complete) |  | pass |
+| DC27 | linear | three digits after the comma: the thousands reading needs another look and the decimal checks out (was: read as 2625) | none | none (complete) |  | pass |
+| DC28 | linear | the teacher sees how a decimal comma was read | none | none (complete) |  | pass |
+| DC29 | system | two numbers alone with a comma on a system are the point (was: a side calculation 2.5) | none | none (complete) |  | pass |
+| DC30 | system | two numbers alone with a comma and a space on a system are the point (was: unreadable) | none | none (complete) |  | pass |
+| DC31 | system | guard: the point with its values swapped is still flagged | line 1 | line 1 (wrong) | coordinates-swapped | pass |
 | MS1 | parsing | a line of words about the step is a note, and the lines after it are checked | none | none (complete) |  | pass |
 | MS2 | parsing | the same operation under both sides ("/2 /2") is a note | none | none (complete) |  | pass |
 | MS3 | parsing | ÷ and − under both sides are notes too | none | none (complete) |  | pass |
@@ -2245,6 +2275,13 @@ prime | yes | yes | pass |
 | GL66-F6 | Put 4 in for x once, then add. | no | no | pass |
 | RE12L | Try x = 64. | yes | yes | pass |
 | RF5 | Try x = 1225. | yes | yes | pass |
+| DCL1 | Try x = 0,125. | yes | yes | pass |
+| DCL2 | The answer is 0,125 | yes | yes | pass |
+| DCL3 | x ≈ 0,333 | yes | yes | pass |
+| DCL4 | Is it x = 1,125? | yes | yes | pass |
+| DCL5 | So x = 2,000. | yes | yes | pass |
+| DCL6 | Is x = 2,5? | yes | yes | pass |
+| DCL7 | What can you do to both sides of 2x = 5? | no | no | pass |
 
 ## AI example verifier
 

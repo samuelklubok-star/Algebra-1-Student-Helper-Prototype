@@ -9,8 +9,8 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 
 | Kind of text | Language | Texts | Words | Average grade | Over grade 8 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| checker messages | English | 142 | 2294 | 2.1 | 0 |
-| checker messages | Spanish | 142 | 2288 | 2.7 | 0 |
+| checker messages | English | 143 | 2307 | 2.1 | 0 |
+| checker messages | Spanish | 143 | 2301 | 2.7 | 0 |
 | glossary | English | 92 | 1172 | 2.7 | 0 |
 | glossary | Spanish | 92 | 1160 | 1.4 | 0 |
 | hints | English | 162 | 2812 | 2.2 | 0 |

@@ -273,7 +273,15 @@
     // is still the kind's own (builderFor: ew)
     if (P.kind === 'expwrite' && opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word', ew: true, seq: !!P.seq };
     if (P.kind === 'expwrite') return expWritePlan(P, fromText);
-    // a story problem from the start: the move is to write the equation; its text stays hidden (the story is what to read)
+    // a story problem from the start: the move is to write the equation; its text stays hidden (the story is what to read).
+    // A story whose answer is one number (a Simplify or Evaluate target, P.numeric) has no equation to write: the move is
+    // the first piece of number work its hidden target needs, put the number in on an Evaluate story (ideas step 1
+    // review, as side work like "5 + 1 + 13 + 9 + 12 = 40" is accepted), still with nothing marked
+    if (opts.word && fromText == null && P.kind === 'expr' && P.numeric) {
+      var evs = /^\s*(?:evaluate|eval[uú]a|evaluar)\b/i.test(P.raw || ''), nb = null;
+      if (!evs) { try { nb = numericPlan(S.normalize(P.body), S.terms(S.normalize(P.body)), P.raw); } catch (e12) { nb = null; } }
+      return { ok: true, move: evs ? 'substitute' : nb ? nb.move : 'simplify-number', focus: { start: 0, end: 0 }, text: '', kind: 'expr' };
+    }
     if (opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word' };
     // an equation in more than one letter (Part 3, extension 1): the engine names the move toward the target letter
     if (P.kind === 'literal') {

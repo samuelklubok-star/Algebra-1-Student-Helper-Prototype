@@ -13323,6 +13323,102 @@ async function messyChecks(browser) {
   }
 }
 
+// Natural work (ideas step 1, its review): story side work and the decimal comma on the page. The engine's verdicts are
+// test/cases.js's (NW, DC); here the words, marks, Enter, "What's next?" and the picture a student sees.
+async function naturalChecks(browser) {
+  const STR = require('../src/strings.js'), PDATA = require('../src/problems.js'), MOVES = require('../data/moves.json');
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const open = async (page, id) => {
+    const p = PDATA.problems.find((q) => q.id === id);
+    await page.click('#tab-' + p.topic);
+    if (!(await page.$('.problem-btn[data-id="' + id + '"]'))) await page.click('#more-practice');
+    await page.click('.problem-btn[data-id="' + id + '"]');
+  };
+  const fillLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0 && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
+  const keyPress = async (page, sel) => { await page.focus(sel); await page.keyboard.press('Enter'); };
+  const MEAN = 'pool-stat-mean-median-4', TICKETS = 'pool-found-order-of-operations-1';
+  ok('natural: the mean story is (5 + 1 + 13 + 9 + 12)/5 and the ticket story 2 · 9 + 5 · 3', PDATA.problems.find((q) => q.id === MEAN).target === 'Simplify (5 + 1 + 13 + 9 + 12)/5' && PDATA.problems.find((q) => q.id === TICKETS).target === 'Simplify 2 · 9 + 5 · 3');
+  for (const c of [{ lang: 'en', opts: {} }, { lang: 'es', opts: { query: '?lang=es', viewport: { width: 390, height: 800 } } }]) {
+    const T = STR[c.lang];
+    const { page, ctx, errors } = await newPage(browser, c.opts);
+    outside(page);
+    // ---- side work alone: "so far, so good" with the side-work sentence, never "Write a full step"
+    await open(page, MEAN);
+    await fillLines(page, ['5 + 1 + 13 + 9 + 12 = 40']);
+    await keyPress(page, '#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    let fb = await text(page, '#feedback-body');
+    const sideSaid = c.lang === 'en' ? 'Your side work is correct. Keep going until a line answers the question.' : STR.es.engine['fin-side-work'];
+    ok('natural (' + c.lang + '): a side line alone says "' + T['incomplete-t'] + '" and the side-work sentence, not "' + T['nosteps-t'] + '"', fb.includes(T['incomplete-t']) && fb.includes(sideSaid) && !fb.includes(T['nosteps-t']) && !fb.includes(T['nosteps-b']), fb.slice(0, 300));
+    const m0 = (await marks(page, 1))[0];
+    const said = await page.$eval('#line-0', (el) => (el.getAttribute('aria-describedby') || '').split(' ').map((id) => (document.getElementById(id) || {}).textContent || '').join(' | '));
+    const noteHidden = await page.$eval('#row-0 .row-note', (el) => el.getAttribute('aria-hidden'));
+    ok('natural (' + c.lang + '): the side line is marked side with "' + T['note-side'] + '" under it, and a screen reader hears "' + T['sr-side'] + '" once', m0.status === 'side' && m0.note === T['note-side'] && m0.sr === T['sr-side'] && noteHidden === 'true' && said.split(T['note-side']).length - 1 <= (T['sr-side'].toLowerCase().includes(T['note-side']) ? 1 : 0) && said.includes(T['sr-side']), JSON.stringify({ m0, said, noteHidden }));
+    // ---- Enter after a side line starts an empty line, never a copy of it
+    await page.focus('#line-0');
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#line-1');
+    ok('natural (' + c.lang + '): Enter after the side line starts an empty line (no copy to erase)', (await page.inputValue('#line-1')) === '' && !(await page.$('#row-1 .row-copied, #copy-note-1')), await page.inputValue('#line-1'));
+    await page.keyboard.type('40/5 = 8');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#line-2');
+    await page.fill('#line-2', c.lang === 'en' ? 'The mean is 8 goals' : 'La media es 8 goles');
+    await keyPress(page, '#btn-check');
+    await page.waitForSelector('#feedback-body .verdict .cele');
+    const r2 = await marks(page, 3);
+    ok('natural (' + c.lang + '): side work, the division and a sentence answer finish the story; the sentence is "' + T['note-words'] + '"', r2[0].status === 'side' && r2[1].status === 'ok' && (await text(page, '#row-2 .row-note')) === T['note-words'], JSON.stringify(r2));
+    // ---- "x" typed for times on the ticket story
+    await open(page, TICKETS);
+    await fillLines(page, ['2 x 9 = 18', '5 x 3 = 15', '18 + 15', '33']);
+    await keyPress(page, '#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    const r3 = await marks(page, 4);
+    ok('natural (' + c.lang + '): "2 x 9 = 18" on the ticket story is side work, and the story finishes', r3[0].status === 'side' && r3[1].status === 'side' && !!(await page.$('#feedback-body .verdict .cele')), JSON.stringify(r3));
+    // ---- "What's next?" on a number story from the start: number work, never "Write the equation from the words"
+    await open(page, MEAN);
+    await keyPress(page, '#btn-next');
+    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
+    for (let k = 2; k <= 4; k++) { await page.click('#feedback-body [data-fk="nx-more"]'); await page.waitForSelector('[data-fk="nx-level-' + k + '"]'); }
+    await page.evaluate(() => { document.querySelectorAll('#feedback-body details').forEach((d) => { d.open = true; }); });
+    fb = await text(page, '#feedback-body');
+    const we = MOVES.find((m) => m.id === 'write-equation');
+    ok('natural (' + c.lang + '): "What\'s next?" on the mean story names number work, not "' + (c.lang === 'en' ? we.name : we.es) + '"', !fb.includes(c.lang === 'en' ? we.name : we.es) && fb.includes(c.lang === 'en' ? MOVES.find((m) => m.id === 'simplify-number').name : MOVES.find((m) => m.id === 'simplify-number').es), fb.slice(0, 400));
+    // ---- the decimal comma: "x = 2,5" on 2x = 5 finishes, and "See what you found" writes the student's own "2,5"
+    await customProblem(page, c.lang === 'en' ? 'Solve 2x = 5' : 'Resuelve 2x = 5');
+    await fillLines(page, ['x = 2,5']);
+    await keyPress(page, '#btn-check');
+    await page.waitForSelector('#feedback-body .verdict .cele');
+    const found = await page.evaluate(() => { const f = document.querySelector('#feedback-body figure.found'); return f ? { text: f.textContent, label: (f.querySelector('svg') || { getAttribute: () => '' }).getAttribute('aria-label') || '' } : null; });
+    ok('natural (' + c.lang + '): "x = 2,5" finishes 2x = 5' + (found ? ', and "See what you found" writes "2,5", never "2.5"' : ''), !found || ((found.text + found.label).includes('2,5') && !(found.text + found.label).includes('2.5')), JSON.stringify(found));
+    // ---- the decimal comma read both ways: "x=4,5" on a quadratic with roots 4 and 5 is the two answers
+    await customProblem(page, c.lang === 'en' ? 'Solve x^2 - 9x + 20 = 0' : 'Resuelve x^2 - 9x + 20 = 0');
+    await fillLines(page, ['x=4,5']);
+    await keyPress(page, '#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+    ok('natural (' + c.lang + '): "x=4,5" on a quadratic with roots 4 and 5 finishes (the comma of a list)', !!(await page.$('#feedback-body .verdict .cele')) && (await marks(page, 1))[0].status === 'ok', await text(page, '#feedback-body'));
+    if (c.lang === 'en') {
+      // the teacher sees how a decimal comma was read (Notes: "read as …")
+      await customProblem(page, 'Solve x^2 - 9 = 0');
+      await fillLines(page, ['x = -3,4']);
+      await keyPress(page, '#btn-check');
+      await page.waitForSelector('#row-0.is-wrong');
+      await teacherSwitch(page, '#teacher-toggle', true);
+      await page.waitForSelector('#teacher table');
+      const tv = await text(page, '#teacher');
+      ok('natural: the teacher view\'s Notes say how the comma was read ("read as x = -3.4")', tv.includes('read as x = -3.4'), tv.slice(0, 600));
+      await teacherSwitch(page, '#teacher-toggle', false);
+    }
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+    ok('natural (' + c.lang + '): nothing scrolls sideways', wide);
+    ok('natural (' + c.lang + '): nothing stored', await stored(page));
+    ok('natural (' + c.lang + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  ok('natural: nothing sent', sent.length === 0, sent.join(' | '));
+}
+
 async function dec3Checks(browser) {
   const STR = require('../src/strings.js'), PDATA = require('../src/problems.js'), TC = require('../src/tree-config.js');
   const XP = TC.game.xp;
@@ -16656,6 +16752,7 @@ let browser;
   if (process.env.E2E_ONLY === 'answer-only') { await answerOnlyChecks(browser); await finish(); return; }
   // E2E_ONLY=messy: build step 1, messy lines read and slips around words still flagged
   if (process.env.E2E_ONLY === 'messy') { await messyChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'natural') { await naturalChecks(browser); await finish(); return; }
   // E2E_ONLY=dec-6 runs the owner's decision 6 of the feel review alone ("Save my progress" on the session's closing screen)
   if (process.env.E2E_ONLY === 'dec-6') { await dec6Checks(browser); await finish(); return; }
 
@@ -16850,7 +16947,7 @@ let browser;
     await page.fill('#line-2', 'x = 1/2 or x = −3');
     await page.click('#btn-check');
     const abcMarks = await marks(page, 3);
-    ok('no-AI: an a, b, c line is a side calculation and the work finishes', abcMarks[0].status === 'side' && abcMarks[0].note === 'side calculation' && abcMarks[0].sr === 'Side calculation, not counted as a step' && isOkMark(abcMarks[1]) && isOkMark(abcMarks[2]) && (await text(page, '#feedback-body')).includes(require('../src/strings.js').en['done-t']), JSON.stringify(abcMarks));
+    ok('no-AI: an a, b, c line is a side calculation and the work finishes', abcMarks[0].status === 'side' && abcMarks[0].note === 'side calculation' && abcMarks[0].sr === 'Side work, set apart from your steps' && isOkMark(abcMarks[1]) && isOkMark(abcMarks[2]) && (await text(page, '#feedback-body')).includes(require('../src/strings.js').en['done-t']), JSON.stringify(abcMarks));
     // a sign slip on one value: the usual "needs another look" mark, "doesn't follow" and the existing sign-slip question
     await page.fill('#line-0', 'a = 2, b = −5, c = −3');
     await page.click('#btn-check');
@@ -22918,6 +23015,7 @@ let browser;
   await feel13Checks(browser);
   await dec3Checks(browser);
   await messyChecks(browser);
+  await naturalChecks(browser);
   await answerOnlyChecks(browser);
   await checkWorkChecks(browser);
   await schoolChecks(browser);

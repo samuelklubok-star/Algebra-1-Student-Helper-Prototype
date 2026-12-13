@@ -58,6 +58,9 @@ D.problems.forEach((p) => {
     // (a classify story, extension 7: the move is to decide the type, and its hidden target is not the text either)
     // (a meaning question, Part 4 item 14: the move is to say what it means, and nothing of the question is marked) (a graph story, extension 6: plot or draw, nothing of the hidden target marked)
     if (P.kind === 'interpret') ok(pl.kind === 'interpret' && pl.move === 'interpret' && pl.text === '' && pl.focus.start === 0 && pl.focus.end === 0, `${where}: a meaning question: say what it means, nothing marked`);
+    // (a story whose answer is one number, ideas step 1 review: its first piece of number work, or putting the number in
+    // on an Evaluate story, never "write the equation", and nothing of the hidden target marked)
+    else if (word && from == null && P.kind === 'expr' && P.numeric) ok(pl.kind === 'expr' && pl.move !== 'write-equation' && pl.text === '' && pl.focus.start === 0 && pl.focus.end === 0 && (pl.move === 'substitute') === /^\s*evaluate\b/i.test(text), `${where}: a number story from the start: its number work (substitute on an Evaluate story), nothing of its hidden target marked (${pl.move})`);
     else if (word && from == null) ok(((pl.kind === 'word' && pl.move === 'write-equation') || (pl.kind === 'classify' && pl.move === 'classify') || pl.kind === 'data' || pl.kind === 'graph') && pl.text === '', `${where}: a story from the start: write the equation (or decide the type), and its hidden equation is not the text`);
     else ok(pl.focus.start >= 0 && pl.focus.end <= pl.text.length && pl.focus.end > pl.focus.start, `${where}: the focus is inside the line`);
     const next = i < sol.length ? S.normalize(sol[i]) : null;

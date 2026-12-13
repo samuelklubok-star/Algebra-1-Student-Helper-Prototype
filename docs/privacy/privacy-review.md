@@ -466,10 +466,12 @@ line in the page's own code, off, read from no address or storage. Nothing new i
 ## Natural work: story side work and the decimal comma (ideas step 1, December 2026)
 
 The engine now reads more of what students write on paper: a true number line worked out on the side of a story
-("5 + 1 + 13 + 9 + 12 = 40" before "40/5 = 8") and a decimal comma ("x = 2,5"). Both are read in the page, on the lines
-on screen, during the check; the results of the side lines live only in that check's result in the page's memory, like
-the check itself. The page does not ask for or keep the student's language for this (the comma is read the same way in
-every language). Nothing new is stored in the browser or sent, and the class totals have no new field.
+("5 + 1 + 13 + 9 + 12 = 40" before "40/5 = 8"), a sentence answer after the work and a decimal comma ("x = 2,5", read
+both ways when it could be a list). All are read in the page, on the lines on screen, during the check; the results of
+the side lines and which reading of a comma stood live only in that check's result in the page's memory, like the check
+itself (the teacher view's Notes may say "read as x = 2.5"). The page does not ask for or keep the student's language
+for this (the comma is read the same way in every language). Nothing new is stored in the browser or sent, and the class
+totals have no new field.
 
 ## Risks and what was done about them
 

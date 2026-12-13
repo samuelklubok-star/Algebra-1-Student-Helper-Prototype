@@ -232,8 +232,10 @@ typed lines ──────────────────────�
   same solutions counts), with its own slips: starting amount and rate swapped, adding instead of multiplying, the
   rate instead of the growth factor, the wrong operation, and "at least" / "at most". On a story whose answer is one
   number, a true line worked on the side with the story's numbers ("5 + 1 + 13 + 9 + 12 = 40" before "40/5 = 8") is
-  side work, not a mismatch with the story. A comma between digits with no space after it is a decimal point in every
-  language ("x = 2,5" is 2.5); "1,000", "(2,5)" and "x = 2, 5" keep their old meaning.
+  side work, not a mismatch with the story, and an answer written as a sentence after the work ("The mean is 8 goals")
+  is a note. A comma between digits with no space after it is a decimal point in every language ("x = 2,5" is 2.5);
+  "1,000", "(2,5)", "x = 2, 5" and two equations joined by a comma keep their old meaning, and a line like "x=4,5" that
+  could be two answers is read both ways: the reading that checks out stands.
 - **The pictures follow the engine.** In explore mode every line the pictures write comes from `StepCheck.rewrite()`, is checked with `check()` before it goes on the sheet, and is then checked again like any typed line. Every picture is drawn from the engine's own reading of the line (`StepCheck.terms()`), so it can't show something different from what was written. A picture card for a flagged mistake draws only the line the student got right, as written; its flip demo is a different group with other numbers that `check()` and `leakCheck()` vouch for, like an AI worked example; and Node and browser tests scan every word, label and aria label of every card, in English and Spanish, against the corrected line, the totals and the answer.
 - **The AI only works with words and pictures.** It reads photos and writes hints. Prompts mark the real answer as secret, every hint passes `leakCheck()`, and every example passes `verifyExample()`.
 - **Built-in hints** cover every mistake type, so the page still works with no AI.

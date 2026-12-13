@@ -3052,11 +3052,23 @@ StepCheckBoot.add("engine.js", (function () {
   var SET_BRACES = /^(\s*(?:[a-zA-Z]\s*(?:=|∈)\s*)?)\{(?![^{}]*\d,\d)([^{}]*,[^{}]*)\}(?=[\s.]*$)/g;
   function setBraces(m, head, list) { return head.replace('∈', '=') + list; }
   var DECIMAL_COMMA = /(^|[^\d,.])(\d+),(\d+)(?![\d,])/g;
+  var COMMA_READ = null, COMMA_SEEN = null;
   function decimalComma(m, pre, ip, fp, idx, t) {
-    if (fp.length === 3 && !/^0+$/.test(ip)) return m;
-    var before = t.slice(0, idx + pre.length), after = t.slice(idx + m.length);
-    if (/\(\s*[-+]?\s*$/.test(before) && /^\s*\)/.test(after)) return m;
-    return pre + ip + '.' + fp;
+    var tok = ip + ',' + fp, how = COMMA_READ && Object.prototype.hasOwnProperty.call(COMMA_READ, tok) ? COMMA_READ[tok] : null;
+    var before = t.slice(0, idx + pre.length), after = t.slice(idx + m.length), out = m, kind;
+    if (/\(\s*[-+]?\s*$/.test(before) && !/(?:[\d)]\s*|[a-z√])\(\s*[-+]?\s*$/.test(before) &&
+      /^\s*\)\s*(?:$|[,;.:]|(?:and|or|y|o)\b)/.test(after)) kind = 'point';
+    else if (/[=<>][^,;]*$/.test(before) && /^[a-z(]/.test(after) && /^[^,;]*[=<>]/.test(after)) kind = 'join';
+    else if (how === 'list') kind = 'list';
+    else if (fp.length === 3 && !/^0+$/.test(ip) && how !== 'decimal') kind = 'thousands';
+    else { kind = 'decimal'; out = pre + ip + '.' + fp; }
+    if (COMMA_SEEN) COMMA_SEEN.push({ tok: tok, kind: kind });
+    return out;
+  }
+  function commaTokens(text) {
+    var saved = COMMA_SEEN;
+    COMMA_SEEN = [];
+    try { normalize(text); return COMMA_SEEN; } finally { COMMA_SEEN = saved; }
   }
   var DOLLAR = /\$\s*(?=[\d.(-])/g;
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
@@ -4046,6 +4058,7 @@ StepCheckBoot.add("engine.js", (function () {
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
     'fin-isolate': 'Every step is correct so far. Keep going until {v} is by itself.',
     'fin-keep-going': 'Every step is correct so far. Keep going.',
+    'fin-side-work': 'Your side work is correct. Keep going until a line answers the question.',
     'fin-sqrt-negative': 'Every step is correct so far. What does a negative number inside the square root tell you about the solutions?',
     'need-equation': 'First write an equation that matches the story, using the letter {v}. Then solve it.',
     'need-equations': 'First write equations that match the story, using the letters {a} and {b}. Then solve them.',
@@ -4228,12 +4241,15 @@ StepCheckBoot.add("engine.js", (function () {
 
 
   var NUMBER_LABEL = /^\s*([a-z]{1,12}|[a-z]\s*\(\s*[-\u2212]?\s*[0-9.]+\s*\)|[a-z]_\{?[0-9]+\}?)\s*=\s*([^=<>\u2264\u2265\u2260]+)$/i;
+  var NUMBER_LABEL_CHAIN = /^\s*([a-z]{1,12}|[a-z]\s*\(\s*[-\u2212]?\s*[0-9.]+\s*\)|[a-z]_\{?[0-9]+\}?)\s*=\s*([^=<>\u2264\u2265\u2260]+(?:=[^=<>\u2264\u2265\u2260]+)+)$/i;
   function numberLabel(raw, letter) {
-    var m = NUMBER_LABEL.exec(String(raw == null ? '' : raw));
+    var m = NUMBER_LABEL.exec(String(raw == null ? '' : raw)), chain = false;
+    if (!m) { m = NUMBER_LABEL_CHAIN.exec(String(raw == null ? '' : raw)); chain = true; }
     if (!m) return null;
     if (letter && m[1].toLowerCase() === letter) return null;
     var L = parseLine(m[2]);
-    if (L.kind !== 'expr' || L.error || (L.vars || []).length) return null;
+    if (L.error || (L.vars || []).length) return null;
+    if (chain ? (L.kind !== 'statement' || L.special || !isEquationOnly(L)) : L.kind !== 'expr') return null;
     return m[2];
   }
   function numericLineError(P, L, word, text) {
@@ -4675,8 +4691,11 @@ StepCheckBoot.add("engine.js", (function () {
   }
   function sideIn(x, list) { return list.some(function (y) { return near(x, y, 1e-9); }); }
   function storySide(P, L, trees, known) {
-    if (!(P && P.kind === 'expr' && P.numeric) || !L || L.kind !== 'statement' || L.special || L.parts.length !== 1) return null;
-    if ((L.vars || []).length || !isEquationOnly(L) || L.parts[0].sides.length < 2) return null;
+    if (!(P && P.kind === 'expr' && P.numeric) || !L || (L.vars || []).length) return null;
+    var lone = L.kind === 'expr', plainOps = true;
+    if (!lone && (L.kind !== 'statement' || L.special || L.parts.length !== 1 || !isEquationOnly(L) || L.parts[0].sides.length < 2)) return null;
+    if (lone) L.node.traverse(function (n) { if (n.isFunctionNode || (n.isOperatorNode && !/^(?:add|subtract|multiply|unaryMinus|unaryPlus)$/.test(n.fn))) plainOps = false; });
+    if (!plainOps) return null;
     var nums = (known || []).slice(), vals = [];
     var combos = function (items, add) {
       if (items.length < 2 || items.length > SIDE_MAX_TERMS || items.some(function (x) { return x === null; })) return;
@@ -4695,7 +4714,9 @@ StepCheckBoot.add("engine.js", (function () {
         if (x !== null) vals.push(x);
         var pf = parent && parent.isOperatorNode ? parent.fn : null;
         if (n.isOperatorNode && (n.fn === 'add' || n.fn === 'subtract') && !/^(?:add|subtract|unaryMinus)$/.test(pf || '')) {
-          combos(signedTerms(n).map(function (t) { var v = sideNum(t.node); return v === null ? null : t.sign * v; }), true);
+          var tv = signedTerms(n).map(function (t) { var v = sideNum(t.node); return v === null ? null : t.sign * v; });
+          tv.forEach(function (v) { if (v !== null) vals.push(v); });
+          combos(tv, true);
         } else if (n.isOperatorNode && n.fn === 'multiply' && pf !== 'multiply') {
           var fs = [];
           (function walk(m) { if (m.isOperatorNode && m.fn === 'multiply') m.args.forEach(walk); else fs.push(sideNum(m)); })(n);
@@ -4704,7 +4725,7 @@ StepCheckBoot.add("engine.js", (function () {
       });
     });
     var worked = 0, plain = 0;
-    var sides = L.parts[0].sides;
+    var sides = lone ? [L] : L.parts[0].sides;
     for (var i = 0; i < sides.length; i++) {
       var sn = strip(sides[i].node), x = sideNum(sides[i].node);
       if (x === null) return null;
@@ -4715,7 +4736,7 @@ StepCheckBoot.add("engine.js", (function () {
       worked++;
     }
     if (!worked) return null;
-    if (stmtTruth(L, 0)) return 'side';
+    if (lone || stmtTruth(L, 0)) return 'side';
     return worked === 1 && plain === sides.length - 1 ? 'false' : null;
   }
 
@@ -6490,13 +6511,79 @@ StepCheckBoot.add("engine.js", (function () {
     return P.kind === 'statement' || P.kind === 'expr' || P.kind === 'system' || P.kind === 'literal';
   }
 
+  var TIMES_X = /(\d)(\s*)[xX](\s*)(?=\d)/g;
+  function letterFree(P) {
+    if (!P || !P.ok || P.kind !== 'expr' || !P.numeric) return false;
+    return !/[a-z]/.test(normalize(P.raw || '').replace(/\b(?:sqrt|abs)\b/g, ''));
+  }
+  function timesX(P, text) { return letterFree(P) && text != null ? String(text).replace(TIMES_X, '$1$2×$3') : text; }
+
+  function copyRead(m) { var o = {}; for (var k in m || {}) if (Object.prototype.hasOwnProperty.call(m, k)) o[k] = m[k]; return o; }
+  function commaRead(P, texts, opts) {
+    var seen = texts.map(function (t) { return commaTokens(t); });
+    var res = checkWith(P, texts, opts);
+    if (!res || !res.lines || !seen.some(function (x) { return x.length; })) return res;
+    var saved = COMMA_READ, use = copyRead(saved), ALTS = [['decimal', 'list'], ['thousands', 'decimal']];
+    try {
+      for (var i = 0; i < texts.length; i++) {
+        var ln = res.lines[i];
+        if (!ln || (ln.status !== 'wrong' && ln.status !== 'unreadable')) continue;
+        for (var a = 0; a < ALTS.length; a++) {
+          var toks = seen[i].filter(function (x) { return x.kind === ALTS[a][0]; });
+          if (!toks.length) continue;
+          var trial = copyRead(use), r2 = null;
+          for (var k = 0; k < toks.length; k++) trial[toks[k].tok] = ALTS[a][1];
+          COMMA_READ = trial;
+          try { r2 = checkWith(P, texts, opts); } catch (e) { r2 = null; }
+          COMMA_READ = use;
+          var l2 = r2 && r2.lines ? r2.lines[i] : null;
+          if (l2 && (l2.status === 'ok' || l2.status === 'side')) { res = r2; use = trial; COMMA_READ = use; break; }
+        }
+      }
+      res.lines.forEach(function (r, j) {
+        if (r.readAs || !r.normalized || j >= texts.length || r.status === 'empty' || r.status === 'unchecked') return;
+        if (commaTokens(texts[j]).some(function (x) { return x.kind === 'decimal' && r.normalized.indexOf(x.tok.replace(',', '.')) >= 0; })) r.readAs = r.normalized;
+      });
+    } finally { COMMA_READ = saved; }
+    return res;
+  }
+
+  var SENTENCE_NO = /\b(?:than|least|most|or|o|al menos|como mucho|como m[aá]ximo|mayor|menor|equals?|igual)\b/i;
+  function lineValue(r, P) {
+    if (!r || !r.normalized) return null;
+    var L = parseLine(r.normalized, P.kind === 'statement' ? P.variable : null);
+    if (L.error) return null;
+    if (L.kind === 'expr') return L.vars.length ? null : sideNum(L.node);
+    if (L.kind !== 'statement' || L.special || L.parts.length !== 1) return null;
+    var sd = L.parts[0].sides;
+    if (!L.vars.length) return sideNum(sd[sd.length - 1].node);
+    if (L.vars.length !== 1 || !isolated(L, L.vars[0])) return null;
+    var D = describeSet(L, L.vars[0]);
+    return D && !D.intervals.length && D.points.length === 1 ? D.points[0] : null;
+  }
+  function sentenceAnswer(P, text, res) {
+    var t = String(text == null ? '' : text);
+    if (!res || res.lastOkIndex < 0 || (P.kind !== 'expr' && P.kind !== 'statement') || /[=<>≤≥≠]/.test(t) || MS_REFUSE.test(t) || SENTENCE_NO.test(t)) return false;
+    if (!new RegExp('[' + LETTERS + ']{2,}').test(t)) return false;
+    var nums = t.replace(/(\d),(\d)/g, '$1.$2').match(/-?\d+(?:\.\d+)?(?:\/\d+)?/g) || [];
+    if (nums.length !== 1) return false;
+    var v = lineValue(res.lines[res.lastOkIndex], P), q = nums[0].split('/'), n = q.length === 2 ? Number(q[0]) / Number(q[1]) : Number(q[0]);
+    return v !== null && isFinite(n) && near(v, n, 1e-9);
+  }
+
   function check(problemRaw, lineTexts, opts) {
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
     var raws = lineTexts || [];
-    if (!cleanable(P)) return checkWith(P, raws, opts);
+    if (!cleanable(P)) return commaRead(P, raws, opts);
     var tidy = raws.map(cleanLine);
-    var res = checkWith(P, tidy, opts);
+    var res = commaRead(P, tidy.map(function (t) { return timesX(P, t); }), opts);
+    var su = res && res.ok ? res.firstUnreadable : -1;
+    if (opts && opts.word && su >= 0 && res.firstWrong < 0 && sentenceAnswer(P, tidy[su], res) &&
+      tidy.slice(su + 1).every(function (t) { return !normalize(t); })) {
+      tidy[su] = '';
+      res = commaRead(P, tidy.map(function (t) { return timesX(P, t); }), opts);
+    }
     if (res && res.lines) {
       res.lines.forEach(function (r) {
         if (r.index == null || r.index >= raws.length) return;
@@ -6531,7 +6618,7 @@ StepCheckBoot.add("engine.js", (function () {
     var lastIdx = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : -1;
     var canGiven = givensEligible(P, word), group = null;
     var zp = null, zpLine = false;
-    var storyKnown = [];
+    var storyKnown = [], lastSide = -1;
     for (var i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
       lines.push(r);
@@ -6565,11 +6652,12 @@ StepCheckBoot.add("engine.js", (function () {
       r.normalized = L.normalized;
       var j = L.kind === 'prime' ? judgePrimeLine(P, L, lastOk) :
         P.kind === 'expr' ? judgeExprLine(P, L, i === lastIdx) : judgeStatementLine(P, L, lastFull, i === lastIdx);
-      if (word && j.status === 'wrong' && P.kind === 'expr' && P.numeric && L.kind === 'statement') {
+      if (word && j.status === 'wrong' && P.kind === 'expr' && P.numeric && (L.kind === 'statement' || (L.kind === 'expr' && !lastOk))) {
         var sw = storySide(P, L, [P.expr, lastOk && lastOk.kind === 'expr' ? lastOk : null], storyKnown);
         if (sw === 'side') {
           j = { status: 'side', note: 'side calculation' };
-          storyKnown.push(sideNum(L.parts[0].sides[0].node));
+          storyKnown.push(sideNum(L.kind === 'expr' ? L.node : L.parts[0].sides[0].node));
+          lastSide = i;
         } else if (sw === 'false' && modelIndex < 0) j = { status: 'wrong', reason: 'false-arithmetic', as: L, notModel: true };
       }
       if (L.kind === 'prime' && !j.product) r.claim = 'prime';
@@ -6626,6 +6714,7 @@ StepCheckBoot.add("engine.js", (function () {
     var state, msg = null;
     if (firstWrong >= 0) state = 'wrong';
     else if (firstUnreadable >= 0) state = 'unreadable';
+    else if (lastOkIndex < 0 && lastSide >= 0) { state = 'incomplete'; msg = withMsg({}, 'fin-side-work'); }
     else if (lastOkIndex < 0) state = nonEmpty.length ? 'no-steps' : 'empty';
     else if (lastZeroCheck) { state = 'incomplete'; msg = withMsg({}, 'fin-keep-going'); }
     else if (word && modelIndex >= 0 && answerOnly(P, lines[modelIndex], lineTexts[modelIndex])) {
@@ -6838,7 +6927,11 @@ StepCheckBoot.add("engine.js", (function () {
   var PAIR_RE = /^\(\s*([^(),]+?)\s*,\s*([^(),]+?)\s*\)$/;
   var SPACED_PAIR_RE = /^([a-z])\s*=\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:\/\d+)?)\s+([a-z])\s*=\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:\/\d+)?)$/;
 
+  var BARE_PAIR = /^\s*([-+]?\s*\d+(?:\.\d+)?)\s*,\s*([-+]?\s*\d+(?:\.\d+)?)\s*\.?\s*$/;
+
   function parseSystemLine(P, raw) {
+    var bp = (P.variables || []).length === 2 ? BARE_PAIR.exec(String(raw == null ? '' : raw).replace(DASH_RE, '-')) : null;
+    if (bp) raw = '(' + bp[1] + ', ' + bp[2] + ')';
     var names = P.variables, s = normalize(raw);
     if (!s) return { kind: 'empty' };
     var lm = /^\(\s*([a-z])\s*,\s*([a-z])\s*\)\s*=\s*(\(.*\))$/.exec(s), order = names;
@@ -7290,7 +7383,7 @@ StepCheckBoot.add("engine.js", (function () {
         new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b')
       ];
       if (withAnswer) olds.push(new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?' + pm + e + tail));
-      for (j = 0; j < olds.length; j++) if (olds[j].test(texts[0])) return true;
+      for (j = 0; j < olds.length; j++) for (i = 0; i < texts.length; i++) if (olds[j].test(texts[i])) return true;
     }
     var tail2 = '(?![0-9^]|[./][0-9])(?![a-z(²³])', sign = '[+±]?\\s*\\(?\\s*[+±]?\\s*';
     var res = [
@@ -7403,7 +7496,7 @@ StepCheckBoot.add("engine.js", (function () {
     var u = t;
     if (words) u = u.replace(NUM_WORD_RE, function (m, w, half) { return String(NUM_WORDS[w]) + (half ? '.5' : ''); });
     u = u.replace(/(\d)\s+(?:and a half|y medio|y media)\b/g, '$1.5')
-      .replace(/(^|[^\d(.,])(\d+),(\d{1,2})(?![\d,])/g, '$1$2.$3')
+      .replace(/(^|[^\d(.,])(\d+),(\d+)(?![\d,])/g, function (m, a, ip, fp) { return fp.length !== 3 || /^0+$/.test(ip) ? a + ip + '.' + fp : m; })
       .replace(/(\d\.\d*?)0+(?!\d)/g, '$1').replace(/(\d)\.(?!\d)/g, '$1')
       .replace(/(^|[^\d./])(\d+)\s+(\d+)\/(\d+)(?![\d.\/])/g, function (m, pre, a, b, c) {
         return +b < +c && +c > 0 ? pre + (+a * +c + +b) + '/' + c : m;
@@ -7415,7 +7508,11 @@ StepCheckBoot.add("engine.js", (function () {
       })
       .replace(/\b(?:negative|negativo|negativa)\s+(?=\d)/g, '-')
       .replace(/((?:^|[^a-z])[a-z](?:\s+(?:is|es|equals|will be|será|queda|vale|da)\s+|\s*[=:<>≈]\s*))(?:minus|menos|-)\s+(?=\d)/g, '$1-');
-    return u === t ? [t] : [t, u];
+    var out = [t];
+    [u, u.replace(/(^|[^\d(.,])(\d+),(\d{3})(?![\d,])/g, '$1$2.$3'), u.replace(/(\d),(\d{3})(?!\d)/g, '$1$2')].forEach(function (x) {
+      if (out.indexOf(x) < 0) out.push(x);
+    });
+    return out;
   }
 
   var NUM_CTX = '(?:^\\s*|[=≈]\\s*|\\b(?:is|are|be|was|get|gets|got|equals?|makes?|gives?|comes? out to|about|around|' +
@@ -7621,6 +7718,7 @@ StepCheckBoot.add("engine.js", (function () {
     for (i = a; i < b; i++) { st.from.push(i); st.to.push(i + 1); }
     raw = st.t;
     var R = function (re, rep) { st = mapReplace(st, re, rep); };
+    if (P && cleanable(P) && letterFree(P)) { R(TIMES_X, '$1$2×$3'); raw = st.t; }
     st = mapBars(st);
     R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖•]/g, '*'); R(DOLLAR, ''); R(DIV_FRAC, divFrac); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
     R(SUP_RUN, superscriptRun);
@@ -7658,7 +7756,7 @@ StepCheckBoot.add("engine.js", (function () {
   }
 
   function follows(prevText, lineText, P) {
-    if (cleanable(P)) { prevText = cleanLine(prevText); lineText = cleanLine(lineText); }
+    if (cleanable(P)) { prevText = timesX(P, cleanLine(prevText)); lineText = timesX(P, cleanLine(lineText)); }
     if (P && P.kind === 'data') return null;
     if (P && P.kind === 'graph') return null;
     if (P && P.kind === 'interpret') return null;
@@ -7685,7 +7783,7 @@ StepCheckBoot.add("engine.js", (function () {
     return c && c.locate ? c.locate : null;
   }
   function locate(P, prevText, lineText, opts) {
-    if (cleanable(P)) { if (prevText != null) prevText = cleanLine(prevText); lineText = cleanLine(lineText); }
+    if (cleanable(P)) { if (prevText != null) prevText = timesX(P, cleanLine(prevText)); lineText = timesX(P, cleanLine(lineText)); }
     var norm = normalize(lineText), whole = { level: 'line', start: 0, end: norm.length, text: norm };
     if (!P || !P.ok || P.kind === 'system') return whole;
     if (P.kind === 'literal') return whole;
@@ -15652,7 +15750,7 @@ StepCheckBoot.add("strings.js", (function () {
     'verb-solve': 'Solve', 'verb-simplify': 'Simplify', 'verb-factor': 'Factor', 'verb-expand': 'Expand', 'verb-multiply': 'Multiply', 'verb-combine': 'Combine like terms', 'verb-combine-in': 'Combine like terms in',
     'verb-subtract': 'Subtract', 'subtract-from': ' from ',
     'method-complete-square': 'by completing the square', 'system-label': 'the system:', 'system-and': ' and ',
-    'sr-ok': 'This step checks out', 'sr-side': 'Side calculation, not counted as a step', 'sr-wrong': 'This step needs another look',
+    'sr-ok': 'This step checks out', 'sr-side': 'Side work, set apart from your steps', 'sr-wrong': 'This step needs another look',
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
     'placeholder-first': 'Your first step, like 5x + 2 = 17', 'placeholder-word': 'Your equation for the story, using {v}', 'placeholder-next': 'Next step',
     'placeholder-point': 'Your first line, like (x, y)', 'placeholder-number-line': 'A number on the number line',
@@ -17077,7 +17175,7 @@ StepCheckBoot.add("strings.js", (function () {
     'verb-solve': 'Resuelve', 'verb-simplify': 'Simplifica', 'verb-factor': 'Factoriza', 'verb-expand': 'Desarrolla', 'verb-multiply': 'Multiplica', 'verb-combine': 'Combina los términos semejantes', 'verb-combine-in': 'Combina los términos semejantes en',
     'verb-subtract': 'Resta', 'subtract-from': ' de ',
     'method-complete-square': 'completando el cuadrado', 'system-label': 'el sistema:', 'system-and': ', ',
-    'sr-ok': 'Este paso está bien', 'sr-side': 'Cálculo aparte, no cuenta como paso', 'sr-wrong': 'Este paso necesita otra mirada',
+    'sr-ok': 'Este paso está bien', 'sr-side': 'Cálculo aparte, separado de tus pasos', 'sr-wrong': 'Este paso necesita otra mirada',
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía sin revisar',
     'placeholder-first': 'Tu primer paso, como 5x + 2 = 17', 'placeholder-word': 'Tu ecuación para la historia, con {v}', 'placeholder-next': 'Siguiente paso',
     'placeholder-point': 'Tu primera línea, como (x, y)', 'placeholder-number-line': 'Un número de la recta numérica',
@@ -18217,6 +18315,7 @@ StepCheckBoot.add("strings.js", (function () {
       'fin-isolated-radical': '{v} quedó sola. Ahora simplifica el número del otro lado: saca de la raíz cualquier cuadrado perfecto y reduce la fracción si puedes.',
       'fin-isolate': 'Todos los pasos están bien hasta ahora. Sigue hasta que {v} quede sola.',
       'fin-keep-going': 'Todos los pasos están bien hasta ahora. Sigue adelante.',
+      'fin-side-work': 'Tu cálculo aparte está bien. Sigue hasta que una línea responda la pregunta.',
       'fin-sqrt-negative': 'Todos los pasos están bien hasta ahora. ¿Qué te dice un número negativo dentro de la raíz cuadrada sobre las soluciones?',
       'need-equation': 'Primero escribe una ecuación que coincida con la historia, usando la letra {v}. Luego resuélvela.',
       'need-equations': 'Primero escribe ecuaciones que coincidan con la historia, usando las letras {a} y {b}. Luego resuélvelas.',
@@ -22192,6 +22291,11 @@ StepCheckBoot.add("steps.js", (function () {
     if (P.kind === 'interpret') return { ok: true, move: 'interpret', focus: { start: 0, end: 0 }, text: '', kind: 'interpret' };
     if (P.kind === 'expwrite' && opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word', ew: true, seq: !!P.seq };
     if (P.kind === 'expwrite') return expWritePlan(P, fromText);
+    if (opts.word && fromText == null && P.kind === 'expr' && P.numeric) {
+      var evs = /^\s*(?:evaluate|eval[uú]a|evaluar)\b/i.test(P.raw || ''), nb = null;
+      if (!evs) { try { nb = numericPlan(S.normalize(P.body), S.terms(S.normalize(P.body)), P.raw); } catch (e12) { nb = null; } }
+      return { ok: true, move: evs ? 'substitute' : nb ? nb.move : 'simplify-number', focus: { start: 0, end: 0 }, text: '', kind: 'expr' };
+    }
     if (opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word' };
     if (P.kind === 'literal') {
       var lp = S.literalNext ? S.literalNext(P, fromText) : null;
@@ -34068,7 +34172,10 @@ StepCheckBoot.add("app.js", (function () {
         } else {
           mark.appendChild(h('span', { class: 'sr-only', text: t(st.sr) }));
           if (line.status === 'unreadable') note = rgTeacherLineAt() === i ? t('rg-line-teacher') : engineText(line) || t('note-unreadable');
-          else if (line.status === 'side') note = line.note === 'one side worked separately' ? t('note-side-one') : line.note === 'equation of a line' ? t('note-side-line') : t('note-side');
+          else if (line.status === 'side') {
+            note = line.note === 'one side worked separately' ? t('note-side-one') : line.note === 'equation of a line' ? t('note-side-line') : t('note-side');
+            noteSaid = note === t('note-side');
+          }
         }
         if (note && !state.stale && line.status === 'wrong') {
           row.appendChild(h('span', { class: 'row-note', 'aria-hidden': 'true' }, icon('look'), h('span', { class: 'row-note__words', text: note })));
@@ -34223,9 +34330,18 @@ StepCheckBoot.add("app.js", (function () {
     state.prefilled = move(state.prefilled);
     state.copied = move(state.copied);
   }
+  function sideWorkAt(i, src) {
+    var r = state.result, ln = r && r.ok && r.lines ? r.lines[i] : null;
+    if (ln && ln.status === 'side' && String(ln.raw == null ? '' : ln.raw).trim() === src) return true;
+    var o = checkOpts();
+    if (!o || !o.word || src.indexOf('=') < 0 || /[a-z]/i.test(src.replace(/(\d)\s*x\s*(?=\d)/gi, '$1'))) return false;
+    var P = null;
+    try { P = S.analyzeProblem(problemText()); } catch (e) { P = null; }
+    return !!(P && P.ok && P.kind === 'expr' && P.numeric);
+  }
   function addCopiedLine(after) {
     var src = after >= 0 && after < state.lines.length ? String(state.lines[after] || '').trim() : '';
-    if (!src || (state.copied[after] && state.lines[after] === state.copied[after])) { insertLines(after + 1, ['']); return; }
+    if (!src || (state.copied[after] && state.lines[after] === state.copied[after]) || sideWorkAt(after, src)) { insertLines(after + 1, ['']); return; }
     insertLines(after + 1, [src]);
     state.copied[after + 1] = src;
     applyStatuses();
@@ -35366,9 +35482,20 @@ StepCheckBoot.add("app.js", (function () {
       var line = r.lines[r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1], sc = null;
       try { sc = V.found(r.problem, { done: true, line: line ? lineMath(line) : '', story: !!wordProblem(), width: Math.max(room, PC.minWidth || 160) }); } catch (e) { sc = null; }
       F.key = key;
-      F.scene = sc && sc.ok ? sc : null;
+      F.scene = sc && sc.ok ? foundOwnCommas(sc, line ? lineMath(line) : '') : null;
     }
     return F.scene;
+  }
+  function foundOwnCommas(sc, raw) {
+    var text = String(raw || ''), norm = S.normalize(text), pairs = [], m, re = /(\d+),(\d+)/g;
+    while ((m = re.exec(text))) if (norm.indexOf(m[1] + '.' + m[2]) >= 0) pairs.push([new RegExp('(^|[^\\d.])' + m[1] + '\\.' + m[2] + '(?!\\d)', 'g'), m[0]]);
+    if (!pairs.length) return sc;
+    var swap = function (x) {
+      if (typeof x === 'string') { pairs.forEach(function (p) { x = x.replace(p[0], '$1' + p[1]); }); return x; }
+      if (x && typeof x === 'object') for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) x[k] = swap(x[k]);
+      return x;
+    };
+    return swap(sc);
   }
   function foundFigure(body, r) {
     var sc = foundScene(r), svg = null;
@@ -40271,7 +40398,7 @@ StepCheckBoot.add("app.js", (function () {
     try { r = S.check(problemText(), linesToCheck(), checkOpts()); } catch (e) { r = null; }
     var verdict = SS.exitVerdict(r);
     SSN.unread = r && r.firstUnreadable >= 0 ? r.firstUnreadable + 1 : 1;
-    SSN.engine = r && r.state === 'need-equation' ? { message: r.message, messageKey: r.messageKey, messageParams: r.messageParams } : r && r.state === 'no-steps' ? { words: 'nosteps-b' } : null;
+    SSN.engine = r && (r.state === 'need-equation' || r.messageKey === 'fin-side-work') ? { message: r.message, messageKey: r.messageKey, messageParams: r.messageParams } : r && r.state === 'no-steps' ? { words: 'nosteps-b' } : null;
     var fx = ssSend({ type: 'exit-checked', ok: verdict === 'right', verdict: verdict });
     if (!fx.some(function (e) { return e.type === 'exit-decided'; })) return;
     runCheck();
@@ -40595,7 +40722,7 @@ StepCheckBoot.add("app.js", (function () {
       el.appendChild(row);
       if (SSN.note) {
         var ng = SSN.note.engine;
-        el.appendChild(h('p', { class: 'field-note ss-sure__note', id: 'ss-exit-note', role: 'status', tabindex: '-1', 'data-note': ng ? ng.words || 'need-equation' : SSN.note.key,
+        el.appendChild(h('p', { class: 'field-note ss-sure__note', id: 'ss-exit-note', role: 'status', tabindex: '-1', 'data-note': ng ? ng.words || (ng.messageKey === 'fin-side-work' ? ng.messageKey : 'need-equation') : SSN.note.key,
           text: ng ? (ng.words ? t(ng.words) : engineText(ng)) : t(SSN.note.key, { n: SSN.note.n }) }));
       }
       var check = $('btn-check');
