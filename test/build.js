@@ -85,7 +85,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   ok(slots.indexOf('BOOT') >= 0 && slots.indexOf('BOOT') < slots.indexOf('ENGINE') && slots[slots.length - 1] === 'START' && slots[slots.length - 2] === 'APP' &&
     shell.indexOf('/*@@BOOT@@*/') < shell.indexOf(mathTag) && shell.indexOf(mathTag) < shell.indexOf('/*@@ENGINE@@*/'), 'shell: the start script first, then math.js, then the modules, the page logic last, then the start', slots);
   const EXPECT_ORDER = ['engine.js', 'problems.js', 'strings.js', 'skills (built from the skill map)', 'tree-config.js', 'progress.js', 'diagnostic.js', 'unlock.js', 'savecode.js', 'game.js', 'tree-explorer-config.js',
-    'tree-explorer.js', 'steps-config.js', 'steps.js', 'session.js', 'links.js', 'printpack.js', 'speak.js', 'glossary.js', 'pictures-config.js', 'pictures.js', 'visuals.js', 'examples.js', 'explore.js', 'fading.js', 'clicked.js', 'which.js',
+    'tree-explorer.js', 'steps-config.js', 'steps.js', 'session.js', 'links.js', 'printpack.js', 'brief.js', 'speak.js', 'glossary.js', 'pictures-config.js', 'pictures.js', 'visuals.js', 'examples.js', 'explore.js', 'fading.js', 'clicked.js', 'which.js',
     'find.js', 'review.js', 'regents.js', 'look-config.js', 'look-icons.js', 'look-art.js', 'sound.js', 'app.js'];
   for (const f of ['dist/standalone.html', 'dist/algebra-step-checker.html']) {
     if (!ok(fs.existsSync(path.join(ROOT, f)), f + ' is built (run npm run build first)')) continue;

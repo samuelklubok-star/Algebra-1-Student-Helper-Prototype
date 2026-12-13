@@ -511,6 +511,12 @@ class code with `&` (`/?class=K7QM-2P&skill=lin-distribute`). Every link, with h
 meaning questions and sorting questions need the screen and are never printed (so 109 of the 141 skills can be
 printed). Nothing about the student is on the sheet, and nothing is stored or sent.
 
+**Helping with a line: a brief for the adult.** With the teacher view on, a flagged line gets a short brief for the
+adult sitting next to the student (a tutor, a parent, the teacher): what happened, where to look in the student's own
+line, one question to ask, the move to make, and that move with other numbers. It never holds the corrected line or the
+answer (the checker tries every piece of math in it in place of the flagged line, and leaves out any that would work),
+and it ends with "Let the student write the line again." It is in English, like the rest of the teacher view.
+
 **The teacher view (shows answers)** is offered only with the teacher's link: open the student page with `?teacher=1`
 added to its address (`/?teacher=1`, or `&teacher=1` after another setting, as in `/?lang=es&teacher=1`), and the
 switch appears in "For teachers" at the bottom of the page. Without it the switch is not in the page and the teacher

@@ -580,6 +580,11 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 }
 .teacher { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
 .teacher h3 { font-size: 1.05rem; }
+/* the adult brief (build step 7): the few lines about the flagged line, set apart by a rule on the left (and its heading) */
+.adult-brief { border-left: 4px solid var(--rule-strong); padding: .25rem 0 .25rem .75rem; display: flex; flex-direction: column; gap: .4rem; }
+.adult-brief h4 { font-size: 1rem; margin: 0; }
+.adult-brief__steps { margin: .25rem 0 0; padding-left: 1.25rem; }
+.adult-brief dd p { margin: 0 0 .25rem; }
 .table-wrap { overflow-x: auto; }
 .teacher table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .teacher th, .teacher td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
@@ -23891,6 +23896,135 @@ StepCheckBoot.add("printpack.js", (function () {
 }));
 </script>
 <script>
+StepCheckBoot.add("brief.js", (function () {
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.StepCheckBrief = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var WHERE = {
+    symbol: 'the symbol',
+    sign: 'the sign of',
+    number: 'the number',
+    term: 'the term',
+    terms: 'the terms',
+    side: 'this side:'
+  };
+
+  function lineLabel(i) { return i >= 0 ? 'line ' + (i + 1) : 'the problem'; }
+  function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function fill(text, n, p) { return cap(String(text || '').replace(/\{n\}/g, lineLabel(n)).replace(/\{p\}/g, lineLabel(p))); }
+
+  function lineText(S, l) { return !l ? '' : l.tidy != null ? l.tidy : (l.raw || ''); }
+  function tight(S, t) { var n = String(t); try { n = S.normalize(n); } catch (e) {  } return n.replace(/\s+/g, '').replace(/-/g, '−').toLowerCase(); }
+
+  var MATHCH = /[0-9.,()√^²³+−\-*·\/=<>≤≥±\s]/;
+  function mathPieces(text) {
+    var s = String(text || ''), out = [], cur = '', i, c;
+    var isLetter = function (ch) { return !!ch && /[a-záéíóúñ]/i.test(ch); };
+    var push = function () {
+      var p = cur.replace(/^[.,\s]+|[.,\s]+$/g, '');
+      cur = '';
+      if (p.length < 3 || !/[+−\-*·\/=<>≤≥^²³]/.test(p) || !/[0-9]/.test(p)) return;
+      [p, p.replace(/^[a-z]\s+/i, ''), p.replace(/\s+[a-z]$/i, ''), p.replace(/^[a-z]\s+/i, '').replace(/\s+[a-z]$/i, '')].forEach(function (v) {
+        if (v.length >= 3 && out.indexOf(v) < 0) out.push(v);
+      });
+    };
+    for (i = 0; i < s.length; i++) {
+      c = s.charAt(i);
+      if (MATHCH.test(c)) { cur += c; continue; }
+      if (isLetter(c) && !isLetter(s.charAt(i - 1)) && !isLetter(s.charAt(i + 1))) { cur += c; continue; }
+      push();
+    }
+    push();
+    return out;
+  }
+
+  function tellsFix(S, text, problem, before, seen, flagged, opts) {
+    var pieces = mathPieces(text), i, r;
+    for (i = 0; i < pieces.length; i++) {
+      var c = pieces[i], t = tight(S, c);
+      if (seen.some(function (x) { return x.indexOf(t) >= 0; })) continue;
+      try { r = S.check(problem, before.concat([c]), opts); } catch (e) { r = null; }
+      if (r && r.ok && r.lines && r.lines[flagged] && r.lines[flagged].status === 'ok') return c;
+    }
+    return null;
+  }
+
+  function make(r, ctx) {
+    ctx = ctx || {};
+    var S = ctx.S, D = ctx.D, NX = ctx.NX;
+    if (!S || !D || !r || !r.ok || !(r.firstWrong >= 0) || !r.lines || !r.lines[r.firstWrong]) return null;
+    var P = r.problem, n = r.firstWrong, L = r.lines[n], problem = P && P.raw;
+    if (!P || !P.ok || !problem) return null;
+    var p = L.prevIndex != null ? L.prevIndex : r.lastOkIndex != null ? r.lastOkIndex : -1;
+    var m = D.mistakeById(ctx.mistake || 'other') || D.mistakeById('other');
+    var checkOpts = ctx.word ? { word: true } : undefined;
+    var before = [], k;
+    for (k = 0; k < n; k++) before.push(lineText(S, r.lines[k]));
+    var seen = [tight(S, problem)];
+    r.lines.forEach(function (l) { if (l && l.raw) seen.push(tight(S, l.raw)); });
+    var safe = function (text) {
+      if (!text) return false;
+      try { if (S.leakCheck(text, P, ctx.leak)) return false; } catch (e) { return false; }
+      return !tellsFix(S, text, problem, before, seen, n, checkOpts);
+    };
+    var out = { line: n + 1, prev: p + 1, from: (r.lastOkIndex >= 0 ? r.lastOkIndex : -1) + 1, mistake: { id: m.id, label: m.label, safe: safe(m.label) }, where: null, ask: null, move: null, example: null };
+
+    try {
+      var prevText = p >= 0 ? lineText(S, r.lines[p]) : null;
+      var loc = S.locate(P, prevText, lineText(S, L));
+      if (loc && loc.level && loc.level !== 'line' && WHERE[loc.level] && loc.end > loc.start) {
+        var raw = L.raw || '', part = '', M = null;
+        try { M = S.normalizeMap(raw, P); } catch (e0) { M = null; }
+        if (M && M.ok && loc.end <= M.text.length) {
+          var a = M.from[loc.start], z = M.to[loc.end - 1];
+          if (loc.level === 'sign') { var rest = raw.slice(z).match(/^\s*[0-9.,]*[a-z]?(?:\^[0-9]+|[\u00b2\u00b3])?/i); if (rest) z += rest[0].length; }
+          part = raw.slice(a, z).trim();
+        } else part = String(loc.text || '').slice(loc.start, loc.end).trim();
+        if (part && safe(part)) out.where = { level: loc.level, part: part };
+      }
+    } catch (e1) { out.where = null; }
+
+    var ask = m.question ? fill(m.question, n, p) : null;
+    if (ask && safe(ask)) out.ask = ask;
+
+    if (NX) {
+      var from = r.lastOkIndex >= 0 ? lineText(S, r.lines[r.lastOkIndex]) : null, pl = null;
+      try { pl = NX.plan(P, from, { word: !!ctx.word, lines: ctx.lines }); } catch (e2) { pl = null; }
+      if (pl && pl.ok && pl.move) {
+        var mv = (ctx.moves || []).filter(function (x) { return x.id === pl.move; })[0];
+        if (mv && safe(mv.description || mv.name)) out.move = { id: mv.id, name: mv.name, description: mv.description || '' };
+        var ex = null;
+        try { ex = NX.example(pl, P, String(ctx.seed || '') + '|brief|' + problem, { leak: ctx.leak }); } catch (e3) { ex = null; }
+        if (ex && ex.steps && ex.steps.length) {
+          var steps = ex.steps.map(function (st) { return { line: typeof st === 'string' ? st : st && st.line, move: st && st.move || null }; });
+          var texts = [ex.problem].concat(steps.map(function (s) { return s.line; }));
+          if (ex.story) texts.push(ex.story);
+          if (texts.every(function (x) { return !x || safe(x); })) out.example = { problem: ex.problem, story: ex.story || null, steps: steps };
+        }
+      }
+    }
+    return out;
+  }
+
+  function words(b) {
+    if (!b) return [];
+    var rows = [['What happened', 'Line ' + b.line + ': ' + (b.mistake.safe ? b.mistake.label + '.' : 'a slip whose name would give the answer away. Start with the question below.')]];
+    if (b.where) rows.push(['Look at', cap(WHERE[b.where.level]) + ' “' + b.where.part + '” in line ' + b.line + '.']);
+    if (b.ask) rows.push(['Ask', b.ask]);
+    if (b.move) rows.push(['The move', b.move.name + (b.from ? ', starting from line ' + b.from : ', starting from the problem') + '. ' + b.move.description]);
+    rows.push(['Then', 'Let the student write line ' + b.line + ' again. Do not say the line for them.']);
+    return rows;
+  }
+
+  return { make: make, words: words, mathPieces: mathPieces, tellsFix: tellsFix, WHERE: WHERE };
+});
+
+}));
+</script>
+<script>
 StepCheckBoot.add("speak.js", (function () {
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./steps-config.js'));
@@ -35649,6 +35783,36 @@ StepCheckBoot.add("app.js", (function () {
     ssRender();
   }
 
+  function adultBrief(r) {
+    var H = state.hint, B = window.StepCheckBrief;
+    if (!B || !H) return null;
+    var key = H.key + '|' + r.firstWrong + '|' + H.raw + '|' + H.builtInMistake;
+    if (!H.brief || H.brief.key !== key) {
+      var b = null;
+      try { b = B.make(r, { S: S, D: D, NX: NX, moves: window.StepCheckMoves || [], mistake: (state.look && state.look.mistake) || H.builtInMistake, seed: H.key, leak: leakOpts(), word: !!wordProblem(), lines: linesToCheck() }); } catch (e) { b = null; }
+      H.brief = { key: key, brief: b };
+    }
+    return H.brief.brief;
+  }
+  function renderBrief(el, r) {
+    var b = adultBrief(r);
+    if (!b) return;
+    var box = h('section', { class: 'adult-brief', id: 'adult-brief', lang: 'en', 'aria-labelledby': 'adult-brief-title' });
+    box.appendChild(h('h4', { id: 'adult-brief-title', text: 'Helping with line ' + b.line }));
+    var dl = h('dl', { class: 'kv' });
+    var rows = window.StepCheckBrief.words(b), last = rows.pop();
+    var addRow = function (w) { dl.appendChild(h('dt', { text: w[0] })); dl.appendChild(h('dd', null, mathNodes(w[1], true))); };
+    rows.forEach(addRow);
+    if (b.example) {
+      var ol = h('ol', { class: 'adult-brief__steps' });
+      b.example.steps.forEach(function (st) { ol.appendChild(h('li', null, mathNodes(st.line), st.move ? ' (' + ((moveById(st.move) || {}).name || st.move) + ')' : null)); });
+      dl.appendChild(h('dt', { text: 'With other numbers' }));
+      dl.appendChild(h('dd', null, b.example.story ? h('p', { text: b.example.story }) : null, h('p', null, mathNodes(b.example.problem)), ol));
+    }
+    addRow(last);
+    box.appendChild(dl);
+    el.appendChild(box);
+  }
   function renderTeacher() {
     var el = $('teacher');
     el.hidden = !state.teacher;
@@ -35694,6 +35858,7 @@ StepCheckBoot.add("app.js", (function () {
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
     row('Checker version', S.version);
     el.appendChild(dl);
+    if (r && r.ok && r.firstWrong >= 0 && state.hint) renderBrief(el, r);
     if (r && r.ok) {
       var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'The line works out to' }), h('th', { text: 'Notes' }))));
       var tb = h('tbody');

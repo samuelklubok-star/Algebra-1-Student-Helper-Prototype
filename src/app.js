@@ -3270,6 +3270,40 @@
     ssRender();   // "Today's session": its box and the one start button follow the record too
   }
 
+  // the adult brief (build step 7): a few lines for the adult beside the student about the first flagged line: what
+  // happened, where to look (the student's own text), one question to ask, the move to make and that move with other
+  // numbers (src/brief.js). Never the corrected line or the answer: brief.js drops any part the engine would accept in
+  // place of the flagged line. Worked out once per flagged line (state.hint.brief), memory only, English.
+  function adultBrief(r) {
+    var H = state.hint, B = window.StepCheckBrief;
+    if (!B || !H) return null;
+    var key = H.key + '|' + r.firstWrong + '|' + H.raw + '|' + H.builtInMistake;
+    if (!H.brief || H.brief.key !== key) {
+      var b = null;
+      try { b = B.make(r, { S: S, D: D, NX: NX, moves: window.StepCheckMoves || [], mistake: (state.look && state.look.mistake) || H.builtInMistake, seed: H.key, leak: leakOpts(), word: !!wordProblem(), lines: linesToCheck() }); } catch (e) { b = null; }
+      H.brief = { key: key, brief: b };
+    }
+    return H.brief.brief;
+  }
+  function renderBrief(el, r) {
+    var b = adultBrief(r);
+    if (!b) return;
+    var box = h('section', { class: 'adult-brief', id: 'adult-brief', lang: 'en', 'aria-labelledby': 'adult-brief-title' });   // English on a Spanish page too: read in English
+    box.appendChild(h('h4', { id: 'adult-brief-title', text: 'Helping with line ' + b.line }));
+    var dl = h('dl', { class: 'kv' });
+    var rows = window.StepCheckBrief.words(b), last = rows.pop();   // "Then" comes after the example
+    var addRow = function (w) { dl.appendChild(h('dt', { text: w[0] })); dl.appendChild(h('dd', null, mathNodes(w[1], true))); };
+    rows.forEach(addRow);
+    if (b.example) {
+      var ol = h('ol', { class: 'adult-brief__steps' });
+      b.example.steps.forEach(function (st) { ol.appendChild(h('li', null, mathNodes(st.line), st.move ? ' (' + ((moveById(st.move) || {}).name || st.move) + ')' : null)); });
+      dl.appendChild(h('dt', { text: 'With other numbers' }));
+      dl.appendChild(h('dd', null, b.example.story ? h('p', { text: b.example.story }) : null, h('p', null, mathNodes(b.example.problem)), ol));
+    }
+    addRow(last);
+    box.appendChild(dl);
+    el.appendChild(box);
+  }
   function renderTeacher() {
     var el = $('teacher');
     el.hidden = !state.teacher;
@@ -3320,6 +3354,7 @@
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
     row('Checker version', S.version);
     el.appendChild(dl);
+    if (r && r.ok && r.firstWrong >= 0 && state.hint) renderBrief(el, r);
     if (r && r.ok) {
       var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'The line works out to' }), h('th', { text: 'Notes' }))));
       var tb = h('tbody');

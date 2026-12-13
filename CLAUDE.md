@@ -551,6 +551,18 @@ this one describes the layout at more length, file by file. If they disagree, th
   main skill). The answer key (`.print-key`, English, a page of its own) is printed only from the teacher view
   (`#prn-skill-key`, and `-print-key` on the card while the teacher view is on). Tested by `test/printpack.js` and
   `test/e2e.js` (`E2E_ONLY=print`, with `window.print` replaced by a counter and print media emulated).
+- Adult brief (build step 7): `src/brief.js` (UMD `window.StepCheckBrief`, plain ES5, after `src/printpack.js`; it reads
+  the engine, `src/problems.js` and `src/steps.js` only when called). `make(r, ctx)` gives, for a check's first flagged
+  line, the slip the engine named (`mistake`, never the AI coach's pick; `safe: false` when its name says the answer, and
+  then it is not named), where to look (`where`: `StepCheck.locate`'s part, mapped back to the student's own typed text,
+  a sign with its term), one question to ask (the catalog's `question`, its `{n}` / `{p}` filled), the move from the last
+  line that works out (`StepCheckSteps.plan`, its name and description from `data/moves.json`) and that move with other
+  numbers (`StepCheckSteps.example`); `words(b)` the rows. Every piece of text passes `StepCheck.leakCheck` and
+  `tellsFix` (each piece of math in it given to the engine in place of the flagged line: a piece the engine accepts is
+  the corrected line, and its part is left out; the example is dropped whole). `src/app.js` (`adultBrief`, `renderBrief`)
+  shows `#adult-brief` ("Helping with line n", `lang="en"`) in the teacher view under a flagged line only, worked out once
+  per flagged line (`state.hint.brief`, memory only). Tested by `test/brief.js` (every flagged sample of the bank, the
+  corrected line checked again with `scripts/coach-eval-score.js`'s own `tellsFix`) and `test/e2e.js` (`E2E_ONLY=brief`).
 - Teacher links (build step 5): `src/links.js` (UMD `window.StepCheckLinks`, plain ES5, after `src/session.js`) reads
   `?skill=<id>` (up to `links.maxSkills` skills), `?standard=<code>` (`A.REI.3`, `AI-A.REI.3`, `a-rei.3`: `standardKey`)
   or `?set=<id>,<id>` (in that order, up to `links.maxSet`) from the address (`parse`; set, then skill, then standard)
@@ -1244,7 +1256,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
@@ -1262,7 +1274,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # explorer, find, gloss, handoff, own, quick, regents, review, school, links, print, session, size, speak, used,
+                     # explorer, find, gloss, handoff, own, quick, regents, review, school, links, print, brief, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
