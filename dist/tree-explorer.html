@@ -1138,6 +1138,17 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-details h4 { font-size: .88rem; margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
+/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters */
+.ho-code { color: var(--ink-2); line-height: 1.35; }
+.ho-code__code, .cc-input { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
+.ho-code__code { font-weight: 700; color: var(--ink); white-space: nowrap; }
+/* "Read a card code" (the teacher page and the teacher view): the box, then the card read from the code */
+.cc-reader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.cc-field label { font-weight: 700; color: var(--ink); }
+.custom-row .cc-input { flex: 1 1 10rem; color: var(--ink); text-transform: uppercase; }
+.cc-card { margin-top: 0; }
+.cc-from { color: var(--ink-2); }
 @media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go, .ho-short li[data-item="focus"] { border-left-color: Highlight; } .ho-details { border-top-color: CanvasText; } }
 /* "Which move comes first?" (Algebra 1 plan, part 2, item 2): the sort, the reason, mixed practice, the move picker over the
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */

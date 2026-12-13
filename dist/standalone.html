@@ -1137,6 +1137,17 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-details h4 { font-size: .88rem; margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
+/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters */
+.ho-code { color: var(--ink-2); line-height: 1.35; }
+.ho-code__code, .cc-input { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
+.ho-code__code { font-weight: 700; color: var(--ink); white-space: nowrap; }
+/* "Read a card code" (the teacher page and the teacher view): the box, then the card read from the code */
+.cc-reader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.cc-field label { font-weight: 700; color: var(--ink); }
+.custom-row .cc-input { flex: 1 1 10rem; color: var(--ink); text-transform: uppercase; }
+.cc-card { margin-top: 0; }
+.cc-from { color: var(--ink-2); }
 @media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go, .ho-short li[data-item="focus"] { border-left-color: Highlight; } .ho-details { border-top-color: CanvasText; } }
 /* "Which move comes first?" (Algebra 1 plan, part 2, item 2): the sort, the reason, mixed practice, the move picker over the
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
@@ -20256,6 +20267,373 @@ StepCheckBoot.add("savecode.js", (function () {
 }));
 </script>
 <script>
+StepCheckBoot.add("cardcode.js", (function () {
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./savecode.js'));
+  else root.StepCheckCardCode = factory(root.StepCheckSaveCode);
+}(typeof self !== 'undefined' ? self : this, function (SC) {
+  'use strict';
+
+  var ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  var VERSION = 1;
+  var SALT = 509;
+  var MAX = 9999;
+  var TIMES = 2;
+  var SKILLS = SC.lists[1];
+  var MISTAKES = ['distribute-partial', 'distribute-negative', 'move-term-sign', 'divide-one-term', 'inverse-operation', 'sign-slip',
+    'arithmetic', 'combine-unlike', 'inequality-flip', 'inequality-endpoint', 'square-binomial', 'factoring', 'called-prime', 'zero-product',
+    'lost-solution', 'extra-solution', 'exponent-rules', 'like-terms-exponent', 'setup-reversed-order', 'fraction-clearing', 'changed-symbol',
+    'changed-type', 'substituted-same-equation', 'elimination-alignment', 'special-case-mixup', 'forgot-plus-minus', 'negative-square',
+    'discriminant-sign', 'neg-b-dropped', 'formula-denominator', 'complete-square-unbalanced', 'word-setup', 'rate-start-swap', 'add-vs-multiply',
+    'setup-wrong-operation', 'growth-factor-rate', 'inequality-words', 'one-side-only', 'order-of-operations', 'dropped-variable',
+    'add-across-fractions', 'fraction-divide-flip', 'inverse-inside-side', 'slope-flipped', 'rate-ignores-x-step', 'variable-canceled-to-zero',
+    'less-than-order', 'rounding-precision', 'exact-needed', 'vertex-sign', 'complete-square-half', 'complete-square-take-away', 'shift-direction',
+    'median-unsorted', 'mean-median-mixup', 'quartile-include-median', 'iqr-vs-range', 'population-sd', 'association-sign', 'r-sign-strength',
+    'freq-vs-value', 'histogram-bin-edge', 'sequence-n-off-by-one', 'exp-division-reversed', 'exp-ratio-not-root', 'exp-start-not-at-zero',
+    'shift-axis-swap', 'association-strength', 'input-output-swap', 'non-viable-answer', 'intercept-axis-swap', 'mixed-measures', 'center-only',
+    'correlation-as-cause', 'early-values-only', 'coordinates-swapped', 'boundary-dashed-solid', 'shaded-wrong-side', 'interval-uses-y',
+    'compare-wrong-feature', 'other'];
+  var FLAGS = ['stuck', 'same-mistake', 'warm-up-not-cleared', 'rapid-hints', 'answer-guessing', 'prerequisite-gap'];
+  var MOVES = ['prerequisite-first', 'balance-objects', 'number-line', 'area-model', 'redo-aloud', 'sit-one-line', 'show-one-step',
+    'warm-up-prereq', 'retry-warm-up', 'watch-one-problem', 'first-teach', 'ask-on-paper'];
+  var REASONS = ['missed', 'not-sure', 'new'];
+
+  var WORDS = {
+    moves: { 'balance-objects': 'a 3-minute balance re-teach with real objects', 'number-line': 'a number-line repair with the same numbers',
+      'sit-one-line': 'sit with the student for one line', 'prerequisite-first': 'go one skill down the tree: practice the prerequisite first',
+      'warm-up-prereq': 'a 2-minute warm-up on the foundation skill, then back to this one', 'area-model': 'draw the area model together, then watch one problem',
+      'redo-aloud': 'have the student redo one line aloud while you watch', 'retry-warm-up': 'retry the warm-up questions together on paper',
+      'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem',
+      'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks', 'show-one-step': 'ask for one written step before the answer, then watch one problem' },
+    reasons: { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' },
+    flags: { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
+      'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)', 'answer-guessing': 'answers tried with no work shown' }
+  };
+
+  function has(list, x) { return list.indexOf(x) >= 0; }
+  function count(n) { n = Math.floor(+n || 0); return n < 0 ? 0 : n > MAX ? MAX : n; }
+  function idOf(list, x) { return typeof x === 'string' && has(list, x) ? x : null; }
+
+  function normalize(c) {
+    c = c || {};
+    var T = c.totals || {}, i;
+    var out = { totals: { alone: count(T.alone), helped: count(T.helped), answerOnly: count(T.answerOnly) }, exit: null, focus: null,
+      repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0 };
+    if (c.exit && idOf(SKILLS, c.exit.id)) out.exit = { id: c.exit.id, ok: c.exit.ok === true };
+    var F = c.focus;
+    if (F && idOf(SKILLS, F.id)) {
+      var move = idOf(MOVES, F.move);
+      if (F.source === 'checkup') {
+        out.focus = { id: F.id, source: 'checkup', reason: idOf(REASONS, F.reason) || 'missed', from: idOf(SKILLS, F.from), move: move };
+      } else {
+        var flags = FLAGS.filter(function (f) { return F.flags instanceof Array && has(F.flags, f); });
+        var gaps = [];
+        if (has(flags, 'prerequisite-gap') && F.gaps instanceof Array) for (i = 0; i < F.gaps.length; i++) if (idOf(SKILLS, F.gaps[i]) && !has(gaps, F.gaps[i])) gaps.push(F.gaps[i]);
+        out.focus = { id: F.id, source: 'flagged', flags: flags, move: move, n: has(flags, 'same-mistake') ? Math.max(1, count(F.n)) : null, gaps: gaps };
+      }
+    }
+    var times = Math.max(1, count(c.times == null ? TIMES : c.times));
+    (c.repeats instanceof Array ? c.repeats : []).forEach(function (m) {
+      if (!m || !idOf(MISTAKES, m.id)) return;
+      var n = Math.max(times, count(m.n));
+      out.repeats.push({ id: m.id, n: n, alone: Math.min(n, count(m.alone)) });
+    });
+    if (out.repeats.length) { out.times = times; out.repeatsMore = count(c.repeatsMore); }
+    var cr = c.credited instanceof Array ? c.credited : [];
+    (c.recheck instanceof Array ? c.recheck : []).forEach(function (id) {
+      if (!idOf(SKILLS, id) || has(out.recheck, id)) return;
+      out.recheck.push(id);
+      if (has(cr, id)) out.credited.push(id);
+    });
+    if (out.recheck.length) out.recheckMore = count(c.recheckMore);
+    return out;
+  }
+  function card(d, opts) {
+    var S = (d && d.short) || {}, o = opts || {}, F = S.focus, f = null, i;
+    if (F && F.source === 'checkup') f = { id: F.id, source: 'checkup', reason: F.reason, from: F.from, move: F.move };
+    else if (F) {
+      var most = 0, rows = (d && d.rows) || [];
+      for (i = 0; i < rows.length; i++) if (rows[i].id === F.id) (rows[i].mistakes || []).forEach(function (m) { if (m.n > most) most = m.n; });
+      f = { id: F.id, source: 'flagged', flags: F.flags || [], move: F.move, n: most,
+        gaps: F.flags && has(F.flags, 'prerequisite-gap') && typeof o.gaps === 'function' ? o.gaps(F.id) || [] : [] };
+    }
+    var cr = (d && d.checkup && d.checkup.credited) || [];
+    return normalize({ totals: S.totals, exit: S.exit, focus: f, repeats: S.repeats, times: o.times, repeatsMore: S.repeatsMore,
+      recheck: S.recheck, credited: (S.recheck || []).filter(function (id) { return has(cr, id); }), recheckMore: S.recheckMore });
+  }
+
+  function Writer() { this.bits = []; }
+  Writer.prototype.put = function (value, n) { for (var i = n - 1; i >= 0; i--) this.bits.push(Math.floor(value / Math.pow(2, i)) % 2); };
+  Writer.prototype.gamma = function (v) {
+    var n = 0, x = v;
+    while (x > 1) { x = Math.floor(x / 2); n++; }
+    this.put(0, n); this.put(v, n + 1);
+  };
+  function Reader(bits) { this.bits = bits; this.i = 0; }
+  Reader.prototype.get = function (n) {
+    var v = 0;
+    for (var k = 0; k < n; k++) { if (this.i >= this.bits.length) throw new Error('short'); v = v * 2 + this.bits[this.i++]; }
+    return v;
+  };
+  Reader.prototype.gamma = function () {
+    var n = 0;
+    while (this.get(1) === 0) { n++; if (n > 20) throw new Error('bad'); }
+    return n ? Math.pow(2, n) + this.get(n) : 1;
+  };
+  function check(vals) {
+    var sum = SALT;
+    for (var i = 0; i < vals.length; i++) sum = (sum + (i + 1) * (vals[i] + 1)) % 1021;
+    return [Math.floor(sum / 32), sum % 32];
+  }
+
+  function encode(c) {
+    var C = normalize(c), w = new Writer(), i;
+    var skill = function (id) { w.put(SKILLS.indexOf(id), 8); };
+    w.put(VERSION, 3);
+    w.gamma(C.totals.alone + 1); w.gamma(C.totals.helped + 1); w.gamma(C.totals.answerOnly + 1);
+    w.put(C.exit ? 1 : 0, 1);
+    if (C.exit) { skill(C.exit.id); w.put(C.exit.ok ? 1 : 0, 1); }
+    var F = C.focus;
+    w.put(F ? 1 : 0, 1);
+    if (F) {
+      skill(F.id);
+      w.put(F.source === 'checkup' ? 1 : 0, 1);
+      w.put(F.move ? MOVES.indexOf(F.move) + 1 : 0, 4);
+      if (F.source === 'checkup') {
+        w.put(REASONS.indexOf(F.reason), 2);
+        w.put(F.from ? 1 : 0, 1);
+        if (F.from) skill(F.from);
+      } else {
+        for (i = 0; i < FLAGS.length; i++) w.put(has(F.flags, FLAGS[i]) ? 1 : 0, 1);
+        if (F.n != null) w.gamma(F.n);
+        if (has(F.flags, 'prerequisite-gap')) { w.gamma(F.gaps.length + 1); F.gaps.forEach(skill); }
+      }
+    }
+    w.gamma(C.repeats.length + 1);
+    if (C.repeats.length) {
+      if (C.times === TIMES) w.put(0, 1);
+      else { w.put(1, 1); w.gamma(C.times); }
+      C.repeats.forEach(function (m) { w.put(MISTAKES.indexOf(m.id), 7); w.gamma(m.n - C.times + 1); w.gamma(m.alone + 1); });
+      w.gamma(C.repeatsMore + 1);
+    }
+    w.gamma(C.recheck.length + 1);
+    C.recheck.forEach(function (id) { skill(id); w.put(has(C.credited, id) ? 1 : 0, 1); });
+    if (C.recheck.length) w.gamma(C.recheckMore + 1);
+    while (w.bits.length % 5) w.bits.push(0);
+    var vals = [];
+    for (i = 0; i < w.bits.length; i += 5) vals.push(w.bits[i] * 16 + w.bits[i + 1] * 8 + w.bits[i + 2] * 4 + w.bits[i + 3] * 2 + w.bits[i + 4]);
+    vals = vals.concat(check(vals));
+    return vals.map(function (v) { return ALPHABET.charAt(v); }).join('').replace(/(.{4})(?=.)/g, '$1-');
+  }
+
+  function clean(code) {
+    return String(code || '').toUpperCase().replace(/[\s\-–—_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  }
+  function decode(code) {
+    var s = clean(code), vals = [], i;
+    if (!s.length) return { ok: false, reason: 'empty' };
+    for (i = 0; i < s.length; i++) {
+      var v = ALPHABET.indexOf(s.charAt(i));
+      if (v < 0) return { ok: false, reason: 'letters' };
+      vals.push(v);
+    }
+    if (s.length < 4) return { ok: false, reason: 'short' };
+    var body = vals.slice(0, -2), want = check(body);
+    if (want[0] !== vals[vals.length - 2] || want[1] !== vals[vals.length - 1]) {
+      var sv = SC.decode(code);
+      return { ok: false, reason: sv && sv.ok ? 'savecode' : 'typo' };
+    }
+    var bits = [];
+    body.forEach(function (x) { for (var k = 4; k >= 0; k--) bits.push((x >> k) & 1); });
+    try {
+      var r = new Reader(bits), version = r.get(3);
+      if (version !== VERSION) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
+      var skill = function () { var x = r.get(8); if (x >= SKILLS.length) throw new Error('skill'); return SKILLS[x]; };
+      var C = { totals: { alone: r.gamma() - 1, helped: r.gamma() - 1, answerOnly: r.gamma() - 1 }, exit: null, focus: null,
+        repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0 };
+      if (r.get(1)) C.exit = { id: skill(), ok: r.get(1) === 1 };
+      if (r.get(1)) {
+        var id = skill(), source = r.get(1), mv = r.get(4);
+        if (mv > MOVES.length) throw new Error('move');
+        var move = mv ? MOVES[mv - 1] : null;
+        if (source) {
+          var why = r.get(2);
+          if (why >= REASONS.length) throw new Error('reason');
+          C.focus = { id: id, source: 'checkup', reason: REASONS[why], from: r.get(1) ? skill() : null, move: move };
+        } else {
+          var flags = [];
+          for (i = 0; i < FLAGS.length; i++) if (r.get(1)) flags.push(FLAGS[i]);
+          var n = has(flags, 'same-mistake') ? r.gamma() : null, gaps = [];
+          if (has(flags, 'prerequisite-gap')) { var g = r.gamma() - 1; for (i = 0; i < g; i++) gaps.push(skill()); }
+          C.focus = { id: id, source: 'flagged', flags: flags, move: move, n: n, gaps: gaps };
+        }
+      }
+      var nr = r.gamma() - 1;
+      if (nr) {
+        C.times = r.get(1) ? r.gamma() : TIMES;
+        for (i = 0; i < nr; i++) {
+          var mi = r.get(7);
+          if (mi >= MISTAKES.length) throw new Error('mistake');
+          var mn = r.gamma() - 1 + C.times;
+          C.repeats.push({ id: MISTAKES[mi], n: mn, alone: r.gamma() - 1 });
+        }
+        C.repeatsMore = r.gamma() - 1;
+      }
+      var nc = r.gamma() - 1;
+      for (i = 0; i < nc; i++) { var rid = skill(); C.recheck.push(rid); if (r.get(1)) C.credited.push(rid); }
+      if (nc) C.recheckMore = r.gamma() - 1;
+      if (bits.length - r.i >= 5) return { ok: false, reason: 'typo' };
+      while (r.i < bits.length) if (r.get(1)) return { ok: false, reason: 'typo' };
+      var again = normalize(C);
+      if (JSON.stringify(again) !== JSON.stringify(C)) return { ok: false, reason: 'typo' };
+      return { ok: true, card: C };
+    } catch (e) {
+      return { ok: false, reason: 'typo' };
+    }
+  }
+
+  function moveWords(code) { return WORDS.moves[code] || code || WORDS.moves['watch-one-problem']; }
+  function why(x, name) {
+    if (x.reason === 'missed') return x.from && x.from !== x.id ? '(the check-up stepped down here after a miss on ' + name(x.from) + ')' : '(missed on the check-up)';
+    return '(' + (WORDS.reasons[x.reason] || x.reason) + (x.from ? ' on ' + name(x.from) : '') + ')';
+  }
+  function flagWords(flags, n, gaps, name) {
+    return flags.map(function (f) {
+      var w = (WORDS.flags[f] || f).replace('{n}', String(n));
+      return f === 'prerequisite-gap' && gaps && gaps.length ? w + ': ' + gaps.map(name).join(' and ') : w;
+    });
+  }
+  function totalsWords(T) {
+    return 'Finished alone: ' + T.alone + (T.answerOnly ? ' (' + T.answerOnly + ' with the answer only)' : '') + '. With help: ' + T.helped + '.';
+  }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function items(c, ctx) {
+    var name = ctx.name, label = ctx.label, under = ctx.details === false ? ' more under Details on the student’s card' : ' more under Details', out = [];
+    out.push({ kind: 'finished', cls: 'ho-totals', text: totalsWords(c.totals) });
+    if (c.exit) out.push({ kind: 'exit', text: 'Exit question on ' + name(c.exit.id) + ': ' + (c.exit.ok ? 'solved on the first check.' : 'not yet on the first check.') });
+    if (c.focus) {
+      var F = c.focus;
+      var whyWords = F.source === 'flagged' ? flagWords(F.flags, F.n, F.gaps, name).join(', ') : 'where the check-up starts ' + why(F, name);
+      out.push({ kind: 'focus', attrs: { 'data-focus': F.id, 'data-source': F.source }, lines: [['Needs you most:', name(F.id)], ['Why:', whyWords], ['Try:', moveWords(F.move)]] });
+    }
+    if (c.repeats.length) {
+      out.push({ kind: 'repeats', text: 'Came up ' + (c.times === 2 ? 'twice' : c.times + ' times') + ' or more: ' +
+        c.repeats.map(function (m) { return cap(label(m.id)) + ' (' + m.n + ' times; fixed alone ' + m.alone + ')'; }).join(', ') +
+        (c.repeatsMore ? ', and ' + c.repeatsMore + under : '') + '.' });
+    }
+    var rname = function (id) { return name(id) + (has(c.credited, id) ? ' (credited, not asked)' : ''); };
+    if (c.recheckMore) out.push({ kind: 'recheck', cls: 'ho-recheck-short', text: 'Recheck on paper another day: ' + c.recheck.map(rname).join('; ') + '; and ' + c.recheckMore + under + '.' });
+    else out.push({ kind: 'recheck', cls: 'ho-recheck', text: 'Recheck on paper another day: ' + (c.recheck.length ? c.recheck.map(rname).join('; ') : 'none yet') + '.' });
+    return out;
+  }
+  function draw(doc, c, ctx) {
+    var ul = doc.createElement('ul');
+    ul.className = 'ho-short';
+    items(c, ctx).forEach(function (it) {
+      var li = doc.createElement('li');
+      if (it.attrs) Object.keys(it.attrs).forEach(function (k) { li.setAttribute(k, it.attrs[k]); });
+      li.className = 'ho-item' + (it.cls ? ' ' + it.cls : '');
+      li.setAttribute('data-item', it.kind);
+      if (it.lines) {
+        it.lines.forEach(function (p, i) {
+          if (i) li.appendChild(doc.createTextNode(' '));
+          var span = doc.createElement('span'), strong = doc.createElement('strong');
+          span.className = 'ho-line';
+          strong.textContent = p[0];
+          span.appendChild(strong);
+          span.appendChild(doc.createTextNode(' ' + p[1]));
+          li.appendChild(span);
+        });
+      } else li.textContent = it.text;
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+  function spell(code) { return String(code).split('').join(' '); }
+
+  var READ_NOTES = {
+    empty: 'Type the code from under “Show your teacher” on the student’s screen.',
+    short: 'That code is too short. A card code has at least 4 letters and numbers; check it against the student’s screen.',
+    letters: 'A card code uses only the letters and numbers on the student’s screen. Check it and try again.',
+    typo: 'That code doesn’t read. Check each letter and number against the student’s screen, then try again.',
+    savecode: 'That is a save code, which keeps the student’s progress. The card code is the one under “Show your teacher”.',
+    newer: 'That code is from a newer version of the app. Reload this page and try again.'
+  };
+  function reader(doc, opts) {
+    var o = opts || {}, pre = o.id || 'cc', lvl = Math.min(6, Math.max(2, o.level || 3));
+    var el = function (tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    var box = el('div', 'cc-reader');
+    box.id = pre;
+    box.setAttribute('lang', 'en');
+    if (o.intro) box.appendChild(el('p', 't-sub cc-intro', o.intro));
+    var lab = el('label', null, 'Card code');
+    lab.setAttribute('for', pre + '-input');
+    var input = el('input', 'cc-input');
+    input.type = 'text'; input.id = pre + '-input';
+    input.setAttribute('autocomplete', 'off'); input.setAttribute('autocapitalize', 'characters'); input.setAttribute('spellcheck', 'false');
+    input.setAttribute('placeholder', 'XXXX-XXXX');
+    var btn = el('button', 'btn btn--ghost', 'Show the card');
+    btn.type = 'button'; btn.id = pre + '-read';
+    var row = el('div', 'custom-row cc-row');
+    row.appendChild(input); row.appendChild(btn);
+    var field = el('div', 'cc-field');
+    field.appendChild(lab); field.appendChild(row);
+    box.appendChild(field);
+    var note = el('p', 'field-error cc-note');
+    note.id = pre + '-note';
+    note.setAttribute('role', 'alert');
+    note.hidden = true;
+    box.appendChild(note);
+    var out = el('div', 'cc-out');
+    out.id = pre + '-out';
+    box.appendChild(out);
+    function show() {
+      var res = decode(input.value);
+      while (out.firstChild) out.removeChild(out.firstChild);
+      if (!res.ok) {
+        note.textContent = READ_NOTES[res.reason] || READ_NOTES.typo;
+        note.hidden = false;
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', note.id);
+        input.focus();
+        return res;
+      }
+      note.textContent = ''; note.hidden = true;
+      input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby');
+      var code = encode(res.card);
+      var sec = el('section', 'ho-card ho-card--short cc-card');
+      sec.id = pre + '-card';
+      sec.setAttribute('lang', 'en');
+      var title = el('h' + lvl, 'ho-card__title', 'The student’s card');
+      title.id = pre + '-card-title';
+      title.setAttribute('tabindex', '-1');
+      sec.setAttribute('aria-labelledby', title.id);
+      sec.appendChild(title);
+      var from = el('p', 'cc-from');
+      var seen = el('span', null, 'From card code ' + code + '.');
+      seen.setAttribute('aria-hidden', 'true');
+      from.appendChild(seen);
+      from.appendChild(el('span', 'sr-only', 'From card code ' + spell(code) + '.'));
+      sec.appendChild(from);
+      sec.appendChild(draw(doc, res.card, { name: o.name, label: o.label, details: false }));
+      sec.appendChild(el('p', 'field-note', 'Read here, in your browser, from the code alone; nothing is stored or sent. The rows for each skill stay on the student’s screen, under Details.'));
+      out.appendChild(sec);
+      title.focus();
+      return res;
+    }
+    btn.addEventListener('click', show);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); show(); } });
+    return box;
+  }
+
+  return { encode: encode, decode: decode, clean: clean, normalize: normalize, card: card, items: items, draw: draw, reader: reader, spell: spell,
+    words: WORDS, moveWords: moveWords, why: why, flagWords: flagWords, totalsWords: totalsWords, notes: READ_NOTES,
+    lists: { skills: SKILLS, mistakes: MISTAKES, flags: FLAGS, moves: MOVES, reasons: REASONS }, version: VERSION };
+}));
+
+}));
+</script>
+<script>
 StepCheckBoot.add("game.js", (function () {
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./tree-config.js'));
@@ -36429,10 +36807,16 @@ StepCheckBoot.add("app.js", (function () {
     box.appendChild(dl);
     el.appendChild(box);
   }
+  var TVCC = null;
+  function tvCardReader() {
+    if (!TVCC) TVCC = CC.reader(document, { id: 'tv-cc', level: 4, name: skillNameEn, label: function (id) { return D.mistakeById(id).label; } });
+    return TVCC;
+  }
   function renderTeacher() {
     var el = $('teacher');
     el.hidden = !state.teacher;
     if (!state.teacher) return;
+    var hadFocus = TVCC && TVCC.contains(document.activeElement) ? document.activeElement : null;
     clear(el);
     var r = state.result;
     el.appendChild(h('h3', { text: 'Teacher view' }));
@@ -36479,10 +36863,12 @@ StepCheckBoot.add("app.js", (function () {
       var card = state.hint.picture;
       row('Picture for the mistake', card ? PM_NAMES[card.model] + ' picture of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') : 'none');
     }
+    row('Read a card code', tvCardReader());
     row('AI coach', AI.usable() ? (AI.server ? 'on (coach server)' : 'on (Claude page)') : 'off (built-in hints)');
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
     row('Checker version', S.version);
     el.appendChild(dl);
+    if (hadFocus && document.activeElement !== hadFocus && TVCC.contains(hadFocus)) hadFocus.focus();
     if (r && r.ok && r.firstWrong >= 0 && state.hint) renderBrief(el, r);
     if (r && r.ok) {
       var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'The line works out to' }), h('th', { text: 'Notes' }))));
@@ -39440,15 +39826,7 @@ StepCheckBoot.add("app.js", (function () {
     rgToolSheet(tel);
   }
 
-  var HO_MOVES = { 'balance-objects': 'a 3-minute balance re-teach with real objects', 'number-line': 'a number-line repair with the same numbers',
-    'sit-one-line': 'sit with the student for one line', 'prerequisite-first': 'go one skill down the tree: practice the prerequisite first',
-    'warm-up-prereq': 'a 2-minute warm-up on the foundation skill, then back to this one', 'area-model': 'draw the area model together, then watch one problem',
-    'redo-aloud': 'have the student redo one line aloud while you watch', 'retry-warm-up': 'retry the warm-up questions together on paper',
-    'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem',
-    'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks', 'show-one-step': 'ask for one written step before the answer, then watch one problem' };
-  var HO_REASONS = { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' };
-  var HO_FLAGS = { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
-    'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)', 'answer-guessing': 'answers tried with no work shown' };
+  var CC = window.StepCheckCardCode;
   var hoLast = { key: null, at: 0 };
   function hoConfig() { return (PG && PG.handoffConfig) || {}; }
   function hoReady() { return !!(progReady() && typeof PG.handoff === 'function'); }
@@ -39491,10 +39869,7 @@ StepCheckBoot.add("app.js", (function () {
   function hoFlagWords(row) {
     var most = 0;
     row.mistakes.forEach(function (m) { if (m.n > most) most = m.n; });
-    return row.flags.map(function (f) {
-      var w = (HO_FLAGS[f] || f).replace('{n}', String(most)), gaps = f === 'prerequisite-gap' ? hoGapSkills(row.id) : [];
-      return gaps.length ? w + ': ' + gaps.map(skillNameEn).join(' and ') : w;
-    });
+    return CC.flagWords(row.flags, most, row.flags.indexOf('prerequisite-gap') >= 0 ? hoGapSkills(row.id) : [], skillNameEn);
   }
   function hoGapSkills(id) {
     var unit = ((hoConfig().prerequisiteGap || {}).unit) || 'foundations', by = hoExtra().cameUp[id] || {}, out = [];
@@ -39504,7 +39879,7 @@ StepCheckBoot.add("app.js", (function () {
     });
     return out;
   }
-  function hoMoveWords(code) { return HO_MOVES[code] || code || HO_MOVES['watch-one-problem']; }
+  function hoMoveWords(code) { return CC.moveWords(code); }
   function hoRowWords(row) {
     var cfg = hoConfig(), bits = ['alone ' + row.alone + (row.answerOnly ? ' (answer only ' + row.answerOnly + ')' : '') + ', with help ' + row.helped];
     if (row.flagged > 0) bits.push('lines flagged ' + row.flagged);
@@ -39521,41 +39896,21 @@ StepCheckBoot.add("app.js", (function () {
     return bits.join('; ');
   }
   var hoDetailsOpen = {};
-  function hoWhy(x) {
-    if (x.reason === 'missed') return x.from && x.from !== x.id ? '(the check-up stepped down here after a miss on ' + skillNameEn(x.from) + ')' : '(missed on the check-up)';
-    return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')';
-  }
+  function hoWhy(x) { return CC.why(x, skillNameEn); }
   function hoRecheckName(d) {
     var cr = (d && d.checkup && d.checkup.credited) || [];
     return function (id) { return skillNameEn(id) + (cr.indexOf(id) >= 0 ? ' (credited, not asked)' : ''); };
   }
   function hoRecheckWords(ids, d) { return 'Recheck on paper another day: ' + (ids.length ? ids.map(hoRecheckName(d)).join('; ') : 'none yet') + '.'; }
-  function hoTotalsWords(T) {
-    return 'Finished alone: ' + T.alone + (T.answerOnly ? ' (' + T.answerOnly + ' with the answer only)' : '') + '. With help: ' + T.helped + '.';
-  }
-  function hoShortList(d) {
-    var S = d.short, cfg = hoConfig(), times = ((cfg.short || {}).repeatMistake || {}).times, ul = h('ul', { class: 'ho-short' });
-    var item = function (kind, words, cls, attrs) { var li = h('li', attrs || null); li.className = 'ho-item' + (cls ? ' ' + cls : ''); li.setAttribute('data-item', kind); li.textContent = words; ul.appendChild(li); };
-    item('finished', hoTotalsWords(S.totals), 'ho-totals');
-    if (S.exit) item('exit', 'Exit question on ' + skillNameEn(S.exit.id) + ': ' + (S.exit.ok ? 'solved on the first check.' : 'not yet on the first check.'));
-    if (S.focus) {
-      var F = S.focus, row = null;
-      d.rows.forEach(function (r) { if (!row && r.id === F.id) row = r; });
-      var whyWords = F.source === 'flagged' ? (row ? hoFlagWords(row).join(', ') : F.flags.join(', ')) : 'where the check-up starts ' + hoWhy(F);
-      item('focus', '', null, { 'data-focus': F.id, 'data-source': F.source });
-      var fli = ul.lastChild;
-      [['Needs you most:', skillNameEn(F.id)], ['Why:', whyWords], ['Try:', hoMoveWords(F.move)]].forEach(function (p, i) {
-        if (i) fli.appendChild(document.createTextNode(' '));
-        fli.appendChild(h('span', { class: 'ho-line' }, h('strong', { text: p[0] }), ' ' + p[1]));
-      });
-    }
-    if (S.repeats.length) {
-      item('repeats', 'Came up ' + (times === 2 ? 'twice' : times + ' times') + ' or more: ' + S.repeats.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + ' times; fixed alone ' + m.alone + ')'; }).join(', ') +
-        (S.repeatsMore ? ', and ' + S.repeatsMore + ' more under Details' : '') + '.');
-    }
-    if (S.recheckMore) item('recheck', 'Recheck on paper another day: ' + S.recheck.map(hoRecheckName(d)).join('; ') + '; and ' + S.recheckMore + ' more under Details.', 'ho-recheck-short');
-    else item('recheck', hoRecheckWords(d.recheck, d), 'ho-recheck');
-    return ul;
+  function hoTotalsWords(T) { return CC.totalsWords(T); }
+  function hoCardOf(d) { return CC.card(d, { times: ((hoConfig().short || {}).repeatMistake || {}).times, gaps: hoGapSkills }); }
+  function hoCardWords(details) { return { name: skillNameEn, label: function (id) { return D.mistakeById(id).label; }, details: details }; }
+  function hoShortList(c) { return CC.draw(document, c, hoCardWords(true)); }
+  function hoCodeLine(c, pre) {
+    var code = CC.encode(c);
+    return h('p', { class: 'ho-code', id: (pre || 'ho-card-') + 'code' },
+      h('span', { 'aria-hidden': 'true' }, 'Card code: ', h('code', { class: 'ho-code__code', text: code })),
+      h('span', { class: 'sr-only', text: 'Card code: ' + CC.spell(code) }));
   }
   function hoCard(opts) {
     var d = hoData();
@@ -39618,7 +39973,9 @@ StepCheckBoot.add("app.js", (function () {
       if (prEl) card.appendChild(prEl);
       if (cu) card.appendChild(cu);
     } else {
-      card.appendChild(hoShortList(d));
+      var closed = hoCardOf(d);
+      card.appendChild(hoShortList(closed));
+      card.appendChild(hoCodeLine(closed, pre));
       var det = h('details', { class: 'ho-details', id: pre + 'details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
         h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
       if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
@@ -39630,7 +39987,7 @@ StepCheckBoot.add("app.js", (function () {
       if (cu) det.appendChild(cu);
       card.appendChild(det);
     }
-    card.appendChild(h('p', { class: 'field-note', text: 'This visit only; nothing here is stored or sent, and the app does not remember students between visits.' }));
+    card.appendChild(h('p', { class: 'field-note', text: 'This visit only; nothing here is stored or sent.' }));
     if (opts && opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', lang: lang, onclick: opts.close }, t('tx-close')));
     return card;
   }

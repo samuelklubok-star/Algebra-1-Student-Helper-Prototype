@@ -2108,7 +2108,8 @@ async function handoffShortChecks(browser) {
     const inDet = (q) => { const e = c.querySelector(q); return !!(e && det && det.contains(e)); };
     return {
       items: Array.from(c.querySelectorAll('.ho-short > li')).map((li) => ({ kind: li.dataset.item, text: li.textContent, focus: li.dataset.focus || null, source: li.dataset.source || null, shown: shown(li) })),
-      seen: Array.from(c.querySelectorAll('li, p')).filter((e) => shown(e) && !e.classList.contains('field-note')).length,
+      seen: Array.from(c.querySelectorAll('li, p')).filter((e) => shown(e) && !e.classList.contains('field-note') && !e.classList.contains('ho-code')).length,
+      code: c.querySelector('.ho-code') ? { shown: shown(c.querySelector('.ho-code')), code: (c.querySelector('.ho-code__code') || {}).textContent || null, sr: (c.querySelector('.ho-code .sr-only') || {}).textContent || null, inDet: inDet('.ho-code') } : null,
       details: det ? { open: det.open, summary: sum.textContent, summaryH: sum.getBoundingClientRect().height, tag: det.tagName } : null,
       rowsIn: inDet('.ho-rows') || inDet('.ho-norows'), rowsShown: Array.from(c.querySelectorAll('.ho-rows li, .ho-norows')).some(shown),
       checkupIn: inDet('.ho-checkup'), copyIn: inDet('.ho-copy'), copy: (c.querySelector('.ho-copy') || {}).textContent || '', copyShown: !!c.querySelector('.ho-copy') && shown(c.querySelector('.ho-copy')),
@@ -2126,8 +2127,16 @@ async function handoffShortChecks(browser) {
   await qcDrive(page, (x) => (x.kind === 'card' ? (x.skill && /^(found|lin|expr-mult|expr-mono)/.test(x.skill) ? 'can' : 'not-sure') : x.kind === 'question' ? (/^(found|lin|expr)/.test(x.skill) ? 'right' : 'miss') : x.kind === 'anyway' ? 'yes' : 'next'), 40);
   await page.click('#qc-teacher');
   let v = await cardView(page, '#ho-card-qc');
-  ok('short card, 320 px, check-up only: the closed card shows five items or fewer (finished, the one skill, recheck), and nothing else but the note', !!v && v.items.length <= 5 && v.items.every((x) => x.shown) && v.seen === v.items.length &&
+  ok('short card, 320 px, check-up only: the closed card shows five items or fewer (finished, the one skill, recheck), and nothing else but the note and the card code', !!v && v.items.length <= 5 && v.items.every((x) => x.shown) && v.seen === v.items.length &&
     v.items.map((x) => x.kind).join() === 'finished,focus,recheck', JSON.stringify(v && { items: v.items, seen: v.seen }));
+  {
+    // ideas step 6: one line under the items, "Card code: …", its letters one by one for a screen reader; the code reads
+    // back (src/cardcode.js in Node) to a card whose items are the ones on screen, word for word
+    const CCN = require('../src/cardcode.js'), back = v.code && CCN.decode(v.code.code || '');
+    const words = back && back.ok ? CCN.items(back.card, { name: (id) => SKILL_NAME[id], label: (id) => PDATA.mistakeById(id).label }).map((x) => x.text != null ? x.text : x.lines.map((l) => l[0] + ' ' + l[1]).join(' ')) : null;
+    ok('short card: one line "Card code: …" under the items (not in Details), read letter by letter, and the code reads back to the items on the card', !!v.code && v.code.shown && !v.code.inDet && /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{1,4})*$/.test(v.code.code) &&
+      v.code.sr === 'Card code: ' + v.code.code.split('').join(' ') && !!words && JSON.stringify(words) === JSON.stringify(v.items.map((x) => x.text)), JSON.stringify({ code: v.code, words, items: v.items.map((x) => x.text) }));
+  }
   ok('short card: "Details" is a native <details> that starts closed, its summary at least 44 px tall', !!v.details && v.details.tag === 'DETAILS' && v.details.open === false && v.details.summary === 'Details' && v.details.summaryH >= 44, JSON.stringify(v.details));
   const foc = v.items.find((x) => x.kind === 'focus');
   ok('short card: with no flagged skill, the one skill is the check-up\'s first Start here skill, with its reason and one move', !!foc && foc.source === 'checkup' && !!v.firstStart && foc.focus === v.firstStart &&
@@ -4945,7 +4954,7 @@ async function reviewChecks(browser) {
     const card = () => page.evaluate(() => {
       const c = document.getElementById('ho-card'), shownEl = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && e.checkVisibility(); };
       const det = c.querySelector('details.ho-details'), cl = c.querySelector('.ho-review');
-      return { items: Array.from(c.querySelectorAll('.ho-short > li')).filter(shownEl).map((li) => li.dataset.item), seen: Array.from(c.querySelectorAll('li, p')).filter((e) => shownEl(e) && !e.classList.contains('field-note')).length,
+      return { items: Array.from(c.querySelectorAll('.ho-short > li')).filter(shownEl).map((li) => li.dataset.item), seen: Array.from(c.querySelectorAll('li, p')).filter((e) => shownEl(e) && !e.classList.contains('field-note') && !e.classList.contains('ho-code')).length,
         open: det.open, clause: cl ? cl.textContent : null, clauseIn: !!cl && det.contains(cl), clauseShown: !!cl && shownEl(cl), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
     });
     let c = await card();
@@ -5033,7 +5042,7 @@ async function reviewChecks(browser) {
     await page.click('#ho-show');
     const hc = await page.evaluate(() => {
       const c = document.getElementById('ho-card'), shownEl = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && e.checkVisibility(); }, det = c.querySelector('details.ho-details'), cl = c.querySelector('.ho-review');
-      return { items: Array.from(c.querySelectorAll('.ho-short > li')).filter(shownEl).length, seen: Array.from(c.querySelectorAll('li, p')).filter((e) => shownEl(e) && !e.classList.contains('field-note')).length, open: det.open, lang: c.lang,
+      return { items: Array.from(c.querySelectorAll('.ho-short > li')).filter(shownEl).length, seen: Array.from(c.querySelectorAll('li, p')).filter((e) => shownEl(e) && !e.classList.contains('field-note') && !e.classList.contains('ho-code')).length, open: det.open, lang: c.lang,
         clause: cl ? cl.textContent : null, clauseIn: !!cl && det.contains(cl), clauseShown: !!cl && shownEl(cl), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
     });
     ok('review, teacher card at 320 px after a review (Spanish page): the closed card shows five items or fewer; the one clause is inside Details, in English', hc.items <= 5 && hc.seen === hc.items && !hc.open && hc.clauseIn && !hc.clauseShown && hc.lang === 'en' && hc.pageW <= hc.winW &&
@@ -6765,7 +6774,7 @@ async function regentsChecks(browser) {
     await page.click('#ho-show');
     const card = await page.evaluate(() => {
       const c = document.getElementById('ho-card'), shown = (x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && x.checkVisibility(); }, det = c.querySelector('details.ho-details'), cl = document.getElementById('ho-card-regents');
-      return { items: Array.from(c.querySelectorAll('.ho-short > li')).map((li) => li.dataset.item), itemsText: Array.from(c.querySelectorAll('.ho-short > li')).map((li) => li.textContent).join(' | '), allShown: Array.from(c.querySelectorAll('.ho-short > li')).every(shown), seen: Array.from(c.querySelectorAll('li, p')).filter((x) => shown(x) && !x.classList.contains('field-note')).length,
+      return { items: Array.from(c.querySelectorAll('.ho-short > li')).map((li) => li.dataset.item), itemsText: Array.from(c.querySelectorAll('.ho-short > li')).map((li) => li.textContent).join(' | '), allShown: Array.from(c.querySelectorAll('.ho-short > li')).every(shown), seen: Array.from(c.querySelectorAll('li, p')).filter((x) => shown(x) && !x.classList.contains('field-note') && !x.classList.contains('ho-code')).length,
         open: det.open, clause: cl ? cl.textContent : null, clauseIn: !!cl && det.contains(cl), clauseShown: !!cl && shown(cl), lang: c.getAttribute('lang'), text: c.textContent, pageW: document.documentElement.scrollWidth, winW: window.innerWidth, right: Math.max(...Array.from(c.querySelectorAll('*')).map((x) => x.getBoundingClientRect().right)) };
     });
     ok('regents + teacher card, 320 px: after a whole set the closed card still shows five items or fewer and nothing new: no Regents word outside Details', card.items.length <= 5 && card.allShown && card.seen === card.items.length && !card.open && !/Regents|credit/i.test(card.itemsText) && card.pageW <= card.winW && card.right <= card.winW, JSON.stringify(card));
@@ -7332,7 +7341,7 @@ async function regentsChecks(browser) {
       const card = await page.evaluate(() => {
         const c = document.getElementById('ho-card'), vis = (x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && x.checkVisibility(); }, det = c.querySelector('details.ho-details');
         const cl = (q) => { const e = det.querySelector(q); return e ? { inside: true, shown: vis(e) } : null; };
-        return { items: Array.from(c.querySelectorAll('.ho-short > li')).map((li) => li.dataset.item), seen: Array.from(c.querySelectorAll('li, p')).filter((x) => vis(x) && !x.classList.contains('field-note')).length, open: det.open, lang: c.getAttribute('lang'),
+        return { items: Array.from(c.querySelectorAll('.ho-short > li')).map((li) => li.dataset.item), seen: Array.from(c.querySelectorAll('li, p')).filter((x) => vis(x) && !x.classList.contains('field-note') && !x.classList.contains('ho-code')).length, open: det.open, lang: c.getAttribute('lang'),
           find: cl('.ho-find'), review: cl('.ho-review'), session: cl('.ho-session'), regents: cl('.ho-regents'), pageW: document.documentElement.scrollWidth, winW: window.innerWidth,
           right: Math.max(...Array.from(c.querySelectorAll('*')).filter(vis).map((x) => x.getBoundingClientRect().right)) };
       });
@@ -12865,6 +12874,167 @@ async function feel13Checks(browser) {
 // look (the student's own text), one question to ask, the move and that move with other numbers. Nothing in it is the
 // answer or the corrected line; finished work, or the teacher view off, shows none; the page's words stay as they were.
 // build step 10, small items: the first hint on its own (a switch that stays off) and the projector view of "Find the mistake"
+// ------------------------------------------------ ideas step 6: card codes (E2E_ONLY=cardcode)
+// The closed hand-off card ("Show your teacher") carries one line, "Card code: …", its letters read one by one; typed into
+// "Read a card code" in the teacher view or on the teacher page (/teacher), the card is drawn with the student page's own
+// renderer: the same items, word for word. A typo, a swap, a save code, letters a code never has and an empty box each get
+// one kind line. Keyboard only, 320 px, Spanish (the card stays English), dark; nothing stored, nothing sent by a read.
+async function cardCodeChecks(browser) {
+  const PDATA = require('../src/problems.js'), CCN = require('../src/cardcode.js'), SCODE = require('../src/savecode.js');
+  const os = require('os'), { createServer } = require('../server/index.js');
+  const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
+  const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
+  const items = (page, sel) => page.evaluate((x) => Array.from(document.querySelectorAll(x + ' .ho-short > li')).map((li) => ({ kind: li.dataset.item, text: li.textContent })), sel);
+  // what the student's card shows, read from the page
+  const studentCard = (page) => page.evaluate(() => {
+    const c = document.getElementById('ho-card'), line = c && c.querySelector('.ho-code');
+    return c && line ? { code: line.querySelector('.ho-code__code').textContent, sr: line.querySelector('.sr-only').textContent, hidden: line.querySelector('[aria-hidden="true"]').textContent,
+      lang: c.closest('[lang]').getAttribute('lang'), right: line.getBoundingClientRect().right, winW: window.innerWidth, pageW: document.documentElement.scrollWidth } : null;
+  });
+  const readerView = (page, pre) => page.evaluate((x) => {
+    const inp = document.getElementById(x + '-input'), note = document.getElementById(x + '-note'), card = document.getElementById(x + '-card');
+    const title = card && card.querySelector('.ho-card__title');
+    return { value: inp.value, invalid: inp.getAttribute('aria-invalid'), described: inp.getAttribute('aria-describedby'), label: (document.querySelector('label[for="' + x + '-input"]') || {}).textContent || null,
+      note: note.hidden ? null : note.textContent, noteRole: note.getAttribute('role'), card: !!card, title: title ? title.textContent : null, level: title ? title.tagName : null,
+      from: card ? card.querySelector('.cc-from').textContent : null, active: document.activeElement ? document.activeElement.id : null,
+      pageW: document.documentElement.scrollWidth, winW: window.innerWidth, right: card ? Math.max(...Array.from(card.querySelectorAll('*')).map((e) => e.getBoundingClientRect().right)) : 0 };
+  }, pre);
+  // one changed character and one swap of two different neighbours in the middle of a code
+  const typo = (code) => { const r = code.replace(/-/g, ''), i = Math.floor(r.length / 2), c = r[i] === 'Q' ? 'R' : 'Q'; return r.slice(0, i) + c + r.slice(i + 1); };
+  const swap = (code) => { const r = code.replace(/-/g, ''); for (let i = 1; i < r.length - 1; i++) if (r[i] !== r[i + 1]) return r.slice(0, i) + r[i + 1] + r[i] + r.slice(i + 2); return r; };
+  const saved = SCODE.encode({ day: '2026-12-13', done: ['lin-two-step', 'found-gcf'], fresh: {}, xp: 40, streak: 2, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  let madeCode = null, madeItems = null;
+
+  // ---- A. the student's card and its code; the teacher view reads it back
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+    await moreClick(page, '#btn-clear');
+    await typeLines(page, PDATA.problems.find((p) => p.id === 'lin-1').solution);
+    await customProblem(page, 'Solve −3(x − 5) = 9');
+    await typeLines(page, ['−3x − 15 = 9']);
+    await customProblem(page, 'Solve −4(x − 2) = 12');
+    await typeLines(page, ['−4x − 8 = 12']);
+    await page.click('#ho-show');
+    await page.waitForSelector('#ho-card .ho-code');
+    const sc = await studentCard(page);
+    madeCode = sc && sc.code;
+    madeItems = await items(page, '#ho-card');
+    const back = CCN.decode(madeCode || '');
+    ok('card code: one line under the items, "Card code: XXXX-…" for the eye, its letters one by one for a screen reader, in the card\'s English', !!sc && /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{1,4})+$/.test(sc.code) &&
+      sc.hidden === 'Card code: ' + sc.code && sc.sr === 'Card code: ' + sc.code.split('').join(' ') && sc.lang === 'en', JSON.stringify(sc));
+    ok('card code: under 20 characters for this card (a problem alone, one flagged skill, one mistake twice, skills to recheck): ' + (madeCode || '').replace(/-/g, '').length, !!madeCode && madeCode.replace(/-/g, '').length < 20);
+    ok('card code: it reads back (in Node) to a card with these items: finished, the flagged skill, the mistake twice, recheck', back.ok && madeItems.map((x) => x.kind).join() === 'finished,focus,repeats,recheck' && back.card.focus.id === 'lin-distribute' &&
+      back.card.repeats[0].id === 'distribute-negative' && back.card.totals.alone === 1, JSON.stringify({ back, madeItems }));
+    // the teacher view: "Read a card code", by keyboard
+    await teacherSwitch(page, '#teacher-toggle', true);
+    await page.waitForSelector('#tv-cc-input');
+    let r = await readerView(page, 'tv-cc');
+    ok('teacher view: a "Read a card code" row with a labeled box and a button, no card yet', r.label === 'Card code' && !r.card && r.note === null && (await page.$$eval('#teacher dt', (dts) => dts.map((d) => d.textContent))).includes('Read a card code') &&
+      (await text(page, '#tv-cc-read')) === 'Show the card', JSON.stringify(r));
+    await page.focus('#tv-cc-input');
+    await page.keyboard.type(madeCode.toLowerCase().replace(/-/g, ' '));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#tv-cc-card');
+    r = await readerView(page, 'tv-cc');
+    const tvItems = await items(page, '#tv-cc-card');
+    ok('teacher view: Enter draws the card with the student page\'s renderer: the same items, word for word, under "The student’s card" (h4), and the focus on its title', JSON.stringify(tvItems) === JSON.stringify(madeItems) &&
+      r.title === 'The student’s card' && r.level === 'H4' && r.active === 'tv-cc-card-title' && r.from === 'From card code ' + madeCode + '.From card code ' + madeCode.split('').join(' ') + '.' && r.invalid === null, JSON.stringify({ r, tvItems, madeItems }));
+    // a redraw of the page (Check) keeps what was typed and the card
+    await page.click('#btn-check');
+    r = await readerView(page, 'tv-cc');
+    ok('teacher view: a redraw (Check) keeps the box\'s words and the card', r.card && r.value === madeCode.toLowerCase().replace(/-/g, ' ') && JSON.stringify(await items(page, '#tv-cc-card')) === JSON.stringify(madeItems), JSON.stringify(r));
+    // a typo, a swap, a save code, letters a code never has, an empty box: one kind line each, the old card gone
+    const cases = [[typo(madeCode), 'typo'], [swap(madeCode), 'typo'], [saved, 'savecode'], ['CARD: ' + madeCode, 'letters'], ['', 'empty'], ['7K', 'short']];
+    for (const [typed, why] of cases) {
+      await page.fill('#tv-cc-input', typed);
+      await page.click('#tv-cc-read');
+      r = await readerView(page, 'tv-cc');
+      ok('teacher view: "' + typed + '" (' + why + '): one kind line (role alert, the box described by it), no card, the focus back in the box', r.note === CCN.notes[why] && r.noteRole === 'alert' && r.invalid === 'true' && r.described === 'tv-cc-note' && !r.card && r.active === 'tv-cc-input' &&
+        !/\b(wrong|incorrect|invalid)\b/i.test(r.note), JSON.stringify(r));
+    }
+    await page.fill('#tv-cc-input', madeCode);
+    await page.click('#tv-cc-read');
+    r = await readerView(page, 'tv-cc');
+    ok('teacher view: the right code after a typo: the kind line goes, the card is back', r.card && r.note === null && r.invalid === null && r.described === null, JSON.stringify(r));
+    await page.screenshot({ path: path.join(SHOTS, 'cardcode-teacher-view.png'), fullPage: true });
+    ok('card code (student page): nothing sent, nothing stored but the teacher toggle, no page errors', sent.length === 0 && await stored(page) && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. Spanish at 320 px, dark: the card stays English, the code line fits
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 720 }, dark: true });
+    await moreClick(page, '#btn-clear');
+    await typeLines(page, PDATA.problems.find((p) => p.id === 'lin-1').solution);
+    await page.click('#ho-show');
+    await page.waitForSelector('#ho-card .ho-code');
+    const sc = await studentCard(page);
+    ok('card code, Spanish 320 px dark: the line in the card\'s English, inside the width, no sideways scroll', !!sc && sc.lang === 'en' && sc.hidden === 'Card code: ' + sc.code && sc.right <= sc.winW && sc.pageW <= sc.winW, JSON.stringify(sc));
+    const back = CCN.decode(sc.code);
+    ok('card code, Spanish: the code reads back to this card (one problem alone, nothing flagged)', back.ok && back.card.totals.alone === 1 && back.card.focus === null, JSON.stringify(back));
+    await page.screenshot({ path: path.join(SHOTS, 'cardcode-card-es-320-dark.png'), fullPage: true });
+    ok('card code (ES): nothing stored, no page errors', await stored(page) && errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. the teacher page: the box on the first screen and on the dashboard, by keyboard, at 320 px, dark
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-cardcode-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((res) => server.listen(0, '127.0.0.1', res));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    for (const vp of [{ width: 1280, height: 900, dark: false }, { width: 320, height: 800, dark: true }]) {
+      const T = await serverPage(browser, base + '/teacher', { viewport: { width: vp.width, height: vp.height }, dark: vp.dark, teacher: false });
+      const tp = T.page;
+      await tp.waitForSelector('#cc-panel');
+      const asked = []; tp.on('request', (q) => asked.push(q.method() + ' ' + q.url()));
+      const head = await tp.evaluate(() => ({ h2: document.querySelector('#cc-panel h2').textContent, intro: document.querySelector('#cc-panel .cc-intro').textContent, afterMake: !!document.querySelector('#t-main > section:first-child #btn-make') }));
+      ok('teacher page (' + vp.width + ' px): "Read a card code" on the first screen, after "Make a class code", with a line on where the code is and that it is kept nowhere', head.h2 === 'Read a card code' && /“Show your teacher”/.test(head.intro) && /kept nowhere/.test(head.intro) && head.afterMake, JSON.stringify(head));
+      // by keyboard: Tab to the box, type, Enter
+      await tp.evaluate(() => document.getElementById('cc-title').focus());
+      let reached = false;
+      for (let i = 0; i < 30 && !reached; i++) { await tp.keyboard.press('Tab'); reached = await tp.evaluate(() => document.activeElement && document.activeElement.id === 'cc-input'); }
+      await tp.keyboard.type(madeCode);
+      await tp.keyboard.press('Enter');
+      await tp.waitForSelector('#cc-card');
+      let r = await readerView(tp, 'cc');
+      const tItems = await items(tp, '#cc-card');
+      ok('teacher page (' + vp.width + ' px): by keyboard (Tab to the box, type, Enter) the card shows, the same items word for word as the student\'s card, under an h3, the focus on its title', reached && JSON.stringify(tItems) === JSON.stringify(madeItems) &&
+        r.level === 'H3' && r.active === 'cc-card-title' && r.pageW <= r.winW && r.right <= r.winW, JSON.stringify({ reached, r, tItems }));
+      await tp.fill('#cc-input', typo(madeCode));
+      await tp.keyboard.press('Enter');
+      r = await readerView(tp, 'cc');
+      ok('teacher page (' + vp.width + ' px): a typo gets the kind line and no card', r.note === CCN.notes.typo && !r.card && r.active === 'cc-input', JSON.stringify(r));
+      await tp.fill('#cc-input', saved);
+      await tp.click('#cc-read');
+      r = await readerView(tp, 'cc');
+      ok('teacher page: a save code is named as one', r.note === CCN.notes.savecode && !r.card, JSON.stringify(r));
+      await tp.fill('#cc-input', madeCode);
+      await tp.click('#cc-read');
+      await tp.screenshot({ path: path.join(SHOTS, 'cardcode-teacher-' + vp.width + (vp.dark ? '-dark' : '') + '.png'), fullPage: true });
+      ok('teacher page (' + vp.width + ' px): reading codes sends nothing and stores nothing; no page errors', asked.length === 0 && await tp.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === '') && T.errors.length === 0, asked.concat(T.errors).join(' | '));
+      await T.ctx.close();
+    }
+    // the dashboard of a class: the box is there too, after the link maker, and keeps what was typed through Refresh
+    const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+    const D2 = await serverPage(browser, base + '/teacher#c=' + made.code + '&k=' + encodeURIComponent(made.key), { teacher: false });
+    await D2.page.waitForSelector('#t-body');
+    await D2.page.waitForSelector('#cc-panel');
+    await D2.page.fill('#cc-input', madeCode);
+    await D2.page.click('#cc-read');
+    await D2.page.click('#btn-refresh');
+    await D2.page.waitForFunction(() => !document.querySelector('#t-body.is-loading'));
+    const order = await D2.page.evaluate(() => { const ids = Array.from(document.querySelectorAll('#t-main > *')).map((e) => e.id || e.className); return { ids, cc: document.getElementById('cc-input').value, card: !!document.getElementById('cc-card') }; });
+    ok('teacher page, dashboard: the box after the link maker and before "Delete all class data", the code and the card kept through Refresh', order.cc === madeCode && order.card &&
+      order.ids.indexOf('cc-panel') > order.ids.findIndex((x) => /lk|link/.test(x)) && order.ids.indexOf('cc-panel') < order.ids.findIndex((x) => /t-danger/.test(x)), JSON.stringify(order));
+    ok('teacher page, dashboard: no page errors', D2.errors.length === 0, D2.errors.join(' | '));
+    await D2.ctx.close();
+    await new Promise((res) => server.close(res));
+  }
+}
+
 async function smallChecks(browser) {
   const PDATA = require('../src/problems.js'), STR = require('../src/strings.js');
   const LIN1 = PDATA.problems.find((p) => p.id === 'lin-1');
@@ -18185,6 +18355,7 @@ let browser;
   if (process.env.E2E_ONLY === 'links-plus') { await linksPlusChecks(browser); await finish(); return; }
   // E2E_ONLY=pacing: ideas step 5, class pacing (?unit=) on the student page and the link maker's "Unit" picker
   if (process.env.E2E_ONLY === 'pacing') { await pacingChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'cardcode') { await cardCodeChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print') { await printChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print-more') { await printMoreChecks(browser); await finish(); return; }
   // E2E_ONLY=reteach: ideas step 4, "What to reteach tomorrow" on the teacher dashboard
@@ -24294,6 +24465,7 @@ let browser;
   await printChecks(browser);
   await printMoreChecks(browser);
   await reteachChecks(browser);
+  await cardCodeChecks(browser);
   await briefChecks(browser);
   await regentsDayChecks(browser);
   await smallChecks(browser);

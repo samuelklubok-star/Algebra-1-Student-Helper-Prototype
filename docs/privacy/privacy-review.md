@@ -533,6 +533,24 @@ browser, nothing new is written to the address (the teacher view's "Copy a link"
 code), and nothing is sent: the class totals have no new field, and no AI is called. The teacher page's "Unit" picker
 only adds `unit=` to the link it builds in the teacher's browser; nothing is sent to the class server for it.
 
+## Card codes: reading a student's card from a distance (ideas step 6, December 2026)
+
+The closed hand-off card behind "Show your teacher" now ends with one line, "Card code: 5D5S-02GG-80ZB-D". The code is
+worked out in the page's memory from the card already on the screen and holds only what that card shows, as ids and
+counts: problems finished alone, with help and with the answer only; the exit question's skill and whether it was solved
+on the first check; the one skill that most needs the teacher (its id, its flags as codes, the suggested move as a code,
+how many times the same mistake came up, the foundation skills behind a prerequisite gap, or the check-up's reason and
+the skill it stepped down from); the mistake types that came up twice or more (catalog ids with two counts each); up to
+three skills to recheck on paper (ids, and whether the check-up credited each one without asking); and how many more
+mistakes or skills sit under Details. It never holds a name, problem text, work, an answer, a date, a class code or the
+rows under Details (`src/cardcode.js`; `test/cardcode.js` checks this with names, problem text, work, dates and class
+codes added to 3,000 cards). The student shows the code or reads it out; nothing is stored in the browser or sent, and
+the class totals have no new field. The teacher types it into "Read a card code" on the teacher page (`/teacher`, any
+screen but the one that shows a new class code) or in the student page's teacher view; it is read there, in the
+teacher's browser, and drawn as the same card. Nothing typed into the box is stored or sent (no request is made), and the
+card goes when the page closes. A code read by someone else tells them only what the student's screen showed the
+teacher; like the card, it says nothing about who the student is. No AI is called.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

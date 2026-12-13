@@ -3390,10 +3390,19 @@
     box.appendChild(dl);
     el.appendChild(box);
   }
+  // "Read a card code" (ideas step 6) in the teacher view: the box src/cardcode.js reader() builds (the teacher page's,
+  // with the closed card's own renderer), built once and moved back in on every redraw, so what was typed, the card shown
+  // and the focus stay. Read in this browser; nothing is stored or sent.
+  var TVCC = null;
+  function tvCardReader() {
+    if (!TVCC) TVCC = CC.reader(document, { id: 'tv-cc', level: 4, name: skillNameEn, label: function (id) { return D.mistakeById(id).label; } });
+    return TVCC;
+  }
   function renderTeacher() {
     var el = $('teacher');
     el.hidden = !state.teacher;
     if (!state.teacher) return;
+    var hadFocus = TVCC && TVCC.contains(document.activeElement) ? document.activeElement : null;
     clear(el);
     var r = state.result;
     el.appendChild(h('h3', { text: 'Teacher view' }));
@@ -3447,10 +3456,12 @@
       var card = state.hint.picture;
       row('Picture for the mistake', card ? PM_NAMES[card.model] + ' picture of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') : 'none');
     }
+    row('Read a card code', tvCardReader());   // a student's closed hand-off card from its code (ideas step 6)
     row('AI coach', AI.usable() ? (AI.server ? 'on (coach server)' : 'on (Claude page)') : 'off (built-in hints)');
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
     row('Checker version', S.version);
     el.appendChild(dl);
+    if (hadFocus && document.activeElement !== hadFocus && TVCC.contains(hadFocus)) hadFocus.focus();
     if (r && r.ok && r.firstWrong >= 0 && state.hint) renderBrief(el, r);
     if (r && r.ok) {
       var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'The line works out to' }), h('th', { text: 'Notes' }))));
@@ -6933,16 +6944,9 @@
   // her work (the short card: at most five items, the rows under "Details"), and always in the tutor view's summary (every row
   // open). Teacher text, English only (lang="en"), like the tutor view. No names, no
   // problem text, no work, no clock values: the student's lines never reach it. Every threshold and the move table are
-  // the `handoff` section of src/tree-config.js; only the English words for the codes live here.
-  var HO_MOVES = { 'balance-objects': 'a 3-minute balance re-teach with real objects', 'number-line': 'a number-line repair with the same numbers',
-    'sit-one-line': 'sit with the student for one line', 'prerequisite-first': 'go one skill down the tree: practice the prerequisite first',
-    'warm-up-prereq': 'a 2-minute warm-up on the foundation skill, then back to this one', 'area-model': 'draw the area model together, then watch one problem',
-    'redo-aloud': 'have the student redo one line aloud while you watch', 'retry-warm-up': 'retry the warm-up questions together on paper',
-    'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem',
-    'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks', 'show-one-step': 'ask for one written step before the answer, then watch one problem' };
-  var HO_REASONS = { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' };
-  var HO_FLAGS = { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
-    'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)', 'answer-guessing': 'answers tried with no work shown' };
+  // the `handoff` section of src/tree-config.js; the English words for the codes live in src/cardcode.js (ideas step 6),
+  // the one renderer of the closed card, so a card read from its card code on the teacher page says what the student's says
+  var CC = window.StepCheckCardCode;
   var hoLast = { key: null, at: 0 };   // the last hint rung asked: which problem and when it landed, for the interval only
   function hoConfig() { return (PG && PG.handoffConfig) || {}; }   // the handoff section of src/tree-config.js
   function hoReady() { return !!(progReady() && typeof PG.handoff === 'function'); }
@@ -6993,10 +6997,8 @@
   function hoFlagWords(row) {
     var most = 0;
     row.mistakes.forEach(function (m) { if (m.n > most) most = m.n; });
-    return row.flags.map(function (f) {
-      var w = (HO_FLAGS[f] || f).replace('{n}', String(most)), gaps = f === 'prerequisite-gap' ? hoGapSkills(row.id) : [];
-      return gaps.length ? w + ': ' + gaps.map(skillNameEn).join(' and ') : w;   // which foundation skill (each once)
-    });
+    // with 'prerequisite-gap', which foundation skill (each once)
+    return CC.flagWords(row.flags, most, row.flags.indexOf('prerequisite-gap') >= 0 ? hoGapSkills(row.id) : [], skillNameEn);
   }
   // the foundation skills behind a node's 'prerequisite-gap' flag: the home skills of the slips that came up on it that
   // sit in handoff.prerequisiteGap.unit (the rule of src/progress.js handoff(), on the same "came up" record)
@@ -7008,7 +7010,7 @@
     });
     return out;
   }
-  function hoMoveWords(code) { return HO_MOVES[code] || code || HO_MOVES['watch-one-problem']; }
+  function hoMoveWords(code) { return CC.moveWords(code); }
   function hoRowWords(row) {
     var cfg = hoConfig(), bits = ['alone ' + row.alone + (row.answerOnly ? ' (answer only ' + row.answerOnly + ')' : '') + ', with help ' + row.helped];
     if (row.flagged > 0) bits.push('lines flagged ' + row.flagged);
@@ -7036,10 +7038,7 @@
   var hoDetailsOpen = {};   // which short cards have "Details" open (by card id), so a redraw keeps it; memory only
   // a missed starting point: the check-up stepped down to it from the skill whose question was missed (review finding
   // 12-16: "missed on X" next to an easier skill read as a mistake on that skill)
-  function hoWhy(x) {
-    if (x.reason === 'missed') return x.from && x.from !== x.id ? '(the check-up stepped down here after a miss on ' + skillNameEn(x.from) + ')' : '(missed on the check-up)';
-    return '(' + (HO_REASONS[x.reason] || x.reason) + (x.from ? ' on ' + skillNameEn(x.from) : '') + ')';
-  }
+  function hoWhy(x) { return CC.why(x, skillNameEn); }
   // a skill the quick check-up credited from a right answer above it was never asked: say so wherever it is listed for a
   // recheck (review finding 12-4), so the teacher can tell the skills the student answered from the ones inferred
   function hoRecheckName(d) {
@@ -7047,40 +7046,26 @@
     return function (id) { return skillNameEn(id) + (cr.indexOf(id) >= 0 ? ' (credited, not asked)' : ''); };
   }
   function hoRecheckWords(ids, d) { return 'Recheck on paper another day: ' + (ids.length ? ids.map(hoRecheckName(d)).join('; ') : 'none yet') + '.'; }
-  // the at most five items of the closed card, in the spec's order; each an <li> with data-item
-  // "Finished alone: 3 (1 with the answer only). With help: 1." (the part in parentheses only when there is one: build step 2)
-  function hoTotalsWords(T) {
-    return 'Finished alone: ' + T.alone + (T.answerOnly ? ' (' + T.answerOnly + ' with the answer only)' : '') + '. With help: ' + T.helped + '.';
-  }
-  function hoShortList(d) {
-    var S = d.short, cfg = hoConfig(), times = ((cfg.short || {}).repeatMistake || {}).times, ul = h('ul', { class: 'ho-short' });
-    var item = function (kind, words, cls, attrs) { var li = h('li', attrs || null); li.className = 'ho-item' + (cls ? ' ' + cls : ''); li.setAttribute('data-item', kind); li.textContent = words; ul.appendChild(li); };
-    // 1. problems finished alone and with help
-    item('finished', hoTotalsWords(S.totals), 'ho-totals');
-    // 2. the exit question's result, if there was one (PG.handoff's extra.exit; "Today's session" in Part 2 sets it)
-    if (S.exit) item('exit', 'Exit question on ' + skillNameEn(S.exit.id) + ': ' + (S.exit.ok ? 'solved on the first check.' : 'not yet on the first check.'));
-    // 3. the one skill that most needs the teacher, with its move: the top flagged row, else the check-up's first Start here
-    if (S.focus) {
-      var F = S.focus, row = null;
-      d.rows.forEach(function (r) { if (!row && r.id === F.id) row = r; });
-      var whyWords = F.source === 'flagged' ? (row ? hoFlagWords(row).join(', ') : F.flags.join(', ')) : 'where the check-up starts ' + hoWhy(F);
-      // three short lines with bold labels, so the item stays short on a phone (review finding 12-17)
-      item('focus', '', null, { 'data-focus': F.id, 'data-source': F.source });
-      var fli = ul.lastChild;
-      [['Needs you most:', skillNameEn(F.id)], ['Why:', whyWords], ['Try:', hoMoveWords(F.move)]].forEach(function (p, i) {
-        if (i) fli.appendChild(document.createTextNode(' '));
-        fli.appendChild(h('span', { class: 'ho-line' }, h('strong', { text: p[0] }), ' ' + p[1]));
-      });
-    }
-    // 4. mistakes that came up twice or more (the threshold: handoff.short.repeatMistake.times)
-    if (S.repeats.length) {
-      item('repeats', 'Came up ' + (times === 2 ? 'twice' : times + ' times') + ' or more: ' + S.repeats.map(function (m) { return cap(D.mistakeById(m.id).label) + ' (' + m.n + ' times; fixed alone ' + m.alone + ')'; }).join(', ') +
-        (S.repeatsMore ? ', and ' + S.repeatsMore + ' more under Details' : '') + '.');
-    }
-    // 5. "Recheck on paper another day": the first few skills by name; the whole list under Details when there are more
-    if (S.recheckMore) item('recheck', 'Recheck on paper another day: ' + S.recheck.map(hoRecheckName(d)).join('; ') + '; and ' + S.recheckMore + ' more under Details.', 'ho-recheck-short');
-    else item('recheck', hoRecheckWords(d.recheck, d), 'ho-recheck');
-    return ul;
+  function hoTotalsWords(T) { return CC.totalsWords(T); }
+  // the closed card as plain data (src/cardcode.js card(): d.short and what its words need: the focus row's most repeated
+  // mistake, the foundation skills behind a prerequisite gap, the check-up's credited skills), ids and counts only. Its
+  // card code (ideas step 6) carries exactly this, so the teacher page draws the same card from the code alone.
+  function hoCardOf(d) { return CC.card(d, { times: ((hoConfig().short || {}).repeatMistake || {}).times, gaps: hoGapSkills }); }
+  function hoCardWords(details) { return { name: skillNameEn, label: function (id) { return D.mistakeById(id).label; }, details: details }; }
+  // the at most five items of the closed card, in the spec's order, each an <li> with data-item (src/cardcode.js draw(),
+  // the renderer the teacher page uses for a card read from its code): "Finished alone: 3 (1 with the answer only). With
+  // help: 1." (the part in parentheses only when there is one: build step 2), the exit question's result ("Today's
+  // session"), the one skill that most needs the teacher in three short lines with bold labels (review finding 12-17),
+  // mistakes that came up twice or more (handoff.short.repeatMistake.times), "Recheck on paper another day" (the first
+  // few skills by name, the whole list under Details when there are more)
+  function hoShortList(c) { return CC.draw(document, c, hoCardWords(true)); }
+  // the card code under the closed card (ideas step 6): one line, its letters read one by one by a screen reader (as the
+  // save code's label); nothing else is new for the student
+  function hoCodeLine(c, pre) {
+    var code = CC.encode(c);
+    return h('p', { class: 'ho-code', id: (pre || 'ho-card-') + 'code' },
+      h('span', { 'aria-hidden': 'true' }, 'Card code: ', h('code', { class: 'ho-code__code', text: code })),
+      h('span', { class: 'sr-only', text: 'Card code: ' + CC.spell(code) }));
   }
   function hoCard(opts) {
     var d = hoData();
@@ -7155,7 +7140,9 @@
       if (prEl) card.appendChild(prEl);
       if (cu) card.appendChild(cu);
     } else {
-      card.appendChild(hoShortList(d));
+      var closed = hoCardOf(d);
+      card.appendChild(hoShortList(closed));
+      card.appendChild(hoCodeLine(closed, pre));
       var det = h('details', { class: 'ho-details', id: pre + 'details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
         h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
       if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
@@ -7167,7 +7154,9 @@
       if (cu) det.appendChild(cu);
       card.appendChild(det);
     }
-    card.appendChild(h('p', { class: 'field-note', text: 'This visit only; nothing here is stored or sent, and the app does not remember students between visits.' }));
+    // (one line shorter since the card code's line came in, ideas step 6, so the closed card still fits a 320 x 568 phone
+    // with Close on it: review finding 12-17; "This visit only" already says the app does not remember students)
+    card.appendChild(h('p', { class: 'field-note', text: 'This visit only; nothing here is stored or sent.' }));
     if (opts && opts.close) card.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'ho-close', lang: lang, onclick: opts.close }, t('tx-close')));
     return card;
   }

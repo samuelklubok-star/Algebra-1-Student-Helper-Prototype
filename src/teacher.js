@@ -15,6 +15,8 @@
  * only sets the unit, and the summary says to share it in place of the plain join link). The rules of a link
  * are src/links.js's, the lists scripts/link-maker-data.js's (window.StepCheckLinkMaker). The worksheet is never sent:
  * the link is built in the page and copied by the teacher (or selected, where the browser does not copy).
+ * "Read a card code" (ideas step 6): a student's closed hand-off card as a short code, typed here and drawn with the
+ * student page's own renderer (src/cardcode.js); read in the browser, stored and sent nowhere.
  */
 (function () {
   'use strict';
@@ -594,6 +596,24 @@
     lkSyncCode();
   }
 
+  // ---------------------------------------------------------------- "Read a card code" (ideas step 6)
+  // A student's closed hand-off card ("Show your teacher") carries a short card code; typed here, the card is drawn with
+  // the student page's own renderer (src/cardcode.js draw(), every skill's English name from window.StepCheckSkills and
+  // the catalog's labels), so the teacher reads it without walking over. Read in this browser; stored and sent nowhere.
+  // One panel, built once and moved into place on every render, so what was typed and the card shown stay.
+  var CCD = window.StepCheckCardCode, SKN = window.StepCheckSkills || {};
+  var cc = { node: null };
+  function ccPlace(main) {
+    if (!CCD) return;
+    if (!cc.node) {
+      cc.node = panel('cc-title', 'Read a card code');
+      cc.node.id = 'cc-panel';
+      cc.node.appendChild(CCD.reader(document, { id: 'cc', level: 3, name: function (id) { return SKN[id] || id; }, label: function (id) { return D.mistakeById(id).label; },
+        intro: 'A student can show you a short code from under “Show your teacher”. Type it here to see their card on your screen. It is read here, in your browser, and kept nowhere.' }));
+    }
+    main.appendChild(cc.node);
+  }
+
   // ---------------------------------------------------------------- views
   function renderMake(main) {
     var sec = panel('make-title', 'Make a class code');
@@ -607,6 +627,7 @@
     if (state.error) sec.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error }));
     main.appendChild(sec);
     lkPlace(main);
+    ccPlace(main);
   }
 
   function renderMade(main) {
@@ -636,6 +657,7 @@
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-retry', onclick: load }, 'Try again')));
     main.appendChild(sec);
     lkPlace(main);
+    ccPlace(main);
   }
 
   function renderDashboard(main) {
@@ -653,7 +675,7 @@
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: load }, state.loading ? 'Refreshing…' : 'Refresh'),
       h('span', { class: 't-updated', text: state.updated ? 'Updated ' + state.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '' })));
     if (state.error) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
-    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); lkPlace(main); return; }
+    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); lkPlace(main); ccPlace(main); return; }
 
     var sums = state.data.periods[state.period];
     var done = total(sums.finished), open = total(sums.unfinished), attempts = done + open;
@@ -688,6 +710,7 @@
         h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' }))));
 
     lkPlace(main);   // the link maker, above the one panel that deletes
+    ccPlace(main);   // "Read a card code" (ideas step 6)
 
     var del = panel('delete-title', 'Delete all class data');
     del.classList.add('t-danger');
@@ -708,6 +731,7 @@
     sec.appendChild(h('div', { class: 'check-row' }, h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code')));
     main.appendChild(sec);
     lkPlace(main);
+    ccPlace(main);
   }
 
   function render() {

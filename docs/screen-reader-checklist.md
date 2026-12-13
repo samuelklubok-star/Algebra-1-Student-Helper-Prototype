@@ -204,10 +204,10 @@ Snapshots: `8-hand-off-card.yml`, `8-hand-off-card-details.yml`.
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
 | 8.1 | Press **Back to practice**. On the Practice tab, go to the end of the page and press **Show your teacher**. | You land on the heading **For your teacher**. | ☐ | |
-| 8.2 | Read the card. | A short list, five items or fewer. It starts with **Finished alone: … With help: …** and ends with **Recheck on paper another day: …**. In between there can be **Needs you most: …** and **Came up twice or more: …**. Skills are named by their names. No problem, no line of work and no date is on the card. | ☐ | |
+| 8.2 | Read the card. | A short list, five items or fewer. It starts with **Finished alone: … With help: …** and ends with **Recheck on paper another day: …**. In between there can be **Needs you most: …** and **Came up twice or more: …**. Skills are named by their names. No problem, no line of work and no date is on the card. After the list, **Card code: …** with its letters and numbers read one by one. | ☐ | |
 | 8.3 | Move to **Details**. | It says that it is closed ("collapsed"). | ☐ | |
 | 8.4 | Press **Details** and read on. | The heading **Each skill worked on** and one row for each skill (a button with the skill's name, then its counts in words), one line each for today's session and the Regents set, then the heading **Check-up**, **Starting at:** (said once), and **To copy onto a group sheet:** with one line under it. | ☐ | |
-| 8.5 | Read to the end of the card. | **This visit only; nothing here is stored or sent, and the app does not remember students between visits.**, then **Close**. | ☐ | |
+| 8.5 | Read to the end of the card. | **This visit only; nothing here is stored or sent.**, then **Close**. | ☐ | |
 
 ## In Spanish: two flows (3 minutes)
 

@@ -351,6 +351,36 @@ this one describes the layout at more length, file by file. If they disagree, th
   frozen: a new skill map adds version 2. Nothing is stored: the code is shown, copied on request and typed back in
   (`docs/privacy/privacy-review.md` lists exactly what it holds). `src/progress.js` gives `snapshot()` and takes
   `restore` events. UMD (`window.StepCheckSaveCode`), plain ES5. Tested by `test/savecode.js`.
+- `src/cardcode.js` – the card code (ideas step 6): the closed hand-off card behind "Show your teacher" as a short code a
+  teacher types on their own screen. `card(d, { times, gaps })` (the card as plain data from `src/progress.js`
+  `handoff()`'s result: `d.short`, the focus row's most repeated mistake for "the same mistake n times", the foundation
+  skills behind a prerequisite gap, the check-up's credited skills), `normalize(card)`, `encode(card)` / `decode(code)`
+  (`{ ok, card }` or `{ ok: false, reason: 'empty' | 'short' | 'letters' | 'typo' | 'savecode' | 'newer' }`), `items(card,
+  ctx)` / `draw(doc, card, ctx)` (the closed card's at most five items in words, teacher text, English, and as
+  `ul.ho-short`: the ONE renderer of the student's short card and of a decoded card; `ctx.details` false says the rest is
+  "under Details on the student’s card"), `reader(doc, { id, level, name, label, intro })` (the "Read a card code" box:
+  a labeled text box, "Show the card", one kind line per reason (`notes`, `role="alert"`, the box `aria-invalid` and
+  described by it), the card under "The student’s card" with "From card code …" read letter by letter, the focus on its
+  title), `spell()`, and `words` (the English words of the hand-off codes: moves, reasons, flags; `src/app.js` reads them
+  from here). The card holds ids and counts only (totals; the exit question's skill and result; the focus skill with its
+  flags, move, count and gap skills, or its check-up reason and the skill it stepped down from; mistake ids that came up
+  twice or more with two counts; up to three skills to recheck and whether each was credited; how many more of each sit
+  under Details), never a name, text, work, answer, date or class code. Format version 1: 3 bits of version, counts in
+  Elias gamma, skills 8 bits by the save code's frozen version 1 list (`SC.lists[1]`), mistakes 7 bits by `MISTAKES`
+  (append only), `FLAGS` (in `handoff()`'s order), `MOVES` (0 is none) and `REASONS`; Crockford base32 in groups of 4
+  with 2 check characters (a weighted sum mod 1021 from a salt of its own: any one typo or swap is caught, and a save code
+  never reads as a card code nor the other way round); a code with more than its padding, a 1 in it, or a card no page
+  could make does not read. 4 characters for an empty card, 13 to 19 for a typical one, at most about 40. UMD
+  (`window.StepCheckCardCode`, after `src/savecode.js`, which it reads), plain ES5; the DOM only in `draw()` and `reader()`.
+  `src/app.js`: `hoCardOf(d)` (the card, once per drawing), `hoShortList(c)` (`CC.draw`), `hoCodeLine(c, pre)` (the one
+  new line on the student's screen: `p.ho-code#<card>-code`, "Card code: " and `code.ho-code__code` for the eye
+  (`aria-hidden`), "Card code: 5 D 5 S - …" in `.sr-only`; under the five items, before Details, on every short card:
+  `ho-card`, `ho-card-qc`, `ho-card-ss`; never on the tutor view's full card), and the teacher view's row "Read a card
+  code" (`tvCardReader`, `TVCC`: built once and moved back on every redraw, the focus kept; ids `tv-cc-…`, the card's
+  title an h4). The teacher page: `ccPlace` in `src/teacher.js` (the panel `#cc-panel`, built once, after the link maker
+  on every screen but the new class code's; ids `cc-…`, the card's title an h3). Words: English, in `src/cardcode.js`.
+  Nothing typed is stored or sent. Tested by `test/cardcode.js` and `test/e2e.js` (`E2E_ONLY=cardcode`; the handoff
+  section and the aria snapshots `8-hand-off-card.yml` and `8-hand-off-card-details.yml` carry the line).
 - `src/game.js` – the game layer (T5): Regents weights (`weights()`, `regentsReady()`: each category's share is the middle
   of the NYSED range in the `game.regents` section of `src/tree-config.js`, split over its Algebra I skills), `path()`
   (next on the path), `xp()`, `dayDone()` / `streakNow()` (streaks with freeze days), `abilitiesFor()`, `rocketParts()`,
@@ -494,11 +524,11 @@ this one describes the layout at more length, file by file. If they disagree, th
   `dist/standalone.html` or Chromium is missing, or with `COACH_EVAL_NO_BROWSER=1`).
 - `src/teacher.html`, `src/teacher.js`, `src/teacher.css` – the teacher page (make a
   class code, 7/30-day totals, delete all, and "Make a link for my class", ideas step 2, under Teacher links below, with
-  its "Unit" picker, ideas step 5, under Class pacing below; "What to reteach tomorrow", ideas step 4, below). English
-  only, like the teacher view.
+  its "Unit" picker, ideas step 5, under Class pacing below; "What to reteach tomorrow", ideas step 4, below; "Read a
+  card code", ideas step 6, under `src/cardcode.js` above). English only, like the teacher view.
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template (ideas step 2 adds the paragraph on typed problems in a link and the link maker, ideas step 4 the one on "What
-  to reteach tomorrow", ideas step 5 the one on class pacing). Update the review when the dashboard collects or shows anything new, and for every new feature: one
+  to reteach tomorrow", ideas step 5 the one on class pacing, ideas step 6 the one on card codes). Update the review when the dashboard collects or shows anything new, and for every new feature: one
   paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
   mistake", "Read aloud", the math words you can tap and the short hand-off card; Part 2 one each for the "Quick
   review" and "Today's session"; Part 3 one for "Regents practice"; Part 4 one each for the AI coach quality check,
@@ -513,7 +543,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   whole skill map as `window.StepCheckSkillMap`, drawn by `src/tree-explorer*.js`/`.css` in student mode), `dist/standalone.html`, `dist/teacher.html` (since ideas step 2 with
   the engine, `src/steps-config.js`, `src/links.js` and `scripts/link-maker-data.js`'s lists, and the address and SRI hash
   of `src/shell.html`'s math.js line, loaded only for a worksheet; since ideas step 4 with `src/reteach.js` and
-  `scripts/reteach-data.js`'s warm-ups as `window.StepCheckReteachData`), `dist/pictures-dev.html` (it copies
+  `scripts/reteach-data.js`'s warm-ups as `window.StepCheckReteachData`; since ideas step 6 with `src/savecode.js`,
+  `src/cardcode.js` (the student page's copies, comments out) and every skill's English name as `window.StepCheckSkills`),
+  `dist/pictures-dev.html` (it copies
   the math.js `<script>` line from `src/shell.html`) and `dist/tree-explorer.html` (no math.js). `dist/` is committed; rebuild
   before committing. Six improvements, Part 1: the student page also carries `src/speak.js`, `src/glossary.js` and
   `src/find.js` inline (after `src/steps-config.js` and `src/steps.js`, which they read) and `data/glossary.json` as
@@ -907,6 +939,12 @@ this one describes the layout at more length, file by file. If they disagree, th
   rule's probes.
 - `test/savecode.js` – the save code in Node (in `npm test`): round trips, every typo and swap caught, forgiving input,
   versions, lengths, what a code holds, save and load with the progress record, ES5.
+- `test/cardcode.js` – the card code in Node (in `npm test`, about 2 seconds): the lists (every skill and catalog mistake
+  numbered, every handoff flag and move placed and worded, the flags in `handoff()`'s order), 20,000 random cards and the
+  cards of 3,000 random visits through `handoff()` round-trip (their items are `short.items`), every typo and swap
+  caught on 400 codes (dropped or added characters printed), forgiving input and every reason, a save code never read as
+  a card code nor the other way, a privacy fuzz (names, text, work, dates and class codes added never come back), the
+  words of every item and `draw()` on a stand-in DOM, the lengths (printed), ES5, the built pages.
 - `test/game.js` – the game layer in Node (in `npm test`): the Regents weights and their source, the path, XP, streaks
   and freeze days, abilities, the rocket (helped solves at half weight), bosses (original, finished by the engine), the
   quest, the XP kinds (never zero, never taken away), class pacing (`pace()` on four records and every unit, the
@@ -1514,7 +1552,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/reteach.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/cardcode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/reteach.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
@@ -1532,7 +1570,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, small, session, size, speak, used,
+                     # cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, small, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
