@@ -579,10 +579,10 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - Si escribes cada x, como x · x · x, ¿cuántas x te quedan?
   - En {n}, escribe todas las x. Al multiplicar, cuéntalas todas; al dividir, tacha las que se cancelan.
 - `extra-solution` (Added a value that doesn’t work):
-  - Does every value you found make the original problem true?
+  - Put each value you found back into the problem. Does it make the problem true?
   - Plug each value from {n} into the original problem and see which ones work.
   - undefined
-  - ¿Cada valor que encontraste hace verdadero el problema original?
+  - Pon cada valor que encontraste otra vez en el problema. ¿Lo hace verdadero?
   - Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.
 - `factoring` (Factors don’t multiply back to the original):
   - If you multiply your factors back together, do you get the expression from {p}?
@@ -820,10 +820,10 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - Mira la línea donde desaparecieron las letras. Algo falso como 4 = 8 significa que no tiene solución; algo verdadero como 4 = 4 significa infinitas soluciones.
 - `square-binomial` (Squared a sum term by term):
   - What does (a + b)² mean if you write it as a multiplication?
-  - In {n}, write the square as two copies of the group multiplied together, then multiply every term by every term.
+  - In {n}, write the square as the group times itself. Then multiply every term by every term.
   - undefined
   - ¿Qué significa (a + b)² si lo escribes como una multiplicación?
-  - En {n}, escribe el cuadrado como dos copias del grupo multiplicadas, y multiplica cada término por cada término.
+  - En {n}, escribe el cuadrado como el grupo por sí mismo. Luego multiplica cada término por cada término.
 - `substituted-same-equation` (Put the expression back into the equation it came from):
   - Which equation did your expression come from? What happens if you put it into the other equation instead?
   - {n} is true, but it can’t help you find a value. Put the expression into the other equation.

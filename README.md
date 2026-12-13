@@ -522,6 +522,10 @@ taken as on the exam day: one question at a time with bigger text, the formula s
 examples or coach. A choice is picked once, and shown work is handed in instead of checked. How each question went is
 shown only on the end screen. Nothing is timed.
 
+**Reading level.** Every story, hint and button a student reads is scored for reading level in English and Spanish
+(`docs/readability.md`), and `npm test` keeps each longer text at grade 8 or below and each kind of text at about
+grade 6 on average (rule 5). Today every kind averages grade 3 or below.
+
 **The teacher view (shows answers)** is offered only with the teacher's link: open the student page with `?teacher=1`
 added to its address (`/?teacher=1`, or `&teacher=1` after another setting, as in `/?lang=es&teacher=1`), and the
 switch appears in "For teachers" at the bottom of the page. Without it the switch is not in the page and the teacher

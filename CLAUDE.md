@@ -574,6 +574,13 @@ this one describes the layout at more length, file by file. If they disagree, th
   each question went is said on the end screen only (`rgDayReview`, `#rg-day-review`), and the teacher clause says the set
   was taken like the real day. Words: the `rg-day-` keys and `speak-regents`. Tested by `test/e2e.js`
   (`E2E_ONLY=regents-day`).
+- Readability (build step 9): `scripts/readability.js` scores everything a student reads (`texts()`: the same sources
+  as `test/wording.js`, plus the Regents practice questions' stories and the glossary) with a grade-level formula
+  (`grade(text, lang)`: Flesch-Kincaid in English, Crawford in Spanish; math reads as one short word, the course's own
+  math words count as short). `test/readability.js` (in `npm test`) holds every text of `LIMITS.minWords` (8) words or
+  more to grade `LIMITS.maxGrade` (8) and each kind's word-weighted average to `LIMITS.meanGrade` (6), in both
+  languages, and fails while `docs/readability.md` is out of date (`node scripts/readability.js --md`). A new text over
+  the limit is rewritten (shorter sentences, everyday words), never listed as an exception.
 - Teacher links (build step 5): `src/links.js` (UMD `window.StepCheckLinks`, plain ES5, after `src/session.js`) reads
   `?skill=<id>` (up to `links.maxSkills` skills), `?standard=<code>` (`A.REI.3`, `AI-A.REI.3`, `a-rei.3`: `standardKey`)
   or `?set=<id>,<id>` (in that order, up to `links.maxSet`) from the address (`parse`; set, then skill, then standard)
