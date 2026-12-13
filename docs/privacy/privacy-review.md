@@ -579,15 +579,18 @@ storage, no cookie), nothing is sent, the class totals and the teacher's card ha
 
 ## The hand-over docs (ideas step 9, December 2026)
 
-Nothing in the app changed: no screen, rule, stored value or sent field. Three documents and one script were added or
-rewritten. The tryout guide (`docs/tryout-guide.md`) asks a teacher to keep notes on paper with no names, to have
+No stored value or sent field changed. Three documents and one script were added or rewritten; the review's fixes to
+the app change only what the page shows (the picker stays open on a teacher link, the "explain one step" line, which
+problem "Practice this skill" opens, the welcome line of a code with no done skill, a practice problem's name on the
+dashboard, the key button's words), all from what the page already had in memory. The tryout guide (`docs/tryout-guide.md`) asks a teacher to keep notes on paper with no names, to have
 students copy card codes onto slips with a number in place of a name when the slips leave the classroom, and to send the
 owner only those notes, the card codes' lines by slip number, the lines where the teacher and the checker disagreed, the
 dashboard's counts and the answers to its questions: never names, photos of student work, or a save code or card code
-next to a name. Real student work goes into `test/real/` only with the district's written OK, typed by an adult, under a
+next to a name. It also asks the teacher to do their own practice on a link with no class code (or to press "Leave
+class"), so the class totals count only students' work. Real student work goes into `test/real/` only with the district's written OK, typed by the owner from the teacher's notes, under a
 number, with no names, initials, IDs, class periods, school or teacher names or dates (the rules of
-`test/real/README.md`, which the runner enforces by refusing any other field), and only after asking the owner where the
-files go, since a committed file stays in the project's history. The screen-reader checklist adds steps a tester follows
+`test/real/README.md`, which the runner enforces by refusing any other field), and only where the district agrees the
+files may be kept, since a committed file stays in the project's history. The screen-reader checklist adds steps a tester follows
 on the page with made-up problems; the save code it hears is the tester's own. `scripts/spanish-terms.js` reads only the
 app's own Spanish words in the project's files and writes `docs/spanish-terms.md`; it reads no student data and sends
 nothing. The README's steps for the AI coach quality check say how to keep the API key out of the screen, the shell's

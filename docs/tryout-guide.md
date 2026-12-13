@@ -27,6 +27,11 @@ own hints still work. The coach's hints have not been through their quality chec
 the README's "Checking the AI coach"). School mode (`SCHOOL_MODE=on`) also turns the coach off, but it takes away your
 teacher view too, and the answer keys print only from the teacher view. Use it only if your school asks for it.
 
+`npm run serve` also reads a `.env` file at the top of the project by itself. If the owner put a key there (the
+README's "Checking the AI coach" says to), start the server with `ANTHROPIC_API_KEY= npm run serve` instead: the empty
+value typed there wins over the file. Then open the page and check that "How it works" says **The AI coach is off right
+now, so the hints come from the checker’s own list.**
+
 ### 2. Make a class code (class server only)
 
 Open `/teacher` and press **Make a class code**. Save the private dashboard link right away: a lost link can't be
@@ -44,31 +49,38 @@ not on the screen that shows a new class code.
 3. Press **Make the link**, then **Copy link**. Post it where students will find it, like your class page or class
    chat.
 
+**Keep your own work out of the class totals.** Every problem done on a link with your class code counts for your class,
+and the dashboard and "What to reteach tomorrow" read those counts. For your own devices (steps 4 to 6, and Day 3),
+make one more link the same way with **Class code (optional)** left empty, or press **Leave class** on the page.
+
 For Day 4 you need a second link with your own problems. Pick **My own worksheet** and type one problem per line, as
 on the board ("Solve 3x + 5 = 20"), up to 12. The checker names any line it can't read before you share. Keep the
 class code and the unit in this link too.
 
 ### 4. Turn on your teacher view
 
-On your own device, open the student page with `?teacher=1` added to its address (or `&teacher=1` after another
-setting). Open "For teachers" at the bottom and tick **Teacher view (shows answers)**. Keep it off on student devices.
+On your own device, open the student page (your link with no class code) with `?teacher=1` added to its address (or
+`&teacher=1` after another setting). Open "For teachers" at the bottom and tick **Teacher view (shows answers)**. Keep it off on student devices.
 
 ### 5. Print the week's sheets
 
-Make a **One skill** link for the skill you want on paper, open it with `&teacher=1` added at the end, and turn on the
-teacher view. Its first problem is on the sheet. Then, in the teacher view:
+Make a **One skill** link for the skill you want on paper, with **Class code (optional)** left empty, open it with
+`&teacher=1` added at the end, and turn on the teacher view. Its first problem is on the sheet. Then, in the teacher view:
 
-- the **Print** row: **Fresh problems of this skill** (six problems), or **The same, with the answer key**;
+- the **Print** row: **Fresh problems of this skill** (six problems), or **New problems, with the answer key**;
 - the **More to print** row: **Print an exit ticket** (three short problems, printed twice on one page to cut in half)
   and **Print a “Find the mistake” sheet** (three or four items), each also with its answer key.
 
-Print a "Find the mistake" sheet for Day 3 and an exit ticket for Day 5. A key is in English, on a page of its own.
-No sheet has a name line, so students write their name by hand if you want it.
+**Print only the version with the answer key.** Each press makes new problems, so a sheet printed without the key
+does not match a key printed after it. The sheet comes first and the key last, on a page of its own (in English): copy
+the sheet's pages for students and keep the key. Print a "Find the mistake" sheet for Day 3 and an exit ticket for
+Day 5. No sheet has a name line, so students write their name by hand if you want it.
 
 ### 6. Try it on your devices
 
-Open your link on a school laptop and on a phone, and do one problem on each. For a Spanish-speaking student, add
-`&lang=es` to the link. "Read aloud" shows only on a device that has a voice of its own.
+Open your link with no class code on a school laptop and on a phone, and do one problem on each. A Spanish-speaking
+student can press **Español** at the top of the page, or you can add `&lang=es` to the link. "Read aloud" shows only on
+a device that has a voice of its own.
 
 ### 7. Get your paper ready
 
@@ -77,7 +89,12 @@ Open your link on a school laptop and on a phone, and do one problem on each. Fo
 
 ## Each day
 
-One class period each day. Each day has what to do and one line to write on the board.
+One class period each day. Each day has what to do and one line to write on the board, with the Spanish button names
+in parentheses.
+
+**Every day from Day 2:** at the start, each student types their newest save code on the Skill tree tab (**Load my
+tree**). At the end, each student writes down the save code again. It changes every day, so they always bring the newest
+one: a code from an earlier day does not have what came after it.
 
 ### Day 1: a first look
 
@@ -85,44 +102,62 @@ One class period each day. Each day has what to do and one line to write on the 
 - They press **Start today's session**. It starts with "Learn the idea": two or three short lines and one worked
   example. Then come practice problems, one step per line.
 - Walk around. When a line is marked to look at again, ask the student to read that line aloud before you help.
-- Five minutes before the end, each student writes down their save code. It is on the Skill tree tab, under "You
-  finished …!" when a skill is finished, and behind **Save my progress** at the end of a session. Closing the page
-  loses the place in a session, but the save code keeps the finished skills.
-- Board: **Open the link. Press "Start today's session". Write one step on each line.**
+- On the pacing link, a new student may start below your unit, on a skill that leads into it. The session card says
+  so: **Your class is on … This skill comes first.** **Check what I already know (optional)** under the session card
+  takes a few minutes and moves a student past the skills they already know.
+- One session does not finish a skill by itself. Today a skill is done only when, in one visit, a student solves three
+  of its problems with no hints, explains one step, solves one a new way, and solves one more later in the visit after
+  two problems of other skills (the skill's panel on the Skill tree tab lists what is still to do). The save code keeps
+  finished skills, XP and the streak, not the work on a skill that is not finished yet.
+- Five minutes before the end, each student writes down their save code. Any time, it is in the **Your save code** box
+  at the bottom of the Skill tree tab, under the closed **My rocket and tools**. It also shows on the Practice tab under
+  "You finished …!" when a skill is finished, and behind **Save my progress** at the end of a session. Closing the page
+  loses the place in a session.
+- Board: **Open the link. Press "Start today's session" ("Empezar la sesión de hoy"). Write one step on each line.
+  Write down your save code at the end.**
 
 ### Day 2: the card for you
 
-- Students type yesterday's save code on the Skill tree tab ("Have a save code? Type it here.", then **Load my
-  tree**). A short "Quick review" may come first in the session.
+- Students type their newest save code on the Skill tree tab ("Have a save code? Type it here.", then **Load my
+  tree**). A short "Quick review" may show right under the code; students do it, then start today's session.
 - They work today's session.
 - At the end, each student presses **Show your teacher** and copies the **Card code** onto a slip. Use a number in
   place of a name if the slip will leave your classroom.
-- Board: **Type your save code first. At the end, press "Show your teacher" and copy your card code.**
+- Board: **On the Skill tree tab ("Árbol de habilidades"), type your newest save code first. At the end, press "Show
+  your teacher" ("Muéstraselo a tu maestro"), copy your card code, and write down your new save code.**
 
 ### Day 3: find the mistake
 
-- With the whole class: on your device, with the teacher view on, open **Find the mistake** on Practice (it offers
-  skills you have practiced, so work one problem first), and press **Show on a projector**. Talk through one round
-  together.
+- With the whole class: on your device (the link with no class code), with the teacher view on, work one problem
+  first ("Find the mistake" offers skills you have practiced). Then go to Pick a problem → **Or pick a problem myself**
+  (or **Pick another problem**) → **Other ways to practice** → **Find the mistake**. Press **F11** (full screen) before
+  you project, so the address with `teacher=1` is not on the screen, then press **Show on a projector**. Talk through
+  one round together.
 - Students do two or three rounds on their own, then today's session.
 - Hand out the "Find the mistake" sheet as the exit ticket.
-- Board: **Find the first slip. Say what happened. Then write the line it should be.**
+- Board: **Type your save code first. Pick a problem → Other ways to practice → Find the mistake ("Encuentra el
+  desliz"). Find the first slip. Say what happened. Then write the line it should be. Write down your save code at the
+  end.**
 
 ### Day 4: your own problems
 
 - Share your worksheet link. The problems are under "From your teacher", the first one ready.
-- A student who already did a problem on paper opens **My own problem**, types the problem, and types or pastes the
-  steps in the box under it. **Yes, use this problem** checks the lines at once. On a day with the pacing link,
-  "Check work I already did" under the session card opens the same box.
-- Board: **Write one step per line, like on paper. Press "Check my work". Fix the line it marks.**
+- A student who already did a problem on paper goes to Pick a problem → **Other ways to practice** → **My own
+  problem** (on the plain class link, open **Or pick a problem myself** first), types the problem, and types or pastes
+  the steps in the box under it. **Yes, use this problem** checks the lines at once. **Check work I already did** under
+  the session card opens the same box (it waits while the worksheet's problems are on the screen).
+- Board: **Type your save code first. Write one step per line, like on paper. Press "Check my work" ("Revisar mi
+  trabajo"). Fix the line it marks. Did it on paper already? Pick a problem → Other ways to practice → My own problem
+  ("Mi propio problema"). Write down your save code at the end.**
 
 ### Day 5: recheck and wrap up
 
-- Students load their save code, then work today's session.
+- Students load their newest save code, then work today's session.
 - Hand out the exit ticket you printed. Students do it on paper, on their own.
 - At the end, each student copies a new card code onto a slip.
 - Ask the questions at the end of this guide, out loud or on paper.
-- Board: **Load your save code. Finish one session. Then do the paper exit ticket on your own.**
+- Board: **Load your newest save code on the Skill tree tab. Finish one session. Then do the paper exit ticket on
+  your own.**
 
 ## At the end of the week
 
@@ -147,9 +182,10 @@ Send the owner:
 
 - your notes sheets, with no names;
 - what the card codes said, by slip number;
-- each line where you and the checker did not agree: the problem, the student's lines as written, what the checker
-  said and what you would say (these notes help the most);
-- the dashboard's 7-day totals (counts only);
+- each line where you and the checker did not agree, on the notes sheet: the problem, the student's lines as written,
+  the first line you marked, what the checker said and what you would say (these notes help the most);
+- the dashboard's 7-day totals (counts only; "A practice problem: …" is one of the app's own practice problems, named
+  by its skill);
 - your answers to the questions below.
 
 Never send names, photos of student work, a save code or a card code next to a name, or anything else that tells one
@@ -160,18 +196,22 @@ student from another.
 1. Did students write one step per line, or jump to the answer?
 2. When a line was marked, did students look at their own line first, or ask for a hint right away?
 3. Which help did students use: a hint, "See an example", "What's next?", the pictures?
-4. Did the save code carry progress from day to day? How many students lost theirs?
+4. Did the save code carry progress from day to day? Did any student finish a skill in one period? How many students
+   lost their code?
 5. Did the card codes show you who needed you, without walking over?
 6. Which words confused students, in English or in Spanish?
 7. Ask two or three students quietly: what is this app for?
 
-## Turning real student work into test files
+## For the owner: turning real student work into test files
+
+Teachers do not do this part. A teacher writes each disagreement on the notes sheet (the problem, the lines as written,
+the first line they marked, what they would say); the owner types those notes into test files.
 
 The checker gets better when it is tried on real work a teacher has marked. That work goes in `test/real/work/`, in
-the format of [`test/real/README.md`](../test/real/README.md). Do this only with your district's written OK. Ask the
-owner where the files go first: anything committed to the project stays in its history for good.
+the format of [`test/real/README.md`](../test/real/README.md). Do this only with the district's written OK: anything
+committed to the project stays in its history for good.
 
-1. Pick one piece of marked work. Type it. Never a photo or a scan.
+1. Take one disagreement from a notes sheet. Type it. Never a photo or a scan.
 2. Make a file in `test/real/work/` named by a number only: `0001.json`, `0002.json`, …
 3. Write the problem as it was given, and each line exactly as the student wrote it, slips included. Leave out
    crossed-out work. Type math the way the page takes it: `x^2`, `<=`, `sqrt(5)`.
@@ -202,7 +242,7 @@ One file looks like this:
 
 Day: ____
 
-| What happened | Where the checker and I disagreed (problem, lines, what each said) | Words that confused students |
+| What happened | Where the checker and I disagreed (the problem, the lines as written, the first line I marked, what each of us said) | Words that confused students |
 |---|---|---|
 | | | |
 | | | |

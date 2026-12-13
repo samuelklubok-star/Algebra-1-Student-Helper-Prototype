@@ -91,7 +91,7 @@ Snapshots: `1-type-a-problem.yml`, `1-sheet-flagged-line.yml`, `1-feedback.yml`.
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
 | 1.1 | Load the page. Jump by headings from the top. | **Algebra Step Checker** (heading level 1), then **Today’s session** (level 2), **Pick a problem** (level 2), **Show your work** (level 2), **Feedback** (level 2). No level is skipped. | ☐ | |
-| 1.2 | Under "Pick a problem", move through the topics to **My own problem** and press it. | A row of topics, each one a "tab": **Numbers**, **Equations**, … **My own problem**. Then a text box named **Type your problem**. | ☐ | |
+| 1.2 | Under "Pick a problem", press **Or pick a problem myself** (it is closed at first). Then press **Other ways to practice**, the closed line at the end of the topics, and press **My own problem**. | **Or pick a problem myself** says it is closed ("collapsed"), then open ("expanded"). Inside: a row of topics, each one a "tab": **Numbers**, **Equations**, …, then **Other ways to practice** (collapsed, then expanded) with **My own problem**, **Find the mistake** and more. Then a text box named **Type your problem**. | ☐ | |
 | 1.3 | Type `Solve 3x + 5x + 4 = 20` in the box and press **Use this problem**. | The box is now named **Is this your problem?**, then the button **Yes, use this problem**, then **The checker reads: Solve 3x + 5x + 4 = 20**. Then a second box, **Your steps, one per line (if you already have them)**, with **Paste or type them. They are checked when you use the problem.** Leave that box empty. | ☐ | |
 | 1.4 | Press **Yes, use this problem**. | You land in a text box named **Step 1**. | ☐ | |
 | 1.5 | Type `2x + 4 = 20` and press **Enter**. | A new box, **Step 2**. It starts as a copy of the line above, and says so: **Copied from the line above. Change the part you’re working on.** | ☐ | |
@@ -99,7 +99,7 @@ Snapshots: `1-type-a-problem.yml`, `1-sheet-flagged-line.yml`, `1-feedback.yml`.
 | 1.6 | Move to **Check my work** and press it. | The feedback is read by itself: **Let’s look at line 1 together**, then **This looks like a slip with combining terms on one side. Line 1 doesn’t follow from the problem.** | ☐ | |
 | 1.7 | Go back to the box **Step 1** with Shift + Tab (iPhone: swipe left). | **Step 1**, the line `2x + 4 = 20`, and its status in words: **Take another look at line 1, at 2.** You hear that status once, not twice. | ☐ | |
 | 1.8 | Move to **Step 2**. | **Step 2** … **Not checked yet**. | ☐ | |
-| 1.9 | Keep going past the lines. | **Delete step 1** (and 2, 3), **+ Add a line**, a group **Insert a math symbol** whose keys are named **Insert x**, **Insert x²**, **Insert −** and so on, then **Check my work**, **What’s next?** and **See an example**. No button is named only by a symbol. | ☐ | |
+| 1.9 | Keep going past the lines. | **Delete step 1** (and 2, 3), **+ Add a line**, then the button **Math keys** (on a computer the keys are put away: press it; on a phone they show already), a group **Insert a math symbol** whose keys are named **Insert x**, **Insert x²**, **Insert −** and so on, then **Check my work**, **What’s next?** and **See an example**. No button is named only by a symbol. | ☐ | |
 
 ### Flow 2: the hint ladder (2 minutes)
 
@@ -124,7 +124,7 @@ solved problem.)
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 5.1 | Under "Pick a problem", press the topic **Find the mistake**. | The heading **Find the mistake**, **Look at a student’s work and find the first slip.**, **Pick a skill you have practiced.**, and one button with a skill's name. | ☐ | |
+| 5.1 | Under "Pick a problem", open **Or pick a problem myself** (or **Pick another problem**) and **Other ways to practice** if either says "collapsed", then press the topic **Find the mistake**. | The heading **Find the mistake**, **Look at a student’s work and find the first slip.**, **Pick a skill you have practiced.**, and one button with a skill's name. | ☐ | |
 | 5.2 | Press the skill's button. | You land on the heading **Find the mistake**. Then **Here is a student’s work.**, the problem, the heading **Tap the line where the first slip is.**, and a list of buttons named **Line 1: …**, **Line 2: …** with the math of each line. | ☐ | |
 | 5.3 | Press any line. | If it is the slip: **You spotted it. The first slip is on line n.** If it is not: **Line n checks out. Look at the line after it.** or **Line n comes after the first slip. Look earlier.** Never "wrong". It is read by itself. | ☐ | |
 | 5.4 | When you have the slip line, read on. | The list of lines again, now plain text, with the slip line marked in words (**first slip**). Then the heading **What happened on line n?** and three choices, each a button with a sentence. | ☐ | |
@@ -166,9 +166,9 @@ Snapshots: `6-session-start.yml`, `6-session-review-question.yml`, `6-session-pr
 | 6.1 | Press **Start today’s session**. | The Practice tab opens and you land on a heading: **Learn the idea**. | ☐ | |
 | 6.2 | Read back to the start of the box. | A list named **Today’s session, step 1 of 4: Learn.** with four items: Learn **(you are here)**, then **Practice (coming up)**, **One more on your own (coming up)**, **Done (coming up)**. Where you are is said in words. | ☐ | |
 | 6.3 | Read the example. | A list of 2 or 3 short lines on the idea of the skill, then a problem, then each line of work with its **Move** and its **Why**, then the button **I read it. Start practicing**. | ☐ | |
-| 6.4 | Press **I read it. Start practicing**. | The heading **Practice: Problem 1 of 4** (the number can differ), **Line 1 is done for you. Finish the problem, then press Check my work.**, and the buttons **Skip this one** and **Stop for now**. | ☐ | |
+| 6.4 | Press **I read it. Start practicing**. | The heading **Practice: Problem 1 of 4** (the number can differ), **Line 1 is done for you. Finish the problem, then press Check my work.**, and the button **Stop for now**. **Skip this one** is not here: it is in **More**, the closed line right under the heading **Show your work**. | ☐ | |
 | 6.5 | Move to the box **Step 1**. | **Step 1**, a line that is already filled in, **This step checks out** and **Done for you**. | ☐ | |
-| 6.6 | Press **Skip this one** until the heading says **One more on your own**. | The list at the top now says **Practice (done)** and **One more on your own (you are here)**. Then **Work the whole problem, then press Check my work. Your first check is the one that counts today.** and **Hints and examples come back after your first check.** | ☐ | |
+| 6.6 | Jump to the heading **Show your work**, press **More** (it opens), then **Skip this one**. Do it again (open **More** each time) until the heading says **One more on your own**. | The list at the top now says **Practice (done)** and **One more on your own (you are here)**. Then **Work the whole problem, then press Check my work. Your first check is the one that counts today.** and **Hints and examples come back after your first check.** | ☐ | |
 | 6.7 | Read on, past the lines of the sheet. | **How sure are you about this answer?**, then a group with that same name and three buttons: **Very sure**, **Kind of sure**, **Not very sure**. | ☐ | |
 | 6.8 | Press **Very sure**. Move away and back. | The button says that it is the one picked ("pressed" or "selected"), in words and not only by its color. | ☐ | |
 | 6.9 | Press **Stop for now**. | **You stopped for now. Your place is kept for this visit.** and the button **Keep going**. | ☐ | |
@@ -214,12 +214,13 @@ Snapshots: `8-hand-off-card.yml`, `8-hand-off-card-details.yml`.
 
 ### Flow 9: a link from a teacher, and a finished skill (5 minutes)
 
-No recorded snapshot yet. A teacher can send a class a link with their own problems (the teacher page makes it). Here
-five easy problems finish one skill, so you hear the line that a finished skill brings: the save code. Do this flow in a
+No recorded snapshot yet. A teacher can send a class a link that names the unit the class is on (step 9.0), or a link
+with their own problems (the teacher page makes both). Here five easy problems finish one skill, so you hear the line that a finished skill brings: the save code. Do this flow in a
 **new tab**, so nothing from the flows before counts.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
+| 9.0 | First, a link that only names the class's unit. Open a new tab with the student page and put `?unit=equations` at the end of its address (with `&` in place of the `?` if the address already has one). Load it and press nothing. Move to the button **Start today’s session**. | The button's name, then what it is about: the session's sentence about today's skill, and **Your class is on Equations and inequalities. This skill comes first.** (today's skill leads into the class's unit). Close this tab. | ☐ | |
 | 9.1 | Open a new tab with the student page, and put this at the end of its address: `?p=Simplify -5 + 7&p=Simplify -3 + 9&p=Solve x + 4 = 9&p=Simplify 2x + 3x&p=Simplify -8 + 2` (if the address already has a `?` in it, start with `&` in place of the `?`). Load it. | Under "Pick a problem", the topic **From your teacher** is the selected tab, with **Your teacher picked these 5 problems for you.** The first problem is on the sheet. | ☐ | |
 | 9.2 | Move to the box **Step 1**, type `2` and press **Check my work**. | **Every step checks out** and **You did every step on your own.** You land on the button **Next problem**. | ☐ | |
 | 9.3 | Press **Next problem**. Do the next three problems the same way: type `6`, then `x = 5`, then `5x`, each time **Check my work** and then **Next problem**. | Each one checks out the same way. After the fourth one a quick question asks why 2x and 3x go together; you can leave it. | ☐ | |

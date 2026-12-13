@@ -488,7 +488,7 @@ Or with the key in the shell: `ANTHROPIC_API_KEY=sk-ant-... node scripts/coach-e
 
 1. Once on this computer: `npm ci`, then `npx playwright install chromium` (the check drives a real browser).
 2. Put the key in a file named `.env` at the top of the project, as one line: `ANTHROPIC_API_KEY=` and then the key. Paste it in a text editor. `.env` is in `.gitignore`, so it is never committed. Or, in a bash shell, type `read -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY`, paste the key and press Enter: nothing shows and nothing goes into the shell's history.
-3. `npm run build`, then `node --env-file=.env scripts/coach-eval.js` (or `node scripts/coach-eval.js` after the `read -rs` line). Add `--price-in X --price-out Y`, your model's price in dollars per million tokens, to get the cost in the report.
+3. `npm run build`, then `node --env-file=.env scripts/coach-eval.js` (`--env-file` needs Node 20.6 or newer: `node --version` says which you have; on Node 18, use the `read -rs` line of step 2, then `node scripts/coach-eval.js`). Add `--price-in X --price-out Y`, your model's price in dollars per million tokens, to get the cost in the report.
 4. Read `docs/coach-eval.md`: the pass rate first, then every miss, and every hint that wrote out the corrected line for the student.
 5. Commit `docs/coach-eval.md` alone. Before you commit, `git status` must not list `.env`.
 6. **Never print the key.** Not with `echo`, `cat .env`, `env` or `printenv`, and never in a screenshot, an issue, a pull request, a commit message or a chat (with a person or an AI). If it was shown anywhere, delete it in the Anthropic Console and make a new one.

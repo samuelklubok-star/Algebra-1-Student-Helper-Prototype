@@ -1123,7 +1123,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   formula at 320 px with the largest text and no sideways scroll, nothing stored or sent). Memory only; nothing is
   stored or sent. `data/glossary.json` skips "zero power" (as "zero exponent"), so "zero" there is not a function's
   zero.
-- The hand-over docs (ideas step 9; docs and one script, nothing new in the app). `docs/tryout-guide.md`: a one-week
+- The hand-over docs (ideas step 9; docs and one script, nothing new on the student's screen; the review's app fixes are below). `docs/tryout-guide.md`: a one-week
   tryout of today's app for one or two teachers (before the week: the host or the Artifact link (adults only), the class
   code, the link maker with its class code and unit, the pacing link, print sheets from the teacher view; each day what
   to do and one board line; the end of the week: the reteach box, card codes, what to collect and never to collect; real
@@ -1138,6 +1138,21 @@ this one describes the layout at more length, file by file. If they disagree, th
   spelling, how often, where by id, a blank "Teacher's pick" column; then the terms checked and spelled one way). Run it
   after a Spanish wording change. The README's "Checking the AI coach" has the owner's steps for the real run, with the
   key kept off the screen, out of the shell's history and out of every commit.
+  The review's fixes (ideas step 9): `TERMS` read "rango intercuartil", "igual" and "similar" in the singular, the
+  "dashed line" catch finds an adjective with no word before it ("Punteada …"), an intercept's word never counts the form
+  name "forma pendiente-intersección", and a term's `notMath` page words (the counters "Tarjeta 1 de 10 como máximo",
+  the nickname "Rango seguro") are left out of its count and named under the tables; `corpus()` also reads the Spanish
+  column of the engine's `GR_PHRASES`, `GR_LABEL_TEXT` and `FN_DIR_TEXT` (each engine text once). In the app: the picker
+  fold (`pfSync`) stays open once the student pressed a pill or another way to practice (`PF.userTopic`), and never
+  closes on a way to practice, when the session's card comes back (it hid "My own problem", "Find the mistake" or a
+  topic opened on a teacher link: `E2E_ONLY=links-plus` 1c); "To finish …, explain one step below." (`tree-fb-explain`)
+  shows only when explaining is the last thing left (`TE.leftToDo(v)` is `['explain']`); "Practice this skill"
+  (`practiceSkill`) skips a problem finished this visit (`state.session.finished`), whose repeat would not count; a save
+  code with no done skill says `save-loaded-none` ("Welcome back. Your XP and streak are loaded."); the teacher
+  dashboard names a generated problem "A practice problem: <skill name>" (`problemName` in `src/teacher.js`, from
+  `pool-<skill>-<n>` and `window.StepCheckSkills`); the teacher view's key button is "New problems, with the answer key"
+  (each press draws new problems). `test/aria/` runs with the fold on, and its flow 9 checks step 9.0 (the pacing line
+  read with "Start today’s session") and the steps that open a fold first (1.2, 1.9, 5.1, 6.4, 6.6).
 - `src/regents.js`, `data/regents-items.json`, `data/regents-reference.json` – "Regents practice" (six improvements,
   Part 3, item 6): a short mixed set in the format of the Regents Examination in Algebra I, original questions only.
   The rules, as a pure module: `offered(doneCount)` (from `regents.minDone`, 8, done skills), `set({ items, seed,
@@ -1291,7 +1306,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   tree's world map and one region, 4 a quick check-up card and its question, 5 "Find the mistake", 6 "Today's
   session", 7 a Regents-format question, 8 the teacher's card). Each is `locator.ariaSnapshot()` of the smallest region
   that holds the flow (plain Playwright; no `@playwright/test`), on a page with a fixed run of random numbers and a
-  fixed date (`ARIA_FIX`, an init script), fixed problems, English, 1280 px, the built-in hints, and a mocked device
+  fixed date (`ARIA_FIX`, an init script), fixed problems, English, 1280 px, the picker folded as it ships (`fold: true`,
+  since ideas step 9; no snapshot changed), the built-in hints, and a mocked device
   voice (`speakMock('mixed')`: a screen-reader user's device has voices, so the "Read … aloud" buttons are in the
   snapshots; the page with no voice is section 4x's). A snapshot that
   differs prints the first lines that differ, expected and got. A commit that changes what a screen reader hears ON

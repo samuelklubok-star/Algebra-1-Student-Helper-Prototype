@@ -714,6 +714,7 @@
         type: 'button', class: 'tab', role: 'tab', id: 'tab-' + tp.id,
         'aria-selected': state.topic === tp.id ? 'true' : 'false', 'aria-controls': 'topic-body', tabindex: tp.id === stop ? '0' : '-1',
         onclick: function () {
+          PF.userTopic = true;   // (one way in, 4.1) what she opens stays in sight
           selectTopic(tp.id);
           // the pills are drawn again: a pick by keyboard keeps its place on the picked pill (unless the topic moved the focus on)
           var a = document.activeElement;
@@ -744,7 +745,9 @@
   // card shows; open once that card goes away with nothing picked; closed again under "Pick another problem" whenever
   // another problem is opened on the sheet (a problem in the list, the tree, a review, a session step). A pill or one of
   // the other ways to practice keeps it open (its list or its screen is inside). Memory only: nothing is stored.
-  var PF = { made: false, topic: null, key: null, sess: false, declined: false, picked: false, keepOpen: false, pick: false };
+  // userTopic: the student pressed a pill or another way to practice; from then on the session's card coming back (a
+  // teacher link's card waits only while its set is the topic) never folds away what she just opened
+  var PF = { made: false, topic: null, key: null, sess: false, declined: false, picked: false, keepOpen: false, pick: false, userTopic: false };
   function pfOn() { var c = window.StepCheckLookConfig; return !!(c && c.practice && c.practice.fold); }
   function pfIsMode(id) { return id === 'custom' || id === 'find' || id === 'which' || id === 'path'; }
   function pfMake() {
@@ -769,7 +772,7 @@
       modes.open = mode;
     } else {
       if (PF.sess && !sess && !PF.picked) fold.open = true;   // the session's card went away ("Not today") with nothing picked
-      if (!PF.sess && sess && !PF.picked && topic !== 'link') fold.open = false;   // the session's card came (it is drawn after the pills); a teacher link's set stays in sight
+      if (!PF.sess && sess && !PF.picked && topic !== 'link' && !PF.userTopic && !mode) fold.open = false;   // the session's card came (it is drawn after the pills); a teacher link's set, and what the student opened herself, stay in sight
       if (SSN && SSN.declined && !PF.declined && !PF.picked) fold.open = true;   // "Not today": she picks herself
       if (topic !== PF.topic && mode) { fold.open = true; modes.open = true; }   // another way to practice: its screen is inside
       else if (PF.keepOpen) fold.open = true;   // a pill: its list is inside
@@ -3498,7 +3501,7 @@
       row('Print', prnButtons(function (box) {
         box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill', onclick: function () { prnSkill(pSkill, false); } }, 'Fresh problems of this skill'));
         box.appendChild(document.createTextNode(' '));
-        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill-key', onclick: function () { prnSkill(pSkill, true); } }, 'The same, with the answer key'));
+        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill-key', onclick: function () { prnSkill(pSkill, true); } }, 'New problems, with the answer key'));   // (each press draws new problems: never "the same", ideas step 9 review)
       }));
     }
     // ideas step 3: an exit ticket and a "Find the mistake" sheet on the skills worked on this visit (else this problem's
@@ -6011,7 +6014,9 @@
     if (sl) lines.push(sl);
     if (!v || v.status === 'soon') { /* nothing to count yet */ }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
-      var explain = v.clean >= v.need && v.needExplanation && !v.explained;
+      // asked only when explaining is the last thing left (ideas step 9 review: with a mixed or a later solve still to
+      // come, "To finish …, explain one step" promised a finish the explanation could not give)
+      var left = TE && TE.leftToDo ? TE.leftToDo(v) : ['explain'], explain = v.clean >= v.need && v.needExplanation && !v.explained && left.length === 1 && left[0] === 'explain';
       // the explain line names the skill, so "finish" never reads as "Finish today's session" beside it (review 1.2)
       if (!card) lines.push(t('tree-fb-progress', { skill: skillName(N.skill), n: Math.min(v.clean, v.need), need: v.need }) + (explain ? ' ' + t('tree-fb-explain', { skill: skillName(N.skill) }) : ''));
       else if (explain) lines.push(t('tree-fb-explain', { skill: skillName(N.skill) }));
@@ -6048,7 +6053,9 @@
   }
   function practiceSkill(id) {
     var v = PG.view(tree.cat, tree.prog, id, today()), solved = (tree.prog.skills[id] || { clean: [] }).clean;
-    var next = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && practice(pid) && !reviewShown(pid); })[0];   // never one whose worked lines the "Quick review" showed this visit
+    // never one whose worked lines the "Quick review" showed this visit, nor one finished this visit (in "Today's session"
+    // or with help: solving it again would not count, ideas step 9 review)
+    var next = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && !state.session.finished[pid] && practice(pid) && !reviewShown(pid); })[0];
     showView('practice');
     if (next) {
       selectTopic(practice(next).topic);
@@ -6653,7 +6660,7 @@
     sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day > today() ? today() : sn.day; }   // a code dated after today counts as today (review 8-7)
     if (gameReady()) gameAbilities();
-    tree.saveNote = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : 'save-loaded', n: sn.done.length };
+    tree.saveNote = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : sn.done.length ? 'save-loaded' : 'save-loaded-none', n: sn.done.length };   // no done skill: not "0 done skills" (ideas step 9 review)
     tree.startHere = []; tree.codeLoaded = true;   // step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);

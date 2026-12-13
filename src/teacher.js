@@ -92,7 +92,11 @@
   function problemName(id) {
     if (id === 'custom') return 'Problems students typed in';
     var p = problemById(id);
-    return p ? (p.story ? p.title : p.text) : id;
+    if (p) return p.story ? p.title : p.text;
+    // a generated practice problem ("pool-<skill>-<n>", not carried on this page): named by its skill (ideas step 9 review)
+    var pool = /^pool-(.+)-\d+$/.exec(id), names = window.StepCheckSkills || {};
+    if (pool && Object.prototype.hasOwnProperty.call(names, pool[1])) return 'A practice problem: ' + names[pool[1]];
+    return id;
   }
   function problemOrder(id) {
     for (var i = 0; i < D.problems.length; i++) if (D.problems[i].id === id) return i;

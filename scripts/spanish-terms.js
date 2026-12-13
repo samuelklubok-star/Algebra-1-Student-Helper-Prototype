@@ -6,7 +6,9 @@
  * data/examples-pool.json), the Learn lines (data/learn.json), the warm-ups (data/warmups.json), the move names
  * (data/moves.json), the skill names (data/skills-es.json), the practice pool (data/problems-pool.json), the check-up
  * items (data/diagnostic-items.json), Regents practice (data/regents-items.json, data/regents-reference.json) and the
- * engine's own graph words (src/engine.js, the `es ? '…'` literals).
+ * engine's own graph words (src/engine.js: the `es ? '…'` literals and the Spanish column of GR_PHRASES, GR_LABEL_TEXT and
+ * FN_DIR_TEXT). A term's `notMath` names page words that use its words for something else (a counter, a nickname): they
+ * are left out of its count and named under the tables.
  *
  * TERMS below is the list of terms looked at: each English classroom term with the Spanish spellings to count. A spelling
  * is a regular expression; where two spellings of one term match the same words, the longer match wins, so each piece of
@@ -49,8 +51,8 @@ const TERMS = [
     ['corte con el eje x', re('(?:punto de )?cortes? con el eje x')]],
   { catch: re('(?:intercept|intersecci|corte)[\\p{L}]* (?:con|en|del|al|sobre) (?:el |la )?(?:eje )?(?:de las? )?x') }],
   ['intercept (the word on its own)', [
-    ['intercepto', re('interceptos?(?! (?:con el eje|en) [xy](?![\\p{L}]))')],
-    ['intersección (as an intercept)', re('intersecci(?:ón|ones)(?! (?:con el eje|en) [xy](?![\\p{L}]))(?! de (?:dos|las) (?:gráficas|rectas))')]]],
+    ['intercepto', re('(?<!pendiente[- ])interceptos?(?! (?:con el eje|en) [xy](?![\\p{L}]))')],
+    ['intersección (as an intercept)', re('(?<!pendiente[- ])intersecci(?:ón|ones)(?! (?:con el eje|en) [xy](?![\\p{L}]))(?! de (?:dos|las) (?:gráficas|rectas))')]]],
   ['slope', [
     ['pendiente', re('pendientes?')],
     ['inclinación', re('inclinaci(?:ón|ones)')]]],
@@ -73,7 +75,7 @@ const TERMS = [
     ['línea entrecortada', re('líneas? entrecortadas?')],
     ['recta discontinua', re('rectas? (?:del borde |es )?discontinuas?')],
     ['recta punteada', re('rectas? punteadas?')]],
-  { catch: re('[\\p{L}]+ (?:[\\p{L}]+ )?(?:discontinu|puntead|entrecortad)[\\p{L}]*') }],
+  { catch: re('(?:[\\p{L}]+ ){0,2}(?:discontinu|puntead|entrecortad)[\\p{L}]*') }],
   ['solid line', [
     ['línea continua', re('líneas? (?:del borde |es )?continuas?')],
     ['línea sólida', re('líneas? sólidas?')],
@@ -129,7 +131,7 @@ const TERMS = [
     ['términos semejantes', re('términos? semejantes?')],
     ['términos del mismo tipo', re('términos? del mismo tipo')],
     ['términos que son del mismo tipo', re('términos? que son del mismo tipo')],
-    ['términos similares', re('términos? similares?')]]],
+    ['términos similares', re('términos? similar(?:es)?')]]],
   ['constant (term)', [
     ['constante', re('(?:la|una|las|el|es) constantes?')],
     ['término constante', re('términos? constantes?')],
@@ -166,13 +168,13 @@ const TERMS = [
     ['menor que', re('menor(?:es)? que')],
     ['menor a', re('(?<!de )menor(?:es)? a(?! mayor)')]]],
   ['greater than or equal to', [
-    ['mayor o igual que', re('mayor(?:es)? o iguales? que')],
-    ['mayor o igual a', re('mayor(?:es)? o iguales? a')],
-    ['mayor que o igual a', re('mayor(?:es)? que o iguales? a')]]],
+    ['mayor o igual que', re('mayor(?:es)? o igual(?:es)? que')],
+    ['mayor o igual a', re('mayor(?:es)? o igual(?:es)? a')],
+    ['mayor que o igual a', re('mayor(?:es)? que o igual(?:es)? a')]]],
   ['less than or equal to', [
-    ['menor o igual que', re('menor(?:es)? o iguales? que')],
-    ['menor o igual a', re('menor(?:es)? o iguales? a')],
-    ['menor que o igual a', re('menor(?:es)? que o iguales? a')]]],
+    ['menor o igual que', re('menor(?:es)? o igual(?:es)? que')],
+    ['menor o igual a', re('menor(?:es)? o igual(?:es)? a')],
+    ['menor que o igual a', re('menor(?:es)? que o igual(?:es)? a')]]],
   ['at least', [
     ['al menos', re('al menos')],
     ['por lo menos', re('por lo menos')],
@@ -182,7 +184,8 @@ const TERMS = [
     ['como máximo', re('como máximo')],
     ['a lo más', re('a lo más')],
     ['a lo sumo', re('a lo sumo')],
-    ['no más de', re('no más de')]]],
+    ['no más de', re('no más de')]],
+  { notMath: { ids: ['diag-q', 'qc-count', 'unl-q'], why: 'a counter on the page, like "Tarjeta 1 de 10 como máximo"' } }],
   ['inequality', [
     ['desigualdad', re('desigualdad(?:es)?')],
     ['inecuación', re('inecuaci(?:ón|ones)')]]],
@@ -227,9 +230,10 @@ const TERMS = [
     ['promedio', re('(?:el|un|su|tu|del|al) promedio')]]],
   ['range (of data or of a function)', [
     ['rango', re('rangos?(?! intercuart)')],
-    ['recorrido', re('(?:el|un) recorrido de (?:los datos|la función|f)')]]],
+    ['recorrido', re('(?:el|un) recorrido de (?:los datos|la función|f)')]],
+  { notMath: { ids: ['nick-lin-ineq-two-step'], why: 'a nickname, "Rango seguro"' } }],
   ['interquartile range (IQR)', [
-    ['rango intercuartil', re('rangos? intercuartiles?')],
+    ['rango intercuartil', re('rangos? intercuartil(?:es)?')],
     ['rango intercuartílico', re('rangos? intercuartílicos?')],
     ['recorrido intercuartílico', re('recorridos? intercuartílicos?')],
     ['RIC', re('RIC', 'gu')],
@@ -307,10 +311,18 @@ function corpus() {
   const R = load('data/regents-items.json');
   (R.items || R).forEach((it) => walkEs('Regents practice', it, it.id, false));
   walkEs('formula sheet', load('data/regents-reference.json'), 'formula sheet', false);
-  // the engine's own Spanish words for a graph answer (`es ? '…'`)
-  const eng = fs.readFileSync(path.join(ROOT, 'src', 'engine.js'), 'utf8'), lit = /\bes \? '([^']*)'/g;
+  // the engine's own Spanish words for a graph answer: its `es ? '…'` literals, and the second column of the tables it
+  // writes a graph answer line with (GR_PHRASES: the page's and the worked examples' answer lines; GR_LABEL_TEXT: a
+  // feature's name; FN_DIR_TEXT: a shift's direction). Each text once.
+  const eng = fs.readFileSync(path.join(ROOT, 'src', 'engine.js'), 'utf8'), seen = {};
+  const addEng = (id, text) => { if (!seen[text]) { seen[text] = true; add('engine\'s graph words', id, text); } };
+  const block = (name, end) => { const a = eng.indexOf('var ' + name + ' = '); if (a < 0) throw new Error('src/engine.js has no ' + name); return eng.slice(a, eng.indexOf(end, a) + end.length); };
   let m;
-  while ((m = lit.exec(eng))) add('engine\'s graph words', 'src/engine.js', m[1]);
+  const lit = /\bes \? '([^']*)'/g;
+  while ((m = lit.exec(eng))) addEng('src/engine.js', m[1]);
+  const pair = /\['([^']*)', '([^']*)'\]/g, gp = block('GR_PHRASES', '];');
+  while ((m = pair.exec(gp))) addEng('GR_PHRASES', m[2].trim());
+  ['GR_LABEL_TEXT', 'FN_DIR_TEXT'].forEach((name) => { const b = block(name, '};'); pair.lastIndex = 0; while ((m = pair.exec(b))) addEng(name, m[2].trim()); });
   return out;
 }
 
@@ -320,7 +332,9 @@ function count(terms, texts) {
   return terms.map(([en, ways, opts]) => {
     const rows = ways.map(([label]) => ({ label, n: 0, where: {}, taps: 0 }));
     const other = {};
+    const notMath = opts && opts.notMath ? opts.notMath.ids : [];
     texts.forEach((t) => {
+      if (t.group === 'page words' && notMath.indexOf(t.id) >= 0) return;   // the words, but not the math term (listed under the tables)
       const hits = [];
       ways.forEach(([, rx], i) => { rx.lastIndex = 0; let m; while ((m = rx.exec(t.text))) { hits.push({ i, a: m.index, b: m.index + m[0].length }); if (!m[0].length) rx.lastIndex++; } });
       hits.sort((x, y) => x.a - y.a || (y.b - y.a) - (x.b - x.a));
@@ -349,7 +363,7 @@ function count(terms, texts) {
       }
     });
     const found = rows.concat(Object.keys(other).map((k) => other[k])).filter((r) => r.n > 0).sort((a, b) => b.n - a.n);
-    return { en, found, taps: rows.filter((r) => r.taps > 0 && r.n === 0).map((r) => r.label) };
+    return { en, found, taps: rows.filter((r) => r.taps > 0 && r.n === 0).map((r) => r.label), notMath: opts && opts.notMath ? opts.notMath : null };
   });
 }
 
@@ -408,6 +422,12 @@ function markdown(opts) {
   if (none.length) {
     out.push('');
     out.push('Not in the Spanish words at all: ' + none.map((r) => r.en).join(', ') + '.');
+  }
+  const left = res.filter((r) => r.notMath);
+  if (left.length) {
+    out.push('');
+    out.push('Left out of the counts, because the words there are not the math term: ' + left.map((r) => r.notMath.ids.map((x) => '`' + x + '`').join(', ') +
+      ' (' + r.en + ': ' + r.notMath.why + ')').join('; ') + '. A teacher\'s pick of the math term does not change them.');
   }
   out.push('');
   return out.join('\n');
