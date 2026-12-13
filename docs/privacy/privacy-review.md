@@ -438,6 +438,13 @@ by the teacher. The page reads it from its own address, works out the problems i
 list of who opened it, no record that a set was assigned or finished. Nothing new is sent: the problems are bank
 problems, so class totals get the same five fields as before. A link names no student and holds no student work.
 
+## Print pack (build step 6, December 2026)
+
+A printed sheet holds bank problems and, from the teacher view only, their answers: no name, no student work, no
+result. The page builds it in its own memory and hands it to the browser's print dialog; nothing is stored or sent. To
+print fresh problems the page remembers which problems were opened in this visit (memory only, gone when the page
+closes). Which skills a recheck sheet covers comes from the hand-off card the student is already showing.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

@@ -12795,8 +12795,77 @@ async function feel13Checks(browser) {
 // the strip's help line, the teacher card's "With help"), and it does not count toward done. The kind note "No example
 // yet" ('example-none' / 'next-4-none'), "What's next?" levels 1 to 3 and the warm-up stay not help. Keyboard only, the
 // teacher card, Spanish, nothing stored or sent. E2E_ONLY=dec-3 runs these checks alone.
-// Build step 3: "Check my work", the second way in beside "Today's session": the problem and the steps already on paper,
-// checked at once. E2E_ONLY=check-work.
+// Print pack (build step 6, src/printpack.js): fresh problems on paper. window.print is replaced by a counter, so the
+// sheet stays in the page to be read; print media is emulated to see what would print.
+const PRINT_STUB = 'window.__printed = 0; window.print = function () { window.__printed++; };';
+async function printChecks(browser) {
+  const STR = require('../src/strings.js');
+  const D = require('../src/problems.js');
+  const CFG = require('../src/steps-config.js').print;
+  const byId = {}; D.problems.forEach((p) => { byId[p.id] = p; });
+  const sheetOf = (page) => page.evaluate(() => {
+    const s = document.getElementById('print-sheet');
+    if (!s) return null;
+    return { title: s.querySelector('h1').textContent, lang: s.getAttribute('lang'), hidden: s.getAttribute('aria-hidden'), ids: Array.from(s.querySelectorAll(':scope > ol > li')).map((li) => li.dataset.id),
+      groups: Array.from(s.querySelectorAll(':scope > h2')).map((h) => h.textContent), key: Array.from(s.querySelectorAll('.print-key li')).map((li) => ({ id: li.dataset.id, text: li.textContent })),
+      text: Array.from(s.querySelectorAll(':scope > ol')).map((o) => o.textContent).join(' '), printed: window.__printed, printing: document.documentElement.classList.contains('is-printing'),
+      onScreen: getComputedStyle(s).display };
+  });
+  // ---- the teacher view: fresh problems of the open problem's skill, then the same with the key
+  {
+    const { page, ctx, errors } = await newPage(browser, { query: '?set=lin-3', init: PRINT_STUB });
+    await page.waitForSelector('#tab-link');
+    await teacherSwitch(page, '#teacher-toggle', true);
+    await page.waitForSelector('#prn-skill');
+    await page.click('#prn-skill');
+    let v = await sheetOf(page);
+    const skill = byId['lin-3'].skills[0];
+    ok('print, teacher view: one press prints one sheet of the skill\'s own problems, skillProblems of them', !!v && v.printed === 1 && v.ids.length === CFG.skillProblems && v.ids.every((id) => byId[id] && byId[id].skills[0] === skill), JSON.stringify(v && v.ids));
+    ok('print, teacher view: the problem on the sheet now (seen this visit) is not on paper', v.ids.indexOf('lin-3') < 0, JSON.stringify(v.ids));
+    ok('print, teacher view: the title and the note in the page\'s words, the skill named, no answer key', v.title === STR.en['pr-title'] && v.text.length > 0 && v.groups.length === 1 && v.key.length === 0, JSON.stringify(v));
+    ok('print: on screen the sheet is not drawn; a screen reader skips it', v.onScreen === 'none' && v.hidden === 'true');
+    const leaked = [];
+    v.ids.forEach((id) => byId[id].solution.forEach((l) => { if (/=/.test(l) && l.length >= 5 && (byId[id].target || byId[id].text).indexOf(l) < 0 && v.text.indexOf(l) >= 0) leaked.push(id + ': ' + l); }));
+    ok('print: no worked line of a problem is on the sheet without the key', leaked.length === 0, leaked.join(' | '));
+    await page.emulateMedia({ media: 'print' });
+    const pm = await page.evaluate(() => ({ sheet: getComputedStyle(document.getElementById('print-sheet')).display, others: Array.from(document.body.children).filter((e) => e.id !== 'print-sheet' && getComputedStyle(e).display !== 'none').map((e) => e.tagName + '#' + e.id) }));
+    ok('print media: only the sheet prints', pm.sheet === 'block' && pm.others.length === 0, JSON.stringify(pm));
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    ok('print: after printing the page is itself again', !(await page.evaluate(() => document.documentElement.classList.contains('is-printing'))));
+    await page.emulateMedia({ media: 'screen' });
+    await page.click('#prn-skill-key');
+    v = await sheetOf(page);
+    ok('print, teacher view: "with the answer key" adds the key, one answer per problem in its order, in English', v.printed === 2 && v.key.length === v.ids.length && v.key.length > 0 &&
+      v.key.every((k, i) => k.id === v.ids[i] && k.text.trim().length > 0 && k.text.indexOf(k.id) < 0) && await page.$eval('.print-key', (e) => e.getAttribute('lang') === 'en' && e.querySelector('h1').textContent === 'Answer key'), JSON.stringify(v.key.slice(0, 3)));
+    ok('print: one sheet in the page at a time', await page.evaluate(() => document.querySelectorAll('.print-sheet').length === 1));
+    const stored = await page.evaluate(() => ({ local: Object.keys(localStorage), session: sessionStorage.length }));
+    ok('print, teacher view: nothing stored but the teacher-view switch (rule 4), no page errors', errors.length === 0 && stored.session === 0 && stored.local.every((k) => k === 'stepcheck-teacher'), errors.join(' | ') + JSON.stringify(stored));
+    await ctx.close();
+  }
+  // ---- the hand-off card: the recheck skills on paper, no answers; the key only with the teacher view on
+  for (const c of [{ lang: 'en', query: '' }, { lang: 'es', query: '?lang=es' }]) {
+    const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 720 }, init: PRINT_STUB, query: c.query });
+    await qcOpen(page);
+    await page.click('#qc-start');
+    await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : x.kind === 'question' ? 'right' : x.kind === 'anyway' ? 'yes' : 'next'), 40);
+    await page.click('#qc-teacher');
+    await page.waitForSelector('#ho-card-qc details.ho-details');
+    await page.evaluate(() => { document.querySelector('#ho-card-qc details.ho-details').open = true; });
+    const btn = await page.$('#ho-card-qc-print');
+    ok('print, card (' + c.lang + '): "Print a recheck sheet (no answers)" is under Details, and no key button with the teacher view off', !!btn && await page.$eval('#ho-card-qc-print', (b) => !!b.closest('details.ho-details') && b.textContent === 'Print a recheck sheet (no answers)') && !(await page.$('#ho-card-qc-print-key')));
+    if (btn) {
+      await btn.click();
+      const v = await sheetOf(page);
+      const recheck = await page.evaluate(() => (document.querySelector('#ho-card-qc .ho-recheck, #ho-card-qc .ho-recheck-short') || {}).textContent || '');
+      ok('print, card (' + c.lang + '): the recheck sheet: its title in the page\'s language, perSkill problems for each skill, no key', !!v && v.printed === 1 && v.lang === c.lang && v.title === STR[c.lang]['pr-recheck-title'] && v.key.length === 0 &&
+        v.groups.length >= 1 && v.groups.length <= CFG.maxSkills && v.ids.length <= CFG.perSkill * v.groups.length, JSON.stringify(v && { t: v.title, g: v.groups, ids: v.ids }) + ' / ' + recheck);
+    }
+    ok('print, card (' + c.lang + '): 320 px, no page scroll sideways', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    ok('print, card (' + c.lang + '): nothing stored, no page errors', errors.length === 0 && await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0), errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 // Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens Practice on a short set
 // under "From your teacher". Which problems is worked out in Node with the same rule, so a check knows the set.
 async function linksChecks(browser) {
@@ -12938,6 +13007,8 @@ async function schoolChecks(browser) {
   }
 }
 
+// Build step 3: "Check my work", the second way in beside "Today's session": the problem and the steps already on paper,
+// checked at once. E2E_ONLY=check-work.
 async function checkWorkChecks(browser) {
   const STR = require('../src/strings.js');
   const vals = (page) => page.$$eval('[id^="line-"]', (els) => els.filter((e) => /^line-\d+$/.test(e.id)).map((e) => e.value));
@@ -16385,6 +16456,7 @@ let browser;
   if (process.env.E2E_ONLY === 'check-work') { await checkWorkChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'school') { await schoolChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'links') { await linksChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'print') { await printChecks(browser); await finish(); return; }
   // E2E_ONLY=answer-only: build step 2, "answer only" on the card and the line after answers tried with no work
   if (process.env.E2E_ONLY === 'answer-only') { await answerOnlyChecks(browser); await finish(); return; }
   // E2E_ONLY=messy: build step 1, messy lines read and slips around words still flagged
@@ -22655,6 +22727,7 @@ let browser;
   await checkWorkChecks(browser);
   await schoolChecks(browser);
   await linksChecks(browser);
+  await printChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);

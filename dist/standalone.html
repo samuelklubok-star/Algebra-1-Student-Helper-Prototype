@@ -358,6 +358,16 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .look-box__note { color: var(--ink-2); }
 /* answers tried with no work (build step 2): one kind line over the feedback, with its icon */
 /* school mode (build step 4): one quiet line under the header */
+.print-sheet { display: none; }
+@media print {
+  html.is-printing body > *:not(.print-sheet) { display: none !important; }
+  html.is-printing .print-sheet { display: block; color: var(--ink); background: var(--sheet); font-size: 12pt; }
+  .print-sheet h1 { font-size: 16pt; margin: 0 0 4pt; }
+  .print-sheet h2 { font-size: 13pt; margin: 14pt 0 4pt; }
+  .print-sheet li { margin: 0 0 6pt; break-inside: avoid; }
+  .print-sheet .print-work { height: 7em; border-bottom: 1px solid var(--rule-strong); margin-bottom: 8pt; }
+  .print-sheet .print-key { break-before: page; }
+}
 .link-intro, .link-none { margin: 0 0 var(--space-3); color: var(--ink-2); }
 .school-note { margin: 0 0 var(--space-3); color: var(--ink-2); font-size: var(--step--1); }
 /* "Check my work" (build step 3): the steps already on paper, under the problem box */
@@ -15570,7 +15580,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Your first step, like {f} = …',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -16993,7 +17003,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-func': 'Tu primer paso, como {f} = …',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
@@ -21835,6 +21845,7 @@ StepCheckBoot.add("steps-config.js", (function () {
     speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } },
     answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
     links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400 },
+    print: { perSkill: 2, skillProblems: 6, maxSkills: 6, skipKinds: ['graph', 'classify', 'interpret', 'words'] },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,
@@ -23824,6 +23835,57 @@ StepCheckBoot.add("links.js", (function () {
   }
 
   return { parse: parse, resolve: resolve, standardKey: standardKey, defaults: DEFAULTS };
+});
+
+}));
+</script>
+<script>
+StepCheckBoot.add("printpack.js", (function () {
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.StepCheckPrint = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var DEFAULTS = { perSkill: 2, skillProblems: 6, maxSkills: 6, skipKinds: ['graph', 'classify', 'interpret', 'words'] };
+  function cfg(c) {
+    var o = {}, k;
+    for (k in DEFAULTS) if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) o[k] = c && c[k] != null ? c[k] : DEFAULTS[k];
+    return o;
+  }
+
+  function rng(seed) {
+    var s = (seed >>> 0) || 1;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  function shuffle(list, rand) {
+    var a = list.slice(), i, j, t;
+    for (i = a.length - 1; i > 0; i--) { j = Math.floor(rand() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  function printable(p, opts, c) {
+    if (!p || !p.solution || !p.solution.length) return false;
+    var kind = opts && opts.kindOf ? opts.kindOf(p) : null;
+    return !kind || c.skipKinds.indexOf(kind) < 0;
+  }
+
+  function pick(skills, problems, opts, config) {
+    var c = cfg(config), o = opts || {}, n = o.n || c.perSkill, avoid = o.avoid || {}, rand = rng(o.seed || 1);
+    var out = [], used = {};
+    (skills || []).slice(0, c.maxSkills).forEach(function (id) {
+      var own = (problems || []).filter(function (p) { return p.skills && p.skills[0] === id && !used[p.id] && printable(p, o, c); });
+      var fresh = own.filter(function (p) { return !avoid[p.id]; }), seen = own.filter(function (p) { return avoid[p.id]; });
+      var pool = shuffle(fresh.filter(function (p) { return p.pool; }), rand), hand = shuffle(fresh.filter(function (p) { return !p.pool; }), rand);
+      var ids = pool.concat(hand, shuffle(seen, rand)).slice(0, n).map(function (p) { used[p.id] = true; return p.id; });
+      if (ids.length) out.push({ skill: id, ids: ids, seen: ids.filter(function (x) { return avoid[x]; }).length });
+    });
+    return out;
+  }
+
+  function answer(p) { return p && p.solution && p.solution.length ? String(p.solution[p.solution.length - 1]) : ''; }
+
+  return { pick: pick, answer: answer, printable: function (p, opts, config) { return printable(p, opts, cfg(config)); }, defaults: DEFAULTS };
 });
 
 }));
@@ -33183,6 +33245,7 @@ StepCheckBoot.add("app.js", (function () {
     ssLeft();
     if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
     if (state.topic === 'which' && WMS.attempt && WMS.attempt.key === problemKey()) { state.attempt = WMS.attempt; return; }
+    if (bankTopic() && state.topic !== 'regents' && state.problemId) PRN.seen[state.problemId] = true;
     state.attempt = {
       key: problemKey(), problem: state.topic === 'regents' ? rgClassProblem() : bankTopic() ? state.problemId : 'custom',
       counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0,
@@ -35608,6 +35671,14 @@ StepCheckBoot.add("app.js", (function () {
     var skillNames = function (ids) { return ids.map(function (id) { return window.StepCheckSkills[id] || id; }).join('; '); };
     if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) row('Skills', skillNames(tagged.skills));
     if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn()) row('Teacher link', linkCopyRow(tagged.id, tagged.skills[0]));
+    if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn() && window.StepCheckPrint && prnPick([tagged.skills[0]], 1).length) {
+      var pSkill = tagged.skills[0];
+      row('Print', prnButtons(function (box) {
+        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill', onclick: function () { prnSkill(pSkill, false); } }, 'Fresh problems of this skill'));
+        box.appendChild(document.createTextNode(' '));
+        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill-key', onclick: function () { prnSkill(pSkill, true); } }, 'The same, with the answer key'));
+      }));
+    }
     if (state.topic === 'custom' && problemText() && window.StepCheckSkills) {
       var typed = typedSkills();
       if (typed.length) row("Skills (from the problem's shape)", skillNames(typed));
@@ -38694,6 +38765,10 @@ StepCheckBoot.add("app.js", (function () {
     var rvClause = reviewTeacherClause(), rvEl = rvClause ? h('p', { class: 'ho-review', id: pre + 'review', text: rvClause }) : null;
     var ssClause = ssTeacherClause(), ssEl = ssClause ? h('p', { class: 'ho-session', id: pre + 'session', text: ssClause }) : null;
     var rgClause = regentsTeacherClause(), rgEl = rgClause ? h('p', { class: 'ho-regents', id: pre + 'regents', text: rgClause }) : null;
+    var prEl = d.recheck && d.recheck.length && window.StepCheckPrint ? prnButtons(function (box) {
+      box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print', onclick: function () { prnRecheck(d.recheck, false); } }, 'Print a recheck sheet (no answers)'));
+      if (state.teacher) { box.appendChild(document.createTextNode(' ')); box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print-key', onclick: function () { prnRecheck(d.recheck, true); } }, 'With the answer key')); }
+    }) : null;
     if (full) {
       card.appendChild(h('p', { class: 'ho-totals', text: hoTotalsWords(d.totals) }));
       card.appendChild(rowsEl);
@@ -38702,6 +38777,7 @@ StepCheckBoot.add("app.js", (function () {
       if (rvEl) card.appendChild(rvEl);
       if (ssEl) card.appendChild(ssEl);
       if (rgEl) card.appendChild(rgEl);
+      if (prEl) card.appendChild(prEl);
       if (cu) card.appendChild(cu);
     } else {
       card.appendChild(hoShortList(d));
@@ -38712,6 +38788,7 @@ StepCheckBoot.add("app.js", (function () {
       if (rvEl) det.appendChild(rvEl);
       if (ssEl) det.appendChild(ssEl);
       if (rgEl) det.appendChild(rgEl);
+      if (prEl) det.appendChild(prEl);
       if (cu) det.appendChild(cu);
       card.appendChild(det);
     }
@@ -42513,6 +42590,56 @@ StepCheckBoot.add("app.js", (function () {
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-skill', onclick: function () { copy('skill=' + encodeURIComponent(skillId)); } }, 'Copy a link to this skill'),
       said);
   }
+  var PRN = { seen: {}, last: null };
+  function prnConfig() { var c = window.StepCheckStepsConfig; return (c && c.print) || null; }
+  function prnKind(p) { var P = null; try { P = S.analyzeProblem(p.target || p.text); } catch (e) { P = null; } return P && P.kind; }
+  function prnPick(skills, n) {
+    var PR = window.StepCheckPrint;
+    if (!PR) return [];
+    return PR.pick(skills, D.problems, { n: n, avoid: PRN.seen, seed: Math.floor(Math.random() * 4294967295) + 1, kindOf: prnKind }, prnConfig());
+  }
+  function prnSheet(title, groups, key) {
+    var PR = window.StepCheckPrint, old = document.querySelector('.print-sheet');
+    if (old) old.parentNode.removeChild(old);
+    var sheet = h('section', { class: 'print-sheet', id: 'print-sheet', lang: lang, 'aria-hidden': 'true' }, h('h1', { text: title }), h('p', { text: t('pr-note') }));
+    var n = 0, keyList = h('ol', null);
+    groups.forEach(function (g) {
+      sheet.appendChild(h('h2', { text: skillName(g.skill) }));
+      var ol = h('ol', { start: String(n + 1) });
+      g.ids.forEach(function (id) {
+        var p = practice(id);
+        if (!p) return;
+        n++;
+        var wp = p.story ? problemWords(p) : null;
+        ol.appendChild(h('li', { 'data-id': id }, wp ? h('span', { text: wp.story }) : problemNodes(p.text, p.textEs), h('div', { class: 'print-work' })));
+        if (key) keyList.appendChild(h('li', { 'data-id': id }, mathNodes(PR.answer(p))));
+      });
+      sheet.appendChild(ol);
+    });
+    if (key) sheet.appendChild(h('section', { class: 'print-key', lang: 'en' }, h('h1', { text: 'Answer key' }), keyList));
+    document.body.appendChild(sheet);
+    PRN.last = { count: n, key: !!key };
+    var root = document.documentElement;
+    root.classList.add('is-printing');
+    var done = function () { root.classList.remove('is-printing'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    try { window.print(); } catch (e) { done(); }
+    return n;
+  }
+  function prnRecheck(ids, key) {
+    var c = prnConfig() || {};
+    return prnSheet(t('pr-recheck-title'), prnPick(ids, c.perSkill), key);
+  }
+  function prnSkill(id, key) {
+    var c = prnConfig() || {};
+    return prnSheet(t('pr-title'), prnPick([id], c.skillProblems), key);
+  }
+  function prnButtons(make) {
+    var box = h('p', { class: 'print-btns' });
+    make(box);
+    return box;
+  }
+
   function linkNone() {
     var panel = $('pick-panel');
     if (!panel || $('link-none')) return;

@@ -426,6 +426,7 @@
     // back on the practice tab with the same problem: the same attempt (its hints, flagged checks and help still count)
     if (state.topic === 'path' && state.pathAttempt && state.pathAttempt.key === problemKey()) { state.attempt = state.pathAttempt; return; }
     if (state.topic === 'which' && WMS.attempt && WMS.attempt.key === problemKey()) { state.attempt = WMS.attempt; return; }
+    if (bankTopic() && state.topic !== 'regents' && state.problemId) PRN.seen[state.problemId] = true;   // the print pack prints fresh problems
     state.attempt = {
       key: problemKey(), problem: state.topic === 'regents' ? rgClassProblem() : bankTopic() ? state.problemId : 'custom',
       counted: false, done: false, sample: false, mistakes: {}, sent: {}, reported: null, id: ++attemptSeq, flagged: 0, hintTop: 0,
@@ -3294,6 +3295,15 @@
     // teacher links (build step 5): copy a link to this problem or to its main skill. The id goes into the copied link
     // only; the teacher view names problems by their words (review 12-6)
     if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn()) row('Teacher link', linkCopyRow(tagged.id, tagged.skills[0]));
+    // the print pack (build step 6): fresh problems of this skill, with or without the answer key
+    if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn() && window.StepCheckPrint && prnPick([tagged.skills[0]], 1).length) {   // (a skill whose problems all need the screen: none)
+      var pSkill = tagged.skills[0];
+      row('Print', prnButtons(function (box) {
+        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill', onclick: function () { prnSkill(pSkill, false); } }, 'Fresh problems of this skill'));
+        box.appendChild(document.createTextNode(' '));
+        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill-key', onclick: function () { prnSkill(pSkill, true); } }, 'The same, with the answer key'));
+      }));
+    }
     // A typed problem gets its skills from its shape (StepCheckData.skillsFor); none means the shape isn't one it knows.
     if (state.topic === 'custom' && problemText() && window.StepCheckSkills) {
       var typed = typedSkills();
@@ -6932,6 +6942,11 @@
     var ssClause = ssTeacherClause(), ssEl = ssClause ? h('p', { class: 'ho-session', id: pre + 'session', text: ssClause }) : null;
     // "Regents practice" (six improvements, Part 3, item 6): one clause, under Details on the short card too
     var rgClause = regentsTeacherClause(), rgEl = rgClause ? h('p', { class: 'ho-regents', id: pre + 'regents', text: rgClause }) : null;
+    // the print pack (build step 6): the recheck skills on paper, no answers; the key only from the teacher view
+    var prEl = d.recheck && d.recheck.length && window.StepCheckPrint ? prnButtons(function (box) {
+      box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print', onclick: function () { prnRecheck(d.recheck, false); } }, 'Print a recheck sheet (no answers)'));
+      if (state.teacher) { box.appendChild(document.createTextNode(' ')); box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print-key', onclick: function () { prnRecheck(d.recheck, true); } }, 'With the answer key')); }
+    }) : null;
     if (full) {
       card.appendChild(h('p', { class: 'ho-totals', text: hoTotalsWords(d.totals) }));
       card.appendChild(rowsEl);
@@ -6940,6 +6955,7 @@
       if (rvEl) card.appendChild(rvEl);
       if (ssEl) card.appendChild(ssEl);
       if (rgEl) card.appendChild(rgEl);
+      if (prEl) card.appendChild(prEl);
       if (cu) card.appendChild(cu);
     } else {
       card.appendChild(hoShortList(d));
@@ -6950,6 +6966,7 @@
       if (rvEl) det.appendChild(rvEl);
       if (ssEl) det.appendChild(ssEl);
       if (rgEl) det.appendChild(rgEl);
+      if (prEl) det.appendChild(prEl);
       if (cu) det.appendChild(cu);
       card.appendChild(det);
     }
@@ -11447,6 +11464,64 @@
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-skill', onclick: function () { copy('skill=' + encodeURIComponent(skillId)); } }, 'Copy a link to this skill'),
       said);
   }
+  // ---- Print pack (build step 6, src/printpack.js): fresh problems on paper. A sheet is drawn into .print-sheet at the
+  // end of the body and printed with the browser's own print; html.is-printing hides the rest of the page for it, and the
+  // sheet goes away after printing. Problems seen this visit (PRN.seen) are left out while others are left. The student's
+  // words are in the page's language; the answer key, printed only from the teacher view, is in English. Memory only.
+  var PRN = { seen: {}, last: null };
+  function prnConfig() { var c = window.StepCheckStepsConfig; return (c && c.print) || null; }
+  function prnKind(p) { var P = null; try { P = S.analyzeProblem(p.target || p.text); } catch (e) { P = null; } return P && P.kind; }
+  function prnPick(skills, n) {
+    var PR = window.StepCheckPrint;
+    if (!PR) return [];
+    return PR.pick(skills, D.problems, { n: n, avoid: PRN.seen, seed: Math.floor(Math.random() * 4294967295) + 1, kindOf: prnKind }, prnConfig());
+  }
+  // groups: [{ skill, ids }]; key: print the answer key after the problems (teacher view only)
+  function prnSheet(title, groups, key) {
+    var PR = window.StepCheckPrint, old = document.querySelector('.print-sheet');
+    if (old) old.parentNode.removeChild(old);
+    var sheet = h('section', { class: 'print-sheet', id: 'print-sheet', lang: lang, 'aria-hidden': 'true' }, h('h1', { text: title }), h('p', { text: t('pr-note') }));
+    var n = 0, keyList = h('ol', null);
+    groups.forEach(function (g) {
+      sheet.appendChild(h('h2', { text: skillName(g.skill) }));
+      var ol = h('ol', { start: String(n + 1) });
+      g.ids.forEach(function (id) {
+        var p = practice(id);
+        if (!p) return;
+        n++;
+        var wp = p.story ? problemWords(p) : null;
+        ol.appendChild(h('li', { 'data-id': id }, wp ? h('span', { text: wp.story }) : problemNodes(p.text, p.textEs), h('div', { class: 'print-work' })));
+        if (key) keyList.appendChild(h('li', { 'data-id': id }, mathNodes(PR.answer(p))));   // (no id on paper: review 12-6)
+      });
+      sheet.appendChild(ol);
+    });
+    if (key) sheet.appendChild(h('section', { class: 'print-key', lang: 'en' }, h('h1', { text: 'Answer key' }), keyList));
+    document.body.appendChild(sheet);
+    PRN.last = { count: n, key: !!key };
+    var root = document.documentElement;
+    root.classList.add('is-printing');
+    var done = function () { root.classList.remove('is-printing'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    try { window.print(); } catch (e) { done(); }
+    return n;
+  }
+  // the hand-off card's recheck skills, perSkill each, no answers
+  function prnRecheck(ids, key) {
+    var c = prnConfig() || {};
+    return prnSheet(t('pr-recheck-title'), prnPick(ids, c.perSkill), key);
+  }
+  // the teacher view: fresh problems of the open problem's main skill
+  function prnSkill(id, key) {
+    var c = prnConfig() || {};
+    return prnSheet(t('pr-title'), prnPick([id], c.skillProblems), key);
+  }
+  // the buttons (English: the hand-off card and the teacher view are)
+  function prnButtons(make) {
+    var box = h('p', { class: 'print-btns' });
+    make(box);
+    return box;
+  }
+
   // a teacher link the page could not use: one line over "Pick a problem", the page as usual
   function linkNone() {
     var panel = $('pick-panel');

@@ -348,6 +348,16 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .look-box__note { color: var(--ink-2); }
 /* answers tried with no work (build step 2): one kind line over the feedback, with its icon */
 /* school mode (build step 4): one quiet line under the header */
+.print-sheet { display: none; }
+@media print {
+  html.is-printing body > *:not(.print-sheet) { display: none !important; }
+  html.is-printing .print-sheet { display: block; color: var(--ink); background: var(--sheet); font-size: 12pt; }
+  .print-sheet h1 { font-size: 16pt; margin: 0 0 4pt; }
+  .print-sheet h2 { font-size: 13pt; margin: 14pt 0 4pt; }
+  .print-sheet li { margin: 0 0 6pt; break-inside: avoid; }
+  .print-sheet .print-work { height: 7em; border-bottom: 1px solid var(--rule-strong); margin-bottom: 8pt; }
+  .print-sheet .print-key { break-before: page; }
+}
 .link-intro, .link-none { margin: 0 0 var(--space-3); color: var(--ink-2); }
 .school-note { margin: 0 0 var(--space-3); color: var(--ink-2); font-size: var(--step--1); }
 /* "Check my work" (build step 3): the steps already on paper, under the problem box */

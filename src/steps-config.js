@@ -291,6 +291,9 @@
     // maxProblems for a skill or a standard, maxSet for a set of problem ids, maxSkills skills or standards in one link,
     // maxChars of the address's value read at most.
     links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400 },
+    // Print pack (build step 6, src/printpack.js): perSkill problems for each skill of a recheck sheet (at most maxSkills
+    // skills), skillProblems on the teacher view's sheet for one skill; kinds that need the screen are left out.
+    print: { perSkill: 2, skillProblems: 6, maxSkills: 6, skipKinds: ['graph', 'classify', 'interpret', 'words'] },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,
