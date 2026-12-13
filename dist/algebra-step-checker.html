@@ -1143,12 +1143,13 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 #ho-close { align-self: flex-start; }
 /* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters. Each group of 4
    stays whole and a long code wraps after a dash (a <wbr> there), so a phone's page never scrolls sideways; the screen
-   reader's spelled copy is not selectable, so a copied line is the label and the code */
+   reader's spelled copy is not selectable, so a copied line is the label and the code. The save code's line under “You
+   finished …!” (ideas step 7, .save-line) is drawn the same way */
 .ho-code { color: var(--ink-2); line-height: 1.35; }
-.ho-code__code, .cc-input { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
-.ho-code__code { font-weight: 700; color: var(--ink); }
-.ho-code__g { white-space: nowrap; }
-.ho-code .sr-only { -webkit-user-select: none; user-select: none; }
+.ho-code__code, .cc-input, .save-line__code { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
+.ho-code__code, .save-line__code { font-weight: 700; color: var(--ink); }
+.ho-code__g, .save-line__g { white-space: nowrap; }
+.ho-code .sr-only, .save-line .sr-only { -webkit-user-select: none; user-select: none; }
 /* "Read a card code" (the teacher page and the teacher view): the box, then the card read from the code */
 .cc-reader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -15638,6 +15639,7 @@ StepCheckBoot.add("strings.js", (function () {
     'save-title': 'Your save code',
     'save-text': 'Write this code down or take a photo of it. Next time, type it below to get your tree back.',
     'save-code-aria': 'Save code: {code}', 'save-copy': 'Copy code', 'save-copied': 'Copied.',
+    'save-line': 'Write it down to keep today’s progress.',
     'save-copy-failed': 'This browser can’t copy it. Write it down instead.',
     'save-load-label': 'Have a save code? Type it here.', 'save-placeholder': 'Like 0H58-04W8-0S00', 'save-load': 'Load my tree',
     'save-empty': 'Type your save code first.',
@@ -17064,6 +17066,7 @@ StepCheckBoot.add("strings.js", (function () {
     'save-title': 'Tu código para guardar',
     'save-text': 'Anota este código o tómale una foto. La próxima vez, escríbelo abajo para recuperar tu árbol.',
     'save-code-aria': 'Código: {code}', 'save-copy': 'Copiar código', 'save-copied': 'Copiado.',
+    'save-line': 'Anótalo para guardar tu progreso de hoy.',
     'save-copy-failed': 'Este navegador no puede copiarlo. Anótalo en papel.',
     'save-load-label': '¿Tienes un código? Escríbelo aquí.', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
     'save-empty': 'Primero escribe tu código.',
@@ -36146,7 +36149,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
-  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
+  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, saveLine: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
   function celeCfg() { return LKC.celebrate || {}; }
   function celeOn() { return celeCfg().on !== false; }
   function sndPlay(cue) { if (LOOK.player) LOOK.player.play(cue); }
@@ -36194,6 +36197,8 @@ StepCheckBoot.add("app.js", (function () {
     var fresh = (ids || []).filter(function (id, i, a) { return a.indexOf(id) === i && !LOOK.skills[id]; });
     if (!fresh.length) return false;
     fresh.forEach(function (id) { LOOK.skills[id] = true; });
+    var SL = LOOK.saveLine;
+    if (saveReady()) LOOK.saveLine = { ids: (SL && SL.result === state.result ? SL.ids : []).concat(fresh), result: state.result };
     if (celeOn()) {
       LOOK.burst = { ids: fresh, result: state.result, at: Date.now() };
       if (gameReady()) {
@@ -36281,6 +36286,28 @@ StepCheckBoot.add("app.js", (function () {
     var dt = celeMoving(B.at, celeCfg().skillMs || 0);
     if (dt != null) celeTime(p, dt);
     return p;
+  }
+  function saveLineFor(ids) {
+    var L = LOOK.saveLine;
+    if (!L || L.result !== state.result || state.stale || !saveReady()) return null;
+    return (ids || []).some(function (id) { return L.ids.indexOf(id) >= 0; }) ? saveLineEl(saveCode()) : null;
+  }
+  function saveLineEl(code) {
+    var label = t('save-title') + ': ', groups = [];
+    code.split('-').forEach(function (g, i) {
+      if (i) groups.push('-', h('wbr'));
+      groups.push(h('span', { class: 'save-line__g', text: g }));
+    });
+    return h('p', { class: 'save-line', id: 'save-line' },
+      h('span', { 'aria-hidden': 'true' }, label, h('code', { class: 'save-line__code', id: 'save-line-code' }, groups), '.'), ' ',
+      h('span', { class: 'sr-only', text: label + code.split('').join(' ') + '.' }), ' ',
+      h('span', { class: 'save-line__keep', text: t('save-line') }));
+  }
+  function saveLineSync() {
+    var old = $('save-line'), el = $('save-line-code');
+    if (!old || !el || !saveReady()) return;
+    var code = saveCode();
+    if (el.textContent !== code) old.parentNode.replaceChild(saveLineEl(code), old);
   }
   function celeRocketNow() {
     if (LOOK.rocketFrom == null || tree.view !== 'tree') return null;
@@ -38976,6 +39003,8 @@ StepCheckBoot.add("app.js", (function () {
     if (!progReady() || !N || N.key !== problemKey()) return;
     var lines = [], v = N.view, card = !!stripText();
     N.done.forEach(function (id) { lines.push(celeSkillLine(id)); });
+    var sl = saveLineFor(N.done);
+    if (sl) lines.push(sl);
     if (!v || v.status === 'soon') {  }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
       var explain = v.clean >= v.need && v.needExplanation && !v.explained;
@@ -43350,6 +43379,7 @@ StepCheckBoot.add("app.js", (function () {
     if (was === 'tree' && name !== 'tree' && tree.x) tree.x.close({ quiet: true });
     raCancel();
     glClose(false);
+    if (name === 'practice' && was !== 'practice') saveLineSync();
     tree.view = name;
     ['practice', 'tree'].forEach(function (v) {
       var tab = $('view-tab-' + v), on = v === name;

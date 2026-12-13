@@ -350,7 +350,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   Crockford base32 groups of 4 with 2 check characters (any one typo or swap is caught). Version 1's skill list is
   frozen: a new skill map adds version 2. Nothing is stored: the code is shown, copied on request and typed back in
   (`docs/privacy/privacy-review.md` lists exactly what it holds). `src/progress.js` gives `snapshot()` and takes
-  `restore` events. UMD (`window.StepCheckSaveCode`), plain ES5. Tested by `test/savecode.js`.
+  `restore` events. UMD (`window.StepCheckSaveCode`), plain ES5. Tested by `test/savecode.js`. Shown in three places: the
+  tree tab's box, "Save my progress" on the closing screen of "Today's session" (owner's decision 6) and, since ideas step 7,
+  one line under "You finished …!" (below under `src/look-config.js`).
 - `src/cardcode.js` – the card code (ideas step 6): the closed hand-off card behind "Show your teacher" as a short code a
   teacher types on their own screen. `card(d, { times, gaps })` (the card as plain data from `src/progress.js`
   `handoff()`'s result: `d.short`, the focus row's most repeated mistake for "the same mistake n times", the foundation
@@ -494,7 +496,14 @@ this one describes the layout at more length, file by file. If they disagree, th
   `LOOK.display`, memory only, never stored or sent. Tested by `test/look-pieces.js` and `test/e2e.js` (`look-display`). The page's
   celebrations (`celebrateSolve`, `celebrateSkills`: a solve's kind line `cele-alone` / `cele-help` / `cele-given` and the
   finished line's sparkle, once per finished work; a finished skill's "You finished …!" with the burst and the rocket's
-  new part, once per skill per visit; the help notion is `solveHelp()`, the tree's own; a clean solve after a warm-up answer on screen says `cele-example`,
+  new part, once per skill per visit; under it, ideas step 7 (review item 254), the save code's ONE line in the tree note
+  (`saveLineFor` / `saveLineEl`: `p.save-line#save-line`, "Your save code: " (`save-title`) and `code.save-line__code#save-line-code`,
+  the tree box's code from `saveCode()` in groups of 4 (`span.save-line__g`, a `<wbr>` after each dash), `aria-hidden`, then
+  its letters spelled in `.sr-only`, not selectable, then `save-line` "Write it down to keep today's progress."), only with
+  the feedback of the work that finished the skill (`LOOK.saveLine`, set by `celebrateSkills` with the celebrations on or
+  off; a later check drops it), `saveLineSync()` bringing the code up to date as the Practice tab comes back (still hidden,
+  so nothing is read again); not a control, no focus move, no pop-up or leave prompt, nothing stored or sent
+  (`E2E_ONLY=save-line`); the help notion is `solveHelp()`, the tree's own; a clean solve after a warm-up answer on screen says `cele-example`,
   feel review 1.3; an example from "See an example" or "What's next?" level 4 is help since owner decision 3) and the tutor view's "Sounds off for everyone on this device" switch (memory only) are in `src/app.js`. UMD, plain ES5.
   Tested by `test/look-pieces.js` and `test/e2e.js` (`E2E_ONLY=look-celebrate`, Web Audio replaced by a recorder).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
@@ -539,7 +548,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   card code", ideas step 6, under `src/cardcode.js` above). English only, like the teacher view.
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template (ideas step 2 adds the paragraph on typed problems in a link and the link maker, ideas step 4 the one on "What
-  to reteach tomorrow", ideas step 5 the one on class pacing, ideas step 6 the one on card codes). Update the review when the dashboard collects or shows anything new, and for every new feature: one
+  to reteach tomorrow", ideas step 5 the one on class pacing, ideas step 6 the one on card codes, ideas step 7 the one on
+  the save code's line under "You finished …!"). Update the review when the dashboard collects or shows anything new, and for every new feature: one
   paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
   mistake", "Read aloud", the math words you can tap and the short hand-off card; Part 2 one each for the "Quick
   review" and "Today's session"; Part 3 one for "Regents practice"; Part 4 one each for the AI coach quality check,
@@ -1253,7 +1263,7 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
   "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`, `speak-`, `gl-`, `how-speak`,
-  `rv-`, `ss-`, and the meanings and examples in `data/glossary.json`) never say "test"
+  `rv-`, `ss-`, `save-line` (ideas step 7), and the meanings and examples in `data/glossary.json`) never say "test"
   or "score" either. Part 2: no session or quest button or title carries minutes, and the closing sentences about the
   last question say "today". In `npm test`.
 - `test/size.js`, `test/size-budget.json` – the size budget (in `npm test`): prints `dist/standalone.html`'s raw and
@@ -1582,7 +1592,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, small, session, size, speak, used,
+                     # cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, small, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

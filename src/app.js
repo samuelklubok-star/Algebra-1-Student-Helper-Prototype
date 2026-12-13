@@ -2561,7 +2561,7 @@
   // hidden; the Display panel's Sound group mutes it and the tutor view's switch turns it off for everyone on this device, both for
   // the visit only. Nothing is stored or sent.
   var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
-  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
+  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, saveLine: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
   function celeCfg() { return LKC.celebrate || {}; }
   function celeOn() { return celeCfg().on !== false; }
   function sndPlay(cue) { if (LOOK.player) LOOK.player.play(cue); }
@@ -2626,6 +2626,9 @@
     var fresh = (ids || []).filter(function (id, i, a) { return a.indexOf(id) === i && !LOOK.skills[id]; });
     if (!fresh.length) return false;
     fresh.forEach(function (id) { LOOK.skills[id] = true; });
+    // the save code's line goes with this work's "You finished …!" (ideas step 7), with or without the celebration's motion
+    var SL = LOOK.saveLine;
+    if (saveReady()) LOOK.saveLine = { ids: (SL && SL.result === state.result ? SL.ids : []).concat(fresh), result: state.result };
     if (celeOn()) {
       LOOK.burst = { ids: fresh, result: state.result, at: Date.now() };
       // the rocket's new part, shown growing the next time the rocket is on screen
@@ -2731,6 +2734,38 @@
     var dt = celeMoving(B.at, celeCfg().skillMs || 0);
     if (dt != null) celeTime(p, dt);
     return p;
+  }
+  // ---- the save code under "You finished …!" (ideas step 7; review item 254: the code is the app's only memory between
+  // visits, and nothing reminded the student of it before they left). ONE line under the finished skill's words: "Your
+  // save code: 0H74-04W8-0S00. Write it down to keep today's progress." The code is the one the tree tab's box shows
+  // (saveCode, made when the line is drawn), in the box's letters; each group of 4 stays whole and a long code wraps
+  // after a dash, so a phone's page never scrolls sideways. A screen reader reads its letters one by one (the spelled copy,
+  // not selectable, so a copied line is the words and the code). Only with the feedback of the work that finished the
+  // skill (LOOK.saveLine, from celebrateSkills: once per skill per visit); a later check drops it, as it drops the burst.
+  // Not a control and no focus move; no pop-up, no leave prompt. Nothing is stored or sent.
+  function saveLineFor(ids) {
+    var L = LOOK.saveLine;
+    if (!L || L.result !== state.result || state.stale || !saveReady()) return null;
+    return (ids || []).some(function (id) { return L.ids.indexOf(id) >= 0; }) ? saveLineEl(saveCode()) : null;
+  }
+  function saveLineEl(code) {
+    var label = t('save-title') + ': ', groups = [];
+    code.split('-').forEach(function (g, i) {
+      if (i) groups.push('-', h('wbr'));
+      groups.push(h('span', { class: 'save-line__g', text: g }));
+    });
+    return h('p', { class: 'save-line', id: 'save-line' },
+      h('span', { 'aria-hidden': 'true' }, label, h('code', { class: 'save-line__code', id: 'save-line-code' }, groups), '.'), ' ',
+      h('span', { class: 'sr-only', text: label + code.split('').join(' ') + '.' }), ' ',
+      h('span', { class: 'save-line__keep', text: t('save-line') }));
+  }
+  // back on the Practice tab (still hidden, so nothing is read out): a line on screen shows the code as it stands now,
+  // after what the tree tab added (the skills named, a code loaded). Never while the student may be copying it.
+  function saveLineSync() {
+    var old = $('save-line'), el = $('save-line-code');
+    if (!old || !el || !saveReady()) return;
+    var code = saveCode();
+    if (el.textContent !== code) old.parentNode.replaceChild(saveLineEl(code), old);
   }
   // the rocket's parts from LOOK.rocketFrom up are new: they grow in once, from the first time the rocket is on screen
   // after the skill was finished (a redraw within that time continues it). The time since then, or null.
@@ -5931,6 +5966,8 @@
     if (!progReady() || !N || N.key !== problemKey()) return;
     var lines = [], v = N.view, card = !!stripText();
     N.done.forEach(function (id) { lines.push(celeSkillLine(id)); });   // "You finished …!", with its burst once (celebrations)
+    var sl = saveLineFor(N.done);   // ... and once, the save code to write down (ideas step 7)
+    if (sl) lines.push(sl);
     if (!v || v.status === 'soon') { /* nothing to count yet */ }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
       var explain = v.clean >= v.need && v.needExplanation && !v.explained;
@@ -11111,6 +11148,7 @@
     if (was === 'tree' && name !== 'tree' && tree.x) tree.x.close({ quiet: true });
     raCancel();   // "Read aloud" stops when the tab switches
     glClose(false);   // a math word's open card closes too
+    if (name === 'practice' && was !== 'practice') saveLineSync();   // the save code's line follows the tree tab's changes (ideas step 7)
     tree.view = name;
     ['practice', 'tree'].forEach(function (v) {
       var tab = $('view-tab-' + v), on = v === name;

@@ -18384,6 +18384,134 @@ async function dec6Checks(browser) {
   ok('dec-6: nothing sent anywhere', sent.length === 0, sent.join(' | '));
 }
 
+// ------------------------------------------------ ideas step 7: the save code under "You finished …!" (review item 254)
+// A skill finished by the student's work gets ONE line under its "You finished …!": "Your save code: 0H74-…. Write it down
+// to keep today's progress." The code is the tree tab's box's code, its letters read one by one by a screen reader (a
+// spelled copy that is not selectable), never a control and never a focus move; once per finished skill per visit (a later
+// check, or another problem of the done skill, has none); after the tree tab changed the progress, back on Practice the line
+// shows the new code; with the celebrations turned off the line still shows. Spanish at 320 px with a long code: the
+// groups whole, wrapping after a dash, no sideways scroll. No pop-up, no leave prompt, nothing stored or sent.
+// The done rule is one solve with no explanation here (as in look-celebrate B), so one problem finishes the skill.
+// E2E_ONLY=save-line runs these checks alone.
+async function saveLineChecks(browser) {
+  const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json'), ENG = require('../src/engine.js');
+  const NAME = (id) => MAPN.find((x) => x.id === id).name;
+  const ONE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { v.progress.done.problems = 1; v.progress.done.explanation.need = false; v.progress.done.varied.need = 0; v.progress.done.spaced.need = 0; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+  const CELE_OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.celebrate) v.celebrate.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+  const SK = 'found-integer-add-sub', CODE_RE = /^[0-9A-Z]{4}(-[0-9A-Z]{1,4})+$/;
+  const d = new Date(), day = (n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - n); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(async () => {
+    const dbs = window.indexedDB && indexedDB.databases ? await indexedDB.databases() : [];
+    return Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '' && dbs.length === 0;
+  });
+  // the problem typed under "My own problem", line 1 typed and Check pressed by keyboard
+  const solveOwn = async (page, problem, answer) => {
+    await customProblem(page, problem);
+    await page.focus('#line-0');
+    await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace');
+    await page.keyboard.type(answer);
+    await page.focus('#btn-check');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .verdict');
+  };
+  // the line as a person and a screen reader meet it
+  const line = (page) => page.evaluate(() => {
+    const el = document.getElementById('save-line');
+    if (!el) return null;
+    const vis = el.querySelector('span[aria-hidden="true"]'), sr = el.querySelector('.sr-only'), code = document.getElementById('save-line-code'), keep = el.querySelector('.save-line__keep');
+    const dones = Array.from(document.querySelectorAll('#feedback-body .tree-note__done')), r = el.getBoundingClientRect(), a = document.activeElement;
+    return { visible: vis ? vis.textContent : null, sr: sr ? sr.textContent : null, srSelect: sr ? getComputedStyle(sr).userSelect : null, code: code ? code.textContent : null, keep: keep ? keep.textContent : null,
+      inNote: !!el.closest('#feedback-body .tree-note'), live: (el.closest('[aria-live]') || {}).getAttribute ? el.closest('[aria-live]').getAttribute('aria-live') : null,
+      afterDone: dones.length > 0 && el.previousElementSibling === dones[dones.length - 1], doneCount: dones.length, lines: document.querySelectorAll('#save-line').length,
+      controls: el.querySelectorAll('a, button, input, select, textarea, [tabindex]').length, focusIn: !!a && el.contains(a), focus: a ? a.id || a.tagName : null,
+      groups: Array.from(el.querySelectorAll('.save-line__g')).map((g) => g.getClientRects().length), codeRows: code ? new Set(Array.from(code.getClientRects()).map((q) => Math.round(q.top))).size : 0,
+      right: Math.round(r.right), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+  });
+  const treeCode = async (page) => {
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#save-code');
+    const c = await page.textContent('#save-code');
+    await page.click('#view-tab-practice');
+    return c;
+  };
+  const loadCode = async (page, code) => {
+    if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree');
+    await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+  };
+
+  // ---- A. English, 1280 px, by keyboard: the line, its code, the tree box's code, once per visit
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: ONE });
+    outside(page);
+    let dialogs = 0; page.on('dialog', (dg) => { dialogs++; dg.dismiss().catch(() => {}); });
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    const done = ENG.fillMessage(STR.en['tree-fb-done'], { skill: NAME(SK) });
+    let L = await line(page);
+    ok('save-line: a finished skill\'s "' + done + '" has ONE line under it in the feedback box: "Your save code: … ' + STR.en['save-line'] + '"', !!L && L.lines === 1 && L.inNote && L.afterDone && L.doneCount === 1 &&
+      (await text(page, '#feedback-body')).includes(done) && CODE_RE.test(L.code || '') && L.visible === STR.en['save-title'] + ': ' + L.code + '.' && L.keep === STR.en['save-line'], JSON.stringify(L));
+    ok('save-line: a screen reader reads the code\'s letters one by one (the spelled copy, not selectable; the code itself aria-hidden), inside the feedback\'s live region', !!L && L.sr === STR.en['save-title'] + ': ' + L.code.split('').join(' ') + '.' && L.srSelect === 'none' && L.live === 'polite', JSON.stringify(L));
+    ok('save-line: not a control and no focus move: nothing in it to Tab to, the focus where a solve puts it', !!L && L.controls === 0 && !L.focusIn && L.focus === 'next-win', JSON.stringify(L));
+    const tc = await treeCode(page);
+    ok('save-line: the code is the tree tab\'s save box\'s code', !!L && tc === L.code, tc + ' / ' + (L && L.code));
+    const L2 = await line(page);
+    ok('save-line: back on Practice with nothing changed, the same line and code', !!L2 && L2.code === L.code && L2.lines === 1, JSON.stringify(L2));
+    // the same finished work checked again: a new check, no "You finished" moment, no line
+    await page.focus('#btn-check'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .verdict');
+    ok('save-line: once per visit: the same work checked again shows no line', (await line(page)) === null, JSON.stringify(await line(page)));
+    await solveOwn(page, 'Simplify 3 − 13', '−10');
+    ok('save-line: once per visit: another problem of the done skill shows no line', (await line(page)) === null && (await page.$$('#feedback-body .tree-note__done')).length === 0, JSON.stringify(await line(page)));
+    ok('save-line: no pop-up and no leave prompt (no dialog; nothing listens for beforeunload)', dialogs === 0 && await page.evaluate(() => window.onbeforeunload == null), String(dialogs));
+    ok('save-line (A): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. the tree tab changes the progress while the line is on screen (a code loaded): back on Practice, the new code
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: ONE });
+    outside(page);
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    const L0 = await line(page);
+    const more = MAPN.map((x) => x.id).filter((id) => id !== SK).slice(0, 3);
+    await loadCode(page, SCODE.encode({ day: day(0), done: more, fresh: Object.fromEntries(more.map((id) => [id, day(0)])), xp: 50, streak: 0, freezes: 0, abilities: [], solved: 4, quests: 0 }));
+    const tc = await page.textContent('#save-code');
+    await page.click('#view-tab-practice');
+    const L1 = await line(page);
+    ok('save-line: after a code loaded on the tree tab, back on Practice the line shows the new code, the tree box\'s', !!L0 && !!L1 && L1.code === tc && L1.code !== L0.code && L1.lines === 1 && L1.sr === STR.en['save-title'] + ': ' + tc.split('').join(' ') + '.', JSON.stringify([L0 && L0.code, L1 && L1.code, tc]));
+    ok('save-line (B): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. Spanish at 320 px, a long code (half the skills done, on different days): the words, whole groups, no sideways scroll
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: ONE, query: '?lang=es', viewport: { width: 320, height: 720 } });
+    outside(page);
+    const half = MAPN.map((x) => x.id).filter((id, k) => id !== SK && k % 2 === 0);
+    const long = SCODE.encode({ day: day(0), done: half, fresh: Object.fromEntries(half.map((id, k) => [id, day([0, 20, 45, 90][k % 4])])), xp: 1234, streak: 5, freezes: 2, abilities: [], solved: 300, quests: 9 });
+    await loadCode(page, long);
+    await page.click('#view-tab-practice');
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    const L = await line(page);
+    ok('save-line, Spanish: "' + STR.es['save-title'] + ': … ' + STR.es['save-line'] + '" under "' + ENG.fillMessage(STR.es['tree-fb-done'], { skill: '…' }) + '", spelled for a screen reader', !!L && L.visible === STR.es['save-title'] + ': ' + L.code + '.' && L.keep === STR.es['save-line'] &&
+      L.sr === STR.es['save-title'] + ': ' + L.code.split('').join(' ') + '.' && L.afterDone, JSON.stringify(L));
+    ok('save-line, 320 px: a long code (' + (L && L.code.length) + ' characters) wraps after a dash, each group of 4 whole, inside the screen; no sideways page scroll', !!L && L.code.length > 40 && L.codeRows >= 2 && L.groups.every((n) => n === 1) && L.right <= L.winW && L.pageW <= L.winW, JSON.stringify(L));
+    ok('save-line, Spanish: the code is the tree tab\'s save box\'s code', !!L && (await treeCode(page)) === L.code);
+    ok('save-line (C): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. the celebrations turned off (celebrate.on false): no burst, the line still shows
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: ONE + CELE_OFF });
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    const L = await line(page);
+    ok('save-line: with the celebrations off (no burst), the save code\'s line still shows', !!L && L.lines === 1 && CODE_RE.test(L.code || '') && (await page.$$('#feedback-body .cele__burst')).length === 0, JSON.stringify(L));
+    ok('save-line (D): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
 let browser;
 (async () => {
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
@@ -18508,6 +18636,8 @@ let browser;
   // E2E_ONLY=pacing: ideas step 5, class pacing (?unit=) on the student page and the link maker's "Unit" picker
   if (process.env.E2E_ONLY === 'pacing') { await pacingChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'cardcode') { await cardCodeChecks(browser); await finish(); return; }
+  // E2E_ONLY=save-line: ideas step 7, the save code's line under “You finished …!”
+  if (process.env.E2E_ONLY === 'save-line') { await saveLineChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print') { await printChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print-more') { await printMoreChecks(browser); await finish(); return; }
   // E2E_ONLY=reteach: ideas step 4, "What to reteach tomorrow" on the teacher dashboard
@@ -24618,6 +24748,7 @@ let browser;
   await printMoreChecks(browser);
   await reteachChecks(browser);
   await cardCodeChecks(browser);
+  await saveLineChecks(browser);
   await briefChecks(browser);
   await regentsDayChecks(browser);
   await smallChecks(browser);
