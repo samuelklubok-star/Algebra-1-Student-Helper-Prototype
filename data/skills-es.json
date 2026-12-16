@@ -16,7 +16,7 @@
   "studentDescription": "Usa <, >, ≤ y ≥ para comparar números. Muestra una desigualdad como x > 3 en una recta numérica con un punto abierto o cerrado y una flecha."
  },
  "found-gcf": {
-  "name": "Hallar el máximo común divisor y usarlo para simplificar una fracción",
+  "name": "Hallar el máximo factor común y usarlo para simplificar una fracción",
   "studentDescription": "Halla el número más grande que divide exactamente a dos números, como 6 para 18 y 24. Úsalo para simplificar una fracción, como 18/24 = 3/4."
  },
  "found-fraction-add-sub": {

@@ -350,7 +350,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   Crockford base32 groups of 4 with 2 check characters (any one typo or swap is caught). Version 1's skill list is
   frozen: a new skill map adds version 2. Nothing is stored: the code is shown, copied on request and typed back in
   (`docs/privacy/privacy-review.md` lists exactly what it holds). `src/progress.js` gives `snapshot()` and takes
-  `restore` events. UMD (`window.StepCheckSaveCode`), plain ES5. Tested by `test/savecode.js`.
+  `restore` events. UMD (`window.StepCheckSaveCode`), plain ES5. Tested by `test/savecode.js`. Shown in three places: the
+  tree tab's box, "Save my progress" on the closing screen of "Today's session" (owner's decision 6) and, since ideas step 7,
+  one line under "You finished …!" (below under `src/look-config.js`).
 - `src/cardcode.js` – the card code (ideas step 6): the closed hand-off card behind "Show your teacher" as a short code a
   teacher types on their own screen. `card(d, { times, gaps })` (the card as plain data from `src/progress.js`
   `handoff()`'s result: `d.short`, the focus row's most repeated mistake for "the same mistake n times", the foundation
@@ -494,7 +496,19 @@ this one describes the layout at more length, file by file. If they disagree, th
   `LOOK.display`, memory only, never stored or sent. Tested by `test/look-pieces.js` and `test/e2e.js` (`look-display`). The page's
   celebrations (`celebrateSolve`, `celebrateSkills`: a solve's kind line `cele-alone` / `cele-help` / `cele-given` and the
   finished line's sparkle, once per finished work; a finished skill's "You finished …!" with the burst and the rocket's
-  new part, once per skill per visit; the help notion is `solveHelp()`, the tree's own; a clean solve after a warm-up answer on screen says `cele-example`,
+  new part, once per skill per visit; under it, ideas step 7 (review item 254), the save code's ONE line in the tree note
+  (`saveLineFor` / `saveLineEl`: `p.save-line#save-line`, "Your save code: " (`save-title`) and `code.save-line__code#save-line-code`,
+  the tree box's code from `saveCode()` in groups of 4 (`span.save-line__g`, a `<wbr>` after each dash), `aria-hidden`, then
+  its letters spelled in `.sr-only` by `spellCode()` (group by group, ", " between them; the tree box's label too), not
+  selectable, then `save-line` "Write it down. Next time, type it on the Skill tree tab."), only with
+  the feedback of the work that finished the skill (`LOOK.saveLine`, set by `celebrateSkills` with the celebrations on or
+  off; a later check drops it; not in Regents practice's multiple-choice panel), `saveLineSync()` bringing the code up to
+  date as the Practice tab comes back (still hidden, so nothing is read again) and `saveLineResync()` (the same, the
+  feedback quiet through `liveQuiet`) when a "Quick review" answer under the feedback changes the record (`rvSend`);
+  `saveLineIntoView()` scrolls just enough to show the tree note's top to the line's bottom after the student's own Check
+  (never taking the verdict off the top) and after the explanation that finished the skill (`progressExplained` returns
+  true); not a control, no focus move, no pop-up or leave prompt, nothing stored or sent
+  (`E2E_ONLY=save-line`); the help notion is `solveHelp()`, the tree's own; a clean solve after a warm-up answer on screen says `cele-example`,
   feel review 1.3; an example from "See an example" or "What's next?" level 4 is help since owner decision 3) and the tutor view's "Sounds off for everyone on this device" switch (memory only) are in `src/app.js`. UMD, plain ES5.
   Tested by `test/look-pieces.js` and `test/e2e.js` (`E2E_ONLY=look-celebrate`, Web Audio replaced by a recorder).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
@@ -539,15 +553,17 @@ this one describes the layout at more length, file by file. If they disagree, th
   card code", ideas step 6, under `src/cardcode.js` above). English only, like the teacher view.
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template (ideas step 2 adds the paragraph on typed problems in a link and the link maker, ideas step 4 the one on "What
-  to reteach tomorrow", ideas step 5 the one on class pacing, ideas step 6 the one on card codes). Update the review when the dashboard collects or shows anything new, and for every new feature: one
+  to reteach tomorrow", ideas step 5 the one on class pacing, ideas step 6 the one on card codes, ideas step 7 the one on
+  the save code's line under "You finished …!", ideas step 8 the one on the Learn lines of "Today's session", ideas step 9
+  the one on the hand-over docs: what the tryout collects, real work for `test/real/`, the Spanish terms script). Update the review when the dashboard collects or shows anything new, and for every new feature: one
   paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
   mistake", "Read aloud", the math words you can tap and the short hand-off card; Part 2 one each for the "Quick
   review" and "Today's session"; Part 3 one for "Regents practice"; Part 4 one each for the AI coach quality check,
   the smaller page and the screen-reader checks).
 - The six improvements' Part 4 in three docs for the owner: `docs/page-size.md` (what the page is made of, the sizes
   and the load times before and after, the two targets, neither met, and what each next step would cost),
-  `docs/screen-reader-checklist.md` (the 30-minute script a person runs with NVDA and VoiceOver; nobody has run it yet)
-  and `docs/coach-eval.md` (written only by the owner's real run of `scripts/coach-eval.js`; not in the repo until
+  `docs/screen-reader-checklist.md` (the script of about 35 minutes a person runs with NVDA and VoiceOver, 9 flows since
+  ideas step 9; nobody has run it yet) and `docs/coach-eval.md` (written only by the owner's real run of `scripts/coach-eval.js`; not in the repo until
   then: never write it by hand or from a dry run).
 - `build.js` – builds `dist/algebra-step-checker.html` (Claude Artifact; with the pictures, explore, fading and
   click-record code inline, each skill's prerequisites as `window.StepCheckSkillPrereqs`, and the skill tree with the
@@ -1069,6 +1085,74 @@ this one describes the layout at more length, file by file. If they disagree, th
   say "Your starting point" (`qc-tag`, `qc-start-here`; `tx-tier-0` keeps "Start here"). Words: `ss-` keys. Memory
   only; nothing is stored or sent. Tested by `test/session.js` (in `npm test`, about 7 seconds) and `test/e2e.js`
   (4zb, `E2E_ONLY=session`).
+- The Learn lines (ideas step 8): `data/learn.json` holds, for every skill, 2 or 3 short lines in English and Spanish
+  that explain the idea of the skill before its worked example (`skills: { id: { en: [...], es: [...] } }`, the
+  writers' rules in its `about`: at most 12 words a line, a piece of math counting as one, one sentence, grade 6, no
+  "wrong" / "incorrect" / "failed" / "test" / "score", math between backticks written so the engine reads it, line n in
+  Spanish with the same math as line n in English, never an answer of a bank or pool problem of the skill, a rational /
+  irrational line naming both words or neither). Shown ONLY in the Learn step of "Today's session", above the worked
+  example: `scripts/page-data.js` packs the `skills` part as `window.StepCheckLearn`; `src/session.js`
+  `learnLines(data, skill, lang)` cuts a skill's lines into pieces `{ text, math }` ([] for a language with none, never
+  the other language's), and `plan()` takes `learnLines` (how many; `gather()` passes it on): the Learn step happens with
+  lines or an example (`{ id: 'learn', skill, example, lines }`; `kind: 'full'` still needs the example). `src/app.js`:
+  `ssIdeaFor(skill, keys)` (the lines in the page's language, none at all when one of them, or all of them together,
+  fails `StepCheck.leakCheck` against a problem of the session), `ssDrawLearn` (`ul.ss-idea#ss-idea`, one
+  `li.ss-idea__line` a line holding one `p.ss-idea__text`, so a word's card opens inside the item and the list holds
+  list items only; each piece of math in `span.ss-idea__math` through `mathNodes`, in the math face, an inline block
+  that stays whole when it fits and wraps only when it is longer than the line (the quadratic formula at 320 px with the
+  largest text); the lines at the body's size; `glMark(p, data, seen)` on each line with one `seen` for the list, so
+  each math word is dotted once; above the example card; the Read aloud slot `session` says `speak-learn`, `speak-idea`
+  with no example or `speak-example` with no lines, and `RA_TEXT.session` reads `.ss-idea` then the example), the
+  heading `ss-learn-title` "Learn the idea" (it can come after Review). While a session runs, `glProblems()` holds every
+  problem of the session (`ssPlanKeys`), so a word's card in the Learn step (or on problem 1) holds back an example that
+  gives away a problem coming later. `test/learn.js` (in `npm test`, about a second): every skill covered in both
+  languages (the coverage failures come last, one per skill), each rule above, `StepCheck.leakCheck` of each line and
+  of a skill's lines together against every bank and pool problem of that skill (`D.base`, `D.pool`) in both languages
+  (and the guard itself noticing a line that tells), no line saying such a problem's one-number answer (0 to 12, or 100)
+  as a word after "is" / "es" / "=" / "equals" / "vale" (the leak guard reads digits only), the reading level
+  (`scripts/readability.js`), `learnLines()`, the packed data piece, and `docs/learn-review.md` up to date:
+  `node scripts/learn-review.js` writes it (every skill's lines by unit, English with its Spanish under it, then the
+  math words a student can tap in them as `src/glossary.js` marks them, for a teacher to skim and to check that each
+  word's card fits the line; a teacher reads the lines there, nowhere in the app). The lines are also read by `test/wording.js`
+  (`learn ` in `NEW_KEYS`), `test/speak.js` and `scripts/readability.js` (the kind `learn lines`; run
+  `node scripts/readability.js --md` after an edit). Browser checks: `E2E_ONLY=learn` (the lines above the example by
+  keyboard, each a paragraph in its item, each math word dotted once, a math word opened and closed with its card inside
+  the item, Read aloud reading the lines then the example, Spanish at 320 px with each piece of math whole and in the
+  math face, the lines alone with no example, the example alone with no lines, a line that names a session problem's
+  answer held back, the "x-intercept" card holding back its example next to a later session problem, the quadratic
+  formula at 320 px with the largest text and no sideways scroll, nothing stored or sent). Memory only; nothing is
+  stored or sent. `data/glossary.json` skips "zero power" (as "zero exponent"), so "zero" there is not a function's
+  zero.
+- The hand-over docs (ideas step 9; docs and one script, nothing new on the student's screen; the review's app fixes are below). `docs/tryout-guide.md`: a one-week
+  tryout of today's app for one or two teachers (before the week: the host or the Artifact link (adults only), the class
+  code, the link maker with its class code and unit, the pacing link, print sheets from the teacher view; each day what
+  to do and one board line; the end of the week: the reteach box, card codes, what to collect and never to collect; real
+  work into `test/real/` by its README's rules). Its button names are the page's; keep them so when a label changes.
+  `docs/screen-reader-checklist.md` brought up to date (flow 1's steps box, 7.2's "Like the real day" switch, 8.4's print
+  buttons and 8.5 pressing one, flow 9 above under `test/aria/`). `scripts/spanish-terms.js` (not in `npm test`): `TERMS`,
+  each English classroom term with its Spanish spellings as patterns (a `catch` pattern finds spellings not listed yet),
+  over every Spanish word a student can see (`corpus()`: `src/strings.js` `es`, the glossary (its `forms` counted apart,
+  "the glossary taps it too"), the worked examples, the Learn lines, the warm-ups, the move names, the skill names, the
+  practice pool, the check-up items, Regents practice, the formula sheet and the engine's `es ? '…'` graph words); per
+  text the longer of two overlapping matches wins; writes `docs/spanish-terms.md` (a term with two or more spellings: each
+  spelling, how often, where by id, a blank "Teacher's pick" column; then the terms checked and spelled one way). Run it
+  after a Spanish wording change. The README's "Checking the AI coach" has the owner's steps for the real run, with the
+  key kept off the screen, out of the shell's history and out of every commit.
+  The review's fixes (ideas step 9): `TERMS` read "rango intercuartil", "igual" and "similar" in the singular, the
+  "dashed line" catch finds an adjective with no word before it ("Punteada …"), an intercept's word never counts the form
+  name "forma pendiente-intersección", and a term's `notMath` page words (the counters "Tarjeta 1 de 10 como máximo",
+  the nickname "Rango seguro") are left out of its count and named under the tables; `corpus()` also reads the Spanish
+  column of the engine's `GR_PHRASES`, `GR_LABEL_TEXT` and `FN_DIR_TEXT` (each engine text once). In the app: the picker
+  fold (`pfSync`) stays open once the student pressed a pill or another way to practice (`PF.userTopic`), and never
+  closes on a way to practice, when the session's card comes back (it hid "My own problem", "Find the mistake" or a
+  topic opened on a teacher link: `E2E_ONLY=links-plus` 1c); "To finish …, explain one step below." (`tree-fb-explain`)
+  shows only when explaining is the last thing left (`TE.leftToDo(v)` is `['explain']`); "Practice this skill"
+  (`practiceSkill`) skips a problem finished this visit (`state.session.finished`), whose repeat would not count; a save
+  code with no done skill says `save-loaded-none` ("Welcome back. Your XP and streak are loaded."); the teacher
+  dashboard names a generated problem "A practice problem: <skill name>" (`problemName` in `src/teacher.js`, from
+  `pool-<skill>-<n>` and `window.StepCheckSkills`); the teacher view's key button is "New problems, with the answer key"
+  (each press draws new problems). `test/aria/` runs with the fold on, and its flow 9 checks step 9.0 (the pacing line
+  read with "Start today’s session") and the steps that open a fold first (1.2, 1.9, 5.1, 6.4, 6.6).
 - `src/regents.js`, `data/regents-items.json`, `data/regents-reference.json` – "Regents practice" (six improvements,
   Part 3, item 6): a short mixed set in the format of the Regents Examination in Algebra I, original questions only.
   The rules, as a pure module: `offered(doneCount)` (from `regents.minDone`, 8, done skills), `set({ items, seed,
@@ -1222,17 +1306,22 @@ this one describes the layout at more length, file by file. If they disagree, th
   tree's world map and one region, 4 a quick check-up card and its question, 5 "Find the mistake", 6 "Today's
   session", 7 a Regents-format question, 8 the teacher's card). Each is `locator.ariaSnapshot()` of the smallest region
   that holds the flow (plain Playwright; no `@playwright/test`), on a page with a fixed run of random numbers and a
-  fixed date (`ARIA_FIX`, an init script), fixed problems, English, 1280 px, the built-in hints, and a mocked device
+  fixed date (`ARIA_FIX`, an init script), fixed problems, English, 1280 px, the picker folded as it ships (`fold: true`,
+  since ideas step 9; no snapshot changed), the built-in hints, and a mocked device
   voice (`speakMock('mixed')`: a screen-reader user's device has voices, so the "Read … aloud" buttons are in the
   snapshots; the page with no voice is section 4x's). A snapshot that
   differs prints the first lines that differ, expected and got. A commit that changes what a screen reader hears ON
   PURPOSE re-records them with `ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js`, reads the changed files, and says so in
   its message; never re-record to make a failure go away. The section also fails when a YAML file is used by no flow,
-  when the page's headings skip a level at any snapshot, and when `docs/screen-reader-checklist.md` (the 30-minute
-  script a person runs with NVDA and VoiceOver; nobody has run it yet) names a snapshot that is not there, quotes
+  when the page's headings skip a level at any snapshot, and when `docs/screen-reader-checklist.md` (the script of
+  about 35 minutes a person runs with NVDA and VoiceOver; nobody has run it yet) names a snapshot that is not there, quotes
   words in bold that are in no snapshot and in no string of `src/strings.js`, or holds a save code that no longer
   loads, or when a step the review found unfollowable no longer says what the page does (4.5 and R.6 are driven on the
-  page as written; 2.6 and the two key tables are read). What the first reading fixed in `src/app.js` (each with its own check there): a line's text box is described
+  page as written; 2.6 and the two key tables are read). Flow 9 (ideas step 9: a `?p=` link from a teacher, five easy
+  problems and an explanation that finish "Add and subtract integers", so the tester hears "That was the last problem
+  from your teacher." and the save code under "You finished …!") has no snapshot: the section drives it on a fresh page
+  from the sheet's own code spans (the address, the lines, the explanation) and checks the page says the sheet's bold
+  words in the sheet's order. A change that moves those words, the done rule or the problems' skills updates flow 9. What the first reading fixed in `src/app.js` (each with its own check there): a line's text box is described
   by its status (`aria-describedby`: the mark, then a note of its own, the copy note, the badge; once the work is
   edited after a check, `state.stale`, every mark's words are `sr-unchecked`, "Not checked yet", because the old verdict
   is withdrawn on screen too), "look again" is not
@@ -1253,7 +1342,7 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
   "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`, `speak-`, `gl-`, `how-speak`,
-  `rv-`, `ss-`, and the meanings and examples in `data/glossary.json`) never say "test"
+  `rv-`, `ss-`, `save-line` (ideas step 7), the Learn lines of `data/learn.json` (ideas step 8), and the meanings and examples in `data/glossary.json`) never say "test"
   or "score" either. Part 2: no session or quest button or title carries minutes, and the closing sentences about the
   last question say "today". In `npm test`.
 - `test/size.js`, `test/size-budget.json` – the size budget (in `npm test`): prints `dist/standalone.html`'s raw and
@@ -1437,7 +1526,7 @@ this one describes the layout at more length, file by file. If they disagree, th
     words without them, and a typed scene that fails the guard is drawn without them. The student's own grid and number
     line keep each square or mark gap at least `grid.minSquare` (24 px) both ways; a wider one slides in `#gd-board`
     (`#gd-wide`), a taller one lengthens the page and `gdCursorInView` keeps the cursor in sight; pictures given with a
-    problem are unchanged. `exampleModels(line, models)` (area model first for parentheses, tape first for ax + b = c)
+    problem are unchanged. `exampleModels(line, models)` (area model first for parentheses, never for a group something is divided by, as in 4x⁶/(2x⁴); tape first for ax + b = c; every whole-number power in a picture's labels raised by `pretty`)
     and `plotExample({ line, problem })` (`visuals.plotExample`, `vz-plot` keys) draw worked examples' own numbers;
     `exampleCard` checks them against `opts.against` (every session problem in the Learn step). Seven later models,
     `V.laterModels`: `twoTables`, `timesChain`, `slopeTriangle` (only (y2 − y1)/(x2 − x1) as written, always leaning the
@@ -1582,7 +1671,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, small, session, size, speak, used,
+                     # cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
@@ -1591,6 +1680,7 @@ ARIA_UPDATE=1 E2E_ONLY=aria node test/e2e.js   # re-record them after a change m
 node scripts/size-report.js                    # what dist/standalone.html is made of, raw and gzipped
 node scripts/load-time.js                      # five cold loads each way on a slow phone connection (about 2 minutes; quiet machine)
 node scripts/coach-eval.js --dry-run           # the AI coach quality check with made-up replies (no key, writes no doc)
+node scripts/spanish-terms.js                  # docs/spanish-terms.md: Spanish math terms spelled two or more ways (not in npm test)
 ```
 
 ## How to work

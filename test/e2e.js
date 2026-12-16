@@ -203,6 +203,9 @@ async function treeAllStatus(page) {
   return out;
 }
 const doneOf = (all) => Object.keys(all).filter((id) => all[id] === 'done').sort();
+// a save code as a screen reader hears it (src/app.js spellCode, ideas step 7 review): each group's letters one by one,
+// ", " between the groups (the tree box's label and the line under "You finished …!")
+const spellSave = (code) => String(code).split('-').map((g) => g.split('').join(' ')).join(', ');
 // a skill's state as the tree shows it (data-status), read on the tree tab; the tab that was open comes back after
 async function treeStatus(page, id, withText) {
   const onPractice = await page.evaluate(() => document.getElementById('view-tree').hidden);
@@ -5655,7 +5658,7 @@ async function sessionChecks(browser) {
     await page.waitForSelector('#ss-learn-go');
     v = await ss(page);
     const learn = await page.evaluate(() => { const st = document.getElementById('ss-stage'); return { cards: st.querySelectorAll('.exm-card').length, steps: st.querySelectorAll('.exm-steps li').length, moves: st.querySelectorAll('.ex-move').length, whys: st.querySelectorAll('.ex-why').length, problem: (st.querySelector('.ex-problem') || {}).textContent, pic: !!st.querySelector('.next-pic svg'), rv: !!document.getElementById('rv-box') }; });
-    ok('session, keyboard: after the review, Learn: the focus on "First, look at one example", one worked example in the page\'s example card (each step with its move and its why), "I read it. Start practicing"', v.step === 'learn' && v.title === STR.en['ss-learn-title'] && v.focus === 'ss-step-title' &&
+    ok('session, keyboard: after the review, Learn: the focus on "First, learn the idea", one worked example in the page\'s example card (each step with its move and its why), "I read it. Start practicing"', v.step === 'learn' && v.title === STR.en['ss-learn-title'] && v.focus === 'ss-step-title' &&
       lineStr(v) === 'review:done learn:now practice:todo exit:todo done:todo' && learn.cards === 1 && learn.steps >= 2 && learn.moves >= 2 && learn.whys >= 2 && !learn.rv && idOf(v.stageButtons) === 'ss-learn-go' && v.stageButtons[0].words.includes(STR.en['ss-learn-go']) && v.workHidden && tall(v.stageButtons), JSON.stringify(learn) + JSON.stringify(v.stageButtons));
     ok('session, Learn: the example is none of the bank\'s problems of the skill (so never a session problem)', !!learn.problem && !PDATA.problems.some((p) => (p.skills || []).includes(TARGET) && learn.problem.replace(/\s+/g, '') === String(p.text || '').replace(/\s+/g, '')), learn.problem);
     await page.screenshot({ path: path.join(SHOTS, 'session-learn.png'), fullPage: true });
@@ -10205,6 +10208,12 @@ async function fixes2026Teachers(browser) {
     ok('12-12: at 320 px the dashboard draws a short equation on one line', short.length > 0 && short.every((r) => r.lines === 1), JSON.stringify(m.rows));
     ok('12-12: at 320 px no equation takes more than two lines', m.rows.every((r) => r.lines <= 2), JSON.stringify(m.rows));
     ok('12-12: at 320 px the page itself does not scroll sideways', m.docW <= m.win, JSON.stringify({ docW: m.docW, win: m.win }));
+    // ideas step 9 review: a generated practice problem is named by its skill, never by its raw id
+    await fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code, problem: 'pool-found-integer-add-sub-1', outcome: 'finished' }) });
+    await T.page.reload();   // (the private link differs only by its hash: goto would not load it again)
+    await T.page.waitForFunction(() => document.querySelectorAll('#t-problems tbody tr').length === 4, null, { timeout: 10000 }).catch(() => {});
+    const names = await T.page.$$eval('#t-problems tbody th .t-problem', (els) => els.map((e) => e.textContent.trim()));
+    ok('ideas 9: the dashboard names a generated practice problem by its skill ("A practice problem: Add and subtract integers"), never "pool-…"', names.indexOf('A practice problem: Add and subtract integers') >= 0 && !names.some((n) => /^pool-/.test(n)), names.join(' | '));
     ok('12-12: no page errors', T.errors.length === 0, T.errors.join(' | '));
     await T.ctx.close();
     await new Promise((r) => server.close(r));
@@ -10783,7 +10792,7 @@ async function fixes2026Students(browser) {
       label: document.getElementById('ss-code-text') ? document.getElementById('ss-code-text').getAttribute('aria-label') : null, copy: (document.getElementById('ss-code-copy') || {}).textContent || null,
       copyH: document.getElementById('ss-code-copy') ? document.getElementById('ss-code-copy').getBoundingClientRect().height : 0 }));
     ok('fix 2-11: after "Save my progress" the session\'s closing screen shows the save code with what to do with it next time, and a Copy button', c.line === STR.en['ss-close-code'] && /^[0-9A-Z]{4}(-[0-9A-Z]{2,4})+$/.test(c.code || '') &&
-      c.label === 'Save code: ' + c.code.split('').join(' ') && c.copy === 'Copy code' && c.copyH >= 44, JSON.stringify(c));
+      c.label === 'Save code: ' + spellSave(c.code) && c.copy === 'Copy code' && c.copyH >= 44, JSON.stringify(c));
     // review S-4: the Quick review covers done skills only, so the line never promises a review of today's skill
     ok('fix S-4: the save code line says why to bring it back without promising a review (English and Spanish)',
       !/review/i.test(STR.en['ss-close-code']) && !/repaso/i.test(STR.es['ss-close-code']) && /next time/i.test(STR.en['ss-close-code']), STR.en['ss-close-code'] + ' | ' + STR.es['ss-close-code']);
@@ -11660,7 +11669,7 @@ async function ariaChecks(browser) {
   };
   // a device voice (mocked, the one 4x uses): every real screen-reader user has voices, so the "Read … aloud" buttons are
   // part of what she is given, and the snapshots hold them (the page with no voice at all is 4x's)
-  const fresh = (opts) => newPage(browser, Object.assign({ init: speakMock('mixed') + '\n' + ARIA_FIX, speech: true, mode: 'quick' }, opts || {}));
+  const fresh = (opts) => newPage(browser, Object.assign({ init: speakMock('mixed') + '\n' + ARIA_FIX, speech: true, mode: 'quick', fold: true }, opts || {}));
   const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
   const codeFor = (day, done) => SCODE.encode({ day: day, done: done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
   const loadCode = async (page, code) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
@@ -11929,6 +11938,69 @@ async function ariaChecks(browser) {
         at1.indexOf('Read hint 1 aloud') >= 0 && at2.indexOf('Read hint 2 aloud') >= 0 && at2.indexOf('Read hint 1 aloud') < 0 && errors.length === 0, JSON.stringify([at1, at2, errors]));
       await ctx.close();
     }
+    // flow 9 (ideas step 9): a link from a teacher and a finished skill, with its save code under "You finished …!". It has
+    // no snapshot, so it is driven on the page as written: the address, the five lines and the explanation are the sheet's
+    // own (its code spans), and the page says the sheet's words in the sheet's order
+    {
+      const E = STR.en, ENG = require('../src/engine.js');
+      const spans = (n) => (rowOf(n).split('|')[2] || '').match(/`[^`]+`/g) || [], code = (n) => spans(n).map((x) => x.slice(1, -1));
+      const query = code('9.1').filter((x) => /^\?p=/.test(x))[0] || '', answers = code('9.2').concat(code('9.3'), code('9.4')), why = code('9.5')[0] || '';
+      const skill = MAPN.find((s) => s.id === 'found-integer-add-sub').name, five = ENG.fillMessage(E['link-intro'], { n: 5 });
+      const doneW = ENG.fillMessage(E['tree-fb-done'], { skill: skill }), toFinish = ENG.fillMessage(E['tree-fb-explain'], { skill: skill });
+      ok('aria, the checklist, flow 9: it gives the address, five lines to type and an explanation, and the page\'s words in the page\'s order',
+        !!query && answers.length === 5 && why.length > 10 && inOrder(rowOf('9.1'), [E['tab-link'], five]) && inOrder(rowOf('9.2'), [E['done-t'], E['cele-alone'], E['next-win']]) &&
+        inOrder(rowOf('9.4'), [E['done-t'], E['link-done'], E['next-win'], toFinish]) && inOrder(rowOf('9.5'), [E['explain-label'], E['explain-done'], E['explain-check'], E['explain-saved']]) &&
+        inOrder(rowOf('9.6'), [E['done-t'], E['link-done'], doneW, E['save-title'], E['save-line']]), JSON.stringify({ query, answers, why }));
+      const { page, ctx, errors } = await fresh({ query: query });
+      const start = { intro: (await text(page, '#link-intro')).trim(), tab: await page.getAttribute('#tab-link', 'aria-selected') };
+      const seen = [];
+      for (let i = 0; i < answers.length; i++) {
+        const before = (await text(page, '#problem-line')).trim();
+        await page.fill('#line-0', answers[i]);
+        await page.click('#btn-check');
+        await page.waitForSelector('#feedback-body .verdict');
+        seen.push({ problem: before, fb: (await text(page, '#feedback-body')).replace(/\s+/g, ' '), focus: await page.evaluate(() => document.activeElement ? document.activeElement.id : '') });
+        if (i < answers.length - 1) {
+          await page.click('#next-win');
+          await page.waitForFunction((b) => document.getElementById('problem-line').textContent.trim() !== b, before);
+        }
+      }
+      const last = seen[seen.length - 1] || { fb: '' };
+      ok('aria, the checklist, flow 9: followed as written the link opens "' + E['tab-link'] + '" with "' + five + '", each line checks out alone, and the focus lands on "' + E['next-win'] + '" (' + seen.map((x) => x.focus || '-').join(', ') + ')',
+        start.intro === five && start.tab === 'true' && seen.length === 5 && seen.every((x) => x.fb.includes(E['done-t']) && x.fb.includes(E['cele-alone'])) && seen.slice(0, 4).every((x) => x.focus === 'next-win'),
+        JSON.stringify({ start, seen: seen.map((x) => [x.problem, x.focus, x.fb.slice(0, 90)]) }));
+      ok('aria, the checklist, step 9.4: the last problem says "' + E['link-done'] + '" in place of "' + E['next-win'] + '", and "' + toFinish + '"',
+        last.fb.includes(E['link-done']) && last.fb.includes(toFinish) && !(await page.$('#next-win')), last.fb.slice(0, 300));
+      await page.fill('#explain-text', why);
+      await page.click('[data-fk="explain-done"]');
+      await page.waitForSelector('#save-line');
+      const fin = await page.evaluate(() => {
+        const el = document.getElementById('save-line'), sr = el.querySelector('.sr-only'), code = document.getElementById('save-line-code');
+        return { fb: document.getElementById('feedback-body').innerText.replace(/\s+/g, ' '), sr: sr ? sr.textContent : '', code: code ? code.textContent : '', hidden: code ? !!code.closest('[aria-hidden="true"]') : false,
+          controls: el.querySelectorAll('a, button, input, select, textarea, [tabindex]').length };
+      });
+      const order = [E['done-t'], E['link-done'], doneW, E['save-title'], E['save-line']].map((w) => fin.fb.indexOf(w));
+      ok('aria, the checklist, steps 9.5 and 9.6: "' + E['explain-done'] + '" says "' + E['explain-saved'] + '", and the feedback reads "' + doneW + '", the save code spelled once, then "' + E['save-line'] + '"',
+        fin.fb.includes(E['explain-saved']) && order.every((at, k) => at >= 0 && (!k || at > order[k - 1])) && fin.hidden && fin.sr === E['save-title'] + ': ' + spellSave(fin.code) + '.' && fin.controls === 0 && errors.length === 0,
+        JSON.stringify({ order, sr: fin.sr, code: fin.code, hidden: fin.hidden, controls: fin.controls, errors }));
+      await ctx.close();
+    }
+    // step 9.0 (ideas step 9 review): the pacing line is read with "Start today's session"; driven from the sheet's address
+    {
+      const E = STR.en, q0 = ((rowOf('9.0').split('|')[2] || '').match(/`(\?unit=[^`]+)`/) || [])[1] || '';
+      const { page, ctx, errors } = await fresh({ query: q0 });
+      await page.waitForSelector('#ss-start');
+      const said = await described(page, '#ss-start'), line = (await text(page, '#ss-unit')).trim();
+      ok('aria, the checklist, step 9.0: with "' + q0 + '" the button "' + E['ss-start'] + '" is described by the session\'s sentence and "' + line + '", the words the sheet gives',
+        !!q0 && !!line && said.split(' | ')[1] === line && inOrder(rowOf('9.0'), [E['ss-start'], line]) && errors.length === 0, JSON.stringify({ q0, said, line, errors }));
+      await ctx.close();
+    }
+    // the steps a tester could not follow on the page as it ships (the picker folded, the math keys put away on a
+    // computer, "Skip this one" in the sheet's "More"): the sheet says what to open first (ideas step 9 review)
+    ok('aria, the checklist, steps 1.2, 1.9, 5.1, 6.4 and 6.6: they say to open "' + STR.en['pk-first'] + '", "' + STR.en['pk-modes'] + '", "' + STR.en['keys-show'] + '" and "' + STR.en['sheet-more'] + '" first',
+      inOrder(rowOf('1.2'), [STR.en['pk-first'], STR.en['pk-modes'], STR.en['tab-custom']]) && inOrder(rowOf('1.9'), [STR.en['keys-show'], STR.en['aria-keys']]) &&
+      inOrder(rowOf('5.1'), [STR.en['pk-first'], STR.en['pk-again'], STR.en['pk-modes'], STR.en['find-title']]) && inOrder(rowOf('6.4'), [STR.en['ss-leave'], STR.en['sheet-more']]) &&
+      inOrder(rowOf('6.6'), [STR.en['sheet-more'], STR.en['ss-leave']]), [rowOf('1.2'), rowOf('6.6')].join(' / ').slice(0, 400));
     // the key tables: NVDA types only after it switches to typing, and Safari on a Mac can skip buttons with Tab
     {
       const nvda = doc.split('\n').filter((l) => /^\| Type in a text box \|/.test(l))[0] || '', mac = (doc.split('### VoiceOver on a Mac')[1] || '').split('\n').filter((l) => /^\| Go to the next button, box or link \|/.test(l))[0] || '';
@@ -14667,6 +14739,26 @@ async function linksPlusChecks(browser) {
     ok('links-plus fold (' + c.lang + '): no page scroll sideways, no page errors', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) && errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 1c. the tryout's Day 4 (ideas step 9 review): on a teacher link, "My own problem", "Find the mistake" or a topic the
+  // student opens from the picker stays in sight when the session's card comes back (it closed the picker around them)
+  for (const c of [{ q: Q, w: 390, how: 'mouse', what: 'worksheet link' }, { q: '?skill=lin-two-step', w: 1366, how: 'keyboard', what: 'one-skill link' }]) {
+    for (const first of ['custom', 'find', 'number']) {
+      const { page, ctx, errors } = await newPage(browser, { query: c.q, fold: true, viewport: { width: c.w, height: 800 } });
+      const press = async (sel) => { if (c.how === 'mouse') await page.click(sel); else { await page.focus(sel); await page.keyboard.press('Enter'); } };
+      const seen = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!(e && e.getClientRects().length && e.checkVisibility()); }, sel);
+      await page.waitForSelector('#tab-link');
+      if (first !== 'number') await press('#mode-fold-sum');
+      if (!(await page.$('#tab-' + first))) { ok('links-plus 1c (' + c.what + '): the tab "' + first + '" is offered', false); await ctx.close(); continue; }
+      await press('#tab-' + first);
+      await page.waitForFunction(() => { const b = document.getElementById('ss-box'); return b && !b.hidden; });
+      await page.waitForTimeout(400);
+      const sel = first === 'custom' ? '#custom-problem' : first === 'find' ? '#find' : '#topic-body .problem-btn';
+      const v = { fold: await page.$eval('#pick-fold', (f) => f.open), shown: await seen(sel) };
+      ok('links-plus 1c (' + c.what + ', ' + c.w + ' px, ' + c.how + '): "' + first + '" opened from the picker stays in sight when the session\'s card comes back', v.fold && v.shown, JSON.stringify(v));
+      ok('links-plus 1c (' + c.what + ', ' + first + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
   // 2. a link whose typed problems the engine can't read: the page as usual, with link-none
   {
     const { page, ctx, errors } = await newPage(browser, { query: '?p=' + enc(BAD) + '&p=' + enc('hello there') });
@@ -16271,6 +16363,7 @@ async function feel11Checks(browser) {
       await solveOnPage(page, p, L.lang);
       await page.waitForSelector('#tree-strip');
     }
+    const fb3 = await text(page, '#feedback-body');   // the third solve's feedback (ideas step 9 review: no explain promise yet)
     await page.click('#view-tab-tree');
     await treeShow(page, SKILL);
     const card = await page.$eval('#tree-explorer .tree-node[data-id="' + SKILL + '"]', (b) => {
@@ -16282,6 +16375,8 @@ async function feel11Checks(browser) {
       card.status === 'open' && card.text.includes(W['tx-own'].replace('{n}', '3').replace('{need}', '3')) && keys[0] === 'explain' &&
       card.left === words.map((w) => '+ ' + w).join(' · ') && card.w > 0 && card.fits, JSON.stringify(card));
     ok(L.tag + ': the card\'s label says the same in words', card.label.includes(W['tx-left-aria'].replace('{list}', words.join(', '))), card.label);
+    ok(L.tag + ': with more than explaining one step left, the third solve\'s feedback does not say "To finish …, explain one step" (explaining would not finish it yet)',
+      keys.length > 1 && !fb3.includes(W['tree-fb-explain'].split('{skill}')[0]), JSON.stringify({ keys, fb: fb3.slice(0, 300) }));
     // the drawer still has its own notes (unchanged), and naming what is left on the card leaks no answer: words only
     await treeOpen(page, SKILL);
     ok(L.tag + ': the drawer keeps its "explain one step" note and its button', (await text(page, '#tree-details')).includes(W['tree-explained-no']) && !!(await page.$('#tree-details .tree-practice')));
@@ -18295,7 +18390,7 @@ async function dec6Checks(browser) {
     await page.waitForSelector('#ss-code-text');
     f = await facts(page);
     ok('dec-6: Enter on "Save my progress" shows the code in its place: one line on what to do with it (write it down or copy it; type it on the Skill tree tab next time), the code with its letters spoken one by one, and "Copy code"; the focus on the line, which the code describes', f.save === null && f.line === STR.en['ss-close-code'] &&
-      /write this code down or copy it/i.test(f.line) && /next time/i.test(f.line) && /Skill tree/.test(f.line) && CODE_RE.test(f.code || '') && f.label === 'Save code: ' + f.code.split('').join(' ') && !!f.copy && f.copy.words === STR.en['save-copy'] && f.copy.h >= 44 &&
+      /write this code down or copy it/i.test(f.line) && /next time/i.test(f.line) && /Skill tree/.test(f.line) && CODE_RE.test(f.code || '') && f.label === 'Save code: ' + spellSave(f.code) && !!f.copy && f.copy.words === STR.en['save-copy'] && f.copy.h >= 44 &&
       f.focus === 'ss-code-line' && f.lineDesc === 'ss-code-text' && f.note === '', JSON.stringify(f));
     ok('dec-6: pressing "Save my progress" copies nothing (only "Copy code" does)', (await clip(page)) === clip0 && clip0 !== f.code, String(clip0));
     await page.screenshot({ path: path.join(SHOTS, 'dec-6-save-code-en.png'), fullPage: true });
@@ -18345,6 +18440,17 @@ async function dec6Checks(browser) {
     ok('dec-6 (load): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // ---- B2. ideas step 9 review: a code with no done skill (a Day-1 session that finished none) says what it did load,
+  // never "loaded with 0 done skills"
+  for (const lg of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lg === 'es' ? '?lang=es' : '' });
+    const d0 = new Date(), dayStr0 = d0.getFullYear() + '-' + ('0' + (d0.getMonth() + 1)).slice(-2) + '-' + ('0' + d0.getDate()).slice(-2);
+    await loadCode(page, require('../src/savecode.js').encode({ day: dayStr0, done: [], fresh: {}, xp: 30, streak: 1, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+    const note = await text(page, '#save-note');
+    ok('ideas 9 (' + lg + '): a code with no done skill loads with "' + STR[lg]['save-loaded-none'] + '"', note === STR[lg]['save-loaded-none'] && !/\b0\b/.test(note), note);
+    ok('ideas 9 (' + lg + ', load with none done): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 
   // ---- C. Spanish at 320 px, dark, by tap
   {
@@ -18358,7 +18464,7 @@ async function dec6Checks(browser) {
     await page.click('#ss-save');
     await page.waitForSelector('#ss-code-text');
     f = await facts(page);
-    ok('dec-6, Spanish 320 px: the line, the code ("Código: …") and "Copiar código" in Spanish, all inside the width, no page scroll sideways', f.line === STR.es['ss-close-code'] && /Árbol de habilidades/.test(f.line) && CODE_RE.test(f.code || '') && f.label === 'Código: ' + f.code.split('').join(' ') &&
+    ok('dec-6, Spanish 320 px: the line, the code ("Código: …") and "Copiar código" in Spanish, all inside the width, no page scroll sideways', f.line === STR.es['ss-close-code'] && /Árbol de habilidades/.test(f.line) && CODE_RE.test(f.code || '') && f.label === 'Código: ' + spellSave(f.code) &&
       f.copy.words === STR.es['save-copy'] && f.copy.right <= 320 && f.codeRight <= 320 && f.pageW <= f.winW && f.focus === 'ss-code-line', JSON.stringify(f));
     await page.screenshot({ path: path.join(SHOTS, 'dec-6-save-code-es-320-dark.png'), fullPage: true });
     const tc = await treeCode(page);
@@ -18382,6 +18488,451 @@ async function dec6Checks(browser) {
     await ctx.close();
   }
   ok('dec-6: nothing sent anywhere', sent.length === 0, sent.join(' | '));
+}
+
+// ------------------------------------------------ ideas step 8: the Learn lines of "Today's session" (data/learn.json)
+// The Learn step shows the skill's 2 or 3 lines on its idea above its worked example, and nowhere else: by keyboard, the
+// lines in order with their math in one piece each, the math words you can tap (opened and closed by keyboard), "Read
+// aloud" reading the lines and then the example (a mocked device voice), Spanish at 320 px with no sideways scroll, the
+// lines alone when the skill has no worked example, the example alone when it has no lines, no lines when one of them
+// could give away a problem of the session, nothing stored or sent. The review's fixes: each line is a paragraph in its
+// list item, so a word's card opens inside the item (never a child of the list); each math word is dotted once in the
+// list; the math is in the math face; at 320 px with the largest text a long formula wraps and the page never scrolls
+// sideways; a word's card in the Learn step holds back an example that gives away a problem coming later in the session
+// (func-intercepts-sign: "x-intercept" next to "y = 2x − 4"). E2E_ONLY=learn runs these alone.
+async function learnChecks(browser) {
+  const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json'), PDATA = require('../src/problems.js'), ENG = require('../src/engine.js');
+  const SP = require('../src/speak.js'), LEARN = require('../data/learn.json').skills, GLS = require('../src/glossary.js');
+  const d = new Date(), TODAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), ALL = MAPN.map((x) => x.id);
+  const codeFor = (done) => SCODE.encode({ day: TODAY, done: done, fresh: Object.fromEntries(done.map((id) => [id, TODAY])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  const plainOf = (line) => line.replace(/`/g, '');
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(async () => {
+    const dbs = window.indexedDB && indexedDB.databases ? await indexedDB.databases() : [];
+    return Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '' && dbs.length === 0;
+  });
+  // a session on `target`: every other skill done today (so nothing is due for review), started from the world map
+  const start = async (page, target) => {
+    if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree');
+    await page.fill('#save-input', codeFor(ALL.filter((id) => id !== target))); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+    await page.click('#ss-start-tree');
+    await page.waitForSelector('#ss-learn-go');
+  };
+  // the Learn step as a person sees it
+  const view = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), st = $('ss-stage'), ul = $('ss-idea'), card = st.querySelector('.exm-card'), tt = $('ss-step-title'), a = document.activeElement;
+    const all = Array.from(st.querySelectorAll('*'));
+    return { title: tt ? tt.textContent : null, step: tt ? tt.dataset.step : null, skill: tt ? tt.dataset.skill : null, focus: a ? a.id || a.className : null,
+      lines: ul ? Array.from(ul.children).map((li) => li.textContent) : null, tags: ul ? Array.from(ul.children).map((li) => li.tagName) : [], list: ul ? ul.tagName : null,
+      paras: !!ul && Array.from(ul.children).every((li) => li.children.length === 1 && li.firstElementChild.tagName === 'P' && li.firstElementChild.classList.contains('ss-idea__text')),
+      terms: ul ? Array.from(ul.querySelectorAll('.gl-term')).map((b) => b.dataset.term) : [],
+      mathFont: ul && ul.querySelector('.ss-idea__math') ? getComputedStyle(ul.querySelector('.ss-idea__math')).fontFamily : null, lineFont: ul ? getComputedStyle(ul.querySelector('.ss-idea__text')).fontFamily : null,
+      exFont: st.querySelector('.exm-line') ? getComputedStyle(st.querySelector('.exm-line')).fontFamily : null,
+      math: ul ? Array.from(ul.querySelectorAll('.ss-idea__math')).map((x) => x.textContent) : [], mathRows: ul ? Array.from(ul.querySelectorAll('.ss-idea__math')).map((x) => new Set(Array.from(x.getClientRects()).map((q) => Math.round(q.top))).size) : [],
+      before: !!(ul && card) && all.indexOf(ul) < all.indexOf(card) && ul.getBoundingClientRect().bottom <= card.getBoundingClientRect().top + 1, cards: st.querySelectorAll('.exm-card').length,
+      gl: ul ? Array.from(ul.querySelectorAll('.gl-term')).map((b) => b.textContent) : [], speak: Array.from(st.querySelectorAll('.speak-btn')).filter((b) => b.checkVisibility()).map((b) => b.textContent),
+      speakFirst: !!st.querySelector('.speak') && (!ul || all.indexOf(st.querySelector('.speak')) < all.indexOf(ul)),
+      go: $('ss-learn-go') ? $('ss-learn-go').textContent : null, ideas: document.querySelectorAll('.ss-idea').length, workHidden: $('work').hidden,
+      right: ul ? Math.round(ul.getBoundingClientRect().right) : 0, pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+  });
+  const press = async (page, sel) => { await page.focus(sel); await page.keyboard.press('Enter'); };
+  // a config hook: a data piece replaced as the page puts it on its global
+  const swap = (name, js) => '(() => { let c; Object.defineProperty(window, ' + JSON.stringify(name) + ', { configurable: true, get() { return c; }, set(v) { c = (' + js + ')(v); } }); })();';
+
+  // ---- A. English, 1280 px, by keyboard, a device voice: the lines above the example, the math words, Read aloud
+  {
+    const T = 'found-combine-like-terms', want = LEARN[T].en.map(plainOf);
+    const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('mixed') });
+    outside(page);
+    await start(page, T);
+    let v = await view(page);
+    ok('learn: the Learn step of a session on "' + SKILL_NAME[T] + '" has the heading "' + STR.en['ss-learn-title'] + '" (the focus on it)', v.step === 'learn' && v.skill === T && v.title === STR.en['ss-learn-title'] && v.focus === 'ss-step-title' && v.workHidden, JSON.stringify(v));
+    ok('learn: the skill\'s ' + want.length + ' lines from data/learn.json, in order, as a list, above the worked example', v.list === 'UL' && JSON.stringify(v.lines) === JSON.stringify(want) && v.tags.every((x) => x === 'LI') && v.before && v.cards === 1 && v.ideas === 1, JSON.stringify(v.lines) + ' ' + v.before);
+    ok('learn: each line is a paragraph inside its list item (li > p.ss-idea__text)', v.paras, JSON.stringify(v.tags));
+    ok('learn: each math word is dotted once in the list (' + v.terms.join(', ') + ')', v.terms.length > 0 && new Set(v.terms).size === v.terms.length, JSON.stringify(v.terms));
+    ok('learn: one "Read aloud" button for the lines and the example: "' + STR.en['speak-learn'] + '", over them', JSON.stringify(v.speak) === JSON.stringify([STR.en['speak-learn']]) && v.speakFirst, JSON.stringify(v.speak));
+    ok('learn: the math words in the lines can be tapped (' + v.gl.join(', ') + ')', v.gl.length >= 2 && v.gl.some((w) => /like terms/i.test(w)), JSON.stringify(v.gl));
+    // a math word by keyboard: Enter opens its card under the line, Escape closes it and the focus is back on the word
+    await press(page, '#ss-idea .gl-term');
+    await page.waitForSelector('#gl-pop');
+    const pop = await page.evaluate(() => ({ title: document.getElementById('gl-pop-title').textContent, inStage: document.getElementById('ss-stage').contains(document.getElementById('gl-pop')), focus: document.activeElement.id, expanded: document.querySelector('#ss-idea .gl-term').getAttribute('aria-expanded'),
+      parent: document.getElementById('gl-pop').parentElement.tagName, listKids: Array.from(document.getElementById('ss-idea').children).map((c) => c.tagName).join(',') }));
+    ok('learn: the word\'s card opens inside the line\'s list item, after its paragraph: the list holds list items only', pop.parent === 'LI' && /^(LI,)*LI$/.test(pop.listKids), JSON.stringify(pop));
+    await page.keyboard.press('Escape');
+    const back = await page.evaluate(() => ({ pop: !!document.getElementById('gl-pop'), focus: document.activeElement.classList.contains('gl-term') && !!document.activeElement.closest('#ss-idea') }));
+    ok('learn: a math word in a line opens its card by keyboard (in the Learn step, the focus in the card); Escape closes it, the focus back on the word', pop.inStage && pop.focus === 'gl-pop' && pop.expanded === 'true' && /like terms/i.test(pop.title) && !back.pop && back.focus, JSON.stringify(pop) + JSON.stringify(back));
+    // Read aloud: the lines first, then the example, with the device voice
+    await press(page, '[data-speak="session"] .speak-btn');
+    const sp = await page.evaluate(() => JSON.parse(JSON.stringify(window.__speech)));
+    const heard = sp.spoken.map((u) => u.text).join(' '), exProblem = await page.$eval('#ss-stage .exm-card .ex-problem', (e) => e.textContent);
+    const at = want.map((l) => heard.indexOf(SP.say(l, 'en'))), exAt = heard.indexOf(SP.say(exProblem, 'en'));
+    ok('learn: "Read aloud" reads each line in order, then the worked example, with the device voice', sp.spoken.length > 0 && sp.spoken.every((u) => u.voice === 'Device English' && u.local === true) && at.every((x, i) => x >= 0 && (!i || x > at[i - 1])) && exAt > at[at.length - 1],
+      JSON.stringify(at) + ' ' + exAt + ' ' + heard.slice(0, 300));
+    // on to practice: the lines are gone with the step, and nowhere else on the page
+    await press(page, '#ss-learn-go');
+    await page.waitForFunction(() => { const t = document.getElementById('ss-step-title'); return !t || t.dataset.step !== 'learn'; });
+    ok('learn: "' + STR.en['ss-learn-go'] + '" goes on to practice; the lines are on the page only in the Learn step', (await page.$$('.ss-idea')).length === 0 && !(await text(page, '#feedback-body')).includes(want[0]) && !(await text(page, 'body')).includes(want[0]), '');
+    ok('learn (A): no page errors', errors.length === 0, errors.join(' | '));
+    ok('learn (A): nothing stored', await stored(page));
+    await ctx.close();
+  }
+
+  // ---- B. Spanish, 320 px, dark: the lines in Spanish with their math kept whole, nothing wider than the screen
+  {
+    const T = 'found-term-meaning', want = LEARN[T].es.map(plainOf);
+    const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 320, height: 760 }, dark: true });
+    outside(page);
+    await start(page, T);
+    const v = await view(page);
+    const mathWant = [].concat(...LEARN[T].es.map((l) => l.split('`').filter((x, i) => i % 2 === 1)));
+    ok('learn (es, 320 px): "' + STR.es['ss-learn-title'] + '", the Spanish lines in order above the example, "' + STR.es['ss-learn-go'] + '"', v.title === STR.es['ss-learn-title'] && JSON.stringify(v.lines) === JSON.stringify(want) && v.before && v.go === STR.es['ss-learn-go'], JSON.stringify(v));
+    ok('learn (es, 320 px): each piece of math in one piece (' + mathWant.join(' | ') + '), never broken across lines', JSON.stringify(v.math) === JSON.stringify(mathWant) && v.mathRows.every((n) => n === 1), JSON.stringify(v.math) + JSON.stringify(v.mathRows));
+    ok('learn (es, 320 px): the math words in Spanish can be tapped (' + v.gl.join(', ') + ')', v.gl.some((w) => /término|coeficiente/i.test(w)), JSON.stringify(v.gl));
+    ok('learn (es, 320 px): nothing wider than the screen', v.pageW <= v.winW && v.right <= v.winW, JSON.stringify({ w: v.pageW, win: v.winW, r: v.right }));
+    ok('learn (es): the math in the lines is in the math face (the worked example\'s), the words around it in the body face', !!v.mathFont && v.mathFont === v.exFont && v.mathFont !== v.lineFont, JSON.stringify({ math: v.mathFont, ex: v.exFont, line: v.lineFont }));
+    await page.screenshot({ path: path.join(SHOTS, 'learn-es-320.png'), fullPage: true });
+    ok('learn (B): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. a skill with lines and no worked example: the lines alone; a skill with no lines: the example alone, as before
+  {
+    const T = 'found-gcf';
+    const NO_EX = swap('StepCheckExamplesData', '() => ({ skills: {}, dropped: [] })') + swap('StepCheckExamplesPool', '() => ({ skills: {} })');
+    const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('mixed') + NO_EX });
+    outside(page);
+    await start(page, T);
+    const v = await view(page);
+    ok('learn: with no worked example the Learn step still happens, with the lines alone, "' + STR.en['speak-idea'] + '", and the way on', v.step === 'learn' && JSON.stringify(v.lines) === JSON.stringify(LEARN[T].en.map(plainOf)) && v.cards === 0 &&
+      JSON.stringify(v.speak) === JSON.stringify([STR.en['speak-idea']]) && v.go === STR.en['ss-learn-go'] && v.focus === 'ss-step-title', JSON.stringify(v));
+    ok('learn (C): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const T = 'found-gcf';
+    const NO_LINES = swap('StepCheckLearn', '(v) => { const o = Object.assign({}, v); delete o[' + JSON.stringify(T) + ']; return o; }');
+    const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('mixed') + NO_LINES });
+    outside(page);
+    await start(page, T);
+    const v = await view(page);
+    ok('learn: a skill with no lines shows its worked example alone, as before ("' + STR.en['speak-example'] + '")', v.step === 'learn' && v.lines === null && v.cards === 1 && JSON.stringify(v.speak) === JSON.stringify([STR.en['speak-example']]), JSON.stringify(v));
+    ok('learn (D): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. a line that could give away a problem of the session is never shown: a made-up line naming every answer of
+  // the skill's problems is added to its lines; the page holds all of them back and shows the example alone
+  {
+    const T = 'found-combine-like-terms';
+    const answers = PDATA.problems.filter((p) => (p.skills || []).includes(T)).map((p) => { const P = ENG.analyzeProblem(p.target || p.text); return P.ok ? String(P.answerText) : null; }).filter((x) => x && x !== 'undefined');
+    const tell = 'So it is ' + answers.join(' or ') + '.';
+    const LEAKY = swap('StepCheckLearn', '(v) => { const o = Object.assign({}, v); o[' + JSON.stringify(T) + '] = { en: v[' + JSON.stringify(T) + '].en.concat([' + JSON.stringify(tell) + ']), es: v[' + JSON.stringify(T) + '].es }; return o; }');
+    const { page, ctx, errors } = await newPage(browser, { init: LEAKY });
+    outside(page);
+    await start(page, T);
+    const v = await view(page);
+    ok('learn: a line that names an answer of a session problem is held back with the rest: the example alone (' + answers.length + ' answers named)', answers.length > 3 && v.step === 'learn' && v.lines === null && v.cards === 1 && !(await text(page, 'body')).includes(answers[0] + ' or '), JSON.stringify(v));
+    ok('learn (E): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- F. a math word's card in the Learn step is checked against every problem of the session, not only the sheet's
+  // (none of them is open yet): on func-intercepts-sign, with "y = 2x − 4" the skill's only problem (so the session asks
+  // it), the "x-intercept" card shows its meaning and holds back its example, which crosses the x-axis at (2, 0)
+  {
+    const T = 'func-intercepts-sign', KEEP = 'pool-func-intercepts-sign-3';
+    const kept = PDATA.problems.find((p) => p.id === KEEP), held = GLS.safeEntry('x-intercept', 'en', ENG.analyzeProblem(kept.target || kept.text), {});
+    ok('learn (F): the glossary holds the "x-intercept" example back next to "' + (kept.target || kept.text) + '" and shows it on its own', !!held && !held.example && !!GLS.entry('x-intercept', 'en').example, JSON.stringify(held));
+    const ONLY = swap('StepCheckProblemPool', '(v) => Object.assign({}, v, { problems: v.problems.filter((p) => (p.skills || []).indexOf(' + JSON.stringify(T) + ') < 0 || p.id === ' + JSON.stringify(KEEP) + ') })');
+    const { page, ctx, errors } = await newPage(browser, { init: ONLY });
+    outside(page);
+    await start(page, T);
+    const v = await view(page);
+    ok('learn (F): the Learn step on "' + SKILL_NAME[T] + '" dots "x-intercept" in its lines', v.step === 'learn' && v.terms.includes('x-intercept'), JSON.stringify(v.terms));
+    await press(page, '#ss-idea .gl-term[data-term="x-intercept"]');
+    await page.waitForSelector('#gl-pop');
+    const c = await page.evaluate(() => ({ meaning: (document.getElementById('gl-pop-meaning') || {}).textContent, example: !!document.getElementById('gl-pop-example'), text: document.getElementById('gl-pop').textContent }));
+    ok('learn: in the Learn step the "x-intercept" card shows its meaning and holds back its example (the answer of a session problem coming later)', !!c.meaning && !c.example && !c.text.includes('(2, 0)'), JSON.stringify(c));
+    ok('learn (F): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- G. 320 px with the largest text (the Display panel's "xl"): the quadratic formula wraps inside its piece of math
+  // and the page never scrolls sideways
+  {
+    const T = 'quad-formula-rational';
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 760 } });
+    outside(page);
+    await page.click('#display-toggle'); await page.waitForSelector('#display-panel fieldset');
+    await page.click('label.dp-opt[for="dp-text-xl"]'); await page.click('#dp-close');
+    await start(page, T);
+    const v = await view(page);
+    // each piece's width on one row (measured with nowrap for a moment) against the width its line has: a piece that fits
+    // must stay on one row; one that cannot fit, or fits only to the last pixel (CI's fonts are a little wider than a laptop's), may wrap, like the formula
+    const m = await page.evaluate(() => Array.from(document.querySelectorAll('#ss-idea .ss-idea__math')).map((x) => {
+      const r = x.getBoundingClientRect(), par = x.parentElement, ps = getComputedStyle(par);
+      const room = par.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+      const ws = x.style.whiteSpace; x.style.whiteSpace = 'nowrap'; const one = x.getBoundingClientRect().width; x.style.whiteSpace = ws;
+      return { t: x.textContent, right: Math.round(r.right), h: Math.round(r.height), lh: parseFloat(getComputedStyle(x).lineHeight) || 0, fits: one <= room - 1, one: Math.round(one * 10) / 10, room: Math.round(room * 10) / 10 };
+    }));
+    const text = await page.evaluate(() => document.documentElement.getAttribute('data-text'));
+    const long = m.find((x) => x.t.includes('±')), short = m.filter((x) => x !== long);
+    ok('learn (320 px, text xl): the quadratic formula wraps inside its piece of math; the page is no wider than the screen', text === 'xl' && !!long && long.right <= v.winW && v.pageW <= v.winW && v.right <= v.winW,
+      JSON.stringify({ text: text, w: v.pageW, win: v.winW, r: v.right, long: long }));
+    ok('learn (320 px, text xl): the pieces of math that fit on one row stay on one row, and none runs off the screen (' + short.map((x) => x.t).join(' | ') + ')', short.length > 0 && short.some((x) => x.fits) && short.every((x) => x.right <= v.winW && (!x.fits || !x.lh || x.h <= x.lh * 1.5)), JSON.stringify(short));
+    await page.screenshot({ path: path.join(SHOTS, 'learn-320-xl.png'), fullPage: true });
+    ok('learn (G): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  ok('learn: nothing was sent anywhere', sent.length === 0, sent.join(' | '));
+}
+
+// ------------------------------------------------ ideas step 7: the save code under "You finished …!" (review item 254)
+// A skill finished by the student's work gets ONE line under its "You finished …!": "Your save code: 0H74-…. Write it down.
+// Next time, type it on the Skill tree tab." The code is the tree tab's box's code, its letters read one by one by a screen
+// reader, a pause between the groups (a spelled copy that is not selectable), never a control and never a focus move; once
+// per finished skill per visit (a later check, or another problem of the done skill, has none); after the tree tab changed
+// the progress, back on Practice the line shows the new code; with the celebrations turned off the line still shows.
+// Spanish at 320 px with a long code: the groups whole, wrapping after a dash, no sideways scroll. No pop-up, no leave
+// prompt, nothing stored or sent. The review's fixes: the words name the tab; a "Quick review" answered under the feedback
+// brings the line's code up to date, quietly; after the explanation that finishes the skill, and after the student's own
+// Check on a laptop screen or in "Today's session", the line is inside the window.
+// The done rule is one solve with no explanation here (as in look-celebrate B), so one problem finishes the skill (G turns
+// the explanation back on). E2E_ONLY=save-line runs these checks alone.
+async function saveLineChecks(browser) {
+  const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json'), ENG = require('../src/engine.js');
+  const NAME = (id) => MAPN.find((x) => x.id === id).name;
+  const ONE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { v.progress.done.problems = 1; v.progress.done.explanation.need = false; v.progress.done.varied.need = 0; v.progress.done.spaced.need = 0; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+  const CELE_OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.celebrate) v.celebrate.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+  const SK = 'found-integer-add-sub', CODE_RE = /^[0-9A-Z]{4}(-[0-9A-Z]{1,4})+$/;
+  const d = new Date(), day = (n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - n); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(async () => {
+    const dbs = window.indexedDB && indexedDB.databases ? await indexedDB.databases() : [];
+    return Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '' && dbs.length === 0;
+  });
+  // the problem typed under "My own problem", line 1 typed and Check pressed by keyboard
+  const solveOwn = async (page, problem, answer) => {
+    await customProblem(page, problem);
+    await page.focus('#line-0');
+    await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace');
+    await page.keyboard.type(answer);
+    await page.focus('#btn-check');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .verdict');
+  };
+  // the line as a person and a screen reader meet it
+  const line = (page) => page.evaluate(() => {
+    const el = document.getElementById('save-line');
+    if (!el) return null;
+    const vis = el.querySelector('span[aria-hidden="true"]'), sr = el.querySelector('.sr-only'), code = document.getElementById('save-line-code'), keep = el.querySelector('.save-line__keep');
+    const dones = Array.from(document.querySelectorAll('#feedback-body .tree-note__done')), r = el.getBoundingClientRect(), a = document.activeElement;
+    return { visible: vis ? vis.textContent : null, sr: sr ? sr.textContent : null, srSelect: sr ? getComputedStyle(sr).userSelect : null, code: code ? code.textContent : null, keep: keep ? keep.textContent : null,
+      inNote: !!el.closest('#feedback-body .tree-note'), live: (el.closest('[aria-live]') || {}).getAttribute ? el.closest('[aria-live]').getAttribute('aria-live') : null,
+      afterDone: dones.length > 0 && el.previousElementSibling === dones[dones.length - 1], doneCount: dones.length, lines: document.querySelectorAll('#save-line').length,
+      controls: el.querySelectorAll('a, button, input, select, textarea, [tabindex]').length, focusIn: !!a && el.contains(a), focus: a ? a.id || a.tagName : null,
+      groups: Array.from(el.querySelectorAll('.save-line__g')).map((g) => g.getClientRects().length), codeRows: code ? new Set(Array.from(code.getClientRects()).map((q) => Math.round(q.top))).size : 0,
+      right: Math.round(r.right), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
+  });
+  const treeCode = async (page) => {
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#save-code');
+    const c = await page.textContent('#save-code');
+    await page.click('#view-tab-practice');
+    return c;
+  };
+  const loadCode = async (page, code) => {
+    if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree');
+    await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+  };
+
+  // ---- A. English, 1280 px, by keyboard: the line, its code, the tree box's code, once per visit
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: ONE });
+    outside(page);
+    let dialogs = 0; page.on('dialog', (dg) => { dialogs++; dg.dismiss().catch(() => {}); });
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    const done = ENG.fillMessage(STR.en['tree-fb-done'], { skill: NAME(SK) });
+    let L = await line(page);
+    ok('save-line: a finished skill\'s "' + done + '" has ONE line under it in the feedback box: "Your save code: … ' + STR.en['save-line'] + '"', !!L && L.lines === 1 && L.inNote && L.afterDone && L.doneCount === 1 &&
+      (await text(page, '#feedback-body')).includes(done) && CODE_RE.test(L.code || '') && L.visible === STR.en['save-title'] + ': ' + L.code + '.' && L.keep === STR.en['save-line'], JSON.stringify(L));
+    ok('save-line: a screen reader reads the code\'s letters one by one (the spelled copy, not selectable; the code itself aria-hidden), inside the feedback\'s live region', !!L && L.sr === STR.en['save-title'] + ': ' + spellSave(L.code) + '.' && L.srSelect === 'none' && L.live === 'polite', JSON.stringify(L));
+    ok('save-line: not a control and no focus move: nothing in it to Tab to, the focus where a solve puts it', !!L && L.controls === 0 && !L.focusIn && L.focus === 'next-win', JSON.stringify(L));
+    const tc = await treeCode(page);
+    ok('save-line: the code is the tree tab\'s save box\'s code', !!L && tc === L.code, tc + ' / ' + (L && L.code));
+    const L2 = await line(page);
+    ok('save-line: back on Practice with nothing changed, the same line and code', !!L2 && L2.code === L.code && L2.lines === 1, JSON.stringify(L2));
+    // the same finished work checked again: a new check, no "You finished" moment, no line
+    await page.focus('#btn-check'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#feedback-body .verdict');
+    ok('save-line: once per visit: the same work checked again shows no line', (await line(page)) === null, JSON.stringify(await line(page)));
+    await solveOwn(page, 'Simplify 3 − 13', '−10');
+    ok('save-line: once per visit: another problem of the done skill shows no line', (await line(page)) === null && (await page.$$('#feedback-body .tree-note__done')).length === 0, JSON.stringify(await line(page)));
+    ok('save-line: no pop-up and no leave prompt (no dialog; nothing listens for beforeunload)', dialogs === 0 && await page.evaluate(() => window.onbeforeunload == null), String(dialogs));
+    ok('save-line (A): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. the tree tab changes the progress while the line is on screen (a code loaded): back on Practice, the new code
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: ONE });
+    outside(page);
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    const L0 = await line(page);
+    const more = MAPN.map((x) => x.id).filter((id) => id !== SK).slice(0, 3);
+    await loadCode(page, SCODE.encode({ day: day(0), done: more, fresh: Object.fromEntries(more.map((id) => [id, day(0)])), xp: 50, streak: 0, freezes: 0, abilities: [], solved: 4, quests: 0 }));
+    const tc = await page.textContent('#save-code');
+    await page.click('#view-tab-practice');
+    const L1 = await line(page);
+    ok('save-line: after a code loaded on the tree tab, back on Practice the line shows the new code, the tree box\'s', !!L0 && !!L1 && L1.code === tc && L1.code !== L0.code && L1.lines === 1 && L1.sr === STR.en['save-title'] + ': ' + spellSave(tc) + '.', JSON.stringify([L0 && L0.code, L1 && L1.code, tc]));
+    ok('save-line (B): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. Spanish at 320 px, a long code (half the skills done, on different days): the words, whole groups, no sideways scroll
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: ONE, query: '?lang=es', viewport: { width: 320, height: 720 } });
+    outside(page);
+    const half = MAPN.map((x) => x.id).filter((id, k) => id !== SK && k % 2 === 0);
+    const long = SCODE.encode({ day: day(0), done: half, fresh: Object.fromEntries(half.map((id, k) => [id, day([0, 20, 45, 90][k % 4])])), xp: 1234, streak: 5, freezes: 2, abilities: [], solved: 300, quests: 9 });
+    await loadCode(page, long);
+    await page.click('#view-tab-practice');
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    const L = await line(page);
+    ok('save-line, Spanish: "' + STR.es['save-title'] + ': … ' + STR.es['save-line'] + '" under "' + ENG.fillMessage(STR.es['tree-fb-done'], { skill: '…' }) + '", spelled for a screen reader', !!L && L.visible === STR.es['save-title'] + ': ' + L.code + '.' && L.keep === STR.es['save-line'] &&
+      L.sr === STR.es['save-title'] + ': ' + spellSave(L.code) + '.' && L.afterDone, JSON.stringify(L));
+    ok('save-line, 320 px: a long code (' + (L && L.code.length) + ' characters) wraps after a dash, each group of 4 whole, inside the screen; no sideways page scroll', !!L && L.code.length > 40 && L.codeRows >= 2 && L.groups.every((n) => n === 1) && L.right <= L.winW && L.pageW <= L.winW, JSON.stringify(L));
+    ok('save-line, Spanish: the code is the tree tab\'s save box\'s code', !!L && (await treeCode(page)) === L.code);
+    ok('save-line (C): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. the celebrations turned off (celebrate.on false): no burst, the line still shows
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: ONE + CELE_OFF });
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    const L = await line(page);
+    ok('save-line: with the celebrations off (no burst), the save code\'s line still shows', !!L && L.lines === 1 && CODE_RE.test(L.code || '') && (await page.$$('#feedback-body .cele__burst')).length === 0, JSON.stringify(L));
+    ok('save-line (D): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- the review's fixes (ideas step 7 review)
+  // where the line and the tree note's top ("You finished …!") sit in the window, and where the verdict and the focus are
+  const where = (page) => page.evaluate(() => {
+    const el = document.getElementById('save-line'), a = document.activeElement, v = document.querySelector('#feedback-body .verdict');
+    if (!el) return null;
+    const note = el.closest('.tree-note').getBoundingClientRect(), r = el.getBoundingClientRect(), fr = a && a !== document.body ? a.getBoundingClientRect() : null;
+    return { noteTop: Math.round(note.top), top: Math.round(r.top), bottom: Math.round(r.bottom), ih: window.innerHeight, verdictTop: v ? Math.round(v.getBoundingClientRect().top) : null,
+      focus: a ? a.id || a.getAttribute('data-fk') || a.tagName : null, focusTop: fr ? Math.round(fr.top) : null, focusBottom: fr ? Math.round(fr.bottom) : null, code: (document.getElementById('save-line-code') || {}).textContent || null };
+  });
+  const shown = (w) => !!w && w.noteTop >= 0 && w.bottom <= w.ih;
+
+  // ---- E. the words say where the code goes next time, by the tab's own label (English and Spanish)
+  ok('save-line: the words name the tab the code is typed on next time, by its own label ("' + STR.en['view-tree'] + '" / "' + STR.es['view-tree'] + '"), and Spanish no longer says "guardar" twice',
+    STR.en['save-line'].includes(STR.en['view-tree'] + ' tab') && /next time/i.test(STR.en['save-line']) && STR.es['save-line'].includes('pestaña ' + STR.es['view-tree']) && /próxima vez/i.test(STR.es['save-line']) &&
+    !/guardar/.test(STR.es['save-line']), STR.en['save-line'] + ' | ' + STR.es['save-line']);
+
+  // ---- F. the "Quick review" answered under the feedback while the line is on screen: the line follows the record
+  {
+    const PDATA = require('../src/problems.js'), RVN = require('../src/review.js');
+    const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p]));
+    const DONE = ['found-combine-like-terms', 'found-distribute', 'lin-two-step', 'expr-binomial-product', 'quad-zero-product'];
+    const { page, ctx, errors } = await newPage(browser, { init: ONE });
+    outside(page);
+    await loadCode(page, SCODE.encode({ day: day(10), done: DONE, fresh: Object.fromEntries(DONE.map((id) => [id, day(10)])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+    await page.waitForSelector('#rv-not-today');
+    await page.click('#rv-not-today');
+    await page.click('#view-tab-practice');
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    await page.waitForSelector('#rv-slot-after #rv-start');
+    const L0 = await line(page);
+    await page.click('#rv-start');
+    // every swap of the line is made while the feedback box is quiet (aria-live off), so it is not read again
+    await page.evaluate(() => { const body = document.getElementById('feedback-body'); window.__slSwaps = []; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.id === 'save-line') window.__slSwaps.push(body.getAttribute('aria-live')); }))).observe(body, { childList: true, subtree: true }); });
+    let rights = 0;
+    for (let i = 0; i < 3; i++) {
+      await page.waitForSelector('#rv-answer');
+      const key = await page.getAttribute('#rv-title', 'data-key');
+      await page.fill('#rv-answer', RVN.finalAnswer(byId[key]));
+      await page.press('#rv-answer', 'Enter');
+      await page.waitForFunction(() => { const b = document.getElementById('rv-box'); return b && b.dataset.phase !== 'question'; });
+      if ((await page.getAttribute('#rv-title', 'data-ok')) === 'true') rights++;
+      if (i < 2) await page.click('#rv-next');
+    }
+    const L1 = await line(page), swaps = await page.evaluate(() => window.__slSwaps);
+    const live = await page.waitForFunction(() => document.getElementById('feedback-body').getAttribute('aria-live') === 'polite', null, { timeout: 3000 }).then(() => 'polite', () => page.getAttribute('#feedback-body', 'aria-live'));
+    const tc = await treeCode(page);
+    ok('save-line: three "Quick review" questions answered right under the feedback (XP and freshness changed): the line on Practice shows the new code, the tree box\'s, still one line and spelled',
+      rights === 3 && !!L0 && !!L1 && L1.code !== L0.code && L1.code === tc && L1.lines === 1 && L1.afterDone && L1.sr === STR.en['save-title'] + ': ' + spellSave(tc) + '.', JSON.stringify({ rights, before: L0 && L0.code, after: L1 && L1.code, tc }));
+    ok('save-line: each swap is made with the feedback box quiet (aria-live off), so the line is not read again; then the box speaks politely again', swaps.length >= 1 && swaps.every((x) => x === 'off') && live === 'polite', JSON.stringify({ swaps, live }));
+    ok('save-line (F): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- G. the explanation that finishes the skill (the done rule's explanation on): "You finished …!" and the line,
+  // drawn far above the explain box, come into view; the focus stays on "Done explaining"
+  const EXPLAIN = ONE.replace('v.progress.done.explanation.need = false;', 'v.progress.done.explanation.need = true;');
+  for (const vp of [{ width: 390, height: 844 }, { width: 1366, height: 768 }]) {
+    const { page, ctx, errors } = await newPage(browser, { init: EXPLAIN, viewport: vp });
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    const before = await line(page), ask = (await text(page, '#feedback-body')).includes(ENG.fillMessage(STR.en['tree-fb-explain'], { skill: NAME(SK) }));
+    await page.fill('#explain-text', 'I added the two numbers because seven is more');
+    await page.focus('[data-fk="explain-done"]');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#save-line');
+    const w = await where(page), L = await line(page);
+    ok('save-line, ' + vp.width + '×' + vp.height + ': the solve asks for an explanation (no line yet); "Done explaining" finishes the skill, and "You finished …!" with the save code line comes into the window (tree note top ' + (w && w.noteTop) + ', line bottom ' + (w && w.bottom) + ' of ' + (w && w.ih) + ')',
+      ask && before === null && shown(w) && !!L && L.lines === 1 && L.afterDone && (await text(page, '#feedback-body')).includes(ENG.fillMessage(STR.en['tree-fb-done'], { skill: NAME(SK) })), JSON.stringify(w));
+    ok('save-line, ' + vp.width + ' px, after the explanation: the focus did not move (still "Done explaining")', !!w && w.focus === 'explain-done', JSON.stringify(w));
+    ok('save-line (G, ' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- H. laptop screens: after the student's own Check (by keyboard) the line is inside the window, the verdict and
+  // the focused "Next problem" still on screen
+  for (const vp of [{ width: 1280, height: 800 }, { width: 1536, height: 864 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }]) {
+    const { page, ctx, errors } = await newPage(browser, { init: ONE, viewport: vp, fold: true });   // the Practice tab as a student meets it (the picker folded)
+    await solveOwn(page, 'Simplify −5 + 7', '2');
+    const w = await where(page);
+    ok('save-line, ' + vp.width + '×' + vp.height + ', after Check: the line is inside the window (tree note top ' + (w && w.noteTop) + ', line bottom ' + (w && w.bottom) + ' of ' + (w && w.ih) + '), the verdict and the focused "Next problem" on screen',
+      shown(w) && w.verdictTop >= 0 && w.focus === 'next-win' && w.focusTop >= 0 && w.focusBottom <= w.ih, JSON.stringify(w));
+    ok('save-line (H, ' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- I. "Today's session": a practice problem that finishes the session's skill; after Check the line is in the window
+  {
+    const PDATA = require('../src/problems.js'), byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p]));
+    const TARGET = 'lin-two-step', rest = MAPN.map((x) => x.id).filter((id) => id !== TARGET);
+    for (const vp of [{ width: 390, height: 844 }, { width: 1366, height: 768 }]) {
+      const { page, ctx, errors } = await newPage(browser, { init: ONE, viewport: vp });
+      await loadCode(page, SCODE.encode({ day: day(0), done: rest, fresh: Object.fromEntries(rest.map((id) => [id, day(0)])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+      await page.click('#view-tab-practice');
+      await page.click('#ss-start');
+      await page.waitForSelector('#ss-step-title');
+      const stepOf = () => page.getAttribute('#ss-step-title', 'data-step');
+      let w = null, steps = [];
+      for (let i = 0; i < 12 && !w; i++) {
+        const st = await stepOf();
+        steps.push(st);
+        if (st === 'exit' || st === 'done' || st == null) break;
+        if (st === 'learn') { await moreClick(page, '#ss-learn-go'); continue; }
+        if (st !== 'practice') { await moreClick(page, '#ss-next'); continue; }
+        const key = await page.getAttribute('#ss-step-title', 'data-key'), p = byId[key];
+        const have = await page.$$eval('.line-input', (xs) => xs.map((x) => x.value));
+        for (let k = have[0] && have[0].trim() ? 1 : 0; k < p.solution.length; k++) { if (!(await page.$('#line-' + k))) await page.click('#btn-add'); await page.fill('#line-' + k, p.solution[k]); }
+        await page.focus('#btn-check');
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('#feedback-body .verdict');
+        w = await where(page);
+        if (!w) await page.click('#ss-next-fb');
+      }
+      ok('save-line, "Today\'s session" at ' + vp.width + '×' + vp.height + ': the practice problem that finishes the skill shows the line inside the window after Check, the verdict on screen (tree note top ' + (w && w.noteTop) + ', line bottom ' + (w && w.bottom) + ' of ' + (w && w.ih) + ')',
+        shown(w) && w.verdictTop >= 0, JSON.stringify({ w, steps }));
+      ok('save-line (I, ' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
 }
 
 let browser;
@@ -18508,6 +19059,10 @@ let browser;
   // E2E_ONLY=pacing: ideas step 5, class pacing (?unit=) on the student page and the link maker's "Unit" picker
   if (process.env.E2E_ONLY === 'pacing') { await pacingChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'cardcode') { await cardCodeChecks(browser); await finish(); return; }
+  // E2E_ONLY=save-line: ideas step 7, the save code's line under “You finished …!”
+  if (process.env.E2E_ONLY === 'save-line') { await saveLineChecks(browser); await finish(); return; }
+  // E2E_ONLY=learn: ideas step 8, the Learn lines of "Today's session"
+  if (process.env.E2E_ONLY === 'learn') { await learnChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print') { await printChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'print-more') { await printMoreChecks(browser); await finish(); return; }
   // E2E_ONLY=reteach: ideas step 4, "What to reteach tomorrow" on the teacher dashboard
@@ -24618,6 +25173,8 @@ let browser;
   await printMoreChecks(browser);
   await reteachChecks(browser);
   await cardCodeChecks(browser);
+  await saveLineChecks(browser);
+  await learnChecks(browser);
   await briefChecks(browser);
   await regentsDayChecks(browser);
   await smallChecks(browser);
