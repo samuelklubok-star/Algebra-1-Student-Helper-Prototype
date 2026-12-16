@@ -9,9 +9,10 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # 45 minutes (was 30, owner's decision, November 25, 2026): main's run took 26 minutes, and the friendly look's
-    # browser checks pushed it past 30 while every test was still passing.
-    timeout-minutes: 45
+    # 60 minutes (owner's decision, December 16, 2026; was 45 from November 25, 30 before): main's run took 38 minutes,
+    # and version 1's (PR #126) about 47, cut off at 45 while every test that finished had passed. The repository is
+    # public, so the runner's minutes cost nothing.
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
