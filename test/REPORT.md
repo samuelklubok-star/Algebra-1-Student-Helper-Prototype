@@ -2612,7 +2612,7 @@ prime | yes | yes | pass |
 | pool-lin-vars-both-sides-4 | Two tanks filling (story; equation Solve 31 + 3t = 19 + 5t) | lin-vars-both-sides | line 2 | move-term-sign | yes | pass |
 | pool-lin-vars-both-sides-5 | Solve 4x + 9 = 3x + 17 | lin-vars-both-sides | line 2 | move-term-sign | yes | pass |
 | pool-lin-vars-both-sides-6 | Solve 2x − 3 = 17 − 2x | lin-vars-both-sides | line 1 | move-term-sign | yes | pass |
-| pool-lin-vars-both-sides-7 | Ages in a few years (story; equation Solve 2(a + 3) = a + 3 + 13) | lin-vars-both-sides, lin-distribute | line 2 | distribute-partial | yes | pass |
+| pool-lin-vars-both-sides-7 | Ages in a few years (story; equation Solve 2(n + 3) = n + 3 + 13) | lin-vars-both-sides, lin-distribute | line 2 | distribute-partial | yes | pass |
 | pool-lin-vars-both-sides-8 | Solve 4(x − 3) = x + 12 | lin-vars-both-sides | line 3 | move-term-sign | yes | pass |
 | pool-lin-vars-both-sides-9 | Solve 6x + 6 = x − 19 | lin-vars-both-sides | line 3 | sign-slip | yes | pass |
 | pool-lin-fractions-decimals-1 | Part of a class (story; equation Solve x/3 + 4 = 10) | lin-fractions-decimals | line 3 | inverse-operation | yes | pass |

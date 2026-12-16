@@ -24,6 +24,36 @@ Practice as "From your teacher" and the first problem opens on the sheet. When a
 the first in the order `set`, `p`, `skill`, `standard` is used. A link the page cannot use opens the page as usual
 with one line saying so.
 
+**Class pacing.** Add `unit=<unit>` to any of these, or use it alone (`/?unit=quadratics`, or
+`/?class=K7M2QX&unit=quadratics` with a class code). Each student's "Next on your path", today's quest and
+"Today's session" then pick skills of that unit. When the unit's skills need others first, they pick the skills under
+them, nearest first; when nothing is left in the unit, the usual path, with one line saying why. The skill tree tab
+opens on the unit when the student has a skill there to practice now, and the other units say "Your class is on …"
+but stay open: nothing is locked. With `set`, `p`, `skill` or `standard` too, the link's problems are the Practice
+list and the unit steers the path. A unit the page does not know shows one line, and the page works as usual.
+Nothing about it is stored. Only students who open a link with `unit=` follow the unit: one who joins with the class
+code alone does not, so share the link with the unit in place of the plain join link. "Make a link for my class" has a
+"Unit" picker for it.
+
+## By unit
+
+| Unit | Link | Also accepted | Skills |
+| --- | --- | --- | --- |
+| Ground work (grades 6–8) | `?unit=foundations` | `foundation`, `ground`, `ground-work`, `ground-work-grades-6-8` | 21 |
+| Numbers and roots | `?unit=number` | `numbers`, `radicals`, `numbers-and-roots` | 7 |
+| Expressions and polynomials | `?unit=expressions` | `expression`, `polynomials`, `expressions-and-polynomials` | 16 |
+| Equations and inequalities | `?unit=linear-equations` | `equations`, `inequalities`, `equations-and-inequalities` | 15 |
+| Systems | `?unit=systems` | `system` | 10 |
+| Functions | `?unit=functions` | `function` | 16 |
+| Lines and graphs | `?unit=linear-functions` | `lines`, `linear-function`, `lines-and-graphs` | 9 |
+| Growth and decay | `?unit=exponential` | `exponentials`, `growth-and-decay` | 9 |
+| Patterns and sequences | `?unit=sequences` | `sequence`, `patterns-and-sequences` | 6 |
+| Quadratics | `?unit=quadratics` | `quadratic` | 18 |
+| Data and statistics | `?unit=statistics` | `stats`, `data`, `data-and-statistics` | 14 |
+
+Capitals, spaces and other marks do not matter, so each name in the first column works too (`?unit=Linear%20Equations`
+is `linear-equations`, `?unit=Lines%20and%20graphs` is `linear-functions`).
+
 ## By standard
 
 | Standard | What it covers | Link | Skills | Problems |

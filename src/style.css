@@ -168,7 +168,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .problem-line, .warm-problem, .line-input, .look-line, .warm-input, .warm-shown, .next-line, .exm-line, .example ol, .key,
 .problem-btn, .diag-problem, .diag-answer, .find-line, .find-side__line, .rv-problem:not(.story), .rv-answer, .rv-yours__text,
 .rv-worked__line, .rg-choice__text, .rg-ref__formula, .path-problem, .path-line__text, .gl-pop__example, .te-boss__problem,
-.te-problem__text {
+.te-problem__text, .ss-idea__math {
   font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero;
 }
 .problem-line .story, .warm-problem .story, .problem-btn__skill, .gl-pop__tag, .keys-toggle { font-family: var(--font-body); }
@@ -351,12 +351,40 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .print-sheet { display: none; }
 @media print {
   html.is-printing body > *:not(.print-sheet) { display: none !important; }
-  html.is-printing .print-sheet { display: block; color: var(--ink); background: var(--sheet); font-size: 12pt; }
+  /* paper is white whatever the screen's theme: the sheet takes the light scheme's own system colors (ideas step 3: in
+     the dark theme the tokens' light ink came out pale on paper) */
+  html.is-printing .print-sheet { display: block; color-scheme: light; color: CanvasText; background: Canvas; font-size: 12pt; }
   .print-sheet h1 { font-size: 16pt; margin: 0 0 4pt; }
   .print-sheet h2 { font-size: 13pt; margin: 14pt 0 4pt; }
   .print-sheet li { margin: 0 0 6pt; break-inside: avoid; }
-  .print-sheet .print-work { height: 7em; border-bottom: 1px solid var(--rule-strong); margin-bottom: 8pt; }
+  .print-sheet .print-work { height: 7em; border-bottom: 1px solid GrayText; margin-bottom: 8pt; }
   .print-sheet .print-key { break-before: page; }
+  /* with "Background graphics" ticked in the print dialog, neither the desk color nor the dark theme's canvas shows
+     around the sheet: while a sheet prints, the page is in the light scheme and white (html:root outranks the dark
+     theme's :root blocks) */
+  html:root.is-printing { color-scheme: light; }
+  html.is-printing, html.is-printing body { background: Canvas; }
+  /* ideas step 3: the exit ticket, two copies of half a page each with a line to cut between them. Each copy is a column:
+     its problems share the half page, and each problem's room to write takes what its words leave (at least .5in), so a
+     long story never cuts off the last problem's room. A copy that needs more grows (and moves the second copy to a page
+     of its own) rather than hide anything. The numbers are drawn by a counter: a flex box has no list marker. */
+  .print-exit .print-copy { min-height: 4.7in; display: flex; flex-direction: column; break-inside: avoid; }
+  .print-exit h1 { font-size: 14pt; }
+  .print-exit .print-copy > ol { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding-left: 0; list-style: none; counter-reset: exit-q; }
+  .print-exit .print-copy > ol > li { flex: 1 1 0; display: flex; flex-direction: column; counter-increment: exit-q; }
+  .print-exit .print-q { padding-left: 1.6em; text-indent: -1.6em; }
+  .print-exit .print-q::before { content: counter(exit-q) "."; display: inline-block; width: 1.6em; text-indent: 0; }
+  .print-exit .print-work { flex: 1 1 auto; height: auto; min-height: .5in; margin-bottom: 0; }
+  .print-exit .print-cut { border-top: 1px dashed GrayText; margin: .15in 0; }
+  /* the "Find the mistake" worksheet: each problem kept on one page, its lines numbered by words, a box per choice */
+  .print-find .print-find-item { break-inside: avoid; margin-bottom: 14pt; }
+  .print-find p { margin: 2pt 0; }
+  .print-find .print-find-lines, .print-find .print-find-choices { list-style: none; padding-left: 0; margin: 2pt 0 4pt; }
+  .print-find .print-find-lines li, .print-find .print-find-choices li { margin: 0 0 2pt; }
+  .print-find .print-find-no { font-weight: 600; }
+  .print-find .print-box { display: inline-block; width: .8em; height: .8em; border: 1px solid CanvasText; margin-right: .4em; vertical-align: -.05em; }
+  .print-find .print-blank { display: inline-block; width: 4em; border-bottom: 1px solid CanvasText; }
+  .print-find .print-work--line { height: 2.4em; }
 }
 .link-intro, .link-none { margin: 0 0 var(--space-3); color: var(--ink-2); }
 .school-note { margin: 0 0 var(--space-3); color: var(--ink-2); font-size: var(--step--1); }
@@ -901,6 +929,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-offer__text { margin: 0; font-size: var(--step--1); display: flex; align-items: center; gap: var(--space-2); }
 .qc-offer__icon, .qc-start-point__icon { display: inline-grid; flex: none; color: var(--pen); }
 .qc-offer__icon svg, .qc-start-point__icon svg { width: 1.15rem; height: 1.15rem; }
+/* class pacing (ideas step 5): "Your class is on {unit}." in another region's header, and the one line when the unit
+   can't be the pick now; words only, never a lock (not .ss-pace: that is the session's "change of pace" box) */
+.te-pace { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 var(--space-2); }
+.te-pace__icon { display: inline-grid; flex: none; color: var(--ink-3); }
+.te-pace__icon svg { width: 1.05rem; height: 1.05rem; }
+.unit-pace { margin: 0 0 var(--space-2); }
 /* "Your starting point": a sunny note with a map pin */
 .qc-start-point { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 /* a done screen's heading with its one small drawing beside it (the check-up, the session, Regents practice) */
@@ -1087,12 +1121,41 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-short .ho-line { display: block; }
 /* on a phone the card is held up to a teacher: less padding, so the lines wrap less (review finding 12-17) */
 @media (max-width: 30rem) { .ho-card { padding: var(--space-2) var(--space-3); gap: var(--space-1); } .ho-short { gap: var(--space-1); } .ho-short li[data-item="focus"] { padding-left: var(--space-2); border-left-width: 3px; } }
+/* ...and the closed card's last line (the privacy note) shares its row with Close, so a card code that wraps onto a second
+   or third line still leaves the card, from its top to Close, on a 320 x 568 screen (ideas step 6 review); the order of
+   the parts is unchanged */
+@media (max-width: 30rem) {
+  .ho-card.ho-card--short { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); }
+  .ho-card.ho-card--short > * { grid-column: 1 / -1; }
+  .ho-card.ho-card--short > .field-note { grid-column: 1; align-self: center; }
+  .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
+}
 .ho-details { border-top: 1px solid var(--rule); }
 .ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
 .ho-details h4 { font-size: .88rem; margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
+/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters. Each group of 4
+   stays whole and a long code wraps after a dash (a <wbr> there), so a phone's page never scrolls sideways; the screen
+   reader's spelled copy is not selectable, so a copied line is the label and the code. The save code's line under “You
+   finished …!” (ideas step 7, .save-line) is drawn the same way */
+.ho-code { color: var(--ink-2); line-height: 1.35; }
+.ho-code__code, .cc-input, .save-line__code { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
+.ho-code__code, .save-line__code { font-weight: 700; color: var(--ink); }
+.ho-code__g, .save-line__g { white-space: nowrap; }
+.ho-code .sr-only, .save-line .sr-only { -webkit-user-select: none; user-select: none; }
+/* "Read a card code" (the teacher page and the teacher view): the box, then the card read from the code */
+.cc-reader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.cc-field label { font-weight: 700; color: var(--ink); }
+.custom-row .cc-input { flex: 1 1 10rem; color: var(--ink); text-transform: uppercase; }
+/* on a phone the box takes the whole width, so a long code typed without dashes stays in sight; the button goes under it */
+@media (max-width: 30rem) { .cc-row .cc-input { flex-basis: 100%; } }
+.cc-card { margin-top: 0; }
+.cc-from { color: var(--ink-2); }
+/* in the teacher view: last, under its own heading, apart from the rows about the problem on screen */
+.tv-cc { display: flex; flex-direction: column; gap: var(--space-2); border-top: 1px solid var(--rule); padding-top: .75rem; min-width: 0; }
 @media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go, .ho-short li[data-item="focus"] { border-left-color: Highlight; } .ho-details { border-top-color: CanvasText; } }
 /* "Which move comes first?" (Algebra 1 plan, part 2, item 2): the sort, the reason, mixed practice, the move picker over the
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
@@ -1535,6 +1598,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-line__step.is-now .ss-line__mark { color: var(--pen); }
 .ss-line__step.is-done .ss-line__mark { color: var(--ok); }
 .ss-stage .exm-card { background: var(--desk); }
+/* ideas step 8: the Learn step's 2 or 3 lines on the idea of the skill, above its worked example, at the body's size. A
+   piece of math stays whole on a line when it fits and wraps only when it is longer than the line (large text at 320 px) */
+.ss-idea { margin: 0; padding-left: 1.25rem; min-width: 0; }
+.ss-idea__line + .ss-idea__line { margin-top: var(--space-1); }
+.ss-idea__text { margin: 0; }
+.ss-idea__math { display: inline-block; max-width: 100%; }
 .ss-stage .rv { border: 0; box-shadow: none; padding: 0; background: transparent; }
 .ss-practiced { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-3) var(--space-4); background: var(--desk); }
 .ss-practiced__title { flex-basis: 100%; }

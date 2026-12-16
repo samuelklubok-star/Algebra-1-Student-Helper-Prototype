@@ -94,7 +94,8 @@ function grade(text, lang) {
 
 // ------------------------------------------------------------------ the texts a student reads, by kind
 // The same sources as test/wording.js: the page's words, the hints, the engine's messages, every story (the bank, the
-// generated pool, the worked examples, the check-up items, the warm-ups, the Regents practice questions), the glossary.
+// generated pool, the worked examples, the check-up items, the warm-ups, the Regents practice questions), the glossary,
+// the Learn lines (ideas step 8).
 // Keys that belong to the teacher or tutor view (English only) are not for students and are left out.
 const SKIP = /^(teacher-|tutor-|tree-tutor|class-|server-|aria-|lang-|key-|skills-|map-)/;
 function texts() {
@@ -123,6 +124,9 @@ function texts() {
   }));
   RGI.forEach((it) => { if (it.story) { add('stories (Regents practice)', 'en', it.id, it.story); add('stories (Regents practice)', 'es', it.id, it.storyEs); } });
   G.terms.forEach((g) => ['en', 'es'].forEach((lg) => { add('glossary', lg, g.id + ' meaning', g[lg].meaning); add('glossary', lg, g.id + ' example', g[lg].example); }));
+  // ideas step 8: the Learn step's lines of each skill, read as one text (as on the page), the math without its backticks
+  const LEARN = require('../data/learn.json').skills;
+  Object.keys(LEARN).forEach((id) => ['en', 'es'].forEach((lg) => add('learn lines', lg, id, (LEARN[id][lg] || []).join(' ').replace(/`/g, ''))));
   return out;
 }
 

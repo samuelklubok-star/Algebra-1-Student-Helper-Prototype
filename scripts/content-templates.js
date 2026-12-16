@@ -882,8 +882,9 @@ T['lin-vars-both-sides'] = [
   } },
   { name: 'ages', level: 3, topic: 'word', word: true, also: ['lin-distribute'], moves: ['distribute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const k = pick(r, [2, 3]), d = ri(r, 2, 6), x0 = ri(r, 4, 12), c = k * (x0 + d) - x0 - d; if (c <= 0) return null;
-    return Object.assign(story('Ages in a few years', 'Edades en unos años', `Lia is a years old, and her uncle is ${c} years older. In ${d} years he will be ${k} times as old as she will be then. How old is Lia now?`, `Lia tiene a años, y su tío tiene ${c} años más que ella. En ${d} años él tendrá ${k} veces la edad que ella tendrá entonces. ¿Cuántos años tiene Lia ahora?`, `Solve ${k}(a + ${d}) = a + ${d} + ${c}`),
-      { solution: seq([`${k}(a + ${d}) = a + ${d} + ${c}`, `${k}a + ${k * d} = a + ${d + c}`, `${tm(k - 1, 'a')} + ${k * d} = ${d + c}`, `${tm(k - 1, 'a')} = ${d + c - k * d}`, `a = ${x0}`]), sample: [`${k}(a + ${d}) = a + ${d} + ${c}`, `${k}a + ${d} = a + ${d + c}`], mistake: 'distribute-partial' });
+    // (the letter is n, never a: "Lia is a years old" reads as the word "a", above all on paper)
+    return Object.assign(story('Ages in a few years', 'Edades en unos años', `Lia is n years old, and her uncle is ${c} years older. In ${d} years he will be ${k} times as old as she will be then. How old is Lia now?`, `Lia tiene n años, y su tío tiene ${c} años más que ella. En ${d} años él tendrá ${k} veces la edad que ella tendrá entonces. ¿Cuántos años tiene Lia ahora?`, `Solve ${k}(n + ${d}) = n + ${d} + ${c}`),
+      { solution: seq([`${k}(n + ${d}) = n + ${d} + ${c}`, `${k}n + ${k * d} = n + ${d + c}`, `${tm(k - 1, 'n')} + ${k * d} = ${d + c}`, `${tm(k - 1, 'n')} = ${d + c - k * d}`, `n = ${x0}`]), sample: [`${k}(n + ${d}) = n + ${d} + ${c}`, `${k}n + ${d} = n + ${d + c}`], mistake: 'distribute-partial' });
   } }
 ];
 
@@ -1037,8 +1038,9 @@ T['lin-create-equation'] = [
   } },
   { name: 'ages add up', level: 3, topic: 'word', word: true, moves: ['write-equation', 'combine-like-terms', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const d = ri(r, 2, 8), a = ri(r, 6, 14), s = 2 * a + d;
-    return Object.assign(story('Two ages', 'Dos edades', `Mia is a years old and her brother is ${d} years older. Their ages add up to ${s}. How old is Mia?`, `Mia tiene a años y su hermano es ${d} años mayor. Sus edades suman ${s}. ¿Cuántos años tiene Mia?`, `Solve a + a + ${d} = ${s}`),
-      { solution: [`a + a + ${d} = ${s}`, `2a + ${d} = ${s}`, `2a = ${s - d}`, `a = ${a}`], sample: [`a + ${d} = ${s}`, `a = ${s - d}`], mistake: 'word-setup' });
+    // (the letter is n, never a: "Mia is a years old" reads as the word "a")
+    return Object.assign(story('Two ages', 'Dos edades', `Mia is n years old and her brother is ${d} years older. Their ages add up to ${s}. How old is Mia?`, `Mia tiene n años y su hermano es ${d} años mayor. Sus edades suman ${s}. ¿Cuántos años tiene Mia?`, `Solve n + n + ${d} = ${s}`),
+      { solution: [`n + n + ${d} = ${s}`, `2n + ${d} = ${s}`, `2n = ${s - d}`, `n = ${a}`], sample: [`n + ${d} = ${s}`, `n = ${s - d}`], mistake: 'word-setup' });
   } },
   { name: 'phone plan', level: 1, topic: 'word', word: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const f = pick(r, [15, 20, 25, 30]), k = pick(r, [5, 8, 10]), g = ri(r, 2, 9), tot = f + k * g;

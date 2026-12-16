@@ -4,11 +4,19 @@
  * and the mistake types that came up most. The private dashboard link carries the class code and a secret key
  * after the # (#c=CODE&k=KEY), so the key is never sent in a page request or written to a server log.
  * Nothing is stored in the browser. Needs StepCheckData (src/problems.js) for problem and mistake names.
+ * "What to reteach tomorrow" (ideas step 4): in the 7-day view, the top mistake types of those totals with the catalog's
+ * question and warm-up questions for each (src/reteach.js, window.StepCheckReteachData), and a sheet to print for the
+ * board ("Warm-ups", in the student page's words) with the answers on a page of their own; while it prints, the page's
+ * title and address hold no class code or key. It reads only the counts the dashboard already shows.
  * "Make a link for my class" (ideas step 2): a link to the student page that opens one skill's problems, a standard's,
  * problems by id, or the teacher's own worksheet (one problem per line, read by the engine here, in the browser, so the
- * lines it can't read are named before the link is shared), with the class code if there is one. The rules of a link
+ * lines it can't read are named before the link is shared), with the class code if there is one, and (ideas step 5) the
+ * unit the class is on ("Unit", ?unit=: the student's path follows it; a unit with no skill picked makes a link that
+ * only sets the unit, and the summary says to share it in place of the plain join link). The rules of a link
  * are src/links.js's, the lists scripts/link-maker-data.js's (window.StepCheckLinkMaker). The worksheet is never sent:
  * the link is built in the page and copied by the teacher (or selected, where the browser does not copy).
+ * "Read a card code" (ideas step 6): a student's closed hand-off card as a short code, typed here and drawn with the
+ * student page's own renderer (src/cardcode.js); read in the browser, stored and sent nowhere.
  */
 (function () {
   'use strict';
@@ -84,7 +92,11 @@
   function problemName(id) {
     if (id === 'custom') return 'Problems students typed in';
     var p = problemById(id);
-    return p ? (p.story ? p.title : p.text) : id;
+    if (p) return p.story ? p.title : p.text;
+    // a generated practice problem ("pool-<skill>-<n>", not carried on this page): named by its skill (ideas step 9 review)
+    var pool = /^pool-(.+)-\d+$/.exec(id), names = window.StepCheckSkills || {};
+    if (pool && Object.prototype.hasOwnProperty.call(names, pool[1])) return 'A practice problem: ' + names[pool[1]];
+    return id;
   }
   function problemOrder(id) {
     for (var i = 0; i < D.problems.length; i++) if (D.problems[i].id === id) return i;
@@ -176,6 +188,155 @@
       body));
   }
 
+  // ---------------------------------------------------------------- "What to reteach tomorrow" (ideas step 4)
+  // In the 7-day view (the `period` of the config), above the mistakes table: the top mistake types of the totals the
+  // server already sends (src/reteach.js pick: the catalog types only, "Other or unclear" left out, a type only once it
+  // came up in `minEach` problems, ties by label as in the table), each with the catalog's label, how many problems it
+  // came up in, its question as the teacher asks it at the board and, behind a closed "Warm-ups (3)", its warm-up
+  // questions, easiest first (window.StepCheckReteachData, scripts/reteach-data.js: data/warmups.json with the answers the
+  // engine gave at build time). Too few slips, or none that stands out: one line saying so.
+  // "Print for the board" prints a sheet for the class, titled "Warm-ups" (each type by the student page's own words for
+  // the slip, its question and its warm-ups: no catalog label, count, class code or name), then the key on a page of its
+  // own for the teacher (the labels, the questions, the answers), with the student page's print styles (.print-sheet,
+  // html.is-printing, .print-key). The browser prints the page's title and address in its header and footer, so while it
+  // prints the title is the sheet's and the address has no # part (the class code and the key). Only counts the dashboard
+  // already shows; nothing is sent or kept.
+  var RT = window.StepCheckReteach, RTD = window.StepCheckReteachData || {};
+  var RCFG = (window.StepCheckStepsConfig && window.StepCheckStepsConfig.reteach) || null;
+  var RT_SHEET = 'Warm-ups';
+  function rtOn() { return !!(RT && RCFG) && state.period === String(RCFG.period); }
+  function rtHas(id) { return Object.prototype.hasOwnProperty.call(RTD, id) && !!RTD[id].items && RTD[id].items.length > 0; }
+  function rtLabel(id) { return D.mistakeById(id).label; }
+  // the types the box leaves out, as the table names them: "“Other or unclear”"
+  function rtSkipped() { return (RCFG.skip || []).map(function (id) { return '“' + rtLabel(id) + '”'; }).join(' or '); }
+  // math as the student page shows it (src/app.js mathNodes, the parts a warm-up needs): ≤ ≥ · √, a real minus sign, a
+  // power raised and an index lowered ("a_n"); in words (prose) only a minus sign before a number or a letter, so
+  // "x-axis" keeps its hyphen
+  function mathText(text, prose) {
+    var s = String(text == null ? '' : text).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\*/g, '·').replace(/sqrt\(/g, '√(');
+    s = prose ? s.replace(/(^|[\s(=<>+≤≥·])-(?=[\s0-9a-z(.])/g, '$1−') : s.replace(/-/g, function (m, i) {
+      return /[A-Za-z]/.test(s.charAt(i - 1)) && /^[A-Za-z]{3,}(?![0-9^(])/.test(s.slice(i + 1)) ? '-' : '−';
+    });
+    var out = [], buf = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i), exp = '';
+      if (ch === '^' || (ch === '_' && /[A-Za-z]/.test(s.charAt(i - 1)))) {
+        if (s.charAt(i + 1) === '(') {
+          var depth = 0, j = i + 1;
+          for (; j < s.length; j++) {
+            if (s.charAt(j) === '(') depth++;
+            else if (s.charAt(j) === ')') { depth--; if (depth === 0) break; }
+          }
+          exp = s.slice(i + 2, j);
+          if (exp) i = j;
+        } else {
+          var mm = /^[−-]?[0-9a-z.]+/.exec(s.slice(i + 1));
+          if (mm) { exp = mm[0]; i += mm[0].length; }
+        }
+        if (exp) { if (buf) out.push(buf); buf = ''; out.push(h(ch === '^' ? 'sup' : 'sub', { text: exp })); continue; }
+      }
+      buf += ch;
+    }
+    if (buf) out.push(buf);
+    return out;
+  }
+  // one warm-up question: the problem, a story's words or a meaning question's stem, and its choices
+  function rtProblem(it) {
+    return h('li', null, mathText(it.text, it.prose),
+      it.choices ? h('ul', { class: 'rt-choices' }, it.choices.map(function (c) { return h('li', null, mathText(c, true)); })) : null);
+  }
+  // the line in place of the list: no slips; too few of the types it names; or no one type came up `each` times
+  function rtFewText(r, sums) {
+    var when = periodName(state.period), skipped = rtSkipped(), not = skipped ? ' (' + skipped + ' is not counted)' : '';
+    var any = Object.keys(sums.mistakes || {}).some(function (id) { return sums.mistakes[id] > 0; });
+    if (!r.total) return any ? 'No mistakes of a named type came up in ' + when + not + ', so there is nothing to reteach yet.' :
+      'No mistakes came up in ' + when + ', so there is nothing to reteach yet.';
+    if (r.total < r.need) return 'Only ' + plural(r.total, 'mistake', 'mistakes') + ' of a named type came up in ' + when + not + '. It takes at least ' + r.need + ' to choose what to reteach.';
+    return 'No mistake type came up in ' + r.each + ' or more problems in ' + when + not + ', so none stands out to reteach yet.';
+  }
+  function rtBox(sums) {
+    var sec = panel('rt-title', 'What to reteach tomorrow');
+    sec.id = 'rt';
+    sec.classList.add('t-reteach');
+    var r = RT.pick(sums.mistakes, RCFG, { label: rtLabel, has: rtHas });
+    if (!r.enough) {
+      sec.appendChild(h('p', { class: 't-empty', id: 'rt-few', text: rtFewText(r, sums) }));
+      return sec;
+    }
+    var skipped = rtSkipped();
+    sec.appendChild(h('p', { class: 't-sub', id: 'rt-sub', text: (r.rows.length === 1 ? 'The mistake that came up most' : 'The ' + r.rows.length + ' mistakes that came up most') +
+      ' in ' + periodName(state.period) + (skipped ? ', not counting ' + skipped : '') + ', each with a question to ask and ' + RCFG.warmups + ' warm-ups, easiest first.' }));
+    sec.appendChild(h('ol', { class: 'rt-list', id: 'rt-list' }, r.rows.map(function (row, i) {
+      var d = RTD[row.id], n = i + 1;
+      return h('li', { class: 'rt-item', 'data-mistake': row.id },
+        h('div', { class: 'rt-head' },
+          h('h3', { class: 'rt-label', id: 'rt-' + n + '-title', text: rtLabel(row.id) }),
+          h('p', { class: 'rt-count', text: 'Came up in ' + plural(row.n, 'problem', 'problems') + '.' })),
+        h('p', { class: 'rt-ask' }, h('strong', { text: 'Ask: ' }), d.ask),
+        h('details', { class: 'rt-warm-box' },
+          h('summary', { id: 'rt-' + n + '-warm', text: 'Warm-ups (' + d.items.length + ')' }),
+          h('ol', { class: 'rt-warm', 'aria-labelledby': 'rt-' + n + '-warm rt-' + n + '-title' }, d.items.map(rtProblem))));
+    })));
+    sec.appendChild(h('div', { class: 'check-row' },
+      h('button', { type: 'button', class: 'btn btn--primary', id: 'rt-print', 'aria-describedby': 'rt-print-note', onclick: function () { rtPrint(r.rows); } }, 'Print for the board')));
+    sec.appendChild(h('p', { class: 'field-note', id: 'rt-print-note', text: 'The questions and warm-ups for the class, then the answers starting on a new page.' }));
+    return sec;
+  }
+  // the sheet for the board: each type in the student page's own words, its question and its warm-ups; then the key for
+  // the teacher (the catalog label, "Ask:" and the answers, in the same order) on a page of its own
+  function rtSheet(rows) {
+    var sheet = h('section', { class: 'print-sheet rt-sheet', id: 'print-sheet', lang: 'en', 'aria-hidden': 'true', 'data-kind': 'reteach' },
+      h('h1', { text: RT_SHEET }));
+    var key = h('section', { class: 'print-key' }, h('h1', { text: 'Answer key' }));
+    rows.forEach(function (row, i) {
+      var d = RTD[row.id], n = (i + 1) + '. ';
+      sheet.appendChild(h('section', { class: 'rt-sheet-type', 'data-mistake': row.id },
+        h('h2', { text: n + d.name }),
+        h('p', { class: 'rt-sheet-ask', text: d.ask }),
+        h('ol', { class: 'rt-sheet-warm' }, d.items.map(rtProblem))));
+      key.appendChild(h('section', { class: 'rt-key-type', 'data-mistake': row.id },
+        h('h2', { text: n + rtLabel(row.id) }),
+        h('p', { class: 'rt-key-ask' }, h('strong', { text: 'Ask: ' }), d.ask),
+        h('ol', null, d.items.map(function (it) {
+          return h('li', null, mathText(it.answer, it.answerProse), it.story ? ' (or an equivalent ' + (/[<>≤≥]/.test(it.answer) ? 'inequality' : 'equation') + ')' : null);
+        }))));
+    });
+    sheet.appendChild(key);
+    return sheet;
+  }
+  // one sheet in the page at a time, at the end of the body, printed with the browser's own print; the print styles show
+  // only it while html.is-printing is on. The title and the address are the sheet's while it prints (the browser's header
+  // and footer show them, and the address after # is the class code and the key); all three go back after printing, or
+  // on the next press or key in a browser that never says printing is over.
+  function rtPrint(rows) {
+    var old = document.querySelector('.print-sheet');
+    if (old) old.parentNode.removeChild(old);
+    document.body.appendChild(rtSheet(rows));
+    var root = document.documentElement, title = document.title, href = String(window.location.href), finished = false;
+    var bare = href.indexOf('#') >= 0 && rtAddress(href.split('#')[0]);
+    var done = function () {
+      if (finished) return;
+      finished = true;
+      window.removeEventListener('afterprint', done);
+      document.removeEventListener('pointerdown', done, true);
+      document.removeEventListener('keydown', done, true);
+      root.classList.remove('is-printing');
+      if (document.title === RT_SHEET) document.title = title;
+      if (bare && String(window.location.href) === href.split('#')[0]) rtAddress(href);
+    };
+    document.title = RT_SHEET;
+    root.classList.add('is-printing');
+    window.addEventListener('afterprint', done);
+    window.setTimeout(function () {
+      if (!finished) { document.addEventListener('pointerdown', done, true); document.addEventListener('keydown', done, true); }
+    }, 0);
+    try { window.print(); } catch (e) { done(); }
+  }
+  // the page's address, changed in place (no new history entry, no hashchange, nothing loaded); false when the browser refuses
+  function rtAddress(url) {
+    try { window.history.replaceState(window.history.state, '', url); return true; } catch (e) { return false; }
+  }
+
   // ---------------------------------------------------------------- "Make a link for my class" (ideas step 2)
   // One panel, built once and moved into place on every render (render() clears #t-main), so what the teacher typed and
   // the focus stay. The engine reads a worksheet; math.js, which it needs, is loaded only when "My own worksheet" is
@@ -219,7 +380,7 @@
     { id: 'set', label: 'Problems from the app (ids or links)' },
     { id: 'p', label: 'My own worksheet' }
   ];
-  var lk = { node: null, kind: 'skill', skill: '', standard: '', ids: '', sheet: '', cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
+  var lk = { node: null, kind: 'skill', skill: '', standard: '', ids: '', sheet: '', unit: '', cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
   var lkIds = null;
   function lkHasId(id) {
     if (!lkIds) { lkIds = {}; LM.ids.forEach(function (x) { lkIds[x] = true; }); }
@@ -227,6 +388,10 @@
   }
   function lkSkill(id) { for (var i = 0; i < LM.skills.length; i++) if (LM.skills[i].id === id) return LM.skills[i]; return null; }
   function lkStandard(code) { for (var i = 0; i < LM.standards.length; i++) if (LM.standards[i].code === code) return LM.standards[i]; return null; }
+  function lkUnit(id) { for (var i = 0; i < LM.units.length; i++) if (LM.units[i].id === id) return LM.units[i]; return null; }
+  // a link that only sets the unit: the default kind ("A skill") with no skill picked, as the Unit note says. Any other
+  // kind with nothing picked or typed keeps its "Pick … first" line, so a link that opens nothing is never made by mistake
+  function lkUnitOnly() { return lk.kind === 'skill' && !lk.skill; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   // the student page beside this one: "/" when the server serves this page at /teacher, standalone.html beside a
   // teacher.html opened from the files
@@ -301,7 +466,7 @@
     if (!sec) sec = lk.node = h('section', { class: 'panel t-links', id: 'lk', 'aria-labelledby': 'lk-title' });
     clear(sec);
     sec.appendChild(h('h2', { class: 'step-title', id: 'lk-title', tabindex: '-1' }, 'Make a link for my class'));
-    sec.appendChild(h('p', { class: 't-sub', text: 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems only, never anything about a student.' }));
+    sec.appendChild(h('p', { class: 't-sub', text: 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems or a unit only, never anything about a student.' }));
     var fs = h('fieldset', { class: 'lk-kinds' }, h('legend', { text: 'What the link opens' }));
     LK_KINDS.forEach(function (k) {
       var r = h('input', { type: 'radio', name: 'lk-kind', id: 'lk-kind-' + k.id, value: k.id, checked: lk.kind === k.id });
@@ -310,6 +475,13 @@
     });
     sec.appendChild(fs);
     sec.appendChild(lkPicker());
+    // class pacing (ideas step 5): the unit the class is on; the student's path, today's quest and "Today's session"
+    // follow it (?unit=), and nothing is locked
+    var su = h('select', { id: 'lk-unit', class: 'lk-select', 'aria-describedby': 'lk-unit-note' }, h('option', { value: '', text: 'No unit' }));
+    LM.units.forEach(function (u) { su.appendChild(h('option', { value: u.id, text: u.name })); });
+    su.value = lk.unit;
+    su.addEventListener('change', function () { lk.unit = su.value; lkStale(); });
+    sec.appendChild(lkField('lk-unit', 'Unit (optional)', su, 'Students’ suggested practice follows this unit. Nothing is locked. Leave the skill empty for a link that only sets the unit.'));
     var cls = h('input', { type: 'text', id: 'lk-class', class: 'lk-class', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', maxlength: '12', 'aria-describedby': 'lk-class-note' });
     cls.value = lk.cls;
     cls.addEventListener('input', function () { lk.cls = cls.value; lk.clsTouched = true; lkStale(); });
@@ -318,6 +490,8 @@
     var out = h('div', { class: 'lk-out', id: 'lk-out' });
     lkResult(out);
     sec.appendChild(out);
+    // the way to the printables (ideas step 3): the student page's teacher view prints them for the open problem's skill
+    sec.appendChild(h('p', { class: 'field-note', id: 'lk-print', text: 'To print an exit ticket or a “Find the mistake” sheet on a skill, open its link with &teacher=1 added at the end, turn on the teacher view in “For teachers” at the bottom of the page, and use “More to print”.' }));
     if (focusId && $(focusId)) $(focusId).focus();
     return sec;
   }
@@ -340,9 +514,11 @@
     return at + ' has a character a link can’t carry.';
   }
   function lkMake() {
-    var o = { kind: lk.kind, values: [], cls: lk.cls }, notes = [], error = '', list = null, summary = '', tip = false;
+    var un = lkUnit(lk.unit), unitOnly = !!un && lkUnitOnly();
+    var o = { kind: lk.kind, values: [], cls: lk.cls, unit: un ? un.id : '' }, notes = [], error = '', list = null, summary = '', tip = false;
     if (String(lk.cls || '').trim() && !LKS.classCode(lk.cls)) error = 'A class code has 6 letters and numbers, like K7M2QX. Check it, or leave the box empty.';
-    if (lk.kind === 'skill') {
+    if (unitOnly) summary = 'This link opens no problems. It sets the unit: students’ suggested practice follows “' + un.name + '”.';
+    else if (lk.kind === 'skill') {
       var sk = lkSkill(lk.skill);
       if (!sk) error = error || 'Pick a skill first.';
       else { o.values = [sk.id]; summary = 'This link opens ' + plural(sk.n, 'problem', 'problems') + ' of the skill “' + sk.name + '”.'; }
@@ -368,6 +544,9 @@
       if (!w.problems.length) error = error || (w.lines.length ? 'The checker can’t read any of these lines yet, so there is no link.' : 'Type at least one problem first.');
       else { o.values = w.problems; list = w.problems; summary = 'This link opens ' + (w.problems.length === 1 ? 'your problem.' : 'your ' + w.problems.length + ' problems, in this order.'); }
     }
+    if (un && !unitOnly && summary) summary += ' Students’ suggested practice follows the unit “' + un.name + '”.';
+    // only a student who opens this link follows the unit, not one who joins with the code or the join link at the top
+    if (un && summary) summary += $('student-link') ? ' Share this link in place of the join link at the top: only students who open it follow the unit.' : ' Only students who open this link follow the unit.';
     var q = error ? '' : LKS.write(o, LCFG);
     if (!error && !q) error = 'There is nothing for this link to open yet.';
     lk.error = error; lk.notes = notes; lk.tip = tip;
@@ -421,6 +600,26 @@
     lkSyncCode();
   }
 
+  // ---------------------------------------------------------------- "Read a card code" (ideas step 6)
+  // A student's closed hand-off card ("Show your teacher") carries a short card code; typed here, the card is drawn with
+  // the student page's own renderer (src/cardcode.js draw(), every skill's English name from window.StepCheckSkills and
+  // the catalog's labels), so the teacher reads it without walking over. Read in this browser; stored and sent nowhere.
+  // One panel, built once and moved into place on every render, so what was typed and the card shown stay: on the
+  // dashboard right under the totals, on the other screens before the link maker (a teacher reading codes in class
+  // scrolls as little as it can be made).
+  var CCD = window.StepCheckCardCode, SKN = window.StepCheckSkills || {};
+  var cc = { node: null };
+  function ccPlace(main) {
+    if (!CCD) return;
+    if (!cc.node) {
+      cc.node = panel('cc-title', 'Read a card code');
+      cc.node.id = 'cc-panel';
+      cc.node.appendChild(CCD.reader(document, { id: 'cc', level: 3, name: function (id) { return SKN[id] || id; }, label: function (id) { return D.mistakeById(id).label; },
+        intro: 'A student can show you a short code from under “Show your teacher”. Type it here to see their card on your screen. It is read here, in your browser, and kept nowhere.' }));
+    }
+    main.appendChild(cc.node);
+  }
+
   // ---------------------------------------------------------------- views
   function renderMake(main) {
     var sec = panel('make-title', 'Make a class code');
@@ -433,6 +632,7 @@
       h('button', { type: 'button', class: 'btn btn--primary', id: 'btn-make', disabled: state.loading, onclick: makeClass }, state.loading ? 'Making a code…' : 'Make a class code')));
     if (state.error) sec.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error }));
     main.appendChild(sec);
+    ccPlace(main);   // "Read a card code" before the link maker: a teacher reading codes in class finds it with less scrolling
     lkPlace(main);
   }
 
@@ -462,6 +662,7 @@
       h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code') :
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-retry', onclick: load }, 'Try again')));
     main.appendChild(sec);
+    ccPlace(main);
     lkPlace(main);
   }
 
@@ -480,7 +681,7 @@
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: load }, state.loading ? 'Refreshing…' : 'Refresh'),
       h('span', { class: 't-updated', text: state.updated ? 'Updated ' + state.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '' })));
     if (state.error) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
-    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); lkPlace(main); return; }
+    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); ccPlace(main); lkPlace(main); return; }
 
     var sums = state.data.periods[state.period];
     var done = total(sums.finished), open = total(sums.unfinished), attempts = done + open;
@@ -489,6 +690,9 @@
       tile('Problems finished', done),
       tile('Started, not finished', open),
       tile('Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null)));
+    // "Read a card code" (ideas step 6) right under the totals, before "What to reteach tomorrow" and the tables: a teacher
+    // reading codes in class finds it on the first screen (it does not dim while the totals refresh: src/teacher.css)
+    ccPlace(body);
     if (!attempts && !total(sums.mistakes)) {
       var empty = panel('empty-title', 'No practice counted in ' + periodName(state.period) + ' yet');
       empty.appendChild(h('p', { text: 'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link above.' }));
@@ -496,6 +700,7 @@
     } else {
       var mis = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once.');
       mis.appendChild(mistakesTable(sums, attempts));
+      if (rtOn()) body.appendChild(rtBox(sums));   // "What to reteach tomorrow", above the table (ideas step 4)
       body.appendChild(mis);
       var pro = panel('problems-title', 'Problems', 'Problems students started, with the ones left unfinished most often first.');
       pro.appendChild(problemsTable(sums));
@@ -509,6 +714,7 @@
         h('li', { text: 'A problem counts as finished when every step checks out and the answer is reached.' }),
         h('li', { text: 'It counts as not finished when a student checked their work at least once, then went to another problem or left the page. If the student comes back and finishes, it moves to finished.' }),
         h('li', { text: 'Each mistake type counts once per problem. Mistakes in the sample work aren’t counted.' }),
+        h('li', { text: '“What to reteach tomorrow” is in the 7-day view: the mistake types that came up most, from the same counts. “Other or unclear” is left out of it.' }),
         h('li', { text: 'Only students who joined with your code are counted. Anyone with the code can join, so treat the totals as a guide, not a grade.' }),
         h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' }))));
 
@@ -532,6 +738,7 @@
     sec.appendChild(h('p', { text: 'The class code and all its totals are gone from the server. Students using the code are no longer counted.' }));
     sec.appendChild(h('div', { class: 'check-row' }, h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code')));
     main.appendChild(sec);
+    ccPlace(main);
     lkPlace(main);
   }
 
