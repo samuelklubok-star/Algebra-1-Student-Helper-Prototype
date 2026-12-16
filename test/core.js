@@ -12,6 +12,7 @@
  * test/aria-core/*.yml, re-recorded on purpose with CORE_ARIA_UPDATE=1 CORE_ONLY=aria node test/core.js; fixer: the fixer's review of version 1 after the
  * merge: the leak guard on an empty sheet, the door's words and example, the door again under a rung, the math keys on
  * a phone, Check over the grid, a note line's number, K17's card words, the teacher page on the core build).
+ * The switch matrix opens its rows' pages CORE_MATRIX_PAR (default 4) at a time and checks them in order afterwards.
  * Run: node test/core.js
  */
 'use strict';
@@ -243,7 +244,9 @@ async function browser() {
     .concat(coreIds.map((id) => rowOf('off alone: ' + id, true, coreIds.filter((x) => x !== id))))
     .concat(bundles.map((b) => rowOf('keep ' + b.join('+'), true, b)));
   let matrixOk = 0, turnsOn = 0, keepRows = 0;
-  for (const row of settings) {
+  // each row is its own page; CORE_MATRIX_PAR (default 4) rows run at once (the rows mostly wait for a page to load and
+  // for Check and the hint to settle), and the checks below then run in the rows' own order, so the output is the same
+  const runRow = async (row) => {
     const o = await open({ w: 1366, h: 900, cfg: row.cfg });
     const r = await o.page.evaluate(async (all) => {
       const wait = (ms) => new Promise((res) => setTimeout(res, ms));
@@ -258,6 +261,17 @@ async function browser() {
       const hinted = !!document.querySelector('[data-fk="hint-1"]');
       return { prob, flagged, hinted, on };
     }, coreIds);
+    const errors = o.errors.slice();
+    await o.ctx.close();
+    return { r, errors };
+  };
+  const par = Math.max(1, Number(process.env.CORE_MATRIX_PAR) || 4), results = new Array(settings.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(par, settings.length) }, async () => {
+    while (next < settings.length) { const i = next++; results[i] = await runRow(settings[i]); }
+  }));
+  settings.forEach((row, i) => {
+    const r = results[i].r, o = { errors: results[i].errors };
     const want = expectOn(row.coreOnNow, row.keep || (row.coreOnNow ? LC.core.keep : []));
     const differ = coreIds.filter((id) => r.on[id] !== want[id]);
     ok(differ.length === 0, 'matrix ' + row.name + ': the page\'s featureOn is the switch\'s rule', differ.map((id) => id + '=' + r.on[id]));
@@ -278,8 +292,7 @@ async function browser() {
     ok(r.flagged, 'matrix ' + row.name + ': Check flags a slip', r);
     ok(r.hinted || !/9x \+ 7 = 25/.test(r.prob), 'matrix ' + row.name + ': the hint works', { prob: r.prob, hinted: r.hinted });
     if (!o.errors.length && r.flagged) matrixOk++;
-    await o.ctx.close();
-  }
+  });
   console.log('Switch matrix: ' + matrixOk + ' of ' + settings.length + ' settings with 0 page errors and Check working; ' + turnsOn + ' of ' + keepRows + ' keep rows turn their id on; ' +
     coreIds.length + ' off-alone rows');
   await br.close();
