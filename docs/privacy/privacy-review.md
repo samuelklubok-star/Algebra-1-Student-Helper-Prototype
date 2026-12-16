@@ -490,7 +490,11 @@ hands it to the browser's print dialog; the sheet holds the mistake names, the q
 and no class code, name, date or count. Most browsers add a header and footer to a printout by default: the date, the
 page's title and its address, and the dashboard's own title has the class code and its address the code and the key
 that can delete the class. So while the sheet prints, the title is "Warm-ups" and the address has no # part (changed in
-place, nothing loaded or sent); both go back when printing ends (the review of ideas step 4). Nothing is stored in the
+place, nothing loaded or sent); both go back when printing ends (the review of ideas step 4). Printing the dashboard
+itself with Ctrl+P or Command+P does the same: the page catches the key, changes the title to "Teacher dashboard ·
+Algebra Step Checker" and drops the # part of the address, then prints, and both come back after. The browser's own
+Print menu changes only the title: Chromium reads the address for the footer before the page is told printing starts,
+so docs/for-teachers.md says to use Ctrl+P or turn off the print dialog's headers and footers. Nothing is stored in the
 browser or sent, and no AI is called. As with the table, a small class's counts can be one student's: the box adds
 nothing to what the totals already say about them.
 
