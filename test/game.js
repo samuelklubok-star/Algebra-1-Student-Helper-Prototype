@@ -9,6 +9,8 @@
  *  - abilities by skill, the rocket's parts, the bosses (locked, ready, launched), the quest;
  *  - every boss problem is original (not a practice problem), and the engine finishes it with a worked answer;
  *  - every ability and launch has a bit in the save code;
+ *  - class pacing (ideas step 5): pace() on four records and every unit ('unit', 'route', 'none'), the nearest first,
+ *    the session's target and the quest from the paced path;
  *  - ES5, no DOM, storage, network or clock.
  */
 'use strict';
@@ -337,6 +339,115 @@ ok(!/document|window\.|localStorage|fetch\(|Date\.now|new Date\(\)/.test(src), '
   ok(back.ok && back.snapshot.xp === 14, 'the save code is unchanged (XP is the one count it carries)');
 }
 
+// ------------------------------------------------------------------ 9. class pacing (ideas step 5): pace()
+// A ?unit= link steers the path to one region: the unit's skills when one can be practiced now, else the open skills
+// under them (nearest first), else the path as given. Never a skill outside these, never a lock, nothing changed.
+let paceTable = '', paceUnits = 0;
+{
+  const units = [];
+  skills.forEach((s) => { if (units.indexOf(s.unit) < 0) units.push(s.unit); });
+  // the skills under id that lead into it: reached through skills not done (a done skill is in place, so what sits under
+  // it opens nothing more), the same rule pace() keeps, written here on its own
+  const under = (id, statusOf) => {
+    const out = {}, todo = [id], live = (p) => ['done', 'refresh'].indexOf(statusOf(p)) < 0;
+    while (todo.length) { const x = todo.pop(); (cat.byId[x].prerequisites || []).forEach((p) => { if (!out[p] && live(p)) { out[p] = true; todo.push(p); } }); }
+    return out;
+  };
+  const rec = (doneUnits, extra) => {
+    let st = P.init();
+    cat.ids.filter((id) => doneUnits.indexOf(cat.byId[id].unit) >= 0 || (extra || []).indexOf(id) >= 0).forEach((id) => { st = P.step(cat, st, { type: 'mark-done', id, source: 'diagnostic', today: DAY }); });
+    return st;
+  };
+  const records = { new: rec([]), ground: rec(['foundations']), midway: rec(['foundations', 'number', 'expressions']), late: rec(['foundations', 'number', 'expressions', 'linear-equations', 'systems', 'functions', 'linear-functions']) };
+  const counts = {};
+  Object.keys(records).forEach((name) => {
+    const st = records[name], statusOf = (id) => P.status(cat, st, id, DAY), pth = GM.path(cat.ids, w, statusOf);
+    const frozen = JSON.stringify(pth);
+    ok(GM.pace(pth, { cat, statusOf }).from === null && JSON.stringify(GM.pace(pth, { cat, statusOf }).ids) === frozen, name + ': no unit: the path as given');
+    ok(GM.pace(pth, { unit: 'nope', cat, statusOf }).from === null && JSON.stringify(GM.pace(pth, { unit: 'nope', cat, statusOf }).ids) === frozen, name + ': a unit the catalog has no skill of: the path as given');
+    units.forEach((u) => {
+      const r = GM.pace(pth, { unit: u, cat, statusOf });
+      counts[r.from] = (counts[r.from] || 0) + 1;
+      const now = (id) => statusOf(id) === 'open' || statusOf(id) === 'working';
+      const mine = pth.filter((id) => cat.byId[id].unit === u);
+      ok(JSON.stringify(pth) === frozen, name + '/' + u + ': the path given is not changed');
+      {
+        const todo = cat.ids.filter((id) => cat.byId[id].unit === u && ['done', 'refresh'].indexOf(statusOf(id)) < 0);
+        const below = {}; todo.forEach((id) => Object.assign(below, under(id, statusOf)));
+        const want = Object.keys(below).filter((id) => cat.byId[id].unit !== u).sort();
+        ok(JSON.stringify(Object.keys(r.under).sort()) === JSON.stringify(want) && Object.keys(r.under).every((id) => ['done', 'refresh'].indexOf(statusOf(id)) < 0 && r.under[id] >= 1),
+          name + '/' + u + ': "under" is every skill of another unit that leads into it through skills not done, never a done one');
+      }
+      ok(r.unit === u && r.ids.every((id) => pth.indexOf(id) >= 0), name + '/' + u + ': only skills of the path');
+      if (r.from === 'unit') {
+        ok(mine.some(now) && JSON.stringify(r.ids) === JSON.stringify(mine), name + '/' + u + ': "unit": the path\'s skills of the unit, in its order');
+        ok(now(r.ids[0]), name + '/' + u + ': "unit": the first can be practiced now');
+      } else if (r.from === 'route') {
+        const todo = cat.ids.filter((id) => cat.byId[id].unit === u && ['done', 'refresh'].indexOf(statusOf(id)) < 0);
+        const below = {}; todo.forEach((id) => Object.assign(below, under(id, statusOf)));
+        const route = r.ids.filter((id) => cat.byId[id].unit !== u);
+        ok(!mine.some(now), name + '/' + u + ': "route" only when no skill of the unit can be practiced now');
+        ok(route.length > 0 && route.every((id) => below[id] && now(id)), name + '/' + u + ': "route": open skills under a skill of the unit not done yet');
+        ok(JSON.stringify(r.ids.slice(route.length)) === JSON.stringify(mine), name + '/' + u + ': "route": the unit\'s own skills after them');
+        ok(pth.filter((id) => below[id] && now(id) && cat.byId[id].unit !== u).length === route.length, name + '/' + u + ': "route": every such skill of the path');
+      } else {
+        ok(r.from === 'none' && JSON.stringify(r.ids) === frozen, name + '/' + u + ': "none": the path as given');
+        ok(!mine.some(now), name + '/' + u + ': "none" only when no skill of the unit can be practiced now');
+      }
+    });
+  });
+  // the nearest first: a skill right under the unit before one further down
+  {
+    const statusOf = (id) => ({ a: 'open', b: 'open', c: 'locked', d: 'locked' })[id];
+    const toy = { ids: ['a', 'b', 'c', 'd'], byId: { a: { id: 'a', unit: 'g', prerequisites: [] }, b: { id: 'b', unit: 'g', prerequisites: [] }, c: { id: 'c', unit: 'm', prerequisites: ['a'] }, d: { id: 'd', unit: 'u', prerequisites: ['b', 'c'] } } };
+    const r = GM.pace(['a', 'b', 'd'], { unit: 'u', cat: toy, statusOf });
+    ok(r.from === 'route' && JSON.stringify(r.ids) === '["b","a","d"]', 'route: the skill one link under the unit before the one two links under (' + JSON.stringify(r) + ')');
+    const r2 = GM.pace(['a', 'b', 'd'], { unit: 'u', cat: toy, statusOf: (id) => (id === 'd' ? 'done' : statusOf(id)) });
+    ok(r2.from === 'none' && JSON.stringify(r2.ids) === '["a","b","d"]', 'none: every skill of the unit done, the path as given');
+    const r3 = GM.pace(['a', 'b', 'd'], { unit: 'u', cat: toy, statusOf: (id) => (id === 'd' ? 'working' : statusOf(id)) });
+    ok(r3.from === 'unit' && JSON.stringify(r3.ids) === '["d"]', 'unit: a working skill of the unit counts as "can be practiced now"');
+    ok(GM.pace(null, { unit: 'u', cat: toy, statusOf }).from === 'none', 'an empty path with a unit: "none", nothing thrown');
+    // a done skill in the middle of a chain: what sits under it opens nothing more in the unit, so it is not on the route
+    // (e <- f (done) <- g, and e <- h; the unit's skill e is locked by h alone)
+    const toy2 = { ids: ['g', 'f', 'h', 'e'], byId: { g: { id: 'g', unit: 'x', prerequisites: [] }, f: { id: 'f', unit: 'y', prerequisites: ['g'] }, h: { id: 'h', unit: 'x', prerequisites: [] }, e: { id: 'e', unit: 'u', prerequisites: ['f', 'h'] } } };
+    const st2 = (id) => ({ g: 'open', f: 'done', h: 'open', e: 'locked' })[id];
+    const r4 = GM.pace(['g', 'h', 'e'], { unit: 'u', cat: toy2, statusOf: st2 });
+    ok(r4.from === 'route' && JSON.stringify(r4.ids) === '["h","e"]' && JSON.stringify(r4.under) === '{"h":1}', 'route: never through a done skill (g sits under the done f, so only h leads into the unit) (' + JSON.stringify(r4) + ')');
+    const r5 = GM.pace(['g', 'e'], { unit: 'u', cat: toy2, statusOf: (id) => (id === 'h' ? 'done' : st2(id)) });
+    ok(r5.from === 'none' && JSON.stringify(r5.under) === '{}', 'none: an open skill only under a done one is no route (' + JSON.stringify(r5) + ')');
+  }
+  // the real record the review found: a skill under a done quadratics skill was put first for Systems
+  {
+    const doneIds = ['num-add-sub-radicals', 'expr-poly-standard-form', 'expr-divide-monomials', 'expr-mono-times-poly', 'sys-graph-solve', 'quad-factor-rearrange'];
+    ok(doneIds.every((id) => cat.byId[id]), 'the review\'s record: every skill is on the map');
+    let st = P.init();
+    doneIds.forEach((id) => { st = P.step(cat, st, { type: 'mark-done', id, source: 'diagnostic', today: DAY }); });
+    const statusOf = (id) => P.status(cat, st, id, DAY), pth = GM.path(cat.ids, w, statusOf), r = GM.pace(pth, { unit: 'systems', cat, statusOf });
+    const route = r.ids.filter((id) => cat.byId[id].unit !== 'systems');
+    ok(r.from === 'route' && route.indexOf('expr-factor-gcf') < 0 && !r.under['expr-factor-gcf'] && /^found-/.test(r.ids[0]),
+      'the review\'s record (?unit=systems): no "Factor out the GCF" (it sits only under a done quadratics skill); a Ground work skill first (' + route.slice(0, 6).join(', ') + ')');
+    const SS = require('../src/session.js'), tg = SS.target({ startHere: [], path: r.ids, statusOf });
+    ok(Object.prototype.hasOwnProperty.call(r.under, tg), 'the review\'s record: the session\'s target leads into Systems (' + tg + ')');
+  }
+  // the session's target from the paced lists (the page: SS.target with paceStart's starting points and the paced path)
+  {
+    const SS = require('../src/session.js');
+    const st = records.midway, statusOf = (id) => P.status(cat, st, id, DAY), pth = GM.path(cat.ids, w, statusOf);
+    const r = GM.pace(pth, { unit: 'statistics', cat, statusOf });
+    const tg = SS.target({ startHere: ['lin-two-step'].filter((id) => r.ids.indexOf(id) >= 0), path: r.ids, statusOf });
+    ok(r.from === 'unit' && cat.byId[tg].unit === 'statistics' && SS.target({ startHere: [], path: pth, statusOf }) !== tg,
+      'a unit changes the session\'s target: statistics, where the usual pick is ' + SS.target({ startHere: [], path: pth, statusOf }) + ' (' + tg + ')');
+    const q = GM.quest(DAY, r.ids, null);
+    ok(q.skill === r.ids[0] && cat.byId[q.skill].unit === 'statistics', 'today\'s quest from the paced path is a skill of the unit');
+  }
+  paceTable = Object.keys(counts).map((k) => k + ' ' + counts[k]).join(', ');
+  paceUnits = units.length;
+  // ES5 and no DOM in the new code
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'game.js'), 'utf8');
+  ok(!/=>|\blet\b|\bconst\b|`/.test(src.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')), 'src/game.js is still plain ES5');
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL game: ' + f));
+console.log('Class pacing over 4 records × ' + paceUnits + ' units: ' + paceTable);
 console.log(`Game layer: Regents weights from NYSED (N ${(mids.N / midTotal * 100).toFixed(1)}%, A ${(mids.A / midTotal * 100).toFixed(1)}%, F ${(mids.F / midTotal * 100).toFixed(1)}%, S ${(mids.S / midTotal * 100).toFixed(1)}%), streaks, abilities, 5 boss problems; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

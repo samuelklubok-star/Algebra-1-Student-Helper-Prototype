@@ -52,11 +52,10 @@ function trust(cond, id, what) { checks++; if (!cond) hits.push({ id, what }); r
 
 // ---------------------------------------------------------------- 0. KNOWN
 // Today's real failures, each with its owner. K03's 19 rows went when proto/v1-hints was merged (version 1).
-const KNOWN = [
-  // 4. a decimal written with a comma, in K04 part 6's scope: waits for the owner's O11
-  { id: 'decimal-comma pool-num-accuracy-5', owner: 'K04-6' }
-];
-const KNOWN_MAX = 1;   // the merge: K03's 19 rows are fixed by proto/v1-hints and removed
+const KNOWN = [];
+// the merge: K03's 19 rows are fixed by proto/v1-hints and removed; the decimal comma's row (K04 part 6, O11) is fixed by
+// main's ideas step 1 (a comma between digits read both ways, src/engine.js commaRead) and removed at the merge with main
+const KNOWN_MAX = 0;
 
 // ---------------------------------------------------------------- 1. the rewrite sweep
 const REL = /(<=|>=|≤|≥|≈|<|>|=)/;

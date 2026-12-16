@@ -2,7 +2,7 @@
   "version": 1,
   "about": "The glossary behind \"math words you can tap\" (src/glossary.js). Each term: an id; the word in English and Spanish with the other forms that should match (capitals and accents never matter, except that a language entry with \"exact\": true needs its accents as written: the verb \"terminó\" is not \"término\"); a one-sentence meaning at about grade 6; a tiny example with small numbers. \"near\" lists the words that must stand just before or just after for a match (for a word that is also everyday language: \"the mean\", not \"What does 60 mean?\"); \"avoid\" lists the words that rule a match out; \"needs\" lists words of which one must be somewhere in the same block; \"when\" is \"data\" or \"other\" for the two meanings of range; \"basic\" marks the instruction words that give up their place when a block has more important words. \"skip\" lists phrases in which no word is marked (\"lowest terms\" is about a fraction, not a term). \"gives\" lists the numbers an example states or works out as its result (\"7\" for \"the number that makes it true: 7\"): next to a problem whose answer is just those numbers the example is held back. Chosen with scripts/glossary-count.js; checked by test/glossary.js.",
   "skip": {
-    "en": ["in terms of", "average rate", "zero product property", "zero pair", "zero pairs", "zero exponent", "zero slope", "zero and undefined slope", "function machine", "term by term", "lowest terms", "simplest terms"],
+    "en": ["in terms of", "average rate", "zero product property", "zero pair", "zero pairs", "zero exponent", "zero power", "zero slope", "zero and undefined slope", "function machine", "term by term", "lowest terms", "simplest terms"],
     "es": ["en términos de", "tasa de cambio promedio", "tasa promedio", "propiedad del producto cero", "par cero", "pares cero", "exponente cero", "pendiente cero", "término a término", "término por término"]
   },
   "terms": [
@@ -120,7 +120,7 @@
     },
     { "id": "factor",
       "en": { "word": "factor", "forms": ["factors", "factored", "factoring"],
-        "meaning": "A factor is a number or expression that is multiplied by another, and to factor is to rewrite something as factors multiplied together.",
+        "meaning": "A factor is a number or expression you multiply by another, and to factor is to write something as a product of factors.",
         "example": "2 and 7 are factors of 14, because 2 · 7 = 14." },
       "es": { "word": "factor", "forms": ["factores", "factorizar", "factoriza", "factorizas", "factorizado", "factorizada", "factorizando"],
         "meaning": "Un factor es un número o una expresión que se multiplica por otro, y factorizar es escribir algo como factores multiplicados.",
@@ -184,7 +184,7 @@
     },
     { "id": "irrational",
       "en": { "word": "irrational", "forms": ["irrational number", "irrational numbers"],
-        "meaning": "An irrational number is a number that cannot be written as a fraction of two whole numbers, so its decimal never ends and never repeats.",
+        "meaning": "An irrational number is a number you cannot write as a fraction of two whole numbers, so its decimal never ends or repeats.",
         "example": "The number π is irrational: 3.14159… goes on with no pattern." },
       "es": { "word": "irracional", "forms": ["irracionales", "número irracional", "números irracionales"],
         "meaning": "Un número irracional es un número que no se puede escribir como una fracción de dos números enteros, por eso su decimal nunca termina ni se repite.",

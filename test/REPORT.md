@@ -1,14 +1,14 @@
 # Math checker test report
 
-Engine version 0.13.0, run 2026-12-10.
+Engine version 0.13.0, run 2026-12-16.
 
 ```
-Step cases: 1695
-  First wrong step found in the right place: 1695/1695 (100%)
-  Finished / unfinished state correct: 1695/1695 (100%)
-  Mistake type detected (where specified): 553/553 (100%)
-  Cases fully passing: 1695/1695 (100%)
-Answer-leak guard: 608/608; picture facts (group, merged, picture) hold ids and written terms only: all pass
+Step cases: 1780
+  First wrong step found in the right place: 1780/1780 (100%)
+  Finished / unfinished state correct: 1780/1780 (100%)
+  Mistake type detected (where specified): 558/558 (100%)
+  Cases fully passing: 1780/1780 (100%)
+Answer-leak guard: 615/615; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 73 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
@@ -78,6 +78,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V1-K04-8 | v1 | D11: two steps joined by "so": put the second on its own line | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | V1-K04-9 | v1 | D11: two steps with only a space between | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | V1-K04-14 | v1 | review L10: "x = no solution" asks for the words alone, never "leave out words" (the answer is words) | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| MRG-1 | v1 | the merge with main (messy lines): a word answer after a letter is never cut to "x = no"; it keeps its own message | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | V1-K04-15 | v1 | review L10: "x is any number" asks for the words alone | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | V1-K04-16 | v1 | review L10: two inequality answers side by side are joined by a word the student picks, never split into two lines | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | V1-K04-16b | v1 | review L10 guard: two steps side by side keep "Put … on its own line" | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
@@ -126,6 +127,89 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | V1-K14-24 | v1 | K14: S02, 4x − 4 − 2x + 3 = 0 marks the + 3 (−6 is a size the line before had), not the right 4 | line 1 | line 1 (wrong) |  | pass |
 | V1-K02-19 | v1 | K02 A3: with modelGiven the quadratic formula lines alone finish the story | none | none (complete) |  | pass |
 | V1-K02-20 | v1 | K02 A3 guard: without the flag the same lines still ask for the equation first | none | none (need-equation) |  | pass |
+| NW1 | word | a mean story: the numbers added first, then divided (was: model-mismatch on line 1) | none | none (complete) |  | pass |
+| NW2 | word | a slope story: the rise and the run worked out first | none | none (complete) |  | pass |
+| NW3 | word | a ticket story: each product first | none | none (complete) |  | pass |
+| NW4 | word | a taxi story (Evaluate): the substituted term first | none | none (complete) |  | pass |
+| NW5 | word | a running total: a side line may use an earlier side line's result | none | none (complete) |  | pass |
+| NW6 | word | two of the numbers added in another order | none | none (complete) |  | pass |
+| NW7 | word | side work after the whole calculation | none | none (complete) |  | pass |
+| NW8 | word | side work, then the answer alone | none | none (complete) |  | pass |
+| NW9 | word | side work with its result off is a slip with the arithmetic, not with the story | line 1 | line 1 (wrong) |  | pass |
+| NW10 | word | guard: a true line with numbers the story does not use keeps "doesn't match the story" | line 1 | line 1 (wrong) |  | pass |
+| NW11 | word | guard: a true line whose value is no part of the target keeps "doesn't match the story" | line 1 | line 1 (wrong) |  | pass |
+| NW12 | word | guard: the story's numbers put together the wrong way keep "doesn't match the story" | line 1 | line 1 (wrong) |  | pass |
+| NW13 | numeric | guard: on a plain Simplify problem (no story) a number line is the work itself, judged as before | line 1 | line 1 (wrong) |  | pass |
+| NW14 | word | side work alone is correct so far (was: no-steps, "Write a full step") | none | none (incomplete) |  | pass |
+| NW15 | word | one signed term of a sum (−3 · −2 = 6 in 2(−2)² − 3(−2)) is side work (was: model-mismatch on line 3) | none | none (complete) |  | pass |
+| NW16 | word | the sum written with no "=" before any line checks out is side work (was: model-mismatch) | none | none (complete) |  | pass |
+| NW17 | word | "x" typed for times on a story with no letter (was: model-mismatch) | none | none (complete) |  | pass |
+| NW18 | numeric | "x" typed for times on a plain Simplify problem with no letter | none | none (complete) |  | pass |
+| NW19 | word | guard: a try at the whole problem with no "=" is never side work (9√3/9 is √3, a piece of 9/√3) | line 2 | line 2 (wrong) |  | pass |
+| NW20 | word | a sentence answer after the work is a note about the step (was: unreadable line 3) | none | none (complete) |  | pass |
+| NW21 | word | guard: a sentence with another number stays unreadable | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
+| NW22 | word | guard: a sentence that turns the answer down stays unreadable | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
+| NW23 | word | a sentence answer after a story's equation is a note too | none | none (complete) |  | pass |
+| NW25 | word | guard: "a equals 4" on a system story is a line of math, never a sentence answer (b = 4 is the line before) | unreadable line 8 | unreadable line 8 (unreadable) |  | pass |
+| NW24 | word | a word label in front of a chain of number work (was: unreadable) | none | none (complete) |  | pass |
+| DC1 | linear | a Spanish decimal comma (was: read as x = 2 or x = 5) | none | none (complete) |  | pass |
+| DC2 | linear | a decimal comma in English too | none | none (complete) |  | pass |
+| DC3 | rounding | a rounded answer with a decimal comma | none | none (complete) |  | pass |
+| DC4 | rounding | decimal commas in the problem and in every line | none | none (complete) |  | pass |
+| DC5 | linear | a decimal comma inside parentheses that is no point | none | none (complete) |  | pass |
+| DC6 | linear | three digits after a comma with a whole part of 0 are a decimal | none | none (complete) |  | pass |
+| DC7 | numeric | a decimal comma under a square root | none | none (complete) |  | pass |
+| DC8 | quadratic | x = 2,5 on a quadratic with roots 2 and 5: the decimal 2.5 needs another look and the list checks out, so the list stands | none | none (complete) |  | pass |
+| DC9 | quadratic | guard: with a space after the comma, x = 2, 5 stays two answers | none | none (complete) |  | pass |
+| DC10 | quadratic | guard: "x = 2 or x = 5" stays two answers | none | none (complete) |  | pass |
+| DC11 | linear | guard: a thousands comma stays a thousands comma | none | none (complete) |  | pass |
+| DC12 | quadratic | guard: a run of bare commas stays a list of answers | none | none (complete) |  | pass |
+| DC13 | system | guard: a point alone in its parentheses stays a point | none | none (complete) |  | pass |
+| DC14 | quadratic | two answers with a comma and no space, smallest first (was: flagged as the decimal 4.5) | none | none (complete) |  | pass |
+| DC15 | quadratic | two answers with a comma and no space, the negative first (was: flagged as -2.3) | none | none (complete) |  | pass |
+| DC16 | quadratic | x=-3,3 on x² − 9 = 0 (was: flagged as -3.3) | none | none (complete) |  | pass |
+| DC17 | absolute | x=-4,4 on \|x\| = 4 (was: flagged as -4.4) | none | none (complete) |  | pass |
+| DC18 | quadratic | neither reading checks out: the decimal reading stands, and the teacher sees how it was read | line 1 | line 1 (wrong) |  | pass |
+| DC19 | system | a system's two equations joined by a bare comma (was: the problem was not read) | none | none (complete) |  | pass |
+| DC20 | system | a Spanish system joined by a bare comma (was: the problem was not read) | none | none (complete) |  | pass |
+| DC21 | system | the two equations copied with a bare comma are a correct line (was: changes-solutions) | none | none (complete) |  | pass |
+| DC22 | quadratic | guard: x = 2,5 or x = 3 stays the decimal 2.5 and 3 | none | none (complete) |  | pass |
+| DC23 | numeric | a decimal comma in a product with parentheses (was: unreadable) | none | none (complete) |  | pass |
+| DC24 | numeric | a decimal comma in parentheses raised to a power (was: unreadable) | none | none (complete) |  | pass |
+| DC25 | numeric | a negative decimal comma squared, in Spanish (was: unreadable) | none | none (complete) |  | pass |
+| DC26 | numeric | a number times a negative decimal comma (was: unreadable) | none | none (complete) |  | pass |
+| DC27 | linear | three digits after the comma: the thousands reading needs another look and the decimal checks out (was: read as 2625) | none | none (complete) |  | pass |
+| DC28 | linear | the teacher sees how a decimal comma was read | none | none (complete) |  | pass |
+| DC29 | system | two numbers alone with a comma on a system are the point (was: a side calculation 2.5) | none | none (complete) |  | pass |
+| DC30 | system | two numbers alone with a comma and a space on a system are the point (was: unreadable) | none | none (complete) |  | pass |
+| DC31 | system | guard: the point with its values swapped is still flagged | line 1 | line 1 (wrong) | coordinates-swapped | pass |
+| MS1 | parsing | a line of words about the step is a note, and the lines after it are checked | none | none (complete) |  | pass |
+| MS2 | parsing | the same operation under both sides ("/2 /2") is a note | none | none (complete) |  | pass |
+| MS3 | parsing | ÷ and − under both sides are notes too | none | none (complete) |  | pass |
+| MS4 | parsing | step numbers in front of the lines | none | none (complete) |  | pass |
+| MS5 | parsing | "Step 1:" and a bullet in front of the lines | none | none (complete) |  | pass |
+| MS6 | parsing | words after the answer ("is the answer") and an arrow back to it | none | none (complete) |  | pass |
+| MS7 | parsing | "<-- answer" after the line | none | none (complete) |  | pass |
+| MS8 | parsing | a note after the step with no parentheses | none | none (complete) |  | pass |
+| MS9 | parsing | "!" and a smiley after the answer | none | none (complete) |  | pass |
+| MS10 | parsing | the Spanish note after the answer | none | none (complete) |  | pass |
+| MS11 | parsing | two steps on one line joined by an arrow: read as the last step | none | none (complete) |  | pass |
+| MS12 | parsing | an arrow line whose last step is a slip is still flagged | line 1 | line 1 (wrong) | move-term-sign | pass |
+| MS13 | parsing | a wrong answer with a note after it is still flagged | line 2 | line 2 (wrong) |  | pass |
+| MS14 | parsing | a label before a colon on a Simplify line | none | none (complete) |  | pass |
+| MS15 | parsing | a note word after an expression | none | none (complete) |  | pass |
+| MS16 | parsing | a bullet between a number and a letter is times | none | none (complete) |  | pass |
+| MS17 | parsing | guard: an answer turned down ("extraneous") keeps its words and is not read as the answer | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| MS18 | parsing | guard: "is not the answer" keeps its words | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| MS19 | parsing | guard: a math word after the number ("squared") keeps its words | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| MS20 | parsing | guard: "x -> 6" is no arrow between two steps | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| MS21 | parsing | guard: x => 4 is still x ≥ 4 | none | none (complete) |  | pass |
+| MS22 | parsing | guard: "is prime" after a factor keeps its words (a prime claim) | none | none (complete) |  | pass |
+| MS23 | parsing | a note between two steps of a system | none | none (complete) |  | pass |
+| MS24 | parsing | units on an inequality answer | none | none (complete) |  | pass |
+| MS25 | parsing | a note after a product of letters | none | none (complete) |  | pass |
+| MS26 | parsing | a slip with "is the answer" after a product of letters stays a slip | line 1 | line 1 (wrong) | inverse-operation | pass |
+| MS27 | parsing | a note after a power above 3 | none | none (complete) |  | pass |
 | RS1 | linear | 6 taken off the right side only (2x: the divide-one-term line has the same solution) | line 1 | line 1 (wrong) | one-side-only, divide-one-term | pass |
 | RS2 | linear | 6 taken off the right side only (3x control) | line 1 | line 1 (wrong) | one-side-only | pass |
 | RS3 | linear | multiplied by 4 to clear x/4 but not the 3 | line 1 | line 1 (wrong) | fraction-clearing | pass |
@@ -1559,9 +1643,9 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV84 | system | y found in a chain: y = 2(2) + 1 = 5 counts as y found | none | none (complete) |  | pass |
 | RV85 | system | y found in a chain after substitution: y = 6 - 4 = 2 | none | none (complete) |  | pass |
 | RV86 | system | guard: a false chain is still a wrong line | line 4 | line 4 (wrong) |  | pass |
-| RV87 | word | a unit word after the answer gets the plain words message, not powers | unreadable line 3 | unreadable line 3 (unreadable) |  | pass |
-| RV88 | linear | a short unit or a note in words gets the plain words message | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
-| RV89 | linear | a two-letter unit (cm) is a word | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
+| RV87 | word | a unit word after the answer is read (build step 1; it was the plain words message) | none | none (complete) |  | pass |
+| RV88 | linear | a note in parentheses after the step is read (build step 1; it was the plain words message) | none | none (complete) |  | pass |
+| RV89 | linear | a two-letter unit (cm) after the answer is read (build step 1) | none | none (complete) |  | pass |
 | RV90 | numeric | a unit on a number-only problem never names a letter the problem lacks | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | RV91 | linear | guard: two letters side by side keep the powers and * message | unreadable line 2 | unreadable line 2 (unreadable) |  | pass |
 | RV92 | word | dollar signs copied from a money story are read as numbers | none | none (complete) |  | pass |
@@ -1610,15 +1694,16 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RV135 | parsing | the problem copied as line 1 with its verb is read as its math | none | none (incomplete) |  | pass |
 | RV136 | parsing | the copied problem with "Solve:" and a word after it | none | none (complete) |  | pass |
 | RV137 | parsing | the Spanish verb on a copied problem is read the same way | none | none (complete) |  | pass |
-| RV138 | parsing | a unit word after the answer keeps the plain words message | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RV138 | parsing | a unit word after the answer is read (build step 1); a word inside the math keeps the plain words message (RV138b) | none | none (complete) |  | pass |
+| RV138b | parsing | a word inside the math still gets the plain words message | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
 | RV139 | data | a mean divided by the wrong count gets the mean sentence, not "put in order" | line 1 | line 1 (wrong) | data-value | pass |
 | RV140 | data | one middle of an even sorted list gets the median sentence (two share the middle) | line 2 | line 2 (wrong) | data-value | pass |
 | RV141 | data | the middle of the unsorted list keeps the "put the values in order" sentence | line 1 | line 1 (wrong) | median-unsorted, data-value | pass |
 | RV142 | literal | guard: x = 2 y - 1 with y a letter of the problem is one answer | none | none (complete) |  | pass |
 | RV143 | literal | guard: x = 2 y -1 with y a letter of the problem is one answer | none | none (complete) |  | pass |
-| RV144 | linear | guard: "2,5" alone stays unreadable, as before | none | unreadable line 1 (unreadable) |  | pass |
+| RV144 | linear | a decimal comma (ideas step 1, the owner's decision; was unreadable): "2,5" alone is 2.5, the answer | none | none (complete) |  | pass |
 | RV145 | linear | guard: "x = {2,5}" stays unreadable, as before | none | unreadable line 1 (unreadable) |  | pass |
-| RV146 | linear | guard: "2,5" after a right line stays unreadable | none | unreadable line 2 (unreadable) |  | pass |
+| RV146 | linear | a decimal comma (ideas step 1, the owner's decision; was unreadable): "2,5" after a right line is 2.5, the answer | none | none (complete) |  | pass |
 | RV147 | quadratic | a bare list with no space after the comma, -3,-2, is still the two answers | none | none (complete) |  | pass |
 | RE1 | linear | abs(x − 10) = 3 has two answers; x = 7 alone loses x = 13 | line 1 | line 1 (wrong) | lost-solution | pass |
 | RE2 | linear | abs(x − 10) = 3: both answers finish it | none | none (complete) |  | pass |
@@ -2333,6 +2418,13 @@ prime | yes | yes | pass |
 | K3L14 | Look at 4x⁴ in the problem. | no | no | pass |
 | K3L15 | Solve 3x = 6, so x = 2. | no | no | pass |
 | K3L16 | Try x = 2 in both: the problem comes out to 14, but line 1 comes out to 12. | no | no | pass |
+| DCL1 | Try x = 0,125. | yes | yes | pass |
+| DCL2 | The answer is 0,125 | yes | yes | pass |
+| DCL3 | x ≈ 0,333 | yes | yes | pass |
+| DCL4 | Is it x = 1,125? | yes | yes | pass |
+| DCL5 | So x = 2,000. | yes | yes | pass |
+| DCL6 | Is x = 2,5? | yes | yes | pass |
+| DCL7 | What can you do to both sides of 2x = 5? | no | no | pass |
 
 ## AI example verifier
 
@@ -2663,7 +2755,7 @@ prime | yes | yes | pass |
 | pool-lin-vars-both-sides-4 | Two tanks filling (story; equation Solve 31 + 3t = 19 + 5t) | lin-vars-both-sides | line 2 | move-term-sign | yes | pass |
 | pool-lin-vars-both-sides-5 | Solve 4x + 9 = 3x + 17 | lin-vars-both-sides | line 2 | move-term-sign | yes | pass |
 | pool-lin-vars-both-sides-6 | Solve 2x − 3 = 17 − 2x | lin-vars-both-sides | line 1 | move-term-sign | yes | pass |
-| pool-lin-vars-both-sides-7 | Ages in a few years (story; equation Solve 2(a + 3) = a + 3 + 13) | lin-vars-both-sides, lin-distribute | line 2 | distribute-partial | yes | pass |
+| pool-lin-vars-both-sides-7 | Ages in a few years (story; equation Solve 2(n + 3) = n + 3 + 13) | lin-vars-both-sides, lin-distribute | line 2 | distribute-partial | yes | pass |
 | pool-lin-vars-both-sides-8 | Solve 4(x − 3) = x + 12 | lin-vars-both-sides | line 3 | move-term-sign | yes | pass |
 | pool-lin-vars-both-sides-9 | Solve 6x + 6 = x − 19 | lin-vars-both-sides | line 3 | sign-slip | yes | pass |
 | pool-lin-fractions-decimals-1 | Part of a class (story; equation Solve x/3 + 4 = 10) | lin-fractions-decimals | line 3 | inverse-operation | yes | pass |

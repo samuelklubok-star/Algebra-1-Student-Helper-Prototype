@@ -27,19 +27,25 @@
  *       StepCheckDiagnostic.guessable; `check` is StepCheck.check: `finish` is true only when the engine calls line 1
  *       of the problem's own solution right and the problem not finished (finishLine(problem, check) -> { ok, line }).
  *   gather({ target, cat, problems, isDone | statusOf, solved, seen, guessable, check, hasAttempts, reviewDue, example,
- *       seed }) -> the object plan() takes (practiceProblems and relatedDone built with the two helpers above).
+ *       learnLines, seed }) -> the object plan() takes (practiceProblems and relatedDone built with the two helpers above).
+ *   learnLines(data, skill, lang) -> the Learn step's lines of a skill (ideas step 8, data/learn.json, the page's
+ *       window.StepCheckLearn: { skill: { en: [...], es: [...] } }), each line a list of pieces { text, math }: a piece
+ *       written between backticks is math (math: true, the backticks gone), the rest is words. [] when the skill has no
+ *       lines in that language (never the other language's lines).
  *
  * The plan
  *   plan({ target, hasAttempts, reviewDue, example, practiceProblems, relatedDone, exitProblem, solved, seen, seed })
  *     -> { ok: true, target, firstSeen, seed, steps, line, review, learn, practice, mixed, exit, finish, skipped, kind }
  *        or { ok: false, reason: 'no-target' | 'no-problems' } (then no session is offered).
  *     reviewDue: how many done skills are due for review (a number, a list, or true); example: anything truthy when a
- *     worked example of the target skill exists; practiceProblems: candidates (or keys) of the target skill;
+ *     worked example of the target skill exists; learnLines: how many Learn lines the target skill has (ideas step 8;
+ *     a number, a list, or true); practiceProblems: candidates (or keys) of the target skill;
  *     relatedDone: [{ skill, problems }] best first; exitProblem: a key to use as the exit question (left out: the
  *     plan picks it; null: none).
  *     steps, in session.steps order, each only when it will really happen:
  *       { id: 'review', count }            session.review questions at most; skipped when nothing is due
- *       { id: 'learn', skill }             one worked example of the target skill; skipped when there is none
+ *       { id: 'learn', skill, example, lines }   the target skill's Learn lines (lines: how many; ideas step 8) above one
+ *                                          worked example of it (example: true / false); skipped when it has neither
  *       { id: 'practice', problems: [{ key, skill, level, finish }] }   up to session.practice problems of the target
  *                                          skill, easy to harder, never the exit problem, never one solved this visit;
  *                                          when the skill has no attempts yet, problem 1 is a "Finish" problem (finish:
@@ -52,8 +58,8 @@
  *       { id: 'done' }                     the closing screen, always last
  *     line: the progress line, the steps that will really happen, at most session.line.max of review, learn, practice,
  *     exit, done (the mixed problem is part of practice). No timer and no minutes.
- *     skipped: [{ step, reason }]; kind: 'full' (a worked example, session.practice practice problems and the exit
- *     question) or 'short'.
+ *     skipped: [{ step, reason }] (the Learn step with neither lines nor an example: reason 'no-example'); kind: 'full'
+ *     (a worked example, session.practice practice problems and the exit question) or 'short'.
  *
  * The flow: a pure state machine (the record given is never changed)
  *   init(plan) -> state     step(state, event) -> { state, effects }     view(state)     closing(state)
@@ -264,9 +270,25 @@
       var c = candidates(merge(base, { skill: ids[i], finish: false }), opts).filter(function (x) { return !has(x.skills, tgt); });
       if (c.length) rel.push({ skill: ids[i], problems: c });
     }
-    var out = { target: tgt, hasAttempts: !!o.hasAttempts, reviewDue: o.reviewDue, example: o.example, practiceProblems: practice, relatedDone: rel,
+    var out = { target: tgt, hasAttempts: !!o.hasAttempts, reviewDue: o.reviewDue, example: o.example, learnLines: o.learnLines, practiceProblems: practice, relatedDone: rel,
       solved: o.solved, seen: o.seen, seed: o.seed };
     if (own(o, 'exitProblem')) out.exitProblem = o.exitProblem;
+    return out;
+  }
+
+  // ---------------------------------------------------------------- the Learn step's lines (ideas step 8)
+  // One skill's lines in one language, each cut into pieces: `math` between backticks, words around it. The pieces of a
+  // line join back to the line without its backticks. A line that is not text, or an unmatched backtick, is left out.
+  function learnLines(data, skill, lang) {
+    var entry = isObj(data) && typeof skill === 'string' && own(data, skill) && isObj(data[skill]) ? data[skill] : null;
+    var list = entry && isArr(entry[lang === 'es' ? 'es' : 'en']) ? entry[lang === 'es' ? 'es' : 'en'] : [], out = [], i, j;
+    for (i = 0; i < list.length; i++) {
+      if (typeof list[i] !== 'string' || !list[i].replace(/\s+/g, '')) continue;
+      var bits = list[i].split('\x60'), pieces = [];   // (a backtick)
+      if (bits.length % 2 === 0) continue;
+      for (j = 0; j < bits.length; j++) if (bits[j]) pieces.push({ text: bits[j], math: j % 2 === 1 });
+      out.push(pieces);
+    }
     return out;
   }
 
@@ -368,10 +390,12 @@
     var due = o.reviewDue === true ? count(R.review, 0) : isArr(o.reviewDue) ? o.reviewDue.length : count(Number(o.reviewDue), 0);
     var reviewCount = Math.min(count(R.review, 0), due);
     if (!reviewCount) skipped.push({ step: 'review', reason: count(R.review, 0) ? 'nothing-due' : 'off' });
-    var learn = o.example ? { skill: tgt } : null;
+    // the Learn step: the skill's lines (ideas step 8) above its worked example; either one is enough
+    var lines = o.learnLines === true ? 1 : isArr(o.learnLines) ? o.learnLines.length : count(Number(o.learnLines), 0);
+    var learn = o.example || lines ? { skill: tgt, example: !!o.example, lines: lines } : null;
     if (!learn) skipped.push({ step: 'learn', reason: 'no-example' });
 
-    var parts = { review: reviewCount ? { id: 'review', count: reviewCount } : null, learn: learn ? { id: 'learn', skill: tgt } : null,
+    var parts = { review: reviewCount ? { id: 'review', count: reviewCount } : null, learn: learn ? { id: 'learn', skill: tgt, example: learn.example, lines: lines } : null,
       practice: practice.length ? { id: 'practice', problems: practice } : null, mixed: mixed.length ? { id: 'mixed', problems: mixed } : null,
       exit: exit ? { id: 'exit', key: exit.key, level: exit.level, guess: !!exit.guess } : null };
     var order = (isArr(R.steps) ? R.steps : []).filter(function (id, idx, all) { return own(parts, id) && all.indexOf(id) === idx; });
@@ -384,7 +408,7 @@
     var out = { ok: true, v: VERSION, target: tgt, firstSeen: firstSeen, seed: o.seed === undefined ? null : o.seed, steps: steps, line: [],
       review: parts.review ? { count: reviewCount } : null, learn: learn, practice: practice, mixed: mixed, exit: parts.exit ? { key: exit.key, level: exit.level, guess: !!exit.guess } : null,
       finish: finish, skipped: skipped,
-      kind: learn && exit && wantPractice > 0 && practice.length === wantPractice ? 'full' : 'short',
+      kind: learn && learn.example && exit && wantPractice > 0 && practice.length === wantPractice ? 'full' : 'short',
       rules: { ask: X.ask === 'required' || X.ask === 'optional' ? X.ask : 'once', unfinishedTries: count(X.unfinishedTries, 0), hide: (X.hide || []).slice(), keep: (X.keep || []).slice(),
         confidence: (R.confidence || []).slice(), mixedAs: RL.mixedAs || 'practice' } };
     out.line = lineOf(steps, RL);
@@ -676,6 +700,6 @@
   }
 
   return { target: target, targetSource: targetSource, primary: primary, reviewCard: reviewCard, hasAttempts: hasAttempts, related: related, candidates: candidates,
-    finishLine: finishLine, levelOf: levelOf, gather: gather, plan: plan, init: init, step: step, view: view, closing: closing, teacherSummary: teacherSummary,
+    finishLine: finishLine, levelOf: levelOf, gather: gather, learnLines: learnLines, plan: plan, init: init, step: step, view: view, closing: closing, teacherSummary: teacherSummary,
     teacherWords: teacherWords, questCounts: questCounts, exitVerdict: exitVerdict, keys: KEYS, config: CONFIG.session, VERSION: VERSION };
 }));

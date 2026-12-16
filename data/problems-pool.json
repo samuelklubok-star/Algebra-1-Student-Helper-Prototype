@@ -4358,18 +4358,18 @@
    ],
    "title": "Ages in a few years",
    "titleEs": "Edades en unos años",
-   "story": "Lia is a years old, and her uncle is 13 years older. In 3 years he will be 2 times as old as she will be then. How old is Lia now?",
-   "storyEs": "Lia tiene a años, y su tío tiene 13 años más que ella. En 3 años él tendrá 2 veces la edad que ella tendrá entonces. ¿Cuántos años tiene Lia ahora?",
-   "target": "Solve 2(a + 3) = a + 3 + 13",
+   "story": "Lia is n years old, and her uncle is 13 years older. In 3 years he will be 2 times as old as she will be then. How old is Lia now?",
+   "storyEs": "Lia tiene n años, y su tío tiene 13 años más que ella. En 3 años él tendrá 2 veces la edad que ella tendrá entonces. ¿Cuántos años tiene Lia ahora?",
+   "target": "Solve 2(n + 3) = n + 3 + 13",
    "sample": [
-    "2(a + 3) = a + 3 + 13",
-    "2a + 3 = a + 16"
+    "2(n + 3) = n + 3 + 13",
+    "2n + 3 = n + 16"
    ],
    "solution": [
-    "2(a + 3) = a + 3 + 13",
-    "2a + 6 = a + 16",
-    "a + 6 = 16",
-    "a = 10"
+    "2(n + 3) = n + 3 + 13",
+    "2n + 6 = n + 16",
+    "n + 6 = 16",
+    "n = 10"
    ],
    "mistake": "distribute-partial",
    "plant": 1,

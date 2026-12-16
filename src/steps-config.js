@@ -15,6 +15,11 @@
     // owner asked for the kind of slip to be clear right away, so 1: the first check marks the line and names it; 2 was
     // the part-1 design, where the first check only marked the line); at `warm` tries the warm-up opens, once per spot.
     tries: { name: 1, warm: 3 },
+    // The first hint on its own (build step 10): with autoFirst true, a Check that opens the coach box on a new slip also
+    // shows hint 1 at once, as if the student had pressed "I'd like a hint" (it counts as help the student did not ask
+    // for). Off (false), the default: hint 1 waits behind "I'd like a hint", as it always has. Never in the practice path
+    // (its hint 1 always waits), the last question of "Today's session" or Regents practice on the Regents-day switch.
+    hints: { autoFirst: false },
     // where a wrong line went wrong (StepCheck.locate, the "look again" mark): the search for the one term, sign or number
     // to fix parses the whole line once per term, so on a pasted line of hundreds of terms it takes seconds with the page
     // frozen. A line with more than `maxTerms` terms outside parentheses, or more than `maxChars` characters once
@@ -287,6 +292,46 @@
     //  - confidence: the three picks of "How sure are you about this answer?", most sure first.
     //  - related: the mixed problem comes from a done prerequisite of the target (nearest first), else, with
     //    `sameBranch`, another done skill of its branch.
+    // "Answer only" and answers tried without work (build step 2). A finished bank problem whose only line is the answer,
+    // when its worked solution has `minSolutionLines` lines or more, is "answer only" on the teacher card (it still counts
+    // toward done). After `guessTries` different answers tried with no work on one problem, a kind line asks for one step
+    // first (2: before the warm-up, which opens on the third try). Only for these kinds (the others are answered with a word, a pick or a list).
+    answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
+    // Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens a short set of problems.
+    // maxProblems for a skill or a standard, maxSet for a set of problem ids, maxSkills skills or standards in one link,
+    // maxChars of the address's value read at most. Ideas step 2: ?p= (repeated) carries the teacher's own typed problems,
+    // at most maxTyped of them, each at most maxTypedChars characters (a longer one is skipped, never cut).
+    // Ideas step 5, class pacing: ?unit=<region id> (data/skills.json's `unit`, the skill tree's regions) steers the path,
+    // today's quest and "Today's session" to that unit. unitAliases: a few readable words a teacher may type in its place
+    // (capitals do not matter and every run of other characters is one "-": "Linear Equations" is linear-equations, the
+    // name "Ground work (grades 6–8)" is ground-work-grades-6-8). Never a word two units could mean.
+    // core: the core page's own reading (Classroom-ready version 1, K23: the set bar, src/links.js items()): at most maxSet
+    // problems in one link (set= and p= together, numbered in the order their keys appear), at most maxTyped p=, each at
+    // most maxTypedChars characters, from= at most fromMax; strict: a typed problem also passes K23's word and character
+    // guard (pSafe: no sentence, name or markup rides in a link) and a classification goes by its id only.
+    links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200,
+      core: { maxSet: 10, maxTyped: 8, maxTypedChars: 120, fromMax: 30, strict: true },
+      unitAliases: { foundation: 'foundations', ground: 'foundations', 'ground-work': 'foundations', 'ground-work-grades-6-8': 'foundations', numbers: 'number', radicals: 'number',
+        'numbers-and-roots': 'number', expression: 'expressions', polynomials: 'expressions', 'expressions-and-polynomials': 'expressions',
+        equations: 'linear-equations', inequalities: 'linear-equations', 'equations-and-inequalities': 'linear-equations',
+        system: 'systems', function: 'functions', lines: 'linear-functions', 'linear-function': 'linear-functions', 'lines-and-graphs': 'linear-functions',
+        exponentials: 'exponential', 'growth-and-decay': 'exponential', sequence: 'sequences', 'patterns-and-sequences': 'sequences',
+        quadratic: 'quadratics', stats: 'statistics', data: 'statistics', 'data-and-statistics': 'statistics' } },
+    // Print pack (build step 6, src/printpack.js): perSkill problems for each skill of a recheck sheet (at most maxSkills
+    // skills), skillProblems on the teacher view's sheet for one skill; kinds that need the screen are left out.
+    // Ideas step 3: exit, the exit ticket (problems fresh problems, one skill after another, at most maxSkills skills; only
+    // a problem whose words are at most maxChars characters and whose worked solution has at most maxLines lines, so two
+    // copies fit on one page); find, the "Find the mistake" worksheet (items from src/find.js, the skills practiced first,
+    // then, only while they give fewer than minItems, the skills `under` links below them).
+    print: { perSkill: 2, skillProblems: 6, maxSkills: 6, skipKinds: ['graph', 'classify', 'interpret', 'words'],
+      exit: { problems: 3, maxSkills: 3, maxChars: 140, maxLines: 6 },
+      find: { items: 4, minItems: 3, under: 1 } },
+    // "What to reteach tomorrow" on the teacher dashboard (ideas step 4, src/reteach.js; the teacher page only reads it):
+    // the `top` mistake types of the class totals' last `period` days, each with `warmups` warm-up questions of
+    // data/warmups.json (easiest first, picked by scripts/reteach-data.js), once at least `minSlips` slips of a type it
+    // can name came up (fewer: one line saying so); a type that came up in fewer than `minEach` problems is not shown. The
+    // types in `skip` are not one thing to reteach ("Other or unclear").
+    reteach: { period: '7', top: 3, minSlips: 5, minEach: 2, warmups: 3, skip: ['other'] },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,

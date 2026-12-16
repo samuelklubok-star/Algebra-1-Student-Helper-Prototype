@@ -3,3 +3,5 @@ test/screens/
 .DS_Store
 .env
 server/.data/
+# school mode copy (node scripts/school-page.js): made by whoever hosts it, never committed
+dist/school.html

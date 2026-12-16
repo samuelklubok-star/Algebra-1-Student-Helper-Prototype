@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const Anthropic = require('@anthropic-ai/sdk');
-const { createServer, settingsFromEnv, SYSTEM } = require('../server/index.js');
+const { createServer, settingsFromEnv, SYSTEM, schoolHtml, SCHOOL_META } = require('../server/index.js');
 
 let pass = 0, fail = 0;
 function ok(name, cond, detail) {
@@ -103,6 +103,39 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     const hd = await new Promise((resolve, reject) => { const rq = require('http').request(base + '/', { method: 'HEAD', headers: { 'accept-encoding': 'gzip' } }, (res) => { res.resume(); res.on('end', () => resolve(res)); }); rq.on('error', reject); rq.end(); });
     ok('page: HEAD answers 200 with no body', hd.statusCode === 200 && hd.headers['content-encoding'] === 'gzip');
   });
+
+  // ---------------------------------------------------------------- school mode (build step 4)
+  {
+    const m = mockClient();
+    await withServer({ client: m, school: true }, async (base, logs) => {
+      const s = await (await fetch(base + '/api/coach/status')).json();
+      ok('school: status says school mode and the coach is not configured, even with a client', s.school === true && s.configured === false, s);
+      const r = await post(base, { task: 'hint', prompt: PROMPT });
+      ok('school: the coach answers 403 school_mode and calls no model', r.status === 403 && r.body && r.body.error === 'school_mode' && m.calls.length === 0, r);
+      const t = await post(base, { task: 'transcribe', prompt: 'Read this.', image: { mediaType: 'image/png', data: PNG } });
+      ok('school: the photo reader answers 403 too', t.status === 403 && m.calls.length === 0, t);
+      ok('school: the refused call is logged with its status and no student text', logs.some((l) => l.status === 403) && !JSON.stringify(logs).includes('2x + 3'), logs);
+      const plain = await (await fetch(base + '/', { headers: { 'accept-encoding': 'identity' } })).text();
+      ok('school: the page is sent with the school meta line', plain.includes(SCHOOL_META) && plain.split(SCHOOL_META).length === 2, plain.slice(0, 200));
+      const gz = await new Promise((resolve, reject) => { require('http').get(base + '/', { headers: { 'accept-encoding': 'gzip' } }, (res) => { const b = []; res.on('data', (c) => b.push(c)); res.on('end', () => resolve({ headers: res.headers, body: Buffer.concat(b) })); }).on('error', reject); });
+      ok('school: the gzipped page carries the meta line too', gz.headers['content-encoding'] === 'gzip' && require('zlib').gunzipSync(gz.body).toString('utf8').includes(SCHOOL_META), gz.headers);
+      const q = await (await fetch(base + '/?school=0', { headers: { 'accept-encoding': 'identity' } })).text();
+      ok('school: a query on the link does not take the meta line away', q.includes(SCHOOL_META));
+      const tp = await (await fetch(base + '/teacher', { headers: { 'accept-encoding': 'identity' } })).text();
+      ok('school: the teacher dashboard page is not changed', !tp.includes(SCHOOL_META));
+    });
+    await withServer({ client: mockClient() }, async (base) => {
+      const s = await (await fetch(base + '/api/coach/status')).json();
+      ok('not school: status says school false and the coach configured', s.school === false && s.configured === true, s);
+      const plain = await (await fetch(base + '/?school=1', { headers: { 'accept-encoding': 'identity' } })).text();
+      ok('not school: no meta line, and ?school=1 on the link adds none', !plain.includes('stepcheck-school'), plain.slice(0, 200));
+    });
+    ok('school: schoolHtml puts the line right after <head>', schoolHtml('<!doctype html><html><head><title>x</title></head></html>') === '<!doctype html><html><head>' + SCHOOL_META + '<title>x</title></head></html>');
+    ok('school: schoolHtml adds the line once only', schoolHtml(schoolHtml('<head></head>')) === '<head>' + SCHOOL_META + '</head>');
+    ok('school: schoolHtml on a page with no head puts the line first', schoolHtml('<p>hi</p>') === SCHOOL_META + '<p>hi</p>');
+    ok('settings: SCHOOL_MODE=on, 1 or true turns school mode on; anything else leaves it off', settingsFromEnv({ SCHOOL_MODE: 'on' }).school === true && settingsFromEnv({ SCHOOL_MODE: '1' }).school === true &&
+      settingsFromEnv({ SCHOOL_MODE: 'TRUE' }).school === true && settingsFromEnv({ SCHOOL_MODE: 'off' }).school === false && settingsFromEnv({}).school === false);
+  }
 
   // ---------------------------------------------------------------- no API key
   await withServer({ client: null }, async (base) => {
@@ -346,6 +379,46 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
       clock += 31 * DAY;                                      // no practice for 31 days
       ok('retention: a class with no practice for 30 days is deleted with its code', (await call(base, 'GET', '/api/class/' + code)).status === 404 &&
         !fs.readFileSync(cls.file, 'utf8').includes(code));
+    });
+  }
+
+  // ---------------------------------------------------------------- "What to reteach tomorrow" (ideas step 4) reads the totals as they are
+  // The box on the dashboard is worked out in the teacher's browser from the 7-day mistake counts the totals already
+  // carry: no new field in the answer, no new route. Here, the server's own totals go through the page's rules
+  // (src/reteach.js pick) and give the top types of the last 7 days only; the built teacher page carries the box.
+  {
+    const DAY = 24 * 60 * 60 * 1000;
+    let clock = Date.UTC(2026, 11, 1, 15, 0, 0);
+    const RT = require('../src/reteach.js');
+    const RC = require('../src/steps-config.js').reteach;
+    const D = require('../src/problems.js');
+    const built = path.join(__dirname, '..', 'dist', 'teacher.html');
+    const opts = { client: mockClient(), classes: tempClasses(), now: () => clock };
+    if (fs.existsSync(built)) opts.teacherPage = built;
+    await withServer(opts, async (base) => {
+      const made = await call(base, 'POST', '/api/class');
+      const code = made.body.code, key = made.body.key;
+      const ev = (b) => call(base, 'POST', '/api/class/event', Object.assign({ code }, b));
+      for (let i = 0; i < 6; i++) await ev({ problem: 'lin-1', outcome: 'finished', mistakes: ['exponent-rules'] });   // 10 days before
+      clock += 10 * DAY;
+      for (const ms of [['distribute-negative', 'other'], ['distribute-negative', 'other'], ['distribute-negative', 'move-term-sign', 'other'], ['move-term-sign', 'combine-unlike'], ['combine-unlike', 'sign-slip']]) {
+        await ev({ problem: 'lin-2', outcome: 'unfinished', mistakes: ms });
+      }
+      const tot = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
+      // (the merge with version 1: the totals answer is K25 / K26's, with Today, the last practice day and the top slip per
+      // problem; the box adds no field of its own to it)
+      ok('reteach: the totals answer is as before (K25 / K26: code, retention, the days, the slips, four periods of finished, unfinished, mistakes and the top slips), with no field for the box',
+        tot.status === 200 && Object.keys(tot.body).sort().join() === 'code,periods,retentionDays,slipMin,slips,today,yesterdayDay' && Object.keys(tot.body.periods).sort().join() === '30,7,today,yesterday' &&
+        ['7', '30'].every((p) => Object.keys(tot.body.periods[p]).filter((k) => k !== 'top').sort().join() === 'finished,mistakes,unfinished'), tot.body);
+      const w = tot.body.periods[RC.period];
+      const r = RT.pick(w.mistakes, RC, { label: (id) => D.mistakeById(id).label });
+      ok('reteach: the page\'s rules on these totals give the top types of the last 7 days (not last week\'s, not "Other or unclear")',
+        r.enough && r.rows.map((x) => x.id + ':' + x.n).join() === 'distribute-negative:3,combine-unlike:2,move-term-sign:2' && !w.mistakes['exponent-rules'] && tot.body.periods['30'].mistakes['exponent-rules'] === 6, { r, w });
+      ok('reteach: no route of its own', (await call(base, 'GET', '/api/class/' + code + '/reteach', undefined, key)).status === 404);
+      if (opts.teacherPage) {
+        const html = await (await fetch(base + '/teacher')).text();
+        ok('reteach: the teacher page the server sends carries the box, its rules and its warm-ups', html.includes('What to reteach tomorrow') && html.includes('root.StepCheckReteach = factory()') && html.includes('root.StepCheckReteachData = '));
+      } else console.log('server: dist/teacher.html is not built, so the reteach box on the served page is not checked (run npm run build)');
     });
   }
 

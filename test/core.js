@@ -355,6 +355,8 @@ async function reviewFlows(open) {
     await o.ctx.close();
   }
 }
+// (Since the merge with main, the full page opens a teacher's link as main's "From your teacher" topic, whose one line is
+// #link-intro; the core page keeps version 1's set line.)
 // The version 1 merge's joins (ui x teacher x hints x engine): a teacher's link on the core page and the full page (a
 // slip, Check, the verdict, 0 page errors: a link once read the skill lists before the record started), the set opened
 // through the walk (one set line, "All problems" as the core bar's button with the set's own list and "Finish for
@@ -371,7 +373,7 @@ async function mergeFlows(open) {
     const o = await open({ w: 1366, h: 900, query: R.query, full: R.full });
     const p = o.page;
     const first = await p.evaluate(() => ({ y: scrollY, lede: !!(document.querySelector('.masthead .lede') && !document.querySelector('.masthead .lede').hidden),
-      setLines: Array.from(document.querySelectorAll('#set-line, #core-skill-line')).filter((e) => !e.hidden && e.offsetParent && e.textContent.trim()).map((e) => e.textContent.trim()) }));
+      setLines: Array.from(document.querySelectorAll('#set-line, #core-skill-line, #link-intro')).filter((e) => !e.hidden && e.offsetParent && e.textContent.trim()).map((e) => e.textContent.trim()) }));
     ok(first.setLines.length === 1, R.tag + ': the link\'s line is said once', first.setLines);
     if (!R.full) ok(first.y === 0 && first.lede, R.tag + ': the first window stays at the top with the lede (focus on load does not scroll it away)', first);
     await p.fill('#line-0', '9x = 32');

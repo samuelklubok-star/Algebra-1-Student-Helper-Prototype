@@ -310,6 +310,11 @@
       // takes at the pace of the real exam (3 hours for 82 credits is about 2.2 minutes a credit; 20 credits, about 45)
       timer: false,
       examPaceMinutes: 45,
+      // "Like the real day" (build step 8): a set taken as on the day of the exam. One question at a time with bigger text
+      // and the formula sheet open; a choice is picked once and a shown-work question is handed in once, and how each
+      // went is said on the end screen only. `hide`: the help that is off the page while a question is on (the names of
+      // "Today's session"'s hide list, src/steps-config.js session.exit.hide); Read aloud and the math words stay.
+      day: { hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'] },
       // the formula sheet is a toggle above the item; it starts closed when the page is narrower than this
       sheetClosedBelowPx: 600,
       // class totals (Reviewer 5): a Regents item is sent as this problem id, with the usual five fields and nothing else
@@ -391,6 +396,7 @@
       // 'unnamed-repeat' (K09): slips the checker could not name (`ids`) came up this many times on one node
       unnamedRepeat: { times: 3, ids: ['other'] },
       rapidHints: { seconds: 5, times: 3 },       // 'rapid-hints': a hint rung asked less than `seconds` after the one before it landed, `times` times
+      answerGuessing: { times: 1 },               // 'answer-guessing': this many problems of the node reached the "one step first" line (build step 2)
       // 'prerequisite-gap' (K09): slips whose home skill is the same skill of this unit came up `times` or more on a node of
       // another unit, and not all of them were fixed with no help asked; an id in `skip` is never counted ("arithmetic"
       // names no operation)
@@ -420,8 +426,10 @@
         checkupFocus: 'before-work'
       },
       // the one suggested teacher move: the first rule that matches, in this order ('same-mistake' looks up the mistake's
-      // own id first, then its own row); the codes' English words are in src/app.js (HO_MOVES)
-      order: ['stuck', 'same-mistake', 'unnamed-repeat', 'rapid-hints', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
+      // own id first, then its own row); the codes' English words are in src/app.js (HO_MOVES) and src/cardcode.js
+      // (WORDS.moves), and a new move must also go at the end of MOVES there, or a card code cannot carry it
+      // (test/cardcode.js fails)
+      order: ['stuck', 'same-mistake', 'unnamed-repeat', 'rapid-hints', 'answer-guessing', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
       moves: {
         stuck: 'prerequisite-first',
         'inverse-inside-side': 'balance-objects',
@@ -433,6 +441,7 @@
         'same-mistake': 'redo-aloud',
         'unnamed-repeat': 'sit-one-line',
         'rapid-hints': 'sit-one-line',
+        'answer-guessing': 'show-one-step',
         'prerequisite-gap': 'warm-up-prereq',
         'warm-up-not-cleared': 'retry-warm-up',
         default: 'watch-one-problem',

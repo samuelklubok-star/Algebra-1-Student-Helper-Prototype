@@ -9,7 +9,7 @@ This is a plain-language review, not legal advice. A district's data protection 
 1. A teacher opens `/teacher` on the coach server and presses **Make a class code**. They get a 6-character class code (like `K7M2QX`), a link for students, and a private dashboard link.
 2. A student opens the teacher's link, or presses **Join a class** and types the code. A bar at the top of the page says: "Your teacher sees totals for the whole class, not your name or your work." The student can press **Leave class** at any time.
 3. After each problem, the student's page sends the server one small message. The message says which practice problem it was, whether it was finished, and which mistake types the math checker found.
-4. The teacher's dashboard shows totals for the last 7 or 30 days: problems finished, problems started but not finished, and how often each mistake type came up.
+4. The teacher's dashboard shows totals for the last 7 or 30 days: problems finished, problems started but not finished, and how often each mistake type came up. From the same counts, "What to reteach tomorrow" names the three mistake types that came up most in the last 7 days, with built-in questions and warm-up problems for the board (ideas step 4, below).
 
 The class feature only exists on the coach server (`server/index.js`). The Claude Artifact version and the page opened as a file have no class feature and send nothing.
 
@@ -24,7 +24,7 @@ All of it is in one file on the server (`server/.data/classes.json`, or `CLASS_D
 | The day the class was made | `2026-10-05` | Lets an unused class be deleted after 30 days. |
 | For each day: finished problems, by problem id | `{"lin-1": 4}` | The dashboard's "Problems finished". |
 | For each day: unfinished problems, by problem id | `{"quad-6": 2}` | "Started, not finished". |
-| For each day: mistake types | `{"distribute-partial": 3}` | "Mistakes that came up most". Each type counts once per problem. |
+| For each day: mistake types | `{"distribute-partial": 3}` | "Mistakes that came up most", and the three biggest of the last 7 days in "What to reteach tomorrow". Each type counts once per problem. |
 
 A problem a student typed in themselves is counted as `custom`. Its text is never sent. A "Regents practice" question (six improvements, Part 3) is counted as `custom` too, never under an id of its own, so the totals cannot tell which question it was.
 
@@ -404,7 +404,9 @@ totals have no new field.
 Built for the Simplify review's proof track (clusters K09, K10, K17, K23 to K26). Nothing new is stored in the browser and
 no new field is sent; what changes is listed here.
 
-- **Assignment links (K23).** The page reads a teacher's link once at load, from the address and from after the `#`:
+- **Assignment links (K23).** The core page reads a teacher's link once at load, from the address and from after the `#`
+  (since the merge with main, through main's `src/links.js`, the same keys plus `standard=`; the full page reads the
+  query only, as main's "From your teacher"):
   `skill=`, `set=` (bank ids, checked against the bank), `p=` (the teacher's own problem text, refused when it holds
   markup, a web address, or a word that is not a math word, so a sentence or a name never rides in), `from=`,
   `example=1`, `lang=`, `text=`. A link holds problem ids or the teacher's own problems only, never anything about a
@@ -449,6 +451,217 @@ mistake, `divided-other-order`, is a catalog id), which `server/classes.js` chec
 class totals have no new field. The warm-up's note on an unfinished answer and the unlock check's record live in the
 page's memory for the visit, as before.
 
+## Reading messy work (build step 1, December 2026)
+
+The engine now takes step numbers, labels, short notes and "is the answer" off a line before it checks the math, and
+reads a line that is only words as a note about the step. This happens in the page, on the lines on screen, during the
+check. The cleaned text of a line lives only in that check's result in the page's memory, like the check itself.
+Nothing new is stored in the browser and nothing new is sent. The class totals have no new field, and a note line
+counts as nothing. `test/messy.js` and `docs/messy-work.md` use only the bank's own worked solutions, never student work.
+
+## "Answer only" and answers tried without work (build step 2, December 2026)
+
+When a bank problem is finished with only the answer line, the page's visit-only progress record keeps that problem's key
+(a practice id) on the skill, so the teacher card can say "1 with the answer only". When different answers are tried on
+one problem with no work, the page keeps the engine's reading of each answer for that problem while the tab is open, so it
+can show one kind line asking for a step, and it counts, per skill, how many problems reached that line, for the card's
+flag. All of it is in the page's memory and gone when the tab closes. Nothing new is stored in the browser or put in the
+save code, nothing new is sent, and the class totals have no new field.
+
+## "Check my work" (build step 3, December 2026)
+
+The steps a student pastes or types into "Your steps, one per line" stay in the page's memory, like the lines typed on
+the sheet, and go onto the sheet when the problem is used. They are checked in the page by the engine. Nothing new is
+stored in the browser or sent: the check is the same as a press of Check, so the class totals get the same five fields
+as before ("custom" for a typed problem) and no line of the work.
+
+## School mode (build step 4, December 2026)
+
+School mode sends less, never more. With it on (`SCHOOL_MODE=on` on the server, or the page written by
+`scripts/school-page.js`), the page makes no call to the AI coach: no hint, worked example, explanation feedback or photo
+goes to Anthropic or to any host, and the server refuses `POST /api/coach` for everyone. The teacher view, which shows
+answers, is not in the page. The page reads the school line from its own head; it reads nothing from the browser's
+storage for it and stores nothing. Class totals are unchanged: the same five fields, counts only, deleted after 30 days.
+
+## Teacher links (build step 5, December 2026)
+
+A teacher link (`?skill=`, `?standard=` or `?set=`) carries only skill ids, a standard's code or problem ids, chosen
+by the teacher. The page reads it from its own address, works out the problems in the browser and keeps nothing: no
+list of who opened it, no record that a set was assigned or finished. Nothing new is sent: the problems are bank
+problems, so class totals get the same five fields as before. A link names no student and holds no student work.
+
+## Typed problems in a link and the link maker (ideas step 2, December 2026)
+
+A link may now carry the teacher's own typed problems (`?p=`, up to 12). The link holds problems, never student data:
+the problems' words, and the class code when the teacher adds one, chosen by the teacher. The student page reads them
+from its own address with the engine, in the browser, and keeps nothing; the words are shown under "From your teacher"
+and never sent. A problem with a web or mail address in it is left out, so a link can't put an address in front of a
+student. A typed problem counts in class totals as "custom", exactly as a problem a student types: the same five
+fields, no problem text. The page writes nothing new to the address or the browser's storage.
+
+"Make a link for my class" on the teacher page builds the link in the teacher's browser. What the teacher types (the
+worksheet, the ids, the class code) stays in that page's memory: it is read by the engine there, never sent to the class
+server or anywhere else, and gone when the page closes. The link is copied with the browser's clipboard, or selected for
+the teacher to copy; nothing is stored. To read the worksheet, the teacher page loads math.js from the same CDN
+(jsDelivr) the student page loads it from; that request carries no class code and no typed words. It loads it only when
+the teacher picks "My own worksheet", so the dashboard (whose address holds the class's key) runs no code from the CDN
+otherwise, and its totals never wait for that download; the script carries the file's SRI hash (`integrity`, worked out
+by `build.js` from the pinned copy), so the browser runs it only if it is exactly math.js 15.2.0. When the student page
+writes the class code into its address, it changes only the `class=` piece; the typed problems stay as they were.
+
+## Print pack (build step 6, December 2026)
+
+A printed sheet holds bank problems and, from the teacher view only, their answers: no name, no student work, no
+result. The page builds it in its own memory and hands it to the browser's print dialog; nothing is stored or sent. To
+print fresh problems the page remembers which problems were opened in this visit (memory only, gone when the page
+closes). Which skills a recheck sheet covers comes from the hand-off card the student is already showing.
+
+## Exit ticket and "Find the mistake" worksheet (ideas step 3, December 2026)
+
+Two more sheets of the same kind. The exit ticket holds fresh bank problems on the skills of the hand-off card (the
+skills worked on in this visit, ids the page already keeps in memory), twice on one page; the worksheet holds planted
+sample work from the bank ("a student's work" is the bank's made-up sample, never the student's own lines) with three
+choices from the built-in catalog. Neither holds a name, a name line, the student's work or a result. To keep them fresh
+the page leaves out every problem the student saw in this visit, using only lists it already keeps in memory for its own
+features: the problems opened, the warm-up questions asked, the Quick review's questions and the worked lines it showed,
+the check-up and unlock questions, Today's session's planned problems and the "Find the mistake" rounds shown. It also
+remembers which problems it put on a sheet in this visit and how many worksheets it printed, so the next sheet is
+another set (ids and a count, memory only, gone when the page closes). The answer keys print only from the teacher view;
+a key names the skills the sheet covers. Everything is built in the page's memory and handed to the browser's print
+dialog; nothing is stored or sent, and no AI is called. The teacher page's link maker only says in words how to reach
+these sheets; it adds nothing to a link.
+
+## "What to reteach tomorrow" (ideas step 4, December 2026)
+
+The teacher dashboard's new box shows only counts the dashboard already showed: the 7-day number of problems in which
+each mistake type came up, the same numbers as the "Mistakes that came up most" table. It picks the three biggest in the
+teacher's browser and puts beside each the built-in catalog's name and guiding question and three warm-up problems from
+the app's own list, with their answers worked out when the page was built. The server is unchanged: no new field in the
+totals, no new route, nothing new kept in the data file. "Print for the board" builds the sheet in the page's memory and
+hands it to the browser's print dialog; the sheet holds the mistake names, the questions, the warm-ups and their answers,
+and no class code, name, date or count. Most browsers add a header and footer to a printout by default: the date, the
+page's title and its address, and the dashboard's own title has the class code and its address the code and the key
+that can delete the class. So while the sheet prints, the title is "Warm-ups" and the address has no # part (changed in
+place, nothing loaded or sent); both go back when printing ends (the review of ideas step 4). Nothing is stored in the
+browser or sent, and no AI is called. As with the table, a small class's counts can be one student's: the box adds
+nothing to what the totals already say about them.
+
+## Adult brief (build step 7, December 2026)
+
+The brief in the teacher view is worked out in the page's memory from the line on the screen (the slip the checker
+named, the student's own text where it went wrong, a question from the built-in catalog and a worked example with other
+numbers). It is shown only while the teacher view is on and goes when the line changes or the page closes. Nothing is
+stored or sent, and no AI is called for it.
+
+## Regents practice "Like the real day" (build step 8, December 2026)
+
+The switch and which sets were started with it on stay in the page's memory for the visit. A handed-in question is
+checked and counted exactly as a Check is (the class totals get the same five fields); nothing new is stored or sent.
+
+## Projector view and the first hint switch (build step 10, December 2026)
+
+Whether a "Find the mistake" round is shown in projector view stays in the page's memory for the visit and is
+offered only with the teacher view on; it changes how the round looks, nothing else. The first hint switch is a
+line in the page's own code, off, read from no address or storage. Nothing new is stored or sent.
+
+## Natural work: story side work and the decimal comma (ideas step 1, December 2026)
+
+The engine now reads more of what students write on paper: a true number line worked out on the side of a story
+("5 + 1 + 13 + 9 + 12 = 40" before "40/5 = 8"), a sentence answer after the work and a decimal comma ("x = 2,5", read
+both ways when it could be a list). All are read in the page, on the lines on screen, during the check; the results of
+the side lines and which reading of a comma stood live only in that check's result in the page's memory, like the check
+itself (the teacher view's Notes may say "read as x = 2.5"). The page does not ask for or keep the student's language
+for this (the comma is read the same way in every language). Nothing new is stored in the browser or sent, and the class
+totals have no new field.
+
+## Class pacing: the unit in a link (ideas step 5, December 2026)
+
+A link may now carry the unit the class is on (`?unit=quadratics`): a skill tree region the teacher picks, the same
+for every student who opens the link, and never anything about a student. The student page reads it once from its own
+address and keeps it in memory for the visit; it changes which skills "Next on your path", today's quest and "Today's
+session" pick, which region the skill tree tab opens on, and adds the words "Your class is on …" to other regions.
+Which skills it picks is worked out in the page from the visit's own progress record, as before; nothing is stored in the
+browser, nothing new is written to the address (the teacher view's "Copy a link" keeps the unit, as it keeps the class
+code), and nothing is sent: the class totals have no new field, and no AI is called. The teacher page's "Unit" picker
+only adds `unit=` to the link it builds in the teacher's browser; nothing is sent to the class server for it.
+
+## Card codes: reading a student's card from a distance (ideas step 6, December 2026)
+
+The closed hand-off card behind "Show your teacher" now ends with one line, "Card code: 5D5S-02GG-80ZB-D". The code is
+worked out in the page's memory from the card already on the screen and holds only what that card shows, as ids and
+counts: problems finished alone, with help and with the answer only; the exit question's skill and whether it was solved
+on the first check; the one skill that most needs the teacher (its id, its flags as codes, the suggested move as a code,
+how many times the same mistake came up, the foundation skills behind a prerequisite gap, or the check-up's reason and
+the skill it stepped down from); the mistake types that came up twice or more (catalog ids with two counts each); up to
+three skills to recheck on paper (ids, and whether the check-up credited each one without asking); and how many more
+mistakes or skills sit under Details. It never holds a name, problem text, work, an answer, a date, a class code or the
+rows under Details (`src/cardcode.js`; `test/cardcode.js` checks this with names, problem text, work, dates and class
+codes added to 3,000 cards). The student shows the code or reads it out; nothing is stored in the browser or sent, and
+the class totals have no new field. The teacher types it into "Read a card code" on the teacher page (`/teacher`, any
+screen but the one that shows a new class code) or in the student page's teacher view; it is read there, in the
+teacher's browser, and drawn as the same card. Nothing typed into the box is stored or sent (no request is made), and the
+card goes when the page closes. A card code typed into the student's own save box by mistake is read the same way, in the
+page's memory, only to say which code it is; nothing is stored or sent there either. A code read by someone else tells them only what the student's screen showed the
+teacher; like the card, it says nothing about who the student is. No AI is called.
+
+## The save code under "You finished …!" (ideas step 7, December 2026)
+
+When a skill becomes done through the student's own work (a solve, the step explained after it, or the skills named after
+it), the "You finished …!" line in the feedback now has one more line under it: "Your save code: 0H74-…. Write it down.
+Next time, type it on the Skill tree tab." (Regents practice's multiple-choice panel says "You finished …!" in its own
+words with no code line.) The code is the same save code the Skill tree tab's box shows, worked out in the page's memory
+from the visit's progress when the line is drawn (and again when the student comes back to the Practice tab or a "Quick
+review" answer changes the progress), so it holds exactly what the save code holds (the section on the skill tree's save
+code above) and nothing more; the save code's format is unchanged. The page scrolls just enough to show the line; the
+focus does not move. It shows once per finished skill per visit and goes with the next check. Nothing is stored in the
+browser (no storage, no cookie), nothing is sent, the class totals have no new field, there is no pop-up and the page sets
+no leave prompt (`beforeunload`). The code is on the student's screen, as it already was on the tree tab and on the
+closing screen of "Today's session"; it says nothing about who the student is. No AI is called.
+
+## The Learn lines of "Today's session" (ideas step 8, December 2026)
+
+The Learn step of "Today's session" now shows two or three short lines on the idea of the skill above its worked
+example ("Like terms have the same letter with the same power."), in English or Spanish. The lines are fixed text written
+for each skill in `data/learn.json` and carried inside the page, like the worked examples; nothing is fetched to show
+them. The page only picks the lines of the session's skill in the page's language, and leaves them out when one of them
+could give away a problem of the session (the leak guard, worked out in the page's memory). The student types nothing
+there and nothing about her is used to choose them. "Read aloud" reads them with the device's own voice, as it reads the
+example, and the math words in them open the same glossary card as elsewhere. Nothing is stored in the browser (no
+storage, no cookie), nothing is sent, the class totals and the teacher's card have no new field, and no AI is called.
+
+## The hand-over docs (ideas step 9, December 2026)
+
+No stored value or sent field changed. Three documents and one script were added or rewritten; the review's fixes to
+the app change only what the page shows (the picker stays open on a teacher link, the "explain one step" line, which
+problem "Practice this skill" opens, the welcome line of a code with no done skill, a practice problem's name on the
+dashboard, the key button's words), all from what the page already had in memory. The tryout guide (`docs/tryout-guide.md`) asks a teacher to keep notes on paper with no names, to have
+students copy card codes onto slips with a number in place of a name when the slips leave the classroom, and to send the
+owner only those notes, the card codes' lines by slip number, the lines where the teacher and the checker disagreed, the
+dashboard's counts and the answers to its questions: never names, photos of student work, or a save code or card code
+next to a name. It also asks the teacher to do their own practice on a link with no class code (or to press "Leave
+class"), so the class totals count only students' work. Real student work goes into `test/real/` only with the district's written OK, typed by the owner from the teacher's notes, under a
+number, with no names, initials, IDs, class periods, school or teacher names or dates (the rules of
+`test/real/README.md`, which the runner enforces by refusing any other field), and only where the district agrees the
+files may be kept, since a committed file stays in the project's history. The screen-reader checklist adds steps a tester follows
+on the page with made-up problems; the save code it hears is the tester's own. `scripts/spanish-terms.js` reads only the
+app's own Spanish words in the project's files and writes `docs/spanish-terms.md`; it reads no student data and sends
+nothing. The README's steps for the AI coach quality check say how to keep the API key out of the screen, the shell's
+history and every commit; the check still sends the model only the 60 hand-written slips.
+
+## Version 1 merged with main (December 2026)
+
+Merging the Simplify review's version 1 prototype with main stores and sends nothing new. The core page reads a
+teacher's link through main's `src/links.js` (the same keys, plus `standard=`, which only picks bank problems); what
+it reads stays in the page's memory, and `src/link.js` is gone. The card code (ideas step 6) is now format 2: besides
+format 1's ids and counts it carries one more flag bit (slips the checker could not name came up again and again) and
+one bit for a focus skill that was cleared by the end of the visit; still no name, problem text, work, answer, date or
+class code, and a format-1 code still reads. The teacher page carries both link makers (version 1's, with "Show
+answers" only on the private dashboard link, and main's, whose worksheet is read in the browser and never sent), the
+reteach box, the card code reader and version 1's warm-up link; it still carries no copy of `src/problems.js`, only the
+names, levels and engine answers of `scripts/teacher-data.js`, and main's warm-up answers on the reteach sheet's key.
+The totals answer is version 1's (Today, the last practice day and the top slip per problem from 3 tries), which the
+reteach box reads in its 7-day view.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
@@ -477,3 +690,4 @@ page's memory for the visit, as before.
 - [ ] The rate limits are checked against the school's network, since a whole school often shares one address.
 - [ ] Teachers know to share the student link only with the class, keep the dashboard link private, and delete the class at the end of a unit or school year.
 - [ ] The privacy notice students see (the class bar) is checked by the school, in English and Spanish.
+- [ ] Student work collected for `test/real/` (the tryout guide's last part) has the district's written OK first, and the district agrees where the typed files are kept.

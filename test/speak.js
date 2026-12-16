@@ -501,6 +501,9 @@ const warm = require('../data/warmups.json');
 let nWarm = 0;
 Object.keys(warm).forEach((m) => { if (m === '_about') return; warm[m].forEach((it, i) => { nWarm++; Object.keys(it).forEach((k) => { if (typeof it[k] === 'string') { add(it[k], /Es$/.test(k) ? 'es' : 'en', 'warmup.' + m + '#' + i + '.' + k); if (!/Es$/.test(k)) add(it[k], 'es', 'warmup.' + m + '#' + i + '.' + k); } }); }); });
 ok(nExamples > 300 && items.length > 500 && nWarm > 100, 'examples, check-up items and warm-ups were read (' + nExamples + ', ' + items.length + ', ' + nWarm + ')');
+// the Learn lines of "Today's session" (ideas step 8), as the page shows them (the math without its backticks)
+const LEARN = require('../data/learn.json').skills;
+Object.keys(LEARN).forEach((id) => ['en', 'es'].forEach((lg) => (LEARN[id][lg] || []).forEach((line, i) => add(line.replace(/`/g, ''), lg, 'learn.' + id + '.' + lg + (i + 1)))));
 
 const VOCAB = { en: S.words('en'), es: S.words('es') };
 const seen = new Set();

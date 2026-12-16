@@ -398,7 +398,7 @@
       question: 'Could another value of x also work? Did you divide by something with x, or take a square root?',
       nudge: 'In {n}, a square root gives two answers: positive and negative. Dividing by something with x can lose a solution.' },
     { id: 'extra-solution', label: 'Added a value that doesn’t work', skill: 'lin-special-cases', errorType: 'conceptual',
-      question: 'Does every value you found make the original problem true?',
+      question: 'Put each value you found back into the problem. Does it make the problem true?',
       nudge: 'Put each value from {n} into the problem. Which ones make it true?' },
     { id: 'exponent-rules', label: 'Exponent rule error', skill: 'expr-mult-monomials', errorType: 'conceptual',
       question: 'Write out every x, like x · x · x. How many x’s do you end up with?',

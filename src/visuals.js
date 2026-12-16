@@ -125,7 +125,12 @@
   }
   function refuse(model, reason, params) { return { ok: false, model: model, reason: reason, text: [{ key: WHY[reason] || 'vz-why-none', params: params || {} }] }; }
   function textWidth(s, font) { return P && P.textWidth ? P.textWidth(s, font) : String(s).length * (font || FONT) * 0.6; }
-  function pretty(s) { return String(s).replace(/-/g, MINUS).replace(/\*/g, '·').replace(/\s+/g, ' ').replace(/\^2\b/g, '²').replace(/\^3\b/g, '³'); }
+  // a label as the page writes math: a true minus, a raised dot for times, every whole-number power raised (x⁴, not x^4)
+  var RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  function pretty(s) {
+    return String(s).replace(/-/g, MINUS).replace(/\*/g, '·').replace(/\s+/g, ' ')
+      .replace(/\^(\d+)\b/g, function (m, d) { return d.split('').map(function (c) { return RAISED.charAt(+c); }).join(''); });
+  }
   function numText(q) {
     if (!q) return '';
     if (q.d === 1) return String(q.n).replace('-', MINUS);
@@ -433,8 +438,9 @@
     if (m && !/\)\s*\(/.test(n)) { var g = sideTerms(m[1]); if (g) return { kind: 'square', rows: g, cols: g, part: pretty('(' + m[1] + ')²'), at: m.index }; }
     m = /\(([^()]+)\)\s*\(([^()]+)\)(?!\s*[\^²³])/.exec(n);
     if (m) { var r1 = sideTerms(m[1]), c1 = sideTerms(m[2]); if (r1 && c1) return { kind: 'product', rows: r1, cols: c1, part: pretty('(' + m[1] + ')(' + m[2] + ')'), at: m.index }; }
-    // k(a + b), with k a number, a fraction, x, or a number times x (and a minus in front)
-    m = /(^|[^a-z0-9)*])(-?\s*(?:\d+(?:\.\d+)?(?:\/\d+)?\s*)?x?)\s*\*?\s*\(([^()]+)\)(?!\s*[\^²³])/.exec(n);
+    // k(a + b), with k a number, a fraction, x, or a number times x (and a minus in front); never a group something is
+    // divided by ("4x⁶/(2x⁴)" is a division, not a rectangle)
+    m = /(^|[^a-z0-9)*\/])(-?\s*(?:\d+(?:\.\d+)?(?:\/\d+)?\s*)?x?)\s*\*?\s*\(([^()]+)\)(?!\s*[\^²³])/.exec(n);
     if (m) {
       var k = m[2].replace(/\s+/g, ''), inner = sideTerms(m[3]);
       if (inner && !/[a-z]/i.test(m[3]) && !/[a-z]/i.test(k)) inner = null;   // a number-only group: the order of operations, not an area

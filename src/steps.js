@@ -323,7 +323,15 @@
     // is still the kind's own (builderFor: ew)
     if (P.kind === 'expwrite' && opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word', ew: true, seq: !!P.seq };
     if (P.kind === 'expwrite') return expWritePlan(P, fromText);
-    // a story problem from the start: the move is to write the equation; its text stays hidden (the story is what to read)
+    // a story problem from the start: the move is to write the equation; its text stays hidden (the story is what to read).
+    // A story whose answer is one number (a Simplify or Evaluate target, P.numeric) has no equation to write: the move is
+    // the first piece of number work its hidden target needs, put the number in on an Evaluate story (ideas step 1
+    // review, as side work like "5 + 1 + 13 + 9 + 12 = 40" is accepted), still with nothing marked
+    if (opts.word && fromText == null && P.kind === 'expr' && P.numeric) {
+      var evs = /^\s*(?:evaluate|eval[uú]a|evaluar)\b/i.test(P.raw || ''), nb = null;
+      if (!evs) { try { nb = numericPlan(S.normalize(P.body), S.terms(S.normalize(P.body)), P.raw); } catch (e12) { nb = null; } }
+      return { ok: true, move: evs ? 'substitute' : nb ? nb.move : 'simplify-number', focus: { start: 0, end: 0 }, text: '', kind: 'expr' };
+    }
     if (opts.word && fromText == null) return { ok: true, move: 'write-equation', focus: { start: 0, end: 0 }, text: '', kind: 'word' };
     // an equation in more than one letter (Part 3, extension 1): the engine names the move toward the target letter
     if (P.kind === 'literal') {
@@ -1684,7 +1692,46 @@
     } catch (e) { return false; }
   }
 
+  // "Answer only" and answers tried without work (build step 2). The student's own lines of a check: not empty, not a
+  // note about the step, not a copy of the problem. Plain data: { work: how many, line: the one line's index or -1 }.
+  function ownLines(r) {
+    var out = { work: 0, line: -1 }, i, L, pn;
+    if (!r || !r.ok || !(r.lines instanceof Array)) return out;
+    pn = r.problem && r.problem.normalized;
+    for (i = 0; i < r.lines.length; i++) {
+      L = r.lines[i];
+      if (!L || L.status === 'empty' || !String(L.raw == null ? '' : L.raw).trim()) continue;
+      if (pn && L.normalized === pn) continue;
+      out.work++; out.line = i;
+    }
+    if (out.work !== 1) out.line = -1;
+    return out;
+  }
+  function aoConfig(config) {
+    var C = config || (getConfig() || {}).answerOnly || {};
+    return { minSolutionLines: typeof C.minSolutionLines === 'number' ? C.minSolutionLines : 2,
+      guessTries: typeof C.guessTries === 'number' ? C.guessTries : 3, kinds: C.kinds instanceof Array ? C.kinds : ['statement', 'literal', 'expr'] };
+  }
+  // a finished problem whose only work is the answer line, on a problem whose worked solution has minSolutionLines lines
+  // or more (solution: the bank problem's own lines; a problem with none is never "answer only")
+  function answerOnly(r, solution, opts) {
+    var C = aoConfig(opts && opts.config);
+    if (!r || !r.ok || r.state !== 'complete' || !r.problem || C.kinds.indexOf(r.problem.kind) < 0) return false;
+    if (!(solution instanceof Array) || solution.length < C.minSolutionLines) return false;
+    return ownLines(r).work === 1;
+  }
+  // a check whose only line is a flagged answer ("x = 7", "12"): the answer tried, as the engine read it, else null
+  function guessTried(r, opts) {
+    var C = aoConfig(opts && opts.config), o = ownLines(r), L;
+    if (!r || !r.ok || r.state !== 'wrong' || !r.problem || C.kinds.indexOf(r.problem.kind) < 0) return null;
+    if (o.work !== 1 || r.firstWrong !== o.line) return null;
+    L = r.lines[o.line];
+    var n = String(L.normalized == null ? '' : L.normalized).replace(/\s+/g, '');
+    return /^(?:[a-z]=)?-?[0-9.\/]+$/.test(n) ? n : null;
+  }
+
   return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
-    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep, judgeAnswer: judgeAnswer };
+    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep, judgeAnswer: judgeAnswer,
+    ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, answerOnlyConfig: aoConfig };
 }));

@@ -580,10 +580,10 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - Si escribes cada x, como x · x · x, ¿cuántas x te quedan?
   - En {n}, escribe todas las x. Para multiplicar, cuenta cada x; para dividir, tacha pares que se cancelan.
 - `extra-solution` (Added a value that doesn’t work):
-  - Does every value you found make the original problem true?
+  - Put each value you found back into the problem. Does it make the problem true?
   - Put each value from {n} into the problem. Which ones make it true?
   - undefined
-  - ¿Cada valor que encontraste hace verdadero el problema original?
+  - Pon cada valor que encontraste otra vez en el problema. ¿Lo hace verdadero?
   - Pon cada valor de {n} en el problema. ¿Cuáles lo hacen verdadero?
 - `factoring` (Factors don’t multiply back to the original):
   - Multiply your factors back together. Do you get the expression from {p}?

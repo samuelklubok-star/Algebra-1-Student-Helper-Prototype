@@ -435,6 +435,12 @@ let clProblems = 0, clPicked = 0;
   ok(X.esProblem('Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8') === 'Simplifica g(x) para f(x) = 2x − 9 y g(x) = f(x) − 8', `function notation in Spanish: "${X.esProblem('Simplify g(x) for f(x) = 2x − 9 and g(x) = f(x) − 8')}"`);
   ok(X.esProblem('Solve x^2 = 20 for x. Round to the nearest tenth.') === 'Resuelve x^2 = 20 para x. Redondea a la décima.', `"for x" before a rounding phrase: "${X.esProblem('Solve x^2 = 20 for x. Round to the nearest tenth.')}"`);
   ok(X.esProblem('Write the exponential function through (0, 3) and (1, 4). Round to the nearest hundredth.') === 'Escribe la función exponencial que pasa por (0, 3) y (1, 4). Redondea a la centésima.', 'a "Write …" problem with a rounding phrase in Spanish');
+  // a teacher's typed system, with or without a colon, "and" or a comma: the whole phrase in Spanish, read the same
+  // (ideas step 2 review: "Solve the system x + y = 10 and x − y = 2" showed as "Resuelve the system …")
+  ['Solve the system x + y = 10 and x - y = 2', 'Solve the system: x + y = 10 and x - y = 2', 'Solve the system x + y = 10, x - y = 2', 'Solve the system: x + y = 10, x - y = 2'].forEach((en) => {
+    const es = X.esProblem(en), A = S.analyzeProblem(en), B = S.analyzeProblem(es);
+    ok(es === 'Resuelve el sistema: x + y = 10, x - y = 2' && B.ok && A.kind === B.kind && String(A.answerText) === String(B.answerText), `a typed system in Spanish: "${en}" -> "${es}"`);
+  });
   // a line's one x-intercept is singular in Spanish, a parabola's are plural (Part 4 review)
   const xi1 = X.esProblem('The graph of f is the line y = 2x − 8. Find the x-intercept.'), xi2 = X.esProblem('The graph of f is the parabola y = x^2 − 4. Find the x-intercepts.');
   ok(/ Halla el intercepto con el eje x\.$/.test(xi1) && !/interceptos/.test(xi1), `one x-intercept in Spanish is singular: "${xi1}"`);

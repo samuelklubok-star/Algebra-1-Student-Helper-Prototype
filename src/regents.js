@@ -229,6 +229,10 @@
     // a piece the teacher checks (an explanation) typed on the sheet: when the lines above the first flagged or
     // unreadable line are finished work by themselves, those lines are the response, and the rest is the teacher's
     var stop = R.firstWrong >= 0 && R.firstUnreadable >= 0 ? Math.min(R.firstWrong, R.firstUnreadable) : Math.max(R.firstWrong, R.firstUnreadable);
+    // a line of words the engine reads as a note about the step ("both values check") counts the same way
+    for (i = 0; i < R.lines.length && (stop < 0 || i < stop); i++) {
+      if (R.lines[i] && R.lines[i].note === 'words') { stop = i; break; }
+    }
     if (tc.checks.length && stop > 0 && !(opts && opts.head)) {
       var headLines = lines.slice(0, stop), hr = safeCheck(item.text, headLines, checkOpts(item));
       if (hr && hr.ok && hr.firstWrong < 0 && hr.firstUnreadable < 0 && hr.state === 'complete') {

@@ -67,7 +67,9 @@
     // Core mode (K16, the Simplify review's version 1): ONE switch for the student page. With `on: true` every feature
     // id below is off unless `keep` lists it (and every id it `needs`); src/app.js reads featureOn(id) before a feature
     // draws. build.js writes dist/full.html with `on: false` (the full app, for the owner's link). No address or hash key
-    // turns core off; only a teacher's set link may turn it on for a visit. Nothing is stored.
+    // turns core off. setLinkOn (version 1's spec G6): a teacher's set link (set= in the address or after #) turns core on
+    // for the visit on any page; false since the merge with main, so dist/full.html opens a link as main's "From your
+    // teacher" topic (the next step decides). Nothing is stored.
     // The ids (what each hides; the owner decision it touches in brackets):
     //   tree          the Skill tree tab, statuses, locks, the done rule shown, "What you just practiced"
     //   game          XP, streak, rocket, quest, missions, boss banner, Regents-ready bar
@@ -99,12 +101,13 @@
     //                 off: the competence line (src/progress.js competence). Owner rule: Algebra 1 plan Part 2 item 5.
     // Never switchable (no id): Check and the line marks, the leak guard and verifyExample, the hint door and rungs 1-3,
     // the count picture cards, the class bar and its notice, the teacher-link gate (decision 1), the language, Read
-    // aloud, the math words, the teacher card, every label. An older key (visuals.found.on, celebrate.on, sound.on,
-    // sheet.copyLine) that says off turns its id off on every page.
+    // aloud, the math words, the teacher card, every label. An older key (visuals.found.on, sound.on, sheet.copyLine) that
+    // says off turns its id off on every page (celebrate.on is the motion only: with it off the skill moment's words stay).
     // "See how the checker works" (K19): the demo problems, the first one that is not the open problem
     demo: { ids: ['lin-1', 'lin-3'] },
     core: {
       on: true,
+      setLinkOn: false,
       keep: ['copy-line', 'found'],
       needs: { tree: ['explain'], game: ['tree'], session: ['tree'], checkup: ['tree'], 'full-checkup': ['checkup'],
         unlock: ['tree'], savecode: ['tree'], review: ['tree', 'savecode'], regents: ['tree', 'game'], find: ['tree'],
