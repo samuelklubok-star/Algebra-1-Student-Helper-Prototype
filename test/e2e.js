@@ -10208,6 +10208,12 @@ async function fixes2026Teachers(browser) {
     ok('12-12: at 320 px the dashboard draws a short equation on one line', short.length > 0 && short.every((r) => r.lines === 1), JSON.stringify(m.rows));
     ok('12-12: at 320 px no equation takes more than two lines', m.rows.every((r) => r.lines <= 2), JSON.stringify(m.rows));
     ok('12-12: at 320 px the page itself does not scroll sideways', m.docW <= m.win, JSON.stringify({ docW: m.docW, win: m.win }));
+    // ideas step 9 review: a generated practice problem is named by its skill, never by its raw id
+    await fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code, problem: 'pool-found-integer-add-sub-1', outcome: 'finished' }) });
+    await T.page.reload();   // (the private link differs only by its hash: goto would not load it again)
+    await T.page.waitForFunction(() => document.querySelectorAll('#t-problems tbody tr').length === 4, null, { timeout: 10000 }).catch(() => {});
+    const names = await T.page.$$eval('#t-problems tbody th .t-problem', (els) => els.map((e) => e.textContent.trim()));
+    ok('ideas 9: the dashboard names a generated practice problem by its skill ("A practice problem: Add and subtract integers"), never "pool-…"', names.indexOf('A practice problem: Add and subtract integers') >= 0 && !names.some((n) => /^pool-/.test(n)), names.join(' | '));
     ok('12-12: no page errors', T.errors.length === 0, T.errors.join(' | '));
     await T.ctx.close();
     await new Promise((r) => server.close(r));
@@ -11663,7 +11669,7 @@ async function ariaChecks(browser) {
   };
   // a device voice (mocked, the one 4x uses): every real screen-reader user has voices, so the "Read … aloud" buttons are
   // part of what she is given, and the snapshots hold them (the page with no voice at all is 4x's)
-  const fresh = (opts) => newPage(browser, Object.assign({ init: speakMock('mixed') + '\n' + ARIA_FIX, speech: true, mode: 'quick' }, opts || {}));
+  const fresh = (opts) => newPage(browser, Object.assign({ init: speakMock('mixed') + '\n' + ARIA_FIX, speech: true, mode: 'quick', fold: true }, opts || {}));
   const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
   const codeFor = (day, done) => SCODE.encode({ day: day, done: done, fresh: Object.fromEntries(done.map((id) => [id, day])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
   const loadCode = async (page, code) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
@@ -11932,6 +11938,69 @@ async function ariaChecks(browser) {
         at1.indexOf('Read hint 1 aloud') >= 0 && at2.indexOf('Read hint 2 aloud') >= 0 && at2.indexOf('Read hint 1 aloud') < 0 && errors.length === 0, JSON.stringify([at1, at2, errors]));
       await ctx.close();
     }
+    // flow 9 (ideas step 9): a link from a teacher and a finished skill, with its save code under "You finished …!". It has
+    // no snapshot, so it is driven on the page as written: the address, the five lines and the explanation are the sheet's
+    // own (its code spans), and the page says the sheet's words in the sheet's order
+    {
+      const E = STR.en, ENG = require('../src/engine.js');
+      const spans = (n) => (rowOf(n).split('|')[2] || '').match(/`[^`]+`/g) || [], code = (n) => spans(n).map((x) => x.slice(1, -1));
+      const query = code('9.1').filter((x) => /^\?p=/.test(x))[0] || '', answers = code('9.2').concat(code('9.3'), code('9.4')), why = code('9.5')[0] || '';
+      const skill = MAPN.find((s) => s.id === 'found-integer-add-sub').name, five = ENG.fillMessage(E['link-intro'], { n: 5 });
+      const doneW = ENG.fillMessage(E['tree-fb-done'], { skill: skill }), toFinish = ENG.fillMessage(E['tree-fb-explain'], { skill: skill });
+      ok('aria, the checklist, flow 9: it gives the address, five lines to type and an explanation, and the page\'s words in the page\'s order',
+        !!query && answers.length === 5 && why.length > 10 && inOrder(rowOf('9.1'), [E['tab-link'], five]) && inOrder(rowOf('9.2'), [E['done-t'], E['cele-alone'], E['next-win']]) &&
+        inOrder(rowOf('9.4'), [E['done-t'], E['link-done'], E['next-win'], toFinish]) && inOrder(rowOf('9.5'), [E['explain-label'], E['explain-done'], E['explain-check'], E['explain-saved']]) &&
+        inOrder(rowOf('9.6'), [E['done-t'], E['link-done'], doneW, E['save-title'], E['save-line']]), JSON.stringify({ query, answers, why }));
+      const { page, ctx, errors } = await fresh({ query: query });
+      const start = { intro: (await text(page, '#link-intro')).trim(), tab: await page.getAttribute('#tab-link', 'aria-selected') };
+      const seen = [];
+      for (let i = 0; i < answers.length; i++) {
+        const before = (await text(page, '#problem-line')).trim();
+        await page.fill('#line-0', answers[i]);
+        await page.click('#btn-check');
+        await page.waitForSelector('#feedback-body .verdict');
+        seen.push({ problem: before, fb: (await text(page, '#feedback-body')).replace(/\s+/g, ' '), focus: await page.evaluate(() => document.activeElement ? document.activeElement.id : '') });
+        if (i < answers.length - 1) {
+          await page.click('#next-win');
+          await page.waitForFunction((b) => document.getElementById('problem-line').textContent.trim() !== b, before);
+        }
+      }
+      const last = seen[seen.length - 1] || { fb: '' };
+      ok('aria, the checklist, flow 9: followed as written the link opens "' + E['tab-link'] + '" with "' + five + '", each line checks out alone, and the focus lands on "' + E['next-win'] + '" (' + seen.map((x) => x.focus || '-').join(', ') + ')',
+        start.intro === five && start.tab === 'true' && seen.length === 5 && seen.every((x) => x.fb.includes(E['done-t']) && x.fb.includes(E['cele-alone'])) && seen.slice(0, 4).every((x) => x.focus === 'next-win'),
+        JSON.stringify({ start, seen: seen.map((x) => [x.problem, x.focus, x.fb.slice(0, 90)]) }));
+      ok('aria, the checklist, step 9.4: the last problem says "' + E['link-done'] + '" in place of "' + E['next-win'] + '", and "' + toFinish + '"',
+        last.fb.includes(E['link-done']) && last.fb.includes(toFinish) && !(await page.$('#next-win')), last.fb.slice(0, 300));
+      await page.fill('#explain-text', why);
+      await page.click('[data-fk="explain-done"]');
+      await page.waitForSelector('#save-line');
+      const fin = await page.evaluate(() => {
+        const el = document.getElementById('save-line'), sr = el.querySelector('.sr-only'), code = document.getElementById('save-line-code');
+        return { fb: document.getElementById('feedback-body').innerText.replace(/\s+/g, ' '), sr: sr ? sr.textContent : '', code: code ? code.textContent : '', hidden: code ? !!code.closest('[aria-hidden="true"]') : false,
+          controls: el.querySelectorAll('a, button, input, select, textarea, [tabindex]').length };
+      });
+      const order = [E['done-t'], E['link-done'], doneW, E['save-title'], E['save-line']].map((w) => fin.fb.indexOf(w));
+      ok('aria, the checklist, steps 9.5 and 9.6: "' + E['explain-done'] + '" says "' + E['explain-saved'] + '", and the feedback reads "' + doneW + '", the save code spelled once, then "' + E['save-line'] + '"',
+        fin.fb.includes(E['explain-saved']) && order.every((at, k) => at >= 0 && (!k || at > order[k - 1])) && fin.hidden && fin.sr === E['save-title'] + ': ' + spellSave(fin.code) + '.' && fin.controls === 0 && errors.length === 0,
+        JSON.stringify({ order, sr: fin.sr, code: fin.code, hidden: fin.hidden, controls: fin.controls, errors }));
+      await ctx.close();
+    }
+    // step 9.0 (ideas step 9 review): the pacing line is read with "Start today's session"; driven from the sheet's address
+    {
+      const E = STR.en, q0 = ((rowOf('9.0').split('|')[2] || '').match(/`(\?unit=[^`]+)`/) || [])[1] || '';
+      const { page, ctx, errors } = await fresh({ query: q0 });
+      await page.waitForSelector('#ss-start');
+      const said = await described(page, '#ss-start'), line = (await text(page, '#ss-unit')).trim();
+      ok('aria, the checklist, step 9.0: with "' + q0 + '" the button "' + E['ss-start'] + '" is described by the session\'s sentence and "' + line + '", the words the sheet gives',
+        !!q0 && !!line && said.split(' | ')[1] === line && inOrder(rowOf('9.0'), [E['ss-start'], line]) && errors.length === 0, JSON.stringify({ q0, said, line, errors }));
+      await ctx.close();
+    }
+    // the steps a tester could not follow on the page as it ships (the picker folded, the math keys put away on a
+    // computer, "Skip this one" in the sheet's "More"): the sheet says what to open first (ideas step 9 review)
+    ok('aria, the checklist, steps 1.2, 1.9, 5.1, 6.4 and 6.6: they say to open "' + STR.en['pk-first'] + '", "' + STR.en['pk-modes'] + '", "' + STR.en['keys-show'] + '" and "' + STR.en['sheet-more'] + '" first',
+      inOrder(rowOf('1.2'), [STR.en['pk-first'], STR.en['pk-modes'], STR.en['tab-custom']]) && inOrder(rowOf('1.9'), [STR.en['keys-show'], STR.en['aria-keys']]) &&
+      inOrder(rowOf('5.1'), [STR.en['pk-first'], STR.en['pk-again'], STR.en['pk-modes'], STR.en['find-title']]) && inOrder(rowOf('6.4'), [STR.en['ss-leave'], STR.en['sheet-more']]) &&
+      inOrder(rowOf('6.6'), [STR.en['sheet-more'], STR.en['ss-leave']]), [rowOf('1.2'), rowOf('6.6')].join(' / ').slice(0, 400));
     // the key tables: NVDA types only after it switches to typing, and Safari on a Mac can skip buttons with Tab
     {
       const nvda = doc.split('\n').filter((l) => /^\| Type in a text box \|/.test(l))[0] || '', mac = (doc.split('### VoiceOver on a Mac')[1] || '').split('\n').filter((l) => /^\| Go to the next button, box or link \|/.test(l))[0] || '';
@@ -14670,6 +14739,26 @@ async function linksPlusChecks(browser) {
     ok('links-plus fold (' + c.lang + '): no page scroll sideways, no page errors', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) && errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // 1c. the tryout's Day 4 (ideas step 9 review): on a teacher link, "My own problem", "Find the mistake" or a topic the
+  // student opens from the picker stays in sight when the session's card comes back (it closed the picker around them)
+  for (const c of [{ q: Q, w: 390, how: 'mouse', what: 'worksheet link' }, { q: '?skill=lin-two-step', w: 1366, how: 'keyboard', what: 'one-skill link' }]) {
+    for (const first of ['custom', 'find', 'number']) {
+      const { page, ctx, errors } = await newPage(browser, { query: c.q, fold: true, viewport: { width: c.w, height: 800 } });
+      const press = async (sel) => { if (c.how === 'mouse') await page.click(sel); else { await page.focus(sel); await page.keyboard.press('Enter'); } };
+      const seen = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!(e && e.getClientRects().length && e.checkVisibility()); }, sel);
+      await page.waitForSelector('#tab-link');
+      if (first !== 'number') await press('#mode-fold-sum');
+      if (!(await page.$('#tab-' + first))) { ok('links-plus 1c (' + c.what + '): the tab "' + first + '" is offered', false); await ctx.close(); continue; }
+      await press('#tab-' + first);
+      await page.waitForFunction(() => { const b = document.getElementById('ss-box'); return b && !b.hidden; });
+      await page.waitForTimeout(400);
+      const sel = first === 'custom' ? '#custom-problem' : first === 'find' ? '#find' : '#topic-body .problem-btn';
+      const v = { fold: await page.$eval('#pick-fold', (f) => f.open), shown: await seen(sel) };
+      ok('links-plus 1c (' + c.what + ', ' + c.w + ' px, ' + c.how + '): "' + first + '" opened from the picker stays in sight when the session\'s card comes back', v.fold && v.shown, JSON.stringify(v));
+      ok('links-plus 1c (' + c.what + ', ' + first + '): no page errors', errors.length === 0, errors.join(' | '));
+      await ctx.close();
+    }
+  }
   // 2. a link whose typed problems the engine can't read: the page as usual, with link-none
   {
     const { page, ctx, errors } = await newPage(browser, { query: '?p=' + enc(BAD) + '&p=' + enc('hello there') });
@@ -16274,6 +16363,7 @@ async function feel11Checks(browser) {
       await solveOnPage(page, p, L.lang);
       await page.waitForSelector('#tree-strip');
     }
+    const fb3 = await text(page, '#feedback-body');   // the third solve's feedback (ideas step 9 review: no explain promise yet)
     await page.click('#view-tab-tree');
     await treeShow(page, SKILL);
     const card = await page.$eval('#tree-explorer .tree-node[data-id="' + SKILL + '"]', (b) => {
@@ -16285,6 +16375,8 @@ async function feel11Checks(browser) {
       card.status === 'open' && card.text.includes(W['tx-own'].replace('{n}', '3').replace('{need}', '3')) && keys[0] === 'explain' &&
       card.left === words.map((w) => '+ ' + w).join(' · ') && card.w > 0 && card.fits, JSON.stringify(card));
     ok(L.tag + ': the card\'s label says the same in words', card.label.includes(W['tx-left-aria'].replace('{list}', words.join(', '))), card.label);
+    ok(L.tag + ': with more than explaining one step left, the third solve\'s feedback does not say "To finish …, explain one step" (explaining would not finish it yet)',
+      keys.length > 1 && !fb3.includes(W['tree-fb-explain'].split('{skill}')[0]), JSON.stringify({ keys, fb: fb3.slice(0, 300) }));
     // the drawer still has its own notes (unchanged), and naming what is left on the card leaks no answer: words only
     await treeOpen(page, SKILL);
     ok(L.tag + ': the drawer keeps its "explain one step" note and its button', (await text(page, '#tree-details')).includes(W['tree-explained-no']) && !!(await page.$('#tree-details .tree-practice')));
@@ -18346,6 +18438,17 @@ async function dec6Checks(browser) {
       (await text(page, '#hud-xp')) === madeXp, note + ' | ' + back.length + ' / ' + madeDone.length + ' | XP ' + (await text(page, '#hud-xp')) + ' / ' + madeXp);
     ok('dec-6 (load): nothing stored', await stored(page));
     ok('dec-6 (load): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- B2. ideas step 9 review: a code with no done skill (a Day-1 session that finished none) says what it did load,
+  // never "loaded with 0 done skills"
+  for (const lg of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lg === 'es' ? '?lang=es' : '' });
+    const d0 = new Date(), dayStr0 = d0.getFullYear() + '-' + ('0' + (d0.getMonth() + 1)).slice(-2) + '-' + ('0' + d0.getDate()).slice(-2);
+    await loadCode(page, require('../src/savecode.js').encode({ day: dayStr0, done: [], fresh: {}, xp: 30, streak: 1, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+    const note = await text(page, '#save-note');
+    ok('ideas 9 (' + lg + '): a code with no done skill loads with "' + STR[lg]['save-loaded-none'] + '"', note === STR[lg]['save-loaded-none'] && !/\b0\b/.test(note), note);
+    ok('ideas 9 (' + lg + ', load with none done): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 
