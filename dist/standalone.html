@@ -26347,6 +26347,19 @@ StepCheckBoot.add("pictures.js", (function () {
   function index(list) { var m = {}; for (var i = 0; i < list.length; i++) m[list[i].id] = list[i]; return m; }
   function spanOf(x) { return x ? { start: x.start, end: x.end } : null; }
   function kindOf(power) { return power === 0 ? '1' : power === 1 ? 'x' : power === 2 ? 'x2' : 'other'; }
+  var WORKED_NOTES = ['number-times-number', 'number-power', 'letter-times-letter', 'power-of-product', 'power-zero', 'power-one'];
+  function workedOut(t) {
+    if (t.written === 'fraction') return true;
+    for (var i = 0; i < WORKED_NOTES.length; i++) if ((t.notes || []).indexOf(WORKED_NOTES[i]) >= 0) return true;
+    return false;
+  }
+  function copiesWorkedOut(g, normalized) {
+    var ns = g.numbers || [];
+    if (ns.length > 1) return true;
+    if (!ns.length) return false;
+    var s = String(normalized || '').slice(ns[0].start, ns[0].end).replace(/\s+/g, '');
+    return !/^\(?[\-−]?\d+\)?$/.test(s);
+  }
   function clamp(v, lo, hi) { return hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)); }
   function textWidth(s, font) {
     var w = 0;
@@ -26600,11 +26613,16 @@ StepCheckBoot.add("pictures.js", (function () {
         t = side.terms[i];
         if (t.coef.d !== 1) return refuse('tiles', t.written === 'decimal' ? 'decimal' : 'fraction', spanOf(t));
       }
+      for (i = 0; i < side.terms.length; i++) {
+        t = side.terms[i];
+        if (workedOut(t)) return refuse('tiles', 'worked-out', spanOf(t));
+      }
       for (i = 0; i < side.groups.length; i++) {
         g = side.groups[i];
         if (g.multiplier.d !== 1) return refuse('tiles', 'fraction-multiplier', spanOf(g));
         if (g.multiplier.n === 0) return refuse('tiles', 'zero-copies', spanOf(g));
         if (g.divided) return refuse('tiles', 'divided', spanOf(g));
+        if (copiesWorkedOut(g, T.normalized)) return refuse('tiles', 'worked-out', spanOf(g));
       }
       var total = 0;
       for (i = 0; i < side.terms.length; i++) {

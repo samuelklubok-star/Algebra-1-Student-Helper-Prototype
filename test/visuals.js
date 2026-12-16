@@ -8,6 +8,10 @@
  *  - picture leak tests: for every practice problem's solution lines and every "What's next?" level-3 pick, every word
  *    and label of every picture that draws passes StepCheck.leakCheck against the problem, in English and Spanish, and
  *    never holds the answer, a kind's total or the next line;
+ *  - the algebra tiles of "What's next?" level 3 (drawn by the page from src/pictures.js) on every bank and pool problem
+ *    and every state reached with correct lines: never the answer (the Simplify review's measure M3, 44 problems before
+ *    the fix), never the next line, every count drawn written in the line, the words through the leak guard in English
+ *    and Spanish;
  *  - data/skill-visuals.json: every skill once, one or two known models or a stated reason, and every mapped model draws
  *    at least one line of that skill's practice problems (or the map says why not);
  *  - the strings: every text key in both languages, short and kind; the config holds the limits; ES5, no DOM outside draw().
@@ -344,6 +348,131 @@ D.problems.forEach((p) => {
 });
 ok(drawn >= 100, `the bank draws plenty of pictures (${drawn})`);
 ok(Object.keys(byModel).length >= 5, `at least five renderers draw bank lines (${Object.keys(byModel)})`);
+
+// ---------------------------------------------------------------------------- "What's next?" level 3: algebra tiles
+// The tiles rung is drawn by the page itself (src/app.js nextPictureOf: S.terms(vis.line) -> Pictures.tiles ->
+// Pictures.words), as the picture level 3 names or as the skill's other picture (nextPictureAlts), so the loop above,
+// which runs src/visuals.js models only, never saw it. Here: every bank and pool problem, every state a student reaches
+// with correct lines (the empty sheet, each correct prefix of the worked solution, the planted sample's lines before
+// its slip), tiles of every level-3 line whatever model it names, the words in English and Spanish. Rule 2: the
+// Simplify review's measure M3 (one group of unit tiles whose signed count is the answer) found 44 problems where this
+// rung drew the answer: −28 ÷ (−7) as 4 unit tiles. So: no tiles picture is the answer or the next line (one cluster
+// per kind, equal to its terms), M3's words test finds nothing in either language, the words pass the leak guard, and
+// every count drawn (a term's tiles, a group's copies) is a number written in the line, never one worked out from it.
+const Pic = require('../src/pictures.js');
+const M3_WORDS = /^(?:Algebra tiles|Fichas de álgebra)\. (\d+) (negative )?unit tiles?\.$|^(?:Algebra tiles|Fichas de álgebra)\. (\d+) fichas? (negativas? )?de 1\.$/;
+const tlPower = { '1': 0, x: 1, x2: 2 };
+// the numbers written in a piece of the line (a letter's power taken out first: x² is no 2)
+const tlWritten = (text) => (String(text || '').replace(/[a-z](\s*\^\s*\d+|[²³])?/gi, '').match(/\d+(?:\.\d+)?/g) || []).map(Number);
+// a line written plainly, one term per kind ({ power: value }): an expression in one letter with no parentheses, no
+// two terms of a kind and every number as written (an answer "x = 4" or "f(3) = 14" is read after its last =); else
+// null. A factored answer or a line with parentheses is not what one cluster per kind of tiles draws.
+function tlPlainMap(line) {
+  const part = String(line || '').split('=').pop();
+  const T2 = S.terms(part);
+  if (!T2.ok || T2.kind !== 'expr' || T2.variables.length > 1 || T2.sides[0].groups.length) return null;
+  const m = {};
+  for (const u of T2.sides[0].terms) {
+    const nums = tlWritten(u.text), n = Math.abs(u.value.n / u.value.d);
+    if (u.power in m || !((n === 1 && !nums.length) || (nums.length === 1 && nums[0] === n))) return null;
+    m[u.power] = u.value.n / u.value.d;
+  }
+  return m;
+}
+const tlSame = (a, b) => !!a && !!b && Object.keys(Object.assign({}, a, b)).every((k) => Math.abs((a[k] || 0) - (b[k] || 0)) < 1e-9);
+// the picture as { power: signed count } when it draws one cluster per kind (else it can't be a line with one term
+// per kind), plus every cluster for the as-written test
+function tlClusters(sc) {
+  const by = {};
+  sc.shapes.filter((s) => s.type === 'tile' || s.type === 'empty').forEach((s) => {
+    const k = s.termId + '/' + s.copy;
+    if (!by[k]) by[k] = { termId: s.termId, copy: s.copy, power: tlPower[s.tile || '1'], sign: s.sign < 0 ? -1 : 1, n: 0 };
+    if (s.type === 'tile') by[k].n++;
+  });
+  const list = Object.keys(by).map((k) => by[k]), map = {};
+  let one = true;
+  list.forEach((c) => { if (c.power in map) one = false; map[c.power] = c.sign * c.n; });
+  return { list, map: one ? map : null };
+}
+let tlStates = 0, tlDrawn = 0, tlWorked = 0;
+const tlProblems = new Set(), tlHits = new Set(), tlAnswer = new Set(), tlM3 = new Set();
+D.problems.forEach((p) => {
+  const text = p.target || p.text, word = !!p.story, opts = word ? { word: true } : undefined, sol = p.solution || [];
+  const leakOpts = word ? { model: p.target } : undefined;
+  const P0 = S.analyzeProblem(text);
+  if (!P0.ok) return;
+  // the answer: the problem's own polynomial when it is the answer (Simplify, Evaluate, a written expression), and the
+  // worked solution's last line (each part of an "or")
+  const answers = [];
+  if ((P0.kind === 'expr' || P0.kind === 'words') && (P0.verb === 'simplify' || P0.verb === 'write') && P0.poly) answers.push(Object.assign({}, P0.poly.map((c) => c)));
+  String(sol[sol.length - 1] || '').split(/\s+or\s+|\s*,\s*/).forEach((part) => { const m = tlPlainMap(part); if (m) answers.push(m); });
+  const numeric = P0.kind === 'expr' && P0.numeric && P0.poly ? (P0.poly[0] || 0) : null;
+  // the states: prefixes of the worked solution, then the sample's lines before its first flagged line
+  const states = [], seen = new Set();
+  for (let k = 0; k < sol.length; k++) states.push({ lines: sol.slice(0, k), next: sol[k] });
+  const smp = p.sample || [];
+  for (let k = 1; k < smp.length; k++) states.push({ lines: smp.slice(0, k), next: null });
+  states.forEach((st) => {
+    const key = st.lines.join('\n');
+    if (seen.has(key)) return;
+    seen.add(key);
+    let r;
+    try { r = S.check(text, st.lines.length ? st.lines : [''], opts); } catch (e) { return; }
+    if (!r || !r.ok) return;
+    if (st.lines.length && (r.firstWrong >= 0 || r.firstUnreadable >= 0 || r.state === 'complete')) return;
+    const pl = ST.plan(r.problem, st.lines.length ? st.lines[st.lines.length - 1] : null, { word, lines: st.lines });
+    const vis = pl && pl.ok ? ST.visual(pl) : null;
+    if (!vis || !vis.line) return;
+    tlStates++;
+    tlProblems.add(p.id);
+    const T2 = S.terms(vis.line);
+    const sc = T2.ok ? Pic.tiles(T2, { width: 600 }) : null;
+    if (sc && !sc.ok && sc.reason === 'worked-out') tlWorked++;
+    if (!sc || !sc.ok) return;
+    tlDrawn++;
+    const where = `${p.id} level 3 tiles of "${vis.line}" (after ${st.lines.length} line${st.lines.length === 1 ? '' : 's'})`;
+    const cl = tlClusters(sc);
+    // every count is written in the line: a term's tiles are its own number (none written: 1), a group's copies its
+    // own number
+    const terms = {};
+    T2.sides[0].terms.forEach((u) => { terms[u.id] = u; });
+    cl.list.forEach((c) => {
+      const nums = tlWritten(terms[c.termId] && terms[c.termId].text);
+      ok((c.n === 1 && !nums.length) || (nums.length === 1 && nums[0] === c.n), `${where}: ${c.n} tiles for "${terms[c.termId] && terms[c.termId].text}", a count not written there`) || tlHits.add(p.id);
+    });
+    T2.sides[0].groups.forEach((g) => {
+      const br = sc.shapes.filter((s) => s.type === 'bracket' && s.groupId === g.id), copies = br.length ? br[0].copies || br.length : 1;
+      const nums = [].concat(...g.numbers.map((q) => tlWritten(T2.normalized.slice(q.start, q.end))));
+      ok((copies === 1 && nums.length <= 1) || (nums.length === 1 && nums[0] === copies), `${where}: ${copies} copies of a group, a count not written there`) || tlHits.add(p.id);
+    });
+    // never the answer, never the next line (unless the line drawn is already written that way: then the picture
+    // shows only what the student wrote)
+    const own = tlPlainMap(vis.line), nextMap = st.next ? tlPlainMap(st.next) : null;
+    ok(!answers.some((a) => tlSame(cl.map, a) && !tlSame(own, a)), `${where}: the tiles are the answer`) || (tlHits.add(p.id), tlAnswer.add(p.id));
+    ok(!(tlSame(cl.map, nextMap) && !tlSame(own, nextMap)), `${where}: the tiles are the next line "${st.next}"`) || tlHits.add(p.id);
+    ['en', 'es'].forEach((lang) => {
+      const w = Pic.words(sc.text, say(lang)).trim(), m = M3_WORDS.exec(w);
+      const n = m ? (m[2] || m[4] ? -1 : 1) * Number(m[1] || m[3]) : null;
+      const m3 = !!m && numeric !== null && Math.abs(n - numeric) < 1e-9;
+      if (m3 && vis.model === 'tiles') tlM3.add(p.id);   // the measure's own count: the tiles level 3 names, M3's words
+      ok(!m3, `${where} (${lang}): "${w}" draws the answer ${numeric}`) || (tlHits.add(p.id), tlAnswer.add(p.id));
+      leakChecks++;
+      // (a number the student wrote in the line is theirs, as V.leakTexts takes the student's own pieces out: 6 − 3 is
+      // drawn as 6 and 3 negative tiles even when the answer is 3)
+      const leak = S.leakCheck(w, r.problem, leakOpts), theirs = leak && typeof leak.value === 'number' && tlWritten(vis.line).includes(Math.abs(leak.value));
+      ok(!leak || theirs, `${where} (${lang}): "${w}" gives away ${leak && (leak.form || leak.value)}`) || tlHits.add(p.id);
+    });
+  });
+});
+// the measure's own example, step by step: Simplify −28 ÷ (−7) on an empty sheet, and the slope after two lines
+{
+  const P1 = S.check('Simplify −28 ÷ (−7)', ['']).problem, v1 = ST.visual(ST.plan(P1, null, { lines: [] }));
+  ok(v1 && v1.model === 'tiles' && !Pic.tiles(S.terms(v1.line), { width: 600 }).ok, 'M3: Simplify −28 ÷ (−7), level 3 draws no tiles of 4');
+  ok(Pic.tiles(S.terms(v1.line), { width: 600 }).reason === 'worked-out', 'M3: refused as worked out');
+}
+ok(tlStates >= 1500 && tlProblems.size >= 900, `the tiles sweep reaches the bank (${tlStates} states, ${tlProblems.size} problems)`);
+ok(tlDrawn >= 100, `tiles still draw lines as written (${tlDrawn})`);
+ok(tlHits.size === 0, `no problem's tiles rung draws the answer, the next line or a worked-out count (${tlHits.size}: ${[...tlHits].slice(0, 12).join(', ')})`);
 
 // ---------------------------------------------------------------------------- the skill → visual map
 {
@@ -1118,5 +1247,6 @@ const foundBy = {};
 fails.slice(0, 60).forEach((f) => console.log('FAIL visuals: ' + f));
 console.log(`  "See what you found" (feel review 3.2): ${foundCount} finished bank problems drawn (${Object.keys(foundBy).map((k) => k + ' ' + foundBy[k]).join(', ')})`);
 console.log(`  data plots (Part 4, item 13): ${dataPlots} bank problems that name a plot, each through the leak guard in both languages`);
+console.log(`  "What's next?" level 3, algebra tiles: ${tlStates} states over ${tlProblems.size} bank and pool problems, ${tlDrawn} drawn (words in English and Spanish), ${tlWorked} refused as worked out; ${tlAnswer.size} problems drawing the answer (${tlM3.size} by M3's own measure), ${tlHits.size} giving away the answer, the next line or a worked-out count`);
 console.log(`Visual hints: 7 renderers and the grid, ${drawn} bank lines drawn (${Object.keys(byModel).map((k) => k + ' ' + byModel[k]).join(', ')}), ${planPics} of ${planned} "What's next?" level-3 picks drawn, ${leakChecks} words through the leak guard in English and Spanish; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

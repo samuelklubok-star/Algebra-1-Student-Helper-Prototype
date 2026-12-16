@@ -160,7 +160,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`progress.done.credit: 'used'`, below under `src/progress.js`; `'all'` brings back the problem's own skills only).
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
 - `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
-  chips, labeled shapes), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`),
+  chips, labeled shapes), all drawn from `StepCheck.terms()`. Tiles draw a count only as written: a term whose number
+  comes from a product, a quotient or a power (3 · 4, −28 ÷ (−7), 2³, x · x, 6x/2) or a group whose copies do (2 · 3(x + 1))
+  is refused (`worked-out`), so "What's next?" level 3 never draws a worked-out answer (the Simplify review's measure M3).
+  UMD (`window.StepCheckPictures`),
   plain ES5. Scene functions and `targets()` (tap boxes) return plain data (tested in Node by
   `test/pictures.js`); only `draw()` and `mark()` touch the DOM (SVG via `createElementNS` +
   `textContent`; explore mode's `draw(..., {interactive: true})` adds an HTML frame the same way). `src/pictures-config.js`
@@ -1430,7 +1433,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   of `src/pictures-config.js`, the words `vz-` keys in `src/strings.js`, the styles in `src/pictures.css`. Shown at
   "What's next?" level 3 (`nextPicture`) and in the named-slip coach box when no V3 card fits (`vzAttach`, drawn from the
   line before the flagged line). UMD (`window.StepCheckVisuals`), plain ES5. Tested by `test/visuals.js` (each renderer
-  with a negative, a coefficient of 1 and x², the bank through the picture leak tests in both languages, the map).
+  with a negative, a coefficient of 1 and x², the bank through the picture leak tests in both languages, the map, and
+  level 3's algebra tiles from `src/pictures.js` on every bank and pool problem's correct states against its answer).
   Algebra 1 plan, Part 2, item 4: the `contrast` scene, the "same pan vs both pans" balance in two still frames
   (before, and after one move: same pan, the like terms slide together inside one ring with no total written and the
   beam stays level; both pans, the same chip leaves each pan, level; one pan only, the student's own line, the beam
