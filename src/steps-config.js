@@ -296,7 +296,17 @@
     // maxProblems for a skill or a standard, maxSet for a set of problem ids, maxSkills skills or standards in one link,
     // maxChars of the address's value read at most. Ideas step 2: ?p= (repeated) carries the teacher's own typed problems,
     // at most maxTyped of them, each at most maxTypedChars characters (a longer one is skipped, never cut).
-    links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200 },
+    // Ideas step 5, class pacing: ?unit=<region id> (data/skills.json's `unit`, the skill tree's regions) steers the path,
+    // today's quest and "Today's session" to that unit. unitAliases: a few readable words a teacher may type in its place
+    // (capitals do not matter and every run of other characters is one "-": "Linear Equations" is linear-equations, the
+    // name "Ground work (grades 6–8)" is ground-work-grades-6-8). Never a word two units could mean.
+    links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200,
+      unitAliases: { foundation: 'foundations', ground: 'foundations', 'ground-work': 'foundations', 'ground-work-grades-6-8': 'foundations', numbers: 'number', radicals: 'number',
+        'numbers-and-roots': 'number', expression: 'expressions', polynomials: 'expressions', 'expressions-and-polynomials': 'expressions',
+        equations: 'linear-equations', inequalities: 'linear-equations', 'equations-and-inequalities': 'linear-equations',
+        system: 'systems', function: 'functions', lines: 'linear-functions', 'linear-function': 'linear-functions', 'lines-and-graphs': 'linear-functions',
+        exponentials: 'exponential', 'growth-and-decay': 'exponential', sequence: 'sequences', 'patterns-and-sequences': 'sequences',
+        quadratic: 'quadratics', stats: 'statistics', data: 'statistics', 'data-and-statistics': 'statistics' } },
     // Print pack (build step 6, src/printpack.js): perSkill problems for each skill of a recheck sheet (at most maxSkills
     // skills), skillProblems on the teacher view's sheet for one skill; kinds that need the screen are left out.
     // Ideas step 3: exit, the exit ticket (problems fresh problems, one skill after another, at most maxSkills skills; only
@@ -306,6 +316,12 @@
     print: { perSkill: 2, skillProblems: 6, maxSkills: 6, skipKinds: ['graph', 'classify', 'interpret', 'words'],
       exit: { problems: 3, maxSkills: 3, maxChars: 140, maxLines: 6 },
       find: { items: 4, minItems: 3, under: 1 } },
+    // "What to reteach tomorrow" on the teacher dashboard (ideas step 4, src/reteach.js; the teacher page only reads it):
+    // the `top` mistake types of the class totals' last `period` days, each with `warmups` warm-up questions of
+    // data/warmups.json (easiest first, picked by scripts/reteach-data.js), once at least `minSlips` slips of a type it
+    // can name came up (fewer: one line saying so); a type that came up in fewer than `minEach` problems is not shown. The
+    // types in `skip` are not one thing to reteach ("Other or unclear").
+    reteach: { period: '7', top: 3, minSlips: 5, minEach: 2, warmups: 3, skip: ['other'] },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,

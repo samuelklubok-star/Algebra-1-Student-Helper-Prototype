@@ -1,105 +1,249 @@
-# Tryout guide: five problems for students (small steps, part 1)
+# Tryout guide: one week with the app
 
-Written for small steps part 1 (October 27, 2026) and brought up to date with the page's names in November 2026. The
-page has moved on since: for today's app, start with [`for-teachers.md`](for-teachers.md), and see "Where things stand"
-in [`handoff.md`](handoff.md).
+For one or two teachers who try the app with a class for one week. It says what to set up before the week, what to do
+each day, and what to collect at the end. It is written for the app as it is in December 2026. Nobody has run this
+week yet. Where each button is, and what the teacher's card means, is in [`for-teachers.md`](for-teachers.md).
 
-For the first tryout of the small-steps features with students. Each problem below is in the app (the Practice tab,
-or type it in on "My own problem"), says what it tests, and lists what to watch for. The app stores nothing about a student;
-what you observe is what you have, so take notes on paper. Everything here works with the AI coach off: the engine, the
-built-in hints, the pictures, the worked examples and the warm-ups are all built in.
+**Two things first.**
 
-Before the session: open the app, press "What's next?" and "See an example" once so you know where they are, and turn on
-the teacher view (the toggle at the bottom) if you want to see the tutor rows afterwards.
+- The app keeps nothing about a student. What you want to keep, write on paper while the page is open.
+- Real students need your school's yes and a signed data-privacy agreement first (NY Education Law 2-d; the template is
+  in [`privacy/`](privacy/)). Real student work leaves your classroom only with your district's written OK.
 
-## 1. Solve 2(x + 3) = 14  (Equations, the first problem)
+## Before the week
 
-**Tests:** the first check, which marks the slip and names its kind right away (sections 1a and 1c), the picture for
-the slip (section 3), the warm-up (1d).
+Do this two or three days ahead. It takes about an hour.
 
-Ask the student to write their own steps. Many write `2x + 3 = 14` first (the 2 reaches only the x).
+### 1. Pick how students open the app
 
-**Watch for:**
-- After the first Check: the wavy line under the `3` and the "look again" marker, and right away "This looks like a
-  slip with the distributive property. Line 1 doesn't follow from the problem." plus the area model (a 2 along the
-  side, x and 3 across the top, blank boxes). Does the student read the kind of slip, look at the picture, or press
-  "I'd like a hint" at once?
-- If the second try still doesn't work: the same words with the mark moved to the new part. Do they fix it now?
-- If the third try doesn't work: "Let's warm up on this move." Three short questions. Does the student feel it as
-  practice or as a punishment? Do they come back to their own work and fix it?
-- Does anyone press "I'd like a hint" before trying again? (That is allowed; note it.)
+| Way | What students need | What you get |
+|---|---|---|
+| The class server (`npm run serve`; the README's "AI coach server" says how to run it) | A link. No account. | Everything in this guide, with a class code and your class dashboard. |
+| Any web host, with `dist/standalone.html` and `dist/teacher.html` side by side | A link. No account. | Links, pacing, print sheets and card codes. No class code and no dashboard, so no reteach box. |
+| The Claude Artifact link | A Claude account | A way for you and other adults to try the app first. Not for students. |
 
-## 2. Solve 5x − 7 = 18  (type it in)
+On the class server, start it **with no API key** for the tryout. The AI coach then stays off, and the checker and its
+own hints still work. The coach's hints have not been through their quality check yet (the owner runs it with a key:
+the README's "Checking the AI coach"). School mode (`SCHOOL_MODE=on`) also turns the coach off, but it takes away your
+teacher view too, and the answer keys print only from the teacher view. Use it only if your school asks for it.
 
-**Tests:** "What's next?" at every level (section 2), copy-down lines, the math keyboard on a phone.
+`npm run serve` also reads a `.env` file at the top of the project by itself. If the owner put a key there (the
+README's "Checking the AI coach" says to), start the server with `ANTHROPIC_API_KEY= npm run serve` instead: the empty
+value typed there wins over the file. Then open the page and check that "How it works" says **The AI coach is off right
+now, so the hints come from the checker’s own list.**
 
-Ask the student to press Enter after their first line: the new line starts as a copy of the one above. Then ask them
-to press "What's next?" once, twice, three and four times before writing anything.
+### 2. Make a class code (class server only)
 
-**Watch for:**
-- Level 1 marks the part to look at (the `− 7`); level 2 asks them to pick the move from four; level 3 shows the
-  balance scale; level 4 shows a worked example with other numbers. Does any level show them the next line? It must
-  not. Note which level they needed.
-- Copy-down: do they understand they only change the part they're working on, or do they delete the whole line?
-- On a phone: are the keys x, x², −, ( ), /, ≤, ≥ enough, or do they reach for "More keys"?
-- If nothing happens for about 45 seconds, a quiet line offers "What's next?". Does anyone notice it?
+Open `/teacher` and press **Make a class code**. Save the private dashboard link right away: a lost link can't be
+recovered. The class code counts problems for the whole class. It never holds a name.
 
-## 3. Simplify 3x + 5 − x + 2  (Simplify & factor)
+### 3. Make the week's link
 
-**Tests:** like terms with the term groups and tiles, "See an example", the Spanish page (`?lang=es`).
+Open your private dashboard link (or `dist/teacher.html` with no server) and go to **Make a link for my class**. It is
+not on the screen that shows a new class code.
 
-**Watch for:**
-- A student who writes `4x + 7` (the minus sign lost): the slip is marked at the `−` and named, and the picture
-  card shows the terms in groups right away. Does the card's question about which terms go together land?
-- "See an example": a typical example first ("Simplify 4a + 7 − a + 2"), with the move and the why on every step.
-  Do they read the why, or only copy the shape? Try "Show an easier one".
-- For a Spanish-speaking student: open the page with `?lang=es`. Every word, picture and example should be in
-  Spanish; the move names too. Note any English that leaks through.
+1. Check that your class code is in **Class code (optional)**. On your dashboard it is there already.
+2. Pick the unit you are teaching in **Unit (optional)**. This is the pacing link. Each student's "Today's session"
+   then picks skills from that unit, or the skills that lead into it first. Leave the kind on **One skill** with no
+   skill picked: the link then only sets the unit.
+3. Press **Make the link**, then **Copy link**. Post it where students will find it, like your class page or class
+   chat.
 
-## 4. The story "Saving each week" (Word problems)
+**Keep your own work out of the class totals.** Every problem done on a link with your class code counts for your class,
+and the dashboard and "What to reteach tomorrow" read those counts. For your own devices (steps 4 to 6, and Day 3),
+make one more link the same way with **Class code (optional)** left empty, or press **Leave class** on the page.
 
-**Tests:** a story problem (the hidden equation), the warm-up on a setup slip, the tape diagram in the examples.
+For Day 4 you need a second link with your own problems. Pick **My own worksheet** and type one problem per line, as
+on the board ("Solve 3x + 5 = 20"), up to 12. The checker names any line it can't read before you share. Keep the
+class code and the unit in this link too.
 
-Maya has $25 and saves $8 every week; after how many weeks will she have $89? The student writes the equation and
-solves it.
+### 4. Turn on your teacher view
 
-**Watch for:**
-- A student who writes `8 + 25w = 89` (start and rate swapped): the first check marks the line and names the slip
-  (the starting amount); the hint talks about what each number means. Does the student reread the story or guess?
-- "What's next?" from the story says "write the equation" without showing it. Is that enough of a nudge?
-- "See an example" gives a story example (the Story tag). Do they see the link between the example's equation and
-  their own?
+On your own device, open the student page (your link with no class code) with `?teacher=1` added to its address (or
+`&teacher=1` after another setting). Open "For teachers" at the bottom and tick **Teacher view (shows answers)**. Keep it off on student devices.
 
-## 5. The check-up and a mission (Skill tree tab)
+### 5. Print the week's sheets
 
-**Tests:** the check-up with the new item pool (section 5), "More practice", a boss mission.
+Make a **One skill** link for the skill you want on paper, with **Class code (optional)** left empty, open it with
+`&teacher=1` added at the end, and turn on the teacher view. Its first problem is on the sheet. Then, in the teacher view:
 
-The quick check-up is optional: a new student can begin with "Start today's session" and skip it. For this part, ask
-the student to take it ("Check what I already know (optional)", about 5 minutes: up to 10 cards with "I can do this",
-"Not sure" and "New to me", and at most 6 typed questions; "Not sure" and "New to me" are always allowed). The
-longer check-up (up to 17 questions) is behind "Full check-up" in the tutor view. Then open a skill the check-up left
-open, press "Practice this skill", and solve a problem. If they finish the Ground work branch, the "Ground work (grades
-6–8)" mission appears.
+- the **Print** row: **Fresh problems of this skill** (six problems), or **New problems, with the answer key**;
+- the **More to print** row: **Print an exit ticket** (three short problems, printed twice on one page to cut in half)
+  and **Print a “Find the mistake” sheet** (three or four items), each also with its answer key.
 
-**Watch for:**
-- Does the check-up feel like a test? It never says right or wrong. Do students answer or skip?
-- After "Practice this skill", the problem may come from the generated pool (the lists show them behind "More
-  practice"). Do the generated problems read naturally? Note any that feel odd or too easy.
-- A retake of the check-up should ask different questions. Try it once.
-- The mission problem is Regents-style and longer. Solved with no help, it launches the branch; with help, the second
-  mission is offered next time.
+**Print only the version with the answer key.** Each press makes new problems, so a sheet printed without the key
+does not match a key printed after it. The sheet comes first and the key last, on a page of its own (in English): copy
+the sheet's pages for students and keep the key. Print a "Find the mistake" sheet for Day 3 and an exit ticket for
+Day 5. No sheet has a name line, so students write their name by hand if you want it.
 
-## After the session
+### 6. Try it on your devices
 
-Turn on the teacher view and the tutor switch on the Skill tree tab. The tutor view keeps the visit's records: gaps,
-done this visit, "Mistakes this visit" (type, skill, tries, warm-up), the quick check-up, worked examples, "What's next?"
-by move, and a section for each of "Which move comes first?", "Find the mistake", the quick review, "Today's session" and
-Regents practice when they were used. "Show your teacher" in the session summary gives the short card. All of it is in
-memory only and vanishes when the page closes. Copy what you need before closing.
+Open your link with no class code on a school laptop and on a phone, and do one problem on each. A Spanish-speaking
+student can press **Español** at the top of the page, or you can add `&lang=es` to the link. "Read aloud" shows only on
+a device that has a voice of its own.
 
-Questions the tryout should answer for part 2:
-1. Does marking without a message make students look at their own line, or does it confuse them?
-2. Which "What's next?" level do students usually stop at?
-3. Do the pictures help, and which ones (balance, area model, tiles, number line)?
-4. Are the worked examples read, or skipped?
-5. Do the generated problems and the check-up items read as well as the hand-written ones?
+### 7. Get your paper ready
+
+- The notes sheet at the end of this guide, one copy for each day. No student names on it.
+- Slips of paper for card codes (Day 2 and Day 5).
+
+## Each day
+
+One class period each day. Each day has what to do and one line to write on the board, with the Spanish button names
+in parentheses.
+
+**Every day from Day 2:** at the start, each student types their newest save code on the Skill tree tab (**Load my
+tree**). At the end, each student writes down the save code again. It changes every day, so they always bring the newest
+one: a code from an earlier day does not have what came after it.
+
+### Day 1: a first look
+
+- Students open the week's link. On a shared device, start in a new tab.
+- They press **Start today's session**. It starts with "Learn the idea": two or three short lines and one worked
+  example. Then come practice problems, one step per line.
+- Walk around. When a line is marked to look at again, ask the student to read that line aloud before you help.
+- On the pacing link, a new student may start below your unit, on a skill that leads into it. The session card says
+  so: **Your class is on … This skill comes first.** **Check what I already know (optional)** under the session card
+  takes a few minutes and moves a student past the skills they already know.
+- One session does not finish a skill by itself. Today a skill is done only when, in one visit, a student solves three
+  of its problems with no hints, explains one step, solves one a new way, and solves one more later in the visit after
+  two problems of other skills (the skill's panel on the Skill tree tab lists what is still to do). The save code keeps
+  finished skills, XP and the streak, not the work on a skill that is not finished yet.
+- Five minutes before the end, each student writes down their save code. Any time, it is in the **Your save code** box
+  at the bottom of the Skill tree tab, under the closed **My rocket and tools**. It also shows on the Practice tab under
+  "You finished …!" when a skill is finished, and behind **Save my progress** at the end of a session. Closing the page
+  loses the place in a session.
+- Board: **Open the link. Press "Start today's session" ("Empezar la sesión de hoy"). Write one step on each line.
+  Write down your save code at the end.**
+
+### Day 2: the card for you
+
+- Students type their newest save code on the Skill tree tab ("Have a save code? Type it here.", then **Load my
+  tree**). A short "Quick review" may show right under the code; students do it, then start today's session.
+- They work today's session.
+- At the end, each student presses **Show your teacher** and copies the **Card code** onto a slip. Use a number in
+  place of a name if the slip will leave your classroom.
+- Board: **On the Skill tree tab ("Árbol de habilidades"), type your newest save code first. At the end, press "Show
+  your teacher" ("Muéstraselo a tu maestro"), copy your card code, and write down your new save code.**
+
+### Day 3: find the mistake
+
+- With the whole class: on your device (the link with no class code), with the teacher view on, work one problem
+  first ("Find the mistake" offers skills you have practiced). Then go to Pick a problem → **Or pick a problem myself**
+  (or **Pick another problem**) → **Other ways to practice** → **Find the mistake**. Press **F11** (full screen) before
+  you project, so the address with `teacher=1` is not on the screen, then press **Show on a projector**. Talk through
+  one round together.
+- Students do two or three rounds on their own, then today's session.
+- Hand out the "Find the mistake" sheet as the exit ticket.
+- Board: **Type your save code first. Pick a problem → Other ways to practice → Find the mistake ("Encuentra el
+  desliz"). Find the first slip. Say what happened. Then write the line it should be. Write down your save code at the
+  end.**
+
+### Day 4: your own problems
+
+- Share your worksheet link. The problems are under "From your teacher", the first one ready.
+- A student who already did a problem on paper goes to Pick a problem → **Other ways to practice** → **My own
+  problem** (on the plain class link, open **Or pick a problem myself** first), types the problem, and types or pastes
+  the steps in the box under it. **Yes, use this problem** checks the lines at once. **Check work I already did** under
+  the session card opens the same box (it waits while the worksheet's problems are on the screen).
+- Board: **Type your save code first. Write one step per line, like on paper. Press "Check my work" ("Revisar mi
+  trabajo"). Fix the line it marks. Did it on paper already? Pick a problem → Other ways to practice → My own problem
+  ("Mi propio problema"). Write down your save code at the end.**
+
+### Day 5: recheck and wrap up
+
+- Students load their newest save code, then work today's session.
+- Hand out the exit ticket you printed. Students do it on paper, on their own.
+- At the end, each student copies a new card code onto a slip.
+- Ask the questions at the end of this guide, out loud or on paper.
+- Board: **Load your newest save code on the Skill tree tab. Finish one session. Then do the paper exit ticket on
+  your own.**
+
+## At the end of the week
+
+### The reteach box (class server)
+
+Open your dashboard link and pick **Last 7 days**. **What to reteach tomorrow** shows the three mistakes that came up
+most. Each has one question to ask the class and three warm-ups, easiest first (open **Warm-ups (3)**). **Print for the
+board** prints them for Monday; the answers come last, on a page of their own. With fewer than 5 slips in the week, the
+box says so in one line.
+
+### Card codes
+
+Type each card code into **Read a card code** on `/teacher` (or at the end of your teacher view). The student's card
+comes back: problems finished alone and with help, the skill that needs you most, and mistakes that came up twice or
+more. Capitals, spaces and dashes don't matter. If a character is off, the box says so: ask the student to read it
+again, one letter at a time. Write down, by slip number, the "Needs you most" skill and anything that "came up twice or
+more". Compare a student's Day 2 and Day 5 cards.
+
+### What to collect
+
+Send the owner:
+
+- your notes sheets, with no names;
+- what the card codes said, by slip number;
+- each line where you and the checker did not agree, on the notes sheet: the problem, the student's lines as written,
+  the first line you marked, what the checker said and what you would say (these notes help the most);
+- the dashboard's 7-day totals (counts only; "A practice problem: …" is one of the app's own practice problems, named
+  by its skill);
+- your answers to the questions below.
+
+Never send names, photos of student work, a save code or a card code next to a name, or anything else that tells one
+student from another.
+
+### Questions for the week
+
+1. Did students write one step per line, or jump to the answer?
+2. When a line was marked, did students look at their own line first, or ask for a hint right away?
+3. Which help did students use: a hint, "See an example", "What's next?", the pictures?
+4. Did the save code carry progress from day to day? Did any student finish a skill in one period? How many students
+   lost their code?
+5. Did the card codes show you who needed you, without walking over?
+6. Which words confused students, in English or in Spanish?
+7. Ask two or three students quietly: what is this app for?
+
+## For the owner: turning real student work into test files
+
+Teachers do not do this part. A teacher writes each disagreement on the notes sheet (the problem, the lines as written,
+the first line they marked, what they would say); the owner types those notes into test files.
+
+The checker gets better when it is tried on real work a teacher has marked. That work goes in `test/real/work/`, in
+the format of [`test/real/README.md`](../test/real/README.md). Do this only with the district's written OK: anything
+committed to the project stays in its history for good.
+
+1. Take one disagreement from a notes sheet. Type it. Never a photo or a scan.
+2. Make a file in `test/real/work/` named by a number only: `0001.json`, `0002.json`, …
+3. Write the problem as it was given, and each line exactly as the student wrote it, slips included. Leave out
+   crossed-out work. Type math the way the page takes it: `x^2`, `<=`, `sqrt(5)`.
+4. Write the number of the first line you marked (counting from 1; `null` if every line is right) and, if you named
+   the mistake, its id. `node -e 'require("./src/problems.js").mistakes.forEach(m => console.log(m.id, "-", m.label))'`
+   prints the ids. Use `other` and a short note when none fits.
+5. No names, initials, student IDs, class periods, school names, teacher names or dates: not in the file name, the
+   lines or the note.
+6. Run `node test/real/run.js`. It writes `test/real/REPORT.md`, with every place where the checker and you disagree.
+
+One file looks like this:
+
+```json
+{
+  "format": 1,
+  "made_up": false,
+  "problem": "Solve 2(x + 3) = 14",
+  "lines": ["2x + 3 = 14", "2x = 11", "x = 5.5"],
+  "teacher": {
+    "first_wrong_line": 1,
+    "mistake": "distribute-partial",
+    "note": "The 2 only multiplied the x."
+  }
+}
+```
+
+## Notes sheet (one copy for each day)
+
+Day: ____
+
+| What happened | Where the checker and I disagreed (the problem, the lines as written, the first line I marked, what each of us said) | Words that confused students |
+|---|---|---|
+| | | |
+| | | |
+| | | |

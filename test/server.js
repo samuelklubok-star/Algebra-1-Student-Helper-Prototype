@@ -379,6 +379,44 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     });
   }
 
+  // ---------------------------------------------------------------- "What to reteach tomorrow" (ideas step 4) reads the totals as they are
+  // The box on the dashboard is worked out in the teacher's browser from the 7-day mistake counts the totals already
+  // carry: no new field in the answer, no new route. Here, the server's own totals go through the page's rules
+  // (src/reteach.js pick) and give the top types of the last 7 days only; the built teacher page carries the box.
+  {
+    const DAY = 24 * 60 * 60 * 1000;
+    let clock = Date.UTC(2026, 11, 1, 15, 0, 0);
+    const RT = require('../src/reteach.js');
+    const RC = require('../src/steps-config.js').reteach;
+    const D = require('../src/problems.js');
+    const built = path.join(__dirname, '..', 'dist', 'teacher.html');
+    const opts = { client: mockClient(), classes: tempClasses(), now: () => clock };
+    if (fs.existsSync(built)) opts.teacherPage = built;
+    await withServer(opts, async (base) => {
+      const made = await call(base, 'POST', '/api/class');
+      const code = made.body.code, key = made.body.key;
+      const ev = (b) => call(base, 'POST', '/api/class/event', Object.assign({ code }, b));
+      for (let i = 0; i < 6; i++) await ev({ problem: 'lin-1', outcome: 'finished', mistakes: ['exponent-rules'] });   // 10 days before
+      clock += 10 * DAY;
+      for (const ms of [['distribute-negative', 'other'], ['distribute-negative', 'other'], ['distribute-negative', 'move-term-sign', 'other'], ['move-term-sign', 'combine-unlike'], ['combine-unlike', 'sign-slip']]) {
+        await ev({ problem: 'lin-2', outcome: 'unfinished', mistakes: ms });
+      }
+      const tot = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
+      ok('reteach: the totals answer is as before (code, retention, the two periods of finished, unfinished and mistakes), with no field for the box',
+        tot.status === 200 && Object.keys(tot.body).sort().join() === 'code,periods,retentionDays' && Object.keys(tot.body.periods).sort().join() === '30,7' &&
+        ['7', '30'].every((p) => Object.keys(tot.body.periods[p]).sort().join() === 'finished,mistakes,unfinished'), tot.body);
+      const w = tot.body.periods[RC.period];
+      const r = RT.pick(w.mistakes, RC, { label: (id) => D.mistakeById(id).label });
+      ok('reteach: the page\'s rules on these totals give the top types of the last 7 days (not last week\'s, not "Other or unclear")',
+        r.enough && r.rows.map((x) => x.id + ':' + x.n).join() === 'distribute-negative:3,combine-unlike:2,move-term-sign:2' && !w.mistakes['exponent-rules'] && tot.body.periods['30'].mistakes['exponent-rules'] === 6, { r, w });
+      ok('reteach: no route of its own', (await call(base, 'GET', '/api/class/' + code + '/reteach', undefined, key)).status === 404);
+      if (opts.teacherPage) {
+        const html = await (await fetch(base + '/teacher')).text();
+        ok('reteach: the teacher page the server sends carries the box, its rules and its warm-ups', html.includes('What to reteach tomorrow') && html.includes('root.StepCheckReteach = factory()') && html.includes('root.StepCheckReteachData = '));
+      } else console.log('server: dist/teacher.html is not built, so the reteach box on the served page is not checked (run npm run build)');
+    });
+  }
+
   // ---------------------------------------------------------------- a damaged data file or a throw in a route never ends the server
   {
     const cls = tempClasses();

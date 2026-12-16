@@ -4,7 +4,9 @@
  * teacher's list (docs/teacher-links.md) up to date, ES5. Ideas step 2: the teacher's typed problems (?p=: a plus kept,
  * the cap, a broken piece, each read by the engine, the ones it can't read skipped and counted, the same problem once),
  * the link maker's pieces (write() read back by parse() and resolve() for every kind and hard words, idsFrom(),
- * worksheet() line by line, classCode()) and its data (scripts/link-maker-data.js against the rule).
+ * worksheet() line by line, classCode()) and its data (scripts/link-maker-data.js against the rule). Ideas step 5, class
+ * pacing: ?unit= (unit(), unitKey(): every region, the aliases, capitals and spaces, one the map does not have, beside a
+ * set and a class code) and write() with a unit, read back.
  * Usage: node test/links.js
  */
 const fs = require('fs');
@@ -227,11 +229,52 @@ ok(LMD.standards.length === stdWith && LMD.standards.every((s) => s.n === L.reso
 ok(LMD.ids.length === D.problems.length && LMD.ids.every((id, i) => id === D.problems[i].id), 'maker data: every problem id a set can name');
 ok(!/"(?:text|story|solution|sample|target)"/.test(JSON.stringify(LMD)), 'maker data: names, codes and ids only (no problem text, story, solution or work)');
 
+// ---- 7e. class pacing (ideas step 5): ?unit=, unitKey(), write() with a unit, the maker's units
+{
+  const units = [];
+  skills.forEach((s) => { if (units.indexOf(s.unit) < 0) units.push(s.unit); });
+  const U = (q) => L.unit(q, units, config);
+  ok(U('') === null && U('?skill=lin-1&class=K7M2QX') === null && U('?unit=') === null && U('?unit=%20') === null, 'unit: none in an address without one (or an empty one)');
+  units.forEach((u) => ok(JSON.stringify(U('?unit=' + u)) === JSON.stringify({ raw: u, id: u }), 'unit: every region id reads as itself: ' + u, U('?unit=' + u)));
+  ok(U('?unit=Linear%20Equations').id === 'linear-equations' && U('?unit=linear_equations').id === 'linear-equations' && U('?unit=QUADRATICS').id === 'quadratics' && U('?unit=Linear+Equations').id === 'linear-equations',
+    'unit: capitals, spaces ("%20" or "+") and "_" do not matter');
+  ok(U('?unit=Lines%20and%20graphs').id === 'linear-functions' && U('?unit=stats').id === 'statistics' && U('?unit=Growth%20and%20Decay').id === 'exponential', 'unit: the aliases, and a region\'s English name');
+  ok(Object.keys(config.unitAliases).every((a) => units.indexOf(config.unitAliases[a]) >= 0 && units.indexOf(a) < 0 && L.unitKey(a, units, config) === config.unitAliases[a]),
+    'unit: every alias names a real region and is not itself a region id');
+  ok(['linear', 'exponents', 'roots', 'graphs'].every((a) => !Object.prototype.hasOwnProperty.call(config.unitAliases, a)), 'unit: no alias two units could mean (linear, exponents, roots, graphs)');
+  ok(JSON.stringify(U('?unit=bogus')) === JSON.stringify({ raw: 'bogus', id: '' }) && U('?unit=%3Cb%3Equadratics').id === '' && U('?unit=linear').id === '', 'unit: one the map does not have: id \'\', the words as typed', U('?unit=bogus'));
+  // a unit= that does not decode is a unit the page does not know (the page says so), never "no unit"
+  ok(['?unit=quad%ratics', '?unit=%E0%A4%A', '?class=K7M2QX&unit=%&set=lin-1'].every((q) => JSON.stringify(U(q)) === JSON.stringify({ raw: '', id: '' })) && U('?unit=') === null && U('?units=quadratics') === null,
+    'unit: a value that does not decode is an unknown unit ({ raw: \'\', id: \'\' }); an empty one and another key are none', [U('?unit=quad%ratics'), U('?unit=%E0%A4%A')]);
+  // every region's English name (the skill tree, the "By unit" table and the link maker's picker) reads as its unit
+  const STRL = require('../src/strings.js');
+  units.forEach((u) => {
+    const nm = STRL.en['branch-' + u];
+    ok(nm && U('?unit=' + encodeURIComponent(nm)).id === u && L.unitKey(nm, units, config) === u, 'unit: the English name "' + nm + '" reads as ' + u, U('?unit=' + encodeURIComponent(nm)));
+  });
+  ok(U('?unit=quadratics&unit=systems').id === 'quadratics', 'unit: the first unit= of the address');
+  ok(U('?class=K7M2QX&set=lin-1,lin-2&unit=systems&lang=es').id === 'systems' && P('?class=K7M2QX&set=lin-1,lin-2&unit=systems').kind === 'set' &&
+    JSON.stringify(P('?class=K7M2QX&set=lin-1,lin-2&unit=systems').values) === '["lin-1","lin-2"]', 'unit: beside class= and a set, both read; the set is still the set');
+  ok(P('?unit=quadratics') === null, 'unit: a unit alone is no problem set (the Practice list stays the page\'s own)');
+  ok(U('?unit=' + 'a'.repeat(5000)).raw.length === config.maxChars, 'unit: at most maxChars read');
+  // write() with a unit, read back
+  ok(W({ kind: 'skill', values: ['lin-distribute'], unit: 'quadratics' }) === 'skill=lin-distribute&unit=quadratics', 'write: the unit last');
+  ok(W({ kind: 'skill', values: [], unit: 'quadratics', cls: 'k7m2qx' }) === 'class=K7M2QX&unit=quadratics', 'write: a unit alone (with the class code) is a link');
+  ok(W({ kind: 'skill', values: ['lin-1'], unit: 'Bad Unit' }) === 'skill=lin-1' && W({ kind: 'skill', values: [], unit: '' }) === '', 'write: a unit that is not an id is left out');
+  ok(W({ kind: 'p', values: ['Solve 3x + 5 = 20'], unit: 'linear-equations' }) === 'p=Solve%203x%20%2B%205%20%3D%2020&unit=linear-equations' &&
+    L.resolve(P('?' + W({ kind: 'p', values: ['Solve 3x + 5 = 20'], unit: 'linear-equations' })), { problems: D.problems, skills, analyze: (t) => ({ ok: true, kind: 'statement', verb: 'solve', body: t, raw: t, normalized: t }) }, config).ids.length === 1,
+    'write: typed problems and a unit, read back as one problem and the unit');
+  units.forEach((u) => { const q = W({ kind: 'set', values: ['lin-1'], unit: u, cls: 'K7M2QX' }); ok(U('?' + q).id === u && P('?' + q).values[0] === 'lin-1', 'write -> unit/parse round trip: ' + u); });
+  // the maker's list of units: the map's regions in its order, each named
+  ok(JSON.stringify(LMD.units.map((u) => u.id)) === JSON.stringify(units) && LMD.units.every((u) => u.name && u.name !== u.id), 'maker data: every unit for the "Unit" picker, named');
+  ok(LMD.units.every((u) => L.unitKey(u.name, units, config) === u.id), 'maker data: each name in the "Unit" picker reads back as its unit');
+}
+
 // ---- 8. the teacher's list is up to date
 const TL = require('../scripts/teacher-links.js');
 const md = TL.build();
 ok(fs.existsSync(TL.file) && fs.readFileSync(TL.file, 'utf8') === md, 'docs/teacher-links.md is up to date (run node scripts/teacher-links.js)');
-ok(md.includes('`?standard=A.REI.3`') && md.includes('`?skill=lin-distribute`'), 'the list names the links');
+ok(md.includes('`?standard=A.REI.3`') && md.includes('`?skill=lin-distribute`') && md.includes('`?unit=quadratics`'), 'the list names the links (and the units)');
 
 // ---- 9. plain ES5, no DOM, storage, clock or network
 const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'links.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

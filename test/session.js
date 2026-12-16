@@ -127,6 +127,23 @@ const ids = (plan) => plan.steps.map((s) => s.id);
     const q = SS.plan(Object.assign({}, FULL, { example: null }));
     ok(q.ok && !ids(q).includes('learn') && !q.line.includes('learn') && q.learn === null && q.skipped.some((x) => x.step === 'learn' && x.reason === 'no-example') && q.kind === 'short', 'plan: no Learn step without a worked example');
   }
+  // (b2) ideas step 8: the Learn lines. With them the Learn step happens with or without a worked example; the session
+  // is "full" only with the example (the intro says "First an example")
+  {
+    const both = SS.plan(Object.assign({}, FULL, { learnLines: 3 }));
+    ok(same(ids(both), ids(SS.plan(FULL))) && same(both.learn, { skill: 't', example: true, lines: 3 }) && same(both.steps[1], { id: 'learn', skill: 't', example: true, lines: 3 }) && both.kind === 'full', 'plan: the Learn lines and the example in one Learn step');
+    const lines = SS.plan(Object.assign({}, FULL, { example: null, learnLines: 2 }));
+    ok(lines.ok && same(ids(lines), ['review', 'learn', 'practice', 'mixed', 'exit', 'done']) && lines.line.includes('learn') && same(lines.learn, { skill: 't', example: false, lines: 2 }) &&
+      !lines.skipped.some((x) => x.step === 'learn') && lines.kind === 'short', 'plan: the Learn lines alone are a Learn step (a short session: no worked example)');
+    ok(SS.plan(Object.assign({}, FULL, { example: null, learnLines: ['a', 'b'] })).learn.lines === 2 && SS.plan(Object.assign({}, FULL, { example: null, learnLines: true })).learn.lines === 1, 'plan: the lines as a count, a list or true');
+    [0, null, undefined, [], 'x', -2].forEach((n) => ok(SS.plan(Object.assign({}, FULL, { example: null, learnLines: n })).learn === null, 'plan: no lines and no example -> no Learn step (' + JSON.stringify(n) + ')'));
+    ok(SS.plan(Object.assign({}, FULL, { learnLines: 0 })).learn.lines === 0 && same(SS.plan(FULL).learn, { skill: 't', example: true, lines: 0 }), 'plan: the example alone, as before');
+    const g = SS.gather({ target: 't', learnLines: 3, example: false, problems: [] });
+    ok(g.learnLines === 3, 'gather: hands the count of the Learn lines to the plan');
+    const st = SS.step(SS.init(lines), { type: 'start' });
+    const at = SS.step(SS.step(st.state, { type: 'review-done', results: [] }).state, { type: 'example-seen' });
+    ok(same(SS.step(st.state, { type: 'review-done', results: [] }).effects, [{ type: 'example', skill: 't' }]) && SS.view(at.state).step === 'practice', 'flow: the Learn step with lines only shows and goes on as before');
+  }
   // (c) no attempts yet -> a Finish problem first
   {
     const q = SS.plan(Object.assign({}, FULL, { hasAttempts: false }));
@@ -712,6 +729,55 @@ const realMs = Date.now() - t0;
   let st1 = PG.step(cat, state0, { type: 'mark-done', id: open[open.length - 1], source: 'diagnostic', today: '2026-11-12' });
   const status1 = (id) => PG.status(cat, st1, id, '2026-11-12');
   ok(SS.target({ startHere: [open[open.length - 1]], path: GM.path(cat.ids, GM.weights(SKILLS), status1, null, []), statusOf: status1 }) !== open[open.length - 1], 'real map: a starting point that is done is no longer the target');
+  // class pacing (ideas step 5): the page gives target() the path src/game.js pace() steered to the class's unit and only
+  // the starting points that path keeps (src/app.js paceStart): for every unit and three records, the target is a skill
+  // of the unit when one can be practiced now, else an open skill under the unit, else the usual target
+  {
+    const units = [];
+    SKILLS.forEach((s) => { if (units.indexOf(s.unit) < 0) units.push(s.unit); });
+    const recFor = (doneUnits) => { let st = PG.init(); cat.ids.filter((id) => doneUnits.indexOf(cat.byId[id].unit) >= 0).forEach((id) => { st = PG.step(cat, st, { type: 'mark-done', id, source: 'diagnostic', today: '2026-11-12' }); }); return st; };
+    // a skill leads into the unit when a chain of skills not done runs from it up to a skill of the unit not done (a done
+    // skill is in place already: what sits only under it opens nothing more in the unit), written here on its own
+    const leadsInto = (id, u, sOf) => {
+      const live = (x) => ['done', 'refresh'].indexOf(sOf(x)) < 0, seenUp = {}, todo = cat.ids.filter((x) => cat.byId[x].unit === u && live(x));
+      while (todo.length) { const x = todo.pop(); for (const p of cat.byId[x].prerequisites || []) { if (p === id && live(p)) return true; if (!seenUp[p] && live(p)) { seenUp[p] = true; todo.push(p); } } }
+      return false;
+    };
+    let bad = 0, seen = { unit: 0, route: 0, none: 0 };
+    [recFor([]), recFor(['foundations']), recFor(['foundations', 'number', 'expressions'])].forEach((st) => {
+      const sOf = (id) => PG.status(cat, st, id, '2026-11-12'), pth = GM.path(cat.ids, GM.weights(SKILLS), sOf, null, []), usual = SS.target({ startHere: [], path: pth, statusOf: sOf });
+      const startHere = cat.ids.filter((id) => sOf(id) === 'open').slice(-1);   // a starting point of the check-up
+      units.forEach((u) => {
+        const P = GM.pace(pth, { unit: u, cat, statusOf: sOf }), keep = P.from === 'unit' || P.from === 'route';
+        const tg = SS.target({ startHere: keep ? startHere.filter((id) => P.ids.indexOf(id) >= 0) : startHere, path: P.ids, statusOf: sOf });
+        seen[P.from]++;
+        if (P.from === 'unit' && !(tg && cat.byId[tg].unit === u)) bad++;
+        if (P.from === 'route' && !(tg && P.ids.indexOf(tg) >= 0 && cat.byId[tg].unit !== u && ['open', 'working'].indexOf(sOf(tg)) >= 0 && leadsInto(tg, u, sOf))) bad++;
+        if (P.from === 'none' && tg !== SS.target({ startHere, path: pth, statusOf: sOf })) bad++;
+        if (P.from === 'none' && !startHere.length && tg !== usual) bad++;
+      });
+    });
+    ok(bad === 0 && seen.unit && seen.route && seen.none, 'class pacing: the session\'s target follows the unit (' + JSON.stringify(seen) + ', ' + bad + ' off)');
+    // random records, as the quick check-up's credit makes them (a skill done with skills under it not done): in 'route'
+    // the target always leads into the unit (the review's probe found 240 of 17,650 route targets that did not)
+    let rs = 99, routeN = 0, off = 0, offEx = '';
+    const rnd = () => { rs = (rs * 1103515245 + 12345) % 2147483648; return rs / 2147483648; };
+    for (let k = 0; k < 120; k++) {
+      let st = PG.init();
+      const share = rnd() * 0.6;
+      cat.ids.forEach((id) => { if (rnd() < share) st = PG.step(cat, st, { type: 'mark-done', id, source: 'diagnostic', today: '2026-11-12' }); });
+      const sOf = (id) => PG.status(cat, st, id, '2026-11-12'), pth = GM.path(cat.ids, GM.weights(SKILLS), sOf, null, []);
+      units.forEach((u) => {
+        const P = GM.pace(pth, { unit: u, cat, statusOf: sOf });
+        if (P.from !== 'route') return;
+        routeN++;
+        const tg = SS.target({ startHere: [], path: P.ids, statusOf: sOf });
+        const wrong = P.ids.filter((id) => cat.byId[id].unit !== u && !leadsInto(id, u, sOf));
+        if (!tg || !leadsInto(tg, u, sOf) || wrong.length) { off++; offEx = offEx || u + ': ' + tg + ' / ' + wrong.slice(0, 3).join(','); }
+      });
+    }
+    ok(routeN > 100 && off === 0, 'class pacing: on 120 random records every route skill, and the session\'s target, leads into the unit (' + routeN + ' route cases, ' + off + ' off' + (offEx ? ': ' + offEx : '') + ')');
+  }
   // related(): prerequisites nearest first, then the branch
   const deep = CAN.filter((id) => under(id).length >= 4)[0], all = new Set(cat.ids);
   const rel = SS.related({ target: deep, cat, isDone: (id) => all.has(id) });
@@ -822,7 +888,7 @@ const realMs = Date.now() - t0;
   const box = vm.createContext({ self: win });
   ['steps-config.js', 'session.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8'), box));
   ok(win.StepCheckSession && typeof win.StepCheckSession.plan === 'function' && same(win.StepCheckSession.plan(FULL), SS.plan(FULL)), 'session.js loads as a plain script after steps-config.js (window.StepCheckSession)');
-  ok(same(Object.keys(SS).sort(), ['VERSION', 'candidates', 'closing', 'config', 'exitVerdict', 'finishLine', 'gather', 'hasAttempts', 'init', 'keys', 'levelOf', 'plan', 'primary', 'questCounts', 'related', 'reviewCard',
+  ok(same(Object.keys(SS).sort(), ['VERSION', 'candidates', 'closing', 'config', 'exitVerdict', 'finishLine', 'gather', 'hasAttempts', 'init', 'keys', 'learnLines', 'levelOf', 'plan', 'primary', 'questCounts', 'related', 'reviewCard',
     'step', 'target', 'targetSource', 'teacherSummary', 'teacherWords', 'view']), 'session.js: the API');
   // every number of the rules is in the config: the module holds no session number of its own
   ok(!/\b(practice|review|interleave)\s*[:=]\s*\d/.test(src), 'session.js holds no session number of its own');

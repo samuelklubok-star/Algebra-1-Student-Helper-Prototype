@@ -401,7 +401,8 @@
         recheck: { show: 3 }
       },
       // the one suggested teacher move: the first rule that matches, in this order ('same-mistake' looks up the mistake's
-      // own id first, then its own row); the codes' English words are in src/app.js (HO_MOVES)
+      // own id first, then its own row); the codes' English words are in src/cardcode.js (WORDS.moves), and a new move
+      // must also go at the end of MOVES there, or a card code cannot carry it (test/cardcode.js fails)
       order: ['stuck', 'same-mistake', 'rapid-hints', 'answer-guessing', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
       moves: {
         stuck: 'prerequisite-first',

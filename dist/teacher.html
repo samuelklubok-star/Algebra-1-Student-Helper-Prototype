@@ -178,7 +178,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .problem-line, .warm-problem, .line-input, .look-line, .warm-input, .warm-shown, .next-line, .exm-line, .example ol, .key,
 .problem-btn, .diag-problem, .diag-answer, .find-line, .find-side__line, .rv-problem:not(.story), .rv-answer, .rv-yours__text,
 .rv-worked__line, .rg-choice__text, .rg-ref__formula, .path-problem, .path-line__text, .gl-pop__example, .te-boss__problem,
-.te-problem__text {
+.te-problem__text, .ss-idea__math {
   font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero;
 }
 .problem-line .story, .warm-problem .story, .problem-btn__skill, .gl-pop__tag, .keys-toggle { font-family: var(--font-body); }
@@ -939,6 +939,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-offer__text { margin: 0; font-size: var(--step--1); display: flex; align-items: center; gap: var(--space-2); }
 .qc-offer__icon, .qc-start-point__icon { display: inline-grid; flex: none; color: var(--pen); }
 .qc-offer__icon svg, .qc-start-point__icon svg { width: 1.15rem; height: 1.15rem; }
+/* class pacing (ideas step 5): "Your class is on {unit}." in another region's header, and the one line when the unit
+   can't be the pick now; words only, never a lock (not .ss-pace: that is the session's "change of pace" box) */
+.te-pace { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 var(--space-2); }
+.te-pace__icon { display: inline-grid; flex: none; color: var(--ink-3); }
+.te-pace__icon svg { width: 1.05rem; height: 1.05rem; }
+.unit-pace { margin: 0 0 var(--space-2); }
 /* "Your starting point": a sunny note with a map pin */
 .qc-start-point { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 /* a done screen's heading with its one small drawing beside it (the check-up, the session, Regents practice) */
@@ -1125,12 +1131,41 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-short .ho-line { display: block; }
 /* on a phone the card is held up to a teacher: less padding, so the lines wrap less (review finding 12-17) */
 @media (max-width: 30rem) { .ho-card { padding: var(--space-2) var(--space-3); gap: var(--space-1); } .ho-short { gap: var(--space-1); } .ho-short li[data-item="focus"] { padding-left: var(--space-2); border-left-width: 3px; } }
+/* ...and the closed card's last line (the privacy note) shares its row with Close, so a card code that wraps onto a second
+   or third line still leaves the card, from its top to Close, on a 320 x 568 screen (ideas step 6 review); the order of
+   the parts is unchanged */
+@media (max-width: 30rem) {
+  .ho-card.ho-card--short { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); }
+  .ho-card.ho-card--short > * { grid-column: 1 / -1; }
+  .ho-card.ho-card--short > .field-note { grid-column: 1; align-self: center; }
+  .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
+}
 .ho-details { border-top: 1px solid var(--rule); }
 .ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
 .ho-details h4 { font-size: .88rem; margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
+/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters. Each group of 4
+   stays whole and a long code wraps after a dash (a <wbr> there), so a phone's page never scrolls sideways; the screen
+   reader's spelled copy is not selectable, so a copied line is the label and the code. The save code's line under “You
+   finished …!” (ideas step 7, .save-line) is drawn the same way */
+.ho-code { color: var(--ink-2); line-height: 1.35; }
+.ho-code__code, .cc-input, .save-line__code { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
+.ho-code__code, .save-line__code { font-weight: 700; color: var(--ink); }
+.ho-code__g, .save-line__g { white-space: nowrap; }
+.ho-code .sr-only, .save-line .sr-only { -webkit-user-select: none; user-select: none; }
+/* "Read a card code" (the teacher page and the teacher view): the box, then the card read from the code */
+.cc-reader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.cc-field label { font-weight: 700; color: var(--ink); }
+.custom-row .cc-input { flex: 1 1 10rem; color: var(--ink); text-transform: uppercase; }
+/* on a phone the box takes the whole width, so a long code typed without dashes stays in sight; the button goes under it */
+@media (max-width: 30rem) { .cc-row .cc-input { flex-basis: 100%; } }
+.cc-card { margin-top: 0; }
+.cc-from { color: var(--ink-2); }
+/* in the teacher view: last, under its own heading, apart from the rows about the problem on screen */
+.tv-cc { display: flex; flex-direction: column; gap: var(--space-2); border-top: 1px solid var(--rule); padding-top: .75rem; min-width: 0; }
 @media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go, .ho-short li[data-item="focus"] { border-left-color: Highlight; } .ho-details { border-top-color: CanvasText; } }
 /* "Which move comes first?" (Algebra 1 plan, part 2, item 2): the sort, the reason, mixed practice, the move picker over the
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
@@ -1573,6 +1608,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-line__step.is-now .ss-line__mark { color: var(--pen); }
 .ss-line__step.is-done .ss-line__mark { color: var(--ok); }
 .ss-stage .exm-card { background: var(--desk); }
+/* ideas step 8: the Learn step's 2 or 3 lines on the idea of the skill, above its worked example, at the body's size. A
+   piece of math stays whole on a line when it fits and wraps only when it is longer than the line (large text at 320 px) */
+.ss-idea { margin: 0; padding-left: 1.25rem; min-width: 0; }
+.ss-idea__line + .ss-idea__line { margin-top: var(--space-1); }
+.ss-idea__text { margin: 0; }
+.ss-idea__math { display: inline-block; max-width: 100%; }
 .ss-stage .rv { border: 0; box-shadow: none; padding: 0; background: transparent; }
 .ss-practiced { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-3) var(--space-4); background: var(--desk); }
 .ss-practiced__title { flex-basis: 100%; }
@@ -1879,9 +1920,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .t-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .t-filter .tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 .t-updated { margin-left: auto; font-size: .85rem; color: var(--ink-3); }
-.t-body { display: flex; flex-direction: column; gap: 1.25rem; transition: opacity .2s; }
-.t-body.is-loading { opacity: .55; }
-@media (prefers-reduced-motion: reduce) { .t-body { transition: none; } }
+.t-body { display: flex; flex-direction: column; gap: 1.25rem; }
+/* while the totals refresh they dim; "Read a card code" (under the totals) does not, since a teacher may be typing in it */
+.t-body > * { transition: opacity .2s; }
+.t-body.is-loading > :not(#cc-panel) { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .t-body > * { transition: none; } }
 
 /* stat tiles: label, then the value in the body sans with proportional figures */
 .t-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr)); gap: .75rem; }
@@ -1910,6 +1953,33 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 .t-how summary { cursor: pointer; font-weight: 700; color: var(--ink); }
 .t-how[open] summary { margin-bottom: .2rem; }
+
+/* "What to reteach tomorrow" (ideas step 4): one card per mistake type, most first: the label, the count and what to
+   ask, then the warm-ups behind a closed "Warm-ups (3)" (they are on the printed sheet too) */
+.rt-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .75rem; }
+.rt-item { border: 1px solid var(--rule); border-radius: 14px; padding: .7rem 1rem; display: flex; flex-direction: column; gap: .3rem; min-width: 0; background: var(--sheet); overflow-wrap: break-word; }
+.rt-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .75rem; min-width: 0; }
+.rt-label { margin: 0; font-size: 1.05rem; line-height: 1.3; color: var(--ink); }
+.rt-count { font-size: .9rem; color: var(--ink-2); }
+.rt-ask { color: var(--ink); }
+.rt-warm-box summary { cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); width: fit-content; }
+.rt-warm-box[open] summary { margin-bottom: .3rem; }
+.rt-warm { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: .3rem; color: var(--ink); }
+.rt-choices { margin: .2rem 0 0; padding-left: 0; list-style: none; }
+.t-reteach .check-row { margin-top: .25rem; }
+/* the sheet for the board: big enough to read under a document camera; a type runs on to the next page when it must
+   (each warm-up stays whole, .print-sheet li in style.css), its heading and question never left alone at a page's foot;
+   the key on a page of its own (.print-key in style.css) */
+@media print {
+  html.is-printing .print-sheet.rt-sheet { font-size: 15pt; }
+  .rt-sheet h1 { font-size: 20pt; }
+  .rt-sheet h2 { font-size: 17pt; margin: 14pt 0 4pt; break-after: avoid; }
+  .rt-sheet .rt-sheet-ask, .rt-sheet .rt-key-ask { margin: 0 0 6pt; break-after: avoid; }
+  .rt-sheet .rt-key-type { break-inside: avoid; }
+  .rt-sheet ol { margin: 0; }
+  .rt-sheet .rt-choices { margin: 2pt 0 0; padding-left: 0; list-style: none; }
+  .rt-sheet .rt-choices li { margin: 0 0 2pt; }
+}
 
 /* "Make a link for my class" (ideas step 2): one panel, the kind of link, its picker, the class code, the link */
 .t-links { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
@@ -2095,10 +2165,17 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     },
     speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } },
     answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
-    links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200 },
+    links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200,
+      unitAliases: { foundation: 'foundations', ground: 'foundations', 'ground-work': 'foundations', 'ground-work-grades-6-8': 'foundations', numbers: 'number', radicals: 'number',
+        'numbers-and-roots': 'number', expression: 'expressions', polynomials: 'expressions', 'expressions-and-polynomials': 'expressions',
+        equations: 'linear-equations', inequalities: 'linear-equations', 'equations-and-inequalities': 'linear-equations',
+        system: 'systems', function: 'functions', lines: 'linear-functions', 'linear-function': 'linear-functions', 'lines-and-graphs': 'linear-functions',
+        exponentials: 'exponential', 'growth-and-decay': 'exponential', sequence: 'sequences', 'patterns-and-sequences': 'sequences',
+        quadratic: 'quadratics', stats: 'statistics', data: 'statistics', 'data-and-statistics': 'statistics' } },
     print: { perSkill: 2, skillProblems: 6, maxSkills: 6, skipKinds: ['graph', 'classify', 'interpret', 'words'],
       exit: { problems: 3, maxSkills: 3, maxChars: 140, maxLines: 6 },
       find: { items: 4, minItems: 3, under: 1 } },
+    reteach: { period: '7', top: 3, minSlips: 5, minEach: 2, warmups: 3, skip: ['other'] },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,
@@ -14882,6 +14959,21 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     return CLASS_CODE.test(c) ? c : '';
   }
 
+  function unitKey(text, units, config) {
+    var list = units || [], al = (config && config.unitAliases) || {};
+    var k = String(text == null ? '' : text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!k) return '';
+    if (list.indexOf(k) >= 0) return k;
+    var a = Object.prototype.hasOwnProperty.call(al, k) ? al[k] : '';
+    return a && list.indexOf(a) >= 0 ? a : '';
+  }
+  function unit(search, units, config) {
+    var c = cfg(config), v = param(search, 'unit');
+    if (v == null) return /[?&]unit=[^&#]/.test(search || '') ? { raw: '', id: '' } : null;
+    v = tidy(String(v).slice(0, c.maxChars));
+    return v ? { raw: v, id: unitKey(v, units, config) } : null;
+  }
+
   function parse(search, config) {
     var c = cfg(config);
     for (var i = 0; i < KINDS.length; i++) {
@@ -14993,11 +15085,13 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     else if (o.kind === 'set') seen = seen.slice(0, c.maxSet);
     else if (o.kind === 'skill' || o.kind === 'standard') seen = seen.slice(0, c.maxSkills);
     else seen = [];
-    if (!seen.length) return '';
+    var un = typeof o.unit === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(o.unit) ? o.unit : '';
+    if (!seen.length && !un) return '';
     var cls = classCode(o.cls);
     if (cls) q.push('class=' + cls);
     if (o.kind === 'p') seen.forEach(function (v) { q.push('p=' + encodeURIComponent(v)); });
-    else q.push(o.kind + '=' + seen.map(encodeURIComponent).join(','));
+    else if (seen.length) q.push(o.kind + '=' + seen.map(encodeURIComponent).join(','));
+    if (un) q.push('unit=' + un);
     return q.join('&');
   }
 
@@ -15057,12 +15151,638 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   }
 
   return { parse: parse, resolve: resolve, standardKey: standardKey, typedCheck: typedCheck, write: write, idsFrom: idsFrom,
-    worksheet: worksheet, classCode: classCode, typedPrefix: TYPED, defaults: DEFAULTS };
+    worksheet: worksheet, classCode: classCode, unit: unit, unitKey: unitKey, typedPrefix: TYPED, defaults: DEFAULTS };
 });
 
 </script>
 <script>
 (function (root) { root.StepCheckLinkMaker = {"units":[{"id":"foundations","name":"Ground work (grades 6–8)"},{"id":"number","name":"Numbers and roots"},{"id":"expressions","name":"Expressions and polynomials"},{"id":"linear-equations","name":"Equations and inequalities"},{"id":"systems","name":"Systems"},{"id":"functions","name":"Functions"},{"id":"linear-functions","name":"Lines and graphs"},{"id":"exponential","name":"Growth and decay"},{"id":"sequences","name":"Patterns and sequences"},{"id":"quadratics","name":"Quadratics"},{"id":"statistics","name":"Data and statistics"}],"skills":[{"id":"found-integer-add-sub","name":"Add and subtract integers","unit":"foundations","n":9},{"id":"found-integer-mult-div","name":"Multiply and divide integers","unit":"foundations","n":9},{"id":"found-plot-points","name":"Plot and read points on a number line and the coordinate plane","unit":"foundations","n":9},{"id":"found-inequality-graph","name":"Use inequality symbols and graph a simple inequality on a number line","unit":"foundations","n":9},{"id":"found-gcf","name":"Find the greatest common factor and use it to simplify a fraction","unit":"foundations","n":9},{"id":"found-fraction-add-sub","name":"Add and subtract fractions with unlike denominators","unit":"foundations","n":10},{"id":"found-fraction-mult-div","name":"Multiply and divide fractions","unit":"foundations","n":9},{"id":"found-powers","name":"Evaluate whole-number powers, including negative bases","unit":"foundations","n":9},{"id":"found-perfect-square-roots","name":"Find square roots of perfect squares","unit":"foundations","n":9},{"id":"found-classify-rational","name":"Classify a number as rational or irrational","unit":"foundations","n":10},{"id":"found-order-of-operations","name":"Use the order of operations on a numerical expression","unit":"foundations","n":9},{"id":"found-evaluate-expression","name":"Evaluate an algebraic expression for given values","unit":"foundations","n":9},{"id":"found-write-expression","name":"Translate a verbal phrase into an algebraic expression","unit":"foundations","n":9},{"id":"found-term-meaning","name":"Read a term: 3x means 3 copies of x","unit":"foundations","n":9},{"id":"found-combine-like-terms","name":"Combine like terms in a linear expression","unit":"foundations","n":10},{"id":"found-distribute","name":"Distribute a positive number over a sum or difference","unit":"foundations","n":10},{"id":"found-distribute-negative","name":"Distribute a negative number over a sum or difference","unit":"foundations","n":10},{"id":"found-one-step-equation","name":"Solve a one-step linear equation","unit":"foundations","n":10},{"id":"found-unit-rate","name":"Find a unit rate from a ratio or a table","unit":"foundations","n":9},{"id":"found-percent-of","name":"Find a percent of a number or the whole from a part","unit":"foundations","n":9},{"id":"found-percent-change","name":"Apply a percent increase or decrease with a multiplier","unit":"foundations","n":9},{"id":"num-unit-conversion","name":"Convert units using conversion factors","unit":"number","n":9},{"id":"num-accuracy","name":"Choose a sensible level of accuracy when reporting an answer","unit":"number","n":9},{"id":"num-simplify-sqrt","name":"Simplify the square root of a whole number","unit":"number","n":9},{"id":"num-add-sub-radicals","name":"Add and subtract square roots","unit":"number","n":9},{"id":"num-mult-div-radicals","name":"Multiply and divide square roots","unit":"number","n":9},{"id":"num-rationalize","name":"Rationalize a denominator of the form a/√b","unit":"number","n":9},{"id":"num-classify-sum-product","name":"Classify a sum or product of rational and irrational numbers","unit":"number","n":10},{"id":"expr-poly-standard-form","name":"Write a polynomial in standard form and name its parts","unit":"expressions","n":10},{"id":"expr-interpret-context","name":"Interpret the parts of an expression in a real-world context","unit":"expressions","n":9},{"id":"expr-add-sub-poly","name":"Add and subtract polynomials","unit":"expressions","n":10},{"id":"expr-mult-monomials","name":"Multiply monomials using the product rule","unit":"expressions","n":10},{"id":"expr-power-monomial","name":"Raise a monomial to a power","unit":"expressions","n":10},{"id":"expr-divide-monomials","name":"Divide monomials and use the zero exponent","unit":"expressions","n":10},{"id":"expr-mono-times-poly","name":"Multiply a polynomial by a monomial","unit":"expressions","n":10},{"id":"expr-binomial-product","name":"Multiply two binomials","unit":"expressions","n":10},{"id":"expr-square-binomial","name":"Square a binomial","unit":"expressions","n":10},{"id":"expr-poly-product","name":"Multiply a binomial by a trinomial","unit":"expressions","n":10},{"id":"expr-factor-gcf","name":"Factor out the greatest common factor","unit":"expressions","n":9},{"id":"expr-factor-trinomial","name":"Factor a trinomial x² + bx + c","unit":"expressions","n":10},{"id":"expr-factor-dos","name":"Factor a difference of two squares","unit":"expressions","n":10},{"id":"expr-factor-completely","name":"Factor completely: take out the GCF, then factor what is left","unit":"expressions","n":9},{"id":"expr-factor-structure","name":"Factor by treating x² (or another expression) as one quantity","unit":"expressions","n":9},{"id":"expr-exp-rewrite","name":"Rewrite an exponential expression using exponent rules","unit":"expressions","n":9},{"id":"lin-two-step","name":"Solve a two-step linear equation","unit":"linear-equations","n":10},{"id":"lin-combine-first","name":"Solve a linear equation that needs like terms combined first","unit":"linear-equations","n":10},{"id":"lin-distribute","name":"Solve a linear equation that needs the distributive property","unit":"linear-equations","n":10},{"id":"lin-vars-both-sides","name":"Solve a linear equation with variables on both sides","unit":"linear-equations","n":10},{"id":"lin-fractions-decimals","name":"Solve a linear equation with fraction or decimal coefficients","unit":"linear-equations","n":10},{"id":"lin-special-cases","name":"Recognize a linear equation with no solution or infinitely many solutions","unit":"linear-equations","n":10},{"id":"lin-justify-steps","name":"Justify each step of solving an equation with a property","unit":"linear-equations","n":9},{"id":"lin-create-equation","name":"Write a one-variable linear equation for a real-world situation","unit":"linear-equations","n":10},{"id":"lin-ineq-two-step","name":"Solve a two-step linear inequality","unit":"linear-equations","n":10},{"id":"lin-ineq-flip","name":"Solve a linear inequality that requires reversing the sign","unit":"linear-equations","n":10},{"id":"lin-ineq-create","name":"Write a one-variable linear inequality for a real-world situation","unit":"linear-equations","n":10},{"id":"lin-interpret-solution","name":"Interpret the solution of an equation or inequality in context","unit":"linear-equations","n":9},{"id":"lin-formula-rearrange","name":"Rewrite a formula or a two-variable equation to solve for a given variable","unit":"linear-equations","n":9},{"id":"lin-literal-coef","name":"Solve a linear equation whose coefficients are letters","unit":"linear-equations","n":9},{"id":"lin-ineq-compound","name":"Solve a compound inequality (and / or) [enrichment]","unit":"linear-equations","n":10},{"id":"sys-graph-solve","name":"Solve a system of two linear equations by graphing","unit":"systems","n":9},{"id":"sys-substitution","name":"Solve a system of linear equations by substitution","unit":"systems","n":10},{"id":"sys-elimination","name":"Solve a system of linear equations by elimination","unit":"systems","n":10},{"id":"sys-number-of-solutions","name":"Determine whether a linear system has one, no, or infinitely many solutions","unit":"systems","n":10},{"id":"sys-create","name":"Write a system of linear equations for a real-world situation","unit":"systems","n":9},{"id":"sys-create-ineq","name":"Write a linear inequality or a system of linear inequalities in two variables for a real-world situation","unit":"systems","n":9},{"id":"sys-ineq-graph","name":"Graph a linear inequality in two variables","unit":"systems","n":9},{"id":"sys-ineq-system-graph","name":"Graph a system of linear inequalities and identify its solution region","unit":"systems","n":9},{"id":"sys-intersect-solve","name":"Solve f(x) = g(x) using the intersection of two graphs or a table","unit":"systems","n":9},{"id":"sys-linquad-solve","name":"Solve a linear-quadratic system algebraically","unit":"systems","n":9},{"id":"func-is-function","name":"Decide whether a relation is a function","unit":"functions","n":9},{"id":"func-evaluate","name":"Evaluate a function at a given input from a rule, table, or graph","unit":"functions","n":9},{"id":"func-interpret-notation","name":"Interpret a function notation statement in context","unit":"functions","n":9},{"id":"func-domain-range","name":"State the domain and range from points, a table, or a graph","unit":"functions","n":9},{"id":"func-domain-context","name":"Choose an appropriate domain for a function in context","unit":"functions","n":9},{"id":"func-intercepts-sign","name":"Identify intercepts and where a function is positive or negative","unit":"functions","n":9},{"id":"func-increase-decrease","name":"Identify where a function increases or decreases and its maximum or minimum","unit":"functions","n":9},{"id":"func-graph-story","name":"Sketch or choose a graph that matches a description of a situation","unit":"functions","n":9},{"id":"func-avg-rate","name":"Calculate and interpret average rate of change over an interval","unit":"functions","n":9},{"id":"func-compare","name":"Compare properties of two functions shown in different ways","unit":"functions","n":9},{"id":"func-graph-abs-sqrt","name":"Graph absolute value and square root functions and show key features","unit":"functions","n":9},{"id":"func-piecewise","name":"Evaluate a piecewise function, including a step function","unit":"functions","n":10},{"id":"func-piecewise-graph","name":"Graph a piecewise function, including a step function","unit":"functions","n":9},{"id":"func-transform-vertical","name":"Describe the effect of f(x) + k on a graph and find k","unit":"functions","n":10},{"id":"func-transform-horizontal","name":"Describe the effect of f(x + k) on a graph","unit":"functions","n":10},{"id":"func-transform-stretch","name":"Describe the effect of k·f(x) on a graph","unit":"functions","n":10},{"id":"linf-slope-graph","name":"Find the slope of a line from its graph","unit":"linear-functions","n":9},{"id":"linf-slope-points","name":"Find the slope (rate of change) from two points or a table","unit":"linear-functions","n":9},{"id":"linf-graph-slope-intercept","name":"Graph a line from slope-intercept form","unit":"linear-functions","n":9},{"id":"linf-horizontal-vertical","name":"Recognize zero and undefined slope and graph horizontal and vertical lines","unit":"linear-functions","n":9},{"id":"linf-point-on-line","name":"Check whether an ordered pair is a solution of an equation, an inequality, or a system","unit":"linear-functions","n":9},{"id":"linf-graph-intercepts","name":"Find the intercepts of a line and use them to graph it","unit":"linear-functions","n":9},{"id":"linf-write-equation","name":"Write the equation of a line from its slope and a point, or from two points","unit":"linear-functions","n":9},{"id":"linf-interpret","name":"Interpret the slope and y-intercept of a linear function in context","unit":"linear-functions","n":9},{"id":"linf-model","name":"Write and use a linear function to model a situation","unit":"linear-functions","n":9},{"id":"exp-linear-or-exp-table","name":"Decide whether a table shows a linear or an exponential function","unit":"exponential","n":9},{"id":"exp-linear-or-exp-context","name":"Decide whether a situation is linear or exponential from its description","unit":"exponential","n":9},{"id":"exp-interpret-params","name":"Identify the starting amount, growth or decay factor, and percent rate in a(b)^x","unit":"exponential","n":9},{"id":"exp-evaluate","name":"Evaluate an exponential function or model for a given input","unit":"exponential","n":9},{"id":"exp-write-context","name":"Write an exponential function from a description","unit":"exponential","n":10},{"id":"exp-graph","name":"Graph an exponential function and identify its key features","unit":"exponential","n":9},{"id":"exp-write-points","name":"Write an exponential function from a table, a graph, or two points","unit":"exponential","n":10},{"id":"exp-solve-table-graph","name":"Solve an exponential equation in context using a table or graph","unit":"exponential","n":9},{"id":"exp-compare-growth","name":"Show that exponential growth eventually exceeds linear and quadratic growth","unit":"exponential","n":9},{"id":"seq-identify-type","name":"Read subscript notation and identify an arithmetic or geometric sequence","unit":"sequences","n":9},{"id":"seq-arith-term","name":"Find a term of an arithmetic sequence from its explicit formula","unit":"sequences","n":9},{"id":"seq-arith-write","name":"Write an explicit formula for an arithmetic sequence","unit":"sequences","n":9},{"id":"seq-arith-find-n","name":"Find the term number of a given value in an arithmetic sequence","unit":"sequences","n":9},{"id":"seq-geom-term","name":"Find a term of a geometric sequence from its explicit formula","unit":"sequences","n":9},{"id":"seq-geom-write","name":"Write an explicit formula for a geometric sequence","unit":"sequences","n":9},{"id":"quad-zero-product","name":"Solve a factored quadratic equation using the zero product property","unit":"quadratics","n":10},{"id":"quad-factor-solve","name":"Solve x² + bx + c = 0 by factoring","unit":"quadratics","n":10},{"id":"quad-factor-rearrange","name":"Solve a quadratic by factoring after moving all terms to one side","unit":"quadratics","n":10},{"id":"quad-factor-gcf","name":"Solve a quadratic by factoring out a common factor first","unit":"quadratics","n":10},{"id":"quad-factor-a-not-1","name":"Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment]","unit":"quadratics","n":10},{"id":"quad-zeros-factors","name":"Connect zeros, factors, and x-intercepts of a quadratic function","unit":"quadratics","n":9},{"id":"quad-sqrt-solve","name":"Solve x² = k by taking square roots (±)","unit":"quadratics","n":10},{"id":"quad-sqrt-binomial","name":"Solve (x − p)² = q by taking square roots","unit":"quadratics","n":10},{"id":"quad-complete-square","name":"Solve a quadratic equation by completing the square","unit":"quadratics","n":10},{"id":"quad-formula-rational","name":"Identify a, b, and c and solve with the quadratic formula when the answers are rational","unit":"quadratics","n":10},{"id":"quad-formula-irrational","name":"Solve with the quadratic formula when the answers are irrational","unit":"quadratics","n":10},{"id":"quad-discriminant","name":"Use the discriminant to find the number of real solutions","unit":"quadratics","n":9},{"id":"quad-axis-vertex","name":"Find the axis of symmetry and the vertex from standard form","unit":"quadratics","n":9},{"id":"quad-vertex-form-read","name":"Read the vertex and whether it is a maximum or minimum from vertex form","unit":"quadratics","n":9},{"id":"quad-vertex-form-convert","name":"Rewrite a quadratic function in vertex form by completing the square","unit":"quadratics","n":9},{"id":"quad-graph-features","name":"Graph a quadratic function and label its key features","unit":"quadratics","n":9},{"id":"quad-interpret-context","name":"Interpret the vertex, zeros and y-intercept of a quadratic model in context","unit":"quadratics","n":9},{"id":"quad-create-equation","name":"Write a quadratic equation or function for a real-world situation","unit":"quadratics","n":9},{"id":"stat-dot-plot-histogram","name":"Make and read a dot plot or histogram","unit":"statistics","n":9},{"id":"stat-mean-median","name":"Find the mean and median of a data set","unit":"statistics","n":10},{"id":"stat-five-number-iqr","name":"Find the five-number summary and interquartile range","unit":"statistics","n":9},{"id":"stat-box-plot","name":"Make and read a box plot","unit":"statistics","n":9},{"id":"stat-std-dev","name":"Find and interpret sample standard deviation with technology","unit":"statistics","n":9},{"id":"stat-shape-center","name":"Choose center and spread based on shape and outliers","unit":"statistics","n":9},{"id":"stat-compare-distributions","name":"Compare two data distributions in context","unit":"statistics","n":9},{"id":"stat-two-way-table","name":"Complete a two-way table and find joint and marginal relative frequencies","unit":"statistics","n":9},{"id":"stat-conditional-association","name":"Find conditional relative frequencies and identify an association","unit":"statistics","n":9},{"id":"stat-scatter-association","name":"Make a scatter plot and describe the association","unit":"statistics","n":9},{"id":"stat-regression-line","name":"Find a linear regression line with technology and use it to predict","unit":"statistics","n":9},{"id":"stat-interpret-slope-intercept","name":"Interpret the slope and intercept of a linear model in context","unit":"statistics","n":9},{"id":"stat-correlation-r","name":"Find and interpret the correlation coefficient","unit":"statistics","n":9},{"id":"stat-correlation-causation","name":"Distinguish correlation from causation","unit":"statistics","n":9}],"standards":[{"code":"N.RN.3a","title":"Operations and equivalent forms with rational numbers and square roots","n":10,"skills":5},{"code":"N.RN.3b","title":"Categorize sums and products of rational and irrational numbers","n":10,"skills":1},{"code":"N.Q.1","title":"Units and scale","n":10,"skills":4},{"code":"N.Q.3","title":"Level of accuracy","n":10,"skills":3},{"code":"A.SSE.1","title":"Interpret expressions in context","n":9,"skills":1},{"code":"A.SSE.1a","title":"Standard form; terms, coefficients, degree, leading coefficient, constant term","n":10,"skills":2},{"code":"A.SSE.1b","title":"View parts of an expression as one entity","n":10,"skills":3},{"code":"A.SSE.2","title":"Use structure to rewrite; factoring","n":10,"skills":7},{"code":"A.SSE.3c","title":"Exponent properties for exponential expressions","n":9,"skills":1},{"code":"A.APR.1","title":"Add, subtract and multiply polynomials","n":10,"skills":7},{"code":"A.APR.3","title":"Zeros from factors, including cubics with the factors given","n":9,"skills":1},{"code":"A.CED.1","title":"One-variable equations and inequalities from context","n":10,"skills":4},{"code":"A.CED.2","title":"Two-variable equations and linear inequalities from context","n":10,"skills":5},{"code":"A.CED.3","title":"Constraints and viability","n":10,"skills":4},{"code":"A.CED.4","title":"Rearrange formulas","n":9,"skills":1},{"code":"A.REI.1a","title":"Explain each step","n":9,"skills":1},{"code":"A.REI.3","title":"Linear equations and inequalities, including letter coefficients","n":10,"skills":10},{"code":"A.REI.4a","title":"Completing the square","n":10,"skills":3},{"code":"A.REI.4b","title":"Solve quadratics by inspection, square roots, factoring, completing the square, the formula or graphing; recognize no real solutions","n":10,"skills":12},{"code":"A.REI.6a","title":"Linear systems, algebraically and by graphing","n":10,"skills":5},{"code":"A.REI.7a","title":"A linear-quadratic system","n":10,"skills":2},{"code":"A.REI.10","title":"A graph is the set of solutions","n":10,"skills":5},{"code":"A.REI.11","title":"f(x) = g(x) from intersections or tables","n":10,"skills":2},{"code":"A.REI.12","title":"Linear inequalities in two variables as half-planes, and systems of them","n":10,"skills":3},{"code":"F.IF.1","title":"Function, domain, range","n":10,"skills":2},{"code":"F.IF.2","title":"Function notation and evaluation","n":10,"skills":4},{"code":"F.IF.3","title":"Sequences as functions","n":10,"skills":6},{"code":"F.IF.4","title":"Key features of graphs and tables in context","n":10,"skills":5},{"code":"F.IF.5","title":"Domain from a graph or a context","n":10,"skills":3},{"code":"F.IF.6","title":"Average rate of change","n":10,"skills":3},{"code":"F.IF.7a","title":"Graph linear, quadratic and exponential functions","n":10,"skills":5},{"code":"F.IF.7b","title":"Graph square root, piecewise, step and absolute value functions","n":10,"skills":2},{"code":"F.IF.8a","title":"Zeros, max/min and symmetry of a quadratic by an algebraic process","n":10,"skills":4},{"code":"F.IF.9","title":"Compare two functions shown in different ways","n":10,"skills":2},{"code":"F.BF.1a","title":"Function from a context","n":10,"skills":4},{"code":"F.BF.3a","title":"f(x) + k, k·f(x), f(x + k)","n":10,"skills":4},{"code":"F.LE.1a","title":"Equal differences vs. equal factors","n":10,"skills":3},{"code":"F.LE.1b","title":"Constant rate (linear)","n":10,"skills":2},{"code":"F.LE.1c","title":"Constant percent rate (exponential)","n":10,"skills":2},{"code":"F.LE.2","title":"Build linear or exponential functions from a graph, a description or two pairs","n":10,"skills":4},{"code":"F.LE.3","title":"Exponential eventually exceeds linear and polynomial","n":9,"skills":1},{"code":"F.LE.5","title":"Interpret parameters in context","n":10,"skills":2},{"code":"S.ID.1","title":"Dot plots, histograms, box plots","n":10,"skills":2},{"code":"S.ID.2","title":"Center and spread, including sample standard deviation","n":10,"skills":5},{"code":"S.ID.3","title":"Shape, center, spread and outliers in context","n":10,"skills":2},{"code":"S.ID.5","title":"Two-way tables and relative frequencies","n":10,"skills":2},{"code":"S.ID.6","title":"Scatter plots","n":9,"skills":1},{"code":"S.ID.6a","title":"Fit a function (linear regression)","n":9,"skills":1},{"code":"S.ID.7","title":"Interpret slope and intercept","n":9,"skills":1},{"code":"S.ID.8","title":"Correlation coefficient","n":9,"skills":1},{"code":"S.ID.9","title":"Correlation vs. causation","n":9,"skills":1}],"ids":["lin-1","lin-2","lin-3","lin-4","lin-5","lin-6","lin-7","lin-8","lin-9","lin-10","ineq-1","ineq-2","ineq-3","ineq-4","ineq-5","expr-1","expr-2","expr-3","expr-4","expr-5","expr-6","expr-7","expr-8","expr-9","expr-10","expr-11","expr-12","expr-13","expr-14","expr-15","expr-16","expr-17","expr-18","expr-19","expr-20","expr-21","expr-22","expr-23","expr-24","expr-25","quad-1","quad-2","quad-3","quad-4","quad-5","quad-6","quad-7","quad-8","quad-9","quad-10","quad-11","quad-12","sys-1","sys-2","sys-3","sys-4","word-1","word-2","word-3","word-4","word-5","word-6","word-7","word-8","pool-found-integer-add-sub-1","pool-found-integer-add-sub-2","pool-found-integer-add-sub-3","pool-found-integer-add-sub-4","pool-found-integer-add-sub-5","pool-found-integer-add-sub-6","pool-found-integer-add-sub-7","pool-found-integer-add-sub-8","pool-found-integer-add-sub-9","pool-found-integer-mult-div-1","pool-found-integer-mult-div-2","pool-found-integer-mult-div-3","pool-found-integer-mult-div-4","pool-found-integer-mult-div-5","pool-found-integer-mult-div-6","pool-found-integer-mult-div-7","pool-found-integer-mult-div-8","pool-found-integer-mult-div-9","pool-found-inequality-graph-1","pool-found-inequality-graph-2","pool-found-inequality-graph-3","pool-found-inequality-graph-4","pool-found-inequality-graph-5","pool-found-inequality-graph-6","pool-found-inequality-graph-7","pool-found-inequality-graph-8","pool-found-inequality-graph-9","pool-found-gcf-1","pool-found-gcf-2","pool-found-gcf-3","pool-found-gcf-4","pool-found-gcf-5","pool-found-gcf-6","pool-found-gcf-7","pool-found-gcf-8","pool-found-gcf-9","pool-found-fraction-add-sub-10","pool-found-fraction-add-sub-1","pool-found-fraction-add-sub-2","pool-found-fraction-add-sub-3","pool-found-fraction-add-sub-4","pool-found-fraction-add-sub-5","pool-found-fraction-add-sub-6","pool-found-fraction-add-sub-7","pool-found-fraction-add-sub-8","pool-found-fraction-add-sub-9","pool-found-fraction-mult-div-1","pool-found-fraction-mult-div-2","pool-found-fraction-mult-div-3","pool-found-fraction-mult-div-4","pool-found-fraction-mult-div-5","pool-found-fraction-mult-div-6","pool-found-fraction-mult-div-7","pool-found-fraction-mult-div-8","pool-found-fraction-mult-div-9","pool-found-powers-1","pool-found-powers-2","pool-found-powers-3","pool-found-powers-4","pool-found-powers-5","pool-found-powers-6","pool-found-powers-7","pool-found-powers-8","pool-found-powers-9","pool-found-perfect-square-roots-1","pool-found-perfect-square-roots-2","pool-found-perfect-square-roots-3","pool-found-perfect-square-roots-4","pool-found-perfect-square-roots-5","pool-found-perfect-square-roots-6","pool-found-perfect-square-roots-7","pool-found-perfect-square-roots-8","pool-found-perfect-square-roots-9","pool-found-order-of-operations-1","pool-found-order-of-operations-2","pool-found-order-of-operations-3","pool-found-order-of-operations-4","pool-found-order-of-operations-5","pool-found-order-of-operations-6","pool-found-order-of-operations-7","pool-found-order-of-operations-8","pool-found-order-of-operations-9","pool-found-evaluate-expression-1","pool-found-evaluate-expression-2","pool-found-evaluate-expression-3","pool-found-evaluate-expression-4","pool-found-evaluate-expression-5","pool-found-evaluate-expression-6","pool-found-evaluate-expression-7","pool-found-evaluate-expression-8","pool-found-evaluate-expression-9","pool-found-term-meaning-1","pool-found-term-meaning-2","pool-found-term-meaning-3","pool-found-term-meaning-4","pool-found-term-meaning-5","pool-found-term-meaning-6","pool-found-term-meaning-7","pool-found-term-meaning-8","pool-found-term-meaning-9","pool-found-combine-like-terms-1","pool-found-combine-like-terms-2","pool-found-combine-like-terms-3","pool-found-combine-like-terms-4","pool-found-combine-like-terms-5","pool-found-combine-like-terms-6","pool-found-combine-like-terms-7","pool-found-combine-like-terms-8","pool-found-combine-like-terms-9","pool-found-distribute-1","pool-found-distribute-2","pool-found-distribute-3","pool-found-distribute-4","pool-found-distribute-5","pool-found-distribute-6","pool-found-distribute-7","pool-found-distribute-8","pool-found-distribute-9","pool-found-distribute-negative-1","pool-found-distribute-negative-2","pool-found-distribute-negative-3","pool-found-distribute-negative-4","pool-found-distribute-negative-5","pool-found-distribute-negative-6","pool-found-distribute-negative-7","pool-found-distribute-negative-8","pool-found-distribute-negative-9","pool-found-one-step-equation-1","pool-found-one-step-equation-2","pool-found-one-step-equation-3","pool-found-one-step-equation-4","pool-found-one-step-equation-5","pool-found-one-step-equation-6","pool-found-one-step-equation-7","pool-found-one-step-equation-8","pool-found-one-step-equation-9","pool-found-unit-rate-1","pool-found-unit-rate-2","pool-found-unit-rate-3","pool-found-unit-rate-4","pool-found-unit-rate-5","pool-found-unit-rate-6","pool-found-unit-rate-7","pool-found-unit-rate-8","pool-found-unit-rate-9","pool-found-percent-of-1","pool-found-percent-of-2","pool-found-percent-of-3","pool-found-percent-of-4","pool-found-percent-of-5","pool-found-percent-of-6","pool-found-percent-of-7","pool-found-percent-of-8","pool-found-percent-of-9","pool-found-percent-change-1","pool-found-percent-change-2","pool-found-percent-change-3","pool-found-percent-change-4","pool-found-percent-change-5","pool-found-percent-change-6","pool-found-percent-change-7","pool-found-percent-change-8","pool-found-percent-change-9","pool-lin-two-step-1","pool-lin-two-step-2","pool-lin-two-step-3","pool-lin-two-step-4","pool-lin-two-step-5","pool-lin-two-step-6","pool-lin-two-step-7","pool-lin-two-step-8","pool-lin-two-step-9","pool-lin-combine-first-1","pool-lin-combine-first-2","pool-lin-combine-first-3","pool-lin-combine-first-4","pool-lin-combine-first-5","pool-lin-combine-first-6","pool-lin-combine-first-7","pool-lin-combine-first-8","pool-lin-combine-first-9","pool-lin-distribute-1","pool-lin-distribute-2","pool-lin-distribute-3","pool-lin-distribute-4","pool-lin-distribute-5","pool-lin-distribute-6","pool-lin-distribute-7","pool-lin-distribute-8","pool-lin-distribute-9","pool-lin-vars-both-sides-1","pool-lin-vars-both-sides-2","pool-lin-vars-both-sides-3","pool-lin-vars-both-sides-4","pool-lin-vars-both-sides-5","pool-lin-vars-both-sides-6","pool-lin-vars-both-sides-7","pool-lin-vars-both-sides-8","pool-lin-vars-both-sides-9","pool-lin-fractions-decimals-1","pool-lin-fractions-decimals-2","pool-lin-fractions-decimals-3","pool-lin-fractions-decimals-4","pool-lin-fractions-decimals-5","pool-lin-fractions-decimals-6","pool-lin-fractions-decimals-7","pool-lin-fractions-decimals-8","pool-lin-fractions-decimals-9","pool-lin-special-cases-1","pool-lin-special-cases-2","pool-lin-special-cases-3","pool-lin-special-cases-4","pool-lin-special-cases-5","pool-lin-special-cases-6","pool-lin-special-cases-7","pool-lin-special-cases-8","pool-lin-special-cases-9","pool-lin-justify-steps-1","pool-lin-justify-steps-2","pool-lin-justify-steps-3","pool-lin-justify-steps-4","pool-lin-justify-steps-5","pool-lin-justify-steps-6","pool-lin-justify-steps-7","pool-lin-justify-steps-8","pool-lin-justify-steps-9","pool-lin-create-equation-1","pool-lin-create-equation-2","pool-lin-create-equation-3","pool-lin-create-equation-4","pool-lin-create-equation-5","pool-lin-create-equation-6","pool-lin-create-equation-7","pool-lin-create-equation-8","pool-lin-create-equation-9","pool-lin-ineq-two-step-1","pool-lin-ineq-two-step-2","pool-lin-ineq-two-step-3","pool-lin-ineq-two-step-4","pool-lin-ineq-two-step-5","pool-lin-ineq-two-step-6","pool-lin-ineq-two-step-7","pool-lin-ineq-two-step-8","pool-lin-ineq-two-step-9","pool-lin-ineq-flip-1","pool-lin-ineq-flip-2","pool-lin-ineq-flip-3","pool-lin-ineq-flip-4","pool-lin-ineq-flip-5","pool-lin-ineq-flip-6","pool-lin-ineq-flip-7","pool-lin-ineq-flip-8","pool-lin-ineq-flip-9","pool-lin-ineq-create-1","pool-lin-ineq-create-2","pool-lin-ineq-create-3","pool-lin-ineq-create-4","pool-lin-ineq-create-5","pool-lin-ineq-create-6","pool-lin-ineq-create-7","pool-lin-ineq-create-8","pool-lin-ineq-create-9","pool-lin-interpret-solution-1","pool-lin-interpret-solution-2","pool-lin-interpret-solution-3","pool-lin-interpret-solution-4","pool-lin-interpret-solution-5","pool-lin-interpret-solution-6","pool-lin-interpret-solution-7","pool-lin-interpret-solution-8","pool-lin-interpret-solution-9","pool-lin-ineq-compound-1","pool-lin-ineq-compound-2","pool-lin-ineq-compound-3","pool-lin-ineq-compound-4","pool-lin-ineq-compound-5","pool-lin-ineq-compound-6","pool-lin-ineq-compound-7","pool-lin-ineq-compound-8","pool-lin-ineq-compound-9","pool-num-unit-conversion-1","pool-num-unit-conversion-2","pool-num-unit-conversion-3","pool-num-unit-conversion-4","pool-num-unit-conversion-5","pool-num-unit-conversion-6","pool-num-unit-conversion-7","pool-num-unit-conversion-8","pool-num-unit-conversion-9","pool-num-simplify-sqrt-1","pool-num-simplify-sqrt-2","pool-num-simplify-sqrt-3","pool-num-simplify-sqrt-4","pool-num-simplify-sqrt-5","pool-num-simplify-sqrt-6","pool-num-simplify-sqrt-7","pool-num-simplify-sqrt-8","pool-num-simplify-sqrt-9","pool-num-add-sub-radicals-1","pool-num-add-sub-radicals-2","pool-num-add-sub-radicals-3","pool-num-add-sub-radicals-4","pool-num-add-sub-radicals-5","pool-num-add-sub-radicals-6","pool-num-add-sub-radicals-7","pool-num-add-sub-radicals-8","pool-num-add-sub-radicals-9","pool-num-mult-div-radicals-1","pool-num-mult-div-radicals-2","pool-num-mult-div-radicals-3","pool-num-mult-div-radicals-4","pool-num-mult-div-radicals-5","pool-num-mult-div-radicals-6","pool-num-mult-div-radicals-7","pool-num-mult-div-radicals-8","pool-num-mult-div-radicals-9","pool-num-rationalize-1","pool-num-rationalize-2","pool-num-rationalize-3","pool-num-rationalize-4","pool-num-rationalize-5","pool-num-rationalize-6","pool-num-rationalize-7","pool-num-rationalize-8","pool-num-rationalize-9","pool-expr-poly-standard-form-1","pool-expr-poly-standard-form-2","pool-expr-poly-standard-form-3","pool-expr-poly-standard-form-4","pool-expr-poly-standard-form-5","pool-expr-poly-standard-form-6","pool-expr-poly-standard-form-7","pool-expr-poly-standard-form-8","pool-expr-poly-standard-form-9","pool-expr-add-sub-poly-1","pool-expr-add-sub-poly-2","pool-expr-add-sub-poly-3","pool-expr-add-sub-poly-4","pool-expr-add-sub-poly-5","pool-expr-add-sub-poly-6","pool-expr-add-sub-poly-7","pool-expr-add-sub-poly-8","pool-expr-add-sub-poly-9","pool-expr-mult-monomials-1","pool-expr-mult-monomials-2","pool-expr-mult-monomials-3","pool-expr-mult-monomials-4","pool-expr-mult-monomials-5","pool-expr-mult-monomials-6","pool-expr-mult-monomials-7","pool-expr-mult-monomials-8","pool-expr-mult-monomials-9","pool-expr-power-monomial-1","pool-expr-power-monomial-2","pool-expr-power-monomial-3","pool-expr-power-monomial-4","pool-expr-power-monomial-5","pool-expr-power-monomial-6","pool-expr-power-monomial-7","pool-expr-power-monomial-8","pool-expr-power-monomial-9","pool-expr-divide-monomials-1","pool-expr-divide-monomials-2","pool-expr-divide-monomials-3","pool-expr-divide-monomials-4","pool-expr-divide-monomials-5","pool-expr-divide-monomials-6","pool-expr-divide-monomials-7","pool-expr-divide-monomials-8","pool-expr-divide-monomials-9","pool-expr-mono-times-poly-1","pool-expr-mono-times-poly-2","pool-expr-mono-times-poly-3","pool-expr-mono-times-poly-4","pool-expr-mono-times-poly-5","pool-expr-mono-times-poly-6","pool-expr-mono-times-poly-7","pool-expr-mono-times-poly-8","pool-expr-mono-times-poly-9","pool-expr-binomial-product-1","pool-expr-binomial-product-2","pool-expr-binomial-product-3","pool-expr-binomial-product-4","pool-expr-binomial-product-5","pool-expr-binomial-product-6","pool-expr-binomial-product-7","pool-expr-binomial-product-8","pool-expr-binomial-product-9","pool-expr-square-binomial-1","pool-expr-square-binomial-2","pool-expr-square-binomial-3","pool-expr-square-binomial-4","pool-expr-square-binomial-5","pool-expr-square-binomial-6","pool-expr-square-binomial-7","pool-expr-square-binomial-8","pool-expr-square-binomial-9","pool-expr-poly-product-1","pool-expr-poly-product-2","pool-expr-poly-product-3","pool-expr-poly-product-4","pool-expr-poly-product-5","pool-expr-poly-product-6","pool-expr-poly-product-7","pool-expr-poly-product-8","pool-expr-poly-product-9","pool-expr-factor-gcf-1","pool-expr-factor-gcf-2","pool-expr-factor-gcf-3","pool-expr-factor-gcf-4","pool-expr-factor-gcf-5","pool-expr-factor-gcf-6","pool-expr-factor-gcf-7","pool-expr-factor-gcf-8","pool-expr-factor-gcf-9","pool-expr-factor-trinomial-1","pool-expr-factor-trinomial-2","pool-expr-factor-trinomial-3","pool-expr-factor-trinomial-4","pool-expr-factor-trinomial-5","pool-expr-factor-trinomial-6","pool-expr-factor-trinomial-7","pool-expr-factor-trinomial-8","pool-expr-factor-trinomial-9","pool-expr-factor-dos-1","pool-expr-factor-dos-2","pool-expr-factor-dos-3","pool-expr-factor-dos-4","pool-expr-factor-dos-5","pool-expr-factor-dos-6","pool-expr-factor-dos-7","pool-expr-factor-dos-8","pool-expr-factor-dos-9","pool-expr-factor-completely-1","pool-expr-factor-completely-2","pool-expr-factor-completely-3","pool-expr-factor-completely-4","pool-expr-factor-completely-5","pool-expr-factor-completely-6","pool-expr-factor-completely-7","pool-expr-factor-completely-8","pool-expr-factor-completely-9","pool-expr-factor-structure-1","pool-expr-factor-structure-2","pool-expr-factor-structure-3","pool-expr-factor-structure-4","pool-expr-factor-structure-5","pool-expr-factor-structure-6","pool-expr-factor-structure-7","pool-expr-factor-structure-8","pool-expr-factor-structure-9","pool-expr-exp-rewrite-1","pool-expr-exp-rewrite-2","pool-expr-exp-rewrite-3","pool-expr-exp-rewrite-4","pool-expr-exp-rewrite-5","pool-expr-exp-rewrite-6","pool-expr-exp-rewrite-7","pool-expr-exp-rewrite-8","pool-expr-exp-rewrite-9","pool-sys-substitution-1","pool-sys-substitution-2","pool-sys-substitution-3","pool-sys-substitution-4","pool-sys-substitution-5","pool-sys-substitution-6","pool-sys-substitution-7","pool-sys-substitution-8","pool-sys-substitution-9","pool-sys-elimination-1","pool-sys-elimination-2","pool-sys-elimination-3","pool-sys-elimination-4","pool-sys-elimination-5","pool-sys-elimination-6","pool-sys-elimination-7","pool-sys-elimination-8","pool-sys-elimination-9","pool-sys-number-of-solutions-1","pool-sys-number-of-solutions-2","pool-sys-number-of-solutions-3","pool-sys-number-of-solutions-4","pool-sys-number-of-solutions-5","pool-sys-number-of-solutions-6","pool-sys-number-of-solutions-7","pool-sys-number-of-solutions-8","pool-sys-number-of-solutions-9","pool-sys-create-1","pool-sys-create-2","pool-sys-create-3","pool-sys-create-4","pool-sys-create-5","pool-sys-create-6","pool-sys-create-7","pool-sys-create-8","pool-sys-create-9","pool-sys-linquad-solve-1","pool-sys-linquad-solve-2","pool-sys-linquad-solve-3","pool-sys-linquad-solve-4","pool-sys-linquad-solve-5","pool-sys-linquad-solve-6","pool-sys-linquad-solve-7","pool-sys-linquad-solve-8","pool-sys-linquad-solve-9","pool-func-evaluate-1","pool-func-evaluate-2","pool-func-evaluate-3","pool-func-evaluate-4","pool-func-evaluate-5","pool-func-evaluate-6","pool-func-evaluate-7","pool-func-evaluate-8","pool-func-evaluate-9","pool-func-avg-rate-1","pool-func-avg-rate-2","pool-func-avg-rate-3","pool-func-avg-rate-4","pool-func-avg-rate-5","pool-func-avg-rate-6","pool-func-avg-rate-7","pool-func-avg-rate-8","pool-func-avg-rate-9","pool-func-piecewise-1","pool-func-piecewise-2","pool-func-piecewise-3","pool-func-piecewise-4","pool-func-piecewise-5","pool-func-piecewise-6","pool-func-piecewise-10","pool-func-piecewise-11","pool-func-piecewise-7","pool-func-piecewise-8","pool-func-piecewise-9","pool-linf-slope-points-1","pool-linf-slope-points-2","pool-linf-slope-points-3","pool-linf-slope-points-4","pool-linf-slope-points-5","pool-linf-slope-points-6","pool-linf-slope-points-7","pool-linf-slope-points-8","pool-linf-slope-points-9","pool-linf-horizontal-vertical-1","pool-linf-horizontal-vertical-2","pool-linf-horizontal-vertical-3","pool-linf-horizontal-vertical-4","pool-linf-horizontal-vertical-5","pool-linf-horizontal-vertical-6","pool-linf-horizontal-vertical-7","pool-linf-horizontal-vertical-8","pool-linf-horizontal-vertical-9","pool-linf-point-on-line-1","pool-linf-point-on-line-2","pool-linf-point-on-line-3","pool-linf-point-on-line-4","pool-linf-point-on-line-5","pool-linf-point-on-line-6","pool-linf-point-on-line-7","pool-linf-point-on-line-8","pool-linf-point-on-line-9","pool-linf-graph-intercepts-1","pool-linf-graph-intercepts-2","pool-linf-graph-intercepts-3","pool-linf-graph-intercepts-4","pool-linf-graph-intercepts-5","pool-linf-graph-intercepts-6","pool-linf-graph-intercepts-7","pool-linf-graph-intercepts-8","pool-linf-graph-intercepts-9","pool-linf-write-equation-1","pool-linf-write-equation-2","pool-linf-write-equation-3","pool-linf-write-equation-4","pool-linf-write-equation-5","pool-linf-write-equation-6","pool-linf-write-equation-7","pool-linf-write-equation-8","pool-linf-write-equation-9","pool-linf-model-1","pool-linf-model-2","pool-linf-model-3","pool-linf-model-4","pool-linf-model-5","pool-linf-model-6","pool-linf-model-7","pool-linf-model-8","pool-linf-model-9","pool-exp-interpret-params-1","pool-exp-interpret-params-2","pool-exp-interpret-params-3","pool-exp-interpret-params-4","pool-exp-interpret-params-5","pool-exp-interpret-params-6","pool-exp-interpret-params-7","pool-exp-interpret-params-8","pool-exp-interpret-params-9","pool-exp-evaluate-1","pool-exp-evaluate-2","pool-exp-evaluate-3","pool-exp-evaluate-4","pool-exp-evaluate-5","pool-exp-evaluate-6","pool-exp-evaluate-7","pool-exp-evaluate-8","pool-exp-evaluate-9","pool-exp-write-context-1","pool-exp-write-context-2","pool-exp-write-context-3","pool-exp-write-context-4","pool-exp-write-context-5","pool-exp-write-context-6","pool-exp-write-context-7","pool-exp-write-context-8","pool-exp-write-context-9","pool-exp-solve-table-graph-1","pool-exp-solve-table-graph-2","pool-exp-solve-table-graph-3","pool-exp-solve-table-graph-4","pool-exp-solve-table-graph-5","pool-exp-solve-table-graph-6","pool-exp-solve-table-graph-7","pool-exp-solve-table-graph-8","pool-exp-solve-table-graph-9","pool-seq-identify-type-1","pool-seq-identify-type-2","pool-seq-identify-type-3","pool-seq-identify-type-4","pool-seq-identify-type-5","pool-seq-identify-type-6","pool-seq-identify-type-7","pool-seq-identify-type-8","pool-seq-identify-type-9","pool-seq-arith-term-1","pool-seq-arith-term-2","pool-seq-arith-term-3","pool-seq-arith-term-4","pool-seq-arith-term-5","pool-seq-arith-term-6","pool-seq-arith-term-7","pool-seq-arith-term-8","pool-seq-arith-term-9","pool-seq-arith-write-1","pool-seq-arith-write-2","pool-seq-arith-write-3","pool-seq-arith-write-4","pool-seq-arith-write-5","pool-seq-arith-write-6","pool-seq-arith-write-7","pool-seq-arith-write-8","pool-seq-arith-write-9","pool-seq-arith-find-n-1","pool-seq-arith-find-n-2","pool-seq-arith-find-n-3","pool-seq-arith-find-n-4","pool-seq-arith-find-n-5","pool-seq-arith-find-n-6","pool-seq-arith-find-n-7","pool-seq-arith-find-n-8","pool-seq-arith-find-n-9","pool-seq-geom-term-1","pool-seq-geom-term-2","pool-seq-geom-term-3","pool-seq-geom-term-4","pool-seq-geom-term-5","pool-seq-geom-term-6","pool-seq-geom-term-7","pool-seq-geom-term-8","pool-seq-geom-term-9","pool-quad-zero-product-1","pool-quad-zero-product-2","pool-quad-zero-product-3","pool-quad-zero-product-4","pool-quad-zero-product-5","pool-quad-zero-product-6","pool-quad-zero-product-7","pool-quad-zero-product-8","pool-quad-zero-product-9","pool-quad-factor-solve-1","pool-quad-factor-solve-2","pool-quad-factor-solve-3","pool-quad-factor-solve-4","pool-quad-factor-solve-5","pool-quad-factor-solve-6","pool-quad-factor-solve-7","pool-quad-factor-solve-8","pool-quad-factor-solve-9","pool-quad-factor-rearrange-1","pool-quad-factor-rearrange-2","pool-quad-factor-rearrange-3","pool-quad-factor-rearrange-4","pool-quad-factor-rearrange-5","pool-quad-factor-rearrange-6","pool-quad-factor-rearrange-7","pool-quad-factor-rearrange-8","pool-quad-factor-rearrange-9","pool-quad-factor-gcf-1","pool-quad-factor-gcf-2","pool-quad-factor-gcf-3","pool-quad-factor-gcf-4","pool-quad-factor-gcf-5","pool-quad-factor-gcf-6","pool-quad-factor-gcf-7","pool-quad-factor-gcf-8","pool-quad-factor-gcf-9","pool-quad-factor-a-not-1-1","pool-quad-factor-a-not-1-2","pool-quad-factor-a-not-1-3","pool-quad-factor-a-not-1-4","pool-quad-factor-a-not-1-5","pool-quad-factor-a-not-1-6","pool-quad-factor-a-not-1-7","pool-quad-factor-a-not-1-8","pool-quad-factor-a-not-1-9","pool-quad-zeros-factors-1","pool-quad-zeros-factors-2","pool-quad-zeros-factors-3","pool-quad-zeros-factors-4","pool-quad-zeros-factors-5","pool-quad-zeros-factors-6","pool-quad-zeros-factors-7","pool-quad-zeros-factors-8","pool-quad-zeros-factors-9","pool-quad-sqrt-solve-1","pool-quad-sqrt-solve-2","pool-quad-sqrt-solve-3","pool-quad-sqrt-solve-4","pool-quad-sqrt-solve-5","pool-quad-sqrt-solve-6","pool-quad-sqrt-solve-7","pool-quad-sqrt-solve-8","pool-quad-sqrt-solve-9","pool-quad-sqrt-binomial-1","pool-quad-sqrt-binomial-2","pool-quad-sqrt-binomial-3","pool-quad-sqrt-binomial-4","pool-quad-sqrt-binomial-5","pool-quad-sqrt-binomial-6","pool-quad-sqrt-binomial-7","pool-quad-sqrt-binomial-8","pool-quad-sqrt-binomial-9","pool-quad-complete-square-1","pool-quad-complete-square-2","pool-quad-complete-square-3","pool-quad-complete-square-4","pool-quad-complete-square-5","pool-quad-complete-square-6","pool-quad-complete-square-7","pool-quad-complete-square-8","pool-quad-complete-square-9","pool-quad-formula-rational-1","pool-quad-formula-rational-2","pool-quad-formula-rational-3","pool-quad-formula-rational-4","pool-quad-formula-rational-5","pool-quad-formula-rational-6","pool-quad-formula-rational-7","pool-quad-formula-rational-8","pool-quad-formula-rational-9","pool-quad-formula-irrational-1","pool-quad-formula-irrational-2","pool-quad-formula-irrational-3","pool-quad-formula-irrational-4","pool-quad-formula-irrational-5","pool-quad-formula-irrational-6","pool-quad-formula-irrational-7","pool-quad-formula-irrational-8","pool-quad-formula-irrational-9","pool-quad-discriminant-1","pool-quad-discriminant-2","pool-quad-discriminant-3","pool-quad-discriminant-4","pool-quad-discriminant-5","pool-quad-discriminant-6","pool-quad-discriminant-7","pool-quad-discriminant-8","pool-quad-discriminant-9","pool-quad-axis-vertex-1","pool-quad-axis-vertex-2","pool-quad-axis-vertex-3","pool-quad-axis-vertex-4","pool-quad-axis-vertex-5","pool-quad-axis-vertex-6","pool-quad-axis-vertex-7","pool-quad-axis-vertex-8","pool-quad-axis-vertex-9","pool-quad-create-equation-1","pool-quad-create-equation-2","pool-quad-create-equation-3","pool-quad-create-equation-4","pool-quad-create-equation-5","pool-quad-create-equation-6","pool-quad-create-equation-7","pool-quad-create-equation-8","pool-quad-create-equation-9","pool-stat-mean-median-10","pool-stat-mean-median-11","pool-stat-mean-median-1","pool-stat-mean-median-2","pool-stat-mean-median-3","pool-stat-mean-median-12","pool-stat-mean-median-13","pool-stat-mean-median-4","pool-stat-mean-median-5","pool-stat-mean-median-6","pool-stat-mean-median-14","pool-stat-mean-median-15","pool-stat-mean-median-7","pool-stat-mean-median-8","pool-stat-mean-median-9","pool-stat-two-way-table-1","pool-stat-two-way-table-2","pool-stat-two-way-table-3","pool-stat-two-way-table-4","pool-stat-two-way-table-5","pool-stat-two-way-table-6","pool-stat-two-way-table-7","pool-stat-two-way-table-8","pool-stat-two-way-table-9","pool-stat-conditional-association-1","pool-stat-conditional-association-2","pool-stat-conditional-association-3","pool-stat-conditional-association-4","pool-stat-conditional-association-5","pool-stat-conditional-association-6","pool-stat-conditional-association-7","pool-stat-conditional-association-8","pool-stat-conditional-association-9","pool-stat-regression-line-1","pool-stat-regression-line-2","pool-stat-regression-line-3","pool-stat-regression-line-4","pool-stat-regression-line-5","pool-stat-regression-line-6","pool-stat-regression-line-7","pool-stat-regression-line-8","pool-stat-regression-line-9","pool-found-plot-points-1","pool-found-plot-points-2","pool-found-plot-points-3","pool-found-plot-points-4","pool-found-plot-points-5","pool-found-plot-points-6","pool-found-plot-points-7","pool-found-plot-points-8","pool-found-plot-points-9","pool-found-classify-rational-1","pool-found-classify-rational-2","pool-found-classify-rational-3","pool-found-classify-rational-4","pool-found-classify-rational-5","pool-found-classify-rational-6","pool-found-classify-rational-7","pool-found-classify-rational-8","pool-found-classify-rational-9","pool-found-classify-rational-10","pool-found-classify-rational-11","pool-found-write-expression-1","pool-found-write-expression-2","pool-found-write-expression-3","pool-found-write-expression-4","pool-found-write-expression-5","pool-found-write-expression-6","pool-found-write-expression-7","pool-found-write-expression-8","pool-found-write-expression-9","pool-num-accuracy-1","pool-num-accuracy-2","pool-num-accuracy-3","pool-num-accuracy-4","pool-num-accuracy-5","pool-num-accuracy-6","pool-num-accuracy-7","pool-num-accuracy-8","pool-num-accuracy-9","pool-num-classify-sum-product-1","pool-num-classify-sum-product-2","pool-num-classify-sum-product-3","pool-num-classify-sum-product-4","pool-num-classify-sum-product-5","pool-num-classify-sum-product-6","pool-num-classify-sum-product-7","pool-num-classify-sum-product-8","pool-num-classify-sum-product-9","pool-num-classify-sum-product-10","pool-num-classify-sum-product-11","pool-expr-interpret-context-1","pool-expr-interpret-context-2","pool-expr-interpret-context-3","pool-expr-interpret-context-4","pool-expr-interpret-context-5","pool-expr-interpret-context-6","pool-expr-interpret-context-7","pool-expr-interpret-context-8","pool-expr-interpret-context-9","pool-lin-formula-rearrange-1","pool-lin-formula-rearrange-2","pool-lin-formula-rearrange-3","pool-lin-formula-rearrange-4","pool-lin-formula-rearrange-5","pool-lin-formula-rearrange-6","pool-lin-formula-rearrange-7","pool-lin-formula-rearrange-8","pool-lin-formula-rearrange-9","pool-lin-literal-coef-1","pool-lin-literal-coef-2","pool-lin-literal-coef-3","pool-lin-literal-coef-4","pool-lin-literal-coef-5","pool-lin-literal-coef-6","pool-lin-literal-coef-7","pool-lin-literal-coef-8","pool-lin-literal-coef-9","pool-sys-graph-solve-1","pool-sys-graph-solve-2","pool-sys-graph-solve-3","pool-sys-graph-solve-4","pool-sys-graph-solve-5","pool-sys-graph-solve-6","pool-sys-graph-solve-7","pool-sys-graph-solve-8","pool-sys-graph-solve-9","pool-sys-create-ineq-1","pool-sys-create-ineq-2","pool-sys-create-ineq-3","pool-sys-create-ineq-4","pool-sys-create-ineq-5","pool-sys-create-ineq-6","pool-sys-create-ineq-7","pool-sys-create-ineq-8","pool-sys-create-ineq-9","pool-sys-ineq-graph-1","pool-sys-ineq-graph-2","pool-sys-ineq-graph-3","pool-sys-ineq-graph-4","pool-sys-ineq-graph-5","pool-sys-ineq-graph-6","pool-sys-ineq-graph-7","pool-sys-ineq-graph-8","pool-sys-ineq-graph-9","pool-sys-ineq-system-graph-1","pool-sys-ineq-system-graph-2","pool-sys-ineq-system-graph-3","pool-sys-ineq-system-graph-4","pool-sys-ineq-system-graph-5","pool-sys-ineq-system-graph-6","pool-sys-ineq-system-graph-7","pool-sys-ineq-system-graph-8","pool-sys-ineq-system-graph-9","pool-sys-intersect-solve-1","pool-sys-intersect-solve-2","pool-sys-intersect-solve-3","pool-sys-intersect-solve-4","pool-sys-intersect-solve-5","pool-sys-intersect-solve-6","pool-sys-intersect-solve-7","pool-sys-intersect-solve-8","pool-sys-intersect-solve-9","pool-func-is-function-1","pool-func-is-function-2","pool-func-is-function-3","pool-func-is-function-4","pool-func-is-function-5","pool-func-is-function-6","pool-func-is-function-7","pool-func-is-function-8","pool-func-is-function-9","pool-func-interpret-notation-1","pool-func-interpret-notation-2","pool-func-interpret-notation-3","pool-func-interpret-notation-4","pool-func-interpret-notation-5","pool-func-interpret-notation-6","pool-func-interpret-notation-7","pool-func-interpret-notation-8","pool-func-interpret-notation-9","pool-func-domain-range-1","pool-func-domain-range-2","pool-func-domain-range-3","pool-func-domain-range-4","pool-func-domain-range-5","pool-func-domain-range-6","pool-func-domain-range-7","pool-func-domain-range-8","pool-func-domain-range-9","pool-func-domain-context-1","pool-func-domain-context-2","pool-func-domain-context-3","pool-func-domain-context-4","pool-func-domain-context-5","pool-func-domain-context-6","pool-func-domain-context-7","pool-func-domain-context-8","pool-func-domain-context-9","pool-func-intercepts-sign-1","pool-func-intercepts-sign-2","pool-func-intercepts-sign-3","pool-func-intercepts-sign-4","pool-func-intercepts-sign-5","pool-func-intercepts-sign-6","pool-func-intercepts-sign-7","pool-func-intercepts-sign-8","pool-func-intercepts-sign-9","pool-func-increase-decrease-1","pool-func-increase-decrease-2","pool-func-increase-decrease-3","pool-func-increase-decrease-4","pool-func-increase-decrease-5","pool-func-increase-decrease-6","pool-func-increase-decrease-7","pool-func-increase-decrease-8","pool-func-increase-decrease-9","pool-func-graph-story-1","pool-func-graph-story-2","pool-func-graph-story-3","pool-func-graph-story-4","pool-func-graph-story-5","pool-func-graph-story-6","pool-func-graph-story-7","pool-func-graph-story-8","pool-func-graph-story-9","pool-func-compare-1","pool-func-compare-2","pool-func-compare-3","pool-func-compare-4","pool-func-compare-5","pool-func-compare-6","pool-func-compare-7","pool-func-compare-8","pool-func-compare-9","pool-func-graph-abs-sqrt-1","pool-func-graph-abs-sqrt-2","pool-func-graph-abs-sqrt-3","pool-func-graph-abs-sqrt-4","pool-func-graph-abs-sqrt-5","pool-func-graph-abs-sqrt-6","pool-func-graph-abs-sqrt-7","pool-func-graph-abs-sqrt-8","pool-func-graph-abs-sqrt-9","pool-func-piecewise-graph-1","pool-func-piecewise-graph-2","pool-func-piecewise-graph-3","pool-func-piecewise-graph-4","pool-func-piecewise-graph-5","pool-func-piecewise-graph-6","pool-func-piecewise-graph-7","pool-func-piecewise-graph-8","pool-func-piecewise-graph-9","pool-func-transform-vertical-1","pool-func-transform-vertical-2","pool-func-transform-vertical-3","pool-func-transform-vertical-4","pool-func-transform-vertical-5","pool-func-transform-vertical-6","pool-func-transform-vertical-7","pool-func-transform-vertical-8","pool-func-transform-vertical-9","pool-func-transform-vertical-10","pool-func-transform-horizontal-1","pool-func-transform-horizontal-2","pool-func-transform-horizontal-3","pool-func-transform-horizontal-4","pool-func-transform-horizontal-5","pool-func-transform-horizontal-6","pool-func-transform-horizontal-7","pool-func-transform-horizontal-8","pool-func-transform-horizontal-9","pool-func-transform-horizontal-10","pool-func-transform-stretch-1","pool-func-transform-stretch-2","pool-func-transform-stretch-3","pool-func-transform-stretch-4","pool-func-transform-stretch-5","pool-func-transform-stretch-6","pool-func-transform-stretch-7","pool-func-transform-stretch-8","pool-func-transform-stretch-9","pool-func-transform-stretch-10","pool-linf-slope-graph-1","pool-linf-slope-graph-2","pool-linf-slope-graph-3","pool-linf-slope-graph-4","pool-linf-slope-graph-5","pool-linf-slope-graph-6","pool-linf-slope-graph-7","pool-linf-slope-graph-8","pool-linf-slope-graph-9","pool-linf-graph-slope-intercept-1","pool-linf-graph-slope-intercept-2","pool-linf-graph-slope-intercept-3","pool-linf-graph-slope-intercept-4","pool-linf-graph-slope-intercept-5","pool-linf-graph-slope-intercept-6","pool-linf-graph-slope-intercept-7","pool-linf-graph-slope-intercept-8","pool-linf-graph-slope-intercept-9","pool-linf-interpret-1","pool-linf-interpret-2","pool-linf-interpret-3","pool-linf-interpret-4","pool-linf-interpret-5","pool-linf-interpret-6","pool-linf-interpret-7","pool-linf-interpret-8","pool-linf-interpret-9","pool-exp-linear-or-exp-table-1","pool-exp-linear-or-exp-table-2","pool-exp-linear-or-exp-table-3","pool-exp-linear-or-exp-table-4","pool-exp-linear-or-exp-table-5","pool-exp-linear-or-exp-table-6","pool-exp-linear-or-exp-table-7","pool-exp-linear-or-exp-table-8","pool-exp-linear-or-exp-table-9","pool-exp-linear-or-exp-context-1","pool-exp-linear-or-exp-context-2","pool-exp-linear-or-exp-context-3","pool-exp-linear-or-exp-context-4","pool-exp-linear-or-exp-context-5","pool-exp-linear-or-exp-context-6","pool-exp-linear-or-exp-context-7","pool-exp-linear-or-exp-context-8","pool-exp-linear-or-exp-context-9","pool-exp-graph-1","pool-exp-graph-2","pool-exp-graph-3","pool-exp-graph-4","pool-exp-graph-5","pool-exp-graph-6","pool-exp-graph-7","pool-exp-graph-8","pool-exp-graph-9","pool-exp-write-points-1","pool-exp-write-points-2","pool-exp-write-points-3","pool-exp-write-points-4","pool-exp-write-points-5","pool-exp-write-points-6","pool-exp-write-points-7","pool-exp-write-points-8","pool-exp-write-points-9","pool-exp-write-points-10","pool-exp-write-points-11","pool-exp-compare-growth-1","pool-exp-compare-growth-2","pool-exp-compare-growth-3","pool-exp-compare-growth-4","pool-exp-compare-growth-5","pool-exp-compare-growth-6","pool-exp-compare-growth-7","pool-exp-compare-growth-8","pool-exp-compare-growth-9","pool-seq-geom-write-1","pool-seq-geom-write-2","pool-seq-geom-write-3","pool-seq-geom-write-4","pool-seq-geom-write-5","pool-seq-geom-write-6","pool-seq-geom-write-7","pool-seq-geom-write-8","pool-seq-geom-write-9","pool-quad-vertex-form-read-1","pool-quad-vertex-form-read-2","pool-quad-vertex-form-read-3","pool-quad-vertex-form-read-4","pool-quad-vertex-form-read-5","pool-quad-vertex-form-read-6","pool-quad-vertex-form-read-7","pool-quad-vertex-form-read-8","pool-quad-vertex-form-read-9","pool-quad-vertex-form-convert-1","pool-quad-vertex-form-convert-2","pool-quad-vertex-form-convert-3","pool-quad-vertex-form-convert-4","pool-quad-vertex-form-convert-5","pool-quad-vertex-form-convert-6","pool-quad-vertex-form-convert-7","pool-quad-vertex-form-convert-8","pool-quad-vertex-form-convert-9","pool-quad-graph-features-1","pool-quad-graph-features-2","pool-quad-graph-features-3","pool-quad-graph-features-4","pool-quad-graph-features-5","pool-quad-graph-features-6","pool-quad-graph-features-7","pool-quad-graph-features-8","pool-quad-graph-features-9","pool-quad-interpret-context-1","pool-quad-interpret-context-2","pool-quad-interpret-context-3","pool-quad-interpret-context-4","pool-quad-interpret-context-5","pool-quad-interpret-context-6","pool-quad-interpret-context-7","pool-quad-interpret-context-8","pool-quad-interpret-context-9","pool-stat-dot-plot-histogram-1","pool-stat-dot-plot-histogram-2","pool-stat-dot-plot-histogram-3","pool-stat-dot-plot-histogram-4","pool-stat-dot-plot-histogram-5","pool-stat-dot-plot-histogram-6","pool-stat-dot-plot-histogram-7","pool-stat-dot-plot-histogram-8","pool-stat-dot-plot-histogram-9","pool-stat-five-number-iqr-1","pool-stat-five-number-iqr-2","pool-stat-five-number-iqr-3","pool-stat-five-number-iqr-4","pool-stat-five-number-iqr-5","pool-stat-five-number-iqr-6","pool-stat-five-number-iqr-7","pool-stat-five-number-iqr-8","pool-stat-five-number-iqr-9","pool-stat-box-plot-1","pool-stat-box-plot-2","pool-stat-box-plot-3","pool-stat-box-plot-4","pool-stat-box-plot-5","pool-stat-box-plot-6","pool-stat-box-plot-7","pool-stat-box-plot-8","pool-stat-box-plot-9","pool-stat-std-dev-1","pool-stat-std-dev-2","pool-stat-std-dev-3","pool-stat-std-dev-4","pool-stat-std-dev-5","pool-stat-std-dev-6","pool-stat-std-dev-7","pool-stat-std-dev-8","pool-stat-std-dev-9","pool-stat-shape-center-1","pool-stat-shape-center-2","pool-stat-shape-center-3","pool-stat-shape-center-4","pool-stat-shape-center-5","pool-stat-shape-center-6","pool-stat-shape-center-7","pool-stat-shape-center-8","pool-stat-shape-center-9","pool-stat-compare-distributions-1","pool-stat-compare-distributions-2","pool-stat-compare-distributions-3","pool-stat-compare-distributions-4","pool-stat-compare-distributions-5","pool-stat-compare-distributions-6","pool-stat-compare-distributions-7","pool-stat-compare-distributions-8","pool-stat-compare-distributions-9","pool-stat-scatter-association-1","pool-stat-scatter-association-2","pool-stat-scatter-association-3","pool-stat-scatter-association-4","pool-stat-scatter-association-5","pool-stat-scatter-association-6","pool-stat-scatter-association-7","pool-stat-scatter-association-8","pool-stat-scatter-association-9","pool-stat-interpret-slope-intercept-1","pool-stat-interpret-slope-intercept-2","pool-stat-interpret-slope-intercept-3","pool-stat-interpret-slope-intercept-4","pool-stat-interpret-slope-intercept-5","pool-stat-interpret-slope-intercept-6","pool-stat-interpret-slope-intercept-7","pool-stat-interpret-slope-intercept-8","pool-stat-interpret-slope-intercept-9","pool-stat-correlation-r-1","pool-stat-correlation-r-2","pool-stat-correlation-r-3","pool-stat-correlation-r-4","pool-stat-correlation-r-5","pool-stat-correlation-r-6","pool-stat-correlation-r-7","pool-stat-correlation-r-8","pool-stat-correlation-r-9","pool-stat-correlation-causation-1","pool-stat-correlation-causation-2","pool-stat-correlation-causation-3","pool-stat-correlation-causation-4","pool-stat-correlation-causation-5","pool-stat-correlation-causation-6","pool-stat-correlation-causation-7","pool-stat-correlation-causation-8","pool-stat-correlation-causation-9"]}; }(typeof self !== 'undefined' ? self : this));
+</script>
+<!-- "What to reteach tomorrow" (ideas step 4): its rules (src/reteach.js) and the warm-up questions with their answers,
+     worked out by build.js with the engine (scripts/reteach-data.js) -->
+<script>
+/*
+ * "What to reteach tomorrow" (ideas step 4): the teacher dashboard's box over the mistakes table, from the class totals
+ * the server already sends (the last 7 days' count of problems per mistake type, nothing per student).
+ *   pick(mistakes, config, { label, has }) gives { total, need, each, enough, rows: [{ id, n }] }: the `top` types by
+ *     count (ties in the order of their labels, as the mistakes table has them) among the types that came up in at least
+ *     `minEach` problems (`each`), once the slips of the types it can name add up to `minSlips` (`need`). Else no rows:
+ *     `total` under `need` means too few slips; `total` at `need` or more means no one type came up `each` times. A type
+ *     in `skip` ("Other or unclear") or one `has(id)` says has no warm-ups is left out of the rows and the total. Counts
+ *     that are not whole numbers above 0 are left out.
+ *   ask(question, board) gives a catalog question (src/problems.js) as it is asked at the board, a capital first. A
+ *     catalog question that points at a student's own line ("{n}", "{p}") has nothing to point at on the board, so its
+ *     board question (`board`, from scripts/reteach-data.js) is asked in its place; with none, '' (the build refuses it).
+ * The warm-up questions and their answers, each type's name for the board and its question are data built once with the
+ * engine (scripts/reteach-data.js, inlined in dist/teacher.html as window.StepCheckReteachData); the numbers are the
+ * `reteach` section of src/steps-config.js. English only, like the teacher page. UMD (window.StepCheckReteach), plain
+ * ES5, no DOM, storage, clock or network. Tested by test/reteach.js.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.StepCheckReteach = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // a catalog question that points at the student's own line: "{n}" the line checked, "{p}" the line before it
+  var LINE_REF = /\{[np]\}/;
+
+  function pick(mistakes, config, opts) {
+    var c = config, o = opts || {}, rows = [], total = 0, each = c.minEach > 1 ? c.minEach : 1;
+    var label = o.label || function (id) { return id; };
+    Object.keys(mistakes || {}).forEach(function (id) {
+      var n = mistakes[id];
+      if (typeof n !== 'number' || !(n > 0) || Math.floor(n) !== n) return;
+      if ((c.skip || []).indexOf(id) >= 0 || (o.has && !o.has(id))) return;
+      total += n;
+      if (n >= each) rows.push({ id: id, n: n, label: String(label(id)) });
+    });
+    rows.sort(function (a, b) { return b.n - a.n || a.label.localeCompare(b.label); });
+    var enough = total >= c.minSlips && rows.length > 0;
+    return { total: total, need: c.minSlips, each: each, enough: enough,
+      rows: enough ? rows.slice(0, c.top).map(function (r) { return { id: r.id, n: r.n }; }) : [] };
+  }
+
+  function ask(question, board) {
+    var s = String(question == null ? '' : question);
+    if (LINE_REF.test(s)) s = board == null ? '' : String(board);
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  }
+
+  return { pick: pick, ask: ask, LINE_REF: LINE_REF };
+}));
+
+</script>
+<script>
+(function (root) { root.StepCheckReteachData = {"distribute-partial":{"name":"The distributive property","ask":"When a number multiplies a group in parentheses, which terms inside the group does it multiply?","items":[{"level":1,"text":"Simplify 3(x + 2)","answer":"3x + 6"},{"level":2,"text":"Simplify 4(2x − 5)","answer":"8x - 20"},{"level":3,"text":"Simplify 2(3x − 4) + 5","answer":"6x - 3"}]},"distribute-negative":{"name":"A minus sign in front of parentheses","ask":"When you multiply a group by a negative number, or subtract a whole group, what happens to the sign of each term inside?","items":[{"level":1,"text":"Simplify −(x + 4)","answer":"-x - 4"},{"level":2,"text":"Simplify −2(x − 3)","answer":"-2x + 6"},{"level":3,"text":"Simplify 7x − (2x + 5)","answer":"5x - 5"}]},"move-term-sign":{"name":"Moving a term to the other side","ask":"Moving a term to the other side really means adding or subtracting it on both sides. What does that do to its sign?","items":[{"level":1,"text":"Solve x + 5 = 12","answer":"x = 7"},{"level":2,"text":"Solve 3x − 4 = 11","answer":"x = 5"},{"level":3,"text":"Solve 4x + 3 = 2x + 15","answer":"x = 6"}]},"divide-one-term":{"name":"Dividing every term","ask":"When you divide one side by a number, does every term on that side get divided?","items":[{"level":1,"text":"Solve 2x = 18","answer":"x = 9"},{"level":2,"text":"Solve 3x + 6 = 21","answer":"x = 5"},{"level":3,"text":"Solve 4x − 8 = 20","answer":"x = 7"}]},"inverse-operation":{"name":"The opposite operation","ask":"What operation connects the number to x, and which operation undoes it?","items":[{"level":1,"text":"Solve x − 9 = 4","answer":"x = 13"},{"level":2,"text":"Solve 6x = 42","answer":"x = 7"},{"level":3,"text":"Solve x/4 = 7","answer":"x = 28"}]},"sign-slip":{"name":"A negative sign","ask":"Which signs change from one step to the next? Is each change allowed?","items":[{"level":1,"text":"Simplify −8 + 5","answer":"-3"},{"level":2,"text":"Simplify 4 − 9","answer":"-5"},{"level":3,"text":"Simplify −6 − (−2)","answer":"-4"}]},"arithmetic":{"name":"The arithmetic","ask":"What do you get if you work each part out again slowly?","items":[{"level":1,"text":"Simplify 17 − 9","answer":"8"},{"level":2,"text":"Simplify 7 × 8","answer":"56"},{"level":3,"text":"Simplify 56 ÷ 7 + 3","answer":"11"}]},"combine-unlike":{"name":"Like terms","ask":"Which terms are like terms? Are the terms you put together the same kind?","items":[{"level":1,"text":"Simplify 4x + 3x","answer":"7x"},{"level":2,"text":"Simplify 5x + 2 + 3x","answer":"8x + 2"},{"level":3,"text":"Simplify 2x + 7 − x + 1","answer":"x + 8"}]},"inequality-flip":{"name":"The inequality sign","ask":"What happens to the inequality symbol when you multiply or divide both sides by a negative number?","items":[{"level":1,"text":"Solve −x > 4","answer":"x < -4"},{"level":2,"text":"Solve −3x ≤ 12","answer":"x ≥ -4"},{"level":3,"text":"Solve −2x + 5 < 11","answer":"x > -3"}]},"inequality-endpoint":{"name":"The boundary number (< or ≤)","ask":"Is the boundary number itself a solution? Which symbol shows that?","items":[{"level":1,"text":"Solve x + 3 ≥ 5","answer":"x ≥ 2"},{"level":2,"text":"Solve 2x − 1 > 7","answer":"x > 4"},{"level":3,"text":"Solve 3x + 2 ≤ 11","answer":"x ≤ 3"}]},"square-binomial":{"name":"Squaring a sum","ask":"What does (a + b)² mean if you write it as a multiplication?","items":[{"level":1,"text":"Simplify (x + 1)²","answer":"x^2 + 2x + 1"},{"level":2,"text":"Simplify (x − 4)²","answer":"x^2 - 8x + 16"},{"level":3,"text":"Simplify (2x + 3)²","answer":"4x^2 + 12x + 9"}]},"factoring":{"name":"The factors","ask":"If you multiply your factors back together, do you get the expression you started with?","items":[{"level":1,"text":"Factor x² + 5x + 6","answer":"(x + 2)(x + 3)"},{"level":2,"text":"Factor x² − 2x − 15","answer":"(x − 5)(x + 3)"},{"level":3,"text":"Factor x² − 9x + 20","answer":"(x − 4)(x − 5)"}]},"called-prime":{"name":"A factoring pattern","ask":"Do all the terms share a common factor? Does it match a pattern you know, like (x + a)(x + b) or a difference of two squares?","items":[{"level":1,"text":"Factor x² − 25","answer":"(x + 5)(x − 5)"},{"level":2,"text":"Factor 3x² + 12x","answer":"3x(x + 4)"},{"level":3,"text":"Factor x² + 8x + 16","answer":"(x + 4)²"}]},"zero-product":{"name":"Setting each factor to 0","ask":"If (x − a) = 0, what value of x makes that factor equal zero?","items":[{"level":1,"text":"Solve (x − 3)(x + 7) = 0","answer":"x = -7 or x = 3"},{"level":2,"text":"Solve x(x + 5) = 0","answer":"x = -5 or x = 0"},{"level":3,"text":"Solve (2x − 1)(x + 4) = 0","answer":"x = -4 or x = 1/2"}]},"lost-solution":{"name":"Keeping both solutions","ask":"Could another value of x also work? What happens when you divide by something that contains x, or take a square root?","items":[{"level":1,"text":"Solve x² = 36","answer":"x = -6 or x = 6"},{"level":2,"text":"Solve x² = 7x","answer":"x = 0 or x = 7"},{"level":3,"text":"Solve 3x² = 48","answer":"x = -4 or x = 4"}]},"extra-solution":{"name":"Checking the answer","ask":"Put each value you found back into the problem. Does it make the problem true?","items":[{"level":1,"text":"Solve 2x + 1 = 2x + 5","answer":"no solution"},{"level":2,"text":"Solve 3(x + 2) = 3x + 6","answer":"all real numbers"},{"level":3,"text":"Solve 2(x − 3)(x + 1) = 0","answer":"x = -1 or x = 3"}]},"exponent-rules":{"name":"An exponent rule","ask":"If you write out every x, like x · x · x, how many x’s do you end up with?","items":[{"level":1,"text":"Simplify x³ · x²","answer":"x^5"},{"level":2,"text":"Simplify (2x²)(3x⁴)","answer":"6x^6"},{"level":3,"text":"Simplify (x³)²","answer":"x^6"}]},"like-terms-exponent":{"name":"Adding x and x","ask":"When you add x and x, do you get x times x, or two copies of x?","items":[{"level":1,"text":"Simplify x + x + x","answer":"3x"},{"level":2,"text":"Simplify 4x + 3x","answer":"7x"},{"level":3,"text":"Simplify 2x² + 5x²","answer":"7x^2"}]},"setup-reversed-order":{"name":"The order of a subtraction","ask":"When you subtract A from B, which one do you start with?","items":[{"level":1,"text":"Subtract 3 from 10","answer":"7"},{"level":2,"text":"Subtract 2x from 7x","answer":"5x"},{"level":3,"text":"Subtract x + 4 from 3x + 9","answer":"2x + 5"}]},"fraction-clearing":{"name":"Clearing the fractions","ask":"When you multiply both sides to clear a fraction, does every term get multiplied?","items":[{"level":1,"text":"Solve x/2 = 6","answer":"x = 12"},{"level":2,"text":"Solve x/3 + 1 = 5","answer":"x = 12"},{"level":3,"text":"Solve (1/2)x + 4 = 9","answer":"x = 10"}]},"changed-symbol":{"name":"The symbol between the sides","ask":"Which symbol (=, <, ≤, >, ≥) should carry through every line?","items":[{"level":1,"text":"Solve x + 2 < 9","answer":"x < 7"},{"level":2,"text":"Solve 3x ≥ 12","answer":"x ≥ 4"},{"level":3,"text":"Solve 2x − 5 ≤ 7","answer":"x ≤ 6"}]},"changed-type":{"name":"An equals sign that doesn’t belong","ask":"Simplifying keeps the expression’s value the same. Should this line have an equals sign with something new on the other side?","items":[{"level":1,"text":"Simplify 2x + 5x","answer":"7x"},{"level":2,"text":"Simplify 3(x + 1) − 2","answer":"3x + 1"},{"level":3,"text":"Simplify 4x − (x − 6)","answer":"3x + 6"}]},"substituted-same-equation":{"name":"Which equation to substitute into","ask":"Which equation did your expression come from? What happens if you put it into the other equation instead?","items":[{"level":1,"text":"Solve the system: y = x + 2 and x + y = 8","answer":"x = 3 and y = 5"},{"level":2,"text":"Solve the system: y = 3x and 2x + y = 15","answer":"x = 3 and y = 9"},{"level":3,"text":"Solve the system: y = 2x − 1 and 3x + y = 14","answer":"x = 3 and y = 5"}]},"elimination-alignment":{"name":"Lining up the terms","ask":"When you add two equations, which terms can be combined with each other?","items":[{"level":1,"text":"Solve the system: x + y = 9 and x − y = 3","answer":"x = 6 and y = 3"},{"level":2,"text":"Solve the system: 2x + y = 11 and 3x − y = 9","answer":"x = 4 and y = 3"},{"level":3,"text":"Solve the system: 3x + 2y = 16 and 5x − 2y = 8","answer":"x = 3 and y = 7/2"}]},"special-case-mixup":{"name":"“no solution” and “all real numbers”","ask":"When the letters drop out, is the statement that is left true or false? What does that tell you?","items":[{"level":1,"text":"Solve x + 3 = x + 3","answer":"all real numbers"},{"level":2,"text":"Solve 2x + 1 = 2x + 9","answer":"no solution"},{"level":3,"text":"Solve 3(x − 2) = 3x − 6","answer":"all real numbers"}]},"forgot-plus-minus":{"name":"The ± after a square root","ask":"Which two numbers squared give the number on the other side?","items":[{"level":1,"text":"Solve x² = 16","answer":"x = -4 or x = 4"},{"level":2,"text":"Solve x² − 81 = 0","answer":"x = -9 or x = 9"},{"level":3,"text":"Solve (x − 1)² = 9","answer":"x = -2 or x = 4"}]},"negative-square":{"name":"Squaring a negative number","ask":"What is (−3)² compared with −3²? Which one is b² when b is −3?","items":[{"level":1,"text":"Simplify (−4)²","answer":"16"},{"level":2,"text":"Simplify −5²","answer":"-25"},{"level":3,"text":"Evaluate x² − 3 for x = −2","answer":"1"}]},"discriminant-sign":{"name":"The signs in b² − 4ac","ask":"What are a, b, and c here, signs included? What is −4 times a times c?","items":[{"level":1,"text":"Simplify 5² − 4 · 1 · 6","answer":"1"},{"level":2,"text":"Simplify (−3)² − 4 · 2 · (−5)","answer":"49"},{"level":3,"text":"Solve x² + 3x − 4 = 0","answer":"x = -4 or x = 1"}]},"neg-b-dropped":{"name":"The −b in the formula","ask":"The formula starts with −b. If b is a number, what is the opposite of that number?","items":[{"level":1,"text":"Solve x² − 6x + 8 = 0","answer":"x = 2 or x = 4"},{"level":2,"text":"Solve x² + 2x − 15 = 0","answer":"x = -5 or x = 3"},{"level":3,"text":"Solve 2x² − 7x + 3 = 0","answer":"x = 1/2 or x = 3"}]},"formula-denominator":{"name":"The 2a under the formula","ask":"What is under the fraction bar in the formula: 2, or 2 times a?","items":[{"level":1,"text":"Solve 3x² + 7x + 2 = 0","answer":"x = -2 or x = -1/3"},{"level":2,"text":"Solve 4x² + 4x − 3 = 0","answer":"x = -3/2 or x = 1/2"},{"level":3,"text":"Solve 5x² − 3x − 2 = 0","answer":"x = -2/5 or x = 1"}]},"complete-square-unbalanced":{"name":"Adding to both sides","ask":"You added a number to make a perfect square. Did you add it to both sides?","items":[{"level":1,"text":"Solve x² + 6x = 7 by completing the square","answer":"x = -7 or x = 1"},{"level":2,"text":"Solve x² − 4x = 12 by completing the square","answer":"x = -2 or x = 6"},{"level":3,"text":"Solve x² + 10x + 9 = 0 by completing the square","answer":"x = -9 or x = -1"}]},"word-setup":{"name":"Matching the equation to the story","ask":"Read the story again. Which numbers go together, and what does it ask you to find?","items":[{"level":1,"text":"A box has 4 pens. Lee buys p more packs with 10 pens each and then has 34 pens. Write an equation for p.","prose":true,"answer":"4 + 10p = 34","story":true},{"level":2,"text":"A pool has 500 gallons. A hose adds 20 gallons a minute. After m minutes it holds 800 gallons. Write an equation for m.","prose":true,"answer":"500 + 20m = 800","story":true},{"level":3,"text":"A ride costs $3 to start plus $2 for each mile, d. The total was $17. Write an equation for d.","prose":true,"answer":"3 + 2d = 17","story":true}]},"rate-start-swap":{"name":"The starting amount","ask":"Which number goes with the letter, and which number stands alone?","items":[{"level":1,"text":"A jar starts with 12 marbles. Jo adds 5 marbles each day for d days and ends with 42. Write an equation for d.","prose":true,"answer":"12 + 5d = 42","story":true},{"level":2,"text":"A plant is 8 cm tall and grows 3 cm a week. After w weeks it is 29 cm. Write an equation for w.","prose":true,"answer":"8 + 3w = 29","story":true},{"level":3,"text":"A taxi charges $4 to start and $1.50 per mile, m. A trip cost $19. Write an equation for m.","prose":true,"answer":"4 + 1.5m = 19","story":true}]},"add-vs-multiply":{"name":"Adding or multiplying","ask":"Is the change added or multiplied each time?","items":[{"level":1,"text":"A colony of 50 cells doubles every hour. Let h be the hours. Write an equation for when there are 400 cells.","prose":true,"answer":"50(2)^h = 400","story":true},{"level":2,"text":"A library adds 40 books a month to its 900 books. Let m be the months. Write an equation for when it has 1,100 books.","prose":true,"answer":"900 + 40m = 1100","story":true},{"level":3,"text":"A car worth $12,000 loses half its value each year, y. Write an equation for when it is worth $1,500.","prose":true,"answer":"12000(0.5)^y = 1500","story":true}]},"setup-wrong-operation":{"name":"Going up or going down","ask":"Does the story make the amount go up or go down?","items":[{"level":1,"text":"A tank has 300 liters and leaks 12 liters an hour, h. Write an equation for when 120 liters are left.","prose":true,"answer":"300 − 12h = 120","story":true},{"level":2,"text":"A phone battery is at 80% and gains 5% each minute, m, while charging. Write an equation for when it reaches 100%.","prose":true,"answer":"80 + 5m = 100","story":true},{"level":3,"text":"A hiker is at 2,400 feet and climbs down 150 feet an hour, h. Write an equation for when the hiker is at 1,500 feet.","prose":true,"answer":"2400 − 150h = 1500","story":true}]},"growth-factor-rate":{"name":"The growth factor","ask":"If something grows by 10% each time, what do you multiply by?","items":[{"level":1,"text":"A town of 5,000 people grows 2% a year, t. Write an equation for when it has 6,000 people.","prose":true,"answer":"5000(1.02)^t = 6000","story":true},{"level":2,"text":"A car worth $20,000 loses 15% of its value each year, y. Write an equation for when it is worth $10,000.","prose":true,"answer":"20000(0.85)^y = 10000","story":true},{"level":3,"text":"An account with $800 earns 4% interest a year, t. Write an equation for when it holds $1,000.","prose":true,"answer":"800(1.04)^t = 1000","story":true}]},"inequality-words":{"name":"“at least” and “at most”","ask":"Does “at least” mean the amount can be more, less, or the same?","items":[{"level":1,"text":"Tickets cost $8 each, t. Ana can spend at most $50. Write an inequality for t.","prose":true,"answer":"8t ≤ 50","story":true},{"level":2,"text":"A club has $60 and raises $5 per car wash, c. It needs at least $200. Write an inequality for c.","prose":true,"answer":"60 + 5c ≥ 200","story":true},{"level":3,"text":"A plan costs $15 a month plus $2 per gigabyte, g. Kai can spend no more than $35. Write an inequality for g.","prose":true,"answer":"15 + 2g ≤ 35","story":true}]},"one-side-only":{"name":"Doing the same thing to both sides","ask":"When you change one side, does the other side get the same change?","items":[{"level":1,"text":"Solve x + 8 = 15","answer":"x = 7"},{"level":2,"text":"Solve 4x = 28","answer":"x = 7"},{"level":3,"text":"Solve 3x − 5 = 16","answer":"x = 7"}]},"order-of-operations":{"name":"The order of operations","ask":"Which operation comes first? Think parentheses, then powers, then multiplying and dividing, then adding and subtracting.","items":[{"level":1,"text":"Simplify 5 + 2 × 3","answer":"11"},{"level":2,"text":"Simplify 20 − 12 ÷ 4","answer":"17"},{"level":3,"text":"Simplify 3 × 2² + 1","answer":"13"}]},"dropped-variable":{"name":"Keeping the letter","ask":"When you put terms with a letter together, does the letter stay?","items":[{"level":1,"text":"Simplify 7x − 4x","answer":"3x"},{"level":2,"text":"Simplify 6x − 5x","answer":"x"},{"level":3,"text":"Simplify 9x − 2x + 3","answer":"7x + 3"}]},"add-across-fractions":{"name":"Adding fractions","ask":"Can you add two fractions when their bottoms are different? What has to match first?","items":[{"level":1,"text":"Simplify 1/3 + 1/6","answer":"1/2"},{"level":2,"text":"Simplify 2/3 + 1/6","answer":"5/6"},{"level":3,"text":"Simplify 3/5 − 1/4","answer":"7/20"}]},"fraction-divide-flip":{"name":"Dividing fractions","ask":"Dividing by a fraction is the same as multiplying by what?","items":[{"level":1,"text":"Simplify (1/2) ÷ (1/4)","answer":"2"},{"level":2,"text":"Simplify (2/3) ÷ (4/5)","answer":"5/6"},{"level":3,"text":"Simplify (3/8) ÷ (3/4)","answer":"1/2"}]},"inverse-inside-side":{"name":"Combining terms on one side","ask":"Are the two x-terms on the same side of the equals sign? If they are, putting them together only rewrites that side.","items":[{"level":1,"text":"Solve 2x + 3x = 15","answer":"x = 3"},{"level":1,"text":"Solve x + 4x = 20","answer":"x = 4"},{"level":2,"text":"Solve 5x + 2x + 1 = 15","answer":"x = 2"}]},"slope-flipped":{"name":"The top and bottom of the slope","ask":"Which change goes on top when you find slope: the change in x, or the change in y?","items":[{"level":1,"text":"Find the slope of the line through (2, 4) and (5, 10).","prose":true,"answer":"2"},{"level":2,"text":"Find the slope of the line through (1, 7) and (3, 3).","prose":true,"answer":"-2"},{"level":3,"text":"Find the slope of the line through (−2, 1) and (4, 4).","prose":true,"answer":"1/2"}]},"rate-ignores-x-step":{"name":"Dividing by the change in x","ask":"Look at how far x moved between the two points. Is it 1 step, or more than 1?","items":[{"level":1,"text":"Find the rate of change between (0, 8) and (4, 20).","prose":true,"answer":"3"},{"level":2,"text":"Find the rate of change between (2, 15) and (6, 35).","prose":true,"answer":"5"},{"level":3,"text":"Find the rate of change between (3, 50) and (8, 20).","prose":true,"answer":"-6"}]},"variable-canceled-to-zero":{"name":"What is left when the x-terms cancel","ask":"When the x-terms cancel on both sides, what is left is a true statement with no x. What does that tell you about which numbers work?","items":[{"level":1,"text":"Solve x + 4 = 4 + x","answer":"all real numbers"},{"level":2,"text":"Solve 2(x + 5) = 2x + 10","answer":"all real numbers"},{"level":3,"text":"Solve 4x + 3(x − 1) = 7x − 3","answer":"all real numbers"}]},"less-than-order":{"name":"The order in “less than”","ask":"In “less than” and “subtracted from”, the number said first is the one taken away. Which number is taken away?","items":[{"level":1,"text":"Write an expression for 4 less than a number","answer":"n - 4"},{"level":2,"text":"Write an expression for 6 less than twice a number","answer":"2n - 6"},{"level":3,"text":"Write an expression for 10 subtracted from three times a number","answer":"3n - 10"}]},"rounding-precision":{"name":"Rounding to the place the problem asks for","ask":"Which place does the problem ask you to round to? Look at the digit just to the right of that place.","items":[{"level":1,"text":"Round 4.267 to the nearest tenth.","answer":"4.3"},{"level":2,"text":"Simplify 7 ÷ 3. Round to the nearest hundredth.","answer":"2.33"},{"level":3,"text":"Solve 3x = 11. Round to the nearest tenth.","answer":"x ≈ 3.7"}]},"exact-needed":{"name":"Keeping the exact value","ask":"The problem didn’t ask you to round. Can you write the exact value, as a fraction or with a square root?","items":[{"level":1,"text":"Simplify 2 ÷ 3","answer":"2/3"},{"level":2,"text":"Solve 3x = 5","answer":"x = 5/3"},{"level":3,"text":"Solve 7x + 1 = 3","answer":"x = 2/7"}]},"vertex-sign":{"name":"The sign inside the parentheses","ask":"What value of x makes the parentheses equal zero?","items":[{"level":1,"text":"Find the vertex of y = (x − 2)² + 7","answer":"(2, 7)"},{"level":2,"text":"Find the vertex of y = (x + 5)² − 3","answer":"(-5, -3)"},{"level":3,"text":"Find the vertex of f(x) = 3(x − 4)² + 1","answer":"(4, 1)"}]},"complete-square-half":{"name":"Half of the number in front of x","ask":"To make x² + bx a perfect square, you add the square of half of b. What is half of the number in front of x?","items":[{"level":1,"text":"Write y = x² + 2x + 4 in vertex form","answer":"y = (x + 1)^2 + 3"},{"level":2,"text":"Write y = x² − 8x + 10 in vertex form","answer":"y = (x - 4)^2 - 6"},{"level":3,"text":"Write y = 2x² + 12x + 5 in vertex form","answer":"y = 2(x + 3)^2 - 13"}]},"complete-square-take-away":{"name":"The number you took away","ask":"You added a number inside the parentheses to make a perfect square. How much did that really add to the function?","items":[{"level":1,"text":"Write y = x² − 4x + 7 in vertex form","answer":"y = (x - 2)^2 + 3"},{"level":2,"text":"Write y = 2x² + 8x + 3 in vertex form","answer":"y = 2(x + 2)^2 - 5"},{"level":3,"text":"Write y = −x² + 6x − 2 in vertex form","answer":"y = -(x - 3)^2 + 7"}]},"shift-direction":{"name":"The direction of a shift inside f( )","ask":"For f(x + k), which x makes x + k equal 0? Is that x to the left or to the right of 0?","items":[{"level":1,"text":"f(x) = 3x + 2 and g(x) = f(x + 1). Write g(x).","answer":"g(x) = 3x + 5"},{"level":2,"text":"g(x) = f(x − 4). How does the graph of g compare to the graph of f?","answer":"right 4"},{"level":3,"text":"f(x) = 2x − 5 and g(x) = f(x − 3). Write g(x).","answer":"g(x) = 2x - 11"}]},"median-unsorted":{"name":"Putting the data in order","ask":"Is the list in order from least to greatest? The median is the middle of the ordered list.","items":[{"level":1,"text":"Find the median of 9, 2, 7, 4, 5.","answer":"median = 5"},{"level":2,"text":"Find the median of 12, 3, 8, 15, 6, 10.","answer":"median = 9"},{"level":3,"text":"Find the median of 21, 14, 30, 9, 17, 25, 12.","answer":"median = 17"}]},"mean-median-mixup":{"name":"The mean and the median","ask":"Which one does the problem ask for: the middle value, or the total shared out equally?","items":[{"level":1,"text":"Find the mean of 2, 3, 4, 11.","answer":"mean = 5"},{"level":2,"text":"Find the median of 1, 3, 5, 9, 17.","answer":"median = 5"},{"level":3,"text":"Find the mean and the median of 2, 4, 9, 13.","answer":"mean = 7, median = 6.5"}]},"quartile-include-median":{"name":"The halves for the quartiles","ask":"When the list has an odd number of values, is the middle value part of either half?","items":[{"level":1,"text":"Find the first quartile of 2, 5, 7, 9, 11.","answer":"Q1 = 3.5"},{"level":2,"text":"Find the third quartile of 3, 6, 8, 10, 13, 15, 20.","answer":"Q3 = 15"},{"level":3,"text":"Find the five-number summary of 4, 7, 9, 12, 15, 18, 21, 24, 30.","answer":"4, 8, 15, 22.5, 30"}]},"iqr-vs-range":{"name":"The IQR and the range","ask":"The IQR uses the quartiles, not the smallest and largest values. Which two numbers does it subtract?","items":[{"level":1,"text":"Find the interquartile range of 1, 3, 4, 6, 8, 10.","answer":"IQR = 5"},{"level":2,"text":"Find the IQR of 5, 8, 9, 12, 14, 17, 22.","answer":"IQR = 9"},{"level":3,"text":"Find the range and the interquartile range of 2, 6, 7, 11, 13, 16, 19, 24.","answer":"range = 22, IQR = 11"}]},"population-sd":{"name":"Which standard deviation to use","ask":"Does the problem ask for the sample or the population standard deviation? The sample one divides by one less than the count.","items":[{"level":1,"text":"Find the sample standard deviation of 2, 4, 6.","answer":"s = 2"},{"level":2,"text":"Find the population standard deviation of 1, 3, 5, 7. Round to the nearest hundredth.","answer":"σ ≈ 2.24"},{"level":3,"text":"Find the sample standard deviation of 3, 5, 6, 9, 12. Round to the nearest tenth.","answer":"s ≈ 3.5"}]},"association-sign":{"name":"The direction of the association","ask":"As x gets bigger, do the y values go up or down?","items":[{"level":1,"text":"Make a scatter plot of (1, 9), (2, 7), (3, 6), (4, 3). Is the association positive or negative?","answer":"negative"},{"level":2,"text":"Make a scatter plot of (2, 3), (4, 4), (5, 7), (7, 8), (9, 11). Describe the association.","answer":"positive association"},{"level":3,"text":"Make a scatter plot of (1, 20), (3, 16), (4, 15), (6, 9), (8, 5). Describe the direction and strength of the association.","answer":"strong negative association"}]},"r-sign-strength":{"name":"How strong a negative r is","ask":"Strength depends on how close r is to 1 or to −1. How close is this r to −1?","items":[{"level":1,"text":"Find the correlation coefficient r for (1, 10), (2, 8), (3, 7), (4, 4). Round to the nearest hundredth.","answer":"r ≈ -0.98"},{"level":2,"text":"Make a scatter plot of (1, 12), (2, 11), (3, 8), (5, 6), (6, 3). Describe the direction and strength of the association.","answer":"strong negative association"},{"level":3,"text":"Find the correlation coefficient r for (2, 15), (3, 12), (5, 11), (6, 7), (8, 4), (9, 2). Round to the nearest hundredth.","answer":"r ≈ -0.98"}]},"freq-vs-value":{"name":"A value and how often it appears","ask":"The mode is a data value, not a count. Which value shows up most often?","items":[{"level":1,"text":"Find the mode of 5, 7, 7, 8, 7, 9.","answer":"mode = 7"},{"level":2,"text":"Make a dot plot of 2, 4, 4, 6, 6, 6, 6, 8. Find the mode.","answer":"mode = 6"},{"level":3,"text":"Make a dot plot of 11, 12, 12, 14, 15, 15, 15, 17, 18. Find the mode.","answer":"mode = 15"}]},"histogram-bin-edge":{"name":"Values on the edge of an interval","ask":"Which values sit right on the edge of the interval? Which interval does each one belong to?","items":[{"level":1,"text":"Make a histogram of 4, 9, 10, 13, 18, 20, 25 with intervals 0–9, 10–19 and 20–29. How many values are in the interval 10–19?","answer":"3"},{"level":2,"text":"Make a histogram of 15, 20, 22, 25, 29, 30, 34, 41 with intervals 10–19, 20–29, 30–39 and 40–49. How many values are in the interval 20–29?","answer":"4"},{"level":3,"text":"Make a histogram of 50, 55, 60, 64, 69, 70, 75, 80 with intervals 50–59, 60–69, 70–79 and 80–89. How many values are in the interval 60–69?","answer":"3"}]},"sequence-n-off-by-one":{"name":"The n − 1 in the formula","ask":"Put n = 1 into your formula. Do you get the first term?","items":[{"level":1,"text":"Write an explicit formula for the geometric sequence 2, 4, 8, 16, …","answer":"a_n = 2(2)^(n − 1)"},{"level":2,"text":"Write an explicit formula for the geometric sequence 5, 15, 45, 135, …","answer":"a_n = 5(3)^(n − 1)"},{"level":3,"text":"Write an explicit formula for the geometric sequence 4, 20, 100, 500, …","answer":"a_n = 4(5)^(n − 1)"}]},"exp-division-reversed":{"name":"The number you multiply by each time","ask":"Divide one value by the value just before it. Is that the number you multiply by each time?","items":[{"level":1,"text":"Write an explicit formula for the geometric sequence 81, 27, 9, 3, …","answer":"a_n = 81(1/3)^(n − 1)"},{"level":2,"text":"Write an explicit formula for the geometric sequence 64, 32, 16, 8, …","answer":"a_n = 64(0.5)^(n − 1)"},{"level":3,"text":"Write an exponential function through (0, 200) and (1, 50)","answer":"y = 200(0.25)^x"}]},"exp-ratio-not-root":{"name":"The change for one step","ask":"How many steps of x are between the two points? What do you multiply by for each step?","items":[{"level":1,"text":"Write an exponential function through (0, 2) and (2, 18)","answer":"y = 2(3)^x"},{"level":2,"text":"Write an exponential function through (0, 5) and (2, 20)","answer":"y = 5(2)^x"},{"level":3,"text":"Write an exponential function through (0, 1) and (3, 64)","answer":"y = 4^x"}]},"exp-start-not-at-zero":{"name":"The starting value","ask":"What is y when x = 0? Is that the number in front in your formula?","items":[{"level":1,"text":"Write an exponential function through (1, 10) and (2, 20)","answer":"y = 5(2)^x"},{"level":2,"text":"Write an exponential function through (1, 12) and (2, 36)","answer":"y = 4(3)^x"},{"level":3,"text":"Write an exponential function through (2, 18) and (3, 54)","answer":"y = 2(3)^x"}]},"shift-axis-swap":{"name":"Which way the graph moves","ask":"Is the change inside f( ) with the x, or outside it?","items":[{"level":1,"text":"f(x) = x^2 and g(x) = f(x) + 3. How does the graph of g compare to the graph of f?","answer":"up 3"},{"level":2,"text":"f(x) = x^2 and g(x) = f(x − 5). How does the graph of g compare to the graph of f?","answer":"right 5"},{"level":3,"text":"f(x) = x^2 and g(x) = 2f(x). How does the graph of g compare to the graph of f?","answer":"stretched by 2"}]},"association-strength":{"name":"How strong the association is","ask":"How close do the points come to a straight line?","items":[{"level":1,"text":"Make a scatter plot of (1, 3), (2, 5), (3, 7), (4, 9), (5, 11). Describe the direction and strength of the association.","answer":"strong positive association"},{"level":2,"text":"Make a scatter plot of (1, 12), (2, 10), (3, 9), (4, 6), (5, 5). Describe the direction and strength of the association.","answer":"strong negative association"},{"level":3,"text":"Make a scatter plot of (1, 5), (2, 9), (3, 4), (4, 8), (5, 10), (6, 7). Describe the direction and strength of the association.","answer":"weak positive association"}]},"input-output-swap":{"name":"The input and the output","ask":"Which values go in, and which values come out?","items":[{"level":1,"text":"b(t) is the number of birds at a feeder t minutes after sunrise. What does b(10) = 4 mean?","prose":true,"choices":["(A) 10 minutes after sunrise, 4 birds are at the feeder","(B) 4 minutes after sunrise, 10 birds are at the feeder","(C) 4 birds come to the feeder every 10 minutes"],"answer":"(A) 10 minutes after sunrise, 4 birds are at the feeder","answerProse":true},{"level":1,"text":"The graph shows the points (1, 6), (2, 8) and (4, 9). State the domain.","answer":"{1, 2, 4}"},{"level":2,"text":"r(n) is the dollars a class raises from n raffle tickets. Which statement says that 40 tickets raise 120 dollars?","prose":true,"choices":["(A) r(120) = 40","(B) r(40) = 160","(C) r(40) = 120"],"answer":"(C) r(40) = 120","answerProse":true}]},"non-viable-answer":{"name":"Values that can happen in the story","ask":"Could that value really happen in the story?","items":[{"level":1,"text":"A bakery sells cupcakes for $3 each and bakes 48 a day. Let R(n) = 3n be the money from n cupcakes. What is a sensible domain?","prose":true,"choices":["(A) all the numbers from 0 to 48","(B) the whole numbers from 0 to 48","(C) the whole numbers from −48 to 48"],"answer":"(B) the whole numbers from 0 to 48","answerProse":true},{"level":2,"text":"A song lasts 4 minutes. Let p(t) be the part of the song played after t minutes. What is a sensible domain?","prose":true,"choices":["(A) all the numbers greater than 4","(B) all the numbers from −4 to 4","(C) all the numbers from 0 to 4","(D) only the whole numbers from 1 to 4"],"answer":"(C) all the numbers from 0 to 4","answerProse":true},{"level":3,"text":"A model for a diver's height has zeros t = −2 and t = 3, with t in seconds after the jump. When does the diver reach the water?","prose":true,"choices":["(A) at 3 seconds after the jump","(B) at −2 seconds after the jump","(C) at −2 and at 3 seconds","(D) at 1 second after the jump"],"answer":"(A) at 3 seconds after the jump","answerProse":true}]},"intercept-axis-swap":{"name":"The x-intercept and the y-intercept","ask":"At an x-intercept, what is the y-value? At the y-intercept, what is the x-value?","items":[{"level":1,"text":"A ball's height is h(t) = −16t² + 48t + 6 feet after t seconds. What does the y-intercept, 6, mean?","prose":true,"choices":["(A) the ball lands on the ground after 6 seconds","(B) the ball goes 6 feet high at the most","(C) the ball starts 6 feet above the ground"],"answer":"(C) the ball starts 6 feet above the ground","answerProse":true},{"level":1,"text":"The graph of f is the line y = 2x − 8. Find the x-intercept.","answer":"(4, 0)"},{"level":2,"text":"A frog jumps from the ground, and h(t) = −16t(t − 1) is its height in feet after t seconds. What does the zero t = 1 mean?","prose":true,"choices":["(A) the frog lands back on the ground after 1 second","(B) the frog starts 1 foot above the ground","(C) the frog is highest after 1 second","(D) the frog rises 1 foot each second"],"answer":"(A) the frog lands back on the ground after 1 second","answerProse":true}]},"mixed-measures":{"name":"Comparing the same kind of measure","ask":"Which numbers tell the middle of each group, and which tell the spread?","items":[{"level":1,"text":"Team Red: mean 14 points, IQR 3. Team Blue: mean 18 points, IQR 6. Which statement compares the centers rightly?","prose":true,"choices":["(A) Team Blue has the higher mean, 18 against 14","(B) Team Red's mean of 14 is more than Blue's IQR of 6","(C) Team Red has the higher mean, 14 against 6"],"answer":"(A) Team Blue has the higher mean, 18 against 14","answerProse":true},{"level":2,"text":"Shop 1: median wait 5 minutes, range 4. Shop 2: median wait 7 minutes, range 12. Which statement compares the spreads rightly?","prose":true,"choices":["(A) Shop 1 varies more, since its median is more than its range","(B) Shop 2 varies more, since its range is 12 and not 4","(C) Shop 1 varies more, since 5 minutes is more than 4"],"answer":"(B) Shop 2 varies more, since its range is 12 and not 4","answerProse":true},{"level":3,"text":"Class 1: 60, 70, 80, 90, 100. Class 2: 75, 78, 80, 82, 85. Which statement compares the two classes rightly?","prose":true,"choices":["(A) Class 2's median is more than Class 1's range, so it did better","(B) the medians are the same, and Class 1 is more spread out","(C) the medians are the same, and Class 2 is more spread out"],"answer":"(B) the medians are the same, and Class 1 is more spread out","answerProse":true}]},"center-only":{"name":"Looking at the spread, not only the center","ask":"What does the question ask you to compare besides the middle?","items":[{"level":1,"text":"Bus 1: mean ride 20 minutes, IQR 2. Bus 2: mean ride 24 minutes, IQR 9. Which statement compares both the centers and the spreads?","prose":true,"choices":["(A) Bus 1 is faster on average, so it is better in every way","(B) Bus 1 is faster on average, and its times vary less","(C) Bus 2 is faster on average, and its times vary less"],"answer":"(B) Bus 1 is faster on average, and its times vary less","answerProse":true},{"level":2,"text":"Two gyms counted visitors for 9 days. Both had a median of 50 a day. The IQR was 5 at Gym 1 and 20 at Gym 2. Which statement compares both the centers and the spreads?","prose":true,"choices":["(A) the centers match, so the two gyms are alike in every way","(B) the centers match, but Gym 1 varies more from day to day","(C) the centers match, but Gym 2 varies more from day to day"],"answer":"(C) the centers match, but Gym 2 varies more from day to day","answerProse":true},{"level":3,"text":"Field 1: median 30 bushels per acre, range 6. Field 2: median 34 bushels per acre, range 18. Which statement compares both the centers and the spreads?","prose":true,"choices":["(A) Field 2 has the higher median, and it varies more","(B) Field 2 has the higher median, so it is better in every way","(C) Field 1 has the higher median, and it varies more","(D) Field 2 has the higher median, and it varies less"],"answer":"(A) Field 2 has the higher median, and it varies more","answerProse":true}]},"correlation-as-cause":{"name":"A link that is not a cause","ask":"Could something else make both of these go up together?","items":[{"level":1,"text":"A study finds a positive link between coats sold and colds caught. Which statement is best?","prose":true,"choices":["(A) the two are linked, but that does not show a cause","(B) buying more coats causes more colds","(C) catching more colds causes more coats to sell"],"answer":"(A) the two are linked, but that does not show a cause","answerProse":true},{"level":2,"text":"In many cities, the number of libraries and the number of crimes have r = 0.88. Does this show that one causes the other?","prose":true,"choices":["(A) Yes, r is close to 1, so one causes the other","(B) No, r must be exactly 1 to show it","(C) No, a strong link alone can’t show a cause"],"answer":"(C) No, a strong link alone can’t show a cause","answerProse":true},{"level":3,"text":"A coach wants to know if a new stretch routine cuts down on injuries. Which plan could show a cause?","prose":true,"choices":["(A) a survey that finds a link between stretching and injuries","(B) an experiment with two teams chosen at random","(C) asking the players if they feel better"],"answer":"(B) an experiment with two teams chosen at random","answerProse":true}]},"early-values-only":{"name":"The later values, not just the first few","ask":"What happens to each one if you keep going past the first few values?","items":[{"level":1,"text":"Jar 1 starts with 100 beads and gains 10 each day. Jar 2 starts with 1 bead and doubles each day. Which jar has more beads on day 10?","prose":true,"choices":["(A) Jar 1, because it has more beads at first","(B) Jar 2, because doubling soon passes adding","(C) Neither, because the two jars stay equal"],"answer":"(B) Jar 2, because doubling soon passes adding","answerProse":true},{"level":2,"text":"For x = 0, 1, 2, 3, f(x) is 20, 40, 60, 80 and g(x) is 3, 6, 12, 24. The patterns go on. Which is greater at x = 8?","prose":true,"choices":["(A) f(x), since it is greater for the first values","(B) f(x), since it goes up by 20 each time","(C) g(x), since it is multiplied by 2 each time"],"answer":"(C) g(x), since it is multiplied by 2 each time","answerProse":true},{"level":3,"text":"Compare f(x) = 100x and g(x) = 2^x for x ≥ 1. Which statement is true?","prose":true,"choices":["(A) g(x) is less at first, but later it is greater","(B) f(x) is greater at first, so it stays greater","(C) f(x) and g(x) are equal for every x"],"answer":"(A) g(x) is less at first, but later it is greater","answerProse":true}]},"coordinates-swapped":{"name":"The order of x and y in a point","ask":"In a point (x, y), which number tells how far to go left or right, and which tells how far up or down?","items":[{"level":1,"text":"Plot the point that is 4 units to the left of the origin and 1 unit up.","answer":"(−4, 1)"},{"level":2,"text":"Plot the points in the table x: 2, 5; y: 7, 3.","answer":"(2, 7), (5, 3)"},{"level":3,"text":"Graph y = 3x − 2.","answer":"through (0, −2) and (1, 1)"}]},"boundary-dashed-solid":{"name":"A dashed or a solid boundary line","ask":"Are the points on the boundary line solutions? Which sign tells you that?","items":[{"level":1,"text":"Graph y > x + 2.","answer":"dashed line y = x + 2, shaded above"},{"level":2,"text":"Graph y ≤ 3x − 1.","answer":"solid line y = 3x − 1, shaded below"},{"level":3,"text":"Graph 2x + y ≥ 6.","answer":"solid line y = −2x + 6, shaded above"}]},"shaded-wrong-side":{"name":"Which side to shade","ask":"Pick a test point, like (0, 0). Does it make the inequality true?","items":[{"level":1,"text":"Graph y < x − 3.","answer":"dashed line y = x − 3, shaded below"},{"level":2,"text":"Graph x ≥ 2.","answer":"solid line x = 2, shaded right"},{"level":3,"text":"Graph −2y > 4x − 6.","answer":"dashed line y = −2x + 3, shaded below"}]},"interval-uses-y":{"name":"X-values in an interval","ask":"Where a graph goes up or down is a set of x-values. Which x-value is at the turn?","items":[{"level":1,"text":"The graph of f is the parabola y = (x − 2)² + 1. Where is f increasing?","answer":"x > 2"},{"level":2,"text":"The graph of f is y = |x + 3| − 4. Where is f decreasing?","answer":"x < −3"},{"level":3,"text":"The graph of f is the parabola y = −(x − 4)² + 7. Where is f increasing, and what is its maximum?","answer":"increasing: x < 4; maximum: 7"}]},"compare-wrong-feature":{"name":"The feature the question asks about","ask":"Which feature does the question ask you to compare?","items":[{"level":1,"text":"f(x) = 2x + 7, and the table shows g: x: 0, 1, 2; g(x): 3, 6, 9. Which function has the greater y-intercept?","answer":"f"},{"level":2,"text":"f(x) = 4x + 1, and the graph of g is the line through (0, 5) and (1, 7). Which function has the greater rate of change?","answer":"f"},{"level":3,"text":"f(x) = −x² + 6, and the graph of g is the parabola with vertex (2, 9) through (0, 5). Which function has the greater maximum?","answer":"g"}]}}; }(typeof self !== 'undefined' ? self : this));
+</script>
+<!-- "Read a card code" (ideas step 6): the save code's module (its skill list), the card code's (its decoder and the
+     closed card's renderer, the student page's own) and every skill's English name -->
+<script>
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.StepCheckSaveCode = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  var EPOCH = Date.UTC(2026, 0, 1);
+  var V1 = [
+    'found-integer-add-sub', 'found-integer-mult-div', 'found-plot-points', 'found-inequality-graph', 'found-gcf',
+    'found-fraction-add-sub', 'found-fraction-mult-div', 'found-powers', 'found-perfect-square-roots',
+    'found-classify-rational', 'found-order-of-operations', 'found-evaluate-expression', 'found-write-expression',
+    'found-term-meaning', 'found-combine-like-terms', 'found-distribute', 'found-distribute-negative',
+    'found-one-step-equation', 'found-unit-rate', 'found-percent-of', 'found-percent-change', 'num-unit-conversion',
+    'num-accuracy', 'num-simplify-sqrt', 'num-add-sub-radicals', 'num-mult-div-radicals', 'num-rationalize',
+    'num-classify-sum-product', 'expr-poly-standard-form', 'expr-interpret-context', 'expr-add-sub-poly',
+    'expr-mult-monomials', 'expr-power-monomial', 'expr-divide-monomials', 'expr-mono-times-poly',
+    'expr-binomial-product', 'expr-square-binomial', 'expr-poly-product', 'expr-factor-gcf', 'expr-factor-trinomial',
+    'expr-factor-dos', 'expr-factor-completely', 'expr-factor-structure', 'expr-exp-rewrite', 'lin-two-step',
+    'lin-combine-first', 'lin-distribute', 'lin-vars-both-sides', 'lin-fractions-decimals', 'lin-special-cases',
+    'lin-justify-steps', 'lin-create-equation', 'lin-ineq-two-step', 'lin-ineq-flip', 'lin-ineq-create',
+    'lin-interpret-solution', 'lin-formula-rearrange', 'lin-literal-coef', 'lin-ineq-compound', 'sys-graph-solve',
+    'sys-substitution', 'sys-elimination', 'sys-number-of-solutions', 'sys-create', 'sys-create-ineq',
+    'sys-ineq-graph', 'sys-ineq-system-graph', 'sys-intersect-solve', 'sys-linquad-solve', 'func-is-function',
+    'func-evaluate', 'func-interpret-notation', 'func-domain-range', 'func-domain-context', 'func-intercepts-sign',
+    'func-increase-decrease', 'func-graph-story', 'func-avg-rate', 'func-compare', 'func-graph-abs-sqrt',
+    'func-piecewise', 'func-piecewise-graph', 'func-transform-vertical', 'func-transform-horizontal',
+    'func-transform-stretch', 'linf-slope-graph', 'linf-slope-points', 'linf-graph-slope-intercept',
+    'linf-horizontal-vertical', 'linf-point-on-line', 'linf-graph-intercepts', 'linf-write-equation',
+    'linf-interpret', 'linf-model', 'exp-linear-or-exp-table', 'exp-linear-or-exp-context', 'exp-interpret-params',
+    'exp-evaluate', 'exp-write-context', 'exp-graph', 'exp-write-points', 'exp-solve-table-graph',
+    'exp-compare-growth', 'seq-identify-type', 'seq-arith-term', 'seq-arith-write', 'seq-arith-find-n',
+    'seq-geom-term', 'seq-geom-write', 'quad-zero-product', 'quad-factor-solve', 'quad-factor-rearrange',
+    'quad-factor-gcf', 'quad-factor-a-not-1', 'quad-zeros-factors', 'quad-sqrt-solve', 'quad-sqrt-binomial',
+    'quad-complete-square', 'quad-formula-rational', 'quad-formula-irrational', 'quad-discriminant',
+    'quad-axis-vertex', 'quad-vertex-form-read', 'quad-vertex-form-convert', 'quad-graph-features',
+    'quad-interpret-context', 'quad-create-equation', 'stat-dot-plot-histogram', 'stat-mean-median',
+    'stat-five-number-iqr', 'stat-box-plot', 'stat-std-dev', 'stat-shape-center', 'stat-compare-distributions',
+    'stat-two-way-table', 'stat-conditional-association', 'stat-scatter-association', 'stat-regression-line',
+    'stat-interpret-slope-intercept', 'stat-correlation-r', 'stat-correlation-causation'
+  ];
+  var LISTS = { 1: V1 };
+  var ABILITIES = ['zero-pairs', 'check-number', 'flip-group', 'balance', 'factor-finder', 'graph-glasses', 'pattern-spotter', 'formula-key',
+    'launch-expressions', 'launch-linear-equations', 'launch-systems', 'launch-exponential', 'launch-quadratics', 'launch-foundations'];
+  var VERSION = 1;
+
+  function dayNum(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    return m ? Math.round((Date.UTC(+m[1], m[2] - 1, +m[3]) - EPOCH) / 86400000) : 0;
+  }
+  function dayStr(n) {
+    var d = new Date(EPOCH + n * 86400000);
+    return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+  }
+  function clamp(n, max) { n = Math.floor(+n || 0); return n < 0 ? 0 : n > max ? max : n; }
+
+  function Writer() { this.bits = []; }
+  Writer.prototype.put = function (value, n) { for (var i = n - 1; i >= 0; i--) this.bits.push((value >> i) & 1); };
+  Writer.prototype.gamma = function (v) {
+    var n = 0, x = v;
+    while (x > 1) { x >>= 1; n++; }
+    this.put(0, n); this.put(v, n + 1);
+  };
+  function Reader(bits) { this.bits = bits; this.i = 0; }
+  Reader.prototype.get = function (n) {
+    var v = 0;
+    for (var k = 0; k < n; k++) { if (this.i >= this.bits.length) throw new Error('short'); v = v * 2 + this.bits[this.i++]; }
+    return v;
+  };
+  Reader.prototype.gamma = function () {
+    var n = 0;
+    while (this.get(1) === 0) { n++; if (n > 30) throw new Error('bad'); }
+    return n ? (1 << n) + this.get(n) : 1;
+  };
+  function runs(values) {
+    var out = [], i = 0;
+    while (i < values.length) { var j = i; while (j < values.length && values[j] === values[i]) j++; out.push({ v: values[i], n: j - i }); i = j; }
+    return out;
+  }
+
+  function check(vals) {
+    var sum = 0;
+    for (var i = 0; i < vals.length; i++) sum = (sum + (i + 1) * (vals[i] + 1)) % 1021;
+    return [Math.floor(sum / 32), sum % 32];
+  }
+
+  function encode(snap) {
+    var list = LISTS[VERSION], w = new Writer(), today = dayNum(snap.day), i;
+    var done = {}, k;
+    (snap.done || []).forEach(function (id) { done[id] = true; });
+    w.put(VERSION, 6);
+    w.put(clamp(today, 4095), 12);
+    w.put(clamp(snap.xp, 1048575), 20);
+    w.put(clamp(snap.streak, 1023), 10);
+    w.put(clamp(snap.freezes, 7), 3);
+    var mask = 0;
+    (snap.abilities || []).forEach(function (a) { var b = ABILITIES.indexOf(a); if (b >= 0) mask |= 1 << b; });
+    w.put(mask, 16);
+    var bits = list.map(function (id) { return done[id] ? 1 : 0; }), rs = runs(bits), rw = new Writer();
+    rw.put(bits[0], 1);
+    for (k = 0; k < rs.length; k++) rw.gamma(rs[k].n);
+    if (rw.bits.length < list.length) { w.put(1, 1); w.bits = w.bits.concat(rw.bits); }
+    else { w.put(0, 1); w.bits = w.bits.concat(bits); }
+    var fresh = [];
+    for (i = 0; i < list.length; i++) {
+      if (!done[list[i]]) continue;
+      var f = snap.fresh && snap.fresh[list[i]] ? today - dayNum(snap.fresh[list[i]]) : 0;
+      fresh.push(f >= 14 ? 2 : f >= 7 ? 1 : 0);
+    }
+    var fr = runs(fresh), fw = new Writer();
+    for (k = 0; k < fr.length; k++) { fw.put(fr[k].v, 2); fw.gamma(fr[k].n); }
+    if (fw.bits.length < fresh.length * 2) { w.put(1, 1); w.bits = w.bits.concat(fw.bits); }
+    else { w.put(0, 1); for (k = 0; k < fresh.length; k++) w.put(fresh[k], 2); }
+    w.put(1, 1);
+    w.gamma(clamp(snap.solved, 4095) + 1);
+    w.gamma(clamp(snap.quests, 1023) + 1);
+    while (w.bits.length % 5) w.bits.push(0);
+    var vals = [];
+    for (i = 0; i < w.bits.length; i += 5) vals.push(w.bits[i] * 16 + w.bits[i + 1] * 8 + w.bits[i + 2] * 4 + w.bits[i + 3] * 2 + w.bits[i + 4]);
+    vals = vals.concat(check(vals));
+    var s = vals.map(function (v) { return ALPHABET.charAt(v); }).join('');
+    return s.replace(/(.{4})(?=.)/g, '$1-');
+  }
+
+  function clean(code) {
+    return String(code || '').toUpperCase().replace(/[\s\-–—_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  }
+  function decode(code) {
+    var s = clean(code), vals = [], i;
+    if (s.length < 10) return { ok: false, reason: s.length ? 'short' : 'empty' };
+    for (i = 0; i < s.length; i++) {
+      var v = ALPHABET.indexOf(s.charAt(i));
+      if (v < 0) return { ok: false, reason: 'letters' };
+      vals.push(v);
+    }
+    var body = vals.slice(0, -2), want = check(body);
+    if (want[0] !== vals[vals.length - 2] || want[1] !== vals[vals.length - 1]) return { ok: false, reason: 'typo' };
+    var bits = [];
+    body.forEach(function (v) { for (var k = 4; k >= 0; k--) bits.push((v >> k) & 1); });
+    try {
+      var r = new Reader(bits), version = r.get(6), list = LISTS[version];
+      if (!list) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
+      var today = r.get(12), snap = { day: dayStr(today), xp: r.get(20), streak: r.get(10), freezes: r.get(3), abilities: [], done: [], fresh: {}, version: version };
+      var mask = r.get(16);
+      for (i = 0; i < ABILITIES.length; i++) if (mask & (1 << i)) snap.abilities.push(ABILITIES[i]);
+      var asRuns = r.get(1), bit = asRuns ? r.get(1) : 0, got = 0, doneList = [];
+      if (!asRuns) { for (i = 0; i < list.length; i++) if (r.get(1)) doneList.push(list[i]); got = list.length; }
+      while (got < list.length) {
+        var n = r.gamma();
+        if (got + n > list.length) return { ok: false, reason: 'typo' };
+        for (i = 0; i < n; i++) if (bit) doneList.push(list[got + i]);
+        got += n; bit = 1 - bit;
+      }
+      var f = 0, freshRuns = r.get(1);
+      if (!freshRuns) {
+        for (i = 0; i < doneList.length; i++) {
+          var v1 = r.get(2);
+          if (v1 > 2) return { ok: false, reason: 'typo' };
+          snap.fresh[doneList[i]] = dayStr(today - (v1 === 2 ? 14 : v1 === 1 ? 7 : 0));
+        }
+        f = doneList.length;
+      }
+      while (f < doneList.length) {
+        var v2 = r.get(2), m = r.gamma();
+        if (v2 > 2 || f + m > doneList.length) return { ok: false, reason: 'typo' };
+        for (i = 0; i < m; i++) snap.fresh[doneList[f + i]] = dayStr(today - (v2 === 2 ? 14 : v2 === 1 ? 7 : 0));
+        f += m;
+      }
+      snap.done = doneList;
+      snap.solved = 0; snap.quests = 0;
+      var tail = 0;
+      try { tail = r.get(1); } catch (e0) { tail = 0; }
+      if (tail) { snap.solved = r.gamma() - 1; snap.quests = r.gamma() - 1; }
+      return { ok: true, snapshot: snap };
+    } catch (e) {
+      return { ok: false, reason: 'typo' };
+    }
+  }
+
+  return { encode: encode, decode: decode, clean: clean, abilities: ABILITIES.slice(), lists: LISTS, version: VERSION, dayNum: dayNum, dayStr: dayStr };
+}));
+
+</script>
+<script>
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./savecode.js'));
+  else root.StepCheckCardCode = factory(root.StepCheckSaveCode);
+}(typeof self !== 'undefined' ? self : this, function (SC) {
+  'use strict';
+
+  var ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  var VERSION = 1;
+  var SALT = 509;
+  var MAX = 9999;
+  var TIMES = 2;
+  var SKILLS = SC.lists[1];
+  var MISTAKES = ['distribute-partial', 'distribute-negative', 'move-term-sign', 'divide-one-term', 'inverse-operation', 'sign-slip',
+    'arithmetic', 'combine-unlike', 'inequality-flip', 'inequality-endpoint', 'square-binomial', 'factoring', 'called-prime', 'zero-product',
+    'lost-solution', 'extra-solution', 'exponent-rules', 'like-terms-exponent', 'setup-reversed-order', 'fraction-clearing', 'changed-symbol',
+    'changed-type', 'substituted-same-equation', 'elimination-alignment', 'special-case-mixup', 'forgot-plus-minus', 'negative-square',
+    'discriminant-sign', 'neg-b-dropped', 'formula-denominator', 'complete-square-unbalanced', 'word-setup', 'rate-start-swap', 'add-vs-multiply',
+    'setup-wrong-operation', 'growth-factor-rate', 'inequality-words', 'one-side-only', 'order-of-operations', 'dropped-variable',
+    'add-across-fractions', 'fraction-divide-flip', 'inverse-inside-side', 'slope-flipped', 'rate-ignores-x-step', 'variable-canceled-to-zero',
+    'less-than-order', 'rounding-precision', 'exact-needed', 'vertex-sign', 'complete-square-half', 'complete-square-take-away', 'shift-direction',
+    'median-unsorted', 'mean-median-mixup', 'quartile-include-median', 'iqr-vs-range', 'population-sd', 'association-sign', 'r-sign-strength',
+    'freq-vs-value', 'histogram-bin-edge', 'sequence-n-off-by-one', 'exp-division-reversed', 'exp-ratio-not-root', 'exp-start-not-at-zero',
+    'shift-axis-swap', 'association-strength', 'input-output-swap', 'non-viable-answer', 'intercept-axis-swap', 'mixed-measures', 'center-only',
+    'correlation-as-cause', 'early-values-only', 'coordinates-swapped', 'boundary-dashed-solid', 'shaded-wrong-side', 'interval-uses-y',
+    'compare-wrong-feature', 'other'];
+  var FLAGS = ['stuck', 'same-mistake', 'warm-up-not-cleared', 'rapid-hints', 'answer-guessing', 'prerequisite-gap'];
+  var MOVES = ['prerequisite-first', 'balance-objects', 'number-line', 'area-model', 'redo-aloud', 'sit-one-line', 'show-one-step',
+    'warm-up-prereq', 'retry-warm-up', 'watch-one-problem', 'first-teach', 'ask-on-paper'];
+  var REASONS = ['missed', 'not-sure', 'new'];
+
+  var WORDS = {
+    moves: { 'balance-objects': 'a 3-minute balance re-teach with real objects', 'number-line': 'a number-line repair with the same numbers',
+      'sit-one-line': 'sit with the student for one line', 'prerequisite-first': 'go one skill down the tree: practice the prerequisite first',
+      'warm-up-prereq': 'a 2-minute warm-up on the foundation skill, then back to this one', 'area-model': 'draw the area model together, then watch one problem',
+      'redo-aloud': 'have the student redo one line aloud while you watch', 'retry-warm-up': 'retry the warm-up questions together on paper',
+      'watch-one-problem': 'watch one problem start to finish', 'first-teach': 'teach this move from the start, then watch one problem',
+      'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks', 'show-one-step': 'ask for one written step before the answer, then watch one problem' },
+    reasons: { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' },
+    flags: { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
+      'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)', 'answer-guessing': 'answers tried with no work shown' }
+  };
+
+  function has(list, x) { return list.indexOf(x) >= 0; }
+  function count(n) { n = Math.floor(+n || 0); return n < 0 ? 0 : n > MAX ? MAX : n; }
+  function idOf(list, x) { return typeof x === 'string' && has(list, x) ? x : null; }
+
+  function normalize(c) {
+    c = c || {};
+    var T = c.totals || {}, i;
+    var out = { totals: { alone: count(T.alone), helped: count(T.helped), answerOnly: count(T.answerOnly) }, exit: null, focus: null,
+      repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0 };
+    if (c.exit && idOf(SKILLS, c.exit.id)) out.exit = { id: c.exit.id, ok: c.exit.ok === true };
+    var F = c.focus;
+    if (F && idOf(SKILLS, F.id)) {
+      var move = idOf(MOVES, F.move);
+      if (F.source === 'checkup') {
+        out.focus = { id: F.id, source: 'checkup', reason: idOf(REASONS, F.reason) || 'missed', from: idOf(SKILLS, F.from), move: move };
+      } else {
+        var flags = FLAGS.filter(function (f) { return F.flags instanceof Array && has(F.flags, f); });
+        var gaps = [];
+        if (has(flags, 'prerequisite-gap') && F.gaps instanceof Array) for (i = 0; i < F.gaps.length; i++) if (idOf(SKILLS, F.gaps[i]) && !has(gaps, F.gaps[i])) gaps.push(F.gaps[i]);
+        out.focus = { id: F.id, source: 'flagged', flags: flags, move: move, n: has(flags, 'same-mistake') ? Math.max(1, count(F.n)) : null, gaps: gaps };
+      }
+    }
+    var times = Math.max(1, count(c.times == null ? TIMES : c.times));
+    (c.repeats instanceof Array ? c.repeats : []).forEach(function (m) {
+      if (!m || !idOf(MISTAKES, m.id)) return;
+      var n = Math.max(times, count(m.n));
+      out.repeats.push({ id: m.id, n: n, alone: Math.min(n, count(m.alone)) });
+    });
+    if (out.repeats.length) { out.times = times; out.repeatsMore = count(c.repeatsMore); }
+    var cr = c.credited instanceof Array ? c.credited : [];
+    (c.recheck instanceof Array ? c.recheck : []).forEach(function (id) {
+      if (!idOf(SKILLS, id) || has(out.recheck, id)) return;
+      out.recheck.push(id);
+      if (has(cr, id)) out.credited.push(id);
+    });
+    if (out.recheck.length) out.recheckMore = count(c.recheckMore);
+    return out;
+  }
+  function card(d, opts) {
+    var S = (d && d.short) || {}, o = opts || {}, F = S.focus, f = null, i;
+    if (F && F.source === 'checkup') f = { id: F.id, source: 'checkup', reason: F.reason, from: F.from, move: F.move };
+    else if (F) {
+      var most = 0, rows = (d && d.rows) || [];
+      for (i = 0; i < rows.length; i++) if (rows[i].id === F.id) (rows[i].mistakes || []).forEach(function (m) { if (m.n > most) most = m.n; });
+      f = { id: F.id, source: 'flagged', flags: F.flags || [], move: F.move, n: most,
+        gaps: F.flags && has(F.flags, 'prerequisite-gap') && typeof o.gaps === 'function' ? o.gaps(F.id) || [] : [] };
+    }
+    var cr = (d && d.checkup && d.checkup.credited) || [];
+    return normalize({ totals: S.totals, exit: S.exit, focus: f, repeats: S.repeats, times: o.times, repeatsMore: S.repeatsMore,
+      recheck: S.recheck, credited: (S.recheck || []).filter(function (id) { return has(cr, id); }), recheckMore: S.recheckMore });
+  }
+
+  function Writer() { this.bits = []; }
+  Writer.prototype.put = function (value, n) { for (var i = n - 1; i >= 0; i--) this.bits.push(Math.floor(value / Math.pow(2, i)) % 2); };
+  Writer.prototype.gamma = function (v) {
+    var n = 0, x = v;
+    while (x > 1) { x = Math.floor(x / 2); n++; }
+    this.put(0, n); this.put(v, n + 1);
+  };
+  function Reader(bits) { this.bits = bits; this.i = 0; }
+  Reader.prototype.get = function (n) {
+    var v = 0;
+    for (var k = 0; k < n; k++) { if (this.i >= this.bits.length) throw new Error('short'); v = v * 2 + this.bits[this.i++]; }
+    return v;
+  };
+  Reader.prototype.gamma = function () {
+    var n = 0;
+    while (this.get(1) === 0) { n++; if (n > 20) throw new Error('bad'); }
+    return n ? Math.pow(2, n) + this.get(n) : 1;
+  };
+  function check(vals) {
+    var sum = SALT;
+    for (var i = 0; i < vals.length; i++) sum = (sum + (i + 1) * (vals[i] + 1)) % 1021;
+    return [Math.floor(sum / 32), sum % 32];
+  }
+
+  function encode(c) {
+    var C = normalize(c), w = new Writer(), i;
+    var skill = function (id) { w.put(SKILLS.indexOf(id), 8); };
+    w.put(VERSION, 3);
+    w.gamma(C.totals.alone + 1); w.gamma(C.totals.helped + 1); w.gamma(C.totals.answerOnly + 1);
+    w.put(C.exit ? 1 : 0, 1);
+    if (C.exit) { skill(C.exit.id); w.put(C.exit.ok ? 1 : 0, 1); }
+    var F = C.focus;
+    w.put(F ? 1 : 0, 1);
+    if (F) {
+      skill(F.id);
+      w.put(F.source === 'checkup' ? 1 : 0, 1);
+      w.put(F.move ? MOVES.indexOf(F.move) + 1 : 0, 4);
+      if (F.source === 'checkup') {
+        w.put(REASONS.indexOf(F.reason), 2);
+        w.put(F.from ? 1 : 0, 1);
+        if (F.from) skill(F.from);
+      } else {
+        for (i = 0; i < FLAGS.length; i++) w.put(has(F.flags, FLAGS[i]) ? 1 : 0, 1);
+        if (F.n != null) w.gamma(F.n);
+        if (has(F.flags, 'prerequisite-gap')) { w.gamma(F.gaps.length + 1); F.gaps.forEach(skill); }
+      }
+    }
+    w.gamma(C.repeats.length + 1);
+    if (C.repeats.length) {
+      if (C.times === TIMES) w.put(0, 1);
+      else { w.put(1, 1); w.gamma(C.times); }
+      C.repeats.forEach(function (m) { w.put(MISTAKES.indexOf(m.id), 7); w.gamma(m.n - C.times + 1); w.gamma(m.alone + 1); });
+      w.gamma(C.repeatsMore + 1);
+    }
+    w.gamma(C.recheck.length + 1);
+    C.recheck.forEach(function (id) { skill(id); w.put(has(C.credited, id) ? 1 : 0, 1); });
+    if (C.recheck.length) w.gamma(C.recheckMore + 1);
+    while (w.bits.length % 5) w.bits.push(0);
+    var vals = [];
+    for (i = 0; i < w.bits.length; i += 5) vals.push(w.bits[i] * 16 + w.bits[i + 1] * 8 + w.bits[i + 2] * 4 + w.bits[i + 3] * 2 + w.bits[i + 4]);
+    vals = vals.concat(check(vals));
+    return vals.map(function (v) { return ALPHABET.charAt(v); }).join('').replace(/(.{4})(?=.)/g, '$1-');
+  }
+
+  function clean(code) {
+    return String(code || '').replace(/^\s*card\s*code\s*:?/i, '').toUpperCase().replace(/[\s\-–—_.]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  }
+  function decode(code) {
+    var s = clean(code), vals = [], i;
+    if (!s.length) return { ok: false, reason: 'empty' };
+    for (i = 0; i < s.length; i++) {
+      var v = ALPHABET.indexOf(s.charAt(i));
+      if (v < 0) return { ok: false, reason: 'letters' };
+      vals.push(v);
+    }
+    if (s.length < 4) return { ok: false, reason: 'short' };
+    var body = vals.slice(0, -2), want = check(body);
+    if (want[0] !== vals[vals.length - 2] || want[1] !== vals[vals.length - 1]) {
+      var sv = SC.decode(code);
+      return { ok: false, reason: sv && sv.ok ? 'savecode' : 'typo' };
+    }
+    var bits = [];
+    body.forEach(function (x) { for (var k = 4; k >= 0; k--) bits.push((x >> k) & 1); });
+    try {
+      var r = new Reader(bits), version = r.get(3);
+      if (version !== VERSION) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
+      var skill = function () { var x = r.get(8); if (x >= SKILLS.length) throw new Error('skill'); return SKILLS[x]; };
+      var C = { totals: { alone: r.gamma() - 1, helped: r.gamma() - 1, answerOnly: r.gamma() - 1 }, exit: null, focus: null,
+        repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0 };
+      if (r.get(1)) C.exit = { id: skill(), ok: r.get(1) === 1 };
+      if (r.get(1)) {
+        var id = skill(), source = r.get(1), mv = r.get(4);
+        if (mv > MOVES.length) throw new Error('move');
+        var move = mv ? MOVES[mv - 1] : null;
+        if (source) {
+          var why = r.get(2);
+          if (why >= REASONS.length) throw new Error('reason');
+          C.focus = { id: id, source: 'checkup', reason: REASONS[why], from: r.get(1) ? skill() : null, move: move };
+        } else {
+          var flags = [];
+          for (i = 0; i < FLAGS.length; i++) if (r.get(1)) flags.push(FLAGS[i]);
+          var n = has(flags, 'same-mistake') ? r.gamma() : null, gaps = [];
+          if (has(flags, 'prerequisite-gap')) { var g = r.gamma() - 1; for (i = 0; i < g; i++) gaps.push(skill()); }
+          C.focus = { id: id, source: 'flagged', flags: flags, move: move, n: n, gaps: gaps };
+        }
+      }
+      var nr = r.gamma() - 1;
+      if (nr) {
+        C.times = r.get(1) ? r.gamma() : TIMES;
+        for (i = 0; i < nr; i++) {
+          var mi = r.get(7);
+          if (mi >= MISTAKES.length) throw new Error('mistake');
+          var mn = r.gamma() - 1 + C.times;
+          C.repeats.push({ id: MISTAKES[mi], n: mn, alone: r.gamma() - 1 });
+        }
+        C.repeatsMore = r.gamma() - 1;
+      }
+      var nc = r.gamma() - 1;
+      for (i = 0; i < nc; i++) { var rid = skill(); C.recheck.push(rid); if (r.get(1)) C.credited.push(rid); }
+      if (nc) C.recheckMore = r.gamma() - 1;
+      if (bits.length - r.i >= 5) return { ok: false, reason: 'typo' };
+      while (r.i < bits.length) if (r.get(1)) return { ok: false, reason: 'typo' };
+      var again = normalize(C);
+      if (JSON.stringify(again) !== JSON.stringify(C)) return { ok: false, reason: 'typo' };
+      return { ok: true, card: C };
+    } catch (e) {
+      return { ok: false, reason: 'typo' };
+    }
+  }
+
+  function moveWords(code) { return WORDS.moves[code] || code || WORDS.moves['watch-one-problem']; }
+  function why(x, name) {
+    if (x.reason === 'missed') return x.from && x.from !== x.id ? '(the check-up stepped down here after a miss on ' + name(x.from) + ')' : '(missed on the check-up)';
+    return '(' + (WORDS.reasons[x.reason] || x.reason) + (x.from ? ' on ' + name(x.from) : '') + ')';
+  }
+  function flagWords(flags, n, gaps, name) {
+    return flags.map(function (f) {
+      var w = (WORDS.flags[f] || f).replace('{n}', String(n));
+      return f === 'prerequisite-gap' && gaps && gaps.length ? w + ': ' + gaps.map(name).join(' and ') : w;
+    });
+  }
+  function totalsWords(T) {
+    return 'Finished alone: ' + T.alone + (T.answerOnly ? ' (' + T.answerOnly + ' with the answer only)' : '') + '. With help: ' + T.helped + '.';
+  }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function items(c, ctx) {
+    var name = ctx.name, label = ctx.label, under = ctx.details === false ? ' more under Details on the student’s card' : ' more under Details', out = [];
+    out.push({ kind: 'finished', cls: 'ho-totals', text: totalsWords(c.totals) });
+    if (c.exit) out.push({ kind: 'exit', text: 'Exit question on ' + name(c.exit.id) + ': ' + (c.exit.ok ? 'solved on the first check.' : 'not yet on the first check.') });
+    if (c.focus) {
+      var F = c.focus;
+      var whyWords = F.source === 'flagged' ? flagWords(F.flags, F.n, F.gaps, name).join(', ') : 'where the check-up starts ' + why(F, name);
+      out.push({ kind: 'focus', attrs: { 'data-focus': F.id, 'data-source': F.source }, lines: [['Needs you most:', name(F.id)], ['Why:', whyWords], ['Try:', moveWords(F.move)]] });
+    }
+    if (c.repeats.length) {
+      out.push({ kind: 'repeats', text: 'Came up ' + (c.times === 2 ? 'twice' : c.times + ' times') + ' or more: ' +
+        c.repeats.map(function (m) { return cap(label(m.id)) + ' (' + m.n + ' times; fixed alone ' + m.alone + ')'; }).join(', ') +
+        (c.repeatsMore ? ', and ' + c.repeatsMore + under : '') + '.' });
+    }
+    var rname = function (id) { return name(id) + (has(c.credited, id) ? ' (credited, not asked)' : ''); };
+    if (c.recheckMore) out.push({ kind: 'recheck', cls: 'ho-recheck-short', text: 'Recheck on paper another day: ' + c.recheck.map(rname).join('; ') + '; and ' + c.recheckMore + under + '.' });
+    else out.push({ kind: 'recheck', cls: 'ho-recheck', text: 'Recheck on paper another day: ' + (c.recheck.length ? c.recheck.map(rname).join('; ') : 'none yet') + '.' });
+    return out;
+  }
+  function draw(doc, c, ctx) {
+    var ul = doc.createElement('ul');
+    ul.className = 'ho-short';
+    items(c, ctx).forEach(function (it) {
+      var li = doc.createElement('li');
+      if (it.attrs) Object.keys(it.attrs).forEach(function (k) { li.setAttribute(k, it.attrs[k]); });
+      li.className = 'ho-item' + (it.cls ? ' ' + it.cls : '');
+      li.setAttribute('data-item', it.kind);
+      if (it.lines) {
+        it.lines.forEach(function (p, i) {
+          if (i) li.appendChild(doc.createTextNode(' '));
+          var span = doc.createElement('span'), strong = doc.createElement('strong');
+          span.className = 'ho-line';
+          strong.textContent = p[0];
+          span.appendChild(strong);
+          span.appendChild(doc.createTextNode(' ' + p[1]));
+          li.appendChild(span);
+        });
+      } else li.textContent = it.text;
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+  function spell(code) { return String(code).split('').join(' '); }
+
+  var READ_NOTES = {
+    empty: 'Type the code from under “Show your teacher” on the student’s screen.',
+    short: 'That code is too short. A card code has at least 4 letters and numbers; check it with the student.',
+    letters: 'A card code has only letters, numbers and dashes. Check it with the student, then try again.',
+    typo: 'That code doesn’t read. Ask the student to read it again, one letter at a time.',
+    savecode: 'That is a save code, which keeps the student’s progress. The card code is the one under “Show your teacher”.',
+    newer: 'That code is from a newer version of the app. Reload this page and try again.'
+  };
+  function reader(doc, opts) {
+    var o = opts || {}, pre = o.id || 'cc', lvl = Math.min(6, Math.max(2, o.level || 3));
+    var el = function (tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    var box = el('div', 'cc-reader');
+    box.id = pre;
+    box.setAttribute('lang', 'en');
+    if (o.intro) box.appendChild(el('p', 't-sub cc-intro', o.intro));
+    var lab = el('label', null, 'Card code');
+    lab.setAttribute('for', pre + '-input');
+    var input = el('input', 'cc-input');
+    input.type = 'text'; input.id = pre + '-input';
+    input.setAttribute('autocomplete', 'off'); input.setAttribute('autocapitalize', 'characters'); input.setAttribute('spellcheck', 'false');
+    input.setAttribute('placeholder', 'Like 5D5S-02GG-80ZB-D');
+    var btn = el('button', 'btn btn--ghost', 'Show the card');
+    btn.type = 'button'; btn.id = pre + '-read';
+    var row = el('div', 'custom-row cc-row');
+    row.appendChild(input); row.appendChild(btn);
+    var field = el('div', 'cc-field');
+    field.appendChild(lab); field.appendChild(row);
+    box.appendChild(field);
+    var note = el('p', 'field-error cc-note');
+    note.id = pre + '-note';
+    note.setAttribute('role', 'alert');
+    note.hidden = true;
+    box.appendChild(note);
+    var out = el('div', 'cc-out');
+    out.id = pre + '-out';
+    box.appendChild(out);
+    var shownFor = null;
+    function show() {
+      var res = decode(input.value);
+      while (out.firstChild) out.removeChild(out.firstChild);
+      if (!res.ok) {
+        shownFor = null;
+        note.textContent = READ_NOTES[res.reason] || READ_NOTES.typo;
+        note.hidden = false;
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', note.id);
+        input.focus();
+        return res;
+      }
+      shownFor = input.value;
+      note.textContent = ''; note.hidden = true;
+      input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby');
+      var code = encode(res.card);
+      var sec = el('section', 'ho-card ho-card--short cc-card');
+      sec.id = pre + '-card';
+      sec.setAttribute('lang', 'en');
+      var title = el('h' + lvl, 'ho-card__title', 'The student’s card');
+      title.id = pre + '-card-title';
+      title.setAttribute('tabindex', '-1');
+      sec.setAttribute('aria-labelledby', title.id);
+      sec.appendChild(title);
+      var from = el('p', 'cc-from');
+      var seen = el('span', null, 'From card code ' + code + '.');
+      seen.setAttribute('aria-hidden', 'true');
+      from.appendChild(seen);
+      from.appendChild(el('span', 'sr-only', 'From card code ' + spell(code) + '.'));
+      sec.appendChild(from);
+      sec.appendChild(draw(doc, res.card, { name: o.name, label: o.label, details: false }));
+      sec.appendChild(el('p', 'field-note', 'Read here, in your browser, from the code alone; nothing is stored or sent. The rows for each skill stay on the student’s screen, under Details.'));
+      out.appendChild(sec);
+      title.focus();
+      return res;
+    }
+    btn.addEventListener('click', show);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); show(); } });
+    var byClick = false;
+    var readAlready = function () { return shownFor !== null && input.value === shownFor && input.value !== ''; };
+    input.addEventListener('mousedown', function () { byClick = doc.activeElement !== input; });
+    input.addEventListener('focus', function () { if (readAlready()) input.select(); });
+    input.addEventListener('mouseup', function (e) {
+      if (!byClick) return;
+      byClick = false;
+      if (!readAlready() || (input.selectionStart === 0 && input.selectionEnd === input.value.length)) return;
+      e.preventDefault();
+      input.select();
+    });
+    return box;
+  }
+
+  return { encode: encode, decode: decode, clean: clean, normalize: normalize, card: card, items: items, draw: draw, reader: reader, spell: spell,
+    words: WORDS, moveWords: moveWords, why: why, flagWords: flagWords, totalsWords: totalsWords, notes: READ_NOTES,
+    lists: { skills: SKILLS, mistakes: MISTAKES, flags: FLAGS, moves: MOVES, reasons: REASONS }, version: VERSION };
+}));
+
+</script>
+<script>
+(function (root) { root.StepCheckSkills = {"found-integer-add-sub":"Add and subtract integers","found-integer-mult-div":"Multiply and divide integers","found-plot-points":"Plot and read points on a number line and the coordinate plane","found-inequality-graph":"Use inequality symbols and graph a simple inequality on a number line","found-gcf":"Find the greatest common factor and use it to simplify a fraction","found-fraction-add-sub":"Add and subtract fractions with unlike denominators","found-fraction-mult-div":"Multiply and divide fractions","found-powers":"Evaluate whole-number powers, including negative bases","found-perfect-square-roots":"Find square roots of perfect squares","found-classify-rational":"Classify a number as rational or irrational","found-order-of-operations":"Use the order of operations on a numerical expression","found-evaluate-expression":"Evaluate an algebraic expression for given values","found-write-expression":"Translate a verbal phrase into an algebraic expression","found-term-meaning":"Read a term: 3x means 3 copies of x","found-combine-like-terms":"Combine like terms in a linear expression","found-distribute":"Distribute a positive number over a sum or difference","found-distribute-negative":"Distribute a negative number over a sum or difference","found-one-step-equation":"Solve a one-step linear equation","found-unit-rate":"Find a unit rate from a ratio or a table","found-percent-of":"Find a percent of a number or the whole from a part","found-percent-change":"Apply a percent increase or decrease with a multiplier","num-unit-conversion":"Convert units using conversion factors","num-accuracy":"Choose a sensible level of accuracy when reporting an answer","num-simplify-sqrt":"Simplify the square root of a whole number","num-add-sub-radicals":"Add and subtract square roots","num-mult-div-radicals":"Multiply and divide square roots","num-rationalize":"Rationalize a denominator of the form a/√b","num-classify-sum-product":"Classify a sum or product of rational and irrational numbers","expr-poly-standard-form":"Write a polynomial in standard form and name its parts","expr-interpret-context":"Interpret the parts of an expression in a real-world context","expr-add-sub-poly":"Add and subtract polynomials","expr-mult-monomials":"Multiply monomials using the product rule","expr-power-monomial":"Raise a monomial to a power","expr-divide-monomials":"Divide monomials and use the zero exponent","expr-mono-times-poly":"Multiply a polynomial by a monomial","expr-binomial-product":"Multiply two binomials","expr-square-binomial":"Square a binomial","expr-poly-product":"Multiply a binomial by a trinomial","expr-factor-gcf":"Factor out the greatest common factor","expr-factor-trinomial":"Factor a trinomial x² + bx + c","expr-factor-dos":"Factor a difference of two squares","expr-factor-completely":"Factor completely: take out the GCF, then factor what is left","expr-factor-structure":"Factor by treating x² (or another expression) as one quantity","expr-exp-rewrite":"Rewrite an exponential expression using exponent rules","lin-two-step":"Solve a two-step linear equation","lin-combine-first":"Solve a linear equation that needs like terms combined first","lin-distribute":"Solve a linear equation that needs the distributive property","lin-vars-both-sides":"Solve a linear equation with variables on both sides","lin-fractions-decimals":"Solve a linear equation with fraction or decimal coefficients","lin-special-cases":"Recognize a linear equation with no solution or infinitely many solutions","lin-justify-steps":"Justify each step of solving an equation with a property","lin-create-equation":"Write a one-variable linear equation for a real-world situation","lin-ineq-two-step":"Solve a two-step linear inequality","lin-ineq-flip":"Solve a linear inequality that requires reversing the sign","lin-ineq-create":"Write a one-variable linear inequality for a real-world situation","lin-interpret-solution":"Interpret the solution of an equation or inequality in context","lin-formula-rearrange":"Rewrite a formula or a two-variable equation to solve for a given variable","lin-literal-coef":"Solve a linear equation whose coefficients are letters","lin-ineq-compound":"Solve a compound inequality (and / or) [enrichment]","sys-graph-solve":"Solve a system of two linear equations by graphing","sys-substitution":"Solve a system of linear equations by substitution","sys-elimination":"Solve a system of linear equations by elimination","sys-number-of-solutions":"Determine whether a linear system has one, no, or infinitely many solutions","sys-create":"Write a system of linear equations for a real-world situation","sys-create-ineq":"Write a linear inequality or a system of linear inequalities in two variables for a real-world situation","sys-ineq-graph":"Graph a linear inequality in two variables","sys-ineq-system-graph":"Graph a system of linear inequalities and identify its solution region","sys-intersect-solve":"Solve f(x) = g(x) using the intersection of two graphs or a table","sys-linquad-solve":"Solve a linear-quadratic system algebraically","func-is-function":"Decide whether a relation is a function","func-evaluate":"Evaluate a function at a given input from a rule, table, or graph","func-interpret-notation":"Interpret a function notation statement in context","func-domain-range":"State the domain and range from points, a table, or a graph","func-domain-context":"Choose an appropriate domain for a function in context","func-intercepts-sign":"Identify intercepts and where a function is positive or negative","func-increase-decrease":"Identify where a function increases or decreases and its maximum or minimum","func-graph-story":"Sketch or choose a graph that matches a description of a situation","func-avg-rate":"Calculate and interpret average rate of change over an interval","func-compare":"Compare properties of two functions shown in different ways","func-graph-abs-sqrt":"Graph absolute value and square root functions and show key features","func-piecewise":"Evaluate a piecewise function, including a step function","func-piecewise-graph":"Graph a piecewise function, including a step function","func-transform-vertical":"Describe the effect of f(x) + k on a graph and find k","func-transform-horizontal":"Describe the effect of f(x + k) on a graph","func-transform-stretch":"Describe the effect of k·f(x) on a graph","linf-slope-graph":"Find the slope of a line from its graph","linf-slope-points":"Find the slope (rate of change) from two points or a table","linf-graph-slope-intercept":"Graph a line from slope-intercept form","linf-horizontal-vertical":"Recognize zero and undefined slope and graph horizontal and vertical lines","linf-point-on-line":"Check whether an ordered pair is a solution of an equation, an inequality, or a system","linf-graph-intercepts":"Find the intercepts of a line and use them to graph it","linf-write-equation":"Write the equation of a line from its slope and a point, or from two points","linf-interpret":"Interpret the slope and y-intercept of a linear function in context","linf-model":"Write and use a linear function to model a situation","exp-linear-or-exp-table":"Decide whether a table shows a linear or an exponential function","exp-linear-or-exp-context":"Decide whether a situation is linear or exponential from its description","exp-interpret-params":"Identify the starting amount, growth or decay factor, and percent rate in a(b)^x","exp-evaluate":"Evaluate an exponential function or model for a given input","exp-write-context":"Write an exponential function from a description","exp-graph":"Graph an exponential function and identify its key features","exp-write-points":"Write an exponential function from a table, a graph, or two points","exp-solve-table-graph":"Solve an exponential equation in context using a table or graph","exp-compare-growth":"Show that exponential growth eventually exceeds linear and quadratic growth","seq-identify-type":"Read subscript notation and identify an arithmetic or geometric sequence","seq-arith-term":"Find a term of an arithmetic sequence from its explicit formula","seq-arith-write":"Write an explicit formula for an arithmetic sequence","seq-arith-find-n":"Find the term number of a given value in an arithmetic sequence","seq-geom-term":"Find a term of a geometric sequence from its explicit formula","seq-geom-write":"Write an explicit formula for a geometric sequence","quad-zero-product":"Solve a factored quadratic equation using the zero product property","quad-factor-solve":"Solve x² + bx + c = 0 by factoring","quad-factor-rearrange":"Solve a quadratic by factoring after moving all terms to one side","quad-factor-gcf":"Solve a quadratic by factoring out a common factor first","quad-factor-a-not-1":"Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment]","quad-zeros-factors":"Connect zeros, factors, and x-intercepts of a quadratic function","quad-sqrt-solve":"Solve x² = k by taking square roots (±)","quad-sqrt-binomial":"Solve (x − p)² = q by taking square roots","quad-complete-square":"Solve a quadratic equation by completing the square","quad-formula-rational":"Identify a, b, and c and solve with the quadratic formula when the answers are rational","quad-formula-irrational":"Solve with the quadratic formula when the answers are irrational","quad-discriminant":"Use the discriminant to find the number of real solutions","quad-axis-vertex":"Find the axis of symmetry and the vertex from standard form","quad-vertex-form-read":"Read the vertex and whether it is a maximum or minimum from vertex form","quad-vertex-form-convert":"Rewrite a quadratic function in vertex form by completing the square","quad-graph-features":"Graph a quadratic function and label its key features","quad-interpret-context":"Interpret the vertex, zeros and y-intercept of a quadratic model in context","quad-create-equation":"Write a quadratic equation or function for a real-world situation","stat-dot-plot-histogram":"Make and read a dot plot or histogram","stat-mean-median":"Find the mean and median of a data set","stat-five-number-iqr":"Find the five-number summary and interquartile range","stat-box-plot":"Make and read a box plot","stat-std-dev":"Find and interpret sample standard deviation with technology","stat-shape-center":"Choose center and spread based on shape and outliers","stat-compare-distributions":"Compare two data distributions in context","stat-two-way-table":"Complete a two-way table and find joint and marginal relative frequencies","stat-conditional-association":"Find conditional relative frequencies and identify an association","stat-scatter-association":"Make a scatter plot and describe the association","stat-regression-line":"Find a linear regression line with technology and use it to predict","stat-interpret-slope-intercept":"Interpret the slope and intercept of a linear model in context","stat-correlation-r":"Find and interpret the correlation coefficient","stat-correlation-causation":"Distinguish correlation from causation"}; }(typeof self !== 'undefined' ? self : this));
 </script>
 <script>
 /*
@@ -15071,11 +15791,19 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
  * and the mistake types that came up most. The private dashboard link carries the class code and a secret key
  * after the # (#c=CODE&k=KEY), so the key is never sent in a page request or written to a server log.
  * Nothing is stored in the browser. Needs StepCheckData (src/problems.js) for problem and mistake names.
+ * "What to reteach tomorrow" (ideas step 4): in the 7-day view, the top mistake types of those totals with the catalog's
+ * question and warm-up questions for each (src/reteach.js, window.StepCheckReteachData), and a sheet to print for the
+ * board ("Warm-ups", in the student page's words) with the answers on a page of their own; while it prints, the page's
+ * title and address hold no class code or key. It reads only the counts the dashboard already shows.
  * "Make a link for my class" (ideas step 2): a link to the student page that opens one skill's problems, a standard's,
  * problems by id, or the teacher's own worksheet (one problem per line, read by the engine here, in the browser, so the
- * lines it can't read are named before the link is shared), with the class code if there is one. The rules of a link
+ * lines it can't read are named before the link is shared), with the class code if there is one, and (ideas step 5) the
+ * unit the class is on ("Unit", ?unit=: the student's path follows it; a unit with no skill picked makes a link that
+ * only sets the unit, and the summary says to share it in place of the plain join link). The rules of a link
  * are src/links.js's, the lists scripts/link-maker-data.js's (window.StepCheckLinkMaker). The worksheet is never sent:
  * the link is built in the page and copied by the teacher (or selected, where the browser does not copy).
+ * "Read a card code" (ideas step 6): a student's closed hand-off card as a short code, typed here and drawn with the
+ * student page's own renderer (src/cardcode.js); read in the browser, stored and sent nowhere.
  */
 (function () {
   'use strict';
@@ -15151,7 +15879,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   function problemName(id) {
     if (id === 'custom') return 'Problems students typed in';
     var p = problemById(id);
-    return p ? (p.story ? p.title : p.text) : id;
+    if (p) return p.story ? p.title : p.text;
+    // a generated practice problem ("pool-<skill>-<n>", not carried on this page): named by its skill (ideas step 9 review)
+    var pool = /^pool-(.+)-\d+$/.exec(id), names = window.StepCheckSkills || {};
+    if (pool && Object.prototype.hasOwnProperty.call(names, pool[1])) return 'A practice problem: ' + names[pool[1]];
+    return id;
   }
   function problemOrder(id) {
     for (var i = 0; i < D.problems.length; i++) if (D.problems[i].id === id) return i;
@@ -15243,6 +15975,155 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       body));
   }
 
+  // ---------------------------------------------------------------- "What to reteach tomorrow" (ideas step 4)
+  // In the 7-day view (the `period` of the config), above the mistakes table: the top mistake types of the totals the
+  // server already sends (src/reteach.js pick: the catalog types only, "Other or unclear" left out, a type only once it
+  // came up in `minEach` problems, ties by label as in the table), each with the catalog's label, how many problems it
+  // came up in, its question as the teacher asks it at the board and, behind a closed "Warm-ups (3)", its warm-up
+  // questions, easiest first (window.StepCheckReteachData, scripts/reteach-data.js: data/warmups.json with the answers the
+  // engine gave at build time). Too few slips, or none that stands out: one line saying so.
+  // "Print for the board" prints a sheet for the class, titled "Warm-ups" (each type by the student page's own words for
+  // the slip, its question and its warm-ups: no catalog label, count, class code or name), then the key on a page of its
+  // own for the teacher (the labels, the questions, the answers), with the student page's print styles (.print-sheet,
+  // html.is-printing, .print-key). The browser prints the page's title and address in its header and footer, so while it
+  // prints the title is the sheet's and the address has no # part (the class code and the key). Only counts the dashboard
+  // already shows; nothing is sent or kept.
+  var RT = window.StepCheckReteach, RTD = window.StepCheckReteachData || {};
+  var RCFG = (window.StepCheckStepsConfig && window.StepCheckStepsConfig.reteach) || null;
+  var RT_SHEET = 'Warm-ups';
+  function rtOn() { return !!(RT && RCFG) && state.period === String(RCFG.period); }
+  function rtHas(id) { return Object.prototype.hasOwnProperty.call(RTD, id) && !!RTD[id].items && RTD[id].items.length > 0; }
+  function rtLabel(id) { return D.mistakeById(id).label; }
+  // the types the box leaves out, as the table names them: "“Other or unclear”"
+  function rtSkipped() { return (RCFG.skip || []).map(function (id) { return '“' + rtLabel(id) + '”'; }).join(' or '); }
+  // math as the student page shows it (src/app.js mathNodes, the parts a warm-up needs): ≤ ≥ · √, a real minus sign, a
+  // power raised and an index lowered ("a_n"); in words (prose) only a minus sign before a number or a letter, so
+  // "x-axis" keeps its hyphen
+  function mathText(text, prose) {
+    var s = String(text == null ? '' : text).replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\*/g, '·').replace(/sqrt\(/g, '√(');
+    s = prose ? s.replace(/(^|[\s(=<>+≤≥·])-(?=[\s0-9a-z(.])/g, '$1−') : s.replace(/-/g, function (m, i) {
+      return /[A-Za-z]/.test(s.charAt(i - 1)) && /^[A-Za-z]{3,}(?![0-9^(])/.test(s.slice(i + 1)) ? '-' : '−';
+    });
+    var out = [], buf = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i), exp = '';
+      if (ch === '^' || (ch === '_' && /[A-Za-z]/.test(s.charAt(i - 1)))) {
+        if (s.charAt(i + 1) === '(') {
+          var depth = 0, j = i + 1;
+          for (; j < s.length; j++) {
+            if (s.charAt(j) === '(') depth++;
+            else if (s.charAt(j) === ')') { depth--; if (depth === 0) break; }
+          }
+          exp = s.slice(i + 2, j);
+          if (exp) i = j;
+        } else {
+          var mm = /^[−-]?[0-9a-z.]+/.exec(s.slice(i + 1));
+          if (mm) { exp = mm[0]; i += mm[0].length; }
+        }
+        if (exp) { if (buf) out.push(buf); buf = ''; out.push(h(ch === '^' ? 'sup' : 'sub', { text: exp })); continue; }
+      }
+      buf += ch;
+    }
+    if (buf) out.push(buf);
+    return out;
+  }
+  // one warm-up question: the problem, a story's words or a meaning question's stem, and its choices
+  function rtProblem(it) {
+    return h('li', null, mathText(it.text, it.prose),
+      it.choices ? h('ul', { class: 'rt-choices' }, it.choices.map(function (c) { return h('li', null, mathText(c, true)); })) : null);
+  }
+  // the line in place of the list: no slips; too few of the types it names; or no one type came up `each` times
+  function rtFewText(r, sums) {
+    var when = periodName(state.period), skipped = rtSkipped(), not = skipped ? ' (' + skipped + ' is not counted)' : '';
+    var any = Object.keys(sums.mistakes || {}).some(function (id) { return sums.mistakes[id] > 0; });
+    if (!r.total) return any ? 'No mistakes of a named type came up in ' + when + not + ', so there is nothing to reteach yet.' :
+      'No mistakes came up in ' + when + ', so there is nothing to reteach yet.';
+    if (r.total < r.need) return 'Only ' + plural(r.total, 'mistake', 'mistakes') + ' of a named type came up in ' + when + not + '. It takes at least ' + r.need + ' to choose what to reteach.';
+    return 'No mistake type came up in ' + r.each + ' or more problems in ' + when + not + ', so none stands out to reteach yet.';
+  }
+  function rtBox(sums) {
+    var sec = panel('rt-title', 'What to reteach tomorrow');
+    sec.id = 'rt';
+    sec.classList.add('t-reteach');
+    var r = RT.pick(sums.mistakes, RCFG, { label: rtLabel, has: rtHas });
+    if (!r.enough) {
+      sec.appendChild(h('p', { class: 't-empty', id: 'rt-few', text: rtFewText(r, sums) }));
+      return sec;
+    }
+    var skipped = rtSkipped();
+    sec.appendChild(h('p', { class: 't-sub', id: 'rt-sub', text: (r.rows.length === 1 ? 'The mistake that came up most' : 'The ' + r.rows.length + ' mistakes that came up most') +
+      ' in ' + periodName(state.period) + (skipped ? ', not counting ' + skipped : '') + ', each with a question to ask and ' + RCFG.warmups + ' warm-ups, easiest first.' }));
+    sec.appendChild(h('ol', { class: 'rt-list', id: 'rt-list' }, r.rows.map(function (row, i) {
+      var d = RTD[row.id], n = i + 1;
+      return h('li', { class: 'rt-item', 'data-mistake': row.id },
+        h('div', { class: 'rt-head' },
+          h('h3', { class: 'rt-label', id: 'rt-' + n + '-title', text: rtLabel(row.id) }),
+          h('p', { class: 'rt-count', text: 'Came up in ' + plural(row.n, 'problem', 'problems') + '.' })),
+        h('p', { class: 'rt-ask' }, h('strong', { text: 'Ask: ' }), d.ask),
+        h('details', { class: 'rt-warm-box' },
+          h('summary', { id: 'rt-' + n + '-warm', text: 'Warm-ups (' + d.items.length + ')' }),
+          h('ol', { class: 'rt-warm', 'aria-labelledby': 'rt-' + n + '-warm rt-' + n + '-title' }, d.items.map(rtProblem))));
+    })));
+    sec.appendChild(h('div', { class: 'check-row' },
+      h('button', { type: 'button', class: 'btn btn--primary', id: 'rt-print', 'aria-describedby': 'rt-print-note', onclick: function () { rtPrint(r.rows); } }, 'Print for the board')));
+    sec.appendChild(h('p', { class: 'field-note', id: 'rt-print-note', text: 'The questions and warm-ups for the class, then the answers starting on a new page.' }));
+    return sec;
+  }
+  // the sheet for the board: each type in the student page's own words, its question and its warm-ups; then the key for
+  // the teacher (the catalog label, "Ask:" and the answers, in the same order) on a page of its own
+  function rtSheet(rows) {
+    var sheet = h('section', { class: 'print-sheet rt-sheet', id: 'print-sheet', lang: 'en', 'aria-hidden': 'true', 'data-kind': 'reteach' },
+      h('h1', { text: RT_SHEET }));
+    var key = h('section', { class: 'print-key' }, h('h1', { text: 'Answer key' }));
+    rows.forEach(function (row, i) {
+      var d = RTD[row.id], n = (i + 1) + '. ';
+      sheet.appendChild(h('section', { class: 'rt-sheet-type', 'data-mistake': row.id },
+        h('h2', { text: n + d.name }),
+        h('p', { class: 'rt-sheet-ask', text: d.ask }),
+        h('ol', { class: 'rt-sheet-warm' }, d.items.map(rtProblem))));
+      key.appendChild(h('section', { class: 'rt-key-type', 'data-mistake': row.id },
+        h('h2', { text: n + rtLabel(row.id) }),
+        h('p', { class: 'rt-key-ask' }, h('strong', { text: 'Ask: ' }), d.ask),
+        h('ol', null, d.items.map(function (it) {
+          return h('li', null, mathText(it.answer, it.answerProse), it.story ? ' (or an equivalent ' + (/[<>≤≥]/.test(it.answer) ? 'inequality' : 'equation') + ')' : null);
+        }))));
+    });
+    sheet.appendChild(key);
+    return sheet;
+  }
+  // one sheet in the page at a time, at the end of the body, printed with the browser's own print; the print styles show
+  // only it while html.is-printing is on. The title and the address are the sheet's while it prints (the browser's header
+  // and footer show them, and the address after # is the class code and the key); all three go back after printing, or
+  // on the next press or key in a browser that never says printing is over.
+  function rtPrint(rows) {
+    var old = document.querySelector('.print-sheet');
+    if (old) old.parentNode.removeChild(old);
+    document.body.appendChild(rtSheet(rows));
+    var root = document.documentElement, title = document.title, href = String(window.location.href), finished = false;
+    var bare = href.indexOf('#') >= 0 && rtAddress(href.split('#')[0]);
+    var done = function () {
+      if (finished) return;
+      finished = true;
+      window.removeEventListener('afterprint', done);
+      document.removeEventListener('pointerdown', done, true);
+      document.removeEventListener('keydown', done, true);
+      root.classList.remove('is-printing');
+      if (document.title === RT_SHEET) document.title = title;
+      if (bare && String(window.location.href) === href.split('#')[0]) rtAddress(href);
+    };
+    document.title = RT_SHEET;
+    root.classList.add('is-printing');
+    window.addEventListener('afterprint', done);
+    window.setTimeout(function () {
+      if (!finished) { document.addEventListener('pointerdown', done, true); document.addEventListener('keydown', done, true); }
+    }, 0);
+    try { window.print(); } catch (e) { done(); }
+  }
+  // the page's address, changed in place (no new history entry, no hashchange, nothing loaded); false when the browser refuses
+  function rtAddress(url) {
+    try { window.history.replaceState(window.history.state, '', url); return true; } catch (e) { return false; }
+  }
+
   // ---------------------------------------------------------------- "Make a link for my class" (ideas step 2)
   // One panel, built once and moved into place on every render (render() clears #t-main), so what the teacher typed and
   // the focus stay. The engine reads a worksheet; math.js, which it needs, is loaded only when "My own worksheet" is
@@ -15286,7 +16167,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     { id: 'set', label: 'Problems from the app (ids or links)' },
     { id: 'p', label: 'My own worksheet' }
   ];
-  var lk = { node: null, kind: 'skill', skill: '', standard: '', ids: '', sheet: '', cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
+  var lk = { node: null, kind: 'skill', skill: '', standard: '', ids: '', sheet: '', unit: '', cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
   var lkIds = null;
   function lkHasId(id) {
     if (!lkIds) { lkIds = {}; LM.ids.forEach(function (x) { lkIds[x] = true; }); }
@@ -15294,6 +16175,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   }
   function lkSkill(id) { for (var i = 0; i < LM.skills.length; i++) if (LM.skills[i].id === id) return LM.skills[i]; return null; }
   function lkStandard(code) { for (var i = 0; i < LM.standards.length; i++) if (LM.standards[i].code === code) return LM.standards[i]; return null; }
+  function lkUnit(id) { for (var i = 0; i < LM.units.length; i++) if (LM.units[i].id === id) return LM.units[i]; return null; }
+  // a link that only sets the unit: the default kind ("A skill") with no skill picked, as the Unit note says. Any other
+  // kind with nothing picked or typed keeps its "Pick … first" line, so a link that opens nothing is never made by mistake
+  function lkUnitOnly() { return lk.kind === 'skill' && !lk.skill; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   // the student page beside this one: "/" when the server serves this page at /teacher, standalone.html beside a
   // teacher.html opened from the files
@@ -15368,7 +16253,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     if (!sec) sec = lk.node = h('section', { class: 'panel t-links', id: 'lk', 'aria-labelledby': 'lk-title' });
     clear(sec);
     sec.appendChild(h('h2', { class: 'step-title', id: 'lk-title', tabindex: '-1' }, 'Make a link for my class'));
-    sec.appendChild(h('p', { class: 't-sub', text: 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems only, never anything about a student.' }));
+    sec.appendChild(h('p', { class: 't-sub', text: 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems or a unit only, never anything about a student.' }));
     var fs = h('fieldset', { class: 'lk-kinds' }, h('legend', { text: 'What the link opens' }));
     LK_KINDS.forEach(function (k) {
       var r = h('input', { type: 'radio', name: 'lk-kind', id: 'lk-kind-' + k.id, value: k.id, checked: lk.kind === k.id });
@@ -15377,6 +16262,13 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     });
     sec.appendChild(fs);
     sec.appendChild(lkPicker());
+    // class pacing (ideas step 5): the unit the class is on; the student's path, today's quest and "Today's session"
+    // follow it (?unit=), and nothing is locked
+    var su = h('select', { id: 'lk-unit', class: 'lk-select', 'aria-describedby': 'lk-unit-note' }, h('option', { value: '', text: 'No unit' }));
+    LM.units.forEach(function (u) { su.appendChild(h('option', { value: u.id, text: u.name })); });
+    su.value = lk.unit;
+    su.addEventListener('change', function () { lk.unit = su.value; lkStale(); });
+    sec.appendChild(lkField('lk-unit', 'Unit (optional)', su, 'Students’ suggested practice follows this unit. Nothing is locked. Leave the skill empty for a link that only sets the unit.'));
     var cls = h('input', { type: 'text', id: 'lk-class', class: 'lk-class', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', maxlength: '12', 'aria-describedby': 'lk-class-note' });
     cls.value = lk.cls;
     cls.addEventListener('input', function () { lk.cls = cls.value; lk.clsTouched = true; lkStale(); });
@@ -15409,9 +16301,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     return at + ' has a character a link can’t carry.';
   }
   function lkMake() {
-    var o = { kind: lk.kind, values: [], cls: lk.cls }, notes = [], error = '', list = null, summary = '', tip = false;
+    var un = lkUnit(lk.unit), unitOnly = !!un && lkUnitOnly();
+    var o = { kind: lk.kind, values: [], cls: lk.cls, unit: un ? un.id : '' }, notes = [], error = '', list = null, summary = '', tip = false;
     if (String(lk.cls || '').trim() && !LKS.classCode(lk.cls)) error = 'A class code has 6 letters and numbers, like K7M2QX. Check it, or leave the box empty.';
-    if (lk.kind === 'skill') {
+    if (unitOnly) summary = 'This link opens no problems. It sets the unit: students’ suggested practice follows “' + un.name + '”.';
+    else if (lk.kind === 'skill') {
       var sk = lkSkill(lk.skill);
       if (!sk) error = error || 'Pick a skill first.';
       else { o.values = [sk.id]; summary = 'This link opens ' + plural(sk.n, 'problem', 'problems') + ' of the skill “' + sk.name + '”.'; }
@@ -15437,6 +16331,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       if (!w.problems.length) error = error || (w.lines.length ? 'The checker can’t read any of these lines yet, so there is no link.' : 'Type at least one problem first.');
       else { o.values = w.problems; list = w.problems; summary = 'This link opens ' + (w.problems.length === 1 ? 'your problem.' : 'your ' + w.problems.length + ' problems, in this order.'); }
     }
+    if (un && !unitOnly && summary) summary += ' Students’ suggested practice follows the unit “' + un.name + '”.';
+    // only a student who opens this link follows the unit, not one who joins with the code or the join link at the top
+    if (un && summary) summary += $('student-link') ? ' Share this link in place of the join link at the top: only students who open it follow the unit.' : ' Only students who open this link follow the unit.';
     var q = error ? '' : LKS.write(o, LCFG);
     if (!error && !q) error = 'There is nothing for this link to open yet.';
     lk.error = error; lk.notes = notes; lk.tip = tip;
@@ -15490,6 +16387,26 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     lkSyncCode();
   }
 
+  // ---------------------------------------------------------------- "Read a card code" (ideas step 6)
+  // A student's closed hand-off card ("Show your teacher") carries a short card code; typed here, the card is drawn with
+  // the student page's own renderer (src/cardcode.js draw(), every skill's English name from window.StepCheckSkills and
+  // the catalog's labels), so the teacher reads it without walking over. Read in this browser; stored and sent nowhere.
+  // One panel, built once and moved into place on every render, so what was typed and the card shown stay: on the
+  // dashboard right under the totals, on the other screens before the link maker (a teacher reading codes in class
+  // scrolls as little as it can be made).
+  var CCD = window.StepCheckCardCode, SKN = window.StepCheckSkills || {};
+  var cc = { node: null };
+  function ccPlace(main) {
+    if (!CCD) return;
+    if (!cc.node) {
+      cc.node = panel('cc-title', 'Read a card code');
+      cc.node.id = 'cc-panel';
+      cc.node.appendChild(CCD.reader(document, { id: 'cc', level: 3, name: function (id) { return SKN[id] || id; }, label: function (id) { return D.mistakeById(id).label; },
+        intro: 'A student can show you a short code from under “Show your teacher”. Type it here to see their card on your screen. It is read here, in your browser, and kept nowhere.' }));
+    }
+    main.appendChild(cc.node);
+  }
+
   // ---------------------------------------------------------------- views
   function renderMake(main) {
     var sec = panel('make-title', 'Make a class code');
@@ -15502,6 +16419,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       h('button', { type: 'button', class: 'btn btn--primary', id: 'btn-make', disabled: state.loading, onclick: makeClass }, state.loading ? 'Making a code…' : 'Make a class code')));
     if (state.error) sec.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error }));
     main.appendChild(sec);
+    ccPlace(main);   // "Read a card code" before the link maker: a teacher reading codes in class finds it with less scrolling
     lkPlace(main);
   }
 
@@ -15531,6 +16449,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code') :
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-retry', onclick: load }, 'Try again')));
     main.appendChild(sec);
+    ccPlace(main);
     lkPlace(main);
   }
 
@@ -15549,7 +16468,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: load }, state.loading ? 'Refreshing…' : 'Refresh'),
       h('span', { class: 't-updated', text: state.updated ? 'Updated ' + state.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '' })));
     if (state.error) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
-    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); lkPlace(main); return; }
+    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); ccPlace(main); lkPlace(main); return; }
 
     var sums = state.data.periods[state.period];
     var done = total(sums.finished), open = total(sums.unfinished), attempts = done + open;
@@ -15558,6 +16477,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       tile('Problems finished', done),
       tile('Started, not finished', open),
       tile('Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null)));
+    // "Read a card code" (ideas step 6) right under the totals, before "What to reteach tomorrow" and the tables: a teacher
+    // reading codes in class finds it on the first screen (it does not dim while the totals refresh: src/teacher.css)
+    ccPlace(body);
     if (!attempts && !total(sums.mistakes)) {
       var empty = panel('empty-title', 'No practice counted in ' + periodName(state.period) + ' yet');
       empty.appendChild(h('p', { text: 'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link above.' }));
@@ -15565,6 +16487,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     } else {
       var mis = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once.');
       mis.appendChild(mistakesTable(sums, attempts));
+      if (rtOn()) body.appendChild(rtBox(sums));   // "What to reteach tomorrow", above the table (ideas step 4)
       body.appendChild(mis);
       var pro = panel('problems-title', 'Problems', 'Problems students started, with the ones left unfinished most often first.');
       pro.appendChild(problemsTable(sums));
@@ -15578,6 +16501,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
         h('li', { text: 'A problem counts as finished when every step checks out and the answer is reached.' }),
         h('li', { text: 'It counts as not finished when a student checked their work at least once, then went to another problem or left the page. If the student comes back and finishes, it moves to finished.' }),
         h('li', { text: 'Each mistake type counts once per problem. Mistakes in the sample work aren’t counted.' }),
+        h('li', { text: '“What to reteach tomorrow” is in the 7-day view: the mistake types that came up most, from the same counts. “Other or unclear” is left out of it.' }),
         h('li', { text: 'Only students who joined with your code are counted. Anyone with the code can join, so treat the totals as a guide, not a grade.' }),
         h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' }))));
 
@@ -15601,6 +16525,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     sec.appendChild(h('p', { text: 'The class code and all its totals are gone from the server. Students using the code are no longer counted.' }));
     sec.appendChild(h('div', { class: 'check-row' }, h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code')));
     main.appendChild(sec);
+    ccPlace(main);
     lkPlace(main);
   }
 

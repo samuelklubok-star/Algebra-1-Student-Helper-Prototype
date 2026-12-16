@@ -15,8 +15,10 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 | glossary | Spanish | 92 | 1160 | 1.4 | 0 |
 | hints | English | 162 | 2812 | 2.2 | 0 |
 | hints | Spanish | 162 | 2718 | 2.0 | 0 |
-| page words | English | 1928 | 13710 | 1.2 | 0 |
-| page words | Spanish | 1927 | 13608 | 1.6 | 0 |
+| learn lines | English | 141 | 4253 | 2.1 | 0 |
+| learn lines | Spanish | 141 | 4224 | 2.2 | 0 |
+| page words | English | 1937 | 13798 | 1.2 | 0 |
+| page words | Spanish | 1936 | 13702 | 1.6 | 0 |
 | stories (Regents practice) | English | 422 | 6108 | 1.5 | 0 |
 | stories (Regents practice) | Spanish | 422 | 6069 | 1.6 | 0 |
 | stories (check-up) | English | 120 | 2994 | 1.4 | 0 |
@@ -69,6 +71,18 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 - 5.2 (`square-binomial question`): ¿Qué significa (a + b)² si lo escribes como una multiplicación?
 - 4.8 (`extra-solution nudge`): Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.
 - 4.8 (`special-case-mixup nudge`): Mira la línea donde desaparecieron las letras. Algo falso como 4 = 8 significa que no tiene solución; algo verdadero como 4 = 4 significa infinitas soluciones.
+
+**learn lines, English**
+
+- 5.9 (`linf-horizontal-vertical`): On a horizontal line, every point has the same y value. A vertical line has no run, so its slope is undefined. Lines like y = 3 are horizontal, and lines like x = 3 are vertical.
+- 5.5 (`stat-five-number-iqr`): Order the values, then find the lowest, highest and median. Each quartile is the median of one half, without the middle value. The IQR is the third quartile minus the first quartile.
+- 4.8 (`func-piecewise`): A piecewise function uses different rules for different inputs. Find the one rule whose condition fits your input, then use it. At an end number, see which rule's sign includes it.
+
+**learn lines, Spanish**
+
+- 4.6 (`stat-correlation-causation`): Una correlación significa que dos cantidades cambian juntas. Pregúntate si una tercera cosa, como el clima, podría cambiar las dos.
+- 4.5 (`func-piecewise-graph`): Dibuja cada parte solo sobre las entradas que su condición permite. Un punto cerrado incluye el extremo y uno abierto lo deja fuera. Una función escalón está hecha de partes planas, como escalones.
+- 4.1 (`linf-horizontal-vertical`): En una recta horizontal, todos los puntos tienen la misma y. Una recta vertical no avanza, así que su pendiente no está definida. Rectas como y = 3 son horizontales, y como x = 3 son verticales.
 
 **page words, English**
 

@@ -80,6 +80,18 @@ and on the check-up's last screen). The card is short, at most five lines:
 **Details** (closed at first) has one row per skill touched, the check-up's results ("Checked: answered right" and
 "Credited from a right answer"), and one line to copy onto a group sheet.
 
+**Reading a card without walking over.** Under those lines the card shows one more: **Card code: 5D5S-02GG-80ZB-D**
+(about 13 to 19 letters and numbers for a typical card). The student can read it out, hold it up, write it down or copy
+it into the class chat. Type or paste it into **Read a card code** on the teacher page (`/teacher`: on your class
+dashboard right under the totals, on the first screen under "Make a class code") or at the end of the teacher view, and
+the same five lines appear on your screen. Capitals, spaces and dashes don't matter, a copied "Card code:" in front is
+fine, and O reads as 0, I and L as 1. If one character is mistyped or two are swapped, the box says so instead of showing
+a wrong card: ask the student to read it again, one letter at a time (letters like B, D, E and P sound alike). If it is
+the student's save code instead, the box says that too. For the next student, click back in the box: the last code is
+selected, so you just type the new one. The code holds only what the five lines show (skill
+and mistake ids and counts: no name, problem, work, answer or date), so it carries no rows from Details. It is read in
+your browser and kept nowhere.
+
 ## The tutor view
 
 At the very bottom of the **Skill tree** tab is a switch, **Tutor view**. Ticking it shows "Tutor view: this visit":
@@ -111,6 +123,19 @@ code is not a disaster: the check-up rebuilds most of it.
 - On the class dashboard (if you made a class code): problems finished, problems started but not finished, and the
   mistake types that came up most, for the last 7 or 30 days. No names and no work, only counts. **Delete all class
   data** removes everything at once.
+- **What to reteach tomorrow** (on the dashboard, in the **Last 7 days** view, above the mistakes table): the three
+  mistake types that came up most in the last 7 days. Each has its name, how many problems it came up in, one question
+  to ask the class (the same guiding question the app asks a student first, said without a line number) and, under
+  **Warm-ups (3)**, three warm-up problems on that mistake, easiest first. **Print for the board** prints a sheet for
+  the board or a document camera, titled "Warm-ups": each type in the words the app uses with students ("A minus sign
+  in front of parentheses"), its question and its warm-ups, with no class code, names, counts or mistake labels. A set
+  of long questions (about data, with choices) can take more than one page. The answers start on a new page, with the
+  labels and the questions (the key comes last: leave it out in the print dialog if you don't want it). While the sheet
+  prints, the page's title is "Warm-ups" and its address leaves out your private link's code and key, so the header and
+  footer your browser adds show neither; both come back after printing. The sheet is in English only for now.
+  "Other or unclear" is left out, since it is not one thing to reteach, and so is a type that came up in only one
+  problem. Until at least 5 slips of the other kinds came up in the last 7 days, the box says so in one line instead.
+  It uses the same counts as the table: nothing new is collected.
 
 ## What is kept, and where
 
