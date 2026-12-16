@@ -2,7 +2,10 @@
  * Builds five files from src/:
  *  - dist/algebra-step-checker.html  page content for a Claude Artifact (the host adds <html>, <head>, <body>)
  *  - dist/standalone.html            a complete page for any web host or for opening locally (AI coach off)
- *  - dist/teacher.html               the teacher page that server/index.js serves at /teacher (class totals)
+ *  - dist/teacher.html               the teacher page that server/index.js serves at /teacher (class totals, "What to
+ *                                    reteach tomorrow" with its warm-ups and their answers worked out here, "Make a
+ *                                    link for my class", which loads math.js, with its SRI hash, only for a worksheet,
+ *                                    then runs the engine it carries, and "Read a card code", src/cardcode.js)
  *  - dist/pictures-dev.html          the hidden dev page for reviewing the visual models (src/pictures*.js):
  *                                    not linked from any page and not served by server/index.js
  *  - dist/tree-explorer.html         the skill tree explorer (src/tree-explorer*): an audit mockup of a redesigned
@@ -16,9 +19,11 @@
  *  - the comments are taken out of the page's own code (scripts/strip-comments.js: V8 itself confirms, file by file, that
  *    the program is the same; a file it cannot confirm is left as it is). The code is not compressed or minified.
  * The teacher page and the two review pages are built as before: they do not carry the student page's data, and the
- * review pages are read by people, comments included.
- * The dev page loads math.js with the <script> line copied from src/shell.html, so the math.js version stays
- * pinned in three places only (package.json, src/shell.html, test/e2e.js).
+ * review pages are read by people, comments included (the teacher page's copy of the engine, its config and
+ * src/links.js is the student page's, without comments).
+ * The dev page loads math.js with the <script> line copied from src/shell.html, and the teacher page with its address
+ * (and an SRI hash of node_modules' copy), so the math.js version stays pinned in three places only (package.json,
+ * src/shell.html, test/e2e.js).
  */
 const fs = require('fs');
 const path = require('path');
@@ -67,7 +72,8 @@ function fill(template, parts) {
 // whole skill map as window.StepCheckSkillMap; Part A: drawn by the explorer's student mode, src/tree-explorer-config.js,
 // src/tree-explorer.js and src/tree-explorer.css, which build their model from that map in the browser, so nothing is
 // inlined twice) its progress (T2: src/progress.js) and
-// the check-up (T3: src/diagnostic.js) the save code (T4: src/savecode.js) and the game layer
+// the check-up (T3: src/diagnostic.js) the save code (T4: src/savecode.js), the card code (ideas step 6:
+// src/cardcode.js, the closed hand-off card as a short code and its one renderer; after src/savecode.js) and the game layer
 // (T5: src/game.js), "Find the mistake" (src/find.js, after src/steps.js, which it reads), "Read aloud" (src/speak.js:
 // the words to speak and the choice of a voice on the device; after src/steps-config.js, which holds its numbers), "math
 // words you can tap" (src/glossary.js: which words of a block get the dotted underline and what the popover says; after
@@ -84,7 +90,7 @@ function fill(template, parts) {
 // data the modules read (the pool, the check-up items, the skill map, ...) is in scripts/page-data.js, never here.
 // The student page's modules, in the order of the <script> blocks of src/shell.html: [placeholder, name, code].
 const modules = [['ENGINE', 'engine.js'], ['PROBLEMS', 'problems.js'], ['STRINGS', 'strings.js'], ['SKILLS', 'skills (built from the skill map)', skillNames],
-  ['TREE_CONFIG', 'tree-config.js'], ['PROGRESS', 'progress.js'], ['DIAGNOSTIC', 'diagnostic.js'], ['UNLOCK', 'unlock.js'], ['SAVECODE', 'savecode.js'], ['GAME', 'game.js'],
+  ['TREE_CONFIG', 'tree-config.js'], ['PROGRESS', 'progress.js'], ['DIAGNOSTIC', 'diagnostic.js'], ['UNLOCK', 'unlock.js'], ['SAVECODE', 'savecode.js'], ['CARDCODE', 'cardcode.js'], ['GAME', 'game.js'],
   ['EXPLORER_CONFIG', 'tree-explorer-config.js'], ['EXPLORER', 'tree-explorer.js'], ['STEPS_CONFIG', 'steps-config.js'], ['STEPS', 'steps.js'], ['SESSION', 'session.js'], ['LINKS', 'links.js'], ['PRINT', 'printpack.js'], ['BRIEF', 'brief.js'],
   ['SPEAK', 'speak.js'], ['GLOSSARY', 'glossary.js'], ['PICTURES_CONFIG', 'pictures-config.js'], ['PICTURES', 'pictures.js'], ['VISUALS', 'visuals.js'], ['EXAMPLES', 'examples.js'],
   ['EXPLORE', 'explore.js'], ['FADING', 'fading.js'], ['CLICKED', 'clicked.js'], ['WHICH', 'which.js'], ['FIND', 'find.js'], ['REVIEW', 'review.js'], ['REGENTS', 'regents.js'],
@@ -113,11 +119,49 @@ const withFonts = (f) => {
   if (t.split('<!--@@FONTS@@-->').length !== 2) throw new Error('placeholder <!--@@FONTS@@--> missing (or twice) in src/' + f);
   return t.replace('<!--@@FONTS@@-->', () => fontsTag);
 };
-const teacher = fill(withFonts('teacher.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@PROBLEMS@@*/': src('problems.js'), '/*@@TEACHER@@*/': src('teacher.js') });
-
-// The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
+// The math.js line of the student page: the dev page and the teacher page copy it, so its version is pinned in one place
+// of the pages (src/shell.html)
 const mathjsTag = (src('shell.html').match(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/mathjs@[0-9.]+\/lib\/browser\/math\.js"><\/script>/) || [])[0];
 if (!mathjsTag) throw new Error('math.js <script> line not found in shell.html');
+// The teacher page: class totals, and "Make a link for my class" (ideas step 2), which reads typed problems with the
+// engine in the teacher's browser (math.js, the engine's config and the engine, without their comments as on the student
+// page, then src/links.js and the lists it offers, scripts/link-maker-data.js). The worksheet is never sent anywhere.
+const strippedOf = {};
+modules.forEach((m, i) => { strippedOf[m.name] = stripped[i + 1].code; });
+const linkMakerData = '(function (root) { root.StepCheckLinkMaker = ' + JSON.stringify(require('./scripts/link-maker-data.js').build(), null, 0) +
+  '; }(typeof self !== \'undefined\' ? self : this));';
+// The teacher page loads math.js only when the teacher picks "My own worksheet" (src/teacher.js lkEngine adds the
+// <script> then), so the dashboard, which holds the class's key in its address, runs no code from the CDN; the
+// <script> it adds carries the file's SRI hash (integrity, crossorigin="anonymous"), worked out here from the pinned copy
+// in node_modules, which is the file the CDN serves for that version (npm's own files).
+const mathjsSrc = mathjsTag.match(/src="([^"]+)"/)[1];
+const mathjsVersion = (mathjsSrc.match(/mathjs@([0-9.]+)\//) || [])[1];
+const mathjsFile = path.join(__dirname, 'node_modules', 'mathjs', 'lib', 'browser', 'math.js');
+const mathjsPkg = JSON.parse(fs.readFileSync(path.join(__dirname, 'node_modules', 'mathjs', 'package.json'), 'utf8'));
+if (mathjsPkg.version !== mathjsVersion) throw new Error('node_modules has mathjs ' + mathjsPkg.version + ', src/shell.html loads ' + mathjsVersion + ': run npm ci');
+const mathjsRef = '(function (root) { root.StepCheckMathJs = ' + JSON.stringify({ src: mathjsSrc, integrity: 'sha384-' + require('crypto').createHash('sha384').update(fs.readFileSync(mathjsFile)).digest('base64') }) +
+  '; }(typeof self !== \'undefined\' ? self : this));';
+// the engine, run by src/teacher.js once math.js is there (the engine reads window.math as it starts)
+const teacherEngine = '(function (root) { root.StepCheckTeacherEngine = function () {\n' + strippedOf['engine.js'] + '\n}; }(typeof self !== \'undefined\' ? self : this));';
+// "What to reteach tomorrow" (ideas step 4): the top mistake types of the class totals with their warm-up questions,
+// whose answers the engine works out here, once (scripts/reteach-data.js), so the dashboard needs no math.js for them;
+// the rules are src/reteach.js (a teacher-page module, with its comments as the page's own code is)
+const reteachData = '(function (root) { root.StepCheckReteachData = ' + JSON.stringify(require('./scripts/reteach-data.js').build(), null, 0) +
+  '; }(typeof self !== \'undefined\' ? self : this));';
+// "Read a card code" (ideas step 6): the save code's module (the card code numbers skills by its frozen list), the card
+// code's (its decoder and the renderer the student page draws the closed card with) and every skill's English name
+// (data/skills.json), so a card typed in is drawn here, in the browser, with the student page's words
+const skillMap = require('./data/skills.json');
+const teacherSkillNames = '(function (root) { root.StepCheckSkills = ' + JSON.stringify(Object.fromEntries((Array.isArray(skillMap) ? skillMap : skillMap.skills).map((s) => [s.id, s.name])), null, 0) +
+  '; }(typeof self !== \'undefined\' ? self : this));';
+const teacherTemplate = withFonts('teacher.html');
+const teacher = fill(teacherTemplate, { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@MATHJS_REF@@*/': mathjsRef,
+  '/*@@STEPS_CONFIG@@*/': strippedOf['steps-config.js'], '/*@@ENGINE@@*/': teacherEngine, '/*@@PROBLEMS@@*/': src('problems.js'),
+  '/*@@LINKS@@*/': strippedOf['links.js'], '/*@@LINK_DATA@@*/': linkMakerData, '/*@@RETEACH@@*/': src('reteach.js'), '/*@@RETEACH_DATA@@*/': reteachData,
+  '/*@@SAVECODE@@*/': strippedOf['savecode.js'], '/*@@CARDCODE@@*/': strippedOf['cardcode.js'], '/*@@SKILL_NAMES@@*/': teacherSkillNames,
+  '/*@@TEACHER@@*/': src('teacher.js') });
+
+// The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
 const devTemplate = withFonts('pictures-dev.html');
 if (!devTemplate.includes('<!--@@MATHJS@@-->')) throw new Error('placeholder <!--@@MATHJS@@--> missing');
 const dev = fill(devTemplate.replace('<!--@@MATHJS@@-->', () => mathjsTag), { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'),

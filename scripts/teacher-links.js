@@ -1,7 +1,8 @@
 'use strict';
 // Teacher links (build step 5): writes docs/teacher-links.md, the list of every link a teacher can share: one per NYS
 // Algebra I standard and one per skill, each with the problems it opens (src/links.js resolve(), the same rule the
-// page runs). Run it after editing data/skills.json, src/problems.js, the pool or src/links.js: npm test
+// page runs), and how to send your own typed problems (p=) or make a link on the teacher page. Ideas step 5: one per
+// unit (?unit=, class pacing), with the words also accepted (links.unitAliases in src/steps-config.js). Run it after editing data/skills.json, src/problems.js, the pool or src/links.js: npm test
 // (test/links.js) fails while the file is out of date.
 //   node scripts/teacher-links.js            write the file
 //   node scripts/teacher-links.js --print    print it
@@ -13,6 +14,7 @@ const D = require('../src/problems.js');
 const CFG = require('../src/steps-config.js');
 const SK = require('../data/skills.json');
 const NYS = require('../data/nys-algebra1-standards.json');
+const STR = require('../src/strings.js');
 
 function build() {
   const skills = Array.isArray(SK) ? SK : SK.skills;
@@ -31,10 +33,46 @@ function build() {
   lines.push('- `skill=<id>`: the problems of one skill, up to ' + config.maxProblems + ' (up to ' + config.maxSkills + ' skills, joined by commas).');
   lines.push('- `standard=<code>`: the problems of the skills tagged with that NYS Algebra I standard, up to ' + config.maxProblems + ' (`A.REI.3` and `AI-A.REI.3` both work).');
   lines.push('- `set=<id>,<id>,...`: these problems in this order, up to ' + config.maxSet + '. In the teacher view, "Copy a link to this problem" gives one problem\'s link.');
+  lines.push('- `p=<problem>`: your own problem, typed as you would write it on the board. Repeat `p=` once for each problem');
+  lines.push('  (`?p=Solve%203x%20%2B%205%20%3D%2020&p=Factor%20x%5E2%20-%209`), up to ' + config.maxTyped + ', each at most ' + config.maxTypedChars + ' characters, in the order of');
+  lines.push('  the link. Each problem is written with `encodeURIComponent` (a `+` is `%2B`; a `+` typed by hand stays a plus, never a');
+  lines.push('  space). The page reads each one as "My own problem" does; one it can\'t read is left out, and one line tells the');
+  lines.push('  student how many were left out. A meaning question goes by its id (`set=`): typed into a link, its answer would');
+  lines.push('  be in the address. Your problems count as "custom" in class totals, like a problem a student types.');
   lines.push('');
-  lines.push('For example `/?standard=A.REI.3`, or `/?class=K7QM-2P&skill=lin-distribute` with a class code. The set shows on');
-  lines.push('Practice as "From your teacher" and the first problem opens on the sheet. A link the page cannot use opens the');
-  lines.push('page as usual with one line saying so.');
+  lines.push('The easiest way to make any of these is **Make a link for my class** on the teacher page (`/teacher`): pick a skill or a');
+  lines.push('standard, paste problem ids or links, or type a worksheet one problem per line (it says which lines the checker');
+  lines.push('can\'t read before you share the link), add your class code if you have one, and copy the link.');
+  lines.push('');
+  lines.push('For example `/?standard=A.REI.3`, or `/?class=K7M2QX&skill=lin-distribute` with a class code. The set shows on');
+  lines.push('Practice as "From your teacher" and the first problem opens on the sheet. When a link has more than one of these,');
+  lines.push('the first in the order `set`, `p`, `skill`, `standard` is used. A link the page cannot use opens the page as usual');
+  lines.push('with one line saying so.');
+  lines.push('');
+  // class pacing (ideas step 5): ?unit=
+  lines.push('**Class pacing.** Add `unit=<unit>` to any of these, or use it alone (`/?unit=quadratics`, or');
+  lines.push('`/?class=K7M2QX&unit=quadratics` with a class code). Each student\'s "Next on your path", today\'s quest and');
+  lines.push('"Today\'s session" then pick skills of that unit. When the unit\'s skills need others first, they pick the skills under');
+  lines.push('them, nearest first; when nothing is left in the unit, the usual path, with one line saying why. The skill tree tab');
+  lines.push('opens on the unit when the student has a skill there to practice now, and the other units say "Your class is on …"');
+  lines.push('but stay open: nothing is locked. With `set`, `p`, `skill` or `standard` too, the link\'s problems are the Practice');
+  lines.push('list and the unit steers the path. A unit the page does not know shows one line, and the page works as usual.');
+  lines.push('Nothing about it is stored. Only students who open a link with `unit=` follow the unit: one who joins with the class');
+  lines.push('code alone does not, so share the link with the unit in place of the plain join link. "Make a link for my class" has a');
+  lines.push('"Unit" picker for it.');
+  lines.push('');
+  lines.push('## By unit');
+  lines.push('');
+  lines.push('| Unit | Link | Also accepted | Skills |');
+  lines.push('| --- | --- | --- | --- |');
+  const aliases = config.unitAliases || {};
+  units.forEach((u) => {
+    const also = Object.keys(aliases).filter((a) => aliases[a] === u).map((a) => '`' + a + '`');
+    lines.push('| ' + (STR.en['branch-' + u] || u) + ' | `?unit=' + u + '` | ' + (also.length ? also.join(', ') : '') + ' | ' + skills.filter((s) => s.unit === u).length + ' |');
+  });
+  lines.push('');
+  lines.push('Capitals, spaces and other marks do not matter, so each name in the first column works too (`?unit=Linear%20Equations`');
+  lines.push('is `linear-equations`, `?unit=Lines%20and%20graphs` is `linear-functions`).');
   lines.push('');
   lines.push('## By standard');
   lines.push('');

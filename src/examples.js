@@ -41,6 +41,7 @@
   var VERSION = 1;
   var LEVELS = ['easy', 'typical', 'harder'];
   var VERBS = [
+    [/^Solve the system\s*:?\s*/i, 'Resuelve el sistema: '],   // "Solve the system x + y = 10, x - y = 2", with or without a colon (a teacher's typed problem)
     [/^Solve\b/i, 'Resuelve'], [/^Simplify\b/i, 'Simplifica'], [/^Evaluate\b/i, 'Evalúa'], [/^Factor\b/i, 'Factoriza'],
     [/^Expand\b/i, 'Desarrolla'], [/^Combine like terms in\b/i, 'Combina los términos semejantes en'], [/^Combine like terms\b/i, 'Combina los términos semejantes'], [/^Combine\b/i, 'Combina'], [/^Distribute\b/i, 'Distribuye'],
     // Part 3, extension 1: a statement to write from a story (sys-create-ineq's examples)
@@ -88,7 +89,7 @@
     [/^Complete the square to write (.+?) in vertex form$/i, 'Completa el cuadrado para escribir $1 en forma de vértice'],
     [/^Write (.+?) in vertex form$/i, 'Escribe $1 en forma de vértice'],
     [/^Rewrite (.+?) for ([a-z])$/i, 'Despeja $2 en $1'],
-    [/^Solve the system:\s*(.+?)\s+and\s+(.+)$/i, 'Resuelve el sistema: $1, $2'], [/^Subtract (.+?) from (.+)$/i, 'Resta $1 de $2'],
+    [/^Solve the system:?\s*(.+?)\s+and\s+(.+)$/i, 'Resuelve el sistema: $1, $2'], [/^Subtract (.+?) from (.+)$/i, 'Resta $1 de $2'],
     [/^Round (.+?) to the nearest whole number\s*\.?$/i, 'Redondea $1 al entero más cercano.'], [/^Round (.+?) to the nearest tenth\s*\.?$/i, 'Redondea $1 a la décima.'],
     [/^Round (.+?) to the nearest hundredth\s*\.?$/i, 'Redondea $1 a la centésima.'], [/^Round (.+?) to the nearest thousandth\s*\.?$/i, 'Redondea $1 a la milésima.']
   ];
