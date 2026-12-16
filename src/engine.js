@@ -307,6 +307,36 @@
   // between two digits: "{2,5}" may be the Spanish way to write 2.5, so it stays as it was.
   var SET_BRACES = /^(\s*(?:[a-zA-Z]\s*(?:=|∈)\s*)?)\{(?![^{}]*\d,\d)([^{}]*,[^{}]*)\}(?=[\s.]*$)/g;
   function setBraces(m, head, list) { return head.replace('∈', '=') + list; }
+  // A decimal comma (ideas step 1, review item 248; the owner: read as a decimal wherever it is clear, in any language):
+  // a comma between digits with no space after it is a decimal point, "x = 2,5" is x = 2.5 and "x ≈ 3,33" is 3.33, the
+  // same rule the data kind reads "r ≈ 0,85" by. Never a thousands comma (three digits after it, "1,000", unless the
+  // whole part is 0: "0,125" is 0.125), a list ("1,3,5": a comma right before or after the number), a point alone in
+  // its parentheses ("(2,5)", "(-2,5)", "(2,5) and (3,4)", "the slope of (1,2)"; "4(2,5)", "(1,5)^2", "3(1,5) + 2" and
+  // "sqrt(6,25)" are a product, a power and a root, so decimals), the comma between two equations ("2x+y=5,3x-y=10", a system) or a comma with a space after it
+  // ("x = 2, 5" stays two answers). "x=4,5" may still be two answers: check() reads such a line both ways (commaRead).
+  var DECIMAL_COMMA = /(^|[^\d,.])(\d+),(\d+)(?![\d,])/g;
+  // COMMA_READ: check()'s other reading of a comma, by its digits ({ '4,5': 'list' } keeps the comma of a list,
+  // { '2,625': 'decimal' } reads three digits after it as a decimal), set only while check() tries it (commaRead).
+  // COMMA_SEEN: what normalize() did with each such comma, recorded only for commaTokens().
+  var COMMA_READ = null, COMMA_SEEN = null;
+  function decimalComma(m, pre, ip, fp, idx, t) {
+    var tok = ip + ',' + fp, how = COMMA_READ && Object.prototype.hasOwnProperty.call(COMMA_READ, tok) ? COMMA_READ[tok] : null;
+    var before = t.slice(0, idx + pre.length), after = t.slice(idx + m.length), out = m, kind;
+    if (/\(\s*[-+]?\s*$/.test(before) && !/(?:[\d)]\s*|[a-z√])\(\s*[-+]?\s*$/.test(before) &&
+      /^\s*\)\s*(?:$|[,;.:]|(?:and|or|y|o)\b)/.test(after)) kind = 'point';
+    else if (/[=<>][^,;]*$/.test(before) && /^[a-z(]/.test(after) && /^[^,;]*[=<>]/.test(after)) kind = 'join';
+    else if (how === 'list') kind = 'list';
+    else if (fp.length === 3 && !/^0+$/.test(ip) && how !== 'decimal') kind = 'thousands';
+    else { kind = 'decimal'; out = pre + ip + '.' + fp; }
+    if (COMMA_SEEN) COMMA_SEEN.push({ tok: tok, kind: kind });
+    return out;
+  }
+  // the commas between digits of a text and how normalize() reads each one now: [{ tok: '4,5', kind }]
+  function commaTokens(text) {
+    var saved = COMMA_SEEN;
+    COMMA_SEEN = [];
+    try { normalize(text); return COMMA_SEEN; } finally { COMMA_SEEN = saved; }
+  }
   // a dollar sign right before a number, ".", "(" or a minus is dropped: $25, $8w, x = $6, $202.50 (as rdReadable)
   var DOLLAR = /\$\s*(?=[\d.(-])/g;
   function pmAscii(m, idx, t) { return /(^|[^<>!]=\s*)$/.test(t.slice(0, idx)) ? '±' : m; }
@@ -344,6 +374,7 @@
       .replace(PM_ASCII, pmAscii)   // "x = +-7": +- typed for ± right after = (not after <=, >=, !=) or at the start
       .replace(/∓/g, '±');
     s = s.toLowerCase().replace(/\s+/g, ' ').trim();
+    s = s.replace(DECIMAL_COMMA, decimalComma);   // 2,5 -> 2.5 (a decimal comma)
     s = s.replace(/(\d),(\d{3})(?!\d)/g, '$1$2');   // 1,000 -> 1000 (a comma with no space)
     s = s.replace(MIXED_RUN, mixedNumber);   // 1 1/2 -> 3/2, -2 3/4 -> -11/4
     s = s.replace(/[✓✔✗✘☑☒]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1411,6 +1442,7 @@
     'fin-isolated-radical': '{v} is by itself. Now simplify the number on the other side: take any perfect square out of the square root, and reduce the fraction if you can.',
     'fin-isolate': 'Every step is correct so far. Keep going until {v} is by itself.',
     'fin-keep-going': 'Every step is correct so far. Keep going.',
+    'fin-side-work': 'Your side work is correct. Keep going until a line answers the question.',
     'fin-sqrt-negative': 'Every step is correct so far. What does a negative number inside the square root tell you about the solutions?',
     'need-equation': 'First write an equation that matches the story, using the letter {v}. Then solve it.',
     'need-equations': 'First write equations that match the story, using the letters {a} and {b}. Then solve them.',
@@ -1633,12 +1665,16 @@
   // the text after the label, or null. The caller asks only on a number-only problem; never the problem's own
   // letter (an Evaluate for x = 3 keeps x), and only when what follows the one = is number-only (review 4a-3, 4c-3).
   var NUMBER_LABEL = /^\s*([a-z]{1,12}|[a-z]\s*\(\s*[-\u2212]?\s*[0-9.]+\s*\)|[a-z]_\{?[0-9]+\}?)\s*=\s*([^=<>\u2264\u2265\u2260]+)$/i;
+  // ideas step 1 review: a label in front of a chain of number-only work ("mean = 40/5 = 8") is read the same way
+  var NUMBER_LABEL_CHAIN = /^\s*([a-z]{1,12}|[a-z]\s*\(\s*[-\u2212]?\s*[0-9.]+\s*\)|[a-z]_\{?[0-9]+\}?)\s*=\s*([^=<>\u2264\u2265\u2260]+(?:=[^=<>\u2264\u2265\u2260]+)+)$/i;
   function numberLabel(raw, letter) {
-    var m = NUMBER_LABEL.exec(String(raw == null ? '' : raw));
+    var m = NUMBER_LABEL.exec(String(raw == null ? '' : raw)), chain = false;
+    if (!m) { m = NUMBER_LABEL_CHAIN.exec(String(raw == null ? '' : raw)); chain = true; }
     if (!m) return null;
     if (letter && m[1].toLowerCase() === letter) return null;
     var L = parseLine(m[2]);
-    if (L.kind !== 'expr' || L.error || (L.vars || []).length) return null;
+    if (L.error || (L.vars || []).length) return null;
+    if (chain ? (L.kind !== 'statement' || L.special || !isEquationOnly(L)) : L.kind !== 'expr') return null;
     return m[2];
   }
   // A letter on a number-only problem with no letter the student sees (a plain number problem, or a story):
@@ -2164,6 +2200,76 @@
       return { status: 'ok', as: sides[last] };
     }
     return { status: 'wrong', reason: 'changed-type', as: L };
+  }
+
+  // Side work on a story whose answer is one number (ideas step 1, review item 246). On a numeric target (P.numeric:
+  // a Simplify or an Evaluate story) a student who adds the numbers first ("5 + 1 + 13 + 9 + 12 = 40", then
+  // "40/5 = 8" on a mean), works out a product ("2 · 9 = 18") or a substituted term ("3 · 7 = 21" on "Evaluate
+  // 5 + 3m for m = 7") writes a number line that is a part of the target, not an equation for the story.
+  // storySide(P, L, trees, known): 'side' when such a line is true, 'false' when its result is off (a slip with the
+  // arithmetic, never with the story), null for any other line, which is judged as before. The line has no letter and
+  // only "=", or (before any line checks out) is one sum or product of numbers with no "=" ("5 + 1 + 13 + 9 + 12",
+  // then "40/5"); each side that is worked out (not a plain number) uses only numbers the target uses (or the result
+  // of an earlier side line: known) and is worth a part of the target (trees: the target, and the last line that checked out): any piece of it, one
+  // signed term of one of its sums (−3 · −2 = 6 in 2(−2)² − 3(−2)), or the sum or product of two or more terms or
+  // factors of one of its sums or products, in any order. A line whose value is unrelated to the target keeps
+  // "doesn't match the story".
+  var SIDE_MAX_TERMS = 10;
+  function sideNum(n) {
+    try { var x = n.compile().evaluate({}); return typeof x === 'number' && isFinite(x) ? x : null; } catch (e) { return null; }
+  }
+  function sideIn(x, list) { return list.some(function (y) { return near(x, y, 1e-9); }); }
+  function storySide(P, L, trees, known) {
+    if (!(P && P.kind === 'expr' && P.numeric) || !L || (L.vars || []).length) return null;
+    var lone = L.kind === 'expr', plainOps = true;
+    if (!lone && (L.kind !== 'statement' || L.special || L.parts.length !== 1 || !isEquationOnly(L) || L.parts[0].sides.length < 2)) return null;
+    // an expression with no "=" only adds, subtracts and multiplies the story's numbers ("9√3/9" on 9/√3 is a try at
+    // the whole problem, never side work)
+    if (lone) L.node.traverse(function (n) { if (n.isFunctionNode || (n.isOperatorNode && !/^(?:add|subtract|multiply|unaryMinus|unaryPlus)$/.test(n.fn))) plainOps = false; });
+    if (!plainOps) return null;
+    var nums = (known || []).slice(), vals = [];
+    // the values of every sum (or product) of two or more of the items: a running total over the subsets
+    var combos = function (items, add) {
+      if (items.length < 2 || items.length > SIDE_MAX_TERMS || items.some(function (x) { return x === null; })) return;
+      for (var mask = 1; mask < (1 << items.length); mask++) {
+        var count = 0, total = add ? 0 : 1;
+        for (var k = 0; k < items.length; k++) if (mask & (1 << k)) { count++; total = add ? total + items[k] : total * items[k]; }
+        if (count >= 2 && isFinite(total)) vals.push(total);
+      }
+    };
+    (trees || []).forEach(function (root) {
+      if (!root || !root.node) return;
+      root.node.traverse(function (n, path, parent) {
+        if (n.isConstantNode) { if (typeof n.value === 'number') nums.push(Math.abs(n.value)); return; }
+        if (!n.isOperatorNode && !n.isFunctionNode) return;
+        var x = sideNum(n);
+        if (x !== null) vals.push(x);
+        var pf = parent && parent.isOperatorNode ? parent.fn : null;
+        if (n.isOperatorNode && (n.fn === 'add' || n.fn === 'subtract') && !/^(?:add|subtract|unaryMinus)$/.test(pf || '')) {
+          var tv = signedTerms(n).map(function (t) { var v = sideNum(t.node); return v === null ? null : t.sign * v; });
+          tv.forEach(function (v) { if (v !== null) vals.push(v); });   // one signed term: +6 for − 3(−2)
+          combos(tv, true);
+        } else if (n.isOperatorNode && n.fn === 'multiply' && pf !== 'multiply') {
+          var fs = [];
+          (function walk(m) { if (m.isOperatorNode && m.fn === 'multiply') m.args.forEach(walk); else fs.push(sideNum(m)); })(n);
+          combos(fs, false);
+        }
+      });
+    });
+    var worked = 0, plain = 0;
+    var sides = lone ? [L] : L.parts[0].sides;
+    for (var i = 0; i < sides.length; i++) {
+      var sn = strip(sides[i].node), x = sideNum(sides[i].node);
+      if (x === null) return null;
+      if (sn.isConstantNode || (sn.isOperatorNode && sn.fn === 'unaryMinus' && strip(sn.args[0]).isConstantNode)) { plain++; continue; }
+      var own = true;
+      sides[i].node.traverse(function (n) { if (n.isConstantNode && !sideIn(Math.abs(Number(n.value)), nums)) own = false; });
+      if (!own || !sideIn(x, vals)) return null;
+      worked++;
+    }
+    if (!worked) return null;
+    if (lone || stmtTruth(L, 0)) return 'side';
+    return worked === 1 && plain === sides.length - 1 ? 'false' : null;
   }
 
   function isZeroSide(ex) {
@@ -4324,13 +4430,92 @@
     return P.kind === 'statement' || P.kind === 'expr' || P.kind === 'system' || P.kind === 'literal';
   }
 
+  // "x" typed for times between two numbers ("2 x 9 = 18", the phone's first keys have x and no ×) on a problem with
+  // no letter at all (a number-only Simplify problem or its story, ideas step 1 review): read as ×, one character for
+  // one, so a marked part still maps back. An Evaluate problem keeps its letter.
+  var TIMES_X = /(\d)(\s*)[xX](\s*)(?=\d)/g;
+  function letterFree(P) {
+    if (!P || !P.ok || P.kind !== 'expr' || !P.numeric) return false;
+    return !/[a-z]/.test(normalize(P.raw || '').replace(/\b(?:sqrt|abs)\b/g, ''));
+  }
+  function timesX(P, text) { return letterFree(P) && text != null ? String(text).replace(TIMES_X, '$1$2×$3') : text; }
+
+  // A comma between digits read both ways (ideas step 1 review). normalize() reads "x = 2,5" as the decimal 2.5; when a
+  // line read that way needs another look and the other reading checks out, that reading stands: the comma of a list
+  // ("x=4,5": the answers 4 and 5 of a quadratic, as before the decimal comma) or, three digits after the comma, a
+  // decimal in place of a thousands comma ("x = 2,625" on 4x = 10,5). The lines are tried in order, the decimal reading
+  // kept when neither or both check out; a line with a comma read as a decimal says how it was read (readAs, the
+  // teacher view's "read as x = 2.5").
+  function copyRead(m) { var o = {}; for (var k in m || {}) if (Object.prototype.hasOwnProperty.call(m, k)) o[k] = m[k]; return o; }
+  function commaRead(P, texts, opts) {
+    var seen = texts.map(function (t) { return commaTokens(t); });
+    var res = checkWith(P, texts, opts);
+    if (!res || !res.lines || !seen.some(function (x) { return x.length; })) return res;
+    var saved = COMMA_READ, use = copyRead(saved), ALTS = [['decimal', 'list'], ['thousands', 'decimal']];
+    try {
+      for (var i = 0; i < texts.length; i++) {
+        var ln = res.lines[i];
+        if (!ln || (ln.status !== 'wrong' && ln.status !== 'unreadable')) continue;
+        for (var a = 0; a < ALTS.length; a++) {
+          var toks = seen[i].filter(function (x) { return x.kind === ALTS[a][0]; });
+          if (!toks.length) continue;
+          var trial = copyRead(use), r2 = null;
+          for (var k = 0; k < toks.length; k++) trial[toks[k].tok] = ALTS[a][1];
+          COMMA_READ = trial;
+          try { r2 = checkWith(P, texts, opts); } catch (e) { r2 = null; }
+          COMMA_READ = use;
+          var l2 = r2 && r2.lines ? r2.lines[i] : null;
+          if (l2 && (l2.status === 'ok' || l2.status === 'side')) { res = r2; use = trial; COMMA_READ = use; break; }
+        }
+      }
+      res.lines.forEach(function (r, j) {
+        if (r.readAs || !r.normalized || j >= texts.length || r.status === 'empty' || r.status === 'unchecked') return;
+        if (commaTokens(texts[j]).some(function (x) { return x.kind === 'decimal' && r.normalized.indexOf(x.tok.replace(',', '.')) >= 0; })) r.readAs = r.normalized;
+      });
+    } finally { COMMA_READ = saved; }
+    return res;
+  }
+
+  // A sentence answer after the work, on a story (ideas step 1 review): a last line of words with one number, the value
+  // the last line that checked out has ("The mean is 8 goals", "She saves for 6 weeks"), is a note about the step, so
+  // the solve before it stands, on a story with one unknown. Never words that turn the answer down, compare or say "="
+  // ("not", "at least", "or", "equals": "a equals 4" on a system is a line of math).
+  var SENTENCE_NO = /\b(?:than|least|most|or|o|al menos|como mucho|como m[aá]ximo|mayor|menor|equals?|igual)\b/i;
+  function lineValue(r, P) {
+    if (!r || !r.normalized) return null;
+    var L = parseLine(r.normalized, P.kind === 'statement' ? P.variable : null);
+    if (L.error) return null;
+    if (L.kind === 'expr') return L.vars.length ? null : sideNum(L.node);
+    if (L.kind !== 'statement' || L.special || L.parts.length !== 1) return null;
+    var sd = L.parts[0].sides;
+    if (!L.vars.length) return sideNum(sd[sd.length - 1].node);
+    if (L.vars.length !== 1 || !isolated(L, L.vars[0])) return null;
+    var D = describeSet(L, L.vars[0]);
+    return D && !D.intervals.length && D.points.length === 1 ? D.points[0] : null;
+  }
+  function sentenceAnswer(P, text, res) {
+    var t = String(text == null ? '' : text);
+    if (!res || res.lastOkIndex < 0 || (P.kind !== 'expr' && P.kind !== 'statement') || /[=<>≤≥≠]/.test(t) || MS_REFUSE.test(t) || SENTENCE_NO.test(t)) return false;
+    if (!new RegExp('[' + LETTERS + ']{2,}').test(t)) return false;
+    var nums = t.replace(/(\d),(\d)/g, '$1.$2').match(/-?\d+(?:\.\d+)?(?:\/\d+)?/g) || [];
+    if (nums.length !== 1) return false;
+    var v = lineValue(res.lines[res.lastOkIndex], P), q = nums[0].split('/'), n = q.length === 2 ? Number(q[0]) / Number(q[1]) : Number(q[0]);
+    return v !== null && isFinite(n) && near(v, n, 1e-9);
+  }
+
   function check(problemRaw, lineTexts, opts) {
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
     var raws = lineTexts || [];
-    if (!cleanable(P)) return checkWith(P, raws, opts);
+    if (!cleanable(P)) return commaRead(P, raws, opts);
     var tidy = raws.map(cleanLine);
-    var res = checkWith(P, tidy, opts);
+    var res = commaRead(P, tidy.map(function (t) { return timesX(P, t); }), opts);
+    var su = res && res.ok ? res.firstUnreadable : -1;
+    if (opts && opts.word && su >= 0 && res.firstWrong < 0 && sentenceAnswer(P, tidy[su], res) &&
+      tidy.slice(su + 1).every(function (t) { return !normalize(t); })) {
+      tidy[su] = '';
+      res = commaRead(P, tidy.map(function (t) { return timesX(P, t); }), opts);
+    }
     if (res && res.lines) {
       res.lines.forEach(function (r) {
         if (r.index == null || r.index >= raws.length) return;
@@ -4367,6 +4552,8 @@
     var canGiven = givensEligible(P, word), group = null;
     // one factor, or one part, at a time: the pieces of lastFull, how they join and the latest line on each (branchPieces)
     var zp = null, zpLine = false;
+    // the results of the story's side lines so far (storySide): a later side line may use them; the last one's index
+    var storyKnown = [], lastSide = -1;
     for (var i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
       lines.push(r);
@@ -4406,6 +4593,16 @@
       r.normalized = L.normalized;
       var j = L.kind === 'prime' ? judgePrimeLine(P, L, lastOk) :
         P.kind === 'expr' ? judgeExprLine(P, L, i === lastIdx) : judgeStatementLine(P, L, lastFull, i === lastIdx);
+      // side work on a story with a number answer (storySide): a true line that works out a part of the target is a
+      // side line; one with its result off, where it would be the student's equation, is a slip with the arithmetic
+      if (word && j.status === 'wrong' && P.kind === 'expr' && P.numeric && (L.kind === 'statement' || (L.kind === 'expr' && !lastOk))) {
+        var sw = storySide(P, L, [P.expr, lastOk && lastOk.kind === 'expr' ? lastOk : null], storyKnown);
+        if (sw === 'side') {
+          j = { status: 'side', note: 'side calculation' };
+          storyKnown.push(sideNum(L.kind === 'expr' ? L.node : L.parts[0].sides[0].node));
+          lastSide = i;
+        } else if (sw === 'false' && modelIndex < 0) j = { status: 'wrong', reason: 'false-arithmetic', as: L, notModel: true };
+      }
       // a "prime" line, unless it is a product with a note about its sums ("2(x² + 4) is prime")
       if (L.kind === 'prime' && !j.product) r.claim = 'prime';
       r.status = j.status;
@@ -4416,7 +4613,7 @@
       if (j.readAs || L.readAs) r.readAs = j.readAs || L.readAs;
       lastZeroCheck = !!j.zeroCheck;
       var as = j.as || L;
-      if (word && modelIndex < 0 && (r.status === 'ok' || r.status === 'wrong')) { modelIndex = i; r.model = true; }
+      if (word && modelIndex < 0 && !j.notModel && (r.status === 'ok' || r.status === 'wrong')) { modelIndex = i; r.model = true; }
       if (r.status === 'ok' || r.status === 'wrong') {
         if (as.kind === 'statement') r.solution = r.status === 'ok' && P.exact ? P.exact.text : describeSet(as, P.variable).text;
         else if (as.kind === 'expr') { var pc = exprPoly(as); if (pc) r.simplified = polyToString(pc, P.variable); }
@@ -4469,6 +4666,8 @@
     var state, msg = null;
     if (firstWrong >= 0) state = 'wrong';
     else if (firstUnreadable >= 0) state = 'unreadable';
+    // side work alone on a story (storySide): correct so far, and no line answers the question yet
+    else if (lastOkIndex < 0 && lastSide >= 0) { state = 'incomplete'; msg = withMsg({}, 'fin-side-work'); }
     else if (lastOkIndex < 0) state = nonEmpty.length ? 'no-steps' : 'empty';
     else if (lastZeroCheck) { state = 'incomplete'; msg = withMsg({}, 'fin-keep-going'); }
     else if (word && modelIndex >= 0 && answerOnly(P, lines[modelIndex], lineTexts[modelIndex])) {
@@ -4704,8 +4903,14 @@
   var PAIR_RE = /^\(\s*([^(),]+?)\s*,\s*([^(),]+?)\s*\)$/;
   var SPACED_PAIR_RE = /^([a-z])\s*=\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:\/\d+)?)\s+([a-z])\s*=\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:\/\d+)?)$/;
 
+  // two numbers alone with a comma between them, "2,5" or "-1, 4" (ideas step 1 review): on a system of two letters
+  // they are the point (2, 5), never the decimal 2.5 (one number alone is no answer to a system)
+  var BARE_PAIR = /^\s*([-+]?\s*\d+(?:\.\d+)?)\s*,\s*([-+]?\s*\d+(?:\.\d+)?)\s*\.?\s*$/;
+
   // Read one line of system work into equations (rows), or report why it can't be checked.
   function parseSystemLine(P, raw) {
+    var bp = (P.variables || []).length === 2 ? BARE_PAIR.exec(String(raw == null ? '' : raw).replace(DASH_RE, '-')) : null;
+    if (bp) raw = '(' + bp[1] + ', ' + bp[2] + ')';
     var names = P.variables, s = normalize(raw);
     if (!s) return { kind: 'empty' };
     // "(x, y) = (2, 5)" (either order of the two letters): each value goes to the letter written above it
@@ -5228,7 +5433,8 @@
         new RegExp('(?:^|[^0-9./a-z])' + e + '(?:<=|>=|=|<|>|≈)' + v + '\\b')
       ];
       if (withAnswer) olds.push(new RegExp('(?:answer|answers|solution|solutions|result|respuesta|respuestas|solución|soluciones|resultado)\\s+(?:is|are|will be|should be|es|son|será|serán|debe ser)\\s+(?:' + v + '(?:<=|>=|=|<|>))?' + pm + e + tail));
-      for (j = 0; j < olds.length; j++) if (olds[j].test(texts[0])) return true;
+      // (every spelling: "Is x = 2,5?" says 2.5 as plainly as "Is x = 2.5?")
+      for (j = 0; j < olds.length; j++) for (i = 0; i < texts.length; i++) if (olds[j].test(texts[i])) return true;
     }
     var tail2 = '(?![0-9^]|[./][0-9])(?![a-z(²³])', sign = '[+±]?\\s*\\(?\\s*[+±]?\\s*';
     var res = [
@@ -5357,8 +5563,9 @@
     var u = t;
     if (words) u = u.replace(NUM_WORD_RE, function (m, w, half) { return String(NUM_WORDS[w]) + (half ? '.5' : ''); });
     u = u.replace(/(\d)\s+(?:and a half|y medio|y media)\b/g, '$1.5')
-      // a decimal comma, never a point "(2,3)", a list "1,3,5" or a thousands comma "1,000"
-      .replace(/(^|[^\d(.,])(\d+),(\d{1,2})(?![\d,])/g, '$1$2.$3')
+      // a decimal comma as the engine reads one (normalize): never a point "(2,3)", a list "1,3,5" or a thousands comma
+      // "1,000"; three digits after it are a decimal when the whole part is 0 ("0,125")
+      .replace(/(^|[^\d(.,])(\d+),(\d+)(?![\d,])/g, function (m, a, ip, fp) { return fp.length !== 3 || /^0+$/.test(ip) ? a + ip + '.' + fp : m; })
       // trailing zeros after a decimal point
       .replace(/(\d\.\d*?)0+(?!\d)/g, '$1').replace(/(\d)\.(?!\d)/g, '$1')
       // a mixed number, then (with fractions) a fraction in lowest terms
@@ -5373,7 +5580,13 @@
       // a negative said in words, or "- 3" with a space after a joiner
       .replace(/\b(?:negative|negativo|negativa)\s+(?=\d)/g, '-')
       .replace(/((?:^|[^a-z])[a-z](?:\s+(?:is|es|equals|will be|será|queda|vale|da)\s+|\s*[=:<>≈]\s*))(?:minus|menos|-)\s+(?=\d)/g, '$1-');
-    return u === t ? [t] : [t, u];
+    // to stay on the safe side, three digits after a comma in two more spellings: a decimal ("x = 1,125" is 1.125 to a
+    // reader who writes a decimal comma) and a thousands comma ("x = 2,000" is 2000, as normalize reads it)
+    var out = [t];
+    [u, u.replace(/(^|[^\d(.,])(\d+),(\d{3})(?![\d,])/g, '$1$2.$3'), u.replace(/(\d),(\d{3})(?!\d)/g, '$1$2')].forEach(function (x) {
+      if (out.indexOf(x) < 0) out.push(x);
+    });
+    return out;
   }
 
   // Review fix 6-6: is one of the forms of an answer number said in t in another spelling? A form is found anywhere in
@@ -5621,6 +5834,7 @@
     for (i = a; i < b; i++) { st.from.push(i); st.to.push(i + 1); }
     raw = st.t;
     var R = function (re, rep) { st = mapReplace(st, re, rep); };
+    if (P && cleanable(P) && letterFree(P)) { R(TIMES_X, '$1$2×$3'); raw = st.t; }   // "2 x 9": x typed for times (timesX)
     st = mapBars(st);   // |x − 3| -> abs(x − 3), each piece of "abs(" on its bar
     R(/[−‒–—―﹣－]/g, '-'); R(/[×·∙⋅∗✕✖•]/g, '*'); R(DOLLAR, ''); R(DIV_FRAC, divFrac); R(/[÷∕]/g, '/'); R(/[≤⩽]/g, '<='); R(/[≥⩾]/g, '>='); R(/≠/g, '!=');
     R(SUP_RUN, superscriptRun);
@@ -5632,6 +5846,7 @@
     for (i = 0; i < st.t.length; i++) { var c = st.t.charAt(i).toLowerCase(); if (c.length !== 1) c = st.t.charAt(i); low += c; lf.push(st.from[i]); lt.push(st.to[i]); }
     st = { t: low, from: lf, to: lt };
     R(/\s+/g, ' '); st = mapTrim(st);
+    R(DECIMAL_COMMA, decimalComma);
     R(/(\d),(\d{3})(?!\d)/g, '$1$2');
     st = mapMixed(st);   // "1 1/2" becomes "3/2": the fraction covers the typed mixed number
     R(/[✓✔✗✘☑☒]/g, ' '); R(/\s+/g, ' '); st = mapTrim(st);
@@ -5662,7 +5877,7 @@
   // different kinds). The page uses it for the lines after the first flagged one: a line that continues an earlier
   // slip correctly isn't a new slip. Special lines ("no solution") compare against the line's own solutions.
   function follows(prevText, lineText, P) {
-    if (cleanable(P)) { prevText = cleanLine(prevText); lineText = cleanLine(lineText); }
+    if (cleanable(P)) { prevText = timesX(P, cleanLine(prevText)); lineText = timesX(P, cleanLine(lineText)); }
     if (P && P.kind === 'data') return null;   // data lists (extension 13): each line is its own claim about the data
     if (P && P.kind === 'graph') return null;   // graphs (extension 6): each line is its own claim about the graph
     if (P && P.kind === 'interpret') return null;   // meaning questions (extension 9): each line is its own pick
@@ -5702,7 +5917,7 @@
     return c && c.locate ? c.locate : null;
   }
   function locate(P, prevText, lineText, opts) {
-    if (cleanable(P)) { if (prevText != null) prevText = cleanLine(prevText); lineText = cleanLine(lineText); }
+    if (cleanable(P)) { if (prevText != null) prevText = timesX(P, cleanLine(prevText)); lineText = timesX(P, cleanLine(lineText)); }
     var norm = normalize(lineText), whole = { level: 'line', start: 0, end: norm.length, text: norm };
     if (!P || !P.ok || P.kind === 'system') return whole;
     if (P.kind === 'literal') return whole;

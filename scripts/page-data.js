@@ -52,7 +52,10 @@ const BLOBS = [
   // "Regents practice": the items (each item's `template` and `seed` are the generator's and stay out of the page, like
   // the file's note) and our own layout of NYSED's reference sheet
   { name: 'StepCheckRegentsItems', file: 'regents-items.json', pick: (f) => ({ version: f.version, items: f.items.map((it) => { const o = Object.assign({}, it); delete o.template; delete o.seed; return o; }) }) },
-  { name: 'StepCheckRegentsReference', file: 'regents-reference.json' }
+  { name: 'StepCheckRegentsReference', file: 'regents-reference.json' },
+  // the Learn step's lines of "Today's session" (ideas step 8): { skill: { en: [...], es: [...] } }; the file's note to
+  // its writers (`about`) stays out of the page
+  { name: 'StepCheckLearn', file: 'learn.json', pick: (f) => f.skills }
 ];
 
 function values() {

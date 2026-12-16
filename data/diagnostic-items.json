@@ -1263,11 +1263,11 @@
   },
   {
    "skill": "lin-create-equation",
-   "text": "Solve a + a + 2 = 28",
-   "answer": "a = 13",
+   "text": "Solve n + n + 2 = 28",
+   "answer": "n = 13",
    "level": 3,
-   "story": "Mia is a years old and her brother is 2 years older. Their ages add up to 28. How old is Mia?",
-   "storyEs": "Mia tiene a años y su hermano es 2 años mayor. Sus edades suman 28. ¿Cuántos años tiene Mia?"
+   "story": "Mia is n years old and her brother is 2 years older. Their ages add up to 28. How old is Mia?",
+   "storyEs": "Mia tiene n años y su hermano es 2 años mayor. Sus edades suman 28. ¿Cuántos años tiene Mia?"
   },
   {
    "skill": "lin-create-equation",
