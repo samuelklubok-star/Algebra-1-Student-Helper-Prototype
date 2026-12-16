@@ -521,10 +521,10 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - En {n}, suma el mismo número también al otro lado.
 - `coordinates-swapped` (Swapped x and y in a point):
   - In a point (x, y), which number moves you left or right? Which moves you up or down?
-  - In {n}, check the order in the point. The x-value comes first, then the y-value.
+  - In {n}, which number did you write first in the point? Does it tell you how far left or right?
   - undefined
   - En un punto (x, y), ¿qué número te mueve a los lados? ¿Cuál te mueve arriba o abajo?
-  - En {n}, revisa el orden del punto. Primero va el valor de x y luego el de y.
+  - En {n}, ¿qué número escribiste primero en el punto? ¿Te dice cuánto ir a la izquierda o a la derecha?
 - `correlation-as-cause` (Said one thing causes the other just because they are linked):
   - Could something else make both of these go up together?
   - In {n}, think what else could make both change together. Then read each choice again.

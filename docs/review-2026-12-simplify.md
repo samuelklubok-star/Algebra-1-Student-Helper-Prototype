@@ -1767,7 +1767,9 @@ found 31, because it never tested two correct lines); no simulated student repor
 the leak guard on a picture's tile counts, refuse the tiles when a group's signed count equals the answer, and test
 every correct-prefix state. Source: `measure/M3-verify.md` rows 1 and 1b. **Fixed after the proof** on main's draft
 pull request #138 (`fix-tiles-answer-leak`), merged into `proto/v1`: tiles and term groups draw a number only as written,
-and `test/visuals.js` sweeps every bank and pool problem's correct states against its answer.
+and `test/visuals.js` sweeps every bank and pool problem's correct states against its answer. The page's own second
+lock (the leak guard on a picture's words, `nextPictureOf`, and on a worked example's picture, `exampleCard`) now also
+runs on an empty sheet, against the problem read from its text (`sheetProblem()`; before, it ran only after a Check).
 
 **(b) The one regression: the help ends with no worked example (V1-05, with the matching part of V1-03; reproduced).**
 When "What's next?" cannot plan the line (`x = 18/9`, a graph story, an empty quadratic sheet), the one help ladder
@@ -1781,7 +1783,11 @@ from `exampleFor(attemptSkills())`, then `templateExample`, as `builtInHint(3)` 
 ok. Separately (pre-existing): `statementPlan` should return `simplify-number` for a lone fraction such as 18/9.
 **Fixed after the proof** (`doorExample` in `src/app.js`): ladders A′ and B end on K07's shared choice, also when the plan
 is not ok, so the four cases above end on a fitting example (lin-two-step's, a graph's, completing the square's, and
-Simplify 3(2x − 4)); `test/core.js` (`CORE_ONLY=flows`) checks them in English and Spanish at 1366 and 390 px.
+Simplify 3(2x − 4)); `test/core.js` (`CORE_ONLY=flows`) checks them in English and Spanish at 1366 and 390 px. The
+pre-existing part is fixed too: `statementPlan` names `simplify-number` for a lone letter over a fraction not in lowest
+terms, so on `x = 18/9` rung 1 says "Simplify a number" and the example works an equation to a fraction and simplifies
+it (Solve 3x = 12: x = 12/3, x = 3); when rung 1 names a move, an example that shows that move comes first. An empty
+sheet the plan can't read says "the first move for this problem", never "this line" (`CORE_ONLY=fixer`).
 
 **(c) Wrong verdicts still there (pre-existing).** On a quadratic story that says to decide which value makes sense,
 the correct final choice is flagged ("keeping both solutions", "the ± after a square root"). It happens on all 19 such
@@ -1812,7 +1818,11 @@ the window on 15 of 15 such problems, at both widths. Cause: K18 put the one but
 and the picture, and the page scrolls the verdict into view; the partial fix (`doorIntoView`) does not reach these
 cases. Who: M1 and its verifier; 3 students and 5 reviewers (V1-29). Smallest fix: repeat the button under the newest
 hint, or move the focus to it (the owner's call from K18). Source: `measure/M1-verify.md` corrections 1 and 2,
-`merge/fix.md` item 5.
+`merge/fix.md` item 5. **Fixed after the proof, the first way** (the owner can still pick the other): a copy of the door
+sits under the newest rung (`#door-again`), with the door's own words and count; it shows while the door's row is out of
+the window and stays out of sight until the keyboard reaches it while that row is in view, so the window holds one door
+and one Tab past the newest hint reaches it. On a phone the math keys step aside on Check and come back when a line
+takes the focus; on a graph problem Check and the door sit right under the lines, over the grid (`CORE_ONLY=fixer`).
 
 **(g) Patience quits rose: 9 visits, against 6 and 7.** 5 of the 9 follow the longer linked sets with no "you
 finished" line: S02, S10 (both visits), S11 and S13 (inferred). After the last problem, "Next problem" goes back to

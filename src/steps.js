@@ -49,11 +49,23 @@
     var z = zeroLetter(T);
     return z ? { move: 'classify', desc: 'zero-letter', letter: String(z.variable).replace(/[^a-z]/g, '').charAt(0) || null, focus: span(z.start, z.end) } : null;
   }
+  // a number term written as one fraction with a bar whose written top and bottom are not its lowest terms (18/9, 10/4)
+  function reducible(u) {
+    var m = /^[+\-−]?\s*(\d+)\s*\/\s*(\d+)$/.exec(String(u.text || '').trim());
+    return !!m && u.written === 'fraction' && (Number(m[1]) !== Math.abs(u.coef.n) || Number(m[2]) !== u.coef.d);
+  }
   function statementPlan(P, norm, T) {
     var sides = T.sides, i, s, t;
     var ineq = T.kind === 'inequality';
     // 1. parentheses with a number in front (or a minus): distribute
     for (s = 0; s < sides.length; s++) if (sides[s].groups.length) { var g = sides[s].groups[0]; return { move: 'distribute', focus: span(g.start, g.end) }; }
+    // 1b. the letter alone and one number written with a bar that is not in lowest terms across (x = 18/9, x = 10/4): the
+    // letter is by itself, so simplify the number (as the engine's verdict says), never clear the fractions
+    if (sides.length === 2) for (s = 0; s < 2; s++) {
+      var lone = sides[s].terms, across = sides[1 - s].terms;
+      if (lone.length === 1 && lone[0].variable && lone[0].power === 1 && lone[0].coef.n === 1 && lone[0].coef.d === 1 &&
+        across.length === 1 && !across[0].variable && reducible(across[0])) return { move: 'simplify-number', focus: span(across[0].start, across[0].end) };
+    }
     // 2. a fraction or decimal coefficient: clear the fractions (a fraction with no letter, like 1/2 alone, counts too)
     for (s = 0; s < sides.length; s++) for (i = 0; i < sides[s].terms.length; i++) {
       t = sides[s].terms[i];
@@ -529,6 +541,11 @@
       var a = pick([2, 3, 4, 5, 6], r), b = pick([2, 3, 4], r), c = pick([1, 2, 3, 5], r);
       return { problem: 'Simplify ' + a + ' + ' + b + ' × ' + c, steps: [a + ' + ' + (b * c), String(a + b * c)], point: { key: 'why-order', params: {} } };
     },
+    // the letter alone over a fraction to simplify (x = 18/9): divide both sides, write the fraction, then simplify it
+    'simplify-number-statement': function (r) {
+      var a = pick([2, 3, 4, 6], r), q = pick([3, 4, 5, 7].filter(function (x) { return x !== a; }), r), b = a * q;
+      return { problem: 'Solve ' + a + 'x = ' + b, steps: ['x = ' + b + '/' + a, 'x = ' + q], point: { key: 'why-simplify-fraction', params: { a: a, b: b, q: q } } };
+    },
     power: function (r) {
       var a = pick([2, 3, 4, 5, 6], r);
       return { problem: 'Simplify (−' + a + ')²', steps: ['(−' + a + ')(−' + a + ')', String(a * a)], point: { key: 'why-power', params: { a: a } } };
@@ -661,6 +678,8 @@
     if (pl.move === 'substitute' && pl.kind === 'system') return BUILD['substitute-system'];
     if (pl.move === 'rewrite-form' && pl.kind !== 'expr') return BUILD['rewrite-form-power'];
     if (pl.move === 'complete-square' && pl.vertex) return BUILD['complete-square-vertex'];
+    // the letter alone over a fraction (x = 18/9, plan step 1b): an equation that ends the same way, not a number sum
+    if (pl.move === 'simplify-number' && pl.kind === 'statement' && /^\s*[a-z]\s*=\s*[+\-\u2212]?\d+\s*\/\s*\d+\s*$/.test(pl.text || '')) return BUILD['simplify-number-statement'];
     return BUILD[pl.move];
   }
   // hasExample(pl): false when example() gives none for this plan whatever the numbers (the page then says so at level 3

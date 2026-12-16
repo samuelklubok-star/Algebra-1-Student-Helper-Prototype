@@ -101,8 +101,15 @@ const FULL_MODE = '(() => { const prev = Object.getOwnPropertyDescriptor(window,
 // { fold: true }, and E2E_FOLD=1 runs every check with the fold on.
 // K27: the student pages are built with core mode on (src/look-config.js core.on); the existing checks run on the full
 // page, so the five page openers add CORE_OFF (E2E_CORE=1 runs them on the core page instead). Test-only, chained like NO_FOLD.
-const E2E_CORE_CARD = !!process.env.E2E_CORE;   // the hand-off card is teacherCard(): K17's on the core page, main's on the full page
-const CORE_OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.core) v.core.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+// The teacher page reads what the student page at / does (window.StepCheckStudentPage, from build.js): CORE_OFF gives it
+// the full page's (card codes and ?unit=), so the checks of its card code reader and the maker's Unit run as written.
+// E2E_CORE=1: the sections below were written for the full page (they press the topic pills, the Practice tab's tabs,
+// "See an example" and "What's next?"); on the core page they stop at the first such control. So E2E_CORE=1 runs only
+// the sections in CORE_RUNS and names every other one as left out; test/core.js checks the core page (the calm budget,
+// the review's flows, the door, the hand-off card K17, the new ids, the switch matrix).
+const CORE_RUNS = ['reteach'];
+const CORE_OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.core) v.core.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); ' +
+  'Object.defineProperty(window, "StepCheckStudentPage", { configurable: true, get() { return { core: false, cardcode: true, pacing: true }; }, set(v) { /* the full page\'s */ } }); })();';
 const NO_FOLD = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.practice) v.practice.fold = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 const NO_SPEECH = '(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) { /* as it is */ } })();';
 // The owner's "one way in" rule (docs/design-system.md, Buttons): a tab never shows two filled (primary) buttons in the
@@ -15342,10 +15349,8 @@ async function dec3Checks(browser) {
     ok('dec-3: … with the solvedWithHelp XP line (+' + XP.solvedWithHelp + ')', body.includes(xp('en', 'game-xp-help', XP.solvedWithHelp)) && !body.includes(STR.en['game-xp-alone'].split('{n}')[0]), body.slice(0, 300));
     ok('dec-3: … and the strip says it was solved with help (it does not count toward done)', strip.includes(stripHelp('en')), strip);
     let t = await card(page);
-    // K17 (version 1): the card's line per problem; "with help" is the pressed notion (K18, K20) with the help named
-    // the card follows teacherCard(): version 1's per-problem card (K17) on the core page, main's closed card on the full page
-    if (E2E_CORE_CARD) ok('dec-3: the teacher card says the problem was done with help: an example', /: done with help: an example/.test(t) && !/Done with no help asked/.test(t), t.slice(0, 300));
-    else ok('dec-3: the teacher card says "Finished alone: 0. With help: 1."', t.includes('Finished alone: 0. With help: 1.'), t.slice(0, 300));
+    // main's closed card (the full page); the core page's per-problem card (K17) is checked by test/core.js
+    ok('dec-3: the teacher card says "Finished alone: 0. With help: 1."', t.includes('Finished alone: 0. With help: 1.'), t.slice(0, 300));
 
     await open(page, 'lin-3');
     for (let k = 0; k < 4; k++) await keyPress(page, '#btn-next');
@@ -15354,8 +15359,7 @@ async function dec3Checks(browser) {
     c = await cele(page); body = await text(page, '#feedback-body');
     ok('dec-3: "What\'s next?" level 4 (keyboard) showed its example, then the solve says "' + STR.en['cele-help'] + '", +' + XP.solvedWithHelp + ' XP', l4 && !!c && c.kind === 'help' && body.includes(xp('en', 'game-xp-help', XP.solvedWithHelp)), JSON.stringify(c));
     t = await card(page);
-    if (E2E_CORE_CARD) ok('dec-3: the teacher card says the second problem was done with help: What\'s next? step 4', /done with help: [^.]*What's next\? step 4/.test(t) && !/Done with no help asked/.test(t), t.slice(0, 300));
-    else ok('dec-3: the teacher card says "Finished alone: 0. With help: 2."', t.includes('Finished alone: 0. With help: 2.'), t.slice(0, 300));
+    ok('dec-3: the teacher card says "Finished alone: 0. With help: 2."', t.includes('Finished alone: 0. With help: 2.'), t.slice(0, 300));
 
     await open(page, 'lin-8');
     for (let k = 0; k < 3; k++) await keyPress(page, '#btn-next');
@@ -15365,8 +15369,7 @@ async function dec3Checks(browser) {
     ok('dec-3: "What\'s next?" levels 1 to 3 only: the solve is still on her own ("' + STR.en['cele-alone'] + '", +' + XP.solvedAlone + ' XP)', l3.three && !l3.four && !!c && c.kind === 'alone' && c.words === STR.en['cele-alone'] && body.includes(xp('en', 'game-xp-alone', XP.solvedAlone)), JSON.stringify({ c, l3 }));
     t = await card(page);
     // (the tree counts levels 1 to 3 as no help: decision 3; the card names the presses: K18 "pressed", never "no help asked")
-    if (E2E_CORE_CARD) ok('dec-3: the teacher card says the third problem was done with help, naming What\'s next? steps 1 to 3, never "no help asked"', /Solve 5x \+ 8 = 43: done with help: [^.]*What's next\? step 1/.test(t) && !/Done with no help asked/.test(t), t.slice(0, 400));
-    else ok('dec-3: the teacher card says "Finished alone: 1. With help: 2."', t.includes('Finished alone: 1. With help: 2.'), t.slice(0, 300));
+    ok('dec-3: the teacher card says "Finished alone: 1. With help: 2."', t.includes('Finished alone: 1. With help: 2.'), t.slice(0, 300));
     ok('dec-3 (English): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
@@ -15390,8 +15393,7 @@ async function dec3Checks(browser) {
     c = await cele(page);
     ok('dec-3: "What\'s next?" level 4 with "' + STR.en['nx-l4-none'] + '" only: the solve is on her own', !!none && !none.ex && none.text.includes(STR.en['nx-l4-none']) && !!c && c.kind === 'alone', JSON.stringify({ c, none }));
     const t = await card(page);
-    if (E2E_CORE_CARD) ok('dec-3: the teacher card: the example\'s kind note alone is no help ("Done with no help asked"); the What\'s next? presses are named', /Done with no help asked: Solve 5x − 7 = 3x \+ 9\./.test(t) && /Solve −3\(x − 4\) \+ 2x = 10: done with help: [^.]*What's next\? step 1/.test(t), t.slice(0, 400));
-    else ok('dec-3: the teacher card says "Finished alone: 2. With help: 0."', t.includes('Finished alone: 2. With help: 0.'), t.slice(0, 300));
+    ok('dec-3: the teacher card says "Finished alone: 2. With help: 0."', t.includes('Finished alone: 2. With help: 0.'), t.slice(0, 300));
     ok('dec-3 (kind notes): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
@@ -15410,8 +15412,7 @@ async function dec3Checks(browser) {
     const c = await cele(page), body = await text(page, '#feedback-body');
     ok('dec-3: after the warm-up, the solve is still on her own ("' + STR.en['cele-example'] + '", +' + XP.solvedAlone + ' XP)', shown.length === 3 && !!c && c.kind === 'example' && body.includes(xp('en', 'game-xp-alone', XP.solvedAlone)), JSON.stringify({ c, shown }));
     const t = await card(page);
-    if (E2E_CORE_CARD) ok('dec-3: the teacher card after the warm-up says "Done with no help asked"', /Done with no help asked: problem \d+\./.test(t), t.slice(0, 300));
-    else ok('dec-3: the teacher card after the warm-up says "Finished alone: 1. With help: 0."', t.includes('Finished alone: 1. With help: 0.'), t.slice(0, 300));
+    ok('dec-3: the teacher card after the warm-up says "Finished alone: 1. With help: 0."', t.includes('Finished alone: 1. With help: 0.'), t.slice(0, 300));
     ok('dec-3 (warm-up): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
@@ -18994,6 +18995,11 @@ async function saveLineChecks(browser) {
 
 let browser;
 (async () => {
+  if (process.env.E2E_CORE && CORE_RUNS.indexOf(process.env.E2E_ONLY || '') < 0) {
+    console.log('E2E_CORE=1: ' + (process.env.E2E_ONLY ? 'section "' + process.env.E2E_ONLY + '"' : 'the whole run') + ' presses controls only the full page has (the topic pills, the Practice tab\'s tabs, ' +
+      '"See an example", "What\'s next?"), so it is left out on the core page. Sections that run with E2E_CORE=1: ' + CORE_RUNS.join(', ') + '. The core page is checked by node test/core.js.');
+    return;
+  }
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
   // E2E_ONLY=explorer runs the skill tree explorer's checks alone (for working on dist/tree-explorer.html)
   if (process.env.E2E_ONLY === 'explorer') { await explorerChecks(browser); await finish(); return; }

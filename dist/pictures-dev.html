@@ -525,6 +525,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .art-slot { flex: none; display: inline-grid; line-height: 0; }
 .art-slot svg { width: 6rem; height: auto; max-width: 100%; }
 @media (max-width: 30rem) { .art-slot svg { width: 4.5rem; } }
+/* large text on a phone: the decoration steps aside, so the sentence beside it keeps a column it can be read in */
+@media (max-width: 30rem) { :root[data-text="large"] .art-slot, :root[data-text="xl"] .art-slot { display: none; } }
 
 /* the coach box: a warm card that floats over the panel, with a small rounded speech tail pointing up at the words
    above it (a voice, not a character: no face, no avatar, no name) */
@@ -1907,6 +1909,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 /* ---- core mode (the Simplify review's version 1: K18, K19, K21). html.is-core is set by src/app.js coreInit. */
 .is-core .eyebrow, .is-core .step-no { display: none; }
+/* core has no eyebrow, so the header's buttons sit at the left from the start: they stay there while working too */
+.is-core .masthead.is-short .masthead__top { justify-content: space-between; }
 .is-core #lines .row:only-child .row-del { display: none; }
 .core-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); }
 .core-skill-line { margin: 0; color: var(--ink-2); font-size: var(--step--1); }
@@ -1923,6 +1927,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .door-after { margin: var(--space-2) 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .door-after:empty { display: none; }
 .door-end p { margin: 0; }
+/* the door again under the newest rung (src/app.js coreSetup): out of sight while the door's own row is in the window,
+   until the keyboard reaches it */
+.door-again { margin: var(--space-3) 0 0; }
+.door-again.is-quiet:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; }
+@media (max-width: 40rem) { .sheet-tools.keys-tucked > #keys { display: none; } }
 .is-core #work .check-row { margin-top: var(--space-3); }
 /* the footer sits below the work's first window on a short core page (the calm budget: the work's 5 controls only) */
 .is-core .foot { margin-top: max(var(--space-6, 3rem), 22vh); }
@@ -17405,6 +17414,8 @@ html { scrollbar-gutter: stable; }
     // core (V1-05): the door's words when it can't plan the line; a similar example comes next, or nothing does
     'door-unknown': 'I can’t name the next move for this line yet. A similar example can help.',
     'door-unknown-end': 'I can’t name the next move for this line yet.',
+    'door-unknown-problem': 'I can’t name the first move for this problem yet. A similar example can help.',
+    'door-unknown-end-problem': 'I can’t name the first move for this problem yet.',
     'nx-swap': 'Now write it with {v} on the left.',
     'nx-offer': 'If you’re stuck, press “What’s next?” for one small step.',
     'nx-level': 'Help {k} of {n}',
@@ -17474,6 +17485,7 @@ html { scrollbar-gutter: stable; }
     'why-clear': 'Multiplying every term by {a} clears the fraction.',
     'why-classify': 'The letters dropped out and a false statement is left, so no number works.',
     'why-order': 'Multiplying comes before adding.',
+    'why-simplify-fraction': 'The fraction bar means divide: {b} divided by {a} is {q}.',
     'why-power': 'The parentheses mean the whole −{a} is squared, and a negative times a negative is positive.',
     'why-multiply-signed': 'A negative times a positive is negative.',
     'why-add-signed': 'Start at −{a} and move {b} to the right.',
@@ -18998,6 +19010,8 @@ html { scrollbar-gutter: stable; }
     'nx-unknown': 'Todavía no puedo planear el siguiente movimiento para esta línea. Una pista puede ayudar.',
     'door-unknown': 'Todavía no puedo nombrar el siguiente movimiento para esta línea. Un ejemplo parecido puede ayudar.',
     'door-unknown-end': 'Todavía no puedo nombrar el siguiente movimiento para esta línea.',
+    'door-unknown-problem': 'Todavía no puedo nombrar el primer movimiento para este problema. Un ejemplo parecido puede ayudar.',
+    'door-unknown-end-problem': 'Todavía no puedo nombrar el primer movimiento para este problema.',
     'nx-swap': 'Ahora escríbelo con {v} a la izquierda.',
     'nx-offer': 'Si te atoras, toca “¿Qué sigue?” para un pasito.',
     'nx-level': 'Ayuda {k} de {n}',
@@ -19064,6 +19078,7 @@ html { scrollbar-gutter: stable; }
     'why-clear': 'Multiplicar cada término por {a} quita la fracción.',
     'why-classify': 'Las letras se fueron y queda una afirmación falsa, así que ningún número funciona.',
     'why-order': 'Multiplicar va antes que sumar.',
+    'why-simplify-fraction': 'La raya de la fracción quiere decir dividir: {b} entre {a} es {q}.',
     'why-power': 'El paréntesis dice que todo el −{a} se eleva al cuadrado, y negativo por negativo es positivo.',
     'why-multiply-signed': 'Negativo por positivo es negativo.',
     'why-add-signed': 'Empieza en −{a} y muévete {b} a la derecha.',
@@ -19691,7 +19706,7 @@ html { scrollbar-gutter: stable; }
       'correlation-as-cause': ['Dijo que una cosa causa la otra solo porque están relacionadas', '¿Podría otra cosa hacer que ambas suban juntas?', 'En {n}, piensa qué más las haría cambiar juntas. Luego lee de nuevo cada opción.'],
       'early-values-only': ['Decidió cuál crece más rápido mirando solo los primeros valores', '¿Qué sucede con cada una más allá de los primeros valores?', 'En {n}, mira también entradas más grandes. ¿Cuál va adelante cuando las entradas son grandes?'],
       // graphs (Part 4, item 15a; extension 6)
-      'coordinates-swapped': ['Cambió el orden de x e y en un punto', 'En un punto (x, y), ¿qué número te mueve a los lados? ¿Cuál te mueve arriba o abajo?', 'En {n}, revisa el orden del punto. Primero va el valor de x y luego el de y.'],
+      'coordinates-swapped': ['Cambió el orden de x e y en un punto', 'En un punto (x, y), ¿qué número te mueve a los lados? ¿Cuál te mueve arriba o abajo?', 'En {n}, ¿qué número escribiste primero en el punto? ¿Te dice cuánto ir a la izquierda o a la derecha?'],
       'boundary-dashed-solid': ['Usó una línea discontinua con ≤ o ≥, o una continua con < o >', '¿Los puntos de la línea del borde son soluciones? ¿Qué signo te lo dice?', 'En {n}, mira el signo de desigualdad. Con < o > la línea es discontinua, y con ≤ o ≥ es continua.'],
       'shaded-wrong-side': ['Sombreó el otro lado del borde', 'Elige un punto para comprobar, como (0, 0). ¿Hace verdadera la desigualdad?', 'En {n}, pon un punto para comprobar en la desigualdad. Si la hace verdadera, sombrea el lado de ese punto.'],
       'interval-uses-y': ['Escribió un intervalo con valores de y en vez de valores de x', 'Donde una gráfica sube o baja son valores de x. ¿Qué valor de x hay en la vuelta?', 'En {n}, usa la x de la vuelta.'],

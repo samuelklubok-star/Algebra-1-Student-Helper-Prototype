@@ -514,6 +514,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .art-slot { flex: none; display: inline-grid; line-height: 0; }
 .art-slot svg { width: 6rem; height: auto; max-width: 100%; }
 @media (max-width: 30rem) { .art-slot svg { width: 4.5rem; } }
+/* large text on a phone: the decoration steps aside, so the sentence beside it keeps a column it can be read in */
+@media (max-width: 30rem) { :root[data-text="large"] .art-slot, :root[data-text="xl"] .art-slot { display: none; } }
 
 /* the coach box: a warm card that floats over the panel, with a small rounded speech tail pointing up at the words
    above it (a voice, not a character: no face, no avatar, no name) */
@@ -1896,6 +1898,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 /* ---- core mode (the Simplify review's version 1: K18, K19, K21). html.is-core is set by src/app.js coreInit. */
 .is-core .eyebrow, .is-core .step-no { display: none; }
+/* core has no eyebrow, so the header's buttons sit at the left from the start: they stay there while working too */
+.is-core .masthead.is-short .masthead__top { justify-content: space-between; }
 .is-core #lines .row:only-child .row-del { display: none; }
 .core-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); }
 .core-skill-line { margin: 0; color: var(--ink-2); font-size: var(--step--1); }
@@ -1912,6 +1916,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .door-after { margin: var(--space-2) 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .door-after:empty { display: none; }
 .door-end p { margin: 0; }
+/* the door again under the newest rung (src/app.js coreSetup): out of sight while the door's own row is in the window,
+   until the keyboard reaches it */
+.door-again { margin: var(--space-3) 0 0; }
+.door-again.is-quiet:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; }
+@media (max-width: 40rem) { .sheet-tools.keys-tucked > #keys { display: none; } }
 .is-core #work .check-row { margin-top: var(--space-3); }
 /* the footer sits below the work's first window on a short core page (the calm budget: the work's 5 controls only) */
 .is-core .foot { margin-top: max(var(--space-6, 3rem), 22vh); }

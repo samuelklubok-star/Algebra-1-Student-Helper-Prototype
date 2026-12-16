@@ -85,7 +85,8 @@ function build() {
   lines.push('  name or markup (only math and the words of a problem ride in a link) and a classification question (by its id only).');
   lines.push('- **Keys only the core page reads.** `from=<n>` (start at problem n, at most ' + core.fromMax + '), `example=1` (a worked example of the set\'s');
   lines.push('  skill first, checked against every problem of the set), `text=large` or `text=xl` (large text for the visit), and');
-  lines.push('  `lang=` after `#` too. `class=` and `unit=` work on both pages.');
+  lines.push('  `lang=` after `#` too. `class=` works on both pages; `unit=` only on the full page (`dist/full.html`): the core page');
+  lines.push('  has no path for a unit to steer, so it opens as usual and the teacher view\'s copied links leave `unit=` out.');
   lines.push('- **The teacher view.** On the core page a link with `set`, `skill`, `standard` or `p` never turns the teacher view on,');
   lines.push('  even with `teacher=1`; on the full page `&teacher=1` turns it on, as the printables need.');
   lines.push('');

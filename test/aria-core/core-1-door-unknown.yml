@@ -1,0 +1,15 @@
+- region "Show your work":
+  - heading "Show your work" [level=2]
+  - button "All problems"
+  - paragraph:
+    - strong: Problem 1 of 1 from your teacher
+    - text: · Describe the effect of f(x) + k on a graph and find k
+  - paragraph: g(x) = f(x) + 9. How does the graph of g compare to the graph of f?
+  - button "Read the problem aloud"
+  - list "Your steps":
+    - listitem:
+      - textbox "Step 1":
+        - /placeholder: Which way it moves, and how far
+  - button "Check my work"
+  - button "Show me a similar example"
+  - text: Press Enter for a new line. Hint 1 of 2

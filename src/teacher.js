@@ -36,6 +36,10 @@
   var REFRESH_MS = 45000;          // the dashboard's own refresh while its tab is visible (K25: 30 to 60 s)
   var BACKOFF_MAX_MS = 300000;     // K25 §2: after failures the wait doubles, up to 5 minutes
   var MAX_PICK = (LCFG.core && LCFG.core.maxTyped) || 8;   // the core page's limit (K24: tick up to 8)
+  // what the student page at / does (build.js, from src/look-config.js): on the core page there is no card code and no
+  // ?unit=, so "Read a card code" and the maker's Unit stay away and its words say what is true there. No value: the
+  // full page (every tool, its words as before).
+  var SP = window.StepCheckStudentPage || { core: false, cardcode: true, pacing: true };
 
   // ---------------------------------------------------------------- DOM helpers (same as src/app.js)
   function $(id) { return document.getElementById(id); }
@@ -218,7 +222,8 @@
   }
   function makerPanel(cls) {
     var P = state.pick;
-    var sec = panel('maker-title', cls ? 'Make a link for class ' + cls : 'Make a link for your class',
+    // (its own name, so it reads apart from "Make a link for my class" further down: the fixer's review of version 1)
+    var sec = panel('maker-title', cls ? 'Make a link to one skill for class ' + cls : 'Make a link to one skill',
       'Pick a topic and a skill; students who open the link start on its first problem.' + (cls ? '' : ' This page shows no answers.'));
     // the regions, then the region's skills: buttons that say which one is picked (aria-pressed), as the student picker does
     var pickList = function (id, label, items, now, onPick) {
@@ -707,7 +712,8 @@
     if (!sec) sec = lk.node = h('section', { class: 'panel t-links', id: 'lk', 'aria-labelledby': 'lk-title' });
     clear(sec);
     sec.appendChild(h('h2', { class: 'step-title', id: 'lk-title', tabindex: '-1' }, 'Make a link for my class'));
-    sec.appendChild(h('p', { class: 't-sub', text: 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems or a unit only, never anything about a student.' }));
+    sec.appendChild(h('p', { class: 't-sub', text: SP.core ? 'For a standard, problems by id or your own worksheet. Students who open the link start on its first problem. The link holds problems only, never anything about a student.'
+      : 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems or a unit only, never anything about a student.' }));
     var fs = h('fieldset', { class: 'lk-kinds' }, h('legend', { text: 'What the link opens' }));
     LK_KINDS.forEach(function (k) {
       var r = h('input', { type: 'radio', name: 'lk-kind', id: 'lk-kind-' + k.id, value: k.id, checked: lk.kind === k.id });
@@ -718,11 +724,14 @@
     sec.appendChild(lkPicker());
     // class pacing (ideas step 5): the unit the class is on; the student's path, today's quest and "Today's session"
     // follow it (?unit=), and nothing is locked
-    var su = h('select', { id: 'lk-unit', class: 'lk-select', 'aria-describedby': 'lk-unit-note' }, h('option', { value: '', text: 'No unit' }));
-    LM.units.forEach(function (u) { su.appendChild(h('option', { value: u.id, text: u.name })); });
-    su.value = lk.unit;
-    su.addEventListener('change', function () { lk.unit = su.value; lkStale(); });
-    sec.appendChild(lkField('lk-unit', 'Unit (optional)', su, 'Students’ suggested practice follows this unit. Nothing is locked. Leave the skill empty for a link that only sets the unit.'));
+    // (only when the student page reads ?unit=: the core page has no path for a unit to steer)
+    if (SP.pacing) {
+      var su = h('select', { id: 'lk-unit', class: 'lk-select', 'aria-describedby': 'lk-unit-note' }, h('option', { value: '', text: 'No unit' }));
+      LM.units.forEach(function (u) { su.appendChild(h('option', { value: u.id, text: u.name })); });
+      su.value = lk.unit;
+      su.addEventListener('change', function () { lk.unit = su.value; lkStale(); });
+      sec.appendChild(lkField('lk-unit', 'Unit (optional)', su, 'Students’ suggested practice follows this unit. Nothing is locked. Leave the skill empty for a link that only sets the unit.'));
+    } else lk.unit = '';
     var cls = h('input', { type: 'text', id: 'lk-class', class: 'lk-class', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', maxlength: '12', 'aria-describedby': 'lk-class-note' });
     cls.value = lk.cls;
     cls.addEventListener('input', function () { lk.cls = cls.value; lk.clsTouched = true; lkStale(); });
@@ -851,7 +860,7 @@
   var CCD = window.StepCheckCardCode, SKN = window.StepCheckSkills || {};
   var cc = { node: null };
   function ccPlace(main) {
-    if (!CCD) return;
+    if (!CCD || !SP.cardcode) return;   // the core student page makes no card code (cardcode is off there)
     if (!cc.node) {
       cc.node = panel('cc-title', 'Read a card code');
       cc.node.id = 'cc-panel';

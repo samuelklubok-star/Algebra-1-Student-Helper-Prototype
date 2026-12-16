@@ -542,7 +542,10 @@ class code with `&` (`/?class=K7M2QX&skill=lin-distribute`). Every link, with ho
 [`docs/teacher-links.md`](docs/teacher-links.md). The set is in the address only: nothing is stored or sent, and the
 link holds problems, never anything about a student.
 
-**Class pacing: follow the unit you are teaching.** Add `unit=` with a skill tree region to any student link, or use
+**Class pacing: follow the unit you are teaching.** This works on the full page (`dist/full.html`) only: the core page
+(`dist/standalone.html`, the one `/` serves) has no path for a unit to steer, opens as usual with `unit=` in its
+address, and the teacher page hides its **Unit** picker while it links to the core page. Which page your teachers get is
+the owner's choice (`core` in `src/look-config.js`). Add `unit=` with a skill tree region to any student link, or use
 it alone: `/?unit=quadratics`, `/?class=K7M2QX&unit=linear-equations`. Each region's name and a few plain words work
 too (`equations`, `stats`, `Lines and graphs`; the list is in [`docs/teacher-links.md`](docs/teacher-links.md)). Each
 student's "Next on your path", today's quest and "Today's session" then pick skills of that unit. When the unit's
@@ -555,7 +558,9 @@ works as usual. **Make a link for my class** has a **Unit** picker; a unit with 
 sets the unit. Only students who open a link with the unit follow it, so share that link in place of the plain join
 link. Nothing about it is stored or sent.
 
-**Card codes: read a student's card from your desk.** The card behind **Show your teacher** ends with one line,
+**Card codes: read a student's card from your desk.** This works on the full page (`dist/full.html`) only: the core
+page's card (`dist/standalone.html`, the one `/` serves) makes no code, so the teacher page leaves out **Read a card
+code** while it links to the core page. The card behind **Show your teacher** on the full page ends with one line,
 "Card code: 5D5S-02GG-80ZB-D" (4 characters for an empty card, 13 to 19 for a typical one). Type it into **Read a card
 code** on the teacher page (`/teacher`) or in the teacher view, and the same five lines appear on your screen, drawn by
 the same code the student page uses. Any case, spaces and dashes are fine, and so is a line copied with its "Card code:"

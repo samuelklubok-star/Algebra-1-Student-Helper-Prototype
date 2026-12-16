@@ -522,6 +522,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .art-slot { flex: none; display: inline-grid; line-height: 0; }
 .art-slot svg { width: 6rem; height: auto; max-width: 100%; }
 @media (max-width: 30rem) { .art-slot svg { width: 4.5rem; } }
+/* large text on a phone: the decoration steps aside, so the sentence beside it keeps a column it can be read in */
+@media (max-width: 30rem) { :root[data-text="large"] .art-slot, :root[data-text="xl"] .art-slot { display: none; } }
 
 /* the coach box: a warm card that floats over the panel, with a small rounded speech tail pointing up at the words
    above it (a voice, not a character: no face, no avatar, no name) */
@@ -1904,6 +1906,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 /* ---- core mode (the Simplify review's version 1: K18, K19, K21). html.is-core is set by src/app.js coreInit. */
 .is-core .eyebrow, .is-core .step-no { display: none; }
+/* core has no eyebrow, so the header's buttons sit at the left from the start: they stay there while working too */
+.is-core .masthead.is-short .masthead__top { justify-content: space-between; }
 .is-core #lines .row:only-child .row-del { display: none; }
 .core-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); }
 .core-skill-line { margin: 0; color: var(--ink-2); font-size: var(--step--1); }
@@ -1920,6 +1924,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .door-after { margin: var(--space-2) 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .door-after:empty { display: none; }
 .door-end p { margin: 0; }
+/* the door again under the newest rung (src/app.js coreSetup): out of sight while the door's own row is in the window,
+   until the keyboard reaches it */
+.door-again { margin: var(--space-3) 0 0; }
+.door-again.is-quiet:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; }
+@media (max-width: 40rem) { .sheet-tools.keys-tucked > #keys { display: none; } }
 .is-core #work .check-row { margin-top: var(--space-3); }
 /* the footer sits below the work's first window on a short core page (the calm budget: the work's 5 controls only) */
 .is-core .foot { margin-top: max(var(--space-6, 3rem), 22vh); }
@@ -15652,7 +15661,7 @@ StepCheckBoot.add("problems.js", (function () {
       nudge: 'In {n}, look at bigger inputs too. Which one is ahead when the inputs get large?' },
     { id: 'coordinates-swapped', label: 'Swapped x and y in a point', skill: 'found-plot-points', errorType: 'graphing',
       question: 'In a point (x, y), which number moves you left or right? Which moves you up or down?',
-      nudge: 'In {n}, check the order in the point. The x-value comes first, then the y-value.' },
+      nudge: 'In {n}, which number did you write first in the point? Does it tell you how far left or right?' },
     { id: 'boundary-dashed-solid', label: 'Used a dashed line for ≤ or ≥, or a solid line for < or >', skill: 'sys-ineq-graph', errorType: 'graphing',
       question: 'Are the points on the boundary line solutions? Which sign tells you that?',
       nudge: 'In {n}, look at the inequality sign. With < or > the line is dashed, and with ≤ or ≥ it is solid.' },
@@ -16993,6 +17002,8 @@ StepCheckBoot.add("strings.js", (function () {
     'nx-unknown': 'I can’t plan the next move for this line yet. A hint can still help.',
     'door-unknown': 'I can’t name the next move for this line yet. A similar example can help.',
     'door-unknown-end': 'I can’t name the next move for this line yet.',
+    'door-unknown-problem': 'I can’t name the first move for this problem yet. A similar example can help.',
+    'door-unknown-end-problem': 'I can’t name the first move for this problem yet.',
     'nx-swap': 'Now write it with {v} on the left.',
     'nx-offer': 'If you’re stuck, press “What’s next?” for one small step.',
     'nx-level': 'Help {k} of {n}',
@@ -17057,6 +17068,7 @@ StepCheckBoot.add("strings.js", (function () {
     'why-clear': 'Multiplying every term by {a} clears the fraction.',
     'why-classify': 'The letters dropped out and a false statement is left, so no number works.',
     'why-order': 'Multiplying comes before adding.',
+    'why-simplify-fraction': 'The fraction bar means divide: {b} divided by {a} is {q}.',
     'why-power': 'The parentheses mean the whole −{a} is squared, and a negative times a negative is positive.',
     'why-multiply-signed': 'A negative times a positive is negative.',
     'why-add-signed': 'Start at −{a} and move {b} to the right.',
@@ -18506,6 +18518,8 @@ StepCheckBoot.add("strings.js", (function () {
     'nx-unknown': 'Todavía no puedo planear el siguiente movimiento para esta línea. Una pista puede ayudar.',
     'door-unknown': 'Todavía no puedo nombrar el siguiente movimiento para esta línea. Un ejemplo parecido puede ayudar.',
     'door-unknown-end': 'Todavía no puedo nombrar el siguiente movimiento para esta línea.',
+    'door-unknown-problem': 'Todavía no puedo nombrar el primer movimiento para este problema. Un ejemplo parecido puede ayudar.',
+    'door-unknown-end-problem': 'Todavía no puedo nombrar el primer movimiento para este problema.',
     'nx-swap': 'Ahora escríbelo con {v} a la izquierda.',
     'nx-offer': 'Si te atoras, toca “¿Qué sigue?” para un pasito.',
     'nx-level': 'Ayuda {k} de {n}',
@@ -18570,6 +18584,7 @@ StepCheckBoot.add("strings.js", (function () {
     'why-clear': 'Multiplicar cada término por {a} quita la fracción.',
     'why-classify': 'Las letras se fueron y queda una afirmación falsa, así que ningún número funciona.',
     'why-order': 'Multiplicar va antes que sumar.',
+    'why-simplify-fraction': 'La raya de la fracción quiere decir dividir: {b} entre {a} es {q}.',
     'why-power': 'El paréntesis dice que todo el −{a} se eleva al cuadrado, y negativo por negativo es positivo.',
     'why-multiply-signed': 'Negativo por positivo es negativo.',
     'why-add-signed': 'Empieza en −{a} y muévete {b} a la derecha.',
@@ -19167,7 +19182,7 @@ StepCheckBoot.add("strings.js", (function () {
       'center-only': ['Comparó solo los centros y dejó fuera la dispersión', '¿Qué pide comparar la pregunta además del centro?', 'En {n}, ¿habla del centro y de la dispersión? Uno solo no basta aquí.'],
       'correlation-as-cause': ['Dijo que una cosa causa la otra solo porque están relacionadas', '¿Podría otra cosa hacer que ambas suban juntas?', 'En {n}, piensa qué más las haría cambiar juntas. Luego lee de nuevo cada opción.'],
       'early-values-only': ['Decidió cuál crece más rápido mirando solo los primeros valores', '¿Qué sucede con cada una más allá de los primeros valores?', 'En {n}, mira también entradas más grandes. ¿Cuál va adelante cuando las entradas son grandes?'],
-      'coordinates-swapped': ['Cambió el orden de x e y en un punto', 'En un punto (x, y), ¿qué número te mueve a los lados? ¿Cuál te mueve arriba o abajo?', 'En {n}, revisa el orden del punto. Primero va el valor de x y luego el de y.'],
+      'coordinates-swapped': ['Cambió el orden de x e y en un punto', 'En un punto (x, y), ¿qué número te mueve a los lados? ¿Cuál te mueve arriba o abajo?', 'En {n}, ¿qué número escribiste primero en el punto? ¿Te dice cuánto ir a la izquierda o a la derecha?'],
       'boundary-dashed-solid': ['Usó una línea discontinua con ≤ o ≥, o una continua con < o >', '¿Los puntos de la línea del borde son soluciones? ¿Qué signo te lo dice?', 'En {n}, mira el signo de desigualdad. Con < o > la línea es discontinua, y con ≤ o ≥ es continua.'],
       'shaded-wrong-side': ['Sombreó el otro lado del borde', 'Elige un punto para comprobar, como (0, 0). ¿Hace verdadera la desigualdad?', 'En {n}, pon un punto para comprobar en la desigualdad. Si la hace verdadera, sombrea el lado de ese punto.'],
       'interval-uses-y': ['Escribió un intervalo con valores de y en vez de valores de x', 'Donde una gráfica sube o baja son valores de x. ¿Qué valor de x hay en la vuelta?', 'En {n}, usa la x de la vuelta.'],
@@ -23589,10 +23604,19 @@ StepCheckBoot.add("steps.js", (function () {
     var z = zeroLetter(T);
     return z ? { move: 'classify', desc: 'zero-letter', letter: String(z.variable).replace(/[^a-z]/g, '').charAt(0) || null, focus: span(z.start, z.end) } : null;
   }
+  function reducible(u) {
+    var m = /^[+\-−]?\s*(\d+)\s*\/\s*(\d+)$/.exec(String(u.text || '').trim());
+    return !!m && u.written === 'fraction' && (Number(m[1]) !== Math.abs(u.coef.n) || Number(m[2]) !== u.coef.d);
+  }
   function statementPlan(P, norm, T) {
     var sides = T.sides, i, s, t;
     var ineq = T.kind === 'inequality';
     for (s = 0; s < sides.length; s++) if (sides[s].groups.length) { var g = sides[s].groups[0]; return { move: 'distribute', focus: span(g.start, g.end) }; }
+    if (sides.length === 2) for (s = 0; s < 2; s++) {
+      var lone = sides[s].terms, across = sides[1 - s].terms;
+      if (lone.length === 1 && lone[0].variable && lone[0].power === 1 && lone[0].coef.n === 1 && lone[0].coef.d === 1 &&
+        across.length === 1 && !across[0].variable && reducible(across[0])) return { move: 'simplify-number', focus: span(across[0].start, across[0].end) };
+    }
     for (s = 0; s < sides.length; s++) for (i = 0; i < sides[s].terms.length; i++) {
       t = sides[s].terms[i];
       if ((t.coef.d !== 1 || t.written === 'decimal') && !(t.variable && sides[s].terms.length === 1 && sides.length === 2 &&
@@ -23977,6 +24001,10 @@ StepCheckBoot.add("steps.js", (function () {
       var a = pick([2, 3, 4, 5, 6], r), b = pick([2, 3, 4], r), c = pick([1, 2, 3, 5], r);
       return { problem: 'Simplify ' + a + ' + ' + b + ' × ' + c, steps: [a + ' + ' + (b * c), String(a + b * c)], point: { key: 'why-order', params: {} } };
     },
+    'simplify-number-statement': function (r) {
+      var a = pick([2, 3, 4, 6], r), q = pick([3, 4, 5, 7].filter(function (x) { return x !== a; }), r), b = a * q;
+      return { problem: 'Solve ' + a + 'x = ' + b, steps: ['x = ' + b + '/' + a, 'x = ' + q], point: { key: 'why-simplify-fraction', params: { a: a, b: b, q: q } } };
+    },
     power: function (r) {
       var a = pick([2, 3, 4, 5, 6], r);
       return { problem: 'Simplify (−' + a + ')²', steps: ['(−' + a + ')(−' + a + ')', String(a * a)], point: { key: 'why-power', params: { a: a } } };
@@ -24097,6 +24125,7 @@ StepCheckBoot.add("steps.js", (function () {
     if (pl.move === 'substitute' && pl.kind === 'system') return BUILD['substitute-system'];
     if (pl.move === 'rewrite-form' && pl.kind !== 'expr') return BUILD['rewrite-form-power'];
     if (pl.move === 'complete-square' && pl.vertex) return BUILD['complete-square-vertex'];
+    if (pl.move === 'simplify-number' && pl.kind === 'statement' && /^\s*[a-z]\s*=\s*[+\-\u2212]?\d+\s*\/\s*\d+\s*$/.test(pl.text || '')) return BUILD['simplify-number-statement'];
     return BUILD[pl.move];
   }
   function hasExample(pl) {
@@ -36598,6 +36627,10 @@ StepCheckBoot.add("app.js", (function () {
     if (!opts.auto && !opts.byModel && ssExitPending()) { ssExitPress(); return; }
     if (!opts.auto && !opts.byModel && rgDay() && rgItem('cr')) { rgDayHandIn(); return; }
     if (!opts.auto) topChecked();
+    if (!opts.auto && !opts.byModel && coreOn() && window.matchMedia && window.matchMedia('(max-width: 40rem)').matches) {
+      var tk = $('work') && $('work').querySelector('.sheet-tools');
+      if (tk) tk.classList.add('keys-tucked');
+    }
     var text = problemText();
     if (!text) {
       state.result = { ok: false, problem: { message: t('pick-first') } };
@@ -37088,13 +37121,20 @@ StepCheckBoot.add("app.js", (function () {
   }
   function moveById(id) { return (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0] || null; }
   function moveName(id) { var m = moveById(id); return m ? (lang === 'es' ? m.es : m.name) : id; }
+  function sheetProblem() {
+    if (state.result && state.result.ok && state.result.problem) return state.result.problem;
+    var tx = problemText(), P0 = null;
+    if (!tx) return null;
+    try { P0 = S.check(tx, [], checkOpts()).problem; } catch (e) { P0 = null; }
+    return P0 && P0.ok ? P0 : null;
+  }
   function nlAsWritten(u) {
     var w = String(u.text || '').replace(/[\s+\-\u2212\u2013]/g, '').replace(/[a-z]+$/i, '');
     var n = w === '' ? 1 : /^\d+$/.test(w) ? Number(w) : NaN;
     return !!u.coef && u.coef.d === 1 && isFinite(n) && n === Math.abs(u.coef.n);
   }
   function nextPictureOf(box, vis, alt) {
-    var drawn = null, model = vis.model, Pr = state.result && state.result.ok ? state.result.problem : null;
+    var drawn = null, model = vis.model, Pr = state.result && state.result.ok ? state.result.problem : null, Pg = Pr || sheetProblem();
     try {
       if (V && typeof V.draw === 'function' && V.models && V.models.indexOf(vis.model) >= 0) {
         var asks = null;
@@ -37105,13 +37145,13 @@ StepCheckBoot.add("app.js", (function () {
         var vopts = { width: pmWidth(box), asks: asks };
         var sc3 = V.scene({ model: vis.model, mode: vis.mode, line: vis.line, focus: vis.focus, problem: Pr }, vopts);
         if (!sc3.ok && vis.fallback && V.models.indexOf(vis.fallback) >= 0) { sc3 = V.scene({ model: vis.fallback, line: vis.line, focus: vis.focus, problem: Pr }, vopts); model = vis.fallback; }
-        drawn = sc3.ok && vzSafe(sc3, Pr) ? V.draw(sc3, document, t) : null;
+        drawn = sc3.ok && vzSafe(sc3, Pg) ? V.draw(sc3, document, t) : null;
       }
       else if (P && (vis.model === 'tiles' || vis.model === 'termGroups' || vis.model === 'numberLine')) {
         var T2 = S.terms(vis.line), nl = vis.model === 'numberLine';
         if (nl && T2 && T2.ok && !T2.sides.every(function (sd) { return sd.terms.every(nlAsWritten); })) T2 = null;
         var scene = T2 && T2.ok ? P[vis.model](T2, nl ? { width: pmWidth(box), hideEnd: true } : { width: pmWidth(box) }) : null;
-        if (scene && scene.ok && (nl || alt || vis.model === 'termGroups') && Pr && S.leakCheck(P.words(scene.text, t), Pr, leakOpts())) scene = null;
+        if (scene && scene.ok && (nl || alt || vis.model === 'termGroups') && Pg && S.leakCheck(P.words(scene.text, t), Pg, leakOpts())) scene = null;
         if (scene && scene.ok) {
           drawn = P.draw(scene, document, function (text) { return P.words(text, t); });
           var ids = T2.sides[0].terms.filter(function (u) { return u.start >= vis.focus.start && u.end <= vis.focus.end; }).map(function (u) { return u.id; });
@@ -37300,7 +37340,7 @@ StepCheckBoot.add("app.js", (function () {
         var Pq = S.analyzeProblem(ex.problem), from = (Pq.ok && Pq.body) || ex.problem, svg = null;
         var own = opts.skill && VMAP[opts.skill] ? VMAP[opts.skill].visuals || [] : [];
         var models = V.exampleModels ? V.exampleModels(from, own) : own;
-        var against = [state.result && state.result.ok ? state.result.problem : null].concat(opts.against || []).filter(function (x) { return !!x; });
+        var against = [sheetProblem()].concat(opts.against || []).filter(function (x) { return !!x; });
         var safe = function (sc) { return against.every(function (Pr) { return vzSafe(sc, Pr); }); };
         var safeWords = function (w) { return against.every(function (Pr) { return !S.leakCheck(w, Pr); }); };
         var steps = ex.steps || [], lastSt = steps[steps.length - 1];
@@ -37362,7 +37402,8 @@ StepCheckBoot.add("app.js", (function () {
     var box = h('section', { class: 'next', 'aria-label': t(featureOn('whats-next') ? 'nx-btn' : 'door-region') }), pl = N.plan;
     if (!pl.ok) {
       var B0 = !featureOn('whats-next'), kept0 = B0 && !!N.kept;
-      var words0 = pl.reason === 'swap' ? t('nx-swap', { v: pl.name }) : pl.reason === 'finished' ? t('nx-done') : B0 ? t(N.hasEx ? 'door-unknown' : 'door-unknown-end') : t('nx-unknown');
+      var unk0 = (N.hasEx ? 'door-unknown' : 'door-unknown-end') + (N.fromIndex < 0 ? '-problem' : '');
+      var words0 = pl.reason === 'swap' ? t('nx-swap', { v: pl.name }) : pl.reason === 'finished' ? t('nx-done') : B0 ? t(unk0) : t('nx-unknown');
       var l0 = h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: words0 });
       var exAt = B0 && N.level >= 4 && N.example;
       var fold0 = exAt || kept0 ? earlierFold(exAt && kept0 ? 2 : 1, !!N.earlierOpen, function (open) { N.earlierOpen = open; }) : null;
@@ -37837,7 +37878,10 @@ StepCheckBoot.add("app.js", (function () {
       var lines = nmLines(r), skip = [], given = sh && sh.help.some(function (x) { return x.kind === 'partial'; });
       var p = A && A.sample && bankTopic() ? practice(state.problemId) : null;
       if (p && p.sample) lines.forEach(function (x, i) { if (p.sample.some(function (y) { return sameRaw(x, y); })) skip.push(i); });
-      return NX.doneStep(r.problem, lines, { word: !!wordProblem(), from: given ? 2 : 1, skip: skip });
+      var d = NX.doneStep(r.problem, lines, { word: !!wordProblem(), from: given ? 2 : 1, skip: skip });
+      var at = nmLineIdx(r);
+      if (d && at[d.line - 1] != null) d.line = at[d.line - 1] + 1;
+      return d;
     } catch (e) { return null; }
   }
   function celeMoveWords(d) {
@@ -44326,7 +44370,8 @@ StepCheckBoot.add("app.js", (function () {
   var NM = null;
   function nmReady() { return !!(featureOn('naming') && progReady() && NX && NX.skillsUsed && NX.compareSkills); }
   function nmMapBy() { if (tree.nmBy) return tree.nmBy; var by = {}; MAP.forEach(function (sk) { by[sk.id] = sk; }); return (tree.nmBy = by); }
-  function nmLines(r) { var out = []; for (var i = 0; i <= r.lastOkIndex && i < r.lines.length; i++) { if (r.lines[i].note !== 'words') out.push(lineMath(r.lines[i])); } return out; }
+  function nmLines(r) { return nmLineIdx(r).map(function (i) { return lineMath(r.lines[i]); }); }
+  function nmLineIdx(r) { var out = []; for (var i = 0; i <= r.lastOkIndex && i < r.lines.length; i++) { if (r.lines[i].note !== 'words') out.push(i); } return out; }
   function nmSig(r) { return problemKey() + '|' + nmLines(r).join('\n'); }
   function nmOffered(r) {
     if (!nmReady() || !r || !r.ok || r.state !== 'complete' || state.topic === 'path' || state.topic === 'regents') return false;
@@ -46814,8 +46859,8 @@ StepCheckBoot.add("app.js", (function () {
   }
   function prnOnWords(skills) {
     var ex = [], fd = [];
-    prnExitPick(skills).forEach(function (x) { if (ex.indexOf(x.skill) < 0) ex.push(x.skill); });
-    if (prnFindReady(skills)) prnFindPlan(skills).forEach(function (x) { if (fd.indexOf(x.skill) < 0) fd.push(x.skill); });
+    if (featureOn('print-exit')) prnExitPick(skills).forEach(function (x) { if (ex.indexOf(x.skill) < 0) ex.push(x.skill); });
+    if (featureOn('print-find') && prnFindReady(skills)) prnFindPlan(skills).forEach(function (x) { if (fd.indexOf(x.skill) < 0) fd.push(x.skill); });
     var names = function (ids) { return ids.map(skillNameEn).join('; '); };
     if (ex.length && fd.length && ex.slice().sort().join() === fd.slice().sort().join()) return 'On: ' + names(ex) + '.';
     var out = [];
@@ -47265,6 +47310,14 @@ StepCheckBoot.add("app.js", (function () {
     b.textContent = t(key);
     b.setAttribute('data-fk', key);
     b.setAttribute('aria-describedby', 'door-count');
+    var ag = $('door-again'), agb = $('btn-hint-again');
+    if (ag && agb) {
+      ag.hidden = b.hidden || !started;
+      agb.disabled = loading;
+      agb.textContent = t(key);
+      agb.setAttribute('data-fk', key + '-again');
+      ag.classList.toggle('is-quiet', DOOR.rowInView !== false);
+    }
     var c = $('door-count');
     if (c) { c.hidden = off || !started; c.textContent = started ? doorCountWords(rung, max) : ''; }
     var end = $('door-end');
@@ -47313,7 +47366,7 @@ StepCheckBoot.add("app.js", (function () {
     } else {
       var pl = !r.ok ? { ok: false, reason: 'unknown' } : r.state === 'complete' ? { ok: false, reason: 'finished' } : NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
       N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, aprime: aprime, slipLine: aprime ? r.firstWrong : -1, unread: !r.ok, seed: (state.session.checks || 0) + ':' + fromIndex };
-      N.example = pl.reason === 'finished' ? null : doorExample(r, fromIndex, N.seed + '|' + text);
+      N.example = pl.reason === 'finished' ? null : doorExample(r, fromIndex, N.seed + '|' + text, pl);
       N.hasEx = !!N.example;
       if (pl.ok) {
         nextLogMove(pl.move);
@@ -47324,7 +47377,7 @@ StepCheckBoot.add("app.js", (function () {
     liveQuiet(renderFeedback);
     pmLand('.next [data-fk="nx-level-' + N.level + '"]');
   }
-  function doorExample(r, fromIndex, seed) {
+  function doorExample(r, fromIndex, seed, pl) {
     var skills = attemptSkills(), TCc = window.StepCheckTreeConfig || {}, never = (TCc.next && TCc.next.neverEnter) || [];
     if (skills.some(function (id) { return never.indexOf(id) >= 0; })) return null;
     var P = r && r.ok ? r.problem : null;
@@ -47333,12 +47386,27 @@ StepCheckBoot.add("app.js", (function () {
       var fromRaw = r && r.ok && fromIndex >= 0 ? lineMath(r.lines[fromIndex]) : null;
       if (!templateLineOk(P, fromRaw == null ? (P.body || P.raw) : fromRaw)) return null;
     }
-    var pk = null;
+    var pk = null, tpl = null, plain = P && P.ok && P.kind !== 'classify' && !(r && inIs(r));
+    var tplNow = function () { try { return wordProblem() || !r || !r.ok ? null : templateExample(r, fromIndex, 'door:' + seed, linesToCheck()); } catch (e2) { return null; } };
+    if (plain && pl && pl.ok && pl.move) {
+      try { pk = exampleShowing(skills, P, pl.move); } catch (e0) { pk = null; }
+      if (pk) return { rich: pk.items[pk.at], skill: pk.skill, tpl: false };
+      tpl = tplNow();
+      if (tpl) return { rich: tpl, skill: null, tpl: true };
+    }
     try { pk = r && inIs(r) ? exampleFor([r.problem.interpret.skill].filter(function (x) { return x; }).concat(skills)) : exampleFor(skills); } catch (e1) { pk = null; }
     if (pk) return { rich: pk.items[pk.at], skill: pk.skill, tpl: false };
-    var tpl = null;
-    try { tpl = wordProblem() || !r || !r.ok ? null : templateExample(r, fromIndex, 'door:' + seed, linesToCheck()); } catch (e2) { tpl = null; }
+    if (!tpl) tpl = tplNow();
     return tpl ? { rich: tpl, skill: null, tpl: true } : null;
+  }
+  function exampleShowing(skills, P, move) {
+    if (!EXM || !EXM.pick) return null;
+    var order = EXM.preferSkill ? EXM.preferSkill(skills, attemptSkills()[0], window.StepCheckSkillPrereqs || null) : skills;
+    for (var i = 0; i < order.length; i++) {
+      var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: 'typical', lang: lang, seen: exSeenList(), shape: problemShape(P), shows: { moves: [move] } });
+      if (pk) return pk;
+    }
+    return null;
   }
   function doorPictureDraws(pl) {
     var vis = NX.visual ? NX.visual(pl) : null, fb = $('feedback-body'), got = null;
@@ -47437,6 +47505,22 @@ StepCheckBoot.add("app.js", (function () {
       if (tools) after.parentNode.insertBefore(tools, after.nextSibling);
     }
     if (tools && more) tools.appendChild(more);
+    var fbb = $('feedback-body');
+    if (fbb) {
+      fbb.parentNode.insertBefore(h('div', { class: 'door-again is-quiet', id: 'door-again', hidden: 'hidden' },
+        h('button', { type: 'button', class: 'btn btn--ghost door-btn', id: 'btn-hint-again', 'aria-describedby': 'door-count', onclick: doorPress }, t('pm-hint'))), fbb.nextSibling);
+      if (window.IntersectionObserver && row) {
+        try {
+          new window.IntersectionObserver(function (ents) {
+            var e = ents[ents.length - 1];
+            DOOR.rowInView = !!(e && e.isIntersecting && e.intersectionRatio >= 0.99);
+            var ag = $('door-again');
+            if (ag) ag.classList.toggle('is-quiet', DOOR.rowInView);
+          }, { threshold: [0, 0.99, 1] }).observe(row);
+        } catch (eo) {  }
+      }
+    }
+    if (tools && lines) lines.addEventListener('focusin', function () { tools.classList.remove('keys-tucked'); });
     var foot = document.querySelector('.foot');
     var dpb = $('display-toggle'), dpp = $('display-panel'), cls = $('class-toggle');
     var how = foot ? foot.querySelector('details') : null;
@@ -47456,9 +47540,9 @@ StepCheckBoot.add("app.js", (function () {
       iconAs('back', 'core-back__icon'), h('span', { 'data-i18n': 'core-all-topics', text: t('core-all-topics') })), ptitle);
   }
   function coreCheckRowPlace() {
-    var work = $('work'), row = work && work.querySelector('.check-row'), after = $('door-after'), lines = $('lines'), grid = $('grid-panel');
+    var work = $('work'), row = work && work.querySelector('.check-row'), after = $('door-after'), lines = $('lines');
     if (!row || !after || !lines) return;
-    var anchor = grid && !grid.hidden ? grid : lines;
+    var anchor = lines;
     if (row.previousElementSibling === anchor) return;
     anchor.parentNode.insertBefore(row, anchor.nextSibling);
     row.parentNode.insertBefore(after, row.nextSibling);

@@ -165,7 +165,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`worked-out`), and for tiles a group whose copies do (2 · 3(x + 1)); term groups keep a fraction written as its own
   numbers (x/2 is the chip (1/2)x) and a group waiting in parentheses as written. So neither picture at "What's next?"
   level 3 draws a worked-out number or answer (the Simplify review's measure M3); `nextPictureOf` in `src/app.js` also
-  runs the leak guard on term groups. The number line scene still works numbers out: the page draws it only from plain
+  runs the leak guard on term groups, against the problem on the sheet even before its first Check (`sheetProblem()`). The number line scene still works numbers out: the page draws it only from plain
   numbers (`nlAsWritten`). UMD (`window.StepCheckPictures`),
   plain ES5. Scene functions and `targets()` (tap boxes) return plain data (tested in Node by
   `test/pictures.js`); only `draw()` and `mark()` touch the DOM (SVG via `createElementNS` +
@@ -742,20 +742,47 @@ this one describes the layout at more length, file by file. If they disagree, th
   - `auto-first` – hint 1 on its own on a new slip: nothing opens by itself but the rung-0 picture (it also needs
     `hints.autoFirst`, false by default on both pages).
   On the teacher page only (`core.teacherPage`; `dist/teacher.html` has no core switch, so on for every host): `reteach`,
-  "What to reteach tomorrow" (nothing of it is on the student page). The teacher page's own link maker and "Read a card
-  code" are on there too. `other-ways` now needs `topic-pills` (its fold is the pills' picker; review part 10.5 (h)).
+  "What to reteach tomorrow" (nothing of it is on the student page). The teacher page knows what the student page at /
+  does: `build.js` writes `window.StepCheckStudentPage` (`{ core, cardcode, pacing }`, by `featureOn`'s rule from
+  `src/look-config.js`), and `src/teacher.js` (`SP`) leaves out "Read a card code" while `cardcode` is off and the
+  maker's Unit while `pacing` is off, and words its maker's intro for the core page (no "Practice tab", no unit). Its
+  first maker (version 1's K24) is "Make a link to one skill", so it reads apart from main's "Make a link for my class"
+  (one maker for both is still open). `test/e2e.js`'s `CORE_OFF` gives the teacher page the full page's values.
+  `other-ways` now needs `topic-pills` (its fold is the pills' picker; review part 10.5 (h)). `note-words` is a line
+  mark (rule 6): kept on every page, never off as shipped (`test/core.js` fails without it in `keep`).
   The switch matrix (`test/core.js`, `CORE_ONLY=matrix`) runs core off, core on as shipped, all off, every id kept with
   its needs (each row turns its id on, and the page's `featureOn` matches the rule for every id), every id off alone (it
   goes off with what needs it, every other id stays on) and a few bundles; each row also checks 0 page errors, a flagged
-  Check and the first hint. `CORE_ONLY=new` checks the new ids on both pages; `CORE_ONLY=flows` the review's flows and the
-  door's last rung (V1-05). The one help door (K18; `coreNextPress`, `doorRungs`, `doorExample` in `src/app.js`):
+  Check and the first hint. "All off" is the one row that turns nothing on, by design. `CORE_ONLY=new` checks the new ids
+  on both pages, and that each off id comes back on screen when kept (the card code reader, the answer-only line, the
+  unknown-unit line, the steps box); `CORE_ONLY=flows` the review's flows and the door's last rung (V1-05);
+  `CORE_ONLY=fixer` the fixer's review after the merge (below); `CORE_ONLY=aria` the core page's own screen-reader
+  snapshots in `test/aria-core/` (the door's rung 1 that can't name a move, its example rung, hint 2 with the door again,
+  K17's card), re-recorded on purpose with `CORE_ARIA_UPDATE=1 CORE_ONLY=aria node test/core.js` (say so in the commit).
+  `test/e2e.js` runs on the full page; with `E2E_CORE=1` it runs only the sections in its `CORE_RUNS` (the teacher page's
+  `reteach`) and names every other one as left out, since they press controls only the full page has. The one help door
+  (K18; `coreNextPress`, `doorRungs`, `doorExample` in `src/app.js`):
   ladders A′ (a slip with no name) and B (no slip yet) end on K07's shared example choice, as ladder A's rung 3
-  (`builtInHint(3)`) and "See an example" do: the examples file for the problem's own skills first, then the move's
-  template only of the student's family and never on a story (`templateExample`); none on a special line
-  (`templateLineOk`) or a special-case problem (`next.neverEnter`, O13). It is chosen also when "What's next?" can't plan
-  the line: rung 1 then says `door-unknown` ("I can’t name the next move for this line yet. A similar example can help.")
-  and the example is rung 2, so no ladder is "1 of 1" with an example to show (the Simplify review's part 10.5 (b), V1-05
-  and V1-03; `doorExampleLevel` draws it with `exampleCard`). `core.setLinkOn` (version 1's G6, a set link turning core on for the
+  (`builtInHint(3)`) and "See an example" do: when rung 1 named a move, first an example that shows that move (the
+  examples file's for the problem's own skills with a step of it, `exampleShowing`, then the move's own template), then
+  the examples file for the problem's own skills, then the move's template only of the student's family and never on a
+  story (`templateExample`); none on a special line (`templateLineOk`) or a special-case problem (`next.neverEnter`,
+  O13). A lone letter over a fraction not in lowest terms (x = 18/9) is `simplify-number` (`src/steps.js` step 1b,
+  `reducible`), and its template is an equation that ends the same way (`simplify-number-statement`: Solve 4x = 12,
+  x = 12/4, x = 3, `why-simplify-fraction`). The example is chosen also when "What's next?" can't plan the line: rung 1
+  then says `door-unknown` ("I can’t name the next move for this line yet. A similar example can help."), or on an empty
+  sheet `door-unknown-problem` ("… the first move for this problem …"), and the example is rung 2, so no ladder is "1 of
+  1" with an example to show (the Simplify review's part 10.5 (b), V1-05 and V1-03; `doorExampleLevel` draws it with
+  `exampleCard`). The fixer's review after the merge: the leak guard's second lock on pictures and the example card's
+  guard check against the problem on the sheet before its first Check too (`sheetProblem()`: the last Check's problem,
+  else the engine's reading of its text); the door has a copy under the newest rung (`#door-again`, `#btn-hint-again`,
+  the door's words and count, drawn by `doorRender`) that shows while the door's own row is out of the window (an
+  `IntersectionObserver`, `DOOR.rowInView`) and is out of sight until the keyboard reaches it while that row is in view,
+  so the window holds one door; on a phone the math keys step aside on the student's own Check (`.keys-tucked`) and
+  come back when a line takes the focus; Check and the door sit right under the lines on a graph problem too
+  (`coreCheckRowPlace`; the grid's "Write this line" checks the line itself); a solve's move sentence names the line on
+  screen when a note line came before it (`celeMove` maps `doneStep`'s line through `nmLineIdx`); the header's buttons
+  stay at the left while working (core has no eyebrow); `prnOnWords` names only the sheets whose buttons are on. `core.setLinkOn` (version 1's G6, a set link turning core on for the
   visit on any page) is false. Teacher links on the core page go through the same `src/links.js` (`where`, `items`,
   `extras`, `pSafe`, the `links.core` numbers in `src/steps-config.js`) into version 1's set bar (K23); the full page keeps
   "From your teacher" below. `docs/teacher-links.md` ("On the core page") lists every place the two read a link

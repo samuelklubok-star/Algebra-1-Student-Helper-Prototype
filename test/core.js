@@ -8,7 +8,10 @@
  * switch's rule, every keep row turns its id on, 0 page errors, Check works, the door or the coach's hint works). The
  * static part also checks each new id's core choice and that CLAUDE.md and the review's 3.8 list name it. The browser
  * part is left out, with a line saying so, when dist/standalone.html or Chromium is missing, or with CORE_NO_BROWSER=1;
- * CORE_ONLY=calm,flows,new,matrix runs only those parts of it.
+ * CORE_ONLY=calm,flows,fixer,aria,new,matrix runs only those parts of it (aria: the core page's own screen-reader snapshots,
+ * test/aria-core/*.yml, re-recorded on purpose with CORE_ARIA_UPDATE=1 CORE_ONLY=aria node test/core.js; fixer: the fixer's review of version 1 after the
+ * merge: the leak guard on an empty sheet, the door's words and example, the door again under a rung, the math keys on
+ * a phone, Check over the grid, a note line's number, K17's card words, the teacher page on the core build).
  * Run: node test/core.js
  */
 'use strict';
@@ -107,6 +110,8 @@ ok(LC.core && LC.core.on === true && Array.isArray(LC.core.keep), 'core is on by
 Object.keys(LC.core.needs || {}).forEach((id) => (LC.core.needs[id] || []).forEach((n) => ok(coreIds.indexOf(n) >= 0, 'a needed id is real: ' + n)));
 // the core choices of the 17 (docs/review-2026-12-simplify.md 3.8, "added after the proof"): the teacher's things kept
 const KEPT_NEW = ['print-skill', 'print-exit', 'print-find', 'link-maker', 'school', 'brief', 'note-words'];
+// note-words is a line mark (a line's status in words and an icon, rule 6): kept on every page, never off as shipped
+ok(LC.core.keep.indexOf('note-words') >= 0, 'note-words is kept on the core page (a line mark: rule 6 needs its icon and words)');
 NEW_IDS.forEach((id) => ok((LC.core.keep.indexOf(id) >= 0) === (KEPT_NEW.indexOf(id) >= 0), 'the core choice of ' + id + ' is the one written down (' + (KEPT_NEW.indexOf(id) >= 0 ? 'kept' : 'off') + ')'));
 // the teacher page's own features: no core switch there, so never read by the student page; named in the comment
 (LC.core.teacherPage || []).forEach((id) => {
@@ -148,14 +153,16 @@ async function browser() {
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.route('https://core.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: o.full ? pages.full : pages.core }));
+    await page.route('https://core.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: o.teacher ? fs.readFileSync(path.join(ROOT, 'dist/teacher.html'), 'utf8') : o.full ? pages.full : pages.core }));
     await page.route('https://cdn.jsdelivr.net/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: mathjs }));
     await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await page.route('https://fonts.gstatic.com/**', (r) => r.fulfill({ status: 404, body: '' }));
     if (o.voice) await page.addInitScript('(() => { const v = [{ name: "Local", lang: "en-US", localService: true, voiceURI: "local-en", default: true }, { name: "Local es", lang: "es-US", localService: true, voiceURI: "local-es", default: false }]; const sy = { speaking: false, pending: false, paused: false, getVoices() { return v; }, speak() {}, cancel() {}, pause() {}, resume() {}, addEventListener() {}, removeEventListener() {}, onvoiceschanged: null }; try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return sy; } }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; } catch (e) {} })();');
     else await page.addInitScript('(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) {} })();');
+    if (o.init) await page.addInitScript(o.init);
     if (o.cfg) await page.addInitScript('(() => { let v; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return v; }, set(x) { if (x && x.core) { ' + o.cfg + ' } v = x; } }); })();');
-    await page.goto('https://core.test/' + (o.query || ''), { waitUntil: 'domcontentloaded' });
+    await page.goto('https://core.test/' + (o.teacher ? 'teacher' : '') + (o.query || ''), { waitUntil: 'domcontentloaded' });
+    if (o.teacher) { await page.waitForSelector('#t-main section'); return { page, ctx, errors }; }
     await page.waitForFunction(() => window.StepCheckBoot && window.StepCheckBoot.ready, null, { timeout: 60000 });
     await page.waitForSelector('#row-0');
     return { page, ctx, errors };
@@ -220,6 +227,8 @@ async function browser() {
   }
   if (part('calm')) console.log('Calm budget: ' + rows.join('; '));
   if (part('flows')) { await reviewFlows(open); await mergeFlows(open); await fixFlows(open); await doorFlows(open); }
+  if (part('fixer')) await fixerFlows(open);
+  if (part('aria')) await coreAria(open);
   if (part('new')) await newIdFlows(open);
   if (!part('matrix')) { await br.close(); return; }
   // the switch matrix (K16; the Simplify review's part 10.5 (h)): core off; core on as shipped; all off; every id kept
@@ -284,7 +293,8 @@ async function doorFlows(open) {
   const T = require(path.join(ROOT, 'src/strings.js'));
   const settle = (page, ms) => page.waitForTimeout(ms || 300);
   const cases = [
-    { name: 'x = 18/9', id: 'pool-lin-two-step-2', lines: ['9x = 18', 'x = 18/9'], want: /^Solve [^²^]*=/, unknown: true },
+    // x = 18/9: the plan names "simplify the number" now (src/steps.js 1b), and the example simplifies a fraction
+    { name: 'x = 18/9', id: 'pool-lin-two-step-2', lines: ['9x = 18', 'x = 18/9'], want: /^Solve \d+x = \d+$/ },
     { name: 'a graph story', id: 'pool-linf-graph-slope-intercept-1', lines: ['through (0, 22) and (1, 25)'], want: /^Graph / },
     { name: 'an empty quadratic sheet', id: 'pool-quad-complete-square-2', lines: [], want: /^Solve x² / },
     { name: 'Simplify 6(x + 2), unnamed slip', id: 'pool-found-distribute-3', lines: ['x + 12'], want: /^Simplify / },
@@ -369,12 +379,29 @@ async function newIdFlows(open) {
     ok(o.errors.length === 0, tag + ': no page errors (unit, own problem)', o.errors);
     await o.ctx.close();
   }
-  // core with the off ids kept: each comes back (cardcode in the teacher view; check-work's steps box)
-  const o = await open({ w: 1366, h: 900, query: '?teacher=1', cfg: 'x.core.keep = x.core.keep.concat(["cardcode", "check-work"]);' }), p = o.page;
+  // core with the off ids kept: each comes back on screen (cardcode in the teacher view; check-work's steps box;
+  // answer-only's line; pacing's unknown-unit line, with the tree it needs)
+  const keepMore = 'x.core.keep = x.core.keep.concat(["cardcode", "check-work", "answer-only", "pacing", "tree", "explain"]);';
+  let o = await open({ w: 1366, h: 900, query: '?teacher=1', cfg: keepMore }), p = o.page;
   await p.evaluate(() => { const tg = document.getElementById('teacher-toggle'); if (tg && !tg.checked) tg.click(); });
   await settle(p, 400);
   ok(await p.evaluate(() => !!document.getElementById('tv-cc-title')), 'core with cardcode kept: "Read a card code" is in the teacher view');
   ok(o.errors.length === 0, 'core with cardcode kept: no page errors', o.errors);
+  await o.ctx.close();
+  o = await open({ w: 1366, h: 900, query: '?set=lin-8', cfg: keepMore }); p = o.page;
+  for (const v of ['x = 7', 'x = 9', 'x = 11']) { await p.fill('#line-0', v); await p.click('#btn-check'); await settle(p); }
+  ok(await has(p, '[data-fk="ao-nudge"]'), 'core with answer-only kept: the "one step first" line shows after answers with no work');
+  ok(o.errors.length === 0, 'core with answer-only kept: no page errors', o.errors);
+  await o.ctx.close();
+  o = await open({ w: 1366, h: 900, query: '?unit=no-such-unit', cfg: keepMore }); p = o.page;
+  ok(await p.evaluate(() => !!document.getElementById('unit-none')), 'core with pacing kept (and the tree): the unknown unit line shows');
+  const own2 = await p.evaluate(async () => {
+    const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+    if (document.getElementById('core-pick-btn')) { document.getElementById('core-pick-btn').click(); await wait(200); const w = document.getElementById('pick-own'); if (w) { (w.querySelector('button') || w).click(); await wait(300); } }
+    return { box: !!document.getElementById('custom-problem'), work: !!document.getElementById('own-work') };
+  });
+  ok(own2.box && own2.work, 'core with check-work kept: the steps box is in "My own problem"', own2);
+  ok(o.errors.length === 0, 'core with pacing and check-work kept: no page errors', o.errors);
   await o.ctx.close();
 }
 
@@ -641,6 +668,214 @@ async function fixFlows(open) {
   await o.ctx.close();
 }
 function pagesFull() { return fs.existsSync(path.join(ROOT, 'dist/full.html')); }
+
+// ---- what a screen reader is given on the core page (dist/standalone.html, core on): test/e2e.js's snapshots
+// (test/aria/) are of the full page, so the core page has its own, in test/aria-core/, made the same way
+// (locator.ariaSnapshot() once the region stops changing, a fixed run of random numbers and a fixed date, a device
+// voice). A change made on purpose re-records them: CORE_ARIA_UPDATE=1 CORE_ONLY=aria node test/core.js (say so in the
+// commit message; never to make a failure go away). Every file in the folder must be used by a flow here.
+const CORE_ARIA_DIR = path.join(__dirname, 'aria-core');
+const CORE_ARIA_FIX = '(() => { let s = 20261110; Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; ' +
+  'const Real = Date, t0 = Real.now(), base = new Real(2026, 10, 10, 10, 0, 0).getTime(), now = () => base + (Real.now() - t0); ' +
+  'function Fixed(...a) { return new.target ? (a.length ? new Real(...a) : new Real(now())) : new Real(now()).toString(); } ' +
+  'Fixed.prototype = Real.prototype; Fixed.now = now; Fixed.parse = Real.parse; Fixed.UTC = Real.UTC; window.Date = Fixed; })();';
+async function coreAria(open) {
+  fs.mkdirSync(CORE_ARIA_DIR, { recursive: true });
+  const used = [];
+  const read = async (page, sel) => {
+    let last = await page.locator(sel).ariaSnapshot();
+    for (let i = 0; i < 20; i++) { await page.waitForTimeout(120); const now = await page.locator(sel).ariaSnapshot(); if (now === last) return now.replace(/\s+$/, '') + '\n'; last = now; }
+    return last.replace(/\s+$/, '') + '\n';
+  };
+  const snap = async (page, name, sel, what) => {
+    const file = path.join(CORE_ARIA_DIR, name + '.yml'), rel = 'test/aria-core/' + name + '.yml', got = await read(page, sel);
+    used.push(name + '.yml');
+    const heads = await page.evaluate(() => Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')).filter((e) => e.checkVisibility() && !e.closest('[aria-hidden="true"]')).map((e) => [Number(e.tagName.slice(1)), e.textContent.trim().slice(0, 40)]));
+    const skip = heads.findIndex((x, i) => x[0] > (i ? heads[i - 1][0] : 0) + 1);
+    ok(skip < 0, 'core aria: ' + what + ': the page\'s headings never skip a level', skip < 0 ? '' : heads.slice(Math.max(0, skip - 1), skip + 1));
+    if (process.env.CORE_ARIA_UPDATE) { fs.writeFileSync(file, got); console.log('core aria: recorded ' + rel); return; }
+    const want = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+    if (want !== null && want !== got) {
+      const a = want.split('\n'), b = got.split('\n'); let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+      console.log('core aria: ' + rel + ' differs at line ' + (i + 1) + '\n  expected: ' + (a[i] || '(end)') + '\n  got:      ' + (b[i] || '(end)') + '\n  Changed on purpose? CORE_ARIA_UPDATE=1 CORE_ONLY=aria node test/core.js, and say so in the commit message.');
+    }
+    ok(want === got, 'core aria: ' + what + ' reads as recorded in ' + rel, want === null ? 'no such file; record it: CORE_ARIA_UPDATE=1 CORE_ONLY=aria node test/core.js' : 'differs');
+  };
+  const settle = (page, ms) => page.waitForTimeout(ms || 400);
+  const typeLines = async (p, lines) => { for (let i = 0; i < lines.length; i++) { if (i) await p.press('#line-' + (i - 1), 'Enter'); await p.fill('#line-' + i, lines[i]); } };
+  const press = async (p) => { await p.click('#btn-hint'); await settle(p, 600); };
+  // (1) ladder B on an empty sheet the plan can't read: rung 1 says so "for this problem", then the example rung
+  let o = await open({ w: 1366, h: 900, voice: true, init: CORE_ARIA_FIX, query: '?set=pool-func-transform-vertical-6' }), p = o.page;
+  await press(p);
+  await snap(p, 'core-1-door-unknown', '#work', 'the door\'s rung 1 when it can\'t name the first move (the sheet and the door)');
+  await snap(p, 'core-1-door-unknown-feedback', '#feedback', 'the door\'s rung 1 when it can\'t name the first move (the feedback)');
+  if (await p.evaluate(() => { const d = document.getElementById('btn-hint'); return !!(d && !d.hidden); })) { await press(p); await snap(p, 'core-2-door-example', '#feedback', 'the door\'s example rung'); }
+  ok(o.errors.length === 0, 'core aria (1): no page errors', o.errors);
+  await o.ctx.close();
+  // (2) a named slip with a picture after hint 2: the door again under the newest rung
+  o = await open({ w: 1366, h: 768, voice: true, init: CORE_ARIA_FIX, query: '?set=pool-lin-two-step-2' }); p = o.page;
+  await p.fill('#line-0', '9x = 32'); await p.click('#btn-check'); await settle(p);
+  await press(p); await press(p);
+  await snap(p, 'core-3-hint-2-door-again', '#feedback', 'hint 2 on a named slip, with the door again under it');
+  ok(o.errors.length === 0, 'core aria (2): no page errors', o.errors);
+  await o.ctx.close();
+  // (3) K17's card after the door's example and a solve
+  o = await open({ w: 1366, h: 900, voice: true, init: CORE_ARIA_FIX, query: '?set=lin-8,pool-lin-two-step-2' }); p = o.page;
+  for (let k = 0; k < 4; k++) { if (!(await p.evaluate(() => { const d = document.getElementById('btn-hint'); return !!(d && !d.hidden && !d.disabled); }))) break; await press(p); }
+  await typeLines(p, ['5x = 35', 'x = 7']); await p.click('#btn-check'); await settle(p, 600);
+  await p.click('#ho-show'); await settle(p);
+  await snap(p, 'core-4-hand-off-card', '#ho-card', 'K17\'s card after the door\'s example and a solve');
+  ok(o.errors.length === 0, 'core aria (3): no page errors', o.errors);
+  await o.ctx.close();
+  const extra = fs.readdirSync(CORE_ARIA_DIR).filter((f) => /\.yml$/.test(f) && used.indexOf(f) < 0);
+  ok(extra.length === 0, 'core aria: every file in test/aria-core/ is used by a flow', extra);
+}
+
+// ---- the fixer's review of version 1 (after the merge with main), on the core page
+async function fixerFlows(open) {
+  const T = require(path.join(ROOT, 'src/strings.js'));
+  const MV = require(path.join(ROOT, 'data/moves.json'));
+  const settle = (page, ms) => page.waitForTimeout(ms || 350);
+  const txt = (page, sel) => page.evaluate((s2) => { const e = document.querySelector(s2); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }, sel);
+  const press = async (p) => { await p.click('#btn-hint'); await settle(p, 500); };
+  const typeLines = async (p, lines) => { for (let i = 0; i < lines.length; i++) { if (i) await p.press('#line-' + (i - 1), 'Enter'); await p.fill('#line-' + i, lines[i]); } };
+  // (1) rule 2: the leak guard's second lock runs on an empty sheet too (ladder B's picture and example rungs), counted
+  // by wrapping StepCheck.leakCheck after the page started
+  {
+    const o = await open({ w: 1366, h: 900, query: '?set=expr-13' }), p = o.page;
+    await p.evaluate(() => { const S = window.StepCheck, f = S.leakCheck; window.__lc = 0; S.leakCheck = function () { window.__lc++; return f.apply(this, arguments); }; });
+    const counts = [];
+    for (let k = 0; k < 3; k++) {
+      const up = await p.evaluate(() => { const d = document.getElementById('btn-hint'); return !!(d && !d.hidden && !d.disabled); });
+      if (!up) break;
+      await p.evaluate(() => { window.__lc = 0; });
+      await press(p);
+      counts.push(await p.evaluate(() => ({ lc: window.__lc, level: (Array.from(document.querySelectorAll('#feedback-body .next [data-fk^="nx-level-"]')).pop() || {}).getAttribute ? Array.from(document.querySelectorAll('#feedback-body .next [data-fk^="nx-level-"]')).pop().getAttribute('data-fk') : '', pic: !!document.querySelector('#feedback-body .next .next-pic'), lines: document.getElementById('line-0').value })));
+    }
+    const pic = counts.filter((c) => c.level === 'nx-level-3')[0], ex = counts.filter((c) => c.level === 'nx-level-4')[0];
+    ok(counts.length >= 2 && counts.every((c) => c.lines === ''), 'empty sheet (expr-13): ladder B ran with nothing written', counts);
+    ok(!pic || (pic.pic && pic.lc > 0), 'empty sheet: the picture rung ran the leak guard against the student\'s problem (' + (pic ? pic.lc : 0) + ' calls)', counts);
+    ok(!!ex && ex.lc > 0, 'empty sheet: the example rung ran the leak guard against the student\'s problem (' + (ex ? ex.lc : 0) + ' calls)', counts);
+    ok(o.errors.length === 0, 'empty sheet leak guard: no page errors', o.errors);
+    await o.ctx.close();
+  }
+  // (2) x = 18/9: rung 1 names "simplify the number", and the example simplifies a fraction (an equation that ends the same way)
+  for (const lang of ['en', 'es']) {
+    const o = await open({ w: 1366, h: 900, query: '?set=pool-lin-two-step-2&lang=' + lang }), p = o.page;
+    await typeLines(p, ['9x = 18', 'x = 18/9']);
+    await p.click('#btn-check'); await settle(p);
+    const seen = [];
+    for (let k = 0; k < 5; k++) {
+      const up = await p.evaluate(() => { const d = document.getElementById('btn-hint'); return !!(d && !d.hidden && !d.disabled); });
+      if (!up) break;
+      await press(p);
+      seen.push(await p.evaluate(() => ({ l1: (document.querySelector('#feedback-body .next [data-fk="nx-level-1"]') || {}).textContent || '',
+        ex: Array.from(document.querySelectorAll('#feedback-body .next [data-fk="nx-level-4"] .exm-line, #feedback-body .next [data-fk="nx-level-4"] .exm-steps li')).map((e) => e.textContent.replace(/\s+/g, ' ').trim()),
+        exP: (document.querySelector('#feedback-body .next [data-fk="nx-level-4"] .ex-problem') || {}).textContent || '' })));
+    }
+    const mv = MV.filter((m) => m.id === 'simplify-number')[0] || {}, name = lang === 'es' ? mv.es : mv.name, last = seen[seen.length - 1] || { ex: [] };
+    ok(seen[0] && name && seen[0].l1.indexOf(name) >= 0 && seen[0].l1.indexOf(T[lang]['door-unknown']) < 0, 'x = 18/9 (' + lang + '): rung 1 names the move "' + name + '"', seen[0] && seen[0].l1.slice(0, 200));
+    ok(/^(Solve|Resuelve) \d+x = \d+$/.test(last.exP.replace(/\s+/g, ' ').trim()) && last.ex.some((l) => /\d\/\d/.test(l)), 'x = 18/9 (' + lang + '): the example works an equation to a fraction and simplifies it', last);
+    ok(!last.ex.some((l) => /x = 2$/.test(l)) && last.exP.indexOf('25') < 0, 'x = 18/9 (' + lang + '): the example is never the answer x = 2 or the student\'s problem', last);
+    ok(o.errors.length === 0, 'x = 18/9 (' + lang + '): no page errors', o.errors);
+    await o.ctx.close();
+  }
+  // (3) "for this problem" on an empty sheet the plan can't read (rung 1), never "for this line"
+  for (const lang of ['en', 'es']) {
+    const o = await open({ w: 1366, h: 900, query: '?set=pool-func-transform-vertical-6&lang=' + lang }), p = o.page;
+    await press(p);
+    const l1 = await txt(p, '#feedback-body .next [data-fk="nx-level-1"]');
+    ok(l1 === T[lang]['door-unknown-problem'] || l1 === T[lang]['door-unknown-end-problem'], 'empty sheet the plan can\'t read (' + lang + '): rung 1 says "this problem", not "this line"', l1);
+    ok(o.errors.length === 0, 'door-unknown-problem (' + lang + '): no page errors', o.errors);
+    await o.ctx.close();
+  }
+  // (4) a note line before the math: the solve's sentence names the line on screen
+  {
+    const o = await open({ w: 1366, h: 900, query: '?set=pool-lin-two-step-2' }), p = o.page;
+    await typeLines(p, ['subtract 7 from both sides', '9x = 18', 'x = 2']);
+    await p.click('#btn-check'); await settle(p, 500);
+    const mv = await txt(p, '.cele__move');
+    ok(!mv || /\bLine 2\b/.test(mv), 'a note line, then 9x = 18: the solve\'s sentence says line 2 (the move\'s line on screen)', mv);
+    ok(!!mv, 'a note line, then the work: the solve names one move', mv);
+    ok(o.errors.length === 0, 'note line number: no page errors', o.errors);
+    await o.ctx.close();
+  }
+  // (5) the door again under the newest rung: a slip with a picture at both widths; one door in the window at a time
+  for (const sz of [{ w: 1366, h: 768 }, { w: 390, h: 844, touch: true }]) {
+    const o = await open(Object.assign({ query: '?set=pool-lin-two-step-2' }, sz)), p = o.page;
+    await p.fill('#line-0', '9x = 32'); await p.click('#btn-check'); await settle(p, 500);
+    if (sz.touch) ok(await p.evaluate(() => { const k = document.getElementById('keys'); return !k || getComputedStyle(k).display === 'none'; }), sz.w + ': the math keys step aside on Check (phone)');
+    const views = [];
+    for (let k = 0; k < 2; k++) {
+      await press(p); await settle(p, 300);
+      views.push(await p.evaluate(() => {
+        const inWin = (el) => { if (!el || el.hidden || !el.getClientRects().length) return false; for (let q = el; q; q = q.parentElement) { if (q.hidden) return false; } const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.top >= 0 && r.bottom <= innerHeight; };
+        const a = document.getElementById('btn-hint'), b = document.getElementById('btn-hint-again');
+        return { door: inWin(a), again: inWin(b), againThere: !!(b && !document.getElementById('door-again').hidden), label: b ? b.textContent : '', doorLabel: a ? a.textContent : '' };
+      }));
+    }
+    ok(views.every((v) => v.againThere && v.label === v.doorLabel), sz.w + ': after each hint, the door again sits under the newest rung with the door\'s own words', views);
+    ok(views.every((v) => (v.door ? 1 : 0) + (v.again ? 1 : 0) <= 1), sz.w + ': never two doors in the window', views);
+    ok(views.every((v) => v.door || v.again), sz.w + ': a door is in the window after each hint', views);
+    // by keyboard: from the newest hint, the next Tab past its own dotted math words is the door again
+    const tab = await p.evaluate(() => { const hs = document.querySelectorAll('#feedback-body [data-fk^="hint-"]'); const last = hs[hs.length - 1]; if (last) last.focus(); return !!last; });
+    let fid = '';
+    for (let k = 0; tab && k < 6; k++) {
+      await p.keyboard.press('Tab');
+      fid = await p.evaluate(() => { const a = document.activeElement; return a ? (a.classList.contains('gl-term') ? 'gl-term' : a.id || a.tagName + '.' + a.className) : ''; });
+      if (fid !== 'gl-term') break;
+    }
+    ok(!tab || fid === 'btn-hint-again', sz.w + ': one Tab from the newest hint (past its dotted math words) reaches the door again', fid);
+    if (sz.touch) {
+      await p.focus('#line-0'); await settle(p, 200);
+      ok(await p.evaluate(() => { const k = document.getElementById('keys'); return !!k && getComputedStyle(k).display !== 'none'; }), sz.w + ': the math keys come back when a line takes the focus');
+    }
+    ok(o.errors.length === 0, sz.w + ': door again: no page errors', o.errors);
+    await o.ctx.close();
+  }
+  // (6) a graph story: Check and the door right under the lines, over the grid
+  for (const sz of [{ w: 1366, h: 768 }, { w: 390, h: 844, touch: true }]) {
+    const o = await open(Object.assign({ query: '?set=pool-sys-graph-solve-1' }, sz)), p = o.page;
+    const g = await p.evaluate(() => { const c = document.getElementById('btn-check').getBoundingClientRect(), gp = document.getElementById('grid-panel'), gr = gp && !gp.hidden ? gp.getBoundingClientRect() : null; return { check: c.bottom + scrollY, grid: gr ? gr.top + scrollY : null, ih: innerHeight }; });
+    ok(g.grid !== null && g.check < g.grid, sz.w + ': a graph story: Check comes before the grid', g);
+    ok(o.errors.length === 0, sz.w + ': graph story: no page errors', o.errors);
+    await o.ctx.close();
+  }
+  // (7) K17's card (version 1's per-problem card): a clean solve is "Done with no help asked"; the door's example rung,
+  // then the solve, names "What's next? step 4" (moved here from test/e2e.js dec-3, which runs on the full page)
+  {
+    const o = await open({ w: 1366, h: 900, query: '?set=lin-8,pool-lin-two-step-2' }), p = o.page;
+    for (let k = 0; k < 4; k++) { const up = await p.evaluate(() => { const d = document.getElementById('btn-hint'); return !!(d && !d.hidden && !d.disabled); }); if (!up) break; await press(p); }
+    const ex = await p.evaluate(() => !!document.querySelector('#feedback-body .next [data-fk="nx-level-4"] .ex-problem'));
+    await typeLines(p, ['5x = 35', 'x = 7']); await p.click('#btn-check'); await settle(p, 500);
+    await p.click('#ho-show'); await settle(p);
+    const card = await txt(p, '#ho-card');
+    ok(ex && /done with help: [^.]*What's next\? step 4/.test(card) && !/Done with no help asked/.test(card), 'K17 card: the door\'s example, then the solve: "done with help: What\'s next? step 4"', card.slice(0, 300));
+    ok(o.errors.length === 0, 'K17 card (help): no page errors', o.errors);
+    await o.ctx.close();
+    const o2 = await open({ w: 1366, h: 900, query: '?set=lin-8' }), p2 = o2.page;
+    await typeLines(p2, ['5x = 35', 'x = 7']); await p2.click('#btn-check'); await settle(p2, 500);
+    await p2.click('#ho-show'); await settle(p2);
+    const card2 = await txt(p2, '#ho-card');
+    ok(/Done with no help asked/.test(card2), 'K17 card: a clean solve: "Done with no help asked"', card2.slice(0, 300));
+    await o2.ctx.close();
+  }
+  // (8) the teacher page on the core build: no card code reader and no Unit (the core page makes no code and reads no
+  // ?unit=), the two makers named apart, words true on the core page
+  {
+    const o = await open({ w: 1366, h: 900, teacher: true }), p = o.page;
+    await settle(p, 400);
+    const tp = await p.evaluate(() => ({ sp: window.StepCheckStudentPage, cc: !!document.getElementById('cc-panel'), unit: !!document.getElementById('lk-unit'),
+      maker: (document.getElementById('maker-title') || {}).textContent || '', lk: (document.getElementById('lk-title') || {}).textContent || '', sub: (document.querySelector('#lk .t-sub') || {}).textContent || '' }));
+    ok(tp.sp && tp.sp.core === true && tp.sp.cardcode === false && tp.sp.pacing === false, 'teacher page: it knows the student page at / is the core page', tp.sp);
+    ok(!tp.cc, 'teacher page (core build): no "Read a card code" (the core card makes no code)', tp);
+    ok(!tp.unit, 'teacher page (core build): no Unit picker (the core page reads no ?unit=)', tp);
+    ok(tp.maker && tp.lk && tp.maker.trim() !== tp.lk.trim() && !/Make a link for (your|my) class/.test(tp.maker), 'teacher page: the two link makers have names apart', [tp.maker, tp.lk]);
+    ok(tp.sub && !/Practice tab/.test(tp.sub) && !/unit/i.test(tp.sub), 'teacher page (core build): the maker\'s words say nothing the core page does not do', tp.sub);
+    ok(o.errors.length === 0, 'teacher page (core build): no page errors', o.errors);
+    await o.ctx.close();
+  }
+}
 
 browser().then(() => {
   console.log('Core: ' + checks + ' checks: ' + (failed ? failed + ' failed' : 'all pass'));

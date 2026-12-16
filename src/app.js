@@ -1524,6 +1524,12 @@
     if (!opts.auto && !opts.byModel && ssExitPending()) { ssExitPress(); return; }
     if (!opts.auto && !opts.byModel && rgDay() && rgItem('cr')) { rgDayHandIn(); return; }   // "Like the real day": handed in, not checked on screen
     if (!opts.auto) topChecked();   // a shorter top once the student has written and checked (proposal 4.6)
+    // core on a phone: the math keys step aside on the student's own Check, so the door and the verdict sit together
+    // (they come back when a line takes the focus; coreSetup)
+    if (!opts.auto && !opts.byModel && coreOn() && window.matchMedia && window.matchMedia('(max-width: 40rem)').matches) {
+      var tk = $('work') && $('work').querySelector('.sheet-tools');
+      if (tk) tk.classList.add('keys-tucked');
+    }
     var text = problemText();
     if (!text) {
       state.result = { ok: false, problem: { message: t('pick-first') } };
@@ -2133,6 +2139,15 @@
   // a move of data/moves.json by its id, or null
   function moveById(id) { return (window.StepCheckMoves || []).filter(function (x) { return x.id === id; })[0] || null; }
   function moveName(id) { var m = moveById(id); return m ? (lang === 'es' ? m.es : m.name) : id; }
+  // the problem on the sheet as the engine reads it: the last Check's, else read from its text now (an empty sheet), so
+  // a picture's leak guard always has the student's problem to check against; null when there is none to read
+  function sheetProblem() {
+    if (state.result && state.result.ok && state.result.problem) return state.result.problem;
+    var tx = problemText(), P0 = null;
+    if (!tx) return null;
+    try { P0 = S.check(tx, [], checkOpts()).problem; } catch (e) { P0 = null; }
+    return P0 && P0.ok ? P0 : null;
+  }
   // a term whose jump on the number line is its number as written (a sign, digits, maybe a letter after them), not a
   // number worked out from it (3 × 4, 7²)
   function nlAsWritten(u) {
@@ -2144,7 +2159,9 @@
   // contrast balance refused), or null. alt: one of the skill's other pictures (proposal 3.1): its words always go
   // through the leak guard, a V1 picture's too
   function nextPictureOf(box, vis, alt) {
-    var drawn = null, model = vis.model, Pr = state.result && state.result.ok ? state.result.problem : null;
+    // Pr: the last Check's problem, passed to the scene as before; Pg: the problem the leak guard checks against, also
+    // on an empty sheet (ladder B before any Check: the problem read from its text; the fixer's review of version 1)
+    var drawn = null, model = vis.model, Pr = state.result && state.result.ok ? state.result.problem : null, Pg = Pr || sheetProblem();
     try {
       if (V && typeof V.draw === 'function' && V.models && V.models.indexOf(vis.model) >= 0) {
         // asks: the problem as read even before the first Check, so a picture that could show its answer (the parabola
@@ -2158,7 +2175,7 @@
         var sc3 = V.scene({ model: vis.model, mode: vis.mode, line: vis.line, focus: vis.focus, problem: Pr }, vopts);
         // the contrast balance (Part 2, item 4) refused: the move's plain picture instead (vis.fallback, src/steps.js)
         if (!sc3.ok && vis.fallback && V.models.indexOf(vis.fallback) >= 0) { sc3 = V.scene({ model: vis.fallback, line: vis.line, focus: vis.focus, problem: Pr }, vopts); model = vis.fallback; }
-        drawn = sc3.ok && vzSafe(sc3, Pr) ? V.draw(sc3, document, t) : null;
+        drawn = sc3.ok && vzSafe(sc3, Pg) ? V.draw(sc3, document, t) : null;
       }
       else if (P && (vis.model === 'tiles' || vis.model === 'termGroups' || vis.model === 'numberLine')) {
         var T2 = S.terms(vis.line), nl = vis.model === 'numberLine';
@@ -2168,7 +2185,7 @@
         var scene = T2 && T2.ok ? P[vis.model](T2, nl ? { width: pmWidth(box), hideEnd: true } : { width: pmWidth(box) }) : null;
         // the leak guard on a number line, on term groups (their chips and words say each term's number: src/pictures.js
         // refuses one worked out, and this is the second lock) and on any other picture of the skill
-        if (scene && scene.ok && (nl || alt || vis.model === 'termGroups') && Pr && S.leakCheck(P.words(scene.text, t), Pr, leakOpts())) scene = null;
+        if (scene && scene.ok && (nl || alt || vis.model === 'termGroups') && Pg && S.leakCheck(P.words(scene.text, t), Pg, leakOpts())) scene = null;
         if (scene && scene.ok) {
           drawn = P.draw(scene, document, function (text) { return P.words(text, t); });
           var ids = T2.sides[0].terms.filter(function (u) { return u.start >= vis.focus.start && u.end <= vis.focus.end; }).map(function (u) { return u.id; });
@@ -2408,7 +2425,9 @@
         var models = V.exampleModels ? V.exampleModels(from, own) : own;
         // the student's problems the picture must not give away: the one on the sheet, and the ones a caller names (the
         // session's problems for its Learn step)
-        var against = [state.result && state.result.ok ? state.result.problem : null].concat(opts.against || []).filter(function (x) { return !!x; });
+        // (the one on the sheet also before its first Check: sheetProblem reads it from its text, so the door's example rung
+        // on an empty sheet is checked against it too)
+        var against = [sheetProblem()].concat(opts.against || []).filter(function (x) { return !!x; });
         var safe = function (sc) { return against.every(function (Pr) { return vzSafe(sc, Pr); }); };
         var safeWords = function (w) { return against.every(function (Pr) { return !S.leakCheck(w, Pr); }); };
         // plotting points: the example's own points on a grid, each reached by "right 2", "down 6" arrows
@@ -2476,7 +2495,9 @@
     if (!pl.ok) {
       // core (V1-05): the door's words when it can't plan the line, and its last rung, K07's shared example, after them
       var B0 = !featureOn('whats-next'), kept0 = B0 && !!N.kept;
-      var words0 = pl.reason === 'swap' ? t('nx-swap', { v: pl.name }) : pl.reason === 'finished' ? t('nx-done') : B0 ? t(N.hasEx ? 'door-unknown' : 'door-unknown-end') : t('nx-unknown');   // K14: the swap sentence, as the verdict says it
+      // (no line yet: "for this problem", never "for this line" on an empty sheet)
+      var unk0 = (N.hasEx ? 'door-unknown' : 'door-unknown-end') + (N.fromIndex < 0 ? '-problem' : '');
+      var words0 = pl.reason === 'swap' ? t('nx-swap', { v: pl.name }) : pl.reason === 'finished' ? t('nx-done') : B0 ? t(unk0) : t('nx-unknown');   // K14: the swap sentence, as the verdict says it
       var l0 = h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: words0 });
       var exAt = B0 && N.level >= 4 && N.example;
       var fold0 = exAt || kept0 ? earlierFold(exAt && kept0 ? 2 : 1, !!N.earlierOpen, function (open) { N.earlierOpen = open; }) : null;
@@ -3059,7 +3080,12 @@
       var lines = nmLines(r), skip = [], given = sh && sh.help.some(function (x) { return x.kind === 'partial'; });
       var p = A && A.sample && bankTopic() ? practice(state.problemId) : null;
       if (p && p.sample) lines.forEach(function (x, i) { if (p.sample.some(function (y) { return sameRaw(x, y); })) skip.push(i); });
-      return NX.doneStep(r.problem, lines, { word: !!wordProblem(), from: given ? 2 : 1, skip: skip });
+      var d = NX.doneStep(r.problem, lines, { word: !!wordProblem(), from: given ? 2 : 1, skip: skip });
+      // doneStep counts the math lines alone: its line number back to the line's number on screen (a note line before
+      // it, "subtract 7 from both sides", is a line the student sees and counts)
+      var at = nmLineIdx(r);
+      if (d && at[d.line - 1] != null) d.line = at[d.line - 1] + 1;
+      return d;
     } catch (e) { return null; }
   }
   // its sentence ("Line 2 undid the +5 on both sides."), or '' when the move has no words
@@ -10865,7 +10891,9 @@
   function nmReady() { return !!(featureOn('naming') && progReady() && NX && NX.skillsUsed && NX.compareSkills); }   // K16: its own id
   function nmMapBy() { if (tree.nmBy) return tree.nmBy; var by = {}; MAP.forEach(function (sk) { by[sk.id] = sk; }); return (tree.nmBy = by); }
   // the lines the student wrote, up to the last one the engine accepts (a finished problem: all of them)
-  function nmLines(r) { var out = []; for (var i = 0; i <= r.lastOkIndex && i < r.lines.length; i++) { if (r.lines[i].note !== 'words') out.push(lineMath(r.lines[i])); } return out; }
+  function nmLines(r) { return nmLineIdx(r).map(function (i) { return lineMath(r.lines[i]); }); }
+  // the on-screen index of each line nmLines keeps (a note about the step is left out, so its numbers can differ)
+  function nmLineIdx(r) { var out = []; for (var i = 0; i <= r.lastOkIndex && i < r.lines.length; i++) { if (r.lines[i].note !== 'words') out.push(i); } return out; }
   function nmSig(r) { return problemKey() + '|' + nmLines(r).join('\n'); }
   // a finished problem whose steps can be named: not the practice path (its lines can be done for you), not a meaning
   // question, a one-word classification or a graph (their lines are picks and claims, not rewrites)
@@ -13743,8 +13771,9 @@
   // the teacher view's words after "More to print": which skills each sheet would be on (English)
   function prnOnWords(skills) {
     var ex = [], fd = [];
-    prnExitPick(skills).forEach(function (x) { if (ex.indexOf(x.skill) < 0) ex.push(x.skill); });
-    if (prnFindReady(skills)) prnFindPlan(skills).forEach(function (x) { if (fd.indexOf(x.skill) < 0) fd.push(x.skill); });
+    // only the sheets that have their button (prnMoreButtons' own guards), so the line never names a sheet that is off
+    if (featureOn('print-exit')) prnExitPick(skills).forEach(function (x) { if (ex.indexOf(x.skill) < 0) ex.push(x.skill); });
+    if (featureOn('print-find') && prnFindReady(skills)) prnFindPlan(skills).forEach(function (x) { if (fd.indexOf(x.skill) < 0) fd.push(x.skill); });
     var names = function (ids) { return ids.map(skillNameEn).join('; '); };
     if (ex.length && fd.length && ex.slice().sort().join() === fd.slice().sort().join()) return 'On: ' + names(ex) + '.';
     var out = [];
@@ -14253,6 +14282,15 @@
     b.textContent = t(key);
     b.setAttribute('data-fk', key);
     b.setAttribute('aria-describedby', 'door-count');
+    // its copy under the newest rung: once a rung is on screen and the door has a rung left
+    var ag = $('door-again'), agb = $('btn-hint-again');
+    if (ag && agb) {
+      ag.hidden = b.hidden || !started;
+      agb.disabled = loading;
+      agb.textContent = t(key);
+      agb.setAttribute('data-fk', key + '-again');
+      ag.classList.toggle('is-quiet', DOOR.rowInView !== false);
+    }
     var c = $('door-count');
     if (c) { c.hidden = off || !started; c.textContent = started ? doorCountWords(rung, max) : ''; }
     var end = $('door-end');
@@ -14308,7 +14346,7 @@
       N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, aprime: aprime, slipLine: aprime ? r.firstWrong : -1, unread: !r.ok, seed: (state.session.checks || 0) + ':' + fromIndex };
       // the ladder's length is fixed now, from what will really draw. The last rung is K07's shared choice (V1-05), also
       // when the plan is not ok ("I can't name the next move" is then rung 1 and the example rung 2)
-      N.example = pl.reason === 'finished' ? null : doorExample(r, fromIndex, N.seed + '|' + text);
+      N.example = pl.reason === 'finished' ? null : doorExample(r, fromIndex, N.seed + '|' + text, pl);
       N.hasEx = !!N.example;
       if (pl.ok) {
         nextLogMove(pl.move);
@@ -14325,7 +14363,11 @@
   // from the last correct line, only of the student's family and never on a story (templateExample). None on a special
   // line (no letter left, every letter term with 0 in front, the same letter terms on both sides: templateLineOk) or a
   // special-case problem (tree-config next.neverEnter: O13). { rich, skill, tpl } or null.
-  function doorExample(r, fromIndex, seed) {
+  // When rung 1 named a move (pl.ok), an example that shows that move comes first: one of the examples file's for the
+  // problem's skills with a step of that move, else the move's own template; only then any example of the skills (so the
+  // door never names one move and shows another when one that shows it fits; x = 18/9 names "simplify the number" and
+  // shows a fraction simplified)
+  function doorExample(r, fromIndex, seed, pl) {
     var skills = attemptSkills(), TCc = window.StepCheckTreeConfig || {}, never = (TCc.next && TCc.next.neverEnter) || [];
     if (skills.some(function (id) { return never.indexOf(id) >= 0; })) return null;
     var P = r && r.ok ? r.problem : null;
@@ -14334,12 +14376,28 @@
       var fromRaw = r && r.ok && fromIndex >= 0 ? lineMath(r.lines[fromIndex]) : null;
       if (!templateLineOk(P, fromRaw == null ? (P.body || P.raw) : fromRaw)) return null;
     }
-    var pk = null;
+    var pk = null, tpl = null, plain = P && P.ok && P.kind !== 'classify' && !(r && inIs(r));
+    var tplNow = function () { try { return wordProblem() || !r || !r.ok ? null : templateExample(r, fromIndex, 'door:' + seed, linesToCheck()); } catch (e2) { return null; } };
+    if (plain && pl && pl.ok && pl.move) {
+      try { pk = exampleShowing(skills, P, pl.move); } catch (e0) { pk = null; }
+      if (pk) return { rich: pk.items[pk.at], skill: pk.skill, tpl: false };
+      tpl = tplNow();
+      if (tpl) return { rich: tpl, skill: null, tpl: true };
+    }
     try { pk = r && inIs(r) ? exampleFor([r.problem.interpret.skill].filter(function (x) { return x; }).concat(skills)) : exampleFor(skills); } catch (e1) { pk = null; }
     if (pk) return { rich: pk.items[pk.at], skill: pk.skill, tpl: false };
-    var tpl = null;
-    try { tpl = wordProblem() || !r || !r.ok ? null : templateExample(r, fromIndex, 'door:' + seed, linesToCheck()); } catch (e2) { tpl = null; }
+    if (!tpl) tpl = tplNow();
     return tpl ? { rich: tpl, skill: null, tpl: true } : null;
+  }
+  // the examples file's example for these skills (in exampleFor's order) that has a step of this move, or null
+  function exampleShowing(skills, P, move) {
+    if (!EXM || !EXM.pick) return null;
+    var order = EXM.preferSkill ? EXM.preferSkill(skills, attemptSkills()[0], window.StepCheckSkillPrereqs || null) : skills;
+    for (var i = 0; i < order.length; i++) {
+      var pk = EXM.pick([order[i]], P, { exclude: exampleExclude(order[i]), leak: leakOpts(), level: 'typical', lang: lang, seen: exSeenList(), shape: problemShape(P), shows: { moves: [move] } });
+      if (pk) return pk;
+    }
+    return null;
   }
   // does the move's picture draw for this plan? (tried once, off screen, at rung 1)
   function doorPictureDraws(pl) {
@@ -14451,6 +14509,28 @@
       if (tools) after.parentNode.insertBefore(tools, after.nextSibling);
     }
     if (tools && more) tools.appendChild(more);
+    // the door again under the newest rung (the fixer's review of version 1): a copy of the door at the end of the
+    // feedback, so a rung that pushed the door above the window (a picture, the grid) has it right under it, by Tab or
+    // by tap. Shown only while the door's own row is out of the window; while that row is in view it stays out of
+    // sight until the keyboard reaches it (so the window holds one door)
+    var fbb = $('feedback-body');
+    if (fbb) {
+      fbb.parentNode.insertBefore(h('div', { class: 'door-again is-quiet', id: 'door-again', hidden: 'hidden' },
+        h('button', { type: 'button', class: 'btn btn--ghost door-btn', id: 'btn-hint-again', 'aria-describedby': 'door-count', onclick: doorPress }, t('pm-hint'))), fbb.nextSibling);
+      if (window.IntersectionObserver && row) {
+        try {
+          new window.IntersectionObserver(function (ents) {
+            var e = ents[ents.length - 1];
+            DOOR.rowInView = !!(e && e.isIntersecting && e.intersectionRatio >= 0.99);
+            var ag = $('door-again');
+            if (ag) ag.classList.toggle('is-quiet', DOOR.rowInView);
+          }, { threshold: [0, 0.99, 1] }).observe(row);
+        } catch (eo) { /* no observer: the copy waits for the keyboard */ }
+      }
+    }
+    // the math keys on a phone step aside on Check (they sat between the door and the coach box) and come back when a
+    // line takes the focus
+    if (tools && lines) lines.addEventListener('focusin', function () { tools.classList.remove('keys-tucked'); });
     // Join a class moves to the footer (first); Display moves to the footer after How it works and opens on Text size
     var foot = document.querySelector('.foot');
     var dpb = $('display-toggle'), dpp = $('display-panel'), cls = $('class-toggle');
@@ -14474,11 +14554,13 @@
     if (pp && ptitle) pp.insertBefore(h('button', { type: 'button', class: 'btn btn--quiet core-back', id: 'core-own-back', onclick: coreOwnBack },
       iconAs('back', 'core-back__icon'), h('span', { 'data-i18n': 'core-all-topics', text: t('core-all-topics') })), ptitle);
   }
-  // the check row right under the lines; on a graph problem (the grid shows) after the grid, which writes the line
+  // the check row right under the lines, on a graph problem too (the fixer's review of version 1: after the grid it was
+  // two windows down on a story; the grid's "Write this line" checks the line itself, and a typed point is checked by
+  // Check right under it)
   function coreCheckRowPlace() {
-    var work = $('work'), row = work && work.querySelector('.check-row'), after = $('door-after'), lines = $('lines'), grid = $('grid-panel');
+    var work = $('work'), row = work && work.querySelector('.check-row'), after = $('door-after'), lines = $('lines');
     if (!row || !after || !lines) return;
-    var anchor = grid && !grid.hidden ? grid : lines;
+    var anchor = lines;
     if (row.previousElementSibling === anchor) return;
     anchor.parentNode.insertBefore(row, anchor.nextSibling);
     row.parentNode.insertBefore(after, row.nextSibling);

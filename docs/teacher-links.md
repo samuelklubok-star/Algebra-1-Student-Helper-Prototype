@@ -57,7 +57,8 @@ in place of the "From your teacher" topic. Where the two pages read a link diffe
   name or markup (only math and the words of a problem ride in a link) and a classification question (by its id only).
 - **Keys only the core page reads.** `from=<n>` (start at problem n, at most 30), `example=1` (a worked example of the set's
   skill first, checked against every problem of the set), `text=large` or `text=xl` (large text for the visit), and
-  `lang=` after `#` too. `class=` and `unit=` work on both pages.
+  `lang=` after `#` too. `class=` works on both pages; `unit=` only on the full page (`dist/full.html`): the core page
+  has no path for a unit to steer, so it opens as usual and the teacher view's copied links leave `unit=` out.
 - **The teacher view.** On the core page a link with `set`, `skill`, `standard` or `p` never turns the teacher view on,
   even with `teacher=1`; on the full page `&teacher=1` turns it on, as the printables need.
 

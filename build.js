@@ -174,12 +174,25 @@ const reteachData = '(function (root) { root.StepCheckReteachData = ' + JSON.str
 const skillMap = require('./data/skills.json');
 const teacherSkillNames = '(function (root) { root.StepCheckSkills = ' + JSON.stringify(Object.fromEntries((Array.isArray(skillMap) ? skillMap : skillMap.skills).map((s) => [s.id, s.name])), null, 0) +
   '; }(typeof self !== \'undefined\' ? self : this));';
+// what the student page at / (dist/standalone.html) does: core on or off, and whether it makes card codes and reads
+// ?unit= (the rule of src/app.js featureOn: on with core off; with core on, kept with every id it needs). The teacher
+// page hides or words its card code reader and the maker's Unit by it, so it never promises what that page doesn't do.
+const lookCfg = require('./src/look-config.js');
+const corePage = (lookCfg && lookCfg.core) || { on: false, keep: [], needs: {} };
+const coreFeature = (id, seen) => {
+  if (!corePage.on) return true;
+  if ((corePage.keep || []).indexOf(id) < 0) return false;
+  seen = seen || {}; if (seen[id]) return true; seen[id] = true;
+  return ((corePage.needs || {})[id] || []).every((n) => coreFeature(n, seen));
+};
+const studentPage = '(function (root) { root.StepCheckStudentPage = ' + JSON.stringify({ core: !!corePage.on, cardcode: coreFeature('cardcode'), pacing: coreFeature('pacing') }) +
+  '; }(typeof self !== \'undefined\' ? self : this));';
 const teacherTemplate = withFonts('teacher.html');
 const teacher = fill(teacherTemplate, { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@MATHJS_REF@@*/': mathjsRef,
   '/*@@STEPS_CONFIG@@*/': strippedOf['steps-config.js'], '/*@@ENGINE@@*/': teacherEngine, '/*@@TEACHER_DATA@@*/': teacherData, '/*@@WARMUP@@*/': src('warmup.js'),
   '/*@@LINKS@@*/': strippedOf['links.js'], '/*@@LINK_DATA@@*/': linkMakerData, '/*@@RETEACH@@*/': src('reteach.js'), '/*@@RETEACH_DATA@@*/': reteachData,
   '/*@@SAVECODE@@*/': strippedOf['savecode.js'], '/*@@CARDCODE@@*/': strippedOf['cardcode.js'], '/*@@SKILL_NAMES@@*/': teacherSkillNames,
-  '/*@@TEACHER@@*/': src('teacher.js') });
+  '/*@@STUDENT_PAGE@@*/': studentPage, '/*@@TEACHER@@*/': src('teacher.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
 const devTemplate = withFonts('pictures-dev.html');

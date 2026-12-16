@@ -618,7 +618,7 @@
     // answer that follows another feature
     { id: 'coordinates-swapped', label: 'Swapped x and y in a point', skill: 'found-plot-points', errorType: 'graphing',
       question: 'In a point (x, y), which number moves you left or right? Which moves you up or down?',
-      nudge: 'In {n}, check the order in the point. The x-value comes first, then the y-value.' },
+      nudge: 'In {n}, which number did you write first in the point? Does it tell you how far left or right?' },
     { id: 'boundary-dashed-solid', label: 'Used a dashed line for ≤ or ≥, or a solid line for < or >', skill: 'sys-ineq-graph', errorType: 'graphing',
       question: 'Are the points on the boundary line solutions? Which sign tells you that?',
       nudge: 'In {n}, look at the inequality sign. With < or > the line is dashed, and with ≤ or ≥ it is solid.' },

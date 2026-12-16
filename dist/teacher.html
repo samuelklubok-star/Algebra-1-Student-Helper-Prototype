@@ -525,6 +525,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .art-slot { flex: none; display: inline-grid; line-height: 0; }
 .art-slot svg { width: 6rem; height: auto; max-width: 100%; }
 @media (max-width: 30rem) { .art-slot svg { width: 4.5rem; } }
+/* large text on a phone: the decoration steps aside, so the sentence beside it keeps a column it can be read in */
+@media (max-width: 30rem) { :root[data-text="large"] .art-slot, :root[data-text="xl"] .art-slot { display: none; } }
 
 /* the coach box: a warm card that floats over the panel, with a small rounded speech tail pointing up at the words
    above it (a voice, not a character: no face, no avatar, no name) */
@@ -1907,6 +1909,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 /* ---- core mode (the Simplify review's version 1: K18, K19, K21). html.is-core is set by src/app.js coreInit. */
 .is-core .eyebrow, .is-core .step-no { display: none; }
+/* core has no eyebrow, so the header's buttons sit at the left from the start: they stay there while working too */
+.is-core .masthead.is-short .masthead__top { justify-content: space-between; }
 .is-core #lines .row:only-child .row-del { display: none; }
 .core-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); }
 .core-skill-line { margin: 0; color: var(--ink-2); font-size: var(--step--1); }
@@ -1923,6 +1927,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .door-after { margin: var(--space-2) 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .door-after:empty { display: none; }
 .door-end p { margin: 0; }
+/* the door again under the newest rung (src/app.js coreSetup): out of sight while the door's own row is in the window,
+   until the keyboard reaches it */
+.door-again { margin: var(--space-3) 0 0; }
+.door-again.is-quiet:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; }
+@media (max-width: 40rem) { .sheet-tools.keys-tucked > #keys { display: none; } }
 .is-core #work .check-row { margin-top: var(--space-3); }
 /* the footer sits below the work's first window on a short core page (the calm budget: the work's 5 controls only) */
 .is-core .foot { margin-top: max(var(--space-6, 3rem), 22vh); }
@@ -15530,6 +15539,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 <script>
 (function (root) { root.StepCheckSkills = {"found-integer-add-sub":"Add and subtract integers","found-integer-mult-div":"Multiply and divide integers","found-plot-points":"Plot and read points on a number line and the coordinate plane","found-inequality-graph":"Use inequality symbols and graph a simple inequality on a number line","found-gcf":"Find the greatest common factor and use it to simplify a fraction","found-fraction-add-sub":"Add and subtract fractions with unlike denominators","found-fraction-mult-div":"Multiply and divide fractions","found-powers":"Evaluate whole-number powers, including negative bases","found-perfect-square-roots":"Find square roots of perfect squares","found-classify-rational":"Classify a number as rational or irrational","found-order-of-operations":"Use the order of operations on a numerical expression","found-evaluate-expression":"Evaluate an algebraic expression for given values","found-write-expression":"Translate a verbal phrase into an algebraic expression","found-term-meaning":"Read a term: 3x means 3 copies of x","found-combine-like-terms":"Combine like terms in a linear expression","found-distribute":"Distribute a positive number over a sum or difference","found-distribute-negative":"Distribute a negative number over a sum or difference","found-one-step-equation":"Solve a one-step linear equation","found-unit-rate":"Find a unit rate from a ratio or a table","found-percent-of":"Find a percent of a number or the whole from a part","found-percent-change":"Apply a percent increase or decrease with a multiplier","num-unit-conversion":"Convert units using conversion factors","num-accuracy":"Choose a sensible level of accuracy when reporting an answer","num-simplify-sqrt":"Simplify the square root of a whole number","num-add-sub-radicals":"Add and subtract square roots","num-mult-div-radicals":"Multiply and divide square roots","num-rationalize":"Rationalize a denominator of the form a/√b","num-classify-sum-product":"Classify a sum or product of rational and irrational numbers","expr-poly-standard-form":"Write a polynomial in standard form and name its parts","expr-interpret-context":"Interpret the parts of an expression in a real-world context","expr-add-sub-poly":"Add and subtract polynomials","expr-mult-monomials":"Multiply monomials using the product rule","expr-power-monomial":"Raise a monomial to a power","expr-divide-monomials":"Divide monomials and use the zero exponent","expr-mono-times-poly":"Multiply a polynomial by a monomial","expr-binomial-product":"Multiply two binomials","expr-square-binomial":"Square a binomial","expr-poly-product":"Multiply a binomial by a trinomial","expr-factor-gcf":"Factor out the greatest common factor","expr-factor-trinomial":"Factor a trinomial x² + bx + c","expr-factor-dos":"Factor a difference of two squares","expr-factor-completely":"Factor completely: take out the GCF, then factor what is left","expr-factor-structure":"Factor by treating x² (or another expression) as one quantity","expr-exp-rewrite":"Rewrite an exponential expression using exponent rules","lin-two-step":"Solve a two-step linear equation","lin-combine-first":"Solve a linear equation that needs like terms combined first","lin-distribute":"Solve a linear equation that needs the distributive property","lin-vars-both-sides":"Solve a linear equation with variables on both sides","lin-fractions-decimals":"Solve a linear equation with fraction or decimal coefficients","lin-special-cases":"Recognize a linear equation with no solution or infinitely many solutions","lin-justify-steps":"Justify each step of solving an equation with a property","lin-create-equation":"Write a one-variable linear equation for a real-world situation","lin-ineq-two-step":"Solve a two-step linear inequality","lin-ineq-flip":"Solve a linear inequality that requires reversing the sign","lin-ineq-create":"Write a one-variable linear inequality for a real-world situation","lin-interpret-solution":"Interpret the solution of an equation or inequality in context","lin-formula-rearrange":"Rewrite a formula or a two-variable equation to solve for a given variable","lin-literal-coef":"Solve a linear equation whose coefficients are letters","lin-ineq-compound":"Solve a compound inequality (and / or) [enrichment]","sys-graph-solve":"Solve a system of two linear equations by graphing","sys-substitution":"Solve a system of linear equations by substitution","sys-elimination":"Solve a system of linear equations by elimination","sys-number-of-solutions":"Determine whether a linear system has one, no, or infinitely many solutions","sys-create":"Write a system of linear equations for a real-world situation","sys-create-ineq":"Write a linear inequality or a system of linear inequalities in two variables for a real-world situation","sys-ineq-graph":"Graph a linear inequality in two variables","sys-ineq-system-graph":"Graph a system of linear inequalities and identify its solution region","sys-intersect-solve":"Solve f(x) = g(x) using the intersection of two graphs or a table","sys-linquad-solve":"Solve a linear-quadratic system algebraically","func-is-function":"Decide whether a relation is a function","func-evaluate":"Evaluate a function at a given input from a rule, table, or graph","func-interpret-notation":"Interpret a function notation statement in context","func-domain-range":"State the domain and range from points, a table, or a graph","func-domain-context":"Choose an appropriate domain for a function in context","func-intercepts-sign":"Identify intercepts and where a function is positive or negative","func-increase-decrease":"Identify where a function increases or decreases and its maximum or minimum","func-graph-story":"Sketch or choose a graph that matches a description of a situation","func-avg-rate":"Calculate and interpret average rate of change over an interval","func-compare":"Compare properties of two functions shown in different ways","func-graph-abs-sqrt":"Graph absolute value and square root functions and show key features","func-piecewise":"Evaluate a piecewise function, including a step function","func-piecewise-graph":"Graph a piecewise function, including a step function","func-transform-vertical":"Describe the effect of f(x) + k on a graph and find k","func-transform-horizontal":"Describe the effect of f(x + k) on a graph","func-transform-stretch":"Describe the effect of k·f(x) on a graph","linf-slope-graph":"Find the slope of a line from its graph","linf-slope-points":"Find the slope (rate of change) from two points or a table","linf-graph-slope-intercept":"Graph a line from slope-intercept form","linf-horizontal-vertical":"Recognize zero and undefined slope and graph horizontal and vertical lines","linf-point-on-line":"Check whether an ordered pair is a solution of an equation, an inequality, or a system","linf-graph-intercepts":"Find the intercepts of a line and use them to graph it","linf-write-equation":"Write the equation of a line from its slope and a point, or from two points","linf-interpret":"Interpret the slope and y-intercept of a linear function in context","linf-model":"Write and use a linear function to model a situation","exp-linear-or-exp-table":"Decide whether a table shows a linear or an exponential function","exp-linear-or-exp-context":"Decide whether a situation is linear or exponential from its description","exp-interpret-params":"Identify the starting amount, growth or decay factor, and percent rate in a(b)^x","exp-evaluate":"Evaluate an exponential function or model for a given input","exp-write-context":"Write an exponential function from a description","exp-graph":"Graph an exponential function and identify its key features","exp-write-points":"Write an exponential function from a table, a graph, or two points","exp-solve-table-graph":"Solve an exponential equation in context using a table or graph","exp-compare-growth":"Show that exponential growth eventually exceeds linear and quadratic growth","seq-identify-type":"Read subscript notation and identify an arithmetic or geometric sequence","seq-arith-term":"Find a term of an arithmetic sequence from its explicit formula","seq-arith-write":"Write an explicit formula for an arithmetic sequence","seq-arith-find-n":"Find the term number of a given value in an arithmetic sequence","seq-geom-term":"Find a term of a geometric sequence from its explicit formula","seq-geom-write":"Write an explicit formula for a geometric sequence","quad-zero-product":"Solve a factored quadratic equation using the zero product property","quad-factor-solve":"Solve x² + bx + c = 0 by factoring","quad-factor-rearrange":"Solve a quadratic by factoring after moving all terms to one side","quad-factor-gcf":"Solve a quadratic by factoring out a common factor first","quad-factor-a-not-1":"Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment]","quad-zeros-factors":"Connect zeros, factors, and x-intercepts of a quadratic function","quad-sqrt-solve":"Solve x² = k by taking square roots (±)","quad-sqrt-binomial":"Solve (x − p)² = q by taking square roots","quad-complete-square":"Solve a quadratic equation by completing the square","quad-formula-rational":"Identify a, b, and c and solve with the quadratic formula when the answers are rational","quad-formula-irrational":"Solve with the quadratic formula when the answers are irrational","quad-discriminant":"Use the discriminant to find the number of real solutions","quad-axis-vertex":"Find the axis of symmetry and the vertex from standard form","quad-vertex-form-read":"Read the vertex and whether it is a maximum or minimum from vertex form","quad-vertex-form-convert":"Rewrite a quadratic function in vertex form by completing the square","quad-graph-features":"Graph a quadratic function and label its key features","quad-interpret-context":"Interpret the vertex, zeros and y-intercept of a quadratic model in context","quad-create-equation":"Write a quadratic equation or function for a real-world situation","stat-dot-plot-histogram":"Make and read a dot plot or histogram","stat-mean-median":"Find the mean and median of a data set","stat-five-number-iqr":"Find the five-number summary and interquartile range","stat-box-plot":"Make and read a box plot","stat-std-dev":"Find and interpret sample standard deviation with technology","stat-shape-center":"Choose center and spread based on shape and outliers","stat-compare-distributions":"Compare two data distributions in context","stat-two-way-table":"Complete a two-way table and find joint and marginal relative frequencies","stat-conditional-association":"Find conditional relative frequencies and identify an association","stat-scatter-association":"Make a scatter plot and describe the association","stat-regression-line":"Find a linear regression line with technology and use it to predict","stat-interpret-slope-intercept":"Interpret the slope and intercept of a linear model in context","stat-correlation-r":"Find and interpret the correlation coefficient","stat-correlation-causation":"Distinguish correlation from causation"}; }(typeof self !== 'undefined' ? self : this));
 </script>
+<!-- what the student page this build serves (dist/standalone.html, at /) does with a link and a card: core mode and the
+     two features the teacher page's tools lean on (build.js, from src/look-config.js) -->
+<script>
+(function (root) { root.StepCheckStudentPage = {"core":true,"cardcode":false,"pacing":false}; }(typeof self !== 'undefined' ? self : this));
+</script>
 <script>
 /*
  * Algebra Step Checker: teacher page, served by server/index.js at /teacher.
@@ -15569,6 +15583,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   var REFRESH_MS = 45000;          // the dashboard's own refresh while its tab is visible (K25: 30 to 60 s)
   var BACKOFF_MAX_MS = 300000;     // K25 §2: after failures the wait doubles, up to 5 minutes
   var MAX_PICK = (LCFG.core && LCFG.core.maxTyped) || 8;   // the core page's limit (K24: tick up to 8)
+  // what the student page at / does (build.js, from src/look-config.js): on the core page there is no card code and no
+  // ?unit=, so "Read a card code" and the maker's Unit stay away and its words say what is true there. No value: the
+  // full page (every tool, its words as before).
+  var SP = window.StepCheckStudentPage || { core: false, cardcode: true, pacing: true };
 
   // ---------------------------------------------------------------- DOM helpers (same as src/app.js)
   function $(id) { return document.getElementById(id); }
@@ -15751,7 +15769,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   }
   function makerPanel(cls) {
     var P = state.pick;
-    var sec = panel('maker-title', cls ? 'Make a link for class ' + cls : 'Make a link for your class',
+    // (its own name, so it reads apart from "Make a link for my class" further down: the fixer's review of version 1)
+    var sec = panel('maker-title', cls ? 'Make a link to one skill for class ' + cls : 'Make a link to one skill',
       'Pick a topic and a skill; students who open the link start on its first problem.' + (cls ? '' : ' This page shows no answers.'));
     // the regions, then the region's skills: buttons that say which one is picked (aria-pressed), as the student picker does
     var pickList = function (id, label, items, now, onPick) {
@@ -16240,7 +16259,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     if (!sec) sec = lk.node = h('section', { class: 'panel t-links', id: 'lk', 'aria-labelledby': 'lk-title' });
     clear(sec);
     sec.appendChild(h('h2', { class: 'step-title', id: 'lk-title', tabindex: '-1' }, 'Make a link for my class'));
-    sec.appendChild(h('p', { class: 't-sub', text: 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems or a unit only, never anything about a student.' }));
+    sec.appendChild(h('p', { class: 't-sub', text: SP.core ? 'For a standard, problems by id or your own worksheet. Students who open the link start on its first problem. The link holds problems only, never anything about a student.'
+      : 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems or a unit only, never anything about a student.' }));
     var fs = h('fieldset', { class: 'lk-kinds' }, h('legend', { text: 'What the link opens' }));
     LK_KINDS.forEach(function (k) {
       var r = h('input', { type: 'radio', name: 'lk-kind', id: 'lk-kind-' + k.id, value: k.id, checked: lk.kind === k.id });
@@ -16251,11 +16271,14 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     sec.appendChild(lkPicker());
     // class pacing (ideas step 5): the unit the class is on; the student's path, today's quest and "Today's session"
     // follow it (?unit=), and nothing is locked
-    var su = h('select', { id: 'lk-unit', class: 'lk-select', 'aria-describedby': 'lk-unit-note' }, h('option', { value: '', text: 'No unit' }));
-    LM.units.forEach(function (u) { su.appendChild(h('option', { value: u.id, text: u.name })); });
-    su.value = lk.unit;
-    su.addEventListener('change', function () { lk.unit = su.value; lkStale(); });
-    sec.appendChild(lkField('lk-unit', 'Unit (optional)', su, 'Students’ suggested practice follows this unit. Nothing is locked. Leave the skill empty for a link that only sets the unit.'));
+    // (only when the student page reads ?unit=: the core page has no path for a unit to steer)
+    if (SP.pacing) {
+      var su = h('select', { id: 'lk-unit', class: 'lk-select', 'aria-describedby': 'lk-unit-note' }, h('option', { value: '', text: 'No unit' }));
+      LM.units.forEach(function (u) { su.appendChild(h('option', { value: u.id, text: u.name })); });
+      su.value = lk.unit;
+      su.addEventListener('change', function () { lk.unit = su.value; lkStale(); });
+      sec.appendChild(lkField('lk-unit', 'Unit (optional)', su, 'Students’ suggested practice follows this unit. Nothing is locked. Leave the skill empty for a link that only sets the unit.'));
+    } else lk.unit = '';
     var cls = h('input', { type: 'text', id: 'lk-class', class: 'lk-class', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', maxlength: '12', 'aria-describedby': 'lk-class-note' });
     cls.value = lk.cls;
     cls.addEventListener('input', function () { lk.cls = cls.value; lk.clsTouched = true; lkStale(); });
@@ -16384,7 +16407,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   var CCD = window.StepCheckCardCode, SKN = window.StepCheckSkills || {};
   var cc = { node: null };
   function ccPlace(main) {
-    if (!CCD) return;
+    if (!CCD || !SP.cardcode) return;   // the core student page makes no card code (cardcode is off there)
     if (!cc.node) {
       cc.node = panel('cc-title', 'Read a card code');
       cc.node.id = 'cc-panel';
