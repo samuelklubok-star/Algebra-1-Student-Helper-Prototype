@@ -710,8 +710,52 @@ this one describes the layout at more length, file by file. If they disagree, th
 - Core mode (the Simplify review's version 1, `proto/v1`, merged with main; `docs/review-2026-12-simplify.md` parts 3.8
   and 10): one switch, `core` in `src/look-config.js` (on for `dist/standalone.html` and the artifact, off for
   `dist/full.html`, which `build.js` writes one line apart), read through `featureOn(id)` in `src/app.js`; `test/core.js`
-  checks it. Which of main's newer features core shows is still open (the next step decides); until then the full page
-  works as main and the core page as version 1. `core.setLinkOn` (version 1's G6, a set link turning core on for the
+  checks it. Main's features added after the proof each have an id (49 in `CORE_IDS`: version 1's 32 and these 17) and a
+  core choice by the review's rule (core = one sheet, one help button, the teacher link and the short card; the teacher's
+  things stay on the teacher's side, the teacher view behind the teacher link or word; everything else off); the full
+  page shows every one as main does. Kept on the core page (`core.keep`):
+  - `print-skill` – the teacher view's "Print" row (fresh problems of this skill, with or without the key): the teacher's side.
+  - `print-exit` – the exit ticket, from the teacher view's "More to print" row: the teacher's side.
+  - `print-find` – the "Find the mistake" worksheet, from the same row: the teacher's side (paper only; the screen round stays off).
+  - `link-maker` – "Make a link for my class" under "For teachers" (K24): the teacher's side, behind the teacher link or word.
+  - `school` – the school-mode note: a host's switch holds on both pages; `SCHOOL` itself is never switchable (the coach
+    and the teacher switch stay away under it whatever `keep` says), the id shows only its note.
+  - `brief` – the adult brief in the teacher view under a flagged line: the teacher's side.
+  - `note-words` – the mark and words of a line that is a note about the step (messy work): a line's status in words and
+    an icon (rule 6), as the marks are.
+  Off on the core page (each comes back when `keep` lists it with its `needs`):
+  - `cardcode` – the card code line on the full card and the teacher view's "Read a card code": the core card (K17) makes
+    no code, and the teacher page keeps its own reader.
+  - `save-line` – the save code's line under "You finished …!" (needs `savecode`, `skill-moment`): the save code leaves the
+    student page (O7).
+  - `learn` – the Learn lines of "Today's session" (needs `session`): off with the session.
+  - `pacing` – `?unit=` class pacing (needs `tree`): it steers the tree's path, the session's target and "You are here",
+    none of which core shows; a teacher's set or skill link picks the problems instead (`paceUnit()` is null and no
+    `#unit-none` line).
+  - `print-recheck` – "Print a recheck sheet" under the full card's Details (needs `tree`): its skills are the done rule's,
+    and the core card prints itself.
+  - `answer-only` – the "Try writing one step before your answer" line: a second line over the verdict; the core card already
+    says "right answer in one line" (K17), and the record still runs.
+  - `check-work` – "Check work I already did" and the steps box in "My own problem": core has one sheet for the lines.
+  - `regents-day` – "Like the real day" (needs `regents`): off with Regents practice.
+  - `projector` – the projector view of "Find the mistake" (needs `find`): off with Find the mistake.
+  - `auto-first` – hint 1 on its own on a new slip: nothing opens by itself but the rung-0 picture (it also needs
+    `hints.autoFirst`, false by default on both pages).
+  On the teacher page only (`core.teacherPage`; `dist/teacher.html` has no core switch, so on for every host): `reteach`,
+  "What to reteach tomorrow" (nothing of it is on the student page). The teacher page's own link maker and "Read a card
+  code" are on there too. `other-ways` now needs `topic-pills` (its fold is the pills' picker; review part 10.5 (h)).
+  The switch matrix (`test/core.js`, `CORE_ONLY=matrix`) runs core off, core on as shipped, all off, every id kept with
+  its needs (each row turns its id on, and the page's `featureOn` matches the rule for every id), every id off alone (it
+  goes off with what needs it, every other id stays on) and a few bundles; each row also checks 0 page errors, a flagged
+  Check and the first hint. `CORE_ONLY=new` checks the new ids on both pages; `CORE_ONLY=flows` the review's flows and the
+  door's last rung (V1-05). The one help door (K18; `coreNextPress`, `doorRungs`, `doorExample` in `src/app.js`):
+  ladders A′ (a slip with no name) and B (no slip yet) end on K07's shared example choice, as ladder A's rung 3
+  (`builtInHint(3)`) and "See an example" do: the examples file for the problem's own skills first, then the move's
+  template only of the student's family and never on a story (`templateExample`); none on a special line
+  (`templateLineOk`) or a special-case problem (`next.neverEnter`, O13). It is chosen also when "What's next?" can't plan
+  the line: rung 1 then says `door-unknown` ("I can’t name the next move for this line yet. A similar example can help.")
+  and the example is rung 2, so no ladder is "1 of 1" with an example to show (the Simplify review's part 10.5 (b), V1-05
+  and V1-03; `doorExampleLevel` draws it with `exampleCard`). `core.setLinkOn` (version 1's G6, a set link turning core on for the
   visit on any page) is false. Teacher links on the core page go through the same `src/links.js` (`where`, `items`,
   `extras`, `pSafe`, the `links.core` numbers in `src/steps-config.js`) into version 1's set bar (K23); the full page keeps
   "From your teacher" below. `docs/teacher-links.md` ("On the core page") lists every place the two read a link

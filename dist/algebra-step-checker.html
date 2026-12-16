@@ -16991,6 +16991,8 @@ StepCheckBoot.add("strings.js", (function () {
     'nx-l4': 'Here is the same move with other numbers.',
     'nx-done': 'You finished this one. Nice work.',
     'nx-unknown': 'I can’t plan the next move for this line yet. A hint can still help.',
+    'door-unknown': 'I can’t name the next move for this line yet. A similar example can help.',
+    'door-unknown-end': 'I can’t name the next move for this line yet.',
     'nx-swap': 'Now write it with {v} on the left.',
     'nx-offer': 'If you’re stuck, press “What’s next?” for one small step.',
     'nx-level': 'Help {k} of {n}',
@@ -18502,6 +18504,8 @@ StepCheckBoot.add("strings.js", (function () {
     'nx-l4': 'Aquí está el mismo movimiento con otros números.',
     'nx-done': 'Terminaste este. Buen trabajo.',
     'nx-unknown': 'Todavía no puedo planear el siguiente movimiento para esta línea. Una pista puede ayudar.',
+    'door-unknown': 'Todavía no puedo nombrar el siguiente movimiento para esta línea. Un ejemplo parecido puede ayudar.',
+    'door-unknown-end': 'Todavía no puedo nombrar el siguiente movimiento para esta línea.',
     'nx-swap': 'Ahora escríbelo con {v} a la izquierda.',
     'nx-offer': 'Si te atoras, toca “¿Qué sigue?” para un pasito.',
     'nx-level': 'Ayuda {k} de {n}',
@@ -34894,10 +34898,13 @@ StepCheckBoot.add("look-config.js", (function () {
     core: {
       on: true,
       setLinkOn: false,
-      keep: ['copy-line', 'found'],
+      keep: ['copy-line', 'found', 'print-skill', 'print-exit', 'print-find', 'link-maker', 'school', 'brief', 'note-words'],
       needs: { tree: ['explain'], game: ['tree'], session: ['tree'], checkup: ['tree'], 'full-checkup': ['checkup'],
         unlock: ['tree'], savecode: ['tree'], review: ['tree', 'savecode'], regents: ['tree', 'game'], find: ['tree'],
-        naming: ['tree'], which: ['tree'], path: ['other-ways'], 'skill-moment': ['tree'], photo: ['ai'] }
+        naming: ['tree'], which: ['tree'], path: ['other-ways'], 'skill-moment': ['tree'], photo: ['ai'], 'other-ways': ['topic-pills'],
+        'save-line': ['savecode', 'skill-moment'], learn: ['session'], pacing: ['tree'], 'print-recheck': ['tree'],
+        'regents-day': ['regents'], projector: ['find'] },
+      teacherPage: ['reteach']
     },
     access: { focusOnLoad: true, shortWindowPx: 450, nextGuardMs: 400 }
   };
@@ -35347,7 +35354,9 @@ StepCheckBoot.add("app.js", (function () {
   function coreOn() { return CORE_CFG.on; }
   var CORE_IDS = ['tree', 'game', 'session', 'checkup', 'full-checkup', 'unlock', 'savecode', 'review', 'regents', 'find', 'naming', 'explain',
     'which', 'path', 'explore', 'whats-next', 'see-example', 'sample-on-load', 'warmup', 'rungs-4-5', 'found', 'skill-moment', 'balance-auto',
-    'idle-offers', 'sound', 'accents', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line', 'solve-kind'];
+    'idle-offers', 'sound', 'accents', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line', 'solve-kind',
+    'cardcode', 'save-line', 'learn', 'pacing', 'print-recheck', 'print-skill', 'print-exit', 'print-find', 'link-maker', 'answer-only',
+    'check-work', 'school', 'brief', 'regents-day', 'projector', 'auto-first', 'note-words'];
   function coreOldKeyOff(id) {
     var L = window.StepCheckLookConfig || {}, PCc = window.StepCheckPicturesConfig || {}, NC = window.StepCheckStepsConfig || {};
     if (id === 'found') return !!(PCc.visuals && PCc.visuals.found && PCc.visuals.found.on === false);
@@ -35432,7 +35441,7 @@ StepCheckBoot.add("app.js", (function () {
     UNIT = { id: u && u.id ? u.id : null, unknown: !!u && !u.id };
     return UNIT;
   }
-  function paceUnit() { return unitLink().id; }
+  function paceUnit() { return featureOn('pacing') ? unitLink().id : null; }
   var SCHOOL = (function () {
     var m = document.querySelector('meta[name="stepcheck-school"]');
     return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
@@ -36319,7 +36328,7 @@ StepCheckBoot.add("app.js", (function () {
           row.appendChild(h('span', { class: 'row-note', id: noteSaid ? null : 'row-note-' + i, 'aria-hidden': noteSaid ? 'true' : null, text: note }));
           if (!noteSaid) said.push('row-note-' + i);
         }
-      } else if (line && line.status === 'empty' && line.note === 'words') {
+      } else if (line && line.status === 'empty' && line.note === 'words' && featureOn('note-words')) {
         row.classList.add(STATUS.side.cls);
         mark.appendChild(icon(STATUS.side.icon));
         if (!state.stale) { row.appendChild(h('span', { class: 'row-note', id: 'row-note-' + i, text: t('note-words') })); said.push('row-note-' + i); }
@@ -36771,7 +36780,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function autoFirstHint(opts) {
     var cfg = NXC.hints;
-    if (!cfg || cfg.autoFirst !== true || opts.auto || opts.byModel) return false;
+    if (!cfg || cfg.autoFirst !== true || opts.auto || opts.byModel || !featureOn('auto-first')) return false;
     return state.topic !== 'path' && !ssHides('hint');
   }
   function lookAskHint() {
@@ -37352,7 +37361,18 @@ StepCheckBoot.add("app.js", (function () {
     if (old) old.remove();
     var box = h('section', { class: 'next', 'aria-label': t(featureOn('whats-next') ? 'nx-btn' : 'door-region') }), pl = N.plan;
     if (!pl.ok) {
-      box.appendChild(h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: pl.reason === 'swap' ? t('nx-swap', { v: pl.name }) : t(pl.reason === 'finished' ? 'nx-done' : 'nx-unknown') }));
+      var B0 = !featureOn('whats-next'), kept0 = B0 && !!N.kept;
+      var words0 = pl.reason === 'swap' ? t('nx-swap', { v: pl.name }) : pl.reason === 'finished' ? t('nx-done') : B0 ? t(N.hasEx ? 'door-unknown' : 'door-unknown-end') : t('nx-unknown');
+      var l0 = h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: words0 });
+      var exAt = B0 && N.level >= 4 && N.example;
+      var fold0 = exAt || kept0 ? earlierFold(exAt && kept0 ? 2 : 1, !!N.earlierOpen, function (open) { N.earlierOpen = open; }) : null;
+      if (fold0) { box.appendChild(fold0); fold0.appendChild(l0); } else box.appendChild(l0);
+      if (kept0) box.appendChild(h('p', { class: 'field-note hint-kept', 'data-fk': 'hint-kept', text: t('hint-kept', { n: N.slipLine + 1 }) + (!doorOff() && !doorAtEnd() ? ' ' + t('hint-kept-next') : '') }));
+      if (exAt) {
+        var l40 = doorExampleLevel(N);
+        if (kept0) fold0.appendChild(l40); else box.appendChild(l40);
+        l40.setAttribute('aria-describedby', 'door-count');
+      }
       box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextCloseButton }, t('nx-close'))));
       body.appendChild(box);
       return;
@@ -37392,7 +37412,8 @@ StepCheckBoot.add("app.js", (function () {
       var vis = NX.visual(pl);
       if (vis) nextPicture(l3, vis, N, pl); else l3.appendChild(h('p', { class: 'field-note', text: t(NX.hasExample && !NX.hasExample(pl) ? 'nx-l3-none-end' : 'nx-l3-none') }));
     }
-    if (N.level >= 4) {
+    if (N.level >= 4 && B && N.example && N.example.rich) place(4, doorExampleLevel(N));
+    else if (N.level >= 4) {
       var l4 = h('div', { class: 'next-level', 'data-fk': 'nx-level-4', tabindex: '-1' }, h('span', { class: 'hint-tag', text: B ? t('door-region') : t('nx-level', { k: 4, n: n }) }), h('p', { class: 'hint-text', text: t('nx-l4') }));
       var ex = N.example;
       if (ex) {
@@ -37414,6 +37435,14 @@ StepCheckBoot.add("app.js", (function () {
     actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextCloseButton }, t('nx-close')));
     box.appendChild(actions);
     if (!box.parentNode) body.appendChild(box);
+  }
+
+  function doorExampleLevel(N) {
+    var ex = N.example;
+    var l4 = h('div', { class: 'next-level', 'data-fk': 'nx-level-4', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('door-region') }), h('p', { class: 'hint-text', text: t(ex.tpl ? 'nx-l4' : 'ex-intro') }));
+    l4.appendChild(exampleCard(ex.rich, { skill: ex.skill }));
+    l4.appendChild(h('span', { class: 'hint-src', text: t('exm-src') }));
+    return l4;
   }
 
   function fillLineLabels(text, nLabel, pLabel) {
@@ -37824,7 +37853,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!fresh.length) return false;
     fresh.forEach(function (id) { LOOK.skills[id] = true; });
     var SL = LOOK.saveLine;
-    if (saveReady()) LOOK.saveLine = { ids: (SL && SL.result === state.result ? SL.ids : []).concat(fresh), result: state.result };
+    if (saveReady() && featureOn('save-line')) LOOK.saveLine = { ids: (SL && SL.result === state.result ? SL.ids : []).concat(fresh), result: state.result };
     if (celeOn()) {
       LOOK.burst = { ids: fresh, result: state.result, at: Date.now() };
       if (gameReady()) {
@@ -38629,7 +38658,7 @@ StepCheckBoot.add("app.js", (function () {
     if (tagged && tagged.skills && tagged.skills.length && window.StepCheckSkills) row('Skills', skillNames(tagged.skills));
     if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn()) row('Teacher link', linkCopyRow(tagged.id, tagged.skills[0]));
     else if (ownTopic() && linkTypedOk(problemText())) row('Teacher link', linkCopyRow(null, null, problemText()));
-    if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn() && window.StepCheckPrint && prnPick([tagged.skills[0]], 1).length) {
+    if (featureOn('print-skill') && tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn() && window.StepCheckPrint && prnPick([tagged.skills[0]], 1).length) {
       var pSkill = tagged.skills[0];
       row('Print', prnButtons(function (box) {
         box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill', onclick: function () { prnSkill(pSkill, false); } }, 'Fresh problems of this skill'));
@@ -38660,7 +38689,7 @@ StepCheckBoot.add("app.js", (function () {
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
     row('Checker version', S.version);
     el.appendChild(dl);
-    if (r && r.ok && r.firstWrong >= 0 && state.hint) renderBrief(el, r);
+    if (r && r.ok && r.firstWrong >= 0 && state.hint && featureOn('brief')) renderBrief(el, r);
     if (r && r.ok) {
       var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'The line works out to' }), h('th', { text: 'Notes' }))));
       var tb = h('tbody');
@@ -38693,8 +38722,8 @@ StepCheckBoot.add("app.js", (function () {
       mine.slice(-GUARD_LOG_SHOWN).forEach(function (g) { ul.appendChild(h('li', null, g.what + ' — ', h('em', { text: g.text }))); });
       el.appendChild(ul);
     }
-    el.appendChild(h('div', { class: 'tv-cc' }, h('h3', { id: 'tv-cc-title', text: 'Read a card code' }), tvCardReader()));
-    if (hadFocus && document.activeElement !== hadFocus && TVCC.contains(hadFocus)) hadFocus.focus();
+    if (featureOn('cardcode')) el.appendChild(h('div', { class: 'tv-cc' }, h('h3', { id: 'tv-cc-title', text: 'Read a card code' }), tvCardReader()));
+    if (hadFocus && document.activeElement !== hadFocus && TVCC && TVCC.contains(hadFocus)) hadFocus.focus();
   }
 
   var PM_NAMES = { tiles: 'algebra tiles', termGroups: 'term groups', numberLine: 'number line', shapes: 'labeled shapes', symbols: 'symbol chips' };
@@ -40462,7 +40491,7 @@ StepCheckBoot.add("app.js", (function () {
     }
   }
   function aoNudgeShows() {
-    if (!NX || typeof NX.answerOnlyConfig !== 'function' || ssHides('coach')) return false;
+    if (!NX || typeof NX.answerOnlyConfig !== 'function' || ssHides('coach') || !featureOn('answer-only')) return false;
     var list = state.aoTried && state.aoTried[problemKey()];
     return !!list && list.length >= NX.answerOnlyConfig().guessTries;
   }
@@ -41867,7 +41896,7 @@ StepCheckBoot.add("app.js", (function () {
     if (window.StepCheckPrint) {
       var prSkills = prnPracticed(null), prAny = false;
       prEl = prnButtons(function (box) {
-        if (d.recheck && d.recheck.length) {
+        if (d.recheck && d.recheck.length && featureOn('print-recheck')) {
           prAny = true;
           box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print', onclick: function () { prnRecheck(d.recheck, false); } }, 'Print a recheck sheet (no answers)'));
           if (state.teacher) { box.appendChild(document.createTextNode(' ')); box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print-key', onclick: function () { prnRecheck(d.recheck, true); } }, 'With the answer key')); }
@@ -41889,7 +41918,7 @@ StepCheckBoot.add("app.js", (function () {
     } else {
       var closed = hoCardOf(d);
       card.appendChild(hoShortList(closed));
-      card.appendChild(hoCodeLine(closed, pre));
+      if (featureOn('cardcode')) card.appendChild(hoCodeLine(closed, pre));
       var det = h('details', { class: 'ho-details', id: pre + 'details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
         h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
       if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
@@ -42388,13 +42417,13 @@ StepCheckBoot.add("app.js", (function () {
     if (v) renderFindRound(box, v); else renderFindList(box);
     fmProjectorApply(!!v);
   }
-  function fmProjectorOn() { return !!(FMS.projector && state.teacher && state.topic === 'find' && !fmPaceOn()); }
+  function fmProjectorOn() { return !!(FMS.projector && state.teacher && state.topic === 'find' && !fmPaceOn() && featureOn('projector')); }
   function fmProjectorApply(round) {
     var on = round && fmProjectorOn();
     document.documentElement.classList.toggle('is-projector', on);
   }
   function fmProjectorButton() {
-    if (!state.teacher || fmPaceOn()) return null;
+    if (!state.teacher || fmPaceOn() || !featureOn('projector')) return null;
     var on = fmProjectorOn();
     return h('button', { type: 'button', class: 'btn btn--quiet find-proj', id: 'find-proj', 'aria-pressed': on ? 'true' : 'false', onclick: function () { fmProjector(!on); } }, icon('sheet'), h('span', { text: t(on ? 'find-proj-off' : 'find-proj-on') }));
   }
@@ -43014,6 +43043,7 @@ StepCheckBoot.add("app.js", (function () {
     return pk && pk.items && pk.items.length ? pk : null;
   }
   function ssIdeaFor(skill, keys) {
+    if (!featureOn('learn')) return [];
     var lines = SS.learnLines(window.StepCheckLearn || null, skill, lang), i, j, pr, P, lk;
     if (!lines.length) return lines;
     var texts = lines.map(function (pcs) { return pcs.map(function (pc) { return pc.text; }).join(''); });
@@ -43305,7 +43335,7 @@ StepCheckBoot.add("app.js", (function () {
     var minutes = full ? Math.round(DG.config.maxQuestions * DG.config.secondsEach / 60) : QK.minutesFor(null);
     return { full: full, back: back, any: any, minutes: minutes };
   }
-  function cwOffered() { return state.topic !== 'custom' && featureOn('session'); }
+  function cwOffered() { return state.topic !== 'custom' && featureOn('session') && featureOn('check-work'); }
   function ssOptRender(on) {
     var el = $('ss-opt');
     if (!el) return;
@@ -44216,7 +44246,7 @@ StepCheckBoot.add("app.js", (function () {
     var work = h('textarea', { id: 'own-work', class: 'own-work', rows: '4', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'own-work-note' });
     work.value = O.work || '';
     work.addEventListener('input', function () { O.work = work.value; });
-    if (!state.custom || confirming || O.workOpen) box.appendChild(h('div', { class: 'own-work-box' }, h('label', { class: 'own-label own-work-label', for: 'own-work', text: t('cw-label') }), work,
+    if (featureOn('check-work') && (!state.custom || confirming || O.workOpen)) box.appendChild(h('div', { class: 'own-work-box' }, h('label', { class: 'own-label own-work-label', for: 'own-work', text: t('cw-label') }), work,
       h('p', { class: 'field-note', id: 'own-work-note', text: t('cw-note') })));
     var msg = h('div', { id: 'own-msg', class: 'own-msg' });
     if (O.error) {
@@ -44773,11 +44803,13 @@ StepCheckBoot.add("app.js", (function () {
     sw.addEventListener('change', function () { RGS.mix = sw.checked; renderGame(); var again = $('rg-mix'); if (again) again.focus(); });
     box.appendChild(h('label', { class: 'rg-switch', for: 'rg-mix' }, sw, h('span', { class: 'rg-switch__track', 'aria-hidden': 'true' }), h('span', { class: 'rg-switch__words', text: t('rg-mix') })));
     box.appendChild(h('p', { class: 'field-note rg-entry__note', id: 'rg-mix-note', text: t('rg-mix-note') }));
-    var dy = h('input', { type: 'checkbox', role: 'switch', id: 'rg-day', class: 'rg-switch__input', 'aria-describedby': 'rg-day-note' });
-    dy.checked = !!RGS.day;
-    dy.addEventListener('change', function () { RGS.day = dy.checked; renderGame(); var again = $('rg-day'); if (again) again.focus(); });
-    box.appendChild(h('label', { class: 'rg-switch', for: 'rg-day' }, dy, h('span', { class: 'rg-switch__track', 'aria-hidden': 'true' }), h('span', { class: 'rg-switch__words', text: t('rg-day') })));
-    box.appendChild(h('p', { class: 'field-note rg-entry__note', id: 'rg-day-note', text: t('rg-day-note') }));
+    if (featureOn('regents-day')) {
+      var dy = h('input', { type: 'checkbox', role: 'switch', id: 'rg-day', class: 'rg-switch__input', 'aria-describedby': 'rg-day-note' });
+      dy.checked = !!RGS.day;
+      dy.addEventListener('change', function () { RGS.day = dy.checked; renderGame(); var again = $('rg-day'); if (again) again.focus(); });
+      box.appendChild(h('label', { class: 'rg-switch', for: 'rg-day' }, dy, h('span', { class: 'rg-switch__track', 'aria-hidden': 'true' }), h('span', { class: 'rg-switch__words', text: t('rg-day') })));
+      box.appendChild(h('p', { class: 'field-note rg-entry__note', id: 'rg-day-note', text: t('rg-day-note') }));
+    }
     var line = !count ? t('rg-none') : auto ? t('rg-short-mix') : set.short ? t('rg-short', { n: count }) : '';
     if (line) box.appendChild(h('p', { class: 'rg-entry__line', id: 'rg-entry-line', text: line }));
     return box;
@@ -44790,7 +44822,7 @@ StepCheckBoot.add("app.js", (function () {
     RGS.n++;
     RGS.set = set; RGS.flow = RG.init(set);
     RGS.lines = {}; RGS.best = {}; RGS.pick = {}; RGS.msg = null; RGS.preview = null; RGS.handed = {};
-    if (RGS.day) RGS.daySets[RGS.n] = true;
+    if (RGS.day && featureOn('regents-day')) RGS.daySets[RGS.n] = true;
     rgChanged();
     rgOpen();
   }
@@ -46481,7 +46513,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function mkInit() {
     var ft = $('for-teachers');
-    if (!MK.allowed || (LINK_READ && LINK_READ.assign) || !ft || $('mk-box') || !LK || !MAP) return;
+    if (!MK.allowed || !featureOn('link-maker') || (LINK_READ && LINK_READ.assign) || !ft || $('mk-box') || !LK || !MAP) return;
     var box = h('div', { class: 'mk', id: 'mk-box' });
     var btn = h('button', { type: 'button', class: 'btn btn--ghost mk-open', id: 'mk-open', 'aria-expanded': 'false', 'aria-controls': 'mk-panel', onclick: function () {
       MK.open = !MK.open; mkRender(); var f = MK.open ? document.querySelector('#mk-unit .mk-pick') : $('mk-open'); if (f) f.focus();
@@ -46833,11 +46865,11 @@ StepCheckBoot.add("app.js", (function () {
   function prnMoreButtons(box, pre, skills, words) {
     var any = false, keys = !!(words.keys && state.teacher), sp = function () { if (box.childNodes.length) box.appendChild(document.createTextNode(' ')); };
     var b = function (id, text, fn) { sp(); box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + id, onclick: fn }, text)); any = true; };
-    if (prnExitPick(skills).length) {
+    if (featureOn('print-exit') && prnExitPick(skills).length) {
       b('exit', words.exit, function () { prnExit(skills, false); });
       if (keys) b('exit-key', 'Exit ticket with the answer key', function () { prnExit(skills, true); });
     }
-    if (prnFindReady(skills)) {
+    if (featureOn('print-find') && prnFindReady(skills)) {
       b('find', words.find, function () { prnFind(skills, false); });
       if (keys) b('find-key', '“Find the mistake” sheet with the answer key', function () { prnFind(skills, true); });
     }
@@ -46857,7 +46889,7 @@ StepCheckBoot.add("app.js", (function () {
   function schoolInit() {
     var el = $('school-note');
     if (!el) return;
-    el.hidden = !SCHOOL;
+    el.hidden = !SCHOOL || !featureOn('school');
   }
   function teacherInit() {
     state.teacher = false;
@@ -47185,9 +47217,9 @@ StepCheckBoot.add("app.js", (function () {
   }
   function doorMode() { return doorFlagged() && !doorUnnamed(state.result) ? 'slip' : 'next'; }
   function doorRungs(N) {
-    if (!N || !N.plan || !N.plan.ok) return [1];
+    if (!N) return [1];
     var out = [1];
-    if (!N.aprime && N.hasPic) out.push(3);
+    if (N.plan && N.plan.ok && !N.aprime && N.hasPic) out.push(3);
     if (N.hasEx) out.push(4);
     return out;
   }
@@ -47195,7 +47227,6 @@ StepCheckBoot.add("app.js", (function () {
     if (doorMode() === 'slip') { var H = state.hint; return H && H.key === problemKey() ? H.level : 0; }
     var N = state.next;
     if (!N || N.key !== problemKey()) return 0;
-    if (!N.plan || !N.plan.ok) return 1;
     var i = doorRungs(N).indexOf(N.level);
     return i < 0 ? 1 : i + 1;
   }
@@ -47269,29 +47300,45 @@ StepCheckBoot.add("app.js", (function () {
     if (!NX) return;
     var text = problemText();
     if (!text) return;
-    var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts()), aprime = doorFlagged() && doorUnnamed(state.result);
-    if (!r.ok) { helpTakeOver('next'); state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; liveQuiet(renderFeedback); pmLand('.next'); return; }
-    var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? lineMath(r.lines[fromIndex]) : null, N = state.next, rec = function (lv) {
+    var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts()), aprime = !!r.ok && doorFlagged() && doorUnnamed(state.result);
+    var fromIndex = r.ok ? r.lastOkIndex : -1, fromRaw = r.ok && fromIndex >= 0 ? lineMath(r.lines[fromIndex]) : null, N = state.next, rec = function (lv) {
+      if (lv === 4 && N.example) { exSeenNote(N.example.rich); if (N.example.skill) exampleLog(N.example.skill); }
       if (aprime) noteHelp(lv === 1 ? 'hint-1' : 'hint-3' + (N.example ? '' : '-none'), true);
       else noteHelp('next-' + lv + (lv === 4 && !N.example ? '-none' : ''), true);
     };
     helpTakeOver('next');
-    if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && N.plan.ok && !!N.aprime === aprime) {
+    if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && !!N.unread === !r.ok && !!N.aprime === aprime) {
       var rungs = doorRungs(N), at = rungs.indexOf(N.level);
       if (at >= 0 && at + 1 < rungs.length) { N.level = rungs[at + 1]; N.earlierOpen = false; N.kept = false; rec(N.level); }
     } else {
-      var pl = r.state === 'complete' ? { ok: false, reason: 'finished' } : NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
-      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, aprime: aprime, slipLine: aprime ? r.firstWrong : -1, seed: (state.session.checks || 0) + ':' + fromIndex };
+      var pl = !r.ok ? { ok: false, reason: 'unknown' } : r.state === 'complete' ? { ok: false, reason: 'finished' } : NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
+      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, aprime: aprime, slipLine: aprime ? r.firstWrong : -1, unread: !r.ok, seed: (state.session.checks || 0) + ':' + fromIndex };
+      N.example = pl.reason === 'finished' ? null : doorExample(r, fromIndex, N.seed + '|' + text);
+      N.hasEx = !!N.example;
       if (pl.ok) {
         nextLogMove(pl.move);
-        N.example = NX.example(pl, r.problem, N.seed + '|' + text, { leak: leakOpts() });
-        N.hasEx = !!N.example;
         N.hasPic = !aprime && doorPictureDraws(pl);
         rec(1);
       }
     }
     liveQuiet(renderFeedback);
     pmLand('.next [data-fk="nx-level-' + N.level + '"]');
+  }
+  function doorExample(r, fromIndex, seed) {
+    var skills = attemptSkills(), TCc = window.StepCheckTreeConfig || {}, never = (TCc.next && TCc.next.neverEnter) || [];
+    if (skills.some(function (id) { return never.indexOf(id) >= 0; })) return null;
+    var P = r && r.ok ? r.problem : null;
+    if (!P) { try { P = S.analyzeProblem(problemText()); } catch (e) { P = null; } }
+    if (P && P.ok && !wordProblem()) {
+      var fromRaw = r && r.ok && fromIndex >= 0 ? lineMath(r.lines[fromIndex]) : null;
+      if (!templateLineOk(P, fromRaw == null ? (P.body || P.raw) : fromRaw)) return null;
+    }
+    var pk = null;
+    try { pk = r && inIs(r) ? exampleFor([r.problem.interpret.skill].filter(function (x) { return x; }).concat(skills)) : exampleFor(skills); } catch (e1) { pk = null; }
+    if (pk) return { rich: pk.items[pk.at], skill: pk.skill, tpl: false };
+    var tpl = null;
+    try { tpl = wordProblem() || !r || !r.ok ? null : templateExample(r, fromIndex, 'door:' + seed, linesToCheck()); } catch (e2) { tpl = null; }
+    return tpl ? { rich: tpl, skill: null, tpl: true } : null;
   }
   function doorPictureDraws(pl) {
     var vis = NX.visual ? NX.visual(pl) : null, fb = $('feedback-body'), got = null;
@@ -47516,7 +47563,7 @@ StepCheckBoot.add("app.js", (function () {
       runCheck({ auto: true });
       if (linkSet().kind) linkNone();
     }
-    if (unitLink().unknown) unitNone();
+    if (featureOn('pacing') && unitLink().unknown) unitNone();
     TOP.startKey = topKey(); topUpdate();
 
     renderAiPill();

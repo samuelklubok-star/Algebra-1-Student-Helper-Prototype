@@ -2,10 +2,13 @@
  * Core mode (the Simplify review's version 1, a prototype): K08's one order for a skill's problems, K21's picker lists,
  * K16's switch (the ids the page reads are the config's), and, on the built page in Chromium, K19's calm budget (at most
  * 5 controls in the first window and at most 60 words above line 1, at 390 and 1366 px, English and Spanish, on the
- * opening problem, a picked story problem and a teacher's set) and a small switch matrix (core off, core on, and core on
- * with each feature id alone in `keep`: 0 page errors, Check works, the door or the coach's hint works, a solve shows
- * Next). The browser part is left out, with a line saying so, when dist/standalone.html or Chromium is missing, or with
- * CORE_NO_BROWSER=1.
+ * opening problem, a picked story problem and a teacher's set), the review's flows, the door's last rung on the panel's
+ * cases (V1-05), main's features added after the proof on both pages, and the switch matrix (core off, core on as
+ * shipped, all off, each of the 49 ids kept with its needs, each id off alone, a few bundles: the page's featureOn is the
+ * switch's rule, every keep row turns its id on, 0 page errors, Check works, the door or the coach's hint works). The
+ * static part also checks each new id's core choice and that CLAUDE.md and the review's 3.8 list name it. The browser
+ * part is left out, with a line saying so, when dist/standalone.html or Chromium is missing, or with CORE_NO_BROWSER=1;
+ * CORE_ONLY=calm,flows,new,matrix runs only those parts of it.
  * Run: node test/core.js
  */
 'use strict';
@@ -87,13 +90,42 @@ const LC = require('../src/look-config.js');
 const ids = new Set();
 (app.match(/featureOn\('([a-z0-9-]+)'\)/g) || []).forEach((m) => ids.add(m.slice(11, -2)));
 const coreIds = JSON.parse((app.match(/var CORE_IDS = (\[[^\]]+\])/) || [0, '[]'])[1].replace(/'/g, '"').replace(/\s+/g, ' '));
-ok(coreIds.length === 32, 'the 31 feature ids of resolved K16 and K20\'s solve-kind', coreIds.length);
-ok([...ids].every((id) => coreIds.indexOf(id) >= 0), 'every id the page reads is one of the 31', [...ids].filter((id) => coreIds.indexOf(id) < 0));
-const named = [...ids].filter((id) => new RegExp('(^|[\\s,])' + id.replace(/-/g, '\\-') + '([\\s,]|$)', 'm').test(lookSrc.split('core: {')[0]));
-ok(named.length === ids.size, 'every feature id the page reads is named in the config comment', [...ids].filter((id) => named.indexOf(id) < 0));
+// 31 of resolved K16 and K20's solve-kind, then 17 of main's features added after the proof (the step after the merge)
+const NEW_IDS = ['cardcode', 'save-line', 'learn', 'pacing', 'print-recheck', 'print-skill', 'print-exit', 'print-find', 'link-maker', 'answer-only',
+  'check-work', 'school', 'brief', 'regents-day', 'projector', 'auto-first', 'note-words'];
+ok(coreIds.length === 32 + NEW_IDS.length, 'the 32 feature ids of version 1 and the 17 added after the proof', coreIds.length);
+ok(NEW_IDS.every((id) => coreIds.indexOf(id) >= 0), 'every feature added after the proof has its id', NEW_IDS.filter((id) => coreIds.indexOf(id) < 0));
+ok([...ids].every((id) => coreIds.indexOf(id) >= 0), 'every id the page reads is one of CORE_IDS', [...ids].filter((id) => coreIds.indexOf(id) < 0));
+// read by featureOn directly, or through helpOff (HELP_IDS: see-example, idle-offers)
+const helpIds = new Set(((app.match(/var HELP_IDS = (\{[^}]+\})/) || [0, ''])[1].match(/'([a-z0-9-]+)'/g) || []).map((s) => s.slice(1, -1)));
+ok(coreIds.every((id) => ids.has(id) || helpIds.has(id) || id === 'which' || id === 'full-checkup'), 'every id of CORE_IDS is read by the page (the two cut ids aside)', coreIds.filter((id) => !ids.has(id) && !helpIds.has(id)));
+const commentPart = lookSrc.split('core: {')[0];
+const named = coreIds.filter((id) => new RegExp('(^|[\\s,])' + id.replace(/-/g, '\\-') + '([\\s,]|$)', 'm').test(commentPart));
+ok(named.length === coreIds.length, 'every feature id is named in the config comment', coreIds.filter((id) => named.indexOf(id) < 0));
 ok(LC.core && LC.core.on === true && Array.isArray(LC.core.keep), 'core is on by default for the student pages, with a keep list');
 (LC.core.keep || []).forEach((id) => ok(ids.has(id), 'a kept id is one the page reads: ' + id));
-Object.keys(LC.core.needs || {}).forEach((id) => (LC.core.needs[id] || []).forEach((n) => ok(ids.has(n) || n === 'tree', 'a needed id is real: ' + n)));
+Object.keys(LC.core.needs || {}).forEach((id) => (LC.core.needs[id] || []).forEach((n) => ok(coreIds.indexOf(n) >= 0, 'a needed id is real: ' + n)));
+// the core choices of the 17 (docs/review-2026-12-simplify.md 3.8, "added after the proof"): the teacher's things kept
+const KEPT_NEW = ['print-skill', 'print-exit', 'print-find', 'link-maker', 'school', 'brief', 'note-words'];
+NEW_IDS.forEach((id) => ok((LC.core.keep.indexOf(id) >= 0) === (KEPT_NEW.indexOf(id) >= 0), 'the core choice of ' + id + ' is the one written down (' + (KEPT_NEW.indexOf(id) >= 0 ? 'kept' : 'off') + ')'));
+// the teacher page's own features: no core switch there, so never read by the student page; named in the comment
+(LC.core.teacherPage || []).forEach((id) => {
+  ok(!ids.has(id) && coreIds.indexOf(id) < 0, 'a teacher-page feature is not switched on the student page: ' + id);
+  ok(new RegExp('(^|\\s)' + id + '(\\s|$)', 'm').test(commentPart), 'a teacher-page feature is named in the config comment: ' + id);
+});
+ok((LC.core.teacherPage || []).indexOf('reteach') >= 0, '"What to reteach tomorrow" is listed as the teacher page\'s');
+// each choice and its reason are written into CLAUDE.md's core section and the review's 3.8 list
+const claude = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8'), review = fs.readFileSync(path.join(ROOT, 'docs/review-2026-12-simplify.md'), 'utf8');
+NEW_IDS.concat(LC.core.teacherPage || []).forEach((id) => {
+  ok(claude.indexOf('`' + id + '`') >= 0, 'CLAUDE.md names the core choice of ' + id);
+  ok(review.indexOf('`' + id + '`') >= 0, 'the review\'s 3.8 list names the core choice of ' + id);
+});
+// the switch's rule in Node, the page's featureOn: kept (or core off), the old key not off, and every needed id on
+const NEEDS = LC.core.needs || {};
+const closure = (id, acc) => { acc = acc || new Set(); if (acc.has(id)) return acc; acc.add(id); (NEEDS[id] || []).forEach((n) => closure(n, acc)); return acc; };
+const expectOn = (coreOnNow, keep) => { const k = new Set(keep), out = {}; const on = (id, seen) => { if (!coreOnNow) return true; if (!k.has(id)) return false; seen = seen || {}; if (seen[id]) return true; seen[id] = true; return (NEEDS[id] || []).every((n) => on(n, seen)); }; coreIds.forEach((id) => { out[id] = on(id); }); return out; };
+// no needs cycle, and every id kept with its needs comes on
+coreIds.forEach((id) => ok(expectOn(true, [...closure(id)])[id] === true, 'keeping ' + id + ' with its needs turns it on'));
 const full = fs.existsSync(path.join(ROOT, 'dist/full.html')) ? fs.readFileSync(path.join(ROOT, 'dist/full.html'), 'utf8') : '';
 ok(!full || /core\.on = false/.test(full), 'dist/full.html turns core off');
 
@@ -151,8 +183,10 @@ async function browser() {
     }
     return { ctrls, read, dotted, words, above, skip, inView: document.getElementById('btn-check').getBoundingClientRect().bottom <= Hh };
   });
+  // CORE_ONLY=calm,flows,new,matrix runs only those parts of the browser checks (all of them without it)
+  const only = (process.env.CORE_ONLY || '').split(',').filter(Boolean), part = (n) => !only.length || only.indexOf(n) >= 0;
   const rows = [], BUD = JSON.parse(fs.readFileSync(path.join(__dirname, 'calm-budget.json'), 'utf8'));
-  for (const sz of [{ w: 390, h: 844, touch: true }, { w: 1366, h: 768 }]) {
+  for (const sz of (part('calm') ? [{ w: 390, h: 844, touch: true }, { w: 1366, h: 768 }] : [])) {
     for (const lang of ['en', 'es']) {
       for (const kind of ['opening', 'story', 'set', 'opening+voice']) {
         const o = await open(Object.assign({ query: '?lang=' + lang, voice: /voice/.test(kind) }, sz));
@@ -184,20 +218,27 @@ async function browser() {
       }
     }
   }
-  console.log('Calm budget: ' + rows.join('; '));
-  await reviewFlows(open);
-  await mergeFlows(open);
-  await fixFlows(open);
-  // the switch matrix (K16): core off, core on, core on with each id alone in keep
-  const featureIds = [...ids].sort();
-  const bundles = [['tree', 'explain'], ['tree', 'explain', 'game'], ['session', 'tree', 'explain'], ['session', 'tree', 'explain', 'game'], ['find', 'tree', 'explain'], ['ai', 'photo']];
-  const settings = [['core off', 'x.core.on = false;'], ['core on', 'x.core.on = true;']].concat(featureIds.map((id) => ['keep ' + id, 'x.core.on = true; x.core.keep = ["' + id + '"];']),
-    bundles.map((b) => ['keep ' + b.join('+'), 'x.core.on = true; x.core.keep = ' + JSON.stringify(b) + ';']));
-  let matrixOk = 0;
-  for (const [name, cfg] of settings) {
-    const o = await open({ w: 1366, h: 900, cfg });
-    const r = await o.page.evaluate(async () => {
+  if (part('calm')) console.log('Calm budget: ' + rows.join('; '));
+  if (part('flows')) { await reviewFlows(open); await mergeFlows(open); await fixFlows(open); await doorFlows(open); }
+  if (part('new')) await newIdFlows(open);
+  if (!part('matrix')) { await br.close(); return; }
+  // the switch matrix (K16; the Simplify review's part 10.5 (h)): core off; core on as shipped; all off; every id kept
+  // with its needs (so every such row turns its id on, and the page agrees); every id off alone (core on, every other id
+  // kept: it goes off with what needs it, and every other id stays on); and a few bundles. Each row: 0 page errors, Check
+  // flags a slip, and the door's or the coach's first hint works.
+  const bundles = [['tree', 'explain', 'game'], ['session', 'tree', 'explain', 'game'], ['find', 'tree', 'explain', 'projector'], ['ai', 'photo'],
+    ['other-ways', 'topic-pills', 'path'], ['regents', 'regents-day', 'tree', 'explain', 'game'], ['print-recheck', 'print-skill', 'print-exit', 'print-find', 'tree', 'explain']];
+  const rowOf = (name, coreOnNow, keep) => ({ name, coreOnNow, keep, cfg: 'x.core.on = ' + coreOnNow + ';' + (keep ? ' x.core.keep = ' + JSON.stringify(keep) + ';' : '') });
+  const settings = [rowOf('core off', false, null), rowOf('core on, as shipped', true, null), rowOf('all off', true, [])]
+    .concat(coreIds.map((id) => rowOf('keep ' + id + ' with its needs', true, [...closure(id)].sort())))
+    .concat(coreIds.map((id) => rowOf('off alone: ' + id, true, coreIds.filter((x) => x !== id))))
+    .concat(bundles.map((b) => rowOf('keep ' + b.join('+'), true, b)));
+  let matrixOk = 0, turnsOn = 0, keepRows = 0;
+  for (const row of settings) {
+    const o = await open({ w: 1366, h: 900, cfg: row.cfg });
+    const r = await o.page.evaluate(async (all) => {
       const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      const on = {}; all.forEach((id) => { on[id] = window.StepCheckCore.featureOn(id); });
       const clear = document.getElementById('btn-clear'); if (clear) clear.click();
       const set = (i, v) => { const el = document.getElementById('line-' + i); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
       const prob = document.getElementById('problem-line').innerText;
@@ -206,16 +247,135 @@ async function browser() {
       const door = document.getElementById('btn-hint') || document.querySelector('[data-fk="pm-hint"]');
       if (door) { door.click(); await wait(300); }
       const hinted = !!document.querySelector('[data-fk="hint-1"]');
-      return { prob, flagged, hinted };
-    });
-    ok(o.errors.length === 0, 'matrix ' + name + ': no page errors', o.errors);
-    ok(r.flagged, 'matrix ' + name + ': Check flags a slip', r);
-    ok(r.hinted || !/9x \+ 7 = 25/.test(r.prob), 'matrix ' + name + ': the hint works', r);
+      return { prob, flagged, hinted, on };
+    }, coreIds);
+    const want = expectOn(row.coreOnNow, row.keep || (row.coreOnNow ? LC.core.keep : []));
+    const differ = coreIds.filter((id) => r.on[id] !== want[id]);
+    ok(differ.length === 0, 'matrix ' + row.name + ': the page\'s featureOn is the switch\'s rule', differ.map((id) => id + '=' + r.on[id]));
+    const lit = coreIds.filter((id) => r.on[id]);
+    if (/^keep /.test(row.name)) {
+      keepRows++;
+      const id = row.name.replace(/^keep /, '').replace(/ with its needs$/, '').split('+')[0];
+      ok(r.on[id] === true, 'matrix ' + row.name + ': the row turns ' + id + ' on', lit);
+      if (r.on[id]) turnsOn++;
+    }
+    if (/^off alone: /.test(row.name)) {
+      const id = row.name.slice('off alone: '.length), dependents = coreIds.filter((x) => closure(x).has(id));
+      ok(r.on[id] === false, 'matrix ' + row.name + ': the row turns ' + id + ' off', lit);
+      ok(coreIds.filter((x) => dependents.indexOf(x) < 0).every((x) => r.on[x]), 'matrix ' + row.name + ': every id that does not need ' + id + ' stays on', coreIds.filter((x) => dependents.indexOf(x) < 0 && !r.on[x]));
+    }
+    if (row.name === 'all off') ok(lit.length === 0, 'matrix all off: nothing is on', lit);
+    ok(o.errors.length === 0, 'matrix ' + row.name + ': no page errors', o.errors);
+    ok(r.flagged, 'matrix ' + row.name + ': Check flags a slip', r);
+    ok(r.hinted || !/9x \+ 7 = 25/.test(r.prob), 'matrix ' + row.name + ': the hint works', { prob: r.prob, hinted: r.hinted });
     if (!o.errors.length && r.flagged) matrixOk++;
     await o.ctx.close();
   }
-  console.log('Switch matrix: ' + matrixOk + ' of ' + settings.length + ' settings with 0 page errors and Check working');
+  console.log('Switch matrix: ' + matrixOk + ' of ' + settings.length + ' settings with 0 page errors and Check working; ' + turnsOn + ' of ' + keepRows + ' keep rows turn their id on; ' +
+    coreIds.length + ' off-alone rows');
   await br.close();
+}
+
+// ---- V1-05 / V1-03 (the Simplify review's part 10.5 (b)): ladders A' and B end on K07's shared example choice, also
+// when "What's next?" can't plan the line. The panel's cases: x = 18/9 (the plan's reason "unknown"), a graph story, an
+// empty quadratic sheet and Simplify 6(x + 2) with an unnamed slip (never the template "Solve 5(x + 4) = 40"); each
+// ladder has at least 2 rungs, its last one a worked example of the student's problem's kind, never the problem itself
+async function doorFlows(open) {
+  const T = require(path.join(ROOT, 'src/strings.js'));
+  const settle = (page, ms) => page.waitForTimeout(ms || 300);
+  const cases = [
+    { name: 'x = 18/9', id: 'pool-lin-two-step-2', lines: ['9x = 18', 'x = 18/9'], want: /^Solve [^²^]*=/, unknown: true },
+    { name: 'a graph story', id: 'pool-linf-graph-slope-intercept-1', lines: ['through (0, 22) and (1, 25)'], want: /^Graph / },
+    { name: 'an empty quadratic sheet', id: 'pool-quad-complete-square-2', lines: [], want: /^Solve x² / },
+    { name: 'Simplify 6(x + 2), unnamed slip', id: 'pool-found-distribute-3', lines: ['x + 12'], want: /^Simplify / },
+  ];
+  for (const lang of ['en', 'es']) {
+    for (const sz of (lang === 'en' ? [{ w: 1366, h: 768 }, { w: 390, h: 844, touch: true }] : [{ w: 390, h: 844, touch: true }])) {
+      for (const c of cases) {
+        const tag = 'door ' + c.name + ' (' + lang + ', ' + sz.w + ')';
+        const o = await open(Object.assign({ query: '?set=' + c.id + '&lang=' + lang }, sz)), p = o.page;
+        for (let i = 0; i < c.lines.length; i++) { if (i) await p.press('#line-' + (i - 1), 'Enter'); await p.fill('#line-' + i, c.lines[i]); }
+        if (c.lines.length) { await p.click('#btn-check'); await settle(p); }
+        const seen = [];
+        for (let k = 0; k < 6; k++) {
+          const st = await p.evaluate(() => { const d = document.getElementById('btn-hint'); return d && !d.hidden && !d.disabled; });
+          if (!st) break;
+          await p.click('#btn-hint'); await settle(p, 450);
+          seen.push(await p.evaluate(() => {
+            const c2 = document.getElementById('door-count'), l1 = document.querySelector('#feedback-body .next [data-fk="nx-level-1"]');
+            const ex = Array.from(document.querySelectorAll('#feedback-body .next [data-fk="nx-level-4"] .ex-problem')).map((e) => e.textContent.replace(/\s+/g, ' ').trim());
+            return { count: c2 && !c2.hidden ? c2.textContent.trim() : '', ex, l1: l1 ? l1.textContent.replace(/\s+/g, ' ').trim() : '' };
+          }));
+        }
+        const last = seen[seen.length - 1] || { ex: [] }, problem = await p.evaluate(() => document.getElementById('problem-line').textContent.replace(/\s+/g, ' ').trim());
+        const max = Number((/(\d+)\D*$/.exec(last.count || '') || [0, 0])[1]);
+        ok(seen.length >= 2 && max >= 2, tag + ': the ladder has at least 2 rungs (never "1 of 1")', seen.map((x) => x.count));
+        ok(last.ex.length === 1, tag + ': the last rung is a worked example', last);
+        if (lang === 'en') ok(c.want.test(last.ex[0] || ''), tag + ': the example is of the problem\'s kind', last.ex[0]);
+        ok(!/5\(x \+ 4\) = 40/.test(last.ex[0] || ''), tag + ': never the template "Solve 5(x + 4) = 40"', last.ex[0]);
+        ok(last.ex[0] && problem.indexOf(last.ex[0].replace(/^\S+\s+/, '')) < 0, tag + ': the example is not the student\'s own problem', [problem, last.ex[0]]);
+        if (c.unknown) ok(seen[0] && seen[0].l1 === T[lang]['door-unknown'], tag + ': rung 1 says the move can\'t be named and a similar example can help', seen[0] && seen[0].l1);
+        ok(o.errors.length === 0, tag + ': no page errors', o.errors);
+        await o.ctx.close();
+      }
+    }
+  }
+}
+
+// ---- main's features added after the proof, on the page: what core keeps shows, what it turns off does not, and the
+// full page shows each as main does
+async function newIdFlows(open) {
+  const settle = (page, ms) => page.waitForTimeout(ms || 300);
+  const has = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!(e && !e.hidden && e.getClientRects().length); }, sel);
+  for (const full of [false, true]) {
+    const tag = full ? 'full page' : 'core page';
+    // the teacher view (the teacher's link): the Print and "More to print" rows, the adult brief, "Read a card code"
+    // (on the core page a set link is an assignment: no teacher row with it, K24 §4; so the opening problem there)
+    let o = await open({ w: 1366, h: 900, full, query: full ? '?teacher=1&set=lin-8' : '?teacher=1' }), p = o.page;
+    await p.fill('#line-0', full ? '5x = 36' : '9x = 32'); await p.click('#btn-check'); await settle(p);
+    if (!full) { await p.click('#btn-hint'); await settle(p, 400); } else { const b = await p.$('[data-fk="pm-hint"]'); if (b) { await b.click(); await settle(p, 400); } }
+    await p.evaluate(() => { const tg = document.getElementById('teacher-toggle'); if (tg && !tg.checked) tg.click(); });
+    await settle(p, 400);
+    const tv = await p.evaluate(() => ({ print: !!document.getElementById('prn-skill'), exit: !!document.getElementById('prn-exit'), reader: !!document.getElementById('tv-cc-title'), brief: !!document.getElementById('adult-brief'), view: !!document.getElementById('teacher') && !document.getElementById('teacher').hidden }));
+    ok(tv.view, tag + ': the teacher view opens with the teacher\'s link', tv);
+    ok(tv.print, tag + ': the teacher view has "Print" (print-skill)', tv);
+    ok(tv.exit, tag + ': the teacher view has "More to print" (print-exit)', tv);
+    ok(tv.brief, tag + ': the teacher view has the adult brief under the flagged line (brief)', tv);
+    ok(tv.reader === full, tag + ': "Read a card code" ' + (full ? 'is' : 'is not') + ' in the teacher view (cardcode)', tv);
+    ok(await has(p, '#mk-open'), tag + ': "Make a link for my class" is under For teachers (link-maker)');
+    ok(o.errors.length === 0, tag + ': no page errors (teacher view)', o.errors);
+    await o.ctx.close();
+    // a note line (messy work) keeps its mark and words on both pages (note-words)
+    o = await open({ w: 1366, h: 900, full, query: '?set=lin-8' }); p = o.page;
+    await p.fill('#line-0', 'subtract 3 from both sides'); await p.click('#btn-check'); await settle(p);
+    ok(await has(p, '#row-note-0'), tag + ': a note line has its mark and words (note-words)');
+    // two answers tried with no work: the "one step first" line is the full page's only (answer-only)
+    for (const v of ['x = 7', 'x = 9', 'x = 11']) { await p.fill('#line-0', v); await p.click('#btn-check'); await settle(p); }
+    ok((await has(p, '[data-fk="ao-nudge"]')) === full, tag + ': the answer-only line ' + (full ? 'shows' : 'stays away') + ' (answer-only)');
+    ok(o.errors.length === 0, tag + ': no page errors (note line, answer only)', o.errors);
+    await o.ctx.close();
+    // ?unit= pacing: an unknown unit's line is the full page's only (pacing)
+    o = await open({ w: 1366, h: 900, full, query: '?unit=no-such-unit' }); p = o.page;
+    ok((await p.evaluate(() => !!document.getElementById('unit-none'))) === full, tag + ': the unknown unit line ' + (full ? 'shows' : 'stays away') + ' (pacing)');
+    // the steps box of "Check my work" in "My own problem" (check-work)
+    const own = await p.evaluate(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      if (document.getElementById('core-pick-btn')) { document.getElementById('core-pick-btn').click(); await wait(200); const w = document.getElementById('pick-own'); if (w) { (w.querySelector('button') || w).click(); await wait(300); } }
+      else { const b = document.getElementById('tab-custom'); if (b) { b.click(); await wait(300); } }
+      return { box: !!document.getElementById('custom-problem'), work: !!document.getElementById('own-work') };
+    });
+    ok(own.box, tag + ': "My own problem" opens', own);
+    ok(own.work === full, tag + ': the steps box of "Check my work" ' + (full ? 'is' : 'is not') + ' in "My own problem" (check-work)', own);
+    ok(o.errors.length === 0, tag + ': no page errors (unit, own problem)', o.errors);
+    await o.ctx.close();
+  }
+  // core with the off ids kept: each comes back (cardcode in the teacher view; check-work's steps box)
+  const o = await open({ w: 1366, h: 900, query: '?teacher=1', cfg: 'x.core.keep = x.core.keep.concat(["cardcode", "check-work"]);' }), p = o.page;
+  await p.evaluate(() => { const tg = document.getElementById('teacher-toggle'); if (tg && !tg.checked) tg.click(); });
+  await settle(p, 400);
+  ok(await p.evaluate(() => !!document.getElementById('tv-cc-title')), 'core with cardcode kept: "Read a card code" is in the teacher view');
+  ok(o.errors.length === 0, 'core with cardcode kept: no page errors', o.errors);
+  await o.ctx.close();
 }
 
 // ---- the review's flows (raw/c/build/ui-review.md, problems 1 to 5, 8, 9, 12): on the core page the old pick panel

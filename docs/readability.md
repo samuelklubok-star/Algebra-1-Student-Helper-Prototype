@@ -17,8 +17,8 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 | hints | Spanish | 168 | 2479 | 1.5 | 0 |
 | learn lines | English | 141 | 4253 | 2.1 | 0 |
 | learn lines | Spanish | 141 | 4224 | 2.2 | 0 |
-| page words | English | 2097 | 14740 | 1.2 | 0 |
-| page words | Spanish | 2097 | 14720 | 1.6 | 0 |
+| page words | English | 2099 | 14767 | 1.2 | 0 |
+| page words | Spanish | 2099 | 14745 | 1.6 | 0 |
 | stories (Regents practice) | English | 422 | 6108 | 1.5 | 0 |
 | stories (Regents practice) | Spanish | 422 | 6069 | 1.6 | 0 |
 | stories (check-up) | English | 120 | 2994 | 1.4 | 0 |
@@ -93,8 +93,8 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 **page words, Spanish**
 
 - 6.9 (`mk-loopback`): Esta página funciona solo en esta computadora, así que un enlace completo no abriría para los estudiantes.
-- 5.8 (`dp-sound-teacher`): Tu maestra o maestro apagó el sonido en este dispositivo.
-- 5.8 (`find-ch-square-binomial`): Elevó al cuadrado una suma elevando cada parte por separado
+- 6.3 (`door-unknown-end`): Todavía no puedo nombrar el siguiente movimiento para esta línea.
+- 5.9 (`door-unknown`): Todavía no puedo nombrar el siguiente movimiento para esta línea. Un ejemplo parecido puede ayudar.
 
 **stories (Regents practice), English**
 

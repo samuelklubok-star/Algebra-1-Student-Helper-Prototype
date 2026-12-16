@@ -41,10 +41,13 @@
     return { on: on, keep: (c && c.keep) || [], needs: (c && c.needs) || {} };
   }());
   function coreOn() { return CORE_CFG.on; }
-  // the 31 ids of resolved K16 and K20's solve-kind: an id not in this list is today's page (true); a static test keeps unknown ids out
+  // the 31 ids of resolved K16 and K20's solve-kind, then the 17 of main's features added after the proof (src/look-config.js
+  // names each and its core choice): an id not in this list is today's page (true); a static test keeps unknown ids out
   var CORE_IDS = ['tree', 'game', 'session', 'checkup', 'full-checkup', 'unlock', 'savecode', 'review', 'regents', 'find', 'naming', 'explain',
     'which', 'path', 'explore', 'whats-next', 'see-example', 'sample-on-load', 'warmup', 'rungs-4-5', 'found', 'skill-moment', 'balance-auto',
-    'idle-offers', 'sound', 'accents', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line', 'solve-kind'];
+    'idle-offers', 'sound', 'accents', 'ai', 'photo', 'other-ways', 'topic-pills', 'copy-line', 'solve-kind',
+    'cardcode', 'save-line', 'learn', 'pacing', 'print-recheck', 'print-skill', 'print-exit', 'print-find', 'link-maker', 'answer-only',
+    'check-work', 'school', 'brief', 'regents-day', 'projector', 'auto-first', 'note-words'];
   // an older on/off key that already turns a feature off says off here too, on every page
   function coreOldKeyOff(id) {
     var L = window.StepCheckLookConfig || {}, PCc = window.StepCheckPicturesConfig || {}, NC = window.StepCheckStepsConfig || {};
@@ -176,7 +179,7 @@
     UNIT = { id: u && u.id ? u.id : null, unknown: !!u && !u.id };
     return UNIT;
   }
-  function paceUnit() { return unitLink().id; }
+  function paceUnit() { return featureOn('pacing') ? unitLink().id : null; }   // core: off with the tree's path (src/look-config.js)
   var SCHOOL = (function () {
     var m = document.querySelector('meta[name="stepcheck-school"]');
     return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
@@ -1215,9 +1218,9 @@
           row.appendChild(h('span', { class: 'row-note', id: noteSaid ? null : 'row-note-' + i, 'aria-hidden': noteSaid ? 'true' : null, text: note }));
           if (!noteSaid) said.push('row-note-' + i);
         }
-      } else if (line && line.status === 'empty' && line.note === 'words') {
+      } else if (line && line.status === 'empty' && line.note === 'words' && featureOn('note-words')) {
         // a line of words about the step ("subtract 3 from both sides", "-3 -3" under the sides): not math to check,
-        // and never a stop for the lines after it (build step 1)
+        // and never a stop for the lines after it (build step 1); a mark, so kept on the core page (its id: src/look-config.js)
         row.classList.add(STATUS.side.cls);
         mark.appendChild(icon(STATUS.side.icon));
         if (!state.stale) { row.appendChild(h('span', { class: 'row-note', id: 'row-note-' + i, text: t('note-words') })); said.push('row-note-' + i); }
@@ -1756,7 +1759,7 @@
   // student's own Check, never in the practice path (hint 1 always waits there) or where the hint ladder is hidden
   function autoFirstHint(opts) {
     var cfg = NXC.hints;
-    if (!cfg || cfg.autoFirst !== true || opts.auto || opts.byModel) return false;
+    if (!cfg || cfg.autoFirst !== true || opts.auto || opts.byModel || !featureOn('auto-first')) return false;
     return state.topic !== 'path' && !ssHides('hint');
   }
   // the student asks for a hint on a line that is only marked so far: the coach box opens with the hint ladder
@@ -2471,7 +2474,19 @@
     if (old) old.remove();
     var box = h('section', { class: 'next', 'aria-label': t(featureOn('whats-next') ? 'nx-btn' : 'door-region') }), pl = N.plan;
     if (!pl.ok) {
-      box.appendChild(h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: pl.reason === 'swap' ? t('nx-swap', { v: pl.name }) : t(pl.reason === 'finished' ? 'nx-done' : 'nx-unknown') }));   // K14: the swap sentence, as the verdict says it
+      // core (V1-05): the door's words when it can't plan the line, and its last rung, K07's shared example, after them
+      var B0 = !featureOn('whats-next'), kept0 = B0 && !!N.kept;
+      var words0 = pl.reason === 'swap' ? t('nx-swap', { v: pl.name }) : pl.reason === 'finished' ? t('nx-done') : B0 ? t(N.hasEx ? 'door-unknown' : 'door-unknown-end') : t('nx-unknown');   // K14: the swap sentence, as the verdict says it
+      var l0 = h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: words0 });
+      var exAt = B0 && N.level >= 4 && N.example;
+      var fold0 = exAt || kept0 ? earlierFold(exAt && kept0 ? 2 : 1, !!N.earlierOpen, function (open) { N.earlierOpen = open; }) : null;
+      if (fold0) { box.appendChild(fold0); fold0.appendChild(l0); } else box.appendChild(l0);
+      if (kept0) box.appendChild(h('p', { class: 'field-note hint-kept', 'data-fk': 'hint-kept', text: t('hint-kept', { n: N.slipLine + 1 }) + (!doorOff() && !doorAtEnd() ? ' ' + t('hint-kept-next') : '') }));
+      if (exAt) {
+        var l40 = doorExampleLevel(N);
+        if (kept0) fold0.appendChild(l40); else box.appendChild(l40);
+        l40.setAttribute('aria-describedby', 'door-count');
+      }
       box.appendChild(h('div', { class: 'coach-actions' }, h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextCloseButton }, t('nx-close'))));
       body.appendChild(box);
       return;
@@ -2520,8 +2535,9 @@
       // no picture: the next press shows an example, or, when this move has none (a graph problem), try it on the work
       if (vis) nextPicture(l3, vis, N, pl); else l3.appendChild(h('p', { class: 'field-note', text: t(NX.hasExample && !NX.hasExample(pl) ? 'nx-l3-none-end' : 'nx-l3-none') }));
     }
-    // level 4: the example
-    if (N.level >= 4) {
+    // level 4: the example (core, V1-05: the door's last rung, K07's shared choice, drawn as ladder A's rung 3 draws it)
+    if (N.level >= 4 && B && N.example && N.example.rich) place(4, doorExampleLevel(N));
+    else if (N.level >= 4) {
       var l4 = h('div', { class: 'next-level', 'data-fk': 'nx-level-4', tabindex: '-1' }, h('span', { class: 'hint-tag', text: B ? t('door-region') : t('nx-level', { k: 4, n: n }) }), h('p', { class: 'hint-text', text: t('nx-l4') }));
       var ex = N.example;
       if (ex) {
@@ -2544,6 +2560,16 @@
     actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'nx-close', onclick: nextCloseButton }, t('nx-close')));
     box.appendChild(actions);
     if (!box.parentNode) body.appendChild(box);
+  }
+
+  // core (V1-05, V1-03): the door's last rung on ladders A' and B, the example K07's shared choice gave (doorExample),
+  // drawn as ladder A's rung 3 draws it (the examples file's card, or the move's template, each with its picture)
+  function doorExampleLevel(N) {
+    var ex = N.example;
+    var l4 = h('div', { class: 'next-level', 'data-fk': 'nx-level-4', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('door-region') }), h('p', { class: 'hint-text', text: t(ex.tpl ? 'nx-l4' : 'ex-intro') }));
+    l4.appendChild(exampleCard(ex.rich, { skill: ex.skill }));
+    l4.appendChild(h('span', { class: 'hint-src', text: t('exm-src') }));
+    return l4;
   }
 
   // ---------------------------------------------------------------- hints
@@ -3052,7 +3078,7 @@
     fresh.forEach(function (id) { LOOK.skills[id] = true; });
     // the save code's line goes with this work's "You finished …!" (ideas step 7), with or without the celebration's motion
     var SL = LOOK.saveLine;
-    if (saveReady()) LOOK.saveLine = { ids: (SL && SL.result === state.result ? SL.ids : []).concat(fresh), result: state.result };
+    if (saveReady() && featureOn('save-line')) LOOK.saveLine = { ids: (SL && SL.result === state.result ? SL.ids : []).concat(fresh), result: state.result };
     if (celeOn()) {
       LOOK.burst = { ids: fresh, result: state.result, at: Date.now() };
       // the rocket's new part, shown growing the next time the rocket is on screen
@@ -4040,7 +4066,7 @@
     if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn()) row('Teacher link', linkCopyRow(tagged.id, tagged.skills[0]));
     else if (ownTopic() && linkTypedOk(problemText())) row('Teacher link', linkCopyRow(null, null, problemText()));   // a typed problem: ?p= (ideas step 2)
     // the print pack (build step 6): fresh problems of this skill, with or without the answer key
-    if (tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn() && window.StepCheckPrint && prnPick([tagged.skills[0]], 1).length) {   // (a skill whose problems all need the screen: none)
+    if (featureOn('print-skill') && tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn() && window.StepCheckPrint && prnPick([tagged.skills[0]], 1).length) {   // (a skill whose problems all need the screen: none)
       var pSkill = tagged.skills[0];
       row('Print', prnButtons(function (box) {
         box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill', onclick: function () { prnSkill(pSkill, false); } }, 'Fresh problems of this skill'));
@@ -4074,7 +4100,7 @@
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
     row('Checker version', S.version);
     el.appendChild(dl);
-    if (r && r.ok && r.firstWrong >= 0 && state.hint) renderBrief(el, r);
+    if (r && r.ok && r.firstWrong >= 0 && state.hint && featureOn('brief')) renderBrief(el, r);
     if (r && r.ok) {
       var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: '#' }), h('th', { text: 'Line' }), h('th', { text: 'Status' }), h('th', { text: 'The line works out to' }), h('th', { text: 'Notes' }))));
       var tb = h('tbody');
@@ -4109,8 +4135,8 @@
     }
     // "Read a card code" (ideas step 6): last, under a heading of its own and the whole width, apart from the rows about
     // the problem on this screen, so another student's card is not taken for this one's
-    el.appendChild(h('div', { class: 'tv-cc' }, h('h3', { id: 'tv-cc-title', text: 'Read a card code' }), tvCardReader()));
-    if (hadFocus && document.activeElement !== hadFocus && TVCC.contains(hadFocus)) hadFocus.focus();
+    if (featureOn('cardcode')) el.appendChild(h('div', { class: 'tv-cc' }, h('h3', { id: 'tv-cc-title', text: 'Read a card code' }), tvCardReader()));
+    if (hadFocus && document.activeElement !== hadFocus && TVCC && TVCC.contains(hadFocus)) hadFocus.focus();
   }
 
   // ---------------------------------------------------------------- pictures for mistakes (V3)
@@ -6191,7 +6217,7 @@
   }
   // the kind line over the feedback: shown while the answers tried with no work on this problem reach guessTries
   function aoNudgeShows() {
-    if (!NX || typeof NX.answerOnlyConfig !== 'function' || ssHides('coach')) return false;
+    if (!NX || typeof NX.answerOnlyConfig !== 'function' || ssHides('coach') || !featureOn('answer-only')) return false;
     var list = state.aoTried && state.aoTried[problemKey()];
     return !!list && list.length >= NX.answerOnlyConfig().guessTries;
   }
@@ -7906,7 +7932,7 @@
     if (window.StepCheckPrint) {
       var prSkills = prnPracticed(null), prAny = false;
       prEl = prnButtons(function (box) {
-        if (d.recheck && d.recheck.length) {
+        if (d.recheck && d.recheck.length && featureOn('print-recheck')) {
           prAny = true;
           box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print', onclick: function () { prnRecheck(d.recheck, false); } }, 'Print a recheck sheet (no answers)'));
           if (state.teacher) { box.appendChild(document.createTextNode(' ')); box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + 'print-key', onclick: function () { prnRecheck(d.recheck, true); } }, 'With the answer key')); }
@@ -7929,7 +7955,7 @@
     } else {
       var closed = hoCardOf(d);
       card.appendChild(hoShortList(closed));
-      card.appendChild(hoCodeLine(closed, pre));
+      if (featureOn('cardcode')) card.appendChild(hoCodeLine(closed, pre));
       var det = h('details', { class: 'ho-details', id: pre + 'details', open: !!hoDetailsOpen[cid], ontoggle: function () { hoDetailsOpen[cid] = det.open; } },
         h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
       if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
@@ -8507,13 +8533,13 @@
   // Projector view (build step 10): with the teacher view on, a round can be shown to a class on a projector: the round
   // alone in big text, the header, tabs, session box, sheet and footer away (src/style.css, html.is-projector). Memory
   // only; it ends with "Leave projector view", Escape, the teacher view turned off, or leaving "Find the mistake".
-  function fmProjectorOn() { return !!(FMS.projector && state.teacher && state.topic === 'find' && !fmPaceOn()); }
+  function fmProjectorOn() { return !!(FMS.projector && state.teacher && state.topic === 'find' && !fmPaceOn() && featureOn('projector')); }
   function fmProjectorApply(round) {
     var on = round && fmProjectorOn();
     document.documentElement.classList.toggle('is-projector', on);
   }
   function fmProjectorButton() {
-    if (!state.teacher || fmPaceOn()) return null;
+    if (!state.teacher || fmPaceOn() || !featureOn('projector')) return null;
     var on = fmProjectorOn();
     return h('button', { type: 'button', class: 'btn btn--quiet find-proj', id: 'find-proj', 'aria-pressed': on ? 'true' : 'false', onclick: function () { fmProjector(!on); } }, icon('sheet'), h('span', { text: t(on ? 'find-proj-off' : 'find-proj-on') }));
   }
@@ -9299,6 +9325,7 @@
   // problem of `keys` (the session's problems), by the same leak guard as every hint (test/learn.js already holds every
   // line to every bank and pool problem of its own skill)
   function ssIdeaFor(skill, keys) {
+    if (!featureOn('learn')) return [];   // core: off with the session (src/look-config.js)
     var lines = SS.learnLines(window.StepCheckLearn || null, skill, lang), i, j, pr, P, lk;
     if (!lines.length) return lines;
     var texts = lines.map(function (pcs) { return pcs.map(function (pc) { return pc.text; }).join(''); });
@@ -9647,9 +9674,9 @@
     return { full: full, back: back, any: any, minutes: minutes };
   }
   // "Check my work" is offered beside the session's start (build step 3), never while the student is on "My own problem";
-  // its button lives in the session's box, so it goes with the session's switch (the merge: core mode has no session, and
-  // the work box itself stays in "My own problem" on both pages; the next step decides whether core gets its button)
-  function cwOffered() { return state.topic !== 'custom' && featureOn('session'); }
+  // its button lives in the session's box, so it goes with the session's switch; the button and the work box in "My own
+  // problem" are the feature id check-work, off on the core page (one sheet holds the lines: src/look-config.js)
+  function cwOffered() { return state.topic !== 'custom' && featureOn('session') && featureOn('check-work'); }
   function ssOptRender(on) {
     var el = $('ss-opt');
     if (!el) return;
@@ -10753,7 +10780,7 @@
     var work = h('textarea', { id: 'own-work', class: 'own-work', rows: '4', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'own-work-note' });
     work.value = O.work || '';
     work.addEventListener('input', function () { O.work = work.value; });
-    if (!state.custom || confirming || O.workOpen) box.appendChild(h('div', { class: 'own-work-box' }, h('label', { class: 'own-label own-work-label', for: 'own-work', text: t('cw-label') }), work,
+    if (featureOn('check-work') && (!state.custom || confirming || O.workOpen)) box.appendChild(h('div', { class: 'own-work-box' }, h('label', { class: 'own-label own-work-label', for: 'own-work', text: t('cw-label') }), work,
       h('p', { class: 'field-note', id: 'own-work-note', text: t('cw-note') })));
     var msg = h('div', { id: 'own-msg', class: 'own-msg' });
     if (O.error) {
@@ -11383,12 +11410,14 @@
     sw.addEventListener('change', function () { RGS.mix = sw.checked; renderGame(); var again = $('rg-mix'); if (again) again.focus(); });
     box.appendChild(h('label', { class: 'rg-switch', for: 'rg-mix' }, sw, h('span', { class: 'rg-switch__track', 'aria-hidden': 'true' }), h('span', { class: 'rg-switch__words', text: t('rg-mix') })));
     box.appendChild(h('p', { class: 'field-note rg-entry__note', id: 'rg-mix-note', text: t('rg-mix-note') }));
-    // "Like the real day" (build step 8): a switch like the one above, memory only
-    var dy = h('input', { type: 'checkbox', role: 'switch', id: 'rg-day', class: 'rg-switch__input', 'aria-describedby': 'rg-day-note' });
-    dy.checked = !!RGS.day;
-    dy.addEventListener('change', function () { RGS.day = dy.checked; renderGame(); var again = $('rg-day'); if (again) again.focus(); });
-    box.appendChild(h('label', { class: 'rg-switch', for: 'rg-day' }, dy, h('span', { class: 'rg-switch__track', 'aria-hidden': 'true' }), h('span', { class: 'rg-switch__words', text: t('rg-day') })));
-    box.appendChild(h('p', { class: 'field-note rg-entry__note', id: 'rg-day-note', text: t('rg-day-note') }));
+    // "Like the real day" (build step 8): a switch like the one above, memory only (its own feature id, src/look-config.js)
+    if (featureOn('regents-day')) {
+      var dy = h('input', { type: 'checkbox', role: 'switch', id: 'rg-day', class: 'rg-switch__input', 'aria-describedby': 'rg-day-note' });
+      dy.checked = !!RGS.day;
+      dy.addEventListener('change', function () { RGS.day = dy.checked; renderGame(); var again = $('rg-day'); if (again) again.focus(); });
+      box.appendChild(h('label', { class: 'rg-switch', for: 'rg-day' }, dy, h('span', { class: 'rg-switch__track', 'aria-hidden': 'true' }), h('span', { class: 'rg-switch__words', text: t('rg-day') })));
+      box.appendChild(h('p', { class: 'field-note rg-entry__note', id: 'rg-day-note', text: t('rg-day-note') }));
+    }
     var line = !count ? t('rg-none') : auto ? t('rg-short-mix') : set.short ? t('rg-short', { n: count }) : '';
     if (line) box.appendChild(h('p', { class: 'rg-entry__line', id: 'rg-entry-line', text: line }));
     return box;
@@ -11401,7 +11430,7 @@
     RGS.n++;
     RGS.set = set; RGS.flow = RG.init(set);
     RGS.lines = {}; RGS.best = {}; RGS.pick = {}; RGS.msg = null; RGS.preview = null; RGS.handed = {};
-    if (RGS.day) RGS.daySets[RGS.n] = true;
+    if (RGS.day && featureOn('regents-day')) RGS.daySets[RGS.n] = true;
     rgChanged();
     rgOpen();
   }
@@ -13359,7 +13388,7 @@
   }
   function mkInit() {
     var ft = $('for-teachers');
-    if (!MK.allowed || (LINK_READ && LINK_READ.assign) || !ft || $('mk-box') || !LK || !MAP) return;
+    if (!MK.allowed || !featureOn('link-maker') || (LINK_READ && LINK_READ.assign) || !ft || $('mk-box') || !LK || !MAP) return;
     var box = h('div', { class: 'mk', id: 'mk-box' });
     var btn = h('button', { type: 'button', class: 'btn btn--ghost mk-open', id: 'mk-open', 'aria-expanded': 'false', 'aria-controls': 'mk-panel', onclick: function () {
       MK.open = !MK.open; mkRender(); var f = MK.open ? document.querySelector('#mk-unit .mk-pick') : $('mk-open'); if (f) f.focus();
@@ -13770,11 +13799,11 @@
   function prnMoreButtons(box, pre, skills, words) {
     var any = false, keys = !!(words.keys && state.teacher), sp = function () { if (box.childNodes.length) box.appendChild(document.createTextNode(' ')); };
     var b = function (id, text, fn) { sp(); box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: pre + id, onclick: fn }, text)); any = true; };
-    if (prnExitPick(skills).length) {
+    if (featureOn('print-exit') && prnExitPick(skills).length) {
       b('exit', words.exit, function () { prnExit(skills, false); });
       if (keys) b('exit-key', 'Exit ticket with the answer key', function () { prnExit(skills, true); });
     }
-    if (prnFindReady(skills)) {
+    if (featureOn('print-find') && prnFindReady(skills)) {
       b('find', words.find, function () { prnFind(skills, false); });
       if (keys) b('find-key', '“Find the mistake” sheet with the answer key', function () { prnFind(skills, true); });
     }
@@ -13796,7 +13825,7 @@
   function schoolInit() {
     var el = $('school-note');
     if (!el) return;
-    el.hidden = !SCHOOL;
+    el.hidden = !SCHOOL || !featureOn('school');   // the note only: the coach and the teacher switch stay away under SCHOOL whatever the switch says
   }
   function teacherInit() {
     state.teacher = false;
@@ -14167,10 +14196,11 @@
   function doorMode() { return doorFlagged() && !doorUnnamed(state.result) ? 'slip' : 'next'; }
   // the move ladder's rungs (What's next? levels) for this plan: [1, 3 when its picture draws, 4 when an example fits];
   // ladder A' has no picture rung
+  // (V1-05: a plan that is not ok still ends on the example rung when K07's shared choice has one; doorExample)
   function doorRungs(N) {
-    if (!N || !N.plan || !N.plan.ok) return [1];
+    if (!N) return [1];
     var out = [1];
-    if (!N.aprime && N.hasPic) out.push(3);
+    if (N.plan && N.plan.ok && !N.aprime && N.hasPic) out.push(3);
     if (N.hasEx) out.push(4);
     return out;
   }
@@ -14178,7 +14208,6 @@
     if (doorMode() === 'slip') { var H = state.hint; return H && H.key === problemKey() ? H.level : 0; }
     var N = state.next;
     if (!N || N.key !== problemKey()) return 0;
-    if (!N.plan || !N.plan.ok) return 1;
     var i = doorRungs(N).indexOf(N.level);
     return i < 0 ? 1 : i + 1;
   }
@@ -14263,30 +14292,54 @@
     if (!NX) return;
     var text = problemText();
     if (!text) return;
-    var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts()), aprime = doorFlagged() && doorUnnamed(state.result);
-    if (!r.ok) { helpTakeOver('next'); state.next = { key: key, level: 1, plan: { ok: false, reason: 'unknown' } }; liveQuiet(renderFeedback); pmLand('.next'); return; }
-    var fromIndex = r.lastOkIndex, fromRaw = fromIndex >= 0 ? lineMath(r.lines[fromIndex]) : null, N = state.next, rec = function (lv) {
+    var key = problemKey(), r = S.check(text, linesToCheck(), checkOpts()), aprime = !!r.ok && doorFlagged() && doorUnnamed(state.result);
+    var fromIndex = r.ok ? r.lastOkIndex : -1, fromRaw = r.ok && fromIndex >= 0 ? lineMath(r.lines[fromIndex]) : null, N = state.next, rec = function (lv) {
+      // the example rung on screen: the next example asked for this visit is another one (feel review 3.1)
+      if (lv === 4 && N.example) { exSeenNote(N.example.rich); if (N.example.skill) exampleLog(N.example.skill); }
       if (aprime) noteHelp(lv === 1 ? 'hint-1' : 'hint-3' + (N.example ? '' : '-none'), true);
       else noteHelp('next-' + lv + (lv === 4 && !N.example ? '-none' : ''), true);
     };
     helpTakeOver('next');
-    if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && N.plan.ok && !!N.aprime === aprime) {
+    if (N && N.key === key && N.fromRaw === fromRaw && N.fromIndex === fromIndex && N.plan && !!N.unread === !r.ok && !!N.aprime === aprime) {
       var rungs = doorRungs(N), at = rungs.indexOf(N.level);
       if (at >= 0 && at + 1 < rungs.length) { N.level = rungs[at + 1]; N.earlierOpen = false; N.kept = false; rec(N.level); }
     } else {
-      var pl = r.state === 'complete' ? { ok: false, reason: 'finished' } : NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
-      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, aprime: aprime, slipLine: aprime ? r.firstWrong : -1, seed: (state.session.checks || 0) + ':' + fromIndex };
+      var pl = !r.ok ? { ok: false, reason: 'unknown' } : r.state === 'complete' ? { ok: false, reason: 'finished' } : NX.plan(r.problem, fromRaw, { word: !!wordProblem(), lines: linesToCheck() });
+      N = state.next = { key: key, fromIndex: fromIndex, fromRaw: fromRaw, level: 1, plan: pl, picked: [], right: false, menu: [], example: null, aprime: aprime, slipLine: aprime ? r.firstWrong : -1, unread: !r.ok, seed: (state.session.checks || 0) + ':' + fromIndex };
+      // the ladder's length is fixed now, from what will really draw. The last rung is K07's shared choice (V1-05), also
+      // when the plan is not ok ("I can't name the next move" is then rung 1 and the example rung 2)
+      N.example = pl.reason === 'finished' ? null : doorExample(r, fromIndex, N.seed + '|' + text);
+      N.hasEx = !!N.example;
       if (pl.ok) {
         nextLogMove(pl.move);
-        // the ladder's length is fixed now, from what will really draw
-        N.example = NX.example(pl, r.problem, N.seed + '|' + text, { leak: leakOpts() });
-        N.hasEx = !!N.example;
         N.hasPic = !aprime && doorPictureDraws(pl);
         rec(1);
       }
     }
     liveQuiet(renderFeedback);
     pmLand('.next [data-fk="nx-level-' + N.level + '"]');
+  }
+  // V1-05 / V1-03 (the Simplify review, part 10.5 (b)): the example of ladders A' and B is K07's shared choice, the one
+  // ladder A's rung 3 (builtInHint(3)) and "See an example" make: the examples file first, for the problem's own skills
+  // (a meaning question's own skill first), so the example fits the student's problem and slip; then the move's template
+  // from the last correct line, only of the student's family and never on a story (templateExample). None on a special
+  // line (no letter left, every letter term with 0 in front, the same letter terms on both sides: templateLineOk) or a
+  // special-case problem (tree-config next.neverEnter: O13). { rich, skill, tpl } or null.
+  function doorExample(r, fromIndex, seed) {
+    var skills = attemptSkills(), TCc = window.StepCheckTreeConfig || {}, never = (TCc.next && TCc.next.neverEnter) || [];
+    if (skills.some(function (id) { return never.indexOf(id) >= 0; })) return null;
+    var P = r && r.ok ? r.problem : null;
+    if (!P) { try { P = S.analyzeProblem(problemText()); } catch (e) { P = null; } }
+    if (P && P.ok && !wordProblem()) {
+      var fromRaw = r && r.ok && fromIndex >= 0 ? lineMath(r.lines[fromIndex]) : null;
+      if (!templateLineOk(P, fromRaw == null ? (P.body || P.raw) : fromRaw)) return null;
+    }
+    var pk = null;
+    try { pk = r && inIs(r) ? exampleFor([r.problem.interpret.skill].filter(function (x) { return x; }).concat(skills)) : exampleFor(skills); } catch (e1) { pk = null; }
+    if (pk) return { rich: pk.items[pk.at], skill: pk.skill, tpl: false };
+    var tpl = null;
+    try { tpl = wordProblem() || !r || !r.ok ? null : templateExample(r, fromIndex, 'door:' + seed, linesToCheck()); } catch (e2) { tpl = null; }
+    return tpl ? { rich: tpl, skill: null, tpl: true } : null;
   }
   // does the move's picture draw for this plan? (tried once, off screen, at rung 1)
   function doorPictureDraws(pl) {
@@ -14545,7 +14598,7 @@
       runCheck({ auto: true });
       if (linkSet().kind) linkNone();
     }
-    if (unitLink().unknown) unitNone();   // a ?unit= the map does not have (ideas step 5): one line, the path as usual
+    if (featureOn('pacing') && unitLink().unknown) unitNone();   // a ?unit= the map does not have (ideas step 5): one line, the path as usual
     TOP.startKey = topKey(); topUpdate();   // the opening sample keeps the full top (proposal 4.6)
 
     renderAiPill();

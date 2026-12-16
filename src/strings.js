@@ -968,6 +968,9 @@
     'nx-l4': 'Here is the same move with other numbers.',
     'nx-done': 'You finished this one. Nice work.',
     'nx-unknown': 'I can’t plan the next move for this line yet. A hint can still help.',
+    // core (V1-05): the door's words when it can't plan the line; a similar example comes next, or nothing does
+    'door-unknown': 'I can’t name the next move for this line yet. A similar example can help.',
+    'door-unknown-end': 'I can’t name the next move for this line yet.',
     'nx-swap': 'Now write it with {v} on the left.',
     'nx-offer': 'If you’re stuck, press “What’s next?” for one small step.',
     'nx-level': 'Help {k} of {n}',
@@ -2559,6 +2562,8 @@
     'nx-l4': 'Aquí está el mismo movimiento con otros números.',
     'nx-done': 'Terminaste este. Buen trabajo.',
     'nx-unknown': 'Todavía no puedo planear el siguiente movimiento para esta línea. Una pista puede ayudar.',
+    'door-unknown': 'Todavía no puedo nombrar el siguiente movimiento para esta línea. Un ejemplo parecido puede ayudar.',
+    'door-unknown-end': 'Todavía no puedo nombrar el siguiente movimiento para esta línea.',
     'nx-swap': 'Ahora escríbelo con {v} a la izquierda.',
     'nx-offer': 'Si te atoras, toca “¿Qué sigue?” para un pasito.',
     'nx-level': 'Ayuda {k} de {n}',

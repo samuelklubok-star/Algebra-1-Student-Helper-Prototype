@@ -99,6 +99,33 @@
     //   copy-line     "Copy line n" under the sheet's More (K01), kept on the core page
     //   solve-kind    the kind words under a solve (on your own / with help / after line 1 / with a look at an example);
     //                 off: the competence line (src/progress.js competence). Owner rule: Algebra 1 plan Part 2 item 5.
+    // Main's features added after the proof (the next step after the merge; docs/review-2026-12-simplify.md 3.8 lists
+    // each choice and why). Core = one sheet, one help button, the teacher link and the short card; the teacher's
+    // things stay on the teacher's side (the teacher view, behind the teacher link or word); everything else is off.
+    //   cardcode      the card code: its line on the full hand-off card and the teacher view's "Read a card code"
+    //                 (off: the core card, K17, makes no code; the teacher page keeps its own reader)
+    //   save-line     the save code's line under "You finished ...!" (off: the save code leaves the student page, O7)
+    //   learn         the Learn lines of "Today's session" (off with the session)
+    //   pacing        ?unit= class pacing: the path, the session's target, "You are here", the unit lines (off: core has
+    //                 no path; a teacher's set or skill link picks the problems)
+    //   print-recheck "Print a recheck sheet" under the full card's Details (off: its skills are the done rule's)
+    //   print-skill   the teacher view's "Print" row: fresh problems of this skill, with or without the key (kept)
+    //   print-exit    the exit ticket: the teacher view's "More to print" row and the full card's Details (kept)
+    //   print-find    the "Find the mistake" worksheet: the same two places (kept)
+    //   link-maker    "Make a link for my class" under "For teachers" (K24; kept)
+    //   answer-only   the "Try writing one step before your answer" line after two answers with no work (off: the core
+    //                 card already says "right answer in one line", K17; the record still runs)
+    //   check-work    "Check work I already did" and the steps box in "My own problem" (off: one sheet holds the lines)
+    //   school        the school-mode note (kept: the host's switch holds on both pages, the coach and the teacher
+    //                 switch stay away under it whatever keep says)
+    //   brief         the adult brief in the teacher view under a flagged line (kept: the teacher's side)
+    //   regents-day   "Like the real day" under Regents practice's button (off with Regents practice)
+    //   projector     the projector view of "Find the mistake" (off with Find the mistake)
+    //   auto-first    hint 1 on its own on a new slip (off: nothing opens by itself but the rung-0 picture; it also
+    //                 needs hints.autoFirst in src/steps-config.js, false by default on both pages)
+    //   note-words    the mark of a line that is a note about the step (messy work) (kept: a line's status in words, rule 6)
+    // The teacher page's own features (dist/teacher.html carries no core switch, so they are on there on every host):
+    //   reteach       "What to reteach tomorrow" (the teacher page only; nothing of it is on the student page)
     // Never switchable (no id): Check and the line marks, the leak guard and verifyExample, the hint door and rungs 1-3,
     // the count picture cards, the class bar and its notice, the teacher-link gate (decision 1), the language, Read
     // aloud, the math words, the teacher card, every label. An older key (visuals.found.on, sound.on, sheet.copyLine) that
@@ -108,10 +135,14 @@
     core: {
       on: true,
       setLinkOn: false,
-      keep: ['copy-line', 'found'],
+      keep: ['copy-line', 'found', 'print-skill', 'print-exit', 'print-find', 'link-maker', 'school', 'brief', 'note-words'],
+      // other-ways needs topic-pills: its fold is drawn by the pills' picker (pfMake; the Simplify review's part 10.5 (h))
       needs: { tree: ['explain'], game: ['tree'], session: ['tree'], checkup: ['tree'], 'full-checkup': ['checkup'],
         unlock: ['tree'], savecode: ['tree'], review: ['tree', 'savecode'], regents: ['tree', 'game'], find: ['tree'],
-        naming: ['tree'], which: ['tree'], path: ['other-ways'], 'skill-moment': ['tree'], photo: ['ai'] }
+        naming: ['tree'], which: ['tree'], path: ['other-ways'], 'skill-moment': ['tree'], photo: ['ai'], 'other-ways': ['topic-pills'],
+        'save-line': ['savecode', 'skill-moment'], learn: ['session'], pacing: ['tree'], 'print-recheck': ['tree'],
+        'regents-day': ['regents'], projector: ['find'] },
+      teacherPage: ['reteach']
     },
     // A short keyboard, screen-reader and zoom path (Simplify review, K22). Access supports: never switched off by a
     // simpler mode. focusOnLoad: line 1 takes the focus when the page opens on an empty sheet, only on a wide screen
