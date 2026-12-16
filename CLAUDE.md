@@ -788,7 +788,11 @@ this one describes the layout at more length, file by file. If they disagree, th
   "From your teacher" below. `docs/teacher-links.md` ("On the core page") lists every place the two read a link
   differently. The hand-off card is `teacherCard()`: version 1's per-problem card (`hpCard`, K17) on the core page, main's
   closed card with its card code (`hoCard`; the card code is format 2, which also carries `unnamed-repeat` and a focus
-  "cleared by the end", and still reads format 1) on the full page. `src/link.js` and `test/link.js` are gone (their checks
+  "cleared by the end", and still reads format 1) on the full page. On the full card the face's words are
+  `src/cardcode.js`'s (main's: "a prerequisite gap (a foundation skill)", "fixed alone"), and the rows under Details are
+  `src/app.js`'s in K09's words ("the same foundation slip came up more than once"); the browser checks hold both (an open
+  wording choice). The teacher page carries every practice problem, so its dashboard names a generated one by its own
+  words, never "pool-…" (main's names it by its skill). `src/link.js` and `test/link.js` are gone (their checks
   are in `test/links.js`).
 - Teacher links (build step 5): `src/links.js` (UMD `window.StepCheckLinks`, plain ES5, after `src/session.js`) reads
   `?skill=<id>` (up to `links.maxSkills` skills), `?standard=<code>` (`A.REI.3`, `AI-A.REI.3`, `a-rei.3`: `standardKey`)
