@@ -20574,7 +20574,10 @@ html { scrollbar-gutter: stable; }
  * Algebra Step Checker: visual models for like terms (algebra tiles, term groups, number line, symbols).
  * Every picture is drawn from one structure, StepCheck.terms(line) in src/engine.js: the terms as written,
  * never combined, already checked against the engine's own evaluation. So the pictures and the symbols can't
- * disagree, and this file never decides what is right: it only draws.
+ * disagree, and this file never decides what is right: it only draws. Tiles and term groups draw a number only as
+ * it is written: a term whose number comes from a product, a quotient or a power (3 · 4, −28 ÷ (−7), 2³, x · x) is
+ * refused ('worked-out'), so no picture of tiles or term groups ever shows work still to do, and on a number-only
+ * line its answer. (Term groups keep a fraction written as its own numbers: x/2 is the chip (1/2)x, 3/4 is 3/4.)
  *
  * Two layers:
  *  - Scene functions, with no DOM: tiles(T, opts), termGroups(T, opts), numberLine(T, opts), symbols(T, opts),
@@ -20691,6 +20694,36 @@ html { scrollbar-gutter: stable; }
   function index(list) { var m = {}; for (var i = 0; i < list.length; i++) m[list[i].id] = list[i]; return m; }
   function spanOf(x) { return x ? { start: x.start, end: x.end } : null; }
   function kindOf(power) { return power === 0 ? '1' : power === 1 ? 'x' : power === 2 ? 'x2' : 'other'; }
+  // A count tiles may draw is a number the student wrote, never one worked out from what they wrote. The engine's
+  // terms() marks a term whose number or power comes from a product, a quotient or a power: 3 · 4, −28 ÷ (−7) and
+  // 6x/2 (written 'fraction', a quotient even when it comes out whole), 2³ and (−2)³, x · x, (2x)², x⁰ and x¹.
+  // Drawn as tiles, such a term is the work still to do and, on a line with nothing else, the answer itself (rule 2:
+  // "What's next?" level 3 drew the answer on 44 bank problems this way, the Simplify review's measure M3).
+  // Term groups draw each term's number as a chip and in words, so the same rule holds there (a chip of 2 · 3 was "6",
+  // and on 4 · x + 4 · 3 − 4x "12", the answer); keepFractions keeps a quotient whose chip is its own numbers.
+  var WORKED_NOTES = ['number-times-number', 'number-power', 'letter-times-letter', 'power-of-product', 'power-zero', 'power-one'];
+  function workedOut(t, keepFractions) {
+    for (var i = 0; i < WORKED_NOTES.length; i++) if ((t.notes || []).indexOf(WORKED_NOTES[i]) >= 0) return true;
+    return t.written === 'fraction' && !(keepFractions && fractionAsWritten(t));
+  }
+  // a quotient whose number is the one written: x/2 is (1/2)x, 3/4 and (2/3)x stay; 6x/2 (3x), 12/3 (4) and 6/4 (3/2)
+  // were worked out. The term's own numbers (a letter's power taken out first) are its numerator and denominator, or
+  // its denominator alone when the numerator is the letter.
+  function fractionAsWritten(t) {
+    var q = t.coef, a = Math.abs(q.n), b = q.d;
+    var nums = String(t.text || '').replace(/[a-z](\s*\^\s*\d+|[\u00b2\u00b3])?/gi, '').match(/\d+(\.\d+)?/g) || [];
+    if (b === 1) return false;
+    if (nums.length === 2) return Number(nums[0]) === a && Number(nums[1]) === b;
+    return nums.length === 1 && a === 1 && Number(nums[0]) === b;
+  }
+  // a group's copies are one number written as digits (3(x + 1), (−3)(x − 2)), not 2 · 3(x + 1) or 2²(x + 1)
+  function copiesWorkedOut(g, normalized) {
+    var ns = g.numbers || [];
+    if (ns.length > 1) return true;
+    if (!ns.length) return false;
+    var s = String(normalized || '').slice(ns[0].start, ns[0].end).replace(/\s+/g, '');
+    return !/^\(?[\-−]?\d+\)?$/.test(s);
+  }
   function clamp(v, lo, hi) { return hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)); }
   // a rough text width for layout without a DOM (generous, so labels fit)
   function textWidth(s, font) {
@@ -20982,6 +21015,11 @@ html { scrollbar-gutter: stable; }
         t = side.terms[i];
         if (t.coef.d !== 1) return refuse('tiles', t.written === 'decimal' ? 'decimal' : 'fraction', spanOf(t));
       }
+      // only counts as written: a term worked out from a product, a quotient or a power gets no tiles (workedOut)
+      for (i = 0; i < side.terms.length; i++) {
+        t = side.terms[i];
+        if (workedOut(t)) return refuse('tiles', 'worked-out', spanOf(t));
+      }
       for (i = 0; i < side.groups.length; i++) {
         g = side.groups[i];
         if (g.multiplier.d !== 1) return refuse('tiles', 'fraction-multiplier', spanOf(g));
@@ -20989,6 +21027,7 @@ html { scrollbar-gutter: stable; }
         // 4(x + 1)/2 as written is 4 copies divided by 2, which tiles can't show (2 copies would already be
         // simplified), so no tiles until the parentheses are opened
         if (g.divided) return refuse('tiles', 'divided', spanOf(g));
+        if (copiesWorkedOut(g, T.normalized)) return refuse('tiles', 'worked-out', spanOf(g));
       }
       var total = 0;
       for (i = 0; i < side.terms.length; i++) {
@@ -21181,6 +21220,12 @@ html { scrollbar-gutter: stable; }
         var given = isArray(P.opts.sorted) ? P.opts.sorted : side.terms.map(function (t) { return t.id; }).filter(function (id) { return P.opts.sorted[id] === true; });
         given.forEach(function (id) { if (typeof id === 'string' && free(id) && !(id in rank)) { rank[id] = sortedIds.length; sortedIds.push(id); } });
       }
+      // Only numbers as written (the same rule as tiles, workedOut): a chip and its words show a term's number, so a
+      // line with a term worked out from a product, a quotient or a power gets no term groups, in either state (rule 2:
+      // "Simplify 2 · 3 + x − x" drew the chip 6, its answer). A group needs no such rule: while it waits its chip and
+      // words are the group as written ("2 · 3(x + 1)", "4 copies of a group of …, divided by 2"), and its terms show
+      // their numbers only in the opened state, which draws the opened line.
+      for (var i = 0; i < side.terms.length; i++) if (workedOut(side.terms[i], true)) return refuse('termGroups', 'worked-out', spanOf(side.terms[i]));
       function chipOf(t, plain) {
         return { type: 'chip', role: 'term', termId: t.id, groupId: t.group, like: plain ? null : t.like, kind: plain ? 'unsorted' : kindOf(t.power),
           sign: t.value.n < 0 ? -1 : (t.value.n > 0 ? 1 : 0), text: termText(t.value, t.variable, t.power, t.written) };
