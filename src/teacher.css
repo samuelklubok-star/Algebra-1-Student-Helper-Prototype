@@ -25,9 +25,11 @@
 .t-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .t-filter .tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 .t-updated { margin-left: auto; font-size: .85rem; color: var(--ink-3); }
-.t-body { display: flex; flex-direction: column; gap: 1.25rem; transition: opacity .2s; }
-.t-body.is-loading { opacity: .55; }
-@media (prefers-reduced-motion: reduce) { .t-body { transition: none; } }
+.t-body { display: flex; flex-direction: column; gap: 1.25rem; }
+/* while the totals refresh they dim; "Read a card code" (under the totals) does not, since a teacher may be typing in it */
+.t-body > * { transition: opacity .2s; }
+.t-body.is-loading > :not(#cc-panel) { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .t-body > * { transition: none; } }
 
 /* stat tiles: label, then the value in the body sans with proportional figures */
 .t-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr)); gap: .75rem; }

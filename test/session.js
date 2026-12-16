@@ -127,6 +127,23 @@ const ids = (plan) => plan.steps.map((s) => s.id);
     const q = SS.plan(Object.assign({}, FULL, { example: null }));
     ok(q.ok && !ids(q).includes('learn') && !q.line.includes('learn') && q.learn === null && q.skipped.some((x) => x.step === 'learn' && x.reason === 'no-example') && q.kind === 'short', 'plan: no Learn step without a worked example');
   }
+  // (b2) ideas step 8: the Learn lines. With them the Learn step happens with or without a worked example; the session
+  // is "full" only with the example (the intro says "First an example")
+  {
+    const both = SS.plan(Object.assign({}, FULL, { learnLines: 3 }));
+    ok(same(ids(both), ids(SS.plan(FULL))) && same(both.learn, { skill: 't', example: true, lines: 3 }) && same(both.steps[1], { id: 'learn', skill: 't', example: true, lines: 3 }) && both.kind === 'full', 'plan: the Learn lines and the example in one Learn step');
+    const lines = SS.plan(Object.assign({}, FULL, { example: null, learnLines: 2 }));
+    ok(lines.ok && same(ids(lines), ['review', 'learn', 'practice', 'mixed', 'exit', 'done']) && lines.line.includes('learn') && same(lines.learn, { skill: 't', example: false, lines: 2 }) &&
+      !lines.skipped.some((x) => x.step === 'learn') && lines.kind === 'short', 'plan: the Learn lines alone are a Learn step (a short session: no worked example)');
+    ok(SS.plan(Object.assign({}, FULL, { example: null, learnLines: ['a', 'b'] })).learn.lines === 2 && SS.plan(Object.assign({}, FULL, { example: null, learnLines: true })).learn.lines === 1, 'plan: the lines as a count, a list or true');
+    [0, null, undefined, [], 'x', -2].forEach((n) => ok(SS.plan(Object.assign({}, FULL, { example: null, learnLines: n })).learn === null, 'plan: no lines and no example -> no Learn step (' + JSON.stringify(n) + ')'));
+    ok(SS.plan(Object.assign({}, FULL, { learnLines: 0 })).learn.lines === 0 && same(SS.plan(FULL).learn, { skill: 't', example: true, lines: 0 }), 'plan: the example alone, as before');
+    const g = SS.gather({ target: 't', learnLines: 3, example: false, problems: [] });
+    ok(g.learnLines === 3, 'gather: hands the count of the Learn lines to the plan');
+    const st = SS.step(SS.init(lines), { type: 'start' });
+    const at = SS.step(SS.step(st.state, { type: 'review-done', results: [] }).state, { type: 'example-seen' });
+    ok(same(SS.step(st.state, { type: 'review-done', results: [] }).effects, [{ type: 'example', skill: 't' }]) && SS.view(at.state).step === 'practice', 'flow: the Learn step with lines only shows and goes on as before');
+  }
   // (c) no attempts yet -> a Finish problem first
   {
     const q = SS.plan(Object.assign({}, FULL, { hasAttempts: false }));
@@ -871,7 +888,7 @@ const realMs = Date.now() - t0;
   const box = vm.createContext({ self: win });
   ['steps-config.js', 'session.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8'), box));
   ok(win.StepCheckSession && typeof win.StepCheckSession.plan === 'function' && same(win.StepCheckSession.plan(FULL), SS.plan(FULL)), 'session.js loads as a plain script after steps-config.js (window.StepCheckSession)');
-  ok(same(Object.keys(SS).sort(), ['VERSION', 'candidates', 'closing', 'config', 'exitVerdict', 'finishLine', 'gather', 'hasAttempts', 'init', 'keys', 'levelOf', 'plan', 'primary', 'questCounts', 'related', 'reviewCard',
+  ok(same(Object.keys(SS).sort(), ['VERSION', 'candidates', 'closing', 'config', 'exitVerdict', 'finishLine', 'gather', 'hasAttempts', 'init', 'keys', 'learnLines', 'levelOf', 'plan', 'primary', 'questCounts', 'related', 'reviewCard',
     'step', 'target', 'targetSource', 'teacherSummary', 'teacherWords', 'view']), 'session.js: the API');
   // every number of the rules is in the config: the module holds no session number of its own
   ok(!/\b(practice|review|interleave)\s*[:=]\s*\d/.test(src), 'session.js holds no session number of its own');

@@ -15,6 +15,8 @@
  * only sets the unit, and the summary says to share it in place of the plain join link). The rules of a link
  * are src/links.js's, the lists scripts/link-maker-data.js's (window.StepCheckLinkMaker). The worksheet is never sent:
  * the link is built in the page and copied by the teacher (or selected, where the browser does not copy).
+ * "Read a card code" (ideas step 6): a student's closed hand-off card as a short code, typed here and drawn with the
+ * student page's own renderer (src/cardcode.js); read in the browser, stored and sent nowhere.
  */
 (function () {
   'use strict';
@@ -90,7 +92,11 @@
   function problemName(id) {
     if (id === 'custom') return 'Problems students typed in';
     var p = problemById(id);
-    return p ? (p.story ? p.title : p.text) : id;
+    if (p) return p.story ? p.title : p.text;
+    // a generated practice problem ("pool-<skill>-<n>", not carried on this page): named by its skill (ideas step 9 review)
+    var pool = /^pool-(.+)-\d+$/.exec(id), names = window.StepCheckSkills || {};
+    if (pool && Object.prototype.hasOwnProperty.call(names, pool[1])) return 'A practice problem: ' + names[pool[1]];
+    return id;
   }
   function problemOrder(id) {
     for (var i = 0; i < D.problems.length; i++) if (D.problems[i].id === id) return i;
@@ -594,6 +600,26 @@
     lkSyncCode();
   }
 
+  // ---------------------------------------------------------------- "Read a card code" (ideas step 6)
+  // A student's closed hand-off card ("Show your teacher") carries a short card code; typed here, the card is drawn with
+  // the student page's own renderer (src/cardcode.js draw(), every skill's English name from window.StepCheckSkills and
+  // the catalog's labels), so the teacher reads it without walking over. Read in this browser; stored and sent nowhere.
+  // One panel, built once and moved into place on every render, so what was typed and the card shown stay: on the
+  // dashboard right under the totals, on the other screens before the link maker (a teacher reading codes in class
+  // scrolls as little as it can be made).
+  var CCD = window.StepCheckCardCode, SKN = window.StepCheckSkills || {};
+  var cc = { node: null };
+  function ccPlace(main) {
+    if (!CCD) return;
+    if (!cc.node) {
+      cc.node = panel('cc-title', 'Read a card code');
+      cc.node.id = 'cc-panel';
+      cc.node.appendChild(CCD.reader(document, { id: 'cc', level: 3, name: function (id) { return SKN[id] || id; }, label: function (id) { return D.mistakeById(id).label; },
+        intro: 'A student can show you a short code from under “Show your teacher”. Type it here to see their card on your screen. It is read here, in your browser, and kept nowhere.' }));
+    }
+    main.appendChild(cc.node);
+  }
+
   // ---------------------------------------------------------------- views
   function renderMake(main) {
     var sec = panel('make-title', 'Make a class code');
@@ -606,6 +632,7 @@
       h('button', { type: 'button', class: 'btn btn--primary', id: 'btn-make', disabled: state.loading, onclick: makeClass }, state.loading ? 'Making a code…' : 'Make a class code')));
     if (state.error) sec.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error }));
     main.appendChild(sec);
+    ccPlace(main);   // "Read a card code" before the link maker: a teacher reading codes in class finds it with less scrolling
     lkPlace(main);
   }
 
@@ -635,6 +662,7 @@
       h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code') :
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-retry', onclick: load }, 'Try again')));
     main.appendChild(sec);
+    ccPlace(main);
     lkPlace(main);
   }
 
@@ -653,7 +681,7 @@
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: load }, state.loading ? 'Refreshing…' : 'Refresh'),
       h('span', { class: 't-updated', text: state.updated ? 'Updated ' + state.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '' })));
     if (state.error) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
-    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); lkPlace(main); return; }
+    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); ccPlace(main); lkPlace(main); return; }
 
     var sums = state.data.periods[state.period];
     var done = total(sums.finished), open = total(sums.unfinished), attempts = done + open;
@@ -662,6 +690,9 @@
       tile('Problems finished', done),
       tile('Started, not finished', open),
       tile('Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null)));
+    // "Read a card code" (ideas step 6) right under the totals, before "What to reteach tomorrow" and the tables: a teacher
+    // reading codes in class finds it on the first screen (it does not dim while the totals refresh: src/teacher.css)
+    ccPlace(body);
     if (!attempts && !total(sums.mistakes)) {
       var empty = panel('empty-title', 'No practice counted in ' + periodName(state.period) + ' yet');
       empty.appendChild(h('p', { text: 'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link above.' }));
@@ -707,6 +738,7 @@
     sec.appendChild(h('p', { text: 'The class code and all its totals are gone from the server. Students using the code are no longer counted.' }));
     sec.appendChild(h('div', { class: 'check-row' }, h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code')));
     main.appendChild(sec);
+    ccPlace(main);
     lkPlace(main);
   }
 

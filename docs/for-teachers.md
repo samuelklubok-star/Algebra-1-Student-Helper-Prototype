@@ -80,6 +80,18 @@ and on the check-up's last screen). The card is short, at most five lines:
 **Details** (closed at first) has one row per skill touched, the check-up's results ("Checked: answered right" and
 "Credited from a right answer"), and one line to copy onto a group sheet.
 
+**Reading a card without walking over.** Under those lines the card shows one more: **Card code: 5D5S-02GG-80ZB-D**
+(about 13 to 19 letters and numbers for a typical card). The student can read it out, hold it up, write it down or copy
+it into the class chat. Type or paste it into **Read a card code** on the teacher page (`/teacher`: on your class
+dashboard right under the totals, on the first screen under "Make a class code") or at the end of the teacher view, and
+the same five lines appear on your screen. Capitals, spaces and dashes don't matter, a copied "Card code:" in front is
+fine, and O reads as 0, I and L as 1. If one character is mistyped or two are swapped, the box says so instead of showing
+a wrong card: ask the student to read it again, one letter at a time (letters like B, D, E and P sound alike). If it is
+the student's save code instead, the box says that too. For the next student, click back in the box: the last code is
+selected, so you just type the new one. The code holds only what the five lines show (skill
+and mistake ids and counts: no name, problem, work, answer or date), so it carries no rows from Details. It is read in
+your browser and kept nowhere.
+
 ## The tutor view
 
 At the very bottom of the **Skill tree** tab is a switch, **Tutor view**. Ticking it shows "Tutor view: this visit":
