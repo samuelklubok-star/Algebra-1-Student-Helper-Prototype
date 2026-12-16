@@ -26348,10 +26348,16 @@ StepCheckBoot.add("pictures.js", (function () {
   function spanOf(x) { return x ? { start: x.start, end: x.end } : null; }
   function kindOf(power) { return power === 0 ? '1' : power === 1 ? 'x' : power === 2 ? 'x2' : 'other'; }
   var WORKED_NOTES = ['number-times-number', 'number-power', 'letter-times-letter', 'power-of-product', 'power-zero', 'power-one'];
-  function workedOut(t) {
-    if (t.written === 'fraction') return true;
+  function workedOut(t, keepFractions) {
     for (var i = 0; i < WORKED_NOTES.length; i++) if ((t.notes || []).indexOf(WORKED_NOTES[i]) >= 0) return true;
-    return false;
+    return t.written === 'fraction' && !(keepFractions && fractionAsWritten(t));
+  }
+  function fractionAsWritten(t) {
+    var q = t.coef, a = Math.abs(q.n), b = q.d;
+    var nums = String(t.text || '').replace(/[a-z](\s*\^\s*\d+|[\u00b2\u00b3])?/gi, '').match(/\d+(\.\d+)?/g) || [];
+    if (b === 1) return false;
+    if (nums.length === 2) return Number(nums[0]) === a && Number(nums[1]) === b;
+    return nums.length === 1 && a === 1 && Number(nums[0]) === b;
   }
   function copiesWorkedOut(g, normalized) {
     var ns = g.numbers || [];
@@ -26791,6 +26797,7 @@ StepCheckBoot.add("pictures.js", (function () {
         var given = isArray(P.opts.sorted) ? P.opts.sorted : side.terms.map(function (t) { return t.id; }).filter(function (id) { return P.opts.sorted[id] === true; });
         given.forEach(function (id) { if (typeof id === 'string' && free(id) && !(id in rank)) { rank[id] = sortedIds.length; sortedIds.push(id); } });
       }
+      for (var i = 0; i < side.terms.length; i++) if (workedOut(side.terms[i], true)) return refuse('termGroups', 'worked-out', spanOf(side.terms[i]));
       function chipOf(t, plain) {
         return { type: 'chip', role: 'term', termId: t.id, groupId: t.group, like: plain ? null : t.like, kind: plain ? 'unsorted' : kindOf(t.power),
           sign: t.value.n < 0 ? -1 : (t.value.n > 0 ? 1 : 0), text: termText(t.value, t.variable, t.power, t.written) };
@@ -35657,7 +35664,7 @@ StepCheckBoot.add("app.js", (function () {
         var T2 = S.terms(vis.line), nl = vis.model === 'numberLine';
         if (nl && T2 && T2.ok && !T2.sides.every(function (sd) { return sd.terms.every(nlAsWritten); })) T2 = null;
         var scene = T2 && T2.ok ? P[vis.model](T2, nl ? { width: pmWidth(box), hideEnd: true } : { width: pmWidth(box) }) : null;
-        if (scene && scene.ok && (nl || alt) && Pr && S.leakCheck(P.words(scene.text, t), Pr, leakOpts())) scene = null;
+        if (scene && scene.ok && (nl || alt || vis.model === 'termGroups') && Pr && S.leakCheck(P.words(scene.text, t), Pr, leakOpts())) scene = null;
         if (scene && scene.ok) {
           drawn = P.draw(scene, document, function (text) { return P.words(text, t); });
           var ids = T2.sides[0].terms.filter(function (u) { return u.start >= vis.focus.start && u.end <= vis.focus.end; }).map(function (u) { return u.id; });
