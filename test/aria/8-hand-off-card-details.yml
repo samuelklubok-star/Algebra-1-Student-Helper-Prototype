@@ -11,6 +11,7 @@
       - text: a 2-minute warm-up on the foundation skill, then back to this one
     - listitem: "Came up twice or more: Sign error with a negative and parentheses (2 times; fixed alone 0)."
     - listitem: "Recheck on paper another day: Add and subtract integers; Multiply and divide integers (credited, not asked); Plot and read points on a number line and the coordinate plane; and 10 more under Details."
+  - paragraph: "Card code: 5 D 5 S - 0 2 G G - 8 0 Y 8 - 0 0 0 R - 2 1 C 6 - S"
   - group:
     - text: Details
     - heading "Each skill worked on" [level=4]
@@ -34,5 +35,5 @@
       - listitem: "Multiply two binomials (not sure) — try: watch one problem start to finish"
     - paragraph: "To copy onto a group sheet:"
     - paragraph: "Starting point: Multiply two binomials (not sure); also: none; answered right, recheck another day: Add and subtract integers, Plot and read points on a number line and the coordinate plane, Combine like terms in a linear expression, Solve a one-step linear equation, Multiply a polynomial by a monomial, Solve a compound inequality (and / or); credited, not asked: Multiply and divide integers, Use inequality symbols and graph a simple inequality on a number line, Distribute a negative number over a sum or difference, Multiply monomials using the product rule, Solve a two-step linear equation, Solve a two-step linear inequality, Solve a linear inequality that requires reversing the sign"
-  - paragraph: This visit only; nothing here is stored or sent, and the app does not remember students between visits.
+  - paragraph: This visit only; nothing here is stored or sent.
   - button "Close"

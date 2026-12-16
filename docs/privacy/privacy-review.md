@@ -522,6 +522,80 @@ itself (the teacher view's Notes may say "read as x = 2.5"). The page does not a
 for this (the comma is read the same way in every language). Nothing new is stored in the browser or sent, and the class
 totals have no new field.
 
+## Class pacing: the unit in a link (ideas step 5, December 2026)
+
+A link may now carry the unit the class is on (`?unit=quadratics`): a skill tree region the teacher picks, the same
+for every student who opens the link, and never anything about a student. The student page reads it once from its own
+address and keeps it in memory for the visit; it changes which skills "Next on your path", today's quest and "Today's
+session" pick, which region the skill tree tab opens on, and adds the words "Your class is on …" to other regions.
+Which skills it picks is worked out in the page from the visit's own progress record, as before; nothing is stored in the
+browser, nothing new is written to the address (the teacher view's "Copy a link" keeps the unit, as it keeps the class
+code), and nothing is sent: the class totals have no new field, and no AI is called. The teacher page's "Unit" picker
+only adds `unit=` to the link it builds in the teacher's browser; nothing is sent to the class server for it.
+
+## Card codes: reading a student's card from a distance (ideas step 6, December 2026)
+
+The closed hand-off card behind "Show your teacher" now ends with one line, "Card code: 5D5S-02GG-80ZB-D". The code is
+worked out in the page's memory from the card already on the screen and holds only what that card shows, as ids and
+counts: problems finished alone, with help and with the answer only; the exit question's skill and whether it was solved
+on the first check; the one skill that most needs the teacher (its id, its flags as codes, the suggested move as a code,
+how many times the same mistake came up, the foundation skills behind a prerequisite gap, or the check-up's reason and
+the skill it stepped down from); the mistake types that came up twice or more (catalog ids with two counts each); up to
+three skills to recheck on paper (ids, and whether the check-up credited each one without asking); and how many more
+mistakes or skills sit under Details. It never holds a name, problem text, work, an answer, a date, a class code or the
+rows under Details (`src/cardcode.js`; `test/cardcode.js` checks this with names, problem text, work, dates and class
+codes added to 3,000 cards). The student shows the code or reads it out; nothing is stored in the browser or sent, and
+the class totals have no new field. The teacher types it into "Read a card code" on the teacher page (`/teacher`, any
+screen but the one that shows a new class code) or in the student page's teacher view; it is read there, in the
+teacher's browser, and drawn as the same card. Nothing typed into the box is stored or sent (no request is made), and the
+card goes when the page closes. A card code typed into the student's own save box by mistake is read the same way, in the
+page's memory, only to say which code it is; nothing is stored or sent there either. A code read by someone else tells them only what the student's screen showed the
+teacher; like the card, it says nothing about who the student is. No AI is called.
+
+## The save code under "You finished …!" (ideas step 7, December 2026)
+
+When a skill becomes done through the student's own work (a solve, the step explained after it, or the skills named after
+it), the "You finished …!" line in the feedback now has one more line under it: "Your save code: 0H74-…. Write it down.
+Next time, type it on the Skill tree tab." (Regents practice's multiple-choice panel says "You finished …!" in its own
+words with no code line.) The code is the same save code the Skill tree tab's box shows, worked out in the page's memory
+from the visit's progress when the line is drawn (and again when the student comes back to the Practice tab or a "Quick
+review" answer changes the progress), so it holds exactly what the save code holds (the section on the skill tree's save
+code above) and nothing more; the save code's format is unchanged. The page scrolls just enough to show the line; the
+focus does not move. It shows once per finished skill per visit and goes with the next check. Nothing is stored in the
+browser (no storage, no cookie), nothing is sent, the class totals have no new field, there is no pop-up and the page sets
+no leave prompt (`beforeunload`). The code is on the student's screen, as it already was on the tree tab and on the
+closing screen of "Today's session"; it says nothing about who the student is. No AI is called.
+
+## The Learn lines of "Today's session" (ideas step 8, December 2026)
+
+The Learn step of "Today's session" now shows two or three short lines on the idea of the skill above its worked
+example ("Like terms have the same letter with the same power."), in English or Spanish. The lines are fixed text written
+for each skill in `data/learn.json` and carried inside the page, like the worked examples; nothing is fetched to show
+them. The page only picks the lines of the session's skill in the page's language, and leaves them out when one of them
+could give away a problem of the session (the leak guard, worked out in the page's memory). The student types nothing
+there and nothing about her is used to choose them. "Read aloud" reads them with the device's own voice, as it reads the
+example, and the math words in them open the same glossary card as elsewhere. Nothing is stored in the browser (no
+storage, no cookie), nothing is sent, the class totals and the teacher's card have no new field, and no AI is called.
+
+## The hand-over docs (ideas step 9, December 2026)
+
+No stored value or sent field changed. Three documents and one script were added or rewritten; the review's fixes to
+the app change only what the page shows (the picker stays open on a teacher link, the "explain one step" line, which
+problem "Practice this skill" opens, the welcome line of a code with no done skill, a practice problem's name on the
+dashboard, the key button's words), all from what the page already had in memory. The tryout guide (`docs/tryout-guide.md`) asks a teacher to keep notes on paper with no names, to have
+students copy card codes onto slips with a number in place of a name when the slips leave the classroom, and to send the
+owner only those notes, the card codes' lines by slip number, the lines where the teacher and the checker disagreed, the
+dashboard's counts and the answers to its questions: never names, photos of student work, or a save code or card code
+next to a name. It also asks the teacher to do their own practice on a link with no class code (or to press "Leave
+class"), so the class totals count only students' work. Real student work goes into `test/real/` only with the district's written OK, typed by the owner from the teacher's notes, under a
+number, with no names, initials, IDs, class periods, school or teacher names or dates (the rules of
+`test/real/README.md`, which the runner enforces by refusing any other field), and only where the district agrees the
+files may be kept, since a committed file stays in the project's history. The screen-reader checklist adds steps a tester follows
+on the page with made-up problems; the save code it hears is the tester's own. `scripts/spanish-terms.js` reads only the
+app's own Spanish words in the project's files and writes `docs/spanish-terms.md`; it reads no student data and sends
+nothing. The README's steps for the AI coach quality check say how to keep the API key out of the screen, the shell's
+history and every commit; the check still sends the model only the 60 hand-written slips.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
@@ -550,3 +624,4 @@ totals have no new field.
 - [ ] The rate limits are checked against the school's network, since a whole school often shares one address.
 - [ ] Teachers know to share the student link only with the class, keep the dashboard link private, and delete the class at the end of a unit or school year.
 - [ ] The privacy notice students see (the class bar) is checked by the school, in English and Spanish.
+- [ ] Student work collected for `test/real/` (the tryout guide's last part) has the district's written OK first, and the district agrees where the typed files are kept.

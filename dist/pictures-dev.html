@@ -179,7 +179,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .problem-line, .warm-problem, .line-input, .look-line, .warm-input, .warm-shown, .next-line, .exm-line, .example ol, .key,
 .problem-btn, .diag-problem, .diag-answer, .find-line, .find-side__line, .rv-problem:not(.story), .rv-answer, .rv-yours__text,
 .rv-worked__line, .rg-choice__text, .rg-ref__formula, .path-problem, .path-line__text, .gl-pop__example, .te-boss__problem,
-.te-problem__text {
+.te-problem__text, .ss-idea__math {
   font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero;
 }
 .problem-line .story, .warm-problem .story, .problem-btn__skill, .gl-pop__tag, .keys-toggle { font-family: var(--font-body); }
@@ -940,6 +940,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-offer__text { margin: 0; font-size: var(--step--1); display: flex; align-items: center; gap: var(--space-2); }
 .qc-offer__icon, .qc-start-point__icon { display: inline-grid; flex: none; color: var(--pen); }
 .qc-offer__icon svg, .qc-start-point__icon svg { width: 1.15rem; height: 1.15rem; }
+/* class pacing (ideas step 5): "Your class is on {unit}." in another region's header, and the one line when the unit
+   can't be the pick now; words only, never a lock (not .ss-pace: that is the session's "change of pace" box) */
+.te-pace { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 var(--space-2); }
+.te-pace__icon { display: inline-grid; flex: none; color: var(--ink-3); }
+.te-pace__icon svg { width: 1.05rem; height: 1.05rem; }
+.unit-pace { margin: 0 0 var(--space-2); }
 /* "Your starting point": a sunny note with a map pin */
 .qc-start-point { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 /* a done screen's heading with its one small drawing beside it (the check-up, the session, Regents practice) */
@@ -1126,12 +1132,41 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-short .ho-line { display: block; }
 /* on a phone the card is held up to a teacher: less padding, so the lines wrap less (review finding 12-17) */
 @media (max-width: 30rem) { .ho-card { padding: var(--space-2) var(--space-3); gap: var(--space-1); } .ho-short { gap: var(--space-1); } .ho-short li[data-item="focus"] { padding-left: var(--space-2); border-left-width: 3px; } }
+/* ...and the closed card's last line (the privacy note) shares its row with Close, so a card code that wraps onto a second
+   or third line still leaves the card, from its top to Close, on a 320 x 568 screen (ideas step 6 review); the order of
+   the parts is unchanged */
+@media (max-width: 30rem) {
+  .ho-card.ho-card--short { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); }
+  .ho-card.ho-card--short > * { grid-column: 1 / -1; }
+  .ho-card.ho-card--short > .field-note { grid-column: 1; align-self: center; }
+  .ho-card.ho-card--short > #ho-close { grid-column: 2; align-self: center; }
+}
 .ho-details { border-top: 1px solid var(--rule); }
 .ho-details > summary { min-height: 44px; box-sizing: border-box; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--ink); }
 .ho-details > * + * { margin-top: .45rem; }
 .ho-details h4 { font-size: .88rem; margin-bottom: 0; color: var(--ink-2); }
 .ho-details .ho-copy, .ho-details p { overflow-wrap: anywhere; }
 #ho-close { align-self: flex-start; }
+/* the card code under the closed card (ideas step 6): one quiet line, the code in the save code's letters. Each group of 4
+   stays whole and a long code wraps after a dash (a <wbr> there), so a phone's page never scrolls sideways; the screen
+   reader's spelled copy is not selectable, so a copied line is the label and the code. The save code's line under “You
+   finished …!” (ideas step 7, .save-line) is drawn the same way */
+.ho-code { color: var(--ink-2); line-height: 1.35; }
+.ho-code__code, .cc-input, .save-line__code { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: .08em; }
+.ho-code__code, .save-line__code { font-weight: 700; color: var(--ink); }
+.ho-code__g, .save-line__g { white-space: nowrap; }
+.ho-code .sr-only, .save-line .sr-only { -webkit-user-select: none; user-select: none; }
+/* "Read a card code" (the teacher page and the teacher view): the box, then the card read from the code */
+.cc-reader { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.cc-field label { font-weight: 700; color: var(--ink); }
+.custom-row .cc-input { flex: 1 1 10rem; color: var(--ink); text-transform: uppercase; }
+/* on a phone the box takes the whole width, so a long code typed without dashes stays in sight; the button goes under it */
+@media (max-width: 30rem) { .cc-row .cc-input { flex-basis: 100%; } }
+.cc-card { margin-top: 0; }
+.cc-from { color: var(--ink-2); }
+/* in the teacher view: last, under its own heading, apart from the rows about the problem on screen */
+.tv-cc { display: flex; flex-direction: column; gap: var(--space-2); border-top: 1px solid var(--rule); padding-top: .75rem; min-width: 0; }
 @media (forced-colors: active) { .ho-card { border-color: CanvasText; } .ho-rows li[data-flags]:not([data-flags=""]) .tree-go, .ho-short li[data-item="focus"] { border-left-color: Highlight; } .ho-details { border-top-color: CanvasText; } }
 /* "Which move comes first?" (Algebra 1 plan, part 2, item 2): the sort, the reason, mixed practice, the move picker over the
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
@@ -1574,6 +1609,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-line__step.is-now .ss-line__mark { color: var(--pen); }
 .ss-line__step.is-done .ss-line__mark { color: var(--ok); }
 .ss-stage .exm-card { background: var(--desk); }
+/* ideas step 8: the Learn step's 2 or 3 lines on the idea of the skill, above its worked example, at the body's size. A
+   piece of math stays whole on a line when it fits and wraps only when it is longer than the line (large text at 320 px) */
+.ss-idea { margin: 0; padding-left: 1.25rem; min-width: 0; }
+.ss-idea__line + .ss-idea__line { margin-top: var(--space-1); }
+.ss-idea__text { margin: 0; }
+.ss-idea__math { display: inline-block; max-width: 100%; }
 .ss-stage .rv { border: 0; box-shadow: none; padding: 0; background: transparent; }
 .ss-practiced { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-3) var(--space-4); background: var(--desk); }
 .ss-practiced__title { flex-basis: 100%; }
@@ -15892,14 +15933,19 @@ html { scrollbar-gutter: stable; }
     'save-title': 'Your save code',
     'save-text': 'Write this code down or take a photo of it. Next time, type it below to get your tree back.',
     'save-code-aria': 'Save code: {code}', 'save-copy': 'Copy code', 'save-copied': 'Copied.',
+    // ideas step 7: the line under “You finished …!” after the save code (src/app.js saveLineEl); it names the tab where the
+    // code goes next time by the tab's own label (view-tree), since many students never leave Practice
+    'save-line': 'Write it down. Next time, type it on the Skill tree tab.',
     'save-copy-failed': 'This browser can’t copy it. Write it down instead.',
     'save-load-label': 'Have a save code? Type it here.', 'save-placeholder': 'Like 0H58-04W8-0S00', 'save-load': 'Load my tree',
     'save-empty': 'Type your save code first.',
     'save-typo': 'That code doesn’t match. Check each letter and number, then try again.',
+    'save-is-card': 'That is the card code for your teacher. Your save code is the one under “Save my progress”.',
     'save-newer': 'This code is from a newer version of the app. Ask your teacher.',
     'save-loaded': 'Welcome back. Your tree is loaded with {n} done skills.',
     'save-loaded-kept': 'Welcome back. Your tree is loaded with {n} done skills, and the XP you earned today still counts.',
     'save-loaded-one': 'Welcome back. Your tree is loaded with 1 done skill.',
+    'save-loaded-none': 'Welcome back. Your XP and streak are loaded.',
     // the game layer (T5): the bar over the tree, the quest, the missions, the toolbox, nicknames (proposed)
     'hud-aria': 'Your rocket and score',
     'hud-xp': 'XP',
@@ -16077,7 +16123,7 @@ html { scrollbar-gutter: stable; }
     'placeholder-func': 'Your first step, like {f} = …',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'unit-none': 'This link names a unit the app doesn’t have. You can practice as usual.', 'pace-route': 'Your class is on {unit}. This skill comes first.', 'pace-none': 'You are done with {unit} for now, so this skill comes next.', 'pace-region': 'Your class is on {unit}.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -16782,6 +16828,9 @@ html { scrollbar-gutter: stable; }
     'speak-solution': 'Read the solution aloud',
     'speak-coach': 'Read the coach’s message aloud',
     'speak-example': 'Read the example aloud',
+    // ideas step 8: the Learn step of "Today's session", its lines on the idea (with the worked example, or alone)
+    'speak-learn': 'Read the idea and the example aloud',
+    'speak-idea': 'Read the idea aloud',
     'speak-card': 'Read the card aloud',
     'speak-question': 'Read the question aloud',
     'speak-find': 'Read the work aloud',
@@ -16854,7 +16903,7 @@ html { scrollbar-gutter: stable; }
     'ss-line-done': 'done',
     'ss-line-now': 'you are here',
     'ss-line-todo': 'coming up',
-    'ss-learn-title': 'First, look at one example',
+    'ss-learn-title': 'Learn the idea',
     'ss-learn-go': 'I read it. Start practicing',
     'ss-learn-on': 'I read it. Go on',
     'ss-count': 'Problem {n} of {m}',
@@ -17420,13 +17469,16 @@ html { scrollbar-gutter: stable; }
     'save-title': 'Tu código para guardar',
     'save-text': 'Anota este código o tómale una foto. La próxima vez, escríbelo abajo para recuperar tu árbol.',
     'save-code-aria': 'Código: {code}', 'save-copy': 'Copiar código', 'save-copied': 'Copiado.',
+    'save-line': 'Anótalo. La próxima vez, escríbelo en la pestaña Árbol de habilidades.',
     'save-copy-failed': 'Este navegador no puede copiarlo. Anótalo en papel.',
     'save-load-label': '¿Tienes un código? Escríbelo aquí.', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
     'save-empty': 'Primero escribe tu código.',
     'save-typo': 'Ese código no coincide. Revisa cada letra y número, e intenta otra vez.',
+    'save-is-card': 'Ese es el código de la tarjeta para tu maestro. Tu código para guardar es el que está bajo «Guardar mi progreso».',
     'save-newer': 'Este código es de una versión más nueva de la app. Pregúntale a tu maestro.',
     'save-loaded': 'Hola de nuevo. Tu árbol está cargado con {n} habilidades hechas.',
     'save-loaded-one': 'Hola de nuevo. Tu árbol está cargado con 1 habilidad hecha.',
+    'save-loaded-none': 'Hola de nuevo. Tu XP y tu racha están cargadas.',
     'save-loaded-kept': 'Hola de nuevo. Tu árbol está cargado con {n} habilidades hechas, y la XP que ganaste hoy sigue contando.',
     'hud-aria': 'Tu cohete y tus puntos',
     'hud-xp': 'XP',
@@ -17598,7 +17650,7 @@ html { scrollbar-gutter: stable; }
     'placeholder-func': 'Tu primer paso, como {f} = …',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'unit-none': 'Este enlace nombra una unidad que la app no tiene. Puedes practicar como siempre.', 'pace-route': 'Tu clase está en {unit}. Esta habilidad va primero.', 'pace-none': 'Por ahora terminaste {unit}, así que sigue esta habilidad.', 'pace-region': 'Tu clase está en {unit}.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
@@ -18411,6 +18463,8 @@ html { scrollbar-gutter: stable; }
     'speak-solution': 'Leer la solución en voz alta',
     'speak-coach': 'Leer el mensaje del tutor en voz alta',
     'speak-example': 'Leer el ejemplo en voz alta',
+    'speak-learn': 'Leer la idea y el ejemplo en voz alta',
+    'speak-idea': 'Leer la idea en voz alta',
     'speak-card': 'Leer la tarjeta en voz alta',
     'speak-question': 'Leer la pregunta en voz alta',
     'speak-find': 'Leer el trabajo en voz alta',
@@ -18476,7 +18530,7 @@ html { scrollbar-gutter: stable; }
     'ss-line-done': 'hecho',
     'ss-line-now': 'estás aquí',
     'ss-line-todo': 'sigue después',
-    'ss-learn-title': 'Primero, mira un ejemplo',
+    'ss-learn-title': 'Aprende la idea',
     'ss-learn-go': 'Ya lo leí. Empezar a practicar',
     'ss-learn-on': 'Ya lo leí. Seguir adelante',
     'ss-count': 'Problema {n} de {m}',

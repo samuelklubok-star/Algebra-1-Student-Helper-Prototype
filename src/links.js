@@ -16,6 +16,10 @@
  *                                    "Solve: 3x+5=20" and "3x + 5 = 20") opens once. A problem with no verb opens with
  *                                    "Solve " or "Simplify " in front (withVerb), as a student sees every problem.
  * When a link has more than one of them, the first in the order set, p, skill, standard is used.
+ *   ?unit=quadratics                 class pacing (ideas step 5): the skill tree's region the class is on (a region id, or
+ *                                    one of the config's unitAliases). It goes with any of the above and with class=: they
+ *                                    choose the Practice list, the unit steers the path (src/game.js pace). unit(search,
+ *                                    units) reads it, unitKey(text, units) gives the region id ('' when unknown).
  * parse(search) reads the address's query; resolve(link, { problems, skills, analyze, config }) gives the problem ids (a
  * typed problem gets an id of its own, "link:1", "link:2", ..., and its words in `typed`). For the link maker on the
  * teacher page (src/teacher.js): write(o) gives the query of a link, idsFrom(text) the problem ids in pasted ids or
@@ -114,6 +118,30 @@
   function classCode(text) {
     var c = String(text == null ? '' : text).toUpperCase().replace(/[^0-9A-Z]/g, '');
     return CLASS_CODE.test(c) ? c : '';
+  }
+
+  // ---- class pacing (ideas step 5): ?unit=<region id>
+  // A unit as typed ("quadratics", "Linear Equations", "linear_equations", "stats", "Ground work (grades 6–8)"): the
+  // region id from `units` (the skill tree's regions, data/skills.json's `unit`), or one of config.unitAliases that names
+  // one of them; '' when it is neither. Capitals do not matter, and every run of characters that are not letters or
+  // digits (spaces, "_", ".", brackets, a dash) is one "-", so each region's English name works.
+  function unitKey(text, units, config) {
+    var list = units || [], al = (config && config.unitAliases) || {};
+    var k = String(text == null ? '' : text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!k) return '';
+    if (list.indexOf(k) >= 0) return k;
+    var a = Object.prototype.hasOwnProperty.call(al, k) ? al[k] : '';
+    return a && list.indexOf(a) >= 0 ? a : '';
+  }
+  // The unit in the address: { raw (as typed, decoded, at most maxChars), id (unitKey's, '' when the page does not know
+  // it) }, or null when the address has no unit= (or an empty one). A unit= whose value does not decode ("quad%ratics")
+  // is one the page does not know ({ raw: '', id: '' }), so the page says so. It goes with any other link (set, p, skill,
+  // standard, class): those choose the Practice list, the unit only steers the path.
+  function unit(search, units, config) {
+    var c = cfg(config), v = param(search, 'unit');
+    if (v == null) return /[?&]unit=[^&#]/.test(search || '') ? { raw: '', id: '' } : null;
+    v = tidy(String(v).slice(0, c.maxChars));
+    return v ? { raw: v, id: unitKey(v, units, config) } : null;
   }
 
   // { kind: 'set' | 'p' | 'skill' | 'standard', values: [...] } or null when the address has none of them. For p,
@@ -235,9 +263,11 @@
 
   // ---- the link maker (the teacher page, src/teacher.js)
 
-  // The query of a link: { kind: 'skill' | 'standard' | 'set' | 'p', values: [...], cls } -> "class=K7M2QX&skill=lin-1".
-  // The class code first, as the teacher view's links have it; each value with encodeURIComponent (a typed problem's
-  // "+" is %2B, so it stays a plus); each value once, with the caps parse has. '' when there is nothing to open.
+  // The query of a link: { kind: 'skill' | 'standard' | 'set' | 'p', values: [...], cls, unit } ->
+  // "class=K7M2QX&skill=lin-1&unit=linear-equations". The class code first, as the teacher view's links have it; each
+  // value with encodeURIComponent (a typed problem's "+" is %2B, so it stays a plus); each value once, with the caps parse
+  // has; the unit (ideas step 5: a region id, letters, digits and "-") last. A unit alone, with no problems, is a link
+  // too (the class's pacing only). '' when there is nothing to open.
   function write(o, config) {
     var c = cfg(config), q = [], seen = [];
     if (!o) return '';
@@ -246,11 +276,13 @@
     else if (o.kind === 'set') seen = seen.slice(0, c.maxSet);
     else if (o.kind === 'skill' || o.kind === 'standard') seen = seen.slice(0, c.maxSkills);
     else seen = [];
-    if (!seen.length) return '';
+    var un = typeof o.unit === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(o.unit) ? o.unit : '';
+    if (!seen.length && !un) return '';
     var cls = classCode(o.cls);
     if (cls) q.push('class=' + cls);
     if (o.kind === 'p') seen.forEach(function (v) { q.push('p=' + encodeURIComponent(v)); });
-    else q.push(o.kind + '=' + seen.map(encodeURIComponent).join(','));
+    else if (seen.length) q.push(o.kind + '=' + seen.map(encodeURIComponent).join(','));
+    if (un) q.push('unit=' + un);
     return q.join('&');
   }
 
@@ -326,5 +358,5 @@
   }
 
   return { parse: parse, resolve: resolve, standardKey: standardKey, typedCheck: typedCheck, write: write, idsFrom: idsFrom,
-    worksheet: worksheet, classCode: classCode, typedPrefix: TYPED, defaults: DEFAULTS };
+    worksheet: worksheet, classCode: classCode, unit: unit, unitKey: unitKey, typedPrefix: TYPED, defaults: DEFAULTS };
 });
