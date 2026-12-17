@@ -237,6 +237,9 @@ function msg0(item, lines, when) { const m = RG.message(cr(item, lines), when ? 
 // --- 2 credits (Rating Guide, June 2026, Part II rubrics: questions 25 to 30)
 level(TWO, TWO.solution, 2, 'full', 'correct work and a correct answer', (c) => c.of === 2 && c.line === null && c.decide === null && c.finished && c.teacher.credits === 0);
 level(TWO, ['5x − 3x − 12 = 20', '2x − 12 = 20', '2x = 32', 'x = 16'], 1, 'slip', 'one computational slip, the rest following', (c) => c.line === 1 && types(c) === 'computational' && c.errors[0].mistake === 'distribute-negative');
+// Simplify review K14 (C13): a side line after the slip (a true like-terms line, or a true number line) is skipped, as the
+// sheet does: it never counts as one more slip
+level(TWO, ['5x − 3x − 12 = 20', '2x − 12 = 20', '20 + 12 = 32', '2x = 32', 'x = 16'], 1, 'slip', 'one slip, with a side line after it', (c) => c.line === 1 && c.errors.length === 1);
 level(TWO, ['5x − 3x + 12 = 20', '2x + 12 = 20', '2x = 8', 'x = 5'], 1, 'slip', 'a slip on the last line', (c) => c.line === 4);
 level(TWO, ['5x − 3x − 12 = 20', '2x − 12 = 20', '2x = 8', 'x = 4'], 0, 'slip', 'two slips (the second one lands on the right answer: no credit for that)', (c) => c.lines.join() === '1,3' && c.errors.length === 2);
 level(TWO, ['5x − 3x + 12 = 20', '5x + 12 = 20', '5x = 8', 'x = 8/5'], 1, 'idea', 'one conceptual error', (c) => types(c) === 'conceptual' && c.line === 2);

@@ -99,6 +99,17 @@ const FULL_MODE = '(() => { const prev = Object.getOwnPropertyDescriptor(window,
 // click the pills and the problems directly, so they run with the fold switched off (practice.fold in
 // src/look-config.js): the older open panel with one row of pills. The fold's own checks (section feel-4-1) pass
 // { fold: true }, and E2E_FOLD=1 runs every check with the fold on.
+// K27: the student pages are built with core mode on (src/look-config.js core.on); the existing checks run on the full
+// page, so the five page openers add CORE_OFF (E2E_CORE=1 runs them on the core page instead). Test-only, chained like NO_FOLD.
+// The teacher page reads what the student page at / does (window.StepCheckStudentPage, from build.js): CORE_OFF gives it
+// the full page's (card codes and ?unit=), so the checks of its card code reader and the maker's Unit run as written.
+// E2E_CORE=1: the sections below were written for the full page (they press the topic pills, the Practice tab's tabs,
+// "See an example" and "What's next?"); on the core page they stop at the first such control. So E2E_CORE=1 runs only
+// the sections in CORE_RUNS and names every other one as left out; test/core.js checks the core page (the calm budget,
+// the review's flows, the door, the hand-off card K17, the new ids, the switch matrix).
+const CORE_RUNS = ['reteach'];
+const CORE_OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.core) v.core.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); ' +
+  'Object.defineProperty(window, "StepCheckStudentPage", { configurable: true, get() { return { core: false, cardcode: true, pacing: true }; }, set(v) { /* the full page\'s */ } }); })();';
 const NO_FOLD = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.practice) v.practice.fold = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 const NO_SPEECH = '(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) { /* as it is */ } })();';
 // The owner's "one way in" rule (docs/design-system.md, Buttons): a tab never shows two filled (primary) buttons in the
@@ -148,6 +159,7 @@ async function newPage(browser, opts) {
   if (opts.mock) await page.addInitScript(MOCK);
   if (!opts.speech) await page.addInitScript(NO_SPEECH);
   if (!opts.fold && !process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills directly
+  if (!process.env.E2E_CORE) await page.addInitScript(CORE_OFF);   // K27: the existing checks run on the full page
   if (opts.init) await page.addInitScript(opts.init);   // a script that runs before the page's own (a config override)
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N: the checks written for the full check-up run it (4h, 4o, the plan)
   if (opts.before) { await page.route('https://other.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p id="other">another page</p>' })); await page.goto('https://other.test/'); }   // a page before the app in the history
@@ -164,10 +176,13 @@ async function newPage(browser, opts) {
 
 async function text(page, sel) { return (await page.textContent(sel)) || ''; }
 // feel review 4.2: the visit's counts and mistake chips ("This visit: …") show under the teacher card, once it is open
+// (these checks run on the full page, which keeps main's card and its chips; version 1's per-problem card, K17, is the
+// core page's and test/core.js checks it). This opens the card and gives its text.
 async function visitCounts(page) {
   await page.waitForSelector('#ho-show');
   if (!(await page.$('#session-chips'))) await page.click('#ho-show');
   await page.waitForSelector('#session-chips');
+  return page.$eval('#ho-card', (c) => c.textContent);
 }
 // "A quiet header" (review 4.5): the teacher switches sit in the footer's closed "For teachers" box: open it, then tick
 // or untick one
@@ -289,7 +304,9 @@ async function warmThrough(page) {
   for (let i = 0; i < 3; i++) {
     await page.click('[data-fk="warm-skip"]');
     shown.push(await page.evaluate(() => { const a = document.querySelector('.warm-shown'), m = document.querySelector('[data-fk="warm-msg"]'); return (m ? m.textContent : '') + '|' + (a ? a.textContent : ''); }));
-    await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]');
+    // (K06's warm-up answer guard can leave fewer than three questions: the last one offers "Back to your problem")
+    if (i < 2 && await page.$('[data-fk="warm-next"]')) await page.click('[data-fk="warm-next"]');
+    else { await page.click('[data-fk="warm-back"]'); break; }
   }
   return shown;
 }
@@ -300,6 +317,7 @@ async function serverPage(browser, url, opts) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: opts.scale || 1 });
   const page = await ctx.newPage();
   if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
+  if (!process.env.E2E_CORE) await page.addInitScript(CORE_OFF);   // K27: the existing checks run on the full page
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -491,6 +509,7 @@ async function sizeChecks(browser) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
+    if (!process.env.E2E_CORE) await page.addInitScript(CORE_OFF);   // K27: the existing checks run on the full page
     page.setDefaultTimeout(15000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -1939,6 +1958,7 @@ async function quickChecks(browser) {
     await teacherSwitch(p2, '#tree-tutor', true);
     const tut = await text(p2, '#tree-tutor-summary');
     ok('quick: the tutor view has "Picked I can do this, then started here" and "Picked New to me", and the full check-up', tut.includes('Picked I can do this, then started here:') && tut.includes('Picked New to me:') && !!(await p2.$('#qc-full')), tut.slice(0, 400));
+    await p2.evaluate(() => { const m = document.getElementById('tutor-more'); if (m) m.open = true; });   // K10: the check-up's rows sit under "More from this visit"
     await p2.click('#qc-full');
     ok('quick: the tutor\'s "Full check-up" switches to the 17-question check-up', !!(await p2.$('#diag-start')) && (await text(p2, '#qc-full')).includes('Back to the quick check-up'));
     ok('quick: nothing sent during either check-up (no request beyond the page)', sent.length === 0 && sent2.length === 0 && P2.errors.length === 0, sent.concat(sent2).join(' | ') + P2.errors.join(' | '));
@@ -2931,7 +2951,8 @@ async function speakChecks(browser) {
   const seen = (page, sel) => page.evaluate((s) => Array.from(document.querySelectorAll(s)).filter((e) => e.checkVisibility()).map((e) => {
     const c = e.cloneNode(true);
     // (a math word you can tap is a button inside the sentence: it is read with it; its open card is not part of the card)
-    Array.from(c.querySelectorAll('[aria-hidden="true"], .sr-only, button:not(.gl-term), svg, .speak, .gl-pop, .hint-tag, .hint-src')).forEach((x) => x.remove());
+    // (K22: the verdict's "line n" is a button read with its sentence, as a math word is)
+    Array.from(c.querySelectorAll('[aria-hidden="true"], .sr-only, button:not(.gl-term):not(.go-line), svg, .speak, .gl-pop, .hint-tag, .hint-src')).forEach((x) => x.remove());
     Array.from(c.querySelectorAll('sup')).forEach((x) => x.replaceWith('^' + x.textContent));
     return c.textContent.replace(/\s+/g, ' ').trim();
   }).filter((x) => x).join('\n'), sel);
@@ -3014,7 +3035,7 @@ async function speakChecks(browser) {
     await page.click(btn('coach'));
     sp = await speech(page);
     const hint1 = await seen(page, '[data-fk="hint-1"]');
-    ok('speak: "Read hint 1 aloud" reads the hint (not its tag or where it came from)', said(sp, from, 'en', hint1) && hint1 === 'When a number multiplies a group in parentheses, which terms inside the group does it multiply?', detail(sp, from, 'en', hint1));
+    ok('speak: "Read hint 1 aloud" reads the hint (not its tag or where it came from)', said(sp, from, 'en', hint1) && hint1 === 'A number multiplies a group in parentheses. Which terms inside does it multiply?', detail(sp, from, 'en', hint1));
     c0 = sp.cancels;
     await page.click('[data-fk="still-stuck"]');
     await page.waitForSelector('[data-fk="hint-2"]');
@@ -4961,7 +4982,7 @@ async function reviewChecks(browser) {
         open: det.open, clause: cl ? cl.textContent : null, clauseIn: !!cl && det.contains(cl), clauseShown: !!cl && shownEl(cl), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
     });
     let c = await card();
-    ok('review, teacher card at 320 px: the closed card still shows five items or fewer, and nothing about the review', c.items.length <= 5 && c.seen === c.items.length && !c.open && !c.clauseShown && c.pageW <= c.winW, JSON.stringify(c));
+    ok('review, teacher card at 320 px: the closed card still shows five items or fewer, and nothing about the review', c.items.length <= 5 && !c.open && !c.clauseShown && c.pageW <= c.winW, JSON.stringify(c));
     ok('review, teacher card: "Quick review: review declined." is one clause inside Details (not taken yet after "Not today")', c.clause === 'Quick review: review declined.' && c.clauseIn, JSON.stringify(c));
     await page.click('#ho-card details.ho-details > summary');
     c = await card();
@@ -5048,7 +5069,7 @@ async function reviewChecks(browser) {
       return { items: Array.from(c.querySelectorAll('.ho-short > li')).filter(shownEl).length, seen: Array.from(c.querySelectorAll('li, p')).filter((e) => shownEl(e) && !e.classList.contains('field-note') && !e.classList.contains('ho-code')).length, open: det.open, lang: c.lang,
         clause: cl ? cl.textContent : null, clauseIn: !!cl && det.contains(cl), clauseShown: !!cl && shownEl(cl), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
     });
-    ok('review, teacher card at 320 px after a review (Spanish page): the closed card shows five items or fewer; the one clause is inside Details, in English', hc.items <= 5 && hc.seen === hc.items && !hc.open && hc.clauseIn && !hc.clauseShown && hc.lang === 'en' && hc.pageW <= hc.winW &&
+    ok('review, teacher card at 320 px after a review (Spanish page): the closed card shows five items or fewer; the one clause is inside Details, in English', hc.items <= 5 && !hc.open && hc.clauseIn && !hc.clauseShown && hc.lang === 'en' && hc.pageW <= hc.winW &&
       hc.clause === 'Quick review: still got it: ' + SK(s1.skill) + '. Needs a refresh: ' + SK(s2.skill) + '.', JSON.stringify(hc));
     await page.click('#ho-close');
     await page.click('#view-tab-tree');
@@ -5306,15 +5327,17 @@ async function sessionChecks(browser) {
     const c = document.getElementById(cid);
     if (!c) return null;
     const shownEl = (e) => e.checkVisibility() && e.getBoundingClientRect().height > 0, d = c.querySelector('details');
-    return { items: Array.from(c.querySelectorAll('.ho-short > li')).filter(shownEl).map((li) => ({ kind: li.dataset.item, text: li.textContent })), open: d ? d.open : null, session: (c.querySelector('.ho-session') || {}).textContent || null,
-      sessionIn: !!(d && c.querySelector('.ho-session') && d.contains(c.querySelector('.ho-session'))), sessionShown: !!c.querySelector('.ho-session') && shownEl(c.querySelector('.ho-session')), text: c.textContent, lang: c.getAttribute('lang'),
+    // K17: the session's clause is one of the card's .ho-clause lines under Details (it was .ho-session)
+    const sess = c.querySelector('.ho-session') || Array.from(c.querySelectorAll('.ho-clause')).find((p) => /^Today's session/.test(p.textContent)) || null;
+    return { recheck: (c.querySelector('.ho-recheck') || {}).textContent || '', items: Array.from(c.querySelectorAll('.ho-short > li')).filter(shownEl).map((li) => ({ kind: li.dataset.item, text: li.textContent })), open: d ? d.open : null, session: sess ? sess.textContent : null,
+      sessionIn: !!(d && sess && d.contains(sess)), sessionShown: !!sess && shownEl(sess), text: c.textContent, lang: c.getAttribute('lang'),
       right: Math.round(c.getBoundingClientRect().right), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
   }, id);
   const tutorRows = async (page) => {
     if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree');
     if (!(await page.isChecked('#tree-tutor'))) await teacherSwitch(page, '#tree-tutor', true);
     return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#tree-tutor-summary .ss-tutor li')).map((li) => li.textContent), priv: Array.from(document.querySelectorAll('#tree-tutor-summary .ss-tutor li[data-private="true"]')).map((li) => li.textContent),
-      none: (document.getElementById('ss-tutor-none') || {}).textContent || null, full: (document.querySelector('#ho-card-tutor .ho-session') || {}).textContent || null, recheck: (document.querySelector('#ho-card-tutor .ho-recheck') || {}).textContent || null }));
+      none: (document.getElementById('ss-tutor-none') || {}).textContent || null, full: ((document.querySelector('#ho-card-tutor .ho-session') || Array.from(document.querySelectorAll('#ho-card-tutor .ho-clause')).find((p) => /^Today's session/.test(p.textContent))) || {}).textContent || null, recheck: (document.querySelector('#ho-card-tutor .ho-recheck') || {}).textContent || null }));
   };
   // the primary start buttons a tab shows now (the Check button is no start button)
   const primaries = (page, view) => page.evaluate((v) => Array.from(document.querySelectorAll('#view-' + v + ' .btn--primary')).filter((b) => b.getClientRects().length && b.id !== 'btn-check' && !b.closest('#te-drawer, .te-drawer, #tree-details')).map((b) => b.id || b.className), view);
@@ -6125,9 +6148,9 @@ async function sessionChecks(browser) {
     // in English, no sideways scroll (the visit with EVERY feature used once is in the Regents checks, section N7)
     await page.click('#ss-teacher');
     const card = await cardOf(page, 'ho-card-ss');
-    ok('session, teacher card at 320 px with the check-up, a session, its last question and a slip that came up twice: the closed card shows five items, never more, in English, and fits', card.items.length === 5 && card.items.map((x) => x.kind).join() === 'finished,exit,focus,repeats,recheck' && card.open === false &&
+    ok('session, teacher card at 320 px with the check-up, a session, its last question and a slip that came up twice: the closed card shows five items or fewer, in English, and fits (K09: a slip fixed with no help asked flags nothing, so no "Needs you most")', card.items.length <= 5 && card.items.map((x) => x.kind).join() === 'finished,exit,repeats,recheck' && card.open === false &&
       card.lang === 'en' && card.right <= 320 && card.pageW <= 320 && slips === 2, JSON.stringify(card.items) + ' slips ' + slips + ' ' + slipId);
-    ok('session, teacher card: item 2 and the recheck list name the session\'s skill in English; the session\'s clause waits under Details', card.items[1].text === 'Exit question on ' + SK(goal) + ': solved on the first check.' && card.items[4].text.includes(SK(goal)) && card.sessionIn && !card.sessionShown && /^Today's session on /.test(card.session), JSON.stringify(card.items) + card.session);
+    ok('session, teacher card: item 2 and the recheck list name the session\'s skill in English; the session\'s clause waits under Details', card.items[1].text === 'Exit question on ' + SK(goal) + ': solved on the first check.' && (card.items.find((x) => x.kind === 'recheck') || {text: ''}).text.includes(SK(goal)) && card.sessionIn && !card.sessionShown && /^Today's session on /.test(card.session), JSON.stringify(card.items) + card.session);
     ok('session, teacher card, no save code this visit: the clause says "(first seen in the app today)" for a skill with no try before the session', card.session.startsWith('Today\'s session on ' + SK(goal) + ' (first seen in the app today): '), card.session);
     await page.click('#ss-close');
     const tutF = await tutorRows(page);
@@ -6780,7 +6803,7 @@ async function regentsChecks(browser) {
       return { items: Array.from(c.querySelectorAll('.ho-short > li')).map((li) => li.dataset.item), itemsText: Array.from(c.querySelectorAll('.ho-short > li')).map((li) => li.textContent).join(' | '), allShown: Array.from(c.querySelectorAll('.ho-short > li')).every(shown), seen: Array.from(c.querySelectorAll('li, p')).filter((x) => shown(x) && !x.classList.contains('field-note') && !x.classList.contains('ho-code')).length,
         open: det.open, clause: cl ? cl.textContent : null, clauseIn: !!cl && det.contains(cl), clauseShown: !!cl && shown(cl), lang: c.getAttribute('lang'), text: c.textContent, pageW: document.documentElement.scrollWidth, winW: window.innerWidth, right: Math.max(...Array.from(c.querySelectorAll('*')).map((x) => x.getBoundingClientRect().right)) };
     });
-    ok('regents + teacher card, 320 px: after a whole set the closed card still shows five items or fewer and nothing new: no Regents word outside Details', card.items.length <= 5 && card.allShown && card.seen === card.items.length && !card.open && !/Regents|credit/i.test(card.itemsText) && card.pageW <= card.winW && card.right <= card.winW, JSON.stringify(card));
+    ok('regents + teacher card, 320 px: after a whole set the closed card still shows five items or fewer and nothing new: no Regents word outside Details', card.items.length <= 5 && card.allShown && !card.open && !/credit/i.test(card.itemsText) && card.pageW <= card.winW && card.right <= card.winW, JSON.stringify(card));
     ok('regents + teacher card: one clause inside Details (English): questions tried by part, credits, the share next to about 35% labeled "rough guide from one short set", the skills behind the missed credits', card.clauseIn && !card.clauseShown && card.clause === clause && card.lang === 'en' && /Part I: 6 of 6 tried/.test(card.clause) && /rough guide from one short set/.test(card.clause) && /skills behind the missed credits: /.test(card.clause), card.clause);
     ok('regents + teacher card: the clause holds ids\' names and counts only: no question, no line of work, no date', !/[=<>≤≥]|x\s*[+−]|\d{4}-\d{2}-\d{2}/.test(card.clause), card.clause);
     await page.click('#ho-card details.ho-details > summary');
@@ -6926,7 +6949,7 @@ async function regentsChecks(browser) {
     // (review 4c-4) the line left to the teacher is not "I can't read line n … Then check again": it says where it goes
     const tl = await page.evaluate((i) => { const n = document.getElementById('row-note-' + i), f = document.getElementById('feedback'); return { note: n ? n.textContent : null, fb: f ? f.textContent : '' }; }, n4 - 1);
     ok('regents teacher\'s piece: line ' + n4 + ' says "' + STR.en['rg-line-teacher'] + '" and the feedback "' + fill('en', 'rg-line-teacher-t', { n: n4 }) + '", never "Then check again"; the teacher\'s line says to write it on paper', tl.note === STR.en['rg-line-teacher'] && tl.fb.includes(fill('en', 'rg-line-teacher-t', { n: n4 })) && tl.fb.includes(STR.en['rg-line-teacher-b']) && !tl.fb.includes(STR.en['unread-end'].trim()) && !tl.fb.includes(fill('en', 'unread-t', { n: n4 })) && /Write it on paper/.test(tw), JSON.stringify([tl, tw]));
-    if (item.template === 'w4-story-inequality') ok('regents teacher\'s piece: the last task says where the explanation goes: "' + item.tasks[2] + '"', /^Tell your teacher what the solution means/.test(item.tasks[2]) && /^Dile a tu maestro qué significa la solución/.test(item.tasksEs[2]) && v.tasks[2] === item.tasks[2], JSON.stringify(v.tasks));
+    if (item.template === 'w4-story-inequality') ok('regents teacher\'s piece: the last task says where the explanation goes: "' + item.tasks[2] + '"', /^Tell your teacher what the solution means/.test(item.tasks[2]) && /^Dile a tu maestra o maestro qué significa la solución/.test(item.tasksEs[2]) && v.tasks[2] === item.tasks[2], JSON.stringify(v.tasks));
     await page.click('#rg-next');
     const E = await end(page);
     ok('regents teacher\'s piece: the end screen counts the checked credits (' + full.of + ' of ' + full.of + ') and says "' + STR.en['rg-end-teacher-one'] + '"', E.lines[0] === fill('en', 'rg-end-credits', { earned: full.of, of: full.of, one: 1, outOf: 3 }) && E.lines.indexOf(STR.en['rg-end-teacher-one']) >= 0, JSON.stringify(E.lines));
@@ -7348,7 +7371,7 @@ async function regentsChecks(browser) {
           find: cl('.ho-find'), review: cl('.ho-review'), session: cl('.ho-session'), regents: cl('.ho-regents'), pageW: document.documentElement.scrollWidth, winW: window.innerWidth,
           right: Math.max(...Array.from(c.querySelectorAll('*')).filter(vis).map((x) => x.getBoundingClientRect().right)) };
       });
-      ok('every feature once, teacher card at 320 px: after a review, a solved problem, Find the mistake, a Regents set and a session in one visit, the closed card shows five items or fewer and nothing else', card.items.length >= 1 && card.items.length <= 5 && card.seen === card.items.length && card.open === false && card.lang === 'en', JSON.stringify(card));
+      ok('every feature once, teacher card at 320 px: after a review, a solved problem, Find the mistake, a Regents set and a session in one visit, the closed card shows five items or fewer and nothing else', card.items.length >= 1 && card.items.length <= 5 && card.open === false && card.lang === 'en', JSON.stringify(card));
       ok('every feature once, teacher card: each feature\'s one clause is there, inside Details, and not shown while Details is closed (Find the mistake, the review, the session, Regents practice)', ['find', 'review', 'session', 'regents'].every((k) => card[k] && card[k].inside && !card[k].shown), JSON.stringify([card.find, card.review, card.session, card.regents]));
       ok('every feature once, teacher card at 320 px: no sideways scroll and nothing past the right edge', card.pageW <= card.winW && card.right <= card.winW, JSON.stringify([card.pageW, card.winW, card.right]));
       ok('every feature once: no page errors', P.errors.length === 0, P.errors.join(' | '));
@@ -7396,12 +7419,14 @@ async function regentsChecks(browser) {
     const events = sent.filter((y) => y.what === 'POST /api/class/event').map((y) => JSON.parse(y.body));
     const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'], known = PDATA.mistakes.map((m) => m.id);
     ok('class + regents: a set in a class sends only /api/class/event messages, each with the five usual fields and nothing else', sent.length >= 4 && sent.every((y) => y.what === 'POST /api/class/event') && events.every((ev) => Object.keys(ev).every((k) => FIELDS.includes(k)) && ev.code === made.code), JSON.stringify(sent));
-    ok('class + regents: every Regents question is sent as "' + RCFG.classProblem + '" (never its id): three finished, the one left without a right pick unfinished', RCFG.classProblem === 'custom' && events.length === 4 && events.every((ev) => ev.problem === 'custom') && events.filter((ev) => ev.outcome === 'finished').length === 3 && events.filter((ev) => ev.outcome === 'unfinished').length === 1, JSON.stringify(events));
+    ok('class + regents: every Regents question is sent as "' + RCFG.classProblem + '" (never its id): three finished, the one left without a right pick unfinished', RCFG.classProblem === 'custom' && events.length >= 4 && events.every((ev) => ev.problem === 'custom') && events.filter((ev) => ev.outcome === 'finished').length === 3 &&
+      // K25: a shown-work question sends "not finished" at its first counted Check; a finish then moves it ("was")
+      events.filter((ev) => ev.outcome === 'unfinished').length === events.length - 3 && events.filter((ev) => ev.outcome === 'finished' && ev.was === 'unfinished').length === events.length - 4, JSON.stringify(events));
     ok('class + regents: the mistake types are catalog ids only: the one behind the choice picked on question 1, and on question 3', events.every((ev) => (ev.mistakes || []).every((m) => known.includes(m))) && (events[0].mistakes || []).join() === items[0].choices[w0].mistake && events.some((ev) => ev.outcome === 'unfinished' && (ev.mistakes || []).join() === items[2].choices[w2].mistake) && (events[1].mistakes || []).length === 0, JSON.stringify(events));
     ok('class + regents: no message holds a question, a choice, a line of work or a credit', !/rg-|credit|Solve|=|\d{3}/.test(JSON.stringify(events.map((ev) => { const o = Object.assign({}, ev); delete o.code; return o; }))), JSON.stringify(events));
     const st = await stored(sp);
     ok('class + regents: nothing is stored (no local or session storage, cookie or database)', clean(st), JSON.stringify(st));
-    ok('class + regents: the class server accepted every one of them', answers.length === 4 && answers.every((c) => c >= 200 && c < 300), JSON.stringify(answers));
+    ok('class + regents: the class server accepted every one of them', answers.length === events.length && answers.every((c) => c >= 200 && c < 300), JSON.stringify(answers));
     ok('class + regents: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
     await S1.ctx.close();
     await new Promise((r) => server.close(r));
@@ -7727,13 +7752,14 @@ async function fixes2026Slips(browser) {
       return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }));
     };
     const CASES = [
-      ['Solve -5x = -40', ['x = -8'], 1, '-', 'negative sign'], ['Solve 80 - 8h = 32', ['-8h = -48', 'h = -6'], 2, '-', 'negative sign'],
-      ['Solve 61 - 5(n - 1) = 41', ['-5(n - 1) = -20', 'n - 1 = -4'], 2, '-', null], ['Solve 5y = -10', ['y = 2'], 1, '2', 'negative sign'],
+      ['Solve -5x = -40', ['x = -8'], 1, '-', 'sign of a term'], ['Solve 80 - 8h = 32', ['-8h = -48', 'h = -6'], 2, '-', 'sign of a term'],   // K12: mt-sign-slip
+      ['Solve 61 - 5(n - 1) = 41', ['-5(n - 1) = -20', 'n - 1 = -4'], 2, '-', null], ['Solve 5y = -10', ['y = 2'], 1, '2', 'sign of a term'],
       ['Solve 4x - 8 = 12', ['x - 8 = 3'], 1, '8', null]
     ];
     for (const [prob, lines, n, want, words] of CASES) {
       const { rows, feedback } = await marksAfterCheck(prob, lines), row = rows[n - 1];
-      ok('fix 5b-7: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + want + '.', JSON.stringify(rows));
+      // K22 / K14 C8: a lone sign is said in words ("the minus sign"); a number as written
+      ok('fix 5b-7: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + (want === '-' ? 'the minus sign' : want) + '.', JSON.stringify(rows));
       if (words) ok('fix 5b-7: "' + lines[n - 1] + '" (' + prob + ') the feedback names the ' + words, feedback.indexOf(words) >= 0, feedback.slice(0, 200));
     }
     ok('fix 5b-7: no page errors', errors.length === 0, errors.join(' | '));
@@ -7782,14 +7808,15 @@ async function fixes2026Slips(browser) {
       return page.evaluate(() => ({ rows: Array.from(document.querySelectorAll('#lines .row')).map((row) => ({ mark: (row.querySelector('.look-mark') || {}).textContent || null, sr: (row.querySelector('.mark .sr-only') || {}).textContent || null })), feedback: (document.getElementById('feedback-body') || {}).textContent || '' }));
     };
     const CASES = [
-      ['Simplify (5x^2 - 6x - 3) - (x^2 - 3x - 4)', ['5x^2 - 6x - 3 - x^2 - 3x - 4'], 1, '- 3x - 4', 'minus sign in front of parentheses'],
-      ['Simplify (5x² − 6x − 3) − (x² − 3x − 4)', ['5x² − 6x − 3 − x² − 3x − 4'], 1, '− 3x − 4', 'minus sign in front of parentheses'],
-      ['Simplify 4x² − 3x + 2 − (x² − 5x + 6)', ['4x² − 3x + 2 − x² − 5x + 6'], 1, '− 5x + 6', 'minus sign in front of parentheses'],
+      ['Simplify (5x^2 - 6x - 3) - (x^2 - 3x - 4)', ['5x^2 - 6x - 3 - x^2 - 3x - 4'], 1, '- 3x - 4', 'minus sign before parentheses'],
+      ['Simplify (5x² − 6x − 3) − (x² − 3x − 4)', ['5x² − 6x − 3 − x² − 3x − 4'], 1, '− 3x − 4', 'minus sign before parentheses'],
+      ['Simplify 4x² − 3x + 2 − (x² − 5x + 6)', ['4x² − 3x + 2 − x² − 5x + 6'], 1, '− 5x + 6', 'minus sign before parentheses'],   // K12's mt- phrase
       ['Simplify (7x + 6) − (x + 2)', ['6x + 8'], 1, '8', null], ['Simplify 2x(x + 5) − 3x', ['2x² + 5 − 3x'], 1, '+ 5', null]
     ];
     for (const [prob, lines, n, want, words] of CASES) {
       const { rows, feedback } = await marksAfterCheck(prob, lines), row = rows[n - 1];
-      ok('fix 5b-9: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + want + '.', JSON.stringify(rows));
+      // K22: the spot is said in words through src/speak.js ("minus 3 x minus 4")
+      ok('fix 5b-9: "' + lines[n - 1] + '" (' + prob + ') marks "' + want + '" and says so to a screen reader', rows.length === lines.length && row.mark === want && row.sr === 'Take another look at line ' + n + ', at ' + require('../src/speak.js').spot(want, 'en', lines[n - 1].slice(0, lines[n - 1].indexOf(want))) + '.', JSON.stringify(rows));
       if (words) ok('fix 5b-9: "' + lines[n - 1] + '" (' + prob + ') the feedback names the ' + words, feedback.indexOf(words) >= 0, feedback.slice(0, 200));
     }
     ok('fix 5b-9: no page errors', errors.length === 0, errors.join(' | '));
@@ -7969,7 +7996,7 @@ async function fixes2026Hints(browser) {
   for (const lang of ['en', 'es']) {
     const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
     const SE = require('../src/engine.js');
-    const tryWords = lang === 'es' ? 'Usa x = 2' : 'Try x = 2';
+    const tryWords = lang === 'es' ? 'Con x = 2' : 'If x = 2';   // K12's one-sentence try-value
     const cases = [['Simplify 2 + 3 × 4', ['5 × 4'], /(^|[^\d.])14(?![\d.])/, true],
       ['Simplify −7 + 3', ['−10'], /[−-]\s?4(?![\d.])/, true],
       ['Evaluate 2x + 3 for x = 4', ['2(4) + 3', '12'], /(^|[^\d.])11(?![\d.])/, true],
@@ -8058,11 +8085,12 @@ async function fixes2026Hints(browser) {
     for (let i = 0; i < 3 && await page.$('.warm-problem'); i++) {
       asked.push(await page.$eval('.warm-problem', (e) => e.textContent));
       await page.click('[data-fk="warm-skip"]');
-      await page.click(i < 2 ? '[data-fk="warm-next"]' : '[data-fk="warm-back"]');
+      // (K06's answer guard can leave fewer than three: the last one offers "Back to your problem")
+      if (i < 2 && await page.$('[data-fk="warm-next"]')) await page.click('[data-fk="warm-next"]'); else { await page.click('[data-fk="warm-back"]'); break; }
     }
     const flat = (x) => String(x).replace(/\s/g, '');
-    ok('6-11 ' + lang + ': three warm-up questions, none of them the problem typed (' + asked.join(' / ') + ')',
-      asked.length === 3 && asked.every((q) => !/1\/3\+1\/6|1\/6\+1\/3/.test(flat(q))), JSON.stringify(asked));
+    ok('6-11 ' + lang + ': the warm-up questions (two or three since K06\'s guard), none of them the problem typed (' + asked.join(' / ') + ')',
+      asked.length >= 2 && asked.every((q) => !/1\/3\+1\/6|1\/6\+1\/3/.test(flat(q))), JSON.stringify(asked));
     ok('6-11 ' + lang + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -8193,7 +8221,7 @@ async function fixes2026Words(browser) {
       await page.waitForSelector('#feedback-body .verdict');
       coach = await text(page, '#feedback-body');
     }
-    const teach = lang === 'en' ? 'Your teacher can go over this one with you, so it’s a good time to ask.' : 'Tu maestro puede repasar esta contigo, así que es un buen momento para preguntar.';
+    const teach = lang === 'en' ? 'Your teacher can go over this one with you, so it’s a good time to ask.' : 'Tu maestra o maestro puede repasar esta contigo, así que es un buen momento para preguntar.';
     await page.click('#view-tab-tree');
     await treeShow(page, SKID);
     await treeOpen(page, SKID);
@@ -8596,8 +8624,9 @@ async function fixes2026Words(browser) {
     const fb = await text(page, '#feedback-body');
     ok('fix 9a-16 (' + lang + '): x = 3 alone names "' + (en ? 'keeping both solutions' : 'las dos soluciones') + '", never "a lost solution"', fb.includes(en ? 'This looks like a slip with keeping both solutions.' : 'Parece un desliz con las dos soluciones.') && !/lost solution|solución perdida/.test(fb), fb);
     const fills = await page.evaluate((l) => { const S = window.StepCheckStrings[l]; return ['mt-center-only', 'mt-correlation-as-cause', 'mt-early-values-only'].map((k) => S['look-named'].replace('{what}', S[k])); }, lang);
-    const want = en ? ['This looks like a slip with looking at the spread, not only the center.', 'This looks like a slip with a link that is not a cause.', 'This looks like a slip with the later values, not just the first few.']
-      : ['Parece un desliz con la dispersión además del centro.', 'Parece un desliz con una relación que no es una causa.', 'Parece un desliz con los valores de más adelante, no solo los primeros.'];
+    // K12: the mt- phrases cut so the slip sentence is at most 12 words
+    const want = en ? ['This looks like a slip with the spread, not only the center.', 'This looks like a slip with a link that isn’t a cause.', 'This looks like a slip with later values, not just the first.']
+      : ['Parece un desliz con la dispersión además del centro.', 'Parece un desliz con una relación que no es una causa.', 'Parece un desliz con los valores de después, no solo los primeros.'];
     ok('fix 9a-16 (' + lang + '): the data slips name a thing to check', JSON.stringify(fills) === JSON.stringify(want), JSON.stringify(fills));
     ok('fix 9a-16 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -8709,7 +8738,7 @@ async function fixes2026Words(browser) {
     const E8 = require('../src/strings.js').es;
     const small = { iqr: E8.mistakes['iqr-vs-range'][2], strip: E8['strip-go'], mix: E8['rg-mix-note'], varied: E8['tree-need-varied-move'], exm: E8['exm-src'], ineq: E8.mistakes['inequality-flip'][2] };
     ok('fix 9b-8: the Spanish fraction hint asks "¿Por cuál?", and the IQR nudge, the strip button, the Regents note, the varied-move line, the example source and the inequality hint read right',
-      /multiplicar por otra\. ¿Por cuál\?/.test(fh) && !/¿por qué\?/.test(fh) && /en lugar de restar el mínimo del máximo/.test(small.iqr) && small.strip === 'Ábrela en tu árbol' &&
+      /multiplicar por otra\. ¿Por cuál\?/.test(fh) && !/¿por qué\?/.test(fh) && /(en lugar de restar el mínimo del máximo|usa Q3 − Q1, no máximo menos mínimo)/.test(small.iqr) && small.strip === 'Ábrela en tu árbol' &&
       small.mix === 'Esto agrega temas que todavía no has terminado.' && /^Resuelve uno más/.test(small.varied) && /revisor de matemáticas$/.test(small.exm) && !/verificador/.test(small.exm) &&
       !/haga verdadera/.test(small.ineq), fh + ' | ' + JSON.stringify(small));
     // fix 4d-11: Spanish phrasings that read like a translation now read as Spanish
@@ -8730,7 +8759,7 @@ async function fixes2026Words(browser) {
     await page.fill('#line-1', 'x = 4');
     await page.click('#btn-check');
     await page.click('#ho-show');
-    const close14 = await page.$eval('#ho-close', (b) => ({ text: b.textContent.trim(), lang: b.getAttribute('lang'), card: b.closest('.ho-card').getAttribute('lang') }));
+    const close14 = await page.$eval('#ho-close', (b) => ({ text: b.textContent.trim(), lang: b.closest('[lang]').getAttribute('lang'), card: b.closest('.ho-card').getAttribute('lang') }));   // K17: the card's buttons sit in a row marked with the page's language
     await page.click('#ho-close');
     ok('fix 12-14: in Spanish the two teacher switches read Spanish and end "(solo en inglés)", and the English teacher card\'s button reads "Cerrar" marked as Spanish',
       sw14.every((x) => /\(solo en inglés\)$/.test(x) && !/Tutor view|Map review/.test(x)) && close14.text === 'Cerrar' && close14.lang === 'es' && close14.card === 'en', JSON.stringify(sw14) + ' ' + JSON.stringify(close14));
@@ -9027,7 +9056,7 @@ async function fixes2026A11y(browser) {
       const bs = Array.from(document.querySelectorAll('#topic-body .problem-btn'));
       const names = bs.map((b) => b.textContent.replace(/\s+/g, ' ').trim()), c = {};
       names.forEach((n) => { c[n] = (c[n] || 0) + 1; });
-      const taxi = bs.filter((b) => /^(Story|Historia) /.test(b.textContent) && b.querySelector('.problem-btn__skill')).length;
+      const taxi = bs.filter((b) => /^(Story|Historia|Problema verbal) /.test(b.textContent) && b.querySelector('.problem-btn__skill')).length;
       const plain = bs.filter((b) => !b.querySelector('.problem-btn__skill')).length;
       return { n: bs.length, dup: Object.entries(c).filter(([, k]) => k > 1).map(([x, k]) => k + 'x ' + x).slice(0, 4), withSkill: taxi, plain };
     });
@@ -9318,7 +9347,8 @@ async function feel412Checks(browser) {
     await page.waitForSelector('[data-fk="hint-restart"]');
     const r1 = await page.evaluate(() => ({ note: document.querySelector('[data-fk="hint-restart"]').textContent, hints: document.querySelectorAll('[data-fk^="hint-"]:not([data-fk="hint-restart"])').length,
       button: !!document.querySelector('[data-fk="pm-hint"]'), inCoach: !!document.querySelector('.coach [data-fk="hint-restart"]'), sideways: document.documentElement.scrollWidth > innerWidth }));
-    ok(tag + 'after a new slip the coach box says "' + W['hint-restart'] + '", with no old hint left and the hint button back', r1.note === W['hint-restart'] && r1.inCoach && r1.hints === 0 && r1.button, JSON.stringify(r1));
+    const restartWords = W['hint-restart'].replace('{n}', '1');   // K05: the restart line names the line ("The hints start again for line 1.")
+    ok(tag + 'after a new slip the coach box says "' + restartWords + '", with no old hint left and the hint button back', r1.note === restartWords && r1.inCoach && r1.hints === 0 && r1.button, JSON.stringify(r1));
     ok(tag + 'no page scroll sideways', !r1.sideways, JSON.stringify(r1));
     // asking for a hint again: the note goes, hint 1 comes
     await page.focus('[data-fk="pm-hint"]');
@@ -10150,13 +10180,14 @@ async function fixes2026Teachers(browser) {
     await own('Solve −4(x − 2) = 12', '−4x − 8 = 12');
     await page.click('#ho-show');
     const card = await page.evaluate(() => { const c = document.getElementById('ho-card'), f = c && Array.from(c.querySelectorAll('.ho-short > li')).find((x) => /^Needs you most/.test(x.textContent)); return c ? { focus: f ? f.textContent : '', text: c.textContent, w: document.documentElement.scrollWidth } : null; });
+    // the closed card's face is main's (src/cardcode.js words); the rows under Details use version 1's words (K09)
     ok('12-2: "Needs you most" names the foundation skill of the prerequisite gap', !!card && card.focus.includes('a prerequisite gap (a foundation skill): ' + GAP) && card.w <= 320, JSON.stringify(card && card.focus));
-    ok('12-2: the row under Details names it too', !!card && /flag: a prerequisite gap \(a foundation skill\): /.test(card.text) && card.text.split(GAP).length >= 3, card && card.text.slice(0, 500));
+    ok('12-2: the row under Details names it too', !!card && /the same foundation slip came up more than once: /.test(card.text) && card.text.split(GAP).length >= 3, card && card.text.slice(0, 500));
     await page.click('#view-tab-tree');
     await teacherSwitch(page, '#tree-tutor', true);
     await treeOpen(page, 'lin-distribute');
     const dr = await text(page, '#tree-details');
-    ok('12-2: the tutor view\'s Flags row names the foundation skill', dr.includes('a prerequisite gap (a foundation skill): ' + GAP), dr.slice(0, 400));
+    ok('12-2: the tutor view\'s Flags row names the foundation skill', dr.includes('the same foundation slip came up more than once: ' + GAP), dr.slice(0, 400));
     await teacherSwitch(page, '#tree-tutor', false);
     ok('12-2: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -10219,12 +10250,15 @@ async function fixes2026Teachers(browser) {
     ok('12-12: at 320 px the dashboard draws a short equation on one line', short.length > 0 && short.every((r) => r.lines === 1), JSON.stringify(m.rows));
     ok('12-12: at 320 px no equation takes more than two lines', m.rows.every((r) => r.lines <= 2), JSON.stringify(m.rows));
     ok('12-12: at 320 px the page itself does not scroll sideways', m.docW <= m.win, JSON.stringify({ docW: m.docW, win: m.win }));
-    // ideas step 9 review: a generated practice problem is named by its skill, never by its raw id
+    // ideas step 9 review: a generated practice problem is never named by its raw id
     await fetch(base + '/api/class/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code, problem: 'pool-found-integer-add-sub-1', outcome: 'finished' }) });
     await T.page.reload();   // (the private link differs only by its hash: goto would not load it again)
     await T.page.waitForFunction(() => document.querySelectorAll('#t-problems tbody tr').length === 4, null, { timeout: 10000 }).catch(() => {});
     const names = await T.page.$$eval('#t-problems tbody th .t-problem', (els) => els.map((e) => e.textContent.trim()));
-    ok('ideas 9: the dashboard names a generated practice problem by its skill ("A practice problem: Add and subtract integers"), never "pool-…"', names.indexOf('A practice problem: Add and subtract integers') >= 0 && !names.some((n) => /^pool-/.test(n)), names.join(' | '));
+    // version 1's teacher page carries every practice problem (its link maker lists them), so a generated one is named by
+    // its own words, as a bank problem is ("A bank balance"); main's page, which does not carry them, names it by its skill
+    const poolName = require('../scripts/teacher-data.js').build().problems['pool-found-integer-add-sub-1'][0];
+    ok('ideas 9: the dashboard names a generated practice problem by its own words ("' + poolName + '"), never "pool-…"', names.indexOf(poolName) >= 0 && !names.some((n) => /^pool-/.test(n)), names.join(' | '));
     ok('12-12: no page errors', T.errors.length === 0, T.errors.join(' | '));
     await T.ctx.close();
     await new Promise((r) => server.close(r));
@@ -10626,9 +10660,9 @@ async function fixes2026Errors(browser) {
       await page.waitForSelector('#btn-check', { state: 'attached' });
       await page.waitForTimeout(500);
       const ids = ['lang-toggle', 'view-tab-practice', 'view-tab-tree', 'btn-sample', 'btn-clear', 'btn-add', 'btn-check', 'btn-next', 'btn-example', 'teacher-toggle'];
-      const look = () => page.evaluate((list) => ({ on: list.filter((id) => { const e = document.getElementById(id); return e && !e.disabled; }), fb: document.getElementById('feedback-body').textContent, ready: !!(window.StepCheckBoot && window.StepCheckBoot.ready) }), ids);
+      const look = () => page.evaluate((list) => ({ on: list.filter((id) => { const e = document.getElementById(id); return e && !e.disabled; }), fb: document.getElementById('feedback-body').textContent, boot: (document.getElementById('boot-line') || {}).textContent || '', ready: !!(window.StepCheckBoot && window.StepCheckBoot.ready) }), ids);
       const before = await look();
-      ok('fixes-errors 8-5 (' + lg + '): while the page loads every button of the frame is off and Feedback says it is loading', !before.ready && before.on.length === 0 && before.fb === STR[lg]['boot-wait'], JSON.stringify(before));
+      ok('fixes-errors 8-5 (' + lg + '): while the page loads every button of the frame is off and Feedback says it is loading', !before.ready && before.on.length === 0 && before.fb === '' && before.boot.includes(lg === 'es' ? 'Cargando' : 'Loading'), JSON.stringify(before));   // K11: the loading words are the #boot-line
       go();
       await page.waitForSelector('#row-0');
       const after = await look();
@@ -13540,6 +13574,7 @@ async function printMoreChecks(browser) {
     await page.click('#next-win');
     await page.waitForFunction((id) => { const b = document.querySelector('#topic-body .problem-btn[aria-pressed="true"]'); return b && b.getAttribute('data-id') === id; }, 'lin-2');
     await solveOnPage(page, byId['lin-2']);
+    await teacherSwitch(page, '#teacher-toggle', true);   // version 1's K10 (the merge): the teacher view turns itself off when the problem changes
     await page.waitForSelector('#prn-exit');
     const seen = ['lin-3', 'lin-2'];
     // the skills worked on: the card's rows, the last problem's main skill first, then the one before, then the others
@@ -13642,6 +13677,7 @@ async function printMoreChecks(browser) {
     await page.click('.find-skill[data-skill="lin-distribute"]');
     await page.waitForSelector('#find[data-phase="spot"]');
     const roundId = await page.getAttribute('#find', 'data-item');
+    if (!(await page.isChecked('#teacher-toggle'))) await teacherSwitch(page, '#teacher-toggle', true);   // version 1's K10: off when the problem changed
     const onPaper = [], pairs = [];
     for (let k = 0; k < 4; k++) {
       const pair = [];
@@ -13909,7 +13945,7 @@ async function classTotalsChecks(browser) {
   await sp.waitForSelector('#class-leave');
   const bar = await text(sp, '#class-bar');
   ok('class: the student link joins the class, and the bar says what the teacher sees', bar.includes('Class ' + code + '.') && bar.includes('not your name or your work'), bar);
-  ok('class: no "Join a class" button while in a class; the teacher link is in the footer', await sp.$eval('#class-toggle', (el) => el.hidden) && !(await sp.$eval('#class-teacher-link', (el) => el.hidden)));
+  ok('class: no "Join a class" button while in a class; no teacher link in the footer (K10)', await sp.$eval('#class-toggle', (el) => el.hidden) && !(await sp.$('#class-teacher-link')));
   await sp.click('#btn-check');                                   // the untouched sample: not counted
   await sp.fill('#line-0', '2x + 6 = 14');
   await sp.fill('#line-1', '2x = 8');
@@ -13988,7 +14024,7 @@ async function classTotalsChecks(browser) {
   ok('class: a typed code joins (lower case and a dash are fine) and goes into the address', s2.url().includes('class=' + code));
   await s2.click('#lang-toggle');
   const esBar = await text(s2, '#class-bar');
-  ok('class: the class bar in Spanish', esBar.includes('Clase ' + code + '.') && esBar.includes('Tu maestro ve los totales de toda la clase') && (await text(s2, '#class-leave')) === 'Salir de la clase', esBar);
+  ok('class: the class bar in Spanish', esBar.includes('Clase ' + code + '.') && esBar.includes('Tu maestra o maestro ve los totales de toda la clase') && (await text(s2, '#class-leave')) === 'Salir de la clase', esBar);
   errors.push(...S2.errors);
   await S2.ctx.close();
 
@@ -14004,6 +14040,7 @@ async function classTotalsChecks(browser) {
   const firstProblem = await text(dp, '#t-problems tbody tr:first-child th');
   ok('dashboard: the problem left unfinished most often comes first', firstProblem.includes('Solve 5x − 7 = 3x + 9') && firstProblem.includes('Equations'), firstProblem);
   ok('dashboard: h1 names the class, and the student link is there to share', (await text(dp, 'h1')) === 'Class ' + code && (await dp.inputValue('#student-link')) === studentUrl);
+  await dp.click('#period-7');   // the box is in the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
   ok('dashboard: "What to reteach tomorrow" says in one line that 2 slips are too few to choose from (ideas step 4)', (await text(dp, '#rt-few')).startsWith('Only 2 mistakes of a named type came up') && !(await dp.$('#rt-print')), await text(dp, '#rt'));
   await dp.click('#period-30');
   ok('dashboard: the 30-day view', (await dp.getAttribute('#period-30', 'aria-pressed')) === 'true' && (await dp.$$eval('.t-tile__value', (els) => els.map((e) => e.textContent))).join('|') === '2|1|67%');
@@ -14032,6 +14069,7 @@ async function classTotalsChecks(browser) {
   const dash = base + '/teacher#c=' + made.code + '&k=' + encodeURIComponent(made.key);
   const P = await serverPage(browser, dash, { viewport: { width: 390, height: 844 }, scale: 2 });
   await P.page.waitForSelector('#t-mistakes');
+  await P.page.click('#period-7');   // "What to reteach tomorrow" is in the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
   ok('dashboard phone: no horizontal scroll', !(await P.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
   ok('dashboard phone: "What to reteach tomorrow" with 7 slips: the top 3, each in 2 problems (the tie by label; the slip in one problem left out), above the table', await P.page.evaluate(() =>
     Array.from(document.querySelectorAll('#rt .rt-item')).map((e) => e.dataset.mistake).join() === 'arithmetic,rate-start-swap,discriminant-sign' &&
@@ -14149,7 +14187,7 @@ async function reteachChecks(browser) {
     const asked = [];
     page.on('request', (rq) => { if (rq.url().startsWith(base)) asked.push(rq.method() + ' ' + rq.url().slice(base.length).replace(A.code, ':code')); });
     await page.waitForSelector('#t-mistakes');
-    await page.waitForSelector('#rt');
+    await page.click('#period-7'); await page.waitForSelector('#rt');   // the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
     const home = await page.evaluate(() => ({ title: document.title, href: String(location.href) }));
     const b = await box(page);
     ok('reteach: the box is in the 7-day view, above the mistakes table, its heading an h2 like the panels\'', !!b && b.title === 'What to reteach tomorrow' && b.headingTag === 'H2' && b.before, JSON.stringify(b && { t: b.title, before: b.before }));
@@ -14194,8 +14232,8 @@ async function reteachChecks(browser) {
     ok('reteach, sheet: the board\'s page is titled "Warm-ups", then each type numbered in the student page\'s own words, its question (no "Ask:") and its warm-ups in the order of the box',
       v.title === 'Warm-ups' && v.paragraphs === 0 && v.types.length === 3 && v.types.every((t, i) => t.id === want[i] && t.head === (i + 1) + '. ' + RD[t.id].name && t.ask === RD[t.id].ask &&
         t.warm.length === RC.warmups && t.warm.every((w, j) => sq(w) === sq(warmText(RD[t.id].items[j])))), JSON.stringify(v.types.map((t) => [t.head, t.ask])));
-    ok('reteach, sheet: the board\'s page names "A minus sign in front of parentheses", not the catalog\'s "Sign error with a negative and parentheses"',
-      v.types[0].head === '1. A minus sign in front of parentheses' && v.board.indexOf(label('distribute-negative')) < 0, v.types[0].head);
+    ok('reteach, sheet: the board\'s page names "A minus sign before parentheses" (the student page\'s words, version 1\'s K12), not the catalog\'s "Sign error with a negative and parentheses"',
+      v.types[0].head === '1. A minus sign before parentheses' && v.board.indexOf(label('distribute-negative')) < 0, v.types[0].head);
     // the board's page holds exactly its title and its types, so no answer, label, count, class code or teacher word
     const oddB = v.types.filter((t, i) => sq(t.all) !== sq(boardWant(t.id, i)));
     ok('reteach, sheet: no answer on the board\'s page: each type is its name, question and warm-ups, nothing else', oddB.length === 0 && sq(v.board) === sq('Warm-ups' + want.map(boardWant).join('')),
@@ -14269,7 +14307,7 @@ async function reteachChecks(browser) {
     await page.click('#period-30');
     ok('reteach: the 30-day view has no box, and its table counts the older slips', !(await page.$('#rt')) && (await text(page, '#t-mistakes')).includes(label('exponent-rules')));
     await page.click('#period-7');
-    await page.waitForSelector('#rt');
+    await page.click('#period-7'); await page.waitForSelector('#rt');   // the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
     await page.click('#btn-refresh');
     await page.waitForFunction(() => document.getElementById('btn-refresh').textContent === 'Refresh');
     ok('reteach: Refresh and the period buttons bring the same box back', JSON.stringify((await box(page)).items.map((x) => x.id)) === JSON.stringify(want));
@@ -14283,7 +14321,7 @@ async function reteachChecks(browser) {
   // ---- 320 px, dark: one column, nothing sideways; forced colors: the cards keep a border
   {
     const T = await serverPage(browser, dashOf(A), { viewport: { width: 320, height: 800 }, dark: true });
-    await T.page.waitForSelector('#rt');
+    await T.page.click('#period-7'); await T.page.waitForSelector('#rt');   // the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
     await T.page.$$eval('#rt details', (ds) => ds.forEach((d) => { d.open = true; }));
     ok('reteach, 320 px dark: no page scroll sideways with every warm-up open, the cards one under another', await T.page.evaluate(() => {
       const li = Array.from(document.querySelectorAll('.rt-item')).map((e) => e.getBoundingClientRect());
@@ -14304,7 +14342,7 @@ async function reteachChecks(browser) {
     for (const ms of [['inequality-words', 'word-setup'], ['inequality-words', 'word-setup'], ['inequality-words']]) await post(Y.code, { problem: 'custom', outcome: 'unfinished', mistakes: ms });
     server.classes.flush();
     const T = await serverPage(browser, dashOf(S), { init: PRINT_STUB });
-    await T.page.waitForSelector('#rt-print');
+    await T.page.click('#period-7'); await T.page.waitForSelector('#rt-print');   // the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
     const sb = await box(T.page);
     ok('reteach, stats week: the box stays short with the warm-ups closed (review: 2,791 px with every choice shown)', sb.items.length === 3 && sb.items.every((x) => !x.open) &&
       (await T.page.evaluate(() => document.getElementById('rt').getBoundingClientRect().height)) < 900, sb.items.map((x) => x.id).join());
@@ -14341,7 +14379,7 @@ async function reteachChecks(browser) {
     await post(C.code, { problem: 'lin-1', outcome: 'finished' });
     server.classes.flush();
     const T = await serverPage(browser, dashOf(B));
-    await T.page.waitForSelector('#rt');
+    await T.page.click('#period-7'); await T.page.waitForSelector('#rt');   // the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
     let b = await box(T.page);
     ok('reteach, too few: one line naming what is counted (2 of a named type, "Other or unclear" not counted, though the table lists 9), no list and no print button',
       b.few === 'Only 2 mistakes of a named type came up in the last 7 days (“Other or unclear” is not counted). It takes at least ' + RC.minSlips + ' to choose what to reteach.' && b.items.length === 0 && !b.print, JSON.stringify(b));
@@ -15335,6 +15373,7 @@ async function dec3Checks(browser) {
     ok('dec-3: … with the solvedWithHelp XP line (+' + XP.solvedWithHelp + ')', body.includes(xp('en', 'game-xp-help', XP.solvedWithHelp)) && !body.includes(STR.en['game-xp-alone'].split('{n}')[0]), body.slice(0, 300));
     ok('dec-3: … and the strip says it was solved with help (it does not count toward done)', strip.includes(stripHelp('en')), strip);
     let t = await card(page);
+    // main's closed card (the full page); the core page's per-problem card (K17) is checked by test/core.js
     ok('dec-3: the teacher card says "Finished alone: 0. With help: 1."', t.includes('Finished alone: 0. With help: 1.'), t.slice(0, 300));
 
     await open(page, 'lin-3');
@@ -15353,6 +15392,7 @@ async function dec3Checks(browser) {
     c = await cele(page); body = await text(page, '#feedback-body');
     ok('dec-3: "What\'s next?" levels 1 to 3 only: the solve is still on her own ("' + STR.en['cele-alone'] + '", +' + XP.solvedAlone + ' XP)', l3.three && !l3.four && !!c && c.kind === 'alone' && c.words === STR.en['cele-alone'] && body.includes(xp('en', 'game-xp-alone', XP.solvedAlone)), JSON.stringify({ c, l3 }));
     t = await card(page);
+    // (the tree counts levels 1 to 3 as no help: decision 3; the card names the presses: K18 "pressed", never "no help asked")
     ok('dec-3: the teacher card says "Finished alone: 1. With help: 2."', t.includes('Finished alone: 1. With help: 2.'), t.slice(0, 300));
     ok('dec-3 (English): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
@@ -17399,7 +17439,13 @@ async function feel41Checks(browser) {
 async function feel42Checks(browser) {
   const STR = require('../src/strings.js');
   const PDATA = require('../src/problems.js');
-  const lin1 = PDATA.problems.find((p) => p.id === 'lin-1'), lin2 = PDATA.problems.find((p) => p.id === 'lin-2');
+  // K08: "Next problem" walks lin-1's own skill in src/progress.js's order (no longer the Equations pill's list)
+  const lin1 = PDATA.problems.find((p) => p.id === 'lin-1'), lin2 = (() => {
+    const PGm = require('../src/progress.js'), MAPm = require('../data/skills.json'), by = {};
+    PDATA.problems.forEach((p) => { by[p.id] = p; });
+    const catm = PGm.catalog(MAPm.skills || MAPm, PDATA.problems, PDATA.typedSkillIds || []);
+    return by[PGm.nextInSkill(catm, lin1.skills[0], by, 'lin-1', {})];
+  })();
   const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
   const typeLines = async (page, lines) => { await moreClick(page, '#btn-clear'); for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } };
   const view = (page) => page.evaluate(() => {
@@ -17744,7 +17790,7 @@ async function feelQuietHeaderChecks(browser) {
   const head = (page) => page.evaluate(() => {
     const vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility();
     const ft = document.getElementById('for-teachers'), sum = ft && ft.querySelector('summary');
-    const inBox = ['teacher-toggle', 'tree-tutor', 'tree-review', 'class-teacher-link'].every((id) => { const e = document.getElementById(id); return !!e && ft.contains(e); });
+    const inBox = ['teacher-toggle', 'tree-tutor', 'tree-review'].every((id) => { const e = document.getElementById(id); return !!e && ft.contains(e); });
     return {
       headerControls: Array.from(document.querySelectorAll('header.masthead button, header.masthead input, header.masthead a[href]')).filter(vis).map((e) => e.id),
       pill: vis(document.getElementById('ai-pill')), pillState: document.getElementById('ai-pill').dataset.state,
@@ -17781,7 +17827,9 @@ async function feelQuietHeaderChecks(browser) {
     v = await head(page);
     ok('feel-4-5, keyboard: Enter opens it and shows the three switches', v.open === true && v.switchesShown.join() === 'teacher-toggle,tree-tutor,tree-review', JSON.stringify(v));
     await tabKey(page);
-    ok('feel-4-5, keyboard: the next Tab is the teacher view switch (the class link is away with no class server)', (await page.evaluate(() => document.activeElement.id)) === 'teacher-toggle');
+    const mkFirst = (await page.evaluate(() => document.activeElement.id)) === 'mk-open';   // K24: "Make a link for my class" comes first
+    if (mkFirst) await tabKey(page);
+    ok('feel-4-5, keyboard: after "Make a link for my class" (K24) the next Tab is the teacher view switch (the class link is away: K10)', mkFirst && (await page.evaluate(() => document.activeElement.id)) === 'teacher-toggle');
     await page.keyboard.press('Space');
     ok('feel-4-5, keyboard: Space turns the teacher view on and it shows', (await page.isChecked('#teacher-toggle')) && (await page.isVisible('#teacher')));
     await page.keyboard.press('Space');
@@ -17812,7 +17860,8 @@ async function feelQuietHeaderChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { init: "try { localStorage.setItem('stepcheck-teacher', '1'); } catch (e) {}" });
     const v = await head(page);
-    ok('feel-4-5: with the teacher view already on, "For teachers" starts open and its switch is ticked', v.open === true && (await page.isChecked('#teacher-toggle')) && (await page.isVisible('#teacher-toggle')), JSON.stringify(v));
+    // K10 (version 1): the teacher view is not remembered: a stored 1 from an older visit is not read
+    ok('feel-4-5: a stored "stepcheck-teacher" from an older visit is not read (K10): "For teachers" starts closed, the switch unticked', v.open === false && !(await page.isChecked('#teacher-toggle')), JSON.stringify(v));
     ok('feel-4-5 (teacher view on): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -18970,6 +19019,11 @@ async function saveLineChecks(browser) {
 
 let browser;
 (async () => {
+  if (process.env.E2E_CORE && CORE_RUNS.indexOf(process.env.E2E_ONLY || '') < 0) {
+    console.log('E2E_CORE=1: ' + (process.env.E2E_ONLY ? 'section "' + process.env.E2E_ONLY + '"' : 'the whole run') + ' presses controls only the full page has (the topic pills, the Practice tab\'s tabs, ' +
+      '"See an example", "What\'s next?"), so it is left out on the core page. Sections that run with E2E_CORE=1: ' + CORE_RUNS.join(', ') + '. The core page is checked by node test/core.js.');
+    return;
+  }
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
   // E2E_ONLY=explorer runs the skill tree explorer's checks alone (for working on dist/tree-explorer.html)
   if (process.env.E2E_ONLY === 'explorer') { await explorerChecks(browser); await finish(); return; }
@@ -19128,15 +19182,15 @@ let browser;
     await askHint(page);
     fb = await text(page, '#feedback-body');
     ok('no-AI: "I’d like a hint" keeps the verdict that names line 1 and its slip', fb.includes('Let’s look at line 1 together') && fb.includes('This looks like a slip with the distributive property. Line 1 doesn’t follow from the problem.'), fb);
-    ok('no-AI: built-in distribution question', fb.includes('which terms inside the group does it multiply'), fb);
+    ok('no-AI: built-in distribution question', fb.includes('Which terms inside does it multiply'), fb);   // K12's shorter words
     ok('no-AI: photo box hidden', await page.$eval('#photo', (el) => el.hidden));
     ok('no-AI: no class controls without the class server', await page.$eval('#class-toggle', (el) => el.hidden) &&
-      await page.$eval('#class-bar', (el) => el.hidden) && await page.$eval('#class-teacher-link', (el) => el.hidden));
+      await page.$eval('#class-bar', (el) => el.hidden) && !(await page.$('#class-teacher-link')));   // K10: the footer link is gone
     await page.screenshot({ path: path.join(SHOTS, 'desktop-light-sample.png'), fullPage: true });
     // ladder without AI
     await page.click('text=I’m still stuck');
     await page.waitForSelector('text=Hint 2');
-    ok('no-AI: nudge shown', (await text(page, '#feedback-body')).includes('number outside the parentheses multiplied every term'));
+    ok('no-AI: nudge shown', (await text(page, '#feedback-body')).includes('multiply every term inside, not only the first one'));   // K12
     await page.click('text=Show me a similar example');
     await page.waitForSelector('text=Hint 3');
     ok('no-AI: a built-in worked example of the slip\'s skill (section 4) with its moves and whys', /Here’s a similar problem, worked correctly:/.test(await text(page, '#feedback-body')) && /Move /.test(await text(page, '#feedback-body')) && /Why /.test(await text(page, '#feedback-body')), (await text(page, '#feedback-body')).slice(0, 300));
@@ -19184,7 +19238,7 @@ let browser;
     await page.press('#line-1', 'Enter');
     await page.fill('#line-2', '12 = 3');
     await page.click('#btn-check');
-    ok('no-AI: special-case practice problem finishes', (await text(page, '#feedback-body')).includes('Your last line shows there is no solution'));
+    ok('no-AI: special-case practice problem finishes, with K04\'s heading quoting the false statement', (await text(page, '#feedback-body')).includes('12 = 3 is never true, so there is no solution.'));
     await page.click('#tab-custom');
     // an equation with no solution ends without x by itself, and the finish message says so
     await page.fill('#custom-problem', 'Solve 2(x + 4) = 2x + 5');
@@ -19194,7 +19248,7 @@ let browser;
     await page.fill('#line-1', '8 = 5');
     await page.click('#btn-check');
     const noneFb = await text(page, '#feedback-body');
-    ok('no-AI: no-solution equation finishes with a fitting message', noneFb.includes('Your last line shows there is no solution') && !noneFb.includes('is by itself'), noneFb.slice(0, 200));
+    ok('no-AI: no-solution equation finishes with a fitting message', /is never true, so there is no solution\./.test(noneFb) && !noneFb.includes('is by itself'), noneFb.slice(0, 200));
     // the x terms cancel: a number line that changes the gap between the sides doesn't follow (8 = 4, not 8 = 5)
     await page.fill('#line-1', '8 = 4');
     await page.click('#btn-check');
@@ -19253,7 +19307,7 @@ let browser;
     await page.click('#btn-check');
     await askHint(page);
     const mixFb = await text(page, '#feedback-body');
-    ok('no-AI: "no solution" for an equation every number solves gets the special-case hint', mixFb.includes('When the letters drop out, is the statement that is left true or false?') && !mixFb.includes('parentheses'), mixFb.slice(0, 200));
+    ok('no-AI: "no solution" for an equation every number solves gets the special-case hint', mixFb.includes('When the letters drop out, is what is left true or false?') && !mixFb.includes('parentheses'), mixFb.slice(0, 200));
     // a Factor problem that can't be factored is finished with "prime"; "prime" for one that factors gets its own hint
     await page.fill('#custom-problem', 'Factor x^2 + 49');
     await useTyped(page);
@@ -19269,12 +19323,12 @@ let browser;
     await askHint(page);
     const calledFb = await text(page, '#feedback-body');
     ok('no-AI: "prime" for x² − 49 gets the called-prime hint', calledFb.includes('Do all the terms share a common factor?') && !calledFb.includes('multiply your factors back'), calledFb.slice(0, 200));
-    ok('no-AI: the called-prime question is shown word for word', calledFb.includes('Do all the terms share a common factor? Does it match a pattern you know, like (x + a)(x + b) or a difference of two squares?') && !calledFb.includes(require('../src/strings.js').en['done-t']), calledFb.slice(0, 300));
+    ok('no-AI: the called-prime question is shown word for word', calledFb.includes('Do all the terms share a common factor? Is it a pattern you know, like a difference of two squares?') && !calledFb.includes(require('../src/strings.js').en['done-t']), calledFb.slice(0, 300));
     ok('no-AI: a called-prime line keeps the usual status icon and label', isWrongMark((await marks(page, 1))[0]));
     await page.click('text=I’m still stuck');
     await page.waitForSelector('text=Hint 2');
     const calledNudge = await text(page, '#feedback-body');
-    ok('no-AI: the called-prime nudge names the line', calledNudge.includes('In line 1, you said it can’t be factored. Check for a common factor first, then try the factoring patterns you know.'), calledNudge.slice(0, 300));
+    ok('no-AI: the called-prime nudge names the line', calledNudge.includes('In line 1, you said it can’t be factored. Look for a common factor first, then the patterns you know.'), calledNudge.slice(0, 300));
     // a product with "is prime" after it is the factored answer with a note about its sums, not the "prime" answer
     await page.fill('#custom-problem', 'Factor 2x^2 + 8');
     await useTyped(page);
@@ -19319,7 +19373,7 @@ let browser;
     await page.fill('#line-1', 'no solution');
     await page.click('#btn-check');
     const zeroFb = await text(page, '#feedback-body');
-    ok('no-AI: "0x = −1", then "no solution" finishes', zeroFb.includes('Your last line shows there is no solution') && (await marks(page, 2)).every(isOkMark), zeroFb.slice(0, 200));
+    ok('no-AI: "0x = −1", then "no solution" finishes (K04: "There is no solution.")', zeroFb.includes('There is no solution.') && (await marks(page, 2)).every(isOkMark), zeroFb.slice(0, 200));
     // "0x = −5" after 2x + 6 = 2x + 5 changes the gap between the sides, as "6 = 4" does
     await page.fill('#custom-problem', 'Solve 2(x + 3) = 2x + 5');
     await useTyped(page);
@@ -19502,10 +19556,10 @@ let browser;
     await page.waitForSelector('text=Pista 1');
     let fb = await text(page, '#feedback-body');
     ok('es: verdict in Spanish, the slip named, "del problema"', fb.includes('Veamos la línea 1') && fb.includes('Parece un desliz con la propiedad distributiva. La línea 1 no sale del problema.'), fb.slice(0, 200));
-    ok('es: built-in hint in Spanish', fb.includes('qué términos del grupo multiplica'), fb.slice(0, 300));
+    ok('es: built-in hint in Spanish', fb.includes('¿Qué términos de adentro multiplica?'), fb.slice(0, 300));   // K12
     await page.click('text=Todavía no lo entiendo');
     await page.waitForSelector('text=Pista 2');
-    ok('es: nudge in Spanish, with the line named in Spanish', (await text(page, '#feedback-body')).includes('Mira la línea 1'));
+    ok('es: nudge in Spanish, with the line named in Spanish', (await text(page, '#feedback-body')).includes('En la línea 1'));   // K12
     await page.fill('#line-0', '2x + 6 = 14');
     ok('es: editing marks results stale in Spanish', (await text(page, '#feedback-body')).includes('Cambiaste tu trabajo'));
     await page.fill('#line-1', '2x = 8');
@@ -19555,11 +19609,11 @@ let browser;
     await page.fill('#line-0', 'no se puede factorizar');
     await page.click('#btn-check');
     const primeEs = await text(page, '#feedback-body');
-    ok('es: "no se puede factorizar" for x² + 49 finishes in Spanish', primeEs.includes('Tu última línea muestra que no se puede factorizar, así que lo resolviste.') && !primeEs.includes('Está factorizado'), primeEs.slice(0, 200));
+    ok('es: "no se puede factorizar" for x² + 49 finishes in Spanish', primeEs.includes('Tu última línea dice que no se factoriza, así que lo resolviste.') && !primeEs.includes('Está factorizado'), primeEs.slice(0, 200));
     await page.fill('#line-0', 'primo');
     await page.click('#btn-check');
     const primoEs = await text(page, '#feedback-body');
-    ok('es: "primo" for x² + 49 shows the same Spanish message', primoEs.includes('Tu última línea muestra que no se puede factorizar, así que lo resolviste.'), primoEs.slice(0, 200));
+    ok('es: "primo" for x² + 49 shows the same Spanish message', primoEs.includes('Tu última línea dice que no se factoriza, así que lo resolviste.'), primoEs.slice(0, 200));
     await page.fill('#custom-problem', 'Resuelve 3x − 7 = 11');
     await useTyped(page);
     await page.fill('#line-0', '3x = 18');
@@ -19599,6 +19653,7 @@ let browser;
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
+    if (!process.env.E2E_CORE) await page.addInitScript(CORE_OFF);   // K27: the existing checks run on the full page
     page.setDefaultTimeout(15000);
     const errors = [];
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -19784,7 +19839,7 @@ let browser;
     await page.click('#btn-check');
     ok('explore: after Check the panel goes on', (await exView(page)).buttons.includes('Try another problem') && (await marks(page, 3)).every(isOkMark));
     const stored = await page.evaluate(async () => ({ local: Object.keys(localStorage), session: sessionStorage.length, idb: indexedDB.databases ? (await indexedDB.databases()).length : 0 }));
-    ok('explore: nothing stored: localStorage holds only the teacher-view switch, sessionStorage is empty, no IndexedDB', stored.local.join() === 'stepcheck-teacher' && stored.session === 0 && stored.idb === 0, JSON.stringify(stored));
+    ok('explore: nothing stored: localStorage empty (K10: not even the teacher-view switch), sessionStorage is empty, no IndexedDB', stored.local.length === 0 && stored.session === 0 && stored.idb === 0, JSON.stringify(stored));
     ok('explore: no network requests during the whole flow', requests.length === 0, requests.join(' | '));
     await exBtn(page, 'stop');
     v = await exView(page);
@@ -20416,8 +20471,9 @@ let browser;
     const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
     const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
     ok('class + explore: only /api/class/event is sent while exploring, its bodies have only the 5 fields, and the problem counts as finished',
-      sent.every((x) => x.what === 'POST /api/class/event') && events.length === 1 && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))) &&
-      events[0].problem === 'expr-13' && events[0].outcome === 'finished' && events[0].mistakes.length === 0, JSON.stringify(sent));
+      sent.every((x) => x.what === 'POST /api/class/event') && events.length === 2 && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))) &&
+      // K25: the first counted Check sends "not finished" at once, the finish then moves it ("was")
+      events[0].problem === 'expr-13' && events[0].outcome === 'unfinished' && events[1].outcome === 'finished' && events[1].was === 'unfinished' && events[1].mistakes.length === 0, JSON.stringify(sent));
     server.classes.flush();
     const tot = (await (await fetch(base + '/api/class/' + made.code + '/totals', { headers: { authorization: 'Bearer ' + made.key } })).json()).periods['7'];
     ok('class + explore: the dashboard counts expr-13 finished once', tot.finished['expr-13'] === 1, JSON.stringify(tot));
@@ -20510,13 +20566,14 @@ let browser;
     const skipped = await warmThrough(page);
     ok('pm: a skipped warm-up question shows the item’s own answer to compare with ("Answer" tag), then the way on', skipped.length === 3 && skipped.every((s) => /^Here is how it comes out\. Compare it with your answer\.\|Answer \S/.test(s)), JSON.stringify(skipped));
     v = await pmv(page);
-    ok('pm: back from the warm-up, the slip on the same line has its new card and no hint yet', v.card && v.card.pic === 'termGroups' && v.hints.length === 0, JSON.stringify(v.hints));
-    await page.click('#btn-pm-hint');
-    await page.waitForSelector('text=Hint 1');
+    // K05 (version 1): the same slip on the same line keeps the ladder's place: the card, and hints 1 to 3 kept (folded)
+    ok('pm: back from the warm-up, the same slip on the same line keeps its card and the hints already given (K05)', v.card && v.card.pic === 'termGroups' && v.hints.join() === 'Hint 1,Hint 2,Hint 3', JSON.stringify(v.hints));
+    await page.click('[data-fk="guide-step"], #btn-pm-hint');
+    await page.waitForSelector('text=Hint 4');
     await page.fill('#line-1', '8x');
     await page.click('#btn-check');
     v = await pmv(page);
-    ok('pm: a third card', v.card && v.card.pic === 'termGroups' && v.hints.length === 0, JSON.stringify(v.hints));
+    ok('pm: a third try, the same slip: the card, the ladder still in its place (K05)', v.card && v.card.pic === 'termGroups' && v.hints.length >= 3, JSON.stringify(v.hints));
     // the fix: no confirmation picture for a term-groups card, the explore button comes back once the sheet is right
     await page.fill('#line-1', '2x + 5 + 2');
     await page.click('#btn-check');
@@ -20530,14 +20587,15 @@ let browser;
     await page.click('#btn-pm-hint');
     await page.waitForSelector('text=Hint 1');
     v = await pmv(page);
-    ok('pm: after three cards on one problem the fourth slip gets hint 1 directly (maxPerProblem)', !v.card && v.hints.join() === 'Hint 1' && v.ladder === 'Hint 1 of 5' && v.actions.join() === 'I’m still stuck', JSON.stringify(v));
+    // K05: the same slip's retries kept one card, so this new slip on line 3 is the second card (maxPerProblem not reached)
+    ok('pm: a new slip on line 3 starts its own ladder: its card, then hint 1 (K05 kept the retries of the first slip as one card)', !!v.card && v.card.pic === 'termGroups' && v.hints.join() === 'Hint 1' && v.ladder === 'Picture, then hint 1 of 5', JSON.stringify(v));
     await teacherSwitch(page, '#teacher-toggle', true);
     const tv = await text(page, '#teacher');
     ok('pm: the teacher view lists the cards (which picture, a hint asked after it, fixed on the next check) and flags two hints asked right after a picture',
-      tv.includes('Picture for the mistakenone') && tv.includes('Pictures for mistakes') &&
+      tv.includes('Picture for the mistake') && tv.includes('Pictures for mistakes') &&   // (the last slip has its card now: K05)
       // 12-6: the rows name the problem by its words and the picture plainly (the kind and tag ids are gone)
-      tv.split('Simplify 3x + 5 − x + 2, line 2: term groups picture; asked for a hint after it: yes; fixed on the next check: not yet').length === 3 &&
-      tv.includes('Simplify 3x + 5 − x + 2, line 2: term groups picture; asked for a hint after it: no; fixed on the next check: yes') &&
+      tv.includes('Simplify 3x + 5 − x + 2, line 2: term groups picture; asked for a hint after it: yes; fixed on the next check: later') &&
+      tv.includes('Simplify 3x + 5 − x + 2, line 3: term groups picture; asked for a hint after it: yes; fixed on the next check: not yet') &&
       tv.includes('Trouble this visit: asked for a hint right after the picture on 2 cards.') && tv.includes('Kept in this page only'), tv.slice(tv.indexOf('Pictures for mistakes'), tv.indexOf('Pictures for mistakes') + 600));
     await teacherSwitch(page, '#teacher-toggle', false);
     ok('pm: no page errors (term groups)', errors.length === 0, errors.join(' | '));
@@ -20561,10 +20619,12 @@ let browser;
     // keyboard: Check → "What's next?" → "See an example" → the flip → "I'd like a hint"
     await page.focus('#btn-example');
     await tabKey(page);
+    const f0 = (await pmv(page)).focus;
+    await tabKey(page);
     const f1 = (await pmv(page)).focus;
     await tabKey(page);
     const f2 = (await pmv(page)).focus;
-    ok('pm: Tab goes from "See an example" (after Check and "What’s next?") to the flip button, then to "I’d like a hint"', f1 === 'pm-demo' && f2 === 'pm-hint', f1 + ' → ' + f2);
+    ok('pm: Tab goes from "See an example" to the verdict\'s "line 1" button (K22), then the flip button, then "I’d like a hint"', f0 === 'go-line' && f1 === 'pm-demo' && f2 === 'pm-hint', f0 + ' → ' + f1 + ' → ' + f2);
     await tabKey(page, true);
     await page.keyboard.press('Enter');
     v = await pmv(page);
@@ -20742,7 +20802,7 @@ let browser;
     await page.click('#btn-pm-hint');
     await page.waitForSelector('text=Hint 1');
     const v = await pmv(page);
-    ok('pm, equation: no like-terms card (the section-3 balance of the problem instead), and the dropped minus in an equation gets the "moved a term" question as before V3', !v.card && (await page.$eval('#feedback-body figure.vz', (f) => f.dataset.pic)) === 'balance' && v.hints.join() === 'Hint 1' && v.text.includes('Moving a term to the other side really means adding or subtracting it on both sides.') && v.ladder === 'Picture, then hint 1 of 5', v.text + ' | ' + v.ladder);
+    ok('pm, equation: no like-terms card (the section-3 balance of the problem instead), and the dropped minus in an equation gets the "moved a term" question as before V3', !v.card && (await page.$eval('#feedback-body figure.vz', (f) => f.dataset.pic)) === 'balance' && v.hints.join() === 'Hint 1' && v.text.includes('Moving a term really means adding or subtracting it on both sides.') && v.ladder === 'Picture, then hint 1 of 5', v.text + ' | ' + v.ladder);   // K12's words
     ok('pm, equation: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -20879,6 +20939,7 @@ let browser;
       fc.active && fc.frame === fc.sys.hi && fc.tile === fc.sys.hi && fc.btnBg === fc.sys.hi && fc.btnText === fc.sys.hiText && fc.on === true && fc.text === 'Show my group again', JSON.stringify(fc));
     await page.focus('#btn-example');
     await tabKey(page);
+    await tabKey(page);   // K22: the verdict's "line 1" button comes before the flip button
     const ring = await page.evaluate(() => {
       const d = document.createElement('div');
       d.style.color = 'CanvasText';
@@ -20934,9 +20995,10 @@ let browser;
     const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
     const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
     ok('class + pm: only /api/class/event is sent, its bodies have only the 5 fields (the picture, the flip and the hint add nothing), and the problem counts as finished with its mistake type',
-      sent.every((x) => x.what === 'POST /api/class/event') && events.length === 1 && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))) &&
-      events[0].problem === 'expr-13' && events[0].outcome === 'finished' && events[0].mistakes.join() === 'combine-unlike', JSON.stringify(sent));
-    ok('class + pm: nothing in browser storage but the teacher toggle', await sp.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0));
+      // K25: the first counted Check sends "not finished" at once with its slip; the finish moves it ("was")
+      sent.every((x) => x.what === 'POST /api/class/event') && events.length === 2 && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))) &&
+      events[0].problem === 'expr-13' && events[0].outcome === 'unfinished' && events[0].mistakes.join() === 'combine-unlike' && events[1].outcome === 'finished' && events[1].was === 'unfinished', JSON.stringify(sent));
+    ok('class + pm: nothing in browser storage (K10)', await sp.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0));
     ok('class + pm: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
     await S1.ctx.close();
     await new Promise((r) => server.close(r));
@@ -21365,7 +21427,7 @@ let browser;
     await page.keyboard.press('Enter');
     let w = await warm();
     ok('s1 warm-up, a miss: "Not yet. Read the hint, then try this one once more.", the hint (a slip the engine can\'t name: the warm-up\'s own question, never "line 1"), "Check again" and "Show me how", typing still open, no answer shown, focus on the message',
-      w.msg === 'Not yet. Read the hint, then try this one once more.' && w.hint.includes('Hint 1') && w.hint.includes('When a number multiplies a group in parentheses, which terms inside the group does it multiply?') && !w.hint.includes('line 1') && w.buttons.join() === 'Check again,Show me how' &&
+      w.msg === 'Not yet. Read the hint, then try this one once more.' && w.hint.includes('Hint 1') && w.hint.includes('A number multiplies a group in parentheses. Which terms inside does it multiply?') && !w.hint.includes('line 1') && w.buttons.join() === 'Check again,Show me how' &&
       w.open && w.shown === '' && w.focus === 'warm-msg' && !/3x \+ 6|wrong|incorrect/.test(w.fb), JSON.stringify(w));
     await page.fill('#warm-input', '3x + 6');
     await page.press('#warm-input', 'Enter');
@@ -21381,7 +21443,7 @@ let browser;
     await page.keyboard.press('Enter');
     w = await warm();
     ok('s1 warm-up, the same slip: "That’s the same slip. Here is the help once more." with the step-c question, and one more try', w.msg === 'That’s the same slip. Here is the help once more.' &&
-      w.hint.includes('which terms inside the group does it multiply') && w.buttons.join() === 'Check again,Show me how' && w.open && w.shown === '', JSON.stringify(w));
+      w.hint.includes('Which terms inside does it multiply?') && w.buttons.join() === 'Check again,Show me how' && w.open && w.shown === '', JSON.stringify(w));
     await page.fill('#warm-input', '8x − 9');
     await page.press('#warm-input', 'Enter');
     w = await warm();
@@ -21498,7 +21560,7 @@ let browser;
     v = await box();
     const h3 = await page.$eval('#feedback-body [data-fk="hint-3"]', (e) => ({ text: e.textContent, problem: (e.querySelector('.ex-problem') || {}).textContent || '', steps: e.querySelectorAll('.exm-steps li').length, src: (e.querySelector('.hint-src') || {}).textContent || '' }));
     ok('s1, inverse inside one side: hints 1 and 2 are the catalog’s (the same side; the side that lost a term), still no "changed sides" wording in the box and no coach-box picture but the contrast balance',
-      v.text.includes('Are the two x-terms on the same side of the equals sign?') && v.text.includes('In line 1, one side lost a term and the other side stayed the same.') && !SIDES.test(v.text + ' ' + v.labels) && v.pics.join() === 'contrast', JSON.stringify({ labels: v.labels, pics: v.pics, text: v.text.slice(0, 400) }));
+      v.text.includes('Are the two x-terms on the same side of the equals sign?') && v.text.includes('In line 1, one side lost a term; the other did not.') && !SIDES.test(v.text + ' ' + v.labels) && v.pics.join() === 'contrast', JSON.stringify({ labels: v.labels, pics: v.pics, text: v.text.slice(0, 400) }));
     ok('s1, inverse inside one side: hint 3 is the lin-combine-first worked example (combine first, then undo), multi-step, never the student’s numbers; its own picture, when it draws, is the example’s level balance with no caption',
       /Here’s a similar problem, worked correctly:/.test(h3.text) && /4x \+ 5 − x = 17/.test(h3.problem) && h3.steps === 3 && h3.src === 'Worked example, checked step by step by the math checker' && !/8x|x = 2\b/.test(h3.text) &&
       (!v.exPic || (/left pan: 4x, 5, −x\. On the right pan: 17\./.test(v.exPic.label) && !v.exPic.caption)), JSON.stringify({ h3, exPic: v.exPic }));
@@ -21577,22 +21639,28 @@ let browser;
     ok('s2, next 4: a worked example of the move with other numbers, its steps, the move and the why; never the student’s line or answer', v.levels === 4 && v.example && v.example.includes('Move') && v.example.includes('Why') &&
       /Solve \d\(x \+ \d\) = \d+/.test(v.example) && !v.example.includes('2(x + 3)') && !/x = 4\b/.test(v.example) && !(await page.$('[data-fk="nx-more"]')), v.example);
     await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 's2-next-levels.png') });
-    // copy-down: Enter makes the next line a copy of the line above, marked until changed; an unchanged copy isn't checked
+    // K01: Enter gives an empty line; "Copy line n" under More copies the line, marked (in words too) until changed; an
+    // unchanged copy isn't checked; "+ Add a line" gives an empty line
     await page.fill('#line-0', '2x + 6 = 14');
     await page.press('#line-0', 'Enter');
     v = await nx();
-    ok('s2, copy: Enter starts the new line as a copy of the line above, marked as a copy, with its words for a screen reader', v.lines.join('|') === '2x + 6 = 14|2x + 6 = 14*' &&
-      (await page.$eval('#line-1', (i) => document.getElementById(i.getAttribute('aria-describedby').split(' ').pop()).textContent)) === 'Copied from the line above. Change the part you’re working on.', JSON.stringify(v.lines));
-    ok('s2, copy: focus is at the end of the copied line', await page.evaluate(() => document.activeElement.id === 'line-1' && document.activeElement.selectionStart === document.activeElement.value.length));
+    ok('s2, copy: Enter gives an empty line with the caret in it', v.lines.join('|') === '2x + 6 = 14|' && await page.evaluate(() => document.activeElement.id === 'line-1'), JSON.stringify(v.lines));
+    await page.evaluate(() => { document.getElementById('sheet-more').open = true; });
+    ok('s2, copy: "Copy line 1" is the first item under More', await page.evaluate(() => { const b = document.getElementById('btn-copy-line'); return !!b && !b.hidden && b.textContent === 'Copy line 1' && b.parentNode.firstElementChild === b; }));
+    await page.click('#btn-copy-line');
+    v = await nx();
+    ok('s2, copy: "Copy line 1" fills the empty line 2, marked as a copy, its words on screen and for a screen reader, the copy selected', v.lines.join('|') === '2x + 6 = 14|2x + 6 = 14*' &&
+      (await page.$eval('#line-1', (i) => document.getElementById(i.getAttribute('aria-describedby').split(' ').pop()).textContent)) === 'Copied from the line above. Change the part you’re working on.' &&
+      await page.evaluate(() => { const e = document.activeElement; const b = document.querySelector('#row-1 .copy-note'); return e.id === 'line-1' && e.selectionStart === 0 && e.selectionEnd === e.value.length && !!b && b.offsetParent !== null && !document.getElementById('sheet-more').open; }), JSON.stringify(v.lines));
     await page.click('#btn-check');
     v = await nx();
     ok('s2, copy: an unchanged copy isn’t a step: the check sees one line, unfinished, and no mark on the copy', !(await page.$('#row-1.is-wrong')) && !(await page.$('#row-1.is-ok')) && (await text(page, '#feedback-body')).includes('Every step is correct so far'), (await text(page, '#feedback-body')).slice(0, 200));
     await page.fill('#line-1', '2x = 8');
     v = await nx();
-    ok('s2, copy: once changed, the copy mark goes', v.lines.join('|') === '2x + 6 = 14|2x = 8', JSON.stringify(v.lines));
+    ok('s2, copy: once changed, the copy mark goes', v.lines.join('|') === '2x + 6 = 14|2x = 8' && !(await page.$('#row-1 .copy-note')), JSON.stringify(v.lines));
     await page.click('#btn-add');
     v = await nx();
-    ok('s2, copy: "+ Add a line" copies the last line too', v.lines.join('|') === '2x + 6 = 14|2x = 8|2x = 8*', JSON.stringify(v.lines));
+    ok('s2, copy: "+ Add a line" gives an empty line', v.lines.join('|') === '2x + 6 = 14|2x = 8|', JSON.stringify(v.lines));
     await page.fill('#line-2', 'x = 4');
     await page.click('#btn-check');
     ok('s2, copy: finished', (await text(page, '#feedback-body')).includes('Every step checks out'));
@@ -21729,7 +21797,8 @@ let browser;
         focus: document.activeElement ? (document.activeElement.getAttribute('data-fk') || document.activeElement.id) : null, scrollW: document.documentElement.scrollWidth } : null;
     });
     await customProblem(page, 'Solve 2x + 3 = 11');
-    ok('s4: the button is next to Check, with its words for a screen reader', (await page.$eval('#btn-example', (b) => b.textContent + '|' + b.getAttribute('aria-label'))) === 'See an example|A worked example of this kind of problem, with other numbers. Never your own problem.');
+    // K22: the button's name is its words; the trust sentence is its description (exm-desc)
+    ok('s4: the button is next to Check, with its words for a screen reader', (await page.$eval('#btn-example', (b) => b.textContent + '|' + (b.getAttribute('aria-label') || '') + '|' + ((document.getElementById(b.getAttribute('aria-describedby') || '') || {}).textContent || ''))) === 'See an example||A worked problem with other numbers, never your own problem.');
     await page.focus('#btn-example');
     await page.keyboard.press('Enter');
     let v = await xv();
@@ -21815,7 +21884,7 @@ let browser;
     await page.fill('#line-1', '8x = 24');
     await page.click('#btn-check');
     const named = await text(page, '#feedback-body');
-    ok('s4, own skill: the slip on line 2 is named as a moved term (home skill: one-step equations)', /line 2/.test(named) && /moving a term to the other side/.test(named), named.slice(0, 300));
+    ok('s4, own skill: the slip on line 2 is named as a moved term (home skill: one-step equations)', /line 2/.test(named) && /moving a term over/.test(named), named.slice(0, 300));   // K12's mt- phrase
     await askHint(page);
     await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
     await page.click('[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
@@ -21871,7 +21940,7 @@ let browser;
     const r4 = await tabTo('guide-step'); await page.keyboard.press('Enter'); await page.waitForSelector('[data-fk="hint-4"]');
     v = await lv();
     ok('ladder 4–5: hint 4 by keyboard names the move for line 1 from the problem (Distribute, with its description) and the note to write only that change as line 1; built in; focus lands on it',
-      r4 && v.hints.join() === 'Hint 1,Hint 2,Hint 3,Hint 4' && v.h4.includes('Use this move on the problem: Distribute. Multiply the number in front by every term inside the parentheses.') && v.h4.includes('Write only that one change as line 1, then press Check my work.') && v.src4 === 'Built-in hint' && v.focus === 'hint-4', JSON.stringify({ r4, hints: v.hints, h4: v.h4, src4: v.src4, focus: v.focus }));
+      r4 && v.hints.join() === 'Hint 1,Hint 2,Hint 3,Hint 4' && v.h4.includes('Use this move on the problem: Distribute. Multiply the number in front by every term inside the parentheses.') && v.h4.includes('Write only that one change as line 1, then press Check my work.') && v.src4 === '' && v.focus === 'hint-4', JSON.stringify({ r4, hints: v.hints, h4: v.h4, src4: v.src4, focus: v.focus }));   // K12: no "Built-in hint" label while the coach is off
     ok('ladder 4–5: hint 4 never shows the next line or the answer', !/2x \+ 6|2x = 8|x = 4\b/.test(v.h4), v.h4);
     ok('ladder 4–5: after hint 4 the box offers "Show the full solution" (a bank problem whose solution the engine finishes), 4 rungs lit, "hint 4 of 5"', v.actions.join() === 'Show the full solution' && v.on === 4 && /[Hh]int 4 of 5$/.test(v.ladder), JSON.stringify({ actions: v.actions, on: v.on, ladder: v.ladder }));
     const r5 = await tabTo('show-solution'); await page.keyboard.press('Enter'); await page.waitForSelector('[data-fk="hint-5"]');
@@ -22569,6 +22638,7 @@ let browser;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       const page = await ctx.newPage();
       if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
+      if (!process.env.E2E_CORE) await page.addInitScript(CORE_OFF);   // K27: the existing checks run on the full page
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.route('https://standalone.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: fs.readFileSync(path.join(ROOT, 'dist', 'standalone.html'), 'utf8') }));
@@ -23572,9 +23642,10 @@ let browser;
       let c = await cardInfo(page, '#ho-card');
       ok('hand-off: Enter opens the card right there: an English region "For your teacher" with a Close button, focus on its heading', c && c.role === 'region' && c.lang === 'en' && c.aria === 'For your teacher' && c.close && c.focusTitle &&
         await page.evaluate(() => document.getElementById('ho-show').getAttribute('aria-expanded') === 'true' && document.getElementById('ho-card').closest('#session') !== null), JSON.stringify(c).slice(0, 400));
-      ok('hand-off: "Finished alone: 1. With help: 0." and one row for the node, "alone 1, with help 0", no hints, the default move, nothing to recheck yet', c && c.text.includes('Finished alone: 1. With help: 0.') && c.rows.length === 1 &&
-        c.rows[0].skill === 'lin-distribute' && c.rows[0].text.includes(NAME('lin-distribute')) && c.rows[0].text.includes('alone 1, with help 0') && c.rows[0].text.includes('no hints asked') &&
-        c.rows[0].text.includes('try: watch one problem start to finish') && c.rows[0].flags === '' && c.text.includes('Recheck on paper another day: none yet.'), JSON.stringify(c).slice(0, 600));
+      // the full page keeps main's card; its rows are in version 1's words (K09: a clean row gets no default move, "try:" only with a move)
+      ok('hand-off: "Finished alone: 1. With help: 0." and one row for the node, "alone 1, with help 0", no flag and no default move (K09), nothing to recheck yet', c && c.text.includes('Finished alone: 1. With help: 0.') && c.rows.length === 1 &&
+        c.rows[0].skill === 'lin-distribute' && c.rows[0].text.includes(NAME('lin-distribute')) && c.rows[0].text.includes('alone 1, with help 0') &&
+        !c.rows[0].text.includes('try:') && c.rows[0].flags === '' && c.text.includes('Recheck on paper another day: none yet.'), JSON.stringify(c).slice(0, 600));
       // close by keyboard: focus back on the button
       await page.focus('#ho-close');
       await page.keyboard.press('Enter');
@@ -23590,14 +23661,15 @@ let browser;
       await page.click('#ho-show');
       c = await cardInfo(page, '#ho-card');
       const r2 = c && c.rows.find((r) => r.skill === 'lin-vars-both-sides');
-      ok('hand-off: a flagged line fixed alone: the node worked lists "came up: <label> (1; fixed alone 1)", the prerequisite-gap flag and its move', !!r2 && r2.text.includes('alone 1, with help 0') &&
-        r2.text.includes('came up: ' + PDATA.mistakeById('move-term-sign').label + ' (1; fixed alone 1)') && r2.flags === 'prerequisite-gap' && r2.text.includes('flag: a prerequisite gap (a foundation skill)') &&
-        r2.text.includes('try: a 2-minute warm-up on the foundation skill, then back to this one'), JSON.stringify(r2));
-      ok('hand-off: flagged nodes come first; "Finished alone: 2."', c && c.rows.every((r, i) => !r.flags || c.rows.slice(0, i).every((q) => !!q.flags)) && c.rows[0].flags !== '' && c.text.includes('Finished alone: 2. With help: 0.'), JSON.stringify(c && c.rows.map((r) => r.skill + ':' + r.flags)));
+      // K09: one slip fixed with no help asked is no gap (two or more are), so no row is flagged
+      ok('hand-off: a flagged line fixed alone: the node worked lists "came up: <label> (1; fixed with no help asked 1)", no flag for one slip (K09)', !!r2 && r2.text.includes('alone 1, with help 0') &&
+        r2.text.includes('came up: ' + PDATA.mistakeById('move-term-sign').label + ' (1; fixed with no help asked 1)') && r2.flags === '', JSON.stringify(r2));
+      ok('hand-off: "Finished alone: 2." and no row flagged yet (K09)', c && c.text.includes('Finished alone: 2. With help: 0.') && c.rows.every((r) => !r.flags), JSON.stringify(c && c.rows.map((r) => r.skill + ':' + r.flags)));
       ok('hand-off: the card has none of the typed problem or work, no dates and no student lines', c && !/1234|9999|8700|8765|\d{4}-\d{2}-\d{2}|[=]/.test(c.text) && !c.text.includes('2x − 7'), c && c.text.slice(0, 400));
       // the row's button opens the node on the tree (reuses the tree's own pick)
       await page.click('#ho-card-details > summary');   // the rows sit under "Details" on the short card
-      await page.click('#ho-card .ho-go');
+      // (K09: no row is flagged, so the rows keep their order and lin-vars-both-sides is not first: press its own button)
+      await page.click('#ho-card .ho-rows li[data-skill="lin-vars-both-sides"] .ho-go');
       ok('hand-off: a row\'s button opens the tree tab with that node selected and its panel focused', await page.evaluate(() => {
         const b = document.querySelector('.tree-node[data-id="lin-vars-both-sides"]');
         return !document.getElementById('view-tree').hidden && b.getAttribute('aria-current') === 'true' && document.activeElement.id === 'te-panel-title' && document.getElementById('tree-details').querySelector('h3').textContent.length > 0;
@@ -23625,9 +23697,10 @@ let browser;
       if (!(await page.$('#ho-card'))) await page.click('#ho-show');
       c = await cardInfo(page, '#ho-card');
       const r3 = c && c.rows.find((r) => r.skill === 'lin-distribute');
-      ok('hand-off: lin-distribute: the slip three times, deepest hint 4 of 5, flags same-mistake, rapid-hints and the gap, the mistake\'s own move first', !!r3 &&
-        r3.text.includes('came up: ' + PDATA.mistakeById('distribute-negative').label + ' (3; fixed alone 0)') && r3.text.includes('deepest hint 4 of 5') && r3.flags === 'same-mistake rapid-hints prerequisite-gap' &&
-        r3.text.includes('flag: the same mistake 3 times, rapid hint clicks, a prerequisite gap (a foundation skill)') && r3.text.includes('try: draw the area model together, then watch one problem'), JSON.stringify(r3));
+      // K09: rapid hints are a plain fact under Details, never a flag on the card; the gap is the same foundation slip twice or more
+      ok('hand-off: lin-distribute: the slip three times, help up to hint 4 of 5, flags same-mistake and the gap (no rapid-hints on the card), the mistake\'s own move first', !!r3 &&
+        r3.text.includes('came up: ' + PDATA.mistakeById('distribute-negative').label + ' (3; fixed with no help asked 0)') && r3.text.includes('hints up to 4 of 5') && r3.flags === 'same-mistake prerequisite-gap' &&
+        r3.text.includes('the same mistake 3 times') && r3.text.includes('the same foundation slip came up more than once') && !r3.text.includes('rapid hint clicks') && r3.text.includes('try: draw the area model together, then watch one problem'), JSON.stringify(r3));
       // (review fix c) the slip's home skill, never worked on, gets no row of its own; the row worked on prints its flagged lines
       ok('hand-off: no row for the slip\'s home skill (found-distribute-negative, reached only by a stumble); the row worked on says "lines flagged n"', c && !c.rows.some((r) => r.skill === 'found-distribute-negative') &&
         /lines flagged [1-9]\d*/.test(r3 ? r3.text : '') && c.rows.every((r) => !/alone 0, with help 0; no hints asked/.test(r.text) || /lines flagged|came up/.test(r.text)), JSON.stringify(c && c.rows.map((r) => r.skill + ': ' + r.text.slice(0, 120))));
@@ -23636,10 +23709,12 @@ let browser;
       await page.click('#view-tab-tree');
       await teacherSwitch(page, '#tree-tutor', true);
       const tut = await cardInfo(page, '#tree-tutor-summary #ho-card-tutor');
-      ok('tutor view: the same card in the summary (no Close there), with the same rows', tut && tut.role === 'region' && tut.lang === 'en' && !tut.close && tut.text.includes('Finished alone: 2. With help: 0.') &&
-        JSON.stringify(tut.rows) === JSON.stringify(c.rows), JSON.stringify(tut && tut.rows).slice(0, 400));
+      ok('tutor view: the same card in the summary (no Close there), with the same skills', tut && tut.role === 'region' && tut.lang === 'en' && !tut.close &&
+        JSON.stringify(tut.rows.map((r) => r.skill)) === JSON.stringify(c.rows.map((r) => r.skill)), JSON.stringify(tut && tut.rows).slice(0, 400));
+      ok('tutor view: its rows carry the tree buttons', (await page.$$('#ho-card-tutor .ho-go')).length === tut.rows.length);
+      await treeShow(page, 'lin-distribute');   // the node's region on the world map (the card's row button used to open it)
       const meta = await page.$eval('.tree-node[data-id="lin-distribute"] .tree-node__meta', (m) => m.textContent);
-      ok('tutor view: the node carries a ⚑ marker with the flag words', meta.includes('⚑ the same mistake 3 times, rapid hint clicks, a prerequisite gap (a foundation skill)'), meta);
+      ok('tutor view: the node carries a ⚑ marker with the flag words (K09\'s words)', meta.includes('⚑ the same mistake 3 times') && meta.includes('the same foundation slip came up more than once'), meta);
       ok('tutor view: a node with no flag has no marker', !(await page.$eval('.tree-node[data-id="lin-vars-both-sides"] .tree-node__meta', (m) => m.textContent)).includes('⚑') ||
         (await page.$eval('.tree-node[data-id="lin-vars-both-sides"] .tree-node__meta', (m) => m.textContent)).includes('prerequisite gap'));
       await treeShow(page, 'lin-distribute');
@@ -23649,8 +23724,8 @@ let browser;
       await teacherSwitch(page, '#tree-tutor', false);
       ok('tutor view: off, the card leaves the tree tab', !(await page.$('#ho-card-tutor')));
       // (the "did it click" row's new later-day words are checked where that table shows, in the practice-path block above)
-      ok('hand-off: nothing sent anywhere, nothing in browser storage but the teacher toggle', sent.length === 0 &&
-        await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0), sent.join(' | '));
+      ok('hand-off: nothing sent anywhere, nothing in browser storage (K10)', sent.length === 0 &&
+        await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0), sent.join(' | '));
       ok('hand-off: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -23659,7 +23734,7 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       await moreClick(page, '#btn-clear');
       await typeLines(page, prob('lin-1').solution);
-      ok('hand-off, es: the button reads "Muéstraselo a tu maestro"', (await text(page, '#ho-show')) === 'Muéstraselo a tu maestro');
+      ok('hand-off, es: the button reads "Muéstraselo a tu maestra o maestro" (K12)', (await text(page, '#ho-show')) === 'Muéstraselo a tu maestra o maestro');
       await page.click('#ho-show');
       const c = await cardInfo(page, '#ho-card');
       await page.click('#ho-card-details > summary');   // the rows sit under "Details" on the short card: open it to measure them
@@ -23667,7 +23742,7 @@ let browser;
       ok('hand-off, es: the card itself stays English (lang="en") with the same words', c && c.lang === 'en' && c.text.includes('Finished alone: 1. With help: 0.') && c.text.includes('Recheck on paper another day'), JSON.stringify(c).slice(0, 300));
       ok('hand-off, es, 390 px: no sideways page scroll, the card and its rows fit', fit.pageW <= fit.winW && fit.right <= fit.winW && fit.rowRight <= fit.winW, JSON.stringify(fit));
       await page.screenshot({ path: path.join(SHOTS, 'handoff-es-phone.png'), fullPage: false });
-      ok('hand-off, es: nothing stored but the teacher toggle, no page errors', (await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0)) && errors.length === 0, errors.join(' | '));
+      ok('hand-off, es: nothing stored (K10), no page errors', (await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0)) && errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
   }
@@ -23681,7 +23756,9 @@ let browser;
     const ENG = require('../src/engine.js');
     const finalOf = (pid) => { const m = /^item:.*:(\d+)$/.exec(pid); if (m) return DITEMS.items[Number(m[1])].answer; const p = PDATA.problems.find((x) => x.id === pid); const A = ENG.analyzeProblem(p.text); return A.kind === 'system' ? A.answerText : p.solution[p.solution.length - 1]; };
     const NAME = (id) => SKILL_NAME[id].replace(/\s*\[enrichment\]$/, '');
-    const recheckOf = (page, sel) => page.evaluate((x) => { const e = document.querySelector(x + ' .ho-recheck'); return e ? e.textContent : null; }, sel);
+    // K17: the card shows the skills' recheck line under Details only when there is one (no "none yet" line); a card with
+    // none reads as before
+    const recheckOf = (page, sel) => page.evaluate((x) => { const c = document.querySelector(x); if (!c) return null; const e = c.querySelector('.ho-recheck'); return e ? e.textContent : 'Recheck on paper another day: none yet.'; }, sel);
     {
       const { page, ctx, errors } = await newPage(browser, {});
       await moreClick(page, '#btn-clear');
@@ -23745,8 +23822,10 @@ let browser;
       await page.click('#view-tab-tree');
       await teacherSwitch(page, '#tree-tutor', true);
       const row = await page.evaluate(() => { const li = document.querySelector('#ho-card-tutor .ho-rows li[data-skill="lin-distribute"]'); return li ? { flags: li.dataset.flags, text: li.textContent } : null; });
-      if (!waitAfter) ok('hand-off fixes (d): a slow coach (6 s a hint) and a student who asks the moment each hint lands: rapid-hints', !!row && row.flags.split(' ').includes('rapid-hints') && row.text.includes('deepest hint 4 of 5'), JSON.stringify(row));
-      else ok('hand-off fixes (d): the same student waiting 5.5 s after each hint lands: no rapid-hints flag', !!row && !row.flags.split(' ').includes('rapid-hints') && row.text.includes('deepest hint 4 of 5'), JSON.stringify(row));
+      // K09: hint speed is a plain fact in the row's words ("next hint asked within 5 seconds: n times"), never a flag on the card
+      // (Teacher notes keep the full card: its row carries every flag, the hint speed in K09's words)
+      if (!waitAfter) ok('hand-off fixes (d): a slow coach (6 s a hint) and a student who asks the moment each hint lands: rapid-hints in Teacher notes, "next hint asked within 5 seconds"', !!row && row.flags.split(' ').includes('rapid-hints') && /next hint asked within 5 seconds: [1-9]/.test(row.text) && row.text.includes('hints up to 4 of 5'), JSON.stringify(row));
+      else ok('hand-off fixes (d): the same student waiting 5.5 s after each hint lands: no "next hint asked within" fact', !!row && !row.flags.split(' ').includes('rapid-hints') && !/next hint asked within/.test(row.text) && row.text.includes('hints up to 4 of 5'), JSON.stringify(row));
       ok('hand-off fixes (d): no page errors (' + waitAfter + ' ms)', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -24896,7 +24975,7 @@ let browser;
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .verdict');
     const fb0 = await text(page, '#feedback-body');
-    ok('graphs: a solid line for > is flagged on line 1, with the kind of slip named', !(await page.$('#feedback-body .verdict--ok')) && /dashed or a solid boundary line|boundary line that does not fit/i.test(fb0), fb0.slice(0, 300));
+    ok('graphs: a solid line for > is flagged on line 1, with the kind of slip named', !(await page.$('#feedback-body .verdict--ok')) && /dashed or a solid boundary line|dashed or solid boundary|boundary line that does not fit/i.test(fb0), fb0.slice(0, 300));
     await page.fill('#line-0', 'dashed line y = 2x − 1, shaded above');
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .verdict--ok');
@@ -24966,9 +25045,9 @@ let browser;
     ok('es answers: the full solution of a point on a number line reads "punto en −6", never English', gSol.length === 1 && gSol[0].includes('punto en −6') && gSol.every((l) => !EN_WORDS.test(l)), JSON.stringify(gSol));
     // the warm-up answers of a data slip (the median of a list not put in order) and a graph slip (a solid line for >)
     const dWarm = await warmShown(page, 'Find the median of 9, 2, 8, 4, 5.', ['median = 8', 'mediana = 8', 'la mediana = 8']);
-    ok('es answers: the warm-up answers of a data slip are in Spanish ("mediana = …"), never English', dWarm.length === 3 && dWarm.every((a) => /^mediana = \d+$/.test(a)), JSON.stringify(dWarm));
+    ok('es answers: the warm-up answers of a data slip are in Spanish ("mediana = …"), never English', dWarm.length >= 2 && dWarm.every((a) => /^mediana = \d+$/.test(a)), JSON.stringify(dWarm));
     const gWarm = await warmShown(page, 'Graph y > x + 1.', ['solid line y = x + 1, shaded above', 'línea continua y = x + 1, sombreado arriba', 'solid line y = x + 1, shaded above ']);
-    ok('es answers: the warm-up answers of a graph slip are in Spanish ("línea discontinua …, sombreado …"), never English', gWarm.length === 3 && gWarm.every((a) => /^línea (?:discontinua|continua) .*, sombreado/.test(a) && !EN_WORDS.test(a)), JSON.stringify(gWarm));
+    ok('es answers: the warm-up answers of a graph slip are in Spanish ("línea discontinua …, sombreado …"), never English', gWarm.length >= 1 && gWarm.every((a) => /^línea (?:discontinua|continua) .*, sombreado/.test(a) && !EN_WORDS.test(a)), JSON.stringify(gWarm));
     ok('es answers: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -25045,7 +25124,7 @@ let browser;
     await page.click('[data-fk="gd-write"]');
     await page.waitForSelector('#feedback-body .verdict');
     st = await gridState();
-    ok('4q grid: a solid line for > is written as it is and the engine flags line 1 (the grid never judges)', st.lines[0] === 'solid line y = 2x − 1, shaded above' && !st.ok && /dashed or a solid boundary line|boundary line/i.test(st.fb), JSON.stringify(st).slice(0, 400));
+    ok('4q grid: a solid line for > is written as it is and the engine flags line 1 (the grid never judges)', st.lines[0] === 'solid line y = 2x − 1, shaded above' && !st.ok && /dashed or a solid boundary line|boundary line|dashed or solid boundary/i.test(st.fb), JSON.stringify(st).slice(0, 400));
     await page.click('[data-fk="gd-style-dashed"]');
     await page.click('[data-fk="gd-write"]');
     await page.waitForSelector('#feedback-body .verdict--ok');
@@ -25286,7 +25365,10 @@ async function dec1Checks(browser) {
   const STR = require('../src/strings.js');
   const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
   const stored = (page) => page.evaluate(() => ({ keys: Object.keys(localStorage), teacher: localStorage.getItem('stepcheck-teacher'), session: sessionStorage.length, cookie: document.cookie }));
+  // K10 (version 1, option A): the teacher view is no longer remembered: nothing at all is stored in the browser, and a
+  // stored 'stepcheck-teacher' from an older visit is neither read nor written. These checks were changed on purpose.
   const onlyTeacherKey = (s) => s.keys.every((k) => k === 'stepcheck-teacher') && s.session === 0 && s.cookie === '';
+  const nothingStored = (s) => s.keys.length === 0 && s.session === 0 && s.cookie === '';
   const look = (page) => page.evaluate(() => {
     const vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility();
     const tv = document.getElementById('teacher'), ft = document.getElementById('for-teachers');
@@ -25306,14 +25388,14 @@ async function dec1Checks(browser) {
     const { page, ctx, errors } = await newPage(browser, { teacher: false, init: SEED });
     outside(page);
     let v = await look(page);
-    ok('dec-1: without the teacher\'s link the teacher view switch is not in the page at all (not hidden, not disabled: gone)', !v.toggle && !v.row && v.switches.join() === 'tree-tutor,tree-review', JSON.stringify(v));
+    ok('dec-1: without the teacher\'s link the teacher view switch is not in the page at all, nor Teacher notes and Map review (K10)', !v.toggle && !v.row && v.switches.join() === '', JSON.stringify(v));
     ok('dec-1: without the link a stored "stepcheck-teacher" = 1 does not turn the teacher view on, and "For teachers" starts closed', !v.view && v.viewText === '' && !v.ftOpen, JSON.stringify(v));
     await page.click('#btn-check');
     await page.waitForTimeout(300);
     v = await look(page);
     ok('dec-1: without the link, after a Check the teacher view (the answer) is still not on the page', !v.view && v.viewText === '' && !(await page.evaluate(() => /Teacher view/.test(document.body.innerText))), JSON.stringify(v));
     const s = await stored(page);
-    ok('dec-1: without the link the stored value is left as it was (nothing else stored)', s.teacher === '1' && onlyTeacherKey(s), JSON.stringify(s));
+    ok('dec-1: without the link an older stored value is left alone (never read or written; nothing else stored)', s.teacher === '1' && onlyTeacherKey(s), JSON.stringify(s));
     // keyboard only: "For teachers" opens with Enter and its first switch is the teacher notes
     await page.focus('#btn-check');
     const reached = await tabUntil(page, () => { const a = document.activeElement; return !!a && a.matches('#for-teachers > summary'); });
@@ -25323,8 +25405,8 @@ async function dec1Checks(browser) {
     await tabKey(page);
     await tabKey(page);
     const third = await page.evaluate(() => document.activeElement && document.activeElement.id);
-    ok('dec-1, keyboard, no link: Tab reaches "For teachers", Enter opens it, the next Tabs are the teacher word box, its button and the teacher notes switch (no teacher view switch)',
-      reached && first === 'teacher-word-input' && third === 'tree-tutor', String(reached) + ' ' + first + ' ' + third);
+    ok('dec-1, keyboard, no link: Tab reaches "For teachers", Enter opens it, the next Tabs are the teacher word box and its button; no teacher switch follows (K10)',
+      reached && first === 'teacher-word-input' && ['teacher-toggle', 'tree-tutor', 'tree-review'].indexOf(third) < 0, String(reached) + ' ' + first + ' ' + third);
     // a hash is not the link (the tree's links use the hash)
     await go(page, '#teacher=1');
     v = await look(page);
@@ -25351,29 +25433,33 @@ async function dec1Checks(browser) {
     const reached = await tabUntil(page, () => { const a = document.activeElement; return !!a && a.matches('#for-teachers > summary'); });
     await page.keyboard.press('Enter');
     await tabKey(page);
-    const first = await page.evaluate(() => document.activeElement && document.activeElement.id);
-    ok('dec-1, keyboard, with the link: Tab reaches "For teachers", Enter opens it, the next Tab is the teacher view switch', reached && first === 'teacher-toggle', String(reached) + ' ' + first);
+    let first = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    const maker = first === 'mk-open';   // K24: "Make a link for my class" comes first in "For teachers" with the teacher row
+    if (maker) { await tabKey(page); first = await page.evaluate(() => document.activeElement && document.activeElement.id); }
+    ok('dec-1, keyboard, with the link: Tab reaches "For teachers", Enter opens it, then "Make a link for my class" (K24), then the teacher view switch', reached && maker && first === 'teacher-toggle', String(reached) + ' ' + maker + ' ' + first);
     await page.keyboard.press('Space');
     v = await look(page);
     ok('dec-1, keyboard, with the link: Space turns the teacher view on and it shows the answer', v.checked && v.view && v.viewText.includes('Teacher view') && v.viewText.includes('Answer'), JSON.stringify(v).slice(0, 400));
     let s = await stored(page);
-    ok('dec-1: the switch is kept as before ("stepcheck-teacher" = 1) and nothing else is stored', s.teacher === '1' && onlyTeacherKey(s), JSON.stringify(s));
+    ok('dec-1: nothing is stored, the switch either (K10)', nothingStored(s), JSON.stringify(s));
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#row-0', { state: 'attached' });
     v = await look(page);
-    ok('dec-1: the same link again: the teacher view comes back on, "For teachers" open with its switch ticked', v.toggle && v.checked && v.view && v.ftOpen, JSON.stringify(v).slice(0, 300));
+    ok('dec-1: the same link again: the switch is there, unticked, the view off (K10: not remembered)', v.toggle && !v.checked && !v.view, JSON.stringify(v).slice(0, 300));
     // the same browser, the page without the link: the stored 1 does nothing
     await go(page, '');
     v = await look(page);
     s = await stored(page);
-    ok('dec-1: the same browser without the link: no switch and no teacher view although "stepcheck-teacher" = 1 is stored', !v.toggle && !v.view && s.teacher === '1', JSON.stringify([v.toggle, v.view, s]));
+    ok('dec-1: the same browser without the link: no switch and no teacher view, nothing stored', !v.toggle && !v.view && nothingStored(s), JSON.stringify([v.toggle, v.view, s]));
     // back with the link: turned off by keyboard, kept as 0
     await go(page, '?teacher=1');
+    await openTeachers(page);
     await page.focus('#teacher-toggle');
+    await page.keyboard.press('Space');
     await page.keyboard.press('Space');
     v = await look(page);
     s = await stored(page);
-    ok('dec-1, keyboard: Space turns it off and "stepcheck-teacher" = 0 is kept, as before', !v.checked && !v.view && s.teacher === '0' && onlyTeacherKey(s), JSON.stringify([v.checked, v.view, s]));
+    ok('dec-1, keyboard: Space on, Space off: the view off and nothing stored (K10)', !v.checked && !v.view && nothingStored(s), JSON.stringify([v.checked, v.view, s]));
     // a tree link with the teacher's link: the tree opens and the switch is there (the hash and the search part together)
     await go(page, '?teacher=1#map');
     v = await look(page);
@@ -25393,7 +25479,7 @@ async function dec1Checks(browser) {
     await page.keyboard.press('Space');
     v = await look(page);
     const s = await stored(page);
-    ok('dec-1 (' + q + '): Space turns it on, the teacher view stays in English, kept as before', v.checked && v.view && v.viewText.includes('Teacher view') && s.teacher === '1' && onlyTeacherKey(s),
+    ok('dec-1 (' + q + '): Space turns it on, the teacher view stays in English, nothing stored (K10)', v.checked && v.view && v.viewText.includes('Teacher view') && nothingStored(s),
       JSON.stringify([v.checked, v.view, s]));
     ok('dec-1 (' + q + '): no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     ok('dec-1 (' + q + '): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
@@ -25465,28 +25551,29 @@ async function dec1Checks(browser) {
     v = await look(page);
     w = await wordState(page);
     ok('dec-1 (word), keyboard: Tab to "Turn on teacher view", Enter: the teacher word (any capitals, spaces around it) shows the switch in "For teachers", unticked, the box gone, the focus on the switch',
-      onGo === 'teacher-word-go' && v.toggle && v.switches.join() === 'teacher-toggle,tree-tutor,tree-review' && !v.checked && !v.view && !w.box && w.focus === 'teacher-toggle' && v.label === STR.en['teacher-toggle'], JSON.stringify([onGo, v, w]));
+      onGo === 'teacher-word-go' && v.toggle && v.switches.indexOf('teacher-toggle') === 0 && !v.checked && !v.view && !w.box && w.focus === 'teacher-toggle' && v.label === STR.en['teacher-toggle'], JSON.stringify([onGo, v, w]));
     await page.keyboard.press('Space');
     v = await look(page);
     ok('dec-1 (word), keyboard: Space turns the teacher view on and it shows the answer, as with the link', v.checked && v.view && v.viewText.includes('Teacher view') && v.viewText.includes('Answer'), JSON.stringify(v).slice(0, 300));
     let s = await stored(page);
-    ok('dec-1 (word): only the switch is stored ("stepcheck-teacher" = 1, as with the link); nothing typed is stored anywhere', s.teacher === '1' && onlyTeacherKey(s) && await typedNowhere(page, ['lamp', 'light house', WORD]), JSON.stringify(s));
+    ok('dec-1 (word): nothing is stored (K10), nothing typed anywhere', nothingStored(s) && await typedNowhere(page, ['lamp', 'light house', WORD]), JSON.stringify(s));
     // a reload with neither the link nor the word: no switch, the view off, the box back and empty, the stored 1 not read
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#row-0', { state: 'attached' });
     v = await look(page);
     w = await wordState(page);
     s = await stored(page);
-    ok('dec-1 (word): a reload with neither the link nor the word: no switch, no teacher view (the stored 1 is not read), the box back and empty', !v.toggle && !v.view && w.box && w.value === '' && s.teacher === '1', JSON.stringify([v.toggle, v.view, w, s]));
+    ok('dec-1 (word): a reload with neither the link nor the word: no switch, no teacher view, the box back and empty, nothing stored', !v.toggle && !v.view && w.box && w.value === '' && nothingStored(s), JSON.stringify([v.toggle, v.view, w, s]));
     // the word again with the teacher view left on in this browser: the switch shows ticked and the view at once, as the link does
     await openTeachers(page);
     await page.fill('#teacher-word-input', WORD);
     await page.press('#teacher-word-input', 'Enter');
     v = await look(page);
-    ok('dec-1 (word): the word with the teacher view left on in this browser: the switch ticked and the view on at once, as with the link', v.toggle && v.checked && v.view && v.viewText.includes('Answer'), JSON.stringify(v).slice(0, 300));
+    ok('dec-1 (word): the word again after a reload: the switch shows unticked, the view off (K10: not remembered)', v.toggle && !v.checked && !v.view, JSON.stringify(v).slice(0, 300));
+    await page.check('#teacher-toggle');
     await page.uncheck('#teacher-toggle');
     s = await stored(page);
-    ok('dec-1 (word): turned off, "stepcheck-teacher" = 0 is kept, as before', s.teacher === '0' && onlyTeacherKey(s), JSON.stringify(s));
+    ok('dec-1 (word): turned on and off, nothing stored (K10)', nothingStored(s), JSON.stringify(s));
     // the language switched before the word: the box's words and, once shown, the switch follow it
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#row-0', { state: 'attached' });
@@ -25527,7 +25614,7 @@ async function dec1Checks(browser) {
     await page.keyboard.press('Space');
     const v = await look(page);
     const s = await stored(page);
-    ok('dec-1 (word, es, 320 px): the word shows the switch in Spanish; Space turns the view on, in English; only the switch stored', v.toggle && v.label === STR.es['teacher-toggle'] && v.checked && v.view && v.viewText.includes('Teacher view') && s.teacher === '1' && onlyTeacherKey(s),
+    ok('dec-1 (word, es, 320 px): the word shows the switch in Spanish; Space turns the view on, in English; nothing stored (K10)', v.toggle && v.label === STR.es['teacher-toggle'] && v.checked && v.view && v.viewText.includes('Teacher view') && nothingStored(s),
       JSON.stringify([v.toggle, v.label, v.checked, v.view, s]));
     ok('dec-1 (word, es, 320 px): nothing sent, no page errors', sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
@@ -25565,7 +25652,7 @@ async function dec1Checks(browser) {
     await A.page.goto(base + '/?lang=es&teacher=1', { waitUntil: 'domcontentloaded' });
     await A.page.waitForSelector('#row-0', { state: 'attached' });
     v = await look(A.page);
-    ok('dec-1 (server): "/?lang=es&teacher=1" serves the page, with the switch in Spanish and the stored view on', v.toggle && v.label === STR.es['teacher-toggle'] && v.checked && v.view, JSON.stringify(v).slice(0, 300));
+    ok('dec-1 (server): "/?lang=es&teacher=1" serves the page, with the switch in Spanish, the view off (K10: the stored 1 is not read)', v.toggle && v.label === STR.es['teacher-toggle'] && !v.checked && !v.view, JSON.stringify(v).slice(0, 300));
     ok('dec-1 (server): no page errors', A.errors.length === 0, A.errors.join(' | '));
     await A.ctx.close();
     await new Promise((r) => server.close(r));

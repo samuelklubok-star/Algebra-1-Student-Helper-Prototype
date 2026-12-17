@@ -160,6 +160,12 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; text-wrap: bala
 p { margin: 0; }
 button, input, textarea, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* K22: "Skip to my work", the first Tab stop: out of sight until it has the focus */
+.skip-link { position: absolute; left: var(--space-3); top: -10rem; z-index: 60; padding: var(--space-2) var(--space-3); border: 2px solid var(--pen); border-radius: var(--radius-pill);
+  background: var(--sheet); color: var(--pen-ink); font-weight: 700; text-decoration: underline; }
+.skip-link:focus, .skip-link:focus-visible { top: var(--space-2); }
+/* K22: "line n" in a flagged line's heading is a button that goes to that line: underlined, never shown by color alone */
+.go-line { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertical-align: baseline; }
 /* math text: the problem, the student's lines and every line of math shown back (worked examples, the math keys, the
@@ -336,6 +342,11 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .row.is-wrong .row-note { grid-column: 3; grid-row: 1; margin: 0 0 0 var(--space-2); white-space: nowrap; }
 }
 .sheet.is-stale .row { background: none; box-shadow: none; }
+/* K04: on a narrow sheet, after a Check, the rows under a flagged line say "Not checked yet" in words under the line (the
+   margin's words are still what a screen reader hears; these are aria-hidden), never on a sheet edited since */
+@container sheet (max-width: 29.99rem) {
+  .sheet:not(.is-stale) .row.is-unchecked .row-status--unchecked { display: inline-flex; grid-column: 2 / 5; grid-row: auto; justify-self: start; margin: 0 var(--space-3) var(--space-2); }
+}
 /* section 1: the look-again mark (the line as typed, the part that went wrong under a wavy line) */
 .look-line { grid-column: 2 / 5; padding: 0 var(--space-3) var(--space-2); font-size: 1.05rem; font-variant-numeric: tabular-nums slashed-zero; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .look-mark { background: var(--mark-soft); color: var(--ink); border-radius: 3px; padding: 0 .12em; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .22em; text-decoration-skip-ink: none; }
@@ -503,6 +514,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .art-slot { flex: none; display: inline-grid; line-height: 0; }
 .art-slot svg { width: 6rem; height: auto; max-width: 100%; }
 @media (max-width: 30rem) { .art-slot svg { width: 4.5rem; } }
+/* large text on a phone: the decoration steps aside, so the sentence beside it keeps a column it can be read in */
+@media (max-width: 30rem) { :root[data-text="large"] .art-slot, :root[data-text="xl"] .art-slot { display: none; } }
 
 /* the coach box: a warm card that floats over the panel, with a small rounded speech tail pointing up at the words
    above it (a voice, not a character: no face, no avatar, no name) */
@@ -1882,3 +1895,114 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .dp-dot { forced-color-adjust: none; border: 1px solid CanvasText; }
   .dp-group:disabled .dp-opt__face { color: GrayText; border-color: GrayText; }
 }
+
+/* ---- core mode (the Simplify review's version 1: K18, K19, K21). html.is-core is set by src/app.js coreInit. */
+.is-core .eyebrow, .is-core .step-no { display: none; }
+/* core has no eyebrow, so the header's buttons sit at the left from the start: they stay there while working too */
+.is-core .masthead.is-short .masthead__top { justify-content: space-between; }
+.is-core #lines .row:only-child .row-del { display: none; }
+.core-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); }
+.core-skill-line { margin: 0; color: var(--ink-2); font-size: var(--step--1); }
+.core-picker__title { margin-top: var(--space-2); }
+.core-list { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.core-item { width: 100%; justify-content: flex-start; text-align: left; }
+.core-back { display: inline-flex; align-items: center; gap: var(--space-1); }
+.core-back__icon svg { width: 1.1rem; height: 1.1rem; }
+.core-now { color: var(--ink-2); font-weight: 400; }
+.core-foot-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; margin-bottom: var(--space-3); }
+.core-dp { position: relative; }
+.is-core .core-dp .dp { position: static; width: auto; margin-top: var(--space-2); }
+.door-count { align-self: center; }
+.door-after { margin: var(--space-2) 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.door-after:empty { display: none; }
+.door-end p { margin: 0; }
+/* the door again under the newest rung (src/app.js coreSetup): out of sight while the door's own row is in the window,
+   until the keyboard reaches it */
+.door-again { margin: var(--space-3) 0 0; }
+.door-again.is-quiet:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; }
+@media (max-width: 40rem) { .sheet-tools.keys-tucked > #keys { display: none; } }
+.is-core #work .check-row { margin-top: var(--space-3); }
+/* the footer sits below the work's first window on a short core page (the calm budget: the work's 5 controls only) */
+.is-core .foot { margin-top: max(var(--space-6, 3rem), 22vh); }
+.core-demo-card { margin: var(--space-2) 0 var(--space-3); padding: var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet); }
+.core-demo__title { margin: 0 0 var(--space-2); font-size: var(--step-1); }
+.core-demo__lines { margin: var(--space-2) 0; }
+.core-demo__lines li.is-look { font-weight: 600; }
+.core-demo__mark, .core-demo__later { color: var(--ink-2); font-size: var(--step--1); }
+.core-demo__mark svg, .core-demo__ok svg { width: 1rem; height: 1rem; vertical-align: -0.15em; }
+.core-region { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.core-region__name { font-weight: 700; }
+.core-region__ex { font-weight: 400; color: var(--ink-2); font-size: var(--step--1); }
+/* ---- Classroom-ready version 1, the teacher's side (K17, K23, K24) ---- */
+/* a teacher's set: the set line takes the lede's place; the session card, the check-up offer and the picker step away
+   ("All problems" is the set's own list) */
+.has-set #ss-box, .has-set #ss-opt, .has-set #rv-slot-top, .has-set #pick-panel { display: none !important; }
+.set-bar { margin: 0 0 var(--space-3); display: grid; gap: var(--space-2); }
+.set-bar[hidden] { display: none; }
+.set-line { margin: 0; font-size: var(--step-0); color: var(--ink); }
+.set-none { display: flex; gap: var(--space-2); align-items: flex-start; }
+.set-none__icon svg, .set-none__icon { width: 1.1em; height: 1.1em; flex: none; margin-top: 0.2em; }
+.set-all > summary { cursor: pointer; color: var(--pen); font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.set-all > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm, 6px); }
+.set-list { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; gap: var(--space-1); }
+.set-list__btn { display: flex; align-items: center; gap: var(--space-2); width: 100%; text-align: left; min-height: 2.75rem; padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; }
+.set-list__btn[aria-current="step"] { border-width: 2px; border-color: var(--pen); }
+.set-list__btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.set-list__icon svg, .set-list__icon { width: 1.1em; height: 1.1em; flex: none; }
+.set-list__words { flex: 1 1 auto; overflow-wrap: anywhere; }
+.set-list__status { color: var(--ink-2); flex: none; }
+.set-newer { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: 8px; }
+.set-newer p { margin: 0; flex: 1 1 100%; }
+.set-end__title:focus { outline: none; }
+.set-end__title:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.set-end__acts { flex-wrap: wrap; }
+/* the per-problem teacher card */
+.hp-top { margin: var(--space-1) 0 var(--space-2); font-weight: 600; }
+.hp-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: 0 0 var(--space-2); }
+.hp-lines { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: grid; gap: var(--space-1); }
+.hp-line { overflow-wrap: anywhere; }
+.hp-summary p, .hp-clean, .hp-more { margin: var(--space-1) 0; }
+.hp-all { margin: 0; padding-left: var(--space-5); }
+.hp-print-all { display: none; }
+.hp-face { list-style: none; padding: 0; margin: 0 0 var(--space-2); display: grid; gap: var(--space-2); }
+.hp-face p { margin: 0; }
+.ho-foot { margin: 0 0 var(--space-3); }
+/* "Make a link for my class" (For teachers) */
+.mk { margin: var(--space-2) 0 var(--space-3); }
+.mk-panel { display: grid; gap: var(--space-2); margin-top: var(--space-2); padding: var(--space-3); border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); }
+.mk-panel[hidden] { display: none; }
+.mk-row { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.mk-row--col { flex-direction: column; align-items: stretch; }
+.mk-row select, .mk-row textarea { font: inherit; min-height: 2.75rem; max-width: 100%; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 6px; }
+.mk-problems { border: 1px solid var(--rule); border-radius: 8px; margin: 0; padding: var(--space-2) var(--space-3); max-height: 18rem; overflow: auto; }
+.mk-check { margin: var(--space-1) 0; display: flex; gap: var(--space-2); align-items: flex-start; }
+.mk-check input { width: 1.25rem; height: 1.25rem; flex: none; margin-top: .15rem; }
+.mk-typed-list { list-style: none; margin: 0; padding: 0; }
+.mk-typed__icon svg { width: 1em; height: 1em; vertical-align: -.15em; }
+.mk-out .custom-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.mk-out input { flex: 1 1 14rem; min-width: 0; font: inherit; min-height: 2.75rem; }
+.mk-path p { margin: var(--space-1) 0; }
+/* Print: only the card it belongs to, in light ink on white paper (the dark theme's light ink would vanish) */
+@media print {
+  body.hp-printing * { visibility: hidden !important; }
+  body.hp-printing .ho-card.is-print, body.hp-printing .ho-card.is-print * { visibility: visible !important; }
+  body.hp-printing .ho-card.is-print { --ink: #1f2430; --ink-2: #4a4553; --ink-3: #655d68; --sheet: #ffffff; --rule: #ecdfd2; --pen: #0f766e;
+    position: absolute; left: 0; top: 0; width: 100%; color: var(--ink); background: var(--sheet); box-shadow: none; border: 0; }
+  body.hp-printing .ho-card.is-print .hp-acts, body.hp-printing .ho-card.is-print .ho-details, body.hp-printing .ho-card.is-print .hp-problems { display: none !important; }
+  body.hp-printing .ho-card.is-print .hp-print-all { display: block !important; }
+}
+/* the skill's name after a middle dot; on a phone on its own line */
+.set-line__skill::before { content: ' · '; }
+@media (max-width: 40rem) { .set-line__skill { display: block; } .set-line__skill::before { content: none; } }
+.mk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.mk-pick { min-height: 2.75rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+.mk-pick[aria-pressed="true"] { border-width: 2px; border-color: var(--pen); font-weight: 600; }
+.mk-pick:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mk-pick__icon svg { width: 1em; height: 1em; vertical-align: -.15em; margin-right: .25em; }
+.mk-label { margin: 0; font-weight: 600; }
+/* K11 (Simplify review, after review): the AI coach's "on" pill on the eyebrow's line when the tools' row has no room
+   for it (src/app.js pillPlace), so the header keeps its height when the coach comes on. The eyebrow is decorative and
+   is hidden then; the pill is a little smaller so it fits the eyebrow's line. */
+.masthead.pill-on-eyebrow .eyebrow { visibility: hidden; }
+.masthead.pill-on-eyebrow #ai-pill { position: absolute; left: 0; min-height: 0; padding: 0 var(--space-2); line-height: 1.4; }

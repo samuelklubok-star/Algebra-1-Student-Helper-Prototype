@@ -101,14 +101,17 @@ const DAY = '2026-12-13';
 const send = (state, ev) => P.step(cat, state, Object.assign({ today: DAY }, ev));
 const open = cat.ids.filter((id) => cat.byId[id].canFinish);
 const gapOf = (id) => some(ids.filter((x) => units[x] === 'foundations' && x !== id), 0.05, 2);
-let visitBad = 0, visitFirst = null, kinds = { flagged: 0, checkup: 0, repeats: 0, more: 0, exit: 0 };
+let visitBad = 0, visitFirst = null, kinds = { flagged: 0, cleared: 0, checkup: 0, repeats: 0, more: 0, exit: 0 };
 const visitLengths = [];
 for (let v = 0; v < 3000; v++) {
   let s = P.init();
   const calm = rnd() < 0.35;   // a visit with nothing flagged: every problem tried is solved, no spot came up
+  // a visit with the check-up only (no problem worked yet): its starting point fills the focus slot (version 1's K09:
+  // handoff.short.checkupFocus 'before-work')
+  const qcOnly = rnd() < 0.12;
   const touched = some(open, 0.02, 6);
   if (!touched.length) touched.push(pick(open));
-  for (let k = 0; k < 1 + int(8); k++) {
+  for (let k = 0; k < (qcOnly ? 0 : 1 + int(8)); k++) {
     const id = pick(touched), key = 'p' + v + ':' + k, help = rnd() < 0.3 ? [{ kind: 'hint-' + (1 + int(4)), asked: true }] : [];
     s = send(s, { type: 'attempt', key, skills: [id] });
     if (!calm && rnd() < 0.4) s = send(s, { type: 'flagged', key, skills: [id] });
@@ -116,10 +119,10 @@ for (let v = 0; v < 3000; v++) {
     if (rnd() < 0.15) s = send(s, { type: 'mark-done', id, source: 'practice' });
   }
   const cameUp = {};
-  touched.forEach((id) => { if (!calm && rnd() < 0.5) { cameUp[id] = {}; some(MIST, 0.04, 3).forEach((m) => { const n = 1 + int(4); cameUp[id][m] = { n, alone: int(n), home: rnd() < 0.3 ? pick(ids) : id }; }); } });
+  touched.forEach((id) => { if (!calm && !qcOnly && rnd() < 0.5) { cameUp[id] = {}; some(MIST, 0.04, 3).forEach((m) => { const n = 1 + int(4); cameUp[id][m] = { n, alone: int(n), home: rnd() < 0.3 ? pick(ids) : id, cleared: rnd() < 0.3 }; }); } });
   const extra = { cameUp, units, rapid: !calm && rnd() < 0.2 ? { [pick(touched)]: 3 + int(2) } : {}, guessing: !calm && rnd() < 0.1 ? { [pick(touched)]: 1 } : {},
     warmups: !calm && rnd() < 0.2 ? [{ skill: pick(touched), mistake: pick(MIST), cleared: rnd() < 0.5 }] : [] };
-  if (rnd() < 0.4) extra.checkup = { right: some(ids, 0.03), credited: some(ids, 0.05), startHere: some(open, 0.03, 3).map((id) => ({ id, reason: pick(L.reasons), from: rnd() < 0.5 ? pick(ids) : undefined })) };
+  if (qcOnly || rnd() < 0.4) extra.checkup = { right: some(ids, 0.03), credited: some(ids, 0.05), startHere: some(open, 0.03, 3).map((id) => ({ id, reason: pick(L.reasons), from: rnd() < 0.5 ? pick(ids) : undefined })) };
   if (rnd() < 0.2) extra.exit = { id: pick(touched), ok: rnd() < 0.5 };
   if (rnd() < 0.2) extra.recheck = some(ids, 0.02, 4);
   const d = P.handoff(cat, s, extra, { today: DAY });
@@ -132,7 +135,7 @@ for (let v = 0; v < 3000; v++) {
     same(c.totals, S.totals) && same(c.exit, S.exit) && same(c.repeats, S.repeats) && c.repeatsMore === S.repeatsMore && same(c.recheck, S.recheck) && c.recheckMore === S.recheckMore &&
     same(c.credited, S.recheck.filter((id) => d.checkup && d.checkup.credited.indexOf(id) >= 0)) &&
     (S.focus ? c.focus.id === S.focus.id && c.focus.source === S.focus.source && c.focus.move === S.focus.move &&
-      (S.focus.source === 'flagged' ? same(c.focus.flags, S.focus.flags) && c.focus.n === (S.focus.flags.indexOf('same-mistake') >= 0 ? most : null) &&
+      (S.focus.source !== 'checkup' ? same(c.focus.flags, S.focus.flags) && c.focus.n === (S.focus.flags.indexOf('same-mistake') >= 0 ? most : null) &&
         same(c.focus.gaps, S.focus.flags.indexOf('prerequisite-gap') >= 0 ? gaps[S.focus.id] : []) :
         c.focus.reason === S.focus.reason && c.focus.from === (S.focus.from || null)) : c.focus === null) &&
     CC.items(back.card, { name: (x) => x, label: (x) => x }).length === S.items;
@@ -145,7 +148,7 @@ for (let v = 0; v < 3000; v++) {
 }
 ok(visitBad === 0, '3,000 random visits: the card holds handoff().short (and the focus row\'s count, the gaps, the credited skills), its items are short.items, and its code comes back the same (' + visitBad + ' did not; first: ' + JSON.stringify(visitFirst) + ')');
 console.log('random visits: ' + JSON.stringify(kinds) + ' (focus by source, with repeats, with "n more", with an exit question)');
-ok(kinds.flagged > 100 && kinds.checkup > 50 && kinds.repeats > 100 && kinds.more > 20 && kinds.exit > 100, 'the visits reach every kind of item: ' + JSON.stringify(kinds));
+ok(kinds.flagged > 100 && kinds.cleared > 20 && kinds.checkup > 50 && kinds.repeats > 100 && kinds.more > 20 && kinds.exit > 100, 'the visits reach every kind of item: ' + JSON.stringify(kinds));
 
 // ------------------------------------------------------------------ 3. typos and swaps
 let subMissed = 0, subTried = 0, swapMissed = 0, swapTried = 0, dropPassed = 0, dropTried = 0, addPassed = 0, addTried = 0, firstMiss = null;
@@ -194,7 +197,8 @@ let crossRead = 0;
 for (let i = 0; i < 2000; i++) { const c = CC.encode(randomCard()); if (SC.decode(c).ok) crossRead++; }
 for (let i = 0; i < 500; i++) { const s = SC.encode({ day: '2026-12-13', done: some(ids, rnd()), fresh: {}, xp: int(9000), streak: int(30), freezes: int(3), abilities: [], solved: int(90), quests: int(9) }); if (CC.decode(s).ok) crossRead++; }
 ok(crossRead === 0, 'a card code never reads as a save code, nor a save code as a card code (the checks start apart)');
-// a code of a later format: version 2 in the first bits, with a check that adds up, is "newer"
+// a code of a later format: version 3 in the first bits, with a check that adds up, is "newer" (version 2 is today's,
+// the merge with the Simplify review's version 1; a version-1 code still reads)
 function rawCode(bits) {
   while (bits.length % 5) bits.push(0);
   const vals = [];
@@ -203,9 +207,10 @@ function rawCode(bits) {
   vals.forEach((v, i) => { sum = (sum + (i + 1) * (v + 1)) % 1021; });
   return vals.concat([Math.floor(sum / 32), sum % 32]).map((v) => ALPHA[v]).join('');
 }
-ok(CC.decode(rawCode([0, 1, 0, 1, 1, 1, 0, 0, 1, 1])).reason === 'newer', 'a later format (version 2): "newer"');
+ok(CC.decode(rawCode([0, 1, 1, 1, 1, 1, 0, 0, 1, 1])).reason === 'newer', 'a later format (version 3): "newer"');
+ok(CC.decode(rawCode([0, 1, 0, 1, 1, 1, 0, 0, 1, 1])).ok, 'the smallest version-2 code by hand (nothing on the card) reads');
 ok(CC.decode(rawCode([0, 0, 0, 1, 1, 1, 0, 0, 1, 1])).reason === 'typo', 'version 0 is no format: "typo"');
-ok(CC.decode(rawCode([0, 0, 1, 1, 1, 1, 0, 0, 1, 1])).ok && CC.decode(rawCode([0, 0, 1, 1, 1, 1, 0, 0, 1, 1])).card.totals.alone === 0, 'the smallest code by hand (nothing on the card) reads');
+ok(CC.decode(rawCode([0, 0, 1, 1, 1, 1, 0, 0, 1, 1])).ok && CC.decode(rawCode([0, 0, 1, 1, 1, 1, 0, 0, 1, 1])).card.totals.alone === 0, 'the smallest version-1 code by hand (nothing on the card) still reads');
 ok(CC.decode(rawCode([0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0])).reason === 'typo' && CC.decode(rawCode([0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1])).reason === 'typo', 'a whole character more, or a 1 in the padding: "typo"');
 // a skill number past the list (8 bits: 255) does not read
 ok(CC.decode(rawCode([0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1])).reason === 'typo', 'a skill number past the list: "typo"');

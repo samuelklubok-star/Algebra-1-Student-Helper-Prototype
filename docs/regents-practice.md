@@ -185,7 +185,7 @@ its own rubric.
 The type matters only on 4- and 6-credit questions (on a 2-credit question either kind of single error earns 1).
 
 <!-- the table is checked by test/regents.js: every mistake, its label and its type -->
-The 80 mistakes: 21 computational, 54 conceptual, 1 rounding, 4 graphing. 23 rows are marked "please confirm".
+The 83 mistakes: 22 computational, 56 conceptual, 1 rounding, 4 graphing. 26 rows are marked "please confirm".
 
 | Mistake | What it is | Type | Why | OK / change |
 |---|---|---|---|---|
@@ -194,6 +194,7 @@ The 80 mistakes: 21 computational, 54 conceptual, 1 rounding, 4 graphing. 23 row
 | `move-term-sign` | Moved a term to the other side without changing its sign | computational | A term moved across the equals sign with its sign unchanged: a sign slip. |  |
 | `divide-one-term` | Divided only some of the terms | computational | The right operation done to only some of the terms. |  |
 | `inverse-operation` | Used an opposite operation that doesn’t undo the step | conceptual | An operation that does not undo the step: the procedure itself is off. |  |
+| `divided-other-order` | Divided in the other order | computational | The right operation (divide) with the two numbers the other way round; computational keeps the credit an unnamed slip got. Teacher to confirm (it could be conceptual, like `inverse-operation`). | please confirm |
 | `sign-slip` | Lost or changed a negative sign | computational | A negative sign lost or changed. |  |
 | `arithmetic` | Arithmetic slip | computational | A number worked out with a slip. |  |
 | `combine-unlike` | Combined unlike terms | conceptual | Unlike terms put together: the rule for like terms is not being used. |  |
@@ -206,6 +207,8 @@ The 80 mistakes: 21 computational, 54 conceptual, 1 rounding, 4 graphing. 23 row
 | `lost-solution` | Lost a solution | computational | One of two solutions found with correct work. The Rating Guide takes 1 credit for it (June 2026, question 32, level 3: "appropriate work is shown to find either (0, 3) or (3, −3)"), not half. | please confirm |
 | `extra-solution` | Added a value that doesn’t work | conceptual | A value kept that does not make the problem true. |  |
 | `exponent-rules` | Exponent rule error | conceptual | The Rating Guide's own example of a conceptual error: multiplying exponents instead of adding them. |  |
+| `power-skipped-coefficient` | Raised the letter to the power but not the number in front | conceptual | (5x³)² written 5x⁶: the power rule used on the letter only, a rule misapplied. Teacher to confirm (it could be computational, like a slip in one factor). | please confirm |
+| `zero-power-is-zero` | Thought a zero exponent makes the term 0 | conceptual | 2x⁰ written 0, or (8x⁴) ÷ (8x⁴) written 0: what a zero power means was missed. Teacher to confirm. | please confirm |
 | `like-terms-exponent` | Changed the exponent when adding like terms | conceptual | x + x written as x²: adding treated as multiplying. |  |
 | `setup-reversed-order` | Wrote a subtraction in reverse order | conceptual | 'Subtract A from B' set up as A − B: the words were turned into another expression. |  |
 | `fraction-clearing` | Didn’t multiply every term when clearing a fraction | computational | The right step (multiply both sides) done to only some of the terms. |  |

@@ -220,6 +220,19 @@
     });
     return { shapes: shapes, height: H };
   }
+  // K03: at least one letter term, and every letter term has 0 in front (read from the written coefficient)
+  function zeroLetterLine(T) {
+    var any = false, all = true;
+    T.sides.forEach(function (side) { side.terms.forEach(function (tm) { if (!tm.variable) return; any = true; if (!tm.coef || tm.coef.n !== 0) all = false; }); });
+    return any && all;
+  }
+  // K03: left minus right is a number other than 0 (the letter terms cancel, the numbers differ): never true
+  function neverTrue(T) {
+    if (T.sides.length !== 2) return false;
+    var n = T.normalized, L = n.slice(T.sides[0].start, T.sides[0].end), R = n.slice(T.sides[1].start, T.sides[1].end), P = null;
+    try { P = S.analyzeProblem('Simplify (' + L + ') - (' + R + ')'); } catch (e) { P = null; }
+    return !!(P && P.ok && P.poly && P.poly.length === 1 && Math.abs(P.poly[0]) > 1e-12);
+  }
   // One chip per term as written on each pan (a group in parentheses is one chip with the group as written). The beam
   // is level for "=", and tips toward the heavier side for an inequality. Nothing is added up. A line with no letter on
   // either side is refused ('no-letter'): 12 = 3 drawn level would show a false line as true.
@@ -229,6 +242,11 @@
     if (!T.ok || T.sides.length !== 2) return refuse('balance', 'shape');
     // numbers alone on both pans (12 = 3): a level beam would show a false line as true, so no balance for it
     if (!T.sides.some(function (side) { return side.terms.some(function (tm) { return !!tm.variable; }); })) return refuse('balance', 'no-letter');
+    // K03: every letter term with 0 in front (0x = −9, 0x + 5 = 9, 0x < 5): drawn level it would show a false line as
+    // true, so no balance for it (0x = 0 is refused like 3 = 3)
+    if (zeroLetterLine(T)) return refuse('balance', 'zero-letter');
+    // K03: an equation whose letter terms cancel and whose numbers differ (3x + 12 = 3x + 3) is never true: no level beam
+    if (T.ops[0] === '=' && neverTrue(T)) return refuse('balance', 'no-solution');
     var op = T.ops[0], norm = T.normalized, sides = T.sides.map(function (side) {
       var items = [], done = {};
       side.terms.forEach(function (tm) {

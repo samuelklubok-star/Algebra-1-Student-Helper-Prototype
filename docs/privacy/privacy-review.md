@@ -399,6 +399,58 @@ records it as one more help kind (`example`, `next-4`) in the same visit-only pr
 memory); the teacher card and tutor view count that solve as "with help". Nothing new is stored or sent, and the class
 totals have no new field.
 
+## Classroom-ready version 1, the teacher's side (prototype, December 2026)
+
+Built for the Simplify review's proof track (clusters K09, K10, K17, K23 to K26). Nothing new is stored in the browser and
+no new field is sent; what changes is listed here.
+
+- **Assignment links (K23).** The core page reads a teacher's link once at load, from the address and from after the `#`
+  (since the merge with main, through main's `src/links.js`, the same keys plus `standard=`; the full page reads the
+  query only, as main's "From your teacher"):
+  `skill=`, `set=` (bank ids, checked against the bank), `p=` (the teacher's own problem text, refused when it holds
+  markup, a web address, or a word that is not a math word, so a sentence or a name never rides in), `from=`,
+  `example=1`, `lang=`, `text=`. A link holds problem ids or the teacher's own problems only, never anything about a
+  student. The page never writes the student's place back into the address or into storage; the set lives in the
+  page's memory and is gone when the tab closes. A link with `set`, `skill` or `p` never turns the teacher view on, so
+  a teacher's own address with `teacher=1` passed on by mistake shows no answers. The page asks the browser to send no
+  referrer (`<meta name="referrer" content="no-referrer">`). `class=` is read only from the address, as before.
+- **The per-problem card (K17).** "Show your teacher" shows one line per problem the student checked this visit: its
+  number, its words (a bank problem's words, a story's title, a meaning question without its key, the teacher's own
+  link problem; a problem the student typed is "their own problem", never its text), and a status from the checker
+  and the help record. Never a student's line, explanation, naming pick or meaning words. Print prints that one card;
+  Copy puts its text on the clipboard. Both stay on the device; the app sends nothing. The card says: "Show this to
+  your teacher now, or print or copy it. The app does not keep it or send it." A printout can carry the browser's own
+  header with the page's address (a class code is not a secret within the class).
+- **Teacher tools (K10).** The teacher view, Teacher notes and Map review sit behind `?teacher=1` or the teacher word.
+  The teacher view turns itself off when the problem changes and is no longer remembered in the browser: with it,
+  **nothing** is stored in the browser (the old `stepcheck-teacher` key is neither read nor written). The teacher word
+  is printed on no page.
+- **"Make a link for my class" (K24).** On the student page (For teachers) and on `/teacher`. It holds the teacher's
+  picks in the page's memory only and makes a link from them; it never makes a link from a student's record. The open
+  `/teacher` shows no answers; "Show answers" and the printable answer list show only on the private dashboard link
+  after the server accepted its key (an accident guard, not a lock: the answers are in the page's source, as they are
+  in the student page's today). The answer list prints from an address with no key. `dist/teacher.html` no longer
+  carries `src/problems.js`: only names, levels and the checker's own answers.
+- **The dashboard (K25, K26).** It refreshes itself every 45 seconds while its tab is visible ("Pause updates" stops
+  it). The page sends "not finished" at a problem's first counted Check (the same five fields, sent earlier, not
+  differently); a message the server did not take is sent again later. The server now keeps, per class code and per
+  day, how many problems of each id each mistake type came up in (`slips`, made from the same five fields; `CLASS_SLIPS=off`
+  turns it off; deleted with the day after 30 days and by "Delete all class data"). A problem's top slip is shown only
+  after 3 tries in the period (`CLASS_SLIP_MIN`), so a cell never names one student's slip; the class-wide mistakes table
+  is unchanged. Days are the school's days (`CLASS_TZ`), still the date only, never a time. "Yesterday" is the last day
+  with practice before today. "Make a warm-up link" uses the server's counts only and stores nothing. The dashboard says
+  "This page is for your screen, not the board", and Yesterday says "In a small group these numbers can point to one
+  student". Limits: messages are counted per address and class code, with an outer per-address guard; the dashboard has
+  its own budget.
+## The checker's fixes from the Simplify review (December 2026)
+
+The engine's fixes for the Simplify review (the story line the grey text asks for, more common slips named, side lines,
+comma chains, swapped sides and the "look again" mark, and the side paths judging like the engine: the warm-up, the
+unlock check, the check-ups and the Quick review) store and send nothing new. Mistake ids stay catalog ids (the one new
+mistake, `divided-other-order`, is a catalog id), which `server/classes.js` checks before it counts a message, and the
+class totals have no new field. The warm-up's note on an unfinished answer and the unlock check's record live in the
+page's memory for the visit, as before.
+
 ## Reading messy work (build step 1, December 2026)
 
 The engine now takes step numbers, labels, short notes and "is the answer" off a line before it checks the math, and
@@ -599,6 +651,20 @@ on the page with made-up problems; the save code it hears is the tester's own. `
 app's own Spanish words in the project's files and writes `docs/spanish-terms.md`; it reads no student data and sends
 nothing. The README's steps for the AI coach quality check say how to keep the API key out of the screen, the shell's
 history and every commit; the check still sends the model only the 60 hand-written slips.
+
+## Version 1 merged with main (December 2026)
+
+Merging the Simplify review's version 1 prototype with main stores and sends nothing new. The core page reads a
+teacher's link through main's `src/links.js` (the same keys, plus `standard=`, which only picks bank problems); what
+it reads stays in the page's memory, and `src/link.js` is gone. The card code (ideas step 6) is now format 2: besides
+format 1's ids and counts it carries one more flag bit (slips the checker could not name came up again and again) and
+one bit for a focus skill that was cleared by the end of the visit; still no name, problem text, work, answer, date or
+class code, and a format-1 code still reads. The teacher page carries both link makers (version 1's, with "Show
+answers" only on the private dashboard link, and main's, whose worksheet is read in the browser and never sent), the
+reteach box, the card code reader and version 1's warm-up link; it still carries no copy of `src/problems.js`, only the
+names, levels and engine answers of `scripts/teacher-data.js`, and main's warm-up answers on the reteach sheet's key.
+The totals answer is version 1's (Today, the last practice day and the top slip per problem from 3 tries), which the
+reteach box reads in its 7-day view.
 
 ## Risks and what was done about them
 

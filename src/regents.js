@@ -288,6 +288,10 @@
     out.line = k + 1;
     for (i = k + 1; i < lines.length; i++) {
       if (!norm(lines[i])) continue;
+      // a side line (a true number line, or a true like-terms line such as 3x − 5x = −2x) is skipped, as the sheet does,
+      // never counted as one more slip (Simplify review K14, C13)
+      var sideOwn = P && P.raw ? safeCheck(P.raw, [lines[i]]) : null;
+      if (sideOwn && sideOwn.ok && sideOwn.lines && sideOwn.lines[0] && sideOwn.lines[0].status === 'side') continue;
       try { f = S.follows(prev, lines[i], P); } catch (e) { f = null; }
       if (f !== true && f !== false) {
         // the engine cannot compare this line with the one before: the correct lines before the slip keep the step of

@@ -9,16 +9,16 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 
 | Kind of text | Language | Texts | Words | Average grade | Over grade 8 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| checker messages | English | 143 | 2307 | 2.1 | 0 |
-| checker messages | Spanish | 143 | 2301 | 2.7 | 0 |
-| glossary | English | 92 | 1172 | 2.7 | 0 |
-| glossary | Spanish | 92 | 1160 | 1.4 | 0 |
-| hints | English | 162 | 2812 | 2.2 | 0 |
-| hints | Spanish | 162 | 2718 | 2.0 | 0 |
+| checker messages | English | 152 | 2392 | 2.1 | 0 |
+| checker messages | Spanish | 152 | 2378 | 2.7 | 0 |
+| glossary | English | 94 | 1203 | 2.7 | 0 |
+| glossary | Spanish | 94 | 1187 | 1.4 | 0 |
+| hints | English | 168 | 2661 | 1.4 | 0 |
+| hints | Spanish | 168 | 2481 | 1.5 | 0 |
 | learn lines | English | 141 | 4253 | 2.1 | 0 |
 | learn lines | Spanish | 141 | 4224 | 2.2 | 0 |
-| page words | English | 1937 | 13798 | 1.2 | 0 |
-| page words | Spanish | 1936 | 13702 | 1.6 | 0 |
+| page words | English | 2102 | 14805 | 1.2 | 0 |
+| page words | Spanish | 2102 | 14783 | 1.6 | 0 |
 | stories (Regents practice) | English | 422 | 6108 | 1.5 | 0 |
 | stories (Regents practice) | Spanish | 422 | 6069 | 1.6 | 0 |
 | stories (check-up) | English | 120 | 2994 | 1.4 | 0 |
@@ -57,20 +57,20 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 **glossary, Spanish**
 
 - 4.3 (`linear meaning`): Lineal quiere decir que cambia la misma cantidad en cada paso, por eso su gráfica es una línea recta.
-- 3.8 (`expression meaning`): Una expresión es una frase de matemáticas con números, letras y signos como más y menos, sin signo igual.
 - 3.7 (`function meaning`): Una función es una regla que da exactamente una salida para cada entrada.
+- 3.3 (`expression meaning`): Una expresión es una frase de matemáticas con números, letras y signos como más y menos, sin signo igual.
 
 **hints, English**
 
-- 7.3 (`exp-division-reversed nudge`): In {n}, the ratio is a value divided by the value just before it, not the other way around.
-- 6.7 (`distribute-negative question`): When you multiply a group by a negative number, or subtract a whole group, what happens to the sign of each term inside?
-- 6.7 (`extra-solution nudge`): Plug each value from {n} into the original problem and see which ones work.
+- 5.8 (`mean-median-mixup question`): Does it ask for the middle value, or the total shared equally?
+- 5.2 (`non-viable-answer question`): Could that value really happen in the story?
+- 4.8 (`center-only question`): What does the question ask you to compare besides the middle?
 
 **hints, Spanish**
 
 - 5.2 (`square-binomial question`): ¿Qué significa (a + b)² si lo escribes como una multiplicación?
-- 4.8 (`extra-solution nudge`): Sustituye cada valor de {n} en el problema original y mira cuáles funcionan.
-- 4.8 (`special-case-mixup nudge`): Mira la línea donde desaparecieron las letras. Algo falso como 4 = 8 significa que no tiene solución; algo verdadero como 4 = 4 significa infinitas soluciones.
+- 4.8 (`special-case-mixup nudge`): Una línea falsa como 4 = 8 significa que no tiene solución. Una verdadera como 4 = 4 significa infinitas soluciones.
+- 4.2 (`rounding-precision nudge`): En {n}, conserva todos los dígitos hasta la última línea. Luego redondea una sola vez, al lugar que pide el problema.
 
 **learn lines, English**
 
@@ -87,14 +87,14 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 **page words, English**
 
 - 6.9 (`cl-r-skewed`): The average, {m}, is pulled away from the middle value, {md}, so the data is lopsided.
+- 6.9 (`mk-loopback`): This page runs on this computer only, so a whole link would not open for students.
 - 6.8 (`cl-r-mean-every-value`): Using every value is always best, even one far from the rest.
-- 6.8 (`tree-need-spaced`): One more solve later in this visit, after {others} problems of other skills, finishes this.
 
 **page words, Spanish**
 
-- 5.8 (`find-ch-square-binomial`): Elevó al cuadrado una suma elevando cada parte por separado
-- 5.8 (`ss-close-code`): Anota este código o cópialo. La próxima vez, escríbelo en la pestaña Árbol de habilidades para recuperar tu progreso.
-- 5.8 (`ss-exit-empty`): Primero escribe tu trabajo y luego presiona Revisar mi trabajo.
+- 6.9 (`mk-loopback`): Esta página funciona solo en esta computadora, así que un enlace completo no abriría para los estudiantes.
+- 6.3 (`door-unknown-end`): Todavía no puedo nombrar el siguiente movimiento para esta línea.
+- 5.9 (`door-unknown`): Todavía no puedo nombrar el siguiente movimiento para esta línea. Un ejemplo parecido puede ayudar.
 
 **stories (Regents practice), English**
 
@@ -130,7 +130,7 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 
 - 5.1 (`pool-found-one-step-equation-7`): Una maestra compra 8 paquetes de bolígrafos, con p bolígrafos cada uno, y recibe 72 bolígrafos en total. ¿Cuántos bolígrafos hay en un paquete?
 - 4.8 (`pool-found-plot-points-1`): Al amanecer la temperatura es de 2 grados bajo cero. Ubica la temperatura en una recta numérica.
-- 4.7 (`pool-found-integer-mult-div-7`): Un submarino desciende 7 m cada minuto durante 8 minutos. Escribe su cambio de profundidad como número con signo.
+- 4.4 (`pool-found-integer-mult-div-7`): Un submarino desciende 7 m cada minuto durante 8 minutos. Escribe su cambio de profundidad como número con signo.
 
 **stories (hand-written practice), English**
 

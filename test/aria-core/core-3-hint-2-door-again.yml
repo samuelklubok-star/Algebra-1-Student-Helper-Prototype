@@ -1,0 +1,26 @@
+- region "Feedback":
+  - heading "Feedback" [level=2]
+  - heading "Let’s look at line 1 together" [level=3]:
+    - text: Let’s look at
+    - button "line 1"
+    - text: together
+  - paragraph:
+    - text: This looks like a slip with moving a
+    - button "term"
+    - text: over. Line 1 doesn’t follow from the problem.
+  - text: Coach
+  - button "Read hint 2 aloud"
+  - figure:
+    - text: Picture
+    - paragraph: The problem as a picture.
+    - 'img "A balance scale. On the left pan: 9x, 7. On the right pan: 25. The pans are level."': 9x 7 25
+    - text: Both pans must stay level. Whatever you do to one pan, do to the other. Picture from the math checker
+  - group: Earlier help (1)
+  - text: Hint 2
+  - paragraph:
+    - text: In line 1, find the
+    - button "term"
+    - text: that changed sides. Write out what you added or subtracted on both sides.
+  - img "Picture, then hint 2 of 3"
+  - button "Show me a similar example"
+  - status

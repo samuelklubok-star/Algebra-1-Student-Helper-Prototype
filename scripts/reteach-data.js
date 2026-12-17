@@ -47,17 +47,15 @@ const ASK = {
   'exp-ratio-not-root': 'How many steps of x are between the two points? What do you multiply by for each step?',
   'exp-start-not-at-zero': 'What is y when x = 0? Is that the number in front in your formula?',
   'shift-axis-swap': 'Is the change inside f( ) with the x, or outside it?',
+  // version 1's three new mistake types (the merge with main)
+  'divided-other-order': 'To get the letter alone, which number do you divide by? Which number goes on the bottom?',
+  'power-skipped-coefficient': 'When the power is outside the parentheses, which parts inside does it reach?',
+  'zero-power-is-zero': 'What do you get when you divide a number by itself? What does that say about a zero power?',
 };
 
-// The board's name for a type the student page has no `mt-` words for (the same kind of short phrase).
-const NAME = {
-  'sequence-n-off-by-one': 'the n − 1 in the formula',
-  'exp-division-reversed': 'the number you multiply by each time',
-  'exp-ratio-not-root': 'the change for one step',
-  'exp-start-not-at-zero': 'the starting value',
-  'shift-axis-swap': 'which way the graph moves',
-  'association-strength': 'how strong the association is',
-};
+// The board's name for a type the student page has no `mt-` words for (the same kind of short phrase). Empty since the
+// merge with the Simplify review's version 1, whose K12 gave each of the six types its own `mt-` words.
+const NAME = {};
 
 // The board's own warm-ups for the two slope slips. data/warmups.json gives them as the slope already set up
 // ("Simplify (10 − 4)/(5 − 2)"), where nothing is left to put on top or to divide by; at the board they start from two

@@ -28,6 +28,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Dos signos iguales dan una respuesta positiva.*
 - Two different signs give a negative answer.
   <br>*Dos signos distintos dan una respuesta negativa.*
+- Words you can tap: signs. <br>*signos.*
 
 **Plot and read points on a number line and the coordinate plane** (`found-plot-points`)
 
@@ -122,7 +123,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Pon un número negativo entre paréntesis para no perder su signo.*
 - Then use the order of operations to find the value.
   <br>*Luego usa el orden de las operaciones para hallar el valor.*
-- Words you can tap: evaluate, parentheses. <br>*evaluar, paréntesis.*
+- Words you can tap: evaluate, parentheses, sign. <br>*evaluar, paréntesis, signo.*
 
 **Translate a verbal phrase into an algebraic expression** (`found-write-expression`)
 
@@ -151,7 +152,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Suma los números de adelante y deja igual la parte de letras.*
 - Each term keeps its sign when you move it around.
   <br>*Cada término lleva su signo cuando lo cambias de lugar.*
-- Words you can tap: Like terms, power, term. <br>*términos semejantes, potencia, término.*
+- Words you can tap: Like terms, power, term, sign. <br>*términos semejantes, potencia, término, signo.*
 
 **Distribute a positive number over a sum or difference** (`found-distribute`)
 
@@ -171,7 +172,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Cada signo de adentro cambia: más pasa a menos, menos a más.*
 - A minus sign alone in front works like times negative one.
   <br>*Un signo menos solo, adelante, funciona como por menos uno.*
-- Words you can tap: parentheses, term. <br>*paréntesis, término.*
+- Words you can tap: parentheses, term, sign. <br>*paréntesis, término, signo.*
 
 **Solve a one-step linear equation** (`found-one-step-equation`)
 
@@ -308,7 +309,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Para restar, cambia el signo de cada término del segundo.*
 - Then combine like terms, just like adding.
   <br>*Luego combina los términos semejantes, igual que al sumar.*
-- Words you can tap: like terms, term. <br>*términos semejantes, término.*
+- Words you can tap: like terms, sign, term. <br>*términos semejantes, término.*
 
 **Multiply monomials using the product rule** (`expr-mult-monomials`)
 
@@ -348,7 +349,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Multiplica los números y luego suma los exponentes de `x`.*
 - Keep the sign of each product.
   <br>*Cuida el signo de cada producto.*
-- Words you can tap: term, parentheses, exponents, product. <br>*término, exponentes, producto.*
+- Words you can tap: term, parentheses, exponents, sign, product. <br>*término, exponentes, producto.*
 
 **Multiply two binomials** (`expr-binomial-product`)
 
@@ -408,7 +409,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Se factoriza como la suma por la diferencia de las raíces.*
 - Both terms must be perfect squares, with a minus sign between them.
   <br>*Ambos términos deben ser cuadrados perfectos, con un signo menos en medio.*
-- Words you can tap: difference, factors, sum, terms. <br>*diferencia, factoriza, suma, términos.*
+- Words you can tap: difference, factors, sum, terms, sign. <br>*diferencia, factoriza, suma, términos, signo.*
 
 **Factor completely: take out the GCF, then factor what is left** (`expr-factor-completely`)
 
@@ -460,7 +461,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Cada término lleva el signo que tiene delante.*
 - Then solve the shorter equation, one step at a time.
   <br>*Luego resuelve la ecuación más corta, paso a paso.*
-- Words you can tap: like terms, equation, term, solve. <br>*términos semejantes, ecuación, término, resuelve.*
+- Words you can tap: like terms, equation, term, solve. <br>*términos semejantes, ecuación, término, signo, resuelve.*
 
 **Solve a linear equation that needs the distributive property** (`lin-distribute`)
 
@@ -470,7 +471,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Cuida los signos, sobre todo con un negativo afuera.*
 - Then combine like terms and solve as usual.
   <br>*Luego combina los términos semejantes y resuelve como siempre.*
-- Words you can tap: term, parentheses, like terms, solve. <br>*término, paréntesis, términos semejantes, resuelve.*
+- Words you can tap: term, parentheses, signs, like terms, solve. <br>*término, paréntesis, signos, términos semejantes, resuelve.*
 
 **Solve a linear equation with variables on both sides** (`lin-vars-both-sides`)
 
@@ -529,7 +530,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Sumar, restar o dividir entre un positivo no cambia el signo.*
 - The answer is not one number but a whole set of numbers.
   <br>*La respuesta no es un número, sino todo un conjunto de números.*
-- Words you can tap: inequality, equation. <br>*desigualdad, ecuación.*
+- Words you can tap: inequality, equation, sign. <br>*desigualdad, ecuación, signo.*
 
 **Solve a linear inequality that requires reversing the sign** (`lin-ineq-flip`)
 
@@ -539,7 +540,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Por ejemplo, `2 < 5`, pero `−2 > −5`.*
 - Adding or subtracting a number does not flip the sign.
   <br>*Sumar o restar un número no invierte el signo.*
-- Words you can tap: inequality. <br>*desigualdad.*
+- Words you can tap: inequality, sign. <br>*desigualdad, signo.*
 
 **Write a one-variable linear inequality for a real-world situation** (`lin-ineq-create`)
 
@@ -708,7 +709,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Busca la regla cuya condición cumple tu entrada y úsala.*
 - At an end number, see which rule's sign includes it.
   <br>*En un número del borde, mira qué regla lo incluye.*
-- Words you can tap: function, inputs. <br>*función, entradas.*
+- Words you can tap: function, inputs, sign. <br>*función, entradas.*
 
 **Graph a piecewise function, including a step function** (`func-piecewise-graph`)
 
@@ -900,6 +901,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Multiplica cada precio por su cantidad y suma para tener el total.*
 - Phrases like at most or at least decide the sign.
   <br>*Frases como a lo sumo o al menos deciden el signo.*
+- Words you can tap: sign. <br>*signo.*
 
 **Graph a linear inequality in two variables** (`sys-ineq-graph`)
 
@@ -1154,7 +1156,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Un factor `x − p` da el cero `x = p`.*
 - The zero has the opposite sign of the number in the factor.
   <br>*El cero tiene el signo opuesto al número del factor.*
-- Words you can tap: zeros, factor. <br>*ceros, factor.*
+- Words you can tap: zeros, factor, sign. <br>*ceros, factor, signo.*
 
 **Solve x² = k by taking square roots (±)** (`quad-sqrt-solve`)
 
@@ -1194,7 +1196,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Lee `a`, `b` y `c` con su signo.*
 - Put them into `x = (−b ± √(b² − 4a·c))/(2a)` and simplify.
   <br>*Ponlos en `x = (−b ± √(b² − 4a·c))/(2a)` y simplifica.*
-- Words you can tap: equation, simplify. <br>*ecuación, simplifica.*
+- Words you can tap: equation, sign, simplify. <br>*ecuación, signo, simplifica.*
 
 **Solve with the quadratic formula when the answers are irrational** (`quad-formula-irrational`)
 
@@ -1224,7 +1226,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Cuidado con el signo: si `b` es negativo, `−b` es positivo.*
 - Put that `x` into the function to find the vertex's y-value.
   <br>*Pon esa `x` en la función para hallar la y del vértice.*
-- Words you can tap: function, vertex. <br>*función, vértice.*
+- Words you can tap: sign, function, vertex. <br>*signo, función, vértice.*
 
 **Read the vertex and whether it is a maximum or minimum from vertex form** (`quad-vertex-form-read`)
 
@@ -1234,7 +1236,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*Lee `h` con el signo opuesto al del número de adentro.*
 - If `a > 0` the vertex is a minimum, and if `a < 0` a maximum.
   <br>*Si `a > 0` el vértice es un mínimo, y si `a < 0` un máximo.*
-- Words you can tap: vertex. <br>*vértice.*
+- Words you can tap: vertex, sign. <br>*vértice, signo.*
 
 **Rewrite a quadratic function in vertex form by completing the square** (`quad-vertex-form-convert`)
 
@@ -1401,6 +1403,7 @@ practice problem of the skill; a person still reads them for sense, tone and the
   <br>*El signo de `r` muestra si la tendencia sube o baja.*
 - Near `1` or `−1` means strong, and near `0` means weak.
   <br>*Cerca de `1` o `−1` es fuerte, y cerca de `0`, débil.*
+- Words you can tap: sign. <br>*ninguna.*
 
 **Distinguish correlation from causation** (`stat-correlation-causation`)
 

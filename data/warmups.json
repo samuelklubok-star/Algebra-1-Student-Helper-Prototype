@@ -90,6 +90,20 @@
       "text": "Solve 5x + 3 = 38"
     }
   ],
+  "divided-other-order": [
+    {
+      "level": 1,
+      "text": "Solve 4x = 36"
+    },
+    {
+      "level": 2,
+      "text": "Solve 9x = 3"
+    },
+    {
+      "level": 3,
+      "text": "Solve 6x + 5 = 8"
+    }
+  ],
   "sign-slip": [
     {
       "level": 1,
@@ -298,6 +312,34 @@
     {
       "level": 3,
       "text": "Solve 4(x − 1) = 4x + 2"
+    }
+  ],
+  "power-skipped-coefficient": [
+    {
+      "level": 1,
+      "text": "Simplify (6x²)²"
+    },
+    {
+      "level": 2,
+      "text": "Simplify (4x²)³"
+    },
+    {
+      "level": 3,
+      "text": "Simplify (−5x²)²"
+    }
+  ],
+  "zero-power-is-zero": [
+    {
+      "level": 1,
+      "text": "Simplify 5x⁰"
+    },
+    {
+      "level": 2,
+      "text": "Simplify 4x⁰ + 3"
+    },
+    {
+      "level": 3,
+      "text": "Simplify (6x⁴) ÷ (2x⁴)"
     }
   ],
   "exponent-rules": [

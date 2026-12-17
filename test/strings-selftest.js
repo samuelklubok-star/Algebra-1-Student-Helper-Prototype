@@ -24,6 +24,9 @@ D.mistakes.forEach((m) => {
   same('mistake ' + m.id + ' nudge', m.nudge, es[2]);
 });
 Object.keys(T.es.mistakes).filter((id) => !D.mistakes.some((m) => m.id === id)).forEach((id) => problems.push('mistake ' + id + ': not in the catalog'));
+// Simplify review K06: every catalog mistake (any id pickMistake can return) has its short "mt-" phrase in both
+// languages, so the page never shows or reads a raw key ("a slip with mt-exp-division-reversed")
+D.mistakes.forEach((m) => { if (!T.en['mt-' + m.id]) problems.push('mistake ' + m.id + ': no mt- phrase in English'); if (!T.es['mt-' + m.id]) problems.push('mistake ' + m.id + ': no mt- phrase in Spanish'); });
 D.problems.filter((p) => p.story).forEach((p) => {
   // the hand-written bank's stories are translated in src/strings.js; the generated pool carries its own (storyEs, titleEs)
   const es = T.es.problems[p.id] || (p.storyEs ? [p.titleEs, p.storyEs] : []);

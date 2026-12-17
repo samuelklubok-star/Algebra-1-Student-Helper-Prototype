@@ -238,7 +238,7 @@ T['exp-evaluate'] = [
   // level 3: a cube or higher with a decimal base, or a fourth or fifth power (review finding 2-15: it was level 1)
   { name: 'evaluate at t', level: 3, topic: 'exponential', moves: ['substitute', 'power'], make(r) {
     const [A, b, t] = pick(r, EXPS.filter((e) => e[2] >= 4 || (e[2] === 3 && b10(e[1]))));
-    return { text: `Evaluate ${A}(${dec(b)})^t for t = ${t}`, solution: [powText(A, b, t)].concat(expLines(A, b, t)), sample: [powText(A, b, t), `${dec(A * b)}${{ 2: '²', 3: '³', 4: '⁴', 5: '⁵' }[t]}`, dec(Math.pow(A * b, t))], mistake: 'arithmetic' };
+    return { text: `Evaluate ${A}(${dec(b)})^t for t = ${t}`, solution: [powText(A, b, t)].concat(expLines(A, b, t)), sample: [powText(A, b, t), `${dec(A * b)}${{ 2: '²', 3: '³', 4: '⁴', 5: '⁵' }[t]}`, dec(Math.pow(A * b, t))], mistake: 'order-of-operations' };
   } },
   { name: 'evaluate at x', level: 2, topic: 'exponential', moves: ['substitute', 'power'], make(r) {
     const [A, b, t] = pick(r, EXPS);
@@ -247,7 +247,7 @@ T['exp-evaluate'] = [
   // level 1: a square only (review finding 2-15: it was level 3)
   { name: 'number only', level: 1, topic: 'number', moves: ['power', 'multiply-signed'], make(r) {
     const [A, b, t] = pick(r, EXPS.filter((e) => e[2] === 2));
-    return { text: `Simplify ${powText(A, b, t)}`, solution: expLines(A, b, t), sample: [`${dec(A * b)}${{ 2: '²', 3: '³', 4: '⁴', 5: '⁵' }[t]}`, dec(Math.pow(A * b, t))], mistake: 'arithmetic' };
+    return { text: `Simplify ${powText(A, b, t)}`, solution: expLines(A, b, t), sample: [`${dec(A * b)}${{ 2: '²', 3: '³', 4: '⁴', 5: '⁵' }[t]}`, dec(Math.pow(A * b, t))], mistake: 'order-of-operations' };
   } },
   { name: 'savings after years', level: 1, topic: 'word', word: true, moves: ['substitute', 'power'], make(r) {
     const [A, b, t] = pick(r, EXPS.filter((e) => e[1] > 1 && e[1] < 2));
@@ -255,7 +255,7 @@ T['exp-evaluate'] = [
   } },
   { name: 'value drops', level: 2, topic: 'word', word: true, moves: ['substitute', 'power'], make(r) {
     const [A, b, t] = pick(r, EXPS.filter((e) => e[1] < 1));
-    return numStory('A phone loses value', 'Un teléfono pierde valor', `A phone worth $${A} keeps ${dec(b)} of its value each year: y = ${A}(${dec(b)})^t. What is it worth after ${t} years?`, `Un teléfono que vale $${A} conserva ${dec(b)} de su valor cada año: y = ${A}(${dec(b)})^t. ¿Cuánto vale después de ${t} años?`, `Evaluate ${A}(${dec(b)})^t for t = ${t}`, [powText(A, b, t)].concat(expLines(A, b, t)), [powText(A, b, t), `${dec(A * b)}${{ 2: '²', 3: '³' }[t]}`, dec(Math.pow(A * b, t))], 'arithmetic');
+    return numStory('A phone loses value', 'Un teléfono pierde valor', `A phone worth $${A} keeps ${dec(b)} of its value each year: y = ${A}(${dec(b)})^t. What is it worth after ${t} years?`, `Un teléfono que vale $${A} conserva ${dec(b)} de su valor cada año: y = ${A}(${dec(b)})^t. ¿Cuánto vale después de ${t} años?`, `Evaluate ${A}(${dec(b)})^t for t = ${t}`, [powText(A, b, t)].concat(expLines(A, b, t)), [powText(A, b, t), `${dec(A * b)}${{ 2: '²', 3: '³' }[t]}`, dec(Math.pow(A * b, t))], 'order-of-operations');
   } },
   { name: 'cells double', level: 3, topic: 'word', word: true, moves: ['substitute', 'power'], make(r) {
     const [A, b, t] = pick(r, EXPS.filter((e) => e[1] >= 2));

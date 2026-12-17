@@ -453,7 +453,11 @@ To check that it really is using your key, ask for a hint and look at the server
 | `CLASS_DATA_FILE` | `server/.data/classes.json` | Where class totals are kept (already in `.gitignore`). |
 | `CLASS_MAX` | `500` | Most classes the server holds at once. |
 | `CLASS_CREATE_LIMIT` | `5` | New class codes per address per hour. |
-| `CLASS_EVENT_LIMIT` | `300` | Class messages (a student finishing or leaving a problem, a code check, a dashboard load) per address per 5 minutes. |
+| `CLASS_EVENT_LIMIT` | `600` | Student messages (a problem's first Check, finishing it, leaving it) per address and class code together per 5 minutes, above a fast class (about 450); also code checks and deletes per address. |
+| `CLASS_FLOOD_LIMIT` | `1500` | All student messages from one address per 5 minutes, so two or three classes behind one school address fit. |
+| `CLASS_DASH_LIMIT` | `120` | Dashboard loads per address and class code per 5 minutes (a dashboard open in class refreshes every 45 seconds, about 7). |
+| `CLASS_TZ` | `America/New_York` | The school's time zone: Today and Yesterday are the school's days (the date only is kept). |
+| `CLASS_SLIPS`, `CLASS_SLIP_MIN` | (on), `3` | Keep each problem's slip counts and show its top slip once that slip came up 3 times or more in the period; `CLASS_SLIPS=off` keeps and shows none. |
 | `SCHOOL_MODE` | (off) | Set to `on` for school mode: the page is sent with the AI coach, the photo reader and the teacher view turned off, and one line on it says the coach is off. The coach route answers no one. Class totals still work. |
 
 ### School mode
@@ -538,7 +542,10 @@ class code with `&` (`/?class=K7M2QX&skill=lin-distribute`). Every link, with ho
 [`docs/teacher-links.md`](docs/teacher-links.md). The set is in the address only: nothing is stored or sent, and the
 link holds problems, never anything about a student.
 
-**Class pacing: follow the unit you are teaching.** Add `unit=` with a skill tree region to any student link, or use
+**Class pacing: follow the unit you are teaching.** This works on the full page (`dist/full.html`) only: the core page
+(`dist/standalone.html`, the one `/` serves) has no path for a unit to steer, opens as usual with `unit=` in its
+address, and the teacher page hides its **Unit** picker while it links to the core page. Which page your teachers get is
+the owner's choice (`core` in `src/look-config.js`). Add `unit=` with a skill tree region to any student link, or use
 it alone: `/?unit=quadratics`, `/?class=K7M2QX&unit=linear-equations`. Each region's name and a few plain words work
 too (`equations`, `stats`, `Lines and graphs`; the list is in [`docs/teacher-links.md`](docs/teacher-links.md)). Each
 student's "Next on your path", today's quest and "Today's session" then pick skills of that unit. When the unit's
@@ -551,7 +558,9 @@ works as usual. **Make a link for my class** has a **Unit** picker; a unit with 
 sets the unit. Only students who open a link with the unit follow it, so share that link in place of the plain join
 link. Nothing about it is stored or sent.
 
-**Card codes: read a student's card from your desk.** The card behind **Show your teacher** ends with one line,
+**Card codes: read a student's card from your desk.** This works on the full page (`dist/full.html`) only: the core
+page's card (`dist/standalone.html`, the one `/` serves) makes no code, so the teacher page leaves out **Read a card
+code** while it links to the core page. The card behind **Show your teacher** on the full page ends with one line,
 "Card code: 5D5S-02GG-80ZB-D" (4 characters for an empty card, 13 to 19 for a typical one). Type it into **Read a card
 code** on the teacher page (`/teacher`) or in the teacher view, and the same five lines appear on your screen, drawn by
 the same code the student page uses. Any case, spaces and dashes are fine, and so is a line copied with its "Card code:"
@@ -609,11 +618,13 @@ hint waits behind "I'd like a hint", so the student tries first.
 
 **The teacher view (shows answers)** is offered only with the teacher's link: open the student page with `?teacher=1`
 added to its address (`/?teacher=1`, or `&teacher=1` after another setting, as in `/?lang=es&teacher=1`), and the
-switch appears in "For teachers" at the bottom of the page. Without it the switch is not in the page and the teacher
-view stays off, even if it was left on in that browser. Where the address can't be changed (a Claude Artifact inside
-claude.ai), type the teacher word **lighthouse** in the "Teacher word" box under "For teachers" and press **Turn on
-teacher view**: the switch appears for that visit only (the word is `teachers.word` in `src/look-config.js`; what is
-typed is never stored or sent). The link and the word keep students from finding it by accident; they are not a
+switch appears in "For teachers" at the bottom of the page, with Teacher notes, Map review and "Make a link for my
+class". Without it none of these is in the page and the teacher view stays off. Where the address can't be changed (a
+Claude Artifact inside claude.ai), type the teacher word in the "Teacher word" box under "For teachers" and press
+**Show the teacher tools**: they appear for that visit only. The word is set in `src/look-config.js` (`teachers.word`)
+and printed nowhere else; what is typed is never stored or sent. The view starts off on every visit, turns off by
+itself when the problem changes, and nothing about it is stored in the browser. An assignment link (`set=`, `skill=`
+or `p=`) never turns it on. The link and the word keep students from finding it by accident; they are not a
 password.
 
 How it counts:
@@ -681,7 +692,7 @@ An older browser does not get a blank page. It gets the page's title and one pla
 - Today's session picks its numbers from first guesses in the config (4 practice problems, 2 review questions, one mixed problem); no classroom has tried them yet. A stopped session can be picked up again for the rest of the visit, not given up.
 - AI hints can take a few seconds; worked examples take longer because each one is verified. On the coach server, hints stop after 10 seconds and examples and photos after 30, then the page falls back to built-in hints.
 - Regents practice gives a likely credit, not a rating: the sentence follows NYSED's General Rules as far as the math engine can see. It cannot check an explanation or a label ("your teacher checks this"), cannot see whether a required method was used, and on systems, graphs and data lists a slip keeps only the credit the work had already reached (or "a teacher would decide"). Which mistake counts as computational or conceptual is our reading of the Rating Guide, for a teacher to confirm (`docs/regents-practice.md`). The exam's figures from NYSED's Educator Guide are as quoted in the owner's prompt, not yet checked against NYSED. No question shows a picture to read, and the grid marks points without drawing lines.
-- The page is 3,157.8 KB raw (1,024.2 KB gzipped; 3,131.4 KB and 1,006.2 KB before ideas step 8, 3,125.9 KB and 1,004.6 KB before ideas step 7, 3,106.4 KB and 999.4 KB before ideas step 6, 3,099.1 KB and 997.5 KB before ideas step 5, 3,078.7 KB and 992.2 KB before ideas step 3, 3,042.3 KB and 982.1 KB before build steps 7 to 10 and ideas steps 1 and 2 of December 2026, 2,992.2 KB and 968.6 KB before build steps 1 to 6, 2,888.9 KB and 941.3 KB before the December 2026 feel review's proposals up to 4.7, 2,804.7 KB and 920.2 KB before the friendly look, 2,694.7 KB and 889.7 KB before the November 2026 review fixes) and takes about 6.6 s on a slow phone connection before Check can be used. The targets of 1,800 KB and 3 s are not met (the size target not met by 1,358 KB); the ways to get there (packing or minifying the page's code, starting before all the data has arrived) are the owner's decision ([`docs/page-size.md`](docs/page-size.md)). A browser older than the versions under "Browser support" gets a plain message, not the app.
+- The page is 3,362.0 KB raw (1,077.9 KB gzipped; 3,157.8 KB and 1,024.2 KB before the Simplify review's version 1 prototype was merged in, 3,131.4 KB and 1,006.2 KB before ideas step 8, 3,125.9 KB and 1,004.6 KB before ideas step 7, 3,106.4 KB and 999.4 KB before ideas step 6, 3,099.1 KB and 997.5 KB before ideas step 5, 3,078.7 KB and 992.2 KB before ideas step 3, 3,042.3 KB and 982.1 KB before build steps 7 to 10 and ideas steps 1 and 2 of December 2026, 2,992.2 KB and 968.6 KB before build steps 1 to 6, 2,888.9 KB and 941.3 KB before the December 2026 feel review's proposals up to 4.7, 2,804.7 KB and 920.2 KB before the friendly look, 2,694.7 KB and 889.7 KB before the November 2026 review fixes) and takes about 6.6 s on a slow phone connection before Check can be used. The targets of 1,800 KB and 3 s are not met (the size target not met by 1,562 KB); the ways to get there (packing or minifying the page's code, starting before all the data has arrived) are the owner's decision ([`docs/page-size.md`](docs/page-size.md)). A browser older than the versions under "Browser support" gets a plain message, not the app.
 - Screen readers: nobody has listened to the page with one yet. The recorded snapshots prove names, kinds and order on 8 screens, in English, with the built-in hints; the checklist for a person has not been run, and five things it lists need a design decision.
 - The AI coach's hints have never been through the quality check: it needs the owner's key. Four of its seven checks are rough, and it looks at the first hint only.
 - Not ready for real students: the teacher dashboard and the privacy documents still need a school's review and a signed data-privacy agreement. Class totals are a guide: anyone with a class code can add counts.

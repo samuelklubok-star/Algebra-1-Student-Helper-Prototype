@@ -58,6 +58,14 @@ const bootWords = { old: { en: T.en['boot-old'], es: T.es['boot-old'] }, load: {
 if (!bootWords.old.en || !bootWords.old.es || !bootWords.load.en || !bootWords.load.es || !bootWords.wait.en || !bootWords.wait.es) throw new Error('boot-old / boot-load / boot-wait missing in src/strings.js');
 if (!src('boot.js').includes('/*@@BOOT_WORDS@@*/null')) throw new Error('placeholder /*@@BOOT_WORDS@@*/ missing in src/boot.js');
 const bootCode = src('boot.js').replace('/*@@BOOT_WORDS@@*/null', () => JSON.stringify(bootWords));
+// K11: one "Loading…" line in view from the first bytes, before the fonts and the stylesheet: fixed at the bottom edge
+// (it takes no room, so removing it moves nothing), system colors (it keeps its contrast in light, dark and forced colors
+// before the page's tokens exist), both languages until src/boot.js runs and narrows it to the page's language, gone on
+// ready or when a message replaces it. A <noscript> rule in src/shell.html hides it with no JavaScript.
+const escHtml = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const bootLine = '<div id="boot-line" role="status" style="position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; margin: 0; padding: .75rem 1rem; ' +
+  'font: 1rem/1.4 system-ui, sans-serif; background: Canvas; color: CanvasText; border-top: .0625rem solid CanvasText;">' +
+  escHtml(bootWords.wait.en) + '<span aria-hidden="true"> · </span><span lang="es">' + escHtml(bootWords.wait.es) + '</span></div>';
 function fill(template, parts) {
   for (const [k, v] of Object.entries(parts)) {
     if (/<\/script/i.test(v) || /<\/style/i.test(v)) throw new Error('closing tag inside ' + k);
@@ -109,7 +117,15 @@ const parts = { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pi
   '/*@@BOOT@@*/': stripped[0].code + '\nStepCheckBoot.data(' + JSON.stringify(packed, null, 0).replace(/","/g, '",\n"') + ');',
   '/*@@START@@*/': 'StepCheckBoot.start();' };
 modules.forEach((m, i) => { parts['/*@@' + m.slot + '@@*/'] = 'StepCheckBoot.add(' + JSON.stringify(m.name) + ', (function () {\n' + stripped[i + 1].code + '\n}));'; });
+// K27: the full page (dist/full.html, the owner's link) is the same page with one ES5 line after src/look-config.js that
+// turns core mode off; the student pages keep the config's own `core.on` (true). Nothing at run time switches it.
+const lookAt = modules.findIndex((m) => m.slot === 'LOOK_CONFIG');
+const fullParts = Object.assign({}, parts, { '/*@@LOOK_CONFIG@@*/': 'StepCheckBoot.add(' + JSON.stringify(modules[lookAt].name) + ', (function () {\n' + stripped[lookAt + 1].code +
+  '\n(function (r) { if (r && r.StepCheckLookConfig && r.StepCheckLookConfig.core) r.StepCheckLookConfig.core.on = false; }(typeof self !== \'undefined\' ? self : this));\n}));' });
+const fullHtml = fill(html, fullParts).replace('{{boot-line}}', () => bootLine);   // the same loading line (K11)
 html = fill(html, parts);
+if (html.split('{{boot-line}}').length !== 2) throw new Error('placeholder {{boot-line}} missing (or twice) in src/shell.html');
+html = html.replace('{{boot-line}}', () => bootLine);
 // The one Google Fonts <link> (with its two preconnects) lives in src/shell.html; the other pages get a copy of it in
 // place of their <!--@@FONTS@@--> line, so every page asks for the same faces and weights.
 const fontsTag = (src('shell.html').match(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]+">/) || [])[0];
@@ -119,6 +135,10 @@ const withFonts = (f) => {
   if (t.split('<!--@@FONTS@@-->').length !== 2) throw new Error('placeholder <!--@@FONTS@@--> missing (or twice) in src/' + f);
   return t.replace('<!--@@FONTS@@-->', () => fontsTag);
 };
+// K24 / K25 / K26: the teacher page carries the names, levels and engine answers it needs (scripts/teacher-data.js), never
+// src/problems.js (its hidden story equations, meaning-question keys and solutions); its links are written with
+// src/links.js (below), the student page's own rules
+const teacherData = '(function (root) { root.StepCheckTeacherData = ' + JSON.stringify(require('./scripts/teacher-data.js').build(), null, 0) + '; }(typeof self !== \'undefined\' ? self : this));';
 // The math.js line of the student page: the dev page and the teacher page copy it, so its version is pinned in one place
 // of the pages (src/shell.html)
 const mathjsTag = (src('shell.html').match(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/mathjs@[0-9.]+\/lib\/browser\/math\.js"><\/script>/) || [])[0];
@@ -154,12 +174,25 @@ const reteachData = '(function (root) { root.StepCheckReteachData = ' + JSON.str
 const skillMap = require('./data/skills.json');
 const teacherSkillNames = '(function (root) { root.StepCheckSkills = ' + JSON.stringify(Object.fromEntries((Array.isArray(skillMap) ? skillMap : skillMap.skills).map((s) => [s.id, s.name])), null, 0) +
   '; }(typeof self !== \'undefined\' ? self : this));';
+// what the student page at / (dist/standalone.html) does: core on or off, and whether it makes card codes and reads
+// ?unit= (the rule of src/app.js featureOn: on with core off; with core on, kept with every id it needs). The teacher
+// page hides or words its card code reader and the maker's Unit by it, so it never promises what that page doesn't do.
+const lookCfg = require('./src/look-config.js');
+const corePage = (lookCfg && lookCfg.core) || { on: false, keep: [], needs: {} };
+const coreFeature = (id, seen) => {
+  if (!corePage.on) return true;
+  if ((corePage.keep || []).indexOf(id) < 0) return false;
+  seen = seen || {}; if (seen[id]) return true; seen[id] = true;
+  return ((corePage.needs || {})[id] || []).every((n) => coreFeature(n, seen));
+};
+const studentPage = '(function (root) { root.StepCheckStudentPage = ' + JSON.stringify({ core: !!corePage.on, cardcode: coreFeature('cardcode'), pacing: coreFeature('pacing') }) +
+  '; }(typeof self !== \'undefined\' ? self : this));';
 const teacherTemplate = withFonts('teacher.html');
 const teacher = fill(teacherTemplate, { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@MATHJS_REF@@*/': mathjsRef,
-  '/*@@STEPS_CONFIG@@*/': strippedOf['steps-config.js'], '/*@@ENGINE@@*/': teacherEngine, '/*@@PROBLEMS@@*/': src('problems.js'),
+  '/*@@STEPS_CONFIG@@*/': strippedOf['steps-config.js'], '/*@@ENGINE@@*/': teacherEngine, '/*@@TEACHER_DATA@@*/': teacherData, '/*@@WARMUP@@*/': src('warmup.js'),
   '/*@@LINKS@@*/': strippedOf['links.js'], '/*@@LINK_DATA@@*/': linkMakerData, '/*@@RETEACH@@*/': src('reteach.js'), '/*@@RETEACH_DATA@@*/': reteachData,
   '/*@@SAVECODE@@*/': strippedOf['savecode.js'], '/*@@CARDCODE@@*/': strippedOf['cardcode.js'], '/*@@SKILL_NAMES@@*/': teacherSkillNames,
-  '/*@@TEACHER@@*/': src('teacher.js') });
+  '/*@@STUDENT_PAGE@@*/': studentPage, '/*@@TEACHER@@*/': src('teacher.js') });
 
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
 const devTemplate = withFonts('pictures-dev.html');
@@ -177,8 +210,10 @@ const explorer = fill(withFonts('tree-explorer.html'), { '/*@@CSS@@*/': src('sty
   '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@GAME@@*/': src('game.js'),
   '/*@@EXPLORER_CONFIG@@*/': src('tree-explorer-config.js'), '/*@@DATA@@*/': explorerData, '/*@@EXPLORER@@*/': src('tree-explorer.js') });
 
-const split = html.indexOf('<div class="page">');
-if (split < 0) throw new Error('page wrapper not found in shell.html');
+// K11: the standalone's head holds only the meta tags and the title; the body starts with the loading line, then the
+// fonts, the stylesheet and the page (content before a stylesheet in the body is drawn right away)
+const split = html.indexOf('</title>') + '</title>'.length;
+if (split < '</title>'.length) throw new Error('</title> not found in shell.html');
 const standalone = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
   html.slice(0, split) + '</head>\n<body>\n' + html.slice(split) + '</body>\n</html>\n';
@@ -186,10 +221,14 @@ const standalone = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="ut
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist', 'algebra-step-checker.html'), html);
 fs.writeFileSync(path.join(__dirname, 'dist', 'standalone.html'), standalone);
+const fullSplit = fullHtml.indexOf('</title>') + '</title>'.length;   // the same head as the standalone (K11), so the two differ by one line (K27)
+fs.writeFileSync(path.join(__dirname, 'dist', 'full.html'), '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+  '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
+  fullHtml.slice(0, fullSplit) + '</head>\n<body>\n' + fullHtml.slice(fullSplit) + '</body>\n</html>\n');
 fs.writeFileSync(path.join(__dirname, 'dist', 'teacher.html'), teacher);
 fs.writeFileSync(path.join(__dirname, 'dist', 'pictures-dev.html'), dev);
 fs.writeFileSync(path.join(__dirname, 'dist', 'tree-explorer.html'), explorer);
 // sizes in bytes as written (UTF-8), not characters: the math signs and the Spanish words take more than one byte
 const kb = (text) => (Buffer.byteLength(text, 'utf8') / 1024).toFixed(1) + ' KB';
-console.log('built dist/algebra-step-checker.html (' + kb(html) + '), dist/standalone.html (' + kb(standalone) + '), dist/teacher.html (' + kb(teacher) + '), dist/pictures-dev.html (' + kb(dev) + ') and dist/tree-explorer.html (' + kb(explorer) + ')');
+console.log('built dist/algebra-step-checker.html (' + kb(html) + '), dist/standalone.html (' + kb(standalone) + '), dist/full.html (core off), dist/teacher.html (' + kb(teacher) + '), dist/pictures-dev.html (' + kb(dev) + ') and dist/tree-explorer.html (' + kb(explorer) + ')');
 console.log('student page: ' + pageData.length + ' data pieces packed (' + kb(JSON.stringify(pageData.map((d) => d.value)).slice(1, -1)) + ' of JSON as ' + kb(Object.values(packed).join('')) + ' of text), ' + (commentsSaved / 1024).toFixed(1) + ' KB of comments left out of ' + stripped.filter((r) => r.stripped).length + ' of ' + stripped.length + ' code files');

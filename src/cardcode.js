@@ -20,19 +20,21 @@
  *    src/tree-config.js); src/app.js reads them from here for the rest of the card
  * The card holds ids and counts only, never a name, problem text, work, answer, date or class code:
  *   { totals: { alone, helped, answerOnly }, exit: null | { id, ok },
- *     focus: null | { id, source: 'flagged', flags: [codes], move, n, gaps: [ids] }
+ *     focus: null | { id, source: 'flagged' | 'cleared', flags: [codes], move, n, gaps: [ids] }
  *                 | { id, source: 'checkup', reason: 'missed' | 'not-sure' | 'new', from, move },
+ *     ('cleared': version 1's K09 "Cleared by the end", a repeat the student got past later in the visit)
  *     repeats: [{ id: mistake id, n, alone }], times (null with no repeats), repeatsMore,
  *     recheck: [ids], credited: [the ids of recheck credited by the check-up, not asked], recheckMore }
- * The format (version 1), as bits, then Crockford base32 (as the save code: 0-9 and A-Z without I, L, O, U; any case;
+ * The format (version 2; version 1 still reads), as bits, then Crockford base32 (as the save code: 0-9 and A-Z without I, L, O, U; any case;
  * O reads as 0, I and L as 1; dashes and spaces are skipped; a "Card code:" label copied in front is taken off) in groups of 4,
  * with 2 check characters at the end:
- *    3  format version (1)
+ *    3  format version (2; a version-1 code reads with version 1's 6 flags and no cleared bit)
  *       totals: alone, helped, answerOnly, each in Elias gamma (+1)
  *    1  exit question? then 8 skill, 1 solved on the first check
  *    1  focus? then 8 skill, 1 source (0 flagged, 1 check-up), 4 move (MOVES, 0 none);
- *         flagged: 6 flags (one bit each, FLAGS order); with 'same-mistake' its count in gamma; with 'prerequisite-gap'
- *         gamma(how many + 1) and 8 each;  check-up: 2 reason (REASONS), 1 from? then 8 skill
+ *         flagged: 7 flags (one bit each, FLAGS order; version 1: 6, FLAGS_V1), then 1 cleared (version 2 only); with
+ *         'same-mistake' its count in gamma; with 'prerequisite-gap' gamma(how many + 1) and 8 each;  check-up: 2 reason
+ *         (REASONS), 1 from? then 8 skill
  *       repeats: gamma(how many + 1); with any, 1 (0: times is 2; 1: gamma(times) follows), then each 7 mistake
  *         (MISTAKES), gamma(n - times + 1), gamma(fixed alone + 1), then gamma(more + 1)
  *       recheck: gamma(how many + 1), each 8 skill and 1 credited; with any, gamma(more + 1)
@@ -53,7 +55,7 @@
   'use strict';
 
   var ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  var VERSION = 1;
+  var VERSION = 2;
   var SALT = 509;   // the check's start: a save code's is 0
   var MAX = 9999;   // a count never goes past this in a code
   var TIMES = 2;    // the repeats' threshold the code carries in one bit
@@ -71,11 +73,16 @@
     'freq-vs-value', 'histogram-bin-edge', 'sequence-n-off-by-one', 'exp-division-reversed', 'exp-ratio-not-root', 'exp-start-not-at-zero',
     'shift-axis-swap', 'association-strength', 'input-output-swap', 'non-viable-answer', 'intercept-axis-swap', 'mixed-measures', 'center-only',
     'correlation-as-cause', 'early-values-only', 'coordinates-swapped', 'boundary-dashed-solid', 'shaded-wrong-side', 'interval-uses-y',
-    'compare-wrong-feature', 'other'];
+    'compare-wrong-feature', 'other',
+    // the merge with the Simplify review's version 1 (K06): its three new mistake types
+    'divided-other-order', 'power-skipped-coefficient', 'zero-power-is-zero'];
   // the flags in src/progress.js handoff()'s order (a row's flags come back in it), and the suggested moves (the values of
   // handoff.moves in src/tree-config.js). A new flag starts a new version (one bit each); a new move goes at the end of
   // MOVES (4 bits hold 15), with its words in WORDS.moves
-  var FLAGS = ['stuck', 'same-mistake', 'warm-up-not-cleared', 'rapid-hints', 'answer-guessing', 'prerequisite-gap'];
+  // Version 2 (the merge with the Simplify review's version 1): 'unnamed-repeat' (K09, slips the checker could not name)
+  // in handoff()'s order, and a bit for a focus that was cleared by the end of the visit (K09). FLAGS_V1 reads older codes.
+  var FLAGS_V1 = ['stuck', 'same-mistake', 'warm-up-not-cleared', 'rapid-hints', 'answer-guessing', 'prerequisite-gap'];
+  var FLAGS = ['stuck', 'same-mistake', 'unnamed-repeat', 'warm-up-not-cleared', 'rapid-hints', 'answer-guessing', 'prerequisite-gap'];
   var MOVES = ['prerequisite-first', 'balance-objects', 'number-line', 'area-model', 'redo-aloud', 'sit-one-line', 'show-one-step',
     'warm-up-prereq', 'retry-warm-up', 'watch-one-problem', 'first-teach', 'ask-on-paper'];
   var REASONS = ['missed', 'not-sure', 'new'];
@@ -90,7 +97,8 @@
       'ask-on-paper': 'ask one question on this skill on paper, then teach from where it breaks', 'show-one-step': 'ask for one written step before the answer, then watch one problem' },
     reasons: { missed: 'missed', 'not-sure': 'not sure', 'new': 'new to them' },
     flags: { 'same-mistake': 'the same mistake {n} times', 'warm-up-not-cleared': 'a warm-up that did not clear it', 'rapid-hints': 'rapid hint clicks',
-      'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)', 'answer-guessing': 'answers tried with no work shown' }
+      'prerequisite-gap': 'a prerequisite gap (a foundation skill)', stuck: 'stuck (many tries, no solve alone)', 'answer-guessing': 'answers tried with no work shown',
+      'unnamed-repeat': 'slips the checker could not name, again and again' }
   };
 
   function has(list, x) { return list.indexOf(x) >= 0; }
@@ -114,7 +122,7 @@
         var flags = FLAGS.filter(function (f) { return F.flags instanceof Array && has(F.flags, f); });
         var gaps = [];
         if (has(flags, 'prerequisite-gap') && F.gaps instanceof Array) for (i = 0; i < F.gaps.length; i++) if (idOf(SKILLS, F.gaps[i]) && !has(gaps, F.gaps[i])) gaps.push(F.gaps[i]);
-        out.focus = { id: F.id, source: 'flagged', flags: flags, move: move, n: has(flags, 'same-mistake') ? Math.max(1, count(F.n)) : null, gaps: gaps };
+        out.focus = { id: F.id, source: F.source === 'cleared' ? 'cleared' : 'flagged', flags: flags, move: move, n: has(flags, 'same-mistake') ? Math.max(1, count(F.n)) : null, gaps: gaps };
       }
     }
     var times = Math.max(1, count(c.times == null ? TIMES : c.times));
@@ -140,7 +148,7 @@
     else if (F) {
       var most = 0, rows = (d && d.rows) || [];
       for (i = 0; i < rows.length; i++) if (rows[i].id === F.id) (rows[i].mistakes || []).forEach(function (m) { if (m.n > most) most = m.n; });
-      f = { id: F.id, source: 'flagged', flags: F.flags || [], move: F.move, n: most,
+      f = { id: F.id, source: F.source === 'cleared' ? 'cleared' : 'flagged', flags: F.flags || [], move: F.move, n: most,
         gaps: F.flags && has(F.flags, 'prerequisite-gap') && typeof o.gaps === 'function' ? o.gaps(F.id) || [] : [] };
     }
     var cr = (d && d.checkup && d.checkup.credited) || [];
@@ -192,6 +200,7 @@
         if (F.from) skill(F.from);
       } else {
         for (i = 0; i < FLAGS.length; i++) w.put(has(F.flags, FLAGS[i]) ? 1 : 0, 1);
+        w.put(F.source === 'cleared' ? 1 : 0, 1);
         if (F.n != null) w.gamma(F.n);
         if (has(F.flags, 'prerequisite-gap')) { w.gamma(F.gaps.length + 1); F.gaps.forEach(skill); }
       }
@@ -235,7 +244,8 @@
     body.forEach(function (x) { for (var k = 4; k >= 0; k--) bits.push((x >> k) & 1); });
     try {
       var r = new Reader(bits), version = r.get(3);
-      if (version !== VERSION) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
+      if (version !== VERSION && version !== 1) return { ok: false, reason: version > VERSION ? 'newer' : 'typo' };
+      var flagList = version === 1 ? FLAGS_V1 : FLAGS;
       var skill = function () { var x = r.get(8); if (x >= SKILLS.length) throw new Error('skill'); return SKILLS[x]; };
       var C = { totals: { alone: r.gamma() - 1, helped: r.gamma() - 1, answerOnly: r.gamma() - 1 }, exit: null, focus: null,
         repeats: [], times: null, repeatsMore: 0, recheck: [], credited: [], recheckMore: 0 };
@@ -249,11 +259,12 @@
           if (why >= REASONS.length) throw new Error('reason');
           C.focus = { id: id, source: 'checkup', reason: REASONS[why], from: r.get(1) ? skill() : null, move: move };
         } else {
-          var flags = [];
-          for (i = 0; i < FLAGS.length; i++) if (r.get(1)) flags.push(FLAGS[i]);
+          var flags = [], cleared = false;
+          for (i = 0; i < flagList.length; i++) if (r.get(1)) flags.push(flagList[i]);
+          if (version >= 2) cleared = r.get(1) === 1;
           var n = has(flags, 'same-mistake') ? r.gamma() : null, gaps = [];
           if (has(flags, 'prerequisite-gap')) { var g = r.gamma() - 1; for (i = 0; i < g; i++) gaps.push(skill()); }
-          C.focus = { id: id, source: 'flagged', flags: flags, move: move, n: n, gaps: gaps };
+          C.focus = { id: id, source: cleared ? 'cleared' : 'flagged', flags: FLAGS.filter(function (f) { return has(flags, f); }), move: move, n: n, gaps: gaps };
         }
       }
       var nr = r.gamma() - 1;
@@ -307,8 +318,11 @@
     if (c.exit) out.push({ kind: 'exit', text: 'Exit question on ' + name(c.exit.id) + ': ' + (c.exit.ok ? 'solved on the first check.' : 'not yet on the first check.') });
     if (c.focus) {
       var F = c.focus;
-      var whyWords = F.source === 'flagged' ? flagWords(F.flags, F.n, F.gaps, name).join(', ') : 'where the check-up starts ' + why(F, name);
-      out.push({ kind: 'focus', attrs: { 'data-focus': F.id, 'data-source': F.source }, lines: [['Needs you most:', name(F.id)], ['Why:', whyWords], ['Try:', moveWords(F.move)]] });
+      var whyWords = F.source !== 'checkup' ? flagWords(F.flags, F.n, F.gaps, name).join(', ') : 'where the check-up starts ' + why(F, name);
+      // K09 (version 1): a repeat the student got past by the end of the visit says so, with no move
+      out.push({ kind: 'focus', attrs: { 'data-focus': F.id, 'data-source': F.source }, lines: F.source === 'cleared' ?
+        [['Cleared by the end:', name(F.id)], ['Why:', whyWords + ', then a problem solved with no help asked.']] :
+        [['Needs you most:', name(F.id)], ['Why:', whyWords], ['Try:', moveWords(F.move)]] });
     }
     if (c.repeats.length) {
       out.push({ kind: 'repeats', text: 'Came up ' + (c.times === 2 ? 'twice' : c.times + ' times') + ' or more: ' +

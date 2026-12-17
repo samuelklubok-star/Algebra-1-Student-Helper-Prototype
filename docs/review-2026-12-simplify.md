@@ -579,6 +579,42 @@ the "This visit" chips (K17); the separate log blocks of Teacher notes (their ro
   `review`, `full-checkup`, `photo`, plus `copy-line` (K01), `solve-kind` (K20) and `link-maker` (K24). `which` and
   `full-checkup` leave with their cuts. Each id gets one comment line: what it hides, what it needs, its older key and
   the owner decision it touches.
+- **17 more ids, added after the proof** (the step after version 1 was merged with main: main's features built since
+  version 1, 49 ids in all). Each follows this part's rule: core is one sheet, one help button, the teacher link and the
+  short card; the teacher's things stay on the teacher's side (the teacher view, behind the teacher link or word);
+  everything else is off. The full page shows every one as main does.
+  - `cardcode` (added after the proof): **off**. The core card (K17) makes no code; the teacher page keeps its own "Read
+    a card code".
+  - `save-line` (added after the proof): **off**, needs `savecode` and `skill-moment`. The save code leaves the student
+    page (O7).
+  - `learn` (added after the proof): **off**, needs `session`. The Learn lines live in "Today's session", which is off.
+  - `pacing` (added after the proof): **off**, needs `tree`. `?unit=` steers the tree's path, the session's target and
+    "You are here"; core shows none of them, and a teacher's set or skill link picks the problems.
+  - `print-recheck` (added after the proof): **off**, needs `tree`. Its skills are the done rule's, and it sits under the
+    full card's Details; the core card prints itself.
+  - `print-skill` (added after the proof): **kept**. The teacher view's "Print" row: the teacher's side.
+  - `print-exit` (added after the proof): **kept**. The exit ticket, from the teacher view's "More to print": the
+    teacher's side.
+  - `print-find` (added after the proof): **kept**. The "Find the mistake" worksheet on paper, from the same row: the
+    teacher's side (the screen round stays off).
+  - `link-maker` (added after the proof): **kept**. "Make a link for my class" under "For teachers" (K24, as planned
+    above; the built proof had no id for it).
+  - `answer-only` (added after the proof): **off**. The "Try writing one step before your answer" line is a second line
+    over the verdict; the core card already says "right answer in one line" (K17), and the record still runs.
+  - `check-work` (added after the proof): **off**. A second box for lines already done; core has one sheet.
+  - `school` (added after the proof): **kept**. A host's switch holds on both pages: under it the coach and the teacher
+    switch stay away whatever `keep` says; the id shows only its note.
+  - `brief` (added after the proof): **kept**. The adult brief in the teacher view: the teacher's side.
+  - `regents-day` (added after the proof): **off**, needs `regents`. Off with Regents practice.
+  - `projector` (added after the proof): **off**, needs `find`. Off with Find the mistake.
+  - `auto-first` (added after the proof): **off**. Nothing opens by itself but the rung-0 picture; it also needs
+    `hints.autoFirst`, false by default on both pages.
+  - `note-words` (added after the proof): **kept**. The mark of a line that is a note about the step is a line's status
+    in words and an icon (rule 6), as the marks are.
+  - `reteach` (added after the proof): **on**, on the teacher page only (`core.teacherPage`). `dist/teacher.html` has no
+    core switch; nothing of "What to reteach tomorrow" is on the student page. The teacher page's own link maker and
+    "Read a card code" are on there too.
+  - One dependency is now declared: `other-ways` needs `topic-pills`, whose picker draws its fold (part 10.5 (h)).
 - **What never gets an id:** Check and the marks, the leak guard and `verifyExample`, the help button and rungs 1-3, the
   count pictures, the class bar and its notice, the teacher-link gate, language, Read aloud, the math words, the
   teacher card, and labels.
@@ -1729,7 +1765,11 @@ group of unit tiles whose count is the answer on 44 problems, the same on today'
 `12/3`, the second help press draws 4 unit tiles, and the answer is 4. Who: the M3 verifier's sweep of 728 states (M3
 found 31, because it never tested two correct lines); no simulated student reported it. Smallest fix (inferred): run
 the leak guard on a picture's tile counts, refuse the tiles when a group's signed count equals the answer, and test
-every correct-prefix state. Source: `measure/M3-verify.md` rows 1 and 1b.
+every correct-prefix state. Source: `measure/M3-verify.md` rows 1 and 1b. **Fixed after the proof** on main's draft
+pull request #138 (`fix-tiles-answer-leak`), merged into `proto/v1`: tiles and term groups draw a number only as written,
+and `test/visuals.js` sweeps every bank and pool problem's correct states against its answer. The page's own second
+lock (the leak guard on a picture's words, `nextPictureOf`, and on a worked example's picture, `exampleCard`) now also
+runs on an empty sheet, against the problem read from its text (`sheetProblem()`; before, it ran only after a Check).
 
 **(b) The one regression: the help ends with no worked example (V1-05, with the matching part of V1-03; reproduced).**
 When "What's next?" cannot plan the line (`x = 18/9`, a graph story, an empty quadratic sheet), the one help ladder
@@ -1741,6 +1781,13 @@ example only from the planner's move template, where the spec says K07's shared 
 app showed a fitting example on the same screens. Smallest fix: in `coreNextPress` and `doorRungs`, fill the last rung
 from `exampleFor(attemptSkills())`, then `templateExample`, as `builtInHint(3)` already does, also when the plan is not
 ok. Separately (pre-existing): `statementPlan` should return `simplify-number` for a lone fraction such as 18/9.
+**Fixed after the proof** (`doorExample` in `src/app.js`): ladders A′ and B end on K07's shared choice, also when the plan
+is not ok, so the four cases above end on a fitting example (lin-two-step's, a graph's, completing the square's, and
+Simplify 3(2x − 4)); `test/core.js` (`CORE_ONLY=flows`) checks them in English and Spanish at 1366 and 390 px. The
+pre-existing part is fixed too: `statementPlan` names `simplify-number` for a lone letter over a fraction not in lowest
+terms, so on `x = 18/9` rung 1 says "Simplify a number" and the example works an equation to a fraction and simplifies
+it (Solve 3x = 12: x = 12/3, x = 3); when rung 1 names a move, an example that shows that move comes first. An empty
+sheet the plan can't read says "the first move for this problem", never "this line" (`CORE_ONLY=fixer`).
 
 **(c) Wrong verdicts still there (pre-existing).** On a quadratic story that says to decide which value makes sense,
 the correct final choice is flagged ("keeping both solutions", "the ± after a square root"). It happens on all 19 such
@@ -1771,7 +1818,11 @@ the window on 15 of 15 such problems, at both widths. Cause: K18 put the one but
 and the picture, and the page scrolls the verdict into view; the partial fix (`doorIntoView`) does not reach these
 cases. Who: M1 and its verifier; 3 students and 5 reviewers (V1-29). Smallest fix: repeat the button under the newest
 hint, or move the focus to it (the owner's call from K18). Source: `measure/M1-verify.md` corrections 1 and 2,
-`merge/fix.md` item 5.
+`merge/fix.md` item 5. **Fixed after the proof, the first way** (the owner can still pick the other): a copy of the door
+sits under the newest rung (`#door-again`), with the door's own words and count; it shows while the door's row is out of
+the window and stays out of sight until the keyboard reaches it while that row is in view, so the window holds one door
+and one Tab past the newest hint reaches it. On a phone the math keys step aside on Check and come back when a line
+takes the focus; on a graph problem Check and the door sit right under the lines, over the grid (`CORE_ONLY=fixer`).
 
 **(g) Patience quits rose: 9 visits, against 6 and 7.** 5 of the 9 follow the longer linked sets with no "you
 finished" line: S02, S10 (both visits), S11 and S13 (inferred). After the last problem, "Next problem" goes back to
@@ -1785,6 +1836,8 @@ nothing (M5). The switch-matrix test turns nothing on in 15 of its 30 keep-one r
 row), has no row that turns one id off alone, and one dependency between ids (`topic-pills`) is not declared (M5,
 verified; M5's own 67-row matrix showed 0 page errors). Smallest fix: one docs pull request; the O18 paragraph and rule
 4's new wording once the owner agrees; matrix rows that keep each id with its needs, and one off-alone row per id.
+**Matrix fixed after the proof:** each id kept with its needs (every such row turns its id on), each id off alone, all
+off, and `other-ways` declared as needing `topic-pills` (`test/core.js`, `CORE_ONLY=matrix`).
 
 ### 10.6 Which criteria are met as measured
 

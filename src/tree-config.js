@@ -18,6 +18,9 @@
     branches: ['number', 'expressions', 'linear-equations', 'systems', 'functions', 'linear-functions', 'exponential',
       'sequences', 'quadratics', 'statistics'],
 
+    // K08 / K21: a walk across skills (the Word problems list) never enters these skills; they open only when picked
+    next: { neverEnter: ['lin-special-cases', 'sys-number-of-solutions'] },
+
     // Progress for one visit (T2, src/progress.js). Change a rule here after testing, never in the code.
     progress: {
       // The done rule: `problems` different problems that use the skill, each solved with no help, plus one step
@@ -36,6 +39,8 @@
         help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
         // a hint 1 or picture card that opened by itself when a line was flagged: help only when true
         autoHelpCounts: false,
+        // K20: a help press that showed nothing (the kind note "No example yet"): not a press for the competence line
+        showedNothing: ['example-none', 'next-4-none', 'hint-3-none'],
         // which skills a solved problem (and the step explained after it) counts for (the owner's decision, step K):
         // 'used': every skill it lists and the skills of the steps src/steps.js skillsUsed was sure of on the student's
         // own correct lines (the set "What you just practiced" lights; never a step it wasn't sure of); 'all': every
@@ -179,7 +184,10 @@
     // times while it is answered right), a step down to a prerequisite after a miss. Pass mark: every question on the
     // target right and at most maxMisses misses in all. A pass opens the skill for the visit and marks the
     // prerequisites answered right as done; otherwise the first prerequisite missed is the gap to practice.
-    unlock: { minQuestions: 4, maxQuestions: 6, targetQuestions: 2, maxMisses: 1 },
+    // confirmPrereq (Simplify review K15, held for the owner's yes, so off until the owner answers): true gives a miss
+    // on a direct prerequisite one more question on that skill, and the check passes only when every missed direct
+    // prerequisite has a later right answer; false keeps the older pass mark
+    unlock: { minQuestions: 4, maxQuestions: 6, targetQuestions: 2, maxMisses: 1, confirmPrereq: false },
 
     // A short review at the start of a session (six improvements, Part 2, item 4; src/review.js): retrieval practice on
     // skills that are already done. Never forced ("Start" / "Not today"), no hints before answering.
@@ -382,10 +390,19 @@
     // touched this visit, computed from memory only and never stored or sent. Each flag's threshold lives here.
     handoff: {
       rungs: 5,                                   // the hint ladder's rungs: "deepest hint r of 5"
-      sameMistake: { times: 3 },                  // 'same-mistake': one mistake id came up this many times on one node
+      // 'same-mistake': one NAMED mistake id came up this many times on one node (an id in `skip` never: the catch-all
+      // "other" is not one mistake; K09)
+      sameMistake: { times: 3, skip: ['other'] },
+      // 'unnamed-repeat' (K09): slips the checker could not name (`ids`) came up this many times on one node
+      unnamedRepeat: { times: 3, ids: ['other'] },
       rapidHints: { seconds: 5, times: 3 },       // 'rapid-hints': a hint rung asked less than `seconds` after the one before it landed, `times` times
       answerGuessing: { times: 1 },               // 'answer-guessing': this many problems of the node reached the "one step first" line (build step 2)
-      prerequisiteGap: { unit: 'foundations' },   // 'prerequisite-gap': a mistake whose home skill is in this unit, on a node of another unit
+      // 'prerequisite-gap' (K09): slips whose home skill is the same skill of this unit came up `times` or more on a node of
+      // another unit, and not all of them were fixed with no help asked; an id in `skip` is never counted ("arithmetic"
+      // names no operation)
+      prerequisiteGap: { unit: 'foundations', times: 2, skip: ['other', 'arithmetic'] },
+      // the default move ('watch-one-problem') only for a row with help asked or a slip; a clean row gets no move (K09)
+      defaultWhen: 'help-or-slip',
       // "Recheck on paper another day": the skills done today by these sources only (never 'code', a skill restored from a
       // save code, whatever day the code carries; never 'tutor', a skill the tutor marked done)
       recheckSources: ['practice', 'diagnostic', 'unlock-check'],
@@ -398,12 +415,21 @@
         repeatMistake: { times: 2, show: 3, skip: ['other'] },
         // item 5, "Recheck on paper another day": at most `show` skills are named on the closed card; the full list is
         // under Details
-        recheck: { show: 3 }
+        recheck: { show: 3 },
+        // K17: the per-problem card's face: at most `lines` problems that need the teacher, then "and n more under
+        // Details"; with no set, "Redo next time" names at most `redo.show` problems by their words
+        problems: { lines: 5, listNumbers: 6 },
+        redo: { show: 3 },
+        // flags the closed card never draws (K09: hint speed is a plain fact under Details and in Teacher notes)
+        hideFlags: ['rapid-hints'],
+        // the check-up's starting point fills the focus slot only before any problem is worked this visit (K09)
+        checkupFocus: 'before-work'
       },
       // the one suggested teacher move: the first rule that matches, in this order ('same-mistake' looks up the mistake's
-      // own id first, then its own row); the codes' English words are in src/cardcode.js (WORDS.moves), and a new move
-      // must also go at the end of MOVES there, or a card code cannot carry it (test/cardcode.js fails)
-      order: ['stuck', 'same-mistake', 'rapid-hints', 'answer-guessing', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
+      // own id first, then its own row); the codes' English words are in src/app.js (HO_MOVES) and src/cardcode.js
+      // (WORDS.moves), and a new move must also go at the end of MOVES there, or a card code cannot carry it
+      // (test/cardcode.js fails)
+      order: ['stuck', 'same-mistake', 'unnamed-repeat', 'rapid-hints', 'answer-guessing', 'prerequisite-gap', 'warm-up-not-cleared', 'default'],
       moves: {
         stuck: 'prerequisite-first',
         'inverse-inside-side': 'balance-objects',
@@ -413,6 +439,7 @@
         'distribute-partial': 'area-model',
         'distribute-negative': 'area-model',
         'same-mistake': 'redo-aloud',
+        'unnamed-repeat': 'sit-one-line',
         'rapid-hints': 'sit-one-line',
         'answer-guessing': 'show-one-step',
         'prerequisite-gap': 'warm-up-prereq',

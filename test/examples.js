@@ -541,6 +541,56 @@ Object.keys(T.en).filter((k) => /^exm-/.test(k)).forEach((k) => {
   ok(!/document\.|window\.|localStorage|fetch\(|Date\.now|new Date\(\)/.test(src), 'examples.js: no DOM, storage, network or clock');
 }
 
+// K07 (Simplify review, proof track): the extra examples (data/examples.json "extra", read by pick() only with
+// opts.shape) verify step by step and pass the leak guard in both languages for the problems they are for; the shape
+// preference picks them, or the skill's own easy fraction example, and reads only the words shown (never the answer);
+// without opts.shape pick() is unchanged.
+{
+  const EXRAW = require('../data/examples.json');
+  let extraN = 0;
+  Object.keys(EXRAW.extra || {}).forEach((sk) => {
+    ok(!!EXRAW.skills[sk], `K07: extra examples belong to a skill with examples (${sk})`);
+    EXRAW.extra[sk].forEach((ex) => {
+      extraN++;
+      ok(X.levels.indexOf(ex.level) >= 0 && ex.steps.every((st) => st.line && st.move && st.why && st.whyEs), `K07: extra example ${ex.problem} has a level and a move and a why in both languages on every step`);
+      ok(X.fits(ex, null, {}).ok, `K07: extra example ${ex.problem} verifies on its own`);
+      ok(!D.problems.some((p) => S.normalize(p.text || p.target || '') === S.normalize(ex.problem)), `K07: extra example ${ex.problem} is never a bank or pool problem`);
+    });
+  });
+  ok(extraN >= 2, `K07: the extra examples are there (${extraN})`);
+  const want = { 'lin-4': 'Solve x/3 + 2 = 5', 'lin-7': 'Solve x/4 = 5', 'word-3': 'Solve 40 + 5c ≥ 100' };
+  Object.keys(want).forEach((id) => {
+    const p = D.problems.find((x) => x.id === id);
+    const P = S.analyzeProblem(p.text || p.target), shape = X.shapeOf(p.story || P.raw), leak = p.story ? { model: p.target } : undefined;
+    const pk = X.pick(p.skills, P, { level: 'typical', shape, leak });
+    ok(pk && pk.items[pk.at].problem === want[id], `K07: rung 3 on ${id} shows "${want[id]}" (got ${pk && pk.items[pk.at].problem})`);
+    // answer-blind: the same words with another hidden answer pick the same example
+    const flipped = Object.assign({}, P, { answerText: 'x = 999' });
+    const pk2 = X.pick(p.skills, flipped, { level: 'typical', shape, leak });
+    ok(pk2 && pk && pk2.items[pk2.at].problem === pk.items[pk.at].problem, `K07: the shape choice on ${id} does not read the answer`);
+    // (review) "Show an easier one" / "Show a harder one" step to another level: no two items of one level
+    const lv = pk ? pk.items.map((ex) => ex.level) : [];
+    ok(pk && new Set(lv).size === lv.length, `K07: the shape pick on ${id} keeps one example per level (${lv.join(', ')})`);
+  });
+  ['en', 'es'].forEach((lg) => {
+    const p = D.problems.find((x) => x.id === 'word-3');
+    const P = S.analyzeProblem(p.target), ex = EXRAW.extra['lin-ineq-create'][0];
+    ok(X.fits(ex, P, { lang: lg, leak: { model: p.target } }).ok, `K07: the "at least" story fits word-3 in ${lg}`);
+  });
+  // without opts.shape, the first card is today's on every bank problem with examples (the extras never show)
+  let same = 0, seenExtra = 0;
+  D.problems.slice(0, 400).forEach((p) => {
+    const P = S.analyzeProblem(p.text || p.target);
+    if (!P.ok) return;
+    const pk = X.pick(p.skills, P, { level: 'typical', leak: p.story ? { model: p.target } : undefined });
+    if (!pk) return;
+    same++;
+    if (Object.keys(EXRAW.extra || {}).some((sk) => EXRAW.extra[sk].some((ex) => ex.problem === pk.items[pk.at].problem))) seenExtra++;
+  });
+  ok(seenExtra === 0, `K07: without a shape, no extra example is ever chosen (${same} problems, ${seenExtra} extra)`);
+  ok(X.shapeOf('Solve 2x + 3 = 11') === null && X.shapeOf('Solve (2/3)x − 4 = 6').frac && X.shapeOf('Tiene al menos $5').atLeast && X.shapeOf('Tiene a lo sumo 5').atMost && X.shapeOf('at most 5 hours').atMost, 'K07: shapeOf reads a fraction coefficient, "at least" and "at most" from words');
+}
+
 fails.slice(0, 40).forEach((f) => console.log('FAIL examples: ' + f));
 console.log(`Worked examples: ${total} examples over ${Object.keys(EX.skills).length} skills (${generated} generated; ${engineChecked} finished by the engine, ${secondChecked} by the second check, ${stories} with a story), ${picks} practice problems get one; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

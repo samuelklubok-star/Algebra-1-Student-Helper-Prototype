@@ -1,0 +1,16 @@
+- region "For your teacher":
+  - heading "For your teacher · Solve a two-step linear equation" [level=3]
+  - paragraph: You finished 1 of 2. Next time, start at problem 2.
+  - list:
+    - listitem:
+      - list:
+        - listitem:
+          - strong: Problem 1
+          - text: "(Solve 5x + 8 = 43): done with help: What's next? step 4"
+      - paragraph: "Not started: problem 2."
+  - group: Details
+  - paragraph: Show this to your teacher now, or print or copy it. The app does not keep it or send it.
+  - button "Print the card"
+  - button "Copy the card"
+  - button "Close"
+  - status

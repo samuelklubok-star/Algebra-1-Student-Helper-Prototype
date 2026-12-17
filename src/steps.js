@@ -36,11 +36,36 @@
   // ------------------------------------------------------------- the plan
   function span(a, b) { return { start: a, end: b }; }
   function whole(norm) { return span(0, norm.length); }
+  // K03: a line whose every letter term has 0 in front (0x = −9, 0x + 5 = 9, 0x^2 = 5, 0y = 6), at least one of them:
+  // no "undo multiplying or dividing" (that leads into dividing by 0); the line is one to decide. Returns that term.
+  function zeroLetter(T) {
+    var found = null, all = true;
+    (T.sides || []).forEach(function (sd) {
+      sd.terms.forEach(function (u) { if (!u.variable) return; if (u.coef.n === 0) { if (!found) found = u; } else all = false; });
+    });
+    return found && all ? found : null;
+  }
+  function zeroLetterPlan(T) {
+    var z = zeroLetter(T);
+    return z ? { move: 'classify', desc: 'zero-letter', letter: String(z.variable).replace(/[^a-z]/g, '').charAt(0) || null, focus: span(z.start, z.end) } : null;
+  }
+  // a number term written as one fraction with a bar whose written top and bottom are not its lowest terms (18/9, 10/4)
+  function reducible(u) {
+    var m = /^[+\-−]?\s*(\d+)\s*\/\s*(\d+)$/.exec(String(u.text || '').trim());
+    return !!m && u.written === 'fraction' && (Number(m[1]) !== Math.abs(u.coef.n) || Number(m[2]) !== u.coef.d);
+  }
   function statementPlan(P, norm, T) {
     var sides = T.sides, i, s, t;
     var ineq = T.kind === 'inequality';
     // 1. parentheses with a number in front (or a minus): distribute
     for (s = 0; s < sides.length; s++) if (sides[s].groups.length) { var g = sides[s].groups[0]; return { move: 'distribute', focus: span(g.start, g.end) }; }
+    // 1b. the letter alone and one number written with a bar that is not in lowest terms across (x = 18/9, x = 10/4): the
+    // letter is by itself, so simplify the number (as the engine's verdict says), never clear the fractions
+    if (sides.length === 2) for (s = 0; s < 2; s++) {
+      var lone = sides[s].terms, across = sides[1 - s].terms;
+      if (lone.length === 1 && lone[0].variable && lone[0].power === 1 && lone[0].coef.n === 1 && lone[0].coef.d === 1 &&
+        across.length === 1 && !across[0].variable && reducible(across[0])) return { move: 'simplify-number', focus: span(across[0].start, across[0].end) };
+    }
     // 2. a fraction or decimal coefficient: clear the fractions (a fraction with no letter, like 1/2 alone, counts too)
     for (s = 0; s < sides.length; s++) for (i = 0; i < sides[s].terms.length; i++) {
       t = sides[s].terms[i];
@@ -62,6 +87,9 @@
     var nOn = sides.map(function (sd) { return sd.terms.filter(function (u) { return !u.variable; }); });
     // 4. no letter left (6 = 5, 3 = 3): decide what it says
     if (!xOn[0].length && !xOn[1].length) return { move: 'classify', focus: whole(norm) };
+    // 4b. every letter term has 0 in front (0x = −9): decide what it says, never divide by 0 (K03)
+    var zp = zeroLetterPlan(T);
+    if (zp) return zp;
     // 5. the letter on both sides: undo adding or subtracting the smaller letter term
     if (xOn[0].length && xOn[1].length) {
       var a = xOn[0][0], b = xOn[1][0], move = Math.abs(a.coef.n / a.coef.d) <= Math.abs(b.coef.n / b.coef.d) ? a : b;
@@ -105,6 +133,12 @@
     return null;
   }
   function exprPlan(P, norm, T) {
+    // K04: the letter to the power 0 or 1 (2x^0, 3x^1): an exponent rule writes it more simply
+    var p01 = P.numeric ? null : /[a-z]\s*\^\s*\(?\s*[01](?![\d.])\s*\)?/.exec(norm);
+    if (p01) return { move: 'exponent-rule', focus: span(p01.index, p01.index + p01[0].length) };
+    // the letter to the power 0 or 1 (2x^0, 2x^1): an exponent rule, the power marked (Simplify review K04 part 4)
+    var tp = p01 || P.numeric ? null : new RegExp(P.variable + '\\s*\\^\\s*(?:0+|0*1)(?![\\d.])').exec(norm);
+    if (tp) return { move: 'exponent-rule', focus: span(tp.index, tp.index + tp[0].length) };
     if (P.numeric || (T && T.ok && !T.variables.length)) return numericPlan(norm, T, P.raw);
     // products of groups, powers of groups: multiply them out (desc: the words that fit it at hint 4, review 2-16)
     if (!T || !T.ok) return { move: 'distribute', focus: whole(norm), desc: /\)\s*\^\s*2(?![\d.])/.test(norm) ? 'power-group' : /\)\s*\*?\s*\(/.test(norm) ? 'groups' : null };
@@ -118,6 +152,7 @@
     }
     // a product of letters or a power of one term: an exponent rule; a number part still to work out: simplify it
     if (sd.terms.some(function (u) { return (u.notes || []).some(function (n) { return n === 'letter-times-letter' || n === 'power-of-product'; }); })) return { move: 'exponent-rule', focus: whole(norm) };
+
     for (var i = 0; i < sd.terms.length; i++) {
       var u = sd.terms[i];
       if ((u.notes || []).some(function (n) { return n === 'number-power' || n === 'number-times-number'; })) return { move: 'simplify-number', focus: span(u.start, u.end) };
@@ -132,6 +167,8 @@
     if (/\)\s*\(.*\)\s*=\s*0\s*$/.test(norm) || /^\s*0\s*=\s*\(.*\)\s*\(/.test(norm) || /^[a-z]\s*\(.*\)\s*=\s*0$/.test(norm)) return { move: 'zero-product', focus: whole(norm) };
     if (/^\(.*\)\s*\^\s*2\s*=\s*-?\d+(\.\d+)?$/.test(norm)) return { move: 'square-root', focus: span(0, norm.indexOf('=')) };
     if (T && T.ok && T.sides.length === 2) {
+      var zq = zeroLetterPlan(T);   // K03: 0x^2 = 5 or 0x > 5 is a line to decide, never "undo multiplying" or the formula
+      if (zq) return zq;
       var st = statementPlan(P, norm, T);
       if (st && st.move === 'distribute') return st;
       var L = T.sides[0].terms, R = T.sides[1].terms;
@@ -221,9 +258,24 @@
     return whole(gt);
   }
 
+  // a named form written with its sides swapped as the last line (4x − 14 = g(x)): the engine's verdict says what is left
+  // (fin-swap, Simplify review K14), so the plan says the same and names no move (the line has nothing left to distribute
+  // or work out). Read only when the line looks like one, then confirmed by the engine on the lines.
+  var SWAP_SIDE = /^\s*([a-z](?:\s*\(\s*[a-z]\s*\))?|[a-z]_\{?[a-z0-9]+\}?)\s*$/i;
+  function swapPlan(P, fromText, opts) {
+    var t = String(fromText == null ? '' : fromText), halves = t.split('=');
+    if (!opts.lines || halves.length !== 2 || !SWAP_SIDE.test(halves[1]) || SWAP_SIDE.test(halves[0])) return null;
+    var r = null;
+    try { r = S.check(P.raw, opts.lines, opts.word ? { word: true } : undefined); } catch (e) { r = null; }
+    if (!r || !r.ok || r.messageKey !== 'fin-swap') return null;
+    return { ok: false, reason: 'swap', name: (r.messageParams && r.messageParams.v) || String(halves[1]).replace(/\s+/g, '') };
+  }
+
   function plan(P, fromText, opts) {
     opts = opts || {};
     if (!P || !P.ok) return { ok: false, reason: 'unknown' };
+    var swp = fromText == null ? null : swapPlan(P, fromText, opts);
+    if (swp) return swp;
     // function notation (Algebra 1 plan, Part 3, item 12): the plan of the plain problem the rule stands for, from the
     // line with the function names resolved; a graph phrase (compare) has no move to plan
     // graphs (Part 4, item 15a; extension 6): the move a graph problem asks for: plot a point, draw or read the graph,
@@ -250,6 +302,16 @@
       var ft = fromText == null ? null : S.funcLine(P, fromText);
       if (fromText != null && !ft) return { ok: false, reason: 'unknown' };
       return plan(P.inner, ft, { word: opts.word });
+    }
+    // a label in front of number work ("x = -8 + 10", the story's grey text asks for x): plan from the work after it,
+    // as check() reads it, and mark the part in the line as written (Simplify review K02, part 2)
+    if (fromText != null && P.kind === 'expr' && P.numeric && S.labelWork) {
+      var lw = S.labelWork(P, fromText);
+      if (lw) {
+        var lp = plan(P, lw, opts), full = S.normalize(fromText), lwn = S.normalize(lw), at = full.lastIndexOf(lwn);
+        if (lp.ok && lp.text === lwn && at >= 0 && lp.focus) { lp.focus = { start: lp.focus.start + at, end: lp.focus.end + at }; lp.text = full; }
+        return lp;
+      }
     }
     var norm = S.normalize(fromText == null ? P.body : fromText);
     // the whole work so far (opts.lines): finished means there is no next move
@@ -305,7 +367,7 @@
       if (letters.length === 1 && /=/.test(norm)) {
         try {
           var T1 = S.terms(norm), st1 = T1 && T1.ok && T1.sides.length === 2 ? statementPlan(P, norm, T1) : null;
-          if (st1) return { ok: true, move: st1.move, focus: st1.focus, flip: !!st1.flip, text: norm, kind: 'system' };
+          if (st1) { var so1 = { ok: true, move: st1.move, focus: st1.focus, flip: !!st1.flip, text: norm, kind: 'system' }; if (st1.desc) { so1.desc = st1.desc; so1.letter = st1.letter; } return so1; }
         } catch (e8) { /* fall through */ }
       }
       // else keep working the equation on this line
@@ -363,6 +425,7 @@
     }
     var res = { ok: true, move: out.move, focus: out.focus, flip: !!out.flip, text: norm, kind: P.kind === 'expr' || P.kind === 'words' ? (P.verb === 'factor' ? 'factor' : 'expr') : 'statement' };
     if (out.desc) res.desc = out.desc;
+    if (out.letter) res.letter = out.letter;
     return res;
   }
 
@@ -477,6 +540,11 @@
     'simplify-number': function (r) {
       var a = pick([2, 3, 4, 5, 6], r), b = pick([2, 3, 4], r), c = pick([1, 2, 3, 5], r);
       return { problem: 'Simplify ' + a + ' + ' + b + ' × ' + c, steps: [a + ' + ' + (b * c), String(a + b * c)], point: { key: 'why-order', params: {} } };
+    },
+    // the letter alone over a fraction to simplify (x = 18/9): divide both sides, write the fraction, then simplify it
+    'simplify-number-statement': function (r) {
+      var a = pick([2, 3, 4, 6], r), q = pick([3, 4, 5, 7].filter(function (x) { return x !== a; }), r), b = a * q;
+      return { problem: 'Solve ' + a + 'x = ' + b, steps: ['x = ' + b + '/' + a, 'x = ' + q], point: { key: 'why-simplify-fraction', params: { a: a, b: b, q: q } } };
     },
     power: function (r) {
       var a = pick([2, 3, 4, 5, 6], r);
@@ -610,12 +678,16 @@
     if (pl.move === 'substitute' && pl.kind === 'system') return BUILD['substitute-system'];
     if (pl.move === 'rewrite-form' && pl.kind !== 'expr') return BUILD['rewrite-form-power'];
     if (pl.move === 'complete-square' && pl.vertex) return BUILD['complete-square-vertex'];
+    // the letter alone over a fraction (x = 18/9, plan step 1b): an equation that ends the same way, not a number sum
+    if (pl.move === 'simplify-number' && pl.kind === 'statement' && /^\s*[a-z]\s*=\s*[+\-\u2212]?\d+\s*\/\s*\d+\s*$/.test(pl.text || '')) return BUILD['simplify-number-statement'];
     return BUILD[pl.move];
   }
   // hasExample(pl): false when example() gives none for this plan whatever the numbers (the page then says so at level 3
   // and 4 instead of promising one: review 2-16)
   function hasExample(pl) {
-    return !(!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph' ||
+    // a classify move (a statement such as 12 = 3 or 0x = −9 to name as no solution or every number) has no example
+    // with other numbers yet: K07 holds that one for the owner (O11), so level 3 says so instead of promising one
+    return !(!pl || !pl.ok || (!BUILD[pl.move] && pl.kind !== 'data') || pl.move === 'classify' || pl.kind === 'classify' || pl.kind === 'interpret' || pl.kind === 'graph' ||
       (pl.kind === 'data' && pl.move !== 'compute-statistic'));
   }
   function example(pl, P, seed, opts) {
@@ -637,6 +709,19 @@
       var said = (pl.kind === 'expwrite' || pl.ew) && ex.point && ex.point.params && ex.point.params.q != null ? ['r = ' + ex.point.params.q] : [];
       try { leaks = P && P.ok && [ex.problem].concat(ex.steps, said).some(function (w) { return !!S.leakCheck(w, P, opts && opts.leak); }); } catch (e2) { leaks = false; }
       if (leaks) continue;
+      // K07: the template's own sentences (the point and the story) through the guard too, in every language the page
+      // gives (opts.words(key, params) -> the filled sentences); a refused one tries the next candidate
+      if (opts && opts.words && P && P.ok) {
+        var wl = [];
+        try {
+          if (ex.point && ex.point.key) wl = wl.concat(opts.words(ex.point.key, ex.point.params) || []);
+          if (ex.story && typeof ex.story === 'object' && ex.story.key) wl = wl.concat(opts.words(ex.story.key, ex.story.params) || []);
+          else if (typeof ex.story === 'string') wl.push(ex.story);
+        } catch (e5) { wl = []; }
+        var wleak = false;
+        try { wleak = wl.some(function (w) { return !!S.leakCheck(w, P, opts.leak); }); } catch (e6) { wleak = false; }
+        if (wleak) continue;
+      }
       return { problem: ex.problem, story: ex.story || null, steps: ex.steps, point: ex.point, move: pl.move };
     }
     return null;
@@ -1584,6 +1669,48 @@
     return r && (r.state === 'wrong' || r.state === 'incomplete') ? ex : null;
   }
 
+  // A side path's one typed answer judged like the sheet and the Quick review (Simplify review K15): 'right' when the
+  // engine finds it finished (a story: its own equation checks out as line 1), 'miss' when the engine flags it, 'keep'
+  // when it can't read it or it is a right step that is not the end (the same try; the page shows the engine's own
+  // sentence from r). Never a verdict of its own: every word comes from StepCheck.check.
+  function judgeAnswer(text, answer, opts) {
+    var a = String(answer == null ? '' : answer).replace(/^\s+|\s+$/g, ''), word = !!(opts && opts.word), r = null;
+    if (!a) return { verdict: 'keep', r: null, empty: true };
+    try { r = S.check(text, [a], word ? { word: true } : undefined); } catch (e) { r = null; }
+    if (!r || !r.ok) return { verdict: 'keep', r: null };
+    if (word) {
+      if (r.firstWrong < 0 && r.firstUnreadable < 0 && r.modelIndex === 0) return { verdict: 'right', r: r };
+      return { verdict: r.firstWrong >= 0 ? 'miss' : 'keep', r: r };
+    }
+    if (r.state === 'complete') return { verdict: 'right', r: r };
+    if (r.firstWrong >= 0) return { verdict: 'miss', r: r };
+    return { verdict: 'keep', r: r };
+  }
+
+  // A warm-up item whose shown answer would give the open problem away (Simplify review K06, rules guard R3): its answer
+  // refused by the leak guard against the open problem, or the item is "Solve" plus a line on the student's sheet
+  // ("Solve 6x = 42" when line 1 of the open problem is 6x = 42), whose answer is the next step of their own work.
+  // item: { text, check, answer, story }; open: the open problem's text; lines: the sheet's lines; leakOpts: as the
+  // page passes to S.leakCheck (a story's hidden target). A story item is never refused (its answer is its equation).
+  function warmLeak(item, open, lines, leakOpts) {
+    try {
+      if (!item || item.story) return false;
+      var OP = S.analyzeProblem(open);
+      if (OP && OP.ok) {
+        var ans = item.answer || null;
+        if (!ans) { var wp = S.check(item.check || item.text, []).problem; ans = wp && wp.answerText; }
+        if (ans && S.leakCheck(ans, OP, leakOpts)) return true;
+      }
+      var Q = readProblem(item.check || item.text);
+      return (lines || []).some(function (ln) {
+        var tx = String(ln || '').replace(/^\s+|\s+$/g, '');
+        if (!tx || !/[=<>\u2264\u2265]/.test(tx)) return false;
+        var L = readProblem('Solve ' + tx);
+        return !!(L && L.ok && Q && Q.ok && sameProblem(L, Q));
+      });
+    } catch (e) { return false; }
+  }
+
   // "Answer only" and answers tried without work (build step 2). The student's own lines of a check: not empty, not a
   // note about the step, not a copy of the problem. Plain data: { work: how many, line: the one line's index or -1 }.
   function ownLines(r) {
@@ -1622,8 +1749,8 @@
     return /^(?:[a-z]=)?-?[0-9.\/]+$/.test(n) ? n : null;
   }
 
-  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample,
+  return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
-    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep,
+    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep, judgeAnswer: judgeAnswer,
     ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, answerOnlyConfig: aoConfig };
 }));

@@ -27,6 +27,17 @@
  * the engine reads suggested for a line in a common wording it can't: "Find the value of x: …"), and classCode(text) a class code
  * as the server writes it. The numbers are the links section of src/steps-config.js. UMD (window.StepCheckLinks), plain
  * ES5, no DOM, storage, clock or network. Tested by test/links.js.
+ * The core page (Classroom-ready version 1, K23 "Assign by link" and K24 "Make a link for my class", merged in here from
+ * its own src/link.js) reads the same keys for its set bar: where(search, hash) says which part of the address holds the
+ * link (the query, or after the # when the query holds none of the keys: a host that passes only the hash);
+ * items(part, data, config) numbers its problems in the order their keys appear (set= may repeat and go with p=, a
+ * problem it can't use keeps its place as "do this one on paper", so the teacher's numbering never moves; with no
+ * problem, one skill= is that skill's whole list in the page's order, and several skills or a standard are resolve()'s
+ * ids); extras(part) reads version 1's extra keys: from=<n> (start at problem n), example=1 (a worked example first),
+ * text=large|xl and lang=en|es (for this visit; class= is the class server's, read by the page). With config.strict a
+ * typed problem also passes pSafe(text): K23's guard that no sentence, name or markup rides in a link, and a
+ * classification goes by its id. write() takes the same extras (o.from, o.example, o.lang, o.text) and, with kind 'set',
+ * o.p: the teacher's own problems after the set (the core page's maker writes both in one link).
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -41,6 +52,35 @@
   // a meaning question carries its key in its own words (markup), so typed into an address the key would be in sight:
   // it goes by its bank id (?set=) only
   var BY_ID_ONLY = { interpret: true };
+  // the core page's stricter reading (config.strict, K23 rules guard C4): a classification, which a guess can answer, rides
+  // by its id only too
+  var BY_ID_STRICT = { interpret: true, classify: true };
+  // K23 rules guard R2 (the core page, config.strict): a typed problem in a link is math characters and words a problem
+  // uses; a sentence, a name, a web address or markup never rides in a link (a link shows its words to a student).
+  // Letters alone (x, y, f) are always fine.
+  var CHAR_OK = /^[0-9a-zA-ZáéíóúüñÁÉÍÓÚÜÑ \t+\-*\/^=<>≤≥≠().,;:'²³√−·×÷|_]*$/;
+  var WORDS = ('solve simplify expand factor factorise factorize completely fully multiply out combine like terms term in write ' +
+    'standard form evaluate for when find the value values of system equations equation linear and sqrt abs by using with ' +
+    'completing square quadratic formula factoring substitution elimination graphing expression inequality mean median mode ' +
+    'range subtract from add to is a an work at what slope intercept vertex ' +
+    'resuelve resolver simplifica simplificar factoriza factorizar desarrolla desarrollar multiplica multiplicar combina ' +
+    'combinar reduce reducir evalua evalúa evaluar calcula calcular halla el los las valor de del para en sistema ecuaciones ' +
+    'ecuación ecuacion expresión expresion desigualdad semejantes términos terminos completamente cuando resta y media mediana moda rango').split(' ');
+  var WORD_SET = {};
+  for (var wi = 0; wi < WORDS.length; wi++) WORD_SET[WORDS[wi]] = true;
+  // the reason a typed problem may not ride in a core link ('empty', 'too-long', 'markup', 'characters', 'words'), or
+  // null: the characters and the words only (the engine reads it after). maxLen: the core's maxTypedChars.
+  function pSafe(text, maxLen) {
+    var t = String(text == null ? '' : text);
+    if (!t.replace(/\s+/g, '')) return 'empty';
+    if (t.length > (typeof maxLen === 'number' ? maxLen : DEFAULTS.maxTypedChars)) return 'too-long';
+    if (/[#\[\]{}"`\\&@$%?!~]/.test(t) || t.indexOf('//') >= 0) return 'markup';
+    if (/<\s*[a-zA-Z\/!]/.test(t)) return 'markup';
+    if (!CHAR_OK.test(t)) return 'characters';
+    var words = t.toLowerCase().match(/[a-záéíóúüñ]{2,}/g) || [];
+    for (var i = 0; i < words.length; i++) if (!WORD_SET[words[i]]) return 'words';
+    return null;
+  }
   // a class code as server/classes.js makes them: six of these characters
   var CLASS_CODE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
 
@@ -180,15 +220,17 @@
   // question). analyze is StepCheck.analyzeProblem; P is what it gave. A problem with no verb gets "Solve " or
   // "Simplify " in front (withVerb), so text is what a student sees.
   function typedCheck(text, analyze, config) {
-    var c = cfg(config), t = tidy(text), P = null;
+    var c = cfg(config), t = tidy(text), P = null, strict = !!(config && config.strict);
     if (!t) return { ok: false, why: 'empty', text: t, P: null };
     if (t.length > c.maxTypedChars) return { ok: false, why: 'too-long', text: t, P: null };
     if (/[\u0000-\u0008\u000e-\u001f\u007f]/.test(t)) return { ok: false, why: 'characters', text: t, P: null };
     if (/:\/\/|\bwww\.|@/i.test(t)) return { ok: false, why: 'address', text: t, P: null };
+    var safe = strict ? pSafe(t, c.maxTypedChars) : null;
+    if (safe) return { ok: false, why: safe, text: t, P: null };
     if (typeof analyze === 'function') { try { P = analyze(t); } catch (e) { P = null; } }
     if (!P || !P.ok) return { ok: false, why: 'unreadable', text: t, P: P };
-    if (BY_ID_ONLY[P.kind]) return { ok: false, why: 'by-id', text: t, P: P };
-    var v = withVerb(t, P, analyze);
+    if ((strict ? BY_ID_STRICT : BY_ID_ONLY)[P.kind]) return { ok: false, why: 'by-id', text: t, P: P };
+    var v = strict ? t : withVerb(t, P, analyze);   // the core page keeps the teacher's words as typed (version 1)
     if (v.length > c.maxTypedChars) v = t;
     return { ok: true, why: null, text: v, P: P };
   }
@@ -261,6 +303,99 @@
     return out;
   }
 
+  // ---- the core page's reading (Classroom-ready version 1, K23; formerly src/link.js)
+  var LINK_KEYS = ['set', 'p', 'skill', 'standard', 'from', 'example', 'lang', 'text'];
+  var OPENS = { set: true, p: true, skill: true, standard: true };
+  // the raw key=value pairs of one part of the address, in order (the values not decoded)
+  function pairs(part) {
+    var out = [], q = String(part || '').replace(/^[?#]/, '');
+    if (!q) return out;
+    q.split('&').forEach(function (b) {
+      var at = b.indexOf('=');
+      if (at <= 0) return;
+      var k = b.slice(0, at);
+      try { k = decodeURIComponent(k); } catch (e) { return; }
+      out.push({ k: k, v: b.slice(at + 1) });
+    });
+    return out;
+  }
+  // Which part of the address holds the core page's link, as a query ("?…"): the query when it holds a key that opens
+  // problems (set, p, skill, standard); else the part after the # when that does (a host that passes only the hash, K23
+  // §1); else the query when it holds any of the link's keys (lang or text alone); else the hash. One place, never a mix.
+  function where(search, hash) {
+    var q = pairs(search), hs = pairs(hash);
+    var opens = function (x) { return !!OPENS[x.k]; }, key = function (x) { return LINK_KEYS.indexOf(x.k) >= 0; };
+    var src = q.some(opens) ? search : hs.some(opens) ? hash : q.some(key) ? search : hash;
+    return '?' + String(src || '').replace(/^[?#]/, '');
+  }
+  // version 1's extra keys: { from: n or null, example: true when example=1, text: 'large' | 'xl' | null, lang: 'en' |
+  // 'es' | null }; each from a fixed list or a whole number, else left out
+  function extras(search) {
+    var one = function (k) { var v = param(search, k); return v == null ? null : tidy(v); };
+    var from = parseInt(one('from'), 10), tx = one('text'), lg = one('lang');
+    return { from: isFinite(from) ? from : null, example: one('example') === '1', text: tx === 'large' || tx === 'xl' ? tx : null, lang: lg === 'en' || lg === 'es' ? lg : null };
+  }
+  // The core page's numbered list (K23 §2): { kind: 'set' | 'skill' | null, items: [{ n, id } | { n, text } | { n,
+  // dropped: true, why }], skill (skill= when it names a skill the page has; a set then shows under its name), from (1 ..
+  // the list's length, at most fromMax), example, text, lang (extras), dropped: [n], ignored: ['skill'], assign (set, p,
+  // skill or standard in the address: the page never turns the teacher view on from it) }. data: { problems, skills,
+  // analyze, skillList(id) -> the skill's problem ids in the page's order }. config: the links section with its `core`.
+  function items(search, data, config) {
+    var base = config || {}, core = base.core || {}, c = {}, k;
+    for (k in base) if (Object.prototype.hasOwnProperty.call(base, k) && k !== 'core') c[k] = base[k];
+    for (k in core) if (Object.prototype.hasOwnProperty.call(core, k)) c[k] = core[k];
+    var lim = cfg(c), fromMax = typeof c.fromMax === 'number' ? c.fromMax : 30;
+    var problems = (data && data.problems) || [], byId = {};
+    problems.forEach(function (p) { byId[p.id] = p; });
+    var all = pairs(search), ex = extras(search);
+    var out = { kind: null, items: [], skill: null, from: 1, example: ex.example, text: ex.text, lang: ex.lang, dropped: [], ignored: [], assign: false };
+    out.assign = all.some(function (x) { return !!OPENS[x.k]; });
+    var n = 0, typed = 0;
+    for (var i = 0; i < all.length && out.items.length < lim.maxSet; i++) {
+      var pr = all[i];
+      if (pr.k === 'set') {
+        var v = null;
+        try { v = decodeURIComponent(pr.v.replace(/\+/g, ' ')); } catch (e) { v = ''; }
+        var ids = String(v).slice(0, lim.maxChars).split(/[,;\s]+/);
+        for (var j = 0; j < ids.length && out.items.length < lim.maxSet; j++) {
+          var id = ids[j];
+          if (!id) continue;
+          n++;
+          if (Object.prototype.hasOwnProperty.call(byId, id)) out.items.push({ n: n, id: id });
+          else { out.items.push({ n: n, dropped: true, why: 'unknown-id' }); out.dropped.push(n); }
+        }
+      } else if (pr.k === 'p' && typed < lim.maxTyped) {
+        typed++; n++;
+        var rs = readings(pr.v).map(tidy), r = null;
+        for (var q = 0; q < rs.length && !(r && r.ok); q++) r = typedCheck(rs[q], data && data.analyze, c);
+        if (r && r.ok) out.items.push({ n: n, text: r.text });
+        else { out.items.push({ n: n, dropped: true, why: r ? r.why : 'unreadable' }); out.dropped.push(n); }
+      }
+    }
+    var skillIds = {};
+    ((data && data.skills) || []).forEach(function (s) { skillIds[s.id] = true; });
+    var sk = parse(search, c), known = [];
+    var skillLink = sk && sk.kind === 'skill' ? sk : param(search, 'skill') != null ? { kind: 'skill', values: split(param(search, 'skill'), lim.maxSkills) } : null;
+    if (skillLink) skillLink.values.forEach(function (v) { if (skillIds[v] && (!data.skillList || data.skillList(v).length)) known.push(v); });
+    if (skillLink && !known.length) out.ignored.push('skill');
+    if (known.length === 1) out.skill = known[0];
+    if (out.items.length) out.kind = 'set';
+    else if (known.length === 1 && data && data.skillList) {
+      data.skillList(known[0]).forEach(function (id, x) { out.items.push({ n: x + 1, id: id }); });
+      out.kind = out.items.length ? 'skill' : null;
+    } else {
+      // several skills, or a standard: resolve()'s problems (the bank's own order, one skill after another), as a set
+      var std = param(search, 'standard') != null ? { kind: 'standard', values: split(String(param(search, 'standard')).slice(0, lim.maxChars), lim.maxSkills) } : null;
+      var res = known.length > 1 ? resolve({ kind: 'skill', values: known }, data, c) : std ? resolve(std, data, c) : null;
+      if (res) res.ids.slice(0, lim.maxSet).forEach(function (id, x) { out.items.push({ n: x + 1, id: id }); });
+      if (res && out.items.length) out.kind = 'set';
+    }
+    if (out.kind && ex.from != null && ex.from >= 1) out.from = Math.min(ex.from, out.items.length, fromMax);
+    // every problem dropped: nothing to open
+    if (out.kind && !out.items.some(function (it) { return !it.dropped; })) out.kind = null;
+    return out;
+  }
+
   // ---- the link maker (the teacher page, src/teacher.js)
 
   // The query of a link: { kind: 'skill' | 'standard' | 'set' | 'p', values: [...], cls, unit } ->
@@ -268,21 +403,30 @@
   // value with encodeURIComponent (a typed problem's "+" is %2B, so it stays a plus); each value once, with the caps parse
   // has; the unit (ideas step 5: a region id, letters, digits and "-") last. A unit alone, with no problems, is a link
   // too (the class's pacing only). '' when there is nothing to open.
+  // Version 1's extras (the core page's makers): o.from (start at problem n, when above 1), o.example (true: a worked example
+  // first), o.lang ('es'), o.text ('large' or 'xl'), after the unit; and with kind 'set', o.p: the teacher's own problems
+  // after the set's ids, one p= each (what the core page's reader numbers on after the set).
   function write(o, config) {
-    var c = cfg(config), q = [], seen = [];
+    var c = cfg(config), q = [], seen = [], typed = [];
     if (!o) return '';
     (o.values || []).forEach(function (v) { v = tidy(v); if (v && seen.indexOf(v) < 0) seen.push(v); });
     if (o.kind === 'p') seen = seen.slice(0, c.maxTyped);
     else if (o.kind === 'set') seen = seen.slice(0, c.maxSet);
     else if (o.kind === 'skill' || o.kind === 'standard') seen = seen.slice(0, c.maxSkills);
     else seen = [];
+    if (o.kind === 'set' && o.p instanceof Array) o.p.forEach(function (v) { v = tidy(v); if (v && typed.indexOf(v) < 0 && typed.length < c.maxTyped) typed.push(v); });
     var un = typeof o.unit === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(o.unit) ? o.unit : '';
-    if (!seen.length && !un) return '';
+    if (!seen.length && !typed.length && !un) return '';
     var cls = classCode(o.cls);
     if (cls) q.push('class=' + cls);
     if (o.kind === 'p') seen.forEach(function (v) { q.push('p=' + encodeURIComponent(v)); });
     else if (seen.length) q.push(o.kind + '=' + seen.map(encodeURIComponent).join(','));
+    typed.forEach(function (v) { q.push('p=' + encodeURIComponent(v)); });
     if (un) q.push('unit=' + un);
+    if (typeof o.from === 'number' && o.from > 1) q.push('from=' + Math.floor(o.from));
+    if (o.example) q.push('example=1');
+    if (o.lang === 'es') q.push('lang=es');
+    if (o.text === 'large' || o.text === 'xl') q.push('text=' + o.text);
     return q.join('&');
   }
 
@@ -358,5 +502,6 @@
   }
 
   return { parse: parse, resolve: resolve, standardKey: standardKey, typedCheck: typedCheck, write: write, idsFrom: idsFrom,
-    worksheet: worksheet, classCode: classCode, unit: unit, unitKey: unitKey, typedPrefix: TYPED, defaults: DEFAULTS };
+    worksheet: worksheet, classCode: classCode, unit: unit, unitKey: unitKey, typedPrefix: TYPED, defaults: DEFAULTS,
+    where: where, extras: extras, items: items, pSafe: pSafe };
 });

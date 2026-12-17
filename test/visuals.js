@@ -1383,6 +1383,31 @@ const foundBy = {};
   ok(PC.visuals.found && PC.visuals.found.kinds.length === 4, 'the switches are in src/pictures-config.js (visuals.found)');
 }
 
+// K03 (Simplify review, proof track): the balance never draws a false line level. A line whose every letter term has 0
+// in front is refused ('zero-letter'); an equation whose letter terms cancel and whose numbers differ is refused
+// ('no-solution'). A line true for every x still draws. The contrast scene refuses the same lines.
+{
+  const bal = (line) => V.scene({ model: 'balance', line }, { width: 400 });
+  ['0x = 9', '0x = -9', '0x = 0', '0x + 5 = 9', '0x < 5', '5 = 0x + 9'].forEach((l) => {
+    const r = bal(l);
+    ok(!r.ok && r.reason === 'zero-letter', `K03: balance refuses ${l} (zero-letter): ${r.ok ? 'drawn' : r.reason}`);
+  });
+  ['3x + 12 = 3x + 3', '2x + 1 = 2x + 5'].forEach((l) => {
+    const r = bal(l);
+    ok(!r.ok && r.reason === 'no-solution', `K03: balance refuses ${l} (no-solution): ${r.ok ? 'drawn' : r.reason}`);
+  });
+  ['4x + 8 = 4x + 8', '2x + 0x = 6', '3x + 5 = 20'].forEach((l) => {
+    const r = bal(l);
+    ok(r.ok, `K03: balance still draws ${l}: ${r.ok ? 'drawn' : r.reason}`);
+  });
+  ['0x = 9', '0x + 5 = 9', '3x + 12 = 3x + 3'].forEach((l) => {
+    ['same-pan', 'both-pans'].forEach((mode) => {
+      const r = V.scene({ model: 'contrast', mode, line: l }, { width: 520 });
+      ok(!r.ok, `K03: contrast (${mode}) refuses ${l}: ${r.ok ? 'drawn' : r.reason}`);
+    });
+  });
+}
+
 fails.slice(0, 60).forEach((f) => console.log('FAIL visuals: ' + f));
 console.log(`  "See what you found" (feel review 3.2): ${foundCount} finished bank problems drawn (${Object.keys(foundBy).map((k) => k + ' ' + foundBy[k]).join(', ')})`);
 console.log(`  data plots (Part 4, item 13): ${dataPlots} bank problems that name a plot, each through the leak guard in both languages`);

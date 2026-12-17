@@ -276,6 +276,102 @@ const md = TL.build();
 ok(fs.existsSync(TL.file) && fs.readFileSync(TL.file, 'utf8') === md, 'docs/teacher-links.md is up to date (run node scripts/teacher-links.js)');
 ok(md.includes('`?standard=A.REI.3`') && md.includes('`?skill=lin-distribute`') && md.includes('`?unit=quadratics`'), 'the list names the links (and the units)');
 
+// ---- 8b. the core page's reading (Classroom-ready version 1, K23 and K24; formerly src/link.js and test/link.js): where(),
+// items(), extras(), pSafe() and write()'s extras, with the real bank, the real engine and the page's skill order
+{
+  global.math = global.math || require('mathjs');
+  const S = require('../src/engine.js');
+  const PG = require('../src/progress.js');
+  const cat = PG.catalog(skills, D.problems, D.typedSkillIds || []);
+  const skillList = (id) => PG.skillOrder(cat, id, byId);
+  const env = { problems: D.problems, skills, analyze: (t) => S.analyzeProblem(t), skillList };
+  const core = config.core;
+  const read = (q, h) => L.items(L.where(q || '', h || ''), env, config);
+  ok(core && core.maxSet === 10 && core.maxTyped === 8 && core.maxTypedChars === 120 && core.fromMax === 30 && core.strict === true, 'the core section of the links config', core);
+  let r = read('?set=lin-8,word-1');
+  ok(r.kind === 'set' && r.items.length === 2 && r.items[0].id === 'lin-8' && r.items[1].id === 'word-1' && r.from === 1, 'core: set= in the query: two bank problems in order', r);
+  r = read('', '#set=lin-8,word-1&lang=es&text=large&example=1&from=2');
+  ok(r.kind === 'set' && r.items.length === 2 && r.lang === 'es' && r.text === 'large' && r.example === true && r.from === 2, 'core: the same keys after the # (a host that passes only the hash)', r);
+  r = read('?skill=lin-two-step');
+  ok(r.kind === 'skill' && r.items.length === skillList('lin-two-step').length && r.items[0].id === skillList('lin-two-step')[0] && r.skill === 'lin-two-step', 'core: skill=: the skill\'s whole list in the page\'s order');
+  ok(byId[r.items[0].id].text === 'Solve 9x + 7 = 25', 'core: skill=lin-two-step opens on the opening problem', byId[r.items[0].id].text);
+  r = read('?skill=no-such-skill');
+  ok(r.kind === null && r.ignored.indexOf('skill') >= 0, 'core: an unknown skill is ignored', r);
+  r = read('?set=lin-8&skill=lin-two-step');
+  ok(r.kind === 'set' && r.items.length === 1 && r.skill === 'lin-two-step', 'core: set= and skill=: the set, under the skill\'s name', r);
+  r = read('?standard=A.REI.3');
+  ok(r.kind === 'set' && r.items.length > 0 && r.items.length <= core.maxSet && r.items.every((it) => byId[it.id]), 'core: standard= (new with the merge): its problems as a set', r.items.length);
+  r = read('?skill=lin-two-step,lin-distribute');
+  ok(r.kind === 'set' && r.skill === null && r.items.length > 0, 'core: two skills: their problems as a set, under no one skill', r.items.length);
+  r = read('?set=lin-8,nope-1,word-1');
+  ok(r.items.length === 3 && r.items[1].dropped && r.items[2].n === 3 && r.dropped.join() === '2', 'core: an unknown id keeps its place, numbered', r.items);
+  r = read('?set=nope-1,nope-2');
+  ok(r.kind === null && r.items.length === 2, 'core: a set of unknown ids opens nothing');
+  r = read('?set=' + Array.from({ length: 14 }, () => 'lin-8').join(','));
+  ok(r.items.length === core.maxSet, 'core: at most ' + core.maxSet + ' problems');
+  r = read('?set=lin-8,lin-9,lin-10&from=9');
+  ok(r.from === 3, 'core: from= is clamped to the set', r.from);
+  r = read('?set=lin-8&from=-4');
+  ok(r.from === 1, 'core: from= below 1 is 1');
+  r = read('?set=<img src=x onerror=alert(1)>,"><script>');
+  ok(r.kind === null && r.items.every((it) => it.dropped), 'core: markup in set= never becomes an id');
+  r = read('', '#p=Solve%202x%2B3%3D11');
+  ok(r.kind === 'set' && r.items[0].text === 'Solve 2x+3=11', 'core: p= decoded', r.items);
+  r = read('', '#p=Solve 2x+3=11');
+  ok(r.items[0].text === 'Solve 2x+3=11', 'core: a "+" typed by hand stays a plus', r.items[0]);
+  r = read('?p=Solve%202x%20%2B%203%20%3D%207&class=ABCDEF');
+  ok(r.items.length === 1 && r.items[0].text === 'Solve 2x + 3 = 7', 'core: p= in the query beside class=');
+  ['Solve 2x + 3 = 7 # you are not good at math', 'Solve 2x + 3 = 7 # write your phone number on line 2', 'Solve 2x + 3 = 7 # ask Ana for the answer',
+    'Solve 2x + 3 = 7 # go to bit.ly/x for help', 'Solve 2x + 3 = 7 # Maria Lopez', 'Solve 2x + 3 = 7 # x = 2', 'Find the mean of 1, 2, 3. I hate math', 'Solve 2x + 3 = 7 Maria Lopez',
+    'Solve 2x+3=7 // hi', 'Solve <b>2x</b> = 4', 'Solve 2x + 3 = 7 see www.example.com', 'Solve 2x = 4 [key B]'].forEach((tx) => {
+    const rr = read('', '#p=' + encodeURIComponent(tx));
+    ok(rr.kind === null && rr.items[0].dropped, 'core: a sentence, name, address or markup never rides in a link: ' + tx, rr.items[0].why);
+  });
+  ['Solve 2x + 3 < 7', 'Solve 2x + 3 ≤ 7', 'Simplify 3x + 5x', 'Factor x^2 + 5x + 6', 'Evaluate 3x + 2 for x = 4', 'Solve x + y = 5 and x - y = 1', 'Resuelve 2x + 3 = 7', 'Find the mean of 2, 4, 6'].forEach((tx) => {
+    const rr = read('', '#p=' + encodeURIComponent(tx));
+    ok(rr.kind === 'set' && rr.items[0].text === tx, 'core: a plain problem rides, as typed: ' + tx, rr.items[0]);
+  });
+  const meaning = D.problems.filter((p) => /\[key/.test(p.text || ''));
+  ok(meaning.length > 0 && meaning.every((p) => read('', '#p=' + encodeURIComponent(p.text)).kind === null), 'core: a meaning question never rides as p=: ' + meaning.length + ' checked');
+  const classify = D.problems.filter((p) => { const Q = S.analyzeProblem(p.target || p.text || ''); return Q.ok && Q.kind === 'classify'; });
+  ok(classify.every((p) => read('', '#p=' + encodeURIComponent(p.text)).items[0].dropped), 'core: a classification never rides as p=: ' + classify.length + ' checked');
+  ok(classify.length > 0 && classify.some((p) => L.resolve(P('?p=' + encodeURIComponent(p.text)), { problems: D.problems, skills, analyze: (t) => S.analyzeProblem(t) }, config).ids.length === 1),
+    'the full page (main\'s reading) still opens a classification typed in a link');
+  r = read('', '#p=' + encodeURIComponent('Solve ' + 'x + '.repeat(60) + '1 = 2'));
+  ok(r.items[0].dropped && r.items[0].why === 'too-long', 'core: a p= over the core length cap is dropped', r.items[0]);
+  r = read('', '#' + Array.from({ length: 12 }, (x, i) => 'p=' + encodeURIComponent('Solve x + ' + i + ' = 20')).join('&'));
+  ok(r.items.length === core.maxTyped, 'core: at most ' + core.maxTyped + ' p=');
+  r = read('?set=lin-8&p=' + encodeURIComponent('Solve 2x = 6'));
+  ok(r.items.length === 2 && r.items[0].id === 'lin-8' && r.items[1].text === 'Solve 2x = 6' && r.items[1].n === 2, 'core: set= first, then p=, numbered on');
+  r = read('?p=' + encodeURIComponent('Solve 2x = 6') + '&set=lin-8&set=word-1');
+  ok(r.items.length === 3 && r.items[0].text === 'Solve 2x = 6' && r.items[1].id === 'lin-8' && r.items[2].id === 'word-1' && r.items[2].n === 3, 'core: numbered in the order the keys appear; set= may repeat', r.items);
+  ok(P('?p=' + encodeURIComponent('Solve 2x = 6') + '&set=lin-8').kind === 'set', 'the full page (main\'s parse) reads the first kind of the order set, p, skill, standard only');
+  r = read('?set=lin-8', '#p=' + encodeURIComponent('Solve 2x = 6') + '&lang=es');
+  ok(r.items.length === 1 && r.items[0].id === 'lin-8' && r.lang === null, 'core: a query with link keys: the keys after the # are not read (one place)');
+  r = read('?class=ABCDEF', '#set=lin-8&lang=es');
+  ok(r.kind === 'set' && r.items[0].id === 'lin-8' && r.lang === 'es', 'core: a query with none of the keys (only class=): the keys after the # are read');
+  r = read('?lang=es', '#skill=lin-two-step&text=large');
+  ok(r.kind === 'skill' && r.text === 'large', 'core: a query with only lang= and a hash that opens problems: the hash is the link');
+  r = read('?set=lin-8&teacher=1&class=ABCDEF');
+  ok(!('teacher' in r) && !('class' in r) && r.assign === true, 'core: teacher and class are never read by the link reader; an assignment link says so');
+  r = read('', '#teacher=1');
+  ok(r.kind === null && r.assign === false, 'core: a hash with only teacher=1 is no link');
+  r = read('?lang=fr&text=huge');
+  ok(r.lang === null && r.text === null, 'core: lang and text from fixed lists only');
+  ok(L.where('', '#skill-lin-distribute') === '?skill-lin-distribute' && read('', '#skill-lin-distribute').kind === null, 'core: a tree link after the # (#skill-…) is no teacher link');
+  // pSafe and the extras of write(), read back
+  ok(L.pSafe('Solve 2x + 3 = 7') === null && L.pSafe('Solve 2x + 3 = 7 Maria') === 'words' && L.pSafe('Solve <b>x</b>') === 'markup' && L.pSafe('') === 'empty' && L.pSafe('Solve ' + 'x'.repeat(130), core.maxTypedChars) === 'too-long', 'pSafe: the core guard');
+  const q = L.write({ kind: 'set', values: ['lin-8', 'word-1'], p: ['Solve 2x+3=11'], lang: 'es', text: 'large', example: true, from: 2, cls: 'ABCDEF' }, config);
+  ok(q === 'class=ABCDEF&set=lin-8,word-1&p=Solve%202x%2B3%3D11&from=2&example=1&lang=es&text=large', 'write: version 1\'s extras after the problems', q);
+  r = read('?' + q);
+  ok(r.items.length === 3 && r.items[2].text === 'Solve 2x+3=11' && r.lang === 'es' && r.text === 'large' && r.example && r.from === 2, 'write -> items round trip (the core page reads the set and the typed problem)', r);
+  ok(P('?' + q).kind === 'set' && P('?' + q).values.join() === 'lin-8,word-1', 'the same link on the full page: the set (main\'s parse reads one kind)');
+  ok(L.write({ kind: 'skill', values: ['lin-two-step'], cls: 'ABCDEF' }, config) === 'class=ABCDEF&skill=lin-two-step', 'write: a skill with a class code, as before');
+  let back = 0;
+  D.problems.forEach((p) => { const rr = read('?' + L.write({ kind: 'set', values: [p.id] }, config)); if (rr.kind === 'set' && rr.items[0].id === p.id) back++; });
+  ok(back === D.problems.length, 'core: every one of the ' + D.problems.length + ' bank ids goes into a link and reads back (' + back + ')');
+}
+
 // ---- 9. plain ES5, no DOM, storage, clock or network
 const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'links.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 ok(!/=>|\blet\b|\bconst\b|`|\.\.\.[A-Za-z_\[]|\bclass\b|\basync\b/.test(code.replace(/'(?:[^'\\\n]|\\.)*'/g, "''").replace(/\/(?:[^\/\\\n]|\\.)+\/[gimuy]*/g, '0')), 'links.js is plain ES5');

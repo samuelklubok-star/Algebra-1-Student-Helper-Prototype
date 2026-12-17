@@ -33,6 +33,11 @@
     // After `idleSeconds` with no change to the sheet (and the problem not finished), one quiet line offers it; null turns
     // the offer off.
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
+    // K01: Enter and "+ Add a line" give an empty line. `copyLine`: "Copy line n" under the sheet's More copies the line the
+    // student was last in (into the empty line under it, or into a new line), fully selected; false takes the item away.
+    sheet: { copyLine: true },
+    // K18: "Try a different problem" shows after this many flagged Checks on the same spot (and at every ladder's end)
+    help: { differentAfter: 2 },
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
     // `checkupFirst`: the fewer keys the check-up's final-answer box shows first at every width (the rest behind "More keys")
     keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
@@ -94,7 +99,7 @@
     // the problem, or `shared` or more different numbers (0 turns either rule off). `answer`: an example that states a
     // result (its term's `gives` list in data/glossary.json: "crosses the x-axis at (2, 0)" gives 2) is held back next to
     // a problem whose answer is just those numbers (false turns it off).
-    glossary: { perBlock: 2, dataKinds: ['data'], dataUnits: ['statistics'], wordAnswerKinds: ['classify', 'interpret'],
+    glossary: { problemSkip: ['solve', 'resuelve'], perBlock: 2, dataKinds: ['data'], dataUnits: ['statistics'], wordAnswerKinds: ['classify', 'interpret'],
       alike: { digits: 2, shared: 3, answer: true } },
     // Graphs (extension 6, Part 4; src/engine.js reads this section through its config getter). A "Graph …" problem whose
     // answer is a curve is finished when every key point of its kind is given (labeled or not) and `points` points of
@@ -161,7 +166,7 @@
           // undoing a step ("Used an opposite operation that doesn't undo the step" and "Used an operation that doesn't
           // match the words" also read alike)
           ['move-term-sign', 'inverse-operation', 'neg-b-dropped'],
-          ['inverse-operation', 'fraction-divide-flip', 'setup-wrong-operation'],
+          ['inverse-operation', 'fraction-divide-flip', 'setup-wrong-operation', 'divided-other-order'],
           // a number that reaches only some of the terms (multiplying in, dividing every term, clearing a fraction)
           ['distribute-partial', 'distribute-negative', 'divide-one-term', 'fraction-clearing'],
           ['divide-one-term', 'fraction-clearing'],
@@ -300,7 +305,12 @@
     // today's quest and "Today's session" to that unit. unitAliases: a few readable words a teacher may type in its place
     // (capitals do not matter and every run of other characters is one "-": "Linear Equations" is linear-equations, the
     // name "Ground work (grades 6–8)" is ground-work-grades-6-8). Never a word two units could mean.
+    // core: the core page's own reading (Classroom-ready version 1, K23: the set bar, src/links.js items()): at most maxSet
+    // problems in one link (set= and p= together, numbered in the order their keys appear), at most maxTyped p=, each at
+    // most maxTypedChars characters, from= at most fromMax; strict: a typed problem also passes K23's word and character
+    // guard (pSafe: no sentence, name or markup rides in a link) and a classification goes by its id only.
     links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200,
+      core: { maxSet: 10, maxTyped: 8, maxTypedChars: 120, fromMax: 30, strict: true },
       unitAliases: { foundation: 'foundations', ground: 'foundations', 'ground-work': 'foundations', 'ground-work-grades-6-8': 'foundations', numbers: 'number', radicals: 'number',
         'numbers-and-roots': 'number', expression: 'expressions', polynomials: 'expressions', 'expressions-and-polynomials': 'expressions',
         equations: 'linear-equations', inequalities: 'linear-equations', 'equations-and-inequalities': 'linear-equations',

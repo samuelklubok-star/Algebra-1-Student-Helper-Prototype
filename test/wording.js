@@ -39,9 +39,11 @@ const BANNED_ES = /\b(prueba|examen|nota|calificación|puntaje)\b/i, BANNED_QC =
 // (feel review 3.3: the sentences that name what a line did after a solve, cm-)
 // (feel review 4.1: the problem picker's fold, pk-)
 // (December 2026, the owner's decision: the teacher word in "For teachers", tw-)
+// (Classroom-ready version 1, the teacher's side: the set, set-; the student's words on the teacher card, hp-; "Make a link for
+// my class", mk-)
 // (ideas step 7: the save code's line under "You finished …!", save-line)
 // (ideas step 8: the Learn lines of "Today's session", data/learn.json, below)
-const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk|tw|ao|cw|link|pr)-|how-speak$|save-line$|glossary |regents |learn )/;
+const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk|tw|set|hp|mk|ao|cw|link|pr)-|how-speak$|save-line$|glossary |regents |learn )/;
 let newStrings = 0;
 const CONTENT = /^(story|example .* story|warm-up .* story|check-up .* story|meaning question|problem |example pool .* choice|check-up item .* choice)/;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another
@@ -287,6 +289,16 @@ ok(newStrings >= 2 * (50 + 12 + 4 + 2 * 46 + 37 + 46), `the new features' string
     ok(text.toLowerCase().indexOf(rvName) < 0, `es:${k}: says the Quick review's name: "${text}"`);
   });
   ['qc-title', 'qc-aria', 'qc-again-title', 'diag-title', 'diag-aria', 'diag-again-title'].forEach((k) => ok(/^Chequeo /.test(es[k] || ''), `es:${k} names the check-up "Chequeo …": "${es[k]}"`));
+}
+// K12: a Spanish string a student reads names the teacher "tu maestra o maestro", never "tu maestro" alone (any case);
+// the verb stays singular
+{
+  const lone = /\b[Tt]u maestro\b/;
+  Object.keys(T.es).forEach((k) => {
+    const v = T.es[k];
+    if (typeof v !== 'string') return;
+    ok(!lone.test(v.replace(/\b([Tt]u) maestra o maestro\b/g, '$1 MAESTRA_O_MAESTRO')), `es:${k} says "tu maestra o maestro", not "tu maestro": "${v}"`);
+  });
 }
 fails.slice(0, 40).forEach((f) => console.log('FAIL wording: ' + f));
 ok(meaning >= 9 * 9 + 9 * 8 + 9 * 3 + 21, `the meaning questions of the pool, the check-up items, the worked examples and the warm-ups are read (${meaning})`);

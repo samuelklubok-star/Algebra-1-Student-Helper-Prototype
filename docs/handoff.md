@@ -2646,7 +2646,7 @@ item and why. Each built decision has its own branch and browser section (`E2E_O
 
 - **1, the teacher's link** (`owner-1-teacher-link`): the teacher view (it shows answers) is in the page only with
   `?teacher=1` in the address, or after the teacher word is typed under "For teachers" (`teachers.word` in
-  `src/look-config.js`, today "lighthouse"; for that visit only). A stored toggle is not read without one of them. It
+  `src/look-config.js`; the docs no longer print it; for that visit only). A stored toggle is not read without one of them. It
   keeps students from finding the answers by accident; it is not a password (the word is in the page's code). The
   Claude Artifact's address probably can't carry `?teacher=1`, which is why the word exists; whether it does is a
   check for a person. `README.md`, `docs/for-teachers.md` and the dashboard's footer tell teachers how.

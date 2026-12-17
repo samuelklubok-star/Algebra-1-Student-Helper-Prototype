@@ -11,17 +11,17 @@
       - text: a 2-minute warm-up on the foundation skill, then back to this one
     - listitem: "Came up twice or more: Sign error with a negative and parentheses (2 times; fixed alone 0)."
     - listitem: "Recheck on paper another day: Add and subtract integers; Multiply and divide integers (credited, not asked); Plot and read points on a number line and the coordinate plane; and 10 more under Details."
-  - paragraph: "Card code: 5 D 5 S - 0 2 G G - 8 0 Y 8 - 0 0 0 R - 2 1 C 6 - S"
+  - paragraph: "Card code: 9 D 5 S - 0 1 4 4 - 2 0 7 J - 0 0 0 6 - 0 G B R - Y"
   - group:
     - text: Details
     - heading "Each skill worked on" [level=4]
     - list:
       - listitem:
         - button "Open Solve a linear equation that needs the distributive property on the tree": Solve a linear equation that needs the distributive property
-        - text: "— alone 1, with help 0; lines flagged 2; came up: Sign error with a negative and parentheses (2; fixed alone 0); no hints asked; flag: a prerequisite gap (a foundation skill): Distribute a negative number over a sum or difference; try: a 2-minute warm-up on the foundation skill, then back to this one"
+        - text: "— alone 1, with help 0; lines flagged 2; came up: Sign error with a negative and parentheses (2; fixed with no help asked 0); help used: none; flag: the same foundation slip came up more than once: Distribute a negative number over a sum or difference; try: a 2-minute warm-up on the foundation skill, then back to this one"
       - listitem:
         - button "Open Solve a one-step linear equation on the tree": Solve a one-step linear equation
-        - text: "— alone 1, with help 0; no hints asked; try: watch one problem start to finish"
+        - text: "— alone 1, with help 0; help used: none"
     - paragraph: "Recheck on paper another day: Add and subtract integers; Multiply and divide integers (credited, not asked); Plot and read points on a number line and the coordinate plane; Use inequality symbols and graph a simple inequality on a number line (credited, not asked); Combine like terms in a linear expression; Distribute a negative number over a sum or difference (credited, not asked); Solve a one-step linear equation; Multiply monomials using the product rule (credited, not asked); Multiply a polynomial by a monomial; Solve a two-step linear equation (credited, not asked); Solve a two-step linear inequality (credited, not asked); Solve a linear inequality that requires reversing the sign (credited, not asked); Solve a compound inequality (and / or)."
     - paragraph:
       - button "Print a recheck sheet (no answers)"

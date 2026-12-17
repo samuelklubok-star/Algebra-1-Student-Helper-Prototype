@@ -87,6 +87,24 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const EXPECT_ORDER = ['engine.js', 'problems.js', 'strings.js', 'skills (built from the skill map)', 'tree-config.js', 'progress.js', 'diagnostic.js', 'unlock.js', 'savecode.js', 'cardcode.js', 'game.js', 'tree-explorer-config.js',
     'tree-explorer.js', 'steps-config.js', 'steps.js', 'session.js', 'links.js', 'printpack.js', 'brief.js', 'speak.js', 'glossary.js', 'pictures-config.js', 'pictures.js', 'visuals.js', 'examples.js', 'explore.js', 'fading.js', 'clicked.js', 'which.js',
     'find.js', 'review.js', 'regents.js', 'look-config.js', 'look-icons.js', 'look-art.js', 'sound.js', 'app.js'];
+  // Classroom-ready version 1 (K10, K24, K25): the teacher page holds no teacher word, no copy of src/problems.js (its
+  // stories' hidden equations, the meaning questions' keys, the worked solutions) and no markup; it names every problem
+  {
+    const tp = fs.readFileSync(path.join(__dirname, '..', 'dist', 'teacher.html'), 'utf8');
+    const word = String((require('../src/look-config.js').teachers || {}).word || '');
+    ok(!word || tp.toLowerCase().indexOf(word.toLowerCase()) < 0, 'dist/teacher.html: the teacher word is printed nowhere');
+    ok(tp.indexOf('StepCheckTeacherData') >= 0 && !/root\.StepCheckData\s*=/.test(tp) && !/\bsolution\s*:/.test(tp), 'dist/teacher.html: its own names and answers, no copy of src/problems.js');
+    const blob = (tp.match(/root\.StepCheckTeacherData = (\{[\s\S]*?\});\s*\}\(/) || [])[1];
+    const TDj = blob ? JSON.parse(blob) : null;
+    const Dp = require('../src/problems.js');
+    ok(TDj && Object.keys(TDj.problems).length === Dp.problems.length, 'dist/teacher.html: a name for every problem');
+    ok(TDj && !/\[\s*(key|tag|skill|es)\b/.test(JSON.stringify(TDj.problems)), 'dist/teacher.html: no markup in any name');
+    const stories = Dp.problems.filter((p) => p.story && p.target);
+    ok(TDj && stories.every((p) => TDj.problems[p.id][0].indexOf(p.target) < 0), 'dist/teacher.html: no story is named by its hidden equation (' + stories.length + ' stories)');
+    global.math = global.math || require('mathjs');
+    const S2 = require('../src/engine.js');
+    ok(TDj && Dp.problems.every((p) => { const P = S2.analyzeProblem(p.target || p.text); return !P.ok || TDj.answers[p.id] === String(P.answerText); }), 'dist/teacher.html: every answer is the engine\'s own answerText');
+  }
   for (const f of ['dist/standalone.html', 'dist/algebra-step-checker.html']) {
     if (!ok(fs.existsSync(path.join(ROOT, f)), f + ' is built (run npm run build first)')) continue;
     const html = read(f);
@@ -237,6 +255,47 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     B3.data({ A: zlib.gzipSync(Buffer.from('{"not": json')).toString('base64') }); B3.start(); await settle();
     ok(B3.failed === 'load', 'boot, unpacked text that is not JSON: the message', B3.failed);
   }
+  // K11 (Simplify review, proof track): the "Loading…" line. In the built pages it comes before the fonts and the
+  // stylesheet, in both languages, with system colors and no motion; boot.js narrows it to the page's language, never
+  // writes the Feedback box, and removes it on ready and in fail(). Every static text of src/shell.html is its string.
+  {
+    for (const f of ['dist/standalone.html', 'dist/algebra-step-checker.html']) {
+      const page = read(f), at = page.indexOf('id="boot-line"'), fonts = page.indexOf('fonts.googleapis.com'), style = page.indexOf('<style');
+      ok(at > 0 && at < fonts && at < style, 'K11: ' + f + ': the loading line comes before the fonts and the stylesheet', [at, fonts, style]);
+      const tag = (/<div id="boot-line"[^>]*>[\s\S]*?<\/div>/.exec(page) || [''])[0], st = (/style="([^"]*)"/.exec(tag) || ['', ''])[1];
+      ok(/role="status"/.test(tag) && tag.indexOf(T.en['boot-wait']) > 0 && tag.indexOf('<span lang="es">' + T.es['boot-wait'] + '</span>') > 0, 'K11: ' + f + ': the line is a status with boot-wait in English and Spanish', tag);
+      ok(st && !/#|rgb\(|hsl\(|animation|transition/.test(st) && /position: fixed/.test(st) && /Canvas/.test(st) && !/\dpx/.test(st), 'K11: ' + f + ': the line has system colors, rem sizes and no motion', st);
+      ok((page.match(/id="boot-line"/g) || []).length === 1 && /<noscript><style>#boot-line \{ display: none; \}<\/style><\/noscript>/.test(page), 'K11: ' + f + ': one line, hidden with no JavaScript');
+    }
+    const sa = read('dist/standalone.html'), head = sa.slice(sa.indexOf('<head>'), sa.indexOf('</head>'));
+    ok(head.indexOf('<div') < 0 && /<\/title>\n?$/.test(head), 'K11: the standalone\'s head holds only the meta tags and the title', head.slice(-80));
+    // boot.js with a fake line
+    const mk = (over) => {
+      const F = fakeRoot(over), line = { textContent: 'Loading… · Cargando…', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, parentNode: null }, fb = { textContent: '' };
+      const holder = { removeChild(c) { c.parentNode = null; holder.gone = true; } };
+      line.parentNode = holder;
+      F.root.document.getElementById = (id) => (id === 'boot-line' ? (line.parentNode ? line : null) : id === 'feedback-body' ? fb : null);
+      return { F, line, fb, holder };
+    };
+    const W2 = Object.assign({}, WORDS, { wait: { en: T.en['boot-wait'], es: T.es['boot-wait'] } });
+    {
+      const X = mk({ location: { search: '?lang=es' } }), B = makeBoot(X.F.root, W2);
+      B.data({ A: PD.pack([1]) });
+      ok(X.line.textContent === T.es['boot-wait'] && X.line.attrs.lang === 'es' && X.fb.textContent === '', 'K11: boot.js narrows the line to the page\'s language and leaves the Feedback box empty', [X.line.textContent, X.line.attrs, X.fb.textContent]);
+      B.add('one', function () {}); B.start(); await settle();
+      ok(B.ready && X.holder.gone === true, 'K11: the line is gone on ready');
+    }
+    for (const kind of ['old', 'load']) {
+      const X = mk(kind === 'old' ? { DecompressionStream: undefined } : {}), B = makeBoot(X.F.root, W2);
+      B.data(kind === 'old' ? { A: PD.pack([1]) } : { A: 'not base64 !!' }); B.start(); await settle();
+      ok(B.failed === kind && X.holder.gone === true, 'K11: the line is gone when the page cannot start (' + kind + ')', [B.failed, X.holder.gone]);
+    }
+    // the frame's static words are the strings' (so the wording rules hold for them too)
+    const shell = read('src/shell.html'), dec = (x) => x.replace(/&rsquo;/g, '’').replace(/&lsquo;/g, '‘').replace(/&middot;/g, '·').replace(/&hellip;/g, '…').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&times;/g, '×').replace(/&minus;/g, '−');
+    let n = 0; const differ = [];
+    shell.replace(/<([a-z0-9]+)[^>]*\bdata-i18n="([^"]+)"[^>]*>([^<]*)<\/\1>/g, (m, tg, key, text) => { n++; if (T.en[key] != null && dec(text).trim() !== String(T.en[key]).trim()) differ.push(key + ': ' + text); return m; });
+    ok(n >= 40 && differ.length === 0, 'K11: every static data-i18n text of src/shell.html is its English string (' + n + ' read)', differ);
+  }
   await settle();
   ok(unhandled.length === 0, 'boot: no promise is left rejected with nobody listening', unhandled);
 
@@ -317,7 +376,40 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   ok(stripped.every((r, i) => r.code.length < read('src/' + srcFiles[i]).length && !/^\s*\/\/ |^\s*\/\*/m.test(r.code.replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g, '""'))), 'strip: no line of the page\'s code starts with a comment any more');
   const savedKB = stripped.reduce((n, r) => n + r.saved, 0) / 1024;
 
+  // ------------------------------------------------------------------ K27: dist/full.html, the full page, is the student
+  // page with one line added in its look-config slot: core.on false there, true on the student pages, every other key the same
+  let fullNote = 'dist/full.html not built';
+  if (fs.existsSync(path.join(ROOT, 'dist/full.html'))) {
+    const sa = read('dist/standalone.html'), fu = read('dist/full.html'), saL = sa.split('\n'), fuL = fu.split('\n');
+    let at = 0;
+    while (at < saL.length && saL[at] === fuL[at]) at++;
+    ok(fuL.length === saL.length + 1 && fuL.slice(at + 1).join('\n') === saL.slice(at).join('\n'), 'K27: dist/full.html is dist/standalone.html with one line added', [fuL.length - saL.length, at]);
+    ok(fuL[at] === "(function (r) { if (r && r.StepCheckLookConfig && r.StepCheckLookConfig.core) r.StepCheckLookConfig.core.on = false; }(typeof self !== 'undefined' ? self : this));", 'K27: the added line turns core off and nothing else', fuL[at]);
+    const slotOf = (text) => {
+      const head = 'StepCheckBoot.add("look-config.js", (function () {\n', a = text.indexOf(head), ends = a < 0 ? [] : [text.indexOf('StepCheckBoot.add(', a + head.length), text.indexOf('</script>', a + head.length)].filter((x) => x >= 0), b = ends.length ? Math.min.apply(null, ends) : -1;
+      if (a < 0 || b < 0) return null;
+      const body = text.slice(a + head.length, b).replace(/\s+$/, '');
+      return /\n\}\)\);$/.test(body) ? body.slice(0, -5) : null;
+    };
+    const runSlot = (code) => { const box = { self: {} }; box.self.self = box.self; vm.runInNewContext('var self = this.self; (function () {\n' + code + '\n}).call(self);', box); return box.self.StepCheckLookConfig; };
+    const pagesCfg = [['dist/standalone.html', sa], ['dist/algebra-step-checker.html', read('dist/algebra-step-checker.html')], ['dist/full.html', fu]].map(([f, text]) => {
+      const code = slotOf(text);
+      ok(!!code, 'K27: ' + f + ' has its look-config slot');
+      let cfg = null;
+      try { cfg = code ? runSlot(code) : null; } catch (e) { ok(false, 'K27: ' + f + '\'s look-config slot runs in Node', e.message); }
+      return [f, cfg];
+    });
+    const [[, cS], [, cA], [, cF]] = pagesCfg;
+    ok(!!(cS && cS.core && cS.core.on === true), 'K27: core.on is true on dist/standalone.html');
+    ok(!!(cA && cA.core && cA.core.on === true), 'K27: core.on is true on dist/algebra-step-checker.html');
+    ok(!!(cF && cF.core && cF.core.on === false), 'K27: core.on is false on dist/full.html');
+    const rest = (c) => { const x = JSON.parse(JSON.stringify(c || {})); if (x.core) delete x.core.on; return x; };
+    ok(same(rest(cS), rest(cF)) && same(rest(cS), rest(cA)), 'K27: every other key of the look config is the same on the three pages');
+    fullNote = 'dist/full.html = standalone + 1 line at line ' + (at + 1);
+  }
+
   fails.forEach((f) => console.log('FAIL build: ' + f));
+  console.log('Full page (K27): ' + fullNote);
   console.log('Build: ' + values.length + ' data pieces, ' + srcFiles.length + ' code files (' + savedKB.toFixed(0) + ' KB of comments left out), ' + HARD.length + ' hard cases for the comment stripper, ' + mutants.length +
     ' changed characters tried on V8\'s check; ' + checks + ' checks: ' + (fails.length ? fails.length + ' failed' : 'all pass'));
   process.exitCode = fails.length ? 1 : 0;

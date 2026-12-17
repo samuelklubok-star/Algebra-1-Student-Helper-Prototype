@@ -282,6 +282,34 @@ ok(marked(Lj).indexOf('8') >= 0 && marked(Lj) !== 'x', `a ± with another number
   ok(LC && maxTerms * 2 <= LC.maxTerms && maxChars * 2 <= LC.maxChars, `the limits (${LC && LC.maxTerms} terms, ${LC && LC.maxChars} characters) are at least twice every practice line (${maxTerms} terms, ${maxChars} characters)`);
 }
 
+// ------------------------------------------------------------------ 8. never a new lone sign on an answer line
+// (Simplify review K14, C6) every one-step sign slip of x ± a = b, ax = b and -ax = b, the answer written with its sign
+// flipped (x = -3 for x = 3, and swapped, -3 = x): a lone + or - is marked only where main e4fff63 marked it too
+// (test/locate-lone-signs.json, recorded from main); a mark that the kept letter moved covers the signed number.
+{
+  const base = require('./locate-lone-signs.json'), allowed = new Set(base.keys);
+  let n = 0, lone = 0;
+  const fresh = [];
+  for (let a = 1; a <= 9; a++) for (let b = -9; b <= 9; b++) {
+    [['x + ' + a + ' = ' + b, b - a], ['x - ' + a + ' = ' + b, b + a], [a + 'x = ' + (a * b), b], ['-' + a + 'x = ' + (-a * b), b]].forEach(([eq, root]) => {
+      if (!root) return;
+      const P = S.analyzeProblem('Solve ' + eq);
+      ['x = ' + (-root), (-root) + ' = x'].forEach((line) => {
+        const L = S.locate(P, eq, line), m = marked(L);
+        n++;
+        if (m === '-' || m === '+') { lone++; if (!allowed.has(eq + ' => ' + line)) fresh.push(`${eq} => ${line}`); }
+      });
+    });
+  }
+  ok(fresh.length === 0, `no answer line gains a lone-sign mark against main (${fresh.length} new of ${n}: ${fresh.slice(0, 5).join('; ')})`);
+  ok(lone <= base.count, `lone-sign marks over the sweep: ${lone}, at most main's ${base.count}`);
+  [['Solve x - 3 = 0', 'x - 3 = 0', 'x = -3', '-3'], ['Solve x + 3 = 4', 'x + 3 = 4', 'x = -1', '-1'], ['Solve x + 2 = 4', 'x + 2 = 4', 'x = -2', '-2'],
+    ['Solve x - 9 = 0', 'x - 9 = 0', 'x = -9', '-9'], ['Solve x - 7 = -3', 'x - 7 = -3', 'x = -4', '-4']].forEach(([prob, prev, line, part]) => {
+    const L = S.locate(S.analyzeProblem(prob), prev, line);
+    ok(L.level === 'number' && marked(L) === part, `${line} from ${prev}: the signed number "${part}" is marked (got ${L.level} "${marked(L)}")`);
+  });
+}
+
 fails.slice(0, 30).forEach((f) => console.log('FAIL locate: ' + f));
 const dist = Object.keys(tally).sort((a, b) => S.locateLevels.indexOf(a) - S.locateLevels.indexOf(b)).map((k) => `${k} ${tally[k]}`).join(', ');
 console.log('  whole-line or whole-side marks by kind: ' + Object.keys(lineBy).sort((a, b) => lineBy[b] - lineBy[a]).map((k) => `${k} ${lineBy[k]}`).join(', '));

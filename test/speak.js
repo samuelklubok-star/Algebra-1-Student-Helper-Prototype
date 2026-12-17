@@ -620,6 +620,24 @@ eq(S.parts('x = 4', 'es').join(' '), 'x es igual a 4', 'parts(): a short text is
 corpus.slice(0, 4000).forEach(({ text, lang }) => { if (S.parts(text, lang).join(' ') !== S.say(text, lang)) ok(false, 'parts() loses or changes words in ' + JSON.stringify(text)); });
 checks++;
 
+// ------------------------------------------------------------------ 6b. spot(): the look-again spot in words (Simplify review, K22)
+[['-', 'en', '2x ', 'the minus sign'], ['−', 'es', '', 'el signo menos'], ['+', 'en', '3x ', 'the plus sign'], ['+', 'es', '', 'el signo más'],
+  ['- 4', 'en', '2x ', 'minus 4'], ['− 4', 'es', '2x ', 'menos 4'], ['+ 5', 'en', '3x ', 'plus 5'], ['+ 5', 'es', '3x ', 'más 5'],
+  ['- 4', 'en', '(', 'negative 4'], ['-4', 'en', '= ', 'negative 4'], ['+ 5', 'en', '= ', 'positive 5'], ['- 3', 'en', '(x + 2) ', 'minus 3'],
+  ['- 1', 'en', 'x² ', 'minus 1'],
+  ['2', 'en', 'x = ', '2'], ['16', 'es', 'x = ', '16'], ['3x', 'en', '2 + ', '3 x'], ['x^2', 'en', '', 'x squared'], ['x^2', 'es', '', 'x al cuadrado'],
+  ['=', 'en', '2x ', 'the equals sign'],
+  ['(', 'en', '2', ''], [')', 'es', '2(x', ''], ['|', 'en', '', ''], [',', 'en', '(2', ''], ['sqrt', 'en', '', ''], ['abs', 'es', '', ''], ['', 'en', '', ''], ['  ', 'es', '', '']
+].forEach(([part, lg, before, want]) => eq(S.spot(part, lg, before), want, `spot(${JSON.stringify(part)}, ${lg}, ${JSON.stringify(before)})`));
+// only words of the file's own list, or digits and letters from the part
+['en', 'es'].forEach((lg) => {
+  const W = S.words(lg);
+  ['-', '+', '- 4', '+ 5', '3x', 'x^2', '2(x + 1)', '-x', '=', '≤'].forEach((part) => ['', '2x ', '('].forEach((before) => {
+    const out = S.spot(part, lg, before);
+    ok(out.split(/\s+/).filter(Boolean).every((w) => W[w] || part.indexOf(w) >= 0 || /^[0-9.]+$/.test(w)), `spot() says only its own words and the part's (${lg}, ${JSON.stringify(part)}): ${out}`);
+  }));
+});
+
 const sp = CFG.speech;
 ok(sp && sp.rate === 0.9, 'config: speech.rate is 0.9');
 ok(sp && typeof sp.voiceWaitMs === 'number' && sp.voiceWaitMs >= 250 && sp.voiceWaitMs <= 5000, 'config: speech.voiceWaitMs is a sensible wait');

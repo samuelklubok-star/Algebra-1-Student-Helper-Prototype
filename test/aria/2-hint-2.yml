@@ -1,6 +1,9 @@
 - region "Feedback":
   - heading "Feedback" [level=2]
-  - heading "Let’s look at line 1 together" [level=3]
+  - heading "Let’s look at line 1 together" [level=3]:
+    - text: Let’s look at
+    - button "line 1"
+    - text: together
   - paragraph:
     - text: This looks like a slip with combining
     - button "terms"
@@ -22,10 +25,9 @@
   - paragraph:
     - text: In line 1, one side lost a
     - button "term"
-    - text: and the other side stayed the same. Put the
+    - text: ; the other did not. Put the
     - button "like terms"
-    - text: on that side together instead, and leave the other side as it is.
-  - text: Built-in hint
+    - text: on that side together instead.
   - button "Show me a similar example"
   - img "Picture, then hint 2 of 5"
   - status

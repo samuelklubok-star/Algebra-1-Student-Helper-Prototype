@@ -1,6 +1,9 @@
 - region "Feedback":
   - heading "Feedback" [level=2]
-  - heading "Let’s look at line 1 together" [level=3]
+  - heading "Let’s look at line 1 together" [level=3]:
+    - text: Let’s look at
+    - button "line 1"
+    - text: together
   - paragraph:
     - text: This looks like a slip with combining
     - button "terms"
@@ -19,7 +22,6 @@
     - text: Picture from the math checker
   - text: Hint 1
   - paragraph: Are the two x-terms on the same side of the equals sign? If they are, putting them together only rewrites that side.
-  - text: Built-in hint
   - button "I’m still stuck"
   - img "Picture, then hint 1 of 5"
   - status

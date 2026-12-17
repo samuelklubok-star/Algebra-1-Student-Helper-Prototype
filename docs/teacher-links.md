@@ -35,6 +35,33 @@ Nothing about it is stored. Only students who open a link with `unit=` follow th
 code alone does not, so share the link with the unit in place of the plain join link. "Make a link for my class" has a
 "Unit" picker for it.
 
+## On the core page (version 1)
+
+The student page with core mode on (`dist/standalone.html`; `dist/full.html` is the full page, which works as above)
+reads the same keys with the same `src/links.js`, and lands as version 1 did: a set line ("Problem 2 of 5 from your
+teacher"), "All problems" with each problem's status, Next walking the set and an end screen with the teacher card,
+in place of the "From your teacher" topic. Where the two pages read a link differently:
+
+- **Where the link is.** The full page reads the query only. The core page reads the query, or the part after `#` when the
+  query holds none of the keys (a host that passes only the hash), never a mix; a link that arrives after `#` later is
+  offered as a new set, and the student's lines are kept.
+- **Several kinds in one link.** The full page uses the first of `set`, `p`, `skill`, `standard`. The core page numbers
+  `set=` (which may repeat) and `p=` together in the order their keys appear, up to 10 problems; `skill=` with a set names
+  the set's skill. With no set and no `p=`, one `skill=` is that skill's whole list in the page's own order (easiest
+  first, plain before a story), and several skills or a `standard=` open their problems as a set.
+- **A problem it can't use.** The full page leaves it out and says how many; the core page keeps its place as "do this one
+  on paper", so the teacher's numbering never moves. The full page opens the same typed problem once; the core page
+  keeps each place.
+- **Your own problems (`p=`).** The core page takes at most 8, each at most 120 characters, keeps your words as
+  typed (the full page adds "Solve" or "Simplify" in front of a problem with no verb), and also refuses a sentence, a
+  name or markup (only math and the words of a problem ride in a link) and a classification question (by its id only).
+- **Keys only the core page reads.** `from=<n>` (start at problem n, at most 30), `example=1` (a worked example of the set's
+  skill first, checked against every problem of the set), `text=large` or `text=xl` (large text for the visit), and
+  `lang=` after `#` too. `class=` works on both pages; `unit=` only on the full page (`dist/full.html`): the core page
+  has no path for a unit to steer, so it opens as usual and the teacher view's copied links leave `unit=` out.
+- **The teacher view.** On the core page a link with `set`, `skill`, `standard` or `p` never turns the teacher view on,
+  even with `teacher=1`; on the full page `&teacher=1` turns it on, as the printables need.
+
 ## By unit
 
 | Unit | Link | Also accepted | Skills |

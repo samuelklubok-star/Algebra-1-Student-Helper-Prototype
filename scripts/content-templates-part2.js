@@ -316,7 +316,7 @@ T['expr-mult-monomials'] = [
 T['expr-power-monomial'] = [
   { name: 'square a monomial', level: 1, topic: 'expression', moves: ['power', 'exponent-rule'], make(r) {
     const a = ri(r, 2, 5), e = ri(r, 2, 3);
-    return { text: `Simplify (${mono(a, e)})²`, solution: [mono(a * a, 2 * e)], sample: [mono(a, 2 * e)], mistake: 'exponent-rules' };
+    return { text: `Simplify (${mono(a, e)})²`, solution: [mono(a * a, 2 * e)], sample: [mono(a, 2 * e)], mistake: 'power-skipped-coefficient' };
   } },
   { name: 'cube', level: 2, topic: 'expression', moves: ['power', 'exponent-rule'], make(r) {
     const a = ri(r, 2, 3), e = ri(r, 1, 2);
@@ -328,7 +328,7 @@ T['expr-power-monomial'] = [
   } },
   { name: 'square tile side', level: 1, topic: 'word', word: true, moves: ['power', 'exponent-rule'], make(r) {
     const a = ri(r, 2, 5), e = ri(r, 1, 3);   // 2e ≤ 6
-    return numStory('A square with a side of a term', 'Un cuadrado con lado de un término', `A square has sides of ${mono(a, e)} centimeters. Write its area as one term.`, `Un cuadrado tiene lados de ${mono(a, e)} centímetros. Escribe su área como un solo término.`, `Simplify (${mono(a, e)})²`, [mono(a * a, 2 * e)], [mono(a, 2 * e)], 'exponent-rules');
+    return numStory('A square with a side of a term', 'Un cuadrado con lado de un término', `A square has sides of ${mono(a, e)} centimeters. Write its area as one term.`, `Un cuadrado tiene lados de ${mono(a, e)} centímetros. Escribe su área como un solo término.`, `Simplify (${mono(a, e)})²`, [mono(a * a, 2 * e)], [mono(a, 2 * e)], 'power-skipped-coefficient');
   } },
   { name: 'cube edge', level: 2, topic: 'word', word: true, moves: ['power', 'exponent-rule'], make(r) {
     const a = ri(r, 2, 3), e = ri(r, 1, 2);
