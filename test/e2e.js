@@ -14229,6 +14229,28 @@ async function reteachChecks(browser) {
       [A.code, A.key, encodeURIComponent(A.key), '#c='].every((s) => pdf.indexOf(s) < 0), pdf.split('\n').filter((l) => /127\.0\.0\.1|Warm-ups/.test(l)).join(' | '));
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     ok('reteach: after the second print, the title and the address are back again', await page.evaluate((h) => document.title === h.title && String(location.href) === h.href, home));
+    // Ctrl+P (the browser's own Print, no button) on the dashboard as it is. The browser prints the title in its header and
+    // the address in its footer; the address after # is the class code and the key that can delete the class. The page
+    // catches the key, so the print starts with the plain title and the bare address, as "Print for the board" does
+    await page.evaluate(() => { const s = document.getElementById('print-sheet'); if (s) s.remove(); });
+    const nBefore = await page.evaluate(() => window.__printed);
+    await page.focus('#period-7');
+    await page.keyboard.press('Control+p');
+    await page.waitForFunction((n) => window.__printed > n, nBefore, { timeout: 3000 }).catch(() => {});
+    const cp = await page.evaluate(() => ({ n: window.__printed, at: window.__printedAs[window.__printedAs.length - 1] }));
+    ok('reteach, Ctrl+P on the dashboard: the page prints with the plain title and the address with no # part (no class code or key)', cp.n === nBefore + 1 &&
+      cp.at.title === 'Teacher dashboard · Algebra Step Checker' && cp.at.href === base + '/teacher' && [A.code, A.key, '#'].every((s) => cp.at.title.indexOf(s) < 0 && cp.at.href.indexOf(s) < 0), JSON.stringify(cp));
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    ok('reteach, Ctrl+P on the dashboard: after printing, the title and the address with the class code and key are back', await page.evaluate((h) => document.title === h.title && String(location.href) === h.href, home),
+      await page.evaluate(() => document.title + ' ' + location.href));
+    // the browser's menu Print (page.pdf() fires beforeprint and afterprint as it does): the header's title names no class.
+    // Chromium takes the footer's address before the page hears beforeprint, so the menu's footer still has the address;
+    // Ctrl+P above is how a teacher prints the dashboard without it
+    const dashPdf = await pdfText(page);
+    if (dashPdf === null) console.log('reteach (menu Print): pdftotext is not installed, so the printed header is not checked');
+    else ok('reteach, the browser\'s menu Print on the dashboard: the header\'s title is the plain page name, not "Class <code>"', dashPdf.indexOf('Teacher dashboard · Algebra Step Checker') >= 0 &&
+      dashPdf.indexOf('Class ' + A.code + ' · Teacher dashboard') < 0, dashPdf.split('\n').filter((l) => /Teacher dashboard/.test(l)).join(' | '));
+    ok('reteach, menu Print: after printing, the title and the address are back', await page.evaluate((h) => document.title === h.title && String(location.href) === h.href, home));
     await page.click('#rt-print');
     const pages = await pdfPages(page);
     ok('reteach, print: two pages on Letter for these three types, the board\'s and the key\'s', pages === 2, pages);

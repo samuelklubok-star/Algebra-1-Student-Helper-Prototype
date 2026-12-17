@@ -775,6 +775,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   While it prints, `document.title` is "Warm-ups" and the address has no `#` part (`rtAddress`: `history.replaceState`,
   no new entry, no hashchange), since browsers print both in their header and footer and the dashboard's carry the class
   code and the key; both go back on `afterprint`, or on the next press or key where a browser never fires it.
+  The dashboard printed as it is (`printPlainStart` / `printPlainEnd` in `src/teacher.js`): Ctrl+P or Command+P is
+  caught on `keydown`, the title becomes "Teacher dashboard · Algebra Step Checker" and the address loses its `#` part, then
+  `window.print()` runs on the next turn; `beforeprint` does the title for the browser's menu Print, whose footer address
+  Chromium reads before the page hears the event; both go back on `afterprint` or the next tap.
   `src/teacher.css` prints it at 15 pt for a document camera: a type may run on to the next page (each warm-up whole,
   headings and questions kept with what follows; a stats week takes up to 3 pages for the board). Fewer than
   `reteach.minSlips` (5) slips of the types it names, only "Other or unclear", or no type in `reteach.minEach` (2) problems:
