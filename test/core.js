@@ -1,7 +1,7 @@
 /*
  * Core mode (the Simplify review's version 1, a prototype): K08's one order for a skill's problems, K21's picker lists,
  * K16's switch (the ids the page reads are the config's), and, on the built page in Chromium, K19's calm budget (at most
- * 5 controls in the first window and at most 60 words above line 1, at 390 and 1366 px, English and Spanish, on the
+ * test/calm-budget.json's controls in the first window (7 since the Skill tree's two tabs came back; 5 before) and at most 60 words above line 1, at 390 and 1366 px, English and Spanish, on the
  * opening problem, a picked story problem and a teacher's set), the review's flows, the door's last rung on the panel's
  * cases (V1-05), main's features added after the proof on both pages, and the switch matrix (core off, core on as
  * shipped, all off, each of the 49 ids kept with its needs, each id off alone, a few bundles: the page's featureOn is the

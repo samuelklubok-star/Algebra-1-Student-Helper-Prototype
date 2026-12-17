@@ -278,6 +278,12 @@ prototype, Workflow B evidence: critic G2-3). A test (`E2E_ONLY=calm`, K19) fail
 page's own words, and prints the problem's and the story's words apart. See
 [shot 29](review-2026-12-simplify/29-probe-calm-first-screen-390.png) for an earlier probe of this layout.
 
+**Update, December 17, 2026 (the owner's choice).** The Skill tree is back on the core page, with the game layer (XP,
+streak, rocket, quests, the Regents-ready bar) and "Explain one step", which the tree's done rule needs: `core.keep`
+lists `tree`, `explain` and `game`. Its two tabs, Practice and Skill tree, sit at the top, so the first window has 7
+controls; the test now allows 7 (`test/calm-budget.json`). The page's own words above line 1 are still at most 58, under
+60. The check-up, Today's session, the save code and the rest that hangs off the tree stay off.
+
 **Keyboard and screen reader** (K22). The first Tab stop is "Skip to my work". The page has one main landmark. Line 1
 gets the focus on load only on a wide screen with a fine pointer and an empty sheet, never on the class page.
 

@@ -723,14 +723,20 @@ this one describes the layout at more length, file by file. If they disagree, th
   - `brief` – the adult brief in the teacher view under a flagged line: the teacher's side.
   - `note-words` – the mark and words of a line that is a note about the step (messy work): a line's status in words and
     an icon (rule 6), as the marks are.
+  - `tree`, `explain`, `game` – the owner's choice of December 17, 2026 ("I still want the skill tree"): the Skill tree
+    tab (world map, marks, locks, "What you just practiced", "Practice this skill"), "Explain one step" (the tree's done
+    rule needs it) and the game layer (XP, streak, rocket, quests, missions, the Regents-ready bar), with the Practice /
+    Skill tree tabs at the top. The first screen has 7 controls, so `test/calm-budget.json` allows 7 (it was 5). What
+    hangs off the tree stays off: the check-up, Today's session, the save code, Regents practice, Find the mistake, naming,
+    the unlock check and "You finished …!".
   Off on the core page (each comes back when `keep` lists it with its `needs`):
   - `cardcode` – the card code line on the full card and the teacher view's "Read a card code": the core card (K17) makes
     no code, and the teacher page keeps its own reader.
   - `save-line` – the save code's line under "You finished …!" (needs `savecode`, `skill-moment`): the save code leaves the
     student page (O7).
   - `learn` – the Learn lines of "Today's session" (needs `session`): off with the session.
-  - `pacing` – `?unit=` class pacing (needs `tree`): it steers the tree's path, the session's target and "You are here",
-    none of which core shows; a teacher's set or skill link picks the problems instead (`paceUnit()` is null and no
+  - `pacing` – `?unit=` class pacing (needs `tree`): it steers the tree's path, the session's target and "You are here";
+    on the core page a teacher's set or skill link picks the problems instead (`paceUnit()` is null and no
     `#unit-none` line).
   - `print-recheck` – "Print a recheck sheet" under the full card's Details (needs `tree`): its skills are the done rule's,
     and the core card prints itself.
