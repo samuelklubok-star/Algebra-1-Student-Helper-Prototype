@@ -160,7 +160,13 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`progress.done.credit: 'used'`, below under `src/progress.js`; `'all'` brings back the problem's own skills only).
 - `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
 - `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
-  chips, labeled shapes), all drawn from `StepCheck.terms()`. UMD (`window.StepCheckPictures`),
+  chips, labeled shapes), all drawn from `StepCheck.terms()`. Tiles and term groups draw a number only as written: a
+  term whose number comes from a product, a quotient or a power (3 · 4, −28 ÷ (−7), 2³, x · x, 6x/2) is refused
+  (`worked-out`), and for tiles a group whose copies do (2 · 3(x + 1)); term groups keep a fraction written as its own
+  numbers (x/2 is the chip (1/2)x) and a group waiting in parentheses as written. So neither picture at "What's next?"
+  level 3 draws a worked-out number or answer (the Simplify review's measure M3); `nextPictureOf` in `src/app.js` also
+  runs the leak guard on term groups. The number line scene still works numbers out: the page draws it only from plain
+  numbers (`nlAsWritten`). UMD (`window.StepCheckPictures`),
   plain ES5. Scene functions and `targets()` (tap boxes) return plain data (tested in Node by
   `test/pictures.js`); only `draw()` and `mark()` touch the DOM (SVG via `createElementNS` +
   `textContent`; explore mode's `draw(..., {interactive: true})` adds an HTML frame the same way). `src/pictures-config.js`
@@ -1434,7 +1440,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   of `src/pictures-config.js`, the words `vz-` keys in `src/strings.js`, the styles in `src/pictures.css`. Shown at
   "What's next?" level 3 (`nextPicture`) and in the named-slip coach box when no V3 card fits (`vzAttach`, drawn from the
   line before the flagged line). UMD (`window.StepCheckVisuals`), plain ES5. Tested by `test/visuals.js` (each renderer
-  with a negative, a coefficient of 1 and x², the bank through the picture leak tests in both languages, the map).
+  with a negative, a coefficient of 1 and x², the bank through the picture leak tests in both languages, the map, and
+  level 3's algebra tiles and term groups from `src/pictures.js` on every bank and pool problem's correct states, and on
+  those lines written another correct way (products written out, a number as a product or a quotient left whole),
+  against its answer).
   Algebra 1 plan, Part 2, item 4: the `contrast` scene, the "same pan vs both pans" balance in two still frames
   (before, and after one move: same pan, the like terms slide together inside one ring with no total written and the
   beam stays level; both pans, the same chip leaves each pan, level; one pan only, the student's own line, the beam

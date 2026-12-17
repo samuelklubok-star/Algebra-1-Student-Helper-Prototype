@@ -1906,7 +1906,9 @@
         // draws only jumps written as plain numbers: a jump of 12 for 3 × 4 would be the next line's work
         if (nl && T2 && T2.ok && !T2.sides.every(function (sd) { return sd.terms.every(nlAsWritten); })) T2 = null;
         var scene = T2 && T2.ok ? P[vis.model](T2, nl ? { width: pmWidth(box), hideEnd: true } : { width: pmWidth(box) }) : null;
-        if (scene && scene.ok && (nl || alt) && Pr && S.leakCheck(P.words(scene.text, t), Pr, leakOpts())) scene = null;
+        // the leak guard on a number line, on term groups (their chips and words say each term's number: src/pictures.js
+        // refuses one worked out, and this is the second lock) and on any other picture of the skill
+        if (scene && scene.ok && (nl || alt || vis.model === 'termGroups') && Pr && S.leakCheck(P.words(scene.text, t), Pr, leakOpts())) scene = null;
         if (scene && scene.ok) {
           drawn = P.draw(scene, document, function (text) { return P.words(text, t); });
           var ids = T2.sides[0].terms.filter(function (u) { return u.start >= vis.focus.start && u.end <= vis.focus.end; }).map(function (u) { return u.id; });

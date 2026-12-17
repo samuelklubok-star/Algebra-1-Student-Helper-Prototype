@@ -139,9 +139,10 @@ const MATRIX = [
   { g: 'groups', input: '5x² − 3x + 2 − (2x² + x − 7)', tiles: { written: 'x2+7 x+1 x-3 1+2 1-7', opened: 'x2+5 x2-2 x-4 1+9' }, brackets: '1/1', nl: { written: CLOSED(['x^2', 'x', '1']), opened: 'x^2=3 x=-4 1=9' } },
   // another letter
   { g: 'other letter', input: '3n + 2 − n', tiles: 'x+3 x-1 1+2', letter: 'n', nl: 'n=2 1=2' },
-  // products written as one term
-  { g: 'products', input: 'x·x + x', tiles: 'x2+1 x+1', nl: 'x^2=1 x=1' },
-  { g: 'products', input: '2x·3', tiles: 'x+6', nl: 'x=6' },
+  // products written as one term: tiles and term groups draw only numbers as written (rule 2), so x·x is no x² tile or
+  // chip and 2x·3 no 6 x tiles or chip "6x": the picture would draw the step the student still has to write
+  { g: 'products', input: 'x·x + x', tiles: '!worked-out', groups: '!worked-out', nl: 'x^2=1 x=1' },
+  { g: 'products', input: '2x·3', tiles: '!worked-out', groups: '!worked-out', nl: 'x=6' },
   // no tiles, but term groups and number lines
   { g: 'no tiles', input: '13x + 1', tiles: '!too-many-tiles', nl: 'x=13 1=1' },
   { g: 'no tiles', input: '6(2x + 3)', tiles: '!too-many-tiles', nl: { written: CLOSED(['x', '1']), opened: 'x=12 1=18' } },
@@ -752,9 +753,75 @@ MATRIX.forEach((row) => {
     }
     const nlWant = typeof row.nl === 'object' ? row.nl[state] : row.nl;
     ok(lineSummary(sc) === nlWant, `${where} ${state}: number lines "${lineSummary(sc)}", want "${nlWant}"`);
-    // term groups always draw an expression the engine reads
-    ok(sc.groups.ok, `${where} ${state}: term groups refused (${sc.groups.reason})`);
+    // term groups draw every expression the engine reads, unless the row says why not (a number worked out, rule 2)
+    if (row.groups) ok(!sc.groups.ok && sc.groups.reason === row.groups.slice(1), `${where} ${state}: term groups should be refused (${row.groups.slice(1)}), got ${sc.groups.ok ? 'term groups' : sc.groups.reason}`);
+    else ok(sc.groups.ok, `${where} ${state}: term groups refused (${sc.groups.reason})`);
   });
+});
+
+// ---------------------------------------------------------------------------- counts as written (rule 2)
+// Tiles and term groups draw a number only as the student wrote it. A number worked out from a product, a quotient or a
+// power (and a letter times a letter, a power of a product, x⁰, x¹) gets no tiles and no term groups in either state,
+// with words: on a number-only line those tiles were the answer (the Simplify review's measure M3: "What's next?" level
+// 3 drew it on 44 bank problems), and a term-groups chip said it too ("Simplify 2 · 3 + x − x": the chip 6; after
+// 4 · x + 4 · 3 − 4x: 12). A group whose copies are worked out gets no tiles; term groups draw it as written while it
+// waits (its chip is the group as written), and its terms' numbers only in the opened state, the opened line. The same
+// numbers written plainly still draw.
+let workedRows = 0;
+const chipsOf = (sc) => sc.shapes.filter((s) => s.type === 'chip').map((s) => s.text).join(' | ');
+[['−28 ÷ (−7)', 't0.0'], ['(−6)(3) ÷ (−2)', 't0.0'], ['(−2)³', 't0.0'], ['2^3/2^2', 't0.0'], ['0/5', 't0.0'], ['64(0.5)^3', 't0.0'],
+  ['3 · 4 + 2', 't0.0'], ['5 + 12/3', 't0.1'], ['6x/2 + 1', 't0.0'], ['5x⁰ + x', 't0.0'], ['x^1 + 2', 't0.0'], ['(2x)² + x', 't0.0'],
+  ['2·3(x + 1)', 'g0.0'], ['2²(x + 1)', 'g0.0'], ['(x + 1)·2·3', 'g0.0'],
+  // term groups' own rows: a product or a quotient next to like terms, the two lines that drew the answer as a chip
+  ['2·3 + x − x', 't0.0'], ['4·x + 4·3 − 4x', 't0.1'], ['x·x + x', 't0.0']].forEach(([input, at]) => {
+  workedRows++;
+  const T = S.terms(input), where = `worked numbers: "${input}"`;
+  if (!ok(T.ok, `${where}: the engine reads it (${T.reason})`)) return;
+  const part = [].concat(T.sides[0].terms, T.sides[0].groups).filter((x) => x.id === at)[0];
+  const copies = at.charAt(0) === 'g';
+  STATES.forEach((state) => {
+    const sc = P.tiles(T, { state });
+    ok(!sc.ok && sc.reason === 'worked-out' && sc.shapes.length === 0, `${where} ${state}: tiles should be refused (worked-out), got ${sc.ok ? tileCounts(sc) : sc.reason}`);
+    ok(!sc.ok && part && sc.at && sc.at.start === part.start && sc.at.end === part.end, `${where} ${state}: the refusal says where (${at})`);
+    ['en', 'es'].forEach((lang) => ok(!sc.ok && say(lang)(sc.text) === STR[lang]['pic-why-other'], `${where} ${state} (${lang}): the refusal has words`));
+    const tg = P.termGroups(T, { state });
+    if (copies) {
+      // worked-out copies: the group waits as written (one chip, the group as written), and opens to the opened line
+      if (state === 'written') ok(tg.ok && chipsOf(tg) === P.pretty(T.normalized.slice(part.start, part.end).trim()), `${where} written: term groups draw the group as written (${tg.ok ? chipsOf(tg) : tg.reason})`);
+      return;
+    }
+    ok(!tg.ok && tg.reason === 'worked-out' && tg.shapes.length === 0, `${where} ${state}: term groups should be refused (worked-out), got ${tg.ok ? chipsOf(tg) : tg.reason}`);
+    ok(!tg.ok && part && tg.at && tg.at.start === part.start && tg.at.end === part.end, `${where} ${state}: the term-groups refusal says where (${at})`);
+    ['en', 'es'].forEach((lang) => ok(!tg.ok && say(lang)(tg.text) === STR[lang]['pic-why-other'], `${where} ${state} (${lang}): the term-groups refusal has words`));
+  });
+});
+[['4', '1+4'], ['3x + 4', 'x+3 1+4'], ['−x² + 2', 'x2-1 1+2'], ['2.0x', 'x+2'], ['x + (−3)', 'x+1 1-3']].forEach(([input, want]) => {
+  workedRows++;
+  const sc = P.tiles(S.terms(input));
+  ok(sc.ok && tileCounts(sc) === want, `worked numbers: "${input}" as written still draws (${sc.ok ? tileCounts(sc) : sc.reason})`);
+});
+// a fraction worked out (reduced, or come out whole) gets no term groups; tiles draw no fraction at all
+[['6/4 + x', 't0.0'], ['2x/4 + x', 't0.0'], ['1 + 10/5', 't0.1']].forEach(([input, at]) => {
+  workedRows++;
+  const T = S.terms(input), where = `worked numbers: "${input}"`;
+  if (!ok(T.ok, `${where}: the engine reads it (${T.reason})`)) return;
+  const part = T.sides[0].terms.filter((x) => x.id === at)[0];
+  STATES.forEach((state) => {
+    const tg = P.termGroups(T, { state });
+    ok(!tg.ok && tg.reason === 'worked-out' && part && tg.at && tg.at.start === part.start, `${where} ${state}: term groups should be refused (worked-out) at ${at}, got ${tg.ok ? chipsOf(tg) : tg.reason}`);
+  });
+});
+// term groups keep a number as written, a fraction too: its chip is its own numbers (x/2 is (1/2)x), never one worked out
+[['4 + x − x', '4 | x | −x'], ['4·x − 4x + 3', '4x | −4x | 3'], ['x/2 + x/3', '(1/2)x | (1/3)x'], ['(1/2)x + (1/4)x', '(1/2)x | (1/4)x'],
+  ['3/4 + 1/4', '3/4 | 1/4'], ['−x/2 + 1', '−(1/2)x | 1'], ['0.5x + 2 + x', '0.5x | x | 2'], ['2.0x − x', '2x | −x']].forEach(([input, want]) => {
+  workedRows++;
+  const sc = P.termGroups(S.terms(input));
+  ok(sc.ok && chipsOf(sc) === want, `worked numbers: "${input}" term groups as written still draw (${sc.ok ? chipsOf(sc) : sc.reason}, want ${want})`);
+});
+[['3(x + 1)', 'x+3 1+3'], ['(−3)(x − 2)', 'x+3 1-6'], ['(x + 1)3', 'x+3 1+3']].forEach(([input, want]) => {
+  workedRows++;
+  const sc = P.tiles(S.terms(input));
+  ok(sc.ok && tileCounts(sc) === want, `worked numbers: "${input}" (copies as written) still draws (${sc.ok ? tileCounts(sc) : sc.reason})`);
 });
 
 // ---------------------------------------------------------------------------- the owner's decisions
@@ -1266,5 +1333,5 @@ P.textKeys.filter((k) => /-1$/.test(k) && /^pic-(tiles|bin)/.test(k)).forEach((k
 });
 
 fails.forEach((f) => console.log('FAIL pictures: ' + f));
-console.log(`Pictures: ${matrixRows} named expressions, ${corpus.length} practice and real-work lines, ${gen.length} generated (${targetsChecked} tap targets, ${pairsChecked} zero pairs, ${shapesDrawn} shapes pictures), ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`Pictures: ${matrixRows} named expressions, ${workedRows} worked-number rows, ${corpus.length} practice and real-work lines, ${gen.length} generated (${targetsChecked} tap targets, ${pairsChecked} zero pairs, ${shapesDrawn} shapes pictures), ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;
