@@ -135,6 +135,9 @@ code is not a disaster: the check-up rebuilds most of it.
   labels and the questions (the key comes last: leave it out in the print dialog if you don't want it). While the sheet
   prints, the page's title is "Warm-ups" and its address leaves out your private link's code and key, so the header and
   footer your browser adds show neither; both come back after printing. The sheet is in English only for now.
+  To print the dashboard itself, press Ctrl+P (Command+P on a Mac): the page catches it, so the printout's header and
+  footer show "Teacher dashboard" and the address without your code and key. Your browser's own Print menu still puts
+  the full address in the footer, so use Ctrl+P, or turn off "Headers and footers" in the print dialog.
   "Other or unclear" is left out, since it is not one thing to reteach, and so is a type that came up in only one
   problem. Until at least 5 slips of the other kinds came up in the last 7 days, the box says so in one line instead.
   It uses the same counts as the table: nothing new is collected.

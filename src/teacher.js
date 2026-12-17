@@ -584,6 +584,42 @@
   function rtAddress(url) {
     try { window.history.replaceState(window.history.state, '', url); return true; } catch (e) { return false; }
   }
+  // The browser's own Print, not "Print for the board": it prints the page as it is, with the title in the header and the
+  // address in the footer, and on the dashboard the address after # is the class code and the key that can delete the
+  // class, and the title names the class. While it prints, the title is the plain page name and the address has no # part;
+  // both come back when printing is over. Chromium takes the address for the footer before the page hears "beforeprint",
+  // so Ctrl+P / Command+P is caught on the key: the address and the title change first, then the page prints, as "Print
+  // for the board" does (html.is-printing, which does this itself). The browser's menu Print can only get the title.
+  var PRINT_TITLE = 'Teacher dashboard · Algebra Step Checker', printGuard = null;
+  function printPlainStart() {
+    if (printGuard || document.documentElement.classList.contains('is-printing')) return false;
+    var href = String(window.location.href);
+    if (href.indexOf('#') < 0 && document.title === PRINT_TITLE) return false;
+    printGuard = { href: href, title: document.title, bare: href.indexOf('#') >= 0 && rtAddress(href.split('#')[0]) };
+    document.title = PRINT_TITLE;
+    return true;
+  }
+  function printPlainEnd() {
+    if (!printGuard) return;
+    var g = printGuard;
+    printGuard = null;
+    document.removeEventListener('pointerdown', printPlainEnd, true);
+    if (document.title === PRINT_TITLE) document.title = g.title;
+    if (g.bare && String(window.location.href) === g.href.split('#')[0]) rtAddress(g.href);
+  }
+  window.addEventListener('beforeprint', printPlainStart);
+  window.addEventListener('afterprint', printPlainEnd);
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || String(e.key).toLowerCase() !== 'p') return;
+    if (!printPlainStart()) return;
+    e.preventDefault();
+    // the next turn, so the browser has the new address before it starts printing; a browser that never says printing
+    // is over gets the address back on the next tap
+    window.setTimeout(function () {
+      try { window.print(); } catch (err) { printPlainEnd(); return; }
+      if (printGuard) document.addEventListener('pointerdown', printPlainEnd, true);
+    }, 0);
+  });
 
   // ---------------------------------------------------------------- "Make a link for my class" (ideas step 2)
   // One panel, built once and moved into place on every render (render() clears #t-main), so what the teacher typed and
