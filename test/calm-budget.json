@@ -1,6 +1,6 @@
 {
-  "about": "K19's calm budget for the core page's first screen (test/core.js): task controls in the first window, the page's own words above line 1 (a story's words are reported, never capped), and the access supports counted apart.",
-  "controls": 5,
+  "about": "K19's calm budget for the core page's first screen (test/core.js): task controls in the first window, the page's own words above line 1 (a story's words are reported, never capped), and the access supports counted apart. Controls: 7 since December 17, 2026 (was 5): the owner brought the Skill tree back to the core page, and its two tabs, Practice and Skill tree, sit at the top.",
+  "controls": 7,
   "words": 60,
   "readAloud": 1,
   "dotted": 2

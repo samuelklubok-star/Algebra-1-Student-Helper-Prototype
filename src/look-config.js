@@ -135,7 +135,10 @@
     core: {
       on: true,
       setLinkOn: false,
-      keep: ['copy-line', 'found', 'print-skill', 'print-exit', 'print-find', 'link-maker', 'school', 'brief', 'note-words'],
+      // tree, explain and game kept on (owner, December 17, 2026: "I still want the skill tree"): the Skill tree tab with
+      // its marks, locks and "What you just practiced", explain (the tree's done rule needs it), and the game layer
+      // (XP, streak, rocket, quest, missions, the Regents-ready bar); the Practice / Skill tree tabs sit at the top
+      keep: ['copy-line', 'found', 'print-skill', 'print-exit', 'print-find', 'link-maker', 'school', 'brief', 'note-words', 'tree', 'explain', 'game'],
       // other-ways needs topic-pills: its fold is drawn by the pills' picker (pfMake; the Simplify review's part 10.5 (h))
       needs: { tree: ['explain'], game: ['tree'], session: ['tree'], checkup: ['tree'], 'full-checkup': ['checkup'],
         unlock: ['tree'], savecode: ['tree'], review: ['tree', 'savecode'], regents: ['tree', 'game'], find: ['tree'],
