@@ -201,7 +201,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .eyebrow { font-size: var(--step--1); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
 .masthead h1 { font-size: clamp(var(--step-3), 6vw, var(--step-4)); font-weight: 800; letter-spacing: -.015em; line-height: 1.08; }
 /* the highlighter stroke under "Step": a soft yellow band with rounded ends, under the letters */
-.masthead h1 .underline { background: linear-gradient(transparent 60%, var(--mark-soft) 60%, var(--mark-soft) 94%, transparent 94%); border-radius: var(--radius-sm); padding: 0 .12em; }
+.masthead h1 .underline { background: linear-gradient(transparent 60%, var(--mark-soft) 60%, var(--mark-soft) 94%, transparent 94%); border-radius: var(--radius-sm); padding: 0 .12em; margin-inline: -.12em; }   /* the highlight reaches past the word, the word stays in line (a wrapped line never starts indented) */
 .lede { color: var(--ink-2); max-width: 36rem; font-size: var(--step-0); }
 .masthead__tools { display: inline-flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 /* the language button and "Join a class": small outlined pills, 44 px tall */
@@ -542,7 +542,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .verdict--empty > div { flex: 1 1 auto; min-width: 0; }
 .art-slot { flex: none; display: inline-grid; line-height: 0; }
 .art-slot svg { width: 6rem; height: auto; max-width: 100%; }
-@media (max-width: 30rem) { .art-slot svg { width: 4.5rem; } }
+@media (max-width: 30rem) { .art-slot svg { width: 4.5rem; } .verdict--empty .art-slot svg { width: 3.25rem; } }   /* (the presentation review: "Ready when / you are" was squeezed beside it) */
 /* large text on a phone: the decoration steps aside, so the sentence beside it keeps a column it can be read in */
 @media (max-width: 30rem) { :root[data-text="large"] .art-slot, :root[data-text="xl"] .art-slot { display: none; } }
 
@@ -2566,6 +2566,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 /* the words of a region's icon are text (bold .85rem, so 4.5:1): ink on the soft fill, since some strong colors are 3:1 only
    (the strong color stays on the icon's border and on the drawn icons, which need 3:1; test/tokens.js checks every region) */
 .te-icon__text { font-size: .85rem; white-space: nowrap; letter-spacing: -.02em; color: var(--ink); }
+.te-icon--long { width: auto; min-width: 2rem; padding: 0 .2rem; }   /* "1,2,3" fits inside its box (the presentation review) */
 .te-icon svg { width: 1.3rem; height: 1.3rem; overflow: visible; }
 .te-icon__line { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .te-icon__dot { fill: currentColor; }
@@ -17990,7 +17991,7 @@ StepCheckBoot.add("strings.js", (function () {
     'mission-launched': 'Lanzado',
     'mission-go': 'Intentar el lanzamiento',
     'tools-aria': 'Tu caja de herramientas',
-    'tools-title': 'Tu caja de herramientas',
+    'tools-title': 'Tu\u00a0caja\u00a0de herramientas',
     'tool-locked': 'Termina «{skill}» para ganarla.',
     'ab-zero-pairs': 'Pares cero',
     'ab-zero-pairs-tip': 'Un término y su opuesto suman 0, así que se cancelan.',
@@ -22672,7 +22673,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     }
     function icon(u, cls) {
       var ic = M.regions[u].icon, box = h('span', { 'class': 'te-icon ' + (cls || ''), 'aria-hidden': 'true' });
-      if (ic.text) { box.appendChild(h('span', { 'class': 'te-icon__text', text: ic.text })); return box; }
+      if (ic.text) { if (String(ic.text).length > 4) box.className += ' te-icon--long'; box.appendChild(h('span', { 'class': 'te-icon__text', text: ic.text })); return box; }
       var svg = s('svg', { viewBox: '0 0 24 24', width: 24, height: 24, focusable: 'false' });
       (ic.paths || []).forEach(function (d) { svg.appendChild(s('path', { d: d, 'class': 'te-icon__line' })); });
       if (ic.dot) svg.appendChild(s('circle', { cx: ic.dot[0], cy: ic.dot[1], r: 2.4, 'class': 'te-icon__dot' }));
@@ -38431,7 +38432,9 @@ StepCheckBoot.add("app.js", (function () {
       var sl = h('ol');
       item.solution.steps.forEach(function (st, i) { sl.appendChild(h('li', null, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathLine(st))); });
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('solution-intro'))));
-      node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.solution.problem, item.solution.problemEs)), sl, h('p', null, t('solution-after'))));
+      var same = false;
+      try { same = !!item.solution.steps.length && S.normalize(String(item.solution.steps[0])).replace(/\s+/g, '') === S.normalize(String(item.solution.problem)).replace(/\s+/g, ''); } catch (e) { same = false; }
+      node.appendChild(h('div', { class: 'example' }, same ? null : h('p', { class: 'ex-problem' }, problemNodes(item.solution.problem, item.solution.problemEs)), sl, h('p', null, t('solution-after'))));
       node.appendChild(h('span', { class: 'hint-src', text: t('solution-src') }));
       return node;
     }

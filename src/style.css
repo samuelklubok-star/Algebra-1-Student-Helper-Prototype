@@ -186,7 +186,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .eyebrow { font-size: var(--step--1); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
 .masthead h1 { font-size: clamp(var(--step-3), 6vw, var(--step-4)); font-weight: 800; letter-spacing: -.015em; line-height: 1.08; }
 /* the highlighter stroke under "Step": a soft yellow band with rounded ends, under the letters */
-.masthead h1 .underline { background: linear-gradient(transparent 60%, var(--mark-soft) 60%, var(--mark-soft) 94%, transparent 94%); border-radius: var(--radius-sm); padding: 0 .12em; }
+.masthead h1 .underline { background: linear-gradient(transparent 60%, var(--mark-soft) 60%, var(--mark-soft) 94%, transparent 94%); border-radius: var(--radius-sm); padding: 0 .12em; margin-inline: -.12em; }   /* the highlight reaches past the word, the word stays in line (a wrapped line never starts indented) */
 .lede { color: var(--ink-2); max-width: 36rem; font-size: var(--step-0); }
 .masthead__tools { display: inline-flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 /* the language button and "Join a class": small outlined pills, 44 px tall */
@@ -527,7 +527,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .verdict--empty > div { flex: 1 1 auto; min-width: 0; }
 .art-slot { flex: none; display: inline-grid; line-height: 0; }
 .art-slot svg { width: 6rem; height: auto; max-width: 100%; }
-@media (max-width: 30rem) { .art-slot svg { width: 4.5rem; } }
+@media (max-width: 30rem) { .art-slot svg { width: 4.5rem; } .verdict--empty .art-slot svg { width: 3.25rem; } }   /* (the presentation review: "Ready when / you are" was squeezed beside it) */
 /* large text on a phone: the decoration steps aside, so the sentence beside it keeps a column it can be read in */
 @media (max-width: 30rem) { :root[data-text="large"] .art-slot, :root[data-text="xl"] .art-slot { display: none; } }
 

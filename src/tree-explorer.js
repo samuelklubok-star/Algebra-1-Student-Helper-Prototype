@@ -767,7 +767,7 @@
     }
     function icon(u, cls) {
       var ic = M.regions[u].icon, box = h('span', { 'class': 'te-icon ' + (cls || ''), 'aria-hidden': 'true' });
-      if (ic.text) { box.appendChild(h('span', { 'class': 'te-icon__text', text: ic.text })); return box; }
+      if (ic.text) { if (String(ic.text).length > 4) box.className += ' te-icon--long'; box.appendChild(h('span', { 'class': 'te-icon__text', text: ic.text })); return box; }   // (a long sign, "1,2,3": its box grows to hold it)
       var svg = s('svg', { viewBox: '0 0 24 24', width: 24, height: 24, focusable: 'false' });
       (ic.paths || []).forEach(function (d) { svg.appendChild(s('path', { d: d, 'class': 'te-icon__line' })); });
       if (ic.dot) svg.appendChild(s('circle', { cx: ic.dot[0], cy: ic.dot[1], r: 2.4, 'class': 'te-icon__dot' }));

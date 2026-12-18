@@ -3529,7 +3529,11 @@
       var sl = h('ol');
       item.solution.steps.forEach(function (st, i) { sl.appendChild(h('li', null, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathLine(st))); });
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('solution-intro'))));
-      node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.solution.problem, item.solution.problemEs)), sl, h('p', null, t('solution-after'))));
+      // a story's solution starts with its equation as line 1: the equation shown once, as that line (the presentation
+      // review: it was the title and line 1 again)
+      var same = false;
+      try { same = !!item.solution.steps.length && S.normalize(String(item.solution.steps[0])).replace(/\s+/g, '') === S.normalize(String(item.solution.problem)).replace(/\s+/g, ''); } catch (e) { same = false; }
+      node.appendChild(h('div', { class: 'example' }, same ? null : h('p', { class: 'ex-problem' }, problemNodes(item.solution.problem, item.solution.problemEs)), sl, h('p', null, t('solution-after'))));
       node.appendChild(h('span', { class: 'hint-src', text: t('solution-src') }));
       return node;
     }

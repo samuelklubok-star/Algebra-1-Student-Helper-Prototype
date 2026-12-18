@@ -1929,7 +1929,7 @@
     'mission-launched': 'Lanzado',
     'mission-go': 'Intentar el lanzamiento',
     'tools-aria': 'Tu caja de herramientas',
-    'tools-title': 'Tu caja de herramientas',
+    'tools-title': 'Tu\u00a0caja\u00a0de herramientas',   // (one line break at most, before "herramientas": never "Tu caja / de herramientas")
     'tool-locked': 'Termina «{skill}» para ganarla.',
     'ab-zero-pairs': 'Pares cero',
     'ab-zero-pairs-tip': 'Un término y su opuesto suman 0, así que se cancelan.',

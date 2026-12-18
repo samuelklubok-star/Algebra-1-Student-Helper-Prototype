@@ -146,6 +146,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 /* the words of a region's icon are text (bold .85rem, so 4.5:1): ink on the soft fill, since some strong colors are 3:1 only
    (the strong color stays on the icon's border and on the drawn icons, which need 3:1; test/tokens.js checks every region) */
 .te-icon__text { font-size: .85rem; white-space: nowrap; letter-spacing: -.02em; color: var(--ink); }
+.te-icon--long { width: auto; min-width: 2rem; padding: 0 .2rem; }   /* "1,2,3" fits inside its box (the presentation review) */
 .te-icon svg { width: 1.3rem; height: 1.3rem; overflow: visible; }
 .te-icon__line { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .te-icon__dot { fill: currentColor; }
