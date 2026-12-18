@@ -125,7 +125,9 @@ const LEFT_OUT = {
   subtract: EVERYDAY, round: EVERYDAY, square: EVERYDAY, data: EVERYDAY, 'whole-number': EVERYDAY,
   maximum: 'everyday words; in Spanish mostly "como máximo" (at most) in stories',
   base: 'mostly the base of a box or a tank in stories, an everyday word',
-  spread: 'a plain word; the two ways to measure it (interquartile range, standard deviation) are in the glossary'
+  spread: 'a plain word; the two ways to measure it (interquartile range, standard deviation) are in the glossary',
+  // step-asking: the choices of "What is it asking?" for a graph ("where the graph crosses each axis") took it past 60 uses
+  axis: 'a grade 6 word (the x-axis and the y-axis of the coordinate plane, 6.NS.6), always said with its letter; the x-intercept and y-intercept entries say what crossing one means'
 };
 
 const SKIP_KEYS = /^(teacher-|tutor-|tree-tutor|class-|server-|aria-|lang-|key-|skills-|map-)/;   // as test/wording.js
