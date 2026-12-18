@@ -241,6 +241,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pick-fold > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius); }
 .pick-fold[open] > summary { margin-bottom: var(--space-2); }
 .pick-fold--modes { margin: var(--space-1) 0 var(--space-3); }
+.pick-fold__note { margin: -.7rem 0 0; padding-left: calc(.5rem + 2 * var(--space-1) + var(--space-2)); color: var(--ink-2); font-size: var(--step--1); }
 .pick-fold--modes > summary { font-size: var(--step--1); color: var(--ink-2); }
 @media (forced-colors: active) { .pick-fold > summary::before { border-color: CanvasText; } }
 
@@ -16249,6 +16250,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ai-default-hint': 'The AI coach didn’t answer, so this is a built-in hint.',
     'tab-custom': 'My own problem',
     'pk-first': 'Or pick a problem myself', 'pk-again': 'Pick another problem', 'pk-modes': 'Other ways to practice',
+    'pk-note': 'Equations, word problems, graphs and more, or a problem of your own.',
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
     'tree-intro': 'Each region on the map is one part of Algebra 1. Open a region to climb it one skill at a time, from the bottom up.',
@@ -17769,6 +17771,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ai-default-hint': 'El tutor de IA no respondió, así que esta es una pista incluida.',
     'tab-custom': 'Mi propio problema',
     'pk-first': 'O elegir un problema por mi cuenta', 'pk-again': 'Elegir otro problema', 'pk-modes': 'Otras formas de practicar',
+    'pk-note': 'Ecuaciones, problemas verbales, gráficas y más, o un problema tuyo.',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región para subirla habilidad por habilidad, desde abajo.',
@@ -36197,6 +36200,9 @@ StepCheckBoot.add("app.js", (function () {
       h('div', { class: 'tabs', role: 'tablist', id: 'mode-tabs', 'aria-labelledby': 'mode-fold-sum' }));
     panel.insertBefore(fold, tabs);
     fold.appendChild(tabs); fold.appendChild(modes); fold.appendChild(body);
+    var note = h('p', { class: 'pick-fold__note', id: 'pick-fold-note', text: t('pk-note') });
+    panel.insertBefore(note, fold.nextSibling);
+    fold.addEventListener('toggle', function () { note.hidden = fold.open; });
   }
   function pfSessionCard() { var b = $('ss-box'); return !!(b && !b.hidden && b.getAttribute('data-mode') === 'session'); }
   function pfSync() {
@@ -36216,6 +36222,8 @@ StepCheckBoot.add("app.js", (function () {
     PF.keepOpen = false; PF.pick = false; PF.topic = topic; PF.key = key; PF.sess = sess; PF.declined = !!(SSN && SSN.declined);
     $('pick-fold-sum').textContent = sess && !PF.picked ? t('pk-first') : t('pk-again');
     $('mode-fold-sum').textContent = t('pk-modes');
+    var pfNote = $('pick-fold-note');
+    if (pfNote) { pfNote.textContent = t('pk-note'); pfNote.hidden = fold.open; }
   }
   function pfReveal(el) {
     for (var p = el && el.parentNode; p; p = p.parentNode) if (p.tagName === 'DETAILS' && !p.open) p.open = true;

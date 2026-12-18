@@ -863,6 +863,11 @@
       h('div', { class: 'tabs', role: 'tablist', id: 'mode-tabs', 'aria-labelledby': 'mode-fold-sum' }));
     panel.insertBefore(fold, tabs);
     fold.appendChild(tabs); fold.appendChild(modes); fold.appendChild(body);
+    // (the presentation review: closed, the card showed one line and looked empty) one line under the closed fold says
+    // what is inside; it goes while the fold is open
+    var note = h('p', { class: 'pick-fold__note', id: 'pick-fold-note', text: t('pk-note') });
+    panel.insertBefore(note, fold.nextSibling);
+    fold.addEventListener('toggle', function () { note.hidden = fold.open; });
   }
   // today's session's card offers the session (not while it runs: then the whole panel is away)
   function pfSessionCard() { var b = $('ss-box'); return !!(b && !b.hidden && b.getAttribute('data-mode') === 'session'); }
@@ -883,6 +888,8 @@
     PF.keepOpen = false; PF.pick = false; PF.topic = topic; PF.key = key; PF.sess = sess; PF.declined = !!(SSN && SSN.declined);
     $('pick-fold-sum').textContent = sess && !PF.picked ? t('pk-first') : t('pk-again');
     $('mode-fold-sum').textContent = t('pk-modes');
+    var pfNote = $('pick-fold-note');
+    if (pfNote) { pfNote.textContent = t('pk-note'); pfNote.hidden = fold.open; }
   }
   // a pill the page puts the focus on is shown first (its folds open)
   function pfReveal(el) {
