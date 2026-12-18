@@ -284,6 +284,12 @@ lists `tree`, `explain` and `game`. Its two tabs, Practice and Skill tree, sit a
 controls; the test now allows 7 (`test/calm-budget.json`). The page's own words above line 1 are still at most 58, under
 60. The check-up, Today's session, the save code and the rest that hangs off the tree stay off.
 
+**Update, December 18, 2026 (the owner's choice).** The check-up, the save code, the unlock check, Today's session and
+"You finished …!" are back too (`checkup`, `savecode`, `unlock`, `session`, `skill-moment` in `core.keep`), laid out
+as in the full app: Practice opens on Today's session and the check-up's button, above the problem. The first window
+now has 8 controls and up to 103 words above line 1 (Spanish with a device voice), and Check is below it on a phone;
+`test/calm-budget.json` allows 8 controls and 110 words and no longer needs Check in view.
+
 **Keyboard and screen reader** (K22). The first Tab stop is "Skip to my work". The page has one main landmark. Line 1
 gets the focus on load only on a wide screen with a fine pointer and an empty sheet, never on the class page.
 

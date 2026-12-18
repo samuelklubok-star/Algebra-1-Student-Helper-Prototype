@@ -726,9 +726,12 @@ this one describes the layout at more length, file by file. If they disagree, th
   - `tree`, `explain`, `game` – the owner's choice of December 17, 2026 ("I still want the skill tree"): the Skill tree
     tab (world map, marks, locks, "What you just practiced", "Practice this skill"), "Explain one step" (the tree's done
     rule needs it) and the game layer (XP, streak, rocket, quests, missions, the Regents-ready bar), with the Practice /
-    Skill tree tabs at the top. The first screen has 7 controls, so `test/calm-budget.json` allows 7 (it was 5). What
-    hangs off the tree stays off: the check-up, Today's session, the save code, Regents practice, Find the mistake, naming,
-    the unlock check and "You finished …!".
+    Skill tree tabs at the top.
+  - `checkup`, `savecode`, `unlock`, `session`, `skill-moment` – the owner's choice of December 18, 2026 (the tree and the
+    check-up are crucial parts of the app): the quick check-up, the save code, the unlock check, Today's session and
+    "You finished …!", laid out as in the full app (Today's session and the check-up's button first on Practice). So
+    `test/calm-budget.json` allows 8 controls and 110 words and no longer needs Check in the first window
+    (`checkInView: false`). Still off: Regents practice, Find the mistake, naming, the save-code line, Learn lines.
   Off on the core page (each comes back when `keep` lists it with its `needs`):
   - `cardcode` – the card code line on the full card and the teacher view's "Read a card code": the core card (K17) makes
     no code, and the teacher page keeps its own reader.

@@ -1,7 +1,7 @@
 /*
  * Core mode (the Simplify review's version 1, a prototype): K08's one order for a skill's problems, K21's picker lists,
  * K16's switch (the ids the page reads are the config's), and, on the built page in Chromium, K19's calm budget (at most
- * test/calm-budget.json's controls in the first window (7 since the Skill tree's two tabs came back; 5 before) and at most 60 words above line 1, at 390 and 1366 px, English and Spanish, on the
+ * test/calm-budget.json's controls in the first window (8 since the tree, the check-up and Today's session came back; 5 before), and Check in it unless the budget's checkInView is false and at most 60 words above line 1, at 390 and 1366 px, English and Spanish, on the
  * opening problem, a picked story problem and a teacher's set), the review's flows, the door's last rung on the panel's
  * cases (V1-05), main's features added after the proof on both pages, and the switch matrix (core off, core on as
  * shipped, all off, each of the 49 ids kept with its needs, each id off alone, a few bundles: the page's featureOn is the
@@ -209,7 +209,7 @@ async function browser() {
         ok(m.ctrls.length <= BUD.controls, 'at most ' + BUD.controls + ' controls in the first window (' + sz.w + ' px, ' + lang + ', ' + kind + ')', m.ctrls);
         ok(m.read.length <= BUD.readAloud && m.dotted.length <= BUD.dotted, 'the supports counted apart stay in their caps (' + sz.w + ', ' + lang + ', ' + kind + ')', [m.read, m.dotted]);
         if (kind !== 'story') ok(m.words <= BUD.words, 'at most ' + BUD.words + ' words above line 1 (' + sz.w + ' px, ' + lang + ', ' + kind + ')', m.words);
-        ok(m.inView, 'Check is in the first window (' + sz.w + ' px, ' + lang + ', ' + kind + ')');
+        if (BUD.checkInView !== false) ok(m.inView, 'Check is in the first window (' + sz.w + ' px, ' + lang + ', ' + kind + ')');
         // the screen after the first Check (review, problem 1): the same controls above line 1, the same words budget
         if (kind === 'opening') {
           await o.page.fill('#line-0', '9x = 32');
