@@ -173,6 +173,87 @@ Object.keys(CASES).forEach((model) => {
     }
   });
 });
+// ---------------------------------------------------------------------------- the tape's lengths agree with its line
+// A tape diagram says one equation by its lengths: the two bars are the two sides, so they are the same length and the
+// line under them spans both. Read back from the picture (the x boxes, the numbers on each bar, the box taken away
+// counted on the bottom bar as part of the x boxes' length), that equation must give the line's own x: 5x − 7 = 18 is
+// five x boxes as long as 18 and the 7 taken away together (5x = 18 + 7), never five x boxes as long as 18. A number
+// with a longer box is never the smaller one. And the bars are not to scale: measuring an x box against a number's box
+// never gives x, and no number box's edge sits under an x box's edge (a picture that did would show the answer).
+// Every tape that draws: the hand cases, the bank's and the worked examples' lines, and every line a·x ± b = c with a
+// from 1 to 6, b from −30 to 30 and c from 1 to 40, at a phone's width and the widest.
+let tapeScenes = 0;
+{
+  const shapesOf = (sc) => { const out = []; const w = (l) => (l || []).forEach((s) => { out.push(s); if (s.shapes) w(s.shapes); }); w(sc.shapes); return out; };
+  const near = (u, v) => Math.abs(u - v) < 0.05;
+  const lines = new Set(['5x − 7 = 18', '3x − 5 = 10', 'x + 4 = 9', '11 = 2x + 3', '18 = 5x − 7', '−7 + 5x = 18', '7 + 5x = 18', 'x − 20 = 3', '3x = 15', '6x − 1 = 300']);
+  for (let a = 1; a <= 6; a++) for (let b = -30; b <= 30; b++) for (let c = 1; c <= 40; c++) lines.add((a === 1 ? '' : a) + 'x' + (b ? (b < 0 ? ' − ' + -b : ' + ' + b) : '') + ' = ' + c);
+  D.problems.forEach((p) => [p.target || p.text].concat(p.solution || []).forEach((l) => { const P = S.analyzeProblem(String(l)); lines.add(String(P.ok && P.body ? P.body : l)); }));
+  require('../src/examples.js').skillsWithExamples().forEach((sk) => require('../src/examples.js').forSkill(sk).forEach((ex) => { const P = S.analyzeProblem(ex.problem); if (P.ok && P.body) lines.add(P.body); }));
+  const bad = [];
+  const fail = (line, w, why) => { if (bad.length < 12) bad.push(`"${line}" @${w}: ${why}`); };
+  lines.forEach((line) => [288, 520].forEach((w) => {
+    let sc; try { sc = V.scene({ model: 'tape', line }, { width: w }); } catch (e) { fail(line, w, 'threw ' + e.message); return; }
+    if (!sc.ok) return;
+    tapeScenes++;
+    const { a, b, c } = sc, xTrue = (c - b) / a;
+    // the line's own numbers, read again from the line itself
+    const own = (() => { const T = S.terms(line); const nums = []; T.sides.forEach((sd) => sd.terms.forEach((tm) => nums.push(tm.power === 1 ? { x: tm.coef.n / tm.coef.d } : { n: tm.coef.n / tm.coef.d }))); return nums; })();
+    if (!(own.filter((q) => q.x !== undefined).length === 1 && own.find((q) => q.x !== undefined).x === a)) fail(line, w, 'a is not the line\'s coefficient');
+    const boxes = (sc.shapes || []).filter((g) => g.type === 'group' && /vz-tape__box/.test(g.cls)).map((g) => {
+      const r = g.shapes.find((s) => s.type === 'rect' && /vz-tape__cell/.test(s.cls)), t = g.shapes.find((s) => s.type === 'text');
+      return { x0: r.x, x1: r.x + r.w, w: r.w, y: r.y, label: t.text, isX: t.text === 'x', take: /vz-tape__box--take/.test(g.cls) };
+    });
+    const ys = Array.from(new Set(boxes.map((bx) => bx.y))).sort((p, q) => p - q);
+    if (ys.length !== 2) { fail(line, w, 'not two bars'); return; }
+    const topBar = boxes.filter((bx) => bx.y === ys[0]).sort((p, q) => p.x0 - q.x0), botBar = boxes.filter((bx) => bx.y === ys[1]).sort((p, q) => p.x0 - q.x0);
+    // each bar is one run of boxes, side by side
+    [topBar, botBar].forEach((bar, k) => bar.forEach((bx, i) => { if (i && !near(bar[i - 1].x1, bx.x0)) fail(line, w, (k ? 'bottom' : 'top') + ' bar has a gap or an overlap'); }));
+    const span = (bar) => [bar[0].x0, bar[bar.length - 1].x1];
+    const [t0, t1] = span(topBar), [b0, b1] = span(botBar);
+    if (!near(t0, b0) || !near(t1, b1)) fail(line, w, `the bars are not the same length (top ${t0}–${t1}, bottom ${b0}–${b1})`);
+    const same = shapesOf(sc).filter((s) => s.type === 'line' && s.cls === 'vz-tape__same');
+    if (same.length !== 1 || !near(same[0].x1, b0) || !near(same[0].x2, b1)) fail(line, w, 'the line under the bars does not span both bars');
+    // the boxes hold the line's own numbers: a x boxes of one size, b on the top bar when added, c on the bottom and the
+    // b taken away beside it
+    const xb = topBar.filter((bx) => bx.isX);
+    if (xb.length !== a || botBar.some((bx) => bx.isX)) fail(line, w, `${xb.length} x boxes for ${a}x`);
+    if (xb.some((bx) => !near(bx.w, xb[0].w))) fail(line, w, 'the x boxes are not one size');
+    const val = (bx) => Number(String(bx.label).replace('−', '-'));
+    const topNums = topBar.filter((bx) => !bx.isX), botNums = botBar;
+    const wantTop = b > 0 ? [b] : [], wantBot = b < 0 ? [c, -b] : [c];
+    if (JSON.stringify(topNums.map(val)) !== JSON.stringify(wantTop) || JSON.stringify(botNums.map(val)) !== JSON.stringify(wantBot)) fail(line, w, `the numbers on the bars (${topNums.map((x) => x.label)} / ${botNums.map((x) => x.label)}) are not the line's own`);
+    if (botNums.some((bx, i) => bx.take !== (i === 1 && b < 0)) || topNums.some((bx) => bx.take)) fail(line, w, 'only the b taken away is marked as taken away');
+    // the equation the lengths say, under the line that says "the same length": its x is the line's x
+    const inSpan = (bx) => bx.x0 >= same[0].x1 - 0.05 && bx.x1 <= same[0].x2 + 0.05;
+    const nx = topBar.filter((bx) => bx.isX && inSpan(bx)).length, sumTop = topNums.filter(inSpan).reduce((s, bx) => s + val(bx), 0), sumBot = botNums.filter(inSpan).reduce((s, bx) => s + val(bx), 0);
+    if (!nx || Math.abs((sumBot - sumTop) / nx - xTrue) > 1e-9) fail(line, w, `the lengths say ${nx}x${sumTop ? ' + ' + sumTop : ''} = ${sumBot}, not the line's x = ${xTrue}`);
+    // a bigger number never has the shorter box
+    const nums = topNums.concat(botNums);
+    nums.forEach((p) => nums.forEach((q) => { if (val(p) < val(q) && !(p.w < q.w)) fail(line, w, `the box of ${p.label} is not shorter than the box of ${q.label}`); }));
+    // not to scale: no number's box measures an x box as x, and no edge of a number's box is under an x box's edge
+    if (b !== 0) {
+      nums.forEach((p) => { const measured = xb[0].w / (p.w / val(p)); if (Math.abs(measured - xTrue) < 0.05 * Math.abs(xTrue)) fail(line, w, `an x box measured with the box of ${p.label} is ${measured.toFixed(2)}, about x = ${xTrue}`); });
+      const xEdges = xb.map((bx) => bx.x1).slice(0, -1).concat(xb.map((bx) => bx.x0).slice(1));
+      nums.forEach((p) => [p.x0, p.x1].forEach((e) => { if (!near(e, t0) && !near(e, t1) && xEdges.some((xe) => Math.abs(xe - e) < 2)) fail(line, w, `the edge of the box of ${p.label} is under an x box's edge`); }));
+    }
+    // every label fits in its box
+    boxes.forEach((bx) => { if (bx.w < String(bx.label).length * 15 * 0.6 + 6) fail(line, w, `the box of ${bx.label} is too narrow for its label (${bx.w})`); });
+  }));
+  ok(tapeScenes > 2000 && bad.length === 0, `tape: every one of ${tapeScenes} tape diagrams says its line's own equation with its lengths, not to scale (${bad.join(' | ')})`);
+  // the box taken away, its words and its caption
+  const tk = V.scene({ model: 'tape', line: '5x − 7 = 18' }, { width: 320 });
+  ok(tk.ok && tk.kind === 'take' && V.captionKey('tape', tk) === 'vz-cap-tape-take' && V.captionKey('tape', V.scene({ model: 'tape', line: '5x + 7 = 18' }, {})) === 'vz-cap-tape', 'tape: a b taken away has its own caption');
+  ok(/18, then the 7 that was taken away from the x boxes/.test(V.words(tk, say('en'))) && /18 y luego el 7 que se les quitó a las cajas de x/.test(V.words(tk, say('es'))), 'tape: the words say the 7 was taken away from the x boxes: ' + V.words(tk, say('en')));
+  // a bar is a length: nothing is drawn for c of 0 or less, an added b as long as c or longer, or c and the b taken away
+  // the same (two halves: to scale)
+  [['5x + 20 = 18', 'longer'], ['5x + 18 = 18', 'longer'], ['3x − 5 = −2', 'not-positive'], ['0 = 3x − 15', 'not-positive'], ['2x − 5 = 5', 'to-scale']].forEach(([ln, why]) => {
+    const r = V.scene({ model: 'tape', line: ln }, {});
+    ok(!r.ok && r.reason === why && T.en[r.text[0].key], `tape "${ln}": refused (${r.ok ? 'drew it' : r.reason})`);
+  });
+}
+console.log(`  tape diagrams: ${tapeScenes} drawn, each one's lengths say its own line`);
+
 // the x² chip, the x² term and a coefficient of 1 in the words
 {
   const sc = V.scene({ model: 'balance', line: 'x² + x = 12' }, {});

@@ -9,7 +9,7 @@
   - list "Your steps":
     - listitem:
       - textbox "Step 1":
-        - /placeholder: Which way it moves, and how far
+        - /placeholder: Which way, how far
   - button "Check my work"
   - button "Show me a similar example"
   - text: Press Enter for a new line. Hint 1 of 2

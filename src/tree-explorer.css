@@ -146,6 +146,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 /* the words of a region's icon are text (bold .85rem, so 4.5:1): ink on the soft fill, since some strong colors are 3:1 only
    (the strong color stays on the icon's border and on the drawn icons, which need 3:1; test/tokens.js checks every region) */
 .te-icon__text { font-size: .85rem; white-space: nowrap; letter-spacing: -.02em; color: var(--ink); }
+.te-icon--long { width: auto; min-width: 2rem; padding: 0 .2rem; }   /* "1,2,3" fits inside its box (the presentation review) */
 .te-icon svg { width: 1.3rem; height: 1.3rem; overflow: visible; }
 .te-icon__line { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .te-icon__dot { fill: currentColor; }
@@ -218,6 +219,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-line { fill: none; stroke: var(--ink-3); stroke-width: 1.6; }
 .te-line.is-lit { stroke: var(--pen); stroke-width: 2.6; }
 .te-line.is-dim { opacity: .3; }
+.te-line.is-off { display: none; }   /* no way past the cards without crossing one (drawLines): the drawer names the link */
 .te-rows { position: relative; display: flex; flex-direction: column; gap: 2.1rem; }
 .te-row { display: flex; gap: .5rem; align-items: flex-start; min-width: 0; }
 .te-row__label { flex: none; width: 3.2rem; font-size: .72rem; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; padding-top: .6rem; }
@@ -330,7 +332,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 @container (max-width: 520px) {
   .te-row { flex-direction: column; gap: .3rem; }
   .te-row__label { width: auto; padding-top: 0; }
-  .te-row__nodes { justify-content: flex-start; gap: 1.4rem; }
+  .te-row__nodes { justify-content: flex-start; gap: 1.4rem; padding-left: 1.1rem; }   /* a gutter on the left for the lines that pass a card (drawLines) */
   .te-node { width: 100%; }
 }
 

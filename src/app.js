@@ -274,8 +274,20 @@
     s = prose ? s.replace(/(^|[\s(=<>+≤≥·])-(?=[\s0-9a-z(.])/g, '$1−') : s.replace(/-/g, function (m, i) {
       return /[A-Za-z]/.test(s.charAt(i - 1)) && /^[A-Za-z]{3,}(?![0-9^(])/.test(s.slice(i + 1)) ? '-' : '−';
     });
-    var frag = document.createDocumentFragment(), buf = '';
-    var flush = function () { if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ''; } };
+    var frag = document.createDocumentFragment();
+    // a short run of math ("3x + 5 = 20", "y < 2x + 3", "5 − (−2)") stays on one line (mathRuns)
+    mathRuns(s).forEach(function (piece) {
+      if (!piece.math) { powersInto(frag, piece.text); return; }
+      var run = h('span', { class: 'math-run' });
+      powersInto(run, piece.text);
+      frag.appendChild(run);
+    });
+    return frag;
+  }
+  // text with "^" powers into a parent: each power raised (<sup>), the rest as text
+  function powersInto(into, s) {
+    var buf = '';
+    var flush = function () { if (buf) { into.appendChild(document.createTextNode(buf)); buf = ''; } };
     for (var i = 0; i < s.length; i++) {
       var ch = s[i];
       if (ch === '^') {
@@ -291,11 +303,34 @@
           var m = /^[−-]?[0-9a-z.]+/.exec(s.slice(i + 1));
           if (m) { exp = m[0]; i += m[0].length; }
         }
-        if (exp) { flush(); frag.appendChild(h('sup', { text: exp })); continue; }
+        if (exp) { flush(); into.appendChild(h('sup', { text: exp })); continue; }
       }
       buf += ch;
     }
     flush();
+  }
+  // the presentation review: math broke across lines ("3x + 5 = / 20", "y < 2x + / 3?", "5 / − (−2)"). A run of math is
+  // terms joined by signs (+ − = < > ≤ ≥ · × ÷ / ±); a short one (at most MATH_RUN_MAX characters) is kept on one line
+  // by its own span (.math-run: white-space nowrap), a longer one may still wrap. The words of the text are unchanged.
+  var MATH_TERM = '[−+\\-]?(?:[0-9A-Za-z.√²³¹⁰⁴-⁹()|]|\\^)+';
+  // (a sign joins two terms with a space on both sides or on neither: "like −2(x − 5)" keeps "like" apart)
+  var MATH_OP = '[+−\\-=<>≤≥·×÷/±≠]', MATH_RUN_RE = new RegExp(MATH_TERM + '(?:(?:\\s+' + MATH_OP + '\\s+|' + MATH_OP + ')' + MATH_TERM + ')+', 'g'), MATH_RUN_MAX = 26;
+  function mathRuns(text) {
+    var s = String(text == null ? '' : text), out = [], last = 0, m;
+    MATH_RUN_RE.lastIndex = 0;
+    while ((m = MATH_RUN_RE.exec(s))) {
+      if (m[0].length > MATH_RUN_MAX || !/[0-9]|\s[+−\-=<>≤≥·×÷±]\s/.test(m[0])) continue;   // (never a word with a hyphen)
+      if (m.index > last) out.push({ text: s.slice(last, m.index), math: false });
+      out.push({ text: m[0], math: true });
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) out.push({ text: s.slice(last), math: false });
+    return out;
+  }
+  // plain words with their short math runs kept on one line (a skill's description in the tree's drawer)
+  function mathKeep(text) {
+    var frag = document.createDocumentFragment();
+    mathRuns(text).forEach(function (piece) { frag.appendChild(piece.math ? h('span', { class: 'math-run', text: piece.text }) : document.createTextNode(piece.text)); });
     return frag;
   }
   // a line of math shown on the Spanish page (a worked example, a solution, a sample's line): the word between two
@@ -828,6 +863,11 @@
       h('div', { class: 'tabs', role: 'tablist', id: 'mode-tabs', 'aria-labelledby': 'mode-fold-sum' }));
     panel.insertBefore(fold, tabs);
     fold.appendChild(tabs); fold.appendChild(modes); fold.appendChild(body);
+    // (the presentation review: closed, the card showed one line and looked empty) one line under the closed fold says
+    // what is inside; it goes while the fold is open
+    var note = h('p', { class: 'pick-fold__note', id: 'pick-fold-note', text: t('pk-note') });
+    panel.insertBefore(note, fold.nextSibling);
+    fold.addEventListener('toggle', function () { note.hidden = fold.open; });
   }
   // today's session's card offers the session (not while it runs: then the whole panel is away)
   function pfSessionCard() { var b = $('ss-box'); return !!(b && !b.hidden && b.getAttribute('data-mode') === 'session'); }
@@ -848,6 +888,8 @@
     PF.keepOpen = false; PF.pick = false; PF.topic = topic; PF.key = key; PF.sess = sess; PF.declined = !!(SSN && SSN.declined);
     $('pick-fold-sum').textContent = sess && !PF.picked ? t('pk-first') : t('pk-again');
     $('mode-fold-sum').textContent = t('pk-modes');
+    var pfNote = $('pick-fold-note');
+    if (pfNote) { pfNote.textContent = t('pk-note'); pfNote.hidden = fold.open; }
   }
   // a pill the page puts the focus on is shown first (its folds open)
   function pfReveal(el) {
@@ -898,7 +940,7 @@
       list.appendChild(h('button', {
         type: 'button', class: 'problem-btn' + (p.pool ? ' problem-btn--pool' : ''), 'aria-pressed': state.problemId === p.id ? 'true' : 'false', 'data-id': p.id,
         onclick: function () { selectProblem(p.id); }
-      }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title,
+      }, p.story ? h('span', null, storyLabelNodes(p, { noTag: state.topic === 'word' }),
         sub[p.id] ? h('span', { class: 'problem-btn__skill', text: sub[p.id] }) : null) : problemNodes(p.text, p.textEs, { short: true })));
     });
     body.appendChild(list);
@@ -909,6 +951,13 @@
     }
   }
 
+  // a story in a list of problems: its title, after a small "Word problem" tag (none under Word problems, where every
+  // one is); a screen reader hears "Word problem: Saving each week"
+  function storyLabelNodes(p, opts) {
+    var title = h('span', { class: 'story-title', text: problemWords(p).title });
+    if (opts && opts.noTag) return title;
+    return h('span', { class: 'story-label' }, h('span', { class: 'story-tag', text: t('story-verb') }), h('span', { class: 'sr-only', text: ': ' }), title);
+  }
   function renderProblemLine() {
     var el = clear($('problem-line'));
     var text = problemText(), wp = wordProblem();
@@ -1120,6 +1169,12 @@
       try { Pk = sign ? S.analyzeProblem(text) : null; } catch (e) { Pk = null; }
       if (sign && !(Pk && Pk.ok && (Pk.kind === 'classify' || Pk.kind === 'interpret'))) return t('placeholder-type', { sign: sign[0], typed: sign[1] });   // a word answer types no sign
     }
+    // the presentation review: an example of the problem's own kind (fixed words and numbers, never the problem's):
+    // a Simplify, Factor or Evaluate problem an expression, an inequality an inequality, anything else an equation
+    var P1 = null;
+    try { P1 = S.analyzeProblem(text); } catch (e3) { P1 = null; }
+    if (P1 && P1.ok && P1.kind === 'expr') return t(P1.verb === 'factor' ? 'placeholder-factor' : P1.numeric ? 'placeholder-num' : 'placeholder-expr');
+    if (P1 && P1.ok && (P1.kind === 'statement' || P1.kind === 'literal') && /[<>≤≥]/.test(P1.body || '')) return t('placeholder-ineq');
     return t('placeholder-first');
   }
 
@@ -1579,7 +1634,13 @@
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
         // fixing a flagged line with no help asked earns XP (T5)
-        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) gameXp('fixed');
+        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) {
+          var xpF = tree.meta.xp; gameXp('fixed'); xpF = tree.meta.xp - xpF;
+          state.attempt.xpFix = (state.attempt.xpFix || 0) + xpF;
+          // the same Check also solved it: its line names this XP too (the note was made a moment ago, in progressCheck)
+          var Nf = state.treeNote;
+          if (xpF && Nf && Nf.key === key && Nf.game && Nf.game.check === state.session.checks) { Nf.game.pre = (Nf.game.pre || 0) + xpF; Nf.game.preFix = true; }
+        }
         cameUpFixed(state.pending.line);
         hoWarmCleared(state.pending.line);
         pmFixed(r, key);
@@ -2475,9 +2536,10 @@
     box.appendChild(h('div', { class: 'next-level', 'data-fk': 'exm-top', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('exm-title') }), h('p', { class: 'hint-text', text: X.items.length || X.template ? t('exm-intro') : t('exm-none') })));
     var ex = X.items.length ? X.items[X.at] : X.template;
     if (ex) {
-      // the level line ("An easier one") only says something next to another card: the first card shown carries it only
-      // when it is the typical one (review 1a-11: the typical one can be the student's own problem, so none is shown)
-      if (X.items.length && (ex.level === 'typical' || X.stepped)) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
+      // the level line from the first card on (the presentation review): "An easy one", "A typical one", "A harder one"
+      // (review 1a-11: the first card can be the easy one when the typical one is the student's own problem, so its words
+      // say what it is, never "easier" than a card not shown)
+      if (X.items.length) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
       add(box, raSlot('example', 'speak-example'));   // "Read the example aloud"
       box.appendChild(exampleCard(ex, { skill: X.skill }));
     }
@@ -3469,7 +3531,11 @@
       var sl = h('ol');
       item.solution.steps.forEach(function (st, i) { sl.appendChild(h('li', null, h('span', { class: 'sr-only', text: cap(t('line', { n: i + 1 })) + ': ' }), mathLine(st))); });
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('solution-intro'))));
-      node.appendChild(h('div', { class: 'example' }, h('p', { class: 'ex-problem' }, problemNodes(item.solution.problem, item.solution.problemEs)), sl, h('p', null, t('solution-after'))));
+      // a story's solution starts with its equation as line 1: the equation shown once, as that line (the presentation
+      // review: it was the title and line 1 again)
+      var same = false;
+      try { same = !!item.solution.steps.length && S.normalize(String(item.solution.steps[0])).replace(/\s+/g, '') === S.normalize(String(item.solution.problem)).replace(/\s+/g, ''); } catch (e) { same = false; }
+      node.appendChild(h('div', { class: 'example' }, same ? null : h('p', { class: 'ex-problem' }, problemNodes(item.solution.problem, item.solution.problemEs)), sl, h('p', null, t('solution-after'))));
       node.appendChild(h('span', { class: 'hint-src', text: t('solution-src') }));
       return node;
     }
@@ -3595,9 +3661,12 @@
     if (!H.loading && H.level === 3) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'guide-step', onclick: function () { requestHint(4, { asked: true, noAI: true }); } }, t('guide-step')));
     if (!H.loading && H.level === 4 && state.result && solutionFor(state.result)) actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'show-solution', onclick: function () { requestHint(5, { asked: true, noAI: true }); } }, t('show-solution')));
     // the ladder's words reach screen readers (role img); with a card and no hint yet it says so
-    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': (H.picture || H.visual) ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) :
-      H.level === 0 ? t('fd-ladder-0') : t('ladder', { n: Math.max(H.level, 1) }) });
-    for (var i = 1; i <= 5; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
+    // as many rungs as this problem has (the presentation review: a typed problem stops at hint 4, so its bar of 5 never
+    // filled): 5 with a bank problem's full solution, else 4
+    var rungs = state.result && solutionFor(state.result) ? 5 : 4;
+    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': (H.picture || H.visual) ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: Math.min(H.level, rungs), m: rungs })) :
+      H.level === 0 ? t('fd-ladder-0') : t('ladder', { n: Math.min(Math.max(H.level, 1), rungs), m: rungs }) });
+    for (var i = 1; i <= rungs; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
     fillKept(!!actions.querySelector('[data-fk="still-stuck"], [data-fk="show-example"], [data-fk="guide-step"], [data-fk="show-solution"], [data-fk="pm-hint"]'));
@@ -4281,7 +4350,7 @@
     body.appendChild(h('p', { class: 'pm-of', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
     pics.appendChild(svg);
     body.appendChild(pics);
-    body.appendChild(h('figcaption', { class: 'pm-caption', text: t(vz.kind === 'factor' ? 'vz-cap-area-factor' : V.captionKey(vz.model)) }));
+    body.appendChild(h('figcaption', { class: 'pm-caption', text: t(vz.kind === 'factor' ? 'vz-cap-area-factor' : V.captionKey(vz.model, sc)) }));
     body.appendChild(h('span', { class: 'hint-src', text: t('pm-src') }));
     parent.appendChild(fig);
     return fig;
@@ -6269,7 +6338,7 @@
     if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
     if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills });   // a sample's planted slip is not the student's
     inNoteCheck(r);   // a meaning question: the pick made, and whether the first pick was the key (Part 4, item 14)
-    if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
+    if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; var xp0 = tree.meta.xp; gameXp('attempt'); A.xpTry = tree.meta.xp - xp0; }   // (kept, so the solve's line can name it)
     if (r.state !== 'complete') return;
     if (clWaits(r)) return;   // a one-word classification counts once its reason is picked (extension 7)
     if (inWaits(r)) return;   // a meaning question counts once the student's own words are saved (Part 4, item 14)
@@ -6690,7 +6759,8 @@
       // the XP line says why (Part 2, item 5): the solve's own XP, on your own or with help; the total only when more
       // came with it (a skill done, the quest, a launch)
       if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : 'game-xp-alone', { n: Gn.solveXp }));
-      if (Gn.xp && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(t('game-xp', { n: Gn.xp }));
+      var xpAll = Gn.xp + (Gn.pre || 0);
+      if (xpAll && xpAll !== (Gn.why ? Gn.solveXp : 0)) lines.push(Gn.pre ? t(Gn.preFix ? 'game-xp-with-fix' : 'game-xp-with-check', { n: xpAll, a: Gn.pre }) : t('game-xp', { n: xpAll }));
     }
     if (!lines.length) return;
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true' }, icon('tree')));
@@ -6709,11 +6779,12 @@
     return ids.map(function (pid, i) { return { pid: pid, i: i, level: problemLevel(practice(pid)) }; })
       .sort(function (a, b) { return a.level - b.level || a.i - b.i; }).map(function (x) { return x.pid; });
   }
-  function practiceSkill(id) {
+  function practiceSkill(id, opts) {
     var v = PG.view(tree.cat, tree.prog, id, today()), solved = (tree.prog.skills[id] || { clean: [] }).clean;
     // never one whose worked lines the "Quick review" showed this visit, nor one finished this visit (in "Today's session"
-    // or with help: solving it again would not count, ideas step 9 review)
-    var next = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && !state.session.finished[pid] && practice(pid) && !reviewShown(pid); })[0];
+    // or with help: solving it again would not count, ideas step 9 review); opts.plain: an equation before a story
+    var cands = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && !state.session.finished[pid] && practice(pid) && !reviewShown(pid); });
+    var next = (opts && opts.plain && cands.filter(function (pid) { return !practice(pid).story; })[0]) || cands[0];
     showView('practice');
     if (next) {
       selectTopic(practice(next).topic);
@@ -7212,7 +7283,7 @@
     var s = Gq.st.screen, max = Gq.Q.maxCards;
     if (s.kind === 'card') {
       el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: s.n, max: max }) }));
-      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: qcFirstSentence(s.skill) });
+      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill }, mathKeep(qcFirstSentence(s.skill)));
       el.appendChild(head);
       el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
       if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill])), gdGivenFigs(s.sample.text, s.sample.textEs, el)));
@@ -7661,6 +7732,10 @@
     // the note says which (`why`) so the words under "You solved it" can say why
     var kind = clean ? 'solvedAlone' : 'solvedWithHelp';
     var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null, why: clean ? 'alone' : 'help', solveXp: GM.config.xp[kind] || 0 };
+    // the XP this problem earned before its solve (its first check, a line fixed with no help): the solve's line names the
+    // problem's whole XP, so it adds up with the bar (the presentation review: "+10 XP" said, 12 on the bar)
+    var A0 = state.attempt && state.attempt.key === problemKey() ? state.attempt : null;
+    note.pre = A0 ? (A0.xpTry || 0) + (A0.xpFix || 0) : 0; note.preFix = !!(A0 && A0.xpFix); note.check = state.session.checks;
     gameXp(kind);
     tree.meta.solved = (tree.meta.solved || 0) + 1;   // the rocket's upgrades (part 2, section 7): every problem solved counts (the save code carries this count)
     if (!clean) tree.meta.helped = (tree.meta.helped || 0) + 1;   // ... a solve with help at the config weight (memory only, this visit)
@@ -7757,13 +7832,15 @@
   }
   // one of the rocket's counts in words, with its singular ("1 upgrade", "2 upgrades")
   function rkCount(key, n) { return t(n === 1 ? key + '-one' : key, { n: n }); }
-  function rocketSvg(R, launches) {
+  function rocketSvg(R, launches, missions) {
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 100 150'); svg.setAttribute('class', 'rocket' + (tree.justLaunched ? ' rocket--launch' : ''));
     var grow = celeRocketNow();   // a part just earned grows in (celebrations)
     if (grow) svg.style.setProperty('--cele-at', '-' + grow + 'ms');
     svg.setAttribute('role', 'img'); svg.setAttribute('focusable', 'false');
-    svg.setAttribute('aria-label', t('rk-aria', { parts: R.parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), trail: rkCount('rk-flames', R.trail), decorations: rkCount('rk-decorations', R.decorations) }));
+    // every count in words is the picture's label; the line under it says one short thing (the presentation review)
+    svg.setAttribute('aria-label', t('rk-aria', { parts: R.parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), trail: rkCount('rk-flames', R.trail), decorations: rkCount('rk-decorations', R.decorations),
+      launches: launches, missions: missions, stop: t('rk-stop-' + R.stopId) }));
     GM.config.rocket.parts.forEach(function (id, i) {
       var p = ROCKET_PARTS[id];
       if (p) svg.appendChild(svgEl(NS, p[0], p[1], 'rocket__part' + (i < R.parts ? ' is-built' : '') + (grow != null && i >= LOOK.rocketFrom && i < R.parts ? ' is-new' : '')));
@@ -7816,7 +7893,7 @@
   function renderGame() {
     var hud = clear($('tree-hud')), qel = clear($('tree-quest')), mel = clear($('tree-missions')), tel = clear($('tree-tools'));
     hud.hidden = qel.hidden = mel.hidden = tel.hidden = !gameReady();
-    if ($('tree-more')) $('tree-more').hidden = hud.hidden;   // "My rocket and tools": the missions and the toolbox, closed until asked for (review 4.9)
+    if ($('tree-more')) $('tree-more').hidden = hud.hidden;   // "Missions and tools" (once "My rocket and tools"): the missions and the toolbox, closed until asked for (review 4.9)
     if (hud.hidden) return;
     gameAbilities();   // a skill done by the check-up or a loaded code earns its tool too
     var w = gameWeights(), ready = GM.regentsReady(w, isDoneId), doneCount = tree.cat.ids.filter(function (id) { return isDoneId(id) && tree.cat.byId[id].canFinish; }).length;
@@ -7828,7 +7905,7 @@
     var stats = h('ul', { class: 'hud-stats' },
       h('li', null, iconAs('star', 'hud-icon'), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
         // one quiet line (Part 2, item 5): what a solve earns, on your own and with help, from the config; nothing is taken away
-        h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
+        h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { attempt: GM.config.xp.attempt, alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
       h('li', null, iconAs('flame', 'hud-icon'), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
       h('li', null, iconAs('snow', 'hud-icon'), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
     // "Regents ready" waits until it means something (December 2026 review, 1.5; display only): a count of the done
@@ -7840,8 +7917,8 @@
       h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-note') })) : h('div', { class: 'hud-ready hud-ready--count', id: 'hud-ready' },
       h('p', { class: 'hud-ready__label' }, h('strong', { text: !RV.n ? t('hud-ready-start') : t(RV.n === 1 ? 'hud-ready-count-one' : 'hud-ready-count', { n: RV.n }) })),
       h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-later', { n: RV.from }) }));
-    var rocket = h('div', { class: 'hud-rocket' }, rocketSvg(R, launches),
-      h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: t('hud-rocket', { parts: parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), decorations: rkCount('rk-decorations', R.decorations), launches: launches, missions: B.length, stop: t('rk-stop-' + R.stopId) }) }),
+    var rocket = h('div', { class: 'hud-rocket' + (parts ? '' : ' hud-rocket--empty') }, rocketSvg(R, launches, B.length),
+      h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: parts ? t('hud-rocket', { parts: parts, all: R.partsAll }) : t('hud-rocket-start') }),
       h('p', { class: 'hud-rocket__next', id: 'hud-rocket-next', text: rocketNextText(R, R.next) }),
       // the second line never repeats the first (review 3-16): when the first is already the next part (every small
       // upgrade built), it says the next trip, and with no trip left there is no second line
@@ -8387,21 +8464,38 @@
     body.appendChild(box);
     if (!whichReady()) return;
     if (!whichUnlocked()) {
-      var ul = h('ul');
+      // what opens it, one row per kind of problem: solved yet or not, in words and an icon, and a button that opens one
+      // of that kind on the sheet now (practiceSkill: also while the skill is locked on the tree; its solve still counts)
+      var ul = h('ul', { class: 'which-needs' }), first = true;
       (WMC.unlockAfter || []).forEach(function (id) {
-        var st = nodeStatus(id);
-        ul.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go', 'aria-label': t('tree-go-aria', { name: skillName(id) }) + (st ? ' (' + t(ST_ICON[st]) + ')' : ''),
-          onclick: function () { selectSkill(id, true); } }, iconAs('next', 'tree-go__arrow'), h('span', { text: skillName(id) }),
-          st ? h('span', { class: 'tree-go__st tree-go__st--' + st, text: ' · ' + t(ST_ICON[st]) }) : null)));
+        var met = WM.unlocked(tree.prog, tree.cat, { config: { which: { unlockAfter: [id] } } });
+        var li = h('li', { class: 'which-need', 'data-met': met ? 'true' : 'false' },
+          h('span', { class: 'which-item__st' + (met ? ' is-works' : ''), 'data-st': met ? 'works' : 'none' }, h('span', { class: 'which-ico', 'aria-hidden': 'true' }, met ? icon('check') : null)),
+          h('span', { class: 'which-need__words' }, h('span', { class: 'which-need__name', text: skillName(id) }), h('span', { class: 'which-need__st', text: t(met ? 'wm-need-yes' : 'wm-need-no') })));
+        if (!met) {
+          li.appendChild(h('button', { type: 'button', class: 'btn ' + (first ? 'btn--primary' : 'btn--ghost') + ' which-need__go', 'data-skill': id, 'aria-label': t('wm-need-try-aria', { name: skillName(id) }),
+            onclick: function () { practiceSkill(id, { plain: true }); } }, t('wm-need-try')));
+          first = false;
+        }
+        ul.appendChild(li);
       });
-      box.appendChild(h('div', { class: 'which-locked', id: 'which-locked' }, h('p', { text: whichLockedText() }), ul));
+      box.appendChild(h('div', { class: 'which-locked', id: 'which-locked' }, h('p', { class: 'which-locked__lead', text: t('wm-locked-lead') }), ul));
       return;
     }
     var v = whichView();
     if (!v) return;
     if (v.phase === 'mixed') { renderWhichMixed(box, v); return; }
     box.appendChild(h('p', { class: 'which-intro', text: t('wm-intro') }));
-    var list = h('div', { class: 'which-items' });
+    // one equation at a time (the presentation review: the ten made one list of about 3,000 px on a phone): the ten sit side
+    // by side in a row that scrolls sideways inside itself, one showing, with "Previous" / "Next" and "Equation n of 10".
+    // Every equation stays on the page, so Tab, a screen reader and a focus moved to one (whichRender) reach it, and the row
+    // scrolls to it; the row keeps its place when a pick redraws the panel (WMS.scrollX, memory only)
+    var list = h('div', { class: 'which-items', id: 'which-items' }), count = h('span', { class: 'which-nav__count', id: 'which-nav-count' });
+    var navBtn = function (dir) {
+      return h('button', { type: 'button', class: 'btn btn--ghost which-nav__btn', id: 'which-nav-' + dir, 'aria-controls': 'which-items',
+        onclick: function () { whichGo(list, dir === 'next' ? 1 : -1); } }, dir === 'prev' ? iconAs('back', 'which-nav__icon') : null, t('wm-nav-' + dir), dir === 'next' ? iconAs('next', 'which-nav__icon') : null);
+    };
+    box.appendChild(h('div', { class: 'which-nav' }, navBtn('prev'), count, navBtn('next')));
     v.items.forEach(function (it, i) {
       var n = i + 1, fs = h('fieldset', { class: 'which-item', id: 'wm-item-' + it.id, 'data-item': it.id, 'data-verdict': it.verdict || 'none' });
       fs.appendChild(h('legend', null, h('span', { class: 'sr-only', text: t('wm-eq', { n: n }) + ': ' }), problemNodes(it.text), whichStatusNode(it.verdict)));
@@ -8420,11 +8514,33 @@
       list.appendChild(fs);
     });
     box.appendChild(list);
+    list.scrollLeft = WMS.scrollX || 0;
+    whichNavSync(list);
+    list.addEventListener('scroll', function () { WMS.scrollX = list.scrollLeft; whichNavSync(list); });
     if (v.ready) {
       box.appendChild(h('p', { class: 'which-ready', id: 'which-ready', text: t('wm-ready', { n: v.works, k: v.total }) }));
       if (v.belowPass) box.appendChild(h('p', { class: 'which-note', id: 'which-ready-look', text: t('wm-ready-look') }));
       box.appendChild(h('div', { class: 'coach-actions path-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'which-mixed', onclick: whichStart }, t('wm-mixed-btn'))));
     }
+  }
+  // the equation showing in the row, and the row moved by one (Previous / Next)
+  function whichAt(list) {
+    var items = list.children, step = items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : list.clientWidth;
+    return step > 0 ? Math.max(0, Math.min(items.length - 1, Math.round(list.scrollLeft / step))) : 0;
+  }
+  function whichNavSync(list) {
+    var n = list.children.length, i = whichAt(list), c = $('which-nav-count'), p = $('which-nav-prev'), x = $('which-nav-next');
+    if (c) c.textContent = t('wm-nav-count', { n: i + 1, k: n });
+    if (p) p.setAttribute('aria-disabled', i <= 0 ? 'true' : 'false');
+    if (x) x.setAttribute('aria-disabled', i >= n - 1 ? 'true' : 'false');
+  }
+  function whichGo(list, d) {
+    var items = list.children, i = Math.max(0, Math.min(items.length - 1, whichAt(list) + d));
+    if (!items[i]) return;
+    var smooth = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    list.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: smooth ? 'smooth' : 'auto' });
+    WMS.scrollX = items[i].offsetLeft - items[0].offsetLeft;
+    if (!smooth) whichNavSync(list);
   }
   function renderWhichMixed(box, v) {
     var m = v.mixed, wrap = h('div', { class: 'which-mixed' });
@@ -9864,10 +9980,11 @@
     box.hidden = !W.way || ssLinkQuiet(on);
     box.setAttribute('data-mode', on ? 'run' : W.way || 'none');
     box.setAttribute('aria-label', t('ss-aria'));
+    box.setAttribute('data-folded', !on && rgOn() ? 'true' : 'false');   // a Regents set has the tab: the card is one line
     if (on) ssHeadRun(head, v);
     else if (W.way === 'session') ssHeadEntry(head, v, W);
     ssOptRender(on);
-    if (ssLinkQuiet(on) && $('ss-opt')) $('ss-opt').hidden = true;
+    if ((ssLinkQuiet(on) || rgOn()) && $('ss-opt')) $('ss-opt').hidden = true;   // (and the check-up's buttons wait while a Regents set is open)
     ssStage(stage, v, on, redraw === true);
     topUpdate();   // a session step shortens the top (proposal 4.6)
     ssRenderSure(v);
@@ -9942,26 +10059,32 @@
     if (!O) { acts.appendChild(cwb); if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true }); return; }
     var words = O.back ? t(O.full ? 'diag-optional-back' : 'qc-optional-back') : O.any ? t(O.full ? 'diag-again' : 'qc-again') : t(O.full ? 'diag-start' : 'qc-start');
     var b = ssBtn('ss-checkup', 'btn--ghost', words, ssGoCheckup);
-    acts.appendChild(b);
-    if (cwb) acts.appendChild(cwb);
+    // each button with its own words: the check-up's note right under the check-up's button (the presentation review: on a
+    // phone the note sat under "Check work I already did" and read as its note)
+    var item = h('div', { class: 'ss-opt__item' }, b);
+    acts.appendChild(item);
+    if (cwb) acts.appendChild(h('div', { class: 'ss-opt__item' }, cwb));
     if (!O.back && !O.any) {
       b.setAttribute('aria-describedby', 'ss-checkup-note');
-      el.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
+      item.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
     }
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
   function ssHeadEntry(head, v, W) {
+    // folded while a "Regents practice" set has the tab (the presentation review: the card sat over the question): the
+    // title and its one outlined button on a line, the note kept for a screen reader (it still describes the button)
+    var fold = rgOn(), noteCls = 'ss-note' + (fold ? ' sr-only' : '');
     head.appendChild(h('h2', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t('ss-aria') }));
     var acts = h('div', { class: 'ss-acts' });
     if (v && v.paused) {
-      head.appendChild(h('p', { class: 'ss-note', id: 'ss-note', text: t('ss-stopped') }));
-      acts.appendChild(ssBtn('ss-keep-going', 'btn--primary', t('ss-keep-going'), ssKeepGoing, 'next'));
+      head.appendChild(h('p', { class: noteCls, id: 'ss-note', text: t('ss-stopped') }));
+      acts.appendChild(ssBtn('ss-keep-going', fold ? 'btn--ghost' : 'btn--primary', t('ss-keep-going'), ssKeepGoing, 'next'));
     } else {
-      head.appendChild(h('p', { class: 'ss-note', id: 'ss-note', tabindex: '-1', 'data-skill': W.target, text: SSN.declined ? t('ss-put-away') : t(W.full ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
-      var pl = SSN.declined ? null : paceLine('ss-unit');   // a class unit that can't be the pick now: one line why (ideas step 5)
+      head.appendChild(h('p', { class: noteCls, id: 'ss-note', tabindex: '-1', 'data-skill': W.target, text: SSN.declined ? t('ss-put-away') : t(W.full ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
+      var pl = SSN.declined || fold ? null : paceLine('ss-unit');   // a class unit that can't be the pick now: one line why (ideas step 5)
       if (pl) head.appendChild(pl);
-      acts.appendChild(ssBtn('ss-start', 'btn--primary', t('ss-start'), ssStart, 'next'));
-      if (!SSN.declined) acts.appendChild(ssBtn('ss-not-today', 'btn--quiet', t('ss-not-today'), ssNotToday));
+      acts.appendChild(ssBtn('ss-start', fold ? 'btn--ghost' : 'btn--primary', t('ss-start'), ssStart, 'next'));
+      if (!SSN.declined && !fold) acts.appendChild(ssBtn('ss-not-today', 'btn--quiet', t('ss-not-today'), ssNotToday));
     }
     acts.firstChild.setAttribute('aria-describedby', pl ? 'ss-note ss-unit' : 'ss-note');
     head.appendChild(acts);
@@ -9992,9 +10115,13 @@
     // (on "One more on your own" the way on, "Finish today's session", sits by the Check button: ssRenderSure)
     // "Skip this one" goes in the sheet's "More" list while the problem is on the sheet (ssSkipSlot); "Next" and "Stop
     // for now" stay here, in view
-    if (v.canNext && isProblem && !ssSkipInMore(v)) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
-    if (v.canStop) acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause'));
-    head.appendChild(acts);
+    // one filled "Next" on the screen: while the feedback ends with its own (ssFeedbackNext), this one is outlined
+    var fbNext = v.next === 'go-on' && v.step !== 'exit' && ssOnSheet();
+    if (v.canNext && isProblem && !ssSkipInMore(v)) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : fbNext ? 'btn--ghost' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
+    // (on Learn, "Stop for now" goes after the lesson, beside its way on: the presentation review, it sat between the
+    // heading and the lesson)
+    if (v.canStop && v.step !== 'learn') acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause'));
+    if (acts.firstChild) head.appendChild(acts);
     var O = ssPaceOffer();
     if (O) {
       var note = 'ss-pace-note' + (O.kind === 'which' ? '-which' : '') + (O.why === 'slips' ? '-slips' : '');
@@ -10136,7 +10263,9 @@
       }).filter(function (x) { return !!x; });
       (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { exSeenNote(ex); stage.appendChild(exampleCard(ex, { skill: L.skill, against: against })); });
     }
-    stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next')));
+    var lv = ssView();
+    stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next'),
+      lv && lv.canStop ? ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause') : null));
   }
   RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.ss-idea, .exm-card'))) : ''; };
   // The closing screen: what was practiced, lit on "What you just practiced" (the same mini-map as after a solve), ONE
@@ -10168,7 +10297,7 @@
     // the save code is the only way to keep progress between visits (review 2-11). The owner's choice (December 2026,
     // the feel review's open item 6): one outlined "Save my progress" here; pressing it shows the code in its place (the
     // same code the tree tab's box shows, from saveCode, with the same Copy row) and one line on what to do with it.
-    // The box itself stays on the tree tab, under "My rocket and tools". Nothing new is stored or sent.
+    // The box itself stays on the tree tab, under "Missions and tools". Nothing new is stored or sent.
     if (saveReady()) {
       var codeBox = h('div', { class: 'ss-code', id: 'ss-code' });
       if (!SSN.saveShown) codeBox.appendChild(ssBtn('ss-save', 'btn--ghost', t('ss-save-btn'), ssSaveShow));
@@ -12550,7 +12679,7 @@
       if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, iconAs('star', 'tree-named__icon'), ' ', t('nm-node', { n: nmNumber(v.named) })));
     }
     // the skill's description: its math words can be tapped ("range" is the data meaning for a statistics skill)
-    if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc', text: skillDescription(sk) }), glReady() && GL.dataSkill(sk)));
+    if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc' }, mathKeep(skillDescription(sk))), glReady() && GL.dataSkill(sk)));
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids) : h('p', { text: none })); };
     // a locked skill's status box already lists the prerequisites still to do: "Needs first" names each skill once
     // (the done ones here, and a line pointing up at the others), so a screen reader never hears a button twice
@@ -12813,7 +12942,7 @@
       if ($('ss-box') && $('ss-box').getAttribute('data-mode') === 'run') state.workStarted = false;
       var starts = LOOK_START.map($).filter(function (x) { return x && x.closest('#ss-box .ss-head'); });
       var busy = Array.prototype.some.call(view.querySelectorAll('.btn--primary'), function (x) { return x !== b && starts.indexOf(x) < 0 && lookShown(x); });
-      starts.forEach(function (x) { setFilled(x, !state.workStarted && !busy); });
+      starts.forEach(function (x) { setFilled(x, !state.workStarted && !busy && !rgOn()); });   // (a Regents set has the tab: the folded card's button stays outlined)
       var other = Array.prototype.some.call(view.querySelectorAll('.btn--primary'), function (x) { return x !== b && lookShown(x); });
       setFilled(b, !other);
     } finally { lookBusy = false; }
@@ -13258,7 +13387,7 @@
     if (it.text) return problemNodes(it.text, null, { short: true });
     var p = bankById(it.id);
     if (!p) return document.createTextNode('');
-    if (p.story) return h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title);
+    if (p.story) return storyLabelNodes(p);
     return problemNodes(p.text, p.textEs, { short: true });
   }
   function linkLabel(it) { return linkLabelNodes(it).textContent; }
@@ -13705,8 +13834,8 @@
       var picked = Object.keys(MK.ticks).filter(function (id) { return MK.ticks[id]; }).length;
       skillOrder(MK.skill).forEach(function (id, i) {
         var cb = h('input', { type: 'checkbox', id: 'mk-p-' + id, checked: !!MK.ticks[id], disabled: !MK.ticks[id] && picked >= max, onchange: function () { MK.ticks[id] = cb.checked; MK.link = ''; mkRender(); var again = $('mk-p-' + id); if (again) again.focus(); } });
-        // the number apart, and a story's "Story:" apart from its title ("3. Story: A bank balance", not "3. Story A bank balance")
-        var pb = bankById(id), lab = pb && pb.story ? [h('span', { class: 'verb', text: t('story-verb') + ':' }), ' ' + problemWords(pb).title] : linkLabelNodes({ id: id });
+        // the number apart, and a story's small "Word problem" tag apart from its title (storyLabelNodes)
+        var lab = linkLabelNodes({ id: id });
         fs.appendChild(h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: 'mk-p-' + id }, h('span', { class: 'mk-n', text: (i + 1) + '.' }), ' ', h('span', { class: 'mk-p-words' }, lab))));
       });
       if (picked >= max) fs.appendChild(h('p', { class: 'field-note', role: 'status', text: t('mk-limit', { n: max }) }));
@@ -14227,8 +14356,8 @@
   function coreRegions() { return coreModel().regions.map(function (r) { return r.unit; }); }
   function coreRegionName(unit) { var k = 'pk-r-' + unit; return T.en[k] != null ? t(k) : branchName(unit); }
   function coreSkills(unit) { var r = coreModel().regions.filter(function (x) { return x.unit === unit; })[0]; return r ? r.skills.slice() : []; }
-  function coreProblemLabel(p, i) {
-    var lab = p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title) : problemNodes(p.text, p.textEs, { short: true });
+  function coreProblemLabel(p, i, inWord) {
+    var lab = p.story ? storyLabelNodes(p, { noTag: !!inWord }) : problemNodes(p.text, p.textEs, { short: true });
     return h('span', null, h('span', { class: 'core-num', text: (i + 1) + '. ' }), lab);
   }
   function corePickerRender() {
@@ -14271,7 +14400,7 @@
         if (!p) return;
         var sub = null;
         if (p.story && tcount[problemWords(p).title] > 1) { var sk = skillName(p.skills[0]), key = problemWords(p).title + '|' + sk; scount[key] = (scount[key] || 0) + 1; sub = h('span', { class: 'problem-btn__skill', text: sk + (scount[key] > 1 ? ' · ' + scount[key] : '') }); }
-        wl.appendChild(item(h('span', null, coreProblemLabel(p, i), sub, now ? h('span', { class: 'core-now', text: ' ' + t('core-open-now') }) : null), function () {
+        wl.appendChild(item(h('span', null, coreProblemLabel(p, i, true), sub, now ? h('span', { class: 'core-now', text: ' ' + t('core-open-now') }) : null), function () {
           CP.touched = true;
           if (now) { coreClosePicker(); return; }
           openList(wids, i, { kind: 'word', label: t('core-word') });

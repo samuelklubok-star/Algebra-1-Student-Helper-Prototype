@@ -139,7 +139,9 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     ok(iBoot > 0 && iBoot < iData && iData < iMath && iMath < iFirst && iFirst < iStart && html.slice(iStart).replace(/StepCheckBoot\.start\(\);|<\/script>|<\/body>|<\/html>|\s/g, '') === '', f + ': start script and data, then math.js, then the modules, then the start, and nothing after it');
     ok((html.match(/<script src=/g) || []).length === 1 && html.split(mathTag).length === 2 && !/<script[^>]+src=(?!"https:\/\/cdn\.jsdelivr\.net\/npm\/mathjs@)/.test(html) && !/<link[^>]+href="(?!https:\/\/fonts\.)/.test(html) && !/\bimport\s*\(|\bimportScripts\b|new Worker\(/.test(html),
       f + ': still one file plus the math.js line (no other script, no other file)');
-    ok(html.indexOf('<div class="page">') > 0 && html.indexOf('<div class="page">') < iBoot && /id="btn-check"/.test(html.slice(0, iBoot)), f + ': the page\'s frame comes before any script, so it shows while the data unpacks');
+    // (the student page's frame is <div class="page page--app"> since the presentation review: one frame for both tabs)
+    const iPage = html.search(/<div class="page( [^"]*)?">/);
+    ok(iPage > 0 && iPage < iBoot && /id="btn-check"/.test(html.slice(0, iBoot)), f + ': the page\'s frame comes before any script, so it shows while the data unpacks');
     ok(!/<!--/.test(html.slice(0, iBoot)), f + ': the notes of src/shell.html (<!-- -->) stay in the source');
     // the code is plain text (not compressed, not minified): a few lines of the source are there letter for letter
     ok(html.indexOf('  function compare(') >= 0 || html.indexOf("  var VERSION = '") >= 0, f + ': the code is readable as written (not compressed)');

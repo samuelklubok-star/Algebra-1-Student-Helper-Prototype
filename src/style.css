@@ -166,6 +166,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .skip-link:focus, .skip-link:focus-visible { top: var(--space-2); }
 /* K22: "line n" in a flagged line's heading is a button that goes to that line: underlined, never shown by color alone */
 .go-line { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.math-run { white-space: nowrap; }   /* a short run of math stays on one line (mathRuns in src/app.js) */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertical-align: baseline; }
 /* math text: the problem, the student's lines and every line of math shown back (worked examples, the math keys, the
@@ -185,7 +186,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .eyebrow { font-size: var(--step--1); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
 .masthead h1 { font-size: clamp(var(--step-3), 6vw, var(--step-4)); font-weight: 800; letter-spacing: -.015em; line-height: 1.08; }
 /* the highlighter stroke under "Step": a soft yellow band with rounded ends, under the letters */
-.masthead h1 .underline { background: linear-gradient(transparent 60%, var(--mark-soft) 60%, var(--mark-soft) 94%, transparent 94%); border-radius: var(--radius-sm); padding: 0 .12em; }
+.masthead h1 .underline { background: linear-gradient(transparent 60%, var(--mark-soft) 60%, var(--mark-soft) 94%, transparent 94%); border-radius: var(--radius-sm); padding: 0 .12em; margin-inline: -.12em; }   /* the highlight reaches past the word, the word stays in line (a wrapped line never starts indented) */
 .lede { color: var(--ink-2); max-width: 36rem; font-size: var(--step-0); }
 .masthead__tools { display: inline-flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 /* the language button and "Join a class": small outlined pills, 44 px tall */
@@ -225,6 +226,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pick-fold > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius); }
 .pick-fold[open] > summary { margin-bottom: var(--space-2); }
 .pick-fold--modes { margin: var(--space-1) 0 var(--space-3); }
+.pick-fold__note { margin: -.7rem 0 0; padding-left: calc(.5rem + 2 * var(--space-1) + var(--space-2)); color: var(--ink-2); font-size: var(--step--1); }
 .pick-fold--modes > summary { font-size: var(--step--1); color: var(--ink-2); }
 @media (forced-colors: active) { .pick-fold > summary::before { border-color: CanvasText; } }
 
@@ -247,6 +249,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .problem-btn:hover { border-color: var(--pen); box-shadow: var(--shadow-1); }
 .problem-btn[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
 .problem-btn__skill { display: block; margin-top: var(--space-1); font-size: .85em; color: var(--ink-2); }
+/* a story in a list: a small "Word problem" tag before its title (storyLabelNodes) */
+.story-tag { display: inline-block; vertical-align: .12em; margin-right: var(--space-2); font-family: var(--font-body); font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.5;
+  color: var(--ink-2); background: var(--neutral-soft); border-radius: var(--radius-pill); padding: 0 var(--space-2); white-space: nowrap; }
 .custom { display: flex; flex-direction: column; gap: var(--space-2); }
 .custom-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .custom-row input { flex: 1 1 14rem; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); font-size: var(--step-0); }
@@ -261,6 +266,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
    the eye (the second value gives it no words); the browser itself says whether the list is open. */
 .sheet-more { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
 .sheet-more[open] { flex-basis: 100%; }
+/* open, "More ▾" stays at the top right beside the title and only its list takes the line under it (the presentation
+   review: the open summary dropped onto a line of its own and left a gap under "Show your work"); the title keeps room */
+.sheet-head { position: relative; }
+.sheet-more[open] > .sheet-more__sum { position: absolute; top: 0; right: 0; }
+.sheet-head:has(> .sheet-more[open]) > .step-title { padding-inline-end: 6.5rem; min-height: 44px; }
 .sheet-more__sum { list-style: none; }
 .sheet-more__sum::-webkit-details-marker { display: none; }
 .sheet-more__sum::after { content: '\25B8'; content: '\25B8' / ''; font-size: .85em; }
@@ -416,6 +426,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* "What's next?" and "See an example": a tinted card on the sheet (the desk's color), so it reads as help beside the work */
 .next { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4); background: var(--desk); display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-1); }
 .next-level { display: flex; flex-direction: column; gap: var(--space-2); }
+/* the tag is a compact pill like the coach's "Hint n" (the presentation review: "Help 1 of 4" stretched the full width) */
+.next-level > .hint-tag { align-self: flex-start; }
+/* "Close" is one quiet button at the end of the row on every rung and on the example (it sat in different places) */
+.next > .coach-actions > [data-fk="nx-close"], .next > .coach-actions > [data-fk="exm-close"] { margin-inline-start: auto; }
 .next-level + .next-level { border-top: 1px dashed var(--rule); padding-top: var(--space-4); }
 .next-line { font-size: 1.1rem; font-variant-numeric: tabular-nums slashed-zero; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .next-mark { text-decoration-color: var(--pen); background: var(--pen-soft); }
@@ -513,7 +527,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .verdict--empty > div { flex: 1 1 auto; min-width: 0; }
 .art-slot { flex: none; display: inline-grid; line-height: 0; }
 .art-slot svg { width: 6rem; height: auto; max-width: 100%; }
-@media (max-width: 30rem) { .art-slot svg { width: 4.5rem; } }
+@media (max-width: 30rem) { .art-slot svg { width: 4.5rem; } .verdict--empty .art-slot svg { width: 3.25rem; } }   /* (the presentation review: "Ready when / you are" was squeezed beside it) */
 /* large text on a phone: the decoration steps aside, so the sentence beside it keeps a column it can be read in */
 @media (max-width: 30rem) { :root[data-text="large"] .art-slot, :root[data-text="xl"] .art-slot { display: none; } }
 
@@ -786,7 +800,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 }
 
 /* ---------------------------------------------------------------- Practice / Skill tree tabs (T1) */
-.page.is-wide { max-width: 90rem; }
+/* the skill tree is wide (90rem), Practice is one column (46rem): the frame is always the wide one and everything but the
+   tree's view keeps the column's width, centered, so the header (the title, Español, Display) and the two tabs stay in
+   the same place on both tabs (the presentation review: they moved across the screen when the whole page widened) */
+/* (the student page only: .page--app in src/shell.html; the teacher page keeps its own one column) */
+.page--app { max-width: 90rem; --page-col: calc(46rem - 32px); }
+.page--app > :not(main):not(.skip-link):not(.sr-only), .page--app > #main > :not(#view-tree):not(.sr-only) { width: 100%; max-width: var(--page-col); margin-inline: auto; box-sizing: border-box; }
 /* the two main tabs: a soft rounded tray with two pills; the open one is a white pill with a pen edge and a shadow */
 .views { display: flex; gap: var(--space-1); align-self: flex-start; max-width: 100%; padding: var(--space-1); background: var(--neutral-soft); border: 1px solid var(--rule); border-radius: var(--radius-pill); }
 .view-tab { display: inline-flex; align-items: center; gap: var(--space-2); border: 2px solid transparent; background: transparent; border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); font-family: var(--font-heading); font-weight: 800; font-size: var(--step-0); color: var(--ink-2); cursor: pointer; min-height: 44px; min-width: 0; text-align: start;
@@ -823,7 +842,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* progress on the tree (T2): every state has an icon and words; the look only adds to them */
 @keyframes tree-glow { 50% { box-shadow: 0 0 0 7px var(--mark-soft), var(--shadow); } }
 /* the key under the intro: one soft pill per state, its icon on a round badge of the state's color */
-/* the tree tab's folds (review 4.9): "What the marks mean" and "My rocket and tools", closed until asked for; the summary
+/* the tree tab's folds (review 4.9): "What the marks mean" and "Missions and tools", closed until asked for; the summary
    is a 44 px control with words and a chevron that turns when open */
 .tree-fold { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); padding: 0 var(--space-4); min-width: 0; }
 .tree-fold[open] { padding-bottom: var(--space-4); }
@@ -1023,7 +1042,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .hud-rocket p { margin: 0; }
 .hud-rocket__words { font-size: var(--step--1); color: var(--ink-2); }
 .rocket { width: 6rem; height: auto; overflow: visible; }
-.rocket__part { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 3 3; }
+/* a part still to build: a soft shape with a thin edge (the presentation review: dashed outlines read as a wireframe);
+   a built part is filled and has the thicker pen edge, and the words say how many are built */
+.rocket__part { fill: var(--neutral-soft); stroke: var(--rule-strong); stroke-width: 1; }
 .rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
 .rocket__flame { fill: var(--mark); stroke: var(--celebrate); stroke-width: 1.5; }
 .rocket__up { fill: var(--sheet); stroke: var(--pen); stroke-width: 1.5; }
@@ -1099,6 +1120,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .panel { --panel-pad: 1rem; }
   .problem-line { font-size: 1.2rem; }
   .line-input { font-size: 1.1rem; padding-inline: .6rem; }
+  .line-input::placeholder { font-size: .85em; }   /* line 1's grey example fits a phone's line (the presentation review) */
   .btn--primary { width: 100%; }
   .explore { padding: .75rem; }
   .explore .btn--primary { width: auto; }
@@ -1119,7 +1141,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    an outline in the text color; the hint ladder's opened steps take the highlight; the small drawings become outlines
    in the text color (their fills drop out), and the icons are currentColor already */
 @media (forced-colors: active) {
-  .mark:not(:empty), .row-status, .row.is-wrong .row-note, .row-badge, .step-no, .find-line__mark, .hint-tag, .ex-tag, .chip, .pill, .path-stage { border: 1px solid CanvasText; }
+  .mark:not(:empty), .row-status, .row.is-wrong .row-note, .row-badge, .step-no, .find-line__mark, .hint-tag, .ex-tag, .story-tag, .chip, .pill, .path-stage { border: 1px solid CanvasText; }
   .ladder i { forced-color-adjust: none; background: Canvas; box-shadow: inset 0 0 0 1px CanvasText; }
   .ladder i.on { background: Highlight; box-shadow: none; }
   .coach::before { border-color: CanvasText; }
@@ -1195,12 +1217,35 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
 .which { display: flex; flex-direction: column; gap: .8rem; margin-top: .9rem; }
 .which-intro, .which-note { margin: 0; color: var(--ink-2); }
-.which-locked { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 2px dashed var(--rule-strong); border-radius: var(--radius); }
+/* locked: the lead line, then one row per kind of problem (its icon, its name and "Solved" / "Not solved yet", and "Try one") */
+.which-locked { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); box-shadow: var(--shadow-1); }
 .which-locked p { margin: 0; }
 .which-locked ul, .tree-which ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
-.which-items { display: flex; flex-direction: column; gap: .6rem; }
+.which-locked .which-needs { flex-direction: column; flex-wrap: nowrap; gap: var(--space-2); }
+.which-need { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--rule); min-width: 0; }
+.which-need__words { flex: 1 1 14rem; display: flex; flex-direction: column; min-width: 0; }
+.which-need__name { font-weight: 600; overflow-wrap: anywhere; }
+.which-need__st { font-size: .85rem; color: var(--ink-2); }
+.which-need[data-met="true"] .which-need__st { color: var(--ok); font-weight: 700; }
+.which-need .which-item__st { flex: none; align-self: flex-start; margin-top: .1rem; }
+.which-need__go { flex: none; margin-left: auto; }
+/* a phone: the button under the words, lined up with them, at its own width (one size for "Try one" filled or outlined) */
+@media (max-width: 30rem) { .which-need__go, .which-need .btn--primary { width: auto; margin-left: calc(1.35rem + var(--space-3)); } }
+/* one equation at a time: the ten side by side in a row that scrolls sideways inside itself (never the page), each the
+   row's width, snapping into place; "Previous" / "Next" and "Equation n of 10" above it */
+.which-items { position: relative; display: flex; flex-direction: row; align-items: flex-start; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 2px 2px var(--space-2); scrollbar-width: thin; }
+.which-items > .which-item { flex: 0 0 100%; scroll-snap-align: start; }
+.which-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.which-nav__count { order: -1; flex: 1 0 100%; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+@media (min-width: 30.01rem) { .which-nav__count { order: 0; flex: 0 1 auto; text-align: center; } }
+.which-nav__btn { min-height: 44px; padding-inline: var(--space-3); }
+.which-nav__btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+.which-nav__icon { display: inline-grid; }
 .which-item { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); box-shadow: var(--shadow-1); min-width: 0; }
 .which-item legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: 0 .3rem; font-size: 1.1rem; font-weight: 700; }
+/* the legend inside the card, not on its border (the presentation review: "no pick yet" sat on the border when it wrapped) */
+.which-item > legend { float: left; width: 100%; padding: 0 0 var(--space-1); box-sizing: border-box; }
+.which-item > legend + * { clear: both; }
 .which-item__st { display: inline-flex; align-items: center; gap: .3rem; font-size: .85rem; font-weight: 700; color: var(--ink-3); }
 .which-item__st.is-works { color: var(--ok); }
 .which-item__st .which-ico { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border: 2px solid currentColor; border-radius: 50%; font-size: .8rem; line-height: 1; }
@@ -1230,7 +1275,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 @media (forced-colors: active) {
   .which-choice:has(input:checked) { border: 2px solid Highlight; }
   .which-fb { border-left-color: CanvasText; }
-  .which-pick, .which-item, .tree-which { border-color: CanvasText; }
+  .which-pick, .which-item, .tree-which, .which-locked, .which-need { border-color: CanvasText; }
   .which-item__st .which-ico { border-color: CanvasText; }
 }
 /* "Read aloud" (six improvements, Part 1, item 1): one button per card, at least 44 px tall, a speaker and its own
@@ -1317,7 +1362,8 @@ button.find-line[aria-disabled="true"] { cursor: default; }
 button.find-choice { cursor: pointer; font-weight: 600; }
 button.find-choice:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
 button.find-choice[aria-disabled="true"] { cursor: default; color: var(--ink-3); border-style: dashed; }
-.find-choice__mark { display: inline-flex; align-items: center; gap: var(--space-1); vertical-align: middle; font-size: var(--step--1); font-weight: 700; color: var(--ink-2); }
+.find-choice__mark { display: inline-flex; align-items: center; gap: var(--space-1); vertical-align: middle; font-size: var(--step--1); font-weight: 700; color: var(--ink-2);
+  margin-inline-start: .6em; white-space: nowrap; }   /* apart from the label (the presentation review: "…sign· not this one"); its words stay together */
 .find-choice--still { min-height: 0; padding: var(--space-2) var(--space-4); color: var(--ink-2); border-color: var(--rule); }
 .find-choice--still.is-right { color: var(--ink); border: 2px solid var(--ok); }
 .find-choice--still.is-right .find-choice__mark { color: var(--ok); }
@@ -1653,16 +1699,23 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-pace { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--rule); min-width: 0; }
 .ss-go { min-height: 44px; }
 /* the optional quick check-up on Practice: one outlined button and its short note, under the session's box (never a card) */
+/* folded while a "Regents practice" set has the tab: the title and its one outlined button on one line */
+.ss[data-folded="true"] .ss-head { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.ss[data-folded="true"] .ss-title { font-size: var(--step-0); }
+.ss[data-folded="true"] { padding: var(--space-3) var(--space-4); }
 .ss-opt { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-3); min-width: 0; }
 .ss-opt .ss-btn { max-width: 100%; }
 .ss-opt__note { margin: 0; }
+.ss-opt__item { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; max-width: 100%; }
+.ss-opt .ss-acts { column-gap: var(--space-3); row-gap: var(--space-3); }
 /* the progress line: one soft pill per step, its mark an icon (done: a check, now: a filled ring, coming up: an empty
    ring) and its words; the step she is on has a pen edge and bold words (never color alone) */
 .ss-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); }
 /* the steps read as a line of text, not as buttons (the December 2026 review, 4.7): the mark and the words, the step now
    in bold and underlined, a thin arrow between the steps (for the eye only) */
 .ss-line__step { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); }
-.ss-line__step + .ss-line__step::before { content: '\203A'; content: '\203A' / ''; color: var(--ink-3); margin-right: var(--space-1); }
+/* the separator ends each step but the last, so a line that wraps never starts with "›" (the presentation review) */
+.ss-line__step:not(:last-child)::after { content: '\203A'; content: '\203A' / ''; color: var(--ink-3); margin-left: var(--space-1); }
 .ss-line__step.is-now { color: var(--ink); font-weight: 700; }
 .ss-line__step.is-now .ss-line__name { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .ss-line__mark { display: inline-grid; flex: none; color: var(--ink-3); }
@@ -2042,7 +2095,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* a problem's number in a column of its own, and a story's "Story:" in the quieter ink */
 .mk-check label { display: flex; gap: .4em; min-width: 0; }
 .mk-check .mk-n { flex: none; min-width: 1.6em; font-variant-numeric: tabular-nums; color: var(--ink-2); }
-.mk-check .verb { color: var(--ink-2); font-weight: 600; }
 .mk-check .mk-p-words { min-width: 0; overflow-wrap: anywhere; }
 .mk-problems { border: 1px solid var(--rule); border-radius: 8px; margin: 0; padding: var(--space-2) var(--space-3); max-height: 18rem; overflow: auto; }
 .mk-check { margin: var(--space-1) 0; display: flex; gap: var(--space-2); align-items: flex-start; }
