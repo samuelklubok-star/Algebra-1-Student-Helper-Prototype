@@ -103,6 +103,7 @@
   padding: .55rem .7rem; background: var(--sheet); color: var(--ink); font: inherit; font-size: .95rem; }
 .lk-select, .lk-class { min-height: 44px; }
 .lk-class { max-width: 14rem; text-transform: uppercase; }
+.lk-class::placeholder { text-transform: none; }
 .lk-text { resize: vertical; line-height: 1.45; }
 .lk-out { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
 .lk-out:empty { display: none; }

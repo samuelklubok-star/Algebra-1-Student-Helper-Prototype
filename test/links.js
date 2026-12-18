@@ -200,6 +200,9 @@ ok(JSON.stringify(ws.problems) === JSON.stringify(['Solve 3x + 5 = 20', 'Factor 
 ok(JSON.stringify(ws.lines.map((r) => [r.n, r.ok, r.why, r.same])) === JSON.stringify([[1, true, null, 0], [3, false, 'unreadable', 0], [4, true, null, 0], [5, false, 'same', 1], [7, true, null, 0], [8, false, 'too-long', 0]]),
   'worksheet: each line by its number in the box (empty lines counted, not listed): unreadable, the same as line 1, too long', ws.lines.map((r) => [r.n, r.ok, r.why, r.same]));
 ok(ws.lines[1].P && ws.lines[1].P.ok === false && /read/.test(ws.lines[1].P.message || ''), 'worksheet: a line it can\'t read carries the engine\'s own words', ws.lines[1].P);
+// unnumber(): a typed line without its worksheet number, as worksheet() reads it (the core page's maker, src/app.js mkTyped)
+ok(['1. Solve 3x + 5 = 20', '1) Solve 3x + 5 = 20', ' 12)  Solve 3x + 5 = 20', '(a) Solve 3x + 5 = 20', 'b) Solve 3x + 5 = 20', 'Solve 3x + 5 = 20'].every((x) => L.unnumber(x) === 'Solve 3x + 5 = 20') &&
+  L.unnumber('1.5x + 2 = 8') === '1.5x + 2 = 8' && L.unnumber('2x + 3 = 7') === '2x + 3 = 7', 'unnumber: "1. ", "1) ", "12) ", "(a) " and "b) " come off; "1.5x" and "2x" stay');
 const ws2 = L.worksheet(Array.from({ length: 14 }, (_, i) => 'Solve x + ' + (i + 1) + ' = 20').join('\n'), analyze, config);
 ok(ws2.problems.length === config.maxTyped && ws2.lines.filter((r) => r.why === 'over').map((r) => r.n).join() === '13,14', 'worksheet: past maxTyped, the lines are named', ws2.lines.slice(-2));
 // a real worksheet: a heading, numbering, no verbs, the same problem written two ways, and wordings the engine can't read

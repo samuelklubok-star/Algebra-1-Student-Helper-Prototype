@@ -453,6 +453,9 @@
 
   // a worksheet's own numbering in front of a problem ("1. ", "2) ", "(3) ", "a) "): left out, the problem stays
   var NUMBERED = /^(?:\(?\d{1,2}[.)]|\(?[a-h]\))\s+/i;
+  // a typed line without its worksheet number ("1. ", "2) ", "(a) "), as worksheet() reads it: the core page's maker
+  // (src/app.js mkTyped) takes "1. Solve 3x + 5 = 20" as the teacher page's maker does
+  function unnumber(text) { return tidy(text).replace(NUMBERED, ''); }
 
   // a line the engine can't read with no digit and no "=" in it: a heading or directions ("Solve each equation.")
   function headingLike(t) { return !/[0-9=]/.test(t); }
@@ -503,5 +506,5 @@
 
   return { parse: parse, resolve: resolve, standardKey: standardKey, typedCheck: typedCheck, write: write, idsFrom: idsFrom,
     worksheet: worksheet, classCode: classCode, unit: unit, unitKey: unitKey, typedPrefix: TYPED, defaults: DEFAULTS,
-    where: where, extras: extras, items: items, pSafe: pSafe };
+    where: where, extras: extras, items: items, pSafe: pSafe, unnumber: unnumber };
 });
