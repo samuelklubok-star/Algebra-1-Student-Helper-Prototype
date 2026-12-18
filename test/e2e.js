@@ -5685,7 +5685,7 @@ async function sessionChecks(browser) {
     v = await ss(page);
     const learn = await page.evaluate(() => { const st = document.getElementById('ss-stage'); return { cards: st.querySelectorAll('.exm-card').length, steps: st.querySelectorAll('.exm-steps li').length, moves: st.querySelectorAll('.ex-move').length, whys: st.querySelectorAll('.ex-why').length, problem: (st.querySelector('.ex-problem') || {}).textContent, pic: !!st.querySelector('.next-pic svg'), rv: !!document.getElementById('rv-box') }; });
     ok('session, keyboard: after the review, Learn: the focus on "First, learn the idea", one worked example in the page\'s example card (each step with its move and its why), "I read it. Start practicing"', v.step === 'learn' && v.title === STR.en['ss-learn-title'] && v.focus === 'ss-step-title' &&
-      lineStr(v) === 'review:done learn:now practice:todo exit:todo done:todo' && learn.cards === 1 && learn.steps >= 2 && learn.moves >= 2 && learn.whys >= 2 && !learn.rv && idOf(v.stageButtons) === 'ss-learn-go' && v.stageButtons[0].words.includes(STR.en['ss-learn-go']) && v.workHidden && tall(v.stageButtons), JSON.stringify(learn) + JSON.stringify(v.stageButtons));
+      lineStr(v) === 'review:done learn:now practice:todo exit:todo done:todo' && learn.cards === 1 && learn.steps >= 2 && learn.moves >= 2 && learn.whys >= 2 && !learn.rv && idOf(v.stageButtons) === 'ss-learn-go,ss-stop' && idOf(v.buttons) === 'ss-learn-go,ss-stop' && v.stageButtons[0].words.includes(STR.en['ss-learn-go']) && v.workHidden && tall(v.stageButtons), JSON.stringify(learn) + JSON.stringify(v.stageButtons));   // (the presentation review: "Stop for now" after the lesson, beside its way on, not between the heading and the lesson)
     ok('session, Learn: the example is none of the bank\'s problems of the skill (so never a session problem)', !!learn.problem && !PDATA.problems.some((p) => (p.skills || []).includes(TARGET) && learn.problem.replace(/\s+/g, '') === String(p.text || '').replace(/\s+/g, '')), learn.problem);
     await page.screenshot({ path: path.join(SHOTS, 'session-learn.png'), fullPage: true });
     await focusId(page, 'ss-learn-go');
@@ -5704,7 +5704,7 @@ async function sessionChecks(browser) {
     await page.waitForSelector('#ss-next-fb');
     v = await ss(page);
     ok('session, Practice: solved: the usual feedback ("You solved it"), "What you just practiced" says line 1 was done for the student, and the session\'s Next sits right under the feedback', v.fb.includes(require('../src/strings.js').en['done-t']) && (await text(page, '#tree-strip')).includes(fill('en', 'strip-given', { skill: SK(TARGET) })) &&
-      v.nextFb && v.buttons[0].id === 'ss-next' && v.buttons[0].words.includes(STR.en['ss-next']) && v.buttons[0].primary && !/Try another problem/.test(v.fb), v.fb.slice(0, 200) + (await text(page, '#tree-strip')));
+      v.nextFb && v.buttons[0].id === 'ss-next' && v.buttons[0].words.includes(STR.en['ss-next']) && !v.buttons[0].primary && await page.$eval('#ss-next-fb', (b) => b.classList.contains('btn--primary')) && !/Try another problem/.test(v.fb), v.fb.slice(0, 200) + (await text(page, '#tree-strip')));   // (the presentation review: one filled Next, the feedback's; the box's is outlined)
     await focusId(page, 'ss-next-fb');
     await page.keyboard.press('Enter');
     // problem 2: a flagged line first: the usual marks, coach box and hints; then fixed

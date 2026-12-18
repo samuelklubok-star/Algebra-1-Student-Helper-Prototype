@@ -9765,10 +9765,11 @@
     box.hidden = !W.way || ssLinkQuiet(on);
     box.setAttribute('data-mode', on ? 'run' : W.way || 'none');
     box.setAttribute('aria-label', t('ss-aria'));
+    box.setAttribute('data-folded', !on && rgOn() ? 'true' : 'false');   // a Regents set has the tab: the card is one line
     if (on) ssHeadRun(head, v);
     else if (W.way === 'session') ssHeadEntry(head, v, W);
     ssOptRender(on);
-    if (ssLinkQuiet(on) && $('ss-opt')) $('ss-opt').hidden = true;
+    if ((ssLinkQuiet(on) || rgOn()) && $('ss-opt')) $('ss-opt').hidden = true;   // (and the check-up's buttons wait while a Regents set is open)
     ssStage(stage, v, on, redraw === true);
     topUpdate();   // a session step shortens the top (proposal 4.6)
     ssRenderSure(v);
@@ -9855,17 +9856,20 @@
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
   function ssHeadEntry(head, v, W) {
+    // folded while a "Regents practice" set has the tab (the presentation review: the card sat over the question): the
+    // title and its one outlined button on a line, the note kept for a screen reader (it still describes the button)
+    var fold = rgOn(), noteCls = 'ss-note' + (fold ? ' sr-only' : '');
     head.appendChild(h('h2', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t('ss-aria') }));
     var acts = h('div', { class: 'ss-acts' });
     if (v && v.paused) {
-      head.appendChild(h('p', { class: 'ss-note', id: 'ss-note', text: t('ss-stopped') }));
-      acts.appendChild(ssBtn('ss-keep-going', 'btn--primary', t('ss-keep-going'), ssKeepGoing, 'next'));
+      head.appendChild(h('p', { class: noteCls, id: 'ss-note', text: t('ss-stopped') }));
+      acts.appendChild(ssBtn('ss-keep-going', fold ? 'btn--ghost' : 'btn--primary', t('ss-keep-going'), ssKeepGoing, 'next'));
     } else {
-      head.appendChild(h('p', { class: 'ss-note', id: 'ss-note', tabindex: '-1', 'data-skill': W.target, text: SSN.declined ? t('ss-put-away') : t(W.full ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
-      var pl = SSN.declined ? null : paceLine('ss-unit');   // a class unit that can't be the pick now: one line why (ideas step 5)
+      head.appendChild(h('p', { class: noteCls, id: 'ss-note', tabindex: '-1', 'data-skill': W.target, text: SSN.declined ? t('ss-put-away') : t(W.full ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
+      var pl = SSN.declined || fold ? null : paceLine('ss-unit');   // a class unit that can't be the pick now: one line why (ideas step 5)
       if (pl) head.appendChild(pl);
-      acts.appendChild(ssBtn('ss-start', 'btn--primary', t('ss-start'), ssStart, 'next'));
-      if (!SSN.declined) acts.appendChild(ssBtn('ss-not-today', 'btn--quiet', t('ss-not-today'), ssNotToday));
+      acts.appendChild(ssBtn('ss-start', fold ? 'btn--ghost' : 'btn--primary', t('ss-start'), ssStart, 'next'));
+      if (!SSN.declined && !fold) acts.appendChild(ssBtn('ss-not-today', 'btn--quiet', t('ss-not-today'), ssNotToday));
     }
     acts.firstChild.setAttribute('aria-describedby', pl ? 'ss-note ss-unit' : 'ss-note');
     head.appendChild(acts);
@@ -9896,9 +9900,13 @@
     // (on "One more on your own" the way on, "Finish today's session", sits by the Check button: ssRenderSure)
     // "Skip this one" goes in the sheet's "More" list while the problem is on the sheet (ssSkipSlot); "Next" and "Stop
     // for now" stay here, in view
-    if (v.canNext && isProblem && !ssSkipInMore(v)) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
-    if (v.canStop) acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause'));
-    head.appendChild(acts);
+    // one filled "Next" on the screen: while the feedback ends with its own (ssFeedbackNext), this one is outlined
+    var fbNext = v.next === 'go-on' && v.step !== 'exit' && ssOnSheet();
+    if (v.canNext && isProblem && !ssSkipInMore(v)) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : fbNext ? 'btn--ghost' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
+    // (on Learn, "Stop for now" goes after the lesson, beside its way on: the presentation review, it sat between the
+    // heading and the lesson)
+    if (v.canStop && v.step !== 'learn') acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause'));
+    if (acts.firstChild) head.appendChild(acts);
     var O = ssPaceOffer();
     if (O) {
       var note = 'ss-pace-note' + (O.kind === 'which' ? '-which' : '') + (O.why === 'slips' ? '-slips' : '');
@@ -10040,7 +10048,9 @@
       }).filter(function (x) { return !!x; });
       (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { exSeenNote(ex); stage.appendChild(exampleCard(ex, { skill: L.skill, against: against })); });
     }
-    stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next')));
+    var lv = ssView();
+    stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next'),
+      lv && lv.canStop ? ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause') : null));
   }
   RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.ss-idea, .exm-card'))) : ''; };
   // The closing screen: what was practiced, lit on "What you just practiced" (the same mini-map as after a solve), ONE
@@ -12716,7 +12726,7 @@
       if ($('ss-box') && $('ss-box').getAttribute('data-mode') === 'run') state.workStarted = false;
       var starts = LOOK_START.map($).filter(function (x) { return x && x.closest('#ss-box .ss-head'); });
       var busy = Array.prototype.some.call(view.querySelectorAll('.btn--primary'), function (x) { return x !== b && starts.indexOf(x) < 0 && lookShown(x); });
-      starts.forEach(function (x) { setFilled(x, !state.workStarted && !busy); });
+      starts.forEach(function (x) { setFilled(x, !state.workStarted && !busy && !rgOn()); });   // (a Regents set has the tab: the folded card's button stays outlined)
       var other = Array.prototype.some.call(view.querySelectorAll('.btn--primary'), function (x) { return x !== b && lookShown(x); });
       setFilled(b, !other);
     } finally { lookBusy = false; }

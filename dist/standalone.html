@@ -1675,6 +1675,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-pace { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--rule); min-width: 0; }
 .ss-go { min-height: 44px; }
 /* the optional quick check-up on Practice: one outlined button and its short note, under the session's box (never a card) */
+/* folded while a "Regents practice" set has the tab: the title and its one outlined button on one line */
+.ss[data-folded="true"] .ss-head { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.ss[data-folded="true"] .ss-title { font-size: var(--step-0); }
+.ss[data-folded="true"] { padding: var(--space-3) var(--space-4); }
 .ss-opt { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-3); min-width: 0; }
 .ss-opt .ss-btn { max-width: 100%; }
 .ss-opt__note { margin: 0; }
@@ -1686,7 +1690,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* the steps read as a line of text, not as buttons (the December 2026 review, 4.7): the mark and the words, the step now
    in bold and underlined, a thin arrow between the steps (for the eye only) */
 .ss-line__step { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); }
-.ss-line__step + .ss-line__step::before { content: '\203A'; content: '\203A' / ''; color: var(--ink-3); margin-right: var(--space-1); }
+/* the separator ends each step but the last, so a line that wraps never starts with "›" (the presentation review) */
+.ss-line__step:not(:last-child)::after { content: '\203A'; content: '\203A' / ''; color: var(--ink-3); margin-left: var(--space-1); }
 .ss-line__step.is-now { color: var(--ink); font-weight: 700; }
 .ss-line__step.is-now .ss-line__name { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .ss-line__mark { display: inline-grid; flex: none; color: var(--ink-3); }
@@ -43609,10 +43614,11 @@ StepCheckBoot.add("app.js", (function () {
     box.hidden = !W.way || ssLinkQuiet(on);
     box.setAttribute('data-mode', on ? 'run' : W.way || 'none');
     box.setAttribute('aria-label', t('ss-aria'));
+    box.setAttribute('data-folded', !on && rgOn() ? 'true' : 'false');
     if (on) ssHeadRun(head, v);
     else if (W.way === 'session') ssHeadEntry(head, v, W);
     ssOptRender(on);
-    if (ssLinkQuiet(on) && $('ss-opt')) $('ss-opt').hidden = true;
+    if ((ssLinkQuiet(on) || rgOn()) && $('ss-opt')) $('ss-opt').hidden = true;
     ssStage(stage, v, on, redraw === true);
     topUpdate();
     ssRenderSure(v);
@@ -43681,17 +43687,18 @@ StepCheckBoot.add("app.js", (function () {
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
   function ssHeadEntry(head, v, W) {
+    var fold = rgOn(), noteCls = 'ss-note' + (fold ? ' sr-only' : '');
     head.appendChild(h('h2', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t('ss-aria') }));
     var acts = h('div', { class: 'ss-acts' });
     if (v && v.paused) {
-      head.appendChild(h('p', { class: 'ss-note', id: 'ss-note', text: t('ss-stopped') }));
-      acts.appendChild(ssBtn('ss-keep-going', 'btn--primary', t('ss-keep-going'), ssKeepGoing, 'next'));
+      head.appendChild(h('p', { class: noteCls, id: 'ss-note', text: t('ss-stopped') }));
+      acts.appendChild(ssBtn('ss-keep-going', fold ? 'btn--ghost' : 'btn--primary', t('ss-keep-going'), ssKeepGoing, 'next'));
     } else {
-      head.appendChild(h('p', { class: 'ss-note', id: 'ss-note', tabindex: '-1', 'data-skill': W.target, text: SSN.declined ? t('ss-put-away') : t(W.full ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
-      var pl = SSN.declined ? null : paceLine('ss-unit');
+      head.appendChild(h('p', { class: noteCls, id: 'ss-note', tabindex: '-1', 'data-skill': W.target, text: SSN.declined ? t('ss-put-away') : t(W.full ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
+      var pl = SSN.declined || fold ? null : paceLine('ss-unit');
       if (pl) head.appendChild(pl);
-      acts.appendChild(ssBtn('ss-start', 'btn--primary', t('ss-start'), ssStart, 'next'));
-      if (!SSN.declined) acts.appendChild(ssBtn('ss-not-today', 'btn--quiet', t('ss-not-today'), ssNotToday));
+      acts.appendChild(ssBtn('ss-start', fold ? 'btn--ghost' : 'btn--primary', t('ss-start'), ssStart, 'next'));
+      if (!SSN.declined && !fold) acts.appendChild(ssBtn('ss-not-today', 'btn--quiet', t('ss-not-today'), ssNotToday));
     }
     acts.firstChild.setAttribute('aria-describedby', pl ? 'ss-note ss-unit' : 'ss-note');
     head.appendChild(acts);
@@ -43718,9 +43725,10 @@ StepCheckBoot.add("app.js", (function () {
       head.appendChild(h('p', { class: 'field-note ss-note', id: 'ss-exit-nohelp', text: t('ss-exit-nohelp') }));
     }
     var acts = h('div', { class: 'ss-acts' });
-    if (v.canNext && isProblem && !ssSkipInMore(v)) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
-    if (v.canStop) acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause'));
-    head.appendChild(acts);
+    var fbNext = v.next === 'go-on' && v.step !== 'exit' && ssOnSheet();
+    if (v.canNext && isProblem && !ssSkipInMore(v)) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : fbNext ? 'btn--ghost' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
+    if (v.canStop && v.step !== 'learn') acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause'));
+    if (acts.firstChild) head.appendChild(acts);
     var O = ssPaceOffer();
     if (O) {
       var note = 'ss-pace-note' + (O.kind === 'which' ? '-which' : '') + (O.why === 'slips' ? '-slips' : '');
@@ -43842,7 +43850,9 @@ StepCheckBoot.add("app.js", (function () {
       }).filter(function (x) { return !!x; });
       (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { exSeenNote(ex); stage.appendChild(exampleCard(ex, { skill: L.skill, against: against })); });
     }
-    stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next')));
+    var lv = ssView();
+    stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next'),
+      lv && lv.canStop ? ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause') : null));
   }
   RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.ss-idea, .exm-card'))) : ''; };
   function ssDrawClosing(stage) {
@@ -46123,7 +46133,7 @@ StepCheckBoot.add("app.js", (function () {
       if ($('ss-box') && $('ss-box').getAttribute('data-mode') === 'run') state.workStarted = false;
       var starts = LOOK_START.map($).filter(function (x) { return x && x.closest('#ss-box .ss-head'); });
       var busy = Array.prototype.some.call(view.querySelectorAll('.btn--primary'), function (x) { return x !== b && starts.indexOf(x) < 0 && lookShown(x); });
-      starts.forEach(function (x) { setFilled(x, !state.workStarted && !busy); });
+      starts.forEach(function (x) { setFilled(x, !state.workStarted && !busy && !rgOn()); });
       var other = Array.prototype.some.call(view.querySelectorAll('.btn--primary'), function (x) { return x !== b && lookShown(x); });
       setFilled(b, !other);
     } finally { lookBusy = false; }
