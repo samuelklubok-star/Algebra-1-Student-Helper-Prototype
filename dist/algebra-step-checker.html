@@ -1111,6 +1111,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .panel { --panel-pad: 1rem; }
   .problem-line { font-size: 1.2rem; }
   .line-input { font-size: 1.1rem; padding-inline: .6rem; }
+  .line-input::placeholder { font-size: .85em; }   /* line 1's grey example fits a phone's line (the presentation review) */
   .btn--primary { width: 100%; }
   .explore { padding: .75rem; }
   .explore .btn--primary { width: auto; }
@@ -16537,14 +16538,15 @@ StepCheckBoot.add("strings.js", (function () {
     'method-complete-square': 'by completing the square', 'system-label': 'the system:', 'system-and': ' and ',
     'sr-ok': 'This step checks out', 'sr-side': 'Side work, set apart from your steps', 'sr-wrong': 'This step needs another look',
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
-    'placeholder-first': 'Your first step, like 5x + 2 = 17', 'placeholder-word': 'Your equation for the story, using {v}', 'placeholder-next': 'Next step',
-    'placeholder-word-num': 'Your math for the story', 'placeholder-word-expr': 'Your expression, using {v}',
-    'placeholder-point': 'Your first line, like (x, y)', 'placeholder-number-line': 'A number on the number line',
-    'placeholder-boundary': 'Your first line, like y = mx + b', 'placeholder-choose': 'The letter of the graph you pick',
-    'placeholder-read': 'What the graph or table shows', 'placeholder-data': 'Your first step with the values',
-    'placeholder-data-word': 'Your answer, in a word or two', 'placeholder-shift': 'Which way it moves, and how far',
-    'placeholder-func': 'Your first step, like {f} = …',
-    'placeholder-type': 'Your first step. Type {sign} as {typed}',
+    'placeholder-first': 'First step, like 7x = 28', 'placeholder-word': 'An equation with {v}', 'placeholder-next': 'Next step',
+    'placeholder-ineq': 'First step, like 4x < 24', 'placeholder-expr': 'First step, like 4x + 3', 'placeholder-num': 'First step, like 8 − 3', 'placeholder-factor': 'First step, like 3(x + 2)',
+    'placeholder-word-num': 'Math for the story', 'placeholder-word-expr': 'An expression with {v}',
+    'placeholder-point': 'A point, like (x, y)', 'placeholder-number-line': 'A number to plot',
+    'placeholder-boundary': 'Like y = mx + b', 'placeholder-choose': 'The graph’s letter',
+    'placeholder-read': 'What it shows', 'placeholder-data': 'Start with the values',
+    'placeholder-data-word': 'A word or two', 'placeholder-shift': 'Which way, how far',
+    'placeholder-func': 'First step, like {f} = …',
+    'placeholder-type': 'Type {sign} as {typed}',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
     'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'unit-none': 'This link names a unit the app doesn’t have. You can practice as usual.', 'pace-route': 'Your class is on {unit}. This skill comes first.', 'pace-none': 'You are done with {unit} for now, so this skill comes next.', 'pace-region': 'Your class is on {unit}.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
@@ -17622,7 +17624,7 @@ StepCheckBoot.add("strings.js", (function () {
     'done-func-compare': 'Yes, that is how the graph changes.',
     'mt-shift-direction': 'a shift’s direction inside f( )',
     'in-choices': 'Choices',
-    'in-placeholder': 'Type a letter, like B, or the words of your choice',
+    'in-placeholder': 'A letter, like B, or words',
     'done-interpret': 'That choice fits. Now write what it means in your own words.',
     'in-words-label': 'What it means, in your own words',
     'in-words-note': 'Your words stay on this page. Nobody grades them.',
@@ -18056,14 +18058,15 @@ StepCheckBoot.add("strings.js", (function () {
     'method-complete-square': 'completando el cuadrado', 'system-label': 'el sistema:', 'system-and': ', ',
     'sr-ok': 'Este paso está bien', 'sr-side': 'Cálculo aparte, separado de tus pasos', 'sr-wrong': 'Este paso necesita otra mirada',
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía sin revisar',
-    'placeholder-first': 'Tu primer paso, como 5x + 2 = 17', 'placeholder-word': 'Tu ecuación para la historia, con {v}', 'placeholder-next': 'Siguiente paso',
-    'placeholder-word-num': 'Tu cálculo para la historia', 'placeholder-word-expr': 'Tu expresión, con {v}',
-    'placeholder-point': 'Tu primera línea, como (x, y)', 'placeholder-number-line': 'Un número de la recta numérica',
-    'placeholder-boundary': 'Primera línea, como y = mx + b', 'placeholder-choose': 'La letra de la gráfica elegida',
-    'placeholder-read': 'Lo que muestra la gráfica o tabla', 'placeholder-data': 'Tu primer paso con los valores',
-    'placeholder-data-word': 'Tu respuesta en pocas palabras', 'placeholder-shift': 'Hacia dónde y cuánto se mueve',
-    'placeholder-func': 'Tu primer paso, como {f} = …',
-    'placeholder-type': 'Tu primer paso. Escribe {sign} como {typed}',
+    'placeholder-first': 'Primero, como 7x = 28', 'placeholder-word': 'Una ecuación con {v}', 'placeholder-next': 'Siguiente paso',
+    'placeholder-ineq': 'Primero, como 4x < 24', 'placeholder-expr': 'Primero, como 4x + 3', 'placeholder-num': 'Primero, como 8 − 3', 'placeholder-factor': 'Primero, como 3(x + 2)',
+    'placeholder-word-num': 'Cálculo de la historia', 'placeholder-word-expr': 'Una expresión con {v}',
+    'placeholder-point': 'Un punto, como (x, y)', 'placeholder-number-line': 'Un número a marcar',
+    'placeholder-boundary': 'Como y = mx + b', 'placeholder-choose': 'La letra de la gráfica',
+    'placeholder-read': 'Lo que muestra', 'placeholder-data': 'Usa los valores',
+    'placeholder-data-word': 'Una o dos palabras', 'placeholder-shift': 'Hacia dónde y cuánto',
+    'placeholder-func': 'Primero, como {f} = …',
+    'placeholder-type': 'Escribe {sign} como {typed}',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
     'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'unit-none': 'Este enlace nombra una unidad que la app no tiene. Puedes practicar como siempre.', 'pace-route': 'Tu clase está en {unit}. Esta habilidad va primero.', 'pace-none': 'Por ahora terminaste {unit}, así que sigue esta habilidad.', 'pace-region': 'Tu clase está en {unit}.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
@@ -18756,7 +18759,7 @@ StepCheckBoot.add("strings.js", (function () {
     'done-func-compare': 'Sí, así cambia la gráfica.',
     'mt-shift-direction': 'la dirección de un desplazamiento dentro de f( )',
     'in-choices': 'Opciones',
-    'in-placeholder': 'Escribe una letra, como B, o las palabras de tu opción',
+    'in-placeholder': 'Letra (como B) o palabras',
     'done-interpret': 'Esa opción encaja. Ahora escribe con tus palabras lo que significa.',
     'in-words-label': 'Lo que significa, con tus palabras',
     'in-words-note': 'Tus palabras se quedan en esta página. Nadie las califica.',
@@ -36440,6 +36443,10 @@ StepCheckBoot.add("app.js", (function () {
       try { Pk = sign ? S.analyzeProblem(text) : null; } catch (e) { Pk = null; }
       if (sign && !(Pk && Pk.ok && (Pk.kind === 'classify' || Pk.kind === 'interpret'))) return t('placeholder-type', { sign: sign[0], typed: sign[1] });
     }
+    var P1 = null;
+    try { P1 = S.analyzeProblem(text); } catch (e3) { P1 = null; }
+    if (P1 && P1.ok && P1.kind === 'expr') return t(P1.verb === 'factor' ? 'placeholder-factor' : P1.numeric ? 'placeholder-num' : 'placeholder-expr');
+    if (P1 && P1.ok && (P1.kind === 'statement' || P1.kind === 'literal') && /[<>≤≥]/.test(P1.body || '')) return t('placeholder-ineq');
     return t('placeholder-first');
   }
 

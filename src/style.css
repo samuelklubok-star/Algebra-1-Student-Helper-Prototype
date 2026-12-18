@@ -1103,6 +1103,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .panel { --panel-pad: 1rem; }
   .problem-line { font-size: 1.2rem; }
   .line-input { font-size: 1.1rem; padding-inline: .6rem; }
+  .line-input::placeholder { font-size: .85em; }   /* line 1's grey example fits a phone's line (the presentation review) */
   .btn--primary { width: 100%; }
   .explore { padding: .75rem; }
   .explore .btn--primary { width: auto; }

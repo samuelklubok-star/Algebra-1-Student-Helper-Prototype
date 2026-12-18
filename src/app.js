@@ -1161,6 +1161,12 @@
       try { Pk = sign ? S.analyzeProblem(text) : null; } catch (e) { Pk = null; }
       if (sign && !(Pk && Pk.ok && (Pk.kind === 'classify' || Pk.kind === 'interpret'))) return t('placeholder-type', { sign: sign[0], typed: sign[1] });   // a word answer types no sign
     }
+    // the presentation review: an example of the problem's own kind (fixed words and numbers, never the problem's):
+    // a Simplify, Factor or Evaluate problem an expression, an inequality an inequality, anything else an equation
+    var P1 = null;
+    try { P1 = S.analyzeProblem(text); } catch (e3) { P1 = null; }
+    if (P1 && P1.ok && P1.kind === 'expr') return t(P1.verb === 'factor' ? 'placeholder-factor' : P1.numeric ? 'placeholder-num' : 'placeholder-expr');
+    if (P1 && P1.ok && (P1.kind === 'statement' || P1.kind === 'literal') && /[<>≤≥]/.test(P1.body || '')) return t('placeholder-ineq');
     return t('placeholder-first');
   }
 

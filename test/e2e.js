@@ -17672,6 +17672,21 @@ async function feelHelpChecks(browser) {
 // and Spanish at 320 px, nothing stored or sent.
 async function feel44Checks(browser) {
   const STR = require('../src/strings.js'), SE = require('../src/engine.js');
+  // (the presentation review) on a phone (390 px) every grey text line 1 can show fits the line, in both languages: it was
+  // cut off ("Your first step, like 5x + 2", "Your equation for the sto…")
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '', viewport: { width: 390, height: 844 } });
+    const words = Object.keys(STR[lang]).filter((k) => /^placeholder-/.test(k) || k === 'in-placeholder').map((k) => [k, STR[lang][k].replace(/\{v\}/g, 'x').replace(/\{f\}/g, 'f(x)').replace(/\{sign\}/g, '≤').replace(/\{typed\}/g, '<=')]);
+    const r = await page.$eval('#line-0', (el, words) => {
+      const cs = getComputedStyle(el), ps = getComputedStyle(el, '::placeholder'), c = document.createElement('canvas').getContext('2d');
+      c.font = ps.fontStyle + ' ' + ps.fontWeight + ' ' + ps.fontSize + ' ' + ps.fontFamily;
+      const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      return { room, wide: words.map(([k, w]) => [k, Math.ceil(c.measureText(w).width)]).filter(([, px]) => px > room) };
+    }, words);
+    ok('4.4 (' + lang + ', 390 px): every grey text of line 1 fits the line (' + words.length + ' texts in ' + Math.floor(r.room) + ' px)', words.length >= 18 && r.wide.length === 0, JSON.stringify(r.wide));
+    ok('4.4 (' + lang + ', 390 px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   for (const lang of ['en', 'es']) {
     const L = lang === 'es' ? STR.es : STR.en, phone = lang === 'es';
     const { page, ctx, errors } = await newPage(browser, phone ? { query: '?lang=es', viewport: { width: 320, height: 720 } } : {});
@@ -17768,10 +17783,16 @@ async function feel44Checks(browser) {
     ok(tag + ': a sign slip on a graph move asks which way the change moves the graph', hs.h1.includes(capFirst(fill('kh-shift-sign-slip-q', line1))) && noEquationWords(hs.h1 + ' ' + hs.h2), hs.h1 + ' | ' + hs.h2);
     ok(tag + ': the graph-move hints never say the answer (up 9)', !/\bup 9\b|arriba 9/i.test(hs.h1 + ' ' + hs.h2) && !SE.leakCheck(hs.h1 + ' ' + hs.h2, SE.analyzeProblem(shiftText)), hs.h1 + ' | ' + hs.h2);
 
-    // (4) an equation keeps its words: "like 5x + 2 = 17" and the catalog's question
+    // (4) an equation keeps its words (an equation's example) and the catalog's question; (the presentation review) a
+    // Simplify problem gets an expression's example, a number's Simplify a number's, an inequality an inequality's
     await customProblem(page, 'Solve 2x + 3 = 11');
     p = await ph();
     ok(tag + ': an equation keeps "' + L['placeholder-first'] + '"', p === L['placeholder-first'], p);
+    for (const [prob, key] of [['Simplify −8 − 8', 'placeholder-num'], ['Simplify 3x + 5 − x + 2', 'placeholder-expr'], ['Factor x^2 + 5x + 6', 'placeholder-factor'], ['Solve 2x + 3 < 9', 'placeholder-ineq']]) {
+      await customProblem(page, prob);
+      p = await ph();
+      ok(tag + ': "' + prob + '" says "' + L[key] + '", not an equation\'s example', p === L[key] && p !== L['placeholder-first'], p);
+    }
 
     // nothing stored or sent, no sideways scroll, no page errors
     ok(tag + ': no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
@@ -24818,7 +24839,7 @@ let browser;
     await openPool(es.page, P2.id);
     const esShown = await es.page.evaluate(() => ({ line: document.getElementById('problem-line').textContent, label: document.querySelector('#problem-line .in-opts').getAttribute('aria-label'), ph: document.getElementById('line-0').getAttribute('placeholder') }));
     ok('meaning question (Spanish): the question and every choice in Spanish, no English words and no markup', esShown.line.includes(R2.interpret.stem.es) && R2.interpret.options.every((o) => esShown.line.includes(o.es)) &&
-      !/\b(What|does|mean|slope|the|each|for)\b/.test(esShown.line) && !MARKUP.test(esShown.line) && esShown.label === 'Opciones' && /Escribe una letra/.test(esShown.ph), JSON.stringify(esShown));
+      !/\b(What|does|mean|slope|the|each|for)\b/.test(esShown.line) && !MARKUP.test(esShown.line) && esShown.label === 'Opciones' && /Letra \(como B\)/.test(esShown.ph), JSON.stringify(esShown));   // (the presentation review: a shorter grey text that fits a phone)
     await es.page.fill('#line-0', R2.interpret.keyText.es);
     await es.page.click('#btn-check');
     await es.page.waitForSelector('#in-words');
