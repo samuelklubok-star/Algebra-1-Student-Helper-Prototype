@@ -1232,9 +1232,21 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .which-need__go { flex: none; margin-left: auto; }
 /* a phone: the button under the words, lined up with them, at its own width (one size for "Try one" filled or outlined) */
 @media (max-width: 30rem) { .which-need__go, .which-need .btn--primary { width: auto; margin-left: calc(1.35rem + var(--space-3)); } }
-.which-items { display: flex; flex-direction: column; gap: .6rem; }
+/* one equation at a time: the ten side by side in a row that scrolls sideways inside itself (never the page), each the
+   row's width, snapping into place; "Previous" / "Next" and "Equation n of 10" above it */
+.which-items { position: relative; display: flex; flex-direction: row; align-items: flex-start; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 2px 2px var(--space-2); scrollbar-width: thin; }
+.which-items > .which-item { flex: 0 0 100%; scroll-snap-align: start; }
+.which-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.which-nav__count { order: -1; flex: 1 0 100%; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+@media (min-width: 30.01rem) { .which-nav__count { order: 0; flex: 0 1 auto; text-align: center; } }
+.which-nav__btn { min-height: 44px; padding-inline: var(--space-3); }
+.which-nav__btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+.which-nav__icon { display: inline-grid; }
 .which-item { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); box-shadow: var(--shadow-1); min-width: 0; }
 .which-item legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: 0 .3rem; font-size: 1.1rem; font-weight: 700; }
+/* the legend inside the card, not on its border (the presentation review: "no pick yet" sat on the border when it wrapped) */
+.which-item > legend { float: left; width: 100%; padding: 0 0 var(--space-1); box-sizing: border-box; }
+.which-item > legend + * { clear: both; }
 .which-item__st { display: inline-flex; align-items: center; gap: .3rem; font-size: .85rem; font-weight: 700; color: var(--ink-3); }
 .which-item__st.is-works { color: var(--ok); }
 .which-item__st .which-ico { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border: 2px solid currentColor; border-radius: 50%; font-size: .8rem; line-height: 1; }

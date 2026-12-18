@@ -8267,7 +8267,16 @@
     if (!v) return;
     if (v.phase === 'mixed') { renderWhichMixed(box, v); return; }
     box.appendChild(h('p', { class: 'which-intro', text: t('wm-intro') }));
-    var list = h('div', { class: 'which-items' });
+    // one equation at a time (the presentation review: the ten made one list of about 3,000 px on a phone): the ten sit side
+    // by side in a row that scrolls sideways inside itself, one showing, with "Previous" / "Next" and "Equation n of 10".
+    // Every equation stays on the page, so Tab, a screen reader and a focus moved to one (whichRender) reach it, and the row
+    // scrolls to it; the row keeps its place when a pick redraws the panel (WMS.scrollX, memory only)
+    var list = h('div', { class: 'which-items', id: 'which-items' }), count = h('span', { class: 'which-nav__count', id: 'which-nav-count' });
+    var navBtn = function (dir) {
+      return h('button', { type: 'button', class: 'btn btn--ghost which-nav__btn', id: 'which-nav-' + dir, 'aria-controls': 'which-items',
+        onclick: function () { whichGo(list, dir === 'next' ? 1 : -1); } }, dir === 'prev' ? iconAs('back', 'which-nav__icon') : null, t('wm-nav-' + dir), dir === 'next' ? iconAs('next', 'which-nav__icon') : null);
+    };
+    box.appendChild(h('div', { class: 'which-nav' }, navBtn('prev'), count, navBtn('next')));
     v.items.forEach(function (it, i) {
       var n = i + 1, fs = h('fieldset', { class: 'which-item', id: 'wm-item-' + it.id, 'data-item': it.id, 'data-verdict': it.verdict || 'none' });
       fs.appendChild(h('legend', null, h('span', { class: 'sr-only', text: t('wm-eq', { n: n }) + ': ' }), problemNodes(it.text), whichStatusNode(it.verdict)));
@@ -8286,11 +8295,33 @@
       list.appendChild(fs);
     });
     box.appendChild(list);
+    list.scrollLeft = WMS.scrollX || 0;
+    whichNavSync(list);
+    list.addEventListener('scroll', function () { WMS.scrollX = list.scrollLeft; whichNavSync(list); });
     if (v.ready) {
       box.appendChild(h('p', { class: 'which-ready', id: 'which-ready', text: t('wm-ready', { n: v.works, k: v.total }) }));
       if (v.belowPass) box.appendChild(h('p', { class: 'which-note', id: 'which-ready-look', text: t('wm-ready-look') }));
       box.appendChild(h('div', { class: 'coach-actions path-actions' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'which-mixed', onclick: whichStart }, t('wm-mixed-btn'))));
     }
+  }
+  // the equation showing in the row, and the row moved by one (Previous / Next)
+  function whichAt(list) {
+    var items = list.children, step = items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : list.clientWidth;
+    return step > 0 ? Math.max(0, Math.min(items.length - 1, Math.round(list.scrollLeft / step))) : 0;
+  }
+  function whichNavSync(list) {
+    var n = list.children.length, i = whichAt(list), c = $('which-nav-count'), p = $('which-nav-prev'), x = $('which-nav-next');
+    if (c) c.textContent = t('wm-nav-count', { n: i + 1, k: n });
+    if (p) p.setAttribute('aria-disabled', i <= 0 ? 'true' : 'false');
+    if (x) x.setAttribute('aria-disabled', i >= n - 1 ? 'true' : 'false');
+  }
+  function whichGo(list, d) {
+    var items = list.children, i = Math.max(0, Math.min(items.length - 1, whichAt(list) + d));
+    if (!items[i]) return;
+    var smooth = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    list.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: smooth ? 'smooth' : 'auto' });
+    WMS.scrollX = items[i].offsetLeft - items[0].offsetLeft;
+    if (!smooth) whichNavSync(list);
   }
   function renderWhichMixed(box, v) {
     var m = v.mixed, wrap = h('div', { class: 'which-mixed' });

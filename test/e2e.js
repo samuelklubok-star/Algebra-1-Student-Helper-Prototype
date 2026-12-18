@@ -24126,6 +24126,14 @@ let browser;
       await page.click('label[for="wm-S1-combine"]');
       await page.waitForSelector('#wm-fb-S1');
       ok('which, 320 px, the sort with a pick: no sideways scroll, the radios at least 40 px tall', await wide() && await page.$eval('#wm-item-S1 .which-choice', (l) => l.getBoundingClientRect().height >= 40));
+      // (the presentation review: the ten equations made one list of about 3,000 px on a phone) one equation at a time:
+      // the row scrolls sideways inside itself, "Equation 1 of 10" over it, and "Next" shows the second
+      const one = await page.evaluate(() => { const L = document.getElementById('which-items'), r = L.getBoundingClientRect(), s1 = document.getElementById('wm-item-S1').getBoundingClientRect();
+        return { count: document.getElementById('which-nav-count').textContent, h: Math.round(r.height), inside: L.scrollWidth > L.clientWidth, s1: Math.round(s1.width) === Math.round(L.clientWidth) || Math.abs(s1.width - L.clientWidth) < 6 }; });
+      ok('which, 320 px: one equation at a time, "Equation 1 of 10", the row under 700 px tall', one.count === 'Equation 1 of 10' && one.inside && one.s1 && one.h < 700, JSON.stringify(one));
+      await page.click('#which-nav-next');
+      await page.waitForFunction(() => document.getElementById('which-nav-count').textContent === 'Equation 2 of 10');
+      ok('which, 320 px: "Next" shows equation 2, still no sideways scroll of the page', await wide() && await page.$eval('#wm-item-S2', (f) => { const r = f.getBoundingClientRect(), L = document.getElementById('which-items').getBoundingClientRect(); return r.left >= L.left - 4 && r.right <= L.right + 4; }));
       for (const it of WDATA.items.slice(1)) await page.click('label[for="wm-' + it.id + '-' + it.bins.recommended + '"]');
       await page.click('#which-mixed');
       await page.waitForSelector('#which-pick:not([hidden])');
