@@ -1,7 +1,7 @@
 - tabpanel "Find the mistake":
   - heading "Find the mistake" [level=3]
   - paragraph: Here is a student’s work.
-  - paragraph: A rectangle is w centimeters wide and its length is 6 centimeters more than its width. Its perimeter is 40 centimeters. Find w.
+  - paragraph: A rectangle is w inches wide. It is 6 inches longer than it is wide. Its perimeter is 40 inches. Find w.
   - button "Read the work aloud"
   - heading "Tap the line where the first slip is." [level=4]
   - list "Here is a student’s work.":
