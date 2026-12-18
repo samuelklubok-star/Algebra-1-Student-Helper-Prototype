@@ -187,6 +187,15 @@ function markdown() {
   lines.push('`extra-solution`, the hint nudge of `square-binomial`, the checker message `err-graph-line-numline` and the page words');
   lines.push('`thinking-example` (each in both languages), and the English meanings of "factor" and "irrational" in the glossary. No story was');
   lines.push('over the limit, so no story or template was changed.');
+  lines.push('');
+  lines.push('## Rewritten in step-asking');
+  lines.push('');
+  lines.push('"What is it asking?" lowered the stories over grade 5 at their templates (`scripts/content-templates*.js`, then');
+  lines.push('`node scripts/content-gen.js`): the same math and answers, shorter sentences and plainer words. Before: 7 stories');
+  lines.push('over grade 5, 3 of them over grade 6 (the highest 6.4); after: 1 over grade 5 (5.1, the marginal relative frequency,');
+  lines.push('which keeps its course words) and none over grade 6. The rectangle, the two-way table, the two gardens, the profit,');
+  lines.push('the apples and the cold morning in English, the packs of pens in Spanish. The quick check-up\'s own questions are');
+  lines.push('at grade 4.8 or lower in both languages.');
   return lines.join('\n') + '\n';
 }
 

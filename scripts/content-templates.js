@@ -491,7 +491,7 @@ T['found-combine-like-terms'] = [
   } },
   { name: 'apples', level: 1, topic: 'word', word: true, moves: ['combine-like-terms'], make(r) {
     const b = ri(r, 2, 6), k = ri(r, 2, 4);
-    return Object.assign(story('Apples over three days', 'Manzanas en tres días', `Sam buys x apples on Monday, ${b} apples on Tuesday and ${k}x apples on Wednesday. Write the total as simply as you can.`, `Sam compra x manzanas el lunes, ${b} manzanas el martes y ${k}x manzanas el miércoles. Escribe el total lo más simple que puedas.`, `Simplify x + ${b} + ${k}x`),
+    return Object.assign(story('Apples over three days', 'Manzanas en tres días', `Sam buys x apples on Monday. He buys ${b} on Tuesday and ${k}x on Wednesday. Write the total as simply as you can.`, `Sam compra x manzanas el lunes, ${b} manzanas el martes y ${k}x manzanas el miércoles. Escribe el total lo más simple que puedas.`, `Simplify x + ${b} + ${k}x`),
       { solution: [`x + ${b} + ${k}x`, `${k + 1}x + ${b}`], sample: [`x + ${b} + ${k}x`, `${k + 1 + b}x`], mistake: 'combine-unlike' });
   } },
   { name: 'two orders', level: 2, topic: 'word', word: true, moves: ['combine-like-terms'], make(r) {
@@ -619,7 +619,7 @@ T['found-one-step-equation'] = [
   } },
   { name: 'packs of pens', level: 3, topic: 'word', word: true, moves: ['undo-mult-div'], make(r) {
     const k = ri(r, 3, 8), p = ri(r, 4, 12);
-    return Object.assign(story('Pens in packs', 'Bolígrafos en paquetes', `A teacher buys ${k} packs of pens, p pens in each pack, and gets ${k * p} pens in all. How many pens are in a pack?`, `Una maestra compra ${k} paquetes de bolígrafos, con p bolígrafos cada uno, y recibe ${k * p} bolígrafos en total. ¿Cuántos bolígrafos hay en un paquete?`, `Solve ${k}p = ${k * p}`),
+    return Object.assign(story('Pens in packs', 'Bolígrafos en paquetes', `A teacher buys ${k} packs of pens, p pens in each pack, and gets ${k * p} pens in all. How many pens are in a pack?`, `Una maestra compra ${k} paquetes de bolígrafos. Cada paquete trae p bolígrafos, y en total son ${k * p}. ¿Cuántos bolígrafos hay en un paquete?`, `Solve ${k}p = ${k * p}`),
       { solution: [`${k}p = ${k * p}`, `p = ${p}`], sample: [`${k}p = ${k * p}`, `p = ${k * p - k}`], mistake: 'inverse-operation' });
   } }
 ];
@@ -839,7 +839,7 @@ T['lin-distribute'] = [
   } },
   { name: 'rectangle perimeter', level: 2, topic: 'word', word: true, moves: ['distribute', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const k = ri(r, 2, 6), w = ri(r, 3, 10), P = 2 * (w + w + k);
-    return Object.assign(story('Perimeter of a rectangle', 'Perímetro de un rectángulo', `A rectangle is w centimeters wide and its length is ${k} centimeters more than its width. Its perimeter is ${P} centimeters. Find w.`, `Un rectángulo mide w centímetros de ancho y su largo es ${k} centímetros más que el ancho. Su perímetro es de ${P} centímetros. Halla w.`, `Solve 2(w + w + ${k}) = ${P}`),
+    return Object.assign(story('Perimeter of a rectangle', 'Perímetro de un rectángulo', `A rectangle is w inches wide. It is ${k} inches longer than it is wide. Its perimeter is ${P} inches. Find w.`, `Un rectángulo mide w pulgadas de ancho. Su largo es ${k} pulgadas más que el ancho. Su perímetro es de ${P} pulgadas. Halla w.`, `Solve 2(w + w + ${k}) = ${P}`),
       { solution: [`2(w + w + ${k}) = ${P}`, `2(2w + ${k}) = ${P}`, `4w + ${2 * k} = ${P}`, `4w = ${P - 2 * k}`, `w = ${w}`], sample: [`2(w + w + ${k}) = ${P}`, `2(2w + ${k}) = ${P}`, `4w + ${k} = ${P}`, `4w = ${P - k}`, `w = ${fr(P - k, 4)}`], mistake: 'distribute-partial' });
   } },
   { name: 'refund', level: 3, topic: 'word', word: true, moves: ['distribute', 'combine-like-terms', 'undo-add-sub', 'undo-mult-div'], make(r) {

@@ -142,7 +142,7 @@
     number: { hint: 'verb', mis: ['letter-expr', 'equation'] },
     evaluate: { hint: 'verb', mis: ['value', 'simpler-letter'] },
     point: { hint: 'letters', mis: ['only-a', 'only-b'] },
-    formula: { hint: 'verb', mis: ['formula-other', 'formula-number'] },
+    formula: { hint: 'verb', mis: ['formula-other', 'formula-number', 'simpler-letter'] },
     rule: { hint: 'verb', mis: ['number', 'one-point'] },
     'exp-rule': { hint: 'verb', mis: ['next-number', 'number'] },
     vertex: { hint: 'verb', mis: ['x-cross', 'y-cross'] },
