@@ -1367,7 +1367,8 @@ button.find-line[aria-disabled="true"] { cursor: default; }
 button.find-choice { cursor: pointer; font-weight: 600; }
 button.find-choice:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
 button.find-choice[aria-disabled="true"] { cursor: default; color: var(--ink-3); border-style: dashed; }
-.find-choice__mark { display: inline-flex; align-items: center; gap: var(--space-1); vertical-align: middle; font-size: var(--step--1); font-weight: 700; color: var(--ink-2); }
+.find-choice__mark { display: inline-flex; align-items: center; gap: var(--space-1); vertical-align: middle; font-size: var(--step--1); font-weight: 700; color: var(--ink-2);
+  margin-inline-start: .6em; white-space: nowrap; }   /* apart from the label (the presentation review: "…sign· not this one"); its words stay together */
 .find-choice--still { min-height: 0; padding: var(--space-2) var(--space-4); color: var(--ink-2); border-color: var(--rule); }
 .find-choice--still.is-right { color: var(--ink); border: 2px solid var(--ok); }
 .find-choice--still.is-right .find-choice__mark { color: var(--ok); }
