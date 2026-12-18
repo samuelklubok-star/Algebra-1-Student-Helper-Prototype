@@ -175,6 +175,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 /* K22: "line n" in a flagged line's heading is a button that goes to that line: underlined, never shown by color alone */
 .go-line { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
 .math-run { white-space: nowrap; }   /* a short run of math stays on one line (mathRuns in src/app.js) */
+/* with the large or extra-large text on a phone, a run can be wider than its line: then it wraps like any words, so the
+   page never scrolls sideways (CI's fonts made x = (11 ± √169)/6 overflow a 320 px screen at xl) */
+@media (max-width: 30rem) { :root[data-text="large"] .math-run, :root[data-text="xl"] .math-run { white-space: normal; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertical-align: baseline; }
 /* math text: the problem, the student's lines and every line of math shown back (worked examples, the math keys, the
