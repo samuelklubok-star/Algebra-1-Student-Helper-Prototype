@@ -8499,11 +8499,12 @@ async function fixes2026Words(browser) {
     const load = async (page, code) => { await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
     let r = await newPage(browser, en ? {} : { query: '?lang=es' });
     await load(r.page, '0H84-0050-0CG0-06G1-2R4H-0T5');
+    // (the presentation review: the line under the rocket is short now; every count is the picture's label)
     const hud = await text(r.page, '#hud-rocket');
     const aria = await r.page.$eval('.hud-rocket svg', (s) => s.getAttribute('aria-label'));
-    const ups = en ? ', 1 upgrade, 1 decoration.' : ', 1 mejora, 1 adorno.';
+    const ups = en ? ', 1 decoration.' : ', 1 adorno.';
     const up2 = en ? ', 1 upgrade, ' : ', 1 mejora, ';
-    ok('fix 9a-13 (' + lang + '): the rocket says "1 upgrade, 1 decoration" in its words and its picture\'s label', hud.includes(ups) && aria.includes(up2) && !/\b1 (upgrades|decorations|flames|mejoras|adornos|llamas)\b/.test(hud + aria), hud + ' | ' + aria);
+    ok('fix 9a-13 (' + lang + '): the rocket says "1 upgrade" and "1 decoration" in its picture\'s label', aria.includes(ups) && aria.includes(up2) && !/\b1 (upgrades|decorations|flames|mejoras|adornos|llamas)\b/.test(hud + aria), hud + ' | ' + aria);
     ok('fix 9a-13 (' + lang + '): no page errors (rocket)', r.errors.length === 0, r.errors.join(' | '));
     await r.ctx.close();
     r = await newPage(browser, en ? {} : { query: '?lang=es' });
@@ -23301,9 +23302,9 @@ let browser;
       const launch = await text(page, '#feedback-body');
       ok('game: the boss solved with no hints is a launch, with its XP', launch.includes('Liftoff: you finished the Expressions and polynomials mission.') && launch.includes('XP'), launch.slice(0, 400));
       await page.click('#view-tab-tree');
-      ok('game: the mission is launched and the rocket has a flame', await page.$('.mission--launched[data-branch="expressions"]') !== null && (await text(page, '#hud-rocket')).includes('Launches: 1 of 6') && await page.$('.rocket__flame') !== null);
+      ok('game: the mission is launched and the rocket has a flame', await page.$('.mission--launched[data-branch="expressions"]') !== null && (await page.$eval('#tree-hud .rocket', (s) => s.getAttribute('aria-label'))).includes('Launches: 1 of 6') && await page.$('.rocket__flame') !== null);   // (the presentation review: the counts are the rocket picture's label)
       const rk3 = await rkOf();
-      ok('rocket: a launch moves the journey map one stop on, to orbit, and the next part (a star) is back in view', rk3.map === 'Journey map: at orbit, stop 2 of 7.' && (await text(page, '#hud-rocket')).includes('now at orbit') && rk3.part === 'Next part: finish one more skill for a star on the map.', JSON.stringify(rk3));
+      ok('rocket: a launch moves the journey map one stop on, to orbit, and the next part (a star) is back in view', rk3.map === 'Journey map: at orbit, stop 2 of 7.' && (await page.$eval('#tree-hud .rocket', (s) => s.getAttribute('aria-label'))).includes('now at orbit') && rk3.part === 'Next part: finish one more skill for a star on the map.', JSON.stringify(rk3));
       afterLaunch = await page.$eval('#save-code', (e) => e.textContent);
       ok('game: nothing stored', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
       ok('game: no page errors', errors.length === 0, errors.join(' | '));
@@ -24322,7 +24323,7 @@ let browser;
     const lines5 = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
     const fix5 = async (page, p) => { for (let i = 0; i < Math.max(p.sample.length, p.solution.length); i++) { if (i >= p.sample.length) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i] || ''); } await page.click('#btn-check'); };
     const hudXp = async (page) => Number(await text(page, '#hud-xp'));
-    const rocket5 = (page) => page.evaluate(() => ({ ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length, words: (document.getElementById('hud-rocket') || {}).textContent || '',
+    const rocket5 = (page) => page.evaluate(() => ({ ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length, words: (document.querySelector('#tree-hud .rocket') || { getAttribute: () => '' }).getAttribute('aria-label') || '',   // (the presentation review: the counts are the picture's label)
       next: (document.getElementById('hud-rocket-next') || {}).textContent || '' }));
     const LANGS = [
       { q: '', tag: 'rewards', alone: 'Solved on your own: +10 XP.', help: 'Solved with help: +4 XP. Using help never costs you XP.', note: 'On your own +10, with help +4. Nothing is ever taken away.', ups0: '0 upgrades', ups1: '1 upgrade', whole: /solve 1 more problem|1 more streak day|today’s quest/ },

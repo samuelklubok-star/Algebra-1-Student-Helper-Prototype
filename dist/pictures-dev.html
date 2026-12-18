@@ -1043,7 +1043,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .hud-rocket p { margin: 0; }
 .hud-rocket__words { font-size: var(--step--1); color: var(--ink-2); }
 .rocket { width: 6rem; height: auto; overflow: visible; }
-.rocket__part { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 3 3; }
+/* a part still to build: a soft shape with a thin edge (the presentation review: dashed outlines read as a wireframe);
+   a built part is filled and has the thicker pen edge, and the words say how many are built */
+.rocket__part { fill: var(--neutral-soft); stroke: var(--rule-strong); stroke-width: 1; }
 .rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
 .rocket__flame { fill: var(--mark); stroke: var(--celebrate); stroke-width: 1.5; }
 .rocket__up { fill: var(--sheet); stroke: var(--pen); stroke-width: 1.5; }
@@ -16602,7 +16604,7 @@ html { scrollbar-gutter: stable; }
     'tree-scroll': 'Pick a skill to see what it needs first and what it opens up.',
     // progress on the tree (T2)
     'tree-legend': 'What the marks mean',
-    'tree-more': 'My rocket and tools',
+    'tree-more': 'Missions and tools',
     'tree-st-locked': 'Locked', 'tree-st-open': 'Open', 'tree-st-working': 'Working on it', 'tree-st-done': 'Done',
     'tree-st-refresh': 'Ready for a refresh', 'tree-st-soon': 'Coming soon',
     'tree-note-open': 'Ready to practice.', 'tree-note-working': 'You’re working on this one. Every try helps.',
@@ -16760,9 +16762,9 @@ html { scrollbar-gutter: stable; }
     'hud-ready-count': '{n} skills done toward the Regents',
     'hud-ready-count-one': '1 skill done toward the Regents',
     'hud-ready-later': 'Your Regents bar shows up once you finish {n} Algebra 1 skills.',
-    'hud-rocket': 'Rocket: {parts} of {all} parts, {upgrades}, {decorations}. Launches: {launches} of {missions}, now at {stop}.',
+    'hud-rocket': 'Your rocket: {parts} of {all} parts.', 'hud-rocket-start': 'Each skill you finish adds a part to your rocket.',
     // the rocket (part 2, section 7): parts, upgrades, decorations, stops on the journey, and the next upgrade
-    'rk-aria': 'Your rocket: {parts} of {all} parts built, {upgrades}, {trail}, {decorations}.',
+    'rk-aria': 'Your rocket: {parts} of {all} parts built, {upgrades}, {trail}, {decorations}. Launches: {launches} of {missions}, now at {stop}.',
     // the rocket's counts, each with its singular (filled into hud-rocket and rk-aria)
     'rk-upgrades': '{n} upgrades', 'rk-upgrades-one': '1 upgrade', 'rk-decorations': '{n} decorations', 'rk-decorations-one': '1 decoration',
     'rk-flames': '{n} flames on the trail', 'rk-flames-one': '1 flame on the trail',
@@ -18243,7 +18245,7 @@ html { scrollbar-gutter: stable; }
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región para subirla habilidad por habilidad, desde abajo.',
     'tree-scroll': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-legend': 'Qué significan las marcas',
-    'tree-more': 'Mi cohete y mis herramientas',
+    'tree-more': 'Misiones y herramientas',
     'tree-st-locked': 'Cerrada', 'tree-st-open': 'Abierta', 'tree-st-working': 'Trabajando en ella', 'tree-st-done': 'Hecha',
     'tree-st-refresh': 'Lista para repasar', 'tree-st-soon': 'Muy pronto',
     'tree-note-open': 'Lista para practicar.', 'tree-note-working': 'Estás trabajando en esta. Cada intento ayuda.',
@@ -18389,8 +18391,8 @@ html { scrollbar-gutter: stable; }
     'hud-ready-count': '{n} habilidades hechas para el Regents',
     'hud-ready-count-one': '1 habilidad hecha para el Regents',
     'hud-ready-later': 'Tu barra del Regents aparece cuando termines {n} habilidades de Álgebra 1.',
-    'hud-rocket': 'Cohete: {parts} de {all} piezas, {upgrades}, {decorations}. Lanzamientos: {launches} de {missions}, ahora en {stop}.',
-    'rk-aria': 'Tu cohete: {parts} de {all} piezas armadas, {upgrades}, {trail}, {decorations}.',
+    'hud-rocket': 'Tu cohete: {parts} de {all} piezas.', 'hud-rocket-start': 'Cada habilidad que termines le suma una pieza a tu cohete.',
+    'rk-aria': 'Tu cohete: {parts} de {all} piezas armadas, {upgrades}, {trail}, {decorations}. Lanzamientos: {launches} de {missions}, ahora en {stop}.',
     'rk-upgrades': '{n} mejoras', 'rk-upgrades-one': '1 mejora', 'rk-decorations': '{n} adornos', 'rk-decorations-one': '1 adorno',
     'rk-flames': '{n} llamas en la estela', 'rk-flames-one': '1 llama en la estela',
     'rk-map-aria': 'Mapa del viaje: en {stop}, parada {n} de {all}.',

@@ -1047,7 +1047,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .hud-rocket p { margin: 0; }
 .hud-rocket__words { font-size: var(--step--1); color: var(--ink-2); }
 .rocket { width: 6rem; height: auto; overflow: visible; }
-.rocket__part { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 3 3; }
+/* a part still to build: a soft shape with a thin edge (the presentation review: dashed outlines read as a wireframe);
+   a built part is filled and has the thicker pen edge, and the words say how many are built */
+.rocket__part { fill: var(--neutral-soft); stroke: var(--rule-strong); stroke-width: 1; }
 .rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
 .rocket__flame { fill: var(--mark); stroke: var(--celebrate); stroke-width: 1.5; }
 .rocket__up { fill: var(--sheet); stroke: var(--pen); stroke-width: 1.5; }
@@ -16258,7 +16260,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-intro': 'Each region on the map is one part of Algebra 1. Open a region to climb it one skill at a time, from the bottom up.',
     'tree-scroll': 'Pick a skill to see what it needs first and what it opens up.',
     'tree-legend': 'What the marks mean',
-    'tree-more': 'My rocket and tools',
+    'tree-more': 'Missions and tools',
     'tree-st-locked': 'Locked', 'tree-st-open': 'Open', 'tree-st-working': 'Working on it', 'tree-st-done': 'Done',
     'tree-st-refresh': 'Ready for a refresh', 'tree-st-soon': 'Coming soon',
     'tree-note-open': 'Ready to practice.', 'tree-note-working': 'You’re working on this one. Every try helps.',
@@ -16403,8 +16405,8 @@ StepCheckBoot.add("strings.js", (function () {
     'hud-ready-count': '{n} skills done toward the Regents',
     'hud-ready-count-one': '1 skill done toward the Regents',
     'hud-ready-later': 'Your Regents bar shows up once you finish {n} Algebra 1 skills.',
-    'hud-rocket': 'Rocket: {parts} of {all} parts, {upgrades}, {decorations}. Launches: {launches} of {missions}, now at {stop}.',
-    'rk-aria': 'Your rocket: {parts} of {all} parts built, {upgrades}, {trail}, {decorations}.',
+    'hud-rocket': 'Your rocket: {parts} of {all} parts.', 'hud-rocket-start': 'Each skill you finish adds a part to your rocket.',
+    'rk-aria': 'Your rocket: {parts} of {all} parts built, {upgrades}, {trail}, {decorations}. Launches: {launches} of {missions}, now at {stop}.',
     'rk-upgrades': '{n} upgrades', 'rk-upgrades-one': '1 upgrade', 'rk-decorations': '{n} decorations', 'rk-decorations-one': '1 decoration',
     'rk-flames': '{n} flames on the trail', 'rk-flames-one': '1 flame on the trail',
     'rk-map-aria': 'Journey map: at {stop}, stop {n} of {all}.',
@@ -17779,7 +17781,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región para subirla habilidad por habilidad, desde abajo.',
     'tree-scroll': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-legend': 'Qué significan las marcas',
-    'tree-more': 'Mi cohete y mis herramientas',
+    'tree-more': 'Misiones y herramientas',
     'tree-st-locked': 'Cerrada', 'tree-st-open': 'Abierta', 'tree-st-working': 'Trabajando en ella', 'tree-st-done': 'Hecha',
     'tree-st-refresh': 'Lista para repasar', 'tree-st-soon': 'Muy pronto',
     'tree-note-open': 'Lista para practicar.', 'tree-note-working': 'Estás trabajando en esta. Cada intento ayuda.',
@@ -17924,8 +17926,8 @@ StepCheckBoot.add("strings.js", (function () {
     'hud-ready-count': '{n} habilidades hechas para el Regents',
     'hud-ready-count-one': '1 habilidad hecha para el Regents',
     'hud-ready-later': 'Tu barra del Regents aparece cuando termines {n} habilidades de Álgebra 1.',
-    'hud-rocket': 'Cohete: {parts} de {all} piezas, {upgrades}, {decorations}. Lanzamientos: {launches} de {missions}, ahora en {stop}.',
-    'rk-aria': 'Tu cohete: {parts} de {all} piezas armadas, {upgrades}, {trail}, {decorations}.',
+    'hud-rocket': 'Tu cohete: {parts} de {all} piezas.', 'hud-rocket-start': 'Cada habilidad que termines le suma una pieza a tu cohete.',
+    'rk-aria': 'Tu cohete: {parts} de {all} piezas armadas, {upgrades}, {trail}, {decorations}. Lanzamientos: {launches} de {missions}, ahora en {stop}.',
     'rk-upgrades': '{n} mejoras', 'rk-upgrades-one': '1 mejora', 'rk-decorations': '{n} adornos', 'rk-decorations-one': '1 adorno',
     'rk-flames': '{n} llamas en la estela', 'rk-flames-one': '1 llama en la estela',
     'rk-map-aria': 'Mapa del viaje: en {stop}, parada {n} de {all}.',
@@ -41823,13 +41825,14 @@ StepCheckBoot.add("app.js", (function () {
     return e;
   }
   function rkCount(key, n) { return t(n === 1 ? key + '-one' : key, { n: n }); }
-  function rocketSvg(R, launches) {
+  function rocketSvg(R, launches, missions) {
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 100 150'); svg.setAttribute('class', 'rocket' + (tree.justLaunched ? ' rocket--launch' : ''));
     var grow = celeRocketNow();
     if (grow) svg.style.setProperty('--cele-at', '-' + grow + 'ms');
     svg.setAttribute('role', 'img'); svg.setAttribute('focusable', 'false');
-    svg.setAttribute('aria-label', t('rk-aria', { parts: R.parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), trail: rkCount('rk-flames', R.trail), decorations: rkCount('rk-decorations', R.decorations) }));
+    svg.setAttribute('aria-label', t('rk-aria', { parts: R.parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), trail: rkCount('rk-flames', R.trail), decorations: rkCount('rk-decorations', R.decorations),
+      launches: launches, missions: missions, stop: t('rk-stop-' + R.stopId) }));
     GM.config.rocket.parts.forEach(function (id, i) {
       var p = ROCKET_PARTS[id];
       if (p) svg.appendChild(svgEl(NS, p[0], p[1], 'rocket__part' + (i < R.parts ? ' is-built' : '') + (grow != null && i >= LOOK.rocketFrom && i < R.parts ? ' is-new' : '')));
@@ -41896,8 +41899,8 @@ StepCheckBoot.add("app.js", (function () {
       h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-note') })) : h('div', { class: 'hud-ready hud-ready--count', id: 'hud-ready' },
       h('p', { class: 'hud-ready__label' }, h('strong', { text: !RV.n ? t('hud-ready-start') : t(RV.n === 1 ? 'hud-ready-count-one' : 'hud-ready-count', { n: RV.n }) })),
       h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-later', { n: RV.from }) }));
-    var rocket = h('div', { class: 'hud-rocket' }, rocketSvg(R, launches),
-      h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: t('hud-rocket', { parts: parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), decorations: rkCount('rk-decorations', R.decorations), launches: launches, missions: B.length, stop: t('rk-stop-' + R.stopId) }) }),
+    var rocket = h('div', { class: 'hud-rocket' + (parts ? '' : ' hud-rocket--empty') }, rocketSvg(R, launches, B.length),
+      h('p', { class: 'hud-rocket__words', id: 'hud-rocket', text: parts ? t('hud-rocket', { parts: parts, all: R.partsAll }) : t('hud-rocket-start') }),
       h('p', { class: 'hud-rocket__next', id: 'hud-rocket-next', text: rocketNextText(R, R.next) }),
       rocketSecond(R) && h('p', { class: 'hud-rocket__next', id: 'hud-rocket-part', text: rocketNextText(R, rocketSecond(R)) }),
       rocketMap(R));

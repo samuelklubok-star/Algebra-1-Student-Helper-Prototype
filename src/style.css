@@ -1032,7 +1032,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .hud-rocket p { margin: 0; }
 .hud-rocket__words { font-size: var(--step--1); color: var(--ink-2); }
 .rocket { width: 6rem; height: auto; overflow: visible; }
-.rocket__part { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 3 3; }
+/* a part still to build: a soft shape with a thin edge (the presentation review: dashed outlines read as a wireframe);
+   a built part is filled and has the thicker pen edge, and the words say how many are built */
+.rocket__part { fill: var(--neutral-soft); stroke: var(--rule-strong); stroke-width: 1; }
 .rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
 .rocket__flame { fill: var(--mark); stroke: var(--celebrate); stroke-width: 1.5; }
 .rocket__up { fill: var(--sheet); stroke: var(--pen); stroke-width: 1.5; }

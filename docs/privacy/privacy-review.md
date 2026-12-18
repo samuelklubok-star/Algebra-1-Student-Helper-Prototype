@@ -237,7 +237,7 @@ The closing screen has a **Save my progress** button (the owner's choice, Decemb
 it on the "Skill tree" tab next time, and a **Copy code** button. It stores and sends nothing new: the code is drawn on
 the screen only after that press and copied to the clipboard only when **Copy code** is pressed. The page remembers
 only that the button was pressed, in its memory, for that closing screen. The save-code box itself stays on the "Skill
-tree" tab, under "My rocket and tools".
+tree" tab, under "Missions and tools" (once "My rocket and tools").
 
 **What it shows the teacher:** on the hand-off card, the last problem's result as first checked ("Exit question on …:
 solved on the first check." or "not yet on the first check.") and the session's skill under "Recheck on paper another
@@ -377,7 +377,7 @@ answer was on screen before a solve (for the honest "with a look at an example" 
 the problem on screen (for "the hints start again"), which lines the grid wrote, the typed points it reads again from
 the lines on screen, the order of the number cards, a session's change of pace (whether it was taken, how many flagged
 checks in a row, the lines of a problem left in the middle), the one finished step a celebration names, and whether
-each new fold ("Or pick a problem myself", "More", "Math keys", "Earlier help", "For teachers", "My rocket and tools",
+each new fold ("Or pick a problem myself", "More", "Math keys", "Earlier help", "For teachers", "Missions and tools" (once "My rocket and tools"),
 "What the marks mean", "More about this problem") is open. Nothing new is stored in the browser (the teacher-view
 toggle is still the only thing kept), nothing new is sent, and the class totals have no new field. Moving the teacher
 switches into a closed "For teachers" box folds them away; it does not lock the teacher view.
