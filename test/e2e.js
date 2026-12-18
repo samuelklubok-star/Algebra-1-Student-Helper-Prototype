@@ -23241,7 +23241,8 @@ let browser;
       const hud = await text(page, '#tree-hud');
       // (December 2026 review, 1.5: a new student sees a count in words, never "Regents ready: 0%"; feel15Checks has the rest)
       ok('game: the bar under the tree: XP, streak, freeze days, the Regents count in words (no percent), the rocket in words, next on the path', hud.includes('0 XP') && hud.includes('day streak') && hud.includes('freeze days') &&
-        hud.includes('Each Algebra 1 skill you finish counts toward the Regents.') && !hud.includes('Regents ready') && hud.includes('Rocket: 0 of 12 parts, 0 upgrades, 0 decorations. Launches: 0 of 6, now at the launch pad.') && hud.includes('Next on your path:'), hud);
+        hud.includes('Each Algebra 1 skill you finish counts toward the Regents.') && !hud.includes('Regents ready') && hud.includes('Each skill you finish adds a part to your rocket.') && hud.includes('Next on your path:') &&
+        (await page.$eval('#tree-hud .rocket', (s) => s.getAttribute('aria-label'))).includes('Launches: 0 of 6, now at the launch pad.'), hud);   // (the presentation review: a short friendly line under the rocket; every count is the picture's label)
       ok('game: a new student has no Regents-ready progress bar yet (it comes back, labelled with its value, from game.readyFrom skills: feel15Checks)', await page.$('#tree-hud [role="progressbar"]') === null);
       // the rocket (part 2, section 7): a picture with words, the journey map, and a next upgrade always in view
       const rkOf = () => page.evaluate(() => ({ svg: (document.querySelector('#tree-hud .rocket') || {}).getAttribute ? document.querySelector('#tree-hud .rocket').getAttribute('aria-label') : null,
@@ -23250,7 +23251,7 @@ let browser;
         parts: document.querySelectorAll('#tree-hud .rocket .rocket__part.is-built').length, ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length,
         mapWords: document.querySelectorAll('#tree-hud .rocket-map text').length, mapStops: document.querySelectorAll('#tree-hud .rocket-map .rocket-map__stop').length }));
       const rk0 = await rkOf();
-      ok('rocket: drawn as a picture with its words, the journey map at the launch pad, and the next upgrade and next part in view', rk0.svg === 'Your rocket: 0 of 12 parts built, 0 upgrades, 0 flames on the trail, 0 decorations.' &&
+      ok('rocket: drawn as a picture with its words, the journey map at the launch pad, and the next upgrade and next part in view', rk0.svg === 'Your rocket: 0 of 12 parts built, 0 upgrades, 0 flames on the trail, 0 decorations. Launches: 0 of 6, now at the launch pad.' &&
         rk0.map === 'Journey map: at the launch pad, stop 1 of 7.' && /^Next( upgrade)?: /.test(rk0.next) && rk0.part === 'Next part: finish one more skill for the launch pad.' && rk0.parts === 0 && rk0.ups === 0, JSON.stringify(rk0));
       ok('rocket: the journey map has its 7 stops and no tiny words under them (the stop is named in its label)', rk0.mapStops === 7 && rk0.mapWords === 0, JSON.stringify(rk0));
       ok('game: the quest, 6 missions locked (the foundations one is new), 8 tools to earn', (await text(page, '#tree-quest')).includes('Today’s quest') && !/minutes/.test(await text(page, '#tree-quest')) &&   // (step P: no minutes on a title)
@@ -24136,7 +24137,9 @@ let browser;
       ok('which, 320 px: one equation at a time, "Equation 1 of 10", the row under 700 px tall', one.count === 'Equation 1 of 10' && one.inside && one.s1 && one.h < 700, JSON.stringify(one));
       await page.click('#which-nav-next');
       await page.waitForFunction(() => document.getElementById('which-nav-count').textContent === 'Equation 2 of 10');
-      ok('which, 320 px: "Next" shows equation 2, still no sideways scroll of the page', await wide() && await page.$eval('#wm-item-S2', (f) => { const r = f.getBoundingClientRect(), L = document.getElementById('which-items').getBoundingClientRect(); return r.left >= L.left - 4 && r.right <= L.right + 4; }));
+      // (the row may still be sliding: wait until equation 2 sits in it)
+      const shows2 = await page.waitForFunction(() => { const r = document.getElementById('wm-item-S2').getBoundingClientRect(), L = document.getElementById('which-items').getBoundingClientRect(); return r.left >= L.left - 4 && r.right <= L.right + 4; }, null, { timeout: 5000 }).then(() => true, () => false);
+      ok('which, 320 px: "Next" shows equation 2, still no sideways scroll of the page', shows2 && await wide(), JSON.stringify(await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, sx: document.getElementById('which-items').scrollLeft }))));
       for (const it of WDATA.items.slice(1)) await page.click('label[for="wm-' + it.id + '-' + it.bins.recommended + '"]');
       await page.click('#which-mixed');
       await page.waitForSelector('#which-pick:not([hidden])');
