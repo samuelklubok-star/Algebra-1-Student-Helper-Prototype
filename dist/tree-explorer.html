@@ -2278,6 +2278,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; text-align: left; border: 1px dashed var(--rc); background: var(--rc-soft); color: var(--ink); border-radius: var(--radius-sm); padding: .15rem .45rem .15rem .2rem; font-size: .74rem; line-height: 1.25; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
 .te-chip.is-lit { border-style: solid; border-width: 2px; box-shadow: 0 0 0 2px var(--pen); }
 .te-chip__where { color: var(--ink-2); }
+.te-keep { white-space: nowrap; }   /* a region name's part in parentheses: "(grades 6–8)" on one line */
 /* the student's card: "Needs …" as plain text, not a button (review 4.9); a lit one is bold and solid, not only colored */
 .te-chip--text { border: 0; border-left: 3px solid var(--rc); border-radius: 0; background: var(--sheet); cursor: default; padding: 0 .2rem 0 .4rem; }
 .te-chip--text.is-lit { border-width: 0 0 0 5px; border-style: solid; box-shadow: none; font-weight: 700; }
@@ -4701,7 +4702,12 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     function langAttr() { return lang === 'es' && !student ? 'es' : null; }
     function nameOf(id) { return student ? M.skills[id].plain : M.skills[id].name; }
     function skillName(id) { return h('span', { lang: langAttr(), text: nameOf(id) }); }
-    function regionName(u) { return h('span', { lang: langAttr(), text: M.regions[u].name }); }
+    // a region's name; a part in parentheses stays on one line ("Ground work (grades 6–8)" never breaks after the dash)
+    function regionName(u) {
+      var name = M.regions[u].name, m = /^(.*\S)(\s+)(\([^()]*\))$/.exec(name);
+      if (!m) return h('span', { lang: langAttr(), text: name });
+      return h('span', { lang: langAttr() }, [m[1] + m[2], h('span', { 'class': 'te-keep', text: m[3] })]);
+    }
     function icon(u, cls) {
       var ic = M.regions[u].icon, box = h('span', { 'class': 'te-icon ' + (cls || ''), 'aria-hidden': 'true' });
       if (ic.text) { box.appendChild(h('span', { 'class': 'te-icon__text', text: ic.text })); return box; }
