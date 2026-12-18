@@ -2063,6 +2063,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .t-table th, .t-table td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
 .t-table thead th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
 .t-table tbody th { font-weight: 400; color: var(--ink); overflow-wrap: break-word; }
+/* the Problems table's first column on a wider screen: room for a short equation ("Solve 2(x + 3) = 14") on one line and a
+   long one on two; the slip column takes what is left (the phone rule under max-width 30rem below keeps its own width) */
+#t-problems tbody th { width: 14.5rem; min-width: 13rem; }
+#t-problems thead th { white-space: normal; }
+#t-problems .t-meter { width: 3.5rem; }
+#t-problems .t-num, #t-problems .t-share-col { width: 1%; }
 .t-table tbody tr:hover { background: var(--desk); }
 .t-table .t-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .t-problem { display: block; font-variant-numeric: tabular-nums; }
@@ -2141,7 +2147,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .t-table th, .t-table td { padding-inline: .35rem; }
   /* the first column keeps an equation readable: a short one on one line, a long one on two at most; the table scrolls
      sideways inside its .table-wrap instead of breaking "5x − 7" across lines */
-  .t-table tbody th { min-width: 9rem; }
+  .t-table tbody th, #t-problems tbody th { width: auto; min-width: 9rem; }
+  /* the slip's words keep a readable width (the table scrolls a little sideways) rather than a word a line */
+  #t-problems .t-slip { min-width: 8rem; }
   /* the share is the two counts divided, so on a phone the counts carry it */
   .t-share-col { display: none; }
 }
