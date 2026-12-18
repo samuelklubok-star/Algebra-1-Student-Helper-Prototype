@@ -2165,6 +2165,17 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .t-answers > summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
 .t-answer-list { margin: var(--space-2) 0; }
 .t-print[hidden] { display: none; }
+/* Ctrl+P of the dashboard: the totals and tables only. The forms and controls (the join link, the period buttons not
+   picked, Refresh and Pause, the card code reader, both link makers, "How these totals are counted", the warm-up link,
+   "Delete all class data", the reteach box's Print button) are marked t-noprint by src/teacher.js or picked here; the
+   period shown stays as a plain word over the tiles. (A sheet printed from the page, .t-print or the reteach sheet,
+   hides everything else anyway.) */
+@media print {
+  .t-noprint, .t-filter > button:not([aria-pressed="true"]), .t-reteach .check-row, #rt-print-note { display: none !important; }
+  .t-filter .tab[aria-pressed="true"] { min-height: 0; padding: 0; border: 0; background: none; color: var(--ink); font-weight: 700; font-size: 1rem; }
+  .t-tile, .panel { box-shadow: none; }
+  .t-table tbody tr, .rt-item, .t-tile { break-inside: avoid; }
+}
 @media print {
   body.t-printing .page > *:not(.t-print) { display: none !important; }
   body.t-printing .t-print { display: block !important; color: var(--ink); background: var(--sheet); }
@@ -2177,7 +2188,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   <header class="masthead">
     <div class="masthead__top">
       <span class="eyebrow">Algebra Step Checker &middot; For teachers</span>
-      <a class="btn btn--quiet lang-btn" href="/">Student page</a>
+      <a class="btn btn--quiet lang-btn t-noprint" href="/">Student page</a>
     </div>
     <h1 id="t-title">Class totals</h1>
     <p class="lede" id="t-lede">See how your class is doing without collecting names or student work.</p>
@@ -2186,7 +2197,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   <p class="sr-only" id="t-status" aria-live="polite"></p>
   <div class="t-print" id="t-print" hidden></div>
   <footer class="foot">
-    <p class="t-privacy">The answers for the problem on screen are in the student page's teacher view. Open the student page with <code>?teacher=1</code> added to its address and the switch is in "For teachers" at the bottom; it turns itself off when the problem changes. Where the address can't be changed, the teacher word set in the page's settings does the same; whoever set up the page can tell you. Never share an address that has <code>teacher=1</code> in it. This keeps students from finding the answers by accident; it is not a password.</p>
+    <p class="t-privacy t-noprint">The answers for the problem on screen are in the student page’s teacher view. Open the student page with <code>?teacher=1</code> added to its address and the switch is in “For teachers” at the bottom; it turns itself off when the problem changes. Where the address can’t be changed, the teacher word set in the page’s settings does the same; whoever set up the page can tell you. Never share an address that has <code>teacher=1</code> in it. This keeps students from finding the answers by accident; it is not a password.</p>
     <p class="t-privacy">No names, accounts or student work are kept, and nothing tells one student from another. Totals older than 30 days are deleted automatically, and a class with no practice for 30 days is deleted with its code.</p>
   </footer>
 </div>
@@ -15967,7 +15978,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       mistakeName(R.slips[0].id) + ' came up in ' + R.slips[0].n + ' of ' + attempts + ' problems on ' + dayW + '.' :
       'No slip came up in ' + R.min + ' or more problems on ' + dayW + '. Pick a skill to warm up on.' }));
     if (!R.choices.length) { sec.appendChild(h('p', { text: 'Nothing on that day points to a skill yet.' })); return sec; }
-    var sel = h('select', { id: 'warm-skill', onchange: function () { W.skill = sel.value || null; render(); focus('warm-skill'); } });
+    var sel = h('select', { id: 'warm-skill', class: 'lk-select', onchange: function () { W.skill = sel.value || null; render(); focus('warm-skill'); } });
     if (!R.skill) sel.appendChild(h('option', { value: '', text: 'Pick a skill' }));
     R.choices.forEach(function (sk) { sel.appendChild(h('option', { value: sk, selected: sk === R.skill, text: TD.skills[sk] || sk })); });
     sec.appendChild(h('div', { class: 't-field' }, h('label', { for: 'warm-skill', text: 'Warm up on' }), sel));
@@ -16300,7 +16311,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   }
   function lkRender(focusId) {
     var sec = lk.node;
-    if (!sec) sec = lk.node = h('section', { class: 'panel t-links', id: 'lk', 'aria-labelledby': 'lk-title' });
+    if (!sec) sec = lk.node = h('section', { class: 'panel t-links t-noprint', id: 'lk', 'aria-labelledby': 'lk-title' });
     clear(sec);
     sec.appendChild(h('h2', { class: 'step-title', id: 'lk-title', tabindex: '-1' }, 'Make a link for my class'));
     sec.appendChild(h('p', { class: 't-sub', text: SP.core ? 'For a standard, problems by id or your own worksheet. Students who open the link start on its first problem. The link holds problems only, never anything about a student.'
@@ -16455,6 +16466,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     if (!cc.node) {
       cc.node = panel('cc-title', 'Read a card code');
       cc.node.id = 'cc-panel';
+      cc.node.classList.add('t-noprint');
       cc.node.appendChild(CCD.reader(document, { id: 'cc', level: 3, name: function (id) { return SKN[id] || id; }, label: function (id) { return mistakeName(id); },
         intro: 'A student can show you a short code from under “Show your teacher”. Type it here to see their card on your screen. It is read here, in your browser, and kept nowhere.' }));
     }
@@ -16482,10 +16494,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     // the one screen of setup words (about 250)
     var how = panel('use-title', 'Using it in class');
     how.appendChild(h('ol', { class: 't-facts' },
-      h('li', { text: 'Make a class code, then pick a skill or tick a few problems in “Make a link for your class”. Copy the link for students.' }),
+      h('li', { text: 'Make a class code, then make a link: pick a skill and tick a few problems in “Make a link to one skill”, or use “Make a link for my class” for a standard or your own worksheet. Copy the link for students.' }),
       h('li', { text: 'Students open the link. They start on problem 1, write one step per line and press Check. A hint asks a question; it never gives the answer.' }),
       h('li', { text: 'Your private dashboard refreshes itself. Today shows each problem: finished, not finished yet, and the slip that came up most. A raised hand is still how a student asks for you.' }),
-      h('li', { text: 'At the end, each student opens “Show your teacher”: one card per device, with Print and Copy. The app keeps nothing after the tab closes.' }),
+      // (the card's own buttons: the core page's card has Print and Copy; the full page's has Print and a card code, read on this page)
+      h('li', { text: SP.cardcode ? 'At the end, each student opens “Show your teacher”: one card per device, with Print and a short card code you can type into “Read a card code” on this page. The app keeps nothing after the tab closes.' :
+        'At the end, each student opens “Show your teacher”: one card per device, with Print and Copy. The app keeps nothing after the tab closes.' }),
       h('li', { text: 'The next day, “Last practice day” shows the class’s last day, and “Make a warm-up link” picks fresh problems of the skills that were hardest.' })));
     how.appendChild(h('p', { class: 'field-note', text: 'Share the student link only with your class, keep the dashboard link private, and delete the class at the end of a unit or year. The privacy review in the project’s docs says what is kept and where.' }));
     main.appendChild(how);
@@ -16525,7 +16539,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   }
   function renderDashboard(main) {
     if (state.error && (state.error === 'gone' || state.error === 'bad-link' || !state.data)) { renderProblem(main); return; }
-    main.appendChild(h('div', { class: 'panel t-share-panel' },
+    // (t-noprint: the forms and controls stay off a printed page, so Ctrl+P prints the totals and tables: src/teacher.css)
+    main.appendChild(h('div', { class: 'panel t-share-panel t-noprint' },
       copyField('student-link', 'Students join with code ' + state.code + ' or this link', studentLink(state.code)), warningEl()));
 
     main.appendChild(h('div', { class: 't-filter', role: 'group', 'aria-label': 'Time period' },
@@ -16536,11 +16551,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
         }, periodLabel(p));
       }),
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-refresh', onclick: function () { load(false); } }, state.loading && !state.timed ? 'Refreshing…' : 'Refresh'),
-      h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-pause', 'aria-pressed': state.paused ? 'true' : 'false', onclick: function () {
+      // (the label says what a press does: "Resume updates" while paused; no aria-pressed, so the name and state never disagree)
+      h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-pause', onclick: function () {
         state.paused = !state.paused; render(); announce(state.paused ? 'Updates paused.' : 'Updates on.');
-      } }, 'Pause updates'),
+      } }, state.paused ? 'Resume updates' : 'Pause updates'),
       h('span', { class: 't-updated', id: 't-updated', text: updatedWords() })));
-    main.appendChild(h('p', { class: 'field-note t-board', text: 'This page is for your screen, not the board. In a small group the numbers can point to one student, and the address is your private link.' }));
+    main.appendChild(h('p', { class: 'field-note t-board t-noprint', text: 'This page is for your screen, not the board. In a small group the numbers can point to one student, and the address is your private link.' }));
     if (state.error && !state.timedError) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
     if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); ccPlace(main); lkPlace(main); return; }
 
@@ -16556,8 +16572,11 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     // screen (it does not dim while the totals refresh: src/teacher.css)
     ccPlace(body);
     if (!attempts && !total(sums.mistakes) && !(state.period === 'today' && state.set.length)) {
-      var empty = panel('empty-title', 'No practice counted ' + inPeriod(state.period) + ' yet');
-      empty.appendChild(h('p', { text: 'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link above.' }));
+      // the last practice day with no day before today to show: said plainly, not "in the last day with practice before today"
+      var noDay = state.period === 'yesterday' && !(state.data && state.data.yesterdayDay);
+      var empty = panel('empty-title', noDay ? 'No earlier practice day yet' : 'No practice counted ' + inPeriod(state.period) + ' yet');
+      empty.appendChild(h('p', { text: noDay ? 'This view shows the most recent day before today when students who joined with code ' + state.code + ' checked their work. It fills in after a day of practice.' :
+        'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link above.' }));
       body.appendChild(empty);
     } else {
       var pro = panel('problems-title', 'Problems', (state.period === 'today' || state.period === 'yesterday') && state.set.length ? 'Your set first, in its order, then anything else students worked on.' : 'Problems students started, with the ones left unfinished most often first.');
@@ -16569,14 +16588,14 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       body.appendChild(mis);
     }
     if (state.period === 'yesterday') {
-      if (attempts) body.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-warm', onclick: makeWarm }, 'Make a warm-up link')));
-      if (state.warm) body.appendChild(warmBox());
+      if (attempts) body.appendChild(h('div', { class: 'check-row t-noprint' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-warm', onclick: makeWarm }, 'Make a warm-up link')));
+      if (state.warm) body.appendChild(warmBox()).classList.add('t-noprint');
     }
     main.appendChild(body);
 
-    main.appendChild(makerPanel(state.code));
+    main.appendChild(makerPanel(state.code)).classList.add('t-noprint');
 
-    var how = h('details', { class: 'panel t-how', id: 't-how', open: state.howOpen, ontoggle: function () { state.howOpen = how.open; } },
+    var how = h('details', { class: 'panel t-how t-noprint', id: 't-how', open: state.howOpen, ontoggle: function () { state.howOpen = how.open; } },
       h('summary', { text: 'How these totals are counted' }),
       h('ul', { class: 't-facts' },
         h('li', { text: 'A problem counts as finished when every step checks out and the answer is reached.' }),
@@ -16591,7 +16610,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     lkPlace(main);   // main's link maker, above the one panel that deletes
 
     var del = panel('delete-title', 'Delete all class data');
-    del.classList.add('t-danger');
+    del.classList.add('t-danger', 't-noprint');
     del.appendChild(h('p', { text: 'Deletes class ' + state.code + ' and every total now. Students using the code stop being counted. This can’t be undone.' }));
     del.appendChild(state.confirm ?
       h('div', { class: 'check-row', role: 'group', 'aria-label': 'Delete class ' + state.code + '?' },

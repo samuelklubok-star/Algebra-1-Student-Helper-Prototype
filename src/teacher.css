@@ -145,6 +145,17 @@
 .t-answers > summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
 .t-answer-list { margin: var(--space-2) 0; }
 .t-print[hidden] { display: none; }
+/* Ctrl+P of the dashboard: the totals and tables only. The forms and controls (the join link, the period buttons not
+   picked, Refresh and Pause, the card code reader, both link makers, "How these totals are counted", the warm-up link,
+   "Delete all class data", the reteach box's Print button) are marked t-noprint by src/teacher.js or picked here; the
+   period shown stays as a plain word over the tiles. (A sheet printed from the page, .t-print or the reteach sheet,
+   hides everything else anyway.) */
+@media print {
+  .t-noprint, .t-filter > button:not([aria-pressed="true"]), .t-reteach .check-row, #rt-print-note { display: none !important; }
+  .t-filter .tab[aria-pressed="true"] { min-height: 0; padding: 0; border: 0; background: none; color: var(--ink); font-weight: 700; font-size: 1rem; }
+  .t-tile, .panel { box-shadow: none; }
+  .t-table tbody tr, .rt-item, .t-tile { break-inside: avoid; }
+}
 @media print {
   body.t-printing .page > *:not(.t-print) { display: none !important; }
   body.t-printing .t-print { display: block !important; color: var(--ink); background: var(--sheet); }
