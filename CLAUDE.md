@@ -708,7 +708,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   the class off first). The Spanish "My own problem" placeholder lost its "Como:" so it fits 320 px. Tested by
   `test/e2e.js` (`E2E_ONLY=small`).
 - Core mode (the Simplify review's version 1, `proto/v1`, merged with main; `docs/review-2026-12-simplify.md` parts 3.8
-  and 10): one switch, `core` in `src/look-config.js` (on for `dist/standalone.html` and the artifact, off for
+  and 10): one switch, `core` in `src/look-config.js` (off since December 18, 2026, the owner's choice: `dist/standalone.html` and the artifact are the full app with every
+  update of the last two weeks; `on: true` brings version 1 back, and `test/core.js` and `E2E_CORE=1` turn it on to check it;
+  always off for
   `dist/full.html`, which `build.js` writes one line apart), read through `featureOn(id)` in `src/app.js`; `test/core.js`
   checks it. Main's features added after the proof each have an id (49 in `CORE_IDS`: version 1's 32 and these 17) and a
   core choice by the review's rule (core = one sheet, one help button, the teacher link and the short card; the teacher's

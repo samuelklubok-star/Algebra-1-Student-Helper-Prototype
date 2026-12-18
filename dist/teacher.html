@@ -15542,7 +15542,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 <!-- what the student page this build serves (dist/standalone.html, at /) does with a link and a card: core mode and the
      two features the teacher page's tools lean on (build.js, from src/look-config.js) -->
 <script>
-(function (root) { root.StepCheckStudentPage = {"core":true,"cardcode":false,"pacing":false}; }(typeof self !== 'undefined' ? self : this));
+(function (root) { root.StepCheckStudentPage = {"core":false,"cardcode":true,"pacing":true}; }(typeof self !== 'undefined' ? self : this));
 </script>
 <script>
 /*
