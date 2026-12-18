@@ -63,7 +63,7 @@
     'how-summary': 'How it works',
     'how-1a': 'The math checker decides what’s right.', 'how-1b': 'It compares every line with the problem by exact computation: equations and inequalities must keep the same solutions, and expressions must keep the same value for every x. It runs in your browser and doesn’t use AI.',
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
-    'how-3a': 'This is a prototype.', 'how-3b': 'It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.',
+    'how-3a': 'This is a prototype.', 'how-3b': 'It covers Algebra 1: equations and inequalities, simplifying and factoring, quadratics, systems, exponentials, functions, data and statistics, sequences, graphing, word problems and Regents practice. Use practice work only, never real student names or records.',
     'teacher-toggle': 'Teacher view (shows answers)',
     // the teacher word (for a page whose address can't carry ?teacher=1, like a Claude Artifact): in "For teachers"
     'tw-label': 'Teacher word', 'tw-go': 'Show the teacher tools', 'tw-no': 'That word doesn’t turn it on.',
@@ -1707,7 +1707,7 @@
     'how-summary': 'Cómo funciona',
     'how-1a': 'El revisor de matemáticas decide qué está bien.', 'how-1b': 'Compara cada línea con el problema con cálculos exactos: las ecuaciones y desigualdades deben tener las mismas soluciones, y las expresiones deben tener el mismo valor para cada x. Funciona en tu navegador y no usa IA.',
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
-    'how-3a': 'Esto es un prototipo.', 'how-3b': 'Trabaja con ecuaciones y desigualdades de una variable, simplificar y factorizar, cuadráticas, sistemas de dos ecuaciones y problemas verbales. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
+    'how-3a': 'Esto es un prototipo.', 'how-3b': 'Cubre Álgebra 1: ecuaciones y desigualdades, simplificar y factorizar, cuadráticas, sistemas, exponenciales, funciones, datos y estadística, sucesiones, gráficas, problemas verbales y práctica para el Regents. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
     'teacher-toggle': 'Vista del maestro (muestra las respuestas)',
     'tw-label': 'Palabra del maestro', 'tw-go': 'Mostrar las herramientas del maestro', 'tw-no': 'Esa palabra no la activa.',
     'ft-summary': 'Para maestros',
