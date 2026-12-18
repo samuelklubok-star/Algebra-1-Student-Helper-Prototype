@@ -266,6 +266,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
    the eye (the second value gives it no words); the browser itself says whether the list is open. */
 .sheet-more { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
 .sheet-more[open] { flex-basis: 100%; }
+/* open, "More ▾" stays at the top right beside the title and only its list takes the line under it (the presentation
+   review: the open summary dropped onto a line of its own and left a gap under "Show your work"); the title keeps room */
+.sheet-head { position: relative; }
+.sheet-more[open] > .sheet-more__sum { position: absolute; top: 0; right: 0; }
+.sheet-head:has(> .sheet-more[open]) > .step-title { padding-inline-end: 6.5rem; min-height: 44px; }
 .sheet-more__sum { list-style: none; }
 .sheet-more__sum::-webkit-details-marker { display: none; }
 .sheet-more__sum::after { content: '\25B8'; content: '\25B8' / ''; font-size: .85em; }
