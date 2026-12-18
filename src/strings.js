@@ -320,7 +320,7 @@
     'ab-graph-glasses-tip': 'Picture each equation as a line. Where the lines cross is the solution.',
     'ab-formula-key': 'Formula key',
     'ab-formula-key-tip': 'When factoring is hard, the quadratic formula works on every quadratic.',
-    'game-xp': '+{n} XP in all.',
+    'game-xp': '+{n} XP in all.', 'game-xp-with-check': '+{n} XP in all, with +{a} for checking your work.', 'game-xp-with-fix': '+{n} XP in all, with +{a} for checking and fixing your work.',
     'game-ability': 'New tool for your toolbox: {name}.',
     'game-quest': 'Today’s quest is done.',
     'game-quest-session': 'Today’s quest is done. Your session keeps going.',
@@ -1370,7 +1370,7 @@
     'game-xp-alone': 'Solved on your own: +{n} XP.',
     'game-xp-help': 'Solved with help: +{n} XP. Using help never costs you XP.',
     'game-xp-given': 'Solved with line 1 done for you: +{n} XP.',
-    'hud-xp-note': 'On your own +{alone}, with help +{help}. Nothing is ever taken away.',
+    'hud-xp-note': 'Checking a problem +{attempt}, then solving it on your own +{alone} or with help +{help}. Nothing is ever taken away.',
     // naming the skills (Part B): after a problem of their own, the student names the skill of each step on the tree
     // ({p} and {n}: the two line numbers), then the whole problem; the feedback for each pick (src/steps.js compareSkills:
     // match, close, different, extra, not sure) and the missed skills; nm-what-* says what each move of data/moves.json does
@@ -1947,7 +1947,7 @@
     'ab-graph-glasses-tip': 'Imagina cada ecuación como una recta. Donde se cruzan está la solución.',
     'ab-formula-key': 'Llave de la fórmula',
     'ab-formula-key-tip': 'Cuando factorizar es difícil, la fórmula cuadrática funciona con toda cuadrática.',
-    'game-xp': '+{n} XP en total.',
+    'game-xp': '+{n} XP en total.', 'game-xp-with-check': '+{n} XP en total, con +{a} por revisar tu trabajo.', 'game-xp-with-fix': '+{n} XP en total, con +{a} por revisar y corregir tu trabajo.',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
     'game-quest': 'El reto de hoy está terminado.',
     'game-quest-session': 'El reto de hoy está terminado. Tu sesión sigue.',
@@ -3066,7 +3066,7 @@
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
     'game-xp-given': 'Resuelto con la línea 1 ya hecha: +{n} XP.',
-    'hud-xp-note': 'Por tu cuenta +{alone}, con ayuda +{help}. Nunca se quita nada.',
+    'hud-xp-note': 'Revisar un problema +{attempt}, y resolverlo por tu cuenta +{alone} o con ayuda +{help}. Nunca se quita nada.',
     // naming the skills (Part B): after a problem of their own, the student names the skill of each step on the tree
     // ({p} and {n}: the two line numbers), then the whole problem; the feedback for each pick (src/steps.js compareSkills:
     // match, close, different, extra, not sure) and the missed skills; nm-what-* says what each move of data/moves.json does

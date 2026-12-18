@@ -1632,7 +1632,13 @@
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
         // fixing a flagged line with no help asked earns XP (T5)
-        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) gameXp('fixed');
+        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) {
+          var xpF = tree.meta.xp; gameXp('fixed'); xpF = tree.meta.xp - xpF;
+          state.attempt.xpFix = (state.attempt.xpFix || 0) + xpF;
+          // the same Check also solved it: its line names this XP too (the note was made a moment ago, in progressCheck)
+          var Nf = state.treeNote;
+          if (xpF && Nf && Nf.key === key && Nf.game && Nf.game.check === state.session.checks) { Nf.game.pre = (Nf.game.pre || 0) + xpF; Nf.game.preFix = true; }
+        }
         cameUpFixed(state.pending.line);
         hoWarmCleared(state.pending.line);
         pmFixed(r, key);
@@ -6322,7 +6328,7 @@
     if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
     if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills });   // a sample's planted slip is not the student's
     inNoteCheck(r);   // a meaning question: the pick made, and whether the first pick was the key (Part 4, item 14)
-    if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
+    if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; var xp0 = tree.meta.xp; gameXp('attempt'); A.xpTry = tree.meta.xp - xp0; }   // (kept, so the solve's line can name it)
     if (r.state !== 'complete') return;
     if (clWaits(r)) return;   // a one-word classification counts once its reason is picked (extension 7)
     if (inWaits(r)) return;   // a meaning question counts once the student's own words are saved (Part 4, item 14)
@@ -6743,7 +6749,8 @@
       // the XP line says why (Part 2, item 5): the solve's own XP, on your own or with help; the total only when more
       // came with it (a skill done, the quest, a launch)
       if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : 'game-xp-alone', { n: Gn.solveXp }));
-      if (Gn.xp && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(t('game-xp', { n: Gn.xp }));
+      var xpAll = Gn.xp + (Gn.pre || 0);
+      if (xpAll && xpAll !== (Gn.why ? Gn.solveXp : 0)) lines.push(Gn.pre ? t(Gn.preFix ? 'game-xp-with-fix' : 'game-xp-with-check', { n: xpAll, a: Gn.pre }) : t('game-xp', { n: xpAll }));
     }
     if (!lines.length) return;
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true' }, icon('tree')));
@@ -7510,6 +7517,10 @@
     // the note says which (`why`) so the words under "You solved it" can say why
     var kind = clean ? 'solvedAlone' : 'solvedWithHelp';
     var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null, why: clean ? 'alone' : 'help', solveXp: GM.config.xp[kind] || 0 };
+    // the XP this problem earned before its solve (its first check, a line fixed with no help): the solve's line names the
+    // problem's whole XP, so it adds up with the bar (the presentation review: "+10 XP" said, 12 on the bar)
+    var A0 = state.attempt && state.attempt.key === problemKey() ? state.attempt : null;
+    note.pre = A0 ? (A0.xpTry || 0) + (A0.xpFix || 0) : 0; note.preFix = !!(A0 && A0.xpFix); note.check = state.session.checks;
     gameXp(kind);
     tree.meta.solved = (tree.meta.solved || 0) + 1;   // the rocket's upgrades (part 2, section 7): every problem solved counts (the save code carries this count)
     if (!clean) tree.meta.helped = (tree.meta.helped || 0) + 1;   // ... a solve with help at the config weight (memory only, this visit)
@@ -7679,7 +7690,7 @@
     var stats = h('ul', { class: 'hud-stats' },
       h('li', null, iconAs('star', 'hud-icon'), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
         // one quiet line (Part 2, item 5): what a solve earns, on your own and with help, from the config; nothing is taken away
-        h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
+        h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { attempt: GM.config.xp.attempt, alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
       h('li', null, iconAs('flame', 'hud-icon'), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
       h('li', null, iconAs('snow', 'hud-icon'), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
     // "Regents ready" waits until it means something (December 2026 review, 1.5; display only): a count of the done

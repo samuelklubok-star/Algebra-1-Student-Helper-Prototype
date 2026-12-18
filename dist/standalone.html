@@ -16460,7 +16460,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ab-graph-glasses-tip': 'Picture each equation as a line. Where the lines cross is the solution.',
     'ab-formula-key': 'Formula key',
     'ab-formula-key-tip': 'When factoring is hard, the quadratic formula works on every quadratic.',
-    'game-xp': '+{n} XP in all.',
+    'game-xp': '+{n} XP in all.', 'game-xp-with-check': '+{n} XP in all, with +{a} for checking your work.', 'game-xp-with-fix': '+{n} XP in all, with +{a} for checking and fixing your work.',
     'game-ability': 'New tool for your toolbox: {name}.',
     'game-quest': 'Today’s quest is done.',
     'game-quest-session': 'Today’s quest is done. Your session keeps going.',
@@ -17428,7 +17428,7 @@ StepCheckBoot.add("strings.js", (function () {
     'game-xp-alone': 'Solved on your own: +{n} XP.',
     'game-xp-help': 'Solved with help: +{n} XP. Using help never costs you XP.',
     'game-xp-given': 'Solved with line 1 done for you: +{n} XP.',
-    'hud-xp-note': 'On your own +{alone}, with help +{help}. Nothing is ever taken away.',
+    'hud-xp-note': 'Checking a problem +{attempt}, then solving it on your own +{alone} or with help +{help}. Nothing is ever taken away.',
     'nm-title': 'Name the skills you used',
     'nm-step': 'From line {p} to line {n}',
     'nm-step-first': 'From the problem to line {n}',
@@ -17981,7 +17981,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ab-graph-glasses-tip': 'Imagina cada ecuación como una recta. Donde se cruzan está la solución.',
     'ab-formula-key': 'Llave de la fórmula',
     'ab-formula-key-tip': 'Cuando factorizar es difícil, la fórmula cuadrática funciona con toda cuadrática.',
-    'game-xp': '+{n} XP en total.',
+    'game-xp': '+{n} XP en total.', 'game-xp-with-check': '+{n} XP en total, con +{a} por revisar tu trabajo.', 'game-xp-with-fix': '+{n} XP en total, con +{a} por revisar y corregir tu trabajo.',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
     'game-quest': 'El reto de hoy está terminado.',
     'game-quest-session': 'El reto de hoy está terminado. Tu sesión sigue.',
@@ -19064,7 +19064,7 @@ StepCheckBoot.add("strings.js", (function () {
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
     'game-xp-given': 'Resuelto con la línea 1 ya hecha: +{n} XP.',
-    'hud-xp-note': 'Por tu cuenta +{alone}, con ayuda +{help}. Nunca se quita nada.',
+    'hud-xp-note': 'Revisar un problema +{attempt}, y resolverlo por tu cuenta +{alone} o con ayuda +{help}. Nunca se quita nada.',
     'nm-title': 'Nombra las habilidades que usaste',
     'nm-step': 'De la línea {p} a la línea {n}',
     'nm-step-first': 'Del problema a la línea {n}',
@@ -36871,7 +36871,12 @@ StepCheckBoot.add("app.js", (function () {
       if (state.pending && state.pending.key === key && (r.firstWrong < 0 || r.firstWrong > state.pending.line) &&
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
-        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) gameXp('fixed');
+        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) {
+          var xpF = tree.meta.xp; gameXp('fixed'); xpF = tree.meta.xp - xpF;
+          state.attempt.xpFix = (state.attempt.xpFix || 0) + xpF;
+          var Nf = state.treeNote;
+          if (xpF && Nf && Nf.key === key && Nf.game && Nf.game.check === state.session.checks) { Nf.game.pre = (Nf.game.pre || 0) + xpF; Nf.game.preFix = true; }
+        }
         cameUpFixed(state.pending.line);
         hoWarmCleared(state.pending.line);
         pmFixed(r, key);
@@ -40758,7 +40763,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }
     if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills });
     inNoteCheck(r);
-    if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; gameXp('attempt'); }
+    if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; var xp0 = tree.meta.xp; gameXp('attempt'); A.xpTry = tree.meta.xp - xp0; }
     if (r.state !== 'complete') return;
     if (clWaits(r)) return;
     if (inWaits(r)) return;
@@ -41083,7 +41088,8 @@ StepCheckBoot.add("app.js", (function () {
       if (Gn.quest) lines.push(t(Gn.questSession ? 'game-quest-session' : 'game-quest'));
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
       if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : 'game-xp-alone', { n: Gn.solveXp }));
-      if (Gn.xp && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(t('game-xp', { n: Gn.xp }));
+      var xpAll = Gn.xp + (Gn.pre || 0);
+      if (xpAll && xpAll !== (Gn.why ? Gn.solveXp : 0)) lines.push(Gn.pre ? t(Gn.preFix ? 'game-xp-with-fix' : 'game-xp-with-check', { n: xpAll, a: Gn.pre }) : t('game-xp', { n: xpAll }));
     }
     if (!lines.length) return;
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true' }, icon('tree')));
@@ -41741,6 +41747,8 @@ StepCheckBoot.add("app.js", (function () {
   function gameSolved(skills, clean, changes) {
     var kind = clean ? 'solvedAlone' : 'solvedWithHelp';
     var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null, why: clean ? 'alone' : 'help', solveXp: GM.config.xp[kind] || 0 };
+    var A0 = state.attempt && state.attempt.key === problemKey() ? state.attempt : null;
+    note.pre = A0 ? (A0.xpTry || 0) + (A0.xpFix || 0) : 0; note.preFix = !!(A0 && A0.xpFix); note.check = state.session.checks;
     gameXp(kind);
     tree.meta.solved = (tree.meta.solved || 0) + 1;
     if (!clean) tree.meta.helped = (tree.meta.helped || 0) + 1;
@@ -41889,7 +41897,7 @@ StepCheckBoot.add("app.js", (function () {
     var R = GM.rocket(tree.meta, doneCount, launches, streak), parts = R.parts;
     var stats = h('ul', { class: 'hud-stats' },
       h('li', null, iconAs('star', 'hud-icon'), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
-        h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
+        h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { attempt: GM.config.xp.attempt, alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
       h('li', null, iconAs('flame', 'hud-icon'), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
       h('li', null, iconAs('snow', 'hud-icon'), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
     var RV = GM.readyView(w, isDoneId), bar = RV.bar ? h('div', { class: 'hud-ready', id: 'hud-ready' },
