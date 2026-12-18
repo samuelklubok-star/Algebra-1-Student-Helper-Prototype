@@ -9795,11 +9795,14 @@
     if (!O) { acts.appendChild(cwb); if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true }); return; }
     var words = O.back ? t(O.full ? 'diag-optional-back' : 'qc-optional-back') : O.any ? t(O.full ? 'diag-again' : 'qc-again') : t(O.full ? 'diag-start' : 'qc-start');
     var b = ssBtn('ss-checkup', 'btn--ghost', words, ssGoCheckup);
-    acts.appendChild(b);
-    if (cwb) acts.appendChild(cwb);
+    // each button with its own words: the check-up's note right under the check-up's button (the presentation review: on a
+    // phone the note sat under "Check work I already did" and read as its note)
+    var item = h('div', { class: 'ss-opt__item' }, b);
+    acts.appendChild(item);
+    if (cwb) acts.appendChild(h('div', { class: 'ss-opt__item' }, cwb));
     if (!O.back && !O.any) {
       b.setAttribute('aria-describedby', 'ss-checkup-note');
-      el.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
+      item.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
     }
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }

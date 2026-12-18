@@ -1654,6 +1654,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-opt { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-3); min-width: 0; }
 .ss-opt .ss-btn { max-width: 100%; }
 .ss-opt__note { margin: 0; }
+.ss-opt__item { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; max-width: 100%; }
+.ss-opt .ss-acts { column-gap: var(--space-3); row-gap: var(--space-3); }
 /* the progress line: one soft pill per step, its mark an icon (done: a check, now: a filled ring, coming up: an empty
    ring) and its words; the step she is on has a pen edge and bold words (never color alone) */
 .ss-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); }
@@ -43610,11 +43612,12 @@ StepCheckBoot.add("app.js", (function () {
     if (!O) { acts.appendChild(cwb); if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true }); return; }
     var words = O.back ? t(O.full ? 'diag-optional-back' : 'qc-optional-back') : O.any ? t(O.full ? 'diag-again' : 'qc-again') : t(O.full ? 'diag-start' : 'qc-start');
     var b = ssBtn('ss-checkup', 'btn--ghost', words, ssGoCheckup);
-    acts.appendChild(b);
-    if (cwb) acts.appendChild(cwb);
+    var item = h('div', { class: 'ss-opt__item' }, b);
+    acts.appendChild(item);
+    if (cwb) acts.appendChild(h('div', { class: 'ss-opt__item' }, cwb));
     if (!O.back && !O.any) {
       b.setAttribute('aria-describedby', 'ss-checkup-note');
-      el.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
+      item.appendChild(h('p', { class: 'field-note ss-opt__note', id: 'ss-checkup-note', text: t('qc-optional-note', { minutes: O.minutes }) }));
     }
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
