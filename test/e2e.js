@@ -8369,8 +8369,9 @@ async function fixes2026Words(browser) {
       ok('fix 9a-5 (' + lang + '): every tool still to earn quotes its skill', locked.length > 0 && locked.every((x) => lang === 'en' ? /Finish “[^”]+” to earn it\./.test(x) : /Termina «[^»]+» para ganarla\./.test(x)), JSON.stringify(locked));
       await page.click('#view-tab-practice');
       await page.click('#tab-which');
-      const rule = await text(page, '#which-locked p');
-      ok('fix 9a-5 (' + lang + '): "Which move comes first?" names the two skills at the end, quoted', lang === 'en' ? /^This opens after you solve one problem of each of these skills, or finish both: “[^”]+” and “[^”]+”\.$/.test(rule) : /^Resuelve un problema de «[^»]+» y uno de «[^»]+», o termina las dos habilidades, y esto se abre\.$/.test(rule), rule);
+      // (the presentation review: the locked tab names the two skills in a list of their own now, under one plain line)
+      const rule = await text(page, '#which-locked p'), names = await page.$$eval('#which-locked .which-need__name', (els) => els.map((e) => e.textContent));
+      ok('fix 9a-5 (' + lang + '): "Which move comes first?" says what opens it, then names the two skills in a list', rule === require('../src/strings.js')[lang]['wm-locked-lead'] && names.length === 2 && names.every((n) => n.length > 10), rule + ' ' + JSON.stringify(names));
       ok('fix 9a-5 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -23868,10 +23869,20 @@ let browser;
       page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
       ok('which: the topic tab is on the Practice tab', await page.$eval('#tab-which', (b) => b.textContent === 'Which move comes first?' && b.getAttribute('role') === 'tab'));
       await page.click('#tab-which');
-      const locked = await page.evaluate(() => ({ text: document.querySelector('#which-locked p').textContent, links: Array.from(document.querySelectorAll('#which-locked .tree-go')).map((b) => b.textContent.trim()),
+      // (the presentation review: the locked tab was a dashed box of the rule and two "Locked" links to the tree; now it says
+      // what opens it, one row per kind of problem with "Not solved yet" in words, and a "Try one" button that opens one)
+      const locked = await page.evaluate(() => ({ text: document.querySelector('#which-locked p').textContent,
+        rows: Array.from(document.querySelectorAll('#which-locked .which-need')).map((li) => ({ name: li.querySelector('.which-need__name').textContent, st: li.querySelector('.which-need__st').textContent, met: li.dataset.met,
+          btn: li.querySelector('button') ? li.querySelector('button').textContent + '|' + li.querySelector('button').getAttribute('aria-label') : null })),
         work: document.getElementById('work').hidden, fb: document.getElementById('feedback').hidden, items: document.querySelectorAll('.which-item').length, picker: document.getElementById('which-pick').hidden }));
-      ok('which, locked: the rule in words with links to the two skills, no sheet, no items', locked.text === RULE && locked.links.length === 2 && locked.links[0].includes(NAME('lin-combine-first')) && locked.links[1].includes(NAME('lin-vars-both-sides')) &&
+      ok('which, locked: what opens it in words, a row for each of the two skills with "Not solved yet" and "Try one", no sheet, no items', locked.text === require('../src/strings.js').en['wm-locked-lead'] && locked.rows.length === 2 &&
+        locked.rows[0].name === NAME('lin-combine-first') && locked.rows[1].name === NAME('lin-vars-both-sides') && locked.rows.every((r) => r.met === 'false' && r.st === 'Not solved yet' && r.btn === 'Try one|Try a problem: ' + r.name) &&
         locked.work && locked.fb && locked.items === 0 && locked.picker, JSON.stringify(locked));
+      // "Try one" opens an equation of that skill on the sheet (while the skill is locked on the tree), not a story
+      await page.click('#which-locked .which-need__go >> nth=0');
+      const tried = await onSheet(page);
+      ok('which, locked: "Try one" opens an equation of the first skill on the sheet', !!tried && tried.skills.includes('lin-combine-first') && !tried.story && !(await page.$eval('#work', (w) => w.hidden)), JSON.stringify(tried && { id: tried.id, skills: tried.skills }));
+      await page.click('#tab-which');
       // the tree node's box shows the rule while locked
       await page.click('#view-tab-tree');
       await treeShow(page, 'lin-distribute');
@@ -23995,7 +24006,9 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
       ok('which, Spanish: the tab', (await text(page, '#tab-which')) === '¿Qué movimiento va primero?');
       await page.click('#tab-which');
-      ok('which, Spanish, locked: the rule', (await text(page, '#which-locked p')) === 'Resuelve un problema de «' + ES_SKILLS['lin-combine-first'].name + '» y uno de «' + ES_SKILLS['lin-vars-both-sides'].name + '», o termina las dos habilidades, y esto se abre.', await text(page, '#which-locked p'));   // (review: the Spanish words of the words step)
+      ok('which, Spanish, locked: what opens it and the two skills', (await text(page, '#which-locked p')) === 'Esto se abre cuando resuelvas un problema de cada tipo de abajo.' &&
+        JSON.stringify(await page.$$eval('#which-locked .which-need__name', (els) => els.map((e) => e.textContent))) === JSON.stringify([ES_SKILLS['lin-combine-first'].name, ES_SKILLS['lin-vars-both-sides'].name]) &&
+        (await page.$$eval('#which-locked .which-need__go', (els) => els.map((e) => e.textContent).join('|'))) === 'Probar uno|Probar uno', await text(page, '#which-locked'));   // (review: the Spanish words of the words step)
       await unlockWhich(page);
       await page.click('#tab-which');
       await page.click('label[for="wm-S2-combine"]');

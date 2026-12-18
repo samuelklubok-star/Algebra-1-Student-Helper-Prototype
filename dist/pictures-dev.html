@@ -1209,9 +1209,20 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
 .which { display: flex; flex-direction: column; gap: .8rem; margin-top: .9rem; }
 .which-intro, .which-note { margin: 0; color: var(--ink-2); }
-.which-locked { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 2px dashed var(--rule-strong); border-radius: var(--radius); }
+/* locked: the lead line, then one row per kind of problem (its icon, its name and "Solved" / "Not solved yet", and "Try one") */
+.which-locked { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); box-shadow: var(--shadow-1); }
 .which-locked p { margin: 0; }
 .which-locked ul, .tree-which ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.which-locked .which-needs { flex-direction: column; flex-wrap: nowrap; gap: var(--space-2); }
+.which-need { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--rule); min-width: 0; }
+.which-need__words { flex: 1 1 14rem; display: flex; flex-direction: column; min-width: 0; }
+.which-need__name { font-weight: 600; overflow-wrap: anywhere; }
+.which-need__st { font-size: .85rem; color: var(--ink-2); }
+.which-need[data-met="true"] .which-need__st { color: var(--ok); font-weight: 700; }
+.which-need .which-item__st { flex: none; align-self: flex-start; margin-top: .1rem; }
+.which-need__go { flex: none; margin-left: auto; }
+/* a phone: the button under the words, lined up with them, at its own width (one size for "Try one" filled or outlined) */
+@media (max-width: 30rem) { .which-need__go, .which-need .btn--primary { width: auto; margin-left: calc(1.35rem + var(--space-3)); } }
 .which-items { display: flex; flex-direction: column; gap: .6rem; }
 .which-item { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); box-shadow: var(--shadow-1); min-width: 0; }
 .which-item legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: 0 .3rem; font-size: 1.1rem; font-weight: 700; }
@@ -1244,7 +1255,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 @media (forced-colors: active) {
   .which-choice:has(input:checked) { border: 2px solid Highlight; }
   .which-fb { border-left-color: CanvasText; }
-  .which-pick, .which-item, .tree-which { border-color: CanvasText; }
+  .which-pick, .which-item, .tree-which, .which-locked, .which-need { border-color: CanvasText; }
   .which-item__st .which-ico { border-color: CanvasText; }
 }
 /* "Read aloud" (six improvements, Part 1, item 1): one button per card, at least 44 px tall, a speaker and its own
@@ -17576,6 +17587,8 @@ html { scrollbar-gutter: stable; }
     // Algebra 1 plan, part 2, item 2: "Which move comes first?" (the sort, the reason, mixed practice, the tree box)
     'tab-which': 'Which move comes first?',
     'wm-locked': 'This opens after you solve one problem of each of these skills, or finish both: “{a}” and “{b}”.',
+    'wm-locked-lead': 'This opens after you solve one problem of each kind below.',
+    'wm-need-yes': 'Solved', 'wm-need-no': 'Not solved yet', 'wm-need-try': 'Try one', 'wm-need-try-aria': 'Try a problem: {name}',
     'wm-intro': 'Before you solve, pick the first move for each equation. You can change your pick after you see the reason.',
     'wm-bin-distribute': 'Distribute first',
     'wm-bin-combine': 'Combine like terms first, on one side',
@@ -19309,6 +19322,8 @@ html { scrollbar-gutter: stable; }
     // Algebra 1 plan, part 2, item 2: "Which move comes first?"
     'tab-which': '¿Qué movimiento va primero?',
     'wm-locked': 'Resuelve un problema de «{a}» y uno de «{b}», o termina las dos habilidades, y esto se abre.',
+    'wm-locked-lead': 'Esto se abre cuando resuelvas un problema de cada tipo de abajo.',
+    'wm-need-yes': 'Resuelto', 'wm-need-no': 'Sin resolver todavía', 'wm-need-try': 'Probar uno', 'wm-need-try-aria': 'Probar un problema: {name}',
     'wm-intro': 'Antes de resolver, elige el primer movimiento para cada ecuación. Puedes cambiar tu elección después de ver la razón.',
     'wm-bin-distribute': 'Distribuir primero',
     'wm-bin-combine': 'Juntar términos semejantes primero, en un lado',

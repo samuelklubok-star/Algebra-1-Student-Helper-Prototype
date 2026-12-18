@@ -6714,11 +6714,12 @@
     return ids.map(function (pid, i) { return { pid: pid, i: i, level: problemLevel(practice(pid)) }; })
       .sort(function (a, b) { return a.level - b.level || a.i - b.i; }).map(function (x) { return x.pid; });
   }
-  function practiceSkill(id) {
+  function practiceSkill(id, opts) {
     var v = PG.view(tree.cat, tree.prog, id, today()), solved = (tree.prog.skills[id] || { clean: [] }).clean;
     // never one whose worked lines the "Quick review" showed this visit, nor one finished this visit (in "Today's session"
-    // or with help: solving it again would not count, ideas step 9 review)
-    var next = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && !state.session.finished[pid] && practice(pid) && !reviewShown(pid); })[0];
+    // or with help: solving it again would not count, ideas step 9 review); opts.plain: an equation before a story
+    var cands = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && !state.session.finished[pid] && practice(pid) && !reviewShown(pid); });
+    var next = (opts && opts.plain && cands.filter(function (pid) { return !practice(pid).story; })[0]) || cands[0];
     showView('practice');
     if (next) {
       selectTopic(practice(next).topic);
@@ -8183,14 +8184,22 @@
     body.appendChild(box);
     if (!whichReady()) return;
     if (!whichUnlocked()) {
-      var ul = h('ul');
+      // what opens it, one row per kind of problem: solved yet or not, in words and an icon, and a button that opens one
+      // of that kind on the sheet now (practiceSkill: also while the skill is locked on the tree; its solve still counts)
+      var ul = h('ul', { class: 'which-needs' }), first = true;
       (WMC.unlockAfter || []).forEach(function (id) {
-        var st = nodeStatus(id);
-        ul.appendChild(h('li', null, h('button', { type: 'button', class: 'tree-go', 'aria-label': t('tree-go-aria', { name: skillName(id) }) + (st ? ' (' + t(ST_ICON[st]) + ')' : ''),
-          onclick: function () { selectSkill(id, true); } }, iconAs('next', 'tree-go__arrow'), h('span', { text: skillName(id) }),
-          st ? h('span', { class: 'tree-go__st tree-go__st--' + st, text: ' · ' + t(ST_ICON[st]) }) : null)));
+        var met = WM.unlocked(tree.prog, tree.cat, { config: { which: { unlockAfter: [id] } } });
+        var li = h('li', { class: 'which-need', 'data-met': met ? 'true' : 'false' },
+          h('span', { class: 'which-item__st' + (met ? ' is-works' : ''), 'data-st': met ? 'works' : 'none' }, h('span', { class: 'which-ico', 'aria-hidden': 'true' }, met ? icon('check') : null)),
+          h('span', { class: 'which-need__words' }, h('span', { class: 'which-need__name', text: skillName(id) }), h('span', { class: 'which-need__st', text: t(met ? 'wm-need-yes' : 'wm-need-no') })));
+        if (!met) {
+          li.appendChild(h('button', { type: 'button', class: 'btn ' + (first ? 'btn--primary' : 'btn--ghost') + ' which-need__go', 'data-skill': id, 'aria-label': t('wm-need-try-aria', { name: skillName(id) }),
+            onclick: function () { practiceSkill(id, { plain: true }); } }, t('wm-need-try')));
+          first = false;
+        }
+        ul.appendChild(li);
       });
-      box.appendChild(h('div', { class: 'which-locked', id: 'which-locked' }, h('p', { text: whichLockedText() }), ul));
+      box.appendChild(h('div', { class: 'which-locked', id: 'which-locked' }, h('p', { class: 'which-locked__lead', text: t('wm-locked-lead') }), ul));
       return;
     }
     var v = whichView();
