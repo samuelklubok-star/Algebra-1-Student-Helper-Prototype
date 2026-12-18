@@ -177,6 +177,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .skip-link:focus, .skip-link:focus-visible { top: var(--space-2); }
 /* K22: "line n" in a flagged line's heading is a button that goes to that line: underlined, never shown by color alone */
 .go-line { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.math-run { white-space: nowrap; }   /* a short run of math stays on one line (mathRuns in src/app.js) */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertical-align: baseline; }
 /* math text: the problem, the student's lines and every line of math shown back (worked examples, the math keys, the
@@ -4747,7 +4748,23 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
     function langAttr() { return lang === 'es' && !student ? 'es' : null; }
     function nameOf(id) { return student ? M.skills[id].plain : M.skills[id].name; }
-    function skillName(id) { return h('span', { lang: langAttr(), text: nameOf(id) }); }
+    // a skill's name; a short run of math in it stays on one line ("Factor a trinomial x² + bx + c" never leaves the c alone)
+    var MATH_TERM = '[\u2212+\\-]?(?:[0-9A-Za-z.\u221a\u00b2\u00b3\u00b9\u2070\u2074-\u2079()|]|\\^)+';
+    var MATH_OP = '[+\u2212\\-=<>\u2264\u2265\u00b7\u00d7\u00f7/\u00b1]';
+    var MATH_RUN = new RegExp(MATH_TERM + '(?:(?:\\s+' + MATH_OP + '\\s+|' + MATH_OP + ')' + MATH_TERM + ')+', 'g');
+    function keepMath(text) {
+      var out = [], last = 0, m;
+      MATH_RUN.lastIndex = 0;
+      while ((m = MATH_RUN.exec(text))) {
+        if (m[0].length > 26 || !/[0-9]|\s[+\u2212\-=<>\u2264\u2265\u00b7\u00d7\u00f7\u00b1]\s/.test(m[0])) continue;
+        if (m.index > last) out.push(text.slice(last, m.index));
+        out.push(h('span', { 'class': 'te-keep', text: m[0] }));
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) out.push(text.slice(last));
+      return out;
+    }
+    function skillName(id) { return h('span', { lang: langAttr() }, keepMath(String(nameOf(id)))); }
     // a region's name; a part in parentheses stays on one line ("Ground work (grades 6–8)" never breaks after the dash)
     function regionName(u) {
       var name = M.regions[u].name, m = /^(.*\S)(\s+)(\([^()]*\))$/.exec(name);

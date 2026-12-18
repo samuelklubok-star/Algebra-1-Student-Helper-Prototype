@@ -742,7 +742,23 @@
     function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
     function langAttr() { return lang === 'es' && !student ? 'es' : null; }
     function nameOf(id) { return student ? M.skills[id].plain : M.skills[id].name; }
-    function skillName(id) { return h('span', { lang: langAttr(), text: nameOf(id) }); }
+    // a skill's name; a short run of math in it stays on one line ("Factor a trinomial x² + bx + c" never leaves the c alone)
+    var MATH_TERM = '[\u2212+\\-]?(?:[0-9A-Za-z.\u221a\u00b2\u00b3\u00b9\u2070\u2074-\u2079()|]|\\^)+';
+    var MATH_OP = '[+\u2212\\-=<>\u2264\u2265\u00b7\u00d7\u00f7/\u00b1]';
+    var MATH_RUN = new RegExp(MATH_TERM + '(?:(?:\\s+' + MATH_OP + '\\s+|' + MATH_OP + ')' + MATH_TERM + ')+', 'g');
+    function keepMath(text) {
+      var out = [], last = 0, m;
+      MATH_RUN.lastIndex = 0;
+      while ((m = MATH_RUN.exec(text))) {
+        if (m[0].length > 26 || !/[0-9]|\s[+\u2212\-=<>\u2264\u2265\u00b7\u00d7\u00f7\u00b1]\s/.test(m[0])) continue;
+        if (m.index > last) out.push(text.slice(last, m.index));
+        out.push(h('span', { 'class': 'te-keep', text: m[0] }));
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) out.push(text.slice(last));
+      return out;
+    }
+    function skillName(id) { return h('span', { lang: langAttr() }, keepMath(String(nameOf(id)))); }
     // a region's name; a part in parentheses stays on one line ("Ground work (grades 6–8)" never breaks after the dash)
     function regionName(u) {
       var name = M.regions[u].name, m = /^(.*\S)(\s+)(\([^()]*\))$/.exec(name);

@@ -181,6 +181,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .skip-link:focus, .skip-link:focus-visible { top: var(--space-2); }
 /* K22: "line n" in a flagged line's heading is a button that goes to that line: underlined, never shown by color alone */
 .go-line { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.math-run { white-space: nowrap; }   /* a short run of math stays on one line (mathRuns in src/app.js) */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertical-align: baseline; }
 /* math text: the problem, the student's lines and every line of math shown back (worked examples, the math keys, the
@@ -22607,7 +22608,22 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
     function langAttr() { return lang === 'es' && !student ? 'es' : null; }
     function nameOf(id) { return student ? M.skills[id].plain : M.skills[id].name; }
-    function skillName(id) { return h('span', { lang: langAttr(), text: nameOf(id) }); }
+    var MATH_TERM = '[\u2212+\\-]?(?:[0-9A-Za-z.\u221a\u00b2\u00b3\u00b9\u2070\u2074-\u2079()|]|\\^)+';
+    var MATH_OP = '[+\u2212\\-=<>\u2264\u2265\u00b7\u00d7\u00f7/\u00b1]';
+    var MATH_RUN = new RegExp(MATH_TERM + '(?:(?:\\s+' + MATH_OP + '\\s+|' + MATH_OP + ')' + MATH_TERM + ')+', 'g');
+    function keepMath(text) {
+      var out = [], last = 0, m;
+      MATH_RUN.lastIndex = 0;
+      while ((m = MATH_RUN.exec(text))) {
+        if (m[0].length > 26 || !/[0-9]|\s[+\u2212\-=<>\u2264\u2265\u00b7\u00d7\u00f7\u00b1]\s/.test(m[0])) continue;
+        if (m.index > last) out.push(text.slice(last, m.index));
+        out.push(h('span', { 'class': 'te-keep', text: m[0] }));
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) out.push(text.slice(last));
+      return out;
+    }
+    function skillName(id) { return h('span', { lang: langAttr() }, keepMath(String(nameOf(id)))); }
     function regionName(u) {
       var name = M.regions[u].name, m = /^(.*\S)(\s+)(\([^()]*\))$/.exec(name);
       if (!m) return h('span', { lang: langAttr(), text: name });
@@ -35683,8 +35699,18 @@ StepCheckBoot.add("app.js", (function () {
     s = prose ? s.replace(/(^|[\s(=<>+≤≥·])-(?=[\s0-9a-z(.])/g, '$1−') : s.replace(/-/g, function (m, i) {
       return /[A-Za-z]/.test(s.charAt(i - 1)) && /^[A-Za-z]{3,}(?![0-9^(])/.test(s.slice(i + 1)) ? '-' : '−';
     });
-    var frag = document.createDocumentFragment(), buf = '';
-    var flush = function () { if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ''; } };
+    var frag = document.createDocumentFragment();
+    mathRuns(s).forEach(function (piece) {
+      if (!piece.math) { powersInto(frag, piece.text); return; }
+      var run = h('span', { class: 'math-run' });
+      powersInto(run, piece.text);
+      frag.appendChild(run);
+    });
+    return frag;
+  }
+  function powersInto(into, s) {
+    var buf = '';
+    var flush = function () { if (buf) { into.appendChild(document.createTextNode(buf)); buf = ''; } };
     for (var i = 0; i < s.length; i++) {
       var ch = s[i];
       if (ch === '^') {
@@ -35700,11 +35726,29 @@ StepCheckBoot.add("app.js", (function () {
           var m = /^[−-]?[0-9a-z.]+/.exec(s.slice(i + 1));
           if (m) { exp = m[0]; i += m[0].length; }
         }
-        if (exp) { flush(); frag.appendChild(h('sup', { text: exp })); continue; }
+        if (exp) { flush(); into.appendChild(h('sup', { text: exp })); continue; }
       }
       buf += ch;
     }
     flush();
+  }
+  var MATH_TERM = '[−+\\-]?(?:[0-9A-Za-z.√²³¹⁰⁴-⁹()|]|\\^)+';
+  var MATH_OP = '[+−\\-=<>≤≥·×÷/±≠]', MATH_RUN_RE = new RegExp(MATH_TERM + '(?:(?:\\s+' + MATH_OP + '\\s+|' + MATH_OP + ')' + MATH_TERM + ')+', 'g'), MATH_RUN_MAX = 26;
+  function mathRuns(text) {
+    var s = String(text == null ? '' : text), out = [], last = 0, m;
+    MATH_RUN_RE.lastIndex = 0;
+    while ((m = MATH_RUN_RE.exec(s))) {
+      if (m[0].length > MATH_RUN_MAX || !/[0-9]|\s[+−\-=<>≤≥·×÷±]\s/.test(m[0])) continue;
+      if (m.index > last) out.push({ text: s.slice(last, m.index), math: false });
+      out.push({ text: m[0], math: true });
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) out.push({ text: s.slice(last), math: false });
+    return out;
+  }
+  function mathKeep(text) {
+    var frag = document.createDocumentFragment();
+    mathRuns(text).forEach(function (piece) { frag.appendChild(piece.math ? h('span', { class: 'math-run', text: piece.text }) : document.createTextNode(piece.text)); });
     return frag;
   }
   function esWords(text) {
@@ -41308,7 +41352,7 @@ StepCheckBoot.add("app.js", (function () {
     var s = Gq.st.screen, max = Gq.Q.maxCards;
     if (s.kind === 'card') {
       el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: s.n, max: max }) }));
-      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: qcFirstSentence(s.skill) });
+      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill }, mathKeep(qcFirstSentence(s.skill)));
       el.appendChild(head);
       el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
       if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill])), gdGivenFigs(s.sample.text, s.sample.textEs, el)));
@@ -45771,7 +45815,7 @@ StepCheckBoot.add("app.js", (function () {
       el.appendChild(stBox);
       if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, iconAs('star', 'tree-named__icon'), ' ', t('nm-node', { n: nmNumber(v.named) })));
     }
-    if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc', text: skillDescription(sk) }), glReady() && GL.dataSkill(sk)));
+    if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc' }, mathKeep(skillDescription(sk))), glReady() && GL.dataSkill(sk)));
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids) : h('p', { text: none })); };
     var above = v && v.status === 'locked' && !v.unlocked && v.missing && v.missing.length ? v.missing : [];
     var doneNeeds = n.prerequisites.filter(function (id) { return above.indexOf(id) < 0; });

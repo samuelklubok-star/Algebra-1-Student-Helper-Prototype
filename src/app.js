@@ -274,8 +274,20 @@
     s = prose ? s.replace(/(^|[\s(=<>+≤≥·])-(?=[\s0-9a-z(.])/g, '$1−') : s.replace(/-/g, function (m, i) {
       return /[A-Za-z]/.test(s.charAt(i - 1)) && /^[A-Za-z]{3,}(?![0-9^(])/.test(s.slice(i + 1)) ? '-' : '−';
     });
-    var frag = document.createDocumentFragment(), buf = '';
-    var flush = function () { if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ''; } };
+    var frag = document.createDocumentFragment();
+    // a short run of math ("3x + 5 = 20", "y < 2x + 3", "5 − (−2)") stays on one line (mathRuns)
+    mathRuns(s).forEach(function (piece) {
+      if (!piece.math) { powersInto(frag, piece.text); return; }
+      var run = h('span', { class: 'math-run' });
+      powersInto(run, piece.text);
+      frag.appendChild(run);
+    });
+    return frag;
+  }
+  // text with "^" powers into a parent: each power raised (<sup>), the rest as text
+  function powersInto(into, s) {
+    var buf = '';
+    var flush = function () { if (buf) { into.appendChild(document.createTextNode(buf)); buf = ''; } };
     for (var i = 0; i < s.length; i++) {
       var ch = s[i];
       if (ch === '^') {
@@ -291,11 +303,34 @@
           var m = /^[−-]?[0-9a-z.]+/.exec(s.slice(i + 1));
           if (m) { exp = m[0]; i += m[0].length; }
         }
-        if (exp) { flush(); frag.appendChild(h('sup', { text: exp })); continue; }
+        if (exp) { flush(); into.appendChild(h('sup', { text: exp })); continue; }
       }
       buf += ch;
     }
     flush();
+  }
+  // the presentation review: math broke across lines ("3x + 5 = / 20", "y < 2x + / 3?", "5 / − (−2)"). A run of math is
+  // terms joined by signs (+ − = < > ≤ ≥ · × ÷ / ±); a short one (at most MATH_RUN_MAX characters) is kept on one line
+  // by its own span (.math-run: white-space nowrap), a longer one may still wrap. The words of the text are unchanged.
+  var MATH_TERM = '[−+\\-]?(?:[0-9A-Za-z.√²³¹⁰⁴-⁹()|]|\\^)+';
+  // (a sign joins two terms with a space on both sides or on neither: "like −2(x − 5)" keeps "like" apart)
+  var MATH_OP = '[+−\\-=<>≤≥·×÷/±≠]', MATH_RUN_RE = new RegExp(MATH_TERM + '(?:(?:\\s+' + MATH_OP + '\\s+|' + MATH_OP + ')' + MATH_TERM + ')+', 'g'), MATH_RUN_MAX = 26;
+  function mathRuns(text) {
+    var s = String(text == null ? '' : text), out = [], last = 0, m;
+    MATH_RUN_RE.lastIndex = 0;
+    while ((m = MATH_RUN_RE.exec(s))) {
+      if (m[0].length > MATH_RUN_MAX || !/[0-9]|\s[+−\-=<>≤≥·×÷±]\s/.test(m[0])) continue;   // (never a word with a hyphen)
+      if (m.index > last) out.push({ text: s.slice(last, m.index), math: false });
+      out.push({ text: m[0], math: true });
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) out.push({ text: s.slice(last), math: false });
+    return out;
+  }
+  // plain words with their short math runs kept on one line (a skill's description in the tree's drawer)
+  function mathKeep(text) {
+    var frag = document.createDocumentFragment();
+    mathRuns(text).forEach(function (piece) { frag.appendChild(piece.math ? h('span', { class: 'math-run', text: piece.text }) : document.createTextNode(piece.text)); });
     return frag;
   }
   // a line of math shown on the Spanish page (a worked example, a solution, a sample's line): the word between two
@@ -7036,7 +7071,7 @@
     var s = Gq.st.screen, max = Gq.Q.maxCards;
     if (s.kind === 'card') {
       el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: s.n, max: max }) }));
-      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, text: qcFirstSentence(s.skill) });
+      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill }, mathKeep(qcFirstSentence(s.skill)));
       el.appendChild(head);
       el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
       if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill])), gdGivenFigs(s.sample.text, s.sample.textEs, el)));
@@ -12355,7 +12390,7 @@
       if (v.named > 0) el.appendChild(h('p', { class: 'tree-named', 'data-named': nmNumber(v.named) }, iconAs('star', 'tree-named__icon'), ' ', t('nm-node', { n: nmNumber(v.named) })));
     }
     // the skill's description: its math words can be tapped ("range" is the data meaning for a statistics skill)
-    if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc', text: skillDescription(sk) }), glReady() && GL.dataSkill(sk)));
+    if (sk.studentDescription) el.appendChild(glMark(h('p', { class: 'tree-desc', id: 'tree-desc' }, mathKeep(skillDescription(sk))), glReady() && GL.dataSkill(sk)));
     var list = function (title, ids, none) { return h('div', null, h('h4', { text: title }), ids.length ? goList(ids) : h('p', { text: none })); };
     // a locked skill's status box already lists the prerequisites still to do: "Needs first" names each skill once
     // (the done ones here, and a line pointing up at the others), so a screen reader never hears a button twice
