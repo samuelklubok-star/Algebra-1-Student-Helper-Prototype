@@ -1329,6 +1329,44 @@ button.find-choice[aria-disabled="true"] { cursor: default; color: var(--ink-3);
 .find-side__line { font-size: 1.15rem; font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; }
 .find-side__move, .find-side__what { font-size: .92rem; color: var(--ink-2); }
 .find-picture { margin: 0; }
+/* step-asking, "What is it asking?" (src/app.js): the own-words box, the three choices and "Find: …" over the work. While
+   the first two steps show on a word problem, #work.is-asking keeps the sheet and its tools away (they come back as the
+   work opens); the check-up's box (.ask--qc) sits under the question. */
+#work.is-asking > #lines, #work.is-asking > .sheet-tools, #work.is-asking > .check-row, #work.is-asking > #grid-panel,
+#work.is-asking > #explore-offer, #work.is-asking > #explore, #work.is-asking > #ss-sure, #work.is-asking > #next-offer,
+#work.is-asking > #sample-undo, #work.is-asking > #example-note, #work.is-asking .sheet-more { display: none; }
+.ask { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-3) 0; }
+.ask[hidden] { display: none; }
+.ask__step { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-left: 4px solid var(--pen); border-radius: var(--radius-sm); background: var(--sheet); }
+.ask__step.ask__work { border-left-color: var(--ok); gap: var(--space-1); }
+.ask__label, .ask__title { font-weight: 700; margin: 0; }
+.ask__step .field-note { margin: 0; }
+.ask__words { min-height: 44px; width: 100%; max-width: 34rem; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); color: var(--ink); font: inherit; }
+.ask__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.ask__acts .btn { min-height: 44px; }
+.ask__msg { color: var(--ink-2); }
+.ask__choices { display: flex; flex-direction: column; gap: .4rem; }
+.ask__choice { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 44px; padding: var(--space-2) var(--space-4); text-align: left; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.ask__choice:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
+.ask__choice[aria-disabled="true"] { cursor: default; }
+.ask__choice.is-off { color: var(--ink-3); border-style: dashed; }
+.ask__choice.is-right { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ink); }
+.ask__mark { display: inline-grid; flex: none; }
+.ask__mark svg { width: 1rem; height: 1rem; }
+.ask__choice.is-right .ask__mark, .ask__yes .ask__mark { color: var(--ok); }
+.ask__choice-words { flex: 1 1 auto; min-width: 0; }
+.ask__tag { flex: none; white-space: nowrap; margin-left: auto; padding: .05rem var(--space-3); border-radius: var(--radius-pill); background: var(--neutral-soft); font-size: var(--step--1); font-weight: 700; color: var(--ink-2); }
+.ask__hint { margin: 0; padding: var(--space-2) var(--space-3); border-left: 4px solid var(--pen); background: var(--pen-soft); border-radius: var(--radius-sm); }
+.ask__yes { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-weight: 700; }
+.ask__yours { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.ask__yours-label { font-weight: 700; }
+.ask__find { margin: 0; font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+.qc-answer--steps { min-height: 6rem; resize: vertical; }
+@media (forced-colors: active) {
+  .ask__step, .ask__choice, .ask__words { border-color: CanvasText; }
+  .ask__choice.is-right { border-color: Highlight; }
+  .ask__hint { border-left-color: Highlight; }
+}
 .find-next { font-weight: 700; }
 .tree-find { margin-top: .9rem; padding: .7rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--pen-soft); }
 .tree-find h4 { margin: 0 0 .3rem; }
@@ -16651,6 +16689,103 @@ html { scrollbar-gutter: stable; }
     'qc-region-offer': 'Quick check for this region: about {minutes} minutes.',
     'qc-region-go': 'Check this region', 'qc-region-not-now': 'Not now',
     'qc-region-title': 'Quick check: {region}',
+    // "What is it asking?" (step-asking, src/asking.js): before the work box of a word problem or a quick check-up
+    // question, the student says in their own words what the question wants (never graded, kept on screen only, never
+    // stored or sent), picks what the answer will be from three choices, and sees "Find: …" over the work; in the
+    // check-up a right answer also needs one step of the student's own. The choices' words are the ask-g-, ask-stat- and
+    // ask-q- keys, filled with the problem's letters and its story's own words for the letter.
+    'ask-aria': 'What is it asking?',
+    'ask-words-label': 'In your own words, what does the question want you to find?',
+    'ask-words-note': 'A few words are enough. Nobody checks this, and it is not saved.',
+    'ask-words-short': 'Type a few words first, or press Skip.',
+    'ask-words-go': 'Next', 'ask-words-skip': 'Skip',
+    'ask-words-yours': 'Your words:',
+    'ask-pick-title': 'What is it asking?',
+    'ask-pick-lead': 'Pick what your answer will be.',
+    'ask-pick-yes': 'Yes. That is what it asks.',
+    'ask-pick-shown': 'This is what it asks. You can go on now.',
+    'ask-pick-go': 'Next',
+    'ask-off': 'Not this one',
+    'ask-find': 'Find: {goal}',
+    'ask-hint-story': 'Read the question at the end of the story again. What does it ask you to find?',
+    'ask-hint-sign': 'Look at the first word and at the sign in the middle. Together they tell what your answer will show.',
+    'ask-hint-verb': 'Look at the first word of the problem again. It tells what your answer will show.',
+    'ask-hint-letters': 'Count the letters in the problem. Your answer needs a value for each one.',
+    'ask-hint-data': 'Look at the words right after “Find the”. They name what you need.',
+    'ask-hint-graph': 'Read the problem again, slowly. It says what to show or find on the graph.',
+    'ask-proof-label': 'Show one step, then your answer.',
+    'ask-proof-prompt': 'Write one step of your work, then your answer at the end.',
+    'ask-proof-once': 'Show one step that gets you there.',
+    'ask-g-value': 'the value of {v}',
+    'ask-g-values': 'every value of {v} that works (there can be two)',
+    'ask-g-range': 'all the values of {v} that work, as an inequality',
+    'ask-g-one-value': 'just one value of {v}',
+    'ask-g-exact': 'one exact value of {v}, with an = sign',
+    'ask-g-simpler': 'a shorter expression that is equal to it',
+    'ask-g-simpler-letter': 'a shorter expression with {v} in it',
+    'ask-g-product': 'the expression written as a product (things multiplied)',
+    'ask-g-zeros': 'the values of {v} that make it equal 0',
+    'ask-g-expanded': 'the expression multiplied out, with no parentheses',
+    'ask-g-number': 'one number',
+    'ask-g-evaluate': 'one number: the value of the expression',
+    'ask-g-letter-expr': 'an expression with a letter in it',
+    'ask-g-equation': 'an equation with an = sign',
+    'ask-g-story-equation': 'an equation that fits the story',
+    'ask-g-point': 'the values of {a} and {b} that work in both equations',
+    'ask-g-only': 'only the value of {v}',
+    'ask-g-formula': 'the formula with {v} alone on one side',
+    'ask-g-formula-number': 'one number for {v}',
+    'ask-g-rule': 'a rule for {f}',
+    'ask-g-one-point': 'one point (x, y)',
+    'ask-g-exp-rule': 'a formula with {v} in it',
+    'ask-g-next-number': 'the next number in the list',
+    'ask-g-vertex': 'the vertex: the point where the curve turns',
+    'ask-g-x-cross': 'where the curve crosses the x-axis',
+    'ask-g-y-cross': 'where the curve crosses the y-axis',
+    'ask-g-vertex-form': 'the equation in vertex form',
+    'ask-g-vertex-only': 'only the vertex point',
+    'ask-g-expanded-eq': 'the equation multiplied out, with no parentheses',
+    'ask-g-words': 'an expression with {v} in it',
+    'ask-g-slope': 'the slope of the line',
+    'ask-g-y-cross-line': 'where the line crosses the y-axis',
+    'ask-g-line-eq': 'the equation of the line',
+    'ask-g-axes': 'where the graph crosses each axis',
+    'ask-g-top-point': 'the highest point of the graph',
+    'ask-g-domain-range': 'the inputs and outputs the graph covers (domain and range)',
+    'ask-g-cross': 'the point where the lines cross',
+    'ask-g-slope-one': 'the slope of one line',
+    'ask-g-y-cross-one': 'where one line crosses the y-axis',
+    'ask-g-shade': 'a boundary line and the side to shade',
+    'ask-g-grid-point': 'one point on the grid',
+    'ask-g-line-draw': 'a line through points of the equation',
+    'ask-g-shaded': 'a shaded part of the grid',
+    'ask-g-curve': 'points on the graph that show its shape',
+    'ask-g-slope-line': 'the slope of a line',
+    'ask-g-plot-line': 'one point on the number line',
+    'ask-g-shaded-line': 'a shaded part of the number line',
+    'ask-g-line-on-grid': 'a line drawn on the grid',
+    'ask-g-plot-grid': 'one point on the grid',
+    'ask-g-distance': 'how far it is from the start',
+    'ask-g-what': '{what} ({v})',
+    'ask-g-above': 'the x-values where the graph is above the x-axis', 'ask-g-below': 'the x-values where the graph is below the x-axis',
+    'ask-g-up': 'the x-values where the graph goes up', 'ask-g-down': 'the x-values where the graph goes down',
+    'ask-g-up-max': 'where the graph goes up, and its highest value', 'ask-g-up-min': 'where the graph goes up, and its lowest value',
+    'ask-g-down-max': 'where the graph goes down, and its highest value', 'ask-g-down-min': 'where the graph goes down, and its lowest value',
+    'ask-g-range-graph': 'the outputs the graph covers (its range)', 'ask-g-domain-graph': 'the inputs the graph covers (its domain)',
+    'ask-g-ineq-write': 'an inequality with {a} and {b} in it', 'ask-g-eq-write': 'an equation with {a} and {b} in it',
+    'ask-g-equation-letters': 'an equation with {a} and {b} in it',
+    'ask-stat-median': 'the median (the middle value)', 'ask-stat-mean': 'the mean (the average)',
+    'ask-stat-mode': 'the mode (the value that shows up most)', 'ask-stat-range': 'the range (the biggest minus the smallest)',
+    'ask-stat-iqr': 'the interquartile range (Q3 minus Q1)', 'ask-stat-q1': 'the first quartile (Q1)',
+    'ask-stat-five': 'the five-number summary', 'ask-stat-s': 'the standard deviation (how spread out the data are)',
+    'ask-stat-sigma': 'the standard deviation (how spread out the data are)', 'ask-stat-count': 'how many values are in one interval',
+    'ask-stat-r': 'the correlation coefficient r',
+    'ask-q-money': 'an amount of money', 'ask-q-weeks': 'a number of weeks', 'ask-q-days': 'a number of days', 'ask-q-hours': 'a number of hours',
+    'ask-q-minutes': 'a number of minutes', 'ask-q-seconds': 'a number of seconds', 'ask-q-months': 'a number of months', 'ask-q-years': 'a number of years',
+    'ask-q-gallons': 'a number of gallons', 'ask-q-liters': 'a number of liters', 'ask-q-miles': 'a number of miles', 'ask-q-feet': 'a length in feet',
+    'ask-q-meters': 'a length in meters', 'ask-q-inches': 'a length in inches', 'ask-q-pounds': 'a weight in pounds', 'ask-q-people': 'a number of people',
+    'ask-q-tickets': 'a number of tickets', 'ask-q-cookies': 'a number of cookies', 'ask-q-gigabytes': 'a number of gigabytes', 'ask-q-bacteria': 'a number of bacteria',
+    'ask-q-temperature': 'a temperature',
     // the unlock check for a locked skill (part 2, section 6)
     'unl-offer': 'Unlock with a quick check',
     'unl-offer-title': 'Want to open this skill now?',
@@ -18281,6 +18416,99 @@ html { scrollbar-gutter: stable; }
     'qc-region-offer': 'Chequeo rápido de esta región: unos {minutes} minutos.',
     'qc-region-go': 'Chequear esta región', 'qc-region-not-now': 'Ahora no',
     'qc-region-title': 'Chequeo de esta región: {region}',
+    // "¿Qué te pide?" (step-asking, src/asking.js)
+    'ask-aria': '¿Qué te pide?',
+    'ask-words-label': 'Con tus propias palabras, ¿qué te pide encontrar la pregunta?',
+    'ask-words-note': 'Unas pocas palabras bastan. Nadie lo revisa y no se guarda.',
+    'ask-words-short': 'Escribe unas palabras primero, o presiona Saltar.',
+    'ask-words-go': 'Siguiente', 'ask-words-skip': 'Saltar',
+    'ask-words-yours': 'Tus palabras:',
+    'ask-pick-title': '¿Qué te pide?',
+    'ask-pick-lead': 'Elige cómo será tu respuesta.',
+    'ask-pick-yes': 'Sí. Eso es lo que pide.',
+    'ask-pick-shown': 'Esto es lo que pide. Ya puedes seguir.',
+    'ask-pick-go': 'Siguiente',
+    'ask-off': 'Esta no',
+    'ask-find': 'Busca: {goal}',
+    'ask-hint-story': 'Vuelve a leer la pregunta al final de la historia. ¿Qué te pide encontrar?',
+    'ask-hint-sign': 'Mira la primera palabra y el signo del medio. Juntos dicen qué mostrará tu respuesta.',
+    'ask-hint-verb': 'Vuelve a mirar la primera palabra del problema. Dice qué mostrará tu respuesta.',
+    'ask-hint-letters': 'Cuenta las letras del problema. Tu respuesta necesita un valor para cada una.',
+    'ask-hint-data': 'Mira las palabras que siguen a “Halla”. Dicen lo que necesitas.',
+    'ask-hint-graph': 'Vuelve a leer el problema despacio. Dice qué mostrar o encontrar en la gráfica.',
+    'ask-proof-label': 'Muestra un paso y luego tu respuesta.',
+    'ask-proof-prompt': 'Escribe un paso de tu trabajo y luego tu respuesta al final.',
+    'ask-proof-once': 'Muestra un paso que te lleve ahí.',
+    'ask-g-value': 'el valor de {v}',
+    'ask-g-values': 'cada valor de {v} que funciona (puede haber dos)',
+    'ask-g-range': 'todos los valores de {v} que funcionan, como una desigualdad',
+    'ask-g-one-value': 'solo un valor de {v}',
+    'ask-g-exact': 'un valor exacto de {v}, con un signo =',
+    'ask-g-simpler': 'una expresión más corta que vale lo mismo',
+    'ask-g-simpler-letter': 'una expresión más corta con {v}',
+    'ask-g-product': 'la expresión escrita como un producto (cosas multiplicadas)',
+    'ask-g-zeros': 'los valores de {v} que la hacen igual a 0',
+    'ask-g-expanded': 'la expresión multiplicada, sin paréntesis',
+    'ask-g-number': 'un solo número',
+    'ask-g-evaluate': 'un solo número: el valor de la expresión',
+    'ask-g-letter-expr': 'una expresión con una letra',
+    'ask-g-equation': 'una ecuación con un signo =',
+    'ask-g-story-equation': 'una ecuación que va con la historia',
+    'ask-g-point': 'los valores de {a} y {b} que cumplen las dos ecuaciones',
+    'ask-g-only': 'solo el valor de {v}',
+    'ask-g-formula': 'la fórmula con {v} sola en un lado',
+    'ask-g-formula-number': 'un solo número para {v}',
+    'ask-g-rule': 'una regla para {f}',
+    'ask-g-one-point': 'un punto (x, y)',
+    'ask-g-exp-rule': 'una fórmula con {v}',
+    'ask-g-next-number': 'el siguiente número de la lista',
+    'ask-g-vertex': 'el vértice: el punto donde la curva da la vuelta',
+    'ask-g-x-cross': 'dónde la curva cruza el eje x',
+    'ask-g-y-cross': 'dónde la curva cruza el eje y',
+    'ask-g-vertex-form': 'la ecuación en forma de vértice',
+    'ask-g-vertex-only': 'solo el punto del vértice',
+    'ask-g-expanded-eq': 'la ecuación multiplicada, sin paréntesis',
+    'ask-g-words': 'una expresión con {v}',
+    'ask-g-slope': 'la pendiente de la recta',
+    'ask-g-y-cross-line': 'dónde la recta cruza el eje y',
+    'ask-g-line-eq': 'la ecuación de la recta',
+    'ask-g-axes': 'dónde la gráfica cruza cada eje',
+    'ask-g-top-point': 'el punto más alto de la gráfica',
+    'ask-g-domain-range': 'las entradas y salidas que cubre la gráfica (dominio y rango)',
+    'ask-g-cross': 'el punto donde se cruzan las rectas',
+    'ask-g-slope-one': 'la pendiente de una recta',
+    'ask-g-y-cross-one': 'dónde una recta cruza el eje y',
+    'ask-g-shade': 'una recta de borde y el lado que se sombrea',
+    'ask-g-grid-point': 'un punto en la cuadrícula',
+    'ask-g-line-draw': 'una recta que pasa por puntos de la ecuación',
+    'ask-g-shaded': 'una parte sombreada de la cuadrícula',
+    'ask-g-curve': 'puntos de la gráfica que muestran su forma',
+    'ask-g-slope-line': 'la pendiente de una recta',
+    'ask-g-plot-line': 'un punto en la recta numérica',
+    'ask-g-shaded-line': 'una parte sombreada de la recta numérica',
+    'ask-g-line-on-grid': 'una recta trazada en la cuadrícula',
+    'ask-g-plot-grid': 'un punto en la cuadrícula',
+    'ask-g-distance': 'qué tan lejos está del inicio',
+    'ask-g-what': '{what} ({v})',
+    'ask-g-above': 'los valores de x donde la gráfica está arriba del eje x', 'ask-g-below': 'los valores de x donde la gráfica está abajo del eje x',
+    'ask-g-up': 'los valores de x donde la gráfica sube', 'ask-g-down': 'los valores de x donde la gráfica baja',
+    'ask-g-up-max': 'dónde sube la gráfica y su valor más alto', 'ask-g-up-min': 'dónde sube la gráfica y su valor más bajo',
+    'ask-g-down-max': 'dónde baja la gráfica y su valor más alto', 'ask-g-down-min': 'dónde baja la gráfica y su valor más bajo',
+    'ask-g-range-graph': 'las salidas que cubre la gráfica (su rango)', 'ask-g-domain-graph': 'las entradas que cubre la gráfica (su dominio)',
+    'ask-g-ineq-write': 'una desigualdad con las letras {a} y {b}', 'ask-g-eq-write': 'una ecuación con las letras {a} y {b}',
+    'ask-g-equation-letters': 'una ecuación con las letras {a} y {b}',
+    'ask-stat-median': 'la mediana (el valor del medio)', 'ask-stat-mean': 'la media (el promedio)',
+    'ask-stat-mode': 'la moda (el valor que más se repite)', 'ask-stat-range': 'el rango (el mayor menos el menor)',
+    'ask-stat-iqr': 'el rango intercuartílico (Q3 menos Q1)', 'ask-stat-q1': 'el primer cuartil (Q1)',
+    'ask-stat-five': 'el resumen de cinco números', 'ask-stat-s': 'la desviación estándar (qué tan separados están los datos)',
+    'ask-stat-sigma': 'la desviación estándar (qué tan separados están los datos)', 'ask-stat-count': 'cuántos valores hay en un intervalo',
+    'ask-stat-r': 'el coeficiente de correlación r',
+    'ask-q-money': 'una cantidad de dinero', 'ask-q-weeks': 'un número de semanas', 'ask-q-days': 'un número de días', 'ask-q-hours': 'un número de horas',
+    'ask-q-minutes': 'un número de minutos', 'ask-q-seconds': 'un número de segundos', 'ask-q-months': 'un número de meses', 'ask-q-years': 'un número de años',
+    'ask-q-gallons': 'un número de galones', 'ask-q-liters': 'un número de litros', 'ask-q-miles': 'un número de millas', 'ask-q-feet': 'una longitud en pies',
+    'ask-q-meters': 'una longitud en metros', 'ask-q-inches': 'una longitud en pulgadas', 'ask-q-pounds': 'un peso en libras', 'ask-q-people': 'un número de personas',
+    'ask-q-tickets': 'un número de entradas', 'ask-q-cookies': 'un número de galletas', 'ask-q-gigabytes': 'un número de gigabytes', 'ask-q-bacteria': 'un número de bacterias',
+    'ask-q-temperature': 'una temperatura',
     'unl-offer': 'Desbloquear con unas preguntas',
     'unl-offer-title': '¿Quieres abrir esta habilidad ahora?',
     'unl-text': 'Unas pocas preguntas escritas sobre esta habilidad y las de abajo. Acierta y la habilidad se abre hoy.',

@@ -82,7 +82,8 @@ function fill(template, parts) {
 // inlined twice) its progress (T2: src/progress.js) and
 // the check-up (T3: src/diagnostic.js) the save code (T4: src/savecode.js), the card code (ideas step 6:
 // src/cardcode.js, the closed hand-off card as a short code and its one renderer; after src/savecode.js) and the game layer
-// (T5: src/game.js), "Find the mistake" (src/find.js, after src/steps.js, which it reads), "Read aloud" (src/speak.js:
+// (T5: src/game.js), "What is it asking?" (src/asking.js, step-asking: after the engine, src/strings.js and src/steps.js,
+// which it reads), "Find the mistake" (src/find.js, after src/steps.js, which it reads), "Read aloud" (src/speak.js:
 // the words to speak and the choice of a voice on the device; after src/steps-config.js, which holds its numbers), "math
 // words you can tap" (src/glossary.js: which words of a block get the dotted underline and what the popover says; after
 // the engine, the page's data, which carries data/glossary.json, and src/steps-config.js), the "Quick review"
@@ -99,7 +100,7 @@ function fill(template, parts) {
 // The student page's modules, in the order of the <script> blocks of src/shell.html: [placeholder, name, code].
 const modules = [['ENGINE', 'engine.js'], ['PROBLEMS', 'problems.js'], ['STRINGS', 'strings.js'], ['SKILLS', 'skills (built from the skill map)', skillNames],
   ['TREE_CONFIG', 'tree-config.js'], ['PROGRESS', 'progress.js'], ['DIAGNOSTIC', 'diagnostic.js'], ['UNLOCK', 'unlock.js'], ['SAVECODE', 'savecode.js'], ['CARDCODE', 'cardcode.js'], ['GAME', 'game.js'],
-  ['EXPLORER_CONFIG', 'tree-explorer-config.js'], ['EXPLORER', 'tree-explorer.js'], ['STEPS_CONFIG', 'steps-config.js'], ['STEPS', 'steps.js'], ['SESSION', 'session.js'], ['LINKS', 'links.js'], ['PRINT', 'printpack.js'], ['BRIEF', 'brief.js'],
+  ['EXPLORER_CONFIG', 'tree-explorer-config.js'], ['EXPLORER', 'tree-explorer.js'], ['STEPS_CONFIG', 'steps-config.js'], ['STEPS', 'steps.js'], ['ASKING', 'asking.js'], ['SESSION', 'session.js'], ['LINKS', 'links.js'], ['PRINT', 'printpack.js'], ['BRIEF', 'brief.js'],
   ['SPEAK', 'speak.js'], ['GLOSSARY', 'glossary.js'], ['PICTURES_CONFIG', 'pictures-config.js'], ['PICTURES', 'pictures.js'], ['VISUALS', 'visuals.js'], ['EXAMPLES', 'examples.js'],
   ['EXPLORE', 'explore.js'], ['FADING', 'fading.js'], ['CLICKED', 'clicked.js'], ['WHICH', 'which.js'], ['FIND', 'find.js'], ['REVIEW', 'review.js'], ['REGENTS', 'regents.js'],
   ['LOOK_CONFIG', 'look-config.js'], ['LOOK_ICONS', 'look-icons.js'], ['LOOK_ART', 'look-art.js'], ['SOUND', 'sound.js'], ['APP', 'app.js']].map(([slot, name, code]) => ({ slot, name, code: code || src(name) }));

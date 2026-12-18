@@ -1318,6 +1318,44 @@ button.find-choice[aria-disabled="true"] { cursor: default; color: var(--ink-3);
 .find-side__line { font-size: 1.15rem; font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; }
 .find-side__move, .find-side__what { font-size: .92rem; color: var(--ink-2); }
 .find-picture { margin: 0; }
+/* step-asking, "What is it asking?" (src/app.js): the own-words box, the three choices and "Find: …" over the work. While
+   the first two steps show on a word problem, #work.is-asking keeps the sheet and its tools away (they come back as the
+   work opens); the check-up's box (.ask--qc) sits under the question. */
+#work.is-asking > #lines, #work.is-asking > .sheet-tools, #work.is-asking > .check-row, #work.is-asking > #grid-panel,
+#work.is-asking > #explore-offer, #work.is-asking > #explore, #work.is-asking > #ss-sure, #work.is-asking > #next-offer,
+#work.is-asking > #sample-undo, #work.is-asking > #example-note, #work.is-asking .sheet-more { display: none; }
+.ask { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-3) 0; }
+.ask[hidden] { display: none; }
+.ask__step { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-left: 4px solid var(--pen); border-radius: var(--radius-sm); background: var(--sheet); }
+.ask__step.ask__work { border-left-color: var(--ok); gap: var(--space-1); }
+.ask__label, .ask__title { font-weight: 700; margin: 0; }
+.ask__step .field-note { margin: 0; }
+.ask__words { min-height: 44px; width: 100%; max-width: 34rem; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); color: var(--ink); font: inherit; }
+.ask__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.ask__acts .btn { min-height: 44px; }
+.ask__msg { color: var(--ink-2); }
+.ask__choices { display: flex; flex-direction: column; gap: .4rem; }
+.ask__choice { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 44px; padding: var(--space-2) var(--space-4); text-align: left; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.ask__choice:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
+.ask__choice[aria-disabled="true"] { cursor: default; }
+.ask__choice.is-off { color: var(--ink-3); border-style: dashed; }
+.ask__choice.is-right { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ink); }
+.ask__mark { display: inline-grid; flex: none; }
+.ask__mark svg { width: 1rem; height: 1rem; }
+.ask__choice.is-right .ask__mark, .ask__yes .ask__mark { color: var(--ok); }
+.ask__choice-words { flex: 1 1 auto; min-width: 0; }
+.ask__tag { flex: none; white-space: nowrap; margin-left: auto; padding: .05rem var(--space-3); border-radius: var(--radius-pill); background: var(--neutral-soft); font-size: var(--step--1); font-weight: 700; color: var(--ink-2); }
+.ask__hint { margin: 0; padding: var(--space-2) var(--space-3); border-left: 4px solid var(--pen); background: var(--pen-soft); border-radius: var(--radius-sm); }
+.ask__yes { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-weight: 700; }
+.ask__yours { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.ask__yours-label { font-weight: 700; }
+.ask__find { margin: 0; font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+.qc-answer--steps { min-height: 6rem; resize: vertical; }
+@media (forced-colors: active) {
+  .ask__step, .ask__choice, .ask__words { border-color: CanvasText; }
+  .ask__choice.is-right { border-color: Highlight; }
+  .ask__hint { border-left-color: Highlight; }
+}
 .find-next { font-weight: 700; }
 .tree-find { margin-top: .9rem; padding: .7rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--pen-soft); }
 .tree-find h4 { margin: 0 0 .3rem; }
