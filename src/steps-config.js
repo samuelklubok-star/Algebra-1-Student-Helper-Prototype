@@ -297,6 +297,29 @@
     // toward done). After `guessTries` different answers tried with no work on one problem, a kind line asks for one step
     // first (2: before the warm-up, which opens on the third try). Only for these kinds (the others are answered with a word, a pick or a list).
     answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
+    // "What is it asking?" (step-asking, the owner's ask of December 2026: "make the questions and diagnostic ensure that
+    // the kid truly knows what the question is asking"; src/asking.js). Before the work box of a word problem (a bank
+    // story on the Practice tab) or of a quick check-up question opens:
+    //  - ownWords: "In your own words", a short box, never graded; Next once `minChars` characters are typed (at most
+    //    `maxChars`), and a quiet Skip. What is typed stays on screen over the work as the student's own note, in the
+    //    page's memory only while that problem shows: never stored, sent or given to the AI coach.
+    //  - pick: "What is it asking?", three choices that say what the answer will be (src/asking.js build(): the right one
+    //    from the engine's reading of the problem, two misreadings of the same problem, every one through the leak guard
+    //    in English and Spanish). `tries` picks in all: a first miss gets one hint sentence and the choice goes off; then
+    //    the right one is shown with an "Answer" tag and the student goes on. A miss is never help. A problem with no
+    //    three safe choices skips the pick.
+    //  - findLine: "Find: …", the confirmed goal over the work box.
+    //  - proof: in the quick check-up (and its region checks) a typed question marks the skill known only when the answer
+    //    is right and at least `minSteps` lines of the student's own the engine accepts come before it (a copy of the
+    //    question, or the answer twice, is not a step), unless the question's worked solution has one line. A right answer
+    //    with no step is asked once for one; a second answer alone counts as a miss.
+    //  - where: 'checkup' and 'word'. skipKinds: engine kinds whose answer is already a pick (no asking at all there).
+    //  - on: false brings back the page as it was before this step (no box, no pick, no Find line, no proof).
+    asking: { on: true, where: ['checkup', 'word'], skipKinds: ['interpret', 'classify'],
+      ownWords: { on: true, minChars: 3, maxChars: 200 },
+      pick: { on: true, tries: 2 },
+      findLine: { on: true },
+      proof: { on: true, minSteps: 1 } },
     // Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens a short set of problems.
     // maxProblems for a skill or a standard, maxSet for a set of problem ids, maxSkills skills or standards in one link,
     // maxChars of the address's value read at most. Ideas step 2: ?p= (repeated) carries the teacher's own typed problems,
