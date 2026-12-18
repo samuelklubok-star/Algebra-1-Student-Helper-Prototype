@@ -258,6 +258,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .problem-btn:hover { border-color: var(--pen); box-shadow: var(--shadow-1); }
 .problem-btn[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
 .problem-btn__skill { display: block; margin-top: var(--space-1); font-size: .85em; color: var(--ink-2); }
+/* a story in a list: a small "Word problem" tag before its title (storyLabelNodes) */
+.story-tag { display: inline-block; vertical-align: .12em; margin-right: var(--space-2); font-family: var(--font-body); font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.5;
+  color: var(--ink-2); background: var(--neutral-soft); border-radius: var(--radius-pill); padding: 0 var(--space-2); white-space: nowrap; }
 .custom { display: flex; flex-direction: column; gap: var(--space-2); }
 .custom-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .custom-row input { flex: 1 1 14rem; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); font-size: var(--step-0); }
@@ -1130,7 +1133,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    an outline in the text color; the hint ladder's opened steps take the highlight; the small drawings become outlines
    in the text color (their fills drop out), and the icons are currentColor already */
 @media (forced-colors: active) {
-  .mark:not(:empty), .row-status, .row.is-wrong .row-note, .row-badge, .step-no, .find-line__mark, .hint-tag, .ex-tag, .chip, .pill, .path-stage { border: 1px solid CanvasText; }
+  .mark:not(:empty), .row-status, .row.is-wrong .row-note, .row-badge, .step-no, .find-line__mark, .hint-tag, .ex-tag, .story-tag, .chip, .pill, .path-stage { border: 1px solid CanvasText; }
   .ladder i { forced-color-adjust: none; background: Canvas; box-shadow: inset 0 0 0 1px CanvasText; }
   .ladder i.on { background: Highlight; box-shadow: none; }
   .coach::before { border-color: CanvasText; }
@@ -2015,7 +2018,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* a problem's number in a column of its own, and a story's "Story:" in the quieter ink */
 .mk-check label { display: flex; gap: .4em; min-width: 0; }
 .mk-check .mk-n { flex: none; min-width: 1.6em; font-variant-numeric: tabular-nums; color: var(--ink-2); }
-.mk-check .verb { color: var(--ink-2); font-weight: 600; }
 .mk-check .mk-p-words { min-width: 0; overflow-wrap: anywhere; }
 .mk-problems { border: 1px solid var(--rule); border-radius: 8px; margin: 0; padding: var(--space-2) var(--space-3); max-height: 18rem; overflow: auto; }
 .mk-check { margin: var(--space-1) 0; display: flex; gap: var(--space-2); align-items: flex-start; }

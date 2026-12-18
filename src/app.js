@@ -898,7 +898,7 @@
       list.appendChild(h('button', {
         type: 'button', class: 'problem-btn' + (p.pool ? ' problem-btn--pool' : ''), 'aria-pressed': state.problemId === p.id ? 'true' : 'false', 'data-id': p.id,
         onclick: function () { selectProblem(p.id); }
-      }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title,
+      }, p.story ? h('span', null, storyLabelNodes(p, { noTag: state.topic === 'word' }),
         sub[p.id] ? h('span', { class: 'problem-btn__skill', text: sub[p.id] }) : null) : problemNodes(p.text, p.textEs, { short: true })));
     });
     body.appendChild(list);
@@ -909,6 +909,13 @@
     }
   }
 
+  // a story in a list of problems: its title, after a small "Word problem" tag (none under Word problems, where every
+  // one is); a screen reader hears "Word problem: Saving each week"
+  function storyLabelNodes(p, opts) {
+    var title = h('span', { class: 'story-title', text: problemWords(p).title });
+    if (opts && opts.noTag) return title;
+    return h('span', { class: 'story-label' }, h('span', { class: 'story-tag', text: t('story-verb') }), h('span', { class: 'sr-only', text: ': ' }), title);
+  }
   function renderProblemLine() {
     var el = clear($('problem-line'));
     var text = problemText(), wp = wordProblem();
@@ -13046,7 +13053,7 @@
     if (it.text) return problemNodes(it.text, null, { short: true });
     var p = bankById(it.id);
     if (!p) return document.createTextNode('');
-    if (p.story) return h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title);
+    if (p.story) return storyLabelNodes(p);
     return problemNodes(p.text, p.textEs, { short: true });
   }
   function linkLabel(it) { return linkLabelNodes(it).textContent; }
@@ -13493,8 +13500,8 @@
       var picked = Object.keys(MK.ticks).filter(function (id) { return MK.ticks[id]; }).length;
       skillOrder(MK.skill).forEach(function (id, i) {
         var cb = h('input', { type: 'checkbox', id: 'mk-p-' + id, checked: !!MK.ticks[id], disabled: !MK.ticks[id] && picked >= max, onchange: function () { MK.ticks[id] = cb.checked; MK.link = ''; mkRender(); var again = $('mk-p-' + id); if (again) again.focus(); } });
-        // the number apart, and a story's "Story:" apart from its title ("3. Story: A bank balance", not "3. Story A bank balance")
-        var pb = bankById(id), lab = pb && pb.story ? [h('span', { class: 'verb', text: t('story-verb') + ':' }), ' ' + problemWords(pb).title] : linkLabelNodes({ id: id });
+        // the number apart, and a story's small "Word problem" tag apart from its title (storyLabelNodes)
+        var lab = linkLabelNodes({ id: id });
         fs.appendChild(h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: 'mk-p-' + id }, h('span', { class: 'mk-n', text: (i + 1) + '.' }), ' ', h('span', { class: 'mk-p-words' }, lab))));
       });
       if (picked >= max) fs.appendChild(h('p', { class: 'field-note', role: 'status', text: t('mk-limit', { n: max }) }));
@@ -14015,8 +14022,8 @@
   function coreRegions() { return coreModel().regions.map(function (r) { return r.unit; }); }
   function coreRegionName(unit) { var k = 'pk-r-' + unit; return T.en[k] != null ? t(k) : branchName(unit); }
   function coreSkills(unit) { var r = coreModel().regions.filter(function (x) { return x.unit === unit; })[0]; return r ? r.skills.slice() : []; }
-  function coreProblemLabel(p, i) {
-    var lab = p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title) : problemNodes(p.text, p.textEs, { short: true });
+  function coreProblemLabel(p, i, inWord) {
+    var lab = p.story ? storyLabelNodes(p, { noTag: !!inWord }) : problemNodes(p.text, p.textEs, { short: true });
     return h('span', null, h('span', { class: 'core-num', text: (i + 1) + '. ' }), lab);
   }
   function corePickerRender() {
@@ -14059,7 +14066,7 @@
         if (!p) return;
         var sub = null;
         if (p.story && tcount[problemWords(p).title] > 1) { var sk = skillName(p.skills[0]), key = problemWords(p).title + '|' + sk; scount[key] = (scount[key] || 0) + 1; sub = h('span', { class: 'problem-btn__skill', text: sk + (scount[key] > 1 ? ' · ' + scount[key] : '') }); }
-        wl.appendChild(item(h('span', null, coreProblemLabel(p, i), sub, now ? h('span', { class: 'core-now', text: ' ' + t('core-open-now') }) : null), function () {
+        wl.appendChild(item(h('span', null, coreProblemLabel(p, i, true), sub, now ? h('span', { class: 'core-now', text: ' ' + t('core-open-now') }) : null), function () {
           CP.touched = true;
           if (now) { coreClosePicker(); return; }
           openList(wids, i, { kind: 'word', label: t('core-word') });

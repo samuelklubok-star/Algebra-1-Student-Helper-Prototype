@@ -255,6 +255,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .problem-btn:hover { border-color: var(--pen); box-shadow: var(--shadow-1); }
 .problem-btn[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
 .problem-btn__skill { display: block; margin-top: var(--space-1); font-size: .85em; color: var(--ink-2); }
+/* a story in a list: a small "Word problem" tag before its title (storyLabelNodes) */
+.story-tag { display: inline-block; vertical-align: .12em; margin-right: var(--space-2); font-family: var(--font-body); font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.5;
+  color: var(--ink-2); background: var(--neutral-soft); border-radius: var(--radius-pill); padding: 0 var(--space-2); white-space: nowrap; }
 .custom { display: flex; flex-direction: column; gap: var(--space-2); }
 .custom-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .custom-row input { flex: 1 1 14rem; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); font-size: var(--step-0); }
@@ -1127,7 +1130,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    an outline in the text color; the hint ladder's opened steps take the highlight; the small drawings become outlines
    in the text color (their fills drop out), and the icons are currentColor already */
 @media (forced-colors: active) {
-  .mark:not(:empty), .row-status, .row.is-wrong .row-note, .row-badge, .step-no, .find-line__mark, .hint-tag, .ex-tag, .chip, .pill, .path-stage { border: 1px solid CanvasText; }
+  .mark:not(:empty), .row-status, .row.is-wrong .row-note, .row-badge, .step-no, .find-line__mark, .hint-tag, .ex-tag, .story-tag, .chip, .pill, .path-stage { border: 1px solid CanvasText; }
   .ladder i { forced-color-adjust: none; background: Canvas; box-shadow: inset 0 0 0 1px CanvasText; }
   .ladder i.on { background: Highlight; box-shadow: none; }
   .coach::before { border-color: CanvasText; }
@@ -2012,7 +2015,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* a problem's number in a column of its own, and a story's "Story:" in the quieter ink */
 .mk-check label { display: flex; gap: .4em; min-width: 0; }
 .mk-check .mk-n { flex: none; min-width: 1.6em; font-variant-numeric: tabular-nums; color: var(--ink-2); }
-.mk-check .verb { color: var(--ink-2); font-weight: 600; }
 .mk-check .mk-p-words { min-width: 0; overflow-wrap: anywhere; }
 .mk-problems { border: 1px solid var(--rule); border-radius: 8px; margin: 0; padding: var(--space-2) var(--space-3); max-height: 18rem; overflow: auto; }
 .mk-check { margin: var(--space-1) 0; display: flex; gap: var(--space-2); align-items: flex-start; }
@@ -16515,7 +16517,7 @@ StepCheckBoot.add("strings.js", (function () {
     'branch-quadratics': 'Quadratics', 'branch-statistics': 'Data and statistics',
     'custom-placeholder': 'Like: Solve 3x − 7 = 11', 'custom-use': 'Use this problem',
     'custom-note': 'Start with Solve, Simplify, or Factor. One variable, like x, or a system like: Solve the system: y = 2x + 1 and x + y = 7.',
-    'story-verb': 'Story', 'type-own': 'Type your own problem above.',
+    'story-verb': 'Word problem', 'type-own': 'Type your own problem above.',
     'sample-a': 'Sample work.', 'sample-b': ' It has a mistake on purpose so you can see how the checker works. Press Clear under More to start your own.',
     'verb-solve': 'Solve', 'verb-simplify': 'Simplify', 'verb-factor': 'Factor', 'verb-expand': 'Expand', 'verb-multiply': 'Multiply', 'verb-combine': 'Combine like terms', 'verb-combine-in': 'Combine like terms in',
     'verb-subtract': 'Subtract', 'subtract-from': ' from ',
@@ -36147,7 +36149,7 @@ StepCheckBoot.add("app.js", (function () {
       list.appendChild(h('button', {
         type: 'button', class: 'problem-btn' + (p.pool ? ' problem-btn--pool' : ''), 'aria-pressed': state.problemId === p.id ? 'true' : 'false', 'data-id': p.id,
         onclick: function () { selectProblem(p.id); }
-      }, p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title,
+      }, p.story ? h('span', null, storyLabelNodes(p, { noTag: state.topic === 'word' }),
         sub[p.id] ? h('span', { class: 'problem-btn__skill', text: sub[p.id] }) : null) : problemNodes(p.text, p.textEs, { short: true })));
     });
     body.appendChild(list);
@@ -36158,6 +36160,11 @@ StepCheckBoot.add("app.js", (function () {
     }
   }
 
+  function storyLabelNodes(p, opts) {
+    var title = h('span', { class: 'story-title', text: problemWords(p).title });
+    if (opts && opts.noTag) return title;
+    return h('span', { class: 'story-label' }, h('span', { class: 'story-tag', text: t('story-verb') }), h('span', { class: 'sr-only', text: ': ' }), title);
+  }
   function renderProblemLine() {
     var el = clear($('problem-line'));
     var text = problemText(), wp = wordProblem();
@@ -46300,7 +46307,7 @@ StepCheckBoot.add("app.js", (function () {
     if (it.text) return problemNodes(it.text, null, { short: true });
     var p = bankById(it.id);
     if (!p) return document.createTextNode('');
-    if (p.story) return h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title);
+    if (p.story) return storyLabelNodes(p);
     return problemNodes(p.text, p.textEs, { short: true });
   }
   function linkLabel(it) { return linkLabelNodes(it).textContent; }
@@ -46700,7 +46707,7 @@ StepCheckBoot.add("app.js", (function () {
       var picked = Object.keys(MK.ticks).filter(function (id) { return MK.ticks[id]; }).length;
       skillOrder(MK.skill).forEach(function (id, i) {
         var cb = h('input', { type: 'checkbox', id: 'mk-p-' + id, checked: !!MK.ticks[id], disabled: !MK.ticks[id] && picked >= max, onchange: function () { MK.ticks[id] = cb.checked; MK.link = ''; mkRender(); var again = $('mk-p-' + id); if (again) again.focus(); } });
-        var pb = bankById(id), lab = pb && pb.story ? [h('span', { class: 'verb', text: t('story-verb') + ':' }), ' ' + problemWords(pb).title] : linkLabelNodes({ id: id });
+        var lab = linkLabelNodes({ id: id });
         fs.appendChild(h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: 'mk-p-' + id }, h('span', { class: 'mk-n', text: (i + 1) + '.' }), ' ', h('span', { class: 'mk-p-words' }, lab))));
       });
       if (picked >= max) fs.appendChild(h('p', { class: 'field-note', role: 'status', text: t('mk-limit', { n: max }) }));
@@ -47140,8 +47147,8 @@ StepCheckBoot.add("app.js", (function () {
   function coreRegions() { return coreModel().regions.map(function (r) { return r.unit; }); }
   function coreRegionName(unit) { var k = 'pk-r-' + unit; return T.en[k] != null ? t(k) : branchName(unit); }
   function coreSkills(unit) { var r = coreModel().regions.filter(function (x) { return x.unit === unit; })[0]; return r ? r.skills.slice() : []; }
-  function coreProblemLabel(p, i) {
-    var lab = p.story ? h('span', null, h('span', { class: 'verb', text: t('story-verb') }), ' ' + problemWords(p).title) : problemNodes(p.text, p.textEs, { short: true });
+  function coreProblemLabel(p, i, inWord) {
+    var lab = p.story ? storyLabelNodes(p, { noTag: !!inWord }) : problemNodes(p.text, p.textEs, { short: true });
     return h('span', null, h('span', { class: 'core-num', text: (i + 1) + '. ' }), lab);
   }
   function corePickerRender() {
@@ -47181,7 +47188,7 @@ StepCheckBoot.add("app.js", (function () {
         if (!p) return;
         var sub = null;
         if (p.story && tcount[problemWords(p).title] > 1) { var sk = skillName(p.skills[0]), key = problemWords(p).title + '|' + sk; scount[key] = (scount[key] || 0) + 1; sub = h('span', { class: 'problem-btn__skill', text: sk + (scount[key] > 1 ? ' · ' + scount[key] : '') }); }
-        wl.appendChild(item(h('span', null, coreProblemLabel(p, i), sub, now ? h('span', { class: 'core-now', text: ' ' + t('core-open-now') }) : null), function () {
+        wl.appendChild(item(h('span', null, coreProblemLabel(p, i, true), sub, now ? h('span', { class: 'core-now', text: ' ' + t('core-open-now') }) : null), function () {
           CP.touched = true;
           if (now) { coreClosePicker(); return; }
           openList(wids, i, { kind: 'word', label: t('core-word') });

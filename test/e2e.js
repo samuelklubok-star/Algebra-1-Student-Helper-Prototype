@@ -9059,13 +9059,13 @@ async function fixes2026A11y(browser) {
       const bs = Array.from(document.querySelectorAll('#topic-body .problem-btn'));
       const names = bs.map((b) => b.textContent.replace(/\s+/g, ' ').trim()), c = {};
       names.forEach((n) => { c[n] = (c[n] || 0) + 1; });
-      const taxi = bs.filter((b) => /^(Story|Historia|Problema verbal) /.test(b.textContent) && b.querySelector('.problem-btn__skill')).length;
+      const taxi = bs.filter((b) => b.querySelector('.story-title') && b.querySelector('.problem-btn__skill')).length;
       const plain = bs.filter((b) => !b.querySelector('.problem-btn__skill')).length;
       return { n: bs.length, dup: Object.entries(c).filter(([, k]) => k > 1).map(([x, k]) => k + 'x ' + x).slice(0, 4), withSkill: taxi, plain };
     });
     ok('a11y 10-5 (' + lang + '): every problem button under Word problems + More practice has a name of its own', r.n > 400 && r.dup.length === 0 && r.withSkill > 100 && r.plain > 100, JSON.stringify(r));
     if (lang === 'en') {
-      const t = await page.$$eval('#topic-body .problem-btn', (bs) => bs.filter((b) => /Story A taxi ride/.test(b.textContent)).map((b) => b.querySelector('.problem-btn__skill') && b.querySelector('.problem-btn__skill').textContent));
+      const t = await page.$$eval('#topic-body .problem-btn', (bs) => bs.filter((b) => (b.querySelector('.story-title') || {}).textContent === 'A taxi ride').map((b) => b.querySelector('.problem-btn__skill') && b.querySelector('.problem-btn__skill').textContent));
       ok('a11y 10-5: the four "A taxi ride" buttons each say their skill', t.length === 4 && t.every(Boolean) && new Set(t).size === 4, JSON.stringify(t));
       const w = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
       ok('a11y 10-5: no sideways scroll', w);
