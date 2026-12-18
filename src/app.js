@@ -7686,7 +7686,7 @@
   function renderGame() {
     var hud = clear($('tree-hud')), qel = clear($('tree-quest')), mel = clear($('tree-missions')), tel = clear($('tree-tools'));
     hud.hidden = qel.hidden = mel.hidden = tel.hidden = !gameReady();
-    if ($('tree-more')) $('tree-more').hidden = hud.hidden;   // "My rocket and tools": the missions and the toolbox, closed until asked for (review 4.9)
+    if ($('tree-more')) $('tree-more').hidden = hud.hidden;   // "Missions and tools" (once "My rocket and tools"): the missions and the toolbox, closed until asked for (review 4.9)
     if (hud.hidden) return;
     gameAbilities();   // a skill done by the check-up or a loaded code earns its tool too
     var w = gameWeights(), ready = GM.regentsReady(w, isDoneId), doneCount = tree.cat.ids.filter(function (id) { return isDoneId(id) && tree.cat.byId[id].canFinish; }).length;
@@ -10086,7 +10086,7 @@
     // the save code is the only way to keep progress between visits (review 2-11). The owner's choice (December 2026,
     // the feel review's open item 6): one outlined "Save my progress" here; pressing it shows the code in its place (the
     // same code the tree tab's box shows, from saveCode, with the same Copy row) and one line on what to do with it.
-    // The box itself stays on the tree tab, under "My rocket and tools". Nothing new is stored or sent.
+    // The box itself stays on the tree tab, under "Missions and tools". Nothing new is stored or sent.
     if (saveReady()) {
       var codeBox = h('div', { class: 'ss-code', id: 'ss-code' });
       if (!SSN.saveShown) codeBox.appendChild(ssBtn('ss-save', 'btn--ghost', t('ss-save-btn'), ssSaveShow));
