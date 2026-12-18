@@ -801,7 +801,11 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 }
 
 /* ---------------------------------------------------------------- Practice / Skill tree tabs (T1) */
-.page.is-wide { max-width: 90rem; }
+/* the skill tree is wide (90rem), Practice is one column (46rem): the frame is always the wide one and everything but the
+   tree's view keeps the column's width, centered, so the header (the title, Español, Display) and the two tabs stay in
+   the same place on both tabs (the presentation review: they moved across the screen when the whole page widened) */
+.page { max-width: 90rem; --page-col: calc(46rem - 32px); }
+.page > :not(main):not(.skip-link), #main > :not(#view-tree) { width: 100%; max-width: var(--page-col); margin-inline: auto; box-sizing: border-box; }
 /* the two main tabs: a soft rounded tray with two pills; the open one is a white pill with a pen edge and a shadow */
 .views { display: flex; gap: var(--space-1); align-self: flex-start; max-width: 100%; padding: var(--space-1); background: var(--neutral-soft); border: 1px solid var(--rule); border-radius: var(--radius-pill); }
 .view-tab { display: inline-flex; align-items: center; gap: var(--space-2); border: 2px solid transparent; background: transparent; border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); font-family: var(--font-heading); font-weight: 800; font-size: var(--step-0); color: var(--ink-2); cursor: pointer; min-height: 44px; min-width: 0; text-align: start;
