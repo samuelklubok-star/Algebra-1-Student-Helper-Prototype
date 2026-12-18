@@ -41599,7 +41599,7 @@ StepCheckBoot.add("app.js", (function () {
 
   var ASKM = window.StepCheckAsking || null, ASKC = (NXC && NXC.asking) || null;
   var ASK = { word: null, qc: null, log: [] };
-  function askOn(where) { return !!(ASKM && ASKC && ASKC.on && (ASKC.where || []).indexOf(where) >= 0); }
+  function askOn(where) { return !coreOn() && !!(ASKM && ASKC && ASKC.on && (ASKC.where || []).indexOf(where) >= 0); }
   function askProofOn() { return askOn('checkup') && !!(ASKC.proof && ASKC.proof.on); }
   function askStoryEs(p) { var es = T.es && T.es.problems && T.es.problems[p.id]; return es ? es[1] : p.storyEs || null; }
   function askWordProblem() {

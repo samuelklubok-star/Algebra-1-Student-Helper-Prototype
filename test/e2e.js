@@ -114,6 +114,12 @@ const CORE_OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, 
 const CORE_ON = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.core) v.core.on = true; if (prev && prev.set) prev.set(v); else c = v; } }); ' +
   'Object.defineProperty(window, "StepCheckStudentPage", { configurable: true, get() { return { core: true, cardcode: false, pacing: false }; }, set(v) { /* the core page\'s */ } }); })();';
 const NO_FOLD = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.practice) v.practice.fold = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+// step-asking ("What is it asking?", src/asking.js): a word problem and a quick check-up question now open with "In your
+// own words" and "What is it asking?" before the sheet or the answer box, and a check-up answer needs a step of the
+// student's own. The checks written before it type into the sheet and the answer box directly, so they run with the
+// asking steps off (src/steps-config.js asking.on); the asking section (E2E_ONLY=asking) passes { asking: true }, and
+// E2E_ASKING=1 runs every check with them on. Test-only, chained like NO_FOLD.
+const NO_ASKING = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.asking) v.asking.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 const NO_SPEECH = '(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) { /* as it is */ } })();';
 // The owner's "one way in" rule (docs/design-system.md, Buttons): a tab never shows two filled (primary) buttons in the
 // window at once. The page is scrolled from top to bottom in steps of half a window; at each stop, the filled buttons of
@@ -162,6 +168,7 @@ async function newPage(browser, opts) {
   if (opts.mock) await page.addInitScript(MOCK);
   if (!opts.speech) await page.addInitScript(NO_SPEECH);
   if (!opts.fold && !process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills directly
+  if (!opts.asking && !process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
   await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
   if (opts.init) await page.addInitScript(opts.init);   // a script that runs before the page's own (a config override)
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N: the checks written for the full check-up run it (4h, 4o, the plan)
@@ -320,6 +327,7 @@ async function serverPage(browser, url, opts) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: opts.scale || 1 });
   const page = await ctx.newPage();
   if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
+  if (!opts.asking && !process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
   await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
   page.setDefaultTimeout(15000);
   const errors = [];
@@ -512,6 +520,7 @@ async function sizeChecks(browser) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
+    if (!process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
     await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
     page.setDefaultTimeout(15000);
     const errors = [];
@@ -15166,6 +15175,232 @@ async function checkWorkChecks(browser) {
   }
 }
 
+// ------------------------------------------------ step-asking: "What is it asking?" (src/asking.js)
+// A word problem by keyboard only in English, and in Spanish at 320 px in the dark theme: "In your own words" (Next with
+// nothing typed says to type a few words, Enter goes on), "What is it asking?" (a miss gets the one hint and that choice
+// goes off, the right one opens the work), "Your words" and "Find: …" over the sheet, then the problem solved. Two
+// misses show the right one with an "Answer" tag and Next. A plain equation has no asking steps. The quick check-up: the
+// same two steps before the answer box; a one-line question keeps the one-line box; a question with more lines takes
+// "Show one step, then your answer.": the answer alone is asked once for a step, a second answer alone is a miss (a
+// second question on the same skill), and a real step moves on with credit. The teacher's clause and tutor rows (counts,
+// never the words), the typed words gone from the page's memory once the problem or question changes, no page errors,
+// nothing stored or sent, five-field class bodies. E2E_ONLY=asking runs these checks alone.
+async function askingChecks(browser) {
+  const STR = require('../src/strings.js'), AS = require('../src/asking.js'), DP = require('../src/problems.js'), ENG = require('../src/engine.js');
+  const ITEMS = require('../data/diagnostic-items.json').items;
+  const quiet = (u) => /^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) || /^(data|blob):/.test(u);
+  const storeOf = (page) => page.evaluate(() => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: o, session: ss, cookie: document.cookie }; });
+  const esStory = (p) => (STR.es.problems[p.id] ? STR.es.problems[p.id][1] : p.storyEs);
+  const builtOf = (p) => AS.build({ text: p.target, story: p.story, storyEs: esStory(p), where: 'word' });
+  const focusId = (page) => page.evaluate(() => (document.activeElement ? document.activeElement.id : ''));
+  const W1 = DP.problems.find((p) => p.id === 'word-1'), W2 = DP.problems.find((p) => p.id === 'word-2'), B1 = builtOf(W1), B2 = builtOf(W2);
+  const wrongOf = (b) => [0, 1, 2].filter((i) => i !== b.right);
+  const MINE = { en: 'how many weeks it takes her', es: 'cuántas semanas le toma' };
+
+  for (const lang of ['en', 'es']) {
+    const S = STR[lang], es = lang === 'es';
+    const tag = 'asking (' + (es ? 'es, 320 px, dark' : 'en, keyboard') + '): ';
+    const { page, ctx, errors } = await newPage(browser, { asking: true, query: es ? '?lang=es' : '', viewport: es ? { width: 320, height: 800 } : null, dark: es });
+    const sent = []; page.on('request', (r) => { if (!quiet(r.url())) sent.push(r.method() + ' ' + r.url()); });
+    // a plain equation (the page opens on one): no asking steps
+    ok(tag + 'a plain equation has no asking steps (the box hidden, the sheet as before)', await page.evaluate(() => document.getElementById('ask').hidden && !document.getElementById('work').classList.contains('is-asking')));
+    // the word problem, by keyboard: the topic, then the problem's button
+    await page.focus('#tab-word'); await page.keyboard.press('Enter');
+    await page.waitForSelector('.problem-btn[data-id="word-1"]');
+    await page.focus('.problem-btn[data-id="word-1"]'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#ask-words');
+    const s0 = await page.evaluate(() => ({ lines: getComputedStyle(document.getElementById('lines')).display, check: document.getElementById('btn-check').getClientRects().length, asking: document.getElementById('work').classList.contains('is-asking'),
+      label: document.getElementById('ask-words-label').textContent, desc: document.getElementById('ask-words').getAttribute('aria-describedby'), story: document.getElementById('problem-line').textContent }));
+    ok(tag + 'the story shows and the sheet waits: "In your own words" first, the focus in its box, described by the problem', s0.lines === 'none' && s0.check === 0 && s0.asking && s0.label === S['ask-words-label'] &&
+      (await focusId(page)) === 'ask-words' && /problem-line/.test(s0.desc) && s0.story.indexOf(es ? 'semanas' : 'weeks') >= 0, JSON.stringify(s0));
+    await page.keyboard.press('Enter');
+    ok(tag + 'Next with nothing typed: one kind line, the focus stays in the box', (await text(page, '#ask-words-msg')) === S['ask-words-short'] && (await focusId(page)) === 'ask-words');
+    await page.keyboard.type(MINE[lang]);
+    ok(tag + 'the line goes as the student types', !(await page.$('#ask-words-msg')));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#ask-pick-title');
+    const ch = await page.$$eval('#ask .ask__choice', (bs) => bs.map((b) => b.textContent));
+    ok(tag + '"What is it asking?": three choices from src/asking.js, the focus on its title', (await focusId(page)) === 'ask-pick-title' && ch.join('|') === B1.choices.map((c) => c[lang]).join('|') &&
+      (await text(page, '#ask-pick-title')) === S['ask-pick-title'], JSON.stringify(ch));
+    ok(tag + 'no choice gives the answer away (w = 8)', ch.every((c) => !/\b8\b/.test(c)) && ch.every((c) => !ENG.leakCheck(c, ENG.analyzeProblem(W1.target), { model: W1.target })), JSON.stringify(ch));
+    // a miss: the hint, that choice off; Tab from the title reaches the choices
+    await tabKey(page);
+    ok(tag + 'Tab from the title reaches the first choice', (await focusId(page)) === 'ask-ch-0');
+    const w0 = wrongOf(B1)[0];
+    await page.focus('#ask-ch-' + w0); await page.keyboard.press('Enter');
+    const miss = await page.evaluate((i) => { const b = document.getElementById('ask-ch-' + i), hint = document.getElementById('ask-pick-hint'); return { off: b.getAttribute('aria-disabled'), cls: b.className, sr: (b.querySelector('.sr-only') || {}).textContent || '', hint: hint ? hint.textContent : null, role: hint && hint.getAttribute('role'), tags: document.querySelectorAll('#ask .ask__tag').length }; }, w0);
+    ok(tag + 'a miss: one hint sentence (no answer), the focus on it, that choice off in words too, no Answer tag yet', miss.hint === B1.hint[lang] && miss.role === 'status' && (await focusId(page)) === 'ask-pick-hint' && miss.off === 'true' && /is-off/.test(miss.cls) &&
+      miss.sr.indexOf(S['ask-off']) >= 0 && miss.tags === 0 && !/\b8\b/.test(miss.hint), JSON.stringify(miss));
+    await tabKey(page, true);
+    ok(tag + 'Shift+Tab from the hint reaches the choices again', /^ask-ch-/.test(await focusId(page)));
+    await page.focus('#ask-ch-' + B1.right); await page.keyboard.press('Enter');
+    await page.waitForSelector('#ask-find');
+    const w = await page.evaluate(() => ({ yes: (document.getElementById('ask-yes') || {}).textContent || '', yours: (document.getElementById('ask-yours') || {}).textContent || '', find: document.getElementById('ask-find').textContent,
+      lines: getComputedStyle(document.getElementById('lines')).display, check: document.getElementById('btn-check').getClientRects().length, asking: document.getElementById('work').classList.contains('is-asking') }));
+    ok(tag + 'the right one: "Yes", the student\'s own words as their note, "Find: …", the sheet back, the focus on line 1', w.yes === S['ask-pick-yes'] && w.yours === S['ask-words-yours'] + ' ' + MINE[lang] && w.find === B1.find[lang] &&
+      w.lines !== 'none' && w.check > 0 && !w.asking && (await focusId(page)) === 'line-0', JSON.stringify(w));
+    // the words are in the page's memory while this problem shows, and only there
+    const mem1 = JSON.stringify(await pageMemory(page, 'ASK', 'function () { return this; }'));
+    ok(tag + 'the typed words are kept in the page\'s memory while the problem shows (and nowhere stored)', mem1.indexOf(MINE[lang]) >= 0, mem1.slice(0, 200));
+    // solve it, by keyboard
+    const sol = W1.solution;
+    for (let i = 0; i < sol.length; i++) { await page.keyboard.type(sol[i]); if (i < sol.length - 1) await page.keyboard.press('Enter'); }
+    await page.focus('#btn-check'); await page.keyboard.press('Enter');
+    ok(tag + 'then the problem is solved as before', (await text(page, '#feedback-body')).indexOf(S['done-t']) >= 0, (await text(page, '#feedback-body')).slice(0, 120));
+    ok(tag + 'the note and the Find line stay over the work', (await text(page, '#ask-find')) === B1.find[lang] && (await text(page, '#ask-yours')).indexOf(MINE[lang]) >= 0);
+    // another problem: two misses (words skipped), the right one shown with "Answer", then Next
+    await page.focus('#tab-word'); await page.keyboard.press('Enter');
+    await page.waitForSelector('.problem-btn[data-id="word-2"]');
+    await page.focus('.problem-btn[data-id="word-2"]'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#ask-words-skip');
+    const mem2 = JSON.stringify(await pageMemory(page, 'ASK', 'function () { return this; }'));
+    ok(tag + 'another problem: the words typed for the last one are gone from the page\'s memory', mem2.indexOf(MINE[lang]) < 0 && mem2.indexOf('"words":""') >= 0, mem2.slice(0, 200));
+    await page.focus('#ask-words-skip'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#ask-pick-title');
+    for (const i of wrongOf(B2)) { await page.focus('#ask-ch-' + i); await page.keyboard.press('Enter'); }
+    await page.waitForSelector('#ask-pick-go');
+    const sh = await page.evaluate((r) => { const b = document.getElementById('ask-ch-' + r); return { right: b.className, tag: (b.querySelector('.ask__tag') || {}).textContent || '', shown: (document.getElementById('ask-pick-shown') || {}).textContent || '', off: document.querySelectorAll('#ask .ask__choice.is-off').length, all: Array.from(document.querySelectorAll('#ask .ask__choice')).every((x) => x.getAttribute('aria-disabled') === 'true') }; }, B2.right);
+    ok(tag + 'two misses: the right one marked with an "Answer" tag, the line that says so, every choice settled, the focus on Next', /is-right/.test(sh.right) && sh.tag === S['warm-answer-tag'] && sh.shown === S['ask-pick-shown'] && sh.off === 2 && sh.all && (await focusId(page)) === 'ask-pick-go', JSON.stringify(sh));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#ask-find');
+    ok(tag + 'Next: the work, with the Find line and no "Your words" (skipped)', (await text(page, '#ask-find')) === B2.find[lang] && !(await page.$('#ask-yours')) && (await focusId(page)) === 'line-0');
+    // no sideways scroll at 320 px
+    if (es) ok(tag + 'no sideways scroll at 320 px', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+    // the teacher: one clause under Details, the tutor rows; never the words
+    await page.click('#ho-show');
+    await page.waitForSelector('#ho-card');
+    const clause = await page.evaluate(() => { const c = document.getElementById('ho-card-ask'); return c ? c.textContent : null; });
+    ok(tag + 'the hand-off card: one clause under Details, "Read the question: 0 of 2 right first time."', clause === 'Read the question: 0 of 2 right first time.', clause);
+    await teacherSwitch(page, '#tree-tutor', true);
+    const tut = await page.evaluate(() => { const t = document.getElementById('ask-tutor-table'); return t ? { head: Array.from(t.querySelectorAll('th')).map((x) => x.textContent), rows: Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.children).map((x) => x.textContent)), line: (document.getElementById('ask-tutor-line') || {}).textContent } : null; });
+    ok(tag + 'the tutor view: a row per problem (where, skill, own words typed or skipped, the pick), counts only', !!tut && tut.head.join('|') === 'Where|Skill|Own words|Read the question|Step shown' && tut.rows.length === 2 &&
+      tut.rows[0].join('|') === 'word problem|' + SKILL_NAME['lin-create-equation'] + '|typed|right on the second try|' && tut.rows[1][2] === 'skipped' && tut.rows[1][3] === 'shown after two tries' && tut.line === 'Read the question: 0 of 2 right first time.', JSON.stringify(tut));
+    const teacherText = await page.evaluate(() => (document.getElementById('ho-card') || {}).textContent + ' ' + (document.getElementById('tree-tutor-summary') || {}).textContent);
+    ok(tag + 'the teacher text never holds the student\'s own words', teacherText.indexOf(MINE[lang]) < 0);
+    await teacherSwitch(page, '#tree-tutor', false);
+    ok(tag + 'nothing stored or sent', JSON.stringify(await storeOf(page)) === JSON.stringify({ local: [], session: 0, cookie: '' }) && sent.length === 0, JSON.stringify([await storeOf(page), sent]));
+    ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- the quick check-up: the two steps before the answer box, and the step proof
+  {
+    const { page, ctx, errors } = await newPage(browser, { asking: true, mode: 'quick' });
+    const sent = []; page.on('request', (r) => { if (!quiet(r.url())) sent.push(r.method() + ' ' + r.url()); });
+    const itemOf = (key) => { const m = /^item:[^:]+:(\d+)$/.exec(key || ''); return m ? ITEMS[Number(m[1])] : null; };
+    // a step of the student's own for the questions this walk meets (checked here with the module's own rule first)
+    const stepOf = (it) => {
+      let m = /^Solve (−?\d+) < (\d+)x − (\d+) ≤ (\d+)$/.exec(it.text);
+      if (m) { const n = (x) => Number(x.replace('−', '-')), a = n(m[1]) + n(m[3]), d = n(m[4]) + n(m[3]); return String(a).replace('-', '−') + ' < ' + m[2] + 'x ≤ ' + d; }
+      return null;
+    };
+    await qcOpen(page);
+    await page.click('#qc-start');
+    let seen = 0, target = null, oneLine = null;
+    for (let g = 0; g < 30 && !target; g++) {
+      const sc = await qcScreen(page);
+      // (qcScreen calls a screen a question by its answer box, which waits under the asking steps: here by the question)
+      if (sc.kind === 'card') { await page.click('#qc-can'); continue; }
+      if (sc.kind === 'end') { await page.click('#qc-next'); continue; }
+      if (sc.kind === 'anyway') { await page.click('#qc-yes'); continue; }
+      if (!sc.key) break;
+      const it = itemOf(sc.key), B = AS.build({ text: it.text, where: 'checkup' });
+      seen++;
+      if (seen === 1) {
+        // the first question: the steps, by keyboard, and the screen as it shows
+        ok('asking, check-up: the question first shows "In your own words" under it, the focus on its heading, Tab into the box', sc.focus === 'qc-head' && !!(await page.$('#qc-ask-words')) && !(await page.$('#qc-answer')));
+        await tabKey(page);
+        ok('asking, check-up: Tab from the heading reaches the own-words box (described by the question)', (await focusId(page)) === 'qc-ask-words' && /qc-problem/.test(await page.$eval('#qc-ask-words', (e) => e.getAttribute('aria-describedby'))));
+        await page.keyboard.type('find x'); await page.keyboard.press('Enter');
+        ok('asking, check-up: then "What is it asking?", the focus on its title', (await focusId(page)) === 'qc-ask-pick-title' && (await page.$$('#qc-ask .ask__choice')).length === 3);
+        await page.focus('#qc-ask-ch-' + B.right); await page.keyboard.press('Enter');
+        ok('asking, check-up: the right pick opens the answer box with the Find line and the words over it, the focus in the box', (await focusId(page)) === 'qc-answer' && (await text(page, '#qc-ask-find')) === B.find.en && (await text(page, '#qc-ask-yours')).indexOf('find x') >= 0);
+        const memQ = JSON.stringify(await pageMemory(page, 'ASK', 'function () { return this.qc; }'));
+        ok('asking, check-up: the words are in the page\'s memory while the question shows', memQ.indexOf('find x') >= 0);
+      } else {
+        await page.click('#qc-ask-words-skip');
+        await page.click('#qc-ask-ch-' + B.right);
+      }
+      const box = await page.$eval('#qc-answer', (e) => ({ tag: e.tagName, steps: e.getAttribute('data-steps'), label: e.getAttribute('aria-label') }));
+      if (it.lines <= 1) {
+        if (!oneLine) { oneLine = it; ok('asking, check-up: a one-line question keeps the one-line box', box.tag === 'INPUT' && box.label === STR.en['diag-answer-aria'] && (await text(page, '#qc-prompt')) === STR.en['diag-prompt'], JSON.stringify(box)); }
+        await page.fill('#qc-answer', it.answer); await page.press('#qc-answer', 'Enter');
+        if (seen === 1) {
+          const memQ2 = JSON.stringify(await pageMemory(page, 'ASK', 'function () { return this.qc; }'));
+          ok('asking, check-up: a new question drops the words typed for the last one', memQ2.indexOf('find x') < 0, memQ2.slice(0, 160));
+        }
+        continue;
+      }
+      target = { sc, it };
+    }
+    ok('asking, check-up: the walk reaches a question whose worked solution has more lines', !!target, seen);
+    if (target) {
+      const box = await page.$eval('#qc-answer', (e) => ({ tag: e.tagName, label: e.getAttribute('aria-label') }));
+      ok('asking, check-up: that question takes a few lines: "Show one step, then your answer."', box.tag === 'TEXTAREA' && box.label === STR.en['ask-proof-label'] && (await text(page, '#qc-prompt')) === STR.en['ask-proof-prompt'], JSON.stringify(box));
+      // the answer alone: asked once for a step, the typed answer kept
+      await page.fill('#qc-answer', target.it.answer); await page.click('#qc-submit');
+      const n1 = await qcScreen(page);
+      ok('asking, check-up: the right answer alone is asked once for a step ("Show one step that gets you there."), the same question, the focus in the box', n1.key === target.sc.key && (await text(page, '#qc-note')) === STR.en['ask-proof-once'] &&
+        (await page.inputValue('#qc-answer')) === target.it.answer && (await focusId(page)) === 'qc-answer', JSON.stringify(n1));
+      // the answer alone again: a miss, so a second question on the same skill
+      await page.click('#qc-submit');
+      const n2 = await qcScreen(page);
+      ok('asking, check-up: a second answer alone counts as not yet confirmed: a second question on the same skill', !!n2.key && n2.skill === target.sc.skill && n2.qkind === 'retry' && n2.key !== target.sc.key, JSON.stringify(n2));
+      // the second question with a real step: credit, the walk moves on
+      const it2 = itemOf(n2.key), B2q = AS.build({ text: it2.text, where: 'checkup' }), step = stepOf(it2);
+      ok('asking, check-up: the step written for it is one the engine accepts (Node)', !!step && AS.proof(ENG.check(it2.text, [step, it2.answer]), { lines: it2.lines }) === 'proven', step + ' / ' + it2.text);
+      await page.click('#qc-ask-words-skip');
+      await page.click('#qc-ask-ch-' + B2q.right);
+      await page.fill('#qc-answer', step + '\n' + it2.answer); await page.click('#qc-submit');
+      const n3 = await qcScreen(page);
+      ok('asking, check-up: a real step before the answer gets credit: the walk moves on (no second try, no note)', n3.key !== n2.key && !(n3.kind === 'question' && n3.skill === n2.skill) && !(await page.$('#qc-note')), JSON.stringify(n3));
+      // stop and read what the check-up found: the skill is done
+      await page.click('#qc-stop').catch(() => {});
+      await teacherSwitch(page, '#tree-tutor', true);
+      const tut = await page.evaluate(() => { const t = document.getElementById('ask-tutor-table'); return t ? Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.children).map((x) => x.textContent)) : null; });
+      const checked = await page.evaluate(() => { const c = document.querySelector('#tree-tutor-summary .ho-checked'); return c ? c.textContent : ''; });
+      ok('asking, check-up: the tutor rows say how each question went (the pick, and the step: answer only twice, then shown)', !!tut && tut.every((r) => r[0] === 'check-up') && tut.some((r) => r[4] === 'answer only twice (counted as a miss)') &&
+        tut.some((r) => r[4] === 'showed a step') && tut.some((r) => r[4] === 'one-line question (answer only is fine)'), JSON.stringify(tut));
+      await teacherSwitch(page, '#tree-tutor', false);
+      ok('asking, check-up: the skill answered with a step is credited (the teacher card\'s check-up row: answered right)', checked.indexOf(SKILL_NAME[n2.skill].replace(/\s*\[[^\]]*\]\s*$/, '')) >= 0, checked);
+    }
+    ok('asking, check-up: nothing stored or sent', JSON.stringify(await storeOf(page)) === JSON.stringify({ local: [], session: 0, cookie: '' }) && sent.length === 0, JSON.stringify(sent));
+    ok('asking, check-up: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- the class server: a word problem through the asking steps sends five-field bodies only, never the words
+  {
+    const os = require('os');
+    const { createServer } = require('../server/index.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-ask-'));
+    const server = createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+      classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+    const S1 = await serverPage(browser, base + '/?class=' + made.code, { asking: true });
+    const sp = S1.page;
+    await sp.waitForSelector('#class-leave');
+    const sent = [];
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() || '' }); });
+    await sp.click('#tab-word');
+    await sp.click('.problem-btn[data-id="word-1"]');
+    await sp.fill('#ask-words', 'the weeks it takes');
+    await sp.click('#ask-words-go');
+    await sp.click('#ask-ch-' + B1.right);
+    await solveOnPage(sp, W1);
+    await sp.waitForTimeout(400);
+    const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body)), FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    ok('asking, class: the word problem solved after the asking steps sends five-field bodies only, never the words typed', events.length >= 1 && sent.every((x) => x.what === 'POST /api/class/event') &&
+      events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k)) && b.problem === 'word-1') && sent.every((x) => x.body.indexOf('weeks it takes') < 0), JSON.stringify(sent));
+    ok('asking, class: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
+    await S1.ctx.close();
+    await new Promise((r) => server.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 // Build step 2: "answer only" on the teacher card, and the kind line after answers tried with no work. E2E_ONLY=answer-only.
 async function answerOnlyChecks(browser) {
   const STR = require('../src/strings.js'), PDATA = require('../src/problems.js');
@@ -19164,6 +19399,7 @@ let browser;
   if (process.env.E2E_ONLY === 'regents-day') { await regentsDayChecks(browser); await finish(); return; }
   // E2E_ONLY=answer-only: build step 2, "answer only" on the card and the line after answers tried with no work
   if (process.env.E2E_ONLY === 'answer-only') { await answerOnlyChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'asking') { await askingChecks(browser); await finish(); return; }
   // E2E_ONLY=messy: build step 1, messy lines read and slips around words still flagged
   if (process.env.E2E_ONLY === 'messy') { await messyChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'natural') { await naturalChecks(browser); await finish(); return; }
@@ -19656,6 +19892,7 @@ let browser;
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
+    if (!process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
     await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
     page.setDefaultTimeout(15000);
     const errors = [];
@@ -22641,6 +22878,7 @@ let browser;
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       const page = await ctx.newPage();
       if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
+      if (!process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
       await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -25279,6 +25517,7 @@ let browser;
   await messyChecks(browser);
   await naturalChecks(browser);
   await answerOnlyChecks(browser);
+  await askingChecks(browser);   // step-asking: "What is it asking?" (src/asking.js)
   await checkWorkChecks(browser);
   await schoolChecks(browser);
   await linksChecks(browser);

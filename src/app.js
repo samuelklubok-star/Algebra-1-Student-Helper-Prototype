@@ -6855,7 +6855,8 @@
   // the teacher's rows (ids, goals and outcomes, never the words). Nothing is stored, sent or given to the AI coach.
   var ASKM = window.StepCheckAsking || null, ASKC = (NXC && NXC.asking) || null;
   var ASK = { word: null, qc: null, log: [] };
-  function askOn(where) { return !!(ASKM && ASKC && ASKC.on && (ASKC.where || []).indexOf(where) >= 0); }
+  // (the core page, version 1, keeps its calm sheet as it was: no asking steps there; core is off on the student pages)
+  function askOn(where) { return !coreOn() && !!(ASKM && ASKC && ASKC.on && (ASKC.where || []).indexOf(where) >= 0); }
   function askProofOn() { return askOn('checkup') && !!(ASKC.proof && ASKC.proof.on); }
   function askStoryEs(p) { var es = T.es && T.es.problems && T.es.problems[p.id]; return es ? es[1] : p.storyEs || null; }
   // the bank story on the sheet when the asking steps run for it, else null
