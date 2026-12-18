@@ -77,7 +77,7 @@ and on the check-up's last screen). The card is short, at most five lines:
   paper question next week is yours to give. A skill marked "(credited, not asked)" was given by the check-up from a
   right answer on a harder skill; the student was not asked it.
 
-**Details** (closed at first) has one row per skill touched, the check-up's results ("Checked: answered right" and
+**Details** (closed at first) has one row per skill touched, the check-up's results ("Answered right" and
 "Credited from a right answer"), and one line to copy onto a group sheet.
 
 **Reading a card without walking over.** Under those lines the card shows one more: **Card code: 5D5S-02GG-80ZB-D**

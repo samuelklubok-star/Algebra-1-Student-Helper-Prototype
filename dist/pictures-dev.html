@@ -631,12 +631,30 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .adult-brief__steps { margin: .25rem 0 0; padding-left: 1.25rem; }
 .adult-brief dd p { margin: 0 0 .25rem; }
 .table-wrap { overflow-x: auto; }
-.teacher table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
-.teacher th, .teacher td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
-.teacher th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+/* the teacher's tables: the teacher view's, and Teacher notes' on the tree tab ("Mistakes this visit" and the rows of
+   "More from this visit"), one look */
+.teacher table, .tv-table, .tree-tutor-summary table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.teacher th, .teacher td, .tv-table th, .tv-table td, .tree-tutor-summary th, .tree-tutor-summary td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.teacher th, .tv-table th, .tree-tutor-summary th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.tree-tutor-summary table { font-size: inherit; }
+.tv-table td.tv-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* a math piece in the teacher view's lines table stays whole ("2x + 6 = 14", never "2x + / 6 = / 14"); the table scrolls
+   sideways inside its .table-wrap on a phone instead */
+.teacher td.tv-math { white-space: nowrap; }
 .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .9rem; font-size: .92rem; }
 .kv dt { color: var(--ink-3); }
 .kv dd { margin: 0; overflow-wrap: anywhere; }
+/* on a phone the label column took half the width (the print buttons became 3- and 4-line pills): each label goes over
+   its value instead, and the buttons get the whole width */
+@media (max-width: 30rem) {
+  .kv { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .kv dt { margin-top: .6rem; font-weight: 700; font-size: .85rem; }
+  .kv dt:first-child { margin-top: 0; }
+  .kv dd { overflow-wrap: break-word; }
+  .teacher th, .teacher td, .tv-table th, .tv-table td, .tree-tutor-summary th, .tree-tutor-summary td { padding-inline: .3rem; }
+  .teacher th, .tv-table th, .tree-tutor-summary th { letter-spacing: .03em; }
+  .teacher td.tv-notes { min-width: 7rem; }   /* the notes keep a readable column; the table scrolls sideways in its box */
+}
 .status-ok { color: var(--ok); font-weight: 700; }
 .status-wrong, .status-unreadable { color: var(--warn); font-weight: 700; }
 
@@ -1133,7 +1151,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-card p { margin: 0; }
 .ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .ho-rows li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; }
-.ho-rows .tree-go { width: auto; }
+.ho-rows .tree-go { width: auto; max-width: 100%; flex-wrap: nowrap; }   /* the arrow stays with the skill's name on a phone */
+.ho-rows .tree-go > :not(.tree-go__arrow) { min-width: 0; }
 /* the same 44 px tap target as the page's other controls (review finding 12-18; .tree-go is 36 px in the tree's drawer) */
 .ho-show, .ho-rows .tree-go { min-height: 44px; }
 .ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
@@ -1174,6 +1193,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .cc-field label { font-weight: 700; color: var(--ink); }
 .custom-row .cc-input { flex: 1 1 10rem; color: var(--ink); text-transform: uppercase; }
+/* a code is typed in capitals, but its example stays in plain case ("Like 5D5S-…", never "LIKE 5D5S-…") */
+.custom-row .cc-input::placeholder, .save-input::placeholder, .class-form input::placeholder { text-transform: none; letter-spacing: normal; }
 /* on a phone the box takes the whole width, so a long code typed without dashes stays in sight; the button goes under it */
 @media (max-width: 30rem) { .cc-row .cc-input { flex-basis: 100%; } }
 .cc-card { margin-top: 0; }
@@ -1985,7 +2006,17 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .mk-panel[hidden] { display: none; }
 .mk-row { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .mk-row--col { flex-direction: column; align-items: stretch; }
-.mk-row select, .mk-row textarea { font: inherit; min-height: 2.75rem; max-width: 100%; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 6px; }
+.mk-row select, .mk-row textarea, .mk-row .mk-class { font: inherit; min-height: 2.75rem; max-width: 100%; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 6px; }
+.mk-row textarea, .mk-row .mk-class { padding: var(--space-2) var(--space-3); line-height: 1.45; }
+.mk-row select { padding-inline: var(--space-2); }
+/* the class code: a short field, typed in capitals, as on the teacher page */
+.mk-row .mk-class { width: 100%; max-width: 14rem; text-transform: uppercase; letter-spacing: .06em; }
+.mk-row .mk-class::placeholder { text-transform: none; letter-spacing: normal; }
+/* a problem's number in a column of its own, and a story's "Story:" in the quieter ink */
+.mk-check label { display: flex; gap: .4em; min-width: 0; }
+.mk-check .mk-n { flex: none; min-width: 1.6em; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.mk-check .verb { color: var(--ink-2); font-weight: 600; }
+.mk-check .mk-p-words { min-width: 0; overflow-wrap: anywhere; }
 .mk-problems { border: 1px solid var(--rule); border-radius: 8px; margin: 0; padding: var(--space-2) var(--space-3); max-height: 18rem; overflow: auto; }
 .mk-check { margin: var(--space-1) 0; display: flex; gap: var(--space-2); align-items: flex-start; }
 .mk-check input { width: 1.25rem; height: 1.25rem; flex: none; margin-top: .15rem; }
@@ -2007,7 +2038,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .set-line__skill::before { content: ' · '; }
 @media (max-width: 40rem) { .set-line__skill { display: block; } .set-line__skill::before { content: none; } }
 .mk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.mk-pick { min-height: 2.75rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+/* (a pill on one line; a long skill name on two or three lines keeps rounded corners its words don't run into) */
+.mk-pick { min-height: 2.75rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--rule-strong); border-radius: 1.375rem; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
 .mk-pick[aria-pressed="true"] { border-width: 2px; border-color: var(--pen); font-weight: 600; }
 .mk-pick:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .mk-pick__icon svg { width: 1em; height: 1em; vertical-align: -.15em; margin-right: .25em; }
