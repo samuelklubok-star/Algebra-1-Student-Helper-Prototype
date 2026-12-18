@@ -397,7 +397,9 @@ unitSkills.forEach((skill) => {
   const itemTpls = TpAll.filter((t) => !t.word).length ? TpAll.filter((t) => !t.word) : TpAll;
   tryTemplates(itemTpls, ITEMS, (c, v, tpl) => {
     // a system's final answer is both values (the engine's answer text), not its last line
-    const it = { skill: skill.id, text: c.story ? c.target : c.text, answer: v.P.kind === 'system' ? v.P.answerText : c.solution[c.solution.length - 1], level: tpl.level };
+    // `lines`: how many lines its worked solution has (as tidied below), so the quick check-up knows a question a one-line
+    // answer finishes (step-asking: every other question asks for a step of the student's own before the answer)
+    const it = { skill: skill.id, text: c.story ? c.target : c.text, answer: v.P.kind === 'system' ? v.P.answerText : c.solution[c.solution.length - 1], level: tpl.level, lines: tidyLines(c.solution).out.length };
     if (c.story) { it.story = c.story.replace(SENSE_EN, ''); it.storyEs = c.storyEs.replace(SENSE_ES, ''); }
     else if (c.textEs) it.textEs = c.textEs;   // the words in Spanish, for the Spanish page (the text checked stays English)
     items.push(it);
@@ -456,7 +458,7 @@ unitSkills.forEach((skill) => {
   const plain = late.filter((t) => !t.word), lateItems = [];
   if (plain.length) {
     tryTemplates(plain, Math.min(ITEMS / 2, 2 * plain.length), (c, v, tpl) => {
-      lateItems.push({ skill: skill.id, text: c.text, answer: v.P.kind === 'system' ? v.P.answerText : c.solution[c.solution.length - 1], level: tpl.level });
+      lateItems.push({ skill: skill.id, text: c.text, answer: v.P.kind === 'system' ? v.P.answerText : c.solution[c.solution.length - 1], level: tpl.level, lines: tidyLines(c.solution).out.length });
       row.items++;
     }, skill.id + ' (items)');
     // the j-th added item goes right after the skill's j-th earlier item
@@ -531,7 +533,7 @@ Object.keys(examplesPool).forEach((id) => examplesPool[id].forEach((ex, k) => {
 // ---------------------------------------------------------------- output
 const poolOut = { _about: 'Generated practice problems (small steps, section 5) for every unit: node scripts/content-gen.js writes this file from scripts/content-templates*.js and verifies every problem with the engine (the solution finishes step by step; the sample is flagged exactly at its planted line, `plant`, with the mistake `mistake`; `named` is what the engine calls it). Original problems, not copied from any exam or book. Loaded by src/problems.js after the hand-written bank, each marked pool: true; the page keeps them behind "More practice". Checked by test/content.js. Do not edit by hand: change a template and rerun.', seed: SEED, problems: pool };
 fs.writeFileSync(path.join(ROOT, 'data', 'problems-pool.json'), JSON.stringify(poolOut, null, 1) + '\n');
-const itemsOut = { _about: 'Check-up items (section 5): short final-answer questions per skill, at least 8 where the engine can check the answer, so a retake gets new ones. Generated and verified by scripts/content-gen.js; checked by test/content.js.', items };
+const itemsOut = { _about: 'Check-up items (section 5): short final-answer questions per skill, at least 8 where the engine can check the answer, so a retake gets new ones; `lines` is how many lines the worked solution has (the quick check-up asks for one step of the student\'s own before the answer unless it is 1). Generated and verified by scripts/content-gen.js; checked by test/content.js.', items };
 fs.writeFileSync(path.join(ROOT, 'data', 'diagnostic-items.json'), JSON.stringify(itemsOut, null, 1) + '\n');
 const exOut = { _about: 'Generated worked examples (small steps, part 2, section 5) for the skills data/examples.json does not cover: three per skill (easy, typical, harder) from the content templates, every step a line the engine finishes (StepCheck.verifyExample, in English and Spanish) with its move and the move\'s one-line why from data/moves.json. Merged after the hand-written examples by src/examples.js (window.StepCheckExamplesPool on the page). Checked by test/examples.js. Do not edit by hand: change a template and rerun scripts/content-gen.js.', skills: examplesPool, dropped: examplesDropped };
 fs.writeFileSync(path.join(ROOT, 'data', 'examples-pool.json'), JSON.stringify(exOut, null, 1) + '\n');
