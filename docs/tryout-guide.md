@@ -67,7 +67,7 @@ On your own device, open the student page (your link with no class code) with `?
 Make a **One skill** link for the skill you want on paper, with **Class code (optional)** left empty, open it with
 `&teacher=1` added at the end, and turn on the teacher view. Its first problem is on the sheet. Then, in the teacher view:
 
-- the **Print** row: **Fresh problems of this skill** (six problems), or **New problems, with the answer key**;
+- the **Print** row: **Print fresh problems of this skill** (six problems), or **Fresh problems with the answer key**;
 - the **More to print** row: **Print an exit ticket** (three short problems, printed twice on one page to cut in half)
   and **Print a “Find the mistake” sheet** (three or four items), each also with its answer key.
 

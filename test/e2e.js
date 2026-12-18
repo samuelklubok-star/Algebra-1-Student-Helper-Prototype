@@ -2177,7 +2177,7 @@ async function handoffShortChecks(browser) {
   ok('short card: with no flagged skill, the one skill is the check-up\'s first Start here skill, with its reason and one move', !!foc && foc.source === 'checkup' && !!v.firstStart && foc.focus === v.firstStart &&
     foc.text.startsWith('Needs you most: ' + SK(v.firstStart) + ' Why: where the check-up starts (') && / Try: [a-z0-9]/.test(foc.text), JSON.stringify(foc) + ' / ' + v.firstStart);
   ok('short card: the full check-up row and the line to copy are inside Details, out of sight while it is closed', v.checkupIn && v.copyIn && !v.copyShown && !v.rowsShown && /^Starting point: .+; also: .+; answered right, recheck another day: /.test(v.copy), JSON.stringify({ in: [v.checkupIn, v.copyIn], shown: [v.copyShown, v.rowsShown], copy: v.copy }));
-  ok('short card: the words the full card had are all still on the card or under Details', ['Finished alone: 0. With help: 0.', 'Recheck on paper another day:', 'Check-up', 'Checked: answered right:', 'Credited from a right answer:', 'Starting at:', 'To copy onto a group sheet:', 'This visit only; nothing here is stored or sent'].every((w) => v.text.includes(w)), v.text);
+  ok('short card: the words the full card had are all still on the card or under Details', ['Finished alone: 0. With help: 0.', 'Recheck on paper another day:', 'Check-up', 'Answered right:', 'Credited from a right answer:', 'Starting at:', 'To copy onto a group sheet:', 'This visit only; nothing here is stored or sent'].every((w) => v.text.includes(w)), v.text);
   const rc = v.items.find((x) => x.kind === 'recheck');
   const named = rc.text.replace(/^Recheck on paper another day: /, '').replace(/; and \d+ more under Details\.$|\.$/, '').split('; ').filter((x) => x && x !== 'none yet');
   ok('short card: "Recheck on paper another day" names at most ' + HCFG.short.recheck.show + ' skills; with more, it says how many and the whole list is under Details', named.length <= HCFG.short.recheck.show &&
@@ -10217,7 +10217,7 @@ async function fixes2026Teachers(browser) {
       return { checked: t('.ho-checked'), credited: t('.ho-credited'), copy: t('.ho-copy'), recheck: Array.from(c.querySelectorAll('.ho-recheck, .ho-recheck-short')).map((e) => e.textContent), w: document.documentElement.scrollWidth };
     });
     const list = (s, pre) => s.replace(pre, '').replace(/\.$/, '').split('; ').filter((x) => x && x !== 'none');
-    const credited = list(v.credited, 'Credited from a right answer: '), checked = list(v.checked, 'Checked: answered right: ');
+    const credited = list(v.credited, 'Credited from a right answer: '), checked = list(v.checked, 'Answered right: ');
     const m = /; answered right, recheck another day: (.*?)(?:; credited, not asked: (.*))?$/.exec(v.copy) || [];
     const ans = (m[1] || '').split(', '), cred = (m[2] || '').split(', ');
     ok('12-4: the check-up credited skills without asking (the case this checks)', credited.length > 0 && checked.length > 0, v.credited);
@@ -13788,7 +13788,7 @@ async function printMoreChecks(browser) {
     };
     await printOne('#prn-exit');
     await printOne('#prn-find');
-    await printOne('#prn-skill');   // the teacher view's "Fresh problems of this skill" (build step 6): fresh and printed ones first
+    await printOne('#prn-skill');   // the teacher view's "Print fresh problems of this skill" (build step 6): fresh and printed ones first
     for (let k = 0; k < 5; k++) await printOne('#prn-exit');
     for (let k = 0; k < 2; k++) await printOne('#prn-find');
     const onWarm = sheets.filter((x) => x.ids.some((id) => warmIds.indexOf(id) >= 0 || id === 'pool-lin-vars-both-sides-5'));

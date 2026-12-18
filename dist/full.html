@@ -635,12 +635,30 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .adult-brief__steps { margin: .25rem 0 0; padding-left: 1.25rem; }
 .adult-brief dd p { margin: 0 0 .25rem; }
 .table-wrap { overflow-x: auto; }
-.teacher table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
-.teacher th, .teacher td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
-.teacher th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+/* the teacher's tables: the teacher view's, and Teacher notes' on the tree tab ("Mistakes this visit" and the rows of
+   "More from this visit"), one look */
+.teacher table, .tv-table, .tree-tutor-summary table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.teacher th, .teacher td, .tv-table th, .tv-table td, .tree-tutor-summary th, .tree-tutor-summary td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.teacher th, .tv-table th, .tree-tutor-summary th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.tree-tutor-summary table { font-size: inherit; }
+.tv-table td.tv-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* a math piece in the teacher view's lines table stays whole ("2x + 6 = 14", never "2x + / 6 = / 14"); the table scrolls
+   sideways inside its .table-wrap on a phone instead */
+.teacher td.tv-math { white-space: nowrap; }
 .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .9rem; font-size: .92rem; }
 .kv dt { color: var(--ink-3); }
 .kv dd { margin: 0; overflow-wrap: anywhere; }
+/* on a phone the label column took half the width (the print buttons became 3- and 4-line pills): each label goes over
+   its value instead, and the buttons get the whole width */
+@media (max-width: 30rem) {
+  .kv { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .kv dt { margin-top: .6rem; font-weight: 700; font-size: .85rem; }
+  .kv dt:first-child { margin-top: 0; }
+  .kv dd { overflow-wrap: break-word; }
+  .teacher th, .teacher td, .tv-table th, .tv-table td, .tree-tutor-summary th, .tree-tutor-summary td { padding-inline: .3rem; }
+  .teacher th, .tv-table th, .tree-tutor-summary th { letter-spacing: .03em; }
+  .teacher td.tv-notes { min-width: 7rem; }   /* the notes keep a readable column; the table scrolls sideways in its box */
+}
 .status-ok { color: var(--ok); font-weight: 700; }
 .status-wrong, .status-unreadable { color: var(--warn); font-weight: 700; }
 
@@ -1137,7 +1155,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .ho-card p { margin: 0; }
 .ho-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .ho-rows li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; }
-.ho-rows .tree-go { width: auto; }
+.ho-rows .tree-go { width: auto; max-width: 100%; flex-wrap: nowrap; }   /* the arrow stays with the skill's name on a phone */
+.ho-rows .tree-go > :not(.tree-go__arrow) { min-width: 0; }
 /* the same 44 px tap target as the page's other controls (review finding 12-18; .tree-go is 36 px in the tree's drawer) */
 .ho-show, .ho-rows .tree-go { min-height: 44px; }
 .ho-row__words { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
@@ -1178,6 +1197,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .cc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .cc-field label { font-weight: 700; color: var(--ink); }
 .custom-row .cc-input { flex: 1 1 10rem; color: var(--ink); text-transform: uppercase; }
+/* a code is typed in capitals, but its example stays in plain case ("Like 5D5S-…", never "LIKE 5D5S-…") */
+.custom-row .cc-input::placeholder, .save-input::placeholder, .class-form input::placeholder { text-transform: none; letter-spacing: normal; }
 /* on a phone the box takes the whole width, so a long code typed without dashes stays in sight; the button goes under it */
 @media (max-width: 30rem) { .cc-row .cc-input { flex-basis: 100%; } }
 .cc-card { margin-top: 0; }
@@ -2027,7 +2048,17 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .mk-panel[hidden] { display: none; }
 .mk-row { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .mk-row--col { flex-direction: column; align-items: stretch; }
-.mk-row select, .mk-row textarea { font: inherit; min-height: 2.75rem; max-width: 100%; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 6px; }
+.mk-row select, .mk-row textarea, .mk-row .mk-class { font: inherit; min-height: 2.75rem; max-width: 100%; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 6px; }
+.mk-row textarea, .mk-row .mk-class { padding: var(--space-2) var(--space-3); line-height: 1.45; }
+.mk-row select { padding-inline: var(--space-2); }
+/* the class code: a short field, typed in capitals, as on the teacher page */
+.mk-row .mk-class { width: 100%; max-width: 14rem; text-transform: uppercase; letter-spacing: .06em; }
+.mk-row .mk-class::placeholder { text-transform: none; letter-spacing: normal; }
+/* a problem's number in a column of its own, and a story's "Story:" in the quieter ink */
+.mk-check label { display: flex; gap: .4em; min-width: 0; }
+.mk-check .mk-n { flex: none; min-width: 1.6em; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.mk-check .verb { color: var(--ink-2); font-weight: 600; }
+.mk-check .mk-p-words { min-width: 0; overflow-wrap: anywhere; }
 .mk-problems { border: 1px solid var(--rule); border-radius: 8px; margin: 0; padding: var(--space-2) var(--space-3); max-height: 18rem; overflow: auto; }
 .mk-check { margin: var(--space-1) 0; display: flex; gap: var(--space-2); align-items: flex-start; }
 .mk-check input { width: 1.25rem; height: 1.25rem; flex: none; margin-top: .15rem; }
@@ -2049,7 +2080,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .set-line__skill::before { content: ' · '; }
 @media (max-width: 40rem) { .set-line__skill { display: block; } .set-line__skill::before { content: none; } }
 .mk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.mk-pick { min-height: 2.75rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+/* (a pill on one line; a long skill name on two or three lines keeps rounded corners its words don't run into) */
+.mk-pick { min-height: 2.75rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--rule-strong); border-radius: 1.375rem; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
 .mk-pick[aria-pressed="true"] { border-width: 2px; border-color: var(--pen); font-weight: 600; }
 .mk-pick:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .mk-pick__icon svg { width: 1em; height: 1em; vertical-align: -.15em; margin-right: .25em; }
@@ -2633,6 +2665,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; text-align: left; border: 1px dashed var(--rc); background: var(--rc-soft); color: var(--ink); border-radius: var(--radius-sm); padding: .15rem .45rem .15rem .2rem; font-size: .74rem; line-height: 1.25; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
 .te-chip.is-lit { border-style: solid; border-width: 2px; box-shadow: 0 0 0 2px var(--pen); }
 .te-chip__where { color: var(--ink-2); }
+.te-keep { white-space: nowrap; }   /* a region name's part in parentheses: "(grades 6–8)" on one line */
 /* the student's card: "Needs …" as plain text, not a button (review 4.9); a lit one is bold and solid, not only colored */
 .te-chip--text { border: 0; border-left: 3px solid var(--rc); border-radius: 0; background: var(--sheet); cursor: default; padding: 0 .2rem 0 .4rem; }
 .te-chip--text.is-lit { border-width: 0 0 0 5px; border-style: solid; box-shadow: none; font-weight: 700; }
@@ -22779,7 +22812,11 @@ StepCheckBoot.add("tree-explorer.js", (function () {
     function langAttr() { return lang === 'es' && !student ? 'es' : null; }
     function nameOf(id) { return student ? M.skills[id].plain : M.skills[id].name; }
     function skillName(id) { return h('span', { lang: langAttr(), text: nameOf(id) }); }
-    function regionName(u) { return h('span', { lang: langAttr(), text: M.regions[u].name }); }
+    function regionName(u) {
+      var name = M.regions[u].name, m = /^(.*\S)(\s+)(\([^()]*\))$/.exec(name);
+      if (!m) return h('span', { lang: langAttr(), text: name });
+      return h('span', { lang: langAttr() }, [m[1] + m[2], h('span', { 'class': 'te-keep', text: m[3] })]);
+    }
     function icon(u, cls) {
       var ic = M.regions[u].icon, box = h('span', { 'class': 'te-icon ' + (cls || ''), 'aria-hidden': 'true' });
       if (ic.text) { box.appendChild(h('span', { 'class': 'te-icon__text', text: ic.text })); return box; }
@@ -26478,6 +26515,7 @@ StepCheckBoot.add("links.js", (function () {
   }
 
   var NUMBERED = /^(?:\(?\d{1,2}[.)]|\(?[a-h]\))\s+/i;
+  function unnumber(text) { return tidy(text).replace(NUMBERED, ''); }
 
   function headingLike(t) { return !/[0-9=]/.test(t); }
   function suggest(text, analyze, config) {
@@ -26516,7 +26554,7 @@ StepCheckBoot.add("links.js", (function () {
 
   return { parse: parse, resolve: resolve, standardKey: standardKey, typedCheck: typedCheck, write: write, idsFrom: idsFrom,
     worksheet: worksheet, classCode: classCode, unit: unit, unitKey: unitKey, typedPrefix: TYPED, defaults: DEFAULTS,
-    where: where, extras: extras, items: items, pSafe: pSafe };
+    where: where, extras: extras, items: items, pSafe: pSafe, unnumber: unnumber };
 });
 
 }));
@@ -39287,9 +39325,9 @@ StepCheckBoot.add("app.js", (function () {
     if (featureOn('print-skill') && tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn() && window.StepCheckPrint && prnPick([tagged.skills[0]], 1).length) {
       var pSkill = tagged.skills[0];
       row('Print', prnButtons(function (box) {
-        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill', onclick: function () { prnSkill(pSkill, false); } }, 'Fresh problems of this skill'));
+        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill', onclick: function () { prnSkill(pSkill, false); } }, 'Print fresh problems of this skill'));
         box.appendChild(document.createTextNode(' '));
-        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill-key', onclick: function () { prnSkill(pSkill, true); } }, 'New problems, with the answer key'));
+        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill-key', onclick: function () { prnSkill(pSkill, true); } }, 'Fresh problems with the answer key'));
       }));
     }
     if (!rgOn() && window.StepCheckPrint) {
@@ -39307,9 +39345,8 @@ StepCheckBoot.add("app.js", (function () {
     }
     if (r && r.ok && r.firstWrong >= 0 && state.hint) {
       row('Mistake (checker)', D.mistakeById(state.hint.builtInMistake).label);
-      row('Mistake (AI coach)', state.hint.aiMistake ? D.mistakeById(state.hint.aiMistake).label : 'n/a');
-      var card = state.hint.picture;
-      row('Picture for the mistake', card ? PM_NAMES[card.model] + ' picture of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') : 'none');
+      if (AI.usable()) row('Mistake (AI coach)', state.hint.aiMistake ? D.mistakeById(state.hint.aiMistake).label : 'none named yet');
+      row('Picture for the mistake', tvPictureWords(state.hint));
     }
     row('AI coach', AI.usable() ? (AI.server ? 'on (coach server)' : 'on (Claude page)') : 'off (built-in hints)');
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
@@ -39330,10 +39367,10 @@ StepCheckBoot.add("app.js", (function () {
         if (state.prefilled[l.index]) notes.push('done for the student (practice path)');
         tb.appendChild(h('tr', null,
           h('td', { text: String(l.index + 1) }),
-          h('td', null, mathNodes(l.raw)),
+          h('td', { class: 'tv-math' }, mathNodes(l.raw)),
           h('td', { class: 'status-' + l.status, text: l.status === 'wrong' ? 'flagged' : l.status }),
-          h('td', null, mathNodes(l.solution || l.simplified || '')),
-          h('td', { text: notes.join('; ') })));
+          h('td', { class: 'tv-math' }, mathNodes(l.solution || l.simplified || '')),
+          h('td', { class: 'tv-notes', text: notes.join('; ') })));
       });
       table.appendChild(tb);
       el.appendChild(h('div', { class: 'table-wrap' }, table));
@@ -39353,6 +39390,15 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var PM_NAMES = { tiles: 'algebra tiles', termGroups: 'term groups', numberLine: 'number line', shapes: 'labeled shapes', symbols: 'symbol chips' };
+  var VZ_NAMES = { balance: 'balance scale', area: 'area model', tape: 'tape diagram', machine: 'function machine', tableGraph: 'table and graph',
+    parabola: 'parabola sketch', dataPlot: 'data plot', contrast: '“same pan vs both pans” balance', twoTables: 'two tables', timesChain: 'times chain',
+    slopeTriangle: 'slope triangle', squareTiles: 'square tiles', fractionStrips: 'fraction strips', percentBar: 'percent bar', numberCards: 'number cards' };
+  function tvPictureWords(H) {
+    var card = H && H.picture, vz = H && H.visual;
+    if (card) return PM_NAMES[card.model] + ' picture of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem');
+    if (vz) return (VZ_NAMES[vz.model] || 'a') + ' picture of ' + (vz.lineNo ? 'line ' + vz.lineNo : 'the problem') + (vz.wait ? ', behind “Show me the balance” (not opened yet)' : '');
+    return 'none';
+  }
   function pmReady() { return !!(P && E && PC && typeof E.forMistake === 'function'); }
   function pmConfig() { return pmReady() ? E.mistakesConfig() : {}; }
   function pmWords(items, inLang) {
@@ -42673,7 +42719,7 @@ StepCheckBoot.add("app.js", (function () {
     var C = d.checkup, cu = null;
     if (C) {
       cu = h('div', { class: 'ho-checkup', id: pre + 'checkup' }, h('h4', { text: 'Check-up' }));
-      cu.appendChild(h('p', { class: 'ho-checked', text: 'Checked: answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
+      cu.appendChild(h('p', { class: 'ho-checked', text: 'Answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
       cu.appendChild(h('p', { class: 'ho-credited', text: 'Credited from a right answer: ' + (C.credited.length ? C.credited.map(skillNameEn).join('; ') : 'none') + '.' }));
       var su = h('ul', { class: 'ho-starting' });
       C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + hoWhy(x) + ' — try: ' + hoMoveWords(x.move) })); });
@@ -44477,6 +44523,7 @@ StepCheckBoot.add("app.js", (function () {
     if (fig) coach.insertBefore(fig, old);
     coach.removeChild(old);
     if (fig) fig.focus();
+    if (state.teacher) renderTeacher();
   }
   function ctTreePanel(el, id) {
     var cfg = ctConfig(), ex = cfg.examples && cfg.examples[id], Pr = null;
@@ -46419,10 +46466,10 @@ StepCheckBoot.add("app.js", (function () {
     var log = tree.mistakes || [];
     el.appendChild(h('h4', { text: 'Mistakes this visit' }));
     if (!log.length) { el.appendChild(h('p', { text: 'None yet this visit.' })); return; }
-    var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: 'Mistake' }), h('th', { text: 'Skill' }), h('th', { text: 'Tries' }), h('th', { text: 'Warm-up' }))));
+    var table = h('table', { class: 'tv-table tutor-mistakes' }, h('thead', null, h('tr', null, h('th', { scope: 'col', text: 'Mistake' }), h('th', { scope: 'col', text: 'Skill' }), h('th', { scope: 'col', text: 'Tries' }), h('th', { scope: 'col', text: 'Warm-up' }))));
     var tb = h('tbody');
     log.forEach(function (m) {
-      tb.appendChild(h('tr', null, h('td', { text: D.mistakeById(m.type).label }), h('td', { text: m.skill ? skillNameEn(m.skill) : '—' }), h('td', { text: String(m.tries) }), h('td', { text: m.practiced ? 'yes' : 'no' })));
+      tb.appendChild(h('tr', null, h('td', { text: D.mistakeById(m.type).label }), h('td', { text: m.skill ? skillNameEn(m.skill) : '—' }), h('td', { class: 'tv-num', text: String(m.tries) }), h('td', { text: m.practiced ? 'yes' : 'no' })));
     });
     table.appendChild(tb);
     el.appendChild(h('div', { class: 'table-wrap' }, table));
@@ -46901,7 +46948,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function hoCheckupBlock(C, pre, level) {
     var cu = h('div', { class: 'ho-checkup', id: pre + 'checkup' }, h('h' + (level || 4), { text: 'Check-up' }));
-    cu.appendChild(h('p', { class: 'ho-checked', text: 'Checked: answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
+    cu.appendChild(h('p', { class: 'ho-checked', text: 'Answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
     cu.appendChild(h('p', { class: 'ho-credited', text: 'Credited from a right answer: ' + (C.credited.length ? C.credited.map(skillNameEn).join('; ') : 'none') + '.' }));
     var su = h('ul', { class: 'ho-starting' });
     C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + hoWhy(x) + ' — try: ' + hoMoveWords(x.move) })); });
@@ -47273,7 +47320,7 @@ StepCheckBoot.add("app.js", (function () {
     return loc.origin + loc.pathname;
   }
   function mkTyped() {
-    var lines = String(MK.typed || '').split(/\n/).map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(function (x) { return x; });
+    var lines = String(MK.typed || '').split(/\n/).map(function (x) { x = x.replace(/\s+/g, ' ').trim(); return LK && LK.unnumber ? LK.unnumber(x) : x; }).filter(function (x) { return x; });
     return lines.map(function (text, i) {
       var why = LK ? LK.pSafe(text, (LNKC.core || {}).maxTypedChars) : 'off', P = null;
       if (!why) { try { P = S.analyzeProblem(text); } catch (e) { P = null; } if (!P || !P.ok || P.kind === 'interpret' || P.kind === 'classify') why = 'unreadable'; }
@@ -47375,7 +47422,8 @@ StepCheckBoot.add("app.js", (function () {
       var picked = Object.keys(MK.ticks).filter(function (id) { return MK.ticks[id]; }).length;
       skillOrder(MK.skill).forEach(function (id, i) {
         var cb = h('input', { type: 'checkbox', id: 'mk-p-' + id, checked: !!MK.ticks[id], disabled: !MK.ticks[id] && picked >= max, onchange: function () { MK.ticks[id] = cb.checked; MK.link = ''; mkRender(); var again = $('mk-p-' + id); if (again) again.focus(); } });
-        fs.appendChild(h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: 'mk-p-' + id }, (i + 1) + '. ', linkLabelNodes({ id: id }))));
+        var pb = bankById(id), lab = pb && pb.story ? [h('span', { class: 'verb', text: t('story-verb') + ':' }), ' ' + problemWords(pb).title] : linkLabelNodes({ id: id });
+        fs.appendChild(h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: 'mk-p-' + id }, h('span', { class: 'mk-n', text: (i + 1) + '.' }), ' ', h('span', { class: 'mk-p-words' }, lab))));
       });
       if (picked >= max) fs.appendChild(h('p', { class: 'field-note', role: 'status', text: t('mk-limit', { n: max }) }));
       panel.appendChild(fs);

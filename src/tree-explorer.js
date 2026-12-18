@@ -743,7 +743,12 @@
     function langAttr() { return lang === 'es' && !student ? 'es' : null; }
     function nameOf(id) { return student ? M.skills[id].plain : M.skills[id].name; }
     function skillName(id) { return h('span', { lang: langAttr(), text: nameOf(id) }); }
-    function regionName(u) { return h('span', { lang: langAttr(), text: M.regions[u].name }); }
+    // a region's name; a part in parentheses stays on one line ("Ground work (grades 6–8)" never breaks after the dash)
+    function regionName(u) {
+      var name = M.regions[u].name, m = /^(.*\S)(\s+)(\([^()]*\))$/.exec(name);
+      if (!m) return h('span', { lang: langAttr(), text: name });
+      return h('span', { lang: langAttr() }, [m[1] + m[2], h('span', { 'class': 'te-keep', text: m[3] })]);
+    }
     function icon(u, cls) {
       var ic = M.regions[u].icon, box = h('span', { 'class': 'te-icon ' + (cls || ''), 'aria-hidden': 'true' });
       if (ic.text) { box.appendChild(h('span', { 'class': 'te-icon__text', text: ic.text })); return box; }

@@ -4097,9 +4097,10 @@
     if (featureOn('print-skill') && tagged && tagged.id && tagged.skills && tagged.skills.length && !rgOn() && window.StepCheckPrint && prnPick([tagged.skills[0]], 1).length) {   // (a skill whose problems all need the screen: none)
       var pSkill = tagged.skills[0];
       row('Print', prnButtons(function (box) {
-        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill', onclick: function () { prnSkill(pSkill, false); } }, 'Fresh problems of this skill'));
+        // (the pair reads as "More to print" does: "Print an exit ticket" / "Exit ticket with the answer key")
+        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill', onclick: function () { prnSkill(pSkill, false); } }, 'Print fresh problems of this skill'));
         box.appendChild(document.createTextNode(' '));
-        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill-key', onclick: function () { prnSkill(pSkill, true); } }, 'New problems, with the answer key'));   // (each press draws new problems: never "the same", ideas step 9 review)
+        box.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'prn-skill-key', onclick: function () { prnSkill(pSkill, true); } }, 'Fresh problems with the answer key'));   // (each press draws new problems: never "the same", ideas step 9 review)
       }));
     }
     // ideas step 3: an exit ticket and a "Find the mistake" sheet on the skills worked on this visit (else this problem's
@@ -4120,9 +4121,9 @@
     }
     if (r && r.ok && r.firstWrong >= 0 && state.hint) {
       row('Mistake (checker)', D.mistakeById(state.hint.builtInMistake).label);
-      row('Mistake (AI coach)', state.hint.aiMistake ? D.mistakeById(state.hint.aiMistake).label : 'n/a');
-      var card = state.hint.picture;
-      row('Picture for the mistake', card ? PM_NAMES[card.model] + ' picture of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem') : 'none');
+      // the AI coach's own reading only when the coach is on (with it off the row only ever said "n/a")
+      if (AI.usable()) row('Mistake (AI coach)', state.hint.aiMistake ? D.mistakeById(state.hint.aiMistake).label : 'none named yet');
+      row('Picture for the mistake', tvPictureWords(state.hint));
     }
     row('AI coach', AI.usable() ? (AI.server ? 'on (coach server)' : 'on (Claude page)') : 'off (built-in hints)');
     if (Classes.available) row('Class totals', Classes.code ? 'counting for class ' + Classes.code : 'not in a class');
@@ -4143,10 +4144,10 @@
         if (state.prefilled[l.index]) notes.push('done for the student (practice path)');
         tb.appendChild(h('tr', null,
           h('td', { text: String(l.index + 1) }),
-          h('td', null, mathNodes(l.raw)),
+          h('td', { class: 'tv-math' }, mathNodes(l.raw)),
           h('td', { class: 'status-' + l.status, text: l.status === 'wrong' ? 'flagged' : l.status }),
-          h('td', null, mathNodes(l.solution || l.simplified || '')),
-          h('td', { text: notes.join('; ') })));
+          h('td', { class: 'tv-math' }, mathNodes(l.solution || l.simplified || '')),
+          h('td', { class: 'tv-notes', text: notes.join('; ') })));
       });
       table.appendChild(tb);
       el.appendChild(h('div', { class: 'table-wrap' }, table));
@@ -4176,6 +4177,18 @@
   // only after their fixed line is on the sheet and checked ok (pmConfirm). Records stay in state.session.pictures,
   // in memory only (English rows in the teacher view); nothing is stored or sent.
   var PM_NAMES = { tiles: 'algebra tiles', termGroups: 'term groups', numberLine: 'number line', shapes: 'labeled shapes', symbols: 'symbol chips' };
+  // the visual hints of src/visuals.js by their plain names (the teacher view's "Picture for the mistake" row)
+  var VZ_NAMES = { balance: 'balance scale', area: 'area model', tape: 'tape diagram', machine: 'function machine', tableGraph: 'table and graph',
+    parabola: 'parabola sketch', dataPlot: 'data plot', contrast: '“same pan vs both pans” balance', twoTables: 'two tables', timesChain: 'times chain',
+    slopeTriangle: 'slope triangle', squareTiles: 'square tiles', fractionStrips: 'fraction strips', percentBar: 'percent bar', numberCards: 'number cards' };
+  // the picture the coach box shows for the slip, in words: a picture card (V3) or a visual hint (section 3), "none" only
+  // when the box has neither
+  function tvPictureWords(H) {
+    var card = H && H.picture, vz = H && H.visual;
+    if (card) return PM_NAMES[card.model] + ' picture of ' + (card.prevIndex >= 0 ? 'line ' + (card.prevIndex + 1) : 'the problem');
+    if (vz) return (VZ_NAMES[vz.model] || 'a') + ' picture of ' + (vz.lineNo ? 'line ' + vz.lineNo : 'the problem') + (vz.wait ? ', behind “Show me the balance” (not opened yet)' : '');
+    return 'none';
+  }
   function pmReady() { return !!(P && E && PC && typeof E.forMistake === 'function'); }
   function pmConfig() { return pmReady() ? E.mistakesConfig() : {}; }
   // the words of a list of { key, params } in the page's language (or English, for the teacher view and the AI coach)
@@ -8134,7 +8147,7 @@
     var C = d.checkup, cu = null;
     if (C) {
       cu = h('div', { class: 'ho-checkup', id: pre + 'checkup' }, h('h4', { text: 'Check-up' }));
-      cu.appendChild(h('p', { class: 'ho-checked', text: 'Checked: answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
+      cu.appendChild(h('p', { class: 'ho-checked', text: 'Answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
       cu.appendChild(h('p', { class: 'ho-credited', text: 'Credited from a right answer: ' + (C.credited.length ? C.credited.map(skillNameEn).join('; ') : 'none') + '.' }));
       var su = h('ul', { class: 'ho-starting' });   // (the line "Starting at:" right over it is its label: a name of its own was read twice)
       // why: the reason, and the skill it belongs to when Start here moved down from it to a skill it needs
@@ -10311,6 +10324,7 @@
     if (fig) coach.insertBefore(fig, old);
     coach.removeChild(old);
     if (fig) fig.focus();
+    if (state.teacher) renderTeacher();   // its "Picture for the mistake" row: the balance is open now
   }
   // the node panel of a skill in visuals.contrast.examples: "See the balance picture" draws the example in both modes
   function ctTreePanel(el, id) {
@@ -12588,10 +12602,11 @@
     var log = tree.mistakes || [];
     el.appendChild(h('h4', { text: 'Mistakes this visit' }));
     if (!log.length) { el.appendChild(h('p', { text: 'None yet this visit.' })); return; }
-    var table = h('table', null, h('thead', null, h('tr', null, h('th', { text: 'Mistake' }), h('th', { text: 'Skill' }), h('th', { text: 'Tries' }), h('th', { text: 'Warm-up' }))));
+    // (tv-table: the teacher view's table look, src/style.css)
+    var table = h('table', { class: 'tv-table tutor-mistakes' }, h('thead', null, h('tr', null, h('th', { scope: 'col', text: 'Mistake' }), h('th', { scope: 'col', text: 'Skill' }), h('th', { scope: 'col', text: 'Tries' }), h('th', { scope: 'col', text: 'Warm-up' }))));
     var tb = h('tbody');
     log.forEach(function (m) {
-      tb.appendChild(h('tr', null, h('td', { text: D.mistakeById(m.type).label }), h('td', { text: m.skill ? skillNameEn(m.skill) : '—' }), h('td', { text: String(m.tries) }), h('td', { text: m.practiced ? 'yes' : 'no' })));
+      tb.appendChild(h('tr', null, h('td', { text: D.mistakeById(m.type).label }), h('td', { text: m.skill ? skillNameEn(m.skill) : '—' }), h('td', { class: 'tv-num', text: String(m.tries) }), h('td', { text: m.practiced ? 'yes' : 'no' })));
     });
     table.appendChild(tb);
     el.appendChild(h('div', { class: 'table-wrap' }, table));
@@ -13150,7 +13165,7 @@
   // the check-up row under Details (step N), neutral, with one line to copy onto a group sheet
   function hoCheckupBlock(C, pre, level) {
     var cu = h('div', { class: 'ho-checkup', id: pre + 'checkup' }, h('h' + (level || 4), { text: 'Check-up' }));
-    cu.appendChild(h('p', { class: 'ho-checked', text: 'Checked: answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
+    cu.appendChild(h('p', { class: 'ho-checked', text: 'Answered right: ' + (C.checked.length ? C.checked.map(skillNameEn).join('; ') : 'none') + '.' }));
     cu.appendChild(h('p', { class: 'ho-credited', text: 'Credited from a right answer: ' + (C.credited.length ? C.credited.map(skillNameEn).join('; ') : 'none') + '.' }));
     var su = h('ul', { class: 'ho-starting' });
     C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + hoWhy(x) + ' — try: ' + hoMoveWords(x.move) })); });
@@ -13582,7 +13597,8 @@
     return loc.origin + loc.pathname;
   }
   function mkTyped() {
-    var lines = String(MK.typed || '').split(/\n/).map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(function (x) { return x; });
+    // (a worksheet's own numbers, "1. " or "2) ", come off as on the teacher page's maker: src/links.js unnumber)
+    var lines = String(MK.typed || '').split(/\n/).map(function (x) { x = x.replace(/\s+/g, ' ').trim(); return LK && LK.unnumber ? LK.unnumber(x) : x; }).filter(function (x) { return x; });
     return lines.map(function (text, i) {
       var why = LK ? LK.pSafe(text, (LNKC.core || {}).maxTypedChars) : 'off', P = null;
       if (!why) { try { P = S.analyzeProblem(text); } catch (e) { P = null; } if (!P || !P.ok || P.kind === 'interpret' || P.kind === 'classify') why = 'unreadable'; }
@@ -13689,7 +13705,9 @@
       var picked = Object.keys(MK.ticks).filter(function (id) { return MK.ticks[id]; }).length;
       skillOrder(MK.skill).forEach(function (id, i) {
         var cb = h('input', { type: 'checkbox', id: 'mk-p-' + id, checked: !!MK.ticks[id], disabled: !MK.ticks[id] && picked >= max, onchange: function () { MK.ticks[id] = cb.checked; MK.link = ''; mkRender(); var again = $('mk-p-' + id); if (again) again.focus(); } });
-        fs.appendChild(h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: 'mk-p-' + id }, (i + 1) + '. ', linkLabelNodes({ id: id }))));
+        // the number apart, and a story's "Story:" apart from its title ("3. Story: A bank balance", not "3. Story A bank balance")
+        var pb = bankById(id), lab = pb && pb.story ? [h('span', { class: 'verb', text: t('story-verb') + ':' }), ' ' + problemWords(pb).title] : linkLabelNodes({ id: id });
+        fs.appendChild(h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: 'mk-p-' + id }, h('span', { class: 'mk-n', text: (i + 1) + '.' }), ' ', h('span', { class: 'mk-p-words' }, lab))));
       });
       if (picked >= max) fs.appendChild(h('p', { class: 'field-note', role: 'status', text: t('mk-limit', { n: max }) }));
       panel.appendChild(fs);
