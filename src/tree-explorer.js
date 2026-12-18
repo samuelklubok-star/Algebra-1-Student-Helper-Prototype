@@ -1198,7 +1198,12 @@
       if (win.ResizeObserver) { linesObserver = new win.ResizeObserver(function () { draw(); }); linesObserver.observe(climb); }
       if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(draw);
     }
-    // the same-branch lines, measured from the laid-out buttons: from the top of a prerequisite to the bottom of the skill
+    // the same-branch lines, measured from the laid-out skills: from the top of a prerequisite's card to just under the
+    // skill (its card and the "Needs" words under it). A line never runs behind a card or its words: the skills are read
+    // as the lines the rows wrap into (the cards of one line share their top), a line crosses each empty band between two
+    // of them as a curve, and it passes a line of cards in between only through a gap wide enough (freeX); with no such
+    // gap the line is drawn in the gutter beside the climb's cards, or, when there is none, kept but not shown (is-off:
+    // the drawer still names what the skill needs).
     function drawLines(u, climb, svg, L) {
       if (!climb.isConnected) return;
       clear(svg);
@@ -1206,15 +1211,49 @@
       svg.setAttribute('width', Math.round(box.width));
       svg.setAttribute('height', Math.round(box.height));
       svg.setAttribute('viewBox', '0 0 ' + Math.round(box.width) + ' ' + Math.round(box.height));
+      var at = {}, rowsOf = [];
+      Array.prototype.forEach.call(climb.querySelectorAll('.te-node'), function (n) {
+        var r = n.getBoundingClientRect(), sk = n.querySelector('.te-skill'), rs = sk ? sk.getBoundingClientRect() : r;
+        var o = { l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top, mid: rs.left + rs.width / 2 - box.left, top: rs.top - box.top };
+        for (var i = 0; i < rowsOf.length; i++) if (Math.abs(rowsOf[i].t - o.t) < 3) break;
+        if (i === rowsOf.length) rowsOf.push({ t: o.t, b: o.b, nodes: [] });
+        o.line = rowsOf[i];
+        o.line.nodes.push(o); o.line.t = Math.min(o.line.t, o.t); o.line.b = Math.max(o.line.b, o.b);
+        at[n.getAttribute('data-id')] = o;
+      });
+      rowsOf.sort(function (p, q) { return p.t - q.t; });
+      var f = function (v) { return v.toFixed(1); };
+      // the x nearest want at which a line can pass a line of cards without touching one (3 px clear on each side): in a
+      // gap of 14 px or more when there is one (a phone's climb keeps a gutter on its left for this), else any gap
+      function freeX(ln, want) {
+        var occ = ln.nodes.map(function (o) { return [o.l - 3, o.r + 3]; }).sort(function (p, q) { return p[0] - q[0]; });
+        var pass = function (wide) {
+          var best = null, from = 2;
+          var consider = function (lo, hi) { if (hi - lo < wide) return; var m = Math.min(8, (hi - lo) / 2), x = Math.max(lo + m, Math.min(hi - m, want)); if (best === null || Math.abs(x - want) < Math.abs(best - want)) best = x; };
+          occ.forEach(function (iv) { consider(from, iv[0]); from = Math.max(from, iv[1]); });
+          consider(from, box.width - 2);
+          return best;
+        };
+        var x = pass(14);
+        return x === null ? pass(4) : x;
+      }
       M.edges.forEach(function (e) {
         if (e.unit !== u) return;
-        var a = climb.querySelector('.te-node[data-id="' + e.from + '"] .te-skill'), b = climb.querySelector('.te-node[data-id="' + e.to + '"] .te-skill');
-        if (!a || !b) return;
-        var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-        var x1 = ra.left + ra.width / 2 - box.left, y1 = ra.top - box.top, x2 = rb.left + rb.width / 2 - box.left, y2 = rb.bottom - box.top, my = (y1 + y2) / 2;
+        var A = at[e.from], B = at[e.to];
+        if (!A || !B) return;
+        var ia = rowsOf.indexOf(A.line), ib = rowsOf.indexOf(B.line), x = A.mid, d = 'M' + f(x) + ' ' + f(A.top), routed = ib < ia;
+        for (var k = ia - 1; routed && k >= ib; k--) {
+          var up = rowsOf[k], bandTop = up.b, ym = (bandTop + rowsOf[k + 1].t) / 2, last = k === ib;
+          var nx = last ? B.mid : freeX(up, B.mid);
+          if (nx === null) { routed = false; break; }
+          var end = last ? Math.max(bandTop, B.b + 2) : bandTop;
+          d += 'C' + f(x) + ' ' + f(ym) + ' ' + f(nx) + ' ' + f(ym) + ' ' + f(nx) + ' ' + f(end);
+          x = nx;
+          if (!last) d += 'L' + f(x) + ' ' + f(up.t);
+          else if (end > B.b + 2) d += 'L' + f(x) + ' ' + f(B.b + 2);
+        }
         var lit = L && L.roles[e.from] && L.roles[e.to];
-        svg.appendChild(s('path', { d: 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'C' + x1.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1),
-          'class': 'te-line' + (lit ? ' is-lit' : '') + (L && !lit ? ' is-dim' : ''), 'data-from': e.from, 'data-to': e.to }));
+        svg.appendChild(s('path', { d: routed ? d : 'M0 0', 'class': 'te-line' + (lit ? ' is-lit' : '') + (L && !lit ? ' is-dim' : '') + (routed ? '' : ' is-off'), 'data-from': e.from, 'data-to': e.to }));
       });
     }
     // student mode: a climb is one Tab stop (a roving tabindex): only one skill has tabindex 0, the one last focused or
