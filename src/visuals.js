@@ -5,7 +5,8 @@
  * symbols always agree:
  *   balance    a balance scale for an equation or inequality: one chip per term as written on each pan
  *   area       an area model for a product k(a + b), (a + b)(c + d), (a + b)² or a trinomial to factor
- *   tape       a tape diagram for ax + b = c (a copies of x and the number, over a bar of c)
+ *   tape       a tape diagram for ax + b = c (a copies of x and the number, over a bar of c; for ax − b = c, the copies
+ *              of x over c and the b taken away), never drawn to scale
  *   machine    a function machine: in, the rule as written, out "?"
  *   tableGraph a table linked to a graph: the points a line names, or a rule y = mx + b (its start and its step)
  *   parabola   a sketch of a quadratic: opens up or down, the y-intercept as written, nothing else labelled
@@ -51,7 +52,7 @@
   var TEXT_KEYS = [
     'vz-balance', 'vz-pan-left', 'vz-pan-right', 'vz-pan-empty', 'vz-level', 'vz-heavier-left', 'vz-heavier-right', 'vz-outlined',
     'vz-area', 'vz-area-of', 'vz-area-rows', 'vz-area-cols', 'vz-area-blank', 'vz-area-factor', 'vz-area-corners', 'vz-area-middle',
-    'vz-tape', 'vz-tape-top', 'vz-tape-top-x', 'vz-tape-bottom', 'vz-tape-bottom-take', 'vz-tape-same',
+    'vz-tape', 'vz-tape-top', 'vz-tape-top-x', 'vz-tape-bottom', 'vz-tape-bottom-take', 'vz-tape-same', 'vz-cap-tape-take',
     'vz-machine', 'vz-machine-in', 'vz-machine-rule', 'vz-machine-out',
     'vz-table', 'vz-table-row', 'vz-table-blank', 'vz-graph-points', 'vz-graph-two', 'vz-graph-start', 'vz-graph-step-up', 'vz-graph-step-down', 'vz-graph-step-flat',
     'vz-parabola', 'vz-opens-up', 'vz-opens-down', 'vz-y-intercept',
@@ -76,7 +77,7 @@
     'vz-found-balance', 'vz-found-cross', 'vz-found-cross-at', 'vz-found-roots', 'vz-found-roots-one', 'vz-found-roots-two',
     'vz-found-median', 'vz-found-median-lab', 'vz-cap-found-balance', 'vz-cap-found-cross', 'vz-cap-found-roots', 'vz-cap-found-median'
   ].concat(GRID_TEXT_KEYS);
-  var WHY = { 'too-many': 'vz-why-too-many', 'too-narrow': 'vz-why-narrow', 'not-linear': 'vz-why-not-linear', 'negative-copies': 'vz-why-negative-copies', 'fraction': 'vz-why-fraction' };
+  var WHY = { 'not-positive': 'vz-why-shape', 'longer': 'vz-why-shape', 'to-scale': 'vz-why-shape', 'too-many': 'vz-why-too-many', 'too-narrow': 'vz-why-narrow', 'not-linear': 'vz-why-not-linear', 'negative-copies': 'vz-why-negative-copies', 'fraction': 'vz-why-fraction' };
   var FONT = 15, PAD = 8;
 
   // ------------------------------------------------------------------ helpers
@@ -504,8 +505,14 @@
   }
 
   // ------------------------------------------------------------------ tape
-  // ax + b = c (either way round): a boxes of x and a box of b on the top bar, c on the bottom bar; with b taken away,
-  // the x boxes on top and c with the b that was taken away underneath. a is 1 to maxCopies, whole; nothing is worked out.
+  // ax + b = c (either way round), c above 0. The two bars are the two sides, so they are the same length:
+  //   b added (ax + b = c, b below c): the top bar holds a boxes of x and then b; the bottom bar is c.
+  //   b taken away (ax − b = c): the top bar is the a boxes of x; the bottom bar is c and then the b that was taken
+  //   away from them (a striped box), so the x boxes are as long as c and b together (ax = c + b, never ax = c).
+  //   no b (ax = c): a boxes of x over c.
+  // Nothing is worked out: the numbers are the ones written in the line, and the bars are not drawn to scale, so an x
+  // box can never be measured against a number to read x off the picture (shareFor); a number with a longer box is
+  // never the smaller one. a is 1 to maxCopies, whole.
   function tapeParse(lineText) {
     var T = S.terms(lineText);
     if (!T.ok || T.sides.length !== 2 || T.ops[0] !== '=') return { why: 'shape' };
@@ -524,36 +531,77 @@
     if (a.n < 1) return { why: 'negative-copies' };
     return { a: a.n, b: b ? b.n : 0, bLabel: b ? termLabel(nt[0]) : null, c: c.n, cLabel: termLabel(cs.terms[0]), xLabel: 'x', xId: xt[0].id, bId: b ? nt[0].id : null, cId: cs.terms[0].id };
   }
+  // The share of its bar given to the box of the smaller number (b on the top bar; the smaller of c and b on the bottom
+  // bar): the one nearest 1/(a + 2) between 0.1 and 0.45 (so the smaller number keeps the shorter box) that is far from
+  // the share a drawing to scale would give it (exact: then no box measures an x box as x), wide enough for its label
+  // (minShare) and not near any share in avoid (an edge under an x box's edge, a box as wide as an x box). null: none.
+  function shareFor(a, exact, minShare, avoid) {
+    var best = null, pref = 1 / (a + 2), s, j;
+    for (var k = 20; k <= 90; k++) {
+      s = k / 200;
+      if (s < minShare || Math.abs(s - exact) < 0.08) continue;
+      for (j = 0; j < avoid.length; j++) if (Math.abs(s - avoid[j]) < 0.02) break;
+      if (j < avoid.length) continue;
+      if (best === null || Math.abs(s - pref) < Math.abs(best - pref)) best = s;
+    }
+    return best;
+  }
   function tape(vis, opts) {
     var cfg = configOf(opts), W = widthOf(opts, cfg);
     if (W < cfg.minWidth) return refuse('tape', 'too-narrow');
     var A = tapeParse(vis.line);
     if (A.why) return refuse('tape', A.why);
     if (A.a > cfg.visuals.tape.maxCopies) return refuse('tape', 'too-many');
+    // a bar is a length: c is above 0, and an added b is less than c (else the x boxes would have no room)
+    if (A.c <= 0) return refuse('tape', 'not-positive');
+    if (A.b >= A.c) return refuse('tape', 'longer');
+    // c and the b taken away the same: their two boxes would be halves, drawn to scale (an x box as long as b when a
+    // is 2), so the picture would show x
+    if (A.b < 0 && -A.b === A.c) return refuse('tape', 'to-scale');
     var shapes = [], total = W - 2 * PAD, barH = 36, top = PAD, gapY = 14, take = A.b < 0, bAbs = Math.abs(A.b);
-    var n = A.a + (A.b !== 0 ? 1 : 0), unit = total / n, x = PAD;
-    // the top bar: a boxes of x, then b (when it is added)
-    for (var i = 0; i < A.a; i++) {
-      shapes.push({ type: 'group', cls: 'vz-tape__box pic-k-x', termId: A.xId, shapes: [rect(x, top, unit, barH, 'vz-tape__cell'), text(x + unit / 2, top + barH / 2, 'x', 'vz-tape__label')] });
-      x += unit;
+    var y2 = top + barH + gapY, x = PAD, i;
+    var room = function (s) { return (textWidth(s, FONT) + 12) / total; };
+    function xBoxes(from, width) {
+      var unit = width / A.a;
+      for (i = 0; i < A.a; i++) shapes.push({ type: 'group', cls: 'vz-tape__box pic-k-x', termId: A.xId, shapes: [rect(from + i * unit, top, unit, barH, 'vz-tape__cell'), text(from + i * unit + unit / 2, top + barH / 2, 'x', 'vz-tape__label')] });
     }
-    if (A.b > 0) shapes.push({ type: 'group', cls: 'vz-tape__box pic-k-1', termId: A.bId, shapes: [rect(x, top, unit, barH, 'vz-tape__cell'), text(x + unit / 2, top + barH / 2, A.bLabel, 'vz-tape__label')] });
-    // the bottom bar: c (and, when b was taken away, the b beside it)
-    var y2 = top + barH + gapY;
-    if (take) {
-      var cw = total - unit;
-      shapes.push({ type: 'group', cls: 'vz-tape__box pic-k-plain', termId: A.cId, shapes: [rect(PAD, y2, cw, barH, 'vz-tape__cell'), text(PAD + cw / 2, y2 + barH / 2, A.cLabel, 'vz-tape__label')] });
-      shapes.push({ type: 'group', cls: 'vz-tape__box pic-k-1 vz-tape__box--take', termId: A.bId, shapes: [rect(PAD + cw, y2, unit, barH, 'vz-tape__cell vz-tape__cell--take'), rect(PAD + cw + 3, y2 + 3, unit - 6, barH - 6, 'vz-chip__hatch'), text(PAD + cw + unit / 2, y2 + barH / 2, String(bAbs), 'vz-tape__label')] });
+    function numBox(x0, y0, w, label, termId, kind, isTake) {
+      var inner = [rect(x0, y0, w, barH, 'vz-tape__cell' + (isTake ? ' vz-tape__cell--take' : ''))];
+      if (isTake) inner.push(rect(x0 + 3, y0 + 3, w - 6, barH - 6, 'vz-chip__hatch'));
+      inner.push(text(x0 + w / 2, y0 + barH / 2, label, 'vz-tape__label'));
+      shapes.push({ type: 'group', cls: 'vz-tape__box pic-k-' + kind + (isTake ? ' vz-tape__box--take' : ''), termId: termId, shapes: inner });
+    }
+    if (A.b > 0) {
+      // the top bar: the x boxes, then b; the bottom bar: c
+      var sb = shareFor(A.a, A.b / A.c, room(A.bLabel), [1 / (A.a + 1)]);
+      if (sb === null) return refuse('tape', 'too-many');
+      var wb = total * sb;
+      xBoxes(PAD, total - wb);
+      numBox(PAD + total - wb, top, wb, A.bLabel, A.bId, '1', false);
+      numBox(PAD, y2, total, A.cLabel, A.cId, 'plain', false);
+    } else if (take) {
+      // the top bar: the x boxes, all of it; the bottom bar: c, then the b that was taken away from the x boxes
+      xBoxes(PAD, total);
+      var smallC = A.c < bAbs, exact = Math.min(A.c, bAbs) / (A.c + bAbs);
+      var edges = [];
+      for (i = 1; i < A.a; i++) edges.push(i / A.a);
+      var ss = shareFor(A.a, exact, room(smallC ? A.cLabel : String(bAbs)), edges);
+      if (ss === null) return refuse('tape', 'too-many');
+      var wc = smallC ? total * ss : total * (1 - ss);
+      if ((total - wc) / total < room(String(bAbs)) || wc / total < room(A.cLabel)) return refuse('tape', 'too-many');
+      numBox(PAD, y2, wc, A.cLabel, A.cId, 'plain', false);
+      numBox(PAD + wc, y2, total - wc, String(bAbs), A.bId, '1', true);
     } else {
-      shapes.push({ type: 'group', cls: 'vz-tape__box pic-k-plain', termId: A.cId, shapes: [rect(PAD, y2, total, barH, 'vz-tape__cell'), text(W / 2, y2 + barH / 2, A.cLabel, 'vz-tape__label')] });
+      xBoxes(PAD, total);
+      numBox(PAD, y2, total, A.cLabel, A.cId, 'plain', false);
     }
-    // the brace showing the two bars are the same length
-    shapes.push(line(PAD, y2 + barH + 6, PAD + (take ? total - unit : total), y2 + barH + 6, 'vz-tape__same'));
+    // the line under both bars: they are the same length
+    shapes.push(line(PAD, y2 + barH + 6, PAD + total, y2 + barH + 6, 'vz-tape__same'));
     var txt = [{ key: 'vz-tape' }];
     if (take) txt.push({ key: 'vz-tape-top-x', params: { a: A.a } }, { key: 'vz-tape-bottom-take', params: { c: A.cLabel, b: String(bAbs) } });
     else { txt.push(A.b ? { key: 'vz-tape-top', params: { a: A.a, b: A.bLabel } } : { key: 'vz-tape-top-x', params: { a: A.a } }); txt.push({ key: 'vz-tape-bottom', params: { c: A.cLabel } }); }
     txt.push({ key: 'vz-tape-same' });
-    return { ok: true, model: 'tape', width: W, height: y2 + barH + 12, shapes: shapes, text: txt, labels: ['x', A.cLabel].concat(A.b ? [take ? String(bAbs) : A.bLabel] : []), a: A.a, b: A.b, c: A.c };
+    return { ok: true, model: 'tape', kind: take ? 'take' : 'add', width: W, height: y2 + barH + 12, shapes: shapes, text: txt, labels: ['x', A.cLabel].concat(A.b ? [take ? String(bAbs) : A.bLabel] : []), a: A.a, b: A.b, c: A.c };
   }
 
   // ------------------------------------------------------------------ machine
@@ -2214,7 +2262,7 @@
     textKeys: TEXT_KEYS.slice(),
     contrastModes: CONTRAST_MODES.slice(),
     contrastChanged: contrastChanged,
-    captionKey: function (model) { return 'vz-cap-' + model; },
+    captionKey: function (model, sc) { return model === 'tape' && sc && sc.kind === 'take' ? 'vz-cap-tape-take' : 'vz-cap-' + model; },
     dataScene: dataScene,   // Part 4, item 13: the plot a data problem names
     exampleModels: exampleModels,   // feel review 2.4: a worked example's own picture
     plotExample: plotExample,

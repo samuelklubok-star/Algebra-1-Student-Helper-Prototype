@@ -9,7 +9,7 @@
     - listitem:
       - text: Take another look at line 1, at 2.
       - textbox "Step 1":
-        - /placeholder: Your first step, like 5x + 2 = 17
+        - /placeholder: First step, like 7x = 28
         - text: 2x + 4 = 20
       - button "Delete step 1"
     - listitem:

@@ -177,6 +177,10 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .skip-link:focus, .skip-link:focus-visible { top: var(--space-2); }
 /* K22: "line n" in a flagged line's heading is a button that goes to that line: underlined, never shown by color alone */
 .go-line { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.math-run { white-space: nowrap; }   /* a short run of math stays on one line (mathRuns in src/app.js) */
+/* with the large or extra-large text on a phone, a run can be wider than its line: then it wraps like any words, so the
+   page never scrolls sideways (CI's fonts made x = (11 ± √169)/6 overflow a 320 px screen at xl) */
+@media (max-width: 30rem) { :root[data-text="large"] .math-run, :root[data-text="xl"] .math-run { white-space: normal; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertical-align: baseline; }
 /* math text: the problem, the student's lines and every line of math shown back (worked examples, the math keys, the
@@ -196,7 +200,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .eyebrow { font-size: var(--step--1); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
 .masthead h1 { font-size: clamp(var(--step-3), 6vw, var(--step-4)); font-weight: 800; letter-spacing: -.015em; line-height: 1.08; }
 /* the highlighter stroke under "Step": a soft yellow band with rounded ends, under the letters */
-.masthead h1 .underline { background: linear-gradient(transparent 60%, var(--mark-soft) 60%, var(--mark-soft) 94%, transparent 94%); border-radius: var(--radius-sm); padding: 0 .12em; }
+.masthead h1 .underline { background: linear-gradient(transparent 60%, var(--mark-soft) 60%, var(--mark-soft) 94%, transparent 94%); border-radius: var(--radius-sm); padding: 0 .12em; margin-inline: -.12em; }   /* the highlight reaches past the word, the word stays in line (a wrapped line never starts indented) */
 .lede { color: var(--ink-2); max-width: 36rem; font-size: var(--step-0); }
 .masthead__tools { display: inline-flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 /* the language button and "Join a class": small outlined pills, 44 px tall */
@@ -236,6 +240,7 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .pick-fold > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius); }
 .pick-fold[open] > summary { margin-bottom: var(--space-2); }
 .pick-fold--modes { margin: var(--space-1) 0 var(--space-3); }
+.pick-fold__note { margin: -.7rem 0 0; padding-left: calc(.5rem + 2 * var(--space-1) + var(--space-2)); color: var(--ink-2); font-size: var(--step--1); }
 .pick-fold--modes > summary { font-size: var(--step--1); color: var(--ink-2); }
 @media (forced-colors: active) { .pick-fold > summary::before { border-color: CanvasText; } }
 
@@ -258,6 +263,9 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
 .problem-btn:hover { border-color: var(--pen); box-shadow: var(--shadow-1); }
 .problem-btn[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
 .problem-btn__skill { display: block; margin-top: var(--space-1); font-size: .85em; color: var(--ink-2); }
+/* a story in a list: a small "Word problem" tag before its title (storyLabelNodes) */
+.story-tag { display: inline-block; vertical-align: .12em; margin-right: var(--space-2); font-family: var(--font-body); font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.5;
+  color: var(--ink-2); background: var(--neutral-soft); border-radius: var(--radius-pill); padding: 0 var(--space-2); white-space: nowrap; }
 .custom { display: flex; flex-direction: column; gap: var(--space-2); }
 .custom-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .custom-row input { flex: 1 1 14rem; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); font-size: var(--step-0); }
@@ -272,6 +280,11 @@ sup { font-size: .72em; line-height: 0; position: relative; top: -.45em; vertica
    the eye (the second value gives it no words); the browser itself says whether the list is open. */
 .sheet-more { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
 .sheet-more[open] { flex-basis: 100%; }
+/* open, "More ▾" stays at the top right beside the title and only its list takes the line under it (the presentation
+   review: the open summary dropped onto a line of its own and left a gap under "Show your work"); the title keeps room */
+.sheet-head { position: relative; }
+.sheet-more[open] > .sheet-more__sum { position: absolute; top: 0; right: 0; }
+.sheet-head:has(> .sheet-more[open]) > .step-title { padding-inline-end: 6.5rem; min-height: 44px; }
 .sheet-more__sum { list-style: none; }
 .sheet-more__sum::-webkit-details-marker { display: none; }
 .sheet-more__sum::after { content: '\25B8'; content: '\25B8' / ''; font-size: .85em; }
@@ -427,6 +440,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* "What's next?" and "See an example": a tinted card on the sheet (the desk's color), so it reads as help beside the work */
 .next { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4); background: var(--desk); display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-1); }
 .next-level { display: flex; flex-direction: column; gap: var(--space-2); }
+/* the tag is a compact pill like the coach's "Hint n" (the presentation review: "Help 1 of 4" stretched the full width) */
+.next-level > .hint-tag { align-self: flex-start; }
+/* "Close" is one quiet button at the end of the row on every rung and on the example (it sat in different places) */
+.next > .coach-actions > [data-fk="nx-close"], .next > .coach-actions > [data-fk="exm-close"] { margin-inline-start: auto; }
 .next-level + .next-level { border-top: 1px dashed var(--rule); padding-top: var(--space-4); }
 .next-line { font-size: 1.1rem; font-variant-numeric: tabular-nums slashed-zero; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .next-mark { text-decoration-color: var(--pen); background: var(--pen-soft); }
@@ -524,7 +541,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .verdict--empty > div { flex: 1 1 auto; min-width: 0; }
 .art-slot { flex: none; display: inline-grid; line-height: 0; }
 .art-slot svg { width: 6rem; height: auto; max-width: 100%; }
-@media (max-width: 30rem) { .art-slot svg { width: 4.5rem; } }
+@media (max-width: 30rem) { .art-slot svg { width: 4.5rem; } .verdict--empty .art-slot svg { width: 3.25rem; } }   /* (the presentation review: "Ready when / you are" was squeezed beside it) */
 /* large text on a phone: the decoration steps aside, so the sentence beside it keeps a column it can be read in */
 @media (max-width: 30rem) { :root[data-text="large"] .art-slot, :root[data-text="xl"] .art-slot { display: none; } }
 
@@ -797,7 +814,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 }
 
 /* ---------------------------------------------------------------- Practice / Skill tree tabs (T1) */
-.page.is-wide { max-width: 90rem; }
+/* the skill tree is wide (90rem), Practice is one column (46rem): the frame is always the wide one and everything but the
+   tree's view keeps the column's width, centered, so the header (the title, Español, Display) and the two tabs stay in
+   the same place on both tabs (the presentation review: they moved across the screen when the whole page widened) */
+/* (the student page only: .page--app in src/shell.html; the teacher page keeps its own one column) */
+.page--app { max-width: 90rem; --page-col: calc(46rem - 32px); }
+.page--app > :not(main):not(.skip-link):not(.sr-only), .page--app > #main > :not(#view-tree):not(.sr-only) { width: 100%; max-width: var(--page-col); margin-inline: auto; box-sizing: border-box; }
 /* the two main tabs: a soft rounded tray with two pills; the open one is a white pill with a pen edge and a shadow */
 .views { display: flex; gap: var(--space-1); align-self: flex-start; max-width: 100%; padding: var(--space-1); background: var(--neutral-soft); border: 1px solid var(--rule); border-radius: var(--radius-pill); }
 .view-tab { display: inline-flex; align-items: center; gap: var(--space-2); border: 2px solid transparent; background: transparent; border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); font-family: var(--font-heading); font-weight: 800; font-size: var(--step-0); color: var(--ink-2); cursor: pointer; min-height: 44px; min-width: 0; text-align: start;
@@ -834,7 +856,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* progress on the tree (T2): every state has an icon and words; the look only adds to them */
 @keyframes tree-glow { 50% { box-shadow: 0 0 0 7px var(--mark-soft), var(--shadow); } }
 /* the key under the intro: one soft pill per state, its icon on a round badge of the state's color */
-/* the tree tab's folds (review 4.9): "What the marks mean" and "My rocket and tools", closed until asked for; the summary
+/* the tree tab's folds (review 4.9): "What the marks mean" and "Missions and tools", closed until asked for; the summary
    is a 44 px control with words and a chevron that turns when open */
 .tree-fold { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); padding: 0 var(--space-4); min-width: 0; }
 .tree-fold[open] { padding-bottom: var(--space-4); }
@@ -1034,7 +1056,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .hud-rocket p { margin: 0; }
 .hud-rocket__words { font-size: var(--step--1); color: var(--ink-2); }
 .rocket { width: 6rem; height: auto; overflow: visible; }
-.rocket__part { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 3 3; }
+/* a part still to build: a soft shape with a thin edge (the presentation review: dashed outlines read as a wireframe);
+   a built part is filled and has the thicker pen edge, and the words say how many are built */
+.rocket__part { fill: var(--neutral-soft); stroke: var(--rule-strong); stroke-width: 1; }
 .rocket__part.is-built { fill: var(--pen-soft); stroke: var(--pen); stroke-dasharray: none; stroke-width: 2; }
 .rocket__flame { fill: var(--mark); stroke: var(--celebrate); stroke-width: 1.5; }
 .rocket__up { fill: var(--sheet); stroke: var(--pen); stroke-width: 1.5; }
@@ -1110,6 +1134,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .panel { --panel-pad: 1rem; }
   .problem-line { font-size: 1.2rem; }
   .line-input { font-size: 1.1rem; padding-inline: .6rem; }
+  .line-input::placeholder { font-size: .85em; }   /* line 1's grey example fits a phone's line (the presentation review) */
   .btn--primary { width: 100%; }
   .explore { padding: .75rem; }
   .explore .btn--primary { width: auto; }
@@ -1130,7 +1155,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    an outline in the text color; the hint ladder's opened steps take the highlight; the small drawings become outlines
    in the text color (their fills drop out), and the icons are currentColor already */
 @media (forced-colors: active) {
-  .mark:not(:empty), .row-status, .row.is-wrong .row-note, .row-badge, .step-no, .find-line__mark, .hint-tag, .ex-tag, .chip, .pill, .path-stage { border: 1px solid CanvasText; }
+  .mark:not(:empty), .row-status, .row.is-wrong .row-note, .row-badge, .step-no, .find-line__mark, .hint-tag, .ex-tag, .story-tag, .chip, .pill, .path-stage { border: 1px solid CanvasText; }
   .ladder i { forced-color-adjust: none; background: Canvas; box-shadow: inset 0 0 0 1px CanvasText; }
   .ladder i.on { background: Highlight; box-shadow: none; }
   .coach::before { border-color: CanvasText; }
@@ -1206,12 +1231,35 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    sheet and the small box on a tree node. Status shows as an icon and words, never color alone. */
 .which { display: flex; flex-direction: column; gap: .8rem; margin-top: .9rem; }
 .which-intro, .which-note { margin: 0; color: var(--ink-2); }
-.which-locked { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 2px dashed var(--rule-strong); border-radius: var(--radius); }
+/* locked: the lead line, then one row per kind of problem (its icon, its name and "Solved" / "Not solved yet", and "Try one") */
+.which-locked { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); box-shadow: var(--shadow-1); }
 .which-locked p { margin: 0; }
 .which-locked ul, .tree-which ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
-.which-items { display: flex; flex-direction: column; gap: .6rem; }
+.which-locked .which-needs { flex-direction: column; flex-wrap: nowrap; gap: var(--space-2); }
+.which-need { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--rule); min-width: 0; }
+.which-need__words { flex: 1 1 14rem; display: flex; flex-direction: column; min-width: 0; }
+.which-need__name { font-weight: 600; overflow-wrap: anywhere; }
+.which-need__st { font-size: .85rem; color: var(--ink-2); }
+.which-need[data-met="true"] .which-need__st { color: var(--ok); font-weight: 700; }
+.which-need .which-item__st { flex: none; align-self: flex-start; margin-top: .1rem; }
+.which-need__go { flex: none; margin-left: auto; }
+/* a phone: the button under the words, lined up with them, at its own width (one size for "Try one" filled or outlined) */
+@media (max-width: 30rem) { .which-need__go, .which-need .btn--primary { width: auto; margin-left: calc(1.35rem + var(--space-3)); } }
+/* one equation at a time: the ten side by side in a row that scrolls sideways inside itself (never the page), each the
+   row's width, snapping into place; "Previous" / "Next" and "Equation n of 10" above it */
+.which-items { position: relative; display: flex; flex-direction: row; align-items: flex-start; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 2px 2px var(--space-2); scrollbar-width: thin; }
+.which-items > .which-item { flex: 0 0 100%; scroll-snap-align: start; }
+.which-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.which-nav__count { order: -1; flex: 1 0 100%; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+@media (min-width: 30.01rem) { .which-nav__count { order: 0; flex: 0 1 auto; text-align: center; } }
+.which-nav__btn { min-height: 44px; padding-inline: var(--space-3); }
+.which-nav__btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+.which-nav__icon { display: inline-grid; }
 .which-item { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); box-shadow: var(--shadow-1); min-width: 0; }
 .which-item legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: 0 .3rem; font-size: 1.1rem; font-weight: 700; }
+/* the legend inside the card, not on its border (the presentation review: "no pick yet" sat on the border when it wrapped) */
+.which-item > legend { float: left; width: 100%; padding: 0 0 var(--space-1); box-sizing: border-box; }
+.which-item > legend + * { clear: both; }
 .which-item__st { display: inline-flex; align-items: center; gap: .3rem; font-size: .85rem; font-weight: 700; color: var(--ink-3); }
 .which-item__st.is-works { color: var(--ok); }
 .which-item__st .which-ico { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border: 2px solid currentColor; border-radius: 50%; font-size: .8rem; line-height: 1; }
@@ -1241,7 +1289,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 @media (forced-colors: active) {
   .which-choice:has(input:checked) { border: 2px solid Highlight; }
   .which-fb { border-left-color: CanvasText; }
-  .which-pick, .which-item, .tree-which { border-color: CanvasText; }
+  .which-pick, .which-item, .tree-which, .which-locked, .which-need { border-color: CanvasText; }
   .which-item__st .which-ico { border-color: CanvasText; }
 }
 /* "Read aloud" (six improvements, Part 1, item 1): one button per card, at least 44 px tall, a speaker and its own
@@ -1328,7 +1376,8 @@ button.find-line[aria-disabled="true"] { cursor: default; }
 button.find-choice { cursor: pointer; font-weight: 600; }
 button.find-choice:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
 button.find-choice[aria-disabled="true"] { cursor: default; color: var(--ink-3); border-style: dashed; }
-.find-choice__mark { display: inline-flex; align-items: center; gap: var(--space-1); vertical-align: middle; font-size: var(--step--1); font-weight: 700; color: var(--ink-2); }
+.find-choice__mark { display: inline-flex; align-items: center; gap: var(--space-1); vertical-align: middle; font-size: var(--step--1); font-weight: 700; color: var(--ink-2);
+  margin-inline-start: .6em; white-space: nowrap; }   /* apart from the label (the presentation review: "…sign· not this one"); its words stay together */
 .find-choice--still { min-height: 0; padding: var(--space-2) var(--space-4); color: var(--ink-2); border-color: var(--rule); }
 .find-choice--still.is-right { color: var(--ink); border: 2px solid var(--ok); }
 .find-choice--still.is-right .find-choice__mark { color: var(--ok); }
@@ -1626,16 +1675,23 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-pace { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--rule); min-width: 0; }
 .ss-go { min-height: 44px; }
 /* the optional quick check-up on Practice: one outlined button and its short note, under the session's box (never a card) */
+/* folded while a "Regents practice" set has the tab: the title and its one outlined button on one line */
+.ss[data-folded="true"] .ss-head { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.ss[data-folded="true"] .ss-title { font-size: var(--step-0); }
+.ss[data-folded="true"] { padding: var(--space-3) var(--space-4); }
 .ss-opt { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-3); min-width: 0; }
 .ss-opt .ss-btn { max-width: 100%; }
 .ss-opt__note { margin: 0; }
+.ss-opt__item { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; max-width: 100%; }
+.ss-opt .ss-acts { column-gap: var(--space-3); row-gap: var(--space-3); }
 /* the progress line: one soft pill per step, its mark an icon (done: a check, now: a filled ring, coming up: an empty
    ring) and its words; the step she is on has a pen edge and bold words (never color alone) */
 .ss-line { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--step--1); }
 /* the steps read as a line of text, not as buttons (the December 2026 review, 4.7): the mark and the words, the step now
    in bold and underlined, a thin arrow between the steps (for the eye only) */
 .ss-line__step { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); }
-.ss-line__step + .ss-line__step::before { content: '\203A'; content: '\203A' / ''; color: var(--ink-3); margin-right: var(--space-1); }
+/* the separator ends each step but the last, so a line that wraps never starts with "›" (the presentation review) */
+.ss-line__step:not(:last-child)::after { content: '\203A'; content: '\203A' / ''; color: var(--ink-3); margin-left: var(--space-1); }
 .ss-line__step.is-now { color: var(--ink); font-weight: 700; }
 .ss-line__step.is-now .ss-line__name { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .ss-line__mark { display: inline-grid; flex: none; color: var(--ink-3); }
@@ -2015,7 +2071,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* a problem's number in a column of its own, and a story's "Story:" in the quieter ink */
 .mk-check label { display: flex; gap: .4em; min-width: 0; }
 .mk-check .mk-n { flex: none; min-width: 1.6em; font-variant-numeric: tabular-nums; color: var(--ink-2); }
-.mk-check .verb { color: var(--ink-2); font-weight: 600; }
 .mk-check .mk-p-words { min-width: 0; overflow-wrap: anywhere; }
 .mk-problems { border: 1px solid var(--rule); border-radius: 8px; margin: 0; padding: var(--space-2) var(--space-3); max-height: 18rem; overflow: auto; }
 .mk-check { margin: var(--space-1) 0; display: flex; gap: var(--space-2); align-items: flex-start; }
@@ -16538,7 +16593,7 @@ html { scrollbar-gutter: stable; }
     'how-summary': 'How it works',
     'how-1a': 'The math checker decides what’s right.', 'how-1b': 'It compares every line with the problem by exact computation: equations and inequalities must keep the same solutions, and expressions must keep the same value for every x. It runs in your browser and doesn’t use AI.',
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
-    'how-3a': 'This is a prototype.', 'how-3b': 'It handles one-variable equations and inequalities, simplifying and factoring, quadratics, systems of two equations, and word problems. Use practice work only, never real student names or records.',
+    'how-3a': 'This is a prototype.', 'how-3b': 'It covers Algebra 1: equations and inequalities, simplifying and factoring, quadratics, systems, exponentials, functions, data and statistics, sequences, graphing, word problems and Regents practice. Use practice work only, never real student names or records.',
     'teacher-toggle': 'Teacher view (shows answers)',
     // the teacher word (for a page whose address can't carry ?teacher=1, like a Claude Artifact): in "For teachers"
     'tw-label': 'Teacher word', 'tw-go': 'Show the teacher tools', 'tw-no': 'That word doesn’t turn it on.',
@@ -16572,6 +16627,7 @@ html { scrollbar-gutter: stable; }
     'tab-custom': 'My own problem',
     // one way in on Practice (review 2026-12, 4.1): the folds of "Pick a problem"
     'pk-first': 'Or pick a problem myself', 'pk-again': 'Pick another problem', 'pk-modes': 'Other ways to practice',
+    'pk-note': 'Equations, word problems, graphs and more, or a problem of your own.',
     // the Practice / Skill tree tabs and the skill tree (T1); skill names and descriptions stay English until T6
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
@@ -16579,7 +16635,7 @@ html { scrollbar-gutter: stable; }
     'tree-scroll': 'Pick a skill to see what it needs first and what it opens up.',
     // progress on the tree (T2)
     'tree-legend': 'What the marks mean',
-    'tree-more': 'My rocket and tools',
+    'tree-more': 'Missions and tools',
     'tree-st-locked': 'Locked', 'tree-st-open': 'Open', 'tree-st-working': 'Working on it', 'tree-st-done': 'Done',
     'tree-st-refresh': 'Ready for a refresh', 'tree-st-soon': 'Coming soon',
     'tree-note-open': 'Ready to practice.', 'tree-note-working': 'You’re working on this one. Every try helps.',
@@ -16737,9 +16793,9 @@ html { scrollbar-gutter: stable; }
     'hud-ready-count': '{n} skills done toward the Regents',
     'hud-ready-count-one': '1 skill done toward the Regents',
     'hud-ready-later': 'Your Regents bar shows up once you finish {n} Algebra 1 skills.',
-    'hud-rocket': 'Rocket: {parts} of {all} parts, {upgrades}, {decorations}. Launches: {launches} of {missions}, now at {stop}.',
+    'hud-rocket': 'Your rocket: {parts} of {all} parts.', 'hud-rocket-start': 'Each skill you finish adds a part to your rocket.',
     // the rocket (part 2, section 7): parts, upgrades, decorations, stops on the journey, and the next upgrade
-    'rk-aria': 'Your rocket: {parts} of {all} parts built, {upgrades}, {trail}, {decorations}.',
+    'rk-aria': 'Your rocket: {parts} of {all} parts built, {upgrades}, {trail}, {decorations}. Launches: {launches} of {missions}, now at {stop}.',
     // the rocket's counts, each with its singular (filled into hud-rocket and rk-aria)
     'rk-upgrades': '{n} upgrades', 'rk-upgrades-one': '1 upgrade', 'rk-decorations': '{n} decorations', 'rk-decorations-one': '1 decoration',
     'rk-flames': '{n} flames on the trail', 'rk-flames-one': '1 flame on the trail',
@@ -16794,7 +16850,7 @@ html { scrollbar-gutter: stable; }
     'ab-graph-glasses-tip': 'Picture each equation as a line. Where the lines cross is the solution.',
     'ab-formula-key': 'Formula key',
     'ab-formula-key-tip': 'When factoring is hard, the quadratic formula works on every quadratic.',
-    'game-xp': '+{n} XP in all.',
+    'game-xp': '+{n} XP in all.', 'game-xp-with-check': '+{n} XP in all, with +{a} for checking your work.', 'game-xp-with-fix': '+{n} XP in all, with +{a} for checking and fixing your work.',
     'game-ability': 'New tool for your toolbox: {name}.',
     'game-quest': 'Today’s quest is done.',
     'game-quest-session': 'Today’s quest is done. Your session keeps going.',
@@ -16884,22 +16940,23 @@ html { scrollbar-gutter: stable; }
     'branch-quadratics': 'Quadratics', 'branch-statistics': 'Data and statistics',
     'custom-placeholder': 'Like: Solve 3x − 7 = 11', 'custom-use': 'Use this problem',
     'custom-note': 'Start with Solve, Simplify, or Factor. One variable, like x, or a system like: Solve the system: y = 2x + 1 and x + y = 7.',
-    'story-verb': 'Story', 'type-own': 'Type your own problem above.',
+    'story-verb': 'Word problem', 'type-own': 'Type your own problem above.',
     'sample-a': 'Sample work.', 'sample-b': ' It has a mistake on purpose so you can see how the checker works. Press Clear under More to start your own.',
     'verb-solve': 'Solve', 'verb-simplify': 'Simplify', 'verb-factor': 'Factor', 'verb-expand': 'Expand', 'verb-multiply': 'Multiply', 'verb-combine': 'Combine like terms', 'verb-combine-in': 'Combine like terms in',
     'verb-subtract': 'Subtract', 'subtract-from': ' from ',
     'method-complete-square': 'by completing the square', 'system-label': 'the system:', 'system-and': ' and ',
     'sr-ok': 'This step checks out', 'sr-side': 'Side work, set apart from your steps', 'sr-wrong': 'This step needs another look',
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
-    'placeholder-first': 'Your first step, like 5x + 2 = 17', 'placeholder-word': 'Your equation for the story, using {v}', 'placeholder-next': 'Next step',
-    'placeholder-word-num': 'Your math for the story', 'placeholder-word-expr': 'Your expression, using {v}',
+    'placeholder-first': 'First step, like 7x = 28', 'placeholder-word': 'An equation with {v}', 'placeholder-next': 'Next step',
+    'placeholder-ineq': 'First step, like 4x < 24', 'placeholder-expr': 'First step, like 4x + 3', 'placeholder-num': 'First step, like 8 − 3', 'placeholder-factor': 'First step, like 3(x + 2)',
+    'placeholder-word-num': 'Math for the story', 'placeholder-word-expr': 'An expression with {v}',
     // line 1's grey text on a problem whose lines are not equations (the December 2026 review, 4.4): words only
-    'placeholder-point': 'Your first line, like (x, y)', 'placeholder-number-line': 'A number on the number line',
-    'placeholder-boundary': 'Your first line, like y = mx + b', 'placeholder-choose': 'The letter of the graph you pick',
-    'placeholder-read': 'What the graph or table shows', 'placeholder-data': 'Your first step with the values',
-    'placeholder-data-word': 'Your answer, in a word or two', 'placeholder-shift': 'Which way it moves, and how far',
-    'placeholder-func': 'Your first step, like {f} = …',
-    'placeholder-type': 'Your first step. Type {sign} as {typed}',
+    'placeholder-point': 'A point, like (x, y)', 'placeholder-number-line': 'A number to plot',
+    'placeholder-boundary': 'Like y = mx + b', 'placeholder-choose': 'The graph’s letter',
+    'placeholder-read': 'What it shows', 'placeholder-data': 'Start with the values',
+    'placeholder-data-word': 'A word or two', 'placeholder-shift': 'Which way, how far',
+    'placeholder-func': 'First step, like {f} = …',
+    'placeholder-type': 'Type {sign} as {typed}',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
     'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'unit-none': 'This link names a unit the app doesn’t have. You can practice as usual.', 'pace-route': 'Your class is on {unit}. This skill comes first.', 'pace-none': 'You are done with {unit} for now, so this skill comes next.', 'pace-region': 'Your class is on {unit}.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
@@ -16955,7 +17012,7 @@ html { scrollbar-gutter: stable; }
     'solution-after': 'Read each line and ask what changed. Then clear your work and try it again without looking.',
     'solution-src': 'Solution checked step by step by the math checker',
     'solution-none': 'There is no worked solution for a problem you typed. Ask your teacher, or try a different problem.',
-    'stop': 'Stop', 'still-stuck': 'I’m still stuck', 'show-example': 'Show me a similar example', 'ladder': 'Hint {n} of 5',
+    'stop': 'Stop', 'still-stuck': 'I’m still stuck', 'show-example': 'Show me a similar example', 'ladder': 'Hint {n} of {m}',
     'explain-from-line': 'Line {n}', 'explain-from-problem': 'The problem', 'explain-to': '{from} → line {n}',
     'explain-aria': 'Step to explain', 'explain-placeholder': 'I did this because…', 'explain-label': 'Explain one step in your own words',
     'explain-note': 'Saying why a step works helps you remember it later.', 'explain-busy': 'Reading your reason…', 'explain-check': 'Check my explanation',
@@ -17054,7 +17111,7 @@ html { scrollbar-gutter: stable; }
     'vz-tape-top': 'The top bar: {a} boxes of x, then a box of {b}.',
     'vz-tape-top-x': 'The top bar: {a} boxes of x.',
     'vz-tape-bottom': 'The bottom bar: {c}.',
-    'vz-tape-bottom-take': 'The bottom bar: {c}, with the {b} that was taken away beside it.',
+    'vz-tape-bottom-take': 'The bottom bar: {c}, then the {b} that was taken away from the x boxes.',
     'vz-tape-same': 'The two bars are the same length.',
     'vz-machine': 'A function machine.',
     'vz-machine-in': 'In: {v}.',
@@ -17087,6 +17144,7 @@ html { scrollbar-gutter: stable; }
     'vz-cap-area': 'Each box inside gets the product of its row and its column.',
     'vz-cap-area-factor': 'Which two numbers multiply to the corner number and add to the middle term?',
     'vz-cap-tape': 'The two bars are the same length. What is left for the x boxes?',
+    'vz-cap-tape-take': 'The two bars are the same length. How long are the x boxes all together?',
     'vz-cap-machine': 'The number goes in, the rule works on it, and a number comes out.',
     'vz-cap-tableGraph': 'Each row of the table is one point on the grid.',
     'vz-cap-parabola': 'The sketch shows the shape. The numbers come from the algebra.',
@@ -17296,7 +17354,7 @@ html { scrollbar-gutter: stable; }
     // a new slip after hints were shown: the coach box says why the hint ladder is back at the start (December 2026 review, 4.12)
     'hint-restart': 'The hints start again for line {n}.',
     'hint-kept': 'Line {n} still needs a look.', 'hint-kept-next': 'Your next hint is ready.',
-    'pm-ladder': 'Picture, then hint {n} of 5',
+    'pm-ladder': 'Picture, then hint {n} of {m}',
     'pm-ladder-0': 'Picture, no hint yet',
     'pm-outlined': 'Outlined: {list}.',
     'pm-group': 'The minus on the frame takes away every tile inside it. Which tiles did line {n} take away?',
@@ -17464,7 +17522,7 @@ html { scrollbar-gutter: stable; }
     'exm-desc': 'A worked problem with other numbers, never your own problem.',
     'exm-title': 'A worked example',
     'exm-intro': 'Here is a problem like yours, worked out one move at a time.',
-    'exm-level-easy': 'An easier one',
+    'exm-level-easy': 'An easy one',
     'exm-level-typical': 'A typical one',
     'exm-level-harder': 'A harder one',
     'exm-easier': 'Show an easier one',
@@ -17573,11 +17631,13 @@ html { scrollbar-gutter: stable; }
     // Algebra 1 plan, part 2, item 2: "Which move comes first?" (the sort, the reason, mixed practice, the tree box)
     'tab-which': 'Which move comes first?',
     'wm-locked': 'This opens after you solve one problem of each of these skills, or finish both: “{a}” and “{b}”.',
+    'wm-locked-lead': 'This opens after you solve one problem of each kind below.',
+    'wm-need-yes': 'Solved', 'wm-need-no': 'Not solved yet', 'wm-need-try': 'Try one', 'wm-need-try-aria': 'Try a problem: {name}',
     'wm-intro': 'Before you solve, pick the first move for each equation. You can change your pick after you see the reason.',
     'wm-bin-distribute': 'Distribute first',
     'wm-bin-combine': 'Combine like terms first, on one side',
     'wm-bin-both-sides': 'Same thing to both sides first',
-    'wm-eq': 'Equation {n}',
+    'wm-eq': 'Equation {n}', 'wm-nav-prev': 'Previous', 'wm-nav-next': 'Next', 'wm-nav-count': 'Equation {n} of {k}',
     'wm-st-none': 'no pick yet',
     'wm-st-works': 'works',
     'wm-st-not': 'not a first move here',
@@ -17840,7 +17900,7 @@ html { scrollbar-gutter: stable; }
     'game-xp-alone': 'Solved on your own: +{n} XP.',
     'game-xp-help': 'Solved with help: +{n} XP. Using help never costs you XP.',
     'game-xp-given': 'Solved with line 1 done for you: +{n} XP.',
-    'hud-xp-note': 'On your own +{alone}, with help +{help}. Nothing is ever taken away.',
+    'hud-xp-note': 'Checking a problem +{attempt}, then solving it on your own +{alone} or with help +{help}. Nothing is ever taken away.',
     // naming the skills (Part B): after a problem of their own, the student names the skill of each step on the tree
     // ({p} and {n}: the two line numbers), then the whole problem; the feedback for each pick (src/steps.js compareSkills:
     // match, close, different, extra, not sure) and the missed skills; nm-what-* says what each move of data/moves.json does
@@ -18074,7 +18134,7 @@ html { scrollbar-gutter: stable; }
     // written explanations (Algebra 1 plan, Part 4, item 14; extension 9): a meaning question answered by a choice, then
     // the meaning in the student's own words (kept on this page only, never graded)
     'in-choices': 'Choices',
-    'in-placeholder': 'Type a letter, like B, or the words of your choice',
+    'in-placeholder': 'A letter, like B, or words',
     'done-interpret': 'That choice fits. Now write what it means in your own words.',
     'in-words-label': 'What it means, in your own words',
     'in-words-note': 'Your words stay on this page. Nobody grades them.',
@@ -18179,7 +18239,7 @@ html { scrollbar-gutter: stable; }
     'how-summary': 'Cómo funciona',
     'how-1a': 'El revisor de matemáticas decide qué está bien.', 'how-1b': 'Compara cada línea con el problema con cálculos exactos: las ecuaciones y desigualdades deben tener las mismas soluciones, y las expresiones deben tener el mismo valor para cada x. Funciona en tu navegador y no usa IA.',
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
-    'how-3a': 'Esto es un prototipo.', 'how-3b': 'Trabaja con ecuaciones y desigualdades de una variable, simplificar y factorizar, cuadráticas, sistemas de dos ecuaciones y problemas verbales. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
+    'how-3a': 'Esto es un prototipo.', 'how-3b': 'Cubre Álgebra 1: ecuaciones y desigualdades, simplificar y factorizar, cuadráticas, sistemas, exponenciales, funciones, datos y estadística, sucesiones, gráficas, problemas verbales y práctica para el Regents. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
     'teacher-toggle': 'Vista del maestro (muestra las respuestas)',
     'tw-label': 'Palabra del maestro', 'tw-go': 'Mostrar las herramientas del maestro', 'tw-no': 'Esa palabra no la activa.',
     'ft-summary': 'Para maestros',
@@ -18210,12 +18270,13 @@ html { scrollbar-gutter: stable; }
     'ai-default-hint': 'El tutor de IA no respondió, así que esta es una pista incluida.',
     'tab-custom': 'Mi propio problema',
     'pk-first': 'O elegir un problema por mi cuenta', 'pk-again': 'Elegir otro problema', 'pk-modes': 'Otras formas de practicar',
+    'pk-note': 'Ecuaciones, problemas verbales, gráficas y más, o un problema tuyo.',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región para subirla habilidad por habilidad, desde abajo.',
     'tree-scroll': 'Elige una habilidad para ver qué necesita antes y qué abre.',
     'tree-legend': 'Qué significan las marcas',
-    'tree-more': 'Mi cohete y mis herramientas',
+    'tree-more': 'Misiones y herramientas',
     'tree-st-locked': 'Cerrada', 'tree-st-open': 'Abierta', 'tree-st-working': 'Trabajando en ella', 'tree-st-done': 'Hecha',
     'tree-st-refresh': 'Lista para repasar', 'tree-st-soon': 'Muy pronto',
     'tree-note-open': 'Lista para practicar.', 'tree-note-working': 'Estás trabajando en esta. Cada intento ayuda.',
@@ -18361,8 +18422,8 @@ html { scrollbar-gutter: stable; }
     'hud-ready-count': '{n} habilidades hechas para el Regents',
     'hud-ready-count-one': '1 habilidad hecha para el Regents',
     'hud-ready-later': 'Tu barra del Regents aparece cuando termines {n} habilidades de Álgebra 1.',
-    'hud-rocket': 'Cohete: {parts} de {all} piezas, {upgrades}, {decorations}. Lanzamientos: {launches} de {missions}, ahora en {stop}.',
-    'rk-aria': 'Tu cohete: {parts} de {all} piezas armadas, {upgrades}, {trail}, {decorations}.',
+    'hud-rocket': 'Tu cohete: {parts} de {all} piezas.', 'hud-rocket-start': 'Cada habilidad que termines le suma una pieza a tu cohete.',
+    'rk-aria': 'Tu cohete: {parts} de {all} piezas armadas, {upgrades}, {trail}, {decorations}. Lanzamientos: {launches} de {missions}, ahora en {stop}.',
     'rk-upgrades': '{n} mejoras', 'rk-upgrades-one': '1 mejora', 'rk-decorations': '{n} adornos', 'rk-decorations-one': '1 adorno',
     'rk-flames': '{n} llamas en la estela', 'rk-flames-one': '1 llama en la estela',
     'rk-map-aria': 'Mapa del viaje: en {stop}, parada {n} de {all}.',
@@ -18398,7 +18459,7 @@ html { scrollbar-gutter: stable; }
     'mission-launched': 'Lanzado',
     'mission-go': 'Intentar el lanzamiento',
     'tools-aria': 'Tu caja de herramientas',
-    'tools-title': 'Tu caja de herramientas',
+    'tools-title': 'Tu\u00a0caja\u00a0de herramientas',   // (one line break at most, before "herramientas": never "Tu caja / de herramientas")
     'tool-locked': 'Termina «{skill}» para ganarla.',
     'ab-zero-pairs': 'Pares cero',
     'ab-zero-pairs-tip': 'Un término y su opuesto suman 0, así que se cancelan.',
@@ -18416,7 +18477,7 @@ html { scrollbar-gutter: stable; }
     'ab-graph-glasses-tip': 'Imagina cada ecuación como una recta. Donde se cruzan está la solución.',
     'ab-formula-key': 'Llave de la fórmula',
     'ab-formula-key-tip': 'Cuando factorizar es difícil, la fórmula cuadrática funciona con toda cuadrática.',
-    'game-xp': '+{n} XP en total.',
+    'game-xp': '+{n} XP en total.', 'game-xp-with-check': '+{n} XP en total, con +{a} por revisar tu trabajo.', 'game-xp-with-fix': '+{n} XP en total, con +{a} por revisar y corregir tu trabajo.',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
     'game-quest': 'El reto de hoy está terminado.',
     'game-quest-session': 'El reto de hoy está terminado. Tu sesión sigue.',
@@ -18511,14 +18572,15 @@ html { scrollbar-gutter: stable; }
     'method-complete-square': 'completando el cuadrado', 'system-label': 'el sistema:', 'system-and': ', ',
     'sr-ok': 'Este paso está bien', 'sr-side': 'Cálculo aparte, separado de tus pasos', 'sr-wrong': 'Este paso necesita otra mirada',
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía sin revisar',
-    'placeholder-first': 'Tu primer paso, como 5x + 2 = 17', 'placeholder-word': 'Tu ecuación para la historia, con {v}', 'placeholder-next': 'Siguiente paso',
-    'placeholder-word-num': 'Tu cálculo para la historia', 'placeholder-word-expr': 'Tu expresión, con {v}',
-    'placeholder-point': 'Tu primera línea, como (x, y)', 'placeholder-number-line': 'Un número de la recta numérica',
-    'placeholder-boundary': 'Primera línea, como y = mx + b', 'placeholder-choose': 'La letra de la gráfica elegida',
-    'placeholder-read': 'Lo que muestra la gráfica o tabla', 'placeholder-data': 'Tu primer paso con los valores',
-    'placeholder-data-word': 'Tu respuesta en pocas palabras', 'placeholder-shift': 'Hacia dónde y cuánto se mueve',
-    'placeholder-func': 'Tu primer paso, como {f} = …',
-    'placeholder-type': 'Tu primer paso. Escribe {sign} como {typed}',
+    'placeholder-first': 'Primero, como 7x = 28', 'placeholder-word': 'Una ecuación con {v}', 'placeholder-next': 'Siguiente paso',
+    'placeholder-ineq': 'Primero, como 4x < 24', 'placeholder-expr': 'Primero, como 4x + 3', 'placeholder-num': 'Primero, como 8 − 3', 'placeholder-factor': 'Primero, como 3(x + 2)',
+    'placeholder-word-num': 'Cálculo de la historia', 'placeholder-word-expr': 'Una expresión con {v}',
+    'placeholder-point': 'Un punto, como (x, y)', 'placeholder-number-line': 'Un número a marcar',
+    'placeholder-boundary': 'Como y = mx + b', 'placeholder-choose': 'La letra de la gráfica',
+    'placeholder-read': 'Lo que muestra', 'placeholder-data': 'Usa los valores',
+    'placeholder-data-word': 'Una o dos palabras', 'placeholder-shift': 'Hacia dónde y cuánto',
+    'placeholder-func': 'Primero, como {f} = …',
+    'placeholder-type': 'Escribe {sign} como {typed}',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
     'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'unit-none': 'Este enlace nombra una unidad que la app no tiene. Puedes practicar como siempre.', 'pace-route': 'Tu clase está en {unit}. Esta habilidad va primero.', 'pace-none': 'Por ahora terminaste {unit}, así que sigue esta habilidad.', 'pace-region': 'Tu clase está en {unit}.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
@@ -18570,7 +18632,7 @@ html { scrollbar-gutter: stable; }
     'solution-after': 'Lee cada línea y pregúntate qué cambió. Luego borra tu trabajo e inténtalo otra vez sin mirar.',
     'solution-src': 'Solución revisada paso a paso por el revisor de matemáticas',
     'solution-none': 'No hay una solución resuelta para un problema que escribiste. Pregúntale a tu maestra o maestro, o elige otro problema.',
-    'stop': 'Parar', 'still-stuck': 'Todavía no lo entiendo', 'show-example': 'Muéstrame un ejemplo parecido', 'ladder': 'Pista {n} de 5',
+    'stop': 'Parar', 'still-stuck': 'Todavía no lo entiendo', 'show-example': 'Muéstrame un ejemplo parecido', 'ladder': 'Pista {n} de {m}',
     'explain-from-line': 'Línea {n}', 'explain-from-problem': 'El problema', 'explain-to': '{from} → línea {n}',
     'explain-aria': 'Paso para explicar', 'explain-placeholder': 'Hice esto porque…', 'explain-label': 'Explica un paso con tus propias palabras',
     'explain-note': 'Decir por qué funciona un paso te ayuda a recordarlo más tarde.', 'explain-busy': 'Leyendo tu razón…', 'explain-check': 'Revisar mi explicación',
@@ -18664,7 +18726,7 @@ html { scrollbar-gutter: stable; }
     'vz-tape-top': 'La barra de arriba: {a} cajas de x y luego una caja de {b}.',
     'vz-tape-top-x': 'La barra de arriba: {a} cajas de x.',
     'vz-tape-bottom': 'La barra de abajo: {c}.',
-    'vz-tape-bottom-take': 'La barra de abajo: {c}, con el {b} que se quitó al lado.',
+    'vz-tape-bottom-take': 'La barra de abajo: {c} y luego el {b} que se les quitó a las cajas de x.',
     'vz-tape-same': 'Las dos barras miden lo mismo.',
     'vz-machine': 'Una máquina de funciones.',
     'vz-machine-in': 'Entra: {v}.',
@@ -18697,6 +18759,7 @@ html { scrollbar-gutter: stable; }
     'vz-cap-area': 'Cada casilla de adentro recibe el producto de su fila y su columna.',
     'vz-cap-area-factor': '¿Qué dos números se multiplican para dar la esquina y se suman para dar el término del medio?',
     'vz-cap-tape': 'Las dos barras miden lo mismo. ¿Cuánto queda para las cajas de x?',
+    'vz-cap-tape-take': 'Las dos barras miden lo mismo. ¿Cuánto miden todas las cajas de x juntas?',
     'vz-cap-machine': 'El número entra, la regla lo transforma y sale un número.',
     'vz-cap-tableGraph': 'Cada fila de la tabla es un punto en la cuadrícula.',
     'vz-cap-parabola': 'El bosquejo muestra la forma. Los números salen del álgebra.',
@@ -18899,7 +18962,7 @@ html { scrollbar-gutter: stable; }
     'pm-hint': 'Quiero una pista',
     'hint-restart': 'Las pistas empiezan otra vez para la línea {n}.',
     'hint-kept': 'La línea {n} todavía necesita otra mirada.', 'hint-kept-next': 'Tu siguiente pista está lista.',
-    'pm-ladder': 'Dibujo, luego pista {n} de 5',
+    'pm-ladder': 'Dibujo, luego pista {n} de {m}',
     'pm-ladder-0': 'Dibujo, todavía sin pista',
     'pm-outlined': 'Marcados: {list}.',
     'pm-group': 'El menos del marco resta todas las fichas de adentro. ¿Qué fichas restó la línea {n}?',
@@ -19059,7 +19122,7 @@ html { scrollbar-gutter: stable; }
     'exm-desc': 'Un problema resuelto con otros números, nunca tu propio problema.',
     'exm-title': 'Un ejemplo resuelto',
     'exm-intro': 'Aquí tienes un problema como el tuyo, resuelto por partes.',
-    'exm-level-easy': 'Uno más fácil',
+    'exm-level-easy': 'Uno fácil',
     'exm-level-typical': 'Uno típico',
     'exm-level-harder': 'Uno más difícil',
     'exm-easier': 'Ver uno más fácil',
@@ -19237,7 +19300,7 @@ html { scrollbar-gutter: stable; }
     'mt-shift-direction': 'la dirección de un desplazamiento dentro de f( )',
     // explicaciones escritas (Parte 4, punto 14; extensión 9)
     'in-choices': 'Opciones',
-    'in-placeholder': 'Escribe una letra, como B, o las palabras de tu opción',
+    'in-placeholder': 'Letra (como B) o palabras',
     'done-interpret': 'Esa opción encaja. Ahora escribe con tus palabras lo que significa.',
     'in-words-label': 'Lo que significa, con tus palabras',
     'in-words-note': 'Tus palabras se quedan en esta página. Nadie las califica.',
@@ -19305,11 +19368,13 @@ html { scrollbar-gutter: stable; }
     // Algebra 1 plan, part 2, item 2: "Which move comes first?"
     'tab-which': '¿Qué movimiento va primero?',
     'wm-locked': 'Resuelve un problema de «{a}» y uno de «{b}», o termina las dos habilidades, y esto se abre.',
+    'wm-locked-lead': 'Esto se abre cuando resuelvas un problema de cada tipo de abajo.',
+    'wm-need-yes': 'Resuelto', 'wm-need-no': 'Sin resolver todavía', 'wm-need-try': 'Probar uno', 'wm-need-try-aria': 'Probar un problema: {name}',
     'wm-intro': 'Antes de resolver, elige el primer movimiento para cada ecuación. Puedes cambiar tu elección después de ver la razón.',
     'wm-bin-distribute': 'Distribuir primero',
     'wm-bin-combine': 'Juntar términos semejantes primero, en un lado',
     'wm-bin-both-sides': 'Lo mismo en los dos lados primero',
-    'wm-eq': 'Ecuación {n}',
+    'wm-eq': 'Ecuación {n}', 'wm-nav-prev': 'Anterior', 'wm-nav-next': 'Siguiente', 'wm-nav-count': 'Ecuación {n} de {k}',
     'wm-st-none': 'sin elegir',
     'wm-st-works': 'funciona',
     'wm-st-not': 'aquí no es un primer movimiento',
@@ -19531,7 +19596,7 @@ html { scrollbar-gutter: stable; }
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
     'game-xp-given': 'Resuelto con la línea 1 ya hecha: +{n} XP.',
-    'hud-xp-note': 'Por tu cuenta +{alone}, con ayuda +{help}. Nunca se quita nada.',
+    'hud-xp-note': 'Revisar un problema +{attempt}, y resolverlo por tu cuenta +{alone} o con ayuda +{help}. Nunca se quita nada.',
     // naming the skills (Part B): after a problem of their own, the student names the skill of each step on the tree
     // ({p} and {n}: the two line numbers), then the whole problem; the feedback for each pick (src/steps.js compareSkills:
     // match, close, different, extra, not sure) and the missed skills; nm-what-* says what each move of data/moves.json does

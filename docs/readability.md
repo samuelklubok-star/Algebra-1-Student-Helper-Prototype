@@ -17,8 +17,8 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 | hints | Spanish | 168 | 2481 | 1.5 | 0 |
 | learn lines | English | 141 | 4253 | 2.1 | 0 |
 | learn lines | Spanish | 141 | 4224 | 2.2 | 0 |
-| page words | English | 2102 | 14805 | 1.2 | 0 |
-| page words | Spanish | 2102 | 14783 | 1.6 | 0 |
+| page words | English | 2119 | 14887 | 1.2 | 0 |
+| page words | Spanish | 2119 | 14859 | 1.6 | 0 |
 | stories (Regents practice) | English | 422 | 6108 | 1.5 | 0 |
 | stories (Regents practice) | Spanish | 422 | 6069 | 1.6 | 0 |
 | stories (check-up) | English | 120 | 2994 | 1.4 | 0 |

@@ -110,7 +110,7 @@ one: a code from an earlier day does not have what came after it.
   two problems of other skills (the skill's panel on the Skill tree tab lists what is still to do). The save code keeps
   finished skills, XP and the streak, not the work on a skill that is not finished yet.
 - Five minutes before the end, each student writes down their save code. Any time, it is in the **Your save code** box
-  at the bottom of the Skill tree tab, under the closed **My rocket and tools**. It also shows on the Practice tab under
+  at the bottom of the Skill tree tab, under the closed **Missions and tools**. It also shows on the Practice tab under
   "You finished …!" when a skill is finished, and behind **Save my progress** at the end of a session. Closing the page
   loses the place in a session.
 - Board: **Open the link. Press "Start today's session" ("Empezar la sesión de hoy"). Write one step on each line.

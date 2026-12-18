@@ -5685,7 +5685,7 @@ async function sessionChecks(browser) {
     v = await ss(page);
     const learn = await page.evaluate(() => { const st = document.getElementById('ss-stage'); return { cards: st.querySelectorAll('.exm-card').length, steps: st.querySelectorAll('.exm-steps li').length, moves: st.querySelectorAll('.ex-move').length, whys: st.querySelectorAll('.ex-why').length, problem: (st.querySelector('.ex-problem') || {}).textContent, pic: !!st.querySelector('.next-pic svg'), rv: !!document.getElementById('rv-box') }; });
     ok('session, keyboard: after the review, Learn: the focus on "First, learn the idea", one worked example in the page\'s example card (each step with its move and its why), "I read it. Start practicing"', v.step === 'learn' && v.title === STR.en['ss-learn-title'] && v.focus === 'ss-step-title' &&
-      lineStr(v) === 'review:done learn:now practice:todo exit:todo done:todo' && learn.cards === 1 && learn.steps >= 2 && learn.moves >= 2 && learn.whys >= 2 && !learn.rv && idOf(v.stageButtons) === 'ss-learn-go' && v.stageButtons[0].words.includes(STR.en['ss-learn-go']) && v.workHidden && tall(v.stageButtons), JSON.stringify(learn) + JSON.stringify(v.stageButtons));
+      lineStr(v) === 'review:done learn:now practice:todo exit:todo done:todo' && learn.cards === 1 && learn.steps >= 2 && learn.moves >= 2 && learn.whys >= 2 && !learn.rv && idOf(v.stageButtons) === 'ss-learn-go,ss-stop' && idOf(v.buttons) === 'ss-learn-go,ss-stop' && v.stageButtons[0].words.includes(STR.en['ss-learn-go']) && v.workHidden && tall(v.stageButtons), JSON.stringify(learn) + JSON.stringify(v.stageButtons));   // (the presentation review: "Stop for now" after the lesson, beside its way on, not between the heading and the lesson)
     ok('session, Learn: the example is none of the bank\'s problems of the skill (so never a session problem)', !!learn.problem && !PDATA.problems.some((p) => (p.skills || []).includes(TARGET) && learn.problem.replace(/\s+/g, '') === String(p.text || '').replace(/\s+/g, '')), learn.problem);
     await page.screenshot({ path: path.join(SHOTS, 'session-learn.png'), fullPage: true });
     await focusId(page, 'ss-learn-go');
@@ -5704,7 +5704,7 @@ async function sessionChecks(browser) {
     await page.waitForSelector('#ss-next-fb');
     v = await ss(page);
     ok('session, Practice: solved: the usual feedback ("You solved it"), "What you just practiced" says line 1 was done for the student, and the session\'s Next sits right under the feedback', v.fb.includes(require('../src/strings.js').en['done-t']) && (await text(page, '#tree-strip')).includes(fill('en', 'strip-given', { skill: SK(TARGET) })) &&
-      v.nextFb && v.buttons[0].id === 'ss-next' && v.buttons[0].words.includes(STR.en['ss-next']) && v.buttons[0].primary && !/Try another problem/.test(v.fb), v.fb.slice(0, 200) + (await text(page, '#tree-strip')));
+      v.nextFb && v.buttons[0].id === 'ss-next' && v.buttons[0].words.includes(STR.en['ss-next']) && !v.buttons[0].primary && await page.$eval('#ss-next-fb', (b) => b.classList.contains('btn--primary')) && !/Try another problem/.test(v.fb), v.fb.slice(0, 200) + (await text(page, '#tree-strip')));   // (the presentation review: one filled Next, the feedback's; the box's is outlined)
     await focusId(page, 'ss-next-fb');
     await page.keyboard.press('Enter');
     // problem 2: a flagged line first: the usual marks, coach box and hints; then fixed
@@ -8369,8 +8369,9 @@ async function fixes2026Words(browser) {
       ok('fix 9a-5 (' + lang + '): every tool still to earn quotes its skill', locked.length > 0 && locked.every((x) => lang === 'en' ? /Finish “[^”]+” to earn it\./.test(x) : /Termina «[^»]+» para ganarla\./.test(x)), JSON.stringify(locked));
       await page.click('#view-tab-practice');
       await page.click('#tab-which');
-      const rule = await text(page, '#which-locked p');
-      ok('fix 9a-5 (' + lang + '): "Which move comes first?" names the two skills at the end, quoted', lang === 'en' ? /^This opens after you solve one problem of each of these skills, or finish both: “[^”]+” and “[^”]+”\.$/.test(rule) : /^Resuelve un problema de «[^»]+» y uno de «[^»]+», o termina las dos habilidades, y esto se abre\.$/.test(rule), rule);
+      // (the presentation review: the locked tab names the two skills in a list of their own now, under one plain line)
+      const rule = await text(page, '#which-locked p'), names = await page.$$eval('#which-locked .which-need__name', (els) => els.map((e) => e.textContent));
+      ok('fix 9a-5 (' + lang + '): "Which move comes first?" says what opens it, then names the two skills in a list', rule === require('../src/strings.js')[lang]['wm-locked-lead'] && names.length === 2 && names.every((n) => n.length > 10), rule + ' ' + JSON.stringify(names));
       ok('fix 9a-5 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -8498,11 +8499,12 @@ async function fixes2026Words(browser) {
     const load = async (page, code) => { await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
     let r = await newPage(browser, en ? {} : { query: '?lang=es' });
     await load(r.page, '0H84-0050-0CG0-06G1-2R4H-0T5');
+    // (the presentation review: the line under the rocket is short now; every count is the picture's label)
     const hud = await text(r.page, '#hud-rocket');
     const aria = await r.page.$eval('.hud-rocket svg', (s) => s.getAttribute('aria-label'));
-    const ups = en ? ', 1 upgrade, 1 decoration.' : ', 1 mejora, 1 adorno.';
+    const ups = en ? ', 1 decoration.' : ', 1 adorno.';
     const up2 = en ? ', 1 upgrade, ' : ', 1 mejora, ';
-    ok('fix 9a-13 (' + lang + '): the rocket says "1 upgrade, 1 decoration" in its words and its picture\'s label', hud.includes(ups) && aria.includes(up2) && !/\b1 (upgrades|decorations|flames|mejoras|adornos|llamas)\b/.test(hud + aria), hud + ' | ' + aria);
+    ok('fix 9a-13 (' + lang + '): the rocket says "1 upgrade" and "1 decoration" in its picture\'s label', aria.includes(ups) && aria.includes(up2) && !/\b1 (upgrades|decorations|flames|mejoras|adornos|llamas)\b/.test(hud + aria), hud + ' | ' + aria);
     ok('fix 9a-13 (' + lang + '): no page errors (rocket)', r.errors.length === 0, r.errors.join(' | '));
     await r.ctx.close();
     r = await newPage(browser, en ? {} : { query: '?lang=es' });
@@ -9059,13 +9061,13 @@ async function fixes2026A11y(browser) {
       const bs = Array.from(document.querySelectorAll('#topic-body .problem-btn'));
       const names = bs.map((b) => b.textContent.replace(/\s+/g, ' ').trim()), c = {};
       names.forEach((n) => { c[n] = (c[n] || 0) + 1; });
-      const taxi = bs.filter((b) => /^(Story|Historia|Problema verbal) /.test(b.textContent) && b.querySelector('.problem-btn__skill')).length;
+      const taxi = bs.filter((b) => b.querySelector('.story-title') && b.querySelector('.problem-btn__skill')).length;
       const plain = bs.filter((b) => !b.querySelector('.problem-btn__skill')).length;
       return { n: bs.length, dup: Object.entries(c).filter(([, k]) => k > 1).map(([x, k]) => k + 'x ' + x).slice(0, 4), withSkill: taxi, plain };
     });
     ok('a11y 10-5 (' + lang + '): every problem button under Word problems + More practice has a name of its own', r.n > 400 && r.dup.length === 0 && r.withSkill > 100 && r.plain > 100, JSON.stringify(r));
     if (lang === 'en') {
-      const t = await page.$$eval('#topic-body .problem-btn', (bs) => bs.filter((b) => /Story A taxi ride/.test(b.textContent)).map((b) => b.querySelector('.problem-btn__skill') && b.querySelector('.problem-btn__skill').textContent));
+      const t = await page.$$eval('#topic-body .problem-btn', (bs) => bs.filter((b) => (b.querySelector('.story-title') || {}).textContent === 'A taxi ride').map((b) => b.querySelector('.problem-btn__skill') && b.querySelector('.problem-btn__skill').textContent));
       ok('a11y 10-5: the four "A taxi ride" buttons each say their skill', t.length === 4 && t.every(Boolean) && new Set(t).size === 4, JSON.stringify(t));
       const w = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
       ok('a11y 10-5: no sideways scroll', w);
@@ -9732,8 +9734,10 @@ async function fixes2026Look(browser) {
     await page.click('[data-fk="exm-easier"]');
     const back = await read();
     const name = 'fix 1a-11 (' + o.vp.width + 'x' + o.vp.height + (o.lang ? ', ' + o.lang : '') + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
-    ok(name + ': the first example (the easy one, as the typical one is the student\'s problem) shows no level line, only "Show a harder one"',
-      first && first.level === null && /2x \+ 3 = 11/.test(first.problem) && first.btns.indexOf('exm-harder') >= 0 && first.btns.indexOf('exm-easier') < 0 && !first.sideways, JSON.stringify(first));
+    // (the presentation review: a level line from the first card on; its words say what it is, "An easy one", never easier
+    // than a card not shown)
+    ok(name + ': the first example (the easy one, as the typical one is the student\'s problem) says "' + W['exm-level-easy'] + '" at once, and "Show a harder one"',
+      first && first.level === W['exm-level-easy'] && !/easier|más fácil/.test(first.level) && /2x \+ 3 = 11/.test(first.problem) && first.btns.indexOf('exm-harder') >= 0 && first.btns.indexOf('exm-easier') < 0 && !first.sideways, JSON.stringify(first));
     ok(name + ': after a step the level lines are there to compare ("' + W['exm-level-harder'] + '", then "' + W['exm-level-easy'] + '")',
       harder && harder.level === W['exm-level-harder'] && back && back.level === W['exm-level-easy'] && !harder.sideways && !back.sideways, JSON.stringify([harder, back]));
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
@@ -17671,6 +17675,21 @@ async function feelHelpChecks(browser) {
 // and Spanish at 320 px, nothing stored or sent.
 async function feel44Checks(browser) {
   const STR = require('../src/strings.js'), SE = require('../src/engine.js');
+  // (the presentation review) on a phone (390 px) every grey text line 1 can show fits the line, in both languages: it was
+  // cut off ("Your first step, like 5x + 2", "Your equation for the sto…")
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '', viewport: { width: 390, height: 844 } });
+    const words = Object.keys(STR[lang]).filter((k) => /^placeholder-/.test(k) || k === 'in-placeholder').map((k) => [k, STR[lang][k].replace(/\{v\}/g, 'x').replace(/\{f\}/g, 'f(x)').replace(/\{sign\}/g, '≤').replace(/\{typed\}/g, '<=')]);
+    const r = await page.$eval('#line-0', (el, words) => {
+      const cs = getComputedStyle(el), ps = getComputedStyle(el, '::placeholder'), c = document.createElement('canvas').getContext('2d');
+      c.font = ps.fontStyle + ' ' + ps.fontWeight + ' ' + ps.fontSize + ' ' + ps.fontFamily;
+      const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      return { room, wide: words.map(([k, w]) => [k, Math.ceil(c.measureText(w).width)]).filter(([, px]) => px > room) };
+    }, words);
+    ok('4.4 (' + lang + ', 390 px): every grey text of line 1 fits the line (' + words.length + ' texts in ' + Math.floor(r.room) + ' px)', words.length >= 18 && r.wide.length === 0, JSON.stringify(r.wide));
+    ok('4.4 (' + lang + ', 390 px): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
   for (const lang of ['en', 'es']) {
     const L = lang === 'es' ? STR.es : STR.en, phone = lang === 'es';
     const { page, ctx, errors } = await newPage(browser, phone ? { query: '?lang=es', viewport: { width: 320, height: 720 } } : {});
@@ -17767,10 +17786,16 @@ async function feel44Checks(browser) {
     ok(tag + ': a sign slip on a graph move asks which way the change moves the graph', hs.h1.includes(capFirst(fill('kh-shift-sign-slip-q', line1))) && noEquationWords(hs.h1 + ' ' + hs.h2), hs.h1 + ' | ' + hs.h2);
     ok(tag + ': the graph-move hints never say the answer (up 9)', !/\bup 9\b|arriba 9/i.test(hs.h1 + ' ' + hs.h2) && !SE.leakCheck(hs.h1 + ' ' + hs.h2, SE.analyzeProblem(shiftText)), hs.h1 + ' | ' + hs.h2);
 
-    // (4) an equation keeps its words: "like 5x + 2 = 17" and the catalog's question
+    // (4) an equation keeps its words (an equation's example) and the catalog's question; (the presentation review) a
+    // Simplify problem gets an expression's example, a number's Simplify a number's, an inequality an inequality's
     await customProblem(page, 'Solve 2x + 3 = 11');
     p = await ph();
     ok(tag + ': an equation keeps "' + L['placeholder-first'] + '"', p === L['placeholder-first'], p);
+    for (const [prob, key] of [['Simplify −8 − 8', 'placeholder-num'], ['Simplify 3x + 5 − x + 2', 'placeholder-expr'], ['Factor x^2 + 5x + 6', 'placeholder-factor'], ['Solve 2x + 3 < 9', 'placeholder-ineq']]) {
+      await customProblem(page, prob);
+      p = await ph();
+      ok(tag + ': "' + prob + '" says "' + L[key] + '", not an equation\'s example', p === L[key] && p !== L['placeholder-first'], p);
+    }
 
     // nothing stored or sent, no sideways scroll, no page errors
     ok(tag + ': no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
@@ -20805,7 +20830,7 @@ let browser;
     await page.click('#btn-pm-hint');
     await page.waitForSelector('text=Hint 1');
     const v = await pmv(page);
-    ok('pm, equation: no like-terms card (the section-3 balance of the problem instead), and the dropped minus in an equation gets the "moved a term" question as before V3', !v.card && (await page.$eval('#feedback-body figure.vz', (f) => f.dataset.pic)) === 'balance' && v.hints.join() === 'Hint 1' && v.text.includes('Moving a term really means adding or subtracting it on both sides.') && v.ladder === 'Picture, then hint 1 of 5', v.text + ' | ' + v.ladder);   // K12's words
+    ok('pm, equation: no like-terms card (the section-3 balance of the problem instead), and the dropped minus in an equation gets the "moved a term" question as before V3', !v.card && (await page.$eval('#feedback-body figure.vz', (f) => f.dataset.pic)) === 'balance' && v.hints.join() === 'Hint 1' && v.text.includes('Moving a term really means adding or subtracting it on both sides.') && v.ladder === 'Picture, then hint 1 of 4', v.text + ' | ' + v.ladder);   // K12's words (a typed problem: 4 rungs, the presentation review)
     ok('pm, equation: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -21975,7 +22000,8 @@ let browser;
     await page.click('[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
     await page.click('[data-fk="guide-step"]'); await page.waitForSelector('[data-fk="hint-4"]');
     v = await lv();
-    ok('ladder 4–5, typed problem: the guided step names Distribute (never 3x + 6 or x = 3) and there is no "Show the full solution" button; 5 rungs, "hint 4 of 5"', /Distribute/.test(v.h4) && !/3x \+ 6|x = 3\b/.test(v.h4) && v.actions.length === 0 && v.rungs === 5 && /[Hh]int 4 of 5$/.test(v.ladder), JSON.stringify({ h4: v.h4, actions: v.actions, rungs: v.rungs, ladder: v.ladder }));
+    // (the presentation review: a typed problem stops at hint 4, so its bar has 4 rungs and fills; it had 5)
+    ok('ladder 4–5, typed problem: the guided step names Distribute (never 3x + 6 or x = 3) and there is no "Show the full solution" button; 4 rungs, all lit, "hint 4 of 4"', /Distribute/.test(v.h4) && !/3x \+ 6|x = 3\b/.test(v.h4) && v.actions.length === 0 && v.rungs === 4 && v.on === 4 && /[Hh]int 4 of 4$/.test(v.ladder), JSON.stringify({ h4: v.h4, actions: v.actions, rungs: v.rungs, on: v.on, ladder: v.ladder }));
     ok('ladder 4–5: nothing stored but the teacher toggle, no page errors', (await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0)) && errors.length === 0, errors.join(' | '));
     await ctx.close();
     // with the AI mock: levels 4 and 5 are still built in (no model call)
@@ -23215,7 +23241,8 @@ let browser;
       const hud = await text(page, '#tree-hud');
       // (December 2026 review, 1.5: a new student sees a count in words, never "Regents ready: 0%"; feel15Checks has the rest)
       ok('game: the bar under the tree: XP, streak, freeze days, the Regents count in words (no percent), the rocket in words, next on the path', hud.includes('0 XP') && hud.includes('day streak') && hud.includes('freeze days') &&
-        hud.includes('Each Algebra 1 skill you finish counts toward the Regents.') && !hud.includes('Regents ready') && hud.includes('Rocket: 0 of 12 parts, 0 upgrades, 0 decorations. Launches: 0 of 6, now at the launch pad.') && hud.includes('Next on your path:'), hud);
+        hud.includes('Each Algebra 1 skill you finish counts toward the Regents.') && !hud.includes('Regents ready') && hud.includes('Each skill you finish adds a part to your rocket.') && hud.includes('Next on your path:') &&
+        (await page.$eval('#tree-hud .rocket', (s) => s.getAttribute('aria-label'))).includes('Launches: 0 of 6, now at the launch pad.'), hud);   // (the presentation review: a short friendly line under the rocket; every count is the picture's label)
       ok('game: a new student has no Regents-ready progress bar yet (it comes back, labelled with its value, from game.readyFrom skills: feel15Checks)', await page.$('#tree-hud [role="progressbar"]') === null);
       // the rocket (part 2, section 7): a picture with words, the journey map, and a next upgrade always in view
       const rkOf = () => page.evaluate(() => ({ svg: (document.querySelector('#tree-hud .rocket') || {}).getAttribute ? document.querySelector('#tree-hud .rocket').getAttribute('aria-label') : null,
@@ -23224,7 +23251,7 @@ let browser;
         parts: document.querySelectorAll('#tree-hud .rocket .rocket__part.is-built').length, ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length,
         mapWords: document.querySelectorAll('#tree-hud .rocket-map text').length, mapStops: document.querySelectorAll('#tree-hud .rocket-map .rocket-map__stop').length }));
       const rk0 = await rkOf();
-      ok('rocket: drawn as a picture with its words, the journey map at the launch pad, and the next upgrade and next part in view', rk0.svg === 'Your rocket: 0 of 12 parts built, 0 upgrades, 0 flames on the trail, 0 decorations.' &&
+      ok('rocket: drawn as a picture with its words, the journey map at the launch pad, and the next upgrade and next part in view', rk0.svg === 'Your rocket: 0 of 12 parts built, 0 upgrades, 0 flames on the trail, 0 decorations. Launches: 0 of 6, now at the launch pad.' &&
         rk0.map === 'Journey map: at the launch pad, stop 1 of 7.' && /^Next( upgrade)?: /.test(rk0.next) && rk0.part === 'Next part: finish one more skill for the launch pad.' && rk0.parts === 0 && rk0.ups === 0, JSON.stringify(rk0));
       ok('rocket: the journey map has its 7 stops and no tiny words under them (the stop is named in its label)', rk0.mapStops === 7 && rk0.mapWords === 0, JSON.stringify(rk0));
       ok('game: the quest, 6 missions locked (the foundations one is new), 8 tools to earn', (await text(page, '#tree-quest')).includes('Today’s quest') && !/minutes/.test(await text(page, '#tree-quest')) &&   // (step P: no minutes on a title)
@@ -23279,9 +23306,9 @@ let browser;
       const launch = await text(page, '#feedback-body');
       ok('game: the boss solved with no hints is a launch, with its XP', launch.includes('Liftoff: you finished the Expressions and polynomials mission.') && launch.includes('XP'), launch.slice(0, 400));
       await page.click('#view-tab-tree');
-      ok('game: the mission is launched and the rocket has a flame', await page.$('.mission--launched[data-branch="expressions"]') !== null && (await text(page, '#hud-rocket')).includes('Launches: 1 of 6') && await page.$('.rocket__flame') !== null);
+      ok('game: the mission is launched and the rocket has a flame', await page.$('.mission--launched[data-branch="expressions"]') !== null && (await page.$eval('#tree-hud .rocket', (s) => s.getAttribute('aria-label'))).includes('Launches: 1 of 6') && await page.$('.rocket__flame') !== null);   // (the presentation review: the counts are the rocket picture's label)
       const rk3 = await rkOf();
-      ok('rocket: a launch moves the journey map one stop on, to orbit, and the next part (a star) is back in view', rk3.map === 'Journey map: at orbit, stop 2 of 7.' && (await text(page, '#hud-rocket')).includes('now at orbit') && rk3.part === 'Next part: finish one more skill for a star on the map.', JSON.stringify(rk3));
+      ok('rocket: a launch moves the journey map one stop on, to orbit, and the next part (a star) is back in view', rk3.map === 'Journey map: at orbit, stop 2 of 7.' && (await page.$eval('#tree-hud .rocket', (s) => s.getAttribute('aria-label'))).includes('now at orbit') && rk3.part === 'Next part: finish one more skill for a star on the map.', JSON.stringify(rk3));
       afterLaunch = await page.$eval('#save-code', (e) => e.textContent);
       ok('game: nothing stored', await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher')));
       ok('game: no page errors', errors.length === 0, errors.join(' | '));
@@ -23868,10 +23895,20 @@ let browser;
       page.on('request', (r) => { if (!/artifact\.test|fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push(r.method() + ' ' + r.url()); });
       ok('which: the topic tab is on the Practice tab', await page.$eval('#tab-which', (b) => b.textContent === 'Which move comes first?' && b.getAttribute('role') === 'tab'));
       await page.click('#tab-which');
-      const locked = await page.evaluate(() => ({ text: document.querySelector('#which-locked p').textContent, links: Array.from(document.querySelectorAll('#which-locked .tree-go')).map((b) => b.textContent.trim()),
+      // (the presentation review: the locked tab was a dashed box of the rule and two "Locked" links to the tree; now it says
+      // what opens it, one row per kind of problem with "Not solved yet" in words, and a "Try one" button that opens one)
+      const locked = await page.evaluate(() => ({ text: document.querySelector('#which-locked p').textContent,
+        rows: Array.from(document.querySelectorAll('#which-locked .which-need')).map((li) => ({ name: li.querySelector('.which-need__name').textContent, st: li.querySelector('.which-need__st').textContent, met: li.dataset.met,
+          btn: li.querySelector('button') ? li.querySelector('button').textContent + '|' + li.querySelector('button').getAttribute('aria-label') : null })),
         work: document.getElementById('work').hidden, fb: document.getElementById('feedback').hidden, items: document.querySelectorAll('.which-item').length, picker: document.getElementById('which-pick').hidden }));
-      ok('which, locked: the rule in words with links to the two skills, no sheet, no items', locked.text === RULE && locked.links.length === 2 && locked.links[0].includes(NAME('lin-combine-first')) && locked.links[1].includes(NAME('lin-vars-both-sides')) &&
+      ok('which, locked: what opens it in words, a row for each of the two skills with "Not solved yet" and "Try one", no sheet, no items', locked.text === require('../src/strings.js').en['wm-locked-lead'] && locked.rows.length === 2 &&
+        locked.rows[0].name === NAME('lin-combine-first') && locked.rows[1].name === NAME('lin-vars-both-sides') && locked.rows.every((r) => r.met === 'false' && r.st === 'Not solved yet' && r.btn === 'Try one|Try a problem: ' + r.name) &&
         locked.work && locked.fb && locked.items === 0 && locked.picker, JSON.stringify(locked));
+      // "Try one" opens an equation of that skill on the sheet (while the skill is locked on the tree), not a story
+      await page.click('#which-locked .which-need__go >> nth=0');
+      const tried = await onSheet(page);
+      ok('which, locked: "Try one" opens an equation of the first skill on the sheet', !!tried && tried.skills.includes('lin-combine-first') && !tried.story && !(await page.$eval('#work', (w) => w.hidden)), JSON.stringify(tried && { id: tried.id, skills: tried.skills }));
+      await page.click('#tab-which');
       // the tree node's box shows the rule while locked
       await page.click('#view-tab-tree');
       await treeShow(page, 'lin-distribute');
@@ -23995,7 +24032,9 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
       ok('which, Spanish: the tab', (await text(page, '#tab-which')) === '¿Qué movimiento va primero?');
       await page.click('#tab-which');
-      ok('which, Spanish, locked: the rule', (await text(page, '#which-locked p')) === 'Resuelve un problema de «' + ES_SKILLS['lin-combine-first'].name + '» y uno de «' + ES_SKILLS['lin-vars-both-sides'].name + '», o termina las dos habilidades, y esto se abre.', await text(page, '#which-locked p'));   // (review: the Spanish words of the words step)
+      ok('which, Spanish, locked: what opens it and the two skills', (await text(page, '#which-locked p')) === 'Esto se abre cuando resuelvas un problema de cada tipo de abajo.' &&
+        JSON.stringify(await page.$$eval('#which-locked .which-need__name', (els) => els.map((e) => e.textContent))) === JSON.stringify([ES_SKILLS['lin-combine-first'].name, ES_SKILLS['lin-vars-both-sides'].name]) &&
+        (await page.$$eval('#which-locked .which-need__go', (els) => els.map((e) => e.textContent).join('|'))) === 'Probar uno|Probar uno', await text(page, '#which-locked'));   // (review: the Spanish words of the words step)
       await unlockWhich(page);
       await page.click('#tab-which');
       await page.click('label[for="wm-S2-combine"]');
@@ -24091,6 +24130,16 @@ let browser;
       await page.click('label[for="wm-S1-combine"]');
       await page.waitForSelector('#wm-fb-S1');
       ok('which, 320 px, the sort with a pick: no sideways scroll, the radios at least 40 px tall', await wide() && await page.$eval('#wm-item-S1 .which-choice', (l) => l.getBoundingClientRect().height >= 40));
+      // (the presentation review: the ten equations made one list of about 3,000 px on a phone) one equation at a time:
+      // the row scrolls sideways inside itself, "Equation 1 of 10" over it, and "Next" shows the second
+      const one = await page.evaluate(() => { const L = document.getElementById('which-items'), r = L.getBoundingClientRect(), s1 = document.getElementById('wm-item-S1').getBoundingClientRect();
+        return { count: document.getElementById('which-nav-count').textContent, h: Math.round(r.height), inside: L.scrollWidth > L.clientWidth, s1: Math.round(s1.width) === Math.round(L.clientWidth) || Math.abs(s1.width - L.clientWidth) < 6 }; });
+      ok('which, 320 px: one equation at a time, "Equation 1 of 10", the row under 700 px tall', one.count === 'Equation 1 of 10' && one.inside && one.s1 && one.h < 700, JSON.stringify(one));
+      await page.click('#which-nav-next');
+      await page.waitForFunction(() => document.getElementById('which-nav-count').textContent === 'Equation 2 of 10');
+      // (the row may still be sliding: wait until equation 2 sits in it)
+      const shows2 = await page.waitForFunction(() => { const r = document.getElementById('wm-item-S2').getBoundingClientRect(), L = document.getElementById('which-items').getBoundingClientRect(); return r.left >= L.left - 4 && r.right <= L.right + 4; }, null, { timeout: 5000 }).then(() => true, () => false);
+      ok('which, 320 px: "Next" shows equation 2, still no sideways scroll of the page', shows2 && await wide(), JSON.stringify(await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, sx: document.getElementById('which-items').scrollLeft }))));
       for (const it of WDATA.items.slice(1)) await page.click('label[for="wm-' + it.id + '-' + it.bins.recommended + '"]');
       await page.click('#which-mixed');
       await page.waitForSelector('#which-pick:not([hidden])');
@@ -24288,11 +24337,11 @@ let browser;
     const lines5 = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
     const fix5 = async (page, p) => { for (let i = 0; i < Math.max(p.sample.length, p.solution.length); i++) { if (i >= p.sample.length) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i] || ''); } await page.click('#btn-check'); };
     const hudXp = async (page) => Number(await text(page, '#hud-xp'));
-    const rocket5 = (page) => page.evaluate(() => ({ ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length, words: (document.getElementById('hud-rocket') || {}).textContent || '',
+    const rocket5 = (page) => page.evaluate(() => ({ ups: document.querySelectorAll('#tree-hud .rocket .rocket__up').length, words: (document.querySelector('#tree-hud .rocket') || { getAttribute: () => '' }).getAttribute('aria-label') || '',   // (the presentation review: the counts are the picture's label)
       next: (document.getElementById('hud-rocket-next') || {}).textContent || '' }));
     const LANGS = [
-      { q: '', tag: 'rewards', alone: 'Solved on your own: +10 XP.', help: 'Solved with help: +4 XP. Using help never costs you XP.', note: 'On your own +10, with help +4. Nothing is ever taken away.', ups0: '0 upgrades', ups1: '1 upgrade', whole: /solve 1 more problem|1 more streak day|today’s quest/ },
-      { q: '?lang=es', tag: 'rewards (es)', alone: 'Resuelto por tu cuenta: +10 XP.', help: 'Resuelto con ayuda: +4 XP. Usar ayuda nunca te quita XP.', note: 'Por tu cuenta +10, con ayuda +4. Nunca se quita nada.', ups0: '0 mejoras', ups1: '1 mejora', whole: /resuelve 1 problema más|1 día más de racha|reto de hoy/ }
+      { q: '', tag: 'rewards', alone: 'Solved on your own: +10 XP.', help: 'Solved with help: +4 XP. Using help never costs you XP.', note: 'Checking a problem +2, then solving it on your own +10 or with help +4. Nothing is ever taken away.', all12: '+12 XP in all, with +2 for checking your work.', all6: '+6 XP in all, with +2 for checking your work.', ups0: '0 upgrades', ups1: '1 upgrade', whole: /solve 1 more problem|1 more streak day|today’s quest/ },
+      { q: '?lang=es', tag: 'rewards (es)', alone: 'Resuelto por tu cuenta: +10 XP.', help: 'Resuelto con ayuda: +4 XP. Usar ayuda nunca te quita XP.', note: 'Revisar un problema +2, y resolverlo por tu cuenta +10 o con ayuda +4. Nunca se quita nada.', all12: '+12 XP en total, con +2 por revisar tu trabajo.', all6: '+6 XP en total, con +2 por revisar tu trabajo.', ups0: '0 mejoras', ups1: '1 mejora', whole: /resuelve 1 problema más|1 día más de racha|reto de hoy/ }
     ];
     for (const L of LANGS) {
       const { page, ctx, errors } = await newPage(browser, { query: L.q });
@@ -24308,7 +24357,8 @@ let browser;
       await page.click('.problem-btn[data-id="lin-2"]');
       await lines5(page, prob5('lin-2').solution);
       const fbA = await text(page, '#feedback-body');
-      ok(L.tag + ': a clean bank solve says "' + L.alone + '" and no total line', fbA.includes(L.alone) && !fbA.includes(L.help) && !/XP in all|XP en total/.test(fbA), fbA.slice(0, 400));
+      // (the presentation review: the solve's line said +10 while the bar showed 12; the total line names the check's +2)
+      ok(L.tag + ': a clean bank solve says "' + L.alone + '" and the problem\'s whole XP with its check ("' + L.all12 + '")', fbA.includes(L.alone) && !fbA.includes(L.help) && fbA.includes(L.all12), fbA.slice(0, 400));
       await page.click('#view-tab-tree');
       const xp1 = await hudXp(page);
       ok(L.tag + ': the HUD XP went up by the attempt (2) and the solve on your own (10)', xp1 === xp0 + 12, xp0 + ' -> ' + xp1);
@@ -24320,7 +24370,7 @@ let browser;
       await page.waitForSelector('#feedback-body .coach');
       await fix5(page, prob5('lin-3'));
       const fbH = await text(page, '#feedback-body');
-      ok(L.tag + ': a solve after a hint says "' + L.help + '" and no total line', fbH.includes(L.help) && !fbH.includes(L.alone) && !/XP in all|XP en total/.test(fbH), fbH.slice(0, 400));
+      ok(L.tag + ': a solve after a hint says "' + L.help + '" and the problem\'s whole XP with its check ("' + L.all6 + '")', fbH.includes(L.help) && !fbH.includes(L.alone) && fbH.includes(L.all6), fbH.slice(0, 400));
       await page.click('#view-tab-tree');
       const xp2 = await hudXp(page);
       ok(L.tag + ': the HUD XP went up by 4 plus the attempt XP (2), never down', xp2 === xp1 + 6 && xp2 > xp1, xp1 + ' -> ' + xp2);
@@ -24805,7 +24855,7 @@ let browser;
     await openPool(es.page, P2.id);
     const esShown = await es.page.evaluate(() => ({ line: document.getElementById('problem-line').textContent, label: document.querySelector('#problem-line .in-opts').getAttribute('aria-label'), ph: document.getElementById('line-0').getAttribute('placeholder') }));
     ok('meaning question (Spanish): the question and every choice in Spanish, no English words and no markup', esShown.line.includes(R2.interpret.stem.es) && R2.interpret.options.every((o) => esShown.line.includes(o.es)) &&
-      !/\b(What|does|mean|slope|the|each|for)\b/.test(esShown.line) && !MARKUP.test(esShown.line) && esShown.label === 'Opciones' && /Escribe una letra/.test(esShown.ph), JSON.stringify(esShown));
+      !/\b(What|does|mean|slope|the|each|for)\b/.test(esShown.line) && !MARKUP.test(esShown.line) && esShown.label === 'Opciones' && /Letra \(como B\)/.test(esShown.ph), JSON.stringify(esShown));   // (the presentation review: a shorter grey text that fits a phone)
     await es.page.fill('#line-0', R2.interpret.keyText.es);
     await es.page.click('#btn-check');
     await es.page.waitForSelector('#in-words');
