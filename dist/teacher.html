@@ -437,6 +437,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* "What's next?" and "See an example": a tinted card on the sheet (the desk's color), so it reads as help beside the work */
 .next { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4); background: var(--desk); display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-1); }
 .next-level { display: flex; flex-direction: column; gap: var(--space-2); }
+/* the tag is a compact pill like the coach's "Hint n" (the presentation review: "Help 1 of 4" stretched the full width) */
+.next-level > .hint-tag { align-self: flex-start; }
+/* "Close" is one quiet button at the end of the row on every rung and on the example (it sat in different places) */
+.next > .coach-actions > [data-fk="nx-close"], .next > .coach-actions > [data-fk="exm-close"] { margin-inline-start: auto; }
 .next-level + .next-level { border-top: 1px dashed var(--rule); padding-top: var(--space-4); }
 .next-line { font-size: 1.1rem; font-variant-numeric: tabular-nums slashed-zero; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .next-mark { text-decoration-color: var(--pen); background: var(--pen-soft); }

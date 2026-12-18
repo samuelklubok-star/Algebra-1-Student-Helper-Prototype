@@ -9734,8 +9734,10 @@ async function fixes2026Look(browser) {
     await page.click('[data-fk="exm-easier"]');
     const back = await read();
     const name = 'fix 1a-11 (' + o.vp.width + 'x' + o.vp.height + (o.lang ? ', ' + o.lang : '') + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
-    ok(name + ': the first example (the easy one, as the typical one is the student\'s problem) shows no level line, only "Show a harder one"',
-      first && first.level === null && /2x \+ 3 = 11/.test(first.problem) && first.btns.indexOf('exm-harder') >= 0 && first.btns.indexOf('exm-easier') < 0 && !first.sideways, JSON.stringify(first));
+    // (the presentation review: a level line from the first card on; its words say what it is, "An easy one", never easier
+    // than a card not shown)
+    ok(name + ': the first example (the easy one, as the typical one is the student\'s problem) says "' + W['exm-level-easy'] + '" at once, and "Show a harder one"',
+      first && first.level === W['exm-level-easy'] && !/easier|más fácil/.test(first.level) && /2x \+ 3 = 11/.test(first.problem) && first.btns.indexOf('exm-harder') >= 0 && first.btns.indexOf('exm-easier') < 0 && !first.sideways, JSON.stringify(first));
     ok(name + ': after a step the level lines are there to compare ("' + W['exm-level-harder'] + '", then "' + W['exm-level-easy'] + '")',
       harder && harder.level === W['exm-level-harder'] && back && back.level === W['exm-level-easy'] && !harder.sideways && !back.sideways, JSON.stringify([harder, back]));
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
@@ -20828,7 +20830,7 @@ let browser;
     await page.click('#btn-pm-hint');
     await page.waitForSelector('text=Hint 1');
     const v = await pmv(page);
-    ok('pm, equation: no like-terms card (the section-3 balance of the problem instead), and the dropped minus in an equation gets the "moved a term" question as before V3', !v.card && (await page.$eval('#feedback-body figure.vz', (f) => f.dataset.pic)) === 'balance' && v.hints.join() === 'Hint 1' && v.text.includes('Moving a term really means adding or subtracting it on both sides.') && v.ladder === 'Picture, then hint 1 of 5', v.text + ' | ' + v.ladder);   // K12's words
+    ok('pm, equation: no like-terms card (the section-3 balance of the problem instead), and the dropped minus in an equation gets the "moved a term" question as before V3', !v.card && (await page.$eval('#feedback-body figure.vz', (f) => f.dataset.pic)) === 'balance' && v.hints.join() === 'Hint 1' && v.text.includes('Moving a term really means adding or subtracting it on both sides.') && v.ladder === 'Picture, then hint 1 of 4', v.text + ' | ' + v.ladder);   // K12's words (a typed problem: 4 rungs, the presentation review)
     ok('pm, equation: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -21998,7 +22000,8 @@ let browser;
     await page.click('[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
     await page.click('[data-fk="guide-step"]'); await page.waitForSelector('[data-fk="hint-4"]');
     v = await lv();
-    ok('ladder 4–5, typed problem: the guided step names Distribute (never 3x + 6 or x = 3) and there is no "Show the full solution" button; 5 rungs, "hint 4 of 5"', /Distribute/.test(v.h4) && !/3x \+ 6|x = 3\b/.test(v.h4) && v.actions.length === 0 && v.rungs === 5 && /[Hh]int 4 of 5$/.test(v.ladder), JSON.stringify({ h4: v.h4, actions: v.actions, rungs: v.rungs, ladder: v.ladder }));
+    // (the presentation review: a typed problem stops at hint 4, so its bar has 4 rungs and fills; it had 5)
+    ok('ladder 4–5, typed problem: the guided step names Distribute (never 3x + 6 or x = 3) and there is no "Show the full solution" button; 4 rungs, all lit, "hint 4 of 4"', /Distribute/.test(v.h4) && !/3x \+ 6|x = 3\b/.test(v.h4) && v.actions.length === 0 && v.rungs === 4 && v.on === 4 && /[Hh]int 4 of 4$/.test(v.ladder), JSON.stringify({ h4: v.h4, actions: v.actions, rungs: v.rungs, on: v.on, ladder: v.ladder }));
     ok('ladder 4–5: nothing stored but the teacher toggle, no page errors', (await page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0)) && errors.length === 0, errors.join(' | '));
     await ctx.close();
     // with the AI mock: levels 4 and 5 are still built in (no model call)

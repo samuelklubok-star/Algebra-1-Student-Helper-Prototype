@@ -437,6 +437,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* "What's next?" and "See an example": a tinted card on the sheet (the desk's color), so it reads as help beside the work */
 .next { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4); background: var(--desk); display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-1); }
 .next-level { display: flex; flex-direction: column; gap: var(--space-2); }
+/* the tag is a compact pill like the coach's "Hint n" (the presentation review: "Help 1 of 4" stretched the full width) */
+.next-level > .hint-tag { align-self: flex-start; }
+/* "Close" is one quiet button at the end of the row on every rung and on the example (it sat in different places) */
+.next > .coach-actions > [data-fk="nx-close"], .next > .coach-actions > [data-fk="exm-close"] { margin-inline-start: auto; }
 .next-level + .next-level { border-top: 1px dashed var(--rule); padding-top: var(--space-4); }
 .next-line { font-size: 1.1rem; font-variant-numeric: tabular-nums slashed-zero; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .next-mark { text-decoration-color: var(--pen); background: var(--pen-soft); }
@@ -16999,7 +17003,7 @@ html { scrollbar-gutter: stable; }
     'solution-after': 'Read each line and ask what changed. Then clear your work and try it again without looking.',
     'solution-src': 'Solution checked step by step by the math checker',
     'solution-none': 'There is no worked solution for a problem you typed. Ask your teacher, or try a different problem.',
-    'stop': 'Stop', 'still-stuck': 'I’m still stuck', 'show-example': 'Show me a similar example', 'ladder': 'Hint {n} of 5',
+    'stop': 'Stop', 'still-stuck': 'I’m still stuck', 'show-example': 'Show me a similar example', 'ladder': 'Hint {n} of {m}',
     'explain-from-line': 'Line {n}', 'explain-from-problem': 'The problem', 'explain-to': '{from} → line {n}',
     'explain-aria': 'Step to explain', 'explain-placeholder': 'I did this because…', 'explain-label': 'Explain one step in your own words',
     'explain-note': 'Saying why a step works helps you remember it later.', 'explain-busy': 'Reading your reason…', 'explain-check': 'Check my explanation',
@@ -17341,7 +17345,7 @@ html { scrollbar-gutter: stable; }
     // a new slip after hints were shown: the coach box says why the hint ladder is back at the start (December 2026 review, 4.12)
     'hint-restart': 'The hints start again for line {n}.',
     'hint-kept': 'Line {n} still needs a look.', 'hint-kept-next': 'Your next hint is ready.',
-    'pm-ladder': 'Picture, then hint {n} of 5',
+    'pm-ladder': 'Picture, then hint {n} of {m}',
     'pm-ladder-0': 'Picture, no hint yet',
     'pm-outlined': 'Outlined: {list}.',
     'pm-group': 'The minus on the frame takes away every tile inside it. Which tiles did line {n} take away?',
@@ -17509,7 +17513,7 @@ html { scrollbar-gutter: stable; }
     'exm-desc': 'A worked problem with other numbers, never your own problem.',
     'exm-title': 'A worked example',
     'exm-intro': 'Here is a problem like yours, worked out one move at a time.',
-    'exm-level-easy': 'An easier one',
+    'exm-level-easy': 'An easy one',
     'exm-level-typical': 'A typical one',
     'exm-level-harder': 'A harder one',
     'exm-easier': 'Show an easier one',
@@ -18619,7 +18623,7 @@ html { scrollbar-gutter: stable; }
     'solution-after': 'Lee cada línea y pregúntate qué cambió. Luego borra tu trabajo e inténtalo otra vez sin mirar.',
     'solution-src': 'Solución revisada paso a paso por el revisor de matemáticas',
     'solution-none': 'No hay una solución resuelta para un problema que escribiste. Pregúntale a tu maestra o maestro, o elige otro problema.',
-    'stop': 'Parar', 'still-stuck': 'Todavía no lo entiendo', 'show-example': 'Muéstrame un ejemplo parecido', 'ladder': 'Pista {n} de 5',
+    'stop': 'Parar', 'still-stuck': 'Todavía no lo entiendo', 'show-example': 'Muéstrame un ejemplo parecido', 'ladder': 'Pista {n} de {m}',
     'explain-from-line': 'Línea {n}', 'explain-from-problem': 'El problema', 'explain-to': '{from} → línea {n}',
     'explain-aria': 'Paso para explicar', 'explain-placeholder': 'Hice esto porque…', 'explain-label': 'Explica un paso con tus propias palabras',
     'explain-note': 'Decir por qué funciona un paso te ayuda a recordarlo más tarde.', 'explain-busy': 'Leyendo tu razón…', 'explain-check': 'Revisar mi explicación',
@@ -18949,7 +18953,7 @@ html { scrollbar-gutter: stable; }
     'pm-hint': 'Quiero una pista',
     'hint-restart': 'Las pistas empiezan otra vez para la línea {n}.',
     'hint-kept': 'La línea {n} todavía necesita otra mirada.', 'hint-kept-next': 'Tu siguiente pista está lista.',
-    'pm-ladder': 'Dibujo, luego pista {n} de 5',
+    'pm-ladder': 'Dibujo, luego pista {n} de {m}',
     'pm-ladder-0': 'Dibujo, todavía sin pista',
     'pm-outlined': 'Marcados: {list}.',
     'pm-group': 'El menos del marco resta todas las fichas de adentro. ¿Qué fichas restó la línea {n}?',
@@ -19109,7 +19113,7 @@ html { scrollbar-gutter: stable; }
     'exm-desc': 'Un problema resuelto con otros números, nunca tu propio problema.',
     'exm-title': 'Un ejemplo resuelto',
     'exm-intro': 'Aquí tienes un problema como el tuyo, resuelto por partes.',
-    'exm-level-easy': 'Uno más fácil',
+    'exm-level-easy': 'Uno fácil',
     'exm-level-typical': 'Uno típico',
     'exm-level-harder': 'Uno más difícil',
     'exm-easier': 'Ver uno más fácil',

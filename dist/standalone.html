@@ -441,6 +441,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* "What's next?" and "See an example": a tinted card on the sheet (the desk's color), so it reads as help beside the work */
 .next { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4); background: var(--desk); display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-1); }
 .next-level { display: flex; flex-direction: column; gap: var(--space-2); }
+/* the tag is a compact pill like the coach's "Hint n" (the presentation review: "Help 1 of 4" stretched the full width) */
+.next-level > .hint-tag { align-self: flex-start; }
+/* "Close" is one quiet button at the end of the row on every rung and on the example (it sat in different places) */
+.next > .coach-actions > [data-fk="nx-close"], .next > .coach-actions > [data-fk="exm-close"] { margin-inline-start: auto; }
 .next-level + .next-level { border-top: 1px dashed var(--rule); padding-top: var(--space-4); }
 .next-line { font-size: 1.1rem; font-variant-numeric: tabular-nums slashed-zero; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .next-mark { text-decoration-color: var(--pen); background: var(--pen-soft); }
@@ -16633,7 +16637,7 @@ StepCheckBoot.add("strings.js", (function () {
     'solution-after': 'Read each line and ask what changed. Then clear your work and try it again without looking.',
     'solution-src': 'Solution checked step by step by the math checker',
     'solution-none': 'There is no worked solution for a problem you typed. Ask your teacher, or try a different problem.',
-    'stop': 'Stop', 'still-stuck': 'I’m still stuck', 'show-example': 'Show me a similar example', 'ladder': 'Hint {n} of 5',
+    'stop': 'Stop', 'still-stuck': 'I’m still stuck', 'show-example': 'Show me a similar example', 'ladder': 'Hint {n} of {m}',
     'explain-from-line': 'Line {n}', 'explain-from-problem': 'The problem', 'explain-to': '{from} → line {n}',
     'explain-aria': 'Step to explain', 'explain-placeholder': 'I did this because…', 'explain-label': 'Explain one step in your own words',
     'explain-note': 'Saying why a step works helps you remember it later.', 'explain-busy': 'Reading your reason…', 'explain-check': 'Check my explanation',
@@ -16947,7 +16951,7 @@ StepCheckBoot.add("strings.js", (function () {
     'pm-hint': 'I’d like a hint',
     'hint-restart': 'The hints start again for line {n}.',
     'hint-kept': 'Line {n} still needs a look.', 'hint-kept-next': 'Your next hint is ready.',
-    'pm-ladder': 'Picture, then hint {n} of 5',
+    'pm-ladder': 'Picture, then hint {n} of {m}',
     'pm-ladder-0': 'Picture, no hint yet',
     'pm-outlined': 'Outlined: {list}.',
     'pm-group': 'The minus on the frame takes away every tile inside it. Which tiles did line {n} take away?',
@@ -17104,7 +17108,7 @@ StepCheckBoot.add("strings.js", (function () {
     'exm-desc': 'A worked problem with other numbers, never your own problem.',
     'exm-title': 'A worked example',
     'exm-intro': 'Here is a problem like yours, worked out one move at a time.',
-    'exm-level-easy': 'An easier one',
+    'exm-level-easy': 'An easy one',
     'exm-level-typical': 'A typical one',
     'exm-level-harder': 'A harder one',
     'exm-easier': 'Show an easier one',
@@ -18154,7 +18158,7 @@ StepCheckBoot.add("strings.js", (function () {
     'solution-after': 'Lee cada línea y pregúntate qué cambió. Luego borra tu trabajo e inténtalo otra vez sin mirar.',
     'solution-src': 'Solución revisada paso a paso por el revisor de matemáticas',
     'solution-none': 'No hay una solución resuelta para un problema que escribiste. Pregúntale a tu maestra o maestro, o elige otro problema.',
-    'stop': 'Parar', 'still-stuck': 'Todavía no lo entiendo', 'show-example': 'Muéstrame un ejemplo parecido', 'ladder': 'Pista {n} de 5',
+    'stop': 'Parar', 'still-stuck': 'Todavía no lo entiendo', 'show-example': 'Muéstrame un ejemplo parecido', 'ladder': 'Pista {n} de {m}',
     'explain-from-line': 'Línea {n}', 'explain-from-problem': 'El problema', 'explain-to': '{from} → línea {n}',
     'explain-aria': 'Paso para explicar', 'explain-placeholder': 'Hice esto porque…', 'explain-label': 'Explica un paso con tus propias palabras',
     'explain-note': 'Decir por qué funciona un paso te ayuda a recordarlo más tarde.', 'explain-busy': 'Leyendo tu razón…', 'explain-check': 'Revisar mi explicación',
@@ -18468,7 +18472,7 @@ StepCheckBoot.add("strings.js", (function () {
     'pm-hint': 'Quiero una pista',
     'hint-restart': 'Las pistas empiezan otra vez para la línea {n}.',
     'hint-kept': 'La línea {n} todavía necesita otra mirada.', 'hint-kept-next': 'Tu siguiente pista está lista.',
-    'pm-ladder': 'Dibujo, luego pista {n} de 5',
+    'pm-ladder': 'Dibujo, luego pista {n} de {m}',
     'pm-ladder-0': 'Dibujo, todavía sin pista',
     'pm-outlined': 'Marcados: {list}.',
     'pm-group': 'El menos del marco resta todas las fichas de adentro. ¿Qué fichas restó la línea {n}?',
@@ -18625,7 +18629,7 @@ StepCheckBoot.add("strings.js", (function () {
     'exm-desc': 'Un problema resuelto con otros números, nunca tu propio problema.',
     'exm-title': 'Un ejemplo resuelto',
     'exm-intro': 'Aquí tienes un problema como el tuyo, resuelto por partes.',
-    'exm-level-easy': 'Uno más fácil',
+    'exm-level-easy': 'Uno fácil',
     'exm-level-typical': 'Uno típico',
     'exm-level-harder': 'Uno más difícil',
     'exm-easier': 'Ver uno más fácil',
@@ -37610,7 +37614,7 @@ StepCheckBoot.add("app.js", (function () {
     box.appendChild(h('div', { class: 'next-level', 'data-fk': 'exm-top', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('exm-title') }), h('p', { class: 'hint-text', text: X.items.length || X.template ? t('exm-intro') : t('exm-none') })));
     var ex = X.items.length ? X.items[X.at] : X.template;
     if (ex) {
-      if (X.items.length && (ex.level === 'typical' || X.stepped)) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
+      if (X.items.length) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
       add(box, raSlot('example', 'speak-example'));
       box.appendChild(exampleCard(ex, { skill: X.skill }));
     }
@@ -38519,9 +38523,10 @@ StepCheckBoot.add("app.js", (function () {
     if (!H.loading && H.level === 2) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'show-example', onclick: function () { requestHint(3, { asked: true }); } }, H.r3none && !AI.usable() ? t('still-stuck') : t('show-example')));
     if (!H.loading && H.level === 3) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'guide-step', onclick: function () { requestHint(4, { asked: true, noAI: true }); } }, t('guide-step')));
     if (!H.loading && H.level === 4 && state.result && solutionFor(state.result)) actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'show-solution', onclick: function () { requestHint(5, { asked: true, noAI: true }); } }, t('show-solution')));
-    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': (H.picture || H.visual) ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) :
-      H.level === 0 ? t('fd-ladder-0') : t('ladder', { n: Math.max(H.level, 1) }) });
-    for (var i = 1; i <= 5; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
+    var rungs = state.result && solutionFor(state.result) ? 5 : 4;
+    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': (H.picture || H.visual) ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: Math.min(H.level, rungs), m: rungs })) :
+      H.level === 0 ? t('fd-ladder-0') : t('ladder', { n: Math.min(Math.max(H.level, 1), rungs), m: rungs }) });
+    for (var i = 1; i <= rungs; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
     fillKept(!!actions.querySelector('[data-fk="still-stuck"], [data-fk="show-example"], [data-fk="guide-step"], [data-fk="show-solution"], [data-fk="pm-hint"]'));

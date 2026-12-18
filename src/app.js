@@ -2534,9 +2534,10 @@
     box.appendChild(h('div', { class: 'next-level', 'data-fk': 'exm-top', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('exm-title') }), h('p', { class: 'hint-text', text: X.items.length || X.template ? t('exm-intro') : t('exm-none') })));
     var ex = X.items.length ? X.items[X.at] : X.template;
     if (ex) {
-      // the level line ("An easier one") only says something next to another card: the first card shown carries it only
-      // when it is the typical one (review 1a-11: the typical one can be the student's own problem, so none is shown)
-      if (X.items.length && (ex.level === 'typical' || X.stepped)) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
+      // the level line from the first card on (the presentation review): "An easy one", "A typical one", "A harder one"
+      // (review 1a-11: the first card can be the easy one when the typical one is the student's own problem, so its words
+      // say what it is, never "easier" than a card not shown)
+      if (X.items.length) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
       add(box, raSlot('example', 'speak-example'));   // "Read the example aloud"
       box.appendChild(exampleCard(ex, { skill: X.skill }));
     }
@@ -3654,9 +3655,12 @@
     if (!H.loading && H.level === 3) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'guide-step', onclick: function () { requestHint(4, { asked: true, noAI: true }); } }, t('guide-step')));
     if (!H.loading && H.level === 4 && state.result && solutionFor(state.result)) actions.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'show-solution', onclick: function () { requestHint(5, { asked: true, noAI: true }); } }, t('show-solution')));
     // the ladder's words reach screen readers (role img); with a card and no hint yet it says so
-    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': (H.picture || H.visual) ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: H.level })) :
-      H.level === 0 ? t('fd-ladder-0') : t('ladder', { n: Math.max(H.level, 1) }) });
-    for (var i = 1; i <= 5; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
+    // as many rungs as this problem has (the presentation review: a typed problem stops at hint 4, so its bar of 5 never
+    // filled): 5 with a bank problem's full solution, else 4
+    var rungs = state.result && solutionFor(state.result) ? 5 : 4;
+    var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': (H.picture || H.visual) ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: Math.min(H.level, rungs), m: rungs })) :
+      H.level === 0 ? t('fd-ladder-0') : t('ladder', { n: Math.min(Math.max(H.level, 1), rungs), m: rungs }) });
+    for (var i = 1; i <= rungs; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
     actions.appendChild(ladder);
     coach.appendChild(actions);
     fillKept(!!actions.querySelector('[data-fk="still-stuck"], [data-fk="show-example"], [data-fk="guide-step"], [data-fk="show-solution"], [data-fk="pm-hint"]'));
