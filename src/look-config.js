@@ -133,7 +133,9 @@
     // "See how the checker works" (K19): the demo problems, the first one that is not the open problem
     demo: { ids: ['lin-1', 'lin-3'] },
     core: {
-      on: true,
+      // off since December 18, 2026 (the owner: the live app is the full app, with every update of the last two weeks);
+      // on: true is version 1, the Simplify review's calm page (test/core.js still checks it, with the switch turned on)
+      on: false,
       setLinkOn: false,
       // tree, explain and game kept on (owner, December 17, 2026: "I still want the skill tree"): the Skill tree tab with
       // its marks, locks and "What you just practiced", explain (the tree's done rule needs it), and the game layer

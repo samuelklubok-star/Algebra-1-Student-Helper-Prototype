@@ -118,7 +118,7 @@ const parts = { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pi
   '/*@@START@@*/': 'StepCheckBoot.start();' };
 modules.forEach((m, i) => { parts['/*@@' + m.slot + '@@*/'] = 'StepCheckBoot.add(' + JSON.stringify(m.name) + ', (function () {\n' + stripped[i + 1].code + '\n}));'; });
 // K27: the full page (dist/full.html, the owner's link) is the same page with one ES5 line after src/look-config.js that
-// turns core mode off; the student pages keep the config's own `core.on` (true). Nothing at run time switches it.
+// turns core mode off; the student pages keep the config's own `core.on` (false since December 18, 2026: the full app). Nothing at run time switches it.
 const lookAt = modules.findIndex((m) => m.slot === 'LOOK_CONFIG');
 const fullParts = Object.assign({}, parts, { '/*@@LOOK_CONFIG@@*/': 'StepCheckBoot.add(' + JSON.stringify(modules[lookAt].name) + ', (function () {\n' + stripped[lookAt + 1].code +
   '\n(function (r) { if (r && r.StepCheckLookConfig && r.StepCheckLookConfig.core) r.StepCheckLookConfig.core.on = false; }(typeof self !== \'undefined\' ? self : this));\n}));' });

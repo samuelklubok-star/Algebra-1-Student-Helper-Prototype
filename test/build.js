@@ -400,8 +400,10 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
       return [f, cfg];
     });
     const [[, cS], [, cA], [, cF]] = pagesCfg;
-    ok(!!(cS && cS.core && cS.core.on === true), 'K27: core.on is true on dist/standalone.html');
-    ok(!!(cA && cA.core && cA.core.on === true), 'K27: core.on is true on dist/algebra-step-checker.html');
+    // since December 18, 2026 the student pages follow the config's own core.on (false: the full app, the owner's choice)
+    const LCfg = require('../src/look-config.js');
+    ok(!!(cS && cS.core && cS.core.on === LCfg.core.on), 'K27: core.on on dist/standalone.html is the config\'s (' + LCfg.core.on + ')');
+    ok(!!(cA && cA.core && cA.core.on === LCfg.core.on), 'K27: core.on on dist/algebra-step-checker.html is the config\'s (' + LCfg.core.on + ')');
     ok(!!(cF && cF.core && cF.core.on === false), 'K27: core.on is false on dist/full.html');
     const rest = (c) => { const x = JSON.parse(JSON.stringify(c || {})); if (x.core) delete x.core.on; return x; };
     ok(same(rest(cS), rest(cF)) && same(rest(cS), rest(cA)), 'K27: every other key of the look config is the same on the three pages');

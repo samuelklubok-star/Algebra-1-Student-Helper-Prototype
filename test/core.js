@@ -106,7 +106,7 @@ ok(coreIds.every((id) => ids.has(id) || helpIds.has(id) || id === 'which' || id 
 const commentPart = lookSrc.split('core: {')[0];
 const named = coreIds.filter((id) => new RegExp('(^|[\\s,])' + id.replace(/-/g, '\\-') + '([\\s,]|$)', 'm').test(commentPart));
 ok(named.length === coreIds.length, 'every feature id is named in the config comment', coreIds.filter((id) => named.indexOf(id) < 0));
-ok(LC.core && LC.core.on === true && Array.isArray(LC.core.keep), 'core is on by default for the student pages, with a keep list');
+ok(LC.core && LC.core.on === false && Array.isArray(LC.core.keep), 'core is off by default since December 18, 2026 (the student pages are the full app), with a keep list for version 1');
 (LC.core.keep || []).forEach((id) => ok(ids.has(id), 'a kept id is one the page reads: ' + id));
 Object.keys(LC.core.needs || {}).forEach((id) => (LC.core.needs[id] || []).forEach((n) => ok(coreIds.indexOf(n) >= 0, 'a needed id is real: ' + n)));
 // the core choices of the 17 (docs/review-2026-12-simplify.md 3.8, "added after the proof"): the teacher's things kept
@@ -161,6 +161,9 @@ async function browser() {
     if (o.voice) await page.addInitScript('(() => { const v = [{ name: "Local", lang: "en-US", localService: true, voiceURI: "local-en", default: true }, { name: "Local es", lang: "es-US", localService: true, voiceURI: "local-es", default: false }]; const sy = { speaking: false, pending: false, paused: false, getVoices() { return v; }, speak() {}, cancel() {}, pause() {}, resume() {}, addEventListener() {}, removeEventListener() {}, onvoiceschanged: null }; try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return sy; } }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; } catch (e) {} })();');
     else await page.addInitScript('(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) {} })();');
     if (o.init) await page.addInitScript(o.init);
+    // version 1 (core on) is no longer the pages' default (December 18, 2026): a core page turns it on here, a matrix row sets its own
+    if (!o.cfg && !o.full && !o.teacher) o = Object.assign({}, o, { cfg: 'x.core.on = true;' });
+    if (o.teacher && !o.fullTeacher) await page.addInitScript('(() => { Object.defineProperty(window, "StepCheckStudentPage", { configurable: true, get() { return { core: true, cardcode: false, pacing: false }; }, set(v) {} }); })();');
     if (o.cfg) await page.addInitScript('(() => { let v; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return v; }, set(x) { if (x && x.core) { ' + o.cfg + ' } v = x; } }); })();');
     await page.goto('https://core.test/' + (o.teacher ? 'teacher' : '') + (o.query || ''), { waitUntil: 'domcontentloaded' });
     if (o.teacher) { await page.waitForSelector('#t-main section'); return { page, ctx, errors }; }
@@ -394,7 +397,7 @@ async function newIdFlows(open) {
   }
   // core with the off ids kept: each comes back on screen (cardcode in the teacher view; check-work's steps box;
   // answer-only's line; pacing's unknown-unit line, with the tree it needs)
-  const keepMore = 'x.core.keep = x.core.keep.concat(["cardcode", "check-work", "answer-only", "pacing", "tree", "explain"]);';
+  const keepMore = 'x.core.on = true; x.core.keep = x.core.keep.concat(["cardcode", "check-work", "answer-only", "pacing", "tree", "explain"]);';
   let o = await open({ w: 1366, h: 900, query: '?teacher=1', cfg: keepMore }), p = o.page;
   await p.evaluate(() => { const tg = document.getElementById('teacher-toggle'); if (tg && !tg.checked) tg.click(); });
   await settle(p, 400);
