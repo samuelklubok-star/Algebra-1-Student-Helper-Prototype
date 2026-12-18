@@ -666,6 +666,21 @@ names, levels and engine answers of `scripts/teacher-data.js`, and main's warm-u
 The totals answer is version 1's (Today, the last practice day and the top slip per problem from 3 tries), which the
 reteach box reads in its 7-day view.
 
+## "What is it asking?" (step-asking, December 2026)
+
+Before the work box of a word problem and before the answer box of a quick check-up question, the student types what
+the question wants in their own words, picks what the answer will be from three choices and sees "Find: …" over the
+work; in the check-up a right answer also needs one step of the student's own. What the student types in "In your own
+words" is never graded, never sent (not to the class server, not to the AI coach, which never sees it), never stored in
+the browser and never put in the save code: it stays in the page's memory only while that problem or question shows, as
+the student's own note over the work, and it is dropped as soon as another problem or question opens (the browser
+checks read the page's memory to confirm it). The pick and the step proof are worked out in the browser by
+`src/asking.js` and the engine. For the teacher, the page keeps, for the visit only, one row per problem or check-up
+question: where it was (word problem or check-up), the skill id, the kind of goal, whether words were typed or skipped,
+how the pick went and, in the check-up, whether a step was shown; never the words, the choices picked or the lines
+typed. The hand-off card shows one clause ("Read the question: n of m right first time") and the tutor view the rows,
+in English. Nothing new is stored or sent, and the class totals still carry their five fields.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

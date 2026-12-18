@@ -561,7 +561,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   template (ideas step 2 adds the paragraph on typed problems in a link and the link maker, ideas step 4 the one on "What
   to reteach tomorrow", ideas step 5 the one on class pacing, ideas step 6 the one on card codes, ideas step 7 the one on
   the save code's line under "You finished …!", ideas step 8 the one on the Learn lines of "Today's session", ideas step 9
-  the one on the hand-over docs: what the tryout collects, real work for `test/real/`, the Spanish terms script). Update the review when the dashboard collects or shows anything new, and for every new feature: one
+  the one on the hand-over docs: what the tryout collects, real work for `test/real/`, the Spanish terms script; step-asking
+  the one on "What is it asking?": the own words stay in memory with their problem only). Update the review when the dashboard collects or shows anything new, and for every new feature: one
   paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
   mistake", "Read aloud", the math words you can tap and the short hand-off card; Part 2 one each for the "Quick
   review" and "Today's session"; Part 3 one for "Regents practice"; Part 4 one each for the AI coach quality check,
@@ -993,6 +994,43 @@ this one describes the layout at more length, file by file. If they disagree, th
   answers tried with no work on one problem (`state.aoTried`, memory only) show the `ao-nudge` line over the feedback;
   `tree.aoNudged` counts those problems per skill for the flag `answer-guessing` (move `show-one-step`; `handoff.answerGuessing`
   in `src/tree-config.js`). Tested by `test/answer-only.js` (in `npm test`) and `test/e2e.js` (`E2E_ONLY=answer-only`).
+- "What is it asking?" (step-asking; the owner: "make the questions and diagnostic ensure that the kid truly knows what
+  the question is asking"; the quick check-up and word problems only, a plain equation stays as it is): `src/asking.js`
+  (UMD `window.StepCheckAsking`, plain ES5, after `src/steps.js`; reads the engine, `src/strings.js`, `src/steps.js` and
+  the `asking` section of `src/steps-config.js`, the one place for its switches and numbers: `on`, `where` ('checkup',
+  'word'), `skipKinds` (interpret, classify: already a pick), `ownWords` (`minChars` 3, `maxChars`), `pick` (`tries` 2),
+  `findLine`, `proof` (`minSteps` 1); `on: false` is the page as it was). `build({ text, story, storyEs, where })`: the
+  goal from the engine's reading (`formGoal`: kind, verb, letter, solution set; a Simplify whose letter group is
+  multiplied is "multiplied out", never "shorter"), on a story its "Let w be …" words in both languages (`letOf`, the
+  same letter, no math or kept-away word) or the unit its question asks for (`askedUnit`, `UNITS`), two misreadings in
+  the order of each goal's list (`GOALS`, `STATS`; another quantity of the story, an equation for the story, x for y, a
+  shorter expression for a value ...), every choice, the hint and the Find line through `StepCheck.leakCheck` in English
+  and Spanish (a story's with its target as the model), different in both languages, in an order from the problem's own
+  text; else `ok: false` with `why` ('kind', 'goal', 'choices'). `pickInit` / `pickStep` / `pickView` (a miss: one hint
+  sentence, that choice off; after `tries`, the right one with an "Answer" tag; never a loop; a miss is never help),
+  `ownWordsOk`, `proof(r, { lines })` ('proven' / 'answer-only' / 'not-done': finished work counts with a step of the
+  student's own the engine accepts before the answer, `ownLines`' rule plus no swapped copy of the question and no
+  answer twice, unless the question's worked solution has one line), `teacherSummary(rows)`. Words: the `ask-` keys
+  (`ask-g-…` goals, `ask-stat-…`, `ask-q-…` quantities). `src/app.js`'s "What is it asking?" section: `ASK` (memory only:
+  `ASK.word` for the bank story on the sheet, `ASK.qc` for the check-up question on screen, each dropped with its typed
+  words when another opens; `ASK.log`, the teacher's rows, never the words), `askWord`, `askHold` (`#work.is-asking` keeps
+  the sheet, its tools and Check away while the first two steps show; `focusLine` and `pageFocusLine0` go to the box),
+  `askDraw` (the own-words box, the three choices, then "Your words: …" and "Find: …" over the work; ids `ask-…` on the
+  Practice tab in `#ask`, `qc-ask-…` in the check-up's `#qc-ask`), `askRender` (from `renderProblemLine`), the check-up's
+  question screen in `renderQuick` (the answer box after the two steps; a question whose item has `lines` over 1 takes a
+  textarea, "Show one step, then your answer.", Enter for a new line, Ctrl+Enter to send) and `qcAnswer` (an answer alone
+  is asked once, `ask-proof-once`; a second one sends `{ type: 'answer', right: false, unproven: true }`, a miss like any
+  other, so a second question at the same level). Not in Regents practice, the path, Which, Find the mistake or the core
+  page (`coreOn()`, version 1 keeps its calm sheet). Each check-up item carries `lines` (its worked solution's length,
+  written by `scripts/content-gen.js`); `src/diagnostic.js` passes it to the question screen and keeps `unproven` in
+  `quickResult`. `test/quick-sim.js` models the proof (`PROOF_MODEL`, its own random stream: no change with no noise;
+  with noise false credit 2.1% → 1.1% in the quick start, 5.5% → 2.3% with region checks; `test/diagnostic.js` prints
+  the table off → on). Teacher (English, ids and counts): one clause under the hand-off card's Details ("Read the
+  question: n of m right first time", `askTeacherClause`, `#…-ask`) and a row per problem in the tutor view
+  (`askTutorRows`, `#ask-tutor-table`). Tested by `test/asking.js` (in `npm test`: every word problem and check-up item,
+  the counts printed, scripted students, the proof's hand cases, the switches, ES5) and `test/e2e.js`
+  (`E2E_ONLY=asking`); every older browser check runs with it off (`NO_ASKING` in the page openers; `{ asking: true }`
+  or `E2E_ASKING=1` turns it on). `docs/privacy/privacy-review.md` has its paragraph.
 - Natural work (ideas step 1; the engine, and nothing new on the screen). Story side work (review item 246): in word
   mode on a story whose answer is one number (`P.numeric`: a Simplify or Evaluate target), a line with no letter and
   only "=" whose worked-out sides use only the target's numbers (or an earlier side line's result) and are worth a part
@@ -1764,7 +1802,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/cardcode.js`, `src/game.js`, `src/steps*.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/reteach.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/cardcode.js`, `src/game.js`, `src/steps*.js`, `src/asking.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/reteach.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
@@ -1782,7 +1820,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, session, size, speak, used,
+                     # asking, cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
