@@ -41711,7 +41711,7 @@ StepCheckBoot.add("app.js", (function () {
     askDraw(box, A, 'ask-', function (B, focusId) {
       askRender();
       checkLook();
-      if (B.stage === 'work') { askLog(B, null); focusLine(0); return; }
+      if (B.stage === 'work') { askLog(B, null); focusLine(Math.max(0, state.lines.length - 1)); return; }
       askFocus(focusId);
     }, 'problem-line');
     if (!box.childNodes.length) box.hidden = true;

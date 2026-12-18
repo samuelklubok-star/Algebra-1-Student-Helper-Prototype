@@ -6978,7 +6978,7 @@
     askDraw(box, A, 'ask-', function (B, focusId) {
       askRender();
       checkLook();
-      if (B.stage === 'work') { askLog(B, null); focusLine(0); return; }
+      if (B.stage === 'work') { askLog(B, null); focusLine(Math.max(0, state.lines.length - 1)); return; }   // (a Finish problem's line 1 is done for the student: the next line)
       askFocus(focusId);
     }, 'problem-line');
     if (!box.childNodes.length) box.hidden = true;
