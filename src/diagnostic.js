@@ -249,6 +249,8 @@
   //    owner's decision 7 of December 2026; start.rule 'low' brings back the older move, to the lowest such skill on its
   //    route, the page's light().route order). So a Start here skill is never locked; `from` names the skill it came
   //    from. The list is lowest first (global depth, then branch order).
+  //    `unproven`: the skills where a right answer came twice with no step of the student's own (step-asking: the page
+  //    sends { type: 'answer', right: false, unproven: true }, a miss like any other; src/asking.js proof).
   //  - quickMinutes(Q): maxQuestions × secondsEach + maxCards × secondsPerCard, in minutes. quickMinutesFor(region, opts)
   //    gives the same number from the config alone, with no plan built.
   var RATED = { 'not-sure': true, 'new': true };
@@ -263,13 +265,13 @@
     (opts.items || []).forEach(function (it, n) {
       if (!it || !it.skill || !it.text || it.story || guess(it.text)) return;
       var lv = it.level || 2, s = byLevel[it.skill] = byLevel[it.skill] || {};
-      (s[lv] = s[lv] || []).push({ key: 'item:' + it.skill + ':' + n, text: it.text, textEs: it.textEs || null, level: lv });
+      (s[lv] = s[lv] || []).push({ key: 'item:' + it.skill + ':' + n, text: it.text, textEs: it.textEs || null, level: lv, lines: typeof it.lines === 'number' ? it.lines : null });
     });
     (problems || []).forEach(function (p) {
       var id = p && p.skills && p.skills[0];
       if (!id || byLevel[id] || !p.text || p.story || guess(p.text)) return;
       var s = byLevel['bank:' + id] = byLevel['bank:' + id] || { 0: [] };
-      s[0].push({ key: p.id, text: p.text, textEs: p.textEs || null, level: 0 });
+      s[0].push({ key: p.id, text: p.text, textEs: p.textEs || null, level: 0, lines: p.solution instanceof Array ? p.solution.length : null });
     });
     var want = Qc.level || 2, need = Qc.minItems || 3, items = {};
     function itemsOf(id) {
@@ -348,7 +350,7 @@
     st.used[it.key] = true;
     st.questions++;
     if (!how.probe && !how.gate && !has(st.b.asked, id)) st.b.asked.push(id);
-    st.screen = { kind: 'question', skill: id, branch: how.branch || (how.probe ? null : st.b.id), key: it.key, text: it.text, textEs: it.textEs, retry: !!how.retry, probe: !!how.probe, gate: !!how.gate, root: how.root || null };
+    st.screen = { kind: 'question', skill: id, branch: how.branch || (how.probe ? null : st.b.id), key: it.key, text: it.text, textEs: it.textEs, lines: it.lines == null ? null : it.lines, retry: !!how.retry, probe: !!how.probe, gate: !!how.gate, root: how.root || null };
     return st;
   }
   // a region's Start here candidate: its lowest chain skill not done that is "not yet", or rated "Not sure" / "New to me"
@@ -542,6 +544,9 @@
     }
     if (a.type === 'answer' && s.kind === 'question') {
       st.asked.push(id);
+      // step-asking: a right answer with no step of the student's own, twice (src/asking.js proof; the page asks once for a
+      // step before it sends this): `right` is false, so it is a miss like any other; the skill is kept for the record
+      if (a.unproven && !a.right) st.unproven = (st.unproven || []).concat([id]);
       st.answeredKeys = st.answeredKeys || {};
       st.answeredKeys[s.key] = true;
       if (s.probe) {
@@ -661,7 +666,7 @@
     return { known: knownIds, right: right, credited: knownIds.filter(function (x) { return !has(right, x); }), notYet: notYet.sort(),
       asked: st.asked.slice(), questions: st.questions, cards: st.cards, reached: st.seen.slice(), ratings: ratings, startHere: start,
       canThenStart: start.filter(function (s) { return st.ratings[s.from] === 'can' || st.ratings[s.id] === 'can'; }).map(function (s) { return s.id; }),
-      over: !!(st.screen && st.screen.kind === 'done' && !st.stopped) };
+      over: !!(st.screen && st.screen.kind === 'done' && !st.stopped), unproven: (st.unproven || []).slice() };
   }
   // What to mark done: every skill answered or decided as known, plus the coming-soon skills between it and its direct
   // prerequisites (a student who can do the skill over them knows them; with confirm off, everything under it on the

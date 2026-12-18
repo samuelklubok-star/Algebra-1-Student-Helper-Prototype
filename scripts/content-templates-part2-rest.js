@@ -846,7 +846,7 @@ T['stat-two-way-table'] = [
   } },
   { name: 'marginal relative frequency', level: 2, topic: 'word', word: true, moves: ['read-table', 'compute-statistic'], make(r) {
     const N = pick(r, [40, 50, 60, 80]), a = ri(r, 5, 20), b = ri(r, 5, 20), k = a + b; if (k >= N) return null;
-    return numStory('A marginal relative frequency', 'Una frecuencia relativa marginal', `In a table of ${N} students, the pizza column has ${a} ninth graders and ${b} tenth graders. Find the marginal relative frequency of pizza: the column total out of ${N}, in lowest terms.`, `En una tabla de ${N} estudiantes, la columna de pizza tiene ${a} de noveno y ${b} de décimo. Halla la frecuencia relativa marginal de pizza: el total de la columna de ${N}, en su forma más simple.`, `Simplify (${a} + ${b})/${N}`, seq([`${k}/${N}`, fr(k, N)]), [fr(a, N)], 'arithmetic');
+    return numStory('A marginal relative frequency', 'Una frecuencia relativa marginal', `A table shows ${N} students. In the pizza column are ${a} ninth graders and ${b} tenth graders. Find the marginal relative frequency of pizza: the column total out of ${N}, in lowest terms.`, `En una tabla de ${N} estudiantes, la columna de pizza tiene ${a} de noveno y ${b} de décimo. Halla la frecuencia relativa marginal de pizza: el total de la columna de ${N}, en su forma más simple.`, `Simplify (${a} + ${b})/${N}`, seq([`${k}/${N}`, fr(k, N)]), [fr(a, N)], 'arithmetic');
   } },
   { name: 'as a decimal', level: 3, topic: 'word', word: true, moves: ['read-table', 'compute-statistic', 'percent-decimal'], make(r) {
     const N = pick(r, [40, 50, 80, 200]), k = pick(r, [4, 10, 12, 16, 20, 30, 50].filter((v) => v < N && (v * 1000 / N) % 1 === 0));

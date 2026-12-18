@@ -60,7 +60,7 @@ T['found-plot-points'] = [
   { name: 'a cold morning (story)', level: 1, topic: 'word', word: true, moves: ['plot'], make(r) {
     const k = ri(r, 2, 15);
     return Object.assign(story('A cold morning', 'Una mañana fría',
-      `At dawn the temperature is ${k} degrees below zero. Plot the temperature on a number line.`,
+      `At dawn it is ${k} degrees below zero. Plot that temperature on a number line.`,
       `Al amanecer la temperatura es de ${k} grados bajo cero. Ubica la temperatura en una recta numérica.`,
       `Plot ${n(-k)} on a number line.`), { solution: [n(-k)], sample: [String(k)], mistake: 'sign-slip' });
   } },

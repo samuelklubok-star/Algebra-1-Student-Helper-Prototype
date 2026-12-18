@@ -2220,7 +2220,7 @@
    ],
    "title": "Apples over three days",
    "titleEs": "Manzanas en tres días",
-   "story": "Sam buys x apples on Monday, 5 apples on Tuesday and 4x apples on Wednesday. Write the total as simply as you can.",
+   "story": "Sam buys x apples on Monday. He buys 5 on Tuesday and 4x on Wednesday. Write the total as simply as you can.",
    "storyEs": "Sam compra x manzanas el lunes, 5 manzanas el martes y 4x manzanas el miércoles. Escribe el total lo más simple que puedas.",
    "target": "Simplify x + 5 + 4x",
    "sample": [
@@ -2935,7 +2935,7 @@
    "title": "Pens in packs",
    "titleEs": "Bolígrafos en paquetes",
    "story": "A teacher buys 8 packs of pens, p pens in each pack, and gets 72 pens in all. How many pens are in a pack?",
-   "storyEs": "Una maestra compra 8 paquetes de bolígrafos, con p bolígrafos cada uno, y recibe 72 bolígrafos en total. ¿Cuántos bolígrafos hay en un paquete?",
+   "storyEs": "Una maestra compra 8 paquetes de bolígrafos. Cada paquete trae p bolígrafos, y en total son 72. ¿Cuántos bolígrafos hay en un paquete?",
    "target": "Solve 8p = 72",
    "sample": [
     "8p = 72",
@@ -4070,8 +4070,8 @@
    ],
    "title": "Perimeter of a rectangle",
    "titleEs": "Perímetro de un rectángulo",
-   "story": "A rectangle is w centimeters wide and its length is 6 centimeters more than its width. Its perimeter is 40 centimeters. Find w.",
-   "storyEs": "Un rectángulo mide w centímetros de ancho y su largo es 6 centímetros más que el ancho. Su perímetro es de 40 centímetros. Halla w.",
+   "story": "A rectangle is w inches wide. It is 6 inches longer than it is wide. Its perimeter is 40 inches. Find w.",
+   "storyEs": "Un rectángulo mide w pulgadas de ancho. Su largo es 6 pulgadas más que el ancho. Su perímetro es de 40 pulgadas. Halla w.",
    "target": "Solve 2(w + w + 6) = 40",
    "sample": [
     "2(w + w + 6) = 40",
@@ -7574,7 +7574,7 @@
    ],
    "title": "Two gardens",
    "titleEs": "Dos jardines",
-   "story": "One garden has an area of 3x² + x square meters and another 3x² + 6x + 9. Write their total area as one polynomial.",
+   "story": "One garden has an area of 3x² + x square meters. Another has 3x² + 6x + 9. Write their total area as one polynomial.",
    "storyEs": "Un jardín tiene un área de 3x² + x metros cuadrados y otro de 3x² + 6x + 9. Escribe el área total como un solo polinomio.",
    "target": "Simplify (3x² + x) + (3x² + 6x + 9)",
    "sample": [
@@ -7637,7 +7637,7 @@
    ],
    "title": "Profit",
    "titleEs": "Ganancia",
-   "story": "A shop's income is 5x² + 7x + 3 dollars and its costs are 6x + 7 dollars, where x is a number. Write the profit, income minus costs, as one polynomial.",
+   "story": "A shop takes in 5x² + 7x + 3 dollars, where x is a number. Its costs are 6x + 7 dollars. Write the profit, income minus costs, as one polynomial.",
    "storyEs": "Los ingresos de una tienda son 5x² + 7x + 3 dólares y sus costos son 6x + 7 dólares, donde x es un número. Escribe la ganancia, ingresos menos costos, como un solo polinomio.",
    "target": "Simplify (5x² + 7x + 3) − (6x + 7)",
    "sample": [
@@ -19053,7 +19053,7 @@
    ],
    "title": "A marginal relative frequency",
    "titleEs": "Una frecuencia relativa marginal",
-   "story": "In a table of 40 students, the pizza column has 17 ninth graders and 8 tenth graders. Find the marginal relative frequency of pizza: the column total out of 40, in lowest terms.",
+   "story": "A table shows 40 students. In the pizza column are 17 ninth graders and 8 tenth graders. Find the marginal relative frequency of pizza: the column total out of 40, in lowest terms.",
    "storyEs": "En una tabla de 40 estudiantes, la columna de pizza tiene 17 de noveno y 8 de décimo. Halla la frecuencia relativa marginal de pizza: el total de la columna de 40, en su forma más simple.",
    "target": "Simplify (17 + 8)/40",
    "sample": [
@@ -19589,7 +19589,7 @@
    ],
    "title": "A cold morning",
    "titleEs": "Una mañana fría",
-   "story": "At dawn the temperature is 2 degrees below zero. Plot the temperature on a number line.",
+   "story": "At dawn it is 2 degrees below zero. Plot that temperature on a number line.",
    "storyEs": "Al amanecer la temperatura es de 2 grados bajo cero. Ubica la temperatura en una recta numérica.",
    "target": "Plot −2 on a number line.",
    "sample": [

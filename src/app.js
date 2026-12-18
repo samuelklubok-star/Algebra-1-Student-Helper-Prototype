@@ -977,6 +977,7 @@
     dataPlotRender();   // the plot a data problem names (Part 4, item 13)
     raProblem(!!(wp || text));   // "Read the problem aloud"
     rgProblemExtras();   // "Regents practice": a multi-step question's numbered tasks
+    askRender();   // step-asking: "What is it asking?" over the sheet of a word problem
   }
 
   // opened: the page opened with this sample (the student didn't ask for it, so the skill tree doesn't count it as help)
@@ -1345,6 +1346,7 @@
 
   // opts.preventScroll: the caller has put the line on the screen itself (pathFocus)
   function focusLine(i, opts) {
+    if (askHold()) { askFocus(); return; }   // step-asking: the sheet waits under "What is it asking?"
     var el = $('line-' + i);
     if (el) { el.focus(opts && opts.preventScroll ? { preventScroll: true } : undefined); var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) { /* ignore */ } }
   }
@@ -6923,6 +6925,171 @@
     if (focus) input.focus();
   }
 
+  // ---------------------------------------------------------------- "What is it asking?" (step-asking, src/asking.js)
+  // The owner's ask (December 2026): "make the questions and diagnostic ensure that the kid truly knows what the question
+  // is asking". Before the work box of a word problem (a bank story on the Practice tab, never Regents practice) or of a
+  // quick check-up question opens: (1) "In your own words" (a short box, never graded; Next once a few characters are
+  // typed, or a quiet Skip), (2) "What is it asking?" (three choices built by StepCheckAsking.build from the engine's
+  // reading of the problem; a miss gets one hint sentence and one more try, then the right one is shown with an "Answer"
+  // tag; a miss is never help, so nothing here reaches noteHelp or the skill tree), (3) "Find: …" over the work, with the
+  // student's own words above it as their note. In the check-up a right answer also needs one step of the student's own
+  // (StepCheckAsking.proof; qcAnswer). Every switch and number is the `asking` section of src/steps-config.js; with
+  // `on: false` the page is as it was. Memory only: ASK.word (the problem on the sheet) and ASK.qc (the check-up question
+  // on screen) hold the typed words only while that problem or question shows, and a new one drops them; ASK.log holds
+  // the teacher's rows (ids, goals and outcomes, never the words). Nothing is stored, sent or given to the AI coach.
+  var ASKM = window.StepCheckAsking || null, ASKC = (NXC && NXC.asking) || null;
+  var ASK = { word: null, qc: null, log: [] };
+  // (the core page, version 1, keeps its calm sheet as it was: no asking steps there; core is off on the student pages)
+  function askOn(where) { return !coreOn() && !!(ASKM && ASKC && ASKC.on && (ASKC.where || []).indexOf(where) >= 0); }
+  function askProofOn() { return askOn('checkup') && !!(ASKC.proof && ASKC.proof.on); }
+  function askStoryEs(p) { var es = T.es && T.es.problems && T.es.problems[p.id]; return es ? es[1] : p.storyEs || null; }
+  // the bank story on the sheet when the asking steps run for it, else null
+  function askWordProblem() {
+    if (!askOn('word') || state.topic === 'regents') return null;
+    var wp = wordProblem(), P = null;
+    if (!wp || !wp.target) return null;
+    try { P = S.analyzeProblem(wp.target); } catch (e) { P = null; }
+    return ASKM.applies('word', P, ASKC) ? wp : null;
+  }
+  function askFresh(key, built, meta) {
+    var words = !!(ASKC.ownWords && ASKC.ownWords.on), pick = !!(ASKC.pick && ASKC.pick.on && built.ok);
+    return { key: key, built: built, meta: meta, stage: words ? 'words' : pick ? 'pick' : 'work', words: '', wordsOutcome: words ? null : 'off',
+      pick: pick ? ASKM.pickInit(built, ASKC) : null, note: '', yes: false, logged: false, proofAsked: false };
+  }
+  // the record of the problem on the sheet (made the first time it shows); another problem drops the one before, words too
+  function askWord() {
+    var wp = askWordProblem(), key = wp ? problemKey() : null;
+    if (!wp) { ASK.word = null; return null; }
+    if (ASK.word && ASK.word.key === key) return ASK.word;
+    var built = ASKM.build({ text: wp.target, story: wp.story, storyEs: askStoryEs(wp), where: 'word' }, ASKC);
+    ASK.word = askFresh(key, built, { where: 'word', id: wp.id, skill: (wp.skills || [])[0] || null });
+    return ASK.word;
+  }
+  // the asking steps hold the sheet (its lines, keys and Check wait under them)
+  function askHold() { var A = askWord(); return !!(A && A.stage !== 'work'); }
+  // the record of the check-up question on screen; a new question drops the one before
+  function askQc(s) {
+    if (!askOn('checkup') || !s || s.kind !== 'question') { ASK.qc = null; return null; }
+    if (ASK.qc && ASK.qc.key === s.key) return ASK.qc;
+    var P = null;
+    try { P = S.analyzeProblem(s.text); } catch (e) { P = null; }
+    if (!ASKM.applies('checkup', P, ASKC)) { ASK.qc = null; return null; }
+    ASK.qc = askFresh(s.key, ASKM.build({ text: s.text, where: 'checkup' }, ASKC), { where: 'checkup', id: s.key, skill: s.skill, lines: s.lines == null ? null : s.lines });
+    return ASK.qc;
+  }
+  // one row for the teacher (ids, the goal, outcomes; never the words): a word problem's when its work opens, a check-up
+  // question's when it is answered
+  function askLog(A, proof) {
+    if (!A || A.logged) return;
+    A.logged = true;
+    var pv = A.pick ? ASKM.pickView(A.pick) : null;
+    ASK.log.push({ where: A.meta.where, skill: A.meta.skill, goal: A.built && A.built.goal || null, words: A.wordsOutcome || 'off', pick: pv && pv.outcome ? pv.outcome : 'none', proof: proof || null });
+  }
+  function askChoiceWords(c) { return lang === 'es' ? c.es : c.en; }
+  function askTextOf(w) { return w ? (lang === 'es' ? w.es : w.en) : ''; }
+  // the steps in a box: `pre` names its ids ('ask-' on the Practice tab, 'qc-ask-' in the check-up); `go(A)` runs after
+  // a step moves on (the place redraws and puts the focus where the next step starts)
+  function askDraw(box, A, pre, go, about) {
+    var C = ASKC, B = A.built, ab = about ? about + ' ' : '';   // about: the problem's own element, read with the first box
+    if (A.stage === 'words') {
+      var msg = A.note === 'short' ? h('p', { class: 'field-note ask__msg', id: pre + 'words-msg', role: 'status', text: t('ask-words-short') }) : null;
+      var inp = h('input', { type: 'text', id: pre + 'words', class: 'ask__words', autocomplete: 'off', maxlength: String(C.ownWords.maxChars),
+        'aria-describedby': ab + pre + 'words-note' + (msg ? ' ' + pre + 'words-msg' : '') });
+      inp.value = A.words || '';
+      inp.addEventListener('input', function () { A.words = inp.value; if (A.note) { A.note = ''; var m = $(pre + 'words-msg'); if (m) m.remove(); inp.setAttribute('aria-describedby', ab + pre + 'words-note'); } });
+      var next = function () {
+        A.words = inp.value;
+        if (!ASKM.ownWordsOk(A.words, C)) { A.note = 'short'; go(A, pre + 'words'); return; }
+        A.wordsOutcome = 'typed'; A.note = ''; A.stage = A.pick ? 'pick' : 'work';
+        go(A);
+      };
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); next(); } });
+      box.appendChild(h('div', { class: 'ask__step ask__own', 'data-stage': 'words' },
+        h('label', { class: 'ask__label', for: pre + 'words', id: pre + 'words-label', text: t('ask-words-label') }), inp,
+        h('p', { class: 'field-note', id: pre + 'words-note', text: t('ask-words-note') }), msg,
+        h('div', { class: 'ask__acts' },
+          h('button', { type: 'button', class: 'btn btn--primary ask__go', id: pre + 'words-go', onclick: next }, t('ask-words-go')),
+          h('button', { type: 'button', class: 'btn btn--quiet ask__skip', id: pre + 'words-skip', onclick: function () {
+            A.words = ''; A.wordsOutcome = 'skipped'; A.note = ''; A.stage = A.pick ? 'pick' : 'work'; go(A);
+          } }, t('ask-words-skip')))));
+      return;
+    }
+    if (A.stage === 'pick') {
+      var pv = ASKM.pickView(A.pick), list = h('div', { class: 'ask__choices', role: 'group', 'aria-labelledby': pre + 'pick-title', 'aria-describedby': pre + 'pick-lead' });
+      B.choices.forEach(function (c, i) {
+        var v = pv.choices[i], words = askChoiceWords(c);
+        var b = h('button', { type: 'button', class: 'ask__choice' + (v.off ? ' is-off' : '') + (v.right ? ' is-right' : ''), id: pre + 'ch-' + i, 'data-choice': String(i),
+          'aria-disabled': v.off || pv.done ? 'true' : null, onclick: function () {
+            if (v.off || pv.done) return;
+            A.pick = ASKM.pickStep(A.pick, i);
+            var nv = ASKM.pickView(A.pick);
+            if (nv.done && !nv.choices[A.pick.right].answerTag) { A.stage = 'work'; A.yes = true; go(A); return; }
+            go(A, nv.done ? pre + 'pick-go' : pre + 'pick-hint');
+          } }, v.right ? iconAs('check', 'ask__mark') : v.off ? iconAs('close', 'ask__mark') : null, h('span', { class: 'ask__choice-words', text: words }),
+          v.answerTag ? h('span', { class: 'ask__tag', text: t('warm-answer-tag') }) : null,
+          v.off ? h('span', { class: 'sr-only', text: ' (' + t('ask-off') + ')' }) : null);
+        list.appendChild(b);
+      });
+      var step = h('div', { class: 'ask__step ask__pick', 'data-stage': 'pick' },
+        h('p', { class: 'ask__title', id: pre + 'pick-title', tabindex: '-1', text: t('ask-pick-title') }),
+        h('p', { class: 'field-note', id: pre + 'pick-lead', text: t('ask-pick-lead') }), list);
+      if (pv.hint && B.hint) step.appendChild(h('p', { class: 'ask__hint', id: pre + 'pick-hint', role: 'status', tabindex: '-1', text: askTextOf(B.hint) }));
+      if (pv.done) {
+        step.appendChild(h('p', { class: 'ask__hint', id: pre + 'pick-shown', role: 'status', text: t('ask-pick-shown') }));
+        step.appendChild(h('div', { class: 'ask__acts' }, h('button', { type: 'button', class: 'btn btn--primary ask__go', id: pre + 'pick-go', onclick: function () { A.stage = 'work'; go(A); } }, t('ask-pick-go'))));
+      }
+      box.appendChild(step);
+      return;
+    }
+    // the work: the student's own words as their note, then "Find: …" (the confirmed goal), over the work box
+    var out = h('div', { class: 'ask__step ask__work', 'data-stage': 'work' });
+    if (A.yes) { A.yes = false; out.appendChild(h('p', { class: 'ask__yes', id: pre + 'yes', role: 'status' }, iconAs('check', 'ask__mark'), h('span', { text: t('ask-pick-yes') }))); }   // said once, as the work opens
+    if (A.words && A.wordsOutcome === 'typed') out.appendChild(h('p', { class: 'ask__yours', id: pre + 'yours' }, h('span', { class: 'ask__yours-label', text: t('ask-words-yours') }), ' ', h('span', { class: 'ask__yours-words', text: A.words })));
+    if (C.findLine && C.findLine.on && B && B.find) out.appendChild(h('p', { class: 'ask__find', id: pre + 'find', text: askTextOf(B.find) }));
+    if (out.childNodes.length) box.appendChild(out);
+  }
+  // the Practice tab: the box over the sheet (#ask), and the sheet held under it until the work opens
+  function askRender() {
+    var box = $('ask'), work = $('work');
+    if (!box) return;
+    var A = askWord();
+    clear(box);
+    if (work) work.classList.toggle('is-asking', !!(A && A.stage !== 'work'));
+    box.hidden = !A;
+    if (!A) return;
+    box.setAttribute('data-stage', A.stage);
+    if (A.stage === 'work') askLog(A, null);
+    askDraw(box, A, 'ask-', function (B, focusId) {
+      askRender();
+      checkLook();
+      if (B.stage === 'work') { askLog(B, null); focusLine(Math.max(0, state.lines.length - 1)); return; }   // (a Finish problem's line 1 is done for the student: the next line)
+      askFocus(focusId);
+    }, 'problem-line');
+    if (!box.childNodes.length) box.hidden = true;
+  }
+  // the focus inside the box: the given control, else the step's first one
+  function askFocus(id) {
+    var el = id ? $(id) : null;
+    if (!el) el = $('ask-words') || $('ask-pick-title');
+    if (el) el.focus();
+  }
+  // a hand-off card's one clause under Details, and the tutor view's rows (English, ids and counts only)
+  function askTeacherClause() { return ASKM && ASK.log.length ? ASKM.teacherSummary(ASK.log).line : ''; }
+  function askTutorRows(el) {
+    if (!ASKM || !(askOn('word') || askOn('checkup'))) return;
+    el.appendChild(h('h4', { text: '“What is it asking?” this visit' }));
+    var ts = ASKM.teacherSummary(ASK.log);
+    if (!ts.rows.length) { el.appendChild(h('p', { id: 'ask-tutor-none', text: 'Not used yet this visit.' })); return; }
+    if (ts.line) el.appendChild(h('p', { id: 'ask-tutor-line', text: ts.line }));
+    var table = h('table', { id: 'ask-tutor-table' }, h('thead', null, h('tr', null, h('th', { text: 'Where' }), h('th', { text: 'Skill' }), h('th', { text: 'Own words' }), h('th', { text: 'Read the question' }), h('th', { text: 'Step shown' })))), tb = h('tbody');
+    ts.rows.forEach(function (r) {
+      tb.appendChild(h('tr', { 'data-goal': r.goal || '' }, h('td', { text: r.where }), h('td', { text: r.skill ? skillNameEn(r.skill) : '' }), h('td', { text: r.words }), h('td', { text: r.pick }), h('td', { text: r.proof || '' })));
+    });
+    table.appendChild(tb);
+    el.appendChild(h('div', { class: 'table-wrap' }, table));
+    el.appendChild(h('p', { class: 'field-note', text: 'Counts only: the student’s own words are never kept. Nothing here is stored or sent.' }));
+  }
+
   // ---- the quick check-up (step N): diagnostic.mode 'quick' (the default; 'full' keeps the 17-question check-up above,
   // and the tutor view can switch to it). StepCheckDiagnostic.quick (src/diagnostic.js) walks short chains with one card
   // per skill ("I can do this" / "Not sure" / "New to me"); "I can do this" opens one typed question that the math engine
@@ -7023,17 +7190,34 @@
     });
   }
   function qcAnswer(notSure) {
-    var Gq = tree.qc, s = Gq && Gq.st.screen, input = $('qc-answer');
+    var Gq = tree.qc, s = Gq && Gq.st.screen, input = $('qc-answer'), AQ = ASK.qc && s && ASK.qc.key === s.key ? ASK.qc : null;
     if (!s || s.kind !== 'question') return;
-    if (notSure) { qcAct({ type: 'answer', right: false }); return; }   // "Not sure yet" counts as a miss
-    var text = input ? input.value.trim() : '';
+    if (notSure) { askLog(AQ, null); qcAct({ type: 'answer', right: false }); return; }   // "Not sure yet" counts as a miss
+    var steps = !!(input && input.getAttribute('data-steps') === 'yes');
+    var raw = input ? input.value : '', text = raw.trim();
+    // a box of a few lines (step-asking): each line the student wrote, in order, the empty ones left out
+    var lines = steps ? raw.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return !!x; }) : [text];
     if (!text) { Gq.note = 'diag-empty'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
-    var r = S.check(s.text, [text]);
+    var r = S.check(s.text, lines);
     // an answer the checker can't read, or a step on the way, gets one more try (as in the full check-up)
-    if (!r.ok || r.state === 'unreadable') { Gq.typed = text; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    if (!r.ok || r.state === 'unreadable') { Gq.typed = raw; Gq.note = 'diag-unreadable'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
     // (the expression alone for a "solve for x" question, with no "x =", is state no-steps: "write it like x = 5")
-    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = text; Gq.note = r.state === 'no-steps' ? { text: noStepsNote(s.text) } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
-    qcAct({ type: 'answer', right: r.state === 'complete' });
+    if ((r.state === 'incomplete' || r.state === 'no-steps') && !Gq.again) { Gq.typed = raw; Gq.note = r.state === 'no-steps' ? { text: noStepsNote(s.text) } : 'diag-incomplete'; Gq.again = true; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+    var right = r.state === 'complete', proof = null;
+    // the check-up proves it (step-asking): a right answer counts with a step of the student's own before it; with none,
+    // the student is asked once for one, and a second answer alone is a miss ("not yet confirmed": a second question)
+    if (right && steps) {
+      var pr = ASKM.proof(r, { lines: s.lines }, ASKC);
+      if (pr === 'answer-only') {
+        if (AQ && !AQ.proofAsked) { AQ.proofAsked = true; Gq.typed = raw; Gq.note = 'ask-proof-once'; renderQuick(false); if ($('qc-answer')) $('qc-answer').focus(); return; }
+        askLog(AQ, 'answer-only');
+        qcAct({ type: 'answer', right: false, unproven: true });
+        return;
+      }
+      proof = AQ && AQ.proofAsked ? 'asked' : 'step';
+    } else if (right && AQ && askProofOn()) proof = 'single';
+    askLog(AQ, proof);
+    qcAct({ type: 'answer', right: right });
   }
   // one button with an icon (hidden from screen readers) and its words
   function qcBtn(id, cls, icon, words, fn) {
@@ -7115,12 +7299,35 @@
       el.appendChild(head);
       el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
       add(el, gdGivenFigs(s.text, s.textEs, el));   // the graph the question tells of
-      el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t('diag-prompt') }));
+      // step-asking: "In your own words" and "What is it asking?" come first; the answer box opens after them
+      var AQ = askQc(s), askBox = AQ ? h('div', { class: 'ask ask--qc', id: 'qc-ask', role: 'region', 'aria-label': t('ask-aria'), 'data-stage': AQ.stage }) : null;
+      if (AQ) {
+        askDraw(askBox, AQ, 'qc-ask-', function (B, focusId) {
+          renderQuick(false);
+          var to = B.stage === 'work' ? $('qc-answer') : focusId ? $(focusId) : ($('qc-ask-words') || $('qc-ask-pick-title'));
+          if (to) to.focus();
+        }, 'qc-problem');
+        if (askBox.childNodes.length) el.appendChild(askBox);
+      }
+      if (AQ && AQ.stage !== 'work') {
+        add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
+        qcFoot(el);
+        if (focus && head) head.focus();
+        return;
+      }
+      // the check-up's proof (step-asking): a question whose worked solution has more than one line asks for a step of the
+      // student's own and the answer, in a box of a few lines; a one-line question keeps the one-line box
+      var steps = askProofOn() && !!AQ && !(s.lines != null && s.lines <= 1);
+      el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t(steps ? 'ask-proof-prompt' : 'diag-prompt') }));
       add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
-      var like = answerLike(s.text), input = h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-        'aria-label': t('diag-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: like.ph });
+      var like = answerLike(s.text), input = steps ?
+        h('textarea', { id: 'qc-answer', class: 'diag-answer qc-answer--steps', rows: '3', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+          'aria-label': t('ask-proof-label'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: t('ask-proof-label'), 'data-steps': 'yes' }) :
+        h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+          'aria-label': t('diag-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: like.ph });
       input.value = Gq.typed || '';
-      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); qcAnswer(false); } });
+      // the box of a few lines: Enter starts a new line, Ctrl+Enter (or the button) sends it
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (!steps || e.ctrlKey || e.metaKey)) { e.preventDefault(); qcAnswer(false); } });
       el.appendChild(input);
       el.appendChild(qcKeys());
       if (Gq.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'qc-note', role: 'status', text: likeNote(Gq.note, like) }));
@@ -8041,6 +8248,8 @@
     var ssClause = ssTeacherClause(), ssEl = ssClause ? h('p', { class: 'ho-session', id: pre + 'session', text: ssClause }) : null;
     // "Regents practice" (six improvements, Part 3, item 6): one clause, under Details on the short card too
     var rgClause = regentsTeacherClause(), rgEl = rgClause ? h('p', { class: 'ho-regents', id: pre + 'regents', text: rgClause }) : null;
+    // "What is it asking?" (step-asking): one clause, under Details on the short card too
+    var akClause = askTeacherClause(), akEl = akClause ? h('p', { class: 'ho-ask', id: pre + 'ask', text: akClause }) : null;
     // the print pack (build step 6): the recheck skills on paper, no answers; the key only from the teacher view.
     // Ideas step 3: an exit ticket and a "Find the mistake" sheet on the skills worked on this visit, in the same line,
     // with no answers (their keys are printed from the teacher view's "More to print" row)
@@ -8066,6 +8275,7 @@
       if (rvEl) card.appendChild(rvEl);
       if (ssEl) card.appendChild(ssEl);
       if (rgEl) card.appendChild(rgEl);
+      if (akEl) card.appendChild(akEl);
       if (prEl) card.appendChild(prEl);
       if (cu) card.appendChild(cu);
     } else {
@@ -8079,6 +8289,7 @@
       if (rvEl) det.appendChild(rvEl);
       if (ssEl) det.appendChild(ssEl);
       if (rgEl) det.appendChild(rgEl);
+      if (akEl) det.appendChild(akEl);
       if (prEl) det.appendChild(prEl);
       if (cu) det.appendChild(cu);
       card.appendChild(det);
@@ -12624,6 +12835,7 @@
     reviewTutorRows(more);   // the "Quick review" (Part 2, item 4)
     ssTutorRows(more);       // "Today's session" (Part 2, item 5): the full rows, and the one private line
     regentsTutorRows(more);   // "Regents practice" (Part 3, item 6)
+    askTutorRows(more);   // "What is it asking?" (step-asking)
   }
 
   // The words written in shell.html: elements carry data-i18n (text), data-i18n-aria and data-i18n-alt.
@@ -13067,7 +13279,7 @@
     }
     if (d && d.checkup) det.appendChild(hoCheckupBlock(d.checkup, cid + '-', hl + 1));
     // each feature's one clause keeps the old card's class and id (ho-find, ho-review, ho-session, ho-regents), so Details reads the same
-    [['find', findTeacherClause()], ['review', reviewTeacherClause()], ['session', ssTeacherClause()], ['regents', regentsTeacherClause()]].forEach(function (c) {
+    [['find', findTeacherClause()], ['review', reviewTeacherClause()], ['session', ssTeacherClause()], ['regents', regentsTeacherClause()], ['ask', askTeacherClause()]].forEach(function (c) {
       if (c[1]) det.appendChild(h('p', { class: 'ho-clause ho-' + c[0], id: cid + '-' + c[0], text: c[1] }));
     });
     card.appendChild(det);
@@ -14854,6 +15066,7 @@
   // leaves line 1 (as the check-up's answer box reads qc-problem). A student's own Tab into line 1 hears it as before.
   var A11Y = { classHeard: false };
   function pageFocusLine0(opts) {
+    if (askHold()) { askFocus(); return; }   // step-asking: the problem's first step is "In your own words"
     var el = $('line-0');
     if (!el) return;
     var pre = [], note = Classes.code ? document.querySelector('#class-bar .class-bar__text') : null, pl = $('problem-line');

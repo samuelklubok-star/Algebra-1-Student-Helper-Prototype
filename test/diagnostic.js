@@ -36,6 +36,7 @@ function ok(cond, what) { checks++; if (!cond) fails.push(what); return !!cond; 
 const cat = P.catalog(skills, D.problems, D.typedSkillIds);
 const plan = G.plan(cat, D.problems);
 const ITEMS = require('../data/diagnostic-items.json').items;
+const STEPS_CFG = require('../src/steps-config.js');
 const planI = G.plan(cat, D.problems, { items: ITEMS });   // the page's plan: the check-up items first
 const byId = Object.fromEntries(D.problems.map((p) => [p.id, p]));
 
@@ -553,7 +554,9 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
   ok(P.handoff(cat, prog, {}, { today: '2026-11-11' }).checkup === null, 'no check-up: no row');
 }
 // the simulation: the bars of step N on the config (every setting's table: node scripts/quick-checkup-sim.js)
-const KNOWN_MISSES = ['Reach Lines and graphs (honest)', 'False credit with noise, quick start (worst kind)', 'False credit with noise, with region checks (worst kind)'];   // the PR's table of misses
+// (step-asking: with the proof rule a lucky guess rarely comes with a step the engine accepts, so false credit with noise
+// in the quick start fell from 2.1% to 1.1% and passes; with the region checks it fell from 5.5% to 2.3%, still a miss)
+const KNOWN_MISSES = ['Reach Lines and graphs (honest)', 'False credit with noise, with region checks (worst kind)'];   // the PR's table of misses
 const BARS = SIM.bars(SIM.setup(null), 600);
 // the table the spec asks for: every kind of student, quick start alone and with every region check, and the full check-up
 console.log('  Quick check-up, setting D (scripts/quick-checkup-sim.js prints settings A to E):');
@@ -564,6 +567,22 @@ BARS.forEach((b) => {
   ok(b.pass || known, `quick check-up bar: ${b.bar}: ${b.value} (need ${b.need})`);
   if (b.pass && known) console.log('  (this bar passes now: take it off KNOWN_MISSES)');
 });
+{
+  // step-asking: the proof rule (a step of the student's own before a right answer, src/asking.js) on and off, on the same
+  // students and answers (its draws have a stream of their own): with no noise nothing moves; with noise false credit
+  // never goes up, and the price is a little more under-credit (a student who knows it and writes the answer alone twice)
+  const S1 = SIM.setup(null), n1 = 300, cmp = [];
+  [['honest', {}], ['honest', { noise: true }], ['over', { noise: true }], ['under', { noise: true }]].forEach(([k, o]) => {
+    const on = SIM.row(S1, k, Object.assign({ n: n1, proof: true }, o)), off = SIM.row(S1, k, Object.assign({ n: n1, proof: false }, o));
+    cmp.push({ kind: k + (o.noise ? ' noisy' : ''), credited: off.both.credited.toFixed(2) + ' → ' + on.both.credited.toFixed(2), falseCredit: SIM.pct(off.both.falseCredit) + ' → ' + SIM.pct(on.both.falseCredit),
+      underCredit: SIM.pct(off.both.underCredit) + ' → ' + SIM.pct(on.both.underCredit) });
+    if (!o.noise) ok(JSON.stringify(on) === JSON.stringify(off), 'the proof rule changes nothing for students with no noise (they show a step)');
+    else ok(on.both.falseCredit <= off.both.falseCredit && on.quick.falseCredit <= off.quick.falseCredit, `the proof rule never raises false credit (${k} noisy: ${SIM.pct(off.both.falseCredit)} → ${SIM.pct(on.both.falseCredit)})`);
+  });
+  console.log('  The proof rule (step-asking), quick start + region checks, off → on, ' + n1 + ' students each (model: ' + JSON.stringify(SIM.PROOF_MODEL) + '):');
+  console.table(cmp);
+  ok(SIM.PROOF_ON === !!(STEPS_CFG.asking && STEPS_CFG.asking.on && STEPS_CFG.asking.proof.on && STEPS_CFG.asking.where.indexOf('checkup') >= 0), 'the simulation follows the config (asking.proof on for the check-up)');
+}
 {
   // every Start here in the simulation is open once the found skills are done, and never a skill the check-up found
   const S0 = SIM.setup(null), rnd = SIM.makeRng(5);

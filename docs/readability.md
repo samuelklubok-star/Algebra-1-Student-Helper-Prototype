@@ -17,14 +17,14 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 | hints | Spanish | 168 | 2481 | 1.5 | 0 |
 | learn lines | English | 141 | 4253 | 2.1 | 0 |
 | learn lines | Spanish | 141 | 4224 | 2.2 | 0 |
-| page words | English | 2119 | 14887 | 1.2 | 0 |
-| page words | Spanish | 2119 | 14859 | 1.6 | 0 |
+| page words | English | 2238 | 15689 | 1.2 | 0 |
+| page words | Spanish | 2238 | 15636 | 1.6 | 0 |
 | stories (Regents practice) | English | 422 | 6108 | 1.5 | 0 |
 | stories (Regents practice) | Spanish | 422 | 6069 | 1.6 | 0 |
 | stories (check-up) | English | 120 | 2994 | 1.4 | 0 |
 | stories (check-up) | Spanish | 120 | 2972 | 2.1 | 0 |
-| stories (generated practice) | English | 534 | 13035 | 1.6 | 0 |
-| stories (generated practice) | Spanish | 534 | 13077 | 2.2 | 0 |
+| stories (generated practice) | English | 534 | 13031 | 1.6 | 0 |
+| stories (generated practice) | Spanish | 534 | 13075 | 2.2 | 0 |
 | stories (hand-written practice) | English | 8 | 239 | 1.6 | 0 |
 | stories (hand-written practice) | Spanish | 8 | 227 | 2.0 | 0 |
 | stories (warm-ups) | English | 24 | 505 | 0.5 | 0 |
@@ -122,15 +122,15 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 
 **stories (generated practice), English**
 
-- 6.4 (`pool-lin-distribute-4`): A rectangle is w centimeters wide and its length is 6 centimeters more than its width. Its perimeter is 40 centimeters. Find w.
-- 6.2 (`pool-stat-two-way-table-4`): In a table of 40 students, the pizza column has 17 ninth graders and 8 tenth graders. Find the marginal relative frequency of pizza: the column total out of 40, in lowest terms.
-- 6.1 (`pool-expr-add-sub-poly-1`): One garden has an area of 3x² + x square meters and another 3x² + 6x + 9. Write their total area as one polynomial.
+- 5.1 (`pool-stat-two-way-table-4`): A table shows 40 students. In the pizza column are 17 ninth graders and 8 tenth graders. Find the marginal relative frequency of pizza: the column total out of 40, in lowest terms.
+- 5.0 (`pool-found-combine-like-terms-4`): One order costs 3s + 7 dollars and another costs 4s + 2 dollars, where s is the price of a sandwich. Write the total cost as simply as you can.
+- 4.9 (`pool-exp-graph-4`): A car is worth 16 thousand dollars, and its value is cut in half every 3 years, so y = 16(1/2)^x after x periods of 3 years. Graph y by its key points.
 
 **stories (generated practice), Spanish**
 
-- 5.1 (`pool-found-one-step-equation-7`): Una maestra compra 8 paquetes de bolígrafos, con p bolígrafos cada uno, y recibe 72 bolígrafos en total. ¿Cuántos bolígrafos hay en un paquete?
 - 4.8 (`pool-found-plot-points-1`): Al amanecer la temperatura es de 2 grados bajo cero. Ubica la temperatura en una recta numérica.
 - 4.4 (`pool-found-integer-mult-div-7`): Un submarino desciende 7 m cada minuto durante 8 minutos. Escribe su cambio de profundidad como número con signo.
+- 4.4 (`pool-seq-arith-write-3`): Jo tiene $25 después de la semana 1 y agrega $4 cada semana. Escribe una fórmula para la cantidad después de la semana n, empezando por 25 + (n − 1)(4), y simplifícala.
 
 **stories (hand-written practice), English**
 
@@ -174,3 +174,12 @@ Six texts were over grade 8 and were made shorter or split: the hint question of
 `extra-solution`, the hint nudge of `square-binomial`, the checker message `err-graph-line-numline` and the page words
 `thinking-example` (each in both languages), and the English meanings of "factor" and "irrational" in the glossary. No story was
 over the limit, so no story or template was changed.
+
+## Rewritten in step-asking
+
+"What is it asking?" lowered the stories over grade 5 at their templates (`scripts/content-templates*.js`, then
+`node scripts/content-gen.js`): the same math and answers, shorter sentences and plainer words. Before: 7 stories
+over grade 5, 3 of them over grade 6 (the highest 6.4); after: 1 over grade 5 (5.1, the marginal relative frequency,
+which keeps its course words) and none over grade 6. The rectangle, the two-way table, the two gardens, the profit,
+the apples and the cold morning in English, the packs of pens in Spanish. The quick check-up's own questions are
+at grade 4.8 or lower in both languages.

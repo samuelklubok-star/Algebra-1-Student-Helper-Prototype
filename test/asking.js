@@ -1,0 +1,273 @@
+/*
+ * "What is it asking?" (step-asking, src/asking.js) in Node: the owner's ask "make the questions and diagnostic ensure
+ * that the kid truly knows what the question is asking", for the quick check-up and word problems.
+ *  1. Every word problem of the bank (the hand-written stories and the generated pool) and every check-up item
+ *     (data/diagnostic-items.json, a story item read as a word problem), and every question the quick check-up and its
+ *     region checks can ask: the right choice is the one the engine's reading calls for, the three choices are
+ *     different in both languages, none of them, the hint or the Find line gives the answer away (StepCheck.leakCheck in
+ *     English and Spanish, a story's with its hidden equation as the model), no word is left unfilled or banned, and the
+ *     pick is skipped only for a reason listed here (the counts are printed).
+ *  2. The pick: scripted students (right first, a miss then right, two misses), never a loop, nothing after it is over.
+ *  3. The check-up's proof rule on hand cases (an answer alone, a copied question, the question with its sides swapped,
+ *     the answer twice, a note, a real step, a one-line question, unfinished work) and on the real items.
+ *  4. The config: every switch off brings back the page as it was (applies() false, the proof says proven), the numbers.
+ *  5. The teacher's words: counts and ids, never what the student typed.
+ *  6. Plain ES5, no DOM, storage, clock or network; the words are in src/strings.js in both languages.
+ * Usage: node test/asking.js
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const S = require('../src/engine.js');
+const D = require('../src/problems.js');
+const T = require('../src/strings.js');
+const A = require('../src/asking.js');
+const CFG = require('../src/steps-config.js');
+const ITEMS = require('../data/diagnostic-items.json').items;
+const SIM = require('./quick-sim.js');
+
+let checks = 0;
+const fails = [];
+function ok(cond, what) { checks++; if (!cond) { if (fails.length < 60) fails.push(what); } return !!cond; }
+const C = CFG.asking;
+const BANNED = /\b(wrong|incorrect|failed|incorrecto|incorrecta|equivocad[oa]s?|mal hecho|fallaste|fallido|test|tests|score|scores|prueba|examen|nota|calificación|puntaje)\b/i;
+const sentences = (x) => String(x).replace(/[”"]/g, '').split(/[.!?](\s|$)/).filter((y) => y && y.trim()).length;
+const storyEs = (p) => (T.es.problems[p.id] ? T.es.problems[p.id][1] : p.storyEs);
+
+// ---------------------------------------------------------------- 0. the config
+ok(C && C.on === true && C.where.join() === 'checkup,word', 'the asking section is on, for the check-up and word problems');
+ok(C.ownWords.on && C.ownWords.minChars === 3 && C.ownWords.maxChars === 200, 'own words: on, 3 characters to go on, at most 200');
+ok(C.pick.on && C.pick.tries === 2, 'the pick: on, two picks in all');
+ok(C.findLine.on, 'the Find line is on');
+ok(C.proof.on && C.proof.minSteps === 1, 'the proof: on, one step of the student\'s own');
+ok(C.skipKinds.join() === 'interpret,classify', 'the kinds whose answer is already a pick have no asking steps');
+
+// ---------------------------------------------------------------- 1. every problem
+// the goal an independent reading expects: a statement's solution set, an expression's verb, a system, ...
+function expectedGoal(P, text, story, es) {
+  if (P.kind === 'statement') {
+    if (story) { const lt = A.letOf(story, es, P.variable); if (lt) return 'what'; }
+    const st = P.set || {};
+    return st.intervals && st.intervals.length ? 'range' : st.values && st.values.length >= 2 ? 'values' : 'value';
+  }
+  if (P.kind === 'expr') {
+    if (P.verb === 'factor') return 'product';
+    if (P.numeric) return null;   // a number, or the quantity a story asks for: checked below
+    return /\(/.test(text) ? null : 'simpler';
+  }
+  if (P.kind === 'system') return 'point';
+  return null;
+}
+const why = { word: {}, checkup: {} }, goals = { word: {}, checkup: {} };
+let built = 0, offered = 0, findOnly = 0;
+const skipped = [];
+function checkOne(where, id, text, story, es) {
+  const P = S.analyzeProblem(text);
+  ok(P.ok, where + ' ' + id + ': the engine reads the problem (' + text + ')');
+  const b = A.build({ text, story, storyEs: es, where }, C);
+  built++;
+  const key = b.ok ? 'offered' : b.why + (b.find ? ' (Find line kept)' : '');
+  why[where][key] = (why[where][key] || 0) + 1;
+  goals[where][b.goal || '(none)'] = (goals[where][b.goal || '(none)'] || 0) + 1;
+  const opts = story ? { model: text } : undefined;
+  // the reasons a problem has no pick: its kind is a pick already, the app can't name its goal (a graph to choose or
+  // compare, an association, function words), or fewer than two safe misreadings (none today)
+  ok(b.ok || ['kind', 'goal', 'choices'].includes(b.why), where + ' ' + id + ': skipped only for a listed reason (' + b.why + ')');
+  if (!b.ok) { skipped.push(where + ' ' + id + ' ' + b.why + ' ' + (P.kind || '')); if (b.find) findOnly++; }
+  if (b.why === 'kind') ok(C.skipKinds.includes(P.kind), where + ' ' + id + ': skipped as a pick already only for ' + C.skipKinds.join(', '));
+  if (b.find) ['en', 'es'].forEach((l) => ok(!S.leakCheck(b.find[l], P, opts), where + ' ' + id + ': the Find line gives nothing away (' + l + ': ' + b.find[l] + ')'));
+  if (!b.ok) return;
+  offered++;
+  ok(b.choices.length === 3 && b.right >= 0 && b.right < 3 && b.choices[b.right].id === 'right', where + ' ' + id + ': three choices, one right');
+  const exp = expectedGoal(P, text, story, es);
+  if (exp) ok(b.goal === exp, where + ' ' + id + ': the right choice is the one the engine\'s reading calls for (' + b.goal + ', want ' + exp + ')');
+  if (P.kind === 'expr' && P.numeric) ok(['number', 'evaluate', 'quantity'].includes(b.goal), where + ' ' + id + ': a number problem asks for a number or a quantity (' + b.goal + ')');
+  if (P.kind === 'expr' && !P.numeric && P.verb !== 'factor') ok(['simpler', 'expanded'].includes(b.goal), where + ' ' + id + ': an expression asks for a simpler or multiplied-out expression (' + b.goal + ')');
+  ['en', 'es'].forEach((l) => {
+    const words = b.choices.map((c) => c[l]);
+    ok(new Set(words.map((w) => w.toLowerCase())).size === 3, where + ' ' + id + ': the three choices are different (' + l + ': ' + words.join(' | ') + ')');
+    words.concat([b.hint[l], b.find ? b.find[l] : '']).forEach((w) => {
+      if (!w) return;
+      ok(!S.leakCheck(w, P, opts), where + ' ' + id + ': gives nothing away (' + l + ': ' + w + ')');
+      ok(!/\{[a-z]+\}|undefined|null/.test(w), where + ' ' + id + ': every word filled (' + l + ': ' + w + ')');
+      ok(!BANNED.test(w), where + ' ' + id + ': no banned word (' + l + ': ' + w + ')');
+      ok(sentences(w) <= 2, where + ' ' + id + ': at most two sentences (' + l + ': ' + w + ')');
+    });
+    // no number of the answer at all in a choice (the leak guard's rule, said once more without it): the numbers in a
+    // choice are the story's own (a "Let" sentence such as "the hours after 5 pm")
+    words.forEach((w) => { const nums = (w.replace(/\bQ[13]\b/g, '').match(/\d+(?:\.\d+)?/g) || []); nums.forEach((n) => ok((story || text).indexOf(n) >= 0, where + ' ' + id + ': a number in a choice comes from the problem itself (' + n + ' in ' + w + ')')); });
+  });
+  // a story's own words for its letter are the right choice when it has them
+  if (story && b.goal === 'what') { const lt = A.letOf(story, es, P.variable); ok(lt && b.choices[b.right].en.indexOf(lt.en) === 0 && b.choices[b.right].es.indexOf(lt.es) === 0, where + ' ' + id + ': the right choice is the story\'s own words for ' + P.variable); }
+  // the order comes from the problem, so it is the same on every build
+  const again = A.build({ text, story, storyEs: es, where }, C);
+  ok(JSON.stringify(again.choices) === JSON.stringify(b.choices), where + ' ' + id + ': the same choices in the same order every time');
+  return b;
+}
+const words = D.problems.filter((p) => p.story);
+words.forEach((p) => checkOne('word', p.id, p.target, p.story, storyEs(p)));
+ITEMS.forEach((it, i) => checkOne(it.story ? 'word' : 'checkup', 'item ' + i + ' ' + it.skill, it.text, it.story || null, it.storyEs || null));
+// the questions the quick check-up and its region checks can ask (items, and a skill's own bank problems where it has none)
+const SQ = SIM.setup(null), asked = {};
+[SQ.Q].concat(SQ.regions).forEach((Q) => Object.keys(Q.chains).forEach((b) => Q.chains[b].forEach((id) => (Q.items[id] || []).forEach((it) => { asked[it.key] = it; }))));
+let qcOffered = 0, qcSteps = 0;
+Object.keys(asked).forEach((k) => {
+  const it = asked[k], b = A.build({ text: it.text, where: 'checkup' }, C);
+  if (b.ok) qcOffered++;
+  ok(typeof it.lines === 'number' && it.lines >= 1, 'check-up question ' + k + ': it knows how many lines its worked solution has');
+  if (it.lines > 1) qcSteps++;
+});
+// the right choice by its position: never always the same place
+const positions = [0, 0, 0];
+words.forEach((p) => { const b = A.build({ text: p.target, story: p.story, storyEs: storyEs(p), where: 'word' }, C); if (b.ok) positions[b.right]++; });
+ok(positions.every((n) => n > words.length / 10), 'the right choice is first, second and third about as often (' + positions.join(', ') + ')');
+
+// ---------------------------------------------------------------- 1b. hand cases of the reading
+{
+  const pick = (text, story, es) => { const b = A.build({ text, story, storyEs: es, where: story ? 'word' : 'checkup' }, C); return b.ok ? b.choices[b.right].en : '(' + b.why + ')'; };
+  ok(pick('Solve 2x + 3 = 11') === 'the value of x', 'Solve 2x + 3 = 11: the value of x');
+  ok(pick('Solve 3x − 4 < 11') === 'all the values of x that work, as an inequality', 'an inequality: all the values that work');
+  ok(pick('Solve x² − 5x + 6 = 0') === 'every value of x that works (there can be two)', 'a quadratic: every value of x');
+  ok(pick('Simplify 3x + 5 + 4x') === 'a shorter expression that is equal to it', 'Simplify: a shorter expression');
+  ok(pick('Simplify (x + 4)(x + 5)') === 'the expression multiplied out, with no parentheses', 'Simplify a product of groups: multiplied out (never "shorter")');
+  ok(pick('Factor x² + 5x + 6') === 'the expression written as a product (things multiplied)', 'Factor: a product');
+  ok(pick('Simplify 2 − (−6)') === 'one number', 'a number problem: one number');
+  ok(pick('Evaluate 5 + 3m for m = 7') === 'one number: the value of the expression', 'Evaluate: one number');
+  ok(pick('Solve the system: y = 2x + 1 and y = −x + 7') === 'the values of x and y that work in both equations', 'a system: both letters');
+  ok(pick('Find the median of 6, 3, 2, 4, 1.') === 'the median (the middle value)', 'a statistic: its name');
+  const w1 = D.problems.find((p) => p.id === 'word-1');
+  const b1 = A.build({ text: w1.target, story: w1.story, storyEs: storyEs(w1), where: 'word' }, C);
+  ok(b1.ok && b1.choices[b1.right].en === 'the number of weeks (w)' && b1.choices[b1.right].es === 'el número de semanas (w)', 'word-1: the story\'s own words for w, in both languages', JSON.stringify(b1.choices));
+  ok(b1.choices.some((c) => c.en === 'an amount of money'), 'word-1: the other quantity of the story (money) is a misreading', JSON.stringify(b1.choices));
+  ok(b1.find.en === 'Find: the number of weeks (w)' && b1.find.es === 'Busca: el número de semanas (w)', 'word-1: the Find line in both languages', JSON.stringify(b1.find));
+  const w2 = D.problems.find((p) => p.id === 'word-2'), b2 = A.build({ text: w2.target, story: w2.story, storyEs: storyEs(w2), where: 'word' }, C);
+  ok(b2.choices.some((c) => c.en === 'a number of gallons'), 'word-2: minutes asked, gallons is the misreading', JSON.stringify(b2.choices));
+  ok(A.questionOf('Leo has $4.50 and 3,200 coins. What is his balance now?') === 'What is his balance now?', 'the story\'s question: its last sentence with "?" ("$4.50" and "3,200" are not sentence ends)');
+  ok(A.askedUnit('After how many minutes will 150 gallons be left?') === 'minutes', 'the quantity asked: the unit after "how many"');
+  ok(A.askedUnit('What does a 7-mile ride cost?') === 'money', 'the quantity asked: money by its words');
+  ok(A.letOf('Let s be his third score.', 'Sea s su tercera nota.', 's') === null, 'a Let sentence with a word the check-up keeps away ("score") is not used');
+  ok(A.letOf('Let x be the miles ridden after x hours, so y = 4x.', 'Sea x el número de millas, así que y = 4x.', 'x') === null, 'a Let sentence with math in it is not used');
+}
+
+// ---------------------------------------------------------------- 2. the pick: scripted students
+{
+  const b = A.build({ text: 'Solve 2x + 3 = 11', where: 'checkup' }, C), wrong = [0, 1, 2].filter((i) => i !== b.right);
+  let st = A.pickInit(b, C);
+  ok(!st.done && st.picks === 0 && st.off.length === 0, 'the pick starts open');
+  // right first
+  let r1 = A.pickStep(st, b.right), v1 = A.pickView(r1);
+  ok(r1.done && r1.firstTry && v1.outcome === 'first' && !v1.hint && v1.choices[b.right].right && !v1.choices[b.right].answerTag, 'right first: done, first try, marked right, no Answer tag');
+  ok(st.picks === 0, 'a step never changes the state it was given');
+  // a miss, then right
+  let m1 = A.pickStep(st, wrong[0]), mv = A.pickView(m1);
+  ok(!m1.done && mv.hint && mv.choices[wrong[0]].off && !mv.choices[b.right].off, 'a first miss: one hint, that choice goes off, one more try');
+  ok(JSON.stringify(A.pickStep(m1, wrong[0])) === JSON.stringify(m1), 'a choice that is off does nothing');
+  let m2 = A.pickStep(m1, b.right), mv2 = A.pickView(m2);
+  ok(m2.done && !m2.firstTry && !m2.shown && mv2.outcome === 'second' && !mv2.hint, 'a miss then right: done, on the second try, no Answer tag');
+  // two misses
+  let t2 = A.pickStep(m1, wrong[1]), tv = A.pickView(t2);
+  ok(t2.done && t2.shown && tv.outcome === 'shown' && tv.choices[b.right].answerTag && tv.choices[b.right].right && !tv.hint, 'two misses: the right one is shown with an Answer tag, and it is over');
+  ok(JSON.stringify(A.pickStep(t2, b.right)) === JSON.stringify(t2), 'nothing after it is over: never a loop');
+  ok(tv.choices.filter((c) => c.off).length === 2, 'two misses: both other choices off');
+  // random students: never more than `tries` picks, always over
+  let rs = 1;
+  const rnd = () => { rs = (rs * 1103515245 + 12345) % 2147483648; return rs / 2147483648; };
+  let over = 0;
+  for (let n = 0; n < 500; n++) {
+    let s2 = A.pickInit(b, C), g = 0;
+    while (!s2.done && g++ < 10) s2 = A.pickStep(s2, Math.floor(rnd() * 4) - (rnd() < 0.1 ? 1 : 0));
+    if (s2.done && s2.picks <= C.pick.tries) over++;
+  }
+  ok(over === 500, '500 random students: each pick is over within ' + C.pick.tries + ' picks (' + over + ')');
+  const one = A.pickInit(b, { pick: { on: true, tries: 1 } });
+  ok(A.pickStep(one, wrong[0]).shown, 'tries 1: one miss shows the right one');
+}
+
+// ---------------------------------------------------------------- 3. the check-up's proof rule
+{
+  const pf = (text, lines, n, cfg) => A.proof(S.check(text, lines), { lines: n }, cfg || C);
+  ok(pf('Solve 2x + 3 = 11', ['x = 4'], 2) === 'answer-only', 'the answer alone is not proof');
+  ok(pf('Solve 2x + 3 = 11', ['2x + 3 = 11', 'x = 4'], 2) === 'answer-only', 'a copy of the question is not a step');
+  ok(pf('Solve 2x + 3 = 11', ['11 = 2x + 3', 'x = 4'], 2) === 'answer-only', 'the question with its sides swapped is not a step');
+  ok(pf('Solve 2x + 3 = 11', ['x = 4', 'x = 4'], 2) === 'answer-only', 'the answer twice is not a step');
+  ok(pf('Solve 2x + 3 = 11', ['subtract 3 from both sides', 'x = 4'], 2) === 'answer-only', 'a note about the step is not a step the engine checks');
+  ok(pf('Solve 2x + 3 = 11', ['2x = 8', 'x = 4'], 2) === 'proven', 'a real step before the answer is proof');
+  ok(pf('Solve 2x + 3 = 11', ['2x + 3 − 3 = 11 − 3', 'x = 4'], 2) === 'proven', 'a step that shows the move is proof');
+  ok(pf('Simplify 2 − (−6)', ['2 + 6', '8'], 2) === 'proven', 'a number problem: a step and the answer');
+  ok(pf('Simplify 2 − (−6)', ['8'], 2) === 'answer-only', 'a number problem: the answer alone');
+  ok(pf('Factor x² − 12x + 35', ['x² − 12x + 35', '(x − 5)(x − 7)'], 2) === 'answer-only', 'Factor: the expression copied is not a step');
+  ok(pf('Solve 7x = 21', ['x = 3'], 1) === 'proven', 'a one-line question needs only the answer');
+  ok(pf('Solve 2x + 3 = 11', ['2x = 8'], 2) === 'not-done', 'unfinished work is not done (the page gives one more try)');
+  ok(pf('Solve 2x + 3 = 11', ['2x = 9', 'x = 4'], 2) === 'not-done', 'a slip before the answer is not done');
+  ok(pf('Solve 2x + 3 = 11', ['x = 4'], 2, { on: true, proof: { on: false, minSteps: 1 } }) === 'proven', 'proof.on false: the answer alone counts, as before');
+  ok(pf('Solve 2x + 3 = 11', ['x = 4'], 2, { on: false, proof: { on: true, minSteps: 1 } }) === 'proven', 'asking off: the answer alone counts, as before');
+  ok(pf('Solve 2x + 3 = 11', ['2x = 8', 'x = 4'], 2, { on: true, proof: { on: true, minSteps: 2 } }) === 'answer-only', 'minSteps 2: one step is not enough');
+  // on the real questions: the answer alone is asked for a step exactly when the worked solution has more lines
+  let alone = 0, aloneOk = 0;
+  Object.keys(asked).forEach((k) => {
+    const it = asked[k], ans = /^item:/.test(k) ? ITEMS[Number(k.split(':').pop())].answer : (D.problems.find((p) => p.id === k) || { solution: [''] }).solution.slice(-1)[0];
+    const r = S.check(it.text, [ans]);
+    if (r.state !== 'complete') return;
+    alone++;
+    if (A.proof(r, { lines: it.lines }, C) === (it.lines > 1 ? 'answer-only' : 'proven')) aloneOk++;
+  });
+  ok(alone > 100 && aloneOk === alone, 'every check-up question: its answer alone is enough only on a one-line question (' + aloneOk + ' of ' + alone + ')');
+}
+
+// ---------------------------------------------------------------- 4. the switches
+{
+  const P = S.analyzeProblem('Solve 2x + 3 = 11'), PI = S.analyzeProblem(ITEMS.find((it) => /\[key /.test(it.text)).text);
+  ok(A.applies('checkup', P, C) && A.applies('word', P, C), 'on: both places');
+  ok(!A.applies('checkup', P, Object.assign({}, C, { on: false })) && !A.applies('word', P, Object.assign({}, C, { on: false })), 'on: false: nowhere');
+  ok(!A.applies('word', P, Object.assign({}, C, { where: ['checkup'] })) && A.applies('checkup', P, Object.assign({}, C, { where: ['checkup'] })), 'where: only the places listed');
+  ok(!A.applies('checkup', PI, C), 'a meaning question (its answer is a pick already): no asking');
+  ok(!A.applies('elsewhere', P, C), 'never a place that is not listed (Regents practice, Find the mistake, the path)');
+  ok(A.ownWordsOk('abc', C) && !A.ownWordsOk('ab', C) && !A.ownWordsOk('  ab  ', C) && A.ownWordsOk('a b c', C), 'own words: Next works from ' + C.ownWords.minChars + ' characters (spaces at the ends not counted)');
+  ok(A.ownWordsOk('ab', { ownWords: { minChars: 2 } }), 'minChars comes from the config');
+  const b0 = A.build({ text: 'Solve 2x + 3 = 11', where: 'checkup' }, Object.assign({}, C, { skipKinds: ['statement'] }));
+  ok(!b0.ok && b0.why === 'kind', 'skipKinds: a kind listed is skipped');
+  // the simulation with the proof off is the check-up as it was (its draws are its own stream)
+  const S1 = SIM.setup(null), on = SIM.row(S1, 'honest', { n: 60, proof: false, noise: true }), off2 = SIM.row(S1, 'honest', { n: 60, proof: false, noise: true });
+  ok(JSON.stringify(on) === JSON.stringify(off2), 'the simulation with the proof off is the same every time');
+}
+
+// ---------------------------------------------------------------- 5. the teacher's words
+{
+  const rows = [{ where: 'word', skill: 'lin-create-equation', goal: 'what', words: 'typed', pick: 'first', proof: null },
+    { where: 'word', skill: 'lin-two-step', goal: 'value', words: 'skipped', pick: 'second', proof: null },
+    { where: 'checkup', skill: 'found-integer-add-sub', goal: 'number', words: 'typed', pick: 'shown', proof: 'asked' },
+    { where: 'checkup', skill: 'lin-ineq-flip', goal: 'range', words: 'off', pick: 'none', proof: 'answer-only' }];
+  const ts = A.teacherSummary(rows);
+  ok(ts.line === 'Read the question: 1 of 3 right first time.' && ts.picks === 3 && ts.first === 1, 'the clause: "Read the question: n of m right first time" (' + ts.line + ')');
+  ok(ts.rows.length === 4 && ts.rows[2].proof === 'showed a step when asked' && ts.rows[3].proof === 'answer only twice (counted as a miss)' && ts.rows[3].pick === 'no pick (no three safe choices)', 'a row per problem, in words');
+  ok(JSON.stringify(ts.rows).indexOf('weeks') < 0 && ts.rows.every((r) => Object.keys(r).join() === 'where,skill,goal,words,pick,proof'), 'the rows hold where, the skill, the goal and outcomes only');
+  ok(A.teacherSummary([]).line === '', 'nothing yet: no clause');
+}
+
+// ---------------------------------------------------------------- 6. plain ES5, the words
+{
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'asking.js'), 'utf8'), code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  ok(!/=>|\blet\b|\bconst\b|`|\.\.\.|\bclass\b|\bawait\b|\basync\b|\(\?<[=!]/.test(code), 'asking.js is plain ES5 (no arrow, let, const, template, spread, class or lookbehind)');
+  ok(!/document|window\.|localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|Date\.now|new Date|setTimeout|Math\.random/.test(code.replace(/root\.StepCheck\w+/g, '')), 'no DOM, storage, network, clock or chance in asking.js');
+  ok(!/\btries\s*[:=]\s*\d|minChars\s*[:=]\s*\d|minSteps\s*[:=]\s*\d/.test(code), 'no number of the asking section is written into the module');
+  const keys = Object.keys(T.en).filter((k) => /^ask-/.test(k));
+  ok(keys.length > 80 && keys.every((k) => typeof T.es[k] === 'string' && T.es[k] !== T.en[k] || /^ask-g-what$/.test(k)), 'every ask- key is in Spanish too (' + keys.length + ')');
+  keys.forEach((k) => ['en', 'es'].forEach((l) => { ok(!BANNED.test(T[l][k]), l + ':' + k + ': no banned word'); ok(sentences(T[l][k]) <= 2, l + ':' + k + ': at most two sentences'); }));
+  A.UNITS.forEach((u) => ok(T.en['ask-q-' + u] && T.es['ask-q-' + u], 'the quantity ' + u + ' has its words'));
+  A.STATS.forEach((x) => ok(T.en['ask-stat-' + x] && T.es['ask-stat-' + x], 'the statistic ' + x + ' has its words'));
+}
+
+// ---------------------------------------------------------------- the counts
+console.log('What is it asking? (step-asking)');
+console.log('  word problems (' + words.length + ' stories of the bank, ' + ITEMS.filter((i) => i.story).length + ' check-up story items):', JSON.stringify(why.word));
+console.log('  check-up items (' + ITEMS.filter((i) => !i.story).length + '):', JSON.stringify(why.checkup));
+console.log('  the quick check-up and its region checks can ask ' + Object.keys(asked).length + ' questions: ' + qcOffered + ' with the pick; ' + qcSteps + ' ask for a step before the answer (the rest are one-line questions)');
+console.log('  goals, word problems:', JSON.stringify(goals.word));
+console.log('  goals, check-up items:', JSON.stringify(goals.checkup));
+console.log('  the right choice first / second / third (bank stories): ' + positions.join(' / '));
+const skipKinds = {};
+skipped.forEach((x) => { const k = x.split(' ').slice(-2).join(' '); skipKinds[k] = (skipKinds[k] || 0) + 1; });
+console.log('  skipped, by reason and kind:', JSON.stringify(skipKinds));
+fails.forEach((f) => console.log('FAIL asking: ' + f));
+console.log(`Asking: ${built} problems built (${offered} with the pick, ${findOnly} with the Find line alone); ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+process.exitCode = fails.length ? 1 : 0;

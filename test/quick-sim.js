@@ -15,6 +15,13 @@
  *  - 'nothing': students who know almost nothing (the generator's lowest levels).
  *  - regions: after the quick start, the region check of every region with a chain, in the tree's order, each starting
  *    from what is done so far (as on the page, where a region check is offered on a region or opened from the panel).
+ *  - proof (step-asking, src/asking.js; on when src/steps-config.js asking is on for 'checkup' with proof.on): a right
+ *    answer counts only with a step of the student's own before it, unless the question's worked solution has one line.
+ *    A right answer with no step is asked once for one; a second answer alone is a miss. PROOF_MODEL holds our
+ *    assumptions: with no noise a student who knows the skill always shows a step (so the quiet bars do not move); with
+ *    noise one who knows it leaves the step out with `skipStep` and, when asked, again with `skipAgain`, and a lucky guess
+ *    comes with a step the engine accepts with `guessStep` (each try). Those draws have a stream of their own, so turning
+ *    the rule off gives the same students and the same answers as before it.
  */
 'use strict';
 const D = require('../src/problems.js');
@@ -23,6 +30,9 @@ const G = require('../src/diagnostic.js');
 const CFG = require('../src/tree-config.js');
 const skills = require('../data/skills.json');
 const ITEMS = require('../data/diagnostic-items.json').items;
+const ASKING = require('../src/steps-config.js').asking || {};
+const PROOF_ON = !!(ASKING.on && (ASKING.where || []).indexOf('checkup') >= 0 && ASKING.proof && ASKING.proof.on);
+const PROOF_MODEL = { skipStep: 0.15, skipAgain: 0.1, guessStep: 0.1 };
 
 const cat = PR.catalog(skills, D.problems, D.typedSkillIds);
 const INEQ = ['lin-two-step', 'lin-ineq-two-step', 'lin-ineq-flip', 'lin-ineq-compound'];
@@ -61,8 +71,10 @@ function student(P, rnd, patchy, nothing) {
   return knows;
 }
 
-// one walk through a quick plan; `watch(st, action, next)` sees every step (the single-miss checks)
-function walk(Q, knows, kind, noise, rnd, done, watch) {
+// one walk through a quick plan; `watch(st, action, next)` sees every step (the single-miss checks); `pf` the proof rule:
+// { on, rnd } (on: PROOF_ON by default; rnd: the stream for the proof's draws)
+function walk(Q, knows, kind, noise, rnd, done, watch, pf) {
+  const proofOn = pf && pf.on !== undefined ? !!pf.on : PROOF_ON, rp = (pf && pf.rnd) || makeRng(99);
   const P = Q.P;
   let st = G.quick.init(Q, { done }), guard = 0;
   while (st.screen.kind !== 'done' && guard++ < 120) {
@@ -73,7 +85,14 @@ function walk(Q, knows, kind, noise, rnd, done, watch) {
       if (kind === 'over' && !k && rnd() < 0.5) v = 'can';
       if (kind === 'under' && k && rnd() < 1 / 3) v = 'not-sure';
       a = { type: 'rate', value: v };
-    } else if (s.kind === 'question') a = { type: 'answer', right: noise ? (k ? rnd() >= 0.12 : rnd() < 0.03) : k };
+    } else if (s.kind === 'question') {
+      let right = noise ? (k ? rnd() >= 0.12 : rnd() < 0.03) : k, unproven = false;
+      if (right && proofOn && !(s.lines != null && s.lines <= 1)) {
+        const first = !noise ? 1 : k ? 1 - PROOF_MODEL.skipStep : PROOF_MODEL.guessStep, again = !noise ? 1 : k ? 1 - PROOF_MODEL.skipAgain : PROOF_MODEL.guessStep;
+        if (!(rp() < first) && !(rp() < again)) { right = false; unproven = true; }
+      }
+      a = { type: 'answer', right, unproven };
+    }
     else if (s.kind === 'anyway') a = { type: 'anyway', yes: st.ratings[s.skill] === 'not-sure' };
     else a = { type: 'next' };
     const nx = G.quick.act(Q, st, a);
@@ -89,7 +108,7 @@ function knowsSkill(P, knows, x) { return P.item[x] ? knows.has(x) : [...knows].
 // one row: { quick: stats of the quick start, both: quick start + every region check, raw counts for the bars }
 function row(S, kind, opts) {
   opts = opts || {};
-  const { Q, regions, P } = S, N = opts.n || 600, noise = !!opts.noise;
+  const { Q, regions, P } = S, N = opts.n || 600, noise = !!opts.noise, proofOn = opts.proof === undefined ? PROOF_ON : !!opts.proof;
   const rnd = makeRng(11 + (noise ? 7 : 0) + (kind === 'over' ? 3 : kind === 'under' ? 5 : 0) + (opts.nothing ? 13 : 0));
   const acc = () => ({ q: 0, cards: 0, cred: 0, fc: 0, under: 0, knownN: 0, below: 0, marks: 0, maxM: 0, reachL: 0, gwAll: 0, gwKnown: 0, two: 0, gap: 0, done: 0, withStart: 0, maxQ: 0, single: 0, missN: 0, missSame: 0, missOwnN: 0, missOwnSame: 0, plotFromIneq: 0 });
   const A = { quick: acc(), both: acc() };
@@ -108,7 +127,8 @@ function row(S, kind, opts) {
       if ((miss || rate) && after - before > 1) A.quick.single++;
       if (rate && after !== before) A.quick.single++;
     };
-    const st = walk(Q, knows, kind, noise, rq, {}, watch);
+    const rP = makeRng(700000 + i * 17 + (noise ? 5 : 0) + (kind === 'over' ? 1 : kind === 'under' ? 2 : 0)), rRegP = makeRng(800000 + i * 19);
+    const st = walk(Q, knows, kind, noise, rq, {}, watch, { on: proofOn, rnd: rP });
     const res = G.quick.result(Q, st);
     const out = { quick: { res, q: res.questions, cards: res.cards, reached: res.reached, done: st.screen.kind === 'done' } };
     // the starting point and the first miss (the owner's decision 7, December 2026): the done screen's starting point
@@ -127,7 +147,7 @@ function row(S, kind, opts) {
     res.known.forEach((x) => { doneSet[x] = true; });
     let q2 = res.questions, c2 = res.cards, known2 = res.known.slice(), start2 = res.startHere.slice();
     regions.forEach((R) => {
-      const rs = walk(R, knows, kind, noise, rReg, doneSet, null), rr = G.quick.result(R, rs, { isDone: (x) => !!doneSet[x] || rs.decided[x] === true });
+      const rs = walk(R, knows, kind, noise, rReg, doneSet, null, { on: proofOn, rnd: rRegP }), rr = G.quick.result(R, rs, { isDone: (x) => !!doneSet[x] || rs.decided[x] === true });
       q2 += rr.questions; c2 += rr.cards;
       rr.known.forEach((x) => { if (!doneSet[x]) { doneSet[x] = true; known2.push(x); } });
       rr.startHere.forEach((s) => { if (!start2.some((t) => t.id === s.id)) start2.push(s); });
@@ -190,7 +210,7 @@ function fullRow(S, n) {
   return { questions: q / N, credited: cred / N };
 }
 
-module.exports = { SETTINGS, setup, row, tableRows, fullRow, walk, student, makeRng, cat, pct };
+module.exports = { SETTINGS, setup, row, tableRows, fullRow, walk, student, makeRng, cat, pct, PROOF_ON, PROOF_MODEL };
 
 // The bars of step N (the owner's decisions), on one setup: [{ bar, value, need, pass, hard }]. `hard`: a failure the
 // prompt says fails the test (test/diagnostic.js fails on a hard miss unless the PR's table of misses lists it).

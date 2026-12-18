@@ -117,6 +117,9 @@
     </div>
     <p class="example-note" id="example-note" hidden></p>
     <div class="which-pick" id="which-pick" role="group" aria-labelledby="which-pick-title" hidden></div>
+    <!-- step-asking: "In your own words", "What is it asking?" and then "Find: …" over the sheet of a word problem
+         (src/app.js, the "What is it asking?" section); while the first two show, #work.is-asking keeps the sheet away -->
+    <div class="ask" id="ask" role="region" aria-label="What is it asking?" data-i18n-aria="ask-aria" hidden></div>
     <ol class="sheet" id="lines" aria-label="Your steps" data-i18n-aria="aria-steps"></ol>
     <div class="sheet-tools">
       <button type="button" class="btn btn--ghost" id="btn-add" disabled data-boot-wait data-i18n="btn-add">+ Add a line</button>
@@ -275,6 +278,9 @@
 </script>
 <script>
 /*@@STEPS@@*/
+</script>
+<script>
+/*@@ASKING@@*/
 </script>
 <script>
 /*@@SESSION@@*/
