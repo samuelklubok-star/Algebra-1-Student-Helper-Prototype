@@ -6933,8 +6933,10 @@
   // reading of the problem; a miss gets one hint sentence and one more try, then the right one is shown with an "Answer"
   // tag; a miss is never help, so nothing here reaches noteHelp or the skill tree), (3) "Find: …" over the work, with the
   // student's own words above it as their note. In the check-up a right answer also needs one step of the student's own
-  // (StepCheckAsking.proof; qcAnswer). Every switch and number is the `asking` section of src/steps-config.js; with
-  // `on: false` the page is as it was. Memory only: ASK.word (the problem on the sheet) and ASK.qc (the check-up question
+  // (StepCheckAsking.proof; qcAnswer). A plain check-up question (a Simplify, an Evaluate, a Factor, one equation or
+  // inequality, no story: StepCheckAsking.plainCheckup, `checkupPlain`) skips (1) to (3) and keeps the step proof, the
+  // owner's choice of December 19, 2026, to keep the check-up short. Every switch and number is the `asking` section of
+  // src/steps-config.js; with `on: false` the page is as it was. Memory only: ASK.word (the problem on the sheet) and ASK.qc (the check-up question
   // on screen) hold the typed words only while that problem or question shows, and a new one drops them; ASK.log holds
   // the teacher's rows (ids, goals and outcomes, never the words). Nothing is stored, sent or given to the AI coach.
   var ASKM = window.StepCheckAsking || null, ASKC = (NXC && NXC.asking) || null;
@@ -6951,10 +6953,14 @@
     try { P = S.analyzeProblem(wp.target); } catch (e) { P = null; }
     return ASKM.applies('word', P, ASKC) ? wp : null;
   }
-  function askFresh(key, built, meta) {
-    var words = !!(ASKC.ownWords && ASKC.ownWords.on), pick = !!(ASKC.pick && ASKC.pick.on && built.ok);
+  // opts.plain: a plain check-up question (StepCheckAsking.plainCheckup, the owner's choice of December 19, 2026, to keep
+  // the check-up short): no own words and no pick, so the record starts at the work, shows no Find line and is logged
+  // with words 'off' and pick 'plain'; the step proof still applies (it reads the record)
+  function askFresh(key, built, meta, opts) {
+    var plain = !!(opts && opts.plain);
+    var words = !plain && !!(ASKC.ownWords && ASKC.ownWords.on), pick = !plain && !!(ASKC.pick && ASKC.pick.on && built.ok);
     return { key: key, built: built, meta: meta, stage: words ? 'words' : pick ? 'pick' : 'work', words: '', wordsOutcome: words ? null : 'off',
-      pick: pick ? ASKM.pickInit(built, ASKC) : null, note: '', yes: false, logged: false, proofAsked: false };
+      pick: pick ? ASKM.pickInit(built, ASKC) : null, plain: plain, note: '', yes: false, logged: false, proofAsked: false };
   }
   // the record of the problem on the sheet (made the first time it shows); another problem drops the one before, words too
   function askWord() {
@@ -6974,7 +6980,10 @@
     var P = null;
     try { P = S.analyzeProblem(s.text); } catch (e) { P = null; }
     if (!ASKM.applies('checkup', P, ASKC)) { ASK.qc = null; return null; }
-    ASK.qc = askFresh(s.key, ASKM.build({ text: s.text, where: 'checkup' }, ASKC), { where: 'checkup', id: s.key, skill: s.skill, lines: s.lines == null ? null : s.lines });
+    // a plain question (a Simplify, an Evaluate, a Factor, one equation or inequality, no story) goes straight to the
+    // answer box; its record stays, for the step proof and the teacher's row
+    var plain = !!(ASKM.plainCheckup && ASKM.plainCheckup(P, ASKC, { story: s.story || null }));
+    ASK.qc = askFresh(s.key, ASKM.build({ text: s.text, where: 'checkup' }, ASKC), { where: 'checkup', id: s.key, skill: s.skill, lines: s.lines == null ? null : s.lines }, { plain: plain });
     return ASK.qc;
   }
   // one row for the teacher (ids, the goal, outcomes; never the words): a word problem's when its work opens, a check-up
@@ -6983,7 +6992,7 @@
     if (!A || A.logged) return;
     A.logged = true;
     var pv = A.pick ? ASKM.pickView(A.pick) : null;
-    ASK.log.push({ where: A.meta.where, skill: A.meta.skill, goal: A.built && A.built.goal || null, words: A.wordsOutcome || 'off', pick: pv && pv.outcome ? pv.outcome : 'none', proof: proof || null });
+    ASK.log.push({ where: A.meta.where, skill: A.meta.skill, goal: A.built && A.built.goal || null, words: A.wordsOutcome || 'off', pick: A.plain ? 'plain' : pv && pv.outcome ? pv.outcome : 'none', proof: proof || null });
   }
   function askChoiceWords(c) { return lang === 'es' ? c.es : c.en; }
   function askTextOf(w) { return w ? (lang === 'es' ? w.es : w.en) : ''; }
@@ -7045,7 +7054,7 @@
     var out = h('div', { class: 'ask__step ask__work', 'data-stage': 'work' });
     if (A.yes) { A.yes = false; out.appendChild(h('p', { class: 'ask__yes', id: pre + 'yes', role: 'status' }, iconAs('check', 'ask__mark'), h('span', { text: t('ask-pick-yes') }))); }   // said once, as the work opens
     if (A.words && A.wordsOutcome === 'typed') out.appendChild(h('p', { class: 'ask__yours', id: pre + 'yours' }, h('span', { class: 'ask__yours-label', text: t('ask-words-yours') }), ' ', h('span', { class: 'ask__yours-words', text: A.words })));
-    if (C.findLine && C.findLine.on && B && B.find) out.appendChild(h('p', { class: 'ask__find', id: pre + 'find', text: askTextOf(B.find) }));
+    if (C.findLine && C.findLine.on && B && B.find && !A.plain) out.appendChild(h('p', { class: 'ask__find', id: pre + 'find', text: askTextOf(B.find) }));   // (a plain check-up question had no pick: no Find line)
     if (out.childNodes.length) box.appendChild(out);
   }
   // the Practice tab: the box over the sheet (#ask), and the sheet held under it until the work opens
@@ -7299,7 +7308,8 @@
       el.appendChild(head);
       el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
       add(el, gdGivenFigs(s.text, s.textEs, el));   // the graph the question tells of
-      // step-asking: "In your own words" and "What is it asking?" come first; the answer box opens after them
+      // step-asking: "In your own words" and "What is it asking?" come first; the answer box opens after them (a plain
+      // question, StepCheckAsking.plainCheckup, skips both: its record starts at the work and draws nothing here)
       var AQ = askQc(s), askBox = AQ ? h('div', { class: 'ask ask--qc', id: 'qc-ask', role: 'region', 'aria-label': t('ask-aria'), 'data-stage': AQ.stage }) : null;
       if (AQ) {
         askDraw(askBox, AQ, 'qc-ask-', function (B, focusId) {
