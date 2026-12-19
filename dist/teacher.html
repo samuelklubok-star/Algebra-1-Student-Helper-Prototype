@@ -2455,6 +2455,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } },
     answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
     asking: { on: true, where: ['checkup', 'word'], skipKinds: ['interpret', 'classify'],
+      checkupPlain: ['expr', 'statement'], checkupPlainSteps: false,
       ownWords: { on: true, minChars: 3, maxChars: 200 },
       pick: { on: true, tries: 2 },
       findLine: { on: true },

@@ -23923,6 +23923,7 @@ StepCheckBoot.add("steps-config.js", (function () {
     speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } },
     answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
     asking: { on: true, where: ['checkup', 'word'], skipKinds: ['interpret', 'classify'],
+      checkupPlain: ['expr', 'statement'], checkupPlainSteps: false,
       ownWords: { on: true, minChars: 3, maxChars: 200 },
       pick: { on: true, tries: 2 },
       findLine: { on: true },
@@ -25434,6 +25435,11 @@ StepCheckBoot.add("asking.js", (function () {
     if (!P || !P.ok) return false;
     return !has(C.skipKinds, P.kind);
   }
+  function plainCheckup(P, cfg, opts) {
+    var C = cfg && cfg.where ? cfg : config(cfg);
+    if (C.checkupPlainSteps || !P || !P.ok || (opts && opts.story)) return false;
+    return has(C.checkupPlain, P.kind);
+  }
   function ownWordsOk(text, cfg) {
     var C = cfg && cfg.ownWords ? cfg : config(cfg);
     return String(text == null ? '' : text).replace(/\s+/g, ' ').trim().length >= C.ownWords.minChars;
@@ -25729,12 +25735,13 @@ StepCheckBoot.add("asking.js", (function () {
     return steps >= C.proof.minSteps ? 'proven' : 'answer-only';
   }
 
-  var PICK_WORDS = { first: 'right first time', second: 'right on the second try', shown: 'shown after two tries', none: 'no pick (no three safe choices)' };
+  var PICK_WORDS = { first: 'right first time', second: 'right on the second try', shown: 'shown after two tries', none: 'no pick (no three safe choices)',
+    plain: 'not asked (a plain question)' };
   var WORDS_WORDS = { typed: 'typed', skipped: 'skipped', off: 'not asked' };
   var PROOF_WORDS = { step: 'showed a step', asked: 'showed a step when asked', 'answer-only': 'answer only twice (counted as a miss)', single: 'one-line question (answer only is fine)' };
   function teacherSummary(rows) {
     rows = (rows || []).filter(function (r) { return !!r; });
-    var picks = rows.filter(function (r) { return r.pick && r.pick !== 'none'; }), first = picks.filter(function (r) { return r.pick === 'first'; }).length;
+    var picks = rows.filter(function (r) { return r.pick && r.pick !== 'none' && r.pick !== 'plain'; }), first = picks.filter(function (r) { return r.pick === 'first'; }).length;
     return { picks: picks.length, first: first, line: picks.length ? 'Read the question: ' + first + ' of ' + picks.length + ' right first time.' : '',
       rows: rows.map(function (r) {
         return { where: r.where === 'checkup' ? 'check-up' : 'word problem', skill: r.skill || null, goal: r.goal || null,
@@ -25742,7 +25749,7 @@ StepCheckBoot.add("asking.js", (function () {
       }) };
   }
 
-  return { applies: applies, build: build, plan: plan, questionOf: questionOf, letOf: letOf, askedUnit: askedUnit, unitsOf: unitsOf,
+  return { applies: applies, plainCheckup: plainCheckup, build: build, plan: plan, questionOf: questionOf, letOf: letOf, askedUnit: askedUnit, unitsOf: unitsOf,
     pickInit: pickInit, pickStep: pickStep, pickView: pickView, ownWordsOk: ownWordsOk, proof: proof, teacherSummary: teacherSummary,
     fill: fill, config: config, UNITS: UNITS.map(function (u) { return u.id; }), GOALS: Object.keys(GOALS), STATS: Object.keys(STATS) };
 }));
@@ -41855,10 +41862,11 @@ StepCheckBoot.add("app.js", (function () {
     try { P = S.analyzeProblem(wp.target); } catch (e) { P = null; }
     return ASKM.applies('word', P, ASKC) ? wp : null;
   }
-  function askFresh(key, built, meta) {
-    var words = !!(ASKC.ownWords && ASKC.ownWords.on), pick = !!(ASKC.pick && ASKC.pick.on && built.ok);
+  function askFresh(key, built, meta, opts) {
+    var plain = !!(opts && opts.plain);
+    var words = !plain && !!(ASKC.ownWords && ASKC.ownWords.on), pick = !plain && !!(ASKC.pick && ASKC.pick.on && built.ok);
     return { key: key, built: built, meta: meta, stage: words ? 'words' : pick ? 'pick' : 'work', words: '', wordsOutcome: words ? null : 'off',
-      pick: pick ? ASKM.pickInit(built, ASKC) : null, note: '', yes: false, logged: false, proofAsked: false };
+      pick: pick ? ASKM.pickInit(built, ASKC) : null, plain: plain, note: '', yes: false, logged: false, proofAsked: false };
   }
   function askWord() {
     var wp = askWordProblem(), key = wp ? problemKey() : null;
@@ -41875,14 +41883,15 @@ StepCheckBoot.add("app.js", (function () {
     var P = null;
     try { P = S.analyzeProblem(s.text); } catch (e) { P = null; }
     if (!ASKM.applies('checkup', P, ASKC)) { ASK.qc = null; return null; }
-    ASK.qc = askFresh(s.key, ASKM.build({ text: s.text, where: 'checkup' }, ASKC), { where: 'checkup', id: s.key, skill: s.skill, lines: s.lines == null ? null : s.lines });
+    var plain = !!(ASKM.plainCheckup && ASKM.plainCheckup(P, ASKC, { story: s.story || null }));
+    ASK.qc = askFresh(s.key, ASKM.build({ text: s.text, where: 'checkup' }, ASKC), { where: 'checkup', id: s.key, skill: s.skill, lines: s.lines == null ? null : s.lines }, { plain: plain });
     return ASK.qc;
   }
   function askLog(A, proof) {
     if (!A || A.logged) return;
     A.logged = true;
     var pv = A.pick ? ASKM.pickView(A.pick) : null;
-    ASK.log.push({ where: A.meta.where, skill: A.meta.skill, goal: A.built && A.built.goal || null, words: A.wordsOutcome || 'off', pick: pv && pv.outcome ? pv.outcome : 'none', proof: proof || null });
+    ASK.log.push({ where: A.meta.where, skill: A.meta.skill, goal: A.built && A.built.goal || null, words: A.wordsOutcome || 'off', pick: A.plain ? 'plain' : pv && pv.outcome ? pv.outcome : 'none', proof: proof || null });
   }
   function askChoiceWords(c) { return lang === 'es' ? c.es : c.en; }
   function askTextOf(w) { return w ? (lang === 'es' ? w.es : w.en) : ''; }
@@ -41941,7 +41950,7 @@ StepCheckBoot.add("app.js", (function () {
     var out = h('div', { class: 'ask__step ask__work', 'data-stage': 'work' });
     if (A.yes) { A.yes = false; out.appendChild(h('p', { class: 'ask__yes', id: pre + 'yes', role: 'status' }, iconAs('check', 'ask__mark'), h('span', { text: t('ask-pick-yes') }))); }
     if (A.words && A.wordsOutcome === 'typed') out.appendChild(h('p', { class: 'ask__yours', id: pre + 'yours' }, h('span', { class: 'ask__yours-label', text: t('ask-words-yours') }), ' ', h('span', { class: 'ask__yours-words', text: A.words })));
-    if (C.findLine && C.findLine.on && B && B.find) out.appendChild(h('p', { class: 'ask__find', id: pre + 'find', text: askTextOf(B.find) }));
+    if (C.findLine && C.findLine.on && B && B.find && !A.plain) out.appendChild(h('p', { class: 'ask__find', id: pre + 'find', text: askTextOf(B.find) }));
     if (out.childNodes.length) box.appendChild(out);
   }
   function askRender() {
