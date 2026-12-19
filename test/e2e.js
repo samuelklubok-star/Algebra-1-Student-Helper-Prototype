@@ -3345,7 +3345,8 @@ async function speakChecks(browser) {
 // problem only. Spanish; 320 px; dark; forced colors; nothing stored or sent. E2E_ONLY=gloss runs these checks alone.
 function glossConfig(patch) {
   // a config override before the page's own scripts: the page reads glossary.perBlock from src/steps-config.js
-  return '(() => { let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.glossary) Object.assign(v.glossary, ' + JSON.stringify(patch) + '); c = v; } }); })();';
+  // (chained to an override set before it, as NO_ASKING is: replacing it would turn the asking steps back on)
+  return '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.glossary) Object.assign(v.glossary, ' + JSON.stringify(patch) + '); if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 }
 async function glossChecks(browser) {
   const GLO = require('../src/glossary.js'), STR = require('../src/strings.js'), ENG = require('../src/engine.js'), PDATA = require('../src/problems.js'), SP = require('../src/speak.js');
@@ -17576,9 +17577,12 @@ async function feelPaceChecks(browser) {
   // ---- D. "Which move comes first?" when the skill has no "Find the mistake" round to give (a config override: Find
   // offered for no skill, the sort open) on a skill of the sort: the offer names it; "Keep going" brings her back
   {
-    const init = '(() => { let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.find) { v.find.offer = { statuses: [], solves: 999 }; v.which.unlockAfter = ["lin-vars-both-sides"]; } c = v; } }); })();';
+    // (chained to the override newPage set before it, NO_ASKING: replacing it turned the asking steps back on, and when
+    // the session drew a word problem its "In your own words" box held the sheet, so line 2 could not be typed)
+    const init = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.find) { v.find.offer = { statuses: [], solves: 999 }; v.which.unlockAfter = ["lin-vars-both-sides"]; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
     const { page, ctx, errors } = await newPage(browser, { init });
     const sent = watch(page);
+    ok('feel-3-4 (which): the config override keeps the older checks\' asking steps off (NO_ASKING still applies)', await page.evaluate(() => window.StepCheckStepsConfig && window.StepCheckStepsConfig.asking && window.StepCheckStepsConfig.asking.on === false));
     await loadCode(page, codeFor(allBut('lin-combine-first')));
     await start(page);
     const first = await solveHere(page, 'en');
