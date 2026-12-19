@@ -999,7 +999,12 @@ this one describes the layout at more length, file by file. If they disagree, th
   (UMD `window.StepCheckAsking`, plain ES5, after `src/steps.js`; reads the engine, `src/strings.js`, `src/steps.js` and
   the `asking` section of `src/steps-config.js`, the one place for its switches and numbers: `on`, `where` ('checkup',
   'word'), `skipKinds` (interpret, classify: already a pick), `ownWords` (`minChars` 3, `maxChars`), `pick` (`tries` 2),
-  `findLine`, `proof` (`minSteps` 1); `on: false` is the page as it was). `build({ text, story, storyEs, where })`: the
+  `findLine`, `proof` (`minSteps` 1); `on: false` is the page as it was). In the quick check-up and its region checks a
+  plain question skips own words and the pick (the owner's choice of December 19, 2026, to keep the check-up short, the
+  minutes unchanged): `plainCheckup(P, cfg, { story })` is true when its engine kind is in `checkupPlain` ('expr',
+  'statement'), it has no story and `checkupPlainSteps` is false; `askQc` then makes its record with both off (`askFresh`'s
+  `plain`: the answer box at once, no Find line, the step proof as before, logged `words: 'off'`, `pick: 'plain'`, left out
+  of "Read the question"), so 44 of the 159 questions the check-up can ask keep the two steps. `build({ text, story, storyEs, where })`: the
   goal from the engine's reading (`formGoal`: kind, verb, letter, solution set; a Simplify whose letter group is
   multiplied is "multiplied out", never "shorter"), on a story its "Let w be …" words in both languages (`letOf`, the
   same letter, no math or kept-away word) or the unit its question asks for (`askedUnit`, `UNITS`), two misreadings in

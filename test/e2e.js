@@ -3345,7 +3345,8 @@ async function speakChecks(browser) {
 // problem only. Spanish; 320 px; dark; forced colors; nothing stored or sent. E2E_ONLY=gloss runs these checks alone.
 function glossConfig(patch) {
   // a config override before the page's own scripts: the page reads glossary.perBlock from src/steps-config.js
-  return '(() => { let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.glossary) Object.assign(v.glossary, ' + JSON.stringify(patch) + '); c = v; } }); })();';
+  // (chained to an override set before it, as NO_ASKING is: replacing it would turn the asking steps back on)
+  return '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.glossary) Object.assign(v.glossary, ' + JSON.stringify(patch) + '); if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 }
 async function glossChecks(browser) {
   const GLO = require('../src/glossary.js'), STR = require('../src/strings.js'), ENG = require('../src/engine.js'), PDATA = require('../src/problems.js'), SP = require('../src/speak.js');
@@ -15287,60 +15288,69 @@ async function askingChecks(browser) {
     await ctx.close();
   }
 
-  // ---- the quick check-up: the two steps before the answer box, and the step proof
+  // ---- the quick check-up. A plain question (a Simplify, an Evaluate, a Factor, one equation or inequality, no story:
+  // src/asking.js plainCheckup, the owner's choice of December 19, 2026, to keep the check-up short) goes straight to the
+  // answer box: no own words, no pick, no Find line; the step proof stays on it. A question of another kind (here a graph
+  // question) keeps the two steps before the answer box.
   {
     const { page, ctx, errors } = await newPage(browser, { asking: true, mode: 'quick' });
     const sent = []; page.on('request', (r) => { if (!quiet(r.url())) sent.push(r.method() + ' ' + r.url()); });
     const itemOf = (key) => { const m = /^item:[^:]+:(\d+)$/.exec(key || ''); return m ? ITEMS[Number(m[1])] : null; };
+    const plainOf = (it) => AS.plainCheckup(ENG.analyzeProblem(it.text), null, { story: it.story || null });
+    // what the question screen shows: the asking box and its steps, the Find line, the answer box
+    const qcLook = (page) => page.evaluate(() => {
+      const a = document.getElementById('qc-answer'), pr = document.getElementById('qc-prompt');
+      return { ask: !!document.getElementById('qc-ask'), words: !!document.getElementById('qc-ask-words'), pick: document.querySelectorAll('[id^="qc-ask-ch-"], #qc-ask-pick-title').length,
+        find: !!document.getElementById('qc-ask-find'), yours: !!document.getElementById('qc-ask-yours'), tag: a ? a.tagName : null, steps: a ? a.getAttribute('data-steps') : null,
+        label: a ? a.getAttribute('aria-label') : null, prompt: pr ? pr.textContent : null };
+    });
     // a step of the student's own for the questions this walk meets (checked here with the module's own rule first)
     const stepOf = (it) => {
       let m = /^Solve (−?\d+) < (\d+)x − (\d+) ≤ (\d+)$/.exec(it.text);
       if (m) { const n = (x) => Number(x.replace('−', '-')), a = n(m[1]) + n(m[3]), d = n(m[4]) + n(m[3]); return String(a).replace('-', '−') + ' < ' + m[2] + 'x ≤ ' + d; }
       return null;
     };
+    // the walk: "I can do this" on every card, Yes at the bottom, on to the next region; a question is handed back
+    const toQuestion = async () => {
+      for (let g = 0; g < 30; g++) {
+        const sc = await qcScreen(page);
+        // (qcScreen calls a screen a question by its answer box, which waits under the asking steps: here by the question)
+        if (sc.kind === 'card') { await page.click('#qc-can'); continue; }
+        if (sc.kind === 'end') { await page.click('#qc-next'); continue; }
+        if (sc.kind === 'anyway') { await page.click('#qc-yes'); continue; }
+        return sc.key ? sc : null;
+      }
+      return null;
+    };
     await qcOpen(page);
     await page.click('#qc-start');
-    let seen = 0, target = null, oneLine = null;
-    for (let g = 0; g < 30 && !target; g++) {
-      const sc = await qcScreen(page);
-      // (qcScreen calls a screen a question by its answer box, which waits under the asking steps: here by the question)
-      if (sc.kind === 'card') { await page.click('#qc-can'); continue; }
-      if (sc.kind === 'end') { await page.click('#qc-next'); continue; }
-      if (sc.kind === 'anyway') { await page.click('#qc-yes'); continue; }
-      if (!sc.key) break;
-      const it = itemOf(sc.key), B = AS.build({ text: it.text, where: 'checkup' });
+    let sc = null, seen = 0, oneLine = null, target = null;
+    // 1. plain questions up to the first one whose worked solution has more lines
+    for (let g = 0; g < 12 && !target; g++) {
+      sc = await toQuestion();
+      if (!sc) break;
+      const it = itemOf(sc.key), look = await qcLook(page);
       seen++;
+      ok('asking, check-up (plain, ' + it.text + '): the walk meets plain questions first (a Simplify, a Factor, one equation or inequality)', plainOf(it), it.text);
+      ok('asking, check-up (plain): the answer box at once: no own-words box, no pick, no Find line', !look.ask && !look.words && look.pick === 0 && !look.find && !look.yours && !!look.tag, JSON.stringify(look));
       if (seen === 1) {
-        // the first question: the steps, by keyboard, and the screen as it shows
-        ok('asking, check-up: the question first shows "In your own words" under it, the focus on its heading, Tab into the box', sc.focus === 'qc-head' && !!(await page.$('#qc-ask-words')) && !(await page.$('#qc-answer')));
         await tabKey(page);
-        ok('asking, check-up: Tab from the heading reaches the own-words box (described by the question)', (await focusId(page)) === 'qc-ask-words' && /qc-problem/.test(await page.$eval('#qc-ask-words', (e) => e.getAttribute('aria-describedby'))));
-        await page.keyboard.type('find x'); await page.keyboard.press('Enter');
-        ok('asking, check-up: then "What is it asking?", the focus on its title', (await focusId(page)) === 'qc-ask-pick-title' && (await page.$$('#qc-ask .ask__choice')).length === 3);
-        await page.focus('#qc-ask-ch-' + B.right); await page.keyboard.press('Enter');
-        ok('asking, check-up: the right pick opens the answer box with the Find line and the words over it, the focus in the box', (await focusId(page)) === 'qc-answer' && (await text(page, '#qc-ask-find')) === B.find.en && (await text(page, '#qc-ask-yours')).indexOf('find x') >= 0);
-        const memQ = JSON.stringify(await pageMemory(page, 'ASK', 'function () { return this.qc; }'));
-        ok('asking, check-up: the words are in the page\'s memory while the question shows', memQ.indexOf('find x') >= 0);
-      } else {
-        await page.click('#qc-ask-words-skip');
-        await page.click('#qc-ask-ch-' + B.right);
+        ok('asking, check-up (plain): the focus on the question\'s heading, Tab reaches the answer box', sc.focus === 'qc-head' && (await focusId(page)) === 'qc-answer', sc.focus);
+        const memP = JSON.stringify(await pageMemory(page, 'ASK', 'function () { return this.qc; }'));
+        ok('asking, check-up (plain): its record is kept for the step proof (own words off, no pick, no words)', /"plain":true/.test(memP) && /"stage":"work"/.test(memP) && /"wordsOutcome":"off"/.test(memP) && /"pick":null/.test(memP) && /"words":""/.test(memP), memP.slice(0, 240));
       }
-      const box = await page.$eval('#qc-answer', (e) => ({ tag: e.tagName, steps: e.getAttribute('data-steps'), label: e.getAttribute('aria-label') }));
       if (it.lines <= 1) {
-        if (!oneLine) { oneLine = it; ok('asking, check-up: a one-line question keeps the one-line box', box.tag === 'INPUT' && box.label === STR.en['diag-answer-aria'] && (await text(page, '#qc-prompt')) === STR.en['diag-prompt'], JSON.stringify(box)); }
+        if (!oneLine) { oneLine = it; ok('asking, check-up (plain): a one-line question keeps the one-line box', look.tag === 'INPUT' && look.label === STR.en['diag-answer-aria'] && look.prompt === STR.en['diag-prompt'], JSON.stringify(look)); }
         await page.fill('#qc-answer', it.answer); await page.press('#qc-answer', 'Enter');
-        if (seen === 1) {
-          const memQ2 = JSON.stringify(await pageMemory(page, 'ASK', 'function () { return this.qc; }'));
-          ok('asking, check-up: a new question drops the words typed for the last one', memQ2.indexOf('find x') < 0, memQ2.slice(0, 160));
-        }
         continue;
       }
-      target = { sc, it };
+      target = { sc, it, look };
     }
-    ok('asking, check-up: the walk reaches a question whose worked solution has more lines', !!target, seen);
+    ok('asking, check-up: the walk reaches a plain question whose worked solution has more lines', !!target && !!oneLine, seen);
+    let n2 = null;
     if (target) {
-      const box = await page.$eval('#qc-answer', (e) => ({ tag: e.tagName, label: e.getAttribute('aria-label') }));
-      ok('asking, check-up: that question takes a few lines: "Show one step, then your answer."', box.tag === 'TEXTAREA' && box.label === STR.en['ask-proof-label'] && (await text(page, '#qc-prompt')) === STR.en['ask-proof-prompt'], JSON.stringify(box));
+      // 2. the step proof on that plain question, as before the plain questions
+      ok('asking, check-up (plain): that question takes a few lines at once: "Show one step, then your answer."', target.look.tag === 'TEXTAREA' && target.look.steps === 'yes' && target.look.label === STR.en['ask-proof-label'] && target.look.prompt === STR.en['ask-proof-prompt'], JSON.stringify(target.look));
       // the answer alone: asked once for a step, the typed answer kept
       await page.fill('#qc-answer', target.it.answer); await page.click('#qc-submit');
       const n1 = await qcScreen(page);
@@ -15348,25 +15358,77 @@ async function askingChecks(browser) {
         (await page.inputValue('#qc-answer')) === target.it.answer && (await focusId(page)) === 'qc-answer', JSON.stringify(n1));
       // the answer alone again: a miss, so a second question on the same skill
       await page.click('#qc-submit');
-      const n2 = await qcScreen(page);
+      n2 = await qcScreen(page);
       ok('asking, check-up: a second answer alone counts as not yet confirmed: a second question on the same skill', !!n2.key && n2.skill === target.sc.skill && n2.qkind === 'retry' && n2.key !== target.sc.key, JSON.stringify(n2));
       // the second question with a real step: credit, the walk moves on
-      const it2 = itemOf(n2.key), B2q = AS.build({ text: it2.text, where: 'checkup' }), step = stepOf(it2);
+      const it2 = itemOf(n2.key), step = stepOf(it2), look2 = await qcLook(page);
       ok('asking, check-up: the step written for it is one the engine accepts (Node)', !!step && AS.proof(ENG.check(it2.text, [step, it2.answer]), { lines: it2.lines }) === 'proven', step + ' / ' + it2.text);
-      await page.click('#qc-ask-words-skip');
-      await page.click('#qc-ask-ch-' + B2q.right);
+      ok('asking, check-up (plain): the second question is plain too: straight to the box of a few lines', plainOf(it2) && !look2.ask && look2.tag === 'TEXTAREA', JSON.stringify(look2));
       await page.fill('#qc-answer', step + '\n' + it2.answer); await page.click('#qc-submit');
       const n3 = await qcScreen(page);
       ok('asking, check-up: a real step before the answer gets credit: the walk moves on (no second try, no note)', n3.key !== n2.key && !(n3.kind === 'question' && n3.skill === n2.skill) && !(await page.$('#qc-note')), JSON.stringify(n3));
-      // stop and read what the check-up found: the skill is done
+    }
+    // 3. on to a question of another kind: the two steps first, then the answer box
+    let two = null;
+    for (let g = 0; g < 12 && target && !two; g++) {
+      sc = await toQuestion();
+      if (!sc) break;
+      const it = itemOf(sc.key);
+      if (plainOf(it)) {
+        ok('asking, check-up (plain): no asking steps on ' + it.text, !(await qcLook(page)).ask);
+        if (it.lines <= 1) { await page.fill('#qc-answer', it.answer); await page.press('#qc-answer', 'Enter'); } else await page.click('#qc-notsure-yet');
+        continue;
+      }
+      two = { sc, it, B: AS.build({ text: it.text, where: 'checkup' }) };
+    }
+    ok('asking, check-up: the walk reaches a question that keeps the two steps (not an expression or one equation or inequality)', !!two && two.B.ok && !['expr', 'statement'].includes(ENG.analyzeProblem(two.it.text).kind), two ? two.it.text : '');
+    if (two) {
+      const B = two.B, it = two.it;
+      ok('asking, check-up (' + ENG.analyzeProblem(it.text).kind + '): the question first shows "In your own words" under it, the focus on its heading, no answer box yet', two.sc.focus === 'qc-head' && !!(await page.$('#qc-ask-words')) && !(await page.$('#qc-answer')), JSON.stringify(two.sc));
+      await tabKey(page);
+      ok('asking, check-up: Tab from the heading reaches the own-words box (described by the question)', (await focusId(page)) === 'qc-ask-words' && /qc-problem/.test(await page.$eval('#qc-ask-words', (e) => e.getAttribute('aria-describedby'))));
+      await page.keyboard.type('find the point'); await page.keyboard.press('Enter');
+      ok('asking, check-up: then "What is it asking?", the focus on its title', (await focusId(page)) === 'qc-ask-pick-title' && (await page.$$('#qc-ask .ask__choice')).length === 3);
+      await page.focus('#qc-ask-ch-' + B.right); await page.keyboard.press('Enter');
+      ok('asking, check-up: the right pick opens the answer box with the Find line and the words over it, the focus in the box', (await focusId(page)) === 'qc-answer' && (await text(page, '#qc-ask-find')) === B.find.en && (await text(page, '#qc-ask-yours')).indexOf('find the point') >= 0);
+      const memQ = JSON.stringify(await pageMemory(page, 'ASK', 'function () { return this.qc; }'));
+      ok('asking, check-up: the words are in the page\'s memory while the question shows', memQ.indexOf('find the point') >= 0);
+      const lookT = await qcLook(page);
+      ok('asking, check-up: then the answer box the question\'s lines call for', it.lines <= 1 ? lookT.tag === 'INPUT' && lookT.prompt === STR.en['diag-prompt'] : lookT.tag === 'TEXTAREA' && lookT.prompt === STR.en['ask-proof-prompt'], JSON.stringify(lookT));
+      if (it.lines <= 1) { await page.fill('#qc-answer', it.answer); await page.press('#qc-answer', 'Enter'); } else await page.click('#qc-notsure-yet');
+      // the next question (a plain one) drops the words typed for this one
+      const nx = await toQuestion();
+      const memQ2 = JSON.stringify(await pageMemory(page, 'ASK', 'function () { return this.qc; }'));
+      ok('asking, check-up: a new question drops the words typed for the last one', !!nx && memQ2.indexOf('find the point') < 0, memQ2.slice(0, 160));
+    }
+    // 4. stop and read what the check-up found: the skill answered with a step is done; the tutor rows
+    await page.click('#qc-stop').catch(() => {});
+    await teacherSwitch(page, '#tree-tutor', true);
+    const tut = await page.evaluate(() => { const t = document.getElementById('ask-tutor-table'); return t ? Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.children).map((x) => x.textContent)) : null; });
+    const checked = await page.evaluate(() => { const c = document.querySelector('#tree-tutor-summary .ho-checked'); return c ? c.textContent : ''; });
+    const askLine = await page.evaluate(() => (document.getElementById('ask-tutor-line') || {}).textContent || '');
+    ok('asking, check-up: the tutor rows say how each question went (the pick, and the step: answer only twice, then shown)', !!tut && tut.every((r) => r[0] === 'check-up') && tut.some((r) => r[4] === 'answer only twice (counted as a miss)') &&
+      tut.some((r) => r[4] === 'showed a step') && tut.some((r) => r[4] === 'one-line question (answer only is fine)'), JSON.stringify(tut));
+    ok('asking, check-up: a plain question\'s row: own words and the pick not asked; the one with the two steps: typed, right first time', !!tut && tut.filter((r) => r[3] === 'not asked (a plain question)').every((r) => r[2] === 'not asked') &&
+      tut.filter((r) => r[3] === 'not asked (a plain question)').length >= 4 && tut.filter((r) => r[2] === 'typed' && r[3] === 'right first time').length === (two ? 1 : 0), JSON.stringify(tut));
+    ok('asking, check-up: "Read the question" counts only the questions that had the pick', askLine === (two ? 'Read the question: 1 of 1 right first time.' : ''), askLine);
+    await teacherSwitch(page, '#tree-tutor', false);
+    if (n2) ok('asking, check-up: the skill answered with a step is credited (the teacher card\'s check-up row: answered right)', checked.indexOf(SKILL_NAME[n2.skill].replace(/\s*\[[^\]]*\]\s*$/, '')) >= 0, checked);
+    // 5. a region check: a question with more lines that keeps the two steps (Lines and graphs: a slope read from a graph)
+    // has them first, then the box of a few lines
+    await page.evaluate(() => { location.hash = '#branch-linear-functions'; });
+    await page.waitForSelector('.te-branch[data-unit="linear-functions"] #qc-region-go');
+    await page.click('#qc-region-go');
+    const rq = await toQuestion();
+    const rit = rq ? itemOf(rq.key) : null, rB = rit ? AS.build({ text: rit.text, where: 'checkup' }) : null;
+    ok('asking, region check: Lines and graphs asks a question that keeps the two steps, with more lines', !!rit && !plainOf(rit) && rit.lines > 1 && rB.ok && (await text(page, '.qc-region')) === STR.en['qc-region-title'].replace('{region}', STR.en['branch-linear-functions']), rit ? rit.text : '');
+    if (rit) {
+      ok('asking, region check: "In your own words" first, no answer box yet', !!(await page.$('#qc-ask-words')) && !(await page.$('#qc-answer')));
+      await page.click('#qc-ask-words-skip');
+      await page.click('#qc-ask-ch-' + rB.right);
+      const lookR = await qcLook(page);
+      ok('asking, region check: after the pick, the Find line and the box of a few lines ("Show one step, then your answer.")', lookR.find && (await text(page, '#qc-ask-find')) === rB.find.en && lookR.tag === 'TEXTAREA' && lookR.steps === 'yes' && lookR.prompt === STR.en['ask-proof-prompt'], JSON.stringify(lookR));
       await page.click('#qc-stop').catch(() => {});
-      await teacherSwitch(page, '#tree-tutor', true);
-      const tut = await page.evaluate(() => { const t = document.getElementById('ask-tutor-table'); return t ? Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.children).map((x) => x.textContent)) : null; });
-      const checked = await page.evaluate(() => { const c = document.querySelector('#tree-tutor-summary .ho-checked'); return c ? c.textContent : ''; });
-      ok('asking, check-up: the tutor rows say how each question went (the pick, and the step: answer only twice, then shown)', !!tut && tut.every((r) => r[0] === 'check-up') && tut.some((r) => r[4] === 'answer only twice (counted as a miss)') &&
-        tut.some((r) => r[4] === 'showed a step') && tut.some((r) => r[4] === 'one-line question (answer only is fine)'), JSON.stringify(tut));
-      await teacherSwitch(page, '#tree-tutor', false);
-      ok('asking, check-up: the skill answered with a step is credited (the teacher card\'s check-up row: answered right)', checked.indexOf(SKILL_NAME[n2.skill].replace(/\s*\[[^\]]*\]\s*$/, '')) >= 0, checked);
     }
     ok('asking, check-up: nothing stored or sent', JSON.stringify(await storeOf(page)) === JSON.stringify({ local: [], session: 0, cookie: '' }) && sent.length === 0, JSON.stringify(sent));
     ok('asking, check-up: no page errors', errors.length === 0, errors.join(' | '));
@@ -17515,9 +17577,12 @@ async function feelPaceChecks(browser) {
   // ---- D. "Which move comes first?" when the skill has no "Find the mistake" round to give (a config override: Find
   // offered for no skill, the sort open) on a skill of the sort: the offer names it; "Keep going" brings her back
   {
-    const init = '(() => { let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.find) { v.find.offer = { statuses: [], solves: 999 }; v.which.unlockAfter = ["lin-vars-both-sides"]; } c = v; } }); })();';
+    // (chained to the override newPage set before it, NO_ASKING: replacing it turned the asking steps back on, and when
+    // the session drew a word problem its "In your own words" box held the sheet, so line 2 could not be typed)
+    const init = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.find) { v.find.offer = { statuses: [], solves: 999 }; v.which.unlockAfter = ["lin-vars-both-sides"]; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
     const { page, ctx, errors } = await newPage(browser, { init });
     const sent = watch(page);
+    ok('feel-3-4 (which): the config override keeps the older checks\' asking steps off (NO_ASKING still applies)', await page.evaluate(() => window.StepCheckStepsConfig && window.StepCheckStepsConfig.asking && window.StepCheckStepsConfig.asking.on === false));
     await loadCode(page, codeFor(allBut('lin-combine-first')));
     await start(page);
     const first = await solveHere(page, 'en');

@@ -96,7 +96,10 @@ the question itself: the student says in a few words what it wants ("In your own
 math engine's reading of the problem, the other two are misreadings of the same problem; a miss gets one hint and one
 more try, then the right one is shown). The work then opens with the student's words and **Find: …** over it. In the
 check-up a right answer counts only with one step of the student's own before it (a one-line question needs only the
-answer); the answer alone is asked once for a step. A plain equation on the Practice tab is as before. The words typed
+answer); the answer alone is asked once for a step. To keep the check-up short (the owner's choice of December 19,
+2026), a plain check-up question (a Simplify, an Evaluate, a Factor, one equation or inequality to solve) skips the
+two steps and goes straight to the answer box, with the step proof as before; graphs, data, functions, systems and the
+other kinds keep them (44 of the 159 questions the check-up can ask). A plain equation on the Practice tab is as before. The words typed
 stay on screen only and are never stored or sent; the teacher's card says "Read the question: n of m right first time".
 Switches: `asking` in `src/steps-config.js`.
 
