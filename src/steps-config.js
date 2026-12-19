@@ -314,8 +314,16 @@
     //    question, or the answer twice, is not a step), unless the question's worked solution has one line. A right answer
     //    with no step is asked once for one; a second answer alone counts as a miss.
     //  - where: 'checkup' and 'word'. skipKinds: engine kinds whose answer is already a pick (no asking at all there).
+    //  - checkupPlain, checkupPlainSteps (the owner's choice of December 19, 2026, to keep the quick check-up short: "use
+    //    the new steps on fewer check-up questions", not a longer "About N minutes"): in the quick check-up and its region
+    //    checks, a plain question (its StepCheck.analyzeProblem kind in `checkupPlain`: a Simplify, an Evaluate, a Factor,
+    //    one equation or inequality to solve; never a story) skips "In your own words" and the pick and goes straight to
+    //    the answer box, with no Find line (src/asking.js plainCheckup). The step proof stays on it. Graphs, data,
+    //    functions, systems, formulas and every other kind keep the two steps; word problems on Practice are not touched.
+    //    `checkupPlainSteps: true` (or an empty `checkupPlain`) brings back the two steps on every check-up question.
     //  - on: false brings back the page as it was before this step (no box, no pick, no Find line, no proof).
     asking: { on: true, where: ['checkup', 'word'], skipKinds: ['interpret', 'classify'],
+      checkupPlain: ['expr', 'statement'], checkupPlainSteps: false,
       ownWords: { on: true, minChars: 3, maxChars: 200 },
       pick: { on: true, tries: 2 },
       findLine: { on: true },

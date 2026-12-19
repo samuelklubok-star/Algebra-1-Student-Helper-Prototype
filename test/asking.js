@@ -11,6 +11,10 @@
  *  3. The check-up's proof rule on hand cases (an answer alone, a copied question, the question with its sides swapped,
  *     the answer twice, a note, a real step, a one-line question, unfinished work) and on the real items.
  *  4. The config: every switch off brings back the page as it was (applies() false, the proof says proven), the numbers.
+ *     Plain check-up questions (the owner's choice of December 19, 2026, to keep the check-up short): plainCheckup() on
+ *     hand cases (a Simplify, a Factor, an equation, an inequality are plain; a system, a graph, a function, a data
+ *     question and a story are not), its two switches, and how many of the questions the quick check-up and its region
+ *     checks can ask still get the two steps (printed).
  *  5. The teacher's words: counts and ids, never what the student typed.
  *  6. Plain ES5, no DOM, storage, clock or network; the words are in src/strings.js in both languages.
  * Usage: node test/asking.js
@@ -41,6 +45,7 @@ ok(C.pick.on && C.pick.tries === 2, 'the pick: on, two picks in all');
 ok(C.findLine.on, 'the Find line is on');
 ok(C.proof.on && C.proof.minSteps === 1, 'the proof: on, one step of the student\'s own');
 ok(C.skipKinds.join() === 'interpret,classify', 'the kinds whose answer is already a pick have no asking steps');
+ok(C.checkupPlain.join() === 'expr,statement' && C.checkupPlainSteps === false, 'plain check-up questions (an expression, one equation or inequality) skip the two steps');
 
 // ---------------------------------------------------------------- 1. every problem
 // the goal an independent reading expects: a statement's solution set, an expression's verb, a system, ...
@@ -110,13 +115,23 @@ ITEMS.forEach((it, i) => checkOne(it.story ? 'word' : 'checkup', 'item ' + i + '
 // the questions the quick check-up and its region checks can ask (items, and a skill's own bank problems where it has none)
 const SQ = SIM.setup(null), asked = {};
 [SQ.Q].concat(SQ.regions).forEach((Q) => Object.keys(Q.chains).forEach((b) => Q.chains[b].forEach((id) => (Q.items[id] || []).forEach((it) => { asked[it.key] = it; }))));
-let qcOffered = 0, qcSteps = 0;
+let qcOffered = 0, qcSteps = 0, qcPlain = 0, qcTwo = 0, qcPlainProof = 0;
+const qcKinds = { plain: {}, two: {} };
 Object.keys(asked).forEach((k) => {
-  const it = asked[k], b = A.build({ text: it.text, where: 'checkup' }, C);
+  const it = asked[k], b = A.build({ text: it.text, where: 'checkup' }, C), P = S.analyzeProblem(it.text), plain = A.plainCheckup(P, C, { story: it.story || null });
   if (b.ok) qcOffered++;
   ok(typeof it.lines === 'number' && it.lines >= 1, 'check-up question ' + k + ': it knows how many lines its worked solution has');
   if (it.lines > 1) qcSteps++;
+  // a plain question goes straight to the answer box (the proof still asks for a step when it has more lines); every
+  // other kind keeps own words and the pick
+  ok(plain === C.checkupPlain.includes(P.kind), 'check-up question ' + k + ': plain exactly when its kind is ' + C.checkupPlain.join(' or ') + ' (' + P.kind + ')');
+  ok(!it.story, 'check-up question ' + k + ': the quick check-up asks no story (a story is never plain)');
+  if (plain) { qcPlain++; if (it.lines > 1) qcPlainProof++; } else if (b.ok) qcTwo++;
+  const g = plain ? qcKinds.plain : qcKinds.two;
+  g[P.kind] = (g[P.kind] || 0) + 1;
 });
+ok(qcPlain > 0 && qcTwo > 0 && qcPlain + qcTwo <= Object.keys(asked).length, 'the check-up has plain questions and questions with the two steps (' + qcPlain + ' plain, ' + qcTwo + ' with the two steps)');
+ok(qcTwo < qcOffered, 'fewer check-up questions get the two steps than before (' + qcTwo + ' of ' + qcOffered + ')');
 // the right choice by its position: never always the same place
 const positions = [0, 0, 0];
 words.forEach((p) => { const b = A.build({ text: p.target, story: p.story, storyEs: storyEs(p), where: 'word' }, C); if (b.ok) positions[b.right]++; });
@@ -226,6 +241,27 @@ ok(positions.every((n) => n > words.length / 10), 'the right choice is first, se
   ok(A.ownWordsOk('ab', { ownWords: { minChars: 2 } }), 'minChars comes from the config');
   const b0 = A.build({ text: 'Solve 2x + 3 = 11', where: 'checkup' }, Object.assign({}, C, { skipKinds: ['statement'] }));
   ok(!b0.ok && b0.why === 'kind', 'skipKinds: a kind listed is skipped');
+  // plain check-up questions: a Simplify, a Factor, an equation and an inequality go straight to the answer box; a
+  // system, a graph, a function, a data question and a story keep the two steps
+  const plainOf = (text, opts, cfg) => A.plainCheckup(S.analyzeProblem(text), cfg || C, opts);
+  const PLAIN = ['Simplify 3x + 5 + 4x', 'Simplify 2 − (−6)', 'Simplify (x + 4)(x + 5)', 'Evaluate 5 + 3m for m = 7', 'Factor x² + 5x + 6', 'Solve 2x + 3 = 11', 'Solve x² − 5x + 6 = 0', 'Solve 3x − 4 < 11', 'Solve 4 < 3x − 5 ≤ 13'];
+  const NOT = ['Solve the system: y = 2x + 1 and y = −x + 7', 'Graph y = 2^x.', 'The graph shows the line through (0, 4) and (3, 8). What is its slope?', 'f(x) = 6x + 9 and g(x) = f(x) − 2. Write g(x).',
+    'Find the median of 6, 3, 2, 4, 1.', 'Write an exponential function for the table x: 0, 1, 2, 3; y: 9, 27, 81, 243'];
+  PLAIN.forEach((x) => ok(plainOf(x) === true, 'plain: ' + x + ' (' + S.analyzeProblem(x).kind + ')'));
+  NOT.forEach((x) => ok(plainOf(x) === false, 'not plain, keeps the two steps: ' + x + ' (' + S.analyzeProblem(x).kind + ')'));
+  const w1 = D.problems.find((p) => p.id === 'word-1');
+  ok(plainOf(w1.target) === true && plainOf(w1.target, { story: w1.story }) === false, 'a story is never plain (its hidden equation alone would be)');
+  ok(A.plainCheckup(S.analyzeProblem('Solve 2x + 3 = 1 1 ='), C) === false && A.plainCheckup(null, C) === false, 'a question the engine can\'t read is not plain');
+  ok(A.applies('checkup', S.analyzeProblem('Solve 2x + 3 = 11'), C), 'a plain question still has its record (applies), for the step proof');
+  ok(PLAIN.concat(NOT).every((x) => plainOf(x, null, Object.assign({}, C, { checkupPlain: [] })) === false), 'checkupPlain empty: the two steps on every check-up question again');
+  ok(PLAIN.concat(NOT).every((x) => plainOf(x, null, Object.assign({}, C, { checkupPlainSteps: true })) === false), 'checkupPlainSteps true: the two steps on every check-up question again');
+  ok(plainOf('Graph y = 2^x.', null, Object.assign({}, C, { checkupPlain: ['expr', 'statement', 'graph'] })) === true && plainOf('Simplify 3x + 5 + 4x', null, Object.assign({}, C, { checkupPlain: ['statement'] })) === false, 'checkupPlain: the kinds come from the config');
+  ok(A.plainCheckup(S.analyzeProblem('Simplify 3x + 5 + 4x')) === true, 'plainCheckup reads the asking section by itself when no config is given');
+  // with the switches back, every question the check-up can ask gets the two steps again (as before: all with the pick)
+  const back = Object.keys(asked).filter((k) => !A.plainCheckup(S.analyzeProblem(asked[k].text), Object.assign({}, C, { checkupPlainSteps: true }))).length;
+  ok(back === Object.keys(asked).length, 'checkupPlainSteps true: every question the check-up can ask keeps the two steps (' + back + ')');
+  // the proof is unchanged on a plain question: the answer alone is asked once for a step when the solution has more lines
+  ok(A.proof(S.check('Solve 2x + 3 = 11', ['x = 4']), { lines: 2 }, C) === 'answer-only' && A.proof(S.check('Solve 2x + 3 = 11', ['2x = 8', 'x = 4']), { lines: 2 }, C) === 'proven', 'a plain question keeps the step proof');
   // the simulation with the proof off is the check-up as it was (its draws are its own stream)
   const S1 = SIM.setup(null), on = SIM.row(S1, 'honest', { n: 60, proof: false, noise: true }), off2 = SIM.row(S1, 'honest', { n: 60, proof: false, noise: true });
   ok(JSON.stringify(on) === JSON.stringify(off2), 'the simulation with the proof off is the same every time');
@@ -236,10 +272,14 @@ ok(positions.every((n) => n > words.length / 10), 'the right choice is first, se
   const rows = [{ where: 'word', skill: 'lin-create-equation', goal: 'what', words: 'typed', pick: 'first', proof: null },
     { where: 'word', skill: 'lin-two-step', goal: 'value', words: 'skipped', pick: 'second', proof: null },
     { where: 'checkup', skill: 'found-integer-add-sub', goal: 'number', words: 'typed', pick: 'shown', proof: 'asked' },
-    { where: 'checkup', skill: 'lin-ineq-flip', goal: 'range', words: 'off', pick: 'none', proof: 'answer-only' }];
+    { where: 'checkup', skill: 'lin-ineq-flip', goal: 'range', words: 'off', pick: 'none', proof: 'answer-only' },
+    { where: 'checkup', skill: 'lin-two-step', goal: 'value', words: 'off', pick: 'plain', proof: 'step' },
+    { where: 'checkup', skill: 'found-one-step-equation', goal: 'value', words: 'off', pick: 'plain', proof: 'single' }];
   const ts = A.teacherSummary(rows);
-  ok(ts.line === 'Read the question: 1 of 3 right first time.' && ts.picks === 3 && ts.first === 1, 'the clause: "Read the question: n of m right first time" (' + ts.line + ')');
-  ok(ts.rows.length === 4 && ts.rows[2].proof === 'showed a step when asked' && ts.rows[3].proof === 'answer only twice (counted as a miss)' && ts.rows[3].pick === 'no pick (no three safe choices)', 'a row per problem, in words');
+  ok(ts.line === 'Read the question: 1 of 3 right first time.' && ts.picks === 3 && ts.first === 1, 'the clause: "Read the question: n of m right first time", only the questions that had the pick (' + ts.line + ')');
+  ok(ts.rows.length === 6 && ts.rows[2].proof === 'showed a step when asked' && ts.rows[3].proof === 'answer only twice (counted as a miss)' && ts.rows[3].pick === 'no pick (no three safe choices)', 'a row per problem, in words');
+  ok(ts.rows[4].pick === 'not asked (a plain question)' && ts.rows[4].words === 'not asked' && ts.rows[4].proof === 'showed a step' && ts.rows[5].proof === 'one-line question (answer only is fine)', 'a plain question\'s row: own words and the pick not asked, the step proof as before', JSON.stringify(ts.rows.slice(4)));
+  ok(A.teacherSummary(rows.slice(4)).line === '' && A.teacherSummary(rows.slice(4)).picks === 0, 'plain questions alone: no "Read the question" clause');
   ok(JSON.stringify(ts.rows).indexOf('weeks') < 0 && ts.rows.every((r) => Object.keys(r).join() === 'where,skill,goal,words,pick,proof'), 'the rows hold where, the skill, the goal and outcomes only');
   ok(A.teacherSummary([]).line === '', 'nothing yet: no clause');
 }
@@ -261,7 +301,9 @@ ok(positions.every((n) => n > words.length / 10), 'the right choice is first, se
 console.log('What is it asking? (step-asking)');
 console.log('  word problems (' + words.length + ' stories of the bank, ' + ITEMS.filter((i) => i.story).length + ' check-up story items):', JSON.stringify(why.word));
 console.log('  check-up items (' + ITEMS.filter((i) => !i.story).length + '):', JSON.stringify(why.checkup));
-console.log('  the quick check-up and its region checks can ask ' + Object.keys(asked).length + ' questions: ' + qcOffered + ' with the pick; ' + qcSteps + ' ask for a step before the answer (the rest are one-line questions)');
+console.log('  the quick check-up and its region checks can ask ' + Object.keys(asked).length + ' questions: ' + qcOffered + ' could have the pick; ' + qcSteps + ' ask for a step before the answer (the rest are one-line questions)');
+console.log('  plain questions (December 19, 2026): ' + qcTwo + ' of ' + Object.keys(asked).length + ' get the two steps (own words and the pick) now, against ' + qcOffered + ' before; ' + qcPlain + ' plain ones go straight to the answer box (' + qcPlainProof + ' of them still ask for a step)');
+console.log('    plain, by kind:', JSON.stringify(qcKinds.plain), ' with the two steps, by kind:', JSON.stringify(qcKinds.two));
 console.log('  goals, word problems:', JSON.stringify(goals.word));
 console.log('  goals, check-up items:', JSON.stringify(goals.checkup));
 console.log('  the right choice first / second / third (bank stories): ' + positions.join(' / '));

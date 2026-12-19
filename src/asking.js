@@ -5,6 +5,9 @@
  * src/steps-config.js. No DOM, no storage, no clock, no network; nothing here is ever sent.
  *
  *   applies(where, P, cfg)       -> true when the asking steps run for this problem here ('checkup' or 'word')
+ *   plainCheckup(P, cfg, { story }) -> true when the check-up treats this question as plain: no "In your own words" and
+ *     no pick (straight to the answer box, no Find line; the step proof stays). Its engine kind is in `checkupPlain`, it
+ *     has no story, and `checkupPlainSteps` is false (the owner's choice of December 19, 2026, to keep the check-up short).
  *   build({ text, story, storyEs, where })
  *                                -> { ok, why, goal, right, choices: [{ id, en, es }], hint: { en, es }, find: { en, es } }
  *     The right choice is what the answer will be, from the engine's reading of the problem (StepCheck.analyzeProblem
@@ -55,6 +58,13 @@
     if (!C.on || !has(C.where, where)) return false;
     if (!P || !P.ok) return false;
     return !has(C.skipKinds, P.kind);
+  }
+  // a plain check-up question (a Simplify, an Evaluate, a Factor, one equation or inequality to solve) skips the two
+  // steps; a story is never plain, and `checkupPlainSteps: true` or an empty `checkupPlain` brings them back everywhere
+  function plainCheckup(P, cfg, opts) {
+    var C = cfg && cfg.where ? cfg : config(cfg);
+    if (C.checkupPlainSteps || !P || !P.ok || (opts && opts.story)) return false;
+    return has(C.checkupPlain, P.kind);
   }
   function ownWordsOk(text, cfg) {
     var C = cfg && cfg.ownWords ? cfg : config(cfg);
@@ -381,13 +391,15 @@
 
   // ------------------------------------------------------------------ the teacher's words (English, ids and counts)
   // rows: { where: 'word' | 'checkup', skill, goal, words: 'typed' | 'skipped' | 'off', pick: 'first' | 'second' |
-  // 'shown' | 'none', proof: 'step' | 'asked' | 'answer-only' | null }
-  var PICK_WORDS = { first: 'right first time', second: 'right on the second try', shown: 'shown after two tries', none: 'no pick (no three safe choices)' };
+  // 'shown' | 'none' | 'plain', proof: 'step' | 'asked' | 'answer-only' | 'single' | null }. 'plain': a plain check-up
+  // question (plainCheckup), where the pick is not asked; the clause counts only the questions that had the pick
+  var PICK_WORDS = { first: 'right first time', second: 'right on the second try', shown: 'shown after two tries', none: 'no pick (no three safe choices)',
+    plain: 'not asked (a plain question)' };
   var WORDS_WORDS = { typed: 'typed', skipped: 'skipped', off: 'not asked' };
   var PROOF_WORDS = { step: 'showed a step', asked: 'showed a step when asked', 'answer-only': 'answer only twice (counted as a miss)', single: 'one-line question (answer only is fine)' };
   function teacherSummary(rows) {
     rows = (rows || []).filter(function (r) { return !!r; });
-    var picks = rows.filter(function (r) { return r.pick && r.pick !== 'none'; }), first = picks.filter(function (r) { return r.pick === 'first'; }).length;
+    var picks = rows.filter(function (r) { return r.pick && r.pick !== 'none' && r.pick !== 'plain'; }), first = picks.filter(function (r) { return r.pick === 'first'; }).length;
     return { picks: picks.length, first: first, line: picks.length ? 'Read the question: ' + first + ' of ' + picks.length + ' right first time.' : '',
       rows: rows.map(function (r) {
         return { where: r.where === 'checkup' ? 'check-up' : 'word problem', skill: r.skill || null, goal: r.goal || null,
@@ -395,7 +407,7 @@
       }) };
   }
 
-  return { applies: applies, build: build, plan: plan, questionOf: questionOf, letOf: letOf, askedUnit: askedUnit, unitsOf: unitsOf,
+  return { applies: applies, plainCheckup: plainCheckup, build: build, plan: plan, questionOf: questionOf, letOf: letOf, askedUnit: askedUnit, unitsOf: unitsOf,
     pickInit: pickInit, pickStep: pickStep, pickView: pickView, ownWordsOk: ownWordsOk, proof: proof, teacherSummary: teacherSummary,
     fill: fill, config: config, UNITS: UNITS.map(function (u) { return u.id; }), GOALS: Object.keys(GOALS), STATS: Object.keys(STATS) };
 }));
