@@ -670,7 +670,10 @@ reteach box reads in its 7-day view.
 
 Before the work box of a word problem and before the answer box of a quick check-up question, the student types what
 the question wants in their own words, picks what the answer will be from three choices and sees "Find: …" over the
-work; in the check-up a right answer also needs one step of the student's own. What the student types in "In your own
+work; in the check-up a right answer also needs one step of the student's own. Since December 19, 2026, a plain
+check-up question (a Simplify, an Evaluate, a Factor, one equation or inequality, no story) skips the own words and the
+pick, so nothing is typed there but the work, and its teacher row says the pick was not asked ("not asked (a plain
+question)", counted out of "Read the question"). What the student types in "In your own
 words" is never graded, never sent (not to the class server, not to the AI coach, which never sees it), never stored in
 the browser and never put in the save code: it stays in the page's memory only while that problem or question shows, as
 the student's own note over the work, and it is dropped as soon as another problem or question opens (the browser
