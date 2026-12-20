@@ -1048,8 +1048,8 @@
     siBusy(true);
     var g = ++gen;
     api('GET', '/api/class/' + code + '/totals', key).then(function (r) {
-      if (g !== gen) return;
       siBusy(false);
+      if (g !== gen) return;   // the page moved on meanwhile (a new class made, a private link opened): this answer is dropped
       if (r.status === 200 && r.body.periods) {
         siReset();
         openClass(code, key, 'memory', r.body);
@@ -1065,6 +1065,7 @@
   // the dashboard of a class whose key the page holds in memory (a typed sign-in, "Open my dashboard"): the address is
   // left as it is, so the key is never in it; with the totals the sign-in already has, no second request
   function openClass(code, key, via, data) {
+    gen++;
     state.view = 'dashboard'; state.via = via; state.code = code; state.key = key; state.set = []; state.opts = {};
     state.made = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.answersOpen = false; state.warm = null;
     state.period = 'today'; state.paused = false; state.fails = 0; state.timedError = false; state.loading = false; state.timed = false;
@@ -1360,6 +1361,7 @@
 
   // ---------------------------------------------------------------- actions
   function makeClass() {
+    gen++;   // a sign-in still on its way never takes the screen that shows the new key once
     state.loading = true; state.error = ''; render();
     api('POST', '/api/class').then(function (r) {
       state.loading = false;
