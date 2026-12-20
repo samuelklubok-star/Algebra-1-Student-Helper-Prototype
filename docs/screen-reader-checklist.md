@@ -78,11 +78,27 @@ off.
 | Jump to the next heading | **Control + Option + Command + H** |
 | Type in a text box | Move to it and type |
 
-## The 9 flows
+## The 10 flows
 
-Each flow names the recorded snapshots it goes with (`test/aria/…yml`) and keeps their number (flow 9 has none yet). The
-flows come in the order that needs the least set-up, so flow 5 is third: 1, 2, 5, 3, 4, 6, 7, 8, then flow 9 in a new
-tab. If what you hear has the right words in a different order than the sheet, write that down too.
+Each flow names the recorded snapshots it goes with (`test/aria/…yml`) and keeps their number (flows 0 and 9 have none
+yet). The flows come in the order that needs the least set-up, so flow 5 is fourth: 0, 1, 2, 5, 3, 4, 6, 7, 8, then flow
+9 in a new tab. If what you hear has the right words in a different order than the sheet, write that down too.
+
+### Flow 0: the page opens on the quick check-up (3 minutes)
+
+Since December 20, 2026 the page starts with the quick check-up, and a student cannot skip it: it comes before any
+practice (a link from a teacher that picks problems opens them instead, as in flow 9). A student who comes back with a
+save code loads it from the first card. This flow does that with the save code of flow 7, so the flows after it have
+done skills to work with. No recorded snapshot yet.
+
+| # | Do | You should hear | OK? | Notes |
+|---|---|---|---|---|
+| 0.1 | Load the page in a new tab and listen, pressing nothing. | You are on a heading, read first: **Quick check-up**, then **Let’s find a good place to start. There are no grades here.** The page does not say a number of questions or minutes. | ☐ | |
+| 0.2 | Read on. | **Just getting started.** (how far along you are, in words), a sentence about one skill as a heading, **Can you do this?**, **For example:**, one example problem, then the buttons **I can do this**, **Not sure**, **New to me** and **I have a save code**. There is no **Stop for now** and no button to skip, and the two tabs **Practice** and **Skill tree** are not there yet. | ☐ | |
+| 0.3 | Press **I have a save code**. | It says that it opened ("expanded"), and you land in a text box named **Have a save code? Type it here.** Then the button **Load my tree**. | ☐ | |
+| 0.4 | Type `ABCD-EFGH` and press **Load my tree**. | **That code doesn’t match. Check each letter and number, then try again.**, read by itself. You are still on the check-up. | ☐ | |
+| 0.5 | Clear the box and type the save code of flow 7, `0H60-00CG-0000-042M-V153-4J0J-W2MB-GKN` (the dashes can be left out), then press **Load my tree**. | You are taken to: **Welcome back. Your tree is loaded with 10 done skills.** You are on the Skill tree tab's world map, and the tabs **Practice** and **Skill tree** are back. | ☐ | |
+| 0.6 | Move to the tabs and press **Practice**. | **Practice** is now "selected". Flow 1 starts here. | ☐ | |
 
 ### Flow 1: type a problem and check it (4 minutes)
 
@@ -90,7 +106,7 @@ Snapshots: `1-type-a-problem.yml`, `1-sheet-flagged-line.yml`, `1-feedback.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 1.1 | Load the page. Jump by headings from the top. | **Algebra Step Checker** (heading level 1), then **Today’s session** (level 2), **Pick a problem** (level 2), **Show your work** (level 2), **Feedback** (level 2). No level is skipped. | ☐ | |
+| 1.1 | After flow 0, on the Practice tab, jump by headings from the top. | **Algebra Step Checker** (heading level 1), then **Today’s session** (level 2), **Pick a problem** (level 2), **Show your work** (level 2), **Feedback** (level 2). No level is skipped. | ☐ | |
 | 1.2 | Under "Pick a problem", press **Or pick a problem myself** (it is closed at first). Then press **Other ways to practice**, the closed line at the end of the topics, and press **My own problem**. | **Or pick a problem myself** says it is closed ("collapsed"), then open ("expanded"). Inside: a row of topics, each one a "tab": **Numbers**, **Equations**, …, then **Other ways to practice** (collapsed, then expanded) with **My own problem**, **Find the mistake** and more. Then a text box named **Type your problem**. | ☐ | |
 | 1.3 | Type `Solve 3x + 5x + 4 = 20` in the box and press **Use this problem**. | The box is now named **Is this your problem?**, then the button **Yes, use this problem**, then **The checker reads: Solve 3x + 5x + 4 = 20**. Then a second box, **Your steps, one per line (if you already have them)**, with **Paste or type them. They are checked when you use the problem.** Leave that box empty. | ☐ | |
 | 1.4 | Press **Yes, use this problem**. | You land in a text box named **Step 1**. | ☐ | |
@@ -149,11 +165,11 @@ Snapshots: `4-check-up-card.yml`, `4-check-up-question.yml`.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 4.1 | Still on the Skill tree tab, find **Quick check-up** and press **Check what I already know (optional)** (its description says about how many minutes it takes, and that you can skip it). | You land on the card's heading, a sentence about one skill, like **Add and subtract positive and negative numbers, like −7 + 3 or 5 − (−2).** Before it: **Card 1 of up to 10**. | ☐ | |
+| 4.1 | Still on the Skill tree tab, find **Quick check-up** and press **Check what I already know (optional)** (its description says it is a few quick cards, and that you can skip it). | You land on the card's heading, a sentence about one skill, like **Add and subtract positive and negative numbers, like −7 + 3 or 5 − (−2).** Before it: **Just getting started.** (in words; never a count). | ☐ | |
 | 4.2 | Read the card. | **Can you do this?**, **For example:**, one example problem, then three buttons in a group: **I can do this**, **Not sure**, **New to me**. Then **Stop for now**. | ☐ | |
-| 4.3 | Press **I can do this** on each card until a card says **Your turn** (it comes within a few cards). | The heading **Your turn**, a problem, **Work it out on paper. Then type only your final answer.**, a text box named **Your final answer**, a group **Insert a math symbol**, and the buttons **Next**, **Not sure yet**, **Go back**, **Stop for now**. | ☐ | |
-| 4.4 | Move into the box **Your final answer**. | The box's name, and with it the problem and the sentence about working on paper (so you do not have to go back to find the problem). | ☐ | |
-| 4.5 | Type an answer and press **Next**. If another **Your turn** or **One more like this** screen comes (now or later; it has no **New to me** button), press **Not sure yet**. On every other card press **New to me**. When it asks **Want to try one anyway?** press **Skip**, and when it says **Thanks. On to the next one.** press **Next**. | The cards count up (**Card 3 of up to 10** …) and you land on each new card's heading. Nothing ever says "wrong", "test" or "score". | ☐ | |
+| 4.3 | Press **I can do this** on each card until a card says **Try this one** (it comes within a few cards). | The heading **Try this one**, a problem, **Work it out on paper. Then type your answer here.**, a text box named **Your answer**, a group **Insert a math symbol**, and the buttons **Next**, **Not sure yet**, **Go back**, **Stop for now**. There is no "In your own words" box and nothing asks for a written step. | ☐ | |
+| 4.4 | Move into the box **Your answer**. | The box's name, and with it the problem and the sentence about working on paper (so you do not have to go back to find the problem). | ☐ | |
+| 4.5 | Type an answer and press **Next**. If another **Try this one** or **One more like this** screen comes (now or later; it has no **New to me** button), press **Not sure yet**. On every other card press **New to me**. When it asks **Want to try one anyway?** press **Skip**, and when it says **Thanks. On to the next one.** press **Next**. | You land on each new card's heading; the line before it says how far along you are in words (**You’re partway through.** …), never a number. Nothing ever says "wrong", "test" or "score". | ☐ | |
 | 4.6 | At the end, read the screen. | A heading that says your tree is ready, **Your starting point:** and a skill's name, then **Start today’s session**, **Show your teacher**, **See my tree**. | ☐ | |
 
 ### Flow 6: "Today’s session" (5 minutes)
@@ -188,7 +204,7 @@ nothing about any person):
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 7.1 | On the Skill tree tab, find the box **Have a save code? Type it here.**, type the code (the dashes can be left out) and press **Load my tree**. | You are taken to: **Welcome back. Your tree is loaded with 10 done skills.** | ☐ | |
+| 7.1 | If you did flow 0, the code is loaded already: go on to 7.2. Otherwise, on the Skill tree tab, find the box **Have a save code? Type it here.**, type the code (the dashes can be left out) and press **Load my tree**. | You are taken to: **Welcome back. Your tree is loaded with 10 done skills.** | ☐ | |
 | 7.2 | Find the button **Regents practice · 9 questions** (the number can differ) and read around it. | **Questions like the ones on the Regents. Nothing is timed.**, then a switch named **Mix in every topic** (it says "off" or "not checked") and **This adds topics you have not finished yet.**, then a second switch, **Like the real day**, with **Bigger text, the formula sheet open and no hints. You see how each question went at the end.** Leave both switches off. | ☐ | |
 | 7.3 | Press **Regents practice · 9 questions**. | You land on the heading **Question 1 of 9**. Around it: **Regents practice · 9 questions** and **Multiple choice · 2 credits**. | ☐ | |
 | 7.4 | Read the question. | The question, **Choose one answer.**, and a group **Choices** with four buttons named **(1) …**, **(2) …**, **(3) …**, **(4) …**; after **Next question** and **Stop for now**, the button **Hide the formula sheet** (on a phone: **Show the formula sheet**). | ☐ | |
@@ -220,7 +236,7 @@ with their own problems (the teacher page makes both). Here five easy problems f
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 9.0 | First, a link that only names the class's unit. Open a new tab with the student page and put `?unit=equations` at the end of its address (with `&` in place of the `?` if the address already has one). Load it and press nothing. Move to the button **Start today’s session**. | The button's name, then what it is about: the session's sentence about today's skill, and **Your class is on Equations and inequalities. This skill comes first.** (today's skill leads into the class's unit). Close this tab. | ☐ | |
+| 9.0 | First, a link that only names the class's unit. Open a new tab with the student page and put `?unit=equations` at the end of its address (with `&` in place of the `?` if the address already has one). Load it. It opens on the quick check-up (flow 0; a unit alone does not skip it): press **New to me** on every card, **Skip** when it asks **Want to try one anyway?**, **Next** after **Thanks. On to the next one.**, and on the last screen **See my tree**. Then move to the button **Start today’s session** on the map. | The button's name, then what it is about: the session's sentence about today's skill, and **Your class is on Equations and inequalities. This skill comes first.** (today's skill leads into the class's unit). Close this tab. | ☐ | |
 | 9.1 | Open a new tab with the student page, and put this at the end of its address: `?p=Simplify -5 + 7&p=Simplify -3 + 9&p=Solve x + 4 = 9&p=Simplify 2x + 3x&p=Simplify -8 + 2` (if the address already has a `?` in it, start with `&` in place of the `?`). Load it. | Under "Pick a problem", the topic **From your teacher** is the selected tab, with **Your teacher picked these 5 problems for you.** The first problem is on the sheet. | ☐ | |
 | 9.2 | Move to the box **Step 1**, type `2` and press **Check my work**. | **Every step checks out** and **You did every step on your own.** You land on the button **Next problem**. | ☐ | |
 | 9.3 | Press **Next problem**. Do the next three problems the same way: type `6`, then `x = 5`, then `5x`, each time **Check my work** and then **Next problem**. | Each one checks out the same way. After the fourth one a quick question asks why 2x and 3x go together; you can leave it. | ☐ | |
@@ -235,13 +251,13 @@ named **Cambiar a español**). The screen reader should change to a Spanish voic
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| S.1 | Load the page with `?lang=es`. | The two tabs are **Práctica** and **Árbol de habilidades**. The voice is a Spanish one (or English reading Spanish words: write down which). | ☐ | |
+| S.1 | Load the page with `?lang=es` in a new tab. Press **Ya tengo un código**, type the save code of flow 7 and press **Cargar mi árbol**. | First the check-up's heading, **Chequeo rápido** and **Busquemos un buen lugar para empezar. Aquí no se califica nada.**; after the code, **Hola de nuevo. Tu árbol está cargado con 10 habilidades hechas.** and the two tabs **Práctica** and **Árbol de habilidades**. The voice is a Spanish one (or English reading Spanish words: write down which). | ☐ | |
 | S.2 | Flow 1 in Spanish: topic **Mi propio problema**, type `Resuelve 3x + 5x + 4 = 20`, press **Usar este problema**. | **¿Es este tu problema?**, **Sí, usar este problema**, **El revisor lee:** Resuelve 3x + 5x + 4 = 20, then the box **Tus pasos, uno por línea (si ya los tienes)**. | ☐ | |
 | S.3 | Press **Sí, usar este problema**. Type `2x + 4 = 20`, `2x = 16`, `x = 8` and press **Revisar mi trabajo**. | **Veamos la línea 1**, then **Parece un desliz con juntar los términos de un mismo lado. La línea 1 no sale del problema.** | ☐ | |
 | S.4 | Go back to the box **Paso 1**, then to **Paso 2**. | **Paso 1** … **Vuelve a mirar la línea 1, en 2.** and **Paso 2** … **Todavía sin revisar**. | ☐ | |
 | S.5 | Press **Quiero una pista**. | **Pista 1**, **¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.**; with the AI coach on, the source **Pista del programa**, with it off no source line; then the button **Todavía no lo entiendo**. | ☐ | |
-| S.6 | Flow 4 in Spanish: tab **Árbol de habilidades**, press **Ver lo que ya sé (opcional)**. | **Tarjeta 1 de 10 como máximo**, a skill in Spanish, **¿Sabes hacer esto?**, **Por ejemplo:**, and the buttons **Sé hacerlo**, **No sé bien**, **Es nuevo para mí**, **Parar por ahora**. | ☐ | |
-| S.7 | Press **Sé hacerlo** until a card says **Tu turno**. | **Resuélvelo en papel. Luego escribe solo tu respuesta final.**, a box named **Tu respuesta final**, a group **Insertar un símbolo matemático**, and **Siguiente**, **Todavía no sé**, **Volver atrás**, **Parar por ahora**. | ☐ | |
+| S.6 | Flow 4 in Spanish: tab **Árbol de habilidades**, press **Ver lo que ya sé (opcional)**. | **Apenas empiezas.**, a skill in Spanish, **¿Sabes hacer esto?**, **Por ejemplo:**, and the buttons **Sé hacerlo**, **No sé bien**, **Es nuevo para mí**, **Parar por ahora**. | ☐ | |
+| S.7 | Press **Sé hacerlo** until a card says **Intenta esta**. | **Resuélvelo en papel. Luego escribe aquí tu respuesta.**, a box named **Tu respuesta**, a group **Insertar un símbolo matemático**, and **Siguiente**, **Todavía no sé**, **Volver atrás**, **Parar por ahora**. | ☐ | |
 | S.8 | Listen for English. | No English word is left on these screens, and the words "prueba", "examen", "nota" and "puntaje" are never said. | ☐ | |
 
 ## "Read aloud" and a screen reader (2 minutes)
