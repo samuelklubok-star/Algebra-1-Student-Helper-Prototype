@@ -519,7 +519,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   Tested by `test/look-pieces.js` and `test/e2e.js` (`E2E_ONLY=look-celebrate`, Web Audio replaced by a recorder).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
-  tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes. Since Part 4 of the six
+  tests it with the API mocked. Also serves `/teacher` (the Teacher app; `/teacher/` and `/teachers` answer 302 to it)
+  and the `/api/class` routes. Since Part 4 of the six
   improvements it sends its pages gzipped (Node's own `zlib`) to a client whose `Accept-Encoding` takes gzip
   (`readsGzip`: "gzip;q=0" refuses it) and plain to any other; the page is the same after unzipping.
 - `server/classes.js` – class totals for the teacher dashboard: counts per class code
@@ -557,6 +558,25 @@ this one describes the layout at more length, file by file. If they disagree, th
   class code, 7/30-day totals, delete all, and "Make a link for my class", ideas step 2, under Teacher links below, with
   its "Unit" picker, ideas step 5, under Class pacing below; "What to reteach tomorrow", ideas step 4, below; "Read a
   card code", ideas step 6, under `src/cardcode.js` above). English only, like the teacher view.
+  The Teacher app (the owner's decision, December 20, 2026): the page is its own app ("Teacher app", a header line
+  saying it is for teachers and where students go), signed in to with a class code and its teacher key, no password and
+  no account; students use the student app at home with no code or join for a class activity. The first screen (no
+  valid `#c=…&k=…`) is `#t-gate`: "Sign in to your class" (`#si-code`, `#si-key` a password field with `#si-show`,
+  `#si-go`; one panel built once, `si.node`, a form with no action or field names) beside "Make a new class"
+  (`#btn-make`), then the card code reader and both link makers as before. A typed sign-in (`signIn`) is the existing
+  `GET /api/class/:code/totals` with a Bearer key, no new route: a wrong code or key, or one in the wrong shape, gets one
+  line (`SI_BAD`) that never says which part; a 429 says how long to wait from Retry-After. The key then lives in memory
+  only (`openClass(…, 'memory')`): never in storage, a cookie or the address, the fields emptied. The new class's screen
+  (`renderMade`) shows the code and key once (`#made-code`, `#made-key` in groups of four; "Save these. You need them to
+  sign in. We can't show the key again."), `#made-copy`, `#made-print`, the private link as the optional
+  `#private-link` ("Copy my private sign-in link", its words say it carries the key), and `#open-dashboard` signs in
+  from memory. The private link still signs in in one step (`state.via = 'link'`). "Sign out" (`#t-signout`, in the
+  header on a dashboard) forgets the code, key and totals and takes the # part out of the address without a history
+  entry; a generation counter (`gen`) drops answers for an earlier sign-in. The plain print title is "Teacher app ·
+  Algebra Step Checker". On the class server the student page's closed "For teachers" box ends with one link to it
+  (`teacherAppLink` in `src/app.js`, `ft-teacher-app`; none in a Claude Artifact); the join box says "Doing this in
+  class? Type your class code, or press Cancel to practice on your own." (`class-form-note`, EN and ES). Tested by
+  `test/server.js` and `test/e2e.js` (`E2E_ONLY=teacher-app`).
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template (ideas step 2 adds the paragraph on typed problems in a link and the link maker, ideas step 4 the one on "What
   to reteach tomorrow", ideas step 5 the one on class pacing, ideas step 6 the one on card codes, ideas step 7 the one on
