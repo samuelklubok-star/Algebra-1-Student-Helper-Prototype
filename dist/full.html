@@ -42171,11 +42171,11 @@ StepCheckBoot.add("app.js", (function () {
     qcAct({ type: 'answer', right: right });
   }
   function qcDots(Gq) {
-    var st = Gq.st, Q = Gq.Q, N = 5;
+    var st = Gq.st, Q = Gq.Q, N = 5, sc = st.screen || {};
     var f = Math.min(1, Math.max((st.cards || 0) / (Q.maxCards || 1), (st.questions || 0) / (Q.maxQuestions || 1)));
     var lit = Math.max(1, Math.min(N, Math.ceil(f * N - 1e-9))), dots = h('span', { class: 'qc-dots__row', 'aria-hidden': 'true' });
     for (var i = 0; i < N; i++) dots.appendChild(h('span', { class: 'qc-dot' + (i < lit ? ' is-lit' : '') }));
-    return h('p', { class: 'diag-count qc-dots', id: 'qc-count', 'data-lit': String(lit) }, dots,
+    return h('p', { class: 'diag-count qc-dots', id: 'qc-count', 'data-lit': String(lit), 'data-card': String(sc.kind === 'card' ? sc.n : Math.max(1, st.cards || 0)) }, dots,
       h('span', { class: 'sr-only', text: t(f < 0.34 ? 'qc-dots-start' : f < 0.7 ? 'qc-dots-mid' : 'qc-dots-end') }));
   }
   function qcBtn(id, cls, icon, words, fn) {
