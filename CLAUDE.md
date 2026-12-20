@@ -372,7 +372,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   teacher's link, "My own problem", "Check my work" and the opening sample on the sheet are as before. Tested by
   `test/e2e.js` `E2E_ONLY=open-checkup` and `E2E_ONLY=open-only`; every older browser check runs with both off
   (`NO_OPEN_CHECKUP`, `NO_OPEN_ONLY`, chained like `NO_ASKING`, through `openOptOuts` in every page opener and in
-  `test/core.js`'s; `{ openCheckup: true }` / `E2E_OPEN_CHECKUP=1`, `{ openOnly: true }` / `E2E_OPEN_ONLY=1` turn them on).
+  `test/core.js`'s; `{ openCheckup: true }` / `E2E_OPEN_CHECKUP=1`, `{ openOnly: true }` / `E2E_OPEN_ONLY=1` turn them on;
+  `scripts/coach-eval.js` turns `openOnLoad` off for its own visits, which start on "My own problem").
   `test/asking.js` checks the asking rules on the older switches and the shipped ones; `test/diagnostic.js` lists the quick
   start's false credit with noise (2.1%, the proof off) with the known misses. `docs/privacy/privacy-review.md` has its
   paragraph; `docs/screen-reader-checklist.md` starts with flow 0.
