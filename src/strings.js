@@ -174,8 +174,12 @@
     'diag-close': 'See my tree',
     // the quick check-up (step N): cards along short chains, a done screen with Start here, region checks
     'qc-aria': 'Quick check-up',
-    // the check-up is optional (November 2026): "Today's session" is the way in; the check-up is an outlined button
+    // the check-up is optional (November 2026): "Today's session" is the way in; the check-up is an outlined button.
+    // Since the owner's decision of December 20, 2026 the full page also opens on it once a visit (the opening check-up):
+    // its first card says what it is for (qc-open-why, under qc-title in one heading) and offers qc-open-skip and qc-open-code
     'qc-title': 'Quick check-up',
+    'qc-open-why': 'A few quick questions to find your starting point.',
+    'qc-open-skip': 'Skip for now', 'qc-open-code': 'I have a save code',
     'qc-intro': 'Show what you already know, so you can skip ahead.',
     'qc-start': 'Check what I already know (optional)',
     'qc-optional-note': 'About {minutes} minutes. Skip it if you like.',
@@ -1908,6 +1912,8 @@
     'diag-close': 'Ver mi árbol',
     'qc-aria': 'Chequeo rápido',
     'qc-title': 'Chequeo rápido',
+    'qc-open-why': 'Unas preguntas rápidas para encontrar tu punto de partida.',
+    'qc-open-skip': 'Saltar por ahora', 'qc-open-code': 'Ya tengo un código',
     'qc-intro': 'Muestra lo que ya sabes para avanzar más rápido.',
     'qc-start': 'Ver lo que ya sé (opcional)',
     'qc-optional-note': 'Unos {minutes} minutos. Puedes saltarlo si quieres.',

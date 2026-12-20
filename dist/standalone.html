@@ -969,6 +969,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* the quick check-up (step N): one card per screen, three labeled buttons with icons, at least 44 px tall */
 .qc .qc-head { font-size: var(--step-1); line-height: 1.35; }
 .qc .qc-ask { font-weight: 700; margin: 0; }
+/* the opening check-up (the owner's decision of December 20, 2026): one heading on the first card, the check-up's name
+   over the line that says what it is for; the save box under the card's quiet buttons, set apart by a dashed rule */
+.qc .qc-open { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; font-size: var(--step-2); line-height: 1.25; }
+.qc-open__why { font-size: var(--step-0); font-weight: 600; color: var(--ink-2); line-height: 1.4; }
+.qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
+.qc-open-loaded { font-weight: 700; }
 /* "For example": the sample problem on a soft desk note with a sunny edge */
 .qc-sample { border: 1px solid var(--rule); border-left: 4px solid var(--mark); padding: var(--space-2) var(--space-4) var(--space-3); background: var(--desk); border-radius: var(--radius-sm); }
 .qc-sample__label { margin: 0; font-size: var(--step--1); color: var(--ink-2); font-weight: 700; }
@@ -16395,6 +16401,8 @@ StepCheckBoot.add("strings.js", (function () {
     'diag-close': 'See my tree',
     'qc-aria': 'Quick check-up',
     'qc-title': 'Quick check-up',
+    'qc-open-why': 'A few quick questions to find your starting point.',
+    'qc-open-skip': 'Skip for now', 'qc-open-code': 'I have a save code',
     'qc-intro': 'Show what you already know, so you can skip ahead.',
     'qc-start': 'Check what I already know (optional)',
     'qc-optional-note': 'About {minutes} minutes. Skip it if you like.',
@@ -18008,6 +18016,8 @@ StepCheckBoot.add("strings.js", (function () {
     'diag-close': 'Ver mi árbol',
     'qc-aria': 'Chequeo rápido',
     'qc-title': 'Chequeo rápido',
+    'qc-open-why': 'Unas preguntas rápidas para encontrar tu punto de partida.',
+    'qc-open-skip': 'Saltar por ahora', 'qc-open-code': 'Ya tengo un código',
     'qc-intro': 'Muestra lo que ya sabes para avanzar más rápido.',
     'qc-start': 'Ver lo que ya sé (opcional)',
     'qc-optional-note': 'Unos {minutes} minutos. Puedes saltarlo si quieres.',
@@ -20043,7 +20053,7 @@ StepCheckBoot.add("tree-config.js", (function () {
       }
     },
 
-    diagnostic: { mode: 'quick', maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
+    diagnostic: { mode: 'quick', openOnLoad: true, openSkip: ['set', 'p', 'skill', 'standard'], maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       quick: {
         branches: ['foundations', 'linear-equations', 'expressions', 'linear-functions', 'functions'],
         spine: {
@@ -40908,7 +40918,7 @@ StepCheckBoot.add("app.js", (function () {
       return raRead([$('feedback-body').querySelector('.verdict'), c.querySelector('figcaption')]);
     },
     example: function () { return raRead([$('feedback-body').querySelector('.exm .exm-card')]); },
-    checkup: function () { var el = $('tree-diag'); return el && !el.hidden ? raRead([el], '.diag-count, .qc-region, .qc-choices, .qc-foot, .qc-done-acts, .keys, .diag-actions, .diag-note') : ''; },
+    checkup: function () { var el = $('tree-diag'); return el && !el.hidden ? raRead([el], '.diag-count, .qc-region, .qc-choices, .qc-foot, .qc-open-load, .qc-done-acts, .keys, .diag-actions, .diag-note') : ''; },
     find: function () {
       var ol = $('find-lines'), box = $('find'), phase = box ? box.getAttribute('data-phase') : '', out = [raRead([$('find-intro'), $('find-problem')])];
       if (!ol) return '';
@@ -42008,12 +42018,14 @@ StepCheckBoot.add("app.js", (function () {
     var m = /^[\s\S]*?[.!?](\s|$)/.exec(d);
     return (m ? m[0] : d).trim() || skillName(id);
   }
-  function qcStart(region) {
+  function qcStart(region, opts) {
     if (qcBusy()) return;
     if (tree.qc && tree.qc.stopped) tree.qcPaused = tree.qc;
     tree.diagUsed = tree.diagUsed || {};
     var Q = qcPlan(region);
-    tree.qc = { Q: Q, st: QK.init(Q, { done: qcDoneMap(), used: tree.diagUsed }), region: region || null, note: '', typed: '', again: false, finished: false, stopped: false, marked: 0, teacher: false, otherOpen: false };
+    tree.qc = { Q: Q, st: QK.init(Q, { done: qcDoneMap(), used: tree.diagUsed }), region: region || null, note: '', typed: '', again: false, finished: false, stopped: false, marked: 0, teacher: false, otherOpen: false,
+      opening: !region && !!(opts && opts.opening) };
+    OPEN.loaded = null;
     if (tree.qc.st.screen.kind === 'done') { qcFinish(); return; }
     renderTree();
     renderQuick(true);
@@ -42043,6 +42055,7 @@ StepCheckBoot.add("app.js", (function () {
     Gq.marked = (Gq.marked || 0) + tree.cat.ids.filter(qcIsDone).length - before;
     Object.keys(st.used || {}).forEach(function (k) { tree.diagUsed[k] = true; });
     Gq.finished = true; Gq.stopped = !!st.stopped; Gq.result = res;
+    if (Gq.opening && OPEN.state === 'open') OPEN.state = 'finished';
     if (!Gq.region) tree.qcTaken = true;
     var F = tree.qcFound || (tree.qcFound = { right: [], credited: [], canThen: [], newTo: [], units: {} });
     res.right.forEach(function (id) { if (F.right.indexOf(id) < 0) F.right.push(id); F.units[unitOf(id)] = true; });
@@ -42133,9 +42146,10 @@ StepCheckBoot.add("app.js", (function () {
     el.setAttribute('aria-label', t('qc-aria'));
     el.classList.add('qc');
     ssRenderTree();
-    var Gq = tree.qc, head = null;
+    var Gq = tree.qc, head = null, openHead = null;
     if (!Gq || (Gq.finished && Gq.closed)) {
       var any = !!tree.qcTaken;
+      if (OPEN.state === 'code' && OPEN.loaded) el.appendChild(h('p', { class: 'field-note save-note qc-open-loaded', id: 'qc-open-loaded', role: 'status', tabindex: '-1', text: t(OPEN.loaded.key, { n: OPEN.loaded.n }) }));
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
       el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro') }));
       var paused = qcResumable();
@@ -42149,10 +42163,11 @@ StepCheckBoot.add("app.js", (function () {
     }
     if (Gq.region) el.appendChild(h('p', { class: 'eyebrow qc-region', text: t('qc-region-title', { region: branchName(Gq.region) }) }));
     if (Gq.finished) { renderQuickDone(el, focus); return; }
-    var s = Gq.st.screen, max = Gq.Q.maxCards;
+    var s = Gq.st.screen, max = Gq.Q.maxCards, open1 = qcOpenFirst();
     if (s.kind === 'card') {
+      if (open1) { openHead = qcOpenHead(); el.appendChild(openHead); }
       el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: s.n, max: max }) }));
-      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill }, mathKeep(qcFirstSentence(s.skill)));
+      head = h(open1 ? 'h4' : 'h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill }, mathKeep(qcFirstSentence(s.skill)));
       el.appendChild(head);
       el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
       if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill])), gdGivenFigs(s.sample.text, s.sample.textEs, el)));
@@ -42161,7 +42176,7 @@ StepCheckBoot.add("app.js", (function () {
         qcBtn('qc-can', 'btn--primary', 'check', t('qc-can'), function () { qcAct({ type: 'rate', value: 'can' }); }),
         qcBtn('qc-not-sure', 'btn--ghost', 'question', t('qc-not-sure'), function () { qcAct({ type: 'rate', value: 'not-sure' }); }),
         qcBtn('qc-new', 'btn--ghost', 'sparkle', t('qc-new'), function () { qcAct({ type: 'rate', value: 'new' }); })));
-      qcFoot(el);
+      if (open1) qcOpenFoot(el); else qcFoot(el);
     } else if (s.kind === 'question') {
       el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: Math.max(1, Gq.st.cards), max: max }) }));
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t(s.retry ? 'qc-turn-again' : 'qc-turn') });
@@ -42216,7 +42231,7 @@ StepCheckBoot.add("app.js", (function () {
       el.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', 'next', t('qc-next'), function () { qcAct({ type: 'next' }); })));
       qcFoot(el);
     }
-    if (focus && head) head.focus();
+    if (focus && head) (openHead || head).focus();
   }
   function renderQuickDone(el, focus) {
     var Gq = tree.qc, n = Gq.marked, shown = qcShown();
@@ -42299,6 +42314,70 @@ StepCheckBoot.add("app.js", (function () {
           var b = document.querySelector('[data-key="nav-map"]');
           if (b) b.focus();
         } }, t('qc-region-not-now'))));
+  }
+
+  var OPEN = { state: null, code: false, typed: '', note: null, loaded: null };
+  function qcOpenCfg() { var c = window.StepCheckTreeConfig; return (c && c.diagnostic) || {}; }
+  function qcOpenLink() {
+    var q = String(window.location.search || ''), keys = qcOpenCfg().openSkip || [];
+    return keys.some(function (k) { return new RegExp('[?&]' + String(k).replace(/[^A-Za-z0-9_-]/g, '') + '=').test(q); });
+  }
+  function qcOpenWanted() {
+    return !!qcOpenCfg().openOnLoad && !coreOn() && featureOn('tree') && treeReady() && qcReady() && qcMode() === 'quick' && !qcOpenLink();
+  }
+  function qcOpenInit() {
+    if (!qcOpenWanted()) return;
+    OPEN.state = 'open';
+    if (tree.view !== 'tree') showView('tree', false, false, true);
+    qcStart(null, { opening: true });
+    if (!tree.qc) { OPEN.state = null; showView('practice'); }
+  }
+  function qcOpenFirst() {
+    var Gq = tree.qc;
+    return !!(Gq && Gq.opening && !Gq.finished && OPEN.state !== 'skipped' && OPEN.state !== 'code' && !Gq.st.hist.length && Gq.st.screen && Gq.st.screen.kind === 'card');
+  }
+  function qcOpenHead() {
+    return h('h3', { class: 'qc-open', id: 'qc-open-title', tabindex: '-1' },
+      h('span', { class: 'qc-open__name', text: t('qc-title') }), h('span', { class: 'sr-only', text: ': ' }),
+      h('span', { class: 'qc-open__why', id: 'qc-open-why', text: t('qc-open-why') }));
+  }
+  function qcOpenFoot(box) {
+    var row = h('div', { class: 'qc-foot qc-open-foot' });
+    row.appendChild(qcBtn('qc-open-skip', 'btn--quiet', 'next', t('qc-open-skip'), qcOpenSkip));
+    if (saveReady()) {
+      var b = qcBtn('qc-open-code', 'btn--quiet', 'unlock', t('qc-open-code'), function () {
+        OPEN.code = !OPEN.code;
+        renderQuick(false);
+        var to = OPEN.code ? $('qc-open-input') : $('qc-open-code');
+        if (to) to.focus();
+      });
+      b.setAttribute('aria-expanded', OPEN.code ? 'true' : 'false');
+      if (OPEN.code) b.setAttribute('aria-controls', 'qc-open-load');
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+    if (!OPEN.code || !saveReady()) return;
+    var L = saveLoadBox({ ids: { box: 'qc-open-load', input: 'qc-open-input', load: 'qc-open-go', note: 'qc-open-note' }, cls: 'qc-open-load', typed: OPEN.typed, note: OPEN.note,
+      onType: function (v) { OPEN.typed = v; }, onLoad: function (v) { OPEN.typed = v; loadCode(v, 'open'); } });
+    if (L.note) L.box.appendChild(L.note);
+    box.appendChild(L.box);
+  }
+  function qcOpenEnd(how) {
+    var Gq = tree.qc;
+    if (Gq && Gq.opening && !Gq.finished) {
+      Object.keys(Gq.st.used || {}).forEach(function (k) { tree.diagUsed[k] = true; });
+      tree.qc = null;
+    }
+    OPEN.state = how; OPEN.code = false; OPEN.note = null; OPEN.typed = '';
+  }
+  function qcOpenSkip() {
+    if (!qcOpenFirst()) return;
+    qcOpenEnd('skipped');
+    renderQuick(false);
+    showView('practice');
+    var to = $('ss-title');
+    if (to && to.getClientRects().length) ssFocus('ss-title');
+    else if ($('view-tab-practice')) $('view-tab-practice').focus();
   }
 
   var UNL = featureOn('unlock') ? window.StepCheckUnlock : null;
@@ -42410,11 +42489,18 @@ StepCheckBoot.add("app.js", (function () {
     (tree.codesMade || (tree.codesMade = {}))[code] = visitEarned();
     return code;
   }
-  function loadCode(text) {
-    var res = SC.decode(text);
+  function loadCode(text, place) {
+    var res = SC.decode(text), opening = place === 'open';
     if (!res.ok) {
       var isCard = res.reason !== 'empty' && res.reason !== 'newer' && CC && CC.decode(text).ok;
-      tree.saveNote = { key: res.reason === 'empty' ? 'save-empty' : res.reason === 'newer' ? 'save-newer' : isCard ? 'save-is-card' : 'save-typo', bad: true };
+      var bad = { key: res.reason === 'empty' ? 'save-empty' : res.reason === 'newer' ? 'save-newer' : isCard ? 'save-is-card' : 'save-typo', bad: true };
+      if (opening) {
+        OPEN.note = bad;
+        renderQuick(false);
+        if ($('qc-open-note')) $('qc-open-note').focus();
+        return;
+      }
+      tree.saveNote = bad;
       renderSave(true);
       return;
     }
@@ -42432,7 +42518,9 @@ StepCheckBoot.add("app.js", (function () {
     sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day > today() ? today() : sn.day; }
     if (gameReady()) gameAbilities();
-    tree.saveNote = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : sn.done.length ? 'save-loaded' : 'save-loaded-none', n: sn.done.length };
+    var loaded = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : sn.done.length ? 'save-loaded' : 'save-loaded-none', n: sn.done.length };
+    tree.saveNote = opening ? null : loaded;
+    if (opening) { qcOpenEnd('code'); OPEN.loaded = loaded; } else OPEN.loaded = null;
     tree.startHere = []; tree.codeLoaded = true;
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
@@ -42440,7 +42528,8 @@ StepCheckBoot.add("app.js", (function () {
     else tree.codeDay = sn && sn.day ? sn.day : tree.codeDay || null;
     renderTree();
     renderSession();
-    renderSave(true);
+    renderSave(!opening);
+    if (opening && $('qc-open-loaded')) $('qc-open-loaded').focus();
   }
   function saveCodeRow(code, ids, done) {
     return h('div', { class: 'save-row' },
@@ -42457,20 +42546,25 @@ StepCheckBoot.add("app.js", (function () {
     el.appendChild(h('h3', { id: 'save-title', text: t('save-title') }));
     el.appendChild(h('p', { text: t('save-text') }));
     el.appendChild(saveCodeRow(code, { code: 'save-code', copy: 'save-copy' }, function (ok) { tree.saveNote = { key: ok ? 'save-copied' : 'save-copy-failed' }; renderSave(true); }));
-    var bad = !!(tree.saveNote && tree.saveNote.bad);
-    var input = h('input', { type: 'text', id: 'save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
-      placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'save-note' : null });
-    input.value = tree.saveTyped || '';
-    input.addEventListener('input', function () { tree.saveTyped = input.value; });
-    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadCode(input.value); } });
-    el.appendChild(h('div', { class: 'save-load' }, h('label', { for: 'save-input', text: t('save-load-label') }),
-      h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: 'save-load', onclick: function () { loadCode(input.value); } }, t('save-load')))));
-    var N = tree.saveNote;
-    if (N) {
-      var note = h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: 'save-note', role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) });
-      el.appendChild(note);
-      if (focusNote && N.key !== 'save-copied') note.focus();
+    var N = tree.saveNote, L = saveLoadBox({ ids: { input: 'save-input', load: 'save-load', note: 'save-note' }, typed: tree.saveTyped, note: N,
+      onType: function (v) { tree.saveTyped = v; }, onLoad: function (v) { loadCode(v); } });
+    el.appendChild(L.box);
+    if (L.note) {
+      el.appendChild(L.note);
+      if (focusNote && N.key !== 'save-copied') L.note.focus();
     }
+  }
+  function saveLoadBox(o) {
+    var ids = o.ids, N = o.note, bad = !!(N && N.bad);
+    var input = h('input', { type: 'text', id: ids.input, class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+      placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? ids.note : null });
+    input.value = o.typed || '';
+    input.addEventListener('input', function () { o.onType(input.value); });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); o.onLoad(input.value); } });
+    var box = h('div', { class: 'save-load' + (o.cls ? ' ' + o.cls : ''), id: ids.box || null }, h('label', { for: ids.input, text: t('save-load-label') }),
+      h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: ids.load, onclick: function () { o.onLoad(input.value); } }, t('save-load'))));
+    var note = N ? h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: ids.note, role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) }) : null;
+    return { box: box, note: note };
   }
 
   var GM = window.StepCheckGame;
@@ -46390,7 +46484,7 @@ StepCheckBoot.add("app.js", (function () {
     });
   }
 
-  function showView(name, focusTab, fromTree) {
+  function showView(name, focusTab, fromTree, noHistory) {
     if (!treeReady()) name = 'practice';
     var was = tree.view;
     if (was === 'tree' && name !== 'tree' && tree.x) tree.x.close({ quiet: true });
@@ -46419,7 +46513,7 @@ StepCheckBoot.add("app.js", (function () {
       renderTree();
       if (tree.x && tree.start) { var ask = tree.start; tree.start = null; tree.x.show(ask, { push: false }); }
       var sh = tree.x ? tree.x.shown() : null;
-      if (sh && window.location.hash !== sh) { try { window.history.pushState(null, '', sh); } catch (e) {  } }
+      if (sh && !noHistory && window.location.hash !== sh) { try { window.history.pushState(null, '', sh); } catch (e) {  } }
     }
   }
   function treeHash(hash) {
@@ -46591,7 +46685,8 @@ StepCheckBoot.add("app.js", (function () {
     renderNameBar();
     renderGame();
     ssRenderTree();
-    if (qcMode() === 'full' || !QK ? !tree.diag || tree.diag.finished : !(qcRunning() && tree.qc.st.screen.kind === 'question')) renderDiag();
+    var typingCode = !!(document.activeElement && document.activeElement.id === 'qc-open-input');
+    if (qcMode() === 'full' || !QK ? !tree.diag || tree.diag.finished : !(qcRunning() && tree.qc.st.screen.kind === 'question') && !typingCode) renderDiag();
     if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();
   }
   function renderTreeLegend() {
@@ -48711,6 +48806,7 @@ StepCheckBoot.add("app.js", (function () {
     AI.init(aiShow).then(aiShow, function () { AI.checked = true; aiShow(); });
     initClasses();
     openTreeLink();
+    qcOpenInit();
     mkInit();
     skipInit();
   }
