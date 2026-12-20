@@ -66,7 +66,9 @@ ok(SS.config === R, 'the module reads the session section of src/steps-config.js
   ok(SS.target({ path: ['x', 'y'] }) === 'x', 'target: with no status function, the first on the path');
   ok(SS.target({ startHere: ['a', 'b'], path: [], statusOf }, { config: { targetStatuses: ['working'] } }) === null, 'target: the statuses are config');
 
-  // the check-up is optional (the owner's choice, November 2026): "Today's session" is the way in from the first visit on
+  // the check-up is optional (the owner's choice, November 2026): "Today's session" is each tab's start button from the
+  // first visit on (since December 20, 2026 the full page opens on the check-up first, src/app.js qcOpenInit; primary()
+  // still names a tab's one start button)
   ok(SS.primary({ doneCount: 0, codeLoaded: false, checkup: { finished: false, stopped: false }, target: 'b' }) === 'session', 'primary: a new visit -> the session (the check-up is optional)');
   ok(SS.primary({ doneCount: 0, codeLoaded: false, checkup: null }) === 'session' && SS.primary({}) === 'session' && SS.primary() === 'session', 'primary: nothing known yet -> the session');
   ok(SS.primary({ doneCount: 0, codeLoaded: false, checkup: { finished: true }, target: 'b' }) === 'session', 'primary: the check-up finished -> the session');

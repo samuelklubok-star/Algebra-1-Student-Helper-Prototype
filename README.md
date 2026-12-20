@@ -90,7 +90,9 @@ know get about a third fewer skills credited that they do not know); "Not sure y
 skills over it, so each question decides many skills. At the end the known skills are marked done on the tree. It can
 be taken again (it only adds done skills), for example when a save code is lost.
 
-**What is it asking? (step-asking, December 2026).** A word problem and a quick check-up question now start with
+**What is it asking? (step-asking, December 2026).** Since December 20, 2026 this is on word problems only: the
+quick check-up lost its two steps and its step proof, so it does not feel like a test (below). A word problem (and, as
+first built, a quick check-up question) starts with
 the question itself: the student says in a few words what it wants ("In your own words", never graded, with a quiet
 **Skip**), then picks what the answer will be from three choices ("What is it asking?": the right one comes from the
 math engine's reading of the problem, the other two are misreadings of the same problem; a miss gets one hint and one
@@ -103,9 +105,24 @@ other kinds keep them (44 of the 159 questions the check-up can ask). A plain eq
 stay on screen only and are never stored or sent; the teacher's card says "Read the question: n of m right first time".
 Switches: `asking` in `src/steps-config.js`.
 
-**The quick check-up (step N, now the default).** The check-up is optional (November 2026): a new student's way in is
-**Start today's session**, and the check-up is an outlined button, **Check what I already know (optional)** with
-"About 5 minutes. Skip it if you like.", under the session on Practice and in its card on the Skill tree tab. One card per screen names a skill in one sentence with a sample problem
+**The page starts with the quick check-up (December 20, 2026).** The owner's decision reverses the November rule
+(the check-up optional, never the way in): a fresh load of the full page opens on the quick check-up's first card, on
+the Skill tree tab, the focus on one heading, **Quick check-up: Let’s find a good place to start. There are no grades
+here.** There is no skip: the tabs come back at its done screen, and **Not sure** and **New to me** end it quickly. A
+returning student presses **I have a save code** on the first card (the tree's save box; a code that loads ends the
+check-up and shows the world map). A teacher's link that chooses problems (`?set=`, `?skill=`, `?standard=`, `?p=`:
+`diagnostic.openSkip` in `src/tree-config.js`) opens them with no check-up; `?unit=`, `?class=`, `?lang=` and
+`?teacher=1` do not skip it. The check-up shows no count and no minutes (a few soft dots, one quiet line for a screen
+reader), asks "Try this one" with a box named "Your answer", and has no own-words box, pick or written-step proof.
+Nothing is stored: a reload opens it again. `diagnostic.openOnLoad: false` brings back the older start. The core page
+(version 1) opens as before. After it, **practice follows the skill tree, level by level**
+(`progress.practiceOpenOnly`): "Pick a problem", Next, "Practice this skill", Find the mistake, Which move comes
+first?, the like-terms path, the pictures and Regents practice's "Mix in every topic" use only skills open on the tree;
+a teacher's link, "My own problem" and "Check my work" are as before.
+
+**The quick check-up (step N, now the default).** Until December 20, 2026 the check-up was optional (November 2026): a
+new student's way in was **Start today's session**, and the check-up an outlined button, **Check what I already know
+(optional)**, under the session on Practice and in its card on the Skill tree tab (both stay as the way to run it again). One card per screen names a skill in one sentence with a sample problem
 and three buttons, **I can do this**, **Not sure** and **New to me**; "I can do this" opens one question (at most 6
 questions and 10 cards). Every region ends with the same line, "Got it. We'll work on this one together.", so nothing
 is given away. The done screen marks the skills found as done, names the skill to begin with ("Your starting point:

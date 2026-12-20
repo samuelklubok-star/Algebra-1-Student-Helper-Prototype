@@ -1696,7 +1696,8 @@ async function qcScreen(page) {
     const el = document.getElementById('tree-diag'), hd = document.getElementById('qc-head'), pr = document.getElementById('qc-problem');
     const kind = document.getElementById('qc-done') ? 'done' : document.getElementById('qc-can') ? 'card' : document.getElementById('qc-answer') ? 'question' : document.getElementById('qc-yes') ? 'anyway' : document.getElementById('qc-next') ? 'end' : document.getElementById('qc-start') ? 'intro' : 'none';
     const cnt = document.getElementById('qc-count');
-    return { kind, skill: hd ? hd.dataset.skill : null, qkind: hd ? hd.dataset.kind || null : null, key: pr ? pr.dataset.key : null, n: cnt ? cnt.textContent : null,
+    // n: the card's place (data-card: since December 20, 2026 the page shows soft dots and says no count)
+    return { kind, skill: hd ? hd.dataset.skill : null, qkind: hd ? hd.dataset.kind || null : null, key: pr ? pr.dataset.key : null, n: cnt ? Number(cnt.dataset.card) : null,
       focus: document.activeElement ? document.activeElement.id : null, text: el ? el.innerText.replace(/\s+/g, ' ').trim() : '' };
   });
 }
@@ -1849,7 +1850,7 @@ async function quickChecks(browser) {
     await page.focus('#qc-start');
     await page.keyboard.press('Enter');
     let sc = await qcScreen(page);
-    ok('quick, keyboard: card 1 of up to 10, focus on its heading, the warm-up skill, a sample', sc.kind === 'card' && sc.n === 'Card 1 of up to 10' && sc.focus === 'qc-head' && sc.skill === F[0] && !!(await page.$('#qc-sample')), JSON.stringify(sc));
+    ok('quick, keyboard: card 1 (the dots, no count since December 20, 2026), focus on its heading, the warm-up skill, a sample', sc.kind === 'card' && sc.n === 1 && sc.focus === 'qc-head' && sc.skill === F[0] && !!(await page.$('#qc-sample')) && !/Card \d|of up to/.test(sc.text), JSON.stringify(sc));
     const desc = require('../data/skills.json').find((x) => x.id === F[0]).studentDescription;
     ok('quick: the card shows the first sentence of the student description, not the name', (await text(page, '#qc-head')) === desc.split(/(?<=[.!?])\s/)[0].trim(), await text(page, '#qc-head'));
     const labels = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => ({ t: b.textContent, h: b.getBoundingClientRect().height, icon: !!b.querySelector('[aria-hidden="true"]') })));
@@ -1858,7 +1859,7 @@ async function quickChecks(browser) {
     ok('quick, keyboard: Tab from the heading reaches "I can do this"', (await page.evaluate(() => document.activeElement.id)) === 'qc-can');
     await page.keyboard.press('Enter');
     sc = await qcScreen(page);
-    ok('quick, keyboard: "I can do this" on the warm-up: the entry\'s card next, focus on its heading', sc.kind === 'card' && sc.skill === QC_CFG.entry.foundations && sc.focus === 'qc-head' && sc.n === 'Card 2 of up to 10', JSON.stringify(sc));
+    ok('quick, keyboard: "I can do this" on the warm-up: the entry\'s card next, focus on its heading', sc.kind === 'card' && sc.skill === QC_CFG.entry.foundations && sc.focus === 'qc-head' && sc.n === 2, JSON.stringify(sc));
     await tabKey(page); await page.keyboard.press('Enter');
     sc = await qcScreen(page);
     ok('quick, keyboard: "I can do this": the question, focus on its heading', sc.kind === 'question' && sc.skill === QC_CFG.entry.foundations && sc.focus === 'qc-head', JSON.stringify(sc));
@@ -2075,12 +2076,12 @@ async function quickChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 700 }, query: '?lang=es' });
     await qcOpen(page);
-    ok('quick, Spanish: the intro', (await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-diag')).includes('Ver lo que ya sé (opcional)') && (await text(page, '#tree-diag')).includes(' minutos. Puedes saltarlo si quieres.') &&
+    ok('quick, Spanish: the intro', (await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-diag')).includes('Ver lo que ya sé (opcional)') && (await text(page, '#tree-diag')).includes(require('../src/strings.js').es['qc-optional-note']) &&
       !/prueba|examen|puntaje|calificación/i.test(await text(page, '#tree-diag')), await text(page, '#tree-diag'));
     await page.click('#qc-start');
     const es = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => b.textContent.replace(/^\W+/, '')));
     ok('quick, Spanish: Sé hacerlo, No sé bien, Es nuevo para mí', es.join('|') === 'Sé hacerlo|No sé bien|Es nuevo para mí', es.join('|'));
-    ok('quick, Spanish: Tarjeta 1 de 10 como máximo', (await text(page, '#qc-count')) === 'Tarjeta 1 de 10 como máximo');
+    ok('quick, Spanish: no count (December 20, 2026): the dots and "Apenas empiezas." for a screen reader', (await text(page, '#qc-count')) === 'Apenas empiezas.' && (await page.getAttribute('#qc-count .qc-dots__row', 'aria-hidden')) === 'true');
     await page.click('#qc-can'); await page.click('#qc-can');
     ok('quick, 320 px: the phone keys with "More keys" on the question', !!(await page.$('#qc-keys-more')) && (await page.$$eval('#qc-keys .key--more', (k) => k.every((x) => x.offsetParent === null))));
     await page.click('#qc-keys-more');
@@ -5539,7 +5540,7 @@ async function sessionChecks(browser) {
     ok('session: while the check-up runs, the Practice tab\'s optional button says "Back to the quick check-up" (outlined, no note) and "Start today\'s session" stays the one filled button', o.words === STR.en['qc-optional-back'] && /btn--ghost/.test(o.cls) && o.note === null && !o.desc &&
       v.mode === 'session' && (await primaries(page, 'practice')).join() === 'ss-start', JSON.stringify(o) + (await primaries(page, 'practice')));
     await page.click('#ss-checkup');
-    ok('session: ... and it goes back to the same card (nothing restarted)', await page.evaluate(() => !document.getElementById('view-tree').hidden && !!document.getElementById('qc-can') && document.getElementById('qc-count').textContent.includes('1')));
+    ok('session: ... and it goes back to the same card (nothing restarted)', await page.evaluate(() => !document.getElementById('view-tree').hidden && !!document.getElementById('qc-can') && document.getElementById('qc-count').dataset.card === '1'));
     // "New to me" everywhere: the done screen names the starting point and its one big button starts today's session
     await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
     const done = await page.evaluate(() => ({ point: document.getElementById('qc-start-point').textContent, skill: document.getElementById('qc-start-point').dataset.skill, go: document.getElementById('qc-go').textContent, text: document.getElementById('tree-diag').textContent, treeBox: document.getElementById('ss-tree').hidden }));

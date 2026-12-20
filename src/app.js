@@ -7287,12 +7287,13 @@
   // how far along the check-up is, never as a count (the owner's rule of December 20, 2026: not like a standardized
   // test): a few soft dots for the eye (aria-hidden) and one quiet line for a screen reader. The share is the larger of the
   // cards and the typed questions over their caps, so the dots never run back; the check-up can end before they fill.
+  // (data-card: the card's place, for the page's own checks; never shown or read)
   function qcDots(Gq) {
-    var st = Gq.st, Q = Gq.Q, N = 5;
+    var st = Gq.st, Q = Gq.Q, N = 5, sc = st.screen || {};
     var f = Math.min(1, Math.max((st.cards || 0) / (Q.maxCards || 1), (st.questions || 0) / (Q.maxQuestions || 1)));
     var lit = Math.max(1, Math.min(N, Math.ceil(f * N - 1e-9))), dots = h('span', { class: 'qc-dots__row', 'aria-hidden': 'true' });
     for (var i = 0; i < N; i++) dots.appendChild(h('span', { class: 'qc-dot' + (i < lit ? ' is-lit' : '') }));
-    return h('p', { class: 'diag-count qc-dots', id: 'qc-count', 'data-lit': String(lit) }, dots,
+    return h('p', { class: 'diag-count qc-dots', id: 'qc-count', 'data-lit': String(lit), 'data-card': String(sc.kind === 'card' ? sc.n : Math.max(1, st.cards || 0)) }, dots,
       h('span', { class: 'sr-only', text: t(f < 0.34 ? 'qc-dots-start' : f < 0.7 ? 'qc-dots-mid' : 'qc-dots-end') }));
   }
   // one button with an icon (hidden from screen readers) and its words
@@ -9779,7 +9780,9 @@
   // plan and runs the flow; this section shows it and carries out its effects. The math engine decides everything.
   //  - One way in (Reviewer 2): each tab has ONE primary start button (ssWay): "Start today's session", for a new student
   //    too (the owner's choice, November 2026: the quick check-up is optional). The check-up is an outlined button of its
-  //    own, on both tabs and at any time (ssOptRender under this box; the tree tab's check-up card), never the way in.
+  //    own, on both tabs and at any time (ssOptRender under this box; the tree tab's check-up card), never a tab's start
+  //    button. Since December 20, 2026 the full page opens on it once a visit (qcOpenInit, the opening check-up, before
+  //    any practice); its done screen's one filled button is this session's start.
   //    The quest box and "Next on your path" get a plain button that opens the session (renderGame),
   //    and the session is today's quest: the quest is done when the session ends or by its old rule, whichever comes first.
   //  - The target skill: the check-up's first starting-point skill that is not done, else the next skill on the path.
@@ -10216,8 +10219,9 @@
     if (SSN.photoHid && !coach) setupPhoto();
     SSN.photoHid = coach;
   }
-  // The optional check-up on the Practice tab (the owner's choice, November 2026): one outlined button right under the
-  // session's box, "Check what I already know (optional)" with "About {minutes} minutes. Skip it if you like." under it;
+  // The optional check-up on the Practice tab (the owner's choice, November 2026; since December 20 the page opens on the
+  // check-up first, and this button is the way to run it again): one outlined button right under the
+  // session's box, "Check what I already know (optional)" with "A few quick cards. Skip it if you like." under it;
   // "Run the quick check-up again" only once the check-up was taken this visit (a skill done by practice or a save code
   // is not that: she still sees the first offer); "Back to the quick check-up" while
   // one is open or stopped for now. Never filled (it is outside #ss-box, so checkLook never fills it), and away while a

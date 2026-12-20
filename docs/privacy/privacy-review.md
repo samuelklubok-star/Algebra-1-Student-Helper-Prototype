@@ -682,7 +682,24 @@ checks read the page's memory to confirm it). The pick and the step proof are wo
 question: where it was (word problem or check-up), the skill id, the kind of goal, whether words were typed or skipped,
 how the pick went and, in the check-up, whether a step was shown; never the words, the choices picked or the lines
 typed. The hand-off card shows one clause ("Read the question: n of m right first time") and the tutor view the rows,
-in English. Nothing new is stored or sent, and the class totals still carry their five fields.
+in English. Nothing new is stored or sent, and the class totals still carry their five fields. Since December 20,
+2026 the quick check-up has none of these steps (word problems keep them), so a check-up question records no words,
+pick or step.
+
+## The opening check-up and practice on open skills (December 20, 2026)
+
+The full page now opens on the quick check-up (the owner's decision), and practice offers only skills that are open on
+the tree. Whether the opening check-up is running, finished or ended by a save code lives in the page's memory only
+(`OPEN` in `src/app.js`): it is never stored in the browser, never sent and never put in the save code, so a reload
+opens the check-up again and the app still keeps nothing between visits. The check-up itself is the quick check-up as
+before (its answers are checked in the browser by the engine; ids and true / false only, memory only); its done screen
+marks skills done for the visit as before. A save code typed on the first card goes through the same code as the tree's
+save box (`saveLoadBox`, `loadCode`): read in the browser, never stored or sent, and the typed text is dropped when the
+box closes. Which problems the picker lists is worked out in the browser from the tree's record for the visit; nothing
+about it is kept. A teacher's link is read from the address as before. Nothing new is stored or sent (in the browser,
+at most the teacher-view toggle described above; sessionStorage holds nothing), and the class totals still carry their
+five fields. The browser checks
+(`E2E_ONLY=open-checkup`, `E2E_ONLY=open-only`) confirm that nothing is stored or sent.
 
 ## Risks and what was done about them
 

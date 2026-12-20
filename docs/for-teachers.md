@@ -43,11 +43,15 @@ on the screen that shows a new class code, so the private link is the one thing 
 
 ## The first visit of a student
 
-- A new student's way in is **Start today's session** (on both tabs): it begins on the next skill of the path.
-- The quick check-up is optional: **Check what I already know (optional)**, under the session on Practice and on the
-  **Skill tree** tab, about 5 minutes, one card per skill with **I can do this**, **Not sure** and **New to me**. "I can
-  do this" asks one typed question (at most 6 questions and 10 cards). It never says right or wrong to the student. A
-  student who skips it simply has no check-up row on the card.
+- Since December 20, 2026 the page opens on the quick check-up, and a student cannot skip it: it comes before any
+  practice. One card per skill with **I can do this**, **Not sure** and **New to me**; "I can do this" asks one typed
+  question (at most 6 questions and 10 cards). It shows no count, no timer and no grade, and never says right or wrong
+  to the student; **Not sure** and **New to me** end it quickly. A returning student presses **I have a save code** on
+  its first card instead. A link of yours that picks problems (one skill, a standard, problems from the app, your own
+  worksheet) opens those problems with no check-up; a link that only names the unit does not skip it.
+- After it, practice follows the tree, level by level: "Pick a problem" lists only problems of skills that are open on
+  the student's tree, and **Start today's session** (on both tabs) begins at the starting point. **Run the quick
+  check-up again** (under the session on Practice and on the Skill tree tab) only adds done skills.
 - At the end of the check-up the student sees "Your starting point: …" and a big **Start today's session** button.
 - Ask the student to press **Show your teacher** on that screen before they start (see "The card for you" below).
 
