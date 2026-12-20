@@ -971,6 +971,14 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-open__why { font-size: var(--step-0); font-weight: 600; color: var(--ink-2); line-height: 1.4; }
 .qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
 .qc-open-loaded { font-weight: 700; }
+/* while the opening check-up runs the tabs are away: it comes before any practice (no skip) */
+.page.is-opening #view-tabs { display: none; }
+/* how far along the check-up is, never a count: a few soft dots (aria-hidden; one quiet line for a screen reader) */
+.qc-dots { display: flex; align-items: center; min-height: .75rem; }
+.qc-dots__row { display: inline-flex; gap: .45rem; }
+.qc-dot { width: .6rem; height: .6rem; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--rule-strong); }
+.qc-dot.is-lit { background: var(--pen); border-color: var(--pen); }
+@media (forced-colors: active) { .qc-dot { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; } .qc-dot.is-lit { background: CanvasText; } }
 /* "For example": the sample problem on a soft desk note with a sunny edge */
 .qc-sample { border: 1px solid var(--rule); border-left: 4px solid var(--mark); padding: var(--space-2) var(--space-4) var(--space-3); background: var(--desk); border-radius: var(--radius-sm); }
 .qc-sample__label { margin: 0; font-size: var(--step--1); color: var(--ink-2); font-weight: 700; }
@@ -2460,12 +2468,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     },
     speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } },
     answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
-    asking: { on: true, where: ['checkup', 'word'], skipKinds: ['interpret', 'classify'],
+    asking: { on: true, where: ['word'], skipKinds: ['interpret', 'classify'],
       checkupPlain: ['expr', 'statement'], checkupPlainSteps: false,
       ownWords: { on: true, minChars: 3, maxChars: 200 },
       pick: { on: true, tries: 2 },
       findLine: { on: true },
-      proof: { on: true, minSteps: 1 } },
+      proof: { on: false, minSteps: 1 } },
     links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200,
       core: { maxSet: 10, maxTyped: 8, maxTypedChars: 120, fromMax: 30, strict: true },
       unitAliases: { foundation: 'foundations', ground: 'foundations', 'ground-work': 'foundations', 'ground-work-grades-6-8': 'foundations', numbers: 'number', radicals: 'number',

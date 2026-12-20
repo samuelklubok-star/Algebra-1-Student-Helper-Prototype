@@ -98,6 +98,9 @@
     // one way in on Practice (review 2026-12, 4.1): the folds of "Pick a problem"
     'pk-first': 'Or pick a problem myself', 'pk-again': 'Pick another problem', 'pk-modes': 'Other ways to practice',
     'pk-note': 'Equations, word problems, graphs and more, or a problem of your own.',
+    // practice follows the skill tree (December 20, 2026): problems of skills not open yet are left out of the lists
+    'pk-waiting': 'More problems here open as you finish skills on your skill tree.',
+    'pk-waiting-none': 'These problems open as you finish skills on your skill tree.',
     // the Practice / Skill tree tabs and the skill tree (T1); skill names and descriptions stay English until T6
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
@@ -175,14 +178,18 @@
     // the quick check-up (step N): cards along short chains, a done screen with Start here, region checks
     'qc-aria': 'Quick check-up',
     // the check-up is optional (November 2026): "Today's session" is the way in; the check-up is an outlined button.
-    // Since the owner's decision of December 20, 2026 the full page also opens on it once a visit (the opening check-up):
-    // its first card says what it is for (qc-open-why, under qc-title in one heading) and offers qc-open-skip and qc-open-code
+    // Since the owner's decision of December 20, 2026 the full page opens on it once a visit (the opening check-up, no
+    // skip): its first card says what it is for (qc-open-why, under qc-title in one heading) and offers qc-open-code. The
+    // same day's rule "not like a standardized test": no counts or minutes (soft dots and one quiet qc-dots- line for a
+    // screen reader), "Try this one" (qc-turn), "Your answer" (qc-answer-aria, qc-prompt)
     'qc-title': 'Quick check-up',
-    'qc-open-why': 'A few quick questions to find your starting point.',
-    'qc-open-skip': 'Skip for now', 'qc-open-code': 'I have a save code',
+    'qc-open-why': 'Let’s find a good place to start. There are no grades here.',
+    'qc-open-code': 'I have a save code',
+    'qc-dots-start': 'Just getting started.', 'qc-dots-mid': 'You’re partway through.', 'qc-dots-end': 'Almost done.',
+    'qc-prompt': 'Work it out on paper. Then type your answer here.', 'qc-answer-aria': 'Your answer',
     'qc-intro': 'Show what you already know, so you can skip ahead.',
     'qc-start': 'Check what I already know (optional)',
-    'qc-optional-note': 'About {minutes} minutes. Skip it if you like.',
+    'qc-optional-note': 'A few quick cards. Skip it if you like.',
     'qc-optional-back': 'Back to the quick check-up',
     'qc-again-title': 'Quick check-up',
     'qc-again-text': 'You can run it again. It only adds done skills and never takes any away.',
@@ -192,7 +199,7 @@
     'qc-example': 'For example:',
     'qc-can': 'I can do this', 'qc-not-sure': 'Not sure', 'qc-new': 'New to me',
     'qc-back': 'Go back', 'qc-stop': 'Stop for now',
-    'qc-turn': 'Your turn',
+    'qc-turn': 'Try this one',
     'qc-turn-again': 'One more like this',
     'qc-anyway': 'Want to try one anyway?',
     'qc-yes': 'Yes', 'qc-skip': 'Skip',
@@ -210,7 +217,7 @@
     'qc-others': 'Other starting points',
     'qc-tag': 'Your starting point', 'qc-tag-aria': 'A good place to start.',
     'qc-node-checked': 'Checked once in the check-up.',
-    'qc-region-offer': 'Quick check for this region: about {minutes} minutes.',
+    'qc-region-offer': 'A quick check for this region: just a few cards.',
     'qc-region-go': 'Check this region', 'qc-region-not-now': 'Not now',
     'qc-region-title': 'Quick check: {region}',
     // "What is it asking?" (step-asking, src/asking.js): before the work box of a word problem or a quick check-up
@@ -1203,6 +1210,7 @@
     'tab-which': 'Which move comes first?',
     'wm-locked': 'This opens after you solve one problem of each of these skills, or finish both: “{a}” and “{b}”.',
     'wm-locked-lead': 'This opens after you solve one problem of each kind below.',
+    'wm-locked-tree': 'It opens once “{skill}” is open on your skill tree too.',
     'wm-need-yes': 'Solved', 'wm-need-no': 'Not solved yet', 'wm-need-try': 'Try one', 'wm-need-try-aria': 'Try a problem: {name}',
     'wm-intro': 'Before you solve, pick the first move for each equation. You can change your pick after you see the reason.',
     'wm-bin-distribute': 'Distribute first',
@@ -1842,6 +1850,8 @@
     'tab-custom': 'Mi propio problema',
     'pk-first': 'O elegir un problema por mi cuenta', 'pk-again': 'Elegir otro problema', 'pk-modes': 'Otras formas de practicar',
     'pk-note': 'Ecuaciones, problemas verbales, gráficas y más, o un problema tuyo.',
+    'pk-waiting': 'Más problemas de aquí se abren cuando terminas habilidades en tu árbol.',
+    'pk-waiting-none': 'Estos problemas se abren cuando terminas habilidades en tu árbol.',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región para subirla habilidad por habilidad, desde abajo.',
@@ -1912,11 +1922,13 @@
     'diag-close': 'Ver mi árbol',
     'qc-aria': 'Chequeo rápido',
     'qc-title': 'Chequeo rápido',
-    'qc-open-why': 'Unas preguntas rápidas para encontrar tu punto de partida.',
-    'qc-open-skip': 'Saltar por ahora', 'qc-open-code': 'Ya tengo un código',
+    'qc-open-why': 'Busquemos un buen lugar para empezar. Aquí no se califica nada.',
+    'qc-open-code': 'Ya tengo un código',
+    'qc-dots-start': 'Apenas empiezas.', 'qc-dots-mid': 'Vas a mitad de camino.', 'qc-dots-end': 'Ya casi terminas.',
+    'qc-prompt': 'Resuélvelo en papel. Luego escribe aquí tu respuesta.', 'qc-answer-aria': 'Tu respuesta',
     'qc-intro': 'Muestra lo que ya sabes para avanzar más rápido.',
     'qc-start': 'Ver lo que ya sé (opcional)',
-    'qc-optional-note': 'Unos {minutes} minutos. Puedes saltarlo si quieres.',
+    'qc-optional-note': 'Unas tarjetas rápidas. Puedes saltarlo si quieres.',
     'qc-optional-back': 'Volver al chequeo rápido',
     'qc-again-title': 'Chequeo rápido',
     'qc-again-text': 'Puedes hacerlo otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
@@ -1926,7 +1938,7 @@
     'qc-example': 'Por ejemplo:',
     'qc-can': 'Sé hacerlo', 'qc-not-sure': 'No sé bien', 'qc-new': 'Es nuevo para mí',
     'qc-back': 'Volver atrás', 'qc-stop': 'Parar por ahora',
-    'qc-turn': 'Tu turno',
+    'qc-turn': 'Intenta esta',
     'qc-turn-again': 'Una más como esta',
     'qc-anyway': '¿Quieres intentar una de todos modos?',
     'qc-yes': 'Sí', 'qc-skip': 'Saltar',
@@ -1944,7 +1956,7 @@
     'qc-others': 'Otros puntos de partida',
     'qc-tag': 'Tu punto de partida', 'qc-tag-aria': 'Un buen lugar para empezar.',
     'qc-node-checked': 'Vista una vez en el chequeo rápido.',
-    'qc-region-offer': 'Chequeo rápido de esta región: unos {minutes} minutos.',
+    'qc-region-offer': 'Un chequeo rápido de esta región: solo unas tarjetas.',
     'qc-region-go': 'Chequear esta región', 'qc-region-not-now': 'Ahora no',
     'qc-region-title': 'Chequeo de esta región: {region}',
     // "¿Qué te pide?" (step-asking, src/asking.js)
@@ -3035,6 +3047,7 @@
     'tab-which': '¿Qué movimiento va primero?',
     'wm-locked': 'Resuelve un problema de «{a}» y uno de «{b}», o termina las dos habilidades, y esto se abre.',
     'wm-locked-lead': 'Esto se abre cuando resuelvas un problema de cada tipo de abajo.',
+    'wm-locked-tree': 'Se abre cuando «{skill}» también esté abierta en tu árbol.',
     'wm-need-yes': 'Resuelto', 'wm-need-no': 'Sin resolver todavía', 'wm-need-try': 'Probar uno', 'wm-need-try-aria': 'Probar un problema: {name}',
     'wm-intro': 'Antes de resolver, elige el primer movimiento para cada ecuación. Puedes cambiar tu elección después de ver la razón.',
     'wm-bin-distribute': 'Distribuir primero',

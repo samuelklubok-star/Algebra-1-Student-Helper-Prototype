@@ -975,6 +975,14 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-open__why { font-size: var(--step-0); font-weight: 600; color: var(--ink-2); line-height: 1.4; }
 .qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
 .qc-open-loaded { font-weight: 700; }
+/* while the opening check-up runs the tabs are away: it comes before any practice (no skip) */
+.page.is-opening #view-tabs { display: none; }
+/* how far along the check-up is, never a count: a few soft dots (aria-hidden; one quiet line for a screen reader) */
+.qc-dots { display: flex; align-items: center; min-height: .75rem; }
+.qc-dots__row { display: inline-flex; gap: .45rem; }
+.qc-dot { width: .6rem; height: .6rem; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--rule-strong); }
+.qc-dot.is-lit { background: var(--pen); border-color: var(--pen); }
+@media (forced-colors: active) { .qc-dot { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; } .qc-dot.is-lit { background: CanvasText; } }
 /* "For example": the sample problem on a soft desk note with a sunny edge */
 .qc-sample { border: 1px solid var(--rule); border-left: 4px solid var(--mark); padding: var(--space-2) var(--space-4) var(--space-3); background: var(--desk); border-radius: var(--radius-sm); }
 .qc-sample__label { margin: 0; font-size: var(--step--1); color: var(--ink-2); font-weight: 700; }
@@ -16332,6 +16340,8 @@ StepCheckBoot.add("strings.js", (function () {
     'tab-custom': 'My own problem',
     'pk-first': 'Or pick a problem myself', 'pk-again': 'Pick another problem', 'pk-modes': 'Other ways to practice',
     'pk-note': 'Equations, word problems, graphs and more, or a problem of your own.',
+    'pk-waiting': 'More problems here open as you finish skills on your skill tree.',
+    'pk-waiting-none': 'These problems open as you finish skills on your skill tree.',
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
     'tree-intro': 'Each region on the map is one part of Algebra 1. Open a region to climb it one skill at a time, from the bottom up.',
@@ -16401,11 +16411,13 @@ StepCheckBoot.add("strings.js", (function () {
     'diag-close': 'See my tree',
     'qc-aria': 'Quick check-up',
     'qc-title': 'Quick check-up',
-    'qc-open-why': 'A few quick questions to find your starting point.',
-    'qc-open-skip': 'Skip for now', 'qc-open-code': 'I have a save code',
+    'qc-open-why': 'Let’s find a good place to start. There are no grades here.',
+    'qc-open-code': 'I have a save code',
+    'qc-dots-start': 'Just getting started.', 'qc-dots-mid': 'You’re partway through.', 'qc-dots-end': 'Almost done.',
+    'qc-prompt': 'Work it out on paper. Then type your answer here.', 'qc-answer-aria': 'Your answer',
     'qc-intro': 'Show what you already know, so you can skip ahead.',
     'qc-start': 'Check what I already know (optional)',
-    'qc-optional-note': 'About {minutes} minutes. Skip it if you like.',
+    'qc-optional-note': 'A few quick cards. Skip it if you like.',
     'qc-optional-back': 'Back to the quick check-up',
     'qc-again-title': 'Quick check-up',
     'qc-again-text': 'You can run it again. It only adds done skills and never takes any away.',
@@ -16415,7 +16427,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-example': 'For example:',
     'qc-can': 'I can do this', 'qc-not-sure': 'Not sure', 'qc-new': 'New to me',
     'qc-back': 'Go back', 'qc-stop': 'Stop for now',
-    'qc-turn': 'Your turn',
+    'qc-turn': 'Try this one',
     'qc-turn-again': 'One more like this',
     'qc-anyway': 'Want to try one anyway?',
     'qc-yes': 'Yes', 'qc-skip': 'Skip',
@@ -16433,7 +16445,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-others': 'Other starting points',
     'qc-tag': 'Your starting point', 'qc-tag-aria': 'A good place to start.',
     'qc-node-checked': 'Checked once in the check-up.',
-    'qc-region-offer': 'Quick check for this region: about {minutes} minutes.',
+    'qc-region-offer': 'A quick check for this region: just a few cards.',
     'qc-region-go': 'Check this region', 'qc-region-not-now': 'Not now',
     'qc-region-title': 'Quick check: {region}',
     'ask-aria': 'What is it asking?',
@@ -17359,6 +17371,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tab-which': 'Which move comes first?',
     'wm-locked': 'This opens after you solve one problem of each of these skills, or finish both: “{a}” and “{b}”.',
     'wm-locked-lead': 'This opens after you solve one problem of each kind below.',
+    'wm-locked-tree': 'It opens once “{skill}” is open on your skill tree too.',
     'wm-need-yes': 'Solved', 'wm-need-no': 'Not solved yet', 'wm-need-try': 'Try one', 'wm-need-try-aria': 'Try a problem: {name}',
     'wm-intro': 'Before you solve, pick the first move for each equation. You can change your pick after you see the reason.',
     'wm-bin-distribute': 'Distribute first',
@@ -17947,6 +17960,8 @@ StepCheckBoot.add("strings.js", (function () {
     'tab-custom': 'Mi propio problema',
     'pk-first': 'O elegir un problema por mi cuenta', 'pk-again': 'Elegir otro problema', 'pk-modes': 'Otras formas de practicar',
     'pk-note': 'Ecuaciones, problemas verbales, gráficas y más, o un problema tuyo.',
+    'pk-waiting': 'Más problemas de aquí se abren cuando terminas habilidades en tu árbol.',
+    'pk-waiting-none': 'Estos problemas se abren cuando terminas habilidades en tu árbol.',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región para subirla habilidad por habilidad, desde abajo.',
@@ -18016,11 +18031,13 @@ StepCheckBoot.add("strings.js", (function () {
     'diag-close': 'Ver mi árbol',
     'qc-aria': 'Chequeo rápido',
     'qc-title': 'Chequeo rápido',
-    'qc-open-why': 'Unas preguntas rápidas para encontrar tu punto de partida.',
-    'qc-open-skip': 'Saltar por ahora', 'qc-open-code': 'Ya tengo un código',
+    'qc-open-why': 'Busquemos un buen lugar para empezar. Aquí no se califica nada.',
+    'qc-open-code': 'Ya tengo un código',
+    'qc-dots-start': 'Apenas empiezas.', 'qc-dots-mid': 'Vas a mitad de camino.', 'qc-dots-end': 'Ya casi terminas.',
+    'qc-prompt': 'Resuélvelo en papel. Luego escribe aquí tu respuesta.', 'qc-answer-aria': 'Tu respuesta',
     'qc-intro': 'Muestra lo que ya sabes para avanzar más rápido.',
     'qc-start': 'Ver lo que ya sé (opcional)',
-    'qc-optional-note': 'Unos {minutes} minutos. Puedes saltarlo si quieres.',
+    'qc-optional-note': 'Unas tarjetas rápidas. Puedes saltarlo si quieres.',
     'qc-optional-back': 'Volver al chequeo rápido',
     'qc-again-title': 'Chequeo rápido',
     'qc-again-text': 'Puedes hacerlo otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
@@ -18030,7 +18047,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-example': 'Por ejemplo:',
     'qc-can': 'Sé hacerlo', 'qc-not-sure': 'No sé bien', 'qc-new': 'Es nuevo para mí',
     'qc-back': 'Volver atrás', 'qc-stop': 'Parar por ahora',
-    'qc-turn': 'Tu turno',
+    'qc-turn': 'Intenta esta',
     'qc-turn-again': 'Una más como esta',
     'qc-anyway': '¿Quieres intentar una de todos modos?',
     'qc-yes': 'Sí', 'qc-skip': 'Saltar',
@@ -18048,7 +18065,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-others': 'Otros puntos de partida',
     'qc-tag': 'Tu punto de partida', 'qc-tag-aria': 'Un buen lugar para empezar.',
     'qc-node-checked': 'Vista una vez en el chequeo rápido.',
-    'qc-region-offer': 'Chequeo rápido de esta región: unos {minutes} minutos.',
+    'qc-region-offer': 'Un chequeo rápido de esta región: solo unas tarjetas.',
     'qc-region-go': 'Chequear esta región', 'qc-region-not-now': 'Ahora no',
     'qc-region-title': 'Chequeo de esta región: {region}',
     'ask-aria': '¿Qué te pide?',
@@ -19107,6 +19124,7 @@ StepCheckBoot.add("strings.js", (function () {
     'tab-which': '¿Qué movimiento va primero?',
     'wm-locked': 'Resuelve un problema de «{a}» y uno de «{b}», o termina las dos habilidades, y esto se abre.',
     'wm-locked-lead': 'Esto se abre cuando resuelvas un problema de cada tipo de abajo.',
+    'wm-locked-tree': 'Se abre cuando «{skill}» también esté abierta en tu árbol.',
     'wm-need-yes': 'Resuelto', 'wm-need-no': 'Sin resolver todavía', 'wm-need-try': 'Probar uno', 'wm-need-try-aria': 'Probar un problema: {name}',
     'wm-intro': 'Antes de resolver, elige el primer movimiento para cada ecuación. Puedes cambiar tu elección después de ver la razón.',
     'wm-bin-distribute': 'Distribuir primero',
@@ -20029,6 +20047,7 @@ StepCheckBoot.add("tree-config.js", (function () {
     next: { neverEnter: ['lin-special-cases', 'sys-number-of-solutions'] },
 
     progress: {
+      practiceOpenOnly: true,
       done: {
         problems: 3,
         help: ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'example', 'next-4', 'card', 'card-demo', 'explore', 'pictures-wrote', 'sample', 'worked', 'partial'],
@@ -23932,12 +23951,12 @@ StepCheckBoot.add("steps-config.js", (function () {
     },
     speech: { rate: 0.9, voiceWaitMs: 1500, maxChars: 220, prefer: { en: ['en-US', 'en'], es: ['es-US', 'es-MX', 'es'] } },
     answerOnly: { minSolutionLines: 2, guessTries: 2, kinds: ['statement', 'literal', 'expr'] },
-    asking: { on: true, where: ['checkup', 'word'], skipKinds: ['interpret', 'classify'],
+    asking: { on: true, where: ['word'], skipKinds: ['interpret', 'classify'],
       checkupPlain: ['expr', 'statement'], checkupPlainSteps: false,
       ownWords: { on: true, minChars: 3, maxChars: 200 },
       pick: { on: true, tries: 2 },
       findLine: { on: true },
-      proof: { on: true, minSteps: 1 } },
+      proof: { on: false, minSteps: 1 } },
     links: { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200,
       core: { maxSet: 10, maxTyped: 8, maxTypedChars: 120, fromMax: 30, strict: true },
       unitAliases: { foundation: 'foundations', ground: 'foundations', 'ground-work': 'foundations', 'ground-work-grades-6-8': 'foundations', numbers: 'number', radicals: 'number',
@@ -36241,7 +36260,21 @@ StepCheckBoot.add("app.js", (function () {
   function ownTopic() { return state.topic === 'custom' || linkTypedNow(); }
   function topicList(id) {
     if (id === 'link') return linkSet().ids.map(function (pid) { var tx = linkTypedText(pid); return tx != null ? { id: pid, text: tx, typed: true } : practice(pid); }).filter(Boolean);
-    return D.problems.filter(function (p) { return p.topic === id; });
+    return D.problems.filter(function (p) { return p.topic === id && problemOpen(p); });
+  }
+  function practiceOpenNow() {
+    var c = window.StepCheckTreeConfig;
+    return !!(c && c.progress && c.progress.practiceOpenOnly) && !coreOn() && progReady();
+  }
+  function skillOpenNow(id) {
+    if (!practiceOpenNow()) return true;
+    var st = nodeStatus(id);
+    return st === 'open' || st === 'working' || st === 'done' || st === 'refresh';
+  }
+  function problemOpen(p) { return !p || !p.skills || !p.skills.length || skillOpenNow(p.skills[0]); }
+  function topicWaiting(id) {
+    if (id === 'link' || !practiceOpenNow()) return 0;
+    return D.problems.filter(function (p) { return p.topic === id && !problemOpen(p); }).length;
   }
   var UNIT = null;
   function unitLink() {
@@ -36769,15 +36802,16 @@ StepCheckBoot.add("app.js", (function () {
     return ownTopic() ? 'custom:' + S.normalize(problemText(), { keepVerb: true }) : state.problemId;
   }
 
+  function openTopics() { return D.topics.filter(function (tp) { return tp.id === state.topic || topicList(tp.id).length > 0; }); }
   function renderTabs() {
     var ow = featureOn('other-ways');
-    var modes = [{ id: 'custom', label: t('tab-custom') }].concat(ow && findReady() && !helpOff('find') ? [{ id: 'find', label: t('find-title') }] : [], ow && whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], ow && pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
+    var modes = [{ id: 'custom', label: t('tab-custom') }].concat(ow && findReady() && !helpOff('find') ? [{ id: 'find', label: t('find-title') }] : [], ow && whichOffered() ? [{ id: 'which', label: t('tab-which') }] : [], ow && pathOffered() ? [{ id: 'path', label: t('tab-path') }] : []);
     if (pfOn()) {
       pfMake();
-      renderTabList($('topic-tabs'), linkTopics().concat(D.topics));
+      renderTabList($('topic-tabs'), linkTopics().concat(openTopics()));
       renderTabList($('mode-tabs'), modes);
       pfSync();
-    } else renderTabList($('topic-tabs'), linkTopics().concat(D.topics, modes));
+    } else renderTabList($('topic-tabs'), linkTopics().concat(openTopics(), modes));
   }
   function linkTopics() { return linkOn() ? [{ id: 'link', label: t('tab-link') }] : []; }
   function renderTabList(tabsEl, list) {
@@ -36872,6 +36906,8 @@ StepCheckBoot.add("app.js", (function () {
     if (isLink) body.appendChild(h('p', { class: 'link-intro', id: 'link-intro', text: all.length === 1 ? t('link-intro-1') : t('link-intro', { n: all.length }) }));
     var skipped = isLink ? linkSet().skipped.length : 0;
     if (skipped) body.appendChild(h('p', { class: 'link-intro link-skipped', id: 'link-skipped', text: skipped === 1 ? t('link-skipped-1') : t('link-skipped', { n: skipped }) }));
+    var waiting = topicWaiting(state.topic);
+    if (waiting) body.appendChild(h('p', { class: 'field-note pk-waiting', id: 'pk-waiting', 'data-waiting': String(waiting), text: t(all.length ? 'pk-waiting' : 'pk-waiting-none') }));
     var shown = all.filter(function (p) { return !p.pool || open || p.id === state.problemId; });
     var seen = {}, sub = {};
     shown.forEach(function (p) { if (p.story) { var k = problemWords(p).title; (seen[k] = seen[k] || []).push(p); } });
@@ -36974,6 +37010,7 @@ StepCheckBoot.add("app.js", (function () {
     if (id === 'find') { findEnter(); return; }
     if (id !== 'custom') {
       var first = topicList(id)[0];
+      if (!first) { renderAll(); return; }
       state.problemId = first.id;
     }
     resetWork(['']);
@@ -39326,6 +39363,13 @@ StepCheckBoot.add("app.js", (function () {
     if (W && nx) { CP.touched = true; openList(W.ids, W.ids.indexOf(nx), { kind: W.kind, skill: W.skill, label: W.label }); return; }
     if (W) { renderFeedback(); return; }
     var list = topicList(state.topic);
+    if (!list.length) {
+      var f0 = $('pick-fold'); if (f0) f0.open = true;
+      renderTopicBody();
+      var w0 = $('pk-waiting') || $('pick-title');
+      if (w0) { pfReveal(w0); if (!w0.hasAttribute('tabindex')) w0.setAttribute('tabindex', '-1'); w0.focus(); }
+      return;
+    }
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
     selectProblem(list[(idx + 1) % list.length].id);
     landOnProblem();
@@ -40034,6 +40078,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!text || wordProblem()) return null;
     if (state.topic === 'path' && !pathPictures()) return null;
     if (helpOff('explore')) return null;
+    if (bankTopic() && state.topic !== 'link' && !problemOpen(practice(state.problemId))) return null;
     var empty = sheetEmpty(), fresh = !!(state.result && state.result.ok && !state.stale);
     if (!empty && !fresh) return null;
     var key = text + '\n' + (empty ? '' : state.lines.join('\n')) + '\n' + (fresh ? state.result.state : '-');
@@ -40526,6 +40571,11 @@ StepCheckBoot.add("app.js", (function () {
 
   var PATH = { resizeTimer: null };
   function pathReady() { return !!(Fd && CK && E && P && PC); }
+  function pathLevelsOpen() {
+    var L = (PC && PC.fading && PC.fading.levels) || [];
+    return practiceOpenNow() ? L.filter(function (l) { return !l.skills || !l.skills.length || skillOpenNow(l.skills[0]); }) : L;
+  }
+  function pathOffered() { return pathReady() && pathLevelsOpen().length > 0; }
   function pathStage() { return state.topic === 'path' && state.path && state.pathSet ? state.pathSet.stage : null; }
   function pathPictures() { return pathStage() === 'partial' && !!state.pathSet.pictures; }
   function pathNoCards() { return state.topic === 'path' && !!state.pathSet && !state.pathSet.cards; }
@@ -40539,7 +40589,7 @@ StepCheckBoot.add("app.js", (function () {
   function pathEnter() {
     if (!pathReady()) return;
     if (!state.path) {
-      state.path = Fd.init({ seed: Math.floor(Math.random() * 2147483646) + 1 });
+      state.path = Fd.init({ seed: Math.floor(Math.random() * 2147483646) + 1, config: practiceOpenNow() ? { fading: { levels: pathLevelsOpen() } } : undefined });
       pathAfter(pathSend({ type: 'start' }), true);
       return;
     }
@@ -41730,6 +41780,7 @@ StepCheckBoot.add("app.js", (function () {
       .sort(function (a, b) { return a.level - b.level || a.i - b.i; }).map(function (x) { return x.pid; });
   }
   function practiceSkill(id, opts) {
+    if (!skillOpenNow(id)) { selectSkill(id); return; }
     var v = PG.view(tree.cat, tree.prog, id, today()), solved = (tree.prog.skills[id] || { clean: [] }).clean;
     var cands = gradedProblems(v.problems).filter(function (pid) { return solved.indexOf(pid) < 0 && !state.session.finished[pid] && practice(pid) && !reviewShown(pid); });
     var next = (opts && opts.plain && cands.filter(function (pid) { return !practice(pid).story; })[0]) || cands[0];
@@ -42110,14 +42161,22 @@ StepCheckBoot.add("app.js", (function () {
     askLog(AQ, proof);
     qcAct({ type: 'answer', right: right });
   }
+  function qcDots(Gq) {
+    var st = Gq.st, Q = Gq.Q, N = 5;
+    var f = Math.min(1, Math.max((st.cards || 0) / (Q.maxCards || 1), (st.questions || 0) / (Q.maxQuestions || 1)));
+    var lit = Math.max(1, Math.min(N, Math.ceil(f * N - 1e-9))), dots = h('span', { class: 'qc-dots__row', 'aria-hidden': 'true' });
+    for (var i = 0; i < N; i++) dots.appendChild(h('span', { class: 'qc-dot' + (i < lit ? ' is-lit' : '') }));
+    return h('p', { class: 'diag-count qc-dots', id: 'qc-count', 'data-lit': String(lit) }, dots,
+      h('span', { class: 'sr-only', text: t(f < 0.34 ? 'qc-dots-start' : f < 0.7 ? 'qc-dots-mid' : 'qc-dots-end') }));
+  }
   function qcBtn(id, cls, icon, words, fn) {
     return h('button', { type: 'button', class: 'btn qc-btn ' + cls, id: id, onclick: fn }, icon ? iconAs(icon, 'qc-btn__icon') : null, h('span', { text: words }));
   }
   function qcFoot(box) {
     var Gq = tree.qc, row = h('div', { class: 'qc-foot' });
     if (Gq.st.hist.length) row.appendChild(h('button', { type: 'button', class: 'qc-link', id: 'qc-back', onclick: function () { qcAct({ type: 'back' }); } }, t('qc-back')));
-    row.appendChild(qcBtn('qc-stop', 'btn--quiet', 'pause', t('qc-stop'), function () { qcAct({ type: 'stop' }); }));
-    box.appendChild(row);
+    if (!Gq.opening) row.appendChild(qcBtn('qc-stop', 'btn--quiet', 'pause', t('qc-stop'), function () { qcAct({ type: 'stop' }); }));
+    if (row.childNodes.length) box.appendChild(row);
   }
   function qcResumable() { return tree.qc && tree.qc.finished && tree.qc.stopped ? tree.qc : tree.qcPaused || null; }
   function qcResume(P) {
@@ -42136,6 +42195,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!panel) return;
     var naming = !!(NM && NM.active && tree.view === 'tree');
     panel.classList.toggle('is-qc-focus', qcMode() !== 'full' && qcReady() && qcRunning() && !naming);
+    qcOpenTabs();
   }
   function renderQuick(focus) {
     topUpdate();
@@ -42163,10 +42223,10 @@ StepCheckBoot.add("app.js", (function () {
     }
     if (Gq.region) el.appendChild(h('p', { class: 'eyebrow qc-region', text: t('qc-region-title', { region: branchName(Gq.region) }) }));
     if (Gq.finished) { renderQuickDone(el, focus); return; }
-    var s = Gq.st.screen, max = Gq.Q.maxCards, open1 = qcOpenFirst();
+    var s = Gq.st.screen, open1 = qcOpenFirst();
     if (s.kind === 'card') {
       if (open1) { openHead = qcOpenHead(); el.appendChild(openHead); }
-      el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: s.n, max: max }) }));
+      el.appendChild(qcDots(Gq));
       head = h(open1 ? 'h4' : 'h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill }, mathKeep(qcFirstSentence(s.skill)));
       el.appendChild(head);
       el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
@@ -42178,7 +42238,7 @@ StepCheckBoot.add("app.js", (function () {
         qcBtn('qc-new', 'btn--ghost', 'sparkle', t('qc-new'), function () { qcAct({ type: 'rate', value: 'new' }); })));
       if (open1) qcOpenFoot(el); else qcFoot(el);
     } else if (s.kind === 'question') {
-      el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: Math.max(1, Gq.st.cards), max: max }) }));
+      el.appendChild(qcDots(Gq));
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t(s.retry ? 'qc-turn-again' : 'qc-turn') });
       el.appendChild(head);
       el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
@@ -42199,13 +42259,13 @@ StepCheckBoot.add("app.js", (function () {
         return;
       }
       var steps = askProofOn() && !!AQ && !(s.lines != null && s.lines <= 1);
-      el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t(steps ? 'ask-proof-prompt' : 'diag-prompt') }));
+      el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t(steps ? 'ask-proof-prompt' : 'qc-prompt') }));
       add(el, raSlot('checkup', 'speak-question'));
       var like = answerLike(s.text), input = steps ?
         h('textarea', { id: 'qc-answer', class: 'diag-answer qc-answer--steps', rows: '3', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
           'aria-label': t('ask-proof-label'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: t('ask-proof-label'), 'data-steps': 'yes' }) :
         h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-          'aria-label': t('diag-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: like.ph });
+          'aria-label': t('qc-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: like.ph });
       input.value = Gq.typed || '';
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (!steps || e.ctrlKey || e.metaKey)) { e.preventDefault(); qcAnswer(false); } });
       el.appendChild(input);
@@ -42332,10 +42392,9 @@ StepCheckBoot.add("app.js", (function () {
     qcStart(null, { opening: true });
     if (!tree.qc) { OPEN.state = null; showView('practice'); }
   }
-  function qcOpenFirst() {
-    var Gq = tree.qc;
-    return !!(Gq && Gq.opening && !Gq.finished && OPEN.state !== 'skipped' && OPEN.state !== 'code' && !Gq.st.hist.length && Gq.st.screen && Gq.st.screen.kind === 'card');
-  }
+  function qcOpenHolds() { var Gq = tree.qc; return !!(Gq && Gq.opening && !Gq.finished); }
+  function qcOpenFirst() { return qcOpenHolds() && !tree.qc.st.hist.length && !!tree.qc.st.screen && tree.qc.st.screen.kind === 'card'; }
+  function qcOpenTabs() { var pg = document.querySelector('.page'); if (pg) pg.classList.toggle('is-opening', qcOpenHolds()); }
   function qcOpenHead() {
     return h('h3', { class: 'qc-open', id: 'qc-open-title', tabindex: '-1' },
       h('span', { class: 'qc-open__name', text: t('qc-title') }), h('span', { class: 'sr-only', text: ': ' }),
@@ -42343,7 +42402,6 @@ StepCheckBoot.add("app.js", (function () {
   }
   function qcOpenFoot(box) {
     var row = h('div', { class: 'qc-foot qc-open-foot' });
-    row.appendChild(qcBtn('qc-open-skip', 'btn--quiet', 'next', t('qc-open-skip'), qcOpenSkip));
     if (saveReady()) {
       var b = qcBtn('qc-open-code', 'btn--quiet', 'unlock', t('qc-open-code'), function () {
         OPEN.code = !OPEN.code;
@@ -42355,7 +42413,7 @@ StepCheckBoot.add("app.js", (function () {
       if (OPEN.code) b.setAttribute('aria-controls', 'qc-open-load');
       row.appendChild(b);
     }
-    box.appendChild(row);
+    if (row.childNodes.length) box.appendChild(row);
     if (!OPEN.code || !saveReady()) return;
     var L = saveLoadBox({ ids: { box: 'qc-open-load', input: 'qc-open-input', load: 'qc-open-go', note: 'qc-open-note' }, cls: 'qc-open-load', typed: OPEN.typed, note: OPEN.note,
       onType: function (v) { OPEN.typed = v; }, onLoad: function (v) { OPEN.typed = v; loadCode(v, 'open'); } });
@@ -42369,15 +42427,7 @@ StepCheckBoot.add("app.js", (function () {
       tree.qc = null;
     }
     OPEN.state = how; OPEN.code = false; OPEN.note = null; OPEN.typed = '';
-  }
-  function qcOpenSkip() {
-    if (!qcOpenFirst()) return;
-    qcOpenEnd('skipped');
-    renderQuick(false);
-    showView('practice');
-    var to = $('ss-title');
-    if (to && to.getClientRects().length) ssFocus('ss-title');
-    else if ($('view-tab-practice')) $('view-tab-practice').focus();
+    qcOpenTabs();
   }
 
   var UNL = featureOn('unlock') ? window.StepCheckUnlock : null;
@@ -43124,7 +43174,9 @@ StepCheckBoot.add("app.js", (function () {
   var WM = window.StepCheckWhich, WMC = NXC.which || null;
   var WMS = { st: null, cur: null, attempt: null };
   function whichReady() { return !!(featureOn('which') && WM && WMC && progReady()); }
-  function whichUnlocked() { return whichReady() && WM.unlocked(tree.prog, tree.cat); }
+  function whichOffered() { return whichReady() && (WMC.unlockAfter || []).every(skillOpenNow); }
+  function whichClosedSkill() { return (WMC.mixedSkills || []).filter(function (id) { return !skillOpenNow(id); })[0] || null; }
+  function whichUnlocked() { return whichReady() && WM.unlocked(tree.prog, tree.cat) && !whichClosedSkill(); }
   function whichNoSheet() { return state.topic === 'which' && !WMS.cur; }
   function whichView() { return whichReady() && WMS.st ? WM.view(WMS.st) : null; }
   function whichPickerUp() { var v = state.topic === 'which' && WMS.cur ? whichView() : null; return !!(v && v.mixed && v.mixed.awaiting); }
@@ -43243,7 +43295,9 @@ StepCheckBoot.add("app.js", (function () {
         }
         ul.appendChild(li);
       });
-      box.appendChild(h('div', { class: 'which-locked', id: 'which-locked' }, h('p', { class: 'which-locked__lead', text: t('wm-locked-lead') }), ul));
+      var closed = WM.unlocked(tree.prog, tree.cat) ? whichClosedSkill() : null;
+      box.appendChild(h('div', { class: 'which-locked', id: 'which-locked' }, h('p', { class: 'which-locked__lead', text: t('wm-locked-lead') }), ul,
+        closed ? h('p', { class: 'which-locked__tree', id: 'which-locked-tree', text: t('wm-locked-tree', { skill: skillName(closed) }) }) : null, closed ? goList([closed]) : null));
       return;
     }
     var v = whichView();
@@ -43339,7 +43393,7 @@ StepCheckBoot.add("app.js", (function () {
     box.appendChild(h('p', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict, text: whichSay(m.say) + ' ' + t('wm-sheet-open') }));
   }
   function whichTreeBox(el, id) {
-    if (!whichReady()) return;
+    if (!whichOffered()) return;
     var ids = (WMC.unlockAfter || []).concat(WMC.mixedSkills || []);
     if (ids.indexOf(id) < 0) return;
     var open = whichUnlocked(), box = h('div', { class: 'tree-which', 'data-which': open ? 'open' : 'locked' }, h('h4', { text: t('wm-tree-title') }));
@@ -43382,7 +43436,7 @@ StepCheckBoot.add("app.js", (function () {
     return FMS.has[id];
   }
   function fmSolves(id) { var r = progReady() ? tree.prog.skills[id] : null; return r ? (r.clean || []).length + (r.helped || []).length : 0; }
-  function fmOffered(id) { return findReady() && FM.offered(nodeStatus(id), fmSolves(id)); }
+  function fmOffered(id) { return findReady() && skillOpenNow(id) && FM.offered(nodeStatus(id), fmSolves(id)); }
   function fmSpotted(id) { return FM.spottedBySkill(FMS.rows)[id] || 0; }
   function fmView() { return findReady() && FMS.st ? FM.view(FMS.st) : null; }
   function fmProblem(v) {
@@ -45968,7 +46022,7 @@ StepCheckBoot.add("app.js", (function () {
   function rgPreview() {
     var n = RGS.n + 1, sig = n + '|' + (RGS.mix ? 1 : 0) + '|' + tree.cat.ids.map(rgStatusOf).join(',');
     if (RGS.preview && RGS.preview.sig === sig) return RGS.preview.set;
-    var set = RG.set({ items: RGI, seed: rgSeed(), statusOf: rgStatusOf, mixAll: RGS.mix, setNumber: n });
+    var set = RG.set({ items: practiceOpenNow() ? RGI.filter(function (it) { return !it.skills || !it.skills.length || skillOpenNow(it.skills[0]); }) : RGI, seed: rgSeed(), statusOf: rgStatusOf, mixAll: RGS.mix, setNumber: n });
     RGS.preview = { sig: sig, set: set };
     return set;
   }
@@ -46486,6 +46540,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function showView(name, focusTab, fromTree, noHistory) {
     if (!treeReady()) name = 'practice';
+    else if (name === 'practice' && qcOpenHolds()) return;
     var was = tree.view;
     if (was === 'tree' && name !== 'tree' && tree.x) tree.x.close({ quiet: true });
     raCancel();
@@ -48138,7 +48193,7 @@ StepCheckBoot.add("app.js", (function () {
     var W = state.walk;
     if (W && W.ids && W.ids.indexOf(state.problemId) >= 0) return W;
     var p = bankTopic() ? practice(state.problemId) : null, sk = p && p.skills && p.skills[0];
-    if (!sk || p.topic === 'regents') return null;
+    if (!sk || p.topic === 'regents' || !skillOpenNow(sk)) return null;
     var ids = skillOrderOf(sk);
     return ids.indexOf(p.id) >= 0 ? { kind: 'skill', skill: sk, ids: ids } : null;
   }

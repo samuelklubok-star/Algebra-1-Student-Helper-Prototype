@@ -121,6 +121,20 @@ const NO_FOLD = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "
 // E2E_ASKING=1 runs every check with them on. Test-only, chained like NO_FOLD.
 const NO_ASKING = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.asking) v.asking.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 const NO_SPEECH = '(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) { /* as it is */ } })();';
+// The opening check-up (the owner's decision of December 20, 2026, src/tree-config.js diagnostic.openOnLoad): the full
+// page now opens on the quick check-up's first card, with no skip. The checks written before it start on Practice, so they
+// run with it off; the opening's own section (E2E_ONLY=open-checkup) passes { openCheckup: true }, and E2E_OPEN_CHECKUP=1
+// runs every check with it on. Practice follows the skill tree (the same day: progress.practiceOpenOnly, open skills
+// only): the older checks pick problems of every skill, so they run with it off; { openOnly: true } and E2E_OPEN_ONLY=1
+// turn it on. Test-only, chained like NO_FOLD (FULL_MODE, set after them on the same config, chains to them).
+const NO_OPEN_CHECKUP = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.diagnostic) v.diagnostic.openOnLoad = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+const NO_OPEN_ONLY = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) v.progress.practiceOpenOnly = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+// the two opt-outs above for a page opened by hand (each section's own opener): what newPage adds unless asked not to
+async function openOptOuts(page, opts) {
+  opts = opts || {};
+  if (!opts.openCheckup && !process.env.E2E_OPEN_CHECKUP) await page.addInitScript(NO_OPEN_CHECKUP);
+  if (!opts.openOnly && !process.env.E2E_OPEN_ONLY) await page.addInitScript(NO_OPEN_ONLY);
+}
 // The owner's "one way in" rule (docs/design-system.md, Buttons): a tab never shows two filled (primary) buttons in the
 // window at once. The page is scrolled from top to bottom in steps of half a window; at each stop, the filled buttons of
 // the tab that shows and that are in the window are counted. Returns the stops with two or more (empty: the rule holds).
@@ -169,6 +183,7 @@ async function newPage(browser, opts) {
   if (!opts.speech) await page.addInitScript(NO_SPEECH);
   if (!opts.fold && !process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills directly
   if (!opts.asking && !process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
+  await openOptOuts(page, opts);   // December 20, 2026: the older checks start on Practice and pick any problem
   await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
   if (opts.init) await page.addInitScript(opts.init);   // a script that runs before the page's own (a config override)
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N: the checks written for the full check-up run it (4h, 4o, the plan)
@@ -328,6 +343,7 @@ async function serverPage(browser, url, opts) {
   const page = await ctx.newPage();
   if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
   if (!opts.asking && !process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
+  await openOptOuts(page, opts);   // as in newPage
   await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
   page.setDefaultTimeout(15000);
   const errors = [];
@@ -392,6 +408,7 @@ async function sizeChecks(browser) {
     await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
     await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await page.addInitScript(NO_SPEECH);
+    await openOptOuts(page, opts);   // the frame checks are about Practice's frame (the opening's own section looks at its start)
     for (const init of opts.inits || []) await page.addInitScript(init);
     await page.goto('https://artifact.test/' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
     return { page, ctx, errors, sent };
@@ -521,6 +538,7 @@ async function sizeChecks(browser) {
     const page = await ctx.newPage();
     if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
     if (!process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
+    await openOptOuts(page);   // December 20, 2026: the older checks start on Practice and pick any problem
     await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
     page.setDefaultTimeout(15000);
     const errors = [];
@@ -10673,6 +10691,7 @@ async function fixes2026Errors(browser) {
       await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', async (r) => { await gate; r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }); });
       await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
       await page.addInitScript(NO_SPEECH);
+      await openOptOuts(page);   // the check presses Check on Practice once the app runs
       await page.goto('https://artifact.test/' + (lg === 'es' ? '?lang=es&teacher=1' : '?teacher=1'), { waitUntil: 'commit' });   // the teacher's link: its switch is one of the frame's buttons
       await page.waitForSelector('#btn-check', { state: 'attached' });
       await page.waitForTimeout(500);
@@ -19983,6 +20002,7 @@ let browser;
     const page = await ctx.newPage();
     if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
     if (!process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
+    await openOptOuts(page);   // December 20, 2026: the older checks start on Practice and pick any problem
     await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
     page.setDefaultTimeout(15000);
     const errors = [];
@@ -22970,6 +22990,7 @@ let browser;
       const page = await ctx.newPage();
       if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
       if (!process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
+      await openOptOuts(page);   // December 20, 2026: the older checks start on Practice and pick any problem
       await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
