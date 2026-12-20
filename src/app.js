@@ -183,6 +183,14 @@
     if (id === 'link' || !practiceOpenNow()) return 0;
     return D.problems.filter(function (p) { return p.topic === id && !problemOpen(p); }).length;
   }
+  // the picker follows the tree: drawn again when the open skills changed since it was drawn (the check-up, a save code,
+  // an unlock check on the tree tab, a skill finished on the sheet)
+  var PICK = { sig: null };
+  function pickerSig() { return practiceOpenNow() && tree.cat ? tree.cat.ids.filter(skillOpenNow).join(',') : ''; }
+  function pickerFresh() {
+    if (!practiceOpenNow() || pickerSig() === PICK.sig) return;
+    renderTabs(); renderTopicBody();
+  }
   // Class pacing (ideas step 5, src/links.js unit, src/game.js pace): ?unit=<region> names the skill tree's region the
   // class is on (a region id or one of links.unitAliases in src/steps-config.js). Read once from the address, never stored.
   // It goes with class= and any teacher link: the link's set is the Practice list, the unit steers the path. "Next on your
@@ -817,6 +825,7 @@
   // (open skills only: a kind of problem with none open now has no pill, unless it is the one on screen)
   function openTopics() { return D.topics.filter(function (tp) { return tp.id === state.topic || topicList(tp.id).length > 0; }); }
   function renderTabs() {
+    PICK.sig = pickerSig();
     var ow = featureOn('other-ways');   // K16: Find, Which and Like terms in "Other ways to practice"; "My own problem" stays
     var modes = [{ id: 'custom', label: t('tab-custom') }].concat(ow && findReady() && !helpOff('find') ? [{ id: 'find', label: t('find-title') }] : [], ow && whichOffered() ? [{ id: 'which', label: t('tab-which') }] : [], ow && pathOffered() ? [{ id: 'path', label: t('tab-path') }] : []);
     if (pfOn()) {
@@ -1652,6 +1661,7 @@
     // a solve the tree counts now (a classification or a meaning question counts once its reason or words are in)
     if (!opts.auto && !opts.byModel && r.ok && r.state === 'complete' && !clWaits(r) && !inWaits(r)) celebrateSolve(r, celeDone);
     else if (celeDone.length && !opts.byModel) celebrateSkills(celeDone);
+    if (celeDone.length) pickerFresh();   // open skills only: a skill finished here can open the next ones in the picker
     rgChecked(r, opts);   // "Regents practice": how this work would likely earn credit
     state.confirm = null;   // a "Yes" picture shows for the one check that fixed the line
     if (r.ok) {
@@ -7776,7 +7786,7 @@
     renderTree();
     renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
     renderSave(!opening);
-    if (opening && $('qc-open-loaded')) $('qc-open-loaded').focus();
+    if (opening) { renderQuick(false); if ($('qc-open-loaded')) $('qc-open-loaded').focus(); }   // (renderTree left the box alone while it had the focus)
   }
   // the code and its Copy button: one row, drawn the same way in the tree's box and on the closing screen of "Today's
   // session" (the owner's "Save my progress", December 2026). The code is copied only when Copy is pressed; done(ok)
@@ -12542,6 +12552,7 @@
     if (focusTab) $('view-tab-' + name).focus();
     topUpdate();   // the full top on the map, a shorter one during a check-up card or a problem (proposal 4.6)
     if (name === 'practice') ssRender();   // "Today's session": the one start button follows what happened on the tree tab (a check-up begun or ended)
+    if (name === 'practice') pickerFresh();   // open skills only: the picker follows what opened on the tree tab
     // the tree asked (Back, Forward or a typed link): the explorer draws its view next, in the page's language, and
     // the rest of the tab (the rocket bar, the quest, the missions, the save code, ...) is drawn fresh here
     if (name === 'tree' && fromTree && was !== 'tree') {

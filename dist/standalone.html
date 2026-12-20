@@ -36276,6 +36276,12 @@ StepCheckBoot.add("app.js", (function () {
     if (id === 'link' || !practiceOpenNow()) return 0;
     return D.problems.filter(function (p) { return p.topic === id && !problemOpen(p); }).length;
   }
+  var PICK = { sig: null };
+  function pickerSig() { return practiceOpenNow() && tree.cat ? tree.cat.ids.filter(skillOpenNow).join(',') : ''; }
+  function pickerFresh() {
+    if (!practiceOpenNow() || pickerSig() === PICK.sig) return;
+    renderTabs(); renderTopicBody();
+  }
   var UNIT = null;
   function unitLink() {
     if (UNIT) return UNIT;
@@ -36804,6 +36810,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function openTopics() { return D.topics.filter(function (tp) { return tp.id === state.topic || topicList(tp.id).length > 0; }); }
   function renderTabs() {
+    PICK.sig = pickerSig();
     var ow = featureOn('other-ways');
     var modes = [{ id: 'custom', label: t('tab-custom') }].concat(ow && findReady() && !helpOff('find') ? [{ id: 'find', label: t('find-title') }] : [], ow && whichOffered() ? [{ id: 'which', label: t('tab-which') }] : [], ow && pathOffered() ? [{ id: 'path', label: t('tab-path') }] : []);
     if (pfOn()) {
@@ -37523,6 +37530,7 @@ StepCheckBoot.add("app.js", (function () {
     var celeDone = !opts.auto && r.ok ? celeCollect(function () { progressCheck(r, opts); }) : [];
     if (!opts.auto && !opts.byModel && r.ok && r.state === 'complete' && !clWaits(r) && !inWaits(r)) celebrateSolve(r, celeDone);
     else if (celeDone.length && !opts.byModel) celebrateSkills(celeDone);
+    if (celeDone.length) pickerFresh();
     rgChecked(r, opts);
     state.confirm = null;
     if (r.ok) {
@@ -42579,7 +42587,7 @@ StepCheckBoot.add("app.js", (function () {
     renderTree();
     renderSession();
     renderSave(!opening);
-    if (opening && $('qc-open-loaded')) $('qc-open-loaded').focus();
+    if (opening) { renderQuick(false); if ($('qc-open-loaded')) $('qc-open-loaded').focus(); }
   }
   function saveCodeRow(code, ids, done) {
     return h('div', { class: 'save-row' },
@@ -46560,6 +46568,7 @@ StepCheckBoot.add("app.js", (function () {
     if (focusTab) $('view-tab-' + name).focus();
     topUpdate();
     if (name === 'practice') ssRender();
+    if (name === 'practice') pickerFresh();
     if (name === 'tree' && fromTree && was !== 'tree') {
       if (tree.x && tree.xLang !== lang) { tree.xLang = lang; tree.x.setModel(treeModel(), lang); }
       renderTreeRest();
