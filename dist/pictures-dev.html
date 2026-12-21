@@ -2441,8 +2441,8 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app #lines .row:is(:hover, :focus-within) .row-del { opacity: 1; }
 @media (hover: none) { .page--app #lines .row .row-del { opacity: .55; } }
 @media (forced-colors: active) { .page--app #lines .row .row-del { opacity: 1; } }
-.page--app .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
-.page--app .sheet-tools:not(.keys-shown) > #keys { display: none; }
+:root:not(.is-core) .page--app .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
+:root:not(.is-core) .page--app .sheet-tools:not(.keys-shown) > #keys { display: none; }
 @container app (min-width: 57rem) {
   #work:not(:has(#feedback-body > :not([hidden]))), #work:has(> #feedback[hidden]),
   #work.is-asking:not(:has(#feedback-body > :not([hidden]):not(.verdict--empty))) { --margin-w: 0px; max-width: 44rem; }

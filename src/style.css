@@ -3011,8 +3011,9 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app #lines .row:is(:hover, :focus-within) .row-del { opacity: 1; }
 @media (hover: none) { .page--app #lines .row .row-del { opacity: .55; } }
 @media (forced-colors: active) { .page--app #lines .row .row-del { opacity: 1; } }
-.page--app .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
-.page--app .sheet-tools:not(.keys-shown) > #keys { display: none; }
+/* (the core page keeps its own: its keys tuck away and come back when a line takes the focus) */
+:root:not(.is-core) .page--app .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
+:root:not(.is-core) .page--app .sheet-tools:not(.keys-shown) > #keys { display: none; }
 
 /* ================================================================ second pass, item 19: no half-empty sheet
    With nothing in the margin (a story before its first Check, the session's first problem), the margin folds away:

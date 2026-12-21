@@ -270,7 +270,7 @@ ok(W.drawMixed(st.pool, 3, st.pool.map((p) => p.id)).length === 0, 'nothing left
 const empty = W.step(st, { type: 'start', avoid: st.pool.map((p) => p.id) });
 ok(empty.effects.length === 1 && empty.effects[0].type === 'finished' && empty.effects[0].none === true && W.view(empty.state).none === true && W.view(empty.state).finished && W.view(empty.state).mixed === null,
   'an empty draw: the finished effect carries none, and the view says none');
-ok(T.en['wm-mixed-none'] === 'Every mixed equation is already solved this visit. Nice work.' && T.es['wm-mixed-none'] === 'Ya resolviste todas las ecuaciones mixtas de esta visita. Buen trabajo.', 'wm-mixed-none: the words in both languages');
+ok(T.en['wm-mixed-none'] === 'Every mixed equation is already solved this visit.' && T.es['wm-mixed-none'] === 'Ya resolviste todas las ecuaciones mixtas de esta visita.', 'wm-mixed-none: the words in both languages');
 ok(W.view(W.step(st, { type: 'start', avoid: [] }).state).none === false, 'a draw with problems: none is false');
 
 // the mixed phase: pick before line 1 (any legal bin accepted), solved, next, finished, back to the sort
