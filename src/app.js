@@ -6651,6 +6651,7 @@
     // a celebration listening (celeCollect): the skills that became done, from not done
     if (LOOK.watch) after.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') LOOK.watch.push(c.id); });
     if (tree.view === 'tree') renderTree();
+    codeSync();
     return after;
   }
   // several events with one redraw (the check-up's marks)
@@ -8151,7 +8152,10 @@
   // with the code as it stands now, Copy, and a way to type a code on the Skill tree tab. Shown once the tree keeps a
   // record (not on the core page, whose first screen keeps its calm budget). Nothing is stored or sent.
   var CODE = { open: false, note: null };
-  function codeAvailable() { return saveReady() && !coreOn(); }
+  // the header's "Your code" shows once there is something to keep: XP earned or a skill done (a new visit starts
+  // without it, so the header stays the language and Display buttons until the first check)
+  function codeWorth() { return (tree.meta && tree.meta.xp > 0) || PG.snapshot(tree.cat, tree.prog).done.length > 0; }
+  function codeAvailable() { return saveReady() && !coreOn() && codeWorth(); }
   function codeSync() {
     var b = $('code-toggle');
     if (!b) return;
@@ -8234,7 +8238,7 @@
   function isDoneId(id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = treeIndex()[id]; return n ? n.unit : null; }
-  function gameXp(kind) { if (gameReady()) tree.meta = GM.xp(tree.meta, kind); }
+  function gameXp(kind) { if (gameReady()) { tree.meta = GM.xp(tree.meta, kind); codeSync(); } }
   function gamePathAll() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId, qcMode() === 'quick' && QK ? qcShownIds() : []); }   // never a stuck skill (item 4a)
   // the path the page uses: steered to the class's unit when a ?unit= link names one (ideas step 5), else as it is
   function gamePace() { return GM.pace(gamePathAll(), { unit: paceUnit(), cat: tree.cat, statusOf: nodeStatus }); }

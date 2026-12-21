@@ -1684,6 +1684,13 @@
       rove(id);
       b.focus({ preventScroll: true });
       if (b.scrollIntoView) b.scrollIntoView({ block: 'center' });
+      // the page draws around the tree in this same task (the bar under it, the session's button), which can push the
+      // skill down: look again on the next frame and bring it back while it still has the focus
+      if (win.requestAnimationFrame) win.requestAnimationFrame(function () {
+        if (doc.activeElement !== b || !b.getBoundingClientRect) return;
+        var r = b.getBoundingClientRect(), vh = win.innerHeight || doc.documentElement.clientHeight;
+        if (r.top < 0 || r.bottom > vh) b.scrollIntoView({ block: 'center' });
+      });
       return true;
     }
     doc.addEventListener('keydown', function (e) {

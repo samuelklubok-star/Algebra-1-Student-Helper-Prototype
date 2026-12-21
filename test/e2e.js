@@ -11373,10 +11373,13 @@ async function feel413Checks(browser) {
     const v = await page.evaluate(() => {
       const pr = document.getElementById('problem-line').getBoundingClientRect(), lr = document.getElementById('line-0').getBoundingClientRect();
       return { pTop: Math.round(pr.top), pBottom: Math.round(pr.bottom), lTop: Math.round(lr.top), lBottom: Math.round(lr.bottom), ih: innerHeight, focus: document.activeElement.id,
-        value: document.getElementById('line-0').value, text: document.getElementById('problem-line').textContent, sideways: document.documentElement.scrollWidth > innerWidth };
+        value: document.getElementById('line-0').value, text: document.getElementById('problem-line').textContent, sideways: document.documentElement.scrollWidth > innerWidth,
+        atEnd: Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1 };
     });
+    // (the Marked Work redesign: on a wide screen the coach sits in the sheet's margin, so the page can be too short to
+    // scroll the problem line up to the top; then the page is scrolled as far as it goes and the problem line is on screen)
     ok(name + ': a new problem opens; its problem line is at the top of the screen and the empty line 1 is on screen with the focus',
-      v.text !== before && v.pTop >= -1 && v.pTop < 40 && v.pBottom <= v.ih && v.lTop >= 0 && v.lBottom <= v.ih + 1 && v.focus === 'line-0' && v.value === '' && !v.sideways, JSON.stringify(v));
+      v.text !== before && v.pTop >= -1 && (v.pTop < 40 || (o.vp.width >= 1024 && v.atEnd)) && v.pBottom <= v.ih && v.lTop >= 0 && v.lBottom <= v.ih + 1 && v.focus === 'line-0' && v.value === '' && !v.sideways, JSON.stringify(v));
     ok(name + ': nothing stored, nothing sent', await quiet(page) && sent.length === 0, sent.join(' | '));
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -15099,7 +15102,7 @@ async function pacingChecks(browser) {
     const v = await see(page);
     ok('pacing (unit, first view): the tree tab opens on Ground work, the focus on "You are here" (the next skill on the path), in view',
       v.shown === '#branch-foundations' && v.region === 'foundations' && v.active === E.P.ids[0] && await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }),
-      JSON.stringify({ shown: v.shown, active: v.active, want: E.P.ids[0] }));
+      JSON.stringify({ shown: v.shown, region: v.region, active: v.active, want: E.P.ids[0], rect: await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), window.innerHeight]; }) }));
     ok('pacing (unit, first view): no note on the unit\'s own region and no pacing line', v.note === null && v.treePace === null, JSON.stringify(v));
     await quiet(page, 'pacing (unit, first view)', reqs, errors);
     await ctx.close();

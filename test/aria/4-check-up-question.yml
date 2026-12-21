@@ -4,7 +4,7 @@
   - paragraph:
     - button "Solve"
     - text: 7x = 21
-  - paragraph: Work it out on paper. Then type your answer here.
+  - paragraph: Type just the answer.
   - button "Read the question aloud"
   - textbox "Your answer":
     - /placeholder: Like x = 2.5

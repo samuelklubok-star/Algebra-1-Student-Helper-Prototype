@@ -226,3 +226,6 @@ body:has(> .page > .t-main) { background: var(--desk); }
 .btn--primary { box-shadow: none; }
 @media (min-width: 64rem) { .t-body > :has(#t-problems), .t-body > :has(.t-mistakes), .t-body > :has(table) { grid-column: 1 / -1; } .t-body > #cc-panel { grid-column: 1 / -1; max-width: 40rem; } }
 .t-main button:not(.btn--primary), .t-main .tab { border-radius: var(--radius); }
+@media (forced-colors: active) { .t-head .lang-btn, .t-head .btn.lang-btn { border: 1px solid ButtonText; } }
+/* the words a screen reader hears for "—" stay inside the table's own scrolling box */
+.t-slip { position: relative; }

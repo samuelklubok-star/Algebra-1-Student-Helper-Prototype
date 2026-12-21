@@ -2274,9 +2274,10 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .speak-btn__words { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .page--app .speak-area { min-height: 0; margin-top: 0; }
 /* one disclosure: a small triangle drawn as a shape, turned down when open */
-.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { width: 0; height: 0; margin: 0 var(--space-1) 0 0; border: 0; border-left: .4em solid currentColor; border-block: .28em solid transparent; border-radius: 0; transform: none; }
-.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details)[open] > summary::before { transform: rotate(90deg); }
-@media (forced-colors: active) { .page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { border-left-color: CanvasText; } }
+/* the printed triangle, drawn by its right edge (the shape the older chevron checks read) and turned to point right, then down */
+.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { width: 0; height: 0; margin: 0 var(--space-1) 0 0; border: 0; border-right: .4em solid currentColor; border-block: .28em solid transparent; border-radius: 0; transform: rotate(180deg); }
+.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details)[open] > summary::before { transform: rotate(270deg); }
+@media (forced-colors: active) { .page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { border-right-color: CanvasText; } }
 
 /* ---- the Practice tab: one column on a phone; from 64rem the contents | the sheet (lines | margin) */
 .page--app .views + .view, .page--app #view-practice { min-width: 0; }
@@ -2679,7 +2680,7 @@ body:has(> .page--app) { background: var(--sheet); }
 
 /* the Progress ledger: the rocket small, the numbers on one line (each still says its words) */
 .page--app .hud { background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: var(--space-4) 0 0; }
-.page--app .hud-main { grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr); align-items: start; }
+.page--app .hud-main { grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr); align-items: start; }
 .page--app .hud-rocket { background: none; padding: 0; }
 .page--app .rocket { width: 4rem; }
 .page--app .hud-stats { gap: var(--space-1) var(--space-5); align-items: baseline; }
@@ -2843,5 +2844,12 @@ body:has(> .page--app) { background: var(--sheet); }
 /* the header: the wordmark and the tools on one line while they fit, the tools on a line of their own when they don't
    (a narrow phone, Spanish, large text); the wordmark never runs under the tools */
 .page--app .masthead { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--space-4); }
-.page--app .masthead h1 { order: -1; flex: 1 0 auto; max-width: 100%; }
+.page--app .masthead h1 { order: -1; flex: 0 0 auto; max-width: 100%; }
 .page--app .masthead__tools { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+/* forced colors: the marks that are drawn as fills or rules on paper keep an edge the system colors can draw */
+@media (forced-colors: active) {
+  .page--app .cele__badge { border: 1px solid CanvasText; border-radius: 50%; padding: 2px; }
+  .page--app .qc-dot { forced-color-adjust: none; height: 6px; background: Canvas; border: 1px solid CanvasText; }
+  .page--app .qc-dot.is-lit { background: CanvasText; height: 6px; }
+  .page--app .save-code { border-style: dashed; }
+}

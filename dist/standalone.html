@@ -1888,9 +1888,9 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .speak-btn[data-speaking="true"] { background: transparent; border-color: var(--pen); box-shadow: none; color: var(--pen); }
 .page--app .speak-btn__words { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .page--app .speak-area { min-height: 0; margin-top: 0; }
-.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { width: 0; height: 0; margin: 0 var(--space-1) 0 0; border: 0; border-left: .4em solid currentColor; border-block: .28em solid transparent; border-radius: 0; transform: none; }
-.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details)[open] > summary::before { transform: rotate(90deg); }
-@media (forced-colors: active) { .page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { border-left-color: CanvasText; } }
+.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { width: 0; height: 0; margin: 0 var(--space-1) 0 0; border: 0; border-right: .4em solid currentColor; border-block: .28em solid transparent; border-radius: 0; transform: rotate(180deg); }
+.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details)[open] > summary::before { transform: rotate(270deg); }
+@media (forced-colors: active) { .page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { border-right-color: CanvasText; } }
 .page--app .views + .view, .page--app #view-practice { min-width: 0; }
 #view-practice { display: flex; flex-direction: column; gap: var(--space-5); }
 @media (min-width: 64rem) {
@@ -2196,7 +2196,7 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .tree-legend__item { border-radius: var(--radius); background: none; }
 .page--app .tree-legend__icon { background: none !important; border-radius: 0; }
 .page--app .hud { background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: var(--space-4) 0 0; }
-.page--app .hud-main { grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr); align-items: start; }
+.page--app .hud-main { grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr); align-items: start; }
 .page--app .hud-rocket { background: none; padding: 0; }
 .page--app .rocket { width: 4rem; }
 .page--app .hud-stats { gap: var(--space-1) var(--space-5); align-items: baseline; }
@@ -2324,8 +2324,14 @@ body:has(> .page--app) { background: var(--sheet); }
 #work > .sheet-head .sheet-more[open] .sheet-more__list { position: static; width: auto; box-shadow: none; }
 @media (max-width: 39.99rem) { #work > .sheet-head:has(.sheet-more[open]) { padding-inline: 16px; } }
 .page--app .masthead { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--space-4); }
-.page--app .masthead h1 { order: -1; flex: 1 0 auto; max-width: 100%; }
+.page--app .masthead h1 { order: -1; flex: 0 0 auto; max-width: 100%; }
 .page--app .masthead__tools { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+@media (forced-colors: active) {
+  .page--app .cele__badge { border: 1px solid CanvasText; border-radius: 50%; padding: 2px; }
+  .page--app .qc-dot { forced-color-adjust: none; height: 6px; background: Canvas; border: 1px solid CanvasText; }
+  .page--app .qc-dot.is-lit { background: CanvasText; height: 6px; }
+  .page--app .save-code { border-style: dashed; }
+}
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
@@ -23990,6 +23996,11 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       rove(id);
       b.focus({ preventScroll: true });
       if (b.scrollIntoView) b.scrollIntoView({ block: 'center' });
+      if (win.requestAnimationFrame) win.requestAnimationFrame(function () {
+        if (doc.activeElement !== b || !b.getBoundingClientRect) return;
+        var r = b.getBoundingClientRect(), vh = win.innerHeight || doc.documentElement.clientHeight;
+        if (r.top < 0 || r.bottom > vh) b.scrollIntoView({ block: 'center' });
+      });
       return true;
     }
     doc.addEventListener('keydown', function (e) {
@@ -42183,6 +42194,7 @@ StepCheckBoot.add("app.js", (function () {
     });
     if (LOOK.watch) after.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') LOOK.watch.push(c.id); });
     if (tree.view === 'tree') renderTree();
+    codeSync();
     return after;
   }
   function progSendMany(evs) {
@@ -43401,7 +43413,8 @@ StepCheckBoot.add("app.js", (function () {
       } }, t('save-copy')));
   }
   var CODE = { open: false, note: null };
-  function codeAvailable() { return saveReady() && !coreOn(); }
+  function codeWorth() { return (tree.meta && tree.meta.xp > 0) || PG.snapshot(tree.cat, tree.prog).done.length > 0; }
+  function codeAvailable() { return saveReady() && !coreOn() && codeWorth(); }
   function codeSync() {
     var b = $('code-toggle');
     if (!b) return;
@@ -43478,7 +43491,7 @@ StepCheckBoot.add("app.js", (function () {
   function isDoneId(id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = treeIndex()[id]; return n ? n.unit : null; }
-  function gameXp(kind) { if (gameReady()) tree.meta = GM.xp(tree.meta, kind); }
+  function gameXp(kind) { if (gameReady()) { tree.meta = GM.xp(tree.meta, kind); codeSync(); } }
   function gamePathAll() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId, qcMode() === 'quick' && QK ? qcShownIds() : []); }
   function gamePace() { return GM.pace(gamePathAll(), { unit: paceUnit(), cat: tree.cat, statusOf: nodeStatus }); }
   function gamePath() { return paceUnit() && GM.pace ? gamePace().ids : gamePathAll(); }
