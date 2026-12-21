@@ -14209,6 +14209,9 @@ async function teacherAppChecks(browser) {
     ok('new class: "Copy the code and key" copies the code, the key as it is (no spaces) and where to sign in', clip.indexOf('Class code: ' + code) >= 0 && clip.indexOf('Teacher key: ' + key + '\n') >= 0 && clip.indexOf('Sign in at: ' + base + '/teacher') >= 0, clip);
     const title0 = await p.title();
     await p.click('#made-print');
+    // the page puts itself back in the next turn of its event loop after window.print() (a real print blocks until the
+    // dialog closes; the stub returns at once), so wait for that turn before reading it (CI, December 21, 2026: read too early)
+    await p.waitForFunction(() => window.__printed.length > 0 && !document.body.classList.contains('t-printing'), null, { timeout: 5000 }).catch(() => {});
     const pr = await p.evaluate(() => ({ at: window.__printed, title: document.title, printing: document.body.classList.contains('t-printing'), box: document.getElementById('t-print').hidden }));
     ok('new class: Print prints one sheet with where to sign in, the code and the key, from an address with no # part; then the page is as it was', pr.at.length === 1 && pr.at[0].printing && pr.at[0].href === base + '/teacher' &&
       pr.at[0].sheet.indexOf(code) >= 0 && pr.at[0].sheet.replace(/\s+/g, '').indexOf(key) >= 0 && pr.at[0].sheet.indexOf(base + '/teacher') >= 0 && pr.title === title0 && !pr.printing && pr.box, JSON.stringify(pr).slice(0, 400));
