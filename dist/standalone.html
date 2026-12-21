@@ -37668,7 +37668,7 @@ StepCheckBoot.add("app.js", (function () {
         state.hint = null;
         state.look = null; state.lookSpan = null; state.after = {}; state.warm = null;
       }
-      if (!opts.auto && !opts.byModel) { state.edited = false; prSaveGone(); }
+      if (!opts.auto && !opts.byModel) state.edited = false;
       state.explain = r.state === 'complete' ? (state.explain || { stepIndex: null, text: '', busy: false, feedback: null, error: '' }) : null;
       if (r.state === 'complete' && !opts.auto && !opts.byModel) ckWhyStart();
     }
@@ -42685,7 +42685,7 @@ StepCheckBoot.add("app.js", (function () {
   function prSaveRender(focusNote) {
     var el = $('pr-save');
     if (!el) return;
-    var show = saveReady() && featureOn('savecode') && !tree.prSaveGone && !ssHasTab() && !rgOn();
+    var show = saveReady() && featureOn('savecode') && !ssHasTab() && !rgOn();
     el.hidden = !show;
     if (!show) { clear(el); return; }
     var N = tree.prSaveNote, open = el.firstChild && el.firstChild.open;
@@ -42717,7 +42717,6 @@ StepCheckBoot.add("app.js", (function () {
     if (N && !N.bad) tree.prSaveTyped = '';
     prSaveRender(true);
   }
-  function prSaveGone() { if (!tree.prSaveGone) { tree.prSaveGone = true; prSaveRender(false); } }
 
   function saveCodeRow(code, ids, done) {
     return h('div', { class: 'save-row' },
