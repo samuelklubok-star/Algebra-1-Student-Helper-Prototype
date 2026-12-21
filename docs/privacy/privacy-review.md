@@ -503,6 +503,13 @@ A bare answer flagged on a problem with steps is no longer named as a slip, so t
 place of a catalog mistake the student did not make: the same five fields, less said. Which answers were tried stays in
 the page's memory for that problem only (as in build step 2). Nothing new is stored or sent.
 
+## Keeping progress: "Have a save code?" and the leave warning (trial step 4, December 2026)
+
+The save code is still the only way progress crosses visits. "Have a save code?" on the Practice tab uses the tree tab's
+own loader: what is typed stays in the page's memory until it is loaded or the page closes. The leave warning is the
+browser's own "Leave this page?" question; the page decides to ask from the number of done skills it already holds in
+memory, and from whether the student copied or saved a code, which it keeps in memory too. Nothing is stored or sent.
+
 ## Teacher links (build step 5, December 2026)
 
 A teacher link (`?skill=`, `?standard=` or `?set=`) carries only skill ids, a standard's code or problem ids, chosen

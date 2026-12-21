@@ -13452,6 +13452,80 @@ async function guessChecks(browser) {
   await new Promise((r) => server.close(r));
 }
 
+// trial step 4: keeping progress between visits: "Have a save code?" on the Practice tab, and the browser's own leave
+// warning while a finished skill is in no save code the student kept (a Copy, "Save my progress") or loaded
+async function keepProgressChecks(browser) {
+  const STR = require('../src/strings.js'), SC = require('../src/savecode.js');
+  const ONE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { v.progress.done.problems = 1; v.progress.done.explanation.need = false; v.progress.done.varied.need = 0; v.progress.done.spaced.need = 0; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+  const d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  const code = SC.encode({ day: today, done: ['found-distribute'] });
+  const solveOwn = async (page, problem, answer) => {
+    await customProblem(page, problem);
+    await page.fill('#line-0', answer);
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body .verdict');
+  };
+  // leaving the page: did the browser's "Leave this page?" come up?
+  const leaves = async (page) => {
+    let asked = false;
+    page.on('dialog', (dg) => { if (dg.type() === 'beforeunload') asked = true; dg.accept().catch(() => {}); });
+    await page.close({ runBeforeUnload: true });
+    await new Promise((r) => setTimeout(r, 500));
+    return asked;
+  };
+  for (const lang of ['en', 'es']) {
+    const T = STR[lang];
+    // A. the box: closed, opened by keyboard, a typo, a code that loads, gone after the first Check
+    {
+      const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+      const v0 = await page.evaluate(() => { const b = document.getElementById('pr-save'), d = document.getElementById('pr-save-box'); return { shown: !!b && !b.hidden, open: !!d && d.open, sum: (document.getElementById('pr-save-sum') || {}).textContent }; });
+      ok('progress (' + lang + '): "' + T['prs-sum'] + '" is on the Practice tab, closed', v0.shown && !v0.open && v0.sum === T['prs-sum'], JSON.stringify(v0));
+      await page.focus('#pr-save-sum'); await page.keyboard.press('Enter');
+      await page.waitForSelector('#pr-save-input', { state: 'visible' });
+      await page.fill('#pr-save-input', code.slice(0, -1) + (code.slice(-1) === 'A' ? 'B' : 'A'));
+      await page.press('#pr-save-input', 'Enter');
+      await page.waitForSelector('#pr-save-note');
+      const bad = await page.evaluate(() => ({ note: document.getElementById('pr-save-note').textContent, inv: document.getElementById('pr-save-input').getAttribute('aria-invalid'), desc: document.getElementById('pr-save-input').getAttribute('aria-describedby') }));
+      ok('progress (' + lang + '): a code with a typo says so, the box marked and described by the note', bad.note === T['save-typo'] && bad.inv === 'true' && bad.desc === 'pr-save-note', JSON.stringify(bad));
+      await page.fill('#pr-save-input', code);
+      await page.click('#pr-save-go');
+      await page.waitForFunction((want) => (document.getElementById('pr-save-note') || {}).textContent === want, T['save-loaded-one']);
+      const okv = await page.evaluate(() => ({ focus: document.activeElement && document.activeElement.id, input: !!document.getElementById('pr-save-input') }));
+      ok('progress (' + lang + '): a code that loads says so, the focus on its note, the box put away', okv.focus === 'pr-save-note' && !okv.input, JSON.stringify(okv));
+      await page.click('#view-tab-tree');
+      await page.waitForSelector('#save-code');
+      const st = await treeStatus(page, 'found-distribute');
+      ok('progress (' + lang + '): the loaded skill is done on the tree', /done/.test(String(st)), String(st));
+      await page.click('#view-tab-practice');
+      await solveOwn(page, lang === 'es' ? 'Resuelve x + 2 = 5' : 'Solve x + 2 = 5', 'x = 3');
+      ok('progress (' + lang + '): after the first Check the box is gone for the visit', await page.evaluate(() => document.getElementById('pr-save').hidden));
+      ok('progress (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
+      ok('progress (' + lang + '): no warning on leaving: the skill done is the loaded code\'s', !(await leaves(page)));
+      await ctx.close();
+    }
+    // B. the leave warning: a skill finished this visit and kept in no code
+    {
+      const fresh = await newPage(browser, { init: ONE, query: lang === 'es' ? '?lang=es' : '' });
+      ok('progress (' + lang + '): nothing done yet: no warning', !(await leaves(fresh.page)));
+      await fresh.ctx.close();
+      const { page, ctx } = await newPage(browser, { init: ONE, query: lang === 'es' ? '?lang=es' : '' });
+      await solveOwn(page, lang === 'es' ? 'Simplifica −5 + 7' : 'Simplify −5 + 7', '2');
+      ok('progress (' + lang + '): a skill finished, its code only on screen: the browser asks before leaving', await page.evaluate(() => !!document.getElementById('save-line')) && await leaves(page));
+      await ctx.close();
+    }
+    {
+      const { page, ctx } = await newPage(browser, { init: ONE, query: lang === 'es' ? '?lang=es' : '' });
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+      await solveOwn(page, lang === 'es' ? 'Simplifica −5 + 7' : 'Simplify −5 + 7', '2');
+      await page.click('#view-tab-tree');
+      await page.evaluate(() => { const m = document.getElementById('tree-more'); if (m) m.open = true; });
+      await page.click('#save-copy');
+      ok('progress (' + lang + '): after Copy, no warning on leaving', !(await leaves(page)));
+      await ctx.close();
+    }
+  }
+}
+
 async function smallChecks(browser) {
   const PDATA = require('../src/problems.js'), STR = require('../src/strings.js');
   const LIN1 = PDATA.problems.find((p) => p.id === 'lin-1');
@@ -19308,7 +19382,7 @@ async function saveLineChecks(browser) {
     ok('save-line: once per visit: the same work checked again shows no line', (await line(page)) === null, JSON.stringify(await line(page)));
     await solveOwn(page, 'Simplify 3 − 13', '−10');
     ok('save-line: once per visit: another problem of the done skill shows no line', (await line(page)) === null && (await page.$$('#feedback-body .tree-note__done')).length === 0, JSON.stringify(await line(page)));
-    ok('save-line: no pop-up and no leave prompt (no dialog; nothing listens for beforeunload)', dialogs === 0 && await page.evaluate(() => window.onbeforeunload == null), String(dialogs));
+    ok('save-line: no pop-up while working (no dialog; the leave warning of trial step 4 is the browser\'s own, on leaving only)', dialogs === 0 && await page.evaluate(() => window.onbeforeunload == null), String(dialogs));
     ok('save-line (A): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
     await ctx.close();
   }
@@ -19617,6 +19691,7 @@ let browser;
   if (process.env.E2E_ONLY === 'classes') { await classTotalsChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'small') { await smallChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'keep') { await keepProgressChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'guess') { await guessChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'selfhost') { await selfhostChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'regents-day') { await regentsDayChecks(browser); await finish(); return; }
@@ -25782,6 +25857,7 @@ let browser;
   await smallChecks(browser);
   await selfhostChecks(browser);
   await guessChecks(browser);
+  await keepProgressChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);

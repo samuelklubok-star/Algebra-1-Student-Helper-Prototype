@@ -906,6 +906,7 @@
   }
 
   function renderTopicBody() {
+    prSaveRender(false);   // trial step 4: "Have a save code?" above "Pick a problem" 
     var body = clear($('topic-body'));
     // the practice path's Watch stage has no sheet to type on and nothing to check yet (V4)
     // "Find the mistake" has its own screen in the topic's body: a student's work, not the student's own sheet
@@ -1704,7 +1705,7 @@
         state.hint = null;
         state.look = null; state.lookSpan = null; state.after = {}; state.warm = null;
       }
-      if (!opts.auto && !opts.byModel) state.edited = false;
+      if (!opts.auto && !opts.byModel) { state.edited = false; prSaveGone(); }
       state.explain = r.state === 'complete' ? (state.explain || { stepIndex: null, text: '', busy: false, feedback: null, error: '' }) : null;
       if (r.state === 'complete' && !opts.auto && !opts.byModel) ckWhyStart();
     }
@@ -7640,7 +7641,7 @@
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day > today() ? today() : sn.day; }   // a code dated after today counts as today (review 8-7)
     if (gameReady()) gameAbilities();
     tree.saveNote = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : sn.done.length ? 'save-loaded' : 'save-loaded-none', n: sn.done.length };   // no done skill: not "0 done skills" (ideas step 9 review)
-    tree.startHere = []; tree.codeLoaded = true;   // step N: after a save code the path works as before, and no region check is offered
+    tree.startHere = []; tree.codeLoaded = true; saveSeen();   // trial step 4: the loaded code's skills are kept; step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
     if (ssReviewCard('tree', true)) reviewOnCode(sn);   // the "Quick review" card beside the just-loaded code, when it has skills old enough (Part 2, item 4)
@@ -7649,6 +7650,56 @@
     renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
     renderSave(true);
   }
+  // Trial step 4, keeping progress between visits. The page still stores nothing, so the save code is the only way
+  // across; two things make it harder to lose:
+  //  - "Have a save code?" on the Practice tab (#pr-save, prSaveRender): a closed box above "Pick a problem" with the tree
+  //    box's own loader (loadCode), shown until a code is loaded or the student's own first Check (tree.prSaveGone), so
+  //    a student who comes back types the code where they start, not on the tree tab's closed "My rocket and tools";
+  //  - a leave warning (the browser's own "Leave this page?", beforeunload): only while the record holds more done skills
+  //    than the last save code the student kept (a Copy, "Save my progress") or loaded (tree.seenDone). The line under
+  //    "You finished …!" asks the student to write the code down; it does not count, since a code on screen is not yet
+  //    a code kept. Nothing is stored or sent.
+  function doneCount() { try { return PG.snapshot(tree.cat, tree.prog).done.length; } catch (e) { return 0; } }
+  function saveSeen() { if (saveReady()) tree.seenDone = doneCount(); }
+  function saveUnseen() { return !!(saveReady() && featureOn('savecode') && doneCount() > (tree.seenDone || 0)); }
+  function prSaveRender(focusNote) {
+    var el = $('pr-save');
+    if (!el) return;
+    var show = saveReady() && featureOn('savecode') && !tree.prSaveGone && !ssHasTab() && !rgOn();
+    el.hidden = !show;
+    if (!show) { clear(el); return; }
+    var N = tree.prSaveNote, open = el.firstChild && el.firstChild.open;
+    clear(el);
+    var box = h('details', { class: 'pr-save__box', id: 'pr-save-box' }, h('summary', { class: 'pr-save__sum', id: 'pr-save-sum' }, t('prs-sum')));
+    if (open || N) box.open = true;
+    if (!N || N.bad) {
+      var bad = !!(N && N.bad);
+      var input = h('input', { type: 'text', id: 'pr-save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+        placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'pr-save-note' : null });
+      input.value = tree.prSaveTyped || '';
+      input.addEventListener('input', function () { tree.prSaveTyped = input.value; });
+      var go = function () { prSaveLoad(input.value); };
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+      box.appendChild(h('div', { class: 'save-load' }, h('label', { for: 'pr-save-input', text: t('save-load-label') }),
+        h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: 'pr-save-go', onclick: go }, t('save-load')))));
+    }
+    if (N) {
+      var note = h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: 'pr-save-note', role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) });
+      box.appendChild(note);
+      if (focusNote) setTimeout(function () { note.focus(); }, 0);
+    }
+    el.appendChild(box);
+  }
+  function prSaveLoad(text) {
+    loadCode(text);
+    var N = tree.saveNote;
+    tree.prSaveNote = N ? { key: N.key, n: N.n, bad: !!N.bad } : null;
+    if (N && !N.bad) tree.prSaveTyped = '';
+    prSaveRender(true);
+  }
+  // the student's own Check: the box is done for the visit (the tree tab's box stays)
+  function prSaveGone() { if (!tree.prSaveGone) { tree.prSaveGone = true; prSaveRender(false); } }
+
   // the code and its Copy button: one row, drawn the same way in the tree's box and on the closing screen of "Today's
   // session" (the owner's "Save my progress", December 2026). The code is copied only when Copy is pressed; done(ok)
   // says whether the browser copied it.
@@ -7656,6 +7707,7 @@
     return h('div', { class: 'save-row' },
       h('code', { class: 'save-code', id: ids.code, 'aria-label': t('save-code-aria', { code: spellCode(code) }), text: code }),
       h('button', { type: 'button', class: 'btn btn--ghost', id: ids.copy, onclick: function () {
+        saveSeen();   // trial step 4: a copied code is a code the student has
         try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
       } }, t('save-copy')));
   }
@@ -10356,7 +10408,7 @@
   }
   // "Save my progress": the code shows in the button's place, and the focus moves to its line (the code is read with it)
   function ssSaveShow() {
-    SSN.saveShown = true;
+    SSN.saveShown = true; saveSeen();   // trial step 4
     ssRender();
     var el = $('ss-code-line');
     if (el) el.focus();
@@ -15051,6 +15103,13 @@
     coreInit();   // K19: the calm first screen's frame (core mode only)
     initSpeak();   // "Read aloud": the device's voices are looked for now, and the buttons show when one can read the page
     initGloss();   // "math words you can tap": Escape and a tap outside close the open card
+    // trial step 4: the browser's own "Leave this page?" while a skill done this visit is in no save code the student
+    // saw or loaded (saveUnseen); a reload or a closed tab would lose it, since the page stores nothing
+    window.addEventListener('beforeunload', function (e) {
+      if (!saveUnseen()) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
     // projector view (build step 10): Escape leaves it, after a math word's card or the display panel had the key
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || e.defaultPrevented || !document.documentElement.classList.contains('is-projector')) return;
