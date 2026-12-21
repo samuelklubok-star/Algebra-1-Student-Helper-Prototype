@@ -95,7 +95,7 @@ function grade(text, lang) {
 // ------------------------------------------------------------------ the texts a student reads, by kind
 // The same sources as test/wording.js: the page's words, the hints, the engine's messages, every story (the bank, the
 // generated pool, the worked examples, the check-up items, the warm-ups, the Regents practice questions), the glossary,
-// the Learn lines (ideas step 8).
+// the Learn lines (ideas step 8), each move said another way ("I get lost here").
 // Keys that belong to the teacher or tutor view (English only) are not for students and are left out.
 const SKIP = /^(teacher-|tutor-|tree-tutor|class-|server-|aria-|lang-|key-|skills-|map-)/;
 function texts() {
@@ -127,6 +127,8 @@ function texts() {
   // ideas step 8: the Learn step's lines of each skill, read as one text (as on the page), the math without its backticks
   const LEARN = require('../data/learn.json').skills;
   Object.keys(LEARN).forEach((id) => ['en', 'es'].forEach((lg) => add('learn lines', lg, id, (LEARN[id][lg] || []).join(' ').replace(/`/g, ''))));
+  // "I get lost here" (December 21, 2026): each move said another way, under a worked example's line
+  require('../data/moves.json').forEach((m) => { add('moves said another way', 'en', m.id, m.plain); add('moves said another way', 'es', m.id, m.plainEs); });
   return out;
 }
 

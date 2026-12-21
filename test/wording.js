@@ -45,7 +45,9 @@ const BANNED_ES = /\b(prueba|examen|nota|calificación|puntaje)\b/i, BANNED_QC =
 // (ideas step 8: the Learn lines of "Today's session", data/learn.json, below)
 // (step-asking: "What is it asking?", ask-, its choices, hints and Find lines too)
 // (qc-open-, qc-dots-, qc-prompt, qc-answer-aria and qc-turn: the check-up's words of December 20, 2026, "not like a standardized test")
-const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk|tw|set|hp|mk|ao|cw|link|pr|ask|qc-open|qc-dots)-|how-speak$|save-line$|qc-prompt$|qc-answer-aria$|qc-turn$|glossary |regents |learn )/;
+// (lost-: "I get lost here", the panel under a worked example's line, December 21, 2026; its second sentence for each move,
+// data/moves.json plain / plainEs, below)
+const NEW_KEYS = /^(en|es):(?:(?:find|speak|gl|rv|ss|rg|cm|pk|tw|set|hp|mk|ao|cw|link|pr|ask|qc-open|qc-dots|lost)-|how-speak$|save-line$|qc-prompt$|qc-answer-aria$|qc-turn$|glossary |regents |learn )/;
 let newStrings = 0;
 const CONTENT = /^(story|example .* story|warm-up .* story|check-up .* story|meaning question|problem |example pool .* choice|check-up item .* choice)/;
 // "this line" is fine where the words sit on that line (a picture's note, the line's own hint); pointing at another
@@ -154,6 +156,8 @@ D.pool.forEach((p) => { if (p.textEs) check('pool ' + p.id + ' es', p.textEs, 'e
 Object.keys(S.messages).forEach((k) => { check('engine ' + k, S.messages[k], 'en'); check('engine es ' + k, T.es.engine[k], 'es'); });
 // the moves' names and one-line descriptions (the generated examples of part 2 use the description as each step's why)
 require('../data/moves.json').forEach((m) => { check('move ' + m.id, m.name, 'en'); check('move ' + m.id + ' es', m.es, 'es'); check('move ' + m.id + ' why', m.description, 'en'); check('move ' + m.id + ' why es', m.descriptionEs, 'es'); });
+// "I get lost here": each move said another way, a second plainer sentence (never "test" or "score" either)
+require('../data/moves.json').forEach((m) => { check('en:lost- move ' + m.id + ' plain', m.plain, 'en'); check('es:lost- move ' + m.id + ' plain', m.plainEs, 'es'); });
 // Part 4 review: every built-in hint a meaning question can show (the catalog question and nudge of each tagged choice's
 // mistake, filled as the page fills it, and the engine's nudge for each choice, the plain one too) passes the leak guard
 // and names no word that only its key's choice has (in that language; small words and numbers aside), in English and
