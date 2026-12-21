@@ -7221,7 +7221,7 @@
     // every item shown or asked is used for the visit, so a retake or a region check gets new questions
     Object.keys(st.used || {}).forEach(function (k) { tree.diagUsed[k] = true; });
     Gq.finished = true; Gq.stopped = !!st.stopped; Gq.result = res;
-    if (Gq.opening && OPEN.state === 'open') OPEN.state = 'finished';   // the opening check-up is over for the visit (Keep going still picks it up)
+    if (Gq.opening && OPEN.state === 'open') OPEN.state = 'finished';   // the opening check-up is over for the visit
     if (!Gq.region) tree.qcTaken = true;   // the whole check-up was taken this visit, even when it found nothing (memory only)
     // what the check-ups found this visit (memory only): for the teacher card, the tutor view and the region offers
     var F = tree.qcFound || (tree.qcFound = { right: [], credited: [], canThen: [], newTo: [], units: {} });
@@ -7345,7 +7345,7 @@
     if (!Gq || (Gq.finished && Gq.closed)) {
       // the check-up is optional here (the owner's choice, November 2026): its buttons on this card are always outlined,
       // and "Today's session" is the tab's one filled start button (ssRenderTree, right after this card). Since December
-      // 20, 2026 the page itself opens on the check-up once a visit (qcOpenInit); after "Skip for now" this card is the way back in
+      // 20, 2026 the page itself opens on the check-up once a visit (qcOpenInit); after it this card is the way to run it again
       var any = !!tree.qcTaken;   // "again" only once the check-up was really taken this visit (a done skill alone is not that)
       // a save code loaded from the opening check-up's first card: the line that says so, at the top of the world map
       if (OPEN.state === 'code' && OPEN.loaded) el.appendChild(h('p', { class: 'field-note save-note qc-open-loaded', id: 'qc-open-loaded', role: 'status', tabindex: '-1', text: t(OPEN.loaded.key, { n: OPEN.loaded.n }) }));
