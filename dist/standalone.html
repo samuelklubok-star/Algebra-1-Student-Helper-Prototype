@@ -36272,6 +36272,8 @@ StepCheckBoot.add("app.js", (function () {
   }
   var lang = 'en';
   var TEACHER_LINK = /[?&]teacher=1(&|$)/.test(window.location.search || '');
+  var REGENTS_LINK = /[?&]regents=1(&|$)/.test(window.location.search || '');
+  var REGENTS_DAY = /[?&]day=1(&|$)/.test(window.location.search || '');
   if (coreOn() && /(^|[?&#])(set|skill|standard|p)=/.test((window.location.search || '') + '&' + (window.location.hash || ''))) TEACHER_LINK = false;
   var TLINK = null;
   function linkSet() {
@@ -45983,7 +45985,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function rgStatusOf(id) { try { return PG.status(tree.cat, tree.prog, id, today()); } catch (e) { return null; } }
   function rgDoneCount() { return tree.cat.ids.filter(function (id) { return isDoneId(id) && tree.cat.byId[id].canFinish; }).length; }
-  function rgOffered() { return rgReady() && (!!RGS.flow || RG.offered(rgDoneCount())); }
+  function rgOffered() { return rgReady() && (!!RGS.flow || !!RGS.link || RG.offered(rgDoneCount())); }
   function rgUnderWay() { var v = rgView(); return !!v && v.left > 0; }
   function rgPreview() {
     var n = RGS.n + 1, sig = n + '|' + (RGS.mix ? 1 : 0) + '|' + tree.cat.ids.map(rgStatusOf).join(',');
@@ -48829,6 +48831,11 @@ StepCheckBoot.add("app.js", (function () {
       if (linkSet().kind) linkNone();
     }
     if (featureOn('pacing') && unitLink().unknown) unitNone();
+    if (REGENTS_LINK && rgReady()) {
+      RGS.link = true; RGS.mix = true;
+      if (REGENTS_DAY && featureOn('regents-day')) RGS.day = true;
+      liveQuiet(function () { rgStart(); });
+    }
     TOP.startKey = topKey(); topUpdate();
 
     renderAiPill();

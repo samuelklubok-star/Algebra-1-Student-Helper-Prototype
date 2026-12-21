@@ -372,6 +372,12 @@ this one describes the layout at more length, file by file. If they disagree, th
   browser's own leave warning (`beforeunload`, `saveUnseen()`): only while the record holds more done skills than the
   last code the student kept (a Copy, "Save my progress") or loaded (`saveSeen`, `tree.seenDone`); the line under "You
   finished …!" does not count as kept. Nothing is stored or sent. `test/e2e.js` `E2E_ONLY=keep`.
+- The teacher's Regents link and the trial's guide (trial step 5): `?regents=1` (`REGENTS_LINK` in `src/app.js`, read
+  once) opens a Regents practice set at once, every topic mixed in, whatever is done (`RGS.link`, which `rgOffered`
+  reads); `&day=1` (`REGENTS_DAY`) starts it "Like the real day". `docs/trial-teacher-guide.md` is the one-page guide for
+  the spring trial's setup (the class's page from `dist/school/`, the teacher's copy, the links, save and card codes,
+  paper, the projector, what to keep). `test/e2e.js` `E2E_ONLY=regents-link` (`newPage` waits for `#row-0` attached on a
+  Regents link).
 - `src/cardcode.js` – the card code (ideas step 6): the closed hand-off card behind "Show your teacher" as a short code a
   teacher types on their own screen. `card(d, { times, gaps })` (the card as plain data from `src/progress.js`
   `handoff()`'s result: `d.short`, the focus row's most repeated mistake for "the same mistake n times", the foundation
@@ -1860,7 +1866,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, session, size, speak, used,
+                     # asking, cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

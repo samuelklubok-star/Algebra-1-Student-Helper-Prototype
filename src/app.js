@@ -124,6 +124,11 @@
   // student from finding the switch by accident; it is not a password. Without it the switch is taken out of the page,
   // the view stays off and a stored "stepcheck-teacher" is not read.
   var TEACHER_LINK = /[?&]teacher=1(&|$)/.test(window.location.search || '');
+  // Trial step 5, the teacher's Regents review link: ?regents=1 opens a Regents practice set at once, every topic mixed
+  // in, whatever the student has done (it does not wait for regents.minDone done skills); &day=1 starts it "Like the real
+  // day". Read once, here; never stored. It shows nothing a set opened from the button would not.
+  var REGENTS_LINK = /[?&]regents=1(&|$)/.test(window.location.search || '');
+  var REGENTS_DAY = /[?&]day=1(&|$)/.test(window.location.search || '');
   // K23 (rules guard C13), core on: an assignment link (set, skill, standard or p in the address, or after the # where
   // the core page reads its link) never turns the teacher view on, so a teacher who copies her own address after opening
   // the set never hands the class the answers. With core off (dist/full.html) a teacher link keeps the teacher view, as
@@ -11841,7 +11846,7 @@
   }
   function rgStatusOf(id) { try { return PG.status(tree.cat, tree.prog, id, today()); } catch (e) { return null; } }
   function rgDoneCount() { return tree.cat.ids.filter(function (id) { return isDoneId(id) && tree.cat.byId[id].canFinish; }).length; }
-  function rgOffered() { return rgReady() && (!!RGS.flow || RG.offered(rgDoneCount())); }
+  function rgOffered() { return rgReady() && (!!RGS.flow || !!RGS.link || RG.offered(rgDoneCount())); }   // RGS.link: the teacher's ?regents=1 (trial step 5)
   // a set still has questions to go (stopped for now, or left for another topic): the button goes back to it
   function rgUnderWay() { var v = rgView(); return !!v && v.left > 0; }
   // the set the button would start now (the title shows its real number of questions); kept while nothing it is drawn
@@ -15142,6 +15147,12 @@
       if (linkSet().kind) linkNone();
     }
     if (featureOn('pacing') && unitLink().unknown) unitNone();   // a ?unit= the map does not have (ideas step 5): one line, the path as usual
+    // trial step 5: the teacher's ?regents=1 opens a set at once, every topic mixed in (&day=1: "Like the real day")
+    if (REGENTS_LINK && rgReady()) {
+      RGS.link = true; RGS.mix = true;
+      if (REGENTS_DAY && featureOn('regents-day')) RGS.day = true;
+      liveQuiet(function () { rgStart(); });
+    }
     TOP.startKey = topKey(); topUpdate();   // the opening sample keeps the full top (proposal 4.6)
 
     renderAiPill();

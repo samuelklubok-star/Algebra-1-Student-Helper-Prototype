@@ -510,6 +510,11 @@ own loader: what is typed stays in the page's memory until it is loaded or the p
 browser's own "Leave this page?" question; the page decides to ask from the number of done skills it already holds in
 memory, and from whether the student copied or saved a code, which it keeps in memory too. Nothing is stored or sent.
 
+## The Regents link (trial step 5, December 2026)
+
+`?regents=1` (and `&day=1`) in the address carries no student data; the page reads it once and keeps it in memory. A set
+it opens is a set the button would open: the same five-field class messages when a class code is in use, nothing else.
+
 ## Teacher links (build step 5, December 2026)
 
 A teacher link (`?skill=`, `?standard=` or `?set=`) carries only skill ids, a standard's code or problem ids, chosen
