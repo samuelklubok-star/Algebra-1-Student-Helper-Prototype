@@ -2863,13 +2863,13 @@ async function findChecks(browser) {
       const probe = document.createElement('span'); probe.style.color = 'Highlight'; document.body.appendChild(probe); const hl = getComputedStyle(probe).color; probe.remove();
       const moving = Array.from(document.querySelectorAll('#find, #find *')).filter((e) => css(e, 'animationName') !== 'none' || parseFloat(css(e, 'transitionDuration')) > 0).length;
       return { slipBorder: css(slip, 'borderTopColor'), okBorder: css(okL, 'borderTopColor'), slipBg: css(slip, 'backgroundColor'), okBg: css(okL, 'backgroundColor'), ink: css(okL, 'color'), hl, moving,
-        slipWords: slip.querySelector('.find-line__mark').textContent, okWords: okL.querySelector('.find-line__mark').textContent, choiceBg: css(document.querySelector('button.find-choice'), 'backgroundColor') };
+        slipWords: slip.querySelector('.find-line__mark').textContent, okWords: okL.querySelector('.find-line__mark').textContent, choiceBg: css(document.querySelector('button.find-choice'), 'backgroundColor'), sheetBg: css(document.querySelector('.find'), 'backgroundColor') };
     });
     if (mode === 'dark') {
       const noDark = await lineNoColors(page);
       ok('find (dark): the line numbers read at 4.5:1 or better, on the marked slip line too', noDark.some((z) => z.mark === 'slip') && noDark.some((z) => z.mark === 'checks-out') && noDark.every((z) => contrast(z.ink, z.bg) >= 4.5), JSON.stringify(noDark.map((z) => z.mark + ' ' + contrast(z.ink, z.bg).toFixed(2))));
     }
-    if (mode === 'dark') ok('find (dark): the lines and choices take the dark sheet color with light ink; the slip line still stands apart, and says so in words', look.okBg === 'rgb(38, 36, 32)' && look.choiceBg === 'rgb(38, 36, 32)' && look.ink === 'rgb(238, 232, 220)' && look.slipBg !== look.okBg && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
+    if (mode === 'dark') ok('find (dark): the lines and choices take the dark sheet color with light ink; the slip line still stands apart, and says so in words', /^rgba?\(38, 36, 32|^rgba\(0, 0, 0, 0\)/.test(look.okBg) && /^rgba?\(38, 36, 32|^rgba\(0, 0, 0, 0\)/.test(look.choiceBg) && look.sheetBg === 'rgb(38, 36, 32)' && look.ink === 'rgb(238, 232, 220)' && look.slipBg !== look.okBg && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
     else ok('find (forced colors): the slip line\'s border is the system highlight, the other lines\' the text color, and each mark is words', look.slipBorder === look.hl && look.okBorder !== look.hl && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
     ok('find (' + mode + ', reduced motion): nothing on the screen moves', look.moving === 0, String(look.moving));
     await page.screenshot({ path: path.join(SHOTS, 'find-' + mode + '.png'), fullPage: false });
@@ -3038,7 +3038,7 @@ async function speakChecks(browser) {
     await page.click(btn('coach'));
     sp = await speech(page);
     const coach0 = await seen(page, '#feedback-body .verdict h3, #feedback-body .verdict p, #feedback-body .coach figcaption');
-    ok('speak: "Read the coach’s message aloud" reads the message on screen (the line to look at, the kind of slip, the picture’s words)', said(sp, from, 'en', coach0) && coach0.includes('Let’s look at line 1 together') && coach0.includes('distributive property'), detail(sp, from, 'en', coach0));
+    ok('speak: "Read the coach’s message aloud" reads the message on screen (the line to look at, the kind of slip, the picture’s words)', said(sp, from, 'en', coach0) && coach0.includes('Line 1: look again.') && coach0.includes('distributive property'), detail(sp, from, 'en', coach0));
     ok('speak: the headphones line shows once a visit (not again on the next press)', (await page.$$('.speak-note')).length === 1);
     // one reading at a time: pressing another card's button stops the first
     c0 = sp.cancels; from = sp.spoken.length;
@@ -5003,7 +5003,7 @@ async function reviewChecks(browser) {
     await page.waitForSelector('#rv-box');
     v = await rv(page);
     ok('review: after her first solved problem the card is offered once more, under the feedback: "Nice work on that problem. Want to try the quick review now?"', v.phase === 'offer' && v.slot === 'rv-slot-after' && v.second && v.body === STR.en['rv-offer-again'] &&
-      v.title === 'Quick review: 3 questions' && v.buttons.map((b) => b.id).join() === 'rv-start,rv-not-today' && await page.evaluate(() => document.getElementById('feedback').nextElementSibling.id === 'rv-slot-after'), JSON.stringify(v));
+      v.title === 'Quick review: 3 questions' && v.buttons.map((b) => b.id).join() === 'rv-start,rv-not-today' && await page.evaluate(() => document.getElementById('work').nextElementSibling.id === 'rv-slot-after')   /* ("Marked Work": the feedback is inside the sheet now) */, JSON.stringify(v));
     ok('review: the second offer does not take the focus, fits 320 px and its buttons are at least 44 px tall', !v.focusIn && fits(v) && tall(v), JSON.stringify({ f: v.focus, r: v.right, w: v.pageW }));
     await page.screenshot({ path: path.join(SHOTS, 'review-second-offer-320.png'), fullPage: false });
     // the teacher's short card: five items or fewer while closed; "review declined" is one clause under Details
@@ -7234,7 +7234,7 @@ async function regentsChecks(browser) {
       if (mode.reduced) ok('regents, reduced motion: nothing in the panel moves (no animation, no transition)', look.moving === 0, String(look.moving));
       await page.click('#rg-next');
       await typeLines(page, items[1].solution);
-      const cred = await page.evaluate(() => { const cs = (el) => getComputedStyle(el), m = document.getElementById('rg-credit-msg'), box = document.getElementById('rg-credit'); return { fg: cs(m).color, bg: cs(box).backgroundColor, border: cs(box).borderTopWidth + ' ' + cs(box).borderTopStyle, icon: ((m.querySelector('.rg-credit__icon svg') || { getAttribute() { return ''; } }).getAttribute('class').match(/icon--([a-z-]+)/) || [])[1] || null, words: m.textContent }; });
+      const cred = await page.evaluate(() => { const cs = (el) => getComputedStyle(el), m = document.getElementById('rg-credit-msg'), box = document.getElementById('rg-credit'); return { fg: cs(m).color, bg: (() => { for (let e = box; e; e = e.parentElement) { const c = cs(e).backgroundColor; if (c && !/^rgba\(.*,\s*0\)$/.test(c) && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; })() /* ("Marked Work": no fill of its own) */, border: cs(box).borderTopWidth + ' ' + cs(box).borderTopStyle, icon: ((m.querySelector('.rg-credit__icon svg') || { getAttribute() { return ''; } }).getAttribute('class').match(/icon--([a-z-]+)/) || [])[1] || null, words: m.textContent }; });
       if (mode.forced) ok('regents, forced colors: the credit sentence keeps its border, its mark and its words', /^[1-9].* solid$/.test(cred.border) && cred.icon === 'check' && cred.words.includes(fill('en', 'rg-msg-full', { of: 2 })), JSON.stringify(cred));
       else ok('regents, ' + mode.name + ': the credit sentence is readable (contrast at least 4.5 to 1)', contrast(cred.fg, cred.bg) >= 4.5, JSON.stringify(cred));
       if (!mode.reduced) await page.screenshot({ path: path.join(SHOTS, 'regents-' + mode.name.replace(/\s+/g, '-') + '.png'), fullPage: true });
@@ -7652,7 +7652,7 @@ async function fixes2026Verdicts(browser) {
       await customProblem(page, 'Solve −5 < 2x + 1 ≤ 9');
       await typeLines(page, ['−5 < 2x + 1', '−6 < 2x', '−6 < x', '2x + 1 ≤ 9']);
       let got = await verdict(page);
-      ok('fix 5a-2: a slip inside one part is flagged on its own line (line 3), not on line 1', got.rows[0] === 'ok' && got.rows[1] === 'ok' && got.rows[2] === 'wrong' && got.feedback.includes('line 3'), JSON.stringify(got));
+      ok('fix 5a-2: a slip inside one part is flagged on its own line (line 3), not on line 1', got.rows[0] === 'ok' && got.rows[1] === 'ok' && got.rows[2] === 'wrong' && /line 3/i.test(got.feedback), JSON.stringify(got));
       // the first part solved and the work stopped there: keep going (the other part is still open)
       await page.fill('#line-3', '');
       await typeLines(page, ['−5 < 2x + 1', '−6 < 2x', '−3 < x']);
@@ -7707,7 +7707,7 @@ async function fixes2026Verdicts(browser) {
       await page.fill('#line-0', '4x + 8 = 4(5) + 8 = 29');
       await page.click('#btn-check');
       got = await verdict(page);
-      ok('fix 5a-4: a slip at the end of the chain is still flagged on line 1 as a slip with the arithmetic', got.rows[0] === 'wrong' && got.feedback.includes('line 1') && got.feedback.includes('arithmetic'), JSON.stringify(got));
+      ok('fix 5a-4: a slip at the end of the chain is still flagged on line 1 as a slip with the arithmetic', got.rows[0] === 'wrong' && /line 1/i.test(got.feedback) && got.feedback.includes('arithmetic'), JSON.stringify(got));
       ok('fix 5a-4: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -7734,7 +7734,7 @@ async function fixes2026Verdicts(browser) {
       await page.fill('#line-1', '3.3');
       await page.click('#btn-check');
       got = await verdict(page);
-      ok('fix 5a-5: a bare number rounded to the tenth is still the rounding slip, named on line 2', got.rows[0] === 'ok' && got.rows[1] === 'wrong' && got.feedback.includes('line 2') && got.feedback.includes('rounding'), JSON.stringify(got));
+      ok('fix 5a-5: a bare number rounded to the tenth is still the rounding slip, named on line 2', got.rows[0] === 'ok' && got.rows[1] === 'wrong' && /line 2/i.test(got.feedback) && got.feedback.includes('rounding'), JSON.stringify(got));
       ok('fix 5a-5: no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -8708,7 +8708,7 @@ async function fixes2026Words(browser) {
     const two = await page.evaluate(() => ({ sample: document.getElementById('btn-sample').textContent.trim(), example: document.getElementById('btn-example').textContent.trim() }));
     await moreClick(page, '#btn-sample');
     const tag = await page.$eval('#example-note strong', (e) => e.textContent.trim()).catch(() => '');
-    ok('fix 9b-2: in Spanish the sample-work button and "See an example" read differently, and the sample is tagged as sample work', two.sample !== two.example && two.sample === 'Ver un trabajo de muestra' && two.example === 'Ver un ejemplo' && tag === 'Trabajo de muestra.', JSON.stringify(two) + ' ' + tag);
+    ok('fix 9b-2: in Spanish the sample-work button and "See an example" read differently, and the sample is tagged as sample work', two.sample !== two.example && two.sample === 'Ver un trabajo de muestra' && two.example === 'Ver un ejemplo' && tag === require('../src/strings.js').es['sample-a'], JSON.stringify(two) + ' ' + tag);
     // fix 4d-5: the check-up, the unlock check and the region check each have their own name in Spanish
     await page.click('#view-tab-tree');
     await treeOpen(page, 'lin-distribute');
@@ -18847,7 +18847,7 @@ async function feel48Checks(browser) {
     const N = 'feel 4.8 (' + R.name + ')';
     await qcOpen(page);
     const before = await tabShows(page);
-    ok(N + ': before the check-up the tab shows the map and the intro, no focus mode', before.includes('tree-explorer') && before.includes('tree-diag') && before.some((x) => /tree-intro/.test(x)) && !(await inFocus(page)), JSON.stringify(before));
+    ok(N + ': before the check-up the tab shows the map and the check-up card, no focus mode ("Marked Work" cut the intro paragraphs)', before.includes('tree-explorer') && before.includes('tree-diag') && !(await inFocus(page)), JSON.stringify(before));
     // start by keyboard only
     await page.focus('#view-tab-tree');
     ok(N + ': Tab reaches "Check what I already know"', await tabUntil(page, () => document.activeElement && document.activeElement.id === 'qc-start'));
@@ -19946,7 +19946,7 @@ let browser;
       (await page.$eval('#row-0 .look-mark', (e) => e.textContent)) === '3' && (await page.$eval('#row-0 .look-line', (e) => e.textContent)) === '2x + 3 = 14', fb + ' ' + JSON.stringify(m0));
     await askHint(page);
     fb = await text(page, '#feedback-body');
-    ok('no-AI: "I’d like a hint" keeps the verdict that names line 1 and its slip', fb.includes('Let’s look at line 1 together') && fb.includes('This looks like a slip with the distributive property. Line 1 doesn’t follow from the problem.'), fb);
+    ok('no-AI: "I’d like a hint" keeps the verdict that names line 1 and its slip', fb.includes('Line 1: look again.') && fb.includes('This looks like a slip with the distributive property. Line 1 doesn’t follow from the problem.'), fb);
     ok('no-AI: built-in distribution question', fb.includes('Which terms inside does it multiply'), fb);   // K12's shorter words
     ok('no-AI: photo box hidden', await page.$eval('#photo', (el) => el.hidden));
     ok('no-AI: no class controls without the class server', await page.$eval('#class-toggle', (el) => el.hidden) &&
@@ -20212,7 +20212,7 @@ let browser;
     await page.click('#btn-check');
     await askHint(page);
     const qfFb = await text(page, '#feedback-body');
-    ok('no-AI: quadratic formula −b² question', qfFb.includes('Let’s look at line 1 together') && qfFb.includes('squaring a negative number') && qfFb.includes('b²'), qfFb.slice(0, 300));
+    ok('no-AI: quadratic formula −b² question', qfFb.includes('Line 1: look again.') && qfFb.includes('squaring a negative number') && qfFb.includes('b²'), qfFb.slice(0, 300));
     await teacherSwitch(page, '#teacher-toggle', true);
     const qtv = await text(page, '#teacher');
     ok('teacher view: exact irrational answer', qtv.includes('√(29)') && qtv.includes('negative-square'), qtv.slice(0, 300));
@@ -20320,7 +20320,7 @@ let browser;
     await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('text=Pista 1');
     let fb = await text(page, '#feedback-body');
-    ok('es: verdict in Spanish, the slip named, "del problema"', fb.includes('Veamos la línea 1') && fb.includes('Parece un desliz con la propiedad distributiva. La línea 1 no sale del problema.'), fb.slice(0, 200));
+    ok('es: verdict in Spanish, the slip named, "del problema"', fb.includes('Línea 1: vuelve a mirar.') && fb.includes('Parece un desliz con la propiedad distributiva. La línea 1 no sale del problema.'), fb.slice(0, 200));
     ok('es: built-in hint in Spanish', fb.includes('¿Qué términos de adentro multiplica?'), fb.slice(0, 300));   // K12
     await page.click('text=Todavía no lo entiendo');
     await page.waitForSelector('text=Pista 2');
@@ -20676,8 +20676,10 @@ let browser;
     const narrow = await fit();
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.waitForFunction((w) => document.querySelector('#explore-pic .pic-frame').dataset.width === w, wide.width).catch(() => {});
-    ok('explore: the buttons over the picture cover their tiles, and are laid out again with the picture when the window gets narrower',
-      wide.hits.length === 4 && wide.hits.every(Boolean) && narrow.hits.length === 4 && narrow.hits.every(Boolean) && Number(narrow.width) < Number(wide.width) && narrow.svg <= Number(narrow.width), JSON.stringify([wide, narrow]));
+    // ("Marked Work": from 64rem the lines column is narrow, so a 600 px window gives the picture more room, not less;
+    // what matters is that the picture and its buttons are laid out again for the new width)
+    ok('explore: the buttons over the picture cover their tiles, and are laid out again with the picture when the window changes width',
+      wide.hits.length === 4 && wide.hits.every(Boolean) && narrow.hits.length === 4 && narrow.hits.every(Boolean) && Number(narrow.width) !== Number(wide.width) && narrow.svg <= Number(narrow.width), JSON.stringify([wide, narrow]));
     await guessTiles(page, 2, 1);
     v = await exView(page);
     ok('explore: while the zero pairs are taken there is no "Show another way", so every step the prompt names has its button',
@@ -21383,15 +21385,16 @@ let browser;
       v.card.caption === 'The minus on the frame takes away every tile inside it. Which tiles did line 1 take away?' && v.card.buttons.join() === 'Show me the flip|off' && v.actions.join() === 'I’d like a hint', JSON.stringify(v));
     ok('pm: before the flip nothing in the box, its labels or its hidden words reads the opened group, the corrected line or the answer', pmLeaks(v, FORBID).length === 0, pmLeaks(v, FORBID).join(' | '));
     await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-tiles-light.png') });
-    // keyboard: Check → "What's next?" → "See an example" → the flip → "I'd like a hint"
-    await page.focus('#btn-example');
+    // keyboard: the last line → the verdict's line button → the flip → "I'd like a hint" ("Marked Work": the feedback follows
+    // the lines in the page, before the line tools and Check)
+    await page.focus('#lines .row:last-child .row-del');
     await tabKey(page);
     const f0 = (await pmv(page)).focus;
     await tabKey(page);
     const f1 = (await pmv(page)).focus;
     await tabKey(page);
     const f2 = (await pmv(page)).focus;
-    ok('pm: Tab goes from "See an example" to the verdict\'s "line 1" button (K22), then the flip button, then "I’d like a hint"', f0 === 'go-line' && f1 === 'pm-demo' && f2 === 'pm-hint', f0 + ' → ' + f1 + ' → ' + f2);
+    ok('pm: Tab goes from the last line to the verdict\'s "line 1" button (K22), then the flip button, then "I’d like a hint"', f0 === 'go-line' && f1 === 'pm-demo' && f2 === 'pm-hint', f0 + ' → ' + f1 + ' → ' + f2);
     await tabKey(page, true);
     await page.keyboard.press('Enter');
     v = await pmv(page);
@@ -21466,7 +21469,7 @@ let browser;
     await page.click('#btn-check');
     await tryAgain(page);
     v = await pmv(page);
-    ok('pm, fix: the same slip on line 2 under the restated problem gets its card (line 1 as a picture) and nothing above it shows the opened group', v.card && v.card.pic === 'tiles' && v.card.of === 'Line 1 as a picture.' && v.card.svgs.join() === 'true|null|written' && !v.fixed && pmLeaks(v, OPENED).length === 0 && v.text.includes('Let’s look at line 2 together'), JSON.stringify(v));
+    ok('pm, fix: the same slip on line 2 under the restated problem gets its card (line 1 as a picture) and nothing above it shows the opened group', v.card && v.card.pic === 'tiles' && v.card.of === 'Line 1 as a picture.' && v.card.svgs.join() === 'true|null|written' && !v.fixed && pmLeaks(v, OPENED).length === 0 && v.text.includes('Line 2: look again.'), JSON.stringify(v));
     await page.fill('#line-1', '7x + 6 − 1(x + 2)');
     await page.click('#btn-check');
     v = await pmv(page);
@@ -21517,7 +21520,7 @@ let browser;
       const on = document.querySelector('#feedback-body .pic-shape.is-outlined'), off = document.querySelector('#feedback-body .pic-shape:not(.is-outlined)');
       const st = (el, part) => getComputedStyle(el.querySelector(part));
       return { onStroke: st(on, '.pic-shape__body').stroke, onWidth: parseFloat(st(on, '.pic-shape__body').strokeWidth), offStroke: st(off, '.pic-shape__body').stroke, offWidth: parseFloat(st(off, '.pic-shape__body').strokeWidth),
-        underline: st(on, '.pic-shape__label').textDecorationLine, offUnderline: st(off, '.pic-shape__label').textDecorationLine, ink: getComputedStyle(document.body).color, bg: getComputedStyle(document.querySelector('#feedback-body .coach')).backgroundColor };
+        underline: st(on, '.pic-shape__label').textDecorationLine, offUnderline: st(off, '.pic-shape__label').textDecorationLine, ink: getComputedStyle(document.body).color, bg: (() => { for (let e = document.querySelector('#feedback-body .coach'); e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && !/^rgba\(.*,\s*0\)$/.test(c) && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; })() };   // ("Marked Work": the coach's note has no fill of its own: the paper under it)
     });
     ok('pm, outline: an outlined shape has a ring in the ink color twice the plain edge (3:1 on the coach box) and its label underlined; a plain shape has neither',
       cue.onStroke === cue.ink && cue.onStroke !== cue.offStroke && cue.onWidth >= 2 * cue.offWidth && contrast(cue.onStroke, cue.bg) >= 3 && cue.underline === 'underline' && cue.offUnderline === 'none', JSON.stringify(cue));
@@ -22167,14 +22170,14 @@ let browser;
     let v = await look();
     ok('s1: the first check marks line 1 with the 3 under a wavy line, "look again" and the screen-reader words, names the kind of slip right away with the engine\'s reason, and keeps hint 1 behind "I\'d like a hint"',
       v.flagged === 'row-0' && v.mark === '3' && v.wavy === 'wavy' && v.note === 'look again' && v.sr === 'Take another look at line 1, at 3.' &&
-      v.fb.includes('Let’s look at line 1 together') && v.fb.includes('This looks like a slip with the distributive property. Line 1 doesn’t follow from the problem.') && v.fb.includes('I’d like a hint') && !/needs another look|Hint 1|wrong|incorrect/i.test(v.fb), JSON.stringify(v));
+      v.fb.includes('Line 1: look again.') && v.fb.includes('This looks like a slip with the distributive property. Line 1 doesn’t follow from the problem.') && v.fb.includes('I’d like a hint') && !/needs another look|Hint 1|wrong|incorrect/i.test(v.fb), JSON.stringify(v));
     ok('s1: line 3 (2x = 10) doesn’t follow from line 2 and is marked too, at the 10; line 2 follows from the slip and is not a new slip', v.after.join() === 'row-2:10:Line 3 doesn’t follow from the line before it. Take another look.', JSON.stringify(v.after));
     await page.locator('#work').screenshot({ path: path.join(SHOTS, 's1-look-mark.png') });
     // the first try that doesn't work: the slip is named, the coach box opens with "I'd like a hint"
     await page.fill('#line-0', '2x + 5 = 14');
     await checkKey();
     v = await look();
-    ok('s1: the first try that doesn’t work names the slip in kind words, with the mark moved to the 5', v.mark === '5' && v.fb.includes('Let’s look at line 1 together') &&
+    ok('s1: the first try that doesn’t work names the slip in kind words, with the mark moved to the 5', v.mark === '5' && v.fb.includes('Line 1: look again.') &&
       v.fb.includes('This looks like a slip with the distributive property.') && v.fb.includes('I’d like a hint') && !/wrong|incorrect/i.test(v.fb), JSON.stringify(v));
     // the second try that doesn't work: the warm-up, by keyboard
     await page.fill('#line-0', '2x + 4 = 14');
@@ -22653,7 +22656,7 @@ let browser;
     await page.fill('#line-1', '8x = 24');
     await page.click('#btn-check');
     const named = await text(page, '#feedback-body');
-    ok('s4, own skill: the slip on line 2 is named as a moved term (home skill: one-step equations)', /line 2/.test(named) && /moving a term over/.test(named), named.slice(0, 300));   // K12's mt- phrase
+    ok('s4, own skill: the slip on line 2 is named as a moved term (home skill: one-step equations)', /line 2/i.test(named) && /moving a term over/.test(named), named.slice(0, 300));   // K12's mt- phrase
     await askHint(page);
     await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
     await page.click('[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
@@ -23807,8 +23810,9 @@ let browser;
         const { page, ctx, errors } = await newPage(browser, { forced: true });
         await moreClick(page, '#btn-clear');
         await typeLines(page, prob('lin-1').solution);
-        const fc = await page.evaluate(() => { const el = document.getElementById('tree-strip'), cs = getComputedStyle(el); return { h: el.offsetHeight, border: cs.borderLeftStyle + ' ' + cs.borderLeftWidth, btn: !!el.querySelector('button') && el.querySelector('button').offsetHeight > 0 }; });
-        ok('on your tree, forced colors: the strip shows with a solid edge and its button', fc.h > 0 && fc.border === 'solid 6px' && fc.btn, JSON.stringify(fc));
+        const fc = await page.evaluate(() => { const el = document.getElementById('tree-strip'), cs = getComputedStyle(el); return { h: el.offsetHeight, border: cs.borderTopStyle + ' ' + cs.borderTopWidth, btn: !!el.querySelector('button') && el.querySelector('button').offsetHeight > 0 }; });
+        // ("Marked Work": the strip is set off by a rule above it, not a coloured edge on its left)
+        ok('on your tree, forced colors: the strip shows with a solid rule above it and its button', fc.h > 0 && fc.border === 'solid 1px' && fc.btn, JSON.stringify(fc));
         ok('on your tree, forced colors: no page errors', errors.length === 0, errors.join(' | '));
         await ctx.close();
       }
@@ -24507,7 +24511,7 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       await moreClick(page, '#btn-clear');
       await typeLines(page, prob('lin-1').solution);
-      ok('hand-off, es: the button reads "Muéstraselo a tu maestra o maestro" (K12)', (await text(page, '#ho-show')) === 'Muéstraselo a tu maestra o maestro');
+      ok('hand-off, es: the button reads "Tarjeta para tu docente" (K12; "Marked Work" renamed it)', (await text(page, '#ho-show')) === 'Tarjeta para tu docente');
       await page.click('#ho-show');
       const c = await cardInfo(page, '#ho-card');
       await page.click('#ho-card-details > summary');   // the rows sit under "Details" on the short card: open it to measure them
