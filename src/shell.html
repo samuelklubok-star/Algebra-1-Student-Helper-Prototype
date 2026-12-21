@@ -24,6 +24,10 @@
              into it; it is drawn under the header (src/style.css, .dp) and built by the page when it opens. -->
         <button type="button" class="btn btn--quiet lang-btn display-btn" id="display-toggle" disabled data-boot-wait aria-expanded="false" aria-controls="display-panel"><span class="display-btn__icon" aria-hidden="true">{{icon:settings}}</span><span class="display-btn__words" data-i18n="dp-btn">Display</span></button>
         <div class="dp" id="display-panel" role="group" aria-labelledby="dp-title" hidden></div>
+        <!-- "Your code" ("Marked Work", December 2026): the save code's home in the header. It opens a small panel with the
+             code and Copy (src/app.js, the "Your code" section); shown once the skill tree keeps a record. Memory only. -->
+        <button type="button" class="btn btn--quiet lang-btn code-btn" id="code-toggle" aria-expanded="false" aria-controls="code-panel" hidden><span data-i18n="code-btn">Your code</span></button>
+        <div class="dp code-pop" id="code-panel" role="group" aria-labelledby="code-pop-title" hidden></div>
         <!-- the AI coach's state: hidden while the coach is off ("A quiet header": its sentence is under "How it works",
              #how-ai); soft sounds are turned on and off in the Display panel's Sound group -->
         <span class="pill" id="ai-pill" data-state="pending" hidden>AI coach: connecting&hellip;</span>

@@ -5516,7 +5516,7 @@ async function sessionChecks(browser) {
     let v = await ss(page), o = await optOf(page);
     ok('session, new student: the Practice tab\'s one start button is "Start today\'s session" (the skill named, "Not today" beside it), in its own box at the top', v.mode === 'session' && !v.hidden && v.entry === STR.en['ss-aria'] && idOf(v.buttons) === 'ss-start,ss-not-today' && v.buttons[0].primary && !v.buttons[1].primary &&
       v.buttons[0].words.includes(STR.en['ss-start']) && v.label === STR.en['ss-aria'] && !!v.target && v.note === fill('en', 'ss-intro', { skill: SK(v.target) }) && (await primaries(page, 'practice')).join() === 'ss-start' && tall(v.buttons) && !v.pickHidden && !v.workHidden, JSON.stringify(v.buttons) + v.note + (await primaries(page, 'practice')));
-    ok('session, new student: under the session\'s box, the check-up is an outlined button labelled optional, "Check what I already know (optional)", with "About ' + QK_MIN + ' minutes. Skip it if you like." (its description)', !o.hidden && !o.inBox && o.below && o.words === STR.en['qc-start'] && /\(optional\)/.test(o.words) &&
+    ok('session, new student: under the session\'s box, the check-up is an outlined button labelled optional, "Check what I already know (optional)", with "About ' + QK_MIN + ' minutes. Skip it if you like." (its description)', !o.hidden && !o.inBox && o.below && o.words === STR.en['qc-start'] &&
       /btn--ghost/.test(o.cls) && !/btn--primary/.test(o.cls) && o.h >= 44 && o.note === fill('en', 'qc-optional-note', { minutes: QK_MIN }) && o.desc === 'ss-checkup-note' && STR.en['qc-title'] === 'Quick check-up' && !/New here/.test(STR.en['qc-title'] + STR.en['diag-title']), JSON.stringify(o));
     ok('session, new student: no minutes on the start button', !/minute/i.test(v.buttons[0].words));
     const target0 = v.target;
@@ -5782,7 +5782,10 @@ async function sessionChecks(browser) {
     ok('session, last question: "How sure are you about this answer?" with "Very sure", "Kind of sure", "Not very sure" sits right over Check, and "Not sure yet" beside Check', !!v.sure && v.sure.decided === 'false' && v.sure.ask === STR.en['ss-sure-ask'] && idOf(v.sure.buttons) === 'ss-sure-very,ss-sure-kind,ss-sure-not-very' &&
       v.sure.buttons.map((b) => b.words.replace(/^[○●]/, '')).join('|') === 'Very sure|Kind of sure|Not very sure' && v.sure.buttons.every((b) => b.pressed === 'false') && v.sure.group === 'ss-sure-ask' && v.skip && (await text(page, '#ss-exit-skip')) === 'Not sure yet' &&
       await page.evaluate(() => { const s = document.getElementById('ss-sure'), c = document.getElementById('btn-check'), k = document.getElementById('ss-exit-skip'); return !!(s.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) && c.nextElementSibling === k && !c.disabled; }) && tall(v.sure.buttons) && v.skipH >= 44, JSON.stringify(v.sure));
-    const nohelp = await page.evaluate(() => ({ ink: getComputedStyle(document.getElementById('ss-exit-nohelp')).color, bg: getComputedStyle(document.getElementById('ss-box')).backgroundColor }));
+    // ("Marked Work": the session's box is a strip with no fill of its own, so the words are read against the first
+    // background under them)
+    const nohelp = await page.evaluate(() => { const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(c)) return c; } return 'rgb(255, 255, 255)'; };
+      return { ink: getComputedStyle(document.getElementById('ss-exit-nohelp')).color, bg: bgOf(document.getElementById('ss-box')) }; });
     ok('session, last question (light colors): "Hints and examples come back after your first check." reads at 4.5 to 1 or better on the tinted box', contrast(nohelp.ink, nohelp.bg) >= 4.5, JSON.stringify(nohelp) + ' ' + contrast(nohelp.ink, nohelp.bg).toFixed(2));
     ok('session, last question: until its first Check there is no hint button, no "See an example", no sample work, no "What’s next?", no Explore, no picture card, no coach box, no photo reader and no "Find the mistake"', !v.help.next && !v.help.example && !v.help.sample && !v.help.explore && !v.help.exploreFb &&
       !v.help.hint && !v.help.coach && !v.help.card && !v.help.photo && !v.help.find && !v.help.offer && !v.help.exploreOffer && idOf(v.buttons) === 'ss-stop', JSON.stringify(v.help));
@@ -6121,7 +6124,7 @@ async function sessionChecks(browser) {
     let v = await ss(page);
     const oEs = await optOf(page);
     ok('session, Spanish, 320 px: a new student\'s one start button says "Empezar la sesión de hoy"; it fits and is 44 px tall', v.mode === 'session' && v.buttons[0].words.includes(STR.es['ss-start']) && v.buttons[0].primary && fits(v) && tall(v.buttons), JSON.stringify(v.buttons));
-    ok('session, Spanish, 320 px: under it, the optional check-up "Ver lo que ya sé (opcional)" (outlined) with "Unos ' + QK_MIN + ' minutos. Puedes saltarlo si quieres."; both fit and the button is 44 px tall', oEs.words === STR.es['qc-start'] && /\(opcional\)/.test(oEs.words) && /btn--ghost/.test(oEs.cls) &&
+    ok('session, Spanish, 320 px: under it, the optional check-up "Ver lo que ya sé (opcional)" (outlined) with "Unos ' + QK_MIN + ' minutos. Puedes saltarlo si quieres."; both fit and the button is 44 px tall', oEs.words === STR.es['qc-start'] && /btn--ghost/.test(oEs.cls) &&
       oEs.note === fill('es', 'qc-optional-note', { minutes: QK_MIN }) && oEs.h >= 44 && oEs.right <= oEs.winW && oEs.noteRight <= oEs.winW && oEs.pageW <= oEs.winW, JSON.stringify(oEs));
     await page.click('#ss-checkup');
     await page.waitForSelector('#qc-head');
@@ -6163,9 +6166,13 @@ async function sessionChecks(browser) {
     ok('session, Spanish, 320 px: "Uno más por tu cuenta": "¿Cuánto confías en esta respuesta?" with "Mucho", "Más o menos", "No mucho" over "Revisar mi trabajo", and "Todavía no sé"; all of it fits and is 44 px tall', v.step === 'exit' && v.title === STR.es['ss-step-exit'] && v.sure.ask === STR.es['ss-sure-ask'] &&
       v.sure.buttons.map((b) => b.words.replace(/^[○●]/, '')).join('|') === 'Mucho|Más o menos|No mucho' && (await text(page, '#ss-exit-skip')) === STR.es['ss-exit-skip'] && fits(v) && tall(v.buttons.concat(v.sure.buttons)) && v.skipH >= 44 &&
       v.notes.join('|') === STR.es['ss-exit-intro'] + '|' + STR.es['ss-exit-nohelp'] && !v.help.example && !v.help.next, JSON.stringify(v.sure) + v.pageW);
-    const look = await page.evaluate(() => { const css = (e, p) => getComputedStyle(e)[p], b = document.getElementById('ss-box'), s = document.getElementById('ss-sure'); return { bg: css(b, 'backgroundColor'), ink: css(document.getElementById('ss-step-title'), 'color'), note: css(b.querySelector('.ss-note'), 'color'),
-      sureBg: css(s, 'backgroundColor'), ask: css(document.getElementById('ss-sure-ask'), 'color'), line: css(b.querySelector('.ss-line__step.is-done') || b.querySelector('.ss-line__step'), 'color') }; });
-    ok('session (dark): the session\'s box and the "How sure" box take the dark colors with light ink, readable (contrast 4.5 or more) (since the friendly look the box is the dark --sheet, "How sure" the dark --desk)', look.bg === 'rgb(38, 36, 32)' && look.sureBg === 'rgb(27, 26, 23)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.note, look.bg) >= 4.5 && contrast(look.ask, look.sureBg) >= 4.5 && contrast(look.line, look.bg) >= 4.5, JSON.stringify(look));
+    // ("Marked Work": the session's box and "How sure" are a strip and an aside with no fill of their own: each is read
+    // against the first background under it, the dark paper on a phone)
+    const look = await page.evaluate(() => { const css = (e, p) => getComputedStyle(e)[p], b = document.getElementById('ss-box'), s = document.getElementById('ss-sure');
+      const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(c)) return c; } return 'rgb(255, 255, 255)'; };
+      return { bg: bgOf(b), ink: css(document.getElementById('ss-step-title'), 'color'), note: css(b.querySelector('.ss-note'), 'color'),
+      sureBg: bgOf(s), ask: css(document.getElementById('ss-sure-ask'), 'color'), line: css(b.querySelector('.ss-line__step.is-done') || b.querySelector('.ss-line__step'), 'color') }; });
+    ok('session (dark): the session\'s box and the "How sure" box take the dark colors with light ink, readable (contrast 4.5 or more) (since "Marked Work" both sit on the dark paper)', look.bg === 'rgb(38, 36, 32)' && look.sureBg === 'rgb(38, 36, 32)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.note, look.bg) >= 4.5 && contrast(look.ask, look.sureBg) >= 4.5 && contrast(look.line, look.bg) >= 4.5, JSON.stringify(look));
     await page.screenshot({ path: path.join(SHOTS, 'session-es-320-dark.png'), fullPage: true });
     const pe = byId[v.key];
     await page.click('#ss-sure-very');

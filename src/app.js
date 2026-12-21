@@ -8122,7 +8122,54 @@
         try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
       } }, t('save-copy')));
   }
+  // ---- "Your code" ("Marked Work", December 2026): the save code's home in the header. The button opens a small panel
+  // with the code as it stands now, Copy, and a way to type a code on the Skill tree tab. Shown once the tree keeps a
+  // record (not on the core page, whose first screen keeps its calm budget). Nothing is stored or sent.
+  var CODE = { open: false, note: null };
+  function codeAvailable() { return saveReady() && !coreOn(); }
+  function codeSync() {
+    var b = $('code-toggle');
+    if (!b) return;
+    b.hidden = !codeAvailable();
+    if (b.hidden && CODE.open) codeShow(false, false);
+  }
+  function codeInit() {
+    var b = $('code-toggle'), panel = $('code-panel');
+    if (!b || !panel) return;
+    b.addEventListener('click', function () { codeShow(!CODE.open, false); });
+    var key = function (e) { if (e.key !== 'Escape' || !CODE.open) return; e.preventDefault(); e.stopPropagation(); codeShow(false, true); };
+    b.addEventListener('keydown', key);
+    panel.addEventListener('keydown', key);
+    var outside = function (e) { var tg = e.target; if (!CODE.open || !tg || tg === document || panel.contains(tg) || b.contains(tg)) return; codeShow(false, false); };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('focusin', outside, true);
+    codeSync();
+  }
+  function codeShow(open, refocus) {
+    var b = $('code-toggle'), panel = $('code-panel');
+    if (!b || !panel) return;
+    CODE.open = !!open && codeAvailable();
+    if (CODE.open) codeRender();
+    else CODE.note = null;
+    panel.hidden = !CODE.open;
+    b.setAttribute('aria-expanded', CODE.open ? 'true' : 'false');
+    if (!CODE.open && refocus) b.focus();
+  }
+  function codeRender() {
+    var panel = clear($('code-panel'));
+    panel.appendChild(h('div', { class: 'dp__head' },
+      h('h2', { class: 'dp__title', id: 'code-pop-title', text: t('save-title') }),
+      h('button', { type: 'button', class: 'btn btn--quiet dp__close', id: 'code-pop-close', onclick: function () { codeShow(false, true); } }, iconAs('close', 'dp__close-icon'), t('dp-close'))));
+    panel.appendChild(h('p', { class: 'dp__note', text: t('save-text') }));
+    panel.appendChild(saveCodeRow(saveCode(), { code: 'code-pop-code', copy: 'code-pop-copy' }, function (ok) { CODE.note = ok ? 'code-pop-copied' : 'save-copy-failed'; codeRender(); var c = $('code-pop-copy'); if (c) c.focus(); }));
+    if (CODE.note) panel.appendChild(h('p', { class: 'field-note', role: 'status', text: t(CODE.note) }));
+    panel.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'code-pop-load', onclick: function () {
+      codeShow(false, false); showView('tree');
+      var inp = $('save-input'); if (inp) { if (inp.scrollIntoView) inp.scrollIntoView({ block: 'center' }); inp.focus(); }
+    } }, t('code-pop-load')));
+  }
   function renderSave(focusNote) {
+    codeSync();
     var el = clear($('tree-save'));
     el.hidden = !saveReady();
     if (el.hidden) return;
@@ -12677,8 +12724,12 @@
     return f;
   }
   function rgRenderItem(body, v, item, P, open) {
-    body.appendChild(h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', text: t('rg-progress', { n: v.number, count: v.count }) }));
-    body.appendChild(h('p', { class: 'rg-part', id: 'rg-part', text: t(item.type === 'mc' ? 'rg-part-mc' : 'rg-part-cr', { n: item.credits }) }));
+    // "Marked Work": the question's number hangs in the margin (data-n) and the exam's part is the running head
+    // (data-part: Part I multiple choice, II two credits, III four, IV six); both are drawn by src/style.css for the eye
+    // only, the heading and the line under it say the same in words
+    var part = item.type === 'mc' ? 'I' : item.credits >= 6 ? 'IV' : item.credits >= 4 ? 'III' : 'II';
+    body.appendChild(h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', 'data-n': String(v.number), text: t('rg-progress', { n: v.number, count: v.count }) }));
+    body.appendChild(h('p', { class: 'rg-part', id: 'rg-part', 'data-part': t('rg-part-head', { p: part }), text: t(item.type === 'mc' ? 'rg-part-mc' : 'rg-part-cr', { n: item.credits }) }));
     var notes = h('div', { class: 'rg-notes' });
     if (rgDay() && v.number === 1) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-day-tools' }, iconAs('calculator', 'rg-note__icon'), t('rg-day-tools')));
     if (v.calculator) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-calc-item' }, iconAs('calculator', 'rg-note__icon'), t('rg-calc-item')));
@@ -15527,6 +15578,7 @@
     initCheckLook();
     sndInit();   // the soft sounds and the header's sound button (celebrations and sound)
     dpInit();    // the header's Display button and its panel (accent, light or dark, text size, sound; memory only)
+    codeInit();  // "Your code": the save code's home in the header
     if (CK) state.clicked = CK.init();
     window.addEventListener('resize', pathOnResize);
     window.addEventListener('resize', pmOnResize);
