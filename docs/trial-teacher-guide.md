@@ -15,7 +15,9 @@ For one Algebra 1 class, with the AI coach off and nothing sent anywhere. Longer
 
 ## Post links, not the bare page
 
-Every link is the class's address with something added after it. Post one in a Google Classroom assignment.
+Every link is the class's address with something added after it. Post one in a Google Classroom assignment. A link
+opens your problems straight away; the bare address opens on a short check-up first (it finds where each student
+starts on the skill tree, and a save code typed there skips it).
 
 | Add this | Students get |
 | --- | --- |
