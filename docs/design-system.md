@@ -447,7 +447,7 @@ Nothing moves on its own except a celebration the student caused.
 - **Strips** for "Today" (the session, the check-up's link, the review): a hairline above and below, one line.
 - **Tags** are quiet words in Literata italic, never chips; hint numbers hang as numerals in the teacher's green.
 - **The save code** is a stamp: the code in the math face inside a 1 px graphite edge on paper; "Your code" in the
-  header opens it with Copy.
+  header opens it with Copy, once there is something to keep (XP earned or a skill done).
 - **The hand-off card** ("Card for your teacher") is a plain ruled card with a `--rule-strong` edge.
 
 ### Line marks

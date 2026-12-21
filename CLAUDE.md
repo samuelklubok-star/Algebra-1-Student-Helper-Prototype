@@ -168,7 +168,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   sheet's margin level with the flagged line (`--flag-y`, `--work-min`, `--margin-px`), and a finished problem's note
   runs as an end note across the sheet (CSS on `.verdict--ok`). `lookMirrorFit()` draws the look-again copy of a line
   behind its own text box (`look-line--mirror`), or under it when it can't line up (`look-line--below`). The header's
-  "Your code" (`#code-toggle`, `#code-panel`, the `code-` keys) is the save code's home; not on the core page.
+  "Your code" (`#code-toggle`, `#code-panel`, the `code-` keys) is the save code's home: shown once there is something to keep (XP or a skill done, `codeWorth`); not on the core page.
   `build.js` puts the stylesheets in the pages without their comments (`scripts/strip-css.js`, a tokenizer that leaves
   strings and `url()` alone; `test/build.js` part 5 checks the tokens are the same). `scripts/design-shots.js` shoots
   the review scenarios; `DESIGN_FONTS=<folder with the @fontsource packages unpacked>` serves the real faces.

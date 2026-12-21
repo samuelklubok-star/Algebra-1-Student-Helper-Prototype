@@ -148,8 +148,9 @@ margin rule, the wavy underline, the pictures) into the system, instead of decor
 - **The check-up** is one card on the sheet, not a card in a card. Its heading is "Quick check-up", never "Your skill
   tree". The region-end line shows on the next card instead of a separate screen with only "Next", which saves about
   five presses.
-- **The save code has a home in the header:** "Your code" opens it (show and Copy). It shows by itself on "Done for
-  today" and "Stop for now".
+- **The save code has a home in the header:** "Your code" opens it (show and Copy), once there is something to keep.
+  The session's closing keeps its own "Save my progress"; showing the code by itself on "Stop for now" is planned,
+  not built.
 - **The Teacher app:**
   - The landing page has two tasks: Sign in, or Make a class.
   - The dashboard is about 70rem wide in two columns. It leads with "Your class link" and one link maker (unit as an
