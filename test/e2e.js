@@ -22535,7 +22535,8 @@ let browser;
       return x ? { text: x.textContent, level: x.querySelector('.exm-level') ? x.querySelector('.exm-level').textContent : null, problem: x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null,
         steps: Array.from(x.querySelectorAll('.exm-steps > li')).map((li) => (li.querySelector('.exm-line') || li).textContent.trim()), moves: Array.from(x.querySelectorAll('.ex-move')).map((e) => e.textContent), whys: Array.from(x.querySelectorAll('.ex-why')).map((e) => e.textContent),
         // (the panel's own buttons; since "I get lost here" each line of the example is a button too, .lost-line)
-        pic: x.querySelectorAll('svg').length, picLabel: x.querySelector('svg') ? x.querySelector('svg').getAttribute('aria-label') : null, btns: Array.from(x.querySelectorAll('button:not(.lost-line)')).map((b) => b.textContent),
+        // (and the pictures, not the small icons beside the note and the lines, .ico)
+        pic: Array.from(x.querySelectorAll('svg')).filter((g) => !g.closest('.ico')).length, picLabel: (Array.from(x.querySelectorAll('svg')).filter((g) => !g.closest('.ico'))[0] || { getAttribute: () => null }).getAttribute('aria-label'), btns: Array.from(x.querySelectorAll('button:not(.lost-line)')).map((b) => b.textContent),
         focus: document.activeElement ? (document.activeElement.getAttribute('data-fk') || document.activeElement.id) : null, scrollW: document.documentElement.scrollWidth } : null;
     });
     await customProblem(page, 'Solve 2x + 3 = 11');
