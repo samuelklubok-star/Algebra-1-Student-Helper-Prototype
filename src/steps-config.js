@@ -367,6 +367,19 @@
     // can name came up (fewer: one line saying so); a type that came up in fewer than `minEach` problems is not shown. The
     // types in `skip` are not one thing to reteach ("Other or unclear").
     reteach: { period: '7', top: 3, minSlips: 5, minEach: 2, warmups: 3, skip: ['other'] },
+    // "I get lost here" (the owner's request of December 21, 2026; src/lost.js): every step line of a worked example card
+    // is a button, and pressing it opens one small panel under that line.
+    //  - on: false takes the buttons away (the card as before);
+    //  - where: the places whose example cards get the buttons ('example': "See an example", 'hint': the hint ladder's
+    //    example, 'door': the help door's example, 'next': "What's next?" level 4, 'learn': the Learn step of "Today's
+    //    session", 'link': a teacher link's example);
+    //  - parts: what the panel shows, in this order, each only when it applies: 'from' (the line before and this line, the
+    //    part that changed marked), 'plain' (the move said another way, data/moves.json `plain`), 'picture' (the move on
+    //    the example's own numbers), 'same' (the same move on other numbers, a short example the engine finishes);
+    //  - maxTokens: a line with more terms and signs than this is not compared (no marks; the other parts still show);
+    //  - same: `tries` draws of the short example before it is left out; one with more than `maxSteps` lines is left out.
+    lost: { on: true, where: ['example', 'hint', 'door', 'next', 'learn', 'link'], parts: ['from', 'plain', 'picture', 'same'], maxTokens: 60,
+      same: { tries: 3, maxSteps: 5 } },
     session: {
       steps: ['review', 'learn', 'practice', 'mixed', 'exit'],
       review: 2, practice: 4, interleave: 1,
