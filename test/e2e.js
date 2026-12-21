@@ -2983,8 +2983,9 @@ async function speakChecks(browser) {
   const seen = (page, sel) => page.evaluate((s) => Array.from(document.querySelectorAll(s)).filter((e) => e.checkVisibility()).map((e) => {
     const c = e.cloneNode(true);
     // (a math word you can tap is a button inside the sentence: it is read with it; its open card is not part of the card)
-    // (K22: the verdict's "line n" is a button read with its sentence, as a math word is)
-    Array.from(c.querySelectorAll('[aria-hidden="true"], .sr-only, button:not(.gl-term):not(.go-line), svg, .speak, .gl-pop, .hint-tag, .hint-src')).forEach((x) => x.remove());
+    // (K22: the verdict's "line n" is a button read with its sentence, as a math word is; "I get lost here": a worked
+    // example's line is a button read with the example, and its note and open panel are not part of the example)
+    Array.from(c.querySelectorAll('[aria-hidden="true"], .sr-only, button:not(.gl-term):not(.go-line):not(.lost-line), svg, .speak, .gl-pop, .hint-tag, .hint-src, .lost-note, .lost-panel')).forEach((x) => x.remove());
     Array.from(c.querySelectorAll('sup')).forEach((x) => x.replaceWith('^' + x.textContent));
     return c.textContent.replace(/\s+/g, ' ').trim();
   }).filter((x) => x).join('\n'), sel);
@@ -5328,7 +5329,8 @@ async function sessionChecks(browser) {
     const $ = (id) => document.getElementById(id), b = $('ss-box'), tt = $('ss-step-title'), a = document.activeElement, vis = (e) => !!e && e.getClientRects().length > 0, box = (e) => e.getBoundingClientRect();
     const sure = $('ss-sure'), tx = (id) => { const e = $(id); return e && vis(e) ? e.textContent : null; };
     const mark = (e) => { const i = e.querySelector('svg.icon'); return i ? (i.getAttribute('class').match(/icon--([a-z-]+)/) || [])[1] || null : null; };
-    const btns = (root) => Array.from(root.querySelectorAll('button')).filter((x) => vis(x) && !x.classList.contains('gl-term') && !x.classList.contains('key')).map((x) => ({ id: x.id || x.className, words: x.textContent, mark: mark(x), h: Math.round(box(x).height), left: Math.round(box(x).left), right: Math.round(box(x).right),
+    // (a worked example's lines are buttons since "I get lost here": like the math words, they are not the step's buttons)
+    const btns = (root) => Array.from(root.querySelectorAll('button')).filter((x) => vis(x) && !x.classList.contains('gl-term') && !x.classList.contains('key') && !x.classList.contains('lost-line')).map((x) => ({ id: x.id || x.className, words: x.textContent, mark: mark(x), h: Math.round(box(x).height), left: Math.round(box(x).left), right: Math.round(box(x).right),
       primary: x.classList.contains('btn--primary'), pressed: x.getAttribute('aria-pressed'), label: x.getAttribute('aria-label') }));
     const stage = $('ss-stage'), line = $('ss-line');
     return { hidden: b.hidden, mode: b.dataset.mode, label: b.getAttribute('aria-label'), line: Array.from(b.querySelectorAll('.ss-line__step')).map((x) => ({ id: x.dataset.step, state: x.dataset.state, text: x.textContent, mark: mark(x), cur: x.getAttribute('aria-current') })),
@@ -22532,7 +22534,8 @@ let browser;
       const x = document.querySelector('#feedback-body .exm');
       return x ? { text: x.textContent, level: x.querySelector('.exm-level') ? x.querySelector('.exm-level').textContent : null, problem: x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null,
         steps: Array.from(x.querySelectorAll('.exm-steps > li')).map((li) => (li.querySelector('.exm-line') || li).textContent.trim()), moves: Array.from(x.querySelectorAll('.ex-move')).map((e) => e.textContent), whys: Array.from(x.querySelectorAll('.ex-why')).map((e) => e.textContent),
-        pic: x.querySelectorAll('svg').length, picLabel: x.querySelector('svg') ? x.querySelector('svg').getAttribute('aria-label') : null, btns: Array.from(x.querySelectorAll('button')).map((b) => b.textContent),
+        // (the panel's own buttons; since "I get lost here" each line of the example is a button too, .lost-line)
+        pic: x.querySelectorAll('svg').length, picLabel: x.querySelector('svg') ? x.querySelector('svg').getAttribute('aria-label') : null, btns: Array.from(x.querySelectorAll('button:not(.lost-line)')).map((b) => b.textContent),
         focus: document.activeElement ? (document.activeElement.getAttribute('data-fk') || document.activeElement.id) : null, scrollW: document.documentElement.scrollWidth } : null;
     });
     await customProblem(page, 'Solve 2x + 3 = 11');
@@ -27012,7 +27015,8 @@ async function lostChecks(browser) {
     ok('lost (' + sz.name + '): the note, the title and the buttons in the page\'s language', note === STR[L]['lost-note'] && v.title === fill(L, 'lost-title', { a: 1, b: 2 }) && v.buttons.join('|') === [STR[L]['lost-helps'], STR[L]['lost-still'], STR[L]['nx-close']].join('|') &&
       v.label.startsWith(fill(L, 'lost-tag-line', { n: 2 }) + ': ') && v.next && v.next.text === STR[L]['lost-next-easier'], JSON.stringify([note, v.title, v.buttons, v.label, v.next]));
     if (L === 'es') ok('lost (' + sz.name + '): the move said another way in Spanish', !!v.plain && v.plain.startsWith(STR.es['lost-plain-tag']) && MOVES.some((m) => v.plain.indexOf(m.plainEs) >= 0), v.plain);
-    ok('lost (' + sz.name + '): no sideways page scroll with the panel open', v.side.sw <= v.side.w, JSON.stringify(v.side));
+    const wide = await page.evaluate(() => Array.from(document.querySelectorAll('body *')).filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5 && e.getClientRects().length).map((e) => e.tagName + '.' + e.className + ' ' + (e.textContent || '').slice(0, 30)).slice(0, 6));
+    ok('lost (' + sz.name + '): no sideways page scroll with the panel open', v.side.sw <= v.side.w, JSON.stringify(v.side) + ' ' + JSON.stringify(wide));
     if (sz.forced) ok('lost (forced colors): the changed part keeps its underline and an outline', v.markStyle && /underline/.test(v.markStyle.line) && v.markStyle.outline !== 'none', JSON.stringify(v.markStyle));
     if (sz.dark) {
       const c = await page.evaluate(() => { const m = document.querySelector('.lost-mark'), p = document.querySelector('.lost-panel'); return { mark: getComputedStyle(m).color, markBg: getComputedStyle(m).backgroundColor, panelBg: getComputedStyle(p).backgroundColor, body: getComputedStyle(document.body).color }; });
