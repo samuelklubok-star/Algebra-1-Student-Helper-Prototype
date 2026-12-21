@@ -6,7 +6,7 @@
       - 'button "Next: Systems"'
     - heading "Equations and inequalities" [level=3]
     - paragraph: 15 skills, climbing from the bottom up. “Needs” under a skill names what it needs from another region. Arrow keys move between skills.
-    - paragraph: "Quick check for this region: about 3 minutes."
+    - paragraph: "A quick check for this region: just a few cards."
     - button "Check this region"
     - button "Not now"
     - button "Solve a linear equation with fraction or decimal coefficients. Locked.": Solve a linear equation with fraction or decimal coefficients Locked
