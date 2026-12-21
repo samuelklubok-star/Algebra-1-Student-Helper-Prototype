@@ -497,6 +497,12 @@ file and `dist/school.html` still load from Google Fonts and jsDelivr; none of t
 copy keeps the teacher view's switch (it shows answers), so it stays on the teacher's own device: it is not uploaded
 and no link reaches it. Nothing new is stored or sent.
 
+## Guessed answers (trial step 3, December 2026)
+
+A bare answer flagged on a problem with steps is no longer named as a slip, so the class totals hear "other" for it in
+place of a catalog mistake the student did not make: the same five fields, less said. Which answers were tried stays in
+the page's memory for that problem only (as in build step 2). Nothing new is stored or sent.
+
 ## Teacher links (build step 5, December 2026)
 
 A teacher link (`?skill=`, `?standard=` or `?set=`) carries only skill ids, a standard's code or problem ids, chosen

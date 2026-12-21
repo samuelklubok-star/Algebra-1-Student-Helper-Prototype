@@ -17656,6 +17656,8 @@ StepCheckBoot.add("strings.js", (function () {
     'vz-contrast-for': 'For {line}:',
     'game-xp-alone': 'Solved on your own: +{n} XP.',
     'game-xp-help': 'Solved with help: +{n} XP. Using help never costs you XP.',
+    'game-xp-answer': 'The answer alone: +{n} XP. Show your steps to earn more.',
+    'look-guess': 'Line {n} doesn’t work yet. Write one step first, then check.',
     'game-xp-given': 'Solved with line 1 done for you: +{n} XP.',
     'hud-xp-note': 'Checking a problem +{attempt}, then solving it on your own +{alone} or with help +{help}. Nothing is ever taken away.',
     'nm-title': 'Name the skills you used',
@@ -19392,6 +19394,8 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-code': 'Anota este código o cópialo. La próxima vez, escríbelo en la pestaña Árbol de habilidades para recuperar tu progreso.',
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
+    'game-xp-answer': 'Solo la respuesta: +{n} XP. Muestra tus pasos para ganar más.',
+    'look-guess': 'La línea {n} todavía no funciona. Escribe un paso primero y luego revisa.',
     'game-xp-given': 'Resuelto con la línea 1 ya hecha: +{n} XP.',
     'hud-xp-note': 'Revisar un problema +{attempt}, y resolverlo por tu cuenta +{alone} o con ayuda +{help}. Nunca se quita nada.',
     'nm-title': 'Nombra las habilidades que usaste',
@@ -36658,7 +36662,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!A || A.key !== problemKey() || !r.ok) return;
     if (!state.sampleShown) A.counted = true;
     if (!A.counted || A.done) return;
-    if (r.firstWrong >= 0 && !A.sample) A.mistakes[D.pickMistake(r)] = true;
+    if (r.firstWrong >= 0 && !A.sample) A.mistakes[aoGuess(r) ? 'other' : D.pickMistake(r)] = true;
     if (r.state === 'complete') { A.done = true; reportAttempt('finished'); }
     else if (!A.reported) reportAttempt('unfinished');
   }
@@ -37597,7 +37601,7 @@ StepCheckBoot.add("app.js", (function () {
       if (state.pending && state.pending.key === key && (r.firstWrong < 0 || r.firstWrong > state.pending.line) &&
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
-        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) {
+        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; }) && !aoBare(r)) {
           var xpF = tree.meta.xp; gameXp('fixed'); xpF = tree.meta.xp - xpF;
           state.attempt.xpFix = (state.attempt.xpFix || 0) + xpF;
           var Nf = state.treeNote;
@@ -37610,7 +37614,7 @@ StepCheckBoot.add("app.js", (function () {
       }
       if (r.state === 'complete' && !opts.auto) { state.session.finished[key] = true; ckSend({ type: 'finish', id: ckId() }); }
       if (r.firstWrong >= 0) {
-        var mid = D.pickMistake(r), autoHint = false;
+        var mid = aoGuess(r) ? 'other' : D.pickMistake(r), autoHint = false;
         var line = r.lines[r.firstWrong];
         lookCheck(r, key, mid, opts);
         var named = lookNamed(state.look);
@@ -37732,6 +37736,7 @@ StepCheckBoot.add("app.js", (function () {
     var sameSpot = state.look && state.look.key === key && state.look.lineIndex === k;
     if (!sameSpot) state.look = { key: key, lineIndex: k, raw: line.raw, tries: 0, mistake: mid, warmed: false, skill: lookSkill(r, mid) };
     else if (mid !== 'other' || !state.look.mistake) { state.look.mistake = mid; state.look.skill = lookSkill(r, mid); }
+    state.look.guess = aoGuess(r);
     if (student && (state.edited || !sameSpot)) state.look.tries++;
     var L = state.look;
     var A = state.attempt, mine = !(A && A.key === problemKey() && A.sample);
@@ -39302,6 +39307,7 @@ StepCheckBoot.add("app.js", (function () {
     if (L && L.key === problemKey() && L.lineIndex === k && lookNamed(L)) {
       var mid = L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other';
       if (line.reason === 'interpret') return verdict('wrong', t('look-t', { n: k + 1 }), why, k);
+      if (L.guess) return verdict('wrong', t('look-t', { n: k + 1 }), t('look-guess', { n: k + 1 }), k);
       return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + ' ' + why : why + t('wrong-end'), k);
     }
     var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
@@ -41482,6 +41488,13 @@ StepCheckBoot.add("app.js", (function () {
     var p = practice(state.problemId);
     return !!p && !p.story && NX.answerOnly(r, p.solution);
   }
+  function aoBare(r) {
+    var A = state.attempt;
+    if (!bankTopic() || (A && A.sample) || !NX || typeof NX.ownLines !== 'function' || !r || !r.ok) return false;
+    var p = practice(state.problemId);
+    return !!p && !p.story && (p.solution || []).length >= NX.answerOnlyConfig().minSolutionLines && NX.ownLines(r).work === 1;
+  }
+  function aoGuess(r) { return aoBare(r) && typeof NX.guessTried === 'function' && !!NX.guessTried(r); }
   function aoGuessNote(r) {
     if (!NX || typeof NX.guessTried !== 'function' || (state.attempt && state.attempt.sample)) return;
     var key = problemKey(), tried = state.aoTried || (state.aoTried = {}), list = tried[key] || (tried[key] = []), g = NX.guessTried(r);
@@ -41533,9 +41546,10 @@ StepCheckBoot.add("app.js", (function () {
       if (!Object.prototype.hasOwnProperty.call(held, pk)) held[pk] = { key: sev.key, pkey: pk, tkey: problemKey(), skills: skills.slice(), used: stepIds, words: 0, P: nmRead(problemText()), steps: usStepNumbers(r),
         help: help.slice(), mixed: sev.mixed === true, firstMove: typeof sev.firstMove === 'string' ? sev.firstMove : null, prevMove: prevMove, interpret: sev.interpret || null, guess: sev.guess || null };
     }
-    var clean = sh.clean, given = sh.given;
-    var game = gameReady() ? gameSolved(skills, clean, changes) : null;
+    var clean = sh.clean, given = sh.given, ao = !!solvedEv.answerOnly;
+    var game = gameReady() ? gameSolved(skills, clean && !ao, changes) : null;
     if (game && given) game.why = 'given';
+    else if (game && ao && clean) game.why = 'answer';
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
     state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
@@ -41829,7 +41843,7 @@ StepCheckBoot.add("app.js", (function () {
       Gn.abilities.forEach(function (a) { lines.push(t('game-ability', { name: t('ab-' + a) })); });
       if (Gn.quest) lines.push(t(Gn.questSession ? 'game-quest-session' : 'game-quest'));
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
-      if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : 'game-xp-alone', { n: Gn.solveXp }));
+      if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : Gn.why === 'answer' ? 'game-xp-answer' : 'game-xp-alone', { n: Gn.solveXp }));
       var xpAll = Gn.xp + (Gn.pre || 0);
       if (xpAll && xpAll !== (Gn.why ? Gn.solveXp : 0)) lines.push(Gn.pre ? t(Gn.preFix ? 'game-xp-with-fix' : 'game-xp-with-check', { n: xpAll, a: Gn.pre }) : t('game-xp', { n: xpAll }));
     }
