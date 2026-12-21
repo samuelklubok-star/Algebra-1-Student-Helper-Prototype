@@ -24,8 +24,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 3. **All AI calls go through the `AI` object in `src/app.js`.** No model calls
    anywhere else.
 4. **No student personal data.** No accounts, tracking, per-student records, or
-   stored student work. The only thing stored in the browser is the teacher-view
-   toggle. The only thing the server keeps is class totals: counts per class
+   stored student work. Nothing is stored in the browser (the teacher-view toggle
+   neither, since K10). The only thing the server keeps is class totals: counts per class
    code, no names or student work, deleted after 30 days
    (`docs/privacy/privacy-review.md`). Any server must follow NY Education Law
    2-d, FERPA, and COPPA.
@@ -383,6 +383,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   the class code is made, the host's own logs). `server/index.js` sends each page with an ETag (a hash of the page as
   sent) and answers a matching `If-None-Match` with 304; `server/classes.js` keeps at most `SLIP_KEYS_MAX` (3,000)
   problem-and-mistake pairs per class per day (past it the mistake counts still grow). `test/server.js`.
+- `docs/trial-plan.md` (trial step 8): the spring trial's plan for the owner: readiness, what steps 1 to 8 built, the
+  approval path (NYCPS's ERMA, the static setup first), the timeline, how the four goals are measured with no names,
+  what is still open, who does what. Keep it in step with `docs/trial-teacher-guide.md` and `docs/hosting.md`.
 - `src/cardcode.js` – the card code (ideas step 6): the closed hand-off card behind "Show your teacher" as a short code a
   teacher types on their own screen. `card(d, { times, gaps })` (the card as plain data from `src/progress.js`
   `handoff()`'s result: `d.short`, the focus row's most repeated mistake for "the same mistake n times", the foundation

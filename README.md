@@ -495,7 +495,8 @@ A teacher's links work on the folder's page as on any copy (`?skill=`, `?standar
 opens a Regents-format practice set at once, every topic mixed in (`&day=1`: "Like the real day"). The one-page guide for
 a teacher in a school trial is [`docs/trial-teacher-guide.md`](docs/trial-teacher-guide.md).
 
-How to host either one for a school trial, step by step: [`docs/hosting.md`](docs/hosting.md).
+How to host either one for a school trial, step by step: [`docs/hosting.md`](docs/hosting.md). The plan for the spring
+trial (readiness, the approval path, the timeline, how its goals are measured): [`docs/trial-plan.md`](docs/trial-plan.md).
 
 The server sends every page the same way as the folder: `/math.js` and `/fonts/…` come from the server itself (from
 `dist/school/`), never from another host.
@@ -546,7 +547,7 @@ Other options: `--date 2026-11-12` (the date in the report; today when left out)
 
 Teachers can see how their class is doing without collecting names or student work. It works on the coach server, with or without an API key.
 
-1. Open `http://127.0.0.1:3000/teacher` (or the "For teachers" link at the bottom of the student page) and press **Make a class code**.
+1. Open `http://127.0.0.1:3000/teacher` and press **Make a class code**.
 2. Give students the link (`/?class=K7M2QX`), or the code to type after pressing **Join a class**. The student page shows a bar: "Your teacher sees totals for the whole class, not your name or your work." Students can leave the class at any time.
 3. Save the private dashboard link. It opens the totals for the last 7 or 30 days: problems finished, problems started but not finished, how finished problems were finished (first try, a slip fixed alone, with help, the solution shown, the answer alone, and the share of slips fixed alone), and the mistake types that came up most. **Download these totals (CSV)** saves the view's numbers as a file, made in the browser, so a term's numbers can be kept past the 30 days. Anyone with that link can see the totals, and a lost link can't be recovered.
    In the 7-day view, **What to reteach tomorrow** sits above the mistakes table: the three mistake types that came up most (not "Other or unclear", and not a type that came up in only one problem), each with the app's own guiding question for it and three warm-up problems, easiest first, under **Warm-ups (3)**. **Print for the board** prints a sheet for the class titled "Warm-ups" (each type in the words the app uses with students, its question and its warm-ups; no class code, names or counts), then the answers starting on a new page. With fewer than 5 slips in the 7 days, not counting "Other or unclear", one line says there is too little to choose from. It reads the same counts as the table; the server sends nothing new for it.
@@ -730,7 +731,7 @@ An older browser does not get a blank page. It gets the page's title and one pla
 ## Privacy
 
 The page stores no student work. Practice with made-up work only; don't upload names or personal details. The browser
-stores only the teacher-view toggle. Explore with pictures keeps its record (taps, guesses, quick checks, the why
+stores nothing (not even the teacher-view toggle, which starts off on every visit). Explore with pictures keeps its record (taps, guesses, quick checks, the why
 question) only in the open page for the in-page teacher view; nothing is stored or sent. The picture cards for
 mistakes add nothing: which picture showed, whether the flip or a hint was pressed and whether the line was fixed live
 only in the open page's teacher view. Find the mistake keeps ids, counts and yes / no for the visit (the student's own

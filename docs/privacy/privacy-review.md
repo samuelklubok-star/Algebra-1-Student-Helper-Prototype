@@ -384,8 +384,8 @@ switches into a closed "For teachers" box folds them away; it does not lock the 
 
 **The teacher's link (December 2026, the owner's decision on the feel review's first open question).** The teacher view
 (it shows answers) is offered only when the page's address carries `?teacher=1`. The page reads that from the address
-once as it starts; it stores nothing new and sends nothing new. With the link, the teacher-view toggle is stored in the
-browser as before (still the only thing kept). Without it the switch is taken out of the page and a stored toggle is
+once as it starts; it stores nothing new and sends nothing new. With the link, the teacher-view toggle was stored in the
+browser at first; since K10 it is not stored either (the view starts off on every load), so the page keeps nothing. Without it the switch is taken out of the page and a stored toggle is
 neither read nor changed. A page whose address can't carry the link (a Claude Artifact) has a "Teacher word" box in
 "For teachers" instead: the word set in `src/look-config.js` shows the switch for that visit, the same way. What is
 typed in the box is compared in the page and never stored or sent (the box has autocomplete off, so the browser keeps
