@@ -22570,7 +22570,7 @@ let browser;
     await page.fill('#line-0', '2x + 7 = 14');
     await checkKey();
     v = await look();
-    ok('s1: a third try that doesn’t work stays with the named slip and the coach box: the warm-up never loops', !v.fb.includes('warm up') && v.fb.includes('This looks like a slip'), v.fb.slice(0, 200));
+    ok('s1: a third try that doesn’t work stays with the named slip and the coach box: the warm-up never loops', !v.fb.includes('warm up') && v.fb.includes('The slip:'), v.fb.slice(0, 200));
     // the fix
     await page.fill('#line-0', '2x + 6 = 14');
     await page.fill('#line-1', '2x = 8');
@@ -22695,6 +22695,8 @@ let browser;
     });
     await customProblem(page, 'Solve 2(x + 3) = 14');
     // the phone keyboard: the first keys, "More keys", insertion by keyboard, no sideways scrolling at 400 px
+    // (second pass of the redesign: the keys wait behind "Math keys" at every width; the student opens them first)
+    await openMathKeys(page);
     let v = await nx();
     ok('s2, keys: at 400 px the keyboard shows x, x², the signs, parentheses, the fraction bar, ≤ and ≥, and "More keys"; the page fits', v.keys.join(' ') === 'x x² ( ) − / ≤ ≥ More keys' && v.scrollW <= 400, JSON.stringify(v.keys) + ' ' + v.scrollW);
     await page.focus('#line-0');

@@ -2948,10 +2948,11 @@ body:has(> .page--app) { background: var(--sheet); }
 /* after the sheet: the optional check-up, "Check work I already did" and "Have a save code?" (second pass, item 10) */
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
 @container app (min-width: 72rem) { #view-practice > .ss-opt, #view-practice > .pr-save { margin-bottom: var(--space-2); } }
-/* the finished work (second pass, item 13): with every step checked out and nothing edited since, "What's next?" and
-   "See an example" step aside for the note's one way on, "Next problem", and Check is a quiet outline (checking the same
-   work again is a tested path, so it stays); an edit brings them back (the lines turn .is-stale) */
-#work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row :is(#btn-next, #btn-example, .check-hint) { display: none; }
+/* the finished work (second pass, item 13): with every step checked out and nothing edited since, "See an example" and
+   the Enter tip step aside for the note's one way on, "Next problem"; Check stays (checking the same work again is a
+   tested path) and so does "What's next?" (on finished work it says so: "You finished this one."); an edit brings them
+   back (the lines turn .is-stale) */
+#work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row :is(#btn-example, .check-hint) { display: none; }
 
 /* ================================================================ second pass, item 14: one voice
    Captions, running heads and small labels are upright: Literata stays the book's face, but italic is no costume on
