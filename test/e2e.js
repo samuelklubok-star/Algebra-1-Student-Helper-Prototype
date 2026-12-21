@@ -1671,7 +1671,7 @@ async function ownChecks(browser) {
     await sp.waitForSelector('#nm-results-title');
     await sp.waitForTimeout(300);
     const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
-    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'];
     ok('class + own: "My own problem" counts as "custom" in five-field bodies, finished once; naming the skills sends nothing', sent.every((x) => x.what === 'POST /api/class/event') && events.length === 1 && n0 === 1 &&
       events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k)) && b.problem === 'custom') && events[0].outcome === 'finished', JSON.stringify(sent));
     ok('class + own: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
@@ -2134,7 +2134,7 @@ async function quickChecks(browser) {
     const prob = require('../src/problems.js').problems.find((x) => /3x \+ 5 − x \+ 2/.test(String(x.text || '')));
     if (prob) { await pickProblem(sp, '3x + 5 − x + 2'); await moreClick(sp, '#btn-clear').catch(() => {}); await solveOnPage(sp, prob); await sp.waitForTimeout(400); }
     const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
-    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'];
     ok('class + quick: the check-up sends nothing; a bank problem solved after it on the Practice tab sends five-field class bodies only', during === 0 && !!prob && events.length >= 1 && sent.every((x) => x.what === 'POST /api/class/event') && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))), shown + ' ' + JSON.stringify(sent));
     ok('class + quick: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
     await S1.ctx.close();
@@ -2918,7 +2918,7 @@ async function findChecks(browser) {
     await solveOnPage(sp, PDATA.problems.find((p) => p.id === fid));
     await sp.waitForTimeout(400);
     const events = sent.filter((y) => y.what === 'POST /api/class/event').map((y) => JSON.parse(y.body));
-    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'];
     ok('class + find: a whole round (taps, choices, own words, a try, the hint, the fix) sends nothing at all', during.length === 0, JSON.stringify(during));
     ok('class + find: the fresh problem solved after it sends five-field bodies only, for that problem\'s id, with none of the round\'s words or lines', events.length >= 1 && sent.every((y) => y.what === 'POST /api/class/event') &&
       events.every((e) => Object.keys(e).every((k) => FIELDS.includes(k)) && e.problem === fid && e.code === made.code) && !/these words|stay on the page/.test(JSON.stringify(sent)), JSON.stringify(sent));
@@ -5285,7 +5285,7 @@ async function reviewChecks(browser) {
     await solveBank(sp, 'lin-8');
     await sp.waitForTimeout(400);
     const events = sent.filter((y) => y.what === 'POST /api/class/event').map((y) => JSON.parse(y.body));
-    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'];
     ok('class + review: a problem solved after it sends five-field bodies only, for that problem, as before', events.length >= 1 && sent.every((y) => y.what === 'POST /api/class/event') &&
       events.every((e) => Object.keys(e).every((k) => FIELDS.includes(k)) && e.code === made.code) && events[events.length - 1].problem === 'lin-8' && events[events.length - 1].outcome === 'finished', JSON.stringify(sent));
     ok('class + review: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
@@ -6043,7 +6043,7 @@ async function sessionChecks(browser) {
       classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
     const base = 'http://127.0.0.1:' + server.address().port;
-    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'], IDS = new Set(PDATA.problems.map((p) => p.id).concat(['custom']));
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'], IDS = new Set(PDATA.problems.map((p) => p.id).concat(['custom']));
     const pre = PDATA.problems.find((p) => p.skills[0] === TARGET && !p.story && !p.pool && wrongLines(p));
     const record = async (page) => {
       await page.click('#view-tab-tree');
@@ -7450,7 +7450,7 @@ async function regentsChecks(browser) {
     await sp.click('#rg-end-parts summary');
     await sp.waitForTimeout(500);
     const events = sent.filter((y) => y.what === 'POST /api/class/event').map((y) => JSON.parse(y.body));
-    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'], known = PDATA.mistakes.map((m) => m.id);
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'], known = PDATA.mistakes.map((m) => m.id);
     ok('class + regents: a set in a class sends only /api/class/event messages, each with the five usual fields and nothing else', sent.length >= 4 && sent.every((y) => y.what === 'POST /api/class/event') && events.every((ev) => Object.keys(ev).every((k) => FIELDS.includes(k)) && ev.code === made.code), JSON.stringify(sent));
     ok('class + regents: every Regents question is sent as "' + RCFG.classProblem + '" (never its id): three finished, the one left without a right pick unfinished', RCFG.classProblem === 'custom' && events.length >= 4 && events.every((ev) => ev.problem === 'custom') && events.filter((ev) => ev.outcome === 'finished').length === 3 &&
       // K25: a shown-work question sends "not finished" at its first counted Check; a finish then moves it ("was")
@@ -13465,7 +13465,7 @@ async function guessChecks(browser) {
     const fixTail = T['game-xp-with-fix'].split('+{a}')[1];   // "for checking and fixing your work."
     ok('guess (' + lang + '): the answer alone earns the with-help XP with its own line, no fixing XP', g.xp.includes(answer) && !g.xp.includes(alone) && !g.xp.includes(fixTail), g.xp.slice(0, 600));
     const ev = g.sent;
-    ok('guess (' + lang + '): the class totals hear "other" for the guesses, never a slip the student did not make, and the problem finished', ev.length >= 1 && ev.every((b) => (b.mistakes || []).every((m) => m === 'other')) && ev.some((b) => b.outcome === 'finished') && ev.every((b) => Object.keys(b).every((k) => ['code', 'problem', 'outcome', 'was', 'mistakes'].includes(k))), JSON.stringify(ev));
+    ok('guess (' + lang + '): the class totals hear "other" for the guesses, never a slip the student did not make, and the problem finished', ev.length >= 1 && ev.every((b) => (b.mistakes || []).every((m) => m === 'other')) && ev.some((b) => b.outcome === 'finished') && ev.every((b) => Object.keys(b).every((k) => ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'].includes(k))), JSON.stringify(ev));
     ok('guess (' + lang + '): no page errors', g.errors.length === 0, g.errors.join(' | '));
     // work shown: the usual words and XP
     const w = await run(lang, ['2x − 7 = 9'], 'work');
@@ -13568,6 +13568,67 @@ async function regentsLinkChecks(browser) {
     ok('regents link: without it, no set opens on a new visit', await page.evaluate(() => document.getElementById('regents').hidden));
     await ctx.close();
   }
+}
+
+// trial step 6: how a finished problem was finished (path), sent with "finished" only, counted on the server, shown on the
+// dashboard as "How finished problems were finished" with the share of slips fixed alone, and saved as a CSV in the browser
+async function measureChecks(browser) {
+  const os = require('os');
+  const { createServer } = require('../server/index.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-measure-'));
+  const server = createServer({
+    client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+    classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } }
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+  const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'];
+  // one problem from a teacher link, its lines typed in turn (each followed by Check), help asked when the step says so
+  const work = async (set, steps) => {
+    const S1 = await serverPage(browser, base + '/?class=' + made.code + '&set=' + set);
+    const page = S1.page, sent = [];
+    page.on('request', (q) => { if (q.method() === 'POST' && /\/api\/class\/event$/.test(q.url())) sent.push(JSON.parse(q.postData() || '{}')); });
+    await page.waitForSelector('#row-0');
+    for (const st of steps) {
+      if (st.hint) { await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]'); continue; }
+      for (let i = 0; i < st.lines.length; i++) { if (i && !(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, st.lines[i]); }
+      await page.click('#btn-check');
+      await page.waitForFunction(() => document.getElementById('feedback-body').textContent.trim().length > 0);
+      await page.waitForTimeout(250);
+    }
+    await page.waitForTimeout(400);
+    await S1.ctx.close();
+    return { sent, errors: S1.errors };
+  };
+  const LIN1 = ['2x + 6 = 14', '2x = 8', 'x = 4'];
+  const runs = [
+    { name: 'clean', set: 'lin-1', steps: [{ lines: LIN1 }], path: 'clean' },
+    { name: 'alone', set: 'lin-1', steps: [{ lines: ['2x + 3 = 14'] }, { lines: LIN1 }], path: 'alone' },
+    { name: 'help', set: 'lin-1', steps: [{ lines: ['2x + 3 = 14'] }, { hint: true }, { lines: LIN1 }], path: 'help' },
+    { name: 'answer', set: 'lin-1', steps: [{ lines: ['x = 4'] }], path: 'answer' }
+  ];
+  for (const R of runs) {
+    const g = await work(R.set, R.steps);
+    const fin = g.sent.filter((b) => b.outcome === 'finished');
+    ok('measure (' + R.name + '): "finished" carries path "' + R.path + '"; no other message has one; only the six fields', fin.length === 1 && fin[0].path === R.path && g.sent.filter((b) => b.outcome !== 'finished').every((b) => !('path' in b)) &&
+      g.sent.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))), JSON.stringify(g.sent));
+    ok('measure (' + R.name + '): no page errors', g.errors.length === 0, g.errors.join(' | '));
+  }
+  // the dashboard
+  const T1 = await serverPage(browser, base + '/teacher#c=' + made.code + '&k=' + encodeURIComponent(made.key));
+  const tp = T1.page;
+  await tp.waitForSelector('#t-paths');
+  await tp.click('#period-7').catch(() => {});
+  await tp.waitForSelector('#t-paths');
+  const v = await tp.evaluate(() => ({ items: Array.from(document.querySelectorAll('#t-paths-list li')).map((li) => li.dataset.path + ':' + li.querySelector('.t-paths__n').textContent), share: document.getElementById('t-paths-share').textContent, title: document.getElementById('paths-title').textContent }));
+  ok('measure: the dashboard says how finished problems were finished, and the share of slips fixed alone', v.title === 'How finished problems were finished' && v.items.join() === 'clean:1,alone:1,help:1,shown:0,answer:1' && v.share === 'Slips fixed alone: 50% (1 of 2 problems with a slip or help).', JSON.stringify(v));
+  const [dl] = await Promise.all([tp.waitForEvent('download'), tp.click('#btn-csv')]);
+  const csv = fs.readFileSync(await dl.path(), 'utf8');
+  ok('measure: "Download these totals (CSV)" saves the view\'s numbers, the paths too, with no class code or key in it', /^view,kind,name,count\r\n/.test(csv) && /how finished,A slip\, fixed alone,1|how finished,"A slip, fixed alone",1/.test(csv) && /finished,/.test(csv) && csv.indexOf(made.code) < 0 && csv.indexOf(made.key) < 0 && /^class-totals-[a-z0-9-]+\.csv$/.test(dl.suggestedFilename()), csv.slice(0, 400) + ' ' + dl.suggestedFilename());
+  ok('measure: the dashboard has no page errors', T1.errors.length === 0, T1.errors.join(' | '));
+  await T1.ctx.close();
+  await new Promise((r) => server.close(r));
 }
 
 async function smallChecks(browser) {
@@ -15486,7 +15547,7 @@ async function linksPlusChecks(browser) {
     let tot;
     for (let i = 0; i < 40; i++) { tot = await totals(); if (tot.finished.custom === 1) break; await new Promise((r) => setTimeout(r, 100)); }
     ok('links-plus class: the teacher\'s typed problem counts as "custom" (never "link:1")', tot.finished.custom === 1 && !Object.keys(tot.finished).some((k) => /link/.test(k)), tot);
-    ok('links-plus class: every message has the five fields only, and names no typed words', bodies.length > 0 && bodies.every((b) => Object.keys(b).every((k) => ['code', 'problem', 'outcome', 'was', 'mistakes'].includes(k)) && b.problem === 'custom') &&
+    ok('links-plus class: every message has the five fields only, and names no typed words', bodies.length > 0 && bodies.every((b) => Object.keys(b).every((k) => ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'].includes(k)) && b.problem === 'custom') &&
       !JSON.stringify(bodies).includes('3x'), JSON.stringify(bodies));
     // (the test's own teacherUrl wrote this address with URLSearchParams, a space as "+"): a reload opens the same problems
     await sp.reload();
@@ -16087,7 +16148,7 @@ async function askingChecks(browser) {
     await sp.click('#ask-ch-' + B1.right);
     await solveOnPage(sp, W1);
     await sp.waitForTimeout(400);
-    const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body)), FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body)), FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'];
     ok('asking, class: the word problem solved after the asking steps sends five-field bodies only, never the words typed', events.length >= 1 && sent.every((x) => x.what === 'POST /api/class/event') &&
       events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k)) && b.problem === 'word-1') && sent.every((x) => x.body.indexOf('weeks it takes') < 0), JSON.stringify(sent));
     ok('asking, class: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
@@ -17168,7 +17229,7 @@ async function lookDisplayChecks(browser) {
     }
     await new Promise((r) => server.close(r));
     ok('look-display: the class totals get the same five-field bodies with every display choice changed, and nothing else is sent', bodies[0].length >= 1 && JSON.stringify(bodies[0]) === JSON.stringify(bodies[1]) &&
-      bodies[1].every((x) => x.what === 'POST /api/class/event' && Object.keys(JSON.parse(x.body)).every((k) => ['code', 'problem', 'outcome', 'was', 'mistakes'].includes(k))), JSON.stringify(bodies));
+      bodies[1].every((x) => x.what === 'POST /api/class/event' && Object.keys(JSON.parse(x.body)).every((k) => ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'].includes(k))), JSON.stringify(bodies));
   }
 
   // ---- D. Spanish
@@ -20118,6 +20179,7 @@ let browser;
   if (process.env.E2E_ONLY === 'teacher-app') { await teacherAppChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'small') { await smallChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'measure') { await measureChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'regents-link') { await regentsLinkChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'keep') { await keepProgressChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'guess') { await guessChecks(browser); await finish(); return; }
@@ -21438,7 +21500,7 @@ let browser;
     await explore13(sp);
     await sp.waitForTimeout(400);
     const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
-    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'];
     ok('class + explore: only /api/class/event is sent while exploring, its bodies have only the 5 fields, and the problem counts as finished',
       sent.every((x) => x.what === 'POST /api/class/event') && events.length === 2 && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))) &&
       // K25: the first counted Check sends "not finished" at once, the finish then moves it ("was")
@@ -21962,7 +22024,7 @@ let browser;
     await sp.click('#btn-check');
     await sp.waitForTimeout(400);
     const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
-    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'];
     ok('class + pm: only /api/class/event is sent, its bodies have only the 5 fields (the picture, the flip and the hint add nothing), and the problem counts as finished with its mistake type',
       // K25: the first counted Check sends "not finished" at once with its slip; the finish moves it ("was")
       sent.every((x) => x.what === 'POST /api/class/event') && events.length === 2 && events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k))) &&
@@ -22288,7 +22350,7 @@ let browser;
     await pathSolve(sp, 1);
     await sp.waitForTimeout(400);
     const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
-    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+    const FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'];
     ok('class + path: only five-field bodies with problem "custom" (Finish finished; On your own counted when checked)', sent.every((x) => x.what === 'POST /api/class/event') && events.length >= 1 &&
       events.every((b) => Object.keys(b).every((k) => FIELDS.includes(k)) && b.problem === 'custom') && events[0].outcome === 'finished', JSON.stringify(events));
     ok('class + path: no page errors', S1.errors.length === 0, S1.errors.join(' | '));
@@ -26294,6 +26356,7 @@ let browser;
   await guessChecks(browser);
   await keepProgressChecks(browser);
   await regentsLinkChecks(browser);
+  await measureChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);

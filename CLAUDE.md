@@ -581,7 +581,13 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`readsGzip`: "gzip;q=0" refuses it) and plain to any other; the page is the same after unzipping.
 - `server/classes.js` – class totals for the teacher dashboard: counts per class code
   per day in one JSON file, deleted after 30 days, dashboard key stored as a hash.
-  Messages with any field beyond `code, problem, outcome, was, mistakes` are refused.
+  Messages with any field beyond `code, problem, outcome, was, mistakes, path` are refused. Trial step 6: `path` (with
+  `finished` only, one of `PATHS`: `clean`, `alone`, `help`, `shown`, `answer`; `attemptPath` in `src/app.js` from the
+  attempt's help and slips, the tree's own `solveHelp`) is counted per day (`day.paths`) and summed in each period's
+  `paths`; the dashboard shows "How finished problems were finished" (`pathsPanel` in `src/teacher.js`: the counts and
+  "Slips fixed alone: n%", alone ÷ (alone + help + shown)) and "Download these totals (CSV)" (`csvOf`, `csvSave`: the
+  view on screen as a file made in the browser, names and counts only). `test/server.js` and `test/e2e.js`
+  (`E2E_ONLY=measure`).
 - `scripts/coach-eval.js`, `scripts/coach-eval-score.js`, `scripts/coach-eval-slips.json`, `scripts/coach-eval-mock.json`
   – the AI coach quality check (six improvements, Part 4, item 7c). The owner runs `node scripts/coach-eval.js` with
   `ANTHROPIC_API_KEY` set (with none: one line, exit 0, nothing run or written; the script only tests whether the key
@@ -1926,7 +1932,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, session, size, speak, used,
+                     # asking, cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

@@ -599,13 +599,22 @@
     rvNoteOpened(state.attempt.problem);   // the "Quick review" never asks a problem opened this visit (Part 2, item 4)
     ckStart();
   }
+  // trial step 6: how a finished problem was finished, for the class totals (server/classes.js PATHS): the answer alone on
+  // a problem with steps; the full worked solution shown (hint 5); help the done rule counts; a flagged line fixed with
+  // no help; else clean. The tree's own notion of help (solveHelp), so the dashboard and the card agree.
+  function attemptPath(A, r) {
+    if (aoIs(r)) return 'answer';
+    if (A.help.some(function (x) { return x.kind === 'hint-5'; })) return 'shown';
+    if (!solveHelp(A).clean) return 'help';
+    return Object.keys(A.mistakes).length ? 'alone' : 'clean';
+  }
   function countCheck(r) {
     var A = state.attempt;
     if (!A || A.key !== problemKey() || !r.ok) return;
     if (!state.sampleShown) A.counted = true;
     if (!A.counted || A.done) return;
     if (r.firstWrong >= 0 && !A.sample) A.mistakes[aoGuess(r) ? 'other' : D.pickMistake(r)] = true;   // a bare guess is no slip (trial step 3)
-    if (r.state === 'complete') { A.done = true; reportAttempt('finished'); }
+    if (r.state === 'complete') { A.done = true; A.path = attemptPath(A, r); reportAttempt('finished'); }
     // K25: a problem being worked on shows on the dashboard at its first counted Check ("not finished yet"); the server's
     // "was" move turns it into finished later. A first Check that finishes the work sends "finished" alone.
     else if (!A.reported) reportAttempt('unfinished');
@@ -620,6 +629,7 @@
     var fresh = Object.keys(A.mistakes).filter(function (m) { return !A.sent[m]; });
     if (A.reported === outcome && !fresh.length) return;
     var body = { code: Classes.code, problem: A.problem, outcome: outcome, mistakes: fresh };
+    if (outcome === 'finished' && A.path) body.path = A.path;   // trial step 6: how it was finished, one word
     if (A.reported) body.was = A.reported;
     var was = A.reported;
     fresh.forEach(function (m) { A.sent[m] = true; });
