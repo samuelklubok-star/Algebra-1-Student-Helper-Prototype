@@ -21843,7 +21843,7 @@ let browser;
     });
     ok('pm, forced colors: the frame in focus and the outlined tiles take the system highlight; the flip button while the demo shows does too (and says so in words)',
       fc.active && fc.frame === fc.sys.hi && fc.tile === fc.sys.hi && fc.btnBg === fc.sys.hi && fc.btnText === fc.sys.hiText && fc.on === true && fc.text === 'Show my group again', JSON.stringify(fc));
-    await page.focus('#btn-example');
+    await page.focus('#lines .row:last-child .row-del');   // ("Marked Work": the feedback follows the lines, before the tools and Check)
     await tabKey(page);
     await tabKey(page);   // K22: the verdict's "line 1" button comes before the flip button
     const ring = await page.evaluate(() => {

@@ -2836,3 +2836,7 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app :is(.eyebrow, .explore-label, .find-side__title, .own-or, .rv-worked__n, .rg-ref__group, .rg-tasks__h, .rg-credit__h) { text-transform: none; letter-spacing: 0; }
 .page--app .eyebrow:not(.masthead .eyebrow) { font-family: var(--font-heading); font-style: italic; font-weight: 400; font-size: var(--step--1); color: var(--ink-2); }
 .page--app .tree-strip__title.eyebrow { font-style: normal; font-weight: 600; color: var(--ink); font-size: var(--step-0); }
+/* "More", open: the list takes its place in the page (it never floats over the lines, the note or the tools) */
+#work > .sheet-head:has(.sheet-more[open]) { position: static; padding-inline: calc(var(--gutter) + var(--space-4)) var(--space-4); }
+#work > .sheet-head .sheet-more[open] .sheet-more__list { position: static; width: auto; box-shadow: none; }
+@media (max-width: 39.99rem) { #work > .sheet-head:has(.sheet-more[open]) { padding-inline: 16px; } }
