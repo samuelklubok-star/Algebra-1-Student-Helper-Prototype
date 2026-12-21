@@ -4987,13 +4987,46 @@
     return v !== null && isFinite(n) && near(v, n, 1e-9);
   }
 
+  // A step note written after a whole line (trial step 2, the review's "2x+6=14 -6 both sides", "2x=8 (-6)", "x=4 /2"):
+  // the operation the student did, set apart by a space, after a full equation or inequality. stepTail gives the line
+  // without it, or null. check() tries it only on a line that does not work out as written, and keeps it only when the
+  // line then checks out, so a real slip is never hidden and a line that was fine is never changed.
+  // The sign touches its number ("-6", "/2", "(-6)") with a space before it: "x + 5" written with spaces is math, never
+  // a note (cases L107, OS6, V1-K02-9).
+  var STEP_TAIL = /^(.*[=<>≤≥≠].*?[0-9a-zA-Z)²³])\s+(?:\(\s*([+\-−*×·÷\/])(\d+(?:[.,]\d+)?[a-zA-Z]?|[a-zA-Z])\s*\)|([+\-−*×·÷\/])(\d+(?:[.,]\d+)?[a-zA-Z]?|[a-zA-Z]))\s*$/;
+  function stepTail(text) {
+    var m = STEP_TAIL.exec(String(text == null ? '' : text));
+    if (!m) return null;
+    var head = m[1];
+    // the part before the note must be a whole comparison: something on both sides of it
+    var cmp = head.split(/[=<>≤≥≠]+/);
+    if (cmp.length < 2 || cmp.some(function (x) { return !/[0-9a-zA-Z]/.test(x); })) return null;
+    return head;
+  }
+
   function check(problemRaw, lineTexts, opts) {
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
     var raws = lineTexts || [];
     if (!cleanable(P)) return commaRead(P, raws, opts);
     var tidy = raws.map(cleanLine);
+    // trial step 2: on a problem that does not ask to round, "≈" (and "~=") is read as "=", so "x ≈ 0.43" is checked
+    // (and its rounding named, exact-needed, or set apart after the exact answer) rather than left unreadable
+    if (!P.round) tidy = tidy.map(function (t) { return String(t).replace(/~=|≈|≒/g, '='); });
     var res = commaRead(P, tidy.map(function (t) { return timesX(P, t); }), opts);
+    // a line that does not work out as written, with a step note after it: read without the note when that checks out
+    for (var ti = 0; res && res.ok && res.lines && ti < tidy.length; ti++) {
+      var tl = res.lines[ti];
+      if (!tl || (tl.status !== 'wrong' && tl.status !== 'unreadable')) continue;
+      var cut = stepTail(tidy[ti]);
+      if (!cut) break;
+      var trial = tidy.slice();
+      trial[ti] = cut;
+      var r2 = commaRead(P, trial.map(function (t) { return timesX(P, t); }), opts);
+      var l2 = r2 && r2.ok && r2.lines ? r2.lines[ti] : null;
+      if (!l2 || (l2.status !== 'ok' && l2.status !== 'side')) break;
+      tidy = trial; res = r2;
+    }
     var su = res && res.ok ? res.firstUnreadable : -1;
     if (opts && opts.word && su >= 0 && res.firstWrong < 0 && sentenceAnswer(P, tidy[su], res) &&
       tidy.slice(su + 1).every(function (t) { return !normalize(t); })) {
@@ -5149,6 +5182,13 @@
         // exact unless the problem says to round), and the slip is named (exact-needed) ahead of a chance match
         var xn = false;
         try { xn = exactNeeded(P, as, lineTexts[i], opts); } catch (exn) { xn = false; }
+        // trial step 2: the exact answer is already on the line that checked out last ("x = (−3 ± √29)/2"), and this line
+        // is that answer rounded ("x = 1.19 or x = −4.19", "x ≈ 0.43"): a side line, "a rounded value", and the exact
+        // answer before it stays the answer, so the work is finished; nothing is flagged
+        if (xn && roundedRight(P, as, lineTexts[i]) && lastOk && lastOk.kind === 'statement' && !lastOk.special && isolated(lastOk, P.variable) && sameSet(P.stmt, lastOk, P.holes)) {
+          r.status = 'side'; r.note = 'rounded value'; delete r.reason; delete r.diag; r.prevIndex = lastOkIndex;
+          continue;
+        }
         if (xn) r.diag.tags = ['exact-needed'].concat(r.diag.tags.filter(function (t) { return t !== 'exact-needed'; }));
         if (r.reason === 'run-on') r.diag.tags = [];   // the steps are right; only the = signs run on, so no solving slip is named
         // A wrong line with the problem's own solutions (6 = 4 when the answer is "no solution"): its
@@ -5209,6 +5249,17 @@
   // A wrong line of decimals that are the exact solutions rounded or cut off (each within one unit of the last place
   // written) when every exact solution it misses is not a terminating decimal (1/3, √2): the problem wanted the exact
   // value. Not on a problem that asks to round (checkRounded calls check() on the problem without its phrase).
+  // the line's values are the exact answer rounded the usual way to the places written (within half a place: 0.43 for
+  // 3/7, never 0.42); exactNeeded() also takes a value cut short, which is named as a rounding slip
+  function roundedRight(P, W, raw) {
+    var decs = (normalize(raw) || '').match(/\d*\.(\d+)/g);
+    if (!decs || !P.set) return false;
+    var place = Math.pow(10, -Math.min.apply(null, decs.map(function (d) { return d.split('.')[1].length; })));
+    var S = describeSet(W, P.variable);
+    if (S.intervals.length || S.points.length !== P.set.points.length) return false;
+    var E = P.set.points.slice().sort(function (a, b) { return a - b; }), Wv = S.points.slice().sort(function (a, b) { return a - b; });
+    return E.every(function (e, k) { return Math.abs(Wv[k] - e) <= place / 2 * (1 + 1e-9) + 1e-12; });
+  }
   function exactNeeded(P, W, raw, opts) {
     if ((opts && opts.rounded) || P.kind !== 'statement' || !P.set || W.kind !== 'statement' || W.special) return false;
     if (P.set.intervals.length || !P.set.points.length) return false;
@@ -9131,6 +9182,9 @@
   MESSAGES['problem-data-bins'] = 'These intervals overlap, so one value could go in two bars. Use intervals like 0–10, 10–20, 20–30.';
   MESSAGES['problem-data-config'] ='This page can’t check data problems.';
   MESSAGES['err-data-line'] = 'Write a line like median = 8, or a calculation like 3 + 5 = 8.';
+  // trial step 2: a bare number written after every asked value was found, and answering none of them (the count, the
+  // sum, the largest value ...), would leave the work ending on a number that is not the answer
+  MESSAGES['err-data-after'] = 'Line {n} is a new number after your answer. Which number answers the question?';
   MESSAGES['dl-why-center'] = 'Line {n} gives a center that does not fit the data. Put the values in order and work it out again.';
   MESSAGES['dl-why-mean'] = 'Line {n} gives a mean that does not fit the data. Add every value, then divide by how many values there are.';
   MESSAGES['dl-why-median'] = 'Line {n} gives a median that does not fit the data. Find the middle of the values in order, and if two share the middle, use the number halfway between them.';
@@ -9784,6 +9838,8 @@
   function checkData(P, lineTexts) {
     var D = P.data, lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, nonEmpty = 0, lastIdx = -1, i;
     var done = {}, decimals = false, exact = false, round = false, assocDir = false, assocStrength = false;
+    // every asked value found (the association with its strength when the problem asks for it)
+    var allDone = function (d) { return D.asks.every(function (a) { return a === 'association' ? d.association && (!D.strengthAsked || assocStrength || (D.answers.association && D.answers.association.dir === 'none')) : d[a]; }); };
     for (i = 0; i < lineTexts.length; i++) if (String(lineTexts[i] || '').trim()) lastIdx = i;
     for (i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
@@ -9812,11 +9868,20 @@
         if (bad.key) withMsg(r, bad.key, { n: i + 1 });
         firstWrong = i; stopped = true; continue;
       }
+      // trial step 2: every asked value is already found, and this line is bare numbers only (no label, no list) that
+      // answer none of them (the count, the sum, the largest value ...): the work would end on a number that is not the
+      // answer ("30/5", "6", "5" on a mean), so the line is flagged; a value on the way, before the answer, is still fine
+      if (allDone(done) && !Object.keys(got).length && !r.note && claims.every(function (c) { return c.type === 'bare'; })) {
+        r.status = 'wrong'; r.reason = 'data-after-answer'; r.prevIndex = lastOkIndex;
+        r.diag = { tags: ['data-after-answer'], facts: { correctSolution: P.answerText } };
+        withMsg(r, 'err-data-after', { n: i + 1 });
+        firstWrong = i; stopped = true; continue;
+      }
       for (var g in got) if (Object.prototype.hasOwnProperty.call(got, g)) done[g] = true;
       r.status = 'ok'; lastOkIndex = i;
     }
     var state, msg = null;
-    var all = D.asks.every(function (a) { return a === 'association' ? done.association && (!D.strengthAsked || assocStrength || (D.answers.association && D.answers.association.dir === 'none')) : done[a]; });
+    var all = allDone(done);
     if (firstWrong >= 0) state = 'wrong';
     else if (firstUnreadable >= 0) state = 'unreadable';
     else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';

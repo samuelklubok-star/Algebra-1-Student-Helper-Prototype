@@ -6673,13 +6673,36 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     return v !== null && isFinite(n) && near(v, n, 1e-9);
   }
 
+  var STEP_TAIL = /^(.*[=<>≤≥≠].*?[0-9a-zA-Z)²³])\s+(?:\(\s*([+\-−*×·÷\/])(\d+(?:[.,]\d+)?[a-zA-Z]?|[a-zA-Z])\s*\)|([+\-−*×·÷\/])(\d+(?:[.,]\d+)?[a-zA-Z]?|[a-zA-Z]))\s*$/;
+  function stepTail(text) {
+    var m = STEP_TAIL.exec(String(text == null ? '' : text));
+    if (!m) return null;
+    var head = m[1];
+    var cmp = head.split(/[=<>≤≥≠]+/);
+    if (cmp.length < 2 || cmp.some(function (x) { return !/[0-9a-zA-Z]/.test(x); })) return null;
+    return head;
+  }
+
   function check(problemRaw, lineTexts, opts) {
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
     var raws = lineTexts || [];
     if (!cleanable(P)) return commaRead(P, raws, opts);
     var tidy = raws.map(cleanLine);
+    if (!P.round) tidy = tidy.map(function (t) { return String(t).replace(/~=|≈|≒/g, '='); });
     var res = commaRead(P, tidy.map(function (t) { return timesX(P, t); }), opts);
+    for (var ti = 0; res && res.ok && res.lines && ti < tidy.length; ti++) {
+      var tl = res.lines[ti];
+      if (!tl || (tl.status !== 'wrong' && tl.status !== 'unreadable')) continue;
+      var cut = stepTail(tidy[ti]);
+      if (!cut) break;
+      var trial = tidy.slice();
+      trial[ti] = cut;
+      var r2 = commaRead(P, trial.map(function (t) { return timesX(P, t); }), opts);
+      var l2 = r2 && r2.ok && r2.lines ? r2.lines[ti] : null;
+      if (!l2 || (l2.status !== 'ok' && l2.status !== 'side')) break;
+      tidy = trial; res = r2;
+    }
     var su = res && res.ok ? res.firstUnreadable : -1;
     if (opts && opts.word && su >= 0 && res.firstWrong < 0 && sentenceAnswer(P, tidy[su], res) &&
       tidy.slice(su + 1).every(function (t) { return !normalize(t); })) {
@@ -6814,6 +6837,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
         }
         var xn = false;
         try { xn = exactNeeded(P, as, lineTexts[i], opts); } catch (exn) { xn = false; }
+        if (xn && roundedRight(P, as, lineTexts[i]) && lastOk && lastOk.kind === 'statement' && !lastOk.special && isolated(lastOk, P.variable) && sameSet(P.stmt, lastOk, P.holes)) {
+          r.status = 'side'; r.note = 'rounded value'; delete r.reason; delete r.diag; r.prevIndex = lastOkIndex;
+          continue;
+        }
         if (xn) r.diag.tags = ['exact-needed'].concat(r.diag.tags.filter(function (t) { return t !== 'exact-needed'; }));
         if (r.reason === 'run-on') r.diag.tags = [];
         if (P.kind === 'statement' && r.diag.facts.lineSolution && as.kind === 'statement' && sameSet(P.stmt, as, P.holes)) delete r.diag.facts.lineSolution;
@@ -6862,6 +6889,15 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     };
   }
 
+  function roundedRight(P, W, raw) {
+    var decs = (normalize(raw) || '').match(/\d*\.(\d+)/g);
+    if (!decs || !P.set) return false;
+    var place = Math.pow(10, -Math.min.apply(null, decs.map(function (d) { return d.split('.')[1].length; })));
+    var S = describeSet(W, P.variable);
+    if (S.intervals.length || S.points.length !== P.set.points.length) return false;
+    var E = P.set.points.slice().sort(function (a, b) { return a - b; }), Wv = S.points.slice().sort(function (a, b) { return a - b; });
+    return E.every(function (e, k) { return Math.abs(Wv[k] - e) <= place / 2 * (1 + 1e-9) + 1e-12; });
+  }
   function exactNeeded(P, W, raw, opts) {
     if ((opts && opts.rounded) || P.kind !== 'statement' || !P.set || W.kind !== 'statement' || W.special) return false;
     if (P.set.intervals.length || !P.set.points.length) return false;
@@ -10219,6 +10255,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   MESSAGES['problem-data-bins'] = 'These intervals overlap, so one value could go in two bars. Use intervals like 0–10, 10–20, 20–30.';
   MESSAGES['problem-data-config'] ='This page can’t check data problems.';
   MESSAGES['err-data-line'] = 'Write a line like median = 8, or a calculation like 3 + 5 = 8.';
+  MESSAGES['err-data-after'] = 'Line {n} is a new number after your answer. Which number answers the question?';
   MESSAGES['dl-why-center'] = 'Line {n} gives a center that does not fit the data. Put the values in order and work it out again.';
   MESSAGES['dl-why-mean'] = 'Line {n} gives a mean that does not fit the data. Add every value, then divide by how many values there are.';
   MESSAGES['dl-why-median'] = 'Line {n} gives a median that does not fit the data. Find the middle of the values in order, and if two share the middle, use the number halfway between them.';
@@ -10802,6 +10839,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   function checkData(P, lineTexts) {
     var D = P.data, lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, nonEmpty = 0, lastIdx = -1, i;
     var done = {}, decimals = false, exact = false, round = false, assocDir = false, assocStrength = false;
+    var allDone = function (d) { return D.asks.every(function (a) { return a === 'association' ? d.association && (!D.strengthAsked || assocStrength || (D.answers.association && D.answers.association.dir === 'none')) : d[a]; }); };
     for (i = 0; i < lineTexts.length; i++) if (String(lineTexts[i] || '').trim()) lastIdx = i;
     for (i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
@@ -10830,11 +10868,17 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
         if (bad.key) withMsg(r, bad.key, { n: i + 1 });
         firstWrong = i; stopped = true; continue;
       }
+      if (allDone(done) && !Object.keys(got).length && !r.note && claims.every(function (c) { return c.type === 'bare'; })) {
+        r.status = 'wrong'; r.reason = 'data-after-answer'; r.prevIndex = lastOkIndex;
+        r.diag = { tags: ['data-after-answer'], facts: { correctSolution: P.answerText } };
+        withMsg(r, 'err-data-after', { n: i + 1 });
+        firstWrong = i; stopped = true; continue;
+      }
       for (var g in got) if (Object.prototype.hasOwnProperty.call(got, g)) done[g] = true;
       r.status = 'ok'; lastOkIndex = i;
     }
     var state, msg = null;
-    var all = D.asks.every(function (a) { return a === 'association' ? done.association && (!D.strengthAsked || assocStrength || (D.answers.association && D.answers.association.dir === 'none')) : done[a]; });
+    var all = allDone(done);
     if (firstWrong >= 0) state = 'wrong';
     else if (firstUnreadable >= 0) state = 'unreadable';
     else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';

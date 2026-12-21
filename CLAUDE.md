@@ -359,6 +359,13 @@ this one describes the layout at more length, file by file. If they disagree, th
   `restore` events. UMD (`window.StepCheckSaveCode`), plain ES5. Tested by `test/savecode.js`. Shown in three places: the
   tree tab's box, "Save my progress" on the closing screen of "Today's session" (owner's decision 6) and, since ideas step 7,
   one line under "You finished …!" (below under `src/look-config.js`).
+- Trial step 2, three engine fixes (cases `TR2-…` in `test/cases.js`): statistics (`checkData`): once every asked
+  value is found, a later line of bare numbers that answers none of them (the count, the sum, the largest value) is
+  flagged, reason `data-after-answer`, message `err-data-after`, so finished work ends on its answer; a value on the way
+  is still fine. Rounding on a problem that does not ask for it: `check()` reads "≈" as "=" (`x ≈ 0.43` is read and
+  named `exact-needed`; it was unreadable, RD11), and a value rounded the usual way (`roundedRight`, within half a place)
+  right after the exact answer is a side line with note `rounded value` (the page's `note-rounded`), so the exact answer
+  stands; a value cut short is still flagged.
 - `src/cardcode.js` – the card code (ideas step 6): the closed hand-off card behind "Show your teacher" as a short code a
   teacher types on their own screen. `card(d, { times, gaps })` (the card as plain data from `src/progress.js`
   `handoff()`'s result: `d.short`, the focus row's most repeated mistake for "the same mistake n times", the foundation
@@ -1095,6 +1102,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   never taken as the answer. `locate`, `follows` and `normalizeMap(raw, P)` read the same span; the page passes the
   problem (`lookRange`) and uses `lineMath(line)` wherever it reads a line's math. `test/messy.js` (in `npm test`)
   writes the bank's right work in 18 messy ways and fails on any false flag, unread line or lost planted slip;
+  trial step 2 adds `stepTail(text)`: a line that does not work out as written, ending in a step note of a sign that
+  touches its number after a space ("2x+6=14 -6", "2x=8 (-6)", "x=4 /2"; "both sides" is a word tail already cut), is
+  read without it only when it then checks out (`check()`), so a slip is never hidden ("x + 2 = x + 5", spaces around
+  the sign, is math);
   `node test/messy.js --write` rewrites `docs/messy-work.md`, which `npm test` checks is up to date.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
   holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
