@@ -43076,9 +43076,17 @@ StepCheckBoot.add("app.js", (function () {
     if (!Gq) return;
     if (action.type === 'answer' || action.type === 'rate') sndPlay('tick');
     Gq.st = QK.act(Gq.Q, Gq.st, action);
-    Gq.note = ''; Gq.typed = ''; Gq.again = false;
+    Gq.note = ''; Gq.typed = ''; Gq.again = false; Gq.endNote = false;
+    if (action.type === 'back') while (Gq.st.screen.kind === 'end' && Gq.st.hist && Gq.st.hist.length) Gq.st = QK.act(Gq.Q, Gq.st, { type: 'back' });
+    else qcSkipEnds(Gq);
     if (Gq.st.screen.kind === 'done') { qcFinish(); return; }
     renderQuick(true);
+  }
+  function qcSkipEnds(Gq) {
+    var ended = false;
+    while (Gq.st.screen.kind === 'end') { Gq.st = QK.act(Gq.Q, Gq.st, { type: 'next' }); ended = true; }
+    if (ended) Gq.endNote = true;
+    return ended;
   }
   function qcStartHere() {
     if (!tree.startHere || !progReady()) return [];
@@ -43213,7 +43221,10 @@ StepCheckBoot.add("app.js", (function () {
     }
     if (Gq.region) el.appendChild(h('p', { class: 'eyebrow qc-region', text: t('qc-region-title', { region: branchName(Gq.region) }) }));
     if (Gq.finished) { renderQuickDone(el, focus); return; }
+    if (Gq.st.screen.kind === 'end' && qcSkipEnds(Gq) && Gq.st.screen.kind === 'done') { qcFinish(); return; }
     var s = Gq.st.screen, open1 = qcOpenFirst();
+    var endNote = Gq.endNote && (s.kind === 'card' || s.kind === 'question' || s.kind === 'anyway') ? h('p', { class: 'qc-end-note', id: 'qc-end-note', text: t('qc-end') }) : null;
+    if (endNote) el.appendChild(endNote);
     if (s.kind === 'card') {
       if (open1) { openHead = qcOpenHead(); el.appendChild(openHead); }
       el.appendChild(qcDots(Gq));
@@ -43281,13 +43292,21 @@ StepCheckBoot.add("app.js", (function () {
       el.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', 'next', t('qc-next'), function () { qcAct({ type: 'next' }); })));
       qcFoot(el);
     }
+    if (endNote && head) head.setAttribute('aria-describedby', 'qc-end-note');
     if (focus && head) (openHead || head).focus();
   }
   function renderQuickDone(el, focus) {
     var Gq = tree.qc, n = Gq.marked, shown = qcShown();
     var title = h('h3', { id: 'qc-done', class: 'qc-head', tabindex: '-1', text: n > 1 ? t('qc-done-some', { n: n }) : n === 1 ? t('qc-done-one') : t('qc-done-none') });
+    var countLine = null;
+    var ssLead = ssPrimaryNow() === 'session' ? ssTarget() : null;
+    if (ssLead) {
+      clear(title).appendChild(h('span', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssLead, text: t('qc-start-here', { skill: skillName(ssLead) }) }));
+      if (n) countLine = h('p', { class: 'qc-done-count', id: 'qc-done-count', text: n > 1 ? t('qc-done-some', { n: n }) : t('qc-done-one') });
+    }
     var qcArt = artNode('stars');
     el.appendChild(qcArt ? h('div', { class: 'look-done' }, title, qcArt) : title);
+    if (countLine) el.appendChild(countLine);
     if (Gq.stopped) el.appendChild(h('p', { text: t('qc-stopped') }));
     var acts = h('div', { class: 'qc-done-acts' });
     var first = shown[0] ? shown[0].id : (gameReady() ? gamePath() : tree.cat.ids).filter(function (id) { var st = nodeStatus(id); return st === 'open' || st === 'working'; })[0];
@@ -43297,7 +43316,6 @@ StepCheckBoot.add("app.js", (function () {
     var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', 'data-from': up0 || null,
       text: up0 ? t('qc-why-under', { skill: skillName(up0) }) : t(sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
     if (ssGoal) {
-      el.appendChild(h('p', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssGoal }, iconAs('pin', 'qc-start-point__icon'), t('qc-start-here', { skill: skillName(ssGoal) })));
       el.appendChild(why);
       acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('ss-start'), function () { tree.qc.closed = true; renderQuick(false); ssStart(); }));
     } else if (first) {

@@ -1744,12 +1744,14 @@ async function feel14Checks(browser) {
     await page.focus('#qc-new'); await page.keyboard.press('Enter');
     await page.waitForSelector('#qc-skip');
     await page.focus('#qc-skip'); await page.keyboard.press('Enter');
+    // (second pass of the redesign: the region's end line is said on the next card, whose heading takes the focus and
+    // names the line as its description; there is no screen and no "Next" for it)
     const sc = await qcScreen(page);
-    const head = await text(page, '#qc-head');
-    ok(tag + 'the region\'s end line is the neutral one, with the focus on it', sc.kind === 'end' && head === S['qc-end'] && sc.focus === 'qc-head', JSON.stringify([sc.kind, head, sc.focus]));
+    const head = (await page.$('#qc-end-note')) ? await text(page, '#qc-end-note') : '';
+    const desc = await page.evaluate(() => document.getElementById('qc-head').getAttribute('aria-describedby'));
+    ok(tag + 'the region\'s end line is the neutral one, on the next card, its heading with the focus and the line as its description', sc.kind !== 'end' && head === S['qc-end'] && sc.focus === 'qc-head' && desc === 'qc-end-note', JSON.stringify([sc.kind, head, sc.focus, desc]));
     ok(tag + 'the end line never says "together" or sounds like a miss', !/together|juntos|work on this|practicar esta/i.test(head) && !/wrong|incorrect|failed|not right/i.test(sc.text), head);
-    await tabKey(page);
-    ok(tag + 'Tab from the end line reaches "Next"', (await page.evaluate(() => document.activeElement.id)) === 'qc-next');
+    ok(tag + 'no "Next" to press for the end line', !(await page.$('#qc-next')));
     // back to card 1: "I can do this" twice, then a miss: "One more like this" on the same skill
     await page.click('#qc-back'); await page.click('#qc-back');
     await page.click('#qc-can'); await page.click('#qc-can');
@@ -1888,7 +1890,10 @@ async function quickChecks(browser) {
     await page.click('#qc-skip');
     sc = await qcScreen(page);
     const endNew = sc.text;
-    ok('quick: Skip: the shared line and Next', sc.kind === 'end' && sc.text.includes(QC_END) && sc.focus === 'qc-head', JSON.stringify(sc));
+    // (second pass of the redesign: a region's end has no screen of its own; its line is said on the next card, which
+    // takes the focus and names the line as its heading's description: about five presses fewer)
+    const endDesc = await page.evaluate(() => { const hd = document.getElementById('qc-head'); return hd ? hd.getAttribute('aria-describedby') : null; });
+    ok('quick: Skip: the next card opens with the shared line, no screen of its own', sc.kind !== 'end' && sc.text.startsWith(QC_END) && sc.focus === 'qc-head' && endDesc === 'qc-end-note' && !(await page.$('#qc-next')), JSON.stringify([sc, endDesc]));
     await page.click('#qc-back'); await page.click('#qc-back');
     sc = await qcScreen(page);
     ok('quick: Go back twice: card 1 again, with no Go back on it', sc.kind === 'card' && sc.skill === F[0] && !(await page.$('#qc-back')), JSON.stringify(sc));
@@ -1908,9 +1913,10 @@ async function quickChecks(browser) {
     await qcMiss(page);
     // finish the region by missing: the line again
     const rest = await qcDrive(page, (x) => (x.kind === 'card' ? 'can' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : null), 12);
-    const endMiss = rest.find((x) => x.kind === 'end');
-    ok('quick: the region ends after misses with the same line', !!endMiss && endMiss.text.includes(QC_END), JSON.stringify(rest.map((x) => x.kind)));
-    ok('quick: the end screen is the same after "New to me" and after misses (nothing revealed)', !!endMiss && endMiss.text === endNew, endMiss && endMiss.text + ' / ' + endNew);
+    // (the last region's end goes straight to the done screen: nothing to carry the line)
+    const endMiss = rest.find((x) => x.text.startsWith(QC_END));
+    ok('quick: the region ends after misses with no screen of its own: the same line on the next card, or the done screen', !rest.some((x) => x.kind === 'end') && (!!endMiss || rest[rest.length - 1].kind === 'done'), JSON.stringify(rest.map((x) => x.kind)));
+    ok('quick: the line is the same after "New to me" and after misses (nothing revealed)', endNew.startsWith(QC_END) && (!endMiss || endMiss.text.startsWith(QC_END)), (endMiss ? endMiss.text : 'done') + ' / ' + endNew);
     ok('quick: no page errors (paths)', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -1923,10 +1929,10 @@ async function quickChecks(browser) {
     await page.click('#qc-not-sure');   // the entry
     let sc = await qcScreen(page);
     ok('quick: "Not sure" on the entry: an easier one, one step down the chain', sc.skill === F[F.indexOf(QC_CFG.entry.foundations) - 1], JSON.stringify(sc));
-    const seen = await qcDrive(page, (x) => (x.kind === 'card' ? 'not-sure' : x.kind === 'question' ? 'right' : x.kind === 'anyway' ? 'skip' : null), 10);
-    const end = seen.find((x) => x.kind === 'end');
-    ok('quick: the region ends after "Not sure" with the same line', !!end && end.text.startsWith(QC_END), JSON.stringify(seen.map((x) => x.kind)));
-    await page.click('#qc-next');
+    // (drives until the card that carries the region's end line, then stops there)
+    const seen = await qcDrive(page, (x) => (x.text.startsWith(QC_END) ? null : x.kind === 'card' ? 'not-sure' : x.kind === 'question' ? 'right' : x.kind === 'anyway' ? 'skip' : null), 10);
+    const end = seen.find((x) => x.text.startsWith(QC_END));
+    ok('quick: the region ends after "Not sure" with the same line, on the next card', !!end && end.kind !== 'end' && !seen.some((x) => x.kind === 'end'), JSON.stringify(seen.map((x) => x.kind)));
     sc = await qcScreen(page);
     const nBefore = sc.n;
     await page.click('#qc-stop');
@@ -1952,7 +1958,8 @@ async function quickChecks(browser) {
     await page.click('#qc-start');
     await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
     // (step P: the skill is named "Your starting point: …" and the one primary button starts today's session on it)
-    ok('quick: "New to me" everywhere: n = 0 done screen, "Your starting point: …" and one big "Start today\'s session", no score or count of misses', (await text(page, '#qc-done')) === 'Your tree is ready. We picked a good place to start.' &&
+    // (second pass of the redesign: the done screen leads with the starting point: it is the heading, #qc-start-point inside it)
+    ok('quick: "New to me" everywhere: n = 0 done screen, "Your starting point: …" as its heading and one big "Start today\'s session", no score or count of misses', (await text(page, '#qc-done')).startsWith('Your starting point: ') && !(await page.$('#qc-done-count')) &&
       (await text(page, '#qc-start-point')).includes('Your starting point: ') && (await text(page, '#qc-go')).includes('Start today’s session') && !(await text(page, '#tree-diag')).includes('Start here') &&
       !/\d+ (missed|wrong)|score|\d+ of \d+ right/i.test(await text(page, '#tree-diag')), await text(page, '#tree-diag'));
     await page.click('#qc-teacher');
@@ -1967,7 +1974,8 @@ async function quickChecks(browser) {
     await qcOpen(p2);
     await p2.click('#qc-start');
     await qcDrive(p2, (x) => (x.kind === 'card' ? (x.skill && /^(found|lin|expr-mult|expr-mono)/.test(x.skill) ? 'can' : 'not-sure') : x.kind === 'question' ? (/^(found|lin|expr)/.test(x.skill) ? 'right' : 'miss') : x.kind === 'anyway' ? 'yes' : 'next'), 40);
-    const done = await text(p2, '#qc-done');
+    // (second pass of the redesign: the line under the starting point, when there is one)
+    const done = (await p2.$('#qc-done-count')) ? await text(p2, '#qc-done-count') : await text(p2, '#qc-done');
     ok('quick: n ≥ 1 done screen: "You already know {n} skills. They’re marked done, so you can skip them."', /^You already know (\d+ skills\. They’re marked done, so you can skip them|1 skill\. It’s marked done, so you can skip it)\.$/.test(done), done);
     const others = await p2.$('#qc-others');
     ok('quick: other places to start are collapsed', !others || !(await p2.$eval('#qc-others', (d) => d.open)));
@@ -11239,7 +11247,7 @@ async function fixes2026Students(browser) {
     await page.click('#qc-close');
     const after = await text(page, '#tree-diag'), btn = await text(page, '#qc-start');
     ok('fix 1d-11: before the check-up the box offers it, optional', before.includes('Find where I start') && before.includes('A few quick cards.'), before);
-    ok('fix 1d-11: after a check-up that found nothing, the box says it can be run again (not the first offer)', last.kind === 'done' && last.text.includes('Your tree is ready. We picked a good place to start.') &&
+    ok('fix 1d-11: after a check-up that found nothing, the box says it can be run again (not the first offer)', last.kind === 'done' && last.text.includes('Your starting point: ') &&
       after.includes('Quick check-up') && after.includes('You can run it again.') && !after.includes('(optional)') && !after.includes('A few quick cards.') && btn.includes('Run the quick check-up again'), last.text + ' || ' + after);
     ok('fix 1d-11: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();

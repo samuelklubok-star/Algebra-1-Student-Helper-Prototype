@@ -7594,9 +7594,20 @@
     if (!Gq) return;
     if (action.type === 'answer' || action.type === 'rate') sndPlay('tick');   // a card answered: one soft tick, the same for every answer
     Gq.st = QK.act(Gq.Q, Gq.st, action);
-    Gq.note = ''; Gq.typed = ''; Gq.again = false;
+    Gq.note = ''; Gq.typed = ''; Gq.again = false; Gq.endNote = false;
+    // "Back" never stops on a region's end line (it is said on the card after it, not on a screen of its own)
+    if (action.type === 'back') while (Gq.st.screen.kind === 'end' && Gq.st.hist && Gq.st.hist.length) Gq.st = QK.act(Gq.Q, Gq.st, { type: 'back' });
+    else qcSkipEnds(Gq);
     if (Gq.st.screen.kind === 'done') { qcFinish(); return; }
     renderQuick(true);
+  }
+  // A region's end ("Thanks. On to the next one.") is no screen of its own (second pass of the redesign): the line is
+  // said on the next card (Gq.endNote), so the student presses nothing for it. The module's state goes on as before.
+  function qcSkipEnds(Gq) {
+    var ended = false;
+    while (Gq.st.screen.kind === 'end') { Gq.st = QK.act(Gq.Q, Gq.st, { type: 'next' }); ended = true; }
+    if (ended) Gq.endNote = true;
+    return ended;
   }
   // the Start here list: the skills from every check-up of this visit, lowest first, done ones dropped
   function qcStartHere() {
@@ -7759,7 +7770,11 @@
     }
     if (Gq.region) el.appendChild(h('p', { class: 'eyebrow qc-region', text: t('qc-region-title', { region: branchName(Gq.region) }) }));
     if (Gq.finished) { renderQuickDone(el, focus); return; }
+    if (Gq.st.screen.kind === 'end' && qcSkipEnds(Gq) && Gq.st.screen.kind === 'done') { qcFinish(); return; }
     var s = Gq.st.screen, open1 = qcOpenFirst();
+    // the region's end line, on the card after it; the card's heading names it as its description
+    var endNote = Gq.endNote && (s.kind === 'card' || s.kind === 'question' || s.kind === 'anyway') ? h('p', { class: 'qc-end-note', id: 'qc-end-note', text: t('qc-end') }) : null;
+    if (endNote) el.appendChild(endNote);
     if (s.kind === 'card') {
       // the opening check-up's first card (the owner's decision of December 20, 2026): one heading names the check-up and
       // says what it is for, and it takes the focus; the card's own heading sits under it, one level down
@@ -7835,14 +7850,24 @@
       el.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', 'next', t('qc-next'), function () { qcAct({ type: 'next' }); })));
       qcFoot(el);
     }
+    if (endNote && head) head.setAttribute('aria-describedby', 'qc-end-note');
     if (focus && head) (openHead || head).focus();
   }
   function renderQuickDone(el, focus) {
     var Gq = tree.qc, n = Gq.marked, shown = qcShown();
     var title = h('h3', { id: 'qc-done', class: 'qc-head', tabindex: '-1', text: n > 1 ? t('qc-done-some', { n: n }) : n === 1 ? t('qc-done-one') : t('qc-done-none') });
+    var countLine = null;
+    // (second pass of the redesign) The screen leads with where to start: when there is a starting point, the heading is
+    // "Your starting point: {skill}" (#qc-start-point, inside it), and the skills already known are one line under it.
+    var ssLead = ssPrimaryNow() === 'session' ? ssTarget() : null;
+    if (ssLead) {
+      clear(title).appendChild(h('span', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssLead, text: t('qc-start-here', { skill: skillName(ssLead) }) }));
+      if (n) countLine = h('p', { class: 'qc-done-count', id: 'qc-done-count', text: n > 1 ? t('qc-done-some', { n: n }) : t('qc-done-one') });
+    }
     // the check-up is done: its heading with a few stars beside it (the screen's one drawing, for the eye only)
     var qcArt = artNode('stars');
     el.appendChild(qcArt ? h('div', { class: 'look-done' }, title, qcArt) : title);
+    if (countLine) el.appendChild(countLine);
     if (Gq.stopped) el.appendChild(h('p', { text: t('qc-stopped') }));
     var acts = h('div', { class: 'qc-done-acts' });
     // one big "Start here", the others collapsed; else the first open skill on the path
@@ -7858,7 +7883,6 @@
     var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', 'data-from': up0 || null,
       text: up0 ? t('qc-why-under', { skill: skillName(up0) }) : t(sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
     if (ssGoal) {
-      el.appendChild(h('p', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssGoal }, iconAs('pin', 'qc-start-point__icon'), t('qc-start-here', { skill: skillName(ssGoal) })));
       el.appendChild(why);
       acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('ss-start'), function () { tree.qc.closed = true; renderQuick(false); ssStart(); }));
     } else if (first) {
