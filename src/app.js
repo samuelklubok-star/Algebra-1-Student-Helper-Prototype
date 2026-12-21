@@ -212,6 +212,15 @@
     var m = document.querySelector('meta[name="stepcheck-school"]');
     return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
   })();
+  // The teacher's copy (trial step 1, scripts/self-host.js teacherCopy, dist/school-teacher.html): one file the teacher
+  // keeps on her own device. Its head carries <meta name="stepcheck-teacher-page" content="on">, read once here: under
+  // school mode the teacher view's switch stays (teacherInit), so the answer keys, the projector view and the adult brief
+  // are there, while the AI coach stays off. Nothing in the address or the storage turns it on; the class's page has no
+  // such line.
+  var TEACHER_PAGE = (function () {
+    var m = document.querySelector('meta[name="stepcheck-teacher-page"]');
+    return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
+  })();
   // the page's own waits and lengths that no config file holds (nothing a student or teacher would tune): a picture is
   // redrawn RESIZE_WAIT_MS after the last resize; a live region is quiet LIVE_QUIET_MS (liveQuiet); the explore panel's
   // clock ticks every EXPLORE_TICK_MS; the teacher view lists the last GUARD_LOG_SHOWN AI replies the guard held back
@@ -590,7 +599,7 @@
     if (!A || A.key !== problemKey() || !r.ok) return;
     if (!state.sampleShown) A.counted = true;
     if (!A.counted || A.done) return;
-    if (r.firstWrong >= 0 && !A.sample) A.mistakes[D.pickMistake(r)] = true;
+    if (r.firstWrong >= 0 && !A.sample) A.mistakes[aoGuess(r) ? 'other' : D.pickMistake(r)] = true;   // a bare guess is no slip (trial step 3)
     if (r.state === 'complete') { A.done = true; reportAttempt('finished'); }
     // K25: a problem being worked on shows on the dashboard at its first counted Check ("not finished yet"); the server's
     // "was" move turns it into finished later. A first Check that finishes the work sends "finished" alone.
@@ -1307,7 +1316,8 @@
           mark.appendChild(h('span', { class: 'sr-only', text: t(st.sr) }));
           if (line.status === 'unreadable') note = rgTeacherLineAt() === i ? t('rg-line-teacher') : engineText(line) || t('note-unreadable');
           else if (line.status === 'side') {
-            note = line.note === 'one side worked separately' ? t('note-side-one') : line.note === 'equation of a line' ? t('note-side-line') : t('note-side');
+            note = line.note === 'one side worked separately' ? t('note-side-one') : line.note === 'equation of a line' ? t('note-side-line') :
+              line.note === 'rounded value' ? t('note-rounded') : t('note-side');   // trial step 2: the exact answer rounded, after it
             noteSaid = note === t('note-side');   // the plain "side calculation": the mark's words say it (not read twice)
           }
         }
@@ -1679,7 +1689,7 @@
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
         // fixing a flagged line with no help asked earns XP (T5)
-        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) {
+        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; }) && !aoBare(r)) {   // a bare answer after a guess is no fix (trial step 3)
           var xpF = tree.meta.xp; gameXp('fixed'); xpF = tree.meta.xp - xpF;
           state.attempt.xpFix = (state.attempt.xpFix || 0) + xpF;
           // the same Check also solved it: its line names this XP too (the note was made a moment ago, in progressCheck)
@@ -1693,7 +1703,7 @@
       }
       if (r.state === 'complete' && !opts.auto) { state.session.finished[key] = true; ckSend({ type: 'finish', id: ckId() }); }
       if (r.firstWrong >= 0) {
-        var mid = D.pickMistake(r), autoHint = false;
+        var mid = aoGuess(r) ? 'other' : D.pickMistake(r), autoHint = false;   // a bare guess names no slip (trial step 3)
         var line = r.lines[r.firstWrong];
         lookCheck(r, key, mid, opts);
         var named = lookNamed(state.look);
@@ -1853,6 +1863,7 @@
     var sameSpot = state.look && state.look.key === key && state.look.lineIndex === k;
     if (!sameSpot) state.look = { key: key, lineIndex: k, raw: line.raw, tries: 0, mistake: mid, warmed: false, skill: lookSkill(r, mid) };
     else if (mid !== 'other' || !state.look.mistake) { state.look.mistake = mid; state.look.skill = lookSkill(r, mid); }   // a slip the engine can't name keeps the earlier name
+    state.look.guess = aoGuess(r);   // trial step 3: the verdict asks for one step first (look-guess)
     if (student && (state.edited || !sameSpot)) state.look.tries++;
     var L = state.look;
     var A = state.attempt, mine = !(A && A.key === problemKey() && A.sample);   // a sample's planted slip is not the student's (as cameUpLog and the class totals)
@@ -4047,6 +4058,7 @@
       // a meaning question (Part 4 review): the engine's nudge alone; a named slip ("the starting amount") can name the
       // key's meaning
       if (line.reason === 'interpret') return verdict('wrong', t('look-t', { n: k + 1 }), why, k);
+      if (L.guess) return verdict('wrong', t('look-t', { n: k + 1 }), t('look-guess', { n: k + 1 }), k);   // a bare guess (trial step 3)
       return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + ' ' + why : why + t('wrong-end'), k);
     }
     var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
@@ -6614,6 +6626,17 @@
     var p = practice(state.problemId);
     return !!p && !p.story && NX.answerOnly(r, p.solution);
   }
+  // trial step 3: a bank problem with steps (its worked solution has answerOnly.minSolutionLines lines or more, no story)
+  // whose only line is a flagged answer ("x = 2", then "x = 4", then "x = 8"): a guess, not a slip. Its line is marked
+  // with no mistake named (look-guess: write one step first), the class totals and the teacher card count it as
+  // "other", and fixing it with another bare answer earns no fixing XP.
+  function aoBare(r) {
+    var A = state.attempt;
+    if (!bankTopic() || (A && A.sample) || !NX || typeof NX.ownLines !== 'function' || !r || !r.ok) return false;
+    var p = practice(state.problemId);
+    return !!p && !p.story && (p.solution || []).length >= NX.answerOnlyConfig().minSolutionLines && NX.ownLines(r).work === 1;
+  }
+  function aoGuess(r) { return aoBare(r) && typeof NX.guessTried === 'function' && !!NX.guessTried(r); }
   function aoGuessNote(r) {
     if (!NX || typeof NX.guessTried !== 'function' || (state.attempt && state.attempt.sample)) return;
     var key = problemKey(), tried = state.aoTried || (state.aoTried = {}), list = tried[key] || (tried[key] = []), g = NX.guessTried(r);
@@ -6668,9 +6691,12 @@
       if (!Object.prototype.hasOwnProperty.call(held, pk)) held[pk] = { key: sev.key, pkey: pk, tkey: problemKey(), skills: skills.slice(), used: stepIds, words: 0, P: nmRead(problemText()), steps: usStepNumbers(r),
         help: help.slice(), mixed: sev.mixed === true, firstMove: typeof sev.firstMove === 'string' ? sev.firstMove : null, prevMove: prevMove, interpret: sev.interpret || null, guess: sev.guess || null };
     }
-    var clean = sh.clean, given = sh.given;
-    var game = gameReady() ? gameSolved(skills, clean, changes) : null;
+    var clean = sh.clean, given = sh.given, ao = !!solvedEv.answerOnly;
+    // trial step 3: the answer alone on a problem with steps earns the with-help amount (never zero, nothing taken away)
+    // and its own line; it still counts on the tree as before (the owner's choice: label it, keep counting)
+    var game = gameReady() ? gameSolved(skills, clean && !ao, changes) : null;
     if (game && given) game.why = 'given';
+    else if (game && ao && clean) game.why = 'answer';
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
     state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
@@ -7058,7 +7084,7 @@
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
       // the XP line says why (Part 2, item 5): the solve's own XP, on your own or with help; the total only when more
       // came with it (a skill done, the quest, a launch)
-      if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : 'game-xp-alone', { n: Gn.solveXp }));
+      if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : Gn.why === 'answer' ? 'game-xp-answer' : 'game-xp-alone', { n: Gn.solveXp }));
       var xpAll = Gn.xp + (Gn.pre || 0);
       if (xpAll && xpAll !== (Gn.why ? Gn.solveXp : 0)) lines.push(Gn.pre ? t(Gn.preFix ? 'game-xp-with-fix' : 'game-xp-with-check', { n: xpAll, a: Gn.pre }) : t('game-xp', { n: xpAll }));
     }
@@ -14674,9 +14700,16 @@
   function teacherInit() {
     state.teacher = false;
     var row = $('teacher-toggle-row'), box = $('teacher-word');
-    // school mode (build step 4): no teacher view, whatever the link or the word; a stored toggle is not read
-    if (SCHOOL) { if (row) row.parentNode.removeChild(row); if (box) box.parentNode.removeChild(box); return; }
-    if (TEACHER_LINK) { if (box) box.parentNode.removeChild(box); MK.allowed = true; teacherSwitchShow(); return; }
+    // school mode (build step 4): no teacher view, whatever the link or the word; a stored toggle is not read. The
+    // teacher's copy (trial step 1) is the one exception: its switch stays, with the "For teachers" fold open on it.
+    if (SCHOOL && !TEACHER_PAGE) { if (row) row.parentNode.removeChild(row); if (box) box.parentNode.removeChild(box); return; }
+    if (TEACHER_LINK || TEACHER_PAGE) {
+      if (box) box.parentNode.removeChild(box);
+      MK.allowed = true; teacherSwitchShow();
+      var fold = TEACHER_PAGE ? $('for-teachers') : null;
+      if (fold) fold.open = true;
+      return;
+    }
     var word = teacherWord(), parent = row.parentNode;
     parent.removeChild(row);   // no link: no switch in the page at all
     teacherToolsOut();   // K10: nor Teacher notes and Map review

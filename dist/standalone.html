@@ -7373,13 +7373,36 @@ StepCheckBoot.add("engine.js", (function () {
     return v !== null && isFinite(n) && near(v, n, 1e-9);
   }
 
+  var STEP_TAIL = /^(.*[=<>≤≥≠].*?[0-9a-zA-Z)²³])\s+(?:\(\s*([+\-−*×·÷\/])(\d+(?:[.,]\d+)?[a-zA-Z]?|[a-zA-Z])\s*\)|([+\-−*×·÷\/])(\d+(?:[.,]\d+)?[a-zA-Z]?|[a-zA-Z]))\s*$/;
+  function stepTail(text) {
+    var m = STEP_TAIL.exec(String(text == null ? '' : text));
+    if (!m) return null;
+    var head = m[1];
+    var cmp = head.split(/[=<>≤≥≠]+/);
+    if (cmp.length < 2 || cmp.some(function (x) { return !/[0-9a-zA-Z]/.test(x); })) return null;
+    return head;
+  }
+
   function check(problemRaw, lineTexts, opts) {
     var P = analyzeProblem(problemRaw);
     if (!P.ok) return { ok: false, problem: P };
     var raws = lineTexts || [];
     if (!cleanable(P)) return commaRead(P, raws, opts);
     var tidy = raws.map(cleanLine);
+    if (!P.round) tidy = tidy.map(function (t) { return String(t).replace(/~=|≈|≒/g, '='); });
     var res = commaRead(P, tidy.map(function (t) { return timesX(P, t); }), opts);
+    for (var ti = 0; res && res.ok && res.lines && ti < tidy.length; ti++) {
+      var tl = res.lines[ti];
+      if (!tl || (tl.status !== 'wrong' && tl.status !== 'unreadable')) continue;
+      var cut = stepTail(tidy[ti]);
+      if (!cut) break;
+      var trial = tidy.slice();
+      trial[ti] = cut;
+      var r2 = commaRead(P, trial.map(function (t) { return timesX(P, t); }), opts);
+      var l2 = r2 && r2.ok && r2.lines ? r2.lines[ti] : null;
+      if (!l2 || (l2.status !== 'ok' && l2.status !== 'side')) break;
+      tidy = trial; res = r2;
+    }
     var su = res && res.ok ? res.firstUnreadable : -1;
     if (opts && opts.word && su >= 0 && res.firstWrong < 0 && sentenceAnswer(P, tidy[su], res) &&
       tidy.slice(su + 1).every(function (t) { return !normalize(t); })) {
@@ -7514,6 +7537,10 @@ StepCheckBoot.add("engine.js", (function () {
         }
         var xn = false;
         try { xn = exactNeeded(P, as, lineTexts[i], opts); } catch (exn) { xn = false; }
+        if (xn && roundedRight(P, as, lineTexts[i]) && lastOk && lastOk.kind === 'statement' && !lastOk.special && isolated(lastOk, P.variable) && sameSet(P.stmt, lastOk, P.holes)) {
+          r.status = 'side'; r.note = 'rounded value'; delete r.reason; delete r.diag; r.prevIndex = lastOkIndex;
+          continue;
+        }
         if (xn) r.diag.tags = ['exact-needed'].concat(r.diag.tags.filter(function (t) { return t !== 'exact-needed'; }));
         if (r.reason === 'run-on') r.diag.tags = [];
         if (P.kind === 'statement' && r.diag.facts.lineSolution && as.kind === 'statement' && sameSet(P.stmt, as, P.holes)) delete r.diag.facts.lineSolution;
@@ -7562,6 +7589,15 @@ StepCheckBoot.add("engine.js", (function () {
     };
   }
 
+  function roundedRight(P, W, raw) {
+    var decs = (normalize(raw) || '').match(/\d*\.(\d+)/g);
+    if (!decs || !P.set) return false;
+    var place = Math.pow(10, -Math.min.apply(null, decs.map(function (d) { return d.split('.')[1].length; })));
+    var S = describeSet(W, P.variable);
+    if (S.intervals.length || S.points.length !== P.set.points.length) return false;
+    var E = P.set.points.slice().sort(function (a, b) { return a - b; }), Wv = S.points.slice().sort(function (a, b) { return a - b; });
+    return E.every(function (e, k) { return Math.abs(Wv[k] - e) <= place / 2 * (1 + 1e-9) + 1e-12; });
+  }
   function exactNeeded(P, W, raw, opts) {
     if ((opts && opts.rounded) || P.kind !== 'statement' || !P.set || W.kind !== 'statement' || W.special) return false;
     if (P.set.intervals.length || !P.set.points.length) return false;
@@ -10919,6 +10955,7 @@ StepCheckBoot.add("engine.js", (function () {
   MESSAGES['problem-data-bins'] = 'These intervals overlap, so one value could go in two bars. Use intervals like 0–10, 10–20, 20–30.';
   MESSAGES['problem-data-config'] ='This page can’t check data problems.';
   MESSAGES['err-data-line'] = 'Write a line like median = 8, or a calculation like 3 + 5 = 8.';
+  MESSAGES['err-data-after'] = 'Line {n} is a new number after your answer. Which number answers the question?';
   MESSAGES['dl-why-center'] = 'Line {n} gives a center that does not fit the data. Put the values in order and work it out again.';
   MESSAGES['dl-why-mean'] = 'Line {n} gives a mean that does not fit the data. Add every value, then divide by how many values there are.';
   MESSAGES['dl-why-median'] = 'Line {n} gives a median that does not fit the data. Find the middle of the values in order, and if two share the middle, use the number halfway between them.';
@@ -11502,6 +11539,7 @@ StepCheckBoot.add("engine.js", (function () {
   function checkData(P, lineTexts) {
     var D = P.data, lines = [], firstWrong = -1, firstUnreadable = -1, lastOkIndex = -1, stopped = false, nonEmpty = 0, lastIdx = -1, i;
     var done = {}, decimals = false, exact = false, round = false, assocDir = false, assocStrength = false;
+    var allDone = function (d) { return D.asks.every(function (a) { return a === 'association' ? d.association && (!D.strengthAsked || assocStrength || (D.answers.association && D.answers.association.dir === 'none')) : d[a]; }); };
     for (i = 0; i < lineTexts.length; i++) if (String(lineTexts[i] || '').trim()) lastIdx = i;
     for (i = 0; i < lineTexts.length; i++) {
       var r = { index: i, raw: lineTexts[i], status: 'unchecked' };
@@ -11530,11 +11568,17 @@ StepCheckBoot.add("engine.js", (function () {
         if (bad.key) withMsg(r, bad.key, { n: i + 1 });
         firstWrong = i; stopped = true; continue;
       }
+      if (allDone(done) && !Object.keys(got).length && !r.note && claims.every(function (c) { return c.type === 'bare'; })) {
+        r.status = 'wrong'; r.reason = 'data-after-answer'; r.prevIndex = lastOkIndex;
+        r.diag = { tags: ['data-after-answer'], facts: { correctSolution: P.answerText } };
+        withMsg(r, 'err-data-after', { n: i + 1 });
+        firstWrong = i; stopped = true; continue;
+      }
       for (var g in got) if (Object.prototype.hasOwnProperty.call(got, g)) done[g] = true;
       r.status = 'ok'; lastOkIndex = i;
     }
     var state, msg = null;
-    var all = D.asks.every(function (a) { return a === 'association' ? done.association && (!D.strengthAsked || assocStrength || (D.answers.association && D.answers.association.dir === 'none')) : done[a]; });
+    var all = allDone(done);
     if (firstWrong >= 0) state = 'wrong';
     else if (firstUnreadable >= 0) state = 'unreadable';
     else if (lastOkIndex < 0) state = nonEmpty ? 'no-steps' : 'empty';
@@ -16800,7 +16844,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-type': 'Type {sign} as {typed}',
     'aria-step': 'Step {n}', 'del-title': 'Delete this line', 'aria-del': 'Delete step {n}',
     'note-wrong': 'check this step', 'note-unreadable': 'I can’t read this line.', 'note-side-one': 'side work: one side only', 'note-side-line': 'the equation of one line',
-    'note-side': 'side calculation', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'unit-none': 'This link names a unit the app doesn’t have. You can practice as usual.', 'pace-route': 'Your class is on {unit}. This skill comes first.', 'pace-none': 'You are done with {unit} for now, so this skill comes next.', 'pace-region': 'Your class is on {unit}.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
+    'note-side': 'side calculation', 'note-rounded': 'a rounded value of your answer', 'note-words': 'a note about the step', 'ao-nudge': 'Try writing one step before your answer. Then press Check my work.', 'school-note': 'Your school turned off the AI coach. The checker and its own hints still work.', 'tab-link': 'From your teacher', 'link-intro': 'Your teacher picked these {n} problems for you.', 'link-intro-1': 'Your teacher picked this problem for you.', 'link-none': 'This link has no problems to open here. You can pick a problem below.', 'link-skipped-1': 'One problem from your teacher could not open.', 'link-skipped': '{n} problems from your teacher could not open.', 'link-done': 'That was the last problem from your teacher.', 'unit-none': 'This link names a unit the app doesn’t have. You can practice as usual.', 'pace-route': 'Your class is on {unit}. This skill comes first.', 'pace-none': 'You are done with {unit} for now, so this skill comes next.', 'pace-region': 'Your class is on {unit}.', 'pr-title': 'Practice on paper', 'pr-recheck-title': 'Check again on paper', 'pr-note': 'Show each step on its own line.', 'pr-part': '{skill}', 'pr-exit-title': 'Exit ticket', 'pr-find-note': 'Each problem shows a student’s work. Find the first slip in it.', 'pr-line': 'Line {n}:', 'pr-find-which': 'Which line has the slip?', 'pr-find-what': 'What happened?', 'pr-find-write': 'Write the line it should be.', 'cw-open': 'Check work I already did', 'cw-label': 'Your steps, one per line (if you already have them)', 'cw-note': 'Paste or type them. They are checked when you use the problem.', 'note-unclear': 'Hard to read in the photo. Check this line.',
     'key-insert': 'Insert {k}', 'key-or': 'or',
     'pick-first': 'Pick a practice problem or type your own first.',
     'line': 'line {n}', 'the-problem': 'the problem',
@@ -17682,6 +17726,8 @@ StepCheckBoot.add("strings.js", (function () {
     'vz-contrast-for': 'For {line}:',
     'game-xp-alone': 'Solved on your own: +{n} XP.',
     'game-xp-help': 'Solved with help: +{n} XP. Using help never costs you XP.',
+    'game-xp-answer': 'The answer alone: +{n} XP. Show your steps to earn more.',
+    'look-guess': 'Line {n} doesn’t work yet. Write one step first, then check.',
     'game-xp-given': 'Solved with line 1 done for you: +{n} XP.',
     'hud-xp-note': 'Checking a problem +{attempt}, then solving it on your own +{alone} or with help +{help}. Nothing is ever taken away.',
     'nm-title': 'Name the skills you used',
@@ -18441,7 +18487,7 @@ StepCheckBoot.add("strings.js", (function () {
     'placeholder-type': 'Escribe {sign} como {typed}',
     'aria-step': 'Paso {n}', 'del-title': 'Borrar esta línea', 'aria-del': 'Borrar el paso {n}',
     'note-wrong': 'revisa este paso', 'note-unreadable': 'No puedo leer esta línea.', 'note-side-one': 'trabajo aparte: un solo lado', 'note-side-line': 'la ecuación de una recta',
-    'note-side': 'cálculo aparte', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'unit-none': 'Este enlace nombra una unidad que la app no tiene. Puedes practicar como siempre.', 'pace-route': 'Tu clase está en {unit}. Esta habilidad va primero.', 'pace-none': 'Por ahora terminaste {unit}, así que sigue esta habilidad.', 'pace-region': 'Tu clase está en {unit}.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
+    'note-side': 'cálculo aparte', 'note-rounded': 'un valor redondeado de tu respuesta', 'note-words': 'un apunte sobre el paso', 'ao-nudge': 'Escribe un paso antes de tu respuesta. Luego presiona Revisar mi trabajo.', 'school-note': 'Tu escuela apagó el tutor de IA. La revisión y sus propias pistas siguen funcionando.', 'tab-link': 'De tu docente', 'link-intro': 'Tu docente eligió estos {n} problemas para ti.', 'link-intro-1': 'Tu docente eligió este problema para ti.', 'link-none': 'Este enlace no trae problemas para abrir aquí. Puedes elegir un problema abajo.', 'link-skipped-1': 'Un problema de tu docente no se pudo abrir.', 'link-skipped': '{n} problemas de tu docente no se pudieron abrir.', 'link-done': 'Ese fue el último problema de tu docente.', 'unit-none': 'Este enlace nombra una unidad que la app no tiene. Puedes practicar como siempre.', 'pace-route': 'Tu clase está en {unit}. Esta habilidad va primero.', 'pace-none': 'Por ahora terminaste {unit}, así que sigue esta habilidad.', 'pace-region': 'Tu clase está en {unit}.', 'pr-title': 'Práctica en papel', 'pr-recheck-title': 'Repasa otra vez en papel', 'pr-note': 'Escribe cada paso en su propia línea.', 'pr-part': '{skill}', 'pr-exit-title': 'Boleto de salida', 'pr-find-note': 'Cada problema muestra el trabajo de un estudiante. Encuentra el primer desliz.', 'pr-line': 'Línea {n}:', 'pr-find-which': '¿Qué línea tiene el desliz?', 'pr-find-what': '¿Qué pasó?', 'pr-find-write': 'Escribe la línea como debe ser.', 'cw-open': 'Revisar trabajo que ya hice', 'cw-label': 'Tus pasos, uno por línea (si ya los tienes)', 'cw-note': 'Pégalos o escríbelos. Se revisan cuando usas el problema.', 'note-unclear': 'Difícil de leer en la foto. Revisa esta línea.',
     'key-insert': 'Insertar {k}', 'key-or': 'o',
     'pick-first': 'Primero elige un problema de práctica o escribe el tuyo.',
     'line': 'la línea {n}', 'the-problem': 'el problema',
@@ -19438,6 +19484,8 @@ StepCheckBoot.add("strings.js", (function () {
     'ss-close-code': 'Anota este código o cópialo. La próxima vez, escríbelo en la pestaña Árbol de habilidades para recuperar tu progreso.',
     'game-xp-alone': 'Resuelto por tu cuenta: +{n} XP.',
     'game-xp-help': 'Resuelto con ayuda: +{n} XP. Usar ayuda nunca te quita XP.',
+    'game-xp-answer': 'Solo la respuesta: +{n} XP. Muestra tus pasos para ganar más.',
+    'look-guess': 'La línea {n} todavía no funciona. Escribe un paso primero y luego revisa.',
     'game-xp-given': 'Resuelto con la línea 1 ya hecha: +{n} XP.',
     'hud-xp-note': 'Revisar un problema +{attempt}, y resolverlo por tu cuenta +{alone} o con ayuda +{help}. Nunca se quita nada.',
     'nm-title': 'Nombra las habilidades que usaste',
@@ -19894,6 +19942,7 @@ StepCheckBoot.add("strings.js", (function () {
       'problem-data-bins': 'Estos intervalos se superponen, así que un valor podría ir en dos barras. Usa intervalos como 0–10, 10–20, 20–30.',
       'problem-data-config': 'Esta página no puede revisar problemas de datos.',
       'err-data-line': 'Escribe una línea como mediana = 8, o un cálculo como 3 + 5 = 8.',
+      'err-data-after': 'La línea {n} es un número nuevo después de tu respuesta. ¿Qué número responde la pregunta?',
       'dl-why-mean': 'La línea {n} da una media que no corresponde a los datos. Suma todos los valores y divide entre cuántos valores hay.',
       'dl-why-median': 'La línea {n} da una mediana que no corresponde a los datos. Busca el centro de los valores ordenados, y si dos comparten el centro, usa el número que está a mitad entre ellos.',
       'dl-why-center': 'La línea {n} da un centro que no corresponde a los datos. Ordena los valores y vuelve a calcularlo.',
@@ -36701,6 +36750,10 @@ StepCheckBoot.add("app.js", (function () {
     var m = document.querySelector('meta[name="stepcheck-school"]');
     return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
   })();
+  var TEACHER_PAGE = (function () {
+    var m = document.querySelector('meta[name="stepcheck-teacher-page"]');
+    return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
+  })();
   var RESIZE_WAIT_MS = 150, LIVE_QUIET_MS = 100, EXPLORE_TICK_MS = 1000, GUARD_LOG_SHOWN = 8;
   function t(key, params) {
     var table = T[lang] || T.en, text = table[key] != null ? table[key] : T.en[key];
@@ -37011,7 +37064,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!A || A.key !== problemKey() || !r.ok) return;
     if (!state.sampleShown) A.counted = true;
     if (!A.counted || A.done) return;
-    if (r.firstWrong >= 0 && !A.sample) A.mistakes[D.pickMistake(r)] = true;
+    if (r.firstWrong >= 0 && !A.sample) A.mistakes[aoGuess(r) ? 'other' : D.pickMistake(r)] = true;
     if (r.state === 'complete') { A.done = true; reportAttempt('finished'); }
     else if (!A.reported) reportAttempt('unfinished');
   }
@@ -37627,7 +37680,8 @@ StepCheckBoot.add("app.js", (function () {
           mark.appendChild(h('span', { class: 'sr-only', text: t(st.sr) }));
           if (line.status === 'unreadable') note = rgTeacherLineAt() === i ? t('rg-line-teacher') : engineText(line) || t('note-unreadable');
           else if (line.status === 'side') {
-            note = line.note === 'one side worked separately' ? t('note-side-one') : line.note === 'equation of a line' ? t('note-side-line') : t('note-side');
+            note = line.note === 'one side worked separately' ? t('note-side-one') : line.note === 'equation of a line' ? t('note-side-line') :
+              line.note === 'rounded value' ? t('note-rounded') : t('note-side');
             noteSaid = note === t('note-side');
           }
         }
@@ -37949,7 +38003,7 @@ StepCheckBoot.add("app.js", (function () {
       if (state.pending && state.pending.key === key && (r.firstWrong < 0 || r.firstWrong > state.pending.line) &&
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
-        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; })) {
+        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; }) && !aoBare(r)) {
           var xpF = tree.meta.xp; gameXp('fixed'); xpF = tree.meta.xp - xpF;
           state.attempt.xpFix = (state.attempt.xpFix || 0) + xpF;
           var Nf = state.treeNote;
@@ -37962,7 +38016,7 @@ StepCheckBoot.add("app.js", (function () {
       }
       if (r.state === 'complete' && !opts.auto) { state.session.finished[key] = true; ckSend({ type: 'finish', id: ckId() }); }
       if (r.firstWrong >= 0) {
-        var mid = D.pickMistake(r), autoHint = false;
+        var mid = aoGuess(r) ? 'other' : D.pickMistake(r), autoHint = false;
         var line = r.lines[r.firstWrong];
         lookCheck(r, key, mid, opts);
         var named = lookNamed(state.look);
@@ -38084,6 +38138,7 @@ StepCheckBoot.add("app.js", (function () {
     var sameSpot = state.look && state.look.key === key && state.look.lineIndex === k;
     if (!sameSpot) state.look = { key: key, lineIndex: k, raw: line.raw, tries: 0, mistake: mid, warmed: false, skill: lookSkill(r, mid) };
     else if (mid !== 'other' || !state.look.mistake) { state.look.mistake = mid; state.look.skill = lookSkill(r, mid); }
+    state.look.guess = aoGuess(r);
     if (student && (state.edited || !sameSpot)) state.look.tries++;
     var L = state.look;
     var A = state.attempt, mine = !(A && A.key === problemKey() && A.sample);
@@ -39856,6 +39911,7 @@ StepCheckBoot.add("app.js", (function () {
     if (L && L.key === problemKey() && L.lineIndex === k && lookNamed(L)) {
       var mid = L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other';
       if (line.reason === 'interpret') return verdict('wrong', t('look-t', { n: k + 1 }), why, k);
+      if (L.guess) return verdict('wrong', t('look-t', { n: k + 1 }), t('look-guess', { n: k + 1 }), k);
       return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + ' ' + why : why + t('wrong-end'), k);
     }
     var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
@@ -42037,6 +42093,13 @@ StepCheckBoot.add("app.js", (function () {
     var p = practice(state.problemId);
     return !!p && !p.story && NX.answerOnly(r, p.solution);
   }
+  function aoBare(r) {
+    var A = state.attempt;
+    if (!bankTopic() || (A && A.sample) || !NX || typeof NX.ownLines !== 'function' || !r || !r.ok) return false;
+    var p = practice(state.problemId);
+    return !!p && !p.story && (p.solution || []).length >= NX.answerOnlyConfig().minSolutionLines && NX.ownLines(r).work === 1;
+  }
+  function aoGuess(r) { return aoBare(r) && typeof NX.guessTried === 'function' && !!NX.guessTried(r); }
   function aoGuessNote(r) {
     if (!NX || typeof NX.guessTried !== 'function' || (state.attempt && state.attempt.sample)) return;
     var key = problemKey(), tried = state.aoTried || (state.aoTried = {}), list = tried[key] || (tried[key] = []), g = NX.guessTried(r);
@@ -42088,9 +42151,10 @@ StepCheckBoot.add("app.js", (function () {
       if (!Object.prototype.hasOwnProperty.call(held, pk)) held[pk] = { key: sev.key, pkey: pk, tkey: problemKey(), skills: skills.slice(), used: stepIds, words: 0, P: nmRead(problemText()), steps: usStepNumbers(r),
         help: help.slice(), mixed: sev.mixed === true, firstMove: typeof sev.firstMove === 'string' ? sev.firstMove : null, prevMove: prevMove, interpret: sev.interpret || null, guess: sev.guess || null };
     }
-    var clean = sh.clean, given = sh.given;
-    var game = gameReady() ? gameSolved(skills, clean, changes) : null;
+    var clean = sh.clean, given = sh.given, ao = !!solvedEv.answerOnly;
+    var game = gameReady() ? gameSolved(skills, clean && !ao, changes) : null;
     if (game && given) game.why = 'given';
+    else if (game && ao && clean) game.why = 'answer';
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
     state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
@@ -42384,7 +42448,7 @@ StepCheckBoot.add("app.js", (function () {
       Gn.abilities.forEach(function (a) { lines.push(t('game-ability', { name: t('ab-' + a) })); });
       if (Gn.quest) lines.push(t(Gn.questSession ? 'game-quest-session' : 'game-quest'));
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
-      if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : 'game-xp-alone', { n: Gn.solveXp }));
+      if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : Gn.why === 'answer' ? 'game-xp-answer' : 'game-xp-alone', { n: Gn.solveXp }));
       var xpAll = Gn.xp + (Gn.pre || 0);
       if (xpAll && xpAll !== (Gn.why ? Gn.solveXp : 0)) lines.push(Gn.pre ? t(Gn.preFix ? 'game-xp-with-fix' : 'game-xp-with-check', { n: xpAll, a: Gn.pre }) : t('game-xp', { n: xpAll }));
     }
@@ -48772,8 +48836,14 @@ StepCheckBoot.add("app.js", (function () {
   function teacherInit() {
     state.teacher = false;
     var row = $('teacher-toggle-row'), box = $('teacher-word');
-    if (SCHOOL) { if (row) row.parentNode.removeChild(row); if (box) box.parentNode.removeChild(box); return; }
-    if (TEACHER_LINK) { if (box) box.parentNode.removeChild(box); MK.allowed = true; teacherSwitchShow(); return; }
+    if (SCHOOL && !TEACHER_PAGE) { if (row) row.parentNode.removeChild(row); if (box) box.parentNode.removeChild(box); return; }
+    if (TEACHER_LINK || TEACHER_PAGE) {
+      if (box) box.parentNode.removeChild(box);
+      MK.allowed = true; teacherSwitchShow();
+      var fold = TEACHER_PAGE ? $('for-teachers') : null;
+      if (fold) fold.open = true;
+      return;
+    }
     var word = teacherWord(), parent = row.parentNode;
     parent.removeChild(row);
     teacherToolsOut();

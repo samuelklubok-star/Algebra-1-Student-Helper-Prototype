@@ -43,6 +43,9 @@ const { createClassStore, validateEvent, RETENTION_DAYS } = require('./classes.j
 
 const PAGE = path.join(__dirname, '..', 'dist', 'standalone.html');
 const TEACHER_PAGE = path.join(__dirname, '..', 'dist', 'teacher.html');
+// trial step 1: the files the pages load from this server, not from Google Fonts or the jsDelivr CDN (build.js writes them)
+const SELF_DIR = path.join(__dirname, '..', 'dist', 'school');
+const SELF_HOST = require('../scripts/self-host.js');
 const CLASS_FILE = path.join(__dirname, '.data', 'classes.json');
 const MAX_EVENT_BYTES = 2048;
 const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -220,6 +223,34 @@ function createServer(options) {
   const clientIp = (req) => (o.trustProxy && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress || 'unknown';
   // school mode (SCHOOL_MODE=on, build step 4): the page is sent with the school meta line, the coach answers nothing
   const schoolPage = (html) => Buffer.from(schoolHtml(html.toString('utf8')), 'utf8');
+  // No third party (trial step 1): each page is sent with its fonts and math.js from this server (/fonts/, /math.js,
+  // read from dist/school/), so no outside host sees a student's address and a web filter can't block half the page.
+  // o.selfHost false sends the page as built. With dist/school/fonts.css missing (no build yet) the page goes as built.
+  const selfDir = o.selfDir || SELF_DIR;
+  let selfCss = null;
+  const selfHosted = (html) => {
+    if (o.selfHost === false) return html;
+    if (selfCss === null) { try { selfCss = fs.readFileSync(path.join(selfDir, 'fonts.css'), 'utf8'); } catch (e) { selfCss = ''; } }
+    return selfCss ? Buffer.from(SELF_HOST.served(html.toString('utf8'), selfCss), 'utf8') : html;
+  };
+  // the files themselves: math.js and the font files by their exact names, kept by the browser for a day (a week for a
+  // font: its name holds its weight and subset); never a path outside dist/school/
+  function serveAsset(req, res, url, done) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
+    const font = /^\/fonts\/([a-z0-9-]+\.woff2)$/.exec(url);
+    const file = url === '/math.js' ? path.join(selfDir, 'math.js') : font ? path.join(selfDir, 'fonts', font[1]) : null;
+    if (!file) { send(res, 404, { error: 'not_found' }); done(404, null, null, true); return; }
+    fs.readFile(file, (err, body) => {
+      if (err) { send(res, 404, { error: 'not_found' }); done(404); return; }
+      const type = font ? 'font/woff2' : 'text/javascript; charset=utf-8';
+      const head = { 'content-type': type, 'cache-control': 'public, max-age=' + (font ? 604800 : 86400), 'x-content-type-options': 'nosniff' };
+      if (font || !readsGzip(req.headers['accept-encoding'])) { res.writeHead(200, head); res.end(req.method === 'HEAD' ? undefined : body); done(200); return; }
+      const kept = zipped.get(file);
+      const sendGz = (gz) => { res.writeHead(200, Object.assign(head, { 'content-encoding': 'gzip', vary: 'accept-encoding' })); res.end(req.method === 'HEAD' ? undefined : gz); done(200); };
+      if (kept && kept.raw.equals(body)) { sendGz(kept.gz); return; }
+      zlib.gzip(body, (e, gz) => { if (e) { res.writeHead(200, head); res.end(req.method === 'HEAD' ? undefined : body); done(200); return; } zipped.set(file, { raw: body, gz }); sendGz(gz); });
+    });
+  }
   const bearer = (req) => { const m = /^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || '')); return m ? m[1] : ''; };
 
   // A page is sent gzipped (Node's own zlib) to a browser that says it reads gzip: about a third of the bytes, which is
@@ -359,10 +390,11 @@ function createServer(options) {
       const site = String(req.headers['sec-fetch-site'] || '').toLowerCase();
       if (site === 'cross-site' || site === 'same-site') { send(res, 403, { error: 'forbidden' }); done(403); return; }
     }
-    if (url === '/' || url === '/index.html') { servePage(req, res, page, {}, done, o.school ? schoolPage : null); return; }
+    if (url === '/' || url === '/index.html') { servePage(req, res, page, {}, done, (html) => { const out = selfHosted(html); return o.school ? schoolPage(out) : out; }); return; }
+    if (url === '/math.js' || url.indexOf('/fonts/') === 0) { serveAsset(req, res, url, done); return; }
     if (url === '/teacher' && classes) {
       // frame-ancestors keeps other sites from framing the delete button
-      servePage(req, res, teacherPage, { 'content-security-policy': "frame-ancestors 'none'", 'x-frame-options': 'DENY' }, done);
+      servePage(req, res, teacherPage, { 'content-security-policy': "frame-ancestors 'none'", 'x-frame-options': 'DENY' }, done, selfHosted);
       return;
     }
     // The Teacher app's other addresses (December 2026): /teacher/ and the friendly /teachers go to /teacher. The query
