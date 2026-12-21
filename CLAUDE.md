@@ -883,7 +883,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   - `checkup`, `savecode`, `unlock`, `session`, `skill-moment` – the owner's choice of December 18, 2026 (the tree and the
     check-up are crucial parts of the app): the quick check-up, the save code, the unlock check, Today's session and
     "You finished …!", laid out as in the full app (Today's session and the check-up's button first on Practice). So
-    `test/calm-budget.json` allows 10 controls since "Marked Work" (8 before) and 110 words and no longer needs Check in the first window
+    `test/calm-budget.json` allows 11 controls since "Marked Work" and main's "Have a save code?" box (8 before, 10 for the redesign alone) and 110 words and no longer needs Check in the first window
     (`checkInView: false`). Still off: Regents practice, Find the mistake, naming, the save-code line, Learn lines.
   Off on the core page (each comes back when `keep` lists it with its `needs`):
   - `cardcode` – the card code line on the full card and the teacher view's "Read a card code": the core card (K17) makes
