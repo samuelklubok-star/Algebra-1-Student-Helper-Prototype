@@ -13,3 +13,12 @@
   - button "Check my work"
   - button "Show me a similar example"
   - text: Press Enter for a new line. Hint 1 of 2
+  - region "Feedback":
+    - heading "Feedback" [level=2]
+    - heading "One step per line" [level=3]
+    - paragraph: Then press Check my work. Stuck on the first step? Press I’d like a hint.
+    - region "Hint":
+      - paragraph: I can’t name the first move for this problem yet. A similar example can help.
+      - button "Close"
+    - button "Show me a similar example"
+    - status

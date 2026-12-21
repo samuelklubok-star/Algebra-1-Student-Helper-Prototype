@@ -121,6 +121,17 @@
          (src/app.js, the "What is it asking?" section); while the first two show, #work.is-asking keeps the sheet away -->
     <div class="ask" id="ask" role="region" aria-label="What is it asking?" data-i18n-aria="ask-aria" hidden></div>
     <ol class="sheet" id="lines" aria-label="Your steps" data-i18n-aria="aria-steps"></ol>
+    <!-- "Marked Work" (December 2026): the feedback is the teacher's note on the lines, so it follows them in the page
+         (reading, Tab and screen-reader order: the flagged line, then its note, then the line tools and Check). On a
+         phone it sits under the lines; from 64rem it is drawn in the sheet's right margin, level with the line it is
+         about (src/app.js marginPlace sets --flag-y). The section keeps its id, heading and live region. -->
+    <section class="panel margin-note" id="feedback" aria-labelledby="fb-title">
+      <h2 class="step-title" id="fb-title"><span class="step-no" aria-hidden="true">3</span><span data-i18n="step3">Feedback</span></h2>
+      <div id="feedback-body" aria-live="polite"></div>
+      <!-- Regents practice: "How this would earn credit" after a check, then "Next question" and "Stop for now" -->
+      <div class="rg-after" id="rg-after" hidden></div>
+      <div id="tree-strip" class="tree-strip" role="status"></div>
+    </section>
     <div class="sheet-tools">
       <button type="button" class="btn btn--ghost" id="btn-add" disabled data-boot-wait data-i18n="btn-add">+ Add a line</button>
       <!-- "Math keys" (the December 2026 review, 4.7): on a laptop (a wide screen with a mouse) the keys start closed behind
@@ -146,13 +157,6 @@
     <p class="next-offer" id="next-offer" role="status" aria-live="polite" hidden></p>
   </section>
 
-  <section class="panel" id="feedback" aria-labelledby="fb-title">
-    <h2 class="step-title" id="fb-title"><span class="step-no" aria-hidden="true">3</span><span data-i18n="step3">Feedback</span></h2>
-    <div id="feedback-body" aria-live="polite"></div>
-    <!-- Regents practice: "How this would earn credit" after a check, then "Next question" and "Stop for now" -->
-    <div class="rg-after" id="rg-after" hidden></div>
-    <div id="tree-strip" class="tree-strip" role="status"></div>
-  </section>
 
   <!-- the "Quick review" card's place after a solved problem (its second offer): empty until then -->
   <div class="rv-slot" id="rv-slot-after" hidden></div>

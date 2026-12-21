@@ -24,6 +24,30 @@
         - /placeholder: Next step
         - text: x = 8
       - button "Delete step 3"
+  - region "Feedback":
+    - heading "Feedback" [level=2]
+    - 'heading "Line 1 : look again." [level=3]':
+      - button "Line 1"
+      - text: ": look again."
+    - paragraph:
+      - text: This looks like a slip with combining
+      - button "terms"
+      - text: on one side. Line 1 doesn’t follow from the problem.
+    - text: Coach
+    - button "Read the coach’s message aloud"
+    - figure:
+      - text: Picture
+      - paragraph: The problem as a picture.
+      - group "A balance scale, before and after.":
+        - 'img "Before. On the left pan: 3x, 5x, 4. On the right pan: 20. The pans are level."': 3x 5x 4 20
+        - 'img "After: one pan only. On the left pan: 2x, 4. On the right pan: 20. The left pan went up: it lost some weight."': 2x 4 20
+        - 'img "After: same pan. On the left pan: 3x, 5x, 4. On the right pan: 20. The pans are level. Together in one ring: 3x, 5x."': 3x 5x 4 20
+      - paragraph: "One pan only: taking something off just one pan makes the scale tip. The two sides are no longer equal."
+      - paragraph: "Same pan: putting the like terms together does not change what this pan weighs. The other pan stays as it is."
+      - text: Picture from the math checker
+    - button "I’d like a hint"
+    - img "Picture, no hint yet"
+    - status
   - button "+ Add a line"
   - button "Math keys"
   - button "Check my work"

@@ -1014,7 +1014,10 @@
     if (state.sampleShown) {
       clear(note);
       note.appendChild(h('strong', { text: t('sample-a') }));
-      note.appendChild(document.createTextNode(t('sample-b')));
+      if (t('sample-b')) note.appendChild(document.createTextNode(t('sample-b')));
+      // "Marked Work": the way to start your own is on the note itself (the same Clear as the one under More)
+      var clr = $('btn-clear');
+      if (clr && !clr.hidden) note.appendChild(h('button', { type: 'button', class: 'btn btn--quiet example-note__clear', id: 'btn-sample-clear', onclick: function () { if (!clr.disabled) clr.click(); } }, t('btn-clear')));
     }
     $('btn-sample').disabled = !bankTopic();
     dataPlotRender();   // the plot a data problem names (Part 4, item 13)
@@ -1340,6 +1343,19 @@
         said.push('badge-' + i);
       }
       if (input && said.length) input.setAttribute('aria-describedby', said.join(' '));
+    });
+    lookMirrorFit();
+    marginPlace();
+  }
+  // "Marked Work": the look-again copy of a line is drawn behind the line's own text box, letter for letter, so the line
+  // shows once with its part underlined. When the copy can't sit under the same letters (the box scrolls a long line,
+  // or the copy is the engine's tidy form, not the typed text) it is drawn under the line instead (look-line--below).
+  function lookMirrorFit() {
+    Array.prototype.forEach.call(document.querySelectorAll('#lines .look-line'), function (el) {
+      var row = el.parentNode, input = row && row.querySelector('.line-input');
+      var below = !input || el.textContent !== input.value || input.scrollWidth > input.clientWidth + 1;
+      el.classList.toggle('look-line--below', below);
+      el.classList.toggle('look-line--mirror', !below);
     });
   }
 
@@ -1821,6 +1837,39 @@
     if (row && bottom - row.getBoundingClientRect().top <= ih) { row.scrollIntoView({ block: 'start' }); return; }
     if (bottom - top <= ih) end.scrollIntoView({ block: 'end' });
     else start.scrollIntoView({ block: 'start' });
+  }
+
+  // "Marked Work" (December 2026): from 64rem the feedback is drawn in the sheet's right margin, level with the line it
+  // is about: the flagged (or unreadable) line, the last line of finished work, else the top of the lines. --flag-y is
+  // that line's top in #work; --work-min keeps the paper long enough for the whole note. Under 64rem the note is in the
+  // page's flow under the lines and nothing is set. Only custom properties change, never the order of the page.
+  var MARGIN = { ro: null, wide: null };
+  function marginWide() { return !!(window.matchMedia && window.matchMedia('(min-width: 64rem)').matches); }
+  function marginRow() {
+    var r = state.result;
+    if (!r || !r.ok) return null;
+    var k = r.state === 'wrong' ? r.firstWrong : r.state === 'unreadable' ? r.firstUnreadable : (r.state === 'complete' || r.state === 'incomplete') ? state.lines.length - 1 : -1;
+    return k >= 0 ? $('row-' + k) : null;
+  }
+  function marginPlace() {
+    lookMirrorFit();
+    var work = $('work'), fb = $('feedback'), lines = $('lines');
+    if (!work || !fb || !lines) return;
+    if (!marginWide() || work.hidden || fb.hidden) { work.style.removeProperty('--flag-y'); work.style.removeProperty('--work-min'); return; }
+    var anchor = marginRow() || lines, top = anchor.getBoundingClientRect().top - work.getBoundingClientRect().top;
+    var y = Math.max(0, Math.round(top)) + 'px', min = Math.round(Math.max(0, top) + fb.offsetHeight + 48) + 'px';
+    if (work.style.getPropertyValue('--flag-y') !== y) work.style.setProperty('--flag-y', y);
+    if (work.style.getPropertyValue('--work-min') !== min) work.style.setProperty('--work-min', min);
+  }
+  function marginInit() {
+    if (MARGIN.ro !== null) return;
+    MARGIN.ro = false;
+    if (window.ResizeObserver) {
+      MARGIN.ro = new ResizeObserver(function () { marginPlace(); });
+      ['work', 'lines', 'feedback'].forEach(function (id) { if ($(id)) MARGIN.ro.observe($(id)); });
+    }
+    window.addEventListener('resize', marginPlace);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(marginPlace, function () { /* as it is */ });
   }
 
   // ---------------------------------------------------------------- show where, then what, then practice (section 1)
@@ -3562,9 +3611,24 @@
     window.dispatchEvent(ev);
   }
 
-  function hintNode(item) {
+  // "Marked Work": a hint's number hangs in the margin as a numeral ("1"); the word before it ("Hint ") is kept for a
+  // screen reader and for the tag's text, only hidden from the eye
+  function hintTag(tag) {
+    var m = /^([\s\S]*\S)\s+(\d+)$/.exec(String(tag));
+    if (!m) return h('span', { class: 'hint-tag', text: tag });
+    return h('span', { class: 'hint-tag hint-tag--num' }, h('span', { class: 'hint-tag__word', text: m[1] + ' ' }), h('span', { class: 'hint-tag__n', text: m[2] }));
+  }
+  // the hint's source, signed in the margin with one small word ("coach" or "checker"); the full sentence stays in the
+  // .hint-src text, read by a screen reader and by the tests (src/style.css draws the sign from data-sign)
+  function hintSign(node) {
+    var src = node.querySelector('.hint-src');
+    if (src) node.setAttribute('data-sign', /AI|IA/.test(src.textContent) ? t('sign-coach') : t('sign-checker'));
+    return node;
+  }
+  function hintNode(item) { return hintSign(hintNodeRaw(item)); }
+  function hintNodeRaw(item) {
     var tag = item.kind === 'question' ? t('hint-1') : item.kind === 'nudge' ? t('hint-2') : item.kind === 'guided' ? t('hint-4') : item.kind === 'solution' ? t('hint-5') : t('hint-3');
-    var node = h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: tag }));
+    var node = h('div', { class: 'hint' }, hintTag(tag));
     // level 4: the move to make, named and explained, and the note to write only that one change
     if (item.kind === 'guided') {
       node.appendChild(h('div', { class: 'hint-text' }, glMark(h('p', null, mathNodes(item.text, true)), glMainData()), item.note ? h('p', { class: 'field-note' }, item.note) : null));
@@ -3999,6 +4063,7 @@
       var land = body.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
       if (land) land.focus();
     }
+    marginInit(); marginPlace();   // "Marked Work": the note level with its line (from 64rem)
   }
   // the feedback box speaks politely, except while the picture helper is open or a redraw is kept quiet (liveQuiet)
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
@@ -15094,7 +15159,7 @@
             DOOR.rowInView = !!(e && e.isIntersecting && e.intersectionRatio >= 0.99);
             var ag = $('door-again');
             if (ag) ag.classList.toggle('is-quiet', DOOR.rowInView);
-          }, { threshold: [0, 0.99, 1] }).observe(row);
+          }, { threshold: [0, 0.99, 1] }).observe($('btn-hint') || row);   // ("Marked Work": the door itself, so the window never holds two)
         } catch (eo) { /* no observer: the copy waits for the keyboard */ }
       }
     }

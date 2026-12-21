@@ -1,7 +1,7 @@
 /*
  * Core mode (the Simplify review's version 1, a prototype): K08's one order for a skill's problems, K21's picker lists,
  * K16's switch (the ids the page reads are the config's), and, on the built page in Chromium, K19's calm budget (at most
- * test/calm-budget.json's controls in the first window (8 since the tree, the check-up and Today's session came back; 5 before), and Check in it unless the budget's checkInView is false and at most 60 words above line 1, at 390 and 1366 px, English and Spanish, on the
+ * test/calm-budget.json's controls in the first window (10 since the "Marked Work" redesign brought line 1, Check and the hint door into it; 8 since the tree, the check-up and Today's session came back; 5 before), and Check in it unless the budget's checkInView is false and at most 60 words above line 1, at 390 and 1366 px, English and Spanish, on the
  * opening problem, a picked story problem and a teacher's set), the review's flows, the door's last rung on the panel's
  * cases (V1-05), main's features added after the proof on both pages, and the switch matrix (core off, core on as
  * shipped, all off, each of the 49 ids kept with its needs, each id off alone, a few bundles: the page's featureOn is the
@@ -830,7 +830,7 @@ async function fixerFlows(open) {
     for (let k = 0; k < 2; k++) {
       await press(p); await settle(p, 300);
       views.push(await p.evaluate(() => {
-        const inWin = (el) => { if (!el || el.hidden || !el.getClientRects().length) return false; for (let q = el; q; q = q.parentElement) { if (q.hidden) return false; } const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.top >= 0 && r.bottom <= innerHeight; };
+        const inWin = (el) => { if (!el || el.hidden || !el.getClientRects().length) return false; if (el.closest('.is-quiet:not(:focus-within)')) return false;   /* ("Marked Work": a quiet copy is clipped to 1 px; its button's own box is not what shows) */ for (let q = el; q; q = q.parentElement) { if (q.hidden) return false; } const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.top >= 0 && r.bottom <= innerHeight; };
         const a = document.getElementById('btn-hint'), b = document.getElementById('btn-hint-again');
         return { door: inWin(a), again: inWin(b), againThere: !!(b && !document.getElementById('door-again').hidden), label: b ? b.textContent : '', doorLabel: a ? a.textContent : '' };
       }));

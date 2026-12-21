@@ -1844,8 +1844,8 @@ async function quickChecks(browser) {
     await qcOpen(page);
     const intro = await text(page, '#tree-diag');
     // (since December 20, 2026 the note says "A few quick cards." and never a number of minutes: "not like a standardized test")
-    ok('quick: the intro says what it is for and that it is short (the note under its optional button, no minutes), never "test"', intro.includes('Quick check-up') && intro.includes('Show what you already know, so you can skip ahead.') && intro.includes('Check what I already know (optional)') &&
-      intro.includes('A few quick cards. Skip it if you like.') && !/minute/i.test(intro) && !/New here/.test(intro) && !/\btest\b|\bscore\b/i.test(intro), intro);
+    ok('quick: the intro says what it is for and that it is short (the note under its optional button, no minutes), never "test"', intro.includes('Quick check-up') && intro.includes('Show what you already know, so you can skip ahead.') && intro.includes('Find where I start') &&
+      intro.includes('A few quick cards.') && !/minute/i.test(intro) && !/New here/.test(intro) && !/\btest\b|\bscore\b/i.test(intro), intro);
     await page.focus('#qc-start');
     await page.keyboard.press('Enter');
     let sc = await qcScreen(page);
@@ -2075,7 +2075,7 @@ async function quickChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 700 }, query: '?lang=es' });
     await qcOpen(page);
-    ok('quick, Spanish: the intro', (await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-diag')).includes('Ver lo que ya sé (opcional)') && (await text(page, '#tree-diag')).includes(require('../src/strings.js').es['qc-optional-note']) &&
+    ok('quick, Spanish: the intro', (await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-diag')).includes('Ver dónde empiezo') && (await text(page, '#tree-diag')).includes(require('../src/strings.js').es['qc-optional-note']) &&
       !/prueba|examen|puntaje|calificación/i.test(await text(page, '#tree-diag')), await text(page, '#tree-diag'));
     await page.click('#qc-start');
     const es = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => b.textContent.replace(/^\W+/, '')));
@@ -10178,7 +10178,7 @@ async function fixes2026Teachers(browser) {
     await page.click('#btn-check');
     await page.waitForSelector('#row-0.is-wrong');
     let b = await page.$('#ho-show');
-    ok('1d-7: after Check on the sample (nothing finished), "Show your teacher" is in the session summary', !!b && (await b.textContent()) === 'Show your teacher' && !!(await page.$('#session #ho-show')));
+    ok('1d-7: after Check on the sample (nothing finished), "Show your teacher" is in the session summary', !!b && (await b.textContent()) === 'Card for your teacher' && !!(await page.$('#session #ho-show')));
     if (b) await b.click();
     let card = await page.evaluate(() => { const c = document.getElementById('ho-card'); return c ? { text: c.textContent, rows: c.querySelectorAll('.ho-rows li').length } : null; });
     ok('1d-7: the early card carries no row for the sample\'s planted slip', !!card && card.rows === 0 && !/Distribute/.test(card.text), JSON.stringify(card));
@@ -11217,9 +11217,9 @@ async function fixes2026Students(browser) {
     const last = seen[seen.length - 1];
     await page.click('#qc-close');
     const after = await text(page, '#tree-diag'), btn = await text(page, '#qc-start');
-    ok('fix 1d-11: before the check-up the box offers it, optional', before.includes('Check what I already know (optional)') && before.includes('Skip it if you like.'), before);
+    ok('fix 1d-11: before the check-up the box offers it, optional', before.includes('Find where I start') && before.includes('A few quick cards.'), before);
     ok('fix 1d-11: after a check-up that found nothing, the box says it can be run again (not the first offer)', last.kind === 'done' && last.text.includes('Your tree is ready. We picked a good place to start.') &&
-      after.includes('Quick check-up') && after.includes('You can run it again.') && !after.includes('(optional)') && !after.includes('Skip it if you like.') && btn.includes('Run the quick check-up again'), last.text + ' || ' + after);
+      after.includes('Quick check-up') && after.includes('You can run it again.') && !after.includes('(optional)') && !after.includes('A few quick cards.') && btn.includes('Run the quick check-up again'), last.text + ' || ' + after);
     ok('fix 1d-11: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -11777,8 +11777,11 @@ async function ariaChecks(browser) {
     // fixes found by reading these snapshots as a screen-reader user hears them
     const d0 = await described(page, '#line-0'), d1 = await described(page, '#line-1');
     ok('aria fix: a line\'s text box says its status when it gets the focus (it was told only beside the box): line 1 "' + d0 + '", line 2 "' + d1 + '"', /^Take another look at line 1(, at .+)?\.$/.test(d0) && d1 === STR.en['sr-unchecked'], d0 + ' / ' + d1);
+    // ("Marked Work": the feedback section follows the lines inside #work, so the snapshot of #work ends with it; the
+    // "announced once" rule is about the lines, the part before the feedback region)
+    const sheetLines = sheet.split('- region "Feedback"')[0];
     const row0 = await page.$eval('#row-0', (r) => ({ hidden: r.querySelector('.row-note').getAttribute('aria-hidden'), note: r.querySelector('.row-note').textContent, seen: r.querySelector('.row-note').getClientRects().length > 0 }));
-    ok('aria fix: the flagged line is announced once: "look again" stays on screen, and the words for a screen reader already say it', row0.hidden === 'true' && row0.note === STR.en['note-look'] && row0.seen && !/look again/.test(sheet) && (sheet.match(/Take another look at line 1/g) || []).length === 1, JSON.stringify(row0));
+    ok('aria fix: the flagged line is announced once: "look again" stays on screen, and the words for a screen reader already say it', row0.hidden === 'true' && row0.note === STR.en['note-look'] && row0.seen && !/look again/.test(sheetLines) && (sheetLines.match(/Take another look at line 1/g) || []).length === 1, JSON.stringify(row0));
     await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
     await page.waitForSelector('text=Hint 1');
     await snap(page, '2-hint-1', '#feedback', 'flow 2, the coach box after "I’d like a hint" (hint 1)');
@@ -11999,7 +12002,7 @@ async function ariaChecks(browser) {
       }, 80);
       const last = seen[seen.length - 1], doneText = await text(page, '#tree-diag');
       ok('aria, the checklist, step 4.5: followed as written (' + seen.length + ' screens, ' + again + ' more "Your turn" answered "' + E['diag-skip'] + '") it ends on the screen of step 4.6',
-        answered === 1 && again >= 1 && last.kind === 'done' && doneText.includes(E['ss-start']) && doneText.includes('Show your teacher') && doneText.includes('See my tree') && errors.length === 0, seen.map((x) => x.kind).join() + ' | ' + doneText.slice(0, 200) + errors.join(' | '));
+        answered === 1 && again >= 1 && last.kind === 'done' && doneText.includes(E['ss-start']) && doneText.includes('Card for your teacher') && doneText.includes('See my tree') && errors.length === 0, seen.map((x) => x.kind).join() + ' | ' + doneText.slice(0, 200) + errors.join(' | '));
       await ctx.close();
     }
     // step R.6: "Read hint 1 aloud" is on the page only while hint 1 is the newest hint; flow 2 leaves it at hint 2
@@ -23796,7 +23799,7 @@ let browser;
       const { page, ctx, errors } = await newPage(browser, {});
       await page.click('#view-tab-tree');
       const card = await text(page, '#tree-diag');
-      ok('check-up: a new visit offers it (optional, outlined), about 10 minutes, "Not sure yet" invited', card.includes('Check-up') && card.includes('Check what I already know (optional)') && !card.includes('New here?') && card.includes('about 10 minutes and finds the skills you already know') && card.includes('press Not sure yet whenever you like') &&
+      ok('check-up: a new visit offers it (optional, outlined), about 10 minutes, "Not sure yet" invited', card.includes('Check-up') && card.includes('Find where I start') && !card.includes('New here?') && card.includes('about 10 minutes and finds the skills you already know') && card.includes('press Not sure yet whenever you like') &&
         !!(await page.$('#diag-start')) && /btn--ghost/.test(await page.getAttribute('#diag-start', 'class')), card);
       await page.click('#diag-start');
       ok('check-up: question 1, focus on the answer box, labelled, with the problem', await page.evaluate(() => document.activeElement.id === 'diag-answer' &&
@@ -23862,7 +23865,7 @@ let browser;
     {
       const { page, ctx, errors } = await newPage(browser, { query: '?lang=es', viewport: { width: 390, height: 844 }, scale: 2 });
       await page.click('#view-tab-tree');
-      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('Chequeo completo') && (await text(page, '#tree-diag')).includes('Ver lo que ya sé (opcional)'), await text(page, '#tree-diag'));
+      ok('check-up, Spanish: the offer', (await text(page, '#tree-diag')).includes('Chequeo completo') && (await text(page, '#tree-diag')).includes('Ver dónde empiezo'), await text(page, '#tree-diag'));
       await page.click('#diag-start');
       const es = await page.evaluate(() => ({ count: document.getElementById('diag-count').textContent, skip: document.getElementById('diag-skip').textContent,
         ph: document.getElementById('diag-answer').placeholder, w: document.documentElement.scrollWidth,
@@ -24376,7 +24379,7 @@ let browser;
       await moreClick(page, '#btn-clear');
       await typeLines(page, prob('lin-1').solution);
       const btn = await page.evaluate(() => { const b = document.getElementById('ho-show'); return b ? { text: b.textContent, expanded: b.getAttribute('aria-expanded'), inSession: !!b.closest('#session'), tag: b.tagName } : null; });
-      ok('hand-off: a finished problem shows "Show your teacher" in the session summary, a real button, closed', btn && btn.text === 'Show your teacher' && btn.expanded === 'false' && btn.inSession && btn.tag === 'BUTTON', JSON.stringify(btn));
+      ok('hand-off: a finished problem shows "Show your teacher" in the session summary, a real button, closed', btn && btn.text === 'Card for your teacher' && btn.expanded === 'false' && btn.inSession && btn.tag === 'BUTTON', JSON.stringify(btn));
       ok('hand-off: the card waits behind the button', !(await page.$('#ho-card')));
       // open by keyboard: focus moves to the card's heading
       await page.focus('#ho-show');

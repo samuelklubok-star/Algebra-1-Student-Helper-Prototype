@@ -2174,6 +2174,307 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .masthead.pill-on-eyebrow .eyebrow { visibility: hidden; }
 .masthead.pill-on-eyebrow #ai-pill { position: absolute; left: 0; min-height: 0; padding: 0 var(--space-2); line-height: 1.4; }
 
+/* ================================================================ "Marked Work": the student page (December 2026)
+   docs/design-direction.md. An exercise book a teacher has read: the student's own lines on ruled paper, the
+   teacher's notes in the margin beside the line they are about. This layer comes last and is scoped to the student
+   page (.page--app; src/style.css is shared with the teacher, pictures-dev and tree-explorer pages). It changes how
+   things look, never the hooks: every id, class, data-* attribute and role the code uses stays where it was.
+   One family of buttons (.btn--primary filled in the pen, .btn--ghost a 1 px rule, .btn--quiet words), one surface
+   (paper, no card), one disclosure (a small triangle), one tag (a quiet word, never a chip). */
+
+/* ---- the page: paper to the edges on a phone, one sheet on the desk on a wider screen */
+body:has(> .page--app) { background: var(--sheet); }
+@media (min-width: 40rem) { body:has(> .page--app) { background: var(--desk); } }
+.page--app { gap: var(--space-5); padding-block: var(--space-3) var(--space-7); }
+.page--app h1, .page--app h2, .page--app h3, .page--app h4 { font-family: var(--font-heading); font-weight: 600; letter-spacing: 0; }
+.page--app :is(strong, b) { font-weight: 600; }
+
+/* ---- the header: the app's name as a small wordmark, the tools as words, the two tabs on one rule */
+.page--app .masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); padding-top: 0; }
+.page--app .masthead__top { display: contents; }
+.page--app .masthead .eyebrow, .page--app .masthead .lede { display: none; }
+.page--app .masthead h1 { grid-column: 1; grid-row: 1; font-size: var(--step-1); font-weight: 600; line-height: 1.2; letter-spacing: 0; }
+.page--app .masthead h1 .underline { background: none; padding: 0; margin: 0; border-radius: 0; }
+.page--app .masthead__tools { grid-column: 2; grid-row: 1; justify-self: end; gap: 0; }
+.page--app .lang-btn, .page--app .btn.lang-btn { border: 0; border-radius: var(--radius); background: transparent; color: var(--ink-2); font-weight: 600; padding: 0 var(--space-3); text-decoration: none; }
+.page--app .lang-btn:hover:not([disabled]) { background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.page--app .display-btn__icon { color: var(--ink-3); }
+.page--app .masthead.pill-on-eyebrow #ai-pill { position: static; }
+.page--app .pill { border-radius: var(--radius); background: transparent; }
+/* the two tabs: words on one hairline, the open one underlined in the pen (a shape as well as a colour) */
+.page--app .views { align-self: stretch; gap: var(--space-5); padding: 0; background: none; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; }
+.page--app .view-tab { border: 0; border-bottom: 3px solid transparent; border-radius: 0; margin-bottom: -1px; padding: var(--space-2) 0; background: none; box-shadow: none; font-family: var(--font-body); font-weight: 600; color: var(--ink-2); }
+.page--app .view-tab[aria-selected="true"] { background: none; border-color: var(--pen); color: var(--ink); box-shadow: none; }
+.page--app .view-tab:hover:not([aria-selected="true"]) { background: none; color: var(--ink); border-color: var(--rule-strong); }
+.page--app .view-tab__icon { display: none; }
+@media (forced-colors: active) { .page--app .view-tab[aria-selected="true"] { border-bottom-color: Highlight; } }
+
+/* ---- one surface: a section is paper, not a card; the numbered badges and the template's chips are gone */
+.page--app .panel { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; gap: var(--space-4); }
+.page--app .step-no { display: none; }
+.page--app .step-title { font-size: var(--step-1); font-weight: 600; gap: var(--space-2); }
+.page--app .art-slot, .page--app .verdict--empty .art-slot { display: none; }
+/* every small tag ("Picture", "Example", "Question 1 of 3", "Word problem") is a quiet word in the margin's voice */
+.page--app :is(.hint-tag, .ex-tag, .story-tag) { background: none; border-radius: 0; padding: 0; letter-spacing: 0; text-transform: none; font-family: var(--font-heading); font-style: italic; font-weight: 400; font-size: var(--step--1); color: var(--ink-2); white-space: normal; }
+.page--app .story-tag { margin-right: var(--space-1); vertical-align: baseline; }
+.page--app .story-tag::after { content: ':'; content: ':' / ''; }
+
+/* ---- one button family: the primary filled in the pen, a secondary on a 1 px rule, a quiet one in words */
+.page--app .btn { border-radius: var(--radius); font-weight: 600; box-shadow: none; }
+.page--app .btn--primary { background: var(--pen); color: var(--pen-ink); border-color: var(--pen); font-weight: 700; padding: var(--space-2) var(--space-5); box-shadow: none; }
+.page--app .btn--primary:hover:not([disabled]) { filter: none; box-shadow: none; background: color-mix(in srgb, var(--pen) 88%, var(--ink)); }
+.page--app .btn--ghost { background: transparent; border: 1px solid var(--rule-strong); color: var(--ink); }
+.page--app .btn--ghost:hover:not([disabled]) { background: transparent; border-color: var(--ink); }
+.page--app .btn--quiet { background: transparent; color: var(--ink-2); padding-inline: var(--space-2); text-decoration: none; }
+.page--app .btn--quiet:hover:not([disabled]), .page--app .btn--quiet:focus-visible { background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.page--app .btn:active:not([disabled]) { transform: none; }
+/* a "Read … aloud" button is a small speaker; its words stay its name (hidden from the eye only) */
+.page--app .speak-btn { width: 44px; min-width: 44px; padding: 0; justify-content: center; background: transparent; border: 1px solid transparent; border-radius: var(--radius); color: var(--ink-2); }
+.page--app .speak-btn:hover:not([disabled]) { background: transparent; border-color: var(--rule-strong); color: var(--ink); }
+.page--app .speak-btn .ico, .page--app .speak-btn__ico { color: inherit; }
+.page--app .speak-btn[data-speaking="true"] { background: transparent; border-color: var(--pen); box-shadow: none; color: var(--pen); }
+.page--app .speak-btn__words { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.page--app .speak-area { min-height: 0; margin-top: 0; }
+/* one disclosure: a small triangle drawn as a shape, turned down when open */
+.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { width: 0; height: 0; margin: 0 var(--space-1) 0 0; border: 0; border-left: .4em solid currentColor; border-block: .28em solid transparent; border-radius: 0; transform: none; }
+.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details)[open] > summary::before { transform: rotate(90deg); }
+@media (forced-colors: active) { .page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { border-left-color: CanvasText; } }
+
+/* ---- the Practice tab: one column on a phone; from 64rem the contents | the sheet (lines | margin) */
+.page--app .views + .view, .page--app #view-practice { min-width: 0; }
+#view-practice { display: flex; flex-direction: column; gap: var(--space-5); }
+@media (min-width: 64rem) {
+  .page--app { --page-col: 80rem; }
+  #view-practice { display: grid; grid-template-columns: 13rem minmax(0, 1fr); grid-template-rows: repeat(12, auto) 1fr; column-gap: var(--space-6); row-gap: 0; align-items: start; }
+  #view-practice > * { grid-column: 2; margin-bottom: var(--space-5); }
+  /* the problems as a book's contents: kinds as small headings, problems as lines, the open one marked in the margin */
+  #view-practice > #pick-panel { grid-column: 1; grid-row: 1 / -1; position: sticky; top: var(--space-4); max-height: calc(100vh - 2rem); overflow: auto; padding: var(--space-2) var(--space-2) var(--space-4) 0; margin-bottom: 0; }
+  #pick-panel .tabs, #pick-panel #mode-tabs { flex-direction: column; flex-wrap: nowrap; gap: 0; }
+  #pick-panel .tab { width: 100%; justify-content: flex-start; border: 0; border-left: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; padding: var(--space-1) var(--space-2); min-height: 44px; font-weight: 600; font-size: var(--step-0); color: var(--ink-2); }
+  #pick-panel .tab[aria-selected="true"] { border-left-color: var(--pen); background: none; box-shadow: none; color: var(--ink); }
+  #pick-panel .tab:hover:not([aria-selected="true"]) { background: none; color: var(--ink); border-left-color: var(--rule-strong); }
+  #pick-panel .problems { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--rule); margin-top: var(--space-2); }
+  #pick-panel .problem-btn { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); position: relative; font-size: var(--step--1); }
+  #pick-panel .problem-btn:hover { box-shadow: none; background: var(--pen-soft); }
+  #pick-panel .problem-btn[aria-pressed="true"] { background: none; box-shadow: none; color: var(--ink); font-weight: 700; }
+  #pick-panel .problem-btn[aria-pressed="true"]::before { content: '\25B8'; content: '\25B8' / ''; position: absolute; left: 0; top: var(--space-2); color: var(--pen); }
+  #pick-panel .pick-fold__note { padding-left: 0; margin: 0; }
+}
+
+/* the problem picker on a phone: one quiet "Problems" disclosure over the sheet */
+#pick-panel { gap: var(--space-2); }
+#pick-panel > .step-title { font-size: var(--step-0); color: var(--ink-2); }
+.page--app .pick-fold > summary { font-family: var(--font-body); font-weight: 600; font-size: var(--step-0); }
+.page--app .pick-fold__note { margin: 0; padding-left: calc(.4em + var(--space-1) + var(--space-2)); }
+.page--app .tab { border-radius: var(--radius); background: transparent; }
+.page--app .tab[aria-selected="true"] { background: var(--pen-soft); box-shadow: inset 0 -2px 0 var(--pen); border-color: var(--rule-strong); }
+.page--app .problem-btn { border-radius: var(--radius); background: transparent; }
+.page--app .problem-btn:hover { box-shadow: none; }
+.page--app .problem-btn[aria-pressed="true"] { background: var(--pen-soft); box-shadow: inset 3px 0 0 var(--pen); }
+
+/* ---- the sheet (#work): paper with the exercise book's margin rule; the problem is the page's title */
+#work { --margin-w: 0px; position: relative; gap: var(--space-3); padding: var(--space-4) 0 var(--space-5);
+  background-image: linear-gradient(to right, transparent calc(var(--gutter) - 1px), var(--margin-rule) calc(var(--gutter) - 1px), var(--margin-rule) var(--gutter), transparent var(--gutter)); }
+#work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-start: calc(var(--gutter) + var(--space-4)); margin-inline-end: var(--space-4); }
+#work > .sheet-head { padding-inline: calc(var(--gutter) + var(--space-4)) var(--space-2); min-height: 44px; }
+@media (max-width: 39.99rem) {
+  /* a phone: no card, paper to the edges (the page's own 16 px gutter is given back) */
+  #work { margin-inline: -16px; }
+}
+@media (min-width: 40rem) {
+  #work { background-color: var(--sheet); border: 1px solid var(--rule); padding-block: var(--space-5) var(--space-6); }
+}
+/* "Show your work" and "Feedback" stay headings for a screen reader; the eye reads the problem as the title */
+#work-title, #fb-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.page--app .sheet-head { justify-content: flex-end; }
+.page--app .sheet-more__sum { font-weight: 600; }
+.page--app .sheet-more__list { border-radius: 0; background: var(--sheet); border-color: var(--rule); }
+.page--app .problem-line { font-family: var(--font-math); font-size: var(--step-3); font-weight: 600; line-height: 1.2; color: var(--ink); text-wrap: balance; }
+.page--app .problem-line .verb { font-family: var(--font-heading); font-weight: 400; color: var(--ink-2); }
+.page--app .problem-line .story { font-family: var(--font-heading); font-size: var(--step-1); font-weight: 400; line-height: 1.5; color: var(--ink); max-width: 38rem; text-wrap: pretty; }
+/* the sample's note: one line with its own Clear */
+.page--app .example-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); background: none; border-radius: 0; padding: 0; font-family: var(--font-heading); font-style: italic; font-size: var(--step-0); color: var(--ink-2); }
+.page--app .example-note strong { font-weight: 400; color: var(--ink-2); }
+.page--app .example-note__clear { font-family: var(--font-body); font-style: normal; min-height: 44px; }
+.page--app .boss-banner { border: 0; border-left: 2px solid var(--pen); border-radius: 0; background: none; padding: 0 0 0 var(--space-3); }
+
+/* the ruled lines: graph paper under the student's own pen; the number and the one mark in the margin */
+.page--app .sheet { border: 0; border-block: 1px solid var(--grid); border-radius: 0; box-shadow: none; overflow: visible; background-color: transparent; }
+.page--app .row { min-height: var(--row); border-bottom: 1px solid var(--grid); }
+.page--app .gutter { gap: var(--space-1); padding: 0 var(--space-2) 0 var(--space-3); }
+.page--app .num { font-family: var(--font-math); font-weight: 400; font-size: var(--step--1); color: var(--ink-3); }
+.page--app .mark { width: 1.25rem; height: 1.25rem; border-radius: 0; background: none; }
+.page--app .mark svg { width: 1.1rem; height: 1.1rem; }
+.page--app .line-input { grid-column: 2; grid-row: 1; position: relative; z-index: 1; padding: .5rem .75rem; font-size: 1.25rem; line-height: 1.5; color: var(--pen); background: transparent; }
+.page--app .line-input:focus { background: color-mix(in srgb, var(--pen-soft) 60%, transparent); }
+.page--app .line-input:focus-visible { border-radius: var(--radius); }
+.page--app .row-del { border-radius: var(--radius); }
+/* one mark per line: a tick in the teacher's green, the amber mark, or nothing (the words are the line's description) */
+.page--app .row.is-ok .mark { color: var(--ok); background: none; }
+.page--app .row.is-unchecked .mark .ico { visibility: hidden; }
+.page--app .row.is-unchecked .mark, .page--app .row.is-side .mark { background: none; }
+.page--app .row.is-unchecked .line-input { color: var(--pen); }
+.page--app .row.is-wrong .mark, .page--app .row.is-unreadable .mark { color: var(--warn); background: none; }
+.page--app .row.is-after .mark { color: var(--ink-3); background: none; }
+.page--app .row-status { display: none !important; }
+/* the line to look at again: the highlighter band behind it, the wavy underline under the exact part */
+.page--app .row.is-wrong { background: linear-gradient(var(--mark-soft), var(--mark-soft)); box-shadow: inset 3px 0 0 var(--mark); }
+.page--app .row.is-unreadable { background: var(--warn-soft); }
+.page--app .row.is-after { box-shadow: inset 3px 0 0 var(--rule-strong); }
+.page--app .row-note { font-family: var(--font-heading); font-style: italic; font-size: var(--step-0); color: var(--ink-2); line-height: 1.3; }
+.page--app .row.is-wrong .row-note { grid-column: 3; grid-row: 1; align-self: center; justify-self: end; margin: 0 var(--space-2) 0 var(--space-2); padding: 0; border: 0; border-radius: 0; background: none; font-weight: 400; color: var(--warn); white-space: nowrap; }
+.page--app .row.is-wrong .row-note .ico { display: none; }
+.page--app .row-note__words::first-letter { text-transform: none; }
+.page--app .row-badge { border-radius: var(--radius); background: none; border: 1px solid var(--rule); font-family: var(--font-heading); font-style: italic; font-weight: 400; }
+@container sheet (max-width: 29.99rem) {
+  .page--app .row.is-wrong .row-note { grid-column: 3; }
+}
+/* the look-again copy of the line, drawn once: behind the line's own text box, letter for letter (the text box's
+   letters are the ones seen; the copy's are clear and carry only the underline). Where the copy can't sit under the
+   same letters (src/app.js lookMirrorFit) it is drawn under the line, as the teacher's copy */
+.page--app .look-line { color: var(--ink-2); }
+.page--app .look-line--mirror { grid-column: 2; grid-row: 1; align-self: center; z-index: 0; pointer-events: none; padding: .5rem .75rem; font-family: var(--font-math); font-size: 1.25rem; line-height: 1.5;
+  white-space: pre; overflow: hidden; color: transparent; border: 1px solid transparent; }
+.page--app .look-line--mirror .look-mark { background: none; color: transparent; padding: 0; border-radius: 0; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .28em; text-decoration-skip-ink: none; }
+.page--app .look-line--below { grid-column: 2 / 5; padding: 0 var(--space-3) var(--space-2); font-size: var(--step-0); font-style: normal; }
+.page--app .look-line--below .look-mark { background: none; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .25em; }
+@media (forced-colors: active) { .page--app .look-line--mirror .look-mark { outline: 0; text-decoration-color: Highlight; } .page--app .row.is-wrong { outline: 2px solid Highlight; outline-offset: -2px; } }
+.page--app .sheet.is-stale .row { background: none; box-shadow: none; }
+
+/* the line tools under the lines, then Check: the only filled button on the sheet */
+.page--app .sheet-tools { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.page--app .sheet-tools > .keys { flex-basis: 100%; }
+.page--app #btn-add { border-color: transparent; color: var(--ink-2); padding-inline: var(--space-2); }
+.page--app #btn-add:hover:not([disabled]) { border-color: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.page--app .key { border-radius: var(--radius); border-bottom-width: 1px; background: var(--sheet); }
+.page--app .key:hover { background: var(--pen-soft); border-color: var(--pen); }
+.page--app .check-row { gap: var(--space-2) var(--space-3); padding-top: var(--space-2); }
+.page--app .check-row #btn-next, .page--app .check-row #btn-example { border-color: transparent; color: var(--ink-2); padding-inline: var(--space-2); }
+.page--app .check-row #btn-next:hover:not([disabled]), .page--app .check-row #btn-example:hover:not([disabled]) { border-color: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.page--app .check-hint { flex-basis: 100%; font-size: var(--step--1); }
+
+/* ---- the teacher's note (#feedback): under the lines on a phone, in the right margin from 64rem */
+#feedback { gap: var(--space-3); padding: var(--space-4) var(--space-4) 0 calc(var(--gutter) + var(--space-4)); }
+#feedback-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+#feedback-body:empty { display: none; }
+@media (min-width: 64rem) {
+  #work { --margin-w: 21rem; padding-inline-end: var(--margin-w); min-height: var(--work-min, auto); }
+  /* the margin: plain paper (no grid) beyond one hairline */
+  #work::after { content: ''; position: absolute; top: 0; bottom: 0; right: var(--margin-w); width: 1px; background: var(--rule); pointer-events: none; }
+  #work > #feedback { position: absolute; top: var(--flag-y, 9rem); right: 0; width: var(--margin-w); margin: 0; padding: 0 var(--space-5) var(--space-4); }
+  #work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-end: var(--space-5); }
+  #work > .sheet-head { position: absolute; top: var(--space-3); right: var(--space-3); padding: 0; z-index: 2; }
+  #work > .sheet-head .sheet-more[open] { position: relative; }
+  #work > .sheet-head .sheet-more__list { position: absolute; right: 0; top: 100%; width: 16rem; z-index: 3; box-shadow: var(--shadow-2); }
+  #work:has(> .sheet-head .sheet-more[open]) > .sheet-head { left: auto; }
+}
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  #feedback-body > .verdict, #feedback-body > .coach, #feedback-body > .look-box { animation: note-in var(--dur-quick) var(--ease-out) both; }
+}
+@keyframes note-in { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+
+/* the verdict: the line's name and what to look at, in the teacher's voice; no icon on a disc */
+.page--app .verdict { gap: var(--space-2); }
+.page--app .verdict-icon { width: auto; height: auto; border-radius: 0; background: none !important; padding-top: .2rem; }
+.page--app .verdict-icon svg { width: 1.15rem; height: 1.15rem; }
+.page--app .verdict--info .verdict-icon { display: none; }
+.page--app .verdict h3 { font-family: var(--font-heading); font-size: var(--step-1); font-weight: 600; line-height: 1.3; color: var(--ink); }
+.page--app .verdict--wrong h3 { color: var(--warn); }
+.page--app .verdict--ok h3 { color: var(--ok); }
+.page--app .verdict p { font-family: var(--font-heading); color: var(--ink); margin-top: var(--space-1); line-height: 1.5; }
+.page--app .verdict--info p { color: var(--ink-2); }
+.page--app .go-line { text-decoration-thickness: 1px; }
+.page--app .look-box { border: 0; border-radius: 0; padding: 0; }
+.page--app .look-box__note { font-family: var(--font-heading); font-style: italic; }
+
+/* the coach's notes: no card and no speech tail; each hint hangs its number in the margin, in the teacher's green */
+.page--app .coach { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin-top: 0; gap: var(--space-3); }
+.page--app .coach::before { content: none; }
+.page--app .coach-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.page--app .coach > .speak { justify-content: flex-end; margin-bottom: calc(-1 * var(--space-3)); }
+/* a numbered hint hangs its numeral in a narrow column; a hint with a word tag ("Picture", "Example") is one column */
+.page--app .hint { position: relative; grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-2); }
+.page--app .hint > * { grid-column: 1; }
+.page--app .hint:has(> .hint-tag--num) { grid-template-columns: 1.75rem minmax(0, 1fr); }
+.page--app .hint:has(> .hint-tag--num) > :not(.hint-tag) { grid-column: 2; }
+.page--app .hint-tag--num { font-style: normal; font-size: var(--step-2); line-height: 1; color: var(--ok); text-align: right; margin-top: .05rem; }
+.page--app .hint-tag__word { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.page--app .hint-text { font-family: var(--font-heading); font-size: var(--step-0); line-height: 1.55; color: var(--ink); }
+.page--app .hint + .hint { border-top: 1px solid var(--rule); padding-top: var(--space-3); }
+/* the source: one small word signed after the note; the full sentence is kept for a screen reader */
+.page--app .hint-src { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.page--app .hint[data-sign]::after { grid-column: -2; justify-self: end; content: '\2014\00a0' attr(data-sign); content: '\2014\00a0' attr(data-sign) / ''; font-family: var(--font-heading); font-style: italic; font-size: var(--step--1); color: var(--ink-3); }
+.page--app .help-earlier { border-block: 1px solid var(--rule); }
+.page--app .help-earlier > summary { font-weight: 600; }
+.page--app .example { background: none; border-left: 1px solid var(--rule-strong); border-radius: 0; padding: var(--space-1) 0 var(--space-1) var(--space-3); }
+.page--app .coach-actions { gap: var(--space-2) var(--space-3); }
+/* the hint ladder's progress: five short strokes that fill in the teacher's green */
+.page--app .ladder i { width: 1rem; height: 2px; border-radius: 0; background: var(--rule-strong); box-shadow: none; }
+.page--app .ladder i.on { background: var(--ok); height: 3px; }
+@media (prefers-reduced-motion: no-preference) { .page--app .ladder i { transition: background-color var(--dur-quick) var(--ease-out); } }
+@media (forced-colors: active) { .page--app .ladder i { background: GrayText; } .page--app .ladder i.on { background: CanvasText; } }
+.page--app .pm-of { font-family: var(--font-heading); font-style: italic; }
+.page--app .pm-caption { font-family: var(--font-heading); font-size: var(--step-0); }
+/* a picture card: its own lead ("Line 8 as a picture.") says what it is; the "Picture" tag and the source sentence are
+   kept for a screen reader only */
+.page--app :is(.pm, .vz) > .hint-tag { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.page--app .next-level { gap: var(--space-2); }
+.page--app .next-level + .next-level { border-top: 1px solid var(--rule); }
+.page--app .warm-q { border: 0; border-left: 1px solid var(--rule-strong); border-radius: 0; background: none; padding: 0 0 0 var(--space-3); }
+
+/* ---- after a solve: one way on ("Next problem"); the rest is quiet, set under one rule */
+.page--app .next-win { margin-top: var(--space-1); }
+.page--app .found { margin: var(--space-2) 0; }
+.page--app .found__title { font-family: var(--font-heading); font-style: italic; font-weight: 400; color: var(--ink-2); }
+.page--app .tree-note { display: block; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; padding: var(--space-2) 0 0; font-size: var(--step--1); color: var(--ink-2); }
+.page--app .tree-note__icon { display: none; }
+.page--app .tree-note > div > p { display: inline; margin: 0; }
+.page--app .tree-note > div > p + p::before { content: '\00a0\00b7\00a0'; content: '\00a0\00b7\00a0' / ''; }
+.page--app .tree-note > div > :not(p) { display: block; margin-top: var(--space-1); }
+.page--app .nm-offer, .page--app .tree-strip { border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; box-shadow: none; padding: var(--space-3) 0 0; margin: 0; }
+.page--app .nm-offer__icon, .page--app .tree-strip__icon { display: none; }
+.page--app .nm-offer h3, .page--app .tree-strip__title { font-size: var(--step-0); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.page--app .tree-strip:empty { border: 0; padding: 0; }
+.page--app .explain { border-top: 1px solid var(--rule); }
+.page--app .explain label { font-family: var(--font-heading); font-weight: 600; }
+.page--app .explain select, .page--app .explain textarea { border-radius: var(--radius); }
+.page--app .explain-fb { border-radius: 0; background: none; border-left: 2px solid var(--rule-strong); }
+.page--app .explain-fb[data-verdict="good"] { background: none; border-left-color: var(--ok); }
+/* a solve's one mark: no badge on a disc, a small tick in the teacher's green */
+.page--app .cele__badge { background: none; border: 0; width: auto; height: auto; color: var(--ok); }
+
+/* ---- "Today": one strip at the top of the sheet (today's session, the check-up, the review, what's next on the path) */
+.page--app .ss { border: 0; border-block: 1px solid var(--rule); border-radius: 0; background: none; box-shadow: none; padding: var(--space-3) 0; margin: 0; }
+.page--app #ss-box:not([data-mode="run"]) > .ss-head { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
+.page--app #ss-box:not([data-mode="run"]) .ss-title { font-size: var(--step-0); font-weight: 600; flex: none; }
+.page--app #ss-box:not([data-mode="run"]) .ss-note { flex: 1 1 18rem; min-width: 0; color: var(--ink-2); }
+.page--app #ss-box:not([data-mode="run"]) .ss-acts { flex: none; align-items: center; }
+.page--app .ss-opt { margin: calc(-1 * var(--space-4)) 0 0; }
+.page--app .ss-opt .ss-acts { align-items: baseline; }
+.page--app .ss-opt__item { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); }
+.page--app .ss-opt #ss-checkup { border-color: transparent; padding-inline: 0; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--rule-strong); }
+.page--app .ss-opt #ss-checkup:hover:not([disabled]) { text-decoration-color: currentColor; }
+.page--app .rv { border-radius: 0; box-shadow: none; }
+
+/* ---- the visit's line under the sheet ("Card for your teacher", the counts) */
+.page--app .session .chip { border-radius: var(--radius); background: none; box-shadow: none; }
+.page--app .session strong { font-family: var(--font-body); font-weight: 600; }
+
+/* ---- the footer: two quiet lines, not cards */
+.page--app .foot { gap: 0; border-top: 1px solid var(--rule); padding-top: var(--space-2); font-size: var(--step--1); }
+.page--app .foot details { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.page--app .foot summary { font-family: var(--font-body); font-weight: 600; font-size: var(--step--1); color: var(--ink-2); }
+.page--app .foot details[open] { padding-bottom: var(--space-3); }
+.page--app .foot details[open] > :not(summary) { max-width: 40rem; }
+/* "Pick a problem" stays a heading for a screen reader; the fold's own words are what the eye reads */
+#pick-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.page--app .ss-opt .btn--quiet { padding-inline: 0; }
+@media (max-width: 39.99rem) { .page--app .masthead h1 { font-size: var(--step-0); } }
+/* "More", open: its summary keeps its place and the list opens under it (the heading beside it is for screen readers only) */
+.page--app .sheet-more[open] > .sheet-more__sum { position: static; }
+/* the contents column goes when the picker is away (a session has the tab, the core page's own picker) */
+@media (min-width: 64rem) { #view-practice:has(> #pick-panel[hidden]) { grid-template-columns: 0 minmax(0, 1fr); column-gap: 0; } }
+
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
    The kind of a term is shown by shape, a letter or label, and color. The sign of a tile is shown by stripes
@@ -16757,7 +17058,7 @@ html { scrollbar-gutter: stable; }
     'diag-aria': 'Check-up',
     'diag-title': 'Check-up',
     'diag-text': 'It takes about {minutes} minutes and finds the skills you already know. Some questions are hard on purpose, so press Not sure yet whenever you like.',
-    'diag-start': 'Check what I already know (optional)',
+    'diag-start': 'Find where I start',
     'diag-optional-back': 'Back to the check-up',
     'diag-again-title': 'Check-up',
     'diag-again-text': 'You can take the check-up again. It only adds done skills and never takes any away.',
@@ -16789,8 +17090,8 @@ html { scrollbar-gutter: stable; }
     'qc-dots-start': 'Just getting started.', 'qc-dots-mid': 'You’re partway through.', 'qc-dots-end': 'Almost done.',
     'qc-prompt': 'Work it out on paper. Then type your answer here.', 'qc-answer-aria': 'Your answer',
     'qc-intro': 'Show what you already know, so you can skip ahead.',
-    'qc-start': 'Check what I already know (optional)',
-    'qc-optional-note': 'A few quick cards. Skip it if you like.',
+    'qc-start': 'Find where I start',
+    'qc-optional-note': 'A few quick cards.',
     'qc-optional-back': 'Back to the quick check-up',
     'qc-again-title': 'Quick check-up',
     'qc-again-text': 'You can run it again. It only adds done skills and never takes any away.',
@@ -17120,7 +17421,7 @@ html { scrollbar-gutter: stable; }
     'custom-placeholder': 'Like: Solve 3x − 7 = 11', 'custom-use': 'Use this problem',
     'custom-note': 'Start with Solve, Simplify, or Factor. One variable, like x, or a system like: Solve the system: y = 2x + 1 and x + y = 7.',
     'story-verb': 'Word problem', 'type-own': 'Type your own problem above.',
-    'sample-a': 'Sample work.', 'sample-b': ' It has a mistake on purpose so you can see how the checker works. Press Clear under More to start your own.',
+    'sample-a': 'Sample work with one slip on purpose.', 'sample-b': '',
     'verb-solve': 'Solve', 'verb-simplify': 'Simplify', 'verb-factor': 'Factor', 'verb-expand': 'Expand', 'verb-multiply': 'Multiply', 'verb-combine': 'Combine like terms', 'verb-combine-in': 'Combine like terms in',
     'verb-subtract': 'Subtract', 'subtract-from': ' from ',
     'method-complete-square': 'by completing the square', 'system-label': 'the system:', 'system-and': ' and ',
@@ -17180,6 +17481,7 @@ html { scrollbar-gutter: stable; }
     'ex-none': 'There is no example for this one yet. Show your teacher {n}, or try a different problem.',
     'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3', 'hint-4': 'Hint 4', 'hint-5': 'Solution',
     'ex-intro': 'Here’s a similar problem, worked correctly:',
+    'sign-coach': 'coach', 'sign-checker': 'checker',
     'src-ai': 'From the AI coach, checked for answer giveaways', 'src-ai-example': 'From the AI coach, checked for giveaways and verified step by step', 'src-builtin': 'Built-in hint',
     'coach': 'Coach', 'thinking-example': 'Making a new example and checking each step…', 'thinking-question': 'Writing a question for you…',
     // the ladder's levels 4 (a guided step: the move, never the line) and 5 (the bank problem's own worked solution)
@@ -17197,7 +17499,7 @@ html { scrollbar-gutter: stable; }
     'explain-note': 'Saying why a step works helps you remember it later.', 'explain-busy': 'Reading your reason…', 'explain-check': 'Check my explanation',
     'next-problem': 'Try another problem', 'fb-good': 'Nice reasoning. ', 'fb-partly': 'Almost there. ', 'fb-not': 'Not quite yet. ',
     'explain-offline': 'Write your reason, then compare it with your class notes.', 'explain-empty': 'Write a sentence first.',
-    'ready-t': 'Ready when you are', 'ready-b': 'Write one step per line, then press Check my work. I’ll look at each step in order.',
+    'ready-t': 'One step per line', 'ready-b': 'Then press Check my work. Each line is read in order, from line 1.',
     'stale-t': 'You changed your work', 'stale-b': 'Press Check my work when you’re ready.', 'problem-t': 'Check the problem',
     'lead': 'Your work through line {n} checks out. ',
     'why-false': 'Line {n} isn’t a true statement.', 'why-dead': 'Line {n} is true, but it can’t help you find a value.',
@@ -17614,7 +17916,7 @@ html { scrollbar-gutter: stable; }
     'sr-look-part': 'Take another look at line {n}, at {part}.',
     'sr-look-after': 'Line {n} doesn’t follow from the line before it. Take another look.',
     'look-mark': 'look here',
-    'look-t': 'Let’s look at line {n} together',
+    'look-t': 'Line {n}: look again.',
     'look-named': 'This looks like a slip with {what}.',
     'look-named-help': 'The picture and the example below show the move.',
     'look-tries': 'Change the line, then check again.',
@@ -17717,7 +18019,7 @@ html { scrollbar-gutter: stable; }
     'copy-line': 'Copy line {n}',
     // Core mode (the Simplify review's version 1: K18, K19, K20, K21, K08)
     'lede-core': 'Write one step per line, then press Check. If a step slips, you get a question, not the answer.',
-    'ready-core': 'Write one step per line, then press Check my work. If you get stuck on the first step, press I’d like a hint.',
+    'ready-core': 'Then press Check my work. Stuck on the first step? Press I’d like a hint.',
     'core-pick': 'Pick what to practice', 'core-pick-again': 'Pick another problem', 'core-all-topics': 'All topics', 'core-all-problems': 'All problems',
     'core-type-own': 'Type a problem from your worksheet', 'core-word': 'Word problems',
     'core-skill-line': '{skill} · Problem {n} of {total}', 'core-own-line': 'Your own problem', 'pk-r-foundations': 'Ground work', 'pk-more': 'Show 10 more', 'next-end-list': 'You did every problem in this list today.',
@@ -17773,7 +18075,7 @@ html { scrollbar-gutter: stable; }
 
     // the teacher hand-off card (Algebra 1 plan, Part 2, item 1): the student's button and the one student message; the
     // card itself is teacher text, English only, in src/app.js
-    'ho-show': 'Show your teacher',
+    'ho-show': 'Card for your teacher',
     'ho-flag': 'The same kind of step has been hard {n} times now. Your teacher can show it another way, so it’s a good time to ask.',
     // Classroom-ready version 1, the teacher's side (K09, K17, K23, K24): the student's words around the teacher card,
     // the teacher's set, and "Make a link for my class" (For teachers). The card itself stays English teacher text.
@@ -18503,7 +18805,7 @@ html { scrollbar-gutter: stable; }
     'diag-aria': 'Chequeo completo',
     'diag-title': 'Chequeo completo',
     'diag-text': 'Toma unos {minutes} minutos y encuentra las habilidades que ya sabes. Algunas preguntas son difíciles a propósito, así que presiona Todavía no sé cuando quieras.',
-    'diag-start': 'Ver lo que ya sé (opcional)',
+    'diag-start': 'Ver dónde empiezo',
     'diag-optional-back': 'Volver al chequeo completo',
     'diag-again-title': 'Chequeo completo',
     'diag-again-text': 'Puedes hacer el chequeo otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
@@ -18529,8 +18831,8 @@ html { scrollbar-gutter: stable; }
     'qc-dots-start': 'Apenas empiezas.', 'qc-dots-mid': 'Vas a mitad de camino.', 'qc-dots-end': 'Ya casi terminas.',
     'qc-prompt': 'Resuélvelo en papel. Luego escribe aquí tu respuesta.', 'qc-answer-aria': 'Tu respuesta',
     'qc-intro': 'Muestra lo que ya sabes para avanzar más rápido.',
-    'qc-start': 'Ver lo que ya sé (opcional)',
-    'qc-optional-note': 'Unas tarjetas rápidas. Puedes saltarlo si quieres.',
+    'qc-start': 'Ver dónde empiezo',
+    'qc-optional-note': 'Unas tarjetas rápidas.',
     'qc-optional-back': 'Volver al chequeo rápido',
     'qc-again-title': 'Chequeo rápido',
     'qc-again-text': 'Puedes hacerlo otra vez. Solo agrega habilidades hechas y nunca quita ninguna.',
@@ -18846,7 +19148,7 @@ html { scrollbar-gutter: stable; }
     'custom-placeholder': 'Resuelve 3x − 7 = 11', 'custom-use': 'Usar este problema',
     'custom-note': 'Empieza con Resuelve, Simplifica o Factoriza. Una variable, como x, o un sistema como: Resuelve el sistema: y = 2x + 1, x + y = 7.',
     'story-verb': 'Problema verbal', 'type-own': 'Escribe tu propio problema arriba.',
-    'sample-a': 'Trabajo de muestra.', 'sample-b': ' Tiene un error a propósito para que veas cómo funciona el revisor. Presiona Borrar en Más para empezar el tuyo.',
+    'sample-a': 'Trabajo de muestra con un desliz a propósito.', 'sample-b': '',
     'verb-solve': 'Resuelve', 'verb-simplify': 'Simplifica', 'verb-factor': 'Factoriza', 'verb-expand': 'Desarrolla', 'verb-multiply': 'Multiplica', 'verb-combine': 'Combina los términos semejantes', 'verb-combine-in': 'Combina los términos semejantes en',
     'verb-subtract': 'Resta', 'subtract-from': ' de ',
     'method-complete-square': 'completando el cuadrado', 'system-label': 'el sistema:', 'system-and': ', ',
@@ -18902,6 +19204,7 @@ html { scrollbar-gutter: stable; }
     'ex-none': 'Todavía no hay un ejemplo para este. Muéstrale {n} a tu maestra o maestro, o elige otro.',
     'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Solución',
     'ex-intro': 'Aquí tienes un problema parecido, resuelto bien:',
+    'sign-coach': 'tutor', 'sign-checker': 'revisor',
     'src-ai': 'Del tutor de IA, revisada para que no dé la respuesta', 'src-ai-example': 'Del tutor de IA: sin la respuesta y revisado paso a paso', 'src-builtin': 'Pista del programa',
     'coach': 'Tutor', 'thinking-example': 'Haciendo un ejemplo nuevo y revisando cada paso…', 'thinking-question': 'Escribiendo una pregunta para ti…',
     'guide-step': 'Guíame en este paso', 'show-solution': 'Mostrar la solución completa',
@@ -18918,7 +19221,7 @@ html { scrollbar-gutter: stable; }
     'explain-note': 'Decir por qué funciona un paso te ayuda a recordarlo más tarde.', 'explain-busy': 'Leyendo tu razón…', 'explain-check': 'Revisar mi explicación',
     'next-problem': 'Probar otro problema', 'fb-good': 'Buen razonamiento. ', 'fb-partly': 'Casi. ', 'fb-not': 'Todavía no. ',
     'explain-offline': 'Escribe tu razón y compárala con tus apuntes de clase.', 'explain-empty': 'Primero escribe una oración.',
-    'ready-t': 'Cuando quieras, empezamos', 'ready-b': 'Escribe un paso por línea y presiona Revisar mi trabajo. Voy a mirar cada paso en orden.',
+    'ready-t': 'Un paso por línea', 'ready-b': 'Luego presiona Revisar mi trabajo. Cada línea se lee en orden, desde la línea 1.',
     'stale-t': 'Cambiaste tu trabajo', 'stale-b': 'Presiona Revisar mi trabajo cuando quieras.', 'problem-t': 'Revisa el problema',
     'lead': 'Tu trabajo hasta la línea {n} está bien. ',
     'why-false': 'La línea {n} no es una afirmación verdadera.', 'why-dead': 'La línea {n} es verdadera, pero no te ayuda a encontrar un valor.',
@@ -19318,7 +19621,7 @@ html { scrollbar-gutter: stable; }
     'sr-look-part': 'Vuelve a mirar la línea {n}, en {part}.',
     'sr-look-after': 'La línea {n} no sale de la línea anterior. Vuelve a mirarla.',
     'look-mark': 'mira aquí',
-    'look-t': 'Veamos la línea {n}',
+    'look-t': 'Línea {n}: vuelve a mirar.',
     'look-named': 'Parece un desliz con {what}.',
     'look-named-help': 'El dibujo y el ejemplo de abajo muestran qué hacer.',
     'look-tries': 'Cambia la línea y revisa otra vez.',
@@ -19417,7 +19720,7 @@ html { scrollbar-gutter: stable; }
     'copy-line': 'Copiar la línea {n}',
     // Modo básico (versión 1 de la revisión "Simplify": K18, K19, K20, K21, K08)
     'lede-core': 'Escribe un paso en cada línea y luego presiona Revisar. Si un paso se desvía, recibes una pregunta, no la respuesta.',
-    'ready-core': 'Escribe un paso por línea y presiona Revisar mi trabajo. Si no sabes cómo empezar, presiona Quiero una pista.',
+    'ready-core': 'Luego presiona Revisar mi trabajo. ¿No sabes cómo empezar? Presiona Quiero una pista.',
     'core-pick': 'Elige qué practicar', 'core-pick-again': 'Elige otro problema', 'core-all-topics': 'Todos los temas', 'core-all-problems': 'Todos los problemas',
     'core-type-own': 'Escribe un problema de tu hoja', 'core-word': 'Problemas verbales',
     'core-skill-line': '{skill} · Problema {n} de {total}', 'core-own-line': 'Tu propio problema', 'pk-r-foundations': 'Bases', 'pk-more': 'Mostrar 10 más', 'next-end-list': 'Hoy hiciste todos los problemas de esta lista.',
@@ -19611,7 +19914,7 @@ html { scrollbar-gutter: stable; }
     },
 
     // the teacher hand-off card (Part 2, item 1): the student's button and message; the card stays English
-    'ho-show': 'Muéstraselo a tu maestra o maestro',
+    'ho-show': 'Tarjeta para tu docente',
     'ho-flag': 'El mismo tipo de paso ha costado trabajo {n} veces ya. Tu maestra o maestro puede enseñártelo de otra manera, así que es un buen momento para preguntar.',
     // Classroom-ready version 1, el lado del maestro (K09, K17, K23, K24)
     'ho-flag-hard': 'Este paso ha costado trabajo {n} veces ya. Tu maestra o maestro puede ayudarte, así que es un buen momento para preguntar.',

@@ -1,7 +1,7 @@
 - region "Feedback":
   - heading "Feedback" [level=2]
-  - heading "Ready when you are" [level=3]
-  - paragraph: Write one step per line, then press Check my work. If you get stuck on the first step, press I’d like a hint.
+  - heading "One step per line" [level=3]
+  - paragraph: Then press Check my work. Stuck on the first step? Press I’d like a hint.
   - region "Hint":
     - group: Earlier help (1)
     - text: Hint
