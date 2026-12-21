@@ -1891,9 +1891,9 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .speak-btn[data-speaking="true"] { background: transparent; border-color: var(--pen); box-shadow: none; color: var(--pen); }
 .page--app .speak-btn__words { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .page--app .speak-area { min-height: 0; margin-top: 0; }
-.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { width: 0; height: 0; margin: 0 var(--space-1) 0 0; border: 0; border-right: .4em solid currentColor; border-block: .28em solid transparent; border-radius: 0; transform: rotate(180deg); }
-.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details)[open] > summary::before { transform: rotate(270deg); }
-@media (forced-colors: active) { .page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { border-right-color: CanvasText; } }
+.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details, .pr-save__box) > summary::before { width: 0; height: 0; margin: 0 var(--space-1) 0 0; border: 0; border-right: .4em solid currentColor; border-block: .28em solid transparent; border-radius: 0; transform: rotate(180deg); }
+.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details, .pr-save__box)[open] > summary::before { transform: rotate(270deg); }
+@media (forced-colors: active) { .page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details, .pr-save__box) > summary::before { border-right-color: CanvasText; } }
 .page--app .views + .view, .page--app #view-practice { min-width: 0; }
 #view-practice { display: flex; flex-direction: column; gap: var(--space-5); }
 @media (min-width: 64rem) {
@@ -2335,6 +2335,13 @@ body:has(> .page--app) { background: var(--sheet); }
   .page--app .qc-dot.is-lit { background: CanvasText; height: 6px; }
   .page--app .save-code { border-style: dashed; }
 }
+.page--app .pr-save { margin: calc(-1 * var(--space-2)) 0 0; }
+.page--app .pr-save__sum { display: inline-flex; gap: 0; font-size: var(--step--1); font-weight: 600; color: var(--ink-2); list-style: none; }
+.page--app .pr-save__sum::-webkit-details-marker { display: none; }
+.page--app .pr-save__sum:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.page--app .pr-save__box[open] { padding-bottom: var(--space-3); border-bottom: 1px solid var(--rule); }
+.page--app .pr-save__sum::before { content: ''; flex: none; align-self: center; }
+.page--app .pr-save__sum { gap: var(--space-2); }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;

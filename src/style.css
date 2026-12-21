@@ -2279,9 +2279,9 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .speak-area { min-height: 0; margin-top: 0; }
 /* one disclosure: a small triangle drawn as a shape, turned down when open */
 /* the printed triangle, drawn by its right edge (the shape the older chevron checks read) and turned to point right, then down */
-.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { width: 0; height: 0; margin: 0 var(--space-1) 0 0; border: 0; border-right: .4em solid currentColor; border-block: .28em solid transparent; border-radius: 0; transform: rotate(180deg); }
-.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details)[open] > summary::before { transform: rotate(270deg); }
-@media (forced-colors: active) { .page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details) > summary::before { border-right-color: CanvasText; } }
+.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details, .pr-save__box) > summary::before { width: 0; height: 0; margin: 0 var(--space-1) 0 0; border: 0; border-right: .4em solid currentColor; border-block: .28em solid transparent; border-radius: 0; transform: rotate(180deg); }
+.page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details, .pr-save__box)[open] > summary::before { transform: rotate(270deg); }
+@media (forced-colors: active) { .page--app :is(.pick-fold, .help-earlier, .tree-strip__more, .foot details, .pr-save__box) > summary::before { border-right-color: CanvasText; } }
 
 /* ---- the Practice tab: one column on a phone; from 64rem the contents | the sheet (lines | margin) */
 .page--app .views + .view, .page--app #view-practice { min-width: 0; }
@@ -2857,3 +2857,11 @@ body:has(> .page--app) { background: var(--sheet); }
   .page--app .qc-dot.is-lit { background: CanvasText; height: 6px; }
   .page--app .save-code { border-style: dashed; }
 }
+/* "Have a save code?" (trial step 4) on the Practice tab: a quiet fold like the others, close under the session's options */
+.page--app .pr-save { margin: calc(-1 * var(--space-2)) 0 0; }
+.page--app .pr-save__sum { display: inline-flex; gap: 0; font-size: var(--step--1); font-weight: 600; color: var(--ink-2); list-style: none; }
+.page--app .pr-save__sum::-webkit-details-marker { display: none; }
+.page--app .pr-save__sum:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.page--app .pr-save__box[open] { padding-bottom: var(--space-3); border-bottom: 1px solid var(--rule); }
+.page--app .pr-save__sum::before { content: ''; flex: none; align-self: center; }
+.page--app .pr-save__sum { gap: var(--space-2); }
