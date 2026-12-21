@@ -113,14 +113,14 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
       await withServer({ page: realPage, teacherPage: realTeacher, school: true }, async (base) => {
         const html = (await getRaw(base, '/')).body.toString('utf8');
         ok('self-host: the page names no Google Fonts or jsDelivr address', !/fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net/.test(html));
-        ok('self-host: the page loads math.js and the fonts from this server', html.includes('<script src="math.js"></script>') && /url\(fonts\/lexend-latin-400-normal\.woff2\)/.test(html) && html.includes(SCHOOL_META));
+        ok('self-host: the page loads math.js and the fonts from this server', html.includes('<script src="math.js"></script>') && /url\(fonts\/atkinson-hyperlegible-next-latin-400-normal\.woff2\)/.test(html) && html.includes(SCHOOL_META));
         const teacherHtml = (await getRaw(base, '/teacher')).body.toString('utf8');
         ok('self-host: the teacher page names no outside host and its worksheet engine loads /math.js', !/fonts\.googleapis\.com|cdn\.jsdelivr\.net/.test(teacherHtml) && teacherHtml.includes('"src":"math.js"'));
         const m = await getRaw(base, '/math.js');
         ok('self-host: /math.js is the pinned file, as JavaScript, kept a day', m.status === 200 && /^text\/javascript/.test(m.headers['content-type']) && m.body.equals(fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'mathjs', 'lib', 'browser', 'math.js'))) && /max-age=86400/.test(m.headers['cache-control']), m.headers);
         const mz = await getRaw(base, '/math.js', 'gzip');
         ok('self-host: /math.js is gzipped for a browser that reads gzip', mz.headers['content-encoding'] === 'gzip' && require('zlib').gunzipSync(mz.body).equals(m.body));
-        const f = await getRaw(base, '/fonts/nunito-latin-800-normal.woff2');
+        const f = await getRaw(base, '/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2');
         ok('self-host: a font file is sent as font/woff2, kept a week', f.status === 200 && f.headers['content-type'] === 'font/woff2' && /max-age=604800/.test(f.headers['cache-control']) && f.body.length > 1000, f.headers);
         for (const bad of ['/fonts/missing.woff2', '/fonts/..%2fmath.js', '/fonts/../school/index.html', '/fonts/Nunito.woff2', '/fonts/a.woff', '/fonts/']) {
           const r = await getRaw(base, bad);
