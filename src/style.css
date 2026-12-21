@@ -484,6 +484,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .lost-acts > [data-fk="lost-close"] { margin-inline-start: auto; }
 .lost-next { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); border-top: 1px solid var(--rule); padding-top: var(--space-2); }
 .lost-next__text { margin: 0; font-weight: 600; }
+.lost-panel .ex-tag { white-space: normal; }   /* "El mismo movimiento con otros números" wraps on a phone */
+/* on a phone the panel takes the width of the list, under the line numbers too, and a little less padding */
+@media (max-width: 30rem) {
+  .lost-panel { margin-inline-start: -1.4rem; padding: var(--space-2) var(--space-3); }
+  .lost-acts > [data-fk="lost-close"] { margin-inline-start: 0; }
+}
 .next-offer { font-size: var(--step--1); color: var(--ink-2); background: var(--pen-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 .row.is-copy .line-input { color: var(--ink-3); }
 .keys-toggle { display: none; }

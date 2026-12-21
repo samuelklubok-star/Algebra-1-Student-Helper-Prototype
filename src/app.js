@@ -2775,6 +2775,7 @@
       try { panel = lostPanel(ctx, i, btn); } catch (e) { panel = null; }
       if (!panel) return;
       li.appendChild(panel);
+      lostPictureFill(panel, ctx, i);   // in the page first, so the picture is drawn for the width it gets
       btn.setAttribute('aria-expanded', 'true');
       btn.setAttribute('aria-controls', panel.id);
     });
@@ -2803,11 +2804,11 @@
       var el = null;
       if (part === 'from') el = lostFrom(pp.from);
       else if (part === 'plain') el = h('p', { class: 'lost-plain' }, h('span', { class: 'ex-tag', text: t('lost-plain-tag') }), ' ', mathNodes(pp.plain, true));
-      else if (part === 'picture') el = lostPicture(pp.picture, ctx, i);
+      else if (part === 'picture') { el = h('div', { class: 'lost-pic-slot' }); panel.lostPic = { pic: pp.picture, slot: el }; }
       else if (part === 'same') el = lostSame(pp.same);
       if (el) { panel.appendChild(el); drawn.push(part); }
     });
-    panel.setAttribute('data-parts', drawn.join(' '));
+    panel.setAttribute('data-parts', drawn.join(' '));   // (the picture's slot is filled, or taken away, once the panel is on the page)
     var acts = h('div', { class: 'coach-actions lost-acts' },
       h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'lost-helps', onclick: function () {
         LS.st = LOST.step(LS.st, { type: 'helps', key: key });
@@ -2838,21 +2839,35 @@
   }
   // (c) the move on the line before, on the example's own numbers; every word through the guard (vzSafe) against every
   // problem open now; not the picture the card already shows of the problem
-  function lostPicture(pic, ctx, i) {
-    var vis = pic.vis, model = vis.model, node = null, width = PC && PC.width, probs = ctx.against.map(function (a) { return a.problem; });
+  // (drawn for the slot's width, else at the config's width, scaled down: as the coach box's picture card)
+  function lostPicture(pic, ctx, i, room) {
+    var vis = pic.vis, model = vis.model, node = null, probs = ctx.against.map(function (a) { return a.problem; }), widths = [room, PC && PC.width].filter(function (w) { return !!w; });
     try {
-      if (V && V.models && V.models.indexOf(vis.model) >= 0) {
-        var sc = V.scene({ model: vis.model, mode: vis.mode, line: vis.line, focus: vis.focus, problem: pic.problem }, { width: width, example: true });
-        if (!sc.ok && vis.fallback && V.models.indexOf(vis.fallback) >= 0) { sc = V.scene({ model: vis.fallback, line: vis.line, focus: vis.focus, problem: pic.problem }, { width: width, example: true }); model = vis.fallback; }
-        if (i === 0 && model === ctx.cardModel) return null;
-        if (sc.ok && probs.every(function (Pr) { return vzSafe(sc, Pr); })) node = V.draw(sc, document, t);
-      } else if (P && typeof P[vis.model] === 'function') {
-        if (i === 0 && model === ctx.cardModel) return null;
-        var T2 = S.terms(vis.line), sc1 = T2 && T2.ok ? P[vis.model](T2, { width: width }) : null;
-        if (sc1 && sc1.ok && probs.every(function (Pr) { return !S.leakCheck(say(sc1.text), Pr); })) node = P.draw(sc1, document, say);
+      for (var k = 0; k < widths.length && !node; k++) {
+        var width = widths[k];
+        if (V && V.models && V.models.indexOf(vis.model) >= 0) {
+          var sc = V.scene({ model: vis.model, mode: vis.mode, line: vis.line, focus: vis.focus, problem: pic.problem }, { width: width, example: true });
+          model = vis.model;
+          if (!sc.ok && vis.fallback && V.models.indexOf(vis.fallback) >= 0) { sc = V.scene({ model: vis.fallback, line: vis.line, focus: vis.focus, problem: pic.problem }, { width: width, example: true }); model = vis.fallback; }
+          if (i === 0 && model === ctx.cardModel) return null;
+          if (sc.ok && probs.every(function (Pr) { return vzSafe(sc, Pr); })) node = V.draw(sc, document, t);
+        } else if (P && typeof P[vis.model] === 'function') {
+          if (i === 0 && model === ctx.cardModel) return null;
+          var T2 = S.terms(vis.line), sc1 = T2 && T2.ok ? P[vis.model](T2, { width: width }) : null;
+          if (sc1 && sc1.ok && probs.every(function (Pr) { return !S.leakCheck(say(sc1.text), Pr); })) node = P.draw(sc1, document, say);
+        }
       }
     } catch (e) { node = null; }
     return node ? h('div', { class: 'lost-pic', 'data-pic': model }, h('p', { class: 'lost-pic__cap' }, h('span', { class: 'ex-tag', text: t('lost-pic') })), h('div', { class: 'next-pic' }, node)) : null;
+  }
+  function lostPictureFill(panel, ctx, i) {
+    var L0 = panel.lostPic;
+    if (!L0) return;
+    panel.lostPic = null;
+    var el = lostPicture(L0.pic, ctx, i, L0.slot.clientWidth ? pmWidth(L0.slot) : null);
+    if (el) { L0.slot.parentNode.replaceChild(el, L0.slot); return; }
+    L0.slot.parentNode.removeChild(L0.slot);
+    panel.setAttribute('data-parts', (panel.getAttribute('data-parts') || '').split(' ').filter(function (x) { return x && x !== 'picture'; }).join(' '));
   }
   // (d) the same move on other numbers: the move's short template example (src/steps.js), finished by the engine
   function lostSame(tpl) {
