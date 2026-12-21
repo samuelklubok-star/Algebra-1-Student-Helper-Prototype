@@ -192,8 +192,8 @@ async function newPage(browser, opts) {
   dbg('goto');
   await page.goto('https://artifact.test/' + (opts.teacher === false ? (opts.query || '') : teacherQuery(opts.query)), { waitUntil: 'domcontentloaded' });
   dbg('loaded');
-  // a tree link opens the tree tab (Part A); the opening check-up opens it too (December 20, 2026)
-  await page.waitForSelector('#row-0', { state: /#(map|branch-|skill-)/.test(opts.query || '') || opts.openCheckup || process.env.E2E_OPEN_CHECKUP ? 'attached' : 'visible' });
+  // a tree link opens the tree tab (Part A); the opening check-up opens it too (December 20, 2026); a Regents link (trial step 5) a set
+  await page.waitForSelector('#row-0', { state: /#(map|branch-|skill-)/.test(opts.query || '') || /[?&]regents=1/.test(opts.query || '') || opts.openCheckup || process.env.E2E_OPEN_CHECKUP ? 'attached' : 'visible' });
   dbg('rows');
   await page.evaluate(() => Promise.race([document.fonts.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 3000))]));
   dbg('fonts');
@@ -13548,6 +13548,28 @@ async function keepProgressChecks(browser) {
   }
 }
 
+// trial step 5: the teacher's Regents review link: ?regents=1 opens a set at once, every topic mixed in, whatever the
+// student has done; &day=1 starts it "Like the real day"; without the link nothing changes
+async function regentsLinkChecks(browser) {
+  const STR = require('../src/strings.js');
+  for (const c of [{ q: '?regents=1', day: false, lang: 'en' }, { q: '?regents=1&day=1', day: true, lang: 'en' }, { q: '?lang=es&regents=1', day: false, lang: 'es' }]) {
+    const { page, ctx, errors } = await newPage(browser, { query: c.q, teacher: false });
+    await page.waitForSelector('#regents:not([hidden]) #rg-title');
+    const v = await page.evaluate(() => ({ topic: document.querySelector('#regents') && !document.getElementById('regents').hidden, practice: !document.getElementById('view-practice').hidden,
+      title: (document.getElementById('rg-title') || {}).textContent, focus: document.activeElement && document.activeElement.id, day: document.documentElement.classList.contains('is-rg-day'),
+      pick: !document.getElementById('pick-panel') || document.getElementById('pick-panel').hidden }));
+    ok('regents link (' + c.q + '): a Regents practice set opens at once on Practice, its first question focused, "Pick a problem" away', v.topic && v.practice && v.pick && v.focus === 'rg-title' && /1/.test(v.title || ''), JSON.stringify(v));
+    ok('regents link (' + c.q + '): "Like the real day" ' + (c.day ? 'on' : 'off'), v.day === c.day, JSON.stringify(v));
+    ok('regents link (' + c.q + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { page, ctx } = await newPage(browser, { teacher: false });
+    ok('regents link: without it, no set opens on a new visit', await page.evaluate(() => document.getElementById('regents').hidden));
+    await ctx.close();
+  }
+}
+
 async function smallChecks(browser) {
   const PDATA = require('../src/problems.js'), STR = require('../src/strings.js');
   const LIN1 = PDATA.problems.find((p) => p.id === 'lin-1');
@@ -20096,6 +20118,7 @@ let browser;
   if (process.env.E2E_ONLY === 'teacher-app') { await teacherAppChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'small') { await smallChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'regents-link') { await regentsLinkChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'keep') { await keepProgressChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'guess') { await guessChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'selfhost') { await selfhostChecks(browser); await finish(); return; }
@@ -26270,6 +26293,7 @@ let browser;
   await selfhostChecks(browser);
   await guessChecks(browser);
   await keepProgressChecks(browser);
+  await regentsLinkChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);

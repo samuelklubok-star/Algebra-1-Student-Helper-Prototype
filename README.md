@@ -508,6 +508,10 @@ Some schools want the checker without any AI. Whoever hosts the page turns this 
 - `node scripts/school-page.js` still writes `dist/school.html` (the standalone page with the school line, loading its
   fonts and math.js from Google Fonts and jsDelivr) for a host that wants that one file.
 
+A teacher's links work on the folder's page as on any copy (`?skill=`, `?standard=`, `?set=`, `?p=`, `&unit=`); `?regents=1`
+opens a Regents-format practice set at once, every topic mixed in (`&day=1`: "Like the real day"). The one-page guide for
+a teacher in a school trial is [`docs/trial-teacher-guide.md`](docs/trial-teacher-guide.md).
+
 The server sends every page the same way as the folder: `/math.js` and `/fonts/…` come from the server itself (from
 `dist/school/`), never from another host.
 
