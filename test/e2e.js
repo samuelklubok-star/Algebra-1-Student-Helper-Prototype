@@ -1844,9 +1844,9 @@ async function quickChecks(browser) {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
     await qcOpen(page);
     const intro = await text(page, '#tree-diag');
-    const minutes = Math.round((QC_CFG.maxQuestions * 35 + QC_CFG.maxCards * QC_CFG.secondsPerCard) / 60);
-    ok('quick: the intro says what it is for and how long (the minutes in the note under its optional button), never "test"', intro.includes('Quick check-up') && intro.includes('Show what you already know, so you can skip ahead.') && intro.includes('Check what I already know (optional)') &&
-      intro.includes('About ' + minutes + ' minutes. Skip it if you like.') && !/New here/.test(intro) && !/\btest\b|\bscore\b/i.test(intro), intro);
+    // (since December 20, 2026 the note says "A few quick cards." and never a number of minutes: "not like a standardized test")
+    ok('quick: the intro says what it is for and that it is short (the note under its optional button, no minutes), never "test"', intro.includes('Quick check-up') && intro.includes('Show what you already know, so you can skip ahead.') && intro.includes('Check what I already know (optional)') &&
+      intro.includes('A few quick cards. Skip it if you like.') && !/minute/i.test(intro) && !/New here/.test(intro) && !/\btest\b|\bscore\b/i.test(intro), intro);
     await page.focus('#qc-start');
     await page.keyboard.press('Enter');
     let sc = await qcScreen(page);
@@ -1864,7 +1864,7 @@ async function quickChecks(browser) {
     sc = await qcScreen(page);
     ok('quick, keyboard: "I can do this": the question, focus on its heading', sc.kind === 'question' && sc.skill === QC_CFG.entry.foundations && sc.focus === 'qc-head', JSON.stringify(sc));
     await tabKey(page);
-    ok('quick, keyboard: Tab reaches the answer box (labelled)', await page.evaluate(() => document.activeElement.id === 'qc-answer' && document.activeElement.getAttribute('aria-label') === 'Your final answer'));
+    ok('quick, keyboard: Tab reaches the answer box (labelled "Your answer" since December 20, 2026)', await page.evaluate(() => document.activeElement.id === 'qc-answer' && document.activeElement.getAttribute('aria-label') === 'Your answer'));
     await page.keyboard.type('%%%'); await page.keyboard.press('Enter');
     ok('quick: an answer the checker can\'t read gets one more try, focus stays in the box', (await qcScreen(page)).key === sc.key && (await text(page, '#qc-note')).includes('can’t read') && (await page.evaluate(() => document.activeElement.id)) === 'qc-answer');
     await page.fill('#qc-answer', qcAnswerOf(sc.key)); await page.keyboard.press('Enter');
@@ -2011,7 +2011,7 @@ async function quickChecks(browser) {
     await page.click('.te-card[data-unit="expressions"]:visible');
     await page.waitForSelector('.te-branch[data-unit="expressions"]');
     const offer = await page.$('#qc-offer');
-    ok('quick: a tap on the world map: the quiet line in the region\'s header, focus never on it', !!offer && (await text(page, '#qc-offer')).includes('Quick check for this region: about') &&
+    ok('quick: a tap on the world map: the quiet line in the region\'s header, focus never on it', !!offer && (await text(page, '#qc-offer')).includes('A quick check for this region: just a few cards.') &&
       (await page.evaluate(() => !document.getElementById('qc-offer').contains(document.activeElement))) && !(await page.$('#qc-offer[role="dialog"], #qc-offer[role="alert"]')));
     await page.click('#qc-offer-no');
     ok('quick: "Not now": the line goes', !(await page.$('#qc-offer')));
@@ -4134,7 +4134,7 @@ async function usedChecks(browser) {
   }
   // (8) usedSkills.maxRegions (src/tree-config.js) caps the small maps; the line still names every used skill
   for (const n of [0, 1]) {
-    const init = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.usedSkills) v.usedSkills.maxRegions = ' + n + '; c = v; } }); })();';
+    const init = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.usedSkills) v.usedSkills.maxRegions = ' + n + '; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
     const { page, ctx, errors } = await newPage(browser, { init });
     await ownType(page);
     await ownSolve(page);
@@ -4436,8 +4436,8 @@ async function usedChecks(browser) {
   // Both under credit 'all' (step K made 'used' the default: "Show the skills it used" then sends the step skills'
   // credit, which section 4u checks), so this still shows the display alone changes no credit.
   {
-    const ALL = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.progress) v.progress.done.credit = "all"; c = v; } }); })();';
-    const OFF = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.usedSkills) v.usedSkills.light = false; if (v && v.progress) v.progress.done.credit = "all"; c = v; } }); })();';
+    const ALL = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) v.progress.done.credit = "all"; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+    const OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.usedSkills) v.usedSkills.light = false; if (v && v.progress) v.progress.done.credit = "all"; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
     const record = async (init) => {
       const P = await newPage(browser, init ? { init } : {});
       await ownType(P.page);
@@ -4555,7 +4555,7 @@ async function usedChecks(browser) {
 // student moves on. Credit 'all' gives the old record. E2E_ONLY=usedcredit runs these checks alone.
 async function usedCreditChecks(browser) {
   const STEP = 'found-one-step-equation';   // 3x + 5x + 4 = 20 lists lin-combine-first; its last step is a one-step equation
-  const ALL = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.progress) v.progress.done.credit = "all"; c = v; } }); })();';
+  const ALL = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) v.progress.done.credit = "all"; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
   const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
   const solveTyped = async (page, problem, lines) => { await ownType(page, problem); await moreClick(page, '#btn-clear'); await typeLines(page, lines || OWN_LINES); await page.waitForSelector('#tree-strip[data-sig]'); };
   const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
