@@ -36248,6 +36248,10 @@ StepCheckBoot.add("app.js", (function () {
     var m = document.querySelector('meta[name="stepcheck-school"]');
     return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
   })();
+  var TEACHER_PAGE = (function () {
+    var m = document.querySelector('meta[name="stepcheck-teacher-page"]');
+    return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
+  })();
   var RESIZE_WAIT_MS = 150, LIVE_QUIET_MS = 100, EXPLORE_TICK_MS = 1000, GUARD_LOG_SHOWN = 8;
   function t(key, params) {
     var table = T[lang] || T.en, text = table[key] != null ? table[key] : T.en[key];
@@ -47996,8 +48000,14 @@ StepCheckBoot.add("app.js", (function () {
   function teacherInit() {
     state.teacher = false;
     var row = $('teacher-toggle-row'), box = $('teacher-word');
-    if (SCHOOL) { if (row) row.parentNode.removeChild(row); if (box) box.parentNode.removeChild(box); return; }
-    if (TEACHER_LINK) { if (box) box.parentNode.removeChild(box); MK.allowed = true; teacherSwitchShow(); return; }
+    if (SCHOOL && !TEACHER_PAGE) { if (row) row.parentNode.removeChild(row); if (box) box.parentNode.removeChild(box); return; }
+    if (TEACHER_LINK || TEACHER_PAGE) {
+      if (box) box.parentNode.removeChild(box);
+      MK.allowed = true; teacherSwitchShow();
+      var fold = TEACHER_PAGE ? $('for-teachers') : null;
+      if (fold) fold.open = true;
+      return;
+    }
     var word = teacherWord(), parent = row.parentNode;
     parent.removeChild(row);
     teacherToolsOut();

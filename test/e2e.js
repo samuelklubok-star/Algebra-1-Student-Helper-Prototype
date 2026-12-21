@@ -13321,6 +13321,84 @@ async function cardCodeChecks(browser) {
   }
 }
 
+// trial step 1, no third party: the static-host folder dist/school/, the teacher's copy dist/school-teacher.html and the
+// pages the server sends work with every request to another host refused, and the teacher view's switch is on the
+// teacher's copy only
+async function selfhostChecks(browser) {
+  const httpMod = require('http'), fsMod = require('fs'), pathMod = require('path');
+  const DIR = pathMod.join(__dirname, '..', 'dist', 'school');
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.woff2': 'font/woff2', '.css': 'text/css' };
+  // a plain static host: the folder as it is, nothing else
+  const stat = httpMod.createServer((q, s) => {
+    const u = decodeURIComponent(q.url.split('?')[0]); const f = pathMod.join(DIR, u === '/' ? 'index.html' : u);
+    if (!f.startsWith(DIR + pathMod.sep) || !fsMod.existsSync(f) || fsMod.statSync(f).isDirectory()) { s.writeHead(404); s.end(); return; }
+    s.writeHead(200, { 'content-type': TYPES[pathMod.extname(f)] || 'application/octet-stream' }); s.end(fsMod.readFileSync(f));
+  });
+  await new Promise((r) => stat.listen(0, '127.0.0.1', r));
+  const { createServer: makeServer } = require('../server/index.js');
+  const app = makeServer({ apiKey: '', school: true, log: () => {} });
+  await new Promise((r) => app.listen(0, '127.0.0.1', r));
+  const statBase = 'http://127.0.0.1:' + stat.address().port, appBase = 'http://127.0.0.1:' + app.address().port;
+  const open = async (url, size) => {
+    const ctx = await browser.newContext({ viewport: size || { width: 1280, height: 800 } });
+    const outside = [], errors = [];
+    await ctx.route('**/*', (r) => { const u = r.request().url(); if (/^(http:\/\/127\.0\.0\.1[:/]|file:|data:|blob:)/.test(u)) r.continue(); else { outside.push(u); r.abort(); } });
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(url);
+    await page.waitForSelector('#row-0', { timeout: 30000 });
+    return { ctx, page, outside, errors };
+  };
+  const faces = (page) => page.evaluate(async () => {
+    const out = {};
+    for (const f of ['400 16px "Atkinson Hyperlegible Next"', '600 16px "Lexend"', '800 16px "Nunito"']) out[f] = (await document.fonts.load(f)).length;
+    return out;
+  });
+  const flagged = async (page) => {
+    await page.click('#tab-custom').catch(() => {});
+    await customProblem(page, 'Solve 2(x + 3) = 14');
+    await page.fill('#line-0', '2x + 3 = 14');
+    await page.click('#btn-check');
+    await page.waitForSelector('.row.is-wrong');
+    return page.evaluate(() => document.getElementById('feedback-body').textContent);
+  };
+  const cases = [
+    { name: 'static host', url: statBase + '/', teacher: false },
+    { name: 'static host with ?teacher=1', url: statBase + '/?teacher=1', teacher: false },
+    { name: 'server (SCHOOL_MODE=on)', url: appBase + '/?teacher=1', teacher: false },
+    { name: 'teacher copy (a file)', url: 'file://' + pathMod.join(__dirname, '..', 'dist', 'school-teacher.html'), teacher: true }
+  ];
+  for (const c of cases) {
+    const { ctx, page, outside, errors } = await open(c.url);
+    const f = await faces(page);
+    ok('selfhost (' + c.name + '): math.js is there and the three faces load', await page.evaluate(() => typeof window.math === 'object') && Object.values(f).every((n) => n >= 1), JSON.stringify(f));
+    const fb = await flagged(page);
+    ok('selfhost (' + c.name + '): a slip is flagged and named', /distributive/.test(fb), fb.slice(0, 120));
+    const v = await page.evaluate(() => ({ sw: !!document.getElementById('teacher-toggle'), word: !!document.getElementById('teacher-word'), note: !document.getElementById('school-note').hidden, ai: (document.getElementById('ai-pill') || {}).hidden }));
+    ok('selfhost (' + c.name + '): school note shown; the teacher switch ' + (c.teacher ? 'there' : 'not in the page'), v.note && v.sw === c.teacher && !v.word, JSON.stringify(v));
+    if (c.teacher) {
+      const fold = await page.evaluate(() => document.getElementById('for-teachers').open);
+      await page.check('#teacher-toggle');
+      await page.waitForSelector('#teacher:not([hidden])');
+      const tv = await page.evaluate(() => document.getElementById('teacher').textContent);
+      ok('selfhost (teacher copy): "For teachers" is open, and the teacher view turns on and shows its rows', fold && tv.length > 100, tv.slice(0, 120));
+    }
+    ok('selfhost (' + c.name + '): no request left for another host', outside.length === 0, outside.slice(0, 4).join(' '));
+    ok('selfhost (' + c.name + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // a phone on the static host, Spanish: the same, and nothing stored
+  {
+    const { ctx, page, outside, errors } = await open(statBase + '/?lang=es', { width: 360, height: 740 });
+    const fb = await flagged(page);
+    ok('selfhost (es, 360 px): a slip is flagged, in Spanish, no outside request, no sideways scroll, nothing stored', /distributiva/.test(fb) && outside.length === 0 && errors.length === 0 &&
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ''), fb.slice(0, 100) + ' ' + outside.join(' '));
+    await ctx.close();
+  }
+  await new Promise((r) => stat.close(r));
+  await new Promise((r) => app.close(r));
+}
+
 async function smallChecks(browser) {
   const PDATA = require('../src/problems.js'), STR = require('../src/strings.js');
   const LIN1 = PDATA.problems.find((p) => p.id === 'lin-1');
@@ -19486,6 +19564,7 @@ let browser;
   if (process.env.E2E_ONLY === 'classes') { await classTotalsChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'small') { await smallChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'selfhost') { await selfhostChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'regents-day') { await regentsDayChecks(browser); await finish(); return; }
   // E2E_ONLY=answer-only: build step 2, "answer only" on the card and the line after answers tried with no work
   if (process.env.E2E_ONLY === 'answer-only') { await answerOnlyChecks(browser); await finish(); return; }
@@ -25647,6 +25726,7 @@ let browser;
   await briefChecks(browser);
   await regentsDayChecks(browser);
   await smallChecks(browser);
+  await selfhostChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);

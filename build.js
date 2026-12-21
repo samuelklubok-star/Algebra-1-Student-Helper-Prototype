@@ -227,9 +227,35 @@ fs.writeFileSync(path.join(__dirname, 'dist', 'full.html'), '<!doctype html>\n<h
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
   fullHtml.slice(0, fullSplit) + '</head>\n<body>\n' + fullHtml.slice(fullSplit) + '</body>\n</html>\n');
 fs.writeFileSync(path.join(__dirname, 'dist', 'teacher.html'), teacher);
+
+// Trial step 1, no third party (scripts/self-host.js): the same student page with its fonts and math.js from the host
+// itself, so no outside host sees a student and a school's web filter can't block half the page.
+//   dist/school/          the folder a static host serves as it is: index.html (school mode on: no AI coach, no photo
+//                         reader, no teacher view), math.js, fonts/*.woff2, and fonts.css (the font rules server/index.js
+//                         puts in the pages it sends, which then load /math.js and /fonts/ from this folder)
+//   dist/school-teacher.html  the teacher's copy: the same page in one file (fonts and math.js inside), school mode on
+//                         and the teacher view's switch kept; it stays on the teacher's own device, never on the host
+const SH = require('./scripts/self-host.js');
+const { schoolHtml } = require('./server/index.js');
+const shellFaces = SH.googleFaces((fontsTag.match(/href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"/) || [])[1]);
+SH.FACES.forEach((f) => {
+  if (String(shellFaces[f.family]) !== String(f.weights)) throw new Error('scripts/self-host.js FACES: ' + f.family + ' ' + f.weights + ', src/shell.html asks Google Fonts for ' + shellFaces[f.family]);
+});
+if (Object.keys(shellFaces).length !== SH.FACES.length) throw new Error('scripts/self-host.js FACES do not list every face src/shell.html loads');
+const schoolDir = path.join(__dirname, 'dist', 'school');
+fs.rmSync(schoolDir, { recursive: true, force: true });
+fs.mkdirSync(path.join(schoolDir, 'fonts'), { recursive: true });
+const schoolAssets = SH.assets();
+Object.keys(schoolAssets).forEach((f) => fs.writeFileSync(path.join(schoolDir, f), schoolAssets[f]));
+fs.writeFileSync(path.join(schoolDir, 'fonts.css'), SH.fontCss({ fonts: 'fonts/' }));
+const schoolIndex = schoolHtml(SH.page(standalone, { fonts: 'fonts/', mathjs: 'math.js' }));
+fs.writeFileSync(path.join(schoolDir, 'index.html'), schoolIndex);
+const teacherCopy = SH.teacherCopy(schoolHtml(SH.page(standalone, { inline: true })));
+fs.writeFileSync(path.join(__dirname, 'dist', 'school-teacher.html'), teacherCopy);
 fs.writeFileSync(path.join(__dirname, 'dist', 'pictures-dev.html'), dev);
 fs.writeFileSync(path.join(__dirname, 'dist', 'tree-explorer.html'), explorer);
 // sizes in bytes as written (UTF-8), not characters: the math signs and the Spanish words take more than one byte
 const kb = (text) => (Buffer.byteLength(text, 'utf8') / 1024).toFixed(1) + ' KB';
 console.log('built dist/algebra-step-checker.html (' + kb(html) + '), dist/standalone.html (' + kb(standalone) + '), dist/full.html (core off), dist/teacher.html (' + kb(teacher) + '), dist/pictures-dev.html (' + kb(dev) + ') and dist/tree-explorer.html (' + kb(explorer) + ')');
+console.log('no third party: dist/school/ (index.html ' + kb(schoolIndex) + ', math.js, ' + (Object.keys(schoolAssets).length - 1) + ' font files) and dist/school-teacher.html (' + kb(teacherCopy) + ')');
 console.log('student page: ' + pageData.length + ' data pieces packed (' + kb(JSON.stringify(pageData.map((d) => d.value)).slice(1, -1)) + ' of JSON as ' + kb(Object.values(packed).join('')) + ' of text), ' + (commentsSaved / 1024).toFixed(1) + ' KB of comments left out of ' + stripped.filter((r) => r.stripped).length + ' of ' + stripped.length + ' code files');

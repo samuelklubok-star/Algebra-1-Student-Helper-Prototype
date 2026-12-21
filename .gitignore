@@ -3,5 +3,6 @@ test/screens/
 .DS_Store
 .env
 server/.data/
-# school mode copy (node scripts/school-page.js): made by whoever hosts it, never committed
+# the one-file school mode copy (node scripts/school-page.js): made by whoever hosts it, never committed. The trial's
+# folder dist/school/ and the teacher's copy dist/school-teacher.html are written by npm run build and committed.
 dist/school.html
