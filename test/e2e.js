@@ -3477,7 +3477,7 @@ async function glossChecks(browser) {
     const far = await page.evaluate(() => ({ y: window.scrollY, card: document.getElementById('gl-pop').getBoundingClientRect().height, wordGone: document.querySelector('#problem-line .gl-term').getBoundingClientRect().bottom < 0 }));
     await page.mouse.click(3, 897);
     const farAfter = await page.evaluate(() => ({ y: window.scrollY, wordGone: document.querySelector('#problem-line .gl-term').getBoundingClientRect().bottom < 0 }));
-    ok('gloss, mouse: a tap far down the page closes the card without scrolling the page back up to the word', far.wordGone && far.y > 300 && (await card(page)) === null && farAfter.wordGone && farAfter.y >= far.y - far.card - 40 && (await focusOn(page)) === 'word:Solve', JSON.stringify([far, farAfter, await focusOn(page)]));
+    ok('gloss, mouse: a tap far down the page closes the card without scrolling the page back up to the word', far.wordGone && far.y > 300 && (await card(page)) === null && farAfter.y >= far.y - far.card - 40 /* ("Marked Work": the page is shorter, so with the card gone the word may be back in the window by itself; the page did not jump to it) */ && (await focusOn(page)) === 'word:Solve', JSON.stringify([far, farAfter, await focusOn(page)]));
     await page.evaluate(() => window.scrollTo(0, 0));
     // the Close button by mouse
     await page.click(LINE);

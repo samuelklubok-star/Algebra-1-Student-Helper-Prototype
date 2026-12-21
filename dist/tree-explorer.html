@@ -2306,6 +2306,13 @@ body:has(> .page--app) { background: var(--sheet); }
   .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; }
 }
 .page--app .pm-demo.is-on { background: var(--pen-soft); border-color: var(--pen); }
+@media (max-width: 39.99rem) {
+  .page--app #tree-diag.diag { border-inline: 0; margin-inline: -16px; padding: var(--space-4) 16px var(--space-5); max-width: none; }
+  .page--app #tree-diag .qc-start-point { overflow-wrap: anywhere; }
+}
+@media (forced-colors: active) { .page--app .pm-demo.is-on { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; } .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; } }
+@media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 39.99rem) { #work > .gl-pop { width: auto; max-width: min(22rem, calc(100% - 32px)); } }
 
 :root {
   --te-sheet-shadow: 0 -8px 28px rgba(40, 24, 12, .22);
@@ -5919,6 +5926,13 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         var nb = rootEl.querySelector('.te-node[data-id="' + r.skill + '"]');
         var sheet = win.getComputedStyle && win.getComputedStyle(els.panel).position === 'fixed';
         if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: sheet ? 'start' : 'nearest' });
+        // the page may still add to the drawer and the skills in this same task (their marks, the panel's words), which can
+        // move the skill: look again on the next frame and bring it back into view if it moved out
+        if (nb && win.requestAnimationFrame) win.requestAnimationFrame(function () {
+          if (st.skill !== r.skill || !nb.isConnected || !nb.getBoundingClientRect) return;
+          var box0 = nb.getBoundingClientRect(), vh0 = win.innerHeight || doc.documentElement.clientHeight;
+          if (box0.top < 0 || box0.bottom > vh0) nb.scrollIntoView({ block: sheet ? 'start' : 'nearest' });
+        });
         // the tree's fonts load when it first shows; once they swap in, bring the skill back into view if the new text
         // sizes moved it out (and the same skill is still the one shown)
         if (nb && doc.fonts && doc.fonts.status !== 'loaded' && doc.fonts.ready && typeof doc.fonts.ready.then === 'function') {

@@ -1647,6 +1647,13 @@
         var nb = rootEl.querySelector('.te-node[data-id="' + r.skill + '"]');
         var sheet = win.getComputedStyle && win.getComputedStyle(els.panel).position === 'fixed';
         if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: sheet ? 'start' : 'nearest' });
+        // the page may still add to the drawer and the skills in this same task (their marks, the panel's words), which can
+        // move the skill: look again on the next frame and bring it back into view if it moved out
+        if (nb && win.requestAnimationFrame) win.requestAnimationFrame(function () {
+          if (st.skill !== r.skill || !nb.isConnected || !nb.getBoundingClientRect) return;
+          var box0 = nb.getBoundingClientRect(), vh0 = win.innerHeight || doc.documentElement.clientHeight;
+          if (box0.top < 0 || box0.bottom > vh0) nb.scrollIntoView({ block: sheet ? 'start' : 'nearest' });
+        });
         // the tree's fonts load when it first shows; once they swap in, bring the skill back into view if the new text
         // sizes moved it out (and the same skill is still the one shown)
         if (nb && doc.fonts && doc.fonts.status !== 'loaded' && doc.fonts.ready && typeof doc.fonts.ready.then === 'function') {
