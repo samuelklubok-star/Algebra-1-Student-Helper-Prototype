@@ -510,6 +510,14 @@ own loader: what is typed stays in the page's memory until it is loaded or the p
 browser's own "Leave this page?" question; the page decides to ask from the number of done skills it already holds in
 memory, and from whether the student copied or saved a code, which it keeps in memory too. Nothing is stored or sent.
 
+## Hosting: the page's ETag and the slip cap (trial step 7, December 2026)
+
+The server now sends each page with an ETag: a hash of the page itself, the same for every student and every visit
+until the page changes, so it tells nothing about who asked. A browser that already has the page asks whether it
+changed and gets "not changed" instead of the page again; the browser's own cache keeps the page as it always could.
+The slip cap keeps at most 3,000 problem-and-mistake pairs per class per day, which only limits what the file can grow
+to. Nothing new is stored or sent. `docs/hosting.md` says what to ask of a host, its own logs included.
+
 ## How a finished problem was finished (trial step 6, December 2026)
 
 A finished problem's class message carries one more word, `path`: how it was finished (`clean`: no line flagged and no

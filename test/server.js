@@ -104,6 +104,35 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     ok('page: HEAD answers 200 with no body', hd.statusCode === 200 && hd.headers['content-encoding'] === 'gzip');
   });
 
+  // ---------------------------------------------------------------- the page's ETag and the slip cap (trial step 7)
+  {
+    const getRaw = (base, p, hdr) => new Promise((resolve, reject) => { require('http').get(base + p, { headers: Object.assign({ 'accept-encoding': 'identity' }, hdr || {}) }, (res) => { const b = []; res.on('data', (c) => b.push(c)); res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(b) })); }).on('error', reject); });
+    await withServer({}, async (base) => {
+      const a = await getRaw(base, '/');
+      ok('etag: the page has an ETag and still says no-cache', a.status === 200 && /^"[A-Za-z0-9_-]{27}"$/.test(a.headers.etag || '') && a.headers['cache-control'] === 'no-cache', a.headers);
+      const b = await getRaw(base, '/', { 'if-none-match': a.headers.etag });
+      ok('etag: asked again with it, a 304 with no body', b.status === 304 && b.body.length === 0 && b.headers.etag === a.headers.etag, b.status + ' ' + b.body.length);
+      const c = await getRaw(base, '/', { 'if-none-match': '"something-else"' });
+      ok('etag: another ETag gets the page', c.status === 200 && c.body.equals(a.body));
+      const g = await getRaw(base, '/', { 'accept-encoding': 'gzip', 'if-none-match': a.headers.etag });
+      ok('etag: the same ETag holds for the gzipped page (it is the page as sent before gzip)', g.status === 304, String(g.status));
+      const t1 = await getRaw(base, '/teacher'), t2 = await getRaw(base, '/teacher', { 'if-none-match': t1.headers.etag });
+      ok('etag: the teacher page too, its own headers kept on the 304', t2.status === 304 && (t2.headers['content-security-policy'] || '').includes("frame-ancestors 'none'"), t2.headers);
+    });
+    const CL = require('../server/classes.js');
+    ok('slip cap: a number well above a real class', CL.SLIP_KEYS_MAX >= 2000);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-cap-')); tempDirs.push(dir);
+    const store = CL.createClassStore({ file: path.join(dir, 'c.json'), now: () => Date.UTC(2026, 11, 10, 15), log: () => {}, max: 5, slips: true, slipMin: 1 });
+    const made = store.create();
+    let pairs = 0;
+    for (const p of CL.PROBLEM_IDS.slice(0, 60)) { store.record({ code: made.code, problem: p, outcome: 'unfinished', mistakes: CL.MISTAKE_IDS.slice(0, 60) }); pairs += 60; }
+    const day = JSON.parse(JSON.stringify(store.totals(made.code, made.key)));
+    store.flush(); store.close();
+    const saved = JSON.parse(fs.readFileSync(path.join(dir, 'c.json'), 'utf8'));
+    const d = Object.values(saved.classes)[0].days, slips = Object.values(d)[0].slips;
+    ok('slip cap: ' + pairs + ' pairs posted, at most ' + CL.SLIP_KEYS_MAX + ' kept for the day, every mistake count still grows', Object.keys(slips).length === CL.SLIP_KEYS_MAX && Object.values(day.periods.today.mistakes).every((n) => n === 60), Object.keys(slips).length);
+  }
+
   // ---------------------------------------------------------------- how a finished problem was finished (trial step 6)
   {
     const CL = require('../server/classes.js');

@@ -265,7 +265,13 @@ function createServer(options) {
     fs.readFile(file, (err, html) => {
       if (err) { send(res, 500, { error: 'page_missing', hint: 'Run npm run build first.' }); done(500); return; }
       if (change) html = change(html);
-      const head = Object.assign({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'accept-encoding' }, headers);
+      // trial step 7: an ETag (a hash of the page as sent), so a phone that has the page already asks "has it changed?"
+      // and gets a 304 with no body, not 1.1 MB again; "no-cache" still makes it ask every time
+      const etag = '"' + require('crypto').createHash('sha256').update(html).digest('base64url').slice(0, 27) + '"';
+      if (String(req.headers['if-none-match'] || '').split(/\s*,\s*/).indexOf(etag) >= 0) {
+        res.writeHead(304, Object.assign({ etag, 'cache-control': 'no-cache', vary: 'accept-encoding' }, headers)); res.end(); done(304); return;
+      }
+      const head = Object.assign({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'accept-encoding', etag }, headers);
       const end = (body, extra) => { res.writeHead(200, Object.assign(head, extra)); res.end(req.method === 'HEAD' ? undefined : body); done(200); };
       if (!readsGzip(req.headers['accept-encoding'])) { end(html); return; }
       const kept = zipped.get(file);

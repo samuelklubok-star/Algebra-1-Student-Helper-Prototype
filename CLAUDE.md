@@ -378,6 +378,11 @@ this one describes the layout at more length, file by file. If they disagree, th
   the spring trial's setup (the class's page from `dist/school/`, the teacher's copy, the links, save and card codes,
   paper, the projector, what to keep). `test/e2e.js` `E2E_ONLY=regents-link` (`newPage` waits for `#row-0` attached on a
   Regents link).
+- Hosting (trial step 7): `docs/hosting.md` (the no-server setup: `dist/school/` on a static host, the teacher's copy
+  kept off it; the server setup: one process, a persistent disk, `SCHOOL_MODE=on`, `CLASS_DATA_FILE`, `CLASS_MAX=1` once
+  the class code is made, the host's own logs). `server/index.js` sends each page with an ETag (a hash of the page as
+  sent) and answers a matching `If-None-Match` with 304; `server/classes.js` keeps at most `SLIP_KEYS_MAX` (3,000)
+  problem-and-mistake pairs per class per day (past it the mistake counts still grow). `test/server.js`.
 - `src/cardcode.js` – the card code (ideas step 6): the closed hand-off card behind "Show your teacher" as a short code a
   teacher types on their own screen. `card(d, { times, gaps })` (the card as plain data from `src/progress.js`
   `handoff()`'s result: `d.short`, the focus row's most repeated mistake for "the same mistake n times", the foundation

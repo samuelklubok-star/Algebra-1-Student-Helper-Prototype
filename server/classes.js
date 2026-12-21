@@ -30,6 +30,10 @@ const OUTCOMES = ['finished', 'unfinished'];
 // shown (the full worked solution came up), answer (the answer alone on a problem with steps). Counts only.
 const PATHS = ['clean', 'alone', 'help', 'shown', 'answer'];
 const DAY_MS = 24 * 60 * 60 * 1000;
+// trial step 7: the most problem-and-mistake pairs one class keeps for one day (its slips). A real class meets a few
+// hundred; without a cap, anyone with the class code could post every pair (1,352 problems × 84 mistakes) every day and
+// grow the file by megabytes, which the server writes out whole. Past the cap a day's mistake counts still grow.
+const SLIP_KEYS_MAX = 3000;
 
 function normalizeCode(s) { return typeof s === 'string' ? s.toUpperCase().replace(/[^0-9A-Z]/g, '') : ''; }
 function validCode(s) { return CODE_RE.test(normalizeCode(s)); }
@@ -248,7 +252,8 @@ function createClassStore(opts) {
       }
       new Set(ev.mistakes || []).forEach((m) => {
         day.mistakes[m] = (day.mistakes[m] || 0) + 1;
-        if (keepSlips) day.slips[SLIP_KEY(ev.problem, m)] = (day.slips[SLIP_KEY(ev.problem, m)] || 0) + 1;
+        const sk = SLIP_KEY(ev.problem, m);
+        if (keepSlips && (day.slips[sk] || Object.keys(day.slips).length < SLIP_KEYS_MAX)) day.slips[sk] = (day.slips[sk] || 0) + 1;
       });
       writeSoon();
       return true;
@@ -284,4 +289,4 @@ function createClassStore(opts) {
 }
 
 // normalizeCode, validCode, CODE_ALPHABET, PROBLEM_IDS and MISTAKE_IDS are exported for tests to reach; nothing reads them today.
-module.exports = { createClassStore, validateEvent, normalizeCode, validCode, RETENTION_DAYS, CODE_ALPHABET, PROBLEM_IDS, MISTAKE_IDS, PATHS, dayIn, addDays };
+module.exports = { createClassStore, validateEvent, normalizeCode, validCode, RETENTION_DAYS, CODE_ALPHABET, PROBLEM_IDS, MISTAKE_IDS, PATHS, SLIP_KEYS_MAX, dayIn, addDays };
