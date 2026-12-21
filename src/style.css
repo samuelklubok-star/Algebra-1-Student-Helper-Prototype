@@ -1,56 +1,63 @@
-/* Layout: one centered column, like a single sheet of graph paper on a desk.
-   The work area is the sheet itself: soft grid squares, a soft coral margin rule, and line numbers in the margin.
+/* "Marked Work" (docs/design-direction.md): an exercise book a teacher has read. The student's lines are written in
+   their own pen on ruled graph paper with a margin rule; the marks on the page (a tick on a line that follows, the
+   coach's note in the margin) are the teacher's green; the line to look at again gets the amber highlighter.
    Design tokens (docs/design-system.md is the reference; test/tokens.js checks every pair it lists):
-   light is the default; dark follows the device unless data-theme="light", or data-theme="dark" on <html>; the two
-   dark blocks hold the same values. An accent (data-accent on <html>) changes only --pen, --pen-ink, --pen-soft and,
-   through --pen, --focus. Color literals live only in custom property declarations. */
+   light is the default; dark ("lamplight") follows the device unless data-theme="light", or data-theme="dark" on <html>;
+   the two dark blocks hold the same values. The Display panel's colour (data-accent on <html>) is the colour of the
+   student's own pen and changes only --pen, --pen-ink, --pen-soft and, through --pen, --focus: paper, graphite, the
+   teacher's green and the highlighter never change. Color literals live only in custom property declarations. */
 :root {
-  --desk: #fff7ef;
-  --sheet: #ffffff;
-  --grid: #f1e7dc;
-  --margin-rule: #f3c0b6;
-  --ink: #1f2430;
-  --ink-2: #4a4553;
-  --ink-3: #655d68;   /* 4.5:1 or more on the desk, the sheet and every soft tint, in every accent */
-  --pen: #0f766e;
+  --desk: #efebe1;     /* behind the sheet on a wide screen */
+  --sheet: #fbf9f4;    /* the paper: the sheet and, on a phone, the whole page */
+  --grid: #e4ded0;     /* the ruling */
+  --margin-rule: #d98c7a;   /* the exercise book's margin line: decoration only */
+  --ink: #23262c;      /* graphite */
+  --ink-2: #4b4f57;
+  --ink-3: #5d6169;    /* 4.5:1 or more on the desk, the paper and every soft tint */
+  --pen: #1e3a6e;      /* the student's pen (blue-black): their own lines and the one primary action */
   --pen-ink: #ffffff;
-  --pen-soft: #ddf3ef;
+  --pen-soft: #e7ebf2;
   --focus: var(--pen);
-  --mark: #ffc93c;
-  --mark-soft: #fff1c4;
-  /* dark text on the yellow --mark: the same in light and dark (the yellow stays light in both) */
-  --on-mark: #1f2430;
-  --celebrate: #ee5f53;   /* coral: decoration and celebration only, never a status */
-  --celebrate-soft: #ffe5e0;
-  --on-celebrate: #1f2430;
-  --ok: #1d7543;
-  --ok-soft: #e2f3e7;
-  --warn: #9c3770;   /* "look again": a calm berry plum, 39 degrees of hue away from the coral; never red */
-  --warn-soft: #f9e6f0;
+  --mark: #f2c94c;     /* the amber highlighter */
+  --mark-soft: #f9ecc4;
+  /* graphite on the amber --mark: the same in light and dark (the highlighter stays light in both) */
+  --on-mark: #23262c;
+  --celebrate: #2e6b4a;   /* the "Done" stamp: the teacher's green; decoration, never a status by itself */
+  --celebrate-soft: #e3ede5;
+  --on-celebrate: #ffffff;
+  --ok: #2e6b4a;       /* the teacher's green: ticks on lines that follow, the coach's notes */
+  --ok-soft: #e3ede5;
+  --warn: #835400;     /* "look again": the highlighter's own ink (amber), never red */
+  --warn-soft: #f9ecc4;
   --neutral: var(--ink-3);   /* "not checked yet" */
-  --neutral-soft: #f3eee8;
-  --rule: #ecdfd2;   /* decorative hairlines (cards, dividers); a control's own boundary uses --rule-strong */
-  --rule-strong: #8f8378;
-  /* the Display panel's color dots: each accent's own pen, so a dot shows the color it gives (the word beside it says
-     its name; test/tokens.js checks each equals its accent's --pen in light and dark) */
-  --swatch-teal: #0f766e; --swatch-coral: #b8432f; --swatch-violet: #6a45c4; --swatch-blue: #2457c5; --swatch-green: #4a7a0f;
-  --shadow-1: 0 1px 2px rgba(92, 56, 28, .06), 0 4px 14px rgba(92, 56, 28, .07);
-  --shadow-2: 0 2px 4px rgba(92, 56, 28, .07), 0 12px 32px rgba(92, 56, 28, .12);
+  --neutral-soft: #ece8de;
+  --rule: #dcd5c5;     /* hairlines: rules between parts, the edge of the sheet (never the only boundary of a control) */
+  --rule-strong: #827c70;   /* the boundary of a control: outlined buttons, inputs (3:1) */
+  /* the Display panel's pen dots: each pen's own ink, so a dot shows the colour it gives (the word beside it says its
+     name; test/tokens.js checks each equals its pen's --pen in light and dark) */
+  --swatch-teal: #1e3a6e; --swatch-coral: #9e2a33; --swatch-violet: #57399a; --swatch-blue: #1d55b4; --swatch-green: #0c626c;
+  /* shadows only on things that float over the page (the drawer, the glossary card, the Display panel, the save code) */
+  --shadow-1: none;
+  --shadow-2: 0 1px 2px rgba(48, 36, 20, .08), 0 10px 28px rgba(48, 36, 20, .14);
   --shadow: var(--shadow-1);
 
-  /* faces (docs/design-system.md, "Type"): rounded headings, a very readable body face, and a clear math face whose
-     digits line up (tabular) and whose 1 / l / I and 0 / O can't be mixed up; each falls back to faces on the device */
-  --font-heading: 'Nunito', ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif;
-  --font-body: 'Lexend', Verdana, 'Segoe UI', system-ui, sans-serif;
+  /* faces (docs/design-system.md, "Type"): Literata, the printed book and the teacher's voice (problems, headings, the
+     coach's notes); Atkinson Hyperlegible Next, the student's hand and the interface (their lines, all math, buttons).
+     Each falls back to a device face sized to match (the "... Fallback" faces below), so text doesn't jump when the
+     web face arrives. */
+  --font-heading: 'Literata', 'Literata Fallback', Georgia, 'Times New Roman', serif;
+  --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Fallback', Verdana, 'Segoe UI', system-ui, sans-serif;
   --font-math: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana, 'Segoe UI', system-ui, sans-serif;
 
+  /* a 1.25 scale on small screens, 1.333 from 64rem (below) */
   --step--1: .875rem;
   --step-0: 1rem;
-  --step-1: 1.2rem;
-  --step-2: 1.44rem;
-  --step-3: 1.75rem;
-  --step-4: 2.25rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5625rem;
+  --step-3: 1.953rem;
+  --step-4: 2.441rem;
 
+  /* a 4 px base; lines on an 8 px rhythm */
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;
@@ -60,76 +67,86 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
-  --radius-sm: 10px;
-  --radius: 16px;
-  --radius-pill: 999px;
+  /* 4 px for controls, 0 for the sheet; no pills (a dot or a ring is drawn with 50%) */
+  --radius-sm: 3px;
+  --radius: 4px;
+  --radius-pill: 4px;
 
-  --dur-quick: 150ms;
+  --dur-quick: 160ms;
   --dur-solve: 600ms;
   --dur-skill: 1400ms;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
 
-  --row: 3rem;
-  --gutter: 3.5rem;
+  --row: 3rem;       /* one written line: two squares of the grid */
+  --gutter: 3.5rem;  /* the margin left of the margin rule: the line's number and its mark */
+}
+@media (min-width: 64rem) {
+  :root { --step-1: 1.333rem; --step-2: 1.777rem; --step-3: 2.369rem; --step-4: 3.157rem; }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --desk: #1c1916; --sheet: #272320; --grid: #332d29; --margin-rule: #5e3a33;
-    --ink: #f6eee5; --ink-2: #d6cabd; --ink-3: #b3a698;
-    --pen: #4fd1c1; --pen-ink: #1c1916; --pen-soft: #173a36;
-    --mark: #ffc93c; --mark-soft: #3d3218;
-    --celebrate: #ff8a7a; --celebrate-soft: #45261f; --on-celebrate: #1c1916;
-    --ok: #74d69c; --ok-soft: #1a3326; --warn: #f09ccc; --warn-soft: #40222f;
-    --neutral-soft: #332e2a;
-    --rule: #3d3631; --rule-strong: #8a7e72;
-    --swatch-teal: #4fd1c1; --swatch-coral: #ff977f; --swatch-violet: #b9a4ff; --swatch-blue: #8fb0ff; --swatch-green: #a6d85e;
-    --shadow-1: 0 1px 2px rgba(8, 4, 0, .35), 0 4px 14px rgba(8, 4, 0, .3);
-    --shadow-2: 0 2px 4px rgba(8, 4, 0, .4), 0 12px 32px rgba(8, 4, 0, .45);
+    --desk: #1b1a17; --sheet: #262420; --grid: #37332d; --margin-rule: #7d4c41;
+    --ink: #eee8dc; --ink-2: #d1cabb; --ink-3: #aea797;
+    --pen: #a9c0ec; --pen-ink: #1b1a17; --pen-soft: #2b3140;
+    --mark: #f2c94c; --mark-soft: #433820;
+    --celebrate: #8fcda6; --celebrate-soft: #24342a; --on-celebrate: #1b1a17;
+    --ok: #8fcda6; --ok-soft: #24342a; --warn: #efc15e; --warn-soft: #433820;
+    --neutral-soft: #33302b;
+    --rule: #403b34; --rule-strong: #8d8678;
+    --swatch-teal: #a9c0ec; --swatch-coral: #f2a0a4; --swatch-violet: #c6b2f2; --swatch-blue: #92b6ff; --swatch-green: #7fd0d4;
+    --shadow-1: none;
+    --shadow-2: 0 1px 2px rgba(8, 6, 2, .4), 0 10px 28px rgba(8, 6, 2, .5);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --desk: #1c1916; --sheet: #272320; --grid: #332d29; --margin-rule: #5e3a33;
-  --ink: #f6eee5; --ink-2: #d6cabd; --ink-3: #b3a698;
-  --pen: #4fd1c1; --pen-ink: #1c1916; --pen-soft: #173a36;
-  --mark: #ffc93c; --mark-soft: #3d3218;
-  --celebrate: #ff8a7a; --celebrate-soft: #45261f; --on-celebrate: #1c1916;
-  --ok: #74d69c; --ok-soft: #1a3326; --warn: #f09ccc; --warn-soft: #40222f;
-  --neutral-soft: #332e2a;
-  --rule: #3d3631; --rule-strong: #8a7e72;
-  --swatch-teal: #4fd1c1; --swatch-coral: #ff977f; --swatch-violet: #b9a4ff; --swatch-blue: #8fb0ff; --swatch-green: #a6d85e;
-  --shadow-1: 0 1px 2px rgba(8, 4, 0, .35), 0 4px 14px rgba(8, 4, 0, .3);
-  --shadow-2: 0 2px 4px rgba(8, 4, 0, .4), 0 12px 32px rgba(8, 4, 0, .45);
+  --desk: #1b1a17; --sheet: #262420; --grid: #37332d; --margin-rule: #7d4c41;
+  --ink: #eee8dc; --ink-2: #d1cabb; --ink-3: #aea797;
+  --pen: #a9c0ec; --pen-ink: #1b1a17; --pen-soft: #2b3140;
+  --mark: #f2c94c; --mark-soft: #433820;
+  --celebrate: #8fcda6; --celebrate-soft: #24342a; --on-celebrate: #1b1a17;
+  --ok: #8fcda6; --ok-soft: #24342a; --warn: #efc15e; --warn-soft: #433820;
+  --neutral-soft: #33302b;
+  --rule: #403b34; --rule-strong: #8d8678;
+  --swatch-teal: #a9c0ec; --swatch-coral: #f2a0a4; --swatch-violet: #c6b2f2; --swatch-blue: #92b6ff; --swatch-green: #7fd0d4;
+  --shadow-1: none;
+  --shadow-2: 0 1px 2px rgba(8, 6, 2, .4), 0 10px 28px rgba(8, 6, 2, .5);
   color-scheme: dark;
 }
-/* Accents: teal is the default above (no attribute, or data-accent="teal"). Each accent has a light and a dark set;
-   the dark set's selectors carry one more attribute, so they win over the light set in dark mode. */
-:root[data-accent="coral"] { --pen: #b8432f; --pen-ink: #ffffff; --pen-soft: #fde7e2; }
-:root[data-accent="violet"] { --pen: #6a45c4; --pen-ink: #ffffff; --pen-soft: #ece6fb; }
-:root[data-accent="blue"] { --pen: #2457c5; --pen-ink: #ffffff; --pen-soft: #e3ebfc; }
-:root[data-accent="green"] { --pen: #4a7a0f; --pen-ink: #ffffff; --pen-soft: #edf5e0; }
+/* The pens (the Display panel's "Pen colour"): blue-black is the default above (no attribute, or data-accent="teal",
+   the slot's old name). coral = red ink, violet = purple ink, blue = blue ink, green = teal ink; each stays clearly
+   apart from the teacher's green and the amber highlighter (test/tokens.js checks the hue distance). Each pen has a
+   light and a dark set; the dark set's selectors carry one more attribute, so they win over the light set in dark mode. */
+:root[data-accent="coral"] { --pen: #9e2a33; --pen-ink: #ffffff; --pen-soft: #f6e6e5; }
+:root[data-accent="violet"] { --pen: #57399a; --pen-ink: #ffffff; --pen-soft: #ece7f5; }
+:root[data-accent="blue"] { --pen: #1d55b4; --pen-ink: #ffffff; --pen-soft: #e4ebf7; }
+:root[data-accent="green"] { --pen: #0c626c; --pen-ink: #ffffff; --pen-soft: #e0eeee; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"])[data-accent="coral"] { --pen: #ff977f; --pen-ink: #1c1916; --pen-soft: #432620; }
-  :root:not([data-theme="light"])[data-accent="violet"] { --pen: #b9a4ff; --pen-ink: #1c1916; --pen-soft: #2f2847; }
-  :root:not([data-theme="light"])[data-accent="blue"] { --pen: #8fb0ff; --pen-ink: #1c1916; --pen-soft: #1d2a45; }
-  :root:not([data-theme="light"])[data-accent="green"] { --pen: #a6d85e; --pen-ink: #1c1916; --pen-soft: #26331a; }
+  :root:not([data-theme="light"])[data-accent="coral"] { --pen: #f2a0a4; --pen-ink: #1b1a17; --pen-soft: #3e2a2b; }
+  :root:not([data-theme="light"])[data-accent="violet"] { --pen: #c6b2f2; --pen-ink: #1b1a17; --pen-soft: #322c41; }
+  :root:not([data-theme="light"])[data-accent="blue"] { --pen: #92b6ff; --pen-ink: #1b1a17; --pen-soft: #26314a; }
+  :root:not([data-theme="light"])[data-accent="green"] { --pen: #7fd0d4; --pen-ink: #1b1a17; --pen-soft: #213a3b; }
 }
-:root[data-theme="dark"][data-accent="coral"] { --pen: #ff977f; --pen-ink: #1c1916; --pen-soft: #432620; }
-:root[data-theme="dark"][data-accent="violet"] { --pen: #b9a4ff; --pen-ink: #1c1916; --pen-soft: #2f2847; }
-:root[data-theme="dark"][data-accent="blue"] { --pen: #8fb0ff; --pen-ink: #1c1916; --pen-soft: #1d2a45; }
-:root[data-theme="dark"][data-accent="green"] { --pen: #a6d85e; --pen-ink: #1c1916; --pen-soft: #26331a; }
+:root[data-theme="dark"][data-accent="coral"] { --pen: #f2a0a4; --pen-ink: #1b1a17; --pen-soft: #3e2a2b; }
+:root[data-theme="dark"][data-accent="violet"] { --pen: #c6b2f2; --pen-ink: #1b1a17; --pen-soft: #322c41; }
+:root[data-theme="dark"][data-accent="blue"] { --pen: #92b6ff; --pen-ink: #1b1a17; --pen-soft: #26314a; }
+:root[data-theme="dark"][data-accent="green"] { --pen: #7fd0d4; --pen-ink: #1b1a17; --pen-soft: #213a3b; }
 /* prefers-contrast: more: stronger hairlines and softer inks */
 @media (prefers-contrast: more) {
-  :root { --rule: #7d7268; --ink-2: #3b3742; --ink-3: #45404c; }
-  :root[data-theme="dark"] { --rule: #9a8e82; --ink-2: #ece3d8; --ink-3: #ddd2c5; }
+  :root { --rule: #827c70; --ink-2: #393c43; --ink-3: #3f434a; }
+  :root[data-theme="dark"] { --rule: #9a9385; --ink-2: #ebe5d9; --ink-3: #dfd8ca; }
 }
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --rule: #9a8e82; --ink-2: #ece3d8; --ink-3: #ddd2c5; }
+  :root:not([data-theme="light"]) { --rule: #9a9385; --ink-2: #ebe5d9; --ink-3: #dfd8ca; }
 }
 /* reduced motion: every duration is zero, so every animation and transition shows its end state at once */
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-quick: 0ms; --dur-solve: 0ms; --dur-skill: 0ms; }
 }
+/* the device faces the web faces fall back to, sized to the web faces' own width and height, so a line keeps its
+   length when Literata or Atkinson Hyperlegible Next arrives (or never does) */
+@font-face { font-family: 'Literata Fallback'; src: local('Georgia'), local('Times New Roman'), local('Liberation Serif'), local('DejaVu Serif'); size-adjust: 104%; ascent-override: 92%; descent-override: 26%; line-gap-override: 0%; }
+@font-face { font-family: 'Atkinson Fallback'; src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans'); size-adjust: 101%; ascent-override: 94%; descent-override: 24%; line-gap-override: 0%; }
 /* text size: default, large, extra large (data-text on <html>; the display panel sets it for the visit only). The root
    font size scales and everything sized in rem follows; the pictures are drawn that much bigger too (picZoom in
    src/app.js). 100% is the browser's own size, so a reader's browser setting still counts. */
@@ -483,7 +500,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 
 /* ---------------------------------------------------------------- buttons */
 /* one primary (a filled pen pill), one secondary (an outlined pill), one quiet (words only); every one 44 px tall or more */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); font-weight: 700; line-height: 1.25; cursor: pointer; border: 1px solid transparent; text-decoration: none;
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; border-radius: var(--radius); padding: var(--space-2) var(--space-4); font-weight: 700; line-height: 1.25; cursor: pointer; border: 1px solid transparent; text-decoration: none;
   transition: background-color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out); }
 .btn .ico { display: inline-grid; flex: none; }
 .btn .ico svg { width: 1.15rem; height: 1.15rem; }
@@ -2125,7 +2142,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 @media print {
   body.hp-printing * { visibility: hidden !important; }
   body.hp-printing .ho-card.is-print, body.hp-printing .ho-card.is-print * { visibility: visible !important; }
-  body.hp-printing .ho-card.is-print { --ink: #1f2430; --ink-2: #4a4553; --ink-3: #655d68; --sheet: #ffffff; --rule: #ecdfd2; --pen: #0f766e;
+  body.hp-printing .ho-card.is-print { --ink: #23262c; --ink-2: #4b4f57; --ink-3: #5d6169; --sheet: #ffffff; --rule: #dcd5c5; --pen: #1e3a6e;
     position: absolute; left: 0; top: 0; width: 100%; color: var(--ink); background: var(--sheet); box-shadow: none; border: 0; }
   body.hp-printing .ho-card.is-print .hp-acts, body.hp-printing .ho-card.is-print .ho-details, body.hp-printing .ho-card.is-print .hp-problems { display: none !important; }
   body.hp-printing .ho-card.is-print .hp-print-all { display: block !important; }

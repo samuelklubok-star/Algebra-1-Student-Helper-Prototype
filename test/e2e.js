@@ -31,14 +31,13 @@ const MATHJS = path.join(ROOT, 'node_modules/mathjs/lib/browser/math.js');
 // crossorigin="anonymous", which needs it (ideas step 2 review)
 const CDN_HEADERS = { 'access-control-allow-origin': '*' };
 const FONT_DIR = path.join(ROOT, 'node_modules/@fontsource');
-// The web faces the page asks Google Fonts for, served from local files where a copy is installed (Lexend, from
-// @fontsource); the heading face (Nunito) and the math face (Atkinson Hyperlegible Next) have none here, so they fall back
-// to the device's faces, as on a device that cannot reach Google Fonts (the look-sizes checks test that fallback).
+// The web faces the page asks Google Fonts for (Literata, Atkinson Hyperlegible Next) have no local copy here (no
+// dependency for them): every page falls back to their size-matched device faces ('Literata Fallback', 'Atkinson
+// Fallback' in src/style.css), as on a device that cannot reach Google Fonts (the look-sizes checks test that fallback).
+// A face added to this list (family, weight, style, file under node_modules/@fontsource) is served locally again.
 const fontCss = [
-  ['Lexend', 400, 'normal', 'lexend/files/lexend-latin-400-normal.woff2'],
-  ['Lexend', 600, 'normal', 'lexend/files/lexend-latin-600-normal.woff2'],
-  ['Lexend', 700, 'normal', 'lexend/files/lexend-latin-700-normal.woff2']
-].map(([fam, w, st, f]) => `@font-face{font-family:'${fam}';font-weight:${w};font-style:${st};font-display:swap;src:url(https://fonts.gstatic.com/local/${f}) format('woff2')}`).join('\n');
+].filter((f) => fs.existsSync(path.join(FONT_DIR, f[3])))
+  .map(([fam, w, st, f]) => `@font-face{font-family:'${fam}';font-weight:${w};font-style:${st};font-display:swap;src:url(https://fonts.gstatic.com/local/${f}) format('woff2')}`).join('\n');
 
 const MOCK = `
 (() => {
@@ -1640,7 +1639,7 @@ async function ownChecks(browser) {
     }
     if (v.dark) {
       const bg = await page.evaluate(() => getComputedStyle(document.getElementById('tree-name')).backgroundColor);
-      ok('own (' + v.name + '): the bar takes the dark colors', bg === 'rgb(39, 35, 32)', bg);
+      ok('own (' + v.name + '): the bar takes the dark colors', bg === 'rgb(38, 36, 32)', bg);
     }
     ok('own (' + v.name + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -2870,7 +2869,7 @@ async function findChecks(browser) {
       const noDark = await lineNoColors(page);
       ok('find (dark): the line numbers read at 4.5:1 or better, on the marked slip line too', noDark.some((z) => z.mark === 'slip') && noDark.some((z) => z.mark === 'checks-out') && noDark.every((z) => contrast(z.ink, z.bg) >= 4.5), JSON.stringify(noDark.map((z) => z.mark + ' ' + contrast(z.ink, z.bg).toFixed(2))));
     }
-    if (mode === 'dark') ok('find (dark): the lines and choices take the dark sheet color with light ink; the slip line still stands apart, and says so in words', look.okBg === 'rgb(39, 35, 32)' && look.choiceBg === 'rgb(39, 35, 32)' && look.ink === 'rgb(246, 238, 229)' && look.slipBg !== look.okBg && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
+    if (mode === 'dark') ok('find (dark): the lines and choices take the dark sheet color with light ink; the slip line still stands apart, and says so in words', look.okBg === 'rgb(38, 36, 32)' && look.choiceBg === 'rgb(38, 36, 32)' && look.ink === 'rgb(246, 238, 229)' && look.slipBg !== look.okBg && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
     else ok('find (forced colors): the slip line\'s border is the system highlight, the other lines\' the text color, and each mark is words', look.slipBorder === look.hl && look.okBorder !== look.hl && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
     ok('find (' + mode + ', reduced motion): nothing on the screen moves', look.moving === 0, String(look.moving));
     await page.screenshot({ path: path.join(SHOTS, 'find-' + mode + '.png'), fullPage: false });
@@ -5132,7 +5131,7 @@ async function reviewChecks(browser) {
         move: css(row.querySelector('.rv-worked__move') || row, 'color'), refresh: css(rf, 'borderLeftColor'), next: css(nx, 'borderTopColor'), nextW: css(nx, 'borderTopWidth'), hl: probe('Highlight'), canvasText: probe('CanvasText'), buttonText: probe('ButtonText'), moving,
         words: rf.textContent };
     });
-    if (mode === 'dark') ok('review (dark): the card and the worked lines take the dark colors with light ink, readable (contrast 4.5 or more) (since the friendly look the card is the dark --sheet and its rows the dark --desk)', look.bg === 'rgb(39, 35, 32)' && look.rowBg === 'rgb(28, 25, 22)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.rowInk, look.rowBg) >= 4.5 && contrast(look.move, look.rowBg) >= 4.5, JSON.stringify(look));
+    if (mode === 'dark') ok('review (dark): the card and the worked lines take the dark colors with light ink, readable (contrast 4.5 or more) (since the friendly look the card is the dark --sheet and its rows the dark --desk)', look.bg === 'rgb(38, 36, 32)' && look.rowBg === 'rgb(27, 26, 23)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.rowInk, look.rowBg) >= 4.5 && contrast(look.move, look.rowBg) >= 4.5, JSON.stringify(look));
     else ok('review (forced colors): the card and the worked lines have the system text color as their border, "ready for a refresh" the highlight, the buttons a border; the state is in words', look.border === look.canvasText && look.rowBorder === look.canvasText && look.refresh === look.hl &&
       look.next === look.buttonText && parseFloat(look.nextW) >= 1 && look.words.includes(STR.en['rv-refresh']), JSON.stringify(look));
     ok('review (' + mode + ', reduced motion): nothing in the card moves', look.moving === 0, String(look.moving));
@@ -6164,7 +6163,7 @@ async function sessionChecks(browser) {
       v.notes.join('|') === STR.es['ss-exit-intro'] + '|' + STR.es['ss-exit-nohelp'] && !v.help.example && !v.help.next, JSON.stringify(v.sure) + v.pageW);
     const look = await page.evaluate(() => { const css = (e, p) => getComputedStyle(e)[p], b = document.getElementById('ss-box'), s = document.getElementById('ss-sure'); return { bg: css(b, 'backgroundColor'), ink: css(document.getElementById('ss-step-title'), 'color'), note: css(b.querySelector('.ss-note'), 'color'),
       sureBg: css(s, 'backgroundColor'), ask: css(document.getElementById('ss-sure-ask'), 'color'), line: css(b.querySelector('.ss-line__step.is-done') || b.querySelector('.ss-line__step'), 'color') }; });
-    ok('session (dark): the session\'s box and the "How sure" box take the dark colors with light ink, readable (contrast 4.5 or more) (since the friendly look the box is the dark --sheet, "How sure" the dark --desk)', look.bg === 'rgb(39, 35, 32)' && look.sureBg === 'rgb(28, 25, 22)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.note, look.bg) >= 4.5 && contrast(look.ask, look.sureBg) >= 4.5 && contrast(look.line, look.bg) >= 4.5, JSON.stringify(look));
+    ok('session (dark): the session\'s box and the "How sure" box take the dark colors with light ink, readable (contrast 4.5 or more) (since the friendly look the box is the dark --sheet, "How sure" the dark --desk)', look.bg === 'rgb(38, 36, 32)' && look.sureBg === 'rgb(27, 26, 23)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.note, look.bg) >= 4.5 && contrast(look.ask, look.sureBg) >= 4.5 && contrast(look.line, look.bg) >= 4.5, JSON.stringify(look));
     await page.screenshot({ path: path.join(SHOTS, 'session-es-320-dark.png'), fullPage: true });
     const pe = byId[v.key];
     await page.click('#ss-sure-very');
@@ -12357,9 +12356,9 @@ async function finish() {
 }
 
 // ------------------------------------------------ The friendly look, step 2: the faces and the three text sizes
-// The faces: headings in --font-heading (Nunito), words in --font-body (Lexend), math in --font-math (Atkinson
+// The faces: headings in --font-heading (Literata), words in --font-body and math in --font-math (Atkinson
 // Hyperlegible Next, digits lined up), no handwriting face. This browser cannot reach Google Fonts and the test serves
-// only Lexend, so the heading and math faces fall back to the device's faces here: every math sign the app shows must
+// neither web face, so both fall back to their size-matched device faces here: every math sign the app shows must
 // still be drawn by a real font (no empty box). The text sizes: data-text="large" / "xl" on <html> scales the root
 // font size; with each size there is no sideways page scroll at 320 px (default and large) or 360 px (extra large) on
 // the Practice tab (a flagged sample, the coach box open), the skill tree (the world map, a region), the check-up card
@@ -12390,13 +12389,15 @@ async function lookSizesChecks(browser) {
         h1: cs('.masthead h1').fontFamily, problem: cs('#problem-line').fontFamily, line: cs('#line-0').fontFamily, bodyFace: cs('body').fontFamily, num: cs('#line-0').fontVariantNumeric,
         note: document.querySelector('.row.is-wrong .row-note') ? { family: cs('.row.is-wrong .row-note').fontFamily, style: cs('.row.is-wrong .row-note').fontStyle, size: parseFloat(cs('.row.is-wrong .row-note').fontSize) } : null };
     });
-    ok('look faces: headings in Nunito with rounded device faces after it, words in Lexend, math in Atkinson Hyperlegible Next with device faces after it; no handwriting face',
-      /^\s*'Nunito', ui-rounded, 'SF Pro Rounded'/.test(faces.heading) && /^\s*'Lexend'/.test(faces.body) && /^\s*'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana/.test(faces.math) && !faces.hand.trim() &&
-      /Nunito/.test(faces.h1) && /Atkinson Hyperlegible Next/.test(faces.problem) && /Atkinson Hyperlegible Next/.test(faces.line) && /Lexend/.test(faces.bodyFace) && !/Caveat|Bricolage/.test(JSON.stringify(faces)), JSON.stringify(faces));
+    // "Marked Work" (December 2026): two families. Literata, the printed book (headings, the problem's words, the coach's
+    // notes); Atkinson Hyperlegible Next, the student's hand (their lines, all math, the interface)
+    ok('look faces: headings in Literata with its size-matched fallback and serif device faces after it, words and math in Atkinson Hyperlegible Next with device faces after it; no handwriting face',
+      /^\s*'Literata', 'Literata Fallback', Georgia/.test(faces.heading) && /^\s*'Atkinson Hyperlegible Next', 'Atkinson Fallback'/.test(faces.body) && /^\s*'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana/.test(faces.math) && !faces.hand.trim() &&
+      /Literata/.test(faces.h1) && /Atkinson Hyperlegible Next/.test(faces.problem) && /Atkinson Hyperlegible Next/.test(faces.line) && /Atkinson Hyperlegible Next/.test(faces.bodyFace) && !/Caveat|Bricolage|Nunito|Lexend/.test(JSON.stringify(faces)), JSON.stringify(faces));
     ok('look faces: the student\'s lines line their digits up (tabular) with a zero told apart from O', /tabular-nums/.test(faces.num) && /slashed-zero/.test(faces.num), faces.num);
-    ok('look faces: the note on a flagged line is the body face in italic at body size (the handwriting face read too small)', !!faces.note && /Lexend/.test(faces.note.family) && faces.note.style === 'italic' && faces.note.size >= 16, JSON.stringify(faces.note));
+    ok('look faces: the note on a flagged line is a margin note in Literata italic at body size (the handwriting face read too small)', !!faces.note && /Literata/.test(faces.note.family) && faces.note.style === 'italic' && faces.note.size >= 16, JSON.stringify(faces.note));
     const link = await page.evaluate(() => Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map((l) => l.href));
-    ok('look faces: one Google Fonts link with the three faces and only their weights (display=swap)', link.length === 1 && /family=Atkinson\+Hyperlegible\+Next:wght@400;500;600;700&family=Lexend:wght@400;600;700&family=Nunito:wght@700;800&display=swap$/.test(link[0]), link.join(' '));
+    ok('look faces: one Google Fonts link with the two faces and only their weights (display=swap)', link.length === 1 && /family=Atkinson\+Hyperlegible\+Next:wght@400;600;700&family=Literata:ital,opsz,wght@0,7\.\.72,400;0,7\.\.72,600;0,7\.\.72,700;1,7\.\.72,400&display=swap$/.test(link[0]), link.join(' '));
     // each sign in the math face's chain: the font that draws it (Chromium's own record) and its pixels against the empty box
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
@@ -25987,7 +25988,7 @@ let browser;
       return { plot: cs('#gd-board .gd-plot', 'fill'), sheet: getComputedStyle(document.body).getPropertyValue('--sheet').trim(), mark: cs('#gd-board .gd-mark', 'fill'), shade: cs('#gd-board .gd-shade', 'fill'), boundary: cs('#gd-board .gd-boundary', 'stroke'), hl,
         pressed: cs('[data-fk="gd-shade-below"]', 'borderTopColor'), check: getComputedStyle(document.querySelector('[data-fk="gd-shade-below"]'), '::before').content };
     });
-    if (mode === 'dark') ok('4q grid (dark): the grid takes the dark colors', look.plot === 'rgb(39, 35, 32)' && look.mark !== 'rgb(15, 118, 110)' && look.check.includes('✓'), JSON.stringify(look));
+    if (mode === 'dark') ok('4q grid (dark): the grid takes the dark colors', look.plot === 'rgb(38, 36, 32)' && look.mark !== 'rgb(30, 58, 110)' && look.check.includes('✓'), JSON.stringify(look));
     else ok('4q grid (forced colors): marks, boundary and shading use the system highlight, and a pressed toggle keeps its check mark', look.mark === look.hl && look.boundary === look.hl && look.shade === look.hl && look.check.includes('✓'), JSON.stringify(look));
     ok('4q grid (' + mode + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();

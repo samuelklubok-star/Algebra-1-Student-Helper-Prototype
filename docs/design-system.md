@@ -87,36 +87,36 @@ Light is the default; dark follows `prefers-color-scheme: dark` unless `data-the
 
 | Token | Role | Light | Dark | Contrast (light / dark) |
 |---|---|---|---|---|
-| `--desk` | Page background, the "desk" (warm off-white; warm charcoal in dark) | `#fff7ef` | `#1c1916` | a background |
-| `--sheet` | Cards and panels, the "sheet" | `#ffffff` | `#272320` | 1.06 / 1.12 on `--desk` |
-| `--grid` | Graph-paper lines on the work sheet (decorative) | `#f1e7dc` | `#332d29` | 1.22 / 1.15 on `--sheet` |
-| `--margin-rule` | The notebook margin line on the work sheet (decorative) | `#f3c0b6` | `#5e3a33` | 1.61 / 1.58 on `--sheet` |
-| `--ink` | Main text | `#1f2430` | `#f6eee5` | 15.52 / 13.57 on `--sheet` |
-| `--ink-2` | Softer text: ledes, notes, secondary labels | `#4a4553` | `#d6cabd` | 9.26 / 9.68 on `--sheet` |
-| `--ink-3` | Softest text: line numbers, small notes, tags (still 4.5:1) | `#655d68` | `#b3a698` | 6.33 / 6.55 on `--sheet` |
-| `--pen` | Main action, "the pen": filled buttons, links, selected things (changes with the accent) | `#0f766e` | `#4fd1c1` | 5.47 / 8.33 on `--sheet` |
-| `--pen-ink` | Text on a filled pen button (changes with the accent) | `#ffffff` | `#1c1916` | 5.47 / 9.35 on `--pen` |
-| `--pen-soft` | Soft tint of the pen: hover, selected rows, tinted boxes (changes with the accent) | `#ddf3ef` | `#173a36` | a background |
-| `--focus` | Keyboard focus ring, 3 px (= the pen) | `var(--pen)` (#0f766e) | `#4fd1c1` | 5.47 / 8.33 on `--sheet` |
-| `--mark` | Highlighter yellow: marks and the mark role | `#ffc93c` | `#ffc93c` | a background |
-| `--mark-soft` | Soft highlighter: example notes, the heading underline | `#fff1c4` | `#3d3218` | a background |
-| `--on-mark` | Text on the yellow highlighter | `#1f2430` | `#1f2430` | 10.10 / 10.10 on `--mark` |
-| `--celebrate` | Coral: decoration and celebration only, never status | `#ee5f53` | `#ff8a7a` | 3.28 / 6.80 on `--sheet` |
-| `--celebrate-soft` | Soft coral: celebration backgrounds | `#ffe5e0` | `#45261f` | a background |
-| `--on-celebrate` | Text on coral | `#1f2430` | `#1c1916` | 4.73 / 7.64 on `--celebrate` |
-| `--ok` | Status "checks out" (green): icons, words, badge edges | `#1d7543` | `#74d69c` | 5.71 / 8.79 on `--sheet` |
-| `--ok-soft` | Soft green: the "checks out" badge and box | `#e2f3e7` | `#1a3326` | a background |
-| `--warn` | Status "look again" (berry plum, never red): icons, words, badge edges | `#9c3770` | `#f09ccc` | 6.57 / 7.67 on `--sheet` |
-| `--warn-soft` | Soft plum: the "look again" badge and box | `#f9e6f0` | `#40222f` | a background |
-| `--neutral` | Status "not checked yet": icon and words | `var(--ink-3)` (#655d68) | `#b3a698` | 6.33 / 6.55 on `--sheet` |
-| `--neutral-soft` | Soft neutral: the "not checked yet" badge | `#f3eee8` | `#332e2a` | a background |
-| `--rule` | Hairline borders of cards, panels and dividers (decorative: never the only boundary of a control) | `#ecdfd2` | `#3d3631` | 1.31 / 1.31 on `--sheet` |
-| `--rule-strong` | Borders that are the boundary of a control: outlined buttons, inputs (3:1) | `#8f8378` | `#8a7e72` | 3.69 / 3.94 on `--sheet` |
-| `--swatch-teal` | The Display panel's teal dot: the teal accent's pen (beside the word "Teal") | `#0f766e` | `#4fd1c1` | 5.47 / 8.33 on `--sheet` |
-| `--swatch-coral` | The Display panel's coral dot: the coral accent's pen (beside the word "Coral") | `#b8432f` | `#ff977f` | 5.41 / 7.41 on `--sheet` |
-| `--swatch-violet` | The Display panel's violet dot: the violet accent's pen (beside the word "Violet") | `#6a45c4` | `#b9a4ff` | 6.44 / 7.29 on `--sheet` |
-| `--swatch-blue` | The Display panel's blue dot: the blue accent's pen (beside the word "Blue") | `#2457c5` | `#8fb0ff` | 6.47 / 7.29 on `--sheet` |
-| `--swatch-green` | The Display panel's green dot: the green accent's pen (beside the word "Green") | `#4a7a0f` | `#a6d85e` | 5.14 / 9.35 on `--sheet` |
+| `--desk` | The desk behind the sheet on a wide screen (warm grey; warm charcoal in dark) | `#efebe1` | `#1b1a17` | a background |
+| `--sheet` | The paper: the sheet, and on a phone the whole page | `#fbf9f4` | `#262420` | 1.13 / 1.12 on `--desk` |
+| `--grid` | The ruling: graph-paper lines on the sheet (decorative) | `#e4ded0` | `#37332d` | 1.27 / 1.23 on `--sheet` |
+| `--margin-rule` | The exercise book's margin line (decorative) | `#d98c7a` | `#7d4c41` | 2.50 / 2.20 on `--sheet` |
+| `--ink` | Graphite: main text | `#23262c` | `#eee8dc` | 14.41 / 12.70 on `--sheet` |
+| `--ink-2` | Softer text: ledes, notes, secondary labels | `#4b4f57` | `#d1cabb` | 7.81 / 9.50 on `--sheet` |
+| `--ink-3` | Softest text: line numbers, small notes, tags (still 4.5:1) | `#5d6169` | `#aea797` | 5.91 / 6.47 on `--sheet` |
+| `--pen` | The student's own pen: their lines, the one filled button, selected things (the Display panel's pen colour) | `#1e3a6e` | `#a9c0ec` | 10.58 / 8.44 on `--sheet` |
+| `--pen-ink` | Text on the filled pen button (changes with the pen) | `#ffffff` | `#1b1a17` | 11.14 / 9.48 on `--pen` |
+| `--pen-soft` | Soft tint of the pen: hover, the line being written, the current problem (changes with the pen) | `#e7ebf2` | `#2b3140` | a background |
+| `--focus` | Keyboard focus ring, 3 px (= the pen) | `var(--pen)` (#1e3a6e) | `#a9c0ec` | 10.58 / 8.44 on `--sheet` |
+| `--mark` | The amber highlighter: the look-again mark in the margin | `#f2c94c` | `#f2c94c` | a background |
+| `--mark-soft` | The highlighter band behind the line to look at again | `#f9ecc4` | `#433820` | a background |
+| `--on-mark` | Graphite on the amber highlighter | `#23262c` | `#23262c` | 9.56 / 9.56 on `--mark` |
+| `--celebrate` | The "Done" stamp (the teacher's green): decoration, never a status by itself | `#2e6b4a` | `#8fcda6` | 6.01 / 8.45 on `--sheet` |
+| `--celebrate-soft` | Soft green: behind a stamp | `#e3ede5` | `#24342a` | a background |
+| `--on-celebrate` | Text on the stamp's green | `#ffffff` | `#1b1a17` | 6.33 / 9.49 on `--celebrate` |
+| `--ok` | The teacher's green: the tick on a line that checks out, the coach's notes | `#2e6b4a` | `#8fcda6` | 6.01 / 8.45 on `--sheet` |
+| `--ok-soft` | Soft green: a solved problem's note | `#e3ede5` | `#24342a` | a background |
+| `--warn` | Look again: the highlighter's amber ink (never red): the mark, its words | `#835400` | `#efc15e` | 6.17 / 9.19 on `--sheet` |
+| `--warn-soft` | Soft amber: an unreadable line | `#f9ecc4` | `#433820` | a background |
+| `--neutral` | Status "not checked yet": icon and words | `var(--ink-3)` (#5d6169) | `#aea797` | 5.91 / 6.47 on `--sheet` |
+| `--neutral-soft` | Soft paper grey: quiet fills | `#ece8de` | `#33302b` | a background |
+| `--rule` | Hairlines: rules between parts, the sheet's edge (decorative: never the only boundary of a control) | `#dcd5c5` | `#403b34` | 1.39 / 1.40 on `--sheet` |
+| `--rule-strong` | Borders that are the boundary of a control: outlined buttons, inputs (3:1) | `#827c70` | `#8d8678` | 3.94 / 4.29 on `--sheet` |
+| `--swatch-teal` | The Display panel's blue-black pen dot: that pen's ink (beside the word "Blue-black") | `#1e3a6e` | `#a9c0ec` | 10.58 / 8.44 on `--sheet` |
+| `--swatch-coral` | The Display panel's red pen dot: that pen's ink (beside the word "Red") | `#9e2a33` | `#f2a0a4` | 7.05 / 7.63 on `--sheet` |
+| `--swatch-violet` | The Display panel's purple pen dot: that pen's ink (beside the word "Purple") | `#57399a` | `#c6b2f2` | 8.12 / 8.15 on `--sheet` |
+| `--swatch-blue` | The Display panel's blue pen dot: that pen's ink (beside the word "Blue") | `#1d55b4` | `#92b6ff` | 6.63 / 7.64 on `--sheet` |
+| `--swatch-green` | The Display panel's teal pen dot: that pen's ink (beside the word "Teal") | `#0c626c` | `#7fd0d4` | 6.70 / 8.76 on `--sheet` |
 
 ### Accents
 
@@ -124,16 +124,16 @@ An accent (`data-accent` on `<html>`) changes only `--pen`, `--pen-ink`, `--pen-
 
 | Accent | Theme | --pen | --pen-ink | --pen-soft | pen-ink on pen | pen on sheet | pen on desk | pen on pen-soft | ink-2/3 on pen-soft |
 |---|---|---|---|---|---|---|---|---|---|
-| teal | light | `#0f766e` | `#ffffff` | `#ddf3ef` | 5.47 | 5.47 | 5.16 | 4.73 | 5.47 |
-| teal | dark | `#4fd1c1` | `#1c1916` | `#173a36` | 9.35 | 8.33 | 9.35 | 6.62 | 5.21 |
-| coral | light | `#b8432f` | `#ffffff` | `#fde7e2` | 5.41 | 5.41 | 5.10 | 4.56 | 5.33 |
-| coral | dark | `#ff977f` | `#1c1916` | `#432620` | 8.32 | 7.41 | 8.32 | 6.50 | 5.74 |
-| violet | light | `#6a45c4` | `#ffffff` | `#ece6fb` | 6.44 | 6.44 | 6.07 | 5.30 | 5.21 |
-| violet | dark | `#b9a4ff` | `#1c1916` | `#2f2847` | 8.18 | 7.29 | 8.18 | 6.48 | 5.82 |
-| blue | light | `#2457c5` | `#ffffff` | `#e3ebfc` | 6.47 | 6.47 | 6.10 | 5.41 | 5.29 |
-| blue | dark | `#8fb0ff` | `#1c1916` | `#1d2a45` | 8.18 | 7.29 | 8.18 | 6.68 | 6.01 |
-| green | light | `#4a7a0f` | `#ffffff` | `#edf5e0` | 5.14 | 5.14 | 4.85 | 4.59 | 5.65 |
-| green | dark | `#a6d85e` | `#1c1916` | `#26331a` | 10.50 | 9.35 | 10.50 | 8.02 | 5.62 |
+| teal | light | `#1e3a6e` | `#ffffff` | `#e7ebf2` | 11.14 | 10.58 | 9.36 | 9.31 | 5.20 |
+| teal | dark | `#a9c0ec` | `#1b1a17` | `#2b3140` | 9.48 | 8.44 | 9.48 | 7.08 | 5.43 |
+| coral | light | `#9e2a33` | `#ffffff` | `#f6e6e5` | 7.41 | 7.05 | 6.23 | 6.13 | 5.14 |
+| coral | dark | `#f2a0a4` | `#1b1a17` | `#3e2a2b` | 8.57 | 7.63 | 8.57 | 6.58 | 5.59 |
+| violet | light | `#57399a` | `#ffffff` | `#ece7f5` | 8.55 | 8.12 | 7.18 | 7.05 | 5.12 |
+| violet | dark | `#c6b2f2` | `#1b1a17` | `#322c41` | 9.16 | 8.15 | 9.16 | 7.03 | 5.58 |
+| blue | light | `#1d55b4` | `#ffffff` | `#e4ebf7` | 6.98 | 6.63 | 5.86 | 5.82 | 5.19 |
+| blue | dark | `#92b6ff` | `#1b1a17` | `#26314a` | 8.58 | 7.64 | 8.58 | 6.39 | 5.41 |
+| green | light | `#0c626c` | `#ffffff` | `#e0eeee` | 7.05 | 6.70 | 5.92 | 5.92 | 5.22 |
+| green | dark | `#7fd0d4` | `#1b1a17` | `#213a3b` | 9.84 | 8.76 | 9.84 | 6.85 | 5.06 |
 
 ### Every pair the test checks
 
@@ -141,77 +141,77 @@ The lowest ratio over the five accents, in light and dark. Text needs 4.5:1; bor
 
 | Kind | Foreground | Background | Needs | Light | Dark |
 |---|---|---|---|---|---|
-| text | `--ink` | `--desk` | 4.5:1 | 14.63 | 15.23 |
-| text | `--ink` | `--sheet` | 4.5:1 | 15.52 | 13.57 |
-| text | `--ink` | `--pen-soft` | 4.5:1 | 12.77 | 10.79 |
-| text | `--ink` | `--mark-soft` | 4.5:1 | 13.77 | 10.96 |
-| text | `--ink` | `--ok-soft` | 4.5:1 | 13.45 | 11.83 |
-| text | `--ink` | `--warn-soft` | 4.5:1 | 13.01 | 12.29 |
-| text | `--ink` | `--neutral-soft` | 4.5:1 | 13.45 | 11.68 |
-| text | `--ink` | `--celebrate-soft` | 4.5:1 | 12.96 | 11.79 |
-| text | `--ink-2` | `--desk` | 4.5:1 | 8.73 | 10.87 |
-| text | `--ink-2` | `--sheet` | 4.5:1 | 9.26 | 9.68 |
-| text | `--ink-2` | `--pen-soft` | 4.5:1 | 7.62 | 7.69 |
-| text | `--ink-2` | `--mark-soft` | 4.5:1 | 8.22 | 7.82 |
-| text | `--ink-2` | `--ok-soft` | 4.5:1 | 8.03 | 8.44 |
-| text | `--ink-2` | `--warn-soft` | 4.5:1 | 7.76 | 8.77 |
-| text | `--ink-2` | `--neutral-soft` | 4.5:1 | 8.03 | 8.33 |
-| text | `--ink-2` | `--celebrate-soft` | 4.5:1 | 7.73 | 8.41 |
-| text | `--ink-3` | `--desk` | 4.5:1 | 5.97 | 7.35 |
-| text | `--ink-3` | `--sheet` | 4.5:1 | 6.33 | 6.55 |
-| text | `--ink-3` | `--pen-soft` | 4.5:1 | 5.21 | 5.21 |
-| text | `--ink-3` | `--mark-soft` | 4.5:1 | 5.61 | 5.29 |
-| text | `--ink-3` | `--ok-soft` | 4.5:1 | 5.49 | 5.71 |
-| text | `--ink-3` | `--warn-soft` | 4.5:1 | 5.30 | 5.93 |
-| text | `--ink-3` | `--neutral-soft` | 4.5:1 | 5.49 | 5.64 |
-| text | `--ink-3` | `--celebrate-soft` | 4.5:1 | 5.28 | 5.69 |
-| text | `--sheet` | `--ink` | 4.5:1 | 15.52 | 13.57 |
-| text | `--pen-ink` | `--pen` | 4.5:1 | 5.14 | 8.18 |
-| text | `--on-mark` | `--mark` | 4.5:1 | 10.10 | 10.10 |
-| text | `--on-celebrate` | `--celebrate` | 4.5:1 | 4.73 | 7.64 |
-| text | `--ok` | `--sheet` | 4.5:1 | 5.71 | 8.79 |
-| text | `--ok` | `--desk` | 4.5:1 | 5.38 | 9.87 |
-| text | `--ok` | `--ok-soft` | 4.5:1 | 4.95 | 7.66 |
-| text | `--warn` | `--sheet` | 4.5:1 | 6.57 | 7.67 |
-| text | `--warn` | `--desk` | 4.5:1 | 6.20 | 8.61 |
-| text | `--warn` | `--warn-soft` | 4.5:1 | 5.51 | 6.94 |
-| text | `--warn` | `--mark-soft` | 4.5:1 | 5.83 | 6.20 |
-| text | `--neutral` | `--sheet` | 4.5:1 | 6.33 | 6.55 |
-| text | `--neutral` | `--neutral-soft` | 4.5:1 | 5.49 | 5.64 |
-| text | `--pen` | `--sheet` | 4.5:1 | 5.14 | 7.29 |
-| text | `--pen` | `--desk` | 4.5:1 | 4.85 | 8.18 |
-| text | `--pen` | `--pen-soft` | 4.5:1 | 4.56 | 6.48 |
-| border / icon | `--pen` | `--sheet` | 3:1 | 5.14 | 7.29 |
-| border / icon | `--pen` | `--desk` | 3:1 | 4.85 | 8.18 |
-| border / icon | `--focus` | `--sheet` | 3:1 | 5.14 | 7.29 |
-| border / icon | `--focus` | `--desk` | 3:1 | 4.85 | 8.18 |
-| border / icon | `--ok` | `--sheet` | 3:1 | 5.71 | 8.79 |
-| border / icon | `--ok` | `--desk` | 3:1 | 5.38 | 9.87 |
-| border / icon | `--warn` | `--sheet` | 3:1 | 6.57 | 7.67 |
-| border / icon | `--warn` | `--desk` | 3:1 | 6.20 | 8.61 |
-| border / icon | `--neutral` | `--sheet` | 3:1 | 6.33 | 6.55 |
-| border / icon | `--rule-strong` | `--sheet` | 3:1 | 3.69 | 3.94 |
-| border / icon | `--rule-strong` | `--desk` | 3:1 | 3.48 | 4.42 |
-| border / icon | `--celebrate` | `--sheet` | 3:1 | 3.28 | 6.80 |
-| border / icon | `--celebrate` | `--desk` | 3:1 | 3.10 | 7.64 |
-| border / icon | `--swatch-teal` | `--sheet` | 3:1 | 5.47 | 8.33 |
-| border / icon | `--swatch-coral` | `--sheet` | 3:1 | 5.41 | 7.41 |
-| border / icon | `--swatch-violet` | `--sheet` | 3:1 | 6.44 | 7.29 |
-| border / icon | `--swatch-blue` | `--sheet` | 3:1 | 6.47 | 7.29 |
-| border / icon | `--swatch-green` | `--sheet` | 3:1 | 5.14 | 9.35 |
-| contrast: more | `--rule` | `--sheet` | 3:1 | 4.69 | 4.87 |
-| contrast: more | `--rule` | `--desk` | 3:1 | 4.42 | 5.47 |
-| contrast: more | `--ink-2` | `--sheet` | 7:1 | 11.60 | 12.28 |
-| contrast: more | `--ink-3` | `--sheet` | 7:1 | 10.04 | 10.46 |
-| contrast: more | `--ink-2` | `--desk` | 7:1 | 10.93 | 13.79 |
-| contrast: more | `--ink-3` | `--desk` | 7:1 | 9.47 | 11.75 |
+| text | `--ink` | `--desk` | 4.5:1 | 12.74 | 14.26 |
+| text | `--ink` | `--sheet` | 4.5:1 | 14.41 | 12.70 |
+| text | `--ink` | `--pen-soft` | 4.5:1 | 12.50 | 9.93 |
+| text | `--ink` | `--mark-soft` | 4.5:1 | 12.87 | 9.43 |
+| text | `--ink` | `--ok-soft` | 4.5:1 | 12.64 | 10.76 |
+| text | `--ink` | `--warn-soft` | 4.5:1 | 12.87 | 9.43 |
+| text | `--ink` | `--neutral-soft` | 4.5:1 | 12.39 | 10.77 |
+| text | `--ink` | `--celebrate-soft` | 4.5:1 | 12.64 | 10.76 |
+| text | `--ink-2` | `--desk` | 4.5:1 | 6.90 | 10.67 |
+| text | `--ink-2` | `--sheet` | 4.5:1 | 7.81 | 9.50 |
+| text | `--ink-2` | `--pen-soft` | 4.5:1 | 6.78 | 7.43 |
+| text | `--ink-2` | `--mark-soft` | 4.5:1 | 6.98 | 7.06 |
+| text | `--ink-2` | `--ok-soft` | 4.5:1 | 6.85 | 8.05 |
+| text | `--ink-2` | `--warn-soft` | 4.5:1 | 6.98 | 7.06 |
+| text | `--ink-2` | `--neutral-soft` | 4.5:1 | 6.72 | 8.06 |
+| text | `--ink-2` | `--celebrate-soft` | 4.5:1 | 6.85 | 8.05 |
+| text | `--ink-3` | `--desk` | 4.5:1 | 5.22 | 7.27 |
+| text | `--ink-3` | `--sheet` | 4.5:1 | 5.91 | 6.47 |
+| text | `--ink-3` | `--pen-soft` | 4.5:1 | 5.12 | 5.06 |
+| text | `--ink-3` | `--mark-soft` | 4.5:1 | 5.27 | 4.81 |
+| text | `--ink-3` | `--ok-soft` | 4.5:1 | 5.18 | 5.49 |
+| text | `--ink-3` | `--warn-soft` | 4.5:1 | 5.27 | 4.81 |
+| text | `--ink-3` | `--neutral-soft` | 4.5:1 | 5.08 | 5.49 |
+| text | `--ink-3` | `--celebrate-soft` | 4.5:1 | 5.18 | 5.49 |
+| text | `--sheet` | `--ink` | 4.5:1 | 14.41 | 12.70 |
+| text | `--pen-ink` | `--pen` | 4.5:1 | 6.98 | 8.57 |
+| text | `--on-mark` | `--mark` | 4.5:1 | 9.56 | 9.56 |
+| text | `--on-celebrate` | `--celebrate` | 4.5:1 | 6.33 | 9.49 |
+| text | `--ok` | `--sheet` | 4.5:1 | 6.01 | 8.45 |
+| text | `--ok` | `--desk` | 4.5:1 | 5.32 | 9.49 |
+| text | `--ok` | `--ok-soft` | 4.5:1 | 5.28 | 7.16 |
+| text | `--warn` | `--sheet` | 4.5:1 | 6.17 | 9.19 |
+| text | `--warn` | `--desk` | 4.5:1 | 5.46 | 10.33 |
+| text | `--warn` | `--warn-soft` | 4.5:1 | 5.51 | 6.83 |
+| text | `--warn` | `--mark-soft` | 4.5:1 | 5.51 | 6.83 |
+| text | `--neutral` | `--sheet` | 4.5:1 | 5.91 | 6.47 |
+| text | `--neutral` | `--neutral-soft` | 4.5:1 | 5.08 | 5.49 |
+| text | `--pen` | `--sheet` | 4.5:1 | 6.63 | 7.63 |
+| text | `--pen` | `--desk` | 4.5:1 | 5.86 | 8.57 |
+| text | `--pen` | `--pen-soft` | 4.5:1 | 5.82 | 6.39 |
+| border / icon | `--pen` | `--sheet` | 3:1 | 6.63 | 7.63 |
+| border / icon | `--pen` | `--desk` | 3:1 | 5.86 | 8.57 |
+| border / icon | `--focus` | `--sheet` | 3:1 | 6.63 | 7.63 |
+| border / icon | `--focus` | `--desk` | 3:1 | 5.86 | 8.57 |
+| border / icon | `--ok` | `--sheet` | 3:1 | 6.01 | 8.45 |
+| border / icon | `--ok` | `--desk` | 3:1 | 5.32 | 9.49 |
+| border / icon | `--warn` | `--sheet` | 3:1 | 6.17 | 9.19 |
+| border / icon | `--warn` | `--desk` | 3:1 | 5.46 | 10.33 |
+| border / icon | `--neutral` | `--sheet` | 3:1 | 5.91 | 6.47 |
+| border / icon | `--rule-strong` | `--sheet` | 3:1 | 3.94 | 4.29 |
+| border / icon | `--rule-strong` | `--desk` | 3:1 | 3.48 | 4.82 |
+| border / icon | `--celebrate` | `--sheet` | 3:1 | 6.01 | 8.45 |
+| border / icon | `--celebrate` | `--desk` | 3:1 | 5.32 | 9.49 |
+| border / icon | `--swatch-teal` | `--sheet` | 3:1 | 10.58 | 8.44 |
+| border / icon | `--swatch-coral` | `--sheet` | 3:1 | 7.05 | 7.63 |
+| border / icon | `--swatch-violet` | `--sheet` | 3:1 | 8.12 | 8.15 |
+| border / icon | `--swatch-blue` | `--sheet` | 3:1 | 6.63 | 7.64 |
+| border / icon | `--swatch-green` | `--sheet` | 3:1 | 6.70 | 8.76 |
+| contrast: more | `--rule` | `--sheet` | 3:1 | 3.94 | 5.08 |
+| contrast: more | `--rule` | `--desk` | 3:1 | 3.48 | 5.71 |
+| contrast: more | `--ink-2` | `--sheet` | 7:1 | 10.50 | 12.35 |
+| contrast: more | `--ink-3` | `--sheet` | 7:1 | 9.45 | 10.93 |
+| contrast: more | `--ink-2` | `--desk` | 7:1 | 9.28 | 13.87 |
+| contrast: more | `--ink-3` | `--desk` | 7:1 | 8.35 | 12.28 |
 
-### "Look again" and coral
+### "Look again" and the stamp
 
 | Theme | --warn | --celebrate | HSL hue apart | OKLCH hue apart |
 |---|---|---|---|---|
-| light | `#9c3770` (326°) | `#ee5f53` (5°) | 39° | 39° |
-| dark | `#f09ccc` (326°) | `#ff8a7a` (7°) | 42° | 44° |
+| light | `#835400` (38°) | `#2e6b4a` (148°) | 109° | 85° |
+| dark | `#efc15e` (41°) | `#8fcda6` (142°) | 101° | 72° |
 
 Both need at least 30°.
 
@@ -221,27 +221,27 @@ Strong: borders, icons, lit marks (3:1 on sheet, desk and its own soft fill). So
 
 | Region | Light strong / soft | Dark strong / soft | Strong on sheet (L / D) | ink-3 on soft (L / D) | Icon words on soft (L / D) |
 |---|---|---|---|---|---|
-| foundations | `#827d74` / `#f5efe6` | `#dbd4c7` / `#343027` | 4.09 / 10.58 | 5.54 / 5.52 | 13.58 / 11.44 |
-| number | `#8c5d0a` / `#ffedd7` | `#f8c658` / `#3b2e14` | 5.70 / 9.80 | 5.53 / 5.56 | 13.56 / 11.52 |
-| expressions | `#036357` / `#d8f8f1` | `#67af99` / `#19372e` | 7.18 / 6.06 | 5.61 / 5.42 | 13.76 / 11.23 |
-| linear-equations | `#3363e0` / `#e9f0fe` | `#91b8fe` / `#243047` | 5.25 / 7.79 | 5.53 / 5.55 | 13.57 / 11.51 |
-| systems | `#5031b7` / `#eeeffd` | `#988bff` / `#2e2d46` | 8.52 / 5.55 | 5.54 / 5.59 | 13.60 / 11.57 |
-| functions | `#76376f` / `#ffe8fb` | `#c087c6` / `#3b283d` | 8.25 / 5.58 | 5.48 / 5.67 | 13.44 / 11.74 |
-| linear-functions | `#2a8549` / `#e0f7e4` | `#addc9e` / `#25361f` | 4.62 / 10.02 | 5.60 / 5.43 | 13.74 / 11.24 |
-| exponential | `#873426` / `#fdece8` | `#d38c57` / `#422a19` | 8.24 / 5.68 | 5.53 / 5.60 | 13.55 / 11.59 |
-| sequences | `#c25098` / `#feeaf4` | `#fca2ca` / `#422733` | 4.29 / 8.28 | 5.51 / 5.62 | 13.51 / 11.65 |
-| quadratics | `#dc3b45` / `#feebea` | `#fb608a` / `#44262c` | 4.42 / 5.30 | 5.51 / 5.66 | 13.51 / 11.72 |
-| statistics | `#138cba` / `#e0f4ff` | `#89e3f7` / `#10363e` | 3.83 / 10.68 | 5.59 / 5.45 | 13.71 / 11.29 |
-| other | `#6e665f` / `#f7eee7` | `#c9bfb2` / `#352f27` | 5.63 / 8.59 | 5.53 / 5.56 | 13.55 / 11.52 |
+| foundations | `#827d74` / `#f5efe6` | `#dbd4c7` / `#343027` | 3.89 / 10.51 | 5.44 / 5.49 | 13.26 / 10.77 |
+| number | `#8c5d0a` / `#ffedd7` | `#f8c658` / `#3b2e14` | 5.42 / 9.74 | 5.43 / 5.53 | 13.25 / 10.85 |
+| expressions | `#036357` / `#d8f8f1` | `#67af99` / `#19372e` | 6.82 / 6.03 | 5.51 / 5.39 | 13.44 / 10.58 |
+| linear-equations | `#3363e0` / `#e9f0fe` | `#91b8fe` / `#243047` | 4.99 / 7.74 | 5.43 / 5.52 | 13.26 / 10.83 |
+| systems | `#5031b7` / `#eeeffd` | `#988bff` / `#2e2d46` | 8.10 / 5.51 | 5.45 / 5.55 | 13.28 / 10.89 |
+| functions | `#76376f` / `#ffe8fb` | `#c087c6` / `#3b283d` | 7.84 / 5.55 | 5.38 / 5.64 | 13.13 / 11.06 |
+| linear-functions | `#2a8549` / `#e0f7e4` | `#addc9e` / `#25361f` | 4.39 / 9.96 | 5.50 / 5.40 | 13.42 / 10.58 |
+| exponential | `#873426` / `#fdece8` | `#d38c57` / `#422a19` | 7.83 / 5.65 | 5.43 / 5.56 | 13.24 / 10.91 |
+| sequences | `#c25098` / `#feeaf4` | `#fca2ca` / `#422733` | 4.08 / 8.23 | 5.41 / 5.59 | 13.20 / 10.97 |
+| quadratics | `#dc3b45` / `#feebea` | `#fb608a` / `#44262c` | 4.20 / 5.27 | 5.41 / 5.63 | 13.20 / 11.04 |
+| statistics | `#138cba` / `#e0f4ff` | `#89e3f7` / `#10363e` | 3.64 / 10.62 | 5.49 / 5.42 | 13.40 / 10.63 |
+| other | `#6e665f` / `#f7eee7` | `#c9bfb2` / `#352f27` | 5.35 / 8.54 | 5.43 / 5.53 | 13.24 / 10.84 |
 
 ### Tile kinds (pictures)
 
 | Kind | Light face / edge | Dark face / edge | Edge on sheet (L / D) | Edge on face (L / D) | Ink on face (L / D) |
 |---|---|---|---|---|---|
-| x2 | `#edf0fe` / `#335cbb` | `#004479` / `#ccd1fc` | 6.20 / 10.46 | 5.46 / 6.70 | 13.67 / 8.69 |
-| x | `#b6eed5` / `#1f7e61` | `#2d362c` / `#80b29f` | 4.98 / 6.52 | 3.84 / 5.24 | 11.96 / 10.91 |
-| 1 | `#f7d391` / `#775e0c` | `#5c3a01` / `#e2ab42` | 6.19 / 7.52 | 4.33 / 4.92 | 10.85 / 8.87 |
-| other | `#e7caff` / `#806a8d` | `#2f1f36` / `#cd7ff5` | 4.81 / 5.90 | 3.27 / 5.80 | 10.56 / 13.34 |
+| x2 | `#edf0fe` / `#335cbb` | `#004479` / `#ccd1fc` | 5.89 / 10.40 | 5.46 / 6.70 | 13.35 / 8.18 |
+| x | `#b6eed5` / `#1f7e61` | `#2d362c` / `#80b29f` | 4.73 / 6.48 | 3.84 / 5.24 | 11.68 / 10.27 |
+| 1 | `#f7d391` / `#775e0c` | `#5c3a01` / `#e2ab42` | 5.89 / 7.48 | 4.33 / 4.92 | 10.60 / 8.35 |
+| other | `#e7caff` / `#806a8d` | `#2f1f36` / `#cd7ff5` | 4.57 / 5.86 | 3.27 / 5.80 | 10.32 / 12.56 |
 
 ### Telling colors apart
 
@@ -262,15 +262,15 @@ The closest two colors of each set (CIEDE2000; about 2 is a just-noticeable diff
 
 | Token | Value |
 |---|---|
-| `--font-heading` | `'Nunito', ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif` |
-| `--font-body` | `'Lexend', Verdana, 'Segoe UI', system-ui, sans-serif` |
+| `--font-heading` | `'Literata', 'Literata Fallback', Georgia, 'Times New Roman', serif` |
+| `--font-body` | `'Atkinson Hyperlegible Next', 'Atkinson Fallback', Verdana, 'Segoe UI', system-ui, sans-serif` |
 | `--font-math` | `'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana, 'Segoe UI', system-ui, sans-serif` |
 | `--step--1` | `.875rem` |
 | `--step-0` | `1rem` |
-| `--step-1` | `1.2rem` |
-| `--step-2` | `1.44rem` |
-| `--step-3` | `1.75rem` |
-| `--step-4` | `2.25rem` |
+| `--step-1` | `1.25rem` |
+| `--step-2` | `1.5625rem` |
+| `--step-3` | `1.953rem` |
+| `--step-4` | `2.441rem` |
 | `--space-1` | `.25rem` |
 | `--space-2` | `.5rem` |
 | `--space-3` | `.75rem` |
@@ -279,17 +279,17 @@ The closest two colors of each set (CIEDE2000; about 2 is a just-noticeable diff
 | `--space-6` | `2rem` |
 | `--space-7` | `3rem` |
 | `--space-8` | `4rem` |
-| `--radius-sm` | `10px` |
-| `--radius` | `16px` |
-| `--radius-pill` | `999px` |
-| `--shadow-1` | `0 1px 2px rgba(92, 56, 28, .06), 0 4px 14px rgba(92, 56, 28, .07)` |
-| `--shadow-2` | `0 2px 4px rgba(92, 56, 28, .07), 0 12px 32px rgba(92, 56, 28, .12)` |
-| `--dur-quick` | `150ms` |
+| `--radius-sm` | `3px` |
+| `--radius` | `4px` |
+| `--radius-pill` | `4px` |
+| `--shadow-1` | `none` |
+| `--shadow-2` | `0 1px 2px rgba(48, 36, 20, .08), 0 10px 28px rgba(48, 36, 20, .14)` |
+| `--dur-quick` | `160ms` |
 | `--dur-solve` | `600ms` |
 | `--dur-skill` | `1400ms` |
 | `--ease-out` | `cubic-bezier(.22, 1, .36, 1)` |
 
-Dark shadows: `--shadow-1` `0 1px 2px rgba(8, 4, 0, .35), 0 4px 14px rgba(8, 4, 0, .3)`, `--shadow-2` `0 2px 4px rgba(8, 4, 0, .4), 0 12px 32px rgba(8, 4, 0, .45)`. Under `prefers-reduced-motion: reduce` every `--dur-*` is `0ms`.
+Dark shadows: `--shadow-1` `none`, `--shadow-2` `0 1px 2px rgba(8, 6, 2, .4), 0 10px 28px rgba(8, 6, 2, .5)`. Under `prefers-reduced-motion: reduce` every `--dur-*` is `0ms`.
 <!-- tokens:end -->
 
 ## Type

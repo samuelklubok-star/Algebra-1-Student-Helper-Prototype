@@ -13,8 +13,8 @@
  *
  * The same scenarios can be run again after a redesign: the page is driven only by stable ids, `data-fk` hooks and
  * data attributes, never by the words on screen. What is fixed, as test/e2e.js fixes it for the screen-reader snapshots:
- * Math.random and the date (ARIA_FIX: 2026-11-10, 10:00), math.js and the fonts served locally (Lexend from
- * node_modules/@fontsource; the heading and math faces fall back to the device's, as in test/e2e.js), a device voice for
+ * Math.random and the date (ARIA_FIX: 2026-11-10, 10:00), math.js and the fonts served locally (Literata and
+ * Atkinson Hyperlegible Next from DESIGN_FONTS when it is set, else their size-adjusted fallbacks, as in test/e2e.js), a device voice for
  * "Read aloud" (the mocked speechSynthesis the snapshots use; --no-voice: none, NO_SPEECH), and Claude's `sample`
  * capability mocked where a scenario shows the AI coach (long two-sentence hints). The page opens on
  * the check-up (diagnostic.openOnLoad); the scenarios that are not about it turn that off (NO_OPEN_CHECKUP). The
@@ -52,13 +52,21 @@ const byId = Object.fromEntries(PROBLEMS.problems.map((p) => [p.id, p]));
 const STANDALONE = path.join(ROOT, 'dist', 'standalone.html');
 const MATHJS = path.join(ROOT, 'node_modules/mathjs/lib/browser/math.js');
 const CDN_HEADERS = { 'access-control-allow-origin': '*' };
-const FONT_DIR = path.join(ROOT, 'node_modules/@fontsource');
-const fontCss = [
-  ['Lexend', 400, 'normal', 'lexend/files/lexend-latin-400-normal.woff2'],
-  ['Lexend', 600, 'normal', 'lexend/files/lexend-latin-600-normal.woff2'],
-  ['Lexend', 700, 'normal', 'lexend/files/lexend-latin-700-normal.woff2']
-].filter((f) => fs.existsSync(path.join(FONT_DIR, f[3])))
-  .map(([fam, w, st, f]) => `@font-face{font-family:'${fam}';font-weight:${w};font-style:${st};font-display:swap;src:url(https://fonts.gstatic.com/local/${f}) format('woff2')}`).join('\n');
+// The two web faces (Literata, Atkinson Hyperlegible Next) are not in node_modules (no dependency for them): test/e2e.js
+// measures their size-adjusted fallbacks. For screenshots that show the real type, point DESIGN_FONTS at a folder that
+// holds the @fontsource packages unpacked (e.g. `npm pack @fontsource/literata @fontsource/atkinson-hyperlegible-next`
+// and each .tgz unpacked into <folder>/<package name>/package); without it the shots use the fallbacks, as the tests do.
+const DESIGN_FONTS = process.env.DESIGN_FONTS || '';
+const FONT_FILES = {};
+[['Literata', 'literata'], ['Atkinson Hyperlegible Next', 'atkinson-hyperlegible-next']].forEach(([fam, slug]) => [400, 600, 700].forEach((w) => ['normal', 'italic'].forEach((st) => {
+  if (!DESIGN_FONTS) return;
+  const dir = fs.readdirSync(DESIGN_FONTS).find((d) => d.indexOf(slug) >= 0 && fs.existsSync(path.join(DESIGN_FONTS, d, 'package', 'files')));
+  const file = dir ? path.join(DESIGN_FONTS, dir, 'package', 'files', slug + '-latin-' + w + '-' + st + '.woff2') : null;
+  if (file && fs.existsSync(file)) FONT_FILES[fam + '|' + w + '|' + st] = { fam, w, st, file, rel: slug + '-' + w + '-' + st + '.woff2' };
+})));
+const fontCss = Object.keys(FONT_FILES).map((k) => FONT_FILES[k])
+  .map(({ fam, w, st, rel }) => `@font-face{font-family:'${fam}';font-weight:${w};font-style:${st};font-display:swap;src:url(https://fonts.gstatic.com/local/${rel}) format('woff2')}`).join('\n');
+const fontFileOf = (rel) => { const k = Object.keys(FONT_FILES).find((x) => FONT_FILES[x].rel === rel); return k ? FONT_FILES[k].file : null; };
 
 // Math.random a fixed run of numbers, the clock from 2026-11-10 10:00 on (test/e2e.js ARIA_FIX)
 const ARIA_FIX = '(() => { let s = 20261110; Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; ' +
@@ -181,8 +189,8 @@ async function routes(page) {
   await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fontCss }));
   await page.route('https://fonts.gstatic.com/**', (r) => {
     const rel = (r.request().url().split('/local/')[1] || '');
-    const file = path.join(FONT_DIR, rel);
-    if (rel && fs.existsSync(file)) r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(file) });
+    const file = fontFileOf(rel);
+    if (rel && file && fs.existsSync(file)) r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(file) });
     else r.fulfill({ status: 404, body: '' });
   });
 }
@@ -515,7 +523,7 @@ function indexMd(rows, started, ms, ran) {
   const out = ['# Design review screenshots', '',
     rows.length + ' shots, ' + failed.length + ' with a failed step. Last run of `node scripts/design-shots.js`: ' + started + ', ' + ran + ' shots in ' + Math.round(ms / 1000) + ' s' +
     (ran < rows.length ? ' (an --only / --looks run; the other rows are from earlier runs into this folder)' : '') + '.', '',
-    'Full-page PNGs at device scale 1. Student pages: dist/standalone.html with a fixed Math.random and date (2026-11-10), math.js and Lexend served locally, ' +
+    'Full-page PNGs at device scale 1. Student pages: dist/standalone.html with a fixed Math.random and date (2026-11-10), math.js and the web faces served locally (when DESIGN_FONTS is set), ' +
     (NO_VOICE ? 'no speech in the browser' : 'a mocked device voice (the "Read aloud" buttons show)') + ', and no teacher link (?teacher=1 is never added). ' +
     'Class server pages: server/index.js in this process (temporary classes file). A FAILED shot shows the page where the step stopped. ' +
     'A "view" shot is one window (not the full page) scrolled to the state the scenario is about.', ''];
