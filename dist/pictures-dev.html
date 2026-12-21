@@ -1402,6 +1402,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    the box in a skill's drawer. Every control is at least 44 px tall; a mark is words (and a sign) as well as color. */
 .find { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; min-width: 0; }
 .find-title { font-size: 1.15rem; }
+/* trial step 4: "Have a save code?" on the Practice tab */
+.pr-save { margin: .5rem 0; }
+.pr-save__sum { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); }
+.pr-save .save-load { margin-top: .5rem; }
 /* projector view of "Find the mistake" (build step 10): the round alone, in big text, for a class to read together */
 .find-proj { align-self: flex-start; }
 .is-projector .masthead, .is-projector #class-bar, .is-projector #view-tabs, .is-projector #ss-box, .is-projector #ss-opt,
@@ -17047,7 +17051,8 @@ html { scrollbar-gutter: stable; }
     // code goes next time by the tab's own label (view-tree), since many students never leave Practice
     'save-line': 'Write it down. Next time, type it on the Skill tree tab.',
     'save-copy-failed': 'This browser can’t copy it. Write it down instead.',
-    'save-load-label': 'Have a save code? Type it here.', 'save-placeholder': 'Like 0H58-04W8-0S00', 'save-load': 'Load my tree',
+    'save-load-label': 'Have a save code? Type it here.',
+    'prs-sum': 'Have a save code?', 'save-placeholder': 'Like 0H58-04W8-0S00', 'save-load': 'Load my tree',
     'save-empty': 'Type your save code first.',
     'save-typo': 'That code doesn’t match. Check each letter and number, then try again.',
     'save-is-card': 'That is the card code for your teacher. Your save code is the one under “Save my progress”.',
@@ -18802,7 +18807,8 @@ html { scrollbar-gutter: stable; }
     'save-code-aria': 'Código: {code}', 'save-copy': 'Copiar código', 'save-copied': 'Copiado.',
     'save-line': 'Anótalo. La próxima vez, escríbelo en la pestaña Árbol de habilidades.',
     'save-copy-failed': 'Este navegador no puede copiarlo. Anótalo en papel.',
-    'save-load-label': '¿Tienes un código? Escríbelo aquí.', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
+    'save-load-label': '¿Tienes un código? Escríbelo aquí.',
+    'prs-sum': '¿Tienes un código para guardar?', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
     'save-empty': 'Primero escribe tu código.',
     'save-typo': 'Ese código no coincide. Revisa cada letra y número, e intenta otra vez.',
     'save-is-card': 'Ese es el código de la tarjeta para tu maestra o maestro. Tu código para guardar es el que está bajo «Guardar mi progreso».',

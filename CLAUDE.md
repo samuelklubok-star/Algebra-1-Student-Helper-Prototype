@@ -24,8 +24,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 3. **All AI calls go through the `AI` object in `src/app.js`.** No model calls
    anywhere else.
 4. **No student personal data.** No accounts, tracking, per-student records, or
-   stored student work. The only thing stored in the browser is the teacher-view
-   toggle. The only thing the server keeps is class totals: counts per class
+   stored student work. Nothing is stored in the browser (the teacher-view toggle
+   neither, since K10). The only thing the server keeps is class totals: counts per class
    code, no names or student work, deleted after 30 days
    (`docs/privacy/privacy-review.md`). Any server must follow NY Education Law
    2-d, FERPA, and COPPA.
@@ -403,6 +403,26 @@ this one describes the layout at more length, file by file. If they disagree, th
   named `exact-needed`; it was unreadable, RD11), and a value rounded the usual way (`roundedRight`, within half a place)
   right after the exact answer is a side line with note `rounded value` (the page's `note-rounded`), so the exact answer
   stands; a value cut short is still flagged.
+- Keeping progress (trial step 4, `src/app.js` near the save code): "Have a save code?" on the Practice tab (`#pr-save`,
+  `prSaveRender`, `prSaveLoad` through the tree box's `loadCode`; a closed `details` above "Pick a problem", until a code
+  is loaded (it stays through the visit, so a Check moves nothing above line 1); the `prs-sum` key and the save box's words) and the
+  browser's own leave warning (`beforeunload`, `saveUnseen()`): only while the record holds more done skills than the
+  last code the student kept (a Copy, "Save my progress") or loaded (`saveSeen`, `tree.seenDone`); the line under "You
+  finished …!" does not count as kept. Nothing is stored or sent. `test/e2e.js` `E2E_ONLY=keep`.
+- The teacher's Regents link and the trial's guide (trial step 5): `?regents=1` (`REGENTS_LINK` in `src/app.js`, read
+  once) opens a Regents practice set at once, every topic mixed in, whatever is done (`RGS.link`, which `rgOffered`
+  reads); `&day=1` (`REGENTS_DAY`) starts it "Like the real day". `docs/trial-teacher-guide.md` is the one-page guide for
+  the spring trial's setup (the class's page from `dist/school/`, the teacher's copy, the links, save and card codes,
+  paper, the projector, what to keep). `test/e2e.js` `E2E_ONLY=regents-link` (`newPage` waits for `#row-0` attached on a
+  Regents link).
+- Hosting (trial step 7): `docs/hosting.md` (the no-server setup: `dist/school/` on a static host, the teacher's copy
+  kept off it; the server setup: one process, a persistent disk, `SCHOOL_MODE=on`, `CLASS_DATA_FILE`, `CLASS_MAX=1` once
+  the class code is made, the host's own logs). `server/index.js` sends each page with an ETag (a hash of the page as
+  sent) and answers a matching `If-None-Match` with 304; `server/classes.js` keeps at most `SLIP_KEYS_MAX` (3,000)
+  problem-and-mistake pairs per class per day (past it the mistake counts still grow). `test/server.js`.
+- `docs/trial-plan.md` (trial step 8): the spring trial's plan for the owner: readiness, what steps 1 to 8 built, the
+  approval path (NYCPS's ERMA, the static setup first), the timeline, how the four goals are measured with no names,
+  what is still open, who does what. Keep it in step with `docs/trial-teacher-guide.md` and `docs/hosting.md`.
 - `src/cardcode.js` – the card code (ideas step 6): the closed hand-off card behind "Show your teacher" as a short code a
   teacher types on their own screen. `card(d, { times, gaps })` (the card as plain data from `src/progress.js`
   `handoff()`'s result: `d.short`, the focus row's most repeated mistake for "the same mistake n times", the foundation
@@ -604,7 +624,13 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`readsGzip`: "gzip;q=0" refuses it) and plain to any other; the page is the same after unzipping.
 - `server/classes.js` – class totals for the teacher dashboard: counts per class code
   per day in one JSON file, deleted after 30 days, dashboard key stored as a hash.
-  Messages with any field beyond `code, problem, outcome, was, mistakes` are refused.
+  Messages with any field beyond `code, problem, outcome, was, mistakes, path` are refused. Trial step 6: `path` (with
+  `finished` only, one of `PATHS`: `clean`, `alone`, `help`, `shown`, `answer`; `attemptPath` in `src/app.js` from the
+  attempt's help and slips, the tree's own `solveHelp`) is counted per day (`day.paths`) and summed in each period's
+  `paths`; the dashboard shows "How finished problems were finished" (`pathsPanel` in `src/teacher.js`: the counts and
+  "Slips fixed alone: n%", alone ÷ (alone + help + shown)) and "Download these totals (CSV)" (`csvOf`, `csvSave`: the
+  view on screen as a file made in the browser, names and counts only). `test/server.js` and `test/e2e.js`
+  (`E2E_ONLY=measure`).
 - `scripts/coach-eval.js`, `scripts/coach-eval-score.js`, `scripts/coach-eval-slips.json`, `scripts/coach-eval-mock.json`
   – the AI coach quality check (six improvements, Part 4, item 7c). The owner runs `node scripts/coach-eval.js` with
   `ANTHROPIC_API_KEY` set (with none: one line, exit 0, nothing run or written; the script only tests whether the key
@@ -1952,7 +1978,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, session, size, speak, used,
+                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

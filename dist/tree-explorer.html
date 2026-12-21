@@ -1402,6 +1402,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    the box in a skill's drawer. Every control is at least 44 px tall; a mark is words (and a sign) as well as color. */
 .find { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; min-width: 0; }
 .find-title { font-size: 1.15rem; }
+/* trial step 4: "Have a save code?" on the Practice tab */
+.pr-save { margin: .5rem 0; }
+.pr-save__sum { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); }
+.pr-save .save-load { margin-top: .5rem; }
 /* projector view of "Find the mistake" (build step 10): the round alone, in big text, for a class to read together */
 .find-proj { align-self: flex-start; }
 .is-projector .masthead, .is-projector #class-bar, .is-projector #view-tabs, .is-projector #ss-box, .is-projector #ss-opt,
@@ -2768,10 +2772,11 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     // openOnLoad on the full page (core off; the core page, version 1, opens as it did) opens on the quick check-up's first
     // card on the Skill tree tab, with "I have a save code" under it and no skip (the owner's rule); false brings back the older start
     // (Practice, the opening sample, "Today's session" first). openSkip: the address keys of a teacher's link that chooses
-    // problems (src/links.js parse): with any of them the page opens the teacher's problems and no check-up (?unit=, ?lang=,
+    // problems (src/links.js parse; trial step 5's ?regents=1, a Regents set): with any of them the page opens the
+    // teacher's problems and no check-up (?unit=, ?lang=,
     // ?class= and ?teacher=1 alone do not skip it). A save code loaded from the first card or a finished check-up ends it
     // for the visit; the page stores nothing, so a fresh load opens it again. Quick mode only.
-    diagnostic: { mode: 'quick', openOnLoad: true, openSkip: ['set', 'p', 'skill', 'standard'], maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
+    diagnostic: { mode: 'quick', openOnLoad: true, openSkip: ['set', 'p', 'skill', 'standard', 'regents'], maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       quick: {
         branches: ['foundations', 'linear-equations', 'expressions', 'linear-functions', 'functions'],
         spine: {

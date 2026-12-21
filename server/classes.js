@@ -23,9 +23,17 @@ const CODE_LENGTH = 6;
 const CODE_RE = new RegExp('^[' + CODE_ALPHABET + ']{' + CODE_LENGTH + '}$');
 const PROBLEM_IDS = D.problems.map((p) => p.id).concat(['custom']);   // a problem the student typed is just "custom"
 const MISTAKE_IDS = D.mistakes.map((m) => m.id);
-const EVENT_FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes'];
+const EVENT_FIELDS = ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'];
 const OUTCOMES = ['finished', 'unfinished'];
+// trial step 6: how a finished problem was finished, one word, the trial's measure of "students fix their own slips":
+// clean (no line flagged, no help), alone (a line flagged and fixed with no help), help (with help the done rule counts),
+// shown (the full worked solution came up), answer (the answer alone on a problem with steps). Counts only.
+const PATHS = ['clean', 'alone', 'help', 'shown', 'answer'];
 const DAY_MS = 24 * 60 * 60 * 1000;
+// trial step 7: the most problem-and-mistake pairs one class keeps for one day (its slips). A real class meets a few
+// hundred; without a cap, anyone with the class code could post every pair (1,352 problems × 84 mistakes) every day and
+// grow the file by megabytes, which the server writes out whole. Past the cap a day's mistake counts still grow.
+const SLIP_KEYS_MAX = 3000;
 
 function normalizeCode(s) { return typeof s === 'string' ? s.toUpperCase().replace(/[^0-9A-Z]/g, '') : ''; }
 function validCode(s) { return CODE_RE.test(normalizeCode(s)); }
@@ -54,6 +62,7 @@ function validateEvent(body) {
   if (PROBLEM_IDS.indexOf(body.problem) < 0) return 'unknown_problem';
   if (OUTCOMES.indexOf(body.outcome) < 0) return 'bad_outcome';
   if (body.was !== undefined && body.was !== 'unfinished') return 'bad_outcome';
+  if (body.path !== undefined && (body.outcome !== 'finished' || PATHS.indexOf(body.path) < 0)) return 'bad_path';
   if (body.mistakes !== undefined) {
     if (!Array.isArray(body.mistakes) || body.mistakes.length > MISTAKE_IDS.length) return 'unknown_mistake';
     if (body.mistakes.some((m) => MISTAKE_IDS.indexOf(m) < 0)) return 'unknown_mistake';
@@ -166,7 +175,7 @@ function createClassStore(opts) {
   // the slip out, so the browser never receives a small count that could point at one student); the per-problem slips
   // are never sent as such.
   function sumDays(c, keep) {
-    const out = { finished: {}, unfinished: {}, mistakes: {} }, slips = {};
+    const out = { finished: {}, unfinished: {}, mistakes: {}, paths: {} }, slips = {};
     for (const day of Object.keys(c.days)) {
       if (!keep(day)) continue;
       for (const kind of Object.keys(out)) {
@@ -237,9 +246,14 @@ function createClassStore(opts) {
         }
         day.finished[ev.problem] = (day.finished[ev.problem] || 0) + 1;
       }
+      if (ev.outcome === 'finished' && PATHS.indexOf(ev.path) >= 0) {
+        if (!day.paths || typeof day.paths !== 'object') day.paths = {};
+        day.paths[ev.path] = (day.paths[ev.path] || 0) + 1;
+      }
       new Set(ev.mistakes || []).forEach((m) => {
         day.mistakes[m] = (day.mistakes[m] || 0) + 1;
-        if (keepSlips) day.slips[SLIP_KEY(ev.problem, m)] = (day.slips[SLIP_KEY(ev.problem, m)] || 0) + 1;
+        const sk = SLIP_KEY(ev.problem, m);
+        if (keepSlips && (day.slips[sk] || Object.keys(day.slips).length < SLIP_KEYS_MAX)) day.slips[sk] = (day.slips[sk] || 0) + 1;
       });
       writeSoon();
       return true;
@@ -275,4 +289,4 @@ function createClassStore(opts) {
 }
 
 // normalizeCode, validCode, CODE_ALPHABET, PROBLEM_IDS and MISTAKE_IDS are exported for tests to reach; nothing reads them today.
-module.exports = { createClassStore, validateEvent, normalizeCode, validCode, RETENTION_DAYS, CODE_ALPHABET, PROBLEM_IDS, MISTAKE_IDS, dayIn, addDays };
+module.exports = { createClassStore, validateEvent, normalizeCode, validCode, RETENTION_DAYS, CODE_ALPHABET, PROBLEM_IDS, MISTAKE_IDS, PATHS, SLIP_KEYS_MAX, dayIn, addDays };
