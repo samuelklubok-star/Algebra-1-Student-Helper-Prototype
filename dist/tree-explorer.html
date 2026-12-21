@@ -2411,6 +2411,7 @@ body:has(> .page--app) { background: var(--sheet); }
 .te-student .te-badge--quest svg, .te-student .te-badge--quest .te-ico { display: none; }
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
 @container app (min-width: 72rem) { #view-practice > .ss-opt, #view-practice > .pr-save { margin-bottom: var(--space-2); } }
+#work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row :is(#btn-next, #btn-example, .check-hint) { display: none; }
 
 :root {
   --te-sheet-shadow: 0 -8px 28px rgba(40, 24, 12, .22);
