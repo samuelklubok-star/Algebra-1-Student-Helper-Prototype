@@ -1,14 +1,14 @@
-# Design system: the friendly look
+# Design system: "Marked Work"
 
 The reference for every color, size and component on the student pages (`dist/standalone.html`, the Claude Artifact
 `dist/algebra-step-checker.html`, and the skill tree drawn by `src/tree-explorer*.js` in student mode). The teacher page
-uses the same stylesheet and stays English only.
+uses the same stylesheet and stays English only. The direction, and how it was chosen, is `docs/design-direction.md`.
 
-**Who it is for.** Teenagers (15 to 18) who have taken Algebra 1 before and did not pass. The look is warm, cozy and
-encouraging, never childish: nothing a 16-year-old would mind having on screen in class. It is a friendlier take on the
-notebook-on-a-desk look: a warm desk, white sheets with soft warm shadows, soft graph-paper lines, a coral margin line,
-a teal pen, a sunny highlighter. There is no mascot or character: the friendliness comes from shapes, color, small
-illustrations and words.
+**Who it is for.** Teenagers (15 to 18) who have taken Algebra 1 before and did not pass. The look is an exercise book a
+teacher has read: calm and adult, never childish. The student's own lines are written in their pen on ruled graph paper
+with a margin rule; the teacher's marks (a tick on a line that follows, the coach's notes in the margin) are in green;
+the line to look at again gets the amber highlighter and a wavy underline under the exact part. Paper and graphite carry
+everything else. There is no mascot, no clip-art and no character.
 
 **Where the tokens live.** Every color is a custom property, declared only in these token blocks:
 
@@ -21,16 +21,16 @@ role gets a new token here, with a light and a dark value, and a row in this doc
 
 **Themes.** Light is the default. Dark follows the device (`@media (prefers-color-scheme: dark)` on
 `:root:not([data-theme="light"])`) and `data-theme="dark"` on `<html>` forces it; `data-theme="light"` forces light.
-The media block and the `[data-theme="dark"]` block hold the same values in the same order (checked). Dark is cozy, not
-blue-black: a warm charcoal desk, warm off-white ink, a brighter teal, coral and yellow.
+The media block and the `[data-theme="dark"]` block hold the same values in the same order (checked). Dark is
+"lamplight", not an inversion: a warm charcoal desk, the paper a step lighter, light graphite ink, a softer grid.
 
-**Accents.** `data-accent="coral" | "violet" | "blue" | "green"` on `<html>` (teal is the default, with no attribute or
-`data-accent="teal"`). An accent changes only `--pen`, `--pen-ink`, `--pen-soft`, and `--focus` through `--pen`. Status
-colors (`--ok`, `--warn`, `--neutral`), the highlighter, the coral, picture colors and region colors never change with the
-accent. Each accent has a light and a dark set; the dark set's selectors carry one more attribute
-(`:root:not([data-theme="light"])[data-accent="coral"]`, `:root[data-theme="dark"][data-accent="coral"]`) so it wins over
-the light set in dark mode. Every accent passes every contrast check in light and dark (the tables below). The Display
-panel sets `data-accent` (and `data-theme`, `data-text`) for the visit only ("Display settings" below).
+**Pens (the Display panel's "Pen color").** `data-accent` on `<html>` is the colour of the student's own pen: blue-black
+is the default (no attribute, or the slot's old id `teal`), then `coral` = red, `violet` = purple, `blue` = blue, `green` =
+teal ink (the ids are kept as hooks). A pen changes only `--pen`, `--pen-ink`, `--pen-soft`, and `--focus` through
+`--pen`: paper, graphite, the teacher's green, the highlighter, picture colors and region colors never change. Each pen
+stays at least 30 degrees of OKLCH hue from the green and the amber (checked). Each pen has a light and a dark set; the
+dark set's selectors carry one more attribute so it wins in dark mode. The Display panel sets `data-accent` (and
+`data-theme`, `data-text`) for the visit only ("Display settings" below).
 
 **Device settings, followed by default.**
 
@@ -296,38 +296,25 @@ Dark shadows: `--shadow-1` `none`, `--shadow-2` `0 1px 2px rgba(8, 6, 2, .4), 0 
 
 ### Faces
 
-All three come through the one Google Fonts `<link>` in `src/shell.html` (`display=swap`, only the weights used); the
-teacher page, the skill tree explorer and the pictures dev page get a copy of that line from `build.js` (their
-`<!--@@FONTS@@-->` line), so every page asks for the same faces. No font files: when Google Fonts can't be reached, each
-face falls back to faces already on the device.
+Two families come through the one Google Fonts `<link>` in `src/shell.html` (`display=swap`, only the weights used);
+the teacher page, the skill tree explorer and the pictures dev page get a copy of that line from `build.js`. When Google
+Fonts can't be reached, each falls back to a device face sized to match (`size-adjust` in the `@font-face` rules of
+`src/style.css`), so a line keeps its length when the web face arrives or never does. The browser tests measure those
+fallbacks; `scripts/design-shots.js` can serve the real faces from a local folder (`DESIGN_FONTS`).
 
 | Token | Face and weights | Fallbacks | Used for |
 |---|---|---|---|
-| `--font-heading` | Nunito 700, 800 | `ui-rounded`, `'SF Pro Rounded'`, `'Segoe UI'`, `system-ui`, `sans-serif` | `h1`-`h3` (700; the page title 800), the coach's label, card and section titles |
-| `--font-body` | Lexend 400, 600, 700 | `Verdana`, `'Segoe UI'`, `system-ui`, `sans-serif` | every word: instructions, hints, buttons, stories, notes |
-| `--font-math` | Atkinson Hyperlegible Next 400, 500, 600, 700 | `'Atkinson Hyperlegible'`, `Verdana`, `'Segoe UI'`, `system-ui`, `sans-serif` | math: the problem, the student's lines, the math keys, worked examples' lines, the check-up's problem and answer, Regents choices and the reference sheet, glossary examples, review and path lines, the line numbers of "Find the mistake" |
+| `--font-heading` | Literata 400, 600, 700, italic 400 | `'Literata Fallback'` (Georgia, Times New Roman, Liberation Serif, DejaVu Serif, size-adjusted), `Georgia`, `serif` | the printed book and the teacher's voice: headings, the problem's verb and a story, the coach's notes and hints, margin notes ("look again"), hint numerals, quiet tags |
+| `--font-body` | Atkinson Hyperlegible Next 400, 600, 700 | `'Atkinson Fallback'` (Arial, Helvetica, Liberation Sans, DejaVu Sans, size-adjusted), `Verdana`, `system-ui`, `sans-serif` | the interface: buttons, labels, notes |
+| `--font-math` | Atkinson Hyperlegible Next | `'Atkinson Hyperlegible'`, `Verdana`, `system-ui`, `sans-serif` | the student's hand and all math: the problem, the lines, the keys, worked examples, the check-up's answers, Regents choices |
 
-- **Why Nunito.** Rounded terminals make it friendly; its proportions and weights are those of a plain sans, so a heading
-  in it reads as grown-up, not as a children's book. 700 for headings, 800 for the page title and the coach's label.
-- **Why Atkinson Hyperlegible Next for math.** It was drawn (by the Braille Institute) so that look-alike characters
-  can't be mixed up: `1`, `l` and `I` all differ (a flag and a foot on the 1, a tail on the l, bars on the I) and the
-  zero is slashed by default, so `0` and `O` differ too. Its digits have a tabular form (`tnum`: every digit the same
-  width, measured), so lines of math line up. It is proportional, not monospaced: a monospaced face makes
-  `2(x + 3) − 4(x − 1) = 14` about a third wider, which a 320 px phone at extra large text can't afford. Lexend, the
-  body face, has no tabular digits at all (measured: `tnum` changes nothing), which is why math moved off it.
-  `.problem-btn` and the other math rules set `font-variant-numeric: tabular-nums slashed-zero` (slashed-zero is for a
-  fallback face that has the feature; Atkinson's zero is slashed already). The words around the math (a story, a tag,
-  a skill name, the "More keys" toggle) stay in `--font-body`.
-- **Fallbacks.** Headings: `ui-rounded` is SF Pro Rounded on Apple devices, then Segoe UI on Windows, the system face
-  elsewhere. Math: Verdana (Windows and macOS) keeps the hyperlegible traits that matter here (a serifed `I`, a 1 with a
-  foot, a narrow 0) and has tabular digits; then Segoe UI and the system face.
-- **No handwriting face.** Caveat is gone. Its x-height is 0.37 em against Lexend's 0.53 em (measured in the browser), so
-  the margin notes at 1.2 to 1.3 rem read like Lexend at 0.84 to 0.91 rem: below the about-1.1 rem we want for words a
-  student has to read, and a thin pen stroke in `--ink-3` on top. It would need about 1.6 rem to get there, louder than
-  the line it is about. So the notes on a flagged line ("look again") and on the lines after it are `--font-body` in
-  italic at `--step-0` (600 and `--warn` on a flagged line, 400 and `--ink-3` after it; both clear 4.5:1 on the row's
-  tint, see the tables). Lexend has no italic on Google Fonts, so the browser slants it: no extra file. The coach's
-  label is `--font-heading` 800 at `--step-1` in `--pen`; the line numbers of "Find the mistake" are `--font-math` 700.
+- **Why Literata.** A book face made for long reading on screens: it reads as printed, adult and calm, and it marks the
+  difference between the page (the problem, the teacher's notes) and the student's own writing.
+- **Why Atkinson Hyperlegible Next.** Drawn so look-alike characters can't be mixed up (`1` / `l` / `I`, a slashed zero),
+  with tabular digits so lines of math line up. Proportional, not monospaced, so a long line still fits a phone.
+- **Weight carries meaning:** 400 for reading, 600 for labels and headings, 700 only for the primary action and the
+  problem. No letter-spaced uppercase anywhere.
+- **No handwriting face.** The margin notes are Literata italic at body size.
 
 ### Glyph check
 
@@ -382,33 +369,31 @@ Three sizes, set by `data-text` on `<html>` (the display panel, step 5, sets it 
 
 ## Space
 
-`--space-1` (0.25rem) to `--space-8` (4rem): 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4 rem. Gaps inside a card are `--space-2` to
-`--space-4`; between cards `--space-5`; a panel's padding 1.25rem (`--panel-pad`, between `--space-4` and `--space-5`). The page keeps a 16 px side gutter and never scrolls sideways at 320 px with default and large text, or at 360 px
-with extra large text. Touch targets are at least 44 by 44 px.
+`--space-1` (0.25rem) to `--space-8` (4rem): 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4 rem, a 4 px base; the written lines sit
+on an 8 px rhythm (`--row` 3rem, two squares of the 1.5rem grid). Related things sit close, unrelated things far apart.
+The page keeps a 16 px side gutter and never scrolls sideways at 320 px with default and large text, or at 360 px with
+extra large text. Touch targets are at least 44 by 44 px. The type scale is 1.25 on small screens and 1.333 from 64rem.
 
 ## Shape
 
-- `--radius` 16 px: cards, panels, the coach box, dialogs. `--radius-sm` 10 px: inputs, small tiles, chips inside cards.
-  `--radius-pill` 999 px: every button, tags, badges, toggles.
-- **Shadows** are soft and warm-tinted (brown, not grey-blue): `--shadow-1` for resting cards, `--shadow-2` for things that
-  float (an open drawer, a dialog, a celebration card). Dark mode uses deeper, nearly black shadows. `--shadow` is kept as
-  `--shadow-1` for the rules that already use it.
-- **Focus** is always visible: a `--focus` outline at least 3 px wide, 2 px outside the control (an outline, so it still
-  shows in forced colors). On a filled pen button the ring is `--ink`, so it is never the button's own color. The work
-  lines keep their 2 px inset ring (checked by the browser tests).
+- `--radius` 4 px for controls; the sheet itself has square corners. `--radius-pill` is 4 px too: there are no pills
+  (a dot or a ring is drawn with 50%).
+- **Shadows** only on things that float over the page: `--shadow-1` is `none`; `--shadow-2` (soft, warm-tinted) is for
+  the phone drawer, the glossary card, the Display panel, the "Your code" panel and the "More" list.
+- **Focus** is always visible: a `--focus` outline at least 3 px wide, 2 px outside the control. A heading or a line the
+  page moves the focus to (`tabindex="-1"`) gets a short `--focus` bar in its left margin instead of a box around it.
 
 ## Motion
 
-`--dur-quick` (150 ms) for hovers and presses; `--dur-solve` (600 ms at most) for the small celebration on a solve;
-`--dur-skill` (1.5 s at most) for the bigger moment when a skill is finished; `--ease-out` for everything that settles.
-Under `prefers-reduced-motion: reduce` every duration is `0ms` and every animation is replaced by its still end state
-(no movement, no flashing). Nothing moves on its own except a celebration the student caused.
+`--dur-quick` (160 ms): a margin note slides in 8 px from the margin as it fades, the hint ladder's strokes fill.
+`--dur-solve` and `--dur-skill` time the celebrations. Under `prefers-reduced-motion: reduce` every duration is `0ms`.
+Nothing moves on its own except a celebration the student caused.
 
 ## Components
 
 ### Buttons
 
-- **Primary**: a filled pill, `--pen` with `--pen-ink` text, bold, at least 44 px tall. A tab never shows two primary
+- **Primary**: filled in the pen, `--pen` with `--pen-ink` text, bold, 4 px corners, at least 44 px tall. A tab never shows two primary
   buttons at once (the owner's "one way in" rule): the one filled button is the one thing to do next. How each tab
   decides (`checkLook` and `treeLook` in `src/app.js`; the words, place and job of a button never change, only whether
   it is filled or outlined):
@@ -441,69 +426,51 @@ Under `prefers-reduced-motion: reduce` every duration is `0ms` and every animati
     "Regents practice" are always outlined.
   - The browser tests check it (`twoFilled` in `test/e2e.js`): at 1280 px and 390 px, through the main states of both
     tabs, the page is scrolled from top to bottom and no stop shows two filled buttons in the window.
-- **Secondary**: an outlined pill, transparent with a `--rule-strong` border and `--ink` text; hover darkens the border.
-- **Quiet**: a text button, no border, `--ink-2` text, `--pen-soft` behind it on hover.
+- **Secondary**: an outlined control, transparent with a 1 px `--rule-strong` border and `--ink` text, 4 px corners.
+- **Quiet**: words only, `--ink-2`, underlined on hover and focus.
+- **"Read … aloud"** is a 44 px speaker button; its words are its name (hidden from the eye only).
 - Every button has words (visible text; an icon-only button where space is short gets an `aria-label`), a
   `--focus` ring, and a pressed state (a slight darkening; a 1 px nudge only when motion is allowed). Disabled buttons are
   faded and say why nearby in words.
 
-### Cards on the tree tab and the screens around it
+### Surfaces: the sheet, asides and notes (no cards)
 
-- **A card the student works through** (the check-up's cards and done screen, the unlock check, the region check, the
-  "Quick review", "Today's session"): `--sheet`, a 1 px `--rule` edge, `--radius`, `--shadow-1`, and a 4 px `--pen` edge
-  along its top (the same top edge the region cards and climbs have in their region's color). Its heading is
-  `--font-heading` 800 at `--step-1`. Inside a running session, the step it holds (the review, the worked example) loses
-  its own card edge, so cards never stack. Regents practice is the page's panel with the same pen top edge.
-- **A card that shows** (the rocket and the stats, today's quest, the missions, the toolbox, the save code, the skill's
-  panel in the drawer): `--sheet`, a 1 px `--rule` edge, `--radius`, `--shadow-1`; a heading with its icon on a soft round
-  `--pen-soft` badge.
-- **Soft notes inside a card** sit on the desk (`--desk`) or a soft tint with a 4 px edge on the left: the check-up's
-  "For example" (a sunny `--mark` edge), "Your starting point" (`--mark-soft`, a map pin), "Ready for a refresh"
-  (`--mark-soft`), the "How sure are you?" box (`--desk`, a pen edge), the skill's state in the drawer (its state's soft
-  color: `--pen-soft` open or working, `--ok-soft` done, `--neutral-soft` locked), the worked lines of a review.
-- **Steps and states as pills**: the session's progress line is one soft pill per step (done: `--ok-soft` and a check,
-  now: `--pen-soft`, a 2 px pen edge, bold words and a filled ring, coming up: an empty ring); the tree's key is one pill
-  per state, its icon on a round badge of the state's color; XP, the streak and the freeze days are soft chips, the
-  number in the heading face. A mission's or a tool's icon sits on a round badge (`--ok-soft` launched or earned,
-  `--pen-soft` ready, `--neutral-soft` still to come).
-- **Controls inside cards**: an answer box or the save-code box is a control (`--rule-strong` edge, `--radius-sm`, 44 px);
-  a Regents choice is a rounded card with a 2 px `--rule-strong` edge (pen on hover, a dashed edge on `--mark-soft` when
-  tried, `--ok` when right); a skill to go to in the drawer is a 44 px row with a pen arrow; "Read aloud" is a soft
-  `--pen-soft` pill with its speaker icon and its own words; a math word's card floats a little (`--shadow-2`) with a pen
-  edge on its left.
-- **The save code** is a ticket: the code in the math face (no 0 / O, 1 / I mix-ups) on `--mark-soft` inside a dashed
-  `--rule-strong` edge.
-- **The hand-off card** ("Show your teacher") is a clean `--sheet` card with a solid `--rule-strong` edge, held up to a
-  teacher; the tutor's own notes are a dashed card on the desk, so they read as the tutor's, not the student's.
+- **The sheet** is the page: paper (`--sheet`) to the edges on a phone; on a wider screen one sheet on the desk with a
+  1 px `--rule` edge and square corners, never a card inside a card. Practice from 64rem: contents | sheet (the lines |
+  the margin, past a hairline). The coach's note is drawn in the margin level with the line it is about
+  (`marginPlace()` in `src/app.js` sets `--flag-y`); a finished problem's note runs as an end note across the sheet.
+  Find the mistake's lines, the check-up's card, a session step with no sheet, the Quick review, Regents practice and
+  the skill tree's chart are sheets too.
+- **Asides** inside a sheet (the worked example, "How sure are you?", the lost-line panel, the drawer's state, the
+  unlock check, a picture card's frame): no fill, a 1 to 3 px rule on the left (`--rule-strong`, the pen, the
+  highlighter's amber, or the teacher's green by meaning).
+- **Strips** for "Today" (the session, the check-up's link, the review): a hairline above and below, one line.
+- **Tags** are quiet words in Literata italic, never chips; hint numbers hang as numerals in the teacher's green.
+- **The save code** is a stamp: the code in the math face inside a 1 px graphite edge on paper; "Your code" in the
+  header opens it with Copy.
+- **The hand-off card** ("Card for your teacher") is a plain ruled card with a `--rule-strong` edge.
 
 ### Line marks
 
-- **"Checks out"**: a soft green badge (`--ok-soft` fill, `--ok` check icon and words) at the end of the line.
-- **"Look again"**: a soft plum badge (`--warn-soft` fill, `--warn` icon and words "Look again"), plus the wavy underline
-  under the part of the line to look at. Never red, never the words "wrong", "incorrect" or "failed".
-- **"Not checked yet"**: a neutral badge (`--neutral-soft` fill, `--neutral` icon and words).
-- Where they sit: the icon on a soft round badge in the margin, next to the line number, on every sheet; the words badge
-  at the end of the line when the sheet is at least 30 rem wide (a container query), and on a narrower sheet the "look
-  again" badge drops under the line while "checks out" and "not checked yet" keep the margin badge alone. The words of
-  every badge are `aria-hidden`: the margin's own words are what a screen reader hears, once.
-- Every mark has its icon and its words, so it reads the same in grayscale, in forced colors and with a screen reader.
+One mark per line, in the margin between the line's number and the margin rule:
+- **Checks out**: a tick in the teacher's green (`--ok`).
+- **Look again**: the amber mark (`--warn`), the highlighter band (`--mark-soft`) behind the line with an amber edge,
+  the wavy underline under the exact part (drawn once: a copy behind the line's own text box, letter for letter), and
+  "look again" as a Literata italic note at the line's end (under it on a narrow sheet).
+- **Not checked yet**: nothing drawn.
+- The words of every mark are the line's accessible description; nothing is said twice. Never red, never "wrong".
 
 ### Coach box
 
-A warm card (`--sheet`, `--radius`, `--shadow-1`) with a small rounded speech tail toward the line it talks about. It
-is a voice, not a character: no face, no avatar, no name. Hints sit inside in `--ink`; the hint tags in `--ink-3`; the
-picture cards for mistakes keep their own frame inside it.
+The coach's notes are the teacher's margin: Literata at body size in graphite, each hint's number hanging as a green
+numeral, the source signed with one small word ("— coach", "— checker") whose full sentence stays for a screen reader.
+No card, no speech tail, no avatar, no name.
 
 ### Illustrations
 
-Simple, geometric and warm (rounded shapes in coral, yellow, teal and the soft tints), never cute, never a character. At
-most one per screen. Where they are: the notebook on the empty feedback box; the paper plane at the end of a "Find the
-mistake" round and beside the heading of a finished "Today's session"; a few stars beside the heading of the check-up's
-done screen and of a Regents set's end screen (`.look-done` in `src/style.css`). The celebrations' small badges (the `sparkle` of a
-solve, the `burst` of a finished skill) are part of their words, not illustrations of the screen (see "Celebrations and
-sound"). Always `aria-hidden="true"` (the words around them carry the meaning), drawn in code as inline SVG,
-and they never show numbers or math (they can never give an answer away). They use tokens, so they follow dark mode and
-forced colors (in forced colors they become `CanvasText` outlines or disappear).
+None on the student pages: no clip-art, no stars, no paper plane, no notebook (the `.art-slot` places stay empty). The
+pictures drawn from the student's own line (`src/pictures.js`, `src/visuals.js`) are not decoration: they show the math,
+with "?" where a value would be worked out.
 
 ### Icons
 
@@ -527,6 +494,10 @@ audit page (`dist/tree-explorer.html`) keeps its glyphs. An icon always comes wi
 the icon itself. Drawn in code as inline SVG.
 
 ### Celebrations and sound
+
+**"Marked Work" (December 2026):** one mark only. A solve's kind line keeps its small tick in the teacher's green (no
+badge, no passing sparkle); a finished skill gets a stamped "Done" ("Hecho") in the teacher's green, drawn by CSS in
+place of the burst, once per skill per visit. The words below are unchanged.
 
 Small and warm, never in the way. Every number and switch below lives in `src/look-config.js`
 (`window.StepCheckLookConfig`, the one config file for the look); `src/app.js` never holds one.

@@ -224,3 +224,5 @@ body:has(> .page > .t-main) { background: var(--desk); }
 .t-main .tabs .tab { border-radius: var(--radius); background: none; }
 .btn { border-radius: var(--radius); box-shadow: none; }
 .btn--primary { box-shadow: none; }
+@media (min-width: 64rem) { .t-body > :has(#t-problems), .t-body > :has(.t-mistakes), .t-body > :has(table) { grid-column: 1 / -1; } .t-body > #cc-panel { grid-column: 1 / -1; max-width: 40rem; } }
+.t-main button:not(.btn--primary), .t-main .tab { border-radius: var(--radius); }
