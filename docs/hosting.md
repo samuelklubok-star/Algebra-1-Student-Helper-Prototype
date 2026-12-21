@@ -45,8 +45,9 @@ and `/fonts/…`), the teacher dashboard at `/teacher` and the class totals at `
    | `ANTHROPIC_API_KEY` | leave it out | the coach stays off |
 
 4. **HTTPS** comes from the host (its own address or a custom domain).
-5. **Make the class code** at `/teacher`, save the private dashboard link, then **set `CLASS_MAX=1` and restart**, so no one
-   else can make a class on this server (a new class then answers `503 class_limit`).
+5. **Make the class code** in the Teacher app at `/teacher`, keep the class code and the teacher key (the teacher signs
+   in with them; the key can't be shown again), then **set `CLASS_MAX=1` and restart**, so no one else can make a class on
+   this server (a new class then answers `503 class_limit`).
 6. **The host's logs:** the app logs no address and no class code, but the host's proxy usually logs each request's
    address and full URL (with `?class=…`). Turn its access logs off or keep them short, and name them in the
    data-privacy agreement.
