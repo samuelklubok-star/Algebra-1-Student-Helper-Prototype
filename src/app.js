@@ -1765,7 +1765,7 @@
         state.hint = null;
         state.look = null; state.lookSpan = null; state.after = {}; state.warm = null;
       }
-      if (!opts.auto && !opts.byModel) { state.edited = false; prSaveGone(); }
+      if (!opts.auto && !opts.byModel) state.edited = false;
       state.explain = r.state === 'complete' ? (state.explain || { stepIndex: null, text: '', busy: false, feedback: null, error: '' }) : null;
       if (r.state === 'complete' && !opts.auto && !opts.byModel) ckWhyStart();
     }
@@ -7843,8 +7843,9 @@
   // Trial step 4, keeping progress between visits. The page still stores nothing, so the save code is the only way
   // across; two things make it harder to lose:
   //  - "Have a save code?" on the Practice tab (#pr-save, prSaveRender): a closed box above "Pick a problem" with the tree
-  //    box's own loader (loadCode), shown until a code is loaded or the student's own first Check (tree.prSaveGone), so
-  //    a student who comes back types the code where they start, not on the tree tab's closed "My rocket and tools";
+  //    box's own loader (loadCode), so a student who comes back types the code where they start, not on the tree tab's
+  //    closed "My rocket and tools". It stays through the visit (a Check never takes it away, so nothing above line 1
+  //    moves); once a code is loaded it holds that code's note only;
   //  - a leave warning (the browser's own "Leave this page?", beforeunload): only while the record holds more done skills
   //    than the last save code the student kept (a Copy, "Save my progress") or loaded (tree.seenDone). The line under
   //    "You finished …!" asks the student to write the code down; it does not count, since a code on screen is not yet
@@ -7855,7 +7856,7 @@
   function prSaveRender(focusNote) {
     var el = $('pr-save');
     if (!el) return;
-    var show = saveReady() && featureOn('savecode') && !tree.prSaveGone && !ssHasTab() && !rgOn();
+    var show = saveReady() && featureOn('savecode') && !ssHasTab() && !rgOn();
     el.hidden = !show;
     if (!show) { clear(el); return; }
     var N = tree.prSaveNote, open = el.firstChild && el.firstChild.open;
@@ -7887,8 +7888,6 @@
     if (N && !N.bad) tree.prSaveTyped = '';
     prSaveRender(true);
   }
-  // the student's own Check: the box is done for the visit (the tree tab's box stays)
-  function prSaveGone() { if (!tree.prSaveGone) { tree.prSaveGone = true; prSaveRender(false); } }
 
   // the code and its Copy button: one row, drawn the same way in the tree's box and on the closing screen of "Today's
   // session" (the owner's "Save my progress", December 2026). The code is copied only when Copy is pressed; done(ok)

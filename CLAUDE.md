@@ -405,7 +405,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   stands; a value cut short is still flagged.
 - Keeping progress (trial step 4, `src/app.js` near the save code): "Have a save code?" on the Practice tab (`#pr-save`,
   `prSaveRender`, `prSaveLoad` through the tree box's `loadCode`; a closed `details` above "Pick a problem", until a code
-  is loaded or the student's own first Check, `tree.prSaveGone`; the `prs-sum` key and the save box's words) and the
+  is loaded (it stays through the visit, so a Check moves nothing above line 1); the `prs-sum` key and the save box's words) and the
   browser's own leave warning (`beforeunload`, `saveUnseen()`): only while the record holds more done skills than the
   last code the student kept (a Copy, "Save my progress") or loaded (`saveSeen`, `tree.seenDone`); the line under "You
   finished …!" does not count as kept. Nothing is stored or sent. `test/e2e.js` `E2E_ONLY=keep`.
