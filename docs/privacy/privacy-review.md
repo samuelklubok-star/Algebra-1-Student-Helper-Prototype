@@ -483,6 +483,20 @@ goes to Anthropic or to any host, and the server refuses `POST /api/coach` for e
 answers, is not in the page. The page reads the school line from its own head; it reads nothing from the browser's
 storage for it and stores nothing. Class totals are unchanged: the same five fields, counts only, deleted after 30 days.
 
+## No third party: fonts and math.js from the host (trial step 1, December 2026)
+
+Until this step every student page load asked two other hosts for files: Google Fonts (the page's three faces) and the
+jsDelivr CDN (math.js 15.2.0). Each request told that host the student's IP address and browser, and the page's
+address was kept out only by the `no-referrer` rule. The pages a school trial uses now ask no other host for anything:
+the folder `dist/school/` holds the student page, math.js and the font files side by side; the teacher's copy
+`dist/school-teacher.html` holds them inside the one file; and `server/index.js` sends its student and teacher pages
+with `/math.js` and `/fonts/…` served from its own folder. So the only host that sees a student is the one the school
+chose, and that host's own logs are the one thing to name in the data-privacy agreement (whether it keeps IP
+addresses, and for how long). The Claude Artifact (`dist/algebra-step-checker.html`), `dist/standalone.html` opened as a
+file and `dist/school.html` still load from Google Fonts and jsDelivr; none of them is the trial's page. The teacher's
+copy keeps the teacher view's switch (it shows answers), so it stays on the teacher's own device: it is not uploaded
+and no link reaches it. Nothing new is stored or sent.
+
 ## Teacher links (build step 5, December 2026)
 
 A teacher link (`?skill=`, `?standard=` or `?set=`) carries only skill ids, a standard's code or problem ids, chosen

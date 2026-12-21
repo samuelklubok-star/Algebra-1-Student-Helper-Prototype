@@ -212,6 +212,15 @@
     var m = document.querySelector('meta[name="stepcheck-school"]');
     return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
   })();
+  // The teacher's copy (trial step 1, scripts/self-host.js teacherCopy, dist/school-teacher.html): one file the teacher
+  // keeps on her own device. Its head carries <meta name="stepcheck-teacher-page" content="on">, read once here: under
+  // school mode the teacher view's switch stays (teacherInit), so the answer keys, the projector view and the adult brief
+  // are there, while the AI coach stays off. Nothing in the address or the storage turns it on; the class's page has no
+  // such line.
+  var TEACHER_PAGE = (function () {
+    var m = document.querySelector('meta[name="stepcheck-teacher-page"]');
+    return !!m && /^\s*on\s*$/i.test(m.getAttribute('content') || '');
+  })();
   // the page's own waits and lengths that no config file holds (nothing a student or teacher would tune): a picture is
   // redrawn RESIZE_WAIT_MS after the last resize; a live region is quiet LIVE_QUIET_MS (liveQuiet); the explore panel's
   // clock ticks every EXPLORE_TICK_MS; the teacher view lists the last GUARD_LOG_SHOWN AI replies the guard held back
@@ -14429,9 +14438,16 @@
   function teacherInit() {
     state.teacher = false;
     var row = $('teacher-toggle-row'), box = $('teacher-word');
-    // school mode (build step 4): no teacher view, whatever the link or the word; a stored toggle is not read
-    if (SCHOOL) { if (row) row.parentNode.removeChild(row); if (box) box.parentNode.removeChild(box); return; }
-    if (TEACHER_LINK) { if (box) box.parentNode.removeChild(box); MK.allowed = true; teacherSwitchShow(); return; }
+    // school mode (build step 4): no teacher view, whatever the link or the word; a stored toggle is not read. The
+    // teacher's copy (trial step 1) is the one exception: its switch stays, with the "For teachers" fold open on it.
+    if (SCHOOL && !TEACHER_PAGE) { if (row) row.parentNode.removeChild(row); if (box) box.parentNode.removeChild(box); return; }
+    if (TEACHER_LINK || TEACHER_PAGE) {
+      if (box) box.parentNode.removeChild(box);
+      MK.allowed = true; teacherSwitchShow();
+      var fold = TEACHER_PAGE ? $('for-teachers') : null;
+      if (fold) fold.open = true;
+      return;
+    }
     var word = teacherWord(), parent = row.parentNode;
     parent.removeChild(row);   // no link: no switch in the page at all
     teacherToolsOut();   // K10: nor Teacher notes and Map review

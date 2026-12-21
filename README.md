@@ -497,8 +497,19 @@ Some schools want the checker without any AI. Whoever hosts the page turns this 
 - With this server: start it with `SCHOOL_MODE=on`. The page it sends has no AI coach, no photo reader and no teacher
   view, one line on it says "Your school turned off the AI coach. The checker and its own hints still work.", and
   `POST /api/coach` answers 403 even with an API key set.
-- On a static host: run `node scripts/school-page.js` after `npm run build` and host `dist/school.html`. It is
-  `dist/standalone.html` with one line added to its head, `<meta name="stepcheck-school" content="on">`.
+- On a static host (no server at all): upload the folder `dist/school/` as it is. Its `index.html` is the student page in
+  school mode, and it loads its fonts and math.js from the same folder (`fonts/`, `math.js`), so no other host (Google
+  Fonts, the jsDelivr CDN) sees a student's address and a school's web filter can't block half the page. `npm run build`
+  writes the folder; `dist/school-teacher.html` (below) is never uploaded.
+- The teacher's copy: `dist/school-teacher.html` is the same page in one file, with the fonts and math.js inside, school
+  mode on and the teacher view's switch kept (answer keys, the projector view, the adult brief). Give it to the teacher
+  to keep on her own computer and open from there; it needs no network. Never put it on the class's host: it shows
+  answers to anyone who opens it.
+- `node scripts/school-page.js` still writes `dist/school.html` (the standalone page with the school line, loading its
+  fonts and math.js from Google Fonts and jsDelivr) for a host that wants that one file.
+
+The server sends every page the same way as the folder: `/math.js` and `/fonts/…` come from the server itself (from
+`dist/school/`), never from another host.
 
 The math engine, the built-in hints, the pictures, the skill tree and class totals work as before. Nothing in the
 address (`?school=0`, `?teacher=1`) or the browser's storage turns school mode on or off.

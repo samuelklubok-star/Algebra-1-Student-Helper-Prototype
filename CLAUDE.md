@@ -661,6 +661,17 @@ this one describes the layout at more length, file by file. If they disagree, th
   warning). The code is not compressed or minified. `scripts/size-report.js` prints what the page is made of;
   `scripts/load-time.js` times a cold load on a slow phone connection. `dist/teacher.html`, `dist/pictures-dev.html` and
   `dist/tree-explorer.html` are built as before.
+- No third party (trial step 1): `scripts/self-host.js` turns a built page into one that loads nothing from another host:
+  `page(html, { fonts, mathjs })` puts the @fontsource packages' faces (Atkinson Hyperlegible Next, Lexend, Nunito; the
+  same weights as `src/shell.html`'s Google Fonts line, `FACES`, which `build.js` checks; latin and latin-ext) and math.js
+  beside the page, `page(html, { inline: true })` inside it, `assets()` lists the files, `fontCss()` the rules,
+  `teacherCopy(html)` adds `<meta name="stepcheck-teacher-page" content="on">` (and noindex), and `served(html, css)` is
+  the server's plain string change. `build.js` writes `dist/school/` (the static-host folder: `index.html` in school mode,
+  `math.js`, `fonts/*.woff2`, `fonts.css`) and `dist/school-teacher.html` (the teacher's copy: one file, school mode, the
+  teacher view's switch kept: `TEACHER_PAGE` in `src/app.js`, read once from the head like `SCHOOL`; `teacherInit` keeps
+  the switch and opens "For teachers"). `server/index.js` sends `/` and `/teacher` through `served()` and serves `/math.js`
+  and `/fonts/<name>.woff2` from `dist/school/` (`serveAsset`; `selfHost: false` sends the pages as built). Tested by
+  `test/selfhost.js`, `test/server.js` and `test/e2e.js` (`E2E_ONLY=selfhost`, every outside request refused).
 - `src/boot.js` – the start of the student page (above). UMD (`window.StepCheckBoot`; in Node the factory, for
   `test/build.js`), plain ES5, no storage, no network, never turns text into code.
 - `test/build.js` – the build in Node (in `npm test`): each data piece packs and unpacks to the same value and is its
@@ -1885,7 +1896,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, session, size, speak, used,
+                     # asking, cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)
