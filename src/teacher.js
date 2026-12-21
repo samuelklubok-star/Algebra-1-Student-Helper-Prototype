@@ -354,6 +354,12 @@
   // the top slip of one problem, in words with its unit; the server leaves it out under its minimum count
   // the top slip of one problem, in words with its unit; the server leaves out a slip that came up fewer than its minimum
   // times (K26 §3), so the browser never holds a small count
+  // "Marked Work" (December 2026): a row with no slip to name shows a dash; its words stay for a screen reader (and the
+  // copied text), so the column reads quietly when most rows say the same thing
+  function slipCell(words) {
+    if (/^No slip came up /.test(words)) return h('td', { class: 't-slip t-slip--none' }, h('span', { 'aria-hidden': 'true', text: '\u2014' }), h('span', { class: 'sr-only', text: words }));
+    return h('td', { class: 't-slip', text: words });
+  }
   function topSlipWords(sums, id) {
     var top = sums.top && sums.top[id], min = (state.data && state.data.slipMin) || 3;
     if (top) return mistakeName(top.id) + ': ' + top.n + ' of ' + top.tries + ' tries';
@@ -391,7 +397,7 @@
         h('td', { class: 't-num' }, tries ? String(r.done) : h('span', { class: 't-notyet', text: 'Not started' })),
         h('td', { class: 't-num', text: tries ? String(r.open) : '' }),
         h('td', { class: 't-share t-share-col' }, tries ? [h('span', { class: 't-meter', 'aria-hidden': 'true' }, fill), h('span', { class: 't-num', text: pct(r.done, tries) })] : null),
-        h('td', { class: 't-slip', text: r.id === 'custom' || !tries ? '' : topSlipWords(sums, r.id) })));
+        slipCell(r.id === 'custom' || !tries ? '' : topSlipWords(sums, r.id))));
     });
     return h('div', { class: 'table-wrap' }, h('table', { class: 't-table', id: 't-problems' },
       h('caption', { class: 'sr-only', text: 'Problems finished and not finished, and the slip that came up most, ' + periodName(state.period) }),
