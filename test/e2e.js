@@ -1640,7 +1640,7 @@ async function ownChecks(browser) {
     const sp = S1.page;
     await sp.waitForSelector('#class-leave');
     const sent = [];
-    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs|\/math\.js$|\/fonts\/[a-z0-9-]+\.woff2$/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
     await ownType(sp);
     await ownSolve(sp);
     await sp.waitForTimeout(300);
@@ -2100,7 +2100,7 @@ async function quickChecks(browser) {
     const sp = S1.page;
     await sp.waitForSelector('#class-leave');
     const sent = [];
-    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs|\/math\.js$|\/fonts\/[a-z0-9-]+\.woff2$/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
     await qcOpen(sp);
     await sp.click('#qc-start');
     await qcDrive(sp, (x) => (x.kind === 'card' ? 'can' : x.kind === 'question' ? 'right' : x.kind === 'anyway' ? 'yes' : 'next'), 40);
@@ -2874,7 +2874,7 @@ async function findChecks(browser) {
     await solveLin1(sp);
     await sp.waitForTimeout(300);
     const sent = [];
-    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs|\/math\.js$|\/fonts\/[a-z0-9-]+\.woff2$/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
     await openList(sp);
     const x = await startRound(sp, SKILL);
     await sp.click('#find-line-' + (x.slip === 0 ? 2 : 1));
@@ -5239,7 +5239,7 @@ async function reviewChecks(browser) {
     await sp.waitForSelector('#rv-box');
     await sp.waitForTimeout(300);
     const sent = [];
-    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs|\/math\.js$|\/fonts\/[a-z0-9-]+\.woff2$/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
     await sp.click('#rv-start');
     let v = await rv(sp);
     await answer(sp, UNREAD);
@@ -6038,7 +6038,7 @@ async function sessionChecks(browser) {
       const P = await serverPage(browser, base + '/?class=' + made.code, {});
       await P.page.waitForSelector('#class-leave');
       const sent = [];
-      P.page.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+      P.page.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs|\/math\.js$|\/fonts\/[a-z0-9-]+\.woff2$/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
       await loadCode(P.page, codeFor(TODAY, allBut(TARGET)));
       // the same start on both pages: one problem of the skill tried first (so no line is done for her in the session)
       await P.page.click('#view-tab-practice');
@@ -7409,7 +7409,7 @@ async function regentsChecks(browser) {
     await sp.waitForSelector('#class-leave');
     await setCfg(sp, Object.assign({ seed: seed, minDone: 0 }, over));
     const sent = [], answers = [];
-    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs|\/math\.js$|\/fonts\/[a-z0-9-]+\.woff2$/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
     sp.on('response', (r) => { if (/\/api\/class\/event$/.test(r.url())) answers.push(r.status()); });
     await start(sp);
     const w0 = items[0].choices.findIndex((c) => c.mistake), w2 = items[2].choices.findIndex((c) => c.mistake);
@@ -15527,7 +15527,7 @@ async function askingChecks(browser) {
     const sp = S1.page;
     await sp.waitForSelector('#class-leave');
     const sent = [];
-    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() || '' }); });
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs|\/math\.js$|\/fonts\/[a-z0-9-]+\.woff2$/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() || '' }); });
     await sp.click('#tab-word');
     await sp.click('.problem-btn[data-id="word-1"]');
     await sp.fill('#ask-words', 'the weeks it takes');
@@ -16607,7 +16607,7 @@ async function lookDisplayChecks(browser) {
       const S1 = await serverPage(browser, base + '/?class=' + made.code);
       const sp = S1.page, got = [];
       await sp.waitForSelector('#class-leave');
-      sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) got.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+      sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs|\/math\.js$|\/fonts\/[a-z0-9-]+\.woff2$/.test(r.url())) got.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
       if (change) await pickAll(sp);
       await solveSample(sp);
       await sp.waitForTimeout(300);
@@ -20874,7 +20874,7 @@ let browser;
     const sp = S1.page;
     await sp.waitForSelector('#class-leave');
     const sent = [];
-    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs|\/math\.js$|\/fonts\/[a-z0-9-]+\.woff2$/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
     await explore13(sp);
     await sp.waitForTimeout(400);
     const events = sent.filter((x) => x.what === 'POST /api/class/event').map((x) => JSON.parse(x.body));
@@ -21387,7 +21387,7 @@ let browser;
     const sp = S1.page;
     await sp.waitForSelector('#class-leave');
     const sent = [];
-    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs|\/math\.js$|\/fonts\/[a-z0-9-]+\.woff2$/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
     await pickProblem(sp, '3x + 5 − x + 2');
     await sp.fill('#line-0', '3x − x + 5 + 2');
     await sp.press('#line-0', 'Enter');
@@ -21716,7 +21716,7 @@ let browser;
     const sp = S1.page;
     await sp.waitForSelector('#class-leave');
     const sent = [];
-    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
+    sp.on('request', (r) => { if (!/fonts\.(googleapis|gstatic)\.com|mathjs|\/math\.js$|\/fonts\/[a-z0-9-]+\.woff2$/.test(r.url())) sent.push({ what: r.method() + ' ' + new URL(r.url()).pathname, body: r.postData() }); });
     await sp.click('#tab-path');
     for (let n = 0; n < 8 && await sp.$('#path-next-step'); n++) await sp.click('#path-next-step');
     await sp.waitForTimeout(200);
