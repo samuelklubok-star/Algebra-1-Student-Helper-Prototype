@@ -18,7 +18,7 @@ Do this two or three days ahead. It takes about an hour.
 
 | Way | What students need | What you get |
 |---|---|---|
-| The class server (`npm run serve`; the README's "AI coach server" says how to run it) | A link. No account. | Everything in this guide, with a class code and your class dashboard. |
+| The class server (`npm run serve`; the README's "AI coach server" says how to run it) | A link. No account. | Everything in this guide, with a class code and your class dashboard in the Teacher app (`/teacher`). |
 | Any web host, with `dist/standalone.html` and `dist/teacher.html` side by side | A link. No account. | Links, pacing, print sheets and card codes. No class code and no dashboard, so no reteach box. |
 | The Claude Artifact link | A Claude account | A way for you and other adults to try the app first. Not for students. |
 
@@ -34,13 +34,16 @@ now, so the hints come from the checker’s own list.**
 
 ### 2. Make a class code (class server only)
 
-Open `/teacher` and press **Make a class code**. Save the private dashboard link right away: a lost link can't be
-recovered. The class code counts problems for the whole class. It never holds a name.
+Open the Teacher app at `/teacher` and press **Make a class code** under **Make a new class**. Save the class code and
+the teacher key it shows right away (**Copy the code and key**, or **Print**): you sign in with them, and a lost key
+can't be recovered. The private sign-in link on that screen is optional (one click to sign in; it carries the key, so
+keep it private). The class code counts problems for the whole class. It never holds a name. Next time, open
+`/teacher` and sign in under **Sign in to your class**; **Sign out** (top right) when you leave a shared computer.
 
 ### 3. Make the week's link
 
-Open your private dashboard link (or `dist/teacher.html` with no server) and go to **Make a link for my class**. It is
-not on the screen that shows a new class code.
+Sign in to your class in the Teacher app (or open `dist/teacher.html` with no server) and go to **Make a link for my
+class**. It is not on the screen that shows a new class code.
 
 1. Check that your class code is in **Class code (optional)**. On your dashboard it is there already.
 2. Pick the unit you are teaching in **Unit (optional)**. This is the pacing link. Each student's "Today's session"
@@ -92,19 +95,26 @@ a device that has a voice of its own.
 One class period each day. Each day has what to do and one line to write on the board, with the Spanish button names
 in parentheses.
 
-**Every day from Day 2:** at the start, each student types their newest save code on the Skill tree tab (**Load my
-tree**). At the end, each student writes down the save code again. It changes every day, so they always bring the newest
+**The first screen (since December 20, 2026).** The page opens on the quick check-up, and a student cannot skip it:
+it comes before any practice. It is a few cards ("Can you do this?") with no count, no timer and no grade; **Not sure**
+and **New to me** end it quickly. Its last screen names the student's starting point over **Start today's session**.
+A student with a save code presses **I have a save code** on the first card instead and types it there. Your Day 4
+worksheet link (your own problems) opens the problems with no check-up; the unit link does not skip it. Practice then
+offers only skills that are open on the student's tree, level by level.
+
+**Every day from Day 2:** at the start, each student presses **I have a save code** on the first screen and types their
+newest save code (**Load my tree**). At the end, each student writes down the save code again. It changes every day, so they always bring the newest
 one: a code from an earlier day does not have what came after it.
 
 ### Day 1: a first look
 
 - Students open the week's link. On a shared device, start in a new tab.
-- They press **Start today's session**. It starts with "Learn the idea": two or three short lines and one worked
+- The quick check-up comes first (a few minutes). At its end they press **Start today's session**. It starts with "Learn the idea": two or three short lines and one worked
   example. Then come practice problems, one step per line.
 - Walk around. When a line is marked to look at again, ask the student to read that line aloud before you help.
 - On the pacing link, a new student may start below your unit, on a skill that leads into it. The session card says
-  so: **Your class is on … This skill comes first.** **Check what I already know (optional)** under the session card
-  takes a few minutes and moves a student past the skills they already know.
+  so: **Your class is on … This skill comes first.** A student who finished the check-up quickly can run it again later
+  with **Run the quick check-up again**, which only adds done skills.
 - One session does not finish a skill by itself. Today a skill is done only when, in one visit, a student solves three
   of its problems with no hints, explains one step, solves one a new way, and solves one more later in the visit after
   two problems of other skills (the skill's panel on the Skill tree tab lists what is still to do). The save code keeps
@@ -113,17 +123,18 @@ one: a code from an earlier day does not have what came after it.
   at the bottom of the Skill tree tab, under the closed **Missions and tools**. It also shows on the Practice tab under
   "You finished …!" when a skill is finished, and behind **Save my progress** at the end of a session. Closing the page
   loses the place in a session.
-- Board: **Open the link. Press "Start today's session" ("Empezar la sesión de hoy"). Write one step on each line.
-  Write down your save code at the end.**
+- Board: **Open the link. Do the quick check-up, then press "Start today's session" ("Empezar la sesión de hoy"). Write
+  one step on each line. Write down your save code at the end.**
 
 ### Day 2: the card for you
 
-- Students type their newest save code on the Skill tree tab ("Have a save code? Type it here.", then **Load my
-  tree**). A short "Quick review" may show right under the code; students do it, then start today's session.
+- On the first screen students press **I have a save code** ("Ya tengo un código") and type their newest save code
+  ("Have a save code? Type it here.", then **Load my tree**). The tree comes back; a short "Quick review" may show near
+  the bottom of the tab; students do it, then start today's session.
 - They work today's session.
 - At the end, each student presses **Show your teacher** and copies the **Card code** onto a slip. Use a number in
   place of a name if the slip will leave your classroom.
-- Board: **On the Skill tree tab ("Árbol de habilidades"), type your newest save code first. At the end, press "Show
+- Board: **On the first screen press "I have a save code" ("Ya tengo un código") and type your newest save code. At the end, press "Show
   your teacher" ("Muéstraselo a tu maestro"), copy your card code, and write down your new save code.**
 
 ### Day 3: find the mistake
@@ -163,7 +174,7 @@ one: a code from an earlier day does not have what came after it.
 
 ### The reteach box (class server)
 
-Open your dashboard link and pick **Last 7 days**. **What to reteach tomorrow** shows the three mistakes that came up
+Sign in to your class in the Teacher app and pick **Last 7 days**. **What to reteach tomorrow** shows the three mistakes that came up
 most. Each has one question to ask the class and three warm-ups, easiest first (open **Warm-ups (3)**). **Print for the
 board** prints them for Monday; the answers come last, on a page of their own. With fewer than 5 slips in the week, the
 box says so in one line.
