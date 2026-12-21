@@ -11,7 +11,7 @@ Built for a research grant on using AI to help kids learn, starting with the NY 
 **Contents:** [What a student does](#what-a-student-does) · [How it works](#how-it-works) · [Files](#files) ·
 [Run it](#run-it) · [Test results](#test-results-engine-0130) · [Publish and share](#publish-and-share) ·
 [AI coach server](#ai-coach-server) · [Checking the AI coach](#checking-the-ai-coach) ·
-[Teacher dashboard](#teacher-dashboard-class-totals) · [Skill map](#skill-map) ·
+[Two apps: Student and Teacher](#two-apps-student-and-teacher) · [Teacher dashboard](#teacher-dashboard-class-totals) · [Skill map](#skill-map) ·
 [Screen readers](#screen-readers) · [Browser support](#browser-support) ·
 [Limits of this prototype](#limits-of-this-prototype) · [Privacy](#privacy). New to the project? Read
 [`docs/handoff.md`](docs/handoff.md)'s "Where things stand" first.
@@ -90,7 +90,9 @@ know get about a third fewer skills credited that they do not know); "Not sure y
 skills over it, so each question decides many skills. At the end the known skills are marked done on the tree. It can
 be taken again (it only adds done skills), for example when a save code is lost.
 
-**What is it asking? (step-asking, December 2026).** A word problem and a quick check-up question now start with
+**What is it asking? (step-asking, December 2026).** Since December 20, 2026 this is on word problems only: the
+quick check-up lost its two steps and its step proof, so it does not feel like a test (below). A word problem (and, as
+first built, a quick check-up question) starts with
 the question itself: the student says in a few words what it wants ("In your own words", never graded, with a quiet
 **Skip**), then picks what the answer will be from three choices ("What is it asking?": the right one comes from the
 math engine's reading of the problem, the other two are misreadings of the same problem; a miss gets one hint and one
@@ -103,9 +105,24 @@ other kinds keep them (44 of the 159 questions the check-up can ask). A plain eq
 stay on screen only and are never stored or sent; the teacher's card says "Read the question: n of m right first time".
 Switches: `asking` in `src/steps-config.js`.
 
-**The quick check-up (step N, now the default).** The check-up is optional (November 2026): a new student's way in is
-**Start today's session**, and the check-up is an outlined button, **Check what I already know (optional)** with
-"About 5 minutes. Skip it if you like.", under the session on Practice and in its card on the Skill tree tab. One card per screen names a skill in one sentence with a sample problem
+**The page starts with the quick check-up (December 20, 2026).** The owner's decision reverses the November rule
+(the check-up optional, never the way in): a fresh load of the full page opens on the quick check-up's first card, on
+the Skill tree tab, the focus on one heading, **Quick check-up: Let’s find a good place to start. There are no grades
+here.** There is no skip: the tabs come back at its done screen, and **Not sure** and **New to me** end it quickly. A
+returning student presses **I have a save code** on the first card (the tree's save box; a code that loads ends the
+check-up and shows the world map). A teacher's link that chooses problems (`?set=`, `?skill=`, `?standard=`, `?p=`:
+`diagnostic.openSkip` in `src/tree-config.js`) opens them with no check-up; `?unit=`, `?class=`, `?lang=` and
+`?teacher=1` do not skip it. The check-up shows no count and no minutes (a few soft dots, one quiet line for a screen
+reader), asks "Try this one" with a box named "Your answer", and has no own-words box, pick or written-step proof.
+Nothing is stored: a reload opens it again. `diagnostic.openOnLoad: false` brings back the older start. The core page
+(version 1) opens as before. After it, **practice follows the skill tree, level by level**
+(`progress.practiceOpenOnly`): "Pick a problem", Next, "Practice this skill", Find the mistake, Which move comes
+first?, the like-terms path, the pictures and Regents practice's "Mix in every topic" use only skills open on the tree;
+a teacher's link, "My own problem" and "Check my work" are as before.
+
+**The quick check-up (step N, now the default).** Until December 20, 2026 the check-up was optional (November 2026): a
+new student's way in was **Start today's session**, and the check-up an outlined button, **Check what I already know
+(optional)**, under the session on Practice and in its card on the Skill tree tab (both stay as the way to run it again). One card per screen names a skill in one sentence with a sample problem
 and three buttons, **I can do this**, **Not sure** and **New to me**; "I can do this" opens one question (at most 6
 questions and 10 cards). Every region ends with the same line, "Got it. We'll work on this one together.", so nothing
 is given away. The done screen marks the skills found as done, names the skill to begin with ("Your starting point:
@@ -224,7 +241,7 @@ teacher: the sources, the credit rules, the error-type table to confirm and what
 
 The page works in English and Spanish. The **Español / English** button at the top switches languages. The page opens in the browser's language, or in the one named by `?lang=es` or `?lang=en`. The choice is not saved. The AI coach answers in the chosen language, and problems can be typed in Spanish ("Resuelve 3x − 7 = 11", "Combina los términos semejantes: 3x + 5 − x + 2"). The teacher view stays in English.
 
-On the coach server, a student can also join their teacher's class with a link or a code. The teacher then sees class totals: problems finished, problems left unfinished, and the mistakes that came up most. No names and no student work are kept (see "Teacher dashboard" below).
+On the coach server, a student can also join their teacher's class with a link or a code. The teacher then sees class totals in the Teacher app: problems finished, problems left unfinished, and the mistakes that came up most. No names and no student work are kept (see "Two apps: Student and Teacher" and "Teacher dashboard" below).
 
 ## How it works
 
@@ -271,7 +288,7 @@ typed lines ──────────────────────�
 | `src/app.js` | Page logic and the `AI` adapter (all model calls go through it): Claude's in-page `sample` capability in an Artifact, or the coach server. Also the "Explore with pictures" panel (V2), which shows what `src/explore.js` decides and checks every line the pictures write before it goes on the sheet, and the picture cards for like-terms mistakes (V3): on Check, `src/explore.js`'s `forMistake` card opens in the coach box before any text hint, with "I'd like a hint" for the usual ladder and "Show me the flip" for a demo on other numbers. |
 | `server/index.js` | AI coach server: serves the page and `POST /api/coach`, holding the Anthropic API key (see "AI coach server" below). Also serves the teacher page at `/teacher` and the class routes under `/api/class`. |
 | `server/classes.js` | Class totals for the teacher dashboard: counts per class code per day, deleted after 30 days, in one JSON file (see "Teacher dashboard" below). |
-| `src/teacher.html`, `src/teacher.js`, `src/teacher.css` | The teacher page: make a class code, see the totals and "What to reteach tomorrow", delete all class data. |
+| `src/teacher.html`, `src/teacher.js`, `src/teacher.css` | The Teacher app (`/teacher`): sign in with a class code and its teacher key, or make a new class; see the totals and "What to reteach tomorrow", make links, read card codes, delete all class data, sign out. |
 | `src/reteach.js`, `scripts/reteach-data.js` | "What to reteach tomorrow" on the teacher page: which mistake types to show (`pick`, from the 7-day counts; the numbers are `reteach` in `src/steps-config.js`) and the catalog question as asked at the board (`ask`: a question that points at a student's line has a board question of its own); each type's words for the board, the warm-up problems and their answers, worked out with the engine when the page is built. Tested by `test/reteach.js`. |
 | `src/style.css`, `src/shell.html` | Styles (light and dark) and markup. |
 | `src/pictures.js`, `src/pictures-config.js`, `src/pictures.css` | Visual models for like terms (algebra tiles, term groups, number line, labeled shapes), all drawn from the engine's reading of a line (`StepCheck.terms()`). The config file holds every limit, its `explore` section holds every threshold and switching rule of explore mode (wait times, misses, quick-check limits, which picture comes next; from V4, fading too), and its `mistakes` section every rule of the picture cards for mistakes (when a card shows, which picture for which slip and its fallback, the flip demo's search, the limit per problem), so they can be changed after classroom tries. On the student page in the "Explore with pictures" panel and in the coach box. |
@@ -462,13 +479,13 @@ To check that it really is using your key, ask for a hint and look at the server
 | `COACH_RATE_LIMIT`, `COACH_RATE_WINDOW_MS` | `30`, `300000` | Each address may make 30 coach requests per 5 minutes. |
 | `PORT`, `HOST` | `3000`, `127.0.0.1` | Where the server listens. `127.0.0.1` means only this computer; use `0.0.0.0` to reach it from other devices on your network. |
 | `COACH_TRUST_PROXY` | (off) | Set to `1` only behind a proxy you run, so the rate limit uses the real client address from `X-Forwarded-For`. The server reads the last entry, so the proxy must set or append the client's address itself (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` or `$remote_addr`). |
-| `CLASSES` | (on) | Set to `off` to turn off class codes and the teacher dashboard. |
+| `CLASSES` | (on) | Set to `off` to turn off class codes and the Teacher app (`/teacher`). |
 | `CLASS_DATA_FILE` | `server/.data/classes.json` | Where class totals are kept (already in `.gitignore`). |
 | `CLASS_MAX` | `500` | Most classes the server holds at once. |
 | `CLASS_CREATE_LIMIT` | `5` | New class codes per address per hour. |
 | `CLASS_EVENT_LIMIT` | `600` | Student messages (a problem's first Check, finishing it, leaving it) per address and class code together per 5 minutes, above a fast class (about 450); also code checks and deletes per address. |
 | `CLASS_FLOOD_LIMIT` | `1500` | All student messages from one address per 5 minutes, so two or three classes behind one school address fit. |
-| `CLASS_DASH_LIMIT` | `120` | Dashboard loads per address and class code per 5 minutes (a dashboard open in class refreshes every 45 seconds, about 7). |
+| `CLASS_DASH_LIMIT` | `120` | Dashboard loads per address and class code per 5 minutes (a dashboard open in class refreshes every 45 seconds, about 7). A sign-in try to the Teacher app counts here too, so a key can't be guessed quickly. |
 | `CLASS_TZ` | `America/New_York` | The school's time zone: Today and Yesterday are the school's days (the date only is kept). |
 | `CLASS_SLIPS`, `CLASS_SLIP_MIN` | (on), `3` | Keep each problem's slip counts and show its top slip once that slip came up 3 times or more in the period; `CLASS_SLIPS=off` keeps and shows none. |
 | `SCHOOL_MODE` | (off) | Set to `on` for school mode: the page is sent with the AI coach, the photo reader and the teacher view turned off, and one line on it says the coach is off. The coach route answers no one. Class totals still work. |
@@ -540,15 +557,51 @@ Or with the key in the shell: `ANTHROPIC_API_KEY=sk-ant-... node scripts/coach-e
 
 Other options: `--date 2026-11-12` (the date in the report; today when left out), `--only lin-1,lin-2`, `--limit 10`, `--workers 4` (four slips at a time), `--out some/file.md`.
 
+## Two apps: Student and Teacher
+
+The project has two apps. The class server (`server/index.js`, `npm run serve`) serves both:
+
+| App | Where | For |
+| --- | --- | --- |
+| **Student app** | `/` on the class server (also `dist/standalone.html` on any web host, and the Claude Artifact) | Practice, one step per line. It works at home on its own: no class code, no sign-in. |
+| **Teacher app** | `/teacher` on the class server (`/teacher/` and `/teachers` lead there too) | Sign in to your class with its class code and teacher key; class totals, "What to reteach tomorrow", links for your class, card codes. English only. |
+
+**How a teacher starts:**
+
+1. Someone hosts the class server, on the school's network over HTTPS (it is not hosted anywhere yet; the README's
+   "AI coach server" says how to run it, and the privacy review's checklist says what a school needs first).
+2. Open `/teacher` and press **Make a class code** under **Make a new class**.
+3. Save the class code and the teacher key the screen shows (**Copy the code and key**, or **Print**). You sign in
+   with them, and the key can't be shown again. The private sign-in link (`/teacher#c=…&k=…`, **Copy my private
+   sign-in link**) is optional: it signs in with one click, and it carries the key, so keep it private.
+4. Share the student link the screen shows (`/?class=K7M2QX`), or just the code.
+5. Next time, open `/teacher`, type the class code and the teacher key under **Sign in to your class** and press
+   **Sign in**. **Sign out** (top right) forgets them on that computer.
+
+**How students use it:**
+
+- **At home, on their own:** open the student app. No code and nothing to sign in to; nothing is counted.
+- **As a class activity:** open the teacher's link, or press **Join a class** and type the code ("Doing this in class?
+  Type your class code, or press Cancel to practice on your own."). A bar says the teacher sees totals for the whole
+  class, not their name or work. **Leave class** stops the counting.
+
+No accounts and no passwords. The class code is not a secret (students type it); the teacher key is long and random
+(144 bits) and the server keeps only a hash of it. In the Teacher app the key lives in the page's memory while it is
+open: never in the browser's storage, a cookie, or the address after a typed sign-in, and it is sent only in the
+request's `Authorization` header. A wrong code or key gets one line that doesn't say which part was wrong, and too many
+tries are refused for a while (the dashboard's own budget, `CLASS_DASH_LIMIT` below; the line says how long to wait).
+On the class server the student app's closed **For teachers** box at the bottom ends with one link to the Teacher app;
+the Claude Artifact, which has no server, has none.
+
 ## Teacher dashboard (class totals)
 
 **New to the app?** [`docs/for-teachers.md`](docs/for-teachers.md) is one page on using it with a class: where the card for the teacher ("Show your teacher") and the tutor view are, what "Recheck on paper another day" and the check-up's credits mean, how save codes carry progress between days, how a session or a Regents practice set fits a period, and what is and is not kept.
 
 Teachers can see how their class is doing without collecting names or student work. It works on the coach server, with or without an API key.
 
-1. Open `http://127.0.0.1:3000/teacher` (or the "For teachers" link at the bottom of the student page) and press **Make a class code**.
+1. Open the Teacher app, `http://127.0.0.1:3000/teacher` (or the link at the end of the closed "For teachers" box at the bottom of the student page), and press **Make a class code**.
 2. Give students the link (`/?class=K7M2QX`), or the code to type after pressing **Join a class**. The student page shows a bar: "Your teacher sees totals for the whole class, not your name or your work." Students can leave the class at any time.
-3. Save the private dashboard link. It opens the totals for the last 7 or 30 days: problems finished, problems started but not finished, how finished problems were finished (first try, a slip fixed alone, with help, the solution shown, the answer alone, and the share of slips fixed alone), and the mistake types that came up most. **Download these totals (CSV)** saves the view's numbers as a file, made in the browser, so a term's numbers can be kept past the 30 days. Anyone with that link can see the totals, and a lost link can't be recovered.
+3. Save the class code and the teacher key: you sign in with them (**Sign in to your class**), and the key can't be shown again. The dashboard shows the totals for today, the last practice day, the last 7 or 30 days: problems finished, problems started but not finished, and the mistake types that came up most. Anyone with the code and the key, or with the optional private sign-in link, can see the totals, and a lost key can't be recovered. Since trial step 6 it also shows how finished problems were finished (first try, a slip fixed alone, with help, the solution shown, the answer alone, and the share of slips fixed alone), and **Download these totals (CSV)** saves the view's numbers as a file, made in the browser, so a term's numbers can be kept past the 30 days.
    In the 7-day view, **What to reteach tomorrow** sits above the mistakes table: the three mistake types that came up most (not "Other or unclear", and not a type that came up in only one problem), each with the app's own guiding question for it and three warm-up problems, easiest first, under **Warm-ups (3)**. **Print for the board** prints a sheet for the class titled "Warm-ups" (each type in the words the app uses with students, its question and its warm-ups; no class code, names or counts), then the answers starting on a new page. With fewer than 5 slips in the 7 days, not counting "Other or unclear", one line says there is too little to choose from. It reads the same counts as the table; the server sends nothing new for it.
 4. **Delete all class data** deletes the class code and every total at once.
 

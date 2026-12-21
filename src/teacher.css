@@ -161,6 +161,34 @@
   body.t-printing .page > *:not(.t-print) { display: none !important; }
   body.t-printing .t-print { display: block !important; color: var(--ink); background: var(--sheet); }
 }
+
+/* The Teacher app (December 2026): the header's line about the student app, the sign-in screen and the new class's
+   sign-in card. Colors from the tokens only. */
+.t-for { color: var(--ink-2); font-size: var(--step--1); }
+.t-for a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
+/* "Sign in to your class" beside "Make a new class": two columns where they fit, one under the other on a phone */
+.t-gate { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1.25rem; align-items: start; min-width: 0; }
+.t-signin { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
+.t-si-input { width: 100%; max-width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm);
+  padding: .55rem .7rem; background: var(--sheet); color: var(--ink); font-size: var(--step-0); }
+.t-si-code { max-width: 12rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+.t-si-row { flex-wrap: nowrap; }
+.t-si-row .t-si-key { flex: 1 1 auto; width: auto; font-family: var(--font-math); font-variant-numeric: slashed-zero; letter-spacing: .04em; }
+.t-si-row .t-si-show { flex: none; align-self: stretch; }
+.t-si-msg:empty { display: none; }
+.t-si-input[aria-invalid="true"] { border-color: var(--warn); border-width: 2px; }
+/* the new class's code and key, once, big enough to copy by hand */
+.t-cred { margin: 0; display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.t-cred__row { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.t-cred dt { font-weight: 700; color: var(--ink-2); font-size: var(--step--1); }
+.t-cred dd { margin: 0; min-width: 0; }
+.t-key { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; font-weight: 700; font-size: clamp(1.15rem, 4.6vw, 1.6rem); letter-spacing: .06em; word-spacing: .3em;
+  color: var(--ink); background: var(--sheet); border: 2px dashed var(--rule-strong); border-radius: var(--radius-sm); padding: .35rem .6rem; overflow-wrap: anywhere; width: fit-content; max-width: 100%; box-sizing: border-box; }
+.t-save { color: var(--ink); }
+@media print {
+  body.t-printing .t-print .t-key { border-color: currentColor; }
+}
+
 /* trial step 6: how finished problems were finished */
 .t-paths { list-style: none; padding: 0; margin: .5rem 0; display: grid; gap: .25rem; }
 .t-paths__n { display: inline-block; min-width: 2.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
