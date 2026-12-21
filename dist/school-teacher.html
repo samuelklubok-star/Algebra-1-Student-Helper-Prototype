@@ -1373,6 +1373,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    the box in a skill's drawer. Every control is at least 44 px tall; a mark is words (and a sign) as well as color. */
 .find { display: flex; flex-direction: column; gap: .7rem; margin-top: .9rem; min-width: 0; }
 .find-title { font-size: 1.15rem; }
+/* trial step 4: "Have a save code?" on the Practice tab */
+.pr-save { margin: .5rem 0; }
+.pr-save__sum { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); }
+.pr-save .save-load { margin-top: .5rem; }
 /* projector view of "Find the mistake" (build step 10): the round alone, in big text, for a class to read together */
 .find-proj { align-self: flex-start; }
 .is-projector .masthead, .is-projector #class-bar, .is-projector #view-tabs, .is-projector #ss-box, .is-projector #ss-opt,
@@ -2905,6 +2909,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   <div class="ss-opt" id="ss-opt" hidden></div>
 
   <div class="rv-slot" id="rv-slot-top" hidden></div>
+
+  <div class="pr-save" id="pr-save" hidden></div>
 
   <section class="panel" id="pick-panel" aria-labelledby="pick-title">
     <h2 class="step-title" id="pick-title"><span class="step-no" aria-hidden="true">1</span><span data-i18n="step1">Pick a problem</span></h2>
@@ -16633,7 +16639,8 @@ StepCheckBoot.add("strings.js", (function () {
     'save-code-aria': 'Save code: {code}', 'save-copy': 'Copy code', 'save-copied': 'Copied.',
     'save-line': 'Write it down. Next time, type it on the Skill tree tab.',
     'save-copy-failed': 'This browser can’t copy it. Write it down instead.',
-    'save-load-label': 'Have a save code? Type it here.', 'save-placeholder': 'Like 0H58-04W8-0S00', 'save-load': 'Load my tree',
+    'save-load-label': 'Have a save code? Type it here.',
+    'prs-sum': 'Have a save code?', 'save-placeholder': 'Like 0H58-04W8-0S00', 'save-load': 'Load my tree',
     'save-empty': 'Type your save code first.',
     'save-typo': 'That code doesn’t match. Check each letter and number, then try again.',
     'save-is-card': 'That is the card code for your teacher. Your save code is the one under “Save my progress”.',
@@ -18256,7 +18263,8 @@ StepCheckBoot.add("strings.js", (function () {
     'save-code-aria': 'Código: {code}', 'save-copy': 'Copiar código', 'save-copied': 'Copiado.',
     'save-line': 'Anótalo. La próxima vez, escríbelo en la pestaña Árbol de habilidades.',
     'save-copy-failed': 'Este navegador no puede copiarlo. Anótalo en papel.',
-    'save-load-label': '¿Tienes un código? Escríbelo aquí.', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
+    'save-load-label': '¿Tienes un código? Escríbelo aquí.',
+    'prs-sum': '¿Tienes un código para guardar?', 'save-placeholder': 'Como 0H58-04W8-0S00', 'save-load': 'Cargar mi árbol',
     'save-empty': 'Primero escribe tu código.',
     'save-typo': 'Ese código no coincide. Revisa cada letra y número, e intenta otra vez.',
     'save-is-card': 'Ese es el código de la tarjeta para tu maestra o maestro. Tu código para guardar es el que está bajo «Guardar mi progreso».',
@@ -36977,6 +36985,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   function renderTopicBody() {
+    prSaveRender(false);
     var body = clear($('topic-body'));
     var coreOwn = coreOn() && state.topic === 'custom' && !state.custom;
     document.documentElement.classList.remove('is-projector');
@@ -42672,7 +42681,7 @@ StepCheckBoot.add("app.js", (function () {
     var loaded = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : sn.done.length ? 'save-loaded' : 'save-loaded-none', n: sn.done.length };
     tree.saveNote = opening ? null : loaded;
     if (opening) { qcOpenEnd('code'); OPEN.loaded = loaded; } else OPEN.loaded = null;
-    tree.startHere = []; tree.codeLoaded = true;
+    tree.startHere = []; tree.codeLoaded = true; saveSeen();
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
     if (ssReviewCard('tree', true)) reviewOnCode(sn);
@@ -42682,10 +42691,52 @@ StepCheckBoot.add("app.js", (function () {
     renderSave(!opening);
     if (opening) { renderQuick(false); if ($('qc-open-loaded')) $('qc-open-loaded').focus(); }
   }
+  function doneCount() { try { return PG.snapshot(tree.cat, tree.prog).done.length; } catch (e) { return 0; } }
+  function saveSeen() { if (saveReady()) tree.seenDone = doneCount(); }
+  function saveUnseen() { return !!(saveReady() && featureOn('savecode') && doneCount() > (tree.seenDone || 0)); }
+  function prSaveRender(focusNote) {
+    var el = $('pr-save');
+    if (!el) return;
+    var show = saveReady() && featureOn('savecode') && !ssHasTab() && !rgOn();
+    el.hidden = !show;
+    if (!show) { clear(el); return; }
+    var N = tree.prSaveNote, open = el.firstChild && el.firstChild.open;
+    var act = document.activeElement, had = act && act !== el && el.contains(act) ? act.id : '';
+    clear(el);
+    var box = h('details', { class: 'pr-save__box', id: 'pr-save-box' }, h('summary', { class: 'pr-save__sum', id: 'pr-save-sum' }, t('prs-sum')));
+    if (open || N) box.open = true;
+    if (!N || N.bad) {
+      var bad = !!(N && N.bad);
+      var input = h('input', { type: 'text', id: 'pr-save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+        placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'pr-save-note' : null });
+      input.value = tree.prSaveTyped || '';
+      input.addEventListener('input', function () { tree.prSaveTyped = input.value; });
+      var go = function () { prSaveLoad(input.value); };
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+      box.appendChild(h('div', { class: 'save-load' }, h('label', { for: 'pr-save-input', text: t('save-load-label') }),
+        h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: 'pr-save-go', onclick: go }, t('save-load')))));
+    }
+    if (N) {
+      var note = h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: 'pr-save-note', role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) });
+      box.appendChild(note);
+    }
+    el.appendChild(box);
+    if (focusNote && N) $('pr-save-note').focus();
+    else if (had && $(had)) $(had).focus();
+  }
+  function prSaveLoad(text) {
+    loadCode(text);
+    var N = tree.saveNote;
+    tree.prSaveNote = N ? { key: N.key, n: N.n, bad: !!N.bad } : null;
+    if (N && !N.bad) tree.prSaveTyped = '';
+    prSaveRender(true);
+  }
+
   function saveCodeRow(code, ids, done) {
     return h('div', { class: 'save-row' },
       h('code', { class: 'save-code', id: ids.code, 'aria-label': t('save-code-aria', { code: spellCode(code) }), text: code }),
       h('button', { type: 'button', class: 'btn btn--ghost', id: ids.copy, onclick: function () {
+        saveSeen();
         try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
       } }, t('save-copy')));
   }
@@ -44910,7 +44961,7 @@ StepCheckBoot.add("app.js", (function () {
     if (SSN.teacher) { var hc = teacherCard({ id: 'ho-card-ss' }); if (hc) stage.appendChild(hc); }
   }
   function ssSaveShow() {
-    SSN.saveShown = true;
+    SSN.saveShown = true; saveSeen();
     ssRender();
     var el = $('ss-code-line');
     if (el) el.focus();
@@ -48935,6 +48986,11 @@ StepCheckBoot.add("app.js", (function () {
     coreInit();
     initSpeak();
     initGloss();
+    window.addEventListener('beforeunload', function (e) {
+      if (!saveUnseen()) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || e.defaultPrevented || !document.documentElement.classList.contains('is-projector')) return;
       e.preventDefault();
