@@ -23323,14 +23323,16 @@ let browser;
     // quest, "My rocket and tools" (the missions and the toolbox, closed since review 4.9) and the save code below it, in
     // the markup (so by keyboard too) and on the screen (a box inside the closed fold is not on the screen)
     const treeOrder = () => {
-      const ids = ['tree-diag', 'tree-explorer', 'tree-hud', 'tree-quest', 'tree-missions', 'tree-tools', 'tree-save'];
+      // (second pass of the redesign: today's quest is one line under today's session, before the tree)
+      const ids = ['tree-diag', 'tree-quest', 'tree-explorer', 'tree-hud', 'tree-missions', 'tree-tools', 'tree-save'];
       const els = ids.map((id) => document.getElementById(id));
       const domOrder = els.every((e, i) => e && (i === 0 || (els[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)));
       const shown = els.filter((e) => e && !e.hidden && e.checkVisibility()), tops = shown.map((e) => Math.round(e.getBoundingClientRect().top));
       const screenOrder = tops.every((y, i) => i === 0 || y >= tops[i - 1]);
       const panel = document.getElementById('tree-diag').parentElement;
       const kids = Array.from(panel.children).filter((e) => !/^(H2|P)$/.test(e.tagName));
-      const between = kids.slice(kids.indexOf(els[0]) + 1, kids.indexOf(els[1])).map((e) => e.id);
+      const tree = document.getElementById('tree-explorer');
+      const between = kids.slice(kids.indexOf(els[0]) + 1, kids.indexOf(tree)).map((e) => e.id || (e.querySelector('[id]') || {}).id || '');
       return { domOrder, screenOrder, shown: shown.map((e) => e.id), tops, first: kids[0] && kids[0].id, between };
     };
     // every visible text node on the tree tab with a font size under 12 px (hidden boxes, screen-reader-only words and
@@ -23392,7 +23394,7 @@ let browser;
       ok('skill tree: no page scroll sideways at 1280 px on the world map', pf.pageW <= pf.winW && pf.cards === 11, JSON.stringify(pf));
       const ord = await page.evaluate(treeOrder);
       ok('skill tree: the check-up comes first and the tree right after it (the session box, the legend\'s fold, the tutor summary and the naming bar between); the rocket bar, the quest, the missions and the toolbox (in "My rocket and tools", review 4.9) and the save code follow, in the markup and on the screen',
-        ord.domOrder && ord.screenOrder && ord.first === 'tree-diag' && ord.between.join() === 'ss-tree,tree-legend-box,tree-tutor-summary,tree-name' && /* (step P: the session's start box sits right under the check-up) */ ord.shown.includes('tree-hud') && ord.shown.includes('tree-save'), JSON.stringify(ord));
+        ord.domOrder && ord.screenOrder && ord.first === 'tree-diag' && ord.between.join() === 'ss-tree,tree-quest,tree-legend-box,tree-tutor-summary,tree-name' && /* (step P: the session's start box sits right under the check-up) */ ord.shown.includes('tree-hud') && ord.shown.includes('tree-save'), JSON.stringify(ord));
       const small = await page.evaluate(treeSmallText);
       ok('skill tree at 1280 px: no visible words under 12 px on the world map (the cards, the rocket\'s words)', small.length === 0, small.slice(0, 8).join(' | '));
       // every region's climb: every skill once, every link once (a line inside a region, a chip across regions)
@@ -25437,7 +25439,8 @@ let browser;
       await lines5(page, prob5('lin-2').solution);
       const fbA = await text(page, '#feedback-body');
       // (the presentation review: the solve's line said +10 while the bar showed 12; the total line names the check's +2)
-      ok(L.tag + ': a clean bank solve says "' + L.alone + '" and the problem\'s whole XP with its check ("' + L.all12 + '")', fbA.includes(L.alone) && !fbA.includes(L.help) && fbA.includes(L.all12), fbA.slice(0, 400));
+      // (second pass of the redesign: one XP line; the total with the check's +2 is the bar's, not said again under the solve)
+      ok(L.tag + ': a clean bank solve says "' + L.alone + '" as its one XP line (no "' + L.all12 + '")', fbA.includes(L.alone) && !fbA.includes(L.help) && !fbA.includes(L.all12), fbA.slice(0, 400));
       await page.click('#view-tab-tree');
       const xp1 = await hudXp(page);
       ok(L.tag + ': the HUD XP went up by the attempt (2) and the solve on your own (10)', xp1 === xp0 + 12, xp0 + ' -> ' + xp1);
@@ -25449,7 +25452,7 @@ let browser;
       await page.waitForSelector('#feedback-body .coach');
       await fix5(page, prob5('lin-3'));
       const fbH = await text(page, '#feedback-body');
-      ok(L.tag + ': a solve after a hint says "' + L.help + '" and the problem\'s whole XP with its check ("' + L.all6 + '")', fbH.includes(L.help) && !fbH.includes(L.alone) && fbH.includes(L.all6), fbH.slice(0, 400));
+      ok(L.tag + ': a solve after a hint says "' + L.help + '" as its one XP line (no "' + L.all6 + '")', fbH.includes(L.help) && !fbH.includes(L.alone) && !fbH.includes(L.all6), fbH.slice(0, 400));
       await page.click('#view-tab-tree');
       const xp2 = await hudXp(page);
       ok(L.tag + ': the HUD XP went up by 4 plus the attempt XP (2), never down', xp2 === xp1 + 6 && xp2 > xp1, xp1 + ' -> ' + xp2);

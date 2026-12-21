@@ -2404,7 +2404,7 @@ body:has(> .page--app) { background: var(--sheet); }
 .te-student .te-badge--quest svg, .te-student .te-badge--quest .te-ico { display: none; }
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
 @container app (min-width: 72rem) { #view-practice > .ss-opt, #view-practice > .pr-save { margin-bottom: var(--space-2); } }
-#work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row :is(#btn-example, .check-hint) { display: none; }
+#work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row .check-hint { display: none; }
 .page--app :is(.hint-tag, .ex-tag, .story-tag, .example-note, .row-note, .row-badge, .look-box__note, .pm-of, .found__title, .exm-level,
   .lost-note, .lost-legend__key, .qc-open__why, .qc-sample__label, .find-lede, .find-intro, .find-line__mark, .rg-eyebrow, #rg-eyebrow, .rg-part,
   .gl-pop__tag, .school-note, .eyebrow, .ss-line, .row.is-after .row-note, .cl-why__mark) { font-style: normal; }
@@ -2454,6 +2454,7 @@ body:has(> .page--app) { background: var(--sheet); }
   #work.is-asking:not(:has(#feedback-body > :not([hidden]):not(.verdict--empty)))::after { content: none; }
 }
 .page--app #view-tree .field-note, .page--app .hint-src { font-size: max(.875rem, var(--step--1)); }
+@media (forced-colors: active) { .page--app :is(.ask__hint, .which-fb, .find-msg, .rg-note, .rg-end__lines, .own-reading) { border-left: 2px solid CanvasText; padding-left: var(--space-3); } }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;

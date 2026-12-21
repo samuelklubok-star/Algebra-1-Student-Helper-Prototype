@@ -2948,11 +2948,10 @@ body:has(> .page--app) { background: var(--sheet); }
 /* after the sheet: the optional check-up, "Check work I already did" and "Have a save code?" (second pass, item 10) */
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
 @container app (min-width: 72rem) { #view-practice > .ss-opt, #view-practice > .pr-save { margin-bottom: var(--space-2); } }
-/* the finished work (second pass, item 13): with every step checked out and nothing edited since, "See an example" and
-   the Enter tip step aside for the note's one way on, "Next problem"; Check stays (checking the same work again is a
-   tested path) and so does "What's next?" (on finished work it says so: "You finished this one."); an edit brings them
-   back (the lines turn .is-stale) */
-#work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row :is(#btn-example, .check-hint) { display: none; }
+/* the finished work (second pass, item 13): with every step checked out and nothing edited since, the Enter tip steps
+   aside. Check, "What's next?" and "See an example" stay: checking the same work again, "You finished this one." and an
+   example after a solve are tested paths */
+#work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row .check-hint { display: none; }
 
 /* ================================================================ second pass, item 14: one voice
    Captions, running heads and small labels are upright: Literata stays the book's face, but italic is no costume on
@@ -3030,3 +3029,4 @@ body:has(> .page--app) { background: var(--sheet); }
    the one round shape (a switch is round); --radius-pill is the square-ish 4 px corner since "Marked Work" (its name is
    kept for the rules that use it; read it as "the small radius"). */
 .page--app #view-tree .field-note, .page--app .hint-src { font-size: max(.875rem, var(--step--1)); }
+@media (forced-colors: active) { .page--app :is(.ask__hint, .which-fb, .find-msg, .rg-note, .rg-end__lines, .own-reading) { border-left: 2px solid CanvasText; padding-left: var(--space-3); } }
