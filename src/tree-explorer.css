@@ -428,3 +428,4 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-branch__title .te-icon { display: none; }
 .te-student .te-branch__nav .btn { border-radius: var(--radius); }
 .te-student .te-row__label { text-transform: none; letter-spacing: 0; }
+@container (max-width: 520px) { .te-student .te-skill__status, .te-student .te-skill__progress { font-size: .9rem; } }

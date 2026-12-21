@@ -2319,6 +2319,9 @@ body:has(> .page--app) { background: var(--sheet); }
 #work > .sheet-head:has(.sheet-more[open]) { position: static; padding-inline: calc(var(--gutter) + var(--space-4)) var(--space-4); }
 #work > .sheet-head .sheet-more[open] .sheet-more__list { position: static; width: auto; box-shadow: none; }
 @media (max-width: 39.99rem) { #work > .sheet-head:has(.sheet-more[open]) { padding-inline: 16px; } }
+.page--app .masthead { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--space-4); }
+.page--app .masthead h1 { order: -1; flex: 1 0 auto; max-width: 100%; }
+.page--app .masthead__tools { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 
 :root {
   --te-sheet-shadow: 0 -8px 28px rgba(40, 24, 12, .22);
@@ -2707,6 +2710,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-branch__title .te-icon { display: none; }
 .te-student .te-branch__nav .btn { border-radius: var(--radius); }
 .te-student .te-row__label { text-transform: none; letter-spacing: 0; }
+@container (max-width: 520px) { .te-student .te-skill__status, .te-student .te-skill__progress { font-size: .9rem; } }
 
 </style>
 </head>
