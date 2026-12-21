@@ -2405,9 +2405,9 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
 @container app (min-width: 72rem) { #view-practice > .ss-opt, #view-practice > .pr-save { margin-bottom: var(--space-2); } }
 #work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row .check-hint { display: none; }
-.page--app :is(.hint-tag, .ex-tag, .story-tag, .example-note, .row-note, .row-badge, .look-box__note, .pm-of, .found__title, .exm-level,
+.page--app :is(.hint-tag, .ex-tag, .story-tag, .example-note, .row-badge, .look-box__note, .pm-of, .found__title, .exm-level,
   .lost-note, .lost-legend__key, .qc-open__why, .qc-sample__label, .find-lede, .find-intro, .find-line__mark, .rg-eyebrow, #rg-eyebrow, .rg-part,
-  .gl-pop__tag, .school-note, .eyebrow, .ss-line, .row.is-after .row-note, .cl-why__mark) { font-style: normal; }
+  .gl-pop__tag, .school-note, .eyebrow, .ss-line, .cl-why__mark) { font-style: normal; }
 .te-student :is(.te-badge--here, .te-row__label) { font-style: normal; }
 .page--app .hint[data-sign] ~ .hint[data-sign]::after { content: none; }
 #qc-new svg, #qc-new .icon { display: none; }
@@ -2454,7 +2454,7 @@ body:has(> .page--app) { background: var(--sheet); }
   #work.is-asking:not(:has(#feedback-body > :not([hidden]):not(.verdict--empty)))::after { content: none; }
 }
 .page--app #view-tree .field-note, .page--app .hint-src { font-size: max(.875rem, var(--step--1)); }
-@media (forced-colors: active) { .page--app :is(.ask__hint, .which-fb, .find-msg, .rg-note, .rg-end__lines, .own-reading) { border-left: 2px solid CanvasText; padding-left: var(--space-3); } }
+@media (forced-colors: active) { .page--app :is(.ask__hint, .which-fb, .find-msg, .rg-note, .rg-end__lines, .own-reading) { border-left: 4px solid CanvasText; padding-left: var(--space-3); } }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;

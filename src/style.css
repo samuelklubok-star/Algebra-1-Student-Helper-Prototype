@@ -2954,11 +2954,11 @@ body:has(> .page--app) { background: var(--sheet); }
 #work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row .check-hint { display: none; }
 
 /* ================================================================ second pass, item 14: one voice
-   Captions, running heads and small labels are upright: Literata stays the book's face, but italic is no costume on
-   every caption. The coach's sign shows once in a note (on its first hint, not under each). */
-.page--app :is(.hint-tag, .ex-tag, .story-tag, .example-note, .row-note, .row-badge, .look-box__note, .pm-of, .found__title, .exm-level,
+   Captions, running heads and small labels are upright: Literata stays the book's face, and italic is kept for the one
+   margin note, the line's own "look again" (.row-note). The coach's sign shows once in a note (on its first hint, not under each). */
+.page--app :is(.hint-tag, .ex-tag, .story-tag, .example-note, .row-badge, .look-box__note, .pm-of, .found__title, .exm-level,
   .lost-note, .lost-legend__key, .qc-open__why, .qc-sample__label, .find-lede, .find-intro, .find-line__mark, .rg-eyebrow, #rg-eyebrow, .rg-part,
-  .gl-pop__tag, .school-note, .eyebrow, .ss-line, .row.is-after .row-note, .cl-why__mark) { font-style: normal; }
+  .gl-pop__tag, .school-note, .eyebrow, .ss-line, .cl-why__mark) { font-style: normal; }
 .te-student :is(.te-badge--here, .te-row__label) { font-style: normal; }
 .page--app .hint[data-sign] ~ .hint[data-sign]::after { content: none; }
 
@@ -3030,4 +3030,4 @@ body:has(> .page--app) { background: var(--sheet); }
    the one round shape (a switch is round); --radius-pill is the square-ish 4 px corner since "Marked Work" (its name is
    kept for the rules that use it; read it as "the small radius"). */
 .page--app #view-tree .field-note, .page--app .hint-src { font-size: max(.875rem, var(--step--1)); }
-@media (forced-colors: active) { .page--app :is(.ask__hint, .which-fb, .find-msg, .rg-note, .rg-end__lines, .own-reading) { border-left: 2px solid CanvasText; padding-left: var(--space-3); } }
+@media (forced-colors: active) { .page--app :is(.ask__hint, .which-fb, .find-msg, .rg-note, .rg-end__lines, .own-reading) { border-left: 4px solid CanvasText; padding-left: var(--space-3); } }

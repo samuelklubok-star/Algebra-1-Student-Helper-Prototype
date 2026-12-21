@@ -9237,6 +9237,7 @@ async function fixes2026A11y(browser) {
     });
     await openTeachers(page);   // (review 4.5: the teacher switch is in the footer's "For teachers" box)
     await openMore(page);   // the sheet buttons are in the "More" list (the December 2026 review, 4.7): opened, so their size is measured
+    await openMathKeys(page);   // (second pass of the redesign: the keys wait behind "Math keys" at every width; opened, so they are measured)
     const a = await sizes();
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body h3');
@@ -13313,8 +13314,10 @@ async function cardCodeChecks(browser) {
       const asked = []; tp.on('request', (q) => asked.push(q.method() + ' ' + q.url()));
       const head = await tp.evaluate(() => ({ h2: document.querySelector('#cc-panel h2').textContent, intro: document.querySelector('#cc-panel .cc-intro').textContent, afterMake: !!document.querySelector('#t-main > section:first-child #btn-make') }));
       const firstOrder = await tp.evaluate(() => Array.from(document.querySelectorAll('#t-main > *')).map((e) => e.id || e.className));
-      ok('teacher page (' + vp.width + ' px): "Read a card code" on the first screen, after "Make a class code" and before the link maker, with a line on where the code is and that it is kept nowhere', head.h2 === 'Read a card code' && /“Show your teacher”/.test(head.intro) && /kept nowhere/.test(head.intro) && head.afterMake &&
-        firstOrder.indexOf('cc-panel') === 1 && firstOrder.indexOf('cc-panel') < firstOrder.indexOf('lk'), JSON.stringify({ head, firstOrder }));
+      // (second pass of the redesign: the two tasks first, then "More tools" with the links for students and the card code reader)
+      const inMore = await tp.evaluate(() => { const m = document.getElementById('t-more'), cc = document.getElementById('cc-panel'), lk = document.getElementById('lk'); return !!m && m.contains(cc) && !!lk && !!(lk.compareDocumentPosition(cc) & Node.DOCUMENT_POSITION_FOLLOWING); });
+      ok('teacher page (' + vp.width + ' px): "Read a card code" under "More tools", after the two tasks and the links for students, with a line on where the code is and that it is kept nowhere', head.h2 === 'Read a card code' && /“Show your teacher”/.test(head.intro) && /kept nowhere/.test(head.intro) && head.afterMake &&
+        firstOrder.indexOf('t-more') === 1 && inMore, JSON.stringify({ head, firstOrder, inMore }));
       // by keyboard: Tab to the box, type, Enter
       await tp.evaluate(() => document.getElementById('cc-title').focus());
       let reached = false;
@@ -13366,8 +13369,10 @@ async function cardCodeChecks(browser) {
       return { inBody: cc.parentElement.id, rightAfterTiles: next === cc, beforeLinks: after(cc, document.getElementById('lk')), beforeDelete: after(cc, document.querySelector('.t-danger')),
         beforeRest: !!(cc.nextElementSibling && after(cc, cc.nextElementSibling)), top: Math.round(cc.getBoundingClientRect().top + scrollY), win: innerHeight, cc: document.getElementById('cc-input').value, card: !!document.getElementById('cc-card') };
     });
-    ok('teacher page, dashboard: the box right under the totals (before the rest of the dashboard, the link maker and "Delete all class data"), on the first screen, the code and the card kept through Refresh', order.cc === madeCode && order.card &&
-      order.inBody === 't-body' && order.rightAfterTiles && order.beforeLinks && order.beforeDelete && order.top < order.win, JSON.stringify(order));
+    // (second pass of the redesign: the dashboard leads with the class link, the mistakes and the totals; the card code
+    // reader is under "More tools", after the links for students and before "Delete all class data")
+    ok('teacher page, dashboard: the box under "More tools" (after the link makers, before "Delete all class data"), the code and the card kept through Refresh', order.cc === madeCode && order.card &&
+      order.inBody === 't-more' && !order.beforeLinks && order.beforeDelete, JSON.stringify(order));
     // while the totals refresh they dim; the box does not (a teacher may be typing in it)
     const dim = await D2.page.evaluate(async () => {
       document.getElementById('t-body').classList.add('is-loading');
@@ -17535,7 +17540,7 @@ async function feel15Checks(browser) {
   const loadCode = async (page, done) => {
     await page.fill('#save-input', '');
     await page.focus('#save-input'); await page.keyboard.type(codeFor(done)); await page.keyboard.press('Enter');
-    await page.waitForSelector('#save-note'); await page.waitForSelector('#hud-ready');
+    await page.waitForSelector('#save-note'); await page.waitForSelector('#hud-ready', { state: 'attached' });
   };
   const read = (page) => page.evaluate(() => {
     const r = document.getElementById('hud-ready'), pb = r && r.querySelector('[role="progressbar"]');
@@ -17549,9 +17554,11 @@ async function feel15Checks(browser) {
   for (const L of [{ lg: 'en', tag: 'English', opts: {} }, { lg: 'es', tag: 'Spanish at 320 px', opts: { query: '?lang=es', viewport: { width: 320, height: 800 } } }]) {
     const { page, ctx, errors } = await newPage(browser, L.opts), sent = watch(page);
     await page.click('#view-tab-tree');
-    await page.waitForSelector('#hud-ready');
+    // (second pass of the redesign: the ledger shows a number once it is above zero; the count line is in the page for a
+    // screen reader's later reading and shows once one Regents skill is done)
+    await page.waitForSelector('#hud-ready', { state: 'attached' });
     let v = await read(page);
-    ok('feel 1.5 (' + L.tag + '): a new student sees a kind line in words, no percent and no "Regents ready" bar',
+    ok('feel 1.5 (' + L.tag + '): a new student\'s ledger holds the kind line in words (shown once a Regents skill is done), no percent and no "Regents ready" bar',
       !!v && v.count && v.n === 1 && !v.pb && v.label === STR[L.lg]['hud-ready-start'] && v.note === fill(L.lg, 'hud-ready-later', { n: FROM }) && !/%/.test(v.text) && v.text.indexOf(fill(L.lg, 'hud-ready', { n: 0 })) < 0 && v.focusable === 0, JSON.stringify(v));
     ok('feel 1.5 (' + L.tag + '): the tree tab fits the width', !!v && v.pageW <= v.winW, JSON.stringify(v && [v.pageW, v.winW]));
     // a done foundations skill carries no Regents share: it is not counted (a loaded code adds to what is done, so the
