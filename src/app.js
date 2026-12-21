@@ -701,11 +701,20 @@
     coreBarRender();   // K19 x K25: the class line takes the lede's place once it is filled (the class check is asynchronous)
   }
 
+  // The Teacher app (December 20, 2026, the owner's decision): one quiet link to it, at the end of the closed "For
+  // teachers" box, only when the class server sent this page (its status says class totals are on), so never in a
+  // Claude Artifact or a page opened from the files. "teacher" is the server's /teacher beside this page.
+  function teacherAppLink() {
+    var ft = $('for-teachers');
+    if (!ft || $('ft-teacher-app')) return;
+    ft.appendChild(h('p', { class: 'teacher-link', id: 'ft-teacher-app' }, h('a', { href: 'teacher', 'data-i18n': 'ft-teacher-app', text: t('ft-teacher-app') })));
+  }
   function initClasses() {
     if (window.claude) return;   // a Claude Artifact never has a class server
     serverStatus().then(function (st) {
       Classes.available = !!(st && st.classes);
       if (!Classes.available) return;
+      teacherAppLink();
       renderClassBar(); renderTeacher();
       var m = /[?&]class=([^&#]*)/.exec(window.location.search || '');
       if (!m) return;

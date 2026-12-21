@@ -6,7 +6,7 @@ This is a plain-language review, not legal advice. A district's data protection 
 
 ## What the dashboard does
 
-1. A teacher opens `/teacher` on the coach server and presses **Make a class code**. They get a 6-character class code (like `K7M2QX`), a link for students, and a private dashboard link.
+1. A teacher opens the Teacher app (`/teacher` on the coach server) and presses **Make a class code**. They get a 6-character class code (like `K7M2QX`), a teacher key to sign in with, a link for students, and an optional private sign-in link (since December 2026, "The Teacher app" below).
 2. A student opens the teacher's link, or presses **Join a class** and types the code. A bar at the top of the page says: "Your teacher sees totals for the whole class, not your name or your work." The student can press **Leave class** at any time.
 3. After each problem, the student's page sends the server one small message. The message says which practice problem it was, whether it was finished, and which mistake types the math checker found.
 4. The teacher's dashboard shows totals for the last 7 or 30 days: problems finished, problems started but not finished, and how often each mistake type came up. From the same counts, "What to reteach tomorrow" names the three mistake types that came up most in the last 7 days, with built-in questions and warm-up problems for the board (ideas step 4, below).
@@ -96,7 +96,7 @@ in the tutor view on the student's own device, never on the card. Every skill th
 
 ## Who can see the class totals
 
-- **The teacher with the private dashboard link.** The key is after the `#` in the link, so browsers don't send it with the page request, and it never shows up in server logs.
+- **The teacher with the class code and the teacher key**, typed into the Teacher app's sign-in, or with the optional private sign-in link. In the link the key is after the `#`, so browsers don't send it with the page request; a typed key goes only in the `Authorization` header of the totals request. Neither ever shows up in server logs.
 - **The person who runs the server** can open the data file. It holds counts only.
 - **Students** see nothing from the totals.
 - **Anyone with the class code** can add counts, but can't read them. Another website can't add them through a visitor's
@@ -543,8 +543,8 @@ and no class code, name, date or count. Most browsers add a header and footer to
 page's title and its address, and the dashboard's own title has the class code and its address the code and the key
 that can delete the class. So while the sheet prints, the title is "Warm-ups" and the address has no # part (changed in
 place, nothing loaded or sent); both go back when printing ends (the review of ideas step 4). Printing the dashboard
-itself with Ctrl+P or Command+P does the same: the page catches the key, changes the title to "Teacher dashboard ·
-Algebra Step Checker" and drops the # part of the address, then prints, and both come back after. The browser's own
+itself with Ctrl+P or Command+P does the same: the page catches the key, changes the title to "Teacher app ·
+Algebra Step Checker" (once "Teacher dashboard · …") and drops the # part of the address, then prints, and both come back after. The browser's own
 Print menu changes only the title: Chromium reads the address for the footer before the page is told printing starts,
 so docs/for-teachers.md says to use Ctrl+P or turn off the print dialog's headers and footers. Nothing is stored in the
 browser or sent, and no AI is called. As with the table, a small class's counts can be one student's: the box adds
@@ -701,12 +701,33 @@ at most the teacher-view toggle described above; sessionStorage holds nothing), 
 five fields. The browser checks
 (`E2E_ONLY=open-checkup`, `E2E_ONLY=open-only`) confirm that nothing is stored or sent.
 
+## The Teacher app: class code sign-in (December 2026)
+
+The teacher page became the Teacher app (the owner's decision, December 20, 2026): the teacher signs in with the class
+code and its teacher key, with no password and no account, and students use the student app at home on their own (no
+code, nothing counted) or join the class for a class activity. **Nothing new is stored or sent.** The server keeps what
+it kept before (codes, key hashes, dates and counts) and has no new route: a typed sign-in is the dashboard's own totals
+request (`GET /api/class/:code/totals`) with the key in its `Authorization` header, so it is logged as
+`/api/class/:code/totals` with its status, never with the code or the key, and it counts against the dashboard's budget
+per address and class. `/teacher/` and `/teachers` only redirect to `/teacher`. In the browser, the key lives in the
+Teacher app's memory while the tab is open: never in localStorage, sessionStorage, a cookie or IndexedDB, never in the
+address after a typed sign-in or "Open my dashboard" (no new history entry), and the sign-in fields are emptied once the
+sign-in worked (the browser checks read the address, the history, the storage, the page's markup and every field for
+it). The sign-in form has no action and no field names, so nothing typed can go into an address. The new class's screen
+shows the key once; **Copy the code and key** puts it on the teacher's clipboard and **Print** sends a sheet to the
+browser's print dialog, both only when the teacher presses them. The old private link (`#c=…&k=…`) still signs in in
+one step, and is offered as an option whose words say it carries the key. **Sign out** forgets the code, the key and the
+totals and takes the `#` part out of the address. A wrong code and a wrong key get the same line, so the app does not
+say which part was wrong (the server's own answers, 404 and 403, still differ, as the student page's code check already
+tells whether a code exists). On the class server, the student app's closed "For teachers" box ends with one plain link
+to `/teacher`; the student page sends nothing new and stores nothing new.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
 | --- | --- | --- |
 | **A small class.** If only one student practiced, the totals are that student's. | The dashboard says so, and asks teachers to keep the link inside the school. | The teacher can still tell. The teacher is a school official who already sees that student's work in class. |
-| **A lost or shared dashboard link.** Anyone with it can see the totals. | The key is long and random (144 bits), stored only as a hash, and never logged. The teacher can delete the class at any time. | There is no way yet to get a new link for the same class. The teacher has to delete the class and make a new one. |
+| **A lost or shared teacher key or private sign-in link.** Anyone with the code and the key can see the totals and delete the class. | The key is long and random (144 bits), stored only as a hash, and never logged. Sign-in tries share the dashboard's budget per address and class (`CLASS_DASH_LIMIT`). The Teacher app keeps the key in memory only, and **Sign out** forgets it. The teacher can delete the class at any time. | There is no way yet to get a new key for the same class. The teacher has to delete the class and make a new one. |
 | **Fake counts.** Someone who has the code can make the totals wrong. | Codes come from 887 million possibilities, which makes guessing slow. Each network address may send 300 messages per 5 minutes and make 5 classes per hour. Counts can be added, but not read. | A student who knows the code can still add made-up counts. The dashboard says to treat totals as a guide, not a grade. |
 | **Too many classes fill the server.** | At most 500 classes (`CLASS_MAX`), and at most 5 new classes per hour from one address. | – |
 | **The data file is stolen.** | It holds only codes, key hashes, dates and counts. | Real use needs HTTPS and an encrypted disk (see the checklist). |
@@ -727,6 +748,6 @@ five fields. The browser checks
 - [ ] Backups of the data file are kept for 30 days at most, or the file is left out of backups.
 - [ ] A named person runs the server. That person handles deletion requests and breach notices within the agreement's deadline. (Part 121 gives an outside company no more than seven calendar days to tell the district; confirm with counsel.)
 - [ ] The rate limits are checked against the school's network, since a whole school often shares one address.
-- [ ] Teachers know to share the student link only with the class, keep the dashboard link private, and delete the class at the end of a unit or school year.
+- [ ] Teachers know to share the student link only with the class, keep the teacher key and any private sign-in link private, sign out of the Teacher app on a shared computer, and delete the class at the end of a unit or school year.
 - [ ] The privacy notice students see (the class bar) is checked by the school, in English and Spanish.
 - [ ] Student work collected for `test/real/` (the tryout guide's last part) has the district's written OK first, and the district agrees where the typed files are kept.
