@@ -26,7 +26,7 @@
       - button "Delete step 3"
   - region "Feedback":
     - heading "Feedback" [level=2]
-    - 'heading "Line 1 : look again." [level=3]':
+    - 'heading "Line 1: look again." [level=3]':
       - button "Line 1"
       - text: ": look again."
     - paragraph:

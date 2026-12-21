@@ -20231,6 +20231,8 @@ let browser;
   if (process.env.E2E_ONLY === 'open-only') { await openOnlyChecks(browser); await finish(); return; }
   // E2E_ONLY=lost runs "I get lost here" alone (the line where a worked example stops making sense, December 21, 2026)
   if (process.env.E2E_ONLY === 'lost') { await lostChecks(browser); await finish(); return; }
+  // E2E_ONLY=margin runs the note in the sheet's margin alone (the "Marked Work" redesign's second pass)
+  if (process.env.E2E_ONLY === 'margin') { await marginChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -26380,6 +26382,7 @@ let browser;
   await openCheckupChecks(browser);   // the opening check-up (the owner's decision of December 20, 2026)
   await openOnlyChecks(browser);   // practice follows the skill tree, open skills only (the same day)
   await lostChecks(browser);   // "I get lost here" in worked examples (December 21, 2026)
+  await marginChecks(browser);   // the note in the sheet's margin, level with its line ("Marked Work", second pass)
   await checkWorkChecks(browser);
   await schoolChecks(browser);
   await linksChecks(browser);
@@ -27126,6 +27129,78 @@ async function openOnlyChecks(browser) {
 // Checked in "See an example" (keyboard and mouse), the hint ladder's example, "What's next?" level 4 and the Learn step
 // of "Today's session"; the teacher clause and the tutor rows; Spanish at 320 px (and extra large text), dark at 390 px,
 // forced colors; the switch off; nothing stored or sent. E2E_ONLY=lost runs these checks alone.
+// ---------------------------------------------------------------- the note in the sheet's margin ("Marked Work")
+// The redesign draws the feedback in the sheet's right margin, level with the line it is about, when the sheet has room
+// for its lines and a margin (a container query on #main, in rem, so the text size counts), and in the flow under the
+// lines otherwise. The look-again copy of the flagged line sits under the line's own text box, letter for letter.
+// Checked here: which layout each width and text size gets, the line box (at least 28rem), the note level with its
+// row (2 px), the copy under the text (1 px), the inline note on a narrower sheet, and no window error event (a
+// ResizeObserver loop shows up only there, never as a pageerror) through Clear, typing, Check, the hints and a resize.
+async function marginChecks(browser) {
+  const ERRS = '(() => { window.__winErrors = []; window.addEventListener("error", (e) => { window.__winErrors.push(String(e.message || e.type)); }); })()';
+  const fact = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const work = $('work'), fb = $('feedback'), r = window.__lastRow != null ? $('row-' + window.__lastRow) : document.querySelector('#lines .row.is-wrong');
+    const mw = getComputedStyle(work).getPropertyValue('--margin-w').trim(), margin = !!mw && mw !== '0px';
+    // the line boxes of the rows with no mark beside them (the flagged row gives some of its room to "look again")
+    const inputs = Array.from(document.querySelectorAll('#lines .row:not(.is-wrong) .line-input')).map((i) => i.getBoundingClientRect().width / rem);
+    const flagged = document.querySelector('#lines .row.is-wrong .line-input'), fits = !!flagged && flagged.scrollWidth <= flagged.clientWidth + 1;
+    const pick = $('pick-panel'), pickCol = pick && !pick.hidden && getComputedStyle(pick).position === 'sticky';
+    const m = document.querySelector('#lines .look-line--mirror'), inp = m && m.parentNode.querySelector('.line-input');
+    let mirror = null;
+    if (m && inp) {
+      const a = m.getBoundingClientRect(), b = inp.getBoundingClientRect(), ca = getComputedStyle(m), cb = getComputedStyle(inp);
+      const off = (x) => parseFloat(x) || 0;
+      mirror = { dx: Math.abs((a.left + off(ca.borderLeftWidth) + off(ca.paddingLeft)) - (b.left + off(cb.borderLeftWidth) + off(cb.paddingLeft))),
+        dy: Math.abs((a.top + off(ca.borderTopWidth) + off(ca.paddingTop)) - (b.top + off(cb.borderTopWidth) + off(cb.paddingTop))),
+        font: ca.fontSize === cb.fontSize && ca.fontFamily === cb.fontFamily && ca.letterSpacing === cb.letterSpacing, border: ca.borderTopStyle + ' ' + ca.borderTopWidth };
+    }
+    const lines = $('lines').getBoundingClientRect();
+    return { margin, pickCol, minLine: inputs.length ? Math.min.apply(null, inputs) : 0, rem, fits,
+      level: r && margin ? Math.abs(fb.getBoundingClientRect().top - r.getBoundingClientRect().top) : null, row: r ? r.id : null,
+      inline: fb.getBoundingClientRect().top >= lines.bottom - 1, flagY: work.style.getPropertyValue('--flag-y'), mirror,
+      wide: document.documentElement.scrollWidth > window.innerWidth, errs: window.__winErrors.slice() };
+  });
+  const cases = [
+    { w: 1440, size: null, margin: true, pickCol: true }, { w: 1440, size: 'large', margin: true, pickCol: true }, { w: 1440, size: 'xl', margin: true, pickCol: false },
+    { w: 1024, size: null, margin: true, pickCol: false }, { w: 1024, size: 'large', margin: false }, { w: 1024, size: 'xl', margin: false },
+    { w: 768, size: null, margin: false }, { w: 390, size: null, margin: false }
+  ];
+  for (const c of cases) {
+    const N = 'margin (' + c.w + ' px' + (c.size ? ', ' + c.size + ' text' : '') + ')';
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: c.w, height: 900 }, init: ERRS });
+    if (c.size) await page.evaluate((z) => document.documentElement.setAttribute('data-text', z), c.size);
+    await page.waitForSelector('#lines .row.is-wrong');
+    // a long line before the slip, so the line box is tried with real work: 29 characters
+    await moreClick(page, '#btn-clear');
+    await page.waitForFunction(() => !document.querySelector('#lines .row.is-wrong') && document.getElementById('line-0').value === '');
+    const L = ['3(x + 4) − 2(x − 1) = 5x + 14', '3x + 4 − 2x − 2 = 5x + 14', 'x + 2 = 5x + 14'];
+    for (let i = 0; i < L.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
+    await page.click('#btn-check');
+    await page.waitForSelector('#lines .row.is-wrong');
+    await page.waitForFunction((want) => { const w = document.getElementById('work'), y = w.style.getPropertyValue('--flag-y'); return want ? !!y : !y; }, c.margin);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    let f = await fact(page);
+    ok(N + ': the note is ' + (c.margin ? 'in the margin' : 'in the flow under the lines') + (c.margin ? (c.pickCol ? ', beside the contents column' : ', the problems folded over the sheet') : ''),
+      f.margin === c.margin && (!c.margin || f.pickCol === !!c.pickCol) && (c.margin || f.inline) && !f.wide, JSON.stringify(f));
+    ok(N + ': every line box is at least 28rem wide (or the sheet\'s whole width on a phone), and the flagged 29-character line fits its box (from 700 px)', (f.minLine >= 28 || (c.w < 700 && f.minLine >= (c.w - 120) / f.rem)) && (f.fits || c.w < 700), f.minLine.toFixed(1) + 'rem, fits: ' + f.fits);
+    if (c.margin) ok(N + ': the note is level with the flagged row (2 px)', f.level !== null && f.level <= 2, JSON.stringify([f.row, f.level]));
+    ok(N + ': the look-again copy sits under the line\'s own text (1 px), same face and size, no border', !!f.mirror && f.mirror.dx <= 1 && f.mirror.dy <= 1 && f.mirror.font && / 0px$/.test(f.mirror.border), JSON.stringify(f.mirror));
+    // the hints, then a resize there and back
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+    await page.setViewportSize({ width: c.w - 200, height: 800 });
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await page.setViewportSize({ width: c.w, height: 900 });
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    f = await fact(page);
+    if (c.margin) ok(N + ': after the hints and a resize, the note is still level with its row (2 px)', f.level !== null && f.level <= 2, JSON.stringify([f.row, f.level]));
+    else ok(N + ': after the hints and a resize, the note is still under the lines, nothing set on the sheet', f.inline && !f.flagY, JSON.stringify(f));
+    ok(N + ': no window error event and no page error through Clear, typing, Check, the hints and a resize', f.errs.length === 0 && errors.length === 0, f.errs.concat(errors).join(' | '));
+    await ctx.close();
+  }
+}
+
 async function lostChecks(browser) {
   const PDATA = require('../src/problems.js'), STR = require('../src/strings.js'), ENG = require('../src/engine.js'), LOSTM = require('../src/lost.js'), SCODE = require('../src/savecode.js');
   const MOVES = require('../data/moves.json'), MAPN = require('../data/skills.json');

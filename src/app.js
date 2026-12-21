@@ -1373,18 +1373,21 @@
       }
       if (input && said.length) input.setAttribute('aria-describedby', said.join(' '));
     });
-    lookMirrorFit();
-    marginPlace();
+    marginPlace();   // (it fits the look-again copy first: lookMirrorFit)
   }
   // "Marked Work": the look-again copy of a line is drawn behind the line's own text box, letter for letter, so the line
   // shows once with its part underlined. When the copy can't sit under the same letters (the box scrolls a long line,
   // or the copy is the engine's tidy form, not the typed text) it is drawn under the line instead (look-line--below).
+  // Every box is measured first, then the classes are set, so the page is laid out once.
   function lookMirrorFit() {
-    Array.prototype.forEach.call(document.querySelectorAll('#lines .look-line'), function (el) {
+    var els = Array.prototype.slice.call(document.querySelectorAll('#lines .look-line'));
+    var below = els.map(function (el) {
       var row = el.parentNode, input = row && row.querySelector('.line-input');
-      var below = !input || el.textContent !== input.value || input.scrollWidth > input.clientWidth + 1;
-      el.classList.toggle('look-line--below', below);
-      el.classList.toggle('look-line--mirror', !below);
+      return !input || el.textContent !== input.value || input.scrollWidth > input.clientWidth + 1;
+    });
+    els.forEach(function (el, i) {
+      if (el.classList.contains('look-line--below') !== below[i]) el.classList.toggle('look-line--below', below[i]);
+      if (el.classList.contains('look-line--mirror') !== !below[i]) el.classList.toggle('look-line--mirror', !below[i]);
     });
   }
 
@@ -1868,39 +1871,57 @@
     else start.scrollIntoView({ block: 'start' });
   }
 
-  // "Marked Work" (December 2026): from 64rem the feedback is drawn in the sheet's right margin, level with the line it
+  // "Marked Work" (December 2026): when the sheet has room for its lines and a margin (src/style.css: the container
+  // query on #main sets #work's --margin-w), the feedback is drawn in the sheet's right margin, level with the line it
   // is about: the flagged (or unreadable) line, the last line of finished work, else the top of the lines. --flag-y is
-  // that line's top in #work; --work-min keeps the paper long enough for the whole note. Under 64rem the note is in the
-  // page's flow under the lines and nothing is set. Only custom properties change, never the order of the page.
-  var MARGIN = { ro: null, wide: null };
-  function marginWide() { return !!(window.matchMedia && window.matchMedia('(min-width: 64rem)').matches); }
+  // that line's top in #work; --work-min keeps the paper long enough for the whole note. Without the margin the note is
+  // in the page's flow under the lines and nothing is set. Only custom properties change, never the order of the page.
+  // The writes wait for the next frame and are skipped when nothing changed, so the size observer never feeds itself.
+  var MARGIN = { ro: null, frame: 0 };
+  function marginWide() {
+    var work = $('work');
+    if (!work || !window.getComputedStyle) return false;
+    var w = getComputedStyle(work).getPropertyValue('--margin-w').trim();
+    return !!w && w !== '0px' && w !== '0';
+  }
   function marginRow() {
     var r = state.result;
     if (!r || !r.ok) return null;
     var k = r.state === 'wrong' ? r.firstWrong : r.state === 'unreadable' ? r.firstUnreadable : (r.state === 'complete' || r.state === 'incomplete') ? state.lines.length - 1 : -1;
     return k >= 0 ? $('row-' + k) : null;
   }
+  function marginSet(work, name, value) {
+    if (value == null) { if (work.style.getPropertyValue(name) !== '') work.style.removeProperty(name); return; }
+    if (work.style.getPropertyValue(name) !== value) work.style.setProperty(name, value);
+  }
   function marginPlace() {
     lookMirrorFit();
     var work = $('work'), fb = $('feedback'), lines = $('lines');
     if (!work || !fb || !lines) return;
-    if (!marginWide() || work.hidden || fb.hidden) { work.style.removeProperty('--flag-y'); work.style.removeProperty('--work-min'); work.style.removeProperty('--margin-px'); return; }
+    if (work.hidden || fb.hidden || !marginWide()) { marginSet(work, '--flag-y', null); marginSet(work, '--work-min', null); marginSet(work, '--margin-px', null); return; }
+    // read everything, then write
     var anchor = marginRow() || lines, top = anchor.getBoundingClientRect().top - work.getBoundingClientRect().top;
     var y = Math.max(0, Math.round(top)) + 'px', min = Math.round(Math.max(0, top) + fb.offsetHeight + 48) + 'px';
-    if (work.style.getPropertyValue('--flag-y') !== y) work.style.setProperty('--flag-y', y);
-    if (work.style.getPropertyValue('--work-min') !== min) work.style.setProperty('--work-min', min);
     var mpx = getComputedStyle(work).paddingRight;   // the margin's width in px (an end note reaches across it)
-    if (work.style.getPropertyValue('--margin-px') !== mpx) work.style.setProperty('--margin-px', mpx);
+    marginSet(work, '--flag-y', y);
+    marginSet(work, '--work-min', min);
+    marginSet(work, '--margin-px', mpx);
+  }
+  function marginSoon() {
+    if (MARGIN.frame) return;
+    var run = function () { MARGIN.frame = 0; marginPlace(); };
+    MARGIN.frame = window.requestAnimationFrame ? window.requestAnimationFrame(run) : setTimeout(run, 16);
   }
   function marginInit() {
     if (MARGIN.ro !== null) return;
     MARGIN.ro = false;
     if (window.ResizeObserver) {
-      MARGIN.ro = new ResizeObserver(function () { marginPlace(); });
-      ['work', 'lines', 'feedback'].forEach(function (id) { if ($(id)) MARGIN.ro.observe($(id)); });
+      // the problem, the lines and the note: what moves the note; never #work, whose height marginPlace sets
+      MARGIN.ro = new ResizeObserver(marginSoon);
+      ['problem-line', 'lines', 'feedback'].forEach(function (id) { if ($(id)) MARGIN.ro.observe($(id)); });
     }
-    window.addEventListener('resize', marginPlace);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(marginPlace, function () { /* as it is */ });
+    window.addEventListener('resize', marginSoon);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(marginSoon, function () { /* as it is */ });
   }
 
   // ---------------------------------------------------------------- show where, then what, then practice (section 1)
@@ -3421,6 +3442,8 @@
     var btn = h('button', { type: 'button', class: 'go-line', 'data-fk': 'go-line', 'aria-describedby': 'go-line-desc', onclick: function () { goLine(k); } }, shown);
     h3.appendChild(stick ? h('span', { class: 'go-line-wrap' }, btn, stick[0]) : btn);
     h3.appendChild(document.createTextNode(stick ? rest.slice(1) : rest));
+    // the heading's name is its words as written: a button inside a heading is read with a space around it ("Line 1 :")
+    h3.setAttribute('aria-label', String(title));
     return h3;
   }
   function goLine(k) {
