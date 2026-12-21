@@ -14429,7 +14429,7 @@ async function reteachChecks(browser) {
     const T = await serverPage(browser, dashOf(A), { init: PRINT_STUB });
     const page = T.page;
     const asked = [];
-    page.on('request', (rq) => { if (rq.url().startsWith(base)) asked.push(rq.method() + ' ' + rq.url().slice(base.length).replace(A.code, ':code')); });
+    page.on('request', (rq) => { if (rq.url().startsWith(base) && !/\/math\.js$|\/fonts\/[a-z0-9-]+\.woff2$/.test(rq.url())) asked.push(rq.method() + ' ' + rq.url().slice(base.length).replace(A.code, ':code')); });   // the page's own fonts and math.js are no route (trial step 1)
     await page.waitForSelector('#t-mistakes');
     await page.click('#period-7'); await page.waitForSelector('#rt');   // the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
     const home = await page.evaluate(() => ({ title: document.title, href: String(location.href) }));
@@ -15209,7 +15209,7 @@ async function linksPlusChecks(browser) {
     // a worksheet: math.js loads now, with its SRI hash; one line it can't read is named by its number, the rest make the link
     await tp.check('#lk-kind-p');
     await tp.waitForFunction(() => !!(window.StepCheck && window.StepCheck.analyzeProblem));
-    const mj = await tp.$eval('script[src*="jsdelivr"]', (e) => ({ integrity: e.integrity, cors: e.crossOrigin }));
+    const mj = await tp.$eval('script[src*="jsdelivr"], script[src="math.js"]', (e) => ({ integrity: e.integrity, cors: e.crossOrigin }));   // the server sends math.js from itself (trial step 1)
     ok('maker: "My own worksheet" loads math.js with its SRI hash, crossorigin="anonymous", and the engine runs', /^sha384-[A-Za-z0-9+/]{64}$/.test(mj.integrity) && mj.cors === 'anonymous' &&
       mj.integrity === 'sha384-' + require('crypto').createHash('sha384').update(fs.readFileSync(MATHJS)).digest('base64'), mj);
     const sheet = ['Solve each equation.', '1. ' + P1, BAD, '', P2, 'solve 3x+5=20', P3, 'Find the value of x: 4x - 1 = 11', '2x + 1 = 9'].join('\n');
