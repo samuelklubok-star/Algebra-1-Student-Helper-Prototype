@@ -14530,13 +14530,15 @@ async function teacherAppChecks(browser) {
       codeLabel: document.querySelector('label[for="si-code"]').textContent, keyLabel: document.querySelector('label[for="si-key"]').textContent, keyType: document.getElementById('si-key').type,
       show: document.getElementById('si-show').textContent, showName: document.getElementById('si-show').getAttribute('aria-label'), go: document.getElementById('si-go').textContent,
       form: { action: document.getElementById('si-form').getAttribute('action'), names: Array.from(document.querySelectorAll('#si-form [name]')).length },
-      make: !!document.querySelector('#t-gate #btn-make'), cc: document.querySelectorAll('#t-main > *')[1].id
+      make: !!document.querySelector('#t-gate #btn-make'), cc: document.querySelectorAll('#t-main > *')[1].id,
+      moreHas: (() => { const m = document.getElementById('t-more'); return m ? ['t-links-group', 'cc-panel'].filter((id) => m.contains(document.getElementById(id))) : []; })()
     }));
     ok('teacher app: /teachers lands on /teacher, the Teacher app: its own title, "Teacher app" as its heading, a header saying it is for teachers and where students go (the student app\'s address), no Sign out before a sign-in',
       v0.url === base + '/teacher' && v0.title === 'Teacher app · Algebra Step Checker' && v0.h1 === 'Teacher app' && /Teacher app/.test(v0.eyebrow) &&
       v0.line === 'For teachers. Students use the student app at ' + base + '/.' && v0.href === base + '/' && v0.app === base + '/' && v0.out, JSON.stringify(v0));
-    ok('teacher app: the first screen is "Sign in to your class" beside "Make a new class" (the card code reader right after them): a Class code field, a Teacher key field that hides what is typed, with Show, and Sign in; a form that can put nothing in an address',
-      v0.first === 't-gate' && v0.gate.join('|') === 'Sign in to your class|Make a new class' && v0.make && v0.cc === 'cc-panel' && v0.codeLabel === 'Class code' && v0.keyLabel === 'Teacher key' &&
+    // (second pass of the redesign: the two tasks, then "More tools": the links for students and the card code reader)
+    ok('teacher app: the first screen is "Sign in to your class" beside "Make a new class", then "More tools" (the links for students, the card code reader): a Class code field, a Teacher key field that hides what is typed, with Show, and Sign in; a form that can put nothing in an address',
+      v0.first === 't-gate' && v0.gate.join('|') === 'Sign in to your class|Make a new class' && v0.make && v0.cc === 't-more' && v0.moreHas.join('|') === 't-links-group|cc-panel' && v0.codeLabel === 'Class code' && v0.keyLabel === 'Teacher key' &&
       v0.keyType === 'password' && v0.show === 'Show' && v0.showName === 'Show the key' && v0.go === 'Sign in' && v0.form.action === null && v0.form.names === 0, JSON.stringify(v0));
     ok('teacher app (1366 px): the sign-in screen has no page scroll sideways', await side(p));
     await p.screenshot({ path: path.join(SHOTS, 'teacher-app-signin-1366.png') });

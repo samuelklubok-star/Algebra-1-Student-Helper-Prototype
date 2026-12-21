@@ -974,6 +974,20 @@
   }
 
   // ---------------------------------------------------------------- views
+  // (second pass of the redesign) Each screen leads with its task; the other tools sit lower, under "More tools", and the
+  // two link makers together under "Links for students". Headings stay h2, one level under the page's h1.
+  function moreTools(main) {
+    var more = h('div', { class: 't-more', id: 't-more' }, h('h2', { class: 't-more__title', id: 't-more-title' }, 'More tools'));
+    main.appendChild(more);
+    return more;
+  }
+  function linksGroup(more, cls) {
+    var g = h('div', { class: 't-links-group', id: 't-links-group' }, h('h2', { class: 't-group-title', id: 't-links-title' }, 'Links for students'));
+    more.appendChild(g);
+    g.appendChild(makerPanel(cls)).classList.add('t-noprint');
+    lkPlace(g);
+    return g;
+  }
   // The Teacher app's first screen (no valid #c=…&k=… in the address): "Sign in to your class" beside "Make a new
   // class", in one section (the card code reader still comes right after it), then the tools that need no sign-in.
   function renderSignin(main) {
@@ -990,11 +1004,10 @@
     if (state.error) sec.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error }));
     gate.appendChild(sec);
     main.appendChild(gate);
-    ccPlace(main);   // "Read a card code" (ideas step 6) on the first screen: a teacher reading codes in class scrolls less
-    // (the merge: version 1's maker came first on this screen; it comes after the card code reader now, so that stays on
-    // the first screen as main has it)
-    main.appendChild(makerPanel(null));
-    lkPlace(main);   // main's "Make a link for my class" (ideas step 2): a standard, ids, the teacher's own worksheet, a unit
+    // the two tasks above; the rest under "More tools": the links for students, "Read a card code", how to use it
+    var more = moreTools(main);
+    linksGroup(more, null);
+    ccPlace(more);   // "Read a card code" (ideas step 6)
     // the one screen of setup words (about 250)
     var how = panel('use-title', 'Using it in class');
     how.appendChild(h('ol', { class: 't-facts' },
@@ -1007,7 +1020,7 @@
         'At the end, each student opens “Show your teacher”: one card per device, with Print and Copy. The app keeps nothing after the tab closes.' }),
       h('li', { text: 'The next day, “Last practice day” shows the class’s last day, and “Make a warm-up link” picks fresh problems of the skills that were hardest.' })));
     how.appendChild(h('p', { class: 'field-note', text: 'Share the student link only with your class, keep the teacher key and any private sign-in link to yourself, and delete the class at the end of a unit or year. The privacy review in the project’s docs says what is kept and where.' }));
-    main.appendChild(how);
+    more.appendChild(how);
   }
 
   // ---------------------------------------------------------------- "Sign in to your class"
@@ -1256,17 +1269,25 @@
     var done = total(sums.finished), open = total(sums.unfinished), attempts = done + open;
     var body = h('div', { class: 't-body' + (state.loading && !state.timed ? ' is-loading' : ''), id: 't-body' });
     var live = state.period === 'today';
-    body.appendChild(h('div', { class: 't-tiles' },
+    var tiles = h('div', { class: 't-tiles' },
       tile('Problems finished', done),
       tile(live ? 'Not finished yet' : 'Started, not finished', open),
-      tile(live ? 'Finished so far' : 'Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null)));
-    // "Read a card code" (ideas step 6) right under the totals: a teacher reading codes in class finds it on the first
-    // screen (it does not dim while the totals refresh: src/teacher.css)
-    ccPlace(body);
+      tile(live ? 'Finished so far' : 'Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null));
+    // (second pass of the redesign: the class link, then the mistakes that came up most, then the totals; "Read a card
+    // code" is under "More tools")
+    var misFirst = null, emptyNow = !attempts && !total(sums.mistakes) && !(state.period === 'today' && state.set.length);
+    if (!emptyNow) {
+      misFirst = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once.');
+      misFirst.classList.add('t-mis');
+      misFirst.appendChild(mistakesTable(sums, attempts));
+      if (rtOn()) body.appendChild(rtBox(sums));   // "What to reteach tomorrow", above the table (ideas step 4)
+      body.appendChild(misFirst);
+    }
+    body.appendChild(tiles);
     var pp = pathsPanel(sums);   // trial step 6
     if (pp) body.appendChild(pp);
     if (attempts) body.appendChild(h('div', { class: 'check-row t-noprint' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-csv', onclick: function () { csvSave(sums); } }, 'Download these totals (CSV)')));
-    if (!attempts && !total(sums.mistakes) && !(state.period === 'today' && state.set.length)) {
+    if (emptyNow) {
       // the last practice day with no day before today to show: said plainly, not "in the last day with practice before today"
       var noDay = state.period === 'yesterday' && !(state.data && state.data.yesterdayDay);
       var empty = panel('empty-title', noDay ? 'No earlier practice day yet' : 'No practice counted ' + inPeriod(state.period) + ' yet');
@@ -1277,10 +1298,6 @@
       var pro = panel('problems-title', 'Problems', (state.period === 'today' || state.period === 'yesterday') && state.set.length ? 'Your set first, in its order, then anything else students worked on.' : 'Problems students started, with the ones left unfinished most often first.');
       pro.appendChild(problemsTable(sums));
       body.appendChild(pro);
-      var mis = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once.');
-      mis.appendChild(mistakesTable(sums, attempts));
-      if (rtOn()) body.appendChild(rtBox(sums));   // "What to reteach tomorrow", above the table (ideas step 4)
-      body.appendChild(mis);
     }
     if (state.period === 'yesterday') {
       if (attempts) body.appendChild(h('div', { class: 'check-row t-noprint' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-warm', onclick: makeWarm }, 'Make a warm-up link')));
@@ -1288,7 +1305,10 @@
     }
     main.appendChild(body);
 
-    main.appendChild(makerPanel(state.code)).classList.add('t-noprint');
+    var more = moreTools(main);
+    more.classList.add('t-noprint');
+    linksGroup(more, state.code);
+    ccPlace(more);   // "Read a card code" (ideas step 6)
 
     var how = h('details', { class: 'panel t-how t-noprint', id: 't-how', open: state.howOpen, ontoggle: function () { state.howOpen = how.open; } },
       h('summary', { text: 'How these totals are counted' }),
@@ -1300,9 +1320,7 @@
         h('li', { text: '“What to reteach tomorrow” is in the 7-day view: the mistake types that came up most, from the same counts. “Other or unclear” is left out of it.' }),
         h('li', { text: 'Only students who joined with your code are counted. Anyone with the code can join, so treat the totals as a guide, not a grade.' }),
         h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' })));
-    main.appendChild(how);
-
-    lkPlace(main);   // main's link maker, above the one panel that deletes
+    more.appendChild(how);
 
     var del = panel('delete-title', 'Delete all class data');
     del.classList.add('t-danger', 't-noprint');
@@ -1314,7 +1332,7 @@
       h('div', { class: 'check-row' },
         h('button', { type: 'button', class: 'btn t-btn-outline', id: 'btn-delete', onclick: function () { state.confirm = true; state.deleteError = ''; render(); focus('btn-delete-no'); } }, 'Delete all class data')));
     if (state.deleteError) del.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.deleteError }));
-    main.appendChild(del);
+    more.appendChild(del);
   }
 
   function renderDeleted(main) {
