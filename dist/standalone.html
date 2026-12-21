@@ -2558,6 +2558,32 @@ body:has(> .page--app) { background: var(--sheet); }
 @media (max-width: 22.5rem) { .page--app .display-btn__icon { display: none; } }
 .go-line-wrap { white-space: nowrap; }
 
+/* ---- "What's next?" and the worked examples: a note set under a rule, not a tinted card */
+.page--app .next { border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; padding: var(--space-3) 0 0; gap: var(--space-3); }
+.page--app .next .example, .page--app .exm-card { border-left: 1px solid var(--rule-strong); padding-left: var(--space-3); }
+.page--app .exm-steps { padding-left: 1.6rem; gap: var(--space-2); }
+.page--app .exm-steps > li::marker { font-family: var(--font-heading); color: var(--ok); }
+.page--app .exm-level { font-family: var(--font-heading); font-style: italic; }
+.page--app :is(.ex-move, .ex-why) { font-size: var(--step--1); }
+
+/* ---- "I get lost here" (src/lost.js): each line of a worked example is a line on the paper that can be pressed. Its
+   boundary is a 1 px rule (a control's own edge, 3:1) and the question mark beside it; the open line is underlined in
+   the pen. The panel under the line is the teacher's aside: a rule on its left in the pen, plain paper, no card. The
+   changed part keeps its straight underline (the wavy one means "look again") */
+.page--app .lost-note { font-family: var(--font-heading); font-style: italic; font-size: var(--step--1); color: var(--ink-2); }
+.page--app .lost-note__icon { color: var(--ink-3); }
+.page--app .lost-line { background: transparent; border-color: var(--rule-strong); border-radius: var(--radius); color: var(--pen); }
+.page--app .lost-line:hover { background: var(--pen-soft); }
+.page--app .lost-line[aria-expanded="true"] { background: transparent; border-color: var(--pen); box-shadow: inset 0 -2px 0 var(--pen); }
+.page--app .lost-panel { background: none; border: 0; border-inline-start: 2px solid var(--pen); border-radius: 0; padding: var(--space-1) 0 var(--space-1) var(--space-3); }
+.page--app .lost-title { font-family: var(--font-heading); font-weight: 600; }
+.page--app .lost-mark { background: none; color: var(--ink); text-decoration-color: var(--pen); }
+.page--app .lost-legend__key { font-family: var(--font-heading); font-style: italic; }
+.page--app .lost-same__ex { background: none; }
+.page--app .lost-next { border-top-color: var(--rule); }
+.page--app .lost-next__text { font-family: var(--font-heading); }
+@media (forced-colors: active) { .page--app .lost-panel { border-inline-start-color: CanvasText; } .page--app .lost-line[aria-expanded="true"] { box-shadow: none; } }
+
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
    The kind of a term is shown by shape, a letter or label, and color. The sign of a tile is shown by stripes
