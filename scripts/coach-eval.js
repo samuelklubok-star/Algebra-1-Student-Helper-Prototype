@@ -111,6 +111,9 @@ async function runSlip(browser, base, slip, STR) {
     // K27: the student pages are built with core mode on (no topic pills, the AI coach off); the quality check runs the
     // full page's "My own problem" with the coach on, so it turns core off for its own visit (test-only, nothing stored)
     await page.addInitScript('(() => { let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.core) v.core.on = false; c = v; } }); })();');
+    // the full page opens on the quick check-up (the owner's decision of December 20, 2026, diagnostic.openOnLoad); the
+    // quality check is about the coach's hints on "My own problem", so its visit starts on Practice as before
+    await page.addInitScript('(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.diagnostic) v.diagnostic.openOnLoad = false; c = v; } }); })();');
     // every request the page makes to the coach, with the server's answer: this is how the reply reaches the page
     page.on('response', (res) => {
       const rq = res.request();

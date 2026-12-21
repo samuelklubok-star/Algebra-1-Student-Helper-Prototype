@@ -525,7 +525,66 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     const st = await (await fetch(base + '/api/coach/status')).json();
     ok('off: status says class totals are off', st.classes === false, st);
     ok('off: no class routes and no teacher page', (await call(base, 'POST', '/api/class')).status === 404 && (await fetch(base + '/teacher')).status === 404);
+    ok('off: the Teacher app\'s other addresses are not there either', (await fetch(base + '/teachers')).status === 404 && (await fetch(base + '/teacher/')).status === 404);
   });
+
+  // ---------------------------------------------------------------- the Teacher app (December 2026)
+  // /teacher/ and the friendly /teachers send the browser to /teacher (the # part, a private link's code and key, never
+  // reaches the server, and the browser keeps it across the redirect: test/e2e.js teacher-app). A typed sign-in is the
+  // totals route with the key as a Bearer header, as the private link's dashboard always was: no new route, nothing new
+  // kept, and a wrong key or an unknown code answers in the same shape. Nothing logged holds the code or the key.
+  {
+    const http = require('http');
+    const head = (base, method, p, extra) => new Promise((resolve, reject) => {
+      const u = new URL(base + p);
+      const rq = http.request({ hostname: u.hostname, port: u.port, path: u.pathname + u.search, method, headers: extra || {} }, (r) => {
+        let d = ''; r.on('data', (c) => { d += c; }); r.on('end', () => resolve({ status: r.statusCode, headers: r.headers, body: d }));
+      });
+      rq.on('error', reject); rq.end();
+    });
+    const built = path.join(__dirname, '..', 'dist', 'teacher.html');
+    const opts = { client: mockClient(), classes: tempClasses({ dashLimit: { max: 4, windowMs: 60000 } }) };
+    if (fs.existsSync(built)) opts.teacherPage = built;
+    await withServer(opts, async (base, logs) => {
+      for (const p of ['/teacher/', '/teachers', '/teachers/', '/teachers?from=email']) {
+        const r = await head(base, 'GET', p);
+        ok('teacher app: GET ' + p + ' answers 302 to /teacher, with no body and no query carried', r.status === 302 && r.headers.location === '/teacher' && r.body === '' && r.headers['cache-control'] === 'no-cache', [r.status, r.headers]);
+      }
+      const hd = await head(base, 'HEAD', '/teachers');
+      ok('teacher app: HEAD /teachers answers 302 too', hd.status === 302 && hd.headers.location === '/teacher', hd.status);
+      const po = await head(base, 'POST', '/teachers');
+      ok('teacher app: another method on /teachers is 405, never a redirect', po.status === 405 && !po.headers.location, po.status);
+      ok('teacher app: other spellings are not the app (/teacherss, /teacher/x)', (await head(base, 'GET', '/teacherss')).status === 404 && (await head(base, 'GET', '/teacher/x')).status === 404);
+      const followed = await fetch(base + '/teachers');
+      const page = await followed.text();
+      ok('teacher app: a client that follows the redirect lands on the Teacher app', followed.status === 200 && followed.url === base + '/teacher' && (followed.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'"), followed.url);
+      if (opts.teacherPage) {
+        ok('teacher app: the page the server sends is the Teacher app, with its sign-in', /<title>Teacher app · Algebra Step Checker<\/title>/.test(page) && page.includes('Sign in to your class') && page.includes('Make a new class') &&
+          page.includes('For teachers. Students use the student app at'), page.slice(0, 200));
+      } else console.log('server: dist/teacher.html is not built, so the Teacher app page itself is not checked (run npm run build)');
+
+      // the sign-in check, as the page does it
+      const { code, key } = (await call(base, 'POST', '/api/class')).body;
+      const other = code === 'ZZZZZZ' ? 'YYYYYY' : 'ZZZZZZ';
+      const right = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
+      ok('sign-in: the right code and key answer 200 with the totals', right.status === 200 && right.body && right.body.periods && right.body.code === code, right.status);
+      const wrong = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key.slice(0, -1) + (key.slice(-1) === 'x' ? 'y' : 'x'));
+      ok('sign-in: a wrong key answers 403 with only an error code', wrong.status === 403 && JSON.stringify(wrong.body) === '{"error":"forbidden"}', wrong);
+      const unknown = await call(base, 'GET', '/api/class/' + other + '/totals', undefined, key);
+      ok('sign-in: an unknown code answers 404 with only an error code', unknown.status === 404 && JSON.stringify(unknown.body) === '{"error":"unknown_class"}', unknown);
+      ok('sign-in: a code in the wrong shape answers 404 the same way', JSON.stringify((await call(base, 'GET', '/api/class/abc/totals', undefined, key)).body) === '{"error":"unknown_class"}');
+      // the dashboard's own budget per address and code (4 here): the 3rd wrong try after the right one and the wrong one is the last
+      const s = [];
+      for (let i = 0; i < 3; i++) s.push((await call(base, 'GET', '/api/class/' + code + '/totals', undefined, 'not-the-key-' + i)).status);
+      const limited = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
+      ok('sign-in: tries past the budget answer 429 with Retry-After (the window\'s seconds), even with the right key', s.join() === '403,403,429' && limited.status === 429 && limited.headers.get('retry-after') === '60' &&
+        JSON.stringify(limited.body) === '{"error":"rate_limited"}', [s, limited.status, limited.headers.get('retry-after')]);
+      ok('sign-in: another class code has a budget of its own', (await call(base, 'GET', '/api/class/' + other + '/totals', undefined, key)).status === 404);
+      const line = JSON.stringify(logs);
+      ok('sign-in: nothing logged holds the class code, the key, a wrong key or the header', !line.includes(code) && !line.includes(key) && !line.includes('not-the-key') && !/bearer|authorization/i.test(line) &&
+        line.includes('/api/class/:code/totals') && logs.some((l) => l.path === '/teachers' && l.status === 302), line.slice(0, 400));
+    });
+  }
   {
     const cls = tempClasses();
     fs.writeFileSync(cls.file, 'not json at all');

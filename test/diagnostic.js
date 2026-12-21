@@ -555,8 +555,12 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
 }
 // the simulation: the bars of step N on the config (every setting's table: node scripts/quick-checkup-sim.js)
 // (step-asking: with the proof rule a lucky guess rarely comes with a step the engine accepts, so false credit with noise
-// in the quick start fell from 2.1% to 1.1% and passes; with the region checks it fell from 5.5% to 2.3%, still a miss)
-const KNOWN_MISSES = ['Reach Lines and graphs (honest)', 'False credit with noise, with region checks (worst kind)'];   // the PR's table of misses
+// in the quick start fell from 2.1% to 1.1% and passed; with the region checks it fell from 5.5% to 2.3%, still a miss.
+// The owner's decision of December 20, 2026 took the proof out of the check-up ("not like a standardized test":
+// src/steps-config.js asking.proof.on false), so both are back where they were before step-asking: 2.1% in the quick
+// start (over-confident, noisy), a miss by 0.1 point, and 5.5% with the region checks. The table under the bars still
+// compares the proof off and on.)
+const KNOWN_MISSES = ['Reach Lines and graphs (honest)', 'False credit with noise, with region checks (worst kind)', 'False credit with noise, quick start (worst kind)'];   // the PR's table of misses
 const BARS = SIM.bars(SIM.setup(null), 600);
 // the table the spec asks for: every kind of student, quick start alone and with every region check, and the full check-up
 console.log('  Quick check-up, setting D (scripts/quick-checkup-sim.js prints settings A to E):');

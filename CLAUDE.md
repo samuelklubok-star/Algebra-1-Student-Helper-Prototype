@@ -340,6 +340,43 @@ this one describes the layout at more length, file by file. If they disagree, th
   skill's drawer). The hand-off card's check-up row is `src/progress.js`
   `handoff().checkup`. `test/quick-sim.js` holds the simulation (settings A to E); `scripts/quick-checkup-sim.js` prints
   their tables; `test/diagnostic.js` checks the bars (the misses it allows are listed in it and in the PR).
+- The opening check-up and practice on open skills (branch `step-open-checkup`; the owner's decisions of December 20,
+  2026, which reverse the November 2026 rule that the check-up is optional and never the way in). (1) `diagnostic.openOnLoad`
+  in `src/tree-config.js` (true; false brings back the older start): on the full page (core off; the core page, version 1,
+  opens as it did) a fresh load opens on the quick check-up's first card on the Skill tree tab, in focus mode, with no
+  history entry (`showView`'s `noHistory`), the focus on one heading `#qc-open-title` (h3: `qc-title` and `qc-open-why`,
+  "Let’s find a good place to start. There are no grades here."; the card's own heading is an h4 under it). No skip:
+  while it runs (`qcOpenHolds`) the tabs are away (`.page.is-opening`), `showView('practice')` returns, and it has no
+  "Stop for now"; its done screen is the usual one ("Your starting point: …", "Start today's session"). The first card's
+  foot is "I have a save code" (`qcOpenFoot`, `OPEN.code`): the tree's save box logic, now `saveLoadBox` (the tree's box
+  and this one), and `loadCode(text, 'open')`: a code that does not read gets the box's own kind line (`#qc-open-note`),
+  one that loads ends the check-up (`qcOpenEnd('code')`) and shows the world map with the loaded line at the top of
+  `#tree-diag` (`#qc-open-loaded`, focused; the tree's box shows no second one). `diagnostic.openSkip` (`set`, `p`,
+  `skill`, `standard`: a teacher's link that chooses problems, as query keys) skips it; `?unit=`, `?class=`, `?lang=`,
+  `?teacher=1` and a tree hash link do not. `OPEN` (state null / 'open' / 'code' / 'finished') is memory only: never
+  again this visit, again after a reload. Quick mode only (`qcMode() === 'quick'`). `qcOpenInit` runs in `boot` after
+  `openTreeLink`; it builds the quick plan on load (about half a second of the page's start on this machine).
+  (2) The check-up does not feel like a standardized test: no count or minutes (`qcDots`: five dots, `aria-hidden`, one
+  quiet `qc-dots-` line for a screen reader; `#qc-count` keeps the id and a `data-card` for the checks), "Try this one"
+  (`qc-turn`), `qc-prompt` and the box "Your answer" (`qc-answer-aria`; the full check-up and the unlock check keep their
+  `diag-` words), `qc-optional-note` and `qc-region-offer` without minutes, and no asking steps or proof
+  (`src/steps-config.js` `asking.where: ['word']`, `asking.proof.on: false`; word problems keep theirs).
+  (3) `progress.practiceOpenOnly` (true; false brings back the older picker): on the full page practice comes only from
+  skills open on the tree (`skillOpenNow`: open, working, done, refresh; `problemOpen` by the main skill): `topicList`
+  (non-link) filters, `openTopics` drops a kind with none open (the one on screen keeps its pill), `#pk-waiting`
+  (`pk-waiting`, `pk-waiting-none`) says more open later, `walkList` never walks a locked skill and `nextProblem` falls
+  back to the picker, `practiceSkill` on a locked skill selects it on the tree, `fmOffered`, `whichOffered` /
+  `whichUnlocked` (`whichClosedSkill`, `wm-locked-tree`), `pathOffered` / `pathLevelsOpen` (the path's levels when it
+  starts), `exploreEligible` and the Regents set's items (`rgPreview`, so "Mix in every topic" never pulls a locked skill)
+  follow it; `pickerFresh` draws the picker again when the open skills change (Practice's tab, a skill finished). A
+  teacher's link, "My own problem", "Check my work" and the opening sample on the sheet are as before. Tested by
+  `test/e2e.js` `E2E_ONLY=open-checkup` and `E2E_ONLY=open-only`; every older browser check runs with both off
+  (`NO_OPEN_CHECKUP`, `NO_OPEN_ONLY`, chained like `NO_ASKING`, through `openOptOuts` in every page opener and in
+  `test/core.js`'s; `{ openCheckup: true }` / `E2E_OPEN_CHECKUP=1`, `{ openOnly: true }` / `E2E_OPEN_ONLY=1` turn them on;
+  `scripts/coach-eval.js` turns `openOnLoad` off for its own visits, which start on "My own problem").
+  `test/asking.js` checks the asking rules on the older switches and the shipped ones; `test/diagnostic.js` lists the quick
+  start's false credit with noise (2.1%, the proof off) with the known misses. `docs/privacy/privacy-review.md` has its
+  paragraph; `docs/screen-reader-checklist.md` starts with flow 0.
 - `src/unlock.js` – the unlock check for a locked skill (small steps, part 2, section 6): `plan(cat, state, id, {items, used,
   problems})` (the target, then its prerequisites not done, nearest first; questions from the check-up item pool, the keys
   asked skipped on a retake), `next()`, `question()`, `answer()`, `stop()`, `result()` (passed when every target question
@@ -538,7 +575,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   Tested by `test/look-pieces.js` and `test/e2e.js` (`E2E_ONLY=look-celebrate`, Web Audio replaced by a recorder).
 - `server/index.js` – AI coach server: serves `dist/standalone.html` and `POST /api/coach`
   (Anthropic SDK; key from `ANTHROPIC_API_KEY`). Logs no student text. `test/server.js`
-  tests it with the API mocked. Also serves `/teacher` and the `/api/class` routes. Since Part 4 of the six
+  tests it with the API mocked. Also serves `/teacher` (the Teacher app; `/teacher/` and `/teachers` answer 302 to it)
+  and the `/api/class` routes. Since Part 4 of the six
   improvements it sends its pages gzipped (Node's own `zlib`) to a client whose `Accept-Encoding` takes gzip
   (`readsGzip`: "gzip;q=0" refuses it) and plain to any other; the page is the same after unzipping.
 - `server/classes.js` – class totals for the teacher dashboard: counts per class code
@@ -582,6 +620,25 @@ this one describes the layout at more length, file by file. If they disagree, th
   class code, 7/30-day totals, delete all, and "Make a link for my class", ideas step 2, under Teacher links below, with
   its "Unit" picker, ideas step 5, under Class pacing below; "What to reteach tomorrow", ideas step 4, below; "Read a
   card code", ideas step 6, under `src/cardcode.js` above). English only, like the teacher view.
+  The Teacher app (the owner's decision, December 20, 2026): the page is its own app ("Teacher app", a header line
+  saying it is for teachers and where students go), signed in to with a class code and its teacher key, no password and
+  no account; students use the student app at home with no code or join for a class activity. The first screen (no
+  valid `#c=…&k=…`) is `#t-gate`: "Sign in to your class" (`#si-code`, `#si-key` a password field with `#si-show`,
+  `#si-go`; one panel built once, `si.node`, a form with no action or field names) beside "Make a new class"
+  (`#btn-make`), then the card code reader and both link makers as before. A typed sign-in (`signIn`) is the existing
+  `GET /api/class/:code/totals` with a Bearer key, no new route: a wrong code or key, or one in the wrong shape, gets one
+  line (`SI_BAD`) that never says which part; a 429 says how long to wait from Retry-After. The key then lives in memory
+  only (`openClass(…, 'memory')`): never in storage, a cookie or the address, the fields emptied. The new class's screen
+  (`renderMade`) shows the code and key once (`#made-code`, `#made-key` in groups of four; "Save these. You need them to
+  sign in. We can't show the key again."), `#made-copy`, `#made-print`, the private link as the optional
+  `#private-link` ("Copy my private sign-in link", its words say it carries the key), and `#open-dashboard` signs in
+  from memory. The private link still signs in in one step (`state.via = 'link'`). "Sign out" (`#t-signout`, in the
+  header on a dashboard) forgets the code, key and totals and takes the # part out of the address without a history
+  entry; a generation counter (`gen`) drops answers for an earlier sign-in. The plain print title is "Teacher app ·
+  Algebra Step Checker". On the class server the student page's closed "For teachers" box ends with one link to it
+  (`teacherAppLink` in `src/app.js`, `ft-teacher-app`; none in a Claude Artifact); the join box says "Doing this in
+  class? Type your class code, or press Cancel to practice on your own." (`class-form-note`, EN and ES). Tested by
+  `test/server.js` and `test/e2e.js` (`E2E_ONLY=teacher-app`).
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template (ideas step 2 adds the paragraph on typed problems in a link and the link maker, ideas step 4 the one on "What
   to reteach tomorrow", ideas step 5 the one on class pacing, ideas step 6 the one on card codes, ideas step 7 the one on
@@ -1073,7 +1130,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   written by `scripts/content-gen.js`); `src/diagnostic.js` passes it to the question screen and keeps `unproven` in
   `quickResult`. `test/quick-sim.js` models the proof (`PROOF_MODEL`, its own random stream: no change with no noise;
   with noise false credit 2.1% → 1.1% in the quick start, 5.5% → 2.3% with region checks; `test/diagnostic.js` prints
-  the table off → on). Teacher (English, ids and counts): one clause under the hand-off card's Details ("Read the
+  the table off → on). Since December 20, 2026 the check-up has neither the two steps nor the proof (`where: ['word']`,
+  `proof.on: false`: "The opening check-up" above), so the simulation runs with the proof off and the quick start's 2.1%
+  is a listed miss. Teacher (English, ids and counts): one clause under the hand-off card's Details ("Read the
   question: n of m right first time", `askTeacherClause`, `#…-ask`) and a row per problem in the tutor view
   (`askTutorRows`, `#ask-tutor-table`). Tested by `test/asking.js` (in `npm test`: every word problem and check-up item,
   the counts printed, scripted students, the proof's hand cases, the switches, ES5) and `test/e2e.js`
@@ -1254,7 +1313,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `src/session.js` – "Today's session" (six improvements, Part 2, item 5): one ready-made session on ONE target skill.
   `target({ startHere, path, statusOf })` (the check-up's first starting-point skill that is not done, else the next on
   the path), `primary()` (the ONE primary start button of a tab: the session, for a new student too; the quick check-up is optional
-  and never the way in, since November 2026),
+  and never a tab's start button, since November 2026; since December 20, 2026 the full page opens on it first, below
+  under "The opening check-up"),
   `reviewCard()` (the stand-alone "Quick review" card only after "Not today" on the session, or on the tree tab beside a
   just-loaded code), `gather()` / `plan()` (the steps that will really happen: Review, Learn, Practice with a "Finish"
   problem 1 when the skill has no attempts yet, the mixed problem from a done related skill right before the last

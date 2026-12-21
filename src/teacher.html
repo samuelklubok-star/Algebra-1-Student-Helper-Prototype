@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Teacher dashboard · Algebra Step Checker</title>
+<title>Teacher app · Algebra Step Checker</title>
 <meta name="referrer" content="no-referrer">
 <!--@@FONTS@@-->
 <style>
@@ -13,13 +13,19 @@
 </head>
 <body>
 <div class="page">
-  <header class="masthead">
+  <!-- The Teacher app (December 20, 2026, the owner's decision): its own name, a line saying it is for teachers and
+       where students go, and on a class's dashboard "Sign out" (src/teacher.js heads(), signOut()). -->
+  <header class="masthead t-head">
     <div class="masthead__top">
-      <span class="eyebrow">Algebra Step Checker &middot; For teachers</span>
-      <a class="btn btn--quiet lang-btn t-noprint" href="/">Student page</a>
+      <span class="eyebrow">Algebra Step Checker &middot; Teacher app</span>
+      <span class="masthead__tools t-noprint">
+        <a class="btn btn--quiet lang-btn" id="t-student-app" href="/">Student app</a>
+        <button type="button" class="btn btn--quiet lang-btn" id="t-signout" hidden>Sign out</button>
+      </span>
     </div>
-    <h1 id="t-title">Class totals</h1>
-    <p class="lede" id="t-lede">See how your class is doing without collecting names or student work.</p>
+    <h1 id="t-title" tabindex="-1">Teacher app</h1>
+    <p class="t-for" id="t-for">For teachers. Students use the student app at <a id="t-student-url" href="/">the student page</a>.</p>
+    <p class="lede" id="t-lede">Sign in to see how your class is doing. No names or student work are collected.</p>
   </header>
   <main class="t-main" id="t-main"></main>
   <p class="sr-only" id="t-status" aria-live="polite"></p>

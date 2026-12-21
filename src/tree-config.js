@@ -23,6 +23,15 @@
 
     // Progress for one visit (T2, src/progress.js). Change a rule here after testing, never in the code.
     progress: {
+      // practiceOpenOnly (the owner's decision of December 20, 2026: "then only based on the skill tree level by level",
+      // open skills only): on the full page (core off) practice comes only from skills open on the tree (open, working
+      // on it, done, ready for a refresh; never locked or coming soon). "Pick a problem" lists only problems whose main
+      // skill is open (a kind line says more open as skills are finished; a topic with none has no pill), Next and
+      // "Practice this skill" never open a locked skill's problem, and "Find the mistake", "Which move comes first?", the
+      // like-terms path, the pictures (Explore) and "Mix in every topic" of Regents practice draw only on open skills. A
+      // teacher's link still opens exactly the teacher's problems; "My own problem" and "Check my work" (the student's own
+      // work) are as they were. false brings back the older picker (every problem of the bank).
+      practiceOpenOnly: true,
       // The done rule: `problems` different problems that use the skill, each solved with no help, plus one step
       // explained in the student's own words. A done skill never goes back.
       done: {
@@ -151,7 +160,16 @@
     // region: the region check (a quiet offer in a region's header, or "Check this region" in the node panel): the same
     // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `spine` and `entry`
     // override quick.spine and quick.entry for a region check.
-    diagnostic: { mode: 'quick', maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
+    // openOnLoad / openSkip: the opening check-up (the owner's decision of December 20, 2026: "the app starts with the
+    // diagnostic"; it reverses the November 2026 rule that the check-up is optional and never the way in). With
+    // openOnLoad on the full page (core off; the core page, version 1, opens as it did) opens on the quick check-up's first
+    // card on the Skill tree tab, with "I have a save code" under it and no skip (the owner's rule); false brings back the older start
+    // (Practice, the opening sample, "Today's session" first). openSkip: the address keys of a teacher's link that chooses
+    // problems (src/links.js parse; trial step 5's ?regents=1, a Regents set): with any of them the page opens the
+    // teacher's problems and no check-up (?unit=, ?lang=,
+    // ?class= and ?teacher=1 alone do not skip it). A save code loaded from the first card or a finished check-up ends it
+    // for the visit; the page stores nothing, so a fresh load opens it again. Quick mode only.
+    diagnostic: { mode: 'quick', openOnLoad: true, openSkip: ['set', 'p', 'skill', 'standard', 'regents'], maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       quick: {
         branches: ['foundations', 'linear-equations', 'expressions', 'linear-functions', 'functions'],
         spine: {
