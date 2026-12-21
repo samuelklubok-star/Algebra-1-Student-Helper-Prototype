@@ -1639,7 +1639,7 @@ async function ownChecks(browser) {
     }
     if (v.dark) {
       const bg = await page.evaluate(() => getComputedStyle(document.getElementById('tree-name')).backgroundColor);
-      ok('own (' + v.name + '): the bar takes the dark colors', bg === 'rgb(38, 36, 32)', bg);
+      ok('own (' + v.name + '): the bar takes the dark colors', bg === 'rgb(43, 41, 37)', bg);
     }
     ok('own (' + v.name + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -2877,7 +2877,7 @@ async function findChecks(browser) {
       const noDark = await lineNoColors(page);
       ok('find (dark): the line numbers read at 4.5:1 or better, on the marked slip line too', noDark.some((z) => z.mark === 'slip') && noDark.some((z) => z.mark === 'checks-out') && noDark.every((z) => contrast(z.ink, z.bg) >= 4.5), JSON.stringify(noDark.map((z) => z.mark + ' ' + contrast(z.ink, z.bg).toFixed(2))));
     }
-    if (mode === 'dark') ok('find (dark): the lines and choices take the dark sheet color with light ink; the slip line still stands apart, and says so in words', /^rgba?\(38, 36, 32|^rgba\(0, 0, 0, 0\)/.test(look.okBg) && /^rgba?\(38, 36, 32|^rgba\(0, 0, 0, 0\)/.test(look.choiceBg) && look.sheetBg === 'rgb(38, 36, 32)' && look.ink === 'rgb(238, 232, 220)' && look.slipBg !== look.okBg && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
+    if (mode === 'dark') ok('find (dark): the lines and choices take the dark sheet color with light ink; the slip line still stands apart, and says so in words', /^rgba?\(38, 36, 32|^rgba\(0, 0, 0, 0\)/.test(look.okBg) && /^rgba?\(38, 36, 32|^rgba\(0, 0, 0, 0\)/.test(look.choiceBg) && look.sheetBg === 'rgb(43, 41, 37)' && look.ink === 'rgb(238, 232, 220)' && look.slipBg !== look.okBg && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
     else ok('find (forced colors): the slip line\'s border is the system highlight, the other lines\' the text color, and each mark is words', look.slipBorder === look.hl && look.okBorder !== look.hl && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
     ok('find (' + mode + ', reduced motion): nothing on the screen moves', look.moving === 0, String(look.moving));
     await page.screenshot({ path: path.join(SHOTS, 'find-' + mode + '.png'), fullPage: false });
@@ -5140,7 +5140,7 @@ async function reviewChecks(browser) {
         move: css(row.querySelector('.rv-worked__move') || row, 'color'), refresh: css(rf, 'borderLeftColor'), next: css(nx, 'borderTopColor'), nextW: css(nx, 'borderTopWidth'), hl: probe('Highlight'), canvasText: probe('CanvasText'), buttonText: probe('ButtonText'), moving,
         words: rf.textContent };
     });
-    if (mode === 'dark') ok('review (dark): the card and the worked lines take the dark colors with light ink, readable (contrast 4.5 or more) (since the friendly look the card is the dark --sheet and its rows the dark --desk)', look.bg === 'rgb(38, 36, 32)' && look.rowBg === 'rgb(27, 26, 23)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.rowInk, look.rowBg) >= 4.5 && contrast(look.move, look.rowBg) >= 4.5, JSON.stringify(look));
+    if (mode === 'dark') ok('review (dark): the card and the worked lines take the dark colors with light ink, readable (contrast 4.5 or more) (since the friendly look the card is the dark --sheet and its rows the dark --desk)', look.bg === 'rgb(43, 41, 37)' && look.rowBg === 'rgb(20, 19, 17)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.rowInk, look.rowBg) >= 4.5 && contrast(look.move, look.rowBg) >= 4.5, JSON.stringify(look));
     else ok('review (forced colors): the card and the worked lines have the system text color as their border, "ready for a refresh" the highlight, the buttons a border; the state is in words', look.border === look.canvasText && look.rowBorder === look.canvasText && look.refresh === look.hl &&
       look.next === look.buttonText && parseFloat(look.nextW) >= 1 && look.words.includes(STR.en['rv-refresh']), JSON.stringify(look));
     ok('review (' + mode + ', reduced motion): nothing in the card moves', look.moving === 0, String(look.moving));
@@ -6183,7 +6183,7 @@ async function sessionChecks(browser) {
       const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(c)) return c; } return 'rgb(255, 255, 255)'; };
       return { bg: bgOf(b), ink: css(document.getElementById('ss-step-title'), 'color'), note: css(b.querySelector('.ss-note'), 'color'),
       sureBg: bgOf(s), ask: css(document.getElementById('ss-sure-ask'), 'color'), line: css(b.querySelector('.ss-line__step.is-done') || b.querySelector('.ss-line__step'), 'color') }; });
-    ok('session (dark): the session\'s box and the "How sure" box take the dark colors with light ink, readable (contrast 4.5 or more) (since "Marked Work" both sit on the dark paper)', look.bg === 'rgb(38, 36, 32)' && look.sureBg === 'rgb(38, 36, 32)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.note, look.bg) >= 4.5 && contrast(look.ask, look.sureBg) >= 4.5 && contrast(look.line, look.bg) >= 4.5, JSON.stringify(look));
+    ok('session (dark): the session\'s box and the "How sure" box take the dark colors with light ink, readable (contrast 4.5 or more) (since "Marked Work" both sit on the dark paper)', look.bg === 'rgb(43, 41, 37)' && look.sureBg === 'rgb(43, 41, 37)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.note, look.bg) >= 4.5 && contrast(look.ask, look.sureBg) >= 4.5 && contrast(look.line, look.bg) >= 4.5, JSON.stringify(look));
     await page.screenshot({ path: path.join(SHOTS, 'session-es-320-dark.png'), fullPage: true });
     const pe = byId[v.key];
     await page.click('#ss-sure-very');
@@ -26346,7 +26346,7 @@ let browser;
       return { plot: cs('#gd-board .gd-plot', 'fill'), sheet: getComputedStyle(document.body).getPropertyValue('--sheet').trim(), mark: cs('#gd-board .gd-mark', 'fill'), shade: cs('#gd-board .gd-shade', 'fill'), boundary: cs('#gd-board .gd-boundary', 'stroke'), hl,
         pressed: cs('[data-fk="gd-shade-below"]', 'borderTopColor'), check: getComputedStyle(document.querySelector('[data-fk="gd-shade-below"]'), '::before').content };
     });
-    if (mode === 'dark') ok('4q grid (dark): the grid takes the dark colors', look.plot === 'rgb(38, 36, 32)' && look.mark !== 'rgb(30, 58, 110)' && look.check.includes('✓'), JSON.stringify(look));
+    if (mode === 'dark') ok('4q grid (dark): the grid takes the dark colors', look.plot === 'rgb(43, 41, 37)' && look.mark !== 'rgb(30, 58, 110)' && look.check.includes('✓'), JSON.stringify(look));
     else ok('4q grid (forced colors): marks, boundary and shading use the system highlight, and a pressed toggle keeps its check mark', look.mark === look.hl && look.boundary === look.hl && look.shade === look.hl && look.check.includes('✓'), JSON.stringify(look));
     ok('4q grid (' + mode + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();

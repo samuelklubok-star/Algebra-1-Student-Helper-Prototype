@@ -75,7 +75,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --desk: #1b1a17; --sheet: #262420; --grid: #37332d; --margin-rule: #7d4c41;
+    --desk: #141311; --sheet: #2b2925; --grid: #3b3731; --margin-rule: #8a5547;
     --ink: #eee8dc; --ink-2: #d1cabb; --ink-3: #aea797;
     --pen: #a9c0ec; --pen-ink: #1b1a17; --pen-soft: #2b3140;
     --mark: #f2c94c; --mark-soft: #433820;
@@ -90,7 +90,7 @@
   }
 }
 :root[data-theme="dark"] {
-  --desk: #1b1a17; --sheet: #262420; --grid: #37332d; --margin-rule: #7d4c41;
+  --desk: #141311; --sheet: #2b2925; --grid: #3b3731; --margin-rule: #8a5547;
   --ink: #eee8dc; --ink-2: #d1cabb; --ink-3: #aea797;
   --pen: #a9c0ec; --pen-ink: #1b1a17; --pen-soft: #2b3140;
   --mark: #f2c94c; --mark-soft: #433820;
@@ -2437,6 +2437,20 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .ask__step { border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; box-shadow: none; padding: var(--space-3) 0 0; }
 .page--app .ask__hint, .page--app .which-fb, .page--app .find-msg, .page--app .rg-note, .page--app .rg-end__lines, .page--app .own-reading { border-left: 0; background: none; padding-left: 0; border-radius: 0; }
 @media (forced-colors: active) { .page--app .ask__step { border-top-color: CanvasText; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .btn--primary { --btn-fill: color-mix(in oklch, var(--pen) 38%, var(--desk)); background: var(--btn-fill); border-color: var(--btn-fill); color: var(--ink); }
+  :root:not([data-theme="light"]) .btn--primary:hover:not([disabled]) { --btn-fill: color-mix(in oklch, var(--pen) 46%, var(--desk)); }
+}
+:root[data-theme="dark"] .btn--primary { --btn-fill: color-mix(in oklch, var(--pen) 38%, var(--desk)); background: var(--btn-fill); border-color: var(--btn-fill); color: var(--ink); }
+:root[data-theme="dark"] .btn--primary:hover:not([disabled]) { --btn-fill: color-mix(in oklch, var(--pen) 46%, var(--desk)); }
+@supports (color: oklch(from red l c h)) {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .btn--primary { --btn-fill: oklch(from var(--pen) .4 calc(c * 1.5) h); }
+    :root:not([data-theme="light"]) .btn--primary:hover:not([disabled]) { --btn-fill: oklch(from var(--pen) .46 calc(c * 1.5) h); }
+  }
+  :root[data-theme="dark"] .btn--primary { --btn-fill: oklch(from var(--pen) .4 calc(c * 1.5) h); }
+  :root[data-theme="dark"] .btn--primary:hover:not([disabled]) { --btn-fill: oklch(from var(--pen) .46 calc(c * 1.5) h); }
+}
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
