@@ -13520,7 +13520,7 @@ async function keepProgressChecks(browser) {
       ok('progress (' + lang + '): the loaded skill is done on the tree', /done/.test(String(st)), String(st));
       await page.click('#view-tab-practice');
       await solveOwn(page, lang === 'es' ? 'Resuelve x + 2 = 5' : 'Solve x + 2 = 5', 'x = 3');
-      ok('progress (' + lang + '): after the first Check the box is gone for the visit', await page.evaluate(() => document.getElementById('pr-save').hidden));
+      ok('progress (' + lang + '): after a Check the box stays where it was, with the loaded code\'s note (nothing above line 1 moves)', await page.evaluate((want) => !document.getElementById('pr-save').hidden && (document.getElementById('pr-save-note') || {}).textContent === want, T['save-loaded-one']));
       ok('progress (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
       ok('progress (' + lang + '): no warning on leaving: the skill done is the loaded code\'s', !(await leaves(page)));
       await ctx.close();
