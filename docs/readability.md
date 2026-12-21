@@ -17,8 +17,10 @@ average of each kind of text (weighted by words) to grade 6 or below, in both la
 | hints | Spanish | 168 | 2481 | 1.5 | 0 |
 | learn lines | English | 141 | 4253 | 2.1 | 0 |
 | learn lines | Spanish | 141 | 4224 | 2.2 | 0 |
-| page words | English | 2253 | 15810 | 1.2 | 0 |
-| page words | Spanish | 2253 | 15754 | 1.6 | 0 |
+| moves said another way | English | 30 | 629 | 1.6 | 0 |
+| moves said another way | Spanish | 30 | 615 | 2.3 | 0 |
+| page words | English | 2273 | 15918 | 1.1 | 0 |
+| page words | Spanish | 2273 | 15863 | 1.6 | 0 |
 | stories (Regents practice) | English | 422 | 6108 | 1.5 | 0 |
 | stories (Regents practice) | Spanish | 422 | 6069 | 1.6 | 0 |
 | stories (check-up) | English | 120 | 2994 | 1.4 | 0 |
@@ -83,6 +85,18 @@ The three highest scores among the texts of 8 words or more, for a person to rea
 - 4.6 (`stat-correlation-causation`): Una correlación significa que dos cantidades cambian juntas. Pregúntate si una tercera cosa, como el clima, podría cambiar las dos.
 - 4.5 (`func-piecewise-graph`): Dibuja cada parte solo sobre las entradas que su condición permite. Un punto cerrado incluye el extremo y uno abierto lo deja fuera. Una función escalón está hecha de partes planas, como escalones.
 - 4.1 (`linf-horizontal-vertical`): En una recta horizontal, todos los puntos tienen la misma y. Una recta vertical no avanza, así que su pendiente no está definida. Rectas como y = 3 son horizontales, y como x = 3 son verticales.
+
+**moves said another way, English**
+
+- 3.8 (`write-equation`): Find what the story says is equal, and use a letter for what you do not know. Each part of the story becomes a part of the equation.
+- 3.1 (`distribute`): The number outside the parentheses goes to every term inside, one at a time. Then the parentheses can go away.
+- 2.8 (`read-table`): Look at how each row changes from the row before it. See if it grows by adding the same amount or by multiplying by the same number.
+
+**moves said another way, Spanish**
+
+- 4.3 (`graph`): Busca algunos puntos que cumplan, márcalos y únelos. Para leer una gráfica, mira dónde cruza y dónde sube o baja.
+- 4.3 (`power`): El número pequeño de arriba dice cuántas veces usar la base. Escribe la base esas veces, multiplicando.
+- 4.0 (`add-equations`): Pon una ecuación debajo de la otra y súmalas o réstalas. Elige la forma que hace desaparecer una letra.
 
 **page words, English**
 

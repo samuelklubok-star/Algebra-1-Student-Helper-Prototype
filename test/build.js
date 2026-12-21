@@ -86,7 +86,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     shell.indexOf('/*@@BOOT@@*/') < shell.indexOf(mathTag) && shell.indexOf(mathTag) < shell.indexOf('/*@@ENGINE@@*/'), 'shell: the start script first, then math.js, then the modules, the page logic last, then the start', slots);
   const EXPECT_ORDER = ['engine.js', 'problems.js', 'strings.js', 'skills (built from the skill map)', 'tree-config.js', 'progress.js', 'diagnostic.js', 'unlock.js', 'savecode.js', 'cardcode.js', 'game.js', 'tree-explorer-config.js',
     'tree-explorer.js', 'steps-config.js', 'steps.js', 'asking.js', 'session.js', 'links.js', 'printpack.js', 'brief.js', 'speak.js', 'glossary.js', 'pictures-config.js', 'pictures.js', 'visuals.js', 'examples.js', 'explore.js', 'fading.js', 'clicked.js', 'which.js',
-    'find.js', 'review.js', 'regents.js', 'look-config.js', 'look-icons.js', 'look-art.js', 'sound.js', 'app.js'];
+    'find.js', 'lost.js', 'review.js', 'regents.js', 'look-config.js', 'look-icons.js', 'look-art.js', 'sound.js', 'app.js'];
   // Classroom-ready version 1 (K10, K24, K25): the teacher page holds no teacher word, no copy of src/problems.js (its
   // stories' hidden equations, the meaning questions' keys, the worked solutions) and no markup; it names every problem
   {

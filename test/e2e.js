@@ -2983,8 +2983,9 @@ async function speakChecks(browser) {
   const seen = (page, sel) => page.evaluate((s) => Array.from(document.querySelectorAll(s)).filter((e) => e.checkVisibility()).map((e) => {
     const c = e.cloneNode(true);
     // (a math word you can tap is a button inside the sentence: it is read with it; its open card is not part of the card)
-    // (K22: the verdict's "line n" is a button read with its sentence, as a math word is)
-    Array.from(c.querySelectorAll('[aria-hidden="true"], .sr-only, button:not(.gl-term):not(.go-line), svg, .speak, .gl-pop, .hint-tag, .hint-src')).forEach((x) => x.remove());
+    // (K22: the verdict's "line n" is a button read with its sentence, as a math word is; "I get lost here": a worked
+    // example's line is a button read with the example, and its note and open panel are not part of the example)
+    Array.from(c.querySelectorAll('[aria-hidden="true"], .sr-only, button:not(.gl-term):not(.go-line):not(.lost-line), svg, .speak, .gl-pop, .hint-tag, .hint-src, .lost-note, .lost-panel')).forEach((x) => x.remove());
     Array.from(c.querySelectorAll('sup')).forEach((x) => x.replaceWith('^' + x.textContent));
     return c.textContent.replace(/\s+/g, ' ').trim();
   }).filter((x) => x).join('\n'), sel);
@@ -5328,7 +5329,8 @@ async function sessionChecks(browser) {
     const $ = (id) => document.getElementById(id), b = $('ss-box'), tt = $('ss-step-title'), a = document.activeElement, vis = (e) => !!e && e.getClientRects().length > 0, box = (e) => e.getBoundingClientRect();
     const sure = $('ss-sure'), tx = (id) => { const e = $(id); return e && vis(e) ? e.textContent : null; };
     const mark = (e) => { const i = e.querySelector('svg.icon'); return i ? (i.getAttribute('class').match(/icon--([a-z-]+)/) || [])[1] || null : null; };
-    const btns = (root) => Array.from(root.querySelectorAll('button')).filter((x) => vis(x) && !x.classList.contains('gl-term') && !x.classList.contains('key')).map((x) => ({ id: x.id || x.className, words: x.textContent, mark: mark(x), h: Math.round(box(x).height), left: Math.round(box(x).left), right: Math.round(box(x).right),
+    // (a worked example's lines are buttons since "I get lost here": like the math words, they are not the step's buttons)
+    const btns = (root) => Array.from(root.querySelectorAll('button')).filter((x) => vis(x) && !x.classList.contains('gl-term') && !x.classList.contains('key') && !x.classList.contains('lost-line')).map((x) => ({ id: x.id || x.className, words: x.textContent, mark: mark(x), h: Math.round(box(x).height), left: Math.round(box(x).left), right: Math.round(box(x).right),
       primary: x.classList.contains('btn--primary'), pressed: x.getAttribute('aria-pressed'), label: x.getAttribute('aria-label') }));
     const stage = $('ss-stage'), line = $('ss-line');
     return { hidden: b.hidden, mode: b.dataset.mode, label: b.getAttribute('aria-label'), line: Array.from(b.querySelectorAll('.ss-line__step')).map((x) => ({ id: x.dataset.step, state: x.dataset.state, text: x.textContent, mark: mark(x), cur: x.getAttribute('aria-current') })),
@@ -20195,6 +20197,8 @@ let browser;
   if (process.env.E2E_ONLY === 'dec-6') { await dec6Checks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'open-checkup') { await openCheckupChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'open-only') { await openOnlyChecks(browser); await finish(); return; }
+  // E2E_ONLY=lost runs "I get lost here" alone (the line where a worked example stops making sense, December 21, 2026)
+  if (process.env.E2E_ONLY === 'lost') { await lostChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -22824,7 +22828,9 @@ let browser;
       const x = document.querySelector('#feedback-body .exm');
       return x ? { text: x.textContent, level: x.querySelector('.exm-level') ? x.querySelector('.exm-level').textContent : null, problem: x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null,
         steps: Array.from(x.querySelectorAll('.exm-steps > li')).map((li) => (li.querySelector('.exm-line') || li).textContent.trim()), moves: Array.from(x.querySelectorAll('.ex-move')).map((e) => e.textContent), whys: Array.from(x.querySelectorAll('.ex-why')).map((e) => e.textContent),
-        pic: x.querySelectorAll('svg').length, picLabel: x.querySelector('svg') ? x.querySelector('svg').getAttribute('aria-label') : null, btns: Array.from(x.querySelectorAll('button')).map((b) => b.textContent),
+        // (the panel's own buttons; since "I get lost here" each line of the example is a button too, .lost-line)
+        // (and the pictures, not the small icons beside the note and the lines, .ico)
+        pic: Array.from(x.querySelectorAll('svg')).filter((g) => !g.closest('.ico')).length, picLabel: (Array.from(x.querySelectorAll('svg')).filter((g) => !g.closest('.ico'))[0] || { getAttribute: () => null }).getAttribute('aria-label'), btns: Array.from(x.querySelectorAll('button:not(.lost-line)')).map((b) => b.textContent),
         focus: document.activeElement ? (document.activeElement.getAttribute('data-fk') || document.activeElement.id) : null, scrollW: document.documentElement.scrollWidth } : null;
     });
     await customProblem(page, 'Solve 2x + 3 = 11');
@@ -26337,6 +26343,7 @@ let browser;
   await askingChecks(browser);   // step-asking: "What is it asking?" (src/asking.js)
   await openCheckupChecks(browser);   // the opening check-up (the owner's decision of December 20, 2026)
   await openOnlyChecks(browser);   // practice follows the skill tree, open skills only (the same day)
+  await lostChecks(browser);   // "I get lost here" in worked examples (December 21, 2026)
   await checkWorkChecks(browser);
   await schoolChecks(browser);
   await linksChecks(browser);
@@ -27073,6 +27080,262 @@ async function openOnlyChecks(browser) {
     const pills = await page.$$eval('#topic-tabs [role="tab"]', (ts) => ts.map((x) => x.id.replace(/^tab-/, '')));
     ok('open-only (practiceOpenOnly false): every kind of problem has its pill again and nothing is left out', PDATA.topics.every((tp) => pills.includes(tp.id)) && !(await page.$('#pk-waiting')), JSON.stringify(pills));
     ok('open-only (practiceOpenOnly false): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+// "I get lost here" (the owner's request of December 21, 2026; src/lost.js): every step line of a worked example card is
+// a button; pressing it opens one panel under the line (the line before and this line with the changed part marked, the
+// move said another way, a picture of the step, the same move on other numbers; "That helps", "I'm still lost", Close).
+// Checked in "See an example" (keyboard and mouse), the hint ladder's example, "What's next?" level 4 and the Learn step
+// of "Today's session"; the teacher clause and the tutor rows; Spanish at 320 px (and extra large text), dark at 390 px,
+// forced colors; the switch off; nothing stored or sent. E2E_ONLY=lost runs these checks alone.
+async function lostChecks(browser) {
+  const PDATA = require('../src/problems.js'), STR = require('../src/strings.js'), ENG = require('../src/engine.js'), LOSTM = require('../src/lost.js'), SCODE = require('../src/savecode.js');
+  const MOVES = require('../data/moves.json'), MAPN = require('../data/skills.json');
+  const moveOf = (id) => MOVES.find((m) => m.id === id) || {};
+  const fill = (lang, key, params) => ENG.fillMessage(STR[lang][key], params || {});
+  const sent = []; const outside = (page) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
+  const stored = (page) => page.evaluate(async () => {
+    const dbs = window.indexedDB && indexedDB.databases ? await indexedDB.databases() : [];
+    return Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '' && dbs.length === 0;
+  });
+  const open = async (page, id) => { const p = PDATA.problems.find((q) => q.id === id); await page.click('#tab-' + p.topic); await page.click('.problem-btn[data-id="' + id + '"]'); };
+  const press = async (page, sel) => { await page.focus(sel); await page.keyboard.press('Enter'); };
+  // the open panel as a person sees it (and a screen reader hears it), in one place
+  const panelOf = (page, scope) => page.evaluate((sc) => {
+    const root = sc ? document.querySelector(sc) : document, p = root && root.querySelector('.lost-panel');
+    if (!p) return null;
+    const li = p.parentElement, btn = li.querySelector('.lost-line'), a = document.activeElement, q = (s) => p.querySelector(s);
+    const marks = (row) => row ? Array.from(row.querySelectorAll('.lost-mark')).map((m) => m.textContent) : [];
+    const rows = Array.from(p.querySelectorAll('.lost-row'));
+    return { id: p.id, parts: p.dataset.parts, move: p.dataset.move, title: q('.lost-title').textContent, focus: a === q('.lost-title') ? 'title' : a === btn ? 'line' : a && a.classList.contains('lost-next__text') ? 'next' : (a && (a.id || a.className)),
+      expanded: btn.getAttribute('aria-expanded'), controls: btn.getAttribute('aria-controls'), label: btn.getAttribute('aria-label'), role: p.getAttribute('role'), labelled: p.getAttribute('aria-labelledby') === q('.lost-title').id,
+      rows: rows.map((r) => r.textContent.replace(/\s+/g, ' ').trim()), before: marks(rows[0]), after: marks(rows[1]), rowsHidden: !!q('.lost-rows') && q('.lost-rows').getAttribute('aria-hidden') === 'true',
+      sr: q('.lost-sr') ? q('.lost-sr').textContent : null, plain: q('.lost-plain') ? q('.lost-plain').textContent.replace(/\s+/g, ' ').trim() : null, pic: q('.lost-pic svg') ? q('.lost-pic').dataset.pic : null,
+      picLabel: q('.lost-pic svg') ? q('.lost-pic svg').getAttribute('aria-label') : null, same: q('.lost-same .ex-problem') ? q('.lost-same .ex-problem').textContent.replace(/\s+/g, ' ').trim() : null,
+      sameLines: Array.from(p.querySelectorAll('.lost-same li')).map((x) => x.textContent.trim()), buttons: Array.from(p.querySelectorAll('.lost-acts button')).map((b) => b.textContent.trim()),
+      next: q('.lost-next') ? { kind: q('.lost-next').dataset.next, text: q('.lost-next__text').textContent, go: q('[data-fk="lost-next-go"]') ? q('[data-fk="lost-next-go"]').textContent.trim() : null } : null,
+      markStyle: q('.lost-mark') ? { line: getComputedStyle(q('.lost-mark')).textDecorationLine, outline: getComputedStyle(q('.lost-mark')).outlineStyle } : null,
+      text: p.innerText, panels: document.querySelectorAll('.lost-panel').length, inCard: !!p.closest('.exm-card'), side: { sw: document.documentElement.scrollWidth, w: window.innerWidth } };
+  }, scope || null);
+  const linesOf = (page, scope) => page.evaluate((sc) => Array.from(document.querySelectorAll(sc + ' .lost-line')).map((b) => ({ tag: b.tagName, type: b.type, label: b.getAttribute('aria-label'), exp: b.getAttribute('aria-expanded'), line: b.dataset.line })), scope);
+  // the example the page shows: found again in Node from its problem, so a check knows its moves and lines
+  const exByProblem = (problem) => {
+    for (const f of [require('../data/examples.json'), require('../data/examples-pool.json')]) for (const sk of Object.keys(f.skills)) for (const ex of f.skills[sk]) if (ex.problem.replace(/\s+/g, ' ') === problem) return ex;
+    return null;
+  };
+  const shownProblem = (page, sc) => page.$eval(sc + ' .exm-card .ex-problem', (e) => e.textContent.replace(/\s+/g, ' ').trim());
+
+  // ---- A. English, 1366 px: "See an example", every line a button; by keyboard and by mouse; one panel at a time
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 900 } });
+    outside(page);
+    await open(page, 'lin-2');
+    await press(page, '#btn-example');
+    await page.waitForSelector('.exm [data-fk="exm-top"]');
+    const prob = await shownProblem(page, '.exm'), ex = exByProblem(prob);
+    const lines = await linesOf(page, '.exm');
+    ok('lost: "See an example" shows the note once over the steps, "' + STR.en['lost-note'] + '"', (await page.$$eval('.exm .lost-note', (n) => n.map((x) => x.textContent.trim()))).join('|') === STR.en['lost-note'], prob);
+    ok('lost: every step line of the example is a real button, collapsed, named by its number and its line in words ("' + (lines[0] && lines[0].label) + '")', !!ex && lines.length === ex.steps.length &&
+      lines.every((b, i) => b.tag === 'BUTTON' && b.type === 'button' && b.exp === 'false' && b.line === String(i + 1) && b.label.startsWith('Line ' + (i + 1) + ': ') && b.label.endsWith('. I get lost here.')), JSON.stringify(lines));
+    const L2 = Math.min(2, ex.steps.length);
+    // by keyboard: Enter on line 2 opens its panel; the focus lands on the panel's first line
+    await press(page, '.exm [data-fk="lost-line-' + L2 + '"]');
+    await page.waitForSelector('.exm .lost-panel');
+    let v = await panelOf(page, '.exm');
+    const pp = LOSTM.parts(ex, L2 - 1, { lang: 'en', against: [ENG.analyzeProblem(PDATA.problems.find((p) => p.id === 'lin-2').text)], words: (k, p) => ['en', 'es'].map((lg) => fill(lg, k, p)) });
+    ok('lost (keyboard): Enter on line ' + L2 + ' opens one panel under it, the line says it is open (aria-expanded, aria-controls) and the focus is on the panel\'s first line "' + v.title + '"',
+      v.expanded === 'true' && v.controls === v.id && v.focus === 'title' && v.role === 'group' && v.labelled && v.inCard && v.panels === 1 && v.title === (L2 === 1 ? STR.en['lost-title-problem'] : fill('en', 'lost-title', { a: L2 - 1, b: L2 })), JSON.stringify(v));
+    ok('lost: the panel shows the parts src/lost.js gives, in the config\'s order (' + v.parts + ')', v.parts.split(' ').filter((x) => x !== 'picture').join(' ') === pp.order.filter((x) => x !== 'picture').join(' ') && pp.order.length >= 2, v.parts + ' vs ' + pp.order.join(' '));
+    if (pp.from) {
+      ok('lost: the line before and this line, as written, with what changed marked (' + v.before.join(', ') + ' → ' + v.after.join(', ') + ')', v.rows.length === 2 && JSON.stringify(v.before) === JSON.stringify(pp.from.before.pieces.filter((x) => x.changed).map((x) => x.text)) &&
+        JSON.stringify(v.after) === JSON.stringify(pp.from.after.pieces.filter((x) => x.changed).map((x) => x.text)) && v.rows[1].indexOf(ex.steps[L2 - 1].line.replace(/-/g, '−')) >= 0, JSON.stringify(v.rows));
+      ok('lost: the marked part is not color alone (a straight underline), the rows are for the eye and one sentence says it for a screen reader', v.markStyle && /underline/.test(v.markStyle.line) && v.rowsHidden && /The part that changes: |What is new: /.test(v.sr || ''), JSON.stringify([v.markStyle, v.sr]));
+    }
+    ok('lost: the move said another way: "' + moveOf(pp.move).plain + '"', v.plain === STR.en['lost-plain-tag'] + ' ' + moveOf(pp.move).plain && v.move === pp.move, v.plain);
+    if (pp.same) ok('lost: the same move with other numbers, a short example the engine finishes (' + v.same + ')', !!v.same && v.sameLines.length === pp.same.steps.length && ENG.verifyExample(pp.same.problem, pp.same.steps).ok, JSON.stringify([v.same, v.sameLines]));
+    ok('lost: three buttons: "' + STR.en['lost-helps'] + '", "' + STR.en['lost-still'] + '", "' + STR.en['nx-close'] + '"', v.buttons.join('|') === [STR.en['lost-helps'], STR.en['lost-still'], STR.en['nx-close']].join('|'), v.buttons.join('|'));
+    // nothing on the panel is the student's answer (lin-2: x = 8) or the student's problem's next line
+    const mine = PDATA.problems.find((p) => p.id === 'lin-2'), mineP = ENG.analyzeProblem(mine.text);
+    ok('lost: no word on the panel passes for the answer of the student\'s own problem (the leak guard, again here)', !ENG.leakCheck(v.text, mineP) && v.text.split('\n').every((ln) => !ENG.leakCheck(ln, mineP)), v.text.slice(0, 300));
+    // Enter again on the line: the panel closes and the focus is back on the line
+    await press(page, '.exm [data-fk="lost-line-' + L2 + '"]');
+    await page.waitForFunction(() => !document.querySelector('.exm .lost-panel'));
+    let st = await page.evaluate(() => ({ exp: document.querySelector('.exm [data-fk="lost-line-2"], .exm [data-fk="lost-line-1"]').getAttribute('aria-expanded'), focus: document.activeElement.className }));
+    ok('lost (keyboard): Enter on the line again closes its panel, the focus back on the line', st.focus === 'lost-line' && (await page.$eval('.exm [data-fk="lost-line-' + L2 + '"]', (b) => b.getAttribute('aria-expanded'))) === 'false', JSON.stringify(st));
+    // by mouse: line 1, then the last line: one panel in the card at a time
+    const last = ex.steps.length;
+    await page.click('.exm [data-fk="lost-line-1"]');
+    await page.waitForSelector('.exm .lost-panel');
+    v = await panelOf(page, '.exm');
+    ok('lost (mouse): line 1\'s panel says "' + STR.en['lost-title-problem'] + '"', v.title === STR.en['lost-title-problem'] && v.expanded === 'true', v.title);
+    if (last > 1) {
+      await page.click('.exm [data-fk="lost-line-' + last + '"]');
+      await page.waitForFunction((n) => { const p = document.querySelector('.exm .lost-panel'); return p && p.parentElement.querySelector('.lost-line').dataset.line === String(n); }, last);
+      const one = await page.evaluate(() => ({ panels: document.querySelectorAll('.exm .lost-panel').length, open: Array.from(document.querySelectorAll('.exm .lost-line')).filter((b) => b.getAttribute('aria-expanded') === 'true').map((b) => b.dataset.line) }));
+      ok('lost (mouse): another line opens its panel and line 1\'s closes: one panel in the card', one.panels === 1 && one.open.join() === String(last), JSON.stringify(one));
+    }
+    // Close: the focus back on the line
+    await page.click('.exm .lost-panel [data-fk="lost-close"]');
+    st = await page.evaluate(() => ({ panels: document.querySelectorAll('.exm .lost-panel').length, focus: document.activeElement.className, line: document.activeElement.dataset.line }));
+    ok('lost: Close takes the panel away and puts the focus back on its line', st.panels === 0 && st.focus === 'lost-line' && st.line === String(last), JSON.stringify(st));
+    // "That helps": closes, the focus on the line
+    await press(page, '.exm [data-fk="lost-line-1"]');
+    await page.waitForSelector('.exm .lost-panel');
+    await press(page, '.exm .lost-panel [data-fk="lost-helps"]');
+    st = await page.evaluate(() => ({ panels: document.querySelectorAll('.exm .lost-panel').length, focus: document.activeElement.className, line: document.activeElement.dataset.line }));
+    ok('lost: "' + STR.en['lost-helps'] + '" closes the panel, the focus back on line 1', st.panels === 0 && st.focus === 'lost-line' && st.line === '1', JSON.stringify(st));
+    // "I'm still lost" on a typical example: "Show an easier one" first
+    const levelBefore = await page.$eval('.exm .exm-level', (e) => e.textContent);
+    await press(page, '.exm [data-fk="lost-line-1"]');
+    await page.waitForSelector('.exm .lost-panel');
+    await press(page, '.exm .lost-panel [data-fk="lost-still"]');
+    await page.waitForSelector('.exm .lost-next');
+    v = await panelOf(page, '.exm');
+    const hasEasier = !!(await page.$('.exm [data-fk="exm-easier"]'));
+    ok('lost: "' + STR.en['lost-still'] + '" with an easier example there: one line, "' + STR.en['lost-next-easier'] + '", and "' + STR.en['exm-easier'] + '"; the focus on that line',
+      !hasEasier || (v.next && v.next.kind === 'easier' && v.next.text === STR.en['lost-next-easier'] && v.next.go === STR.en['exm-easier'] && v.focus === 'next'), JSON.stringify([levelBefore, v.next, v.focus]));
+    if (hasEasier) {
+      await press(page, '.exm [data-fk="lost-next-go"]');
+      await page.waitForFunction((b) => { const e = document.querySelector('.exm .exm-level'); return e && e.textContent !== b; }, levelBefore);
+      const after = await page.evaluate(() => ({ level: document.querySelector('.exm .exm-level').textContent, panels: document.querySelectorAll('.lost-panel').length, focus: document.activeElement.dataset.fk }));
+      ok('lost: "' + STR.en['exm-easier'] + '" from the panel shows the easier example (' + after.level + '), with no panel open', after.level !== levelBefore && after.panels === 0 && after.focus === 'exm-top', JSON.stringify(after));
+    }
+    // on the easiest one, "I'm still lost" offers the page's own next help: "What's next?" on an unchecked sheet
+    if (!(await page.$('.exm [data-fk="exm-easier"]'))) {
+      await press(page, '.exm [data-fk="lost-line-1"]');
+      await page.waitForSelector('.exm .lost-panel');
+      await press(page, '.exm .lost-panel [data-fk="lost-still"]');
+      await page.waitForSelector('.exm .lost-next');
+      v = await panelOf(page, '.exm');
+      ok('lost: with no easier example, "' + STR.en['lost-still'] + '" offers the page\'s next help on your own work, "' + STR.en['nx-btn'] + '"', v.next && v.next.kind === 'next' && v.next.text === STR.en['lost-next-help'] && v.next.go === STR.en['nx-btn'], JSON.stringify(v.next));
+      await press(page, '.exm [data-fk="lost-next-go"]');
+      await page.waitForSelector('#feedback-body .next [data-fk="nx-level-1"]');
+      ok('lost: that button opens "What\'s next?" for the student\'s own work', !(await page.$('.exm')), 'the example panel is still there');
+    }
+    // the teacher: one clause under Details of the hand-off card; the tutor view's rows (English, move names and counts)
+    // ("Show your teacher" is there once the student has checked her own work)
+    await page.fill('#line-0', '2x − 7 = 9');
+    await page.click('#btn-check');
+    await page.waitForSelector('#ho-show');
+    await page.click('#ho-show');
+    const ho = await page.evaluate(() => { const c = document.getElementById('ho-card'), d = c.querySelector('details.ho-details'), f = c.querySelector('.ho-lost');
+      return { items: c.querySelectorAll('.ho-short > li').length, lost: f ? f.textContent : null, inDetails: !!(f && d && d.contains(f)), open: d ? d.open : null }; });
+    ok('lost (teacher): the hand-off card has one clause under Details, "Got lost in a worked example at: …", and still five items or fewer', !!ho.lost && /^Got lost in a worked example at: .+ \(\d\).*; “That helps” 1, “I’m still lost” \d\.$/.test(ho.lost) && ho.inDetails && !ho.open && ho.items <= 5, JSON.stringify(ho));
+    await page.click('#ho-close');
+    await page.click('#view-tab-tree');
+    await teacherSwitch(page, '#tree-tutor', true);
+    await page.waitForSelector('#lost-tutor-table', { state: 'attached' });
+    const tut = await page.evaluate(() => { const t = document.getElementById('lost-tutor-table'); return { head: Array.from(t.querySelectorAll('th')).map((x) => x.textContent), rows: Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.children).map((x) => x.textContent)),
+      line: document.getElementById('lost-tutor-line').textContent, all: t.closest('#view-tree').textContent }; });
+    ok('lost (tutor): a row per move: its name, the lines pressed, "That helps", "I\'m still lost", where', tut.head.join('|') === 'Move|Lines pressed|“That helps”|“I’m still lost”|Where' && tut.rows.length >= 1 &&
+      tut.rows.every((r) => MOVES.some((m) => m.name === r[0]) && /^\d+$/.test(r[1]) && /See an example/.test(r[4])) && tut.line === ho.lost, JSON.stringify(tut.rows) + ' ' + tut.line);
+    ok('lost (tutor): no example, line or problem in the teacher\'s words', !/Solve|Simplify|=/.test(tut.rows.map((r) => r.join(' ')).join(' ') + tut.line), tut.line);
+    await teacherSwitch(page, '#tree-tutor', false);
+    ok('lost (English): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- B. the hint ladder's worked example (the sample on load: line 1 flagged), and "I'm still lost" there: the next rung
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await askHint(page);
+    await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+    await page.click('[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]');
+    const lines = await linesOf(page, '[data-fk="hint-3"]');
+    ok('lost (hint ladder): the example of hint 3 has its lines as buttons too (' + lines.length + ')', lines.length >= 1 && lines.every((b) => b.tag === 'BUTTON' && b.exp === 'false'), JSON.stringify(lines));
+    await press(page, '[data-fk="hint-3"] [data-fk="lost-line-1"]');
+    await page.waitForSelector('[data-fk="hint-3"] .lost-panel');
+    let v = await panelOf(page, '[data-fk="hint-3"]');
+    ok('lost (hint ladder): line 1\'s panel opens under it, the focus on its first line', v.focus === 'title' && v.expanded === 'true' && v.title === STR.en['lost-title-problem'], JSON.stringify(v).slice(0, 300));
+    await press(page, '[data-fk="hint-3"] .lost-panel [data-fk="lost-still"]');
+    await page.waitForSelector('[data-fk="hint-3"] .lost-next');
+    v = await panelOf(page, '[data-fk="hint-3"]');
+    ok('lost (hint ladder): "' + STR.en['lost-still'] + '" offers the ladder\'s next rung, "' + STR.en['guide-step'] + '" (never the full solution)', v.next && v.next.kind === 'hint' && v.next.go === STR.en['guide-step'] && v.focus === 'next', JSON.stringify(v.next));
+    await press(page, '[data-fk="lost-next-go"]');
+    await page.waitForSelector('[data-fk="hint-4"]');
+    ok('lost (hint ladder): that button gives hint 4', !!(await page.$('[data-fk="hint-4"]')));
+    // the coach's Read aloud and the class totals hear nothing new: nothing sent
+    ok('lost (hint ladder): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- C. "What's next?" level 4 (a template example, plain lines) and the Learn step of "Today's session"
+  {
+    const { page, ctx, errors } = await newPage(browser, {});
+    outside(page);
+    await open(page, 'lin-3');
+    for (let k = 0; k < 4; k++) { await press(page, '#btn-next'); await page.waitForSelector('[data-fk="nx-level-' + (k + 1) + '"]'); }
+    const l4 = await linesOf(page, '[data-fk="nx-level-4"]');
+    if (l4.length) {
+      await page.click('[data-fk="nx-level-4"] [data-fk="lost-line-1"]');
+      await page.waitForSelector('[data-fk="nx-level-4"] .lost-panel');
+      const v = await panelOf(page, '[data-fk="nx-level-4"]');
+      ok('lost ("What\'s next?" level 4): the template example\'s lines are buttons, and line 1 opens its panel with the move said another way', v.expanded === 'true' && !!v.plain && v.focus === 'title', JSON.stringify(v).slice(0, 300));
+    } else ok('lost ("What\'s next?" level 4): a worked example with lines to press is there', false, 'no example at level 4 for lin-3');
+    // the Learn step: every other skill done today, so the session starts on the target's example
+    const T = 'found-combine-like-terms', d = new Date(), TODAY = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    const done = MAPN.map((x) => x.id).filter((id) => id !== T);
+    await page.click('#view-tab-tree');
+    await page.fill('#save-input', SCODE.encode({ day: TODAY, done, fresh: Object.fromEntries(done.map((id) => [id, TODAY])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 }));
+    await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note');
+    await page.click('#ss-start-tree');
+    await page.waitForSelector('#ss-learn-go');
+    const ll = await linesOf(page, '#ss-stage');
+    ok('lost (Today\'s session, Learn): the worked example\'s lines are buttons (' + ll.length + ')', ll.length >= 1 && ll.every((b) => b.tag === 'BUTTON'), JSON.stringify(ll));
+    await press(page, '#ss-stage [data-fk="lost-line-1"]');
+    await page.waitForSelector('#ss-stage .lost-panel');
+    await press(page, '#ss-stage .lost-panel [data-fk="lost-still"]');
+    await page.waitForSelector('#ss-stage .lost-next');
+    const v = await panelOf(page, '#ss-stage');
+    ok('lost (Learn): "' + STR.en['lost-still'] + '" there says "' + fill('en', 'lost-next-teacher', { n: 1 }) + '" (no sheet to help with)', v.next && v.next.kind === 'teacher' && v.next.text === fill('en', 'lost-next-teacher', { n: 1 }) && !v.next.go, JSON.stringify(v.next));
+    ok('lost (Learn): the session goes on as before ("' + STR.en['ss-learn-go'] + '" is there)', !!(await page.$('#ss-learn-go')));
+    ok('lost (What\'s next?, Learn): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. Spanish at 320 px (and extra large text), dark at 390 px, forced colors
+  for (const sz of [{ name: 'Spanish, 320 px', lang: 'es', viewport: { width: 320, height: 720 } }, { name: 'Spanish, 320 px, extra large text', lang: 'es', viewport: { width: 320, height: 720 }, xl: true },
+    { name: 'dark, 390 px', lang: 'en', viewport: { width: 390, height: 844 }, dark: true }, { name: 'forced colors', lang: 'en', viewport: { width: 1280, height: 900 }, forced: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { query: sz.lang === 'es' ? '?lang=es' : '', viewport: sz.viewport, dark: sz.dark, forced: sz.forced });
+    outside(page);
+    if (sz.xl) await page.evaluate(() => document.documentElement.setAttribute('data-text', 'xl'));
+    await open(page, 'lin-2');
+    await press(page, '#btn-example');
+    await page.waitForSelector('.exm [data-fk="exm-top"]');
+    const note = await page.$eval('.exm .lost-note', (e) => e.textContent.trim());
+    await page.click('.exm [data-fk="lost-line-2"]');
+    await page.waitForSelector('.exm .lost-panel');
+    await page.click('.exm .lost-panel [data-fk="lost-still"]');
+    await page.waitForSelector('.exm .lost-next');
+    const v = await panelOf(page, '.exm');
+    const L = sz.lang;
+    ok('lost (' + sz.name + '): the note, the title and the buttons in the page\'s language', note === STR[L]['lost-note'] && v.title === fill(L, 'lost-title', { a: 1, b: 2 }) && v.buttons.join('|') === [STR[L]['lost-helps'], STR[L]['lost-still'], STR[L]['nx-close']].join('|') &&
+      v.label.startsWith(fill(L, 'lost-tag-line', { n: 2 }) + ': ') && v.next && v.next.text === STR[L]['lost-next-easier'], JSON.stringify([note, v.title, v.buttons, v.label, v.next]));
+    if (L === 'es') ok('lost (' + sz.name + '): the move said another way in Spanish', !!v.plain && v.plain.startsWith(STR.es['lost-plain-tag']) && MOVES.some((m) => v.plain.indexOf(m.plainEs) >= 0), v.plain);
+    const wide = await page.evaluate(() => Array.from(document.querySelectorAll('body *')).filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5 && e.getClientRects().length).map((e) => e.tagName + '.' + e.className + ' ' + (e.textContent || '').slice(0, 30)).slice(0, 6));
+    ok('lost (' + sz.name + '): no sideways page scroll with the panel open', v.side.sw <= v.side.w, JSON.stringify(v.side) + ' ' + JSON.stringify(wide));
+    if (sz.forced) ok('lost (forced colors): the changed part keeps its underline and an outline', v.markStyle && /underline/.test(v.markStyle.line) && v.markStyle.outline !== 'none', JSON.stringify(v.markStyle));
+    if (sz.dark) {
+      const c = await page.evaluate(() => { const m = document.querySelector('.lost-mark'), p = document.querySelector('.lost-panel'); return { mark: getComputedStyle(m).color, markBg: getComputedStyle(m).backgroundColor, panelBg: getComputedStyle(p).backgroundColor, body: getComputedStyle(document.body).color }; });
+      ok('lost (dark): the panel and the mark take the dark tokens (light text on a dark panel)', c.mark === c.body && c.panelBg !== 'rgb(255, 255, 255)', JSON.stringify(c));
+    }
+    ok('lost (' + sz.name + '): nothing stored, nothing sent, no page errors', await stored(page) && sent.length === 0 && errors.length === 0, sent.concat(errors).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- E. the switch off (src/steps-config.js lost.on false, chained to the opt-outs): the card as before
+  {
+    const OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.lost) v.lost.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+    const { page, ctx, errors } = await newPage(browser, { init: OFF });
+    await open(page, 'lin-2');
+    await page.click('#btn-example');
+    await page.waitForSelector('.exm [data-fk="exm-top"]');
+    const off = await page.evaluate(() => ({ lines: document.querySelectorAll('.lost-line').length, note: document.querySelectorAll('.lost-note').length, exm: document.querySelectorAll('.exm .exm-line').length }));
+    ok('lost (switched off): no buttons and no note, the example\'s lines as before', off.lines === 0 && off.note === 0 && off.exm >= 1, JSON.stringify(off));
+    ok('lost (switched off): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 }

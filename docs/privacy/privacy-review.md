@@ -774,6 +774,27 @@ say which part was wrong (the server's own answers, 404 and 403, still differ, a
 tells whether a code exists). On the class server, the student app's closed "For teachers" box ends with one plain link
 to `/teacher`; the student page sends nothing new and stores nothing new.
 
+## "I get lost here" in worked examples (December 21, 2026)
+
+In a worked example (the app's own example, never a student's work), each line is a button. A student presses the line
+where it stops making sense, and a small panel opens under it: the line before and this line with the part that
+changed marked, the move said another way, a picture of that step and the same move on other numbers. It ends with
+"That helps", "I'm still lost" and Close. Everything in the panel is worked out in the page from the example itself; the
+math engine checks the short example, and every word goes through the page's leak guard against the student's own
+problems, so nothing in it gives away an answer.
+
+**What stays in memory, for the visit only:** one row per example line pressed: the move's id (for example
+"distribute"), where the example was (See an example, a hint, Today's session, ...) and yes or no for "That helps" and
+"I'm still lost". The page also keeps which example and line it was, to count each line once; that never leaves the
+page's memory and is never shown. Nothing the student types is involved, and nothing is stored in the browser.
+
+**What is sent:** nothing. Pressing a line is not a problem attempt and not help: the class totals hear nothing, the
+progress record and the save code are unchanged, and the AI coach is not used.
+
+**What it shows the teacher:** one clause under "Details" on the hand-off card ("Got lost in a worked example at:
+Distribute (2); “That helps” 1, “I’m still lost” 1.") and, in the tutor view on the student's own device, one row per
+move (lines pressed, the two answers, where). Move names and counts only; in the open page only, never stored or sent.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

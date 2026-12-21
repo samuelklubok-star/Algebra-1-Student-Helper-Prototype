@@ -523,6 +523,41 @@ this one describes the layout at more length, file by file. If they disagree, th
   the class totals hear nothing. Teacher text: one clause under the hand-off card's Details (`findTeacherClause`) and a
   row per round in the tutor view (`findTutorRows`); ids, catalog labels and counts, memory only. Tested by
   `test/find.js` and `test/e2e.js` (4w, `E2E_ONLY=find`).
+- `src/lost.js` – "I get lost here" (the owner's request of December 21, 2026: "when a student looks for sample work,
+  they can click on the line where they get lost"): every step line of a worked example card (`exampleCard` in
+  `src/app.js`, its `opts.where`: 'example' "See an example", 'hint' the hint ladder's example, 'door' the help door's
+  example, 'next' "What's next?" level 4, 'learn' the Learn step of "Today's session", 'link' a teacher link's example;
+  the level-5 full solution is drawn elsewhere and has none) is a real button ("Line 2: 3 x equals 12. I get lost here.",
+  the line in words by `src/speak.js` `say`, `aria-expanded`), with one note over the steps (`lost-note`). Pressing a line
+  opens ONE panel under it (one per card; the line again or Close shuts it, the focus back on the line; open, the focus
+  is on the panel's title, "From line 1 to line 2"). The module gives the panel as plain data: `tokens()` / `diff(a, b)`
+  (a pure token diff of the two lines as written: the terms that are not in the next line and the ones that are new,
+  pieces that join back to `display()` of each line), `problemMath()` (a problem's math as written, none for one in
+  words), `wordy()`, `stepsOf()` (a template example's plain lines get the move `src/steps.js` `moveTaken` is sure of),
+  `plainOf(move, lang)` (the move said another way: `plain` / `plainEs` of `data/moves.json`, every move, two sentences
+  at most, no digit) and `parts(ex, i, { lang, against, words })`: in the `lost.parts` order, only what applies, (a)
+  'from' the line before and this line with the changed part marked (math lines only), (b) 'plain', (c) 'picture'
+  (`src/steps.js` `visual()` of the move on the example's own line before; the page draws it at the panel's width and
+  runs `vzSafe` on it; not the picture the card already shows of its problem), (d) 'same' (`src/steps.js` `example()` of
+  the move with other numbers, finished by the engine, at most `same.maxSteps` lines, never the student's answer).
+  Every word goes through `StepCheck.leakCheck` against EVERY student problem open now (the sheet's, with a story's
+  model, and the caller's `opts.against`), English and Spanish; a part that fails is left out, never changed. Then
+  "That helps" (closes), "I'm still lost" (one line with the next help there is: "Show an easier one" when the caller
+  passes `opts.easier`, else the coach's next rung for a flagged line or "What's next?" as the page shows them, never
+  "Show the full solution"; in the Learn step and on a link's page "Show line n of this example to your teacher") and
+  Close. A Read aloud button reads the open panel (`RA_TEXT.lost`); the example's own Read aloud leaves the note and the
+  panel out. The marked part is a straight underline and a tint (`.lost-mark`; the "look again" mark is the wavy one),
+  the rows are `aria-hidden` and one sentence says the change for a screen reader (`lost-sr-…`). Pressing a line is never
+  help and never progress (the example on screen already counted). The visit's record (`step()`: one row per example
+  line, its move id, the place and two yes / no answers; `LS.st` in `src/app.js`, memory only) gives one clause under the
+  hand-off card's Details (`lostTeacherClause`: "Got lost in a worked example at: Distribute (2); …") and a table in the
+  tutor view (`lostTutorRows`); move names, places and counts only. Nothing is stored or sent; the class totals hear
+  nothing. Switches and numbers: the `lost` section of `src/steps-config.js` (`on`, `where`, `parts`, `maxTokens`,
+  `same`). Words: the `lost-` keys and `speak-lost`. UMD (`window.StepCheckLost`), plain ES5, no DOM, storage, clock or
+  network; inlined after `src/find.js`. Tested by `test/lost.js` (in `npm test`, about 20 seconds: the diff's hand
+  cases, every step of every worked example in both languages beside a student problem it is really shown for and a
+  random bank problem, every word through the guard, every short example finished by the engine, template examples,
+  the moves' sentences, the record, the config, ES5) and `test/e2e.js` (`E2E_ONLY=lost`).
 - `src/speak.js` – "Read aloud" (six improvements, Part 1, item 1): the words to speak and the choice of a voice, as a
   pure module. `say(text, lang)` turns a text with math into words in English or Spanish ("3x² − 5 ≤ 7" → "3 x squared
   minus 5 is less than or equal to 7"; the reading choices are one line each in `WORDS` at the top), adding only words
@@ -652,7 +687,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   to reteach tomorrow", ideas step 5 the one on class pacing, ideas step 6 the one on card codes, ideas step 7 the one on
   the save code's line under "You finished …!", ideas step 8 the one on the Learn lines of "Today's session", ideas step 9
   the one on the hand-over docs: what the tryout collects, real work for `test/real/`, the Spanish terms script; step-asking
-  the one on "What is it asking?": the own words stay in memory with their problem only). Update the review when the dashboard collects or shows anything new, and for every new feature: one
+  the one on "What is it asking?": the own words stay in memory with their problem only; "I get lost here" the one on
+  the lines pressed in a worked example: move ids, places and two yes / no answers, memory only). Update the review when the dashboard collects or shows anything new, and for every new feature: one
   paragraph on what stays in the page's memory and what is sent (the six improvements' Part 1 has one each for "Find the
   mistake", "Read aloud", the math words you can tap and the short hand-off card; Part 2 one each for the "Quick
   review" and "Today's session"; Part 3 one for "Regents practice"; Part 4 one each for the AI coach quality check,
@@ -1761,7 +1797,9 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `data/moves.json` – the moves (small steps, part 1): one name for each kind of change from one line to the next
   (distribute, combine like terms, undo adding or subtracting, ...), English and Spanish, used by hints, menus, examples
   and the tree. Each skill lists its moves (`moves` in `data/skills.json`, written by `scripts/skill-moves.js`). Every
-  mistake in the catalog names one home skill (`skill`), checked by `scripts/check-skills.js`.
+  mistake in the catalog names one home skill (`skill`), checked by `scripts/check-skills.js`. Each move also has
+  `plain` / `plainEs`, the move said another way for "I get lost here" (`src/lost.js`; at most two sentences, no digit,
+  checked by `test/lost.js`, `test/wording.js` and `test/readability.js`).
 - `data/skills.json` – skill map (141 skills, NY standards, prerequisites, common
   mistakes, moves, how well the engine checks each one). Every practice problem in
   `src/problems.js` is tagged with its skill ids, and the teacher view shows them.
@@ -1922,7 +1960,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   to the `commonMistakes` of the skills it belongs to, drop any matching
   `proposedMistakes` entry, and run `node scripts/skill-map-review.js`.
 - `src/engine.js`, `src/problems.js`, `src/pictures*.js`, `src/explore.js`, `src/fading.js`, `src/clicked.js`,
-  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/cardcode.js`, `src/game.js`, `src/steps*.js`, `src/asking.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/reteach.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
+  `src/tree*.js`, `src/progress.js`, `src/diagnostic.js`, `src/savecode.js`, `src/cardcode.js`, `src/game.js`, `src/steps*.js`, `src/asking.js`, `src/visuals.js`, `src/examples.js`, `src/find.js`, `src/lost.js`, `src/speak.js`, `src/glossary.js`, `src/review.js`, `src/session.js`, `src/links.js`, `src/printpack.js`, `src/brief.js`, `src/reteach.js`, `src/regents.js`, `src/look-config.js`, `src/look-icons.js`, `src/look-art.js`, `src/sound.js` and `src/boot.js` stay plain ES5 (`var`, `function`).
 - math.js is pinned to 15.2.0 in `package.json`, `src/shell.html`, and
   `test/e2e.js`. Change all three together.
 - Don't add dependencies unless they remove real work, and ask the user first.
@@ -1940,7 +1978,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, classes, explorer, find, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, used,
+                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

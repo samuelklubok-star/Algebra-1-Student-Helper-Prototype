@@ -8,13 +8,14 @@
     - paragraph: "Here’s a similar problem, worked correctly:"
     - paragraph: Simplify g(x) for f(x) = x² − 4x + 8 and g(x) = f(x) − 3
     - 'img "An area model. It shows (x² − 4x + 8). Down the side: 1. Across the top: x², −4x, 8. Each box inside is blank. What goes in each one?"': x² −4x 8 1 ? ? ?
+    - paragraph: Get lost? Press the line where it stops making sense.
     - list:
       - listitem:
-        - text: g(x) = x² − 4x + 8 − 3
+        - 'button "Line 1: g of x equals x squared minus 4 x plus 8 minus 3. I get lost here."': g(x) = x² − 4x + 8 − 3
         - paragraph: Move Substitute
         - paragraph: Why Put a number or an expression in place of the letter.
       - listitem:
-        - text: g(x) = x² − 4x + 5
+        - 'button "Line 2: g of x equals x squared minus 4 x plus 5. I get lost here."': g(x) = x² − 4x + 5
         - paragraph: Move Combine like terms
         - paragraph: Why Add the terms that are the same kind, like 3x and 2x.
     - text: Worked example, checked step by step by the math checker

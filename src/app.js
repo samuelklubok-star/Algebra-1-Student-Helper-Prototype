@@ -2552,17 +2552,17 @@
     var story = ex.story && typeof ex.story === 'object' ? t(ex.story.key, ex.story.params) : (lang === 'es' && ex.storyEs ? ex.storyEs : ex.story);
     if (story) card.appendChild(h('p', { class: 'story' }, h('span', { class: 'ex-tag', text: t('exm-story-tag') }), ' ' + story));
     card.appendChild(h('p', { class: 'ex-problem' }, problemNodes(lang === 'es' && EXM ? EXM.problemIn(ex, 'es') : ex.problem)));
+    // the student's problems nothing on the card may give away: the one on the sheet, and the ones a caller names (the
+    // session's problems for its Learn step)
+    // (the one on the sheet also before its first Check: sheetProblem reads it from its text, so the door's example rung
+    // on an empty sheet is checked against it too)
+    var sheetP = sheetProblem(), against = [sheetP].concat(opts.against || []).filter(function (x) { return !!x; }), cardModel = null;
     if (V && !opts.noPicture) {
       try {
         var Pq = S.analyzeProblem(ex.problem), from = (Pq.ok && Pq.body) || ex.problem, svg = null;
         var own = opts.skill && VMAP[opts.skill] ? VMAP[opts.skill].visuals || [] : [];
         // feel review 2.4: the example's own numbers first (parentheses: an area model; ax + b = c: a tape), then the skill's
         var models = V.exampleModels ? V.exampleModels(from, own) : own;
-        // the student's problems the picture must not give away: the one on the sheet, and the ones a caller names (the
-        // session's problems for its Learn step)
-        // (the one on the sheet also before its first Check: sheetProblem reads it from its text, so the door's example rung
-        // on an empty sheet is checked against it too)
-        var against = [sheetProblem()].concat(opts.against || []).filter(function (x) { return !!x; });
         var safe = function (sc) { return against.every(function (Pr) { return vzSafe(sc, Pr); }); };
         var safeWords = function (w) { return against.every(function (Pr) { return !S.leakCheck(w, Pr); }); };
         // plotting points: the example's own points on a grid, each reached by "right 2", "down 6" arrows
@@ -2576,20 +2576,25 @@
         for (var mi = 0; mi < models.length && !svg; mi++) {
           if (V.models.indexOf(models[mi]) >= 0) {
             var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: PC && PC.width, example: true });   // the example's own data: it shows its answer by design
-            if (sc.ok && safe(sc)) svg = V.draw(sc, document, t);
+            if (sc.ok && safe(sc)) { svg = V.draw(sc, document, t); cardModel = models[mi]; }
           } else if (P && typeof P[models[mi]] === 'function') {
             var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: PC && PC.width }) : null;
-            if (sc1 && sc1.ok && safeWords(say(sc1.text))) svg = P.draw(sc1, document, say);
+            if (sc1 && sc1.ok && safeWords(say(sc1.text))) { svg = P.draw(sc1, document, say); cardModel = models[mi]; }
           }
         }
         if (svg) card.appendChild(h('div', { class: 'next-pic' }, svg));
       } catch (e) { /* no picture */ }
     }
+    // "I get lost here" (src/lost.js): each line is a button that opens one small panel under it (opts.where names the
+    // place, the `lost` section of src/steps-config.js says which places have it); opts.easier: "Show an easier one"
+    var lc = lostOn(opts.where) && ex.steps && ex.steps.length ? lostCtx(ex, opts, sheetP, cardModel) : null;
+    if (lc) card.appendChild(h('p', { class: 'field-note lost-note' }, iconAs('question', 'lost-note__icon'), ' ' + t('lost-note')));
     var ol = h('ol', { class: 'exm-steps' });
     (ex.steps || []).forEach(function (st, i) {
       var li = h('li', null);
-      if (typeof st === 'string') { li.appendChild(mathLine(st)); ol.appendChild(li); return; }
-      li.appendChild(h('div', { class: 'exm-line' }, mathLine(lang === 'es' && st.lineEs ? st.lineEs : st.line)));
+      if (typeof st === 'string') { li.appendChild(lc ? lostLine(mathLine(st), st, lc, i, li) : mathLine(st)); ol.appendChild(li); return; }
+      var shown = lang === 'es' && st.lineEs ? st.lineEs : st.line;
+      li.appendChild(h('div', { class: 'exm-line' }, lc ? lostLine(mathLine(shown), shown, lc, i, li) : mathLine(shown)));
       li.appendChild(h('p', { class: 'ex-move' }, h('span', { class: 'ex-tag', text: t('nx-move-tag') }), ' ' + moveName(st.move)));
       li.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(lang === 'es' && st.whyEs ? st.whyEs : st.why, true)));
       ol.appendChild(li);
@@ -2613,7 +2618,8 @@
       // say what it is, never "easier" than a card not shown)
       if (X.items.length) box.appendChild(h('p', { class: 'field-note exm-level', text: t('exm-level-' + ex.level) }));
       add(box, raSlot('example', 'speak-example'));   // "Read the example aloud"
-      box.appendChild(exampleCard(ex, { skill: X.skill }));
+      // "I'm still lost" offers the easier one first, while there is one (src/lost.js)
+      box.appendChild(exampleCard(ex, { skill: X.skill, where: 'example', easier: X.items.length && X.at > 0 ? function () { exampleStep(-1); } : null }));
     }
     var actions = h('div', { class: 'coach-actions' });
     if (X.items.length && X.at > 0) actions.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'exm-easier', onclick: function () { exampleStep(-1); } }, t('exm-easier')));
@@ -2697,7 +2703,10 @@
     else if (N.level >= 4) {
       var l4 = h('div', { class: 'next-level', 'data-fk': 'nx-level-4', tabindex: '-1' }, h('span', { class: 'hint-tag', text: B ? t('door-region') : t('nx-level', { k: 4, n: n }) }), h('p', { class: 'hint-text', text: t('nx-l4') }));
       var ex = N.example;
-      if (ex) {
+      // with "I get lost here" on for this place, the page's own example card (its lines are buttons; no picture: level
+      // 3 was the picture), else the card as before
+      if (ex && lostOn('next')) l4.appendChild(exampleCard(ex, { where: 'next', noPicture: true }));
+      else if (ex) {
         var card = h('div', { class: 'example' });
         card.appendChild(h('p', { class: 'ex-move' }, h('span', { class: 'ex-tag', text: t('nx-move-tag') }), ' ' + moveName(ex.move)));
         if (ex.story) card.appendChild(h('p', { class: 'story', text: t(ex.story.key, ex.story.params) }));
@@ -2724,9 +2733,238 @@
   function doorExampleLevel(N) {
     var ex = N.example;
     var l4 = h('div', { class: 'next-level', 'data-fk': 'nx-level-4', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('door-region') }), h('p', { class: 'hint-text', text: t(ex.tpl ? 'nx-l4' : 'ex-intro') }));
-    l4.appendChild(exampleCard(ex.rich, { skill: ex.skill }));
+    l4.appendChild(exampleCard(ex.rich, { skill: ex.skill, where: 'door' }));
     l4.appendChild(h('span', { class: 'hint-src', text: t('exm-src') }));
     return l4;
+  }
+
+  // ---------------------------------------------------------------- "I get lost here" (src/lost.js)
+  // The owner's request (December 21, 2026): in a worked example, the student presses the line where it stops making
+  // sense. Each step line of exampleCard is a real button ("Line 3: … I get lost here", aria-expanded); pressing it opens
+  // ONE panel under that line (one per card: another line's panel closes first) with, in the `lost` section's order and
+  // only what applies: the line before and this line with the part that changed marked (a straight underline and the
+  // words for a screen reader), the move said another way, the move as a picture on the example's own numbers, and the
+  // same move on other numbers; then "That helps" (closes), "I'm still lost" (one line with the next help there is: "Show
+  // an easier one", else the page's own next hint or "What's next?", never the full solution; else "show your teacher")
+  // and Close. Every word and picture goes through the leak guard against every student problem open now (src/lost.js
+  // parts, vzSafe). Pressing a line is never help and never progress: the example on screen already counted. The visit's
+  // record (LS.st: move ids, where, two yes / no answers) is memory only: one clause on the hand-off card, rows in the
+  // tutor view.
+  var LOST = window.StepCheckLost || null, LS = { st: LOST ? LOST.init() : { rows: [] }, uid: 0 };
+  var LOST_WHERE = { example: 'See an example', hint: 'the hint ladder', door: 'the help door', next: '“What’s next?”', learn: 'Today’s session (Learn)', link: 'a teacher link' };
+  function lostOn(where) {
+    if (!LOST || !where) return false;
+    var c = LOST.config();
+    return !!c.on && (c.where || []).indexOf(where) >= 0;
+  }
+  // what every line of one card shares: the example, where it is, the problems it must not give away (the sheet's with a
+  // story's model for the guard), the card's own picture, and "Show an easier one" when the caller has one
+  function lostCtx(ex, opts, sheetP, cardModel) {
+    var against = [];
+    if (sheetP) against.push({ problem: sheetP, leak: leakOpts() });
+    (opts.against || []).forEach(function (Pr) { if (Pr && Pr !== sheetP) against.push({ problem: Pr, leak: undefined }); });
+    var steps = [];
+    try { steps = LOST.stepsOf(ex); } catch (e) { steps = []; }
+    return { ex: ex, where: opts.where, against: against, cardModel: cardModel, easier: typeof opts.easier === 'function' ? opts.easier : null, steps: steps, key: opts.where + '|' + ex.problem };
+  }
+  // a line's words for a screen reader (src/speak.js say: "3x²" as "3 x squared"), as "Regents practice" does
+  function lostSay(text) {
+    var SP = window.StepCheckSpeak, s = LOST.display(text, lang);
+    try { return SP && SP.say ? SP.say(s, lang) || s : s; } catch (e) { return s; }
+  }
+  // a changed part in words: a part that starts with a sign between two terms ("+ 3") is said as it reads there ("plus
+  // 3", not "positive 3"); a part that is only a bracket is not said
+  function lostSayPart(part) {
+    var s = LOST.display(part, lang);
+    if (/^[()\[\]|,;:\s]*$/.test(s)) return '';
+    if (/^[+−=<>≤≥·×÷\/±](\s|$)/.test(s)) return lostSay('0 ' + s).replace(/^0\s+/, '');
+    return lostSay(s);
+  }
+  function lostLine(content, text, ctx, i, li) {
+    var btn = h('button', { type: 'button', class: 'lost-line', 'aria-expanded': 'false', 'data-line': String(i + 1), 'data-fk': 'lost-line-' + (i + 1),
+      'aria-label': t('lost-btn', { n: i + 1, line: lostSay(text) }), onclick: function () { lostToggle(ctx, i, li, btn); } }, content, iconAs('question', 'lost-line__icon'));
+    return btn;
+  }
+  // a change inside the feedback box is quiet as a live region (the focus says it), as liveQuiet's redraws are
+  function lostQuiet(el, fn) {
+    var body = $('feedback-body');
+    if (body && body.contains(el)) liveQuiet(function () { body.setAttribute('aria-live', 'off'); fn(); });
+    else fn();
+  }
+  function lostToggle(ctx, i, li, btn) {
+    var mine = li.querySelector(':scope > .lost-panel');
+    if (mine) { lostClose(mine, btn, true); return; }
+    var card = btn.closest('.exm-card') || li.parentNode;
+    // one panel per card: another line's panel closes first (its line forgets that it was open)
+    Array.prototype.forEach.call(card.querySelectorAll('.lost-panel'), function (p) { lostClose(p, null, false); });
+    var panel = null;
+    lostQuiet(li, function () {
+      try { panel = lostPanel(ctx, i, btn); } catch (e) { panel = null; }
+      if (!panel) return;
+      li.appendChild(panel);
+      lostPictureFill(panel, ctx, i);   // in the page first, so the picture is drawn for the width it gets
+      btn.setAttribute('aria-expanded', 'true');
+      btn.setAttribute('aria-controls', panel.id);
+    });
+    if (!panel) return;
+    LS.st = LOST.step(LS.st, { type: 'open', key: ctx.key + '|' + i, move: (ctx.steps[i] || {}).move || null, where: ctx.where });
+    if (state.hoOpen) renderSession();   // an open hand-off card follows (its clause under Details)
+    focusEl(panel.querySelector('.lost-title'));
+  }
+  function lostClose(panel, btn, focus) {
+    var li = panel.parentNode, b = btn || (li && li.querySelector('.lost-line[aria-controls="' + panel.id + '"]'));
+    lostQuiet(panel, function () {
+      if (panel.parentNode) panel.parentNode.removeChild(panel);
+      if (b) { b.setAttribute('aria-expanded', 'false'); b.removeAttribute('aria-controls'); }
+    });
+    if (focus && b) focusEl(b);
+  }
+  function lostPanel(ctx, i, btn) {
+    var pp = LOST.parts(ctx.ex, i, { lang: lang, against: ctx.against, words: tplWords, seed: 'lost' });
+    if (!pp || !pp.ok) return null;
+    var uid = 'lost-' + (++LS.uid), key = ctx.key + '|' + i;
+    var panel = h('div', { class: 'lost-panel', id: uid, role: 'group', 'aria-labelledby': uid + '-t', 'data-move': pp.move || '', 'data-parts': pp.order.join(' ') });
+    panel.appendChild(h('p', { class: 'lost-title', id: uid + '-t', tabindex: '-1', text: t(pp.title.key, pp.title.params) }));
+    add(panel, raSlot('lost', 'speak-lost'));   // "Read this help aloud"
+    var drawn = [];
+    pp.order.forEach(function (part) {
+      var el = null;
+      if (part === 'from') el = lostFrom(pp.from);
+      else if (part === 'plain') el = h('p', { class: 'lost-plain' }, h('span', { class: 'ex-tag', text: t('lost-plain-tag') }), ' ', mathNodes(pp.plain, true));
+      else if (part === 'picture') { el = h('div', { class: 'lost-pic-slot' }); panel.lostPic = { pic: pp.picture, slot: el }; }
+      else if (part === 'same') el = lostSame(pp.same);
+      if (el) { panel.appendChild(el); drawn.push(part); }
+    });
+    panel.setAttribute('data-parts', drawn.join(' '));   // (the picture's slot is filled, or taken away, once the panel is on the page)
+    var acts = h('div', { class: 'coach-actions lost-acts' },
+      h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'lost-helps', onclick: function () {
+        LS.st = LOST.step(LS.st, { type: 'helps', key: key });
+        if (state.hoOpen) renderSession();
+        lostClose(panel, btn, true);
+      } }, t('lost-helps')),
+      h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'lost-still', onclick: function () { lostStill(ctx, key, panel); } }, t('lost-still')),
+      h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'lost-close', onclick: function () { lostClose(panel, btn, true); } }, t('nx-close')));
+    panel.appendChild(acts);
+    return panel;
+  }
+  // (a) the line before and this line, as written, the changed part marked: the two rows are for the eye (a straight
+  // underline and a tint, never color alone); one sentence says the same for a screen reader
+  function lostFrom(F) {
+    var wrap = h('div', { class: 'lost-from' }), rows = h('div', { class: 'lost-rows', 'aria-hidden': 'true' }), sr = [];
+    [F.before, F.after].forEach(function (row, k) {
+      var math = h('span', { class: 'lost-math' });
+      row.pieces.forEach(function (pc) { math.appendChild(pc.changed ? h('mark', { class: 'lost-mark' }, mathNodes(pc.text)) : mathNodes(pc.text)); });
+      var tag = t(row.tag.key, row.tag.params);
+      rows.appendChild(h('p', { class: 'lost-row' + (k ? ' lost-row--after' : ' lost-row--before') }, h('span', { class: 'ex-tag lost-row__tag', text: tag }), ' ', math));
+      var parts = row.parts.map(lostSayPart).filter(function (x) { return !!x; }).join(', ');
+      sr.push(t(!parts ? 'lost-sr-line' : k ? 'lost-sr-after' : 'lost-sr-before', { what: tag, line: lostSay(row.line), parts: parts }));
+    });
+    wrap.appendChild(rows);
+    wrap.appendChild(h('p', { class: 'sr-only lost-sr', text: sr.join(' ') }));
+    wrap.appendChild(h('p', { class: 'field-note lost-legend', 'aria-hidden': 'true' }, h('mark', { class: 'lost-mark lost-legend__key' }, t('lost-legend-key')), ' ' + t('lost-legend')));
+    return wrap;
+  }
+  // (c) the move on the line before, on the example's own numbers; every word through the guard (vzSafe) against every
+  // problem open now; not the picture the card already shows of the problem
+  // (drawn for the slot's width, else at the config's width, scaled down: as the coach box's picture card)
+  function lostPicture(pic, ctx, i, room) {
+    var vis = pic.vis, model = vis.model, node = null, probs = ctx.against.map(function (a) { return a.problem; }), widths = [room, PC && PC.width].filter(function (w) { return !!w; });
+    try {
+      for (var k = 0; k < widths.length && !node; k++) {
+        var width = widths[k];
+        if (V && V.models && V.models.indexOf(vis.model) >= 0) {
+          var sc = V.scene({ model: vis.model, mode: vis.mode, line: vis.line, focus: vis.focus, problem: pic.problem }, { width: width, example: true });
+          model = vis.model;
+          if (!sc.ok && vis.fallback && V.models.indexOf(vis.fallback) >= 0) { sc = V.scene({ model: vis.fallback, line: vis.line, focus: vis.focus, problem: pic.problem }, { width: width, example: true }); model = vis.fallback; }
+          if (i === 0 && model === ctx.cardModel) return null;
+          if (sc.ok && probs.every(function (Pr) { return vzSafe(sc, Pr); })) node = V.draw(sc, document, t);
+        } else if (P && typeof P[vis.model] === 'function') {
+          if (i === 0 && model === ctx.cardModel) return null;
+          var T2 = S.terms(vis.line), sc1 = T2 && T2.ok ? P[vis.model](T2, { width: width }) : null;
+          if (sc1 && sc1.ok && probs.every(function (Pr) { return !S.leakCheck(say(sc1.text), Pr); })) node = P.draw(sc1, document, say);
+        }
+      }
+    } catch (e) { node = null; }
+    return node ? h('div', { class: 'lost-pic', 'data-pic': model }, h('p', { class: 'lost-pic__cap' }, h('span', { class: 'ex-tag', text: t('lost-pic') })), h('div', { class: 'next-pic' }, node)) : null;
+  }
+  function lostPictureFill(panel, ctx, i) {
+    var L0 = panel.lostPic;
+    if (!L0) return;
+    panel.lostPic = null;
+    var el = lostPicture(L0.pic, ctx, i, L0.slot.clientWidth ? pmWidth(L0.slot) : null);
+    if (el) { L0.slot.parentNode.replaceChild(el, L0.slot); return; }
+    L0.slot.parentNode.removeChild(L0.slot);
+    panel.setAttribute('data-parts', (panel.getAttribute('data-parts') || '').split(' ').filter(function (x) { return x && x !== 'picture'; }).join(' '));
+  }
+  // (d) the same move on other numbers: the move's short template example (src/steps.js), finished by the engine
+  function lostSame(tpl) {
+    var ex = h('div', { class: 'example lost-same__ex' });
+    if (tpl.story && typeof tpl.story === 'object') ex.appendChild(h('p', { class: 'story', text: t(tpl.story.key, tpl.story.params) }));
+    ex.appendChild(h('p', { class: 'ex-problem' }, problemNodes(tpl.problem)));
+    var ol = h('ol');
+    tpl.steps.forEach(function (st) { ol.appendChild(h('li', null, mathLine(st))); });
+    ex.appendChild(ol);
+    if (tpl.point && tpl.point.key) ex.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(t(tpl.point.key, tpl.point.params), true)));
+    return h('div', { class: 'lost-same' }, h('p', { class: 'lost-same__tag' }, h('span', { class: 'ex-tag', text: t('lost-same') })), ex);
+  }
+  // the next help on the page, when the student is still lost: "Show an easier one" (the caller's), else the coach's next
+  // rung for a flagged line or "What's next?", only one that is on screen and can be pressed; never the full solution
+  // (show-solution); none in the session's Learn step or on a teacher link's page (the student's sheet is not the place)
+  var LOST_NEXT = ['[data-fk="still-stuck"]', '[data-fk="show-example"]', '[data-fk="guide-step"]', '[data-fk="pm-hint"]', '[data-fk="look-hint"]'];
+  function lostNextHelp(ctx) {
+    if (ctx.easier) return { kind: 'easier', label: t('exm-easier'), run: ctx.easier };
+    if (ctx.where === 'learn' || ctx.where === 'link') return null;
+    var view = $('view-practice'), can = function (el) { return !!el && !el.disabled && !el.closest('[hidden]') && el.getClientRects().length > 0 && !/show-solution/.test(el.getAttribute('data-fk') || ''); };
+    for (var k = 0; view && k < LOST_NEXT.length; k++) {
+      var list = view.querySelectorAll(LOST_NEXT[k]);
+      for (var j = 0; j < list.length; j++) if (can(list[j]) && !list[j].closest('.lost-panel')) { var el = list[j]; return { kind: 'hint', label: el.textContent.replace(/\s+/g, ' ').trim(), run: function () { el.click(); } }; }
+    }
+    var nx = $('btn-next');
+    if (can(nx) && !helpOff('whats-next')) return { kind: 'next', label: nx.textContent.replace(/\s+/g, ' ').trim(), run: function () { nx.click(); } };
+    return null;
+  }
+  function lostStill(ctx, key, panel) {
+    LS.st = LOST.step(LS.st, { type: 'still', key: key });
+    if (state.hoOpen) renderSession();
+    var old = panel.querySelector('.lost-next');
+    var next = lostNextHelp(ctx), n = Number(key.split('|').pop()) + 1;
+    var line = h('div', { class: 'lost-next', 'data-fk': 'lost-next', 'data-next': next ? next.kind : 'teacher' },
+      h('p', { class: 'lost-next__text', tabindex: '-1', text: next ? t(next.kind === 'easier' ? 'lost-next-easier' : 'lost-next-help') : t('lost-next-teacher', { n: n }) }),
+      next ? h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'lost-next-go', onclick: function () { next.run(); } }, next.label) : null);
+    lostQuiet(panel, function () { if (old) old.parentNode.removeChild(old); panel.appendChild(line); });
+    focusEl(line.querySelector('.lost-next__text'));
+  }
+  // "Read this help aloud": the open panel's words as the eye reads them (the changed parts named once)
+  function lostReadText() {
+    var p = document.querySelector('.lost-panel');
+    if (!p) return '';
+    var out = [raRead([p.querySelector('.lost-title')])], sr = p.querySelector('.lost-sr');
+    if (sr) out.push(sr.textContent);
+    out.push(raRead([p.querySelector('.lost-plain'), p.querySelector('.lost-same'), p.querySelector('.lost-next__text')]));
+    return out.filter(function (x) { return !!x; }).join('\n');
+  }
+  // Teacher text (English only; move names, places and counts, memory only): one clause under the hand-off card's
+  // Details, rows in the tutor view
+  function lostTeacherClause() {
+    if (!LOST) return '';
+    return LOST.clause(LOST.teacherSummary(LS.st), function (m) { var mv = moveById(m); return mv ? mv.name : null; });
+  }
+  function lostTutorRows(el) {
+    if (!LOST) return;
+    el.appendChild(h('h4', { text: '“I get lost here” in worked examples this visit' }));
+    var s = LOST.teacherSummary(LS.st);
+    if (!s.lines) { el.appendChild(h('p', { id: 'lost-tutor-none', text: 'Not used yet this visit.' })); return; }
+    el.appendChild(h('p', { id: 'lost-tutor-line', text: lostTeacherClause() }));
+    var table = h('table', { class: 'tv-table', id: 'lost-tutor-table' }, h('thead', null, h('tr', null, h('th', { scope: 'col', text: 'Move' }), h('th', { scope: 'col', text: 'Lines pressed' }),
+      h('th', { scope: 'col', text: '“That helps”' }), h('th', { scope: 'col', text: '“I’m still lost”' }), h('th', { scope: 'col', text: 'Where' })))), tb = h('tbody');
+    s.moves.forEach(function (x) {
+      var mv = moveById(x.move);
+      tb.appendChild(h('tr', { 'data-move': x.move }, h('td', { text: mv ? mv.name : x.move }), h('td', { class: 'tv-num', text: String(x.n) }), h('td', { class: 'tv-num', text: String(x.helps) }),
+        h('td', { class: 'tv-num', text: String(x.still) }), h('td', { text: x.where.map(function (w) { return LOST_WHERE[w] || w; }).join(', ') })));
+    });
+    table.appendChild(tb);
+    el.appendChild(h('div', { class: 'table-wrap' }, table));
+    el.appendChild(h('p', { class: 'field-note', text: 'Move names and counts only: no example, line or work is kept. Pressing a line is not counted as help. Nothing here is stored or sent.' }));
   }
 
   // ---------------------------------------------------------------- hints
@@ -3613,7 +3851,7 @@
     }
     if (item.kind === 'example' && item.example && item.example.rich) {
       node.appendChild(h('div', { class: 'hint-text' }, h('p', null, t('ex-intro'))));
-      node.appendChild(exampleCard(item.example.rich, { skill: item.example.skill }));
+      node.appendChild(exampleCard(item.example.rich, { skill: item.example.skill, where: 'hint' }));
       node.appendChild(h('span', { class: 'hint-src', text: t('exm-src') }));
       return node;
     }
@@ -5814,7 +6052,7 @@
     if (node.nodeType !== 1) return;
     tag = node.tagName.toLowerCase();
     // a math word you can tap (a button inside the sentence) is read with its sentence; its open card is not part of the card read
-    if ((RA_SKIP[tag] && !node.classList.contains('gl-term') && !node.classList.contains('go-line')) || node.hidden || node.getAttribute('aria-hidden') === 'true' || node.classList.contains('sr-only') || node.classList.contains('speak') || node.classList.contains('gl-pop') || (skip && node.matches(skip))) return;
+    if ((RA_SKIP[tag] && !node.classList.contains('gl-term') && !node.classList.contains('go-line') && !node.classList.contains('lost-line')) || node.hidden || node.getAttribute('aria-hidden') === 'true' || node.classList.contains('sr-only') || node.classList.contains('speak') || node.classList.contains('gl-pop') || (skip && node.matches(skip))) return;
     if (tag === 'sup') { exp = node.textContent; out.push(/^[−-]?[0-9a-z.]+$/.test(exp) ? '^' + exp : '^(' + exp + ')'); return; }
     if (RA_BLOCK[tag]) out.push('\n');
     for (i = 0; i < node.childNodes.length; i++) raWalk(node.childNodes[i], skip, out);
@@ -5839,10 +6077,12 @@
     coach: function () {
       var c = raCoach(), hs = c ? c.querySelectorAll('[data-fk^="hint-"]') : [];
       if (!c) return '';
-      if (hs.length) return raRead([hs[hs.length - 1]], '.hint-tag, .hint-src');
+      if (hs.length) return raRead([hs[hs.length - 1]], '.hint-tag, .hint-src, .lost-note, .lost-panel');
       return raRead([$('feedback-body').querySelector('.verdict'), c.querySelector('figcaption')]);
     },
-    example: function () { return raRead([$('feedback-body').querySelector('.exm .exm-card')]); },
+    example: function () { return raRead([$('feedback-body').querySelector('.exm .exm-card')], '.lost-note, .lost-panel'); },
+    // "I get lost here": the open panel under an example's line (src/lost.js)
+    lost: function () { return lostReadText(); },
     // the check-up card or question: its heading, its words and its problem (not the count, the answer box or the buttons)
     checkup: function () { var el = $('tree-diag'); return el && !el.hidden ? raRead([el], '.diag-count, .qc-region, .qc-choices, .qc-foot, .qc-open-load, .qc-done-acts, .keys, .diag-actions, .diag-note') : ''; },
     // "Find the mistake": the problem, then each line of the work by its number, with the mark it has on screen, then
@@ -8531,6 +8771,8 @@
     }
     // "Find the mistake" (six improvements, Part 1, item 3): one clause, under Details on the short card (Reviewer 5.B)
     var fmClause = findTeacherClause(), fmEl = fmClause ? h('p', { class: 'ho-find', id: pre + 'find', text: fmClause }) : null;
+    // "I get lost here" in worked examples: one clause, under Details on the short card too
+    var lsClause = lostTeacherClause(), lsEl = lsClause ? h('p', { class: 'ho-lost', id: pre + 'lost', text: lsClause }) : null;
     // the "Quick review" (six improvements, Part 2, item 4): one clause, under Details on the short card too
     var rvClause = reviewTeacherClause(), rvEl = rvClause ? h('p', { class: 'ho-review', id: pre + 'review', text: rvClause }) : null;
     // "Today's session" (six improvements, Part 2, item 5): one clause, under Details on the short card too
@@ -8561,6 +8803,7 @@
       card.appendChild(rowsEl);
       card.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
       if (fmEl) card.appendChild(fmEl);
+      if (lsEl) card.appendChild(lsEl);
       if (rvEl) card.appendChild(rvEl);
       if (ssEl) card.appendChild(ssEl);
       if (rgEl) card.appendChild(rgEl);
@@ -8575,6 +8818,7 @@
         h('summary', { class: 'ho-details__summary', text: 'Details' }), h('h4', { text: 'Each skill worked on' }), rowsEl);
       if (d.short.recheckMore) det.appendChild(h('p', { class: 'ho-recheck', text: hoRecheckWords(d.recheck, d) }));
       if (fmEl) det.appendChild(fmEl);
+      if (lsEl) det.appendChild(lsEl);
       if (rvEl) det.appendChild(rvEl);
       if (ssEl) det.appendChild(ssEl);
       if (rgEl) det.appendChild(rgEl);
@@ -10561,13 +10805,13 @@
         try { Pk = pr ? S.analyzeProblem(pr.target || pr.text) : null; } catch (e) { Pk = null; }
         return Pk && Pk.ok ? Pk : null;
       }).filter(function (x) { return !!x; });
-      (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { exSeenNote(ex); stage.appendChild(exampleCard(ex, { skill: L.skill, against: against })); });
+      (L.balanced ? L.items : [L.items[L.at]]).forEach(function (ex) { exSeenNote(ex); stage.appendChild(exampleCard(ex, { skill: L.skill, against: against, where: 'learn' })); });
     }
     var lv = ssView();
     stage.appendChild(h('div', { class: 'ss-acts' }, ssBtn('ss-learn-go', 'btn--primary', t(plan.practice.length ? 'ss-learn-go' : 'ss-learn-on'), function () { raCancel(); ssSend({ type: 'example-seen' }); }, 'next'),
       lv && lv.canStop ? ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause') : null));
   }
-  RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.ss-idea, .exm-card'))) : ''; };
+  RA_TEXT.session = function () { var el = $('ss-stage'); return el && !el.hidden ? raRead(Array.prototype.slice.call(el.querySelectorAll('.ss-idea, .exm-card')), '.lost-note, .lost-panel') : ''; };
   // The closing screen: what was practiced, lit on "What you just practiced" (the same mini-map as after a solve), ONE
   // sentence about the last question (with the word "today"), the extra line only for "not very sure, and solved it",
   // never a count of right answers; then the usual ways on.
@@ -13139,6 +13383,7 @@
     more.appendChild(h('p', { text: moves.length ? moves.map(function (m) { return (moveById(m) || {}).name + ' × ' + log[m]; }).join('; ') : 'Not used yet this visit.' }));
     whichTutorRows(more);
     findTutorRows(more);
+    lostTutorRows(more);   // "I get lost here" in worked examples
     reviewTutorRows(more);   // the "Quick review" (Part 2, item 4)
     ssTutorRows(more);       // "Today's session" (Part 2, item 5): the full rows, and the one private line
     regentsTutorRows(more);   // "Regents practice" (Part 3, item 6)
@@ -13586,7 +13831,7 @@
     }
     if (d && d.checkup) det.appendChild(hoCheckupBlock(d.checkup, cid + '-', hl + 1));
     // each feature's one clause keeps the old card's class and id (ho-find, ho-review, ho-session, ho-regents), so Details reads the same
-    [['find', findTeacherClause()], ['review', reviewTeacherClause()], ['session', ssTeacherClause()], ['regents', regentsTeacherClause()], ['ask', askTeacherClause()]].forEach(function (c) {
+    [['find', findTeacherClause()], ['lost', lostTeacherClause()], ['review', reviewTeacherClause()], ['session', ssTeacherClause()], ['regents', regentsTeacherClause()], ['ask', askTeacherClause()]].forEach(function (c) {
       if (c[1]) det.appendChild(h('p', { class: 'ho-clause ho-' + c[0], id: cid + '-' + c[0], text: c[1] }));
     });
     card.appendChild(det);
@@ -13930,7 +14175,7 @@
     if (stage === 'example') {
       var X = LINK.example;
       end.appendChild(h('h2', { class: 'step-title set-end__title', id: 'set-end-title', tabindex: '-1', text: t('set-example-title') }));
-      if (X) end.appendChild(exampleCard(X.ex, { skill: X.skill, against: X.against }));
+      if (X) end.appendChild(exampleCard(X.ex, { skill: X.skill, against: X.against, where: 'link' }));
       end.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'set-example-go', onclick: function () { LINK.stage = null; linkOpen(0); } }, t('set-example-go'))));
       return;
     }
