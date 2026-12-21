@@ -2313,6 +2313,9 @@ body:has(> .page--app) { background: var(--sheet); }
 @media (forced-colors: active) { .page--app .pm-demo.is-on { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; } .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; } }
 @media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 39.99rem) { #work > .gl-pop { width: auto; max-width: min(22rem, calc(100% - 32px)); } }
+.page--app :is(.eyebrow, .explore-label, .find-side__title, .own-or, .rv-worked__n, .rg-ref__group, .rg-tasks__h, .rg-credit__h) { text-transform: none; letter-spacing: 0; }
+.page--app .eyebrow:not(.masthead .eyebrow) { font-family: var(--font-heading); font-style: italic; font-weight: 400; font-size: var(--step--1); color: var(--ink-2); }
+.page--app .tree-strip__title.eyebrow { font-style: normal; font-weight: 600; color: var(--ink); font-size: var(--step-0); }
 
 :root { --chart-1: var(--ok); }
 .t-main { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }

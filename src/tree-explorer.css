@@ -427,3 +427,4 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 @media (forced-colors: active) { .te-student .te-card::before, .te-student .te-climb::before { background: CanvasText; } .te-student .te-road__bed { stroke: CanvasText; } }
 .te-student .te-branch__title .te-icon { display: none; }
 .te-student .te-branch__nav .btn { border-radius: var(--radius); }
+.te-student .te-row__label { text-transform: none; letter-spacing: 0; }
