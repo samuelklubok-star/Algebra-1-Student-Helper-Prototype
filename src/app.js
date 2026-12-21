@@ -3146,8 +3146,11 @@
     if (at < 0) { h3.textContent = title; return h3; }
     var shown = String(title).slice(at, at + piece.length);
     h3.appendChild(document.createTextNode(String(title).slice(0, at)));
-    h3.appendChild(h('button', { type: 'button', class: 'go-line', 'data-fk': 'go-line', 'aria-describedby': 'go-line-desc', onclick: function () { goLine(k); } }, shown));
-    h3.appendChild(document.createTextNode(String(title).slice(at + piece.length)));
+    // ("Marked Work": "Line 1: look again." keeps its colon with the line's name, never alone at the start of a line)
+    var rest = String(title).slice(at + piece.length), stick = /^[:;,.]/.exec(rest);
+    var btn = h('button', { type: 'button', class: 'go-line', 'data-fk': 'go-line', 'aria-describedby': 'go-line-desc', onclick: function () { goLine(k); } }, shown);
+    h3.appendChild(stick ? h('span', { class: 'go-line-wrap' }, btn, stick[0]) : btn);
+    h3.appendChild(document.createTextNode(stick ? rest.slice(1) : rest));
     return h3;
   }
   function goLine(k) {

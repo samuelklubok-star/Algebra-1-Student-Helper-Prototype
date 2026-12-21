@@ -9490,12 +9490,14 @@ async function fixes2026Look(browser) {
       return { cw, phone: matchMedia('(max-width: 30rem)').matches, sideways: document.documentElement.scrollWidth > innerWidth, hints: Array.from(coach.querySelectorAll('[data-fk^="hint-"]')).map((hn) => {
         const words = hn.querySelector('.hint-text, .example'), tag = hn.querySelector('.hint-tag');
         const w = words.getBoundingClientRect(), tg = tag.getBoundingClientRect();
-        return { fk: hn.dataset.fk, cols: getComputedStyle(hn).gridTemplateColumns.split(' ').length, words: Math.round(w.width), below: w.top >= tg.bottom - 1 };
+        return { fk: hn.dataset.fk, num: tag.classList.contains('hint-tag--num'), cols: getComputedStyle(hn).gridTemplateColumns.split(' ').length, words: Math.round(w.width), below: w.top >= tg.bottom - 1 };
       }) };
     });
     const name = 'fix 11-3 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
-    if (v.phone) ok(name + ': every hint, the solution included, puts its tag above its words and the words take the whole box', v.hints.length === 5 && v.hints.every((x) => x.cols === 1 && x.below && x.words >= v.cw - 2) && !v.sideways, JSON.stringify(v));
-    else ok(name + ': wider than a phone the tag stays beside the words', v.hints.length === 5 && v.hints.every((x) => x.cols === 2 && !x.below) && !v.sideways, JSON.stringify(v));
+    // ("Marked Work", December 2026: a hint's number hangs in the margin as a numeral beside its words at every width,
+    // taking a narrow column of its own; a hint with a word tag, the full solution, puts the word above and takes the box)
+    ok(name + ': every numbered hint hangs its numeral beside its words, which take the rest of the box; the full solution puts its word above its lines, which take the whole box', v.hints.length === 5 &&
+      v.hints.every((x) => x.num ? (x.cols === 2 && !x.below && x.words >= v.cw - 48) : (x.cols === 1 && x.below && x.words >= v.cw - 2)) && v.hints.filter((x) => x.num).length === 4 && !v.sideways, JSON.stringify(v));
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -9542,13 +9544,15 @@ async function fixes2026Look(browser) {
     await page.focus('#gd-board');
     for (const k of ['ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'Enter']) await page.keyboard.press(k);
     await page.focus('[data-fk="gd-write"]');
-    const y0 = await page.evaluate(() => Math.round(scrollY));
+    const y0 = await page.evaluate(() => Math.round(scrollY)), top0 = await page.evaluate(() => Math.round(document.querySelector('[data-fk="gd-write"]').getBoundingClientRect().top));
     await page.keyboard.press('Enter');
     await page.waitForSelector('#feedback-body .verdict');
     await page.waitForTimeout(300);
     const g = await page.evaluate(() => { const w = document.querySelector('[data-fk="gd-write"]'), r = w ? w.getBoundingClientRect() : null;
       return { y: Math.round(scrollY), top: r ? Math.round(r.top) : null, bottom: r ? Math.round(r.bottom) : null, ih: innerHeight, focus: document.activeElement.getAttribute('data-fk'), line: (document.getElementById('line-0') || {}).value }; });
-    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): the grid\'s "Write this line" writes the line and the page does not scroll: the button keeps the focus on screen', g.y === y0 && g.focus === 'gd-write' && g.top >= 0 && g.bottom <= g.ih && !!g.line, JSON.stringify({ y0, g }));
+    // ("Marked Work": the feedback sits above the grid in the page now, so a verdict that grows there moves the page by
+    // the browser's own scroll anchoring to keep the button still: what must not move is the button on the screen)
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): the grid\'s "Write this line" writes the line and the button stays put on the screen (within a line\'s height): it keeps the focus on screen', Math.abs(g.top - top0) <= 48 && g.focus === 'gd-write' && g.top >= 0 && g.bottom <= g.ih && !!g.line, JSON.stringify({ y0, top0, g }));
     ok('fix 1a-3 (' + vp.width + 'x' + vp.height + ', grid): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -9619,7 +9623,7 @@ async function fixes2026Look(browser) {
     const sheet = await page.evaluate(() => {
       const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = '3 checks'; document.body.appendChild(chip);
       const fs = (e) => (e ? parseFloat(getComputedStyle(e).fontSize) : null), num = document.querySelector('#lines .num');
-      const out = { phone: matchMedia('(max-width: 30rem)').matches, tag: fs(document.querySelector('[data-fk="hint-1"] .hint-tag')), src: fs(document.querySelector('[data-fk="hint-1"] .hint-src')), num: fs(num), numFits: num ? num.scrollWidth <= num.clientWidth + 1 : null, chip: fs(chip), sideways: document.documentElement.scrollWidth > innerWidth };
+      const out = { phone: matchMedia('(max-width: 30rem)').matches, tag: fs(document.querySelector('[data-fk="hint-1"] .hint-tag')), src: fs(document.querySelector('[data-fk="hint-1"] .hint-src')), sign: document.querySelector('[data-fk="hint-1"][data-sign]') ? parseFloat(getComputedStyle(document.querySelector('[data-fk="hint-1"]'), '::after').fontSize) : null, num: fs(num), numFits: num ? num.scrollWidth <= num.clientWidth + 1 : null, chip: fs(chip), sideways: document.documentElement.scrollWidth > innerWidth };
       chip.remove(); return out;
     });
     await page.click('#view-tab-tree');
@@ -9635,8 +9639,10 @@ async function fixes2026Look(browser) {
     });
     const name = 'fix 11-11 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
     const v = JSON.stringify({ sheet, rocket, climb });
-    if (sheet.phone) ok(name + ': on a phone the hint\'s tag and source, the line numbers, the chips and the rocket\'s next lines are at least 13.6 px (numbers 15.2 px, fitting their gutter)', sheet.tag >= 13.6 && sheet.src >= 13.6 && sheet.num >= 15.2 && sheet.numFits && sheet.chip >= 14.4 && rocket >= 14.4 && !sheet.sideways, v);
-    else ok(name + ': wider than a phone those words keep their size (since the friendly look the line numbers and the chips are --step--1, 14 px)', sheet.tag === 12 && sheet.num === 14 && sheet.chip === 14 && !sheet.sideways, v);
+    // ("Marked Work": the hint's number is a numeral in the margin, and its source is one signed word, --step--1; the full
+    // sentence of the source is kept for a screen reader only, so its own size is not what is seen)
+    if (sheet.phone) ok(name + ': on a phone the hint\'s numeral and its signed source, the line numbers, the chips and the rocket\'s next lines are at least 13.6 px (numbers 15.2 px, fitting their gutter)', sheet.tag >= 13.6 && sheet.sign >= 13.6 && sheet.num >= 15.2 && sheet.numFits && sheet.chip >= 14.4 && rocket >= 14.4 && !sheet.sideways, v);
+    else ok(name + ': wider than a phone those words keep their size (the line numbers, the chips and the signed source are --step--1, 14 px; the hint\'s numeral is bigger)', sheet.tag >= 16 && sheet.sign === 14 && sheet.num === 14 && sheet.chip === 14 && !sheet.sideways, v);
     if (climb.oneCol) ok(name + ': the one-column climb gives each skill\'s name 16 px and its status at least 14.4 px, nothing spilling out', climb.n > 5 && climb.name >= 16 && climb.status >= 14.4 && climb.over === 0 && !climb.sideways, v);
     else ok(name + ': a climb of several columns keeps its size and spills nothing', climb.n > 5 && climb.name < 16 && climb.over === 0 && !climb.sideways, v);
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
@@ -9667,14 +9673,16 @@ async function fixes2026Look(browser) {
     const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced });
     if (o.es) await page.click('#lang-toggle');
     const v = await page.evaluate(() => Array.from(document.querySelectorAll('.view-tab')).map((t) => {
-      const icon = t.querySelector('.view-tab__icon').getBoundingClientRect(), label = t.querySelector('span:last-child'), rg = document.createRange();
+      // ("Marked Work", December 2026: the tabs are words on a rule and their icons are not drawn; the label then starts at
+      // the tab's own left edge, so that edge is where it is measured from)
+      const ic = t.querySelector('.view-tab__icon'), icon = ic && ic.getClientRects().length ? ic.getBoundingClientRect() : { right: t.getBoundingClientRect().left + parseFloat(getComputedStyle(t).paddingLeft) }, label = t.querySelector('span:last-child'), rg = document.createRange();
       rg.selectNodeContents(label);
       const lines = Array.from(rg.getClientRects()).filter((r) => r.width > 0);
       return { text: label.textContent, lines: new Set(lines.map((r) => Math.round(r.top))).size, gap: Math.round(Math.max(...lines.map((r) => r.left)) - icon.right), right: Math.round(t.getBoundingClientRect().right) };
     }).concat([{ sideways: document.documentElement.scrollWidth > innerWidth }]));
     const name = 'fix 11-14 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + (o.es ? ', Spanish' : '') + ')';
     const tabs = v.slice(0, -1);
-    ok(name + ': every line of each tab\'s label starts next to its icon (at most 12 px away), wrapped or not', tabs.length === 2 && tabs.every((t) => t.gap >= 0 && t.gap <= 12 && t.right <= o.vp.width) && !v[v.length - 1].sideways, JSON.stringify(v));
+    ok(name + ': every line of each tab\'s label starts next to its icon, or its own edge when the icon is not drawn (at most 12 px away), wrapped or not', tabs.length === 2 && tabs.every((t) => t.gap >= 0 && t.gap <= 12 && t.right <= o.vp.width) && !v[v.length - 1].sideways, JSON.stringify(v));
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -10107,7 +10115,7 @@ async function fixes2026Look(browser) {
         const r = { color: getComputedStyle(t).color, bg: getComputedStyle(t).backgroundColor, list: getComputedStyle(s).listStyleType, h: s.getBoundingClientRect().height };
         t.remove(); d.remove(); return r;
       });
-      ok('11-16 (' + (dark ? 'dark' : 'light') + '): "On the path" is dark text on yellow, and the summary keeps no list marker and its 44 px', m.color === 'rgb(31, 36, 48)' && /^rgb\((2[0-5]\d), (1[89]\d|2\d\d), /.test(m.bg) && m.list === 'none' && m.h >= 44, JSON.stringify(m));
+      ok('11-16 (' + (dark ? 'dark' : 'light') + '): "On the path" is dark text on yellow, and the summary keeps no list marker and its 44 px', m.color === 'rgb(35, 38, 44)' && /^rgb\((2[0-5]\d), (1[89]\d|2\d\d), /.test(m.bg) && m.list === 'none' && m.h >= 44, JSON.stringify(m));
       ok('11-16 (' + (dark ? 'dark' : 'light') + '): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -11330,8 +11338,10 @@ async function feel413Checks(browser) {
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .coach #btn-pm-hint');
     await page.waitForTimeout(100);
-    const v = await page.evaluate(() => { const vr = document.querySelector('#feedback-body .verdict').getBoundingClientRect(), cr = document.querySelector('#feedback-body .coach').getBoundingClientRect(); return { top: Math.round(vr.top), bottom: Math.round(cr.bottom), ih: innerHeight }; });
-    ok('4.13 coach in view (568x320): too tall for the screen, the verdict is still on screen at the top', v.top >= -1 && v.top < v.ih / 2 && (v.bottom - v.top > v.ih || v.bottom <= v.ih + 1), JSON.stringify(v));
+    const v = await page.evaluate(() => { const vr = document.querySelector('#feedback-body .verdict').getBoundingClientRect(), cr = document.querySelector('#feedback-body .coach').getBoundingClientRect(); const door = document.querySelector('#feedback-body .coach .coach-actions'), dr = door ? door.getBoundingClientRect() : null; return { top: Math.round(vr.top), bottom: Math.round(cr.bottom), door: dr ? Math.round(dr.bottom) : null, ih: innerHeight }; });
+    // ("Marked Work": the note is shorter, so on a short window the page fits the verdict to the help door, K22's own rule,
+    // and the picture under the door may be below the window)
+    ok('4.13 coach in view (568x320): too tall for the screen, the verdict is still on screen at the top', v.top >= -1 && v.top < v.ih / 2 && (v.bottom - v.top > v.ih || v.bottom <= v.ih + 1 || (v.door != null && v.door <= v.ih + 1)), JSON.stringify(v));
     ok('4.13 coach in view (568x320): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -16481,9 +16491,10 @@ async function feel47Checks(browser) {
     let v = await sheet(page);
     ok('feel-4-7: on a laptop the sheet shows "More" (closed) and "Math keys" (closed, aria-expanded false, aria-controls keys); the sample work and Clear are in the list and out of sight; no key shows',
       !v.open && v.sumShown && v.sum === STR.en['sheet-more'] && v.inMore && !v.sample && !v.clear && v.check && v.add && v.ksShown && v.ksExp === 'false' && v.ksCtl === 'keys' && v.ksWords === STR.en['keys-show'] && v.keys === 0, JSON.stringify(v));
-    // the opening sample's note sends her to Clear, which is in the list now: the note says where it is
-    const sampleNote = await text(page, '#example-note');
-    ok('feel-4-7: the sample work\'s note says Clear is under "More"', sampleNote.includes('Clear under More'), sampleNote);
+    // the opening sample's note: since "Marked Work" (December 2026) it carries its own Clear, so the way to start her own
+    // work is on the note itself (the same press as Clear under "More")
+    const sampleNote = await text(page, '#example-note'), noteClear = await page.evaluate(() => { const b = document.querySelector('#example-note #btn-sample-clear'); return b ? { words: b.textContent, shown: b.checkVisibility() } : null; });
+    ok('feel-4-7: the sample work\'s note has its own visible Clear', sampleNote.includes(STR.en['sample-a']) && !!noteClear && noteClear.shown && noteClear.words === STR.en['btn-clear'], sampleNote + ' ' + JSON.stringify(noteClear));
     // Tab from line 1 backwards reaches "More"; Enter opens it, and the browser says it is open (details[open])
     await page.focus('#line-0');
     ok('feel-4-7: Shift+Tab from line 1 reaches "More"', await tabUntil(page, () => document.activeElement.id === 'sheet-more-sum', true));
@@ -16777,8 +16788,9 @@ async function lookDisplayChecks(browser) {
         inHeader: !!x.closest('header.masthead'), icon: !!x.querySelector('[aria-hidden="true"] svg'), w: r.width, h: r.height, nextIsPanel: next && next.id === 'display-panel', noSoundBtn: !document.getElementById('sound-toggle') && !document.querySelector('.masthead .sound-btn'),
         border: getComputedStyle(x).borderTopStyle, bg: getComputedStyle(x).backgroundColor, pen: getComputedStyle(document.documentElement).getPropertyValue('--pen').trim() };
     });
-    ok('look-display: the Display button is in the header (no sound button beside it: sound is in the panel): a quiet outlined pill (never filled), 44 by 44 px or more, its icon and the word "Display", aria-expanded and aria-controls',
-      b.inHeader && !b.primary && b.border === 'solid' && b.icon && b.words === STR.en['dp-btn'] && !b.name && b.exp === 'false' && b.ctl === 'display-panel' && b.w >= 44 && b.h >= 44 && b.nextIsPanel && b.noSoundBtn, JSON.stringify(b));
+    // ("Marked Work", December 2026: the header's tools are words, never filled and no longer outlined pills)
+    ok('look-display: the Display button is in the header (no sound button beside it: sound is in the panel): a quiet button in words (never filled), 44 by 44 px or more, its icon and the word "Display", aria-expanded and aria-controls',
+      b.inHeader && !b.primary && /^rgba\(0, 0, 0, 0\)$|^transparent$/.test(b.bg) && b.icon && b.words === STR.en['dp-btn'] && !b.name && b.exp === 'false' && b.ctl === 'display-panel' && b.w >= 44 && b.h >= 44 && b.nextIsPanel && b.noSoundBtn, JSON.stringify(b));
     const a0 = await attrs(page), l0 = await looks(page);
     ok('look-display: with nothing picked, everyone gets the same look: no data-accent, data-theme or data-text (teal, the device\'s light or dark, the default size)', !a0.accent && !a0.theme && !a0.text && l0.rootPx === 16 && DC.accent.start === 'teal' && DC.theme.start === 'device' && DC.text.start === 'default', JSON.stringify(a0));
     await page.click('#display-toggle');
@@ -18667,7 +18679,9 @@ async function feelTopChecks(browser) {
       pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
   });
   // since proposal 4.5 the AI pill shows only while the coach is on, and sound lives in the Display panel
-  const full = (v) => !v.short && v.eyebrow && v.lede && v.pill === v.aiOn && v.h1;
+  // ("Marked Work", December 2026: the eyebrow and the intro paragraph are cut for good, the explanation is under "How it
+  // works"; the full top is the title, the AI pill while the coach is on, the header's buttons and the tabs)
+  const full = (v) => !v.short && !v.eyebrow && !v.lede && v.pill === v.aiOn && v.h1;
   const shortTop = (v) => v.short && !v.eyebrow && !v.lede && !v.pill && v.h1 && v.lang && v.display && v.tabs;
 
   // A. phone width, keyboard only: the first screen has the full top; a session step shortens it; "Stop for now" brings it back
@@ -18675,7 +18689,7 @@ async function feelTopChecks(browser) {
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 } });
     outside(page);
     const v0 = await top(page);
-    ok('feel-4-6: the first screen (the opening sample, nothing typed) keeps the full top: eyebrow, intro, AI pill and the title', full(v0), JSON.stringify(v0));
+    ok('feel-4-6: the first screen (the opening sample, nothing typed) keeps the full top: the title and the AI pill (no eyebrow or intro since "Marked Work")', full(v0), JSON.stringify(v0));
     const y0 = await page.evaluate(() => Math.round(document.getElementById('ss-box').getBoundingClientRect().top + window.scrollY));
     await page.focus('#ss-start');
     await page.keyboard.press('Enter');
@@ -18683,7 +18697,8 @@ async function feelTopChecks(browser) {
     const v1 = await top(page);
     const y1 = await page.evaluate(() => Math.round(document.getElementById('ss-box').getBoundingClientRect().top + window.scrollY));
     ok('feel-4-6: a session step (started by keyboard) hides the eyebrow, the intro and the AI pill; the title, tabs and header buttons stay', shortTop(v1), JSON.stringify(v1));
-    ok('feel-4-6: the session box starts higher on a 390 px phone (at least 80 px)', y0 - y1 >= 80, y0 + ' -> ' + y1);
+    // (since "Marked Work" the top is short from the start: the session box is high on the first screen and stays there)
+    ok('feel-4-6: the session box starts high on a 390 px phone (within the first 200 px) and does not move down', y0 <= 200 && y1 <= y0, y0 + ' -> ' + y1);
     const h1 = await page.evaluate(() => { const e = document.querySelector('.masthead h1'); return { level: e.tagName, count: document.querySelectorAll('h1').length }; });
     const snap = await page.locator('.masthead').ariaSnapshot();
     ok('feel-4-6: the page title stays a level-1 heading for screen readers while the top is short', h1.level === 'H1' && h1.count === 1 && /heading "Algebra Step Checker" \[level=1\]/.test(snap), snap);
@@ -18704,7 +18719,7 @@ async function feelTopChecks(browser) {
     await page.click('#ss-start');
     await page.waitForFunction(() => document.getElementById('ss-box').getAttribute('data-mode') === 'run');
     const v1 = await top(page);
-    ok('feel-4-6 (AI on): the first screen shows the AI pill, a session step hides it with the eyebrow and the intro', full(v0) && v0.pill && shortTop(v1), JSON.stringify([v0, v1]));
+    ok('feel-4-6 (AI on): the first screen shows the AI pill, a session step hides it', full(v0) && v0.pill && shortTop(v1), JSON.stringify([v0, v1]));
     ok('feel-4-6 (AI on): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

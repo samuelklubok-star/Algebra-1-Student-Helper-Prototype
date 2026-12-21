@@ -1,7 +1,7 @@
 - region "Feedback":
   - heading "Feedback" [level=2]
   - heading "One step per line" [level=3]
-  - paragraph: Then press Check my work. Stuck on the first step? Press I’d like a hint.
+  - paragraph: Then press Check my work, or I’d like a hint if you are stuck on the first step.
   - region "Hint":
     - group: Earlier help (1)
     - text: Hint

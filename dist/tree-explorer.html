@@ -2210,7 +2210,7 @@ body:has(> .page--app) { background: var(--sheet); }
 @media (forced-colors: active) { .page--app .view-tab[aria-selected="true"] { border-bottom-color: Highlight; } }
 
 /* ---- one surface: a section is paper, not a card; the numbered badges and the template's chips are gone */
-.page--app .panel { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; gap: var(--space-4); }
+.page--app .panel:not(.te-panel) { --panel-pad: 0px; background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; gap: var(--space-4); }
 .page--app .step-no { display: none; }
 .page--app .step-title { font-size: var(--step-1); font-weight: 600; gap: var(--space-2); }
 .page--app .art-slot, .page--app .verdict--empty .art-slot { display: none; }
@@ -2227,7 +2227,6 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .btn--ghost:hover:not([disabled]) { background: transparent; border-color: var(--ink); }
 .page--app .btn--quiet { background: transparent; color: var(--ink-2); padding-inline: var(--space-2); text-decoration: none; }
 .page--app .btn--quiet:hover:not([disabled]), .page--app .btn--quiet:focus-visible { background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
-.page--app .btn:active:not([disabled]) { transform: none; }
 /* a "Read … aloud" button is a small speaker; its words stay its name (hidden from the eye only) */
 .page--app .speak-btn { width: 44px; min-width: 44px; padding: 0; justify-content: center; background: transparent; border: 1px solid transparent; border-radius: var(--radius); color: var(--ink-2); }
 .page--app .speak-btn:hover:not([disabled]) { background: transparent; border-color: var(--rule-strong); color: var(--ink); }
@@ -2302,7 +2301,7 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .sheet { border: 0; border-block: 1px solid var(--grid); border-radius: 0; box-shadow: none; overflow: visible; background-color: transparent; }
 .page--app .row { min-height: var(--row); border-bottom: 1px solid var(--grid); }
 .page--app .gutter { gap: var(--space-1); padding: 0 var(--space-2) 0 var(--space-3); }
-.page--app .num { font-family: var(--font-math); font-weight: 400; font-size: var(--step--1); color: var(--ink-3); }
+.page--app .num { font-family: var(--font-math); font-weight: 400; color: var(--ink-3); }
 .page--app .mark { width: 1.25rem; height: 1.25rem; border-radius: 0; background: none; }
 .page--app .mark svg { width: 1.1rem; height: 1.1rem; }
 .page--app .line-input { grid-column: 2; grid-row: 1; position: relative; z-index: 1; padding: .5rem .75rem; font-size: 1.25rem; line-height: 1.5; color: var(--pen); background: transparent; }
@@ -2326,8 +2325,9 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .row.is-wrong .row-note .ico { display: none; }
 .page--app .row-note__words::first-letter { text-transform: none; }
 .page--app .row-badge { border-radius: var(--radius); background: none; border: 1px solid var(--rule); font-family: var(--font-heading); font-style: italic; font-weight: 400; }
+/* a narrow sheet: "look again" goes under the line, so the line keeps its width */
 @container sheet (max-width: 29.99rem) {
-  .page--app .row.is-wrong .row-note { grid-column: 3; }
+  .page--app .row.is-wrong .row-note { grid-column: 2 / 5; grid-row: 2; justify-self: start; margin: 0 var(--space-3) var(--space-2); white-space: normal; }
 }
 /* the look-again copy of the line, drawn once: behind the line's own text box, letter for letter (the text box's
    letters are the ones seen; the copy's are clear and carry only the underline). Where the copy can't sit under the
@@ -2354,7 +2354,7 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .check-hint { flex-basis: 100%; font-size: var(--step--1); }
 
 /* ---- the teacher's note (#feedback): under the lines on a phone, in the right margin from 64rem */
-#feedback { gap: var(--space-3); padding: var(--space-4) var(--space-4) 0 calc(var(--gutter) + var(--space-4)); }
+#feedback { gap: var(--space-3); padding: var(--space-4) var(--space-4) 0 min(calc(var(--gutter) + var(--space-4)), 18vw); }
 #feedback-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 #feedback-body:empty { display: none; }
 @media (min-width: 64rem) {
@@ -2448,7 +2448,7 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app #ss-box:not([data-mode="run"]) > .ss-head { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
 .page--app #ss-box:not([data-mode="run"]) .ss-title { font-size: var(--step-0); font-weight: 600; flex: none; }
 .page--app #ss-box:not([data-mode="run"]) .ss-note { flex: 1 1 18rem; min-width: 0; color: var(--ink-2); }
-.page--app #ss-box:not([data-mode="run"]) .ss-acts { flex: none; align-items: center; }
+.page--app #ss-box:not([data-mode="run"]) .ss-acts { flex: 0 1 auto; max-width: 100%; flex-wrap: wrap; align-items: center; }
 .page--app .ss-opt { margin: calc(-1 * var(--space-4)) 0 0; }
 .page--app .ss-opt .ss-acts { align-items: baseline; }
 .page--app .ss-opt__item { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); }
@@ -2474,6 +2474,35 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .sheet-more[open] > .sheet-more__sum { position: static; }
 /* the contents column goes when the picker is away (a session has the tab, the core page's own picker) */
 @media (min-width: 64rem) { #view-practice:has(> #pick-panel[hidden]) { grid-template-columns: 0 minmax(0, 1fr); column-gap: 0; } }
+/* the word problem's two asking steps: questions on the sheet, not boxes in it */
+.page--app .ask__step { border: 0; border-radius: 0; background: none; padding: 0; }
+.page--app .ask__step.ask__work { border: 0; }
+.page--app .ask__label, .page--app .ask__title { font-family: var(--font-heading); font-weight: 600; font-size: var(--step-1); }
+.page--app .ask__choices { max-width: 34rem; }
+.page--app .ask__choice { border-radius: var(--radius); background: transparent; }
+.page--app .ask__choice.is-right { border-width: 1px; background: none; box-shadow: inset 3px 0 0 var(--ok); }
+/* a heading the page moves the focus to (a new card, a new step) is marked by a rule under it, never a box around it
+   (a box read as a text field: the UX review) */
+.page--app :is(h2, h3, h4, p)[tabindex="-1"]:focus-visible { outline: 0; text-decoration: underline; text-decoration-color: var(--focus); text-decoration-thickness: 3px; text-underline-offset: .3em; }
+@media (forced-colors: active) { .page--app :is(h2, h3, h4, p)[tabindex="-1"]:focus-visible { outline: 2px solid Highlight; text-decoration: none; } }
+/* while a word problem asks its two questions, the margin waits (its empty note would talk about lines not yet shown) */
+#work.is-asking > #feedback .verdict--empty { display: none; }
+/* a phone: the problem's title one step smaller, so a whole equation fits a line */
+@media (max-width: 39.99rem) { .page--app .problem-line { font-size: var(--step-2); } }
+/* a phone: the ruled area keeps its margin rule; the problem, the tools and Check use the whole width (the rule would run
+   through the title), the note stays hung off the margin under the lines. A long equation in the title may wrap. */
+@media (max-width: 39.99rem) {
+  #work { background-image: none; }
+  #work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline: 16px; }
+  #work > .sheet-head { padding-inline: 16px var(--space-1); }
+  .page--app .problem-line .math-run { white-space: normal; }
+}
+@media (max-width: 39.99rem) {
+  .page--app .masthead { column-gap: var(--space-2); }
+  .page--app .lang-btn, .page--app .btn.lang-btn { padding-inline: var(--space-2); }
+}
+@media (max-width: 22.5rem) { .page--app .display-btn__icon { display: none; } }
+.go-line-wrap { white-space: nowrap; }
 
 /* The skill tree explorer (dist/tree-explorer.html). Builds on the tokens in style.css (desk, sheet, ink, pen, rule,
    the fonts). Each region has a color as two custom properties, a strong one (borders, icons, lit marks: at least 3:1
