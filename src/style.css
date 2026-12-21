@@ -3016,3 +3016,13 @@ body:has(> .page--app) { background: var(--sheet); }
   :root[data-theme="dark"] .btn--primary { --btn-fill: oklch(from var(--pen) .4 calc(c * 1.5) h); }
   :root[data-theme="dark"] .btn--primary:hover:not([disabled]) { --btn-fill: oklch(from var(--pen) .46 calc(c * 1.5) h); }
 }
+
+/* ================================================================ second pass, item 18: fewer stops around the flagged line
+   "Delete step n" shows in its own row only (hover, or the focus in the row: it stays the stop right after the row's
+   text box); the math keys wait behind "Math keys" at every width, a phone too; a coach note dots one math word. */
+.page--app #lines .row .row-del { opacity: 0; transition: opacity var(--dur-quick) var(--ease-out); }
+.page--app #lines .row:is(:hover, :focus-within) .row-del { opacity: 1; }
+@media (hover: none) { .page--app #lines .row .row-del { opacity: .55; } }
+@media (forced-colors: active) { .page--app #lines .row .row-del { opacity: 1; } }
+.page--app .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
+.page--app .sheet-tools:not(.keys-shown) > #keys { display: none; }

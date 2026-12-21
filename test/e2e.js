@@ -16923,8 +16923,10 @@ async function feel47Checks(browser) {
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     let v = await sheet(page);
-    ok('feel-4-7 (es, 320 px, touch): no "Math keys" button; the first keys show with "More keys", as before; "Más" closed; no sideways scroll',
-      !v.ksShown && v.keys === 9 && v.sum === STR.es['sheet-more'] && !v.open && v.sumShown && v.side, JSON.stringify(v));
+    // (second pass of the redesign: the keys wait behind "Math keys" at every width, so a phone's tab order goes from the
+    // note to Check without eight key stops)
+    ok('feel-4-7 (es, 320 px, touch): the keys wait behind "Math keys" (closed), as on a laptop; "Más" closed; no sideways scroll',
+      v.ksShown && v.ksExp === 'false' && v.keys === 0 && v.sum === STR.es['sheet-more'] && !v.open && v.sumShown && v.side, JSON.stringify(v));
     ok('feel-4-7 (es, 320 px, touch): "Más" is 44 px tall or more', v.sumH >= 43.9, String(v.sumH));
     await page.focus('#sheet-more-sum');
     await page.keyboard.press('Space');
@@ -16940,7 +16942,7 @@ async function feel47Checks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 800 } });
     const v = await sheet(page);
-    ok('feel-4-7 (390 px, a mouse): no "Math keys" button; the first keys and "More keys" as before', !v.ksShown && v.keys === 9 && v.side, JSON.stringify(v));
+    ok('feel-4-7 (390 px, a mouse): the keys wait behind "Math keys" (closed), as on a laptop', v.ksShown && v.ksExp === 'false' && v.keys === 0 && v.side, JSON.stringify(v));
     ok('feel-4-7 (390 px): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
