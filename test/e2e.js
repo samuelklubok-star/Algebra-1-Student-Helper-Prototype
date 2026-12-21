@@ -17012,7 +17012,8 @@ async function feel49Checks(browser) {
     await treeOpen(page, 'lin-distribute');
     ok('feel-4-9: the drawer still lists what the skill needs first, as buttons that go there', await page.evaluate(() => document.querySelectorAll('#tree-details .tree-go').length > 0));
     const litChip = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-explorer .te-chip.is-lit')).map((c) => { const s = getComputedStyle(c); return s.borderTopWidth + '/' + s.borderRightWidth + '/' + s.borderLeftWidth + '/' + s.fontWeight; }));
-    ok('feel-4-9: a lit "Needs …" line stays plain text (a thicker left edge and bold, no box around it like a button)', litChip.length > 0 && litChip.every((x) => /^0px\/0px\/5px\/(700|bold)$/.test(x)), JSON.stringify(litChip));
+    // (second pass of the redesign: no coloured stripes on the chart; a lit line is set heavier, with no edge at all)
+    ok('feel-4-9: a lit "Needs …" line stays plain text (heavier words, no edge and no box around it like a button)', litChip.length > 0 && litChip.every((x) => /^0px\/0px\/0px\/(600|700|bold)$/.test(x)), JSON.stringify(litChip));
     ok('feel-4-9 (EN): nothing stored', await stored(page));
     ok('feel-4-9 (EN): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();

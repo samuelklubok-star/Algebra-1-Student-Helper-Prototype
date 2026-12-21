@@ -3011,6 +3011,47 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-branch__nav .btn { border-radius: var(--radius); }
 .te-student .te-row__label { text-transform: none; letter-spacing: 0; }
 @container (max-width: 520px) { .te-student .te-skill__status, .te-student .te-skill__progress { font-size: .9rem; } }
+.te-student .te-climb::before { content: none; }
+.te-student .te-skill, .te-student .te-st-locked .te-skill, .te-student .te-st-done .te-skill, .te-student .te-st-refresh .te-skill {
+  position: relative; background: none; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; box-shadow: none;
+  padding: .4rem .25rem .45rem 1.6rem; text-align: left; font-size: .95rem; }
+.te-student .te-st-locked .te-skill { color: var(--ink-2); }
+.te-student .te-skill:hover { background: none; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: .2em; }
+.te-student .te-skill__status { position: absolute; left: .1rem; top: .5rem; gap: 0; color: var(--ink-3); }
+.te-student .te-st-done .te-skill__status, .te-student .te-st-refresh .te-skill__status { position: static; margin-top: .1rem; color: var(--ok); }
+.te-student .te-st-working .te-skill__status, .te-student .te-st-open .te-skill__status { position: static; margin-top: .1rem; color: var(--pen); }
+.te-student .te-st-locked .te-skill__word { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.te-student .te-node.is-next .te-skill { box-shadow: none; }
+.te-student .te-node.is-next .te-skill__name { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 3px; text-underline-offset: .25em; }
+.te-student .te-node.is-selected .te-skill, .te-student .te-node.is-goal .te-skill { background: var(--pen-soft); color: var(--ink); }
+.te-student .te-node.is-opens .te-skill, .te-student .te-node.is-need .te-skill, .te-student .te-node.is-route .te-skill, .te-student .te-node.is-also .te-skill, .te-student .te-node.is-main .te-skill { border-style: solid; border-color: var(--rule); background: none; }
+.te-student .te-node.is-match .te-skill { outline: 0; }
+.te-student .te-tag, .te-student .te-tag--selected, .te-student .te-tag--goal, .te-student .te-tag--need, .te-student .te-tag--route, .te-student .te-tag--opens, .te-student .te-tag--next, .te-student .te-tag--quest, .te-student .te-tag--used {
+  background: none; border: 0; border-radius: 0; padding: 0; color: var(--ink-2); font-weight: 600; font-style: normal; }
+.te-student .te-tag .te-ico, .te-student .te-tag svg { display: none; }
+.te-student .te-tag--selected, .te-student .te-tag--goal { color: var(--pen); }
+.te-student .te-chips { padding-left: 1.6rem; }
+.te-student .te-chip, .te-student .te-chip--text { display: block; border: 0; border-radius: 0; background: none; padding: .15rem 0 0; color: var(--ink-2); font-size: .875rem; line-height: 1.4; }
+.te-student .te-chip .te-icon { display: none; }
+.te-student .te-chip--text.is-lit { border: 0; font-weight: 600; color: var(--ink); }
+.te-student .te-chip__where { color: var(--ink-3); }
+.te-student .te-line { stroke: var(--rule-strong); stroke-width: 1; }
+.te-student .te-line.is-lit { stroke: var(--pen); stroke-width: 1.5; }
+.te-student .te-road__bed.is-lit { stroke-width: 1.5; }
+.te-student .tree-status, .te-student .tree-status--locked { background: none; border: 0; border-radius: 0; padding: 0; }
+.te-student .tree-status ul { padding: 0; }
+.te-student .tree-go { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: .45rem 0; box-shadow: none; text-align: left; }
+.te-student .tree-go:hover { background: none; text-decoration: underline; }
+.te-student .tree-go .tree-go__arrow { display: none; }
+.te-student .tree-go__st { color: var(--ink-3); }
+.te-student .diag.unl, .te-student .tree-find, .te-student .tree-find[data-find] { background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; padding: var(--space-3, .75rem) 0 0; box-shadow: none; }
+.te-student .tree-details__lists > div { border-top: 1px solid var(--rule); padding-top: .5rem; }
+@media (min-width: 1000px) { .te-student .te-panel__top { position: relative; top: auto; } }
+@media (forced-colors: active) {
+  .te-student .te-skill { border-bottom-color: CanvasText; }
+  .te-student .te-node.is-selected .te-skill { outline: 2px solid Highlight; outline-offset: -2px; }
+  .te-student .te-line { stroke: CanvasText; }
+}
 
 </style>
 <div class="page page--app">
@@ -23507,7 +23548,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       var k = M.skills[id], role = L ? L.roles[id] : null, sb = statusBits(id, S), isNext = S && S.next === id;
       var cls = 'te-node ' + sb.cls + (role ? ' is-' + role : (L ? ' is-dim' : '')) + (st.filter && !F[id] ? ' is-filtered-out' : '') + (st.filter && F[id] ? ' is-match' : '') + (isNext ? ' is-next' : '') + (st.skill === id ? ' is-current' : '');
       var node = h('div', { 'class': cls, 'data-id': id, style: regionStyle(k.unit) });
-      var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [student && sb.svg ? lineIcon(sb.svg, sb.icon, 'te-skill__icon') : h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), ' ' + sb.words])];
+      var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [student && sb.svg ? lineIcon(sb.svg, sb.icon, 'te-skill__icon') : h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), h('span', { 'class': 'te-skill__word', text: ' ' + sb.words })])];
       var label = nameOf(id) + '. ' + sb.words + '.';
       if (S && (sb.code === 'working' || student && sb.code === 'open' && leftToDo(S.view[id]).length)) {
         var v = S.view[id], dots = h('span', { 'class': 'te-dots', 'aria-hidden': 'true' }), mine = student ? W('tx-own', { n: Math.min(v.clean, v.need), need: v.need }) : v.clean + ' of ' + v.need + ' on your own';
