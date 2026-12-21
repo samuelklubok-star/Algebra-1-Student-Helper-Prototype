@@ -163,11 +163,11 @@
     // openOnLoad / openSkip: the opening check-up (the owner's decision of December 20, 2026: "the app starts with the
     // diagnostic"; it reverses the November 2026 rule that the check-up is optional and never the way in). With
     // openOnLoad on the full page (core off; the core page, version 1, opens as it did) opens on the quick check-up's first
-    // card on the Skill tree tab, with "Skip for now" and "I have a save code" under it; false brings back the older start
+    // card on the Skill tree tab, with "I have a save code" under it and no skip (the owner's rule); false brings back the older start
     // (Practice, the opening sample, "Today's session" first). openSkip: the address keys of a teacher's link that chooses
     // problems (src/links.js parse): with any of them the page opens the teacher's problems and no check-up (?unit=, ?lang=,
-    // ?class= and ?teacher=1 alone do not skip it). "Skip for now", a save code loaded from the first card and a finished
-    // or stopped check-up end it for the visit; the page stores nothing, so a fresh load opens it again. Quick mode only.
+    // ?class= and ?teacher=1 alone do not skip it). A save code loaded from the first card or a finished check-up ends it
+    // for the visit; the page stores nothing, so a fresh load opens it again. Quick mode only.
     diagnostic: { mode: 'quick', openOnLoad: true, openSkip: ['set', 'p', 'skill', 'standard'], maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       quick: {
         branches: ['foundations', 'linear-equations', 'expressions', 'linear-functions', 'functions'],
