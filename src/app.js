@@ -943,6 +943,10 @@
     // (and "Today's session" on a step with no sheet: its review, its worked example, its closing screen)
     // core (resolved K21 §3): the worksheet level is the box alone until its problem is in (the read-back included)
     var coreOwn = coreOn() && state.topic === 'custom' && !state.custom;
+    // "Marked Work": from 64rem the problems are a narrow contents column beside the sheet; a way to practice with a
+    // screen of its own (My own problem, Find the mistake, Which move comes first?, Like terms practice) takes the
+    // sheet's width over it instead (src/style.css, #pick-panel[data-wide])
+    if ($('pick-panel')) $('pick-panel').toggleAttribute('data-wide', pfIsMode(state.topic));
     document.documentElement.classList.remove('is-projector');   // "Find the mistake" puts it back while its round is projected
     $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
     $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;

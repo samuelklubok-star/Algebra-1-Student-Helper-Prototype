@@ -2301,17 +2301,19 @@ body:has(> .page--app) { background: var(--sheet); }
   #view-practice { display: grid; grid-template-columns: 13rem minmax(0, 1fr); grid-template-rows: repeat(12, auto) 1fr; column-gap: var(--space-6); row-gap: 0; align-items: start; }
   #view-practice > * { grid-column: 2; margin-bottom: var(--space-5); }
   /* the problems as a book's contents: kinds as small headings, problems as lines, the open one marked in the margin */
-  #view-practice > #pick-panel { grid-column: 1; grid-row: 1 / -1; position: sticky; top: var(--space-4); max-height: calc(100vh - 2rem); overflow: auto; padding: var(--space-2) var(--space-2) var(--space-4) 0; margin-bottom: 0; }
-  #pick-panel .tabs, #pick-panel #mode-tabs { flex-direction: column; flex-wrap: nowrap; gap: 0; }
-  #pick-panel .tab { width: 100%; justify-content: flex-start; border: 0; border-left: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; padding: var(--space-1) var(--space-2); min-height: 44px; font-weight: 600; font-size: var(--step-0); color: var(--ink-2); }
-  #pick-panel .tab[aria-selected="true"] { border-left-color: var(--pen); background: none; box-shadow: none; color: var(--ink); }
-  #pick-panel .tab:hover:not([aria-selected="true"]) { background: none; color: var(--ink); border-left-color: var(--rule-strong); }
-  #pick-panel .problems { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--rule); margin-top: var(--space-2); }
-  #pick-panel .problem-btn { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); position: relative; font-size: var(--step--1); }
-  #pick-panel .problem-btn:hover { box-shadow: none; background: var(--pen-soft); }
-  #pick-panel .problem-btn[aria-pressed="true"] { background: none; box-shadow: none; color: var(--ink); font-weight: 700; }
-  #pick-panel .problem-btn[aria-pressed="true"]::before { content: '\25B8'; content: '\25B8' / ''; position: absolute; left: 0; top: var(--space-2); color: var(--pen); }
-  #pick-panel .pick-fold__note { padding-left: 0; margin: 0; }
+  #view-practice > #pick-panel:not([data-wide]) { grid-column: 1; grid-row: 1 / -1; position: sticky; top: var(--space-4); max-height: calc(100vh - 2rem); overflow: auto; padding: var(--space-2) var(--space-2) var(--space-4) 0; margin-bottom: 0; }
+  #pick-panel:not([data-wide]) .tabs, #pick-panel:not([data-wide]) #mode-tabs { flex-direction: column; flex-wrap: nowrap; gap: 0; }
+  #pick-panel:not([data-wide]) .tab { width: 100%; justify-content: flex-start; border: 0; border-left: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; padding: var(--space-1) var(--space-2); min-height: 44px; font-weight: 600; font-size: var(--step-0); color: var(--ink-2); }
+  #pick-panel:not([data-wide]) .tab[aria-selected="true"] { border-left-color: var(--pen); background: none; box-shadow: none; color: var(--ink); }
+  #pick-panel:not([data-wide]) .tab:hover:not([aria-selected="true"]) { background: none; color: var(--ink); border-left-color: var(--rule-strong); }
+  #pick-panel:not([data-wide]) .problems { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--rule); margin-top: var(--space-2); }
+  #pick-panel:not([data-wide]) .problem-btn { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); position: relative; font-size: var(--step--1); }
+  #pick-panel:not([data-wide]) .problem-btn:hover { box-shadow: none; background: var(--pen-soft); }
+  #pick-panel:not([data-wide]) .problem-btn[aria-pressed="true"] { background: none; box-shadow: none; color: var(--ink); font-weight: 700; }
+  #pick-panel:not([data-wide]) .problem-btn[aria-pressed="true"]::before { content: '\25B8'; content: '\25B8' / ''; position: absolute; left: 0; top: var(--space-2); color: var(--pen); }
+  #pick-panel:not([data-wide]) .pick-fold__note { padding-left: 0; margin: 0; }
+  /* a way to practice with a screen of its own: the panel takes the sheet's width, over the sheet */
+  #view-practice:has(> #pick-panel[data-wide]:not([hidden])) { grid-template-columns: 0 minmax(0, 1fr); column-gap: 0; }
 }
 
 /* the problem picker on a phone: one quiet "Problems" disclosure over the sheet */
@@ -2583,6 +2585,9 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .lost-next { border-top-color: var(--rule); }
 .page--app .lost-next__text { font-family: var(--font-heading); }
 @media (forced-colors: active) { .page--app .lost-panel { border-inline-start-color: CanvasText; } .page--app .lost-line[aria-expanded="true"] { box-shadow: none; } }
+
+/* the class bar: a ruled strip under the header, not a tinted box */
+.page--app .class-bar { background: none; border: 0; border-block: 1px solid var(--rule); border-radius: 0; padding-inline: 0; }
 
 /* Visual models (src/pictures.js): algebra tiles, term groups, number lines, symbol chips.
    Builds on the tokens in style.css (--sheet, --ink, --ink-2, --ink-3, --font-body).
@@ -37683,6 +37688,7 @@ StepCheckBoot.add("app.js", (function () {
   function renderTopicBody() {
     var body = clear($('topic-body'));
     var coreOwn = coreOn() && state.topic === 'custom' && !state.custom;
+    if ($('pick-panel')) $('pick-panel').toggleAttribute('data-wide', pfIsMode(state.topic));
     document.documentElement.classList.remove('is-projector');
     $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
     $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
