@@ -2144,7 +2144,7 @@ body:has(> .page--app) { background: var(--sheet); }
   .page--app #ss-box:not([data-mode="run"]) .ss-acts { display: contents; }
   .page--app #ss-box:not([data-mode="run"]) .ss-title { grid-column: 1; grid-row: 1; }
   .page--app #ss-box:not([data-mode="run"]) #ss-start { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: var(--space-1); }
-  .page--app #ss-box:not([data-mode="run"]) .ss-note { grid-column: 1 / -1; grid-row: 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: var(--step--1); }
+  .page--app #ss-box:not([data-mode="run"]) .ss-note { grid-column: 1 / -1; grid-row: 2; font-size: var(--step--1); }
   .page--app #ss-box:not([data-mode="run"]) #ss-not-today { grid-column: 2; grid-row: 1; justify-self: end; padding-inline: 0; }
   .page--app #ss-box:not([data-mode="run"]) > .ss-head > :not(.ss-title):not(.ss-note):not(.ss-acts) { grid-column: 1 / -1; }
   .page--app .ss { padding-block: var(--space-2); }
@@ -2409,6 +2409,8 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .game-row--today .quest h3 { display: block; }
 .te-student .te-badge--quest { background: none; border: 0; padding: 0; font-weight: 600; color: var(--ink-2); }
 .te-student .te-badge--quest svg, .te-student .te-badge--quest .te-ico { display: none; }
+.page--app .ss-opt, .page--app .pr-save { margin: 0; }
+@container app (min-width: 72rem) { #view-practice > .ss-opt, #view-practice > .pr-save { margin-bottom: var(--space-2); } }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;

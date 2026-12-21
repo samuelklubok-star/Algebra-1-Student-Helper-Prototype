@@ -2153,7 +2153,7 @@ body:has(> .page--app) { background: var(--sheet); }
   .page--app #ss-box:not([data-mode="run"]) .ss-acts { display: contents; }
   .page--app #ss-box:not([data-mode="run"]) .ss-title { grid-column: 1; grid-row: 1; }
   .page--app #ss-box:not([data-mode="run"]) #ss-start { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: var(--space-1); }
-  .page--app #ss-box:not([data-mode="run"]) .ss-note { grid-column: 1 / -1; grid-row: 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: var(--step--1); }
+  .page--app #ss-box:not([data-mode="run"]) .ss-note { grid-column: 1 / -1; grid-row: 2; font-size: var(--step--1); }
   .page--app #ss-box:not([data-mode="run"]) #ss-not-today { grid-column: 2; grid-row: 1; justify-self: end; padding-inline: 0; }
   .page--app #ss-box:not([data-mode="run"]) > .ss-head > :not(.ss-title):not(.ss-note):not(.ss-acts) { grid-column: 1 / -1; }
   .page--app .ss { padding-block: var(--space-2); }
@@ -2418,6 +2418,8 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .game-row--today .quest h3 { display: block; }
 .te-student .te-badge--quest { background: none; border: 0; padding: 0; font-weight: 600; color: var(--ink-2); }
 .te-student .te-badge--quest svg, .te-student .te-badge--quest .te-ico { display: none; }
+.page--app .ss-opt, .page--app .pr-save { margin: 0; }
+@container app (min-width: 72rem) { #view-practice > .ss-opt, #view-practice > .pr-save { margin-bottom: var(--space-2); } }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
@@ -3127,11 +3129,9 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 
   <section class="ss" id="ss-box" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
 
-  <div class="ss-opt" id="ss-opt" hidden></div>
 
   <div class="rv-slot" id="rv-slot-top" hidden></div>
 
-  <div class="pr-save" id="pr-save" hidden></div>
 
   <section class="panel" id="pick-panel" aria-labelledby="pick-title">
     <h2 class="step-title" id="pick-title"><span class="step-no" aria-hidden="true">1</span><span data-i18n="step1">Pick a problem</span></h2>
@@ -3216,6 +3216,9 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 
 
   <div class="rv-slot" id="rv-slot-after" hidden></div>
+
+  <div class="ss-opt" id="ss-opt" hidden></div>
+  <div class="pr-save" id="pr-save" hidden></div>
 
   <div class="session" id="session"></div>
   </div>

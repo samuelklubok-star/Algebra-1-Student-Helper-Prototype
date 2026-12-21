@@ -51,14 +51,10 @@
        for a new student too), and, while a session runs, its progress line and its step -->
   <section class="ss" id="ss-box" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
 
-  <!-- the optional quick check-up: one outlined button and its note (ssOptRender); away while a session has the tab -->
-  <div class="ss-opt" id="ss-opt" hidden></div>
 
   <!-- the "Quick review" card's place at the top of Practice (after "Not today" on today's session): empty until then -->
   <div class="rv-slot" id="rv-slot-top" hidden></div>
 
-  <!-- trial step 4: "Have a save code?" (src/app.js prSaveRender): a closed box until a code is loaded or the first Check -->
-  <div class="pr-save" id="pr-save" hidden></div>
 
   <section class="panel" id="pick-panel" aria-labelledby="pick-title">
     <h2 class="step-title" id="pick-title"><span class="step-no" aria-hidden="true">1</span><span data-i18n="step1">Pick a problem</span></h2>
@@ -167,6 +163,12 @@
 
   <!-- the "Quick review" card's place after a solved problem (its second offer): empty until then -->
   <div class="rv-slot" id="rv-slot-after" hidden></div>
+
+  <!-- after the sheet (second pass of the redesign: "Today" is one line, and nothing else stands before line 1): the
+       optional quick check-up and "Check work I already did" (ssOptRender; away while a session has the tab), then
+       "Have a save code?" (trial step 4, prSaveRender: a closed box) -->
+  <div class="ss-opt" id="ss-opt" hidden></div>
+  <div class="pr-save" id="pr-save" hidden></div>
 
   <div class="session" id="session"></div>
   </div>
