@@ -1846,7 +1846,7 @@ async function quickChecks(browser) {
     await qcOpen(page);
     const intro = await text(page, '#tree-diag');
     // (since December 20, 2026 the note says "A few quick cards." and never a number of minutes: "not like a standardized test")
-    ok('quick: the intro says what it is for and that it is short (the note under its optional button, no minutes), never "test"', intro.includes('Quick check-up') && intro.includes('Show what you already know, so you can skip ahead.') && intro.includes('Find where I start') &&
+    ok('quick: the intro says what it is for and that it is short (the note under its optional button, no minutes), never "test"', intro.includes('Quick check-up') && !intro.includes('Show what you already know') /* (second pass: the intro is cut; the button says it) */ && intro.includes('Find where I start') &&
       intro.includes('A few quick cards.') && !/minute/i.test(intro) && !/New here/.test(intro) && !/\btest\b|\bscore\b/i.test(intro), intro);
     await page.focus('#qc-start');
     await page.keyboard.press('Enter');
@@ -2083,7 +2083,7 @@ async function quickChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 700 }, query: '?lang=es' });
     await qcOpen(page);
-    ok('quick, Spanish: the intro', (await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-diag')).includes('Ver dónde empiezo') && (await text(page, '#tree-diag')).includes(require('../src/strings.js').es['qc-optional-note']) &&
+    ok('quick, Spanish: the intro', !(await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-diag')).includes('Ver dónde empiezo') && (await text(page, '#tree-diag')).includes(require('../src/strings.js').es['qc-optional-note']) &&
       !/prueba|examen|puntaje|calificación/i.test(await text(page, '#tree-diag')), await text(page, '#tree-diag'));
     await page.click('#qc-start');
     const es = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => b.textContent.replace(/^\W+/, '')));
@@ -5531,10 +5531,10 @@ async function sessionChecks(browser) {
     await page.click('#view-tab-tree');
     const tr0 = await page.evaluate(() => { const qs = document.getElementById('qc-start'), tb = document.getElementById('ss-tree');
       return { box: tb.hidden, after: !!(tb.compareDocumentPosition(document.getElementById('tree-diag')) & Node.DOCUMENT_POSITION_PRECEDING), target: (document.getElementById('ss-tree-note') || { dataset: {} }).dataset.skill, btn: (document.getElementById('ss-start-tree') || {}).textContent,
-        title: document.querySelector('#tree-diag h3').textContent, intro: document.querySelector('#tree-diag h3 + p').textContent, qc: qs.className, words: qs.textContent, desc: qs.getAttribute('aria-describedby'), note: (document.getElementById('qc-start-note') || {}).textContent || null,
+        title: document.querySelector('#tree-diag h3').textContent, intro: (document.querySelector('#tree-diag h3 + p') || {}).textContent || null, qc: qs.className, words: qs.textContent, desc: qs.getAttribute('aria-describedby'), note: (document.getElementById('qc-start-note') || {}).textContent || null,
         hud: !!document.getElementById('hud-practice'), pathGo: (document.getElementById('ss-path-go') || {}).className || '', questGo: (document.getElementById('ss-quest-go') || {}).className || '' }; });
     ok('session, new student: the world map\'s one primary start button is "Start today\'s session" (on the same skill), right after the check-up card (the tab\'s order is kept)', (await primaries(page, 'tree')).join() === 'ss-start-tree' && !tr0.box && tr0.after && tr0.btn.includes(STR.en['ss-start']) && tr0.target === target0, JSON.stringify(tr0) + (await primaries(page, 'tree')));
-    ok('session, new student: the tree\'s check-up card says "Quick check-up" (not "New here?"); its button is outlined and labelled optional, with the minutes in its note', tr0.title === STR.en['qc-title'] && tr0.intro === STR.en['qc-intro'] && /btn--ghost/.test(tr0.qc) && !/btn--primary/.test(tr0.qc) &&
+    ok('session, new student: the tree\'s check-up card says "Quick check-up" (not "New here?"); its button is outlined and labelled optional, with the minutes in its note', tr0.title === STR.en['qc-title'] && tr0.intro === null /* (second pass: the intro is cut; the button says it) */ && /btn--ghost/.test(tr0.qc) && !/btn--primary/.test(tr0.qc) &&
       tr0.words === STR.en['qc-start'] && tr0.desc === 'qc-start-note' && tr0.note === fill('en', 'qc-optional-note', { minutes: QK_MIN }), JSON.stringify(tr0));
     ok('session, new student: "Next on your path" and the quest box name the skill with no button of their own (review 4.9: the map\'s session box is the tab\'s one session button; no "Practice this skill")', !tr0.hud && !tr0.pathGo && !tr0.questGo, JSON.stringify(tr0));
     ok('session: the quest title has no minutes ("Today’s quest")', (await text(page, '#tree-quest h3')).replace(/^\W+/, '') === 'Today’s quest' && !/minute/i.test(await text(page, '#tree-quest')), await text(page, '#tree-quest'));
@@ -5845,7 +5845,10 @@ async function sessionChecks(browser) {
     v = await ss(page);
     ok('session, last question: the first Check that finds it finished decides: "You solved it on your first check." (the focus on it), then "Finish today’s session"', v.sure.decided === 'true' && v.sure.verdict.includes(STR.en['ss-exit-right']) && v.focus === 'ss-exit-verdict' && idOf(v.sure.buttons) === 'ss-finish' &&
       v.sure.buttons[0].words.includes(STR.en['ss-finish']) && !v.skip && tall(v.sure.buttons), JSON.stringify(v.sure));
-    ok('session, last question: after the first Check the usual feedback and help are back (the marks, "You solved it", "See an example", "What’s next?", the sample work)', v.marks.every((x) => x === 'ok') && v.fb.includes(require('../src/strings.js').en['done-t']) && v.help.example && v.help.next && v.help.sample && v.notes.length === 0, JSON.stringify(v.help) + JSON.stringify(v.marks));
+    // (second pass of the redesign: on finished work "What's next?" and "See an example" step aside for "Next problem"; the
+    // session's hide list no longer holds them: they are not hidden by it, and come back with an edit)
+    const helpBack = await page.evaluate(() => ['btn-next', 'btn-example'].every((id) => !document.getElementById(id).hidden));
+    ok('session, last question: after the first Check the usual feedback and help are back (the marks, "You solved it", "See an example", "What’s next?", the sample work)', v.marks.every((x) => x === 'ok') && v.fb.includes(require('../src/strings.js').en['done-t']) && helpBack && v.help.sample && v.notes.length === 0, JSON.stringify(v.help) + JSON.stringify(v.marks));
     await treeOpen(page, TARGET);
     ok('session, last question: ... and the skill\'s "Find the mistake" box is back on the tree', await page.evaluate(() => !!document.getElementById('tree-find')));
     await page.click('#view-tab-practice');

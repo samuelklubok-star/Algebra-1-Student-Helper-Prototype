@@ -2425,6 +2425,23 @@ body:has(> .page--app) { background: var(--sheet); }
   .gl-pop__tag, .school-note, .eyebrow, .ss-line, .row.is-after .row-note, .cl-why__mark) { font-style: normal; }
 .te-student :is(.te-badge--here, .te-row__label) { font-style: normal; }
 .page--app .hint[data-sign] ~ .hint[data-sign]::after { content: none; }
+#qc-new svg, #qc-new .icon { display: none; }
+.page--app :is(.find-xp, .tree-find__n, .nm-xp, .nm-lit, .tree-strip__named, .tree-named, .tree-node__named, .tree-node__start) :is(svg, .icon, .ico) { display: none; }
+.page--app .find-xp { font-weight: 400; color: var(--ink-2); font-size: var(--step--1); }
+.page--app :is(.us-skill, .nm-chip, .nm-count, .nm-row__icon, .nm-chip__x) { border-radius: var(--radius); }
+.page--app .us-skill :is(svg, .icon) { display: none; }
+.page--app .tree-node__start { background: none; color: var(--ink-2); padding: 0; font-weight: 600; }
+.te-student .te-badge--here { border-left: 0; padding: 0; font-weight: 600; color: var(--ink-2); }
+.te-student .te-badge--here :is(svg, .te-ico) { display: none; }
+@media (forced-colors: active) { .page--app .tree-node__start { forced-color-adjust: auto; background: none; color: CanvasText; } }
+.page--app .session .chip { display: inline; border: 0; border-radius: 0; padding: 0; background: none; font-weight: 400; min-height: 0; }
+.page--app .session .chip + .chip::before { content: ' \00b7 '; content: ' \00b7 ' / ''; color: var(--ink-3); }
+@media (forced-colors: active) { .page--app .session .chip { border: 0; } }
+.page--app .own-ex { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding-inline: 0; justify-content: flex-start; color: var(--pen); font-family: var(--font-math); }
+.page--app .own-ex:hover { background: none; text-decoration: underline; }
+.page--app .ask__step { border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; box-shadow: none; padding: var(--space-3) 0 0; }
+.page--app .ask__hint, .page--app .which-fb, .page--app .find-msg, .page--app .rg-note, .page--app .rg-end__lines, .page--app .own-reading { border-left: 0; background: none; padding-left: 0; border-radius: 0; }
+@media (forced-colors: active) { .page--app .ask__step { border-top-color: CanvasText; } }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
