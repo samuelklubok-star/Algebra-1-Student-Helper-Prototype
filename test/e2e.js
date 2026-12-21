@@ -17082,7 +17082,11 @@ async function lookDisplayChecks(browser) {
   const looks = (page) => page.evaluate(() => {
     document.getAnimations().forEach((x) => { if (typeof CSSTransition !== 'undefined' && x instanceof CSSTransition) x.finish(); });
     const p = document.querySelector('.btn--primary'), cs = p ? getComputedStyle(p) : null;
-    return { primaryBg: cs && cs.backgroundColor, primaryInk: cs && cs.color, body: getComputedStyle(document.body).backgroundColor, rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize) };
+    // (second pass of the redesign: the dark theme's filled button is a relative OKLCH colour; every colour is read back
+    // as rgb() through a canvas, so the contrast is measured on what is drawn)
+    const cv = document.createElement('canvas').getContext('2d');
+    const norm = (c) => { if (!c || /^rgba?\(/.test(c)) return c; cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return 'rgb(' + d[0] + ', ' + d[1] + ', ' + d[2] + ')'; };
+    return { primaryBg: cs && norm(cs.backgroundColor), primaryInk: cs && norm(cs.color), body: getComputedStyle(document.body).backgroundColor, rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize) };
   });
   const isOpen = (page) => page.evaluate(() => { const p = document.getElementById('display-panel'), b = document.getElementById('display-toggle'); return !p.hidden && b.getAttribute('aria-expanded') === 'true'; });
   const openPanel = async (page) => { if (!(await isOpen(page))) await page.click('#display-toggle'); await page.waitForSelector('#display-panel fieldset'); };

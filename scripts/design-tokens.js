@@ -216,7 +216,7 @@ const ROLES = [
   ['rule', 'Hairlines: rules between parts, the sheet\'s edge (decorative: never the only boundary of a control)'],
   ['rule-strong', 'Borders that are the boundary of a control: outlined buttons, inputs (3:1)'],
   ['swatch-teal', 'The Display panel\'s blue-black pen dot: that pen\'s ink (beside the word "Blue-black")'],
-  ['swatch-coral', 'The Display panel\'s red pen dot: that pen\'s ink (beside the word "Red")'],
+  ['swatch-coral', 'The Display panel\'s brown pen dot: that pen\'s ink (beside the word "Brown"; the accent id stays coral)'],
   ['swatch-violet', 'The Display panel\'s purple pen dot: that pen\'s ink (beside the word "Purple")'],
   ['swatch-blue', 'The Display panel\'s blue pen dot: that pen\'s ink (beside the word "Blue")'],
   ['swatch-green', 'The Display panel\'s teal pen dot: that pen\'s ink (beside the word "Teal")']

@@ -25,7 +25,7 @@ The media block and the `[data-theme="dark"]` block hold the same values in the 
 "lamplight", not an inversion: a warm charcoal desk, the paper a step lighter, light graphite ink, a softer grid.
 
 **Pens (the Display panel's "Pen color").** `data-accent` on `<html>` is the colour of the student's own pen: blue-black
-is the default (no attribute, or the slot's old id `teal`), then `coral` = red, `violet` = purple, `blue` = blue, `green` =
+is the default (no attribute, or the slot's old id `teal`), then `coral` = brown (a plum-brown ink since the second pass: red is the teacher's colour), `violet` = purple, `blue` = blue, `green` =
 teal ink (the ids are kept as hooks). A pen changes only `--pen`, `--pen-ink`, `--pen-soft`, and `--focus` through
 `--pen`: paper, graphite, the teacher's green, the highlighter, picture colors and region colors never change. Each pen
 stays at least 30 degrees of OKLCH hue from the green and the amber (checked). Each pen has a light and a dark set; the
@@ -113,7 +113,7 @@ Light is the default; dark follows `prefers-color-scheme: dark` unless `data-the
 | `--rule` | Hairlines: rules between parts, the sheet's edge (decorative: never the only boundary of a control) | `#dcd5c5` | `#403b34` | 1.39 / 1.31 on `--sheet` |
 | `--rule-strong` | Borders that are the boundary of a control: outlined buttons, inputs (3:1) | `#827c70` | `#8d8678` | 3.94 / 4.02 on `--sheet` |
 | `--swatch-teal` | The Display panel's blue-black pen dot: that pen's ink (beside the word "Blue-black") | `#1e3a6e` | `#a9c0ec` | 10.58 / 7.91 on `--sheet` |
-| `--swatch-coral` | The Display panel's red pen dot: that pen's ink (beside the word "Red") | `#9e2a33` | `#f2a0a4` | 7.05 / 7.15 on `--sheet` |
+| `--swatch-coral` | The Display panel's brown pen dot: that pen's ink (beside the word "Brown"; the accent id stays coral) | `#5d3f4a` | `#d9b0c0` | 8.77 / 7.55 on `--sheet` |
 | `--swatch-violet` | The Display panel's purple pen dot: that pen's ink (beside the word "Purple") | `#57399a` | `#c6b2f2` | 8.12 / 7.64 on `--sheet` |
 | `--swatch-blue` | The Display panel's blue pen dot: that pen's ink (beside the word "Blue") | `#1d55b4` | `#92b6ff` | 6.63 / 7.16 on `--sheet` |
 | `--swatch-green` | The Display panel's teal pen dot: that pen's ink (beside the word "Teal") | `#0c626c` | `#7fd0d4` | 6.70 / 8.21 on `--sheet` |
@@ -126,8 +126,8 @@ An accent (`data-accent` on `<html>`) changes only `--pen`, `--pen-ink`, `--pen-
 |---|---|---|---|---|---|---|---|---|---|
 | teal | light | `#1e3a6e` | `#ffffff` | `#e7ebf2` | 11.14 | 10.58 | 9.36 | 9.31 | 5.20 |
 | teal | dark | `#a9c0ec` | `#1b1a17` | `#2b3140` | 9.48 | 7.91 | 10.11 | 7.08 | 5.43 |
-| coral | light | `#9e2a33` | `#ffffff` | `#f6e6e5` | 7.41 | 7.05 | 6.23 | 6.13 | 5.14 |
-| coral | dark | `#f2a0a4` | `#1b1a17` | `#3e2a2b` | 8.57 | 7.15 | 9.14 | 6.58 | 5.59 |
+| coral | light | `#5d3f4a` | `#ffffff` | `#f1e8ec` | 9.23 | 8.77 | 7.75 | 7.69 | 5.18 |
+| coral | dark | `#d9b0c0` | `#1b1a17` | `#3a2c33` | 9.05 | 7.55 | 9.66 | 6.88 | 5.53 |
 | violet | light | `#57399a` | `#ffffff` | `#ece7f5` | 8.55 | 8.12 | 7.18 | 7.05 | 5.12 |
 | violet | dark | `#c6b2f2` | `#1b1a17` | `#322c41` | 9.16 | 7.64 | 9.77 | 7.03 | 5.58 |
 | blue | light | `#1d55b4` | `#ffffff` | `#e4ebf7` | 6.98 | 6.63 | 5.86 | 5.82 | 5.19 |
@@ -166,7 +166,7 @@ The lowest ratio over the five accents, in light and dark. Text needs 4.5:1; bor
 | text | `--ink-3` | `--neutral-soft` | 4.5:1 | 5.08 | 5.49 |
 | text | `--ink-3` | `--celebrate-soft` | 4.5:1 | 5.18 | 5.49 |
 | text | `--sheet` | `--ink` | 4.5:1 | 14.41 | 11.90 |
-| text | `--pen-ink` | `--pen` | 4.5:1 | 6.98 | 8.57 |
+| text | `--pen-ink` | `--pen` | 4.5:1 | 6.98 | 8.58 |
 | text | `--on-mark` | `--mark` | 4.5:1 | 9.56 | 9.56 |
 | text | `--on-celebrate` | `--celebrate` | 4.5:1 | 6.33 | 9.49 |
 | text | `--ok` | `--sheet` | 4.5:1 | 6.01 | 7.92 |
@@ -178,13 +178,13 @@ The lowest ratio over the five accents, in light and dark. Text needs 4.5:1; bor
 | text | `--warn` | `--mark-soft` | 4.5:1 | 5.51 | 6.83 |
 | text | `--neutral` | `--sheet` | 4.5:1 | 5.91 | 6.07 |
 | text | `--neutral` | `--neutral-soft` | 4.5:1 | 5.08 | 5.49 |
-| text | `--pen` | `--sheet` | 4.5:1 | 6.63 | 7.15 |
-| text | `--pen` | `--desk` | 4.5:1 | 5.86 | 9.14 |
+| text | `--pen` | `--sheet` | 4.5:1 | 6.63 | 7.16 |
+| text | `--pen` | `--desk` | 4.5:1 | 5.86 | 9.16 |
 | text | `--pen` | `--pen-soft` | 4.5:1 | 5.82 | 6.39 |
-| border / icon | `--pen` | `--sheet` | 3:1 | 6.63 | 7.15 |
-| border / icon | `--pen` | `--desk` | 3:1 | 5.86 | 9.14 |
-| border / icon | `--focus` | `--sheet` | 3:1 | 6.63 | 7.15 |
-| border / icon | `--focus` | `--desk` | 3:1 | 5.86 | 9.14 |
+| border / icon | `--pen` | `--sheet` | 3:1 | 6.63 | 7.16 |
+| border / icon | `--pen` | `--desk` | 3:1 | 5.86 | 9.16 |
+| border / icon | `--focus` | `--sheet` | 3:1 | 6.63 | 7.16 |
+| border / icon | `--focus` | `--desk` | 3:1 | 5.86 | 9.16 |
 | border / icon | `--ok` | `--sheet` | 3:1 | 6.01 | 7.92 |
 | border / icon | `--ok` | `--desk` | 3:1 | 5.32 | 10.12 |
 | border / icon | `--warn` | `--sheet` | 3:1 | 6.17 | 8.61 |
@@ -195,7 +195,7 @@ The lowest ratio over the five accents, in light and dark. Text needs 4.5:1; bor
 | border / icon | `--celebrate` | `--sheet` | 3:1 | 6.01 | 7.92 |
 | border / icon | `--celebrate` | `--desk` | 3:1 | 5.32 | 10.12 |
 | border / icon | `--swatch-teal` | `--sheet` | 3:1 | 10.58 | 7.91 |
-| border / icon | `--swatch-coral` | `--sheet` | 3:1 | 7.05 | 7.15 |
+| border / icon | `--swatch-coral` | `--sheet` | 3:1 | 8.77 | 7.55 |
 | border / icon | `--swatch-violet` | `--sheet` | 3:1 | 8.12 | 7.64 |
 | border / icon | `--swatch-blue` | `--sheet` | 3:1 | 6.63 | 7.16 |
 | border / icon | `--swatch-green` | `--sheet` | 3:1 | 6.70 | 8.21 |

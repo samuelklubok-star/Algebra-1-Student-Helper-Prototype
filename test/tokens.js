@@ -150,7 +150,8 @@ ok(/\.btn\s*\{[^}]*border-radius:\s*var\(--radius\)/.test(T.files['src/style.css
 // least 30 degrees of OKLCH hue from --ok and from --warn, in light and dark (docs/design-direction.md, "accent picker")
 K.ACCENTS.forEach((a) => ['light', 'dark'].forEach((m) => {
   const t = K.theme(T, m, a), hp = K.oklch(t.pen).h;
-  ['ok', 'warn', 'mark'].forEach((n) => { const d = K.hueDiff(hp, K.oklch(t[n]).h); ok(d >= 30, 'pens, ' + m + ': the ' + a + ' pen ' + t.pen + ' is ' + d.toFixed(1) + '° of hue from --' + n + ' ' + t[n] + ' (needs 30°)'); });
+  // (second pass of the redesign: the margin rule too, so no pen reads as the teacher's red)
+  ['ok', 'warn', 'mark', 'margin-rule'].forEach((n) => { const d = K.hueDiff(hp, K.oklch(t[n]).h); ok(d >= 30, 'pens, ' + m + ': the ' + a + ' pen ' + t.pen + ' is ' + d.toFixed(1) + '° of hue from --' + n + ' ' + t[n] + ' (needs 30°)'); });
 }));
 
 // ------------------------------------------------------------------ the doc

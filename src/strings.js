@@ -24,7 +24,7 @@
     // the header's Display button and its panel (friendly look, step 5): accent, light or dark, text size and sound, for
     // this visit only (nothing is stored)
     'dp-btn': 'Display', 'dp-title': 'Display', 'dp-note': 'Your choices last until you close this page.', 'dp-close': 'Close',
-    'dp-accent': 'Pen color', 'dp-accent-teal': 'Blue-black', 'dp-accent-coral': 'Red', 'dp-accent-violet': 'Purple', 'dp-accent-blue': 'Blue', 'dp-accent-green': 'Teal',
+    'dp-accent': 'Pen color', 'dp-accent-teal': 'Blue-black', 'dp-accent-coral': 'Brown', 'dp-accent-violet': 'Purple', 'dp-accent-blue': 'Blue', 'dp-accent-green': 'Teal',
     'dp-theme': 'Light or dark', 'dp-theme-device': 'Same as my device', 'dp-theme-light': 'Light', 'dp-theme-dark': 'Dark',
     'dp-text': 'Text size', 'dp-text-default': 'Default', 'dp-text-large': 'Large', 'dp-text-xl': 'Extra large',
     'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.',
@@ -1812,7 +1812,7 @@
     'boot-wait': 'Cargando…',
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
     'dp-btn': 'Pantalla', 'dp-title': 'Pantalla', 'dp-note': 'Tus opciones duran hasta que cierres esta página.', 'dp-close': 'Cerrar',
-    'dp-accent': 'Color de la tinta', 'dp-accent-teal': 'Azul oscuro', 'dp-accent-coral': 'Rojo', 'dp-accent-violet': 'Morado', 'dp-accent-blue': 'Azul', 'dp-accent-green': 'Verde azulado',
+    'dp-accent': 'Color de la tinta', 'dp-accent-teal': 'Azul oscuro', 'dp-accent-coral': 'Marrón', 'dp-accent-violet': 'Morado', 'dp-accent-blue': 'Azul', 'dp-accent-green': 'Verde azulado',
     'dp-theme': 'Claro u oscuro', 'dp-theme-device': 'Como mi dispositivo', 'dp-theme-light': 'Claro', 'dp-theme-dark': 'Oscuro',
     'dp-text': 'Tamaño del texto', 'dp-text-default': 'Normal', 'dp-text-large': 'Grande', 'dp-text-xl': 'Muy grande',
     'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestra o maestro apagó el sonido en este dispositivo.',

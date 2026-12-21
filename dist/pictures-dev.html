@@ -35,7 +35,7 @@
   --neutral-soft: #ece8de;
   --rule: #dcd5c5;
   --rule-strong: #827c70;
-  --swatch-teal: #1e3a6e; --swatch-coral: #9e2a33; --swatch-violet: #57399a; --swatch-blue: #1d55b4; --swatch-green: #0c626c;
+  --swatch-teal: #1e3a6e; --swatch-coral: #5d3f4a; --swatch-violet: #57399a; --swatch-blue: #1d55b4; --swatch-green: #0c626c;
   --shadow-1: none;
   --shadow-2: 0 1px 2px rgba(48, 36, 20, .08), 0 10px 28px rgba(48, 36, 20, .14);
   --shadow: var(--shadow-1);
@@ -79,7 +79,7 @@
     --ok: #8fcda6; --ok-soft: #24342a; --warn: #efc15e; --warn-soft: #433820;
     --neutral-soft: #33302b;
     --rule: #403b34; --rule-strong: #8d8678;
-    --swatch-teal: #a9c0ec; --swatch-coral: #f2a0a4; --swatch-violet: #c6b2f2; --swatch-blue: #92b6ff; --swatch-green: #7fd0d4;
+    --swatch-teal: #a9c0ec; --swatch-coral: #d9b0c0; --swatch-violet: #c6b2f2; --swatch-blue: #92b6ff; --swatch-green: #7fd0d4;
     --shadow-1: none;
     --shadow-2: 0 1px 2px rgba(8, 6, 2, .4), 0 10px 28px rgba(8, 6, 2, .5);
     color-scheme: dark;
@@ -94,22 +94,22 @@
   --ok: #8fcda6; --ok-soft: #24342a; --warn: #efc15e; --warn-soft: #433820;
   --neutral-soft: #33302b;
   --rule: #403b34; --rule-strong: #8d8678;
-  --swatch-teal: #a9c0ec; --swatch-coral: #f2a0a4; --swatch-violet: #c6b2f2; --swatch-blue: #92b6ff; --swatch-green: #7fd0d4;
+  --swatch-teal: #a9c0ec; --swatch-coral: #d9b0c0; --swatch-violet: #c6b2f2; --swatch-blue: #92b6ff; --swatch-green: #7fd0d4;
   --shadow-1: none;
   --shadow-2: 0 1px 2px rgba(8, 6, 2, .4), 0 10px 28px rgba(8, 6, 2, .5);
   color-scheme: dark;
 }
-:root[data-accent="coral"] { --pen: #9e2a33; --pen-ink: #ffffff; --pen-soft: #f6e6e5; }
+:root[data-accent="coral"] { --pen: #5d3f4a; --pen-ink: #ffffff; --pen-soft: #f1e8ec; }
 :root[data-accent="violet"] { --pen: #57399a; --pen-ink: #ffffff; --pen-soft: #ece7f5; }
 :root[data-accent="blue"] { --pen: #1d55b4; --pen-ink: #ffffff; --pen-soft: #e4ebf7; }
 :root[data-accent="green"] { --pen: #0c626c; --pen-ink: #ffffff; --pen-soft: #e0eeee; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"])[data-accent="coral"] { --pen: #f2a0a4; --pen-ink: #1b1a17; --pen-soft: #3e2a2b; }
+  :root:not([data-theme="light"])[data-accent="coral"] { --pen: #d9b0c0; --pen-ink: #1b1a17; --pen-soft: #3a2c33; }
   :root:not([data-theme="light"])[data-accent="violet"] { --pen: #c6b2f2; --pen-ink: #1b1a17; --pen-soft: #322c41; }
   :root:not([data-theme="light"])[data-accent="blue"] { --pen: #92b6ff; --pen-ink: #1b1a17; --pen-soft: #26314a; }
   :root:not([data-theme="light"])[data-accent="green"] { --pen: #7fd0d4; --pen-ink: #1b1a17; --pen-soft: #213a3b; }
 }
-:root[data-theme="dark"][data-accent="coral"] { --pen: #f2a0a4; --pen-ink: #1b1a17; --pen-soft: #3e2a2b; }
+:root[data-theme="dark"][data-accent="coral"] { --pen: #d9b0c0; --pen-ink: #1b1a17; --pen-soft: #3a2c33; }
 :root[data-theme="dark"][data-accent="violet"] { --pen: #c6b2f2; --pen-ink: #1b1a17; --pen-soft: #322c41; }
 :root[data-theme="dark"][data-accent="blue"] { --pen: #92b6ff; --pen-ink: #1b1a17; --pen-soft: #26314a; }
 :root[data-theme="dark"][data-accent="green"] { --pen: #7fd0d4; --pen-ink: #1b1a17; --pen-soft: #213a3b; }
@@ -16895,7 +16895,7 @@ html { scrollbar-gutter: stable; }
     // the header's Display button and its panel (friendly look, step 5): accent, light or dark, text size and sound, for
     // this visit only (nothing is stored)
     'dp-btn': 'Display', 'dp-title': 'Display', 'dp-note': 'Your choices last until you close this page.', 'dp-close': 'Close',
-    'dp-accent': 'Pen color', 'dp-accent-teal': 'Blue-black', 'dp-accent-coral': 'Red', 'dp-accent-violet': 'Purple', 'dp-accent-blue': 'Blue', 'dp-accent-green': 'Teal',
+    'dp-accent': 'Pen color', 'dp-accent-teal': 'Blue-black', 'dp-accent-coral': 'Brown', 'dp-accent-violet': 'Purple', 'dp-accent-blue': 'Blue', 'dp-accent-green': 'Teal',
     'dp-theme': 'Light or dark', 'dp-theme-device': 'Same as my device', 'dp-theme-light': 'Light', 'dp-theme-dark': 'Dark',
     'dp-text': 'Text size', 'dp-text-default': 'Default', 'dp-text-large': 'Large', 'dp-text-xl': 'Extra large',
     'dp-sound': 'Sound', 'dp-sound-on': 'On', 'dp-sound-off': 'Off', 'dp-sound-teacher': 'Your teacher turned sound off on this device.',
@@ -18683,7 +18683,7 @@ html { scrollbar-gutter: stable; }
     'boot-wait': 'Cargando…',
     'lang-switch': 'English', 'lang-switch-aria': 'Switch to English',
     'dp-btn': 'Pantalla', 'dp-title': 'Pantalla', 'dp-note': 'Tus opciones duran hasta que cierres esta página.', 'dp-close': 'Cerrar',
-    'dp-accent': 'Color de la tinta', 'dp-accent-teal': 'Azul oscuro', 'dp-accent-coral': 'Rojo', 'dp-accent-violet': 'Morado', 'dp-accent-blue': 'Azul', 'dp-accent-green': 'Verde azulado',
+    'dp-accent': 'Color de la tinta', 'dp-accent-teal': 'Azul oscuro', 'dp-accent-coral': 'Marrón', 'dp-accent-violet': 'Morado', 'dp-accent-blue': 'Azul', 'dp-accent-green': 'Verde azulado',
     'dp-theme': 'Claro u oscuro', 'dp-theme-device': 'Como mi dispositivo', 'dp-theme-light': 'Claro', 'dp-theme-dark': 'Oscuro',
     'dp-text': 'Tamaño del texto', 'dp-text-default': 'Normal', 'dp-text-large': 'Grande', 'dp-text-xl': 'Muy grande',
     'dp-sound': 'Sonido', 'dp-sound-on': 'Activado', 'dp-sound-off': 'Desactivado', 'dp-sound-teacher': 'Tu maestra o maestro apagó el sonido en este dispositivo.',
