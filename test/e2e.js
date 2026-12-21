@@ -17178,7 +17178,8 @@ async function lookDisplayChecks(browser) {
     const ring = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle + ' ' + getComputedStyle(document.activeElement).outlineWidth);
     ok('look-display, keyboard: the button shows the focus ring', /solid 3px/.test(ring), ring);
     await page.keyboard.press('Enter');
-    ok('look-display, keyboard: Enter opens the panel; focus stays on the button (a disclosure)', await isOpen(page) && (await page.evaluate(() => document.activeElement.id)) === 'display-toggle');
+    // (second pass of the redesign: the panel opens under the header and takes the focus on its title, so the opening is heard)
+    ok('look-display, keyboard: Enter opens the panel; focus moves to its title, on screen', await isOpen(page) && (await page.evaluate(() => { const a = document.activeElement, r = document.getElementById('display-panel').getBoundingClientRect(); return a.id === 'dp-title' && r.top >= 0 && r.top < innerHeight - 40; })));
     await page.keyboard.press('Tab');
     ok('look-display, keyboard: Tab goes into the panel next (Close first)', (await page.evaluate(() => document.activeElement.id)) === 'dp-close');
     await page.keyboard.press('Tab');

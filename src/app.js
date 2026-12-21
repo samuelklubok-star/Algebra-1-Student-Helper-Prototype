@@ -3799,7 +3799,15 @@
     if (open) dpRender();
     panel.hidden = !open;
     b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) panelFocusTitle('dp-title');
     if (!open && refocus) b.focus();
+  }
+  // a header panel that opens takes the focus on its title, so the opening is heard and the panel's controls come next
+  function panelFocusTitle(id) {
+    var ttl = $(id);
+    if (!ttl) return;
+    ttl.setAttribute('tabindex', '-1');
+    ttl.focus({ preventScroll: true });
   }
   function dpSoundNow() { return LOOK.classOff || LOOK.muted ? 'off' : 'on'; }
   function dpRender() {
@@ -8252,6 +8260,7 @@
     else CODE.note = null;
     panel.hidden = !CODE.open;
     b.setAttribute('aria-expanded', CODE.open ? 'true' : 'false');
+    if (CODE.open && open) panelFocusTitle('code-pop-title');
     if (!CODE.open && refocus) b.focus();
   }
   function codeRender() {
