@@ -2457,6 +2457,12 @@ body:has(> .page--app) { background: var(--sheet); }
 @media (forced-colors: active) { .page--app #lines .row .row-del { opacity: 1; } }
 .page--app .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
 .page--app .sheet-tools:not(.keys-shown) > #keys { display: none; }
+@container app (min-width: 57rem) {
+  #work:not(:has(#feedback-body > :not([hidden]))), #work:has(> #feedback[hidden]),
+  #work.is-asking:not(:has(#feedback-body > :not([hidden]):not(.verdict--empty))) { --margin-w: 0px; max-width: 44rem; }
+  #work:not(:has(#feedback-body > :not([hidden])))::after, #work:has(> #feedback[hidden])::after,
+  #work.is-asking:not(:has(#feedback-body > :not([hidden]):not(.verdict--empty)))::after { content: none; }
+}
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
