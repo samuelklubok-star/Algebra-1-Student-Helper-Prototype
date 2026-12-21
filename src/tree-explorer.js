@@ -1017,7 +1017,7 @@
       var wrap = h('section', { 'class': 'te-map', 'aria-labelledby': 'te-map-title' });
       wrap.appendChild(h('div', { 'class': 'te-view__head' }, [
         h(student ? 'h3' : 'h2', { id: 'te-map-title', 'class': 'step-title', text: student ? W('tx-map') : 'World map' }),
-        h('p', { 'class': 'te-note', text: student ? W('tx-map-note') : 'Tap a region to climb it. Roads join regions with ' + C.roads.main + ' or more prerequisite links (the number on the road); a region with no such road gets its strongest one. Every region also builds on Ground work.' })
+        student ? null : h('p', { 'class': 'te-note', text: student ? W('tx-map-note') : 'Tap a region to climb it. Roads join regions with ' + C.roads.main + ' or more prerequisite links (the number on the road); a region with no such road gets its strongest one. Every region also builds on Ground work.' })
       ]));
       if (L) wrap.appendChild(lightNote(L));
       // the board (wide views)

@@ -9636,8 +9636,10 @@ async function fixes2026Look(browser) {
       chip.remove(); return out;
     });
     await page.click('#view-tab-tree');
-    await page.waitForSelector('#hud-rocket-next');
-    const rocket = await px('#hud-rocket-next');
+    // (second pass of the redesign: the ledger is one line and the rocket's next lines are no longer shown; a line that is
+    // shown keeps the phone size, one that is not counts as fine)
+    await page.waitForSelector('#hud-rocket-next', { state: 'attached' });
+    const rocket = await page.evaluate(() => { const e = document.getElementById('hud-rocket-next'); return e && e.getClientRects().length ? parseFloat(getComputedStyle(e).fontSize) : 99; });
     await treeShow(page, 'found-integer-add-sub');
     const climb = await page.evaluate(() => {
       const nodes = Array.from(document.querySelectorAll('#tree-explorer .te-skill')).filter((b) => b.getClientRects().length), row = nodes[0] && nodes[0].closest('.te-row__nodes');
@@ -9982,8 +9984,10 @@ async function fixes2026Look(browser) {
     });
     const w = opt.viewport.width, tag = ' at ' + w + ' px' + (opt.query ? ' (es, dark)' : '');
     const left = [m.words, m.next, m.part].every((x) => x.align === 'start' || x.align === 'left');
-    if (w > 480) ok('11-8 rocket panel' + tag + ': a column of 12rem or more, the sentences left-aligned in 3 lines or fewer each, the panel under 400 px tall',
-      m.col >= 192 && left && m.words.n <= 3 && m.next.n <= 2 && m.part.n <= 2 && m.hud < 400, JSON.stringify(m));
+    // (second pass of the redesign: the ledger is one line, and a new student's rocket shows no sentence at all: the
+    // column rule holds for the sentences shown)
+    if (w > 480) ok('11-8 rocket panel' + tag + ': a column of 12rem or more for the sentences shown, left-aligned in 3 lines or fewer each, the panel under 400 px tall',
+      (m.col >= 192 || m.words.n === 0) && left && m.words.n <= 3 && m.next.n <= 2 && m.part.n <= 2 && m.hud < 400, JSON.stringify(m));
     else ok('11-8 rocket panel' + tag + ': the sentences left-aligned and the page does not scroll sideways', left && !m.wide, JSON.stringify(m));
     await ctx.close();
   }
@@ -19390,7 +19394,8 @@ async function feel411Checks(browser) {
     ok(L.tag + ': a mission far out of reach is not in the climb', g.mission === null, JSON.stringify(g.mission));
     await toMap(page);
     const card = await page.evaluate((u) => { const c = Array.from(document.querySelectorAll('#tree-explorer [data-unit="' + u + '"] [data-mission]')).filter((e) => e.getClientRects().length)[0]; return c ? c.textContent : null; }, far);
-    ok(L.tag + ': the world map\'s card for that region keeps its mission line', !!card, String(card));
+    // (second pass of the redesign: a region's mission shows on the world map only once it can be flown, not "Locked")
+    ok(L.tag + ': the world map\'s card for that region shows no locked mission', !card, String(card));
     // "You are here" high in a climb: every skill done but the top two (not bonus) of linear-equations; the region opens
     // scrolled to that skill, far from the bottom, not at the bottom of its climb as before
     await openRegion(page, 'linear-equations', false);

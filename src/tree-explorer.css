@@ -479,3 +479,4 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .te-student .te-node.is-selected .te-skill { outline: 2px solid Highlight; outline-offset: -2px; }
   .te-student .te-line { stroke: CanvasText; }
 }
+@container (max-width: 520px) { .te-student .te-skill, .te-student .te-st-locked .te-skill, .te-student .te-st-done .te-skill, .te-student .te-st-refresh .te-skill { font-size: 1rem; } }

@@ -2343,17 +2343,17 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .pr-save__box[open] { padding-bottom: var(--space-3); border-bottom: 1px solid var(--rule); }
 .page--app .pr-save__sum::before { content: ''; flex: none; align-self: center; }
 .page--app .pr-save__sum { gap: var(--space-2); }
-.page--app :is(#regents.rg, .rv, .find, #tree-diag.diag, #view-practice:has(> #work[hidden]) > #ss-box[data-mode="run"]) {
+.page--app :is(#regents.rg, .rv, .find, #tree-diag.diag:has(.qc-head, .diag-answer), #view-practice:has(> #work[hidden]) > #ss-box[data-mode="run"]) {
   --sheet-pad: calc(var(--gutter) + var(--space-4)); --sheet-end: var(--space-5);
   position: relative; background-color: var(--sheet); border: 1px solid var(--rule); border-radius: 0; box-shadow: none;
   padding: var(--space-5) var(--sheet-end) var(--space-6) var(--sheet-pad); max-width: none;
   background-image: linear-gradient(to right, transparent calc(var(--gutter) - 1px), var(--margin-rule) calc(var(--gutter) - 1px), var(--margin-rule) var(--gutter), transparent var(--gutter)); }
 @media (max-width: 39.99rem) {
-  .page--app :is(#regents.rg, .rv, .find, #tree-diag.diag, #view-practice:has(> #work[hidden]) > #ss-box[data-mode="run"]) { --sheet-pad: calc(var(--gutter) + var(--space-3)); --sheet-end: 16px; border-inline: 0; margin-inline: -16px; padding: var(--space-4) var(--sheet-end) var(--space-5) var(--sheet-pad); }
+  .page--app :is(#regents.rg, .rv, .find, #tree-diag.diag:has(.qc-head, .diag-answer), #view-practice:has(> #work[hidden]) > #ss-box[data-mode="run"]) { --sheet-pad: calc(var(--gutter) + var(--space-3)); --sheet-end: 16px; border-inline: 0; margin-inline: -16px; padding: var(--space-4) var(--sheet-end) var(--space-5) var(--sheet-pad); }
 }
 .page--app .find .find-lines { margin-inline: calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-end)); }
 @container app (min-width: 72rem) {
-  #view-tree #tree-diag.diag { margin-inline-start: calc(13rem + var(--space-6)); max-width: 66rem; }
+  #view-tree #tree-diag.diag:has(.qc-head, .diag-answer) { margin-inline-start: calc(13rem + var(--space-6)); max-width: 66rem; }
 }
 .page--app .exm-card, .page--app .next .example { border-left: 0; padding-left: 0; }
 .page--app .exm-steps { padding-left: 1.75rem; list-style: none; counter-reset: exm; }
@@ -2388,6 +2388,36 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .rg-ref__entry { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; padding: var(--space-2) 0; }
 @media (max-width: 39.99rem) { .page--app .rg-ref__list { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) { .page--app .rg-ref__entry { border-bottom-color: CanvasText; } }
+.page--app .hud-main { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-5); align-items: center; }
+.page--app .hud-rocket { flex-direction: row; align-items: center; gap: var(--space-3); max-width: 22rem; }
+.page--app .hud-rocket svg:first-child { flex: none; }
+.page--app .hud-rocket .hud-rocket__next, .page--app .hud-rocket .rocket-map, .page--app .hud-rocket--empty .hud-rocket__words { display: none; }
+.page--app .hud-side { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-5); }
+.page--app .hud-next { order: 0; border-top: 0; padding-top: 0; }
+.page--app .hud-stats { flex: 0 1 auto; }
+.page--app .hud-stats strong { font-size: var(--step-1); }
+.page--app [data-zero="true"], .page--app .hud-xp-note { display: none; }
+.page--app .hud-ready { flex: 1 1 100%; }
+.page--app .hud-ready--count { flex: 0 1 auto; }
+.page--app .hud-ready--count .hud-ready__note { display: none; }
+@media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } .page--app .hud-side { flex-direction: column; } }
+.page--app .game-row--today { display: block; margin-top: calc(-1 * var(--space-3)); }
+.page--app .game-row--today .quest { border-top: 0; padding: 0 0 var(--space-3); flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
+.page--app .game-row--today .quest h3 { font-size: var(--step-0); font-weight: 600; }
+.page--app .game-row--today .quest h3::after { content: ':'; content: ':' / ''; }
+.page--app .game-row--today .quest-list { margin: 0; padding: 0; list-style: none; }
+.page--app .game-row--today .quest-list li { display: inline; }
+.page--app .game-row--today .quest .quest-mark, .page--app .quest-note--reward { display: none; }
+.page--app .game-row--today .quest-list li.is-done { color: var(--ok); }
+.te-student .te-card .te-mission--locked { display: none; }
+.page--app .save { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.page--app .save h3 { font-size: var(--step-0); }
+.page--app .save > p:not(.save-note) { font-size: var(--step--1); color: var(--ink-2); margin: 0; }
+.page--app #tree-diag.diag:not(:has(.qc-head, .diag-answer)) { background: none; border: 0; border-top: 1px solid var(--rule); padding: var(--space-3) 0; margin: 0; max-width: none; }
+.page--app #tree-diag.diag:not(:has(.qc-head, .diag-answer)) h3 { font-size: var(--step-1); border-left: 0; padding-left: 0; }
+.page--app .game-row--today .quest h3 { display: block; }
+.te-student .te-badge--quest { background: none; border: 0; padding: 0; font-weight: 600; color: var(--ink-2); }
+.te-student .te-badge--quest svg, .te-student .te-badge--quest .te-ico { display: none; }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
@@ -3064,6 +3094,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .te-student .te-node.is-selected .te-skill { outline: 2px solid Highlight; outline-offset: -2px; }
   .te-student .te-line { stroke: CanvasText; }
 }
+@container (max-width: 520px) { .te-student .te-skill, .te-student .te-st-locked .te-skill, .te-student .te-st-done .te-skill, .te-student .te-st-refresh .te-skill { font-size: 1rem; } }
 
 </style>
 <div class="page page--app">
@@ -3196,6 +3227,9 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <p class="tree-scroll-note" data-i18n="tree-scroll">Pick a skill to see what it needs first and what it opens up.</p>
       <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
       <section class="ss ss--tree" id="ss-tree" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
+      <div class="game-row game-row--today">
+        <section class="quest" id="tree-quest" aria-label="Today's quest" data-i18n-aria="quest-aria" hidden></section>
+      </div>
       <details class="tree-fold tree-legend-box" id="tree-legend-box" hidden>
         <summary class="tree-fold__summary" data-i18n="tree-legend">What the marks mean</summary>
         <ul class="tree-legend" id="tree-legend" aria-label="What the marks mean" data-i18n-aria="tree-legend"></ul>
@@ -3204,9 +3238,6 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <section class="nm-bar" id="tree-name" aria-labelledby="nm-bar-title" hidden></section>
       <div class="te-student" id="tree-explorer"></div>
       <section class="hud" id="tree-hud" aria-label="Your rocket and score" data-i18n-aria="hud-aria" hidden></section>
-      <div class="game-row">
-        <section class="quest" id="tree-quest" aria-label="Today's quest" data-i18n-aria="quest-aria" hidden></section>
-      </div>
       <details class="tree-fold tree-more" id="tree-more" hidden>
         <summary class="tree-fold__summary" data-i18n="tree-more">Missions and tools</summary>
         <div class="game-row tree-more__body">
@@ -3227,6 +3258,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <p><strong data-i18n="how-2a">AI only helps with words and pictures.</strong> <span data-i18n="how-2b">When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.</span></p>
       <p id="how-speak" data-i18n="how-speak">The Read aloud button shows only when this device has its own voice for your language. That way the words stay on this device.</p>
       <p id="how-ai" data-i18n="how-ai-off" hidden>The AI coach is off right now, so the hints come from the checker&rsquo;s own list.</p>
+      <p id="how-xp" hidden></p>
       <p id="gl-help" data-i18n="gl-help">Tap a word with dots under it to see what it means.</p>
       <p><strong data-i18n="how-3a">This is a prototype.</strong> <span data-i18n="how-3b">It covers Algebra 1: equations and inequalities, simplifying and factoring, quadratics, systems, exponentials, functions, data and statistics, sequences, graphing, word problems and Regents practice. Use practice work only, never real student names or records.</span></p>
     </details>
@@ -23481,7 +23513,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       var wrap = h('section', { 'class': 'te-map', 'aria-labelledby': 'te-map-title' });
       wrap.appendChild(h('div', { 'class': 'te-view__head' }, [
         h(student ? 'h3' : 'h2', { id: 'te-map-title', 'class': 'step-title', text: student ? W('tx-map') : 'World map' }),
-        h('p', { 'class': 'te-note', text: student ? W('tx-map-note') : 'Tap a region to climb it. Roads join regions with ' + C.roads.main + ' or more prerequisite links (the number on the road); a region with no such road gets its strongest one. Every region also builds on Ground work.' })
+        student ? null : h('p', { 'class': 'te-note', text: student ? W('tx-map-note') : 'Tap a region to climb it. Roads join regions with ' + C.roads.main + ' or more prerequisite links (the number on the road); a region with no such road gets its strongest one. Every region also builds on Ground work.' })
       ]));
       if (L) wrap.appendChild(lightNote(L));
       var board = h('div', { 'class': 'te-board' });
@@ -43876,16 +43908,17 @@ StepCheckBoot.add("app.js", (function () {
     var B = GM.bosses(tree.cat, unitOf, isDoneId, tree.meta), launches = B.filter(function (b) { return b.status === 'launched'; }).length;
     var streak = GM.streakNow(tree.meta, today()), next = gamePath()[0];
     var R = GM.rocket(tree.meta, doneCount, launches, streak), parts = R.parts;
+    var zero = function (n) { return n ? null : 'true'; };
     var stats = h('ul', { class: 'hud-stats' },
-      h('li', null, iconAs('star', 'hud-icon'), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
+      h('li', { 'data-zero': zero(tree.meta.xp) }, iconAs('star', 'hud-icon'), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
         h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { attempt: GM.config.xp.attempt, alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
-      h('li', null, iconAs('flame', 'hud-icon'), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
-      h('li', null, iconAs('snow', 'hud-icon'), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
+      h('li', { 'data-zero': zero(streak) }, iconAs('flame', 'hud-icon'), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
+      h('li', { 'data-zero': zero(tree.meta.freezes) }, iconAs('snow', 'hud-icon'), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
     var RV = GM.readyView(w, isDoneId), bar = RV.bar ? h('div', { class: 'hud-ready', id: 'hud-ready' },
       h('p', { class: 'hud-ready__label' }, h('strong', { text: t('hud-ready', { n: ready }) })),
       h('div', { class: 'hud-ready__bar', role: 'progressbar', 'aria-valuenow': String(ready), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': t('hud-ready-aria') },
         h('span', { style: 'width:' + ready + '%' })),
-      h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-note') })) : h('div', { class: 'hud-ready hud-ready--count', id: 'hud-ready' },
+      h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-note') })) : h('div', { class: 'hud-ready hud-ready--count', id: 'hud-ready', 'data-zero': RV.n ? null : 'true' },
       h('p', { class: 'hud-ready__label' }, h('strong', { text: !RV.n ? t('hud-ready-start') : t(RV.n === 1 ? 'hud-ready-count-one' : 'hud-ready-count', { n: RV.n }) })),
       h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-later', { n: RV.from }) }));
     var rocket = h('div', { class: 'hud-rocket' + (parts ? '' : ' hud-rocket--empty') }, rocketSvg(R, launches, B.length),
@@ -43915,7 +43948,9 @@ StepCheckBoot.add("app.js", (function () {
       t('quest-refresh', { skill: skillName(Q.refresh) })));
     if (!Q.skill && !Q.refresh) ql.appendChild(h('li', { text: t('quest-none') }));
     qel.appendChild(ql);
-    qel.appendChild(h('p', { class: 'field-note', text: Q.done ? t('quest-done', { xp: GM.config.xp.quest }) : t('quest-reward', { xp: GM.config.xp.quest }) }));
+    qel.appendChild(h('p', { class: 'field-note ' + (Q.done ? 'quest-note--done' : 'quest-note--reward'), text: Q.done ? t('quest-done', { xp: GM.config.xp.quest }) : t('quest-reward', { xp: GM.config.xp.quest }) }));
+    if ($('how-xp')) $('how-xp').textContent = t('hud-xp-note', { attempt: GM.config.xp.attempt, alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) + ' ' + t('quest-reward', { xp: GM.config.xp.quest });
+    if ($('how-xp')) $('how-xp').hidden = false;
     if (!Q.done && way !== 'session' && (Q.skill || Q.refresh)) {
       var target = Q.skill && Q.solved < Q.need ? Q.skill : Q.refresh;
       if (target && PG.status(tree.cat, tree.prog, target, today()) !== 'locked') qel.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'quest-go', onclick: function () { practiceSkill(target); } }, t('quest-go')));

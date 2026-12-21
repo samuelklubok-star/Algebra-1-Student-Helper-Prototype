@@ -2334,17 +2334,17 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .pr-save__box[open] { padding-bottom: var(--space-3); border-bottom: 1px solid var(--rule); }
 .page--app .pr-save__sum::before { content: ''; flex: none; align-self: center; }
 .page--app .pr-save__sum { gap: var(--space-2); }
-.page--app :is(#regents.rg, .rv, .find, #tree-diag.diag, #view-practice:has(> #work[hidden]) > #ss-box[data-mode="run"]) {
+.page--app :is(#regents.rg, .rv, .find, #tree-diag.diag:has(.qc-head, .diag-answer), #view-practice:has(> #work[hidden]) > #ss-box[data-mode="run"]) {
   --sheet-pad: calc(var(--gutter) + var(--space-4)); --sheet-end: var(--space-5);
   position: relative; background-color: var(--sheet); border: 1px solid var(--rule); border-radius: 0; box-shadow: none;
   padding: var(--space-5) var(--sheet-end) var(--space-6) var(--sheet-pad); max-width: none;
   background-image: linear-gradient(to right, transparent calc(var(--gutter) - 1px), var(--margin-rule) calc(var(--gutter) - 1px), var(--margin-rule) var(--gutter), transparent var(--gutter)); }
 @media (max-width: 39.99rem) {
-  .page--app :is(#regents.rg, .rv, .find, #tree-diag.diag, #view-practice:has(> #work[hidden]) > #ss-box[data-mode="run"]) { --sheet-pad: calc(var(--gutter) + var(--space-3)); --sheet-end: 16px; border-inline: 0; margin-inline: -16px; padding: var(--space-4) var(--sheet-end) var(--space-5) var(--sheet-pad); }
+  .page--app :is(#regents.rg, .rv, .find, #tree-diag.diag:has(.qc-head, .diag-answer), #view-practice:has(> #work[hidden]) > #ss-box[data-mode="run"]) { --sheet-pad: calc(var(--gutter) + var(--space-3)); --sheet-end: 16px; border-inline: 0; margin-inline: -16px; padding: var(--space-4) var(--sheet-end) var(--space-5) var(--sheet-pad); }
 }
 .page--app .find .find-lines { margin-inline: calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-end)); }
 @container app (min-width: 72rem) {
-  #view-tree #tree-diag.diag { margin-inline-start: calc(13rem + var(--space-6)); max-width: 66rem; }
+  #view-tree #tree-diag.diag:has(.qc-head, .diag-answer) { margin-inline-start: calc(13rem + var(--space-6)); max-width: 66rem; }
 }
 .page--app .exm-card, .page--app .next .example { border-left: 0; padding-left: 0; }
 .page--app .exm-steps { padding-left: 1.75rem; list-style: none; counter-reset: exm; }
@@ -2379,6 +2379,36 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .rg-ref__entry { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; padding: var(--space-2) 0; }
 @media (max-width: 39.99rem) { .page--app .rg-ref__list { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) { .page--app .rg-ref__entry { border-bottom-color: CanvasText; } }
+.page--app .hud-main { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-5); align-items: center; }
+.page--app .hud-rocket { flex-direction: row; align-items: center; gap: var(--space-3); max-width: 22rem; }
+.page--app .hud-rocket svg:first-child { flex: none; }
+.page--app .hud-rocket .hud-rocket__next, .page--app .hud-rocket .rocket-map, .page--app .hud-rocket--empty .hud-rocket__words { display: none; }
+.page--app .hud-side { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-5); }
+.page--app .hud-next { order: 0; border-top: 0; padding-top: 0; }
+.page--app .hud-stats { flex: 0 1 auto; }
+.page--app .hud-stats strong { font-size: var(--step-1); }
+.page--app [data-zero="true"], .page--app .hud-xp-note { display: none; }
+.page--app .hud-ready { flex: 1 1 100%; }
+.page--app .hud-ready--count { flex: 0 1 auto; }
+.page--app .hud-ready--count .hud-ready__note { display: none; }
+@media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } .page--app .hud-side { flex-direction: column; } }
+.page--app .game-row--today { display: block; margin-top: calc(-1 * var(--space-3)); }
+.page--app .game-row--today .quest { border-top: 0; padding: 0 0 var(--space-3); flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
+.page--app .game-row--today .quest h3 { font-size: var(--step-0); font-weight: 600; }
+.page--app .game-row--today .quest h3::after { content: ':'; content: ':' / ''; }
+.page--app .game-row--today .quest-list { margin: 0; padding: 0; list-style: none; }
+.page--app .game-row--today .quest-list li { display: inline; }
+.page--app .game-row--today .quest .quest-mark, .page--app .quest-note--reward { display: none; }
+.page--app .game-row--today .quest-list li.is-done { color: var(--ok); }
+.te-student .te-card .te-mission--locked { display: none; }
+.page--app .save { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.page--app .save h3 { font-size: var(--step-0); }
+.page--app .save > p:not(.save-note) { font-size: var(--step--1); color: var(--ink-2); margin: 0; }
+.page--app #tree-diag.diag:not(:has(.qc-head, .diag-answer)) { background: none; border: 0; border-top: 1px solid var(--rule); padding: var(--space-3) 0; margin: 0; max-width: none; }
+.page--app #tree-diag.diag:not(:has(.qc-head, .diag-answer)) h3 { font-size: var(--step-1); border-left: 0; padding-left: 0; }
+.page--app .game-row--today .quest h3 { display: block; }
+.te-student .te-badge--quest { background: none; border: 0; padding: 0; font-weight: 600; color: var(--ink-2); }
+.te-student .te-badge--quest svg, .te-student .te-badge--quest .te-ico { display: none; }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
