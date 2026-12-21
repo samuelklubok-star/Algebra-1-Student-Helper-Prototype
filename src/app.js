@@ -7850,6 +7850,8 @@
     el.hidden = !show;
     if (!show) { clear(el); return; }
     var N = tree.prSaveNote, open = el.firstChild && el.firstChild.open;
+    // a redraw (every renderTopicBody draws the box again) keeps the focus where it was inside the box
+    var act = document.activeElement, had = act && act !== el && el.contains(act) ? act.id : '';
     clear(el);
     var box = h('details', { class: 'pr-save__box', id: 'pr-save-box' }, h('summary', { class: 'pr-save__sum', id: 'pr-save-sum' }, t('prs-sum')));
     if (open || N) box.open = true;
@@ -7867,9 +7869,11 @@
     if (N) {
       var note = h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: 'pr-save-note', role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) });
       box.appendChild(note);
-      if (focusNote) setTimeout(function () { note.focus(); }, 0);
     }
     el.appendChild(box);
+    // the note takes the focus at once, as the tree's box does (renderSave): no timer, so nothing can look before it lands
+    if (focusNote && N) $('pr-save-note').focus();
+    else if (had && $(had)) $(had).focus();
   }
   function prSaveLoad(text) {
     loadCode(text);
