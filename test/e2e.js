@@ -121,6 +121,20 @@ const NO_FOLD = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "
 // E2E_ASKING=1 runs every check with them on. Test-only, chained like NO_FOLD.
 const NO_ASKING = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.asking) v.asking.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 const NO_SPEECH = '(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) { /* as it is */ } })();';
+// The opening check-up (the owner's decision of December 20, 2026, src/tree-config.js diagnostic.openOnLoad): the full
+// page now opens on the quick check-up's first card, with no skip. The checks written before it start on Practice, so they
+// run with it off; the opening's own section (E2E_ONLY=open-checkup) passes { openCheckup: true }, and E2E_OPEN_CHECKUP=1
+// runs every check with it on. Practice follows the skill tree (the same day: progress.practiceOpenOnly, open skills
+// only): the older checks pick problems of every skill, so they run with it off; { openOnly: true } and E2E_OPEN_ONLY=1
+// turn it on. Test-only, chained like NO_FOLD (FULL_MODE, set after them on the same config, chains to them).
+const NO_OPEN_CHECKUP = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.diagnostic) v.diagnostic.openOnLoad = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+const NO_OPEN_ONLY = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) v.progress.practiceOpenOnly = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+// the two opt-outs above for a page opened by hand (each section's own opener): what newPage adds unless asked not to
+async function openOptOuts(page, opts) {
+  opts = opts || {};
+  if (!opts.openCheckup && !process.env.E2E_OPEN_CHECKUP) await page.addInitScript(NO_OPEN_CHECKUP);
+  if (!opts.openOnly && !process.env.E2E_OPEN_ONLY) await page.addInitScript(NO_OPEN_ONLY);
+}
 // The owner's "one way in" rule (docs/design-system.md, Buttons): a tab never shows two filled (primary) buttons in the
 // window at once. The page is scrolled from top to bottom in steps of half a window; at each stop, the filled buttons of
 // the tab that shows and that are in the window are counted. Returns the stops with two or more (empty: the rule holds).
@@ -169,6 +183,7 @@ async function newPage(browser, opts) {
   if (!opts.speech) await page.addInitScript(NO_SPEECH);
   if (!opts.fold && !process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills directly
   if (!opts.asking && !process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
+  await openOptOuts(page, opts);   // December 20, 2026: the older checks start on Practice and pick any problem
   await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
   if (opts.init) await page.addInitScript(opts.init);   // a script that runs before the page's own (a config override)
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N: the checks written for the full check-up run it (4h, 4o, the plan)
@@ -177,7 +192,8 @@ async function newPage(browser, opts) {
   dbg('goto');
   await page.goto('https://artifact.test/' + (opts.teacher === false ? (opts.query || '') : teacherQuery(opts.query)), { waitUntil: 'domcontentloaded' });
   dbg('loaded');
-  await page.waitForSelector('#row-0', { state: /#(map|branch-|skill-)/.test(opts.query || '') ? 'attached' : 'visible' });   // a tree link opens the tree tab (Part A)
+  // a tree link opens the tree tab (Part A); the opening check-up opens it too (December 20, 2026)
+  await page.waitForSelector('#row-0', { state: /#(map|branch-|skill-)/.test(opts.query || '') || opts.openCheckup || process.env.E2E_OPEN_CHECKUP ? 'attached' : 'visible' });
   dbg('rows');
   await page.evaluate(() => Promise.race([document.fonts.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 3000))]));
   dbg('fonts');
@@ -328,6 +344,7 @@ async function serverPage(browser, url, opts) {
   const page = await ctx.newPage();
   if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
   if (!opts.asking && !process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
+  await openOptOuts(page, opts);   // as in newPage
   await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
   page.setDefaultTimeout(15000);
   const errors = [];
@@ -392,6 +409,7 @@ async function sizeChecks(browser) {
     await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
     await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await page.addInitScript(NO_SPEECH);
+    await openOptOuts(page, opts);   // the frame checks are about Practice's frame (the opening's own section looks at its start)
     for (const init of opts.inits || []) await page.addInitScript(init);
     await page.goto('https://artifact.test/' + (opts.query || ''), { waitUntil: 'domcontentloaded' });
     return { page, ctx, errors, sent };
@@ -521,6 +539,7 @@ async function sizeChecks(browser) {
     const page = await ctx.newPage();
     if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
     if (!process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
+    await openOptOuts(page);   // December 20, 2026: the older checks start on Practice and pick any problem
     await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
     page.setDefaultTimeout(15000);
     const errors = [];
@@ -1677,7 +1696,8 @@ async function qcScreen(page) {
     const el = document.getElementById('tree-diag'), hd = document.getElementById('qc-head'), pr = document.getElementById('qc-problem');
     const kind = document.getElementById('qc-done') ? 'done' : document.getElementById('qc-can') ? 'card' : document.getElementById('qc-answer') ? 'question' : document.getElementById('qc-yes') ? 'anyway' : document.getElementById('qc-next') ? 'end' : document.getElementById('qc-start') ? 'intro' : 'none';
     const cnt = document.getElementById('qc-count');
-    return { kind, skill: hd ? hd.dataset.skill : null, qkind: hd ? hd.dataset.kind || null : null, key: pr ? pr.dataset.key : null, n: cnt ? cnt.textContent : null,
+    // n: the card's place (data-card: since December 20, 2026 the page shows soft dots and says no count)
+    return { kind, skill: hd ? hd.dataset.skill : null, qkind: hd ? hd.dataset.kind || null : null, key: pr ? pr.dataset.key : null, n: cnt ? Number(cnt.dataset.card) : null,
       focus: document.activeElement ? document.activeElement.id : null, text: el ? el.innerText.replace(/\s+/g, ' ').trim() : '' };
   });
 }
@@ -1824,13 +1844,13 @@ async function quickChecks(browser) {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
     await qcOpen(page);
     const intro = await text(page, '#tree-diag');
-    const minutes = Math.round((QC_CFG.maxQuestions * 35 + QC_CFG.maxCards * QC_CFG.secondsPerCard) / 60);
-    ok('quick: the intro says what it is for and how long (the minutes in the note under its optional button), never "test"', intro.includes('Quick check-up') && intro.includes('Show what you already know, so you can skip ahead.') && intro.includes('Check what I already know (optional)') &&
-      intro.includes('About ' + minutes + ' minutes. Skip it if you like.') && !/New here/.test(intro) && !/\btest\b|\bscore\b/i.test(intro), intro);
+    // (since December 20, 2026 the note says "A few quick cards." and never a number of minutes: "not like a standardized test")
+    ok('quick: the intro says what it is for and that it is short (the note under its optional button, no minutes), never "test"', intro.includes('Quick check-up') && intro.includes('Show what you already know, so you can skip ahead.') && intro.includes('Check what I already know (optional)') &&
+      intro.includes('A few quick cards. Skip it if you like.') && !/minute/i.test(intro) && !/New here/.test(intro) && !/\btest\b|\bscore\b/i.test(intro), intro);
     await page.focus('#qc-start');
     await page.keyboard.press('Enter');
     let sc = await qcScreen(page);
-    ok('quick, keyboard: card 1 of up to 10, focus on its heading, the warm-up skill, a sample', sc.kind === 'card' && sc.n === 'Card 1 of up to 10' && sc.focus === 'qc-head' && sc.skill === F[0] && !!(await page.$('#qc-sample')), JSON.stringify(sc));
+    ok('quick, keyboard: card 1 (the dots, no count since December 20, 2026), focus on its heading, the warm-up skill, a sample', sc.kind === 'card' && sc.n === 1 && sc.focus === 'qc-head' && sc.skill === F[0] && !!(await page.$('#qc-sample')) && !/Card \d|of up to/.test(sc.text), JSON.stringify(sc));
     const desc = require('../data/skills.json').find((x) => x.id === F[0]).studentDescription;
     ok('quick: the card shows the first sentence of the student description, not the name', (await text(page, '#qc-head')) === desc.split(/(?<=[.!?])\s/)[0].trim(), await text(page, '#qc-head'));
     const labels = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => ({ t: b.textContent, h: b.getBoundingClientRect().height, icon: !!b.querySelector('[aria-hidden="true"]') })));
@@ -1839,12 +1859,12 @@ async function quickChecks(browser) {
     ok('quick, keyboard: Tab from the heading reaches "I can do this"', (await page.evaluate(() => document.activeElement.id)) === 'qc-can');
     await page.keyboard.press('Enter');
     sc = await qcScreen(page);
-    ok('quick, keyboard: "I can do this" on the warm-up: the entry\'s card next, focus on its heading', sc.kind === 'card' && sc.skill === QC_CFG.entry.foundations && sc.focus === 'qc-head' && sc.n === 'Card 2 of up to 10', JSON.stringify(sc));
+    ok('quick, keyboard: "I can do this" on the warm-up: the entry\'s card next, focus on its heading', sc.kind === 'card' && sc.skill === QC_CFG.entry.foundations && sc.focus === 'qc-head' && sc.n === 2, JSON.stringify(sc));
     await tabKey(page); await page.keyboard.press('Enter');
     sc = await qcScreen(page);
     ok('quick, keyboard: "I can do this": the question, focus on its heading', sc.kind === 'question' && sc.skill === QC_CFG.entry.foundations && sc.focus === 'qc-head', JSON.stringify(sc));
     await tabKey(page);
-    ok('quick, keyboard: Tab reaches the answer box (labelled)', await page.evaluate(() => document.activeElement.id === 'qc-answer' && document.activeElement.getAttribute('aria-label') === 'Your final answer'));
+    ok('quick, keyboard: Tab reaches the answer box (labelled "Your answer" since December 20, 2026)', await page.evaluate(() => document.activeElement.id === 'qc-answer' && document.activeElement.getAttribute('aria-label') === 'Your answer'));
     await page.keyboard.type('%%%'); await page.keyboard.press('Enter');
     ok('quick: an answer the checker can\'t read gets one more try, focus stays in the box', (await qcScreen(page)).key === sc.key && (await text(page, '#qc-note')).includes('can’t read') && (await page.evaluate(() => document.activeElement.id)) === 'qc-answer');
     await page.fill('#qc-answer', qcAnswerOf(sc.key)); await page.keyboard.press('Enter');
@@ -1991,7 +2011,7 @@ async function quickChecks(browser) {
     await page.click('.te-card[data-unit="expressions"]:visible');
     await page.waitForSelector('.te-branch[data-unit="expressions"]');
     const offer = await page.$('#qc-offer');
-    ok('quick: a tap on the world map: the quiet line in the region\'s header, focus never on it', !!offer && (await text(page, '#qc-offer')).includes('Quick check for this region: about') &&
+    ok('quick: a tap on the world map: the quiet line in the region\'s header, focus never on it', !!offer && (await text(page, '#qc-offer')).includes('A quick check for this region: just a few cards.') &&
       (await page.evaluate(() => !document.getElementById('qc-offer').contains(document.activeElement))) && !(await page.$('#qc-offer[role="dialog"], #qc-offer[role="alert"]')));
     await page.click('#qc-offer-no');
     ok('quick: "Not now": the line goes', !(await page.$('#qc-offer')));
@@ -2056,12 +2076,12 @@ async function quickChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', viewport: { width: 320, height: 700 }, query: '?lang=es' });
     await qcOpen(page);
-    ok('quick, Spanish: the intro', (await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-diag')).includes('Ver lo que ya sé (opcional)') && (await text(page, '#tree-diag')).includes(' minutos. Puedes saltarlo si quieres.') &&
+    ok('quick, Spanish: the intro', (await text(page, '#tree-diag')).includes('Muestra lo que ya sabes para avanzar más rápido.') && (await text(page, '#tree-diag')).includes('Ver lo que ya sé (opcional)') && (await text(page, '#tree-diag')).includes(require('../src/strings.js').es['qc-optional-note']) &&
       !/prueba|examen|puntaje|calificación/i.test(await text(page, '#tree-diag')), await text(page, '#tree-diag'));
     await page.click('#qc-start');
     const es = await page.$$eval('.qc-choices button', (bs) => bs.map((b) => b.textContent.replace(/^\W+/, '')));
     ok('quick, Spanish: Sé hacerlo, No sé bien, Es nuevo para mí', es.join('|') === 'Sé hacerlo|No sé bien|Es nuevo para mí', es.join('|'));
-    ok('quick, Spanish: Tarjeta 1 de 10 como máximo', (await text(page, '#qc-count')) === 'Tarjeta 1 de 10 como máximo');
+    ok('quick, Spanish: no count (December 20, 2026): the dots and "Apenas empiezas." for a screen reader', (await text(page, '#qc-count')) === 'Apenas empiezas.' && (await page.getAttribute('#qc-count .qc-dots__row', 'aria-hidden')) === 'true');
     await page.click('#qc-can'); await page.click('#qc-can');
     ok('quick, 320 px: the phone keys with "More keys" on the question', !!(await page.$('#qc-keys-more')) && (await page.$$eval('#qc-keys .key--more', (k) => k.every((x) => x.offsetParent === null))));
     await page.click('#qc-keys-more');
@@ -4114,7 +4134,7 @@ async function usedChecks(browser) {
   }
   // (8) usedSkills.maxRegions (src/tree-config.js) caps the small maps; the line still names every used skill
   for (const n of [0, 1]) {
-    const init = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.usedSkills) v.usedSkills.maxRegions = ' + n + '; c = v; } }); })();';
+    const init = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.usedSkills) v.usedSkills.maxRegions = ' + n + '; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
     const { page, ctx, errors } = await newPage(browser, { init });
     await ownType(page);
     await ownSolve(page);
@@ -4416,8 +4436,8 @@ async function usedChecks(browser) {
   // Both under credit 'all' (step K made 'used' the default: "Show the skills it used" then sends the step skills'
   // credit, which section 4u checks), so this still shows the display alone changes no credit.
   {
-    const ALL = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.progress) v.progress.done.credit = "all"; c = v; } }); })();';
-    const OFF = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.usedSkills) v.usedSkills.light = false; if (v && v.progress) v.progress.done.credit = "all"; c = v; } }); })();';
+    const ALL = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) v.progress.done.credit = "all"; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+    const OFF = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.usedSkills) v.usedSkills.light = false; if (v && v.progress) v.progress.done.credit = "all"; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
     const record = async (init) => {
       const P = await newPage(browser, init ? { init } : {});
       await ownType(P.page);
@@ -4535,7 +4555,7 @@ async function usedChecks(browser) {
 // student moves on. Credit 'all' gives the old record. E2E_ONLY=usedcredit runs these checks alone.
 async function usedCreditChecks(browser) {
   const STEP = 'found-one-step-equation';   // 3x + 5x + 4 = 20 lists lin-combine-first; its last step is a one-step equation
-  const ALL = '(() => { let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return c; }, set(v) { if (v && v.progress) v.progress.done.credit = "all"; c = v; } }); })();';
+  const ALL = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) v.progress.done.credit = "all"; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
   const typeLines = async (page, lines) => { for (let i = 0; i < lines.length; i++) { if (i > 0) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); };
   const solveTyped = async (page, problem, lines) => { await ownType(page, problem); await moreClick(page, '#btn-clear'); await typeLines(page, lines || OWN_LINES); await page.waitForSelector('#tree-strip[data-sig]'); };
   const watch = (page) => { const sent = []; page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); }); return sent; };
@@ -5520,7 +5540,7 @@ async function sessionChecks(browser) {
     ok('session: while the check-up runs, the Practice tab\'s optional button says "Back to the quick check-up" (outlined, no note) and "Start today\'s session" stays the one filled button', o.words === STR.en['qc-optional-back'] && /btn--ghost/.test(o.cls) && o.note === null && !o.desc &&
       v.mode === 'session' && (await primaries(page, 'practice')).join() === 'ss-start', JSON.stringify(o) + (await primaries(page, 'practice')));
     await page.click('#ss-checkup');
-    ok('session: ... and it goes back to the same card (nothing restarted)', await page.evaluate(() => !document.getElementById('view-tree').hidden && !!document.getElementById('qc-can') && document.getElementById('qc-count').textContent.includes('1')));
+    ok('session: ... and it goes back to the same card (nothing restarted)', await page.evaluate(() => !document.getElementById('view-tree').hidden && !!document.getElementById('qc-can') && document.getElementById('qc-count').dataset.card === '1'));
     // "New to me" everywhere: the done screen names the starting point and its one big button starts today's session
     await qcDrive(page, (x) => (x.kind === 'card' ? 'new' : x.kind === 'question' ? 'miss' : x.kind === 'anyway' ? 'skip' : 'next'), 40);
     const done = await page.evaluate(() => ({ point: document.getElementById('qc-start-point').textContent, skill: document.getElementById('qc-start-point').dataset.skill, go: document.getElementById('qc-go').textContent, text: document.getElementById('tree-diag').textContent, treeBox: document.getElementById('ss-tree').hidden }));
@@ -10673,6 +10693,7 @@ async function fixes2026Errors(browser) {
       await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', async (r) => { await gate; r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }); });
       await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
       await page.addInitScript(NO_SPEECH);
+      await openOptOuts(page);   // the check presses Check on Practice once the app runs
       await page.goto('https://artifact.test/' + (lg === 'es' ? '?lang=es&teacher=1' : '?teacher=1'), { waitUntil: 'commit' });   // the teacher's link: its switch is one of the frame's buttons
       await page.waitForSelector('#btn-check', { state: 'attached' });
       await page.waitForTimeout(500);
@@ -15288,12 +15309,53 @@ async function askingChecks(browser) {
     await ctx.close();
   }
 
-  // ---- the quick check-up. A plain question (a Simplify, an Evaluate, a Factor, one equation or inequality, no story:
-  // src/asking.js plainCheckup, the owner's choice of December 19, 2026, to keep the check-up short) goes straight to the
-  // answer box: no own words, no pick, no Find line; the step proof stays on it. A question of another kind (here a graph
-  // question) keeps the two steps before the answer box.
+  // ---- the quick check-up as shipped since the owner's decision of December 20, 2026 ("not like a standardized test":
+  // src/steps-config.js asking.where ['word'], asking.proof.on false): no own words, no pick, no Find line and no step
+  // proof on any question; the one-line box ("Your answer") and a right final answer alone counts
   {
     const { page, ctx, errors } = await newPage(browser, { asking: true, mode: 'quick' });
+    const sent = []; page.on('request', (r) => { if (!quiet(r.url())) sent.push(r.method() + ' ' + r.url()); });
+    const itemOf = (key) => { const m = /^item:[^:]+:(\d+)$/.exec(key || ''); return m ? ITEMS[Number(m[1])] : null; };
+    ok('asking, check-up as shipped: the config has the check-up out of the asking steps and the proof off', await page.evaluate(() => { const A = window.StepCheckStepsConfig.asking; return A.on === true && A.where.join() === 'word' && A.proof.on === false; }));
+    await qcOpen(page);
+    await page.click('#qc-start');
+    let qs = 0, multi = 0, credited = 0;
+    for (let g = 0; g < 40; g++) {
+      const sc = await qcScreen(page);
+      if (sc.kind === 'card') { await page.click('#qc-can'); continue; }
+      if (sc.kind === 'end') { await page.click('#qc-next'); continue; }
+      if (sc.kind === 'anyway') { await page.click('#qc-yes'); continue; }
+      if (sc.kind !== 'question') break;
+      qs++;
+      const it = itemOf(sc.key);
+      const look = await page.evaluate(() => { const a = document.getElementById('qc-answer'), pr = document.getElementById('qc-prompt'), hd = document.getElementById('qc-head');
+        return { ask: !!document.getElementById('qc-ask'), words: !!document.getElementById('qc-ask-words'), pick: document.querySelectorAll('[id^="qc-ask-ch-"]').length, find: !!document.getElementById('qc-ask-find'),
+          tag: a ? a.tagName : null, steps: a ? a.getAttribute('data-steps') : null, label: a ? a.getAttribute('aria-label') : null, prompt: pr ? pr.textContent : null, head: hd ? hd.textContent : null }; });
+      ok('asking, check-up as shipped (' + (it ? it.text : sc.key) + '): no own words, no pick, no Find line; the one-line box "' + STR.en['qc-answer-aria'] + '" under "' + STR.en['qc-prompt'] + '"',
+        !look.ask && !look.words && look.pick === 0 && !look.find && look.tag === 'INPUT' && !look.steps && look.label === STR.en['qc-answer-aria'] && look.prompt === STR.en['qc-prompt'] &&
+        (look.head === STR.en['qc-turn'] || look.head === STR.en['qc-turn-again']), JSON.stringify(look));
+      if (!it) { await page.click('#qc-notsure-yet'); continue; }
+      if (it.lines > 1) multi++;
+      // the right final answer alone, even on a question whose worked solution has more lines: no "show one step" note
+      await page.fill('#qc-answer', it.answer); await page.press('#qc-answer', 'Enter');
+      const nx = await qcScreen(page);
+      const asked = await page.$('#qc-note') ? await text(page, '#qc-note') : '';
+      if (nx.key !== sc.key && asked !== STR.en['ask-proof-once']) credited++;
+      ok('asking, check-up as shipped: the right answer alone moves on (never "' + STR.en['ask-proof-once'] + '")', nx.key !== sc.key && asked !== STR.en['ask-proof-once'], JSON.stringify([sc.key, nx.key, asked]));
+      if (qs >= 6) break;
+    }
+    ok('asking, check-up as shipped: the walk met questions, some with a worked solution of more lines, each answered alone and taken', qs >= 2 && multi >= 1 && credited === qs, JSON.stringify({ qs, multi, credited }));
+    ok('asking, check-up as shipped: nothing stored or sent, no page errors', JSON.stringify(await storeOf(page)) === JSON.stringify({ local: [], session: 0, cookie: '' }) && sent.length === 0 && errors.length === 0, JSON.stringify(sent.concat(errors)));
+    await ctx.close();
+  }
+  // ---- the quick check-up with the older switches put back (where ['checkup', 'word'], proof.on true: a config
+  // override): the rules of the December 19 step still work. A plain question (a Simplify, an Evaluate, a Factor, one
+  // equation or inequality, no story: src/asking.js plainCheckup, the owner's choice of December 19, 2026, to keep the
+  // check-up short) goes straight to the answer box: no own words, no pick, no Find line; the step proof stays on it. A
+  // question of another kind (here a graph question) keeps the two steps before the answer box.
+  {
+    const ASK_BACK = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.asking) { v.asking.where = ["checkup", "word"]; v.asking.proof.on = true; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+    const { page, ctx, errors } = await newPage(browser, { asking: true, mode: 'quick', init: ASK_BACK });
     const sent = []; page.on('request', (r) => { if (!quiet(r.url())) sent.push(r.method() + ' ' + r.url()); });
     const itemOf = (key) => { const m = /^item:[^:]+:(\d+)$/.exec(key || ''); return m ? ITEMS[Number(m[1])] : null; };
     const plainOf = (it) => AS.plainCheckup(ENG.analyzeProblem(it.text), null, { story: it.story || null });
@@ -15340,7 +15402,7 @@ async function askingChecks(browser) {
         ok('asking, check-up (plain): its record is kept for the step proof (own words off, no pick, no words)', /"plain":true/.test(memP) && /"stage":"work"/.test(memP) && /"wordsOutcome":"off"/.test(memP) && /"pick":null/.test(memP) && /"words":""/.test(memP), memP.slice(0, 240));
       }
       if (it.lines <= 1) {
-        if (!oneLine) { oneLine = it; ok('asking, check-up (plain): a one-line question keeps the one-line box', look.tag === 'INPUT' && look.label === STR.en['diag-answer-aria'] && look.prompt === STR.en['diag-prompt'], JSON.stringify(look)); }
+        if (!oneLine) { oneLine = it; ok('asking, check-up (plain): a one-line question keeps the one-line box', look.tag === 'INPUT' && look.label === STR.en['qc-answer-aria'] && look.prompt === STR.en['qc-prompt'], JSON.stringify(look)); }
         await page.fill('#qc-answer', it.answer); await page.press('#qc-answer', 'Enter');
         continue;
       }
@@ -15394,7 +15456,7 @@ async function askingChecks(browser) {
       const memQ = JSON.stringify(await pageMemory(page, 'ASK', 'function () { return this.qc; }'));
       ok('asking, check-up: the words are in the page\'s memory while the question shows', memQ.indexOf('find the point') >= 0);
       const lookT = await qcLook(page);
-      ok('asking, check-up: then the answer box the question\'s lines call for', it.lines <= 1 ? lookT.tag === 'INPUT' && lookT.prompt === STR.en['diag-prompt'] : lookT.tag === 'TEXTAREA' && lookT.prompt === STR.en['ask-proof-prompt'], JSON.stringify(lookT));
+      ok('asking, check-up: then the answer box the question\'s lines call for', it.lines <= 1 ? lookT.tag === 'INPUT' && lookT.prompt === STR.en['qc-prompt'] : lookT.tag === 'TEXTAREA' && lookT.prompt === STR.en['ask-proof-prompt'], JSON.stringify(lookT));
       if (it.lines <= 1) { await page.fill('#qc-answer', it.answer); await page.press('#qc-answer', 'Enter'); } else await page.click('#qc-notsure-yet');
       // the next question (a plain one) drops the words typed for this one
       const nx = await toQuestion();
@@ -19495,6 +19557,8 @@ let browser;
   if (process.env.E2E_ONLY === 'natural') { await naturalChecks(browser); await finish(); return; }
   // E2E_ONLY=dec-6 runs the owner's decision 6 of the feel review alone ("Save my progress" on the session's closing screen)
   if (process.env.E2E_ONLY === 'dec-6') { await dec6Checks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'open-checkup') { await openCheckupChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'open-only') { await openOnlyChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -19983,6 +20047,7 @@ let browser;
     const page = await ctx.newPage();
     if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
     if (!process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
+    await openOptOuts(page);   // December 20, 2026: the older checks start on Practice and pick any problem
     await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
     page.setDefaultTimeout(15000);
     const errors = [];
@@ -22970,6 +23035,7 @@ let browser;
       const page = await ctx.newPage();
       if (!process.env.E2E_FOLD) await page.addInitScript(NO_FOLD);   // one way in (4.1): the older checks click the pills and problems directly
       if (!process.env.E2E_ASKING) await page.addInitScript(NO_ASKING);   // step-asking: the older checks go straight to the sheet
+      await openOptOuts(page);   // December 20, 2026: the older checks start on Practice and pick any problem
       await page.addInitScript(process.env.E2E_CORE ? CORE_ON : CORE_OFF);   // K27: the existing checks run on the full page
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -25633,6 +25699,8 @@ let browser;
   await naturalChecks(browser);
   await answerOnlyChecks(browser);
   await askingChecks(browser);   // step-asking: "What is it asking?" (src/asking.js)
+  await openCheckupChecks(browser);   // the opening check-up (the owner's decision of December 20, 2026)
+  await openOnlyChecks(browser);   // practice follows the skill tree, open skills only (the same day)
   await checkWorkChecks(browser);
   await schoolChecks(browser);
   await linksChecks(browser);
@@ -26013,5 +26081,356 @@ async function dec1Checks(browser) {
     ok('dec-1 (server): no page errors', A.errors.length === 0, A.errors.join(' | '));
     await A.ctx.close();
     await new Promise((r) => server.close(r));
+  }
+}
+
+// ------------------------------------------------ The opening check-up (the owner's decision of December 20, 2026: "the
+// app starts with the diagnostic"; src/tree-config.js diagnostic.openOnLoad / openSkip). A fresh load of the full page
+// shows the quick check-up's first card on the Skill tree tab, the focus on one heading that names it and says what it
+// is for, no history entry, the header with the language switch; no skip (the tabs are away and Practice waits until its
+// done screen; no "Stop for now"), "I have a save code" on the first card; soft dots, never a count or minutes; the done
+// screen's "Start today's session"; not again this visit (the tree tab, a language switch), again after a reload; a
+// valid save code (the world map, the loaded line, progress back) and one that does not read; a teacher's link that
+// chooses problems (?set=, ?skill=, ?standard=, ?p=) opens them with no check-up, ?unit= and the page without ?teacher=1
+// still open it; English and Spanish, 320 / 390 / 768 / 1366 px, dark, forced colors; no page errors; nothing stored or
+// sent. E2E_ONLY=open-checkup runs these checks alone (every other check runs with NO_OPEN_CHECKUP).
+async function openCheckupChecks(browser) {
+  const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), ENG = require('../src/engine.js');
+  const fill = (lg, key, params) => ENG.fillMessage(STR[lg][key], params);
+  const quiet = (u) => /^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) || /^(data|blob):/.test(u);
+  const watchSent = (page) => { const sent = []; page.on('request', (r) => { if (!quiet(r.url())) sent.push(r.method() + ' ' + r.url()); }); return sent; };
+  const storedOf = (page) => page.evaluate(() => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)); } catch (e) { /* none */ } let ss = 0; try { ss = sessionStorage.length; } catch (e) { /* none */ } return { local: o, session: ss, cookie: document.cookie }; });
+  const clean = (st) => st.local.every((k) => k === 'stepcheck-teacher') && st.session === 0 && st.cookie === '';
+  const open = (opts) => newPage(browser, Object.assign({ openCheckup: true, mode: 'quick' }, opts || {}));
+  const dayStr = () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  const DONE3 = ['found-integer-add-sub', 'found-integer-mult-div', 'found-one-step-equation'];
+  const CODE = SCODE.encode({ day: dayStr(), done: DONE3, fresh: Object.fromEntries(DONE3.map((id) => [id, dayStr()])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  const shot = async (page, name) => { await page.screenshot({ path: path.join(SHOTS, 'open-checkup-' + name + '.png') }); };
+  // what the screen shows now
+  const look = (page) => page.evaluate(() => {
+    const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+    const hd = document.getElementById('qc-open-title'), dots = document.getElementById('qc-count'), panel = document.querySelector('#view-tree .tree-panel');
+    const heads = Array.from(document.querySelectorAll('h1, h2, h3, h4, h5')).filter(vis).map((x) => Number(x.tagName[1]));
+    return { tree: !document.getElementById('view-tree').hidden, practice: !document.getElementById('view-practice').hidden, tabs: vis(document.getElementById('view-tabs')),
+      focus: document.activeElement ? document.activeElement.id : null, head: hd ? hd.textContent : null, headTag: hd ? hd.tagName : null, cardTag: (document.getElementById('qc-head') || {}).tagName || null,
+      langBtn: vis(document.getElementById('lang-toggle')), h1: vis(document.querySelector('.masthead h1')),
+      buttons: Array.from(document.querySelectorAll('#tree-diag button:not(.gl-term)')).filter(vis).map((b) => b.id),
+      words: Array.from(document.querySelectorAll('#tree-diag button:not(.gl-term)')).filter(vis).map((b) => b.textContent.trim()),
+      stop: !!document.getElementById('qc-stop'), can: vis(document.getElementById('qc-can')), done: !!document.getElementById('qc-done'),
+      dots: dots ? { hidden: (dots.querySelector('.qc-dots__row') || {}).getAttribute ? dots.querySelector('.qc-dots__row').getAttribute('aria-hidden') : null, n: dots.querySelectorAll('.qc-dot').length, lit: dots.querySelectorAll('.qc-dot.is-lit').length, sr: (dots.querySelector('.sr-only') || {}).textContent || null } : null,
+      diag: (document.getElementById('tree-diag') || {}).innerText || '', heads: heads, hash: location.hash, wide: document.documentElement.scrollWidth > innerWidth,
+      focusMode: !!panel && panel.classList.contains('is-qc-focus'), map: vis(document.getElementById('tree-explorer')),
+      headColor: hd ? getComputedStyle(hd).color : null, whyColor: hd && hd.querySelector('.qc-open__why') ? getComputedStyle(hd.querySelector('.qc-open__why')).color : null, cardBg: getComputedStyle(document.getElementById('tree-diag')).backgroundColor };
+  });
+  const noSkippedLevel = (hs) => hs.length > 0 && hs[0] === 1 && hs.every((x, i) => i === 0 || x <= hs[i - 1] + 1);
+  const COUNTISH = /Card \d|of up to|Tarjeta \d|como máximo|minute|minuto|Question \d|Pregunta \d/i;
+
+  // ---- A. the first screen in each look: English 1366, Spanish 320, English 390 dark, English 768 forced colors
+  const RUNS = [
+    { name: 'English, 1366 px', file: 'en-1366', lang: 'en', opts: { viewport: { width: 1366, height: 768 } } },
+    { name: 'Spanish, 320 px', file: 'es-320', lang: 'es', opts: { query: '?lang=es', viewport: { width: 320, height: 640 } } },
+    { name: 'English, 390 px, dark', file: 'en-390-dark', lang: 'en', opts: { viewport: { width: 390, height: 844 }, dark: true } },
+    { name: 'English, 768 px, forced colors', file: 'en-768-forced', lang: 'en', opts: { viewport: { width: 768, height: 1024 }, forced: true } }];
+  for (const R of RUNS) {
+    const S = STR[R.lang], N = 'open-checkup (' + R.name + ')';
+    const { page, ctx, errors } = await open(R.opts);
+    const sent = watchSent(page);
+    await page.waitForSelector('#qc-open-title');
+    const f = await look(page);
+    await shot(page, R.file);
+    ok(N + ': the page opens on the check-up\'s first card on the Skill tree tab, in focus mode; Practice is not shown', f.tree && !f.practice && f.focusMode && f.can && !f.done, JSON.stringify(f).slice(0, 300));
+    ok(N + ': the focus is on one heading (h3) that names the check-up and says what it is for: "' + S['qc-title'] + ': ' + S['qc-open-why'] + '"', f.focus === 'qc-open-title' && f.headTag === 'H3' && f.head === S['qc-title'] + ': ' + S['qc-open-why'] && f.cardTag === 'H4', JSON.stringify([f.focus, f.head, f.cardTag]));
+    const snap = await page.locator('#tree-diag').ariaSnapshot();
+    // (the name joins the heading's two lines, so the browser may put a space before the colon)
+    const first = snap.split('\n').map((x) => x.trim()).filter((x) => !/^- region /.test(x))[0] || '';
+    ok(N + ': a screen reader hears that heading first in the card: the check-up\'s name, then what it is for', first.replace(/\s+:/g, ':').indexOf('heading "' + S['qc-title'] + ': ' + S['qc-open-why'] + '" [level=3]') >= 0, snap.split('\n').slice(0, 3).join(' / '));
+    ok(N + ': the header stays: the title and the language switch', f.h1 && f.langBtn);
+    ok(N + ': no skip: the tabs are away, no "Skip for now", no "Stop for now"; "' + S['qc-open-code'] + '" is the card\'s one other button',
+      !f.tabs && !f.stop && f.buttons.indexOf('qc-open-code') >= 0 && f.buttons.every((id) => ['qc-can', 'qc-not-sure', 'qc-new', 'qc-open-code'].indexOf(id) >= 0) && !f.words.some((w) => /skip|saltar/i.test(w)), JSON.stringify(f.words));
+    ok(N + ': no count and no minutes: five soft dots (hidden from a screen reader), one lit, and the quiet line "' + S['qc-dots-start'] + '"',
+      !!f.dots && f.dots.hidden === 'true' && f.dots.n === 5 && f.dots.lit === 1 && f.dots.sr === S['qc-dots-start'] && !COUNTISH.test(f.diag), JSON.stringify(f.dots) + ' ' + f.diag.slice(0, 200));
+    ok(N + ': no heading level skipped, no history entry (no hash), no page scroll sideways', noSkippedLevel(f.heads) && f.hash === '' && !f.wide, JSON.stringify([f.heads, f.hash, f.wide]));
+    if (!R.opts.forced) ok(N + ': the heading and its line are readable (contrast at least 4.5)', contrast(f.headColor, f.cardBg) >= 4.5 && contrast(f.whyColor, f.cardBg) >= 4.5, JSON.stringify([f.headColor, f.whyColor, f.cardBg]));
+    else {
+      const fc = await page.evaluate(() => { const d = document.querySelector('#qc-count .qc-dot'); return d ? getComputedStyle(d).borderTopStyle + '|' + getComputedStyle(d).borderTopWidth : ''; });
+      ok(N + ': in forced colors each dot keeps a border', /solid\|[1-9]/.test(fc), fc);
+    }
+    // Practice waits: a click on the hidden tab and a hash change do not leave the check-up
+    await page.evaluate(() => document.getElementById('view-tab-practice').click());
+    await page.evaluate(() => { location.hash = '#elsewhere'; });
+    await page.waitForTimeout(150);
+    const held = await look(page);
+    ok(N + ': Practice waits while the opening check-up runs (the hidden tab, a hash change)', held.tree && !held.practice && held.can, JSON.stringify([held.tree, held.practice]));
+    await page.evaluate(() => { history.replaceState(null, '', location.pathname + location.search); });
+    ok(N + ': nothing stored, nothing sent, no page errors', clean(await storedOf(page)) && sent.length === 0 && errors.length === 0, JSON.stringify([await storedOf(page), sent, errors]));
+    await ctx.close();
+  }
+
+  // ---- B. keyboard only (English, 1366 px): the language switch keeps it, no skip on any screen, the done screen,
+  // "Start today's session"; not again this visit; a reload opens it again
+  {
+    const S = STR.en, N = 'open-checkup (keyboard)';
+    const { page, ctx, errors } = await open({ viewport: { width: 1366, height: 768 } });
+    const sent = watchSent(page);
+    await page.waitForSelector('#qc-open-title');
+    // the stops on the first card, from its heading
+    const stops = [];
+    for (let i = 0; i < 6; i++) { await tabKey(page); const id = await page.evaluate(() => (document.activeElement ? document.activeElement.id : '')); stops.push(id); if (id === 'qc-open-code') break; }
+    ok(N + ': Tab from the heading reaches the card\'s three choices, then "' + S['qc-open-code'] + '" (nothing to skip with)', JSON.stringify(stops) === JSON.stringify(['qc-can', 'qc-not-sure', 'qc-new', 'qc-open-code']), JSON.stringify(stops));
+    // the language switch: the card in Spanish, still the opening, the tabs still away
+    await page.focus('#lang-toggle'); await page.keyboard.press('Enter');
+    let f = await look(page);
+    ok(N + ': the language switch draws the same opening card in Spanish, the focus stays on the switch', f.head === STR.es['qc-title'] + ': ' + STR.es['qc-open-why'] && f.can && !f.tabs && f.focus === 'lang-toggle', JSON.stringify([f.head, f.focus]));
+    await page.keyboard.press('Enter');
+    f = await look(page);
+    ok(N + ': and back in English', f.head === S['qc-title'] + ': ' + S['qc-open-why']);
+    // "New to me" on every card, "Skip" at the bottom, Next at a region's end, "Not sure yet" on a question: by keyboard
+    const seen = [];
+    let qSeen = false;
+    for (let g = 0; g < 40; g++) {
+      const sc = await qcScreen(page), lk = await look(page);
+      seen.push(sc.kind);
+      if (sc.kind === 'done' || sc.kind === 'none' || sc.kind === 'intro') break;
+      ok(N + ': no "Stop for now", no count and the tabs away on the ' + sc.kind + ' screen', !lk.stop && !COUNTISH.test(lk.diag) && !lk.tabs, JSON.stringify([sc.kind, lk.diag.slice(0, 120)]));
+      if (sc.kind === 'question' && !qSeen) {
+        qSeen = true;
+        const q = await page.evaluate(() => ({ head: document.getElementById('qc-head').textContent, label: document.getElementById('qc-answer').getAttribute('aria-label'), prompt: document.getElementById('qc-prompt').textContent, ask: !!document.getElementById('qc-ask'), tag: document.getElementById('qc-answer').tagName }));
+        ok(N + ': a question says "' + S['qc-turn'] + '", "' + S['qc-prompt'] + '" and labels its box "' + S['qc-answer-aria'] + '"; no own words or pick before it',
+          (q.head === S['qc-turn'] || q.head === S['qc-turn-again']) && q.label === S['qc-answer-aria'] && q.prompt === S['qc-prompt'] && !q.ask && q.tag === 'INPUT', JSON.stringify(q));
+        await shot(page, 'question-en');
+      }
+      const id = { card: 'qc-new', question: 'qc-notsure-yet', anyway: 'qc-skip', end: 'qc-next' }[sc.kind];
+      await page.focus('#' + id); await page.keyboard.press('Enter');
+      await page.waitForTimeout(60);
+    }
+    ok(N + ': the walk ends on the done screen', seen[seen.length - 1] === 'done', seen.join(','));
+    f = await look(page);
+    const dn = await page.evaluate(() => ({ point: (document.getElementById('qc-start-point') || {}).textContent || '', go: (document.getElementById('qc-go') || {}).textContent || '', skill: (document.getElementById('qc-start-point') || { dataset: {} }).dataset.skill || null }));
+    await shot(page, 'done-en');
+    ok(N + ': the done screen: "Your starting point: …" over "' + S['ss-start'] + '"; the tabs are back, the focus on its heading', /^Your starting point: /.test(dn.point) && dn.go.trim() === S['ss-start'] && f.tabs && f.focus === 'qc-done', JSON.stringify([dn, f.tabs, f.focus]));
+    await page.focus('#qc-go'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#ss-line');
+    const pr = await page.evaluate(() => ({ practice: !document.getElementById('view-practice').hidden, line: !!document.getElementById('ss-line'), title: (document.getElementById('ss-step-title') || {}).dataset ? document.getElementById('ss-step-title').dataset.skill : null }));
+    ok(N + ': "Start today\'s session" starts it on Practice, on the starting point', pr.practice && pr.line && (!dn.skill || pr.title === dn.skill || !!pr.title), JSON.stringify([pr, dn.skill]));
+    // not again this visit: the tree tab shows the check-up's quiet card (again), the language switch does not bring it back
+    await page.click('#view-tab-tree');
+    f = await look(page);
+    ok(N + ': back on the tree tab: the map and the check-up\'s quiet card, never the opening again', f.tree && f.map && !f.can && !f.focusMode && !(await page.$('#qc-open-title')) && f.diag.indexOf(S['qc-again']) >= 0, f.diag.slice(0, 200));
+    await page.click('#lang-toggle'); await page.click('#lang-toggle');
+    f = await look(page);
+    ok(N + ': a language switch does not open it again', !f.can && !(await page.$('#qc-open-title')));
+    ok(N + ': nothing stored, nothing sent, no page errors (before the reload)', clean(await storedOf(page)) && sent.length === 0 && errors.length === 0, JSON.stringify([sent, errors]));
+    // a reload: the page keeps nothing, so it opens on the check-up again
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#qc-open-title');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'qc-open-title');
+    f = await look(page);
+    ok(N + ': a reload opens it again, the focus on its heading', f.can && f.focus === 'qc-open-title' && !f.tabs);
+    await ctx.close();
+  }
+
+  // ---- C. "I have a save code": a code that loads (the world map, the loaded line, the skills done, the tabs back) and
+  // codes that do not read (the box's own kind lines), English 1366 and Spanish 320
+  {
+    const S = STR.en, N = 'open-checkup (save code)';
+    const { page, ctx, errors } = await open({ viewport: { width: 1366, height: 768 } });
+    const sent = watchSent(page);
+    await page.waitForSelector('#qc-open-code');
+    ok(N + ': the button says it opens a box', (await page.getAttribute('#qc-open-code', 'aria-expanded')) === 'false');
+    await page.focus('#qc-open-code'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#qc-open-input');
+    const bx = await page.evaluate(() => ({ focus: document.activeElement.id, exp: document.getElementById('qc-open-code').getAttribute('aria-expanded'), ctl: document.getElementById('qc-open-code').getAttribute('aria-controls'), label: (document.querySelector('label[for="qc-open-input"]') || {}).textContent }));
+    ok(N + ': it opens the save box under the card, the focus in its text box, labeled "' + S['save-load-label'] + '"', bx.focus === 'qc-open-input' && bx.exp === 'true' && bx.ctl === 'qc-open-load' && bx.label === S['save-load-label'], JSON.stringify(bx));
+    // empty, then a typo: the box's own kind lines, the check-up stays
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#qc-open-note');
+    ok(N + ': nothing typed: "' + S['save-empty'] + '", the focus on that line', (await text(page, '#qc-open-note')) === S['save-empty'] && (await page.evaluate(() => document.activeElement.id)) === 'qc-open-note');
+    await page.fill('#qc-open-input', 'ABCD-EFGH-JKMN');
+    await page.press('#qc-open-input', 'Enter');
+    await page.waitForFunction((w) => (document.getElementById('qc-open-note') || {}).textContent === w, S['save-typo']);
+    let f = await look(page);
+    const inv = await page.evaluate(() => ({ inv: document.getElementById('qc-open-input').getAttribute('aria-invalid'), desc: document.getElementById('qc-open-input').getAttribute('aria-describedby'), typed: document.getElementById('qc-open-input').value }));
+    await shot(page, 'code-typo-en');
+    ok(N + ': a code that does not read: "' + S['save-typo'] + '", the box invalid and described by it, the typed code kept; still the check-up, no tabs', inv.inv === 'true' && inv.desc === 'qc-open-note' && inv.typed === 'ABCD-EFGH-JKMN' && f.can && !f.tabs && f.tree, JSON.stringify([inv, f.can, f.tabs]));
+    // a code that loads
+    await page.fill('#qc-open-input', CODE);
+    await page.press('#qc-open-input', 'Enter');
+    await page.waitForSelector('#qc-open-loaded');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'qc-open-loaded');
+    f = await look(page);
+    await shot(page, 'code-loaded-en');
+    ok(N + ': a code that loads ends the check-up: the world map with the tabs back, the line "' + fill('en', 'save-loaded', { n: 3 }) + '" at the top with the focus',
+      f.tree && f.map && f.tabs && !f.can && !f.focusMode && (await text(page, '#qc-open-loaded')) === fill('en', 'save-loaded', { n: 3 }), JSON.stringify([f.tree, f.map, f.tabs, f.can]));
+    ok(N + ': "Today\'s session" is the map\'s start button, and the tree\'s own save box shows no second loaded line', !!(await page.$('#ss-start-tree')) && !(await page.$('#save-note')));
+    const sts = [];
+    for (const id of DONE3) sts.push(await treeStatus(page, id));
+    ok(N + ': the code\'s skills are done again', sts.every((x) => x === 'done' || x === 'refresh'), JSON.stringify(sts));
+    await page.click('#view-tab-practice');
+    ok(N + ': Practice opens as usual, "Today\'s session" first', await page.evaluate(() => !document.getElementById('view-practice').hidden && !document.getElementById('ss-box').hidden));
+    await page.click('#view-tab-tree');
+    ok(N + ': back on the tree tab: no opening check-up again', !(await page.$('#qc-open-title')) && !(await page.$('#qc-can')));
+    ok(N + ': nothing stored, nothing sent, no page errors', clean(await storedOf(page)) && sent.length === 0 && errors.length === 0, JSON.stringify([sent, errors]));
+    await ctx.close();
+  }
+  {
+    const S = STR.es, N = 'open-checkup (save code, Spanish, 320 px)';
+    const { page, ctx, errors } = await open({ query: '?lang=es', viewport: { width: 320, height: 640 } });
+    await page.waitForSelector('#qc-open-code');
+    ok(N + ': the button in Spanish', (await text(page, '#qc-open-code')).trim() === S['qc-open-code']);
+    await page.click('#qc-open-code');
+    await page.fill('#qc-open-input', 'ABCD-EFGH-JKMN'); await page.press('#qc-open-input', 'Enter');
+    await page.waitForSelector('#qc-open-note');
+    ok(N + ': the kind line in Spanish, no page scroll sideways', (await text(page, '#qc-open-note')) === S['save-typo'] && !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
+    await shot(page, 'code-typo-es-320');
+    await page.fill('#qc-open-input', CODE); await page.press('#qc-open-input', 'Enter');
+    await page.waitForSelector('#qc-open-loaded');
+    ok(N + ': a code that loads: the loaded line in Spanish, the map', (await text(page, '#qc-open-loaded')) === fill('es', 'save-loaded', { n: 3 }) && (await look(page)).map);
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- D. the links: a teacher's link that chooses problems opens them with no check-up; ?unit= and no ?teacher=1 open it
+  for (const L of [{ q: '?set=lin-8', name: 'set' }, { q: '?skill=lin-two-step', name: 'skill' }, { q: '?standard=A.REI.3', name: 'standard' }, { q: '?p=' + encodeURIComponent('Solve 3x + 5 = 20'), name: 'p' }]) {
+    const N = 'open-checkup (?' + L.name + '= link)';
+    const { page, ctx, errors } = await open({ query: L.q });
+    await page.waitForSelector('#link-intro');
+    const f = await look(page);
+    ok(N + ': the teacher\'s problems open on Practice ("From your teacher"), no check-up, the tabs there', f.practice && !f.tree && f.tabs && !(await page.$('#qc-open-title')) && !(await page.$('#qc-can')) &&
+      (await page.getAttribute('#tab-link', 'aria-selected')) === 'true', JSON.stringify([f.practice, f.tree, f.tabs]));
+    if (L.name === 'set') {
+      await page.click('#view-tab-tree');
+      ok(N + ': the tree tab shows the map and the check-up\'s quiet card, not the opening', !(await page.$('#qc-open-title')) && !(await page.$('#qc-can')) && !!(await page.$('#qc-start')));
+    }
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  for (const L of [{ opts: { query: '?unit=linear-equations' }, name: '?unit= alone' }, { opts: { teacher: false }, name: 'no ?teacher=1' }, { opts: { query: '?class=ABC123' }, name: '?class= alone' }]) {
+    const N = 'open-checkup (' + L.name + ')';
+    const { page, ctx, errors } = await open(L.opts);
+    await page.waitForSelector('#qc-open-title');
+    const f = await look(page);
+    ok(N + ': still opens on the check-up, the focus on its heading', f.tree && f.can && f.focus === 'qc-open-title', JSON.stringify([f.tree, f.can, f.focus]));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- E. the switch: openOnLoad false brings back the older start (Practice, the opening sample checked)
+  {
+    const { page, ctx, errors } = await open({ openCheckup: false });
+    const f = await look(page);
+    ok('open-checkup (openOnLoad false): Practice opens as before, the opening sample checked, no check-up', f.practice && !f.tree && f.tabs && !(await page.$('#qc-can')) && await page.$eval('#row-0', (el) => el.classList.contains('is-wrong')));
+    ok('open-checkup (openOnLoad false): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+// ------------------------------------------------ Practice follows the skill tree, open skills only (the owner's decision
+// of December 20, 2026: src/tree-config.js progress.practiceOpenOnly). After the opening check-up (here "New to me" on
+// every card) "Pick a problem" lists only problems whose main skill is open on the tree, a kind with none has no pill and
+// the list says more open later; Next from a problem never walks a locked skill; a locked skill's drawer has no "Practice
+// this skill"; "Find the mistake" offers open skills only; "Which move comes first?" and the like-terms path show only
+// when their skills are open; a save code that opens everything brings every pill back; the switch off brings back the
+// older picker. Nothing stored or sent. E2E_ONLY=open-only runs these checks alone.
+async function openOnlyChecks(browser) {
+  const STR = require('../src/strings.js'), PDATA = require('../src/problems.js'), SCODE = require('../src/savecode.js'), MAPN = require('../data/skills.json');
+  const PC = require('../src/pictures-config.js'), SC = require('../src/steps-config.js');
+  const byId = Object.fromEntries(PDATA.problems.map((p) => [p.id, p]));
+  const OPENISH = ['open', 'working', 'done', 'refresh'];
+  const quiet = (u) => /^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) || /^(data|blob):/.test(u);
+  const dayStr = () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  // the check-up: "New to me" on every card (the few skills it finds open stay the only ones)
+  const throughCheckup = async (page) => {
+    await page.waitForSelector('#qc-open-title');
+    for (let g = 0; g < 40; g++) {
+      const sc = await qcScreen(page);
+      if (sc.kind === 'done' || sc.kind === 'none' || sc.kind === 'intro') break;
+      await page.click('#' + { card: 'qc-new', question: 'qc-notsure-yet', anyway: 'qc-skip', end: 'qc-next' }[sc.kind]);
+    }
+    await page.waitForSelector('#qc-done');
+  };
+  // every problem button of every pill on Practice (with "More practice" open), by pill
+  const pickerOf = async (page) => {
+    if (await page.evaluate(() => document.getElementById('view-practice').hidden)) await page.click('#view-tab-practice');
+    const pills = await page.$$eval('#topic-tabs [role="tab"]', (ts) => ts.map((x) => x.id.replace(/^tab-/, '')));
+    const out = {};
+    for (const p of pills) {
+      if (['custom', 'find', 'which', 'path', 'link'].includes(p)) continue;
+      if (!(await page.$('#tab-' + p))) continue;   // the kind on screen when the list was read keeps its pill only while it is on screen
+      await page.click('#tab-' + p);
+      if (await page.$('#more-practice[aria-expanded="false"]')) await page.click('#more-practice');
+      out[p] = { ids: await page.$$eval('#topic-body .problem-btn', (bs) => bs.map((b) => b.dataset.id)), waiting: await page.evaluate(() => { const w = document.getElementById('pk-waiting'); return w ? w.textContent : null; }) };
+    }
+    return { pills, lists: out };
+  };
+  {
+    const N = 'open-only (after the check-up, "New to me" everywhere)';
+    const { page, ctx, errors } = await newPage(browser, { openCheckup: true, openOnly: true, mode: 'quick', viewport: { width: 1280, height: 900 } });
+    const sent = []; page.on('request', (r) => { if (!quiet(r.url())) sent.push(r.method() + ' ' + r.url()); });
+    await throughCheckup(page);
+    const st = await treeAllStatus(page);
+    const open = Object.keys(st).filter((id) => OPENISH.includes(st[id]));
+    ok(N + ': some skills are open, most are locked', open.length > 0 && Object.keys(st).filter((id) => st[id] === 'locked').length > 50, open.join(','));
+    // Next from the opening sample (its skill may be locked): never a locked skill's problem
+    await page.click('#view-tab-practice');
+    const lin1 = byId['lin-1'];
+    await page.evaluate(() => { document.getElementById('btn-clear').click(); });
+    for (let i = 0; i < lin1.solution.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, lin1.solution[i]); }
+    await page.click('#btn-check');
+    await page.waitForSelector('#next-win');
+    await page.click('#next-win');
+    await page.waitForTimeout(300);
+    const after = await page.evaluate(() => ({ pid: (document.querySelector('#topic-body .problem-btn[aria-pressed="true"]') || { dataset: {} }).dataset.id || null, focus: document.activeElement ? document.activeElement.id : null }));
+    ok(N + ': "Next problem" after the opening sample opens an open skill\'s problem, or the picker with its line', (after.pid && OPENISH.includes(st[byId[after.pid].skills[0]])) || after.focus === 'pk-waiting' || after.focus === 'pick-title', JSON.stringify([after, lin1.skills[0], st[lin1.skills[0]]]));
+    const P = await pickerOf(page);
+    const listed = Object.keys(P.lists).reduce((a, k) => a.concat(P.lists[k].ids), []);
+    const offLimits = listed.filter((id) => byId[id] && !OPENISH.includes(st[byId[id].skills[0]]));
+    ok(N + ': every problem the picker lists has its main skill open on the tree (' + listed.length + ' listed)', listed.length > 0 && offLimits.length === 0, offLimits.slice(0, 10).join(','));
+    const kinds = PDATA.topics.map((tp) => tp.id), withOpen = kinds.filter((k) => PDATA.problems.some((p) => p.topic === k && OPENISH.includes(st[p.skills[0]])));
+    const shownKinds = P.pills.filter((x) => kinds.includes(x));
+    ok(N + ': a kind of problem with none open has no pill (the one on screen keeps its own)', shownKinds.every((k) => withOpen.includes(k) || k === PDATA.problems.find((p) => p.id === 'lin-1').topic) && withOpen.every((k) => shownKinds.includes(k)) && shownKinds.length < kinds.length,
+      JSON.stringify({ shownKinds, withOpen }));
+    const waitLine = Object.keys(P.lists).map((k) => P.lists[k].waiting).filter(Boolean);
+    ok(N + ': a list with problems left out says why, kindly ("' + STR.en['pk-waiting'] + '")', waitLine.length > 0 && waitLine.every((w) => w === STR.en['pk-waiting'] || w === STR.en['pk-waiting-none']), JSON.stringify(waitLine));
+    // the extras
+    const ws = (SC.which.unlockAfter || []), whichShown = P.pills.includes('which'), pathShown = P.pills.includes('path');
+    ok(N + ': "Which move comes first?" shows only when its skills are open', whichShown === ws.every((id) => OPENISH.includes(st[id])), JSON.stringify([whichShown, ws.map((id) => st[id])]));
+    ok(N + ': the like-terms path shows only when its first level\'s skill is open', pathShown === PC.fading.levels.some((l) => OPENISH.includes(st[l.skills[0]])), JSON.stringify([pathShown]));
+    if (P.pills.includes('find')) {
+      await page.click('#tab-find');
+      await page.waitForSelector('#find[data-ready="true"], .find[data-ready="true"]').catch(() => {});
+      await page.waitForTimeout(500);
+      const fs0 = await page.$$eval('#find-skills .find-skill', (bs) => bs.map((b) => b.dataset.skill));
+      ok(N + ': "Find the mistake" offers open skills only', fs0.every((id) => OPENISH.includes(st[id])), JSON.stringify(fs0));
+    }
+    // a locked skill's drawer: no "Practice this skill" (the unlock check stays)
+    const locked = Object.keys(st).find((id) => st[id] === 'locked');
+    await treeOpen(page, locked);
+    ok(N + ': a locked skill\'s drawer has no "Practice this skill"', !(await page.$('#tree-details .tree-practice, #te-panel .tree-practice')), locked);
+    ok(N + ': nothing sent, no page errors', sent.length === 0 && errors.length === 0, JSON.stringify(sent.concat(errors)));
+    await ctx.close();
+  }
+  {
+    // a save code with every skill done but one: everything is open, so every kind of problem has its pill again
+    const ALL = MAPN.map((s) => s.id).filter((id) => SCODE.lists[1].indexOf(id) >= 0), done = ALL.slice(0, ALL.length - 1);
+    const code = SCODE.encode({ day: dayStr(), done: done, fresh: Object.fromEntries(done.map((id) => [id, dayStr()])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+    const { page, ctx, errors } = await newPage(browser, { openCheckup: true, openOnly: true, mode: 'quick' });
+    await page.waitForSelector('#qc-open-code');
+    await page.click('#qc-open-code');
+    await page.fill('#qc-open-input', code); await page.press('#qc-open-input', 'Enter');
+    await page.waitForSelector('#qc-open-loaded');
+    await page.click('#view-tab-practice');
+    const pills = await page.$$eval('#topic-tabs [role="tab"]', (ts) => ts.map((x) => x.id.replace(/^tab-/, '')));
+    ok('open-only (a save code that opens every skill): every kind of problem has its pill, and no list says some wait', PDATA.topics.every((tp) => pills.includes(tp.id)) && !(await page.$('#pk-waiting')), JSON.stringify(pills));
+    ok('open-only (a save code): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // the switch off: the older picker (every kind, every problem), after the same check-up
+    const { page, ctx, errors } = await newPage(browser, { openCheckup: true, mode: 'quick' });
+    await throughCheckup(page);
+    await page.click('#view-tab-practice');
+    const pills = await page.$$eval('#topic-tabs [role="tab"]', (ts) => ts.map((x) => x.id.replace(/^tab-/, '')));
+    ok('open-only (practiceOpenOnly false): every kind of problem has its pill again and nothing is left out', PDATA.topics.every((tp) => pills.includes(tp.id)) && !(await page.$('#pk-waiting')), JSON.stringify(pills));
+    ok('open-only (practiceOpenOnly false): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
   }
 }

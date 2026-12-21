@@ -11,6 +11,8 @@
  *  3. The check-up's proof rule on hand cases (an answer alone, a copied question, the question with its sides swapped,
  *     the answer twice, a note, a real step, a one-line question, unfinished work) and on the real items.
  *  4. The config: every switch off brings back the page as it was (applies() false, the proof says proven), the numbers.
+ *     As shipped since the owner's decision of December 20, 2026 the check-up has neither the two steps nor the proof
+ *     (where ['word'], proof.on false); sections 3 and 4 check the rules on the older switches (CB, CP) and the shipped ones.
  *     Plain check-up questions (the owner's choice of December 19, 2026, to keep the check-up short): plainCheckup() on
  *     hand cases (a Simplify, a Factor, an equation, an inequality are plain; a system, a graph, a function, a data
  *     question and a story are not), its two switches, and how many of the questions the quick check-up and its region
@@ -34,16 +36,21 @@ let checks = 0;
 const fails = [];
 function ok(cond, what) { checks++; if (!cond) { if (fails.length < 60) fails.push(what); } return !!cond; }
 const C = CFG.asking;
+// the owner's decision of December 20, 2026: the check-up has no asking steps and no written-step proof (where ['word'],
+// proof.on false). The rules themselves stay in src/asking.js and are checked below on the older switches: CB (both places)
+// and CP (both places, the proof on)
+const CB = Object.assign({}, C, { where: ['checkup', 'word'] });
+const CP = Object.assign({}, CB, { proof: Object.assign({}, C.proof, { on: true }) });
 const BANNED = /\b(wrong|incorrect|failed|incorrecto|incorrecta|equivocad[oa]s?|mal hecho|fallaste|fallido|test|tests|score|scores|prueba|examen|nota|calificación|puntaje)\b/i;
 const sentences = (x) => String(x).replace(/[”"]/g, '').split(/[.!?](\s|$)/).filter((y) => y && y.trim()).length;
 const storyEs = (p) => (T.es.problems[p.id] ? T.es.problems[p.id][1] : p.storyEs);
 
 // ---------------------------------------------------------------- 0. the config
-ok(C && C.on === true && C.where.join() === 'checkup,word', 'the asking section is on, for the check-up and word problems');
+ok(C && C.on === true && C.where.join() === 'word', 'the asking section is on, for word problems only (the check-up lost its two steps, December 20, 2026)');
 ok(C.ownWords.on && C.ownWords.minChars === 3 && C.ownWords.maxChars === 200, 'own words: on, 3 characters to go on, at most 200');
 ok(C.pick.on && C.pick.tries === 2, 'the pick: on, two picks in all');
 ok(C.findLine.on, 'the Find line is on');
-ok(C.proof.on && C.proof.minSteps === 1, 'the proof: on, one step of the student\'s own');
+ok(!C.proof.on && C.proof.minSteps === 1, 'the proof: off in the check-up (December 20, 2026); one step of the student\'s own when it is turned on');
 ok(C.skipKinds.join() === 'interpret,classify', 'the kinds whose answer is already a pick have no asking steps');
 ok(C.checkupPlain.join() === 'expr,statement' && C.checkupPlainSteps === false, 'plain check-up questions (an expression, one equation or inequality) skip the two steps');
 
@@ -200,7 +207,10 @@ ok(positions.every((n) => n > words.length / 10), 'the right choice is first, se
 
 // ---------------------------------------------------------------- 3. the check-up's proof rule
 {
-  const pf = (text, lines, n, cfg) => A.proof(S.check(text, lines), { lines: n }, cfg || C);
+  const pf = (text, lines, n, cfg) => A.proof(S.check(text, lines), { lines: n }, cfg || CP);
+  // as shipped (proof.on false): a right final answer counts by itself, with or without a step
+  ok(pf('Solve 2x + 3 = 11', ['x = 4'], 2, C) === 'proven' && pf('Simplify 2 − (−6)', ['8'], 2, C) === 'proven' && pf('Solve 2x + 3 = 11', ['2x = 8', 'x = 4'], 2, C) === 'proven', 'as shipped: no written step is asked in the check-up, the answer alone counts');
+  ok(pf('Solve 2x + 3 = 11', ['2x = 8'], 2, C) === 'not-done', 'as shipped: unfinished work is still not done');
   ok(pf('Solve 2x + 3 = 11', ['x = 4'], 2) === 'answer-only', 'the answer alone is not proof');
   ok(pf('Solve 2x + 3 = 11', ['2x + 3 = 11', 'x = 4'], 2) === 'answer-only', 'a copy of the question is not a step');
   ok(pf('Solve 2x + 3 = 11', ['11 = 2x + 3', 'x = 4'], 2) === 'answer-only', 'the question with its sides swapped is not a step');
@@ -218,24 +228,27 @@ ok(positions.every((n) => n > words.length / 10), 'the right choice is first, se
   ok(pf('Solve 2x + 3 = 11', ['x = 4'], 2, { on: false, proof: { on: true, minSteps: 1 } }) === 'proven', 'asking off: the answer alone counts, as before');
   ok(pf('Solve 2x + 3 = 11', ['2x = 8', 'x = 4'], 2, { on: true, proof: { on: true, minSteps: 2 } }) === 'answer-only', 'minSteps 2: one step is not enough');
   // on the real questions: the answer alone is asked for a step exactly when the worked solution has more lines
-  let alone = 0, aloneOk = 0;
+  let alone = 0, aloneOk = 0, aloneShipped = 0;
   Object.keys(asked).forEach((k) => {
     const it = asked[k], ans = /^item:/.test(k) ? ITEMS[Number(k.split(':').pop())].answer : (D.problems.find((p) => p.id === k) || { solution: [''] }).solution.slice(-1)[0];
     const r = S.check(it.text, [ans]);
     if (r.state !== 'complete') return;
     alone++;
-    if (A.proof(r, { lines: it.lines }, C) === (it.lines > 1 ? 'answer-only' : 'proven')) aloneOk++;
+    if (A.proof(r, { lines: it.lines }, CP) === (it.lines > 1 ? 'answer-only' : 'proven')) aloneOk++;
+    if (A.proof(r, { lines: it.lines }, C) === 'proven') aloneShipped++;
   });
-  ok(alone > 100 && aloneOk === alone, 'every check-up question: its answer alone is enough only on a one-line question (' + aloneOk + ' of ' + alone + ')');
+  ok(alone > 100 && aloneOk === alone, 'every check-up question, with the proof on: its answer alone is enough only on a one-line question (' + aloneOk + ' of ' + alone + ')');
+  ok(aloneShipped === alone, 'every check-up question, as shipped: its answer alone is enough (' + aloneShipped + ' of ' + alone + ')');
 }
 
 // ---------------------------------------------------------------- 4. the switches
 {
   const P = S.analyzeProblem('Solve 2x + 3 = 11'), PI = S.analyzeProblem(ITEMS.find((it) => /\[key /.test(it.text)).text);
-  ok(A.applies('checkup', P, C) && A.applies('word', P, C), 'on: both places');
+  ok(!A.applies('checkup', P, C) && A.applies('word', P, C), 'as shipped: word problems only, never the check-up (December 20, 2026)');
+  ok(A.applies('checkup', P, CB) && A.applies('word', P, CB), 'where both: both places');
   ok(!A.applies('checkup', P, Object.assign({}, C, { on: false })) && !A.applies('word', P, Object.assign({}, C, { on: false })), 'on: false: nowhere');
   ok(!A.applies('word', P, Object.assign({}, C, { where: ['checkup'] })) && A.applies('checkup', P, Object.assign({}, C, { where: ['checkup'] })), 'where: only the places listed');
-  ok(!A.applies('checkup', PI, C), 'a meaning question (its answer is a pick already): no asking');
+  ok(!A.applies('checkup', PI, CB), 'a meaning question (its answer is a pick already): no asking');
   ok(!A.applies('elsewhere', P, C), 'never a place that is not listed (Regents practice, Find the mistake, the path)');
   ok(A.ownWordsOk('abc', C) && !A.ownWordsOk('ab', C) && !A.ownWordsOk('  ab  ', C) && A.ownWordsOk('a b c', C), 'own words: Next works from ' + C.ownWords.minChars + ' characters (spaces at the ends not counted)');
   ok(A.ownWordsOk('ab', { ownWords: { minChars: 2 } }), 'minChars comes from the config');
@@ -252,7 +265,7 @@ ok(positions.every((n) => n > words.length / 10), 'the right choice is first, se
   const w1 = D.problems.find((p) => p.id === 'word-1');
   ok(plainOf(w1.target) === true && plainOf(w1.target, { story: w1.story }) === false, 'a story is never plain (its hidden equation alone would be)');
   ok(A.plainCheckup(S.analyzeProblem('Solve 2x + 3 = 1 1 ='), C) === false && A.plainCheckup(null, C) === false, 'a question the engine can\'t read is not plain');
-  ok(A.applies('checkup', S.analyzeProblem('Solve 2x + 3 = 11'), C), 'a plain question still has its record (applies), for the step proof');
+  ok(A.applies('checkup', S.analyzeProblem('Solve 2x + 3 = 11'), CB), 'a plain question still has its record (applies), for the step proof');
   ok(PLAIN.concat(NOT).every((x) => plainOf(x, null, Object.assign({}, C, { checkupPlain: [] })) === false), 'checkupPlain empty: the two steps on every check-up question again');
   ok(PLAIN.concat(NOT).every((x) => plainOf(x, null, Object.assign({}, C, { checkupPlainSteps: true })) === false), 'checkupPlainSteps true: the two steps on every check-up question again');
   ok(plainOf('Graph y = 2^x.', null, Object.assign({}, C, { checkupPlain: ['expr', 'statement', 'graph'] })) === true && plainOf('Simplify 3x + 5 + 4x', null, Object.assign({}, C, { checkupPlain: ['statement'] })) === false, 'checkupPlain: the kinds come from the config');
@@ -261,7 +274,7 @@ ok(positions.every((n) => n > words.length / 10), 'the right choice is first, se
   const back = Object.keys(asked).filter((k) => !A.plainCheckup(S.analyzeProblem(asked[k].text), Object.assign({}, C, { checkupPlainSteps: true }))).length;
   ok(back === Object.keys(asked).length, 'checkupPlainSteps true: every question the check-up can ask keeps the two steps (' + back + ')');
   // the proof is unchanged on a plain question: the answer alone is asked once for a step when the solution has more lines
-  ok(A.proof(S.check('Solve 2x + 3 = 11', ['x = 4']), { lines: 2 }, C) === 'answer-only' && A.proof(S.check('Solve 2x + 3 = 11', ['2x = 8', 'x = 4']), { lines: 2 }, C) === 'proven', 'a plain question keeps the step proof');
+  ok(A.proof(S.check('Solve 2x + 3 = 11', ['x = 4']), { lines: 2 }, CP) === 'answer-only' && A.proof(S.check('Solve 2x + 3 = 11', ['2x = 8', 'x = 4']), { lines: 2 }, CP) === 'proven', 'a plain question keeps the step proof (when it is on)');
   // the simulation with the proof off is the check-up as it was (its draws are its own stream)
   const S1 = SIM.setup(null), on = SIM.row(S1, 'honest', { n: 60, proof: false, noise: true }), off2 = SIM.row(S1, 'honest', { n: 60, proof: false, noise: true });
   ok(JSON.stringify(on) === JSON.stringify(off2), 'the simulation with the proof off is the same every time');

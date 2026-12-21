@@ -412,9 +412,13 @@ Under `prefers-reduced-motion: reduce` every duration is `0ms` and every animati
   buttons at once (the owner's "one way in" rule): the one filled button is the one thing to do next. How each tab
   decides (`checkLook` and `treeLook` in `src/app.js`; the words, place and job of a button never change, only whether
   it is filled or outlined):
-  - **The way in is "Start today's session"**, for a new student too (the owner's choice, November 2026). The quick
-    check-up is optional: an outlined button of its own, "Check what I already know (optional)" with "About {minutes}
-    minutes. Skip it if you like." under it, right under the session's box on Practice and in the check-up card on the
+  - **The first screen is the quick check-up** (the owner's decision of December 20, 2026, which reverses the November
+    rule below for a fresh load of the full page): its first card on the Skill tree tab, one heading that names it and
+    says what it is for, "I can do this" the one filled button, no skip and no tabs until its done screen, whose filled
+    button is "Start today's session". It shows soft dots, never a count or minutes.
+  - **The way in is "Start today's session"**, for a new student too (the owner's choice, November 2026; since December
+    20 after the opening check-up). The quick check-up is otherwise optional: an outlined button of its own, "Check what
+    I already know (optional)" with "A few quick cards. Skip it if you like." under it, right under the session's box on Practice and in the check-up card on the
     tree tab (the card stays where it was, right before "Today's session"). It is there at any time ("Run the quick check-up again" only once it was taken
     this visit, never just because a skill is done; "Back to the quick check-up" while one is open or stopped for now)
     and is never filled.
