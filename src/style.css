@@ -70,7 +70,7 @@
   /* 4 px for controls, 0 for the sheet; no pills (a dot or a ring is drawn with 50%) */
   --radius-sm: 3px;
   --radius: 4px;
-  --radius-pill: 4px;
+  --radius-pill: 4px;  /* (since "Marked Work" no pill: the name is kept for the rules that use it; it is the small radius) */
 
   --dur-quick: 160ms;
   --dur-solve: 600ms;
@@ -2233,12 +2233,12 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app :is(strong, b) { font-weight: 600; }
 
 /* ---- the header: the app's name as a small wordmark, the tools as words, the two tabs on one rule */
-.page--app .masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); padding-top: 0; }
+.page--app .masthead { padding-top: 0; }
 .page--app .masthead__top { display: contents; }
 .page--app .masthead .eyebrow, .page--app .masthead .lede { display: none; }
-.page--app .masthead h1 { grid-column: 1; grid-row: 1; font-size: var(--step-1); font-weight: 600; line-height: 1.2; letter-spacing: 0; }
+.page--app .masthead h1 { font-size: var(--step-1); font-weight: 600; line-height: 1.2; letter-spacing: 0; }
 .page--app .masthead h1 .underline { background: none; padding: 0; margin: 0; border-radius: 0; }
-.page--app .masthead__tools { grid-column: 2; grid-row: 1; justify-self: end; gap: 0; }
+.page--app .masthead__tools { gap: 0; }
 .page--app .lang-btn, .page--app .btn.lang-btn { border: 0; border-radius: var(--radius); background: transparent; color: var(--ink-2); font-weight: 600; padding: 0 var(--space-3); text-decoration: none; }
 .page--app .lang-btn:hover:not([disabled]) { background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
 .page--app .display-btn__icon { color: var(--ink-3); }
@@ -2256,7 +2256,6 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .panel:not(.te-panel) { --panel-pad: 0px; background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; gap: var(--space-4); }
 .page--app .step-no { display: none; }
 .page--app .step-title { font-size: var(--step-1); font-weight: 600; gap: var(--space-2); }
-.page--app .art-slot, .page--app .verdict--empty .art-slot { display: none; }
 /* every small tag ("Picture", "Example", "Question 1 of 3", "Word problem") is a quiet word in the margin's voice */
 .page--app :is(.hint-tag, .ex-tag, .story-tag) { background: none; border-radius: 0; padding: 0; letter-spacing: 0; text-transform: none; font-family: var(--font-heading); font-style: italic; font-weight: 400; font-size: var(--step--1); color: var(--ink-2); white-space: normal; }
 .page--app .story-tag { margin-right: var(--space-1); vertical-align: baseline; }
@@ -2339,7 +2338,6 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .sheet-more__sum { font-weight: 600; }
 .page--app .sheet-more__list { border-radius: 0; background: var(--sheet); border-color: var(--rule); }
 .page--app .problem-line { font-family: var(--font-math); font-size: var(--step-3); font-weight: 600; line-height: 1.2; color: var(--ink); text-wrap: balance; }
-.page--app .problem-line .verb { font-family: var(--font-heading); font-weight: 400; color: var(--ink-2); }
 .page--app .problem-line .story { font-family: var(--font-heading); font-size: var(--step-1); font-weight: 400; line-height: 1.5; color: var(--ink); max-width: 38rem; text-wrap: pretty; }
 /* the sample's note: one line with its own Clear */
 .page--app .example-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); background: none; border-radius: 0; padding: 0; font-family: var(--font-heading); font-style: italic; font-size: var(--step-0); color: var(--ink-2); }
@@ -2365,7 +2363,7 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .row.is-unchecked .line-input { color: var(--pen); }
 .page--app .row.is-wrong .mark, .page--app .row.is-unreadable .mark { color: var(--warn); background: none; }
 .page--app .row.is-after .mark { color: var(--ink-3); background: none; }
-.page--app .row-status { display: none !important; }
+.page--app .row-status, .page--app .sheet:not(.is-stale) .row.is-unchecked .row-status--unchecked { display: none; }   /* one mark per line: the gutter's */
 /* the line to look at again: the highlighter band behind it, the wavy underline under the exact part */
 .page--app .row.is-wrong { background: linear-gradient(var(--mark-soft), var(--mark-soft)); box-shadow: inset 3px 0 0 var(--mark); }
 .page--app .row.is-unreadable { background: var(--warn-soft); }
@@ -2509,7 +2507,6 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .ss-opt__item { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); }
 .page--app .ss-opt #ss-checkup { border-color: transparent; padding-inline: 0; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--rule-strong); }
 .page--app .ss-opt #ss-checkup:hover:not([disabled]) { text-decoration-color: currentColor; }
-.page--app .rv { border-radius: 0; box-shadow: none; }
 
 /* ---- the visit's line under the sheet ("Card for your teacher", the counts) */
 .page--app .session .chip { border-radius: var(--radius); background: none; box-shadow: none; }
@@ -2535,10 +2532,6 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .ask__choices { max-width: 34rem; }
 .page--app .ask__choice { border-radius: var(--radius); background: transparent; }
 .page--app .ask__choice.is-right { border-width: 1px; background: none; box-shadow: inset 3px 0 0 var(--ok); }
-/* a heading the page moves the focus to (a new card, a new step) is marked by a rule under it, never a box around it
-   (a box read as a text field: the UX review) */
-.page--app :is(h2, h3, h4, p)[tabindex="-1"]:focus-visible { outline: 0; text-decoration: underline; text-decoration-color: var(--focus); text-decoration-thickness: 3px; text-underline-offset: .3em; }
-@media (forced-colors: active) { .page--app :is(h2, h3, h4, p)[tabindex="-1"]:focus-visible { outline: 2px solid Highlight; text-decoration: none; } }
 /* while a word problem asks its two questions, the margin waits (its empty note would talk about lines not yet shown) */
 #work.is-asking > #feedback .verdict--empty { display: none; }
 /* a phone: the problem's title one step smaller, so a whole equation fits a line */
@@ -2603,7 +2596,7 @@ body:has(> .page--app) { background: var(--sheet); }
 
 /* ---- the problem's title: one line in one ink, the verb and the math at a matched weight */
 .page--app .problem-line { font-weight: 600; }
-.page--app .problem-line .verb { color: var(--ink); font-weight: 600; }
+.page--app .problem-line .verb { font-family: var(--font-heading); color: var(--ink); font-weight: 600; }
 
 /* ---- the contents column: the fold's closed line alone, no description under it */
 @container app (min-width: 72rem) { #pick-panel:not([data-wide]) .pick-fold__note { display: none; } }
@@ -2629,9 +2622,6 @@ body:has(> .page--app) { background: var(--sheet); }
   #work > .sheet-head { position: absolute; top: var(--space-2); right: 0; z-index: 2; padding: 0 var(--space-2); }
   #work > .problem-line { padding-inline-end: 4.5rem; }
 }
-/* "More", open: its list floats under its summary (a phone too, where the summary sits beside the title) */
-#work > .sheet-head .sheet-more[open] { position: relative; }
-#work > .sheet-head .sheet-more__list { position: absolute; right: 0; top: 100%; width: min(17rem, calc(100vw - 2rem)); z-index: 3; box-shadow: var(--shadow-2); }
 /* the problem's title may run on into the margin (the notes start at a line, under it), leaving room for "More" */
 @container app (min-width: 57rem) { #work > .problem-line { margin-inline-end: calc(var(--space-5) - var(--margin-px, 0px)); padding-inline-end: 5rem; } }
 
@@ -2823,8 +2813,6 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .school-note { background: none; border: 0; border-left: 2px solid var(--rule-strong); border-radius: 0; font-family: var(--font-heading); font-style: italic; }
 @media (forced-colors: active) {
   .page--app .find-line[data-mark="slip"] { border: 2px solid Highlight; outline: 0; }
-  .page--app .pm-demo.is-on { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
-  .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; }
 }
 .page--app .pm-demo.is-on { background: var(--pen-soft); border-color: var(--pen); }
 /* a phone: the check-up's card is the page's own paper, edge to edge */
@@ -2857,12 +2845,11 @@ body:has(> .page--app) { background: var(--sheet); }
 }
 /* "Have a save code?" (trial step 4) on the Practice tab: a quiet fold like the others, close under the session's options */
 .page--app .pr-save { margin: calc(-1 * var(--space-2)) 0 0; }
-.page--app .pr-save__sum { display: inline-flex; gap: 0; font-size: var(--step--1); font-weight: 600; color: var(--ink-2); list-style: none; }
+.page--app .pr-save__sum { display: inline-flex; gap: var(--space-2); font-size: var(--step--1); font-weight: 600; color: var(--ink-2); list-style: none; }
 .page--app .pr-save__sum::-webkit-details-marker { display: none; }
 .page--app .pr-save__sum:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
 .page--app .pr-save__box[open] { padding-bottom: var(--space-3); border-bottom: 1px solid var(--rule); }
 .page--app .pr-save__sum::before { content: ''; flex: none; align-self: center; }
-.page--app .pr-save__sum { gap: var(--space-2); }
 
 /* ================================================================ second pass: one sheet for every task screen
    The check-up, the session's screens with no sheet of their own (Learn, the review, the closing), Regents practice, Find the mistake and the Quick review are
@@ -3036,3 +3023,9 @@ body:has(> .page--app) { background: var(--sheet); }
   #work:not(:has(#feedback-body > :not([hidden])))::after, #work:has(> #feedback[hidden])::after,
   #work.is-asking:not(:has(#feedback-body > :not([hidden]):not(.verdict--empty)))::after { content: none; }
 }
+
+/* ================================================================ second pass, item 20: details
+   The smallest words stay at .875rem or more: the tree's field notes and a picture's source line. A switch's track is
+   the one round shape (a switch is round); --radius-pill is the square-ish 4 px corner since "Marked Work" (its name is
+   kept for the rules that use it; read it as "the small radius"). */
+.page--app #view-tree .field-note, .page--app .hint-src { font-size: max(.875rem, var(--step--1)); }
