@@ -2310,6 +2310,10 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   body.t-printing .page > *:not(.t-print) { display: none !important; }
   body.t-printing .t-print { display: block !important; color: var(--ink); background: var(--sheet); }
 }
+/* trial step 6: how finished problems were finished */
+.t-paths { list-style: none; padding: 0; margin: .5rem 0; display: grid; gap: .25rem; }
+.t-paths__n { display: inline-block; min-width: 2.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.t-paths__share { font-weight: 600; }
 
 </style>
 </head>
@@ -16058,6 +16062,44 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
   // ---------------------------------------------------------------- the tables
   // Mistake types, most common first: one bar per type in a single color, with the number at the bar's end.
+  // Trial step 6: how the finished problems were finished (the page's one word, server/classes.js PATHS), the trial's
+  // measure of "students fix their own slips": of the finished problems that had a slip or used help, the share fixed
+  // alone. Counts only, from the totals the server already sends; nothing new is asked for.
+  var PATH_WORDS = [['clean', 'First try, no slip'], ['alone', 'A slip, fixed alone'], ['help', 'With help'], ['shown', 'Solution shown'], ['answer', 'The answer alone, no steps']];
+  function pathsPanel(sums) {
+    var P = sums.paths || {}, n = total(P);
+    if (!n) return null;
+    var hard = (P.alone || 0) + (P.help || 0) + (P.shown || 0);
+    var sec = panel('paths-title', 'How finished problems were finished', 'Of ' + n + ' finished problems that the page could tell. The trial’s main number is the share of slips fixed alone.');
+    sec.id = 't-paths';
+    var ul = h('ul', { class: 't-paths', id: 't-paths-list' });
+    PATH_WORDS.forEach(function (w) { ul.appendChild(h('li', { 'data-path': w[0] }, h('span', { class: 't-paths__n', text: String(P[w[0]] || 0) }), ' ', h('span', { text: w[1] }))); });
+    sec.appendChild(ul);
+    sec.appendChild(h('p', { class: 't-paths__share', id: 't-paths-share', text: hard ? 'Slips fixed alone: ' + pct(P.alone || 0, hard) + ' (' + (P.alone || 0) + ' of ' + hard + ' problems with a slip or help).' : 'No finished problem had a slip or used help ' + inPeriod(state.period) + '.' }));
+    return sec;
+  }
+  // Trial step 6: the totals of the view on screen as a CSV file the teacher saves (made here, in the browser; nothing is
+  // sent): one row per number, with the view and its days, so a week's numbers can be kept past the 30 days
+  function csvOf(sums) {
+    var q = function (s) { s = String(s == null ? '' : s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    var view = periodLabel(PERIODS.filter(function (p) { return p[0] === state.period; })[0] || [state.period, state.period]);
+    var rows = [['view', 'kind', 'name', 'count']];
+    Object.keys(sums.finished || {}).forEach(function (id) { rows.push([view, 'finished', problemName(id), sums.finished[id]]); });
+    Object.keys(sums.unfinished || {}).forEach(function (id) { rows.push([view, 'not finished', problemName(id), sums.unfinished[id]]); });
+    Object.keys(sums.mistakes || {}).forEach(function (id) { rows.push([view, 'mistake', mistakeName(id), sums.mistakes[id]]); });
+    PATH_WORDS.forEach(function (w) { if ((sums.paths || {})[w[0]]) rows.push([view, 'how finished', w[1], sums.paths[w[0]]]); });
+    return rows.map(function (r) { return r.map(q).join(','); }).join('\r\n') + '\r\n';
+  }
+  function csvSave(sums) {
+    var name = 'class-totals-' + String(state.period).replace(/[^a-z0-9]+/gi, '-') + '.csv';
+    try {
+      var url = URL.createObjectURL(new Blob([csvOf(sums)], { type: 'text/csv;charset=utf-8' }));
+      var a = h('a', { href: url, download: name });
+      document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      announce('Saved ' + name + '.');
+    } catch (e) { announce('Your browser did not save the file.'); }
+  }
   function mistakesTable(sums, attempts) {
     var rows = Object.keys(sums.mistakes).filter(function (id) { return sums.mistakes[id] > 0; })
       .map(function (id) { return { id: id, n: sums.mistakes[id], label: mistakeName(id) }; })
@@ -16752,6 +16794,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     // "Read a card code" (ideas step 6) right under the totals: a teacher reading codes in class finds it on the first
     // screen (it does not dim while the totals refresh: src/teacher.css)
     ccPlace(body);
+    var pp = pathsPanel(sums);   // trial step 6
+    if (pp) body.appendChild(pp);
+    if (attempts) body.appendChild(h('div', { class: 'check-row t-noprint' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-csv', onclick: function () { csvSave(sums); } }, 'Download these totals (CSV)')));
     if (!attempts && !total(sums.mistakes) && !(state.period === 'today' && state.set.length)) {
       // the last practice day with no day before today to show: said plainly, not "in the last day with practice before today"
       var noDay = state.period === 'yesterday' && !(state.data && state.data.yesterdayDay);

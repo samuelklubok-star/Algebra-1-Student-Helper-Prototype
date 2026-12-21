@@ -30,7 +30,9 @@ The Provider will not sell data, use it for advertising or marketing, build prof
 - the class code;
 - a SHA-256 hash of the teacher's dashboard key;
 - the day the class was made;
-- and, for each day, counts of finished problems and unfinished problems by problem id, plus counts of mistake types.
+- and, for each day, counts of finished problems and unfinished problems by problem id, plus counts of mistake types,
+  plus counts of how finished problems were finished (first try, a slip fixed alone, with help, the solution shown, the
+  answer alone).
 
 It keeps no names, student IDs, accounts, student work, device IDs, cookies or IP addresses. The server refuses messages that contain any other field.
 

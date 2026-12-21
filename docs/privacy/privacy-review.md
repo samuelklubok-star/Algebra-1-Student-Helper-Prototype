@@ -40,7 +40,7 @@ A problem a student typed in themselves is counted as `custom`. Its text is neve
 - The display choices (the accent color, light or dark, the text size, sound on or off, and the tutor view's "Sounds off for everyone on this device") live only in the open page's memory for the visit: never stored or sent, never on the hand-off card or in the class totals, and gone when the page closes.
 - The picture cards for mistakes (V3) add nothing either: which picture showed, whether the flip or a hint was pressed and whether the line was fixed live only in the open page's teacher view (never stored or sent), the class totals keep the same five fields, and the only request a card leads to is the hint the student asks the AI coach for, which carries the card's caption and no new student text.
 
-The server refuses any message with a field other than the five allowed ones (`code`, `problem`, `outcome`, `was`, `mistakes`). It also checks every problem id and mistake id against fixed lists. So even a bug in the page can't send student work into the file.
+The server refuses any message with a field other than the six allowed ones (`code`, `problem`, `outcome`, `was`, `mistakes`, and since trial step 6 `path` on a finished problem). It also checks every problem id and mistake id against fixed lists. So even a bug in the page can't send student work into the file.
 
 ## The skill tree's save code (T4)
 
@@ -509,6 +509,18 @@ The save code is still the only way progress crosses visits. "Have a save code?"
 own loader: what is typed stays in the page's memory until it is loaded or the page closes. The leave warning is the
 browser's own "Leave this page?" question; the page decides to ask from the number of done skills it already holds in
 memory, and from whether the student copied or saved a code, which it keeps in memory too. Nothing is stored or sent.
+
+## How a finished problem was finished (trial step 6, December 2026)
+
+A finished problem's class message carries one more word, `path`: how it was finished (`clean`: no line flagged and no
+help; `alone`: a line flagged and fixed with no help; `help`: with help; `shown`: the full worked solution came up;
+`answer`: the answer alone on a problem with steps). The server refuses any other value and refuses it on an unfinished
+problem. It is counted like the rest, per class code per day, with no name, no id of a student and no order, and deleted
+after 30 days. The dashboard sums it for the view on screen ("How finished problems were finished" and the share of
+slips fixed alone). It is the trial's measure of "students fix their own slips". "Download these totals (CSV)" makes a
+file of the view's numbers in the teacher's browser: problem names, mistake types, the five words and counts, no class
+code, key, name or student work; nothing is sent to make it. As with every count, a small class's numbers can point at
+one student, which the dashboard already says.
 
 ## The Regents link (trial step 5, December 2026)
 

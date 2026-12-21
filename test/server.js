@@ -104,6 +104,29 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     ok('page: HEAD answers 200 with no body', hd.statusCode === 200 && hd.headers['content-encoding'] === 'gzip');
   });
 
+  // ---------------------------------------------------------------- how a finished problem was finished (trial step 6)
+  {
+    const CL = require('../server/classes.js');
+    ok('path: a finished problem may carry its path (the sixth field)', CL.validateEvent({ code: '23456A', problem: 'lin-1', outcome: 'finished', path: 'alone' }) === null);
+    for (const bad of [{ outcome: 'unfinished', path: 'alone' }, { outcome: 'finished', path: 'lucky' }, { outcome: 'finished', path: '' }, { outcome: 'finished', path: ['alone'] }]) {
+      ok('path: refused ' + JSON.stringify(bad), CL.validateEvent(Object.assign({ code: 'ABCDEF', problem: 'lin-1' }, bad)) === 'bad_path', CL.validateEvent(Object.assign({ code: 'ABCDEF', problem: 'lin-1' }, bad)));
+    }
+    ok('path: the words are clean, alone, help, shown, answer', CL.PATHS.join() === 'clean,alone,help,shown,answer');
+    await withServer({}, async (base) => {
+      const made = await call(base, 'POST', '/api/class');
+      const code = made.body.code, key = made.body.key;
+      const ev = (b) => call(base, 'POST', '/api/class/event', Object.assign({ code }, b));
+      for (const p of ['clean', 'alone', 'alone', 'help', 'shown', 'answer']) {
+        const r = await ev({ problem: 'lin-1', outcome: 'finished', path: p });
+        ok('path: a finished problem with path ' + p + ' is taken', r.status === 204 || r.status === 200, r.status);
+      }
+      await ev({ problem: 'lin-2', outcome: 'finished' });   // an older page: no path
+      const tot = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
+      const P7 = tot.body.periods['7'];
+      ok('path: the totals count each path, an event with none counted as finished only', JSON.stringify(P7.paths) === JSON.stringify({ clean: 1, alone: 2, help: 1, shown: 1, answer: 1 }) && P7.finished['lin-1'] === 6 && P7.finished['lin-2'] === 1, P7);
+    });
+  }
+
   // ---------------------------------------------------------------- no third party (trial step 1)
   {
     const D = path.join(__dirname, '..', 'dist');
@@ -439,9 +462,9 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
       const tot = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
       // (the merge with version 1: the totals answer is K25 / K26's, with Today, the last practice day and the top slip per
       // problem; the box adds no field of its own to it)
-      ok('reteach: the totals answer is as before (K25 / K26: code, retention, the days, the slips, four periods of finished, unfinished, mistakes and the top slips), with no field for the box',
+      ok('reteach: the totals answer is as before (K25 / K26: code, retention, the days, the slips, four periods of finished, unfinished, mistakes and the top slips; trial step 6 adds paths), with no field for the box',
         tot.status === 200 && Object.keys(tot.body).sort().join() === 'code,periods,retentionDays,slipMin,slips,today,yesterdayDay' && Object.keys(tot.body.periods).sort().join() === '30,7,today,yesterday' &&
-        ['7', '30'].every((p) => Object.keys(tot.body.periods[p]).filter((k) => k !== 'top').sort().join() === 'finished,mistakes,unfinished'), tot.body);
+        ['7', '30'].every((p) => Object.keys(tot.body.periods[p]).filter((k) => k !== 'top').sort().join() === 'finished,mistakes,paths,unfinished'), tot.body);
       const w = tot.body.periods[RC.period];
       const r = RT.pick(w.mistakes, RC, { label: (id) => D.mistakeById(id).label });
       ok('reteach: the page\'s rules on these totals give the top types of the last 7 days (not last week\'s, not "Other or unclear")',

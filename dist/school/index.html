@@ -36632,13 +36632,19 @@ StepCheckBoot.add("app.js", (function () {
     rvNoteOpened(state.attempt.problem);
     ckStart();
   }
+  function attemptPath(A, r) {
+    if (aoIs(r)) return 'answer';
+    if (A.help.some(function (x) { return x.kind === 'hint-5'; })) return 'shown';
+    if (!solveHelp(A).clean) return 'help';
+    return Object.keys(A.mistakes).length ? 'alone' : 'clean';
+  }
   function countCheck(r) {
     var A = state.attempt;
     if (!A || A.key !== problemKey() || !r.ok) return;
     if (!state.sampleShown) A.counted = true;
     if (!A.counted || A.done) return;
     if (r.firstWrong >= 0 && !A.sample) A.mistakes[aoGuess(r) ? 'other' : D.pickMistake(r)] = true;
-    if (r.state === 'complete') { A.done = true; reportAttempt('finished'); }
+    if (r.state === 'complete') { A.done = true; A.path = attemptPath(A, r); reportAttempt('finished'); }
     else if (!A.reported) reportAttempt('unfinished');
   }
   function reportAttempt(outcome, beacon) {
@@ -36648,6 +36654,7 @@ StepCheckBoot.add("app.js", (function () {
     var fresh = Object.keys(A.mistakes).filter(function (m) { return !A.sent[m]; });
     if (A.reported === outcome && !fresh.length) return;
     var body = { code: Classes.code, problem: A.problem, outcome: outcome, mistakes: fresh };
+    if (outcome === 'finished' && A.path) body.path = A.path;
     if (A.reported) body.was = A.reported;
     var was = A.reported;
     fresh.forEach(function (m) { A.sent[m] = true; });
