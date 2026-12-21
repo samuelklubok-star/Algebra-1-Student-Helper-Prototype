@@ -13973,7 +13973,10 @@ async function printMoreChecks(browser) {
     ok('print more, exit ticket: each fits half a page and is printable', ids.every((id) => (byId[id].story || byId[id].text).length <= PRC.exit.maxChars && byId[id].solution.length <= PRC.exit.maxLines));
     ok('print more, exit ticket: no key without asking, not drawn on screen, skipped by a screen reader', v.key === null && v.onScreen === 'none' && v.hidden === 'true');
     const leaked = [];
-    ids.forEach((id) => byId[id].solution.forEach((l) => { if (/=/.test(l) && sq(l).length >= 4 && sq(byId[id].text).indexOf(sq(l)) < 0 && sq(v.text).indexOf(sq(l)) >= 0) leaked.push(id + ': ' + l); }));
+    // a line that is a ticket problem's own text is no worked line (CI, December 21, 2026: "6x = 30", a step of
+    // 2(3x − 1) = 28, is also the whole of the ticket's one-step problem "Solve 6x = 30")
+    const shown = ids.map((id) => sq(byId[id].text));
+    ids.forEach((id) => byId[id].solution.forEach((l) => { if (/=/.test(l) && sq(l).length >= 4 && shown.every((t) => t.indexOf(sq(l)) < 0) && sq(v.text).indexOf(sq(l)) >= 0) leaked.push(id + ': ' + l); }));
     ok('print more, exit ticket: no worked line on the ticket', leaked.length === 0, leaked.join(' | '));
     ok('print more, teacher view: the skills on the ticket are among those named after the buttons', ids.every((id) => onWords.includes(SKN[byId[id].skills[0]])), onWords);
     await page.emulateMedia({ media: 'print' });
@@ -27199,6 +27202,7 @@ async function marginChecks(browser) {
     return { margin, pickCol, minLine: inputs.length ? Math.min.apply(null, inputs) : 0, rem, fits,
       level: r && margin ? Math.abs(fb.getBoundingClientRect().top - r.getBoundingClientRect().top) : null, row: r ? r.id : null,
       inline: fb.getBoundingClientRect().top >= lines.bottom - 1, flagY: work.style.getPropertyValue('--flag-y'), mirror,
+      below: !!document.querySelector('#lines .row.is-wrong .look-line--below'),
       wide: document.documentElement.scrollWidth > window.innerWidth, errs: window.__winErrors.slice() };
   });
   const cases = [
@@ -27225,7 +27229,10 @@ async function marginChecks(browser) {
       f.margin === c.margin && (!c.margin || f.pickCol === !!c.pickCol) && (c.margin || f.inline) && !f.wide, JSON.stringify(f));
     ok(N + ': every line box is at least 28rem wide (or the sheet\'s whole width on a phone), and the flagged 29-character line fits its box (from 700 px)', (f.minLine >= 28 || (c.w < 700 && f.minLine >= (c.w - 120) / f.rem)) && (f.fits || c.w < 700), f.minLine.toFixed(1) + 'rem, fits: ' + f.fits);
     if (c.margin) ok(N + ': the note is level with the flagged row (2 px)', f.level !== null && f.level <= 2, JSON.stringify([f.row, f.level]));
-    ok(N + ': the look-again copy sits under the line\'s own text (1 px), same face and size, no border', !!f.mirror && f.mirror.dx <= 1 && f.mirror.dy <= 1 && f.mirror.font && / 0px$/.test(f.mirror.border), JSON.stringify(f.mirror));
+    // a flagged line wider than its box (allowed under 700 px: the check above) has the copy drawn below the line instead,
+    // by design (lookMirrorFit); CI's wider fallback face tips the 29-character line over at 390 px (December 21, 2026)
+    ok(N + ': the look-again copy sits under the line\'s own text (1 px), same face and size, no border' + (f.fits ? '' : ' (the line is wider than its box: the copy is drawn below it instead)'),
+      f.fits ? (!!f.mirror && f.mirror.dx <= 1 && f.mirror.dy <= 1 && f.mirror.font && / 0px$/.test(f.mirror.border)) : (c.w < 700 && f.below), JSON.stringify({ fits: f.fits, below: f.below, mirror: f.mirror }));
     // the hints, then a resize there and back
     await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
     await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
