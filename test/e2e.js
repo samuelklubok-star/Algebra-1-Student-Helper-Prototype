@@ -13362,6 +13362,7 @@ async function selfhostChecks(browser) {
   const statBase = 'http://127.0.0.1:' + stat.address().port, appBase = 'http://127.0.0.1:' + app.address().port;
   const open = async (url, size) => {
     const ctx = await browser.newContext({ viewport: size || { width: 1280, height: 800 } });
+    await ctx.addInitScript(NO_OPEN_CHECKUP);   // the page opens on its sheet, as the older checks expect (main's opening check-up off)
     const outside = [], errors = [];
     await ctx.route('**/*', (r) => { const u = r.request().url(); if (/^(http:\/\/127\.0\.0\.1[:/]|file:|data:|blob:)/.test(u)) r.continue(); else { outside.push(u); r.abort(); } });
     const page = await ctx.newPage();
