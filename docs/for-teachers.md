@@ -14,14 +14,18 @@ to keep, you write down on paper while the page is open, or the student writes d
   and **Skill tree** (every Algebra I skill on a map, with the student's progress).
 - **Spanish.** The **Español / English** button at the top switches the student's words. Everything meant for you
   (the card for the teacher, the tutor view) stays in English.
-- **Class totals (optional).** If the page runs on the class server, open `/teacher` (or the "For teachers: make a
-  class code" link at the bottom of the student page) and press **Make a class code**. Give students the link it shows.
-  Save the private dashboard link: it is the only way back to the totals, and a lost link can't be recovered. The
-  README's "Teacher dashboard (class totals)" section has the details.
+- **Class totals (optional): the Teacher app.** If the page runs on the class server, open the Teacher app at
+  `/teacher` (or the last link in the closed **For teachers** box at the bottom of the student page) and press **Make a
+  class code** under **Make a new class**. Save the class code and the teacher key it shows (**Copy the code and key**
+  or **Print**): you sign in with them under **Sign in to your class** next time, and the key can't be shown again.
+  The private sign-in link is optional (one click to sign in; it carries the key, so keep it private). Give students
+  the link it shows. **Sign out**, top right, forgets the code and key on that computer. Students can use the app at
+  home with no code; in class they join with yours. The README's "Two apps: Student and Teacher" and "Teacher
+  dashboard (class totals)" sections have the details.
 
 ## Sending a class to the same problems: a link
 
-On the teacher page (`/teacher` on the class server; without a server, `dist/teacher.html` next to
+In the Teacher app (`/teacher` on the class server; without a server, `dist/teacher.html` next to
 `dist/standalone.html`), **Make a link for my class** makes a link to the student page. Pick what it opens:
 
 - **One skill** or **A standard** (NYS Algebra I): up to 10 problems of it from the app.
@@ -39,15 +43,19 @@ press Ctrl+C (Command+C on a Mac). A student who opens the link finds the proble
 Practice, the first one ready, and after the last one a line says it was the last problem from you. If a problem in
 the link can't open, one short line tells the student how many. The link holds the problems only, never anything about
 a student, and nothing about who opened it is kept. The link maker is on the first screen and on your dashboard (not
-on the screen that shows a new class code, so the private link is the one thing to save there).
+on the screen that shows a new class code, so the code and the key are the things to save there).
 
 ## The first visit of a student
 
-- A new student's way in is **Start today's session** (on both tabs): it begins on the next skill of the path.
-- The quick check-up is optional: **Check what I already know (optional)**, under the session on Practice and on the
-  **Skill tree** tab, about 5 minutes, one card per skill with **I can do this**, **Not sure** and **New to me**. "I can
-  do this" asks one typed question (at most 6 questions and 10 cards). It never says right or wrong to the student. A
-  student who skips it simply has no check-up row on the card.
+- Since December 20, 2026 the page opens on the quick check-up, and a student cannot skip it: it comes before any
+  practice. One card per skill with **I can do this**, **Not sure** and **New to me**; "I can do this" asks one typed
+  question (at most 6 questions and 10 cards). It shows no count, no timer and no grade, and never says right or wrong
+  to the student; **Not sure** and **New to me** end it quickly. A returning student presses **I have a save code** on
+  its first card instead. A link of yours that picks problems (one skill, a standard, problems from the app, your own
+  worksheet) opens those problems with no check-up; a link that only names the unit does not skip it.
+- After it, practice follows the tree, level by level: "Pick a problem" lists only problems of skills that are open on
+  the student's tree, and **Start today's session** (on both tabs) begins at the starting point. **Run the quick
+  check-up again** (under the session on Practice and on the Skill tree tab) only adds done skills.
 - At the end of the check-up the student sees "Your starting point: …" and a big **Start today's session** button.
 - Ask the student to press **Show your teacher** on that screen before they start (see "The card for you" below).
 
@@ -82,8 +90,8 @@ and on the check-up's last screen). The card is short, at most five lines:
 
 **Reading a card without walking over.** Under those lines the card shows one more: **Card code: 5D5S-02GG-80ZB-D**
 (about 13 to 19 letters and numbers for a typical card). The student can read it out, hold it up, write it down or copy
-it into the class chat. Type or paste it into **Read a card code** on the teacher page (`/teacher`: on your class
-dashboard right under the totals, on the first screen under "Make a class code") or at the end of the teacher view, and
+it into the class chat. Type or paste it into **Read a card code** in the Teacher app (`/teacher`: on your class
+dashboard right under the totals, on the first screen under "Sign in to your class" and "Make a new class") or at the end of the teacher view, and
 the same five lines appear on your screen. Capitals, spaces and dashes don't matter, a copied "Card code:" in front is
 fine, and O reads as 0, I and L as 1. If one character is mistyped or two are swapped, the box says so instead of showing
 a wrong card: ask the student to read it again, one letter at a time (letters like B, D, E and P sound alike). If it is
@@ -136,7 +144,7 @@ code is not a disaster: the check-up rebuilds most of it.
   prints, the page's title is "Warm-ups" and its address leaves out your private link's code and key, so the header and
   footer your browser adds show neither; both come back after printing. The sheet is in English only for now.
   To print the dashboard itself, press Ctrl+P (Command+P on a Mac): the page catches it, so the printout's header and
-  footer show "Teacher dashboard" and the address without your code and key. Your browser's own Print menu still puts
+  footer show "Teacher app" and the address without your code and key. Your browser's own Print menu still puts
   the full address in the footer, so use Ctrl+P, or turn off "Headers and footers" in the print dialog.
   "Other or unclear" is left out, since it is not one thing to reteach, and so is a type that came up in only one
   problem. Until at least 5 slips of the other kinds came up in the last 7 days, the box says so in one line instead.
@@ -145,7 +153,8 @@ code is not a disaster: the check-up rebuilds most of it.
 ## What is kept, and where
 
 - **In the open page only (gone when it is closed):** the work on screen, the progress on the tree, the card for you,
-  the tutor view, and on the teacher page the worksheet you typed into "Make a link for my class".
+  the tutor view, and in the Teacher app the worksheet you typed into "Make a link for my class" and the class code
+  and teacher key you signed in with (**Sign out** forgets them; closing the tab does too).
 - **In a link you share:** the problems (skill or standard codes, problem ids, or your typed problems) and the class
   code if you add it. Nothing about a student.
 - **In the browser:** only whether the Teacher view switch is on.

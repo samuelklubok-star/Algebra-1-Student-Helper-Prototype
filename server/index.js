@@ -13,7 +13,8 @@
  *                             -> { result: <the JSON object the prompt asked for> } or { error: code }
  *
  * Class totals for the teacher dashboard (server/classes.js; turn off with CLASSES=off):
- *   GET    /teacher                  the teacher page (dist/teacher.html): make a class code, see the totals
+ *   GET    /teacher                  the Teacher app (dist/teacher.html): sign in with a class code and its teacher key, or
+ *                                    make a class; see the totals. /teacher/ and /teachers answer 302 to /teacher.
  *   POST   /api/class                -> { code, key, retentionDays }: a new class code and its dashboard key
  *   GET    /api/class/:code          200 if the class exists, 404 if not (the student page checks a code)
  *   POST   /api/class/event          { code, problem, outcome, was?, mistakes? } from a student's page
@@ -396,6 +397,16 @@ function createServer(options) {
       servePage(req, res, teacherPage, { 'content-security-policy': "frame-ancestors 'none'", 'x-frame-options': 'DENY' }, done, selfHosted);
       return;
     }
+    // The Teacher app's other addresses (December 2026): /teacher/ and the friendly /teachers go to /teacher. The query
+    // is left behind (the app reads none); a browser keeps the # part (a private link's code and key) on its own, and
+    // the server never sees it.
+    if ((url === '/teacher/' || url === '/teachers' || url === '/teachers/') && classes) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
+      res.writeHead(302, { location: '/teacher', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'content-length': '0' });
+      res.end();
+      done(302);
+      return;
+    }
 
     if (url === '/api/coach/status') {
       if (req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); done(405); return; }
@@ -455,7 +466,7 @@ if (require.main === module) {
   if (!s.apiKey) console.warn('ANTHROPIC_API_KEY is not set: the page will work with built-in hints only.');
   const server = createServer(s).listen(s.port, s.host, () => {
     console.log(`Algebra Step Checker on http://${s.host}:${s.port} (AI coach ${s.apiKey ? 'on' : 'off'}; models ${s.models.quick} / ${s.models.default})`);
-    console.log(s.classes ? `Class totals on: teacher page http://${s.host}:${s.port}/teacher, data in ${s.classes.file} (deleted after ${RETENTION_DAYS} days)` : 'Class totals off (CLASSES=off)');
+    console.log(s.classes ? `Class totals on: Teacher app http://${s.host}:${s.port}/teacher, data in ${s.classes.file} (deleted after ${RETENTION_DAYS} days)` : 'Class totals off (CLASSES=off)');
     // K24: a loopback address is only this computer; students can't open it
     if (/^(127\.|localhost$|::1$|0\.0\.0\.0$)/.test(String(s.host))) console.log('Note: students on other devices can\'t open this address. To use it with a class, set HOST and serve it over HTTPS (README, Settings).');
   });

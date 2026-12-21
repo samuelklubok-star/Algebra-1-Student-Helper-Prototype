@@ -1,12 +1,12 @@
 - region "Quick check-up":
-  - paragraph: Card 2 of up to 10
-  - heading "Your turn" [level=3]
+  - paragraph: Just getting started.
+  - heading "Try this one" [level=3]
   - paragraph:
     - button "Solve"
     - text: 7x = 21
-  - paragraph: Work it out on paper. Then type only your final answer.
+  - paragraph: Work it out on paper. Then type your answer here.
   - button "Read the question aloud"
-  - textbox "Your final answer":
+  - textbox "Your answer":
     - /placeholder: Like x = 2.5
   - group "Insert a math symbol":
     - button "Insert x": x
