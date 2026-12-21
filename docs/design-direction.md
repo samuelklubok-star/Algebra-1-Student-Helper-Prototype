@@ -108,16 +108,22 @@ margin rule, the wavy underline, the pictures) into the system, instead of decor
     - under them, one row of line tools (Add a line, Math keys, Help);
     - **Check my work**, the only filled button.
   - The **margin** on the right: the coach's note sits level with the flagged line.
-    - Set `--flag-y` from the flagged row's position after each render, clamped to the sheet; `position: sticky` is
-      the fallback.
-    - `#work` and `#feedback` are already siblings, so DOM order, focus order and the live region don't change.
+    - `src/app.js` `marginPlace()` sets `--flag-y` from the flagged row's position after each render (and on resize,
+      fonts loaded and a ResizeObserver), with `--work-min` keeping the paper long enough for the whole note.
+    - The lines column is narrow (algebra lines are short) and the margin takes the rest, so a note reads at about 55
+      to 65 characters a line.
+    - When the work is finished (no flagged or unreadable line) the note leaves the margin and runs as an end note
+      under the sheet, across the lines and the margin, in two columns.
     - Never use CSS `order`.
+- **`#feedback` lives inside `#work`, right after the lines, at every width** (decided after milestone 1; the first
+  plan kept the two as siblings from 64rem). The whole section moved in `src/shell.html`, id, h2, label and live
+  region included, before the line tools and Check. Why one place at every width:
+  - the Tab order is the same everywhere: the flagged line, then its note (its hint button), then the tools, then Check;
+  - the live region is never moved by script (moving it at a breakpoint could read it again);
+  - from 64rem the note is drawn in the margin by position alone, so where it shows never changes where it is.
 - **Practice, under 64rem:** one column.
   - The picker becomes a "Problems" disclosure above the sheet.
-  - The `#feedback` section moves in the DOM to **right after the lines, before the line tools and Check**, so the
-    note follows its line (move the whole section, id, h2 and label included; re-record the `#work` and `#feedback`
-    snapshots on purpose).
-  - Tab order from a flagged line: the line, then the note (its hint button), then the tools, then Check.
+  - The note follows the lines in the page's flow, hung off the margin rule.
 - **The flagged line is drawn once.** Put a mirror layer behind the line's input (same font, padding and letter
   positions, `aria-hidden`) to carry the wavy underline under the exact characters, with the input's text over it. The
   screen-reader words that name the part stay as they are. If the mirror can't line up at every text size, keep the

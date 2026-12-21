@@ -1990,13 +1990,13 @@ body:has(> .page--app) { background: var(--sheet); }
 #feedback-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 #feedback-body:empty { display: none; }
 @media (min-width: 64rem) {
-  #work { --margin-w: 21rem; padding-inline-end: var(--margin-w); min-height: var(--work-min, auto); }
+  #work { --margin-w: clamp(21rem, calc(100% - 30rem), 32rem); padding-inline-end: var(--margin-w); min-height: var(--work-min, auto); }
+  #view-practice > :not(#pick-panel) { max-width: 66rem; }
   #work::after { content: ''; position: absolute; top: 0; bottom: 0; right: var(--margin-w); width: 1px; background: var(--rule); pointer-events: none; }
   #work > #feedback { position: absolute; top: var(--flag-y, 9rem); right: 0; width: var(--margin-w); margin: 0; padding: 0 var(--space-5) var(--space-4); }
   #work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-end: var(--space-5); }
   #work > .sheet-head { position: absolute; top: var(--space-3); right: var(--space-3); padding: 0; z-index: 2; }
   #work > .sheet-head .sheet-more[open] { position: relative; }
-  #work > .sheet-head .sheet-more__list { position: absolute; right: 0; top: 100%; width: 16rem; z-index: 3; box-shadow: var(--shadow-2); }
   #work:has(> .sheet-head .sheet-more[open]) > .sheet-head { left: auto; }
 }
 @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
@@ -2126,6 +2126,41 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .lost-next__text { font-family: var(--font-heading); }
 @media (forced-colors: active) { .page--app .lost-panel { border-inline-start-color: CanvasText; } .page--app .lost-line[aria-expanded="true"] { box-shadow: none; } }
 .page--app .class-bar { background: none; border: 0; border-block: 1px solid var(--rule); border-radius: 0; padding-inline: 0; }
+@media (min-width: 64rem) {
+  #work:has(#feedback-body > .verdict--ok) { min-height: auto; }
+  #work > #feedback:has(#feedback-body > .verdict--ok) { position: relative; top: auto; right: auto; width: auto; z-index: 1; margin: var(--space-3) calc(-1 * var(--margin-px, 21rem)) var(--space-3) 0;
+    padding: var(--space-5) var(--space-5) var(--space-4) calc(var(--gutter) + var(--space-4)); background: var(--sheet); border-block: 1px solid var(--rule); }
+  #feedback:has(#feedback-body > .verdict--ok) #feedback-body { display: block; columns: 2; column-gap: var(--space-7); }
+  #feedback:has(#feedback-body > .verdict--ok) #feedback-body > * { break-inside: avoid; margin-bottom: var(--space-3); }
+  #feedback:has(#feedback-body > .verdict--ok) #feedback-body > .tree-note { break-after: column; }
+  #feedback:has(#feedback-body > .verdict--ok) #feedback-body > :is(.nm-offer, .explain, .ck-why, .cl-why) { border-top: 0; padding-top: 0; }
+  #feedback:has(#feedback-body > .verdict--ok) #tree-strip:not(:empty) { margin-left: calc(50% + var(--space-7) / 2); }
+}
+.page--app .problem-line { font-weight: 600; }
+.page--app .problem-line .verb { color: var(--ink); font-weight: 600; }
+@media (min-width: 64rem) { #pick-panel:not([data-wide]) .pick-fold__note { display: none; } }
+@media (max-width: 39.99rem) {
+  .page--app #ss-box:not([data-mode="run"]) > .ss-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-3); }
+  .page--app #ss-box:not([data-mode="run"]) .ss-acts { display: contents; }
+  .page--app #ss-box:not([data-mode="run"]) .ss-title { grid-column: 1; grid-row: 1; }
+  .page--app #ss-box:not([data-mode="run"]) #ss-start { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: var(--space-1); }
+  .page--app #ss-box:not([data-mode="run"]) .ss-note { grid-column: 1 / -1; grid-row: 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: var(--step--1); }
+  .page--app #ss-box:not([data-mode="run"]) #ss-not-today { grid-column: 2; grid-row: 1; justify-self: end; padding-inline: 0; }
+  .page--app #ss-box:not([data-mode="run"]) > .ss-head > :not(.ss-title):not(.ss-note):not(.ss-acts) { grid-column: 1 / -1; }
+  .page--app .ss { padding-block: var(--space-2); }
+  .page--app .ss-opt { margin-top: calc(-1 * var(--space-4)); }
+  .page--app .ss-opt .ss-acts { flex-direction: row; flex-wrap: wrap; column-gap: var(--space-4); row-gap: 0; }
+  .page--app .ss-opt__note { display: none; }
+  .page--app .ss-opt .btn { font-size: var(--step--1); }
+  .page--app .pick-fold__note { display: none; }
+  #view-practice { gap: var(--space-3); }
+  #work { padding-top: var(--space-2); }
+  #work > .sheet-head { position: absolute; top: var(--space-2); right: 0; z-index: 2; padding: 0 var(--space-2); }
+  #work > .problem-line { padding-inline-end: 4.5rem; }
+}
+#work > .sheet-head .sheet-more[open] { position: relative; }
+#work > .sheet-head .sheet-more__list { position: absolute; right: 0; top: 100%; width: min(17rem, calc(100vw - 2rem)); z-index: 3; box-shadow: var(--shadow-2); }
+@media (min-width: 64rem) { #work > .problem-line { margin-inline-end: calc(var(--space-5) - var(--margin-px, 0px)); padding-inline-end: 5rem; } }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
@@ -37902,11 +37937,13 @@ StepCheckBoot.add("app.js", (function () {
     lookMirrorFit();
     var work = $('work'), fb = $('feedback'), lines = $('lines');
     if (!work || !fb || !lines) return;
-    if (!marginWide() || work.hidden || fb.hidden) { work.style.removeProperty('--flag-y'); work.style.removeProperty('--work-min'); return; }
+    if (!marginWide() || work.hidden || fb.hidden) { work.style.removeProperty('--flag-y'); work.style.removeProperty('--work-min'); work.style.removeProperty('--margin-px'); return; }
     var anchor = marginRow() || lines, top = anchor.getBoundingClientRect().top - work.getBoundingClientRect().top;
     var y = Math.max(0, Math.round(top)) + 'px', min = Math.round(Math.max(0, top) + fb.offsetHeight + 48) + 'px';
     if (work.style.getPropertyValue('--flag-y') !== y) work.style.setProperty('--flag-y', y);
     if (work.style.getPropertyValue('--work-min') !== min) work.style.setProperty('--work-min', min);
+    var mpx = getComputedStyle(work).paddingRight;
+    if (work.style.getPropertyValue('--margin-px') !== mpx) work.style.setProperty('--margin-px', mpx);
   }
   function marginInit() {
     if (MARGIN.ro !== null) return;

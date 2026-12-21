@@ -1859,11 +1859,13 @@
     lookMirrorFit();
     var work = $('work'), fb = $('feedback'), lines = $('lines');
     if (!work || !fb || !lines) return;
-    if (!marginWide() || work.hidden || fb.hidden) { work.style.removeProperty('--flag-y'); work.style.removeProperty('--work-min'); return; }
+    if (!marginWide() || work.hidden || fb.hidden) { work.style.removeProperty('--flag-y'); work.style.removeProperty('--work-min'); work.style.removeProperty('--margin-px'); return; }
     var anchor = marginRow() || lines, top = anchor.getBoundingClientRect().top - work.getBoundingClientRect().top;
     var y = Math.max(0, Math.round(top)) + 'px', min = Math.round(Math.max(0, top) + fb.offsetHeight + 48) + 'px';
     if (work.style.getPropertyValue('--flag-y') !== y) work.style.setProperty('--flag-y', y);
     if (work.style.getPropertyValue('--work-min') !== min) work.style.setProperty('--work-min', min);
+    var mpx = getComputedStyle(work).paddingRight;   // the margin's width in px (an end note reaches across it)
+    if (work.style.getPropertyValue('--margin-px') !== mpx) work.style.setProperty('--margin-px', mpx);
   }
   function marginInit() {
     if (MARGIN.ro !== null) return;
