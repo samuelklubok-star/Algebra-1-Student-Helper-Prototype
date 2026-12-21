@@ -1027,7 +1027,6 @@
     if (state.sampleShown) {
       clear(note);
       note.appendChild(h('strong', { text: t('sample-a') }));
-      if (t('sample-b')) note.appendChild(document.createTextNode(t('sample-b')));
       // "Marked Work": the way to start your own is on the note itself (the same Clear as the one under More)
       var clr = $('btn-clear');
       if (clr && !clr.hidden) note.appendChild(h('button', { type: 'button', class: 'btn btn--quiet example-note__clear', id: 'btn-sample-clear', onclick: function () { if (!clr.disabled) clr.click(); } }, t('btn-clear')));
