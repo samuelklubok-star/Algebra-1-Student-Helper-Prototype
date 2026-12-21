@@ -124,6 +124,11 @@
   // student from finding the switch by accident; it is not a password. Without it the switch is taken out of the page,
   // the view stays off and a stored "stepcheck-teacher" is not read.
   var TEACHER_LINK = /[?&]teacher=1(&|$)/.test(window.location.search || '');
+  // Trial step 5, the teacher's Regents review link: ?regents=1 opens a Regents practice set at once, every topic mixed
+  // in, whatever the student has done (it does not wait for regents.minDone done skills); &day=1 starts it "Like the real
+  // day". Read once, here; never stored. It shows nothing a set opened from the button would not.
+  var REGENTS_LINK = /[?&]regents=1(&|$)/.test(window.location.search || '');
+  var REGENTS_DAY = /[?&]day=1(&|$)/.test(window.location.search || '');
   // K23 (rules guard C13), core on: an assignment link (set, skill, standard or p in the address, or after the # where
   // the core page reads its link) never turns the teacher view on, so a teacher who copies her own address after opening
   // the set never hands the class the answers. With core off (dist/full.html) a teacher link keeps the teacher view, as
@@ -594,13 +599,22 @@
     rvNoteOpened(state.attempt.problem);   // the "Quick review" never asks a problem opened this visit (Part 2, item 4)
     ckStart();
   }
+  // trial step 6: how a finished problem was finished, for the class totals (server/classes.js PATHS): the answer alone on
+  // a problem with steps; the full worked solution shown (hint 5); help the done rule counts; a flagged line fixed with
+  // no help; else clean. The tree's own notion of help (solveHelp), so the dashboard and the card agree.
+  function attemptPath(A, r) {
+    if (aoIs(r)) return 'answer';
+    if (A.help.some(function (x) { return x.kind === 'hint-5'; })) return 'shown';
+    if (!solveHelp(A).clean) return 'help';
+    return Object.keys(A.mistakes).length ? 'alone' : 'clean';
+  }
   function countCheck(r) {
     var A = state.attempt;
     if (!A || A.key !== problemKey() || !r.ok) return;
     if (!state.sampleShown) A.counted = true;
     if (!A.counted || A.done) return;
     if (r.firstWrong >= 0 && !A.sample) A.mistakes[aoGuess(r) ? 'other' : D.pickMistake(r)] = true;   // a bare guess is no slip (trial step 3)
-    if (r.state === 'complete') { A.done = true; reportAttempt('finished'); }
+    if (r.state === 'complete') { A.done = true; A.path = attemptPath(A, r); reportAttempt('finished'); }
     // K25: a problem being worked on shows on the dashboard at its first counted Check ("not finished yet"); the server's
     // "was" move turns it into finished later. A first Check that finishes the work sends "finished" alone.
     else if (!A.reported) reportAttempt('unfinished');
@@ -615,6 +629,7 @@
     var fresh = Object.keys(A.mistakes).filter(function (m) { return !A.sent[m]; });
     if (A.reported === outcome && !fresh.length) return;
     var body = { code: Classes.code, problem: A.problem, outcome: outcome, mistakes: fresh };
+    if (outcome === 'finished' && A.path) body.path = A.path;   // trial step 6: how it was finished, one word
     if (A.reported) body.was = A.reported;
     var was = A.reported;
     fresh.forEach(function (m) { A.sent[m] = true; });
@@ -946,6 +961,7 @@
   }
 
   function renderTopicBody() {
+    prSaveRender(false);   // trial step 4: "Have a save code?" above "Pick a problem" 
     var body = clear($('topic-body'));
     // the practice path's Watch stage has no sheet to type on and nothing to check yet (V4)
     // "Find the mistake" has its own screen in the topic's body: a student's work, not the student's own sheet
@@ -8128,7 +8144,7 @@
     // from the opening check-up the line shows once, at the top of the map (OPEN.loaded), not again beside the tree's box
     tree.saveNote = opening ? null : loaded;
     if (opening) { qcOpenEnd('code'); OPEN.loaded = loaded; } else OPEN.loaded = null;
-    tree.startHere = []; tree.codeLoaded = true;   // step N: after a save code the path works as before, and no region check is offered
+    tree.startHere = []; tree.codeLoaded = true; saveSeen();   // trial step 4: the loaded code's skills are kept; step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
     if (ssReviewCard('tree', true)) reviewOnCode(sn);   // the "Quick review" card beside the just-loaded code, when it has skills old enough (Part 2, item 4)
@@ -8138,6 +8154,59 @@
     renderSave(!opening);
     if (opening) { renderQuick(false); if ($('qc-open-loaded')) $('qc-open-loaded').focus(); }   // (renderTree left the box alone while it had the focus)
   }
+  // Trial step 4, keeping progress between visits. The page still stores nothing, so the save code is the only way
+  // across; two things make it harder to lose:
+  //  - "Have a save code?" on the Practice tab (#pr-save, prSaveRender): a closed box above "Pick a problem" with the tree
+  //    box's own loader (loadCode), so a student who comes back types the code where they start, not on the tree tab's
+  //    closed "My rocket and tools". It stays through the visit (a Check never takes it away, so nothing above line 1
+  //    moves); once a code is loaded it holds that code's note only;
+  //  - a leave warning (the browser's own "Leave this page?", beforeunload): only while the record holds more done skills
+  //    than the last save code the student kept (a Copy, "Save my progress") or loaded (tree.seenDone). The line under
+  //    "You finished …!" asks the student to write the code down; it does not count, since a code on screen is not yet
+  //    a code kept. Nothing is stored or sent.
+  function doneCount() { try { return PG.snapshot(tree.cat, tree.prog).done.length; } catch (e) { return 0; } }
+  function saveSeen() { if (saveReady()) tree.seenDone = doneCount(); }
+  function saveUnseen() { return !!(saveReady() && featureOn('savecode') && doneCount() > (tree.seenDone || 0)); }
+  function prSaveRender(focusNote) {
+    var el = $('pr-save');
+    if (!el) return;
+    var show = saveReady() && featureOn('savecode') && !ssHasTab() && !rgOn();
+    el.hidden = !show;
+    if (!show) { clear(el); return; }
+    var N = tree.prSaveNote, open = el.firstChild && el.firstChild.open;
+    // a redraw (every renderTopicBody draws the box again) keeps the focus where it was inside the box
+    var act = document.activeElement, had = act && act !== el && el.contains(act) ? act.id : '';
+    clear(el);
+    var box = h('details', { class: 'pr-save__box', id: 'pr-save-box' }, h('summary', { class: 'pr-save__sum', id: 'pr-save-sum' }, t('prs-sum')));
+    if (open || N) box.open = true;
+    if (!N || N.bad) {
+      var bad = !!(N && N.bad);
+      var input = h('input', { type: 'text', id: 'pr-save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+        placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'pr-save-note' : null });
+      input.value = tree.prSaveTyped || '';
+      input.addEventListener('input', function () { tree.prSaveTyped = input.value; });
+      var go = function () { prSaveLoad(input.value); };
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+      box.appendChild(h('div', { class: 'save-load' }, h('label', { for: 'pr-save-input', text: t('save-load-label') }),
+        h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: 'pr-save-go', onclick: go }, t('save-load')))));
+    }
+    if (N) {
+      var note = h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: 'pr-save-note', role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) });
+      box.appendChild(note);
+    }
+    el.appendChild(box);
+    // the note takes the focus at once, as the tree's box does (renderSave): no timer, so nothing can look before it lands
+    if (focusNote && N) $('pr-save-note').focus();
+    else if (had && $(had)) $(had).focus();
+  }
+  function prSaveLoad(text) {
+    loadCode(text);
+    var N = tree.saveNote;
+    tree.prSaveNote = N ? { key: N.key, n: N.n, bad: !!N.bad } : null;
+    if (N && !N.bad) tree.prSaveTyped = '';
+    prSaveRender(true);
+  }
+
   // the code and its Copy button: one row, drawn the same way in the tree's box and on the closing screen of "Today's
   // session" (the owner's "Save my progress", December 2026). The code is copied only when Copy is pressed; done(ok)
   // says whether the browser copied it.
@@ -8145,6 +8214,7 @@
     return h('div', { class: 'save-row' },
       h('code', { class: 'save-code', id: ids.code, 'aria-label': t('save-code-aria', { code: spellCode(code) }), text: code }),
       h('button', { type: 'button', class: 'btn btn--ghost', id: ids.copy, onclick: function () {
+        saveSeen();   // trial step 4: a copied code is a code the student has
         try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
       } }, t('save-copy')));
   }
@@ -10918,7 +10988,7 @@
   }
   // "Save my progress": the code shows in the button's place, and the focus moves to its line (the code is read with it)
   function ssSaveShow() {
-    SSN.saveShown = true;
+    SSN.saveShown = true; saveSeen();   // trial step 4
     ssRender();
     var el = $('ss-code-line');
     if (el) el.focus();
@@ -12351,7 +12421,7 @@
   }
   function rgStatusOf(id) { try { return PG.status(tree.cat, tree.prog, id, today()); } catch (e) { return null; } }
   function rgDoneCount() { return tree.cat.ids.filter(function (id) { return isDoneId(id) && tree.cat.byId[id].canFinish; }).length; }
-  function rgOffered() { return rgReady() && (!!RGS.flow || RG.offered(rgDoneCount())); }
+  function rgOffered() { return rgReady() && (!!RGS.flow || !!RGS.link || RG.offered(rgDoneCount())); }   // RGS.link: the teacher's ?regents=1 (trial step 5)
   // a set still has questions to go (stopped for now, or left for another topic): the button goes back to it
   function rgUnderWay() { var v = rgView(); return !!v && v.left > 0; }
   // the set the button would start now (the title shows its real number of questions); kept while nothing it is drawn
@@ -15626,6 +15696,13 @@
     coreInit();   // K19: the calm first screen's frame (core mode only)
     initSpeak();   // "Read aloud": the device's voices are looked for now, and the buttons show when one can read the page
     initGloss();   // "math words you can tap": Escape and a tap outside close the open card
+    // trial step 4: the browser's own "Leave this page?" while a skill done this visit is in no save code the student
+    // saw or loaded (saveUnseen); a reload or a closed tab would lose it, since the page stores nothing
+    window.addEventListener('beforeunload', function (e) {
+      if (!saveUnseen()) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
     // projector view (build step 10): Escape leaves it, after a math word's card or the display panel had the key
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || e.defaultPrevented || !document.documentElement.classList.contains('is-projector')) return;
@@ -15658,6 +15735,12 @@
       if (linkSet().kind) linkNone();
     }
     if (featureOn('pacing') && unitLink().unknown) unitNone();   // a ?unit= the map does not have (ideas step 5): one line, the path as usual
+    // trial step 5: the teacher's ?regents=1 opens a set at once, every topic mixed in (&day=1: "Like the real day")
+    if (REGENTS_LINK && rgReady()) {
+      RGS.link = true; RGS.mix = true;
+      if (REGENTS_DAY && featureOn('regents-day')) RGS.day = true;
+      liveQuiet(function () { rgStart(); });
+    }
     TOP.startKey = topKey(); topUpdate();   // the opening sample keeps the full top (proposal 4.6)
 
     renderAiPill();

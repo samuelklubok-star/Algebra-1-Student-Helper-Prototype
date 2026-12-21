@@ -104,6 +104,58 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
     ok('page: HEAD answers 200 with no body', hd.statusCode === 200 && hd.headers['content-encoding'] === 'gzip');
   });
 
+  // ---------------------------------------------------------------- the page's ETag and the slip cap (trial step 7)
+  {
+    const getRaw = (base, p, hdr) => new Promise((resolve, reject) => { require('http').get(base + p, { headers: Object.assign({ 'accept-encoding': 'identity' }, hdr || {}) }, (res) => { const b = []; res.on('data', (c) => b.push(c)); res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(b) })); }).on('error', reject); });
+    await withServer({}, async (base) => {
+      const a = await getRaw(base, '/');
+      ok('etag: the page has an ETag and still says no-cache', a.status === 200 && /^"[A-Za-z0-9_-]{27}"$/.test(a.headers.etag || '') && a.headers['cache-control'] === 'no-cache', a.headers);
+      const b = await getRaw(base, '/', { 'if-none-match': a.headers.etag });
+      ok('etag: asked again with it, a 304 with no body', b.status === 304 && b.body.length === 0 && b.headers.etag === a.headers.etag, b.status + ' ' + b.body.length);
+      const c = await getRaw(base, '/', { 'if-none-match': '"something-else"' });
+      ok('etag: another ETag gets the page', c.status === 200 && c.body.equals(a.body));
+      const g = await getRaw(base, '/', { 'accept-encoding': 'gzip', 'if-none-match': a.headers.etag });
+      ok('etag: the same ETag holds for the gzipped page (it is the page as sent before gzip)', g.status === 304, String(g.status));
+      const t1 = await getRaw(base, '/teacher'), t2 = await getRaw(base, '/teacher', { 'if-none-match': t1.headers.etag });
+      ok('etag: the teacher page too, its own headers kept on the 304', t2.status === 304 && (t2.headers['content-security-policy'] || '').includes("frame-ancestors 'none'"), t2.headers);
+    });
+    const CL = require('../server/classes.js');
+    ok('slip cap: a number well above a real class', CL.SLIP_KEYS_MAX >= 2000);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-cap-')); tempDirs.push(dir);
+    const store = CL.createClassStore({ file: path.join(dir, 'c.json'), now: () => Date.UTC(2026, 11, 10, 15), log: () => {}, max: 5, slips: true, slipMin: 1 });
+    const made = store.create();
+    let pairs = 0;
+    for (const p of CL.PROBLEM_IDS.slice(0, 60)) { store.record({ code: made.code, problem: p, outcome: 'unfinished', mistakes: CL.MISTAKE_IDS.slice(0, 60) }); pairs += 60; }
+    const day = JSON.parse(JSON.stringify(store.totals(made.code, made.key)));
+    store.flush(); store.close();
+    const saved = JSON.parse(fs.readFileSync(path.join(dir, 'c.json'), 'utf8'));
+    const d = Object.values(saved.classes)[0].days, slips = Object.values(d)[0].slips;
+    ok('slip cap: ' + pairs + ' pairs posted, at most ' + CL.SLIP_KEYS_MAX + ' kept for the day, every mistake count still grows', Object.keys(slips).length === CL.SLIP_KEYS_MAX && Object.values(day.periods.today.mistakes).every((n) => n === 60), Object.keys(slips).length);
+  }
+
+  // ---------------------------------------------------------------- how a finished problem was finished (trial step 6)
+  {
+    const CL = require('../server/classes.js');
+    ok('path: a finished problem may carry its path (the sixth field)', CL.validateEvent({ code: '23456A', problem: 'lin-1', outcome: 'finished', path: 'alone' }) === null);
+    for (const bad of [{ outcome: 'unfinished', path: 'alone' }, { outcome: 'finished', path: 'lucky' }, { outcome: 'finished', path: '' }, { outcome: 'finished', path: ['alone'] }]) {
+      ok('path: refused ' + JSON.stringify(bad), CL.validateEvent(Object.assign({ code: 'ABCDEF', problem: 'lin-1' }, bad)) === 'bad_path', CL.validateEvent(Object.assign({ code: 'ABCDEF', problem: 'lin-1' }, bad)));
+    }
+    ok('path: the words are clean, alone, help, shown, answer', CL.PATHS.join() === 'clean,alone,help,shown,answer');
+    await withServer({}, async (base) => {
+      const made = await call(base, 'POST', '/api/class');
+      const code = made.body.code, key = made.body.key;
+      const ev = (b) => call(base, 'POST', '/api/class/event', Object.assign({ code }, b));
+      for (const p of ['clean', 'alone', 'alone', 'help', 'shown', 'answer']) {
+        const r = await ev({ problem: 'lin-1', outcome: 'finished', path: p });
+        ok('path: a finished problem with path ' + p + ' is taken', r.status === 204 || r.status === 200, r.status);
+      }
+      await ev({ problem: 'lin-2', outcome: 'finished' });   // an older page: no path
+      const tot = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
+      const P7 = tot.body.periods['7'];
+      ok('path: the totals count each path, an event with none counted as finished only', JSON.stringify(P7.paths) === JSON.stringify({ clean: 1, alone: 2, help: 1, shown: 1, answer: 1 }) && P7.finished['lin-1'] === 6 && P7.finished['lin-2'] === 1, P7);
+    });
+  }
+
   // ---------------------------------------------------------------- no third party (trial step 1)
   {
     const D = path.join(__dirname, '..', 'dist');
@@ -439,9 +491,9 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
       const tot = await call(base, 'GET', '/api/class/' + code + '/totals', undefined, key);
       // (the merge with version 1: the totals answer is K25 / K26's, with Today, the last practice day and the top slip per
       // problem; the box adds no field of its own to it)
-      ok('reteach: the totals answer is as before (K25 / K26: code, retention, the days, the slips, four periods of finished, unfinished, mistakes and the top slips), with no field for the box',
+      ok('reteach: the totals answer is as before (K25 / K26: code, retention, the days, the slips, four periods of finished, unfinished, mistakes and the top slips; trial step 6 adds paths), with no field for the box',
         tot.status === 200 && Object.keys(tot.body).sort().join() === 'code,periods,retentionDays,slipMin,slips,today,yesterdayDay' && Object.keys(tot.body.periods).sort().join() === '30,7,today,yesterday' &&
-        ['7', '30'].every((p) => Object.keys(tot.body.periods[p]).filter((k) => k !== 'top').sort().join() === 'finished,mistakes,unfinished'), tot.body);
+        ['7', '30'].every((p) => Object.keys(tot.body.periods[p]).filter((k) => k !== 'top').sort().join() === 'finished,mistakes,paths,unfinished'), tot.body);
       const w = tot.body.periods[RC.period];
       const r = RT.pick(w.mistakes, RC, { label: (id) => D.mistakeById(id).label });
       ok('reteach: the page\'s rules on these totals give the top types of the last 7 days (not last week\'s, not "Other or unclear")',
