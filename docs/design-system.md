@@ -1,14 +1,14 @@
-# Design system: the friendly look
+# Design system: "Marked Work"
 
 The reference for every color, size and component on the student pages (`dist/standalone.html`, the Claude Artifact
 `dist/algebra-step-checker.html`, and the skill tree drawn by `src/tree-explorer*.js` in student mode). The teacher page
-uses the same stylesheet and stays English only.
+uses the same stylesheet and stays English only. The direction, and how it was chosen, is `docs/design-direction.md`.
 
-**Who it is for.** Teenagers (15 to 18) who have taken Algebra 1 before and did not pass. The look is warm, cozy and
-encouraging, never childish: nothing a 16-year-old would mind having on screen in class. It is a friendlier take on the
-notebook-on-a-desk look: a warm desk, white sheets with soft warm shadows, soft graph-paper lines, a coral margin line,
-a teal pen, a sunny highlighter. There is no mascot or character: the friendliness comes from shapes, color, small
-illustrations and words.
+**Who it is for.** Teenagers (15 to 18) who have taken Algebra 1 before and did not pass. The look is an exercise book a
+teacher has read: calm and adult, never childish. The student's own lines are written in their pen on ruled graph paper
+with a margin rule; the teacher's marks (a tick on a line that follows, the coach's notes in the margin) are in green;
+the line to look at again gets the amber highlighter and a wavy underline under the exact part. Paper and graphite carry
+everything else. There is no mascot, no clip-art and no character.
 
 **Where the tokens live.** Every color is a custom property, declared only in these token blocks:
 
@@ -21,16 +21,16 @@ role gets a new token here, with a light and a dark value, and a row in this doc
 
 **Themes.** Light is the default. Dark follows the device (`@media (prefers-color-scheme: dark)` on
 `:root:not([data-theme="light"])`) and `data-theme="dark"` on `<html>` forces it; `data-theme="light"` forces light.
-The media block and the `[data-theme="dark"]` block hold the same values in the same order (checked). Dark is cozy, not
-blue-black: a warm charcoal desk, warm off-white ink, a brighter teal, coral and yellow.
+The media block and the `[data-theme="dark"]` block hold the same values in the same order (checked). Dark is
+"lamplight", not an inversion: a warm charcoal desk, the paper a step lighter, light graphite ink, a softer grid.
 
-**Accents.** `data-accent="coral" | "violet" | "blue" | "green"` on `<html>` (teal is the default, with no attribute or
-`data-accent="teal"`). An accent changes only `--pen`, `--pen-ink`, `--pen-soft`, and `--focus` through `--pen`. Status
-colors (`--ok`, `--warn`, `--neutral`), the highlighter, the coral, picture colors and region colors never change with the
-accent. Each accent has a light and a dark set; the dark set's selectors carry one more attribute
-(`:root:not([data-theme="light"])[data-accent="coral"]`, `:root[data-theme="dark"][data-accent="coral"]`) so it wins over
-the light set in dark mode. Every accent passes every contrast check in light and dark (the tables below). The Display
-panel sets `data-accent` (and `data-theme`, `data-text`) for the visit only ("Display settings" below).
+**Pens (the Display panel's "Pen color").** `data-accent` on `<html>` is the colour of the student's own pen: blue-black
+is the default (no attribute, or the slot's old id `teal`), then `coral` = brown (a plum-brown ink since the second pass: red is the teacher's colour), `violet` = purple, `blue` = blue, `green` =
+teal ink (the ids are kept as hooks). A pen changes only `--pen`, `--pen-ink`, `--pen-soft`, and `--focus` through
+`--pen`: paper, graphite, the teacher's green, the highlighter, picture colors and region colors never change. Each pen
+stays at least 30 degrees of OKLCH hue from the green and the amber (checked). Each pen has a light and a dark set; the
+dark set's selectors carry one more attribute so it wins in dark mode. The Display panel sets `data-accent` (and
+`data-theme`, `data-text`) for the visit only ("Display settings" below).
 
 **Device settings, followed by default.**
 
@@ -87,36 +87,36 @@ Light is the default; dark follows `prefers-color-scheme: dark` unless `data-the
 
 | Token | Role | Light | Dark | Contrast (light / dark) |
 |---|---|---|---|---|
-| `--desk` | Page background, the "desk" (warm off-white; warm charcoal in dark) | `#fff7ef` | `#1c1916` | a background |
-| `--sheet` | Cards and panels, the "sheet" | `#ffffff` | `#272320` | 1.06 / 1.12 on `--desk` |
-| `--grid` | Graph-paper lines on the work sheet (decorative) | `#f1e7dc` | `#332d29` | 1.22 / 1.15 on `--sheet` |
-| `--margin-rule` | The notebook margin line on the work sheet (decorative) | `#f3c0b6` | `#5e3a33` | 1.61 / 1.58 on `--sheet` |
-| `--ink` | Main text | `#1f2430` | `#f6eee5` | 15.52 / 13.57 on `--sheet` |
-| `--ink-2` | Softer text: ledes, notes, secondary labels | `#4a4553` | `#d6cabd` | 9.26 / 9.68 on `--sheet` |
-| `--ink-3` | Softest text: line numbers, small notes, tags (still 4.5:1) | `#655d68` | `#b3a698` | 6.33 / 6.55 on `--sheet` |
-| `--pen` | Main action, "the pen": filled buttons, links, selected things (changes with the accent) | `#0f766e` | `#4fd1c1` | 5.47 / 8.33 on `--sheet` |
-| `--pen-ink` | Text on a filled pen button (changes with the accent) | `#ffffff` | `#1c1916` | 5.47 / 9.35 on `--pen` |
-| `--pen-soft` | Soft tint of the pen: hover, selected rows, tinted boxes (changes with the accent) | `#ddf3ef` | `#173a36` | a background |
-| `--focus` | Keyboard focus ring, 3 px (= the pen) | `var(--pen)` (#0f766e) | `#4fd1c1` | 5.47 / 8.33 on `--sheet` |
-| `--mark` | Highlighter yellow: marks and the mark role | `#ffc93c` | `#ffc93c` | a background |
-| `--mark-soft` | Soft highlighter: example notes, the heading underline | `#fff1c4` | `#3d3218` | a background |
-| `--on-mark` | Text on the yellow highlighter | `#1f2430` | `#1f2430` | 10.10 / 10.10 on `--mark` |
-| `--celebrate` | Coral: decoration and celebration only, never status | `#ee5f53` | `#ff8a7a` | 3.28 / 6.80 on `--sheet` |
-| `--celebrate-soft` | Soft coral: celebration backgrounds | `#ffe5e0` | `#45261f` | a background |
-| `--on-celebrate` | Text on coral | `#1f2430` | `#1c1916` | 4.73 / 7.64 on `--celebrate` |
-| `--ok` | Status "checks out" (green): icons, words, badge edges | `#1d7543` | `#74d69c` | 5.71 / 8.79 on `--sheet` |
-| `--ok-soft` | Soft green: the "checks out" badge and box | `#e2f3e7` | `#1a3326` | a background |
-| `--warn` | Status "look again" (berry plum, never red): icons, words, badge edges | `#9c3770` | `#f09ccc` | 6.57 / 7.67 on `--sheet` |
-| `--warn-soft` | Soft plum: the "look again" badge and box | `#f9e6f0` | `#40222f` | a background |
-| `--neutral` | Status "not checked yet": icon and words | `var(--ink-3)` (#655d68) | `#b3a698` | 6.33 / 6.55 on `--sheet` |
-| `--neutral-soft` | Soft neutral: the "not checked yet" badge | `#f3eee8` | `#332e2a` | a background |
-| `--rule` | Hairline borders of cards, panels and dividers (decorative: never the only boundary of a control) | `#ecdfd2` | `#3d3631` | 1.31 / 1.31 on `--sheet` |
-| `--rule-strong` | Borders that are the boundary of a control: outlined buttons, inputs (3:1) | `#8f8378` | `#8a7e72` | 3.69 / 3.94 on `--sheet` |
-| `--swatch-teal` | The Display panel's teal dot: the teal accent's pen (beside the word "Teal") | `#0f766e` | `#4fd1c1` | 5.47 / 8.33 on `--sheet` |
-| `--swatch-coral` | The Display panel's coral dot: the coral accent's pen (beside the word "Coral") | `#b8432f` | `#ff977f` | 5.41 / 7.41 on `--sheet` |
-| `--swatch-violet` | The Display panel's violet dot: the violet accent's pen (beside the word "Violet") | `#6a45c4` | `#b9a4ff` | 6.44 / 7.29 on `--sheet` |
-| `--swatch-blue` | The Display panel's blue dot: the blue accent's pen (beside the word "Blue") | `#2457c5` | `#8fb0ff` | 6.47 / 7.29 on `--sheet` |
-| `--swatch-green` | The Display panel's green dot: the green accent's pen (beside the word "Green") | `#4a7a0f` | `#a6d85e` | 5.14 / 9.35 on `--sheet` |
+| `--desk` | The desk behind the sheet on a wide screen (warm grey; warm charcoal in dark) | `#efebe1` | `#141311` | a background |
+| `--sheet` | The paper: the sheet, and on a phone the whole page | `#fbf9f4` | `#2b2925` | 1.13 / 1.28 on `--desk` |
+| `--grid` | The ruling: graph-paper lines on the sheet (decorative) | `#e4ded0` | `#3b3731` | 1.27 / 1.23 on `--sheet` |
+| `--margin-rule` | The exercise book's margin line (decorative) | `#d98c7a` | `#8a5547` | 2.50 / 2.40 on `--sheet` |
+| `--ink` | Graphite: main text | `#23262c` | `#eee8dc` | 14.41 / 11.90 on `--sheet` |
+| `--ink-2` | Softer text: ledes, notes, secondary labels | `#4b4f57` | `#d1cabb` | 7.81 / 8.90 on `--sheet` |
+| `--ink-3` | Softest text: line numbers, small notes, tags (still 4.5:1) | `#5d6169` | `#aea797` | 5.91 / 6.07 on `--sheet` |
+| `--pen` | The student's own pen: their lines, the one filled button, selected things (the Display panel's pen colour) | `#1e3a6e` | `#a9c0ec` | 10.58 / 7.91 on `--sheet` |
+| `--pen-ink` | Text on the filled pen button (changes with the pen) | `#ffffff` | `#1b1a17` | 11.14 / 9.48 on `--pen` |
+| `--pen-soft` | Soft tint of the pen: hover, the line being written, the current problem (changes with the pen) | `#e7ebf2` | `#2b3140` | a background |
+| `--focus` | Keyboard focus ring, 3 px (= the pen) | `var(--pen)` (#1e3a6e) | `#a9c0ec` | 10.58 / 7.91 on `--sheet` |
+| `--mark` | The amber highlighter: the look-again mark in the margin | `#f2c94c` | `#f2c94c` | a background |
+| `--mark-soft` | The highlighter band behind the line to look at again | `#f9ecc4` | `#433820` | a background |
+| `--on-mark` | Graphite on the amber highlighter | `#23262c` | `#23262c` | 9.56 / 9.56 on `--mark` |
+| `--celebrate` | The "Done" stamp (the teacher's green): decoration, never a status by itself | `#2e6b4a` | `#8fcda6` | 6.01 / 7.92 on `--sheet` |
+| `--celebrate-soft` | Soft green: behind a stamp | `#e3ede5` | `#24342a` | a background |
+| `--on-celebrate` | Text on the stamp's green | `#ffffff` | `#1b1a17` | 6.33 / 9.49 on `--celebrate` |
+| `--ok` | The teacher's green: the tick on a line that checks out, the coach's notes | `#2e6b4a` | `#8fcda6` | 6.01 / 7.92 on `--sheet` |
+| `--ok-soft` | Soft green: a solved problem's note | `#e3ede5` | `#24342a` | a background |
+| `--warn` | Look again: the highlighter's amber ink (never red): the mark, its words | `#835400` | `#efc15e` | 6.17 / 8.61 on `--sheet` |
+| `--warn-soft` | Soft amber: an unreadable line | `#f9ecc4` | `#433820` | a background |
+| `--neutral` | Status "not checked yet": icon and words | `var(--ink-3)` (#5d6169) | `#aea797` | 5.91 / 6.07 on `--sheet` |
+| `--neutral-soft` | Soft paper grey: quiet fills | `#ece8de` | `#33302b` | a background |
+| `--rule` | Hairlines: rules between parts, the sheet's edge (decorative: never the only boundary of a control) | `#dcd5c5` | `#403b34` | 1.39 / 1.31 on `--sheet` |
+| `--rule-strong` | Borders that are the boundary of a control: outlined buttons, inputs (3:1) | `#827c70` | `#8d8678` | 3.94 / 4.02 on `--sheet` |
+| `--swatch-teal` | The Display panel's blue-black pen dot: that pen's ink (beside the word "Blue-black") | `#1e3a6e` | `#a9c0ec` | 10.58 / 7.91 on `--sheet` |
+| `--swatch-coral` | The Display panel's brown pen dot: that pen's ink (beside the word "Brown"; the accent id stays coral) | `#5d3f4a` | `#d9b0c0` | 8.77 / 7.55 on `--sheet` |
+| `--swatch-violet` | The Display panel's purple pen dot: that pen's ink (beside the word "Purple") | `#57399a` | `#c6b2f2` | 8.12 / 7.64 on `--sheet` |
+| `--swatch-blue` | The Display panel's blue pen dot: that pen's ink (beside the word "Blue") | `#1d55b4` | `#92b6ff` | 6.63 / 7.16 on `--sheet` |
+| `--swatch-green` | The Display panel's teal pen dot: that pen's ink (beside the word "Teal") | `#0c626c` | `#7fd0d4` | 6.70 / 8.21 on `--sheet` |
 
 ### Accents
 
@@ -124,16 +124,16 @@ An accent (`data-accent` on `<html>`) changes only `--pen`, `--pen-ink`, `--pen-
 
 | Accent | Theme | --pen | --pen-ink | --pen-soft | pen-ink on pen | pen on sheet | pen on desk | pen on pen-soft | ink-2/3 on pen-soft |
 |---|---|---|---|---|---|---|---|---|---|
-| teal | light | `#0f766e` | `#ffffff` | `#ddf3ef` | 5.47 | 5.47 | 5.16 | 4.73 | 5.47 |
-| teal | dark | `#4fd1c1` | `#1c1916` | `#173a36` | 9.35 | 8.33 | 9.35 | 6.62 | 5.21 |
-| coral | light | `#b8432f` | `#ffffff` | `#fde7e2` | 5.41 | 5.41 | 5.10 | 4.56 | 5.33 |
-| coral | dark | `#ff977f` | `#1c1916` | `#432620` | 8.32 | 7.41 | 8.32 | 6.50 | 5.74 |
-| violet | light | `#6a45c4` | `#ffffff` | `#ece6fb` | 6.44 | 6.44 | 6.07 | 5.30 | 5.21 |
-| violet | dark | `#b9a4ff` | `#1c1916` | `#2f2847` | 8.18 | 7.29 | 8.18 | 6.48 | 5.82 |
-| blue | light | `#2457c5` | `#ffffff` | `#e3ebfc` | 6.47 | 6.47 | 6.10 | 5.41 | 5.29 |
-| blue | dark | `#8fb0ff` | `#1c1916` | `#1d2a45` | 8.18 | 7.29 | 8.18 | 6.68 | 6.01 |
-| green | light | `#4a7a0f` | `#ffffff` | `#edf5e0` | 5.14 | 5.14 | 4.85 | 4.59 | 5.65 |
-| green | dark | `#a6d85e` | `#1c1916` | `#26331a` | 10.50 | 9.35 | 10.50 | 8.02 | 5.62 |
+| teal | light | `#1e3a6e` | `#ffffff` | `#e7ebf2` | 11.14 | 10.58 | 9.36 | 9.31 | 5.20 |
+| teal | dark | `#a9c0ec` | `#1b1a17` | `#2b3140` | 9.48 | 7.91 | 10.11 | 7.08 | 5.43 |
+| coral | light | `#5d3f4a` | `#ffffff` | `#f1e8ec` | 9.23 | 8.77 | 7.75 | 7.69 | 5.18 |
+| coral | dark | `#d9b0c0` | `#1b1a17` | `#3a2c33` | 9.05 | 7.55 | 9.66 | 6.88 | 5.53 |
+| violet | light | `#57399a` | `#ffffff` | `#ece7f5` | 8.55 | 8.12 | 7.18 | 7.05 | 5.12 |
+| violet | dark | `#c6b2f2` | `#1b1a17` | `#322c41` | 9.16 | 7.64 | 9.77 | 7.03 | 5.58 |
+| blue | light | `#1d55b4` | `#ffffff` | `#e4ebf7` | 6.98 | 6.63 | 5.86 | 5.82 | 5.19 |
+| blue | dark | `#92b6ff` | `#1b1a17` | `#26314a` | 8.58 | 7.16 | 9.16 | 6.39 | 5.41 |
+| green | light | `#0c626c` | `#ffffff` | `#e0eeee` | 7.05 | 6.70 | 5.92 | 5.92 | 5.22 |
+| green | dark | `#7fd0d4` | `#1b1a17` | `#213a3b` | 9.84 | 8.21 | 10.50 | 6.85 | 5.06 |
 
 ### Every pair the test checks
 
@@ -141,77 +141,77 @@ The lowest ratio over the five accents, in light and dark. Text needs 4.5:1; bor
 
 | Kind | Foreground | Background | Needs | Light | Dark |
 |---|---|---|---|---|---|
-| text | `--ink` | `--desk` | 4.5:1 | 14.63 | 15.23 |
-| text | `--ink` | `--sheet` | 4.5:1 | 15.52 | 13.57 |
-| text | `--ink` | `--pen-soft` | 4.5:1 | 12.77 | 10.79 |
-| text | `--ink` | `--mark-soft` | 4.5:1 | 13.77 | 10.96 |
-| text | `--ink` | `--ok-soft` | 4.5:1 | 13.45 | 11.83 |
-| text | `--ink` | `--warn-soft` | 4.5:1 | 13.01 | 12.29 |
-| text | `--ink` | `--neutral-soft` | 4.5:1 | 13.45 | 11.68 |
-| text | `--ink` | `--celebrate-soft` | 4.5:1 | 12.96 | 11.79 |
-| text | `--ink-2` | `--desk` | 4.5:1 | 8.73 | 10.87 |
-| text | `--ink-2` | `--sheet` | 4.5:1 | 9.26 | 9.68 |
-| text | `--ink-2` | `--pen-soft` | 4.5:1 | 7.62 | 7.69 |
-| text | `--ink-2` | `--mark-soft` | 4.5:1 | 8.22 | 7.82 |
-| text | `--ink-2` | `--ok-soft` | 4.5:1 | 8.03 | 8.44 |
-| text | `--ink-2` | `--warn-soft` | 4.5:1 | 7.76 | 8.77 |
-| text | `--ink-2` | `--neutral-soft` | 4.5:1 | 8.03 | 8.33 |
-| text | `--ink-2` | `--celebrate-soft` | 4.5:1 | 7.73 | 8.41 |
-| text | `--ink-3` | `--desk` | 4.5:1 | 5.97 | 7.35 |
-| text | `--ink-3` | `--sheet` | 4.5:1 | 6.33 | 6.55 |
-| text | `--ink-3` | `--pen-soft` | 4.5:1 | 5.21 | 5.21 |
-| text | `--ink-3` | `--mark-soft` | 4.5:1 | 5.61 | 5.29 |
-| text | `--ink-3` | `--ok-soft` | 4.5:1 | 5.49 | 5.71 |
-| text | `--ink-3` | `--warn-soft` | 4.5:1 | 5.30 | 5.93 |
-| text | `--ink-3` | `--neutral-soft` | 4.5:1 | 5.49 | 5.64 |
-| text | `--ink-3` | `--celebrate-soft` | 4.5:1 | 5.28 | 5.69 |
-| text | `--sheet` | `--ink` | 4.5:1 | 15.52 | 13.57 |
-| text | `--pen-ink` | `--pen` | 4.5:1 | 5.14 | 8.18 |
-| text | `--on-mark` | `--mark` | 4.5:1 | 10.10 | 10.10 |
-| text | `--on-celebrate` | `--celebrate` | 4.5:1 | 4.73 | 7.64 |
-| text | `--ok` | `--sheet` | 4.5:1 | 5.71 | 8.79 |
-| text | `--ok` | `--desk` | 4.5:1 | 5.38 | 9.87 |
-| text | `--ok` | `--ok-soft` | 4.5:1 | 4.95 | 7.66 |
-| text | `--warn` | `--sheet` | 4.5:1 | 6.57 | 7.67 |
-| text | `--warn` | `--desk` | 4.5:1 | 6.20 | 8.61 |
-| text | `--warn` | `--warn-soft` | 4.5:1 | 5.51 | 6.94 |
-| text | `--warn` | `--mark-soft` | 4.5:1 | 5.83 | 6.20 |
-| text | `--neutral` | `--sheet` | 4.5:1 | 6.33 | 6.55 |
-| text | `--neutral` | `--neutral-soft` | 4.5:1 | 5.49 | 5.64 |
-| text | `--pen` | `--sheet` | 4.5:1 | 5.14 | 7.29 |
-| text | `--pen` | `--desk` | 4.5:1 | 4.85 | 8.18 |
-| text | `--pen` | `--pen-soft` | 4.5:1 | 4.56 | 6.48 |
-| border / icon | `--pen` | `--sheet` | 3:1 | 5.14 | 7.29 |
-| border / icon | `--pen` | `--desk` | 3:1 | 4.85 | 8.18 |
-| border / icon | `--focus` | `--sheet` | 3:1 | 5.14 | 7.29 |
-| border / icon | `--focus` | `--desk` | 3:1 | 4.85 | 8.18 |
-| border / icon | `--ok` | `--sheet` | 3:1 | 5.71 | 8.79 |
-| border / icon | `--ok` | `--desk` | 3:1 | 5.38 | 9.87 |
-| border / icon | `--warn` | `--sheet` | 3:1 | 6.57 | 7.67 |
-| border / icon | `--warn` | `--desk` | 3:1 | 6.20 | 8.61 |
-| border / icon | `--neutral` | `--sheet` | 3:1 | 6.33 | 6.55 |
-| border / icon | `--rule-strong` | `--sheet` | 3:1 | 3.69 | 3.94 |
-| border / icon | `--rule-strong` | `--desk` | 3:1 | 3.48 | 4.42 |
-| border / icon | `--celebrate` | `--sheet` | 3:1 | 3.28 | 6.80 |
-| border / icon | `--celebrate` | `--desk` | 3:1 | 3.10 | 7.64 |
-| border / icon | `--swatch-teal` | `--sheet` | 3:1 | 5.47 | 8.33 |
-| border / icon | `--swatch-coral` | `--sheet` | 3:1 | 5.41 | 7.41 |
-| border / icon | `--swatch-violet` | `--sheet` | 3:1 | 6.44 | 7.29 |
-| border / icon | `--swatch-blue` | `--sheet` | 3:1 | 6.47 | 7.29 |
-| border / icon | `--swatch-green` | `--sheet` | 3:1 | 5.14 | 9.35 |
-| contrast: more | `--rule` | `--sheet` | 3:1 | 4.69 | 4.87 |
-| contrast: more | `--rule` | `--desk` | 3:1 | 4.42 | 5.47 |
-| contrast: more | `--ink-2` | `--sheet` | 7:1 | 11.60 | 12.28 |
-| contrast: more | `--ink-3` | `--sheet` | 7:1 | 10.04 | 10.46 |
-| contrast: more | `--ink-2` | `--desk` | 7:1 | 10.93 | 13.79 |
-| contrast: more | `--ink-3` | `--desk` | 7:1 | 9.47 | 11.75 |
+| text | `--ink` | `--desk` | 4.5:1 | 12.74 | 15.22 |
+| text | `--ink` | `--sheet` | 4.5:1 | 14.41 | 11.90 |
+| text | `--ink` | `--pen-soft` | 4.5:1 | 12.50 | 9.93 |
+| text | `--ink` | `--mark-soft` | 4.5:1 | 12.87 | 9.43 |
+| text | `--ink` | `--ok-soft` | 4.5:1 | 12.64 | 10.76 |
+| text | `--ink` | `--warn-soft` | 4.5:1 | 12.87 | 9.43 |
+| text | `--ink` | `--neutral-soft` | 4.5:1 | 12.39 | 10.77 |
+| text | `--ink` | `--celebrate-soft` | 4.5:1 | 12.64 | 10.76 |
+| text | `--ink-2` | `--desk` | 4.5:1 | 6.90 | 11.39 |
+| text | `--ink-2` | `--sheet` | 4.5:1 | 7.81 | 8.90 |
+| text | `--ink-2` | `--pen-soft` | 4.5:1 | 6.78 | 7.43 |
+| text | `--ink-2` | `--mark-soft` | 4.5:1 | 6.98 | 7.06 |
+| text | `--ink-2` | `--ok-soft` | 4.5:1 | 6.85 | 8.05 |
+| text | `--ink-2` | `--warn-soft` | 4.5:1 | 6.98 | 7.06 |
+| text | `--ink-2` | `--neutral-soft` | 4.5:1 | 6.72 | 8.06 |
+| text | `--ink-2` | `--celebrate-soft` | 4.5:1 | 6.85 | 8.05 |
+| text | `--ink-3` | `--desk` | 4.5:1 | 5.22 | 7.76 |
+| text | `--ink-3` | `--sheet` | 4.5:1 | 5.91 | 6.07 |
+| text | `--ink-3` | `--pen-soft` | 4.5:1 | 5.12 | 5.06 |
+| text | `--ink-3` | `--mark-soft` | 4.5:1 | 5.27 | 4.81 |
+| text | `--ink-3` | `--ok-soft` | 4.5:1 | 5.18 | 5.49 |
+| text | `--ink-3` | `--warn-soft` | 4.5:1 | 5.27 | 4.81 |
+| text | `--ink-3` | `--neutral-soft` | 4.5:1 | 5.08 | 5.49 |
+| text | `--ink-3` | `--celebrate-soft` | 4.5:1 | 5.18 | 5.49 |
+| text | `--sheet` | `--ink` | 4.5:1 | 14.41 | 11.90 |
+| text | `--pen-ink` | `--pen` | 4.5:1 | 6.98 | 8.58 |
+| text | `--on-mark` | `--mark` | 4.5:1 | 9.56 | 9.56 |
+| text | `--on-celebrate` | `--celebrate` | 4.5:1 | 6.33 | 9.49 |
+| text | `--ok` | `--sheet` | 4.5:1 | 6.01 | 7.92 |
+| text | `--ok` | `--desk` | 4.5:1 | 5.32 | 10.12 |
+| text | `--ok` | `--ok-soft` | 4.5:1 | 5.28 | 7.16 |
+| text | `--warn` | `--sheet` | 4.5:1 | 6.17 | 8.61 |
+| text | `--warn` | `--desk` | 4.5:1 | 5.46 | 11.02 |
+| text | `--warn` | `--warn-soft` | 4.5:1 | 5.51 | 6.83 |
+| text | `--warn` | `--mark-soft` | 4.5:1 | 5.51 | 6.83 |
+| text | `--neutral` | `--sheet` | 4.5:1 | 5.91 | 6.07 |
+| text | `--neutral` | `--neutral-soft` | 4.5:1 | 5.08 | 5.49 |
+| text | `--pen` | `--sheet` | 4.5:1 | 6.63 | 7.16 |
+| text | `--pen` | `--desk` | 4.5:1 | 5.86 | 9.16 |
+| text | `--pen` | `--pen-soft` | 4.5:1 | 5.82 | 6.39 |
+| border / icon | `--pen` | `--sheet` | 3:1 | 6.63 | 7.16 |
+| border / icon | `--pen` | `--desk` | 3:1 | 5.86 | 9.16 |
+| border / icon | `--focus` | `--sheet` | 3:1 | 6.63 | 7.16 |
+| border / icon | `--focus` | `--desk` | 3:1 | 5.86 | 9.16 |
+| border / icon | `--ok` | `--sheet` | 3:1 | 6.01 | 7.92 |
+| border / icon | `--ok` | `--desk` | 3:1 | 5.32 | 10.12 |
+| border / icon | `--warn` | `--sheet` | 3:1 | 6.17 | 8.61 |
+| border / icon | `--warn` | `--desk` | 3:1 | 5.46 | 11.02 |
+| border / icon | `--neutral` | `--sheet` | 3:1 | 5.91 | 6.07 |
+| border / icon | `--rule-strong` | `--sheet` | 3:1 | 3.94 | 4.02 |
+| border / icon | `--rule-strong` | `--desk` | 3:1 | 3.48 | 5.14 |
+| border / icon | `--celebrate` | `--sheet` | 3:1 | 6.01 | 7.92 |
+| border / icon | `--celebrate` | `--desk` | 3:1 | 5.32 | 10.12 |
+| border / icon | `--swatch-teal` | `--sheet` | 3:1 | 10.58 | 7.91 |
+| border / icon | `--swatch-coral` | `--sheet` | 3:1 | 8.77 | 7.55 |
+| border / icon | `--swatch-violet` | `--sheet` | 3:1 | 8.12 | 7.64 |
+| border / icon | `--swatch-blue` | `--sheet` | 3:1 | 6.63 | 7.16 |
+| border / icon | `--swatch-green` | `--sheet` | 3:1 | 6.70 | 8.21 |
+| contrast: more | `--rule` | `--sheet` | 3:1 | 3.94 | 4.76 |
+| contrast: more | `--rule` | `--desk` | 3:1 | 3.48 | 6.09 |
+| contrast: more | `--ink-2` | `--sheet` | 7:1 | 10.50 | 11.57 |
+| contrast: more | `--ink-3` | `--sheet` | 7:1 | 9.45 | 10.24 |
+| contrast: more | `--ink-2` | `--desk` | 7:1 | 9.28 | 14.80 |
+| contrast: more | `--ink-3` | `--desk` | 7:1 | 8.35 | 13.10 |
 
-### "Look again" and coral
+### "Look again" and the stamp
 
 | Theme | --warn | --celebrate | HSL hue apart | OKLCH hue apart |
 |---|---|---|---|---|
-| light | `#9c3770` (326°) | `#ee5f53` (5°) | 39° | 39° |
-| dark | `#f09ccc` (326°) | `#ff8a7a` (7°) | 42° | 44° |
+| light | `#835400` (38°) | `#2e6b4a` (148°) | 109° | 85° |
+| dark | `#efc15e` (41°) | `#8fcda6` (142°) | 101° | 72° |
 
 Both need at least 30°.
 
@@ -221,27 +221,27 @@ Strong: borders, icons, lit marks (3:1 on sheet, desk and its own soft fill). So
 
 | Region | Light strong / soft | Dark strong / soft | Strong on sheet (L / D) | ink-3 on soft (L / D) | Icon words on soft (L / D) |
 |---|---|---|---|---|---|
-| foundations | `#827d74` / `#f5efe6` | `#dbd4c7` / `#343027` | 4.09 / 10.58 | 5.54 / 5.52 | 13.58 / 11.44 |
-| number | `#8c5d0a` / `#ffedd7` | `#f8c658` / `#3b2e14` | 5.70 / 9.80 | 5.53 / 5.56 | 13.56 / 11.52 |
-| expressions | `#036357` / `#d8f8f1` | `#67af99` / `#19372e` | 7.18 / 6.06 | 5.61 / 5.42 | 13.76 / 11.23 |
-| linear-equations | `#3363e0` / `#e9f0fe` | `#91b8fe` / `#243047` | 5.25 / 7.79 | 5.53 / 5.55 | 13.57 / 11.51 |
-| systems | `#5031b7` / `#eeeffd` | `#988bff` / `#2e2d46` | 8.52 / 5.55 | 5.54 / 5.59 | 13.60 / 11.57 |
-| functions | `#76376f` / `#ffe8fb` | `#c087c6` / `#3b283d` | 8.25 / 5.58 | 5.48 / 5.67 | 13.44 / 11.74 |
-| linear-functions | `#2a8549` / `#e0f7e4` | `#addc9e` / `#25361f` | 4.62 / 10.02 | 5.60 / 5.43 | 13.74 / 11.24 |
-| exponential | `#873426` / `#fdece8` | `#d38c57` / `#422a19` | 8.24 / 5.68 | 5.53 / 5.60 | 13.55 / 11.59 |
-| sequences | `#c25098` / `#feeaf4` | `#fca2ca` / `#422733` | 4.29 / 8.28 | 5.51 / 5.62 | 13.51 / 11.65 |
-| quadratics | `#dc3b45` / `#feebea` | `#fb608a` / `#44262c` | 4.42 / 5.30 | 5.51 / 5.66 | 13.51 / 11.72 |
-| statistics | `#138cba` / `#e0f4ff` | `#89e3f7` / `#10363e` | 3.83 / 10.68 | 5.59 / 5.45 | 13.71 / 11.29 |
-| other | `#6e665f` / `#f7eee7` | `#c9bfb2` / `#352f27` | 5.63 / 8.59 | 5.53 / 5.56 | 13.55 / 11.52 |
+| foundations | `#827d74` / `#f5efe6` | `#dbd4c7` / `#343027` | 3.89 / 9.85 | 5.44 / 5.49 | 13.26 / 10.77 |
+| number | `#8c5d0a` / `#ffedd7` | `#f8c658` / `#3b2e14` | 5.42 / 9.13 | 5.43 / 5.53 | 13.25 / 10.85 |
+| expressions | `#036357` / `#d8f8f1` | `#67af99` / `#19372e` | 6.82 / 5.65 | 5.51 / 5.39 | 13.44 / 10.58 |
+| linear-equations | `#3363e0` / `#e9f0fe` | `#91b8fe` / `#243047` | 4.99 / 7.25 | 5.43 / 5.52 | 13.26 / 10.83 |
+| systems | `#5031b7` / `#eeeffd` | `#988bff` / `#2e2d46` | 8.10 / 5.17 | 5.45 / 5.55 | 13.28 / 10.89 |
+| functions | `#76376f` / `#ffe8fb` | `#c087c6` / `#3b283d` | 7.84 / 5.20 | 5.38 / 5.64 | 13.13 / 11.06 |
+| linear-functions | `#2a8549` / `#e0f7e4` | `#addc9e` / `#25361f` | 4.39 / 9.34 | 5.50 / 5.40 | 13.42 / 10.58 |
+| exponential | `#873426` / `#fdece8` | `#d38c57` / `#422a19` | 7.83 / 5.29 | 5.43 / 5.56 | 13.24 / 10.91 |
+| sequences | `#c25098` / `#feeaf4` | `#fca2ca` / `#422733` | 4.08 / 7.71 | 5.41 / 5.59 | 13.20 / 10.97 |
+| quadratics | `#dc3b45` / `#feebea` | `#fb608a` / `#44262c` | 4.20 / 4.94 | 5.41 / 5.63 | 13.20 / 11.04 |
+| statistics | `#138cba` / `#e0f4ff` | `#89e3f7` / `#10363e` | 3.64 / 9.95 | 5.49 / 5.42 | 13.40 / 10.63 |
+| other | `#6e665f` / `#f7eee7` | `#c9bfb2` / `#352f27` | 5.35 / 8.00 | 5.43 / 5.53 | 13.24 / 10.84 |
 
 ### Tile kinds (pictures)
 
 | Kind | Light face / edge | Dark face / edge | Edge on sheet (L / D) | Edge on face (L / D) | Ink on face (L / D) |
 |---|---|---|---|---|---|
-| x2 | `#edf0fe` / `#335cbb` | `#004479` / `#ccd1fc` | 6.20 / 10.46 | 5.46 / 6.70 | 13.67 / 8.69 |
-| x | `#b6eed5` / `#1f7e61` | `#2d362c` / `#80b29f` | 4.98 / 6.52 | 3.84 / 5.24 | 11.96 / 10.91 |
-| 1 | `#f7d391` / `#775e0c` | `#5c3a01` / `#e2ab42` | 6.19 / 7.52 | 4.33 / 4.92 | 10.85 / 8.87 |
-| other | `#e7caff` / `#806a8d` | `#2f1f36` / `#cd7ff5` | 4.81 / 5.90 | 3.27 / 5.80 | 10.56 / 13.34 |
+| x2 | `#edf0fe` / `#335cbb` | `#004479` / `#ccd1fc` | 5.89 / 9.74 | 5.46 / 6.70 | 13.35 / 8.18 |
+| x | `#b6eed5` / `#1f7e61` | `#2d362c` / `#80b29f` | 4.73 / 6.07 | 3.84 / 5.24 | 11.68 / 10.27 |
+| 1 | `#f7d391` / `#775e0c` | `#5c3a01` / `#e2ab42` | 5.89 / 7.01 | 4.33 / 4.92 | 10.60 / 8.35 |
+| other | `#e7caff` / `#806a8d` | `#2f1f36` / `#cd7ff5` | 4.57 / 5.50 | 3.27 / 5.80 | 10.32 / 12.56 |
 
 ### Telling colors apart
 
@@ -262,15 +262,15 @@ The closest two colors of each set (CIEDE2000; about 2 is a just-noticeable diff
 
 | Token | Value |
 |---|---|
-| `--font-heading` | `'Nunito', ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif` |
-| `--font-body` | `'Lexend', Verdana, 'Segoe UI', system-ui, sans-serif` |
+| `--font-heading` | `'Literata', 'Literata Fallback', Georgia, 'Times New Roman', serif` |
+| `--font-body` | `'Atkinson Hyperlegible Next', 'Atkinson Fallback', Verdana, 'Segoe UI', system-ui, sans-serif` |
 | `--font-math` | `'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana, 'Segoe UI', system-ui, sans-serif` |
 | `--step--1` | `.875rem` |
 | `--step-0` | `1rem` |
-| `--step-1` | `1.2rem` |
-| `--step-2` | `1.44rem` |
-| `--step-3` | `1.75rem` |
-| `--step-4` | `2.25rem` |
+| `--step-1` | `1.25rem` |
+| `--step-2` | `1.5625rem` |
+| `--step-3` | `1.953rem` |
+| `--step-4` | `2.441rem` |
 | `--space-1` | `.25rem` |
 | `--space-2` | `.5rem` |
 | `--space-3` | `.75rem` |
@@ -279,55 +279,42 @@ The closest two colors of each set (CIEDE2000; about 2 is a just-noticeable diff
 | `--space-6` | `2rem` |
 | `--space-7` | `3rem` |
 | `--space-8` | `4rem` |
-| `--radius-sm` | `10px` |
-| `--radius` | `16px` |
-| `--radius-pill` | `999px` |
-| `--shadow-1` | `0 1px 2px rgba(92, 56, 28, .06), 0 4px 14px rgba(92, 56, 28, .07)` |
-| `--shadow-2` | `0 2px 4px rgba(92, 56, 28, .07), 0 12px 32px rgba(92, 56, 28, .12)` |
-| `--dur-quick` | `150ms` |
+| `--radius-sm` | `3px` |
+| `--radius` | `4px` |
+| `--radius-pill` | `4px` |
+| `--shadow-1` | `none` |
+| `--shadow-2` | `0 1px 2px rgba(48, 36, 20, .08), 0 10px 28px rgba(48, 36, 20, .14)` |
+| `--dur-quick` | `160ms` |
 | `--dur-solve` | `600ms` |
 | `--dur-skill` | `1400ms` |
 | `--ease-out` | `cubic-bezier(.22, 1, .36, 1)` |
 
-Dark shadows: `--shadow-1` `0 1px 2px rgba(8, 4, 0, .35), 0 4px 14px rgba(8, 4, 0, .3)`, `--shadow-2` `0 2px 4px rgba(8, 4, 0, .4), 0 12px 32px rgba(8, 4, 0, .45)`. Under `prefers-reduced-motion: reduce` every `--dur-*` is `0ms`.
+Dark shadows: `--shadow-1` `none`, `--shadow-2` `0 1px 2px rgba(8, 6, 2, .4), 0 10px 28px rgba(8, 6, 2, .5)`. Under `prefers-reduced-motion: reduce` every `--dur-*` is `0ms`.
 <!-- tokens:end -->
 
 ## Type
 
 ### Faces
 
-All three come through the one Google Fonts `<link>` in `src/shell.html` (`display=swap`, only the weights used); the
-teacher page, the skill tree explorer and the pictures dev page get a copy of that line from `build.js` (their
-`<!--@@FONTS@@-->` line), so every page asks for the same faces. No font files: when Google Fonts can't be reached, each
-face falls back to faces already on the device.
+Two families come through the one Google Fonts `<link>` in `src/shell.html` (`display=swap`, only the weights used);
+the teacher page, the skill tree explorer and the pictures dev page get a copy of that line from `build.js`. When Google
+Fonts can't be reached, each falls back to a device face sized to match (`size-adjust` in the `@font-face` rules of
+`src/style.css`), so a line keeps its length when the web face arrives or never does. The browser tests measure those
+fallbacks; `scripts/design-shots.js` can serve the real faces from a local folder (`DESIGN_FONTS`).
 
 | Token | Face and weights | Fallbacks | Used for |
 |---|---|---|---|
-| `--font-heading` | Nunito 700, 800 | `ui-rounded`, `'SF Pro Rounded'`, `'Segoe UI'`, `system-ui`, `sans-serif` | `h1`-`h3` (700; the page title 800), the coach's label, card and section titles |
-| `--font-body` | Lexend 400, 600, 700 | `Verdana`, `'Segoe UI'`, `system-ui`, `sans-serif` | every word: instructions, hints, buttons, stories, notes |
-| `--font-math` | Atkinson Hyperlegible Next 400, 500, 600, 700 | `'Atkinson Hyperlegible'`, `Verdana`, `'Segoe UI'`, `system-ui`, `sans-serif` | math: the problem, the student's lines, the math keys, worked examples' lines, the check-up's problem and answer, Regents choices and the reference sheet, glossary examples, review and path lines, the line numbers of "Find the mistake" |
+| `--font-heading` | Literata 400, 600, 700, italic 400 | `'Literata Fallback'` (Georgia, Times New Roman, Liberation Serif, DejaVu Serif, size-adjusted), `Georgia`, `serif` | the printed book and the teacher's voice: headings, the problem's verb and a story, the coach's notes and hints, margin notes ("look again"), hint numerals, quiet tags |
+| `--font-body` | Atkinson Hyperlegible Next 400, 600, 700 | `'Atkinson Fallback'` (Arial, Helvetica, Liberation Sans, DejaVu Sans, size-adjusted), `Verdana`, `system-ui`, `sans-serif` | the interface: buttons, labels, notes |
+| `--font-math` | Atkinson Hyperlegible Next | `'Atkinson Hyperlegible'`, `Verdana`, `system-ui`, `sans-serif` | the student's hand and all math: the problem, the lines, the keys, worked examples, the check-up's answers, Regents choices |
 
-- **Why Nunito.** Rounded terminals make it friendly; its proportions and weights are those of a plain sans, so a heading
-  in it reads as grown-up, not as a children's book. 700 for headings, 800 for the page title and the coach's label.
-- **Why Atkinson Hyperlegible Next for math.** It was drawn (by the Braille Institute) so that look-alike characters
-  can't be mixed up: `1`, `l` and `I` all differ (a flag and a foot on the 1, a tail on the l, bars on the I) and the
-  zero is slashed by default, so `0` and `O` differ too. Its digits have a tabular form (`tnum`: every digit the same
-  width, measured), so lines of math line up. It is proportional, not monospaced: a monospaced face makes
-  `2(x + 3) − 4(x − 1) = 14` about a third wider, which a 320 px phone at extra large text can't afford. Lexend, the
-  body face, has no tabular digits at all (measured: `tnum` changes nothing), which is why math moved off it.
-  `.problem-btn` and the other math rules set `font-variant-numeric: tabular-nums slashed-zero` (slashed-zero is for a
-  fallback face that has the feature; Atkinson's zero is slashed already). The words around the math (a story, a tag,
-  a skill name, the "More keys" toggle) stay in `--font-body`.
-- **Fallbacks.** Headings: `ui-rounded` is SF Pro Rounded on Apple devices, then Segoe UI on Windows, the system face
-  elsewhere. Math: Verdana (Windows and macOS) keeps the hyperlegible traits that matter here (a serifed `I`, a 1 with a
-  foot, a narrow 0) and has tabular digits; then Segoe UI and the system face.
-- **No handwriting face.** Caveat is gone. Its x-height is 0.37 em against Lexend's 0.53 em (measured in the browser), so
-  the margin notes at 1.2 to 1.3 rem read like Lexend at 0.84 to 0.91 rem: below the about-1.1 rem we want for words a
-  student has to read, and a thin pen stroke in `--ink-3` on top. It would need about 1.6 rem to get there, louder than
-  the line it is about. So the notes on a flagged line ("look again") and on the lines after it are `--font-body` in
-  italic at `--step-0` (600 and `--warn` on a flagged line, 400 and `--ink-3` after it; both clear 4.5:1 on the row's
-  tint, see the tables). Lexend has no italic on Google Fonts, so the browser slants it: no extra file. The coach's
-  label is `--font-heading` 800 at `--step-1` in `--pen`; the line numbers of "Find the mistake" are `--font-math` 700.
+- **Why Literata.** A book face made for long reading on screens: it reads as printed, adult and calm, and it marks the
+  difference between the page (the problem, the teacher's notes) and the student's own writing.
+- **Why Atkinson Hyperlegible Next.** Drawn so look-alike characters can't be mixed up (`1` / `l` / `I`, a slashed zero),
+  with tabular digits so lines of math line up. Proportional, not monospaced, so a long line still fits a phone.
+- **Weight carries meaning:** 400 for reading, 600 for labels and headings, 700 only for the primary action and the
+  problem. No letter-spaced uppercase anywhere.
+- **No handwriting face.** The margin notes are Literata italic at body size.
 
 ### Glyph check
 
@@ -382,33 +369,31 @@ Three sizes, set by `data-text` on `<html>` (the display panel, step 5, sets it 
 
 ## Space
 
-`--space-1` (0.25rem) to `--space-8` (4rem): 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4 rem. Gaps inside a card are `--space-2` to
-`--space-4`; between cards `--space-5`; a panel's padding 1.25rem (`--panel-pad`, between `--space-4` and `--space-5`). The page keeps a 16 px side gutter and never scrolls sideways at 320 px with default and large text, or at 360 px
-with extra large text. Touch targets are at least 44 by 44 px.
+`--space-1` (0.25rem) to `--space-8` (4rem): 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4 rem, a 4 px base; the written lines sit
+on an 8 px rhythm (`--row` 3rem, two squares of the 1.5rem grid). Related things sit close, unrelated things far apart.
+The page keeps a 16 px side gutter and never scrolls sideways at 320 px with default and large text, or at 360 px with
+extra large text. Touch targets are at least 44 by 44 px. The type scale is 1.25 on small screens and 1.333 from 64rem.
 
 ## Shape
 
-- `--radius` 16 px: cards, panels, the coach box, dialogs. `--radius-sm` 10 px: inputs, small tiles, chips inside cards.
-  `--radius-pill` 999 px: every button, tags, badges, toggles.
-- **Shadows** are soft and warm-tinted (brown, not grey-blue): `--shadow-1` for resting cards, `--shadow-2` for things that
-  float (an open drawer, a dialog, a celebration card). Dark mode uses deeper, nearly black shadows. `--shadow` is kept as
-  `--shadow-1` for the rules that already use it.
-- **Focus** is always visible: a `--focus` outline at least 3 px wide, 2 px outside the control (an outline, so it still
-  shows in forced colors). On a filled pen button the ring is `--ink`, so it is never the button's own color. The work
-  lines keep their 2 px inset ring (checked by the browser tests).
+- `--radius` 4 px for controls; the sheet itself has square corners. `--radius-pill` is 4 px too: there are no pills
+  (a dot or a ring is drawn with 50%).
+- **Shadows** only on things that float over the page: `--shadow-1` is `none`; `--shadow-2` (soft, warm-tinted) is for
+  the phone drawer, the glossary card, the Display panel, the "Your code" panel and the "More" list.
+- **Focus** is always visible: a `--focus` outline at least 3 px wide, 2 px outside the control. A heading or a line the
+  page moves the focus to (`tabindex="-1"`) gets a short `--focus` bar in its left margin instead of a box around it.
 
 ## Motion
 
-`--dur-quick` (150 ms) for hovers and presses; `--dur-solve` (600 ms at most) for the small celebration on a solve;
-`--dur-skill` (1.5 s at most) for the bigger moment when a skill is finished; `--ease-out` for everything that settles.
-Under `prefers-reduced-motion: reduce` every duration is `0ms` and every animation is replaced by its still end state
-(no movement, no flashing). Nothing moves on its own except a celebration the student caused.
+`--dur-quick` (160 ms): a margin note slides in 8 px from the margin as it fades, the hint ladder's strokes fill.
+`--dur-solve` and `--dur-skill` time the celebrations. Under `prefers-reduced-motion: reduce` every duration is `0ms`.
+Nothing moves on its own except a celebration the student caused.
 
 ## Components
 
 ### Buttons
 
-- **Primary**: a filled pill, `--pen` with `--pen-ink` text, bold, at least 44 px tall. A tab never shows two primary
+- **Primary**: filled in the pen, `--pen` with `--pen-ink` text, bold, 4 px corners, at least 44 px tall. A tab never shows two primary
   buttons at once (the owner's "one way in" rule): the one filled button is the one thing to do next. How each tab
   decides (`checkLook` and `treeLook` in `src/app.js`; the words, place and job of a button never change, only whether
   it is filled or outlined):
@@ -441,69 +426,51 @@ Under `prefers-reduced-motion: reduce` every duration is `0ms` and every animati
     "Regents practice" are always outlined.
   - The browser tests check it (`twoFilled` in `test/e2e.js`): at 1280 px and 390 px, through the main states of both
     tabs, the page is scrolled from top to bottom and no stop shows two filled buttons in the window.
-- **Secondary**: an outlined pill, transparent with a `--rule-strong` border and `--ink` text; hover darkens the border.
-- **Quiet**: a text button, no border, `--ink-2` text, `--pen-soft` behind it on hover.
+- **Secondary**: an outlined control, transparent with a 1 px `--rule-strong` border and `--ink` text, 4 px corners.
+- **Quiet**: words only, `--ink-2`, underlined on hover and focus.
+- **"Read … aloud"** is a 44 px speaker button; its words are its name (hidden from the eye only).
 - Every button has words (visible text; an icon-only button where space is short gets an `aria-label`), a
   `--focus` ring, and a pressed state (a slight darkening; a 1 px nudge only when motion is allowed). Disabled buttons are
   faded and say why nearby in words.
 
-### Cards on the tree tab and the screens around it
+### Surfaces: the sheet, asides and notes (no cards)
 
-- **A card the student works through** (the check-up's cards and done screen, the unlock check, the region check, the
-  "Quick review", "Today's session"): `--sheet`, a 1 px `--rule` edge, `--radius`, `--shadow-1`, and a 4 px `--pen` edge
-  along its top (the same top edge the region cards and climbs have in their region's color). Its heading is
-  `--font-heading` 800 at `--step-1`. Inside a running session, the step it holds (the review, the worked example) loses
-  its own card edge, so cards never stack. Regents practice is the page's panel with the same pen top edge.
-- **A card that shows** (the rocket and the stats, today's quest, the missions, the toolbox, the save code, the skill's
-  panel in the drawer): `--sheet`, a 1 px `--rule` edge, `--radius`, `--shadow-1`; a heading with its icon on a soft round
-  `--pen-soft` badge.
-- **Soft notes inside a card** sit on the desk (`--desk`) or a soft tint with a 4 px edge on the left: the check-up's
-  "For example" (a sunny `--mark` edge), "Your starting point" (`--mark-soft`, a map pin), "Ready for a refresh"
-  (`--mark-soft`), the "How sure are you?" box (`--desk`, a pen edge), the skill's state in the drawer (its state's soft
-  color: `--pen-soft` open or working, `--ok-soft` done, `--neutral-soft` locked), the worked lines of a review.
-- **Steps and states as pills**: the session's progress line is one soft pill per step (done: `--ok-soft` and a check,
-  now: `--pen-soft`, a 2 px pen edge, bold words and a filled ring, coming up: an empty ring); the tree's key is one pill
-  per state, its icon on a round badge of the state's color; XP, the streak and the freeze days are soft chips, the
-  number in the heading face. A mission's or a tool's icon sits on a round badge (`--ok-soft` launched or earned,
-  `--pen-soft` ready, `--neutral-soft` still to come).
-- **Controls inside cards**: an answer box or the save-code box is a control (`--rule-strong` edge, `--radius-sm`, 44 px);
-  a Regents choice is a rounded card with a 2 px `--rule-strong` edge (pen on hover, a dashed edge on `--mark-soft` when
-  tried, `--ok` when right); a skill to go to in the drawer is a 44 px row with a pen arrow; "Read aloud" is a soft
-  `--pen-soft` pill with its speaker icon and its own words; a math word's card floats a little (`--shadow-2`) with a pen
-  edge on its left.
-- **The save code** is a ticket: the code in the math face (no 0 / O, 1 / I mix-ups) on `--mark-soft` inside a dashed
-  `--rule-strong` edge.
-- **The hand-off card** ("Show your teacher") is a clean `--sheet` card with a solid `--rule-strong` edge, held up to a
-  teacher; the tutor's own notes are a dashed card on the desk, so they read as the tutor's, not the student's.
+- **The sheet** is the page: paper (`--sheet`) to the edges on a phone; on a wider screen one sheet on the desk with a
+  1 px `--rule` edge and square corners, never a card inside a card. Practice from 64rem: contents | sheet (the lines |
+  the margin, past a hairline). The coach's note is drawn in the margin level with the line it is about
+  (`marginPlace()` in `src/app.js` sets `--flag-y`); a finished problem's note runs as an end note across the sheet.
+  Find the mistake's lines, the check-up's card, a session step with no sheet, the Quick review, Regents practice and
+  the skill tree's chart are sheets too.
+- **Asides** inside a sheet (the worked example, "How sure are you?", the lost-line panel, the drawer's state, the
+  unlock check, a picture card's frame): no fill, a 1 to 3 px rule on the left (`--rule-strong`, the pen, the
+  highlighter's amber, or the teacher's green by meaning).
+- **Strips** for "Today" (the session, the check-up's link, the review): a hairline above and below, one line.
+- **Tags** are quiet words in Literata italic, never chips; hint numbers hang as numerals in the teacher's green.
+- **The save code** is a stamp: the code in the math face inside a 1 px graphite edge on paper; "Your code" in the
+  header opens it with Copy, once there is something to keep (XP earned or a skill done).
+- **The hand-off card** ("Card for your teacher") is a plain ruled card with a `--rule-strong` edge.
 
 ### Line marks
 
-- **"Checks out"**: a soft green badge (`--ok-soft` fill, `--ok` check icon and words) at the end of the line.
-- **"Look again"**: a soft plum badge (`--warn-soft` fill, `--warn` icon and words "Look again"), plus the wavy underline
-  under the part of the line to look at. Never red, never the words "wrong", "incorrect" or "failed".
-- **"Not checked yet"**: a neutral badge (`--neutral-soft` fill, `--neutral` icon and words).
-- Where they sit: the icon on a soft round badge in the margin, next to the line number, on every sheet; the words badge
-  at the end of the line when the sheet is at least 30 rem wide (a container query), and on a narrower sheet the "look
-  again" badge drops under the line while "checks out" and "not checked yet" keep the margin badge alone. The words of
-  every badge are `aria-hidden`: the margin's own words are what a screen reader hears, once.
-- Every mark has its icon and its words, so it reads the same in grayscale, in forced colors and with a screen reader.
+One mark per line, in the margin between the line's number and the margin rule:
+- **Checks out**: a tick in the teacher's green (`--ok`).
+- **Look again**: the amber mark (`--warn`), the highlighter band (`--mark-soft`) behind the line with an amber edge,
+  the wavy underline under the exact part (drawn once: a copy behind the line's own text box, letter for letter), and
+  "look again" as a Literata italic note at the line's end (under it on a narrow sheet).
+- **Not checked yet**: nothing drawn.
+- The words of every mark are the line's accessible description; nothing is said twice. Never red, never "wrong".
 
 ### Coach box
 
-A warm card (`--sheet`, `--radius`, `--shadow-1`) with a small rounded speech tail toward the line it talks about. It
-is a voice, not a character: no face, no avatar, no name. Hints sit inside in `--ink`; the hint tags in `--ink-3`; the
-picture cards for mistakes keep their own frame inside it.
+The coach's notes are the teacher's margin: Literata at body size in graphite, each hint's number hanging as a green
+numeral, the source signed with one small word ("— coach", "— checker") whose full sentence stays for a screen reader.
+No card, no speech tail, no avatar, no name.
 
 ### Illustrations
 
-Simple, geometric and warm (rounded shapes in coral, yellow, teal and the soft tints), never cute, never a character. At
-most one per screen. Where they are: the notebook on the empty feedback box; the paper plane at the end of a "Find the
-mistake" round and beside the heading of a finished "Today's session"; a few stars beside the heading of the check-up's
-done screen and of a Regents set's end screen (`.look-done` in `src/style.css`). The celebrations' small badges (the `sparkle` of a
-solve, the `burst` of a finished skill) are part of their words, not illustrations of the screen (see "Celebrations and
-sound"). Always `aria-hidden="true"` (the words around them carry the meaning), drawn in code as inline SVG,
-and they never show numbers or math (they can never give an answer away). They use tokens, so they follow dark mode and
-forced colors (in forced colors they become `CanvasText` outlines or disappear).
+None on the student pages: no clip-art, no stars, no paper plane, no notebook (the `.art-slot` places stay empty). The
+pictures drawn from the student's own line (`src/pictures.js`, `src/visuals.js`) are not decoration: they show the math,
+with "?" where a value would be worked out.
 
 ### Icons
 
@@ -527,6 +494,10 @@ audit page (`dist/tree-explorer.html`) keeps its glyphs. An icon always comes wi
 the icon itself. Drawn in code as inline SVG.
 
 ### Celebrations and sound
+
+**"Marked Work" (December 2026):** one mark only. A solve's kind line keeps its small tick in the teacher's green (no
+badge, no passing sparkle); a finished skill gets a stamped "Done" ("Hecho") in the teacher's green, drawn by CSS in
+place of the burst, once per skill per visit. The words below are unchanged.
 
 Small and warm, never in the way. Every number and switch below lives in `src/look-config.js`
 (`window.StepCheckLookConfig`, the one config file for the look); `src/app.js` never holds one.

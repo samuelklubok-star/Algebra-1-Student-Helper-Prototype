@@ -111,13 +111,18 @@ const steps = ['step--1', 'step-0', 'step-1', 'step-2', 'step-3', 'step-4'].map(
 ok(steps.every((x, i) => isFinite(x) && (i === 0 || x > steps[i - 1])) && steps[1] === 1, 'type: --step--1 to --step-4 are rem sizes that grow, --step-0 is 1rem (' + steps.join(', ') + ')');
 const space = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => rem(L['space-' + i]));
 ok(space.every((x, i) => isFinite(x) && (i === 0 || x > space[i - 1])), 'space: --space-1 to --space-8 are rem sizes that grow (' + space.join(', ') + ')');
-ok(L.radius === '16px' && L['radius-pill'] === '999px' && /^\d+px$/.test(L['radius-sm']) && parseInt(L['radius-sm'], 10) < 16, 'shape: --radius 16px (cards), --radius-sm smaller, --radius-pill 999px');
-ok(/font-display|Bricolage|rounded/i.test(T.merged.light.map['font-heading'] || '') && !!T.merged.light.map['font-math'], 'type: --font-heading and --font-math are named');
+// "Marked Work" (docs/design-direction.md, December 2026): 4 px corners for controls, nothing rounder; no pills
+ok(L.radius === '4px' && L['radius-pill'] === '4px' && /^\d+px$/.test(L['radius-sm']) && parseInt(L['radius-sm'], 10) <= 4, 'shape: --radius 4px (controls), --radius-sm no rounder, --radius-pill 4px (no pills)');
+ok(/Literata/.test(T.merged.light.map['font-heading'] || '') && !!T.merged.light.map['font-math'], 'type: --font-heading (Literata) and --font-math are named');
 // step 2: the faces and the three text sizes
-const FM = T.merged.light.map;
-ok(/^'Nunito', ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, sans-serif$/.test(FM['font-heading'] || '') && /^'Lexend', /.test(FM['font-body'] || '') &&
+const FM = T.merged.light.map, css0 = T.files['src/style.css'];
+// two families: Literata (the printed book: problems, headings, the coach's notes) and Atkinson Hyperlegible Next (the
+// student's hand: their lines, all math, the interface), each with a size-matched fallback and device faces after it
+ok(/^'Literata', 'Literata Fallback', Georgia, .*serif$/.test(FM['font-heading'] || '') && /^'Atkinson Hyperlegible Next', 'Atkinson Fallback', /.test(FM['font-body'] || '') &&
   /^'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana, /.test(FM['font-math'] || '') && /sans-serif$/.test(FM['font-math'] || '') && !FM['font-hand'] && !FM['font-display'],
-  'type: Nunito headings, Lexend words, Atkinson Hyperlegible Next math, each with device faces after it; no handwriting face');
+  'type: Literata headings, Atkinson Hyperlegible Next words and math, each with device faces after it; no handwriting face');
+['Literata Fallback', 'Atkinson Fallback'].forEach((f) => ok(new RegExp("@font-face\\s*\\{\\s*font-family:\\s*'" + f + "';[^}]*size-adjust:\\s*[\\d.]+%").test(css0), 'type: the ' + f + ' face is a device face with size-adjust'));
+ok(!/Nunito|Lexend/.test(css0), 'type: Nunito and Lexend are gone from src/style.css');
 const css = T.files['src/style.css'], pctOf = (v) => { const m = new RegExp(':root\\[data-text="' + v + '"\\]\\s*\\{\\s*font-size:\\s*([\\d.]+)%;\\s*\\}').exec(css); return m ? parseFloat(m[1]) : NaN; };
 const large = pctOf('large'), xl = pctOf('xl');
 ok(large > 100 && xl > large && xl <= 150, 'type: data-text="large" and "xl" scale the root font size (' + large + '%, ' + xl + '%)', large + ' ' + xl);
@@ -131,14 +136,23 @@ ok(ms(L['dur-quick']) > 0 && ms(L['dur-solve']) > 0 && ms(L['dur-solve']) <= 600
 const reduce = T.merged.reduce ? T.merged.reduce.map : {};
 const durs = Object.keys(T.merged.light.map).filter((n) => /^dur-/.test(n));
 ok(durs.length >= 3 && durs.every((n) => ms(reduce[n]) === 0), 'motion: prefers-reduced-motion: reduce sets every duration to 0 (' + durs.join(', ') + ')');
-// shadows: soft and warm (more red than blue in every rgba of the light shadows)
-['shadow-1', 'shadow-2'].forEach((n) => {
+// shadows only on things that float: --shadow-1 (what used to lift every card) is none; --shadow-2, the float, is soft
+// and warm-tinted (more red than blue in every rgba), never grey-blue
+ok(T.merged.light.map['shadow-1'] === 'none' && T.merged.darkMedia.map['shadow-1'] === 'none', 'shadows: --shadow-1 is none in light and dark (cards don\'t float)');
+['shadow-2'].forEach((n) => {
   const parts = [...String(T.merged.light.map[n] || '').matchAll(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/g)];
   ok(parts.length > 0 && parts.every((p) => +p[1] > +p[3] && +p[4] <= 0.2), 'shadows: --' + n + ' is soft and warm-tinted, not grey-blue');
 });
 // the focus ring: 3 px or more in the page-wide rule, in the focus color
 ok(/(^|\n)\s*:focus-visible\s*\{\s*outline:\s*([3-9])px solid var\(--focus\)/.test(T.files['src/style.css']), 'focus: the page-wide ring is 3 px in --focus');
-ok(/\.btn\s*\{[^}]*border-radius:\s*var\(--radius-pill\)/.test(T.files['src/style.css']) && /\.panel\s*\{[^}]*border-radius:\s*var\(--radius\)/.test(T.files['src/style.css']), 'shape: buttons are pills, panels take --radius');
+ok(/\.btn\s*\{[^}]*border-radius:\s*var\(--radius\)/.test(T.files['src/style.css']) && !/\.btn\s*\{[^}]*border-radius:\s*var\(--radius-pill\)/.test(T.files['src/style.css']), 'shape: buttons take --radius (4 px), never a pill');
+// the pens (the Display panel's colours) stay clearly apart from the teacher's green and the amber highlighter: at
+// least 30 degrees of OKLCH hue from --ok and from --warn, in light and dark (docs/design-direction.md, "accent picker")
+K.ACCENTS.forEach((a) => ['light', 'dark'].forEach((m) => {
+  const t = K.theme(T, m, a), hp = K.oklch(t.pen).h;
+  // (second pass of the redesign: the margin rule too, so no pen reads as the teacher's red)
+  ['ok', 'warn', 'mark', 'margin-rule'].forEach((n) => { const d = K.hueDiff(hp, K.oklch(t[n]).h); ok(d >= 30, 'pens, ' + m + ': the ' + a + ' pen ' + t.pen + ' is ' + d.toFixed(1) + '° of hue from --' + n + ' ' + t[n] + ' (needs 30°)'); });
+}));
 
 // ------------------------------------------------------------------ the doc
 const doc = fs.existsSync(K.DOC) ? fs.readFileSync(K.DOC, 'utf8') : '';

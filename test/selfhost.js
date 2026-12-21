@@ -37,7 +37,10 @@ const shell = fs.readFileSync(path.join(ROOT, 'src', 'shell.html'), 'utf8');
 const want = SH.googleFaces((shell.match(SH.FONT_LINES) || [])[1] || '');
 ok(Object.keys(want).length === SH.FACES.length && SH.FACES.every((f) => String(want[f.family]) === String(f.weights)), 'faces: the same families and weights as src/shell.html', JSON.stringify(want));
 const rules = SH.rules();
-ok(rules.length === SH.FACES.reduce((n, f) => n + f.weights.length, 0) * SH.SUBSETS.length, 'faces: one rule per face, weight and subset', String(rules.length));
+// (an optional face whose package is not installed, Literata until the owner adds @fontsource/literata, has no rule: the
+// page falls back to its size-adjusted device face)
+ok(rules.length === SH.FACES.filter(SH.available).reduce((n, f) => n + f.weights.length + (f.italic || []).length, 0) * SH.SUBSETS.length, 'faces: one rule per installed face, weight, style and subset', String(rules.length));
+ok(SH.FACES.every((f) => SH.available(f) || f.optional), 'faces: every face that is not optional has its package installed');
 ok(rules.every((r) => fs.existsSync(r.path) && /^U\+[0-9A-F]/.test(r.range)), 'faces: every file is in its package, every rule has its unicode-range');
 ok(rules.some((r) => /U\+0000-00FF/.test(r.range)), 'faces: the latin subset covers U+0000-00FF (Spanish letters, ¿ ¡)');
 

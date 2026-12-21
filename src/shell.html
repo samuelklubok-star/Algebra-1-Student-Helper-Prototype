@@ -4,7 +4,7 @@
 <noscript><style>#boot-line { display: none; }</style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Lexend:wght@400;600;700&family=Nunito:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&display=swap">
 <style>
 /*@@CSS@@*/
 /*@@PICTURES_CSS@@*/
@@ -24,6 +24,10 @@
              into it; it is drawn under the header (src/style.css, .dp) and built by the page when it opens. -->
         <button type="button" class="btn btn--quiet lang-btn display-btn" id="display-toggle" disabled data-boot-wait aria-expanded="false" aria-controls="display-panel"><span class="display-btn__icon" aria-hidden="true">{{icon:settings}}</span><span class="display-btn__words" data-i18n="dp-btn">Display</span></button>
         <div class="dp" id="display-panel" role="group" aria-labelledby="dp-title" hidden></div>
+        <!-- "Your code" ("Marked Work", December 2026): the save code's home in the header. It opens a small panel with the
+             code and Copy (src/app.js, the "Your code" section); shown once the skill tree keeps a record. Memory only. -->
+        <button type="button" class="btn btn--quiet lang-btn code-btn" id="code-toggle" aria-expanded="false" aria-controls="code-panel" hidden><span data-i18n="code-btn">Your code</span></button>
+        <div class="dp code-pop" id="code-panel" role="group" aria-labelledby="code-pop-title" hidden></div>
         <!-- the AI coach's state: hidden while the coach is off ("A quiet header": its sentence is under "How it works",
              #how-ai); soft sounds are turned on and off in the Display panel's Sound group -->
         <span class="pill" id="ai-pill" data-state="pending" hidden>AI coach: connecting&hellip;</span>
@@ -47,14 +51,10 @@
        for a new student too), and, while a session runs, its progress line and its step -->
   <section class="ss" id="ss-box" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
 
-  <!-- the optional quick check-up: one outlined button and its note (ssOptRender); away while a session has the tab -->
-  <div class="ss-opt" id="ss-opt" hidden></div>
 
   <!-- the "Quick review" card's place at the top of Practice (after "Not today" on today's session): empty until then -->
   <div class="rv-slot" id="rv-slot-top" hidden></div>
 
-  <!-- trial step 4: "Have a save code?" (src/app.js prSaveRender): a closed box until a code is loaded or the first Check -->
-  <div class="pr-save" id="pr-save" hidden></div>
 
   <section class="panel" id="pick-panel" aria-labelledby="pick-title">
     <h2 class="step-title" id="pick-title"><span class="step-no" aria-hidden="true">1</span><span data-i18n="step1">Pick a problem</span></h2>
@@ -124,6 +124,17 @@
          (src/app.js, the "What is it asking?" section); while the first two show, #work.is-asking keeps the sheet away -->
     <div class="ask" id="ask" role="region" aria-label="What is it asking?" data-i18n-aria="ask-aria" hidden></div>
     <ol class="sheet" id="lines" aria-label="Your steps" data-i18n-aria="aria-steps"></ol>
+    <!-- "Marked Work" (December 2026): the feedback is the teacher's note on the lines, so it follows them in the page
+         (reading, Tab and screen-reader order: the flagged line, then its note, then the line tools and Check). On a
+         phone it sits under the lines; from 64rem it is drawn in the sheet's right margin, level with the line it is
+         about (src/app.js marginPlace sets --flag-y). The section keeps its id, heading and live region. -->
+    <section class="panel margin-note" id="feedback" aria-labelledby="fb-title">
+      <h2 class="step-title" id="fb-title"><span class="step-no" aria-hidden="true">3</span><span data-i18n="step3">Feedback</span></h2>
+      <div id="feedback-body" aria-live="polite"></div>
+      <!-- Regents practice: "How this would earn credit" after a check, then "Next question" and "Stop for now" -->
+      <div class="rg-after" id="rg-after" hidden></div>
+      <div id="tree-strip" class="tree-strip" role="status"></div>
+    </section>
     <div class="sheet-tools">
       <button type="button" class="btn btn--ghost" id="btn-add" disabled data-boot-wait data-i18n="btn-add">+ Add a line</button>
       <!-- "Math keys" (the December 2026 review, 4.7): on a laptop (a wide screen with a mouse) the keys start closed behind
@@ -149,16 +160,15 @@
     <p class="next-offer" id="next-offer" role="status" aria-live="polite" hidden></p>
   </section>
 
-  <section class="panel" id="feedback" aria-labelledby="fb-title">
-    <h2 class="step-title" id="fb-title"><span class="step-no" aria-hidden="true">3</span><span data-i18n="step3">Feedback</span></h2>
-    <div id="feedback-body" aria-live="polite"></div>
-    <!-- Regents practice: "How this would earn credit" after a check, then "Next question" and "Stop for now" -->
-    <div class="rg-after" id="rg-after" hidden></div>
-    <div id="tree-strip" class="tree-strip" role="status"></div>
-  </section>
 
   <!-- the "Quick review" card's place after a solved problem (its second offer): empty until then -->
   <div class="rv-slot" id="rv-slot-after" hidden></div>
+
+  <!-- after the sheet (second pass of the redesign: "Today" is one line, and nothing else stands before line 1): the
+       optional quick check-up and "Check work I already did" (ssOptRender; away while a session has the tab), then
+       "Have a save code?" (trial step 4, prSaveRender: a closed box) -->
+  <div class="ss-opt" id="ss-opt" hidden></div>
+  <div class="pr-save" id="pr-save" hidden></div>
 
   <div class="session" id="session"></div>
   </div>
@@ -172,6 +182,10 @@
       <section class="diag" id="tree-diag" aria-label="Check-up" data-i18n-aria="diag-aria" hidden></section>
       <!-- "Today's session": the one start button of the world map (hidden while a check-up screen is open) -->
       <section class="ss ss--tree" id="ss-tree" aria-label="Today's session" data-i18n-aria="ss-aria" hidden></section>
+      <!-- today's quest, one line under today's session (second pass of the redesign: it joins "Today") -->
+      <div class="game-row game-row--today">
+        <section class="quest" id="tree-quest" aria-label="Today's quest" data-i18n-aria="quest-aria" hidden></section>
+      </div>
       <!-- the marks' key: closed until the student asks for it (review 4.9) -->
       <details class="tree-fold tree-legend-box" id="tree-legend-box" hidden>
         <summary class="tree-fold__summary" data-i18n="tree-legend">What the marks mean</summary>
@@ -183,9 +197,6 @@
       <!-- the world map, a climb per region and the side drawer with the skill's panel (src/tree-explorer.js, student mode) -->
       <div class="te-student" id="tree-explorer"></div>
       <section class="hud" id="tree-hud" aria-label="Your rocket and score" data-i18n-aria="hud-aria" hidden></section>
-      <div class="game-row">
-        <section class="quest" id="tree-quest" aria-label="Today's quest" data-i18n-aria="quest-aria" hidden></section>
-      </div>
       <!-- the missions and the toolbox (with the formula sheet) in one closed fold (review 4.9) -->
       <details class="tree-fold tree-more" id="tree-more" hidden>
         <summary class="tree-fold__summary" data-i18n="tree-more">Missions and tools</summary>
@@ -208,6 +219,8 @@
       <p><strong data-i18n="how-2a">AI only helps with words and pictures.</strong> <span data-i18n="how-2b">When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.</span></p>
       <p id="how-speak" data-i18n="how-speak">The Read aloud button shows only when this device has its own voice for your language. That way the words stay on this device.</p>
       <p id="how-ai" data-i18n="how-ai-off" hidden>The AI coach is off right now, so the hints come from the checker&rsquo;s own list.</p>
+      <p id="how-xp" hidden></p>
+      <p id="how-grades" data-i18n="how-grades">There are no grades here: the check-up and the hints only find where to start and what to try next.</p>
       <p id="gl-help" data-i18n="gl-help">Tap a word with dots under it to see what it means.</p>
       <p><strong data-i18n="how-3a">This is a prototype.</strong> <span data-i18n="how-3b">It covers Algebra 1: equations and inequalities, simplifying and factoring, quadratics, systems, exponentials, functions, data and statistics, sequences, graphing, word problems and Regents practice. Use practice work only, never real student names or records.</span></p>
     </details>

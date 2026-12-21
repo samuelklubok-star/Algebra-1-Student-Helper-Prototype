@@ -1,13 +1,12 @@
 - region "Feedback":
   - heading "Feedback" [level=2]
-  - heading "Let’s look at line 1 together" [level=3]:
-    - text: Let’s look at
-    - button "line 1"
-    - text: together
+  - 'heading "Line 1: look again." [level=3]':
+    - button "Line 1"
+    - text: ": look again."
   - paragraph:
-    - text: This looks like a slip with moving a
+    - text: "The slip: moving a"
     - button "term"
-    - text: over. Line 1 doesn’t follow from the problem.
+    - text: over.
   - text: Coach
   - button "Read hint 2 aloud"
   - figure:
@@ -15,7 +14,7 @@
     - paragraph: The problem as a picture.
     - 'img "A balance scale. On the left pan: 9x, 7. On the right pan: 25. The pans are level."': 9x 7 25
     - text: Both pans must stay level. Whatever you do to one pan, do to the other. Picture from the math checker
-  - group: Earlier help (1)
+  - group: Hint 1
   - text: Hint 2
   - paragraph:
     - text: In line 1, find the

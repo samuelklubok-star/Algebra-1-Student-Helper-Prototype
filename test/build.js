@@ -16,7 +16,9 @@
  *  4. the comment stripper (scripts/strip-comments.js) on hard cases: "//" and "/*" inside strings, URLs, regular
  *     expressions and template text stay; real comments go; the program gives the same answer; and V8's check notices
  *     one changed character in a string, a regular expression and template text of the real source files, so a wrong
- *     guess by the reader can never reach the page.
+ *     guess by the reader can never reach the page;
+ *  5. the stylesheets' comment stripper (scripts/strip-css.js, "Marked Work"): "/*" inside strings and url() stays; each
+ *     stylesheet keeps every token, equals a plain removal of its comments, has none left, and is what the pages carry.
  */
 'use strict';
 const fs = require('fs');
@@ -410,6 +412,35 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     const rest = (c) => { const x = JSON.parse(JSON.stringify(c || {})); if (x.core) delete x.core.on; return x; };
     ok(same(rest(cS), rest(cF)) && same(rest(cS), rest(cA)), 'K27: every other key of the look config is the same on the three pages');
     fullNote = 'dist/full.html = standalone + 1 line at line ' + (at + 1);
+  }
+
+  // the stylesheets' comments (scripts/strip-css.js, "Marked Work" December 2026): hard cases, then every stylesheet. The
+  // stripped sheet must have the very same tokens as the source, the same text as a plain removal of the comments
+  // (independent of the tokenizer; valid here because no source sheet has "/*" inside a string or url(), checked
+  // first), no comment left, and it must be what the built pages carry
+  {
+    const SC = require('../scripts/strip-css.js');
+    const CSS_HARD = [
+      ['a{content:"/* no */"}', 'a{content:"/* no */"}'],
+      ["a{content:'*/ x /*'}", "a{content:'*/ x /*'}"],
+      ['a{background:url(data:x/*y*/z)}', 'a{background:url(data:x/*y*/z)}'],
+      ['a{background:url( "p/*q*/r" )}', 'a{background:url( "p/*q*/r" )}'],
+      ['a/* x */b{}', 'a b{}'],
+      ['a{color:red/* x */;}', 'a{color:red;}'],
+      ['a{content:"\\"/*"}/* y */', 'a{content:"\\"/*"}'],
+      ['/* only */\n\n.x{}', '.x{}']
+    ];
+    CSS_HARD.forEach(([inp, want]) => ok(SC.strip(inp).trim() === want, 'css strip: ' + JSON.stringify(inp) + ' gives ' + JSON.stringify(want), SC.strip(inp)));
+    ['style.css', 'pictures.css', 'tree-explorer.css', 'teacher.css'].forEach((f) => {
+      const srcCss = read(path.join('src', f)), out = SC.strip(srcCss);
+      ok(!SC.tokens(srcCss).some((t) => /^["']|^url\(/i.test(t) && /\/\*|\*\//.test(t)), 'css strip: src/' + f + ' has no "/*" inside a string or url() (the plain-removal check below relies on it)');
+      ok(JSON.stringify(SC.tokens(srcCss)) === JSON.stringify(SC.tokens(out)), 'css strip: src/' + f + ' keeps every token (rules, selectors, declarations)');
+      const plain = srcCss.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\s+/g, ''), got = out.replace(/\s+/g, '');
+      ok(plain === got, 'css strip: src/' + f + ' is the source with its comments removed and nothing else');
+      ok(!/\/\*/.test(out.replace(/(["'])(?:(?!\1)[^\\]|\\.)*\1/g, '')), 'css strip: no comment is left in src/' + f + ' once stripped');
+      const pages = f === 'teacher.css' ? ['dist/teacher.html'] : f === 'style.css' ? ['dist/standalone.html', 'dist/teacher.html', 'dist/tree-explorer.html'] : ['dist/standalone.html'];
+      pages.forEach((pg) => ok(read(pg).indexOf(out.trim()) >= 0, 'css strip: ' + pg + ' carries src/' + f + ' stripped'));
+    });
   }
 
   fails.forEach((f) => console.log('FAIL build: ' + f));

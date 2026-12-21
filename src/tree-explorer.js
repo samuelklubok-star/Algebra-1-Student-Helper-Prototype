@@ -979,7 +979,8 @@
       var quest = (mk.quest || []).filter(function (id) { return M.skills[id] && M.skills[id].unit === u; });
       if (quest.length) { kids.push(h('span', { 'class': 'te-badge te-badge--quest', 'data-quest': 'true' }, [lineIcon('target', '◆'), W('quest-aria')])); words.push(endDot(W('quest-aria'))); }
       var ms = (mk.missions || {})[u];
-      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon(ms.status === 'launched' ? 'check' : ms.status === 'ready' ? 'rocket' : 'lock', ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '➚' : '♛'), ms.short])); words.push(endDot(ms.short)); }
+      // a region's mission is on its card only once it can be flown or was flown, never "Locked" (second pass of the redesign)
+      if (ms && ms.status !== 'locked') { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon(ms.status === 'launched' ? 'check' : ms.status === 'ready' ? 'rocket' : 'lock', ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '➚' : '♛'), ms.short])); words.push(endDot(ms.short)); }
       if (lit) { kids.push(h('span', { 'class': 'te-badge te-badge--lit' }, [lineIcon('star', '★'), W('tx-lit', { n: lit })])); words.push(endDot(W('tx-lit', { n: lit }))); }
       return { kids: kids, info: { lit: lit, matches: 0 }, label: R.name + '. ' + words.join(' ') + ' ' + W('tx-open-region') };
     }
@@ -1017,7 +1018,7 @@
       var wrap = h('section', { 'class': 'te-map', 'aria-labelledby': 'te-map-title' });
       wrap.appendChild(h('div', { 'class': 'te-view__head' }, [
         h(student ? 'h3' : 'h2', { id: 'te-map-title', 'class': 'step-title', text: student ? W('tx-map') : 'World map' }),
-        h('p', { 'class': 'te-note', text: student ? W('tx-map-note') : 'Tap a region to climb it. Roads join regions with ' + C.roads.main + ' or more prerequisite links (the number on the road); a region with no such road gets its strongest one. Every region also builds on Ground work.' })
+        student ? null : h('p', { 'class': 'te-note', text: student ? W('tx-map-note') : 'Tap a region to climb it. Roads join regions with ' + C.roads.main + ' or more prerequisite links (the number on the road); a region with no such road gets its strongest one. Every region also builds on Ground work.' })
       ]));
       if (L) wrap.appendChild(lightNote(L));
       // the board (wide views)
@@ -1103,7 +1104,7 @@
       var k = M.skills[id], role = L ? L.roles[id] : null, sb = statusBits(id, S), isNext = S && S.next === id;
       var cls = 'te-node ' + sb.cls + (role ? ' is-' + role : (L ? ' is-dim' : '')) + (st.filter && !F[id] ? ' is-filtered-out' : '') + (st.filter && F[id] ? ' is-match' : '') + (isNext ? ' is-next' : '') + (st.skill === id ? ' is-current' : '');
       var node = h('div', { 'class': cls, 'data-id': id, style: regionStyle(k.unit) });
-      var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [student && sb.svg ? lineIcon(sb.svg, sb.icon, 'te-skill__icon') : h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), ' ' + sb.words])];
+      var bits = [h('span', { 'class': 'te-skill__name tree-node__name' }, [skillName(id)]), h('span', { 'class': 'te-skill__status tree-node__status' }, [student && sb.svg ? lineIcon(sb.svg, sb.icon, 'te-skill__icon') : h('span', { 'class': 'te-skill__icon', 'aria-hidden': 'true', text: sb.icon }), h('span', { 'class': 'te-skill__word', text: ' ' + sb.words })])];
       var label = nameOf(id) + '. ' + sb.words + '.';
       // the count on a working card; on the student's page also on an open card whose count is met but which is not
       // done yet (no flag or help made it "working"), so its "+ …" line below has its count (proposal 1.1)
@@ -1647,6 +1648,13 @@
         var nb = rootEl.querySelector('.te-node[data-id="' + r.skill + '"]');
         var sheet = win.getComputedStyle && win.getComputedStyle(els.panel).position === 'fixed';
         if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: sheet ? 'start' : 'nearest' });
+        // the page may still add to the drawer and the skills in this same task (their marks, the panel's words), which can
+        // move the skill: look again on the next frame and bring it back into view if it moved out
+        if (nb && win.requestAnimationFrame) win.requestAnimationFrame(function () {
+          if (st.skill !== r.skill || !nb.isConnected || !nb.getBoundingClientRect) return;
+          var box0 = nb.getBoundingClientRect(), vh0 = win.innerHeight || doc.documentElement.clientHeight;
+          if (box0.top < 0 || box0.bottom > vh0) nb.scrollIntoView({ block: sheet ? 'start' : 'nearest' });
+        });
         // the tree's fonts load when it first shows; once they swap in, bring the skill back into view if the new text
         // sizes moved it out (and the same skill is still the one shown)
         if (nb && doc.fonts && doc.fonts.status !== 'loaded' && doc.fonts.ready && typeof doc.fonts.ready.then === 'function') {
@@ -1677,6 +1685,13 @@
       rove(id);
       b.focus({ preventScroll: true });
       if (b.scrollIntoView) b.scrollIntoView({ block: 'center' });
+      // the page draws around the tree in this same task (the bar under it, the session's button), which can push the
+      // skill down: look again on the next frame and bring it back while it still has the focus
+      if (win.requestAnimationFrame) win.requestAnimationFrame(function () {
+        if (doc.activeElement !== b || !b.getBoundingClientRect) return;
+        var r = b.getBoundingClientRect(), vh = win.innerHeight || doc.documentElement.clientHeight;
+        if (r.top < 0 || r.bottom > vh) b.scrollIntoView({ block: 'center' });
+      });
       return true;
     }
     doc.addEventListener('keydown', function (e) {

@@ -1,13 +1,12 @@
 - region "Feedback":
   - heading "Feedback" [level=2]
-  - heading "Let’s look at line 1 together" [level=3]:
-    - text: Let’s look at
-    - button "line 1"
-    - text: together
+  - 'heading "Line 1: look again." [level=3]':
+    - button "Line 1"
+    - text: ": look again."
   - paragraph:
-    - text: This looks like a slip with combining
+    - text: "The slip: combining"
     - button "terms"
-    - text: on one side. Line 1 doesn’t follow from the problem.
+    - text: on one side.
   - text: Coach
   - button "Read hint 2 aloud"
   - figure:
@@ -20,7 +19,7 @@
     - paragraph: "One pan only: taking something off just one pan makes the scale tip. The two sides are no longer equal."
     - paragraph: "Same pan: putting the like terms together does not change what this pan weighs. The other pan stays as it is."
     - text: Picture from the math checker
-  - group: Earlier help (1)
+  - group: Hint 1
   - text: Hint 2
   - paragraph:
     - text: In line 1, one side lost a

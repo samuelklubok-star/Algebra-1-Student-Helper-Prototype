@@ -158,7 +158,20 @@ this one describes the layout at more length, file by file. If they disagree, th
   picker); it goes with the strip. The switches are `usedSkills` in `src/tree-config.js` (`light: false` brings back the
   main skill alone); the words are the `us-` keys. Since step K the used skills also count toward finishing them
   (`progress.done.credit: 'used'`, below under `src/progress.js`; `'all'` brings back the problem's own skills only).
-- `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup.
+- `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup. The look is "Marked Work"
+  (`docs/design-direction.md`, `docs/design-system.md`): paper, graphite, the student's pen, the teacher's green and the
+  amber highlighter; Literata and Atkinson Hyperlegible Next (size-adjusted device fallbacks). Its rules are the
+  "Marked Work" layers at the end of `src/style.css` (scoped to `.page--app`; the stylesheet is shared with the teacher,
+  pictures-dev and tree-explorer pages) and of `src/tree-explorer.css` (student mode only, `.te-student`). They change
+  looks, never hooks. `#feedback` lives inside `#work` right after `#lines` at every width (Tab order: the line, its note,
+  the tools, Check; the live region is never moved by script); from 64rem `src/app.js` `marginPlace()` draws it in the
+  sheet's margin level with the flagged line (`--flag-y`, `--work-min`, `--margin-px`), and a finished problem's note
+  runs as an end note across the sheet (CSS on `.verdict--ok`). `lookMirrorFit()` draws the look-again copy of a line
+  behind its own text box (`look-line--mirror`), or under it when it can't line up (`look-line--below`). The header's
+  "Your code" (`#code-toggle`, `#code-panel`, the `code-` keys) is the save code's home: shown once there is something to keep (XP or a skill done, `codeWorth`); not on the core page.
+  `build.js` puts the stylesheets in the pages without their comments (`scripts/strip-css.js`, a tokenizer that leaves
+  strings and `url()` alone; `test/build.js` part 5 checks the tokens are the same). `scripts/design-shots.js` shoots
+  the review scenarios; `DESIGN_FONTS=<folder with the @fontsource packages unpacked>` serves the real faces.
 - `src/pictures.js` – visual models (algebra tiles, term groups, number line, symbol
   chips, labeled shapes), all drawn from `StepCheck.terms()`. Tiles and term groups draw a number only as written: a
   term whose number comes from a product, a quotient or a power (3 · 4, −28 ÷ (−7), 2³, x · x, 6x/2) is refused
@@ -870,7 +883,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   - `checkup`, `savecode`, `unlock`, `session`, `skill-moment` – the owner's choice of December 18, 2026 (the tree and the
     check-up are crucial parts of the app): the quick check-up, the save code, the unlock check, Today's session and
     "You finished …!", laid out as in the full app (Today's session and the check-up's button first on Practice). So
-    `test/calm-budget.json` allows 8 controls and 110 words and no longer needs Check in the first window
+    `test/calm-budget.json` allows 11 controls since "Marked Work" and main's "Have a save code?" box (8 before, 10 for the redesign alone) and 110 words and no longer needs Check in the first window
     (`checkInView: false`). Still off: Regents practice, Find the mistake, naming, the save-code line, Learn lines.
   Off on the core page (each comes back when `keep` lists it with its `needs`):
   - `cardcode` – the card code line on the full card and the teacher view's "Read a card code": the core card (K17) makes
@@ -1665,8 +1678,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   says whether a later line keeps the line before it (so a line that continues a slip correctly is not a new slip).
   `src/app.js` marks the line (`lookLine`: a wavy underline under the part, the "look again" marker, screen-reader
   words) and counts tries (`state.look`): at `tries.name` tries (`src/steps-config.js`; 1 since October 27, 2026, so
-  right away, the opening sample included) the slip is named (`look-named`, the `mt-` phrases) with the engine's reason
-  sentence, and the coach box opens with the picture card and the hint ladder behind "I'd like a hint"; with `tries.name`
+  right away, the opening sample included) the slip is named (`look-named`, "The slip: …", the `mt-` phrases) with the engine's reason
+  sentence when it says more than the general "Line n doesn't follow from line m" (since the redesign's second pass the
+  heading already names the line, so that one is not said again), and the coach box opens with the picture card and the hint ladder behind "I'd like a hint"; with `tries.name`
   at 2 the first check only marks; at `tries.warm` (3) a try that doesn't work opens
   the warm-up (`state.warm`: three questions on that mistake type from `data/warmups.json`, easier to harder, none seen
   this visit, the engine checks each answer; a miss gets the mistake's question as a hint and one more try ("Check

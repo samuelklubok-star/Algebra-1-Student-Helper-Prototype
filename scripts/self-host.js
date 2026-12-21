@@ -2,8 +2,8 @@
 // Self-hosting (trial step 1): the student page with no third party. The pages build.js writes load their fonts from
 // Google Fonts and math.js from the jsDelivr CDN, so every page load tells both hosts the student's IP address, a school
 // web filter can block either, and a request that hangs leaves the page blank. Here the same page gets the same faces
-// and weights from the @fontsource packages (Atkinson Hyperlegible Next, Lexend and Nunito, latin and latin-ext, each a
-// woff2 file) and math.js 15.2.0 from node_modules, either beside the page or inside it:
+// and weights from the @fontsource packages (Atkinson Hyperlegible Next, and Literata once its package is installed;
+// latin and latin-ext, each a woff2 file) and math.js 15.2.0 from node_modules, either beside the page or inside it:
 //   page(html, { fonts: 'fonts/', mathjs: 'math.js' })   the font files and math.js are served next to the page
 //   page(html, { inline: true })                         both inside the page (one file that needs nothing else)
 // assets() lists the files a page made the first way needs: { 'fonts/<file>.woff2': Buffer, 'math.js': Buffer }.
@@ -15,17 +15,29 @@ const ROOT = path.join(__dirname, '..');
 const NM = path.join(ROOT, 'node_modules');
 
 // the faces and weights src/shell.html's Google Fonts <link> asks for (build.js checks the two agree)
+// ("Marked Work", December 2026: Atkinson Hyperlegible Next and Literata. Literata's package, @fontsource/literata, is
+// not a dependency yet (adding one is the owner's call): a face marked `optional` whose package is not installed gets
+// no rule, and the page falls back to its size-adjusted device face ('Literata Fallback' in src/style.css). `italic`
+// lists the weights that also have an italic file.)
 const FACES = [
-  { family: 'Atkinson Hyperlegible Next', pkg: 'atkinson-hyperlegible-next', weights: [400, 500, 600, 700] },
-  { family: 'Lexend', pkg: 'lexend', weights: [400, 600, 700] },
-  { family: 'Nunito', pkg: 'nunito', weights: [700, 800] }
+  { family: 'Atkinson Hyperlegible Next', pkg: 'atkinson-hyperlegible-next', weights: [400, 600, 700] },
+  { family: 'Literata', pkg: 'literata', weights: [400, 600, 700], italic: [400], optional: true }
 ];
+// a face whose package is installed (an optional one may not be)
+function available(f) { return fs.existsSync(path.join(NM, '@fontsource', f.pkg, 'package.json')); }
 const SUBSETS = ['latin-ext', 'latin'];   // in the packages' own order: a later rule wins where two ranges overlap
 
 // the Google Fonts address src/shell.html loads, as build.js finds it: the families and weights it names
+// (both forms: "Name:wght@400;600" and "Name:ital,opsz,wght@0,7..72,400;1,7..72,400", whose upright weights count)
 function googleFaces(href) {
   const out = {};
-  String(href).replace(/family=([^&:]+):wght@([0-9;]+)/g, (m, fam, w) => { out[decodeURIComponent(fam).replace(/\+/g, ' ')] = w.split(';').map(Number); return m; });
+  String(href).replace(/family=([^&:]+):([a-z,]+)@([0-9.;,]+)/g, (m, fam, axes, vals) => {
+    const names = axes.split(','), wi = names.indexOf('wght'), ii = names.indexOf('ital');
+    const ws = [];
+    vals.split(';').forEach((v) => { const parts = v.split(','); if (ii >= 0 && parts[ii] === '1') return; const w = Number(parts[wi]); if (ws.indexOf(w) < 0) ws.push(w); });
+    out[decodeURIComponent(fam).replace(/\+/g, ' ')] = ws;
+    return m;
+  });
   return out;
 }
 
@@ -33,15 +45,17 @@ function googleFaces(href) {
 function rules() {
   const list = [];
   FACES.forEach((f) => {
-    f.weights.forEach((w) => {
-      const css = fs.readFileSync(path.join(NM, '@fontsource', f.pkg, w + '.css'), 'utf8');
+    if (!available(f)) { if (f.optional) return; throw new Error('self-host: @fontsource/' + f.pkg + ' is not installed: run npm ci'); }
+    const styles = f.weights.map((w) => ['normal', w]).concat((f.italic || []).map((w) => ['italic', w]));
+    styles.forEach(([style, w]) => {
+      const css = fs.readFileSync(path.join(NM, '@fontsource', f.pkg, w + (style === 'italic' ? '-italic' : '') + '.css'), 'utf8');
       SUBSETS.forEach((sub) => {
-        const file = f.pkg + '-' + sub + '-' + w + '-normal.woff2';
+        const file = f.pkg + '-' + sub + '-' + w + '-' + style + '.woff2';
         const block = css.split('@font-face').find((b) => b.indexOf('/files/' + file) >= 0);
-        if (!block) throw new Error('no @font-face for ' + file + ' in @fontsource/' + f.pkg + '/' + w + '.css');
+        if (!block) throw new Error('no @font-face for ' + file + ' in @fontsource/' + f.pkg);
         const range = (block.match(/unicode-range:\s*([^;]+);/) || [])[1];
         if (!range) throw new Error('no unicode-range for ' + file);
-        list.push({ family: f.family, weight: w, file, range: range.trim(), path: path.join(NM, '@fontsource', f.pkg, 'files', file) });
+        list.push({ family: f.family, weight: w, style, file, range: range.trim(), path: path.join(NM, '@fontsource', f.pkg, 'files', file) });
       });
     });
   });
@@ -53,7 +67,7 @@ function fontCss(opts) {
   opts = opts || {};
   return rules().map((r) => {
     const url = opts.inline ? 'data:font/woff2;base64,' + fs.readFileSync(r.path).toString('base64') : (opts.fonts || 'fonts/') + r.file;
-    return "@font-face{font-family:'" + r.family + "';font-style:normal;font-display:swap;font-weight:" + r.weight +
+    return "@font-face{font-family:'" + r.family + "';font-style:" + r.style + ";font-display:swap;font-weight:" + r.weight +
       ";src:url(" + url + ") format('woff2');unicode-range:" + r.range + '}';
   }).join('\n') + '\n';
 }
@@ -110,4 +124,4 @@ function served(html, css) {
   return out;
 }
 
-module.exports = { FACES, SUBSETS, googleFaces, rules, fontCss, fontStyle, page, assets, teacherCopy, served, TEACHER_COPY_META, FONT_LINES, MATHJS_LINE };
+module.exports = { FACES, SUBSETS, available, googleFaces, rules, fontCss, fontStyle, page, assets, teacherCopy, served, TEACHER_COPY_META, FONT_LINES, MATHJS_LINE };

@@ -190,36 +190,36 @@ const isHex = (v) => /^#[0-9a-fA-F]{6}$/.test(String(v || ''));
 // ------------------------------------------------------------------ what is checked
 // Roles: every token the doc lists, with its role (the doc's table is built from this list).
 const ROLES = [
-  ['desk', 'Page background, the "desk" (warm off-white; warm charcoal in dark)'],
-  ['sheet', 'Cards and panels, the "sheet"'],
-  ['grid', 'Graph-paper lines on the work sheet (decorative)'],
-  ['margin-rule', 'The notebook margin line on the work sheet (decorative)'],
-  ['ink', 'Main text'],
+  ['desk', 'The desk behind the sheet on a wide screen (warm grey; warm charcoal in dark)'],
+  ['sheet', 'The paper: the sheet, and on a phone the whole page'],
+  ['grid', 'The ruling: graph-paper lines on the sheet (decorative)'],
+  ['margin-rule', 'The exercise book\'s margin line (decorative)'],
+  ['ink', 'Graphite: main text'],
   ['ink-2', 'Softer text: ledes, notes, secondary labels'],
   ['ink-3', 'Softest text: line numbers, small notes, tags (still 4.5:1)'],
-  ['pen', 'Main action, "the pen": filled buttons, links, selected things (changes with the accent)'],
-  ['pen-ink', 'Text on a filled pen button (changes with the accent)'],
-  ['pen-soft', 'Soft tint of the pen: hover, selected rows, tinted boxes (changes with the accent)'],
+  ['pen', 'The student\'s own pen: their lines, the one filled button, selected things (the Display panel\'s pen colour)'],
+  ['pen-ink', 'Text on the filled pen button (changes with the pen)'],
+  ['pen-soft', 'Soft tint of the pen: hover, the line being written, the current problem (changes with the pen)'],
   ['focus', 'Keyboard focus ring, 3 px (= the pen)'],
-  ['mark', 'Highlighter yellow: marks and the mark role'],
-  ['mark-soft', 'Soft highlighter: example notes, the heading underline'],
-  ['on-mark', 'Text on the yellow highlighter'],
-  ['celebrate', 'Coral: decoration and celebration only, never status'],
-  ['celebrate-soft', 'Soft coral: celebration backgrounds'],
-  ['on-celebrate', 'Text on coral'],
-  ['ok', 'Status "checks out" (green): icons, words, badge edges'],
-  ['ok-soft', 'Soft green: the "checks out" badge and box'],
-  ['warn', 'Status "look again" (berry plum, never red): icons, words, badge edges'],
-  ['warn-soft', 'Soft plum: the "look again" badge and box'],
+  ['mark', 'The amber highlighter: the look-again mark in the margin'],
+  ['mark-soft', 'The highlighter band behind the line to look at again'],
+  ['on-mark', 'Graphite on the amber highlighter'],
+  ['celebrate', 'The "Done" stamp (the teacher\'s green): decoration, never a status by itself'],
+  ['celebrate-soft', 'Soft green: behind a stamp'],
+  ['on-celebrate', 'Text on the stamp\'s green'],
+  ['ok', 'The teacher\'s green: the tick on a line that checks out, the coach\'s notes'],
+  ['ok-soft', 'Soft green: a solved problem\'s note'],
+  ['warn', 'Look again: the highlighter\'s amber ink (never red): the mark, its words'],
+  ['warn-soft', 'Soft amber: an unreadable line'],
   ['neutral', 'Status "not checked yet": icon and words'],
-  ['neutral-soft', 'Soft neutral: the "not checked yet" badge'],
-  ['rule', 'Hairline borders of cards, panels and dividers (decorative: never the only boundary of a control)'],
+  ['neutral-soft', 'Soft paper grey: quiet fills'],
+  ['rule', 'Hairlines: rules between parts, the sheet\'s edge (decorative: never the only boundary of a control)'],
   ['rule-strong', 'Borders that are the boundary of a control: outlined buttons, inputs (3:1)'],
-  ['swatch-teal', 'The Display panel\'s teal dot: the teal accent\'s pen (beside the word "Teal")'],
-  ['swatch-coral', 'The Display panel\'s coral dot: the coral accent\'s pen (beside the word "Coral")'],
-  ['swatch-violet', 'The Display panel\'s violet dot: the violet accent\'s pen (beside the word "Violet")'],
-  ['swatch-blue', 'The Display panel\'s blue dot: the blue accent\'s pen (beside the word "Blue")'],
-  ['swatch-green', 'The Display panel\'s green dot: the green accent\'s pen (beside the word "Green")']
+  ['swatch-teal', 'The Display panel\'s blue-black pen dot: that pen\'s ink (beside the word "Blue-black")'],
+  ['swatch-coral', 'The Display panel\'s brown pen dot: that pen\'s ink (beside the word "Brown"; the accent id stays coral)'],
+  ['swatch-violet', 'The Display panel\'s purple pen dot: that pen\'s ink (beside the word "Purple")'],
+  ['swatch-blue', 'The Display panel\'s blue pen dot: that pen\'s ink (beside the word "Blue")'],
+  ['swatch-green', 'The Display panel\'s teal pen dot: that pen\'s ink (beside the word "Teal")']
 ];
 // text pairs: [foreground, background, minimum]
 const TEXT_PAIRS = [];
@@ -382,7 +382,7 @@ function markdown(T) {
   parts.push(table(['Kind', 'Foreground', 'Background', 'Needs', 'Light', 'Dark'], pairRows(T).map((r) => [r.group === 'text' ? 'text' : r.group === 'ui' ? 'border / icon' : 'contrast: more',
     '`--' + r.fg + '`', '`--' + r.bg + '`', r.min + ':1', f2(r.worst.light), f2(r.worst.dark)])));
   const H = hues(T);
-  parts.push('\n### "Look again" and coral\n\n' + table(['Theme', '--warn', '--celebrate', 'HSL hue apart', 'OKLCH hue apart'], H.map((h) => [h.mode, '`' + h.warn + '` (' + h.warnHsl.toFixed(0) + '°)',
+  parts.push('\n### "Look again" and the stamp\n\n' + table(['Theme', '--warn', '--celebrate', 'HSL hue apart', 'OKLCH hue apart'], H.map((h) => [h.mode, '`' + h.warn + '` (' + h.warnHsl.toFixed(0) + '°)',
     '`' + h.celebrate + '` (' + h.celebrateHsl.toFixed(0) + '°)', h.hsl.toFixed(0) + '°', h.oklch.toFixed(0) + '°'])) + '\n\nBoth need at least 30°.');
   parts.push('\n### Region colors (skill tree)\n\nStrong: borders, icons, lit marks (3:1 on sheet, desk and its own soft fill). Soft: fills under text (ink, ink-2 and ink-3 at 4.5:1). ' +
     'A region icon\'s words (`.te-icon__text`, bold .85rem: text, so 4.5:1) are `--' + iconTextToken(T) + '` on the soft fill; the strong color stays on its border and on the drawn icons.\n');

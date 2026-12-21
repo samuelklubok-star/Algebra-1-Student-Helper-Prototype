@@ -968,6 +968,10 @@
     // (and "Today's session" on a step with no sheet: its review, its worked example, its closing screen)
     // core (resolved K21 §3): the worksheet level is the box alone until its problem is in (the read-back included)
     var coreOwn = coreOn() && state.topic === 'custom' && !state.custom;
+    // "Marked Work": from 64rem the problems are a narrow contents column beside the sheet; a way to practice with a
+    // screen of its own (My own problem, Find the mistake, Which move comes first?, Like terms practice) takes the
+    // sheet's width over it instead (src/style.css, #pick-panel[data-wide])
+    if ($('pick-panel')) $('pick-panel').toggleAttribute('data-wide', pfIsMode(state.topic));
     document.documentElement.classList.remove('is-projector');   // "Find the mistake" puts it back while its round is projected
     $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
     $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
@@ -1039,7 +1043,9 @@
     if (state.sampleShown) {
       clear(note);
       note.appendChild(h('strong', { text: t('sample-a') }));
-      note.appendChild(document.createTextNode(t('sample-b')));
+      // "Marked Work": the way to start your own is on the note itself (the same Clear as the one under More)
+      var clr = $('btn-clear');
+      if (clr && !clr.hidden) note.appendChild(h('button', { type: 'button', class: 'btn btn--quiet example-note__clear', id: 'btn-sample-clear', onclick: function () { if (!clr.disabled) clr.click(); } }, t('btn-clear')));
     }
     $('btn-sample').disabled = !bankTopic();
     dataPlotRender();   // the plot a data problem names (Part 4, item 13)
@@ -1366,6 +1372,22 @@
         said.push('badge-' + i);
       }
       if (input && said.length) input.setAttribute('aria-describedby', said.join(' '));
+    });
+    marginPlace();   // (it fits the look-again copy first: lookMirrorFit)
+  }
+  // "Marked Work": the look-again copy of a line is drawn behind the line's own text box, letter for letter, so the line
+  // shows once with its part underlined. When the copy can't sit under the same letters (the box scrolls a long line,
+  // or the copy is the engine's tidy form, not the typed text) it is drawn under the line instead (look-line--below).
+  // Every box is measured first, then the classes are set, so the page is laid out once.
+  function lookMirrorFit() {
+    var els = Array.prototype.slice.call(document.querySelectorAll('#lines .look-line'));
+    var below = els.map(function (el) {
+      var row = el.parentNode, input = row && row.querySelector('.line-input');
+      return !input || el.textContent !== input.value || input.scrollWidth > input.clientWidth + 1;
+    });
+    els.forEach(function (el, i) {
+      if (el.classList.contains('look-line--below') !== below[i]) el.classList.toggle('look-line--below', below[i]);
+      if (el.classList.contains('look-line--mirror') !== !below[i]) el.classList.toggle('look-line--mirror', !below[i]);
     });
   }
 
@@ -1849,6 +1871,59 @@
     else start.scrollIntoView({ block: 'start' });
   }
 
+  // "Marked Work" (December 2026): when the sheet has room for its lines and a margin (src/style.css: the container
+  // query on #main sets #work's --margin-w), the feedback is drawn in the sheet's right margin, level with the line it
+  // is about: the flagged (or unreadable) line, the last line of finished work, else the top of the lines. --flag-y is
+  // that line's top in #work; --work-min keeps the paper long enough for the whole note. Without the margin the note is
+  // in the page's flow under the lines and nothing is set. Only custom properties change, never the order of the page.
+  // The writes wait for the next frame and are skipped when nothing changed, so the size observer never feeds itself.
+  var MARGIN = { ro: null, frame: 0 };
+  function marginWide() {
+    var work = $('work');
+    if (!work || !window.getComputedStyle) return false;
+    var w = getComputedStyle(work).getPropertyValue('--margin-w').trim();
+    return !!w && w !== '0px' && w !== '0';
+  }
+  function marginRow() {
+    var r = state.result;
+    if (!r || !r.ok) return null;
+    var k = r.state === 'wrong' ? r.firstWrong : r.state === 'unreadable' ? r.firstUnreadable : (r.state === 'complete' || r.state === 'incomplete') ? state.lines.length - 1 : -1;
+    return k >= 0 ? $('row-' + k) : null;
+  }
+  function marginSet(work, name, value) {
+    if (value == null) { if (work.style.getPropertyValue(name) !== '') work.style.removeProperty(name); return; }
+    if (work.style.getPropertyValue(name) !== value) work.style.setProperty(name, value);
+  }
+  function marginPlace() {
+    lookMirrorFit();
+    var work = $('work'), fb = $('feedback'), lines = $('lines');
+    if (!work || !fb || !lines) return;
+    if (work.hidden || fb.hidden || !marginWide()) { marginSet(work, '--flag-y', null); marginSet(work, '--work-min', null); marginSet(work, '--margin-px', null); return; }
+    // read everything, then write
+    var anchor = marginRow() || lines, top = anchor.getBoundingClientRect().top - work.getBoundingClientRect().top;
+    var y = Math.max(0, Math.round(top)) + 'px', min = Math.round(Math.max(0, top) + fb.offsetHeight + 48) + 'px';
+    var mpx = getComputedStyle(work).paddingRight;   // the margin's width in px (an end note reaches across it)
+    marginSet(work, '--flag-y', y);
+    marginSet(work, '--work-min', min);
+    marginSet(work, '--margin-px', mpx);
+  }
+  function marginSoon() {
+    if (MARGIN.frame) return;
+    var run = function () { MARGIN.frame = 0; marginPlace(); };
+    MARGIN.frame = window.requestAnimationFrame ? window.requestAnimationFrame(run) : setTimeout(run, 16);
+  }
+  function marginInit() {
+    if (MARGIN.ro !== null) return;
+    MARGIN.ro = false;
+    if (window.ResizeObserver) {
+      // the problem, the lines and the note: what moves the note; never #work, whose height marginPlace sets
+      MARGIN.ro = new ResizeObserver(marginSoon);
+      ['problem-line', 'lines', 'feedback'].forEach(function (id) { if ($(id)) MARGIN.ro.observe($(id)); });
+    }
+    window.addEventListener('resize', marginSoon);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(marginSoon, function () { /* as it is */ });
+  }
+
   // ---------------------------------------------------------------- show where, then what, then practice (section 1)
   // A check that flagged a line: where it went wrong (StepCheck.locate), the later lines that don't follow the one
   // before them (StepCheck.follows), and the tries on this spot. A try is an edit followed by a check. The mark (1a)
@@ -2200,13 +2275,13 @@
   function helpUnfold() { if (state.hint) state.hint.foldAll = false; }
   // the fold: a native <details> (opens by keyboard, says whether it is open), closed unless the student opened it
   function earlierFold(n, open, onToggle) {
-    var d = h('details', { class: 'help-earlier', 'data-fk': 'help-earlier' }, h('summary', { class: 'help-earlier__sum', 'data-fk': 'help-earlier-sum', text: t('help-earlier', { n: n }) }));
+    var d = h('details', { class: 'help-earlier', 'data-fk': 'help-earlier' }, h('summary', { class: 'help-earlier__sum', 'data-fk': 'help-earlier-sum', text: t(n === 1 ? 'help-earlier-one' : 'help-earlier', { n: n }) }));
     if (open) d.open = true;
     d.addEventListener('toggle', function () { onToggle(d.open); });
     return d;
   }
   function earlierFoldSet(d, n, open) {
-    var sum = d.querySelector('summary'), words = t('help-earlier', { n: n });
+    var sum = d.querySelector('summary'), words = t(n === 1 ? 'help-earlier-one' : 'help-earlier', { n: n });
     if (sum && sum.textContent !== words) sum.textContent = words;
     if (d.open !== open) d.open = open;
   }
@@ -3362,8 +3437,13 @@
     if (at < 0) { h3.textContent = title; return h3; }
     var shown = String(title).slice(at, at + piece.length);
     h3.appendChild(document.createTextNode(String(title).slice(0, at)));
-    h3.appendChild(h('button', { type: 'button', class: 'go-line', 'data-fk': 'go-line', 'aria-describedby': 'go-line-desc', onclick: function () { goLine(k); } }, shown));
-    h3.appendChild(document.createTextNode(String(title).slice(at + piece.length)));
+    // ("Marked Work": "Line 1: look again." keeps its colon with the line's name, never alone at the start of a line)
+    var rest = String(title).slice(at + piece.length), stick = /^[:;,.]/.exec(rest);
+    var btn = h('button', { type: 'button', class: 'go-line', 'data-fk': 'go-line', 'aria-describedby': 'go-line-desc', onclick: function () { goLine(k); } }, shown);
+    h3.appendChild(stick ? h('span', { class: 'go-line-wrap' }, btn, stick[0]) : btn);
+    h3.appendChild(document.createTextNode(stick ? rest.slice(1) : rest));
+    // the heading's name is its words as written: a button inside a heading is read with a space around it ("Line 1 :")
+    h3.setAttribute('aria-label', String(title));
     return h3;
   }
   function goLine(k) {
@@ -3584,7 +3664,7 @@
     var B = LOOK.burst, words = t('tree-fb-done', { skill: skillName(id) });
     if (!B || B.ids.indexOf(id) < 0 || B.result !== state.result) return words;
     var p = h('p', { class: 'tree-note__done cele--skill' },
-      h('span', { class: 'cele__burst', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('burst', document) : null),
+      h('span', { class: 'cele__burst', 'aria-hidden': 'true', 'data-done': t('stamp-done') }, window.StepCheckArt ? window.StepCheckArt.draw('burst', document) : null),
       h('span', { class: 'cele__words', text: words }));
     var dt = celeMoving(B.at, celeCfg().skillMs || 0);
     if (dt != null) celeTime(p, dt);
@@ -3742,7 +3822,15 @@
     if (open) dpRender();
     panel.hidden = !open;
     b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) panelFocusTitle('dp-title');
     if (!open && refocus) b.focus();
+  }
+  // a header panel that opens takes the focus on its title, so the opening is heard and the panel's controls come next
+  function panelFocusTitle(id) {
+    var ttl = $(id);
+    if (!ttl) return;
+    ttl.setAttribute('tabindex', '-1');
+    ttl.focus({ preventScroll: true });
   }
   function dpSoundNow() { return LOOK.classOff || LOOK.muted ? 'off' : 'on'; }
   function dpRender() {
@@ -3827,9 +3915,24 @@
     window.dispatchEvent(ev);
   }
 
-  function hintNode(item) {
+  // "Marked Work": a hint's number hangs in the margin as a numeral ("1"); the word before it ("Hint ") is kept for a
+  // screen reader and for the tag's text, only hidden from the eye
+  function hintTag(tag) {
+    var m = /^([\s\S]*\S)\s+(\d+)$/.exec(String(tag));
+    if (!m) return h('span', { class: 'hint-tag', text: tag });
+    return h('span', { class: 'hint-tag hint-tag--num' }, h('span', { class: 'hint-tag__word', text: m[1] + ' ' }), h('span', { class: 'hint-tag__n', text: m[2] }));
+  }
+  // the hint's source, signed in the margin with one small word ("coach" or "checker"); the full sentence stays in the
+  // .hint-src text, read by a screen reader and by the tests (src/style.css draws the sign from data-sign)
+  function hintSign(node) {
+    var src = node.querySelector('.hint-src');
+    if (src) node.setAttribute('data-sign', /AI|IA/.test(src.textContent) ? t('sign-coach') : t('sign-checker'));
+    return node;
+  }
+  function hintNode(item) { return hintSign(hintNodeRaw(item)); }
+  function hintNodeRaw(item) {
     var tag = item.kind === 'question' ? t('hint-1') : item.kind === 'nudge' ? t('hint-2') : item.kind === 'guided' ? t('hint-4') : item.kind === 'solution' ? t('hint-5') : t('hint-3');
-    var node = h('div', { class: 'hint' }, h('span', { class: 'hint-tag', text: tag }));
+    var node = h('div', { class: 'hint' }, hintTag(tag));
     // level 4: the move to make, named and explained, and the note to write only that one change
     if (item.kind === 'guided') {
       node.appendChild(h('div', { class: 'hint-text' }, glMark(h('p', null, mathNodes(item.text, true)), glMainData()), item.note ? h('p', { class: 'field-note' }, item.note) : null));
@@ -4075,7 +4178,11 @@
       // key's meaning
       if (line.reason === 'interpret') return verdict('wrong', t('look-t', { n: k + 1 }), why, k);
       if (L.guess) return verdict('wrong', t('look-t', { n: k + 1 }), t('look-guess', { n: k + 1 }), k);   // a bare guess (trial step 3)
-      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + ' ' + why : why + t('wrong-end'), k);
+      // (second pass of the redesign: a named slip is said once, "The slip: …"; when the engine's reason is only the
+      // general "Line n doesn't follow from line m", it is not said a third time under the heading that names the line;
+      // a reason that says more stays)
+      var plainFollow = why === t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) }).replace(/\bde el\b/g, 'del');
+      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + (plainFollow ? '' : ' ' + why) : why + t('wrong-end'), k);
     }
     var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
     return verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end'), k);
@@ -4160,7 +4267,7 @@
       holder.error = t('ai-default');   // a throw above: the button comes back with words (review 14a-9)
     }).then(done);
   }
-  function aiVerdictWord(verdict) { return verdict === 'good' ? t('fb-good') : verdict === 'partly' ? t('fb-partly') : t('fb-not'); }
+  function aiVerdictWord(verdict) { return verdict === 'good' ? '' : verdict === 'partly' ? t('fb-partly') : t('fb-not'); }
   function aiVerdictBox(fb) {
     return h('div', { class: 'explain-fb', 'data-verdict': fb.verdict }, h('strong', { text: aiVerdictWord(fb.verdict) }), mathNodes(fb.text, true));
   }
@@ -4265,6 +4372,7 @@
       var land = body.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
       if (land) land.focus();
     }
+    marginInit(); marginPlace();   // "Marked Work": the note level with its line (from 64rem)
   }
   // the feedback box speaks politely, except while the picture helper is open or a redraw is kept quiet (liveQuiet)
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
@@ -4665,7 +4773,8 @@
     var body = h('div', { class: 'pm-body' }), pics = h('div', { class: 'pm-pics' });
     fig.appendChild(h('span', { class: 'hint-tag', text: t('pm-tag') }));
     fig.appendChild(body);
-    body.appendChild(h('p', { class: 'pm-of', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
+    // (second pass: "The problem as a picture." is the picture's words for a screen reader only; "Line n as a picture." shows)
+    body.appendChild(h('p', { class: vz.lineNo ? 'pm-of' : 'pm-of sr-only', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
     pics.appendChild(svg);
     body.appendChild(pics);
     body.appendChild(h('figcaption', { class: 'pm-caption', text: t(vz.kind === 'factor' ? 'vz-cap-area-factor' : V.captionKey(vz.model, sc)) }));
@@ -6594,6 +6703,7 @@
     // a celebration listening (celeCollect): the skills that became done, from not done
     if (LOOK.watch) after.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') LOOK.watch.push(c.id); });
     if (tree.view === 'tree') renderTree();
+    codeSync();
     return after;
   }
   // several events with one redraw (the check-up's marks)
@@ -7101,8 +7211,9 @@
       // the XP line says why (Part 2, item 5): the solve's own XP, on your own or with help; the total only when more
       // came with it (a skill done, the quest, a launch)
       if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : Gn.why === 'answer' ? 'game-xp-answer' : 'game-xp-alone', { n: Gn.solveXp }));
+      // (second pass of the redesign: one XP line; the total only when something besides the check came with the solve)
       var xpAll = Gn.xp + (Gn.pre || 0);
-      if (xpAll && xpAll !== (Gn.why ? Gn.solveXp : 0)) lines.push(Gn.pre ? t(Gn.preFix ? 'game-xp-with-fix' : 'game-xp-with-check', { n: xpAll, a: Gn.pre }) : t('game-xp', { n: xpAll }));
+      if (xpAll && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(Gn.pre ? t(Gn.preFix ? 'game-xp-with-fix' : 'game-xp-with-check', { n: xpAll, a: Gn.pre }) : t('game-xp', { n: xpAll }));
     }
     if (!lines.length) return;
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true' }, icon('tree')));
@@ -7489,9 +7600,20 @@
     if (!Gq) return;
     if (action.type === 'answer' || action.type === 'rate') sndPlay('tick');   // a card answered: one soft tick, the same for every answer
     Gq.st = QK.act(Gq.Q, Gq.st, action);
-    Gq.note = ''; Gq.typed = ''; Gq.again = false;
+    Gq.note = ''; Gq.typed = ''; Gq.again = false; Gq.endNote = false;
+    // "Back" never stops on a region's end line (it is said on the card after it, not on a screen of its own)
+    if (action.type === 'back') while (Gq.st.screen.kind === 'end' && Gq.st.hist && Gq.st.hist.length) Gq.st = QK.act(Gq.Q, Gq.st, { type: 'back' });
+    else qcSkipEnds(Gq);
     if (Gq.st.screen.kind === 'done') { qcFinish(); return; }
     renderQuick(true);
+  }
+  // A region's end ("Thanks. On to the next one.") is no screen of its own (second pass of the redesign): the line is
+  // said on the next card (Gq.endNote), so the student presses nothing for it. The module's state goes on as before.
+  function qcSkipEnds(Gq) {
+    var ended = false;
+    while (Gq.st.screen.kind === 'end') { Gq.st = QK.act(Gq.Q, Gq.st, { type: 'next' }); ended = true; }
+    if (ended) Gq.endNote = true;
+    return ended;
   }
   // the Start here list: the skills from every check-up of this visit, lowest first, done ones dropped
   function qcStartHere() {
@@ -7641,7 +7763,7 @@
       // a save code loaded from the opening check-up's first card: the line that says so, at the top of the world map
       if (OPEN.state === 'code' && OPEN.loaded) el.appendChild(h('p', { class: 'field-note save-note qc-open-loaded', id: 'qc-open-loaded', role: 'status', tabindex: '-1', text: t(OPEN.loaded.key, { n: OPEN.loaded.n }) }));
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
-      el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro') }));
+      if (any) el.appendChild(h('p', { text: t('qc-again-text') }));   // (second pass: the first offer's intro is cut; its button says it)
       var paused = qcResumable();
       if (paused) el.appendChild(h('p', { text: t('qc-stopped') }));
       var row0 = h('div', { class: 'qc-done-acts' });
@@ -7654,7 +7776,11 @@
     }
     if (Gq.region) el.appendChild(h('p', { class: 'eyebrow qc-region', text: t('qc-region-title', { region: branchName(Gq.region) }) }));
     if (Gq.finished) { renderQuickDone(el, focus); return; }
+    if (Gq.st.screen.kind === 'end' && qcSkipEnds(Gq) && Gq.st.screen.kind === 'done') { qcFinish(); return; }
     var s = Gq.st.screen, open1 = qcOpenFirst();
+    // the region's end line, on the card after it; the card's heading names it as its description
+    var endNote = Gq.endNote && (s.kind === 'card' || s.kind === 'question' || s.kind === 'anyway') ? h('p', { class: 'qc-end-note', id: 'qc-end-note', text: t('qc-end') }) : null;
+    if (endNote) el.appendChild(endNote);
     if (s.kind === 'card') {
       // the opening check-up's first card (the owner's decision of December 20, 2026): one heading names the check-up and
       // says what it is for, and it takes the focus; the card's own heading sits under it, one level down
@@ -7730,14 +7856,24 @@
       el.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', 'next', t('qc-next'), function () { qcAct({ type: 'next' }); })));
       qcFoot(el);
     }
+    if (endNote && head) head.setAttribute('aria-describedby', 'qc-end-note');
     if (focus && head) (openHead || head).focus();
   }
   function renderQuickDone(el, focus) {
     var Gq = tree.qc, n = Gq.marked, shown = qcShown();
     var title = h('h3', { id: 'qc-done', class: 'qc-head', tabindex: '-1', text: n > 1 ? t('qc-done-some', { n: n }) : n === 1 ? t('qc-done-one') : t('qc-done-none') });
+    var countLine = null;
+    // (second pass of the redesign) The screen leads with where to start: when there is a starting point, the heading is
+    // "Your starting point: {skill}" (#qc-start-point, inside it), and the skills already known are one line under it.
+    var ssLead = ssPrimaryNow() === 'session' ? ssTarget() : null;
+    if (ssLead) {
+      clear(title).appendChild(h('span', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssLead, text: t('qc-start-here', { skill: skillName(ssLead) }) }));
+      if (n) countLine = h('p', { class: 'qc-done-count', id: 'qc-done-count', text: n > 1 ? t('qc-done-some', { n: n }) : t('qc-done-one') });
+    }
     // the check-up is done: its heading with a few stars beside it (the screen's one drawing, for the eye only)
     var qcArt = artNode('stars');
     el.appendChild(qcArt ? h('div', { class: 'look-done' }, title, qcArt) : title);
+    if (countLine) el.appendChild(countLine);
     if (Gq.stopped) el.appendChild(h('p', { text: t('qc-stopped') }));
     var acts = h('div', { class: 'qc-done-acts' });
     // one big "Start here", the others collapsed; else the first open skill on the path
@@ -7753,7 +7889,6 @@
     var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', 'data-from': up0 || null,
       text: up0 ? t('qc-why-under', { skill: skillName(up0) }) : t(sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
     if (ssGoal) {
-      el.appendChild(h('p', { class: 'qc-start-point', id: 'qc-start-point', 'data-skill': ssGoal }, iconAs('pin', 'qc-start-point__icon'), t('qc-start-here', { skill: skillName(ssGoal) })));
       el.appendChild(why);
       acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('ss-start'), function () { tree.qc.closed = true; renderQuick(false); ssStart(); }));
     } else if (first) {
@@ -8144,7 +8279,58 @@
         try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
       } }, t('save-copy')));
   }
+  // ---- "Your code" ("Marked Work", December 2026): the save code's home in the header. The button opens a small panel
+  // with the code as it stands now, Copy, and a way to type a code on the Skill tree tab. Shown once the tree keeps a
+  // record (not on the core page, whose first screen keeps its calm budget). Nothing is stored or sent.
+  var CODE = { open: false, note: null };
+  // the header's "Your code" shows once there is something to keep: XP earned or a skill done (a new visit starts
+  // without it, so the header stays the language and Display buttons until the first check)
+  function codeWorth() { return (tree.meta && tree.meta.xp > 0) || PG.snapshot(tree.cat, tree.prog).done.length > 0; }
+  function codeAvailable() { return saveReady() && !coreOn() && codeWorth(); }
+  function codeSync() {
+    var b = $('code-toggle');
+    if (!b) return;
+    b.hidden = !codeAvailable();
+    if (b.hidden && CODE.open) codeShow(false, false);
+  }
+  function codeInit() {
+    var b = $('code-toggle'), panel = $('code-panel');
+    if (!b || !panel) return;
+    b.addEventListener('click', function () { codeShow(!CODE.open, false); });
+    var key = function (e) { if (e.key !== 'Escape' || !CODE.open) return; e.preventDefault(); e.stopPropagation(); codeShow(false, true); };
+    b.addEventListener('keydown', key);
+    panel.addEventListener('keydown', key);
+    var outside = function (e) { var tg = e.target; if (!CODE.open || !tg || tg === document || panel.contains(tg) || b.contains(tg)) return; codeShow(false, false); };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('focusin', outside, true);
+    codeSync();
+  }
+  function codeShow(open, refocus) {
+    var b = $('code-toggle'), panel = $('code-panel');
+    if (!b || !panel) return;
+    CODE.open = !!open && codeAvailable();
+    if (CODE.open) codeRender();
+    else CODE.note = null;
+    panel.hidden = !CODE.open;
+    b.setAttribute('aria-expanded', CODE.open ? 'true' : 'false');
+    if (CODE.open && open) panelFocusTitle('code-pop-title');
+    if (!CODE.open && refocus) b.focus();
+  }
+  function codeRender() {
+    var panel = clear($('code-panel'));
+    panel.appendChild(h('div', { class: 'dp__head' },
+      h('h2', { class: 'dp__title', id: 'code-pop-title', text: t('save-title') }),
+      h('button', { type: 'button', class: 'btn btn--quiet dp__close', id: 'code-pop-close', onclick: function () { codeShow(false, true); } }, iconAs('close', 'dp__close-icon'), t('dp-close'))));
+    panel.appendChild(h('p', { class: 'dp__note', text: t('save-text') }));
+    panel.appendChild(saveCodeRow(saveCode(), { code: 'code-pop-code', copy: 'code-pop-copy' }, function (ok) { CODE.note = ok ? 'code-pop-copied' : 'save-copy-failed'; codeRender(); var c = $('code-pop-copy'); if (c) c.focus(); }));
+    if (CODE.note) panel.appendChild(h('p', { class: 'field-note', role: 'status', text: t(CODE.note) }));
+    panel.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'code-pop-load', onclick: function () {
+      codeShow(false, false); showView('tree');
+      var inp = $('save-input'); if (inp) { if (inp.scrollIntoView) inp.scrollIntoView({ block: 'center' }); inp.focus(); }
+    } }, t('code-pop-load')));
+  }
   function renderSave(focusNote) {
+    codeSync();
     var el = clear($('tree-save'));
     el.hidden = !saveReady();
     if (el.hidden) return;
@@ -8184,7 +8370,7 @@
   function isDoneId(id) { var st = PG.status(tree.cat, tree.prog, id, today()); return st === 'done' || st === 'refresh'; }
   function gameWeights() { return tree.weights || (tree.weights = GM.weights(MAP)); }
   function unitOf(id) { var n = treeIndex()[id]; return n ? n.unit : null; }
-  function gameXp(kind) { if (gameReady()) tree.meta = GM.xp(tree.meta, kind); }
+  function gameXp(kind) { if (gameReady()) { tree.meta = GM.xp(tree.meta, kind); codeSync(); } }
   function gamePathAll() { return GM.path(tree.cat.ids, gameWeights(), function (id) { return PG.status(tree.cat, tree.prog, id, today()); }, isStuckId, qcMode() === 'quick' && QK ? qcShownIds() : []); }   // never a stuck skill (item 4a)
   // the path the page uses: steered to the class's unit when a ?unit= link names one (ideas step 5), else as it is
   function gamePace() { return GM.pace(gamePathAll(), { unit: paceUnit(), cat: tree.cat, statusOf: nodeStatus }); }
@@ -8431,19 +8617,21 @@
     var R = GM.rocket(tree.meta, doneCount, launches, streak), parts = R.parts;
     // the bar under the tree (the check-up and the tree come first on the tab): XP, the streak, Regents ready, the rocket,
     // next on the path
+    // (second pass of the redesign: the ledger is one line; a number shows once it is above zero, data-zero hides it)
+    var zero = function (n) { return n ? null : 'true'; };
     var stats = h('ul', { class: 'hud-stats' },
-      h('li', null, iconAs('star', 'hud-icon'), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
+      h('li', { 'data-zero': zero(tree.meta.xp) }, iconAs('star', 'hud-icon'), h('strong', { id: 'hud-xp', text: String(tree.meta.xp) }), ' ' + t('hud-xp'),
         // one quiet line (Part 2, item 5): what a solve earns, on your own and with help, from the config; nothing is taken away
         h('span', { class: 'field-note hud-xp-note', id: 'hud-xp-note', text: t('hud-xp-note', { attempt: GM.config.xp.attempt, alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) })),
-      h('li', null, iconAs('flame', 'hud-icon'), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
-      h('li', null, iconAs('snow', 'hud-icon'), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
+      h('li', { 'data-zero': zero(streak) }, iconAs('flame', 'hud-icon'), h('strong', { id: 'hud-streak', text: String(streak) }), ' ' + t(streak === 1 ? 'hud-streak-one' : 'hud-streak')),
+      h('li', { 'data-zero': zero(tree.meta.freezes) }, iconAs('snow', 'hud-icon'), h('strong', { id: 'hud-freezes', text: String(tree.meta.freezes) }), ' ' + t(tree.meta.freezes === 1 ? 'hud-freezes-one' : 'hud-freezes')));
     // "Regents ready" waits until it means something (December 2026 review, 1.5; display only): a count of the done
     // skills that count toward the Regents until `game.readyFrom` of them are done, then the percentage bar
     var RV = GM.readyView(w, isDoneId), bar = RV.bar ? h('div', { class: 'hud-ready', id: 'hud-ready' },
       h('p', { class: 'hud-ready__label' }, h('strong', { text: t('hud-ready', { n: ready }) })),
       h('div', { class: 'hud-ready__bar', role: 'progressbar', 'aria-valuenow': String(ready), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': t('hud-ready-aria') },
         h('span', { style: 'width:' + ready + '%' })),
-      h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-note') })) : h('div', { class: 'hud-ready hud-ready--count', id: 'hud-ready' },
+      h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-note') })) : h('div', { class: 'hud-ready hud-ready--count', id: 'hud-ready', 'data-zero': RV.n ? null : 'true' },
       h('p', { class: 'hud-ready__label' }, h('strong', { text: !RV.n ? t('hud-ready-start') : t(RV.n === 1 ? 'hud-ready-count-one' : 'hud-ready-count', { n: RV.n }) })),
       h('p', { class: 'field-note hud-ready__note', text: t('hud-ready-later', { n: RV.from }) }));
     var rocket = h('div', { class: 'hud-rocket' + (parts ? '' : ' hud-rocket--empty') }, rocketSvg(R, launches, B.length),
@@ -8478,7 +8666,10 @@
       t('quest-refresh', { skill: skillName(Q.refresh) })));
     if (!Q.skill && !Q.refresh) ql.appendChild(h('li', { text: t('quest-none') }));
     qel.appendChild(ql);
-    qel.appendChild(h('p', { class: 'field-note', text: Q.done ? t('quest-done', { xp: GM.config.xp.quest }) : t('quest-reward', { xp: GM.config.xp.quest }) }));
+    qel.appendChild(h('p', { class: 'field-note ' + (Q.done ? 'quest-note--done' : 'quest-note--reward'), text: Q.done ? t('quest-done', { xp: GM.config.xp.quest }) : t('quest-reward', { xp: GM.config.xp.quest }) }));
+    // the XP rules live under "How it works" (second pass of the redesign); the ledger keeps its own quiet copy for a screen reader
+    if ($('how-xp')) $('how-xp').textContent = t('hud-xp-note', { attempt: GM.config.xp.attempt, alone: GM.config.xp.solvedAlone, help: GM.config.xp.solvedWithHelp }) + ' ' + t('quest-reward', { xp: GM.config.xp.quest });
+    if ($('how-xp')) $('how-xp').hidden = false;
     if (!Q.done && way !== 'session' && (Q.skill || Q.refresh)) {
       var target = Q.skill && Q.solved < Q.need ? Q.skill : Q.refresh;
       if (target && PG.status(tree.cat, tree.prog, target, today()) !== 'locked') qel.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'quest-go', onclick: function () { practiceSkill(target); } }, t('quest-go')));
@@ -10976,7 +11167,8 @@
     var sc = ctScene(vz.line, vz.mode, vz.after, vz.also, vz.problem, pmWidth(body)) || vz.scene, svg = null;
     try { svg = V.draw(sc, document, t); } catch (e) { svg = null; }
     if (!svg) { parent.removeChild(fig); return null; }
-    body.appendChild(h('p', { class: 'pm-of', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
+    // (second pass: "The problem as a picture." is the picture's words for a screen reader only; "Line n as a picture." shows)
+    body.appendChild(h('p', { class: vz.lineNo ? 'pm-of' : 'pm-of sr-only', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
     body.appendChild(h('div', { class: 'pm-pics ct-pics' }, svg));
     var cap = h('figcaption', { class: 'pm-caption' });
     sc.modes.forEach(function (m) { cap.appendChild(h('p', { text: t('vz-contrast-' + m) })); });
@@ -12699,8 +12891,12 @@
     return f;
   }
   function rgRenderItem(body, v, item, P, open) {
-    body.appendChild(h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', text: t('rg-progress', { n: v.number, count: v.count }) }));
-    body.appendChild(h('p', { class: 'rg-part', id: 'rg-part', text: t(item.type === 'mc' ? 'rg-part-mc' : 'rg-part-cr', { n: item.credits }) }));
+    // "Marked Work": the question's number hangs in the margin (data-n) and the exam's part is the running head
+    // (data-part: Part I multiple choice, II two credits, III four, IV six); both are drawn by src/style.css for the eye
+    // only, the heading and the line under it say the same in words
+    var part = item.type === 'mc' ? 'I' : item.credits >= 6 ? 'IV' : item.credits >= 4 ? 'III' : 'II';
+    body.appendChild(h('h2', { class: 'rg-title', id: 'rg-title', tabindex: '-1', 'data-n': String(v.number), text: t('rg-progress', { n: v.number, count: v.count }) }));
+    body.appendChild(h('p', { class: 'rg-part', id: 'rg-part', 'data-part': t('rg-part-head', { p: part }), text: t(item.type === 'mc' ? 'rg-part-mc' : 'rg-part-cr', { n: item.credits }) }));
     var notes = h('div', { class: 'rg-notes' });
     if (rgDay() && v.number === 1) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-day-tools' }, iconAs('calculator', 'rg-note__icon'), t('rg-day-tools')));
     if (v.calculator) notes.appendChild(h('p', { class: 'rg-note', id: 'rg-calc-item' }, iconAs('calculator', 'rg-note__icon'), t('rg-calc-item')));
@@ -15442,7 +15638,7 @@
             DOOR.rowInView = !!(e && e.isIntersecting && e.intersectionRatio >= 0.99);
             var ag = $('door-again');
             if (ag) ag.classList.toggle('is-quiet', DOOR.rowInView);
-          }, { threshold: [0, 0.99, 1] }).observe(row);
+          }, { threshold: [0, 0.99, 1] }).observe($('btn-hint') || row);   // ("Marked Work": the door itself, so the window never holds two)
         } catch (eo) { /* no observer: the copy waits for the keyboard */ }
       }
     }
@@ -15556,6 +15752,7 @@
     initCheckLook();
     sndInit();   // the soft sounds and the header's sound button (celebrations and sound)
     dpInit();    // the header's Display button and its panel (accent, light or dark, text size, sound; memory only)
+    codeInit();  // "Your code": the save code's home in the header
     if (CK) state.clicked = CK.init();
     window.addEventListener('resize', pathOnResize);
     window.addEventListener('resize', pmOnResize);
