@@ -409,6 +409,13 @@ this one describes the layout at more length, file by file. If they disagree, th
   `restore` events. UMD (`window.StepCheckSaveCode`), plain ES5. Tested by `test/savecode.js`. Shown in three places: the
   tree tab's box, "Save my progress" on the closing screen of "Today's session" (owner's decision 6) and, since ideas step 7,
   one line under "You finished …!" (below under `src/look-config.js`).
+- Trial step 2, three engine fixes (cases `TR2-…` in `test/cases.js`): statistics (`checkData`): once every asked
+  value is found, a later line of bare numbers that answers none of them (the count, the sum, the largest value) is
+  flagged, reason `data-after-answer`, message `err-data-after`, so finished work ends on its answer; a value on the way
+  is still fine. Rounding on a problem that does not ask for it: `check()` reads "≈" as "=" (`x ≈ 0.43` is read and
+  named `exact-needed`; it was unreadable, RD11), and a value rounded the usual way (`roundedRight`, within half a place)
+  right after the exact answer is a side line with note `rounded value` (the page's `note-rounded`), so the exact answer
+  stands; a value cut short is still flagged.
 - `src/cardcode.js` – the card code (ideas step 6): the closed hand-off card behind "Show your teacher" as a short code a
   teacher types on their own screen. `card(d, { times, gaps })` (the card as plain data from `src/progress.js`
   `handoff()`'s result: `d.short`, the focus row's most repeated mistake for "the same mistake n times", the foundation
@@ -710,6 +717,17 @@ this one describes the layout at more length, file by file. If they disagree, th
   warning). The code is not compressed or minified. `scripts/size-report.js` prints what the page is made of;
   `scripts/load-time.js` times a cold load on a slow phone connection. `dist/teacher.html`, `dist/pictures-dev.html` and
   `dist/tree-explorer.html` are built as before.
+- No third party (trial step 1): `scripts/self-host.js` turns a built page into one that loads nothing from another host:
+  `page(html, { fonts, mathjs })` puts the @fontsource packages' faces (Atkinson Hyperlegible Next, Lexend, Nunito; the
+  same weights as `src/shell.html`'s Google Fonts line, `FACES`, which `build.js` checks; latin and latin-ext) and math.js
+  beside the page, `page(html, { inline: true })` inside it, `assets()` lists the files, `fontCss()` the rules,
+  `teacherCopy(html)` adds `<meta name="stepcheck-teacher-page" content="on">` (and noindex), and `served(html, css)` is
+  the server's plain string change. `build.js` writes `dist/school/` (the static-host folder: `index.html` in school mode,
+  `math.js`, `fonts/*.woff2`, `fonts.css`) and `dist/school-teacher.html` (the teacher's copy: one file, school mode, the
+  teacher view's switch kept: `TEACHER_PAGE` in `src/app.js`, read once from the head like `SCHOOL`; `teacherInit` keeps
+  the switch and opens "For teachers"). `server/index.js` sends `/` and `/teacher` through `served()` and serves `/math.js`
+  and `/fonts/<name>.woff2` from `dist/school/` (`serveAsset`; `selfHost: false` sends the pages as built). Tested by
+  `test/selfhost.js`, `test/server.js` and `test/e2e.js` (`E2E_ONLY=selfhost`, every outside request refused).
 - `src/boot.js` – the start of the student page (above). UMD (`window.StepCheckBoot`; in Node the factory, for
   `test/build.js`), plain ES5, no storage, no network, never turns text into code.
 - `test/build.js` – the build in Node (in `npm test`): each data piece packs and unpacks to the same value and is its
@@ -1100,6 +1118,13 @@ this one describes the layout at more length, file by file. If they disagree, th
   answers tried with no work on one problem (`state.aoTried`, memory only) show the `ao-nudge` line over the feedback;
   `tree.aoNudged` counts those problems per skill for the flag `answer-guessing` (move `show-one-step`; `handoff.answerGuessing`
   in `src/tree-config.js`). Tested by `test/answer-only.js` (in `npm test`) and `test/e2e.js` (`E2E_ONLY=answer-only`).
+  Trial step 3, guessing: `aoBare(r)` (a bank problem with steps, one own line) and `aoGuess(r)` (that line a flagged bare
+  answer, `guessTried`) in `src/app.js`. A guess names no slip: `D.pickMistake` is replaced by `'other'` for the look, the
+  coach box and the class totals, and the verdict says `look-guess` ("Line 1 doesn’t work yet. Write one step first,
+  then check."); a bare answer after a guess earns no fixing XP; the answer alone (`answerOnly`) earns the with-help
+  amount (`gameSolved(skills, clean && !ao, …)`, `why: 'answer'`, the line `game-xp-answer`) and still counts on the
+  tree as the owner chose. `test/e2e.js` `E2E_ONLY=guess` (the review's 5x − 7 = 3x + 9 with x = 2, 4, 8, in English and
+  Spanish, on a class server).
 - "What is it asking?" (step-asking; the owner: "make the questions and diagnostic ensure that the kid truly knows what
   the question is asking"; the quick check-up and word problems only, a plain equation stays as it is): `src/asking.js`
   (UMD `window.StepCheckAsking`, plain ES5, after `src/steps.js`; reads the engine, `src/strings.js`, `src/steps.js` and
@@ -1192,6 +1217,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   never taken as the answer. `locate`, `follows` and `normalizeMap(raw, P)` read the same span; the page passes the
   problem (`lookRange`) and uses `lineMath(line)` wherever it reads a line's math. `test/messy.js` (in `npm test`)
   writes the bank's right work in 18 messy ways and fails on any false flag, unread line or lost planted slip;
+  trial step 2 adds `stepTail(text)`: a line that does not work out as written, ending in a step note of a sign that
+  touches its number after a space ("2x+6=14 -6", "2x=8 (-6)", "x=4 /2"; "both sides" is a word tail already cut), is
+  read without it only when it then checks out (`check()`), so a slip is never hidden ("x + 2 = x + 5", spaces around
+  the sign, is math);
   `node test/messy.js --write` rewrites `docs/messy-work.md`, which `npm test` checks is up to date.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
   holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
@@ -1936,7 +1965,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, session, size, speak, used,
+                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, session, size, speak, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

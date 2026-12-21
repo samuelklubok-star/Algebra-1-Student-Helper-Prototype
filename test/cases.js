@@ -25,6 +25,29 @@
  */
 module.exports = {
   steps: [
+    // ---------------------------------------------------------------- trial step 2 (the trial review's engine findings)
+    // statistics: a bare number after the answer, answering nothing, is flagged; a value on the way before it is not
+    { id: 'TR2-D1', group: 'data', note: 'the count written after the mean (was: complete)', problem: 'Find the mean of 4, 8, 6, 10, 2', lines: ['30/5', '6', '5'], expect: { firstWrong: 2, state: 'wrong', reason: 'data-after-answer' } },
+    { id: 'TR2-D2', group: 'data', note: 'the sum written after the mean as a fraction (was: complete)', problem: 'Find the mean of 3, 9, 1, 7, 6', lines: ['26/5', '26'], expect: { firstWrong: 1, state: 'wrong', reason: 'data-after-answer' } },
+    { id: 'TR2-D3', group: 'data', note: 'the largest value written after the range (was: complete)', problem: 'Find the range of 12, 7, 3, 20, 15', lines: ['20 - 3', '17', '20'], expect: { firstWrong: 2, state: 'wrong', reason: 'data-after-answer' } },
+    { id: 'TR2-D4', group: 'data', note: 'guard: the largest value first, on the way to the range, is still fine', problem: 'Find the range of 12, 7, 3, 20, 15', lines: ['20'], expect: { firstWrong: -1, state: 'incomplete' } },
+    { id: 'TR2-D5', group: 'data', note: 'guard: the mean, then the mean again', problem: 'Find the mean of 4, 8, 6, 10, 2', lines: ['30/5', '6', 'mean = 6'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'TR2-D6', group: 'data', note: 'guard: the sorted data, then the median', problem: 'Find the median of 5, 1, 9, 3, 7', lines: ['1, 3, 5, 7, 9', '5'], expect: { firstWrong: -1, state: 'complete' } },
+    // a step note written after a whole line
+    { id: 'TR2-T1', group: 'messy', note: '"-6 both sides" after the line (was: flagged)', problem: 'Solve 2x + 6 = 14', lines: ['2x+6=14 -6 both sides', '2x = 8', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'TR2-T2', group: 'messy', note: '"(-6)" and "/2" after the lines (was: flagged)', problem: 'Solve 2x + 6 = 14', lines: ['2x=8 (-6)', 'x=4 /2'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'TR2-T3', group: 'messy', note: 'two spaces, then the note', problem: 'Solve 2x + 6 = 14', lines: ['2x = 8  -6 both sides', 'x = 4'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'TR2-T4', group: 'messy', note: 'guard: a real slip with a note after it is still flagged', problem: 'Solve 2x + 6 = 14', lines: ['2x = 20 -6', 'x = 7'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'TR2-T5', group: 'messy', note: 'guard: a number in parentheses with no sign is a product, still flagged', problem: 'Solve 2x + 6 = 14', lines: ['2x = 8 (6)'], expect: { firstWrong: 0, state: 'wrong' } },
+    { id: 'TR2-T6', group: 'messy', note: 'guard: a line that works out as written is never changed (x = 4 -1 is x = 3, on the way)', problem: 'Solve x + 1 = 4', lines: ['x = 4 -1'], expect: { firstWrong: -1, state: 'incomplete' } },
+    { id: 'TR2-T7', group: 'messy', note: 'guard: "+ 5" with spaces is math, never a note', problem: 'Solve x + 2 = 7', lines: ['x + 2 = 7 + 5'], expect: { firstWrong: 0, state: 'wrong' } },
+    // rounding on a problem that does not ask for it
+    { id: 'TR2-R1', group: 'rounding', note: 'the exact roots, then rounded (was: flagged as rounding)', problem: 'Solve x^2 + 3x - 5 = 0', lines: ['x = (-3 ± sqrt(29))/2', 'x = 1.19 or x = -4.19'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'TR2-R2', group: 'rounding', note: 'the exact answer, then ≈ (was: unreadable)', problem: 'Solve 7x = 3', lines: ['x = 3/7', 'x ≈ 0.43'], expect: { firstWrong: -1, state: 'complete' } },
+    { id: 'TR2-R3', group: 'rounding', note: '≈ alone is read, and named as rounding (was: unreadable)', problem: 'Solve 7x = 3', lines: ['x ≈ 0.43'], expect: { firstWrong: 0, state: 'wrong', tags: ['exact-needed'] } },
+    { id: 'TR2-R4', group: 'rounding', note: 'guard: a rounded answer alone is still the exact-needed slip', problem: 'Solve 7x = 3', lines: ['x = 0.43'], expect: { firstWrong: 0, state: 'wrong', tags: ['exact-needed'] } },
+    { id: 'TR2-R5', group: 'rounding', note: 'guard: a value cut short after the exact answer is flagged (0.42 for 3/7)', problem: 'Solve 7x = 3', lines: ['x = 3/7', 'x = 0.42'], expect: { firstWrong: 1, state: 'wrong' } },
+    { id: 'TR2-R6', group: 'rounding', note: 'guard: a problem that asks to round is as before', problem: 'Solve 7x = 3. Round to the nearest hundredth.', lines: ['x ≈ 0.43'], expect: { firstWrong: -1, state: 'complete' } },
     // ---------------------------------------------------------------- Simplify review, version 1 (engine builder)
     // K02: a story's line with the label the grey text asks for (x = <number work>), on either side
     { id: 'V1-K02-1', group: 'v1', note: 'K02: x = <line 1> on a number story is the work after its label, not a slip', problem: 'Simplify -8 + 10', opts: { word: true }, lines: ['x = -8 + 10'], expect: { firstWrong: -1, firstUnreadable: -1, state: 'incomplete', messageKey: 'fin-number' } },
@@ -1195,7 +1218,7 @@ module.exports = {
     { id: 'RD8', group: 'rounding', note: 'intermediate rounding still flagged: √17 written as 4.12 on a line before the end stays wrong, tag rounded-early', problem: 'Solve x² + 3x − 2 = 0. Round to the nearest hundredth.', lines: ['x = (−3 ± 4.12)/2', 'x ≈ 0.56 or x ≈ −3.56'], expect: { firstWrong: 0, state: 'wrong', reason: 'changes-solutions', tags: ['rounded-early'], mistake: 'rounding-precision' } },
     { id: 'RD9', group: 'rounding', note: 'guard: only one rounded root of two is not the answer', problem: 'Solve x² + 3x − 2 = 0. Round to the nearest hundredth.', lines: ['x ≈ 0.56'], expect: { firstWrong: 0, state: 'wrong', notTags: ['rounding-place'] } },
     { id: 'RD10', group: 'rounding', note: 'guard: no rounding phrase, so the rounded roots are not the answer (exact only, as before)', problem: 'Solve x² + 3x − 2 = 0', lines: ['x = 0.56 or x = −3.56'], expect: { firstWrong: 0, state: 'wrong', reason: 'changes-solutions', notTags: ['rounding-place'] } },
-    { id: 'RD11', group: 'rounding', note: 'guard: no rounding phrase, so ≈ stays unreadable', problem: 'Solve 3x = 20', lines: ['x ≈ 6.67'], expect: { firstWrong: -1, firstUnreadable: 0, state: 'unreadable' } },
+    { id: 'RD11', group: 'rounding', note: 'no rounding phrase: ≈ is read as = (trial step 2; it was unreadable, with a message about a missing number), so the rounded answer is named as a rounding slip and is not the answer', problem: 'Solve 3x = 20', lines: ['x ≈ 6.67'], expect: { firstWrong: 0, state: 'wrong', tags: ['exact-needed'] } },
     { id: 'RD12', group: 'rounding', note: 'guard: no rounding phrase on a number-only problem: 0.83 for 2.5 ÷ 3 stays wrong', problem: 'Simplify 2.5 ÷ 3', lines: ['0.83'], expect: { firstWrong: 0, state: 'wrong', notTags: ['rounding-place'] } },
     { id: 'RD13', group: 'rounding', note: 'a number-only problem: the setup, then a bare rounded number', problem: 'Simplify 2.5 ÷ 3. Round to the nearest hundredth.', lines: ['2.5 ÷ 3', '0.83'], expect: { firstWrong: -1, state: 'complete' } },
     { id: 'RD14', group: 'rounding', note: 'a number-only problem: "2.5 ÷ 3 ≈ 0.83" on one line (≈ read, the left side is the exact value)', problem: 'Simplify 2.5 ÷ 3. Round to the nearest hundredth.', lines: ['2.5 ÷ 3 ≈ 0.83'], expect: { firstWrong: -1, state: 'complete' } },
