@@ -3,11 +3,11 @@
 Engine version 0.13.0, run 2026-12-21.
 
 ```
-Step cases: 1780
-  First wrong step found in the right place: 1780/1780 (100%)
-  Finished / unfinished state correct: 1780/1780 (100%)
-  Mistake type detected (where specified): 558/558 (100%)
-  Cases fully passing: 1780/1780 (100%)
+Step cases: 1799
+  First wrong step found in the right place: 1799/1799 (100%)
+  Finished / unfinished state correct: 1799/1799 (100%)
+  Mistake type detected (where specified): 564/564 (100%)
+  Cases fully passing: 1799/1799 (100%)
 Answer-leak guard: 615/615; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -24,6 +24,25 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 
 | ID | Topic | What it tests | Expected first wrong line | Found | Mistake tags | Result |
 | --- | --- | --- | --- | --- | --- | --- |
+| TR2-D1 | data | the count written after the mean (was: complete) | line 3 | line 3 (wrong) | data-after-answer | pass |
+| TR2-D2 | data | the sum written after the mean as a fraction (was: complete) | line 2 | line 2 (wrong) | data-after-answer | pass |
+| TR2-D3 | data | the largest value written after the range (was: complete) | line 3 | line 3 (wrong) | data-after-answer | pass |
+| TR2-D4 | data | guard: the largest value first, on the way to the range, is still fine | none | none (incomplete) |  | pass |
+| TR2-D5 | data | guard: the mean, then the mean again | none | none (complete) |  | pass |
+| TR2-D6 | data | guard: the sorted data, then the median | none | none (complete) |  | pass |
+| TR2-T1 | messy | "-6 both sides" after the line (was: flagged) | none | none (complete) |  | pass |
+| TR2-T2 | messy | "(-6)" and "/2" after the lines (was: flagged) | none | none (complete) |  | pass |
+| TR2-T3 | messy | two spaces, then the note | none | none (complete) |  | pass |
+| TR2-T4 | messy | guard: a real slip with a note after it is still flagged | line 1 | line 1 (wrong) | one-side-only | pass |
+| TR2-T5 | messy | guard: a number in parentheses with no sign is a product, still flagged | line 1 | line 1 (wrong) |  | pass |
+| TR2-T6 | messy | guard: a line that works out as written is never changed (x = 4 -1 is x = 3, on the way) | none | none (incomplete) |  | pass |
+| TR2-T7 | messy | guard: "+ 5" with spaces is math, never a note | line 1 | line 1 (wrong) |  | pass |
+| TR2-R1 | rounding | the exact roots, then rounded (was: flagged as rounding) | none | none (complete) |  | pass |
+| TR2-R2 | rounding | the exact answer, then ≈ (was: unreadable) | none | none (complete) |  | pass |
+| TR2-R3 | rounding | ≈ alone is read, and named as rounding (was: unreadable) | line 1 | line 1 (wrong) | exact-needed | pass |
+| TR2-R4 | rounding | guard: a rounded answer alone is still the exact-needed slip | line 1 | line 1 (wrong) | exact-needed | pass |
+| TR2-R5 | rounding | guard: a value cut short after the exact answer is flagged (0.42 for 3/7) | line 2 | line 2 (wrong) | exact-needed | pass |
+| TR2-R6 | rounding | guard: a problem that asks to round is as before | none | none (complete) |  | pass |
 | V1-K02-1 | v1 | K02: x = <line 1> on a number story is the work after its label, not a slip | none | none (incomplete) |  | pass |
 | V1-K02-2 | v1 | K02: x = <line 1>, then x = <answer>: finished | none | none (complete) |  | pass |
 | V1-K02-3 | v1 | K02: the label on the right (-8 + 10 = x) | none | none (incomplete) |  | pass |
@@ -1076,7 +1095,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RD8 | rounding | intermediate rounding still flagged: √17 written as 4.12 on a line before the end stays wrong, tag rounded-early | line 1 | line 1 (wrong) | rounded-early | pass |
 | RD9 | rounding | guard: only one rounded root of two is not the answer | line 1 | line 1 (wrong) |  | pass |
 | RD10 | rounding | guard: no rounding phrase, so the rounded roots are not the answer (exact only, as before) | line 1 | line 1 (wrong) | exact-needed | pass |
-| RD11 | rounding | guard: no rounding phrase, so ≈ stays unreadable | unreadable line 1 | unreadable line 1 (unreadable) |  | pass |
+| RD11 | rounding | no rounding phrase: ≈ is read as = (trial step 2; it was unreadable, with a message about a missing number), so the rounded answer is named as a rounding slip and is not the answer | line 1 | line 1 (wrong) | exact-needed | pass |
 | RD12 | rounding | guard: no rounding phrase on a number-only problem: 0.83 for 2.5 ÷ 3 stays wrong | line 1 | line 1 (wrong) |  | pass |
 | RD13 | rounding | a number-only problem: the setup, then a bare rounded number | none | none (complete) |  | pass |
 | RD14 | rounding | a number-only problem: "2.5 ÷ 3 ≈ 0.83" on one line (≈ read, the left side is the exact value) | none | none (complete) |  | pass |
