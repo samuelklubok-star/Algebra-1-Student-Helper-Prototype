@@ -13399,6 +13399,59 @@ async function selfhostChecks(browser) {
   await new Promise((r) => app.close(r));
 }
 
+// trial step 3: answers tried with no work on a problem with steps: a bare guess names no slip (look-guess), the class
+// totals and the teacher card count it as "other", fixing it with another bare answer earns no fixing XP, and the
+// answer alone earns the with-help XP with its own line; work shown is as before
+async function guessChecks(browser) {
+  const os = require('os');
+  const STR = require('../src/strings.js');
+  const { createServer } = require('../server/index.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-guess-'));
+  const server = createServer({
+    client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+    classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } }
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const made = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+  const run = async (lang, lines, label) => {
+    const S1 = await serverPage(browser, base + '/?class=' + made.code + '&set=lin-2' + (lang === 'es' ? '&lang=es' : ''));
+    const page = S1.page, sent = [];
+    page.on('request', (q) => { if (q.method() === 'POST' && /\/api\/class\/event$/.test(q.url())) sent.push(JSON.parse(q.postData() || '{}')); });
+    await page.waitForSelector('#row-0');
+    const out = { checks: [] };
+    for (const l of lines) {
+      await page.fill('#line-0', l);
+      await page.click('#btn-check');
+      await page.waitForFunction(() => document.getElementById('feedback-body').textContent.trim().length > 0);
+      await page.waitForTimeout(250);
+      out.checks.push(await page.evaluate(() => ({ fb: document.getElementById('feedback-body').textContent, note: (document.getElementById('tree-strip') || { textContent: '' }).textContent + ' ' + (document.querySelector('.tree-note') || { textContent: '' }).textContent })));
+    }
+    await page.waitForTimeout(400);
+    out.sent = sent; out.errors = S1.errors;
+    out.xp = await page.evaluate(() => document.getElementById('feedback').innerText);   // what is on screen (the body's textContent holds the page's own scripts)
+    await S1.ctx.close();
+    return out;
+  };
+  for (const lang of ['en', 'es']) {
+    const T = STR[lang];
+    const g = await run(lang, ['x = 2', 'x = 4', 'x = 8'], 'guess');
+    const named = T['look-named'].split('{what}')[0].trim();
+    ok('guess (' + lang + '): "x = 2" on 5x − 7 = 3x + 9 names no slip and asks for one step first', g.checks[0].fb.includes(T['look-guess'].replace('{n}', '1')) && !g.checks[0].fb.includes(named) && !g.checks[0].fb.includes(T['mt-move-term-sign']), g.checks[0].fb.slice(0, 200));
+    ok('guess (' + lang + '): a second guess the same way', g.checks[1].fb.includes(T['look-guess'].replace('{n}', '1')), g.checks[1].fb.slice(0, 200));
+    const alone = T['game-xp-alone'].replace('{n}', '10'), answer = T['game-xp-answer'].replace('{n}', '4');
+    const fixTail = T['game-xp-with-fix'].split('+{a}')[1];   // "for checking and fixing your work."
+    ok('guess (' + lang + '): the answer alone earns the with-help XP with its own line, no fixing XP', g.xp.includes(answer) && !g.xp.includes(alone) && !g.xp.includes(fixTail), g.xp.slice(0, 600));
+    const ev = g.sent;
+    ok('guess (' + lang + '): the class totals hear "other" for the guesses, never a slip the student did not make, and the problem finished', ev.length >= 1 && ev.every((b) => (b.mistakes || []).every((m) => m === 'other')) && ev.some((b) => b.outcome === 'finished') && ev.every((b) => Object.keys(b).every((k) => ['code', 'problem', 'outcome', 'was', 'mistakes'].includes(k))), JSON.stringify(ev));
+    ok('guess (' + lang + '): no page errors', g.errors.length === 0, g.errors.join(' | '));
+    // work shown: the usual words and XP
+    const w = await run(lang, ['2x − 7 = 9'], 'work');
+    ok('guess (' + lang + '): a line of work is checked as before (no "one step first")', !w.checks[0].fb.includes(T['look-guess'].replace('{n}', '1')), w.checks[0].fb.slice(0, 160));
+  }
+  await new Promise((r) => server.close(r));
+}
+
 async function smallChecks(browser) {
   const PDATA = require('../src/problems.js'), STR = require('../src/strings.js');
   const LIN1 = PDATA.problems.find((p) => p.id === 'lin-1');
@@ -19564,6 +19617,7 @@ let browser;
   if (process.env.E2E_ONLY === 'classes') { await classTotalsChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'small') { await smallChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'guess') { await guessChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'selfhost') { await selfhostChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'regents-day') { await regentsDayChecks(browser); await finish(); return; }
   // E2E_ONLY=answer-only: build step 2, "answer only" on the card and the line after answers tried with no work
@@ -25727,6 +25781,7 @@ let browser;
   await regentsDayChecks(browser);
   await smallChecks(browser);
   await selfhostChecks(browser);
+  await guessChecks(browser);
 
   // ------------------------------------------------ feel review 3.3: celebrations that name what the student did
   await feel33Checks(browser);

@@ -1012,6 +1012,13 @@ this one describes the layout at more length, file by file. If they disagree, th
   answers tried with no work on one problem (`state.aoTried`, memory only) show the `ao-nudge` line over the feedback;
   `tree.aoNudged` counts those problems per skill for the flag `answer-guessing` (move `show-one-step`; `handoff.answerGuessing`
   in `src/tree-config.js`). Tested by `test/answer-only.js` (in `npm test`) and `test/e2e.js` (`E2E_ONLY=answer-only`).
+  Trial step 3, guessing: `aoBare(r)` (a bank problem with steps, one own line) and `aoGuess(r)` (that line a flagged bare
+  answer, `guessTried`) in `src/app.js`. A guess names no slip: `D.pickMistake` is replaced by `'other'` for the look, the
+  coach box and the class totals, and the verdict says `look-guess` ("Line 1 doesn’t work yet. Write one step first,
+  then check."); a bare answer after a guess earns no fixing XP; the answer alone (`answerOnly`) earns the with-help
+  amount (`gameSolved(skills, clean && !ao, …)`, `why: 'answer'`, the line `game-xp-answer`) and still counts on the
+  tree as the owner chose. `test/e2e.js` `E2E_ONLY=guess` (the review's 5x − 7 = 3x + 9 with x = 2, 4, 8, in English and
+  Spanish, on a class server).
 - "What is it asking?" (step-asking; the owner: "make the questions and diagnostic ensure that the kid truly knows what
   the question is asking"; the quick check-up and word problems only, a plain equation stays as it is): `src/asking.js`
   (UMD `window.StepCheckAsking`, plain ES5, after `src/steps.js`; reads the engine, `src/strings.js`, `src/steps.js` and
