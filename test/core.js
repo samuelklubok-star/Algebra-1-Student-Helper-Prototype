@@ -161,6 +161,11 @@ async function browser() {
     if (o.voice) await page.addInitScript('(() => { const v = [{ name: "Local", lang: "en-US", localService: true, voiceURI: "local-en", default: true }, { name: "Local es", lang: "es-US", localService: true, voiceURI: "local-es", default: false }]; const sy = { speaking: false, pending: false, paused: false, getVoices() { return v; }, speak() {}, cancel() {}, pause() {}, resume() {}, addEventListener() {}, removeEventListener() {}, onvoiceschanged: null }; try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return sy; } }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; } catch (e) {} })();');
     else await page.addInitScript('(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) {} })();');
     if (o.init) await page.addInitScript(o.init);
+    // the opening check-up and "open skills only" (the owner's decisions of December 20, 2026) are the full page's only;
+    // the core page opens as version 1 did either way. The full page's checks here (flows 5, the merge's links, the
+    // matrix's "core off" row) start on Practice and pick any problem, as they were written: both off for them (test/e2e.js
+    // has the same opt-outs, NO_OPEN_CHECKUP and NO_OPEN_ONLY, and the opening's own section)
+    await page.addInitScript('(() => { let v; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return v; }, set(x) { if (x && x.diagnostic) x.diagnostic.openOnLoad = false; if (x && x.progress) x.progress.practiceOpenOnly = false; v = x; } }); })();');
     // version 1 (core on) is no longer the pages' default (December 18, 2026): a core page turns it on here, a matrix row sets its own
     if (!o.cfg && !o.full && !o.teacher) o = Object.assign({}, o, { cfg: 'x.core.on = true;' });
     if (o.teacher && !o.fullTeacher) await page.addInitScript('(() => { Object.defineProperty(window, "StepCheckStudentPage", { configurable: true, get() { return { core: true, cardcode: false, pacing: false }; }, set(v) {} }); })();');

@@ -13,8 +13,10 @@
  *       refresh, locked or coming soon). null: no session is offered.  targetSource(same) -> 'start-here' | 'path' | null.
  *   primary({ doneCount, codeLoaded, checkup, target }) -> 'session' | null
  *       one primary start button per tab: the session, for a new student too (null when `target` is given and empty).
- *       The check-up is optional (the owner's choice, November 2026): it is never the way in, whatever `checkup`,
- *       `doneCount` and `codeLoaded` say; the page shows it as an outlined button of its own.
+ *       The check-up is optional (the owner's choice, November 2026): it is never a tab's start button, whatever `checkup`,
+ *       `doneCount` and `codeLoaded` say; the page shows it as an outlined button of its own. Since the owner's decision of
+ *       December 20, 2026 the full page opens on the quick check-up once a visit, before any practice (src/app.js
+ *       qcOpenInit): that is the page's first screen, not a tab's button, so primary() is unchanged.
  *   reviewCard({ tab, reviewDue, sessionDeclined, codeJustLoaded, sessionOn }) -> true when the separate "Quick review"
  *       card may show: only after "Not today" on the session, or on the tree tab beside a just-loaded save code.
  *
