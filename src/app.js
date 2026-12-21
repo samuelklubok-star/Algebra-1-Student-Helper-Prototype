@@ -164,9 +164,37 @@
   function ownTopic() { return state.topic === 'custom' || linkTypedNow(); }
   // the problems of a topic: the teacher's set in its order (a typed problem as { id, text, typed }), else the bank's
   // problems of that topic
+  // (open skills only: practiceOpenNow, below; a teacher's set is exactly the teacher's problems)
   function topicList(id) {
     if (id === 'link') return linkSet().ids.map(function (pid) { var tx = linkTypedText(pid); return tx != null ? { id: pid, text: tx, typed: true } : practice(pid); }).filter(Boolean);
-    return D.problems.filter(function (p) { return p.topic === id; });
+    return D.problems.filter(function (p) { return p.topic === id && problemOpen(p); });
+  }
+  // Practice follows the skill tree, level by level (the owner's decision of December 20, 2026: progress.practiceOpenOnly
+  // in src/tree-config.js, "open skills only"): on the full page, with the tree's record running, a bank problem is
+  // offered only when its main skill is open on the tree (open, working on it, done, ready for a refresh). The core page
+  // (version 1) and a page with no tree keep every problem. The teacher's set ("From your teacher"), "My own problem" and
+  // "Check my work" are not filtered. How many of a topic's problems wait for a locked skill: topicWaiting.
+  function practiceOpenNow() {
+    var c = window.StepCheckTreeConfig;
+    return !!(c && c.progress && c.progress.practiceOpenOnly) && !coreOn() && progReady();
+  }
+  function skillOpenNow(id) {
+    if (!practiceOpenNow()) return true;
+    var st = nodeStatus(id);
+    return st === 'open' || st === 'working' || st === 'done' || st === 'refresh';
+  }
+  function problemOpen(p) { return !p || !p.skills || !p.skills.length || skillOpenNow(p.skills[0]); }
+  function topicWaiting(id) {
+    if (id === 'link' || !practiceOpenNow()) return 0;
+    return D.problems.filter(function (p) { return p.topic === id && !problemOpen(p); }).length;
+  }
+  // the picker follows the tree: drawn again when the open skills changed since it was drawn (the check-up, a save code,
+  // an unlock check on the tree tab, a skill finished on the sheet)
+  var PICK = { sig: null };
+  function pickerSig() { return practiceOpenNow() && tree.cat ? tree.cat.ids.filter(skillOpenNow).join(',') : ''; }
+  function pickerFresh() {
+    if (!practiceOpenNow() || pickerSig() === PICK.sig) return;
+    renderTabs(); renderTopicBody();
   }
   // Class pacing (ideas step 5, src/links.js unit, src/game.js pace): ?unit=<region> names the skill tree's region the
   // class is on (a region id or one of links.unitAliases in src/steps-config.js). Read once from the address, never stored.
@@ -697,11 +725,20 @@
     coreBarRender();   // K19 x K25: the class line takes the lede's place once it is filled (the class check is asynchronous)
   }
 
+  // The Teacher app (December 20, 2026, the owner's decision): one quiet link to it, at the end of the closed "For
+  // teachers" box, only when the class server sent this page (its status says class totals are on), so never in a
+  // Claude Artifact or a page opened from the files. "teacher" is the server's /teacher beside this page.
+  function teacherAppLink() {
+    var ft = $('for-teachers');
+    if (!ft || $('ft-teacher-app')) return;
+    ft.appendChild(h('p', { class: 'teacher-link', id: 'ft-teacher-app' }, h('a', { href: 'teacher', 'data-i18n': 'ft-teacher-app', text: t('ft-teacher-app') })));
+  }
   function initClasses() {
     if (window.claude) return;   // a Claude Artifact never has a class server
     serverStatus().then(function (st) {
       Classes.available = !!(st && st.classes);
       if (!Classes.available) return;
+      teacherAppLink();
       renderClassBar(); renderTeacher();
       var m = /[?&]class=([^&#]*)/.exec(window.location.search || '');
       if (!m) return;
@@ -818,16 +855,19 @@
   }
 
   // ---------------------------------------------------------------- problem picker
+  // (open skills only: a kind of problem with none open now has no pill, unless it is the one on screen)
+  function openTopics() { return D.topics.filter(function (tp) { return tp.id === state.topic || topicList(tp.id).length > 0; }); }
   function renderTabs() {
+    PICK.sig = pickerSig();
     var ow = featureOn('other-ways');   // K16: Find, Which and Like terms in "Other ways to practice"; "My own problem" stays
-    var modes = [{ id: 'custom', label: t('tab-custom') }].concat(ow && findReady() && !helpOff('find') ? [{ id: 'find', label: t('find-title') }] : [], ow && whichReady() ? [{ id: 'which', label: t('tab-which') }] : [], ow && pathReady() ? [{ id: 'path', label: t('tab-path') }] : []);
+    var modes = [{ id: 'custom', label: t('tab-custom') }].concat(ow && findReady() && !helpOff('find') ? [{ id: 'find', label: t('find-title') }] : [], ow && whichOffered() ? [{ id: 'which', label: t('tab-which') }] : [], ow && pathOffered() ? [{ id: 'path', label: t('tab-path') }] : []);
     if (pfOn()) {
       pfMake();
       // one way in (4.1): the kinds of problem in the first row; the other ways to practice in their own fold
-      renderTabList($('topic-tabs'), linkTopics().concat(D.topics));
+      renderTabList($('topic-tabs'), linkTopics().concat(openTopics()));
       renderTabList($('mode-tabs'), modes);
       pfSync();
-    } else renderTabList($('topic-tabs'), linkTopics().concat(D.topics, modes));
+    } else renderTabList($('topic-tabs'), linkTopics().concat(openTopics(), modes));
   }
   // teacher links: "From your teacher" first, only when the link opened a set
   function linkTopics() { return linkOn() ? [{ id: 'link', label: t('tab-link') }] : []; }
@@ -948,6 +988,9 @@
     // typed problems the engine could not read, or left out (ideas step 2): one kind line with how many
     var skipped = isLink ? linkSet().skipped.length : 0;
     if (skipped) body.appendChild(h('p', { class: 'link-intro link-skipped', id: 'link-skipped', text: skipped === 1 ? t('link-skipped-1') : t('link-skipped', { n: skipped }) }));
+    // open skills only: one kind line when some of this kind's problems wait for skills not open yet (they are left out)
+    var waiting = topicWaiting(state.topic);
+    if (waiting) body.appendChild(h('p', { class: 'field-note pk-waiting', id: 'pk-waiting', 'data-waiting': String(waiting), text: t(all.length ? 'pk-waiting' : 'pk-waiting-none') }));
     var shown = all.filter(function (p) { return !p.pool || open || p.id === state.problemId; });   // closed: only the pool problem being worked on stays
     // a story's button is its title; when two stories in the list share one, each says its main skill under the title,
     // and a number when the skill is shared too, so no two buttons have the same name
@@ -1058,6 +1101,7 @@
     if (id === 'find') { findEnter(); return; }
     if (id !== 'custom') {
       var first = topicList(id)[0];
+      if (!first) { renderAll(); return; }   // open skills only: none of its problems is open now (its list says why)
       state.problemId = first.id;
     }
     resetWork(['']);
@@ -1652,6 +1696,7 @@
     // a solve the tree counts now (a classification or a meaning question counts once its reason or words are in)
     if (!opts.auto && !opts.byModel && r.ok && r.state === 'complete' && !clWaits(r) && !inWaits(r)) celebrateSolve(r, celeDone);
     else if (celeDone.length && !opts.byModel) celebrateSkills(celeDone);
+    if (celeDone.length) pickerFresh();   // open skills only: a skill finished here can open the next ones in the picker
     rgChecked(r, opts);   // "Regents practice": how this work would likely earn credit
     state.confirm = null;   // a "Yes" picture shows for the one check that fixed the line
     if (r.ok) {
@@ -3935,6 +3980,13 @@
     if (W && nx) { CP.touched = true; openList(W.ids, W.ids.indexOf(nx), { kind: W.kind, skill: W.skill, label: W.label }); return; }
     if (W) { renderFeedback(); return; }
     var list = topicList(state.topic);
+    if (!list.length) {   // open skills only: none of this kind is open now: the picker, with its line that says why
+      var f0 = $('pick-fold'); if (f0) f0.open = true;
+      renderTopicBody();
+      var w0 = $('pk-waiting') || $('pick-title');
+      if (w0) { pfReveal(w0); if (!w0.hasAttribute('tabindex')) w0.setAttribute('tabindex', '-1'); w0.focus(); }
+      return;
+    }
     var idx = list.map(function (p) { return p.id; }).indexOf(state.problemId);
     selectProblem(list[(idx + 1) % list.length].id);
     landOnProblem();
@@ -4789,6 +4841,7 @@
     if (!text || wordProblem()) return null;
     if (state.topic === 'path' && !pathPictures()) return null;   // the practice path: pictures only in Finish (V4)
     if (helpOff('explore')) return null;   // "Today's session": not before the first Check of "One more on your own"
+    if (bankTopic() && state.topic !== 'link' && !problemOpen(practice(state.problemId))) return null;   // open skills only: not on a locked skill's problem
     var empty = sheetEmpty(), fresh = !!(state.result && state.result.ok && !state.stale);
     if (!empty && !fresh) return null;
     var key = text + '\n' + (empty ? '' : state.lines.join('\n')) + '\n' + (fresh ? state.result.state : '-');
@@ -5334,6 +5387,13 @@
   // nothing is stored or sent.
   var PATH = { resizeTimer: null };
   function pathReady() { return !!(Fd && CK && E && P && PC); }
+  // open skills only (progress.practiceOpenOnly): the path climbs the levels whose main skill is open on the tree when it
+  // starts, and is offered once its first such level is there
+  function pathLevelsOpen() {
+    var L = (PC && PC.fading && PC.fading.levels) || [];
+    return practiceOpenNow() ? L.filter(function (l) { return !l.skills || !l.skills.length || skillOpenNow(l.skills[0]); }) : L;
+  }
+  function pathOffered() { return pathReady() && pathLevelsOpen().length > 0; }
   function pathStage() { return state.topic === 'path' && state.path && state.pathSet ? state.pathSet.stage : null; }
   function pathPictures() { return pathStage() === 'partial' && !!state.pathSet.pictures; }
   function pathNoCards() { return state.topic === 'path' && !!state.pathSet && !state.pathSet.cards; }
@@ -5347,7 +5407,7 @@
   function pathEnter() {
     if (!pathReady()) return;
     if (!state.path) {
-      state.path = Fd.init({ seed: Math.floor(Math.random() * 2147483646) + 1 });
+      state.path = Fd.init({ seed: Math.floor(Math.random() * 2147483646) + 1, config: practiceOpenNow() ? { fading: { levels: pathLevelsOpen() } } : undefined });
       pathAfter(pathSend({ type: 'start' }), true);
       return;
     }
@@ -5784,7 +5844,7 @@
     },
     example: function () { return raRead([$('feedback-body').querySelector('.exm .exm-card')]); },
     // the check-up card or question: its heading, its words and its problem (not the count, the answer box or the buttons)
-    checkup: function () { var el = $('tree-diag'); return el && !el.hidden ? raRead([el], '.diag-count, .qc-region, .qc-choices, .qc-foot, .qc-done-acts, .keys, .diag-actions, .diag-note') : ''; },
+    checkup: function () { var el = $('tree-diag'); return el && !el.hidden ? raRead([el], '.diag-count, .qc-region, .qc-choices, .qc-foot, .qc-open-load, .qc-done-acts, .keys, .diag-actions, .diag-note') : ''; },
     // "Find the mistake": the problem, then each line of the work by its number, with the mark it has on screen, then
     // the step in hand in its own words (before the lines while a line is looked for, as on screen), the three choices
     // while one is picked, and the hint once it is open. All of it is on screen: the choices are read by their words
@@ -6822,6 +6882,7 @@
       .sort(function (a, b) { return a.level - b.level || a.i - b.i; }).map(function (x) { return x.pid; });
   }
   function practiceSkill(id, opts) {
+    if (!skillOpenNow(id)) { selectSkill(id); return; }   // open skills only: a locked skill shows what it needs first, on the tree
     var v = PG.view(tree.cat, tree.prog, id, today()), solved = (tree.prog.skills[id] || { clean: [] }).clean;
     // never one whose worked lines the "Quick review" showed this visit, nor one finished this visit (in "Today's session"
     // or with help: solving it again would not count, ideas step 9 review); opts.plain: an equation before a story
@@ -7169,13 +7230,16 @@
     var m = /^[\s\S]*?[.!?](\s|$)/.exec(d);
     return (m ? m[0] : d).trim() || skillName(id);
   }
-  function qcStart(region) {
+  function qcStart(region, opts) {
     if (qcBusy()) return;   // never two checks at once (an unlock check or another check-up open)
     // a stopped check-up is kept for the visit, so "Keep going" stays possible after a region check
     if (tree.qc && tree.qc.stopped) tree.qcPaused = tree.qc;
     tree.diagUsed = tree.diagUsed || {};
     var Q = qcPlan(region);
-    tree.qc = { Q: Q, st: QK.init(Q, { done: qcDoneMap(), used: tree.diagUsed }), region: region || null, note: '', typed: '', again: false, finished: false, stopped: false, marked: 0, teacher: false, otherOpen: false };
+    // opening: the check-up the page opens on (qcOpenInit), never a region check
+    tree.qc = { Q: Q, st: QK.init(Q, { done: qcDoneMap(), used: tree.diagUsed }), region: region || null, note: '', typed: '', again: false, finished: false, stopped: false, marked: 0, teacher: false, otherOpen: false,
+      opening: !region && !!(opts && opts.opening) };
+    OPEN.loaded = null;   // the line of a code loaded from the opening check-up goes once another check-up starts
     if (tree.qc.st.screen.kind === 'done') { qcFinish(); return; }
     renderTree();
     renderQuick(true);
@@ -7208,6 +7272,7 @@
     // every item shown or asked is used for the visit, so a retake or a region check gets new questions
     Object.keys(st.used || {}).forEach(function (k) { tree.diagUsed[k] = true; });
     Gq.finished = true; Gq.stopped = !!st.stopped; Gq.result = res;
+    if (Gq.opening && OPEN.state === 'open') OPEN.state = 'finished';   // the opening check-up is over for the visit
     if (!Gq.region) tree.qcTaken = true;   // the whole check-up was taken this visit, even when it found nothing (memory only)
     // what the check-ups found this visit (memory only): for the teacher card, the tutor view and the region offers
     var F = tree.qcFound || (tree.qcFound = { right: [], credited: [], canThen: [], newTo: [], units: {} });
@@ -7270,6 +7335,18 @@
     askLog(AQ, proof);
     qcAct({ type: 'answer', right: right });
   }
+  // how far along the check-up is, never as a count (the owner's rule of December 20, 2026: not like a standardized
+  // test): a few soft dots for the eye (aria-hidden) and one quiet line for a screen reader. The share is the larger of the
+  // cards and the typed questions over their caps, so the dots never run back; the check-up can end before they fill.
+  // (data-card: the card's place, for the page's own checks; never shown or read)
+  function qcDots(Gq) {
+    var st = Gq.st, Q = Gq.Q, N = 5, sc = st.screen || {};
+    var f = Math.min(1, Math.max((st.cards || 0) / (Q.maxCards || 1), (st.questions || 0) / (Q.maxQuestions || 1)));
+    var lit = Math.max(1, Math.min(N, Math.ceil(f * N - 1e-9))), dots = h('span', { class: 'qc-dots__row', 'aria-hidden': 'true' });
+    for (var i = 0; i < N; i++) dots.appendChild(h('span', { class: 'qc-dot' + (i < lit ? ' is-lit' : '') }));
+    return h('p', { class: 'diag-count qc-dots', id: 'qc-count', 'data-lit': String(lit), 'data-card': String(sc.kind === 'card' ? sc.n : Math.max(1, st.cards || 0)) }, dots,
+      h('span', { class: 'sr-only', text: t(f < 0.34 ? 'qc-dots-start' : f < 0.7 ? 'qc-dots-mid' : 'qc-dots-end') }));
+  }
   // one button with an icon (hidden from screen readers) and its words
   function qcBtn(id, cls, icon, words, fn) {
     return h('button', { type: 'button', class: 'btn qc-btn ' + cls, id: id, onclick: fn }, icon ? iconAs(icon, 'qc-btn__icon') : null, h('span', { text: words }));
@@ -7278,8 +7355,10 @@
     var Gq = tree.qc, row = h('div', { class: 'qc-foot' });
     // "Go back" is a small text link (a button that looks like one: it acts on the card), so the card's own choices lead
     if (Gq.st.hist.length) row.appendChild(h('button', { type: 'button', class: 'qc-link', id: 'qc-back', onclick: function () { qcAct({ type: 'back' }); } }, t('qc-back')));
-    row.appendChild(qcBtn('qc-stop', 'btn--quiet', 'pause', t('qc-stop'), function () { qcAct({ type: 'stop' }); }));
-    box.appendChild(row);
+    // (the opening check-up has no "Stop for now": every student does it before any practice, the owner's rule of
+    // December 20, 2026; "Not sure" and "New to me" end it quickly)
+    if (!Gq.opening) row.appendChild(qcBtn('qc-stop', 'btn--quiet', 'pause', t('qc-stop'), function () { qcAct({ type: 'stop' }); }));
+    if (row.childNodes.length) box.appendChild(row);
   }
   // a stopped check-up the student can pick up again this visit: the one on screen, or one kept while a region check ran
   function qcResumable() { return tree.qc && tree.qc.finished && tree.qc.stopped ? tree.qc : tree.qcPaused || null; }
@@ -7302,6 +7381,7 @@
     if (!panel) return;
     var naming = !!(NM && NM.active && tree.view === 'tree');
     panel.classList.toggle('is-qc-focus', qcMode() !== 'full' && qcReady() && qcRunning() && !naming);
+    qcOpenTabs();   // the opening check-up: the tabs are away until its done screen
   }
   function renderQuick(focus) {
     topUpdate();   // a check-up card shortens the top; its start card and done screen don't (proposal 4.6)
@@ -7312,11 +7392,14 @@
     el.setAttribute('aria-label', t('qc-aria'));
     el.classList.add('qc');
     ssRenderTree();   // "Today's session": its start button on this tab shows only while no check-up screen is open
-    var Gq = tree.qc, head = null;
+    var Gq = tree.qc, head = null, openHead = null;
     if (!Gq || (Gq.finished && Gq.closed)) {
-      // the check-up is optional (the owner's choice, November 2026): its buttons here are always outlined, and
-      // "Today's session" is the tab's one filled start button (ssRenderTree, right after this card)
+      // the check-up is optional here (the owner's choice, November 2026): its buttons on this card are always outlined,
+      // and "Today's session" is the tab's one filled start button (ssRenderTree, right after this card). Since December
+      // 20, 2026 the page itself opens on the check-up once a visit (qcOpenInit); after it this card is the way to run it again
       var any = !!tree.qcTaken;   // "again" only once the check-up was really taken this visit (a done skill alone is not that)
+      // a save code loaded from the opening check-up's first card: the line that says so, at the top of the world map
+      if (OPEN.state === 'code' && OPEN.loaded) el.appendChild(h('p', { class: 'field-note save-note qc-open-loaded', id: 'qc-open-loaded', role: 'status', tabindex: '-1', text: t(OPEN.loaded.key, { n: OPEN.loaded.n }) }));
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
       el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro') }));
       var paused = qcResumable();
@@ -7331,10 +7414,13 @@
     }
     if (Gq.region) el.appendChild(h('p', { class: 'eyebrow qc-region', text: t('qc-region-title', { region: branchName(Gq.region) }) }));
     if (Gq.finished) { renderQuickDone(el, focus); return; }
-    var s = Gq.st.screen, max = Gq.Q.maxCards;
+    var s = Gq.st.screen, open1 = qcOpenFirst();
     if (s.kind === 'card') {
-      el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: s.n, max: max }) }));
-      head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill }, mathKeep(qcFirstSentence(s.skill)));
+      // the opening check-up's first card (the owner's decision of December 20, 2026): one heading names the check-up and
+      // says what it is for, and it takes the focus; the card's own heading sits under it, one level down
+      if (open1) { openHead = qcOpenHead(); el.appendChild(openHead); }
+      el.appendChild(qcDots(Gq));
+      head = h(open1 ? 'h4' : 'h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill }, mathKeep(qcFirstSentence(s.skill)));
       el.appendChild(head);
       el.appendChild(h('p', { class: 'qc-ask', text: t('qc-ask') }));
       if (s.sample) el.appendChild(h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label', text: t('qc-example') }), glMark(h('p', { class: 'diag-problem qc-sample__problem', id: 'qc-sample', 'data-key': s.sample.key }, problemNodes(s.sample.text, s.sample.textEs)), glData(s.sample.text, [s.skill])), gdGivenFigs(s.sample.text, s.sample.textEs, el)));
@@ -7343,9 +7429,9 @@
         qcBtn('qc-can', 'btn--primary', 'check', t('qc-can'), function () { qcAct({ type: 'rate', value: 'can' }); }),
         qcBtn('qc-not-sure', 'btn--ghost', 'question', t('qc-not-sure'), function () { qcAct({ type: 'rate', value: 'not-sure' }); }),
         qcBtn('qc-new', 'btn--ghost', 'sparkle', t('qc-new'), function () { qcAct({ type: 'rate', value: 'new' }); })));
-      qcFoot(el);
+      if (open1) qcOpenFoot(el); else qcFoot(el);
     } else if (s.kind === 'question') {
-      el.appendChild(h('p', { class: 'diag-count qc-count', id: 'qc-count', text: t('qc-count', { n: Math.max(1, Gq.st.cards), max: max }) }));
+      el.appendChild(qcDots(Gq));
       head = h('h3', { class: 'qc-head', id: 'qc-head', tabindex: '-1', 'data-skill': s.skill, 'data-kind': s.gate ? 'gate' : s.probe ? 'probe' : s.retry ? 'retry' : 'question', text: t(s.retry ? 'qc-turn-again' : 'qc-turn') });   // a second question of the same skill says it is a new one (no verdict)
       el.appendChild(head);
       el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
@@ -7370,13 +7456,13 @@
       // the check-up's proof (step-asking): a question whose worked solution has more than one line asks for a step of the
       // student's own and the answer, in a box of a few lines; a one-line question keeps the one-line box
       var steps = askProofOn() && !!AQ && !(s.lines != null && s.lines <= 1);
-      el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t(steps ? 'ask-proof-prompt' : 'diag-prompt') }));
+      el.appendChild(h('p', { class: 'field-note', id: 'qc-prompt', text: t(steps ? 'ask-proof-prompt' : 'qc-prompt') }));
       add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
       var like = answerLike(s.text), input = steps ?
         h('textarea', { id: 'qc-answer', class: 'diag-answer qc-answer--steps', rows: '3', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
           'aria-label': t('ask-proof-label'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: t('ask-proof-label'), 'data-steps': 'yes' }) :
         h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-          'aria-label': t('diag-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: like.ph });
+          'aria-label': t('qc-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: like.ph });
       input.value = Gq.typed || '';
       // the box of a few lines: Enter starts a new line, Ctrl+Enter (or the button) sends it
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (!steps || e.ctrlKey || e.metaKey)) { e.preventDefault(); qcAnswer(false); } });
@@ -7404,7 +7490,7 @@
       el.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', 'next', t('qc-next'), function () { qcAct({ type: 'next' }); })));
       qcFoot(el);
     }
-    if (focus && head) head.focus();
+    if (focus && head) (openHead || head).focus();
   }
   function renderQuickDone(el, focus) {
     var Gq = tree.qc, n = Gq.marked, shown = qcShown();
@@ -7500,6 +7586,82 @@
           var b = document.querySelector('[data-key="nav-map"]');
           if (b) b.focus();
         } }, t('qc-region-not-now'))));
+  }
+
+  // ---- the opening check-up (the owner's decision of December 20, 2026: "the app starts with the diagnostic"; it reverses
+  // the November 2026 rule that the check-up is optional and never the way in). On the full page (core off; the core page,
+  // version 1, opens as it did) a fresh load opens on the Skill tree tab with the quick check-up's first card, in focus
+  // mode, with no history entry, the focus on one heading that names the check-up and says what it is for. No skip (the
+  // owner's rule): every student does it before any practice, so while it runs the tabs are away and Practice waits
+  // (showView), and it has no "Stop for now"; "Not sure" and "New to me" end it quickly. Under the first card: "I have a
+  // save code" (the save box's own logic, saveLoadBox and loadCode: a code that loads ends the check-up and shows the
+  // world map with the line that says so; one that does not read gets the box's own kind line). Its done screen is the
+  // usual one ("Your starting point: …", "Start today's session"). Not opened: a teacher's link that chooses problems
+  // (diagnostic.openSkip in src/tree-config.js: ?set=, ?p=, ?skill=, ?standard=), openOnLoad false, the full check-up's
+  // mode, or no tree on the page. OPEN.state: null (not opened), 'open', 'code' or 'finished'; memory only, so the
+  // check-up never opens again this visit and a reload opens it again. Nothing is stored or sent.
+  // code: the save box is open; typed: what is typed in it; note: its kind line; loaded: the loaded line on the map
+  var OPEN = { state: null, code: false, typed: '', note: null, loaded: null };
+  function qcOpenCfg() { var c = window.StepCheckTreeConfig; return (c && c.diagnostic) || {}; }
+  // a teacher's link that chooses problems is in the address (any of diagnostic.openSkip as a query key)
+  function qcOpenLink() {
+    var q = String(window.location.search || ''), keys = qcOpenCfg().openSkip || [];
+    return keys.some(function (k) { return new RegExp('[?&]' + String(k).replace(/[^A-Za-z0-9_-]/g, '') + '=').test(q); });
+  }
+  function qcOpenWanted() {
+    return !!qcOpenCfg().openOnLoad && !coreOn() && featureOn('tree') && treeReady() && qcReady() && qcMode() === 'quick' && !qcOpenLink();
+  }
+  // on load (boot): the tree tab with no history entry (Back leaves the page, as from any first screen), then the check-up
+  function qcOpenInit() {
+    if (!qcOpenWanted()) return;
+    OPEN.state = 'open';
+    if (tree.view !== 'tree') showView('tree', false, false, true);
+    qcStart(null, { opening: true });   // (a check-up with nothing to ask shows its done screen at once: qcFinish)
+    if (!tree.qc) { OPEN.state = null; showView('practice'); }   // it could not start: the page as it opens without it
+  }
+  // the opening check-up is running (its done screen not reached): the tabs are away and Practice waits
+  function qcOpenHolds() { var Gq = tree.qc; return !!(Gq && Gq.opening && !Gq.finished); }
+  // the opening check-up's first card is on screen (no card answered yet)
+  function qcOpenFirst() { return qcOpenHolds() && !tree.qc.st.hist.length && !!tree.qc.st.screen && tree.qc.st.screen.kind === 'card'; }
+  // the tab row and the page's class follow it (src/style.css .page.is-opening)
+  function qcOpenTabs() { var pg = document.querySelector('.page'); if (pg) pg.classList.toggle('is-opening', qcOpenHolds()); }
+  // the one heading: the check-up's name, then what it is for (one name for a screen reader, which hears both first)
+  function qcOpenHead() {
+    return h('h3', { class: 'qc-open', id: 'qc-open-title', tabindex: '-1' },
+      h('span', { class: 'qc-open__name', text: t('qc-title') }), h('span', { class: 'sr-only', text: ': ' }),
+      h('span', { class: 'qc-open__why', id: 'qc-open-why', text: t('qc-open-why') }));
+  }
+  // the first card's foot: "I have a save code" (quiet), and the save box under it while it is open
+  function qcOpenFoot(box) {
+    var row = h('div', { class: 'qc-foot qc-open-foot' });
+    if (saveReady()) {
+      var b = qcBtn('qc-open-code', 'btn--quiet', 'unlock', t('qc-open-code'), function () {
+        OPEN.code = !OPEN.code;
+        renderQuick(false);
+        var to = OPEN.code ? $('qc-open-input') : $('qc-open-code');
+        if (to) to.focus();
+      });
+      b.setAttribute('aria-expanded', OPEN.code ? 'true' : 'false');
+      if (OPEN.code) b.setAttribute('aria-controls', 'qc-open-load');
+      row.appendChild(b);
+    }
+    if (row.childNodes.length) box.appendChild(row);
+    if (!OPEN.code || !saveReady()) return;
+    var L = saveLoadBox({ ids: { box: 'qc-open-load', input: 'qc-open-input', load: 'qc-open-go', note: 'qc-open-note' }, cls: 'qc-open-load', typed: OPEN.typed, note: OPEN.note,
+      onType: function (v) { OPEN.typed = v; }, onLoad: function (v) { OPEN.typed = v; loadCode(v, 'open'); } });
+    if (L.note) L.box.appendChild(L.note);
+    box.appendChild(L.box);
+  }
+  // the check-up the page opened ends without a result (a save code loaded): the items its card showed stay used for the
+  // visit (as for any check-up), and the tree tab's check-up card is the optional one again
+  function qcOpenEnd(how) {
+    var Gq = tree.qc;
+    if (Gq && Gq.opening && !Gq.finished) {
+      Object.keys(Gq.st.used || {}).forEach(function (k) { tree.diagUsed[k] = true; });
+      tree.qc = null;
+    }
+    OPEN.state = how; OPEN.code = false; OPEN.note = null; OPEN.typed = '';
+    qcOpenTabs();
   }
 
   // ---- the unlock check for a locked skill (part 2, section 6): StepCheckUnlock (src/unlock.js) plans a few typed
@@ -7631,13 +7793,22 @@
     (tree.codesMade || (tree.codesMade = {}))[code] = visitEarned();
     return code;
   }
-  function loadCode(text) {
-    var res = SC.decode(text);
+  // place 'open': typed in the opening check-up's save box (qcOpenFoot): its own kind line on a code that does not read,
+  // and a code that loads ends the check-up and shows the world map with the loaded line at its top (qc-open-loaded)
+  function loadCode(text, place) {
+    var res = SC.decode(text), opening = place === 'open';
     if (!res.ok) {
       // a card code typed here (the two look alike, and both are on the closing screen of "Today's session"): say which
       // code it is, so the student looks for the other one instead of checking each letter of this one
       var isCard = res.reason !== 'empty' && res.reason !== 'newer' && CC && CC.decode(text).ok;
-      tree.saveNote = { key: res.reason === 'empty' ? 'save-empty' : res.reason === 'newer' ? 'save-newer' : isCard ? 'save-is-card' : 'save-typo', bad: true };
+      var bad = { key: res.reason === 'empty' ? 'save-empty' : res.reason === 'newer' ? 'save-newer' : isCard ? 'save-is-card' : 'save-typo', bad: true };
+      if (opening) {
+        OPEN.note = bad;
+        renderQuick(false);
+        if ($('qc-open-note')) $('qc-open-note').focus();
+        return;
+      }
+      tree.saveNote = bad;
       renderSave(true);
       return;
     }
@@ -7655,7 +7826,10 @@
     sn.abilities.forEach(function (a) { if (m.abilities.indexOf(a) < 0) m.abilities.push(a); });
     if (sn.streak > m.streak) { m.streak = sn.streak; m.streakDay = sn.day > today() ? today() : sn.day; }   // a code dated after today counts as today (review 8-7)
     if (gameReady()) gameAbilities();
-    tree.saveNote = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : sn.done.length ? 'save-loaded' : 'save-loaded-none', n: sn.done.length };   // no done skill: not "0 done skills" (ideas step 9 review)
+    var loaded = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : sn.done.length ? 'save-loaded' : 'save-loaded-none', n: sn.done.length };   // no done skill: not "0 done skills" (ideas step 9 review)
+    // from the opening check-up the line shows once, at the top of the map (OPEN.loaded), not again beside the tree's box
+    tree.saveNote = opening ? null : loaded;
+    if (opening) { qcOpenEnd('code'); OPEN.loaded = loaded; } else OPEN.loaded = null;
     tree.startHere = []; tree.codeLoaded = true; saveSeen();   // trial step 4: the loaded code's skills are kept; step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
@@ -7663,7 +7837,8 @@
     else tree.codeDay = sn && sn.day ? sn.day : tree.codeDay || null;   // (a session is on: its own review step asks instead)
     renderTree();
     renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
-    renderSave(true);
+    renderSave(!opening);
+    if (opening) { renderQuick(false); if ($('qc-open-loaded')) $('qc-open-loaded').focus(); }   // (renderTree left the box alone while it had the focus)
   }
   // Trial step 4, keeping progress between visits. The page still stores nothing, so the save code is the only way
   // across; two things make it harder to lose:
@@ -7734,20 +7909,28 @@
     el.appendChild(h('h3', { id: 'save-title', text: t('save-title') }));
     el.appendChild(h('p', { text: t('save-text') }));
     el.appendChild(saveCodeRow(code, { code: 'save-code', copy: 'save-copy' }, function (ok) { tree.saveNote = { key: ok ? 'save-copied' : 'save-copy-failed' }; renderSave(true); }));
-    var bad = !!(tree.saveNote && tree.saveNote.bad);   // a code that did not load: the box says so, and the note is its description
-    var input = h('input', { type: 'text', id: 'save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
-      placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'save-note' : null });
-    input.value = tree.saveTyped || '';
-    input.addEventListener('input', function () { tree.saveTyped = input.value; });
-    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadCode(input.value); } });
-    el.appendChild(h('div', { class: 'save-load' }, h('label', { for: 'save-input', text: t('save-load-label') }),
-      h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: 'save-load', onclick: function () { loadCode(input.value); } }, t('save-load')))));
-    var N = tree.saveNote;
-    if (N) {
-      var note = h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: 'save-note', role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) });
-      el.appendChild(note);
-      if (focusNote && N.key !== 'save-copied') note.focus();
+    var N = tree.saveNote, L = saveLoadBox({ ids: { input: 'save-input', load: 'save-load', note: 'save-note' }, typed: tree.saveTyped, note: N,
+      onType: function (v) { tree.saveTyped = v; }, onLoad: function (v) { loadCode(v); } });
+    el.appendChild(L.box);
+    if (L.note) {
+      el.appendChild(L.note);
+      if (focusNote && N.key !== 'save-copied') L.note.focus();
     }
+  }
+  // "Have a save code? Type it here.": the label, the text box and "Load my tree", and the line under them (o.note: a
+  // code that did not load makes the box invalid, described by that line). The tree's box and the opening check-up's
+  // (qcOpenFoot) are both this. o: { ids: { box, input, load, note }, cls, typed, note, onType(value), onLoad(value) }
+  function saveLoadBox(o) {
+    var ids = o.ids, N = o.note, bad = !!(N && N.bad);   // a code that did not load: the box says so, and the note is its description
+    var input = h('input', { type: 'text', id: ids.input, class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+      placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? ids.note : null });
+    input.value = o.typed || '';
+    input.addEventListener('input', function () { o.onType(input.value); });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); o.onLoad(input.value); } });
+    var box = h('div', { class: 'save-load' + (o.cls ? ' ' + o.cls : ''), id: ids.box || null }, h('label', { for: ids.input, text: t('save-load-label') }),
+      h('div', { class: 'save-row' }, input, h('button', { type: 'button', class: 'btn btn--ghost', id: ids.load, onclick: function () { o.onLoad(input.value); } }, t('save-load'))));
+    var note = N ? h('p', { class: 'field-note save-note' + (N.bad ? ' save-note--bad' : ''), id: ids.note, role: 'status', tabindex: '-1', text: t(N.key, { n: N.n }) }) : null;
+    return { box: box, note: note };
   }
 
   // ---- the game layer (T5): StepCheckGame (src/game.js; numbers in the `game` section of src/tree-config.js). XP,
@@ -8454,7 +8637,12 @@
   var WM = window.StepCheckWhich, WMC = NXC.which || null;
   var WMS = { st: null, cur: null, attempt: null };   // the record, the mixed problem on the sheet (the setProblem effect), its attempt
   function whichReady() { return !!(featureOn('which') && WM && WMC && progReady()); }
-  function whichUnlocked() { return whichReady() && WM.unlocked(tree.prog, tree.cat); }
+  // open skills only (progress.practiceOpenOnly): the topic is offered once the skills of its rule are open on the tree,
+  // and its mixed set (equations of every mixed skill) once each of those is open too; whichClosedSkill names the first
+  // mixed skill still locked
+  function whichOffered() { return whichReady() && (WMC.unlockAfter || []).every(skillOpenNow); }
+  function whichClosedSkill() { return (WMC.mixedSkills || []).filter(function (id) { return !skillOpenNow(id); })[0] || null; }
+  function whichUnlocked() { return whichReady() && WM.unlocked(tree.prog, tree.cat) && !whichClosedSkill(); }
   function whichNoSheet() { return state.topic === 'which' && !WMS.cur; }
   function whichView() { return whichReady() && WMS.st ? WM.view(WMS.st) : null; }
   function whichPickerUp() { var v = state.topic === 'which' && WMS.cur ? whichView() : null; return !!(v && v.mixed && v.mixed.awaiting); }
@@ -8582,7 +8770,9 @@
         }
         ul.appendChild(li);
       });
-      box.appendChild(h('div', { class: 'which-locked', id: 'which-locked' }, h('p', { class: 'which-locked__lead', text: t('wm-locked-lead') }), ul));
+      var closed = WM.unlocked(tree.prog, tree.cat) ? whichClosedSkill() : null;   // the rule is met; a mixed skill is not open on the tree yet
+      box.appendChild(h('div', { class: 'which-locked', id: 'which-locked' }, h('p', { class: 'which-locked__lead', text: t('wm-locked-lead') }), ul,
+        closed ? h('p', { class: 'which-locked__tree', id: 'which-locked-tree', text: t('wm-locked-tree', { skill: skillName(closed) }) }) : null, closed ? goList([closed]) : null));
       return;
     }
     var v = whichView();
@@ -8689,7 +8879,7 @@
   }
   // the small box on the three tree nodes: the way in, or the unlock rule while locked
   function whichTreeBox(el, id) {
-    if (!whichReady()) return;
+    if (!whichOffered()) return;
     var ids = (WMC.unlockAfter || []).concat(WMC.mixedSkills || []);
     if (ids.indexOf(id) < 0) return;
     var open = whichUnlocked(), box = h('div', { class: 'tree-which', 'data-which': open ? 'open' : 'locked' }, h('h4', { text: t('wm-tree-title') }));
@@ -8749,7 +8939,8 @@
     return FMS.has[id];
   }
   function fmSolves(id) { var r = progReady() ? tree.prog.skills[id] : null; return r ? (r.clean || []).length + (r.helped || []).length : 0; }
-  function fmOffered(id) { return findReady() && FM.offered(nodeStatus(id), fmSolves(id)); }
+  // (open skills only: never a locked skill's round, even after a solve of one of its problems this visit)
+  function fmOffered(id) { return findReady() && skillOpenNow(id) && FM.offered(nodeStatus(id), fmSolves(id)); }
   function fmSpotted(id) { return FM.spottedBySkill(FMS.rows)[id] || 0; }
   function fmView() { return findReady() && FMS.st ? FM.view(FMS.st) : null; }
   // the round's bank problem: its words for the screen, and its hidden text read by the engine for the leak guard and
@@ -9691,7 +9882,9 @@
   // plan and runs the flow; this section shows it and carries out its effects. The math engine decides everything.
   //  - One way in (Reviewer 2): each tab has ONE primary start button (ssWay): "Start today's session", for a new student
   //    too (the owner's choice, November 2026: the quick check-up is optional). The check-up is an outlined button of its
-  //    own, on both tabs and at any time (ssOptRender under this box; the tree tab's check-up card), never the way in.
+  //    own, on both tabs and at any time (ssOptRender under this box; the tree tab's check-up card), never a tab's start
+  //    button. Since December 20, 2026 the full page opens on it once a visit (qcOpenInit, the opening check-up, before
+  //    any practice); its done screen's one filled button is this session's start.
   //    The quest box and "Next on your path" get a plain button that opens the session (renderGame),
   //    and the session is today's quest: the quest is done when the session ends or by its old rule, whichever comes first.
   //  - The target skill: the check-up's first starting-point skill that is not done, else the next skill on the path.
@@ -10128,8 +10321,9 @@
     if (SSN.photoHid && !coach) setupPhoto();
     SSN.photoHid = coach;
   }
-  // The optional check-up on the Practice tab (the owner's choice, November 2026): one outlined button right under the
-  // session's box, "Check what I already know (optional)" with "About {minutes} minutes. Skip it if you like." under it;
+  // The optional check-up on the Practice tab (the owner's choice, November 2026; since December 20 the page opens on the
+  // check-up first, and this button is the way to run it again): one outlined button right under the
+  // session's box, "Check what I already know (optional)" with "A few quick cards. Skip it if you like." under it;
   // "Run the quick check-up again" only once the check-up was taken this visit (a skill done by practice or a save code
   // is not that: she still sees the first offer); "Back to the quick check-up" while
   // one is open or stopped for now. Never filled (it is outside #ss-box, so checkLook never fills it), and away while a
@@ -11864,7 +12058,9 @@
   function rgPreview() {
     var n = RGS.n + 1, sig = n + '|' + (RGS.mix ? 1 : 0) + '|' + tree.cat.ids.map(rgStatusOf).join(',');
     if (RGS.preview && RGS.preview.sig === sig) return RGS.preview.set;
-    var set = RG.set({ items: RGI, seed: rgSeed(), statusOf: rgStatusOf, mixAll: RGS.mix, setNumber: n });
+    // open skills only (progress.practiceOpenOnly): "Mix in every topic" (and the set that mixes in by itself) draws on
+    // the questions of skills open on the tree, never a locked one's
+    var set = RG.set({ items: practiceOpenNow() ? RGI.filter(function (it) { return !it.skills || !it.skills.length || skillOpenNow(it.skills[0]); }) : RGI, seed: rgSeed(), statusOf: rgStatusOf, mixAll: RGS.mix, setNumber: n });
     RGS.preview = { sig: sig, set: set };
     return set;
   }
@@ -12435,9 +12631,11 @@
   }
 
   // ---- the tabs
-  // fromTree: the tree asked (a tree link being drawn), so it draws itself right after
-  function showView(name, focusTab, fromTree) {
+  // fromTree: the tree asked (a tree link being drawn), so it draws itself right after. noHistory: no history entry (the
+  // opening check-up on load: the page's first screen, so Back leaves the page as from any first screen)
+  function showView(name, focusTab, fromTree, noHistory) {
     if (!treeReady()) name = 'practice';
+    else if (name === 'practice' && qcOpenHolds()) return;   // the opening check-up comes before any practice (no skip)
     var was = tree.view;
     // leaving the tree tab closes the skill's drawer (on a phone a fixed sheet that would cover the check-up's buttons
     // when the tab comes back); quietly: no history entry, no focus move
@@ -12460,6 +12658,7 @@
     if (focusTab) $('view-tab-' + name).focus();
     topUpdate();   // the full top on the map, a shorter one during a check-up card or a problem (proposal 4.6)
     if (name === 'practice') ssRender();   // "Today's session": the one start button follows what happened on the tree tab (a check-up begun or ended)
+    if (name === 'practice') pickerFresh();   // open skills only: the picker follows what opened on the tree tab
     // the tree asked (Back, Forward or a typed link): the explorer draws its view next, in the page's language, and
     // the rest of the tab (the rocket bar, the quest, the missions, the save code, ...) is drawn fresh here
     if (name === 'tree' && fromTree && was !== 'tree') {
@@ -12472,7 +12671,7 @@
       if (tree.x && tree.start) { var ask = tree.start; tree.start = null; tree.x.show(ask, { push: false }); }
       // the address shows the tree's view, so a link to it works; a new history entry, so Back returns to Practice
       var sh = tree.x ? tree.x.shown() : null;
-      if (sh && window.location.hash !== sh) { try { window.history.pushState(null, '', sh); } catch (e) { /* fine */ } }
+      if (sh && !noHistory && window.location.hash !== sh) { try { window.history.pushState(null, '', sh); } catch (e) { /* fine */ } }
     }
   }
   // a tree link: #map, #branch-<region>, #skill-<id> (any other hash is left alone)
@@ -12677,7 +12876,9 @@
     renderGame();
     ssRenderTree();   // "Today's session": the one start button of the world map
     // a question in progress keeps its input as it is
-    if (qcMode() === 'full' || !QK ? !tree.diag || tree.diag.finished : !(qcRunning() && tree.qc.st.screen.kind === 'question')) renderDiag();
+    // (and a code being typed in the opening check-up's save box stays as it is)
+    var typingCode = !!(document.activeElement && document.activeElement.id === 'qc-open-input');
+    if (qcMode() === 'full' || !QK ? !tree.diag || tree.diag.finished : !(qcRunning() && tree.qc.st.screen.kind === 'question') && !typingCode) renderDiag();
     if (!document.activeElement || !$('tree-save').contains(document.activeElement)) renderSave();   // typing a code: left as it is
   }
   function renderTreeLegend() {
@@ -14387,7 +14588,7 @@
     var W = state.walk;
     if (W && W.ids && W.ids.indexOf(state.problemId) >= 0) return W;
     var p = bankTopic() ? practice(state.problemId) : null, sk = p && p.skills && p.skills[0];
-    if (!sk || p.topic === 'regents') return null;
+    if (!sk || p.topic === 'regents' || !skillOpenNow(sk)) return null;   // open skills only: Next never walks a locked skill
     var ids = skillOrderOf(sk);
     return ids.indexOf(p.id) >= 0 ? { kind: 'skill', skill: sk, ids: ids } : null;
   }
@@ -15170,6 +15371,7 @@
     AI.init(aiShow).then(aiShow, function () { AI.checked = true; aiShow(); });   // never "connecting…" for good (review 14a-9)
     initClasses();
     openTreeLink();   // a tree link (#map, #branch-…, #skill-…) opens the tree tab; Practice stays as it is underneath
+    qcOpenInit();   // the opening check-up (December 20, 2026): the quick check-up's first card, unless a teacher's link chose problems
     mkInit();   // K24: "Make a link for my class" (the teacher's link itself opened above, before the opening problem)
     skipInit();       // K22: "Skip to my work", and line 1 takes the focus on a wide screen with a fine pointer (empty sheet only)
   }
