@@ -2413,7 +2413,6 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app :is(.hint-tag, .ex-tag, .story-tag, .example-note, .row-badge, .look-box__note, .pm-of, .found__title, .exm-level,
   .lost-note, .lost-legend__key, .qc-open__why, .qc-sample__label, .find-lede, .find-intro, .find-line__mark, .rg-eyebrow, #rg-eyebrow, .rg-part,
   .gl-pop__tag, .school-note, .eyebrow, .ss-line, .cl-why__mark) { font-style: normal; }
-.te-student :is(.te-badge--here, .te-row__label) { font-style: normal; }
 .page--app .hint[data-sign] ~ .hint[data-sign]::after { content: none; }
 #qc-new svg, #qc-new .icon { display: none; }
 .page--app :is(.find-xp, .tree-find__n, .nm-xp, .nm-lit, .tree-strip__named, .tree-named, .tree-node__named, .tree-node__start) :is(svg, .icon, .ico) { display: none; }
@@ -2421,8 +2420,6 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app :is(.us-skill, .nm-chip, .nm-count, .nm-row__icon, .nm-chip__x) { border-radius: var(--radius); }
 .page--app .us-skill :is(svg, .icon) { display: none; }
 .page--app .tree-node__start { background: none; color: var(--ink-2); padding: 0; font-weight: 600; }
-.te-student .te-badge--here { border-left: 0; padding: 0; font-weight: 600; color: var(--ink-2); }
-.te-student .te-badge--here :is(svg, .te-ico) { display: none; }
 @media (forced-colors: active) { .page--app .tree-node__start { forced-color-adjust: auto; background: none; color: CanvasText; } }
 .page--app .session .chip { display: inline; border: 0; border-radius: 0; padding: 0; background: none; font-weight: 400; min-height: 0; }
 .page--app .session .chip + .chip::before { content: ' \00b7 '; content: ' \00b7 ' / ''; color: var(--ink-3); }
@@ -3137,6 +3134,9 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .te-student .te-line { stroke: CanvasText; }
 }
 @container (max-width: 520px) { .te-student .te-skill, .te-student .te-st-locked .te-skill, .te-student .te-st-done .te-skill, .te-student .te-st-refresh .te-skill { font-size: 1rem; } }
+.te-student .te-badge--here { border-left: 0; padding: 0; font-style: normal; font-weight: 600; color: var(--ink-2); }
+.te-student .te-badge--here :is(svg, .te-ico) { display: none; }
+.te-student .te-row__label { font-style: normal; }
 
 </style>
 <div class="page page--app">

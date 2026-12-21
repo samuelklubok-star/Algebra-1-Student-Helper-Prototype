@@ -480,3 +480,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .te-student .te-line { stroke: CanvasText; }
 }
 @container (max-width: 520px) { .te-student .te-skill, .te-student .te-st-locked .te-skill, .te-student .te-st-done .te-skill, .te-student .te-st-refresh .te-skill { font-size: 1rem; } }
+/* second pass: "You are here" is words, upright, with no icon and no amber stripe; the row labels are upright too */
+.te-student .te-badge--here { border-left: 0; padding: 0; font-style: normal; font-weight: 600; color: var(--ink-2); }
+.te-student .te-badge--here :is(svg, .te-ico) { display: none; }
+.te-student .te-row__label { font-style: normal; }
