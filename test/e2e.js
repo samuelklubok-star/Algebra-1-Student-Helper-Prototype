@@ -20458,7 +20458,7 @@ let browser;
     await page.click('#btn-check');
     await askHint(page);
     const abcWrongFb = await text(page, '#feedback-body');
-    ok('no-AI: a sign slip in an a, b, c line gets the usual mark and the sign-slip question', isWrongMark((await marks(page, 1))[0]) && abcWrongFb.includes('Line 1 doesn’t follow from the problem.') && abcWrongFb.includes('Which signs changed between the problem and line 1?'), abcWrongFb.slice(0, 300));
+    ok('no-AI: a sign slip in an a, b, c line gets the usual mark and the sign-slip question', isWrongMark((await marks(page, 1))[0]) && abcWrongFb.includes('The slip: the sign of a term.') /* (second pass: the general "doesn't follow" is not said under the heading) */ && abcWrongFb.includes('Which signs changed between the problem and line 1?'), abcWrongFb.slice(0, 300));
     // "0x = −1" is read as 0·x = −1 where the x terms cancel
     await page.fill('#custom-problem', 'Solve 2x + 6 = 2x + 5');
     await useTyped(page);
@@ -20613,7 +20613,8 @@ let browser;
     await page.click('#btn-check');
     await page.fill('#explain-text', 'I subtracted 6 from both sides to keep it balanced.');
     await page.click('text=Check my explanation');
-    await page.waitForSelector('text=Nice reasoning');
+    // (second pass of the redesign: no praise word before a good reason; the coach's own words are the feedback)
+    await page.waitForSelector('text=keeps the equation balanced');
     ok('AI: explanation feedback shown', (await text(page, '#feedback-body')).includes('keeps the equation balanced'));
     // photo flow
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -21371,7 +21372,7 @@ let browser;
     await page.waitForSelector('#explore .explain-fb');
     const fb = await page.$eval('#explore .explain-fb', (e) => e.textContent);
     const call = await page.evaluate(() => window.__calls.filter((c) => c.kind === 'why').pop());
-    ok('AI: the own-words reason goes through the AI object (task explain) and the reply is shown', fb === 'Nice reasoning. Yes! 3x and −x are both x terms, so they count the same thing.' &&
+    ok('AI: the own-words reason goes through the AI object (task explain) and the reply is shown', fb === 'Yes! 3x and −x are both x terms, so they count the same thing.' &&
       call && call.task === 'explain' && call.input.includes('They both have x') && call.input.includes('Question: Last question: why do 3x and −x go together?'), fb + ' ' + JSON.stringify(call && call.task));
     ok('AI: the reply is read once on the panel\'s status line', (await exView(page)).status === fb);
     await teacherSwitch(page, '#teacher-toggle', true);
