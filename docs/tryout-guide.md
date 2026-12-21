@@ -18,7 +18,7 @@ Do this two or three days ahead. It takes about an hour.
 
 | Way | What students need | What you get |
 |---|---|---|
-| The class server (`npm run serve`; the README's "AI coach server" says how to run it) | A link. No account. | Everything in this guide, with a class code and your class dashboard. |
+| The class server (`npm run serve`; the README's "AI coach server" says how to run it) | A link. No account. | Everything in this guide, with a class code and your class dashboard in the Teacher app (`/teacher`). |
 | Any web host, with `dist/standalone.html` and `dist/teacher.html` side by side | A link. No account. | Links, pacing, print sheets and card codes. No class code and no dashboard, so no reteach box. |
 | The Claude Artifact link | A Claude account | A way for you and other adults to try the app first. Not for students. |
 
@@ -34,13 +34,16 @@ now, so the hints come from the checker’s own list.**
 
 ### 2. Make a class code (class server only)
 
-Open `/teacher` and press **Make a class code**. Save the private dashboard link right away: a lost link can't be
-recovered. The class code counts problems for the whole class. It never holds a name.
+Open the Teacher app at `/teacher` and press **Make a class code** under **Make a new class**. Save the class code and
+the teacher key it shows right away (**Copy the code and key**, or **Print**): you sign in with them, and a lost key
+can't be recovered. The private sign-in link on that screen is optional (one click to sign in; it carries the key, so
+keep it private). The class code counts problems for the whole class. It never holds a name. Next time, open
+`/teacher` and sign in under **Sign in to your class**; **Sign out** (top right) when you leave a shared computer.
 
 ### 3. Make the week's link
 
-Open your private dashboard link (or `dist/teacher.html` with no server) and go to **Make a link for my class**. It is
-not on the screen that shows a new class code.
+Sign in to your class in the Teacher app (or open `dist/teacher.html` with no server) and go to **Make a link for my
+class**. It is not on the screen that shows a new class code.
 
 1. Check that your class code is in **Class code (optional)**. On your dashboard it is there already.
 2. Pick the unit you are teaching in **Unit (optional)**. This is the pacing link. Each student's "Today's session"
@@ -171,7 +174,7 @@ one: a code from an earlier day does not have what came after it.
 
 ### The reteach box (class server)
 
-Open your dashboard link and pick **Last 7 days**. **What to reteach tomorrow** shows the three mistakes that came up
+Sign in to your class in the Teacher app and pick **Last 7 days**. **What to reteach tomorrow** shows the three mistakes that came up
 most. Each has one question to ask the class and three warm-ups, easiest first (open **Warm-ups (3)**). **Print for the
 board** prints them for Monday; the answers come last, on a page of their own. With fewer than 5 slips in the week, the
 box says so in one line.

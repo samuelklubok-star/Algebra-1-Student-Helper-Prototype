@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Teacher dashboard · Algebra Step Checker</title>
+<title>Teacher app · Algebra Step Checker</title>
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2321,17 +2321,50 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   body.t-printing .t-print { display: block !important; color: var(--ink); background: var(--sheet); }
 }
 
+/* The Teacher app (December 2026): the header's line about the student app, the sign-in screen and the new class's
+   sign-in card. Colors from the tokens only. */
+.t-for { color: var(--ink-2); font-size: var(--step--1); }
+.t-for a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
+/* "Sign in to your class" beside "Make a new class": two columns where they fit, one under the other on a phone */
+.t-gate { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1.25rem; align-items: start; min-width: 0; }
+.t-signin { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
+.t-si-input { width: 100%; max-width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm);
+  padding: .55rem .7rem; background: var(--sheet); color: var(--ink); font-size: var(--step-0); }
+.t-si-code { max-width: 12rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+.t-si-row { flex-wrap: nowrap; }
+.t-si-row .t-si-key { flex: 1 1 auto; width: auto; font-family: var(--font-math); font-variant-numeric: slashed-zero; letter-spacing: .04em; }
+.t-si-row .t-si-show { flex: none; align-self: stretch; }
+.t-si-msg:empty { display: none; }
+.t-si-input[aria-invalid="true"] { border-color: var(--warn); border-width: 2px; }
+/* the new class's code and key, once, big enough to copy by hand */
+.t-cred { margin: 0; display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.t-cred__row { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.t-cred dt { font-weight: 700; color: var(--ink-2); font-size: var(--step--1); }
+.t-cred dd { margin: 0; min-width: 0; }
+.t-key { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; font-weight: 700; font-size: clamp(1.15rem, 4.6vw, 1.6rem); letter-spacing: .06em; word-spacing: .3em;
+  color: var(--ink); background: var(--sheet); border: 2px dashed var(--rule-strong); border-radius: var(--radius-sm); padding: .35rem .6rem; overflow-wrap: anywhere; width: fit-content; max-width: 100%; box-sizing: border-box; }
+.t-save { color: var(--ink); }
+@media print {
+  body.t-printing .t-print .t-key { border-color: currentColor; }
+}
+
 </style>
 </head>
 <body>
 <div class="page">
-  <header class="masthead">
+  <!-- The Teacher app (December 20, 2026, the owner's decision): its own name, a line saying it is for teachers and
+       where students go, and on a class's dashboard "Sign out" (src/teacher.js heads(), signOut()). -->
+  <header class="masthead t-head">
     <div class="masthead__top">
-      <span class="eyebrow">Algebra Step Checker &middot; For teachers</span>
-      <a class="btn btn--quiet lang-btn t-noprint" href="/">Student page</a>
+      <span class="eyebrow">Algebra Step Checker &middot; Teacher app</span>
+      <span class="masthead__tools t-noprint">
+        <a class="btn btn--quiet lang-btn" id="t-student-app" href="/">Student app</a>
+        <button type="button" class="btn btn--quiet lang-btn" id="t-signout" hidden>Sign out</button>
+      </span>
     </div>
-    <h1 id="t-title">Class totals</h1>
-    <p class="lede" id="t-lede">See how your class is doing without collecting names or student work.</p>
+    <h1 id="t-title" tabindex="-1">Teacher app</h1>
+    <p class="t-for" id="t-for">For teachers. Students use the student app at <a id="t-student-url" href="/">the student page</a>.</p>
+    <p class="lede" id="t-lede">Sign in to see how your class is doing. No names or student work are collected.</p>
   </header>
   <main class="t-main" id="t-main"></main>
   <p class="sr-only" id="t-status" aria-live="polite"></p>
@@ -15738,6 +15771,16 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
  * scripts/link-maker-data.js's (window.StepCheckLinkMaker). The worksheet is never sent. "Read a card code" (ideas step
  * 6): a student's closed hand-off card as a short code, typed here and drawn with the student page's own renderer
  * (src/cardcode.js); read in the browser, stored and sent nowhere.
+ * The Teacher app (December 20, 2026, the owner's decision): this page is the teacher's own app, signed in to with a
+ * class code and its teacher key (no password, no account). The first screen (no valid #c=…&k=… in the address) is
+ * "Sign in to your class" beside "Make a new class", then the tools that need no sign-in (the card code reader, both
+ * link makers). A typed sign-in is checked with GET /api/class/:code/totals and the key as a Bearer header (no new
+ * route): a wrong code or key gets one kind line that never says which part was wrong, a refused try (429) says how
+ * long to wait. The key then lives in this page's memory only: never in localStorage, sessionStorage, a cookie or the
+ * address (the typed fields are emptied; "Open my dashboard" after making a class does the same). The new class's
+ * screen shows the code and the key once, with Copy and Print, and the old private link as an optional extra. The
+ * private link (#c=…&k=…) still signs in in one step, as before. "Sign out" (in the header, on a class's dashboard)
+ * forgets the code and the key and takes the # part out of the address.
  */
 (function () {
   'use strict';
@@ -15781,8 +15824,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
   // ---------------------------------------------------------------- state and server calls
   var state = {
-    view: 'make',          // make | made | dashboard | deleted
-    code: '', key: '',     // the class open in the dashboard
+    view: 'signin',        // signin | made | dashboard | deleted
+    via: '',               // how the dashboard opened: 'link' (the private link's # part) or 'memory' (a typed sign-in, "Open my dashboard")
+    code: '', key: '',     // the class open in the dashboard (memory only)
     set: [], opts: {},     // the set the dashboard link carries (#…&set=), and its lang / text / example
     made: null,            // { code, key } just made
     data: null,            // { periods: { today, yesterday, 7, 30 }, yesterdayDay, today, slips, slipMin }
@@ -15809,13 +15853,18 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   function studentLink(code) { return studentBase() + '?class=' + code; }
   function dashboardHash(code, key, set) { return '#c=' + code + '&k=' + encodeURIComponent(key) + (set && set.length ? '&set=' + set.join(',') : ''); }
 
+  // (retry: the seconds of a 429's Retry-After, for the sign-in's "Wait a minute" line)
   function api(method, path, key) {
     var headers = { accept: 'application/json' };
     if (key) headers.authorization = 'Bearer ' + key;
     return window.fetch(path, { method: method, headers: headers, cache: 'no-store' }).then(function (res) {
-      return res.json().then(null, function () { return {}; }).then(function (body) { return { status: res.status, body: body || {} }; });
-    }, function () { return { status: 0, body: {} }; });
+      var retry = Number(res.headers && res.headers.get('retry-after')) || 0;
+      return res.json().then(null, function () { return {}; }).then(function (body) { return { status: res.status, body: body || {}, retry: retry }; });
+    }, function () { return { status: 0, body: {}, retry: 0 }; });
   }
+  // A sign-in or a sign-out starts a new generation: an answer that comes back for an earlier one (a refresh still on its
+  // way when the teacher signed out) is dropped, so it never fills the page with another class's totals.
+  var gen = 0;
 
   // ---------------------------------------------------------------- names and numbers
   function prob(id) { return Object.prototype.hasOwnProperty.call(TD.problems, id) ? TD.problems[id] : null; }
@@ -15872,16 +15921,18 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
   // ---------------------------------------------------------------- pieces
   function closeAnswers() { if (state.answersOpen) { state.answersOpen = false; var det = $('t-answers'); if (det) det.open = false; } }
-  function copyField(id, label, value, note) {
+  // (word: the button's words, "Copy" when none is given)
+  function copyField(id, label, value, note, word) {
     var input = h('input', { type: 'text', id: id, class: 't-copy-input', readonly: true, value: value, 'aria-describedby': note ? id + '-note' : null });
-    var btn = h('button', { type: 'button', class: 'btn btn--ghost', id: id + '-copy' }, 'Copy');
+    word = word || 'Copy';
+    var btn = h('button', { type: 'button', class: 'btn btn--ghost', id: id + '-copy' }, word);
     btn.addEventListener('click', function () {
       closeAnswers();   // the answers close on Copy (K24 C14)
       var done = function (copied) {
-        btn.textContent = copied ? 'Copied' : 'Copy';
+        btn.textContent = copied ? 'Copied' : word;
         if (!copied) { input.focus(); input.select(); }
         announce(copied ? 'Copied.' : 'The link is selected. Press Ctrl+C or Command+C to copy it.');
-        setTimeout(function () { btn.textContent = 'Copy'; }, 2500);
+        setTimeout(function () { btn.textContent = word; }, 2500);
       };
       if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(input.value).then(function () { done(true); }, function () { done(false); });
       else done(false);
@@ -15984,7 +16035,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
       var only = h('div', { class: 't-box', role: 'group', 'aria-labelledby': 't-only-you' }, h('h3', { id: 't-only-you', text: 'Only for you' }));
       only.appendChild(answersBox());
       var ids = pickedIds();
-      if (ids.length) only.appendChild(copyField('t-dash-set', 'Your dashboard for this set: Today lists these problems in order', window.location.origin + '/teacher' + dashboardHash(state.code, state.key, ids)));
+      // (the Teacher app: this link signs in in one step, so its note says it holds the teacher key)
+      if (ids.length) only.appendChild(copyField('t-dash-set', 'Your dashboard for this set: Today lists these problems in order', window.location.origin + '/teacher' + dashboardHash(state.code, state.key, ids),
+        'This link has your teacher key in it. Keep it private.'));
       sec.appendChild(only);
     }
     return sec;
@@ -16303,7 +16356,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   // both come back when printing is over. Chromium takes the address for the footer before the page hears "beforeprint",
   // so Ctrl+P / Command+P is caught on the key: the address and the title change first, then the page prints, as "Print
   // for the board" does (html.is-printing, which does this itself). The browser's menu Print can only get the title.
-  var PRINT_TITLE = 'Teacher dashboard · Algebra Step Checker', printGuard = null;
+  // (the Teacher app, December 2026: the plain page name is the app's)
+  var PRINT_TITLE = 'Teacher app · Algebra Step Checker', printGuard = null;
   function printPlainStart() {
     if (printGuard || document.documentElement.classList.contains('is-printing')) return false;
     var href = String(window.location.href);
@@ -16622,17 +16676,22 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   }
 
   // ---------------------------------------------------------------- views
-  function renderMake(main) {
-    var sec = panel('make-title', 'Make a class code');
+  // The Teacher app's first screen (no valid #c=…&k=… in the address): "Sign in to your class" beside "Make a new
+  // class", in one section (the card code reader still comes right after it), then the tools that need no sign-in.
+  function renderSignin(main) {
+    var gate = h('section', { class: 't-gate', id: 't-gate', 'aria-label': 'Sign in or make a new class' });
+    siPlace(gate);
+    var sec = panel('make-title', 'Make a new class');
     sec.appendChild(h('p', { text: 'Students join your class with a short code. You see how many problems the class finished, which ones were left unfinished, and which mistakes came up most.' }));
     sec.appendChild(h('ul', { class: 't-facts' },
       h('li', { text: 'No names, accounts or student work. Nothing tells one student from another.' }),
       h('li', { text: 'Totals older than 30 days are deleted automatically. You can delete everything sooner.' }),
-      h('li', { text: 'You get a private dashboard link. Save it: it can’t be recovered.' })));
+      h('li', { text: 'You get a class code and a teacher key. Save them: you sign in with them, and the key can’t be shown again.' })));
     sec.appendChild(h('div', { class: 'check-row' },
-      h('button', { type: 'button', class: 'btn btn--primary', id: 'btn-make', disabled: state.loading, onclick: makeClass }, state.loading ? 'Making a code…' : 'Make a class code')));
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-make', disabled: state.loading, onclick: makeClass }, state.loading ? 'Making a code…' : 'Make a class code')));
     if (state.error) sec.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error }));
-    main.appendChild(sec);
+    gate.appendChild(sec);
+    main.appendChild(gate);
     ccPlace(main);   // "Read a card code" (ideas step 6) on the first screen: a teacher reading codes in class scrolls less
     // (the merge: version 1's maker came first on this screen; it comes after the card code reader now, so that stays on
     // the first screen as main has it)
@@ -16641,40 +16700,226 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     // the one screen of setup words (about 250)
     var how = panel('use-title', 'Using it in class');
     how.appendChild(h('ol', { class: 't-facts' },
-      h('li', { text: 'Make a class code, then make a link: pick a skill and tick a few problems in “Make a link to one skill”, or use “Make a link for my class” for a standard or your own worksheet. Copy the link for students.' }),
-      h('li', { text: 'Students open the link. They start on problem 1, write one step per line and press Check. A hint asks a question; it never gives the answer.' }),
-      h('li', { text: 'Your private dashboard refreshes itself. Today shows each problem: finished, not finished yet, and the slip that came up most. A raised hand is still how a student asks for you.' }),
+      h('li', { text: 'Make a new class and save its class code and teacher key. Next time, sign in with them on this page.' }),
+      h('li', { text: 'Make a link: pick a skill and tick a few problems in “Make a link to one skill”, or use “Make a link for my class” for a standard or your own worksheet. Copy the link for students.' }),
+      h('li', { text: 'Students open the link. They start on problem 1, write one step per line and press Check. A hint asks a question; it never gives the answer. At home they can use the student app without a class code.' }),
+      h('li', { text: 'Your dashboard refreshes itself. Today shows each problem: finished, not finished yet, and the slip that came up most. A raised hand is still how a student asks for you.' }),
       // (the card's own buttons: the core page's card has Print and Copy; the full page's has Print and a card code, read on this page)
       h('li', { text: SP.cardcode ? 'At the end, each student opens “Show your teacher”: one card per device, with Print and a short card code you can type into “Read a card code” on this page. The app keeps nothing after the tab closes.' :
         'At the end, each student opens “Show your teacher”: one card per device, with Print and Copy. The app keeps nothing after the tab closes.' }),
       h('li', { text: 'The next day, “Last practice day” shows the class’s last day, and “Make a warm-up link” picks fresh problems of the skills that were hardest.' })));
-    how.appendChild(h('p', { class: 'field-note', text: 'Share the student link only with your class, keep the dashboard link private, and delete the class at the end of a unit or year. The privacy review in the project’s docs says what is kept and where.' }));
+    how.appendChild(h('p', { class: 'field-note', text: 'Share the student link only with your class, keep the teacher key and any private sign-in link to yourself, and delete the class at the end of a unit or year. The privacy review in the project’s docs says what is kept and where.' }));
     main.appendChild(how);
   }
 
+  // ---------------------------------------------------------------- "Sign in to your class"
+  // One panel, built once and moved into place on every render (render() clears #t-main), so what the teacher typed and
+  // the focus stay through a redraw. A <form> for Enter, with no action, no method and no name on any field: nothing it
+  // holds can ever go into an address. The fields are emptied once the sign-in worked, and the key goes nowhere but the
+  // Authorization header of the check and the page's memory.
+  var si = { node: null, busy: false };
+  var SI_BAD = 'That class code and teacher key don’t go together. Check both and try again.';
+  function siKeyOf(s) { return String(s || '').replace(/\s+/g, ''); }
+  function siBuild() {
+    var sec = panel('signin-title', 'Sign in to your class');
+    sec.id = 'signin';
+    sec.appendChild(h('p', { class: 't-sub', text: 'Type the class code and the teacher key you saved when you made the class. New here? Start with “Make a new class”.' }));
+    var code = h('input', { type: 'text', id: 'si-code', class: 't-si-input t-si-code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '12', 'aria-describedby': 'si-code-note si-msg' });
+    var key = h('input', { type: 'password', id: 'si-key', class: 't-si-input t-si-key', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': 'si-key-note si-msg' });
+    // "Show": the key in plain letters while the teacher checks what was typed; the words say what a press does
+    var show = h('button', { type: 'button', class: 'btn btn--ghost t-si-show', id: 'si-show', 'aria-controls': 'si-key', 'aria-label': 'Show the key' }, 'Show');
+    show.addEventListener('click', function () {
+      var shown = key.type === 'password';
+      key.type = shown ? 'text' : 'password';
+      show.textContent = shown ? 'Hide' : 'Show';
+      show.setAttribute('aria-label', shown ? 'Hide the key' : 'Show the key');
+    });
+    var go = h('button', { type: 'submit', class: 'btn btn--primary', id: 'si-go' }, 'Sign in');
+    var form = h('form', { class: 't-signin', id: 'si-form', novalidate: true, autocomplete: 'off' },
+      h('div', { class: 't-field' }, h('label', { for: 'si-code', text: 'Class code' }), code,
+        h('p', { class: 'field-note', id: 'si-code-note', text: '6 letters and numbers, like K7M2QX.' })),
+      h('div', { class: 't-field' }, h('label', { for: 'si-key', text: 'Teacher key' }), h('div', { class: 'custom-row t-si-row' }, key, show),
+        h('p', { class: 'field-note', id: 'si-key-note', text: 'Capital and small letters count. Spaces don’t matter.' })),
+      h('p', { class: 'field-error t-si-msg', id: 'si-msg', role: 'alert' }),
+      h('div', { class: 'check-row' }, go));
+    form.addEventListener('submit', function (e) { e.preventDefault(); signIn(); });
+    [code, key].forEach(function (el) { el.addEventListener('input', function () { if (el.getAttribute('aria-invalid')) siSay(''); }); });
+    sec.appendChild(form);
+    sec.appendChild(h('p', { class: 'field-note', text: 'Lost the key? It can’t be shown again: make a new class, and delete the old one from its dashboard if you still can.' }));
+    return sec;
+  }
+  function siPlace(parent) {
+    if (!si.node) si.node = siBuild();
+    parent.appendChild(si.node);
+  }
+  // the one line under the fields (empty: none); a line about the code and key together marks both fields, never one
+  function siSay(text, mark) {
+    var msg = si.node && si.node.querySelector('#si-msg');
+    if (msg) { msg.textContent = ''; if (text) setTimeout(function () { msg.textContent = text; }, 50); }
+    ['si-code', 'si-key'].forEach(function (id) {
+      var el = si.node && si.node.querySelector('#' + id);
+      if (!el) return;
+      if (mark === 'both' || mark === id) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+    });
+  }
+  function siBusy(on) {
+    si.busy = on;
+    var go = si.node && si.node.querySelector('#si-go');
+    if (go) { go.disabled = on; go.textContent = on ? 'Signing in…' : 'Sign in'; }
+  }
+  // empties both fields and hides the key again (after a sign-in, and on Sign out)
+  function siReset() {
+    if (!si.node) return;
+    var code = si.node.querySelector('#si-code'), key = si.node.querySelector('#si-key'), show = si.node.querySelector('#si-show');
+    code.value = ''; key.value = ''; key.type = 'password';
+    show.textContent = 'Show'; show.setAttribute('aria-label', 'Show the key');
+    siSay('');
+  }
+  function waitWords(secs) {
+    var min = Math.max(1, Math.ceil((secs || 60) / 60));
+    return 'Too many tries. Wait ' + (min === 1 ? 'a minute' : min + ' minutes') + ' and try again.';
+  }
+  function signIn() {
+    if (si.busy) return;
+    var codeIn = si.node.querySelector('#si-code'), keyIn = si.node.querySelector('#si-key');
+    var code = String(codeIn.value || '').toUpperCase().replace(/[^0-9A-Z]/g, ''), key = siKeyOf(keyIn.value);
+    if (!code || !key) {
+      siSay(!code && !key ? 'Type your class code and your teacher key.' : !code ? 'Type your class code.' : 'Type your teacher key.', !code && !key ? 'both' : !code ? 'si-code' : 'si-key');
+      (code ? keyIn : codeIn).focus();
+      return;
+    }
+    // a code or key that can't be one gets the same line as a wrong one, with no request
+    if (!CLASS_CODE.test(code) || !/^[A-Za-z0-9_-]{8,128}$/.test(key)) { siSay(SI_BAD, 'both'); codeIn.focus(); return; }
+    siSay('');
+    siBusy(true);
+    var g = ++gen;
+    api('GET', '/api/class/' + code + '/totals', key).then(function (r) {
+      siBusy(false);
+      if (g !== gen) return;   // the page moved on meanwhile (a new class made, a private link opened): this answer is dropped
+      if (r.status === 200 && r.body.periods) {
+        siReset();
+        openClass(code, key, 'memory', r.body);
+        focus('t-title');
+        announce('Signed in to class ' + code.split('').join(' ') + '.');
+        return;
+      }
+      if (r.status === 403 || r.status === 404) { siSay(SI_BAD, 'both'); codeIn.focus(); return; }
+      siSay(r.status === 429 ? waitWords(r.retry) : 'The server didn’t answer. Check your connection and try again.');
+      $('si-go').focus();
+    });
+  }
+  // the dashboard of a class whose key the page holds in memory (a typed sign-in, "Open my dashboard"): the address is
+  // left as it is, so the key is never in it; with the totals the sign-in already has, no second request
+  function openClass(code, key, via, data) {
+    gen++;
+    state.view = 'dashboard'; state.via = via; state.code = code; state.key = key; state.set = []; state.opts = {};
+    state.made = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.answersOpen = false; state.warm = null;
+    state.period = 'today'; state.paused = false; state.fails = 0; state.timedError = false; state.loading = false; state.timed = false;
+    state.pick = { unit: '', skill: '', ticks: {}, es: false, large: false, example: false };
+    if (data) { state.data = data; state.updated = new Date(); state.keyOk = true; render(); }
+    else { state.data = null; state.updated = null; state.keyOk = false; render(); load(false); }
+  }
+  // Sign out: the code, the key, the totals and the class's set leave the page's memory, the # part (the private link's
+  // code and key) leaves the address without a new history entry, and the sign-in screen comes back
+  function signOut() {
+    gen++;
+    state.view = 'signin'; state.via = ''; state.code = ''; state.key = ''; state.set = []; state.opts = {}; state.made = null;
+    state.data = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.keyOk = false; state.answersOpen = false;
+    state.warm = null; state.period = 'today'; state.paused = false; state.fails = 0; state.updated = null; state.timedError = false;
+    state.loading = false; state.timed = false;
+    state.pick = { unit: '', skill: '', ticks: {}, es: false, large: false, example: false };
+    if (String(window.location.href).indexOf('#') >= 0) rtAddress(String(window.location.href).split('#')[0]);
+    siReset();
+    render();
+    focus('signin-title');
+    announce('Signed out. The class code and key are gone from this page.');
+  }
+
+  // The new class: its code and teacher key once, with Copy and Print; the student link; the private link as an
+  // optional extra ("Copy my private sign-in link": it holds the key, and the words say so); "Open my dashboard" signs
+  // in from memory (the key stays out of the address).
+  function keyGroups(key) { return String(key || '').replace(/(.{4})(?=.)/g, '$1 '); }
+  function appUrl() {
+    var here = String(window.location.href).split(/[?#]/)[0];
+    return /teacher\.html$/i.test(here) ? here : window.location.origin + '/teacher';
+  }
   function renderMade(main) {
     var m = state.made;
-    var sec = panel('made-title', 'Your class code');
-    sec.appendChild(h('p', { class: 't-code', id: 'made-code', text: m.code }));
+    var sec = panel('made-title', 'Your new class');
+    var copyMsg = h('p', { class: 'field-note', id: 'made-copy-msg', role: 'status' });
+    var cred = h('dl', { class: 't-cred', id: 'made-cred' },
+      h('div', { class: 't-cred__row' }, h('dt', { text: 'Class code' }), h('dd', { class: 't-code', id: 'made-code', text: m.code })),
+      h('div', { class: 't-cred__row' }, h('dt', { text: 'Teacher key' }), h('dd', { class: 't-key', id: 'made-key', text: keyGroups(m.key) })));
+    sec.appendChild(h('div', { class: 't-keep t-box', role: 'group', 'aria-labelledby': 't-made-only' },
+      h('h3', { id: 't-made-only', text: 'Only for you: how you sign in' }),
+      cred,
+      h('p', { class: 't-save', id: 'made-save' }, h('strong', { text: 'Save these.' }), ' You need them to sign in. We can’t show the key again.'),
+      h('p', { class: 'field-note', text: 'Capital and small letters in the key count. The spaces are only there to make it easier to read.' }),
+      h('div', { class: 'check-row' },
+        h('button', { type: 'button', class: 'btn btn--ghost', id: 'made-copy', onclick: function () { copyCred(m, copyMsg); } }, 'Copy the code and key'),
+        h('button', { type: 'button', class: 'btn btn--ghost', id: 'made-print', onclick: function () { printCred(m); } }, 'Print')),
+      copyMsg,
+      copyField('private-link', 'Your private sign-in link (optional)', appUrl() + dashboardHash(m.code, m.key),
+        'This link has your teacher key in it: anyone who has it can see your class totals and delete the class. Save this link now only if you want to sign in with one click, and keep it private.',
+        'Copy my private sign-in link')));
     sec.appendChild(h('div', { class: 't-box t-box--students', role: 'group', 'aria-labelledby': 't-made-students' }, h('h3', { id: 't-made-students', text: 'For students' }),
-      copyField('student-link', 'Link for students', studentLink(m.code), 'Students can also press “Join a class” on the student page and type the code.'), warningEl()));
-    sec.appendChild(h('div', { class: 't-keep t-box', role: 'group', 'aria-labelledby': 't-made-only' }, h('h3', { id: 't-made-only', text: 'Only for you' }),
-      copyField('private-link', 'Your private dashboard link', window.location.origin + '/teacher' + dashboardHash(m.code, m.key)),
-      h('p', null, h('strong', { text: 'Save this link now.' }), ' Bookmark it or keep it somewhere safe. Anyone with it can see your class totals, and it can’t be recovered if you lose it.')));
-    sec.appendChild(h('div', { class: 'check-row' }, h('a', { class: 'btn btn--primary', id: 'open-dashboard', href: dashboardHash(m.code, m.key) }, 'Open my dashboard')));
+      copyField('student-link', 'Link for students', studentLink(m.code), 'Students can also press “Join a class” on the student app and type the code. At home they can use the app without it.'), warningEl()));
+    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'open-dashboard', onclick: function () {
+      openClass(m.code, m.key, 'memory', null);
+      focus('t-title');
+    } }, 'Open my dashboard')));
     main.appendChild(sec);
+  }
+  function credText(m) {
+    return 'Algebra Step Checker · Teacher app\nSign in at: ' + appUrl() + '\nClass code: ' + m.code + '\nTeacher key: ' + m.key + '\nStudents join at: ' + studentLink(m.code);
+  }
+  // Copy: the code, the key (as it is, no spaces) and where to sign in; where the browser does not copy, the two lines
+  // on screen are selected for Ctrl+C
+  function copyCred(m, msg) {
+    var said = function (text) { msg.textContent = ''; setTimeout(function () { msg.textContent = text; }, 50); };
+    var fallback = function () {
+      try {
+        var r = document.createRange(), sel = window.getSelection();
+        r.selectNodeContents($('made-cred'));
+        sel.removeAllRanges(); sel.addRange(r);
+      } catch (e) { /* nothing to select with */ }
+      said('The code and key are selected. Press Ctrl+C or Command+C to copy them.');
+    };
+    try {
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(credText(m)).then(function () { said('Copied the code and key. Keep them somewhere private.'); }, fallback);
+      else fallback();
+    } catch (e) { fallback(); }
+  }
+  // Print: a sheet with where to sign in, the code and the key (and the student link), printed from the made screen,
+  // whose address has no # part; the title is the sheet's while it prints
+  function printCred(m) {
+    var box = $('t-print'), title = document.title;
+    clear(box);
+    box.appendChild(h('h2', { text: 'Teacher app sign-in' }));
+    box.appendChild(h('p', { text: 'Sign in at ' + appUrl() }));
+    box.appendChild(h('dl', { class: 't-cred' },
+      h('div', { class: 't-cred__row' }, h('dt', { text: 'Class code' }), h('dd', { class: 't-code', text: m.code })),
+      h('div', { class: 't-cred__row' }, h('dt', { text: 'Teacher key' }), h('dd', { class: 't-key', text: keyGroups(m.key) }))));
+    box.appendChild(h('p', { text: 'Capital and small letters in the key count. Keep this sheet private: anyone with the key can see the class totals and delete the class.' }));
+    box.appendChild(h('p', { text: 'Students join with the class code, or at ' + studentLink(m.code) }));
+    box.hidden = false;
+    document.body.classList.add('t-printing');
+    document.title = 'Teacher app sign-in · Algebra Step Checker';
+    var done = function () { document.body.classList.remove('t-printing'); box.hidden = true; clear(box); document.title = title; };
+    try { window.print(); } catch (e) { /* no print here */ }
+    setTimeout(done, 0);
   }
 
   function renderProblem(main) {
     var gone = state.error === 'gone', bad = state.error === 'bad-link';
     var sec = panel('problem-title', gone ? 'This class doesn’t exist anymore' : bad ? 'This dashboard link isn’t complete' : 'The server didn’t answer');
     sec.appendChild(h('p', {
-      text: gone ? 'It may have been deleted, or 30 days passed with no practice. You can make a new class code.' :
-        bad ? 'Copy the whole link, including everything after the #, and open it again.' :
+      text: gone ? 'It may have been deleted, or 30 days passed with no practice. You can make a new class.' :
+        bad ? 'Copy the whole link, including everything after the #, and open it again. Or sign in with your class code and teacher key.' :
           state.error === 'busy' ? 'Too many requests. Wait a minute and try again.' : 'Check your connection and try again.'
     }));
     sec.appendChild(h('div', { class: 'check-row' }, gone || bad ?
-      h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code') :
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-back-signin', onclick: signOut }, 'Back to sign-in') :
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-retry', onclick: function () { load(false); } }, 'Try again')));
     main.appendChild(sec);
     ccPlace(main);
@@ -16703,7 +16948,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
         state.paused = !state.paused; render(); announce(state.paused ? 'Updates paused.' : 'Updates on.');
       } }, state.paused ? 'Resume updates' : 'Pause updates'),
       h('span', { class: 't-updated', id: 't-updated', text: updatedWords() })));
-    main.appendChild(h('p', { class: 'field-note t-board t-noprint', text: 'This page is for your screen, not the board. In a small group the numbers can point to one student, and the address is your private link.' }));
+    // (a typed sign-in leaves the key out of the address, so only the private link's dashboard says the address is private)
+    main.appendChild(h('p', { class: 'field-note t-board t-noprint', text: 'This page is for your screen, not the board. In a small group the numbers can point to one student' +
+      (state.via === 'link' ? ', and the address is your private link.' : '. Sign out when you leave this computer.') }));
     if (state.error && !state.timedError) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
     if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); ccPlace(main); lkPlace(main); return; }
 
@@ -16772,18 +17019,29 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   function renderDeleted(main) {
     var sec = panel('deleted-title', 'Class ' + state.deleted + ' is deleted');
     sec.appendChild(h('p', { text: 'The class code and all its totals are gone from the server. Students using the code are no longer counted.' }));
-    sec.appendChild(h('div', { class: 'check-row' }, h('a', { class: 'btn btn--ghost', href: '/teacher' }, 'Make a new class code')));
+    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-back-signin', onclick: function () {
+      state.view = 'signin'; render(); focus('make-title');
+    } }, 'Make a new class or sign in')));
     main.appendChild(sec);
     ccPlace(main);
     lkPlace(main);
   }
 
   function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
+  // The Teacher app's header: its name, or on a class's dashboard the class ("Class K7M2QX") with Sign out beside the
+  // student app's link; the line under the name says where students go (the student page beside this one)
   function heads() {
     var dash = state.view === 'dashboard';
-    setText($('t-title'), dash ? 'Class ' + state.code : 'For teachers');
-    setText($('t-lede'), dash ? 'Totals for the whole class. No names, accounts or student work.' : 'Make a link for your class, and see how the class is doing without collecting names or student work.');
-    var title = (dash ? 'Class ' + state.code + ' · ' : '') + 'Teacher dashboard · Algebra Step Checker';
+    setText($('t-title'), dash ? 'Class ' + state.code : 'Teacher app');
+    setText($('t-lede'), dash ? 'Totals for the whole class. No names, accounts or student work.' :
+      state.view === 'made' ? 'Your new class is ready. Save its code and key before you leave this screen.' :
+        'Sign in to see how your class is doing. No names or student work are collected.');
+    var out = $('t-signout');
+    if (out) out.hidden = !dash;
+    var base = studentBase(), url = $('t-student-url'), app = $('t-student-app');
+    if (url && url.getAttribute('href') !== base) { url.setAttribute('href', base); url.textContent = base; }
+    if (app && app.getAttribute('href') !== base) app.setAttribute('href', base);
+    var title = (dash ? 'Class ' + state.code + ' · ' : '') + PRINT_TITLE;
     if (document.title !== title) document.title = title;
   }
   function build(main) {
@@ -16791,7 +17049,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     if (state.view === 'made') renderMade(main);
     else if (state.view === 'dashboard') renderDashboard(main);
     else if (state.view === 'deleted') renderDeleted(main);
-    else renderMake(main);
+    else renderSignin(main);
   }
   function render() {
     var active = document.activeElement && document.activeElement.id;
@@ -16849,6 +17107,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
   // ---------------------------------------------------------------- actions
   function makeClass() {
+    gen++;   // a sign-in still on its way never takes the screen that shows the new key once
     state.loading = true; state.error = ''; render();
     api('POST', '/api/class').then(function (r) {
       state.loading = false;
@@ -16867,7 +17126,9 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     if (state.loading) return;
     state.loading = true; state.timed = !!timed;
     if (!timed) render();
+    var g = gen;
     api('GET', '/api/class/' + state.code + '/totals', state.key).then(function (r) {
+      if (g !== gen) return;   // signed out (or another class opened) while it was on its way
       state.loading = false;
       var same = timed && r.status === 200 && r.body.periods && state.data && JSON.stringify(r.body) === JSON.stringify(state.data) && !state.timedError;
       if (r.status === 200 && r.body.periods) { state.data = r.body; state.error = ''; state.updated = new Date(); state.timedError = false; state.fails = 0; state.keyOk = true; }
@@ -16894,11 +17155,14 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
   function deleteAll() {
     $('btn-delete-yes').disabled = true;
+    var g = gen;
     api('DELETE', '/api/class/' + state.code, state.key).then(function (r) {
+      if (g !== gen) return;
       if ((r.status === 200 && r.body.deleted) || r.status === 404) {
+        gen++;
         state.deleted = state.code;
-        state.view = 'deleted'; state.data = null; state.key = ''; state.code = ''; state.confirm = false; state.keyOk = false;
-        try { window.history.replaceState(null, '', '/teacher'); } catch (e) { /* the old link no longer works anyway */ }
+        state.view = 'deleted'; state.via = ''; state.data = null; state.key = ''; state.code = ''; state.confirm = false; state.keyOk = false;
+        if (String(window.location.href).indexOf('#') >= 0) rtAddress(String(window.location.href).split('#')[0]);   // the old link no longer works anyway
         render(); focus('deleted-title');
       } else {
         state.deleteError = r.status === 403 ? 'This link can’t delete the class. Open your full dashboard link and try again.' : 'The server didn’t answer, so nothing was deleted. Try again.';
@@ -16911,7 +17175,8 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
     var link = readLink();
     if (link) {
       if (state.view === 'dashboard' && state.code === link.code && state.key === link.key && state.set.join() === link.set.join()) return;   // the same dashboard
-      state.view = 'dashboard'; state.code = link.code; state.key = link.key; state.set = link.set; state.opts = link.opts;
+      gen++; state.loading = false; state.timed = false;   // an answer still on its way for another class is dropped
+      state.view = 'dashboard'; state.via = 'link'; state.code = link.code; state.key = link.key; state.set = link.set; state.opts = link.opts;
       state.data = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.keyOk = false; state.answersOpen = false; state.warm = null;
       if (link.set.length) {   // the maker starts on the set's skill, ticked
         var sk = skillOf(link.set[0]);
@@ -16920,12 +17185,15 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
         TD.units.forEach(function (u) { if (u[2].indexOf(sk) >= 0) state.pick.unit = u[0]; });
       }
       render(); load(false);
-    } else if (state.view === 'dashboard') {
-      state.view = 'make'; state.code = ''; state.key = ''; state.data = null; state.keyOk = false;
+    } else if (state.view === 'dashboard' && state.via === 'link') {
+      // the private link left the address: back to the sign-in screen, as Sign out does (a typed sign-in has no link to lose)
+      gen++;
+      state.view = 'signin'; state.via = ''; state.code = ''; state.key = ''; state.data = null; state.keyOk = false; state.loading = false;
       render();
     } else render();
   }
   window.addEventListener('hashchange', boot);
+  if ($('t-signout')) $('t-signout').addEventListener('click', signOut);
   setInterval(tick, REFRESH_MS);
   // back on the tab: one refresh when the numbers are older than the refresh time (K25 §2)
   document.addEventListener('visibilitychange', function () {

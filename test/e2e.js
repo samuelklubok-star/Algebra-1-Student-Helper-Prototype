@@ -14126,6 +14126,345 @@ async function classTotalsChecks(browser) {
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
+// The Teacher app (the owner's decision, December 20, 2026): the teacher page is its own app, signed in to with a class
+// code and its teacher key (no password, no account). A real server/index.js on a free port, as the class totals checks
+// use: /teachers lands on the app; making a class shows its code and key once, with Copy and Print and the private link
+// as an option; Sign out, then a typed sign-in (the key in the page's memory only: never stored, never in the address, the
+// history or the page's markup, sent only in the Authorization header); a wrong key and an unknown code (one kind line,
+// never saying which part); the rate limit (a server with a budget of 3); the old private link signing in in one step,
+// through /teachers too; keyboard only at 390 px (dark) and 1366 px (forced colors); no page scroll sideways; and the
+// student page's join box words in English and Spanish with its one quiet link to the app (none in a Claude Artifact).
+// E2E_ONLY=teacher-app runs it alone.
+async function teacherAppChecks(browser) {
+  const os = require('os');
+  const { createServer } = require('../server/index.js');
+  const STR = require('../src/strings.js');
+  const BAD = 'That class code and teacher key don’t go together. Check both and try again.';
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-teacher-app-'));
+  const mk = (file, extra) => createServer({ client: null, log: () => {}, page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'),
+    classes: Object.assign({ file: path.join(dir, file), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } }, extra || {}) });
+  const server = mk('classes.json'), tight = mk('tight.json', { dashLimit: { max: 3, windowMs: 60000 } });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  await new Promise((r) => tight.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port, tbase = 'http://127.0.0.1:' + tight.address().port;
+  const PRINTS = 'window.__printed = []; window.print = function () { var b = document.getElementById("t-print"); window.__printed.push({ title: document.title, href: String(location.href), sheet: b && !b.hidden ? b.innerText : "", printing: document.body.classList.contains("t-printing") }); };';
+  // a page of the Teacher app, as serverPage opens one, with dark mode, forced colors, the clipboard allowed (127.0.0.1 is
+  // a secure context), a print stub and a record of every request (its address and its Authorization header)
+  const open = async (url, o) => {
+    o = o || {};
+    const ctx = await browser.newContext({ viewport: o.viewport || { width: 1366, height: 900 }, colorScheme: o.dark ? 'dark' : 'light', forcedColors: o.forced ? 'active' : 'none', permissions: ['clipboard-read', 'clipboard-write'] });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [], asked = [];
+    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+    // the answers a wrong try asks for (403, 404, 429) are what those checks are about; any other console error counts
+    page.on('console', (m) => { if (m.type() === 'error' && !/status of (403|404|429)\b/.test(m.text())) errors.push('console: ' + m.text()); });
+    page.on('request', (q) => asked.push({ url: q.url(), method: q.method(), auth: q.headers().authorization || '' }));
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }));
+    await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fontCss }));
+    await page.route('https://fonts.gstatic.com/local/**', (r) => r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(path.join(FONT_DIR, r.request().url().split('/local/')[1])) }));
+    await page.addInitScript(PRINTS);
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#t-main section');
+    return { page, ctx, errors, asked };
+  };
+  // nothing the browser keeps: storage, cookies; and whether the key is in the address, the page's markup or a field
+  const kept = (page, key) => page.evaluate((k) => ({ local: localStorage.length, session: sessionStorage.length, cookie: document.cookie, url: String(location.href), hist: history.length,
+    inUrl: String(location.href).indexOf(k) >= 0 || String(location.href).indexOf(encodeURIComponent(k)) >= 0,
+    inHtml: document.documentElement.outerHTML.indexOf(k) >= 0, inText: document.body.innerText.replace(/\s+/g, '').indexOf(k) >= 0,
+    inField: Array.from(document.querySelectorAll('input, textarea')).some((i) => i.value.replace(/\s+/g, '').indexOf(k) >= 0) }), key);
+  const none = (s) => s.local === 0 && s.session === 0 && s.cookie === '' && !s.inUrl && !s.inHtml && !s.inText && !s.inField;
+  const side = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  const msgOf = (page) => page.evaluate(() => (document.getElementById('si-msg') || {}).textContent || '');
+  const waitMsg = (page, not) => page.waitForFunction((n) => { const m = document.getElementById('si-msg'); return !!m && m.textContent.length > 0 && m.textContent !== n; }, not || '');
+  // contrast of an element's text against the first background behind it (rgb or the color() form Chromium writes)
+  const contrast = (page, sel) => page.evaluate((s) => {
+    const rgb = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c) || /color\(srgb ([^)]+)\)/.exec(c); if (!m) return null; const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); const scale = /srgb/.test(c) ? 255 : 1; return { r: p[0] * scale, g: p[1] * scale, b: p[2] * scale, a: p.length > 3 ? p[3] : 1 }; };
+    const lum = (c) => [c.r, c.g, c.b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const el = document.querySelector(s); if (!el) return 0;
+    const fg = rgb(getComputedStyle(el).color);
+    let n = el, bg = null;
+    while (n && n.nodeType === 1) { const c = rgb(getComputedStyle(n).backgroundColor); if (c && c.a > 0.5) { bg = c; break; } n = n.parentElement; }
+    if (!bg) bg = rgb(getComputedStyle(document.body).backgroundColor) || { r: 255, g: 255, b: 255 };
+    const a = lum(fg), b = lum(bg);
+    return Math.round(100 * (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) / 100;
+  }, sel);
+
+  try {
+    // ---- A. 1366 px: /teachers, the first screen, making a class (the code and the key once, Copy, Print, the private link)
+    const T = await open(base + '/teachers');
+    const p = T.page;
+    const v0 = await p.evaluate(() => ({
+      url: String(location.href), title: document.title, h1: document.getElementById('t-title').textContent, eyebrow: document.querySelector('.masthead .eyebrow').textContent,
+      line: document.getElementById('t-for').textContent, href: document.getElementById('t-student-url').getAttribute('href'), app: document.getElementById('t-student-app').getAttribute('href'),
+      out: document.getElementById('t-signout').hidden, first: document.querySelector('#t-main > *').id, gate: Array.from(document.querySelectorAll('#t-gate h2')).map((e) => e.textContent),
+      codeLabel: document.querySelector('label[for="si-code"]').textContent, keyLabel: document.querySelector('label[for="si-key"]').textContent, keyType: document.getElementById('si-key').type,
+      show: document.getElementById('si-show').textContent, showName: document.getElementById('si-show').getAttribute('aria-label'), go: document.getElementById('si-go').textContent,
+      form: { action: document.getElementById('si-form').getAttribute('action'), names: Array.from(document.querySelectorAll('#si-form [name]')).length },
+      make: !!document.querySelector('#t-gate #btn-make'), cc: document.querySelectorAll('#t-main > *')[1].id
+    }));
+    ok('teacher app: /teachers lands on /teacher, the Teacher app: its own title, "Teacher app" as its heading, a header saying it is for teachers and where students go (the student app\'s address), no Sign out before a sign-in',
+      v0.url === base + '/teacher' && v0.title === 'Teacher app · Algebra Step Checker' && v0.h1 === 'Teacher app' && /Teacher app/.test(v0.eyebrow) &&
+      v0.line === 'For teachers. Students use the student app at ' + base + '/.' && v0.href === base + '/' && v0.app === base + '/' && v0.out, JSON.stringify(v0));
+    ok('teacher app: the first screen is "Sign in to your class" beside "Make a new class" (the card code reader right after them): a Class code field, a Teacher key field that hides what is typed, with Show, and Sign in; a form that can put nothing in an address',
+      v0.first === 't-gate' && v0.gate.join('|') === 'Sign in to your class|Make a new class' && v0.make && v0.cc === 'cc-panel' && v0.codeLabel === 'Class code' && v0.keyLabel === 'Teacher key' &&
+      v0.keyType === 'password' && v0.show === 'Show' && v0.showName === 'Show the key' && v0.go === 'Sign in' && v0.form.action === null && v0.form.names === 0, JSON.stringify(v0));
+    ok('teacher app (1366 px): the sign-in screen has no page scroll sideways', await side(p));
+    await p.screenshot({ path: path.join(SHOTS, 'teacher-app-signin-1366.png') });
+
+    await p.click('#btn-make');
+    await p.waitForSelector('#made-code');
+    const made = await p.evaluate(() => ({ code: document.getElementById('made-code').textContent, key: document.getElementById('made-key').textContent, save: document.getElementById('made-save').textContent,
+      priv: document.getElementById('private-link').value, privLabel: document.querySelector('label[for="private-link"]').textContent, privBtn: document.getElementById('private-link-copy').textContent,
+      privNote: document.getElementById('private-link-note').textContent, student: document.getElementById('student-link').value, url: String(location.href), focus: document.activeElement && document.activeElement.id,
+      lede: document.getElementById('t-lede').textContent }));
+    const code = made.code, key = made.key.replace(/\s+/g, '');
+    ok('new class: the class code and the teacher key once, the key in groups of four, "Save these. You need them to sign in. We can’t show the key again."',
+      /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(code) && /^[A-Za-z0-9_-]{24}$/.test(key) && /^(\S{4} ){5}\S{4}$/.test(made.key) && made.save === 'Save these. You need them to sign in. We can’t show the key again.' &&
+      made.focus === 'made-title' && made.url === base + '/teacher', JSON.stringify(made));
+    ok('new class: the private link is there as an option, named "Copy my private sign-in link", and its words say plainly that it carries the key', made.priv === base + '/teacher#c=' + code + '&k=' + encodeURIComponent(key) &&
+      made.privLabel === 'Your private sign-in link (optional)' && made.privBtn === 'Copy my private sign-in link' && /has your teacher key in it/.test(made.privNote) && made.student === base + '/?class=' + code, JSON.stringify(made));
+    await p.click('#made-copy');
+    await p.waitForFunction(() => /Copied/.test(document.getElementById('made-copy-msg').textContent));
+    const clip = await p.evaluate(() => navigator.clipboard.readText());
+    ok('new class: "Copy the code and key" copies the code, the key as it is (no spaces) and where to sign in', clip.indexOf('Class code: ' + code) >= 0 && clip.indexOf('Teacher key: ' + key + '\n') >= 0 && clip.indexOf('Sign in at: ' + base + '/teacher') >= 0, clip);
+    const title0 = await p.title();
+    await p.click('#made-print');
+    // the page puts itself back in the next turn of its event loop after window.print() (a real print blocks until the
+    // dialog closes; the stub returns at once), so wait for that turn before reading it (CI, December 21, 2026: read too early)
+    await p.waitForFunction(() => window.__printed.length > 0 && !document.body.classList.contains('t-printing'), null, { timeout: 5000 }).catch(() => {});
+    const pr = await p.evaluate(() => ({ at: window.__printed, title: document.title, printing: document.body.classList.contains('t-printing'), box: document.getElementById('t-print').hidden }));
+    ok('new class: Print prints one sheet with where to sign in, the code and the key, from an address with no # part; then the page is as it was', pr.at.length === 1 && pr.at[0].printing && pr.at[0].href === base + '/teacher' &&
+      pr.at[0].sheet.indexOf(code) >= 0 && pr.at[0].sheet.replace(/\s+/g, '').indexOf(key) >= 0 && pr.at[0].sheet.indexOf(base + '/teacher') >= 0 && pr.title === title0 && !pr.printing && pr.box, JSON.stringify(pr).slice(0, 400));
+    await p.click('#private-link-copy');
+    await p.waitForFunction(() => document.getElementById('private-link-copy').textContent === 'Copied');
+    ok('new class: "Copy my private sign-in link" copies the link', (await p.evaluate(() => navigator.clipboard.readText())) === made.priv);
+    ok('teacher app (1366 px): the new class\'s screen has no page scroll sideways', await side(p));
+    await p.screenshot({ path: path.join(SHOTS, 'teacher-app-new-class-1366.png'), fullPage: true });
+    const hist0 = await p.evaluate(() => history.length);
+    await p.click('#open-dashboard');
+    await p.waitForSelector('#t-body');
+    let s = await kept(p, key);
+    const d0 = await p.evaluate(() => ({ h1: document.getElementById('t-title').textContent, out: !document.getElementById('t-signout').hidden, focus: document.activeElement && document.activeElement.id, note: document.querySelector('.t-board').textContent }));
+    ok('"Open my dashboard": the class\'s dashboard from the page\'s memory, the class in the header with Sign out; the key is not in the address, a new history entry, storage, the markup or on screen',
+      d0.h1 === 'Class ' + code && d0.out && d0.focus === 't-title' && s.url === base + '/teacher' && s.hist === hist0 && none(s) && /Sign out when you leave this computer\./.test(d0.note), JSON.stringify({ d0, s }));
+
+    // ---- B. Sign out, then sign in with the typed code and key
+    await p.click('#t-signout');
+    await p.waitForSelector('#si-code');
+    await p.waitForFunction(() => /Signed out/.test(document.getElementById('t-status').textContent));
+    s = await kept(p, key);
+    const o1 = await p.evaluate(() => ({ h1: document.getElementById('t-title').textContent, out: document.getElementById('t-signout').hidden, focus: document.activeElement && document.activeElement.id,
+      code: document.getElementById('si-code').value, k: document.getElementById('si-key').value, title: document.title }));
+    ok('Sign out: back to the sign-in screen (the focus on its heading, "Signed out" said), the fields empty; the key is nowhere: not on screen, in the markup or the address (the new class\'s screen does not come back)',
+      o1.h1 === 'Teacher app' && o1.out && o1.focus === 'signin-title' && o1.code === '' && o1.k === '' && o1.title === 'Teacher app · Algebra Step Checker' && none(s) && s.url === base + '/teacher', JSON.stringify({ o1, s }));
+    const hist1 = await p.evaluate(() => history.length);
+    T.asked.length = 0;
+    await p.fill('#si-code', code.slice(0, 3).toLowerCase() + '-' + code.slice(3).toLowerCase());
+    await p.fill('#si-key', made.key);   // with the spaces, as the screen showed it
+    await p.click('#si-go');
+    await p.waitForSelector('#t-body');
+    s = await kept(p, key);
+    const d1 = await p.evaluate(() => ({ h1: document.getElementById('t-title').textContent, focus: document.activeElement && document.activeElement.id, siKey: !!document.getElementById('si-key'),
+      status: document.getElementById('t-status').textContent, tiles: document.querySelectorAll('.t-tile').length }));
+    const mine = T.asked.filter((q) => q.url.indexOf(base) === 0);
+    ok('typed sign-in: the code in small letters with a dash and the key with the spaces as shown sign in; the dashboard names the class and has its totals, the focus on its name',
+      d1.h1 === 'Class ' + code && d1.focus === 't-title' && d1.tiles === 3 && !d1.siKey, JSON.stringify(d1));
+    ok('typed sign-in: the key stays in the page\'s memory only: not in the address, the history (no new entry), localStorage, sessionStorage, a cookie, the markup, a field or on screen',
+      none(s) && s.url === base + '/teacher' && s.hist === hist1, JSON.stringify(s));
+    ok('typed sign-in: one request, the totals route, with the key only in its Authorization header and in no address', mine.length === 1 && mine[0].method === 'GET' && mine[0].url === base + '/api/class/' + code + '/totals' &&
+      mine[0].auth === 'Bearer ' + key && T.asked.every((q) => q.url.indexOf(key) < 0 && q.url.indexOf(encodeURIComponent(key)) < 0), JSON.stringify(mine));
+    await p.click('#btn-refresh');
+    await p.waitForFunction(() => document.getElementById('btn-refresh').textContent === 'Refresh');
+    s = await kept(p, key);
+    ok('typed sign-in: Refresh asks with the key in the header again, and still nothing keeps it', none(s) && T.asked.filter((q) => q.url === base + '/api/class/' + code + '/totals').every((q) => q.auth === 'Bearer ' + key) &&
+      T.asked.filter((q) => q.url === base + '/api/class/' + code + '/totals').length === 2, JSON.stringify(s));
+    await p.screenshot({ path: path.join(SHOTS, 'teacher-app-dashboard-1366.png') });
+
+    // ---- C. a wrong key, an unknown code, empty fields: one kind line, never which part
+    await p.click('#t-signout');
+    await p.waitForSelector('#si-code');
+    await p.fill('#si-code', code);
+    await p.fill('#si-key', key.slice(0, -1) + (key.slice(-1) === 'A' ? 'B' : 'A'));
+    await p.click('#si-go');
+    await waitMsg(p);
+    const w1 = await p.evaluate(() => ({ msg: document.getElementById('si-msg').textContent, role: document.getElementById('si-msg').getAttribute('role'), a: document.getElementById('si-code').getAttribute('aria-invalid'),
+      b: document.getElementById('si-key').getAttribute('aria-invalid'), h1: document.getElementById('t-title').textContent, focus: document.activeElement && document.activeElement.id }));
+    const other = code === 'ZZZZZZ' ? 'YYYYYY' : 'ZZZZZZ';
+    await p.fill('#si-code', other);
+    await p.fill('#si-key', key);
+    await p.click('#si-go');
+    await waitMsg(p);
+    const w2 = await p.evaluate(() => ({ msg: document.getElementById('si-msg').textContent, a: document.getElementById('si-code').getAttribute('aria-invalid'), b: document.getElementById('si-key').getAttribute('aria-invalid') }));
+    await p.fill('#si-code', 'K7M');   // a code in the wrong shape: the same line, and no request
+    const n0 = T.asked.length;
+    await p.click('#si-go');
+    await waitMsg(p);
+    const w3 = await msgOf(p), n1 = T.asked.length;
+    ok('a wrong key: one kind line in words ("' + BAD + '"), read out (an alert), both fields marked, the focus on the code; still the sign-in screen',
+      w1.msg === BAD && w1.role === 'alert' && w1.a === 'true' && w1.b === 'true' && w1.h1 === 'Teacher app' && w1.focus === 'si-code', JSON.stringify(w1));
+    ok('an unknown code with a real key, and a code in the wrong shape: the very same line, so it never says which part was wrong (the wrong shape asks the server nothing)',
+      w2.msg === BAD && w2.a === 'true' && w2.b === 'true' && w3 === BAD && n1 === n0 && !/\b(wrong|incorrect)\b/i.test(BAD), JSON.stringify({ w2, w3 }));
+    await p.fill('#si-code', '');
+    await p.fill('#si-key', '');
+    await p.click('#si-go');
+    await waitMsg(p);
+    ok('empty fields: "Type your class code and your teacher key."', (await msgOf(p)) === 'Type your class code and your teacher key.');
+    ok('teacher app (1366 px): no page errors', T.errors.length === 0, T.errors.join(' | '));
+    await T.ctx.close();
+
+    // ---- D. the rate limit: a server whose budget per address and class is 3 tries a minute
+    {
+      const m = await (await fetch(tbase + '/api/class', { method: 'POST' })).json();
+      const R = await open(tbase + '/teacher', { viewport: { width: 390, height: 844 } });
+      const msgs = [];
+      for (let i = 0; i < 4; i++) {
+        await R.page.fill('#si-code', m.code);
+        await R.page.fill('#si-key', 'notthekey' + i);   // (typing in a marked field takes the line away first)
+        await R.page.click('#si-go');
+        await waitMsg(R.page);
+        msgs.push(await msgOf(R.page));
+      }
+      await R.page.fill('#si-key', m.key);
+      await R.page.click('#si-go');
+      await R.page.waitForTimeout(400);
+      const still = await R.page.evaluate(() => ({ h1: document.getElementById('t-title').textContent, msg: document.getElementById('si-msg').textContent }));
+      ok('rate limit: three wrong tries get the kind line, the fourth "Too many tries. Wait a minute and try again." (this server\'s window is a minute), and the right key waits too',
+        msgs.slice(0, 3).every((x) => x === BAD) && msgs[3] === 'Too many tries. Wait a minute and try again.' && still.h1 === 'Teacher app' && still.msg === msgs[3], JSON.stringify({ msgs, still }));
+      ok('rate limit: no page errors', R.errors.length === 0, R.errors.join(' | '));
+      await R.ctx.close();
+    }
+
+    // ---- E. the old private link still signs in in one step, also through /teachers (the browser keeps the # part)
+    {
+      const m = await (await fetch(base + '/api/class', { method: 'POST' })).json();
+      const link = '#c=' + m.code + '&k=' + encodeURIComponent(m.key);
+      const L = await open(base + '/teacher' + link);
+      await L.page.waitForSelector('#t-body');
+      const l1 = await L.page.evaluate(() => ({ h1: document.getElementById('t-title').textContent, out: !document.getElementById('t-signout').hidden, note: document.querySelector('.t-board').textContent }));
+      ok('the old private link (#c=…&k=…) signs in in one step: its class\'s dashboard with Sign out; the note says the address is the private link', l1.h1 === 'Class ' + m.code && l1.out && /the address is your private link\./.test(l1.note), JSON.stringify(l1));
+      await L.page.goto(base + '/teachers' + link);
+      await L.page.waitForSelector('#t-body');
+      ok('the old private link through /teachers: the redirect keeps the # part and the dashboard opens', L.page.url() === base + '/teacher' + link && (await text(L.page, '#t-title')) === 'Class ' + m.code, L.page.url());
+      const h0 = await L.page.evaluate(() => history.length);
+      await L.page.click('#t-signout');
+      await L.page.waitForSelector('#si-code');
+      s = await kept(L.page, m.key);
+      ok('Sign out from the private link: the code and key leave the address too (no # part, no new history entry) and the sign-in screen is back', s.url === base + '/teacher' && s.hist === h0 && none(s) &&
+        (await text(L.page, '#t-title')) === 'Teacher app', JSON.stringify(s));
+      ok('the old private link: no page errors', L.errors.length === 0, L.errors.join(' | '));
+      await L.ctx.close();
+    }
+
+    // ---- F. keyboard only, at 390 px in dark mode and at 1366 px with forced colors: make a class, open it, sign out,
+    // sign in by typing (Show, then Sign in), sign out again; no page scroll sideways on any screen
+    for (const vp of [{ width: 390, height: 844, dark: true, tag: '390-dark' }, { width: 1366, height: 900, forced: true, tag: '1366-forced' }]) {
+      const K = await open(base + '/teacher', { viewport: { width: vp.width, height: vp.height }, dark: vp.dark, forced: vp.forced });
+      const kp = K.page;
+      const at = () => kp.evaluate(() => document.activeElement && document.activeElement.id);
+      const sides = [await side(kp)];
+      if (vp.width === 390) await kp.screenshot({ path: path.join(SHOTS, 'teacher-app-signin-390-dark.png'), fullPage: true });
+      const reachMake = await tabUntil(kp, () => document.activeElement && document.activeElement.id === 'btn-make');
+      await kp.keyboard.press('Enter');
+      await kp.waitForSelector('#made-code');
+      const mc = (await text(kp, '#made-code')).trim(), mkey = (await text(kp, '#made-key')).replace(/\s+/g, '');
+      const madeFocus = await at();
+      sides.push(await side(kp));
+      if (vp.width === 390) await kp.screenshot({ path: path.join(SHOTS, 'teacher-app-new-class-390-dark.png'), fullPage: true });
+      const keyContrast = vp.dark ? await contrast(kp, '#made-key') : null;
+      const reachOpen = await tabUntil(kp, () => document.activeElement && document.activeElement.id === 'open-dashboard');
+      await kp.keyboard.press('Enter');
+      await kp.waitForSelector('#t-body');
+      sides.push(await side(kp));
+      const dashFocus = await at();
+      await kp.keyboard.press('Shift+Tab');
+      const onOut = await at();
+      await kp.keyboard.press('Enter');
+      await kp.waitForSelector('#si-code');
+      const outFocus = await at();
+      await kp.keyboard.press('Tab');   // from the sign-in heading to the Class code field
+      const onCode = await at();
+      await kp.keyboard.type(mc);
+      await kp.keyboard.press('Tab');
+      const onKey = await at();
+      await kp.keyboard.type(mkey);
+      await kp.keyboard.press('Tab');
+      const onShow = await at();
+      await kp.keyboard.press('Enter');
+      const shown = await kp.evaluate(() => ({ type: document.getElementById('si-key').type, words: document.getElementById('si-show').textContent, name: document.getElementById('si-show').getAttribute('aria-label') }));
+      await kp.keyboard.press('Tab');
+      const onGo = await at();
+      await kp.keyboard.press('Enter');
+      await kp.waitForSelector('#t-body');
+      const signedIn = await kp.evaluate(() => document.getElementById('t-title').textContent);
+      s = await kept(kp, mkey);
+      sides.push(await side(kp));
+      if (vp.width === 390) await kp.screenshot({ path: path.join(SHOTS, 'teacher-app-dashboard-390-dark.png') });
+      ok('teacher app, keyboard only (' + vp.tag + '): Tab to "Make a class code", Enter, the focus on the new class; Tab to "Open my dashboard", Enter, the focus on the class\'s name; Shift+Tab is Sign out, Enter, the focus on "Sign in to your class"',
+        reachMake && madeFocus === 'made-title' && reachOpen && dashFocus === 't-title' && onOut === 't-signout' && outFocus === 'signin-title', JSON.stringify({ reachMake, madeFocus, reachOpen, dashFocus, onOut, outFocus }));
+      ok('teacher app, keyboard only (' + vp.tag + '): Tab, the code; Tab, the key; Tab, Show (Enter shows the key and the button says Hide); Tab, Sign in; Enter signs in, the key kept nowhere',
+        onCode === 'si-code' && onKey === 'si-key' && onShow === 'si-show' && shown.type === 'text' && shown.words === 'Hide' && shown.name === 'Hide the key' && onGo === 'si-go' && signedIn === 'Class ' + mc && none(s), JSON.stringify({ onCode, onKey, onShow, shown, onGo, signedIn, s }));
+      ok('teacher app (' + vp.tag + '): no page scroll sideways on the sign-in screen, the new class\'s screen and the dashboard', sides.every(Boolean), JSON.stringify(sides));
+      if (vp.dark) {
+        await kp.keyboard.press('Shift+Tab');
+        await kp.keyboard.press('Enter');
+        await kp.waitForSelector('#si-code');
+        await kp.fill('#si-code', mc);
+        await kp.fill('#si-key', 'notthekey123');
+        await kp.click('#si-go');
+        await waitMsg(kp);
+        const dk = await kp.evaluate(() => ({ dark: matchMedia('(prefers-color-scheme: dark)').matches, bg: getComputedStyle(document.body).backgroundColor }));
+        const msgC = await contrast(kp, '#si-msg'), fieldC = await contrast(kp, '#si-code');
+        ok('teacher app, dark: the key, the kind line and the fields read at 4.5:1 or more on their dark backgrounds', dk.dark && keyContrast >= 4.5 && msgC >= 4.5 && fieldC >= 4.5, JSON.stringify({ dk, keyContrast, msgC, fieldC }));
+        await kp.screenshot({ path: path.join(SHOTS, 'teacher-app-wrong-390-dark.png') });
+      }
+      if (vp.forced) {
+        const fc = await kp.evaluate(() => ({ on: matchMedia('(forced-colors: active)').matches, out: getComputedStyle(document.getElementById('t-signout')).borderStyle, h1: document.getElementById('t-title').textContent }));
+        await kp.keyboard.press('Shift+Tab');
+        await kp.keyboard.press('Enter');
+        await kp.waitForSelector('#si-code');
+        const ff = await kp.evaluate(() => ['si-code', 'si-key'].map((id) => getComputedStyle(document.getElementById(id)).borderTopStyle).concat(getComputedStyle(document.getElementById('si-go')).borderTopStyle));
+        ok('teacher app, forced colors: Sign out, the fields and Sign in keep a visible border, and the class is named in words', fc.on && fc.out !== 'none' && ff.every((b) => b !== 'none') && fc.h1 === 'Class ' + mc, JSON.stringify({ fc, ff }));
+        await kp.screenshot({ path: path.join(SHOTS, 'teacher-app-signin-1366-forced.png') });
+      }
+      ok('teacher app (' + vp.tag + '): no page errors', K.errors.length === 0, K.errors.join(' | '));
+      await K.ctx.close();
+    }
+
+    // ---- G. the student page: the join box's words (EN and ES), and one quiet link to the Teacher app on the class server
+    {
+      const S = await serverPage(browser, base + '/', { teacher: false });
+      const sp = S.page;
+      await sp.waitForSelector('#class-toggle:not([hidden])');
+      await sp.waitForSelector('#ft-teacher-app', { state: 'attached' });   // (in the closed box)
+      const ft = await sp.evaluate(() => { const a = document.querySelector('#ft-teacher-app a'), box = document.getElementById('for-teachers');
+        return { href: a.href, words: a.textContent, inBox: box.contains(a), open: box.open, last: box.lastElementChild.id, n: document.querySelectorAll('a[href="teacher"], a[href="/teacher"]').length, old: !!document.getElementById('class-teacher-link') }; });
+      ok('student page on the class server: one quiet link to the Teacher app, the last thing in the closed "For teachers" box (no link on the page itself, K10)',
+        ft.href === base + '/teacher' && ft.words === STR.en['ft-teacher-app'] && ft.inBox && !ft.open && ft.last === 'ft-teacher-app' && ft.n === 1 && !ft.old, JSON.stringify(ft));
+      ok('student page: no class bar until a student joins (at home the app works with no code)', await sp.$eval('#class-bar', (e) => e.hidden));
+      await sp.click('#class-toggle');
+      const en = await text(sp, '#class-msg');
+      ok('student join box (en): "' + STR.en['class-form-note'] + '"', en === STR.en['class-form-note'] && en === 'Doing this in class? Type your class code, or press Cancel to practice on your own.', en);
+      await sp.press('#class-code', 'Escape');
+      await sp.click('#lang-toggle');
+      await sp.click('#class-toggle');
+      const es = await text(sp, '#class-msg');
+      ok('student join box (es): "' + STR.es['class-form-note'] + '"', es === STR.es['class-form-note'] && /^¿Lo haces en clase\? Escribe el código de tu clase/.test(es), es);
+      ok('student page (es): the link to the Teacher app in Spanish', (await text(sp, '#ft-teacher-app a')) === STR.es['ft-teacher-app']);
+      ok('student page on the class server: no page errors', S.errors.length === 0, S.errors.join(' | '));
+      await S.ctx.close();
+      const A = await newPage(browser, { mock: true });
+      await A.page.waitForTimeout(500);
+      ok('student page as a Claude Artifact: no link to the Teacher app (there is no class server)', !(await A.page.$('#ft-teacher-app')) && A.errors.length === 0, A.errors.join(' | '));
+      await A.ctx.close();
+    }
+  } finally {
+    await new Promise((r) => server.close(r));
+    await new Promise((r) => tight.close(r));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 // Ideas step 4: "What to reteach tomorrow" on the teacher dashboard (src/reteach.js, scripts/reteach-data.js): in the
 // 7-day view, above the mistakes table, the top 3 mistake types of the class totals (each in at least `minEach`
 // problems), each with the catalog's label, how many problems it came up in, its question as asked at the board and,
@@ -14315,17 +14654,18 @@ async function reteachChecks(browser) {
     await page.waitForFunction((n) => window.__printed > n, nBefore, { timeout: 3000 }).catch(() => {});
     const cp = await page.evaluate(() => ({ n: window.__printed, at: window.__printedAs[window.__printedAs.length - 1] }));
     ok('reteach, Ctrl+P on the dashboard: the page prints with the plain title and the address with no # part (no class code or key)', cp.n === nBefore + 1 &&
-      cp.at.title === 'Teacher dashboard · Algebra Step Checker' && cp.at.href === base + '/teacher' && [A.code, A.key, '#'].every((s) => cp.at.title.indexOf(s) < 0 && cp.at.href.indexOf(s) < 0), JSON.stringify(cp));
+      cp.at.title === 'Teacher app · Algebra Step Checker' && cp.at.href === base + '/teacher' && [A.code, A.key, '#'].every((s) => cp.at.title.indexOf(s) < 0 && cp.at.href.indexOf(s) < 0), JSON.stringify(cp));
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     ok('reteach, Ctrl+P on the dashboard: after printing, the title and the address with the class code and key are back', await page.evaluate((h) => document.title === h.title && String(location.href) === h.href, home),
       await page.evaluate(() => document.title + ' ' + location.href));
     // the browser's menu Print (page.pdf() fires beforeprint and afterprint as it does): the header's title names no class.
     // Chromium takes the footer's address before the page hears beforeprint, so the menu's footer still has the address;
-    // Ctrl+P above is how a teacher prints the dashboard without it
+    // Ctrl+P above is how a teacher prints the dashboard without it. (The Teacher app, December 2026: the plain page name
+    // is "Teacher app · Algebra Step Checker", once "Teacher dashboard · …"; changed on purpose.)
     const dashPdf = await pdfText(page);
     if (dashPdf === null) console.log('reteach (menu Print): pdftotext is not installed, so the printed header is not checked');
-    else ok('reteach, the browser\'s menu Print on the dashboard: the header\'s title is the plain page name, not "Class <code>"', dashPdf.indexOf('Teacher dashboard · Algebra Step Checker') >= 0 &&
-      dashPdf.indexOf('Class ' + A.code + ' · Teacher dashboard') < 0, dashPdf.split('\n').filter((l) => /Teacher dashboard/.test(l)).join(' | '));
+    else ok('reteach, the browser\'s menu Print on the dashboard: the header\'s title is the plain page name, not "Class <code>"', dashPdf.indexOf('Teacher app · Algebra Step Checker') >= 0 &&
+      dashPdf.indexOf('Class ' + A.code + ' · Teacher app') < 0, dashPdf.split('\n').filter((l) => /Teacher app/.test(l)).join(' | '));
     ok('reteach, menu Print: after printing, the title and the address are back', await page.evaluate((h) => document.title === h.title && String(location.href) === h.href, home));
     await page.click('#rt-print');
     const pages = await pdfPages(page);
@@ -19546,6 +19886,8 @@ let browser;
   if (process.env.E2E_ONLY === 'reteach') { await reteachChecks(browser); await finish(); return; }
   // E2E_ONLY=classes: section 3b alone, the class totals from making a class to deleting it
   if (process.env.E2E_ONLY === 'classes') { await classTotalsChecks(browser); await finish(); return; }
+  // E2E_ONLY=teacher-app: the Teacher app (December 2026): sign-in with a class code and key, the new class's screen, Sign out
+  if (process.env.E2E_ONLY === 'teacher-app') { await teacherAppChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'brief') { await briefChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'small') { await smallChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'regents-day') { await regentsDayChecks(browser); await finish(); return; }
@@ -25710,6 +26052,7 @@ let browser;
   await printMoreChecks(browser);
   await reteachChecks(browser);
   await cardCodeChecks(browser);
+  await teacherAppChecks(browser);
   await saveLineChecks(browser);
   await learnChecks(browser);
   await briefChecks(browser);
