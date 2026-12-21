@@ -115,7 +115,11 @@ stripped.forEach((r, i) => { if (!r.stripped) console.warn('comments kept in ' +
 const commentsSaved = stripped.reduce((n, r) => n + r.saved, 0);
 // each module is one function for src/boot.js to run when the data is ready (in parentheses, so the browser compiles it
 // once, as it did when it was a script of its own)
-const parts = { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'), '/*@@EXPLORER_CSS@@*/': src('tree-explorer.css'),
+// The stylesheets go into the pages without their comments (scripts/strip-css.js, a tokenizer that leaves strings and
+// url(…) alone; test/build.js checks the stripped sheet has the very same tokens as the source)
+const STRIP_CSS = require('./scripts/strip-css.js');
+const css = (f) => STRIP_CSS.strip(src(f));
+const parts = { '/*@@CSS@@*/': css('style.css'), '/*@@PICTURES_CSS@@*/': css('pictures.css'), '/*@@EXPLORER_CSS@@*/': css('tree-explorer.css'),
   '/*@@BOOT@@*/': stripped[0].code + '\nStepCheckBoot.data(' + JSON.stringify(packed, null, 0).replace(/","/g, '",\n"') + ');',
   '/*@@START@@*/': 'StepCheckBoot.start();' };
 modules.forEach((m, i) => { parts['/*@@' + m.slot + '@@*/'] = 'StepCheckBoot.add(' + JSON.stringify(m.name) + ', (function () {\n' + stripped[i + 1].code + '\n}));'; });
@@ -190,7 +194,7 @@ const coreFeature = (id, seen) => {
 const studentPage = '(function (root) { root.StepCheckStudentPage = ' + JSON.stringify({ core: !!corePage.on, cardcode: coreFeature('cardcode'), pacing: coreFeature('pacing') }) +
   '; }(typeof self !== \'undefined\' ? self : this));';
 const teacherTemplate = withFonts('teacher.html');
-const teacher = fill(teacherTemplate, { '/*@@CSS@@*/': src('style.css'), '/*@@TEACHER_CSS@@*/': src('teacher.css'), '/*@@MATHJS_REF@@*/': mathjsRef,
+const teacher = fill(teacherTemplate, { '/*@@CSS@@*/': css('style.css'), '/*@@TEACHER_CSS@@*/': css('teacher.css'), '/*@@MATHJS_REF@@*/': mathjsRef,
   '/*@@STEPS_CONFIG@@*/': strippedOf['steps-config.js'], '/*@@ENGINE@@*/': teacherEngine, '/*@@TEACHER_DATA@@*/': teacherData, '/*@@WARMUP@@*/': src('warmup.js'),
   '/*@@LINKS@@*/': strippedOf['links.js'], '/*@@LINK_DATA@@*/': linkMakerData, '/*@@RETEACH@@*/': src('reteach.js'), '/*@@RETEACH_DATA@@*/': reteachData,
   '/*@@SAVECODE@@*/': strippedOf['savecode.js'], '/*@@CARDCODE@@*/': strippedOf['cardcode.js'], '/*@@SKILL_NAMES@@*/': teacherSkillNames,
@@ -199,7 +203,7 @@ const teacher = fill(teacherTemplate, { '/*@@CSS@@*/': src('style.css'), '/*@@TE
 // The dev page: the math.js line from shell.html, then the same engine and strings as the student page plus the pictures.
 const devTemplate = withFonts('pictures-dev.html');
 if (!devTemplate.includes('<!--@@MATHJS@@-->')) throw new Error('placeholder <!--@@MATHJS@@--> missing');
-const dev = fill(devTemplate.replace('<!--@@MATHJS@@-->', () => mathjsTag), { '/*@@CSS@@*/': src('style.css'), '/*@@PICTURES_CSS@@*/': src('pictures.css'),
+const dev = fill(devTemplate.replace('<!--@@MATHJS@@-->', () => mathjsTag), { '/*@@CSS@@*/': css('style.css'), '/*@@PICTURES_CSS@@*/': css('pictures.css'),
   '/*@@ENGINE@@*/': src('engine.js'), '/*@@STRINGS@@*/': src('strings.js'), '/*@@PICTURES_CONFIG@@*/': src('pictures-config.js'),
   '/*@@PICTURES@@*/': src('pictures.js'), '/*@@DEV@@*/': src('pictures-dev.js') });
 
@@ -208,7 +212,7 @@ const dev = fill(devTemplate.replace('<!--@@MATHJS@@-->', () => mathjsTag), { '/
 // src/progress.js, src/game.js) for the student preview, the explorer's config and the explorer.
 const explorerData = '(function (root) { root.StepCheckTreeExplorerData = ' + JSON.stringify(require('./scripts/tree-explorer-data.js').build(), null, 0) +
   '; }(typeof self !== \'undefined\' ? self : this));';
-const explorer = fill(withFonts('tree-explorer.html'), { '/*@@CSS@@*/': src('style.css'), '/*@@EXPLORER_CSS@@*/': src('tree-explorer.css'),
+const explorer = fill(withFonts('tree-explorer.html'), { '/*@@CSS@@*/': css('style.css'), '/*@@EXPLORER_CSS@@*/': css('tree-explorer.css'),
   '/*@@TREE_CONFIG@@*/': src('tree-config.js'), '/*@@PROGRESS@@*/': src('progress.js'), '/*@@GAME@@*/': src('game.js'),
   '/*@@EXPLORER_CONFIG@@*/': src('tree-explorer-config.js'), '/*@@DATA@@*/': explorerData, '/*@@EXPLORER@@*/': src('tree-explorer.js') });
 
