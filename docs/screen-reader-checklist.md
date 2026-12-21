@@ -93,7 +93,7 @@ done skills to work with. No recorded snapshot yet.
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| 0.1 | Load the page in a new tab and listen, pressing nothing. | You are on a heading, read first: **Quick check-up**, then **Let’s find a good place to start. There are no grades here.** The page does not say a number of questions or minutes. | ☐ | |
+| 0.1 | Load the page in a new tab and listen, pressing nothing. | You are on a heading, read first: **Quick check-up**, then **A few cards to find where you start.** The page does not say a number of questions or minutes. | ☐ | |
 | 0.2 | Read on. | **Just getting started.** (how far along you are, in words), a sentence about one skill as a heading, **Can you do this?**, **For example:**, one example problem, then the buttons **I can do this**, **Not sure**, **New to me** and **I have a save code**. There is no **Stop for now** and no button to skip, and the two tabs **Practice** and **Skill tree** are not there yet. | ☐ | |
 | 0.3 | Press **I have a save code**. | It says that it opened ("expanded"), and you land in a text box named **Have a save code? Type it here.** Then the button **Load my tree**. | ☐ | |
 | 0.4 | Type `ABCD-EFGH` and press **Load my tree**. | **That code doesn’t match. Check each letter and number, then try again.**, read by itself. You are still on the check-up. | ☐ | |
@@ -112,7 +112,7 @@ Snapshots: `1-type-a-problem.yml`, `1-sheet-flagged-line.yml`, `1-feedback.yml`.
 | 1.4 | Press **Yes, use this problem**. | You land in a text box named **Step 1**. | ☐ | |
 | 1.5 | Type `2x + 4 = 20` and press **Enter**. | A new box, **Step 2**. It starts as a copy of the line above, and says so: **Copied from the line above. Change the part you’re working on.** | ☐ | |
 | 1.5b | Clear the box (Ctrl + A, on a Mac Command + A, then type over it) and type `2x = 16`. Press Enter, clear the new box the same way and type `x = 8`. | **Step 3** for the third box. What you type is what is read back, with nothing left of the copy. | ☐ | |
-| 1.6 | Move to **Check my work** and press it. | The feedback is read by itself: **Line 1: look again.**, then **This looks like a slip with combining terms on one side. Line 1 doesn’t follow from the problem.** | ☐ | |
+| 1.6 | Move to **Check my work** and press it. | The feedback is read by itself: **Line 1: look again.**, then **The slip: combining terms on one side.** | ☐ | |
 | 1.7 | Go back to the box **Step 1** with Shift + Tab until you reach it (the feedback's buttons come first: the feedback sits right after the lines) (iPhone: swipe left). | **Step 1**, the line `2x + 4 = 20`, and its status in words: **Take another look at line 1, at 2.** You hear that status once, not twice. | ☐ | |
 | 1.8 | Move to **Step 2**. | **Step 2** … **Not checked yet**. | ☐ | |
 | 1.9 | Keep going past the lines. | **Delete step 1** (and 2, 3), then the **Feedback** section (its heading, the note on line 1 and its buttons), then **+ Add a line**, then the button **Math keys** (on a computer the keys are put away: press it; on a phone they show already), a group **Insert a math symbol** whose keys are named **Insert x**, **Insert x²**, **Insert −** and so on, then **Check my work**, **What’s next?** and **See an example**. No button is named only by a symbol. | ☐ | |
@@ -142,7 +142,7 @@ solved problem.)
 |---|---|---|---|---|
 | 5.1 | Under "Pick a problem", open **Or pick a problem myself** (or **Pick another problem**) and **Other ways to practice** if either says "collapsed", then press the topic **Find the mistake**. | The heading **Find the mistake**, **Look at a student’s work and find the first slip.**, **Pick a skill you have practiced.**, and one button with a skill's name. | ☐ | |
 | 5.2 | Press the skill's button. | You land on the heading **Find the mistake**. Then **Here is a student’s work.**, the problem, the heading **Tap the line where the first slip is.**, and a list of buttons named **Line 1: …**, **Line 2: …** with the math of each line. | ☐ | |
-| 5.3 | Press any line. | If it is the slip: **You spotted it. The first slip is on line n.** If it is not: **Line n checks out. Look at the line after it.** or **Line n comes after the first slip. Look earlier.** Never "wrong". It is read by itself. | ☐ | |
+| 5.3 | Press any line. | If it is the slip: **Yes: line n.** If it is not: **Line n checks out. Look at the line after it.** or **Line n comes after the first slip. Look earlier.** Never "wrong". It is read by itself. | ☐ | |
 | 5.4 | When you have the slip line, read on. | The list of lines again, now plain text, with the slip line marked in words (**first slip**). Then the heading **What happened on line n?** and three choices, each a button with a sentence. | ☐ | |
 | 5.5 | Press **Stop for now**. | You are back on the list of skills, on its heading. | ☐ | |
 
@@ -251,9 +251,9 @@ named **Cambiar a español**). The screen reader should change to a Spanish voic
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|
-| S.1 | Load the page with `?lang=es` in a new tab. Press **Ya tengo un código**, type the save code of flow 7 and press **Cargar mi árbol**. | First the check-up's heading, **Chequeo rápido** and **Busquemos un buen lugar para empezar. Aquí no se califica nada.**; after the code, **Hola de nuevo. Tu árbol está cargado con 10 habilidades hechas.** and the two tabs **Práctica** and **Árbol de habilidades**. The voice is a Spanish one (or English reading Spanish words: write down which). | ☐ | |
+| S.1 | Load the page with `?lang=es` in a new tab. Press **Ya tengo un código**, type the save code of flow 7 and press **Cargar mi árbol**. | First the check-up's heading, **Chequeo rápido** and **Unas tarjetas para ver dónde empiezas.**; after the code, **Hola de nuevo. Tu árbol está cargado con 10 habilidades hechas.** and the two tabs **Práctica** and **Árbol de habilidades**. The voice is a Spanish one (or English reading Spanish words: write down which). | ☐ | |
 | S.2 | Flow 1 in Spanish: topic **Mi propio problema**, type `Resuelve 3x + 5x + 4 = 20`, press **Usar este problema**. | **¿Es este tu problema?**, **Sí, usar este problema**, **El revisor lee:** Resuelve 3x + 5x + 4 = 20, then the box **Tus pasos, uno por línea (si ya los tienes)**. | ☐ | |
-| S.3 | Press **Sí, usar este problema**. Type `2x + 4 = 20`, `2x = 16`, `x = 8` and press **Revisar mi trabajo**. | **Línea 1: vuelve a mirar.**, then **Parece un desliz con juntar los términos de un mismo lado. La línea 1 no sale del problema.** | ☐ | |
+| S.3 | Press **Sí, usar este problema**. Type `2x + 4 = 20`, `2x = 16`, `x = 8` and press **Revisar mi trabajo**. | **Línea 1: vuelve a mirar.**, then **El desliz: juntar los términos de un mismo lado.** | ☐ | |
 | S.4 | Go back to the box **Paso 1**, then to **Paso 2**. | **Paso 1** … **Vuelve a mirar la línea 1, en 2.** and **Paso 2** … **Todavía sin revisar**. | ☐ | |
 | S.5 | Press **Quiero una pista**. | **Pista 1**, **¿Los dos términos con x están del mismo lado del signo igual? Si es así, juntarlos solo reescribe ese lado.**; with the AI coach on, the source **Pista del programa**, with it off no source line; then the button **Todavía no lo entiendo**. | ☐ | |
 | S.6 | Flow 4 in Spanish: tab **Árbol de habilidades**, press **Ver dónde empiezo**. | **Apenas empiezas.**, a skill in Spanish, **¿Sabes hacer esto?**, **Por ejemplo:**, and the buttons **Sé hacerlo**, **No sé bien**, **Es nuevo para mí**, **Parar por ahora**. | ☐ | |

@@ -2293,8 +2293,7 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .teacher th, .page--app .tv-table th, .page--app .tree-tutor-summary th { text-transform: none; letter-spacing: 0; font-size: var(--step--1); font-weight: 600; }
 .page--app .art-slot, .page--app .cele__burst svg { display: none; }
 .page--app .cele__burst { width: auto; height: auto; background: none; border: 2px solid var(--ok); border-radius: var(--radius); padding: 0 var(--space-2); transform: rotate(-4deg); color: var(--ok); line-height: 1.4; }
-.page--app .cele__burst::after { content: 'Done'; content: 'Done' / ''; font-family: var(--font-heading); font-weight: 700; letter-spacing: .04em; }
-:root[lang="es"] .page--app .cele__burst::after { content: 'Hecho'; content: 'Hecho' / ''; }
+.page--app .cele__burst::after { content: attr(data-done); content: attr(data-done) / ''; font-family: var(--font-heading); font-weight: 700; letter-spacing: .04em; }
 .page--app .cele-spark { display: none; }
 .page--app .teacher-word__input { border-radius: var(--radius); }
 .page--app .teacher-toggle { font-weight: 600; }
@@ -2412,6 +2411,11 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
 @container app (min-width: 72rem) { #view-practice > .ss-opt, #view-practice > .pr-save { margin-bottom: var(--space-2); } }
 #work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row :is(#btn-next, #btn-example, .check-hint) { display: none; }
+.page--app :is(.hint-tag, .ex-tag, .story-tag, .example-note, .row-note, .row-badge, .look-box__note, .pm-of, .found__title, .exm-level,
+  .lost-note, .lost-legend__key, .qc-open__why, .qc-sample__label, .find-lede, .find-intro, .find-line__mark, .rg-eyebrow, #rg-eyebrow, .rg-part,
+  .gl-pop__tag, .school-note, .eyebrow, .ss-line, .row.is-after .row-note, .cl-why__mark) { font-style: normal; }
+.te-student :is(.te-badge--here, .te-row__label) { font-style: normal; }
+.page--app .hint[data-sign] ~ .hint[data-sign]::after { content: none; }
 
 :root {
   --te-sheet-shadow: 0 -8px 28px rgba(40, 24, 12, .22);

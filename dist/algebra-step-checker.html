@@ -2290,8 +2290,7 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .teacher th, .page--app .tv-table th, .page--app .tree-tutor-summary th { text-transform: none; letter-spacing: 0; font-size: var(--step--1); font-weight: 600; }
 .page--app .art-slot, .page--app .cele__burst svg { display: none; }
 .page--app .cele__burst { width: auto; height: auto; background: none; border: 2px solid var(--ok); border-radius: var(--radius); padding: 0 var(--space-2); transform: rotate(-4deg); color: var(--ok); line-height: 1.4; }
-.page--app .cele__burst::after { content: 'Done'; content: 'Done' / ''; font-family: var(--font-heading); font-weight: 700; letter-spacing: .04em; }
-:root[lang="es"] .page--app .cele__burst::after { content: 'Hecho'; content: 'Hecho' / ''; }
+.page--app .cele__burst::after { content: attr(data-done); content: attr(data-done) / ''; font-family: var(--font-heading); font-weight: 700; letter-spacing: .04em; }
 .page--app .cele-spark { display: none; }
 .page--app .teacher-word__input { border-radius: var(--radius); }
 .page--app .teacher-toggle { font-weight: 600; }
@@ -2409,6 +2408,11 @@ body:has(> .page--app) { background: var(--sheet); }
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
 @container app (min-width: 72rem) { #view-practice > .ss-opt, #view-practice > .pr-save { margin-bottom: var(--space-2); } }
 #work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row :is(#btn-next, #btn-example, .check-hint) { display: none; }
+.page--app :is(.hint-tag, .ex-tag, .story-tag, .example-note, .row-note, .row-badge, .look-box__note, .pm-of, .found__title, .exm-level,
+  .lost-note, .lost-legend__key, .qc-open__why, .qc-sample__label, .find-lede, .find-intro, .find-line__mark, .rg-eyebrow, #rg-eyebrow, .rg-part,
+  .gl-pop__tag, .school-note, .eyebrow, .ss-line, .row.is-after .row-note, .cl-why__mark) { font-style: normal; }
+.te-student :is(.te-badge--here, .te-row__label) { font-style: normal; }
+.page--app .hint[data-sign] ~ .hint[data-sign]::after { content: none; }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
@@ -3251,6 +3255,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <p id="how-speak" data-i18n="how-speak">The Read aloud button shows only when this device has its own voice for your language. That way the words stay on this device.</p>
       <p id="how-ai" data-i18n="how-ai-off" hidden>The AI coach is off right now, so the hints come from the checker&rsquo;s own list.</p>
       <p id="how-xp" hidden></p>
+      <p id="how-grades" data-i18n="how-grades">There are no grades here: the check-up and the hints only find where to start and what to try next.</p>
       <p id="gl-help" data-i18n="gl-help">Tap a word with dots under it to see what it means.</p>
       <p><strong data-i18n="how-3a">This is a prototype.</strong> <span data-i18n="how-3b">It covers Algebra 1: equations and inequalities, simplifying and factoring, quadratics, systems, exponentials, functions, data and statistics, sequences, graphing, word problems and Regents practice. Use practice work only, never real student names or records.</span></p>
     </details>
@@ -16693,7 +16698,7 @@ StepCheckBoot.add("strings.js", (function () {
     'diag-close': 'See my tree',
     'qc-aria': 'Quick check-up',
     'qc-title': 'Quick check-up',
-    'qc-open-why': 'Let’s find a good place to start. There are no grades here.',
+    'qc-open-why': 'A few cards to find where you start.',
     'qc-open-code': 'I have a save code',
     'qc-dots-start': 'Just getting started.', 'qc-dots-mid': 'You’re partway through.', 'qc-dots-end': 'Almost done.',
     'qc-prompt': 'Type just the answer.', 'qc-answer-aria': 'Your answer',
@@ -16717,11 +16722,11 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-next': 'Next',
     'qc-done-some': 'You already know {n} skills. They’re marked done, so you can skip them.',
     'qc-done-one': 'You already know 1 skill. It’s marked done, so you can skip it.',
-    'qc-done-none': 'Your tree is ready. We picked a good place to start.',
+    'qc-done-none': 'Your tree is ready.',
     'qc-stopped': 'You stopped for now. You can keep going any time during this visit.',
     'qc-keep-going': 'Keep going',
     'qc-start-here': 'Your starting point: {skill}',
-    'qc-why-answers': 'We picked it from your answers today, so it fits where you are now.',
+    'qc-why-answers': 'From your answers today.',
     'qc-why-path': 'It is the next skill on your path.',
     'qc-why-under': 'You need it for “{skill}”, so you start here.',
     'qc-others': 'Other starting points',
@@ -16833,7 +16838,7 @@ StepCheckBoot.add("strings.js", (function () {
     'unl-submit': 'Next', 'unl-stop': 'Stop for now',
     'unl-empty': 'Type an answer to go on.',
     'unl-passed-title': 'You opened it!',
-    'unl-passed': '“{skill}” is open for today. Nice work.',
+    'unl-passed': '“{skill}” is open for today.',
     'unl-covered': 'Also marked done: {skills}.',
     'unl-failed-title': 'Not yet, and that is fine',
     'unl-stopped-title': 'Paused for now',
@@ -17071,8 +17076,9 @@ StepCheckBoot.add("strings.js", (function () {
     'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
     'ex-none': 'There is no example for this one yet. Show your teacher {n}, or try a different problem.',
     'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3', 'hint-4': 'Hint 4', 'hint-5': 'Solution',
-    'ex-intro': 'Here’s a similar problem, worked correctly:',
-    'sign-coach': 'coach', 'sign-checker': 'checker',
+    'ex-intro': 'A problem like yours, worked out:',
+    'sign-coach': 'coach', 'sign-checker': 'checker', 'stamp-done': 'Done',
+    'how-grades': 'There are no grades here: the check-up and the hints only find where to start and what to try next.',
     'src-ai': 'From the AI coach, checked for answer giveaways', 'src-ai-example': 'From the AI coach, checked for giveaways and verified step by step', 'src-builtin': 'Built-in hint',
     'coach': 'Coach', 'thinking-example': 'Making a new example and checking each step…', 'thinking-question': 'Writing a question for you…',
     'guide-step': 'Guide me through this step', 'show-solution': 'Show the full solution',
@@ -17087,7 +17093,7 @@ StepCheckBoot.add("strings.js", (function () {
     'explain-from-line': 'Line {n}', 'explain-from-problem': 'The problem', 'explain-to': '{from} → line {n}',
     'explain-aria': 'Step to explain', 'explain-placeholder': 'I did this because…', 'explain-label': 'Explain one step in your own words',
     'explain-note': 'Saying why a step works helps you remember it later.', 'explain-busy': 'Reading your reason…', 'explain-check': 'Check my explanation',
-    'next-problem': 'Try another problem', 'fb-good': 'Nice reasoning. ', 'fb-partly': 'Almost there. ', 'fb-not': 'Not quite yet. ',
+    'next-problem': 'Try another problem', 'fb-partly': 'Almost there. ', 'fb-not': 'Not quite yet. ',
     'explain-offline': 'Write your reason, then compare it with your class notes.', 'explain-empty': 'Write a sentence first.',
     'ready-t': 'One step per line', 'ready-b': 'Then press Check my work. Each line is read in order, from line 1.',
     'stale-t': 'You changed your work', 'stale-b': 'Press Check my work when you’re ready.', 'problem-t': 'Check the problem',
@@ -17386,7 +17392,7 @@ StepCheckBoot.add("strings.js", (function () {
     'lab-why-reason': 'Here is the reason: {reason}',
     'lab-why-own': 'Say it in your own words (optional)',
     'lab-why-placeholder': 'They go together because…',
-    'lab-session-soft': 'Good work today. You can stop here or try one more.',
+    'lab-session-soft': 'You can stop here or try one more.',
     'lab-session-max': 'You did {k} problems. This is a great place to stop.',
     'lab-stop': 'Stop for today',
     'lab-type-last': 'Now type the last line yourself.',
@@ -17473,7 +17479,7 @@ StepCheckBoot.add("strings.js", (function () {
     'sr-look-after': 'Line {n} doesn’t follow from the line before it. Take another look.',
     'look-mark': 'look here',
     'look-t': 'Line {n}: look again.',
-    'look-named': 'This looks like a slip with {what}.',
+    'look-named': 'The slip: {what}.',
     'look-named-help': 'The picture and the example below show the move.',
     'look-tries': 'Change the line, then check again.',
     'mt-distribute-partial': 'the distributive property', 'mt-distribute-negative': 'a minus sign before parentheses',
@@ -17534,7 +17540,7 @@ StepCheckBoot.add("strings.js", (function () {
     'move-desc-slope': 'Divide the change in y by the change in x.',
     'move-desc-zero-letter': 'Zero times any {v} is 0, so is this line ever true?',
     'nx-l4': 'Here is the same move with other numbers.',
-    'nx-done': 'You finished this one. Nice work.',
+    'nx-done': 'You finished this one.',
     'nx-unknown': 'I can’t plan the next move for this line yet. A hint can still help.',
     'door-unknown': 'I can’t name the next move for this line yet. A similar example can help.',
     'door-unknown-end': 'I can’t name the next move for this line yet.',
@@ -17545,7 +17551,7 @@ StepCheckBoot.add("strings.js", (function () {
     'nx-level': 'Help {k} of {n}',
     'nx-more': 'More help',
     'nx-close': 'Close',
-    'help-earlier': 'Earlier help ({n})',
+    'help-earlier': 'Hints 1–{n}', 'help-earlier-one': 'Hint 1',
     'nx-move-tag': 'Move',
     'nx-why-tag': 'Why',
     'nx-step': 'Step {k}',
@@ -17707,8 +17713,8 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-pick-title': 'Which move comes first?',
     'wm-picked': 'Your pick: {move}.',
     'wm-sheet-open': 'Now write your first line.',
-    'wm-closing': 'You picked a first move for every equation and solved them. Nice work.',
-    'wm-mixed-none': 'Every mixed equation is already solved this visit. Nice work.',
+    'wm-closing': 'You picked a first move for every equation and solved them.',
+    'wm-mixed-none': 'Every mixed equation is already solved this visit.',
     'wm-back': 'Back to the sort',
     'wm-tree-title': 'Which move comes first?',
     'wm-tree-note': 'Sort ten equations by their first move, then solve a mixed set.',
@@ -17723,7 +17729,7 @@ StepCheckBoot.add("strings.js", (function () {
     'find-intro': 'Here is a student’s work.',
     'find-line': 'Line {n}: {line}',
     'find-step-1': 'Tap the line where the first slip is.',
-    'find-spot-yes': 'You spotted it. The first slip is on line {n}.',
+    'find-spot-yes': 'Yes: line {n}.',
     'find-spot-found': 'Yes, the first slip is on line {n}.',
     'find-spot-before': 'Line {n} checks out. Look at the line after it.',
     'find-spot-after': 'Line {n} comes after the first slip. Look earlier.',
@@ -17812,7 +17818,7 @@ StepCheckBoot.add("strings.js", (function () {
     'rv-start': 'Start the review',
     'rv-not-today': 'Not today',
     'rv-put-away': 'Okay. The review can wait.',
-    'rv-offer-again': 'Nice work on that problem. Want to try the quick review now?',
+    'rv-offer-again': 'Want a quick review now?',
     'rv-progress': 'Question {n} of {total}',
     'rv-how': 'Work it out on paper. Then type your final answer.',
     'rv-answer-label': 'Your final answer',
@@ -18055,7 +18061,7 @@ StepCheckBoot.add("strings.js", (function () {
     'cl-why-note': 'Pick the reason that fits the numbers in this problem.',
     'cl-why-check': 'Check my reason',
     'cl-why-pick-first': 'Pick one of the reasons first.',
-    'cl-why-yes': 'Yes, that is the reason. Nice thinking.',
+    'cl-why-yes': 'Yes, that is the reason.',
     'cl-why-yes-help': 'Yes, that is the reason. It took a second look, and that is fine.',
     'cl-why-not': 'Not quite. Look at the numbers again and pick another reason.',
     'cl-why-tried': '(not this one)',
@@ -18238,7 +18244,7 @@ StepCheckBoot.add("strings.js", (function () {
     'how-3a': 'Esto es un prototipo.', 'how-3b': 'Cubre Álgebra 1: ecuaciones y desigualdades, simplificar y factorizar, cuadráticas, sistemas, exponenciales, funciones, datos y estadística, sucesiones, gráficas, problemas verbales y práctica para el Regents. Usa solo trabajo de práctica, nunca nombres ni datos reales de estudiantes.',
     'teacher-toggle': 'Vista del maestro (muestra las respuestas)',
     'tw-label': 'Palabra del maestro', 'tw-go': 'Mostrar las herramientas del maestro', 'tw-no': 'Esa palabra no la activa.',
-    'ft-summary': 'Para maestros',
+    'ft-summary': 'Para docentes',
     'ft-teacher-app': 'App para maestros: entra a los totales de tu clase (solo en inglés)',
     'how-ai-off': 'El tutor de IA está apagado ahora, así que las pistas vienen de la lista propia del revisor.',
     'tree-tutor-toggle': 'Notas para el maestro: lo que falta, la ayuda que necesitó cada habilidad y abrir una habilidad para esta visita (solo en inglés)',
@@ -18339,7 +18345,7 @@ StepCheckBoot.add("strings.js", (function () {
     'diag-close': 'Ver mi árbol',
     'qc-aria': 'Chequeo rápido',
     'qc-title': 'Chequeo rápido',
-    'qc-open-why': 'Busquemos un buen lugar para empezar. Aquí no se califica nada.',
+    'qc-open-why': 'Unas tarjetas para ver dónde empiezas.',
     'qc-open-code': 'Ya tengo un código',
     'qc-dots-start': 'Apenas empiezas.', 'qc-dots-mid': 'Vas a mitad de camino.', 'qc-dots-end': 'Ya casi terminas.',
     'qc-prompt': 'Escribe solo la respuesta.', 'qc-answer-aria': 'Tu respuesta',
@@ -18363,11 +18369,11 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-next': 'Siguiente',
     'qc-done-some': 'Ya sabes {n} habilidades. Están marcadas como hechas, así que puedes saltarlas.',
     'qc-done-one': 'Ya sabes 1 habilidad. Está marcada como hecha, así que puedes saltarla.',
-    'qc-done-none': 'Tu árbol está listo. Elegimos un buen lugar para empezar.',
+    'qc-done-none': 'Tu árbol está listo.',
     'qc-stopped': 'Paraste por ahora. Puedes seguir cuando quieras durante esta visita.',
     'qc-keep-going': 'Seguir',
     'qc-start-here': 'Tu punto de partida: {skill}',
-    'qc-why-answers': 'La elegimos con tus respuestas de hoy, así que es un buen lugar para ti ahora.',
+    'qc-why-answers': 'Según tus respuestas de hoy.',
     'qc-why-path': 'Es la siguiente habilidad de tu camino.',
     'qc-why-under': 'La necesitas para «{skill}», así que empiezas aquí.',
     'qc-others': 'Otros puntos de partida',
@@ -18479,7 +18485,7 @@ StepCheckBoot.add("strings.js", (function () {
     'unl-submit': 'Siguiente', 'unl-stop': 'Parar por ahora',
     'unl-empty': 'Escribe una respuesta para seguir.',
     'unl-passed-title': '¡La abriste!',
-    'unl-passed': '«{skill}» está abierta por hoy. Buen trabajo.',
+    'unl-passed': '«{skill}» está abierta por hoy.',
     'unl-covered': 'También marcadas como hechas: {skills}.',
     'unl-failed-title': 'Todavía no, y está bien',
     'unl-stopped-title': 'En pausa por ahora',
@@ -18717,8 +18723,9 @@ StepCheckBoot.add("strings.js", (function () {
     'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
     'ex-none': 'Todavía no hay un ejemplo para este. Muéstrale {n} a tu maestra o maestro, o elige otro.',
     'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Solución',
-    'ex-intro': 'Aquí tienes un problema parecido, resuelto bien:',
-    'sign-coach': 'tutor', 'sign-checker': 'revisor',
+    'ex-intro': 'Un problema parecido, resuelto:',
+    'sign-coach': 'tutor', 'sign-checker': 'revisor', 'stamp-done': 'Hecho',
+    'how-grades': 'Aquí no se califica nada: la revisión inicial y las pistas solo buscan dónde empezar y qué probar después.',
     'src-ai': 'Del tutor de IA, revisada para que no dé la respuesta', 'src-ai-example': 'Del tutor de IA: sin la respuesta y revisado paso a paso', 'src-builtin': 'Pista del programa',
     'coach': 'Tutor', 'thinking-example': 'Haciendo un ejemplo nuevo y revisando cada paso…', 'thinking-question': 'Escribiendo una pregunta para ti…',
     'guide-step': 'Guíame en este paso', 'show-solution': 'Mostrar la solución completa',
@@ -18733,7 +18740,7 @@ StepCheckBoot.add("strings.js", (function () {
     'explain-from-line': 'Línea {n}', 'explain-from-problem': 'El problema', 'explain-to': '{from} → línea {n}',
     'explain-aria': 'Paso para explicar', 'explain-placeholder': 'Hice esto porque…', 'explain-label': 'Explica un paso con tus propias palabras',
     'explain-note': 'Decir por qué funciona un paso te ayuda a recordarlo más tarde.', 'explain-busy': 'Leyendo tu razón…', 'explain-check': 'Revisar mi explicación',
-    'next-problem': 'Probar otro problema', 'fb-good': 'Buen razonamiento. ', 'fb-partly': 'Casi. ', 'fb-not': 'Todavía no. ',
+    'next-problem': 'Probar otro problema', 'fb-partly': 'Casi. ', 'fb-not': 'Todavía no. ',
     'explain-offline': 'Escribe tu razón y compárala con tus apuntes de clase.', 'explain-empty': 'Primero escribe una oración.',
     'ready-t': 'Un paso por línea', 'ready-b': 'Luego presiona Revisar mi trabajo. Cada línea se lee en orden, desde la línea 1.',
     'stale-t': 'Cambiaste tu trabajo', 'stale-b': 'Presiona Revisar mi trabajo cuando quieras.', 'problem-t': 'Revisa el problema',
@@ -19032,7 +19039,7 @@ StepCheckBoot.add("strings.js", (function () {
     'lab-why-reason': 'Esta es la razón: {reason}',
     'lab-why-own': 'Dilo con tus propias palabras (opcional)',
     'lab-why-placeholder': 'Van juntos porque…',
-    'lab-session-soft': 'Buen trabajo hoy. Puedes parar aquí o intentar uno más.',
+    'lab-session-soft': 'Puedes parar aquí o intentar uno más.',
     'lab-session-max': 'Hiciste {k} problemas. Este es un buen lugar para parar.',
     'lab-stop': 'Parar por hoy',
     'lab-type-last': 'Ahora escribe tú la última línea.',
@@ -19111,7 +19118,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ck-why-not': 'Una pregunta rápida: ¿por qué {a} y {b} no van juntos?',
     'ck-why-skip': 'Saltar',
     'ck-why-aria': 'Por qué estos términos van juntos',
-    'note-look': 'mira otra vez',
+    'note-look': 'vuelve a mirar',
     'sr-look': 'Vuelve a mirar la línea {n}.',
     'sr-go-line': 'Va a esa línea.', 'sr-math-word': 'Palabra de matemáticas.', 'sr-skip-work': 'Ir a mi trabajo', 'sr-skip-tree': 'Ir al árbol de habilidades',
     'sr-sign-minus': 'el signo menos', 'sr-sign-plus': 'el signo más', 'sr-word-minus': 'menos', 'sr-word-plus': 'más',
@@ -19119,7 +19126,7 @@ StepCheckBoot.add("strings.js", (function () {
     'sr-look-after': 'La línea {n} no sale de la línea anterior. Vuelve a mirarla.',
     'look-mark': 'mira aquí',
     'look-t': 'Línea {n}: vuelve a mirar.',
-    'look-named': 'Parece un desliz con {what}.',
+    'look-named': 'El desliz: {what}.',
     'look-named-help': 'El dibujo y el ejemplo de abajo muestran qué hacer.',
     'look-tries': 'Cambia la línea y revisa otra vez.',
     'mt-distribute-partial': 'la propiedad distributiva', 'mt-distribute-negative': 'un signo menos delante de un paréntesis',
@@ -19180,7 +19187,7 @@ StepCheckBoot.add("strings.js", (function () {
     'move-desc-slope': 'Divide el cambio en y entre el cambio en x.',
     'move-desc-zero-letter': 'Cero por cualquier {v} es 0: ¿esta línea es verdad alguna vez?',
     'nx-l4': 'Aquí está el mismo movimiento con otros números.',
-    'nx-done': 'Terminaste este. Buen trabajo.',
+    'nx-done': 'Terminaste este.',
     'nx-unknown': 'Todavía no puedo planear el siguiente movimiento para esta línea. Una pista puede ayudar.',
     'door-unknown': 'Todavía no puedo nombrar el siguiente movimiento para esta línea. Un ejemplo parecido puede ayudar.',
     'door-unknown-end': 'Todavía no puedo nombrar el siguiente movimiento para esta línea.',
@@ -19191,7 +19198,7 @@ StepCheckBoot.add("strings.js", (function () {
     'nx-level': 'Ayuda {k} de {n}',
     'nx-more': 'Más ayuda',
     'nx-close': 'Cerrar',
-    'help-earlier': 'Ayuda anterior ({n})',
+    'help-earlier': 'Pistas 1–{n}', 'help-earlier-one': 'Pista 1',
     'nx-move-tag': 'Movimiento',
     'nx-why-tag': 'Por qué',
     'nx-step': 'Paso {k}',
@@ -19312,7 +19319,7 @@ StepCheckBoot.add("strings.js", (function () {
     'cl-why-note': 'Elige la razón que va con los números de este problema.',
     'cl-why-check': 'Revisar mi razón',
     'cl-why-pick-first': 'Primero elige una de las razones.',
-    'cl-why-yes': 'Sí, esa es la razón. Bien pensado.',
+    'cl-why-yes': 'Sí, esa es la razón.',
     'cl-why-yes-help': 'Sí, esa es la razón. Tomó una segunda mirada, y eso está bien.',
     'cl-why-not': 'Todavía no. Vuelve a mirar los números y elige otra razón.',
     'cl-why-tried': '(esta no)',
@@ -19486,8 +19493,8 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-pick-title': '¿Qué movimiento va primero?',
     'wm-picked': 'Tu elección: {move}.',
     'wm-sheet-open': 'Ahora escribe tu primera línea.',
-    'wm-closing': 'Elegiste un primer movimiento para cada ecuación y las resolviste. Buen trabajo.',
-    'wm-mixed-none': 'Ya resolviste todas las ecuaciones mixtas de esta visita. Buen trabajo.',
+    'wm-closing': 'Elegiste un primer movimiento para cada ecuación y las resolviste.',
+    'wm-mixed-none': 'Ya resolviste todas las ecuaciones mixtas de esta visita.',
     'wm-back': 'Volver a la clasificación',
     'wm-tree-title': '¿Qué movimiento va primero?',
     'wm-tree-note': 'Ordena diez ecuaciones por su primer movimiento y luego resuelve un grupo mixto.',
@@ -19502,7 +19509,7 @@ StepCheckBoot.add("strings.js", (function () {
     'find-intro': 'Este es el trabajo de un estudiante.',
     'find-line': 'Línea {n}: {line}',
     'find-step-1': 'Toca la línea donde está el primer desliz.',
-    'find-spot-yes': 'Lo encontraste. El primer desliz está en la línea {n}.',
+    'find-spot-yes': 'Sí: la línea {n}.',
     'find-spot-found': 'Sí, el primer desliz está en la línea {n}.',
     'find-spot-before': 'La línea {n} está bien. Mira la línea que sigue.',
     'find-spot-after': 'La línea {n} viene después del primer desliz. Mira más arriba.',
@@ -19591,7 +19598,7 @@ StepCheckBoot.add("strings.js", (function () {
     'rv-start': 'Empezar el repaso',
     'rv-not-today': 'Hoy no',
     'rv-put-away': 'Está bien. El repaso puede esperar.',
-    'rv-offer-again': 'Buen trabajo con ese problema. ¿Quieres hacer el repaso rápido ahora?',
+    'rv-offer-again': '¿Quieres un repaso rápido ahora?',
     'rv-progress': 'Pregunta {n} de {total}',
     'rv-how': 'Resuélvelo en papel. Luego escribe tu respuesta final.',
     'rv-answer-label': 'Tu respuesta final',
@@ -20243,7 +20250,7 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-end-item': 'Question {n}: {earned} of {of} credits',
       'rg-end-item-n': 'Question {n}:',
       'rg-end-practice-h': 'Skills to practice',
-      'rg-end-practice-none': 'Nothing to practice from this set. Nice work.',
+      'rg-end-practice-none': 'Nothing to practice from this set.',
       'rg-end-practice-none-yet': 'No questions answered yet, so nothing to practice.',
       'rg-end-go': 'Open {skill} on your tree',
       'rg-end-credits': 'You earned {earned} of {of} credits. On recent Regents, about {one} in {outOf} credits was enough to pass.',
@@ -20343,7 +20350,7 @@ StepCheckBoot.add("strings.js", (function () {
       'rg-end-item': 'Pregunta {n}: {earned} de {of} créditos',
       'rg-end-item-n': 'Pregunta {n}:',
       'rg-end-practice-h': 'Habilidades para practicar',
-      'rg-end-practice-none': 'Nada que practicar de esta serie. Buen trabajo.',
+      'rg-end-practice-none': 'Nada que practicar de esta serie.',
       'rg-end-practice-none-yet': 'Todavía no respondiste ninguna pregunta, así que no hay nada que practicar.',
       'rg-end-go': 'Abrir {skill} en tu árbol',
       'rg-end-credits': 'Ganaste {earned} de {of} créditos. En los Regents recientes, cerca de {one} de cada {outOf} créditos alcanzó para aprobar.',
@@ -38676,13 +38683,13 @@ StepCheckBoot.add("app.js", (function () {
   }
   function helpUnfold() { if (state.hint) state.hint.foldAll = false; }
   function earlierFold(n, open, onToggle) {
-    var d = h('details', { class: 'help-earlier', 'data-fk': 'help-earlier' }, h('summary', { class: 'help-earlier__sum', 'data-fk': 'help-earlier-sum', text: t('help-earlier', { n: n }) }));
+    var d = h('details', { class: 'help-earlier', 'data-fk': 'help-earlier' }, h('summary', { class: 'help-earlier__sum', 'data-fk': 'help-earlier-sum', text: t(n === 1 ? 'help-earlier-one' : 'help-earlier', { n: n }) }));
     if (open) d.open = true;
     d.addEventListener('toggle', function () { onToggle(d.open); });
     return d;
   }
   function earlierFoldSet(d, n, open) {
-    var sum = d.querySelector('summary'), words = t('help-earlier', { n: n });
+    var sum = d.querySelector('summary'), words = t(n === 1 ? 'help-earlier-one' : 'help-earlier', { n: n });
     if (sum && sum.textContent !== words) sum.textContent = words;
     if (d.open !== open) d.open = open;
   }
@@ -39806,7 +39813,7 @@ StepCheckBoot.add("app.js", (function () {
     var B = LOOK.burst, words = t('tree-fb-done', { skill: skillName(id) });
     if (!B || B.ids.indexOf(id) < 0 || B.result !== state.result) return words;
     var p = h('p', { class: 'tree-note__done cele--skill' },
-      h('span', { class: 'cele__burst', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('burst', document) : null),
+      h('span', { class: 'cele__burst', 'aria-hidden': 'true', 'data-done': t('stamp-done') }, window.StepCheckArt ? window.StepCheckArt.draw('burst', document) : null),
       h('span', { class: 'cele__words', text: words }));
     var dt = celeMoving(B.at, celeCfg().skillMs || 0);
     if (dt != null) celeTime(p, dt);
@@ -40207,7 +40214,8 @@ StepCheckBoot.add("app.js", (function () {
       var mid = L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other';
       if (line.reason === 'interpret') return verdict('wrong', t('look-t', { n: k + 1 }), why, k);
       if (L.guess) return verdict('wrong', t('look-t', { n: k + 1 }), t('look-guess', { n: k + 1 }), k);
-      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + ' ' + why : why + t('wrong-end'), k);
+      var plainFollow = why === t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) }).replace(/\bde el\b/g, 'del');
+      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + (plainFollow ? '' : ' ' + why) : why + t('wrong-end'), k);
     }
     var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
     return verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end'), k);
@@ -40289,7 +40297,7 @@ StepCheckBoot.add("app.js", (function () {
       holder.error = t('ai-default');
     }).then(done);
   }
-  function aiVerdictWord(verdict) { return verdict === 'good' ? t('fb-good') : verdict === 'partly' ? t('fb-partly') : t('fb-not'); }
+  function aiVerdictWord(verdict) { return verdict === 'good' ? '' : verdict === 'partly' ? t('fb-partly') : t('fb-not'); }
   function aiVerdictBox(fb) {
     return h('div', { class: 'explain-fb', 'data-verdict': fb.verdict }, h('strong', { text: aiVerdictWord(fb.verdict) }), mathNodes(fb.text, true));
   }
@@ -40700,7 +40708,7 @@ StepCheckBoot.add("app.js", (function () {
     var body = h('div', { class: 'pm-body' }), pics = h('div', { class: 'pm-pics' });
     fig.appendChild(h('span', { class: 'hint-tag', text: t('pm-tag') }));
     fig.appendChild(body);
-    body.appendChild(h('p', { class: 'pm-of', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
+    body.appendChild(h('p', { class: vz.lineNo ? 'pm-of' : 'pm-of sr-only', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
     pics.appendChild(svg);
     body.appendChild(pics);
     body.appendChild(h('figcaption', { class: 'pm-caption', text: t(vz.kind === 'factor' ? 'vz-cap-area-factor' : V.captionKey(vz.model, sc)) }));
@@ -43202,7 +43210,7 @@ StepCheckBoot.add("app.js", (function () {
       var any = !!tree.qcTaken;
       if (OPEN.state === 'code' && OPEN.loaded) el.appendChild(h('p', { class: 'field-note save-note qc-open-loaded', id: 'qc-open-loaded', role: 'status', tabindex: '-1', text: t(OPEN.loaded.key, { n: OPEN.loaded.n }) }));
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
-      el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro') }));
+      if (any) el.appendChild(h('p', { text: t('qc-again-text') }));
       var paused = qcResumable();
       if (paused) el.appendChild(h('p', { text: t('qc-stopped') }));
       var row0 = h('div', { class: 'qc-done-acts' });
@@ -45996,7 +46004,7 @@ StepCheckBoot.add("app.js", (function () {
     var sc = ctScene(vz.line, vz.mode, vz.after, vz.also, vz.problem, pmWidth(body)) || vz.scene, svg = null;
     try { svg = V.draw(sc, document, t); } catch (e) { svg = null; }
     if (!svg) { parent.removeChild(fig); return null; }
-    body.appendChild(h('p', { class: 'pm-of', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
+    body.appendChild(h('p', { class: vz.lineNo ? 'pm-of' : 'pm-of sr-only', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
     body.appendChild(h('div', { class: 'pm-pics ct-pics' }, svg));
     var cap = h('figcaption', { class: 'pm-caption' });
     sc.modes.forEach(function (m) { cap.appendChild(h('p', { text: t('vz-contrast-' + m) })); });

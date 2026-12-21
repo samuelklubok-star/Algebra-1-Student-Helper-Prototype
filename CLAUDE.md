@@ -1678,8 +1678,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   says whether a later line keeps the line before it (so a line that continues a slip correctly is not a new slip).
   `src/app.js` marks the line (`lookLine`: a wavy underline under the part, the "look again" marker, screen-reader
   words) and counts tries (`state.look`): at `tries.name` tries (`src/steps-config.js`; 1 since October 27, 2026, so
-  right away, the opening sample included) the slip is named (`look-named`, the `mt-` phrases) with the engine's reason
-  sentence, and the coach box opens with the picture card and the hint ladder behind "I'd like a hint"; with `tries.name`
+  right away, the opening sample included) the slip is named (`look-named`, "The slip: …", the `mt-` phrases) with the engine's reason
+  sentence when it says more than the general "Line n doesn't follow from line m" (since the redesign's second pass the
+  heading already names the line, so that one is not said again), and the coach box opens with the picture card and the hint ladder behind "I'd like a hint"; with `tries.name`
   at 2 the first check only marks; at `tries.warm` (3) a try that doesn't work opens
   the warm-up (`state.warm`: three questions on that mistake type from `data/warmups.json`, easier to harder, none seen
   this visit, the engine checks each answer; a miss gets the mistake's question as a hint and one more try ("Check

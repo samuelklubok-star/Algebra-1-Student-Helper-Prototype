@@ -2275,13 +2275,13 @@
   function helpUnfold() { if (state.hint) state.hint.foldAll = false; }
   // the fold: a native <details> (opens by keyboard, says whether it is open), closed unless the student opened it
   function earlierFold(n, open, onToggle) {
-    var d = h('details', { class: 'help-earlier', 'data-fk': 'help-earlier' }, h('summary', { class: 'help-earlier__sum', 'data-fk': 'help-earlier-sum', text: t('help-earlier', { n: n }) }));
+    var d = h('details', { class: 'help-earlier', 'data-fk': 'help-earlier' }, h('summary', { class: 'help-earlier__sum', 'data-fk': 'help-earlier-sum', text: t(n === 1 ? 'help-earlier-one' : 'help-earlier', { n: n }) }));
     if (open) d.open = true;
     d.addEventListener('toggle', function () { onToggle(d.open); });
     return d;
   }
   function earlierFoldSet(d, n, open) {
-    var sum = d.querySelector('summary'), words = t('help-earlier', { n: n });
+    var sum = d.querySelector('summary'), words = t(n === 1 ? 'help-earlier-one' : 'help-earlier', { n: n });
     if (sum && sum.textContent !== words) sum.textContent = words;
     if (d.open !== open) d.open = open;
   }
@@ -3664,7 +3664,7 @@
     var B = LOOK.burst, words = t('tree-fb-done', { skill: skillName(id) });
     if (!B || B.ids.indexOf(id) < 0 || B.result !== state.result) return words;
     var p = h('p', { class: 'tree-note__done cele--skill' },
-      h('span', { class: 'cele__burst', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('burst', document) : null),
+      h('span', { class: 'cele__burst', 'aria-hidden': 'true', 'data-done': t('stamp-done') }, window.StepCheckArt ? window.StepCheckArt.draw('burst', document) : null),
       h('span', { class: 'cele__words', text: words }));
     var dt = celeMoving(B.at, celeCfg().skillMs || 0);
     if (dt != null) celeTime(p, dt);
@@ -4178,7 +4178,11 @@
       // key's meaning
       if (line.reason === 'interpret') return verdict('wrong', t('look-t', { n: k + 1 }), why, k);
       if (L.guess) return verdict('wrong', t('look-t', { n: k + 1 }), t('look-guess', { n: k + 1 }), k);   // a bare guess (trial step 3)
-      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + ' ' + why : why + t('wrong-end'), k);
+      // (second pass of the redesign: a named slip is said once, "The slip: …"; when the engine's reason is only the
+      // general "Line n doesn't follow from line m", it is not said a third time under the heading that names the line;
+      // a reason that says more stays)
+      var plainFollow = why === t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) }).replace(/\bde el\b/g, 'del');
+      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + (plainFollow ? '' : ' ' + why) : why + t('wrong-end'), k);
     }
     var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
     return verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end'), k);
@@ -4263,7 +4267,7 @@
       holder.error = t('ai-default');   // a throw above: the button comes back with words (review 14a-9)
     }).then(done);
   }
-  function aiVerdictWord(verdict) { return verdict === 'good' ? t('fb-good') : verdict === 'partly' ? t('fb-partly') : t('fb-not'); }
+  function aiVerdictWord(verdict) { return verdict === 'good' ? '' : verdict === 'partly' ? t('fb-partly') : t('fb-not'); }
   function aiVerdictBox(fb) {
     return h('div', { class: 'explain-fb', 'data-verdict': fb.verdict }, h('strong', { text: aiVerdictWord(fb.verdict) }), mathNodes(fb.text, true));
   }
@@ -4769,7 +4773,8 @@
     var body = h('div', { class: 'pm-body' }), pics = h('div', { class: 'pm-pics' });
     fig.appendChild(h('span', { class: 'hint-tag', text: t('pm-tag') }));
     fig.appendChild(body);
-    body.appendChild(h('p', { class: 'pm-of', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
+    // (second pass: "The problem as a picture." is the picture's words for a screen reader only; "Line n as a picture." shows)
+    body.appendChild(h('p', { class: vz.lineNo ? 'pm-of' : 'pm-of sr-only', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
     pics.appendChild(svg);
     body.appendChild(pics);
     body.appendChild(h('figcaption', { class: 'pm-caption', text: t(vz.kind === 'factor' ? 'vz-cap-area-factor' : V.captionKey(vz.model, sc)) }));
@@ -7758,7 +7763,7 @@
       // a save code loaded from the opening check-up's first card: the line that says so, at the top of the world map
       if (OPEN.state === 'code' && OPEN.loaded) el.appendChild(h('p', { class: 'field-note save-note qc-open-loaded', id: 'qc-open-loaded', role: 'status', tabindex: '-1', text: t(OPEN.loaded.key, { n: OPEN.loaded.n }) }));
       el.appendChild(h('h3', { text: any ? t('qc-again-title') : t('qc-title') }));
-      el.appendChild(h('p', { text: any ? t('qc-again-text') : t('qc-intro') }));
+      if (any) el.appendChild(h('p', { text: t('qc-again-text') }));   // (second pass: the first offer's intro is cut; its button says it)
       var paused = qcResumable();
       if (paused) el.appendChild(h('p', { text: t('qc-stopped') }));
       var row0 = h('div', { class: 'qc-done-acts' });
@@ -11162,7 +11167,8 @@
     var sc = ctScene(vz.line, vz.mode, vz.after, vz.also, vz.problem, pmWidth(body)) || vz.scene, svg = null;
     try { svg = V.draw(sc, document, t); } catch (e) { svg = null; }
     if (!svg) { parent.removeChild(fig); return null; }
-    body.appendChild(h('p', { class: 'pm-of', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
+    // (second pass: "The problem as a picture." is the picture's words for a screen reader only; "Line n as a picture." shows)
+    body.appendChild(h('p', { class: vz.lineNo ? 'pm-of' : 'pm-of sr-only', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
     body.appendChild(h('div', { class: 'pm-pics ct-pics' }, svg));
     var cap = h('figcaption', { class: 'pm-caption' });
     sc.modes.forEach(function (m) { cap.appendChild(h('p', { text: t('vz-contrast-' + m) })); });

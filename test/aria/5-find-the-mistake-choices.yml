@@ -9,7 +9,7 @@
     - listitem: "Line 3: 4w + 6 = 40 first slip"
     - listitem: "Line 4: 4w = 34"
     - listitem: "Line 5: w = 17/2"
-  - paragraph: You spotted it. The first slip is on line 3.
+  - paragraph: "Yes: line 3."
   - paragraph: "Spotted on the first tap: +3 XP."
   - heading "What happened on line 3?" [level=4]
   - list "What happened on line 3?":

@@ -3,9 +3,9 @@
   - heading "One step per line" [level=3]
   - paragraph: Then press Check my work, or I’d like a hint if you are stuck on the first step.
   - region "Hint":
-    - group: Earlier help (1)
+    - group: Hint 1
     - text: Hint
-    - paragraph: "Here’s a similar problem, worked correctly:"
+    - paragraph: "A problem like yours, worked out:"
     - paragraph: Simplify g(x) for f(x) = x² − 4x + 8 and g(x) = f(x) − 3
     - 'img "An area model. It shows (x² − 4x + 8). Down the side: 1. Across the top: x², −4x, 8. Each box inside is blank. What goes in each one?"': x² −4x 8 1 ? ? ?
     - paragraph: Get lost? Press the line where it stops making sense.
