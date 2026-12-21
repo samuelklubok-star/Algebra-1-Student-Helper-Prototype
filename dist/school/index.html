@@ -23478,7 +23478,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       var quest = (mk.quest || []).filter(function (id) { return M.skills[id] && M.skills[id].unit === u; });
       if (quest.length) { kids.push(h('span', { 'class': 'te-badge te-badge--quest', 'data-quest': 'true' }, [lineIcon('target', '◆'), W('quest-aria')])); words.push(endDot(W('quest-aria'))); }
       var ms = (mk.missions || {})[u];
-      if (ms) { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon(ms.status === 'launched' ? 'check' : ms.status === 'ready' ? 'rocket' : 'lock', ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '➚' : '♛'), ms.short])); words.push(endDot(ms.short)); }
+      if (ms && ms.status !== 'locked') { kids.push(h('span', { 'class': 'te-card__boss te-mission te-mission--' + ms.status, 'data-mission': ms.status }, [lineIcon(ms.status === 'launched' ? 'check' : ms.status === 'ready' ? 'rocket' : 'lock', ms.status === 'launched' ? '✓' : ms.status === 'ready' ? '➚' : '♛'), ms.short])); words.push(endDot(ms.short)); }
       if (lit) { kids.push(h('span', { 'class': 'te-badge te-badge--lit' }, [lineIcon('star', '★'), W('tx-lit', { n: lit })])); words.push(endDot(W('tx-lit', { n: lit }))); }
       return { kids: kids, info: { lit: lit, matches: 0 }, label: R.name + '. ' + words.join(' ') + ' ' + W('tx-open-region') };
     }
