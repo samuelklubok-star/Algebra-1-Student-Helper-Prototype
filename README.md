@@ -512,6 +512,8 @@ A teacher's links work on the folder's page as on any copy (`?skill=`, `?standar
 opens a Regents-format practice set at once, every topic mixed in (`&day=1`: "Like the real day"). The one-page guide for
 a teacher in a school trial is [`docs/trial-teacher-guide.md`](docs/trial-teacher-guide.md).
 
+How to host either one for a school trial, step by step: [`docs/hosting.md`](docs/hosting.md).
+
 The server sends every page the same way as the folder: `/math.js` and `/fonts/…` come from the server itself (from
 `dist/school/`), never from another host.
 
