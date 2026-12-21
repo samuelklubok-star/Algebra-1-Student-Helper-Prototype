@@ -965,6 +965,20 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* the quick check-up (step N): one card per screen, three labeled buttons with icons, at least 44 px tall */
 .qc .qc-head { font-size: var(--step-1); line-height: 1.35; }
 .qc .qc-ask { font-weight: 700; margin: 0; }
+/* the opening check-up (the owner's decision of December 20, 2026): one heading on the first card, the check-up's name
+   over the line that says what it is for; the save box under the card's quiet buttons, set apart by a dashed rule */
+.qc .qc-open { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; font-size: var(--step-2); line-height: 1.25; }
+.qc-open__why { font-size: var(--step-0); font-weight: 600; color: var(--ink-2); line-height: 1.4; }
+.qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
+.qc-open-loaded { font-weight: 700; }
+/* while the opening check-up runs the tabs are away: it comes before any practice (no skip) */
+.page.is-opening #view-tabs { display: none; }
+/* how far along the check-up is, never a count: a few soft dots (aria-hidden; one quiet line for a screen reader) */
+.qc-dots { display: flex; align-items: center; min-height: .75rem; }
+.qc-dots__row { display: inline-flex; gap: .45rem; }
+.qc-dot { width: .6rem; height: .6rem; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--rule-strong); }
+.qc-dot.is-lit { background: var(--pen); border-color: var(--pen); }
+@media (forced-colors: active) { .qc-dot { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; } .qc-dot.is-lit { background: CanvasText; } }
 /* "For example": the sample problem on a soft desk note with a sunny edge */
 .qc-sample { border: 1px solid var(--rule); border-left: 4px solid var(--mark); padding: var(--space-2) var(--space-4) var(--space-3); background: var(--desk); border-radius: var(--radius-sm); }
 .qc-sample__label { margin: 0; font-size: var(--step--1); color: var(--ink-2); font-weight: 700; }
@@ -2566,6 +2580,15 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 
     // Progress for one visit (T2, src/progress.js). Change a rule here after testing, never in the code.
     progress: {
+      // practiceOpenOnly (the owner's decision of December 20, 2026: "then only based on the skill tree level by level",
+      // open skills only): on the full page (core off) practice comes only from skills open on the tree (open, working
+      // on it, done, ready for a refresh; never locked or coming soon). "Pick a problem" lists only problems whose main
+      // skill is open (a kind line says more open as skills are finished; a topic with none has no pill), Next and
+      // "Practice this skill" never open a locked skill's problem, and "Find the mistake", "Which move comes first?", the
+      // like-terms path, the pictures (Explore) and "Mix in every topic" of Regents practice draw only on open skills. A
+      // teacher's link still opens exactly the teacher's problems; "My own problem" and "Check my work" (the student's own
+      // work) are as they were. false brings back the older picker (every problem of the bank).
+      practiceOpenOnly: true,
       // The done rule: `problems` different problems that use the skill, each solved with no help, plus one step
       // explained in the student's own words. A done skill never goes back.
       done: {
@@ -2694,7 +2717,15 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     // region: the region check (a quiet offer in a region's header, or "Check this region" in the node panel): the same
     // cards and rules along that region's chain, at most `maxQuestions` questions and `maxCards` cards; `spine` and `entry`
     // override quick.spine and quick.entry for a region check.
-    diagnostic: { mode: 'quick', maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
+    // openOnLoad / openSkip: the opening check-up (the owner's decision of December 20, 2026: "the app starts with the
+    // diagnostic"; it reverses the November 2026 rule that the check-up is optional and never the way in). With
+    // openOnLoad on the full page (core off; the core page, version 1, opens as it did) opens on the quick check-up's first
+    // card on the Skill tree tab, with "I have a save code" under it and no skip (the owner's rule); false brings back the older start
+    // (Practice, the opening sample, "Today's session" first). openSkip: the address keys of a teacher's link that chooses
+    // problems (src/links.js parse): with any of them the page opens the teacher's problems and no check-up (?unit=, ?lang=,
+    // ?class= and ?teacher=1 alone do not skip it). A save code loaded from the first card or a finished check-up ends it
+    // for the visit; the page stores nothing, so a fresh load opens it again. Quick mode only.
+    diagnostic: { mode: 'quick', openOnLoad: true, openSkip: ['set', 'p', 'skill', 'standard'], maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       quick: {
         branches: ['foundations', 'linear-equations', 'expressions', 'linear-functions', 'functions'],
         spine: {

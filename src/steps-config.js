@@ -322,12 +322,16 @@
     //    functions, systems, formulas and every other kind keep the two steps; word problems on Practice are not touched.
     //    `checkupPlainSteps: true` (or an empty `checkupPlain`) brings back the two steps on every check-up question.
     //  - on: false brings back the page as it was before this step (no box, no pick, no Find line, no proof).
-    asking: { on: true, where: ['checkup', 'word'], skipKinds: ['interpret', 'classify'],
+    //  - The owner's decision of December 20, 2026 ("don't make the diagnostic overwhelming and seem like a standardized
+    //    test"): the check-up loses "In your own words", the pick and the written-step proof. `where` is ['word'] (word
+    //    problems on Practice keep the two steps and the Find line) and proof.on is false (a right final answer counts by
+    //    itself, as before step-asking). ['checkup', 'word'] and proof.on true bring them back.
+    asking: { on: true, where: ['word'], skipKinds: ['interpret', 'classify'],
       checkupPlain: ['expr', 'statement'], checkupPlainSteps: false,
       ownWords: { on: true, minChars: 3, maxChars: 200 },
       pick: { on: true, tries: 2 },
       findLine: { on: true },
-      proof: { on: true, minSteps: 1 } },
+      proof: { on: false, minSteps: 1 } },
     // Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens a short set of problems.
     // maxProblems for a skill or a standard, maxSet for a set of problem ids, maxSkills skills or standards in one link,
     // maxChars of the address's value read at most. Ideas step 2: ?p= (repeated) carries the teacher's own typed problems,
