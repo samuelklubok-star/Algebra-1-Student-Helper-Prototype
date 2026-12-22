@@ -27659,7 +27659,8 @@ async function controlsChecks(browser) {
     ok(N + ': with the student\'s own lines typed Check my work has the same filled look (no script restyles it)', /btn--primary/.test(c.cls) && c.bg === before.bg && c.color === before.color, JSON.stringify([before, c]));
     await page.click('#btn-check');
     await page.waitForSelector('#next-win');
-    const solved = await page.evaluate(() => { const n = document.getElementById('next-win'), b = document.getElementById('btn-check'), row = document.querySelector('.check-row'), r = n.getBoundingClientRect();
+    await page.mouse.move(0, 0);   // Next is where the pointer pressed Check: read it at rest, not in its hover step
+    const solved = await page.evaluate(() => { document.getAnimations().forEach((x) => { try { x.finish(); } catch (e) { /* as it is */ } }); const n = document.getElementById('next-win'), b = document.getElementById('btn-check'), row = document.querySelector('.check-row'), r = n.getBoundingClientRect();
       return { checkShown: b.getClientRects().length > 0, inRow: row.contains(n), first: row.querySelector('button') === n, cls: n.className, bg: getComputedStyle(n).backgroundColor, left: Math.round(r.left), top: Math.round(r.top), inWin: r.top >= 0 && r.bottom <= innerHeight, focus: document.activeElement === n, solved: document.getElementById('work').classList.contains('is-solved'), inFeedback: !!document.querySelector('#feedback-body #next-win') }; });
     ok(N + ': after a solve Check my work is away and "Next problem" is the first button of the check row, filled, at Check\'s left edge, in the window and with the focus',
       !solved.checkShown && solved.inRow && solved.first && /btn--primary/.test(solved.cls) && solved.bg === go && Math.abs(solved.left - at.left) <= 2 && solved.inWin && solved.focus && solved.solved && !solved.inFeedback && (await twoFilled(page)).length === 0, JSON.stringify([solved, at]));
