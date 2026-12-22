@@ -1796,14 +1796,8 @@
       if (state.pending && state.pending.key === key && (r.firstWrong < 0 || r.firstWrong > state.pending.line) &&
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
-        // fixing a flagged line with no help asked earns XP (T5)
-        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; }) && !aoBare(r)) {   // a bare answer after a guess is no fix (trial step 3)
-          var xpF = tree.meta.xp; gameXp('fixed'); xpF = tree.meta.xp - xpF;
-          state.attempt.xpFix = (state.attempt.xpFix || 0) + xpF;
-          // the same Check also solved it: its line names this XP too (the note was made a moment ago, in progressCheck)
-          var Nf = state.treeNote;
-          if (xpF && Nf && Nf.key === key && Nf.game && Nf.game.check === state.session.checks) { Nf.game.pre = (Nf.game.pre || 0) + xpF; Nf.game.preFix = true; }
-        }
+        // (step D2: a flagged line fixed with no help earns no XP of its own. The problem's XP is its first check and
+        // its solve, so a slip fixed alone earns what a clean solve earns, never more. The teacher card still counts it.)
         cameUpFixed(state.pending.line);
         hoWarmCleared(state.pending.line);
         pmFixed(r, key);
@@ -6955,8 +6949,8 @@
   }
   // trial step 3: a bank problem with steps (its worked solution has answerOnly.minSolutionLines lines or more, no story)
   // whose only line is a flagged answer ("x = 2", then "x = 4", then "x = 8"): a guess, not a slip. Its line is marked
-  // with no mistake named (look-guess: write one step first), the class totals and the teacher card count it as
-  // "other", and fixing it with another bare answer earns no fixing XP.
+  // with no mistake named (look-guess: write one step first), and the class totals and the teacher card count it as
+  // "other". (Since step D2 no fix earns XP of its own, a bare answer after a guess included.)
   function aoBare(r) {
     var A = state.attempt;
     if (!bankTopic() || (A && A.sample) || !NX || typeof NX.ownLines !== 'function' || !r || !r.ok) return false;
@@ -7414,7 +7408,8 @@
       if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : Gn.why === 'answer' ? 'game-xp-answer' : 'game-xp-alone', { n: Gn.solveXp }));
       // (second pass of the redesign: one XP line; the total only when something besides the check came with the solve)
       var xpAll = Gn.xp + (Gn.pre || 0);
-      if (xpAll && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(Gn.pre ? t(Gn.preFix ? 'game-xp-with-fix' : 'game-xp-with-check', { n: xpAll, a: Gn.pre }) : t('game-xp', { n: xpAll }));
+      // (step D2: `pre` is the first check's XP and nothing else, so the total is the whole of what the problem added)
+      if (xpAll && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(Gn.pre ? t('game-xp-with-check', { n: xpAll, a: Gn.pre }) : t('game-xp', { n: xpAll }));
     }
     if (!lines.length) return;
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true' }, icon('tree')));
@@ -8648,10 +8643,11 @@
     // the note says which (`why`) so the words under "You solved it" can say why
     var kind = clean ? 'solvedAlone' : 'solvedWithHelp';
     var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null, why: clean ? 'alone' : 'help', solveXp: GM.config.xp[kind] || 0 };
-    // the XP this problem earned before its solve (its first check, a line fixed with no help): the solve's line names the
-    // problem's whole XP, so it adds up with the bar (the presentation review: "+10 XP" said, 12 on the bar)
+    // the XP this problem earned before its solve (its first check; step D2: a line fixed with no help earns none): the
+    // solve's line names the problem's whole XP, so it adds up with the bar (the presentation review: "+10 XP" said,
+    // 12 on the bar)
     var A0 = state.attempt && state.attempt.key === problemKey() ? state.attempt : null;
-    note.pre = A0 ? (A0.xpTry || 0) + (A0.xpFix || 0) : 0; note.preFix = !!(A0 && A0.xpFix); note.check = state.session.checks;
+    note.pre = A0 ? (A0.xpTry || 0) : 0;
     gameXp(kind);
     tree.meta.solved = (tree.meta.solved || 0) + 1;   // the rocket's upgrades (part 2, section 7): every problem solved counts (the save code carries this count)
     if (!clean) tree.meta.helped = (tree.meta.helped || 0) + 1;   // ... a solve with help at the config weight (memory only, this visit)

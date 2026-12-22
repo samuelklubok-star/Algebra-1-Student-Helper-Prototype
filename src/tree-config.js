@@ -237,17 +237,20 @@
 
     // The game layer (T5, src/game.js). Every number here can change after testing.
     game: {
-      // XP for: a problem the student checked at least once (an attempt), a flagged line fixed with no help asked,
-      // a problem solved with no help (solvedAlone) or with help (solvedWithHelp: smaller, never zero; Algebra 1 plan,
-      // Part 2, item 5), a skill done, the daily quest, a launch (a branch's boss problem solved with no help).
+      // XP for: a problem the student checked at least once (an attempt), a problem solved with no help (solvedAlone)
+      // or with help (solvedWithHelp: smaller, never zero; Algebra 1 plan, Part 2, item 5), a skill done, the daily
+      // quest, a launch (a branch's boss problem solved with no help).
       // Nothing is ever taken away: no kind is zero or negative, and no hint costs XP.
+      // Step D2: there is no kind for a flagged line fixed with no help (the old `fixed`, 10). A slip fixed alone and
+      // then solved earns attempt + solvedAlone, the same as a clean solve and never more. A kind that is not wanted
+      // is deleted, never set to 0 (test/game.js checks both).
       // Naming the skills (Part B): `named` for each skill named as the checker saw it, `namedClose` for a close pick (the
       // right move, a nearby skill on the tree), at most `namedCap` XP from naming per problem. A miss, an extra pick or
       // "I'm not sure" costs nothing.
       // "Find the mistake" (six improvements, Part 1, item 3): `find` for a round where the FIRST line tapped was the line
       // with the first slip, once per round. Small on purpose (between an attempt and a solve with help); a round that
       // needed another tap or had the line marked earns none, and nothing is taken away.
-      xp: { attempt: 2, fixed: 10, solvedAlone: 10, solvedWithHelp: 4, skillDone: 100, quest: 50, launch: 200, named: 2, namedClose: 1, find: 3 },
+      xp: { attempt: 2, solvedAlone: 10, solvedWithHelp: 4, skillDone: 100, quest: 50, launch: 200, named: 2, namedClose: 1, find: 3 },
       namedCap: 6,
       // A streak counts days with at least one problem solved. A freeze day covers one missed day; one is earned at
       // every `freezeEvery` days of streak, `maxFreezes` at most.
