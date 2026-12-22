@@ -518,8 +518,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   the teacher view's last part "Read a card code" (`div.tv-cc` under its own h3, the whole width, after every row about
   the problem on screen; `tvCardReader`, `TVCC`: built once and moved back on every redraw, the focus kept; ids `tv-cc-…`,
   the card's title an h4). The teacher page: `ccPlace` in `src/teacher.js` (the panel `#cc-panel`, built once: on a class
-  dashboard right under the totals inside `#t-body`, before "What to reteach tomorrow", and not dimmed while the totals
-  refresh; on the other screens but the new class code's before the link maker; ids `cc-…`, the card's title an h3).
+  dashboard right under the totals (the first thing in `#t-cols`, before "Plan the next class"; step R9), and not dimmed
+  while the totals refresh; on the first screen under "More tools", after the links for students; ids `cc-…`, the card's title an h3).
   Words: English, in `src/cardcode.js`.
   Nothing typed is stored or sent. Tested by `test/cardcode.js` and `test/e2e.js` (`E2E_ONLY=cardcode`: also a copied
   line, the save box, the box selecting a code read, long codes of 26 to 34 characters on the check-up's card and the
@@ -750,6 +750,42 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`teacherAppLink` in `src/app.js`, `ft-teacher-app`; none in a Claude Artifact); the join box says "Doing this in
   class? Type your class code, or press Cancel to practice on your own." (`class-form-note`, EN and ES). Tested by
   `test/server.js` and `test/e2e.js` (`E2E_ONLY=teacher-app`).
+  "Trail", step R9 (the Teacher app's look and layout; `docs/design-system.md`, "The Teacher app"): the page is
+  `.page--teacher` (never `.page--app`: `src/teacher.css` writes Trail's five button looks again for it, so a change to
+  the student page's rules never moves the teacher's, and declares no color of its own). The header is the night top
+  bar with the page's name in it (`#t-title`: "Teacher app", or "Class <code>" on a dashboard, where the bar also shows
+  "· Teacher app", `#t-brand-app`); the two lines about the app (`#t-intro`: `#t-lede`, `#t-for`) sit under the bar on
+  the first screens and step aside on a dashboard (`heads()`, `.is-dash`). ONE filled button on a screen: "Sign in",
+  "Open my dashboard", and on a dashboard "Copy link" (so "Make the link" and "Print for the board" are outlined, and
+  "Yes, delete everything" is filled in the reading ink, `.t-btn-danger`: Trail has no red and amber means "look
+  again"). The dashboard (`renderDashboard`): one compact band `#t-band` (`joinRow`: the class code large,
+  `#t-class-code`, the students' link `#student-link` with `#student-link-copy`; the host's caution; `periodRow`: the
+  days as choices with a tick on the chosen one, Refresh, Pause, "Updated …"); with nothing counted for the days shown
+  the band leads with `#t-lead` (`#empty-title` "No practice counted today yet" and one line) over the code and the
+  link. Then `#t-body`: the totals `#t-tiles` in one full-width row in every state (the number, then its words), and
+  `#t-cols`, in the page's order "Read a card code" (`#cc-panel`, right under the totals), "Plan the next class"
+  (`planSection`, `#t-plan`, an h2, ALWAYS there: `rtBox` on the config's period, the last 7 days, whatever days the
+  tables show, an h3 with each mistake an h4; `warmBox`, `#warm`, an h3: one line and "Make a warm-up link" from the
+  last practice day, or one line saying there is none yet) and the tables of the days shown (`#t-data`: mistakes, how
+  problems were finished, the problems with "Download these totals (CSV)"). From 80rem the tables are the left column
+  and the two tools the right one (`--side-w`, a grid whose columns run on by themselves, so neither leaves a hole);
+  with nothing counted there are no tables and the two tools sit side by side (`.t-cols--empty`). Then "More tools":
+  "Links for students" (an h2 with the two makers as h3 parts, side by side on a wide screen, `.t-links-pair`; they stay
+  apart by name), "How these totals are counted", "Delete all class data", and at the foot the note about who should see
+  the screen (`boardNote`, `#t-board`). The footer is one line with the rest behind a closed fold (`#t-foot-more`).
+  "Start at problem" (`#t-from` in `makerPanel`, a list of the numbers; `linkList`, `pickFrom`, `pickSent`, `fromWords`)
+  replaces the hand-edited `&from=`: on the full student page, which reads no `from=`, the link holds the problems from
+  that one on (as many as a link holds); on the core page (`CORE_KEYS`, from `window.StepCheckStudentPage.core`) the
+  whole list with `from=n`. "Large text" and "A worked example first" are offered only where the student page reads
+  `text=` and `example=1` (the core page). The print sheets did not join the page (they need the whole problem bank
+  with its answers: about 365 KB for one kind of sheet, about 560 KB for all three, in a page anyone can open), so
+  `#lk-print` still says in one line how to reach them. A quiet refresh keeps working through the nested layout (the
+  stand-ins of `keepIn` are found at any depth). Tested by `test/e2e.js` (`E2E_ONLY=teacher-look`: the bar, the band,
+  the totals row in every state at 1366, 1024 and 390 px, the first window's data, the card reader under the totals,
+  "Plan the next class" in every view, the empty class, "Start at problem" with the student page opening the link, the
+  foot, headings, 44 px targets, contrast in light and dark, 320 px with letters 8% wider and Extra large text, the
+  quiet 45 s refresh with the browser's clock moved, one filled button on every screen) and `test/core.js` (the core
+  build's `from=`).
 - `docs/privacy/` – privacy review of the dashboard and a data-privacy agreement
   template (ideas step 2 adds the paragraph on typed problems in a link and the link maker, ideas step 4 the one on "What
   to reteach tomorrow", ideas step 5 the one on class pacing, ideas step 6 the one on card codes, ideas step 7 the one on
@@ -1070,9 +1106,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   hash, a failed copy, a class code made after a link, the dashboard at 320 px dark, and the maker inside another site's
   frame; the e2e math.js mocks send the CDN's `access-control-allow-origin`).
 - "What to reteach tomorrow" (ideas step 4; the teacher page only, nothing new on the student's screen or on the server):
-  in the dashboard's 7-day view (`reteach.period`), above the mistakes table, `#rt` (`.t-reteach`, h2 `#rt-title`) shows
+  on the dashboard, in "Plan the next class", whatever days the tables show (step R9; until then in the 7-day view
+  only), from the last 7 days (`reteach.period`), `#rt` (`.t-reteach`, h3 `#rt-title`) shows
   the top `reteach.top` (3) mistake types of the totals the server already sends (`periods['7'].mistakes`: problems per
-  type), each a card `.rt-item` (`data-mistake`): the catalog's `label` (h3) and "Came up in n problems." on one line
+  type), each a card `.rt-item` (`data-mistake`): the catalog's `label` (h4) and "Came up in n problems." on one line
   (`.rt-head`), "Ask:" and the type's question as asked at the board, and a closed native `<details>` "Warm-ups (3)"
   (`.rt-warm-box`, summary `#rt-n-warm`) with `reteach.warmups` (3) warm-ups easiest first (`.rt-warm`). No answer is on
   the screen. "Print for the board" (`#rt-print`, `rtPrint`; its note `#rt-print-note` promises no number of pages) draws
@@ -2040,7 +2077,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, used,
+                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, size, speak, teacher-app, teacher-look, used,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

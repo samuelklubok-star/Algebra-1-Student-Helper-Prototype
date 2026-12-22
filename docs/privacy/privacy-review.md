@@ -795,6 +795,34 @@ progress record and the save code are unchanged, and the AI coach is not used.
 Distribute (2); “That helps” 1, “I’m still lost” 1.") and, in the tutor view on the student's own device, one row per
 move (lines pressed, the two answers, where). Move names and counts only; in the open page only, never stored or sent.
 
+## The Teacher app's new layout (step R9, December 2026)
+
+The Teacher app was laid out again in the app's look ("Trail"). It collects, stores and sends nothing new. What a
+teacher sees about a class changed in three small ways, all from the counts the server already sent:
+
+**What is shown differently.** "Plan the next class" is now on the dashboard whatever days the tables show. Its
+first part, "What to reteach tomorrow", reads the last 7 days, as before (it used to show in the 7-day view only). Its
+second part, the warm-up link, reads the last day with practice before today, as before (it used to show under "Last
+practice day" only). Both come from the one answer of `GET /api/class/:code/totals`, which always held all four
+periods; no new request is made and no new count is kept. A problem's top slip still shows only at the server's
+minimum count, and "Other or unclear" is still left out of the reteach list. The totals are now one row under the
+class's band in every state, and "Read a card code" sits right under them.
+
+**The class code on screen.** The dashboard's band shows the class code in large letters beside the students' link.
+The code was on that screen before (in the heading and in the link). The note "This page is for your screen, not the
+board" is now at the foot of the dashboard, with the page's other notes. The teacher key is never on the dashboard,
+and neither the code nor the key is in a printed title or address (the print rules did not change).
+
+**What was decided not to build, for privacy.** No list of the card codes a teacher read is kept, not even in the
+tab's memory: a card is on screen until the next one is typed, as before. No button opens the student page with the
+teacher view on: an address with `teacher=1` in it would be one press from being shared. The print sheets did not
+join the Teacher app: they need the whole problem bank with its answers, and the Teacher app, which anyone can open
+without a key, carries none of it (only each problem's name and the answers shown after sign-in, as before).
+
+**"Start at problem".** In "Make a link to one skill" a teacher can pick the problem a link starts at. The link then
+holds the problems from that one on (on the core page: the same list with `from=`). A link still holds problems and
+the class code only, never anything about a student. Nothing is stored in the browser, as before.
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |

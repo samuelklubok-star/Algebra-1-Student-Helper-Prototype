@@ -2,7 +2,7 @@
 
 The reference for every color, size and component on the student pages (`dist/standalone.html`, the Claude Artifact
 `dist/algebra-step-checker.html`, and the skill tree drawn by `src/tree-explorer*.js` in student mode). The teacher page
-uses the same stylesheet and stays English only. The direction, and why it replaced "Marked Work", is
+uses the same tokens and stays English only ("The Teacher app", below). The direction, and why it replaced "Marked Work", is
 `docs/design-direction.md`; the mockup it builds to is `docs/design-mockups/c/`.
 
 **Who it is for.** Teenagers (15 to 18) who have taken Algebra 1 before and did not pass. The look says where you are
@@ -700,6 +700,40 @@ Rules of the coach's ladder:
 - **The save code** is the code in the math face (with `slashed-zero`) inside a 1 px edge; "Your code" in the top bar
   opens it with Copy, once there is something to keep (XP earned or a skill done).
 - **The hand-off card** ("Card for your teacher") sits on the teacher's tint, `--teacher-soft`, as does the teacher view.
+
+### The Teacher app (step R9)
+
+`dist/teacher.html` takes Trail's tokens, faces, sizes, shapes and button looks, and none of its drawings. Its rules
+are in `src/teacher.css`, scoped to `.page--teacher` (the student page's are scoped to `.page--app`), so a change to
+one page never moves the other. `src/teacher.css` declares no color of its own.
+
+- **The bar.** The night top bar, edge to edge: the app's name small, then the page's name in the heading face at
+  22 px ("Teacher app", or "Class K7M2QX" on a dashboard), then the two tools at the right ("Student app", "Sign
+  out"). On a phone the page's name takes a row of its own under the tools.
+- **Cards.** Every panel is the sheet on the desk: an `--edge` border, 22 px corners, `--shadow-1`, 24 px padding
+  (16 px on a phone). A box inside a card has a plain `--rule` edge; a box that is only for the teacher (the key, the
+  answers, a private link) and a student's card read from a code sit on the teacher's tint, `--teacher-soft`.
+- **One filled button on a screen:** "Sign in" on the first screen, "Open my dashboard" on the new class's screen,
+  "Copy link" on a dashboard. Every other action is outlined (`.btn--ghost`) or a quiet link (`.btn--quiet`). "Delete
+  all class data" is outlined in the reading ink and its "Yes, delete everything" is filled in it: Trail has no red,
+  amber means "look again" and nothing else, and the go violet means "this is the next thing to do".
+- **Choices.** The days to show, a topic and a skill are pills with a 1 px `--rule-strong` edge; the chosen one has a
+  doubled `--go` edge on `--go-soft`, bold words and a tick (the days) or "✓" in its words (a topic, a skill).
+- **Headings.** The page's name is the h1. A section is an h2 at 22 px, a part of a section an h3 at 18 px ("What to
+  reteach tomorrow" and "A warm-up for the next class" in "Plan the next class"; the two link makers in "Links for
+  students"), a mistake in the reteach list an h4 at 16 px. No level is skipped.
+- **The dashboard.** One compact band (the class code in the math face at 30 px with `slashed-zero`, the students'
+  link with the filled "Copy link", then the days) and, right under it in every state, the totals in one full-width
+  row: each number in the heading face at the display size with its words beside it (under it on a phone). Then, in
+  the page's order, "Read a card code", "Plan the next class" and the tables of the days shown. From 80rem the tables
+  are the left column and the two tools the right one, 440 px wide like the student page's right column; each column
+  runs on by itself. With nothing counted, the band leads with that in words and the two tools sit side by side.
+- **Charts.** A bar that counts mistakes is the quiet grey-violet (`--neutral`): a count of mistakes is neither
+  "done" nor "look again". The share-finished meter is green (`--ok`) and always has its number beside it.
+- **The foot.** The note about who should see the screen, then one line and a closed fold with the rest.
+- Checked in the browser by `E2E_ONLY=teacher-look` (one filled button on every screen, the band and the totals row
+  at 1366, 1024 and 390 px, heading levels and sizes, 44 px targets, 4.5:1 text in light and dark, 320 px with letters
+  8% wider, Extra large text).
 
 ### Line marks
 

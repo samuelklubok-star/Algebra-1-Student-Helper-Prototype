@@ -43,7 +43,8 @@ keep it private). The class code counts problems for the whole class. It never h
 ### 3. Make the week's link
 
 Sign in to your class in the Teacher app (or open `dist/teacher.html` with no server) and go to **Make a link for my
-class**. It is not on the screen that shows a new class code.
+class**, under **More tools**, **Links for students** (on a laptop it is the right one of the two link makers). It is
+not on the screen that shows a new class code.
 
 1. Check that your class code is in **Class code (optional)**. On your dashboard it is there already.
 2. Pick the unit you are teaching in **Unit (optional)**. This is the pacing link. Each student's "Today's session"
@@ -174,14 +175,17 @@ one: a code from an earlier day does not have what came after it.
 
 ### The reteach box (class server)
 
-Sign in to your class in the Teacher app and pick **Last 7 days**. **What to reteach tomorrow** shows the three mistakes that came up
-most. Each has one question to ask the class and three warm-ups, easiest first (open **Warm-ups (3)**). **Print for the
-board** prints them for Monday; the answers come last, on a page of their own. With fewer than 5 slips in the week, the
-box says so in one line.
+Sign in to your class in the Teacher app. **Plan the next class** is on the dashboard whatever days you picked: on a
+laptop it is on the right, on a phone under **Read a card code**. In it, **What to reteach tomorrow** shows the three
+mistakes that came up most in the last 7 days. Each has one question to ask the class and three warm-ups, easiest first
+(open **Warm-ups (3)**). **Print for the board** prints them for Monday; the answers come last, on a page of their own.
+With fewer than 5 slips in the week, the box says so in one line. Under it, **Make a warm-up link** gives a link to
+three fresh problems for the start of the next class, picked from the last day with practice.
 
 ### Card codes
 
-Type each card code into **Read a card code** on `/teacher` (or at the end of your teacher view). The student's card
+Type each card code into **Read a card code** on `/teacher` (on your dashboard it is right under the totals; or use
+the one at the end of your teacher view). The student's card
 comes back: problems finished alone and with help, the skill that needs you most, and mistakes that came up twice or
 more. Capitals, spaces and dashes don't matter. If a character is off, the box says so: ask the student to read it
 again, one letter at a time. Write down, by slip number, the "Needs you most" skill and anything that "came up twice or

@@ -35,6 +35,14 @@
  * screen shows the code and the key once, with Copy and Print, and the old private link as an optional extra. The
  * private link (#c=…&k=…) still signs in in one step, as before. "Sign out" (in the header, on a class's dashboard)
  * forgets the code and the key and takes the # part out of the address.
+ * "Trail", step R9 (December 2026): the page's look and layout (src/teacher.css; docs/design-system.md, "The Teacher
+ * app"). The night top bar with the page's name; ONE filled button on a screen. The dashboard: one compact band (the
+ * class code large, the students' link with "Copy link", the days), the totals in one full-width row under it in every
+ * state, then "Read a card code", "Plan the next class" (always there: "What to reteach tomorrow" from the last 7 days
+ * and the warm-up link from the last practice day, whatever days the tables show) and the tables of the days shown; an
+ * empty class leads with "No practice counted today yet" over the code and the link. "Start at problem" in "Make a link
+ * to one skill" takes the place of a hand-edited &from=. The print sheets did not join the page (they need the whole
+ * problem bank with its answers, which this page, open to anyone, never carries), and no list of read cards is kept.
  */
 (function () {
   'use strict';
@@ -50,6 +58,10 @@
   // ?unit=, so "Read a card code" and the maker's Unit stay away and its words say what is true there. No value: the
   // full page (every tool, its words as before).
   var SP = window.StepCheckStudentPage || { core: false, cardcode: true, pacing: true };
+  // the link keys only the core page reads (docs/teacher-links.md): from= (start at problem n), text=large and example=1.
+  // On the full page "Start at problem" leaves the earlier problems out of the link instead, and the two options the
+  // page would not act on ("Large text", "A worked example first") are not offered.
+  var CORE_KEYS = !!SP.core;
 
   // ---------------------------------------------------------------- DOM helpers (same as src/app.js)
   function $(id) { return document.getElementById(id); }
@@ -88,7 +100,7 @@
     loading: false, timed: false, error: '', updated: null, timedError: false, paused: false, fails: 0,
     confirm: false, deleteError: '', deleted: '',
     howOpen: false, answersOpen: false, keyOk: false,
-    pick: { unit: '', skill: '', ticks: {}, es: false, large: false, example: false },
+    pick: { unit: '', skill: '', ticks: {}, es: false, large: false, example: false, from: 1 },
     warm: null
   };
 
@@ -175,11 +187,11 @@
 
   // ---------------------------------------------------------------- pieces
   function closeAnswers() { if (state.answersOpen) { state.answersOpen = false; var det = $('t-answers'); if (det) det.open = false; } }
-  // (word: the button's words, "Copy" when none is given)
-  function copyField(id, label, value, note, word) {
+  // (word: the button's words, "Copy" when none is given; filled: the screen's one filled button, the dashboard's join link)
+  function copyField(id, label, value, note, word, filled) {
     var input = h('input', { type: 'text', id: id, class: 't-copy-input', readonly: true, value: value, 'aria-describedby': note ? id + '-note' : null });
     word = word || 'Copy';
-    var btn = h('button', { type: 'button', class: 'btn btn--ghost', id: id + '-copy' }, word);
+    var btn = h('button', { type: 'button', class: 'btn ' + (filled ? 'btn--primary' : 'btn--ghost'), id: id + '-copy' }, word);
     btn.addEventListener('click', function () {
       closeAnswers();   // the answers close on Copy (K24 C14)
       var done = function (copied) {
@@ -199,14 +211,16 @@
 
   function tile(label, value, note) {
     return h('div', { class: 't-tile' },
-      h('p', { class: 't-tile__label', text: label }),
       h('p', { class: 't-tile__value', text: String(value) }),
-      note ? h('p', { class: 't-tile__note', text: note }) : null);
+      h('div', { class: 't-tile__words' },
+        h('p', { class: 't-tile__label', text: label }),
+        note ? h('p', { class: 't-tile__note', text: note }) : null));
   }
 
-  function panel(id, title, sub) {
+  // (level: 2, a section of the page; 3, a part inside one: "Plan the next class", "Links for students")
+  function panel(id, title, sub, level) {
     var sec = h('section', { class: 'panel', 'aria-labelledby': id },
-      h('h2', { class: 'step-title', id: id, tabindex: '-1' }, title));
+      h(level === 3 ? 'h3' : 'h2', { class: 'step-title', id: id, tabindex: '-1' }, title));
     if (sub) sec.appendChild(h('p', { class: 't-sub', text: sub }));
     return sec;
   }
@@ -218,10 +232,30 @@
   }
   // the student page's address and a query written by src/links.js (with version 1's extras: lang, text, example)
   function linkUrl(o) { var q = LKS ? LKS.write(o, LCFG) : ''; return q ? studentBase() + '?' + q : ''; }
+  // the numbered list the link is about: the ticked problems in the skill's order, or with none ticked the whole skill
+  function linkList() { var ids = pickedIds(); return ids.length ? ids : state.pick.skill ? skillList(state.pick.skill) : []; }
+  // "Start at problem n" (step R9, in place of a hand-edited &from=): 1 to the list's length
+  function pickFrom() { var n = linkList().length, f = Math.floor(Number(state.pick.from) || 1); return Math.max(1, Math.min(f, n || 1)); }
+  // the problems a link that starts at problem n holds on the full page, which reads no from=: the list from n on, as
+  // many as a link holds
+  function pickSent() { var f = pickFrom(); return CORE_KEYS || f === 1 ? linkList() : linkList().slice(f - 1, f - 1 + LCFG.maxSet); }
   function linkFor(cls) {
-    var P = state.pick, ids = pickedIds();
+    var P = state.pick, ids = pickedIds(), from = pickFrom();
     if (!LKS || (!P.skill && !ids.length)) return '';
-    return linkUrl({ kind: ids.length ? 'set' : 'skill', values: ids.length ? ids : [P.skill], lang: P.es ? 'es' : null, text: P.large ? 'large' : null, example: P.example, cls: cls || null });
+    var o = { kind: ids.length ? 'set' : 'skill', values: ids.length ? ids : [P.skill], lang: P.es ? 'es' : null, text: CORE_KEYS && P.large ? 'large' : null, example: CORE_KEYS && P.example, cls: cls || null };
+    if (from > 1 && CORE_KEYS) o.from = from;                                // the core page starts the list at problem n
+    else if (from > 1) { o.kind = 'set'; o.values = pickSent(); }            // the full page: the link holds problem n and the ones after it
+    return linkUrl(o);
+  }
+  // what "Start at problem n" does, in words, under its box
+  function fromWords() {
+    var list = linkList(), from = pickFrom(), n = list.length;
+    if (from <= 1) return 'Students start at problem 1. To pick up where a class stopped, choose the problem to start at.';
+    var before = from === 2 ? 'Problem 1 is' : 'Problems 1 to ' + (from - 1) + ' are';
+    if (CORE_KEYS) return 'Students start at problem ' + from + ' of ' + n + '. ' + before + ' still in the list.';
+    var sent = pickSent(), last = from + sent.length - 1;
+    return 'The link opens ' + (sent.length === 1 ? 'problem ' + from : 'problems ' + from + ' to ' + last) + ' of the ' + n + '. ' + before + ' left out' +
+      (last < n ? ', and a link holds ' + LCFG.maxSet + ' problems.' : '.');
   }
   // the pick path in words, in English and Spanish, for a host that drops the link; problem numbers only when the set is
   // the skill's first n in the graded order (else "use the link")
@@ -229,12 +263,16 @@
     var P = state.pick, unit = null, i;
     for (i = 0; i < TD.units.length; i++) if (TD.units[i][0] === P.unit) unit = TD.units[i];
     if (!unit || !P.skill) return null;
-    var ids = pickedIds(), list = skillList(P.skill), firstN = ids.length && ids.every(function (id, k) { return list[k] === id; });
+    // (the problems the students do: with "Start at problem n", from n on. A run of the skill's own list is named by its
+    // numbers there; any other choice says to use the link)
+    var ids = pickedIds(), list = skillList(P.skill), from = pickFrom(), sent = linkList().slice(from - 1);
+    if (from > 1 && !CORE_KEYS) sent = pickSent();
+    var at = list.indexOf(sent[0]), run = sent.length > 0 && at >= 0 && sent.every(function (id, k) { return list[at + k] === id; });
     var en = 'Pick what to practice → ' + unit[1] + ' → ' + TD.skills[P.skill];
     var es = 'Elige qué practicar → ' + (unit[3] || unit[1]) + ' → ' + ((TD.skillsEs && TD.skillsEs[P.skill]) || TD.skills[P.skill]);
-    if (ids.length) {
-      en += firstN ? ' → problems 1 to ' + ids.length : ' (use the link for these problems)';
-      es += firstN ? ' → problemas 1 a ' + ids.length : ' (usa el enlace para estos problemas)';
+    if (ids.length || from > 1) {
+      en += !run ? ' (use the link for these problems)' : sent.length === 1 ? ' → problem ' + (at + 1) : ' → problems ' + (at + 1) + ' to ' + (at + sent.length);
+      es += !run ? ' (usa el enlace para estos problemas)' : sent.length === 1 ? ' → problema ' + (at + 1) : ' → problemas ' + (at + 1) + ' a ' + (at + sent.length);
     }
     return { en: en, es: es };
   }
@@ -242,7 +280,8 @@
     var P = state.pick;
     // (its own name, so it reads apart from "Make a link for my class" further down: the fixer's review of version 1)
     var sec = panel('maker-title', cls ? 'Make a link to one skill for class ' + cls : 'Make a link to one skill',
-      'Pick a topic and a skill; students who open the link start on its first problem.' + (cls ? '' : ' This page shows no answers.'));
+      'Pick a topic and a skill; students who open the link start on its first problem.' + (cls ? '' : ' This page shows no answers.'), 3);
+    sec.id = 'mk';
     // the regions, then the region's skills: buttons that say which one is picked (aria-pressed), as the student picker does
     var pickList = function (id, label, items, now, onPick) {
       var ul = h('ul', { class: 'mk-list', id: id, 'aria-label': label });
@@ -253,12 +292,12 @@
       return h('div', { class: 'mk-row mk-row--col' }, h('p', { class: 'mk-label', text: label }), ul);
     };
     sec.appendChild(pickList('t-unit', 'Topic', TD.units.map(function (u) { return { id: u[0], name: u[1] }; }), P.unit, function (u) {
-      P.unit = P.unit === u ? '' : u; P.skill = ''; P.ticks = {}; render(); focus('t-unit-' + u);
+      P.unit = P.unit === u ? '' : u; P.skill = ''; P.ticks = {}; P.from = 1; render(); focus('t-unit-' + u);
     }));
     if (P.unit) {
       var unit = TD.units.filter(function (u) { return u[0] === P.unit; })[0];
       sec.appendChild(pickList('t-skill', 'Skill', unit[2].filter(function (id) { return skillList(id).length; }).map(function (id) { return { id: id, name: TD.skills[id] }; }), P.skill, function (id) {
-        P.skill = P.skill === id ? '' : id; P.ticks = {}; render(); focus('t-skill-' + id);
+        P.skill = P.skill === id ? '' : id; P.ticks = {}; P.from = 1; render(); focus('t-skill-' + id);
       }));
     }
     if (!P.skill) return sec;
@@ -270,11 +309,18 @@
     });
     if (picked >= MAX_PICK) fs.appendChild(h('p', { class: 'field-note', role: 'status', text: 'You picked ' + picked + '. That is the most for one link.' }));
     sec.appendChild(fs);
+    // "Start at problem n": a list of the numbers (a choice changes the link at once, with nothing half typed)
+    var count = linkList().length, from = pickFrom();
+    P.from = from;
+    var sf = h('select', { id: 't-from', class: 'lk-select t-from', 'aria-describedby': 't-from-note', onchange: function () { P.from = Number(sf.value) || 1; render(); focus('t-from'); } });
+    for (var k = 1; k <= count; k++) sf.appendChild(h('option', { value: String(k), selected: k === from, text: String(k) }));
+    sec.appendChild(h('div', { class: 't-field t-field--from' }, h('label', { for: 't-from', text: 'Start at problem' }), sf,
+      h('p', { class: 'field-note', id: 't-from-note', text: fromWords() })));
     var opt = function (id, label, key) {
       var cb = h('input', { type: 'checkbox', id: id, checked: !!P[key], onchange: function () { P[key] = cb.checked; render(); focus(id); } });
       return h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: id, text: label }));
     };
-    sec.appendChild(h('div', { class: 'mk-opts' }, opt('t-es', 'Spanish', 'es'), opt('t-large', 'Large text', 'large'), opt('t-example', 'A worked example first', 'example')));
+    sec.appendChild(h('div', { class: 'mk-opts' }, opt('t-es', 'Spanish', 'es'), CORE_KEYS ? opt('t-large', 'Large text', 'large') : null, CORE_KEYS ? opt('t-example', 'A worked example first', 'example') : null));
     sec.appendChild(h('p', { class: 'field-note', text: 'Your own worksheet problems, a standard or problems by id: use “Make a link for my class” on this page, where the checker reads each problem before it goes in a link.' }));
     var forStudents = h('div', { class: 't-box t-box--students', role: 'group', 'aria-labelledby': 't-for-students' }, h('h3', { id: 't-for-students', text: 'For students' }));
     forStudents.appendChild(copyField('t-set-link', 'The link', linkFor(cls), 'Never share an address that has teacher=1 in it.'));
@@ -468,8 +514,23 @@
     render();
     focus('warm-title');
   }
+  // Step R9: the box is always in "Plan the next class", whatever days the tables show. With no practice day before
+  // today it says so; else one line says which day it uses, with "Make a warm-up link"; once made, the pick and the link.
   function warmBox() {
-    var W = state.warm, R = warmPick(), sec = panel('warm-title', 'A warm-up for the next class');
+    var W = state.warm, sec = panel('warm-title', 'A warm-up for the next class', null, 3);
+    sec.id = 'warm';
+    sec.classList.add('t-warm', 't-noprint');
+    var day = state.data && state.data.periods.yesterday, tries = day ? total(day.finished) + total(day.unfinished) : 0;
+    if (!tries) {
+      sec.appendChild(h('p', { class: 't-empty', id: 'warm-none', text: 'A warm-up link is made from the last day with practice before today. There is no such day yet.' }));
+      return sec;
+    }
+    if (!W) {
+      sec.appendChild(h('p', { class: 't-sub', id: 'warm-sub', text: 'Fresh problems to start the next class, picked from the last practice day (' + dayWords(state.data.yesterdayDay) + ').' }));
+      sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-warm', onclick: makeWarm }, 'Make a warm-up link')));
+      return sec;
+    }
+    var R = warmPick();
     if (!R) return sec;
     var sums = state.data.periods.yesterday, attempts = total(sums.finished) + total(sums.unfinished), dayW = dayWords(state.data.yesterdayDay);
     sec.appendChild(h('p', { id: 'warm-why', text: R.slips.length ?
@@ -491,17 +552,18 @@
           var cb = h('input', { type: 'checkbox', id: id, checked: !!O[key], onchange: function () { O[key] = cb.checked; render(); focus(id); } });
           return h('p', { class: 'mk-check' }, cb, ' ', h('label', { for: id, text: label }));
         };
-        sec.appendChild(h('div', { class: 'mk-opts' }, opt('warm-es', 'Spanish', 'es'), opt('warm-large', 'Large text', 'large'), opt('warm-example', 'A worked example first', 'example')));
-        var link = linkUrl({ kind: 'set', values: R.picks, cls: state.code, lang: O.es ? 'es' : null, text: O.large ? 'large' : null, example: O.example });
+        sec.appendChild(h('div', { class: 'mk-opts' }, opt('warm-es', 'Spanish', 'es'), CORE_KEYS ? opt('warm-large', 'Large text', 'large') : null, CORE_KEYS ? opt('warm-example', 'A worked example first', 'example') : null));
+        var link = linkUrl({ kind: 'set', values: R.picks, cls: state.code, lang: O.es ? 'es' : null, text: CORE_KEYS && O.large ? 'large' : null, example: CORE_KEYS && O.example });
         sec.appendChild(copyField('warm-link', 'Warm-up link', link, 'Made from the totals at ' + clock(W.at) + '.'));
       } else sec.appendChild(h('p', { text: 'No fresh problem of this skill is left at levels 1 and 2. Pick another skill.' }));
     }
-    sec.appendChild(h('p', { class: 'field-note', text: 'To finish that day’s set instead, send its link again with &from= and the number of the problem to start at.' }));
+    sec.appendChild(h('p', { class: 'field-note', id: 'warm-finish', text: 'To finish that day’s set instead, pick its problems in “Make a link to one skill” and choose where to start under “Start at problem”.' }));
     return sec;
   }
 
   // ---------------------------------------------------------------- "What to reteach tomorrow" (ideas step 4)
-  // In the 7-day view (the `period` of the config), above the mistakes table: the top mistake types of the totals the
+  // In "Plan the next class", always (step R9; it was in the 7-day view only), from the config's `period`, the last 7
+  // days: the top mistake types of the totals the
   // server already sends (src/reteach.js pick: the catalog types only, "Other or unclear" left out, a type only once it
   // came up in `minEach` problems, ties by label as in the table), each with the catalog's label, how many problems it
   // came up in, its question as the teacher asks it at the board and, behind a closed "Warm-ups (3)", its warm-up
@@ -516,7 +578,10 @@
   var RT = window.StepCheckReteach, RTD = window.StepCheckReteachData || {};
   var RCFG = (window.StepCheckStepsConfig && window.StepCheckStepsConfig.reteach) || null;
   var RT_SHEET = 'Warm-ups';
-  function rtOn() { return !!(RT && RCFG) && state.period === String(RCFG.period); }
+  // (step R9: the box is always in "Plan the next class"; it reads the config's period, the last 7 days, whatever days
+  // the tables show, and its words name those days)
+  function rtOn() { return !!(RT && RCFG); }
+  function rtPeriod() { return String(RCFG.period); }
   function rtHas(id) { return Object.prototype.hasOwnProperty.call(RTD, id) && !!RTD[id].items && RTD[id].items.length > 0; }
   function rtLabel(id) { return mistakeName(id); }
   // the types the box leaves out, as the table names them: "“Other or unclear”"
@@ -559,7 +624,7 @@
   }
   // the line in place of the list: no slips; too few of the types it names; or no one type came up `each` times
   function rtFewText(r, sums) {
-    var when = periodName(state.period), skipped = rtSkipped(), not = skipped ? ' (' + skipped + ' is not counted)' : '';
+    var when = periodName(rtPeriod()), skipped = rtSkipped(), not = skipped ? ' (' + skipped + ' is not counted)' : '';
     var any = Object.keys(sums.mistakes || {}).some(function (id) { return sums.mistakes[id] > 0; });
     if (!r.total) return any ? 'No mistakes of a named type came up in ' + when + not + ', so there is nothing to reteach yet.' :
       'No mistakes came up in ' + when + ', so there is nothing to reteach yet.';
@@ -567,7 +632,7 @@
     return 'No mistake type came up in ' + r.each + ' or more problems in ' + when + not + ', so none stands out to reteach yet.';
   }
   function rtBox(sums) {
-    var sec = panel('rt-title', 'What to reteach tomorrow');
+    var sec = panel('rt-title', 'What to reteach tomorrow', null, 3);
     sec.id = 'rt';
     sec.classList.add('t-reteach');
     var r = RT.pick(sums.mistakes, RCFG, { label: rtLabel, has: rtHas });
@@ -577,12 +642,12 @@
     }
     var skipped = rtSkipped();
     sec.appendChild(h('p', { class: 't-sub', id: 'rt-sub', text: (r.rows.length === 1 ? 'The mistake that came up most' : 'The ' + r.rows.length + ' mistakes that came up most') +
-      ' in ' + periodName(state.period) + (skipped ? ', not counting ' + skipped : '') + ', each with a question to ask and ' + RCFG.warmups + ' warm-ups, easiest first.' }));
+      ' in ' + periodName(rtPeriod()) + (skipped ? ', not counting ' + skipped : '') + ', each with a question to ask and ' + RCFG.warmups + ' warm-ups, easiest first.' }));
     sec.appendChild(h('ol', { class: 'rt-list', id: 'rt-list' }, r.rows.map(function (row, i) {
       var d = RTD[row.id], n = i + 1;
       return h('li', { class: 'rt-item', 'data-mistake': row.id },
         h('div', { class: 'rt-head' },
-          h('h3', { class: 'rt-label', id: 'rt-' + n + '-title', text: rtLabel(row.id) }),
+          h('h4', { class: 'rt-label', id: 'rt-' + n + '-title', text: rtLabel(row.id) }),
           h('p', { class: 'rt-count', text: 'Came up in ' + plural(row.n, 'problem', 'problems') + '.' })),
         h('p', { class: 'rt-ask' }, h('strong', { text: 'Ask: ' }), d.ask),
         h('details', { class: 'rt-warm-box' },
@@ -590,7 +655,7 @@
           h('ol', { class: 'rt-warm', 'aria-labelledby': 'rt-' + n + '-warm rt-' + n + '-title' }, d.items.map(rtProblem))));
     })));
     sec.appendChild(h('div', { class: 'check-row' },
-      h('button', { type: 'button', class: 'btn btn--primary', id: 'rt-print', 'aria-describedby': 'rt-print-note', onclick: function () { rtPrint(r.rows); } }, 'Print for the board')));
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'rt-print', 'aria-describedby': 'rt-print-note', onclick: function () { rtPrint(r.rows); } }, 'Print for the board')));
     sec.appendChild(h('p', { class: 'field-note', id: 'rt-print-note', text: 'The questions and warm-ups for the class, then the answers starting on a new page.' }));
     return sec;
   }
@@ -812,7 +877,7 @@
     var sec = lk.node;
     if (!sec) sec = lk.node = h('section', { class: 'panel t-links t-noprint', id: 'lk', 'aria-labelledby': 'lk-title' });
     clear(sec);
-    sec.appendChild(h('h2', { class: 'step-title', id: 'lk-title', tabindex: '-1' }, 'Make a link for my class'));
+    sec.appendChild(h('h3', { class: 'step-title', id: 'lk-title', tabindex: '-1' }, 'Make a link for my class'));
     sec.appendChild(h('p', { class: 't-sub', text: SP.core ? 'For a standard, problems by id or your own worksheet. Students who open the link start on its first problem. The link holds problems only, never anything about a student.'
       : 'Students open the link and find the problems under “From your teacher” on the Practice tab. The link holds problems or a unit only, never anything about a student.' }));
     var fs = h('fieldset', { class: 'lk-kinds' }, h('legend', { text: 'What the link opens' }));
@@ -837,7 +902,7 @@
     cls.value = lk.cls;
     cls.addEventListener('input', function () { lk.cls = cls.value; lk.clsTouched = true; lkStale(); });
     sec.appendChild(lkField('lk-class', 'Class code (optional)', cls, 'With a code, the problems your students finish count in that class’s totals. Leave it empty for no class.'));
-    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--primary', id: 'lk-make', onclick: lkMake }, 'Make the link')));
+    sec.appendChild(h('div', { class: 'check-row' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'lk-make', onclick: lkMake }, 'Make the link')));
     var out = h('div', { class: 'lk-out', id: 'lk-out' });
     lkResult(out);
     sec.appendChild(out);
@@ -981,11 +1046,14 @@
     main.appendChild(more);
     return more;
   }
+  // "Links for students": the two link makers, each with its own name (they stay apart, as earlier review rounds asked),
+  // side by side on a wide screen so the stack is half as long (src/teacher.css .t-links-pair)
   function linksGroup(more, cls) {
-    var g = h('div', { class: 't-links-group', id: 't-links-group' }, h('h2', { class: 't-group-title', id: 't-links-title' }, 'Links for students'));
+    var pair = h('div', { class: 't-links-pair', id: 't-links-pair' });
+    var g = h('section', { class: 't-links-group', id: 't-links-group', 'aria-labelledby': 't-links-title' }, h('h2', { class: 't-group-title', id: 't-links-title' }, 'Links for students'), pair);
     more.appendChild(g);
-    g.appendChild(makerPanel(cls)).classList.add('t-noprint');
-    lkPlace(g);
+    pair.appendChild(makerPanel(cls)).classList.add('t-noprint');
+    lkPlace(pair);
     return g;
   }
   // The Teacher app's first screen (no valid #c=…&k=… in the address): "Sign in to your class" beside "Make a new
@@ -1126,7 +1194,7 @@
     state.view = 'dashboard'; state.via = via; state.code = code; state.key = key; state.set = []; state.opts = {};
     state.made = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.answersOpen = false; state.warm = null;
     state.period = 'today'; state.paused = false; state.fails = 0; state.timedError = false; state.loading = false; state.timed = false;
-    state.pick = { unit: '', skill: '', ticks: {}, es: false, large: false, example: false };
+    state.pick = { unit: '', skill: '', ticks: {}, es: false, large: false, example: false, from: 1 };
     if (data) { state.data = data; state.updated = new Date(); state.keyOk = true; render(); }
     else { state.data = null; state.updated = null; state.keyOk = false; render(); load(false); }
   }
@@ -1138,7 +1206,7 @@
     state.data = null; state.error = ''; state.confirm = false; state.deleteError = ''; state.keyOk = false; state.answersOpen = false;
     state.warm = null; state.period = 'today'; state.paused = false; state.fails = 0; state.updated = null; state.timedError = false;
     state.loading = false; state.timed = false;
-    state.pick = { unit: '', skill: '', ticks: {}, es: false, large: false, example: false };
+    state.pick = { unit: '', skill: '', ticks: {}, es: false, large: false, example: false, from: 1 };
     if (String(window.location.href).indexOf('#') >= 0) rtAddress(String(window.location.href).split('#')[0]);
     siReset();
     render();
@@ -1240,13 +1308,28 @@
   function updatedWords() {
     return state.timedError ? 'Not updated since ' + clock(state.updated) + '. Trying again soon.' : state.updated ? 'Updated ' + clock(state.updated) + (state.paused ? ' · updates paused' : ' · updates by itself') : '';
   }
-  function renderDashboard(main) {
-    if (state.error && (state.error === 'gone' || state.error === 'bad-link' || !state.data)) { renderProblem(main); return; }
-    // (t-noprint: the forms and controls stay off a printed page, so Ctrl+P prints the totals and tables: src/teacher.css)
-    main.appendChild(h('div', { class: 'panel t-share-panel t-noprint' },
-      copyField('student-link', 'Students join with code ' + state.code + ' or this link', studentLink(state.code)), warningEl()));
-
-    main.appendChild(h('div', { class: 't-filter', role: 'group', 'aria-label': 'Time period' },
+  // ---------------------------------------------------------------- the dashboard ("Trail", step R9)
+  // One compact band on top: the class code large, the students' link with the screen's one filled button ("Copy
+  // link"), then the days to show. With nothing counted for those days the band leads with that, in words, over the
+  // code and the link. The totals are one full-width row under the band in every state. Then, in the page's order:
+  // "Read a card code" (right under the totals), "Plan the next class" (always there: what to reteach, from the last 7
+  // days, and the warm-up link, from the last practice day) and the tables of the days shown (mistakes, how problems
+  // were finished, the problems). On a wide screen the tables are the left column and the two tools the right one
+  // (src/teacher.css .t-cols). "Links for students", how the totals are counted and "Delete all class data" follow, and
+  // the note about who should see this screen is at the foot.
+  function boardNote() {
+    // (a typed sign-in leaves the key out of the address, so only the private link's dashboard says the address is private)
+    return h('p', { class: 'field-note t-board t-noprint', id: 't-board', text: 'This page is for your screen, not the board. In a small group the numbers can point to one student' +
+      (state.via === 'link' ? ', and the address is your private link.' : '. Sign out when you leave this computer.') });
+  }
+  function joinRow() {
+    return h('div', { class: 't-join t-noprint', id: 't-join' },
+      h('div', { class: 't-join__code' }, h('p', { class: 't-join__label', id: 't-code-label', text: 'Class code' }),
+        h('p', { class: 't-code t-code--band', id: 't-class-code', text: state.code })),
+      copyField('student-link', 'Students join with the code or this link', studentLink(state.code), null, 'Copy link', true));
+  }
+  function periodRow() {
+    return h('div', { class: 't-filter', role: 'group', 'aria-label': 'Time period' },
       PERIODS.map(function (p) {
         return h('button', {
           type: 'button', class: 'tab', id: 'period-' + p[0], 'aria-pressed': state.period === p[0] ? 'true' : 'false',
@@ -1258,57 +1341,69 @@
       h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-pause', onclick: function () {
         state.paused = !state.paused; render(); announce(state.paused ? 'Updates paused.' : 'Updates on.');
       } }, state.paused ? 'Resume updates' : 'Pause updates'),
-      h('span', { class: 't-updated', id: 't-updated', text: updatedWords() })));
-    // (a typed sign-in leaves the key out of the address, so only the private link's dashboard says the address is private)
-    main.appendChild(h('p', { class: 'field-note t-board t-noprint', text: 'This page is for your screen, not the board. In a small group the numbers can point to one student' +
-      (state.via === 'link' ? ', and the address is your private link.' : '. Sign out when you leave this computer.') }));
-    if (state.error && !state.timedError) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
-    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); ccPlace(main); lkPlace(main); return; }
-
-    var sums = state.data.periods[state.period] || { finished: {}, unfinished: {}, mistakes: {} };
-    var done = total(sums.finished), open = total(sums.unfinished), attempts = done + open;
-    var body = h('div', { class: 't-body' + (state.loading && !state.timed ? ' is-loading' : ''), id: 't-body' });
+      h('span', { class: 't-updated', id: 't-updated', text: updatedWords() }));
+  }
+  // "Plan the next class": always on the dashboard, each part saying which days it reads
+  function planSection() {
+    var sec = h('section', { class: 't-plan', id: 't-plan', 'aria-labelledby': 'plan-title' },
+      h('h2', { class: 't-group-title', id: 'plan-title', tabindex: '-1' }, 'Plan the next class'));
+    if (rtOn()) sec.appendChild(rtBox(state.data.periods[rtPeriod()] || { finished: {}, unfinished: {}, mistakes: {} }));
+    sec.appendChild(warmBox());
+    return sec;
+  }
+  function renderDashboard(main) {
+    if (state.error && (state.error === 'gone' || state.error === 'bad-link' || !state.data)) { renderProblem(main); return; }
+    var sums = state.data ? state.data.periods[state.period] || { finished: {}, unfinished: {}, mistakes: {} } : null;
+    var done = sums ? total(sums.finished) : 0, open = sums ? total(sums.unfinished) : 0, attempts = done + open;
     var live = state.period === 'today';
-    var tiles = h('div', { class: 't-tiles' },
-      tile('Problems finished', done),
-      tile(live ? 'Not finished yet' : 'Started, not finished', open),
-      tile(live ? 'Finished so far' : 'Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null));
-    // (second pass of the redesign: the class link, then the mistakes that came up most, then the totals; "Read a card
-    // code" is under "More tools")
-    var misFirst = null, emptyNow = !attempts && !total(sums.mistakes) && !(state.period === 'today' && state.set.length);
-    if (!emptyNow) {
-      misFirst = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once.');
-      misFirst.classList.add('t-mis');
-      misFirst.appendChild(mistakesTable(sums, attempts));
-      if (rtOn()) body.appendChild(rtBox(sums));   // "What to reteach tomorrow", above the table (ideas step 4)
-      body.appendChild(misFirst);
-    }
-    body.appendChild(tiles);
-    var pp = pathsPanel(sums);   // trial step 6
-    if (pp) body.appendChild(pp);
-    if (attempts) body.appendChild(h('div', { class: 'check-row t-noprint' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-csv', onclick: function () { csvSave(sums); } }, 'Download these totals (CSV)')));
+    var emptyNow = !!sums && !attempts && !total(sums.mistakes) && !(state.period === 'today' && state.set.length);
+    // (t-noprint on the join row: the forms and controls stay off a printed page, so Ctrl+P prints the totals and tables)
+    var band = h('section', { class: 'panel t-band', id: 't-band', 'aria-label': 'Class ' + state.code.split('').join(' ') + ': how students join, and the days shown' });
     if (emptyNow) {
       // the last practice day with no day before today to show: said plainly, not "in the last day with practice before today"
       var noDay = state.period === 'yesterday' && !(state.data && state.data.yesterdayDay);
-      var empty = panel('empty-title', noDay ? 'No earlier practice day yet' : 'No practice counted ' + inPeriod(state.period) + ' yet');
-      empty.appendChild(h('p', { text: noDay ? 'This view shows the most recent day before today when students who joined with code ' + state.code + ' checked their work. It fills in after a day of practice.' :
-        'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link above.' }));
-      body.appendChild(empty);
-    } else {
+      band.appendChild(h('div', { class: 't-lead', id: 't-lead' },
+        h('h2', { class: 'step-title', id: 'empty-title', tabindex: '-1' }, noDay ? 'No earlier practice day yet' : 'No practice counted ' + inPeriod(state.period) + ' yet'),
+        h('p', { id: 'empty-words', text: noDay ? 'This view shows the most recent day before today when students who joined with code ' + state.code + ' checked their work. It fills in after a day of practice.' :
+          'Totals appear here after students who joined with code ' + state.code + ' check their work. Share the code or the link.' })));
+    }
+    band.appendChild(joinRow());
+    var warn = warningEl();
+    if (warn) { warn.classList.add('t-noprint'); band.appendChild(warn); }
+    band.appendChild(periodRow());
+    main.appendChild(band);
+    if (state.error && !state.timedError) main.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.error === 'busy' ? 'Too many requests. Wait a minute and refresh.' : 'The server didn’t answer, so these totals may be old. Try Refresh.' }));
+    if (!state.data) { main.appendChild(h('p', { class: 't-empty', text: 'Loading the totals…' })); ccPlace(main); lkPlace(main); main.appendChild(boardNote()); return; }
+
+    var body = h('div', { class: 't-body' + (state.loading && !state.timed ? ' is-loading' : ''), id: 't-body' });
+    body.appendChild(h('div', { class: 't-tiles', id: 't-tiles', role: 'group', 'aria-label': 'Totals, ' + periodName(state.period) },
+      tile('Problems finished', done),
+      tile(live ? 'Not finished yet' : 'Started, not finished', open),
+      tile(live ? 'Finished so far' : 'Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null)));
+    var cols = h('div', { class: 't-cols' + (emptyNow ? ' t-cols--empty' : ''), id: 't-cols' });
+    ccPlace(cols);                       // "Read a card code" (ideas step 6): right under the totals
+    cols.appendChild(planSection());     // "Plan the next class": always there
+    if (!emptyNow) {
+      var data = h('div', { class: 't-data', id: 't-data' });
+      var mis = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once.');
+      mis.classList.add('t-mis');
+      mis.appendChild(mistakesTable(sums, attempts));
+      data.appendChild(mis);
+      var pp = pathsPanel(sums);   // trial step 6
+      if (pp) data.appendChild(pp);
       var pro = panel('problems-title', 'Problems', (state.period === 'today' || state.period === 'yesterday') && state.set.length ? 'Your set first, in its order, then anything else students worked on.' : 'Problems students started, with the ones left unfinished most often first.');
+      pro.id = 't-problems-panel';
       pro.appendChild(problemsTable(sums));
-      body.appendChild(pro);
+      if (attempts) pro.appendChild(h('div', { class: 'check-row t-noprint' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-csv', onclick: function () { csvSave(sums); } }, 'Download these totals (CSV)')));
+      data.appendChild(pro);
+      cols.appendChild(data);
     }
-    if (state.period === 'yesterday') {
-      if (attempts) body.appendChild(h('div', { class: 'check-row t-noprint' }, h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-warm', onclick: makeWarm }, 'Make a warm-up link')));
-      if (state.warm) body.appendChild(warmBox()).classList.add('t-noprint');
-    }
+    body.appendChild(cols);
     main.appendChild(body);
 
     var more = moreTools(main);
     more.classList.add('t-noprint');
     linksGroup(more, state.code);
-    ccPlace(more);   // "Read a card code" (ideas step 6)
 
     var how = h('details', { class: 'panel t-how t-noprint', id: 't-how', open: state.howOpen, ontoggle: function () { state.howOpen = how.open; } },
       h('summary', { text: 'How these totals are counted' }),
@@ -1317,7 +1412,7 @@
         h('li', { text: 'It counts as not finished from the student’s first check of it. If the student finishes it later, it moves to finished. A student who leaves the class after checking stays as not finished.' }),
         h('li', { text: 'Each mistake type counts once per problem. Mistakes in the sample work aren’t counted. A problem’s top slip shows only when it came up ' + ((state.data && state.data.slipMin) || 3) + ' or more times in that period; “Other or unclear” never does.' }),
         h('li', { text: 'Today and the last practice day are the school’s days. The last practice day is the last day with practice before today, so on a Monday it is the Friday. A count can move the next morning: a problem finished this morning leaves that day’s “not finished”.' }),
-        h('li', { text: '“What to reteach tomorrow” is in the 7-day view: the mistake types that came up most, from the same counts. “Other or unclear” is left out of it.' }),
+        h('li', { text: '“Plan the next class” is always on this page. “What to reteach tomorrow” reads the last 7 days: the mistake types that came up most, from the same counts, with “Other or unclear” left out. The warm-up link reads the last practice day.' }),
         h('li', { text: 'Only students who joined with your code are counted. Anyone with the code can join, so treat the totals as a guide, not a grade.' }),
         h('li', { text: 'If only one student practiced, these totals are that student’s. Keep this link inside your school.' })));
     more.appendChild(how);
@@ -1333,6 +1428,7 @@
         h('button', { type: 'button', class: 'btn t-btn-outline', id: 'btn-delete', onclick: function () { state.confirm = true; state.deleteError = ''; render(); focus('btn-delete-no'); } }, 'Delete all class data')));
     if (state.deleteError) del.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.deleteError }));
     more.appendChild(del);
+    main.appendChild(boardNote());
   }
 
   function renderDeleted(main) {
@@ -1355,6 +1451,11 @@
     setText($('t-lede'), dash ? 'Totals for the whole class. No names, accounts or student work.' :
       state.view === 'made' ? 'Your new class is ready. Save its code and key before you leave this screen.' :
         'Sign in to see how your class is doing. No names or student work are collected.');
+    // ("Trail", step R9) on a class's dashboard the two lines about the app step aside (the footer's line says what is
+    // kept), so the class's band is the first thing under the bar; the bar then says "Teacher app" beside the class
+    var page = $('t-page'), intro = $('t-intro');
+    if (page) page.classList.toggle('is-dash', dash);
+    if (intro && intro.hidden !== dash) intro.hidden = dash;
     var out = $('t-signout');
     if (out) out.hidden = !dash;
     var base = studentBase(), url = $('t-student-url'), app = $('t-student-app');

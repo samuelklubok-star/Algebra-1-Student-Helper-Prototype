@@ -45,6 +45,18 @@ the link can't open, one short line tells the student how many. The link holds t
 a student, and nothing about who opened it is kept. The link maker is on the first screen and on your dashboard (not
 on the screen that shows a new class code, so the code and the key are the things to save there).
 
+**Starting a class partway through a list.** Beside it, **Make a link to one skill** lists one skill's problems with
+their numbers. Tick the ones you want (or none, for the whole list) and pick a number under **Start at problem**: the
+link then opens that problem and the ones after it, and one line under the box says which problems it holds. Use it
+the day after a class stopped at problem 4: the same ticks, **Start at problem** 5. You never need to change a link by
+hand for this.
+
+**Printing sheets on a skill.** The exit ticket and the "Find the mistake" sheet print from the student page's teacher
+view, not from the Teacher app: open the skill's link with `&teacher=1` added at the end, turn on the teacher view in
+"For teachers", and use **More to print**. The Teacher app has no button for this on purpose: it would put an address
+with `teacher=1` in it one press from a share, and the print sheets need the whole problem bank with its answers,
+which the Teacher app does not carry (anyone can open it).
+
 ## The first visit of a student
 
 - Since December 20, 2026 the page opens on the quick check-up, and a student cannot skip it: it comes before any
@@ -91,7 +103,7 @@ and on the check-up's last screen). The card is short, at most five lines:
 **Reading a card without walking over.** Under those lines the card shows one more: **Card code: 5D5S-02GG-80ZB-D**
 (about 13 to 19 letters and numbers for a typical card). The student can read it out, hold it up, write it down or copy
 it into the class chat. Type or paste it into **Read a card code** in the Teacher app (`/teacher`: on your class
-dashboard right under the totals, on the first screen under "Sign in to your class" and "Make a new class") or at the end of the teacher view, and
+dashboard right under the totals, on the first screen under "More tools") or at the end of the teacher view, and
 the same five lines appear on your screen. Capitals, spaces and dashes don't matter, a copied "Card code:" in front is
 fine, and O reads as 0, I and L as 1. If one character is mistyped or two are swapped, the box says so instead of showing
 a wrong card: ask the student to read it again, one letter at a time (letters like B, D, E and P sound alike). If it is
@@ -130,10 +142,20 @@ code is not a disaster: the check-up rebuilds most of it.
 ## After class
 
 - Read the cards you were shown, or the notes you copied. That is the whole record of the visit.
-- On the class dashboard (if you made a class code): problems finished, problems started but not finished, and the
-  mistake types that came up most, for the last 7 or 30 days. No names and no work, only counts. **Delete all class
-  data** removes everything at once.
-- **What to reteach tomorrow** (on the dashboard, in the **Last 7 days** view, above the mistakes table): the three
+- On the class dashboard (if you made a class code): at the top, one band with the class code in large letters, the
+  students' link with **Copy link**, and the days to show (**Today**, **Last practice day**, **Last 7 days**, **Last
+  30 days**). Right under it, in one row: problems finished, problems started but not finished, and the share
+  finished. Then **Read a card code**, **Plan the next class**, and the tables for the days you picked: the mistake
+  types that came up most, how finished problems were finished, and each problem. On a wide screen the tables are on
+  the left and the two tools on the right. No names and no work, only counts. **Delete all class data**, near the
+  bottom, removes everything at once. A class with nothing counted yet says so in the band, over the code and the
+  link to share.
+- **Plan the next class** is always on the dashboard, whatever days the tables show. It has two parts. **What to
+  reteach tomorrow** reads the last 7 days. **A warm-up for the next class** reads the last day with practice before
+  today: **Make a warm-up link** picks three fresh, easy problems on the slip that came up most that day and gives you
+  a link with your class code (you can pick another skill). Each part says which days it reads, and says so in one
+  line when there is nothing to go on yet.
+- **What to reteach tomorrow** (in **Plan the next class**, from the last 7 days whatever days the tables show): the three
   mistake types that came up most in the last 7 days. Each has its name, how many problems it came up in, one question
   to ask the class (the same guiding question the app asks a student first, said without a line number) and, under
   **Warm-ups (3)**, three warm-up problems on that mistake, easiest first. **Print for the board** prints a sheet for
