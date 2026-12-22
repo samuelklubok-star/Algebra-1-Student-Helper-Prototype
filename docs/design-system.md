@@ -725,9 +725,9 @@ one page never moves the other. `src/teacher.css` declares no color of its own.
 - **The dashboard.** One compact band (the class code in the math face at 30 px with `slashed-zero`, the students'
   link with the filled "Copy link", then the days) and, right under it in every state, the totals in one full-width
   row: each number in the heading face at the display size with its words beside it (under it on a phone). Then, in
-  the page's order, "Read a card code", "Plan the next class" and the tables of the days shown. From 80rem the tables
-  are the left column and the two tools the right one, 440 px wide like the student page's right column; each column
-  runs on by itself. With nothing counted, the band leads with that in words and the two tools sit side by side.
+  the page's order, "Read a card code", the tables of the days shown and "Plan the next class". From 64rem the tables
+  are the left column and the two tools the right one (22rem; from 80rem 440 px, like the student page's right
+  column); each column runs on by itself. On a phone the four choices of days are two rows of two. With nothing counted, the band leads with that in words and the two tools sit side by side.
 - **Charts.** A bar that counts mistakes is the quiet grey-violet (`--neutral`): a count of mistakes is neither
   "done" nor "look again". The share-finished meter is green (`--ok`) and always has its number beside it.
 - **The foot.** The note about who should see the screen, then one line and a closed fold with the rest.

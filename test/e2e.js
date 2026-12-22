@@ -14746,9 +14746,9 @@ async function classTotalsChecks(browser) {
   await P.page.waitForSelector('#t-mistakes');
   await P.page.click('#period-7');   // "What to reteach tomorrow" is in the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
   ok('dashboard phone: no horizontal scroll', !(await P.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
-  ok('dashboard phone: "What to reteach tomorrow" with 7 slips: the top 3, each in 2 problems (the tie by label; the slip in one problem left out), before the table in the page\'s order', await P.page.evaluate(() =>
+  ok('dashboard phone: "What to reteach tomorrow" with 7 slips: the top 3, each in 2 problems (the tie by label; the slip in one problem left out), after the tables in the page\'s order (step R9: in "Plan the next class")', await P.page.evaluate(() =>
     Array.from(document.querySelectorAll('#rt .rt-item')).map((e) => e.dataset.mistake).join() === 'arithmetic,rate-start-swap,discriminant-sign' &&
-    !!(document.getElementById('rt').compareDocumentPosition(document.getElementById('t-mistakes')) & Node.DOCUMENT_POSITION_FOLLOWING) && !!document.getElementById('rt-print')));
+    !!(document.getElementById('t-mistakes').compareDocumentPosition(document.getElementById('rt')) & Node.DOCUMENT_POSITION_FOLLOWING) && !!document.querySelector('#t-plan #rt') && !!document.getElementById('rt-print')));
   await P.page.screenshot({ path: path.join(SHOTS, 'teacher-phone.png'), fullPage: true });
   errors.push(...P.errors);
   await P.ctx.close();
@@ -15183,7 +15183,7 @@ async function teacherLookChecks(browser) {
       link: r('#student-link'), copy: r('#student-link-copy'), warn: r('#t-band .t-warn'), periods: Array.from(document.querySelectorAll('#t-band .t-filter .tab')).map((e) => r(e)), inBand: ['t-class-code', 'student-link', 'student-link-copy', 'period-today', 'period-30'].every((id) => el('t-band') && el('t-band').contains(el(id))),
       tiles: r('#t-tiles'), tile: tiles, values: Array.from(document.querySelectorAll('.t-tile__value')).map((e) => e.textContent),
       cc: r('#cc-panel'), plan: r('#t-plan'), data: r('#t-data'), mistakes: r('#t-mistakes'), problems: r('#t-problems'), rt: r('#rt'), warm: r('#warm'), more: r('#t-more'), board: r('#t-board'),
-      order: { tilesCc: after(el('t-tiles'), el('cc-panel')), ccPlan: after(el('cc-panel'), el('t-plan')), planData: !el('t-data') || after(el('t-plan'), el('t-data')), moreBoard: after(el('t-more'), el('t-board')),
+      order: { tilesCc: after(el('t-tiles'), el('cc-panel')), ccData: !el('t-data') || after(el('cc-panel'), el('t-data')), dataPlan: !el('t-data') || after(el('t-data'), el('t-plan')), ccPlan: after(el('cc-panel'), el('t-plan')), moreBoard: after(el('t-more'), el('t-board')),
         next: (() => { let n = el('t-tiles').nextElementSibling; while (n && n.children.length && n.id !== 'cc-panel') n = n.firstElementChild; return n ? n.id : null; })() },
       lead: r('#t-lead'), leadIn: !!(el('t-lead') && el('t-band').contains(el('t-lead')) && after(el('t-lead'), el('student-link'))), leadTitle: el('empty-title') ? el('empty-title').textContent : null,
       filled: Array.from(document.querySelectorAll('.btn--primary')).filter((e) => e.getClientRects().length).map((e) => e.id) };
@@ -15256,8 +15256,8 @@ async function teacherLookChecks(browser) {
         v.tile.length === 3 && v.tile.every((t) => t.y === v.tile[0].y) && Math.abs(v.tiles.w - v.main.w) <= 1 && v.tiles.y - v.band.b <= 32 && v.tiles.y >= v.band.b, JSON.stringify({ tiles: v.tiles, main: v.main, band: v.band }));
       ok('teacher look, dashboard: the first window shows data: the totals end above 450 px and the mistakes table starts in the window (finding teacher-app-2: the totals started at 506)',
         v.tiles.b <= 450 && v.mistakes && v.mistakes.y < v.win.h - 100, JSON.stringify({ tiles: v.tiles, mistakes: v.mistakes }));
-      ok('teacher look, dashboard: "Read a card code" is the first thing after the totals in the page\'s order, right under them and in the first window; "Plan the next class" follows it, then the tables',
-        v.order.next === 'cc-panel' && v.order.tilesCc && v.order.ccPlan && v.order.planData && v.cc.y - v.tiles.b <= 32 && v.cc.y < v.win.h - 100, JSON.stringify({ order: v.order, cc: v.cc, tiles: v.tiles }));
+      ok('teacher look, dashboard: "Read a card code" is the first thing after the totals in the page\'s order, right under them and in the first window; the tables follow it, then "Plan the next class"',
+        v.order.next === 'cc-panel' && v.order.tilesCc && v.order.ccData && v.order.dataPlan && v.order.ccPlan && v.cc.y - v.tiles.b <= 32 && v.cc.y < v.win.h - 100, JSON.stringify({ order: v.order, cc: v.cc, tiles: v.tiles }));
       ok('teacher look, dashboard (wide): the tables are the left column and the two tools the right one, both starting right under the totals, neither over the other',
         v.data.x === v.main.x && v.cc.x >= v.data.r && Math.abs(v.cc.y - v.data.y) <= 1 && v.plan.x === v.cc.x && v.plan.y >= v.cc.b && v.cc.r === v.main.r, JSON.stringify({ data: v.data, cc: v.cc, plan: v.plan, main: v.main }));
       ok('teacher look, dashboard: one filled button, "Copy link"', v.filled.join() === 'student-link-copy', v.filled.join());
@@ -15366,8 +15366,8 @@ async function teacherLookChecks(browser) {
       const v = await top(p);
       ok('teacher look (' + vp.width + ' px): the totals are three in one row as wide as the page\'s column, right under the band and inside the first window (finding teacher-app-2: at 767 of 844 on a phone, with the tables far below)',
         v.tile.length === 3 && v.tile.every((t) => t.y === v.tile[0].y) && Math.abs(v.tiles.w - v.main.w) <= 1 && v.tiles.y - v.band.b <= 32 && v.tiles.b <= v.win.h, JSON.stringify({ tiles: v.tiles, band: v.band, win: v.win }));
-      ok('teacher look (' + vp.width + ' px): one column in the page\'s order: the totals, "Read a card code", "Plan the next class", then the tables, each as wide as the column',
-        v.cc.y >= v.tiles.b && v.plan.y >= v.cc.b && v.data.y >= v.plan.b && [v.cc, v.plan, v.data].every((b) => b.x === v.main.x && Math.abs(b.w - v.main.w) <= 1), JSON.stringify({ cc: v.cc, plan: v.plan, data: v.data }));
+      ok('teacher look (' + vp.width + ' px): one column in the page\'s order: the totals, "Read a card code", the tables, then "Plan the next class", each as wide as the column; the mistakes table starts within two windows',
+        v.cc.y >= v.tiles.b && v.data.y >= v.cc.b && v.plan.y >= v.data.b && v.mistakes.y < 2 * v.win.h && [v.cc, v.plan, v.data].every((b) => b.x === v.main.x && Math.abs(b.w - v.main.w) <= 1), JSON.stringify({ cc: v.cc, plan: v.plan, data: v.data }));
       ok('teacher look (' + vp.width + ' px): the class code and the students\' link are in the first window; no page scroll sideways', v.code.b < v.win.h && v.link.b < v.win.h && await side(p), JSON.stringify({ code: v.code, link: v.link }));
       // every control a finger presses is 44 px tall (a checkbox or a radio by its row)
       const small = await p.evaluate(() => Array.from(document.querySelectorAll('#t-page button, #t-page a.btn, #t-page select, #t-page input:not([type="checkbox"]):not([type="radio"]), #t-page textarea, #t-page summary, #t-page .lk-kind, #t-page .mk-check'))
@@ -15573,11 +15573,12 @@ async function reteachChecks(browser) {
     if (!rt) return null;
     const txt = (e) => (e ? e.textContent : '');
     // (step R9: the box is a part of "Plan the next class", so its heading is an h3 and each mistake an h4; it is in the
-    // page's order before the tables, on a wide screen beside them)
+    // page's order after the tables, on a wide screen beside them)
     const head = rt.querySelector('#rt-title'), plan = document.getElementById('t-plan');
     return { title: txt(head), headingTag: head.tagName, few: txt(rt.querySelector('#rt-few')), sub: txt(rt.querySelector('#rt-sub')),
       inPlan: !!plan && plan.contains(rt) && txt(plan.querySelector('h2')) === 'Plan the next class',
-      before: !!document.getElementById('t-mistakes') && !!(rt.compareDocumentPosition(document.getElementById('t-mistakes')) & Node.DOCUMENT_POSITION_FOLLOWING),
+      after: !!document.getElementById('t-mistakes') && !!(document.getElementById('t-mistakes').compareDocumentPosition(rt) & Node.DOCUMENT_POSITION_FOLLOWING),
+      beside: !!document.getElementById('t-data') && rt.getBoundingClientRect().left >= document.getElementById('t-data').getBoundingClientRect().right && rt.getBoundingClientRect().top < document.getElementById('t-data').getBoundingClientRect().bottom,
       items: Array.from(rt.querySelectorAll('.rt-item')).map((li) => ({ id: li.dataset.mistake, label: txt(li.querySelector('h4')), count: txt(li.querySelector('.rt-count')),
         ask: txt(li.querySelector('.rt-ask')), warm: Array.from(li.querySelectorAll('.rt-warm > li')).map((x) => x.textContent),
         open: li.querySelector('details.rt-warm-box').open, summary: txt(li.querySelector('details.rt-warm-box > summary')),
@@ -15632,7 +15633,7 @@ async function reteachChecks(browser) {
     await page.click('#period-7'); await page.waitForSelector('#rt');   // the 7-day view (since the merge the dashboard opens on Today, version 1's K25)
     const home = await page.evaluate(() => ({ title: document.title, href: String(location.href) }));
     const b = await box(page);
-    ok('reteach: the box is in "Plan the next class" (step R9), before the mistakes table in the page\'s order, its heading an h3 under the section\'s h2', !!b && b.title === 'What to reteach tomorrow' && b.headingTag === 'H3' && b.inPlan && b.before, JSON.stringify(b && { t: b.title, tag: b.headingTag, inPlan: b.inPlan, before: b.before }));
+    ok('reteach: the box is in "Plan the next class" (step R9), beside the tables on this wide screen and after them in the page\'s order, its heading an h3 under the section\'s h2', !!b && b.title === 'What to reteach tomorrow' && b.headingTag === 'H3' && b.inPlan && b.after && b.beside, JSON.stringify(b && { t: b.title, tag: b.headingTag, inPlan: b.inPlan, after: b.after, beside: b.beside }));
     ok('reteach: the top 3 mistake types of the last 7 days, most first, the tie by label; not "Other or unclear" though it came up most, not last week\'s exponent slips',
       JSON.stringify(b.items.map((x) => x.id)) === JSON.stringify(want), JSON.stringify(b.items.map((x) => x.id)));
     ok('reteach: each with the catalog\'s label and how many problems it came up in', b.items.every((x) => x.label === label(x.id) && x.count === 'Came up in ' + counts[x.id] + ' problems.'), JSON.stringify(b.items.map((x) => [x.label, x.count])));

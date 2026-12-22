@@ -518,7 +518,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   the teacher view's last part "Read a card code" (`div.tv-cc` under its own h3, the whole width, after every row about
   the problem on screen; `tvCardReader`, `TVCC`: built once and moved back on every redraw, the focus kept; ids `tv-cc-…`,
   the card's title an h4). The teacher page: `ccPlace` in `src/teacher.js` (the panel `#cc-panel`, built once: on a class
-  dashboard right under the totals (the first thing in `#t-cols`, before "Plan the next class"; step R9), and not dimmed
+  dashboard right under the totals (the first thing in `#t-cols`, before the tables and "Plan the next class"; step R9), and not dimmed
   while the totals refresh; on the first screen under "More tools", after the links for students; ids `cc-…`, the card's title an h3).
   Words: English, in `src/cardcode.js`.
   Nothing typed is stored or sent. Tested by `test/cardcode.js` and `test/e2e.js` (`E2E_ONLY=cardcode`: also a copied
@@ -763,12 +763,13 @@ this one describes the layout at more length, file by file. If they disagree, th
   days as choices with a tick on the chosen one, Refresh, Pause, "Updated …"); with nothing counted for the days shown
   the band leads with `#t-lead` (`#empty-title` "No practice counted today yet" and one line) over the code and the
   link. Then `#t-body`: the totals `#t-tiles` in one full-width row in every state (the number, then its words), and
-  `#t-cols`, in the page's order "Read a card code" (`#cc-panel`, right under the totals), "Plan the next class"
-  (`planSection`, `#t-plan`, an h2, ALWAYS there: `rtBox` on the config's period, the last 7 days, whatever days the
-  tables show, an h3 with each mistake an h4; `warmBox`, `#warm`, an h3: one line and "Make a warm-up link" from the
-  last practice day, or one line saying there is none yet) and the tables of the days shown (`#t-data`: mistakes, how
-  problems were finished, the problems with "Download these totals (CSV)"). From 80rem the tables are the left column
-  and the two tools the right one (`--side-w`, a grid whose columns run on by themselves, so neither leaves a hole);
+  `#t-cols`, in the page's order "Read a card code" (`#cc-panel`, right under the totals), the tables of the days
+  shown (`#t-data`: mistakes, how problems were finished, the problems with "Download these totals (CSV)") and "Plan
+  the next class" (`planSection`, `#t-plan`, an h2, ALWAYS there: `rtBox` on the config's period, the last 7 days,
+  whatever days the tables show, an h3 with each mistake an h4; `warmBox`, `#warm`, an h3: one line and "Make a warm-up
+  link" from the last practice day, or one line saying there is none yet). From 64rem the tables are the left column
+  and the two tools the right one (22rem, from 80rem `--side-w`; a grid whose columns run on by themselves, so neither
+  leaves a hole), so "Plan the next class" is beside the tables there and after them on a phone;
   with nothing counted there are no tables and the two tools sit side by side (`.t-cols--empty`). Then "More tools":
   "Links for students" (an h2 with the two makers as h3 parts, side by side on a wide screen, `.t-links-pair`; they stay
   apart by name), "How these totals are counted", "Delete all class data", and at the foot the note about who should see

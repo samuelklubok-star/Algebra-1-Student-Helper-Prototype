@@ -38,8 +38,8 @@
  * "Trail", step R9 (December 2026): the page's look and layout (src/teacher.css; docs/design-system.md, "The Teacher
  * app"). The night top bar with the page's name; ONE filled button on a screen. The dashboard: one compact band (the
  * class code large, the students' link with "Copy link", the days), the totals in one full-width row under it in every
- * state, then "Read a card code", "Plan the next class" (always there: "What to reteach tomorrow" from the last 7 days
- * and the warm-up link from the last practice day, whatever days the tables show) and the tables of the days shown; an
+ * state, then "Read a card code", the tables of the days shown and "Plan the next class" (always there: "What to reteach
+ * tomorrow" from the last 7 days and the warm-up link from the last practice day, whatever days the tables show); an
  * empty class leads with "No practice counted today yet" over the code and the link. "Start at problem" in "Make a link
  * to one skill" takes the place of a hand-edited &from=. The print sheets did not join the page (they need the whole
  * problem bank with its answers, which this page, open to anyone, never carries), and no list of read cards is kept.
@@ -1032,7 +1032,7 @@
       cc.node.id = 'cc-panel';
       cc.node.classList.add('t-noprint');
       cc.node.appendChild(CCD.reader(document, { id: 'cc', level: 3, name: function (id) { return SKN[id] || id; }, label: function (id) { return mistakeName(id); },
-        intro: 'A student can show you a short code from under “Show your teacher”. Type it here to see their card on your screen. It is read here, in your browser, and kept nowhere.' }));
+        intro: 'Type the short code a student shows you from under “Show your teacher” to see their card. It is read here, in your browser, and kept nowhere.' }));
     }
     if (!cc.node.getAttribute('data-keep')) cc.node.setAttribute('data-keep', '1');
     main.appendChild(keepIn(cc.node));
@@ -1312,10 +1312,10 @@
   // One compact band on top: the class code large, the students' link with the screen's one filled button ("Copy
   // link"), then the days to show. With nothing counted for those days the band leads with that, in words, over the
   // code and the link. The totals are one full-width row under the band in every state. Then, in the page's order:
-  // "Read a card code" (right under the totals), "Plan the next class" (always there: what to reteach, from the last 7
-  // days, and the warm-up link, from the last practice day) and the tables of the days shown (mistakes, how problems
-  // were finished, the problems). On a wide screen the tables are the left column and the two tools the right one
-  // (src/teacher.css .t-cols). "Links for students", how the totals are counted and "Delete all class data" follow, and
+  // "Read a card code" (right under the totals), the tables of the days shown (mistakes, how problems were finished,
+  // the problems) and "Plan the next class" (always there: what to reteach, from the last 7 days, and the warm-up link,
+  // from the last practice day). On a wide screen the tables are the left column and the two tools the right one
+  // (src/teacher.css .t-cols), so "Plan the next class" is beside the tables there and after them on a phone. "Links for students", how the totals are counted and "Delete all class data" follow, and
   // the note about who should see this screen is at the foot.
   function boardNote() {
     // (a typed sign-in leaves the key out of the address, so only the private link's dashboard says the address is private)
@@ -1382,7 +1382,6 @@
       tile(live ? 'Finished so far' : 'Share finished', pct(done, attempts), attempts ? 'of ' + attempts + ' problems started' : null)));
     var cols = h('div', { class: 't-cols' + (emptyNow ? ' t-cols--empty' : ''), id: 't-cols' });
     ccPlace(cols);                       // "Read a card code" (ideas step 6): right under the totals
-    cols.appendChild(planSection());     // "Plan the next class": always there
     if (!emptyNow) {
       var data = h('div', { class: 't-data', id: 't-data' });
       var mis = panel('mistakes-title', 'Mistakes that came up most', 'Number of problems where each mistake type came up at least once.');
@@ -1398,6 +1397,7 @@
       data.appendChild(pro);
       cols.appendChild(data);
     }
+    cols.appendChild(planSection());     // "Plan the next class": always there; beside the tables on a wide screen, after them on a narrow one
     body.appendChild(cols);
     main.appendChild(body);
 

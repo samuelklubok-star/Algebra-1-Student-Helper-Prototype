@@ -145,9 +145,9 @@ code is not a disaster: the check-up rebuilds most of it.
 - On the class dashboard (if you made a class code): at the top, one band with the class code in large letters, the
   students' link with **Copy link**, and the days to show (**Today**, **Last practice day**, **Last 7 days**, **Last
   30 days**). Right under it, in one row: problems finished, problems started but not finished, and the share
-  finished. Then **Read a card code**, **Plan the next class**, and the tables for the days you picked: the mistake
-  types that came up most, how finished problems were finished, and each problem. On a wide screen the tables are on
-  the left and the two tools on the right. No names and no work, only counts. **Delete all class data**, near the
+  finished. Then **Read a card code**, the tables for the days you picked (the mistake types that came up most, how
+  finished problems were finished, and each problem), and **Plan the next class**. On a laptop the tables are on the
+  left and the two tools on the right; on a phone they come one under another in that order. No names and no work, only counts. **Delete all class data**, near the
   bottom, removes everything at once. A class with nothing counted yet says so in the band, over the code and the
   link to share.
 - **Plan the next class** is always on the dashboard, whatever days the tables show. It has two parts. **What to
