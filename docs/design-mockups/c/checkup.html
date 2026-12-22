@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick check-up · Algebra Step Checker (mock C: Trail)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js"></script>
+</head>
+<body>
+<header class="top top--min"><div class="top__in">
+  <a class="brand" href="practice.html" data-keep><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#FFC247"/><path d="M7 25c4 0 4-6 8-6s3-6 7-6" fill="none" stroke="#1E1A56" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="0.100 5"/><circle cx="7" cy="25" r="2.600" fill="#1E1A56"/><path d="M19.500 10.500l3 3 5.500-6" fill="none" stroke="#CF2A70" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Algebra Step Checker</span></a>
+  
+  <span class="top__sp"></span>
+  <button class="topbtn t-es" type="button" lang="es"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.800 0 18M12 3c-3 3.2-3 14.800 0 18"/></svg>Español</button>
+  <button class="topbtn t-disp" type="button" data-toggle-theme><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg><span>Display</span></button>
+</div></header>
+<main class="cu">
+  <div class="cu__title"><h1>Quick check-up</h1><p>A few cards to find where you start.</p></div>
+  <div class="scene"><svg class="lg" viewBox="0 0 1000 132" role="img" aria-label="A trail toward a flag. Your marker is partway along."><rect width="1000" height="132" fill="var(--sky)"/>
+  <circle cx="868" cy="34" r="20" fill="var(--sun)"/>
+  <path d="M0 96c80-50 170-58 260-22s170 30 250-8 190-44 280-6 150 20 210-10v82H0z" fill="var(--hill-3)"/>
+  <path d="M0 112c90-30 190-26 300-6s220 6 330-14 250-14 370 14v26H0z" fill="var(--hill-1)"/>
+  <path d="M0 124c160-18 330-14 500-6s340 2 500-10v24H0z" fill="var(--hill-2)"/>
+  <g fill="var(--ok)"><path d="M150 96l10-24 10 24z"/><path d="M168 100l8-20 8 20z"/><path d="M700 92l10-24 10 24z"/><path d="M560 104l8-20 8 20z"/></g>
+  <path id="tr" d="M40 112c70-4 110-22 180-18s100 24 180 18 110-30 190-28 110 22 180 12 90-34 150-40" fill="none" stroke="var(--sheet)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 12"/>
+  <path d="M40 112c70-4 110-22 180-18s100 24 180 18" fill="none" stroke="var(--go)" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="40" cy="112" r="7" fill="var(--go)"/>
+  <path d="M920 56V22" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><path d="M920 23h26l-7 8 7 8h-26z" fill="var(--ok)"/>
+  <g transform="translate(400 112)"><path d="M0 0c-10-12-15-20-15-28a15 15 0 0130 0c0 8-5 16-15 28z" fill="var(--here)" stroke="var(--sheet)" stroke-width="3"/><circle cy="-28" r="5.500" fill="var(--sheet)"/></g>
+  </svg><svg class="ph" viewBox="0 0 360 84" role="img" aria-label="A trail toward a flag. Your marker is partway along."><rect width="360" height="84" fill="var(--sky)"/>
+  <circle cx="306" cy="20" r="11" fill="var(--sun)"/>
+  <path d="M0 58c40-26 80-28 120-10s70 12 110-6 80-16 130 4v38H0z" fill="var(--hill-3)"/>
+  <path d="M0 72c60-16 120-12 180-4s120 0 180-10v26H0z" fill="var(--hill-2)"/>
+  <path d="M18 70c40-2 50-14 84-12s40 14 76 10 44-18 74-18 40-6 74-22" fill="none" stroke="var(--sheet)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
+  <path d="M18 70c40-2 50-14 84-12s40 14 60 12" fill="none" stroke="var(--go)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="18" cy="70" r="5" fill="var(--go)"/>
+  <path d="M330 30V10" stroke="var(--ink)" stroke-width="2.500" stroke-linecap="round"/><path d="M330 11h16l-4 5 4 5h-16z" fill="var(--ok)"/>
+  <g transform="translate(162 70)"><path d="M0 0c-7-9-11-14-11-20a11 11 0 0122 0c0 6-4 11-11 20z" fill="var(--here)" stroke="var(--sheet)" stroke-width="2.500"/><circle cy="-20" r="4" fill="var(--sheet)"/></g>
+  </svg></div>
+  <section class="card" aria-labelledby="q">
+    <div class="card__l">
+      <p class="kick">This card</p>
+      <p class="skill">Add and subtract positive and negative numbers, like <span class="math">−7 + 3</span> or <span class="math">5 − (−2)</span>.</p>
+      <div class="eg">
+        <p class="kick eg__k">For example</p>
+        <p class="eg__m math">Simplify <span>2 − (−6)</span></p>
+        <div class="eg__rule" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="card__r">
+      <h2 id="q">Can you do this?</h2>
+      <button class="choice c-can" type="button"><span class="choice__i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span><span><b>I can do this</b><small>You’ll try one.</small></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="choice c-unsure" type="button"><span class="choice__i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13c2-4 5-4 8 0s6 4 8 0"/></svg></span><span><b>Not sure</b><small>That’s okay.</small></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="choice c-new" type="button"><span class="choice__i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20v-9M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.500-5-6-5 0 3 2.500 5 6 5z"/></svg></span><span><b>New to me</b><small>Good to know.</small></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </section>
+  <div class="cu__foot"><span>Been here before?</span><button class="btn btn--line" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><path d="M11 11l8-8M16 6l3 3M14 8l2 2"/></svg>I have a save code</button></div>
+</main>
+</body></html>
