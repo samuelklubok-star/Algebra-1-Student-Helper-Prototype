@@ -761,7 +761,6 @@
     result: null,
     stale: false,
     sampleShown: false,
-    workStarted: false,    // the student has started on the work (a key or a tap in the picker, the sheet or the feedback): "one way in", this visit only
     focusIndex: 0,
     unclear: {},
     fromModel: {},      // lines the pictures wrote ({ index: true }): the "Written with the pictures" badge
@@ -1048,11 +1047,22 @@
       if (clr && !clr.hidden) note.appendChild(h('button', { type: 'button', class: 'btn btn--quiet example-note__clear', id: 'btn-sample-clear', onclick: function () { if (!clr.disabled) clr.click(); } }, t('btn-clear')));
     }
     $('btn-sample').disabled = !bankTopic();
+    calmSync();
     dataPlotRender();   // the plot a data problem names (Part 4, item 13)
     raProblem(!!(wp || text));   // "Read the problem aloud"
     rgProblemExtras();   // "Regents practice": a multi-step question's numbered tasks
     askRender();   // step-asking: "What is it asking?" over the sheet of a word problem
   }
+
+  // The calm sample ("Trail", step R2, item 4; the switch is practice.calmSample in src/look-config.js; the full page
+  // only): while a problem's sample work is on the sheet as the page put it there, and until the student's first Check
+  // or first change to a line, the sheet shows fewer controls: no "Delete step n", no "+ Add a line", no "Math keys",
+  // no "More", no "What's next?" (src/style.css, #work.is-calm), and "line n" in the verdict's heading is words, not a
+  // button. Everything is back at the first Check, the first key in a line, Clear or a new problem; Enter in a line
+  // still adds a line, and the sample's own Clear stays. "See an example" and the hint door are never held back.
+  function calmOn() { var c = window.StepCheckLookConfig; return !!(c && c.practice && c.practice.calmSample) && !coreOn(); }
+  function calmNow() { return !!(state.sampleShown && state.calm && calmOn()); }
+  function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); }
 
   // opened: the page opened with this sample (the student didn't ask for it, so the skill tree doesn't count it as help)
   function resetWork(lines, sample, opened) {
@@ -1067,6 +1077,7 @@
     pmClose();
     state.result = null; state.stale = false; state.hint = null; state.hintsWere = null; state.explain = null; state.confirm = null; state.ckWhy = null;
     state.unclear = {}; state.fromModel = {}; state.prefilled = {}; state.sampleShown = !!sample;
+    state.calm = !!sample;   // the sample as the page shows it, before the student's first Check (calmSync)
     state.look = null; state.lookSpan = null; state.after = {}; state.edited = false; state.warm = null;
     state.next = null; state.copied = {}; state.example = null;
     state.strip = null;   // the "What you just practiced" card goes with the work (Clear, a new problem)
@@ -1673,6 +1684,7 @@
     if (!opts.auto && !opts.byModel && ssExitPending()) { ssExitPress(); return; }
     if (!opts.auto && !opts.byModel && rgDay() && rgItem('cr')) { rgDayHandIn(); return; }   // "Like the real day": handed in, not checked on screen
     if (!opts.auto) topChecked();   // a shorter top once the student has written and checked (proposal 4.6)
+    if (!opts.auto && state.calm) { state.calm = false; calmSync(); }   // the student's first Check: every control of the sheet is back
     // core on a phone: the math keys step aside on the student's own Check, so the door and the verdict sit together
     // (they come back when a line takes the focus; coreSetup)
     if (!opts.auto && !opts.byModel && coreOn() && window.matchMedia && window.matchMedia('(max-width: 40rem)').matches) {
@@ -3434,7 +3446,7 @@
   // heading. The piece is found as this language's own "line n" (t('line')), never the English word.
   function verdictTitle(title, k) {
     var h3 = h('h3'), piece = t('line', { n: k + 1 }), at = String(title).toLowerCase().indexOf(piece.toLowerCase());
-    if (at < 0) { h3.textContent = title; return h3; }
+    if (at < 0 || calmNow()) { h3.textContent = title; return h3; }   // (the calm sample: the heading names the line in words)
     var shown = String(title).slice(at, at + piece.length);
     h3.appendChild(document.createTextNode(String(title).slice(0, at)));
     // ("Marked Work": "Line 1: look again." keeps its colon with the line's name, never alone at the start of a line)
@@ -4356,6 +4368,7 @@
   function renderFeedback() {
     var body = $('feedback-body'), active = document.activeElement, fk = active && body.contains(active) ? active.getAttribute('data-fk') : null;
     renderFeedbackBox(body);
+    checkRowNext(body);
     // the warm-up card has its own Check: the sheet's Check, "What's next?" and "See an example" are away while it is up
     // (the December 2026 review, 4.7; src/style.css #work.is-warm)
     var warmUp = !!body.querySelector('.warm'), from = document.activeElement;
@@ -4373,6 +4386,21 @@
       if (land) land.focus();
     }
     marginInit(); marginPlace();   // "Marked Work": the note level with its line (from 64rem)
+  }
+  // "Trail", step R2 (finding visual-system-3): Check my work has one fixed filled look, and after a solve the way on
+  // takes its place. While the work is solved (the verdict is "checks out" and no line has changed since), Check is away
+  // (#work.is-solved in src/style.css: there is nothing to check) and the filled "Next problem" (in a session, its "Next")
+  // sits first in the check row, where Check was. A changed line draws the feedback again: Check is back, Next is gone.
+  function checkRowNext(body) {
+    var work = $('work'), check = $('btn-check'), row = check && check.parentNode, i, solved = false;
+    if (!work || !row) return;
+    var old = row.querySelectorAll('.check-row__next');
+    for (i = 0; i < old.length; i++) row.removeChild(old[i]);
+    for (i = 0; i < body.children.length; i++) if (body.children[i].classList.contains('verdict--ok')) solved = true;
+    work.classList.toggle('is-solved', solved);
+    if (!solved) return;
+    var nx = body.querySelector('.coach-actions.ss-fb') || body.querySelector('.coach-actions.next-win:not(.next-win--end)');
+    if (nx) { nx.classList.add('check-row__next'); row.insertBefore(nx, check); }
   }
   // the feedback box speaks politely, except while the picture helper is open or a redraw is kept quiet (liveQuiet)
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
@@ -13665,20 +13693,21 @@
   }
 
   // The "one way in" rule (docs/design-system.md, Buttons): a tab never shows two filled (primary) buttons at once.
-  // Practice: until the student starts on the work (a key or a tap in the problem picker, on the sheet, in the feedback
-  // box or in a Regents set, outside a running session: state.workStarted, for this visit, in memory only), the start
-  // button of "Today's session" at the top of the tab is the filled one (the optional check-up's is always outlined) and "Check my work" is outlined; once the work has begun, that start button is
-  // outlined (the same words, the same place, the same job) and Check is the filled one, except while another step on the
-  // tab shows a filled button of its own (the warm-up, a picture helper, Find / Which / Like terms, a running session
-  // step, the "Quick review" card, Regents practice): then that step's button is the one filled button, and the start
-  // button and Check are outlined until that step is over.
+  // Practice ("Trail", step R2): "Check my work" has one fixed look, filled, and no script restyles it. While it is on the
+  // page it is the tab's one filled button: any other filled button of the tab (the start button of "Today's session",
+  // a helper's own action, the "Quick review" card's start) is drawn outlined, with the same words, place and job, and
+  // is filled again when Check goes. Check is away while another step has the sheet (the warm-up, Find / Which / Like
+  // terms, a session step with no sheet, a Regents multiple-choice question) and while the work is solved: then that
+  // step's button, or "Next problem" in Check's place, is the filled one. The start button of "Today's session" leads
+  // only when neither Check nor another filled button is on the tab.
   // Skill tree: while the drawer shows a filled button ("Practice this skill", "Unlock with a quick check"), the tab's
   // other filled buttons (the start button, "Practice this skill" under the path) are outlined until the drawer closes.
   var lookBusy = false, LOOK_START = ['ss-start', 'ss-keep-going'];   // (the optional check-up's button is never filled)
-  function setFilled(b, on) {
-    if (b.classList.contains('btn--primary') === on) return;
-    b.classList.toggle('btn--primary', on);
-    b.classList.toggle('btn--ghost', !on);
+  function outline(b, on) {   // on: drawn outlined for now (marked, so the same button is filled again later)
+    if (on === b.hasAttribute('data-look-out') && b.classList.contains('btn--primary') === !on) return;
+    b.classList.toggle('btn--primary', !on);
+    b.classList.toggle('btn--ghost', on);
+    if (on) b.setAttribute('data-look-out', ''); else b.removeAttribute('data-look-out');
   }
   function lookShown(el) { return el.getClientRects().length > 0; }
   function checkLook() {
@@ -13686,13 +13715,12 @@
     if (!b || !view || lookBusy) return;
     lookBusy = true;
     try {
-      // a running session owns the page: when it stops, its "Keep going" leads again until she turns to her own work
-      if ($('ss-box') && $('ss-box').getAttribute('data-mode') === 'run') state.workStarted = false;
+      var checkOn = lookShown(b);
       var starts = LOOK_START.map($).filter(function (x) { return x && x.closest('#ss-box .ss-head'); });
-      var busy = Array.prototype.some.call(view.querySelectorAll('.btn--primary'), function (x) { return x !== b && starts.indexOf(x) < 0 && lookShown(x); });
-      starts.forEach(function (x) { setFilled(x, !state.workStarted && !busy && !rgOn()); });   // (a Regents set has the tab: the folded card's button stays outlined)
-      var other = Array.prototype.some.call(view.querySelectorAll('.btn--primary'), function (x) { return x !== b && lookShown(x); });
-      setFilled(b, !other);
+      var rest = Array.prototype.filter.call(view.querySelectorAll('.btn--primary, [data-look-out]'), function (x) { return x !== b && starts.indexOf(x) < 0; });
+      rest.forEach(function (x) { if (!checkOn) outline(x, false); else if (lookShown(x)) outline(x, true); });
+      var busy = rest.some(function (x) { return x.classList.contains('btn--primary') && lookShown(x); });
+      starts.forEach(function (x) { outline(x, checkOn || busy || rgOn()); });   // (a Regents set has the tab: the folded card's button stays outlined)
     } finally { lookBusy = false; }
   }
   function treeLook() {
@@ -13704,29 +13732,16 @@
       // outlined for now: marked, so the same button is filled again when the drawer closes
       Array.prototype.forEach.call(view.querySelectorAll(lead ? '.btn--primary' : '[data-look-out]'), function (x) {
         if (lead && drawer.contains(x)) return;
-        setFilled(x, !lead);
-        if (lead) x.setAttribute('data-look-out', ''); else x.removeAttribute('data-look-out');
+        outline(x, lead);
       });
     } finally { lookBusy = false; }
   }
   function initCheckLook() {
     var view = $('view-practice'), tv = $('view-tree');
-    // the student's own start on the work: a key or a tap in the picker, the sheet or the feedback box (not the session's
-    // box, the review card or the page's footer)
-    function started(e) {
-      var t0 = e.target, box = $('ss-box');
-      if (!t0 || !t0.closest) return;
-      // work on a session's own problem is the session's: its "Keep going" stays the way back in
-      if (state.workStarted || (box && box.getAttribute('data-mode') === 'run') || !t0.closest('#pick-panel, #work, #feedback, #regents')) return;
-      if (e.type === 'click' && !t0.closest('button, a, input, select, textarea, label')) return;
-      state.workStarted = true;
-      checkLook();
-    }
-    if (view) { view.addEventListener('input', started, true); view.addEventListener('click', started, true); }
     checkLook();
     treeLook();
     if (typeof MutationObserver !== 'function') return;
-    var opts = { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] };
+    var opts = { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'open'] };
     if (view) new MutationObserver(function () { checkLook(); }).observe(view, opts);
     if (tv) new MutationObserver(function () { treeLook(); }).observe(tv, opts);
   }

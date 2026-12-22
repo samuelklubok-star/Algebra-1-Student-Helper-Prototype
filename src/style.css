@@ -22,6 +22,7 @@
   --on-go: #ffffff;
   --go-ink: #3a2bcb;   /* words in the go colour: links, the words of an outlined or quiet action */
   --go-soft: #e6e3ff;  /* hover, the chosen one of a group */
+  --go-edge: #2c1fb0;  /* the hard edge under the filled button (it goes when the button is pressed) */
   --here: #cf2a70;     /* "you are here": position only (the pin, the current skill and region) and the focus ring */
   --here-ink: #a81a58;
   --here-soft: #ffe2ee;
@@ -114,7 +115,7 @@
     --desk: #0e0d22; --desk-2: #181634; --sheet: #232150; --sheet-2: #292656;
     --ink: #efeefc; --ink-2: #bdbae0; --ink-3: #a6a3cb;
     --pen: #c9c4ff; --pen-ink: #14123a; --pen-soft: #2a2760;
-    --go: #a69eff; --on-go: #14123a; --go-ink: #bab4ff; --go-soft: #2d2970;
+    --go: #a69eff; --on-go: #14123a; --go-ink: #bab4ff; --go-soft: #2d2970; --go-edge: #6f66d9;
     --here: #ff82b6; --here-ink: #ff9cc5; --here-soft: #4a1b3c; --on-here: #3a0a22;
     --mark: #f2a93b; --mark-soft: #43320b; --on-mark: #2c2410;
     --celebrate: #5ad6a8; --celebrate-soft: #143b31; --on-celebrate: #0b2a20;
@@ -134,7 +135,7 @@
   --desk: #0e0d22; --desk-2: #181634; --sheet: #232150; --sheet-2: #292656;
   --ink: #efeefc; --ink-2: #bdbae0; --ink-3: #a6a3cb;
   --pen: #c9c4ff; --pen-ink: #14123a; --pen-soft: #2a2760;
-  --go: #a69eff; --on-go: #14123a; --go-ink: #bab4ff; --go-soft: #2d2970;
+  --go: #a69eff; --on-go: #14123a; --go-ink: #bab4ff; --go-soft: #2d2970; --go-edge: #6f66d9;
   --here: #ff82b6; --here-ink: #ff9cc5; --here-soft: #4a1b3c; --on-here: #3a0a22;
   --mark: #f2a93b; --mark-soft: #43320b; --on-mark: #2c2410;
   --celebrate: #5ad6a8; --celebrate-soft: #143b31; --on-celebrate: #0b2a20;
@@ -2306,7 +2307,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .speak-btn:hover:not([disabled]) { background: transparent; border-color: var(--rule-strong); color: var(--ink); }
 .page--app .speak-btn .ico, .page--app .speak-btn__ico { color: inherit; }
 .page--app .speak-btn[data-speaking="true"] { background: transparent; border-color: var(--go); box-shadow: none; color: var(--go); }
-.page--app .speak-btn__words { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .page--app .speak-area { min-height: 0; margin-top: 0; }
 /* one disclosure: a small triangle drawn as a shape, turned down when open */
 /* the printed triangle, drawn by its right edge (the shape the older chevron checks read) and turned to point right, then down */
@@ -2423,13 +2423,9 @@ body:has(> .page--app) { background: var(--desk); }
 /* the line tools under the lines, then Check: the only filled button on the sheet */
 .page--app .sheet-tools { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .page--app .sheet-tools > .keys { flex-basis: 100%; }
-.page--app #btn-add { border-color: transparent; color: var(--ink-2); padding-inline: var(--space-2); }
-.page--app #btn-add:hover:not([disabled]) { border-color: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
 .page--app .key { border-radius: var(--radius); border-bottom-width: 1px; background: var(--sheet); }
 .page--app .key:hover { background: var(--go-soft); border-color: var(--go); }
 .page--app .check-row { gap: var(--space-2) var(--space-3); padding-top: var(--space-2); }
-.page--app .check-row #btn-next, .page--app .check-row #btn-example { border-color: transparent; color: var(--ink-2); padding-inline: var(--space-2); }
-.page--app .check-row #btn-next:hover:not([disabled]), .page--app .check-row #btn-example:hover:not([disabled]) { border-color: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
 .page--app .check-hint { flex-basis: 100%; font-size: var(--t-xs); }
 
 /* ---- the teacher's note (#feedback): under the lines on a phone, in the right margin when the sheet has room (below) */
@@ -2536,8 +2532,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .ss-opt { margin: calc(-1 * var(--space-4)) 0 0; }
 .page--app .ss-opt .ss-acts { align-items: baseline; }
 .page--app .ss-opt__item { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); }
-.page--app .ss-opt #ss-checkup { border-color: transparent; padding-inline: 0; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--rule-strong); }
-.page--app .ss-opt #ss-checkup:hover:not([disabled]) { text-decoration-color: currentColor; }
 
 /* ---- the visit's line under the sheet ("Card for your teacher", the counts) */
 .page--app .session .chip { border-radius: var(--radius); background: none; box-shadow: none; }
@@ -3065,16 +3059,97 @@ body:has(> .page--app) { background: var(--desk); }
 }
 /* buttons: pills. Filled = the go violet (one per screen); outlined = a go edge and go words; quiet = go words, underlined */
 .btn, .page--app .btn { border-radius: var(--radius-pill); }
-.page--app .btn--primary { font-weight: 700; }
-.page--app .btn--ghost { background: var(--sheet); border: 2px solid var(--go); color: var(--go-ink); font-weight: 700; }
-.page--app .btn--ghost:hover:not([disabled]) { background: var(--go-soft); border-color: var(--go); }
-.page--app .btn--quiet { color: var(--go-ink); font-weight: 700; }
-.page--app .btn--quiet:hover:not([disabled]), .page--app .btn--quiet:focus-visible { color: var(--go-ink); }
 a { color: var(--go-ink); }
 /* the teacher's side has one tinted surface, so a student sees at a glance that a box is for the teacher: the teacher
    view, the card for the teacher, the tree's teacher notes */
 .page--app .teacher, .page--app .ho-card, .page--app .tree-tutor-summary { background: var(--teacher-soft); border-color: var(--edge); border-radius: var(--radius); }
-/* an action drawn as words (the optional check-up's link, "What's next?", "See an example") takes the go words, no fill */
-.page--app .ss-opt #ss-checkup, .page--app .check-row #btn-next, .page--app .check-row #btn-example { background: transparent; color: var(--go-ink); }
-.page--app .check-row #btn-next:hover:not([disabled]), .page--app .check-row #btn-example:hover:not([disabled]) { color: var(--go-ink); background: var(--go-soft); text-decoration: none; }
-.page--app .ss-opt #ss-checkup { text-decoration-color: currentColor; }
+
+/* ================================================================ "Trail", step R2 (docs/design-system.md, "Buttons"): controls
+   Five written looks, used everywhere, and nothing else looks like a control:
+     primary     .btn--primary   filled in the go violet, one on a screen
+     secondary   .btn--ghost     an outlined pill: a go edge, go words
+     quiet link  .btn--quiet     go words with an underline at rest
+     choice      one of a group to pick from (.find-choice, .rg-choice, .ask__choice, .ss-sure__btn, .dp-opt__face, .tab,
+                 .problem-btn): a box with an edge; ONE selected style and ONE "tried" style
+     disclosure  summary, and a button that opens a list (.keys-show): go words and a triangle that turns
+   Every look has a hover step, one pressed state and a tap highlight; the focus ring is the page's (3 px, --focus). */
+.page--app :is(.btn, summary, .tab, .problem-btn, .find-choice, .rg-choice, .ask__choice, .dp-opt__face, .view-tab, .go-line, .gl-term, .row-del, .key) { -webkit-tap-highlight-color: var(--go-soft); }
+.page--app .btn { border: 2px solid transparent; border-radius: var(--radius-pill); font-family: var(--font-body); font-size: var(--t-sm); font-weight: 700; line-height: 1.25; }
+/* primary */
+.page--app .btn--primary { background: var(--go); border-color: var(--go); color: var(--on-go); padding: var(--space-2) var(--space-5); box-shadow: 0 3px 0 var(--go-edge); text-decoration: none; }
+.page--app .btn--primary:hover:not([disabled]):not([aria-disabled="true"]) { background: var(--go-ink); border-color: var(--go-ink); filter: none; box-shadow: 0 3px 0 var(--go-edge); }
+/* secondary */
+.page--app .btn--ghost { background: var(--sheet); border: 2px solid var(--go); color: var(--go-ink); padding: var(--space-2) var(--space-4); text-decoration: none; box-shadow: none; }
+.page--app .btn--ghost:hover:not([disabled]):not([aria-disabled="true"]) { background: var(--go-soft); border-color: var(--go); color: var(--go-ink); }
+/* quiet link: pressable at rest (an underline under go words), never bold grey words */
+.page--app .btn--quiet { background: transparent; border-color: transparent; color: var(--go-ink); padding: var(--space-2) var(--space-3); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; box-shadow: none; }
+.page--app .btn--quiet:hover:not([disabled]):not([aria-disabled="true"]), .page--app .btn--quiet:focus-visible { background: var(--go-soft); color: var(--go-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.page--app .btn .ico, .page--app .btn svg { text-decoration: none; }
+/* pressed: one state for every button (a darker step; the filled button also sinks onto its edge when motion is allowed) */
+.page--app .btn:active:not([disabled]):not([aria-disabled="true"]) { filter: brightness(.88); }
+.page--app .btn--primary:active:not([disabled]):not([aria-disabled="true"]) { box-shadow: 0 1px 0 var(--go-edge); }
+.page--app :is(.btn--ghost, .btn--quiet):active:not([disabled]):not([aria-disabled="true"]) { background: var(--go-soft); }
+@media (prefers-reduced-motion: no-preference) { .page--app .btn--primary:active:not([disabled]):not([aria-disabled="true"]) { transform: translateY(2px); } }
+/* disabled: faded, no edge, and the cursor says so (the reason is in words nearby) */
+.page--app .btn:is([disabled], [aria-disabled="true"]) { opacity: .55; cursor: not-allowed; box-shadow: none; }
+/* busy: the button keeps its place and look, and the cursor waits (the thinking row beside it has the words) */
+.page--app .btn[aria-busy="true"] { cursor: progress; }
+/* the top bar's tools: white words on the night bar with their own hover pill; no underline (the bar marks them) */
+.page--app .masthead .lang-btn, .page--app .masthead .btn.lang-btn { text-decoration: none; }
+.page--app .masthead .lang-btn:hover:not([disabled]), .page--app .masthead .lang-btn:focus-visible { text-decoration: none; background: var(--night-pill); color: var(--on-night); }
+/* disclosure: go words and the triangle; a hover step */
+.page--app summary { color: var(--go-ink); font-weight: 700; border-radius: var(--radius-sm); cursor: pointer; }
+.page--app summary:hover { background: var(--go-soft); }
+.page--app summary:active { filter: brightness(.88); }
+.page--app summary.btn { text-decoration: none; }
+.page--app .keys-show { text-decoration: none; }
+/* choice: a box with an edge. Selected = a 2 px go edge on the soft go fill, bold (with its tick where the group has
+   one). Tried = a dashed edge on the quiet fill, softer words (with its word). Right = the green edge and fill. */
+.page--app :is(.find-choice, .rg-choice, .ask__choice) { border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--sheet); color: var(--ink); }
+.page--app :is(button.find-choice, .rg-choice, .ask__choice):hover:not([aria-disabled="true"]) { border-color: var(--go); background: var(--go-soft); }
+.page--app :is(button.find-choice, .rg-choice, .ask__choice):active:not([aria-disabled="true"]) { filter: brightness(.94); }
+.page--app :is(.rg-choice.is-picked, .ss-sure__btn.is-picked, .tab[aria-selected="true"], .problem-btn[aria-pressed="true"]) { border: 2px solid var(--go); background: var(--go-soft); color: var(--ink); font-weight: 700; box-shadow: none; }
+.page--app .dp-opt__input:checked + .dp-opt__face { border: 2px solid var(--go); background: var(--go-soft); font-weight: 700; }
+.page--app :is(.rg-choice.is-tried, .ask__choice.is-off, button.find-choice[aria-disabled="true"]) { border: 1px dashed var(--rule-strong); background: var(--neutral-soft); color: var(--ink-2); }
+.page--app :is(.rg-choice.is-right, .ask__choice.is-right, .find-choice--still.is-right) { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ink); box-shadow: none; }
+.page--app .cl-why__choice.is-tried label { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--rule-strong); }
+@media (forced-colors: active) {
+  .page--app .btn--primary { box-shadow: none; }
+  .page--app :is(.rg-choice.is-picked, .ss-sure__btn.is-picked, .tab[aria-selected="true"], .problem-btn[aria-pressed="true"]), .page--app .dp-opt__input:checked + .dp-opt__face { border-color: Highlight; }
+  .page--app :is(.rg-choice.is-right, .ask__choice.is-right, .find-choice--still.is-right) { border-color: Highlight; }
+}
+
+/* ---- Check my work: one fixed filled look. After a solve the way on takes its place (src/app.js checkRowNext) */
+#work.is-solved #btn-check { display: none; }
+.check-row > .check-row__next { margin: 0; display: contents; }
+/* ---- the calm sample (src/app.js calmSync): until the first Check or the first change to a line */
+#work.is-calm :is(.row-del, #btn-add, #keys-show, #keys, .sheet-more, #btn-next) { display: none; }
+/* ---- a phone: Check my work (or Next in its place) stays at the bottom of the window while the sheet is on screen */
+@media (max-width: 39.99rem) {
+  .page--app #work > .check-row { display: contents; }
+  .page--app #work > .check-row > :is(.btn, .check-hint), .page--app #work > .check-row > .check-row__next > .btn { margin-inline: 16px; align-self: flex-start; }
+  .page--app #work > .check-row > #btn-check, .page--app #work > .check-row > .check-row__next > .btn--primary { position: sticky; bottom: var(--space-3); z-index: 6; width: auto; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
+  /* a line the page scrolls to (the focus, "line n") stops above the pinned button */
+  :root:has(.page--app) { scroll-padding-bottom: 5rem; }
+}
+
+/* ---- headings: one scale. A sheet's own title is the page-title size; then three styles, by level:
+   h2 a section (22 px), h3 a box or card (18 px), h4 a small heading (16 px). A heading with no rule of its own takes
+   its level's style (never the browser's); the few with a rule of their own keep a size of the same scale. */
+:where(.page--app) h2 { font-size: var(--t-lg); }
+:where(.page--app) h3 { font-size: var(--t-md); }
+:where(.page--app) h4 { font-size: var(--t-sm); }
+.page--app :is(h1, h2, h3, h4) { font-family: var(--font-heading); font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+
+/* ---- icons by role (src/look-icons.js ROLES): "look again" is a mark, not a search glass: the glass on an amber disc */
+.page--app .row.is-wrong .mark, .page--app .row.is-unreadable .mark { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--mark); color: var(--on-mark); }
+.page--app .row.is-wrong .mark svg, .page--app .row.is-unreadable .mark svg { width: .95rem; height: .95rem; }
+.page--app .verdict--wrong .verdict-icon { width: 1.75rem; height: 1.75rem; padding: 0; border-radius: 50%; background: var(--mark) !important; color: var(--on-mark); }
+.page--app .verdict--wrong .verdict-icon svg { width: 1.05rem; height: 1.05rem; }
+@media (forced-colors: active) { .page--app .row.is-wrong .mark, .page--app .row.is-unreadable .mark, .page--app .verdict--wrong .verdict-icon { background: Canvas !important; color: CanvasText; border: 1px solid CanvasText; } }
+/* ---- "Read ... aloud": one place (the start of its card's own row) and its words in view beside the speaker */
+.page--app .speak, .page--app .coach > .speak { justify-content: flex-start; margin-bottom: 0; }
+.page--app .speak-btn { width: auto; min-width: 44px; max-width: 100%; padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); justify-content: flex-start; gap: var(--space-2); background: transparent; border: 2px solid transparent; border-radius: var(--radius-pill); color: var(--go-ink); font-size: var(--t-xs); text-align: left; white-space: normal; text-decoration: none; }
+.page--app .speak-btn:hover:not([disabled]) { background: var(--go-soft); border-color: transparent; color: var(--go-ink); }
+.page--app .speak-btn[data-speaking="true"] { background: var(--go-soft); border-color: var(--go); color: var(--go-ink); }
+.page--app .speak-btn__words { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }

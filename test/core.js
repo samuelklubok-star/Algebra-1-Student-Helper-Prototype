@@ -235,6 +235,27 @@ async function browser() {
     }
   }
   if (part('calm')) console.log('Calm budget: ' + rows.join('; '));
+  // The full page's opening Practice view (core off, the opening check-up off): "Trail", step R2, item 4. Its own budget
+  // (test/calm-budget.json "full"): task controls in the first window, the page's words above line 1, and Check my work
+  // inside the window, at 390 x 844 and 1366 x 768, in English and Spanish. What waits until the first Check (the rows'
+  // delete buttons, the two links under the sheet, ...) is listed in docs/design-system.md, "The opening Practice view".
+  const frows = [];
+  for (const sz of (part('calm-full') && pages.full && BUD.full ? [{ w: 390, h: 844, touch: true }, { w: 1366, h: 768 }] : [])) {
+    for (const lang of ['en', 'es']) {
+      const o = await open(Object.assign({ full: true, query: '?lang=' + lang }, sz));
+      await o.page.evaluate(() => window.scrollTo(0, 0));
+      await o.page.waitForTimeout(300);
+      const m = await measure(o.page);
+      frows.push(sz.w + ' ' + lang + ': ' + m.ctrls.length + ' controls (+' + m.read.length + ' read aloud, +' + m.dotted.length + ' dotted), ' + m.words + ' words, Check ' + (m.inView ? 'in' : 'below') + ' the window');
+      if (process.env.CALM_LIST) console.log('  ' + sz.w + ' ' + lang + ': ' + JSON.stringify(m.ctrls));
+      ok(m.ctrls.length <= BUD.full.controls, 'full page: at most ' + BUD.full.controls + ' controls in the first window of the opening Practice view (' + sz.w + ' px, ' + lang + ')', m.ctrls);
+      ok(m.words <= BUD.full.words, 'full page: at most ' + BUD.full.words + ' words above line 1 (' + sz.w + ' px, ' + lang + ')', m.words);
+      ok(m.inView, 'full page: Check my work is in the first window (' + sz.w + ' px, ' + lang + ')');
+      ok(o.errors.length === 0, 'no page errors (calm-full, ' + sz.w + ', ' + lang + ')', o.errors);
+      await o.ctx.close();
+    }
+  }
+  if (frows.length) console.log('Calm budget, the full page: ' + frows.join('; '));
   if (part('flows')) { await reviewFlows(open); await mergeFlows(open); await fixFlows(open); await doorFlows(open); }
   if (part('fixer')) await fixerFlows(open);
   if (part('aria')) await coreAria(open);

@@ -136,10 +136,10 @@
       <div id="tree-strip" class="tree-strip" role="status"></div>
     </section>
     <div class="sheet-tools">
-      <button type="button" class="btn btn--ghost" id="btn-add" disabled data-boot-wait data-i18n="btn-add">+ Add a line</button>
+      <button type="button" class="btn btn--quiet" id="btn-add" disabled data-boot-wait data-i18n="btn-add">+ Add a line</button>
       <!-- "Math keys" (the December 2026 review, 4.7): on a laptop (a wide screen with a mouse) the keys start closed behind
            this button; on a touch screen or a phone it is not there and the keys show as before (src/style.css) -->
-      <button type="button" class="btn btn--quiet keys-show" id="keys-show" aria-expanded="false" aria-controls="keys"><span data-i18n="keys-show">Math keys</span></button>
+      <button type="button" class="btn btn--quiet keys-show" id="keys-show" aria-expanded="false" aria-controls="keys"><span class="btn__icon" aria-hidden="true">{{icon:keys}}</span><span data-i18n="keys-show">Math keys</span></button>
       <div class="keys" id="keys" role="group" aria-label="Insert a math symbol" data-i18n-aria="aria-keys"></div>
     </div>
     <div class="gd" id="grid-panel" role="region" aria-labelledby="gd-title" hidden></div>
@@ -153,8 +153,8 @@
     <div class="ss-sure" id="ss-sure" hidden></div>
     <div class="check-row">
       <button type="button" class="btn btn--primary" id="btn-check" disabled data-boot-wait data-i18n="btn-check">Check my work</button>
-      <button type="button" class="btn btn--ghost" id="btn-next" disabled data-boot-wait data-i18n="nx-btn" data-i18n-aria="nx-aria">What’s next?</button>
-      <button type="button" class="btn btn--ghost" id="btn-example" disabled data-boot-wait data-i18n="exm-btn" aria-describedby="exm-desc">See an example</button><span id="exm-desc" hidden data-i18n="exm-desc">A worked problem with other numbers, never your own problem.</span>
+      <button type="button" class="btn btn--ghost" id="btn-next" disabled data-boot-wait data-i18n-aria="nx-aria"><span class="btn__icon" aria-hidden="true">{{icon:compass}}</span><span data-i18n="nx-btn">What’s next?</span></button>
+      <button type="button" class="btn btn--ghost" id="btn-example" disabled data-boot-wait aria-describedby="exm-desc"><span class="btn__icon" aria-hidden="true">{{icon:example}}</span><span data-i18n="exm-btn">See an example</span></button><span id="exm-desc" hidden data-i18n="exm-desc">A worked problem with other numbers, never your own problem.</span>
       <span class="check-hint" data-i18n="check-hint">Press Enter for a new line.</span>
     </div>
     <p class="next-offer" id="next-offer" role="status" aria-live="polite" hidden></p>

@@ -60,7 +60,10 @@
     // `fold: false` brings back the open panel with one row of pills. Nothing is stored: open or closed lasts the visit.
     // wordShare (K21): a skill is "mostly stories" when more than this share of its problems are word problems; its word
     // problems make the core picker's "Word problems" list. openSkill: the no-link opening skill (problem 1 by K08's order).
-    practice: { fold: true, wordShare: 0.5, openSkill: 'lin-two-step' },
+    // calmSample ("Trail", step R2): while a problem's sample work is on the sheet as the page put it there, the sheet
+    // holds back "Delete step n", "+ Add a line", "Math keys", "More" and "What's next?" until the student's first Check
+    // or first change to a line (src/app.js calmSync; the full page only). false shows every control from the start.
+    practice: { fold: true, wordShare: 0.5, openSkill: 'lin-two-step', calmSample: true },
     // The teacher view (it shows answers) is offered only with the teacher's link, ?teacher=1 in the page's address
     // (December 2026, the owner's decision). A page whose address can't carry it (a Claude Artifact inside claude.ai)
     // has a "Teacher word" box in the footer's "For teachers" box instead: typing this word (any capitals, spaces

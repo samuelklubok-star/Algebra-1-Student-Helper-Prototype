@@ -4,5 +4,6 @@
   "words": 110,
   "readAloud": 1,
   "dotted": 2,
-  "checkInView": false
+  "checkInView": false,
+  "full": { "about": "The full page's opening Practice view (core off, the opening check-up off), since step R2 of the Trail rebuild: at most 14 task controls in the first window and 110 words above line 1, with Check my work inside the window, at 390 x 844 and 1366 x 768 in English and Spanish.", "controls": 14, "words": 110 }
 }

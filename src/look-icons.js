@@ -98,6 +98,13 @@
     calculator: ['M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M9 7h6', dot(9.5, 12, 1), dot(14.5, 12, 1), dot(9.5, 16.5, 1), dot(14.5, 16.5, 1)],
     // graph paper (a Regents question with a grid)
     grid: ['M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z', 'M4 9.3h16', 'M4 14.7h16', 'M9.3 4v16', 'M14.7 4v16'],
+    // "Trail", step R2: the sheet's own actions
+    // what's next: a compass
+    compass: [circle(12, 12, 8.5), 'M15.5 8.5l-2 5-5 2 2-5z'],
+    // the math keys: a small keyboard
+    keys: ['M4.5 7h15a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-7A1.5 1.5 0 0 1 4.5 7z', dot(7.5, 10.75, 0.9), dot(12, 10.75, 0.9), dot(16.5, 10.75, 0.9), 'M8.5 14h7'],
+    // pick from a list
+    list: [dot(5, 7, 1.1), 'M9 7h11', dot(5, 12, 1.1), 'M9 12h11', dot(5, 17, 1.1), 'M9 17h11'],
     // the formula sheet: a page with lines
     sheet: ['M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M14 3v4h4', 'M9 12h6', 'M9 16h6'],
     // what a skill needs (down the map) and what it opens (up the map), beside the words "Needed first" / "Opens"
@@ -154,5 +161,19 @@
     return el;
   }
 
-  return { names: names, svg: svg, draw: draw };
+  // Icons by role ("Trail", step R2; docs/design-system.md, "Icons"): what a control or a mark does decides its icon,
+  // so the same job never gets two drawings. A control with no row here has no icon (Check my work, a plain choice).
+  // "look again" is the glass with a dot, shown on an amber disc: a mark on a line, never the search glass of a box.
+  var ROLES = {
+    'go-on': 'next', 'go-back': 'back', 'close': 'close', 'add': 'plus', 'stop-for-now': 'pause',
+    'follows': 'check', 'look-again': 'look', 'not-checked': 'pending',
+    'read-aloud': 'read-aloud', 'stop-reading': 'stop',
+    'hint': 'hint', 'example': 'example', 'whats-next': 'compass', 'math-keys': 'keys', 'pick': 'list',
+    'display': 'settings', 'can-do': 'check', 'not-sure': 'question', 'new-to-me': 'sparkle',
+    'locked': 'lock', 'open': 'unlock', 'you-are-here': 'pin', 'refresh': 'refresh'
+  };
+  function role(name) { return Object.prototype.hasOwnProperty.call(ROLES, name) ? ROLES[name] : null; }
+  function roles() { var out = [], k; for (k in ROLES) if (Object.prototype.hasOwnProperty.call(ROLES, k)) out.push(k); return out; }
+
+  return { names: names, svg: svg, draw: draw, role: role, roles: roles };
 }));

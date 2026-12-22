@@ -75,6 +75,15 @@ iconNames.forEach((n) => {
 ok(I.svg('nope') === null && I.draw('nope', fakeDoc()) === null && I.draw('check', null) === null, 'unknown icon or no document: null');
 ok(I.svg('toString') === null && I.svg('__proto__') === null, 'no inherited names');
 ok(new Set(iconNames.map((n) => JSON.stringify(I.svg(n).paths))).size === iconNames.length, 'no two icons are the same drawing');
+// icons by role ("Trail", step R2): every role names a real icon; "look again" is not the tick and no search glass
+// without its dot; the read-aloud and the sheet's own actions each have one
+const roleNames = I.roles();
+ok(roleNames.length >= 20 && roleNames.every((r) => iconNames.indexOf(I.role(r)) >= 0), 'every icon role names an icon of the set (' + roleNames.length + ' roles)');
+ok(I.role('nope') === null && I.role('toString') === null, 'an unknown role has no icon');
+ok(I.role('look-again') === 'look' && I.role('follows') === 'check' && I.role('look-again') !== I.role('follows'), 'roles: "look again" and "follows" have their own marks');
+ok(I.svg('look').paths.some((p) => p.fill === 'currentColor'), 'roles: the "look again" glass carries its dot (a mark, not a search glass)');
+['read-aloud', 'whats-next', 'example', 'math-keys', 'hint', 'new-to-me', 'not-sure', 'can-do', 'go-on'].forEach((r) => ok(!!I.role(r), 'roles: ' + r + ' has an icon'));
+['compass', 'keys', 'list'].forEach((n) => ok(iconNames.indexOf(n) >= 0, 'icon ' + n + ' exists'));
 
 // ------------------------------------------------------------------ 2. art
 const WANT_ART = ['stars', 'plane', 'notebook', 'burst', 'sparkle'];
