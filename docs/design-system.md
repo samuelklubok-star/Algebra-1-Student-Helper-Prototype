@@ -540,15 +540,19 @@ every control on the main screens and fails on one that does not, and holds the 
   page it is the tab's one filled button: any other filled button of the Practice tab (the start button of "Today's
   session", a helper's own action, the "Quick review" card's start) is drawn outlined, with the same words, place and
   job, and is filled again when Check goes (`checkLook` in `src/app.js` outlines the others; it never touches Check).
+  At the opening (below) Check is not on the page yet, so the "You are here" card's Start is the filled button.
 - **After a solve, Next takes Check's place.** While the work is solved (the verdict is "checks out" and no line has
   changed since), Check is away (`#work.is-solved`: there is nothing to check) and the filled "Next problem" (in a
   session, its "Next") is the first button of the check row, where Check was, with the focus (`checkRowNext`). The
-  finished problem's end note follows the check row on screen. A changed line brings Check back and takes Next away.
+  finished problem's end note follows the check row, on screen and in the page's order (step R3). A changed line
+  brings Check back and takes Next away.
 - **Check is away** also while another step has the sheet (the warm-up, "Find the mistake", "Which move", "Like terms
   practice", a session step with no sheet, a Regents multiple-choice question): then that step's button is the filled
   one. The start button of "Today's session" is filled only when neither Check nor another filled button is on the tab.
-- **On a phone** Check my work (or Next in its place) stays at the bottom of the window while the sheet is on screen,
-  on a strip of the sheet that fades in; lines the page scrolls to stop above it.
+- **On a phone** Check my work (or Next in its place) stays at the bottom of the window while its own place in the
+  sheet is further down. A strip of the sheet fades in behind it only while it is really stuck there (`#work.is-pinned`,
+  `pinSync` in `src/app.js`, read on scroll and resize): at its own place the button has no strip, and the control
+  under it is in full view. Lines the page scrolls to stop above it.
 - **Skill tree**: the tab's start button ("Start today's session", or "Practice this skill" under the path when there
   is no session to offer) is the filled one; while the drawer shows a filled button ("Practice this skill", "Unlock
   with a quick check") the tab's other filled buttons are outlined until the drawer closes (`treeLook`). "Try the
@@ -565,17 +569,35 @@ every control on the main screens and fails on one that does not, and holds the 
 ### The opening Practice view (the calm sample)
 
 The first Practice screen had 22 controls in its first window on a laptop and 16 on a phone, with Check my work below
-the window on the phone. The target (`test/calm-budget.json` `full`, checked by `test/core.js`): at most 14 controls
-and 110 words in the first window at 1366 x 768 and at 390 x 844, with Check my work inside the window at both. It is
-met at 14 and 12 controls (72 to 90 words).
+the window on the phone. The budget (`test/calm-budget.json` `full`, checked by `test/core.js`): at most 14 controls
+and 95 words in the first window at 1366 x 768 and at 390 x 844. Step R3 measures 8 to 13 controls and 57 to 82 words.
 
-While a problem's sample work is on the sheet as the page put it there, these wait until the student's first Check or
-first change to a line (`calmSync` in `src/app.js`; the switch is `practice.calmSample` in `src/look-config.js`):
+**The "You are here" card leads** (step R3; `ssForm`, `ssFormSync`, `openingNow` in `src/app.js`). While the sample
+the page opened with is on the sheet and the student has not checked it, cleared it or opened another problem, the
+session's box is a card: "You are here", "Today's session", the skill, the plan's steps as a row of stops
+(`src/session.js` `plan().line`), "n of 3 on your own" as pips, one Start, "Not today"; under it, as one card with it,
+"Or pick a problem myself". Never XP, a streak or the rocket: they are on the tree tab. On a laptop the card is the
+top of the right column; on a narrower page it is over the sheet. Three states:
+
+1. **The sample untouched.** The card's Start is the one filled button, inside the first window. Check my work is not
+   on the page (`#work.is-opening`): there is nothing to check yet.
+2. **A line changed.** Check my work is on the page, filled as always; Start is outlined. The card stays a card and
+   stays where it is, so nothing jumps while she types.
+3. **Her first Check, Clear, or another problem.** The card shrinks to the one-row strip over the sheet (its name
+   over its skill, the plan's stops when there is room, Start outlined, "Not today"), and the right column shows the
+   open problem's own "You are here" card (its main skill and pips, `hereRender`) over "Pick another problem". The
+   page holds the pressed control's place on screen itself when the strip appears (never the browser's scroll
+   anchoring).
+
+It is part of the calm sample (`practice.calmSample` in `src/look-config.js`): with that off the session's box is the
+strip from the start and Check leads, as in step R2.
+
+While the sample is untouched, these wait until the student's first Check or first change to a line (`calmSync`):
 
 - each line's "Delete step n" (it keeps its place, unseen);
 - "+ Add a line" (Enter in a line still adds one) and "Math keys";
 - "More" (the sample's own "Clear" stays on its note);
-- "What's next?" ("See an example" stays next to Check, and the hint door stays);
+- "What's next?" ("See an example" stays in the check row, and the hint door stays);
 - "line n" in the verdict's heading is words, not a button, on the page's own check of the sample.
 - under the sheet: the optional check-up's link, "Check work I already did" and "Have a save code?" (the check-up's
   first card and the tree tab offer the save code from the start).
@@ -583,15 +605,57 @@ first change to a line (`calmSync` in `src/app.js`; the switch is `practice.calm
 Everything is back at the first Check, the first key in a line, Clear or a new problem. It is not a `featureOn`
 switch: it follows what the student has done.
 
+### The practice sheet (step R3)
+
+The frame of `docs/design-mockups/c/practice.html`. The left rail of problems is gone.
+
+- **The top bar** holds the app's name, the two tabs as a pill switch (first in the bar for Tab), and the tools; on a
+  phone the tabs are the bar's second row.
+- **The page** (`#view-practice`): one column; from 62rem of room (about 1024 px at the default text size) the sheet
+  and a right column, 22rem wide and growing to 27.5rem (440 px at 1366 px). The right column is floated, so what
+  follows the sheet in its own column never waits for the right column's height. Order in the right column: the
+  session's card (the opening only), "You are here", "Pick another problem". Without the right column (a phone, a tablet, large text on a small laptop) "You are here" and
+  "Pick another problem" are one joined card under the sheet, so the sheet stays first.
+- **The sheet** (`#work`): the head (the verb as a small label over the math; the math breaks only before "=" or a
+  sign that is not inside parentheses, `mathBreaks`; "Read the problem aloud" at the end of the head's own row while
+  the problem's text leaves it room, else right under the problem, so the math is cut only when it alone does not fit:
+  `headPlace` measures it), the lines, the line tools ("+ Add a line", "Math keys",
+  "More"), the check row, the help panel, the coach's card. One left edge (`--text-edge`): the head, a line's own
+  text, the tools and the check row start at the same x.
+- **A line** is 56 px (`--row`). Its gutter is the trail: the number, then a node (a green disc with a tick: checks
+  out; an amber disc with the look mark: look again; a dashed ring: not checked yet), joined by a solid green path
+  through the lines that follow, up to the amber stop, and a dashed path through the lines not checked yet. Each
+  state keeps its icon and its words: a screen reader hears the node's words, and where the sheet is at least 48rem
+  wide the words also show at the line's end ("checks out", "not checked yet"). The line with the focus is tinted
+  with `--pen-soft` and its number takes the pen's color. "look again" is a pill on the amber band.
+- **Long help** ("What's next?", "See an example") opens in `#help-panel`, across the sheet under the check row. The
+  coach's card holds only the verdict, the picture and the newest hint (earlier hints fold under "Earlier help").
+
+**Where the coach's card is drawn** (`marginPlace` in `src/app.js`; the card, `#feedback`, is the last part of the
+sheet in the page and no script moves it):
+
+- *Beside its line* (the right column is there): the card's top is level with the line it is about, whichever line
+  that is, and a short amber connector ties the two. The right column's cards stay over it when they end above that
+  line; when the line is beside them (line 1 or 2) they sit under the card instead. **Nine or more lines:** the
+  card of a late line hangs past the sheet's end, and the page is made as tall as the card, so nothing is ever under
+  it. **Growing hints:** the card grows downward from the same top; the cards under it move down with it.
+- *Under its line* (a narrower page): the card is drawn directly under its line, inside the list, with 1rem of side
+  padding and an amber edge; the line keeps the card's height as room under it, so the next line starts under the
+  card.
+- *After the check row*: finished work (the end note, in two columns when there is room), a message with no line of
+  its own, and the opening's sample on a narrow page, where the note waits under the check row until a check of the
+  student's own has run. At the opening on a laptop the note sits under the "You are here" card and the connector
+  runs down the gap to it.
+- At 640 px and narrower the check row is pinned to the bottom of the window (`position: sticky`, so the order in the
+  page and for Tab stays), with Check as the filled button.
+
 ### Surfaces: the sheet, asides and notes (no cards)
 
 - **The sheet** is white (`--sheet`) on the lavender desk, with an `--edge` border, 22 px corners and `--shadow-1`;
-  on a phone it runs edge to edge with an edge line above and below. Practice from 64rem: contents | sheet (the lines |
-  the margin, past a divider). The coach's note is drawn in the margin level with the line it is about
-  (`marginPlace()` in `src/app.js` sets `--flag-y`); a finished problem's note runs as an end note across the sheet.
+  on a phone it runs edge to edge with an edge line above and below. Practice's composition is "The practice sheet"
+  above.
   Find the mistake's lines, the check-up's card, a session step with no sheet, the Quick review, Regents practice and
-  the skill tree's chart are sheets too. (Step R3 rebuilds this composition: no left rail, a right column with the
-  "You are here" card and the coach card.)
+  the skill tree's chart are sheets too.
 - **Asides** inside a sheet (the worked example, "How sure are you?", the lost-line panel, the drawer's state, the
   unlock check, a picture card's frame): no fill, a 1 to 3 px rule on the left (`--rule-strong`, the go violet, the
   amber of "look again", the green or the pink, by meaning).

@@ -5,5 +5,5 @@
   "readAloud": 1,
   "dotted": 2,
   "checkInView": false,
-  "full": { "about": "The full page's opening Practice view (core off, the opening check-up off), since step R2 of the Trail rebuild: at most 14 task controls in the first window and 110 words above line 1, with Check my work inside the window, at 390 x 844 and 1366 x 768 in English and Spanish.", "controls": 14, "words": 110 }
+  "full": { "about": "The full page's opening Practice view (core off, the opening check-up off). Recorded again in step R3 of the Trail rebuild (the 'You are here' card leads, the session's box is no longer a strip over the sheet, the left rail is gone): at most 14 task controls in the first window and 95 words above line 1 (measured: 8 to 13 controls, 57 to 82 words), at 390 x 844 and 1366 x 768 in English and Spanish. The card's filled Start is inside the window and Check my work is not on the page until a line changes; after the first key Check is inside the window. Step R2 had 14 controls and 110 words with Check in the window.", "controls": 14, "words": 95 }
 }

@@ -250,11 +250,19 @@ async function browser() {
       await o.page.evaluate(() => window.scrollTo(0, 0));
       await o.page.waitForTimeout(300);
       const m = await measure(o.page);
-      frows.push(sz.w + ' ' + lang + ': ' + m.ctrls.length + ' controls (+' + m.read.length + ' read aloud, +' + m.dotted.length + ' dotted), ' + m.words + ' words, Check ' + (m.inView ? 'in' : 'below') + ' the window');
+      // "Trail", step R3: the opening leads with the "You are here" card. Its filled Start is in the first window and
+      // Check my work is not on the page yet (nothing to check); the first key in a line brings Check, inside the window.
+      const lead = await o.page.evaluate(() => { const s = document.getElementById('ss-start'), c = document.getElementById('btn-check'), box = document.getElementById('ss-box'), r = s ? s.getBoundingClientRect() : null;
+        return { form: box ? box.getAttribute('data-form') : null, startIn: !!r && s.getClientRects().length > 0 && r.top >= 0 && r.bottom <= window.innerHeight, startFilled: !!s && s.classList.contains('btn--primary'), checkShown: c.getClientRects().length > 0 }; });
+      await o.page.focus('#line-1'); await o.page.keyboard.press('End'); await o.page.keyboard.type(' ');
+      await o.page.waitForFunction(() => document.getElementById('btn-check').getClientRects().length > 0, null, { timeout: 5000 }).catch(() => {});
+      const after = await o.page.evaluate(() => { const c = document.getElementById('btn-check'), r = c.getBoundingClientRect(); return { shown: c.getClientRects().length > 0, inWin: r.top >= 0 && r.bottom <= window.innerHeight, filled: c.classList.contains('btn--primary') }; });
+      frows.push(sz.w + ' ' + lang + ': ' + m.ctrls.length + ' controls (+' + m.read.length + ' read aloud, +' + m.dotted.length + ' dotted), ' + m.words + ' words, Start ' + (lead.startIn ? 'in' : 'below') + ' the window, Check ' + (after.inWin ? 'in' : 'below') + ' the window after the first key');
       if (process.env.CALM_LIST) console.log('  ' + sz.w + ' ' + lang + ': ' + JSON.stringify(m.ctrls));
       ok(m.ctrls.length <= BUD.full.controls, 'full page: at most ' + BUD.full.controls + ' controls in the first window of the opening Practice view (' + sz.w + ' px, ' + lang + ')', m.ctrls);
       ok(m.words <= BUD.full.words, 'full page: at most ' + BUD.full.words + ' words above line 1 (' + sz.w + ' px, ' + lang + ')', m.words);
-      ok(m.inView, 'full page: Check my work is in the first window (' + sz.w + ' px, ' + lang + ')');
+      ok(lead.form === 'card' && lead.startIn && lead.startFilled && !lead.checkShown, 'full page: the opening leads with the "You are here" card: its filled Start is in the first window and Check my work is not on the page yet (' + sz.w + ' px, ' + lang + ')', lead);
+      ok(after.shown && after.inWin && after.filled, 'full page: after the first key in a line Check my work is on the page, filled and inside the window (' + sz.w + ' px, ' + lang + ')', after);
       ok(o.errors.length === 0, 'no page errors (calm-full, ' + sz.w + ', ' + lang + ')', o.errors);
       await o.ctx.close();
     }

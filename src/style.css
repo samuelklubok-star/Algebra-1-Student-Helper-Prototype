@@ -107,8 +107,9 @@
   --dur-skill: 1400ms;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
 
-  --row: 3rem;       /* one written line */
-  --gutter: 3.5rem;  /* left of a line: its number and its mark */
+  --row: 3.5rem;     /* one written line (56 px) */
+  --gutter: 5.25rem; /* left of a line: its number and its node on the trail */
+  --side-w: 27.5rem; /* the right column on a wide screen (440 px): "You are here" and the coach's card */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -1789,6 +1790,14 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .rv-worked__n { font-size: var(--t-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); align-self: center; }
 .rv-worked__line { font-size: var(--t-md); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .rv-worked__move { grid-column: 2; font-size: var(--t-xs); color: var(--ink-2); }
+/* a phone: "Line n" sits over its line, so a worked line has the card's whole width, and a run of math too long even
+   for that wraps: the review card never makes the page scroll sideways (a 320 px window, a wider text face) */
+@media (max-width: 30rem) {
+  .rv-worked__row { grid-template-columns: minmax(0, 1fr); }
+  .rv-worked__n { align-self: start; }
+  .rv-worked__move { grid-column: 1; }
+  .rv .math-run { white-space: normal; }
+}
 .rv-refresh { border-left: 4px solid var(--mark); background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 .rv-away { color: var(--ink-2); }
 .ho-review { margin: var(--space-2) 0 0; }
@@ -2324,22 +2333,6 @@ body:has(> .page--app) { background: var(--desk); }
    flow under the lines). */
 .page--app #main { container: app / inline-size; }
 @media (min-width: 64rem) { .page--app { --page-col: 80rem; } }
-@container app (min-width: 72rem) {
-  #view-practice { display: grid; grid-template-columns: 13rem minmax(0, 1fr); grid-template-rows: repeat(12, auto) 1fr; column-gap: var(--space-6); row-gap: 0; align-items: start; }
-  #view-practice > * { grid-column: 2; margin-bottom: var(--space-5); }
-  /* the problems as a book's contents: kinds as small headings, problems as lines, the open one marked in the margin */
-  #view-practice > #pick-panel:not([data-wide]) { grid-column: 1; grid-row: 1 / -1; position: sticky; top: var(--space-4); max-height: calc(100vh - 2rem); overflow: auto; padding: var(--space-2) var(--space-2) var(--space-4) 0; margin-bottom: 0; }
-  #pick-panel:not([data-wide]) .tabs, #pick-panel:not([data-wide]) #mode-tabs { flex-direction: column; flex-wrap: nowrap; gap: 0; }
-  #pick-panel:not([data-wide]) .tab { width: 100%; justify-content: flex-start; border: 0; border-left: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; padding: var(--space-1) var(--space-2); min-height: 44px; font-weight: 600; font-size: var(--t-sm); color: var(--ink-2); }
-  #pick-panel:not([data-wide]) .tab[aria-selected="true"] { border-left-color: var(--go); background: none; box-shadow: none; color: var(--ink); }
-  #pick-panel:not([data-wide]) .tab:hover:not([aria-selected="true"]) { background: none; color: var(--ink); border-left-color: var(--rule-strong); }
-  #pick-panel:not([data-wide]) .problems { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--rule); margin-top: var(--space-2); }
-  #pick-panel:not([data-wide]) .problem-btn { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); position: relative; font-size: var(--t-xs); }
-  #pick-panel:not([data-wide]) .problem-btn:hover { box-shadow: none; background: var(--go-soft); }
-  #pick-panel:not([data-wide]) .problem-btn[aria-pressed="true"] { background: none; box-shadow: none; color: var(--ink); font-weight: 700; }
-  #pick-panel:not([data-wide]) .problem-btn[aria-pressed="true"]::before { content: '\25B8'; content: '\25B8' / ''; position: absolute; left: 0; top: var(--space-2); color: var(--go); }
-  #pick-panel:not([data-wide]) .pick-fold__note { padding-left: 0; margin: 0; }
-}
 
 /* the problem picker on a phone: one quiet "Problems" disclosure over the sheet */
 #pick-panel { gap: var(--space-2); }
@@ -2432,21 +2425,6 @@ body:has(> .page--app) { background: var(--desk); }
 #feedback { gap: var(--space-3); padding: var(--space-4) var(--space-4) 0 min(calc(var(--gutter) + var(--space-4)), 18vw); }
 #feedback-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 #feedback-body:empty { display: none; }
-@container app (min-width: 57rem) {
-  /* the lines column keeps up to 39rem (36rem at the narrowest: the lines are 22 px since Trail R1, a tenth more than
-     before, so the column grew by the same tenth); the margin takes the rest, 21rem to 31rem, so a note reads at
-     about 45 to 65 characters a line. (A percentage here is of the sheet's own width: its grid area for the padding,
-     its padding box for the note and the hairline.) src/app.js marginWide() reads --margin-w to know the margin is on. */
-  #work { --margin-w: clamp(21rem, calc(100% - 39rem), 31rem); padding-inline-end: var(--margin-w); min-height: var(--work-min, auto); }
-  #view-practice > :not(#pick-panel) { max-width: 70rem; }   /* 39rem of lines + 31rem of margin */
-  /* the margin: plain paper (no grid) beyond one hairline */
-  #work::after { content: ''; position: absolute; top: 0; bottom: 0; right: var(--margin-w); width: 1px; background: var(--rule); pointer-events: none; }
-  #work > #feedback { position: absolute; top: var(--flag-y, 9rem); right: 0; width: var(--margin-w); margin: 0; padding: 0 var(--space-5) var(--space-4); }
-  #work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-end: var(--space-5); }
-  #work > .sheet-head { position: absolute; top: var(--space-3); right: var(--space-3); padding: 0; z-index: 2; }
-  #work > .sheet-head .sheet-more[open] { position: relative; }
-  #work:has(> .sheet-head .sheet-more[open]) > .sheet-head { left: auto; }
-}
 @media (prefers-reduced-motion: no-preference) {
   @container app (min-width: 57rem) {
     #feedback-body > .verdict, #feedback-body > .coach, #feedback-body > .look-box { animation: note-in var(--dur-quick) var(--ease-out) both; }
@@ -2526,10 +2504,6 @@ body:has(> .page--app) { background: var(--desk); }
 
 /* ---- "Today": one strip at the top of the sheet (today's session, the check-up, the review, what's next on the path) */
 .page--app .ss { border: 0; border-block: 1px solid var(--rule); border-radius: 0; background: none; box-shadow: none; padding: var(--space-3) 0; margin: 0; }
-.page--app #ss-box:not([data-mode="run"]) > .ss-head { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
-.page--app #ss-box:not([data-mode="run"]) .ss-title { font-size: var(--t-lg); font-weight: 700; flex: none; }
-.page--app #ss-box:not([data-mode="run"]) .ss-note { flex: 1 1 18rem; min-width: 0; color: var(--ink-2); }
-.page--app #ss-box:not([data-mode="run"]) .ss-acts { flex: 0 1 auto; max-width: 100%; flex-wrap: wrap; align-items: center; }
 .page--app .ss-opt { margin: calc(-1 * var(--space-4)) 0 0; }
 .page--app .ss-opt .ss-acts { align-items: baseline; }
 .page--app .ss-opt__item { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); }
@@ -2609,34 +2583,16 @@ body:has(> .page--app) { background: var(--desk); }
 /* ---- the finished work: the note leaves the margin and runs as an end note under the lines, across the lines and the
    margin, in two columns when the margin is on (the way on, the picture and the XP line; then naming, explaining, what you just
    practiced). Only its look changes: it is the same section in the same place in the page. */
-@container app (min-width: 57rem) {
-  #work:has(#feedback-body > .verdict--ok) { min-height: auto; }
-  #work > #feedback:has(#feedback-body > .verdict--ok) { position: relative; top: auto; right: auto; width: auto; z-index: 1; margin: var(--space-3) calc(-1 * var(--margin-px, 21rem)) var(--space-3) 0;
-    padding: var(--space-5) var(--space-5) var(--space-4) calc(var(--gutter) + var(--space-4)); background: var(--sheet); border-block: 1px solid var(--rule); }
-  #feedback:has(#feedback-body > .verdict--ok) #feedback-body { display: block; columns: 2; column-gap: var(--space-7); }
-  #feedback:has(#feedback-body > .verdict--ok) #feedback-body > * { break-inside: avoid; margin-bottom: var(--space-3); }
-  #feedback:has(#feedback-body > .verdict--ok) #feedback-body > .tree-note { break-after: column; }
-  #feedback:has(#feedback-body > .verdict--ok) #feedback-body > :is(.nm-offer, .explain, .ck-why, .cl-why) { border-top: 0; padding-top: 0; }
-  #feedback:has(#feedback-body > .verdict--ok) #tree-strip:not(:empty) { margin-left: calc(50% + var(--space-7) / 2); }
-}
 
 /* ---- the problem's title: one line in one ink, the verb and the math at a matched weight */
 .page--app .problem-line { font-weight: 600; }
 .page--app .problem-line .verb { font-family: var(--font-heading); color: var(--ink); font-weight: 700; }
 
 /* ---- the contents column: the fold's closed line alone, no description under it */
-@container app (min-width: 72rem) { #pick-panel:not([data-wide]) .pick-fold__note { display: none; } }
 
 /* ---- a phone: the problem's title close under the tabs. "Today" in two rows (its name and the start button; the note
    on one line and "Not today"), the check-up's and "Check work" as one row of quiet links, the picker one line */
 @media (max-width: 39.99rem) {
-  .page--app #ss-box:not([data-mode="run"]) > .ss-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-3); }
-  .page--app #ss-box:not([data-mode="run"]) .ss-acts { display: contents; }
-  .page--app #ss-box:not([data-mode="run"]) .ss-title { grid-column: 1; grid-row: 1; }
-  .page--app #ss-box:not([data-mode="run"]) #ss-start { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: var(--space-1); }
-  .page--app #ss-box:not([data-mode="run"]) .ss-note { grid-column: 1 / -1; grid-row: 2; font-size: var(--t-xs); }
-  .page--app #ss-box:not([data-mode="run"]) #ss-not-today { grid-column: 2; grid-row: 1; justify-self: end; padding-inline: 0; }
-  .page--app #ss-box:not([data-mode="run"]) > .ss-head > :not(.ss-title):not(.ss-note):not(.ss-acts) { grid-column: 1 / -1; }
   .page--app .ss { padding-block: var(--space-2); }
   .page--app .ss-opt { margin-top: calc(-1 * var(--space-4)); }
   .page--app .ss-opt .ss-acts { flex-direction: row; flex-wrap: wrap; column-gap: var(--space-4); row-gap: 0; }
@@ -2649,7 +2605,6 @@ body:has(> .page--app) { background: var(--desk); }
   #work > .problem-line { padding-inline-end: 4.5rem; }
 }
 /* the problem's title may run on into the margin (the notes start at a line, under it), leaving room for "More" */
-@container app (min-width: 57rem) { #work > .problem-line { margin-inline-end: calc(var(--space-5) - var(--margin-px, 0px)); padding-inline-end: 5rem; } }
 
 /* ================================================================ "Marked Work": the Skill tree tab, a printed course chart
    The chart sits on one sheet of paper; regions are blocks of text on it with a short rule in the region's ink, roads
@@ -2841,7 +2796,7 @@ body:has(> .page--app) { background: var(--desk); }
   .page--app #tree-diag.diag { border-inline: 0; margin-inline: -16px; padding: var(--space-4) 16px var(--space-5); max-width: none; }
   .page--app #tree-diag .qc-start-point { overflow-wrap: anywhere; }
 }
-@media (forced-colors: active) { .page--app .pm-demo.is-on { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; } .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; } }
+@media (forced-colors: active) { .page--app .pm-demo.is-on, .page--app .btn.pm-demo.is-on:hover:not([disabled]), .page--app .btn.pm-demo.is-on:active:not([disabled]) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; filter: none; } .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; } }
 @media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 39.99rem) { #work > .gl-pop { width: auto; max-width: min(22rem, calc(100% - 32px)); } }
 /* no letter-spaced uppercase anywhere on the student page: a small label is a quiet word in the book's italic */
@@ -2886,9 +2841,6 @@ body:has(> .page--app) { background: var(--desk); }
 }
 /* Find the mistake: the student's lines run to the sheet's edges, their margin rule on the sheet's own */
 .page--app .find .find-lines { margin-inline: calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-end)); }
-@container app (min-width: 72rem) {
-  #view-tree #tree-diag.diag:has(.qc-head, .diag-answer) { margin-inline-start: calc(13rem + var(--space-6)); max-width: 66rem; }
-}
 /* numerals hang: the worked lines of an example number themselves in the note's left edge, and in the gutter on a
    sheet of its own (the session's Learn step, the review); the example is never a striped block */
 .page--app .exm-card, .page--app .next .example { border-left: 0; padding-left: 0; }
@@ -2967,7 +2919,6 @@ body:has(> .page--app) { background: var(--desk); }
 .te-student .te-badge--quest svg, .te-student .te-badge--quest .te-ico { display: none; }
 /* after the sheet: the optional check-up, "Check work I already did" and "Have a save code?" (second pass, item 10) */
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
-@container app (min-width: 72rem) { #view-practice > .ss-opt, #view-practice > .pr-save { margin-bottom: var(--space-2); } }
 /* the finished work (second pass, item 13): with every step checked out and nothing edited since, the Enter tip steps
    aside. Check, "What's next?" and "See an example" stay: checking the same work again, "You finished this one." and an
    example after a solve are tested paths */
@@ -3019,12 +2970,6 @@ body:has(> .page--app) { background: var(--desk); }
 /* ================================================================ second pass, item 19: no half-empty sheet
    With nothing in the margin (a story before its first Check, the session's first problem), the margin folds away:
    the sheet keeps its left edge and is a single page of about 44rem; the note brings the margin back. */
-@container app (min-width: 57rem) {
-  #work:not(:has(#feedback-body > :not([hidden]))), #work:has(> #feedback[hidden]),
-  #work.is-asking:not(:has(#feedback-body > :not([hidden]):not(.verdict--empty))) { --margin-w: 0px; max-width: 44rem; }
-  #work:not(:has(#feedback-body > :not([hidden])))::after, #work:has(> #feedback[hidden])::after,
-  #work.is-asking:not(:has(#feedback-body > :not([hidden]):not(.verdict--empty)))::after { content: none; }
-}
 
 /* ================================================================ second pass, item 20: details
    The smallest words stay at .875rem or more: the tree's field notes and a picture's source line. A switch's track is
@@ -3123,9 +3068,6 @@ a { color: var(--go-ink); }
 
 /* ---- Check my work: one fixed filled look. After a solve the way on takes its place (src/app.js checkRowNext) */
 #work.is-solved #btn-check { display: none; }
-/* while the work is solved the end note follows the check row, so Next sits right under the lines, where Check was
-   (the order on screen only: the feedback box itself is never moved, and Tab still goes through it first) */
-#work.is-solved > #feedback { order: 5; }
 .check-row > .check-row__next { margin: 0; display: contents; }
 /* ---- the calm sample (src/app.js calmSync): until the first Check or the first change to a line */
 #work.is-calm :is(#btn-add, #keys-show, #keys, .sheet-more, #btn-next) { display: none; }
@@ -3141,8 +3083,14 @@ a { color: var(--go-ink); }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > :is(.btn, .check-hint), .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn { margin-inline: 16px; align-self: flex-start; }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > #btn-check, .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn--primary { position: sticky; bottom: var(--space-3); z-index: 6; width: auto; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
   /* behind the pinned button, a strip of the sheet that fades in at its top, so the work never shows through around it.
-     At the end of the sheet the strip rests in the sheet's own bottom padding, where it cannot be seen. */
-  .page--app #work:not(.is-warm):not(.is-asking)::after { content: ''; order: 9; position: sticky; bottom: 0; z-index: 5; height: 4.75rem; margin-top: -4.75rem; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--sheet) 45%); }
+     It is drawn only while the button is really stuck to the window's bottom (#work.is-pinned, src/app.js pinSync): at
+     its own place in the sheet the button needs no strip, and the strip would cover the control under it. */
+  .page--app #work:not(.is-warm):not(.is-asking)::after { content: ''; order: 9; position: sticky; bottom: 0; z-index: 5; height: 4.75rem; margin-top: -4.75rem; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--sheet) 45%); opacity: 0; }
+  .page--app #work.is-pinned:not(.is-warm):not(.is-asking)::after { opacity: 1; }
+  /* the row's controls keep clear of the button's edge and ring (9 px) */
+  .page--app #work:not(.is-warm):not(.is-asking) > .check-row > :is(.btn, .check-row__next) { margin-top: var(--space-3); }
+  .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn { margin-top: var(--space-3); }
+  .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-hint { margin-top: var(--space-2); }
   .page--app #work:not(.is-warm):not(.is-asking) { padding-bottom: 4.75rem; }
   /* a line the page scrolls to (the focus, "line n") stops above the pinned button */
   :root:has(.page--app #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5rem; }
@@ -3179,3 +3127,240 @@ a { color: var(--go-ink); }
 /* the Practice view fills the first window, so the page's footer ("How it works", "For teachers") starts below it
    whatever the sheet's height: the opening view's control count does not depend on how the coach's words wrap */
 .page--app #view-practice:not([hidden]) { min-height: calc(100vh - 5rem); }
+
+/* ================================================================ "Trail", step R3 (docs/design-direction.md): the practice sheet
+   The frame of the mockup (docs/design-mockups/c/practice.html): the night top bar with the two tabs as a pill switch;
+   the session's one-row strip; the sheet; on a wide screen a right column with the "You are here" card and the coach's
+   card level with the line it is about. The left rail is gone. The line gutter is the trail. */
+
+/* ---- the top bar: the app's name, the tabs as a pill switch, the tools */
+.page--app .masthead { column-gap: var(--space-3); row-gap: var(--space-1); }
+.page--app .masthead h1 { order: -2; }
+.page--app .masthead .views { order: -1; align-self: center; flex: none; gap: var(--space-1); padding: var(--space-1); margin: 0 0 0 var(--space-3); background: var(--night-pill); border: 0; border-radius: var(--radius-pill); }
+.page--app .masthead .view-tab { min-height: 44px; margin: 0; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--on-night); font-family: var(--font-body); font-size: var(--t-sm); font-weight: 700; }
+.page--app .masthead .view-tab[aria-selected="true"] { background: var(--on-night); color: var(--night); border: 0; }
+.page--app .masthead .view-tab:hover:not([aria-selected="true"]) { background: color-mix(in srgb, var(--on-night) 14%, transparent); color: var(--on-night); border: 0; }
+.page--app .masthead .view-tab:focus-visible { outline-offset: 2px; }
+@media (forced-colors: active) { .page--app .masthead .views { border: 1px solid CanvasText; } .page--app .masthead .view-tab[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+@media (max-width: 39.99rem) {
+  /* a phone: two rows: the name and the tools, then the tabs */
+  .page--app .masthead .views { order: 3; margin-left: 0; }
+  .page--app .masthead__tools { order: -1; }
+}
+
+/* ---- the Practice view: one column; from 62rem of room the sheet and a right column (22rem wide, growing to 27.5rem)
+   The right column is floated (the session's card at the opening, "You are here", "Pick another problem"), so what
+   follows the sheet in its own column never waits for the right column's height. The coach's card is drawn in the
+   right column too, level with its line (src/app.js marginPlace); --side-push moves the cards under it when the line
+   is beside them, and --side-min keeps the page as tall as the card. */
+#view-practice { gap: var(--gap-2); }
+#view-practice > #ss-box { order: -3; }
+#view-practice > #rv-slot-top { order: -2; }
+#view-practice > #pick-panel[data-wide] { order: -1; }   /* a way to practice with a screen of its own: over the sheet */
+#view-practice > :is(#pick-panel:not([data-wide]), #here) { order: 1; }   /* without the right column: one card under the sheet, so the sheet stays first */
+#view-practice > :is(#rv-slot-after, #ss-opt, #pr-save, #session) { order: 2; }
+@media (min-width: 64rem) { .page--app { --page-col: 82.5rem; } }
+.page--app #view-practice:not([hidden]) { min-height: max(calc(100vh - 5rem), var(--side-min, 0px)); }
+@container app (min-width: 62rem) {
+  #view-practice { display: flow-root; --side-w: clamp(22rem, calc(100cqw - 40rem), 27.5rem); }
+  #view-practice > * { margin-bottom: var(--gap-2); margin-inline-end: calc(var(--side-w) + var(--space-5)); }
+  #view-practice > :is(#ss-box:not([data-form="card"]), #rv-slot-top) { margin-inline-end: 0; clear: both; }
+  #view-practice > #pick-panel[data-wide] { clear: both; }   /* a way to practice with a screen of its own: over the sheet, at its width */
+  /* a screen with no sheet beside it (a Regents question, a review, "Find the mistake", a session step with no sheet): in the middle */
+  #view-practice > #regents, #view-practice:has(> #work[hidden]) > :is(#ss-box[data-mode="run"], #pick-panel[data-wide], #rv-slot-top) { margin-inline: auto; max-width: 60rem; clear: both; }
+  #view-practice > :is(#ss-box[data-form="card"], #here, #pick-panel:not([data-wide])) { float: right; clear: right; width: var(--side-w); margin-inline-end: 0; box-sizing: border-box; }
+  #view-practice > :is(#here, #pick-panel:not([data-wide])) { margin-top: 0; }
+  #view-practice > #here:not([hidden]), #view-practice > #here[hidden] + #pick-panel:not([data-wide]) { margin-top: var(--side-push, 0px); }
+  #work { --margin-w: var(--side-w); }
+}
+
+/* ---- the session's box: the one-row strip over the sheet ...
+   [its name over its skill] [the plan's stops, when there is room] [Start] [Not today] */
+.page--app #ss-box:not([data-mode="run"]) { display: block; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); margin-top: 0; background: var(--desk-2); border: 1px solid var(--edge); border-radius: var(--radius); }
+.page--app #ss-box:not([data-mode="run"]) > .ss-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; align-content: center; gap: 0 var(--space-4); min-height: 2.75rem; }
+.page--app #ss-box:not([data-mode="run"]) > .ss-head > * { grid-column: 1 / -1; }
+.page--app #ss-box:not([data-mode="run"]) .ss-title { grid-column: 1; grid-row: 1; font-size: var(--t-sm); line-height: 1.25; }
+.page--app #ss-box:not([data-mode="run"]) .ss-note { grid-column: 1; grid-row: 2; min-width: 0; font-size: var(--t-xs); line-height: 1.35; color: var(--ink-2); }
+.page--app #ss-box:not([data-mode="run"]) .ss-stops { grid-column: 2; grid-row: 1 / 3; }
+.page--app #ss-box:not([data-mode="run"]) .ss-acts { grid-column: 3; grid-row: 1 / 3; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin: 0; }
+.page--app #ss-box[data-form="strip"] :is(.ss-kicker, .ss-pips) { display: none; }
+.page--app .ss-stops { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) 0; list-style: none; margin: 0; padding: 0; font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+.page--app .ss-stops__stop { display: flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.page--app .ss-stops__stop:not(:last-child)::after { content: ''; width: 1.25rem; margin: 0 var(--space-2) 0 0; border-top: 2px dashed var(--rule-strong); }
+.page--app .ss-stops__dot { flex: none; width: .75rem; height: .75rem; border-radius: 50%; border: 2px solid var(--rule-strong); background: var(--sheet); }
+.page--app #ss-box[data-form="strip"] .ss-stops { display: none; }
+.page--app #ss-box[data-form="card"] .ss-note__more { display: none; }   /* the stops say it */
+@container app (min-width: 62rem) { .page--app #ss-box[data-form="strip"] .ss-stops { display: flex; flex-wrap: nowrap; } .page--app #ss-box[data-form="strip"] .ss-note__more { display: none; } }
+@media (max-width: 39.99rem) {
+  /* a phone: two short rows: the name and Start; the skill and "Not today" */
+  .page--app #ss-box[data-form="strip"] { padding-inline: var(--space-3) var(--space-2); }
+  .page--app #ss-box[data-form="strip"] > .ss-head { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); }
+  .page--app #ss-box[data-form="strip"] .ss-note__more, .page--app #ss-box[data-form="strip"] .ss-start__rest { display: none; }
+  .page--app #ss-box[data-form="strip"] .ss-acts { display: contents; }
+  .page--app #ss-box[data-form="strip"] :is(#ss-start, #ss-keep-going) { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; min-height: 44px; padding-block: 0; }
+  .page--app #ss-box[data-form="strip"] #ss-not-today { grid-column: 2; grid-row: 2; justify-self: end; min-height: 44px; padding-inline: var(--space-2); }
+  .page--app #ss-box[data-form="strip"] .ss-note { align-self: center; }
+}
+/* ... and, at the opening, the "You are here" card that leads the view */
+.page--app #ss-box[data-form="card"] { padding: var(--space-4) var(--space-4) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.page--app #ss-box[data-form="card"] > .ss-head { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); min-height: 0; }
+.page--app #ss-box[data-form="card"] .ss-title { font-size: var(--t-lg); }
+.page--app #ss-box[data-form="card"] .ss-note { font-size: var(--t-sm); color: var(--ink); }
+.page--app #ss-box[data-form="card"] .ss-acts { margin: var(--space-1) 0 0; flex-wrap: wrap; }
+
+/* ---- "You are here": the kicker, the skill, the pips */
+.page--app .here__kicker { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--here-ink); }
+.page--app .here__icon { display: inline-grid; flex: none; color: var(--here); }
+.page--app .here__icon svg { width: 1.1rem; height: 1.1rem; }
+.page--app .here__skill { margin: var(--space-1) 0 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); line-height: 1.2; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.page--app .pips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+.page--app .pips__pip { flex: none; width: 1.375rem; height: .625rem; border-radius: .3125rem; border: 2px solid var(--rule-strong); }
+.page--app .pips__pip.is-on { background: var(--ok); border-color: var(--ok); }
+@media (forced-colors: active) { .page--app .pips__pip { border-color: CanvasText; } .page--app .pips__pip.is-on { forced-color-adjust: none; background: CanvasText; } .page--app .ss-stops__dot { border-color: CanvasText; } }
+/* the two cards: "You are here" and, hanging under it, "Pick another problem" (one card to the eye) */
+.page--app :is(#here, #pick-panel) { padding: var(--space-3) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.page--app #pick-panel[data-wide] { padding: var(--space-4) var(--space-5) var(--space-5); }
+@media (max-width: 39.99rem) { .page--app #pick-panel[data-wide] { padding-inline: var(--space-4); } }
+.page--app #pick-panel:not([data-wide]) { gap: var(--space-2); }
+.page--app #pick-panel:not([data-wide]) .pick-fold > summary { border: 2px solid var(--go); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); min-height: 44px; background: var(--sheet); width: fit-content; max-width: 100%; }
+.page--app #pick-panel:not([data-wide]) .pick-fold > summary:hover { background: var(--go-soft); }
+.page--app #pick-panel:not([data-wide]) .pick-fold[open] > summary { margin-bottom: var(--space-3); }
+.page--app #pick-panel:not([data-wide]) .pick-fold__note { display: none; }
+.page--app #pick-panel:not([data-wide]) .problems { grid-template-columns: minmax(0, 1fr); }
+#view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--rule); box-shadow: none; }
+#view-practice > #here:not([hidden]) + #pick-panel:not([data-wide]) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+#view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: calc(-1 * var(--gap-2)); }   /* (one column: the column's gap is taken back, so the two touch) */
+@container app (min-width: 62rem) { #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; } }
+@container app (min-width: 62rem) {
+  /* at the opening the session's card and the picker's are one card too */
+  #view-practice > #ss-box[data-form="card"]:not([hidden]):has(+ #rv-slot-top[hidden] + #here[hidden] + #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--rule); box-shadow: none; }
+  #view-practice > #ss-box[data-form="card"]:not([hidden]) + #rv-slot-top[hidden] + #here[hidden] + #pick-panel:not([data-wide]) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+}
+
+/* ---- the sheet: a white card; the problem's head, the lines on the trail, the tools, the check row */
+#work { gap: 0; padding: 0 0 var(--space-4); background-color: var(--sheet); border-block: 1px solid var(--edge); }
+@media (min-width: 40rem) { #work { padding: 0 0 var(--space-5); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); } }
+#work > .sheet-head { min-height: 0; height: 0; padding: 0; justify-content: flex-start; }   /* (its heading is for a screen reader) */
+#work { --text-edge: calc(var(--gutter) + .5rem); }   /* one left edge: where a line's own text starts */
+#work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-start: var(--text-edge); margin-inline-end: var(--space-5); }
+#work > :is(.sample-undo, .boss-banner, .rg-tasks, .example-note, .which-pick, .ask, .sheet-tools, .gd, .explore-offer, .explore, .ss-sure, .check-row, .next-offer, .help-panel):not([hidden]) { margin-top: var(--space-3); }
+#work > .help-panel:empty { display: none; }
+#work > .help-panel { margin-inline: 0; padding: var(--space-4) var(--space-5) 0 var(--text-edge); border-top: 2px solid var(--rule); display: flex; flex-direction: column; gap: var(--space-4); }
+#work > .help-panel > .next { border-top: 0; padding-top: 0; margin-top: 0; }
+#work > .help-panel > .next + .next { border-top: 1px solid var(--rule); padding-top: var(--space-4); }
+/* the head: the verb as a small label over the math; the math breaks only before "=" or a sign that is not in parentheses */
+#work > .problem-line { margin-block: 0; padding: var(--space-4) 0 var(--space-3); min-height: 0; font-size: var(--t-problem); font-weight: 700; line-height: 1.2; text-wrap: wrap; }
+.page--app .problem-line > span > .verb:first-child, .page--app .problem-line > .verb:first-child { display: block; margin-bottom: var(--space-1); font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.page--app .problem-line .math-run { white-space: normal; }
+.page--app .problem-line .math-seg { white-space: nowrap; }
+#work > .speak-area { margin-block: calc(-1 * var(--space-2)) var(--space-2); margin-inline-start: calc(var(--text-edge) - var(--space-3)); }
+#work > .example-note:not([hidden]) { margin-top: 0; padding: 0 0 var(--space-2); }
+@container app (min-width: 48rem) {
+  /* on the head's own row, at its end (the line it reads) */
+  #work > .speak-area:has(button) { position: absolute; top: var(--space-3); right: var(--space-4); margin: 0; }
+  /* (the problem's own text reaches the button's place: the button drops under it, src/app.js headPlace) */
+  #work.speak-under > .speak-area:has(button) { position: static; margin-block: calc(-1 * var(--space-2)) var(--space-2); margin-inline: calc(var(--text-edge) - var(--space-3)) var(--space-5); }
+}
+#work > #lines { border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule); }
+/* a line: its number, its node on the trail, the line, its words */
+.page--app .row { min-height: var(--row); border-bottom: 1px solid var(--rule); position: relative; }
+.page--app .row:last-child { border-bottom: 0; }
+.page--app .gutter { position: relative; z-index: 1; grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) 1.625rem; align-items: center; justify-items: end; gap: var(--space-3); padding: 0 var(--space-2) 0 var(--space-2); align-self: stretch; }
+.page--app .num { font-family: var(--font-body); font-weight: 700; color: var(--ink-2); }   /* (its size: --t-xs, a little larger on a phone, as before) */
+.page--app .mark { position: relative; z-index: 1; width: 1.625rem; height: 1.625rem; border-radius: 50%; display: grid; place-items: center; }
+.page--app .mark svg { width: 1rem; height: 1rem; stroke-width: 3; }
+/* the trail: a segment above and below each node, down the whole line (its note included); green through lines that
+   follow, up to the amber stop; dashed through lines not checked yet */
+.page--app .row { --gpad: var(--space-2); grid-template-rows: minmax(var(--row), auto); }
+.page--app .row::before, .page--app .row::after { content: ''; position: absolute; left: calc(var(--gutter) - var(--gpad) - .8125rem - 2px); width: 0; border-left: 4px dashed var(--rule-strong); pointer-events: none; }
+.page--app .row::before { top: 0; height: calc(var(--row) / 2); }
+.page--app .row::after { top: calc(var(--row) / 2); bottom: -1px; }
+.page--app .row:first-child::before, .page--app .row:last-child::after { content: none; }
+.page--app .row.is-ok + .row:is(.is-ok, .is-wrong, .is-unreadable)::before, .page--app .row.is-ok:has(+ .row:is(.is-ok, .is-wrong, .is-unreadable))::after { border-left: 4px solid var(--ok); }
+.page--app .row.is-ok .mark, .page--app .sheet:not(.is-stale) .row.is-ok .mark { background: var(--ok); color: var(--on-celebrate); }
+.page--app .row.is-wrong .mark, .page--app .row.is-unreadable .mark { width: 1.625rem; height: 1.625rem; background: var(--mark); color: var(--on-mark); box-shadow: 0 0 0 4px var(--mark-soft); }
+.page--app .row:is(.is-unchecked, .is-after, .is-side) .mark { background: var(--sheet); border: 2px dashed var(--rule-strong); color: var(--ink-3); }
+.page--app .row:is(.is-unchecked, .is-after, .is-side) .mark .ico { visibility: hidden; }
+/* work changed since the check: every node waits again (dashed), as the words say */
+.page--app .sheet.is-stale .row::before, .page--app .sheet.is-stale .row::after { border-left: 4px dashed var(--rule-strong) !important; }
+.page--app .sheet.is-stale .row .mark { background: var(--sheet) !important; border: 2px dashed var(--rule-strong); box-shadow: none; color: var(--ink-3); }
+.page--app .sheet.is-stale .row .mark .ico { visibility: hidden; }
+@media (forced-colors: active) {
+  .page--app .row::before, .page--app .row::after { border-left-color: GrayText !important; }
+  .page--app .row.is-ok + .row:is(.is-ok, .is-wrong, .is-unreadable)::before, .page--app .row.is-ok:has(+ .row:is(.is-ok, .is-wrong, .is-unreadable))::after { border-left-color: CanvasText !important; }
+  .page--app .row .mark { forced-color-adjust: none; background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText; box-shadow: none; }
+  .page--app .row:is(.is-unchecked, .is-after, .is-side) .mark, .page--app .sheet.is-stale .row .mark { border-style: dashed; }
+}
+.page--app .line-input { padding: .5rem .5rem; font-size: var(--t-lg); line-height: 1.5; letter-spacing: .01em; }
+.page--app .look-line--mirror { padding: .5rem .5rem; letter-spacing: .01em; }
+/* the active line: a soft tint of the pen, its number in the pen's colour */
+.page--app .row:focus-within:not(.is-wrong) { background: var(--pen-soft); }
+.page--app .row:focus-within .num { color: var(--pen); }
+.page--app .line-input:focus { background: transparent; }
+/* "look again": the amber band; its words on a surface of their own, tied to the line by the band */
+.page--app .row.is-wrong { background: var(--mark-soft); box-shadow: none; }
+.page--app .row.is-wrong .row-note { margin: 0 var(--space-2); padding: .3rem .65rem; background: var(--sheet); border: 2px solid var(--mark); border-radius: var(--radius-pill); font-size: var(--t-xs); font-weight: 700; color: var(--warn); line-height: 1.2; }
+.page--app .row.is-after { box-shadow: none; }
+@container sheet (max-width: 29.99rem) { .page--app .row.is-wrong .row-note { width: fit-content; margin: 0 var(--space-2) var(--space-2); } }
+/* the tools and the check row */
+.page--app .sheet-tools { gap: var(--space-1) var(--space-2); position: relative; }
+#work > .sheet-tools { margin-inline-start: calc(var(--text-edge) - var(--space-3)); }
+/* a line's state in words at its end, where the sheet has room for them and a 28rem line (the node says it too; a
+   screen reader hears the node's words) */
+@container sheet (min-width: 48rem) {
+  .page--app .row-status, .page--app .sheet:not(.is-stale) .row.is-unchecked .row-status--unchecked { display: inline-flex; grid-column: 3; grid-row: 1; margin: 0 var(--space-2); padding: 0; border: 0; background: none; font-size: var(--t-xs); font-weight: 700; }
+  .page--app .row-status .ico { display: none; }
+  .page--app .row-status--ok { color: var(--ok); }
+  .page--app .row-status--unchecked { color: var(--ink-2); }
+  .page--app .row-status__words { text-transform: lowercase; }
+  .page--app .row-status__words::first-letter { text-transform: none; }
+}
+.page--app .sheet-tools > .sheet-more { position: relative; }
+.page--app .check-row { gap: var(--space-2) var(--space-3); padding-top: 0; align-items: center; }
+.page--app #btn-check, .page--app .check-row__next .btn--primary { min-height: 3.25rem; padding-inline: var(--space-6); font-size: var(--t-md); }
+
+/* ---- the coach's card (#feedback): amber for a line to look at again, plain for any other note */
+#feedback { gap: var(--space-3); margin: var(--space-4) var(--space-5) 0; padding: 0; }
+#work > #feedback:has(#feedback-body:empty):not(:has(.rg-after:not([hidden]), .tree-strip:not(:empty))) { display: none; }
+#work:is(.note-side, .note-under) > #feedback { padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
+#work:is(.note-side, .note-under) > #feedback:has(.verdict--wrong) { background: var(--warn-soft); border: 2px solid var(--mark); }
+.page--app .verdict--wrong h3 { color: var(--warn); font-size: var(--t-lg); }
+/* wide: in the right column, level with its line, tied to it by the connector (straight when level; when the line is
+   beside the cards above, it runs down the gap to the card) */
+#work.note-side > #feedback { position: absolute; left: calc(100% + var(--space-5) + 1px); top: var(--flag-y, 0px); width: var(--side-w); margin: 0; z-index: 2; }
+#work.note-side > #feedback:has(.verdict--wrong)::after { content: ''; position: absolute; pointer-events: none; left: calc(-1 * var(--space-5) - 3px); width: calc(var(--space-5) + 1px); top: calc(1.75rem - 2px); border-top: 4px solid var(--mark); }
+/* the opening only (the note under the cards): from the line's middle across half the gap, down, and across to the card */
+#work.note-side.note-elbow > #feedback:has(.verdict--wrong)::before { content: ''; position: absolute; pointer-events: none; left: calc(-1 * var(--space-5) - 3px); width: calc(var(--space-5) / 2); top: calc(var(--conn-y, 1.75rem) - 2px); height: calc(1.75rem - var(--conn-y, 1.75rem)); border-top: 4px solid var(--mark); border-right: 4px solid var(--mark); border-top-right-radius: 6px; }
+#work.note-side.note-elbow > #feedback:has(.verdict--wrong)::after { left: calc(-1 * var(--space-5) / 2 - 3px + 4px); width: calc(var(--space-5) / 2 - 3px); }
+@media (forced-colors: active) { #work.note-side > #feedback::before, #work.note-side > #feedback::after { border-color: CanvasText !important; } #work:is(.note-side, .note-under) > #feedback { border-color: CanvasText; } }
+/* narrow: directly under its line, inside the list (the line keeps the card's height as room under it) */
+#work.note-under { position: relative; }
+#work.note-under > #lines .row.has-note { margin-bottom: var(--note-h, 0px); }
+#work.note-under > #feedback { position: absolute; left: 0; right: 0; top: var(--flag-y, 0px); margin: 0; border-radius: 0; border-width: 0 0 1px 6px; z-index: 2; }
+#work.note-under > #feedback:has(.verdict--wrong) { border-width: 0 0 1px 6px; border-bottom-color: var(--rule); }
+/* finished work: the end note under the check row, in two columns when there is room */
+#work.is-solved > #feedback { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 2px solid var(--rule); margin-inline: var(--text-edge) var(--space-5); }
+@container app (min-width: 48rem) {
+  #work.is-solved #feedback-body { display: block; columns: 2; column-gap: var(--space-7); }
+  #work.is-solved #feedback-body > * { break-inside: avoid; margin-bottom: var(--space-3); }
+  #work.is-solved #feedback-body > .tree-note { break-after: column; }
+  #work.is-solved #feedback-body > :is(.nm-offer, .explain, .ck-why, .cl-why) { border-top: 0; padding-top: 0; }
+}
+@media (prefers-reduced-motion: no-preference) { #work.note-side #feedback-body > :is(.verdict, .coach, .look-box) { animation: note-in var(--dur-quick) var(--ease-out) both; } }
+
+/* ---- the opening: while the page's sample is untouched under the "You are here" card, Check my work waits (there is
+   nothing to check yet) and the card's Start is the one filled button; the first change of a line brings Check */
+#work.is-opening #btn-check { display: none; }
+
+/* ---- a phone */
+@media (max-width: 39.99rem) {
+  :root { --gutter: 3.75rem; }
+  #work { --text-edge: var(--space-4); }
+  #work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-end: var(--space-4); }
+  #work > .problem-line { font-size: var(--t-lg); }
+  .page--app .row { --gpad: var(--space-1); }
+  .page--app .gutter { gap: var(--space-2); padding-inline: var(--space-1); }
+  #feedback { margin-inline: var(--space-4); }
+  #work.note-under > #feedback { padding: var(--space-3) var(--space-4) var(--space-4); }
+  #work.is-solved > #feedback { margin-inline: var(--space-4); }
+}
