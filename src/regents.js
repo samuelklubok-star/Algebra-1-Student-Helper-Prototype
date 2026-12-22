@@ -218,6 +218,16 @@
     return m && has(C.errorTypes, m.errorType) ? m.errorType : 'computational';
   }
 
+  // Step A1: on a question that says "Round to ...", the engine no longer finishes the work on a right answer that is
+  // not written to the place (an exact value, more places than asked, a padded zero): the lines are fine, its state is
+  // 'incomplete' with the message 'fin-round', and the result carries `unrounded: true`. For a rater that response is
+  // complete with one rounding error, as it was while the engine still called it complete, so credit() reads it as
+  // finished work left unrounded. (A data list's statistic has said 'fin-round' since Part 4, also while another
+  // asked value is still missing: it does not carry the mark and earns what it did.)
+  function unrounded(R) {
+    return !!(R && R.ok && R.state === 'incomplete' && R.unrounded === true && R.problem && R.problem.round);
+  }
+
   function credit(item, R, lines, opts) {
     var C = cfg(opts && opts.config), K = C.credit, tc = teacherOf(item);
     var total = item && isInt(item.credits) ? item.credits : 0, of = Math.max(0, total - tc.credits);
@@ -235,7 +245,7 @@
     }
     if (tc.checks.length && stop > 0 && !(opts && opts.head)) {
       var headLines = lines.slice(0, stop), hr = safeCheck(item.text, headLines, checkOpts(item));
-      if (hr && hr.ok && hr.firstWrong < 0 && hr.firstUnreadable < 0 && hr.state === 'complete') {
+      if (hr && hr.ok && hr.firstWrong < 0 && hr.firstUnreadable < 0 && (hr.state === 'complete' || unrounded(hr))) {
         var hc = credit(item, hr, headLines, { config: opts && opts.config, head: true });
         hc.after = stop + 1;
         return hc;
@@ -264,12 +274,14 @@
     // ---- no line flagged
     if (R.firstWrong < 0) {
       if (R.firstUnreadable >= 0) { out.line = R.firstUnreadable + 1; return end('unreadable', 0); }
-      if (R.state === 'complete') {
+      var unr = unrounded(R);
+      if (R.state === 'complete' || unr) {
         out.finished = true;
-        // asked to round: an exact value, or one with more places than asked, is one rounding error
+        // asked to round: an exact value, or one with more places than asked, is one rounding error (the engine says so
+        // itself with 'fin-round'; notRounded() reads the line when the engine's rule is set back to finish such work)
         var li = -1;
         for (i = 0; i < R.lines.length; i++) if (norm(R.lines[i].raw)) li = i;
-        if (P && P.round && li >= 0 && mine >= need && notRounded(R.lines[li].raw, P.round.place)) {
+        if (P && P.round && li >= 0 && mine >= need && (unr || notRounded(R.lines[li].raw, P.round.place))) {
           out.line = li + 1; out.lines = [li + 1]; out.round = true;
           out.errors = [{ line: li + 1, mistake: K.roundMistake, type: 'rounding' }];
           return end('slip', of - K.each);
@@ -313,7 +325,7 @@
     if (tail.index === last && tail.type === 'rounding' && (tail.reason === 'rounding' || has(tail.tags, 'rounding-place'))) fin = true;   // a rounded answer, rounded another way
     else {
       var text = derive(P, lines[last]), dr = text ? safeCheck(text, [lines[last]]) : null;
-      if (dr && dr.ok && dr.firstWrong < 0 && dr.firstUnreadable < 0) fin = dr.state === 'complete';
+      if (dr && dr.ok && dr.firstWrong < 0 && dr.firstUnreadable < 0) fin = dr.state === 'complete' || unrounded(dr);
     }
     if (fin === null) {
       if (step) return end('step', 0);

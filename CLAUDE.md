@@ -38,7 +38,7 @@ this one describes the layout at more length, file by file. If they disagree, th
 ## Layout
 
 - `src/engine.js` – math engine. UMD (Node `require` / `window.StepCheck`),
-  depends on math.js and reads `src/steps-config.js` through a lazy getter (its `data` and `graph` sections), no DOM
+  depends on math.js and reads `src/steps-config.js` through a lazy getter (its `data`, `graph` and `rounding` sections), no DOM
   code. `StepCheck.terms(line)` lists a line's terms as
   written (exact numbers, never combined) for the pictures; `check()` never uses it.
   `StepCheck.rewrite(T, op)` writes the next line after one picture action (a zero pair,
@@ -444,6 +444,26 @@ this one describes the layout at more length, file by file. If they disagree, th
   named `exact-needed`; it was unreadable, RD11), and a value rounded the usual way (`roundedRight`, within half a place)
   right after the exact answer is a side line with note `rounded value` (the page's `note-rounded`), so the exact answer
   stands; a value cut short is still flagged.
+- Step A1, rounding (`checkRounded` in `src/engine.js`; cases `A1-…` in `test/cases.js`, and RD4, RD15, RD18, RD22
+  changed on purpose): on a problem that says "Round to …" the LAST line finishes the work only when it is written to
+  the place, with no digit past it (3.3 to the nearest tenth, 50 to the nearest ten; a zero at the end may be left off:
+  `rdWritten`). A last line that is the right value with more places (3.33, 3.333), padded (3.30) or, when rounding
+  changes it, exact (10/3) is NEVER flagged: every line stays ok, the state is `incomplete` with the existing message
+  `fin-round` ("Now round the answer to the place the problem asks for", Spanish in `src/strings.js`), and the result
+  carries `unrounded: true`. Lines before the last keep their rule (the calculator's value, then the answer: each
+  within half of the place), a value off in the last place (3.4) is still the slip `rounding`, "Round 62.1504 to the
+  nearest tenth" still flags 62.15, and exactly halfway the lower neighbour written to the place is accepted as before.
+  The note "rounded to …" (teacher view) is only on a line written to the place. The switches are the `rounding`
+  section of `src/steps-config.js`: `strictLast: true`, `exactFinishes: false`; `strictLast: false` with
+  `exactFinishes: true` gives every verdict as it was before the step (`test/run.js` checks every case of the rounding
+  group against its `was` copy, each switch alone, and no config). A data list's statistic (`checkData`) has rounded
+  this way since Part 4 and is unchanged. Who reads the new verdict: `src/regents.js` `credit()` counts an `unrounded`
+  result as finished work with one rounding error, exactly as before (`unrounded()`; `test/regents.js`);
+  `src/steps.js` `plan()` answers `{ ok: false, reason: 'round' }` when only the rounding is left, so "What's next?"
+  says the engine's sentence and never names a move from the line's shape (`test/steps.js`); the last question of
+  "Today's session" shows the engine's sentence by Check (`data-note="fin-round"`), as it does for a story's missing
+  equation; the check-up, the unlock check and the Quick review give one more try, as for any step on the way. Browser
+  checks: `E2E_ONLY=fixes-engine2` (English and Spanish) and `E2E_ONLY=session` (J2).
 - Keeping progress (trial step 4, `src/app.js` near the save code): "Have a save code?" on the Practice tab (`#pr-save`,
   `prSaveRender`, `prSaveLoad` through the tree box's `loadCode`; a closed `details` above "Pick a problem", until a code
   is loaded (it stays through the visit, so a Check moves nothing above line 1); the `prs-sum` key and the save box's words) and the
@@ -1521,7 +1541,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   the skeptic review: a line that only copies the question as shown (`givenOf`: one equation or expression, or a
   system's equations; never a story, a data list or the engine's own rewriting) or repeats a line is not work; "Round
   to ..." with a right answer left unrounded is one rounding error (`notRounded`, `credit.roundMistake`, the sentence
-  `rg-msg-round`); on an item with `teacherChecks`, when the lines above the first flagged or unreadable line are
+  `rg-msg-round`; since Step A1 the engine says so itself, `incomplete` with `fin-round` and `unrounded: true`, and
+  `unrounded()` reads that; `notRounded` reads the line when the engine's rule is set back); on an item with `teacherChecks`, when the lines above the first flagged or unreadable line are
   finished work by themselves, those lines are scored alone and `after` names the line left to the teacher
   (`rg-msg-full-above`)), `message()` / `teacherLine()` (which sentence), a pure `init` / `step` / `view` flow (pick,
   checked, next, stop, keep-going; nothing is ever taken away), `ending()` (what earned credit, the skills to

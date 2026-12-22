@@ -89,6 +89,18 @@
     //  - sdUnspecified: what "standard deviation" alone asks for: 'sample' (s), 'population' (σ) or 'either';
     //  - maxValues: a longer list is refused (the plots stay readable and the check stays quick).
     data: { strength: { strong: 0.8, weak: 0.5, none: 0.2 }, unroundedDecimals: 2, sdUnspecified: 'either', maxValues: 40 },
+    // Rounded answers (Step A1; the math engine reads this section, src/engine.js checkRounded), on a problem that
+    // says "Round to the nearest …":
+    //  - strictLast: the last line finishes the work only when it is written to the place, with no digit past it (3.3
+    //    to the nearest tenth). The right value with more places (3.33, 3.333) or padded (3.30) is never flagged: the
+    //    lines stay ok and the work is not finished yet, with the message "now round". false: any value within half of
+    //    the place finishes the work, as before the step;
+    //  - exactFinishes: the exact value (10/3) finishes a "Solve … Round to …" problem. false: it is treated like
+    //    3.33, never flagged and not finished yet. ("Round 62.1504 to the nearest hundredth" never took 62.1504.)
+    // strictLast: false with exactFinishes: true gives the verdicts as they were before Step A1. Lines before the last
+    // (the calculator's value, then the rounded answer) and a value off in the last place (3.4: flagged) follow neither
+    // switch. A data list's statistic (the `data` section above) has rounded this way since Part 4.
+    rounding: { strictLast: true, exactFinishes: false },
     // "Math words you can tap" (six improvements, Part 1, item 2; src/glossary.js reads this section, the words are
     // data/glossary.json): in one block of text (a problem line, a story, a hint, a skill description) at most
     // `perBlock` words get the dotted underline, each the first time it is written. "range" is the data meaning for a

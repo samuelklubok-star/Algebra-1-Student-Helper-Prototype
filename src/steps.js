@@ -3,7 +3,9 @@
  * work (or the problem), it plans the next move and gives four levels of help, none of which shows the next line:
  *   plan(P, fromText, opts) -> { ok: true, move, focus: { start, end } (a span of the normalized line to highlight),
  *     text (the normalized line), flip (an inequality whose sign turns), kind: 'statement' | 'expr' | 'factor' |
- *     'word' | 'system' } or { ok: false, reason: 'finished' | 'unknown' | 'special' }. An Evaluate problem's first plan
+ *     'word' | 'system' } or { ok: false, reason: 'finished' | 'unknown' | 'special' | 'round' }. 'round' (Step A1): on
+ *     a problem that says "Round to …" the work is right and only the rounding is left (the engine's 'fin-round'), so
+ *     no move is named from the line's shape; the page says the engine's own sentence. An Evaluate problem's first plan
  *     shows the expression alone with the letter marked; a system line with one letter left is planned like any
  *     one-letter equation; a letter in an exponent is never the quadratic formula (undo the number in front, then
  *     rewrite-form or read-table).
@@ -276,6 +278,16 @@
     if (!P || !P.ok) return { ok: false, reason: 'unknown' };
     var swp = fromText == null ? null : swapPlan(P, fromText, opts);
     if (swp) return swp;
+    // a problem that says "Round to …" (Step A1): the engine says every step is right and the answer only needs
+    // rounding ("x = 10/3" or "x = 3.33" when the tenth is asked). The line's shape would name a move that is not the
+    // next one (clear the fractions), so there is no move: the reason is 'round'. A data list's statistic keeps its
+    // own plan below.
+    if (P.round && P.kind !== 'data' && fromText != null) {
+      try {
+        var rq = S.check(P.raw, opts.lines || [fromText], opts.word ? { word: true } : undefined);
+        if (rq.ok && rq.firstWrong < 0 && rq.state === 'incomplete' && rq.messageKey === 'fin-round') return { ok: false, reason: 'round' };
+      } catch (e13) { /* plan on */ }
+    }
     // function notation (Algebra 1 plan, Part 3, item 12): the plan of the plain problem the rule stands for, from the
     // line with the function names resolved; a graph phrase (compare) has no move to plan
     // graphs (Part 4, item 15a; extension 6): the move a graph problem asks for: plot a point, draw or read the graph,

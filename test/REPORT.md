@@ -3,11 +3,12 @@
 Engine version 0.13.0, run 2026-12-22.
 
 ```
-Step cases: 1799
-  First wrong step found in the right place: 1799/1799 (100%)
-  Finished / unfinished state correct: 1799/1799 (100%)
-  Mistake type detected (where specified): 564/564 (100%)
-  Cases fully passing: 1799/1799 (100%)
+Step cases: 1835
+  First wrong step found in the right place: 1835/1835 (100%)
+  Finished / unfinished state correct: 1835/1835 (100%)
+  Mistake type detected (where specified): 565/565 (100%)
+  Cases fully passing: 1835/1835 (100%)
+Rounding switches (Step A1): 123 rounding cases as they were before the step with strictLast: false and exactFinishes: true (26 of them changed by the step), each switch alone, and no config: all pass
 Answer-leak guard: 615/615; picture facts (group, merged, picture) hold ids and written terms only: all pass
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
@@ -1088,7 +1089,7 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RD1 | rounding | the Regents form: both roots to the nearest hundredth, one line | none | none (complete) |  | pass |
 | RD2 | rounding | the roots in the other order, with = | none | none (complete) |  | pass |
 | RD3 | rounding | the formula filled in exactly, then the rounded roots | none | none (complete) |  | pass |
-| RD4 | rounding | the exact roots still pass on a rounded problem | none | none (complete) |  | pass |
+| RD4 | rounding | the exact roots on a rounded problem are never flagged, and not the answer yet (Step A1; was: complete) | none | none (incomplete) |  | pass |
 | RD5 | rounding | one root off by one in the last place (0.57 for 0.5616): reason rounding, named rounding-precision | line 2 | line 2 (wrong) | rounding-place | pass |
 | RD6 | rounding | rounded to the tenth when the hundredth is asked: reason rounding | line 1 | line 1 (wrong) | rounding-place | pass |
 | RD7 | rounding | guard: a value far from a root is not a rounding slip (the exact verdict stays) | line 1 | line 1 (wrong) |  | pass |
@@ -1099,14 +1100,14 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RD12 | rounding | guard: no rounding phrase on a number-only problem: 0.83 for 2.5 ÷ 3 stays wrong | line 1 | line 1 (wrong) |  | pass |
 | RD13 | rounding | a number-only problem: the setup, then a bare rounded number | none | none (complete) |  | pass |
 | RD14 | rounding | a number-only problem: "2.5 ÷ 3 ≈ 0.83" on one line (≈ read, the left side is the exact value) | none | none (complete) |  | pass |
-| RD15 | rounding | within half a hundredth: 0.833 is kept to more places, still within | none | none (complete) |  | pass |
+| RD15 | rounding | within half a hundredth: 0.833 is kept to more places, so it is fine and not rounded yet (Step A1; was: complete) | none | none (incomplete) |  | pass |
 | RD16 | rounding | just outside half a hundredth (0.825 for 0.8333): reason rounding | line 2 | line 2 (wrong) | rounding-place | pass |
 | RD17 | rounding | off by one in the last place (0.84): reason rounding | line 1 | line 1 (wrong) | rounding-place | pass |
-| RD18 | rounding | the exact value 5/6 still passes on a rounded number-only problem | none | none (complete) |  | pass |
+| RD18 | rounding | the exact value 5/6 on a rounded number-only problem is never flagged, and not the answer yet (Step A1; was: complete) | none | none (incomplete) |  | pass |
 | RD19 | rounding | a story with a numeric target: the setup line, then the rounded answer | none | none (complete) |  | pass |
 | RD20 | rounding | a linear equation: the exact line, then x ≈ to the hundredth | none | none (complete) |  | pass |
 | RD21 | rounding | intermediate rounding: x ≈ 62.15 on a line before the end is checked exactly | line 1 | line 1 (wrong) | rounded-early | pass |
-| RD22 | rounding | to the nearest tenth: within half a tenth (3.66 for 3.667) is accepted | none | none (complete) |  | pass |
+| RD22 | rounding | to the nearest tenth: within half a tenth (3.66 for 3.667) is not flagged, and not rounded to the tenth yet (Step A1; was: complete) | none | none (incomplete) |  | pass |
 | RD23 | rounding | to the nearest tenth: 3.6 for 3.667 is outside half a tenth (cut off, not rounded) | line 2 | line 2 (wrong) | rounding-place | pass |
 | RD24 | rounding | to the nearest whole number | none | none (complete) |  | pass |
 | RD25 | rounding | to 2 decimal places | none | none (complete) |  | pass |
@@ -1148,6 +1149,42 @@ Real student work: how often the engine agrees with a teacher's marking is in [r
 | RD61 | rounding | a vertex problem that asks to round is refused (exact answers here) | none | n/a |  | pass |
 | RD62 | rounding | an exponential function that asks to round is refused | none | n/a |  | pass |
 | RD63 | rounding | vertex form with a rounding phrase is refused | none | n/a |  | pass |
+| A1-1 | rounding | one place too many: 3.33 to the nearest tenth is not flagged and not finished (was: complete, with the note "rounded to the nearest tenth") | none | none (incomplete) |  | pass |
+| A1-2 | rounding | padded: 3.30 to the nearest tenth is not flagged and not finished (was: complete) | none | none (incomplete) |  | pass |
+| A1-3 | rounding | two places too many: 3.333 to the nearest tenth (was: complete) | none | none (incomplete) |  | pass |
+| A1-4 | rounding | "Round 62.1504 to the nearest hundredth": the padded 62.150 is not written to the hundredth (was: complete) | none | none (incomplete) |  | pass |
+| A1-5 | rounding | guard: 3.3 is written to the tenth, so it finishes the work and carries the note | none | none (complete) |  | pass |
+| A1-6 | rounding | guard: 3.4 for 3.333 is off in the last place: still flagged, reason rounding | line 1 | line 1 (wrong) | rounding-place | pass |
+| A1-7 | rounding | the exact value 10/3 is treated like 3.33: not flagged, not the answer yet (was: complete) | none | none (incomplete) |  | pass |
+| A1-8 | rounding | the exact value, the calculator value, then the answer: finished, and only the last line carries the note | none | none (complete) |  | pass |
+| A1-9 | rounding | the rounded answer, then a longer value under it: the last line decides (was: complete) | none | none (incomplete) |  | pass |
+| A1-10 | rounding | the bare number of a check-up answer: 3.33 alone (was: complete) | none | none (incomplete) |  | pass |
+| A1-11 | rounding | an exact decimal with a place too many: 3.25 when the tenth is asked (was: complete) | none | none (incomplete) |  | pass |
+| A1-12 | rounding | guard: the exact answer already sits at the place (2.5 to the tenth): finished | none | none (complete) |  | pass |
+| A1-13 | rounding | guard: rounding changes nothing, so the exact 5/2 is still the answer | none | none (complete) |  | pass |
+| A1-14 | rounding | the exact answer padded past the place: 2.50 when the tenth is asked (was: complete) | none | none (incomplete) |  | pass |
+| A1-15 | rounding | guard: a zero at the end may be left off (3 for 3.0 to the tenth) | none | none (complete) |  | pass |
+| A1-16 | rounding | guard: 3.0 to the tenth | none | none (complete) |  | pass |
+| A1-17 | rounding | to the nearest whole number: 7.0 is padded (was: complete) | none | none (incomplete) |  | pass |
+| A1-18 | rounding | to the nearest whole number: 6.7 is rounded to the tenth, within half of one (was: complete) | none | none (incomplete) |  | pass |
+| A1-19 | rounding | to the nearest ten: 47 for 46.67 is within half of ten but not a ten (was: complete) | none | none (incomplete) |  | pass |
+| A1-20 | rounding | guard: to the nearest ten, 50 | none | none (complete) |  | pass |
+| A1-21 | rounding | two roots, one of them left with a place too many (was: complete) | none | none (incomplete) |  | pass |
+| A1-22 | rounding | x = ±2.24 to the nearest tenth (was: complete) | none | none (incomplete) |  | pass |
+| A1-23 | rounding | the exact roots ±√5 on a rounded problem (was: complete) | none | none (incomplete) |  | pass |
+| A1-24 | rounding | a function value with a place too many (was: complete) | none | none (incomplete) |  | pass |
+| A1-25 | rounding | a money answer with a place too many (was: complete) | none | none (incomplete) |  | pass |
+| A1-26 | rounding | "2.5 ÷ 3 ≈ 0.833" on one line (was: complete) | none | none (incomplete) |  | pass |
+| A1-27 | rounding | Spanish: 3.33 a la décima (was: complete) | none | none (incomplete) |  | pass |
+| A1-28 | rounding | guard: Spanish, 3.3 a la décima | none | none (complete) |  | pass |
+| A1-29 | rounding | "Round 62.1504 to the nearest tenth": the padded 62.20 (was: complete) | none | none (incomplete) |  | pass |
+| A1-30 | rounding | "Round 45 to the nearest ten": 50.0 is padded (was: complete) | none | none (incomplete) |  | pass |
+| A1-31 | rounding | guard: a story still asks for its equation first, whatever the places of the answer | none | none (need-equation) |  | pass |
+| A1-32 | rounding | a story with its equation, then the answer padded (was: complete) | none | none (incomplete) |  | pass |
+| A1-33 | rounding | guard: the calculator value before the answer carries no note (RD45: both lines accepted) | none | none (complete) |  | pass |
+| A1-34 | rounding | guard: exactly halfway (3.25 to the tenth), the lower neighbour is still within half of the place and written to it: accepted as before | none | none (complete) |  | pass |
+| A1-35 | rounding | guard: an inequality with a rounding phrase stays exact, padded or not (RD38: no list of numbers to round) | none | none (complete) |  | pass |
+| A1-36 | rounding | guard: no rounding phrase, so nothing changes: the exact answer finishes | none | none (complete) |  | pass |
 | VF1 | vertex | completing the square, finished at the vertex form | none | none (complete) |  | pass |
 | VF2 | vertex | the expanded form is equal but not finished | none | none (incomplete) |  | pass |
 | VF3 | vertex | one squared group but two numbers: not finished yet | none | none (incomplete) |  | pass |
