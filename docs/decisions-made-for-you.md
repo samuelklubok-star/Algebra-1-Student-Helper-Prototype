@@ -59,3 +59,4 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **R2, headings: section 22 px, box or card 18 px, small 16 px, and 30 px for a sheet's own title.** "Today's session" is now a 22 px heading on both tabs.
 - **R2, "New to me" on the check-up card has its sparkle icon back,** so all three answers have one. "I can do this" stays the filled answer until step R6 makes the three equal.
 - **R2, two changes to how the older browser checks run, both on purpose:** they open the page with the calm sample off (they press the held-back buttons right away), and a check that presses Check on finished work a second time first re-enters the last line, because that is now the only way a student can check again.
+- **R2, a double click on "Check my work" does not skip the solved problem.** "Next problem" now appears exactly where Check was, so the second click of a double click would have pressed it; that click is ignored.
