@@ -2440,7 +2440,7 @@ body:has(> .page--app) { background: var(--desk); }
   /* the lines column keeps 36rem (algebra lines are short); the margin takes the rest, 21rem to 32rem, so a note reads at
      about 55 to 65 characters a line. (A percentage here is of the sheet's own width: its grid area for the padding,
      its padding box for the note and the hairline.) src/app.js marginWide() reads --margin-w to know the margin is on. */
-  #work { --margin-w: clamp(21rem, calc(100% - 36rem), 32rem); padding-inline-end: var(--margin-w); min-height: var(--work-min, auto); }
+  #work { --margin-w: clamp(21rem, calc(100% - 36rem), 31rem); padding-inline-end: var(--margin-w); min-height: var(--work-min, auto); }
   #view-practice > :not(#pick-panel) { max-width: 66rem; }
   /* the margin: plain paper (no grid) beyond one hairline */
   #work::after { content: ''; position: absolute; top: 0; bottom: 0; right: var(--margin-w); width: 1px; background: var(--rule); pointer-events: none; }
@@ -3049,6 +3049,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .masthead .lang-btn, .page--app .masthead .btn.lang-btn { color: var(--on-night); border-radius: var(--radius-pill); }
 .page--app .masthead .lang-btn:hover:not([disabled]) { color: var(--on-night); background: var(--night-pill); text-decoration: none; }
 .page--app .masthead .display-btn__icon { color: var(--on-night-2); }
+.page--app .masthead .eyebrow, .page--app .masthead .lede { color: var(--on-night-2); }
 .page--app .masthead :is(.display-btn, .code-btn)[aria-expanded="true"] { background: var(--night-pill); color: var(--on-night); }
 .page--app .masthead .pill { color: var(--on-night-2); border-color: var(--night-pill); }
 .page--app .masthead .dp { color: var(--ink); }

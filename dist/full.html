@@ -2015,7 +2015,7 @@ body:has(> .page--app) { background: var(--desk); }
 #feedback-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 #feedback-body:empty { display: none; }
 @container app (min-width: 57rem) {
-  #work { --margin-w: clamp(21rem, calc(100% - 36rem), 32rem); padding-inline-end: var(--margin-w); min-height: var(--work-min, auto); }
+  #work { --margin-w: clamp(21rem, calc(100% - 36rem), 31rem); padding-inline-end: var(--margin-w); min-height: var(--work-min, auto); }
   #view-practice > :not(#pick-panel) { max-width: 66rem; }
   #work::after { content: ''; position: absolute; top: 0; bottom: 0; right: var(--margin-w); width: 1px; background: var(--rule); pointer-events: none; }
   #work > #feedback { position: absolute; top: var(--flag-y, 9rem); right: 0; width: var(--margin-w); margin: 0; padding: 0 var(--space-5) var(--space-4); }
@@ -2461,6 +2461,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .masthead .lang-btn, .page--app .masthead .btn.lang-btn { color: var(--on-night); border-radius: var(--radius-pill); }
 .page--app .masthead .lang-btn:hover:not([disabled]) { color: var(--on-night); background: var(--night-pill); text-decoration: none; }
 .page--app .masthead .display-btn__icon { color: var(--on-night-2); }
+.page--app .masthead .eyebrow, .page--app .masthead .lede { color: var(--on-night-2); }
 .page--app .masthead :is(.display-btn, .code-btn)[aria-expanded="true"] { background: var(--night-pill); color: var(--on-night); }
 .page--app .masthead .pill { color: var(--on-night-2); border-color: var(--night-pill); }
 .page--app .masthead .dp { color: var(--ink); }

@@ -127,7 +127,7 @@
   .t-table th, .t-table td { padding-inline: .35rem; }
   /* the first column keeps an equation readable: a short one on one line, a long one on two at most; the table scrolls
      sideways inside its .table-wrap instead of breaking "5x − 7" across lines */
-  .t-table tbody th, #t-problems tbody th { width: auto; min-width: 9rem; }
+  .t-table tbody th, #t-problems tbody th { width: auto; min-width: 10.5rem; }   /* (10.5rem since the table's words are 16 px: "Solve 2(x + 3) = 14" on one line) */
   /* the slip's words keep a readable width (the table scrolls a little sideways) rather than a word a line */
   #t-problems .t-slip { min-width: 8rem; }
   /* the share is the two counts divided, so on a phone the counts carry it */
