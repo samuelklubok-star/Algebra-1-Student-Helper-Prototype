@@ -300,7 +300,7 @@ Strong: borders, icons, lit marks (3:1 on sheet, desk and its own soft fill). So
 
 | Region | Light strong / soft | Dark strong / soft | Strong on sheet (L / D) | ink-3 on soft (L / D) | Icon words on soft (L / D) |
 |---|---|---|---|---|---|
-| foundations | `#827d74` / `#f5efe6` | `#dbd4c7` / `#343027` | 4.09 / 10.15 | 5.91 / 5.46 | 14.71 / 11.45 |
+| foundations | `#343344` / `#efeef6` | `#dbd4c7` / `#2e2c4f` | 12.33 / 10.15 | 5.86 / 5.49 | 14.60 / 11.52 |
 | number | `#8c5d0a` / `#ffedd7` | `#f8c658` / `#3b2e14` | 5.70 / 9.40 | 5.90 / 5.50 | 14.69 / 11.54 |
 | expressions | `#036357` / `#d8f8f1` | `#67af99` / `#19372e` | 7.18 / 5.81 | 5.99 / 5.36 | 14.91 / 11.25 |
 | linear-equations | `#3363e0` / `#e9f0fe` | `#91b8fe` / `#243047` | 5.25 / 7.47 | 5.90 / 5.49 | 14.70 / 11.52 |
@@ -311,7 +311,7 @@ Strong: borders, icons, lit marks (3:1 on sheet, desk and its own soft fill). So
 | sequences | `#c25098` / `#feeaf4` | `#fca2ca` / `#422733` | 4.29 / 7.94 | 5.88 / 5.56 | 14.65 / 11.66 |
 | quadratics | `#dc3b45` / `#feebea` | `#fb608a` / `#44262c` | 4.42 / 5.08 | 5.88 / 5.59 | 14.64 / 11.74 |
 | statistics | `#2088b3` / `#e0f4ff` | `#89e3f7` / `#10363e` | 4.01 / 10.25 | 5.97 / 5.39 | 14.86 / 11.30 |
-| other | `#6e665f` / `#f7eee7` | `#c9bfb2` / `#352f27` | 5.63 / 8.24 | 5.90 / 5.50 | 14.69 / 11.53 |
+| other | `#5f5c7a` / `#f0eff5` | `#bdb9d6` / `#302e4c` | 6.37 / 7.88 | 5.91 / 5.38 | 14.71 / 11.29 |
 
 ### Tile kinds (pictures)
 
