@@ -15226,6 +15226,19 @@ async function teacherLookChecks(browser) {
       ok('teacher look: the new class\'s screen has one filled button, "Open my dashboard"', f1.join() === 'open-dashboard', f1.join());
       errors.push(...T.errors);
       await T.ctx.close();
+      // the first screens' words on what is behind them, in light and in dark: the bar, the cards, the teacher's tinted box
+      for (const dark of [false, true]) {
+        const C = await open(base + '/teacher', { dark });
+        const c0 = await contrastOf(C.page, ['#t-title', '.masthead .eyebrow', '#t-student-app', '#t-lede', '#t-for', '#t-student-url', '#signin-title', '#signin .t-sub', 'label[for="si-code"]', '#si-code-note', '#si-show', '#si-go', '#make-title', '#t-gate .t-facts li', '#btn-make',
+          '.t-more__title', '#t-links-title', '#maker-title', '#mk .t-sub', '.mk-label', '#t-unit .mk-pick', '#lk-title', '.lk-kinds legend', '.lk-kind label', '#cc-title', '.cc-intro', '#use-title', '#t-foot-line', '#t-foot-more summary']);
+        await C.page.click('#btn-make');
+        await C.page.waitForSelector('#made-code');
+        const c1 = await contrastOf(C.page, ['#made-title', '#t-made-only', '.t-cred dt', '#made-code', '#made-key', '#made-save', '.t-keep .field-note', '#made-copy', 'label[for="private-link"]', '#private-link', '#private-link-note', '#t-made-students', '#student-link-note', '#open-dashboard']);
+        const low = c0.concat(c1).filter((x) => x.c === null || x.c < 4.5);
+        ok('teacher look (' + (dark ? 'dark' : 'light') + '): on the sign-in screen and the new class\'s screen every kind of text reads at 4.5:1 or more on what is behind it, the teacher\'s tinted box too (' + (c0.length + c1.length) + ' places)', low.length === 0, JSON.stringify(low));
+        errors.push(...C.errors);
+        await C.ctx.close();
+      }
     }
 
     // ---- B. the dashboard at 1366 x 768: the band, the totals, what the first window shows
@@ -15386,12 +15399,15 @@ async function teacherLookChecks(browser) {
         Array.from(document.querySelectorAll('input[type="text"], input[type="password"], select, textarea')).forEach((e) => { if (!e.getClientRects().length) return; const b = e.getBoundingClientRect(); if (b.right > innerWidth - 15 || b.left < 15) out.push((e.id || e.tagName) + ' ' + Math.round(b.left) + '-' + Math.round(b.right)); });
         return { out, side: document.documentElement.scrollWidth <= innerWidth };
       });
-      let f = await fits();
-      ok('teacher look (' + c.tag + '): the sign-in screen has no page scroll sideways and nothing leaves its box', f.side && f.out.length === 0, JSON.stringify(f));
+      // every control a finger presses is 44 px tall (a checkbox or a radio by its row)
+      const small = () => p.evaluate(() => Array.from(document.querySelectorAll('#t-page button, #t-page a.btn, #t-page select, #t-page input:not([type="checkbox"]):not([type="radio"]), #t-page textarea, #t-page summary, #t-page .lk-kind, #t-page .mk-check'))
+        .filter((e) => e.getClientRects().length).map((e) => ({ id: e.id || e.className || e.tagName, h: Math.round(e.getBoundingClientRect().height) })).filter((x) => x.h < 44));
+      let f = await fits(), sm = await small();
+      ok('teacher look (' + c.tag + '): the sign-in screen has no page scroll sideways, nothing leaves its box, and every button, field and fold is at least 44 px tall', f.side && f.out.length === 0 && sm.length === 0, JSON.stringify({ f, sm }));
       await p.click('#btn-make');
       await p.waitForSelector('#made-code');
-      f = await fits();
-      ok('teacher look (' + c.tag + '): the new class\'s screen: the code and the key stay inside their card, no page scroll sideways', f.side && f.out.length === 0, JSON.stringify(f));
+      f = await fits(); sm = await small();
+      ok('teacher look (' + c.tag + '): the new class\'s screen: the code and the key stay inside their card, no page scroll sideways, every button and field at least 44 px tall', f.side && f.out.length === 0 && sm.length === 0, JSON.stringify({ f, sm }));
       await p.evaluate((h) => { window.location.hash = h; }, dashOf(W).split('#')[1]);
       await p.waitForSelector('#t-mistakes');
       f = await fits();
