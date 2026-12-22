@@ -2015,8 +2015,8 @@ body:has(> .page--app) { background: var(--desk); }
 #feedback-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 #feedback-body:empty { display: none; }
 @container app (min-width: 57rem) {
-  #work { --margin-w: clamp(21rem, calc(100% - 36rem), 31rem); padding-inline-end: var(--margin-w); min-height: var(--work-min, auto); }
-  #view-practice > :not(#pick-panel) { max-width: 66rem; }
+  #work { --margin-w: clamp(21rem, calc(100% - 39rem), 31rem); padding-inline-end: var(--margin-w); min-height: var(--work-min, auto); }
+  #view-practice > :not(#pick-panel) { max-width: 70rem; }
   #work::after { content: ''; position: absolute; top: 0; bottom: 0; right: var(--margin-w); width: 1px; background: var(--rule); pointer-events: none; }
   #work > #feedback { position: absolute; top: var(--flag-y, 9rem); right: 0; width: var(--margin-w); margin: 0; padding: 0 var(--space-5) var(--space-4); }
   #work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-end: var(--space-5); }
