@@ -98,7 +98,8 @@ that into credits, the way the Rating Guide's General Rules do.
    right but was never rounded (the exact roots, or more decimal places than asked), that is one rounding error; the
    student reads "Round your answer the way the question asks to earn more." The checker says the same on the sheet:
    no line is marked, and the work is not finished until the answer is written to that place ("Now round the answer
-   to the place the problem asks for").
+   to the place the problem asks for"). An answer that IS rounded to the place never loses this credit, whatever
+   else is on its line: both roots written as x ≈ ±2.2, or the work and the answer on one line (2.5 ÷ 3 ≈ 0.83).
 3. **One conceptual error earns half credit** (1 of 2, 2 of 4, 3 of 6), when the rest follows. A conceptual error
    and another slip both count (for example 1 of 4). The same conceptual error made twice counts once. Two different
    conceptual errors: no credit from this rule.
