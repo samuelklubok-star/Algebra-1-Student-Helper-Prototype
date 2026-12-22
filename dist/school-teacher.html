@@ -1847,7 +1847,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .hp-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: 0 0 var(--space-2); }
 .hp-lines { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: grid; gap: var(--space-1); }
 .hp-line { overflow-wrap: anywhere; }
-.hp-summary p, .hp-clean, .hp-more { margin: var(--space-1) 0; }
+.hp-clean, .hp-more { margin: var(--space-1) 0; }
 .hp-all { margin: 0; padding-left: var(--space-5); }
 .hp-print-all { display: none; }
 .hp-face { list-style: none; padding: 0; margin: 0 0 var(--space-2); display: grid; gap: var(--space-2); }
@@ -2184,7 +2184,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .hud-next { border-top-style: solid; }
 .page--app .quest, .page--app .missions-box, .page--app .tools-box { background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: var(--space-4) 0 0; }
 .page--app .quest h3, .page--app .missions-box h3, .page--app .tools-box h3 { font-size: var(--t-lg); font-weight: 700; }
-.page--app .quest h3 .ico, .page--app .quest-icon { display: none; }
+.page--app .quest h3 .ico { display: none; }
 .page--app .tool { border-radius: var(--radius); }
 .page--app .tool.is-earned { background: none; }
 .page--app .save { background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: var(--space-4) 0 0; }
@@ -2205,7 +2205,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .ss-line { font-size: var(--t-xs); }
 .page--app .ss-line__step[aria-current="step"] { font-weight: 700; }
 .page--app .ss-step-title, .page--app #ss-step-title { font-size: var(--t-xl); font-weight: 700; }
-.page--app .ss-practiced, .page--app .ss-idea, .page--app .ss-closing { background: none; border: 0; border-left: 2px solid var(--rule-strong); border-radius: 0; }
+.page--app .ss-practiced, .page--app .ss-idea { background: none; border: 0; border-left: 2px solid var(--rule-strong); border-radius: 0; }
 .page--app .rv { background: var(--sheet); border: 1px solid var(--rule); border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
 .page--app .rv h3 { font-weight: 700; }
 .page--app .rv-worked, .page--app .rv-yours { background: none; border: 0; border-left: 1px solid var(--rule-strong); border-radius: 0; }
@@ -2316,7 +2316,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .exm-steps > li::before { content: counter(exm); content: counter(exm) / ''; position: absolute; left: -1.75rem; top: .1em; width: 1.25rem; text-align: right; font-family: var(--font-body); color: var(--ok); }
 .page--app :is(#ss-box, .rv) .exm-steps { padding-left: 0; }
 .page--app :is(#ss-box, .rv) .exm-steps > li::before { left: calc(-1 * var(--space-4) - var(--gutter) + var(--space-2)); width: calc(var(--gutter) - var(--space-4)); }
-.page--app .ss-idea, .page--app .ss-practiced, .page--app .ss-closing { border-left: 0; padding-left: 0; }
+.page--app .ss-idea, .page--app .ss-practiced { border-left: 0; padding-left: 0; }
 .page--app .ss-idea { list-style: none; }
 .page--app .ss-idea__line { position: relative; }
 .page--app .ss-idea__line::before { content: '\2013'; content: '\2013' / ''; position: absolute; left: calc(-1 * var(--space-4) - var(--space-3)); color: var(--ink-3); }
@@ -2696,6 +2696,48 @@ a { color: var(--go-ink); }
 @media (hover: none) { .page--app .lost-line .lost-line__icon { opacity: 1; } }
 @media (forced-colors: active) { .page--app .lost-line { border-color: transparent; text-decoration-color: LinkText; } .page--app .lost-line .lost-line__icon { opacity: 1; } .page--app .lost-line[aria-expanded="true"] { box-shadow: none; outline: 2px solid Highlight; outline-offset: 1px; } }
 .page--app .coach > figure.hint :is(.pm-pics, .pic, .pic-frame) { max-width: 100%; }
+.page--app .solved-band { gap: var(--space-3); align-items: flex-start; padding: var(--space-4); background: var(--ok-soft); border: 2px solid var(--ok); border-radius: var(--radius-lg); }
+.page--app .solved-band > .verdict-icon { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%; background: var(--celebrate) !important; color: var(--on-celebrate); }
+.page--app .solved-band > .verdict-icon svg { width: 1.6rem; height: 1.6rem; stroke-width: 3; }
+.page--app .solved-band h3 { color: var(--ink); font-size: var(--t-lg); }
+.page--app .solved-band > div { min-width: 0; }
+.page--app .band-xp, .page--app .band-total { margin: var(--space-2) 0 0; font-size: var(--t-sm); color: var(--ink); overflow-wrap: anywhere; }
+.page--app .xp-chip { display: inline; margin-inline: .15em 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: .1rem .6rem; border-radius: var(--radius-pill); background: var(--celebrate); color: var(--on-celebrate); font-weight: 700; white-space: nowrap; }
+.page--app .band-pips { margin-top: var(--space-2); color: var(--ink); }
+.page--app .band-next { margin-top: var(--space-3); }
+.page--app .band-next .btn--primary { min-height: 3.25rem; padding-inline: var(--space-6); font-size: var(--t-md); }
+#work.is-solved #feedback-body > :is(.solved-band, .band-next) { column-span: all; }
+@media (forced-colors: active) { .page--app .solved-band { border-color: CanvasText; } .page--app .solved-band > .verdict-icon, .page--app .xp-chip { forced-color-adjust: none; background: CanvasText !important; color: Canvas; } }
+.page--app .tree-note.skill-block { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); font-size: var(--t-sm); color: var(--ink); padding: var(--space-4); background: var(--sheet); border: 2px solid var(--ok); border-radius: var(--radius-lg); column-span: all; min-width: 0; }
+.page--app .skill-block__title { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.25; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.page--app .skill-block__title .cele__burst, .page--app .skill-block__stamp { flex: none; align-self: flex-start; margin-top: .15em; padding: 0 var(--space-2); border: 2px solid var(--ok); border-radius: var(--radius); background: none; color: var(--ok); transform: rotate(-4deg); font-family: var(--font-heading); font-size: var(--t-sm); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.5; }
+.page--app .skill-block__cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3) var(--space-6); min-width: 0; }
+.page--app .skill-block .skill-block__actions { flex: 1 1 16rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; margin: 0; }
+.page--app .skill-block .skill-block__actions > .btn { margin: 0; }
+.page--app .skill-block .skill-block__xp { flex: 1 1 14rem; max-width: 24rem; min-width: 0; margin: 0; }
+.page--app .skill-block__open { display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; text-align: start; white-space: normal; }
+.page--app .skill-block__open .btn__icon { flex: none; }
+.page--app .skill-block > .save-line { margin: 0; }
+.page--app .skill-block__copied:empty { display: none; }
+.page--app .skill-block__copied { flex-basis: 100%; margin: 0; }
+.page--app .ledger { margin: 0; font-size: var(--t-sm); }
+.page--app .ledger__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) 0; border-bottom: 1px solid var(--rule); }
+.page--app .ledger__row > dt { min-width: 0; overflow-wrap: anywhere; color: var(--ink-2); }
+.page--app .ledger__row > dd { margin: 0; flex: none; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.page--app .ledger__row:last-child { border-bottom: 2px solid var(--ink-2); }
+.page--app .skill-block .ledger__total { margin: var(--space-1) 0 0; font-weight: 700; }
+@media (forced-colors: active) { .page--app .skill-block { border-color: CanvasText; } .page--app .skill-block__title .cele__burst, .page--app .skill-block__stamp { border-color: CanvasText; color: CanvasText; } }
+.page--app .ss-close__head { justify-content: flex-start; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
+.page--app .ss-close__head > .ss-close__disc { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--celebrate); color: var(--on-celebrate); }
+.page--app .ss-close__disc svg { width: 1.6rem; height: 1.6rem; stroke-width: 3; }
+.page--app .ss-close__head > .ss-title, .page--app #ss-box .ss-close__head > .ss-title { flex: 1 1 auto; min-width: 0; margin: 0; font-family: var(--font-heading); font-size: var(--t-xl); line-height: 1.2; overflow-wrap: anywhere; }
+.page--app .ss-close__progress { margin: var(--space-1) 0 0; }
+.page--app .ss-close__progress--row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin: var(--space-3) 0; }
+.page--app .ss-close__skill { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--t-md); color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.page--app .ss-close__pips { margin: 0; }
+.page--app .ss-code { margin: var(--space-4) 0; padding: var(--space-4); max-width: 34rem; background: var(--sheet-2); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
+.page--app .ss-code__title { margin: 0 0 var(--space-2); }
+@media (forced-colors: active) { .page--app .ss-close__head > .ss-close__disc { forced-color-adjust: none; background: CanvasText; color: Canvas; } .page--app .ss-code { border-color: CanvasText; } }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
@@ -17225,6 +17267,8 @@ StepCheckBoot.add("strings.js", (function () {
     'ab-formula-key': 'Formula key',
     'ab-formula-key-tip': 'When factoring is hard, the quadratic formula works on every quadratic.',
     'game-xp': '+{n} XP in all.', 'game-xp-with-check': '+{n} XP in all, with +{a} for checking your work.',
+    'lg-aria': 'XP from this problem', 'lg-check': 'Checking your work', 'lg-solve-alone': 'Solved on your own', 'lg-solve-help': 'Solved with help', 'lg-solve-given': 'Solved with line 1 done for you',
+    'lg-solve-answer': 'The answer alone', 'lg-skill': 'Skill finished', 'lg-quest': 'Today’s quest', 'lg-launch': 'Mission launch',
     'game-ability': 'New tool for your toolbox: {name}.',
     'game-quest': 'Today’s quest is done.',
     'game-quest-session': 'Today’s quest is done. Your session keeps going.',
@@ -18875,6 +18919,8 @@ StepCheckBoot.add("strings.js", (function () {
     'ab-formula-key': 'Llave de la fórmula',
     'ab-formula-key-tip': 'Cuando factorizar es difícil, la fórmula cuadrática funciona con toda cuadrática.',
     'game-xp': '+{n} XP en total.', 'game-xp-with-check': '+{n} XP en total, con +{a} por revisar tu trabajo.',
+    'lg-aria': 'XP de este problema', 'lg-check': 'Revisar tu trabajo', 'lg-solve-alone': 'Resuelto por tu cuenta', 'lg-solve-help': 'Resuelto con ayuda', 'lg-solve-given': 'Resuelto con la línea 1 ya hecha',
+    'lg-solve-answer': 'Solo la respuesta', 'lg-skill': 'Habilidad terminada', 'lg-quest': 'El reto de hoy', 'lg-launch': 'Lanzamiento de misión',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
     'game-quest': 'El reto de hoy está terminado.',
     'game-quest-session': 'El reto de hoy está terminado. Tu sesión sigue.',
@@ -40825,7 +40871,14 @@ StepCheckBoot.add("app.js", (function () {
   function nextWinFocus(r) {
     if (!r || !r.ok || r.state !== 'complete' || clWaits(r) || inWaits(r)) return;
     var b = $('next-win');
-    if (b) b.focus();
+    if (!b) return;
+    var band = bandOn() ? document.querySelector('#feedback-body > .solved-band') : null;
+    if (!band || !window.scrollBy) { b.focus(); return; }
+    try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); }
+    var ih = window.innerHeight || document.documentElement.clientHeight, pad = 8, top = band.getBoundingClientRect().top, bottom = b.getBoundingClientRect().bottom, dy = 0;
+    if (top < pad) dy = top - pad;
+    else if (bottom > ih - pad) dy = Math.min(bottom - ih + pad, top - pad);
+    if (dy) window.scrollBy(0, dy);
   }
   function nextProblem() {
     if (linkNextHook()) return;
@@ -40891,6 +40944,7 @@ StepCheckBoot.add("app.js", (function () {
     for (i = 0; i < body.children.length; i++) if (body.children[i].classList.contains('verdict--ok')) solved = true;
     work.classList.toggle('is-solved', solved);
     if (!solved) return;
+    if (bandOn()) { solvedBand(body); return; }
     var nx = body.querySelector('.coach-actions.ss-fb') || body.querySelector('.coach-actions.next-win:not(.next-win--end)');
     if (nx && body.querySelector('.cl-why input[name="cl-why"]:not([disabled])')) nx = null;
     if (nx) {
@@ -40900,7 +40954,7 @@ StepCheckBoot.add("app.js", (function () {
     }
   }
   function checkOrNext() {
-    var b = $('btn-check'), nx = b && b.parentNode.querySelector('.check-row__next button');
+    var b = $('btn-check'), nx = b && (b.parentNode.querySelector('.check-row__next button') || ($('feedback-body') && $('feedback-body').querySelector('.band-next .btn--primary, .band-next button')));
     return b && b.getClientRects().length ? b : nx || b;
   }
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
@@ -43123,7 +43177,7 @@ StepCheckBoot.add("app.js", (function () {
     var N = state.treeNote;
     if (!leaving && N && N.key === H.tkey && N.key === problemKey()) {
       changes.forEach(function (c) { if (c.now === 'done' && N.done.indexOf(c.id) < 0) N.done.push(c.id); else if (c.was === 'locked' && c.now !== 'locked' && N.opened.indexOf(c.id) < 0) N.opened.push(c.id); });
-      if (g && N.game) { N.game.xp += g.xp; N.game.abilities = N.game.abilities.concat(g.abilities); }
+      if (g && N.game) { N.game.xp += g.xp; N.game.abilities = N.game.abilities.concat(g.abilities); N.game.parts = (N.game.parts || []).concat(g.parts || []); }
     }
   }
   var liveQuietTimer = null;
@@ -43270,17 +43324,95 @@ StepCheckBoot.add("app.js", (function () {
     if (state.treeNote && state.treeNote.key === problemKey()) {
       state.treeNote.view = PG.view(tree.cat, tree.prog, state.treeNote.skill, today());
       changes.forEach(function (c) { if (c.now === 'done') state.treeNote.done.push(c.id); else if (c.was === 'locked') state.treeNote.opened.push(c.id); });
-      if (g2 && state.treeNote.game) { state.treeNote.game.xp += g2.xp; state.treeNote.game.abilities = state.treeNote.game.abilities.concat(g2.abilities); }
+      if (g2 && state.treeNote.game) { state.treeNote.game.xp += g2.xp; state.treeNote.game.abilities = state.treeNote.game.abilities.concat(g2.abilities); state.treeNote.game.parts = (state.treeNote.game.parts || []).concat(g2.parts || []); }
     }
     return moment;
+  }
+  function bandOn() { return !coreOn(); }
+  function xpWords(Gn) {
+    var out = { solve: null, total: null, all: 0 };
+    if (!Gn) return out;
+    if (Gn.why) out.solve = t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : Gn.why === 'answer' ? 'game-xp-answer' : 'game-xp-alone', { n: Gn.solveXp });
+    out.all = Gn.xp + (Gn.pre || 0);
+    if (out.all && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) out.total = Gn.pre ? t('game-xp-with-check', { n: out.all, a: Gn.pre }) : t('game-xp', { n: out.all });
+    return out;
+  }
+  function xpChipLine(words, n, cls) {
+    var token = '+' + n + ' XP', i = words.indexOf(token), p = h('p', { class: cls });
+    if (i < 0) { p.textContent = words; return p; }
+    if (i > 0) p.appendChild(h('span', { text: words.slice(0, i) }));
+    p.appendChild(h('span', { class: 'xp-chip', 'data-xp': String(n), text: token }));
+    if (words.slice(i + token.length)) p.appendChild(h('span', { text: words.slice(i + token.length) }));
+    return p;
+  }
+  function solvedBand(body) {
+    var v = null, i;
+    for (i = 0; i < body.children.length; i++) if (body.children[i].classList.contains('verdict--ok')) v = body.children[i];
+    if (!v || !bandOn()) return;
+    v.classList.add('solved-band');
+    var col = v.querySelector(':scope > div') || v, N = state.treeNote, mine = progReady() && N && N.key === problemKey();
+    if (mine && N.game) {
+      var XW = xpWords(N.game), ledger = N.done.length > 0;
+      if (XW.solve) col.appendChild(xpChipLine(XW.solve, N.game.solveXp, 'band-xp'));
+      if (XW.total && !ledger) col.appendChild(h('p', { class: 'band-total', id: 'band-total', 'data-xp': String(XW.all), text: XW.total }));
+    }
+    if (mine && N.skill && featureOn('tree')) add(col, ownPips(N.skill, 'band-pips'));
+    var nx = body.querySelector('.coach-actions.ss-fb') || body.querySelector('.coach-actions.next-win:not(.next-win--end)');
+    if (nx && !body.querySelector('.cl-why input[name="cl-why"]:not([disabled])') && v.nextSibling !== nx) body.insertBefore(nx, v.nextSibling);
+    if (nx) nx.classList.add('band-next');
+  }
+  function skillBlock(N, lines) {
+    var sec = h('section', { class: 'tree-note skill-block', id: 'skill-block', 'aria-labelledby': 'skill-block-title' });
+    var first = celeSkillLine(N.done[0]), title = h('h4', { class: 'skill-block__title tree-note__done', id: 'skill-block-title' });
+    if (typeof first === 'string') title.textContent = first;
+    else { title.className = 'skill-block__title ' + first.className; while (first.firstChild) title.appendChild(first.firstChild); if (first.style.cssText) title.style.cssText = first.style.cssText; }
+    if (!title.querySelector('.cele__burst')) title.insertBefore(h('span', { class: 'skill-block__stamp', 'aria-hidden': 'true', text: t('stamp-done') }), title.firstChild);
+    sec.appendChild(title);
+    N.done.slice(1).forEach(function (id) { var l = celeSkillLine(id); sec.appendChild(typeof l === 'string' ? h('p', { class: 'skill-block__also tree-note__done', text: l }) : l); });
+    var sl = saveLineFor(N.done), acts = h('div', { class: 'skill-block__actions' }), xpCol = h('div', { class: 'skill-block__xp' }), note = null;
+    if (sl) {
+      var code = saveCode();
+      note = h('p', { class: 'field-note skill-block__copied', id: 'sb-copy-note', role: 'status' });
+      sec.appendChild(sl);
+      acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'sb-copy', 'data-fk': 'sb-copy', onclick: function () {
+        saveSeen();
+        var done = function (ok) { note.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); };
+        try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+      } }, t('save-copy')));
+    }
+    if (N.opened.length) {
+      N.opened.forEach(function (id) {
+        acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost skill-block__open', 'data-id': id, 'data-fk': 'sb-open-' + id, onclick: function () { selectSkill(id, true); } },
+          iconAs('tree', 'btn__icon'), h('span', { text: t('tree-fb-opened', { skill: skillName(id) }).replace(/[.。]\s*$/, '') })));
+      });
+      N.opened.forEach(function (id) { var w = t('tree-fb-opened', { skill: skillName(id) }), k = lines.indexOf(w); if (k >= 0) lines.splice(k, 1); });
+    }
+    if (note) acts.appendChild(note);
+    var Gn = N.game, rows = [];
+    if (Gn) {
+      if (Gn.pre) rows.push({ k: 'check', xp: Gn.pre });
+      (Gn.parts || []).forEach(function (pt) { rows.push({ k: pt.k === 'solve' ? 'solve-' + (Gn.why || 'alone') : pt.k, xp: pt.xp }); });
+    }
+    var sum = rows.reduce(function (a, x) { return a + x.xp; }, 0);
+    if (Gn && rows.length && sum === Gn.xp + (Gn.pre || 0)) {
+      var dl = h('dl', { class: 'ledger', id: 'ledger', 'aria-label': t('lg-aria') });
+      rows.forEach(function (x) { dl.appendChild(h('div', { class: 'ledger__row', 'data-k': x.k }, h('dt', { text: t('lg-' + x.k) }), h('dd', { 'data-xp': String(x.xp), text: '+' + x.xp + ' XP' }))); });
+      xpCol.appendChild(dl);
+      var XWt = xpWords(Gn);
+      xpCol.appendChild(h('p', { class: 'band-total ledger__total', id: 'band-total', 'data-xp': String(sum), text: XWt.total || t('game-xp', { n: sum }) }));
+    }
+    if (acts.firstChild || xpCol.firstChild) sec.appendChild(h('div', { class: 'skill-block__cols' }, acts.firstChild ? acts : null, xpCol.firstChild ? xpCol : null));
+    return sec;
   }
   function treeNoteBox(body) {
     var N = state.treeNote;
     if (!progReady() || !N || N.key !== problemKey()) return;
-    var lines = [], v = N.view, card = !!stripText();
-    N.done.forEach(function (id) { lines.push(celeSkillLine(id)); });
-    var sl = saveLineFor(N.done);
-    if (sl) lines.push(sl);
+    var lines = [], v = N.view, card = !!stripText(), blockHere = bandOn() && N.done.length > 0;
+    if (!blockHere) {
+      N.done.forEach(function (id) { lines.push(celeSkillLine(id)); });
+      var sl = saveLineFor(N.done);
+      if (sl) lines.push(sl);
+    }
     if (!v || v.status === 'soon') {  }
     else if (N.done.indexOf(N.skill) < 0 && v.status !== 'done' && v.status !== 'refresh') {
       var left = TE && TE.leftToDo ? TE.leftToDo(v) : ['explain'], explain = v.clean >= v.need && v.needExplanation && !v.explained && left.length === 1 && left[0] === 'explain';
@@ -43295,10 +43427,11 @@ StepCheckBoot.add("app.js", (function () {
       Gn.abilities.forEach(function (a) { lines.push(t('game-ability', { name: t('ab-' + a) })); });
       if (Gn.quest) lines.push(t(Gn.questSession ? 'game-quest-session' : 'game-quest'));
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
-      if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : Gn.why === 'answer' ? 'game-xp-answer' : 'game-xp-alone', { n: Gn.solveXp }));
-      var xpAll = Gn.xp + (Gn.pre || 0);
-      if (xpAll && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(Gn.pre ? t('game-xp-with-check', { n: xpAll, a: Gn.pre }) : t('game-xp', { n: xpAll }));
+      var XW = xpWords(Gn);
+      if (!bandOn()) { if (XW.solve) lines.push(XW.solve); if (XW.total) lines.push(XW.total); }
     }
+    var block = bandOn() && N.done.length ? skillBlock(N, lines) : null;
+    if (block) body.appendChild(block);
     if (!lines.length) return;
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true' }, icon('tree')));
     var col = h('div');
@@ -44322,34 +44455,36 @@ StepCheckBoot.add("app.js", (function () {
     var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null, why: clean ? 'alone' : 'help', solveXp: GM.config.xp[kind] || 0 };
     var A0 = state.attempt && state.attempt.key === problemKey() ? state.attempt : null;
     note.pre = A0 ? (A0.xpTry || 0) : 0;
-    gameXp(kind);
+    note.parts = [];
+    var earn = function (k, xpKind) { var b0 = tree.meta.xp; gameXp(xpKind); if (tree.meta.xp !== b0) note.parts.push({ k: k, xp: tree.meta.xp - b0 }); };
+    earn('solve', kind);
     tree.meta.solved = (tree.meta.solved || 0) + 1;
     if (!clean) tree.meta.helped = (tree.meta.helped || 0) + 1;
     var m = GM.dayDone(tree.meta, today());
     if (m.streak !== tree.meta.streak || m.streakDay !== tree.meta.streakDay) note.streak = { days: m.streak, used: m.usedFreezes || 0 };
     delete m.usedFreezes;
     tree.meta = m;
-    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') gameXp('skillDone'); });
+    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') earn('skill', 'skillDone'); });
     note.abilities = gameAbilities();
     var Q = gameQuest();
     if (!Q.done && clean) {
       if (Q.skill && skills.indexOf(Q.skill) >= 0) Q.solved = Math.min(Q.need, Q.solved + 1);
       if (Q.refresh && skills.indexOf(Q.refresh) >= 0) Q.refreshed = true;
-      if ((!Q.skill || Q.solved >= Q.need) && (!Q.refresh || Q.refreshed)) { Q.done = true; note.quest = true; gameXp('quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; }
+      if ((!Q.skill || Q.solved >= Q.need) && (!Q.refresh || Q.refreshed)) { Q.done = true; note.quest = true; earn('quest', 'quest'); tree.meta.quests = (tree.meta.quests || 0) + 1; }
     }
     if (note.quest) { var sv = ssView(); note.questSession = !!sv && sv.phase === 'running' && sv.step !== 'exit' && sv.step !== 'done'; }
     if (state.topic === 'custom' && state.boss && S.normalize(problemText(), { keepVerb: true }) === S.normalize(state.boss.problem, { keepVerb: true })) {
       if (clean && tree.meta.abilities.indexOf('launch-' + state.boss.branch) < 0) {
-        tree.meta.abilities.push('launch-' + state.boss.branch); gameXp('launch'); note.launch = state.boss.branch; tree.justLaunched = true;
+        tree.meta.abilities.push('launch-' + state.boss.branch); earn('launch', 'launch'); note.launch = state.boss.branch; tree.justLaunched = true;
       } else if (!clean) { note.bossRetry = state.boss.branch; note.bossNew = !!state.boss.more; bossTryUsed(); }
     }
     note.xp = tree.meta.xp - before;
     return note;
   }
   function gameExplainedDone(changes) {
-    var before = tree.meta.xp;
-    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') gameXp('skillDone'); });
-    return { xp: tree.meta.xp - before, abilities: gameAbilities() };
+    var before = tree.meta.xp, parts = [];
+    changes.forEach(function (c) { if (c.now === 'done' && c.was !== 'done' && c.was !== 'refresh') { var b0 = tree.meta.xp; gameXp('skillDone'); if (tree.meta.xp !== b0) parts.push({ k: 'skill', xp: tree.meta.xp - b0 }); } });
+    return { xp: tree.meta.xp - before, abilities: gameAbilities(), parts: parts };
   }
   function bossTryUsed() {
     if (!state.boss || state.boss.used || !bossOn()) return;
@@ -46475,7 +46610,15 @@ StepCheckBoot.add("app.js", (function () {
   function ssDrawClosing(stage) {
     var c = SS.closing(SSN.st);
     var ssTitle = h('h2', { class: 'ss-title', id: 'ss-close-title', tabindex: '-1', text: t('ss-close-title') }), ssArt = artNode('plane');
-    stage.appendChild(ssArt ? h('div', { class: 'look-done' }, ssTitle, ssArt) : ssTitle);
+    var ssDisc = bandOn() ? h('span', { class: 'ss-close__disc', 'aria-hidden': 'true' }, icon('check')) : null;
+    stage.appendChild(ssArt || ssDisc ? h('div', { class: 'look-done' + (ssDisc ? ' ss-close__head' : '') }, ssDisc, ssTitle, ssArt) : ssTitle);
+    var ssTarget = SSN.st && SSN.st.plan ? SSN.st.plan.target : null, ssPipsIn = false;
+    var ssLines = function () {
+      if (c.sentence) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-sentence', 'data-exit': c.exit, text: t(c.sentence) }));
+      if (c.extra) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-extra', text: t(c.extra) }));
+      if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, iconAs('target', 'ss-close__icon'), t('game-quest')));
+    };
+    if (bandOn()) ssLines();
     if (c.practiced.length) {
       var wrap = h('div', { class: 'ss-practiced', id: 'ss-practiced' }, h('p', { class: 'eyebrow ss-practiced__title', text: t('tx-practiced') })), mm = null;
       try { mm = practicedMap(c.practiced[0], [], c.practiced); } catch (e) { mm = null; }
@@ -46485,17 +46628,20 @@ StepCheckBoot.add("app.js", (function () {
       }
       var ul = h('ul', { class: 'ss-practiced__list' });
       c.practiced.forEach(function (id, i) {
+        var pp = bandOn() && id === ssTarget && !ssPipsIn ? ownPips(id, 'ss-close__pips') : null;
+        if (pp) { ssPipsIn = true; pp = h('div', { class: 'ss-close__progress', id: 'ss-close-progress' }, pp); }
         ul.appendChild(h('li', null, h('button', { type: 'button', class: 'us-skill ss-skill' + (i ? '' : ' us-skill--main'), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: skillName(id) }), onclick: function () { selectSkill(id, true); } },
-          iconAs(i ? 'tree' : 'star', 'us-skill__icon'), h('span', { text: skillName(id) }))));
+          iconAs(i ? 'tree' : 'star', 'us-skill__icon'), h('span', { text: skillName(id) })), pp));
       });
       wrap.appendChild(ul);
       stage.appendChild(wrap);
     }
-    if (c.sentence) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-sentence', 'data-exit': c.exit, text: t(c.sentence) }));
-    if (c.extra) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-extra', text: t(c.extra) }));
-    if (SSN.questDone) stage.appendChild(h('p', { class: 'ss-close__line', id: 'ss-close-quest' }, iconAs('target', 'ss-close__icon'), t('game-quest')));
+    var ssProg = bandOn() && ssTarget && !ssPipsIn ? ownPips(ssTarget, 'ss-close__pips') : null;
+    if (ssProg) stage.appendChild(h('div', { class: 'ss-close__progress ss-close__progress--row', id: 'ss-close-progress' }, h('p', { class: 'ss-close__skill', text: skillName(ssTarget) }), ssProg));
+    if (!bandOn()) ssLines();
     if (saveReady()) {
       var codeBox = h('div', { class: 'ss-code', id: 'ss-code' });
+      if (bandOn()) codeBox.appendChild(h('p', { class: 'eyebrow ss-code__title', text: t('save-title') }));
       if (!SSN.saveShown) codeBox.appendChild(ssBtn('ss-save', 'btn--ghost', t('ss-save-btn'), ssSaveShow));
       else {
         var code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
