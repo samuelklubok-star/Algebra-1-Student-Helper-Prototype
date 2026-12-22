@@ -40534,7 +40534,11 @@ StepCheckBoot.add("app.js", (function () {
     work.classList.toggle('is-solved', solved);
     if (!solved) return;
     var nx = body.querySelector('.coach-actions.ss-fb') || body.querySelector('.coach-actions.next-win:not(.next-win--end)');
-    if (nx) { nx.classList.add('check-row__next'); row.insertBefore(nx, check); }
+    if (nx) {
+      nx.classList.add('check-row__next');
+      nx.addEventListener('click', function (e) { if (e.detail >= 2) { e.stopPropagation(); e.preventDefault(); } }, true);
+      row.insertBefore(nx, check);
+    }
   }
   function checkOrNext() {
     var b = $('btn-check'), nx = b && b.parentNode.querySelector('.check-row__next button');

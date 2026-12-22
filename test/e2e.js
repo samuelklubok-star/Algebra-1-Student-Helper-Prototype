@@ -27665,6 +27665,23 @@ async function controlsChecks(browser) {
     ok(N + ': after a solve Check my work is away and "Next problem" is the first button of the check row, filled, at Check\'s left edge, in the window and with the focus',
       !solved.checkShown && solved.inRow && solved.first && /btn--primary/.test(solved.cls) && solved.bg === go && Math.abs(solved.left - at.left) <= 2 && solved.inWin && solved.focus && solved.solved && !solved.inFeedback && (await twoFilled(page)).length === 0, JSON.stringify([solved, at]));
     await gather(page, 'solved');
+    // a double click on Check that finishes the work: its second click lands on Next (it is in Check's place) and is not a press of it
+    {
+      const D2 = await newPage(browser, { viewport: vp, calm: true });
+      await moreClick(D2.page, '#btn-sample-clear').catch(() => D2.page.click('#btn-sample-clear'));
+      const lin = P.problems.find((p) => p.id === 'lin-1');
+      for (let i = 0; i < lin.solution.length; i++) { if (i) await D2.page.click('#btn-add'); await D2.page.fill('#line-' + i, lin.solution[i]); }
+      const title0 = await text(D2.page, '#problem-line');
+      await D2.page.dblclick('#btn-check');
+      await D2.page.waitForSelector('#next-win');
+      await D2.page.waitForTimeout(300);
+      const d2 = await D2.page.evaluate(() => ({ next: !!document.getElementById('next-win'), solved: document.getElementById('work').classList.contains('is-solved'), line0: document.getElementById('line-0').value, problem: document.getElementById('problem-line').textContent }));
+      ok(N + ': a double click on Check that finishes the work leaves the solved problem on the sheet (its second click is not a press of "Next problem"); one more click goes on', d2.next && d2.solved && d2.line0 === lin.solution[0] && d2.problem === title0, JSON.stringify(d2));
+      await D2.page.click('#next-win');
+      await D2.page.waitForFunction((t0) => document.getElementById('problem-line').textContent !== t0 || !document.getElementById('work').classList.contains('is-solved'), title0);
+      ok(N + ': (double click) no page errors', D2.errors.length === 0, D2.errors.join(' | '));
+      await D2.ctx.close();
+    }
     // a changed line: Check is back, Next is gone
     await page.fill('#line-0', prob.solution[0] + ' ');
     await page.waitForFunction(() => document.getElementById('btn-check').getClientRects().length > 0);

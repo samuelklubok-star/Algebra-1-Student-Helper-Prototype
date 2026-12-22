@@ -4400,7 +4400,12 @@
     work.classList.toggle('is-solved', solved);
     if (!solved) return;
     var nx = body.querySelector('.coach-actions.ss-fb') || body.querySelector('.coach-actions.next-win:not(.next-win--end)');
-    if (nx) { nx.classList.add('check-row__next'); row.insertBefore(nx, check); }
+    if (nx) {
+      nx.classList.add('check-row__next');
+      // Next lands where the pointer just pressed Check: the second click of a double click on Check is not a press of Next
+      nx.addEventListener('click', function (e) { if (e.detail >= 2) { e.stopPropagation(); e.preventDefault(); } }, true);
+      row.insertBefore(nx, check);
+    }
   }
   // where the focus goes when it would go to Check: Check itself, or the button in its place while the work is solved
   function checkOrNext() {
