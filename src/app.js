@@ -12050,9 +12050,26 @@
   // and the sheet is checked the same way as the Check button does. After a check that flagged the last written line,
   // the new graph replaces that line instead (review 4.13). A system's boundary, once written, stays on the grid
   // lighter, and the next one starts fresh.
+  // "Write this line" must not move under the student's finger or the keyboard focus (fix 1a-3): the check it runs
+  // redraws the sheet and the feedback above and below the grid (a finished problem moves the end note under the check
+  // row), so the page's content above the button grows or shrinks. The button's place on screen is measured before and
+  // put back after, by the page itself: the browser's scroll anchoring picks its own anchor and cannot be relied on.
+  function gdPlace() { var b = document.querySelector('[data-fk="gd-write"]'); return b ? b.getBoundingClientRect().top : null; }
+  function gdHold(top0) {
+    if (top0 == null) return;
+    var put = function () {
+      var b = document.querySelector('[data-fk="gd-write"]');
+      if (!b) return;
+      var d = b.getBoundingClientRect().top - top0;
+      if (Math.abs(d) > 1) window.scrollBy(0, d);
+    };
+    put();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(put);   // (once more after the frame the redraw lands in)
+  }
   function gdWrite() {
     var G = state.grid;
     if (!G || !G.F) return;
+    var place = gdPlace();
     var res = V.gridLine(G.F, G.view, lang);
     if (!res.ok) { gdSay(t(res.reason === 'need-two' ? 'gd-need-two' : G.F.dim === 1 ? 'gd-need-empty-line' : 'gd-need-empty')); return; }
     var n = state.lines.length, lastFree = String(state.lines[n - 1] || '').trim() === '' || isCopy(n - 1), idx = lastFree ? n - 1 : n;
@@ -12076,6 +12093,7 @@
     runCheck({ fromGrid: true });
     gdDrawBoard(); gdDrawTools();
     gdSay(t('gd-wrote', { n: idx + 1, line: res.text }));
+    gdHold(place);
   }
 
   // ---------------------------------------------------------------- "My own problem" and naming the skills (Part B)
