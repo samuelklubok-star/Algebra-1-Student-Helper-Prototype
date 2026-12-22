@@ -400,8 +400,19 @@ add({ name: 'practice-hints-ai', focus: '[data-fk="help-earlier"]', screen: 'Pra
 add({ name: 'practice-hints-off', focus: '[data-fk="hint-4"]', screen: 'Practice tab', state: 'the same work, hints up to level 4, AI coach off (built-in hints); "Earlier help" opened',
   how: 'as practice-flagged; then still-stuck / show-example / guide-step until [data-fk=hint-4]; [data-fk=help-earlier] opened', opts: { allOpen: true },
   run: async (page) => { await longFlagged(page); await hintsToFour(page); await openEarlier(page); } });
-add({ name: 'practice-example', focus: '[data-fk="exm-top"], [data-fk="exm-close"]', screen: 'Practice tab', state: '"See an example" open on the sample problem',
-  how: 'NO_OPEN_CHECKUP; #btn-example', run: async (page) => { await page.click('#btn-example'); await page.waitForSelector('[data-fk="exm-close"], [data-fk="exm-top"]'); } });
+// (step R4: on the sample, whose line 1 is flagged, "See an example" is the ladder's example rung, hint 3)
+add({ name: 'practice-example', focus: '[data-fk="hint-3"], [data-fk="exm-top"]', screen: 'Practice tab', state: '"See an example" on the sample problem (line 1 flagged): the coach\'s ladder at its example rung, hint 3',
+  how: 'NO_OPEN_CHECKUP; #btn-example', run: async (page) => { await page.click('#btn-example'); await page.waitForSelector('[data-fk="hint-3"], [data-fk="exm-top"]'); } });
+// (step R4) the ladder at hint 3 and at hint 5, and the example's own panel with a lost-line panel open
+add({ name: 'practice-hint3', focus: '[data-fk="hint-3"]', screen: 'Practice tab', state: 'long work, line 9 flagged, the ladder at hint 3 (a worked example); AI coach off',
+  how: 'as practice-flagged; still-stuck; show-example', opts: { allOpen: true },
+  run: async (page) => { await longFlagged(page); await hint1(page); await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]'); await page.click('[data-fk="show-example"]'); await page.waitForSelector('[data-fk="hint-3"]'); } });
+add({ name: 'practice-hint5', focus: '[data-fk="hint-5"]', screen: 'Practice tab', state: 'long work, line 9 flagged, the ladder at hint 5 (the full solution); AI coach off',
+  how: 'as practice-hints-off; then show-solution', opts: { allOpen: true },
+  run: async (page) => { await longFlagged(page); await hintsToFour(page); await page.click('[data-fk="show-solution"]'); await page.waitForSelector('[data-fk="hint-5"]'); } });
+add({ name: 'practice-example-lost', focus: '.lost-panel', screen: 'Practice tab', state: '"See an example" on a problem with no line flagged: the example\'s panel, with "I get lost here" open on line 2',
+  how: 'pick ' + LONG_PROBLEM + '; #btn-example; [data-fk=lost-line-2]', opts: { allOpen: true },
+  run: async (page) => { await pickProblem(page, LONG_PROBLEM); await page.click('#btn-example'); await page.waitForSelector('#help-panel .exm [data-fk="lost-line-2"]'); await page.click('#help-panel .exm [data-fk="lost-line-2"]'); await page.waitForSelector('#help-panel .lost-panel'); } });
 add({ name: 'practice-next', focus: '[data-fk="nx-level-3"]', screen: 'Practice tab', state: '"What\'s next?" at its picture level (level 3) on lin-1 with one line done',
   how: 'NO_OPEN_CHECKUP; Clear, line 1 of lin-1 typed, Check, #btn-next, then [data-fk=nx-more] until [data-fk=nx-level-3]',
   run: async (page) => {

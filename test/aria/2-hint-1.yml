@@ -20,7 +20,9 @@
     - paragraph: "Same pan: putting the like terms together does not change what this pan weighs. The other pan stays as it is."
     - text: Picture from the math checker
   - text: Hint 1
+  - paragraph: A question
   - paragraph: Are the two x-terms on the same side of the equals sign? If they are, putting them together only rewrites that side.
+  - paragraph:
+    - img "Picture, then hint 1 of 4"
   - button "I’m still stuck"
-  - img "Picture, then hint 1 of 4"
   - status

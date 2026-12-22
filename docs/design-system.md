@@ -649,6 +649,42 @@ sheet in the page and no script moves it):
 - At 640 px and narrower the check row is pinned to the bottom of the window (`position: sticky`, so the order in the
   page and for Tab stays), with Check as the filled button.
 
+### The help ladder (step R4)
+
+One ladder per moment. Which one depends on the work:
+
+- **A line is flagged:** the ladder is the coach's, in the coach's card. The picture comes first, with no press; hint
+  1 waits behind "I'd like a hint"; then "I'm still stuck" (hint 2), "Show me a similar example" (hint 3), "Guide me
+  through this step" (hint 4) and "Show the full solution" (hint 5: built in only, a bank problem only, always last).
+  "See an example" in the check row is this ladder's example rung: it goes straight to hint 3 (the built-in example,
+  never the AI's), or opens and lands on it when it is already there. "What's next?" is a quiet link meanwhile.
+- **No line is flagged:** "What's next?" (four levels, each named "Hint k of 4") and "See an example" open in the
+  help panel under the check row, one at a time.
+- A one-word classification, an association asked alone and a meaning question keep "See an example" as its own
+  panel: their examples are a balanced set, or the skill's own, under their own rule.
+
+Rules of the coach's ladder:
+
+- **One name per rung: "Hint n".** The tag, the fold ("Hint 1", "Hints 1–3", "Hints 1, 3"), the meter ("Hint 2 of
+  5"), "Read hint 2 aloud" and "What's next?"'s levels all use it. Under its name each hint says its kind in words:
+  a question, a nudge, a worked example, the move to make, the full solution.
+- **The meter** is a row of its own over the buttons: the count in words ("No hint yet", "Hint 2 of 5") beside marks
+  1.75rem by .375rem. The marks' own label says it to a screen reader ("Picture, then hint 2 of 5").
+- **The newest hint is never folded**: not while the next one is on its way, not while a help panel is open, not
+  when the same slip is checked again. Earlier hints fold under their names.
+- **Hint 4** puts the move's name on its own bold line; the sentence is the same sentence.
+- **Which help counts** is said once, before the first hint of a problem that has no help yet: a hint or an example
+  counts, the picture alone does not. The words follow `progress.done.help` in `src/tree-config.js`, which this step
+  does not change; a browser check compares the two.
+- **Example lines** are buttons ("I get lost here"): a dotted underline at rest at every width; the "?" mark shows at
+  rest only where there is no hover (a touch screen). One Close on screen: inside "See an example" and "What's
+  next?" the lost-line panel has none of its own.
+- **Pictures** are laid out for the box they get, in the page's text size: at 320 px they use the whole width, and
+  Extra large text grows their units and labels (15 px at the default size, 18.75 px at Extra large) instead of
+  shrinking them to fit.
+- Unchanged: every AI hint passes `leakCheck`, every example `verifyExample`, and the session's last question hides
+  all of it until its first Check.
+
 ### Surfaces: the sheet, asides and notes (no cards)
 
 - **The sheet** is white (`--sheet`) on the lavender desk, with an `--edge` border, 22 px corners and `--shadow-1`;
