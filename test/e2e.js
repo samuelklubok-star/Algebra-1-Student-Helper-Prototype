@@ -24310,8 +24310,10 @@ let browser;
           st.text === NAME('lin-distribute') + ': 1 of 3 solved on your own.' && st.btn === 'Open it on your tree' && st.aria === 'Open ' + NAME('lin-distribute') + ' on your tree', JSON.stringify(st));
         ok('on your tree: the strip sits outside the feedback box, so it is read once', await page.evaluate(() => !document.getElementById('feedback-body').contains(document.getElementById('tree-strip'))));
         const note = await page.evaluate(() => { const n = document.querySelector('#feedback-body .tree-note'); return n ? { text: n.textContent, btn: !!n.querySelector('button') } : null; });
-        ok('on your tree: the "You solved it" box leaves the progress line and the tree button to the card below it (so the progress is said once) and keeps the streak and the XP',
-          !!note && !note.btn && !/problems with no hints|See it on the tree/.test(note.text) && note.text.includes('Streak started') && note.text.includes('+10 XP'), JSON.stringify(note));
+        // (step R5, on purpose: the XP is the solved band's chip, said once; the note under it keeps the streak)
+        const chip = await page.evaluate(() => { const c = document.querySelector('#feedback-body > .solved-band .xp-chip'); return c ? c.textContent : null; });
+        ok('on your tree: the "You solved it" box leaves the progress line and the tree button to the card below it (so the progress is said once) and keeps the streak; the XP is the solved band\'s chip ("' + chip + '"), said once',
+          !!note && !note.btn && !/problems with no hints|See it on the tree/.test(note.text) && note.text.includes('Streak started') && chip === '+10 XP' && !note.text.includes('XP'), JSON.stringify(note) + chip);
         const eqCount = require('../data/skills.json').filter((x) => x.unit === 'linear-equations').length;
         ok('what you just practiced: "What you just practiced", a mini-map of the region (a picture with its words) with the skill lit, and the region\'s name',
           st.title === 'What you just practiced' && st.mapRole === 'img' && st.map === 'Map of Equations and inequalities. ' + NAME('lin-distribute') + ' is lit.' && st.lit.join() === 'lin-distribute' &&

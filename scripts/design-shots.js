@@ -425,7 +425,7 @@ add({ name: 'practice-next', focus: '[data-fk="nx-level-3"]', screen: 'Practice 
     for (let i = 0; i < 3 && !(await page.$('[data-fk="nx-level-3"]')); i++) { await page.click('[data-fk="nx-more"]'); await page.waitForTimeout(250); }
     await page.waitForSelector('[data-fk="nx-level-3"] .next-pic svg', { timeout: 5000 });
   } });
-add({ name: 'practice-solved', focus: '#feedback-body .solved-band, #feedback', screen: 'Practice tab', state: 'a finished problem: the solved band with "Next problem" under it, then "What you just practiced"',
+add({ name: 'practice-solved', focus: '#feedback-body .solved-band', screen: 'Practice tab', state: 'a finished problem: the solved band with "Next problem" under it, then "What you just practiced"',
   how: 'NO_OPEN_CHECKUP; Clear (under More), lin-1\'s solution typed, #btn-check', run: async (page) => { await solveSample(page); await page.waitForTimeout(600); } });
 add({ name: 'word-problem', focus: '#ask-pick-title', screen: 'Practice tab', state: 'word-4 (the longest story) with the asking steps: own words typed, "What is it asking?" choices showing',
   how: 'NO_OPEN_CHECKUP + NO_OPEN_ONLY; #tab-word, .problem-btn[data-id=word-4]; #ask-words filled, Enter', opts: { allOpen: true },
