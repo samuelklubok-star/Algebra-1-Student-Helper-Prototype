@@ -1495,6 +1495,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .rv-worked__n { font-size: var(--t-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); align-self: center; }
 .rv-worked__line { font-size: var(--t-md); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .rv-worked__move { grid-column: 2; font-size: var(--t-xs); color: var(--ink-2); }
+@media (max-width: 30rem) {
+  .rv-worked__row { grid-template-columns: minmax(0, 1fr); }
+  .rv-worked__n { align-self: start; }
+  .rv-worked__move { grid-column: 1; }
+  .rv .math-run { white-space: normal; }
+}
 .rv-refresh { border-left: 4px solid var(--mark); background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 .rv-away { color: var(--ink-2); }
 .ho-review { margin: var(--space-2) 0 0; }
