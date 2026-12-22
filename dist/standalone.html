@@ -17211,7 +17211,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ab-graph-glasses-tip': 'Picture each equation as a line. Where the lines cross is the solution.',
     'ab-formula-key': 'Formula key',
     'ab-formula-key-tip': 'When factoring is hard, the quadratic formula works on every quadratic.',
-    'game-xp': '+{n} XP in all.', 'game-xp-with-check': '+{n} XP in all, with +{a} for checking your work.', 'game-xp-with-fix': '+{n} XP in all, with +{a} for checking and fixing your work.',
+    'game-xp': '+{n} XP in all.', 'game-xp-with-check': '+{n} XP in all, with +{a} for checking your work.',
     'game-ability': 'New tool for your toolbox: {name}.',
     'game-quest': 'Today’s quest is done.',
     'game-quest-session': 'Today’s quest is done. Your session keeps going.',
@@ -18861,7 +18861,7 @@ StepCheckBoot.add("strings.js", (function () {
     'ab-graph-glasses-tip': 'Imagina cada ecuación como una recta. Donde se cruzan está la solución.',
     'ab-formula-key': 'Llave de la fórmula',
     'ab-formula-key-tip': 'Cuando factorizar es difícil, la fórmula cuadrática funciona con toda cuadrática.',
-    'game-xp': '+{n} XP en total.', 'game-xp-with-check': '+{n} XP en total, con +{a} por revisar tu trabajo.', 'game-xp-with-fix': '+{n} XP en total, con +{a} por revisar y corregir tu trabajo.',
+    'game-xp': '+{n} XP en total.', 'game-xp-with-check': '+{n} XP en total, con +{a} por revisar tu trabajo.',
     'game-ability': 'Nueva herramienta en tu caja: {name}.',
     'game-quest': 'El reto de hoy está terminado.',
     'game-quest-session': 'El reto de hoy está terminado. Tu sesión sigue.',
@@ -20731,7 +20731,7 @@ StepCheckBoot.add("tree-config.js", (function () {
     review: { minDays: 1, count: 3, xp: 2, redo: true, laterDaySlots: 1, minLines: 2, preferLines: 3, retries: 1, levels: [2, 1, 3], skipKinds: [] },
 
     game: {
-      xp: { attempt: 2, fixed: 10, solvedAlone: 10, solvedWithHelp: 4, skillDone: 100, quest: 50, launch: 200, named: 2, namedClose: 1, find: 3 },
+      xp: { attempt: 2, solvedAlone: 10, solvedWithHelp: 4, skillDone: 100, quest: 50, launch: 200, named: 2, namedClose: 1, find: 3 },
       namedCap: 6,
       streak: { freezeEvery: 7, maxFreezes: 3 },
       quest: { problems: 2 },
@@ -38588,12 +38588,6 @@ StepCheckBoot.add("app.js", (function () {
       if (state.pending && state.pending.key === key && (r.firstWrong < 0 || r.firstWrong > state.pending.line) &&
           (r.firstUnreadable < 0 || r.firstUnreadable > state.pending.line) && !opts.auto) {
         state.session.fixed[state.pending.mistake] = (state.session.fixed[state.pending.mistake] || 0) + 1;
-        if (state.attempt && !state.attempt.help.some(function (x) { return x.asked; }) && !aoBare(r)) {
-          var xpF = tree.meta.xp; gameXp('fixed'); xpF = tree.meta.xp - xpF;
-          state.attempt.xpFix = (state.attempt.xpFix || 0) + xpF;
-          var Nf = state.treeNote;
-          if (xpF && Nf && Nf.key === key && Nf.game && Nf.game.check === state.session.checks) { Nf.game.pre = (Nf.game.pre || 0) + xpF; Nf.game.preFix = true; }
-        }
         cameUpFixed(state.pending.line);
         hoWarmCleared(state.pending.line);
         pmFixed(r, key);
@@ -43286,7 +43280,7 @@ StepCheckBoot.add("app.js", (function () {
       if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
       if (Gn.why) lines.push(t(Gn.why === 'help' ? 'game-xp-help' : Gn.why === 'given' ? 'game-xp-given' : Gn.why === 'answer' ? 'game-xp-answer' : 'game-xp-alone', { n: Gn.solveXp }));
       var xpAll = Gn.xp + (Gn.pre || 0);
-      if (xpAll && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(Gn.pre ? t(Gn.preFix ? 'game-xp-with-fix' : 'game-xp-with-check', { n: xpAll, a: Gn.pre }) : t('game-xp', { n: xpAll }));
+      if (xpAll && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) lines.push(Gn.pre ? t('game-xp-with-check', { n: xpAll, a: Gn.pre }) : t('game-xp', { n: xpAll }));
     }
     if (!lines.length) return;
     var box = h('div', { class: 'tree-note' }, h('span', { class: 'tree-note__icon', 'aria-hidden': 'true' }, icon('tree')));
@@ -44310,7 +44304,7 @@ StepCheckBoot.add("app.js", (function () {
     var kind = clean ? 'solvedAlone' : 'solvedWithHelp';
     var before = tree.meta.xp, note = { xp: 0, abilities: [], quest: false, launch: null, bossRetry: null, streak: null, why: clean ? 'alone' : 'help', solveXp: GM.config.xp[kind] || 0 };
     var A0 = state.attempt && state.attempt.key === problemKey() ? state.attempt : null;
-    note.pre = A0 ? (A0.xpTry || 0) + (A0.xpFix || 0) : 0; note.preFix = !!(A0 && A0.xpFix); note.check = state.session.checks;
+    note.pre = A0 ? (A0.xpTry || 0) : 0;
     gameXp(kind);
     tree.meta.solved = (tree.meta.solved || 0) + 1;
     if (!clean) tree.meta.helped = (tree.meta.helped || 0) + 1;

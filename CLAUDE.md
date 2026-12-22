@@ -520,6 +520,13 @@ this one describes the layout at more length, file by file. If they disagree, th
   taken away; the line under "You solved it" says which, the bar under the tree says both amounts; the rocket's
   upgrades count a helped solve at `upgrades.helpedWeight` (0.5) through `meta.helped`, a per-visit count the save
   code does not carry (a loaded code's solves count fully). `path(ids, w, statusOf, isStuck)` skips stuck skills.
+  Step D2 (the grading audit's B.5): the `fixed` kind (a flagged line fixed with no help, once 10 XP) is deleted from
+  `game.xp`, with its `gameXp('fixed')` call and the string `game-xp-with-fix`; `attempt` (2, a problem's first check)
+  stays. A slip fixed alone and then solved earns 2 + 10 = 12, what a clean solve earns and never more. A kind that is
+  not wanted is deleted, never set to 0 (`test/game.js` checks that no kind is zero). The total line under "You
+  solved it" (`game-xp-with-check`, only when more than the solve's own XP came with it) names the first check's XP
+  and nothing else, so it is what `tree.meta.xp` grew by over the problem. The save code is unchanged. Tested by
+  `test/game.js` and `test/e2e.js` (`E2E_ONLY=guess`, the "xp fix" checks).
   Ideas step 5: `pace(pathIds, { unit, cat, statusOf })` steers the path to the class's unit and names the skills that
   lead into it (`under`; under Class pacing below).
 - `src/which.js`, `data/which-move.json` – "Which move comes first?" (Algebra 1 plan, Part 2, item 2), its own topic
@@ -1175,9 +1182,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   Trial step 3, guessing: `aoBare(r)` (a bank problem with steps, one own line) and `aoGuess(r)` (that line a flagged bare
   answer, `guessTried`) in `src/app.js`. A guess names no slip: `D.pickMistake` is replaced by `'other'` for the look, the
   coach box and the class totals, and the verdict says `look-guess` ("Line 1 doesn’t work yet. Write one step first,
-  then check."); a bare answer after a guess earns no fixing XP; the answer alone (`answerOnly`) earns the with-help
+  then check."); the answer alone (`answerOnly`) earns the with-help
   amount (`gameSolved(skills, clean && !ao, …)`, `why: 'answer'`, the line `game-xp-answer`) and still counts on the
-  tree as the owner chose. `test/e2e.js` `E2E_ONLY=guess` (the review's 5x − 7 = 3x + 9 with x = 2, 4, 8, in English and
+  tree as the owner chose (no fix earns XP of its own since step D2, a bare answer after a guess included). `test/e2e.js` `E2E_ONLY=guess` (the review's 5x − 7 = 3x + 9 with x = 2, 4, 8, in English and
   Spanish, on a class server).
 - "What is it asking?" (step-asking; the owner: "make the questions and diagnostic ensure that the kid truly knows what
   the question is asking"; the quick check-up and word problems only, a plain equation stays as it is): `src/asking.js`

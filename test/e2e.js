@@ -13584,8 +13584,11 @@ async function selfhostChecks(browser) {
 }
 
 // trial step 3: answers tried with no work on a problem with steps: a bare guess names no slip (look-guess), the class
-// totals and the teacher card count it as "other", fixing it with another bare answer earns no fixing XP, and the
-// answer alone earns the with-help XP with its own line; work shown is as before
+// totals and the teacher card count it as "other", and the answer alone earns the with-help XP with its own line; work
+// shown is as before.
+// Step D2 (the grading audit's B.5): no fix earns XP of its own. A flagged line fixed with no help asked, then the
+// problem solved, earns the first check (2) and the solve with no help (10): 12, what a clean solve earns and never more.
+// The XP on the tree, the XP in the save code and the lines under "You solved it" agree, in English and Spanish.
 async function guessChecks(browser) {
   const os = require('os');
   const STR = require('../src/strings.js');
@@ -13614,9 +13617,14 @@ async function guessChecks(browser) {
     await page.waitForTimeout(400);
     out.sent = sent; out.errors = S1.errors;
     out.xp = await page.evaluate(() => document.getElementById('feedback').innerText);   // what is on screen (the body's textContent holds the page's own scripts)
+    await page.click('#view-tab-tree');
+    out.hud = Number(await text(page, '#hud-xp'));   // the XP on the tree
     await S1.ctx.close();
     return out;
   };
+  const XP = require('../src/tree-config.js').game.xp;
+  const FIXW = /\bfix|correg|arregl/i;   // an XP line that speaks of fixing (step D2: there is none)
+  const xpLines = (shown) => shown.split('\n').map((l) => l.trim()).filter((l) => /XP/.test(l));
   for (const lang of ['en', 'es']) {
     const T = STR[lang];
     const g = await run(lang, ['x = 2', 'x = 4', 'x = 8'], 'guess');
@@ -13624,8 +13632,9 @@ async function guessChecks(browser) {
     ok('guess (' + lang + '): "x = 2" on 5x − 7 = 3x + 9 names no slip and asks for one step first', g.checks[0].fb.includes(T['look-guess'].replace('{n}', '1')) && !g.checks[0].fb.includes(named) && !g.checks[0].fb.includes(T['mt-move-term-sign']), g.checks[0].fb.slice(0, 200));
     ok('guess (' + lang + '): a second guess the same way', g.checks[1].fb.includes(T['look-guess'].replace('{n}', '1')), g.checks[1].fb.slice(0, 200));
     const alone = T['game-xp-alone'].replace('{n}', '10'), answer = T['game-xp-answer'].replace('{n}', '4');
-    const fixTail = T['game-xp-with-fix'].split('+{a}')[1];   // "for checking and fixing your work."
-    ok('guess (' + lang + '): the answer alone earns the with-help XP with its own line, no fixing XP', g.xp.includes(answer) && !g.xp.includes(alone) && !g.xp.includes(fixTail), g.xp.slice(0, 600));
+    // (step D2, changed on purpose: the string game-xp-with-fix is gone, so this looks at every XP line on screen and at the tree)
+    ok('guess (' + lang + '): the answer alone earns the with-help XP with its own line, and no XP line speaks of fixing', g.xp.includes(answer) && !g.xp.includes(alone) && xpLines(g.xp).length >= 1 && xpLines(g.xp).every((l) => !FIXW.test(l)) && !('game-xp-with-fix' in T), xpLines(g.xp).join(' | '));
+    ok('guess (' + lang + '): the tree shows the first check and the answer alone (' + XP.attempt + ' + ' + XP.solvedWithHelp + '), nothing for the answers tried before it', g.hud === XP.attempt + XP.solvedWithHelp, String(g.hud));
     const ev = g.sent;
     ok('guess (' + lang + '): the class totals hear "other" for the guesses, never a slip the student did not make, and the problem finished', ev.length >= 1 && ev.every((b) => (b.mistakes || []).every((m) => m === 'other')) && ev.some((b) => b.outcome === 'finished') && ev.every((b) => Object.keys(b).every((k) => ['code', 'problem', 'outcome', 'was', 'mistakes', 'path'].includes(k))), JSON.stringify(ev));
     ok('guess (' + lang + '): no page errors', g.errors.length === 0, g.errors.join(' | '));
@@ -13634,6 +13643,86 @@ async function guessChecks(browser) {
     ok('guess (' + lang + '): a line of work is checked as before (no "one step first")', !w.checks[0].fb.includes(T['look-guess'].replace('{n}', '1')), w.checks[0].fb.slice(0, 160));
   }
   await new Promise((r) => server.close(r));
+
+  // ---- step D2: a slip fixed with no help earns what a clean solve earns
+  {
+    const PD = require('../src/problems.js'), SC = require('../src/savecode.js');
+    const lin2 = PD.problems.find((p) => p.id === 'lin-2');
+    // a skill is done at its first solve, so a solve can come with more than its own XP (the total line)
+    const ONE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { v.progress.done.problems = 1; v.progress.done.explanation.need = false; v.progress.done.varied.need = 0; v.progress.done.spaced.need = 0; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+    // the lines typed one per row (rows left over are emptied), then Check; what is on screen after it
+    const typeCheck = async (page, lines) => {
+      const rows = await page.evaluate(() => document.querySelectorAll('#lines .line-input').length);
+      for (let i = 0; i < Math.max(lines.length, rows); i++) {
+        if (!(await page.$('#line-' + i))) await page.click('#btn-add');
+        await page.fill('#line-' + i, lines[i] || '');
+      }
+      await page.click('#btn-check');
+      await page.waitForSelector('#feedback-body .verdict');
+      await page.waitForTimeout(300);
+      return page.evaluate(() => ({ shown: document.getElementById('feedback').innerText, flagged: document.querySelectorAll('#lines .row.is-wrong').length,
+        hints: document.querySelectorAll('#feedback-body [data-fk^="hint-"]').length }));
+    };
+    // the XP on the tree and the XP the save code carries (the page's own record of it)
+    const xpNow = async (page) => {
+      await page.click('#view-tab-tree');
+      const hud = Number(await text(page, '#hud-xp')), el = await page.$('#save-code'), dec = el ? SC.decode(await el.textContent()) : null;
+      await page.click('#view-tab-practice');
+      return { hud, code: dec && dec.ok ? dec.snapshot.xp : null };
+    };
+    const clean12 = XP.attempt + XP.solvedAlone;
+    ok('xp fix: `fixed` is not an XP kind, `attempt` stays, and a solve on your own is above a solve with help', !('fixed' in XP) && XP.attempt === 2 && XP.solvedAlone === 10 && XP.solvedAlone > XP.solvedWithHelp && XP.solvedWithHelp > 0 && clean12 === 12, JSON.stringify(XP));
+    for (const lang of ['en', 'es']) {
+      const T = STR[lang], q = lang === 'es' ? '?lang=es' : '', tag = 'xp fix (' + lang + ')';
+      const aloneLine = T['game-xp-alone'].replace('{n}', String(XP.solvedAlone));
+      // a clean solve of lin-2: the first check and the solve
+      let cleanXp;
+      {
+        const { page, ctx } = await newPage(browser, { query: q });
+        await page.click('.problem-btn[data-id="lin-2"]');
+        const c = await typeCheck(page, lin2.solution);
+        cleanXp = await xpNow(page);
+        ok(tag + ': a clean solve of lin-2 says "' + aloneLine + '" and the tree and the save code show ' + clean12, c.shown.includes(aloneLine) && cleanXp.hud === clean12 && cleanXp.code === clean12, JSON.stringify(cleanXp) + ' ' + xpLines(c.shown).join(' | '));
+        await ctx.close();
+      }
+      // the same problem with a slip (its sample's), checked, then fixed with no help asked and solved
+      {
+        const { page, ctx, errors } = await newPage(browser, { query: q });
+        await page.click('.problem-btn[data-id="lin-2"]');
+        const x0 = await xpNow(page);
+        const c1 = await typeCheck(page, lin2.sample);
+        const x1 = await xpNow(page);
+        ok(tag + ': the work with a slip is flagged, no hint asked for, and its first check earns the attempt XP (' + XP.attempt + ')', c1.flagged === 1 && c1.hints === 0 && xpLines(c1.shown).length === 0 && x0.hud === 0 && x1.hud === XP.attempt && x1.code === XP.attempt, JSON.stringify([c1.flagged, c1.hints, x0, x1]) + ' ' + c1.shown.slice(0, 200));
+        const c2 = await typeCheck(page, lin2.solution);
+        const x2 = await xpNow(page), lines = xpLines(c2.shown);
+        ok(tag + ': the slip fixed with no help asked, then solved: "' + aloneLine + '" is the one XP line, with no word about fixing', c2.flagged === 0 && c2.shown.includes(aloneLine) && lines.length === 1 && lines.every((l) => !FIXW.test(l)) && !c2.shown.includes(T['game-xp-help'].split('{n}')[0]), lines.join(' | '));
+        ok(tag + ': that Check added the solve\'s ' + XP.solvedAlone + ' and nothing for the fix: the tree and the save code grew by ' + clean12 + ' over the problem, the same as the clean solve, never more',
+          x2.hud - x1.hud === XP.solvedAlone && x2.hud - x0.hud === clean12 && x2.code === x2.hud && x2.hud === cleanXp.hud, JSON.stringify([x0, x1, x2, cleanXp]));
+        // checked again: nothing more
+        const c3 = await typeCheck(page, lin2.solution);
+        const x3 = await xpNow(page);
+        ok(tag + ': the same work checked again adds nothing and takes nothing away', x3.hud === x2.hud && x3.code === x2.code && xpLines(c3.shown).every((l) => !FIXW.test(l)), JSON.stringify([x2, x3]));
+        ok(tag + ': no page errors', errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
+      // a solve that comes with more (a skill finished): the total line names the whole of what the problem added, and it
+      // is what the tree and the save code grew by; the slip fixed on the way adds nothing to it
+      {
+        const { page, ctx, errors } = await newPage(browser, { query: q, init: ONE });
+        await customProblem(page, lang === 'es' ? 'Simplifica −5 + 7' : 'Simplify −5 + 7');
+        const c1 = await typeCheck(page, ['−2']);
+        const x1 = await xpNow(page);
+        const c2 = await typeCheck(page, ['2']);
+        const x2 = await xpNow(page), lines = xpLines(c2.shown);
+        const all = XP.attempt + XP.solvedAlone + XP.skillDone, total = T['game-xp-with-check'].replace('{n}', String(all)).replace('{a}', String(XP.attempt));
+        ok(tag + ': "−2" for −5 + 7 is flagged and earns the attempt XP only', c1.flagged === 1 && c1.hints === 0 && x1.hud === XP.attempt && !c1.shown.includes(aloneLine), JSON.stringify(x1) + ' ' + c1.shown.slice(0, 160));
+        ok(tag + ': fixed to "2" with no help, the skill finished: "' + total + '", and the tree and the save code show ' + all, c2.shown.includes(aloneLine) && c2.shown.includes(total) && x2.hud === all && x2.code === all && lines.every((l) => !FIXW.test(l)),
+          JSON.stringify(x2) + ' ' + lines.join(' | '));
+        ok(tag + ': no page errors (the typed problem)', errors.length === 0, errors.join(' | '));
+        await ctx.close();
+      }
+    }
+  }
 }
 
 // trial step 4: keeping progress between visits: "Have a save code?" on the Practice tab, and the browser's own leave
