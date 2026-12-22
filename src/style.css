@@ -3250,7 +3250,7 @@ a { color: var(--go-ink); }
 .page--app .row { min-height: var(--row); border-bottom: 1px solid var(--rule); position: relative; }
 .page--app .row:last-child { border-bottom: 0; }
 .page--app .gutter { position: relative; z-index: 1; grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) 1.625rem; align-items: center; justify-items: end; gap: var(--space-3); padding: 0 var(--space-2) 0 var(--space-2); align-self: stretch; }
-.page--app .num { font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+.page--app .num { font-family: var(--font-body); font-weight: 700; color: var(--ink-2); }   /* (its size: --t-xs, a little larger on a phone, as before) */
 .page--app .mark { position: relative; z-index: 1; width: 1.625rem; height: 1.625rem; border-radius: 50%; display: grid; place-items: center; }
 .page--app .mark svg { width: 1rem; height: 1rem; stroke-width: 3; }
 /* the trail: a segment above and below each node, down the whole line (its note included); green through lines that

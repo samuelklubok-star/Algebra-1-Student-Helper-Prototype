@@ -10895,7 +10895,15 @@
     var box = $('ss-box');
     if (!box) return;
     var f = ssForm();
-    if (box.getAttribute('data-form') !== f) { box.setAttribute('data-form', f); pfSum(); marginSoon(); }
+    var was = box.getAttribute('data-form');
+    if (was !== f) {
+      // The card shrinks to the strip at the student's first Check (or grows back): what is above the sheet changes its
+      // height. The control she pressed (Check my work, or the line she is in) keeps its place on screen: measured
+      // before, put back after, by the page itself (never the browser's scroll anchoring; see gdHold).
+      var act = document.activeElement, work0 = $('work'), held = was && act && work0 && work0.contains(act) && act.getClientRects().length ? act : null, top0 = held ? held.getBoundingClientRect().top : 0;
+      box.setAttribute('data-form', f); pfSum(); marginSoon();
+      if (held && held.getClientRects().length) { var moved = held.getBoundingClientRect().top - top0; if (Math.abs(moved) > 1) window.scrollBy(0, moved); }
+    }
     // (A) the sample untouched under the leading card: Check my work waits (src/style.css, #work.is-opening)
     var work = $('work'), wait = f === 'card' && !box.hidden && calmNow();
     if (work && work.classList.contains('is-opening') !== wait) { work.classList.toggle('is-opening', wait); checkLook(); }

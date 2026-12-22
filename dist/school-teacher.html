@@ -2599,7 +2599,7 @@ a { color: var(--go-ink); }
 .page--app .row { min-height: var(--row); border-bottom: 1px solid var(--rule); position: relative; }
 .page--app .row:last-child { border-bottom: 0; }
 .page--app .gutter { position: relative; z-index: 1; grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) 1.625rem; align-items: center; justify-items: end; gap: var(--space-3); padding: 0 var(--space-2) 0 var(--space-2); align-self: stretch; }
-.page--app .num { font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+.page--app .num { font-family: var(--font-body); font-weight: 700; color: var(--ink-2); }
 .page--app .mark { position: relative; z-index: 1; width: 1.625rem; height: 1.625rem; border-radius: 50%; display: grid; place-items: center; }
 .page--app .mark svg { width: 1rem; height: 1rem; stroke-width: 3; }
 .page--app .row { --gpad: var(--space-2); grid-template-rows: minmax(var(--row), auto); }
@@ -46049,7 +46049,12 @@ StepCheckBoot.add("app.js", (function () {
     var box = $('ss-box');
     if (!box) return;
     var f = ssForm();
-    if (box.getAttribute('data-form') !== f) { box.setAttribute('data-form', f); pfSum(); marginSoon(); }
+    var was = box.getAttribute('data-form');
+    if (was !== f) {
+      var act = document.activeElement, work0 = $('work'), held = was && act && work0 && work0.contains(act) && act.getClientRects().length ? act : null, top0 = held ? held.getBoundingClientRect().top : 0;
+      box.setAttribute('data-form', f); pfSum(); marginSoon();
+      if (held && held.getClientRects().length) { var moved = held.getBoundingClientRect().top - top0; if (Math.abs(moved) > 1) window.scrollBy(0, moved); }
+    }
     var work = $('work'), wait = f === 'card' && !box.hidden && calmNow();
     if (work && work.classList.contains('is-opening') !== wait) { work.classList.toggle('is-opening', wait); checkLook(); }
     hereRender();

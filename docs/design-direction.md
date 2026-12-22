@@ -136,9 +136,9 @@ hint, never "wrong" or "incorrect", lines named by number.
 ## What step R1 did, and what waits
 
 Step R1 changed tokens and type only: the palette, the roles (the pen and the go violet are now two things), the five
-sizes, the faces, the corner and gap tokens, the night top bar, the sheet's edge. The composition is still the old one:
-the tabs sit under the bar, the session is a strip, the coach's notes sit in the margin column, the tree's world map
-still has its roads. Those are rebuilt, one screen at a time: controls (R2), the practice sheet (R3), the help ladder
+sizes, the faces, the corner and gap tokens, the night top bar, the sheet's edge. The composition was still the old
+one: the tabs under the bar, the session as a strip, the coach's notes in the margin column, the tree's world map with
+its roads. Those are rebuilt, one screen at a time: controls (R2), the practice sheet (R3), the help ladder
 (R4), the solved and closing moments (R5), the check-up and the session (R6), the skill tree (R7), the other modes
 (R8), the teacher app (R9).
 
@@ -148,6 +148,13 @@ after a solve; a calmer opening sample (14 controls in the first window on a lap
 to the bottom of a phone's window); one heading scale; icons by role; "look again" as a mark on an amber disc; the
 "Read ... aloud" buttons with their words, always in the same place. `docs/design-system.md`, "Buttons" and "The
 opening Practice view", has the rules.
+
+Step R3 rebuilt the practice sheet in the mockup's frame: the tabs as a pill switch in the top bar; the "You are here"
+card that leads the opening and shrinks to a one-row strip once a problem is open; a right column on a laptop ("You
+are here", "Pick another problem", the coach's card) in place of the left rail; the trail in the line gutter; the
+coach's card level with its line and tied to it by an amber connector, or directly under its line on a narrow page;
+long help in its own panel under the check row. `docs/design-system.md`, "The opening Practice view" and "The
+practice sheet", has the rules, the rule for nine or more lines and for growing hints among them.
 
 ## What the mockup did not test, and each step must
 

@@ -27410,15 +27410,17 @@ async function marginChecks(browser) {
     ok('margin, a late line: no page error', f.errs.length === 0 && errors.length === 0, f.errs.concat(errors).join(' | '));
     await ctx.close();
   }
-  for (const sz of [{ w: 1366, h: 768 }, { w: 390, h: 844 }]) {
+  for (const sz of [{ w: 1366, h: 768 }, { w: 390, h: 844 }, { w: 1366, h: 768, anchor: 'none' }]) {
     // (c) the opening (the calm sample, as a student gets it): the "You are here" card leads; the note waits
+    // (the third run turns the browser's scroll anchoring off: the page holds Check's place itself)
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: sz.w, height: sz.h }, calm: true, fold: true, init: ERRS });
+    if (sz.anchor) await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
     await page.waitForSelector('#lines .row.is-wrong');
     await settle(page);
     const f = await fact(page);
     const o = await page.evaluate(() => { const $ = (id) => document.getElementById(id), b = (e) => e.getBoundingClientRect(); const box = $('ss-box'), fb = $('feedback'), row = document.querySelector('.check-row'), work = $('work');
       return { form: box.getAttribute('data-form'), boxTop: Math.round(b(box).top), boxBottom: Math.round(b(box).bottom), fbTop: Math.round(b(fb).top), cls: work.className, start: $('ss-start').className, check: $('btn-check').className, checkShown: $('btn-check').getClientRects().length > 0, inWin: b($('ss-start')).bottom <= window.innerHeight }; });
-    if (sz.w >= 1000) ok('margin, the opening (1366 x 768): the "You are here" card leads the right column with the filled Start in the window and Check my work not on the page yet; the note sits under the cards, joined to line 1 by the connector',
+    if (sz.w >= 1000) ok('margin, the opening (1366 x 768' + (sz.anchor ? ', scroll anchoring off' : '') + '): the "You are here" card leads the right column with the filled Start in the window and Check my work not on the page yet; the note sits under the cards, joined to line 1 by the connector',
       o.form === 'card' && o.inWin && /btn--primary/.test(o.start) && !o.checkShown && f.margin && f.over === 0 && o.fbTop >= o.boxBottom && /note-elbow/.test(o.cls) && f.conn === '4px solid', JSON.stringify([o, f.over, f.conn]));
     else ok('margin, the opening (390 x 844): the "You are here" card leads with the filled Start in the window and Check my work not on the page yet; the note stays under the check row until a check of the student\'s own has run',
       o.form === 'card' && o.inWin && /btn--primary/.test(o.start) && !o.checkShown && !/note-under|note-side/.test(o.cls) && !f.flagY && f.inline, JSON.stringify([o, f.inline, f.flagY]));
@@ -27428,14 +27430,18 @@ async function marginChecks(browser) {
     await page.focus('#line-1'); await page.keyboard.press('End'); await page.keyboard.type(' ');
     await page.waitForFunction(() => document.getElementById('btn-check').getClientRects().length > 0);
     const m = await page.evaluate(() => { const $ = (id) => document.getElementById(id); return { form: $('ss-box').getAttribute('data-form'), start: $('ss-start').className, check: $('btn-check').className, attr: $('btn-check').hasAttribute('data-look-out'), y: Math.round($('ss-box').getBoundingClientRect().top + window.scrollY) }; });
-    ok('margin, the opening (' + sz.w + ' px), a line changed: Check my work appears, filled and never restyled; Start is outlined; the card is still the card, where it was',
+    ok('margin, the opening (' + sz.w + ' px' + (sz.anchor ? ', scroll anchoring off' : '') + '), a line changed: Check my work appears, filled and never restyled; Start is outlined; the card is still the card, where it was',
       m.form === 'card' && /btn--primary/.test(m.check) && !m.attr && !/btn--primary/.test(m.start) && m.y === y0 && (await twoFilled(page)).length === 0, JSON.stringify([m, y0]));
     // the first Check: the card becomes the one-row strip, Check is the filled button, the note goes to its line
+    const cy0 = await page.evaluate(() => Math.round(document.getElementById('btn-check').getBoundingClientRect().top));
     await page.click('#btn-check');
     await page.waitForFunction(() => document.getElementById('ss-box').getAttribute('data-form') === 'strip' && /note-(side|under)/.test(document.getElementById('work').className));
     await settle(page);
+    const cy1 = await page.evaluate(() => Math.round(document.getElementById('btn-check').getBoundingClientRect().top));
+    // (the strip that appears over the sheet is about 76 px tall: unheld, Check would be that much lower)
+    if (sz.w >= 1000) ok('margin, the first Check (1366 px' + (sz.anchor ? ', scroll anchoring off' : '') + '): the strip appears over the sheet and Check my work keeps its place on screen (within 30 px), held by the page itself', Math.abs(cy1 - cy0) <= 30, cy0 + ' → ' + cy1);
     const a = await page.evaluate(() => { const $ = (id) => document.getElementById(id); return { h: Math.round($('ss-box').getBoundingClientRect().height), start: $('ss-start').className, check: $('btn-check').className, cls: $('work').className, here: !$('here').hidden, sum: $('pick-fold-sum').textContent }; });
-    ok('margin, after the first Check (' + sz.w + ' px): the session\'s box is the one-row strip (at most ' + (sz.w >= 1000 ? 72 : 120) + ' px tall) with Start outlined, Check my work is the filled button, the note is ' + (sz.w >= 1000 ? 'beside' : 'under') + ' its line, and "You are here" with "Pick another problem" shows',
+    ok('margin, after the first Check (' + sz.w + ' px' + (sz.anchor ? ', scroll anchoring off' : '') + '): the session\'s box is the one-row strip (at most ' + (sz.w >= 1000 ? 72 : 120) + ' px tall) with Start outlined, Check my work is the filled button, the note is ' + (sz.w >= 1000 ? 'beside' : 'under') + ' its line, and "You are here" with "Pick another problem" shows',
       a.h <= (sz.w >= 1000 ? 72 : 120) && !/btn--primary/.test(a.start) && /btn--primary/.test(a.check) && new RegExp(sz.w >= 1000 ? 'note-side' : 'note-under').test(a.cls) && a.here && a.sum === 'Pick another problem' && errors.length === 0, JSON.stringify(a) + errors.join('|'));
     await ctx.close();
   }
