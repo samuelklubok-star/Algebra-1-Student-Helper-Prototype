@@ -5122,6 +5122,21 @@ async function reviewChecks(browser) {
       v.worked.length === WS.length && v.worked.every((w, i) => w.n === 'Línea ' + (i + 1) && (WS[i].move ? w.move === 'El movimiento: ' + moveName(WS[i].move, 'es') : w.move === null)) && v.refresh.includes(SKES(s2.skill)) && v.refresh.includes(STR.es['rv-refresh']) &&
       v.redoAdded === STR.es['rv-redo-added'] && fits(v) && tall(v), JSON.stringify(v));
     await page.screenshot({ path: path.join(SHOTS, 'review-es-320-worked.png'), fullPage: false });
+    // (R3: GitHub's run drew "Simplifica (x + 6)(x − 3)" here and its worked line, in a column beside "Línea 1", pushed
+    // the page sideways.) Whatever question is drawn: a worked line as long as any in the bank stays inside its row,
+    // and the page inside the window, also in a text face 8% wider
+    const longLine = await page.evaluate(() => {
+      const L = document.querySelector('#rv-worked .rv-worked__line'), run = L.querySelector('.math-run') || L, was = run.textContent, row = L.closest('.rv-worked__row');
+      const m = () => ({ pageW: document.documentElement.scrollWidth, winW: window.innerWidth, lineW: L.clientWidth, lineSW: L.scrollWidth, rowW: row.clientWidth, rowSW: row.scrollWidth });
+      run.textContent = 'x² − 3x + 6x − 18 + 12x² − 40x + 7';
+      const plain = m();
+      const st = document.createElement('style'); st.textContent = '* { letter-spacing: .08em !important; }'; document.head.appendChild(st);
+      const wide = m();
+      st.remove(); run.textContent = was;
+      return { plain, wide };
+    });
+    const inside = (q) => q.pageW <= q.winW && q.lineSW <= q.lineW + 1 && q.rowSW <= q.rowW + 1;
+    ok('review, Spanish, 320 px: a long worked line stays inside its row and the page inside the window, also in a wider text face', inside(longLine.plain) && inside(longLine.wide), JSON.stringify(longLine));
     // "Practicar esta habilidad" stops the review first, then opens a problem of that skill on the Practice tab
     const pb = v.buttons.find((b) => b.id === 'rv-practice');
     ok('review, Spanish: "Practicar esta habilidad" names the skill for a screen reader', !!pb && pb.words === STR.es['rv-practice'] && pb.label === fill('es', 'rv-practice-named', { skill: SKES(s2.skill) }), JSON.stringify(pb));
