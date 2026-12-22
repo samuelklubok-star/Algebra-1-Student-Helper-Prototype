@@ -27969,6 +27969,24 @@ async function winChecks(browser) {
       await ctx.close();
     }
   }
+  // ---- B2. more came with the solve and no skill finished (today's quest, done by its old rule): the band says the
+  // total, and it is what the tree's XP grew by; every solve before it grew the XP by its chip and the first Check
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: lang === 'es' ? '?lang=es' : '' });
+    const verb = lang === 'es' ? 'Simplifica' : 'Simplify', tries = [['−5 + 7', '2'], ['4 − 9', '−5'], ['−3 − 8', '−11'], ['−6 + 2', '−4'], ['7 − 12', '−5']], seen = [];
+    let got = null, x0 = await hudXp(page);
+    for (let i = 0; i < tries.length && !got; i++) {
+      await solveOwn(page, verb + ' ' + tries[i][0], [tries[i][1]]);
+      const v = await band(page), x1 = await hudXp(page);
+      seen.push({ chip: v.chipXp, total: v.totalXp, grew: x1 - x0, quest: v.note.includes(STR[lang]['game-quest']) });
+      if (v.totalXp !== null) got = { v, grew: x1 - x0 };
+      x0 = x1;
+    }
+    ok('win (' + lang + '), the quest done with a solve: before it every solve grew the XP by its chip plus the first Check\'s +' + XP.attempt + ' and said no total; then the band says "' + (got && got.v.total) + '", which is what the tree\'s XP grew by (' + (got && got.grew) + ' = ' + XP.solvedAlone + ' + ' + XP.attempt + ' + ' + XP.quest + ' for the quest)',
+      !!got && got.v.totalXp === got.grew && got.grew === XP.solvedAlone + XP.attempt + XP.quest && got.v.chipXp === XP.solvedAlone && got.v.total === fill(lang, 'game-xp-with-check', { n: got.grew, a: XP.attempt }) && got.v.block === null &&
+      seen.slice(0, -1).every((x) => x.total === null && x.grew === x.chip + XP.attempt && !x.quest) && seen[seen.length - 1].quest && errors.length === 0, JSON.stringify(seen) + errors.join('|'));
+    await ctx.close();
+  }
   // ---- C. a solve with help: the chip is the smaller amount, never zero, and the numbers still add up
   {
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 } });
@@ -27992,6 +28010,27 @@ async function winChecks(browser) {
     await solveOwn(page, 'Simplify −5 + 7', ['2']);
     const v = await band(page);
     ok('win, reduced motion: the band and the finished skill\'s block are there, and nothing in them moves', v.band && !!v.block && v.moving === 0 && errors.length === 0, JSON.stringify({ moving: v.moving }) + errors.join('|'));
+    await ctx.close();
+  }
+  // forced colors, by keyboard: the band and the block keep their edges, the chip and the tick stay readable, and the
+  // focus walks Next, Copy, the newly open skill in the page's order
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, forced: true, init: ONE });
+    await customProblem(page, 'Simplify −5 + 7');
+    await page.fill('#line-0', '2');
+    await page.focus('#btn-check'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#skill-block'); await settle(page);
+    const fc = await page.evaluate(() => {
+      const cs = (e) => getComputedStyle(e), b = document.querySelector('.solved-band'), chip = document.querySelector('.xp-chip'), disc = b.querySelector('.verdict-icon'), blk = document.getElementById('skill-block'), stamp = blk.querySelector('.cele__burst, .skill-block__stamp');
+      return { band: cs(b).borderTopStyle + ' ' + cs(b).borderTopWidth, block: cs(blk).borderTopStyle + ' ' + cs(blk).borderTopWidth, chip: cs(chip).backgroundColor !== cs(chip).color && cs(chip).backgroundColor !== 'rgba(0, 0, 0, 0)',
+        disc: cs(disc).backgroundColor !== cs(disc).color, stamp: cs(stamp).borderTopStyle === 'solid' && parseFloat(cs(stamp).borderTopWidth) >= 1, focus: document.activeElement.id };
+    });
+    const order = [fc.focus];
+    for (let i = 0; i < 12 && order.indexOf('sb-copy') < 0; i++) { await tabKey(page); order.push(await page.evaluate(() => document.activeElement.id || document.activeElement.getAttribute('data-fk') || document.activeElement.className)); }
+    await tabKey(page);
+    const afterCopy = await page.evaluate(() => document.activeElement.className);
+    ok('win, forced colors and keyboard: the band and the block keep a solid edge, the chip, the tick and the stamp stay readable; Enter on Check puts the focus on Next, and Tab reaches "Copy code" and then the newly open skill',
+      /^solid [1-9]/.test(fc.band) && /^solid [1-9]/.test(fc.block) && fc.chip && fc.disc && fc.stamp && order[0] === 'next-win' && order.indexOf('sb-copy') > 0 && /skill-block__open/.test(afterCopy) && errors.length === 0, JSON.stringify(fc) + order.join(' > ') + ' > ' + afterCopy + errors.join('|'));
     await ctx.close();
   }
   for (const lang of ['en', 'es']) {
