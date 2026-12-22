@@ -1057,8 +1057,8 @@
   // The calm sample ("Trail", step R2, item 4; the switch is practice.calmSample in src/look-config.js; the full page
   // only): while a problem's sample work is on the sheet as the page put it there, and until the student's first Check
   // or first change to a line, the sheet shows fewer controls: no "Delete step n", no "+ Add a line", no "Math keys",
-  // no "More", no "What's next?" (src/style.css, #work.is-calm), and "line n" in the verdict's heading is words, not a
-  // button. Everything is back at the first Check, the first key in a line, Clear or a new problem; Enter in a line
+  // no "More", no "What's next?" (src/style.css, #work.is-calm), the links under the sheet wait too, and "line n" in the
+  // verdict's heading is words, not a button. Everything is back at the first Check, the first key in a line, Clear or a new problem; Enter in a line
   // still adds a line, and the sample's own Clear stays. "See an example" and the hint door are never held back.
   function calmOn() { var c = window.StepCheckLookConfig; return !!(c && c.practice && c.practice.calmSample) && !coreOn(); }
   function calmNow() { return !!(state.sampleShown && state.calm && calmOn()); }

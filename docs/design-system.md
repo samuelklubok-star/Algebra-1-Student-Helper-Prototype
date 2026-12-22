@@ -577,6 +577,8 @@ first change to a line (`calmSync` in `src/app.js`; the switch is `practice.calm
 - "More" (the sample's own "Clear" stays on its note);
 - "What's next?" ("See an example" stays next to Check, and the hint door stays);
 - "line n" in the verdict's heading is words, not a button, on the page's own check of the sample.
+- under the sheet: the optional check-up's link, "Check work I already did" and "Have a save code?" (the check-up's
+  first card and the tree tab offer the save code from the start).
 
 Everything is back at the first Check, the first key in a line, Clear or a new problem. It is not a `featureOn`
 switch: it follows what the student has done.

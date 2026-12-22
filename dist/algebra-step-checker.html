@@ -2504,6 +2504,7 @@ a { color: var(--go-ink); }
 .check-row > .check-row__next { margin: 0; display: contents; }
 #work.is-calm :is(#btn-add, #keys-show, #keys, .sheet-more, #btn-next) { display: none; }
 #work.is-calm .row-del { visibility: hidden; }
+#view-practice:has(> #work.is-calm) > :is(#ss-opt, #pr-save) { display: none; }
 @media (max-width: 39.99rem) and (min-height: 30rem) {
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row { display: contents; }
   .page--app #work:not(.is-warm):not(.is-asking) > .check-row > :is(.btn, .check-hint), .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn { margin-inline: 16px; align-self: flex-start; }
@@ -2531,6 +2532,7 @@ a { color: var(--go-ink); }
 .page--app .verdict h3, .page--app #tree-diag.diag h3, .page--app .step-title { font-weight: 700; }
 .page--app #pick-panel:not([data-wide]) .tab { color: var(--go-ink); }
 .page--app #pick-panel:not([data-wide]) .tab[aria-selected="true"] { color: var(--ink); background: var(--go-soft); }
+.page--app #view-practice:not([hidden]) { min-height: calc(100vh - 5rem); }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;

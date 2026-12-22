@@ -3130,6 +3130,9 @@ a { color: var(--go-ink); }
 /* ---- the calm sample (src/app.js calmSync): until the first Check or the first change to a line */
 #work.is-calm :is(#btn-add, #keys-show, #keys, .sheet-more, #btn-next) { display: none; }
 #work.is-calm .row-del { visibility: hidden; }   /* (it keeps its place, so the line's note does not move when it comes back) */
+/* what sits under the sheet waits with them: the optional check-up's link, "Check work I already did" and "Have a save
+   code?" (the check-up's first card and the tree tab offer the save code from the start) */
+#view-practice:has(> #work.is-calm) > :is(#ss-opt, #pr-save) { display: none; }
 /* ---- a phone: Check my work (or Next in its place) stays at the bottom of the window while the sheet is on screen.
    Only in a window tall enough to spare the room (not a phone held sideways), and never while the check row is away
    (the warm-up, "What is it asking?"). */
@@ -3173,3 +3176,6 @@ a { color: var(--go-ink); }
 /* the topics in the left rail are links of a list: go words (never bold words in the reading ink) */
 .page--app #pick-panel:not([data-wide]) .tab { color: var(--go-ink); }
 .page--app #pick-panel:not([data-wide]) .tab[aria-selected="true"] { color: var(--ink); background: var(--go-soft); }
+/* the Practice view fills the first window, so the page's footer ("How it works", "For teachers") starts below it
+   whatever the sheet's height: the opening view's control count does not depend on how the coach's words wrap */
+.page--app #view-practice:not([hidden]) { min-height: calc(100vh - 5rem); }
