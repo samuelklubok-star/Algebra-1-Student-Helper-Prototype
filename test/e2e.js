@@ -27915,7 +27915,7 @@ async function winChecks(browser) {
       focus: document.activeElement === btn, note: (body.querySelector('.tree-note:not(.skill-block)') || {}).textContent || '', rows,
       block: blk ? { title: blk.querySelector('.skill-block__title').textContent, heading: blk.querySelector('.skill-block__title').tagName, stamp: (blk.querySelector('[data-done]') || { getAttribute() { return null; } }).getAttribute('data-done') || (blk.querySelector('.skill-block__stamp') || {}).textContent || null,
         opened: Array.from(blk.querySelectorAll('.skill-block__open')).map((x) => ({ tag: x.tagName, words: x.textContent.trim(), id: x.getAttribute('data-id'), h: Math.round(x.getBoundingClientRect().height) })), save: ($('save-line') || {}).textContent || null, copy: $('sb-copy') ? $('sb-copy').textContent.trim() : null,
-        afterBand: !!(b.compareDocumentPosition(blk) & Node.DOCUMENT_POSITION_FOLLOWING) } : null,
+        afterBand: !!(b.compareDocumentPosition(blk) & Node.DOCUMENT_POSITION_FOLLOWING), afterNext: !!nx && nx.nextElementSibling === blk } : null,
       moving: document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#feedback-body')).length, wide: document.documentElement.scrollWidth > window.innerWidth };
   });
   const hudXp = async (page) => { await page.click('#view-tab-tree'); await page.waitForSelector('#hud-xp', { state: 'attached' }); const n = Number(await page.textContent('#hud-xp')); await page.click('#view-tab-practice'); return n; };
@@ -27948,8 +27948,8 @@ async function winChecks(browser) {
       await solveOwn(page, (lang === 'es' ? 'Simplifica' : 'Simplify') + ' −5 + 7', ['2']);
       const v = await band(page), x1 = await hudXp(page);
       const sum = (v.rows || []).reduce((a, r) => a + r.xp, 0), tot = v.totalXp === null ? null : { xp: v.totalXp };
-      ok('win (' + lang + '), a finished skill: its own block under the band: a heading (' + (v.block && v.block.heading) + ') "' + (v.block && v.block.title) + '" with the "' + STR[lang]['stamp-done'] + '" stamp',
-        !!v.block && v.block.afterBand && v.block.heading === 'H4' && v.block.title.includes(fill(lang, 'tree-fb-done', { skill: '' }).slice(0, 6)) && v.block.stamp === STR[lang]['stamp-done'], JSON.stringify(v.block));
+      ok('win (' + lang + '), a finished skill: its own block right after the band and Next: a heading (' + (v.block && v.block.heading) + ') "' + (v.block && v.block.title) + '" with the "' + STR[lang]['stamp-done'] + '" stamp',
+        !!v.block && v.block.afterBand && v.block.afterNext && v.block.heading === 'H4' && v.block.title.includes(fill(lang, 'tree-fb-done', { skill: '' }).slice(0, 6)) && v.block.stamp === STR[lang]['stamp-done'], JSON.stringify(v.block));
       ok('win (' + lang + '), a finished skill: every newly open skill is a button ("' + ((v.block && v.block.opened[0]) || {}).words + '"), 44 px or taller',
         !!v.block && v.block.opened.every((o) => o.tag === 'BUTTON' && o.h >= 44 && o.words.indexOf(fill(lang, 'tree-fb-opened', { skill: '' }).slice(0, 8)) === 0 && !/[.]$/.test(o.words)) && !v.note.includes(fill(lang, 'tree-fb-opened', { skill: '' }).slice(0, 8)), JSON.stringify(v.block && v.block.opened) + v.note);
       ok('win (' + lang + '), a finished skill: the ledger\'s rows (' + (v.rows || []).map((r) => r.label + ' ' + r.text).join('; ') + ') add up to the total said under them ("' + v.total + '"), and that total is what the tree\'s XP grew by (' + x0 + ' to ' + x1 + ')',

@@ -43348,6 +43348,8 @@ StepCheckBoot.add("app.js", (function () {
     var nx = body.querySelector('.coach-actions.ss-fb') || body.querySelector('.coach-actions.next-win:not(.next-win--end)');
     if (nx && !body.querySelector('.cl-why input[name="cl-why"]:not([disabled])') && v.nextSibling !== nx) body.insertBefore(nx, v.nextSibling);
     if (nx) nx.classList.add('band-next');
+    var blk = body.querySelector(':scope > .skill-block'), after = nx && nx.previousSibling === v ? nx : v;
+    if (blk && after.nextSibling !== blk) body.insertBefore(blk, after.nextSibling);
   }
   function skillBlock(N, lines) {
     var sec = h('section', { class: 'tree-note skill-block', id: 'skill-block', 'aria-labelledby': 'skill-block-title' });

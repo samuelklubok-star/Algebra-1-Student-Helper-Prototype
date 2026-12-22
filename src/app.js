@@ -7565,6 +7565,9 @@
     var nx = body.querySelector('.coach-actions.ss-fb') || body.querySelector('.coach-actions.next-win:not(.next-win--end)');
     if (nx && !body.querySelector('.cl-why input[name="cl-why"]:not([disabled])') && v.nextSibling !== nx) body.insertBefore(nx, v.nextSibling);
     if (nx) nx.classList.add('band-next');
+    // a finished skill's block comes right after them, before the picture of the answer and the other extras
+    var blk = body.querySelector(':scope > .skill-block'), after = nx && nx.previousSibling === v ? nx : v;
+    if (blk && after.nextSibling !== blk) body.insertBefore(blk, after.nextSibling);
   }
   // A finished skill's own block: the Done stamp and "You finished …!" as its heading, each newly open skill as a
   // button that shows it on the tree, a small ledger of the XP this problem added, and the save code with Copy.
