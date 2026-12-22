@@ -5952,7 +5952,22 @@ async function sessionChecks(browser) {
     ok('session, closing: "What you just practiced" with the skill lit on its region\'s small map and both skills by name (the session\'s skill first)', c.heading === STR.en['tx-practiced'] && c.practiced.map((x) => x.id).join() === TARGET + ',' + mixedSkill && c.lit.join() === TARGET &&
       c.map.includes(SK(TARGET)) && c.practiced[0].words.includes(SK(TARGET)) && c.practiced[1].label === fill('en', 'strip-go-aria', { skill: SK(mixedSkill) }) && c.practiced.every((x) => x.h >= 44), JSON.stringify(c.practiced) + c.map);
     ok('session, closing: ONE sentence about the last question, with "today": "You solved one more on your own today."; and, because she was not very sure, "You weren’t sure, and you solved it on your own."', c.sentence === STR.en['ss-close-right'] && /today/.test(c.sentence) && c.exit === 'right' && c.extra === STR.en['ss-close-unsure'], c.sentence + ' / ' + c.extra);
-    ok('session, closing: never a count of right answers, no "score", and the page\'s own counts are out of the way', !/\d+\s*(of|out of|\/)\s*\d+/.test(c.text) && !/score|right answers|\d+ (right|correct)/i.test(c.text) && c.summary === '', c.text + ' / ' + c.summary);
+    // (step R5, on purpose: the closing screen shows the skill's own progress as pips, "n of 3 on your own": the one
+    // count allowed there. It is taken out before the text is searched for any other count; never XP or a streak.)
+    const pipsText = await page.evaluate(() => (document.querySelector('#ss-close-progress .pips__words') || {}).textContent || '');
+    const closeText = pipsText ? c.text.replace(pipsText, ' ') : c.text;
+    ok('session, closing: the skill\'s progress as pips ("' + pipsText + '"); beside it never a count of right answers, no "score", no XP or streak number, and the page\'s own counts are out of the way',
+      /^\d of \d on your own$/.test(pipsText) && !/\d+\s*(of|out of|\/)\s*\d+/.test(closeText) && !/score|right answers|\d+ (right|correct)|XP|streak/i.test(closeText) && c.summary === '', c.text + ' / ' + c.summary);
+    // step R5: the closing screen's shape
+    const cl = await page.evaluate(() => {
+      const st = document.getElementById('ss-stage'), tt = document.getElementById('ss-close-title'), head = tt.closest('.ss-close__head'), code = document.getElementById('ss-code'), cs = code ? getComputedStyle(code) : null;
+      const pics = Array.from(st.querySelectorAll('.tree-strip__pic svg, .art-slot svg')).filter((e) => e.getClientRects().length > 0).length, prog = document.getElementById('ss-close-progress');
+      return { tag: tt.tagName, size: parseFloat(getComputedStyle(tt).fontSize), base: parseFloat(getComputedStyle(document.documentElement).fontSize), disc: !!head && !!head.querySelector('.ss-close__disc[aria-hidden="true"] svg'), sentAfterHead: !!head && head.nextElementSibling === document.getElementById('ss-close-sentence'),
+        progIn: prog && prog.closest('li') ? prog.closest('li').querySelector('button').getAttribute('data-id') : null, pics, card: !!cs && cs.borderTopWidth !== '0px' && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && parseFloat(cs.paddingLeft) >= 12,
+        cardTitle: ((code && code.querySelector('.ss-code__title')) || {}).textContent || null, cardBtn: !!code && !!code.querySelector('#ss-save'), wide: document.documentElement.scrollWidth > window.innerWidth };
+    });
+    ok('session, closing (step R5): a real heading (h2, ' + cl.size + ' px, the larger tick beside it), the one sentence right under it, the session\'s skill with its pips under its name, at most one picture (' + cl.pics + '), and the save code in a card of its own ("' + cl.cardTitle + '") with "Save my progress" as before',
+      cl.tag === 'H2' && cl.size >= 1.5 * cl.base && cl.disc && cl.sentAfterHead && cl.progIn === TARGET && cl.pics <= 1 && cl.card && cl.cardTitle === STR.en['save-title'] && cl.cardBtn && !cl.wide, JSON.stringify(cl));
     ok('session, closing: the usual ways on: "Show your teacher" and Close, each at least 44 px tall', idOf(c.buttons) === 'ss-teacher,ss-close' && c.buttons[0].words === STR.en['ho-show'] && c.buttons[1].words === STR.en['ss-close-btn'] && tall(c.buttons), JSON.stringify(c.buttons));
     ok('session, closing: the session is today\'s quest, and it is done', c.quest === null || c.quest.includes(STR.en['game-quest']), String(c.quest));
     await page.screenshot({ path: path.join(SHOTS, 'session-closing.png'), fullPage: true });
@@ -5970,7 +5985,7 @@ async function sessionChecks(browser) {
     await focusId(page, 'ss-close');
     await page.keyboard.press('Enter');
     v = await ss(page);
-    ok('session, keyboard: Close: the usual page is back (the picker, the sheet, "Try another problem"), the focus on "Pick a problem"', v.mode === 'session' && !v.pickHidden && !v.workHidden && v.focus === 'pick-title' && v.sure === null && (await page.evaluate(() => { const n = document.getElementById('next-win'); return !!n && !!n.closest('.check-row') && /Next problem/.test(n.textContent); })), JSON.stringify({ m: v.mode, f: v.focus }));   // (step R2: "Next problem" is in the check row, where Check was)
+    ok('session, keyboard: Close: the usual page is back (the picker, the sheet, "Try another problem"), the focus on "Pick a problem"', v.mode === 'session' && !v.pickHidden && !v.workHidden && v.focus === 'pick-title' && v.sure === null && (await page.evaluate(() => { const n = document.getElementById('next-win'); return !!n && !!n.closest('.band-next') && /Next problem/.test(n.textContent); }))   /* step R5: Next is under the solved band */, JSON.stringify({ m: v.mode, f: v.focus }));   // (step R2: "Next problem" is in the check row, where Check was)
     // the tutor view: the full rows
     const tut = await tutorRows(page);
     ok('session, tutor view: the full rows: the target skill (no "first seen in the app today" after a save code), the review by skill, practice alone / with help with "line 1 done by the app", the mixed problem, the last question, how sure', tut.rows.length === 6 &&
@@ -8136,7 +8151,8 @@ async function fixes2026Engine2(browser) {
     await page.click('#btn-add');
     const look = () => page.evaluate(() => ({
       title: (document.querySelector('#feedback-body .verdict h3') || {}).textContent || '',
-      kind: ((document.querySelector('#feedback-body .verdict') || {}).className || '').replace('verdict ', ''),
+      // (the verdict's kind class alone: since step R5 the verdict of finished work also carries the solved band's class)
+      kind: ((((document.querySelector('#feedback-body .verdict') || {}).className || '').match(/verdict--[a-z]+/)) || [''])[0],
       fb: document.getElementById('feedback-body').textContent.slice(0, 400),
       rows: Array.from(document.querySelectorAll('#lines li.row')).filter((r) => r.querySelector('.line-input') && r.querySelector('.line-input').value.trim()).map((r) => (r.className.match(/is-(ok|wrong|unreadable|unchecked|side|after)/g) || []).join(' ')),
       marks: document.querySelectorAll('#lines .look-line, #lines .row-note, #lines .is-wrong, #lines .is-after').length,
@@ -12090,6 +12106,11 @@ async function ariaChecks(browser) {
     await page.waitForFunction(() => !document.getElementById('lines').classList.contains('is-stale'));
     const back = await described(page, '#line-0');
     ok('aria fix: a new Check gives the box its status again ("' + back + '")', back !== '' && back !== STR.en['sr-unchecked'], back);
+    // step R5: the work finished (line 1 fixed, after two hints): the solved band and Next under it, as heard
+    await page.fill('#line-0', '8x + 4 = 20'); await page.fill('#line-1', '8x = 16'); await page.fill('#line-2', 'x = 2');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body > .solved-band');
+    await snap(page, '1-solved', '#feedback', 'flow 1, the feedback for finished work: the solved band (solved with help) and Next under it');
     ok('aria, flows 1 and 2: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -12164,6 +12185,14 @@ async function ariaChecks(browser) {
     await page.waitForFunction(() => !document.getElementById('ss-sure').hidden);
     await snap(page, '6-session-one-more', '#ss-box', 'flow 6, "One more on your own"');
     await snap(page, '6-session-how-sure', '#ss-sure', 'flow 6, the "how sure" group under the sheet');
+    // step R5: the last question solved, then the closing screen, as heard
+    await typeLines(page, byId[await page.getAttribute('#ss-step-title', 'data-key')].solution);
+    await page.click('#ss-sure-very');
+    await page.click('#btn-check');
+    await page.waitForSelector('#ss-finish');
+    await page.click('#ss-finish');
+    await page.waitForSelector('#ss-close-title');
+    await snap(page, '6-session-closing', '#ss-box', 'flow 6, the closing screen');
     ok('aria, flow 6: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -12600,7 +12629,11 @@ async function feel415Checks(browser) {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', query: '?lang=es', viewport: { width: 320, height: 720 } });
     const sent = watchReq(page);
     const opt = await page.evaluate(() => ({ btn: (document.getElementById('ss-checkup') || {}).textContent || '', note: (document.getElementById('ss-checkup-note') || {}).textContent || '' }));
-    ok('feel 4.15, Spanish: the optional check-up\'s note on Practice says "Puedes saltarlo" (el chequeo)', opt.note === fillEs('qc-optional-note', { minutes }) && /saltarlo/.test(opt.note) && !/revis/i.test(opt.btn + opt.note), JSON.stringify(opt));
+    // (R5 carry-over: this section ran only by name, never in the whole run, so this check still asked for the note of
+    // before December 20, 2026, "Unos 5 minutos. Puedes saltarlo si quieres." The owner's note since then is "Unas tarjetas
+    // rápidas." (no minutes, no skip). The check keeps what it was for: the note is the string of src/strings.js, the
+    // check-up is "el chequeo" (never "revisión", never the feminine "saltarla"); the section now runs in the whole run too.)
+    ok('feel 4.15, Spanish: the optional check-up\'s note on Practice is "' + ES['qc-optional-note'] + '", and nothing there calls the check-up "revisión" or says "saltarla"', opt.note === fillEs('qc-optional-note', { minutes }) && opt.note === 'Unas tarjetas rápidas.' && !/revis|saltarla/i.test(opt.btn + opt.note), JSON.stringify(opt));
     await press(page, '#view-tab-tree');
     await page.waitForSelector('#qc-start');
     const card = await page.evaluate(() => { const el = document.getElementById('tree-diag'); return { label: el.getAttribute('aria-label'), title: el.querySelector('h3').textContent, text: el.textContent, w: document.documentElement.scrollWidth }; });
@@ -17427,8 +17460,14 @@ async function feel49Checks(browser) {
     const { page, ctx, errors } = await newPage(browser, { forced: true, viewport: { width: 390, height: 844 } });
     outside(page);
     await toTree(page);
-    const fc = await page.evaluate(() => ['tree-more', 'tree-legend-box'].map((id) => { const d = document.getElementById(id), b = getComputedStyle(d.querySelector('summary'), '::before'); return getComputedStyle(d).borderTopStyle + '/' + b.borderRightStyle; }));
-    ok('feel-4-9, forced colors: each fold keeps its edge and its open / closed chevron', fc.every((x) => x === 'solid/solid'), JSON.stringify(fc));
+    // (R5 carry-over: this section ran only by name, never in the whole run, so this check still asked for the look before
+    // "Marked Work": a box with an edge all round and a chevron made of two borders. Since then a fold's edge is the rule
+    // under it and its mark is a triangle (a solid left border) that turns when the fold opens. The check asks for those,
+    // closed and open; the section now runs in the whole run too.)
+    const fc = await page.evaluate(() => ['tree-more', 'tree-legend-box'].map((id) => { const d = document.getElementById(id), sm = d.querySelector('summary'), mark = () => getComputedStyle(sm, '::before');
+      const was = d.open; d.open = false; const closed = mark().transform; d.open = true; const open = mark().transform; d.open = was;
+      return { edge: getComputedStyle(d).borderBottomStyle + ' ' + parseFloat(getComputedStyle(d).borderBottomWidth), mark: mark().borderLeftStyle + ' ' + (parseFloat(mark().borderLeftWidth) > 0), turns: closed !== open }; }));
+    ok('feel-4-9, forced colors: each fold keeps its edge (the rule under it) and its open / closed mark (a triangle that turns when the fold opens)', fc.every((x) => /^solid [1-9]/.test(x.edge) && x.mark === 'solid true' && x.turns), JSON.stringify(fc));
     ok('feel-4-9 (forced): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -18891,7 +18930,7 @@ async function feel42Checks(browser) {
     const lr = line ? line.getBoundingClientRect() : null, go = strip.querySelector('.tree-strip__go');
     return {
       // ("Trail", step R2, changed on purpose: the way on is the first button of the check row, where Check was; Check is away)
-      next: nb ? { text: nb.textContent, primary: nb.classList.contains('btn--primary'), afterWin: !!ok && !!nb.closest('.check-row') && nb.closest('.check-row').querySelector('button') === nb, shown: shown(nb), h: nb.getBoundingClientRect().height } : null,
+      next: nb ? { text: nb.textContent, primary: nb.classList.contains('btn--primary'), afterWin: !!ok && !!nb.closest('.band-next') && ok.nextElementSibling === nb.closest('.band-next'), /* step R5: directly under the solved band; step R2 had it in the check row */ shown: shown(nb), h: nb.getBoundingClientRect().height } : null,
       active: document.activeElement ? document.activeElement.id || document.activeElement.tagName : null,
       wayOn: Array.from(document.querySelectorAll('#feedback-body button, #work .check-row button')).filter((b) => /^(Try another problem|Next problem|Probar otro problema|Siguiente problema)$/.test(b.textContent.trim())).length,
       tryAnother: /Try another problem|Probar otro problema/.test(body.textContent),
@@ -18917,7 +18956,7 @@ async function feel42Checks(browser) {
     if (R.keys) { await page.focus('#btn-check'); await page.keyboard.press('Enter'); } else await page.click('#btn-check');
     await page.waitForSelector('#next-win');
     let v = await view(page);
-    ok('feel 4.2 (' + R.name + '): after a solve, one filled "' + W['next-win'] + '" in Check\'s place (the first button of the check row), at least 44 px tall', !!v.next && v.next.text === W['next-win'] && v.next.primary && v.next.afterWin && v.next.shown && v.next.h >= 44, JSON.stringify(v.next));
+    ok('feel 4.2 (' + R.name + '): after a solve, one filled "' + W['next-win'] + '" directly under the solved band (the next thing in the page), at least 44 px tall', !!v.next && v.next.text === W['next-win'] && v.next.primary && v.next.afterWin && v.next.shown && v.next.h >= 44, JSON.stringify(v.next));
     ok('feel 4.2 (' + R.name + '): the Check that finished the problem moves the focus to it', v.active === 'next-win', v.active);
     ok('feel 4.2 (' + R.name + '): it is the one way on (no "Try another problem" in the feedback box), and Check is away while it shows', v.wayOn === 1 && !v.tryAnother && !v.check, JSON.stringify({ wayOn: v.wayOn, tryAnother: v.tryAnother, check: v.check }));
     ok('feel 4.2 (' + R.name + '): never two filled buttons in the window', (await twoFilled(page)).length === 0, (await twoFilled(page)).join(' | '));
@@ -20648,6 +20687,7 @@ let browser;
   // E2E_ONLY=controls runs the five button looks, Check's fixed look, the states, the headings and the calm sample alone ("Trail", step R2)
   if (process.env.E2E_ONLY === 'controls') { await controlsChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'ladder') { await ladderChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'win') { await winChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -24415,8 +24455,10 @@ let browser;
           st.text === NAME('lin-distribute') + ': 1 of 3 solved on your own.' && st.btn === 'Open it on your tree' && st.aria === 'Open ' + NAME('lin-distribute') + ' on your tree', JSON.stringify(st));
         ok('on your tree: the strip sits outside the feedback box, so it is read once', await page.evaluate(() => !document.getElementById('feedback-body').contains(document.getElementById('tree-strip'))));
         const note = await page.evaluate(() => { const n = document.querySelector('#feedback-body .tree-note'); return n ? { text: n.textContent, btn: !!n.querySelector('button') } : null; });
-        ok('on your tree: the "You solved it" box leaves the progress line and the tree button to the card below it (so the progress is said once) and keeps the streak and the XP',
-          !!note && !note.btn && !/problems with no hints|See it on the tree/.test(note.text) && note.text.includes('Streak started') && note.text.includes('+10 XP'), JSON.stringify(note));
+        // (step R5, on purpose: the XP is the solved band's chip, said once; the note under it keeps the streak)
+        const chip = await page.evaluate(() => { const c = document.querySelector('#feedback-body > .solved-band .xp-chip'); return c ? c.textContent : null; });
+        ok('on your tree: the "You solved it" box leaves the progress line and the tree button to the card below it (so the progress is said once) and keeps the streak; the XP is the solved band\'s chip ("' + chip + '"), said once',
+          !!note && !note.btn && !/problems with no hints|See it on the tree/.test(note.text) && note.text.includes('Streak started') && chip === '+10 XP' && !note.text.includes('XP'), JSON.stringify(note) + chip);
         const eqCount = require('../data/skills.json').filter((x) => x.unit === 'linear-equations').length;
         ok('what you just practiced: "What you just practiced", a mini-map of the region (a picture with its words) with the skill lit, and the region\'s name',
           st.title === 'What you just practiced' && st.mapRole === 'img' && st.map === 'Map of Equations and inequalities. ' + NAME('lin-distribute') + ' is lit.' && st.lit.join() === 'lin-distribute' &&
@@ -26823,6 +26865,14 @@ let browser;
   await marginChecks(browser);   // the note in the sheet's margin, level with its line ("Marked Work", second pass)
   await controlsChecks(browser);   // "Trail", step R2: the button looks, Check's fixed look, states, headings, the calm sample
   await ladderChecks(browser);   // "Trail", step R4: one help ladder per moment
+  await winChecks(browser);   // "Trail", step R5: the solved band, a finished skill's block, the numbers that add up
+  await feel49Checks(browser);   // feel review 4.9 (the tree tab's folds): ran only by name until step R5
+  await feel415Checks(browser);   // feel review 4.15 (Spanish check-up words): ran only by name until step R5
+  // four more sections that ran only by name (found in step R5; each passes alone)
+  await feel14Checks(browser);
+  await feelGridChecks(browser);
+  await feel24Checks(browser);
+  await feel31Checks(browser);
   await checkWorkChecks(browser);
   await schoolChecks(browser);
   await linksChecks(browser);
@@ -27736,6 +27786,17 @@ async function marginChecks(browser) {
         room: Math.round(pl.getBoundingClientRect().width - one), wide: document.documentElement.scrollWidth > window.innerWidth }; });
     ok('margin, the head with "Read the problem aloud" (' + c.w + ' px' + (c.size ? ', ' + c.size + ' text' : '') + ', ' + c.lang + '): the math is on one line when it alone fits the row (' + h.room + ' px to spare), the button is ' + (h.under ? 'under the problem' : 'at the end of its row') + ' and never over the math',
       (!h.fitsAlone || h.lines === 1) && !h.hit && h.btnIn && (h.under ? h.btnBelow : h.btnBeside) && !h.wide && errors.length === 0, JSON.stringify(h) + errors.join('|'));
+    // (R5 carry-over: the button dropped under every problem with a verb, also a short one with half the row free)
+    if (c.w === 1366 && !c.size) ok('margin, the head (1366 px, normal text): a short problem keeps "Read the problem aloud" on the head\'s own row, at its end', !h.under && h.btnBeside && !h.btnBelow, JSON.stringify(h));
+    if (c.w === 1366 && c.size === 'xl' && c.lang === 'en') {
+      // a problem whose math reaches the button's place (typed as "My own problem"): the button drops under it
+      await customProblem(page, 'Solve 12x + 40 − 7x + 3(x − 9) − 2(4x + 11) = 5x + 26');
+      await page.waitForFunction(() => /12x/.test(document.getElementById('problem-line').textContent) && !!document.querySelector('#speak-area button'));
+      await page.waitForFunction(() => document.getElementById('work').classList.contains('speak-under'), null, { timeout: 8000 }).catch(() => {});
+      const long = true;
+      const u = await page.evaluate(() => { const b = document.querySelector('#speak-area button').getBoundingClientRect(), segs = Array.from(document.querySelectorAll('#problem-line .math-seg')), bottom = Math.max.apply(null, segs.map((sg) => sg.getBoundingClientRect().bottom)); return { under: document.getElementById('work').classList.contains('speak-under'), below: b.top >= bottom - 1 }; });
+      ok('margin, the head (1366 px, xl text): a problem whose math reaches the button\'s place drops the button under the problem', long && u.under && u.below, JSON.stringify(u));
+    }
     await ctx.close();
   }
   {
@@ -27972,6 +28033,164 @@ async function ladderChecks(browser) {
       ok(N + ': with a long line put into the example rung\'s lines and the lost-line panel\'s rows (' + long.n + ' places), the page stays inside the window, also in a text face 8% wider', long.n >= 3 && long.plain.pageW <= long.plain.winW && long.wider.pageW <= long.wider.winW, JSON.stringify(long));
     }
     ok(N + ': no page error', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+// ---------------------------------------------------------------- "Trail", step R5: solved, finished and closing moments
+// A solved problem is one band (a larger check, the heading, the solve's XP as a chip in its own sentence, "n of 3 on
+// your own" as pips) with the one filled Next directly under it. A finished skill has its own block (the Done stamp,
+// its heading, "New skill open" as buttons, a small ledger, the save code with Copy); a first visit sees pips, never a
+// finished skill sooner than the done rule allows. EVERY XP NUMBER SHOWN IS WHAT THE TREE'S XP GREW BY: the chip is
+// the solve's own XP, the total is the whole of what the problem added, the ledger's rows add up to its total, and
+// each is compared here with the XP the tree tab shows, in English and Spanish. Reduced motion; 320 px with letters
+// 8% wider. (The session's closing screen is checked in the session section.) E2E_ONLY=win runs these checks alone.
+async function winChecks(browser) {
+  const STR = require('../src/strings.js'), ENG = require('../src/engine.js'), CFG = require('../src/tree-config.js');
+  const XP = CFG.game.xp, fill = (lang, key, params) => ENG.fillMessage(STR[lang][key], params || {});
+  const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const band = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), body = $('feedback-body'), b = body.querySelector(':scope > .solved-band'), num = (e) => e ? Number(e.getAttribute('data-xp')) : null;
+    if (!b) return { band: false };
+    const icon = b.querySelector('.verdict-icon'), chip = b.querySelector('.xp-chip'), tot = $('band-total'), pips = b.querySelector('.band-pips'), nx = b.nextElementSibling, btn = nx && nx.querySelector('button');
+    const lg = $('ledger'), rows = lg ? Array.from(lg.querySelectorAll('.ledger__row')).map((r) => ({ k: r.getAttribute('data-k'), label: r.querySelector('dt').textContent, xp: num(r.querySelector('dd')), text: r.querySelector('dd').textContent })) : null;
+    const blk = $('skill-block');
+    return { band: true, first: body.firstElementChild === b, iconW: icon ? Math.round(icon.getBoundingClientRect().width) : 0, rem: parseFloat(getComputedStyle(document.documentElement).fontSize), heading: b.querySelector('h3').textContent,
+      xpLine: (b.querySelector('.band-xp') || {}).textContent || null, chip: chip ? chip.textContent : null, chipXp: num(chip), chips: body.querySelectorAll('.xp-chip').length, total: tot ? tot.textContent : null, totalXp: num(tot),
+      pips: pips ? { words: pips.querySelector('.pips__words').textContent, n: Number(pips.getAttribute('data-n')), need: Number(pips.getAttribute('data-need')), on: pips.querySelectorAll('.pips__pip.is-on').length, all: pips.querySelectorAll('.pips__pip').length } : null,
+      nextUnder: !!nx && nx.classList.contains('band-next') && !!btn && btn.classList.contains('btn--primary') && btn.getBoundingClientRect().top >= b.getBoundingClientRect().bottom - 1, nextWords: btn ? btn.textContent.trim() : null, nextButtons: body.querySelectorAll('.band-next button, #next-win').length,
+      focus: document.activeElement === btn, note: (body.querySelector('.tree-note:not(.skill-block)') || {}).textContent || '', rows,
+      block: blk ? { title: blk.querySelector('.skill-block__title').textContent, heading: blk.querySelector('.skill-block__title').tagName, stamp: (blk.querySelector('[data-done]') || { getAttribute() { return null; } }).getAttribute('data-done') || (blk.querySelector('.skill-block__stamp') || {}).textContent || null,
+        opened: Array.from(blk.querySelectorAll('.skill-block__open')).map((x) => ({ tag: x.tagName, words: x.textContent.trim(), id: x.getAttribute('data-id'), h: Math.round(x.getBoundingClientRect().height) })), save: ($('save-line') || {}).textContent || null, copy: $('sb-copy') ? $('sb-copy').textContent.trim() : null,
+        afterBand: !!(b.compareDocumentPosition(blk) & Node.DOCUMENT_POSITION_FOLLOWING), afterNext: !!nx && nx.nextElementSibling === blk } : null,
+      moving: document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#feedback-body')).length, wide: document.documentElement.scrollWidth > window.innerWidth };
+  });
+  const hudXp = async (page) => { await page.click('#view-tab-tree'); await page.waitForSelector('#hud-xp', { state: 'attached' }); const n = Number(await page.textContent('#hud-xp')); await page.click('#view-tab-practice'); return n; };
+  const solveOwn = async (page, problem, lines) => { await customProblem(page, problem); for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); } await page.click('#btn-check'); await page.waitForSelector('#feedback-body > .solved-band'); await settle(page); };
+  const ONE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { v.progress.done.problems = 1; v.progress.done.explanation.need = false; v.progress.done.varied.need = 0; v.progress.done.spaced.need = 0; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+
+  for (const lang of ['en', 'es']) {
+    const q = lang === 'es' ? '?lang=es' : '', verb = lang === 'es' ? 'Resuelve' : 'Solve';
+    // ---- A. a clean solve in free practice: the band, the chip, the total, the pips, Next; no finished skill on a first solve
+    {
+      const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: q });
+      const x0 = await hudXp(page);
+      await solveOwn(page, verb + ' 2x + 6 = 14', ['2x = 8', 'x = 4']);
+      const v = await band(page), x1 = await hudXp(page);
+      ok('win (' + lang + '): a solved problem is one band at the top of the end note: a larger check (' + v.iconW + ' px), the heading "' + v.heading + '", and the one filled Next ("' + v.nextWords + '") directly under it with the focus; no second Next',
+        v.band && v.first && v.iconW >= 2.5 * v.rem && v.heading === STR[lang]['done-t'] && v.nextUnder && v.focus && v.nextWords === STR[lang]['next-win'] && v.nextButtons === 1 && !v.wide, JSON.stringify(v));
+      ok('win (' + lang + '): the XP chip is the solve\'s own XP, +' + XP.solvedAlone + ', in its own sentence ("' + v.xpLine + '"); it is the one chip on the page',
+        v.chipXp === XP.solvedAlone && v.chip === '+' + XP.solvedAlone + ' XP' && v.xpLine === fill(lang, 'game-xp-alone', { n: XP.solvedAlone }) && v.chips === 1, JSON.stringify([v.chip, v.xpLine, v.chips]));
+      // (step D2's rule, kept: the total is said only when more than the check came with the solve; here nothing did)
+      ok('win (' + lang + '): the chip is the one XP number on the page: the tree\'s XP grew by it plus the +' + XP.attempt + ' the first Check earned (' + x0 + ' to ' + x1 + '); no total is said, because nothing else came with the solve, and the tree note has no XP number of its own',
+        x1 - x0 === v.chipXp + XP.attempt && v.total === null && !/XP/.test(v.note) && !/\d+\s*XP/.test((await text(page, '#feedback-body')).replace(v.chip, '')), JSON.stringify([v.total, x0, x1, v.note]));
+      ok('win (' + lang + '): the skill\'s progress as pips, "' + (v.pips && v.pips.words) + '" (' + (v.pips && v.pips.on) + ' of ' + (v.pips && v.pips.all) + ' on): a first solve shows pips, never a finished skill',
+        !!v.pips && v.pips.words === fill(lang, 'tx-own', { n: v.pips.n, need: v.pips.need }) && v.pips.n === 1 && v.pips.on === 1 && v.pips.all === v.pips.need && v.pips.need >= 2 && v.block === null && v.rows === null && errors.length === 0, JSON.stringify(v.pips) + errors.join('|'));
+      await ctx.close();
+    }
+    // ---- B. a finished skill (a done rule of one solve): its own block, and a ledger that adds up to the XP's growth
+    {
+      const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: q, init: ONE });
+      const x0 = await hudXp(page);
+      await solveOwn(page, (lang === 'es' ? 'Simplifica' : 'Simplify') + ' −5 + 7', ['2']);
+      const v = await band(page), x1 = await hudXp(page);
+      const sum = (v.rows || []).reduce((a, r) => a + r.xp, 0), tot = v.totalXp === null ? null : { xp: v.totalXp };
+      ok('win (' + lang + '), a finished skill: its own block right after the band and Next: a heading (' + (v.block && v.block.heading) + ') "' + (v.block && v.block.title) + '" with the "' + STR[lang]['stamp-done'] + '" stamp',
+        !!v.block && v.block.afterBand && v.block.afterNext && v.block.heading === 'H4' && v.block.title.includes(fill(lang, 'tree-fb-done', { skill: '' }).slice(0, 6)) && v.block.stamp === STR[lang]['stamp-done'], JSON.stringify(v.block));
+      ok('win (' + lang + '), a finished skill: every newly open skill is a button ("' + ((v.block && v.block.opened[0]) || {}).words + '"), 44 px or taller',
+        !!v.block && v.block.opened.every((o) => o.tag === 'BUTTON' && o.h >= 44 && o.words.indexOf(fill(lang, 'tree-fb-opened', { skill: '' }).slice(0, 8)) === 0 && !/[.]$/.test(o.words)) && !v.note.includes(fill(lang, 'tree-fb-opened', { skill: '' }).slice(0, 8)), JSON.stringify(v.block && v.block.opened) + v.note);
+      ok('win (' + lang + '), a finished skill: the ledger\'s rows (' + (v.rows || []).map((r) => r.label + ' ' + r.text).join('; ') + ') add up to the total said under them ("' + v.total + '"), and that total is what the tree\'s XP grew by (' + x0 + ' to ' + x1 + ')',
+        !!tot && sum === tot.xp && tot.xp === x1 - x0 && v.total === fill(lang, 'game-xp-with-check', { n: x1 - x0, a: XP.attempt }) && v.rows.every((r) => r.text === '+' + r.xp + ' XP' && r.label === STR[lang]['lg-' + r.k]) && v.rows.some((r) => r.k === 'skill' && r.xp === XP.skillDone) && v.rows.some((r) => r.k === 'solve-alone' && r.xp === XP.solvedAlone) && v.rows.some((r) => r.k === 'check' && r.xp === XP.attempt), JSON.stringify(v.rows));
+      const totals = await page.evaluate(() => ({ n: document.querySelectorAll('#band-total').length, inBlock: !!document.querySelector('#skill-block #band-total'), inBand: !!document.querySelector('.solved-band #band-total') }));
+      ok('win (' + lang + '), a finished skill: the band\'s chip is still the solve\'s own +' + XP.solvedAlone + ' (the ledger\'s row of the same name), and the total is said once, under the ledger, not in the band too', v.chipXp === XP.solvedAlone && totals.n === 1 && totals.inBlock && !totals.inBand && !/XP/.test(v.note), JSON.stringify([v.chip, totals, v.note]));
+      ok('win (' + lang + '), a finished skill: the save code is under the heading with "' + STR[lang]['save-copy'] + '" beside it', !!v.block && /[0-9A-Z]{4}-/.test(v.block.save || '') && v.block.copy === STR[lang]['save-copy'], JSON.stringify([v.block && v.block.save, v.block && v.block.copy]));
+      await page.click('#sb-copy');
+      await page.waitForFunction(() => document.getElementById('sb-copy-note').textContent.length > 0);
+      const note = await page.textContent('#sb-copy-note');
+      ok('win (' + lang + '), a finished skill: Copy answers in words ("' + note + '")', [STR[lang]['save-copied'], STR[lang]['save-copy-failed']].includes(note) && errors.length === 0, note + errors.join('|'));
+      if (v.block && v.block.opened.length) {
+        await page.focus('#skill-block .skill-block__open'); await page.keyboard.press('Enter');
+        await page.waitForFunction(() => !document.getElementById('view-tree').hidden);
+        ok('win (' + lang + '), a finished skill: the "new skill open" button shows that skill on the tree (keyboard)', true);
+      }
+      await ctx.close();
+    }
+  }
+  // ---- B2. more came with the solve and no skill finished (today's quest, done by its old rule): the band says the
+  // total, and it is what the tree's XP grew by; every solve before it grew the XP by its chip and the first Check
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: lang === 'es' ? '?lang=es' : '' });
+    const verb = lang === 'es' ? 'Simplifica' : 'Simplify', tries = [['−5 + 7', '2'], ['4 − 9', '−5'], ['−3 − 8', '−11'], ['−6 + 2', '−4'], ['7 − 12', '−5']], seen = [];
+    let got = null, x0 = await hudXp(page);
+    for (let i = 0; i < tries.length && !got; i++) {
+      await solveOwn(page, verb + ' ' + tries[i][0], [tries[i][1]]);
+      const v = await band(page), x1 = await hudXp(page);
+      seen.push({ chip: v.chipXp, total: v.totalXp, grew: x1 - x0, quest: v.note.includes(STR[lang]['game-quest']) });
+      if (v.totalXp !== null) got = { v, grew: x1 - x0 };
+      x0 = x1;
+    }
+    ok('win (' + lang + '), the quest done with a solve: before it every solve grew the XP by its chip plus the first Check\'s +' + XP.attempt + ' and said no total; then the band says "' + (got && got.v.total) + '", which is what the tree\'s XP grew by (' + (got && got.grew) + ' = ' + XP.solvedAlone + ' + ' + XP.attempt + ' + ' + XP.quest + ' for the quest)',
+      !!got && got.v.totalXp === got.grew && got.grew === XP.solvedAlone + XP.attempt + XP.quest && got.v.chipXp === XP.solvedAlone && got.v.total === fill(lang, 'game-xp-with-check', { n: got.grew, a: XP.attempt }) && got.v.block === null &&
+      seen.slice(0, -1).every((x) => x.total === null && x.grew === x.chip + XP.attempt && !x.quest) && seen[seen.length - 1].quest && errors.length === 0, JSON.stringify(seen) + errors.join('|'));
+    await ctx.close();
+  }
+  // ---- C. a solve with help: the chip is the smaller amount, never zero, and the numbers still add up
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 } });
+    const x0 = await hudXp(page);
+    await customProblem(page, 'Solve 2x + 6 = 14');
+    await page.fill('#line-0', '2x = 20');
+    await page.click('#btn-check');
+    await page.waitForSelector('#lines .row.is-wrong');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await page.fill('#line-0', '2x = 8'); await page.click('#btn-add'); await page.fill('#line-1', 'x = 4');
+    await page.click('#btn-check');
+    await page.waitForSelector('#feedback-body > .solved-band'); await settle(page);
+    const v = await band(page), x1 = await hudXp(page);
+    ok('win, with help: the chip is +' + XP.solvedWithHelp + ' in "' + v.xpLine + '" (never zero); the XP grew by it plus the first Check\'s +' + XP.attempt + ' (' + x0 + ' to ' + x1 + '); the pips stay at 0 (help does not count toward "on your own")',
+      v.chipXp === XP.solvedWithHelp && v.chipXp > 0 && v.xpLine === fill('en', 'game-xp-help', { n: XP.solvedWithHelp }) && v.total === null && x1 - x0 === XP.solvedWithHelp + XP.attempt && !!v.pips && v.pips.n === 0 && v.pips.on === 0 && v.nextUnder && errors.length === 0, JSON.stringify(v) + errors.join('|'));
+    await ctx.close();
+  }
+  // ---- D. reduced motion: the same band and block, nothing moving; 320 px, also with letters 8% wider
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, reduced: true, init: ONE });
+    await solveOwn(page, 'Simplify −5 + 7', ['2']);
+    const v = await band(page);
+    ok('win, reduced motion: the band and the finished skill\'s block are there, and nothing in them moves', v.band && !!v.block && v.moving === 0 && errors.length === 0, JSON.stringify({ moving: v.moving }) + errors.join('|'));
+    await ctx.close();
+  }
+  // forced colors, by keyboard: the band and the block keep their edges, the chip and the tick stay readable, and the
+  // focus walks Next, Copy, the newly open skill in the page's order
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, forced: true, init: ONE });
+    await customProblem(page, 'Simplify −5 + 7');
+    await page.fill('#line-0', '2');
+    await page.focus('#btn-check'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#skill-block'); await settle(page);
+    const fc = await page.evaluate(() => {
+      const cs = (e) => getComputedStyle(e), b = document.querySelector('.solved-band'), chip = document.querySelector('.xp-chip'), disc = b.querySelector('.verdict-icon'), blk = document.getElementById('skill-block'), stamp = blk.querySelector('.cele__burst, .skill-block__stamp');
+      return { band: cs(b).borderTopStyle + ' ' + cs(b).borderTopWidth, block: cs(blk).borderTopStyle + ' ' + cs(blk).borderTopWidth, chip: cs(chip).backgroundColor !== cs(chip).color && cs(chip).backgroundColor !== 'rgba(0, 0, 0, 0)',
+        disc: cs(disc).backgroundColor !== cs(disc).color, stamp: cs(stamp).borderTopStyle === 'solid' && parseFloat(cs(stamp).borderTopWidth) >= 1, focus: document.activeElement.id };
+    });
+    const order = [fc.focus];
+    for (let i = 0; i < 12 && order.indexOf('sb-copy') < 0; i++) { await tabKey(page); order.push(await page.evaluate(() => document.activeElement.id || document.activeElement.getAttribute('data-fk') || document.activeElement.className)); }
+    await tabKey(page);
+    const afterCopy = await page.evaluate(() => document.activeElement.className);
+    ok('win, forced colors and keyboard: the band and the block keep a solid edge, the chip, the tick and the stamp stay readable; Enter on Check puts the focus on Next, and Tab reaches "Copy code" and then the newly open skill',
+      /^solid [1-9]/.test(fc.band) && /^solid [1-9]/.test(fc.block) && fc.chip && fc.disc && fc.stamp && order[0] === 'next-win' && order.indexOf('sb-copy') > 0 && /skill-block__open/.test(afterCopy) && errors.length === 0, JSON.stringify(fc) + order.join(' > ') + ' > ' + afterCopy + errors.join('|'));
+    await ctx.close();
+  }
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 320, height: 700 }, query: lang === 'es' ? '?lang=es' : '', init: ONE, touch: true });
+    await solveOwn(page, (lang === 'es' ? 'Simplifica' : 'Simplify') + ' −5 + 7', ['2']);
+    const fit = await page.evaluate(() => {
+      const m = () => { const W = window.innerWidth, out = []; document.querySelectorAll('#feedback-body .solved-band, #feedback-body .solved-band *, #skill-block, #skill-block *').forEach((e) => { if (e.getClientRects().length && e.getBoundingClientRect().right > W + 0.5) out.push(e.className || e.tagName); }); return { pageW: document.documentElement.scrollWidth, winW: W, out: out.slice(0, 4) }; };
+      const plain = m();
+      const st = document.createElement('style'); st.textContent = '* { letter-spacing: .08em !important; }'; document.head.appendChild(st);
+      const wider = m(); st.remove();
+      return { plain, wider, ledger: !!document.getElementById('ledger'), chip: !!document.querySelector('.xp-chip') };
+    });
+    ok('win (320 px, ' + lang + '): the band, the chip, the ledger and the save code stay inside the window, also with letters 8% wider', fit.ledger && fit.chip && fit.plain.pageW <= fit.plain.winW && fit.plain.out.length === 0 && fit.wider.pageW <= fit.wider.winW && fit.wider.out.length === 0 && errors.length === 0, JSON.stringify(fit) + errors.join('|'));
     await ctx.close();
   }
 }
@@ -28341,9 +28560,12 @@ async function controlsChecks(browser) {
     await page.waitForSelector('#next-win');
     await page.mouse.move(0, 0);   // Next is where the pointer pressed Check: read it at rest, not in its hover step
     const solved = await page.evaluate(() => { document.getAnimations().forEach((x) => { try { x.finish(); } catch (e) { /* as it is */ } }); const n = document.getElementById('next-win'), b = document.getElementById('btn-check'), row = document.querySelector('.check-row'), r = n.getBoundingClientRect();
-      return { checkShown: b.getClientRects().length > 0, inRow: row.contains(n), first: row.querySelector('button') === n, cls: n.className, bg: getComputedStyle(n).backgroundColor, left: Math.round(r.left), top: Math.round(r.top), inWin: r.top >= 0 && r.bottom <= innerHeight, focus: document.activeElement === n, solved: document.getElementById('work').classList.contains('is-solved'), inFeedback: !!document.querySelector('#feedback-body #next-win') }; });
-    ok(N + ': after a solve Check my work is away and "Next problem" is the first button of the check row, filled, at Check\'s left edge, in the window and with the focus',
-      !solved.checkShown && solved.inRow && solved.first && /btn--primary/.test(solved.cls) && solved.bg === go && Math.abs(solved.left - at.left) <= 2 && solved.inWin && solved.focus && solved.solved && !solved.inFeedback && (await twoFilled(page)).length === 0, JSON.stringify([solved, at]));
+      const band = document.querySelector('#feedback-body > .solved-band'), nb = n.closest('.band-next'), br = band ? band.getBoundingClientRect() : null;
+      return { underBand: !!band && !!nb && band.nextElementSibling === nb && r.top >= br.bottom - 1 && r.top - br.bottom <= 24, bandLeft: br ? Math.round(br.left) : null,
+        checkShown: b.getClientRects().length > 0, inRow: row.contains(n), first: row.querySelector('button') === n, cls: n.className, bg: getComputedStyle(n).backgroundColor, left: Math.round(r.left), top: Math.round(r.top), inWin: r.top >= 0 && r.bottom <= innerHeight, focus: document.activeElement === n, solved: document.getElementById('work').classList.contains('is-solved'), inFeedback: !!document.querySelector('#feedback-body #next-win') }; });
+    // (changed on purpose in step R5: the solved band; step R2 had Next in the check row, where Check was)
+    ok(N + ': after a solve Check my work is away and "Next problem" is directly under the solved band (the next thing in the page, within 24 px), filled, at the band\'s left edge, in the window and with the focus',
+      !solved.checkShown && solved.underBand && !solved.inRow && /btn--primary/.test(solved.cls) && solved.bg === go && Math.abs(solved.left - solved.bandLeft) <= 2 && solved.inWin && solved.focus && solved.solved && solved.inFeedback && (await twoFilled(page)).length === 0, JSON.stringify([solved, at]));
     await gather(page, 'solved');
     // a double click on Check that finishes the work: its second click lands on Next (it is in Check's place) and is not a press of it
     {

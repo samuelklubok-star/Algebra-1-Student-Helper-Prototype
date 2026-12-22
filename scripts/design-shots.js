@@ -200,7 +200,7 @@ async function routes(page) {
     else r.fulfill({ status: 404, body: '' });
   });
 }
-// opts: { mock, openCheckup, allOpen, noAsking, server: 'student' | 'teacher', path, noFix }
+// opts: { mock, openCheckup, allOpen, noAsking, init, server: 'student' | 'teacher', path, noFix }
 async function open(browser, lk, opts) {
   opts = opts || {};
   const ctx = await browser.newContext({ viewport: { width: lk.width, height: H[lk.width] || 900 }, colorScheme: lk.theme === 'dark' ? 'dark' : 'light', deviceScaleFactor: 1,
@@ -226,6 +226,7 @@ async function open(browser, lk, opts) {
   if (!opts.openCheckup && opts.server !== 'teacher') await page.addInitScript(NO_OPEN_CHECKUP);
   if (opts.allOpen) await page.addInitScript(NO_OPEN_ONLY);
   if (opts.noAsking) await page.addInitScript(NO_ASKING);
+  if (opts.init) await page.addInitScript(opts.init);
   const q = lk.lang === 'es' && opts.server !== 'teacher' ? '?lang=es' : '';
   if (opts.server) {
     const S = await server();
@@ -336,11 +337,13 @@ async function checkupToDone(page) {
   throw new Error('the check-up did not reach its done screen in 60 presses');
 }
 // "Today's session", worked to its closing screen: the Learn step's Next, each problem's bank solution, Next
-async function sessionToEnd(page, budgetMs) {
+// `stopAt`: a selector to stop at as soon as it is on the page (a solved problem inside the session)
+async function sessionToEnd(page, budgetMs, stopAt) {
   const t0 = Date.now();
   for (let i = 0; i < 40; i++) {
     if (Date.now() - t0 > budgetMs) throw new Error('the session did not end within ' + Math.round(budgetMs / 1000) + ' s (step ' + i + ')');
     if (await vis(page, '#ss-close-title')) return;
+    if (stopAt && await vis(page, stopAt)) return;
     if (await vis(page, '#ss-next-fb')) { await page.click('#ss-next-fb'); await page.waitForTimeout(250); continue; }
     if (await vis(page, '#ss-learn-go')) { await page.click('#ss-learn-go'); await page.waitForTimeout(250); continue; }
     if (await vis(page, '#ss-finish')) { await page.click('#ss-finish'); await page.waitForTimeout(250); continue; }
@@ -422,7 +425,7 @@ add({ name: 'practice-next', focus: '[data-fk="nx-level-3"]', screen: 'Practice 
     for (let i = 0; i < 3 && !(await page.$('[data-fk="nx-level-3"]')); i++) { await page.click('[data-fk="nx-more"]'); await page.waitForTimeout(250); }
     await page.waitForSelector('[data-fk="nx-level-3"] .next-pic svg', { timeout: 5000 });
   } });
-add({ name: 'practice-solved', focus: '#feedback', screen: 'Practice tab', state: 'a finished problem: "You solved it" feedback and "What you just practiced"',
+add({ name: 'practice-solved', focus: '#feedback-body .solved-band', screen: 'Practice tab', state: 'a finished problem: the solved band with "Next problem" under it, then "What you just practiced"',
   how: 'NO_OPEN_CHECKUP; Clear (under More), lin-1\'s solution typed, #btn-check', run: async (page) => { await solveSample(page); await page.waitForTimeout(600); } });
 add({ name: 'word-problem', focus: '#ask-pick-title', screen: 'Practice tab', state: 'word-4 (the longest story) with the asking steps: own words typed, "What is it asking?" choices showing',
   how: 'NO_OPEN_CHECKUP + NO_OPEN_ONLY; #tab-word, .problem-btn[data-id=word-4]; #ask-words filled, Enter', opts: { allOpen: true },
@@ -454,6 +457,23 @@ add({ name: 'session-learn', screen: 'Practice tab, "Today\'s session"', state: 
   run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-line'); await page.waitForTimeout(300); } });
 add({ name: 'session-closing', focus: '#ss-close-title', screen: 'Practice tab, "Today\'s session"', state: 'today\'s session\'s closing screen', how: 'NO_OPEN_CHECKUP + NO_ASKING (its story problems go straight to the sheet); #ss-start; each step: #ss-learn-go / #ss-next / #ss-finish, or the bank solution typed + Check + #ss-next-fb, until #ss-close-title (90 s budget)',
   opts: { noAsking: true }, run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-line'); await sessionToEnd(page, 90000); } });
+
+// step R5: a problem solved inside the session (the band, the session's own Next under it)
+add({ name: 'session-solved', focus: '#feedback-body .solved-band', screen: 'Practice tab, "Today\'s session"', state: 'a problem solved inside today\'s session: the solved band with the session\'s Next under it',
+  how: 'as session-closing, stopped at the first solved problem (.solved-band with #ss-next-fb)', opts: { noAsking: true },
+  run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-line'); await sessionToEnd(page, 90000, '#feedback-body .solved-band'); await page.waitForTimeout(600); } });
+// step R5: a finished skill's own block. The picture uses a done rule of one solve (the real rule needs three, a mixed
+// one and a later one: no first visit ever sees this block), so one typed problem finishes its skill.
+const ONE_SOLVE_DONE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { v.progress.done.problems = 1; v.progress.done.explanation.need = false; v.progress.done.varied.need = 0; v.progress.done.spaced.need = 0; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+add({ name: 'skill-done', focus: '#skill-block', screen: 'Practice tab', state: 'a finished skill: its own block under the solved band (the Done stamp, "New skill open" buttons, the ledger, the save code with Copy)',
+  how: 'NO_OPEN_CHECKUP; a done rule of ONE solve for the picture (progress.done.problems = 1, no explanation, mixed or later solve); "My own problem": "Simplify −5 + 7", the line "2", #btn-check', opts: { init: ONE_SOLVE_DONE },
+  run: async (page, lk) => {
+    await openDetails(page, 'pick-fold'); await openDetails(page, 'mode-fold'); await page.click('#tab-custom');
+    await page.fill('#custom-problem', (lk.lang === 'es' ? 'Simplifica' : 'Simplify') + ' −5 + 7'); await page.click('#own-use');
+    if (await page.$('#own-box[data-stage="confirm"] #own-reading')) await page.click('#own-use');
+    await page.waitForFunction(() => { const l = document.getElementById('line-0'); return !!l && l.getClientRects().length > 0 && l.value === ''; });
+    await page.fill('#line-0', '2'); await check(page); await page.waitForSelector('#skill-block'); await page.waitForTimeout(700);
+  } });
 
 async function findStart(page) {
   await pickProblem(page, 'lin-1');   // a solve of lin-1 from the list (the opening sample is not counted for "Find the mistake")
