@@ -6,9 +6,15 @@
  *   notebook  an open notebook with a few soft lines (empty states)
  *   burst     short rounded rays and dots (a finished skill)
  *   sparkle   a tiny cluster of four-point sparkles (the solve check)
- * Colors are the page's custom properties in the fill and stroke attributes (var(--celebrate), var(--mark), var(--pen),
- * var(--ink-3), var(--sheet)), and every shape also has a class (art-celebrate, art-mark, art-pen, art-ink, art-sheet)
- * so forced-colors CSS can override it. No animation inside the SVG: CSS animates the .art class, and reduced motion
+ * Colors are the page's custom properties in the fill and stroke attributes (var(--celebrate), var(--sun), var(--go),
+ * var(--ink-3), var(--sheet)), and every shape also has a class (art-celebrate, art-mark, art-pen, art-ink, art-sheet;
+ * the class names are the older ones, kept as hooks) so forced-colors CSS can override it.
+ * The decision on pictures ("Trail", step R1; docs/design-direction.md, "Pictures"): the page keeps small pictures, and
+ * they speak the trail's language: hills, a sun, a flag, a pin and a dotted path, drawn from the picture-only tokens
+ * (--sun, --hill-1 to --hill-3, --sky) and --here for the pin and the flag. A picture never uses the amber of "look
+ * again" (the sun is its own yellow) or the student's pen colour, never shows a face, a digit or a word, and there is
+ * at most one on a screen. The five pieces below stay as they are until the screens that hold them are rebuilt: the
+ * solved and finished moments in step R5, the check-up, the first run and the session in step R6. No animation inside the SVG: CSS animates the .art class, and reduced motion
  * can stop it.
  *   names()                 the piece names
  *   scene(name)             plain data { viewBox, width, height, shapes: [{ tag, attrs }] } (a fresh copy), or null
@@ -23,7 +29,7 @@
   'use strict';
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
-  var COLOR = { celebrate: 'var(--celebrate)', mark: 'var(--mark)', pen: 'var(--pen)', ink: 'var(--ink-3)', sheet: 'var(--sheet)' };
+  var COLOR = { celebrate: 'var(--celebrate)', mark: 'var(--sun)', pen: 'var(--go)', ink: 'var(--ink-3)', sheet: 'var(--sheet)' };
 
   function r1(n) { return String(Math.round(n * 10) / 10); }
   function starPath(cx, cy, outer, inner) {

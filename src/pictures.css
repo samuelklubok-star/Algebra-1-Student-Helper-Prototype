@@ -4,26 +4,27 @@
    and a minus sign, never by color alone: a negative tile has the same color as a positive one of its kind
    (owner decision 1), so −2x and 3x look like the same kind of thing. Dashed lines mean only one thing:
    a jump to the left on a number line. Colors are checked in test/pictures.js: edges, stripes and the minus
-   sign clear 3:1 against what is behind them, in light and dark mode. */
+   sign clear 3:1 against what is behind them, in light and dark mode. Since "Trail" the number tile is a yellow-green,
+   not amber: amber on this page means "look again" and nothing else (test/tokens.js keeps every tile 30 degrees of hue away). */
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
   --tile-x: #b6eed5; --tile-x-edge: #1f7e61;
-  --tile-1: #f7d391; --tile-1-edge: #775e0c;
+  --tile-1: #cddc74; --tile-1-edge: #535b06;
   --tile-other: #e7caff; --tile-other-edge: #806a8d;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --tile-x2: #004479; --tile-x2-edge: #ccd1fc;
     --tile-x: #2d362c; --tile-x-edge: #80b29f;
-    --tile-1: #5c3a01; --tile-1-edge: #e2ab42;
+    --tile-1: #515727; --tile-1-edge: #c9d871;
     --tile-other: #2f1f36; --tile-other-edge: #cd7ff5;
   }
 }
 :root[data-theme="dark"] {
   --tile-x2: #004479; --tile-x2-edge: #ccd1fc;
   --tile-x: #2d362c; --tile-x-edge: #80b29f;
-  --tile-1: #5c3a01; --tile-1-edge: #e2ab42;
+  --tile-1: #515727; --tile-1-edge: #c9d871;
   --tile-other: #2f1f36; --tile-other-edge: #cd7ff5;
 }
 
@@ -72,9 +73,9 @@
 .pic-bracket__badge-text { fill: var(--ink); font-size: 12px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 /* the group a picture for a mistake is about (V3, opts.focus): a heavier frame and tab in the pen color; the same
    on the group's chips in the symbols picture */
-.pic .pic-bracket--focus .pic-bracket__frame { stroke: var(--pen); stroke-width: 3; }
-.pic .pic-bracket--focus .pic-bracket__tab, .pic .pic-bracket--focus .pic-bracket__badge { stroke: var(--pen); stroke-width: 2; }
-.pic .pic-chip--focus .pic-chip__box { stroke: var(--pen); stroke-width: 2.5; }
+.pic .pic-bracket--focus .pic-bracket__frame { stroke: var(--go); stroke-width: 3; }
+.pic .pic-bracket--focus .pic-bracket__tab, .pic .pic-bracket--focus .pic-bracket__badge { stroke: var(--go); stroke-width: 2; }
+.pic .pic-chip--focus .pic-chip__box { stroke: var(--go); stroke-width: 2.5; }
 
 /* term groups and symbol chips */
 .pic-bin__box { fill: none; stroke: var(--k-edge); stroke-width: 2; }
@@ -101,7 +102,7 @@
 /* a term picked in explore mode (StepCheckPictures.mark): a thick outline in every picture, so it shows by its
    shape and not by color alone (the page's buttons over the picture add a check icon) */
 .pic .is-marked .tile__face, .pic .is-marked .tile__slot, .pic .is-marked .pic-chip__box, .pic .is-marked .pic-shape__body,
-.pic .is-marked .pic-shape__slot { stroke: var(--pen); stroke-width: 3.5; }
+.pic .is-marked .pic-shape__slot { stroke: var(--go); stroke-width: 3.5; }
 .pic .is-marked .pic-nl__jump, .pic .is-marked .pic-nl__stay { stroke-width: 4; }
 .pic .is-marked .pic-nl__jump-label, .pic .is-marked .pic-shape__label { text-decoration: underline; }
 /* outlined only (a hint, or a tap that isn't a pick; StepCheckPictures.mark(root, ids, 'is-outlined')): not dashed
@@ -109,7 +110,7 @@
    a kind's edge in some accents) and their label underlined, so the outline reads by weight and by text, not by color alone.
    The page's buttons over the picture say picked or not. */
 .pic .is-outlined .tile__face, .pic .is-outlined .tile__slot, .pic .is-outlined .pic-shape__body, .pic .is-outlined .pic-shape__slot { stroke: var(--ink); stroke-width: 3; }
-.pic .is-outlined .pic-chip__box { stroke: var(--pen); stroke-width: 2.5; }
+.pic .is-outlined .pic-chip__box { stroke: var(--go); stroke-width: 2.5; }
 .pic .is-outlined .pic-nl__jump, .pic .is-outlined .pic-nl__stay { stroke-width: 3.5; }
 .pic .is-outlined .pic-shape__label, .pic .is-outlined .tile__label { text-decoration: underline; }
 
@@ -163,7 +164,7 @@
 .vz-machine__rule { fill: var(--ink); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 .vz-arrow, .vz-step { stroke: var(--ink); stroke-width: 2; fill: none; }
 .vz-arrow-head, .vz-step-head { fill: var(--ink); stroke: none; }
-.vz-step, .vz-step-head { stroke: var(--pen); fill: none; } .vz-step-head { fill: var(--pen); }
+.vz-step, .vz-step-head { stroke: var(--go); fill: none; } .vz-step-head { fill: var(--go); }
 .vz-step__label, .vz-point__label, .vz-tick__label, .vz-axis__name { fill: var(--ink); font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 .vz-table { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
 .vz-table__head { fill: var(--tile-1); stroke: none; }
@@ -175,7 +176,7 @@
 .vz-tick { stroke: var(--ink); stroke-width: 1.5; }
 .vz-line { stroke: var(--tile-x-edge); stroke-width: 2; }
 .vz-curve { fill: none; stroke: var(--tile-x2-edge); stroke-width: 2.5; stroke-linejoin: round; }
-.vz-point { fill: var(--pen); stroke: var(--sheet); stroke-width: 1.5; }
+.vz-point { fill: var(--go); stroke: var(--sheet); stroke-width: 1.5; }
 .vz-point--intercept { fill: var(--tile-x2-edge); }
 .vz-dot { fill: var(--tile-x-edge); stroke: var(--sheet); stroke-width: 1; }
 /* data plots (Part 4, item 13): bars, a box and whiskers drawn with an edge as well as a fill, so forced colors keep them */
@@ -201,7 +202,7 @@
 .vz-cards__how, .vz-cards__status { margin: 4px 0; color: var(--ink-2); }
 .vz-cards__status:empty { display: none; }
 .vz-cards__list { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.vz-card-btn { min-width: 44px; min-height: 44px; padding: 6px 10px; font: inherit; font-weight: 700; font-size: 1.05em; color: var(--ink); background: var(--sheet); border: 2px solid var(--ink-2); border-radius: 8px; cursor: pointer; }
+.vz-card-btn { min-width: 44px; min-height: 44px; padding: 6px 10px; font: inherit; font-weight: 700; font-size: var(--t-rel-md); color: var(--ink); background: var(--sheet); border: 2px solid var(--ink-2); border-radius: 8px; cursor: pointer; }
 .vz-card-btn[aria-pressed="true"] { border-width: 4px; border-color: var(--ink); padding: 4px 8px; text-decoration: underline; }
 .vz-card-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (forced-colors: active) {
@@ -241,7 +242,7 @@
    well as its color (aria-pressed says it to a screen reader); the board shows focus with a ring; the SVG scales to the
    panel's width (no sideways scroll at 320 px). */
 .gd { margin: 14px 0 4px; padding: 12px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); max-width: 100%; box-sizing: border-box; }
-.gd-h { margin: 0 0 6px; font-size: 1rem; font-weight: 700; color: var(--ink); }
+.gd-h { margin: 0 0 6px; font-size: var(--t-sm); font-weight: 700; color: var(--ink); }
 .gd-given-figs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; }
 .gd-fig { margin: 0; max-width: 100%; }
 .gd-fig svg { display: block; max-width: 100%; height: auto; }
@@ -250,11 +251,11 @@
 .gd-board { margin: 6px 0; border-radius: 6px; cursor: crosshair; touch-action: manipulation; max-width: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
 .gd-board:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
 .gd-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
-.gd-toggle[aria-pressed="true"] { border-color: var(--pen); background: var(--pen-soft); box-shadow: inset 0 0 0 1px var(--pen); }
+.gd-toggle[aria-pressed="true"] { border-color: var(--go); background: var(--go-soft); box-shadow: inset 0 0 0 1px var(--go); }
 .gd-toggle[aria-pressed="true"]::before { content: "✓ "; font-weight: 700; }
 .gd-label-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .gd-label-row select { font: inherit; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); max-width: 100%; }
-.gd-status { min-height: 1.3em; margin: 4px 0 0; color: var(--ink-2); font-size: .92rem; }
+.gd-status { min-height: 1.3em; margin: 4px 0 0; color: var(--ink-2); font-size: var(--t-xs); }
 .gd-plot { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1; }
 .gd-gridline { stroke: var(--ink-3); stroke-width: .7; opacity: .45; }
 .gd-axis, .gd-tickmark { stroke: var(--ink); stroke-width: 1.6; }
@@ -268,20 +269,20 @@
 .gd-given { fill: none; stroke: var(--tile-x-edge); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .gd-given-end, .gd-given-pt { fill: var(--tile-x-edge); stroke: var(--sheet); stroke-width: 1.5; }
 .gd-given-end--open { fill: var(--sheet); stroke: var(--tile-x-edge); stroke-width: 2.5; }
-.gd-mark { fill: var(--pen); stroke: var(--sheet); stroke-width: 1.5; }
-.gd-mark--open { fill: var(--sheet); stroke: var(--pen); stroke-width: 2.5; }
+.gd-mark { fill: var(--go); stroke: var(--sheet); stroke-width: 1.5; }
+.gd-mark--open { fill: var(--sheet); stroke: var(--go); stroke-width: 2.5; }
 .gd-mark-label { fill: var(--ink); font-size: 12px; font-weight: 700; dominant-baseline: central; paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; }
-.gd-userline, .gd-boundary { stroke: var(--pen); stroke-width: 2.5; }
+.gd-userline, .gd-boundary { stroke: var(--go); stroke-width: 2.5; }
 /* the points the student typed on the sheet (review December 2026, 2.2): an outlined diamond, apart from a placed dot */
 .gd-typed { fill: var(--sheet); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
 .gd-typed-label { fill: var(--ink-2); font-size: 11px; font-weight: 700; dominant-baseline: central; paint-order: stroke; stroke: var(--sheet); stroke-width: 3px; }
 .gd-boundary--dashed { stroke-dasharray: 9 6; }
 .gd-boundary--draft { stroke-width: 1.5; stroke-dasharray: 2 4; }
-.gd-shade { fill: var(--pen); fill-opacity: .16; stroke: none; }
+.gd-shade { fill: var(--go); fill-opacity: .16; stroke: none; }
 .gd-done { opacity: .5; }
 .gd-guide { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 4 4; }
-.gd-ray { stroke: var(--pen); stroke-width: 5; stroke-linecap: round; }
-.gd-ray-head { fill: var(--pen); }
+.gd-ray { stroke: var(--go); stroke-width: 5; stroke-linecap: round; }
+.gd-ray-head { fill: var(--go); }
 .gd-start { fill: none; stroke: var(--ink); stroke-width: 2; }
 .gd-cursor__ring, .gd-cursor__tick { fill: none; stroke: var(--ink); stroke-width: 2.5; opacity: .6; }
 .gd-cursor__head { fill: var(--ink); opacity: .6; }
@@ -306,7 +307,7 @@
 }
 /* "See what you found" (feel review, proposal 3.2): the second line of a system dashed, the median's mark */
 .vz-line--b { stroke: var(--tile-x2-edge); stroke-dasharray: 7 4; }
-.vz-found-mark { stroke: var(--pen); stroke-width: 2.5; stroke-dasharray: 5 3; }
+.vz-found-mark { stroke: var(--go); stroke-width: 2.5; stroke-dasharray: 5 3; }
 @media (forced-colors: active) {
   .vz-line--b, .vz-found-mark { stroke: CanvasText; }
 }

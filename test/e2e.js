@@ -31,8 +31,8 @@ const MATHJS = path.join(ROOT, 'node_modules/mathjs/lib/browser/math.js');
 // crossorigin="anonymous", which needs it (ideas step 2 review)
 const CDN_HEADERS = { 'access-control-allow-origin': '*' };
 const FONT_DIR = path.join(ROOT, 'node_modules/@fontsource');
-// The web faces the page asks Google Fonts for (Literata, Atkinson Hyperlegible Next) have no local copy here (no
-// dependency for them): every page falls back to their size-matched device faces ('Literata Fallback', 'Atkinson
+// The web faces the page asks Google Fonts for (Bricolage Grotesque, Atkinson Hyperlegible Next) are not served here:
+// every page falls back to their size-matched device faces ('Bricolage Fallback', 'Atkinson
 // Fallback' in src/style.css), as on a device that cannot reach Google Fonts (the look-sizes checks test that fallback).
 // A face added to this list (family, weight, style, file under node_modules/@fontsource) is served locally again.
 const fontCss = [
@@ -1639,7 +1639,7 @@ async function ownChecks(browser) {
     }
     if (v.dark) {
       const bg = await page.evaluate(() => getComputedStyle(document.getElementById('tree-name')).backgroundColor);
-      ok('own (' + v.name + '): the bar takes the dark colors', bg === 'rgb(43, 41, 37)', bg);
+      ok('own (' + v.name + '): the bar takes the dark colors', bg === 'rgb(35, 33, 80)', bg);   // ("Trail": the dark sheet)
     }
     ok('own (' + v.name + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -2877,7 +2877,7 @@ async function findChecks(browser) {
       const noDark = await lineNoColors(page);
       ok('find (dark): the line numbers read at 4.5:1 or better, on the marked slip line too', noDark.some((z) => z.mark === 'slip') && noDark.some((z) => z.mark === 'checks-out') && noDark.every((z) => contrast(z.ink, z.bg) >= 4.5), JSON.stringify(noDark.map((z) => z.mark + ' ' + contrast(z.ink, z.bg).toFixed(2))));
     }
-    if (mode === 'dark') ok('find (dark): the lines and choices take the dark sheet color with light ink; the slip line still stands apart, and says so in words', /^rgba?\(38, 36, 32|^rgba\(0, 0, 0, 0\)/.test(look.okBg) && /^rgba?\(38, 36, 32|^rgba\(0, 0, 0, 0\)/.test(look.choiceBg) && look.sheetBg === 'rgb(43, 41, 37)' && look.ink === 'rgb(238, 232, 220)' && look.slipBg !== look.okBg && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
+    if (mode === 'dark') ok('find (dark): the lines and choices take the dark sheet color with light ink; the slip line still stands apart, and says so in words', /^rgba?\(35, 33, 80|^rgba\(0, 0, 0, 0\)/.test(look.okBg) && /^rgba?\(35, 33, 80|^rgba\(0, 0, 0, 0\)/.test(look.choiceBg) && look.sheetBg === 'rgb(35, 33, 80)' && look.ink === 'rgb(239, 238, 252)' && look.slipBg !== look.okBg && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
     else ok('find (forced colors): the slip line\'s border is the system highlight, the other lines\' the text color, and each mark is words', look.slipBorder === look.hl && look.okBorder !== look.hl && look.slipWords.includes(STR.en['find-mark-slip']) && look.okWords.includes(STR.en['find-mark-ok']), JSON.stringify(look));
     ok('find (' + mode + ', reduced motion): nothing on the screen moves', look.moving === 0, String(look.moving));
     await page.screenshot({ path: path.join(SHOTS, 'find-' + mode + '.png'), fullPage: false });
@@ -5140,7 +5140,7 @@ async function reviewChecks(browser) {
         move: css(row.querySelector('.rv-worked__move') || row, 'color'), refresh: css(rf, 'borderLeftColor'), next: css(nx, 'borderTopColor'), nextW: css(nx, 'borderTopWidth'), hl: probe('Highlight'), canvasText: probe('CanvasText'), buttonText: probe('ButtonText'), moving,
         words: rf.textContent };
     });
-    if (mode === 'dark') ok('review (dark): the card and the worked lines take the dark colors with light ink, readable (contrast 4.5 or more) (since the friendly look the card is the dark --sheet and its rows the dark --desk)', look.bg === 'rgb(43, 41, 37)' && look.rowBg === 'rgb(20, 19, 17)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.rowInk, look.rowBg) >= 4.5 && contrast(look.move, look.rowBg) >= 4.5, JSON.stringify(look));
+    if (mode === 'dark') ok('review (dark): the card and the worked lines take the dark colors with light ink, readable (contrast 4.5 or more) (since the friendly look the card is the dark --sheet and its rows the dark --desk)', look.bg === 'rgb(35, 33, 80)' && look.rowBg === 'rgb(14, 13, 34)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.rowInk, look.rowBg) >= 4.5 && contrast(look.move, look.rowBg) >= 4.5, JSON.stringify(look));
     else ok('review (forced colors): the card and the worked lines have the system text color as their border, "ready for a refresh" the highlight, the buttons a border; the state is in words', look.border === look.canvasText && look.rowBorder === look.canvasText && look.refresh === look.hl &&
       look.next === look.buttonText && parseFloat(look.nextW) >= 1 && look.words.includes(STR.en['rv-refresh']), JSON.stringify(look));
     ok('review (' + mode + ', reduced motion): nothing in the card moves', look.moving === 0, String(look.moving));
@@ -6183,7 +6183,7 @@ async function sessionChecks(browser) {
       const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(c)) return c; } return 'rgb(255, 255, 255)'; };
       return { bg: bgOf(b), ink: css(document.getElementById('ss-step-title'), 'color'), note: css(b.querySelector('.ss-note'), 'color'),
       sureBg: bgOf(s), ask: css(document.getElementById('ss-sure-ask'), 'color'), line: css(b.querySelector('.ss-line__step.is-done') || b.querySelector('.ss-line__step'), 'color') }; });
-    ok('session (dark): the session\'s box and the "How sure" box take the dark colors with light ink, readable (contrast 4.5 or more) (since "Marked Work" both sit on the dark paper)', look.bg === 'rgb(43, 41, 37)' && look.sureBg === 'rgb(43, 41, 37)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.note, look.bg) >= 4.5 && contrast(look.ask, look.sureBg) >= 4.5 && contrast(look.line, look.bg) >= 4.5, JSON.stringify(look));
+    ok('session (dark): the session\'s box and the "How sure" box take the dark colors with light ink, readable (contrast 4.5 or more) (since "Trail" the box is a strip on the dark desk and "How sure" sits on the dark sheet)', look.bg === 'rgb(14, 13, 34)' && look.sureBg === 'rgb(35, 33, 80)' && contrast(look.ink, look.bg) >= 4.5 && contrast(look.note, look.bg) >= 4.5 && contrast(look.ask, look.sureBg) >= 4.5 && contrast(look.line, look.bg) >= 4.5, JSON.stringify(look));
     await page.screenshot({ path: path.join(SHOTS, 'session-es-320-dark.png'), fullPage: true });
     const pe = byId[v.key];
     await page.click('#ss-sure-very');
@@ -9665,10 +9665,12 @@ async function fixes2026Look(browser) {
     const v = JSON.stringify({ sheet, rocket, climb });
     // ("Marked Work": the hint's number is a numeral in the margin, and its source is one signed word, --step--1; the full
     // sentence of the source is kept for a screen reader only, so its own size is not what is seen)
-    if (sheet.phone) ok(name + ': on a phone the hint\'s numeral and its signed source, the line numbers, the chips and the rocket\'s next lines are at least 13.6 px (numbers 15.2 px, fitting their gutter)', sheet.tag >= 13.6 && sheet.sign >= 13.6 && sheet.num >= 15.2 && sheet.numFits && sheet.chip >= 14.4 && rocket >= 14.4 && !sheet.sideways, v);
-    else ok(name + ': wider than a phone those words keep their size (the line numbers, the chips and the signed source are --step--1, 14 px; the hint\'s numeral is bigger)', sheet.tag >= 16 && sheet.sign === 14 && sheet.num === 14 && sheet.chip === 14 && !sheet.sideways, v);
-    if (climb.oneCol) ok(name + ': the one-column climb gives each skill\'s name 16 px and its status at least 14.4 px, nothing spilling out', climb.n > 5 && climb.name >= 16 && climb.status >= 14.4 && climb.over === 0 && !climb.sideways, v);
-    else ok(name + ': a climb of several columns keeps its size and spills nothing', climb.n > 5 && climb.name < 16 && climb.over === 0 && !climb.sideways, v);
+    // ("Trail", step R1, changed on purpose: five sizes by role. Labels and status words are 14 px (--t-xs) at every width,
+    // where a phone had 14.4 px; nothing a student reads is smaller than 14 px.)
+    if (sheet.phone) ok(name + ': on a phone the hint\'s numeral and its signed source, the line numbers, the chips and the rocket\'s next lines are at least 14 px (numbers 15.2 px, fitting their gutter)', sheet.tag >= 14 && sheet.sign >= 14 && sheet.num >= 15.2 && sheet.numFits && sheet.chip >= 14 && rocket >= 14 && !sheet.sideways, v);
+    else ok(name + ': wider than a phone those words keep their size (the line numbers, the chips and the signed source are --t-xs, 14 px; the hint\'s numeral is bigger)', sheet.tag >= 16 && sheet.sign === 14 && sheet.num === 14 && sheet.chip === 14 && !sheet.sideways, v);
+    if (climb.oneCol) ok(name + ': the one-column climb gives each skill\'s name 16 px and its status at least 14 px, nothing spilling out', climb.n > 5 && climb.name >= 16 && climb.status >= 14 && climb.over === 0 && !climb.sideways, v);
+    else ok(name + ': a climb of several columns keeps a skill\'s name at 14 to 16 px (one of the five sizes) and spills nothing', climb.n > 5 && climb.name >= 14 && climb.name <= 16 && climb.over === 0 && !climb.sideways, v);
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -10141,7 +10143,7 @@ async function fixes2026Look(browser) {
         const r = { color: getComputedStyle(t).color, bg: getComputedStyle(t).backgroundColor, list: getComputedStyle(s).listStyleType, h: s.getBoundingClientRect().height };
         t.remove(); d.remove(); return r;
       });
-      ok('11-16 (' + (dark ? 'dark' : 'light') + '): "On the path" is dark text on yellow, and the summary keeps no list marker and its 44 px', m.color === 'rgb(35, 38, 44)' && /^rgb\((2[0-5]\d), (1[89]\d|2\d\d), /.test(m.bg) && m.list === 'none' && m.h >= 44, JSON.stringify(m));
+      ok('11-16 (' + (dark ? 'dark' : 'light') + '): "On the path" is the pink of position with readable words on it (4.5:1; changed on purpose in step R1: amber is "look again" only), and the summary keeps no list marker and its 44 px', m.bg === (dark ? 'rgb(255, 130, 182)' : 'rgb(207, 42, 112)') && contrast(m.color, m.bg) >= 4.5 && m.list === 'none' && m.h >= 44, JSON.stringify(m));
       ok('11-16 (' + (dark ? 'dark' : 'light') + '): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -12398,7 +12400,7 @@ async function finish() {
 }
 
 // ------------------------------------------------ The friendly look, step 2: the faces and the three text sizes
-// The faces: headings in --font-heading (Literata), words in --font-body and math in --font-math (Atkinson
+// The faces: headings in --font-heading (Bricolage Grotesque), words in --font-body and math in --font-math (Atkinson
 // Hyperlegible Next, digits lined up), no handwriting face. This browser cannot reach Google Fonts and the test serves
 // neither web face, so both fall back to their size-matched device faces here: every math sign the app shows must
 // still be drawn by a real font (no empty box). The text sizes: data-text="large" / "xl" on <html> scales the root
@@ -12410,7 +12412,7 @@ async function finish() {
 async function lookSizesChecks(browser) {
   const SCODE = require('../src/savecode.js'), STR = require('../src/strings.js');
   const GLYPHS = '− × ÷ √ ² ³ ¹ ⁴ ⁵ ⁰ ⁿ ₁ ₂ ≤ ≥ ± ∓ ≠ ≈ · ⋅ π σ ° ½ ¼ ¾ ⅓ ⅔ ∞ → ∅ ℝ ∈ ∪ ⁄ ∕'.split(' ');
-  const SIZES = [['default', null, 320, 16], ['large', 'large', 320, 19], ['xl', 'xl', 360, 22]];
+  const SIZES = [['default', null, 320, 16], ['large', 'large', 320, 18], ['xl', 'xl', 360, 20]];   // (step R1: reading text is 18 px, so Large and Extra large scale the root by 112.5% and 125%)
   const day = (() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
   const ALL = require('../data/skills.json').map((s) => s.id);
   const code = SCODE.encode({ day: day, done: ALL.filter((id) => id !== 'lin-two-step'), fresh: Object.fromEntries(ALL.filter((id) => id !== 'lin-two-step').map((id) => [id, day])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
@@ -12431,15 +12433,18 @@ async function lookSizesChecks(browser) {
         h1: cs('.masthead h1').fontFamily, problem: cs('#problem-line').fontFamily, line: cs('#line-0').fontFamily, bodyFace: cs('body').fontFamily, num: cs('#line-0').fontVariantNumeric,
         note: document.querySelector('.row.is-wrong .row-note') ? { family: cs('.row.is-wrong .row-note').fontFamily, style: cs('.row.is-wrong .row-note').fontStyle, size: parseFloat(cs('.row.is-wrong .row-note').fontSize) } : null };
     });
-    // "Marked Work" (December 2026): two families. Literata, the printed book (headings, the problem's words, the coach's
-    // notes); Atkinson Hyperlegible Next, the student's hand (their lines, all math, the interface)
-    ok('look faces: headings in Literata with its size-matched fallback and serif device faces after it, words and math in Atkinson Hyperlegible Next with device faces after it; no handwriting face',
-      /^\s*'Literata', 'Literata Fallback', Georgia/.test(faces.heading) && /^\s*'Atkinson Hyperlegible Next', 'Atkinson Fallback'/.test(faces.body) && /^\s*'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana/.test(faces.math) && !faces.hand.trim() &&
-      /Literata/.test(faces.h1) && /Atkinson Hyperlegible Next/.test(faces.problem) && /Atkinson Hyperlegible Next/.test(faces.line) && /Atkinson Hyperlegible Next/.test(faces.bodyFace) && !/Caveat|Bricolage|Nunito|Lexend/.test(JSON.stringify(faces)), JSON.stringify(faces));
-    ok('look faces: the student\'s lines line their digits up (tabular) with a zero told apart from O', /tabular-nums/.test(faces.num) && /slashed-zero/.test(faces.num), faces.num);
-    ok('look faces: the note on a flagged line is a margin note in Literata italic at body size (the handwriting face read too small)', !!faces.note && /Literata/.test(faces.note.family) && faces.note.style === 'italic' && faces.note.size >= 16, JSON.stringify(faces.note));
+    // "Trail" (December 2026, step R1; these three checks changed on purpose): two families. Bricolage Grotesque for
+    // headings and names only; Atkinson Hyperlegible Next for everything else (reading text, the student's lines, all math).
+    // No serif, no italic, no handwriting face.
+    ok('look faces: headings in Bricolage Grotesque with its size-matched fallback and sans device faces after it, words and math in Atkinson Hyperlegible Next with device faces after it; no serif, no handwriting face',
+      /^\s*'Bricolage Grotesque', 'Bricolage Fallback', 'Atkinson Hyperlegible Next'/.test(faces.heading) && /^\s*'Atkinson Hyperlegible Next', 'Atkinson Fallback'/.test(faces.body) && /^\s*'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana/.test(faces.math) && !faces.hand.trim() &&
+      /Bricolage Grotesque/.test(faces.h1) && /Atkinson Hyperlegible Next/.test(faces.problem) && /Atkinson Hyperlegible Next/.test(faces.line) && /^\W*Atkinson Hyperlegible Next/.test(faces.bodyFace) && !/Caveat|Literata|Georgia|Nunito|Lexend/.test(JSON.stringify(faces)), JSON.stringify(faces));
+    // (the slashed-zero setting left math in step R1: it stays only on the save-code and class-code boxes; the web face
+    // draws its one zero with a slash anyway)
+    ok('look faces: the student\'s lines line their digits up (tabular); slashed-zero is not asked for in math', /tabular-nums/.test(faces.num) && !/slashed-zero/.test(faces.num), faces.num);
+    ok('look faces: the note on a flagged line is reading text in the body face, upright, at 14 px or more (no italic: neither web face has one loaded)', !!faces.note && /^\W*Atkinson Hyperlegible Next/.test(faces.note.family) && faces.note.style === 'normal' && faces.note.size >= 14, JSON.stringify(faces.note));
     const link = await page.evaluate(() => Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map((l) => l.href));
-    ok('look faces: one Google Fonts link with the two faces and only their weights (display=swap)', link.length === 1 && /family=Atkinson\+Hyperlegible\+Next:wght@400;600;700&family=Literata:ital,opsz,wght@0,7\.\.72,400;0,7\.\.72,600;0,7\.\.72,700;1,7\.\.72,400&display=swap$/.test(link[0]), link.join(' '));
+    ok('look faces: one Google Fonts link with the two faces and only their weights (display=swap)', link.length === 1 && /family=Atkinson\+Hyperlegible\+Next:wght@400;600;700&family=Bricolage\+Grotesque:opsz,wght@12\.\.96,600;12\.\.96,700&display=swap$/.test(link[0]), link.join(' '));
     // each sign in the math face's chain: the font that draws it (Chromium's own record) and its pixels against the empty box
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
@@ -12581,7 +12586,8 @@ async function lookSizesChecks(browser) {
     {
       const { page, ctx, errors } = await newPage(browser, { viewport: { width, height: 800 }, init: sizeInit(attr) });
       const rp = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
-      ok(tag + 'the root font size is ' + rootPx + ' px, and the body text follows it', Math.abs(rp - rootPx) < 0.1 && Math.abs(await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize)) - rootPx) < 0.1, String(rp));
+      // (step R1, changed on purpose: reading text is --t-md, 1.125 times the root, 18 px at the default size)
+      ok(tag + 'the root font size is ' + rootPx + ' px, and the body text follows it (1.125 times the root: ' + (rootPx * 1.125) + ' px)', Math.abs(rp - rootPx) < 0.1 && Math.abs(await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize)) - rootPx * 1.125) < 0.1, String(rp));
       ok(tag + 'the problem line and a work line grow with it', await page.evaluate((r) => parseFloat(getComputedStyle(document.getElementById('problem-line')).fontSize) >= 1.15 * r && parseFloat(getComputedStyle(document.getElementById('line-0')).fontSize) >= 1.09 * r, rp));
       await page.waitForSelector('.row.is-wrong');
       await askHint(page);
@@ -13420,9 +13426,9 @@ async function selfhostChecks(browser) {
   };
   const faces = (page) => page.evaluate(async () => {
     const out = {};
-    // ("Marked Work": Atkinson Hyperlegible Next 400 and 600; Literata only once its package is installed, else the page
-    // uses its size-adjusted fallback face, so it is not asked for here)
-    for (const f of ['400 16px "Atkinson Hyperlegible Next"', '600 16px "Atkinson Hyperlegible Next"']) out[f] = (await document.fonts.load(f)).length;
+    // ("Trail", step R1: Atkinson Hyperlegible Next 400 and 600 and the heading face, Bricolage Grotesque 700; both
+    // packages are devDependencies, so the school build carries both)
+    for (const f of ['400 16px "Atkinson Hyperlegible Next"', '600 16px "Atkinson Hyperlegible Next"', '700 16px "Bricolage Grotesque"']) out[f] = (await document.fonts.load(f)).length;
     return out;
   });
   const flagged = async (page) => {
@@ -17096,7 +17102,10 @@ async function lookDisplayChecks(browser) {
     // as rgb() through a canvas, so the contrast is measured on what is drawn)
     const cv = document.createElement('canvas').getContext('2d');
     const norm = (c) => { if (!c || /^rgba?\(/.test(c)) return c; cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return 'rgb(' + d[0] + ', ' + d[1] + ', ' + d[2] + ')'; };
-    return { primaryBg: cs && norm(cs.backgroundColor), primaryInk: cs && norm(cs.color), body: getComputedStyle(document.body).backgroundColor, rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize) };
+    // ("Trail", step R1: a pen colours the student's own lines, so the first line's ink is read too, with the sheet behind it)
+    const line = document.getElementById('line-0'), work = document.getElementById('work');
+    return { primaryBg: cs && norm(cs.backgroundColor), primaryInk: cs && norm(cs.color), pen: line && norm(getComputedStyle(line).color), sheet: work && norm(getComputedStyle(work).backgroundColor),
+      body: getComputedStyle(document.body).backgroundColor, rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize) };
   });
   const isOpen = (page) => page.evaluate(() => { const p = document.getElementById('display-panel'), b = document.getElementById('display-toggle'); return !p.hidden && b.getAttribute('aria-expanded') === 'true'; });
   const openPanel = async (page) => { if (!(await isOpen(page))) await page.click('#display-toggle'); await page.waitForSelector('#display-panel fieldset'); };
@@ -17140,16 +17149,18 @@ async function lookDisplayChecks(browser) {
       v.groups.map((g) => g.opts.filter((o) => o.checked).map((o) => o.c).join()).join() === 'teal,device,default,on', JSON.stringify(v.groups.map((g) => g.opts.map((o) => o.c + (o.checked ? '*' : '')))));
     ok('look-display: the checked choice shows a check icon AND a 2 px edge and bold words; the others have neither (never color alone)',
       v.groups.every((g) => g.opts.every((o) => o.checked ? o.check && o.edge === 2 && o.bold : !o.check && o.edge === 1 && !o.bold)), JSON.stringify(v.groups.map((g) => g.opts.map((o) => [o.c, o.check, o.edge, o.bold]))));
-    // each accent: the attribute and the filled button's color
-    const bgs = {};
+    // each pen: the attribute and the colour of the student's own line. (Changed on purpose in step R1, "Trail": a pen
+    // colours the student's lines and nothing else; the filled button is the go violet whatever the pen.)
+    const bgs = {}, fills = {};
     for (const c of DC.accent.choices) {
       await pick(page, 'accent', c);
       const a = await attrs(page), l = await looks(page), vv = await panelView(page);
-      bgs[c] = l.primaryBg;
-      ok('look-display: picking ' + c + ' applies at once: ' + (c === DC.accent.plain ? 'no data-accent (the stylesheet\'s own teal)' : 'data-accent="' + c + '"') + ', its dot\'s color is the filled button\'s, and only its pill is checked',
-        (c === DC.accent.plain ? a.accent === null : a.accent === c) && vv.groups[0].opts.filter((o) => o.checked).map((o) => o.c).join() === c && vv.groups[0].opts.find((o) => o.c === c).dot === l.primaryBg && vv.groups[0].opts.find((o) => o.c === c).check, JSON.stringify([a, l.primaryBg]));
+      bgs[c] = l.pen; fills[c] = l.primaryBg;
+      ok('look-display: picking ' + c + ' applies at once: ' + (c === DC.accent.plain ? 'no data-accent (the stylesheet\'s own pen)' : 'data-accent="' + c + '"') + ', its dot\'s color is the color of the student\'s own line, and only its pill is checked',
+        (c === DC.accent.plain ? a.accent === null : a.accent === c) && vv.groups[0].opts.filter((o) => o.checked).map((o) => o.c).join() === c && !!l.pen && vv.groups[0].opts.find((o) => o.c === c).dot === l.pen && vv.groups[0].opts.find((o) => o.c === c).check, JSON.stringify([a, l.pen]));
     }
-    ok('look-display: the five accents give the filled button five different colors', new Set(Object.values(bgs)).size === 5, JSON.stringify(bgs));
+    ok('look-display: the five pens give the student\'s own line five different colors, and the filled button stays one color (the go violet), which is none of them',
+      new Set(Object.values(bgs)).size === 5 && new Set(Object.values(fills)).size === 1 && Object.values(bgs).indexOf(Object.values(fills)[0]) < 0, JSON.stringify([bgs, fills]));
     await pick(page, 'accent', 'coral');
     // theme
     await pick(page, 'theme', 'dark');
@@ -17162,7 +17173,7 @@ async function lookDisplayChecks(browser) {
     a = await attrs(page); l = await looks(page);
     ok('look-display: Same as my device: no data-theme (the device decides: light here)', a.theme === null && l.body === l0.body && a.accent === 'coral', JSON.stringify(a));
     // text size
-    for (const [c, px] of [['large', 19], ['xl', 22], ['default', 16]]) {
+    for (const [c, px] of [['large', 18], ['xl', 20], ['default', 16]]) {   // (step R1: 112.5% and 125%, reading text at 18 px)
       await pick(page, 'text', c);
       a = await attrs(page); l = await looks(page);
       ok('look-display: text size ' + c + ' applies at once: ' + (c === 'default' ? 'no data-text' : 'data-text="' + c + '"') + ' and the root font size is ' + px + ' px', (c === 'default' ? a.text === null : a.text === c) && Math.abs(l.rootPx - px) < 0.1, JSON.stringify([a, l.rootPx]));
@@ -17320,11 +17331,14 @@ async function lookDisplayChecks(browser) {
       for (const c of DC.accent.choices) {
         await pick(page, 'accent', c);
         const l = await looks(page);
-        rows.push({ th, c, r: Math.round(ratio(l.primaryInk, l.primaryBg) * 100) / 100, bg: l.primaryBg });
+        rows.push({ th, c, r: Math.round(ratio(l.primaryInk, l.primaryBg) * 100) / 100, bg: l.primaryBg, pr: Math.round(ratio(l.pen, l.sheet) * 100) / 100, pen: l.pen });
       }
     }
     console.log('  look-display: the filled button\'s contrast: ' + rows.map((x) => x.th + '/' + x.c + ' ' + x.r).join(', '));
-    ok('look-display: all ten accent x theme combinations give the filled button 4.5:1 or more (computed in the page)', rows.length === 10 && rows.every((x) => x.r >= 4.5) && new Set(rows.map((x) => x.bg)).size === 10, JSON.stringify(rows));
+    console.log('  look-display: the student\'s line on the sheet: ' + rows.map((x) => x.th + '/' + x.c + ' ' + x.pr).join(', '));
+    // (changed on purpose in step R1: the ten colours are the pens' on the student's line; the button has one per theme)
+    ok('look-display: all ten pen x theme combinations give the filled button 4.5:1 or more and the student\'s own line 4.5:1 or more on the sheet, in ten different pen colors (computed in the page)',
+      rows.length === 10 && rows.every((x) => x.r >= 4.5 && x.pr >= 4.5) && new Set(rows.map((x) => x.pen)).size === 10 && new Set(rows.map((x) => x.bg)).size === 2, JSON.stringify(rows));
     ok('look-display (contrast): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -26368,7 +26382,7 @@ let browser;
       return { plot: cs('#gd-board .gd-plot', 'fill'), sheet: getComputedStyle(document.body).getPropertyValue('--sheet').trim(), mark: cs('#gd-board .gd-mark', 'fill'), shade: cs('#gd-board .gd-shade', 'fill'), boundary: cs('#gd-board .gd-boundary', 'stroke'), hl,
         pressed: cs('[data-fk="gd-shade-below"]', 'borderTopColor'), check: getComputedStyle(document.querySelector('[data-fk="gd-shade-below"]'), '::before').content };
     });
-    if (mode === 'dark') ok('4q grid (dark): the grid takes the dark colors', look.plot === 'rgb(43, 41, 37)' && look.mark !== 'rgb(30, 58, 110)' && look.check.includes('✓'), JSON.stringify(look));
+    if (mode === 'dark') ok('4q grid (dark): the grid takes the dark colors', look.plot === 'rgb(35, 33, 80)' && look.mark !== 'rgb(74, 58, 232)' && look.check.includes('✓'), JSON.stringify(look));
     else ok('4q grid (forced colors): marks, boundary and shading use the system highlight, and a pressed toggle keeps its check mark', look.mark === look.hl && look.boundary === look.hl && look.shade === look.hl && look.check.includes('✓'), JSON.stringify(look));
     ok('4q grid (' + mode + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();

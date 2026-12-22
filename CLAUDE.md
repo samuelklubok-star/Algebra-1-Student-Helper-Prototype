@@ -158,9 +158,12 @@ this one describes the layout at more length, file by file. If they disagree, th
   picker); it goes with the strip. The switches are `usedSkills` in `src/tree-config.js` (`light: false` brings back the
   main skill alone); the words are the `us-` keys. Since step K the used skills also count toward finishing them
   (`progress.done.credit: 'used'`, below under `src/progress.js`; `'all'` brings back the problem's own skills only).
-- `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup. The look is "Marked Work"
-  (`docs/design-direction.md`, `docs/design-system.md`): paper, graphite, the student's pen, the teacher's green and the
-  amber highlighter; Literata and Atkinson Hyperlegible Next (size-adjusted device fallbacks). Its rules are the
+- `src/style.css`, `src/shell.html` – styles (light/dark CSS variables) and markup. The look is "Trail"
+  (`docs/design-direction.md`, `docs/design-system.md`, the mockup `docs/design-mockups/c/`): a lavender desk, a white
+  sheet, a night top bar, the go violet for the one filled action, green for follows, amber for "look again" only, pink
+  for "you are here" only; Bricolage Grotesque for headings and names, Atkinson Hyperlegible Next for everything else
+  (size-adjusted device fallbacks). Step R1 set its tokens and type (the last block of `src/style.css`); steps R2 to R9
+  rebuild the screens. Until then the composition is the older one, the
   "Marked Work" layers at the end of `src/style.css` (scoped to `.page--app`; the stylesheet is shared with the teacher,
   pictures-dev and tree-explorer pages) and of `src/tree-explorer.css` (student mode only, `.te-student`). They change
   looks, never hooks. `#feedback` lives inside `#work` right after `#lines` at every width (Tab order: the line, its note,
@@ -1645,15 +1648,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   headings on the Practice tab are `h2` (the box comes before "Pick a problem"), and the triangle of "See credits by
   part" has no words (`content: '▸' / ''` in `src/style.css`). A new control needs a name in words, a new status needs
   words, and a new heading must not skip a level.
-- `docs/design-system.md`, `scripts/design-tokens.js`, `test/tokens.js` – the design system (Friendly look, step 1): every color is a
-  custom property declared only in the token blocks of `src/style.css` (light; the dark media block and the
-  `[data-theme="dark"]` block, identical; the accents `data-accent="coral|violet|blue|green"`, teal the default, which change
-  only `--pen`, `--pen-ink`, `--pen-soft` and `--focus`; `prefers-contrast: more`; reduced motion zeroes `--dur-*`),
-  `src/pictures.css` (tile kinds) and `src/tree-explorer.css` (region colors). `test/tokens.js` (in `npm test`) parses them
-  and checks every text pair at 4.5:1 and border / icon pair at 3:1 in all ten accent x theme combinations, "look again"
-  at least 30 degrees of hue from the coral, region colors and tile kinds apart (CIEDE2000) under simulated color vision
-  differences, no color literal outside a token, and that the doc's generated part is up to date (run
-  `node scripts/design-tokens.js --md` after changing a token).
+- `docs/design-system.md`, `scripts/design-tokens.js`, `test/tokens.js` – the design system ("Trail", step R1): every color is a custom property declared only in the token blocks of `src/style.css` (light; the dark media block and the `[data-theme="dark"]` block, identical; the pens `data-accent="coral|violet|blue|green"`, indigo the default under the old id teal, which change only `--pen`, `--pen-ink` and `--pen-soft`: a pen colors the student's own lines, actions are `--go`, position and the focus ring are `--here`; `prefers-contrast: more`; reduced motion zeroes `--dur-*`), `src/pictures.css` (tile kinds) and `src/tree-explorer.css` (region colors). Every `font-size` is one of the type tokens (`--t-xs` 14, `--t-sm` 16, `--t-md` 18, `--t-lg` 22, `--t-xl` 30, `--t-problem` 26, and the relative `--t-sup` / `--t-rel-*`): never write a size in rem or px in a rule. `test/tokens.js` (in `npm test`) parses them and checks every text pair at 4.5:1 and border / icon pair at 3:1 in all ten pen x theme combinations, the pens (30 degrees of hue from the green, the amber and the pink; a lightness away from the ink), the pink apart from the amber and every pen under simulated color vision differences, no tile on the "look again" amber, region colors and tile kinds apart (CIEDE2000), no color literal outside a token, every font-size on a token, and that the doc's generated part is up to date (run `node scripts/design-tokens.js --md` after changing a token).
 - `test/wording.js` – every student-facing string in both languages (strings, hints, stories, examples, warm-ups,
   engine messages): at most two sentences (a story at most three plus the question), never "wrong", "incorrect" or
   "failed", a line pointed at is named by its number; the new features' keys (`NEW_KEYS`: `find-`, `speak-`, `gl-`, `how-speak`,

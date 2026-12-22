@@ -42,8 +42,11 @@
     // data-text). Any other choice sets the attribute: data-accent, data-theme or data-text (src/style.css has a block
     // for each; test/look-pieces.js checks that every choice here has one). Sound on / off mirrors the header's sound
     // button (it starts on when sound.on is true). Choices last for the visit only, in memory: nothing is stored or sent.
-    // The accent is the colour of the student's own pen ("Marked Work", December 2026): the ids are the old slot names,
-    // kept as hooks: teal = blue-black (the default), coral = red, violet = purple, blue = blue, green = teal ink.
+    // The accent is the colour of the student's own pen: it colours their own lines and nothing else ("Trail", December
+    // 2026: actions are the go violet, whatever the pen). The ids are the old slot names, kept as hooks: teal = indigo
+    // (the default), coral = brown, violet = purple, blue = blue, green = teal ink. Five pens stay (the owner's
+    // question 11 was decided for them: the five choices are kept, each tuned to the white sheet; test/tokens.js holds
+    // every pen to 4.5:1 on the sheet, a lightness away from the reading ink, and 30 degrees of hue from green and amber).
     display: {
       accent: { choices: ['teal', 'coral', 'violet', 'blue', 'green'], start: 'teal', plain: 'teal' },
       theme: { choices: ['device', 'light', 'dark'], start: 'device', plain: 'device' },

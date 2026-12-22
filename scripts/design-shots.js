@@ -13,7 +13,7 @@
  *
  * The same scenarios can be run again after a redesign: the page is driven only by stable ids, `data-fk` hooks and
  * data attributes, never by the words on screen. What is fixed, as test/e2e.js fixes it for the screen-reader snapshots:
- * Math.random and the date (ARIA_FIX: 2026-11-10, 10:00), math.js and the fonts served locally (Literata and
+ * Math.random and the date (ARIA_FIX: 2026-11-10, 10:00), math.js and the fonts served locally (Bricolage Grotesque and
  * Atkinson Hyperlegible Next from DESIGN_FONTS when it is set, else their size-adjusted fallbacks, as in test/e2e.js), a device voice for
  * "Read aloud" (the mocked speechSynthesis the snapshots use; --no-voice: none, NO_SPEECH), and Claude's `sample`
  * capability mocked where a scenario shows the AI coach (long two-sentence hints). The page opens on
@@ -52,16 +52,18 @@ const byId = Object.fromEntries(PROBLEMS.problems.map((p) => [p.id, p]));
 const STANDALONE = path.join(ROOT, 'dist', 'standalone.html');
 const MATHJS = path.join(ROOT, 'node_modules/mathjs/lib/browser/math.js');
 const CDN_HEADERS = { 'access-control-allow-origin': '*' };
-// The two web faces (Literata, Atkinson Hyperlegible Next) are not in node_modules (no dependency for them): test/e2e.js
+// The two web faces (Bricolage Grotesque, Atkinson Hyperlegible Next) are served to no test: test/e2e.js
 // measures their size-adjusted fallbacks. For screenshots that show the real type, point DESIGN_FONTS at a folder that
-// holds the @fontsource packages unpacked (e.g. `npm pack @fontsource/literata @fontsource/atkinson-hyperlegible-next`
+// holds the @fontsource packages unpacked (e.g. `npm pack @fontsource/bricolage-grotesque @fontsource/atkinson-hyperlegible-next`
 // and each .tgz unpacked into <folder>/<package name>/package); without it the shots use the fallbacks, as the tests do.
 const DESIGN_FONTS = process.env.DESIGN_FONTS || '';
 const FONT_FILES = {};
-[['Literata', 'literata'], ['Atkinson Hyperlegible Next', 'atkinson-hyperlegible-next']].forEach(([fam, slug]) => [400, 600, 700].forEach((w) => ['normal', 'italic'].forEach((st) => {
+[['Bricolage Grotesque', 'bricolage-grotesque'], ['Atkinson Hyperlegible Next', 'atkinson-hyperlegible-next']].forEach(([fam, slug]) => [400, 600, 700].forEach((w) => ['normal', 'italic'].forEach((st) => {
   if (!DESIGN_FONTS) return;
+  // a face's files: the unpacked package in DESIGN_FONTS, else the installed @fontsource package (both faces are devDependencies)
   const dir = fs.readdirSync(DESIGN_FONTS).find((d) => d.indexOf(slug) >= 0 && fs.existsSync(path.join(DESIGN_FONTS, d, 'package', 'files')));
-  const file = dir ? path.join(DESIGN_FONTS, dir, 'package', 'files', slug + '-latin-' + w + '-' + st + '.woff2') : null;
+  const name = slug + '-latin-' + w + '-' + st + '.woff2', own = path.join(ROOT, 'node_modules', '@fontsource', slug, 'files', name);
+  const file = dir ? path.join(DESIGN_FONTS, dir, 'package', 'files', name) : fs.existsSync(own) ? own : null;
   if (file && fs.existsSync(file)) FONT_FILES[fam + '|' + w + '|' + st] = { fam, w, st, file, rel: slug + '-' + w + '-' + st + '.woff2' };
 })));
 const fontCss = Object.keys(FONT_FILES).map((k) => FONT_FILES[k])

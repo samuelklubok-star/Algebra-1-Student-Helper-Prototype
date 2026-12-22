@@ -7,15 +7,15 @@
 
 .t-main { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
 .t-facts { margin: 0; padding-left: 1.2rem; color: var(--ink-2); display: flex; flex-direction: column; gap: .3rem; }
-.t-sub { color: var(--ink-2); font-size: .92rem; margin-top: -.5rem; }
+.t-sub { color: var(--ink-2); font-size: var(--t-xs); margin-top: -.5rem; }
 .t-empty { color: var(--ink-2); }
-.t-privacy { font-size: .9rem; }
+.t-privacy { font-size: var(--t-xs); }
 
 /* make a class */
-.t-code { font-family: var(--font-body); font-weight: 700; font-size: clamp(2.2rem, 10vw, 3.2rem); letter-spacing: .16em; line-height: 1.1; color: var(--ink); }
+.t-code { font-family: var(--font-body); font-weight: 700; font-size: var(--t-display); letter-spacing: .16em; line-height: 1.1; color: var(--ink); }
 .t-field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
 .t-field label { font-weight: 700; color: var(--ink); }
-.t-copy-input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .7rem; background: var(--desk); font-size: .95rem; color: var(--ink); text-overflow: ellipsis; }
+.t-copy-input { flex: 1 1 14rem; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius); padding: .55rem .7rem; background: var(--desk); font-size: var(--t-sm); color: var(--ink); text-overflow: ellipsis; }
 .t-keep { display: flex; flex-direction: column; gap: .55rem; background: var(--mark-soft); border-radius: 12px; padding: .85rem; }
 .t-keep p { color: var(--ink); }
 
@@ -23,7 +23,7 @@
 .t-share-panel { padding-block: 1rem; }
 .t-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .t-filter .tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
-.t-updated { margin-left: auto; font-size: .85rem; color: var(--ink-3); }
+.t-updated { margin-left: auto; font-size: var(--t-xs); color: var(--ink-3); }
 .t-body { display: flex; flex-direction: column; gap: 1.25rem; }
 /* while the totals refresh they dim; "Read a card code" (under the totals) does not, since a teacher may be typing in it */
 .t-body > * { transition: opacity .2s; }
@@ -33,14 +33,14 @@
 /* stat tiles: label, then the value in the body sans with proportional figures */
 .t-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr)); gap: .75rem; }
 .t-tile { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
-.t-tile__label { font-size: .9rem; color: var(--ink-2); }
-.t-tile__value { font-family: var(--font-body); font-weight: 600; font-size: 2.2rem; line-height: 1.15; color: var(--ink); }
-.t-tile__note { font-size: .8rem; color: var(--ink-3); }
+.t-tile__label { font-size: var(--t-xs); color: var(--ink-2); }
+.t-tile__value { font-family: var(--font-body); font-weight: 600; font-size: var(--t-display); line-height: 1.15; color: var(--ink); }
+.t-tile__note { font-size: var(--t-xs); color: var(--ink-3); }
 
 /* tables with bars and meters: numbers stay in text tokens, the marks carry the color */
-.t-table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.t-table { border-collapse: collapse; width: 100%; font-size: var(--t-sm); }
 .t-table th, .t-table td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
-.t-table thead th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
+.t-table thead th { font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
 .t-table tbody th { font-weight: 400; color: var(--ink); overflow-wrap: break-word; }
 /* the Problems table's first column on a wider screen: room for a short equation ("Solve 2(x + 3) = 14") on one line and a
    long one on two; the slip column takes what is left (the phone rule under max-width 30rem below keeps its own width) */
@@ -51,14 +51,14 @@
 .t-table tbody tr:hover { background: var(--desk); }
 .t-table .t-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .t-problem { display: block; font-variant-numeric: tabular-nums; }
-.t-topic { display: block; font-size: .8rem; color: var(--ink-3); }
+.t-topic { display: block; font-size: var(--t-xs); color: var(--ink-3); }
 .t-bar-cell { width: 42%; min-width: 7rem; }
 .t-bar-track { display: flex; align-items: center; gap: .5rem; }
 .t-bar { display: block; flex: none; height: 14px; min-width: 2px; background: var(--chart-1); border-radius: 0 4px 4px 0; }
 .t-bar-value { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
 .t-share { white-space: nowrap; }
 .t-share .t-num { display: inline-block; min-width: 2.6rem; margin-left: .5rem; text-align: right; font-variant-numeric: tabular-nums; }
-.t-meter { display: inline-block; vertical-align: middle; width: 4.5rem; height: 10px; border-radius: 999px; background: var(--pen-soft); overflow: hidden; }
+.t-meter { display: inline-block; vertical-align: middle; width: 4.5rem; height: 10px; border-radius: 999px; background: var(--go-soft); overflow: hidden; }
 .t-meter__fill { display: block; height: 100%; background: var(--chart-1); }
 
 .t-how summary { cursor: pointer; font-weight: 700; color: var(--ink); }
@@ -69,10 +69,10 @@
 .rt-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .75rem; }
 .rt-item { border: 1px solid var(--rule); border-radius: 14px; padding: .7rem 1rem; display: flex; flex-direction: column; gap: .3rem; min-width: 0; background: var(--sheet); overflow-wrap: break-word; }
 .rt-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .75rem; min-width: 0; }
-.rt-label { margin: 0; font-size: 1.05rem; line-height: 1.3; color: var(--ink); }
-.rt-count { font-size: .9rem; color: var(--ink-2); }
+.rt-label { margin: 0; font-size: var(--t-md); line-height: 1.3; color: var(--ink); }
+.rt-count { font-size: var(--t-xs); color: var(--ink-2); }
 .rt-ask { color: var(--ink); }
-.rt-warm-box summary { cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); width: fit-content; }
+.rt-warm-box summary { cursor: pointer; font-weight: 700; font-size: var(--t-sm); color: var(--ink); width: fit-content; }
 .rt-warm-box[open] summary { margin-bottom: .3rem; }
 .rt-warm { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: .3rem; color: var(--ink); }
 .rt-choices { margin: .2rem 0 0; padding-left: 0; list-style: none; }
@@ -97,9 +97,9 @@
 .lk-kinds { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
 .lk-kinds legend { font-weight: 700; color: var(--ink); padding: 0; margin-bottom: .35rem; }
 .lk-kind { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; }
-.lk-kind input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--pen); }
+.lk-kind input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--go); }
 .lk-select, .lk-text, .lk-class { width: 100%; max-width: 100%; min-width: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm);
-  padding: .55rem .7rem; background: var(--sheet); color: var(--ink); font: inherit; font-size: .95rem; }
+  padding: .55rem .7rem; background: var(--sheet); color: var(--ink); font: inherit; font-size: var(--t-sm); }
 .lk-select, .lk-class { min-height: 44px; }
 .lk-class { max-width: 14rem; text-transform: uppercase; }
 .lk-class::placeholder { text-transform: none; }
@@ -114,20 +114,20 @@
 .t-danger { border-color: color-mix(in srgb, var(--warn) 45%, var(--rule)); }
 .t-btn-outline { background: transparent; border-color: var(--warn); color: var(--warn); }
 .t-btn-outline:hover { background: var(--warn-soft); }
-.t-btn-danger { background: var(--warn); border-color: var(--warn); color: var(--pen-ink); }
+.t-btn-danger { background: var(--warn); border-color: var(--warn); color: var(--on-go); }
 .t-btn-danger:hover:not([disabled]) { filter: brightness(1.08); }
 
 @media (max-width: 30rem) {
   .t-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
   .t-tile { padding: .75rem; }
-  .t-tile__label { font-size: .8rem; }
-  .t-tile__value { font-size: 1.7rem; }
+  .t-tile__label { font-size: var(--t-xs); }
+  .t-tile__value { font-size: var(--t-xl); }
   .t-tile__note { display: none; }
   .t-bar-cell { width: 40%; min-width: 5.5rem; }
   .t-table th, .t-table td { padding-inline: .35rem; }
   /* the first column keeps an equation readable: a short one on one line, a long one on two at most; the table scrolls
      sideways inside its .table-wrap instead of breaking "5x − 7" across lines */
-  .t-table tbody th, #t-problems tbody th { width: auto; min-width: 9rem; }
+  .t-table tbody th, #t-problems tbody th { width: auto; min-width: 10.5rem; }   /* (10.5rem since the table's words are 16 px: "Solve 2(x + 3) = 14" on one line) */
   /* the slip's words keep a readable width (the table scrolls a little sideways) rather than a word a line */
   #t-problems .t-slip { min-width: 8rem; }
   /* the share is the two counts divided, so on a phone the counts carry it */
@@ -136,7 +136,7 @@
 
 /* Classroom-ready version 1 (K24, K25, K26) */
 .t-box { border: 1px solid var(--rule-strong); border-radius: 10px; padding: var(--space-3); margin: var(--space-3) 0; display: grid; gap: var(--space-2); }
-.t-box h3 { margin: 0; font-size: var(--step-0); }
+.t-box h3 { margin: 0; font-size: var(--t-md); }
 .t-warn { margin: 0; padding: var(--space-2) var(--space-3); border-left: 4px solid var(--warn); background: var(--warn-soft); color: var(--ink); border-radius: 6px; }
 .t-board { margin: 0 0 var(--space-3); }
 .t-slip { color: var(--ink-2); }
@@ -152,7 +152,7 @@
    hides everything else anyway.) */
 @media print {
   .t-noprint, .t-filter > button:not([aria-pressed="true"]), .t-reteach .check-row, #rt-print-note { display: none !important; }
-  .t-filter .tab[aria-pressed="true"] { min-height: 0; padding: 0; border: 0; background: none; color: var(--ink); font-weight: 700; font-size: 1rem; }
+  .t-filter .tab[aria-pressed="true"] { min-height: 0; padding: 0; border: 0; background: none; color: var(--ink); font-weight: 700; font-size: var(--t-sm); }
   .t-tile, .panel { box-shadow: none; }
   .t-table tbody tr, .rt-item, .t-tile { break-inside: avoid; }
 }
@@ -163,13 +163,13 @@
 
 /* The Teacher app (December 2026): the header's line about the student app, the sign-in screen and the new class's
    sign-in card. Colors from the tokens only. */
-.t-for { color: var(--ink-2); font-size: var(--step--1); }
+.t-for { color: var(--ink-2); font-size: var(--t-xs); }
 .t-for a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
 /* "Sign in to your class" beside "Make a new class": two columns where they fit, one under the other on a phone */
 .t-gate { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1.25rem; align-items: start; min-width: 0; }
 .t-signin { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
 .t-si-input { width: 100%; max-width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm);
-  padding: .55rem .7rem; background: var(--sheet); color: var(--ink); font-size: var(--step-0); }
+  padding: .55rem .7rem; background: var(--sheet); color: var(--ink); font-size: var(--t-sm); }
 .t-si-code { max-width: 12rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
 .t-si-row { flex-wrap: nowrap; }
 .t-si-row .t-si-key { flex: 1 1 auto; width: auto; font-family: var(--font-math); font-variant-numeric: slashed-zero; letter-spacing: .04em; }
@@ -179,9 +179,9 @@
 /* the new class's code and key, once, big enough to copy by hand */
 .t-cred { margin: 0; display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
 .t-cred__row { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
-.t-cred dt { font-weight: 700; color: var(--ink-2); font-size: var(--step--1); }
+.t-cred dt { font-weight: 700; color: var(--ink-2); font-size: var(--t-xs); }
 .t-cred dd { margin: 0; min-width: 0; }
-.t-key { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; font-weight: 700; font-size: clamp(1.15rem, 4.6vw, 1.6rem); letter-spacing: .06em; word-spacing: .3em;
+.t-key { font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero; font-weight: 700; font-size: var(--t-lg); letter-spacing: .06em; word-spacing: .3em;
   color: var(--ink); background: var(--sheet); border: 2px dashed var(--rule-strong); border-radius: var(--radius-sm); padding: .35rem .6rem; overflow-wrap: anywhere; width: fit-content; max-width: 100%; box-sizing: border-box; }
 .t-save { color: var(--ink); }
 @media print {
@@ -199,8 +199,8 @@
    green, the topics as a quiet list of words, table heads in sentence case. */
 body:has(> .page > .t-main) { background: var(--desk); }
 .page:has(> .t-main) { max-width: 72rem; }
-.t-head .eyebrow { letter-spacing: 0; text-transform: none; font-family: var(--font-heading); font-style: italic; font-weight: 400; font-size: var(--step-0); }
-.t-head h1 { font-size: var(--step-3); font-weight: 600; }
+.t-head .eyebrow { letter-spacing: 0; text-transform: none; font-family: var(--font-body); font-weight: 400; font-size: var(--t-md); }
+.t-head h1 { font-size: var(--t-xl); font-weight: 600; }
 .t-head .lang-btn, .t-head .btn.lang-btn { border: 0; background: none; text-decoration: none; }
 .t-head .lang-btn:hover { text-decoration: underline; }
 .t-main .panel { background: var(--sheet); border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
@@ -212,15 +212,15 @@ body:has(> .page > .t-main) { background: var(--desk); }
 /* the totals: one line of large numerals, each with its words */
 .t-tiles { display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; border-block: 1px solid var(--rule); padding: .75rem 0; }
 .t-tile { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
-.t-tile__value { font-family: var(--font-heading); font-weight: 600; font-size: var(--step-4); font-variant-numeric: tabular-nums lining-nums; line-height: 1; }
-.t-tile__label { font-size: var(--step--1); }
-.t-table thead th { letter-spacing: 0; text-transform: none; font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
+.t-tile__value { font-family: var(--font-heading); font-weight: 600; font-size: var(--t-display); font-variant-numeric: tabular-nums lining-nums; line-height: 1; }
+.t-tile__label { font-size: var(--t-xs); }
+.t-table thead th { letter-spacing: 0; text-transform: none; font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); }
 .t-bar { border-radius: 0; height: 10px; }
 .t-meter { border-radius: 0; height: 6px; background: var(--rule); }
 .t-slip--none { color: var(--ink-3); }
 .t-filter .tab { border-radius: var(--radius); }
 .t-filter .tab[aria-pressed="true"] { background: none; border-color: var(--ink); color: var(--ink); box-shadow: inset 0 -3px 0 var(--ok); }
-.t-keep { background: none; border-left: 3px solid var(--mark); border-radius: 0; }
+.t-keep { background: none; border-left: 3px solid var(--go); border-radius: 0; }
 .t-warn { background: none; border-left-width: 2px; border-radius: 0; }
 .rt-item { border-radius: 0; border: 0; border-top: 1px solid var(--rule); padding-inline: 0; }
 .t-box { border-radius: 0; }
@@ -239,9 +239,9 @@ body:has(> .page > .t-main) { background: var(--desk); }
    that came up most beside the totals (two columns from 64rem), then the problems. Everything else sits lower under
    "More tools": the two link makers together under "Links for students", "Read a card code", how it works, delete. */
 .t-more { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 2px solid var(--rule-strong); }
-.t-more__title { font-family: var(--font-heading); font-weight: 600; font-size: var(--step-2); }
+.t-more__title { font-family: var(--font-heading); font-weight: 600; font-size: var(--t-lg); }
 .t-links-group { display: flex; flex-direction: column; gap: 1rem; }
-.t-group-title { font-family: var(--font-heading); font-weight: 600; font-size: var(--step-1); color: var(--ink-2); }
+.t-group-title { font-family: var(--font-heading); font-weight: 600; font-size: var(--t-lg); color: var(--ink-2); }
 .t-main .t-table, .t-main .t-table td, .t-main .t-table th, .t-main .t-problem { font-family: var(--font-body); font-variant-numeric: tabular-nums lining-nums; }
 @media (min-width: 64rem) {
   .t-body { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-auto-flow: row dense; }

@@ -2,7 +2,7 @@
 // Self-hosting (trial step 1): the student page with no third party. The pages build.js writes load their fonts from
 // Google Fonts and math.js from the jsDelivr CDN, so every page load tells both hosts the student's IP address, a school
 // web filter can block either, and a request that hangs leaves the page blank. Here the same page gets the same faces
-// and weights from the @fontsource packages (Atkinson Hyperlegible Next, and Literata once its package is installed;
+// and weights from the @fontsource packages (Atkinson Hyperlegible Next and Bricolage Grotesque;
 // latin and latin-ext, each a woff2 file) and math.js 15.2.0 from node_modules, either beside the page or inside it:
 //   page(html, { fonts: 'fonts/', mathjs: 'math.js' })   the font files and math.js are served next to the page
 //   page(html, { inline: true })                         both inside the page (one file that needs nothing else)
@@ -15,13 +15,13 @@ const ROOT = path.join(__dirname, '..');
 const NM = path.join(ROOT, 'node_modules');
 
 // the faces and weights src/shell.html's Google Fonts <link> asks for (build.js checks the two agree)
-// ("Marked Work", December 2026: Atkinson Hyperlegible Next and Literata. Literata's package, @fontsource/literata, is
-// not a dependency yet (adding one is the owner's call): a face marked `optional` whose package is not installed gets
-// no rule, and the page falls back to its size-adjusted device face ('Literata Fallback' in src/style.css). `italic`
-// lists the weights that also have an italic file.)
+// ("Trail", December 2026: Atkinson Hyperlegible Next for words and math, Bricolage Grotesque for headings and names;
+// both packages are devDependencies. A face marked `optional` whose package is not installed gets no rule, and the page
+// falls back to its size-adjusted device face (the '... Fallback' faces in src/style.css). `italic` lists the weights
+// that also have an italic file.)
 const FACES = [
   { family: 'Atkinson Hyperlegible Next', pkg: 'atkinson-hyperlegible-next', weights: [400, 600, 700] },
-  { family: 'Literata', pkg: 'literata', weights: [400, 600, 700], italic: [400], optional: true }
+  { family: 'Bricolage Grotesque', pkg: 'bricolage-grotesque', weights: [600, 700] }
 ];
 // a face whose package is installed (an optional one may not be)
 function available(f) { return fs.existsSync(path.join(NM, '@fontsource', f.pkg, 'package.json')); }
