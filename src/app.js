@@ -2875,7 +2875,9 @@
       var B0 = !featureOn('whats-next'), kept0 = B0 && !!N.kept;
       // (no line yet: "for this problem", never "for this line" on an empty sheet)
       var unk0 = (N.hasEx ? 'door-unknown' : 'door-unknown-end') + (N.fromIndex < 0 ? '-problem' : '');
-      var words0 = pl.reason === 'swap' ? t('nx-swap', { v: pl.name }) : pl.reason === 'finished' ? t('nx-done') : B0 ? t(unk0) : t('nx-unknown');   // K14: the swap sentence, as the verdict says it
+      // Step A1: on a "Round to …" problem with only the rounding left, the engine's own "now round" sentence, as the verdict says it
+      var words0 = pl.reason === 'swap' ? t('nx-swap', { v: pl.name }) : pl.reason === 'finished' ? t('nx-done') :
+        pl.reason === 'round' ? engineText({ messageKey: 'fin-round', message: S.messages['fin-round'] }) : B0 ? t(unk0) : t('nx-unknown');   // K14: the swap sentence, as the verdict says it
       var l0 = h('p', { class: 'next-done', 'data-fk': 'nx-level-1', tabindex: '-1', text: words0 });
       var exAt = B0 && N.level >= 4 && N.example;
       var fold0 = exAt || kept0 ? earlierFold(exAt && kept0 ? 2 : 1, !!N.earlierOpen, function (open) { N.earlierOpen = open; }) : null;
@@ -10737,8 +10739,9 @@
     var verdict = SS.exitVerdict(r);
     SSN.unread = r && r.firstUnreadable >= 0 ? r.firstUnreadable + 1 : 1;
     // a story's answer with no equation yet: the note by Check is the engine's own sentence (it says what is missing);
-    // a line that is not a whole step: the page's own words for that
-    SSN.engine = r && (r.state === 'need-equation' || r.messageKey === 'fin-side-work') ? { message: r.message, messageKey: r.messageKey, messageParams: r.messageParams } : r && r.state === 'no-steps' ? { words: 'nosteps-b' } : null;
+    // a line that is not a whole step: the page's own words for that. Step A1: a right answer that is not rounded to the
+    // place the problem asks for is "not finished yet" too, and the engine's "now round" sentence says what is missing
+    SSN.engine = r && (r.state === 'need-equation' || r.messageKey === 'fin-side-work' || r.messageKey === 'fin-round') ? { message: r.message, messageKey: r.messageKey, messageParams: r.messageParams } : r && r.state === 'no-steps' ? { words: 'nosteps-b' } : null;
     var fx = ssSend({ type: 'exit-checked', ok: verdict === 'right', verdict: verdict });
     if (!fx.some(function (e) { return e.type === 'exit-decided'; })) return;
     runCheck();
@@ -11213,7 +11216,7 @@
       el.appendChild(row);
       if (SSN.note) {
         var ng = SSN.note.engine;
-        el.appendChild(h('p', { class: 'field-note ss-sure__note', id: 'ss-exit-note', role: 'status', tabindex: '-1', 'data-note': ng ? ng.words || (ng.messageKey === 'fin-side-work' ? ng.messageKey : 'need-equation') : SSN.note.key,
+        el.appendChild(h('p', { class: 'field-note ss-sure__note', id: 'ss-exit-note', role: 'status', tabindex: '-1', 'data-note': ng ? ng.words || (ng.messageKey === 'fin-side-work' || ng.messageKey === 'fin-round' ? ng.messageKey : 'need-equation') : SSN.note.key,
           text: ng ? (ng.words ? t(ng.words) : engineText(ng)) : t(SSN.note.key, { n: SSN.note.n }) }));
       }
       var check = $('btn-check');

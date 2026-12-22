@@ -6453,6 +6453,46 @@ async function sessionChecks(browser) {
     await ctx.close();
   }
 
+  // ---- J2 (Step A1). "One more on your own" on a problem that says "Round to …": the right value with a place too many
+  // is not finished and not "not yet". Nothing is decided, no line is marked, and the one line by Check is the checker's
+  // own "now round" sentence (it says what is missing); the rounded answer on the next Check is "solved on your first check"
+  {
+    const ROUNDS = 'num-accuracy';
+    const { page, ctx, errors } = await newPage(browser, {});
+    await loadCode(page, codeFor(TODAY, allBut(ROUNDS)));
+    await page.click('#view-tab-practice');
+    await page.click('#ss-start');
+    await page.waitForSelector('#ss-step-title');
+    let v = await ss(page);
+    for (let i = 0; i < 10 && v.step !== 'exit'; i++) { await moreClick(page, v.step === 'learn' ? '#ss-learn-go' : '#ss-next'); v = await ss(page); }
+    const pe = byId[v.key], text = pe ? pe.target || pe.text : '', opts = pe && pe.story ? { word: true } : undefined, P = ENG.analyzeProblem(text);
+    ok('session, a rounded last question: "One more on your own" is a problem of the skill that says to round', v.step === 'exit' && !!pe && pe.skills.includes(ROUNDS) && P.ok && !!P.round, v.key + ' ' + text);
+    // the worked solution with its last line left a place too long: the first digit the engine takes as "right, not rounded yet"
+    const sol = pe.solution, head = sol.slice(0, -1), last = sol[sol.length - 1];
+    let long = null, res = null;
+    for (const d of '0123456789') {
+      const cand = last.replace(/(\d+(?:\.\d+)?)(?!.*\d)/, (m) => (m.indexOf('.') < 0 ? m + '.' : m) + d), r = ENG.check(text, head.concat([cand]), opts);
+      if (r.ok && r.firstWrong < 0 && r.firstUnreadable < 0 && r.state === 'incomplete' && r.messageKey === 'fin-round' && r.unrounded === true) { long = cand; res = r; break; }
+    }
+    ok('session, a rounded last question: (the engine reads the answer with one more place as right and not rounded yet)', !!long && ENG.check(text, sol, opts).state === 'complete', last + ' -> ' + long);
+    await page.click('#ss-sure-very');
+    await typeLines(page, head.concat([long]));
+    await page.click('#btn-check');
+    v = await ss(page);
+    ok('session, a rounded last question: the answer with a place too many, "Very sure", Check: nothing is decided, no line is marked, and no hint or example comes',
+      !!v.sure && v.sure.decided === 'false' && v.sure.verdict === null && v.marks.every((x) => x === '' || x === 'ok') && !v.help.example && !v.help.hint && !v.help.coach && v.skip, JSON.stringify(v.sure) + JSON.stringify(v.marks));
+    ok('session, a rounded last question: the one line by Check is the checker\'s own "Every step is correct so far. Now round the answer to the place the problem asks for."',
+      v.sure.note === res.message && /Now round the answer to the place the problem asks for\.$/.test(v.sure.note) && await page.$eval('#ss-exit-note', (e) => e.dataset.note) === 'fin-round', JSON.stringify(v.sure));
+    ok('session, a rounded last question: the focus is on that line (a screen reader reads it)', v.focus === 'ss-exit-note', v.focus);
+    await typeLines(page, sol);
+    await page.click('#btn-check');
+    await page.waitForSelector('#ss-exit-verdict');
+    v = await ss(page);
+    ok('session, a rounded last question: the answer rounded to the place on the next Check: "You solved it on your first check."', v.sure.decided === 'true' && v.sure.verdict.includes(STR.en['ss-exit-right']) && v.fb.includes(STR.en['done-t']), JSON.stringify(v.sure));
+    ok('session, a rounded last question: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   // ---- K. "One more on your own", "Stop for now", the same problem typed under "My own problem" and worked with help
   {
     const { page, ctx, errors } = await newPage(browser, {});
@@ -8076,6 +8116,58 @@ async function fixes2026Engine2(browser) {
     const fb = await text(page, '#feedback-body');
     ok('fix 1b-15: "y = 2x + 1 y x + y = 7" is read and "x = 2 y y = 5" finishes it', fb.includes('Encontraste x y y') && /lo resolviste/.test(fb), fb.slice(0, 300));
     ok('fix 1b-15: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // Step A1 (rounding): on "Round to the nearest tenth" a last line with a place too many (3.33), padded (3.30) or exact
+  // (10/3) is not the answer yet. The page says the kind "now round" sentence, marks no line "look again", names no
+  // slip and opens no hint; 3.4 (off in the last place) is still the slip; 3.3 finishes the problem. English and Spanish.
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+    const S2 = require('../src/strings.js'), L = lang === 'es' ? S2.es : S2.en, tag = 'A1 rounding (' + lang + '): ';
+    const round = lang === 'es' ? S2.es.engine['fin-round'] : require('../src/engine.js').check('Round 62.1504 to the nearest hundredth.', ['62.1504']).message;
+    ok(tag + 'the "now round" sentence is the engine\'s, in this language', lang === 'es' ? /^Todos los pasos están bien hasta ahora\. Ahora redondea la respuesta/.test(round) : /^Every step is correct so far\. Now round the answer/.test(round), round);
+    await customProblem(page, lang === 'es' ? 'Resuelve 3x = 10. Redondea a la décima más cercana.' : 'Solve 3x = 10. Round to the nearest tenth.');
+    await page.fill('#line-0', 'x = 10/3');
+    await page.click('#btn-add');
+    const look = () => page.evaluate(() => ({
+      title: (document.querySelector('#feedback-body .verdict h3') || {}).textContent || '',
+      kind: ((document.querySelector('#feedback-body .verdict') || {}).className || '').replace('verdict ', ''),
+      fb: document.getElementById('feedback-body').textContent.slice(0, 400),
+      rows: Array.from(document.querySelectorAll('#lines li.row')).filter((r) => r.querySelector('.line-input') && r.querySelector('.line-input').value.trim()).map((r) => (r.className.match(/is-(ok|wrong|unreadable|unchecked|side|after)/g) || []).join(' ')),
+      marks: document.querySelectorAll('#lines .look-line, #lines .row-note, #lines .is-wrong, #lines .is-after').length,
+      solved: document.getElementById('work').classList.contains('is-solved'),
+      hint: !!document.querySelector('#feedback-body [data-fk="pm-hint"], #feedback-body [data-fk="look-hint"], #feedback-body [data-fk="hint-1"]'),
+      sr: Array.from(document.querySelectorAll('#lines .mark .sr-only')).map((e) => e.textContent).join(' | ')
+    }));
+    const slipWords = L['look-named'].split('{what}')[0];
+    for (const last of ['x = 3.33', 'x = 3.30', 'x = 3.333', 'x = 10/3']) {
+      await page.fill('#line-1', last);
+      await page.click('#btn-check');
+      const v = await look();
+      ok(tag + last + ' as the last line: the page says "now round" and does not call the work finished', v.fb.includes(round) && v.title === L['incomplete-t'] && v.kind === 'verdict--info' && !v.solved, JSON.stringify(v));
+      ok(tag + last + ': no line is marked "look again" and both lines check out', v.marks === 0 && v.rows.join() === 'is-ok,is-ok' && !v.sr.includes(L['sr-wrong']) && v.sr.split(L['sr-ok']).length === 3, JSON.stringify(v));
+      ok(tag + last + ': no slip is named and no hint is offered', !v.fb.includes(slipWords) && !v.fb.includes(L['note-look']) && !v.hint, JSON.stringify(v));
+    }
+    // "What's next?" with only the rounding left (the last line is x = 10/3): the same sentence, never a move named
+    // from the line's shape (it would be "Clear the fractions"), and no menu of moves to pick from
+    await page.click('#btn-next');
+    await page.waitForSelector('#help-panel [data-fk="nx-level-1"]');
+    const nx = await page.evaluate(() => { const p = document.getElementById('help-panel'), l = p.querySelector('[data-fk="nx-level-1"]'); return { words: l.textContent, done: l.classList.contains('next-done'), all: p.textContent, picks: p.querySelectorAll('.next-menu button, [data-move]').length }; });
+    const MOVES = require('../data/moves.json'), moveNames = MOVES.map((m) => lang === 'es' ? m.es : m.name);
+    ok(tag + '"What\'s next?" with only the rounding left says the "now round" sentence', nx.words === round && nx.done, JSON.stringify(nx));
+    ok(tag + '"What\'s next?" names no move there and offers none to pick', nx.picks === 0 && !moveNames.some((n) => nx.all.includes(n)) && !nx.all.includes(L['nx-unknown']) && !nx.all.includes(L['nx-done']), JSON.stringify(nx));
+    await page.click('#help-panel [data-fk="nx-close"]');
+    // off in the last place: still the slip, as before the step
+    await page.fill('#line-1', 'x = 3.4');
+    await page.click('#btn-check');
+    const off = await look();
+    ok(tag + 'x = 3.4 (off in the last place) is still marked "look again" and named, and not finished', off.rows.join() === 'is-ok,is-wrong' && off.marks > 0 && off.kind === 'verdict--wrong' && off.fb.includes(slipWords) && off.hint && !off.solved && !off.fb.includes(round), JSON.stringify(off));
+    // written to the tenth: finished
+    await page.fill('#line-1', 'x = 3.3');
+    await page.click('#btn-check');
+    const done = await look();
+    ok(tag + 'changing the last line to x = 3.3 finishes the problem', done.solved && done.title === L['done-t'] && done.kind === 'verdict--ok' && !done.fb.includes(round) && done.marks === 0 && done.rows.join() === 'is-ok,is-ok', JSON.stringify(done));
+    ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 }

@@ -276,6 +276,71 @@ level(ROUND, ['x = (−3 ± √17)/2', 'x ≈ 0.56 or x ≈ −3.56'], 2, 'full'
 ok(msg0(ROUND, ['x = (−3 ± √17)/2']) === 'rg-msg-round {"earned":1,"of":2,"n":1,"all":2}' && /^rg-after-likely /.test(msg0(ROUND, ['x = (−3 ± √17)/2'], 'after')), 'an unrounded answer: "... 1 of 2 credits. Round your answer the way the question asks ..." (nothing to fix on the line)');
 ok((cr(ROUND, ['x = (−3 ± √17)/2'], { config: { credit: { roundMistake: 'arithmetic' } } }).errors[0] || {}).mistake === 'arithmetic', 'the mistake recorded for an unrounded answer comes from the config');
 ok(cr(Object.assign(clone(ROUND), { calculator: false }), ['x = (−3 ± √17)/2']).key === 'answer-only', 'the unrounded answer alone on an item that is not a calculator item stays "the answer with no work"');
+// (Step A1) the engine no longer finishes a rounded question on a right answer that is not written to the place: its
+// state is 'incomplete' with 'fin-round' and the result carries `unrounded`. For a rater the response is still complete
+// with one rounding error, so credit() gives what it gave while the engine called it complete: one credit off, the
+// config's rounding mistake, the "Round your answer ..." sentence.
+{
+  const SC = require('../src/steps-config.js');
+  const eng = (item, lines) => S.check(item.text, lines, item.word ? { word: true } : undefined);
+  const ROUND4 = { id: 'rg-3-rounded-linear-9', part: 3, type: 'cr', credits: 4, skills: ['num-accuracy'], category: 'N', kind: 'plain', text: 'Solve 2.4x + 1.5 = 9.5. Round to the nearest hundredth.',
+    solution: ['2.4x = 8', 'x = 10/3', 'x ≈ 3.33'], calculator: false, teacherChecks: [], rubric: { steps: [{ id: 'term-moved', credits: 1, needs: ['2.4x = 8'] }] }, template: 'rounded-linear', seed: 9 };
+  const ROUND_T = Object.assign(clone(ROUND4), { id: 'rg-3-rounded-linear-10', teacherChecks: [{ id: 'explanation', credits: 1 }] });
+  [ROUND4, ROUND_T].forEach((it) => { const bad = RG.validate(it, DEPS); ok(bad.length === 0, `${it.id} keeps every rule of the format (${bad.join('; ')})`); });
+  const UNROUNDED = [['x = (−3 ± √17)/2', 'the exact roots'], ['x ≈ 0.5616 or x ≈ −3.5616', 'more places than asked'], ['x ≈ 0.562 or x ≈ −3.562', 'one place too many'], ['x ≈ 0.560 or x ≈ −3.560', 'padded with a zero'], ['x ≈ 0.56 or x ≈ −3.562', 'one root rounded, one not']];
+  UNROUNDED.forEach(([line, what]) => {
+    const r = eng(ROUND, [line]);
+    ok(r.ok && r.state === 'incomplete' && r.messageKey === 'fin-round' && r.unrounded === true && r.firstWrong < 0, `the engine on a rounded question, ${what}: not flagged, not finished, marked unrounded (${r.state}, ${r.messageKey}, ${r.unrounded})`);
+    level(ROUND, [line], 1, 'slip', `rounded roots, ${what}: still one rounding error`, (c) => c.round === true && c.finished === true && c.line === 1 && types(c) === 'rounding' && c.errors.length === 1 && c.errors[0].mistake === R.credit.roundMistake && c.decide === null);
+    ok(msg0(ROUND, [line]) === 'rg-msg-round {"earned":1,"of":2,"n":1,"all":2}', `rounded roots, ${what}: the "Round your answer the way the question asks" sentence`);
+  });
+  ok(eng(ROUND, ROUND.solution).state === 'complete' && eng(ROUND, ROUND.solution).unrounded === undefined, 'the rounded answer is finished work and carries no mark');
+  // 4 credits, the work shown: 3 of 4 with the answer left unrounded, in each way it can be left
+  level(ROUND4, ROUND4.solution, 4, 'full', 'a rounded answer after the work');
+  level(ROUND4, ['2.4x = 8', 'x = 10/3'], 3, 'slip', 'the work, then the exact answer left as it is: one rounding error', (c) => c.round === true && c.line === 2 && types(c) === 'rounding');
+  level(ROUND4, ['2.4x = 8', 'x = 10/3', 'x ≈ 3.333'], 3, 'slip', 'the work, then the answer with a place too many', (c) => c.round === true && c.line === 3 && types(c) === 'rounding');
+  level(ROUND4, ['2.4x = 8', 'x = 10/3', 'x ≈ 3.330'], 3, 'slip', 'the work, then the answer padded', (c) => c.round === true && c.line === 3);
+  level(ROUND4, ['2.4x = 8', 'x = 10/3', 'x ≈ 3.34'], 3, 'slip', 'the work, then the answer off in the last place (the engine flags it): one rounding error too', (c) => !c.round && c.line === 3 && types(c) === 'rounding');
+  level(ROUND4, ['x ≈ 3.333'], 1, 'answer-only', 'the unrounded answer alone, no work: the answer with no work, as before');
+  level(ROUND4, ['2.4x = 8'], 1, 'step', 'correct work that stops early is still only its step', (c) => c.step === 'term-moved' && !c.finished);
+  ok(msg0(ROUND4, ['2.4x = 8', 'x = 10/3', 'x ≈ 3.333']) === 'rg-msg-round {"earned":3,"of":4,"n":3,"all":4}', '4 credits, unrounded: "... 3 of 4 credits. Round your answer ..."');
+  // a slip earlier, the next line following it, and the student's own answer left unrounded: finished work with that
+  // slip, as it was counted while the engine finished an unrounded answer (the engine reads the last line as "their own
+  // answer", which is now 'incomplete' with the mark)
+  {
+    const own = eng({ text: 'Solve x = 4.583. Round to the nearest hundredth.' }, ['x = 4.583']);
+    ok(own.state === 'incomplete' && own.unrounded === true, `the student's own unrounded answer, read as its own problem: not finished, marked unrounded (${own.state}, ${own.unrounded})`);
+    [['x = 4.583', 'a decimal with a place too many'], ['x = 55/12', 'the exact fraction']].forEach(([last, what]) => {
+      const a = cr(ROUND4, ['2.4x = 11', last]);
+      ok(a.finished && a.key === 'slip' && a.earned === 3 && a.line === 1 && a.errors.length === 1 && types(a) === 'computational', `a slip, then the student's own answer left as ${what}: finished work with that one slip, as before (${a.key} ${a.earned}, ${types(a)})`);
+    });
+  }
+  // the teacher's piece typed under an unrounded answer: the lines above it are still scored alone
+  {
+    const c = cr(ROUND_T, ['2.4x = 8', 'x = 10/3', 'x ≈ 3.333', 'because 2.4 times 3.33 is about 8']);
+    ok(c.after === 4 && c.round === true && c.key === 'slip' && c.earned === 2 && c.of === 3, `an explanation under the unrounded answer: the work above line 4 is scored alone, one rounding error (${c.key} ${c.earned} of ${c.of}, after ${c.after})`);
+  }
+  // with the engine's rule set back (rounding.strictLast: false, rounding.exactFinishes: true) the engine finishes such
+  // work again and credit() reads the line itself: the same credit either way
+  {
+    const keep = SC.rounding, rows = UNROUNDED.map((u) => [ROUND, [u[0]]]).concat([[ROUND4, ['2.4x = 8', 'x = 10/3']], [ROUND4, ['2.4x = 8', 'x = 10/3', 'x ≈ 3.333']], [ROUND4, ['x ≈ 3.333']], [ROUND4, ['2.4x = 11', 'x = 4.583']], [ROUND4, ROUND4.solution]]);
+    const now = rows.map((x) => { const c = cr(x[0], x[1]); return [c.key, c.earned, c.of, !!c.round, c.line, types(c)].join(' '); });
+    let old = null, states = null;
+    try {
+      SC.rounding = { strictLast: false, exactFinishes: true };
+      states = rows.map((x) => eng(x[0], x[1]).state);
+      old = rows.map((x) => { const c = cr(x[0], x[1]); return [c.key, c.earned, c.of, !!c.round, c.line, types(c)].join(' '); });
+    } finally { SC.rounding = keep; }
+    ok(states.slice(0, 8).every((st) => st === 'complete') && states[8] === 'wrong' && states[9] === 'complete', `with the rule set back the engine finishes the unrounded answers again (${states.join(', ')})`);
+    ok(JSON.stringify(now) === JSON.stringify(old), `the credit is the same with the engine's rounding rule as shipped and set back (${now.join(' | ')} / ${old.join(' | ')})`);
+  }
+  // a data list's statistic said 'fin-round' before the step, also while another asked value is missing: no mark, so
+  // an r written with a place too many and no description is not read as finished work
+  {
+    const r = eng(RDESC, ['r ≈ 0.882']), c = cr(RDESC, ['r ≈ 0.882']);
+    ok(r.state === 'incomplete' && r.messageKey === 'fin-round' && r.unrounded === undefined && !c.finished && !c.round, `a data question's "now round" with the description still missing is not finished work (${r.state}, ${r.unrounded}, ${c.key} ${c.earned})`);
+  }
+}
 // (skeptic review) "find r and describe the strength and direction": the app checks every credit, and the strength is needed
 level(RDESC, ['r ≈ 0.88, strong positive association'], 4, 'full', 'r, the strength and the direction: all 4 (nothing left for the teacher)', (c) => c.of === 4 && c.teacher.credits === 0);
 level(RDESC, ['r ≈ 0.88, positive'], 2, 'step', 'r and the direction, no strength: the r-found step (it was full credit)', (c) => c.step === 'r-found' && !c.finished);

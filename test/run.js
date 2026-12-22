@@ -133,6 +133,65 @@ for (const c of steps) {
   });
 }
 
+// Step A1 (rounding): the two switches of the `rounding` section of src/steps-config.js, which the engine reads each
+// time it checks a rounded problem.
+// (1) strictLast: false with exactFinishes: true gives every case of the rounding group the verdict it had before the
+//     step. `was` on a case is a copy of that verdict (RD4, RD15, RD18, RD22 and the A1- cases that changed); a case
+//     with no `was` did not change, so its `expect` is the old verdict too.
+// (2) Each switch alone, and no `rounding` section at all (the strict rule).
+// The config object is the one the engine reads, so it is put back in a finally: nothing after this section sees it.
+const SC = require('../src/steps-config.js');
+const RD_FIELDS = ['firstWrong', 'state', 'messageKey', 'reason', 'tags', 'notTags', 'mistake', 'answerText', 'refused', 'notes'];
+function rdWhy(c, e) {
+  const unknown = Object.keys(e).filter((k) => RD_FIELDS.indexOf(k) < 0);
+  if (unknown.length) return 'the switch check does not read expect.' + unknown.join(', ');
+  const r = S.check(c.problem, c.lines, c.opts);
+  if (e.refused !== undefined || !r.ok) return !r.ok && r.problem.messageKey === e.refused ? '' : 'problem ' + (r.ok ? 'read' : 'refused with ' + r.problem.messageKey);
+  const w = r.firstWrong >= 0 ? r.lines[r.firstWrong] : null, tags = w && w.diag ? w.diag.tags : [];
+  const why = [];
+  if (r.firstWrong !== e.firstWrong) why.push(`first wrong line ${r.firstWrong + 1 || 'none'} (expected ${e.firstWrong + 1 || 'none'})`);
+  if (r.state !== e.state) why.push(`state ${r.state} (expected ${e.state})`);
+  if (e.messageKey !== undefined && r.messageKey !== e.messageKey) why.push(`message ${r.messageKey} (expected ${e.messageKey})`);
+  if (e.reason !== undefined && (w ? w.reason : undefined) !== e.reason) why.push(`reason ${w ? w.reason : undefined} (expected ${e.reason})`);
+  if (e.tags && !e.tags.every((t) => tags.includes(t))) why.push(`tags [${tags.join(', ')}] (expected ${e.tags.join(', ')})`);
+  if (e.notTags && !e.notTags.every((t) => !tags.includes(t))) why.push(`tags [${tags.join(', ')}] (expected none of ${e.notTags.join(', ')})`);
+  if (e.mistake !== undefined && D.pickMistake(r) !== e.mistake) why.push(`mistake ${D.pickMistake(r)} (expected ${e.mistake})`);
+  if (e.answerText !== undefined && r.problem.answerText !== e.answerText) why.push(`answer text ${r.problem.answerText}`);
+  if (e.notes !== undefined && !e.notes.every((n, k) => r.lines[k] && r.lines[k].note === n)) why.push(`line notes ${JSON.stringify(r.lines.map((x) => x.note))}`);
+  return why.join('; ');
+}
+const rdCases = steps.filter((c) => c.group === 'rounding');
+const rdChanged = rdCases.filter((c) => c.was);
+const rdSwitchFails = [];
+const rdKeep = SC.rounding;
+if (!rdKeep || rdKeep.strictLast !== true || rdKeep.exactFinishes !== false) rdSwitchFails.push('src/steps-config.js rounding is not { strictLast: true, exactFinishes: false }: ' + JSON.stringify(rdKeep));
+if (rdChanged.length < 20) rdSwitchFails.push('only ' + rdChanged.length + ' rounding cases carry the verdict before the step (`was`)');
+steps.filter((c) => c.was && c.group !== 'rounding').forEach((c) => rdSwitchFails.push(c.id + ': `was` is read on rounding cases only'));
+try {
+  // as shipped: the strict rule (the main loop above checked every `expect`; here, that each `was` really differs)
+  rdChanged.forEach((c) => { if (!rdWhy(c, c.was)) rdSwitchFails.push(c.id + ': the verdict before the step still holds with the switches as shipped'); });
+  // (1) the switches set back: every rounding case as it was
+  SC.rounding = { strictLast: false, exactFinishes: true };
+  rdCases.forEach((c) => { const why = rdWhy(c, c.was || c.expect); if (why) rdSwitchFails.push(c.id + ' with strictLast: false, exactFinishes: true -> ' + why); });
+  // (2) each switch alone: [the switches, problem, lines, the state]
+  const P10 = 'Solve 3x = 10. Round to the nearest tenth.', R62 = 'Round 62.1504 to the nearest hundredth.';
+  [
+    [{ strictLast: true, exactFinishes: true }, P10, ['x = 10/3'], 'complete'], [{ strictLast: true, exactFinishes: true }, P10, ['x = 3.33'], 'incomplete'],
+    [{ strictLast: true, exactFinishes: true }, P10, ['x = 3.3'], 'complete'], [{ strictLast: true, exactFinishes: true }, P10, ['x = 3.4'], 'wrong'],
+    [{ strictLast: true, exactFinishes: true }, R62, ['62.1504'], 'incomplete'], [{ strictLast: true, exactFinishes: true }, R62, ['62.150'], 'incomplete'],
+    [{ strictLast: false, exactFinishes: false }, P10, ['x = 10/3'], 'incomplete'], [{ strictLast: false, exactFinishes: false }, P10, ['x = 3.33'], 'complete'],
+    [{ strictLast: false, exactFinishes: false }, P10, ['x = 3.3'], 'complete'], [{ strictLast: false, exactFinishes: false }, P10, ['x = 3.4'], 'wrong'],
+    [{ strictLast: false, exactFinishes: false }, R62, ['62.1504'], 'incomplete'], [{ strictLast: false, exactFinishes: false }, R62, ['62.150'], 'complete'],
+    [{ strictLast: false, exactFinishes: true }, R62, ['62.1504'], 'incomplete'],   // "Round 62.1504 …" never took the number as given
+    [{}, P10, ['x = 3.33'], 'incomplete'], [{}, P10, ['x = 10/3'], 'incomplete'], [{}, P10, ['x = 3.3'], 'complete'],   // a key left out: the strict rule
+    [undefined, P10, ['x = 3.33'], 'incomplete'], [undefined, P10, ['x = 10/3'], 'incomplete'], [undefined, P10, ['x = 3.3'], 'complete']   // no section at all
+  ].forEach((x) => {
+    SC.rounding = x[0];
+    const r = S.check(x[1], x[2]);
+    if (!r.ok || r.state !== x[3]) rdSwitchFails.push(`${JSON.stringify(x[0])}: ${x[1]} with ${x[2].join(' | ')} is ${r.ok ? r.state : 'refused'} (expected ${x[3]})`);
+  });
+} finally { SC.rounding = rdKeep; }
+
 // Classify problems (extension 7): the "Why?" reasons are plain data, 2 or 3 of them with exactly one right, in the
 // same order on every check, each a key with English and Spanish words in src/strings.js; their words (filled in, both
 // languages) never hold the answer word and pass the answer-leak guard, so the reasons never give the word away.
@@ -403,6 +462,7 @@ const summary = [
   `  Finished / unfinished state correct: ${statePass}/${n} (${pct(statePass, n)})`,
   `  Mistake type detected (where specified): ${tagPass}/${tagChecks} (${pct(tagPass, tagChecks)})`,
   `  Cases fully passing: ${allPass}/${n} (${pct(allPass, n)})`,
+  `Rounding switches (Step A1): ${rdCases.length} rounding cases as they were before the step with strictLast: false and exactFinishes: true (${rdChanged.length} of them changed by the step), each switch alone, and no config: ${rdSwitchFails.length ? rdSwitchFails.length + ' problems' : 'all pass'}`,
   `Answer-leak guard: ${leakRows.filter((x) => x.pass).length}/${leakRows.length}; picture facts (group, merged, picture) hold ids and written terms only: ${factLeaks.length ? factLeaks.length + ' problems' : 'all pass'}`,
   `Example verifier: ${exRows.filter((x) => x.pass).length}/${exRows.length}`,
   `Answer lines in the other language (dataPhrase, graphPhrase): ${phraseRows.filter((x) => x.pass).length}/${phraseRows.length}`,
@@ -414,6 +474,7 @@ const summary = [
 ].join('\n');
 console.log(summary);
 rows.filter((x) => !x.pass).forEach((x) => console.log('FAIL', x.c.id, x.c.note, '->', x.why));
+rdSwitchFails.forEach((f) => console.log('FAIL rounding switch', f));
 leakRows.filter((x) => !x.pass).forEach((x) => console.log('FAIL leak', x.g.id, x.g.text, 'found=', x.found));
 factLeaks.forEach((s) => console.log('FAIL picture facts', s));
 clFails.forEach((s) => console.log('FAIL classify reasons', s));
@@ -461,7 +522,7 @@ const keyFails = [
   [S.normalize('Solve for y: 2x + y = 4', { keepVerb: true }), 'solve for y: 2x + y = 4'], [S.normalize('Factor 6x + 9'), '6x + 9'], [S.normalize('Solve 2(x + 3) = 14'), '2(x + 3) = 14'],
 ].filter((x) => x[0] !== x[1]);
 keyFails.forEach((x) => console.log('FAIL normalize keepVerb: got "' + x[0] + '", wanted "' + x[1] + '"'));
-const failed = keyFails.length > 0 || rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || factLeaks.length > 0 || clFails.length > 0 || exRows.some((x) => !x.pass) || phraseRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
+const failed = keyFails.length > 0 || rdSwitchFails.length > 0 || rows.some((x) => !x.pass) || leakRows.some((x) => !x.pass) || factLeaks.length > 0 || clFails.length > 0 || exRows.some((x) => !x.pass) || phraseRows.some((x) => !x.pass) || bankRows.some((x) => !x.pass) ||
   termRows.some((x) => !x.pass) || termGen.fails.length > 0 || termRefuse.fails.length > 0 || termCorpus.fails.length > 0 ||
   rewriteRows.some((x) => !x.pass) || rewriteGen.fails.length > 0;
 process.exitCode = failed ? 1 : 0;

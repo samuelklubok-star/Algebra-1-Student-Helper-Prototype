@@ -28,7 +28,7 @@ const moveById = Object.fromEntries(MOVES.map((m) => [m.id, m]));
 const fill = (tpl, params) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => (params && params[k] != null ? params[k] : '{' + k + '}'));
 const t = (lang, key, params) => fill(lang === 'es' ? (T.es[key] || T.en[key]) : T.en[key], params);
 
-let plans = 0, finished = 0, examples = 0, leakChecks = 0, sameAcrossSeeds = 0;
+let plans = 0, finished = 0, onlyRound = 0, examples = 0, leakChecks = 0, sameAcrossSeeds = 0;
 // a word holds a line when the line appears whole in it (not "x = 2" inside "5x = 25"), spaces aside
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const holdsLine = (w, line) => { const l = String(line).replace(/\s+/g, ''); return l.length > 3 && new RegExp('(^|[^0-9a-z.])' + esc(l) + '($|[^0-9a-z.])', 'i').test(String(w).replace(/\s+/g, '')); };
@@ -46,6 +46,14 @@ D.problems.forEach((p) => {
     // design (the hand case below): no plan is the right answer there, before and after the phrase
     if (P.kind === 'func' && P.mode === 'compare') { ok(!pl.ok, `${where}: a graph-phrase problem plans nothing`); continue; }
     if (!pl.ok) {
+      // Step A1: on a problem that says "Round to …" a line that is right and only needs rounding ("47 ÷ 6" when the
+      // tenth is asked) has no move to name from its shape: reason 'round', exactly when the engine says "now round"
+      if (pl.reason === 'round') {
+        const rr = S.check(text, lines, word ? { word: true } : undefined);
+        ok(!engineDone && rr.firstWrong < 0 && rr.state === 'incomplete' && rr.messageKey === 'fin-round', `${where}: no plan (round) only when the engine says "now round" (${rr.state}, ${rr.messageKey})`);
+        onlyRound++;
+        continue;
+      }
       ok(pl.reason === 'finished' && engineDone, `${where}: no plan (${pl.reason}); the engine says ${engineDone ? 'finished' : 'not finished'}`);
       if (pl.reason === 'finished') finished++;
       continue;
@@ -180,6 +188,38 @@ Object.keys(T.en).filter((k) => /^(nx-|why-|copy-|keys-)/.test(k)).forEach((k) =
   ok(pl.kind === kind, `${where}: the kind is ${kind} (got ${pl.kind})`);
   if (shown) ok(pl.text === shown, `${where}: the plan's text is the expression alone, "${shown}" (got "${pl.text}")`);
 });
+// Step A1 (rounding): on a problem that says "Round to …" with every step right and only the rounding left, there is no
+// move to name from the line's shape ("x = 10/3" would read as clear-fractions): the plan is { ok: false, reason:
+// 'round' }, with the work so far or without it, and the page says the engine's own "now round" sentence. A line
+// written to the place is finished; a line before the answer still plans its move; a problem with no rounding phrase and
+// a data list's statistic plan as they did.
+[
+  ['Solve 3x = 10. Round to the nearest tenth.', ['x = 10/3'], 'round'],
+  ['Solve 3x = 10. Round to the nearest tenth.', ['x = 10/3', 'x = 3.33'], 'round'],
+  ['Solve 3x = 10. Round to the nearest tenth.', ['x = 3.30'], 'round'],
+  ['Solve 3x = 10. Round to the nearest tenth.', ['x = 3.333'], 'round'],
+  ['Solve 3x = 10. Round to the nearest tenth.', ['x = 3.3'], 'finished'],
+  ['Solve 3x = 10. Round to the nearest tenth.', ['x = 10/3', 'x ≈ 3.3'], 'finished'],
+  ['Solve 3x = 10. Round to the nearest tenth.', ['3x = 10'], 'undo-mult-div'],
+  ['Resuelve 3x = 10. Redondea a la décima.', ['x = 3.33'], 'round'],
+  ['Simplify 2.5 ÷ 3. Round to the nearest hundredth.', ['2.5 ÷ 3', '0.833'], 'round'],
+  ['Simplify 2.5 ÷ 3. Round to the nearest hundredth.', ['2.5 ÷ 3', '0.83'], 'finished'],
+  ['Solve x^2 = 5. Round to the nearest tenth.', ['x = ±√5'], 'round'],
+  ['If f(x) = 500(1.03)^x, find f(10). Round to the nearest hundredth.', ['f(10) = 671.958'], 'round'],
+  ['Round 62.1504 to the nearest hundredth.', ['62.1504'], 'round'],
+  ['Round 62.1504 to the nearest hundredth.', ['62.150'], 'round'],
+  ['Round 62.1504 to the nearest hundredth.', ['62.15'], 'finished'],
+  ['Solve 3x = 10', ['x = 10/3'], 'finished'],
+  ['Find the mean of 15, 16. Round to the nearest whole number.', ['mean = 15.5'], 'compute-statistic']
+].forEach(([text, lines, want]) => {
+  const P = S.analyzeProblem(text), from = lines[lines.length - 1], where = `Step A1: ${text} after ${lines.join(' | ')}`;
+  const pl = ST.plan(P, from, { lines }), got = (x) => x.ok ? x.move : x.reason;
+  ok(got(pl) === want, `${where}: ${want} with the work so far (got ${got(pl)})`);
+  // without the work so far (hint 4, "I get lost here"): the same answer when the line alone says it
+  if (lines.length === 1) { const pl1 = ST.plan(P, from, {}); ok(got(pl1) === want, `${where}: ${want} from the line alone (got ${got(pl1)})`); }
+  if (want === 'round') ok(!pl.ok && pl.move === undefined && pl.focus === undefined, `${where}: no move and nothing marked`);
+});
+['en', 'es'].forEach((lang) => { const w = lang === 'en' ? S.messages['fin-round'] : T.es.engine['fin-round']; ok(typeof w === 'string' && /round|redondea/i.test(w), `Step A1: the "now round" sentence has words in ${lang}`); });
 // review 2-16: the move named at hint 4 fits the problem. x/6 = −2 (the letter alone with a fraction in front, whole
 // numbers across) undoes the dividing; x/3 + 2 = 5 still clears the fraction (above). A square of a group or a product of
 // groups is still "Distribute", with words that fit it (desc). The slope from a graph's two points divides the change in
@@ -965,5 +1005,5 @@ let shapeLeaks = 0;
 }
 
 fails.slice(0, 30).forEach((f) => console.log('FAIL steps: ' + f));
-console.log(`What's next?: ${plans} plans over ${D.problems.length} problems (${finished} finished), ${examples} examples finished by the engine, ${leakChecks} words through the leak guard in English and Spanish, moves: ${Object.keys(byMove).map((k) => k + ' ' + byMove[k]).join(', ')}; sameProblem: ${samePairs} hand pairs, ${sameBankCompared} bank pairs compared (${sameBank} the same problem), ${templateSummary}; 4.4: ${graphParts} of ${graphPlans} graph problems mark one part, ${shapeLeaks} shape hints through the leak guard; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
+console.log(`What's next?: ${plans} plans over ${D.problems.length} problems (${finished} finished, ${onlyRound} with only the rounding left), ${examples} examples finished by the engine, ${leakChecks} words through the leak guard in English and Spanish, moves: ${Object.keys(byMove).map((k) => k + ' ' + byMove[k]).join(', ')}; sameProblem: ${samePairs} hand pairs, ${sameBankCompared} bank pairs compared (${sameBank} the same problem), ${templateSummary}; 4.4: ${graphParts} of ${graphPlans} graph problems mark one part, ${shapeLeaks} shape hints through the leak guard; ${checks} checks: ${fails.length ? fails.length + ' failed' : 'all pass'}`);
 process.exitCode = fails.length ? 1 : 0;

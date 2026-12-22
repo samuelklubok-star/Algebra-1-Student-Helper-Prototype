@@ -3023,8 +3023,9 @@ html { scrollbar-gutter: stable; }
  */
 (function (root, factory) {
   // the second argument gives src/steps-config.js, read when a problem needs it: its `data` section (data lists,
-  // extension 13: the strength of r, the decimals a standard deviation needs, which one "standard deviation" alone means)
-  // and its `graph` section (graphs, extension 6: how many points a curve needs, the picture's window)
+  // extension 13: the strength of r, the decimals a standard deviation needs, which one "standard deviation" alone means),
+  // its `graph` section (graphs, extension 6: how many points a curve needs, the picture's window) and its `rounding`
+  // section (Step A1: whether the last line of a "Round to …" problem must be written to the place)
   if (typeof module === 'object' && module.exports) module.exports = factory(require('mathjs'), function () { return require('./steps-config.js'); });
   else root.StepCheck = factory(root.math, function () { return root.StepCheckStepsConfig; });
 }(typeof self !== 'undefined' ? self : this, function (math, getStepsConfig) {
@@ -11803,6 +11804,16 @@ html { scrollbar-gutter: stable; }
   // gets the tag rounded-early. The exact value is the engine's own: a number-only problem's value, the
   // points of an equation's solution set, or P.roundTargets / P.value when another reader sets them (a data list's
   // standard deviation, extension 13, rounds the same way).
+  // Step A1 (the `rounding` section of src/steps-config.js, read through the config getter at the top of this file):
+  // the LAST line finishes the work only when it is written to the place, with no digit past it (3.3 to the nearest
+  // tenth; 50 to the nearest ten). A last line that is the right value with more places (3.33, 3.333), padded (3.30)
+  // or, on a problem that rounding changes, the exact value (10/3, √13) is never flagged: every line stays ok and the
+  // work is 'incomplete' with 'fin-round' ("now round"), as "Round 62.1504 …" already said for 62.1504. Lines before
+  // the last keep their rule (the calculator's value, then the rounded answer), 3.4 for 3.333 stays the rounding slip,
+  // and the note "rounded to …" is written only on a line that is written to the place. `strictLast: false` with
+  // `exactFinishes: true` gives the verdicts as they were before the step. Such a result carries `unrounded: true`:
+  // the student's own right answer would finish the work but for its rounding (src/regents.js counts it as finished
+  // work with one rounding error). "Round 62.1504 …" answered with 62.1504, the number as given, does not carry it.
   var RD_PLACE_EN = '(thousandths?|hundredths?|tenths?|whole(?:\\s+numbers?)?|integers?|units?|ones?|tens?|hundreds?|thousands?|cents?|penny|dollars?|\\d*\\.?\\d+)(?![a-z0-9])';
   var RD_DP_EN = '(one|two|three|four|1|2|3|4)\\s+decimal\\s+places?';
   var RD_PLACE_ES = '(mil[eé]sim[ao]s?|cent[eé]sim[ao]s?|d[eé]cim[ao]s?|(?:n[uú]mero\\s+)?enteros?|unidad(?:es)?|decenas?|centenas?|millar(?:es)?|centavos?|d[oó]lar(?:es)?|\\d*\\.?\\d+)(?![a-záéíóúñ0-9])';
@@ -11967,7 +11978,7 @@ html { scrollbar-gutter: stable; }
     var sep = v === 'o' || v === 'y' ? /\s*(?:,|;|\bor\b|\band\b)\s*/ : /\s*(?:,|;|\bor\b|\band\b|\bo\b|\by\b)\s*/;
     var pieces = t.split(sep).filter(function (p) { return p; });
     if (!pieces.length || pieces.length > 4) return null;
-    var values = [], letter = null;
+    var values = [], letter = null, places = 0;
     for (var i = 0; i < pieces.length; i++) {
       var p = pieces[i], m, rhs = null;
       if ((m = p.match(/^([a-z])\s*=\s*([^=]+)$/))) { if (letter && letter !== m[1]) return null; letter = m[1]; rhs = m[2]; }
@@ -11988,9 +11999,13 @@ html { scrollbar-gutter: stable; }
       var x = Number(nm[3]) * (nm[1] === '-' ? -1 : 1);
       if (!isFinite(x)) return null;
       if (nm[2]) values.push(x, -x); else values.push(x);
+      var dp = nm[3].indexOf('.');
+      places = Math.max(places, dp < 0 ? 0 : nm[3].length - dp - 1);
     }
     if (P.kind === 'expr' && values.length !== 1) return null;
-    return values.sort(function (a, b) { return a - b; });
+    values.sort(function (a, b) { return a - b; });
+    values.decimals = places;   // the most decimal places any of its numbers is written with ("3.30": 2)
+    return values;
   }
   // 'within' (each value within half the place of its exact value), 'rounding' (each looks rounded: off by about one
   // in the last place, or rounded or cut off at a bigger place), or null
@@ -12049,8 +12064,30 @@ html { scrollbar-gutter: stable; }
     return false;
   }
 
+  // Step A1: the `rounding` section of src/steps-config.js. strictLast: the last line must be written to the place to
+  // finish the work; exactFinishes: the exact value finishes a "Solve … Round to …" problem (it never finishes
+  // "Round 62.1504 …"). With no config to read, the rule is the strict one.
+  function rdConfig() {
+    var c = null;
+    try { c = typeof getStepsConfig === 'function' ? getStepsConfig() : null; } catch (e) { c = null; }
+    var r = c && c.rounding ? c.rounding : null;
+    return { strictLast: !r || r.strictLast !== false, exactFinishes: !!r && r.exactFinishes === true };
+  }
+  // a whole number of places: 62.15 to the hundredth, 50 to the ten (not 47), 3.5 to the nearest 0.5
+  function rdAtPlace(v, place) {
+    var q = v / place;
+    return Math.abs(q - Math.round(q)) <= 1e-7 * Math.max(1, Math.abs(q));
+  }
+  // W (rdLineValues of a line) is written to the place: no digit past it ("3.3" to the tenth; not "3.33", and not the
+  // padded "3.30"), and each value a whole number of places. Zeros at the end may be left off ("3" for 3.0).
+  function rdWritten(W, place) {
+    if (!W || !W.length || !(W.decimals <= rdDecimals(place))) return false;
+    for (var i = 0; i < W.length; i++) if (!rdAtPlace(W[i], place)) return false;
+    return true;
+  }
+
   function checkRounded(P, lineTexts, opts) {
-    var RD = P.round, word = !!(opts && opts.word), T = rdTarget(P) || P;
+    var RD = P.round, word = !!(opts && opts.word), T = rdTarget(P) || P, CF = rdConfig();
     var texts = lineTexts.map(rdReadable);
     var ro = { rounded: true };
     for (var ok in (opts || {})) if (Object.prototype.hasOwnProperty.call(opts, ok)) ro[ok] = opts[ok];
@@ -12067,14 +12104,16 @@ html { scrollbar-gutter: stable; }
     var stop = R.firstWrong >= 0 ? R.firstWrong : R.firstUnreadable;
     if (stop >= 0) {
       // from the line the exact check stopped at to the end: rounded values ("4.472", then "4.5"), each within half of
-      // the place; the last one is the answer (rounded to the place exactly on "Round 62.1504 …"), or off by about one
-      // in the last place (reason 'rounding'). Anything else there keeps the exact verdict.
-      var verdicts = [], chain = true, j;
+      // the place; the last one is the answer when it is written to the place (Step A1; rounded to the place exactly on
+      // "Round 62.1504 …"), or off by about one in the last place (reason 'rounding'). Anything else there keeps the
+      // exact verdict.
+      var verdicts = [], written = [], chain = true, j;
       for (j = stop; j <= lastIdx && chain; j++) {
         if (!normalize(texts[j])) { verdicts[j] = null; continue; }
         var W = rdLineValues(texts[j], P, E, j === lastIdx), vd = rdVerdict(W, E, RD.place);
         if (vd === 'within' && RD.required && j === lastIdx && !rdExact(W, E, RD.place)) vd = 'rounding';
         if (vd === 'within' || (vd === 'rounding' && j === lastIdx)) verdicts[j] = vd; else chain = false;
+        written[j] = vd === 'within' && rdWritten(W, RD.place);
       }
       if (chain) {
         var prev = R.lastOkIndex;
@@ -12085,7 +12124,11 @@ html { scrollbar-gutter: stable; }
           if (!normalize(texts[j])) { r.status = 'empty'; continue; }
           r.normalized = normalize(texts[j]);
           r.prevIndex = prev;
-          if (verdicts[j] === 'within') { r.status = 'ok'; r.rounded = { place: RD.place }; r.note = 'rounded to ' + RD.words; prev = j; }
+          if (verdicts[j] === 'within') {
+            // the note only on a line that is written to the place (4.5, not the calculator's 4.472 before it)
+            r.status = 'ok'; prev = j;
+            if (written[j]) { r.rounded = { place: RD.place }; r.note = 'rounded to ' + RD.words; }
+          }
           else if (rdPadded(texts[j], rdLineValues(texts[j], P, E, true), E, RD.place)) {
             // a padded answer (3.00 or 3.30 for 3.333 to the hundredth): written to the place, but the value is off, so
             // it is not a rounding slip (Simplify review K06, piece 3); the status stays wrong
@@ -12097,6 +12140,8 @@ html { scrollbar-gutter: stable; }
         if (verdicts[lastIdx] === 'within') {
           R.firstWrong = -1; R.lastOkIndex = lastIdx;
           if (word && R.modelIndex === stop && T.kind === 'statement' && !(opts && opts.modelGiven)) { R.state = 'need-equation'; withMsg(R, 'need-equation', { v: T.variable }); }
+          // Step A1: the right value, not written to the place yet (3.33 or 3.30 to the tenth): nothing flagged, keep going
+          else if (CF.strictLast && !written[lastIdx]) { R.state = 'incomplete'; R.unrounded = true; withMsg(R, 'fin-round'); }
           else R.state = 'complete';
         } else { R.firstWrong = lastIdx; R.lastOkIndex = prev; R.state = 'wrong'; }
         return R;
@@ -12107,10 +12152,18 @@ html { scrollbar-gutter: stable; }
       if (w.diag && w.diag.tags && w.diag.tags.indexOf('rounded-early') < 0 && rdEarly(P, texts[R.firstWrong], E)) w.diag.tags.unshift('rounded-early');
       return R;
     }
-    // "Round 62.1504 to the nearest hundredth": the exact number is not the answer yet
-    if (RD.required && R.state === 'complete' && E.some(function (e) { return Math.abs(e / RD.place - Math.round(e / RD.place)) > 1e-7; })) {
-      R.state = 'incomplete'; withMsg(R, 'fin-round');
+    if (R.state !== 'complete') return R;
+    // the exact check finished the work on its last line. When rounding changes the exact value, it is not the answer
+    // yet: always on "Round 62.1504 to the nearest hundredth", and on "Solve … Round to …" unless `exactFinishes`
+    // (Step A1: 10/3, or the exact 3.25 when the tenth is asked).
+    if (E.some(function (e) { return Math.abs(e / RD.place - Math.round(e / RD.place)) > 1e-7; })) {
+      if (RD.required || !CF.exactFinishes) { R.state = 'incomplete'; if (!RD.required) R.unrounded = true; withMsg(R, 'fin-round'); }
+      return R;
     }
+    // rounding changes nothing (the exact value sits at the place): the answer as a fraction or a root is fine, and a
+    // decimal must be written to the place (2.5 to the tenth, not the padded 2.50)
+    var fin = R.lastOkIndex >= 0 ? rdLineValues(texts[R.lastOkIndex], P, E, true) : null;
+    if (CF.strictLast && fin && rdVerdict(fin, E, RD.place) === 'within' && !rdWritten(fin, RD.place)) { R.state = 'incomplete'; R.unrounded = true; withMsg(R, 'fin-round'); }
     return R;
   }
 

@@ -96,7 +96,9 @@ that into credits, the way the Rating Guide's General Rules do.
    from it. At most 2 credits come off a 4-credit question and 3 off a 6-credit question. On a 2-credit question, one
    such error earns 1 and two earn 0. When a question says "Round to the nearest hundredth" and the answer line is
    right but was never rounded (the exact roots, or more decimal places than asked), that is one rounding error; the
-   student reads "Round your answer the way the question asks to earn more."
+   student reads "Round your answer the way the question asks to earn more." The checker says the same on the sheet:
+   no line is marked, and the work is not finished until the answer is written to that place ("Now round the answer
+   to the place the problem asks for").
 3. **One conceptual error earns half credit** (1 of 2, 2 of 4, 3 of 6), when the rest follows. A conceptual error
    and another slip both count (for example 1 of 4). The same conceptual error made twice counts once. Two different
    conceptual errors: no credit from this rule.
