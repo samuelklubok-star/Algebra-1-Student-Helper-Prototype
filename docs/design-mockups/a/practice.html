@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice · Algebra Step Checker (mock A)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>(function(){var t=new URLSearchParams(location.search).get('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);})();</script>
+</head>
+<body class="is-practice">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+<symbol id="i-look" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></symbol>
+<symbol id="i-speak" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-keys" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.5 5 10.5a5 5 0 01-10 0c0-2 1-3.2 2-4.2.3 1.6 1 2.4 2 2.7C10.5 9 11 6 12 3z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.700l1-5.900L3.5 9.700l5.9-.8z"/></symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 3c3 2.5 4.5 6 4.5 9.500V16h-9v-3.500C7.5 9 9 5.5 12 3zM7.5 13L5 16v3l2.5-1.500M16.5 13l2.5 3v3l-2.5-1.500M10 19.500c.5 1 1.2 1.5 2 1.500s1.5-.5 2-1.5"/><circle cx="12" cy="10" r="1.6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.500V8a3.5 3.5 0 017 0v2.5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.8 6.5-11a6.5 6.5 0 10-13 0c0 5.2 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+<symbol id="i-q" viewBox="0 0 24 24"><path d="M9 9.200a3 3 0 115 2.300c-1 .8-2 1.3-2 2.800M12 17.800h.01"/></symbol>
+<symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 20v-8M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><path d="M11 11.500L20 3.500M16 7.500l2.5 2.5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l10-6.500z"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 17.500h6M10 20.500h4M12 3.500a6 6 0 00-3.5 10.900c.6.5 1 1.3 1 2.100h5c0-.8.4-1.6 1-2.100A6 6 0 0012 3.500z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.500h11a3 3 0 013 3v12H8a3 3 0 01-3-3zM5 16.500a3 3 0 013-3h11M9 8.500h6"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.500l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.500v13M15 6.500v13"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.5 4a2.1 2.1 0 013 3L8 18.500zM14.5 6l3 3"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><path d="M5 18l4-4M9 14l7-9 2 2-9 7zM4 20l1-2"/></symbol>
+<symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></symbol>
+</defs></svg><header class="cover"><div class="cover__in">
+  <a class="brand" href="practice.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="23" height="26" rx="4" fill="#FFFDF6"/><rect x="5" y="3" width="6" height="26" rx="3" fill="#EE8C80"/><path d="M14 11h10M14 16h10M14 21h6" stroke="#C9D8EC" stroke-width="2" stroke-linecap="round"/><path d="M15 17.500l3.2 3.200L25 13" stroke="#1B7A4B" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Algebra Step Checker</span></a>
+  <nav class="tabs" aria-label="Main">
+    <a class="tab" href="practice.html" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg>Practice</a>
+    <a class="tab" href="tree.html"><svg class="i" aria-hidden="true"><use href="#i-map"/></svg>Skill tree</a>
+  </nav>
+  <div class="cover__tools">
+    <button class="btn btn--ghost" type="button" lang="es"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span>Español</span></button>
+    <button class="btn btn--ghost" type="button" id="display" aria-label="Display"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl-wide">Display</span></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="strip">
+    <div class="session"><span class="session__t">Today’s session: <b>Add and subtract integers</b></span>
+      <button class="btn" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Start</button></div>
+    <div class="chips" aria-label="Your progress">
+      <span class="chip chip--xp"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>42 XP</span>
+      <span class="chip chip--streak"><svg class="i" aria-hidden="true"><use href="#i-flame"/></svg>3-day streak</span>
+    </div>
+    <button class="btn" type="button"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Pick another problem</button>
+  </div>
+
+  <div class="book">
+    <section class="page page--work" aria-labelledby="prob-h">
+      <div class="prob">
+        <div><span class="prob__label">Your problem</span>
+        <h1 id="prob-h"><span class="verb">Solve</span> <span class="math">4(x − 1) − 2(x + 3) = 0</span></h1></div>
+        <div class="prob__side"><button class="btn btn--icon" type="button" aria-label="Read the problem aloud"><svg class="i" aria-hidden="true"><use href="#i-speak"/></svg></button></div>
+      </div>
+      <ol class="lines" aria-label="Your lines">
+        <li class="ln ln--ok"><span class="ln__g">1 <svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="ln__m math">4x − 4 − 2(x + 3) = 0</span><span class="ln__s"><span>follows</span></span></li>
+        <li class="ln ln--ok"><span class="ln__g">2 <svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="ln__m math">4x − 4 − 2x − 6 = 0</span><span class="ln__s"><span>follows</span></span></li>
+        <li class="ln ln--ok"><span class="ln__g">3 <svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="ln__m math">2x − 10 = 0</span><span class="ln__s"><span>follows</span></span></li>
+        <li class="ln ln--look"><span class="ln__g">4 <svg class="i" aria-hidden="true"><use href="#i-look"/></svg></span><span class="ln__m math">2x = <span class="part">−10</span></span><span class="ln__s">look again</span></li>
+        <li class="ln-note"><div class="note" role="group" aria-labelledby="n2-h">
+  <div class="note__h"><svg class="i" aria-hidden="true"><use href="#i-look"/></svg><h2 id="n2-h">Line 4: look again.</h2>
+    <button class="btn btn--icon" type="button" aria-label="Read this hint aloud"><svg class="i" aria-hidden="true"><use href="#i-speak"/></svg></button></div>
+  <p class="note__slip">The slip: <b>moving a term over.</b></p>
+  <div class="hint">
+    <div class="hint__top"><span class="hint__n">Hint 1 of 5</span><span class="ladder" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span></div>
+    <p>Moving a term really means adding or subtracting it on both sides. What does that do to its sign?</p>
+  </div>
+  <div class="note__act"><button class="btn" type="button"><svg class="i" aria-hidden="true"><use href="#i-bulb"/></svg>I’m still stuck</button><span class="more">4 more hints if you need them.</span></div>
+</div></li>
+        <li class="ln ln--wait"><span class="ln__g">5 <i></i></span><span class="ln__m math">x = −5</span><span class="ln__s">not checked yet</span></li>
+      </ol>
+      <div class="tools">
+        <button class="btn" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add a line</button>
+        <button class="btn" type="button" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-keys"/></svg>Math keys</button>
+        <span class="kbd"><kbd>Enter</kbd> new line &nbsp; <kbd>Ctrl</kbd> + <kbd>Enter</kbd> check</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn--primary" type="button"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Check my work</button>
+        <button class="btn" type="button"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>What’s next?</button>
+        <button class="btn" type="button"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>See an example</button>
+      </div>
+      <div class="skillbar"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><b>3 of 5 lines follow.</b> Fix line 4, then check again.</span></div>
+    </section>
+    <div class="spiral" aria-hidden="true"></div>
+    <aside class="page page--coach" aria-label="Coach’s side">
+      <div class="coachtop">
+        <h2><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg>Coach’s side</h2>
+        <div class="practice-card">
+          <span class="lab">You are practicing</span>
+          <span class="nm">Solve a linear equation that needs the distributive property</span>
+          <span class="pr"><span class="pips" aria-hidden="true"><i class="on"></i><i></i><i></i></span> 1 of 3 solved on your own</span>
+        </div>
+        <div class="legend" aria-label="What the marks mean">
+          <span class="k-ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><b>follows</b></span>
+          <span class="k-look"><svg class="i" aria-hidden="true"><use href="#i-look"/></svg><b>look again</b></span>
+          <span class="k-wait"><i></i><b>not checked yet</b></span>
+        </div>
+      </div>
+      <div class="note" role="group" aria-labelledby="n1-h">
+  <div class="note__h"><svg class="i" aria-hidden="true"><use href="#i-look"/></svg><h2 id="n1-h">Line 4: look again.</h2>
+    <button class="btn btn--icon" type="button" aria-label="Read this hint aloud"><svg class="i" aria-hidden="true"><use href="#i-speak"/></svg></button></div>
+  <p class="note__slip">The slip: <b>moving a term over.</b></p>
+  <div class="hint">
+    <div class="hint__top"><span class="hint__n">Hint 1 of 5</span><span class="ladder" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span></div>
+    <p>Moving a term really means adding or subtracting it on both sides. What does that do to its sign?</p>
+  </div>
+  <div class="note__act"><button class="btn" type="button"><svg class="i" aria-hidden="true"><use href="#i-bulb"/></svg>I’m still stuck</button><span class="more">4 more hints if you need them.</span></div>
+</div>
+    </aside>
+  </div>
+</main>
+<div class="bar"><button class="btn btn--primary" type="button"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Check my work</button><button class="btn btn--icon" type="button" aria-label="Math keys"><svg class="i" aria-hidden="true"><use href="#i-keys"/></svg></button></div>
+<script>document.getElementById('display').addEventListener('click',function(){var h=document.documentElement;h.setAttribute('data-theme',h.getAttribute('data-theme')==='dark'?'light':'dark');});</script>
+</body></html>

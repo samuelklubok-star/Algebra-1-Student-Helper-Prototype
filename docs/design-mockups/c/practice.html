@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice · Algebra Step Checker (mock C: Trail)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js"></script>
+</head>
+<body>
+<header class="top"><div class="top__in">
+  <a class="brand" href="practice.html" data-keep><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#FFC247"/><path d="M7 25c4 0 4-6 8-6s3-6 7-6" fill="none" stroke="#1E1A56" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="0.100 5"/><circle cx="7" cy="25" r="2.600" fill="#1E1A56"/><path d="M19.500 10.500l3 3 5.500-6" fill="none" stroke="#CF2A70" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Algebra Step Checker</span></a>
+  <nav class="tabs" aria-label="Main">
+    <a class="tab" href="practice.html" data-keep aria-current="page">Practice</a>
+    <a class="tab" href="tree.html" data-keep >Skill tree</a>
+  </nav>
+  <span class="top__sp"></span>
+  <button class="topbtn t-es" type="button" lang="es"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.800 0 18M12 3c-3 3.2-3 14.800 0 18"/></svg>Español</button>
+  <button class="topbtn t-disp" type="button" data-toggle-theme><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg><span>Display</span></button>
+</div></header>
+<main class="page">
+  <section class="trailbar" aria-label="Today's session">
+    <span class="trailbar__flag" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M7 25V4"/><path d="M7 5h13l-3.500 4.500L20 14H7z" fill="currentColor"/></svg></span>
+    <p class="trailbar__txt">Today’s session: <b>Add and subtract integers</b></p>
+    <ol class="stops" aria-label="Steps in the session"><li><i></i>Learn</li><li><i></i>Practice</li><li><i></i>One more on your own</li><li><i></i>Done</li></ol>
+    <button class="btn btn--line" type="button"><span>Start<span class="only-lg"> session</span></span><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </section>
+
+  <div class="work">
+    <section class="sheet" aria-label="Your work">
+      <div class="sheet__head">
+        <div><p class="sheet__kicker">Your problem</p>
+        <h1 class="problem math">Solve <span class="nb">4(x − 1) − 2(x + 3) = 0</span></h1></div>
+        <button class="btn btn--icon" type="button" aria-label="Read the problem aloud" title="Read aloud"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+      </div>
+      <ol class="lines">
+        <li class="line line--ok"><span class="line__n">1</span><span class="node" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 5"/></svg></span><span class="line__m math">4x − 4 − 2(x + 3) = 0</span><span class="line__s"><span>follows</span></span></li>
+        <li class="line line--ok"><span class="line__n">2</span><span class="node" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 5"/></svg></span><span class="line__m math">4x − 4 − 2x − 6 = 0</span><span class="line__s"><span>follows</span></span></li>
+        <li class="line line--ok"><span class="line__n">3</span><span class="node" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 5"/></svg></span><span class="line__m math">2x − 10 = 0</span><span class="line__s"><span>follows</span></span></li>
+        <li class="line line--look"><span class="line__n">4</span><span class="node" aria-hidden="true"><svg viewBox="0 0 18 18"><circle cx="8" cy="8" r="5"/><path d="M12 12l4 4"/></svg></span><span class="line__m math">2x = <span class="wavy">−10</span></span><span class="line__s">look again</span></li>
+        <li class="only-ph" style="list-style:none"><aside class="coach" id="coach-ph" aria-labelledby="coach-h2">
+        <div class="coach__head">
+          <span class="coach__eye" aria-hidden="true"><svg viewBox="0 0 18 18"><circle cx="8" cy="8" r="5"/><path d="M12 12l4 4"/></svg></span>
+          <h2 id="coach-h2">Line 4: look again.</h2>
+          <button class="btn btn--icon" type="button" aria-label="Read this hint aloud" title="Read aloud"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+        </div>
+        <p class="coach__slip"><b>The slip:</b> moving a term over.</p>
+        <div class="pair" aria-label="Your lines 3 and 4">
+          <span>Line 3</span><span class="math">2x − 10 = 0</span>
+          <span>Line 4</span><span class="math">2x = <span class="wavy">−10</span></span>
+        </div>
+        <div class="hint">
+          <div class="hint__k"><span>Hint 1 of 5</span><span class="dashes" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span></div>
+          <p>Moving a term really means adding or subtracting it on both sides. What does that do to its sign?</p>
+        </div>
+        <div class="coach__foot">
+          <button class="btn btn--line" type="button">I’m still stuck</button>
+          <small>Fix line 4, then press <b>Check my work</b>.</small>
+        </div>
+      </aside></li>
+        <li class="line line--wait"><span class="line__n">5</span><span class="node" aria-hidden="true"></span><span class="line__m math">x = −5</span><span class="line__s"><span>not checked yet</span></span></li>
+      </ol>
+      <div class="tools">
+        <button class="btn btn--quiet" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a line</button>
+        <button class="btn btn--quiet" type="button"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg>Math keys</button>
+      </div>
+      <div class="actions">
+        <span class="checkbar"><button class="btn btn--go btn--big" type="button">Check my work</button></span>
+        <button class="btn btn--line" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg>What’s next?</button>
+        <button class="btn btn--line" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5.500C6.500 4.500 9.500 4.500 12 6c2.500-1.500 5.500-1.500 8-.5V18c-2.500-1-5.500-1-8 .5-2.500-1.500-5.500-1.500-8-.5zM12 6v12.500"/></svg>See an example</button>
+        <span class="actions__note"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> checks</span>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="where" aria-label="Where you are">
+        <p class="where__k"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a5 5 0 00-5 5c0 3.6 5 9 5 9s5-5.4 5-9a5 5 0 00-5-5zm0 7a2 2 0 110-4 2 2 0 010 4z"/></svg>You are here</p>
+        <h2>Linear equations that need the distributive property</h2>
+        <svg class="where__art" viewBox="0 0 92 92" aria-hidden="true">
+  <rect width="92" height="92" rx="18" fill="var(--sky)"/>
+  <circle cx="70" cy="22" r="9" fill="var(--sun)"/>
+  <path d="M0 62c14-16 26-18 40-6s26 6 52-14v50H0z" fill="var(--hill-3)"/>
+  <path d="M0 74c18-12 34-8 48-2s28 0 44-10v30H0z" fill="var(--hill-2)"/>
+  <path d="M10 88c8-10 22-6 30-14s8-18 22-22" fill="none" stroke="var(--sheet)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>
+  <path d="M62 52V34" stroke="var(--ink)" stroke-width="2.500" stroke-linecap="round"/><path d="M62 35h13l-3.500 4 3.500 4H62z" fill="var(--here)"/>
+  <circle cx="40" cy="74" r="5" fill="var(--here)" stroke="var(--sheet)" stroke-width="2.500"/>
+</svg>
+        <p class="pips"><i class="on"></i><i></i><i></i><span>1 of 3 on your own</span></p>
+        <div class="where__foot"><button class="btn btn--line" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.500" cy="7" r="1"/><circle cx="4.500" cy="12" r="1"/><circle cx="4.500" cy="17" r="1"/></svg>Pick another problem</button></div>
+      </section>
+      <div class="only-lg"><aside class="coach" id="coach" aria-labelledby="coach-h">
+        <div class="coach__head">
+          <span class="coach__eye" aria-hidden="true"><svg viewBox="0 0 18 18"><circle cx="8" cy="8" r="5"/><path d="M12 12l4 4"/></svg></span>
+          <h2 id="coach-h">Line 4: look again.</h2>
+          <button class="btn btn--icon" type="button" aria-label="Read this hint aloud" title="Read aloud"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+        </div>
+        <p class="coach__slip"><b>The slip:</b> moving a term over.</p>
+        <div class="pair" aria-label="Your lines 3 and 4">
+          <span>Line 3</span><span class="math">2x − 10 = 0</span>
+          <span>Line 4</span><span class="math">2x = <span class="wavy">−10</span></span>
+        </div>
+        <div class="hint">
+          <div class="hint__k"><span>Hint 1 of 5</span><span class="dashes" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span></div>
+          <p>Moving a term really means adding or subtracting it on both sides. What does that do to its sign?</p>
+        </div>
+        <div class="coach__foot">
+          <button class="btn btn--line" type="button">I’m still stuck</button>
+          <small>Fix line 4, then press <b>Check my work</b>.</small>
+        </div>
+      </aside></div>
+    </div>
+  </div>
+</main>
+</body></html>
