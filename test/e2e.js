@@ -5414,6 +5414,13 @@ async function sessionChecks(browser) {
   // and job) and no other button of the tab is filled.
   const checkLeads = (page) => page.evaluate(() => { const b = document.getElementById('btn-check'); return !!b && b.getClientRects().length > 0 && b.classList.contains('btn--primary') && !b.classList.contains('btn--ghost') &&
     !Array.from(document.querySelectorAll('#view-practice .btn--primary')).some((x) => x !== b && x.getClientRects().length); });
+  // "Trail", step R3: at the opening (the page's sample on the sheet, untouched) the "You are here" card leads: its Start
+  // is the Practice tab's one filled button and Check my work is outlined; from the first change of a line Check leads
+  // (checkLeads), as since step R2. The checks below that look at the opening were changed back on purpose in R3.
+  const startLeads = (page) => page.evaluate(() => { const b = document.getElementById('btn-check'), s = document.getElementById('ss-start'), box = document.getElementById('ss-box');
+    return !!b && !!s && box.getAttribute('data-form') === 'card' && s.getClientRects().length > 0 && s.classList.contains('btn--primary') && !s.classList.contains('btn--ghost') &&
+      b.getClientRects().length > 0 && b.classList.contains('btn--ghost') && !b.classList.contains('btn--primary') &&
+      !Array.from(document.querySelectorAll('#view-practice .btn--primary')).some((x) => x !== s && x.getClientRects().length); });
   const primaries = (page, view) => page.evaluate((v) => Array.from(document.querySelectorAll('#view-' + v + ' .btn--primary')).filter((b) => b.getClientRects().length && b.id !== 'btn-check' && !b.closest('#te-drawer, .te-drawer, #tree-details')).map((b) => b.id || b.className), view);
   const loadCode = async (page, code) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
   const fits = (v) => v.pageW <= v.winW && v.right <= v.winW && v.left >= 0 && v.buttons.every((b) => b.right <= v.winW && b.left >= 0);
@@ -5554,8 +5561,8 @@ async function sessionChecks(browser) {
     // optional, an outlined button of its own on both tabs (the owner's choice, November 2026)
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
     let v = await ss(page), o = await optOf(page);
-    ok('session, new student: the Practice tab\'s one start button is "Start today\'s session" (the skill named, "Not today" beside it), in its own box at the top; it is outlined while the sheet is open, where Check my work is the one filled button', v.mode === 'session' && !v.hidden && v.entry === STR.en['ss-aria'] && idOf(v.buttons) === 'ss-start,ss-not-today' && !v.buttons[0].primary && !v.buttons[1].primary &&
-      v.buttons[0].words.includes(STR.en['ss-start']) && v.label === STR.en['ss-aria'] && !!v.target && v.note === fill('en', 'ss-intro', { skill: SK(v.target) }) && (await checkLeads(page)) && tall(v.buttons) && !v.pickHidden && !v.workHidden, JSON.stringify(v.buttons) + v.note + (await primaries(page, 'practice')));
+    ok('session, new student: the Practice tab\'s one start button is "Start today\'s session" (the skill named, "Not today" beside it), in the "You are here" card that leads the opening view; it is the one filled button there, and Check my work is outlined until a line changes', v.mode === 'session' && !v.hidden && v.entry === STR.en['ss-aria'] && idOf(v.buttons) === 'ss-start,ss-not-today' && v.buttons[0].primary && !v.buttons[1].primary &&
+      v.buttons[0].words.includes(STR.en['ss-start']) && v.label === STR.en['ss-aria'] && !!v.target && v.note === fill('en', 'ss-intro', { skill: SK(v.target) }) && (await startLeads(page)) && tall(v.buttons) && !v.pickHidden && !v.workHidden, JSON.stringify(v.buttons) + v.note + (await primaries(page, 'practice')));
     ok('session, new student: under the session\'s box, the check-up is an outlined button labelled optional, "Check what I already know (optional)", with "About ' + QK_MIN + ' minutes. Skip it if you like." (its description)', !o.hidden && !o.inBox && o.below && o.words === STR.en['qc-start'] &&
       /btn--ghost/.test(o.cls) && !/btn--primary/.test(o.cls) && o.h >= 44 && o.note === fill('en', 'qc-optional-note', { minutes: QK_MIN }) && o.desc === 'ss-checkup-note' && STR.en['qc-title'] === 'Quick check-up' && !/New here/.test(STR.en['qc-title'] + STR.en['diag-title']), JSON.stringify(o));
     ok('session, new student: no minutes on the start button', !/minute/i.test(v.buttons[0].words));
@@ -5578,8 +5585,8 @@ async function sessionChecks(browser) {
     ok('session, new student: the Practice tab\'s optional button opens the check-up on the tree tab, the focus on its first card', await page.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'qc-head' && !!document.getElementById('qc-can')));
     await page.click('#view-tab-practice');
     v = await ss(page); o = await optOf(page);
-    ok('session: while the check-up runs, the Practice tab\'s optional button says "Back to the quick check-up" (outlined, no note) and Check my work stays the tab\'s one filled button', o.words === STR.en['qc-optional-back'] && /btn--ghost/.test(o.cls) && o.note === null && !o.desc &&
-      v.mode === 'session' && (await checkLeads(page)), JSON.stringify(o) + (await primaries(page, 'practice')));
+    ok('session: while the check-up runs, the Practice tab\'s optional button says "Back to the quick check-up" (outlined, no note) and the session\'s Start stays the tab\'s one filled button', o.words === STR.en['qc-optional-back'] && /btn--ghost/.test(o.cls) && o.note === null && !o.desc &&
+      v.mode === 'session' && (await startLeads(page)), JSON.stringify(o) + (await primaries(page, 'practice')));
     await page.click('#ss-checkup');
     ok('session: ... and it goes back to the same card (nothing restarted)', await page.evaluate(() => !document.getElementById('view-tree').hidden && !!document.getElementById('qc-can') && document.getElementById('qc-count').dataset.card === '1'));
     // "New to me" everywhere: the done screen names the starting point and its one big button starts today's session
@@ -5601,8 +5608,8 @@ async function sessionChecks(browser) {
     ok('session: the tree\'s lowest tier keeps its own "Start here"', STR.en['tx-tier-0'] === 'Start here' && STR.es['tx-tier-0'] === 'Empieza aquí');
     await page.click('#view-tab-practice');
     v = await ss(page);
-    ok('session, after the check-up: the Practice tab\'s one primary start button is "Start today\'s session", with "Not today" beside it and the skill named', v.mode === 'session' && idOf(v.buttons) === 'ss-start,ss-not-today' && !v.buttons[0].primary && !v.buttons[1].primary &&
-      v.buttons[0].words.includes('Start today’s session') && v.buttons[1].words === 'Not today' && v.entry === 'Today’s session' && v.target === done.skill && v.note === fill('en', 'ss-intro', { skill: SK(done.skill) }) && (await checkLeads(page)) && tall(v.buttons), JSON.stringify(v.buttons) + v.note);
+    ok('session, after the check-up: the Practice tab\'s one primary start button is "Start today\'s session", with "Not today" beside it and the skill named', v.mode === 'session' && idOf(v.buttons) === 'ss-start,ss-not-today' && v.buttons[0].primary && !v.buttons[1].primary &&
+      v.buttons[0].words.includes('Start today’s session') && v.buttons[1].words === 'Not today' && v.entry === 'Today’s session' && v.target === done.skill && v.note === fill('en', 'ss-intro', { skill: SK(done.skill) }) && (await startLeads(page)) && tall(v.buttons), JSON.stringify(v.buttons) + v.note);
     o = await optOf(page);
     ok('session, after the check-up: the optional button on Practice offers it again ("Run the quick check-up again"), still outlined', o.words === STR.en['qc-again'] && /btn--ghost/.test(o.cls) && !/btn--primary/.test(o.cls) && !o.hidden, JSON.stringify(o));
     // "Not today": a kind line, the button stays, nothing else changes
@@ -5630,7 +5637,7 @@ async function sessionChecks(browser) {
     const C = await newPage(browser, {}), pc = C.page;
     v = await ss(pc);
     o = await optOf(pc);
-    ok('session, new student (full check-up): "Start today\'s session" is the way in, and the optional button says "' + STR.en['diag-start'] + '" (outlined) and opens it', v.mode === 'session' && (await checkLeads(pc)) && o.words === STR.en['diag-start'] && /btn--ghost/.test(o.cls) && o.desc === 'ss-checkup-note', JSON.stringify(o));
+    ok('session, new student (full check-up): "Start today\'s session" is the way in, and the optional button says "' + STR.en['diag-start'] + '" (outlined) and opens it', v.mode === 'session' && (await startLeads(pc)) && o.words === STR.en['diag-start'] && /btn--ghost/.test(o.cls) && o.desc === 'ss-checkup-note', JSON.stringify(o));
     await pc.click('#ss-checkup');
     await pc.waitForSelector('#diag-answer');
     ok('session, new student (full check-up): its first question is open on the tree tab', await pc.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'diag-answer'));
@@ -5647,7 +5654,7 @@ async function sessionChecks(browser) {
       !/btn--primary/.test(treeC.rvStart) && treeC.missions.length >= 1 && treeC.missions.every((c) => !/btn--primary/.test(c)) && !treeC.quest && !treeC.path, JSON.stringify(treeC) + (await primaries(pd, 'tree')));
     await pd.click('#view-tab-practice');
     v = await ss(pd);
-    ok('session, after a code load: the Practice tab\'s one primary start button is "Start today\'s session"', v.mode === 'session' && (await checkLeads(pd)) && v.target === TARGET, JSON.stringify(v.buttons));
+    ok('session, after a code load: the Practice tab\'s one primary start button is "Start today\'s session"', v.mode === 'session' && (await startLeads(pd)) && v.target === TARGET, JSON.stringify(v.buttons));
     ok('session, after a code load: no page errors', D.errors.length === 0, D.errors.join(' | '));
     await D.ctx.close();
   }
@@ -5662,7 +5669,7 @@ async function sessionChecks(browser) {
     const states = [];
     const at = async (what) => { const two = await twoFilled(page); states.push(what); ok('session, one way in (' + W + '): ' + what + ': never two filled buttons in the window', two.length === 0, two.join(' | ')); };
     let f = await lookNow();
-    ok('session, one way in (' + W + '): nothing worked on yet: "Check my work" is the Practice tab\'s one filled button (its one fixed look); "Start today\'s session" and the optional check-up are outlined', /btn--primary/.test(f.check) && !/btn--ghost/.test(f.check) && /btn--ghost/.test(f.start) && !/btn--primary/.test(f.start) && /btn--ghost/.test(f.opt) && !/btn--primary/.test(f.opt) && (await checkLeads(page)), JSON.stringify(f));
+    ok('session, one way in (' + W + '): nothing worked on yet: "Start today\'s session", on the "You are here" card, is the Practice tab\'s one filled button; "Check my work" and the optional check-up are outlined', /btn--ghost/.test(f.check) && !/btn--primary/.test(f.check) && /btn--primary/.test(f.start) && !/btn--ghost/.test(f.start) && /btn--ghost/.test(f.opt) && !/btn--primary/.test(f.opt) && (await startLeads(page)), JSON.stringify(f));
     await at('nothing worked on yet');
     await page.fill('#line-0', '2x + 6 = 14');
     f = await lookNow();
@@ -6166,7 +6173,7 @@ async function sessionChecks(browser) {
     const sent = watch(page);
     let v = await ss(page);
     const oEs = await optOf(page);
-    ok('session, Spanish, 320 px: a new student\'s one start button says "Empezar la sesión de hoy"; it fits and is 44 px tall', v.mode === 'session' && v.buttons[0].words.includes(STR.es['ss-start']) && !v.buttons[0].primary && (await checkLeads(page)) && fits(v) && tall(v.buttons), JSON.stringify(v.buttons));
+    ok('session, Spanish, 320 px: a new student\'s one start button says "Empezar la sesión de hoy"; it fits and is 44 px tall', v.mode === 'session' && v.buttons[0].words.includes(STR.es['ss-start']) && v.buttons[0].primary && (await startLeads(page)) && fits(v) && tall(v.buttons), JSON.stringify(v.buttons));
     ok('session, Spanish, 320 px: under it, the optional check-up "Ver lo que ya sé (opcional)" (outlined) with "Unos ' + QK_MIN + ' minutos. Puedes saltarlo si quieres."; both fit and the button is 44 px tall', oEs.words === STR.es['qc-start'] && /btn--ghost/.test(oEs.cls) &&
       oEs.note === fill('es', 'qc-optional-note', { minutes: QK_MIN }) && oEs.h >= 44 && oEs.right <= oEs.winW && oEs.noteRight <= oEs.winW && oEs.pageW <= oEs.winW, JSON.stringify(oEs));
     await page.click('#ss-checkup');
@@ -27228,13 +27235,19 @@ async function openOnlyChecks(browser) {
 // Checked in "See an example" (keyboard and mouse), the hint ladder's example, "What's next?" level 4 and the Learn step
 // of "Today's session"; the teacher clause and the tutor rows; Spanish at 320 px (and extra large text), dark at 390 px,
 // forced colors; the switch off; nothing stored or sent. E2E_ONLY=lost runs these checks alone.
-// ---------------------------------------------------------------- the note in the sheet's margin ("Marked Work")
-// The redesign draws the feedback in the sheet's right margin, level with the line it is about, when the sheet has room
-// for its lines and a margin (a container query on #main, in rem, so the text size counts), and in the flow under the
-// lines otherwise. The look-again copy of the flagged line sits under the line's own text box, letter for letter.
-// Checked here: which layout each width and text size gets, the line box (at least 28rem), the note level with its
-// row (2 px), the copy under the text (1 px), the inline note on a narrower sheet, and no window error event (a
-// ResizeObserver loop shows up only there, never as a pageerror) through Clear, typing, Check, the hints and a resize.
+// ---------------------------------------------------------------- the coach's card beside or under its line
+// "Marked Work" drew the feedback in the sheet's right margin; "Trail", step R3, makes it the coach's card (src/app.js
+// marginPlace): in the right column, level with the line it is about and tied to it by the amber connector, when the
+// page has room for the sheet's lines and a right column (a container query on #main, in rem, so the text size counts),
+// and directly under that line, inside the list, otherwise. The look-again copy of the flagged line sits under the
+// line's own text box, letter for letter.
+// Checked here: which layout each width and text size gets, the line box (at least 28rem), the card level with its
+// row (2 px) or right under it (2 px, with the next line under the card), the right column's cards never under the card
+// and the page as tall as the card, the copy under the text (1 px), and no window error event (a ResizeObserver loop
+// shows up only there, never as a pageerror) through Clear, typing, Check, the hints and a resize. Then, at 1366 x 768:
+// the flagged line, the whole first hint and Check my work in one window; a late line (line 9 of 11); the opening.
+// Changed on purpose in step R3: the left rail of problems ("the contents column") is gone, so no case asks for it;
+// a narrow page no longer keeps the note in the flow under all the lines (it is under its own line).
 async function marginChecks(browser) {
   const ERRS = '(() => { window.__winErrors = []; window.addEventListener("error", (e) => { window.__winErrors.push(String(e.message || e.type)); }); })()';
   const fact = (page) => page.evaluate(() => {
@@ -27245,6 +27258,12 @@ async function marginChecks(browser) {
     const inputs = Array.from(document.querySelectorAll('#lines .row:not(.is-wrong) .line-input')).map((i) => i.getBoundingClientRect().width / rem);
     const flagged = document.querySelector('#lines .row.is-wrong .line-input'), fits = !!flagged && flagged.scrollWidth <= flagged.clientWidth + 1;
     const pick = $('pick-panel'), pickCol = pick && !pick.hidden && getComputedStyle(pick).position === 'sticky';
+    // step R3: the right column's cards, the card itself, the row after the flagged one
+    const box = (e) => { if (!e || e.hidden || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
+    const F = box(fb), W = box(work), cards = ['ss-box', 'here', 'pick-panel'].map((id) => box($(id))).filter((b) => b && W && b.l >= W.r - 1);
+    const over = F ? cards.filter((c) => c.l < F.r && c.r > F.l && c.t < F.b - 1 && c.b > F.t + 1).length : 0;
+    const nextRow = r && r.nextElementSibling ? box(r.nextElementSibling) : null, R0 = box(r), view = box($('view-practice'));
+    const conn = getComputedStyle(fb, '::after');
     const m = document.querySelector('#lines .look-line--mirror'), inp = m && m.parentNode.querySelector('.line-input');
     let mirror = null;
     if (m && inp) {
@@ -27256,15 +27275,18 @@ async function marginChecks(browser) {
     }
     const lines = $('lines').getBoundingClientRect();
     return { margin, pickCol, minLine: inputs.length ? Math.min.apply(null, inputs) : 0, rem, fits,
+      side: cards.length, over, beside: !!(F && W && F.l >= W.r), tall: !!(F && view && view.b >= F.b - 1), conn: conn.content !== 'none' ? conn.borderTopWidth + ' ' + conn.borderTopStyle : 'none',
+      under: F && R0 ? Math.abs(F.t - R0.b) : null, nextUnder: F && nextRow ? nextRow.t >= F.b - 1 : null, inList: !!(F && W && F.l >= W.l - 1 && F.r <= W.r + 1),
       level: r && margin ? Math.abs(fb.getBoundingClientRect().top - r.getBoundingClientRect().top) : null, row: r ? r.id : null,
       inline: fb.getBoundingClientRect().top >= lines.bottom - 1, flagY: work.style.getPropertyValue('--flag-y'), mirror,
       below: !!document.querySelector('#lines .row.is-wrong .look-line--below'),
       wide: document.documentElement.scrollWidth > window.innerWidth, errs: window.__winErrors.slice() };
   });
   const cases = [
-    { w: 1440, size: null, margin: true, pickCol: true }, { w: 1440, size: 'large', margin: true, pickCol: true }, { w: 1440, size: 'xl', margin: true, pickCol: false },
-    { w: 1024, size: null, margin: true, pickCol: false }, { w: 1024, size: 'large', margin: false }, { w: 1024, size: 'xl', margin: false },
-    { w: 768, size: null, margin: false }, { w: 390, size: null, margin: false }
+    { w: 1440, size: null, margin: true }, { w: 1440, size: 'large', margin: true }, { w: 1440, size: 'xl', margin: true },
+    { w: 1366, size: null, margin: true }, { w: 1366, size: 'large', margin: true }, { w: 1366, size: 'xl', margin: true },
+    { w: 1024, size: null, margin: true }, { w: 1024, size: 'large', margin: false }, { w: 1024, size: 'xl', margin: false },
+    { w: 768, size: null, margin: false }, { w: 390, size: null, margin: false }, { w: 320, size: null, margin: false }
   ];
   for (const c of cases) {
     const N = 'margin (' + c.w + ' px' + (c.size ? ', ' + c.size + ' text' : '') + ')';
@@ -27278,11 +27300,14 @@ async function marginChecks(browser) {
     for (let i = 0; i < L.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
     await page.click('#btn-check');
     await page.waitForSelector('#lines .row.is-wrong');
-    await page.waitForFunction((want) => { const w = document.getElementById('work'), y = w.style.getPropertyValue('--flag-y'); return want ? !!y : !y; }, c.margin);
+    await page.waitForFunction((want) => { const w = document.getElementById('work'); return !!w.style.getPropertyValue('--flag-y') && w.classList.contains(want ? 'note-side' : 'note-under'); }, c.margin);
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     let f = await fact(page);
-    ok(N + ': the note is ' + (c.margin ? 'in the margin' : 'in the flow under the lines') + (c.margin ? (c.pickCol ? ', beside the contents column' : ', the problems folded over the sheet') : ''),
-      f.margin === c.margin && (!c.margin || f.pickCol === !!c.pickCol) && (c.margin || f.inline) && !f.wide, JSON.stringify(f));
+    if (c.margin) ok(N + ': the coach\'s card is in the right column, beside the sheet, with "You are here" and "Pick another problem" in that column too and never under the card; the page is as tall as the card; no left rail',
+      f.margin && f.beside && f.side >= 1 && f.over === 0 && f.tall && !f.pickCol && !f.wide, JSON.stringify(f));
+    else ok(N + ': the coach\'s card is inside the list, directly under the flagged line (2 px), and the next line starts under the card',
+      !f.margin && f.inList && f.under !== null && f.under <= 2 && f.nextUnder !== false && !f.wide, JSON.stringify(f));
+    if (c.margin) ok(N + ': the card is tied to its line by the amber connector (a 4 px rule across the gap)', f.conn === '4px solid', f.conn);
     ok(N + ': every line box is at least 28rem wide (or the sheet\'s whole width on a phone), and the flagged 29-character line fits its box (from 700 px)', (f.minLine >= 28 || (c.w < 700 && f.minLine >= (c.w - 120) / f.rem)) && (f.fits || c.w < 700), f.minLine.toFixed(1) + 'rem, fits: ' + f.fits);
     if (c.margin) ok(N + ': the note is level with the flagged row (2 px)', f.level !== null && f.level <= 2, JSON.stringify([f.row, f.level]));
     // a flagged line wider than its box (allowed under 700 px: the check above) has the copy drawn below the line instead,
@@ -27298,8 +27323,69 @@ async function marginChecks(browser) {
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     f = await fact(page);
     if (c.margin) ok(N + ': after the hints and a resize, the note is still level with its row (2 px)', f.level !== null && f.level <= 2, JSON.stringify([f.row, f.level]));
-    else ok(N + ': after the hints and a resize, the note is still under the lines, nothing set on the sheet', f.inline && !f.flagY, JSON.stringify(f));
+    else ok(N + ': after the hints and a resize, the card (taller now) is still directly under its line (2 px) and the next line under the card', f.inList && f.under !== null && f.under <= 2 && f.nextUnder !== false && !f.wide, JSON.stringify(f));
+    if (c.margin) ok(N + ': after the hints (the card grew), the right column\'s cards are still clear of it and the page is as tall as the card', f.over === 0 && f.tall && !f.wide, JSON.stringify({ over: f.over, tall: f.tall, side: f.side }));
     ok(N + ': no window error event and no page error through Clear, typing, Check, the hints and a resize', f.errs.length === 0 && errors.length === 0, f.errs.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  // ---- step R3, at 1366 x 768 (the classroom laptop)
+  const win = (page, sels) => page.evaluate((list) => list.map((s) => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { s, t: Math.round(b.top), b: Math.round(b.bottom), in: b.top >= 0 && b.bottom <= window.innerHeight }; }), sels);
+  const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  for (const lang of ['en', 'es']) {
+    // (a) the after-Check view: the sample's line 1 flagged, hint 1 asked for
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: lang === 'es' ? '?lang=es' : '', init: ERRS });
+    await page.waitForSelector('#lines .row.is-wrong');
+    await page.click('#btn-check');
+    await page.waitForFunction(() => document.getElementById('work').classList.contains('note-side') && document.getElementById('ss-box').getAttribute('data-form') === 'strip');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await page.evaluate(() => window.scrollTo(0, 0)); await settle(page);
+    const v = await win(page, ['#lines .row.is-wrong', '[data-fk="hint-1"]', '#btn-check']), f = await fact(page);
+    ok('margin, 1366 x 768 (' + lang + '): after Check and "I\'d like a hint", the flagged line, the whole first hint and Check my work are in one window, with nothing scrolled', v.every((x) => x && x.in) && (await page.evaluate(() => window.scrollY)) === 0, JSON.stringify(v));
+    ok('margin, 1366 x 768 (' + lang + '): line 1 is beside the right column\'s cards, so the card is level with it (2 px) and the cards sit under the card', f.level !== null && f.level <= 2 && f.over === 0 && f.side >= 1 && f.tall, JSON.stringify({ level: f.level, over: f.over, side: f.side, tall: f.tall }));
+    ok('margin, 1366 x 768 (' + lang + '): no page error', f.errs.length === 0 && errors.length === 0, f.errs.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  {
+    // (b) a late line: 11 lines, line 9 flagged; the card is level with it and hangs past the sheet's end
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, init: ERRS });
+    await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-5"]');
+    await page.waitForFunction(() => /4\(x/.test(document.getElementById('problem-line').textContent) && !document.querySelector('#lines .row.is-wrong'));
+    const L = ['4·x − 4·1 − 2(x + 3) = 0', '4x − 4 − 2(x + 3) = 0', '4x − 4 − 2·x − 2·3 = 0', '4x − 4 − 2x − 6 = 0', '4x − 2x − 4 − 6 = 0', '(4x − 2x) − (4 + 6) = 0', '2x − 4 − 6 = 0', '2x − 10 = 0', '2x = −10', 'x = −10/2', 'x = −5'];
+    for (let i = 0; i < L.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
+    await page.click('#btn-check');
+    await page.waitForFunction(() => document.getElementById('work').classList.contains('note-side') && !!document.querySelector('#row-8.is-wrong'));
+    await settle(page);
+    let f = await fact(page);
+    ok('margin, a late line (line 9 of 11): the card is level with line 9 (2 px), tied by the connector, the right column\'s cards over it and clear of it, and the page is as tall as the card',
+      f.row === 'row-8' && f.level !== null && f.level <= 2 && f.conn === '4px solid' && f.over === 0 && f.tall && !f.wide, JSON.stringify({ row: f.row, level: f.level, conn: f.conn, over: f.over, tall: f.tall }));
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
+    await settle(page); await page.waitForTimeout(120); await settle(page);
+    f = await fact(page);
+    const foot = await page.evaluate(() => { const fb = document.getElementById('feedback').getBoundingClientRect(), v = document.getElementById('view-practice').getBoundingClientRect(); return { fb: Math.round(fb.bottom), view: Math.round(v.bottom) }; });
+    ok('margin, a late line: with two hints the card grew downward from the same top (level with line 9), and what follows the Practice view starts under the card', f.level !== null && f.level <= 2 && f.tall && foot.view >= foot.fb, JSON.stringify([f.level, foot]));
+    ok('margin, a late line: no page error', f.errs.length === 0 && errors.length === 0, f.errs.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  for (const sz of [{ w: 1366, h: 768 }, { w: 390, h: 844 }]) {
+    // (c) the opening (the calm sample, as a student gets it): the "You are here" card leads; the note waits
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: sz.w, height: sz.h }, calm: true, fold: true, init: ERRS });
+    await page.waitForSelector('#lines .row.is-wrong');
+    await settle(page);
+    const f = await fact(page);
+    const o = await page.evaluate(() => { const $ = (id) => document.getElementById(id), b = (e) => e.getBoundingClientRect(); const box = $('ss-box'), fb = $('feedback'), row = document.querySelector('.check-row'), work = $('work');
+      return { form: box.getAttribute('data-form'), boxTop: Math.round(b(box).top), boxBottom: Math.round(b(box).bottom), fbTop: Math.round(b(fb).top), rowBottom: Math.round(b($('btn-check')).bottom), cls: work.className, start: $('ss-start').className, check: $('btn-check').className, inWin: b($('ss-start')).bottom <= window.innerHeight }; });
+    if (sz.w >= 1000) ok('margin, the opening (1366 x 768): the "You are here" card leads the right column with the filled Start in the window; the note sits under the cards, joined to line 1 by the connector',
+      o.form === 'card' && o.inWin && /btn--primary/.test(o.start) && !/btn--primary/.test(o.check) && f.margin && f.over === 0 && o.fbTop >= o.boxBottom && /note-elbow/.test(o.cls) && f.conn === '4px solid', JSON.stringify([o, f.over, f.conn]));
+    else ok('margin, the opening (390 x 844): the "You are here" card leads with the filled Start in the window; the note stays under the check row until a check of the student\'s own has run',
+      o.form === 'card' && o.inWin && /btn--primary/.test(o.start) && !/btn--primary/.test(o.check) && !/note-under|note-side/.test(o.cls) && !f.flagY && f.inline, JSON.stringify([o, f.inline, f.flagY]));
+    // the first Check: the card becomes the one-row strip, Check is the filled button, the note goes to its line
+    await page.click('#btn-check');
+    await page.waitForFunction(() => document.getElementById('ss-box').getAttribute('data-form') === 'strip' && /note-(side|under)/.test(document.getElementById('work').className));
+    await settle(page);
+    const a = await page.evaluate(() => { const $ = (id) => document.getElementById(id); return { h: Math.round($('ss-box').getBoundingClientRect().height), start: $('ss-start').className, check: $('btn-check').className, cls: $('work').className, here: !$('here').hidden, sum: $('pick-fold-sum').textContent }; });
+    ok('margin, after the first Check (' + sz.w + ' px): the session\'s box is the one-row strip (at most ' + (sz.w >= 1000 ? 72 : 120) + ' px tall) with Start outlined, Check my work is the filled button, the note is ' + (sz.w >= 1000 ? 'beside' : 'under') + ' its line, and "You are here" with "Pick another problem" shows',
+      a.h <= (sz.w >= 1000 ? 72 : 120) && !/btn--primary/.test(a.start) && /btn--primary/.test(a.check) && new RegExp(sz.w >= 1000 ? 'note-side' : 'note-under').test(a.cls) && a.here && a.sum === 'Pick another problem' && errors.length === 0, JSON.stringify(a) + errors.join('|'));
     await ctx.close();
   }
 }
@@ -27616,8 +27702,11 @@ async function controlsChecks(browser) {
     await gather(page, 'opening');
     let c = await checkLook();
     const go = await page.evaluate(() => { const p = document.createElement('span'); p.style.color = getComputedStyle(document.documentElement).getPropertyValue('--go'); document.body.appendChild(p); const v = getComputedStyle(p).color; p.remove(); return v; });
-    ok(N + ': on the opening sample Check my work is filled in the go violet and inside the first window; the start button of "Today\'s session" is outlined, so the tab has one filled button',
-      /btn--primary/.test(c.cls) && !/btn--ghost/.test(c.cls) && c.bg === go && c.inWin && !c.attr && (await fills()).join() === 'btn-check' && (await twoFilled(page)).length === 0, JSON.stringify([c, await fills()]));
+    // (changed on purpose in step R3: the opening leads with the "You are here" card, so its Start is the filled button
+    // and Check my work is outlined until a line changes; R2 had it the other way round)
+    const startBg = await page.evaluate(() => { document.getAnimations().forEach((x) => { try { x.finish(); } catch (e) { /* as it is */ } }); const b = document.getElementById('ss-start'), r = b.getBoundingClientRect(); return { bg: getComputedStyle(b).backgroundColor, inWin: r.top >= 0 && r.bottom <= window.innerHeight }; });
+    ok(N + ': on the opening sample the "You are here" card\'s Start is filled in the go violet and inside the first window; Check my work is outlined (marked, so it is filled again later) and in the window too, so the tab has one filled button',
+      /btn--ghost/.test(c.cls) && !/btn--primary/.test(c.cls) && c.attr && c.inWin && startBg.bg === go && startBg.inWin && (await fills()).join() === 'ss-start' && (await twoFilled(page)).length === 0, JSON.stringify([c, startBg, await fills()]));
     const calm = () => page.evaluate(() => { const vis = (s) => Array.from(document.querySelectorAll(s)).filter((e) => { if (!e.getClientRects().length) return false; for (let p = e; p; p = p.parentElement) if (getComputedStyle(p).visibility === 'hidden') return false; return true; }).length;
       return { on: document.getElementById('work').classList.contains('is-calm'), del: vis('#lines .row-del'), add: vis('#btn-add'), keys: vis('#keys-show'), more: vis('#sheet-more'), next: vis('#btn-next'), example: vis('#btn-example'), clear: vis('#btn-sample-clear'), door: vis('[data-fk="pm-hint"], [data-fk="look-hint"]'), goLine: vis('#feedback-body .go-line'), title: (document.querySelector('#feedback-body .verdict h3') || {}).textContent || '' }; });
     let k = await calm();
@@ -27741,6 +27830,10 @@ async function controlsChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, calm: true });
     const st = (sel) => page.evaluate((s) => { const b = document.querySelector(s), cs = getComputedStyle(b); return { bg: cs.backgroundColor, filter: cs.filter, transform: cs.transform, shadow: cs.boxShadow, outline: cs.outlineStyle + ' ' + cs.outlineWidth + ' ' + cs.outlineColor, deco: cs.textDecorationLine, tap: cs.webkitTapHighlightColor, opacity: cs.opacity, cursor: cs.cursor }; }, sel);
+    // (step R3: at the opening Check my work is outlined; a line typed makes it the filled button)
+    await page.fill('#line-0', '2x + 6 = 14');
+    await page.waitForFunction(() => document.getElementById('btn-check').classList.contains('btn--primary'));
+    await page.mouse.move(0, 0); await page.waitForTimeout(250);
     const rest = await st('#btn-check');
     await page.hover('#btn-check');
     await page.waitForTimeout(250);
@@ -27751,7 +27844,7 @@ async function controlsChecks(browser) {
     const down = await st('#btn-check');
     await page.mouse.move(0, 0); await page.mouse.up();
     ok('controls, states: pressed, the filled button darkens and sinks onto its edge (a transform and a shorter edge)', down.filter !== 'none' && down.filter !== rest.filter && down.transform !== 'none' && down.shadow !== rest.shadow, JSON.stringify(down));
-    for (const sel of ['#btn-example', '#btn-sample-clear']) {
+    for (const sel of ['#btn-example', '#btn-add']) {   // (step R3: a line was typed above, so the sample's Clear is gone; "+ Add a line" is the quiet button here)
       const r0 = await st(sel);
       await page.hover(sel); await page.waitForTimeout(250);
       const h1 = await st(sel);
@@ -27760,7 +27853,7 @@ async function controlsChecks(browser) {
       await page.mouse.move(0, 0); await page.mouse.up();
       ok('controls, states: ' + sel + ' shows a hover step (a soft go fill) and a pressed state (darker)', h1.bg !== r0.bg && d1.filter !== 'none', JSON.stringify([r0.bg, h1.bg, d1.filter]));
     }
-    const quiet = await st('#btn-sample-clear');
+    const quiet = await st('#btn-add');
     ok('controls, states: a quiet action is underlined at rest (pressable before any hover)', /underline/.test(quiet.deco), quiet.deco);
     ok('controls, states: buttons carry a tap highlight in the soft go tint (not the browser\'s grey)', rest.tap !== 'rgba(0, 0, 0, 0.18)' && !/^rgba\(0, 0, 0/.test(rest.tap), rest.tap);
     await page.focus('#btn-check'); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab');

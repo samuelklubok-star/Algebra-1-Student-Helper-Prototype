@@ -2502,8 +2502,8 @@ a { color: var(--go-ink); }
 @media (max-width: 39.99rem) { #view-practice > :is(#pick-panel:not([data-wide]), #here) { order: 1; } }
 @media (min-width: 64rem) { .page--app { --page-col: 82.5rem; } }
 .page--app #view-practice:not([hidden]) { min-height: max(calc(100vh - 5rem), var(--side-min, 0px)); }
-@container app (min-width: 66rem) {
-  #view-practice { display: flow-root; }
+@container app (min-width: 62rem) {
+  #view-practice { display: flow-root; --side-w: clamp(22rem, calc(100cqw - 40rem), 27.5rem); }
   #view-practice > * { margin-bottom: var(--gap-2); margin-inline-end: calc(var(--side-w) + var(--space-5)); }
   #view-practice > :is(#ss-box:not([data-form="card"]), #rv-slot-top, #pick-panel[data-wide]) { margin-inline-end: 0; clear: both; }
   #view-practice > :is(#ss-box[data-form="card"], #here, #pick-panel:not([data-wide])) { float: right; clear: right; width: var(--side-w); margin-inline-end: 0; box-sizing: border-box; }
@@ -2525,7 +2525,7 @@ a { color: var(--go-ink); }
 .page--app .ss-stops__dot { flex: none; width: .75rem; height: .75rem; border-radius: 50%; border: 2px solid var(--rule-strong); background: var(--sheet); }
 .page--app #ss-box[data-form="strip"] .ss-stops { display: none; }
 .page--app #ss-box[data-form="card"] .ss-note__more { display: none; }
-@container app (min-width: 66rem) { .page--app #ss-box[data-form="strip"] .ss-stops { display: flex; flex-wrap: nowrap; } .page--app #ss-box[data-form="strip"] .ss-note__more { display: none; } }
+@container app (min-width: 62rem) { .page--app #ss-box[data-form="strip"] .ss-stops { display: flex; flex-wrap: nowrap; } .page--app #ss-box[data-form="strip"] .ss-note__more { display: none; } }
 @media (max-width: 39.99rem) {
   .page--app #ss-box[data-form="strip"] { padding-inline: var(--space-3) var(--space-2); }
   .page--app #ss-box[data-form="strip"] > .ss-head { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); }
@@ -2558,13 +2558,13 @@ a { color: var(--go-ink); }
 #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--rule); box-shadow: none; }
 #view-practice > #here:not([hidden]) + #pick-panel:not([data-wide]) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 @media (max-width: 39.99rem) { #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: calc(-1 * var(--gap-2)); } }
-@container app (min-width: 66rem) {
+@container app (min-width: 62rem) {
   #view-practice > #ss-box[data-form="card"]:not([hidden]):has(+ #rv-slot-top[hidden] + #here[hidden] + #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--rule); box-shadow: none; }
   #view-practice > #ss-box[data-form="card"]:not([hidden]) + #rv-slot-top[hidden] + #here[hidden] + #pick-panel:not([data-wide]) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 }
 #work { gap: 0; padding: 0 0 var(--space-4); background-color: var(--sheet); border-block: 1px solid var(--edge); }
 @media (min-width: 40rem) { #work { padding: 0 0 var(--space-5); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); } }
-#work > .sheet-head { min-height: 0; padding: 0; }
+#work > .sheet-head { min-height: 0; height: 0; padding: 0; justify-content: flex-start; }
 #work { --text-edge: calc(var(--gutter) + .5rem); }
 #work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-start: var(--text-edge); margin-inline-end: var(--space-5); }
 #work > :is(.sample-undo, .boss-banner, .rg-tasks, .example-note, .which-pick, .ask, .sheet-tools, .gd, .explore-offer, .explore, .ss-sure, .check-row, .next-offer, .help-panel):not([hidden]) { margin-top: var(--space-3); }
@@ -2618,7 +2618,7 @@ a { color: var(--go-ink); }
 @container sheet (max-width: 29.99rem) { .page--app .row.is-wrong .row-note { width: fit-content; margin: 0 var(--space-2) var(--space-2); } }
 .page--app .sheet-tools { gap: var(--space-1) var(--space-2); position: relative; }
 #work > .sheet-tools { margin-inline-start: calc(var(--text-edge) - var(--space-3)); }
-@container sheet (min-width: 30rem) {
+@container sheet (min-width: 48rem) {
   .page--app .row-status, .page--app .sheet:not(.is-stale) .row.is-unchecked .row-status--unchecked { display: inline-flex; grid-column: 3; grid-row: 1; margin: 0 var(--space-2); padding: 0; border: 0; background: none; font-size: var(--t-xs); font-weight: 700; }
   .page--app .row-status .ico { display: none; }
   .page--app .row-status--ok { color: var(--ok); }
