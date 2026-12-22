@@ -21760,7 +21760,8 @@ let browser;
       ticks: Array.from(f.querySelectorAll('.pic-nl__tick-label')).map((e) => e.textContent), chips: Array.from(f.querySelectorAll('.pic-chip')).map((c) => c.textContent),
       labels: Array.from(f.querySelectorAll('.pic-shape__label')).map((c) => c.textContent) } : null;
     return { text: b.textContent, card: card(b.querySelector('figure.pm:not(.pm--fixed)')), fixed: card(b.querySelector('figure.pm--fixed')),
-      hints: Array.from(b.querySelectorAll('.hint:not(.pm):not(.vz) .hint-tag')).map((e) => e.textContent), cardFirst: !!b.querySelector('.coach > figure.pm + .hint, .coach > figure.pm + .coach-actions, .coach > figure.pm + .help-earlier'),   // feel review 4.3: earlier hints fold right under the card
+      hints: Array.from(b.querySelectorAll('.hint:not(.pm):not(.vz) .hint-tag')).map((e) => e.textContent), cardFirst: !!b.querySelector('.coach > figure.pm + .hint, .coach > figure.pm + .coach-actions, .coach > figure.pm + .help-earlier, .coach > figure.pm + .ladder-row'),   // (step R4: with no hint yet the meter row, "No hint yet", comes right under the card)
+      cardFirstWas: null,   // feel review 4.3: earlier hints fold right under the card
       actions: Array.from(b.querySelectorAll('.coach-actions button')).map((x) => x.textContent), ladder: (b.querySelector('.ladder') || { getAttribute: () => null }).getAttribute('aria-label'),
       ladderRole: (b.querySelector('.ladder') || { getAttribute: () => null }).getAttribute('role'),
       lives: Array.from(b.querySelectorAll('[aria-live], [role="status"], [role="alert"]')).map((e) => e.id || e.className), bodyLive: b.getAttribute('aria-live'),
@@ -22974,7 +22975,7 @@ let browser;
     const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
     await page.click('#btn-next');
     const es = await text(page, '#help-panel .next');
-    ok('s2, es: "¿Qué sigue?" in Spanish, level 1 in Spanish', (await text(page, '#btn-next')) === '¿Qué sigue?' && es.includes('Ayuda 1 de 4') && es.includes('Mira esta parte'), es.slice(0, 200));
+    ok('s2, es: "¿Qué sigue?" in Spanish, level 1 in Spanish', (await text(page, '#btn-next')) === '¿Qué sigue?' && es.includes('Pista 1 de 4') && es.includes('Mira esta parte')   /* step R4: one name for every rung, "Pista" */, es.slice(0, 200));
     await page.click('[data-fk="nx-more"]');
     const es2 = await page.$$eval('.next-move', (bs) => bs.map((b) => b.textContent));
     ok('s2, es: the moves in Spanish', es2.includes('Distribuir') && es2.length === 4, JSON.stringify(es2));
@@ -23220,8 +23221,8 @@ let browser;
     ok('ladder 4–5: after hint 4 the box offers "Show the full solution" (a bank problem whose solution the engine finishes), 4 rungs lit, "hint 4 of 5"', v.actions.join() === 'Show the full solution' && v.on === 4 && /[Hh]int 4 of 5$/.test(v.ladder), JSON.stringify({ actions: v.actions, on: v.on, ladder: v.ladder }));
     const r5 = await tabTo('show-solution'); await page.keyboard.press('Enter'); await page.waitForSelector('[data-fk="hint-5"]');
     v = await lv();
-    ok('ladder 4–5: the Solution panel lists the bank\'s solution line by line (each named for a screen reader) with the intro, the "try it again" words and the source line; focus on it; no button left; "Hint 5 of 5"',
-      r5 && v.hints.join() === 'Hint 1,Hint 2,Hint 3,Hint 4,Solution' && v.sol.length === 3 && v.sol[0].startsWith('Line 1: ') && /2x \+ 6 = 14/.test(v.sol[0]) && /2x = 8/.test(v.sol[1]) && /x = 4/.test(v.sol[2]) &&
+    ok('ladder 4–5: the solution rung ("Hint 5" since step R4) lists the bank\'s solution line by line (each named for a screen reader) with the intro, the "try it again" words and the source line; focus on it; no button left; "Hint 5 of 5"',
+      r5 && v.hints.join() === 'Hint 1,Hint 2,Hint 3,Hint 4,Hint 5' && v.sol.length === 3 && v.sol[0].startsWith('Line 1: ') && /2x \+ 6 = 14/.test(v.sol[0]) && /2x = 8/.test(v.sol[1]) && /x = 4/.test(v.sol[2]) &&
       v.h5.includes('Here is this problem worked out, one change per line.') && v.h5.includes('Read each line and ask what changed. Then clear your work and try it again without looking.') && v.src5 === 'Solution checked step by step by the math checker' &&
       v.focus === 'hint-5' && v.actions.length === 0 && v.on === 5 && /[Hh]int 5 of 5$/.test(v.ladder), JSON.stringify({ r5, hints: v.hints, sol: v.sol, src5: v.src5, focus: v.focus, actions: v.actions, on: v.on, ladder: v.ladder }));
     // the solve after it: finished, but with help
@@ -23262,7 +23263,7 @@ let browser;
     await AI.page.click('[data-fk="show-solution"]'); await AI.page.waitForSelector('[data-fk="hint-5"]');
     v = await lvOf(AI.page);
     const calls5 = await AI.page.evaluate(() => window.__calls.length);
-    ok('ladder 4–5, AI coach on: hints 4 and 5 are built in and ask the model nothing', calls5 === calls3 && v.src4 === 'Built-in hint' && v.src5 === 'Solution checked step by step by the math checker' && v.hints.join() === 'Hint 1,Hint 2,Hint 3,Hint 4,Solution' && AI.errors.length === 0, JSON.stringify({ calls3, calls5, src4: v.src4, src5: v.src5, hints: v.hints, errors: AI.errors }));
+    ok('ladder 4–5, AI coach on: hints 4 and 5 are built in and ask the model nothing', calls5 === calls3 && v.src4 === 'Built-in hint' && v.src5 === 'Solution checked step by step by the math checker' && v.hints.join() === 'Hint 1,Hint 2,Hint 3,Hint 4,Hint 5' && AI.errors.length === 0, JSON.stringify({ calls3, calls5, src4: v.src4, src5: v.src5, hints: v.hints, errors: AI.errors }));
     await AI.ctx.close();
     // Spanish
     const ES = await newPage(browser, { query: '?lang=es' });
@@ -23275,8 +23276,8 @@ let browser;
     const esBtn5 = (await lvOf(ES.page)).actions.join();
     await ES.page.click('[data-fk="show-solution"]'); await ES.page.waitForSelector('[data-fk="hint-5"]');
     v = await lvOf(ES.page);
-    ok('ladder 4–5, Spanish: the buttons, the tags (Pista 4, Solución), the guided step with the move in Spanish, the solution panel\'s words and source line, "de 5"',
-      esBtn4 === 'Guíame en este paso' && esBtn5 === 'Mostrar la solución completa' && v.hints.join() === 'Pista 1,Pista 2,Pista 3,Pista 4,Solución' &&
+    ok('ladder 4–5, Spanish: the buttons, the tags (Pista 4, Pista 5: one name for every rung since step R4), the guided step with the move in Spanish, the solution panel\'s words and source line, "de 5"',
+      esBtn4 === 'Guíame en este paso' && esBtn5 === 'Mostrar la solución completa' && v.hints.join() === 'Pista 1,Pista 2,Pista 3,Pista 4,Pista 5' &&
       v.h4.includes('Usa este movimiento en el problema: Distribuir. Multiplica el número de afuera por cada término de adentro del paréntesis.') && v.h4.includes('Escribe solo ese cambio como la línea 1 y luego presiona Revisar mi trabajo.') &&
       v.h5.includes('Aquí está este problema resuelto, un cambio por línea.') && v.src5 === 'Solución revisada paso a paso por el revisor de matemáticas' && v.sol.length === 3 && v.sol[0].startsWith('La línea 1: ') && /de 5$/.test(v.ladder) && ES.errors.length === 0,
       JSON.stringify({ esBtn4, esBtn5, hints: v.hints, h4: v.h4, h5: v.h5.slice(0, 120), src5: v.src5, sol: v.sol, ladder: v.ladder, errors: ES.errors }));
