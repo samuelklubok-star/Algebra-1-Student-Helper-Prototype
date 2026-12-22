@@ -1,0 +1,41 @@
+# Decisions I made for you
+
+One line each: what I decided and why. Newest last.
+
+- **The look: mockup C, "Trail".** It answers all four complaints best: the page is full and colorful, the work has a visible path down the lines, the next action is one obvious button (pinned on a phone), and the help sits right under or beside the flagged line. It held up at 1366 px and 390 px in light and dark. B ("Studio") was the close second and is calmer; A ("Notebook, warmed up") kept too much of the look you disliked.
+- **Order of work: the visual rebuild (Part 2) goes before the look-independent fixes (Part 1).** You said to start building the look at once, and the look is your main complaint. The one exception is the XP change (D2), which stays before the step that draws the XP ledger (R5).
+- **Where the brief and its evidence live: `docs/`.** The brief is `docs/next-steps-prompt.md`; the audit is `docs/quality-audit.md`; the plan is `docs/quality-steps.md`; the three mockups are in `docs/design-mockups/`. Nothing the steps need is outside the repo any more.
+- **The mockup screenshots were made smaller.** Each folder keeps 12 shots (1366 px and 390 px, light and dark); the 1366 px ones are at half size and all use 256 colors, and the long "-full" shots and the helper scripts were left out, to keep the repo small (about 3 MB in all). The pages themselves are unchanged, so you can open them and see the real thing.
+- **The design documents are rewritten in step R1, not in the docs-only step.** They describe the color tokens, and a test checks the two against each other, so they change in the same pull request.
+- **The look questions (12) are answered from mockup C and the safer option:** no serif (Bricolage Grotesque for headings, already installed, so no new dependency); small drawings come back, at most one per screen; the left rail goes; long help opens full width under Check; the tree map becomes rows of cards; XP, streak and rocket show on the tree tab only; the session's closing sentence stays one sentence with no count; the five pen colors stay; the mockup's made-up wording is used only where no string exists today.
+- **Step D3 (earlier help) moved to the end of the fix steps.** It changes behavior only and needs just R4 before it.
+
+Decided in the brief, for the steps still to come (each takes effect when its step merges):
+- **R2: the first Practice screen aims for at most 14 controls and 110 words.** The earlier "calmer page" step had no number to hold it to.
+- **R3: the "You are here" card on Practice shows the skill and "n of 3", not XP or streak.** The calmer of the two; the game numbers stay on the tree tab.
+- **R4: one help ladder, and what counts as help does not change.** The lost-line mark shows at rest only on touch screens, so the last redesign's choice stands for mouse users.
+- **D2: the XP for fixing a slip is removed; the XP for trying stays.** A slip fixed alone then earns the same 12 XP as a clean solve, never more, and no XP kind is set to zero.
+- **R5: no reward comes sooner than the done rule allows.** A first visit sees its progress as pips instead.
+- **R7: Regents practice keeps its one way in,** in a card of its own near the top of the tree tab.
+- **R9: the two link makers stay apart; no button opens the student page with the teacher view on; no list of read cards.** Each would reverse an earlier rule or keep data about students, so three findings stay partly open for you.
+- **Q1: the opening sample stays, and Check never writes a grid line for the student.** The student's work stays the student's.
+- **Q2: naming and explaining fold behind one closed line,** but it opens by itself while the explanation is the only thing a skill still needs.
+- **Q3: the AI coach's hint is refused when it holds a corrected line,** and a sign slip with negative terms gets no picture. Both are the stricter reading of "never give the answer".
+- **A1: the exact answer (10/3) no longer finishes a "Round to …" problem.** It is never flagged; the app says "now round". One switch puts it back.
+- **Q4: your outlined Save button stays as you chose.** The closing screen shows the code without a press instead.
+- **C: the answer alone stops counting toward "done", behind a switch.** This reverses your December 20–21 choice, so the old counting is one setting away (`progress.answerOnlyCounts`).
+- **C: the explanation becomes naming one step on the tree,** an existing feature, in place of any three words.
+- **C: a clean session finishes its skill as "done today", and a later day confirms it.** "Done today" still opens the next skills and pays its XP at once, so nothing is delayed or taken away. No link ever carries the save code.
+- **Q6: a skipped last question with lines typed is checked.** The engine's verdict on real work is truer than "skipped".
+- **Q7: hints stay on screen after an edit, behind a switch.** The verdict and line marks are still withdrawn at the first keystroke.
+- **Q9: the check-up's accuracy bars are not lowered.** It may end early only after an answer, never by a skip.
+- **Q10: sound starts off, and the AI coach's limit is not raised.** A classroom is the safer default, and the limit sets the cost.
+- **Q12: no second way into Regents practice.** `CLAUDE.md` says there is one.
+- **Q13: a teacher's link may open a locked skill's "Find the mistake" rounds,** as a teacher's link already opens the teacher's problems.
+- **Q14: the card is "Card for your teacher" everywhere,** and Spanish terms follow the teacher's picks in `docs/spanish-terms.md` where filled in. Every changed Spanish string is listed for a Spanish-speaking teacher to read.
+- **Q15: the browser is never asked to save the teacher key.** Nothing stored, on a shared machine least of all.
+- **Q16: I draft the 141 short skill names in both languages,** marked "not yet read by a teacher", with a switch back to the long names.
+- **B: a picked winter look gets two still strips, above the top bar and under the footer.** Without them it would show nothing on a phone, and you asked for a snowy whole page.
+- **Steps F and G (per-student records) are not run.** Step E's decision document is written, and they wait for written privacy approval.
+- **No dependency is added, in any step.** Where a step seemed to need one, it is noted here and skipped.
+

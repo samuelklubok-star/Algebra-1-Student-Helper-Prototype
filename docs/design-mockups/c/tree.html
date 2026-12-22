@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill tree · Algebra Step Checker (mock C: Trail)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js"></script>
+</head>
+<body>
+<header class="top"><div class="top__in">
+  <a class="brand" href="practice.html" data-keep><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#FFC247"/><path d="M7 25c4 0 4-6 8-6s3-6 7-6" fill="none" stroke="#1E1A56" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="0.100 5"/><circle cx="7" cy="25" r="2.600" fill="#1E1A56"/><path d="M19.500 10.500l3 3 5.500-6" fill="none" stroke="#CF2A70" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Algebra Step Checker</span></a>
+  <nav class="tabs" aria-label="Main">
+    <a class="tab" href="practice.html" data-keep >Practice</a>
+    <a class="tab" href="tree.html" data-keep aria-current="page">Skill tree</a>
+  </nav>
+  <span class="top__sp"></span>
+  <button class="topbtn t-es" type="button" lang="es"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.800 0 18M12 3c-3 3.2-3 14.800 0 18"/></svg>Español</button>
+  <button class="topbtn t-disp" type="button" data-toggle-theme><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg><span>Display</span></button>
+</div></header>
+<main class="page">
+  <section class="you" aria-label="Your progress">
+    <svg class="rocket" viewBox="0 0 84 84" role="img" aria-label="Your rocket: 2 parts built">
+  <circle cx="16" cy="16" r="1.500" fill="var(--ink-2)"/><circle cx="68" cy="24" r="2" fill="var(--sun)"/><circle cx="62" cy="60" r="1.500" fill="var(--ink-2)"/><circle cx="20" cy="52" r="2" fill="var(--sun)"/>
+  <path d="M42 10c9 8 13 19 13 32H29c0-13 4-24 13-32z" fill="var(--go)" stroke="var(--ink)" stroke-width="2.500" stroke-linejoin="round"/>
+  <circle cx="42" cy="30" r="5.500" fill="var(--sheet)" stroke="var(--ink)" stroke-width="2.500"/>
+  <rect x="29" y="42" width="26" height="12" rx="2" fill="var(--here)" stroke="var(--ink)" stroke-width="2.500"/>
+  <path d="M29 46L18 60h11zM55 46l11 14H55z" fill="none" stroke="var(--ink-2)" stroke-width="2" stroke-dasharray="3 4" stroke-linejoin="round"/>
+  <path d="M35 54l-3 10h20l-3-10" fill="none" stroke="var(--ink-2)" stroke-width="2" stroke-dasharray="3 4" stroke-linejoin="round"/>
+  <path d="M38 68c1 5 3 8 4 10 1-2 3-5 4-10" fill="none" stroke="var(--ink-2)" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
+</svg>
+    <div>
+      <span class="you__k"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a5 5 0 00-5 5c0 3.6 5 9 5 9s5-5.4 5-9a5 5 0 00-5-5zm0 7a2 2 0 110-4 2 2 0 010 4z"/></svg>You are here</span>
+      <h1>Solve a linear equation that needs the distributive property</h1>
+      <div class="chips"><span class="chip chip--xp"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M9 1L3 9h4l-1 6 6-8H8z"/></svg>42 XP</span><span class="chip chip--streak"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1c.5 3-3 4.500-3 8a3 3 0 006 0c0-1-.4-1.800-1-2.500C10 8 9 8.500 9 8.500 9.500 6 9.500 3 8 1z"/></svg>3-day streak</span><span class="chip chip--rocket"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1c2.500 2 3.500 5 3 8.500H5C4.500 6 5.500 3 8 1zM5 10.500h6L12.500 14H3.500z"/></svg>Rocket: 2 parts</span></div>
+    </div>
+    <div class="you__go">
+      <a class="btn btn--go btn--big" href="practice.html" data-keep>Keep going<svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <p class="nextup">Next on your path: <a href="#sk-both">Solve a linear equation with variables on both sides</a></p>
+    </div>
+  </section>
+
+  <div class="treegrid">
+    <nav class="map" aria-label="World map">
+      <h2><svg class="ico" viewBox="0 0 24 24"><path d="M3 6.500l6-2.500 6 2.500 6-2.500v13.500l-6 2.500-6-2.500-6 2.500zM9 4v13.500M15 6.500V20"/></svg>World map</h2>
+      <p class="tier">Top level</p>
+      <ul class="regs"><li><a class="reg t-c reg--lock" href="#"><span class="reg__g" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 3v13h13M5 14c6 0 9-3 10-10"/></svg></span><span class="reg__n">Growth and decay</span><span class="reg__p"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>Locked</span></a></li><li><a class="reg t-d reg--lock" href="#"><span class="reg__g" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 4c1 14 13 14 14 0"/></svg></span><span class="reg__n">Quadratics</span><span class="reg__p"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>Locked</span></a></li><li><a class="reg t-b reg--lock" href="#"><span class="reg__g" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 16V10M8 16V5M12 16V8M16 16v-4"/></svg></span><span class="reg__n">Data and statistics</span><span class="reg__p"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>Locked</span></a></li></ul>
+      <p class="tier">Second level</p>
+      <ul class="regs"><li><a class="reg t-b" href="#"><span class="reg__g" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 10h4M13 10h4M14.500 7.500L17 10l-2.500 2.500"/><rect x="7" y="6" width="6" height="8" rx="1.500"/></svg></span><span class="reg__n">Functions</span><span class="reg__p"><span class="bar"><i style="width:7%"></i></span><span>1 of 14<span class="w"> done</span></span></span></a></li><li><a class="reg t-c reg--lock" href="#"><span class="reg__g" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 16L16 4M4 5l13 9"/></svg></span><span class="reg__n">Systems</span><span class="reg__p"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>Locked</span></a></li><li><a class="reg t-a" href="#"><span class="reg__g" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 3v13h13M6 14l9-8"/></svg></span><span class="reg__n">Lines and graphs</span><span class="reg__p"><span class="bar"><i style="width:15%"></i></span><span>2 of 13<span class="w"> done</span></span></span></a></li><li><a class="reg t-d reg--lock" href="#"><span class="reg__g" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="4" cy="14" r="1.500"/><circle cx="9" cy="11" r="1.500"/><circle cx="14" cy="6" r="1.500"/><path d="M5.500 13l2-1M10.500 9.500l2-2"/></svg></span><span class="reg__n">Patterns and sequences</span><span class="reg__p"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>Locked</span></a></li></ul>
+      <p class="tier">First level</p>
+      <ul class="regs"><li><a class="reg t-c" href="#"><span class="reg__g" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 11l2-1 3 6 3-12h6"/></svg></span><span class="reg__n">Numbers and roots</span><span class="reg__p"><span class="bar"><i style="width:40%"></i></span><span>4 of 10<span class="w"> done</span></span></span></a></li><li><a class="reg t-b" href="#"><span class="reg__g" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 7l6 8M10 7l-6 8M13 5h3l-3 4h3"/></svg></span><span class="reg__n">Expressions and polynomials</span><span class="reg__p"><span class="bar"><i style="width:36%"></i></span><span>5 of 14<span class="w"> done</span></span></span></a></li><li><a class="reg t-d" href="#" aria-current="true"><span class="reg__g" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 8h12M4 13h12"/></svg></span><span class="reg__n">Equations and inequalities</span><span class="reg__p"><span class="bar"><i style="width:22%"></i></span><span>2 of 9<span class="w"> done</span></span></span></a></li></ul>
+      <p class="tier">Start here</p>
+      <ul class="regs"><li><a class="reg t-a" href="#"><span class="reg__g" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 7h14v4H3zM3 11h7v4H3zM10 11h7v4h-7z"/></svg></span><span class="reg__n">Ground work</span><span class="reg__p"><span class="bar"><i style="width:82%"></i></span><span>18 of 22<span class="w"> done</span></span></span></a></li></ul>
+    </nav>
+
+    <section class="region" aria-labelledby="rg">
+      <div class="region__head">
+        <h2 id="rg">Equations and inequalities</h2>
+        <p>9 skills. Climb from the bottom up.</p>
+        <div class="legend"><span style="color:var(--ok)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg>Done</span><span style="color:var(--here-ink)"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a5 5 0 00-5 5c0 3.6 5 9 5 9s5-5.4 5-9a5 5 0 00-5-5zm0 7a2 2 0 110-4 2 2 0 010 4z"/></svg>Working on it</span><span style="color:var(--go-ink)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"><path d="M4 8h8M9 4.5L12.5 8 9 11.5"/></svg>Open</span><span style="color:var(--lock)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>Locked</span></div>
+      </div>
+      <div class="climb">
+        <div class="trow"><p class="trow__l">Top</p>
+          <button class="sk sk--lock" type="button"><span class="sk__i" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><span><span class="sk__n">Solve a linear equation with fraction or decimal coefficients</span><span class="sk__s">Locked</span><span class="sk__needs">Needs: the distributive property</span></span></button>
+          <button class="sk sk--lock" type="button"><span class="sk__i" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><span><span class="sk__n">Recognize an equation with no solution or infinitely many</span><span class="sk__s">Locked</span><span class="sk__needs">Needs: variables on both sides</span></span></button>
+          <button class="sk sk--lock" type="button"><span class="sk__i" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><span><span class="sk__n">Solve a compound inequality (and / or)</span><span class="sk__s">Locked</span><span class="sk__needs">Needs: reversing the sign</span></span></button>
+        </div>
+        <div class="links" aria-hidden="true"><svg viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M50 30V0"/><path d="M150 30V0"/><path d="M250 30V0"/></svg></div>
+        <div class="trow"><p class="trow__l">Third</p>
+          <button class="sk sk--here" type="button"><span class="sk__flag"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a5 5 0 00-5 5c0 3.6 5 9 5 9s5-5.4 5-9a5 5 0 00-5-5zm0 7a2 2 0 110-4 2 2 0 010 4z"/></svg>You are here</span><span class="sk__i" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a5 5 0 00-5 5c0 3.6 5 9 5 9s5-5.4 5-9a5 5 0 00-5-5zm0 7a2 2 0 110-4 2 2 0 010 4z"/></svg></span><span><span class="sk__n">Solve a linear equation that needs the distributive property</span><span class="sk__s">Working on it · 1 of 3<i class="mini" aria-hidden="true"><b class="on"></b><b></b><b></b></i></span><span class="sk__needs">Needs: like terms combined first</span></span></button>
+          <button id="sk-both" class="sk sk--open" type="button"><span class="sk__i" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8h8M9 4.5L12.5 8 9 11.5"/></svg></span><span><span class="sk__n">Solve a linear equation with variables on both sides</span><span class="sk__s">Open · next on your path</span><span class="sk__needs">Needs: like terms combined first</span></span></button>
+          <button class="sk sk--lock" type="button"><span class="sk__i" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><span><span class="sk__n">Solve a linear inequality that requires reversing the sign</span><span class="sk__s">Locked</span><span class="sk__needs">Needs: a two-step inequality</span></span></button>
+        </div>
+        <div class="links" aria-hidden="true"><svg viewBox="0 0 300 30" preserveAspectRatio="none"><path class="live" d="M50 30V0"/><path class="done" d="M50 30C50 12 150 18 150 0"/><path d="M250 30V0"/></svg></div>
+        <div class="trow"><p class="trow__l">Second</p>
+          <button class="sk sk--done" type="button"><span class="sk__i" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 5"/></svg></span><span><span class="sk__n">Solve a linear equation that needs like terms combined first</span><span class="sk__s">Done</span><span class="sk__needs">Needs: a two-step equation</span></span></button>
+          <button class="sk sk--lock" type="button"><span class="sk__i" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><span><span class="sk__n">Write a one-variable linear inequality for a real-world situation</span><span class="sk__s">Locked</span><span class="sk__needs">Needs: inequality symbols (Ground work)</span></span></button>
+          <button class="sk sk--lock" type="button"><span class="sk__i" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span><span><span class="sk__n">Solve a two-step linear inequality</span><span class="sk__s">Locked</span><span class="sk__needs">Needs: a two-step equation, inequality symbols</span></span></button>
+        </div>
+        <div class="links" aria-hidden="true"><svg viewBox="0 0 300 30" preserveAspectRatio="none"><path class="done" d="M150 30C150 12 50 18 50 0"/><path d="M150 30C150 12 250 18 250 0"/></svg></div>
+        <div class="trow"><p class="trow__l">First</p>
+          <span class="gone"></span>
+          <button class="sk sk--done" type="button"><span class="sk__i" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 5"/></svg></span><span><span class="sk__n">Solve a two-step linear equation</span><span class="sk__s">Done</span></span></button>
+          <span class="gone"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</body></html>
