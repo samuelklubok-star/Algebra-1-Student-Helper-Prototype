@@ -143,11 +143,12 @@ the exam: NYSED's Educator Guide, Next Generation, October 2023), a rocket that 
 **Next on your path**. A **daily quest** (two problems of the next skill and one refresh; since "Today's session"
 exists, the session is today's quest and finishing it finishes the quest), **missions** (an original Regents-style
 boss problem at the end of six of the eleven branches; solving it with no hints is a launch), and a **toolbox** of 8
-abilities, each earned with one skill (like *Zero pairs* or *Check with a number*). XP comes from attempts, fixing
-your own mistakes, solved problems, finished skills, the quest and launches. A problem solved on your own earns the
-full amount (10 XP) and one solved with help a smaller one (4 XP), never zero; the line under "You solved it" says
-which ("Solved on your own: +10 XP."), the bar under the tree says the two amounts, and nothing is ever taken away
-(Algebra 1 plan, Part 2, item 5). The rocket's small upgrades count a solve with help at half a problem
+abilities, each earned with one skill (like *Zero pairs* or *Check with a number*). XP comes from attempts (a
+problem's first check, 2 XP), solved problems, finished skills, the quest and launches. A problem solved on your own
+earns the full amount (10 XP) and one solved with help a smaller one (4 XP), never zero; the line under "You solved
+it" says which ("Solved on your own: +10 XP."), the bar under the tree says the two amounts, and nothing is ever
+taken away (Algebra 1 plan, Part 2, item 5). Fixing a slip earns no XP of its own (step D2): a slip fixed with no
+help and then solved earns 12 XP, the same as a clean solve and never more. The rocket's small upgrades count a solve with help at half a problem
 (`helpedWeight` in `src/tree-config.js`); the save code carries one count of problems solved, so after a code is
 loaded its solves count fully and only this visit's helped solves are weighted. A skill that opens gets a short
 animation (none with reduced motion, no sound). Solo only; everything is in `src/tree-config.js`.

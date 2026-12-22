@@ -14,9 +14,9 @@
  *    step 5, a ?unit= link): the unit's skills when one can be practiced now ('unit'), else the open skills under them
  *    ('route'), else the path as given ('none'; the page says so in one line). under: the skills of other units that lead
  *    into the unit (not done, under a skill of it that is not done). Never locks anything.
- *  - xp(meta, kind) -> meta with the XP for an attempt, a fixed line, a problem solved with no help ('solvedAlone') or
- *    with help ('solvedWithHelp', smaller, never zero: Part 2, item 5), a done skill, the quest, a launch. XP only
- *    ever goes up: an unknown kind adds nothing, and nothing is taken away.
+ *  - xp(meta, kind) -> meta with the XP for an attempt, a problem solved with no help ('solvedAlone') or with help
+ *    ('solvedWithHelp', smaller, never zero: Part 2, item 5), a done skill, the quest, a launch. XP only ever goes
+ *    up: an unknown kind (the old 'fixed' of before step D2 is one) adds nothing, and nothing is taken away.
  *  - namedXp(meta, comparisons, given) -> { meta, xp }: the XP for naming the skills of a problem (Part B): `xp.named`
  *    per match, `xp.namedClose` per close pick, capped at `namedCap` per problem (given: the XP it earned already).
  *  - dayDone(meta, today) -> meta after a day with a problem solved: the streak goes on (a missed day uses a freeze

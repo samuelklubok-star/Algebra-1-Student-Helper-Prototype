@@ -6,6 +6,7 @@
  *    middle of the NYSED range in src/tree-config.js; "Regents ready" from done skills;
  *  - the path: open skills first, bigger Regents share first, never a done or coming-soon skill;
  *  - XP for each kind; the streak day by day, freeze days used and earned, a lapsed streak; nothing given is changed;
+ *  - step D2: `fixed` is not a kind, and a slip fixed alone then solved earns what a clean solve earns (2 + 10);
  *  - abilities by skill, the rocket's parts, the bosses (locked, ready, launched), the quest;
  *  - every boss problem is original (not a practice problem), and the engine finishes it with a worked answer;
  *  - every ability and launch has a bit in the save code;
@@ -247,9 +248,23 @@ ok(!/document|window\.|localStorage|fetch\(|Date\.now|new Date\(\)/.test(src), '
   ok(X.solvedWithHelp > 0 && X.solvedWithHelp < X.solvedAlone, 'a solve with help earns less than one on your own, but never zero');
   ok(Object.keys(X).every((k) => typeof X[k] === 'number' && X[k] > 0), `no XP kind is zero or negative (${Object.keys(X).map((k) => k + ' ' + X[k]).join(', ')})`);
   ok(GM.xp(m0, 'solved').xp === m0.xp && GM.xp(m0, 'hint').xp === m0.xp, 'an unknown kind (the old `solved`, a hint) adds nothing and takes nothing');
+  // Step D2: the `fixed` kind (a flagged line fixed with no help, once 10) is gone, deleted and not set to 0. A slip
+  // fixed alone and then solved earns the first check and the solve, the same as a clean solve and never more.
+  ok(!Object.prototype.hasOwnProperty.call(X, 'fixed') && X.attempt === 2, `XP: \`fixed\` is not a kind, and \`attempt\` stays at 2 (${JSON.stringify(X)})`);
+  ok(GM.xp(m0, 'fixed').xp === m0.xp, 'xp(): the old `fixed` kind adds nothing and takes nothing');
+  const run = (kinds) => kinds.reduce((m, k) => GM.xp(m, k), m0).xp - (m0.xp || 0);
+  const cleanSolve = run(['attempt', 'solvedAlone']), fixedAlone = run(['attempt', 'fixed', 'solvedAlone']), helped = run(['attempt', 'solvedWithHelp']);
+  ok(cleanSolve === X.attempt + X.solvedAlone && cleanSolve === 12, `a clean solve earns its first check and the solve: 2 + 10 = 12 (${cleanSolve})`);
+  ok(fixedAlone === 12 && fixedAlone === cleanSolve, `a slip fixed alone, then solved, earns exactly what a clean solve earns, never more (${fixedAlone} and ${cleanSolve})`);
+  ok(helped === X.attempt + X.solvedWithHelp && helped > 0 && helped < cleanSolve, `a solve with help still earns its check and the smaller amount (${helped}), below a clean solve`);
+  // the page asks for no XP on a fix, and no string promises any (src/app.js, src/strings.js, both languages)
+  const appSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8'), STRINGS = require('../src/strings.js');
+  ok(!/gameXp\(\s*['"]fixed['"]\s*\)/.test(appSrc) && /gameXp\('attempt'\)/.test(appSrc), 'src/app.js: no gameXp(\'fixed\') call; the first check still earns its attempt XP');
+  ok(['en', 'es'].every((l) => !('game-xp-with-fix' in STRINGS[l]) && typeof STRINGS[l]['game-xp-with-check'] === 'string'), 'the string game-xp-with-fix is gone in both languages; game-xp-with-check stays');
+  ok(['en', 'es'].every((l) => Object.keys(STRINGS[l]).filter((k) => /^(game-xp|hud-xp)/.test(k)).every((k) => !/\bfix|correg|arregl/i.test(STRINGS[l][k]))), 'no XP line promises XP for fixing, in English or Spanish');
   // 400 random kinds in a row, with and without help: XP never goes down
   let m = m0, down = 0, expected = m0.xp || 0;
-  const KINDS = Object.keys(X).concat(['hint', 'solved', 'example', 'picture']);
+  const KINDS = Object.keys(X).concat(['hint', 'solved', 'fixed', 'example', 'picture']);
   for (let i = 0; i < 400; i++) { const k = KINDS[(i * 7 + 3) % KINDS.length], n = GM.xp(m, k); if (n.xp < m.xp) down++; expected += X[k] || 0; m = n; }
   ok(down === 0 && m.xp === expected && m.xp > 0, `XP never goes down over 400 events (${m.xp} XP, expected ${expected}, ${down} drops)`);
   // the rocket's upgrades
