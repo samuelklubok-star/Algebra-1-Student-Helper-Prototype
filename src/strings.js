@@ -1424,7 +1424,7 @@
     // on your own" with "How sure are you about this answer?" before Check, "Stop for now" / "Keep going", and the
     // closing screen (one sentence about the last question, with the word "today"; never a count of right answers).
     'ss-aria': 'Today’s session',
-    'ss-start': 'Start today’s session',
+    'ss-start': 'Start today’s session', 'ss-start-short': 'Start',
     'ss-intro': 'Today’s skill: {skill}. First an example, then some practice, then one more on your own.',
     'ss-intro-short': 'Today’s skill: {skill}. The steps are listed below.',
     'ss-not-today': 'Not today',
@@ -3273,7 +3273,7 @@
     'rv-close': 'Cerrar',
     // "Today's session" (six improvements, Part 2, item 5): the same keys as in English
     'ss-aria': 'Sesión de hoy',
-    'ss-start': 'Empezar la sesión de hoy',
+    'ss-start': 'Empezar la sesión de hoy', 'ss-start-short': 'Empezar',
     'ss-intro': 'La habilidad de hoy: {skill}. Primero un ejemplo, luego práctica y al final uno más por tu cuenta.',
     'ss-intro-short': 'La habilidad de hoy: {skill}. Los pasos están abajo.',
     'ss-not-today': 'Hoy no',

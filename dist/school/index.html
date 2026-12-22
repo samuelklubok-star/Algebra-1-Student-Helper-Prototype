@@ -102,8 +102,9 @@
   --dur-solve: 600ms;
   --dur-skill: 1400ms;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
-  --row: 3rem;
-  --gutter: 3.5rem;
+  --row: 3.5rem;
+  --gutter: 5.25rem;
+  --side-w: 27.5rem;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -1931,21 +1932,6 @@ body:has(> .page--app) { background: var(--desk); }
 #view-practice { display: flex; flex-direction: column; gap: var(--space-5); }
 .page--app #main { container: app / inline-size; }
 @media (min-width: 64rem) { .page--app { --page-col: 80rem; } }
-@container app (min-width: 72rem) {
-  #view-practice { display: grid; grid-template-columns: 13rem minmax(0, 1fr); grid-template-rows: repeat(12, auto) 1fr; column-gap: var(--space-6); row-gap: 0; align-items: start; }
-  #view-practice > * { grid-column: 2; margin-bottom: var(--space-5); }
-  #view-practice > #pick-panel:not([data-wide]) { grid-column: 1; grid-row: 1 / -1; position: sticky; top: var(--space-4); max-height: calc(100vh - 2rem); overflow: auto; padding: var(--space-2) var(--space-2) var(--space-4) 0; margin-bottom: 0; }
-  #pick-panel:not([data-wide]) .tabs, #pick-panel:not([data-wide]) #mode-tabs { flex-direction: column; flex-wrap: nowrap; gap: 0; }
-  #pick-panel:not([data-wide]) .tab { width: 100%; justify-content: flex-start; border: 0; border-left: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; padding: var(--space-1) var(--space-2); min-height: 44px; font-weight: 600; font-size: var(--t-sm); color: var(--ink-2); }
-  #pick-panel:not([data-wide]) .tab[aria-selected="true"] { border-left-color: var(--go); background: none; box-shadow: none; color: var(--ink); }
-  #pick-panel:not([data-wide]) .tab:hover:not([aria-selected="true"]) { background: none; color: var(--ink); border-left-color: var(--rule-strong); }
-  #pick-panel:not([data-wide]) .problems { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--rule); margin-top: var(--space-2); }
-  #pick-panel:not([data-wide]) .problem-btn { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); position: relative; font-size: var(--t-xs); }
-  #pick-panel:not([data-wide]) .problem-btn:hover { box-shadow: none; background: var(--go-soft); }
-  #pick-panel:not([data-wide]) .problem-btn[aria-pressed="true"] { background: none; box-shadow: none; color: var(--ink); font-weight: 700; }
-  #pick-panel:not([data-wide]) .problem-btn[aria-pressed="true"]::before { content: '\25B8'; content: '\25B8' / ''; position: absolute; left: 0; top: var(--space-2); color: var(--go); }
-  #pick-panel:not([data-wide]) .pick-fold__note { padding-left: 0; margin: 0; }
-}
 #pick-panel { gap: var(--space-2); }
 #pick-panel > .step-title { font-size: var(--t-md); color: var(--ink-2); }
 .page--app .pick-fold > summary { font-family: var(--font-body); font-weight: 600; font-size: var(--t-sm); }
@@ -2019,16 +2005,6 @@ body:has(> .page--app) { background: var(--desk); }
 #feedback { gap: var(--space-3); padding: var(--space-4) var(--space-4) 0 min(calc(var(--gutter) + var(--space-4)), 18vw); }
 #feedback-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 #feedback-body:empty { display: none; }
-@container app (min-width: 57rem) {
-  #work { --margin-w: clamp(21rem, calc(100% - 39rem), 31rem); padding-inline-end: var(--margin-w); min-height: var(--work-min, auto); }
-  #view-practice > :not(#pick-panel) { max-width: 70rem; }
-  #work::after { content: ''; position: absolute; top: 0; bottom: 0; right: var(--margin-w); width: 1px; background: var(--rule); pointer-events: none; }
-  #work > #feedback { position: absolute; top: var(--flag-y, 9rem); right: 0; width: var(--margin-w); margin: 0; padding: 0 var(--space-5) var(--space-4); }
-  #work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-end: var(--space-5); }
-  #work > .sheet-head { position: absolute; top: var(--space-3); right: var(--space-3); padding: 0; z-index: 2; }
-  #work > .sheet-head .sheet-more[open] { position: relative; }
-  #work:has(> .sheet-head .sheet-more[open]) > .sheet-head { left: auto; }
-}
 @media (prefers-reduced-motion: no-preference) {
   @container app (min-width: 57rem) {
     #feedback-body > .verdict, #feedback-body > .coach, #feedback-body > .look-box { animation: note-in var(--dur-quick) var(--ease-out) both; }
@@ -2094,10 +2070,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .explain-fb[data-verdict="good"] { background: none; border-left-color: var(--ok); }
 .page--app .cele__badge { background: none; border: 0; width: auto; height: auto; color: var(--ok); }
 .page--app .ss { border: 0; border-block: 1px solid var(--rule); border-radius: 0; background: none; box-shadow: none; padding: var(--space-3) 0; margin: 0; }
-.page--app #ss-box:not([data-mode="run"]) > .ss-head { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
-.page--app #ss-box:not([data-mode="run"]) .ss-title { font-size: var(--t-lg); font-weight: 700; flex: none; }
-.page--app #ss-box:not([data-mode="run"]) .ss-note { flex: 1 1 18rem; min-width: 0; color: var(--ink-2); }
-.page--app #ss-box:not([data-mode="run"]) .ss-acts { flex: 0 1 auto; max-width: 100%; flex-wrap: wrap; align-items: center; }
 .page--app .ss-opt { margin: calc(-1 * var(--space-4)) 0 0; }
 .page--app .ss-opt .ss-acts { align-items: baseline; }
 .page--app .ss-opt__item { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); }
@@ -2152,27 +2124,9 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .lost-next__text { font-family: var(--font-body); }
 @media (forced-colors: active) { .page--app .lost-panel { border-inline-start-color: CanvasText; } .page--app .lost-line[aria-expanded="true"] { box-shadow: none; } }
 .page--app .class-bar { background: none; border: 0; border-block: 1px solid var(--rule); border-radius: 0; padding-inline: 0; }
-@container app (min-width: 57rem) {
-  #work:has(#feedback-body > .verdict--ok) { min-height: auto; }
-  #work > #feedback:has(#feedback-body > .verdict--ok) { position: relative; top: auto; right: auto; width: auto; z-index: 1; margin: var(--space-3) calc(-1 * var(--margin-px, 21rem)) var(--space-3) 0;
-    padding: var(--space-5) var(--space-5) var(--space-4) calc(var(--gutter) + var(--space-4)); background: var(--sheet); border-block: 1px solid var(--rule); }
-  #feedback:has(#feedback-body > .verdict--ok) #feedback-body { display: block; columns: 2; column-gap: var(--space-7); }
-  #feedback:has(#feedback-body > .verdict--ok) #feedback-body > * { break-inside: avoid; margin-bottom: var(--space-3); }
-  #feedback:has(#feedback-body > .verdict--ok) #feedback-body > .tree-note { break-after: column; }
-  #feedback:has(#feedback-body > .verdict--ok) #feedback-body > :is(.nm-offer, .explain, .ck-why, .cl-why) { border-top: 0; padding-top: 0; }
-  #feedback:has(#feedback-body > .verdict--ok) #tree-strip:not(:empty) { margin-left: calc(50% + var(--space-7) / 2); }
-}
 .page--app .problem-line { font-weight: 600; }
 .page--app .problem-line .verb { font-family: var(--font-heading); color: var(--ink); font-weight: 700; }
-@container app (min-width: 72rem) { #pick-panel:not([data-wide]) .pick-fold__note { display: none; } }
 @media (max-width: 39.99rem) {
-  .page--app #ss-box:not([data-mode="run"]) > .ss-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-3); }
-  .page--app #ss-box:not([data-mode="run"]) .ss-acts { display: contents; }
-  .page--app #ss-box:not([data-mode="run"]) .ss-title { grid-column: 1; grid-row: 1; }
-  .page--app #ss-box:not([data-mode="run"]) #ss-start { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: var(--space-1); }
-  .page--app #ss-box:not([data-mode="run"]) .ss-note { grid-column: 1 / -1; grid-row: 2; font-size: var(--t-xs); }
-  .page--app #ss-box:not([data-mode="run"]) #ss-not-today { grid-column: 2; grid-row: 1; justify-self: end; padding-inline: 0; }
-  .page--app #ss-box:not([data-mode="run"]) > .ss-head > :not(.ss-title):not(.ss-note):not(.ss-acts) { grid-column: 1 / -1; }
   .page--app .ss { padding-block: var(--space-2); }
   .page--app .ss-opt { margin-top: calc(-1 * var(--space-4)); }
   .page--app .ss-opt .ss-acts { flex-direction: row; flex-wrap: wrap; column-gap: var(--space-4); row-gap: 0; }
@@ -2184,7 +2138,6 @@ body:has(> .page--app) { background: var(--desk); }
   #work > .sheet-head { position: absolute; top: var(--space-2); right: 0; z-index: 2; padding: 0 var(--space-2); }
   #work > .problem-line { padding-inline-end: 4.5rem; }
 }
-@container app (min-width: 57rem) { #work > .problem-line { margin-inline-end: calc(var(--space-5) - var(--margin-px, 0px)); padding-inline-end: 5rem; } }
 .page--app > #main > #view-tree { width: 100%; max-width: var(--page-col); margin-inline: auto; }
 .page--app .tree-intro, .page--app .tree-scroll-note { display: none; }
 .page--app .tree-panel { gap: var(--space-5); }
@@ -2357,9 +2310,6 @@ body:has(> .page--app) { background: var(--desk); }
   .page--app :is(#regents.rg, .rv, .find, #tree-diag.diag:has(.qc-head, .diag-answer), #view-practice:has(> #work[hidden]) > #ss-box[data-mode="run"]) { --sheet-pad: calc(var(--gutter) + var(--space-3)); --sheet-end: 16px; border-inline: 0; margin-inline: -16px; padding: var(--space-4) var(--sheet-end) var(--space-5) var(--sheet-pad); }
 }
 .page--app .find .find-lines { margin-inline: calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-end)); }
-@container app (min-width: 72rem) {
-  #view-tree #tree-diag.diag:has(.qc-head, .diag-answer) { margin-inline-start: calc(13rem + var(--space-6)); max-width: 66rem; }
-}
 .page--app .exm-card, .page--app .next .example { border-left: 0; padding-left: 0; }
 .page--app .exm-steps { padding-left: 1.75rem; list-style: none; counter-reset: exm; }
 .page--app .exm-steps > li { position: relative; counter-increment: exm; }
@@ -2424,7 +2374,6 @@ body:has(> .page--app) { background: var(--desk); }
 .te-student .te-badge--quest { background: none; border: 0; padding: 0; font-weight: 600; color: var(--ink-2); }
 .te-student .te-badge--quest svg, .te-student .te-badge--quest .te-ico { display: none; }
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
-@container app (min-width: 72rem) { #view-practice > .ss-opt, #view-practice > .pr-save { margin-bottom: var(--space-2); } }
 #work:has(#feedback-body > .verdict--ok):not(:has(#lines.is-stale)) > .check-row .check-hint { display: none; }
 .page--app :is(.hint-tag, .ex-tag, .story-tag, .example-note, .row-badge, .look-box__note, .pm-of, .found__title, .exm-level,
   .lost-note, .lost-legend__key, .qc-open__why, .qc-sample__label, .find-lede, .find-intro, .find-line__mark, .rg-eyebrow, #rg-eyebrow, .rg-part,
@@ -2450,12 +2399,6 @@ body:has(> .page--app) { background: var(--desk); }
 @media (forced-colors: active) { .page--app #lines .row .row-del { opacity: 1; } }
 :root:not(.is-core) .page--app .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
 :root:not(.is-core) .page--app .sheet-tools:not(.keys-shown) > #keys { display: none; }
-@container app (min-width: 57rem) {
-  #work:not(:has(#feedback-body > :not([hidden]))), #work:has(> #feedback[hidden]),
-  #work.is-asking:not(:has(#feedback-body > :not([hidden]):not(.verdict--empty))) { --margin-w: 0px; max-width: 44rem; }
-  #work:not(:has(#feedback-body > :not([hidden])))::after, #work:has(> #feedback[hidden])::after,
-  #work.is-asking:not(:has(#feedback-body > :not([hidden]):not(.verdict--empty)))::after { content: none; }
-}
 .page--app #view-tree .field-note, .page--app .hint-src { font-size: var(--t-xs); }
 @media (forced-colors: active) { .page--app :is(.ask__hint, .which-fb, .find-msg, .rg-note, .rg-end__lines, .own-reading) { border-left: 4px solid CanvasText; padding-left: var(--space-3); } }
 .page--app .masthead { background: var(--night); color: var(--on-night); border-image: linear-gradient(var(--night), var(--night)) fill 0 / 0 / 0 100vmax; margin-top: calc(-1 * var(--space-3)); padding-block: var(--space-2); }
@@ -2516,7 +2459,6 @@ a { color: var(--go-ink); }
   .page--app :is(.rg-choice.is-right, .ask__choice.is-right, .find-choice--still.is-right) { border-color: Highlight; }
 }
 #work.is-solved #btn-check { display: none; }
-#work.is-solved > #feedback { order: 5; }
 .check-row > .check-row__next { margin: 0; display: contents; }
 #work.is-calm :is(#btn-add, #keys-show, #keys, .sheet-more, #btn-next) { display: none; }
 #work.is-calm .row-del { visibility: hidden; }
@@ -2549,6 +2491,186 @@ a { color: var(--go-ink); }
 .page--app #pick-panel:not([data-wide]) .tab { color: var(--go-ink); }
 .page--app #pick-panel:not([data-wide]) .tab[aria-selected="true"] { color: var(--ink); background: var(--go-soft); }
 .page--app #view-practice:not([hidden]) { min-height: calc(100vh - 5rem); }
+.page--app .masthead { column-gap: var(--space-3); row-gap: var(--space-1); }
+.page--app .masthead h1 { order: -2; }
+.page--app .masthead .views { order: -1; align-self: center; flex: none; gap: var(--space-1); padding: var(--space-1); margin: 0 0 0 var(--space-3); background: var(--night-pill); border: 0; border-radius: var(--radius-pill); }
+.page--app .masthead .view-tab { min-height: 44px; margin: 0; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--on-night); font-family: var(--font-body); font-size: var(--t-sm); font-weight: 700; }
+.page--app .masthead .view-tab[aria-selected="true"] { background: var(--on-night); color: var(--night); border: 0; }
+.page--app .masthead .view-tab:hover:not([aria-selected="true"]) { background: color-mix(in srgb, var(--on-night) 14%, transparent); color: var(--on-night); border: 0; }
+.page--app .masthead .view-tab:focus-visible { outline-offset: 2px; }
+@media (forced-colors: active) { .page--app .masthead .views { border: 1px solid CanvasText; } .page--app .masthead .view-tab[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+@media (max-width: 39.99rem) {
+  .page--app .masthead .views { order: 3; margin-left: 0; }
+  .page--app .masthead__tools { order: -1; }
+}
+#view-practice { gap: var(--gap-2); }
+#view-practice > #ss-box { order: -3; }
+#view-practice > #rv-slot-top { order: -2; }
+#view-practice > :is(#pick-panel, #here) { order: -1; }
+#view-practice > :is(#rv-slot-after, #ss-opt, #pr-save, #session) { order: 2; }
+@media (max-width: 39.99rem) { #view-practice > :is(#pick-panel:not([data-wide]), #here) { order: 1; } }
+@media (min-width: 64rem) { .page--app { --page-col: 82.5rem; } }
+.page--app #view-practice:not([hidden]) { min-height: max(calc(100vh - 5rem), var(--side-min, 0px)); }
+@container app (min-width: 66rem) {
+  #view-practice { display: flow-root; }
+  #view-practice > * { margin-bottom: var(--gap-2); margin-inline-end: calc(var(--side-w) + var(--space-5)); }
+  #view-practice > :is(#ss-box:not([data-form="card"]), #rv-slot-top, #pick-panel[data-wide]) { margin-inline-end: 0; clear: both; }
+  #view-practice > :is(#ss-box[data-form="card"], #here, #pick-panel:not([data-wide])) { float: right; clear: right; width: var(--side-w); margin-inline-end: 0; box-sizing: border-box; }
+  #view-practice > :is(#here, #pick-panel:not([data-wide])) { margin-top: 0; }
+  #view-practice > #here:not([hidden]), #view-practice > #here[hidden] + #pick-panel:not([data-wide]) { margin-top: var(--side-push, 0px); }
+  #work { --margin-w: var(--side-w); }
+}
+.page--app #ss-box:not([data-mode="run"]) { display: block; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); margin-top: 0; background: var(--desk-2); border: 1px solid var(--edge); border-radius: var(--radius); }
+.page--app #ss-box:not([data-mode="run"]) > .ss-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--space-4); min-height: 2.75rem; }
+.page--app #ss-box:not([data-mode="run"]) > .ss-head > * { grid-column: 1 / -1; }
+.page--app #ss-box:not([data-mode="run"]) .ss-title { grid-column: 1; grid-row: 1; font-size: var(--t-sm); line-height: 1.25; }
+.page--app #ss-box:not([data-mode="run"]) .ss-note { grid-column: 1; grid-row: 2; min-width: 0; font-size: var(--t-xs); line-height: 1.35; color: var(--ink-2); }
+.page--app #ss-box:not([data-mode="run"]) .ss-stops { grid-column: 2; grid-row: 1 / 3; }
+.page--app #ss-box:not([data-mode="run"]) .ss-acts { grid-column: 3; grid-row: 1 / 3; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin: 0; }
+.page--app #ss-box[data-form="strip"] :is(.ss-kicker, .ss-pips) { display: none; }
+.page--app .ss-stops { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) 0; list-style: none; margin: 0; padding: 0; font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+.page--app .ss-stops__stop { display: flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.page--app .ss-stops__stop:not(:last-child)::after { content: ''; width: 1.25rem; margin: 0 var(--space-2) 0 0; border-top: 2px dashed var(--rule-strong); }
+.page--app .ss-stops__dot { flex: none; width: .75rem; height: .75rem; border-radius: 50%; border: 2px solid var(--rule-strong); background: var(--sheet); }
+.page--app #ss-box[data-form="strip"] .ss-stops { display: none; }
+.page--app #ss-box[data-form="card"] .ss-note__more { display: none; }
+@container app (min-width: 66rem) { .page--app #ss-box[data-form="strip"] .ss-stops { display: flex; flex-wrap: nowrap; } .page--app #ss-box[data-form="strip"] .ss-note__more { display: none; } }
+@media (max-width: 39.99rem) {
+  .page--app #ss-box[data-form="strip"] { padding-inline: var(--space-3) var(--space-2); }
+  .page--app #ss-box[data-form="strip"] > .ss-head { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); }
+  .page--app #ss-box[data-form="strip"] .ss-note__more, .page--app #ss-box[data-form="strip"] .ss-start__rest { display: none; }
+  .page--app #ss-box[data-form="strip"] .ss-acts { display: contents; }
+  .page--app #ss-box[data-form="strip"] :is(#ss-start, #ss-keep-going) { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; min-height: 44px; padding-block: 0; }
+  .page--app #ss-box[data-form="strip"] #ss-not-today { grid-column: 2; grid-row: 2; justify-self: end; min-height: 44px; padding-inline: var(--space-2); }
+  .page--app #ss-box[data-form="strip"] .ss-note { align-self: center; }
+}
+.page--app #ss-box[data-form="card"] { padding: var(--space-4) var(--space-4) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.page--app #ss-box[data-form="card"] > .ss-head { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); min-height: 0; }
+.page--app #ss-box[data-form="card"] .ss-title { font-size: var(--t-lg); }
+.page--app #ss-box[data-form="card"] .ss-note { font-size: var(--t-sm); color: var(--ink); }
+.page--app #ss-box[data-form="card"] .ss-acts { margin: var(--space-1) 0 0; flex-wrap: wrap; }
+.page--app .here__kicker { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--here-ink); }
+.page--app .here__icon { display: inline-grid; flex: none; color: var(--here); }
+.page--app .here__icon svg { width: 1.1rem; height: 1.1rem; }
+.page--app .here__skill { margin: var(--space-1) 0 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--t-lg); line-height: 1.2; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.page--app .pips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+.page--app .pips__pip { flex: none; width: 1.375rem; height: .625rem; border-radius: .3125rem; border: 2px solid var(--rule-strong); }
+.page--app .pips__pip.is-on { background: var(--ok); border-color: var(--ok); }
+@media (forced-colors: active) { .page--app .pips__pip { border-color: CanvasText; } .page--app .pips__pip.is-on { forced-color-adjust: none; background: CanvasText; } .page--app .ss-stops__dot { border-color: CanvasText; } }
+.page--app :is(#here, #pick-panel:not([data-wide])) { padding: var(--space-3) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.page--app #pick-panel:not([data-wide]) { gap: var(--space-2); }
+.page--app #pick-panel:not([data-wide]) .pick-fold > summary { border: 2px solid var(--go); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); min-height: 44px; background: var(--sheet); width: fit-content; max-width: 100%; }
+.page--app #pick-panel:not([data-wide]) .pick-fold > summary:hover { background: var(--go-soft); }
+.page--app #pick-panel:not([data-wide]) .pick-fold[open] > summary { margin-bottom: var(--space-3); }
+.page--app #pick-panel:not([data-wide]) .pick-fold__note { display: none; }
+.page--app #pick-panel:not([data-wide]) .problems { grid-template-columns: minmax(0, 1fr); }
+#view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--rule); box-shadow: none; }
+#view-practice > #here:not([hidden]) + #pick-panel:not([data-wide]) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+@media (max-width: 39.99rem) { #view-practice > #here:not([hidden]):has(+ #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: calc(-1 * var(--gap-2)); } }
+@container app (min-width: 66rem) {
+  #view-practice > #ss-box[data-form="card"]:not([hidden]):has(+ #rv-slot-top[hidden] + #here[hidden] + #pick-panel:not([data-wide]):not([hidden])) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--rule); box-shadow: none; }
+  #view-practice > #ss-box[data-form="card"]:not([hidden]) + #rv-slot-top[hidden] + #here[hidden] + #pick-panel:not([data-wide]) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+}
+#work { gap: 0; padding: 0 0 var(--space-4); background-color: var(--sheet); border-block: 1px solid var(--edge); }
+@media (min-width: 40rem) { #work { padding: 0 0 var(--space-5); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); } }
+#work > .sheet-head { min-height: 0; padding: 0; }
+#work { --text-edge: calc(var(--gutter) + .5rem); }
+#work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-start: var(--text-edge); margin-inline-end: var(--space-5); }
+#work > :is(.sample-undo, .boss-banner, .rg-tasks, .example-note, .which-pick, .ask, .sheet-tools, .gd, .explore-offer, .explore, .ss-sure, .check-row, .next-offer, .help-panel):not([hidden]) { margin-top: var(--space-3); }
+#work > .help-panel:empty { display: none; }
+#work > .help-panel { margin-inline-start: var(--space-5); padding-top: var(--space-3); border-top: 2px solid var(--rule); }
+#work > .problem-line { margin-block: 0; padding: var(--space-4) 0 var(--space-3); min-height: 0; font-size: var(--t-problem); font-weight: 700; line-height: 1.2; text-wrap: wrap; }
+.page--app .problem-line > span > .verb:first-child, .page--app .problem-line > .verb:first-child { display: block; margin-bottom: var(--space-1); font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.page--app .problem-line .math-run { white-space: normal; }
+.page--app .problem-line .math-seg { white-space: nowrap; }
+#work > .speak-area { margin-block: calc(-1 * var(--space-2)) var(--space-2); margin-inline-start: calc(var(--text-edge) - var(--space-3)); }
+#work > .example-note:not([hidden]) { margin-top: 0; padding: 0 0 var(--space-2); }
+@container app (min-width: 48rem) {
+  #work:has(> .speak-area button) > .problem-line { padding-inline-end: 15rem; }
+  #work > .speak-area:has(button) { position: absolute; top: var(--space-3); right: var(--space-4); margin: 0; }
+}
+#work > #lines { border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.page--app .row { min-height: var(--row); border-bottom: 1px solid var(--rule); position: relative; }
+.page--app .row:last-child { border-bottom: 0; }
+.page--app .gutter { position: relative; z-index: 1; grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) 1.625rem; align-items: center; justify-items: end; gap: var(--space-3); padding: 0 var(--space-2) 0 var(--space-2); align-self: stretch; }
+.page--app .num { font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+.page--app .mark { position: relative; z-index: 1; width: 1.625rem; height: 1.625rem; border-radius: 50%; display: grid; place-items: center; }
+.page--app .mark svg { width: 1rem; height: 1rem; stroke-width: 3; }
+.page--app .row { --gpad: var(--space-2); grid-template-rows: minmax(var(--row), auto); }
+.page--app .row::before, .page--app .row::after { content: ''; position: absolute; left: calc(var(--gutter) - var(--gpad) - .8125rem - 2px); width: 0; border-left: 4px dashed var(--rule-strong); pointer-events: none; }
+.page--app .row::before { top: 0; height: calc(var(--row) / 2); }
+.page--app .row::after { top: calc(var(--row) / 2); bottom: -1px; }
+.page--app .row:first-child::before, .page--app .row:last-child::after { content: none; }
+.page--app .row.is-ok + .row:is(.is-ok, .is-wrong, .is-unreadable)::before, .page--app .row.is-ok:has(+ .row:is(.is-ok, .is-wrong, .is-unreadable))::after { border-left: 4px solid var(--ok); }
+.page--app .row.is-ok .mark, .page--app .sheet:not(.is-stale) .row.is-ok .mark { background: var(--ok); color: var(--on-celebrate); }
+.page--app .row.is-wrong .mark, .page--app .row.is-unreadable .mark { width: 1.625rem; height: 1.625rem; background: var(--mark); color: var(--on-mark); box-shadow: 0 0 0 4px var(--mark-soft); }
+.page--app .row:is(.is-unchecked, .is-after, .is-side) .mark { background: var(--sheet); border: 2px dashed var(--rule-strong); color: var(--ink-3); }
+.page--app .row:is(.is-unchecked, .is-after, .is-side) .mark .ico { visibility: hidden; }
+.page--app .sheet.is-stale .row::before, .page--app .sheet.is-stale .row::after { border-left: 4px dashed var(--rule-strong) !important; }
+.page--app .sheet.is-stale .row .mark { background: var(--sheet) !important; border: 2px dashed var(--rule-strong); box-shadow: none; color: var(--ink-3); }
+.page--app .sheet.is-stale .row .mark .ico { visibility: hidden; }
+@media (forced-colors: active) {
+  .page--app .row::before, .page--app .row::after { border-left-color: GrayText !important; }
+  .page--app .row.is-ok + .row:is(.is-ok, .is-wrong, .is-unreadable)::before, .page--app .row.is-ok:has(+ .row:is(.is-ok, .is-wrong, .is-unreadable))::after { border-left-color: CanvasText !important; }
+  .page--app .row .mark { forced-color-adjust: none; background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText; box-shadow: none; }
+  .page--app .row:is(.is-unchecked, .is-after, .is-side) .mark, .page--app .sheet.is-stale .row .mark { border-style: dashed; }
+}
+.page--app .line-input { padding: .5rem .5rem; font-size: var(--t-lg); line-height: 1.5; letter-spacing: .01em; }
+.page--app .look-line--mirror { padding: .5rem .5rem; letter-spacing: .01em; }
+.page--app .row:focus-within:not(.is-wrong) { background: var(--pen-soft); }
+.page--app .row:focus-within .num { color: var(--pen); }
+.page--app .line-input:focus { background: transparent; }
+.page--app .row.is-wrong { background: var(--mark-soft); box-shadow: none; }
+.page--app .row.is-wrong .line-input { color: var(--ink); }
+.page--app .row.is-wrong .row-note { margin: 0 var(--space-2); padding: .3rem .65rem; background: var(--sheet); border: 2px solid var(--mark); border-radius: var(--radius-pill); font-size: var(--t-xs); font-weight: 700; color: var(--warn); line-height: 1.2; }
+.page--app .row.is-after { box-shadow: none; }
+@container sheet (max-width: 29.99rem) { .page--app .row.is-wrong .row-note { width: fit-content; margin: 0 var(--space-2) var(--space-2); } }
+.page--app .sheet-tools { gap: var(--space-1) var(--space-2); position: relative; }
+#work > .sheet-tools { margin-inline-start: calc(var(--text-edge) - var(--space-3)); }
+@container sheet (min-width: 30rem) {
+  .page--app .row-status, .page--app .sheet:not(.is-stale) .row.is-unchecked .row-status--unchecked { display: inline-flex; grid-column: 3; grid-row: 1; margin: 0 var(--space-2); padding: 0; border: 0; background: none; font-size: var(--t-xs); font-weight: 700; }
+  .page--app .row-status .ico { display: none; }
+  .page--app .row-status--ok { color: var(--ok); }
+  .page--app .row-status--unchecked { color: var(--ink-2); }
+  .page--app .row-status__words { text-transform: lowercase; }
+  .page--app .row-status__words::first-letter { text-transform: none; }
+}
+.page--app .sheet-tools > .sheet-more { position: relative; }
+.page--app .check-row { gap: var(--space-2) var(--space-3); padding-top: 0; align-items: center; }
+.page--app #btn-check, .page--app .check-row__next .btn--primary { min-height: 3.25rem; padding-inline: var(--space-6); font-size: var(--t-md); }
+#feedback { gap: var(--space-3); margin: var(--space-4) var(--space-5) 0; padding: 0; }
+#work > #feedback:has(#feedback-body:empty):not(:has(.rg-after:not([hidden]), .tree-strip:not(:empty))) { display: none; }
+#work:is(.note-side, .note-under) > #feedback { padding: var(--space-3) var(--space-4) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); }
+#work:is(.note-side, .note-under) > #feedback:has(.verdict--wrong) { background: var(--warn-soft); border: 2px solid var(--mark); }
+.page--app .verdict--wrong h3 { color: var(--warn); font-size: var(--t-lg); }
+#work.note-side > #feedback { position: absolute; left: calc(100% + var(--space-5) + 1px); top: var(--flag-y, 0px); width: var(--side-w); margin: 0; z-index: 2; }
+#work.note-side > #feedback:has(.verdict--wrong)::after { content: ''; position: absolute; pointer-events: none; left: calc(-1 * var(--space-5) - 3px); width: calc(var(--space-5) + 1px); top: calc(1.75rem - 2px); border-top: 4px solid var(--mark); }
+#work.note-side.note-elbow > #feedback:has(.verdict--wrong)::before { content: ''; position: absolute; pointer-events: none; left: calc(-1 * var(--space-5) - 3px); width: calc(var(--space-5) / 2); top: calc(var(--conn-y, 1.75rem) - 2px); height: calc(1.75rem - var(--conn-y, 1.75rem)); border-top: 4px solid var(--mark); border-right: 4px solid var(--mark); border-top-right-radius: 6px; }
+#work.note-side.note-elbow > #feedback:has(.verdict--wrong)::after { left: calc(-1 * var(--space-5) / 2 - 3px + 4px); width: calc(var(--space-5) / 2 - 3px); }
+@media (forced-colors: active) { #work.note-side > #feedback::before, #work.note-side > #feedback::after { border-color: CanvasText !important; } #work:is(.note-side, .note-under) > #feedback { border-color: CanvasText; } }
+#work.note-under { position: relative; }
+#work.note-under > #lines .row.has-note { margin-bottom: var(--note-h, 0px); }
+#work.note-under > #feedback { position: absolute; left: 0; right: 0; top: var(--flag-y, 0px); margin: 0; border-radius: 0; border-width: 0 0 1px 6px; z-index: 2; }
+#work.note-under > #feedback:has(.verdict--wrong) { border-width: 0 0 1px 6px; border-bottom-color: var(--rule); }
+#work.is-solved > #feedback { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 2px solid var(--rule); margin-inline: var(--text-edge) var(--space-5); }
+@container app (min-width: 48rem) {
+  #work.is-solved #feedback-body { display: block; columns: 2; column-gap: var(--space-7); }
+  #work.is-solved #feedback-body > * { break-inside: avoid; margin-bottom: var(--space-3); }
+  #work.is-solved #feedback-body > .tree-note { break-after: column; }
+  #work.is-solved #feedback-body > :is(.nm-offer, .explain, .ck-why, .cl-why) { border-top: 0; padding-top: 0; }
+}
+@media (prefers-reduced-motion: no-preference) { #work.note-side #feedback-body > :is(.verdict, .coach, .look-box) { animation: note-in var(--dur-quick) var(--ease-out) both; } }
+@media (max-width: 39.99rem) {
+  :root { --gutter: 3.75rem; }
+  #work { --text-edge: var(--space-4); }
+  #work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-end: var(--space-4); }
+  #work > .problem-line { font-size: var(--t-lg); }
+  .page--app .row { --gpad: var(--space-1); }
+  .page--app .gutter { gap: var(--space-2); padding-inline: var(--space-1); }
+  #feedback { margin-inline: var(--space-4); }
+  #work.note-under > #feedback { padding: var(--space-3) var(--space-4) var(--space-4); }
+  #work.is-solved > #feedback { margin-inline: var(--space-4); }
+}
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
@@ -3232,6 +3354,10 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 <div class="page page--app">
   <a class="skip-link" id="skip-work" href="#work" data-i18n="sr-skip-work">Skip to my work</a>
   <header class="masthead">
+    <div class="views" role="tablist" aria-label="Sections" data-i18n-aria="aria-views" id="view-tabs">
+      <button type="button" class="view-tab" role="tab" id="view-tab-practice" disabled data-boot-wait aria-controls="view-practice" aria-selected="true" tabindex="0"><span class="view-tab__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--practice"><path d="M4 20l1-4L15.5 5.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M13.5 7.5l3 3"/></svg></span><span data-i18n="view-practice">Practice</span></button>
+      <button type="button" class="view-tab" role="tab" id="view-tab-tree" disabled data-boot-wait aria-controls="view-tree" aria-selected="false" tabindex="-1"><span class="view-tab__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--tree"><path d="M12 21V7"/><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"/><path d="M12 16l-4.6-4.6"/><path d="M4 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"/><path d="M12 13l4.5-3.7"/><path d="M16 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"/></svg></span><span data-i18n="view-tree">Skill tree</span></button>
+    </div>
     <div class="masthead__top">
       <span class="eyebrow" data-i18n="eyebrow">Algebra 1 &middot; Prototype</span>
       <div class="masthead__tools">
@@ -3250,10 +3376,6 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   <main id="main">
   <p class="school-note" id="school-note" data-i18n="school-note" hidden>Your school turned off the AI coach. The checker and its own hints still work.</p>
   <div class="class-bar" id="class-bar" aria-live="polite" hidden></div>
-  <div class="views" role="tablist" aria-label="Sections" data-i18n-aria="aria-views" id="view-tabs">
-    <button type="button" class="view-tab" role="tab" id="view-tab-practice" disabled data-boot-wait aria-controls="view-practice" aria-selected="true" tabindex="0"><span class="view-tab__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--practice"><path d="M4 20l1-4L15.5 5.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M13.5 7.5l3 3"/></svg></span><span data-i18n="view-practice">Practice</span></button>
-    <button type="button" class="view-tab" role="tab" id="view-tab-tree" disabled data-boot-wait aria-controls="view-tree" aria-selected="false" tabindex="-1"><span class="view-tab__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--tree"><path d="M12 21V7"/><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"/><path d="M12 16l-4.6-4.6"/><path d="M4 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"/><path d="M12 13l4.5-3.7"/><path d="M16 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"/></svg></span><span data-i18n="view-tree">Skill tree</span></button>
-  </div>
 
   <div class="view" id="view-practice" role="tabpanel" aria-labelledby="view-tab-practice">
 
@@ -3263,6 +3385,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   <div class="rv-slot" id="rv-slot-top" hidden></div>
 
 
+
+  <div class="here" id="here" hidden></div>
   <section class="panel" id="pick-panel" aria-labelledby="pick-title">
     <h2 class="step-title" id="pick-title"><span class="step-no" aria-hidden="true">1</span><span data-i18n="step1">Pick a problem</span></h2>
     <div class="tabs" role="tablist" aria-label="Topics" data-i18n-aria="aria-topics" id="topic-tabs"></div>
@@ -3275,6 +3399,28 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   <section class="panel" id="work" aria-labelledby="work-title">
     <div class="sheet-head">
       <h2 class="step-title" id="work-title"><span class="step-no" aria-hidden="true">2</span><span data-i18n="step2">Show your work</span></h2>
+    </div>
+    <div class="sample-undo" id="sample-undo" hidden>
+      <p class="field-note" id="sample-undo-note" role="status"></p>
+      <button type="button" class="btn btn--quiet" id="btn-sample-undo" data-i18n="btn-sample-undo">Bring back my lines</button>
+    </div>
+    <div class="boss-banner" id="boss-banner" hidden>
+      <p class="boss-banner__title" id="boss-banner-title"></p>
+      <p class="field-note" id="boss-banner-note"></p>
+    </div>
+    <p class="problem-line" id="problem-line"></p>
+    <div class="rg-tasks" id="rg-tasks" hidden></div>
+    <div class="speak-area" id="speak-area" hidden>
+      <div class="speak" id="speak-problem" data-speak="problem" hidden></div>
+      <p class="field-note speak-none" id="speak-none" hidden></p>
+    </div>
+    <p class="example-note" id="example-note" hidden></p>
+    <div class="which-pick" id="which-pick" role="group" aria-labelledby="which-pick-title" hidden></div>
+    <div class="ask" id="ask" role="region" aria-label="What is it asking?" data-i18n-aria="ask-aria" hidden></div>
+    <ol class="sheet" id="lines" aria-label="Your steps" data-i18n-aria="aria-steps"></ol>
+    <div class="sheet-tools">
+      <button type="button" class="btn btn--quiet" id="btn-add" disabled data-boot-wait data-i18n="btn-add">+ Add a line</button>
+      <button type="button" class="btn btn--quiet keys-show" id="keys-show" aria-expanded="false" aria-controls="keys"><span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--keys"><path d="M4.5 7h15a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-7A1.5 1.5 0 0 1 4.5 7z"/><path d="M6.6 10.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z" fill="currentColor"/><path d="M11.1 10.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z" fill="currentColor"/><path d="M15.6 10.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z" fill="currentColor"/><path d="M8.5 14h7"/></svg></span><span data-i18n="keys-show">Math keys</span></button>
       <details class="sheet-more" id="sheet-more">
         <summary class="btn btn--quiet sheet-more__sum" id="sheet-more-sum"><span data-i18n="sheet-more">More</span></summary>
         <div class="sheet-more__list" id="sheet-more-list">
@@ -3298,34 +3444,6 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
         </div>
         </div>
       </details>
-    </div>
-    <div class="sample-undo" id="sample-undo" hidden>
-      <p class="field-note" id="sample-undo-note" role="status"></p>
-      <button type="button" class="btn btn--quiet" id="btn-sample-undo" data-i18n="btn-sample-undo">Bring back my lines</button>
-    </div>
-    <div class="boss-banner" id="boss-banner" hidden>
-      <p class="boss-banner__title" id="boss-banner-title"></p>
-      <p class="field-note" id="boss-banner-note"></p>
-    </div>
-    <p class="problem-line" id="problem-line"></p>
-    <div class="rg-tasks" id="rg-tasks" hidden></div>
-    <div class="speak-area" id="speak-area" hidden>
-      <div class="speak" id="speak-problem" data-speak="problem" hidden></div>
-      <p class="field-note speak-none" id="speak-none" hidden></p>
-    </div>
-    <p class="example-note" id="example-note" hidden></p>
-    <div class="which-pick" id="which-pick" role="group" aria-labelledby="which-pick-title" hidden></div>
-    <div class="ask" id="ask" role="region" aria-label="What is it asking?" data-i18n-aria="ask-aria" hidden></div>
-    <ol class="sheet" id="lines" aria-label="Your steps" data-i18n-aria="aria-steps"></ol>
-    <section class="panel margin-note" id="feedback" aria-labelledby="fb-title">
-      <h2 class="step-title" id="fb-title"><span class="step-no" aria-hidden="true">3</span><span data-i18n="step3">Feedback</span></h2>
-      <div id="feedback-body" aria-live="polite"></div>
-      <div class="rg-after" id="rg-after" hidden></div>
-      <div id="tree-strip" class="tree-strip" role="status"></div>
-    </section>
-    <div class="sheet-tools">
-      <button type="button" class="btn btn--quiet" id="btn-add" disabled data-boot-wait data-i18n="btn-add">+ Add a line</button>
-      <button type="button" class="btn btn--quiet keys-show" id="keys-show" aria-expanded="false" aria-controls="keys"><span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--keys"><path d="M4.5 7h15a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-7A1.5 1.5 0 0 1 4.5 7z"/><path d="M6.6 10.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z" fill="currentColor"/><path d="M11.1 10.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z" fill="currentColor"/><path d="M15.6 10.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z" fill="currentColor"/><path d="M8.5 14h7"/></svg></span><span data-i18n="keys-show">Math keys</span></button>
       <div class="keys" id="keys" role="group" aria-label="Insert a math symbol" data-i18n-aria="aria-keys"></div>
     </div>
     <div class="gd" id="grid-panel" role="region" aria-labelledby="gd-title" hidden></div>
@@ -3342,7 +3460,15 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <span class="check-hint" data-i18n="check-hint">Press Enter for a new line.</span>
     </div>
     <p class="next-offer" id="next-offer" role="status" aria-live="polite" hidden></p>
+    <div class="help-panel" id="help-panel"></div>
+    <section class="panel margin-note" id="feedback" aria-labelledby="fb-title">
+      <h2 class="step-title" id="fb-title"><span class="step-no" aria-hidden="true">3</span><span data-i18n="step3">Feedback</span></h2>
+      <div id="feedback-body" aria-live="polite"></div>
+      <div class="rg-after" id="rg-after" hidden></div>
+      <div id="tree-strip" class="tree-strip" role="status"></div>
+    </section>
   </section>
+
 
 
   <div class="rv-slot" id="rv-slot-after" hidden></div>
@@ -17986,7 +18112,7 @@ StepCheckBoot.add("strings.js", (function () {
     'rv-stopped': 'You stopped the review. What you answered still counts.',
     'rv-close': 'Close',
     'ss-aria': 'Today’s session',
-    'ss-start': 'Start today’s session',
+    'ss-start': 'Start today’s session', 'ss-start-short': 'Start',
     'ss-intro': 'Today’s skill: {skill}. First an example, then some practice, then one more on your own.',
     'ss-intro-short': 'Today’s skill: {skill}. The steps are listed below.',
     'ss-not-today': 'Not today',
@@ -19766,7 +19892,7 @@ StepCheckBoot.add("strings.js", (function () {
     'rv-stopped': 'Paraste el repaso. Lo que respondiste sí cuenta.',
     'rv-close': 'Cerrar',
     'ss-aria': 'Sesión de hoy',
-    'ss-start': 'Empezar la sesión de hoy',
+    'ss-start': 'Empezar la sesión de hoy', 'ss-start-short': 'Empezar',
     'ss-intro': 'La habilidad de hoy: {skill}. Primero un ejemplo, luego práctica y al final uno más por tu cuenta.',
     'ss-intro-short': 'La habilidad de hoy: {skill}. Los pasos están abajo.',
     'ss-not-today': 'Hoy no',
@@ -37204,6 +37330,41 @@ StepCheckBoot.add("app.js", (function () {
     });
     return frag;
   }
+  function mathBreaks(root) {
+    var SIGNS = '=+−<>≤≥±', depth = 0;
+    var cut = function (s) {
+      var out = [], start = 0, i, ch;
+      for (i = 0; i < s.length; i++) {
+        ch = s.charAt(i);
+        if (ch === '(' || ch === '[') depth++;
+        else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+        else if (depth === 0 && ch === ' ' && i > start && SIGNS.indexOf(s.charAt(i + 1)) >= 0 && s.charAt(i + 2) === ' ') { out.push(s.slice(start, i)); start = i + 1; }
+      }
+      out.push(s.slice(start));
+      return out;
+    };
+    var runs = root.querySelectorAll('.math-run'), targets = runs.length ? Array.prototype.slice.call(runs) : [], r, k;
+    Array.prototype.forEach.call(root.querySelectorAll('span'), function (sp) {
+      if (sp.classList.contains('math-run') || sp.classList.contains('verb') || sp.classList.contains('story') || sp.closest('.math-run, .verb, .story, button')) return;
+      if (Array.prototype.some.call(sp.childNodes, function (n) { return n.nodeType === 3 && /\s[=+−<>≤≥±]\s/.test(n.nodeValue); })) targets.push(sp);
+    });
+    for (r = 0; r < targets.length; r++) {
+      var host = targets[r], kids = Array.prototype.slice.call(host.childNodes), seg = null;
+      if (host.querySelector('.math-seg')) continue;
+      depth = 0;
+      var open = function () { if (!seg) { seg = h('span', { class: 'math-seg' }); host.appendChild(seg); } return seg; };
+      for (k = 0; k < kids.length; k++) host.removeChild(kids[k]);
+      for (k = 0; k < kids.length; k++) {
+        var n = kids[k];
+        if (n.nodeType !== 3) { if (n.nodeType === 1 && (n.tagName === 'SUP' || n.tagName === 'SUB')) open().appendChild(n); else { seg = null; host.appendChild(n); } continue; }
+        var parts = cut(n.nodeValue), j;
+        for (j = 0; j < parts.length; j++) {
+          if (j > 0) { seg = null; host.appendChild(document.createTextNode(' ')); }
+          if (parts[j]) open().appendChild(document.createTextNode(parts[j]));
+        }
+      }
+    }
+  }
   function powersInto(into, s) {
     var buf = '';
     var flush = function () { if (buf) { into.appendChild(document.createTextNode(buf)); buf = ''; } };
@@ -37720,10 +37881,16 @@ StepCheckBoot.add("app.js", (function () {
       else if ((PF.pick || key !== PF.key) && !mode) { fold.open = false; PF.picked = true; }
     }
     PF.keepOpen = false; PF.pick = false; PF.topic = topic; PF.key = key; PF.sess = sess; PF.declined = !!(SSN && SSN.declined);
-    $('pick-fold-sum').textContent = sess && !PF.picked ? t('pk-first') : t('pk-again');
+    pfSum();
     $('mode-fold-sum').textContent = t('pk-modes');
     var pfNote = $('pick-fold-note');
     if (pfNote) { pfNote.textContent = t('pk-note'); pfNote.hidden = fold.open; }
+  }
+  function pfSum() {
+    var sum = $('pick-fold-sum'), box = $('ss-box');
+    if (!sum || !PF.made) return;
+    var words = pfSessionCard() && !PF.picked && box.getAttribute('data-form') !== 'strip' ? t('pk-first') : t('pk-again');
+    if (sum.textContent !== words) sum.textContent = words;
   }
   function pfReveal(el) {
     for (var p = el && el.parentNode; p; p = p.parentNode) if (p.tagName === 'DETAILS' && !p.open) p.open = true;
@@ -37790,6 +37957,7 @@ StepCheckBoot.add("app.js", (function () {
     if (wp) { el.appendChild(glMark(h('span', { class: 'story', text: problemWords(wp).story }), glMainData())); var inC = inStoryChoices(wp); if (inC) el.appendChild(inC); }
     else if (text) { var pr = practice(state.problemId); el.appendChild(glMark(problemNodes(text, pr && pr.text === text ? pr.textEs : null), glMainData(), coreOn() ? { skip: (NXC.glossary && NXC.glossary.problemSkip) || [] } : null)); }
     else el.appendChild(h('span', { class: 'verb', text: t('type-own') }));
+    if (!wp && text) mathBreaks(el);
     var note = $('example-note');
     note.hidden = !state.sampleShown;
     if (state.sampleShown) {
@@ -37808,7 +37976,8 @@ StepCheckBoot.add("app.js", (function () {
 
   function calmOn() { var c = window.StepCheckLookConfig; return !!(c && c.practice && c.practice.calmSample) && !coreOn(); }
   function calmNow() { return !!(state.sampleShown && state.calm && calmOn()); }
-  function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); }
+  function openingNow() { return !!(state.sampleShown && state.calm && state.opening) && !coreOn(); }
+  function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); ssFormSync(); }
 
   function resetWork(lines, sample, opened) {
     rgKeepLines();
@@ -37823,6 +37992,7 @@ StepCheckBoot.add("app.js", (function () {
     state.result = null; state.stale = false; state.hint = null; state.hintsWere = null; state.explain = null; state.confirm = null; state.ckWhy = null;
     state.unclear = {}; state.fromModel = {}; state.prefilled = {}; state.sampleShown = !!sample;
     state.calm = !!sample;
+    state.opening = !!(sample && opened);
     state.look = null; state.lookSpan = null; state.after = {}; state.edited = false; state.warm = null;
     state.next = null; state.copied = {}; state.example = null;
     state.strip = null;
@@ -38518,8 +38688,8 @@ StepCheckBoot.add("app.js", (function () {
   }
   function marginRow() {
     var r = state.result;
-    if (!r || !r.ok) return null;
-    var k = r.state === 'wrong' ? r.firstWrong : r.state === 'unreadable' ? r.firstUnreadable : (r.state === 'complete' || r.state === 'incomplete') ? state.lines.length - 1 : -1;
+    if (!r || !r.ok || state.stale) return null;
+    var k = r.state === 'wrong' ? r.firstWrong : r.state === 'unreadable' ? r.firstUnreadable : r.state === 'incomplete' ? state.lines.length - 1 : -1;
     return k >= 0 ? $('row-' + k) : null;
   }
   function marginSet(work, name, value) {
@@ -38528,15 +38698,49 @@ StepCheckBoot.add("app.js", (function () {
   }
   function marginPlace() {
     lookMirrorFit();
-    var work = $('work'), fb = $('feedback'), lines = $('lines');
+    var work = $('work'), fb = $('feedback'), lines = $('lines'), view = $('view-practice');
     if (!work || !fb || !lines) return;
-    if (work.hidden || fb.hidden || !marginWide()) { marginSet(work, '--flag-y', null); marginSet(work, '--work-min', null); marginSet(work, '--margin-px', null); return; }
-    var anchor = marginRow() || lines, top = anchor.getBoundingClientRect().top - work.getBoundingClientRect().top;
-    var y = Math.max(0, Math.round(top)) + 'px', min = Math.round(Math.max(0, top) + fb.offsetHeight + 48) + 'px';
-    var mpx = getComputedStyle(work).paddingRight;
-    marginSet(work, '--flag-y', y);
-    marginSet(work, '--work-min', min);
-    marginSet(work, '--margin-px', mpx);
+    var row = work.hidden || fb.hidden || !$('feedback-body').firstChild ? null : marginRow(), wide = marginWide(), calm = openingNow();
+    var mode = !row ? 'flow' : wide ? 'side' : calm ? 'flow' : 'under', i, rows = lines.children;
+    for (i = 0; i < rows.length; i++) if (rows[i] !== row || mode !== 'under') rows[i].classList.remove('has-note');
+    if (mode !== 'side') work.classList.remove('note-elbow');
+    work.classList.toggle('note-side', mode === 'side');
+    work.classList.toggle('note-under', mode === 'under');
+    marginSet(work, '--work-min', null); marginSet(work, '--margin-px', null);
+    if (mode === 'flow') { marginSet(work, '--flag-y', null); marginSet(work, '--conn-y', null); marginSet(work, '--note-h', null); if (view) { marginSet(view, '--side-min', null); marginSet(view, '--side-push', null); } return; }
+    var wr = work.getBoundingClientRect(), rr = row.getBoundingClientRect(), bw = parseFloat(getComputedStyle(work).borderTopWidth) || 0;
+    if (mode === 'under') {
+      row.classList.add('has-note');
+      marginSet(work, '--flag-y', Math.round(rr.bottom - wr.top - bw) + 'px');
+      marginSet(work, '--note-h', Math.ceil(fb.offsetHeight) + 'px');
+      marginSet(work, '--conn-y', null);
+      if (view) { marginSet(view, '--side-min', null); marginSet(view, '--side-push', null); }
+      return;
+    }
+    var top = Math.max(0, rr.top - wr.top - bw), gap = 16, fbH = fb.offsetHeight, pushWas = view ? parseFloat(view.style.getPropertyValue('--side-push')) || 0 : 0;
+    var cTop = null, cBottom = null;
+    ['ss-box', 'here', 'pick-panel'].forEach(function (id) {
+      var el = $(id);
+      if (!el || el.hidden || !el.getClientRects().length) return;
+      var er = el.getBoundingClientRect();
+      if (er.left < wr.right - 1) return;
+      if (cTop === null) cTop = er.top - wr.top - bw - (id === 'ss-box' ? 0 : pushWas);
+      cBottom = er.bottom - wr.top - bw - pushWas;
+    });
+    var y = top, push = 0;
+    if (cTop !== null) {
+      if (calm) y = Math.max(top, cBottom + gap);
+      else if (top < cBottom + gap) push = Math.max(0, top + fbH + gap - cTop);
+    }
+    y = Math.round(y); push = Math.round(push);
+    marginSet(work, '--flag-y', y + 'px');
+    work.classList.toggle('note-elbow', y > Math.round(top));
+    marginSet(work, '--conn-y', y > Math.round(top) ? Math.round(top + rr.height / 2 - y) + 'px' : null);
+    marginSet(work, '--note-h', null);
+    if (view) {
+      marginSet(view, '--side-push', push ? push + 'px' : null);
+      marginSet(view, '--side-min', Math.ceil(wr.top - view.getBoundingClientRect().top + bw + y + fbH + 24) + 'px');
+    }
   }
   function marginSoon() {
     if (MARGIN.frame) return;
@@ -38548,7 +38752,7 @@ StepCheckBoot.add("app.js", (function () {
     MARGIN.ro = false;
     if (window.ResizeObserver) {
       MARGIN.ro = new ResizeObserver(marginSoon);
-      ['problem-line', 'lines', 'feedback'].forEach(function (id) { if ($(id)) MARGIN.ro.observe($(id)); });
+      ['problem-line', 'lines', 'feedback', 'pick-panel', 'ss-box', 'here'].forEach(function (id) { if ($(id)) MARGIN.ro.observe($(id)); });
     }
     window.addEventListener('resize', marginSoon);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(marginSoon, function () {  });
@@ -39768,8 +39972,9 @@ StepCheckBoot.add("app.js", (function () {
       renderFeedback();
     });
   }
+  function helpHost() { var hp = $('help-panel'); return hp && !coreOn() ? hp : $('feedback-body'); }
   function pmLand(sel) {
-    var el = $('feedback-body').querySelector(sel);
+    var el = $('feedback-body').querySelector(sel) || (helpHost() !== $('feedback-body') ? helpHost().querySelector(sel) : null);
     if (!el) return;
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
     el.focus();
@@ -40523,20 +40728,22 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   function renderFeedback() {
-    var body = $('feedback-body'), active = document.activeElement, fk = active && body.contains(active) ? active.getAttribute('data-fk') : null;
+    var body = $('feedback-body'), help = helpHost(), active = document.activeElement, fk = active && (body.contains(active) || help.contains(active)) ? active.getAttribute('data-fk') : null;
     renderFeedbackBox(body);
+    if (help !== body) clear(help);
     checkRowNext(body);
     var warmUp = !!body.querySelector('.warm'), from = document.activeElement;
     $('work').classList.toggle('is-warm', warmUp);
     if (warmUp && from && from.closest && from.closest('.check-row')) focusEl(body.querySelector('#warm-input') || body.querySelector('.warm button'));
     dataPlotRender();
-    renderNextPanel(body);
-    renderExamplePanel(body);
+    renderNextPanel(help);
+    renderExamplePanel(help);
     renderStrip();
+    hereRender();
     rgAfterRender();
     doorRender();
-    if (fk && !body.contains(document.activeElement)) {
-      var land = body.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
+    if (fk && !body.contains(document.activeElement) && !help.contains(document.activeElement)) {
+      var land = body.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]') || help.querySelector('[data-fk="' + fk.replace(/"/g, '') + '"]');
       if (land) land.focus();
     }
     marginInit(); marginPlace();
@@ -42125,7 +42332,7 @@ StepCheckBoot.add("app.js", (function () {
       if (hs.length) return raRead([hs[hs.length - 1]], '.hint-tag, .hint-src, .lost-note, .lost-panel');
       return raRead([$('feedback-body').querySelector('.verdict'), c.querySelector('figcaption')]);
     },
-    example: function () { return raRead([$('feedback-body').querySelector('.exm .exm-card')], '.lost-note, .lost-panel'); },
+    example: function () { return raRead([helpHost().querySelector('.exm .exm-card')], '.lost-note, .lost-panel'); },
     lost: function () { return lostReadText(); },
     checkup: function () { var el = $('tree-diag'); return el && !el.hidden ? raRead([el], '.diag-count, .qc-region, .qc-choices, .qc-foot, .qc-open-load, .qc-done-acts, .keys, .diag-actions, .diag-note') : ''; },
     find: function () {
@@ -45590,11 +45797,11 @@ StepCheckBoot.add("app.js", (function () {
   }
   function ssWay() {
     if (!ssReady()) return { way: null, target: null, full: false };
-    if (SSN.st) return { way: 'session', target: SSN.st.plan.target, full: SSN.st.plan.kind === 'full' };
+    if (SSN.st) return { way: 'session', target: SSN.st.plan.target, full: SSN.st.plan.kind === 'full', line: SSN.st.plan.line };
     var way = SS.primary({ doneCount: tree.cat.ids.filter(isDoneId).length, codeLoaded: !!tree.codeLoaded, checkup: ssCheckup() });
     if (way !== 'session') return { way: way, target: null, full: false };
     var tg = ssTarget(), plan = tg ? SS.plan(ssGather(tg, false)) : null;
-    return plan && plan.ok ? { way: 'session', target: tg, full: plan.kind === 'full' } : { way: null, target: null, full: false };
+    return plan && plan.ok ? { way: 'session', target: tg, full: plan.kind === 'full', line: plan.line } : { way: null, target: null, full: false };
   }
   function ssPrimaryNow() { return ssWay().way; }
   function ssReviewCard(tab, justLoaded) {
@@ -45808,6 +46015,7 @@ StepCheckBoot.add("app.js", (function () {
     box.setAttribute('data-mode', on ? 'run' : W.way || 'none');
     box.setAttribute('aria-label', t('ss-aria'));
     box.setAttribute('data-folded', !on && rgOn() ? 'true' : 'false');
+    ssFormSync();
     if (on) ssHeadRun(head, v);
     else if (W.way === 'session') ssHeadEntry(head, v, W);
     ssOptRender(on);
@@ -45820,6 +46028,48 @@ StepCheckBoot.add("app.js", (function () {
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
   function ssLinkQuiet(on) { return !on && state.topic === 'link' && linkOn(); }
+  function ssForm() {
+    var box = $('ss-box'), v = ssView();
+    if (!box || box.getAttribute('data-mode') !== 'session' || (v && v.paused) || SSN.declined || rgOn()) return 'strip';
+    return openingNow() ? 'card' : 'strip';
+  }
+  function ssFormSync() {
+    var box = $('ss-box');
+    if (!box) return;
+    var f = ssForm();
+    if (box.getAttribute('data-form') !== f) { box.setAttribute('data-form', f); pfSum(); checkLook(); marginSoon(); }
+    hereRender();
+  }
+  function ssStops(lineIds) {
+    var ol = h('ol', { class: 'ss-stops', id: 'ss-stops' });
+    (lineIds || []).forEach(function (x) { var key = SS.keys.steps[x.id || x]; if (key) ol.appendChild(h('li', { class: 'ss-stops__stop', 'data-step': x.id || x }, h('span', { class: 'ss-stops__dot', 'aria-hidden': 'true' }), h('span', { text: t(key) }))); });
+    return ol.firstChild ? ol : null;
+  }
+  function ownPips(id, cls) {
+    if (!id || !progReady()) return null;
+    var v = PG.view(tree.cat, tree.prog, id, today());
+    if (!v || !v.need) return null;
+    var n = Math.min(v.clean, v.need), p = h('p', { class: 'pips ' + (cls || ''), 'data-n': String(n), 'data-need': String(v.need) }), i;
+    for (i = 0; i < v.need; i++) p.appendChild(h('span', { class: 'pips__pip' + (i < n ? ' is-on' : ''), 'aria-hidden': 'true' }));
+    p.appendChild(h('span', { class: 'pips__words', text: t('tx-own', { n: n, need: v.need }) }));
+    return p;
+  }
+  function hereRender() {
+    var el = $('here');
+    if (!el) return;
+    var box = $('ss-box'), card = !!box && !box.hidden && box.getAttribute('data-form') === 'card';
+    var sheet = $('work') && !$('work').hidden;
+    var skills = sheet && recReady() && featureOn('tree') && !pfIsMode(state.topic) && state.topic !== 'regents' ? attemptSkills() : [], id = skills && skills.length ? skills[0] : null;
+    var sig = card || !id ? '' : id + '|' + lang + '|' + (function () { var v = progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null; return v ? Math.min(v.clean, v.need) + '/' + v.need : ''; }());
+    if (el.getAttribute('data-sig') === sig) return;
+    el.setAttribute('data-sig', sig);
+    clear(el);
+    el.hidden = !sig;
+    if (!sig) return;
+    el.appendChild(h('p', { class: 'here__kicker' }, iconAs('pin', 'here__icon'), h('span', { text: t('tx-here') })));
+    el.appendChild(h('p', { class: 'here__skill', id: 'here-skill', text: skillName(id) }));
+    add(el, ownPips(id, 'here__pips'));
+  }
   function ssSkipInMore(v) {
     return !!v && v.phase === 'running' && v.canNext && v.next === 'leave' && (v.step === 'practice' || v.step === 'mixed') && ssOnSheet();
   }
@@ -45881,16 +46131,25 @@ StepCheckBoot.add("app.js", (function () {
   }
   function ssHeadEntry(head, v, W) {
     var fold = rgOn(), noteCls = 'ss-note' + (fold ? ' sr-only' : '');
+    head.appendChild(h('p', { class: 'here__kicker ss-kicker', id: 'ss-kicker' }, iconAs('pin', 'here__icon'), h('span', { text: t('tx-here') })));
     head.appendChild(h('h2', { class: 'ss-title', id: 'ss-title', tabindex: '-1', text: t('ss-aria') }));
     var acts = h('div', { class: 'ss-acts' });
     if (v && v.paused) {
       head.appendChild(h('p', { class: noteCls, id: 'ss-note', text: t('ss-stopped') }));
       acts.appendChild(ssBtn('ss-keep-going', fold ? 'btn--ghost' : 'btn--primary', t('ss-keep-going'), ssKeepGoing, 'next'));
     } else {
-      head.appendChild(h('p', { class: noteCls, id: 'ss-note', tabindex: '-1', 'data-skill': W.target, text: SSN.declined ? t('ss-put-away') : t(W.full ? 'ss-intro' : 'ss-intro-short', { skill: skillName(W.target) }) }));
+      var ssName = skillName(W.target), ssWords = SSN.declined ? t('ss-put-away') : t(W.full ? 'ss-intro' : 'ss-intro-short', { skill: ssName });
+      var ssCut = SSN.declined ? -1 : ssWords.indexOf(ssName + '. '), ssNote = h('p', { class: noteCls, id: 'ss-note', tabindex: '-1', 'data-skill': W.target });
+      if (ssCut < 0) ssNote.textContent = ssWords;
+      else { ssCut += ssName.length + 1; ssNote.appendChild(h('span', { class: 'ss-note__skill', text: ssWords.slice(0, ssCut) })); ssNote.appendChild(h('span', { class: 'ss-note__more', text: ssWords.slice(ssCut) })); }
+      head.appendChild(ssNote);
       var pl = SSN.declined || fold ? null : paceLine('ss-unit');
       if (pl) head.appendChild(pl);
-      acts.appendChild(ssBtn('ss-start', fold ? 'btn--ghost' : 'btn--primary', t('ss-start'), ssStart, 'next'));
+      if (!SSN.declined && !fold) { add(head, ssStops(W.line)); add(head, ownPips(W.target, 'ss-pips')); }
+      var ssGo = ssBtn('ss-start', fold ? 'btn--ghost' : 'btn--primary', t('ss-start'), ssStart, 'next');
+      var ssShort = t('ss-start-short'), ssSpan = ssGo.lastChild;
+      if (ssShort && t('ss-start').indexOf(ssShort + ' ') === 0) { ssSpan.textContent = ssShort; ssSpan.appendChild(h('span', { class: 'ss-start__rest', text: t('ss-start').slice(ssShort.length) })); }
+      acts.appendChild(ssGo);
       if (!SSN.declined && !fold) acts.appendChild(ssBtn('ss-not-today', 'btn--quiet', t('ss-not-today'), ssNotToday));
     }
     acts.firstChild.setAttribute('aria-describedby', pl ? 'ss-note ss-unit' : 'ss-note');
@@ -48330,12 +48589,14 @@ StepCheckBoot.add("app.js", (function () {
     if (!b || !view || lookBusy) return;
     lookBusy = true;
     try {
-      var checkOn = lookShown(b);
       var starts = LOOK_START.map($).filter(function (x) { return x && x.closest('#ss-box .ss-head'); });
+      var box = $('ss-box'), cardLeads = !!box && !box.hidden && box.getAttribute('data-form') === 'card' && starts.some(lookShown) && !rgOn();
+      outline(b, cardLeads);
+      var checkOn = lookShown(b) && !cardLeads;
       var rest = Array.prototype.filter.call(view.querySelectorAll('.btn--primary, [data-look-out]'), function (x) { return x !== b && starts.indexOf(x) < 0; });
-      rest.forEach(function (x) { if (!checkOn) outline(x, false); else if (lookShown(x)) outline(x, true); });
+      rest.forEach(function (x) { if (!checkOn && !cardLeads) outline(x, false); else if (lookShown(x)) outline(x, true); });
       var busy = rest.some(function (x) { return x.classList.contains('btn--primary') && lookShown(x); });
-      starts.forEach(function (x) { outline(x, checkOn || busy || rgOn()); });
+      starts.forEach(function (x) { outline(x, checkOn || (busy && !cardLeads) || rgOn()); });
     } finally { lookBusy = false; }
   }
   function treeLook() {

@@ -41,6 +41,7 @@ const ONLY = ((args.find((a) => a.startsWith('--only=')) || '').slice(7)).split(
 const JOBS = Math.max(1, Number((args.find((a) => a.startsWith('--jobs=')) || '--jobs=3').slice(7)) || 3);
 const LIST = args.includes('--list');
 const NO_VOICE = args.includes('--no-voice');
+const TOP = args.includes('--top');   // also the first window of each page, as it opens (file--top.png)
 const LOOKS = ((args.find((a) => a.startsWith('--looks=')) || '').slice(8)).split(',').map((s) => s.trim()).filter(Boolean);   // e.g. 1440-light-en
 
 const PROBLEMS = require(path.join(ROOT, 'src/problems.js'));
@@ -144,8 +145,11 @@ const LONG_LINES = ['4·x − 4·1 − 2(x + 3) = 0', '4x − 4 − 2(x + 3) = 0
   '4x − 2x − 4 − 6 = 0', '(4x − 2x) − (4 + 6) = 0', '2x − 4 − 6 = 0', '2x − 10 = 0', '2x = −10', 'x = −10/2', 'x = −5'];
 
 // ------------------------------------------------------------------ looks
-const H = { 390: 844, 768: 1024, 1440: 900 };
-const look = (width, theme, lang) => ({ width, theme, lang, id: width + '-' + theme + '-' + lang });
+const H = { 390: 844, 768: 1024, 1366: 768, 1440: 900 };
+const look = (width, theme, lang, text) => ({ width, theme, lang, text: text || '', id: width + '-' + theme + '-' + lang + (text ? '-' + text : '') });
+// a look named with --looks= that a scenario does not list is made for it: "1366-light-en", "390-dark-es", and with a
+// text size from the Display panel as a fourth part, "1366-light-en-xl" (large or xl)
+const lookOf = (id) => { const m = /^(\d{3,4})-(light|dark)-(en|es)(?:-(large|xl))?$/.exec(id); return m ? look(+m[1], m[2], m[3], m[4]) : null; };
 const DEFAULT_LOOKS = [look(390, 'light', 'en'), look(768, 'light', 'en'), look(1440, 'light', 'en'), look(390, 'dark', 'en'), look(1440, 'dark', 'en'), look(390, 'light', 'es')];
 const ENGLISH_LOOKS = DEFAULT_LOOKS.filter((l) => l.lang === 'en');
 
@@ -232,6 +236,8 @@ async function open(browser, lk, opts) {
   if (opts.server === 'teacher') await page.waitForSelector('#t-main section');
   else await page.waitForFunction(() => !!(window.StepCheckBoot && window.StepCheckBoot.ready && document.getElementById('row-0')), null, { timeout: 30000 });
   await page.evaluate(() => Promise.race([document.fonts.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 3000))]));
+  // a text size of the Display panel: the same attribute the panel sets, and the page laid out again
+  if (lk.text) { await page.evaluate((size) => { document.documentElement.setAttribute('data-text', size); window.dispatchEvent(new Event('resize')); }, lk.text); await page.waitForTimeout(250); }
   return { ctx, page, errors };
 }
 
@@ -505,6 +511,7 @@ async function shoot(browser, sc, lk, outDir) {
   if (P) {
     try {
       await P.page.waitForTimeout(200);
+      if (TOP) { await P.page.evaluate(() => window.scrollTo(0, 0)); await P.page.waitForTimeout(100); await P.page.screenshot({ path: path.join(outDir, file.replace(/\.png$/, '--top.png')), animations: 'disabled' }); }
       await P.page.screenshot({ path: path.join(outDir, file), fullPage: true, animations: 'disabled' });
       // and one window's worth around the state the scenario is about, when that sits further down a long page
       if (sc.focus) {
@@ -548,7 +555,10 @@ async function main() {
   const started = new Date().toISOString(), t0 = Date.now();
   const browser = fs.existsSync(CHROMIUM) ? await chromium.launch({ executablePath: CHROMIUM }) : await chromium.launch();
   const jobs = [];
-  chosen.forEach((sc) => sc.looks.forEach((lk) => { if (!LOOKS.length || LOOKS.includes(lk.id)) jobs.push({ sc, lk }); }));
+  chosen.forEach((sc) => {
+    sc.looks.forEach((lk) => { if (!LOOKS.length || LOOKS.includes(lk.id)) jobs.push({ sc, lk }); });
+    LOOKS.forEach((id) => { const lk = lookOf(id); if (lk && !sc.looks.some((x) => x.id === id) && (lk.lang === 'en' || sc.looks.some((x) => x.lang === 'es'))) jobs.push({ sc, lk }); });
+  });
   const rows = new Array(jobs.length);
   let next = 0;
   async function worker() {
