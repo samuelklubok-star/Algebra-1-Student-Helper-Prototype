@@ -118,6 +118,7 @@ Light is the default; dark follows `prefers-color-scheme: dark` unless `data-the
 | `--on-go` | Text on the filled action | `#ffffff` | `#14123a` | 6.86 / 7.61 on `--go` |
 | `--go-ink` | Words in the go colour: links, the words of an outlined or quiet action | `#3a2bcb` | `#bab4ff` | 8.79 / 7.87 on `--sheet` |
 | `--go-soft` | Soft tint of go: hover, the chosen one of a group | `#e6e3ff` | `#2d2970` | a background |
+| `--go-edge` | The hard edge under the filled button (decorative: it goes when the button is pressed) | `#2c1fb0` | `#6f66d9` | 10.88 / 3.26 on `--sheet` |
 | `--here` | "You are here": position only (the pin, the current skill and region) | `#cf2a70` | `#ff82b6` | 4.98 / 6.49 on `--sheet` |
 | `--here-ink` | Words in the "you are here" pink | `#a81a58` | `#ff9cc5` | 7.11 / 7.70 on `--sheet` |
 | `--here-soft` | Soft pink: behind a "you are here" chip | `#ffe2ee` | `#4a1b3c` | a background |
@@ -442,6 +443,12 @@ print, and SVG text in a picture's own units).
 | `--t-xl` | 30 px | page titles |
 | `--t-problem` | 26 px | the problem statement |
 
+**Headings** (step R2): one scale in the heading face at 700. A sheet's own title (the check-up card, "Find the
+mistake", a session step, a Regents question, the tree's region) is the page-title size, 30 px; the problem statement
+is 26 px. Then three styles by level: `h2` a section, 22 px; `h3` a box or a card, 18 px; `h4` a small heading, 16 px.
+A heading with no rule of its own takes its level's style, never the browser's; a lower level is never bigger than the
+level above it, and headings never skip a level.
+
 `--t-sup`, `--t-rel-sm`, `--t-rel-md`, `--t-rel-lg` and `--t-rel-xl` are sizes relative to the words around them (a
 raised power, a small glyph inside a line, the projector view). `--t-display` is a number shown large on the teacher
 page. Body line height 1.45; headings 1.2.
@@ -508,46 +515,73 @@ Nothing moves on its own except a celebration the student caused.
 
 ### Buttons
 
-- **Primary**: filled in the go violet, `--go` with `--on-go` text, bold, a pill, at least 44 px tall. A tab never shows two primary
-  buttons at once (the owner's "one way in" rule): the one filled button is the one thing to do next. How each tab
-  decides (`checkLook` and `treeLook` in `src/app.js`; the words, place and job of a button never change, only whether
-  it is filled or outlined):
-  - **The first screen is the quick check-up** (the owner's decision of December 20, 2026, which reverses the November
-    rule below for a fresh load of the full page): its first card on the Skill tree tab, one heading that names it and
-    says what it is for, "I can do this" the one filled button, no skip and no tabs until its done screen, whose filled
-    button is "Start today's session". It shows soft dots, never a count or minutes.
-  - **The way in is "Start today's session"**, for a new student too (the owner's choice, November 2026; since December
-    20 after the opening check-up). The quick check-up is otherwise optional: an outlined button of its own, "Check what
-    I already know (optional)" with "A few quick cards. Skip it if you like." under it, right under the session's box on Practice and in the check-up card on the
-    tree tab (the card stays where it was, right before "Today's session"). It is there at any time ("Run the quick check-up again" only once it was taken
-    this visit, never just because a skill is done; "Back to the quick check-up" while one is open or stopped for now)
-    and is never filled.
-  - **Practice, nothing worked on yet**: the start button of "Today's session" at the top of the tab is the filled one,
-    and "Check my work" and the optional check-up are outlined.
-  - **Practice, once the student starts on the work** (a key or a tap in the problem picker, on the sheet, in the
-    feedback box or in a Regents set, outside a running session; remembered for the visit, in memory only): the start
-    button turns outlined and "Check my work" is the filled one. Why this and not the other way round: the start button
-    is the way in for someone who has not begun; once there is work on the sheet, checking it is what comes next, and
-    the start button stays where it was, with the same words, one tap away.
-  - **Practice, a step with a filled button of its own** (the warm-up, a picture helper's action, "Find the mistake",
-    "Which move", "Like terms practice", a running session step, the "Quick review" card, a Regents set's end screen):
-    that step's button is the filled one; the start button and Check are outlined until the step is over. A running
-    session owns the page: when it is stopped, its "Keep going" leads again until the student turns to her own work.
-  - **Skill tree**: the tab's start button ("Start today's session", or "Practice this skill" under the path when there
-    is no session to offer) is the filled one (the check-up's buttons are always outlined; a check-up card's own choice
-    and its done screen's "Start today's session" lead while that screen shows); while the drawer shows a filled button
-    ("Practice this skill", "Unlock with a quick check") the tab's other filled buttons are outlined until the drawer
-    closes. "Try the launch" (missions) and
-    "Regents practice" are always outlined.
-  - The browser tests check it (`twoFilled` in `test/e2e.js`): at 1280 px and 390 px, through the main states of both
-    tabs, the page is scrolled from top to bottom and no stop shows two filled buttons in the window.
-- **Secondary**: an outlined pill, `--sheet` with a 2 px `--go` border and `--go-ink` words.
-- **Quiet**: words only, `--go-ink`, bold, underlined on hover and focus. (Step R2 writes the five button classes and
-  makes quiet actions look pressable at rest.)
-- **"Read … aloud"** is a 44 px speaker button; its words are its name (hidden from the eye only).
-- Every button has words (visible text; an icon-only button where space is short gets an `aria-label`), a
-  `--focus` ring, and a pressed state (a slight darkening; a 1 px nudge only when motion is allowed). Disabled buttons are
-  faded and say why nearby in words.
+Five written looks (step R2). Every control on the student pages is one of them, a tool of the top bar, one of the two
+main tabs, or one of the page's own small parts (a line, a skill, a math word). Nothing that can be pressed looks like
+plain bold body text: each has a fill, an edge, an underline or an icon (`test/e2e.js`, `E2E_ONLY=controls`, reads
+every control on the main screens and fails on one that does not, and holds the number of different drawings).
+
+| Look | Class | Drawn as | Used for |
+|---|---|---|---|
+| **Primary** | `.btn--primary` | filled in `--go` with `--on-go` words, a pill, a 3 px `--go-edge` under it | the one thing to do next; one on a screen |
+| **Secondary** | `.btn--ghost` | `--sheet` with a 2 px `--go` edge and `--go-ink` words, a pill | a real action that is not the next one: "See an example", "What's next?", "I'd like a hint" |
+| **Quiet link** | `.btn--quiet` | `--go-ink` words with a 2 px underline at rest, no edge | a small action: "Clear", "+ Add a line", "Not today", "Stop for now" |
+| **Choice** | the group's own class (`.find-choice`, `.rg-choice`, `.ask__choice`, `.ss-sure__btn`, `.dp-opt__face`, `.tab`, `.problem-btn`) | a box with a 1 px `--rule-strong` edge | one of several to pick from |
+| **Disclosure** | `summary`, `.keys-show` | `--go-ink` bold words and a triangle that turns | opens more of the page in place |
+
+- **One selected style** for a choice: a 2 px `--go` edge on the `--go-soft` fill, bold, with its tick where the group
+  has one. **One "tried" style**: a dashed edge on the quiet `--neutral-soft` fill with softer words, always with its
+  word. A right answer shown back: the green edge and fill.
+- **States.** Hover: the filled button steps to `--go-ink`; the outlined and quiet ones take the `--go-soft` fill.
+  Pressed: every button darkens by one clear step, and the filled one sinks 2 px onto its edge when motion is allowed.
+  Touch: a `--go-soft` tap highlight. Focus: the page's 3 px `--focus` ring. Disabled: faded to 55% with a not-allowed
+  cursor, and the reason in words nearby. Busy: the button keeps its place and look; the thinking row beside it has
+  the words. Empty: a box with nothing in it yet says so in a sentence (`--ink-2`), never a blank space.
+- **Check my work has one fixed look: filled.** No script restyles it (finding visual-system-3). While it is on the
+  page it is the tab's one filled button: any other filled button of the Practice tab (the start button of "Today's
+  session", a helper's own action, the "Quick review" card's start) is drawn outlined, with the same words, place and
+  job, and is filled again when Check goes (`checkLook` in `src/app.js` outlines the others; it never touches Check).
+- **After a solve, Next takes Check's place.** While the work is solved (the verdict is "checks out" and no line has
+  changed since), Check is away (`#work.is-solved`: there is nothing to check) and the filled "Next problem" (in a
+  session, its "Next") is the first button of the check row, where Check was, with the focus (`checkRowNext`). The
+  finished problem's end note follows the check row on screen. A changed line brings Check back and takes Next away.
+- **Check is away** also while another step has the sheet (the warm-up, "Find the mistake", "Which move", "Like terms
+  practice", a session step with no sheet, a Regents multiple-choice question): then that step's button is the filled
+  one. The start button of "Today's session" is filled only when neither Check nor another filled button is on the tab.
+- **On a phone** Check my work (or Next in its place) stays at the bottom of the window while the sheet is on screen,
+  on a strip of the sheet that fades in; lines the page scrolls to stop above it.
+- **Skill tree**: the tab's start button ("Start today's session", or "Practice this skill" under the path when there
+  is no session to offer) is the filled one; while the drawer shows a filled button ("Practice this skill", "Unlock
+  with a quick check") the tab's other filled buttons are outlined until the drawer closes (`treeLook`). "Try the
+  launch" (missions) and "Regents practice" are always outlined.
+- **The first screen is the quick check-up** (the owner's decision of December 20, 2026): its first card on the Skill
+  tree tab, "I can do this" the one filled button until step R6 makes its three answers equal, no skip and no tabs
+  until its done screen, whose filled button is "Start today's session".
+- The browser tests check the rule (`twoFilled` in `test/e2e.js`): at 1280 px and 390 px, through the main states of
+  both tabs, the page is scrolled from top to bottom and no stop shows two filled buttons in the window.
+- **"Read … aloud"** is the speaker and its words ("Read the problem aloud"), a quiet link at the start of its card's
+  own row, always in the same place; while it reads, its words are "Stop reading".
+- Every button has words (visible text; an icon-only button where space is short gets an `aria-label`).
+
+### The opening Practice view (the calm sample)
+
+The first Practice screen had 22 controls in its first window on a laptop and 16 on a phone, with Check my work below
+the window on the phone. The target (`test/calm-budget.json` `full`, checked by `test/core.js`): at most 14 controls
+and 110 words in the first window at 1366 x 768 and at 390 x 844, with Check my work inside the window at both. It is
+met at 14 and 12 controls (72 to 90 words).
+
+While a problem's sample work is on the sheet as the page put it there, these wait until the student's first Check or
+first change to a line (`calmSync` in `src/app.js`; the switch is `practice.calmSample` in `src/look-config.js`):
+
+- each line's "Delete step n" (it keeps its place, unseen);
+- "+ Add a line" (Enter in a line still adds one) and "Math keys";
+- "More" (the sample's own "Clear" stays on its note);
+- "What's next?" ("See an example" stays next to Check, and the hint door stays);
+- "line n" in the verdict's heading is words, not a button, on the page's own check of the sample.
+- under the sheet: the optional check-up's link, "Check work I already did" and "Have a save code?" (the check-up's
+  first card and the tree tab offer the save code from the start).
+
+Everything is back at the first Check, the first key in a line, Clear or a new problem. It is not a `featureOn`
+switch: it follows what the student has done.
 
 ### Surfaces: the sheet, asides and notes (no cards)
 
@@ -596,6 +630,15 @@ pictures drawn from the student's own line (`src/pictures.js`, `src/visuals.js`)
 math, with "?" where a value would be worked out.
 
 ### Icons
+
+**Icons by role** (step R2; `StepCheckIcons.role(name)`): what a control or a mark does decides its icon, so one job
+never gets two drawings: go on → `next`; go back → `back`; add → `plus`; stop for now → `pause`; follows → `check`;
+look again → `look`; read aloud → `read-aloud` (reading → `stop`); a hint → `hint`; an example → `example`; "What's
+next?" → `compass`; "Math keys" → `keys`; pick from a list → `list`; Display → `settings`; "I can do this" → `check`;
+"Not sure" → `question`; "New to me" → `sparkle`; locked → `lock`; you are here → `pin`. A control with no role in the
+table has no icon (Check my work, a plain choice). **"Look again" is a mark, not a search glass:** the glass with its
+dot in white on an amber disc (`--mark`), in the line's gutter and beside the verdict, always with its words and the
+wavy underline.
 
 One rounded line set (`src/look-icons.js`): a 24 px grid, a 2 px stroke with round caps and joins, `stroke="currentColor"`,
 no fill unless the shape needs one. Besides the header's and the sheet's icons, the tree tab and the screens around it

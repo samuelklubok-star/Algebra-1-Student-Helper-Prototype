@@ -240,6 +240,8 @@ const vis = (page, sel) => page.evaluate((s) => { const e = document.querySelect
 async function openDetails(page, id) { await page.evaluate((x) => { const d = document.getElementById(x); if (d) d.open = true; }, id); }
 // a control inside the sheet's "More" list (Clear, Show me sample work)
 async function moreClick(page, sel) {
+  // the calm sample ("Trail", step R2): "More" waits for the first Check, and the sample's own Clear is on its note
+  if (sel === '#btn-clear' && await page.evaluate(() => { const w = document.getElementById('work'); return !!w && w.classList.contains('is-calm') && !!document.getElementById('btn-sample-clear'); })) return page.click('#btn-sample-clear');
   if (await page.evaluate((s) => { const e = document.querySelector(s); return !!e && !!e.closest('#sheet-more'); }, sel)) await openDetails(page, 'sheet-more');
   await page.click(sel);
 }

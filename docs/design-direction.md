@@ -142,6 +142,13 @@ still has its roads. Those are rebuilt, one screen at a time: controls (R2), the
 (R4), the solved and closing moments (R5), the check-up and the session (R6), the skill tree (R7), the other modes
 (R8), the teacher app (R9).
 
+Step R2 set the controls: five written button looks (primary, secondary, quiet link, choice, disclosure) and no
+others, with hover, pressed and tap states; Check my work with one fixed filled look and "Next problem" in its place
+after a solve; a calmer opening sample (14 controls in the first window on a laptop, 12 on a phone, with Check pinned
+to the bottom of a phone's window); one heading scale; icons by role; "look again" as a mark on an amber disc; the
+"Read ... aloud" buttons with their words, always in the same place. `docs/design-system.md`, "Buttons" and "The
+opening Practice view", has the rules.
+
 ## What the mockup did not test, and each step must
 
 Spanish; Extra large text; forced colors; reduced motion; 320 px, 768 px and 400% zoom; the keyboard walk and the focus
