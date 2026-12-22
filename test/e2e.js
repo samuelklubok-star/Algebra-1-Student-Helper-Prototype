@@ -21413,9 +21413,12 @@ let browser;
     await page.fill('#line-0', '');
     await pickProblem(page, '3x + 5 − x + 2');
     await moreClick(page, '#btn-explore');
-    await page.clock.runFor(29000);
+    // (28 s, not 29: the installed clock also runs on with real time, and the page counts whole seconds on a 1 s timer
+    // whose phase is not the test's, so one real moment between the press and this line could be the 30th tick; the
+    // check tipped over that way on this machine in step R3, and the other way with step R2's page. December 22, 2026)
+    await page.clock.runFor(28000);
     ok('clock: no hint before 30 s', (await exView(page)).notes.length === 0);
-    await page.clock.runFor(1000);
+    await page.clock.runFor(2000);
     let v = await exView(page);
     ok('clock: a text hint at 30 s, said once on the status line; the prompt stays', v.notes.join() === 'Look for the letter x. Tap any term that has it.' && v.status === v.notes[0] && v.prompt === 'Tap a term with an x.', JSON.stringify(v));
     await exBtn(page, 'pause');
