@@ -8206,7 +8206,8 @@ async function fixes2026Engine2(browser) {
     await page.click('#btn-add');
     const look = () => page.evaluate(() => ({
       title: (document.querySelector('#feedback-body .verdict h3') || {}).textContent || '',
-      kind: ((document.querySelector('#feedback-body .verdict') || {}).className || '').replace('verdict ', ''),
+      // (the verdict's kind class alone, as the A1 checks above read it: since step R5 the verdict of finished work also carries the solved band's class)
+      kind: ((((document.querySelector('#feedback-body .verdict') || {}).className || '').match(/verdict--[a-z]+/)) || [''])[0],
       fb: document.getElementById('feedback-body').textContent.slice(0, 400),
       rows: Array.from(document.querySelectorAll('#lines li.row')).filter((r) => r.querySelector('.line-input') && r.querySelector('.line-input').value.trim()).map((r) => (r.className.match(/is-(ok|wrong|unreadable|unchecked|side|after)/g) || []).join(' ')),
       looks: Array.from(document.querySelectorAll('#lines li.row')).map((r, i) => (r.querySelector('.look-line') || r.classList.contains('is-wrong') || r.classList.contains('is-after') ? i + 1 : 0)).filter((n) => n),
