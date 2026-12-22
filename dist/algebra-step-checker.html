@@ -2262,7 +2262,7 @@ body:has(> .page--app) { background: var(--desk); }
   .page--app #tree-diag.diag { border-inline: 0; margin-inline: -16px; padding: var(--space-4) 16px var(--space-5); max-width: none; }
   .page--app #tree-diag .qc-start-point { overflow-wrap: anywhere; }
 }
-@media (forced-colors: active) { .page--app .pm-demo.is-on { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; } .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; } }
+@media (forced-colors: active) { .page--app .pm-demo.is-on, .page--app .btn.pm-demo.is-on:hover:not([disabled]), .page--app .btn.pm-demo.is-on:active:not([disabled]) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; filter: none; } .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; } }
 @media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 39.99rem) { #work > .gl-pop { width: auto; max-width: min(22rem, calc(100% - 32px)); } }
 .page--app :is(.eyebrow, .explore-label, .find-side__title, .own-or, .rv-worked__n, .rg-ref__group, .rg-tasks__h, .rg-credit__h) { text-transform: none; letter-spacing: 0; }

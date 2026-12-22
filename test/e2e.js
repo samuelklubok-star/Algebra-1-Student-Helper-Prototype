@@ -9100,7 +9100,7 @@ async function fixes2026A11y(browser) {
     await page.evaluate(() => { const d = document.querySelector('#help-panel .next > .help-earlier'); if (d) d.open = true; });
     const pick = await page.evaluate(() => { const b = document.querySelector('#feedback-body [data-fk^="nx-move-"]:not([disabled])'); return b ? b.getAttribute('data-fk') : null; });
     if (pick) {
-      const log = await press('#feedback-body [data-fk="' + pick + '"]', '[data-fk="nx-pick-note"]');
+      const log = await press('#help-panel [data-fk="' + pick + '"]', '[data-fk="nx-pick-note"]');
       ok('a11y 10-2: a move picked at level 2 is said by its note alone (taken by the focus), not by the whole panel again', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
     }
     // the example panel: "See an example", then another example
@@ -9110,7 +9110,7 @@ async function fixes2026A11y(browser) {
     ok('a11y 10-2: "See an example" is read by the focus on its top line, with the box quiet while it is drawn', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
     const other = await page.evaluate(() => { const b = document.querySelector('#help-panel [data-fk="exm-harder"], #help-panel [data-fk="exm-easier"]'); return b ? b.getAttribute('data-fk') : null; });
     if (other) {
-      log = await press('#feedback-body [data-fk="' + other + '"]', '[data-fk="exm-top"]');
+      log = await press('#help-panel [data-fk="' + other + '"]', '[data-fk="exm-top"]');
       ok('a11y 10-2: "Show a harder one" / "Show an easier one" does not read the box again', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
     }
     const live = await page.evaluate(() => document.getElementById('feedback-body').getAttribute('aria-live'));
@@ -22152,7 +22152,8 @@ let browser;
     });
     ok('pm, forced colors: the frame in focus and the outlined tiles take the system highlight; the flip button while the demo shows does too (and says so in words)',
       fc.active && fc.frame === fc.sys.hi && fc.tile === fc.sys.hi && fc.btnBg === fc.sys.hi && fc.btnText === fc.sys.hiText && fc.on === true && fc.text === 'Show my group again', JSON.stringify(fc));
-    await page.focus('#lines .row:last-child .row-del');   // ("Marked Work": the feedback follows the lines, before the tools and Check)
+    await page.focus('#lines .row:last-child .row-del');   // (step R3: the coach's card follows the line tools and the check row in the page)
+    for (let i = 0; i < 6; i++) await tabKey(page);   // "+ Add a line", "Math keys", "More", Check my work, "What's next?", "See an example"
     await tabKey(page);
     await tabKey(page);   // K22: the verdict's "line 1" button comes before the flip button
     const ring = await page.evaluate(() => {
@@ -24762,7 +24763,7 @@ let browser;
     {
       const { page, ctx, errors } = await devPage(browser, { viewport: { width: 390, height: 844 }, scale: 2 });
       await page.screenshot({ path: path.join(SHOTS, 'pictures-dev-phone.png'), fullPage: true });
-      await page.click('#pd-all');
+      await page.click('#pd-all', { timeout: 90000 });   // (81 pictures drawn in one press at twice the pixels: about 20 s on a busy machine, December 22, 2026)
       await page.waitForFunction((n) => document.querySelectorAll('#pd-out article[data-done="1"]').length === n, DEV_COUNT);
       const r = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
@@ -27408,6 +27409,23 @@ async function marginChecks(browser) {
     const foot = await page.evaluate(() => { const fb = document.getElementById('feedback').getBoundingClientRect(), v = document.getElementById('view-practice').getBoundingClientRect(); return { fb: Math.round(fb.bottom), view: Math.round(v.bottom) }; });
     ok('margin, a late line: with two hints the card grew downward from the same top (level with line 9), and what follows the Practice view starts under the card', f.level !== null && f.level <= 2 && f.tall && foot.view >= foot.fb, JSON.stringify([f.level, foot]));
     ok('margin, a late line: no page error', f.errs.length === 0 && errors.length === 0, f.errs.concat(errors).join(' | '));
+    await ctx.close();
+  }
+  for (const c of [{ w: 320, size: null }, { w: 390, size: 'xl' }, { w: 1366, size: 'xl' }]) {
+    // (d) the problem's head: the verb is a small label over the math, and the math breaks only before "=" or a sign that
+    // is not inside parentheses (each stretch between two such places stays on one line)
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: c.w, height: 800 }, init: ERRS });
+    if (c.size) await page.evaluate((z) => document.documentElement.setAttribute('data-text', z), c.size);
+    await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-5"]');
+    await page.waitForFunction(() => /4\(x/.test(document.getElementById('problem-line').textContent));
+    await settle(page);
+    const h = await page.evaluate(() => { const pl = document.getElementById('problem-line'), verb = pl.querySelector('.verb'), segs = Array.from(pl.querySelectorAll('.math-seg'));
+      const vr = verb.getBoundingClientRect(), first = segs[0].getBoundingClientRect();
+      return { text: pl.textContent, verb: verb.textContent, verbOver: vr.bottom <= first.top + 2, verbSize: parseFloat(getComputedStyle(verb).fontSize) < parseFloat(getComputedStyle(pl).fontSize),
+        segs: segs.map((sg) => sg.textContent), oneLine: segs.every((sg) => sg.getClientRects().length === 1), lines: new Set(segs.map((sg) => Math.round(sg.getBoundingClientRect().top))).size,
+        fits: segs.every((sg) => sg.getBoundingClientRect().right <= pl.getBoundingClientRect().right + 1), wide: document.documentElement.scrollWidth > window.innerWidth }; });
+    ok('margin, the head (' + c.w + ' px' + (c.size ? ', ' + c.size + ' text' : '') + '): "Solve" is a small label over the math; the math (' + h.segs.join(' | ') + ') is cut only before "=" or a sign outside parentheses, every stretch on one line (' + h.lines + ' line' + (h.lines === 1 ? '' : 's') + '), the words unchanged',
+      h.text === 'Solve 4(x − 1) − 2(x + 3) = 0' && h.verb === 'Solve' && h.verbOver && h.verbSize && h.segs.join(' ') === '4(x − 1) − 2(x + 3) = 0' && h.segs.join('|') === '4(x − 1)|− 2(x + 3)|= 0' && h.oneLine && h.fits && !h.wide && errors.length === 0, JSON.stringify(h) + errors.join('|'));
     await ctx.close();
   }
   for (const sz of [{ w: 1366, h: 768 }, { w: 390, h: 844 }, { w: 1366, h: 768, anchor: 'none' }]) {

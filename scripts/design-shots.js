@@ -387,6 +387,10 @@ add({ name: 'practice-sample', screen: 'Practice tab', state: 'Practice as it op
 add({ name: 'practice-flagged', focus: '[data-fk="hint-1"]', screen: 'Practice tab', state: 'long work (11 lines, ' + LONG_PROBLEM + ') with line 9 flagged and hint 1 in the coach box; AI coach off (built-in hints)',
   how: 'NO_OPEN_CHECKUP + NO_OPEN_ONLY; #pick-fold, #tab-linear, .problem-btn[data-id=' + LONG_PROBLEM + ']; lines typed with Enter; #btn-check; [data-fk=pm-hint]', opts: { allOpen: true },
   run: async (page) => { await longFlagged(page); await hint1(page); } });
+// (step R3) an early line: the coach's card is level with line 2, the right column's cards under it
+add({ name: 'practice-flagged-early', focus: '[data-fk="hint-1"]', screen: 'Practice tab', state: 'short work (3 lines, ' + LONG_PROBLEM + ') with line 2 flagged and hint 1 in the coach\'s card; AI coach off (built-in hints)',
+  how: 'as practice-flagged, with three lines and the slip in line 2', opts: { allOpen: true },
+  run: async (page) => { await pickProblem(page, LONG_PROBLEM); await typeLines(page, ['4x − 4 − 2(x + 3) = 0', '4x − 4 − 2x + 6 = 0', '2x + 2 = 0']); await check(page); await page.waitForSelector('.row.is-wrong'); await hint1(page); } });
 add({ name: 'practice-hint1-ai', focus: '[data-fk="hint-1"]', screen: 'Practice tab', state: 'the same work with hint 1 from the AI coach (mocked ON): a LONG two-sentence hint',
   how: 'as practice-flagged with Claude\'s sample mocked (window.claude); [data-fk=pm-hint]', opts: { allOpen: true, mock: true },
   run: async (page, lk) => { await aiOn(page); await longFlagged(page); await hint1(page); await aiHintShown(page, 'hint-1', lk.lang === 'es' ? LONG_HINT_1_ES : LONG_HINT_1); } });
