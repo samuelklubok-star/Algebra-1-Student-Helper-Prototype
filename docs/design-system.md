@@ -118,6 +118,7 @@ Light is the default; dark follows `prefers-color-scheme: dark` unless `data-the
 | `--on-go` | Text on the filled action | `#ffffff` | `#14123a` | 6.86 / 7.61 on `--go` |
 | `--go-ink` | Words in the go colour: links, the words of an outlined or quiet action | `#3a2bcb` | `#bab4ff` | 8.79 / 7.87 on `--sheet` |
 | `--go-soft` | Soft tint of go: hover, the chosen one of a group | `#e6e3ff` | `#2d2970` | a background |
+| `--go-edge` | The hard edge under the filled button (decorative: it goes when the button is pressed) | `#2c1fb0` | `#6f66d9` | 10.88 / 3.26 on `--sheet` |
 | `--here` | "You are here": position only (the pin, the current skill and region) | `#cf2a70` | `#ff82b6` | 4.98 / 6.49 on `--sheet` |
 | `--here-ink` | Words in the "you are here" pink | `#a81a58` | `#ff9cc5` | 7.11 / 7.70 on `--sheet` |
 | `--here-soft` | Soft pink: behind a "you are here" chip | `#ffe2ee` | `#4a1b3c` | a background |

@@ -204,6 +204,7 @@ const ROLES = [
   ['on-go', 'Text on the filled action'],
   ['go-ink', 'Words in the go colour: links, the words of an outlined or quiet action'],
   ['go-soft', 'Soft tint of go: hover, the chosen one of a group'],
+  ['go-edge', 'The hard edge under the filled button (decorative: it goes when the button is pressed)'],
   ['here', '"You are here": position only (the pin, the current skill and region)'],
   ['here-ink', 'Words in the "you are here" pink'],
   ['here-soft', 'Soft pink: behind a "you are here" chip'],
@@ -380,7 +381,7 @@ function markdown(T) {
   const parts = [];
   parts.push('### Color tokens\n\nLight is the default; dark follows `prefers-color-scheme: dark` unless `data-theme="light"`, or ' +
     '`data-theme="dark"` on `<html>`. Contrast is each token against the background it sits on (WCAG 2 ratio).\n');
-  const bgOf = { ink: 'sheet', 'ink-2': 'sheet', 'ink-3': 'sheet', pen: 'sheet', 'pen-ink': 'pen', go: 'sheet', 'on-go': 'go', 'go-ink': 'sheet', here: 'sheet', 'here-ink': 'sheet', 'on-here': 'here',
+  const bgOf = { ink: 'sheet', 'ink-2': 'sheet', 'ink-3': 'sheet', pen: 'sheet', 'pen-ink': 'pen', go: 'sheet', 'on-go': 'go', 'go-ink': 'sheet', 'go-edge': 'sheet', here: 'sheet', 'here-ink': 'sheet', 'on-here': 'here',
     focus: 'sheet', mark: 'sheet', 'on-mark': 'mark', celebrate: 'sheet', 'on-celebrate': 'celebrate', ok: 'sheet', warn: 'sheet', neutral: 'sheet', 'rule-strong': 'sheet', rule: 'sheet', edge: 'sheet',
     sheet: 'desk', 'sheet-2': 'sheet', 'desk-2': 'desk', 'on-night': 'night', 'on-night-2': 'night', 'night-pill': 'night',
     'swatch-teal': 'sheet', 'swatch-coral': 'sheet', 'swatch-violet': 'sheet', 'swatch-blue': 'sheet', 'swatch-green': 'sheet' };

@@ -2510,6 +2510,8 @@ a { color: var(--go-ink); }
 .page--app .cl-why__choice.is-tried label { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--rule-strong); }
 @media (forced-colors: active) {
   .page--app .btn--primary { box-shadow: none; }
+  .page--app .btn { transition: none; }
+  .page--app .ss-sure__btn.is-picked { border: 3px solid Highlight; }
   .page--app :is(.rg-choice.is-picked, .ss-sure__btn.is-picked, .tab[aria-selected="true"], .problem-btn[aria-pressed="true"]), .page--app .dp-opt__input:checked + .dp-opt__face { border-color: Highlight; }
   .page--app :is(.rg-choice.is-right, .ask__choice.is-right, .find-choice--still.is-right) { border-color: Highlight; }
 }
@@ -2518,13 +2520,13 @@ a { color: var(--go-ink); }
 .check-row > .check-row__next { margin: 0; display: contents; }
 #work.is-calm :is(#btn-add, #keys-show, #keys, .sheet-more, #btn-next) { display: none; }
 #work.is-calm .row-del { visibility: hidden; }
-@media (max-width: 39.99rem) {
-  .page--app #work > .check-row { display: contents; }
-  .page--app #work > .check-row > :is(.btn, .check-hint), .page--app #work > .check-row > .check-row__next > .btn { margin-inline: 16px; align-self: flex-start; }
-  .page--app #work > .check-row > #btn-check, .page--app #work > .check-row > .check-row__next > .btn--primary { position: sticky; bottom: var(--space-3); z-index: 6; width: auto; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
+@media (max-width: 39.99rem) and (min-height: 30rem) {
+  .page--app #work:not(.is-warm):not(.is-asking) > .check-row { display: contents; }
+  .page--app #work:not(.is-warm):not(.is-asking) > .check-row > :is(.btn, .check-hint), .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn { margin-inline: 16px; align-self: flex-start; }
+  .page--app #work:not(.is-warm):not(.is-asking) > .check-row > #btn-check, .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn--primary { position: sticky; bottom: var(--space-3); z-index: 6; width: auto; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
   .page--app #work:not(.is-warm):not(.is-asking)::after { content: ''; order: 9; position: sticky; bottom: 0; z-index: 5; height: 4.75rem; margin-top: -4.75rem; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--sheet) 45%); }
   .page--app #work:not(.is-warm):not(.is-asking) { padding-bottom: 4.75rem; }
-  :root:has(.page--app) { scroll-padding-bottom: 5rem; }
+  :root:has(.page--app #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5rem; }
 }
 :where(.page--app) h2 { font-size: var(--t-lg); }
 :where(.page--app) h3 { font-size: var(--t-md); }
@@ -40548,6 +40550,10 @@ StepCheckBoot.add("app.js", (function () {
     var nx = body.querySelector('.coach-actions.ss-fb') || body.querySelector('.coach-actions.next-win:not(.next-win--end)');
     if (nx) { nx.classList.add('check-row__next'); row.insertBefore(nx, check); }
   }
+  function checkOrNext() {
+    var b = $('btn-check'), nx = b && b.parentNode.querySelector('.check-row__next button');
+    return b && b.getClientRects().length ? b : nx || b;
+  }
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
   function renderFeedbackBox(body) {
     var r = state.result;
@@ -41672,7 +41678,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function exploreFocus(target) { var el = exploreFocusEl(target); if (el) el.focus(); }
   function exploreFocusEl(target) {
-    if (target === 'entry') { var b = $('btn-explore'), more = $('sheet-more'); return b && !b.hidden && (!more || more.open) ? b : $('btn-check'); }
+    if (target === 'entry') { var b = $('btn-explore'), more = $('sheet-more'); return b && !b.hidden && (!more || more.open) ? b : checkOrNext(); }
     var box = $('explore-content');
     if (!box || $('explore').hidden) return null;
     var el = null;
@@ -42032,7 +42038,7 @@ StepCheckBoot.add("app.js", (function () {
     ckSend({ type: 'why', id: W.id, source: 'page', skipped: true });
     var old = $('feedback-body').querySelector('.ck-why'), next = old && old.parentNode.querySelector('.explain select, .explain button');
     if (old) old.parentNode.removeChild(old);
-    (next || $('btn-check')).focus();
+    (next || checkOrNext()).focus();
     renderTeacher();
   }
   function renderClickedTeacher(el) {

@@ -4402,6 +4402,11 @@
     var nx = body.querySelector('.coach-actions.ss-fb') || body.querySelector('.coach-actions.next-win:not(.next-win--end)');
     if (nx) { nx.classList.add('check-row__next'); row.insertBefore(nx, check); }
   }
+  // where the focus goes when it would go to Check: Check itself, or the button in its place while the work is solved
+  function checkOrNext() {
+    var b = $('btn-check'), nx = b && b.parentNode.querySelector('.check-row__next button');
+    return b && b.getClientRects().length ? b : nx || b;
+  }
   // the feedback box speaks politely, except while the picture helper is open or a redraw is kept quiet (liveQuiet)
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
   function renderFeedbackBox(body) {
@@ -5707,7 +5712,7 @@
   function exploreFocus(target) { var el = exploreFocusEl(target); if (el) el.focus(); }
   // the control a focus target names (null while the panel is closed, except the entry button)
   function exploreFocusEl(target) {
-    if (target === 'entry') { var b = $('btn-explore'), more = $('sheet-more'); return b && !b.hidden && (!more || more.open) ? b : $('btn-check'); }   // the button is in the "More" list: only while that list is open
+    if (target === 'entry') { var b = $('btn-explore'), more = $('sheet-more'); return b && !b.hidden && (!more || more.open) ? b : checkOrNext(); }   // the button is in the "More" list: only while that list is open
     var box = $('explore-content');
     if (!box || $('explore').hidden) return null;
     var el = null;
@@ -6112,7 +6117,7 @@
     ckSend({ type: 'why', id: W.id, source: 'page', skipped: true });
     var old = $('feedback-body').querySelector('.ck-why'), next = old && old.parentNode.querySelector('.explain select, .explain button');
     if (old) old.parentNode.removeChild(old);
-    (next || $('btn-check')).focus();
+    (next || checkOrNext()).focus();
     renderTeacher();
   }
   // the teacher view (English): the path, the three parts, one row per problem, by skill with the prerequisites

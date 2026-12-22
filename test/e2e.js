@@ -5409,6 +5409,11 @@ async function sessionChecks(browser) {
       none: (document.getElementById('ss-tutor-none') || {}).textContent || null, full: ((document.querySelector('#ho-card-tutor .ho-session') || Array.from(document.querySelectorAll('#ho-card-tutor .ho-clause')).find((p) => /^Today's session/.test(p.textContent))) || {}).textContent || null, recheck: (document.querySelector('#ho-card-tutor .ho-recheck') || {}).textContent || null }));
   };
   // the primary start buttons a tab shows now (the Check button is no start button)
+  // "Trail", step R2 (the checks below that name it were changed on purpose): while the sheet is open "Check my work" is the
+  // Practice tab's one filled button, so the start button of "Today's session" is outlined there (the same words, place
+  // and job) and no other button of the tab is filled.
+  const checkLeads = (page) => page.evaluate(() => { const b = document.getElementById('btn-check'); return !!b && b.getClientRects().length > 0 && b.classList.contains('btn--primary') && !b.classList.contains('btn--ghost') &&
+    !Array.from(document.querySelectorAll('#view-practice .btn--primary')).some((x) => x !== b && x.getClientRects().length); });
   const primaries = (page, view) => page.evaluate((v) => Array.from(document.querySelectorAll('#view-' + v + ' .btn--primary')).filter((b) => b.getClientRects().length && b.id !== 'btn-check' && !b.closest('#te-drawer, .te-drawer, #tree-details')).map((b) => b.id || b.className), view);
   const loadCode = async (page, code) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
   const fits = (v) => v.pageW <= v.winW && v.right <= v.winW && v.left >= 0 && v.buttons.every((b) => b.right <= v.winW && b.left >= 0);
@@ -5549,8 +5554,8 @@ async function sessionChecks(browser) {
     // optional, an outlined button of its own on both tabs (the owner's choice, November 2026)
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
     let v = await ss(page), o = await optOf(page);
-    ok('session, new student: the Practice tab\'s one start button is "Start today\'s session" (the skill named, "Not today" beside it), in its own box at the top', v.mode === 'session' && !v.hidden && v.entry === STR.en['ss-aria'] && idOf(v.buttons) === 'ss-start,ss-not-today' && v.buttons[0].primary && !v.buttons[1].primary &&
-      v.buttons[0].words.includes(STR.en['ss-start']) && v.label === STR.en['ss-aria'] && !!v.target && v.note === fill('en', 'ss-intro', { skill: SK(v.target) }) && (await primaries(page, 'practice')).join() === 'ss-start' && tall(v.buttons) && !v.pickHidden && !v.workHidden, JSON.stringify(v.buttons) + v.note + (await primaries(page, 'practice')));
+    ok('session, new student: the Practice tab\'s one start button is "Start today\'s session" (the skill named, "Not today" beside it), in its own box at the top; it is outlined while the sheet is open, where Check my work is the one filled button', v.mode === 'session' && !v.hidden && v.entry === STR.en['ss-aria'] && idOf(v.buttons) === 'ss-start,ss-not-today' && !v.buttons[0].primary && !v.buttons[1].primary &&
+      v.buttons[0].words.includes(STR.en['ss-start']) && v.label === STR.en['ss-aria'] && !!v.target && v.note === fill('en', 'ss-intro', { skill: SK(v.target) }) && (await checkLeads(page)) && tall(v.buttons) && !v.pickHidden && !v.workHidden, JSON.stringify(v.buttons) + v.note + (await primaries(page, 'practice')));
     ok('session, new student: under the session\'s box, the check-up is an outlined button labelled optional, "Check what I already know (optional)", with "About ' + QK_MIN + ' minutes. Skip it if you like." (its description)', !o.hidden && !o.inBox && o.below && o.words === STR.en['qc-start'] &&
       /btn--ghost/.test(o.cls) && !/btn--primary/.test(o.cls) && o.h >= 44 && o.note === fill('en', 'qc-optional-note', { minutes: QK_MIN }) && o.desc === 'ss-checkup-note' && STR.en['qc-title'] === 'Quick check-up' && !/New here/.test(STR.en['qc-title'] + STR.en['diag-title']), JSON.stringify(o));
     ok('session, new student: no minutes on the start button', !/minute/i.test(v.buttons[0].words));
@@ -5573,8 +5578,8 @@ async function sessionChecks(browser) {
     ok('session, new student: the Practice tab\'s optional button opens the check-up on the tree tab, the focus on its first card', await page.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'qc-head' && !!document.getElementById('qc-can')));
     await page.click('#view-tab-practice');
     v = await ss(page); o = await optOf(page);
-    ok('session: while the check-up runs, the Practice tab\'s optional button says "Back to the quick check-up" (outlined, no note) and "Start today\'s session" stays the one filled button', o.words === STR.en['qc-optional-back'] && /btn--ghost/.test(o.cls) && o.note === null && !o.desc &&
-      v.mode === 'session' && (await primaries(page, 'practice')).join() === 'ss-start', JSON.stringify(o) + (await primaries(page, 'practice')));
+    ok('session: while the check-up runs, the Practice tab\'s optional button says "Back to the quick check-up" (outlined, no note) and Check my work stays the tab\'s one filled button', o.words === STR.en['qc-optional-back'] && /btn--ghost/.test(o.cls) && o.note === null && !o.desc &&
+      v.mode === 'session' && (await checkLeads(page)), JSON.stringify(o) + (await primaries(page, 'practice')));
     await page.click('#ss-checkup');
     ok('session: ... and it goes back to the same card (nothing restarted)', await page.evaluate(() => !document.getElementById('view-tree').hidden && !!document.getElementById('qc-can') && document.getElementById('qc-count').dataset.card === '1'));
     // "New to me" everywhere: the done screen names the starting point and its one big button starts today's session
@@ -5596,8 +5601,8 @@ async function sessionChecks(browser) {
     ok('session: the tree\'s lowest tier keeps its own "Start here"', STR.en['tx-tier-0'] === 'Start here' && STR.es['tx-tier-0'] === 'Empieza aquí');
     await page.click('#view-tab-practice');
     v = await ss(page);
-    ok('session, after the check-up: the Practice tab\'s one primary start button is "Start today\'s session", with "Not today" beside it and the skill named', v.mode === 'session' && idOf(v.buttons) === 'ss-start,ss-not-today' && v.buttons[0].primary && !v.buttons[1].primary &&
-      v.buttons[0].words.includes('Start today’s session') && v.buttons[1].words === 'Not today' && v.entry === 'Today’s session' && v.target === done.skill && v.note === fill('en', 'ss-intro', { skill: SK(done.skill) }) && (await primaries(page, 'practice')).join() === 'ss-start' && tall(v.buttons), JSON.stringify(v.buttons) + v.note);
+    ok('session, after the check-up: the Practice tab\'s one primary start button is "Start today\'s session", with "Not today" beside it and the skill named', v.mode === 'session' && idOf(v.buttons) === 'ss-start,ss-not-today' && !v.buttons[0].primary && !v.buttons[1].primary &&
+      v.buttons[0].words.includes('Start today’s session') && v.buttons[1].words === 'Not today' && v.entry === 'Today’s session' && v.target === done.skill && v.note === fill('en', 'ss-intro', { skill: SK(done.skill) }) && (await checkLeads(page)) && tall(v.buttons), JSON.stringify(v.buttons) + v.note);
     o = await optOf(page);
     ok('session, after the check-up: the optional button on Practice offers it again ("Run the quick check-up again"), still outlined', o.words === STR.en['qc-again'] && /btn--ghost/.test(o.cls) && !/btn--primary/.test(o.cls) && !o.hidden, JSON.stringify(o));
     // "Not today": a kind line, the button stays, nothing else changes
@@ -5625,7 +5630,7 @@ async function sessionChecks(browser) {
     const C = await newPage(browser, {}), pc = C.page;
     v = await ss(pc);
     o = await optOf(pc);
-    ok('session, new student (full check-up): "Start today\'s session" is the way in, and the optional button says "' + STR.en['diag-start'] + '" (outlined) and opens it', v.mode === 'session' && (await primaries(pc, 'practice')).join() === 'ss-start' && o.words === STR.en['diag-start'] && /btn--ghost/.test(o.cls) && o.desc === 'ss-checkup-note', JSON.stringify(o));
+    ok('session, new student (full check-up): "Start today\'s session" is the way in, and the optional button says "' + STR.en['diag-start'] + '" (outlined) and opens it', v.mode === 'session' && (await checkLeads(pc)) && o.words === STR.en['diag-start'] && /btn--ghost/.test(o.cls) && o.desc === 'ss-checkup-note', JSON.stringify(o));
     await pc.click('#ss-checkup');
     await pc.waitForSelector('#diag-answer');
     ok('session, new student (full check-up): its first question is open on the tree tab', await pc.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'diag-answer'));
@@ -5642,7 +5647,7 @@ async function sessionChecks(browser) {
       !/btn--primary/.test(treeC.rvStart) && treeC.missions.length >= 1 && treeC.missions.every((c) => !/btn--primary/.test(c)) && !treeC.quest && !treeC.path, JSON.stringify(treeC) + (await primaries(pd, 'tree')));
     await pd.click('#view-tab-practice');
     v = await ss(pd);
-    ok('session, after a code load: the Practice tab\'s one primary start button is "Start today\'s session"', v.mode === 'session' && (await primaries(pd, 'practice')).join() === 'ss-start' && v.target === TARGET, JSON.stringify(v.buttons));
+    ok('session, after a code load: the Practice tab\'s one primary start button is "Start today\'s session"', v.mode === 'session' && (await checkLeads(pd)) && v.target === TARGET, JSON.stringify(v.buttons));
     ok('session, after a code load: no page errors', D.errors.length === 0, D.errors.join(' | '));
     await D.ctx.close();
   }
@@ -5657,7 +5662,7 @@ async function sessionChecks(browser) {
     const states = [];
     const at = async (what) => { const two = await twoFilled(page); states.push(what); ok('session, one way in (' + W + '): ' + what + ': never two filled buttons in the window', two.length === 0, two.join(' | ')); };
     let f = await lookNow();
-    ok('session, one way in (' + W + '): nothing worked on yet: "Start today\'s session" is the Practice tab\'s one filled button; "Check my work" and the optional check-up are outlined', /btn--primary/.test(f.start) && /btn--ghost/.test(f.check) && !/btn--primary/.test(f.check) && /btn--ghost/.test(f.opt) && !/btn--primary/.test(f.opt) && (await primaries(page, 'practice')).join() === 'ss-start', JSON.stringify(f));
+    ok('session, one way in (' + W + '): nothing worked on yet: "Check my work" is the Practice tab\'s one filled button (its one fixed look); "Start today\'s session" and the optional check-up are outlined', /btn--primary/.test(f.check) && !/btn--ghost/.test(f.check) && /btn--ghost/.test(f.start) && !/btn--primary/.test(f.start) && /btn--ghost/.test(f.opt) && !/btn--primary/.test(f.opt) && (await checkLeads(page)), JSON.stringify(f));
     await at('nothing worked on yet');
     await page.fill('#line-0', '2x + 6 = 14');
     f = await lookNow();
@@ -5693,7 +5698,7 @@ async function sessionChecks(browser) {
     await page.click('#ss-stop');
     await page.waitForSelector('#ss-keep-going');
     f = await page.evaluate(() => document.getElementById('ss-keep-going').className);
-    ok('session, one way in (' + W + '): the session stopped for now: its "Keep going" leads again (she chose the session; her own work waits)', /btn--primary/.test(f), f);
+    ok('session, one way in (' + W + '): the session stopped for now: its "Keep going" is outlined beside the open sheet, where Check my work is the one filled button', /btn--ghost/.test(f) && !/btn--primary/.test(f) && (await checkLeads(page)), f);
     await at('the session stopped for now');
     ok('session, one way in (' + W + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -5714,7 +5719,7 @@ async function sessionChecks(browser) {
     let v = await ss(page);
     const rvTop = await page.evaluate(() => { const b = document.getElementById('rv-box'); return b ? { slot: b.parentNode.id, phase: b.dataset.phase, start: document.getElementById('rv-start').className } : null; });
     ok('session, keyboard: "Not today" on the session: the "Quick review" card shows at the top of Practice (its Start a plain button), the focus on "Okay. Today’s session can wait."', !!rvTop && rvTop.slot === 'rv-slot-top' && rvTop.phase === 'offer' && !/btn--primary/.test(rvTop.start) &&
-      v.focus === 'ss-note' && v.note === STR.en['ss-put-away'] && (await primaries(page, 'practice')).join() === 'ss-start', JSON.stringify(rvTop) + v.focus);
+      v.focus === 'ss-note' && v.note === STR.en['ss-put-away'] && (await checkLeads(page)), JSON.stringify(rvTop) + v.focus);
     await focusId(page, 'ss-start');
     await page.keyboard.press('Enter');
     await page.waitForSelector('#ss-stage #rv-answer');
@@ -5906,7 +5911,7 @@ async function sessionChecks(browser) {
     await focusId(page, 'ss-close');
     await page.keyboard.press('Enter');
     v = await ss(page);
-    ok('session, keyboard: Close: the usual page is back (the picker, the sheet, "Try another problem"), the focus on "Pick a problem"', v.mode === 'session' && !v.pickHidden && !v.workHidden && v.focus === 'pick-title' && v.sure === null && /Next problem/.test(v.fb), JSON.stringify({ m: v.mode, f: v.focus }));
+    ok('session, keyboard: Close: the usual page is back (the picker, the sheet, "Try another problem"), the focus on "Pick a problem"', v.mode === 'session' && !v.pickHidden && !v.workHidden && v.focus === 'pick-title' && v.sure === null && (await page.evaluate(() => { const n = document.getElementById('next-win'); return !!n && !!n.closest('.check-row') && /Next problem/.test(n.textContent); })), JSON.stringify({ m: v.mode, f: v.focus }));   // (step R2: "Next problem" is in the check row, where Check was)
     // the tutor view: the full rows
     const tut = await tutorRows(page);
     ok('session, tutor view: the full rows: the target skill (no "first seen in the app today" after a save code), the review by skill, practice alone / with help with "line 1 done by the app", the mixed problem, the last question, how sure', tut.rows.length === 6 &&
@@ -5951,7 +5956,7 @@ async function sessionChecks(browser) {
     await page.click('#ss-stop');
     v = await ss(page);
     ok('session: "Stop for now" at a practice problem: the usual page is back (the picker), with "You stopped for now. Your place is kept for this visit." and "Keep going" (the focus on it); her line is still on the sheet', v.mode === 'session' && !v.pickHidden && v.note === STR.en['ss-stopped'] &&
-      idOf(v.buttons) === 'ss-keep-going' && v.buttons[0].primary && v.focus === 'ss-keep-going' && v.lines[0] === part && (await primaries(page, 'practice')).join() === 'ss-keep-going' && v.line.length === 0, JSON.stringify(v.buttons) + v.focus);
+      idOf(v.buttons) === 'ss-keep-going' && !v.buttons[0].primary && v.focus === 'ss-keep-going' && v.lines[0] === part && (await checkLeads(page)) && v.line.length === 0, JSON.stringify(v.buttons) + v.focus);
     await page.click('#view-tab-tree');
     ok('session, stopped: the world map\'s one start button says "Keep going" too', (await primaries(page, 'tree')).join() === 'ss-start-tree' && (await text(page, '#ss-start-tree')).includes(STR.en['ss-keep-going']) && (await text(page, '#ss-tree-note')) === STR.en['ss-stopped']);
     await page.click('#ss-start-tree');
@@ -6161,7 +6166,7 @@ async function sessionChecks(browser) {
     const sent = watch(page);
     let v = await ss(page);
     const oEs = await optOf(page);
-    ok('session, Spanish, 320 px: a new student\'s one start button says "Empezar la sesión de hoy"; it fits and is 44 px tall', v.mode === 'session' && v.buttons[0].words.includes(STR.es['ss-start']) && v.buttons[0].primary && fits(v) && tall(v.buttons), JSON.stringify(v.buttons));
+    ok('session, Spanish, 320 px: a new student\'s one start button says "Empezar la sesión de hoy"; it fits and is 44 px tall', v.mode === 'session' && v.buttons[0].words.includes(STR.es['ss-start']) && !v.buttons[0].primary && (await checkLeads(page)) && fits(v) && tall(v.buttons), JSON.stringify(v.buttons));
     ok('session, Spanish, 320 px: under it, the optional check-up "Ver lo que ya sé (opcional)" (outlined) with "Unos ' + QK_MIN + ' minutos. Puedes saltarlo si quieres."; both fit and the button is 44 px tall', oEs.words === STR.es['qc-start'] && /btn--ghost/.test(oEs.cls) &&
       oEs.note === fill('es', 'qc-optional-note', { minutes: QK_MIN }) && oEs.h >= 44 && oEs.right <= oEs.winW && oEs.noteRight <= oEs.winW && oEs.pageW <= oEs.winW, JSON.stringify(oEs));
     await page.click('#ss-checkup');
@@ -9185,7 +9190,9 @@ async function fixes2026A11y(browser) {
     // the Practice tab is not changed by the rule: no extra room under the page there
     await page.click('#view-tab-practice');
     const pad = await page.evaluate(() => getComputedStyle(document.documentElement).scrollPaddingBottom);
-    ok('a11y 10-14 (' + vp.width + ' px): on the Practice tab the page has no scroll padding from the drawer', pad === 'auto' || pad === '0px', pad);
+    // (step R2: on a phone the Practice tab has its own, 5rem, for the pinned "Check my work"; never the drawer's)
+    const padOk = pad === 'auto' || pad === '0px' || (vp.width < 640 && Math.abs(parseFloat(pad) - 5 * (await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize)))) < 0.5);
+    ok('a11y 10-14 (' + vp.width + ' px): on the Practice tab the page has no scroll padding from the drawer (on a phone only the 5rem of the pinned Check)', padOk, pad);
     ok('a11y 10-14 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -9963,8 +9970,11 @@ async function fixes2026Look(browser) {
     const moves = !opt.reduced;
     for (const [sel, name] of [['#btn-check', '"Check my work"'], ['#tab-custom', 'a topic pill'], ['#view-tab-tree', 'the "Skill tree" tab']]) {
       const r = await pressed(sel);
-      ok('11-9 pressed' + tag + ': ' + name + ' darkens while pressed' + (moves ? ' and moves 1 px down' : ' and does not move'),
-        r.up.filter === 'none' && /brightness\(0\.94\)/.test(r.down.filter) && (moves ? /matrix\(1, 0, 0, 1, 0, 1\)/.test(r.down.transform) : r.down.transform === 'none'), JSON.stringify(r));
+      // (step R2, changed on purpose: a button's pressed state is one clear step, brightness .88, and the filled one sinks
+      // 2 px onto its edge; a pill or a tab keeps the lighter .94 and 1 px)
+      const btn = sel === '#btn-check', dim = btn ? /brightness\(0\.88\)/ : /brightness\(0\.94\)/, sink = btn ? /matrix\(1, 0, 0, 1, 0, 2\)/ : /matrix\(1, 0, 0, 1, 0, 1\)/;
+      ok('11-9 pressed' + tag + ': ' + name + ' darkens while pressed' + (moves ? ' and moves ' + (btn ? 2 : 1) + ' px down' : ' and does not move'),
+        r.up.filter === 'none' && dim.test(r.down.filter) && (moves ? sink.test(r.down.transform) : r.down.transform === 'none'), JSON.stringify(r));
     }
     const rg = await pressed('#probe-11-9');
     ok('11-9 pressed' + tag + ': a Regents choice darkens while pressed and never moves', /brightness\(0\.94\)/.test(rg.down.filter) && rg.down.transform === 'none', JSON.stringify(rg));
@@ -18560,11 +18570,12 @@ async function feel42Checks(browser) {
     const ses = document.getElementById('session'), chips = document.getElementById('session-chips');
     const lr = line ? line.getBoundingClientRect() : null, go = strip.querySelector('.tree-strip__go');
     return {
-      next: nb ? { text: nb.textContent, primary: nb.classList.contains('btn--primary'), afterWin: !!ok && ok.nextElementSibling === nb.parentNode, shown: shown(nb), h: nb.getBoundingClientRect().height } : null,
+      // ("Trail", step R2, changed on purpose: the way on is the first button of the check row, where Check was; Check is away)
+      next: nb ? { text: nb.textContent, primary: nb.classList.contains('btn--primary'), afterWin: !!ok && !!nb.closest('.check-row') && nb.closest('.check-row').querySelector('button') === nb, shown: shown(nb), h: nb.getBoundingClientRect().height } : null,
       active: document.activeElement ? document.activeElement.id || document.activeElement.tagName : null,
-      wayOn: Array.from(body.querySelectorAll('button')).filter((b) => /^(Try another problem|Next problem|Probar otro problema|Siguiente problema)$/.test(b.textContent.trim())).length,
+      wayOn: Array.from(document.querySelectorAll('#feedback-body button, #work .check-row button')).filter((b) => /^(Try another problem|Next problem|Probar otro problema|Siguiente problema)$/.test(b.textContent.trim())).length,
       tryAnother: /Try another problem|Probar otro problema/.test(body.textContent),
-      check: document.getElementById('btn-check').classList.contains('btn--primary'),
+      check: document.getElementById('btn-check').getClientRects().length > 0,
       line: line ? { text: line.textContent, oneRow: !!go && Math.abs(go.getBoundingClientRect().top - lr.top) < lr.height, shown: shown(line) } : null,
       fold: fold ? { tag: fold.tagName, open: fold.open, summary: fold.querySelector('summary').textContent, sumH: fold.querySelector('summary').getBoundingClientRect().height,
         mapShown: shown(fold.querySelector('svg')), mapIn: !!fold.querySelector('svg.tree-strip__map'), usShowIn: !document.getElementById('us-show') || fold.contains(document.getElementById('us-show')) } : null,
@@ -18586,9 +18597,9 @@ async function feel42Checks(browser) {
     if (R.keys) { await page.focus('#btn-check'); await page.keyboard.press('Enter'); } else await page.click('#btn-check');
     await page.waitForSelector('#next-win');
     let v = await view(page);
-    ok('feel 4.2 (' + R.name + '): after a solve, one filled "' + W['next-win'] + '" right under the win, at least 44 px tall', !!v.next && v.next.text === W['next-win'] && v.next.primary && v.next.afterWin && v.next.shown && v.next.h >= 44, JSON.stringify(v.next));
+    ok('feel 4.2 (' + R.name + '): after a solve, one filled "' + W['next-win'] + '" in Check\'s place (the first button of the check row), at least 44 px tall', !!v.next && v.next.text === W['next-win'] && v.next.primary && v.next.afterWin && v.next.shown && v.next.h >= 44, JSON.stringify(v.next));
     ok('feel 4.2 (' + R.name + '): the Check that finished the problem moves the focus to it', v.active === 'next-win', v.active);
-    ok('feel 4.2 (' + R.name + '): it is the one way on in the feedback box (no "Try another problem" there), and Check is outlined while it shows', v.wayOn === 1 && !v.tryAnother && !v.check, JSON.stringify({ wayOn: v.wayOn, tryAnother: v.tryAnother, check: v.check }));
+    ok('feel 4.2 (' + R.name + '): it is the one way on (no "Try another problem" in the feedback box), and Check is away while it shows', v.wayOn === 1 && !v.tryAnother && !v.check, JSON.stringify({ wayOn: v.wayOn, tryAnother: v.tryAnother, check: v.check }));
     ok('feel 4.2 (' + R.name + '): never two filled buttons in the window', (await twoFilled(page)).length === 0, (await twoFilled(page)).join(' | '));
     ok('feel 4.2 (' + R.name + '): "What you just practiced" is one line: its title, its words and "' + W['strip-go'] + '"', !!v.line && v.line.shown && v.line.text.startsWith(W['tx-practiced']) && v.line.text.includes(W['strip-go']) && (R.viewport.width < 600 || v.line.oneRow), JSON.stringify(v.line));
     ok('feel 4.2 (' + R.name + '): the maps and the used skills fold under "' + W['strip-more'] + '", a native <details> that starts closed, its summary 44 px tall', !!v.fold && v.fold.tag === 'DETAILS' && !v.fold.open && v.fold.summary === W['strip-more'] && v.fold.sumH >= 44 && v.fold.mapIn && !v.fold.mapShown && v.fold.usShowIn, JSON.stringify(v.fold));
@@ -20994,7 +21005,7 @@ let browser;
     ok('explore: no network requests during the whole flow', requests.length === 0, requests.join(' | '));
     await exBtn(page, 'stop');
     v = await exView(page);
-    ok('explore: "Stop for today" closes the panel and focus goes back to the button (or Check when there is nothing left to explore)', !v.open && ['btn-explore', 'btn-check'].includes(v.focus) && v.feedbackLive === 'polite', JSON.stringify(v));
+    ok('explore: "Stop for today" closes the panel and focus goes back to the button (or Check when there is nothing left to explore)', !v.open && ['btn-explore', 'btn-check', 'next-win'].includes(v.focus) && v.feedbackLive === 'polite', JSON.stringify(v));
     ok('explore: with the panel closed, the feedback box has its own-words box and "Next problem" again', !!(await page.$('#explain-text')) && v.textareas === 1 && v.nextButtons === 1, JSON.stringify([v.textareas, v.nextButtons]));
     ok('explore: no page errors (mouse flow)', errors.length === 0, errors.join(' | '));
     await ctx.close();

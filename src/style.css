@@ -3114,6 +3114,8 @@ a { color: var(--go-ink); }
 .page--app .cl-why__choice.is-tried label { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--rule-strong); }
 @media (forced-colors: active) {
   .page--app .btn--primary { box-shadow: none; }
+  .page--app .btn { transition: none; }   /* a system color is there at once, never a blend on the way to it */
+  .page--app .ss-sure__btn.is-picked { border: 3px solid Highlight; }
   .page--app :is(.rg-choice.is-picked, .ss-sure__btn.is-picked, .tab[aria-selected="true"], .problem-btn[aria-pressed="true"]), .page--app .dp-opt__input:checked + .dp-opt__face { border-color: Highlight; }
   .page--app :is(.rg-choice.is-right, .ask__choice.is-right, .find-choice--still.is-right) { border-color: Highlight; }
 }
@@ -3127,17 +3129,19 @@ a { color: var(--go-ink); }
 /* ---- the calm sample (src/app.js calmSync): until the first Check or the first change to a line */
 #work.is-calm :is(#btn-add, #keys-show, #keys, .sheet-more, #btn-next) { display: none; }
 #work.is-calm .row-del { visibility: hidden; }   /* (it keeps its place, so the line's note does not move when it comes back) */
-/* ---- a phone: Check my work (or Next in its place) stays at the bottom of the window while the sheet is on screen */
-@media (max-width: 39.99rem) {
-  .page--app #work > .check-row { display: contents; }
-  .page--app #work > .check-row > :is(.btn, .check-hint), .page--app #work > .check-row > .check-row__next > .btn { margin-inline: 16px; align-self: flex-start; }
-  .page--app #work > .check-row > #btn-check, .page--app #work > .check-row > .check-row__next > .btn--primary { position: sticky; bottom: var(--space-3); z-index: 6; width: auto; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
+/* ---- a phone: Check my work (or Next in its place) stays at the bottom of the window while the sheet is on screen.
+   Only in a window tall enough to spare the room (not a phone held sideways), and never while the check row is away
+   (the warm-up, "What is it asking?"). */
+@media (max-width: 39.99rem) and (min-height: 30rem) {
+  .page--app #work:not(.is-warm):not(.is-asking) > .check-row { display: contents; }
+  .page--app #work:not(.is-warm):not(.is-asking) > .check-row > :is(.btn, .check-hint), .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn { margin-inline: 16px; align-self: flex-start; }
+  .page--app #work:not(.is-warm):not(.is-asking) > .check-row > #btn-check, .page--app #work:not(.is-warm):not(.is-asking) > .check-row > .check-row__next > .btn--primary { position: sticky; bottom: var(--space-3); z-index: 6; width: auto; align-self: stretch; box-shadow: 0 3px 0 var(--go-edge), 0 0 0 6px var(--sheet); }
   /* behind the pinned button, a strip of the sheet that fades in at its top, so the work never shows through around it.
      At the end of the sheet the strip rests in the sheet's own bottom padding, where it cannot be seen. */
   .page--app #work:not(.is-warm):not(.is-asking)::after { content: ''; order: 9; position: sticky; bottom: 0; z-index: 5; height: 4.75rem; margin-top: -4.75rem; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--sheet) 45%); }
   .page--app #work:not(.is-warm):not(.is-asking) { padding-bottom: 4.75rem; }
   /* a line the page scrolls to (the focus, "line n") stops above the pinned button */
-  :root:has(.page--app) { scroll-padding-bottom: 5rem; }
+  :root:has(.page--app #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5rem; }
 }
 
 /* ---- headings: one scale. A sheet's own title is the page-title size; then three styles, by level:
