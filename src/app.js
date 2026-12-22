@@ -2039,10 +2039,16 @@
     work.classList.remove('speak-under');
     var under = false;
     if (sa.querySelector('button') && getComputedStyle(sa).position === 'absolute') {
-      var sr = sa.getBoundingClientRect(), range = document.createRange(), i, r;
-      range.selectNodeContents(pl);
-      var boxes = range.getClientRects();
-      for (i = 0; i < boxes.length && !under; i++) { r = boxes[i]; under = r.width > 0 && r.right > sr.left - 16 && r.left < sr.right && r.top < sr.bottom && r.bottom > sr.top; }
+      // the boxes of the problem's own text, one text node at a time (a range over the whole line also gives the block
+      // box of the verb label, which is as wide as the row: the button then dropped under every problem with a verb)
+      var sr = sa.getBoundingClientRect(), range = document.createRange(), i, r, boxes, node;
+      var walk = document.createTreeWalker(pl, 4, null);   // 4: NodeFilter.SHOW_TEXT
+      while (!under && (node = walk.nextNode())) {
+        if (!/\S/.test(node.nodeValue)) continue;
+        range.selectNodeContents(node);
+        boxes = range.getClientRects();
+        for (i = 0; i < boxes.length && !under; i++) { r = boxes[i]; under = r.width > 0 && r.right > sr.left - 16 && r.left < sr.right && r.top < sr.bottom && r.bottom > sr.top; }
+      }
     }
     if (under) work.classList.add('speak-under');
     if (under !== was) marginSoon();

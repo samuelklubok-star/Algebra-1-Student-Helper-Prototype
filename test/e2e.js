@@ -12456,7 +12456,11 @@ async function feel415Checks(browser) {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', query: '?lang=es', viewport: { width: 320, height: 720 } });
     const sent = watchReq(page);
     const opt = await page.evaluate(() => ({ btn: (document.getElementById('ss-checkup') || {}).textContent || '', note: (document.getElementById('ss-checkup-note') || {}).textContent || '' }));
-    ok('feel 4.15, Spanish: the optional check-up\'s note on Practice says "Puedes saltarlo" (el chequeo)', opt.note === fillEs('qc-optional-note', { minutes }) && /saltarlo/.test(opt.note) && !/revis/i.test(opt.btn + opt.note), JSON.stringify(opt));
+    // (R5 carry-over: this section ran only by name, never in the whole run, so this check still asked for the note of
+    // before December 20, 2026, "Unos 5 minutos. Puedes saltarlo si quieres." The owner's note since then is "Unas tarjetas
+    // rápidas." (no minutes, no skip). The check keeps what it was for: the note is the string of src/strings.js, the
+    // check-up is "el chequeo" (never "revisión", never the feminine "saltarla"); the section now runs in the whole run too.)
+    ok('feel 4.15, Spanish: the optional check-up\'s note on Practice is "' + ES['qc-optional-note'] + '", and nothing there calls the check-up "revisión" or says "saltarla"', opt.note === fillEs('qc-optional-note', { minutes }) && opt.note === 'Unas tarjetas rápidas.' && !/revis|saltarla/i.test(opt.btn + opt.note), JSON.stringify(opt));
     await press(page, '#view-tab-tree');
     await page.waitForSelector('#qc-start');
     const card = await page.evaluate(() => { const el = document.getElementById('tree-diag'); return { label: el.getAttribute('aria-label'), title: el.querySelector('h3').textContent, text: el.textContent, w: document.documentElement.scrollWidth }; });
@@ -17283,8 +17287,14 @@ async function feel49Checks(browser) {
     const { page, ctx, errors } = await newPage(browser, { forced: true, viewport: { width: 390, height: 844 } });
     outside(page);
     await toTree(page);
-    const fc = await page.evaluate(() => ['tree-more', 'tree-legend-box'].map((id) => { const d = document.getElementById(id), b = getComputedStyle(d.querySelector('summary'), '::before'); return getComputedStyle(d).borderTopStyle + '/' + b.borderRightStyle; }));
-    ok('feel-4-9, forced colors: each fold keeps its edge and its open / closed chevron', fc.every((x) => x === 'solid/solid'), JSON.stringify(fc));
+    // (R5 carry-over: this section ran only by name, never in the whole run, so this check still asked for the look before
+    // "Marked Work": a box with an edge all round and a chevron made of two borders. Since then a fold's edge is the rule
+    // under it and its mark is a triangle (a solid left border) that turns when the fold opens. The check asks for those,
+    // closed and open; the section now runs in the whole run too.)
+    const fc = await page.evaluate(() => ['tree-more', 'tree-legend-box'].map((id) => { const d = document.getElementById(id), sm = d.querySelector('summary'), mark = () => getComputedStyle(sm, '::before');
+      const was = d.open; d.open = false; const closed = mark().transform; d.open = true; const open = mark().transform; d.open = was;
+      return { edge: getComputedStyle(d).borderBottomStyle + ' ' + parseFloat(getComputedStyle(d).borderBottomWidth), mark: mark().borderLeftStyle + ' ' + (parseFloat(mark().borderLeftWidth) > 0), turns: closed !== open }; }));
+    ok('feel-4-9, forced colors: each fold keeps its edge (the rule under it) and its open / closed mark (a triangle that turns when the fold opens)', fc.every((x) => /^solid [1-9]/.test(x.edge) && x.mark === 'solid true' && x.turns), JSON.stringify(fc));
     ok('feel-4-9 (forced): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -26679,6 +26689,13 @@ let browser;
   await marginChecks(browser);   // the note in the sheet's margin, level with its line ("Marked Work", second pass)
   await controlsChecks(browser);   // "Trail", step R2: the button looks, Check's fixed look, states, headings, the calm sample
   await ladderChecks(browser);   // "Trail", step R4: one help ladder per moment
+  await feel49Checks(browser);   // feel review 4.9 (the tree tab's folds): ran only by name until step R5
+  await feel415Checks(browser);   // feel review 4.15 (Spanish check-up words): ran only by name until step R5
+  // four more sections that ran only by name (found in step R5; each passes alone)
+  await feel14Checks(browser);
+  await feelGridChecks(browser);
+  await feel24Checks(browser);
+  await feel31Checks(browser);
   await checkWorkChecks(browser);
   await schoolChecks(browser);
   await linksChecks(browser);
@@ -27592,6 +27609,15 @@ async function marginChecks(browser) {
         room: Math.round(pl.getBoundingClientRect().width - one), wide: document.documentElement.scrollWidth > window.innerWidth }; });
     ok('margin, the head with "Read the problem aloud" (' + c.w + ' px' + (c.size ? ', ' + c.size + ' text' : '') + ', ' + c.lang + '): the math is on one line when it alone fits the row (' + h.room + ' px to spare), the button is ' + (h.under ? 'under the problem' : 'at the end of its row') + ' and never over the math',
       (!h.fitsAlone || h.lines === 1) && !h.hit && h.btnIn && (h.under ? h.btnBelow : h.btnBeside) && !h.wide && errors.length === 0, JSON.stringify(h) + errors.join('|'));
+    // (R5 carry-over: the button dropped under every problem with a verb, also a short one with half the row free)
+    if (c.w === 1366 && !c.size) ok('margin, the head (1366 px, normal text): a short problem keeps "Read the problem aloud" on the head\'s own row, at its end', !h.under && h.btnBeside && !h.btnBelow, JSON.stringify(h));
+    if (c.w === 1366 && c.size === 'xl' && c.lang === 'en') {
+      // a problem whose math reaches the button's place: the button drops under it
+      const long = await page.evaluate(() => { const segs = document.querySelectorAll('#problem-line .math-seg'), last = segs[segs.length - 1]; last.textContent = '= 12x² − 40x + 7 + 3(x − 9) − 2(4x + 11)'; window.dispatchEvent(new Event('resize')); return true; });
+      await page.waitForFunction(() => document.getElementById('work').classList.contains('speak-under'), null, { timeout: 5000 }).catch(() => {});
+      const u = await page.evaluate(() => { const b = document.querySelector('#speak-area button').getBoundingClientRect(), segs = Array.from(document.querySelectorAll('#problem-line .math-seg')), bottom = Math.max.apply(null, segs.map((sg) => sg.getBoundingClientRect().bottom)); return { under: document.getElementById('work').classList.contains('speak-under'), below: b.top >= bottom - 1 }; });
+      ok('margin, the head (1366 px, xl text): a problem whose math reaches the button\'s place drops the button under the problem', long && u.under && u.below, JSON.stringify(u));
+    }
     await ctx.close();
   }
   {
