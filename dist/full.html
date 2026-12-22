@@ -40504,7 +40504,7 @@ StepCheckBoot.add("app.js", (function () {
   function hintNodeRaw(item) {
     var lvl = item.kind === 'question' ? 1 : item.kind === 'nudge' ? 2 : item.kind === 'guided' ? 4 : item.kind === 'solution' ? 5 : 3;
     var tag = t('hint-' + lvl);
-    var node = h('div', { class: 'hint', 'data-level': String(lvl) }, hintTag(tag), h('p', { class: 'hint-kind', 'data-fk-kind': String(lvl), text: t('hint-kind-' + lvl) }));
+    var node = h('div', { class: 'hint', 'data-level': String(lvl) }, hintTag(tag), coreOn() ? null : h('p', { class: 'hint-kind', 'data-fk-kind': String(lvl), text: t('hint-kind-' + lvl) }));
     if (item.kind === 'guided') {
       node.appendChild(h('div', { class: 'hint-text' }, glMark(guidedLine(item), glMainData()), item.note ? h('p', { class: 'field-note' }, item.note) : null));
       if (AI.usable()) node.appendChild(h('span', { class: 'hint-src', text: t('src-builtin') }));

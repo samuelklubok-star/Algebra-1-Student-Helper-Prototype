@@ -4177,7 +4177,8 @@
     var lvl = item.kind === 'question' ? 1 : item.kind === 'nudge' ? 2 : item.kind === 'guided' ? 4 : item.kind === 'solution' ? 5 : 3;
     var tag = t('hint-' + lvl);
     // step R4: every rung has one name ("Hint n") and says its kind in words under it ("A question", "The move to make")
-    var node = h('div', { class: 'hint', 'data-level': String(lvl) }, hintTag(tag), h('p', { class: 'hint-kind', 'data-fk-kind': String(lvl), text: t('hint-kind-' + lvl) }));
+    // (the core page keeps its hints as they were: its one door names its rungs itself)
+    var node = h('div', { class: 'hint', 'data-level': String(lvl) }, hintTag(tag), coreOn() ? null : h('p', { class: 'hint-kind', 'data-fk-kind': String(lvl), text: t('hint-kind-' + lvl) }));
     // level 4: the move to make, named and explained, and the note to write only that one change
     if (item.kind === 'guided') {
       node.appendChild(h('div', { class: 'hint-text' }, glMark(guidedLine(item), glMainData()), item.note ? h('p', { class: 'field-note' }, item.note) : null));

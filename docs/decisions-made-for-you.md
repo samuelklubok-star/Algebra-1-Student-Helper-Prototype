@@ -91,3 +91,4 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **R4, one Close on screen:** inside "See an example" and "What's next?" the "I get lost here" panel has no Close of its own (the line pressed again, or "That helps", closes it). Elsewhere it keeps its Close.
 - **R4, pictures are laid out for the box they get, in the page's text size,** so they use the whole width at 320 px and their labels grow with Extra large text instead of shrinking to fit.
 - **R3 fix, in the quick review on a phone "Line n" sits over its worked line,** and a run of math too long for the card wraps. GitHub's run found a worked line pushing a 320 px page sideways; R3's wider trail gutter had taken 12 px from that card.
+- **R4, the core page (version 1) keeps its hints as they were:** no kind line under a hint's name there. Its one help door names its own rungs, and its recorded screen-reader snapshots stay unchanged.
