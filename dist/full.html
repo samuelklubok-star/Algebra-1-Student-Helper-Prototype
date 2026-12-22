@@ -2505,14 +2505,16 @@ a { color: var(--go-ink); }
 @container app (min-width: 62rem) {
   #view-practice { display: flow-root; --side-w: clamp(22rem, calc(100cqw - 40rem), 27.5rem); }
   #view-practice > * { margin-bottom: var(--gap-2); margin-inline-end: calc(var(--side-w) + var(--space-5)); }
-  #view-practice > :is(#ss-box:not([data-form="card"]), #rv-slot-top, #pick-panel[data-wide]) { margin-inline-end: 0; clear: both; }
+  #view-practice > :is(#ss-box:not([data-form="card"]), #rv-slot-top) { margin-inline-end: 0; clear: both; }
+  #view-practice > #pick-panel[data-wide] { clear: both; }
+  #view-practice > #regents, #view-practice:has(> #work[hidden]) > :is(#ss-box[data-mode="run"], #pick-panel[data-wide], #rv-slot-top) { margin-inline: auto; max-width: 60rem; clear: both; }
   #view-practice > :is(#ss-box[data-form="card"], #here, #pick-panel:not([data-wide])) { float: right; clear: right; width: var(--side-w); margin-inline-end: 0; box-sizing: border-box; }
   #view-practice > :is(#here, #pick-panel:not([data-wide])) { margin-top: 0; }
   #view-practice > #here:not([hidden]), #view-practice > #here[hidden] + #pick-panel:not([data-wide]) { margin-top: var(--side-push, 0px); }
   #work { --margin-w: var(--side-w); }
 }
 .page--app #ss-box:not([data-mode="run"]) { display: block; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); margin-top: 0; background: var(--desk-2); border: 1px solid var(--edge); border-radius: var(--radius); }
-.page--app #ss-box:not([data-mode="run"]) > .ss-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--space-4); min-height: 2.75rem; }
+.page--app #ss-box:not([data-mode="run"]) > .ss-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; align-content: center; gap: 0 var(--space-4); min-height: 2.75rem; }
 .page--app #ss-box:not([data-mode="run"]) > .ss-head > * { grid-column: 1 / -1; }
 .page--app #ss-box:not([data-mode="run"]) .ss-title { grid-column: 1; grid-row: 1; font-size: var(--t-sm); line-height: 1.25; }
 .page--app #ss-box:not([data-mode="run"]) .ss-note { grid-column: 1; grid-row: 2; min-width: 0; font-size: var(--t-xs); line-height: 1.35; color: var(--ink-2); }
@@ -2548,7 +2550,9 @@ a { color: var(--go-ink); }
 .page--app .pips__pip { flex: none; width: 1.375rem; height: .625rem; border-radius: .3125rem; border: 2px solid var(--rule-strong); }
 .page--app .pips__pip.is-on { background: var(--ok); border-color: var(--ok); }
 @media (forced-colors: active) { .page--app .pips__pip { border-color: CanvasText; } .page--app .pips__pip.is-on { forced-color-adjust: none; background: CanvasText; } .page--app .ss-stops__dot { border-color: CanvasText; } }
-.page--app :is(#here, #pick-panel:not([data-wide])) { padding: var(--space-3) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.page--app :is(#here, #pick-panel) { padding: var(--space-3) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.page--app #pick-panel[data-wide] { padding: var(--space-4) var(--space-5) var(--space-5); }
+@media (max-width: 39.99rem) { .page--app #pick-panel[data-wide] { padding-inline: var(--space-4); } }
 .page--app #pick-panel:not([data-wide]) { gap: var(--space-2); }
 .page--app #pick-panel:not([data-wide]) .pick-fold > summary { border: 2px solid var(--go); border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); min-height: 44px; background: var(--sheet); width: fit-content; max-width: 100%; }
 .page--app #pick-panel:not([data-wide]) .pick-fold > summary:hover { background: var(--go-soft); }
@@ -2569,7 +2573,9 @@ a { color: var(--go-ink); }
 #work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-start: var(--text-edge); margin-inline-end: var(--space-5); }
 #work > :is(.sample-undo, .boss-banner, .rg-tasks, .example-note, .which-pick, .ask, .sheet-tools, .gd, .explore-offer, .explore, .ss-sure, .check-row, .next-offer, .help-panel):not([hidden]) { margin-top: var(--space-3); }
 #work > .help-panel:empty { display: none; }
-#work > .help-panel { margin-inline-start: var(--space-5); padding-top: var(--space-3); border-top: 2px solid var(--rule); }
+#work > .help-panel { margin-inline: 0; padding: var(--space-4) var(--space-5) 0 var(--text-edge); border-top: 2px solid var(--rule); display: flex; flex-direction: column; gap: var(--space-4); }
+#work > .help-panel > .next { border-top: 0; padding-top: 0; margin-top: 0; }
+#work > .help-panel > .next + .next { border-top: 1px solid var(--rule); padding-top: var(--space-4); }
 #work > .problem-line { margin-block: 0; padding: var(--space-4) 0 var(--space-3); min-height: 0; font-size: var(--t-problem); font-weight: 700; line-height: 1.2; text-wrap: wrap; }
 .page--app .problem-line > span > .verb:first-child, .page--app .problem-line > .verb:first-child { display: block; margin-bottom: var(--space-1); font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .page--app .problem-line .math-run { white-space: normal; }
@@ -2651,6 +2657,8 @@ a { color: var(--go-ink); }
   #work.is-solved #feedback-body > :is(.nm-offer, .explain, .ck-why, .cl-why) { border-top: 0; padding-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) { #work.note-side #feedback-body > :is(.verdict, .coach, .look-box) { animation: note-in var(--dur-quick) var(--ease-out) both; } }
+#work.is-opening #btn-check { display: none; }
+#work.is-opening::after { content: none; }
 @media (max-width: 39.99rem) {
   :root { --gutter: 3.75rem; }
   #work { --text-edge: var(--space-4); }
@@ -37968,7 +37976,7 @@ StepCheckBoot.add("app.js", (function () {
 
   function calmOn() { var c = window.StepCheckLookConfig; return !!(c && c.practice && c.practice.calmSample) && !coreOn(); }
   function calmNow() { return !!(state.sampleShown && state.calm && calmOn()); }
-  function openingNow() { return !!(state.sampleShown && state.calm && state.opening) && !coreOn(); }
+  function openingNow() { return !!(state.calm && state.opening && calmOn()); }
   function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); ssFormSync(); }
 
   function resetWork(lines, sample, opened) {
@@ -46029,7 +46037,9 @@ StepCheckBoot.add("app.js", (function () {
     var box = $('ss-box');
     if (!box) return;
     var f = ssForm();
-    if (box.getAttribute('data-form') !== f) { box.setAttribute('data-form', f); pfSum(); checkLook(); marginSoon(); }
+    if (box.getAttribute('data-form') !== f) { box.setAttribute('data-form', f); pfSum(); marginSoon(); }
+    var work = $('work'), wait = f === 'card' && !box.hidden && calmNow();
+    if (work && work.classList.contains('is-opening') !== wait) { work.classList.toggle('is-opening', wait); checkLook(); }
     hereRender();
   }
   function ssStops(lineIds) {
@@ -48582,13 +48592,11 @@ StepCheckBoot.add("app.js", (function () {
     lookBusy = true;
     try {
       var starts = LOOK_START.map($).filter(function (x) { return x && x.closest('#ss-box .ss-head'); });
-      var box = $('ss-box'), cardLeads = !!box && !box.hidden && box.getAttribute('data-form') === 'card' && starts.some(lookShown) && !rgOn();
-      outline(b, cardLeads);
-      var checkOn = lookShown(b) && !cardLeads;
+      var checkOn = lookShown(b);
       var rest = Array.prototype.filter.call(view.querySelectorAll('.btn--primary, [data-look-out]'), function (x) { return x !== b && starts.indexOf(x) < 0; });
-      rest.forEach(function (x) { if (!checkOn && !cardLeads) outline(x, false); else if (lookShown(x)) outline(x, true); });
+      rest.forEach(function (x) { if (!checkOn) outline(x, false); else if (lookShown(x)) outline(x, true); });
       var busy = rest.some(function (x) { return x.classList.contains('btn--primary') && lookShown(x); });
-      starts.forEach(function (x) { outline(x, checkOn || (busy && !cardLeads) || rgOn()); });
+      starts.forEach(function (x) { outline(x, checkOn || busy || rgOn()); });
     } finally { lookBusy = false; }
   }
   function treeLook() {

@@ -148,7 +148,7 @@ async function openOptOuts(page, opts) {
 async function ensureCheck(page) {
   await page.evaluate(() => {
     const w = document.getElementById('work'), b = document.getElementById('btn-check');
-    if (!w || !b || !w.classList.contains('is-solved') || b.getClientRects().length) return;
+    if (!w || !b || !(w.classList.contains('is-solved') || w.classList.contains('is-opening')) || b.getClientRects().length) return;   // (is-opening, step R3: at the opening Check waits until a line changes)
     const rows = document.querySelectorAll('#lines .line-input'), last = rows[rows.length - 1];
     if (last) last.dispatchEvent(new Event('input', { bubbles: true }));
   }).catch(() => {});
@@ -3466,10 +3466,11 @@ async function glossChecks(browser) {
     ok('gloss: the help text says once what the dotted words are', (await text(page, '#gl-help')) === STR.en['gl-help'] && (await page.$$eval('.foot details p', (ps, s) => ps.filter((p) => p.textContent === s).length, STR.en['gl-help'])) === 1);
 
     // keyboard: Tab reaches the word, Enter opens, Escape closes, focus returns
-    await openMore(page);   // Clear is in the sheet's "More" list (the December 2026 review, 4.7)
-    await page.focus('#btn-clear');
-    await page.keyboard.press('Tab');
-    ok('gloss, keyboard: Tab from "Clear" lands on the word "Solve"', (await focusOn(page)) === 'word:Solve', await focusOn(page));
+    // (changed on purpose in step R3: "More", with Clear in it, left the heading row for the line tools under the lines,
+    // so the control right after the problem line is the sample's own Clear; Shift+Tab from it goes back to the word)
+    await page.focus('#btn-sample-clear');
+    await page.keyboard.press('Shift+Tab');
+    ok('gloss, keyboard: Shift+Tab from the sample\'s "Clear" lands on the word "Solve" (the problem line comes right before it)', (await focusOn(page)) === 'word:Solve', await focusOn(page));
     await page.keyboard.press('Enter');
     let c = await card(page);
     ok('gloss, keyboard: Enter opens one card with the word, its meaning and its example, right under the problem line',
@@ -5414,12 +5415,14 @@ async function sessionChecks(browser) {
   // and job) and no other button of the tab is filled.
   const checkLeads = (page) => page.evaluate(() => { const b = document.getElementById('btn-check'); return !!b && b.getClientRects().length > 0 && b.classList.contains('btn--primary') && !b.classList.contains('btn--ghost') &&
     !Array.from(document.querySelectorAll('#view-practice .btn--primary')).some((x) => x !== b && x.getClientRects().length); });
-  // "Trail", step R3: at the opening (the page's sample on the sheet, untouched) the "You are here" card leads: its Start
-  // is the Practice tab's one filled button and Check my work is outlined; from the first change of a line Check leads
-  // (checkLeads), as since step R2. The checks below that look at the opening were changed back on purpose in R3.
+  // "Trail", step R3: at the opening as a student gets it (the calm sample on: the page's sample on the sheet, untouched)
+  // the "You are here" card leads: its Start is the Practice tab's one filled button and Check my work is not on the
+  // page yet; the first change of a line brings Check, filled as always (checkLeads), and the first Check makes the card
+  // the one-row strip. The older checks of this section run with the calm sample off (the strip from the start, Check
+  // leads, as in step R2); "session, the opening" below runs with it on.
   const startLeads = (page) => page.evaluate(() => { const b = document.getElementById('btn-check'), s = document.getElementById('ss-start'), box = document.getElementById('ss-box');
     return !!b && !!s && box.getAttribute('data-form') === 'card' && s.getClientRects().length > 0 && s.classList.contains('btn--primary') && !s.classList.contains('btn--ghost') &&
-      b.getClientRects().length > 0 && b.classList.contains('btn--ghost') && !b.classList.contains('btn--primary') &&
+      b.getClientRects().length === 0 && b.classList.contains('btn--primary') && !b.hasAttribute('data-look-out') &&
       !Array.from(document.querySelectorAll('#view-practice .btn--primary')).some((x) => x !== s && x.getClientRects().length); });
   const primaries = (page, view) => page.evaluate((v) => Array.from(document.querySelectorAll('#view-' + v + ' .btn--primary')).filter((b) => b.getClientRects().length && b.id !== 'btn-check' && !b.closest('#te-drawer, .te-drawer, #tree-details')).map((b) => b.id || b.className), view);
   const loadCode = async (page, code) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
@@ -5473,6 +5476,35 @@ async function sessionChecks(browser) {
 
   // ---- A0. a new student starts "Today's session" directly (the check-up is optional): a sensible skill, nothing that
   // waits on a check-up; the optional check-up is still there afterwards, and runs to its end from the tree's button
+
+  // ---- "Trail", step R3: the opening as a student gets it (the calm sample on)
+  for (const sz of [{ w: 1280, h: 800 }, { w: 390, h: 844 }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: sz.w, height: sz.h }, calm: true, fold: true });
+    const N = 'session, the opening (' + sz.w + ' px)';
+    const card = () => page.evaluate(() => { const $ = (id) => document.getElementById(id), box = $('ss-box'), vis = (e) => !!e && e.getClientRects().length > 0, r = (e) => e.getBoundingClientRect();
+      return { form: box.getAttribute('data-form'), kicker: vis($('ss-kicker')) ? $('ss-kicker').textContent : null, title: $('ss-title').textContent, note: Array.from($('ss-note').children).filter(vis).map((x) => x.textContent).join(''), whole: $('ss-note').textContent,
+        stops: vis($('ss-stops')) ? Array.from($('ss-stops').children).map((li) => li.textContent) : null, pips: vis(box.querySelector('.ss-pips')) ? box.querySelector('.ss-pips').textContent : null, xp: /XP|streak|racha/i.test(box.textContent),
+        start: $('ss-start').className, startWords: $('ss-start').textContent, startIn: r($('ss-start')).bottom <= window.innerHeight && r($('ss-start')).top >= 0, notToday: vis($('ss-not-today')), h: Math.round(r(box).height),
+        target: $('ss-note').getAttribute('data-skill'), sum: $('pick-fold-sum') ? $('pick-fold-sum').textContent : null, here: !$('here').hidden, wide: document.documentElement.scrollWidth > window.innerWidth }; });
+    let c = await card();
+    const stepWords = ['review', 'learn', 'practice', 'exit', 'done'].map((k) => STR.en['ss-step-' + k]);
+    ok(N + ': the "You are here" card leads: "' + STR.en['tx-here'] + '", "Today\'s session", the skill, the plan\'s steps (' + (c.stops || []).join(', ') + '), "0 of 3 on your own", one filled Start in the window and "Not today"; never XP or a streak',
+      c.form === 'card' && c.kicker === STR.en['tx-here'] && c.title === STR.en['ss-aria'] && c.note === 'Today’s skill: ' + SK(c.target) + '.' && c.whole.indexOf(c.note) === 0 && !!c.stops && c.stops.length >= 2 && c.stops.every((w) => stepWords.includes(w)) &&
+      /^0 of \d on your own$/.test(c.pips || '') && !c.xp && /btn--primary/.test(c.start) && c.startWords === STR.en['ss-start'] && c.startIn && c.notToday && c.sum === STR.en['pk-first'] && !c.here && !c.wide && (await startLeads(page)), JSON.stringify(c));
+    // a line changed: Check my work is there and leads; the card is still the card
+    await page.focus('#line-1'); await page.keyboard.press('End'); await page.keyboard.type(' ');
+    await page.waitForFunction(() => document.getElementById('btn-check').getClientRects().length > 0);
+    c = await card();
+    ok(N + ', a line changed: Check my work is on the page and is the one filled button; Start is outlined on the same card', c.form === 'card' && !/btn--primary/.test(c.start) && (await checkLeads(page)) && (await twoFilled(page)).length === 0, JSON.stringify(c));
+    // the first Check: the card shrinks to the one-row strip; "You are here" shows the problem's own skill
+    await page.click('#btn-check');
+    await page.waitForFunction(() => document.getElementById('ss-box').getAttribute('data-form') === 'strip');
+    c = await card();
+    ok(N + ', after the first Check: the card is the one-row strip (' + c.h + ' px tall, the same Start, outlined, and "Not today"); "You are here" names the open problem\'s skill over "' + STR.en['pk-again'] + '"',
+      c.form === 'strip' && c.h <= (sz.w >= 1000 ? 72 : 120) && c.kicker === null && c.pips === null && !/btn--primary/.test(c.start) && c.notToday && c.here && c.sum === STR.en['pk-again'] && !c.wide && (await checkLeads(page)) && errors.length === 0, JSON.stringify(c) + errors.join('|'));
+    await ctx.close();
+  }
+
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
     let v = await ss(page);
@@ -5561,8 +5593,8 @@ async function sessionChecks(browser) {
     // optional, an outlined button of its own on both tabs (the owner's choice, November 2026)
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
     let v = await ss(page), o = await optOf(page);
-    ok('session, new student: the Practice tab\'s one start button is "Start today\'s session" (the skill named, "Not today" beside it), in the "You are here" card that leads the opening view; it is the one filled button there, and Check my work is outlined until a line changes', v.mode === 'session' && !v.hidden && v.entry === STR.en['ss-aria'] && idOf(v.buttons) === 'ss-start,ss-not-today' && v.buttons[0].primary && !v.buttons[1].primary &&
-      v.buttons[0].words.includes(STR.en['ss-start']) && v.label === STR.en['ss-aria'] && !!v.target && v.note === fill('en', 'ss-intro', { skill: SK(v.target) }) && (await startLeads(page)) && tall(v.buttons) && !v.pickHidden && !v.workHidden, JSON.stringify(v.buttons) + v.note + (await primaries(page, 'practice')));
+    ok('session, new student: the Practice tab\'s one start button is "Start today\'s session" (the skill named, "Not today" beside it), in its own box at the top; it is outlined while the sheet is open, where Check my work is the one filled button', v.mode === 'session' && !v.hidden && v.entry === STR.en['ss-aria'] && idOf(v.buttons) === 'ss-start,ss-not-today' && !v.buttons[0].primary && !v.buttons[1].primary &&
+      v.buttons[0].words.includes(STR.en['ss-start']) && v.label === STR.en['ss-aria'] && !!v.target && v.note === fill('en', 'ss-intro', { skill: SK(v.target) }) && (await checkLeads(page)) && tall(v.buttons) && !v.pickHidden && !v.workHidden, JSON.stringify(v.buttons) + v.note + (await primaries(page, 'practice')));
     ok('session, new student: under the session\'s box, the check-up is an outlined button labelled optional, "Check what I already know (optional)", with "About ' + QK_MIN + ' minutes. Skip it if you like." (its description)', !o.hidden && !o.inBox && o.below && o.words === STR.en['qc-start'] &&
       /btn--ghost/.test(o.cls) && !/btn--primary/.test(o.cls) && o.h >= 44 && o.note === fill('en', 'qc-optional-note', { minutes: QK_MIN }) && o.desc === 'ss-checkup-note' && STR.en['qc-title'] === 'Quick check-up' && !/New here/.test(STR.en['qc-title'] + STR.en['diag-title']), JSON.stringify(o));
     ok('session, new student: no minutes on the start button', !/minute/i.test(v.buttons[0].words));
@@ -5585,8 +5617,8 @@ async function sessionChecks(browser) {
     ok('session, new student: the Practice tab\'s optional button opens the check-up on the tree tab, the focus on its first card', await page.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'qc-head' && !!document.getElementById('qc-can')));
     await page.click('#view-tab-practice');
     v = await ss(page); o = await optOf(page);
-    ok('session: while the check-up runs, the Practice tab\'s optional button says "Back to the quick check-up" (outlined, no note) and the session\'s Start stays the tab\'s one filled button', o.words === STR.en['qc-optional-back'] && /btn--ghost/.test(o.cls) && o.note === null && !o.desc &&
-      v.mode === 'session' && (await startLeads(page)), JSON.stringify(o) + (await primaries(page, 'practice')));
+    ok('session: while the check-up runs, the Practice tab\'s optional button says "Back to the quick check-up" (outlined, no note) and Check my work stays the tab\'s one filled button', o.words === STR.en['qc-optional-back'] && /btn--ghost/.test(o.cls) && o.note === null && !o.desc &&
+      v.mode === 'session' && (await checkLeads(page)), JSON.stringify(o) + (await primaries(page, 'practice')));
     await page.click('#ss-checkup');
     ok('session: ... and it goes back to the same card (nothing restarted)', await page.evaluate(() => !document.getElementById('view-tree').hidden && !!document.getElementById('qc-can') && document.getElementById('qc-count').dataset.card === '1'));
     // "New to me" everywhere: the done screen names the starting point and its one big button starts today's session
@@ -5608,8 +5640,8 @@ async function sessionChecks(browser) {
     ok('session: the tree\'s lowest tier keeps its own "Start here"', STR.en['tx-tier-0'] === 'Start here' && STR.es['tx-tier-0'] === 'Empieza aquí');
     await page.click('#view-tab-practice');
     v = await ss(page);
-    ok('session, after the check-up: the Practice tab\'s one primary start button is "Start today\'s session", with "Not today" beside it and the skill named', v.mode === 'session' && idOf(v.buttons) === 'ss-start,ss-not-today' && v.buttons[0].primary && !v.buttons[1].primary &&
-      v.buttons[0].words.includes('Start today’s session') && v.buttons[1].words === 'Not today' && v.entry === 'Today’s session' && v.target === done.skill && v.note === fill('en', 'ss-intro', { skill: SK(done.skill) }) && (await startLeads(page)) && tall(v.buttons), JSON.stringify(v.buttons) + v.note);
+    ok('session, after the check-up: the Practice tab\'s one primary start button is "Start today\'s session", with "Not today" beside it and the skill named', v.mode === 'session' && idOf(v.buttons) === 'ss-start,ss-not-today' && !v.buttons[0].primary && !v.buttons[1].primary &&
+      v.buttons[0].words.includes('Start today’s session') && v.buttons[1].words === 'Not today' && v.entry === 'Today’s session' && v.target === done.skill && v.note === fill('en', 'ss-intro', { skill: SK(done.skill) }) && (await checkLeads(page)) && tall(v.buttons), JSON.stringify(v.buttons) + v.note);
     o = await optOf(page);
     ok('session, after the check-up: the optional button on Practice offers it again ("Run the quick check-up again"), still outlined', o.words === STR.en['qc-again'] && /btn--ghost/.test(o.cls) && !/btn--primary/.test(o.cls) && !o.hidden, JSON.stringify(o));
     // "Not today": a kind line, the button stays, nothing else changes
@@ -5637,7 +5669,7 @@ async function sessionChecks(browser) {
     const C = await newPage(browser, {}), pc = C.page;
     v = await ss(pc);
     o = await optOf(pc);
-    ok('session, new student (full check-up): "Start today\'s session" is the way in, and the optional button says "' + STR.en['diag-start'] + '" (outlined) and opens it', v.mode === 'session' && (await startLeads(pc)) && o.words === STR.en['diag-start'] && /btn--ghost/.test(o.cls) && o.desc === 'ss-checkup-note', JSON.stringify(o));
+    ok('session, new student (full check-up): "Start today\'s session" is the way in, and the optional button says "' + STR.en['diag-start'] + '" (outlined) and opens it', v.mode === 'session' && (await checkLeads(pc)) && o.words === STR.en['diag-start'] && /btn--ghost/.test(o.cls) && o.desc === 'ss-checkup-note', JSON.stringify(o));
     await pc.click('#ss-checkup');
     await pc.waitForSelector('#diag-answer');
     ok('session, new student (full check-up): its first question is open on the tree tab', await pc.evaluate(() => !document.getElementById('view-tree').hidden && document.activeElement.id === 'diag-answer'));
@@ -5654,7 +5686,7 @@ async function sessionChecks(browser) {
       !/btn--primary/.test(treeC.rvStart) && treeC.missions.length >= 1 && treeC.missions.every((c) => !/btn--primary/.test(c)) && !treeC.quest && !treeC.path, JSON.stringify(treeC) + (await primaries(pd, 'tree')));
     await pd.click('#view-tab-practice');
     v = await ss(pd);
-    ok('session, after a code load: the Practice tab\'s one primary start button is "Start today\'s session"', v.mode === 'session' && (await startLeads(pd)) && v.target === TARGET, JSON.stringify(v.buttons));
+    ok('session, after a code load: the Practice tab\'s one primary start button is "Start today\'s session"', v.mode === 'session' && (await checkLeads(pd)) && v.target === TARGET, JSON.stringify(v.buttons));
     ok('session, after a code load: no page errors', D.errors.length === 0, D.errors.join(' | '));
     await D.ctx.close();
   }
@@ -5669,7 +5701,7 @@ async function sessionChecks(browser) {
     const states = [];
     const at = async (what) => { const two = await twoFilled(page); states.push(what); ok('session, one way in (' + W + '): ' + what + ': never two filled buttons in the window', two.length === 0, two.join(' | ')); };
     let f = await lookNow();
-    ok('session, one way in (' + W + '): nothing worked on yet: "Start today\'s session", on the "You are here" card, is the Practice tab\'s one filled button; "Check my work" and the optional check-up are outlined', /btn--ghost/.test(f.check) && !/btn--primary/.test(f.check) && /btn--primary/.test(f.start) && !/btn--ghost/.test(f.start) && /btn--ghost/.test(f.opt) && !/btn--primary/.test(f.opt) && (await startLeads(page)), JSON.stringify(f));
+    ok('session, one way in (' + W + '): nothing worked on yet: "Check my work" is the Practice tab\'s one filled button (its one fixed look); "Start today\'s session" and the optional check-up are outlined', /btn--primary/.test(f.check) && !/btn--ghost/.test(f.check) && /btn--ghost/.test(f.start) && !/btn--primary/.test(f.start) && /btn--ghost/.test(f.opt) && !/btn--primary/.test(f.opt) && (await checkLeads(page)), JSON.stringify(f));
     await at('nothing worked on yet');
     await page.fill('#line-0', '2x + 6 = 14');
     f = await lookNow();
@@ -6173,7 +6205,7 @@ async function sessionChecks(browser) {
     const sent = watch(page);
     let v = await ss(page);
     const oEs = await optOf(page);
-    ok('session, Spanish, 320 px: a new student\'s one start button says "Empezar la sesión de hoy"; it fits and is 44 px tall', v.mode === 'session' && v.buttons[0].words.includes(STR.es['ss-start']) && v.buttons[0].primary && (await startLeads(page)) && fits(v) && tall(v.buttons), JSON.stringify(v.buttons));
+    ok('session, Spanish, 320 px: a new student\'s one start button says "Empezar la sesión de hoy"; it fits and is 44 px tall', v.mode === 'session' && v.buttons[0].words.includes(STR.es['ss-start']) && !v.buttons[0].primary && (await checkLeads(page)) && fits(v) && tall(v.buttons), JSON.stringify(v.buttons));
     ok('session, Spanish, 320 px: under it, the optional check-up "Ver lo que ya sé (opcional)" (outlined) with "Unos ' + QK_MIN + ' minutos. Puedes saltarlo si quieres."; both fit and the button is 44 px tall', oEs.words === STR.es['qc-start'] && /btn--ghost/.test(oEs.cls) &&
       oEs.note === fill('es', 'qc-optional-note', { minutes: QK_MIN }) && oEs.h >= 44 && oEs.right <= oEs.winW && oEs.noteRight <= oEs.winW && oEs.pageW <= oEs.winW, JSON.stringify(oEs));
     await page.click('#ss-checkup');
@@ -9042,7 +9074,7 @@ async function fixes2026A11y(browser) {
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body h3');
     await page.click('#btn-next');
-    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
+    await page.waitForSelector('#help-panel [data-fk="nx-level-1"]');
     await page.waitForFunction(() => document.getElementById('feedback-body').getAttribute('aria-live') === 'polite');
     await page.evaluate(() => {
       const b = document.getElementById('feedback-body');
@@ -9059,24 +9091,24 @@ async function fixes2026A11y(browser) {
       return page.evaluate(() => window.__live);
     };
     for (let k = 2; k <= 4; k++) {
-      const log = await press('#feedback-body [data-fk="nx-more"]', '[data-fk="nx-level-' + k + '"]');
+      const log = await press('#help-panel [data-fk="nx-more"]', '[data-fk="nx-level-' + k + '"]');
       const loud = log.filter((x) => x.live !== 'off');
       ok('a11y 10-2: "More help" to level ' + k + ' puts nothing into the box while it is a live region (the earlier levels and the coach\'s buttons are not read again), and the focus lands on level ' + k,
         log.length > 0 && loud.length === 0, JSON.stringify(loud.length ? loud : log.length).slice(0, 400));
     }
     // feel review 4.3: at level 4 the move menu (level 2) is folded under "Earlier help": the student opens it first
-    await page.evaluate(() => { const d = document.querySelector('#feedback-body .next > .help-earlier'); if (d) d.open = true; });
+    await page.evaluate(() => { const d = document.querySelector('#help-panel .next > .help-earlier'); if (d) d.open = true; });
     const pick = await page.evaluate(() => { const b = document.querySelector('#feedback-body [data-fk^="nx-move-"]:not([disabled])'); return b ? b.getAttribute('data-fk') : null; });
     if (pick) {
       const log = await press('#feedback-body [data-fk="' + pick + '"]', '[data-fk="nx-pick-note"]');
       ok('a11y 10-2: a move picked at level 2 is said by its note alone (taken by the focus), not by the whole panel again', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
     }
     // the example panel: "See an example", then another example
-    await page.click('#feedback-body [data-fk="nx-close"]');
+    await page.click('#help-panel [data-fk="nx-close"]');
     await page.waitForFunction(() => document.getElementById('feedback-body').getAttribute('aria-live') === 'polite');
     let log = await press('#btn-example', '[data-fk="exm-top"]');
     ok('a11y 10-2: "See an example" is read by the focus on its top line, with the box quiet while it is drawn', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
-    const other = await page.evaluate(() => { const b = document.querySelector('#feedback-body [data-fk="exm-harder"], #feedback-body [data-fk="exm-easier"]'); return b ? b.getAttribute('data-fk') : null; });
+    const other = await page.evaluate(() => { const b = document.querySelector('#help-panel [data-fk="exm-harder"], #help-panel [data-fk="exm-easier"]'); return b ? b.getAttribute('data-fk') : null; });
     if (other) {
       log = await press('#feedback-body [data-fk="' + other + '"]', '[data-fk="exm-top"]');
       ok('a11y 10-2: "Show a harder one" / "Show an easier one" does not read the box again', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
@@ -9095,23 +9127,23 @@ async function fixes2026A11y(browser) {
     await page.waitForSelector('#feedback-body h3');
     await page.focus('#btn-next');
     await page.keyboard.press('Enter');
-    await page.waitForSelector('#feedback-body [data-fk="nx-close"]');
-    await page.focus('#feedback-body [data-fk="nx-close"]');
+    await page.waitForSelector('#help-panel [data-fk="nx-close"]');
+    await page.focus('#help-panel [data-fk="nx-close"]');
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => !document.querySelector('#feedback-body .next:not(.exm)'));
+    await page.waitForFunction(() => !document.querySelector('#help-panel .next:not(.exm)'));
     let a = await page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
     ok('a11y 10-3: Close (Enter) on "What\'s next?" puts the focus back on the "What\'s next?" button', a === 'btn-next', a);
     // the same Close at level 4 (the second Close, under the levels)
     await page.keyboard.press('Enter');
-    for (let k = 2; k <= 4; k++) { await page.click('#feedback-body [data-fk="nx-more"]'); await page.waitForSelector('#feedback-body [data-fk="nx-level-' + k + '"]'); }
-    await page.click('#feedback-body [data-fk="nx-close"]');
+    for (let k = 2; k <= 4; k++) { await page.click('#help-panel [data-fk="nx-more"]'); await page.waitForSelector('#help-panel [data-fk="nx-level-' + k + '"]'); }
+    await page.click('#help-panel [data-fk="nx-close"]');
     a = await page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
     ok('a11y 10-3: Close after "More help" also puts the focus back on "What\'s next?"', a === 'btn-next', a);
     // Check closes the panel too, and keeps the focus off "What's next?"
     await page.click('#btn-next');
-    await page.waitForSelector('#feedback-body [data-fk="nx-close"]');
+    await page.waitForSelector('#help-panel [data-fk="nx-close"]');
     await page.click('#btn-check');
-    await page.waitForFunction(() => !document.querySelector('#feedback-body .next:not(.exm)'));
+    await page.waitForFunction(() => !document.querySelector('#help-panel .next:not(.exm)'));
     a = await page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
     ok('a11y 10-3: a Check that closes the panel does not move the focus to "What\'s next?"', a !== 'btn-next', a);
     ok('a11y 10-3: no page errors', errors.length === 0, errors.join(' | '));
@@ -9351,7 +9383,7 @@ async function fixes2026A11y(browser) {
     const marks = snap.split('\n').filter((l) => /- mark/.test(l));
     ok('a11y 10-12: the marked part is read as the math alone, with no "▸" before it', marks.length > 0 && !snap.includes('▸') && marks.some((l) => l.includes('3x + 5x')), marks.join(' | ') || snap.slice(0, 400));
     // (December 2026 review, 4.12: the triangle stays on What's next's mark only; the look-again line on the sheet has none)
-    ok('a11y 10-12: the triangle still shows on the screen', await page.evaluate(() => /▸/.test(getComputedStyle(document.querySelector('#feedback .next-mark'), '::before').content)));
+    ok('a11y 10-12: the triangle still shows on the screen', await page.evaluate(() => /▸/.test(getComputedStyle(document.querySelector('#work .next-mark'), '::before').content)));
     ok('a11y 10-12: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -9825,13 +9857,13 @@ async function fixes2026Look(browser) {
     const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: o.vp, dark: o.dark, forced: o.forced, query: o.lang ? '?lang=' + o.lang : '' });
     const W = require('../src/strings.js')[o.lang || 'en'];
     const read = () => page.evaluate(() => {
-      const x = document.querySelector('#feedback-body .exm');
+      const x = document.querySelector('#help-panel .exm');
       return x ? { level: x.querySelector('.exm-level') ? x.querySelector('.exm-level').textContent : null, problem: (x.querySelector('.ex-problem') || {}).textContent || '',
         btns: Array.from(x.querySelectorAll('button[data-fk]')).map((b) => b.getAttribute('data-fk')), sideways: document.documentElement.scrollWidth > innerWidth } : null;
     });
     await customProblem(page, 'Solve 5x − 7 = 18');
     await page.click('#btn-example');
-    await page.waitForSelector('#feedback-body .exm');
+    await page.waitForSelector('#help-panel .exm');
     const first = await read();
     await page.click('[data-fk="exm-harder"]');
     const harder = await read();
@@ -9852,8 +9884,8 @@ async function fixes2026Look(browser) {
     const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: { width: 320, height: 568 } });
     await customProblem(page, 'Solve 2x + 3 = 11');
     await page.click('#btn-example');
-    await page.waitForSelector('#feedback-body .exm');
-    const lvl = await page.evaluate(() => { const e = document.querySelector('#feedback-body .exm .exm-level'); return e ? e.textContent : null; });
+    await page.waitForSelector('#help-panel .exm');
+    const lvl = await page.evaluate(() => { const e = document.querySelector('#help-panel .exm .exm-level'); return e ? e.textContent : null; });
     ok('fix 1a-11 (320x568): a first example that is the typical one says "A typical one" at once', lvl === 'A typical one', String(lvl));
     ok('fix 1a-11 (320x568, typical): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -11086,7 +11118,7 @@ async function fixes2026Students(browser) {
       if (!btn) break;
       await btn.click();
       await page.waitForTimeout(150);
-      nx.push(await page.evaluate(() => { const n = document.querySelector('#feedback-body .next'); return n ? n.textContent.replace(/\s+/g, ' ').trim() : ''; }));
+      nx.push(await page.evaluate(() => { const n = document.querySelector('#help-panel .next'); return n ? n.textContent.replace(/\s+/g, ' ').trim() : ''; }));
     }
     const last = nx[nx.length - 1] || '';
     ok('fix 2-16: ... and "What\'s next?" on it never says "The next press shows an example" when there is none', nx.length >= 3 && !last.includes('The next press shows an example') && last.includes('Try the move on your work'), JSON.stringify(nx));
@@ -16400,10 +16432,10 @@ async function naturalChecks(browser) {
     // ---- "What's next?" on a number story from the start: number work, never "Write the equation from the words"
     await open(page, MEAN);
     await keyPress(page, '#btn-next');
-    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
-    for (let k = 2; k <= 4; k++) { await page.click('#feedback-body [data-fk="nx-more"]'); await page.waitForSelector('[data-fk="nx-level-' + k + '"]'); }
-    await page.evaluate(() => { document.querySelectorAll('#feedback-body details').forEach((d) => { d.open = true; }); });
-    fb = await text(page, '#feedback-body');
+    await page.waitForSelector('#help-panel [data-fk="nx-level-1"]');
+    for (let k = 2; k <= 4; k++) { await page.click('#help-panel [data-fk="nx-more"]'); await page.waitForSelector('[data-fk="nx-level-' + k + '"]'); }
+    await page.evaluate(() => { document.querySelectorAll('#help-panel details').forEach((d) => { d.open = true; }); });
+    fb = await text(page, '#help-panel');   // (step R3: "What's next?" opens in its own panel under the check row)
     const we = MOVES.find((m) => m.id === 'write-equation');
     ok('natural (' + c.lang + '): "What\'s next?" on the mean story names number work, not "' + (c.lang === 'en' ? we.name : we.es) + '"', !fb.includes(c.lang === 'en' ? we.name : we.es) && fb.includes(c.lang === 'en' ? MOVES.find((m) => m.id === 'simplify-number').name : MOVES.find((m) => m.id === 'simplify-number').es), fb.slice(0, 400));
     // ---- the decimal comma: "x = 2,5" on 2x = 5 finishes, and "See what you found" writes the student's own "2,5"
@@ -16708,7 +16740,7 @@ async function feel24Checks(browser) {
   const outside = (page, sent) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
   const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
   const exPic = (page) => page.evaluate(() => {
-    const card = document.querySelector('#feedback-body .exm .exm-card'), svg = card && card.querySelector('.next-pic svg');
+    const card = document.querySelector('#help-panel .exm .exm-card'), svg = card && card.querySelector('.next-pic svg');
     return { card: !!card, problem: card ? (card.querySelector('.ex-problem') || {}).textContent : null, model: svg ? svg.getAttribute('data-model') : null, role: svg ? svg.getAttribute('role') : null,
       label: svg ? svg.getAttribute('aria-label') : '', texts: svg ? Array.from(svg.querySelectorAll('text')).map((t) => t.textContent) : [],
       focus: document.activeElement ? document.activeElement.getAttribute('data-fk') : null, wide: document.scrollingElement.scrollWidth > window.innerWidth,
@@ -16718,7 +16750,7 @@ async function feel24Checks(browser) {
   const pressExample = async (page) => {
     await page.focus('#btn-example');
     await page.keyboard.press('Enter');
-    await page.waitForSelector('#feedback-body .exm [data-fk="exm-top"]');
+    await page.waitForSelector('#help-panel .exm [data-fk="exm-top"]');
   };
   // A. a distributing slip, English, keyboard: the example's own k(a + b) as an area model
   {
@@ -16831,7 +16863,7 @@ async function feel24Checks(browser) {
     await customProblem(page, 'Plot the point (4, 2).');
     await pressExample(page);
     const c = await page.evaluate(() => {
-      const svg = document.querySelector('#feedback-body .exm svg[data-model="plotExample"]'), bg = getComputedStyle(document.body).backgroundColor;
+      const svg = document.querySelector('#help-panel .exm svg[data-model="plotExample"]'), bg = getComputedStyle(document.body).backgroundColor;
       const st = svg && svg.querySelector('line.vz-step'), pt = svg && svg.querySelector('circle.vz-point');
       return { step: st ? getComputedStyle(st).stroke : null, point: pt ? getComputedStyle(pt).fill : null, bg };
     });
@@ -17927,21 +17959,21 @@ async function feel31Checks(browser) {
     ok('feel-3-1: back in English: still the same example', en3 && en3.problem === 'Solve 4x + 5 − x = 17', JSON.stringify(en3 && en3.problem));
     // (the skill's harder example has this problem's answer, so two fit: the typical one and the easy one)
     await press(page, '#btn-example');
-    await page.waitForSelector('#feedback-body .exm');
-    const x1 = await exOf(page, '#feedback-body .exm');
+    await page.waitForSelector('#help-panel .exm');
+    const x1 = await exOf(page, '#help-panel .exm');
     ok('feel-3-1: "See an example" (keyboard) after hint 3 shows the skill\'s other example, not the one hint 3 showed', x1 && x1.problem === 'Solve 3x + 2x = 20', JSON.stringify(x1 && x1.problem));
     await press(page, '[data-fk="exm-close"]');
     ok('feel-3-1: Close puts the focus back on "See an example"', (await page.evaluate(() => document.activeElement.id)) === 'btn-example');
     await press(page, '#btn-example');
-    await page.waitForSelector('#feedback-body .exm');
-    const again = await exOf(page, '#feedback-body .exm');
+    await page.waitForSelector('#help-panel .exm');
+    const again = await exOf(page, '#help-panel .exm');
     ok('feel-3-1: every example that fits seen: the typical one again (never nothing)', again && again.problem === 'Solve 4x + 5 − x = 17', JSON.stringify(again && again.problem));
     await press(page, '[data-fk="exm-close"]');
     // another problem of the same skill: the examples seen on the first one are seen still (the visit, not the problem)
     await customProblem(page, 'Solve 6x − 2x + 3 = 15');
     await press(page, '#btn-example');
-    await page.waitForSelector('#feedback-body .exm');
-    const x2 = await exOf(page, '#feedback-body .exm');
+    await page.waitForSelector('#help-panel .exm');
+    const x2 = await exOf(page, '#help-panel .exm');
     ok('feel-3-1: a new problem of the same skill: "See an example" skips the examples seen earlier in the visit when one is left', x2 && /^Solve /.test(x2.problem) && x2.problem !== 'Solve 4x + 5 − x = 17' && x2.problem !== 'Solve 3x + 2x = 20', JSON.stringify(x2 && x2.problem));
     await press(page, '[data-fk="exm-close"]');
     await customProblem(page, 'Solve 3x + 5x + 4 = 20');
@@ -18665,14 +18697,15 @@ async function feelHelpChecks(browser) {
   const view = (page) => page.evaluate(() => {
     const b = document.getElementById('feedback-body'), coach = b.querySelector('.coach:not(.pm-confirm)'), cf = coach && coach.querySelector(':scope > .help-earlier');
     const seen = (e) => !!e && e.getClientRects().length > 0 && (typeof e.checkVisibility !== 'function' || e.checkVisibility());   // a closed <details> hides its content
-    const nx = b.querySelector('.next:not(.exm)'), nf = nx && nx.querySelector(':scope > .help-earlier');
+    const hp = document.getElementById('help-panel');   // step R3: the long help panels have their own place under the check row
+    const nx = hp.querySelector('.next:not(.exm)'), nf = nx && nx.querySelector(':scope > .help-earlier');
     return {
       fold: cf ? { words: cf.querySelector('summary').textContent, open: cf.open, inside: Array.from(cf.querySelectorAll('.hint[data-fk]')).map((x) => x.getAttribute('data-fk')) } : null,
       shown: Array.from(b.querySelectorAll('.coach .hint[data-fk]')).filter(seen).map((x) => x.getAttribute('data-fk')),
       all: Array.from(b.querySelectorAll('.coach .hint[data-fk]')).map((x) => x.getAttribute('data-fk')),
       next: nx ? { fold: nf ? { words: nf.querySelector('summary').textContent, open: nf.open, inside: Array.from(nf.querySelectorAll('.next-level[data-fk]')).map((x) => x.getAttribute('data-fk')) } : null,
         shown: Array.from(nx.querySelectorAll('.next-level[data-fk]')).filter(seen).map((x) => x.getAttribute('data-fk')) } : null,
-      example: !!b.querySelector('.exm'),
+      example: !!hp.querySelector('.exm'),
       buttons: ['btn-next', 'btn-example'].every((id) => seen(document.getElementById(id))),
       focus: document.activeElement && (document.activeElement.getAttribute('data-fk') || document.activeElement.id),
       sideways: document.documentElement.scrollWidth > innerWidth
@@ -18704,7 +18737,7 @@ async function feelHelpChecks(browser) {
       v.fold.open && v.shown.join() === 'hint-1,hint-2' && role.tag === 'SUMMARY' && role.h >= 44 && role.tab === 0, JSON.stringify({ v, role }));
     // "What's next?": the coach's hints all fold (closed again), the panel opens; the example panel is not there
     await page.focus('#btn-next'); await page.keyboard.press('Enter');
-    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
+    await page.waitForSelector('#help-panel [data-fk="nx-level-1"]');
     v = await view(page);
     ok('feel 4.3: "What’s next?" opening folds every coach hint under a closed "Earlier help (2)" and shows level 1 alone',
       v.fold && v.fold.words === W('en', 2) && !v.fold.open && v.shown.length === 0 && v.all.join() === 'hint-1,hint-2' && v.next && !v.next.fold && v.next.shown.join() === 'nx-level-1' && !v.example, JSON.stringify(v));
@@ -18720,20 +18753,20 @@ async function feelHelpChecks(browser) {
       !v.next && v.fold && v.fold.words === W('en', 2) && !v.fold.open && v.fold.inside.join() === 'hint-1,hint-2' && v.shown.join() === 'hint-3' && v.buttons, JSON.stringify(v));
     // "See an example": the coach's hints all fold
     await page.focus('#btn-example'); await page.keyboard.press('Enter');
-    await page.waitForSelector('#feedback-body [data-fk="exm-top"]');
+    await page.waitForSelector('#help-panel [data-fk="exm-top"]');
     v = await view(page);
     ok('feel 4.3: "See an example" folds every coach hint under "Earlier help (3)" and opens alone', v.example && !v.next && v.fold && v.fold.words === W('en', 3) && v.shown.length === 0, JSON.stringify(v));
     // its own Close gives the newest hint its place back, and the focus goes back to "See an example"
     await press(page, 'exm-close');
-    await page.waitForFunction(() => !document.querySelector('#feedback-body .exm'));
+    await page.waitForFunction(() => !document.querySelector('#help-panel .exm'));
     v = await view(page);
     ok('feel 4.3: closing the example panel by its Close button shows hint 3 again (hints 1 and 2 stay under "Earlier help (2)"), focus back on "See an example"',
       !v.example && v.fold.words === W('en', 2) && v.shown.join() === 'hint-3' && v.focus === 'btn-example', JSON.stringify(v));
     await page.focus('#btn-example'); await page.keyboard.press('Enter');
-    await page.waitForSelector('#feedback-body [data-fk="exm-top"]');
+    await page.waitForSelector('#help-panel [data-fk="exm-top"]');
     // and "What's next?" after it closes the example panel
     await page.focus('#btn-next'); await page.keyboard.press('Enter');
-    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
+    await page.waitForSelector('#help-panel [data-fk="nx-level-1"]');
     v = await view(page);
     ok('feel 4.3: "What’s next?" after "See an example" closes the example panel (one help panel at a time)', !v.example && v.next && v.next.shown.join() === 'nx-level-1', JSON.stringify(v));
     // the coach's next rung closes it again and shows hint 4 alone
@@ -18744,11 +18777,11 @@ async function feelHelpChecks(browser) {
     ok('feel 4.3: every hint is still in the box in order (folded, never thrown away)', v.all.join() === 'hint-1,hint-2,hint-3,hint-4', JSON.stringify(v.all));
     // a Check closes "What's next?" and gives the newest hint its place back
     await page.focus('#btn-next'); await page.keyboard.press('Enter');
-    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
+    await page.waitForSelector('#help-panel [data-fk="nx-level-1"]');
     v = await view(page);
     ok('feel 4.3: "What’s next?" after hint 4 folds all four hints', v.next && v.fold.words === W('en', 4) && v.shown.length === 0, JSON.stringify(v));
     await page.focus('#btn-check'); await page.keyboard.press('Enter');
-    await page.waitForFunction(() => !document.querySelector('#feedback-body [data-fk="nx-level-1"]'));
+    await page.waitForFunction(() => !document.querySelector('#help-panel [data-fk="nx-level-1"]'));
     v = await view(page);
     ok('feel 4.3: a Check closes "What’s next?" and shows hint 4 again, hints 1 to 3 under "Earlier help (3)"', !v.next && v.fold && v.fold.words === W('en', 3) && v.shown.join() === 'hint-4', JSON.stringify(v));
     ok('feel 4.3: nothing stored and nothing sent', (await stored(page)) && sent.length === 0, sent.join(' | '));
@@ -18763,8 +18796,8 @@ async function feelHelpChecks(browser) {
     await page.click('[data-fk="still-stuck"]'); await page.waitForSelector('[data-fk="hint-2"]');
     let v = await view(page);
     ok('feel 4.3 (Spanish, 320 px, dark): hint 1 folds under "Ayuda anterior (1)", no page scroll sideways', v.fold && v.fold.words === W('es', 1) && v.shown.join() === 'hint-2' && !v.sideways, JSON.stringify(v));
-    await page.click('#btn-next'); await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
-    await page.click('#feedback-body [data-fk="nx-more"]'); await page.waitForSelector('#feedback-body [data-fk="nx-level-2"]');
+    await page.click('#btn-next'); await page.waitForSelector('#help-panel [data-fk="nx-level-1"]');
+    await page.click('#help-panel [data-fk="nx-more"]'); await page.waitForSelector('#help-panel [data-fk="nx-level-2"]');
     v = await view(page);
     ok('feel 4.3 (Spanish, 320 px): "¿Qué sigue?" folds level 1 under "Ayuda anterior (1)" and the coach under "Ayuda anterior (2)", no sideways scroll',
       v.next && v.next.fold && v.next.fold.words === W('es', 1) && v.fold.words === W('es', 2) && !v.sideways, JSON.stringify(v));
@@ -18857,16 +18890,16 @@ async function feel44Checks(browser) {
     ok(tag + ': a point to plot says "' + L['placeholder-point'] + '"', p === L['placeholder-point'], p);
     if (phone) { const fw = await fits(); ok(tag + ': that grey text is no wider than the equation example it replaces', fw === true, String(fw)); }
     await press('#btn-next');
-    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"]');
-    const nx = await page.evaluate(() => { const n = document.querySelector('#feedback-body [data-fk="nx-level-1"]'), m = n.querySelector('.next-mark'), l = n.querySelector('.next-line');
+    await page.waitForSelector('#help-panel [data-fk="nx-level-1"]');
+    const nx = await page.evaluate(() => { const n = document.querySelector('#help-panel [data-fk="nx-level-1"]'), m = n.querySelector('.next-mark'), l = n.querySelector('.next-line');
       return { mark: m ? m.textContent : null, line: l ? l.textContent : null, focus: document.activeElement && document.activeElement.getAttribute('data-fk') }; });
     ok(tag + ': "What\'s next?" level 1 marks one part ("7 units to the right") inside the whole problem as written, focus on it',
       nx.mark === '7 units to the right' && nx.line === 'Plot the point that is 7 units to the right of the origin and 1 unit up.' && nx.focus === 'nx-level-1', JSON.stringify(nx));
     // an absolute value stays inside the marked equation, with no space at its ends
     await customProblem(page, 'Graph f(x) = −|x − 3| + 2.');
     await press('#btn-next');
-    await page.waitForSelector('#feedback-body [data-fk="nx-level-1"] .next-mark');
-    const nxAbs = await page.$eval('#feedback-body [data-fk="nx-level-1"] .next-mark', (m) => m.textContent);
+    await page.waitForSelector('#help-panel [data-fk="nx-level-1"] .next-mark');
+    const nxAbs = await page.$eval('#help-panel [data-fk="nx-level-1"] .next-mark', (m) => m.textContent);
     ok(tag + ': "What\'s next?" level 1 marks the whole equation with its |…|, no space at its ends', nxAbs === 'f(x) = −|x − 3| + 2', JSON.stringify(nxAbs));
     // a boundary line written as an equation keeps the catalog's equation words, never "which point"
     await customProblem(page, 'Graph y ≤ −x + 1.');
@@ -21787,16 +21820,21 @@ let browser;
       v.card.caption === 'The minus on the frame takes away every tile inside it. Which tiles did line 1 take away?' && v.card.buttons.join() === 'Show me the flip|off' && v.actions.join() === 'I’d like a hint', JSON.stringify(v));
     ok('pm: before the flip nothing in the box, its labels or its hidden words reads the opened group, the corrected line or the answer', pmLeaks(v, FORBID).length === 0, pmLeaks(v, FORBID).join(' | '));
     await page.locator('#feedback').screenshot({ path: path.join(SHOTS, 'pm-tiles-light.png') });
-    // keyboard: the last line → the verdict's line button → the flip → "I'd like a hint" ("Marked Work": the feedback follows
-    // the lines in the page, before the line tools and Check)
+    // keyboard: the last line → the line tools → the check row → the verdict's line button → the flip → "I'd like a hint"
+    // (changed on purpose in step R3: the coach's card is the last part of the sheet in the page, after the line tools
+    // and the check row, which is the order on screen on a wide page and after a solve; "Marked Work" had it right
+    // after the lines)
     await page.focus('#lines .row:last-child .row-del');
+    const way = [];
+    for (let i = 0; i < 6; i++) { await tabKey(page); way.push((await pmv(page)).focus); }
+    ok('pm: Tab goes from the last line through the line tools and the check row (' + way.join(' → ') + ')', way.join() === 'btn-add,keys-show,sheet-more-sum,btn-check,btn-next,btn-example', way.join(' → '));
     await tabKey(page);
     const f0 = (await pmv(page)).focus;
     await tabKey(page);
     const f1 = (await pmv(page)).focus;
     await tabKey(page);
     const f2 = (await pmv(page)).focus;
-    ok('pm: Tab goes from the last line to the verdict\'s "line 1" button (K22), then the flip button, then "I’d like a hint"', f0 === 'go-line' && f1 === 'pm-demo' && f2 === 'pm-hint', f0 + ' → ' + f1 + ' → ' + f2);
+    ok('pm: then to the verdict\'s "line 1" button (K22), then the flip button, then "I’d like a hint"', f0 === 'go-line' && f1 === 'pm-demo' && f2 === 'pm-hint', f0 + ' → ' + f1 + ' → ' + f2);
     await tabKey(page, true);
     await page.keyboard.press('Enter');
     v = await pmv(page);
@@ -22755,7 +22793,7 @@ let browser;
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 400, height: 800 }, scale: 2, clock: true });
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
     const nx = () => page.evaluate(() => {
-      const n = document.querySelector('#feedback-body .next');
+      const n = document.querySelector('#help-panel .next');
       return { text: n ? n.textContent : null, levels: n ? n.querySelectorAll('.next-level').length : 0, mark: n && n.querySelector('.next-mark') ? n.querySelector('.next-mark').textContent : null,
         menu: n ? Array.from(n.querySelectorAll('.next-move')).map((b) => b.textContent + '|' + b.getAttribute('aria-pressed') + (b.disabled ? '|off' : '')) : [],
         note: n && n.querySelector('.next-note') ? n.querySelector('.next-note').textContent : null, pic: n ? n.querySelectorAll('.next-pic svg').length : 0,
@@ -22803,7 +22841,7 @@ let browser;
     await page.focus('[data-fk="nx-more"]');
     await page.keyboard.press('Enter');
     v = await nx();
-    const pic3 = await page.evaluate(() => { const s = document.querySelector('#feedback-body .next .next-pic svg'); return s ? { model: s.getAttribute('data-model'), role: s.getAttribute('role'), label: s.getAttribute('aria-label'), texts: Array.from(s.querySelectorAll('text')).map((t) => t.textContent) } : null; });
+    const pic3 = await page.evaluate(() => { const s = document.querySelector('#help-panel .next .next-pic svg'); return s ? { model: s.getAttribute('data-model'), role: s.getAttribute('role'), label: s.getAttribute('aria-label'), texts: Array.from(s.querySelectorAll('text')).map((t) => t.textContent) } : null; });
     ok('s2, next 3: the picture level: the area model of 2(x + 3) (section 3), an SVG with role img and its words, focus on level 3; the product and the answer appear nowhere',
       v.levels === 3 && v.focus === 'nx-level-3' && v.pic === 1 && pic3 && pic3.model === 'area' && pic3.role === 'img' && pic3.label === 'An area model. It shows 2(x + 3). Down the side: 2. Across the top: x, 3. Each box inside is blank. What goes in each one?' &&
       pic3.texts.join() === 'x,3,2,?,?' && !v.text.includes('2x + 6') && !/x = 4\b/.test(v.text), JSON.stringify({ pic: v.pic, levels: v.levels, pic3 }));
@@ -22881,7 +22919,7 @@ let browser;
     // Spanish: the button, the levels and the move names in Spanish
     const { page, ctx, errors } = await newPage(browser, { query: '?lang=es' });
     await page.click('#btn-next');
-    const es = await text(page, '#feedback-body .next');
+    const es = await text(page, '#help-panel .next');
     ok('s2, es: "¿Qué sigue?" in Spanish, level 1 in Spanish', (await text(page, '#btn-next')) === '¿Qué sigue?' && es.includes('Ayuda 1 de 4') && es.includes('Mira esta parte'), es.slice(0, 200));
     await page.click('[data-fk="nx-more"]');
     const es2 = await page.$$eval('.next-move', (bs) => bs.map((b) => b.textContent));
@@ -22964,7 +23002,7 @@ let browser;
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 400, height: 800 } });
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
     const xv = () => page.evaluate(() => {
-      const x = document.querySelector('#feedback-body .exm');
+      const x = document.querySelector('#help-panel .exm');
       return x ? { text: x.textContent, level: x.querySelector('.exm-level') ? x.querySelector('.exm-level').textContent : null, problem: x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null,
         steps: Array.from(x.querySelectorAll('.exm-steps > li')).map((li) => (li.querySelector('.exm-line') || li).textContent.trim()), moves: Array.from(x.querySelectorAll('.ex-move')).map((e) => e.textContent), whys: Array.from(x.querySelectorAll('.ex-why')).map((e) => e.textContent),
         // (the panel's own buttons; since "I get lost here" each line of the example is a button too, .lost-line)
@@ -23037,8 +23075,8 @@ let browser;
     await ES.page.fill('#custom-problem', 'Resuelve 2x + 3 = 11');
     await useTyped(ES.page);
     await ES.page.click('#btn-example');
-    const es = await ES.page.evaluate(() => { const x = document.querySelector('#feedback-body .exm'); return { btn: document.getElementById('btn-example').textContent, text: x ? x.textContent : null, problem: x && x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null }; });
-    ok('s4, Spanish: the button, the problem (the verb translated), the moves and whys in Spanish', es.btn === 'Ver un ejemplo' && es.problem === 'Resuelve 5x − 7 = 18' && /Uno típico/.test(es.text) && /Movimiento Deshacer una suma o resta/.test(es.text) && /Por qué Se quitó 7, así que suma 7 en los dos lados\./.test(es.text) && /^Un diagrama de cinta\./.test(await ES.page.$eval('#feedback-body .exm svg', (s) => s.getAttribute('aria-label'))), JSON.stringify(es).slice(0, 400));
+    const es = await ES.page.evaluate(() => { const x = document.querySelector('#help-panel .exm'); return { btn: document.getElementById('btn-example').textContent, text: x ? x.textContent : null, problem: x && x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : null }; });
+    ok('s4, Spanish: the button, the problem (the verb translated), the moves and whys in Spanish', es.btn === 'Ver un ejemplo' && es.problem === 'Resuelve 5x − 7 = 18' && /Uno típico/.test(es.text) && /Movimiento Deshacer una suma o resta/.test(es.text) && /Por qué Se quitó 7, así que suma 7 en los dos lados\./.test(es.text) && /^Un diagrama de cinta\./.test(await ES.page.$eval('#help-panel .exm svg', (s) => s.getAttribute('aria-label'))), JSON.stringify(es).slice(0, 400));
     ok('s4, Spanish: no page errors', ES.errors.length === 0, ES.errors.join(' | '));
     await ES.ctx.close();
   }
@@ -23068,8 +23106,8 @@ let browser;
     ok('s4, own skill: hint 3 is the multi-step example of the problem\'s skill (combine first), three steps, checked step by step', v && v.problem === 'Solve 4x + 5 − x = 17' && v.steps.join('|') === '3x + 5 = 17|3x = 12|x = 4' && v.src === 'Worked example, checked step by step by the math checker', JSON.stringify(v));
     ok('s4, own skill: not the one-step example, and nothing from the student\'s problem or its answer', v && !/Solve 3x = 21|x = 7\b|3x \+ 5x \+ 4|8x = 16|x = 2\b/.test(v.text), v && v.text);
     await page.click('#btn-example');
-    await page.waitForSelector('#feedback-body .exm');
-    v = await exOf('#feedback-body .exm');
+    await page.waitForSelector('#help-panel .exm');
+    v = await exOf('#help-panel .exm');
     // review 2026-12, proposal 3.1: never the same example twice in a visit, so the button shows the skill's other example
     ok('s4, own skill: "See an example" shows another example of the same multi-step skill (hint 3\'s was seen already)', v && v.problem === 'Solve 3x + 2x = 20', JSON.stringify(v && { problem: v.problem, steps: v.steps }));
     await page.click('[data-fk="exm-close"]');
@@ -25820,9 +25858,9 @@ let browser;
     // student's own number; no AI example is asked for
     await page.focus('#btn-example');
     await page.keyboard.press('Enter');
-    await page.waitForSelector('#feedback-body .exm .exm-steps');
+    await page.waitForSelector('#help-panel .exm .exm-steps');
     const exNow = () => page.evaluate(() => {
-      const x = document.querySelector('#feedback-body .exm'), ls = x ? Array.from(x.querySelectorAll('.exm-steps .exm-line')).map((e) => e.textContent.trim()) : [];
+      const x = document.querySelector('#help-panel .exm'), ls = x ? Array.from(x.querySelectorAll('.exm-steps .exm-line')).map((e) => e.textContent.trim()) : [];
       return { last: ls[ls.length - 1] || '', problem: x && x.querySelector('.ex-problem') ? x.querySelector('.ex-problem').textContent : '', btns: x ? Array.from(x.querySelectorAll('button')).map((b) => b.getAttribute('data-fk')) : [],
         focus: document.activeElement ? document.activeElement.getAttribute('data-fk') : null };
     });
@@ -25851,8 +25889,8 @@ let browser;
     // the example's answer line in Spanish too (lineEs), never the English word
     await es.page.focus('#btn-example');
     await es.page.keyboard.press('Enter');
-    await es.page.waitForSelector('#feedback-body .exm .exm-steps');
-    const esEx = await es.page.evaluate(() => Array.from(document.querySelectorAll('#feedback-body .exm .exm-line')).map((e) => e.textContent.trim()));
+    await es.page.waitForSelector('#help-panel .exm .exm-steps');
+    const esEx = await es.page.evaluate(() => Array.from(document.querySelectorAll('#help-panel .exm .exm-line')).map((e) => e.textContent.trim()));
     ok('classify (Spanish): the example\'s word line shows in Spanish (racional / irracional), never in English', esEx.length > 0 && /^(racional|irracional)$/.test(esEx[esEx.length - 1]) && esEx.every((l) => !/\b(rational|irrational)\b/.test(l)), JSON.stringify(esEx));
     ok('classify (Spanish): no page errors', es.errors.length === 0, es.errors.join(' | '));
     await es.ctx.close();
@@ -25988,8 +26026,8 @@ let browser;
     await openPool(page, 'pool-stat-correlation-causation-9');
     await page.focus('#btn-example');
     await page.keyboard.press('Enter');
-    await page.waitForSelector('#feedback-body .exm .exm-steps');
-    const ex = await page.evaluate(() => ({ problem: document.querySelector('#feedback-body .exm .ex-problem').textContent, opts: document.querySelectorAll('#feedback-body .exm .ex-problem .in-opt').length, lines: Array.from(document.querySelectorAll('#feedback-body .exm .exm-line')).map((e) => e.textContent.trim()) }));
+    await page.waitForSelector('#help-panel .exm .exm-steps');
+    const ex = await page.evaluate(() => ({ problem: document.querySelector('#help-panel .exm .ex-problem').textContent, opts: document.querySelectorAll('#help-panel .exm .ex-problem .in-opt').length, lines: Array.from(document.querySelectorAll('#help-panel .exm .exm-line')).map((e) => e.textContent.trim()) }));
     const R9 = ENG.analyzeProblem(byIdP('pool-stat-correlation-causation-9').text);
     ok('meaning question: "See an example" shows another question with its choices and the chosen one, no markup, never the student\'s question', ex.opts >= 3 && ex.lines.length >= 1 && !MARKUP.test(ex.problem) && !ex.problem.includes(R9.interpret.stem.en), JSON.stringify(ex));
     ok('meaning question: no AI example was asked for, and no prompt to the coach held the markup or the student\'s words', await page.evaluate((mine) => (window.__calls || []).length > 0 && (window.__calls || []).every((c) => c.kind !== 'example' && !/\[\s*key\b/i.test(c.input) && c.input.indexOf(mine) < 0), MINE));
@@ -27374,11 +27412,19 @@ async function marginChecks(browser) {
     await settle(page);
     const f = await fact(page);
     const o = await page.evaluate(() => { const $ = (id) => document.getElementById(id), b = (e) => e.getBoundingClientRect(); const box = $('ss-box'), fb = $('feedback'), row = document.querySelector('.check-row'), work = $('work');
-      return { form: box.getAttribute('data-form'), boxTop: Math.round(b(box).top), boxBottom: Math.round(b(box).bottom), fbTop: Math.round(b(fb).top), rowBottom: Math.round(b($('btn-check')).bottom), cls: work.className, start: $('ss-start').className, check: $('btn-check').className, inWin: b($('ss-start')).bottom <= window.innerHeight }; });
-    if (sz.w >= 1000) ok('margin, the opening (1366 x 768): the "You are here" card leads the right column with the filled Start in the window; the note sits under the cards, joined to line 1 by the connector',
-      o.form === 'card' && o.inWin && /btn--primary/.test(o.start) && !/btn--primary/.test(o.check) && f.margin && f.over === 0 && o.fbTop >= o.boxBottom && /note-elbow/.test(o.cls) && f.conn === '4px solid', JSON.stringify([o, f.over, f.conn]));
-    else ok('margin, the opening (390 x 844): the "You are here" card leads with the filled Start in the window; the note stays under the check row until a check of the student\'s own has run',
-      o.form === 'card' && o.inWin && /btn--primary/.test(o.start) && !/btn--primary/.test(o.check) && !/note-under|note-side/.test(o.cls) && !f.flagY && f.inline, JSON.stringify([o, f.inline, f.flagY]));
+      return { form: box.getAttribute('data-form'), boxTop: Math.round(b(box).top), boxBottom: Math.round(b(box).bottom), fbTop: Math.round(b(fb).top), cls: work.className, start: $('ss-start').className, check: $('btn-check').className, checkShown: $('btn-check').getClientRects().length > 0, inWin: b($('ss-start')).bottom <= window.innerHeight }; });
+    if (sz.w >= 1000) ok('margin, the opening (1366 x 768): the "You are here" card leads the right column with the filled Start in the window and Check my work not on the page yet; the note sits under the cards, joined to line 1 by the connector',
+      o.form === 'card' && o.inWin && /btn--primary/.test(o.start) && !o.checkShown && f.margin && f.over === 0 && o.fbTop >= o.boxBottom && /note-elbow/.test(o.cls) && f.conn === '4px solid', JSON.stringify([o, f.over, f.conn]));
+    else ok('margin, the opening (390 x 844): the "You are here" card leads with the filled Start in the window and Check my work not on the page yet; the note stays under the check row until a check of the student\'s own has run',
+      o.form === 'card' && o.inWin && /btn--primary/.test(o.start) && !o.checkShown && !/note-under|note-side/.test(o.cls) && !f.flagY && f.inline, JSON.stringify([o, f.inline, f.flagY]));
+    // a line changed: Check my work is there, filled (never restyled), Start is outlined; the card is still the card,
+    // where it was (it shrinks to the strip only at her first Check, never while she types)
+    const y0 = await page.evaluate(() => Math.round(document.getElementById('ss-box').getBoundingClientRect().top + window.scrollY));
+    await page.focus('#line-1'); await page.keyboard.press('End'); await page.keyboard.type(' ');
+    await page.waitForFunction(() => document.getElementById('btn-check').getClientRects().length > 0);
+    const m = await page.evaluate(() => { const $ = (id) => document.getElementById(id); return { form: $('ss-box').getAttribute('data-form'), start: $('ss-start').className, check: $('btn-check').className, attr: $('btn-check').hasAttribute('data-look-out'), y: Math.round($('ss-box').getBoundingClientRect().top + window.scrollY) }; });
+    ok('margin, the opening (' + sz.w + ' px), a line changed: Check my work appears, filled and never restyled; Start is outlined; the card is still the card, where it was',
+      m.form === 'card' && /btn--primary/.test(m.check) && !m.attr && !/btn--primary/.test(m.start) && m.y === y0 && (await twoFilled(page)).length === 0, JSON.stringify([m, y0]));
     // the first Check: the card becomes the one-row strip, Check is the filled button, the note goes to its line
     await page.click('#btn-check');
     await page.waitForFunction(() => document.getElementById('ss-box').getAttribute('data-form') === 'strip' && /note-(side|under)/.test(document.getElementById('work').className));
@@ -27511,7 +27557,7 @@ async function lostChecks(browser) {
       v = await panelOf(page, '.exm');
       ok('lost: with no easier example, "' + STR.en['lost-still'] + '" offers the page\'s next help on your own work, "' + STR.en['nx-btn'] + '"', v.next && v.next.kind === 'next' && v.next.text === STR.en['lost-next-help'] && v.next.go === STR.en['nx-btn'], JSON.stringify(v.next));
       await press(page, '.exm [data-fk="lost-next-go"]');
-      await page.waitForSelector('#feedback-body .next [data-fk="nx-level-1"]');
+      await page.waitForSelector('#help-panel .next [data-fk="nx-level-1"]');
       ok('lost: that button opens "What\'s next?" for the student\'s own work', !(await page.$('.exm')), 'the example panel is still there');
     }
     // the teacher: one clause under Details of the hand-off card; the tutor view's rows (English, move names and counts)
@@ -27703,10 +27749,10 @@ async function controlsChecks(browser) {
     let c = await checkLook();
     const go = await page.evaluate(() => { const p = document.createElement('span'); p.style.color = getComputedStyle(document.documentElement).getPropertyValue('--go'); document.body.appendChild(p); const v = getComputedStyle(p).color; p.remove(); return v; });
     // (changed on purpose in step R3: the opening leads with the "You are here" card, so its Start is the filled button
-    // and Check my work is outlined until a line changes; R2 had it the other way round)
+    // and Check my work is not on the page until a line changes; R2 had Check filled and Start outlined here)
     const startBg = await page.evaluate(() => { document.getAnimations().forEach((x) => { try { x.finish(); } catch (e) { /* as it is */ } }); const b = document.getElementById('ss-start'), r = b.getBoundingClientRect(); return { bg: getComputedStyle(b).backgroundColor, inWin: r.top >= 0 && r.bottom <= window.innerHeight }; });
-    ok(N + ': on the opening sample the "You are here" card\'s Start is filled in the go violet and inside the first window; Check my work is outlined (marked, so it is filled again later) and in the window too, so the tab has one filled button',
-      /btn--ghost/.test(c.cls) && !/btn--primary/.test(c.cls) && c.attr && c.inWin && startBg.bg === go && startBg.inWin && (await fills()).join() === 'ss-start' && (await twoFilled(page)).length === 0, JSON.stringify([c, startBg, await fills()]));
+    ok(N + ': on the opening sample the "You are here" card\'s Start is filled in the go violet and inside the first window; Check my work is not on the page yet (nothing to check) and was not restyled, so the tab has one filled button',
+      !c.shown && /btn--primary/.test(c.cls) && !/btn--ghost/.test(c.cls) && !c.attr && startBg.bg === go && startBg.inWin && (await fills()).join() === 'ss-start' && (await twoFilled(page)).length === 0, JSON.stringify([c, startBg, await fills()]));
     const calm = () => page.evaluate(() => { const vis = (s) => Array.from(document.querySelectorAll(s)).filter((e) => { if (!e.getClientRects().length) return false; for (let p = e; p; p = p.parentElement) if (getComputedStyle(p).visibility === 'hidden') return false; return true; }).length;
       return { on: document.getElementById('work').classList.contains('is-calm'), del: vis('#lines .row-del'), add: vis('#btn-add'), keys: vis('#keys-show'), more: vis('#sheet-more'), next: vis('#btn-next'), example: vis('#btn-example'), clear: vis('#btn-sample-clear'), door: vis('[data-fk="pm-hint"], [data-fk="look-hint"]'), goLine: vis('#feedback-body .go-line'), title: (document.querySelector('#feedback-body .verdict h3') || {}).textContent || '' }; });
     let k = await calm();

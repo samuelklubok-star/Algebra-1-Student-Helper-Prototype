@@ -1110,9 +1110,14 @@
   // still adds a line, and the sample's own Clear stays. "See an example" and the hint door are never held back.
   function calmOn() { var c = window.StepCheckLookConfig; return !!(c && c.practice && c.practice.calmSample) && !coreOn(); }
   function calmNow() { return !!(state.sampleShown && state.calm && calmOn()); }
-  // the opening ("Trail", step R3): the sample the page opened with is on the sheet, untouched and not checked by the
-  // student. The "You are here" card leads the view until then (ssForm), whatever practice.calmSample says.
-  function openingNow() { return !!(state.sampleShown && state.calm && state.opening) && !coreOn(); }
+  // the opening ("Trail", step R3): the sample the page opened with is on the sheet and the student has not checked it,
+  // cleared it or opened another problem. The "You are here" card leads the view until then (ssForm). It is part of the
+  // calm sample (practice.calmSample): with that off the session's box is the one-row strip from the start.
+  // Three states: (A) the sample untouched (calmNow): the card's Start is the one filled button and Check my work is not
+  // on the page (there is nothing to check yet); (B) a line changed: Check is there, filled as always, and Start is
+  // outlined; the card stays a card, so nothing jumps while she types; (C) her first Check, Clear or another problem:
+  // the card is the strip.
+  function openingNow() { return !!(state.calm && state.opening && calmOn()); }
   function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); ssFormSync(); }
 
   // opened: the page opened with this sample (the student didn't ask for it, so the skill tree doesn't count it as help)
@@ -10890,7 +10895,10 @@
     var box = $('ss-box');
     if (!box) return;
     var f = ssForm();
-    if (box.getAttribute('data-form') !== f) { box.setAttribute('data-form', f); pfSum(); checkLook(); marginSoon(); }
+    if (box.getAttribute('data-form') !== f) { box.setAttribute('data-form', f); pfSum(); marginSoon(); }
+    // (A) the sample untouched under the leading card: Check my work waits (src/style.css, #work.is-opening)
+    var work = $('work'), wait = f === 'card' && !box.hidden && calmNow();
+    if (work && work.classList.contains('is-opening') !== wait) { work.classList.toggle('is-opening', wait); checkLook(); }
     hereRender();
   }
   // the plan's steps as a row of stops (the names a student reads), and "n of 3 on your own" as pips
@@ -13899,16 +13907,15 @@
     lookBusy = true;
     try {
       var starts = LOOK_START.map($).filter(function (x) { return x && x.closest('#ss-box .ss-head'); });
-      // "Trail", step R3: at the opening the "You are here" card leads (the page's sample is on the sheet, untouched, and
-      // already checked): its Start is the one filled button and Check is outlined. From the first change of a line
-      // (the card is the strip then) Check leads again, as since step R2.
-      var box = $('ss-box'), cardLeads = !!box && !box.hidden && box.getAttribute('data-form') === 'card' && starts.some(lookShown) && !rgOn();
-      outline(b, cardLeads);
-      var checkOn = lookShown(b) && !cardLeads;
+      // "Trail", step R3: at the opening the "You are here" card leads (the page's sample is on the sheet, untouched and
+      // already checked): Check my work is not on the page (#work.is-opening, ssFormSync), so the card's Start is the
+      // one filled button. From the first change of a line Check is there and leads, as since step R2. Check itself
+      // is never restyled.
+      var checkOn = lookShown(b);
       var rest = Array.prototype.filter.call(view.querySelectorAll('.btn--primary, [data-look-out]'), function (x) { return x !== b && starts.indexOf(x) < 0; });
-      rest.forEach(function (x) { if (!checkOn && !cardLeads) outline(x, false); else if (lookShown(x)) outline(x, true); });
+      rest.forEach(function (x) { if (!checkOn) outline(x, false); else if (lookShown(x)) outline(x, true); });
       var busy = rest.some(function (x) { return x.classList.contains('btn--primary') && lookShown(x); });
-      starts.forEach(function (x) { outline(x, checkOn || (busy && !cardLeads) || rgOn()); });   // (a Regents set has the tab: the folded card's button stays outlined)
+      starts.forEach(function (x) { outline(x, checkOn || busy || rgOn()); });   // (a Regents set has the tab: the folded card's button stays outlined)
     } finally { lookBusy = false; }
   }
   function treeLook() {
