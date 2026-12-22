@@ -8175,6 +8175,58 @@ async function fixes2026Engine2(browser) {
     ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  // Step A1b (rounding): a line written after the rounded answer never gets the answer marked. Words the checker cannot
+  // read are a kind "I can't read line 3" (nothing marked "look again"); a check of the answer is side work and the
+  // problem is solved; a check that is not true is the marked line itself, not the answer above it. English and Spanish.
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '' });
+    const S2 = require('../src/strings.js'), ENG2 = require('../src/engine.js'), L = lang === 'es' ? S2.es : S2.en, tag = 'A1b rounding (' + lang + '): ';
+    const problem = lang === 'es' ? 'Resuelve 3x = 10. Redondea a la décima más cercana.' : 'Solve 3x = 10. Round to the nearest tenth.';
+    const words = lang === 'es' ? 'así que x es más o menos 3.3' : 'so x is about 3.3';
+    await customProblem(page, problem);
+    await page.fill('#line-0', 'x = 10/3');
+    await page.click('#btn-add');
+    await page.fill('#line-1', 'x = 3.3');
+    await page.click('#btn-add');
+    const look = () => page.evaluate(() => ({
+      title: (document.querySelector('#feedback-body .verdict h3') || {}).textContent || '',
+      kind: ((document.querySelector('#feedback-body .verdict') || {}).className || '').replace('verdict ', ''),
+      fb: document.getElementById('feedback-body').textContent.slice(0, 400),
+      rows: Array.from(document.querySelectorAll('#lines li.row')).filter((r) => r.querySelector('.line-input') && r.querySelector('.line-input').value.trim()).map((r) => (r.className.match(/is-(ok|wrong|unreadable|unchecked|side|after)/g) || []).join(' ')),
+      looks: Array.from(document.querySelectorAll('#lines li.row')).map((r, i) => (r.querySelector('.look-line') || r.classList.contains('is-wrong') || r.classList.contains('is-after') ? i + 1 : 0)).filter((n) => n),
+      solved: document.getElementById('work').classList.contains('is-solved'),
+      hint: !!document.querySelector('#feedback-body [data-fk="pm-hint"], #feedback-body [data-fk="look-hint"], #feedback-body [data-fk="hint-1"]')
+    }));
+    const slipWords = L['look-named'].split('{what}')[0];
+    // (the engine's own verdicts for these three sheets, so the check says what the page should show)
+    const eng = (last) => ENG2.check(problem, ['x = 10/3', 'x = 3.3', last]);
+    ok(tag + '(the engine: words after the answer are a line it cannot read; a check is side work; a check that is not true is the flagged line)',
+      eng(words).state === 'unreadable' && eng(words).firstWrong === -1 && eng(words).firstUnreadable === 2 && eng('3(3.3) = 9.9').state === 'complete' && eng('3(3.3) = 10').firstWrong === 2, [eng(words).state, eng('3(3.3) = 9.9').state, eng('3(3.3) = 10').firstWrong].join(' '));
+    // words after the rounded answer
+    await page.fill('#line-2', words);
+    await page.click('#btn-check');
+    const w = await look();
+    ok(tag + 'words after the rounded answer: no line is marked "look again", and lines 1 and 2 check out', w.looks.length === 0 && w.rows.join() === 'is-ok,is-ok,is-unreadable' && !w.fb.includes(slipWords) && !w.fb.includes(L['note-look']) && !w.hint, JSON.stringify(w));
+    ok(tag + 'words after the rounded answer: the page says, kindly, that it cannot read line 3', w.kind === 'verdict--info' && w.title === ENG2.fillMessage(L['unread-t'], { n: 3 }) && !w.solved, JSON.stringify(w));
+    // a check of the answer
+    await page.fill('#line-2', '3(3.3) = 9.9');
+    await page.click('#btn-check');
+    const c = await look();
+    ok(tag + 'a check line after the rounded answer: the problem is solved, the check is side work, nothing is marked', c.solved && c.title === L['done-t'] && c.kind === 'verdict--ok' && c.looks.length === 0 && c.rows.join() === 'is-ok,is-ok,is-side', JSON.stringify(c));
+    // a check that is not true
+    await page.fill('#line-2', '3(3.3) = 10');
+    await page.click('#btn-check');
+    const f = await look();
+    ok(tag + 'a check that is not true after the rounded answer: line 3 is the line marked, never the answer on line 2', f.rows.join() === 'is-ok,is-ok,is-wrong' && f.looks.join() === '3' && f.kind === 'verdict--wrong' && !f.solved, JSON.stringify(f));
+    // the answer off in the last place, with words after it: the answer is the marked line, as with no words after it
+    await page.fill('#line-1', 'x = 3.4');
+    await page.fill('#line-2', words);
+    await page.click('#btn-check');
+    const o = await look();
+    ok(tag + 'x = 3.4 with words after it is still marked on line 2, and named as the rounding slip', o.rows[1] === 'is-wrong' && o.looks.join() === '2' && o.kind === 'verdict--wrong' && o.fb.includes(slipWords) && !o.solved, JSON.stringify(o));
+    ok(tag + 'no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // hints: one block per fix of the "hints" group (E2E_ONLY=fixes-hints runs it alone)
