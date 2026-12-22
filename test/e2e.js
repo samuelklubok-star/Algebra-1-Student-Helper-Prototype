@@ -27522,6 +27522,78 @@ async function marginChecks(browser) {
       h.text === 'Solve 4(x − 1) − 2(x + 3) = 0' && h.verb === 'Solve' && h.verbOver && h.verbSize && h.segs.join(' ') === '4(x − 1) − 2(x + 3) = 0' && h.segs.join('|') === '4(x − 1)|− 2(x + 3)|= 0' && h.oneLine && h.fits && !h.wide && errors.length === 0, JSON.stringify(h) + errors.join('|'));
     await ctx.close();
   }
+  for (const c of [{ w: 1366, size: 'xl', lang: 'en' }, { w: 1366, size: null, lang: 'en' }, { w: 1366, size: 'xl', lang: 'es' }, { w: 1024, size: null, lang: 'en' }]) {
+    // (e) the head's row with "Read the problem aloud" (a device voice mocked): the button sits at the end of the row the
+    // problem is on while the problem's text leaves it room, and drops under the problem otherwise; the math is cut only
+    // when it alone does not fit the row (R3 fix-up D: at extra-large text the math was cut though half the row was free)
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: c.w, height: 800 }, speech: true, init: speakMock('mixed') + ';' + ERRS, query: c.lang === 'es' ? '?lang=es' : '' });
+    if (c.size) await page.evaluate((z) => { document.documentElement.setAttribute('data-text', z); window.dispatchEvent(new Event('resize')); }, c.size);
+    await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-5"]');
+    await page.waitForFunction(() => /4\(x/.test(document.getElementById('problem-line').textContent) && !!document.querySelector('#speak-area button'));
+    await settle(page); await page.waitForTimeout(80); await settle(page);
+    const h = await page.evaluate(() => { const pl = document.getElementById('problem-line'), work = document.getElementById('work'), btn = document.querySelector('#speak-area button'), segs = Array.from(pl.querySelectorAll('.math-seg'));
+      const b = btn.getBoundingClientRect(), wr = work.getBoundingClientRect(), tops = new Set(segs.map((sg) => Math.round(sg.getBoundingClientRect().top)));
+      const right = Math.max.apply(null, segs.map((sg) => sg.getBoundingClientRect().right)), bottom = Math.max.apply(null, segs.map((sg) => sg.getBoundingClientRect().bottom));
+      const one = segs.reduce((w, sg) => w + sg.getBoundingClientRect().width, 0) + (segs.length - 1) * 8;   // the math on one line
+      const hit = segs.some((sg) => { const r = sg.getBoundingClientRect(); return r.right > b.left - 8 && r.left < b.right && r.top < b.bottom && r.bottom > b.top; });
+      return { under: work.classList.contains('speak-under'), lines: tops.size, btnBelow: b.top >= bottom - 1, btnBeside: b.left >= right + 8, fitsAlone: one <= pl.getBoundingClientRect().width, hit, btnIn: b.right <= wr.right + 1 && b.left >= wr.left - 1,
+        room: Math.round(pl.getBoundingClientRect().width - one), wide: document.documentElement.scrollWidth > window.innerWidth }; });
+    ok('margin, the head with "Read the problem aloud" (' + c.w + ' px' + (c.size ? ', ' + c.size + ' text' : '') + ', ' + c.lang + '): the math is on one line when it alone fits the row (' + h.room + ' px to spare), the button is ' + (h.under ? 'under the problem' : 'at the end of its row') + ' and never over the math',
+      (!h.fitsAlone || h.lines === 1) && !h.hit && h.btnIn && (h.under ? h.btnBelow : h.btnBeside) && !h.wide && errors.length === 0, JSON.stringify(h) + errors.join('|'));
+    await ctx.close();
+  }
+  {
+    // (f) 768 px (no right column): "You are here" and "Pick another problem" are one joined card under the sheet, so the
+    // sheet stays first (R3 fix-up C: they sat over the sheet as two pieces with a gap between them)
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 768, height: 1024 }, fold: true, init: ERRS });
+    await page.waitForSelector('#lines .row.is-wrong');
+    await page.click('#btn-check');
+    await page.waitForFunction(() => !document.getElementById('here').hidden && document.getElementById('work').classList.contains('note-under'));
+    await settle(page);
+    const k = await page.evaluate(() => { const $ = (id) => document.getElementById(id), r = (e) => e.getBoundingClientRect(), w = r($('work')), hr = r($('here')), pk = r($('pick-panel')), cs = (e) => getComputedStyle(e);
+      return { sheetFirst: w.top < hr.top && hr.top >= w.bottom - 1, joined: Math.abs(pk.top - hr.bottom), sameEdges: Math.abs(pk.left - hr.left) <= 1 && Math.abs(pk.right - hr.right) <= 1,
+        corners: [cs($('here')).borderBottomLeftRadius, cs($('pick-panel')).borderTopLeftRadius, cs($('here')).borderTopLeftRadius, cs($('pick-panel')).borderBottomLeftRadius], bg: cs($('here')).backgroundColor === cs($('pick-panel')).backgroundColor,
+        strip: Math.round(r($('ss-box')).height), stripFirst: r($('ss-box')).bottom <= w.top + 1, wide: document.documentElement.scrollWidth > window.innerWidth }; });
+    ok('margin (768 px): the sheet comes first, right under the session\'s strip; "You are here" and "Pick another problem" are one card under it (touching, the same edges, the corners between them square, the outer ones round)',
+      k.sheetFirst && k.joined <= 1 && k.sameEdges && k.corners[0] === '0px' && k.corners[1] === '0px' && k.corners[2] !== '0px' && k.corners[3] !== '0px' && k.bg && k.stripFirst && !k.wide && errors.length === 0, JSON.stringify(k) + errors.join('|'));
+    await ctx.close();
+  }
+  {
+    // (g) a phone, the pinned button and its strip (R3 fix-ups A and B): the strip of sheet behind the button is drawn only
+    // while the button is stuck to the window's bottom; at its own place the control under it is in full view
+    const strip = (page) => page.evaluate(() => { const $ = (id) => document.getElementById(id), w = $('work'), c = $('btn-check'), cs = getComputedStyle(w, '::after'), r = c.getBoundingClientRect(), ih = window.innerHeight;
+      const n = $('btn-next'), nr = n && n.getClientRects().length ? n.getBoundingClientRect() : null;
+      return { pinned: w.classList.contains('is-pinned'), drawn: cs.content !== 'none' && parseFloat(cs.opacity) > 0, check: c.getClientRects().length > 0, stuck: c.getClientRects().length > 0 && Math.abs(r.bottom - (ih - parseFloat(getComputedStyle(c).bottom))) <= 1.5,
+        checkBottom: Math.round(r.bottom), ih, nextTop: nr ? Math.round(nr.top) : null, nextIn: !!nr && nr.top >= 0 && nr.bottom <= ih, clear: !!nr && nr.top >= r.bottom + 9, sy: Math.round(window.scrollY) }; });
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 }, calm: true, fold: true, touch: true, init: ERRS });
+    await page.waitForSelector('#lines .row.is-wrong');
+    await settle(page); await page.waitForTimeout(80); await settle(page);
+    let p = await strip(page);
+    ok('margin, a phone, the opening: Check my work is not on the page yet, so no strip is drawn over the first window\'s bottom', !p.check && !p.pinned && !p.drawn, JSON.stringify(p));
+    // long work: Check is stuck to the window's bottom, with the strip behind it
+    await page.evaluate(() => { const f = document.getElementById('pick-fold'); if (f) f.open = true; });
+    await page.click('#tab-linear'); await page.click('.problem-btn[data-id="lin-5"]');
+    await page.waitForFunction(() => /4\(x/.test(document.getElementById('problem-line').textContent));
+    const L = ['4·x − 4·1 − 2(x + 3) = 0', '4x − 4 − 2(x + 3) = 0', '4x − 4 − 2·x − 2·3 = 0', '4x − 4 − 2x − 6 = 0', '4x − 2x − 4 − 6 = 0', '(4x − 2x) − (4 + 6) = 0', '2x − 4 − 6 = 0', '2x − 10 = 0', '2x = −10', 'x = −10/2', 'x = −5'];
+    for (let i = 0; i < L.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, L[i]); }
+    await page.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); });
+    await page.waitForFunction(() => document.getElementById('work').classList.contains('is-pinned'));
+    p = await strip(page);
+    ok('margin, a phone, long work at the top of the page: Check my work is stuck to the window\'s bottom and the strip is drawn behind it', p.check && p.stuck && p.pinned && p.drawn && p.sy === 0, JSON.stringify(p));
+    // scrolled to the sheet's end: Check rests at its own place; no strip; "What's next?" under it is in full view
+    await page.evaluate(() => { const w = document.getElementById('work').getBoundingClientRect(); window.scrollTo(0, window.scrollY + w.bottom - window.innerHeight + 40); });
+    await page.waitForFunction(() => !document.getElementById('work').classList.contains('is-pinned'));
+    await settle(page);
+    p = await strip(page);
+    ok('margin, a phone, scrolled to the sheet\'s end: Check my work rests at its own place, no strip is drawn, and "What\'s next?" right under it is in full view, clear of the button\'s edge and ring (9 px)',
+      p.check && !p.stuck && !p.pinned && !p.drawn && p.nextIn && p.clear, JSON.stringify(p));
+    // back up: stuck again, the strip again (the class follows the scroll, nothing else moves)
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => document.getElementById('work').classList.contains('is-pinned'));
+    p = await strip(page);
+    ok('margin, a phone, scrolled back up: stuck again, with the strip; no page error', p.stuck && p.pinned && p.drawn && errors.length === 0, JSON.stringify(p) + errors.join('|'));
+    await ctx.close();
+  }
   for (const sz of [{ w: 1366, h: 768 }, { w: 390, h: 844 }, { w: 1366, h: 768, anchor: 'none' }]) {
     // (c) the opening (the calm sample, as a student gets it): the "You are here" card leads; the note waits
     // (the third run turns the browser's scroll anchoring off: the page holds Check's place itself)
