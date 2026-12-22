@@ -119,6 +119,11 @@ const NO_FOLD = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "
 // asking steps off (src/steps-config.js asking.on); the asking section (E2E_ONLY=asking) passes { asking: true }, and
 // E2E_ASKING=1 runs every check with them on. Test-only, chained like NO_FOLD.
 const NO_ASKING = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckStepsConfig"); let c; Object.defineProperty(window, "StepCheckStepsConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.asking) v.asking.on = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+// The calm sample ("Trail", step R2; src/look-config.js practice.calmSample): until the first Check or the first change to
+// a line, the sample's sheet holds back "Delete step n", "+ Add a line", "Math keys", "More" and "What's next?". The
+// checks written before it press those controls on the untouched sample, so they run with it off; the calm section
+// (E2E_ONLY=calm) passes { calm: true }, and E2E_CALM=1 runs every check with it on. Test-only, chained like NO_FOLD.
+const NO_CALM = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckLookConfig"); let c; Object.defineProperty(window, "StepCheckLookConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.practice) v.practice.calmSample = false; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
 const NO_SPEECH = '(() => { try { Object.defineProperty(window, "speechSynthesis", { configurable: true, get() { return undefined; } }); } catch (e) { /* as it is */ } })();';
 // The opening check-up (the owner's decision of December 20, 2026, src/tree-config.js diagnostic.openOnLoad): the full
 // page now opens on the quick check-up's first card, with no skip. The checks written before it start on Practice, so they
@@ -133,6 +138,28 @@ async function openOptOuts(page, opts) {
   opts = opts || {};
   if (!opts.openCheckup && !process.env.E2E_OPEN_CHECKUP) await page.addInitScript(NO_OPEN_CHECKUP);
   if (!opts.openOnly && !process.env.E2E_OPEN_ONLY) await page.addInitScript(NO_OPEN_ONLY);
+  if (!opts.calm && !process.env.E2E_CALM) await page.addInitScript(NO_CALM);   // the older checks press every control of the untouched sample
+}
+// "Trail", step R2 (changed on purpose): after a solve "Check my work" is away until a line changes, and "Next problem" is
+// in its place. Many older checks press Check on finished work a second time ("the same work checked again"). They still
+// mean that: before a press of #btn-check on solved work, the last line is written again as it is (an input event, the
+// way a student who wants another check would touch a line), which brings Check back. Every page gets it: the three
+// ways a check presses the button (click, focus then a key, press) are wrapped once, on Playwright's Page.
+async function ensureCheck(page) {
+  await page.evaluate(() => {
+    const w = document.getElementById('work'), b = document.getElementById('btn-check');
+    if (!w || !b || !w.classList.contains('is-solved') || b.getClientRects().length) return;
+    const rows = document.querySelectorAll('#lines .line-input'), last = rows[rows.length - 1];
+    if (last) last.dispatchEvent(new Event('input', { bubbles: true }));
+  }).catch(() => {});
+}
+async function patchCheckPress(browser) {
+  const ctx = await browser.newContext(), page = await ctx.newPage(), P = Object.getPrototypeOf(page);
+  if (!P.__checkPatched) {
+    P.__checkPatched = true;
+    ['click', 'focus', 'press'].forEach((m) => { const f = P[m]; P[m] = async function (sel) { if (sel === '#btn-check') await ensureCheck(this); return f.apply(this, arguments); }; });
+  }
+  await ctx.close();
 }
 // The owner's "one way in" rule (docs/design-system.md, Buttons): a tab never shows two filled (primary) buttons in the
 // window at once. The page is scrolled from top to bottom in steps of half a window; at each stop, the filled buttons of
@@ -20129,6 +20156,7 @@ let browser;
     return;
   }
   browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }).catch(() => chromium.launch());
+  await patchCheckPress(browser);   // "Trail", step R2: Check is away after a solve (see ensureCheck)
   // E2E_ONLY=explorer runs the skill tree explorer's checks alone (for working on dist/tree-explorer.html)
   if (process.env.E2E_ONLY === 'explorer') { await explorerChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-3-4 runs the change of pace inside "Today's session" alone (the December 2026 review, proposal 3.4)
@@ -20284,6 +20312,8 @@ let browser;
   if (process.env.E2E_ONLY === 'lost') { await lostChecks(browser); await finish(); return; }
   // E2E_ONLY=margin runs the note in the sheet's margin alone (the "Marked Work" redesign's second pass)
   if (process.env.E2E_ONLY === 'margin') { await marginChecks(browser); await finish(); return; }
+  // E2E_ONLY=controls runs the five button looks, Check's fixed look, the states, the headings and the calm sample alone ("Trail", step R2)
+  if (process.env.E2E_ONLY === 'controls') { await controlsChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -26440,6 +26470,7 @@ let browser;
   await openOnlyChecks(browser);   // practice follows the skill tree, open skills only (the same day)
   await lostChecks(browser);   // "I get lost here" in worked examples (December 21, 2026)
   await marginChecks(browser);   // the note in the sheet's margin, level with its line ("Marked Work", second pass)
+  await controlsChecks(browser);   // "Trail", step R2: the button looks, Check's fixed look, states, headings, the calm sample
   await checkWorkChecks(browser);
   await schoolChecks(browser);
   await linksChecks(browser);
@@ -27508,6 +27539,241 @@ async function lostChecks(browser) {
     const off = await page.evaluate(() => ({ lines: document.querySelectorAll('.lost-line').length, note: document.querySelectorAll('.lost-note').length, exm: document.querySelectorAll('.exm .exm-line').length }));
     ok('lost (switched off): no buttons and no note, the example\'s lines as before', off.lines === 0 && off.note === 0 && off.exm >= 1, JSON.stringify(off));
     ok('lost (switched off): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+// ------------------------------------------------------------------ "Trail", step R2: controls
+// Five written button looks (primary, secondary, quiet link, choice, disclosure) and nothing that is a control looks like
+// plain bold body text; Check my work has one fixed filled look and after a solve Next takes its place; hover, pressed
+// and tap states show; one heading scale; icons by role; the speaker in one place with its words in view; the calm
+// sample. Runs on the page as a student meets it (the calm sample on). E2E_ONLY=controls runs these checks alone.
+async function controlsChecks(browser) {
+  // how many different drawings of a control these screens may hold (held, so a new one-off look fails): see the table the check prints
+  const CONTROL_DRAWINGS = 34;
+  const lum = (c) => { const m = /(\d+),\s*(\d+),\s*(\d+)/.exec(c || ''); if (!m) return NaN; return [m[1], m[2], m[3]].map((v) => { v = Number(v) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0); };
+  // one control's look, read from the page: what a student can see that says "you can press this"
+  const looksOf = (page) => page.evaluate(() => {
+    document.getAnimations().forEach((x) => { try { x.finish(); } catch (e) { /* a running one that cannot end */ } });
+    const cssRgb = (v) => { const p = document.createElement('span'); p.style.color = v; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; };
+    const root = getComputedStyle(document.documentElement), tok = {};
+    ['on-night', 'go', 'go-ink', 'on-go', 'ink', 'ink-2', 'ink-3', 'rule-strong', 'ok', 'go-soft', 'neutral-soft', 'ok-soft', 'pen', 'warn', 'mark', 'sheet'].forEach((n) => { tok[cssRgb(root.getPropertyValue('--' + n).trim())] = n; });
+    const name = (c) => tok[c] || c;
+    const clear = (c) => !c || c === 'transparent' || /^rgba\(.*,\s*0\)$/.test(c);
+    const behind = (el) => { for (let e = el.parentElement; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (!clear(c)) return c; } return getComputedStyle(document.body).backgroundColor; };
+    const shown = (el) => { if (!el.getClientRects().length) return false; for (let p = el; p; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.visibility === 'hidden' || cs.display === 'none') return false; if (p.tagName === 'DETAILS' && !p.open && !(el.closest('summary') && el.closest('summary').parentElement === p)) return false; } const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+    const out = [];
+    document.querySelectorAll('button, summary, a[href], [role="tab"], label.dp-opt, input[type="checkbox"] + span').forEach((el) => {
+      if (!shown(el) || el.classList.contains('skip-link') || el.closest('.te-mini, .keys, .teacher, #teacher')) return;
+      const face = el.matches('label.dp-opt') ? el.querySelector('.dp-opt__face') || el : el, cs = getComputedStyle(face);
+      const words = Array.from(face.querySelectorAll('*')).concat(face).filter((n) => Array.from(n.childNodes).some((t) => t.nodeType === 3 && t.textContent.trim()));
+      const wcs = words.length ? getComputedStyle(words[0]) : cs;
+      const bg = clear(cs.backgroundColor) ? null : cs.backgroundColor, filled = !!bg && bg !== behind(face);
+      const bw = parseFloat(cs.borderTopWidth) || 0, edge = bw > 0 && cs.borderTopStyle !== 'none' && !clear(cs.borderTopColor) && cs.borderTopColor !== behind(face) && cs.borderTopColor !== (bg || '');
+      const bbw = parseFloat(cs.borderBottomWidth) || 0, under = bbw > 0 && cs.borderBottomStyle !== 'none' && !clear(cs.borderBottomColor) && cs.borderBottomColor !== behind(face);
+      const underline = words.some((n) => /underline/.test(getComputedStyle(n).textDecorationLine)) || /underline/.test(cs.textDecorationLine);
+      const icon = !!face.querySelector('svg') || (el.tagName === 'SUMMARY') || ['::before', '::after'].some((p) => { const c = getComputedStyle(face, p).content; return c && c !== 'none' && c !== 'normal' && c !== '""'; });
+      const radius = parseFloat(cs.borderTopLeftRadius) || 0, h = face.getBoundingClientRect().height;
+      const shape = radius >= h / 2 - 1 ? 'pill' : radius >= 10 ? 'box' : radius > 0 ? 'soft' : 'square';
+      const look = filled && name(bg) === 'go' ? 'primary'
+        : el.tagName === 'SUMMARY' || el.classList.contains('keys-show') ? 'disclosure'
+        : el.matches('.find-choice, .rg-choice, .ask__choice, label.dp-opt, .tab, .problem-btn, .ss-sure__btn, .explore-chip') ? 'choice'
+        : el.closest('.masthead') ? 'bar tool'
+        : el.matches('[role="tab"].view-tab') ? 'main tab'
+        : edge && name(cs.borderTopColor) === 'go' && shape === 'pill' ? 'secondary'
+        : underline ? 'quiet link'
+        : el.matches('.row-del, .dp__close, .gl-term, .go-line, .lost-line, .find-line, .te-skill, .te-card, .tree-go, .us-skill') ? 'own: ' + (el.className.split(' ')[0])
+        : 'other';
+      const sig = [look, filled ? name(bg) : '-', edge ? bw + 'px ' + cs.borderTopStyle + ' ' + name(cs.borderTopColor) : under ? 'under ' + name(cs.borderBottomColor) : '-', underline ? 'u' : '-', shape, name(wcs.color), wcs.fontWeight, parseFloat(wcs.fontSize)].join(' | ');
+      // plain bold body text: nothing but words in the reading ink, with no fill, edge, underline or icon
+      const plain = !filled && !edge && !under && !underline && !icon && ['ink', 'ink-2', 'ink-3'].indexOf(name(wcs.color)) >= 0;
+      out.push({ id: el.id || el.className || el.tagName, words: (el.innerText || '').trim().slice(0, 28), look, sig, plain, h: Math.round(h), w: Math.round(face.getBoundingClientRect().width) });
+    });
+    return out;
+  });
+  const all = [];
+  // (the pointer is moved off the page first: a button under it would be read in its hover step)
+  const gather = async (page, state) => { await page.mouse.move(0, 0); (await looksOf(page)).forEach((c) => all.push(Object.assign({ state }, c))); };
+
+  // ---- 1. the Practice tab through its main states, then the tree tab and the check-up card
+  for (const vp of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+    const N = 'controls (' + vp.width + ' px)';
+    const { page, ctx, errors } = await newPage(browser, { viewport: vp, calm: true, fold: true, mock: true });
+    const fills = () => page.evaluate(() => Array.from(document.querySelectorAll('.view:not([hidden]) .btn--primary')).filter((b) => b.getClientRects().length).map((b) => b.id || b.className));
+    const checkLook = () => page.evaluate(() => { document.getAnimations().forEach((x) => { try { x.finish(); } catch (e) { /* as it is */ } }); const b = document.getElementById('btn-check'), cs = getComputedStyle(b), r = b.getBoundingClientRect(); return { cls: b.className, shown: b.getClientRects().length > 0, bg: cs.backgroundColor, color: cs.color, left: Math.round(r.left), top: Math.round(r.top), inWin: r.bottom <= innerHeight && r.top >= 0, attr: b.hasAttribute('data-look-out') }; });
+    // -- the opening sample (calm)
+    await gather(page, 'opening');
+    let c = await checkLook();
+    const go = await page.evaluate(() => { const p = document.createElement('span'); p.style.color = getComputedStyle(document.documentElement).getPropertyValue('--go'); document.body.appendChild(p); const v = getComputedStyle(p).color; p.remove(); return v; });
+    ok(N + ': on the opening sample Check my work is filled in the go violet and inside the first window; the start button of "Today\'s session" is outlined, so the tab has one filled button',
+      /btn--primary/.test(c.cls) && !/btn--ghost/.test(c.cls) && c.bg === go && c.inWin && !c.attr && (await fills()).join() === 'btn-check' && (await twoFilled(page)).length === 0, JSON.stringify([c, await fills()]));
+    const calm = () => page.evaluate(() => { const vis = (s) => Array.from(document.querySelectorAll(s)).filter((e) => { if (!e.getClientRects().length) return false; for (let p = e; p; p = p.parentElement) if (getComputedStyle(p).visibility === 'hidden') return false; return true; }).length;
+      return { on: document.getElementById('work').classList.contains('is-calm'), del: vis('#lines .row-del'), add: vis('#btn-add'), keys: vis('#keys-show'), more: vis('#sheet-more'), next: vis('#btn-next'), example: vis('#btn-example'), clear: vis('#btn-sample-clear'), door: vis('[data-fk="pm-hint"], [data-fk="look-hint"]'), goLine: vis('#feedback-body .go-line'), title: (document.querySelector('#feedback-body .verdict h3') || {}).textContent || '' }; });
+    let k = await calm();
+    ok(N + ': the calm sample: until the first Check, no "Delete step n", "+ Add a line", "Math keys", "More" or "What\'s next?"; "See an example", the sample\'s Clear and the hint door stay; the heading names line 1 in words',
+      k.on && k.del === 0 && k.add === 0 && k.keys === 0 && k.more === 0 && k.next === 0 && k.example === 1 && k.clear === 1 && k.door >= 1 && k.goLine === 0 && /1/.test(k.title), JSON.stringify(k));
+    // keyboard: Enter in a line still adds a line (the calm sample holds back the button, not the way)
+    const rows0 = await page.locator('#lines .row').count();
+    await page.focus('#line-2'); await page.keyboard.press('End'); await page.keyboard.press('Enter');
+    await page.waitForFunction((n) => document.querySelectorAll('#lines .row').length === n + 1, rows0);
+    k = await calm();
+    ok(N + ': Enter in a line adds a line on the calm sample; a typed character brings every control back', k.on && k.add === 0, JSON.stringify(k));
+    await page.keyboard.type('x');
+    await page.waitForFunction(() => !document.getElementById('work').classList.contains('is-calm'));
+    k = await calm();
+    ok(N + ': after the first change to a line the sheet shows "+ Add a line", "More", "What\'s next?" and each line\'s delete button', !k.on && k.add === 1 && k.more === 1 && k.next === 1 && k.example === 1, JSON.stringify(k));
+    // -- a new sample, then the student's own first Check
+    await moreClick(page, '#btn-sample');
+    await page.waitForFunction(() => document.getElementById('work').classList.contains('is-calm'));
+    await page.click('#btn-check');
+    await page.waitForFunction(() => !document.getElementById('work').classList.contains('is-calm') && !!document.querySelector('#feedback-body .go-line'));
+    k = await calm();
+    ok(N + ': the student\'s first Check of the sample ends the calm: every control is back and "line n" in the heading is a button again', !k.on && k.add === 1 && k.more === 1 && k.next === 1 && k.goLine === 1, JSON.stringify(k));
+    await gather(page, 'flagged');
+    c = await checkLook();
+    ok(N + ': with a flagged line Check my work is still the one filled button', /btn--primary/.test(c.cls) && c.bg === go && (await fills()).join() === 'btn-check' && (await twoFilled(page)).length === 0, JSON.stringify([c, await fills()]));
+    // the hint door open: still Check
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await page.waitForSelector('[data-fk="hint-1"]');
+    await gather(page, 'hint 1');
+    ok(N + ': with hint 1 open Check my work is still the one filled button', (await fills()).join() === 'btn-check', (await fills()).join());
+    // -- solve it: Next takes Check's place
+    const before = await checkLook();
+    await moreClick(page, '#btn-clear');
+    const P = require('../src/problems.js'), id = await page.evaluate(() => document.querySelector('.problem-btn[aria-pressed="true"]') ? document.querySelector('.problem-btn[aria-pressed="true"]').getAttribute('data-id') : null);
+    const prob = P.problems.find((p) => p.id === (id || 'lin-1')) || P.problems.find((p) => p.id === 'lin-1');
+    for (let i = 0; i < prob.solution.length; i++) { if (i) await page.click('#btn-add'); await page.fill('#line-' + i, prob.solution[i]); }
+    c = await checkLook();
+    const at = { left: c.left, top: c.top };
+    ok(N + ': with the student\'s own lines typed Check my work has the same filled look (no script restyles it)', /btn--primary/.test(c.cls) && c.bg === before.bg && c.color === before.color, JSON.stringify([before, c]));
+    await page.click('#btn-check');
+    await page.waitForSelector('#next-win');
+    const solved = await page.evaluate(() => { const n = document.getElementById('next-win'), b = document.getElementById('btn-check'), row = document.querySelector('.check-row'), r = n.getBoundingClientRect();
+      return { checkShown: b.getClientRects().length > 0, inRow: row.contains(n), first: row.querySelector('button') === n, cls: n.className, bg: getComputedStyle(n).backgroundColor, left: Math.round(r.left), top: Math.round(r.top), inWin: r.top >= 0 && r.bottom <= innerHeight, focus: document.activeElement === n, solved: document.getElementById('work').classList.contains('is-solved'), inFeedback: !!document.querySelector('#feedback-body #next-win') }; });
+    ok(N + ': after a solve Check my work is away and "Next problem" is the first button of the check row, filled, at Check\'s left edge, in the window and with the focus',
+      !solved.checkShown && solved.inRow && solved.first && /btn--primary/.test(solved.cls) && solved.bg === go && Math.abs(solved.left - at.left) <= 2 && solved.inWin && solved.focus && solved.solved && !solved.inFeedback && (await twoFilled(page)).length === 0, JSON.stringify([solved, at]));
+    await gather(page, 'solved');
+    // a changed line: Check is back, Next is gone
+    await page.fill('#line-0', prob.solution[0] + ' ');
+    await page.waitForFunction(() => document.getElementById('btn-check').getClientRects().length > 0);
+    c = await checkLook();
+    ok(N + ': a changed line after the solve brings Check my work back, filled, and takes "Next problem" away', c.shown && /btn--primary/.test(c.cls) && c.bg === go && !(await page.$('#next-win')) && (await fills()).join() === 'btn-check', JSON.stringify(c));
+    // -- the picker open
+    await page.evaluate(() => { const f = document.getElementById('pick-fold'); if (f) f.open = true; });
+    await page.waitForTimeout(100);
+    await gather(page, 'picker');
+    // -- the tree tab and the check-up card
+    await page.click('#view-tab-tree');
+    await page.waitForSelector('#tree-explorer');
+    await gather(page, 'tree');
+    ok(N + ': the tree tab keeps one filled button in any window', (await twoFilled(page)).length === 0, (await twoFilled(page)).join(' | '));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  // the check-up card, Find the mistake and a Regents question add their controls to the count
+  {
+    const { page, ctx } = await newPage(browser, { viewport: { width: 1366, height: 768 }, calm: true, openCheckup: true, mode: 'quick' });
+    await page.waitForSelector('#qc-can', { state: 'visible' });
+    await gather(page, 'check-up card');
+    const ic = await page.evaluate(() => ['qc-can', 'qc-not-sure', 'qc-new'].map((id) => { const b = document.getElementById(id), s = b && b.querySelector('svg'); return !!s && s.getClientRects().length > 0; }));
+    ok('controls: each of the check-up card\'s three answers has its icon ("New to me" too)', ic.every(Boolean), JSON.stringify(ic));
+    await ctx.close();
+  }
+  {
+    const { page, ctx } = await newPage(browser, { viewport: { width: 1366, height: 768 }, calm: true });
+    await page.click('#tab-find').catch(() => {});
+    if (await page.$('#find, .find')) { await page.waitForTimeout(300); await gather(page, 'find'); }
+    await ctx.close();
+  }
+
+  // ---- 2. the looks: five written ones, a few of the page's own, and never plain bold body text
+  const looks = {};
+  all.forEach((c) => { (looks[c.look] = looks[c.look] || {})[c.sig] = (looks[c.look][c.sig] || 0) + 1; });
+  const table = Object.keys(looks).sort().map((l) => l + ': ' + Object.keys(looks[l]).length + ' drawing(s), ' + Object.values(looks[l]).reduce((a, b) => a + b, 0) + ' control(s)');
+  console.log('  controls: ' + all.length + ' controls read; looks: ' + table.join('; '));
+  if (process.env.CONTROLS_LIST) Object.keys(looks).sort().forEach((l) => Object.keys(looks[l]).forEach((s) => console.log('    ' + s + '  x' + looks[l][s] + '  e.g. ' + (all.find((c) => c.sig === s) || {}).words)));
+  const plain = all.filter((c) => c.plain);
+  ok('controls: no control is plain bold body text (each has a fill, an edge, an underline or an icon, or is not in the reading ink)', plain.length === 0, plain.slice(0, 8).map((c) => c.state + ' ' + c.id + ' "' + c.words + '"').join(' | '));
+  const five = ['primary', 'secondary', 'quiet link', 'choice', 'disclosure'];
+  ok('controls: the five written looks are all in use', five.every((l) => looks[l]), Object.keys(looks).join(', '));
+  const other = all.filter((c) => c.look === 'other');
+  ok('controls: every control is one of the five written looks, a tool of the top bar, a main tab, or one of the page\'s own small parts (a line, a skill, a term)', other.length === 0, other.slice(0, 8).map((c) => c.state + ' ' + c.id + ' "' + c.words + '" ' + c.sig).join(' || '));
+  // one drawing each for the filled and the outlined button (the pinned phone button has the same fill and words)
+  const drawings = (l, pick) => new Set(all.filter((c) => c.look === l).map(pick));
+  ok('controls: the filled button has one fill and one color of words; the outlined button one edge and one color of words',
+    drawings('primary', (c) => c.sig.split(' | ').slice(1, 2).concat(c.sig.split(' | ').slice(5, 7)).join()).size === 1 && drawings('secondary', (c) => c.sig.split(' | ').slice(2, 3).concat(c.sig.split(' | ').slice(5, 7)).join()).size === 1,
+    JSON.stringify([Array.from(drawings('primary', (c) => c.sig)), Array.from(drawings('secondary', (c) => c.sig))]));
+  const total = Object.keys(looks).reduce((n, l) => n + Object.keys(looks[l]).length, 0);
+  ok('controls: at most ' + CONTROL_DRAWINGS + ' different drawings of a control over these screens (' + total + ' now; 49 button signatures before step R2)', total <= CONTROL_DRAWINGS, table.join('; '));
+  const small = all.filter((c) => /primary|secondary|quiet link|choice|disclosure/.test(c.look) && (c.h < 44 && c.w < 44));
+  ok('controls: every button of the five looks is a 44 px target (its height or, for a link in a sentence, its row)', small.length === 0, small.slice(0, 6).map((c) => c.state + ' ' + c.id + ' ' + c.w + 'x' + c.h).join(' | '));
+
+  // ---- 3. states: hover, pressed, focus, disabled, tap
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, calm: true });
+    const st = (sel) => page.evaluate((s) => { const b = document.querySelector(s), cs = getComputedStyle(b); return { bg: cs.backgroundColor, filter: cs.filter, transform: cs.transform, shadow: cs.boxShadow, outline: cs.outlineStyle + ' ' + cs.outlineWidth + ' ' + cs.outlineColor, deco: cs.textDecorationLine, tap: cs.webkitTapHighlightColor, opacity: cs.opacity, cursor: cs.cursor }; }, sel);
+    const rest = await st('#btn-check');
+    await page.hover('#btn-check');
+    await page.waitForTimeout(250);
+    const hov = await st('#btn-check');
+    ok('controls, states: the filled button has a visible hover step (its fill changes by a clear step, not a shade)', hov.bg !== rest.bg && Math.abs(lum(hov.bg) - lum(rest.bg)) >= 0.015, JSON.stringify([rest.bg, hov.bg]));
+    await page.mouse.down();
+    await page.waitForTimeout(250);
+    const down = await st('#btn-check');
+    await page.mouse.move(0, 0); await page.mouse.up();
+    ok('controls, states: pressed, the filled button darkens and sinks onto its edge (a transform and a shorter edge)', down.filter !== 'none' && down.filter !== rest.filter && down.transform !== 'none' && down.shadow !== rest.shadow, JSON.stringify(down));
+    for (const sel of ['#btn-example', '#btn-sample-clear']) {
+      const r0 = await st(sel);
+      await page.hover(sel); await page.waitForTimeout(250);
+      const h1 = await st(sel);
+      await page.mouse.down(); await page.waitForTimeout(250);
+      const d1 = await st(sel);
+      await page.mouse.move(0, 0); await page.mouse.up();
+      ok('controls, states: ' + sel + ' shows a hover step (a soft go fill) and a pressed state (darker)', h1.bg !== r0.bg && d1.filter !== 'none', JSON.stringify([r0.bg, h1.bg, d1.filter]));
+    }
+    const quiet = await st('#btn-sample-clear');
+    ok('controls, states: a quiet action is underlined at rest (pressable before any hover)', /underline/.test(quiet.deco), quiet.deco);
+    ok('controls, states: buttons carry a tap highlight in the soft go tint (not the browser\'s grey)', rest.tap !== 'rgba(0, 0, 0, 0.18)' && !/^rgba\(0, 0, 0/.test(rest.tap), rest.tap);
+    await page.focus('#btn-check'); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab');
+    const foc = await st('#btn-check');
+    ok('controls, states: the keyboard focus ring is 3 px, solid', /^solid 3px/.test(foc.outline), foc.outline);
+    await page.evaluate(() => { document.getElementById('btn-example').disabled = true; });
+    const dis = await st('#btn-example');
+    ok('controls, states: a disabled button is faded and its cursor says so', parseFloat(dis.opacity) < 0.7 && dis.cursor === 'not-allowed', JSON.stringify(dis));
+    ok('controls, states: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- 4. one heading scale, icons by role, the speaker's place and words
+  for (const o of [{ vp: { width: 1366, height: 768 }, q: '' }, { vp: { width: 390, height: 844 }, q: '?lang=es' }]) {
+    const N = 'controls, headings (' + o.vp.width + ' px' + (o.q ? ', Spanish' : '') + ')';
+    const { page, ctx, errors } = await newPage(browser, { viewport: o.vp, calm: true, query: o.q, speech: true, init: speakMock('mixed') });
+    const heads = async () => page.evaluate(() => Array.from(document.querySelectorAll('h1, h2, h3, h4')).filter((e) => e.getClientRects().length && e.getBoundingClientRect().width > 2 && !e.closest('.teacher, #teacher')).map((e) => { const cs = getComputedStyle(e);
+      return { tag: e.tagName, words: e.textContent.trim().slice(0, 30), px: Math.round(parseFloat(cs.fontSize) * 100) / 100, rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize), family: cs.fontFamily.split(',')[0].replace(/['"]/g, ''), weight: cs.fontWeight }; }));
+    let H = await heads();
+    await page.click('#btn-check'); await page.waitForTimeout(200);
+    H = H.concat(await heads());
+    await page.click('#view-tab-tree'); await page.waitForSelector('#tree-explorer');
+    H = H.concat(await heads());
+    const scale = [16, 18, 22, 26, 30], off = H.filter((x) => scale.indexOf(Math.round(x.px / x.rootPx * 16)) < 0 || x.family !== 'Bricolage Grotesque' || x.weight !== '700');
+    ok(N + ': every heading on screen is in the heading face at 700, in one of the type sizes (' + H.length + ' headings: ' + Array.from(new Set(H.map((x) => x.tag + ' ' + x.px))).sort().join(', ') + ')', H.length >= 6 && off.length === 0, off.slice(0, 5).map((x) => x.tag + ' "' + x.words + '" ' + x.px + ' ' + x.family + ' ' + x.weight).join(' | '));
+    const biggest = (t) => Math.max.apply(null, H.filter((x) => x.tag === t).map((x) => x.px).concat(0)), smallest = (t) => Math.min.apply(null, H.filter((x) => x.tag === t).map((x) => x.px).concat(99));
+    ok(N + ': a lower heading level is never bigger than the biggest of the level above it', biggest('H3') <= biggest('H2') && biggest('H4') <= biggest('H3') || !H.some((x) => x.tag === 'H4'), JSON.stringify({ h2: [smallest('H2'), biggest('H2')], h3: [smallest('H3'), biggest('H3')], h4: [smallest('H4'), biggest('H4')] }));
+    await page.click('#view-tab-practice');
+    const ic = await page.evaluate(() => {
+      const svgOf = (id) => { const s = document.querySelector('#' + id + ' svg'); return s ? (s.getAttribute('class') || '') : ''; };
+      const mark = document.querySelector('#lines .row.is-wrong .mark'), mcs = mark ? getComputedStyle(mark) : null, p = document.createElement('span');
+      p.style.color = getComputedStyle(document.documentElement).getPropertyValue('--mark'); document.body.appendChild(p); const amber = getComputedStyle(p).color; p.remove();
+      const sp = Array.from(document.querySelectorAll('.speak-btn')).filter((b) => b.getClientRects().length).map((b) => { const w = b.querySelector('.speak-btn__words'), r = b.getBoundingClientRect(), box = b.closest('.speak').parentElement.getBoundingClientRect(), wr = w.getBoundingClientRect();
+        return { words: w.textContent, seen: wr.width > 20 && wr.height > 8, icon: !!b.querySelector('svg'), fromLeft: Math.round(r.left - box.left), boxW: Math.round(box.width), name: b.innerText.trim(), h: Math.round(r.height) }; });
+      return { next: svgOf('btn-next'), example: svgOf('btn-example'), keys: svgOf('keys-show'), mark: mark ? { bg: mcs.backgroundColor, round: parseFloat(mcs.borderTopLeftRadius) >= parseFloat(mcs.width) / 2 - 1, svg: !!mark.querySelector('svg') } : null, amber, sp };
+    });
+    ok(N + ': icons by role: "What\'s next?" a compass, "See an example" the book, "Math keys" the keys', /icon--compass/.test(ic.next) && /icon--example/.test(ic.example) && /icon--keys/.test(ic.keys), JSON.stringify([ic.next, ic.example, ic.keys]));
+    ok(N + ': "look again" in a line\'s gutter is a mark, the glass on an amber disc (not a bare search glass)', !!ic.mark && ic.mark.bg === ic.amber && ic.mark.round && ic.mark.svg, JSON.stringify([ic.mark, ic.amber]));
+    ok(N + ': each "Read ... aloud" button shows the speaker and its words, at the start of its own row, 44 px tall (' + ic.sp.length + ' on screen)',
+      ic.sp.length >= 2 && ic.sp.every((s) => s.seen && s.icon && s.h >= 44 && s.fromLeft <= 40 && s.name === s.words), JSON.stringify(ic.sp));
+    ok(N + ': no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 }

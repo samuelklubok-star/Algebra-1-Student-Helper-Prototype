@@ -152,6 +152,10 @@ async function browser() {
   async function open(o) {
     const ctx = await br.newContext({ viewport: { width: o.w, height: o.h }, hasTouch: !!o.touch, isMobile: !!o.touch });
     const page = await ctx.newPage();
+    // "Trail", step R2: after a solve Check is away until a line changes; a flow that checks finished work again first
+    // writes the last line again as it is (test/e2e.js ensureCheck does the same)
+    const P = Object.getPrototypeOf(page);
+    if (!P.__checkPatched) { P.__checkPatched = true; ['click', 'focus', 'press'].forEach((m) => { const f = P[m]; P[m] = async function (sel) { if (sel === '#btn-check') await this.evaluate(() => { const w = document.getElementById('work'), b = document.getElementById('btn-check'); if (!w || !b || !w.classList.contains('is-solved') || b.getClientRects().length) return; const rows = document.querySelectorAll('#lines .line-input'), last = rows[rows.length - 1]; if (last) last.dispatchEvent(new Event('input', { bubbles: true })); }).catch(() => {}); return f.apply(this, arguments); }; }); }
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.route('https://core.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: o.teacher ? fs.readFileSync(path.join(ROOT, 'dist/teacher.html'), 'utf8') : o.full ? pages.full : pages.core }));
