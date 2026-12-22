@@ -17339,7 +17339,9 @@ async function lookDisplayChecks(browser) {
     await page.focus('#display-toggle');
     await page.keyboard.press('Enter');
     for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
-    ok('look-display, keyboard: Tab out of the panel closes it (the next stop is the Practice tab: no sound button in the header)', !(await isOpen(page)) && (await page.evaluate(() => document.activeElement.id)) === 'view-tab-practice', await page.evaluate(() => document.activeElement.id));
+    // (changed on purpose in step R3: the two tabs are in the top bar, before its tools, so the stop after the panel is
+    // the page's first control: the start button of "Today's session")
+    ok('look-display, keyboard: Tab out of the panel closes it (the next stop is the page\'s first control, the session\'s start button: no sound button in the header)', !(await isOpen(page)) && (await page.evaluate(() => document.activeElement.id)) === 'ss-start', await page.evaluate(() => document.activeElement.id));
     ok('look-display (keyboard): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -18992,8 +18994,8 @@ async function feelQuietHeaderChecks(browser) {
     outside(page);
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state !== 'pending');
     let v = await head(page);
-    ok('feel-4-5: with the AI coach off, the header has no "AI coach: off" pill and no sound button: only the language and Display buttons',
-      !v.pill && v.pillState === 'off' && !v.soundBtn && JSON.stringify(v.headerControls) === '["lang-toggle","display-toggle"]', JSON.stringify(v));
+    ok('feel-4-5: with the AI coach off, the header has no "AI coach: off" pill and no sound button: only the two tabs (in the top bar since step R3), the language and Display buttons',
+      !v.pill && v.pillState === 'off' && !v.soundBtn && JSON.stringify(v.headerControls) === '["view-tab-practice","view-tab-tree","lang-toggle","display-toggle"]', JSON.stringify(v));
     ok('feel-4-5: "How it works" carries the coach\'s state in one sentence instead', !!v.howAi && !v.howAi.hidden && v.howAi.inHow && v.howAi.text === STR.en['how-ai-off'], JSON.stringify(v.howAi));
     ok('feel-4-5: the footer has one closed "For teachers" box holding the teacher view, teacher notes, map review and the class link; none of the switches shows while it is closed',
       v.ft && v.inFoot && v.inBox && v.open === false && v.summary === STR.en['ft-summary'] && v.switchesShown.length === 0 && v.footSummaries === 2, JSON.stringify(v));
@@ -19055,7 +19057,7 @@ async function feelQuietHeaderChecks(browser) {
     await page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
     const v = await head(page);
     ok('feel-4-5: with the AI coach on, the pill shows "' + STR.en['pill-on'] + '" and "How it works" has no "off" sentence',
-      v.pill && (await text(page, '#ai-pill')) === STR.en['pill-on'] && !!v.howAi && v.howAi.hidden && JSON.stringify(v.headerControls) === '["lang-toggle","display-toggle"]', JSON.stringify(v));
+      v.pill && (await text(page, '#ai-pill')) === STR.en['pill-on'] && !!v.howAi && v.howAi.hidden && JSON.stringify(v.headerControls) === '["view-tab-practice","view-tab-tree","lang-toggle","display-toggle"]', JSON.stringify(v));
     ok('feel-4-5 (AI on): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

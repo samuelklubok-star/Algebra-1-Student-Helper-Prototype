@@ -3283,7 +3283,6 @@ a { color: var(--go-ink); }
 .page--app .line-input:focus { background: transparent; }
 /* "look again": the amber band; its words on a surface of their own, tied to the line by the band */
 .page--app .row.is-wrong { background: var(--mark-soft); box-shadow: none; }
-.page--app .row.is-wrong .line-input { color: var(--ink); }
 .page--app .row.is-wrong .row-note { margin: 0 var(--space-2); padding: .3rem .65rem; background: var(--sheet); border: 2px solid var(--mark); border-radius: var(--radius-pill); font-size: var(--t-xs); font-weight: 700; color: var(--warn); line-height: 1.2; }
 .page--app .row.is-after { box-shadow: none; }
 @container sheet (max-width: 29.99rem) { .page--app .row.is-wrong .row-note { width: fit-content; margin: 0 var(--space-2) var(--space-2); } }

@@ -998,7 +998,8 @@
   function pfSum() {
     var sum = $('pick-fold-sum'), box = $('ss-box');
     if (!sum || !PF.made) return;
-    var words = pfSessionCard() && !PF.picked && box.getAttribute('data-form') !== 'strip' ? t('pk-first') : t('pk-again');
+    // (with the calm sample off there is no opening card: the strip is there from the start, and nothing is "another" yet)
+    var words = pfSessionCard() && !PF.picked && (box.getAttribute('data-form') !== 'strip' || !calmOn()) ? t('pk-first') : t('pk-again');
     if (sum.textContent !== words) sum.textContent = words;
   }
   // a pill the page puts the focus on is shown first (its folds open)
@@ -4513,6 +4514,9 @@
     work.classList.toggle('is-solved', solved);
     if (!solved) return;
     var nx = body.querySelector('.coach-actions.ss-fb') || body.querySelector('.coach-actions.next-win:not(.next-win--end)');
+    // a classification whose reason is still to pick (feel review 4.2): Next waits under the reason box, in the end note
+    // (the end note follows the check row in the page since step R3, so a Next in the check row would come before it)
+    if (nx && body.querySelector('.cl-why input[name="cl-why"]:not([disabled])')) nx = null;
     if (nx) {
       nx.classList.add('check-row__next');
       // Next lands where the pointer just pressed Check: the second click of a double click on Check is not a press of Next
@@ -13901,7 +13905,7 @@
     for (i = 0; i < off.length; i++) if (words[off[i].getAttribute('data-i18n')]) off[i].textContent = words[off[i].getAttribute('data-i18n')];
     kids = page.children;
     for (i = 0; i < kids.length; i++) if (!/(^|\s)masthead(\s|$)/.test(kids[i].className || '')) kids[i].hidden = true;
-    off = page.querySelectorAll('.masthead__top, .masthead .lede');   // the language and AI buttons, the lede
+    off = page.querySelectorAll('.masthead__top, .masthead .lede, .masthead .views');   // the language and AI buttons, the lede, the two tabs (in the top bar since step R3)
     for (i = 0; i < off.length; i++) off[i].hidden = true;
     box = h('section', { 'class': 'panel boot-msg', id: 'no-math', role: 'alert', lang: T ? lang : 'en' },
       h('p', { text: words['no-math'] || 'The math checker didn’t load. Check your internet connection and reload the page.' }),

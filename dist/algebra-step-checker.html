@@ -2611,7 +2611,6 @@ a { color: var(--go-ink); }
 .page--app .row:focus-within .num { color: var(--pen); }
 .page--app .line-input:focus { background: transparent; }
 .page--app .row.is-wrong { background: var(--mark-soft); box-shadow: none; }
-.page--app .row.is-wrong .line-input { color: var(--ink); }
 .page--app .row.is-wrong .row-note { margin: 0 var(--space-2); padding: .3rem .65rem; background: var(--sheet); border: 2px solid var(--mark); border-radius: var(--radius-pill); font-size: var(--t-xs); font-weight: 700; color: var(--warn); line-height: 1.2; }
 .page--app .row.is-after { box-shadow: none; }
 @container sheet (max-width: 29.99rem) { .page--app .row.is-wrong .row-note { width: fit-content; margin: 0 var(--space-2) var(--space-2); } }
@@ -3556,7 +3555,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     l = lang();
     kids = page.children;
     for (i = 0; i < kids.length; i++) if (!/(^|\s)masthead(\s|$)/.test(kids[i].className || '')) kids[i].hidden = true;
-    off = page.querySelectorAll('.masthead__top, .masthead .lede');
+    off = page.querySelectorAll('.masthead__top, .masthead .lede, .masthead .views');
     for (i = 0; i < off.length; i++) off[i].hidden = true;
     box = doc.createElement('section');
     box.className = 'panel boot-msg';
@@ -37881,7 +37880,7 @@ StepCheckBoot.add("app.js", (function () {
   function pfSum() {
     var sum = $('pick-fold-sum'), box = $('ss-box');
     if (!sum || !PF.made) return;
-    var words = pfSessionCard() && !PF.picked && box.getAttribute('data-form') !== 'strip' ? t('pk-first') : t('pk-again');
+    var words = pfSessionCard() && !PF.picked && (box.getAttribute('data-form') !== 'strip' || !calmOn()) ? t('pk-first') : t('pk-again');
     if (sum.textContent !== words) sum.textContent = words;
   }
   function pfReveal(el) {
@@ -40749,6 +40748,7 @@ StepCheckBoot.add("app.js", (function () {
     work.classList.toggle('is-solved', solved);
     if (!solved) return;
     var nx = body.querySelector('.coach-actions.ss-fb') || body.querySelector('.coach-actions.next-win:not(.next-win--end)');
+    if (nx && body.querySelector('.cl-why input[name="cl-why"]:not([disabled])')) nx = null;
     if (nx) {
       nx.classList.add('check-row__next');
       nx.addEventListener('click', function (e) { if (e.detail >= 2) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -48581,7 +48581,7 @@ StepCheckBoot.add("app.js", (function () {
     for (i = 0; i < off.length; i++) if (words[off[i].getAttribute('data-i18n')]) off[i].textContent = words[off[i].getAttribute('data-i18n')];
     kids = page.children;
     for (i = 0; i < kids.length; i++) if (!/(^|\s)masthead(\s|$)/.test(kids[i].className || '')) kids[i].hidden = true;
-    off = page.querySelectorAll('.masthead__top, .masthead .lede');
+    off = page.querySelectorAll('.masthead__top, .masthead .lede, .masthead .views');
     for (i = 0; i < off.length; i++) off[i].hidden = true;
     box = h('section', { 'class': 'panel boot-msg', id: 'no-math', role: 'alert', lang: T ? lang : 'en' },
       h('p', { text: words['no-math'] || 'The math checker didn’t load. Check your internet connection and reload the page.' }),

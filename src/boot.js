@@ -51,7 +51,7 @@
     l = lang();
     kids = page.children;
     for (i = 0; i < kids.length; i++) if (!/(^|\s)masthead(\s|$)/.test(kids[i].className || '')) kids[i].hidden = true;
-    off = page.querySelectorAll('.masthead__top, .masthead .lede');   // the English label, the language and AI buttons, the lede
+    off = page.querySelectorAll('.masthead__top, .masthead .lede, .masthead .views');   // the English label, the language and AI buttons, the lede, the two tabs
     for (i = 0; i < off.length; i++) off[i].hidden = true;
     box = doc.createElement('section');
     box.className = 'panel boot-msg';
