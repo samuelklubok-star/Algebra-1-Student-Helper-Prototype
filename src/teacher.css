@@ -185,6 +185,9 @@
 .t-plan { display: flex; flex-direction: column; gap: var(--gap-2); min-width: 0; background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: var(--space-5); }
 @media (max-width: 40rem) { .t-plan { padding: var(--space-4); } }
 .page--teacher .t-plan > .panel { --panel-pad: 0px; background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: var(--gap-2) 0 0; }
+/* the plan's words are secondary reading (16 px), as the reteach list's are */
+.t-plan .t-warm > p, .t-plan .t-warm > ol, .t-plan .t-empty { font-size: var(--t-sm); }
+.t-plan .t-warm > ol { margin: 0; padding-left: var(--space-5); }
 
 /* tables with bars and meters: the numbers stay in text, the marks carry the color */
 .t-table { border-collapse: collapse; width: 100%; font-size: var(--t-sm); }
