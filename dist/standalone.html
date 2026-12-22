@@ -46717,9 +46717,22 @@ StepCheckBoot.add("app.js", (function () {
     for (var i = 0; i < state.lines.length; i++) if (String(state.lines[i] || '').trim() !== '' && !isCopy(i)) c++;
     return c;
   }
+  function gdPlace() { var b = document.querySelector('[data-fk="gd-write"]'); return b ? b.getBoundingClientRect().top : null; }
+  function gdHold(top0) {
+    if (top0 == null) return;
+    var put = function () {
+      var b = document.querySelector('[data-fk="gd-write"]');
+      if (!b) return;
+      var d = b.getBoundingClientRect().top - top0;
+      if (Math.abs(d) > 1) window.scrollBy(0, d);
+    };
+    put();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(put);
+  }
   function gdWrite() {
     var G = state.grid;
     if (!G || !G.F) return;
+    var place = gdPlace();
     var res = V.gridLine(G.F, G.view, lang);
     if (!res.ok) { gdSay(t(res.reason === 'need-two' ? 'gd-need-two' : G.F.dim === 1 ? 'gd-need-empty-line' : 'gd-need-empty')); return; }
     var n = state.lines.length, lastFree = String(state.lines[n - 1] || '').trim() === '' || isCopy(n - 1), idx = lastFree ? n - 1 : n;
@@ -46742,6 +46755,7 @@ StepCheckBoot.add("app.js", (function () {
     runCheck({ fromGrid: true });
     gdDrawBoard(); gdDrawTools();
     gdSay(t('gd-wrote', { n: idx + 1, line: res.text }));
+    gdHold(place);
   }
 
   function ownState() { return state.own || (state.own = { stage: 'enter', text: null, error: false, note: '', source: null, photo: { file: null, url: null, busy: false, ctl: null, status: '', isError: false } }); }

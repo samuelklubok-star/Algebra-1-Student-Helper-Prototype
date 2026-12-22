@@ -9590,8 +9590,13 @@ async function fixes2026Look(browser) {
   }
   // fix 1a-3 (review S-1): the grid's "Write this line" checks the sheet the way Check does, but the page does not
   // scroll for it: the button keeps the focus and stays on screen, so a second boundary can be drawn at once
-  for (const vp of [{ width: 568, height: 320 }, { width: 360, height: 740 }]) {
-    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: vp });
+  // (December 22, 2026: the page holds the button's place itself, gdHold. GitHub's run showed the browser's own scroll
+  // anchoring choosing another anchor once a finished problem moves the end note under the check row, so two of the
+  // cases run with anchoring switched off: the button must stay put all the same.)
+  const NO_ANCHOR = 'document.addEventListener("DOMContentLoaded", function () { var s = document.createElement("style"); s.textContent = "* { overflow-anchor: none !important }"; document.head.appendChild(s); });';
+  for (const c of [{ width: 568, height: 320 }, { width: 360, height: 740 }, { width: 568, height: 320, off: true }, { width: 360, height: 740, off: true }]) {
+    const vp = { width: c.width, height: c.off ? c.height + ', scroll anchoring off' : c.height };   // (the checks' names)
+    const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: { width: c.width, height: c.height }, init: c.off ? NO_ANCHOR : undefined });
     await page.click('#tab-custom');
     await page.fill('#custom-problem', 'Graph y = 2x + 1.');
     await page.click('#own-use');
