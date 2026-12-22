@@ -9098,7 +9098,7 @@ async function fixes2026A11y(browser) {
     }
     // feel review 4.3: at level 4 the move menu (level 2) is folded under "Earlier help": the student opens it first
     await page.evaluate(() => { const d = document.querySelector('#help-panel .next > .help-earlier'); if (d) d.open = true; });
-    const pick = await page.evaluate(() => { const b = document.querySelector('#feedback-body [data-fk^="nx-move-"]:not([disabled])'); return b ? b.getAttribute('data-fk') : null; });
+    const pick = await page.evaluate(() => { const b = document.querySelector('#help-panel [data-fk^="nx-move-"]:not([disabled])'); return b ? b.getAttribute('data-fk') : null; });
     if (pick) {
       const log = await press('#help-panel [data-fk="' + pick + '"]', '[data-fk="nx-pick-note"]');
       ok('a11y 10-2: a move picked at level 2 is said by its note alone (taken by the focus), not by the whole panel again', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
@@ -9378,8 +9378,8 @@ async function fixes2026A11y(browser) {
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .verdict');
     await page.click('#btn-next');
-    await page.waitForSelector('#feedback .look-mark');
-    const snap = await page.locator('#feedback').ariaSnapshot();
+    await page.waitForSelector('#help-panel .look-mark');   // (step R3: "What's next?" opens in its own panel under the check row)
+    const snap = await page.locator('#help-panel').ariaSnapshot();
     const marks = snap.split('\n').filter((l) => /- mark/.test(l));
     ok('a11y 10-12: the marked part is read as the math alone, with no "▸" before it', marks.length > 0 && !snap.includes('▸') && marks.some((l) => l.includes('3x + 5x')), marks.join(' | ') || snap.slice(0, 400));
     // (December 2026 review, 4.12: the triangle stays on What's next's mark only; the look-again line on the sheet has none)

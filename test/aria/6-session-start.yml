@@ -1,5 +1,10 @@
 - region "Today’s session":
   - heading "Today’s session" [level=2]
-  - paragraph: "Today’s skill: Solve a two-step linear equation. First an example, then some practice, then one more on your own."
+  - paragraph: "Today’s skill: Solve a two-step linear equation."
+  - list:
+    - listitem: Learn
+    - listitem: Practice
+    - listitem: One more on your own
+    - listitem: Done
   - button "Start today’s session"
   - button "Not today"

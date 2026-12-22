@@ -1,6 +1,5 @@
 - region "Show your work":
   - heading "Show your work" [level=2]
-  - group: More
   - paragraph:
     - button "Solve"
     - text: 3x + 5x + 4 = 20
@@ -24,6 +23,13 @@
         - /placeholder: Next step
         - text: x = 8
       - button "Delete step 3"
+  - button "+ Add a line"
+  - button "Math keys"
+  - group: More
+  - button "Check my work"
+  - button "What’s next? One small step of help, never the next line.": What’s next?
+  - button "See an example"
+  - text: Press Enter for a new line.
   - region "Feedback":
     - heading "Feedback" [level=2]
     - 'heading "Line 1: look again." [level=3]':
@@ -48,9 +54,3 @@
     - button "I’d like a hint"
     - img "Picture, no hint yet"
     - status
-  - button "+ Add a line"
-  - button "Math keys"
-  - button "Check my work"
-  - button "What’s next? One small step of help, never the next line.": What’s next?
-  - button "See an example"
-  - text: Press Enter for a new line.
