@@ -549,8 +549,10 @@ every control on the main screens and fails on one that does not, and holds the 
 - **Check is away** also while another step has the sheet (the warm-up, "Find the mistake", "Which move", "Like terms
   practice", a session step with no sheet, a Regents multiple-choice question): then that step's button is the filled
   one. The start button of "Today's session" is filled only when neither Check nor another filled button is on the tab.
-- **On a phone** Check my work (or Next in its place) stays at the bottom of the window while the sheet is on screen,
-  on a strip of the sheet that fades in; lines the page scrolls to stop above it.
+- **On a phone** Check my work (or Next in its place) stays at the bottom of the window while its own place in the
+  sheet is further down. A strip of the sheet fades in behind it only while it is really stuck there (`#work.is-pinned`,
+  `pinSync` in `src/app.js`, read on scroll and resize): at its own place the button has no strip, and the control
+  under it is in full view. Lines the page scrolls to stop above it.
 - **Skill tree**: the tab's start button ("Start today's session", or "Practice this skill" under the path when there
   is no session to offer) is the filled one; while the drawer shows a filled button ("Practice this skill", "Unlock
   with a quick check") the tab's other filled buttons are outlined until the drawer closes (`treeLook`). "Try the
@@ -612,11 +614,12 @@ The frame of `docs/design-mockups/c/practice.html`. The left rail of problems is
 - **The page** (`#view-practice`): one column; from 62rem of room (about 1024 px at the default text size) the sheet
   and a right column, 22rem wide and growing to 27.5rem (440 px at 1366 px). The right column is floated, so what
   follows the sheet in its own column never waits for the right column's height. Order in the right column: the
-  session's card (the opening only), "You are here", "Pick another problem". On a phone "You are here" and "Pick
-  another problem" are one card under the sheet.
+  session's card (the opening only), "You are here", "Pick another problem". Without the right column (a phone, a tablet, large text on a small laptop) "You are here" and
+  "Pick another problem" are one joined card under the sheet, so the sheet stays first.
 - **The sheet** (`#work`): the head (the verb as a small label over the math; the math breaks only before "=" or a
-  sign that is not inside parentheses, `mathBreaks`; "Read the problem aloud" at the end of the head's own row when
-  there is room, right under the problem on a phone), the lines, the line tools ("+ Add a line", "Math keys",
+  sign that is not inside parentheses, `mathBreaks`; "Read the problem aloud" at the end of the head's own row while
+  the problem's text leaves it room, else right under the problem, so the math is cut only when it alone does not fit:
+  `headPlace` measures it), the lines, the line tools ("+ Add a line", "Math keys",
   "More"), the check row, the help panel, the coach's card. One left edge (`--text-edge`): the head, a line's own
   text, the tools and the check row start at the same x.
 - **A line** is 56 px (`--row`). Its gutter is the trail: the number, then a node (a green disc with a tick: checks

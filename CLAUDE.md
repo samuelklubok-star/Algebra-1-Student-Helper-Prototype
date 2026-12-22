@@ -182,7 +182,10 @@ this one describes the layout at more length, file by file. If they disagree, th
   or neither (after the check row: finished work, a message, the opening on a narrow page). Long help ("What's next?",
   "See an example") is drawn into `#help-panel` (`helpHost()`; the core page keeps it in the feedback box). A press
   that changes what is above the pressed control holds that control's place itself (`ssFormSync`, `gdHold`), never
-  the browser's scroll anchoring. `lookMirrorFit()` draws the look-again copy of a line
+  the browser's scroll anchoring. Two more things are measured, never guessed: `headPlace` puts "Read the problem
+  aloud" at the end of the head's row or under the problem (`#work.speak-under`), and `pinSync` says whether the
+  phone's pinned button is really stuck to the window's bottom (`#work.is-pinned`: only then is the strip behind it
+  drawn). `lookMirrorFit()` draws the look-again copy of a line
   behind its own text box (`look-line--mirror`), or under it when it can't line up (`look-line--below`). The header's
   "Your code" (`#code-toggle`, `#code-panel`, the `code-` keys) is the save code's home: shown once there is something to keep (XP or a skill done, `codeWorth`); not on the core page.
   `build.js` puts the stylesheets in the pages without their comments (`scripts/strip-css.js`, a tokenizer that leaves

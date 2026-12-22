@@ -1983,6 +1983,8 @@
   //   no line (nothing checked yet, finished work, a message): neither class; the card follows the check row.
   function marginPlace() {
     lookMirrorFit();
+    headPlace();
+    pinSoon();
     var work = $('work'), fb = $('feedback'), lines = $('lines'), view = $('view-practice');
     if (!work || !fb || !lines) return;
     var row = work.hidden || fb.hidden || !$('feedback-body').firstChild ? null : marginRow(), wide = marginWide(), calm = openingNow();
@@ -2028,6 +2030,49 @@
       marginSet(view, '--side-min', Math.ceil(wr.top - view.getBoundingClientRect().top + bw + y + fbH + 24) + 'px');
     }
   }
+  // The head's row: "Read the problem aloud" sits at the end of the row the problem is on. When the problem's own
+  // text reaches into the button's place, the button drops under the problem (#work.speak-under) and the problem
+  // keeps the whole row: the math breaks only when it alone does not fit. Measured, never guessed: the row form is
+  // laid out first, then the text's boxes are compared with the button's.
+  var HEAD = { sig: null };
+  function headPlace() {
+    var work = $('work'), pl = $('problem-line'), sa = $('speak-area');
+    if (!work || !pl || !sa || work.hidden || !window.getComputedStyle || !document.createRange) return;
+    var sig = pl.textContent + '|' + sa.textContent + '|' + work.clientWidth + '|' + getComputedStyle(document.documentElement).fontSize + '|' + (document.fonts ? document.fonts.status : '');
+    if (sig === HEAD.sig) return;
+    HEAD.sig = sig;
+    var was = work.classList.contains('speak-under');
+    work.classList.remove('speak-under');
+    var under = false;
+    if (sa.querySelector('button') && getComputedStyle(sa).position === 'absolute') {
+      var sr = sa.getBoundingClientRect(), range = document.createRange(), i, r;
+      range.selectNodeContents(pl);
+      var boxes = range.getClientRects();
+      for (i = 0; i < boxes.length && !under; i++) { r = boxes[i]; under = r.width > 0 && r.right > sr.left - 16 && r.left < sr.right && r.top < sr.bottom && r.bottom > sr.top; }
+    }
+    if (under) work.classList.add('speak-under');
+    if (under !== was) marginSoon();
+  }
+  // The phone's pinned button (src/style.css: Check my work, or Next in its place, sticks to the bottom of the window
+  // while its own place in the sheet is further down). The strip of sheet behind it is drawn only while the button is
+  // really stuck (#work.is-pinned): at its own place there is nothing to fade out, and the strip would cover the
+  // control under it. Read on scroll and resize and after every redraw; nothing is moved, so the page's order stays.
+  var PIN = { frame: 0, on: false };
+  function pinSync() {
+    PIN.frame = 0;
+    var work = $('work');
+    if (!work || !window.getComputedStyle) return;
+    var b = work.hidden ? null : checkOrNext(), on = false;
+    if (b && b.getClientRects().length) {
+      var cs = getComputedStyle(b);
+      if (cs.position === 'sticky') { var r = b.getBoundingClientRect(), off = parseFloat(cs.bottom) || 0; on = Math.abs(r.bottom - ((window.innerHeight || document.documentElement.clientHeight) - off)) <= 1.5; }
+    }
+    if (on !== work.classList.contains('is-pinned')) work.classList.toggle('is-pinned', on);
+  }
+  function pinSoon() {
+    if (PIN.frame) return;
+    PIN.frame = window.requestAnimationFrame ? window.requestAnimationFrame(pinSync) : setTimeout(pinSync, 16);
+  }
   function marginSoon() {
     if (MARGIN.frame) return;
     var run = function () { MARGIN.frame = 0; marginPlace(); };
@@ -2042,6 +2087,7 @@
       ['problem-line', 'lines', 'feedback', 'pick-panel', 'ss-box', 'here'].forEach(function (id) { if ($(id)) MARGIN.ro.observe($(id)); });
     }
     window.addEventListener('resize', marginSoon);
+    window.addEventListener('scroll', pinSoon, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(marginSoon, function () { /* as it is */ });
   }
 
