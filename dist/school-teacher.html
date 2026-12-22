@@ -40644,7 +40644,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!featureOn('tree') || !recReady() || coreOn()) return false;
     var A = state.attempt;
     if (!A || A.key !== problemKey()) return false;
-    try { return !solveHelp(A); } catch (e) { return false; }
+    try { return !!solveHelp(A).clean; } catch (e) { return false; }
   }
   function pmUpdateCoach(body, vnode) {
     var H = state.hint, coach = body.querySelector('.coach:not(.pm-confirm)'), old = body.querySelector('.verdict');

@@ -20414,6 +20414,7 @@ let browser;
   if (process.env.E2E_ONLY === 'margin') { await marginChecks(browser); await finish(); return; }
   // E2E_ONLY=controls runs the five button looks, Check's fixed look, the states, the headings and the calm sample alone ("Trail", step R2)
   if (process.env.E2E_ONLY === 'controls') { await controlsChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'ladder') { await ladderChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -26587,6 +26588,7 @@ let browser;
   await lostChecks(browser);   // "I get lost here" in worked examples (December 21, 2026)
   await marginChecks(browser);   // the note in the sheet's margin, level with its line ("Marked Work", second pass)
   await controlsChecks(browser);   // "Trail", step R2: the button looks, Check's fixed look, states, headings, the calm sample
+  await ladderChecks(browser);   // "Trail", step R4: one help ladder per moment
   await checkWorkChecks(browser);
   await schoolChecks(browser);
   await linksChecks(browser);
@@ -27587,6 +27589,155 @@ async function marginChecks(browser) {
     const a = await page.evaluate(() => { const $ = (id) => document.getElementById(id); return { h: Math.round($('ss-box').getBoundingClientRect().height), start: $('ss-start').className, check: $('btn-check').className, cls: $('work').className, here: !$('here').hidden, sum: $('pick-fold-sum').textContent }; });
     ok('margin, after the first Check (' + sz.w + ' px' + (sz.anchor ? ', scroll anchoring off' : '') + '): the session\'s box is the one-row strip (at most ' + (sz.w >= 1000 ? 72 : 120) + ' px tall) with Start outlined, Check my work is the filled button, the note is ' + (sz.w >= 1000 ? 'beside' : 'under') + ' its line, and "You are here" with "Pick another problem" shows',
       a.h <= (sz.w >= 1000 ? 72 : 120) && !/btn--primary/.test(a.start) && /btn--primary/.test(a.check) && new RegExp(sz.w >= 1000 ? 'note-side' : 'note-under').test(a.cls) && a.here && a.sum === 'Pick another problem' && errors.length === 0, JSON.stringify(a) + errors.join('|'));
+    await ctx.close();
+  }
+}
+
+// ---------------------------------------------------------------- "Trail", step R4: one help ladder per moment
+// With a line flagged the ladder is the coach's: the picture first, hint 1 behind a press, every rung named "Hint n"
+// with its kind in words, the meter in words beside larger marks, the newest hint never folded, hint 4's move on its
+// own bold line, the full solution last; "See an example" is that ladder's example rung and "What's next?" is quiet;
+// the card says once which help counts (and the words agree with progress.done.help). With no line flagged the two
+// doors open their own panel. Example lines look pressable at rest; one Close on screen. Pictures are laid out for
+// their box in the page's text size. A long line at 320 px, also in a text face 8% wider, never scrolls the page
+// sideways. E2E_ONLY=ladder runs these checks alone.
+async function ladderChecks(browser) {
+  const STR = require('../src/strings.js'), ENG = require('../src/engine.js');
+  const fill = (lang, key, params) => ENG.fillMessage(STR[lang][key], params || {});
+  const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const card = (page) => page.evaluate(() => {
+    const $ = (id) => document.getElementById(id), body = $('feedback-body'), coach = body.querySelector('.coach'), vis = (e) => !!e && e.getClientRects().length > 0 && (typeof e.checkVisibility !== 'function' || e.checkVisibility());
+    if (!coach) return { coach: false, exm: !!document.querySelector('#help-panel .exm'), next: $('btn-next').className, example: $('btn-example').className };
+    const hints = Array.from(coach.querySelectorAll('.hint[data-fk]')), fold = coach.querySelector(':scope > .help-earlier'), lad = coach.querySelector('.ladder'), marks = lad ? Array.from(lad.querySelectorAll('i')) : [];
+    const kids = Array.from(coach.children), fig = coach.querySelector('figure'), firstHint = hints[0], row = coach.querySelector('.ladder-row'), acts = coach.querySelector(':scope > .coach-actions');
+    const mv = coach.querySelector('.hint-move'), g = mv && mv.closest('.hint-guided'), lead = g && g.querySelector('.hint-guided__lead'), desc = g && g.querySelector('.hint-guided__desc');
+    return { coach: true, hints: hints.map((x) => ({ fk: x.getAttribute('data-fk'), tag: x.querySelector('.hint-tag').textContent.trim(), kind: (x.querySelector('.hint-kind') || {}).textContent || null, shown: vis(x), folded: !!x.closest('.help-earlier') })),
+      fold: fold ? { words: fold.querySelector('summary').textContent, open: fold.open } : null,
+      words: row ? row.querySelector('.ladder-words').textContent : null, wordsHidden: row ? row.querySelector('.ladder-words').getAttribute('aria-hidden') : null, label: lad ? lad.getAttribute('aria-label') : null, role: lad ? lad.getAttribute('role') : null,
+      marks: marks.map((m) => { const r = m.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height * 10) / 10, m.classList.contains('on') ? 1 : 0]; }), rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+      rowOverActs: !!row && !!acts && row.getBoundingClientRect().bottom <= acts.getBoundingClientRect().top + 1,
+      picFirst: !!fig && (!firstHint || !!(fig.compareDocumentPosition(firstHint) & Node.DOCUMENT_POSITION_FOLLOWING)) && kids.indexOf(fig) >= 0,
+      counts: $('help-counts') ? $('help-counts').textContent : null, askDesc: (coach.querySelector('[data-fk="pm-hint"]') || { getAttribute() { return null; } }).getAttribute('aria-describedby'),
+      buttons: acts ? Array.from(acts.querySelectorAll('button')).map((b) => b.getAttribute('data-fk')) : [],
+      move: mv ? { text: mv.textContent, weight: parseInt(getComputedStyle(mv).fontWeight, 10), display: getComputedStyle(mv).display, ownLine: !!lead && !!desc && mv.getBoundingClientRect().top >= lead.getBoundingClientRect().bottom - 2 && desc.getBoundingClientRect().top >= mv.getBoundingClientRect().bottom - 2, sentence: g.textContent } : null,
+      exm: !!document.querySelector('#help-panel .exm'), nextPanel: !!document.querySelector('#help-panel .next:not(.exm)'), next: $('btn-next').className, example: $('btn-example').className,
+      focus: document.activeElement ? (document.activeElement.getAttribute('data-fk') || document.activeElement.id) : null, wide: document.documentElement.scrollWidth > window.innerWidth };
+  });
+  const press = async (page, fk) => { await page.focus('#feedback-body [data-fk="' + fk + '"]'); await page.keyboard.press('Enter'); };
+  const kinds = (lang) => [1, 2, 3, 4, 5].map((n) => STR[lang]['hint-kind-' + n]);
+
+  // ---- A. the whole ladder on the opening sample's flagged line 1, by keyboard (1366 x 768)
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 } });
+    await page.waitForSelector('#feedback-body .coach .ladder');
+    let v = await card(page);
+    const cfg = await page.evaluate(() => { const d = window.StepCheckTreeConfig.progress.done; return { help: d.help.slice(), auto: !!d.autoHelpCounts }; });
+    ok('ladder: before any hint the picture comes first, the meter says "' + STR.en['fd-ladder-0'] + '" in words beside five marks, each at least 1.5rem by .3rem, on its own row over "I’d like a hint"',
+      v.coach && v.picFirst && v.hints.length === 0 && v.words === STR.en['fd-ladder-0'] && v.wordsHidden === 'true' && v.role === 'img' && v.label === STR.en['pm-ladder-0'] && v.marks.length === 5 && v.marks.every((m) => m[0] >= 1.5 * v.rem && m[1] >= 0.3 * v.rem && m[2] === 0) && v.rowOverActs && v.buttons.join() === 'pm-hint', JSON.stringify(v));
+    ok('ladder: the card says once which help counts ("' + STR.en['help-counts-pic'] + '"), and "I’d like a hint" is described by it',
+      v.counts === STR.en['help-counts-pic'] && v.askDesc === 'help-counts', JSON.stringify([v.counts, v.askDesc]));
+    ok('ladder: those words agree with what counts (progress.done.help, unchanged): every hint and an example count, a picture that opens by itself does not, "What’s next?" levels 1 to 3 do not',
+      ['hint-1', 'hint-2', 'hint-3', 'hint-4', 'hint-5', 'example', 'next-4'].every((k) => cfg.help.includes(k)) && cfg.help.includes('card') && !cfg.auto && !['next-1', 'next-2', 'next-3'].some((k) => cfg.help.includes(k)), JSON.stringify(cfg));
+    ok('ladder: with a line flagged "What’s next?" is a quiet link and "See an example" keeps its outlined look', /btn--quiet/.test(v.next) && !/btn--ghost/.test(v.next) && /btn--ghost/.test(v.example), v.next + ' | ' + v.example);
+    await press(page, 'pm-hint'); await page.waitForSelector('[data-fk="hint-1"]');
+    v = await card(page);
+    ok('ladder, hint 1: named "Hint 1", its kind "' + kinds('en')[0] + '" in words, the meter "' + fill('en', 'ladder', { n: 1, m: 5 }) + '" (the marks\' label "' + fill('en', 'pm-ladder', { n: 1, m: 5 }) + '"), one mark on; the note on which help counts is gone',
+      v.hints.length === 1 && v.hints[0].tag === 'Hint 1' && v.hints[0].kind === kinds('en')[0] && v.words === fill('en', 'ladder', { n: 1, m: 5 }) && v.label === fill('en', 'pm-ladder', { n: 1, m: 5 }) && v.marks.filter((m) => m[2]).length === 1 && v.counts === null && !v.fold && v.focus === 'hint-1', JSON.stringify(v));
+    await press(page, 'still-stuck'); await page.waitForSelector('[data-fk="hint-2"]');
+    v = await card(page);
+    ok('ladder, hint 2: "' + kinds('en')[1] + '" in view, hint 1 under a fold named "Hint 1"; the newest hint is not folded',
+      v.hints.length === 2 && v.hints[1].kind === kinds('en')[1] && v.hints[1].shown && !v.hints[1].folded && v.hints[0].folded && v.fold && v.fold.words === 'Hint 1' && v.words === fill('en', 'ladder', { n: 2, m: 5 }), JSON.stringify(v));
+    // "See an example" is the ladder's example rung
+    await page.focus('#btn-example'); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute('data-fk') === 'hint-3');
+    v = await card(page);
+    ok('ladder: "See an example" lands on the ladder\'s example rung: hint 3, "' + kinds('en')[2] + '", with the focus on it; no second panel; hints 1 and 2 under "' + fill('en', 'help-earlier', { n: 2 }) + '"',
+      v.hints.length === 3 && v.hints[2].fk === 'hint-3' && v.hints[2].tag === 'Hint 3' && v.hints[2].kind === kinds('en')[2] && !v.hints[2].folded && v.fold.words === fill('en', 'help-earlier', { n: 2 }) && !v.exm && v.focus === 'hint-3' && v.words === fill('en', 'ladder', { n: 3, m: 5 }), JSON.stringify(v));
+    const exOk = await page.evaluate(() => { const n = document.querySelector('#feedback-body [data-fk="hint-3"]'); const c = n.querySelector('.exm-card'); return { card: !!c, lines: n.querySelectorAll('.exm-steps > li').length, src: (n.querySelector('.hint-src') || {}).textContent || '' }; });
+    ok('ladder: the rung\'s example is the built-in worked example, checked step by step (never the AI\'s)', exOk.card && exOk.lines >= 2 && exOk.src === STR.en['exm-src'], JSON.stringify(exOk));
+    await press(page, 'guide-step'); await page.waitForSelector('[data-fk="hint-4"]');
+    v = await card(page);
+    ok('ladder, hint 4: "' + kinds('en')[3] + '"; the move\'s name ("' + (v.move && v.move.text) + '") is on its own bold line, and the sentence is the same sentence',
+      v.hints[3] && v.hints[3].kind === kinds('en')[3] && !!v.move && v.move.weight >= 700 && v.move.display === 'block' && v.move.ownLine && v.move.sentence.indexOf('Use this move on ') === 0 && v.move.sentence.indexOf(': ' + v.move.text + '. ') > 0, JSON.stringify(v.move));
+    await press(page, 'show-solution'); await page.waitForSelector('[data-fk="hint-5"]');
+    v = await card(page);
+    ok('ladder, hint 5: the full solution is last, named "Hint 5" with its kind "' + kinds('en')[4] + '", in view; hints 1 to 4 under "' + fill('en', 'help-earlier', { n: 4 }) + '"; all five marks on and no further button',
+      v.hints.length === 5 && v.hints[4].tag === 'Hint 5' && v.hints[4].kind === kinds('en')[4] && v.hints[4].shown && !v.hints[4].folded && v.fold.words === fill('en', 'help-earlier', { n: 4 }) && v.marks.every((m) => m[2] === 1) && v.buttons.length === 0 && v.words === fill('en', 'ladder', { n: 5, m: 5 }), JSON.stringify(v));
+    // "See an example" now: the rung is under the fold; it opens and takes the focus
+    await page.focus('#btn-example'); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute('data-fk') === 'hint-3');
+    v = await card(page);
+    ok('ladder: "See an example" after hint 5 opens the fold and lands on hint 3 there; hint 5 stays in view; still one ladder', v.fold.open && v.focus === 'hint-3' && v.hints[4].shown && !v.exm, JSON.stringify(v));
+    // the line put right: no ladder, "What's next?" is the outlined button again
+    await page.fill('#line-0', '2x + 6 = 14'); await page.fill('#line-1', '2x = 8'); await page.fill('#line-2', '');
+    await page.click('#btn-check');
+    await page.waitForFunction(() => !document.querySelector('#lines .row.is-wrong') && !!document.querySelector('#lines .row.is-ok'));
+    v = await card(page);
+    ok('ladder: with no line flagged "What’s next?" is the outlined button again', /btn--ghost/.test(v.next) && !/btn--quiet/.test(v.next), v.next);
+    await page.focus('#btn-example'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#help-panel .exm [data-fk="exm-top"]');
+    ok('ladder: and "See an example" opens its own panel under the check row', !!(await page.$('#help-panel .exm .exm-card')) && errors.length === 0, errors.join(' | '));
+    // example lines at rest: a dotted underline; the "?" mark hidden where there is hover
+    const rest = await page.evaluate(() => { const b = document.querySelector('#help-panel .exm .lost-line'), cs = getComputedStyle(b), ic = b.querySelector('.lost-line__icon'); return { line: cs.textDecorationLine, style: cs.textDecorationStyle, icon: getComputedStyle(ic).opacity, hover: matchMedia('(hover: hover)').matches }; });
+    ok('ladder: an example\'s line looks pressable at rest (a dotted underline); with a mouse its "?" mark stays hidden until hover or focus', /underline/.test(rest.line) && rest.style === 'dotted' && rest.hover && rest.icon === '0', JSON.stringify(rest));
+    await page.click('#help-panel .exm [data-fk="lost-line-1"]');
+    await page.waitForSelector('#help-panel .exm .lost-panel');
+    const closes = await page.evaluate(() => Array.from(document.querySelectorAll('button')).filter((b) => b.getClientRects().length && b.textContent.trim() === 'Close').map((b) => b.getAttribute('data-fk')));
+    ok('ladder: with a lost-line panel open there is one Close on screen (the example\'s)', closes.join() === 'exm-close', closes.join());
+    await ctx.close();
+  }
+  // ---- B. straight to the example rung from "No hint yet"; Spanish
+  {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: '?lang=es' });
+    await page.waitForSelector('#feedback-body .coach .ladder');
+    await page.focus('#btn-example'); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute('data-fk') === 'hint-3');
+    let v = await card(page);
+    ok('ladder (Spanish): "Ver un ejemplo" before any hint goes straight to the example rung: "Pista 3", "' + kinds('es')[2] + '", the meter "' + fill('es', 'ladder', { n: 3, m: 5 }) + '", no fold, no second panel',
+      v.hints.length === 1 && v.hints[0].fk === 'hint-3' && v.hints[0].tag === 'Pista 3' && v.hints[0].kind === kinds('es')[2] && v.words === fill('es', 'ladder', { n: 3, m: 5 }) && !v.fold && !v.exm && v.buttons.join() === 'guide-step', JSON.stringify(v));
+    await press(page, 'guide-step'); await page.waitForSelector('[data-fk="hint-4"]');
+    v = await card(page);
+    ok('ladder (Spanish): then hint 4, with hint 3 under a fold named for what is in it ("Pista 3")', v.fold && v.fold.words === 'Pista 3' && v.hints[1].kind === kinds('es')[3] && !!v.move && v.move.ownLine, JSON.stringify(v));
+    await press(page, 'show-solution'); await page.waitForSelector('[data-fk="hint-5"]');
+    v = await card(page);
+    ok('ladder (Spanish): then the full solution; the fold says "' + fill('es', 'help-earlier-list', { list: '3, 4' }) + '"; no page error', v.fold.words === fill('es', 'help-earlier-list', { list: '3, 4' }) && v.hints[2].tag === 'Pista 5' && errors.length === 0, JSON.stringify(v.fold) + errors.join('|'));
+    await ctx.close();
+  }
+  // ---- C. pictures: laid out for their box in the page's text size; a touch screen; a long line at 320 px
+  for (const c of [{ w: 320, h: 700, size: null }, { w: 320, h: 700, size: 'xl' }, { w: 390, h: 844, size: 'xl' }, { w: 1366, h: 768, size: 'xl' }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: c.w, height: c.h }, touch: c.w < 700 });
+    if (c.size) await page.evaluate((z) => { document.documentElement.setAttribute('data-text', z); window.dispatchEvent(new Event('resize')); }, c.size);
+    await page.click('#btn-check');
+    await page.waitForFunction(() => /note-(side|under)/.test(document.getElementById('work').className) && !!document.querySelector('#feedback-body .coach figure svg'));
+    await page.waitForTimeout(350); await settle(page);   // (the pictures are laid out again a moment after the text size changes)
+    const N = 'ladder, the picture (' + c.w + ' px' + (c.size ? ', ' + c.size + ' text' : '') + ')';
+    const pic = await page.evaluate(() => { const coach = document.querySelector('#feedback-body .coach'), svg = coach.querySelector('figure svg'), r = svg.getBoundingClientRect(), vb = svg.getAttribute('viewBox').split(' ').map(Number), tx = svg.querySelector('text');
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), scale = r.width / vb[2], cs = getComputedStyle(coach), room = coach.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      return { w: Math.round(r.width), room: Math.round(room), scale: Math.round(scale * 100) / 100, text: rem / 16, label: tx ? Math.round(parseFloat(getComputedStyle(tx).fontSize) * scale * 10) / 10 : null, inBox: r.right <= coach.getBoundingClientRect().right + 1, wide: document.documentElement.scrollWidth > window.innerWidth }; });
+    ok(N + ': drawn at the page\'s text size (scale ' + pic.scale + ' for text ' + pic.text + '), its labels ' + pic.label + ' px (15 px times the text size), inside its box and the window' + (c.w === 320 ? ', using the box\'s whole width (' + pic.w + ' of ' + pic.room + ' px)' : ''),
+      Math.abs(pic.scale - pic.text) <= 0.03 && pic.label >= 15 * pic.text - 0.6 && pic.inBox && !pic.wide && (c.w !== 320 || pic.w >= pic.room - 2), JSON.stringify(pic));
+    if (c.w === 320) {
+      // the ladder's example rung, then a lost-line panel, each with a long line, also in a text face 8% wider
+      await page.click('#btn-example');
+      await page.waitForSelector('#feedback-body [data-fk="hint-3"] .exm-card .lost-line');
+      const touchIcon = await page.evaluate(() => ({ none: matchMedia('(hover: none)').matches, icon: getComputedStyle(document.querySelector('#feedback-body [data-fk="hint-3"] .lost-line .lost-line__icon')).opacity, deco: getComputedStyle(document.querySelector('#feedback-body [data-fk="hint-3"] .lost-line')).textDecorationStyle }));
+      ok(N + ': on a touch screen an example line shows its "?" mark at rest, with the dotted underline', touchIcon.none && touchIcon.icon === '1' && touchIcon.deco === 'dotted', JSON.stringify(touchIcon));
+      await page.click('#feedback-body [data-fk="hint-3"] [data-fk="lost-line-1"]');
+      await page.waitForSelector('#feedback-body [data-fk="hint-3"] .lost-panel');
+      const long = await page.evaluate(() => {
+        const LONG = 'x² − 3x + 6x − 18 + 12x² − 40x + 7 = 0', m = () => ({ pageW: document.documentElement.scrollWidth, winW: window.innerWidth });
+        const targets = Array.from(document.querySelectorAll('#feedback-body [data-fk="hint-3"] .exm-line, #feedback-body [data-fk="hint-3"] .lost-row, #feedback-body [data-fk="hint-3"] .ex-problem')).map((e) => e.querySelector('.math-run') || e);
+        const was = targets.map((e) => e.textContent);
+        targets.forEach((e) => { e.textContent = LONG; });
+        const plain = m();
+        const st = document.createElement('style'); st.textContent = '* { letter-spacing: .08em !important; }'; document.head.appendChild(st);
+        const wider = m();
+        st.remove(); targets.forEach((e, i) => { e.textContent = was[i]; });
+        return { n: targets.length, plain, wider };
+      });
+      ok(N + ': with a long line put into the example rung\'s lines and the lost-line panel\'s rows (' + long.n + ' places), the page stays inside the window, also in a text face 8% wider', long.n >= 3 && long.plain.pageW <= long.plain.winW && long.wider.pageW <= long.wider.winW, JSON.stringify(long));
+    }
+    ok(N + ': no page error', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
 }

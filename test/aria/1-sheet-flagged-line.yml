@@ -51,6 +51,8 @@
       - paragraph: "One pan only: taking something off just one pan makes the scale tip. The two sides are no longer equal."
       - paragraph: "Same pan: putting the like terms together does not change what this pan weighs. The other pan stays as it is."
       - text: Picture from the math checker
+    - paragraph:
+      - img "Picture, no hint yet"
+    - paragraph: The picture does not count as help. A hint or an example does, so this problem would not count as solved on your own.
     - button "I’d like a hint"
-    - img "Picture, no hint yet"
     - status

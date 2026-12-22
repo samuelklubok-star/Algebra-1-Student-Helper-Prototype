@@ -4347,7 +4347,7 @@
     if (!featureOn('tree') || !recReady() || coreOn()) return false;
     var A = state.attempt;
     if (!A || A.key !== problemKey()) return false;
-    try { return !solveHelp(A); } catch (e) { return false; }
+    try { return !!solveHelp(A).clean; } catch (e) { return false; }
   }
   // A hint request on the same flagged line (the ladder: "I'd like a hint", "I'm still stuck", the example) changes
   // only the coach box's tail: the verdict and the picture card stay the same nodes, so a screen reader hears the new
