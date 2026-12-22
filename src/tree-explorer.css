@@ -3,20 +3,20 @@
    on the sheet) and a soft one (fills), each with a light and a dark value. Color is never the only signal: every card
    and node also carries its region's name and icon, and every state has words and an icon. */
 :root {
-  --te-sheet-shadow: 0 -8px 28px rgba(40, 24, 12, .22);   /* the phone drawer's shadow, the same in light and dark */
+  --te-sheet-shadow: 0 -8px 28px rgba(30, 26, 86, .28);   /* the phone drawer's shadow, the same in light and dark */
   --r-foundations: #827d74; --r-foundations-soft: #f5efe6;
   --r-number: #8c5d0a; --r-number-soft: #ffedd7;
   --r-expressions: #036357; --r-expressions-soft: #d8f8f1;
   --r-linear-equations: #3363e0; --r-linear-equations-soft: #e9f0fe;
   --r-systems: #5031b7; --r-systems-soft: #eeeffd;
   --r-functions: #76376f; --r-functions-soft: #ffe8fb;
-  --r-linear-functions: #2a8549; --r-linear-functions-soft: #e0f7e4;
+  --r-linear-functions: #268246; --r-linear-functions-soft: #e0f7e4;
   --r-exponential: #873426; --r-exponential-soft: #fdece8;
   --r-sequences: #c25098; --r-sequences-soft: #feeaf4;
   --r-quadratics: #dc3b45; --r-quadratics-soft: #feebea;
-  --r-statistics: #138cba; --r-statistics-soft: #e0f4ff;
+  --r-statistics: #2088b3; --r-statistics-soft: #e0f4ff;
   --r-other: #6e665f; --r-other-soft: #f7eee7;
-  --road: #dbc9b6; --road-line: #ffffff;
+  --road: var(--edge); --road-line: var(--sheet);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -32,7 +32,6 @@
     --r-quadratics: #fb608a; --r-quadratics-soft: #44262c;
     --r-statistics: #89e3f7; --r-statistics-soft: #10363e;
     --r-other: #c9bfb2; --r-other-soft: #352f27;
-    --road: #4a413a; --road-line: #272320;
   }
 }
 :root[data-theme="dark"] {
@@ -48,7 +47,6 @@
   --r-quadratics: #fb608a; --r-quadratics-soft: #44262c;
   --r-statistics: #89e3f7; --r-statistics-soft: #10363e;
   --r-other: #c9bfb2; --r-other-soft: #352f27;
-  --road: #4a413a; --road-line: #272320;
 }
 
 /* the explorer page only (dist/tree-explorer.html); on the student page these styles live under the tree tab */
@@ -250,7 +248,7 @@ html:has(.te-page) { scrollbar-gutter: stable; }
 .te-tag--main { background: var(--ink); color: var(--sheet); }
 .te-tag--also, .te-tag--standard { background: var(--go-soft); color: var(--ink); }
 .te-tag--flag { background: var(--warn-soft); color: var(--warn); }
-.te-tag--next { background: var(--mark); color: var(--on-mark); }
+.te-tag--next { background: var(--here); color: var(--on-here); }
 .te-tag--quiet { background: transparent; color: var(--ink-2); padding: 0; font-weight: 400; }
 .te-node.is-selected .te-skill, .te-node.is-goal .te-skill, .te-node.is-main .te-skill { box-shadow: 0 0 0 3px var(--go); }
 .te-node.is-need .te-skill, .te-node.is-route .te-skill, .te-node.is-also .te-skill, .te-node.is-standard .te-skill { border-color: var(--go); }
@@ -273,7 +271,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-st-done .te-skill { background: var(--rc-soft); border-color: var(--rc); }
 .te-st-refresh .te-skill { background: var(--rc-soft); border-style: dashed; }
 .te-st-open .te-skill { border: 2px solid var(--rc); border-left-width: 5px; }
-.te-node.is-next .te-skill { box-shadow: 0 0 0 3px var(--mark), 0 0 14px 2px var(--mark); }
+.te-node.is-next .te-skill { box-shadow: 0 0 0 3px var(--here), 0 0 14px 2px var(--here-soft); }
 .te-st-working .te-skill { border: 2px solid var(--rc); border-left-width: 5px; }
 .te-st-locked .te-skill { border-style: dashed; color: var(--ink-2); background: var(--desk); }
 .te-st-locked .te-skill__name { font-weight: 600; }
@@ -402,7 +400,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-card--ground { background: var(--sheet); border: 0; border-top: 1px solid var(--rule); padding: .9rem .4rem .5rem 0; }
 .te-student .te-badge { border-radius: var(--radius); font-size: var(--t-xs); }
 /* "You are here": a mark in the margin, the highlighter's amber */
-.te-student .te-badge--here { background: none; border: 0; border-left: 3px solid var(--mark); border-radius: 0; padding: 0 0 0 .4rem; font-family: var(--font-body); font-weight: 400; }
+.te-student .te-badge--here { background: none; border: 0; border-left: 3px solid var(--here); border-radius: 0; padding: 0 0 0 .4rem; font-family: var(--font-body); font-weight: 400; }
 .te-student .te-badge--here .te-ico { display: none; }
 .te-student .te-climb { background: var(--sheet); border: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
 .te-student .te-climb::before { content: ''; content: '' / ''; position: absolute; left: .75rem; top: 0; width: 3rem; height: 3px; background: var(--rc); }
@@ -414,9 +412,9 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-card { font-size: var(--t-xs); }
 .te-student .te-tag { border-radius: var(--radius); }
 .te-student .te-chip--text { background: none; }
-.te-student .te-node.is-next .te-skill { box-shadow: inset 0 -3px 0 var(--mark); }
+.te-student .te-node.is-next .te-skill { box-shadow: inset 0 -3px 0 var(--here); }
 .te-student .te-boss { background: none; border-width: 1px; border-radius: 0; }
-.te-student .te-lightnote { background: none; border-left: 3px solid var(--mark); border-radius: 0; }
+.te-student .te-lightnote { background: none; border-left: 3px solid var(--go); border-radius: 0; }
 /* the drawer: the chart's margin on a wide screen, a whole sheet over the page on a phone */
 .te-student .te-panel { background: var(--sheet); border: 0; border-left: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
 @media (max-width: 999.98px) { .te-student .te-panel { border-left: 0; border-top: 1px solid var(--rule); box-shadow: var(--shadow-2); } }
@@ -446,7 +444,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-st-working .te-skill__status, .te-student .te-st-open .te-skill__status { position: static; margin-top: .1rem; color: var(--go); }
 .te-student .te-st-locked .te-skill__word { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .te-student .te-node.is-next .te-skill { box-shadow: none; }
-.te-student .te-node.is-next .te-skill__name { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 3px; text-underline-offset: .25em; }
+.te-student .te-node.is-next .te-skill__name { text-decoration: underline; text-decoration-color: var(--here); text-decoration-thickness: 3px; text-underline-offset: .25em; }
 .te-student .te-node.is-selected .te-skill, .te-student .te-node.is-goal .te-skill { background: var(--go-soft); color: var(--ink); }
 .te-student .te-node.is-opens .te-skill, .te-student .te-node.is-need .te-skill, .te-student .te-node.is-route .te-skill, .te-student .te-node.is-also .te-skill, .te-student .te-node.is-main .te-skill { border-style: solid; border-color: var(--rule); background: none; }
 .te-student .te-node.is-match .te-skill { outline: 0; }

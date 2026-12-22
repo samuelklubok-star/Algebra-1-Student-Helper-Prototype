@@ -51,7 +51,7 @@
   --sun: #ffc247; --hill-1: #bfe9d6; --hill-2: #9bddc1; --hill-3: #c9c4f6; --sky: #e9e6ff;
   /* the Display panel's pen dots: each pen's own ink, so a dot shows the colour it gives (the word beside it says its
      name; test/tokens.js checks each equals its pen's --pen in light and dark) */
-  --swatch-teal: #2b22b5; --swatch-coral: #6e3b47; --swatch-violet: #7b1fa2; --swatch-blue: #0b5cad; --swatch-green: #0c626c;
+  --swatch-teal: #2b22b5; --swatch-coral: #76382d; --swatch-violet: #7b1fa2; --swatch-blue: #0b5cad; --swatch-green: #005356;
   /* --shadow-1: the sheet and the cards on the desk (with their edge); --shadow-2: things that float over the page (the
      drawer, the glossary card, the Display panel, the save code) */
   --shadow-1: 0 1px 0 rgba(30, 26, 86, .06), 0 8px 24px -12px rgba(30, 26, 86, .28);
@@ -66,7 +66,7 @@
   --font-math: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Verdana, 'Segoe UI', system-ui, sans-serif;
 
   /* five sizes by role (at the browser's usual 16 px: 14, 16, 18, 22, 30), and the problem statement's own 26.
-     Every font-size in the page's stylesheets is one of these tokens (test/tokens.js). */
+     Every size of type in the page's stylesheets is one of these tokens (test/tokens.js). */
   --t-xs: .875rem;     /* labels and status words */
   --t-sm: 1rem;        /* buttons, secondary reading */
   --t-md: 1.125rem;    /* reading text and hints */
@@ -111,7 +111,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --desk: #0e0d22; --desk-2: #181634; --sheet: #201e46; --sheet-2: #292656;
+    --desk: #0e0d22; --desk-2: #181634; --sheet: #232150; --sheet-2: #292656;
     --ink: #efeefc; --ink-2: #bdbae0; --ink-3: #a6a3cb;
     --pen: #c9c4ff; --pen-ink: #14123a; --pen-soft: #2a2760;
     --go: #a69eff; --on-go: #14123a; --go-ink: #bab4ff; --go-soft: #2d2970;
@@ -120,18 +120,18 @@
     --celebrate: #5ad6a8; --celebrate-soft: #143b31; --on-celebrate: #0b2a20;
     --ok: #5ad6a8; --ok-soft: #143b31; --warn: #ffdc92; --warn-soft: #2c2410;
     --neutral-soft: #262351;
-    --rule: #34315f; --edge: #4a4680; --rule-strong: #827ebc;
+    --rule: #3d3a6b; --edge: #4a4680; --rule-strong: #827ebc;
     --night: #0a0919; --on-night: #f1f0ff; --on-night-2: #b9b6dd; --night-pill: #2b2768;
     --teacher-soft: #14303a;
     --sun: #f2b84b; --hill-1: #1c4a3d; --hill-2: #17604b; --hill-3: #39347e; --sky: #19173c;
-    --swatch-teal: #c9c4ff; --swatch-coral: #e3b3c0; --swatch-violet: #e3b5ff; --swatch-blue: #8fc0ff; --swatch-green: #7fd0d4;
+    --swatch-teal: #c9c4ff; --swatch-coral: #eeb4a7; --swatch-violet: #e3b5ff; --swatch-blue: #8fc0ff; --swatch-green: #7fd0d4;
     --shadow-1: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 28px -12px rgba(0, 0, 0, .7);
     --shadow-2: 0 2px 4px rgba(0, 0, 0, .4), 0 14px 36px -8px rgba(0, 0, 0, .75);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --desk: #0e0d22; --desk-2: #181634; --sheet: #201e46; --sheet-2: #292656;
+  --desk: #0e0d22; --desk-2: #181634; --sheet: #232150; --sheet-2: #292656;
   --ink: #efeefc; --ink-2: #bdbae0; --ink-3: #a6a3cb;
   --pen: #c9c4ff; --pen-ink: #14123a; --pen-soft: #2a2760;
   --go: #a69eff; --on-go: #14123a; --go-ink: #bab4ff; --go-soft: #2d2970;
@@ -140,11 +140,11 @@
   --celebrate: #5ad6a8; --celebrate-soft: #143b31; --on-celebrate: #0b2a20;
   --ok: #5ad6a8; --ok-soft: #143b31; --warn: #ffdc92; --warn-soft: #2c2410;
   --neutral-soft: #262351;
-  --rule: #34315f; --edge: #4a4680; --rule-strong: #827ebc;
+  --rule: #3d3a6b; --edge: #4a4680; --rule-strong: #827ebc;
   --night: #0a0919; --on-night: #f1f0ff; --on-night-2: #b9b6dd; --night-pill: #2b2768;
   --teacher-soft: #14303a;
   --sun: #f2b84b; --hill-1: #1c4a3d; --hill-2: #17604b; --hill-3: #39347e; --sky: #19173c;
-  --swatch-teal: #c9c4ff; --swatch-coral: #e3b3c0; --swatch-violet: #e3b5ff; --swatch-blue: #8fc0ff; --swatch-green: #7fd0d4;
+  --swatch-teal: #c9c4ff; --swatch-coral: #eeb4a7; --swatch-violet: #e3b5ff; --swatch-blue: #8fc0ff; --swatch-green: #7fd0d4;
   --shadow-1: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 28px -12px rgba(0, 0, 0, .7);
   --shadow-2: 0 2px 4px rgba(0, 0, 0, .4), 0 14px 36px -8px rgba(0, 0, 0, .75);
   color-scheme: dark;
@@ -154,17 +154,17 @@
    student's own lines and nothing else; each reads as a colour (not as the ink of the reading text) and stays clearly
    apart from the green of "follows" and the amber of "look again" (test/tokens.js checks lightness, chroma and hue).
    Each pen has a light and a dark set; the dark set's selectors carry one more attribute, so they win in dark mode. */
-:root[data-accent="coral"] { --pen: #6e3b47; --pen-ink: #ffffff; --pen-soft: #f4e9ec; }
+:root[data-accent="coral"] { --pen: #76382d; --pen-ink: #ffffff; --pen-soft: #f6ebe8; }
 :root[data-accent="violet"] { --pen: #7b1fa2; --pen-ink: #ffffff; --pen-soft: #f3e6f8; }
 :root[data-accent="blue"] { --pen: #0b5cad; --pen-ink: #ffffff; --pen-soft: #e2edf9; }
-:root[data-accent="green"] { --pen: #0c626c; --pen-ink: #ffffff; --pen-soft: #e0eeee; }
+:root[data-accent="green"] { --pen: #005356; --pen-ink: #ffffff; --pen-soft: #e0eeee; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"])[data-accent="coral"] { --pen: #e3b3c0; --pen-ink: #14123a; --pen-soft: #3b2740; }
+  :root:not([data-theme="light"])[data-accent="coral"] { --pen: #eeb4a7; --pen-ink: #14123a; --pen-soft: #3c2a3e; }
   :root:not([data-theme="light"])[data-accent="violet"] { --pen: #e3b5ff; --pen-ink: #14123a; --pen-soft: #35265c; }
   :root:not([data-theme="light"])[data-accent="blue"] { --pen: #8fc0ff; --pen-ink: #14123a; --pen-soft: #1f2d5c; }
   :root:not([data-theme="light"])[data-accent="green"] { --pen: #7fd0d4; --pen-ink: #14123a; --pen-soft: #1c3350; }
 }
-:root[data-theme="dark"][data-accent="coral"] { --pen: #e3b3c0; --pen-ink: #14123a; --pen-soft: #3b2740; }
+:root[data-theme="dark"][data-accent="coral"] { --pen: #eeb4a7; --pen-ink: #14123a; --pen-soft: #3c2a3e; }
 :root[data-theme="dark"][data-accent="violet"] { --pen: #e3b5ff; --pen-ink: #14123a; --pen-soft: #35265c; }
 :root[data-theme="dark"][data-accent="blue"] { --pen: #8fc0ff; --pen-ink: #14123a; --pen-soft: #1f2d5c; }
 :root[data-theme="dark"][data-accent="green"] { --pen: #7fd0d4; --pen-ink: #14123a; --pen-soft: #1c3350; }
@@ -208,7 +208,7 @@ body {
   padding-block: 1.5rem 3rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--gap-3);
 }
 h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; text-wrap: balance; margin: 0; }
 p { margin: 0; }
@@ -230,18 +230,20 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 sup { font-size: var(--t-sup); line-height: 0; position: relative; top: -.45em; vertical-align: baseline; }
 /* math text: the problem, the student's lines and every line of math shown back (worked examples, the math keys, the
-   check-up, Regents choices, glossary examples) in the math face, digits lined up and the zero told apart from O.
+   check-up, Regents choices, glossary examples) in the math face, digits lined up. The slashed-zero setting is kept
+   only where a code is read and typed (the save code, the class code): there a 0 must never be taken for an O.
+   (Atkinson Hyperlegible Next has one zero, drawn with a slash, and no plain alternate, so math shows it too.)
    The words around the math (a story, a tag, a skill name) stay in the body face. */
 .problem-line, .warm-problem, .line-input, .look-line, .warm-input, .warm-shown, .next-line, .exm-line, .example ol, .key,
 .problem-btn, .diag-problem, .diag-answer, .find-line, .find-side__line, .rv-problem:not(.story), .rv-answer, .rv-yours__text,
 .rv-worked__line, .rg-choice__text, .rg-ref__formula, .path-problem, .path-line__text, .gl-pop__example, .te-boss__problem,
 .te-problem__text, .ss-idea__math {
-  font-family: var(--font-math); font-variant-numeric: tabular-nums slashed-zero;
+  font-family: var(--font-math); font-variant-numeric: tabular-nums;
 }
 .problem-line .story, .warm-problem .story, .problem-btn__skill, .gl-pop__tag, .keys-toggle { font-family: var(--font-body); }
 
 /* ---------------------------------------------------------------- masthead */
-.masthead { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-2); }
+.masthead { display: flex; flex-direction: column; gap: var(--gap-1); padding-top: var(--space-2); }
 .masthead__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .eyebrow { font-size: var(--t-xs); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
 .masthead h1 { font-size: var(--t-xl); font-weight: 800; letter-spacing: -.015em; line-height: 1.08; }
@@ -267,14 +269,14 @@ sup { font-size: var(--t-sup); line-height: 0; position: relative; top: -.45em; 
 .class-bar__text strong { color: var(--ink); }
 .class-form { display: flex; flex-direction: column; gap: .4rem; flex: 1 1 100%; padding: .2rem .35rem .2rem 0; }
 .class-form label { font-weight: 700; color: var(--ink); }
-.class-form input { flex: 1 1 9rem; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); font-size: var(--t-sm); letter-spacing: .1em; text-transform: uppercase; }
+.class-form input { font-variant-numeric: slashed-zero; flex: 1 1 9rem; min-width: 0; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); font-size: var(--t-sm); letter-spacing: .1em; text-transform: uppercase; }
 
 /* ---------------------------------------------------------------- panels */
 /* --panel-pad: the panel's padding, also read by a bar that runs edge to edge inside it (.te-panel__top) */
-.panel { --panel-pad: 1.25rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow-1); padding: var(--panel-pad); display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.panel { --panel-pad: 1.25rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow-1); padding: var(--panel-pad); display: flex; flex-direction: column; gap: var(--gap-2); min-width: 0; }
 .step-title { display: flex; align-items: center; gap: var(--space-3); font-size: var(--t-lg); font-weight: 800; line-height: 1.2; }
 /* the step's number on a sunny dot (the words of the heading say the step; the number is for the eye) */
-.step-no { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--mark); color: var(--on-mark); font-size: var(--t-md); font-weight: 800; flex: none; }
+.step-no { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--go-soft); color: var(--go-ink); font-size: var(--t-md); font-weight: 800; flex: none; }
 
 /* one way in on Practice (review 2026-12, 4.1): the pills and the problem list in a native fold ("Or pick a problem
    myself", later "Pick another problem"), the other ways to practice in a second fold inside it. The summary is a
@@ -304,7 +306,7 @@ sup { font-size: var(--t-sup); line-height: 0; position: relative; top: -.45em; 
 
 .problems { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13.5rem, 100%), 1fr)); gap: var(--space-2); }
 /* a problem is a small card: the math in the math face, its boundary the control border; the open one is tinted with a pen edge */
-.problem-btn { text-align: left; border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); min-height: 44px; cursor: pointer; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums slashed-zero;
+.problem-btn { text-align: left; border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); min-height: 44px; cursor: pointer; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
   transition: background-color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out); }
 .problem-btn:hover { border-color: var(--go); box-shadow: var(--shadow-1); }
 .problem-btn[aria-pressed="true"] { border-color: var(--go); background: var(--go-soft); box-shadow: inset 0 0 0 1px var(--go); }
@@ -363,7 +365,7 @@ sup { font-size: var(--t-sup); line-height: 0; position: relative; top: -.45em; 
 .mark { flex: none; width: 1.4rem; height: 1.4rem; display: inline-grid; place-items: center; border-radius: 50%; }
 .mark .ico { display: grid; }
 .mark svg { width: .95rem; height: .95rem; }
-.line-input { width: 100%; min-width: 0; border: 0; background: transparent; padding: .55rem .75rem; font-size: var(--t-md); font-variant-numeric: tabular-nums slashed-zero; }
+.line-input { width: 100%; min-width: 0; border: 0; background: transparent; padding: .55rem .75rem; font-size: var(--t-md); font-variant-numeric: tabular-nums; }
 /* every placeholder: the softest ink at full strength (4.5:1 on the sheet, the desk and every soft tint), never the browser's grey or a faded ink */
 input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .line-input:focus { outline: none; background: color-mix(in srgb, var(--go-soft) 55%, transparent); }
@@ -412,7 +414,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .sheet:not(.is-stale) .row.is-unchecked .row-status--unchecked { display: inline-flex; grid-column: 2 / 5; grid-row: auto; justify-self: start; margin: 0 var(--space-3) var(--space-2); }
 }
 /* section 1: the look-again mark (the line as typed, the part that went wrong under a wavy line) */
-.look-line { grid-column: 2 / 5; padding: 0 var(--space-3) var(--space-2); font-size: var(--t-md); font-variant-numeric: tabular-nums slashed-zero; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+.look-line { grid-column: 2 / 5; padding: 0 var(--space-3) var(--space-2); font-size: var(--t-md); font-variant-numeric: tabular-nums; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .look-mark { background: var(--mark-soft); color: var(--ink); border-radius: 3px; padding: 0 .12em; text-decoration: underline wavy var(--warn); text-decoration-thickness: 2px; text-underline-offset: .22em; text-decoration-skip-ink: none; }
 /* the "▸" stays on "What's next?"'s marked part only; on the look-again line it sat inside the math (December 2026 review, 4.12) */
 .next-mark::before { content: '▸'; content: '▸' / ''; color: var(--warn); font-size: var(--t-rel-sm); margin-right: .1em; }
@@ -474,7 +476,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .warm-input { width: 100%; max-width: 24rem; min-height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font-size: var(--t-md); background: var(--sheet); }
 .warm-msg { font-weight: 700; color: var(--ink); }
 .warm-done { color: var(--ink-2); }
-.warm-shown { font-size: var(--t-md); font-variant-numeric: tabular-nums slashed-zero; }
+.warm-shown { font-size: var(--t-md); font-variant-numeric: tabular-nums; }
 .warm-shown .hint-tag { padding-top: 0; }
 /* section 2: "What's next?", copied lines, the phone keyboard */
 /* "What's next?" and "See an example": a tinted card on the sheet (the desk's color), so it reads as help beside the work */
@@ -485,7 +487,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* "Close" is one quiet button at the end of the row on every rung and on the example (it sat in different places) */
 .next > .coach-actions > [data-fk="nx-close"], .next > .coach-actions > [data-fk="exm-close"] { margin-inline-start: auto; }
 .next-level + .next-level { border-top: 1px dashed var(--rule); padding-top: var(--space-4); }
-.next-line { font-size: var(--t-md); font-variant-numeric: tabular-nums slashed-zero; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+.next-line { font-size: var(--t-md); font-variant-numeric: tabular-nums; color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
 .next-mark { text-decoration-color: var(--go); background: var(--go-soft); }
 .next-mark::before { color: var(--go); }
 .next-menu { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -499,7 +501,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* "See an example" (section 4): the panel reuses .next; each step is its line, then its move and why */
 .exm-steps { display: flex; flex-direction: column; gap: .6rem; padding-left: 1.4rem; }
 .exm-steps li { line-height: 1.5; }
-.exm-line { font-size: var(--t-md); font-variant-numeric: tabular-nums slashed-zero; }
+.exm-line { font-size: var(--t-md); font-variant-numeric: tabular-nums; }
 .exm-level { margin: 0; }
 .ex-move, .ex-why { color: var(--ink-2); }
 /* "I get lost here" (src/lost.js): each line of a worked example is a button (a control's own boundary, a question mark
@@ -522,7 +524,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .lost-rows { display: flex; flex-direction: column; gap: var(--space-1); }
 .lost-row { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
 .lost-row__tag { flex: none; }
-.lost-math { font-size: var(--t-md); font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; min-width: 0; }
+.lost-math { font-size: var(--t-md); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-width: 0; }
 .lost-mark { background: var(--go-soft); color: var(--ink); border-radius: 3px; padding: 0 .1em; text-decoration: underline solid var(--go); text-decoration-thickness: 2px;
   text-underline-offset: .25em; text-decoration-skip-ink: none; }
 .lost-legend { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); color: var(--ink-2); }
@@ -566,7 +568,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .sheet-tools { display: flex; flex-direction: column; gap: var(--space-3); }
 .keys { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 /* a math key: a soft rounded key, 44 by 44 px or more, with a slightly deeper bottom edge like a key on a keyboard */
-.key { flex: none; min-width: 44px; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--rule-strong); border-bottom-width: 2px; background: var(--sheet); border-radius: var(--radius-sm); cursor: pointer; font-size: var(--t-md); font-variant-numeric: tabular-nums slashed-zero;
+.key { flex: none; min-width: 44px; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--rule-strong); border-bottom-width: 2px; background: var(--sheet); border-radius: var(--radius-sm); cursor: pointer; font-size: var(--t-md); font-variant-numeric: tabular-nums;
   transition: background-color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out); }
 .key:hover { border-color: var(--go); background: var(--go-soft); }
 .key:active { filter: brightness(.94); }
@@ -647,7 +649,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .help-earlier > summary ~ * { margin-top: var(--space-3); }
 @media (forced-colors: active) { .help-earlier { border-color: CanvasText; } .help-earlier > summary::before { border-color: CanvasText; } }
 .example { grid-column: 2; display: flex; flex-direction: column; gap: var(--space-1); background: var(--desk); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); }
-.example ol { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: .15rem; font-variant-numeric: tabular-nums slashed-zero; }
+.example ol { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: .15rem; font-variant-numeric: tabular-nums; }
 .example .ex-problem { font-weight: 700; }
 .thinking { display: flex; align-items: center; gap: .6rem; color: var(--ink-2); }
 .dots { display: inline-flex; gap: .25rem; }
@@ -863,7 +865,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .path-pic { margin: 0; display: flex; flex-direction: column; gap: .4rem; }
 .path-pic__box { min-width: 0; }
 .path-pic svg { max-width: 100%; height: auto; }
-.path-check { display: flex; flex-direction: column; gap: .5rem; padding: .75rem; border: 2px solid var(--mark); border-radius: var(--radius); background: var(--mark-soft); }
+.path-check { display: flex; flex-direction: column; gap: .5rem; padding: .75rem; border: 2px solid var(--go); border-radius: var(--radius); background: var(--mark-soft); }
 .path-check__q, .path-check__fb { margin: 0; }
 .path-check__fb:focus { outline: none; }
 .path-check__fb:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
@@ -910,13 +912,13 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .view-tab__icon svg { width: 1.2rem; height: 1.2rem; }
 @media (prefers-reduced-motion: reduce) { .view-tab { transition: none; } }
 @media (forced-colors: active) { .views { border-color: CanvasText; } .view-tab[aria-selected="true"] { border-color: Highlight; } .view-tab__icon { color: CanvasText; } }
-.view { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+.view { display: flex; flex-direction: column; gap: var(--gap-3); min-width: 0; }
 
 /* the skill tree (Part A): the explorer's world map and climbs (src/tree-explorer.css) with this page's skill panel in
    the drawer; the marks the page adds to a skill's button (.tree-node: the tutor view, the map review, a smaller step) */
 .tree-intro, .tree-scroll-note { color: var(--ink-2); max-width: 44rem; }
 .tree-node__meta { display: block; max-width: 100%; font-size: var(--t-xs); color: var(--ink-2); font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
-.te-student .te-st-refresh .te-skill { box-shadow: 0 0 0 4px var(--mark), var(--shadow); animation: tree-glow 2.4s ease-in-out infinite; }
+.te-student .te-st-refresh .te-skill { box-shadow: 0 0 0 4px var(--sun), var(--shadow); animation: tree-glow 2.4s ease-in-out infinite; }
 /* the skill's panel in the drawer: its name, where it sits, what it needs and opens (each a row you can tap) */
 .tree-details { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); background: var(--sheet); }
 .tree-details h3 { font-size: var(--t-lg); font-weight: 800; line-height: 1.25; }
@@ -1060,7 +1062,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .qc-dot.is-lit { background: var(--go); border-color: var(--go); }
 @media (forced-colors: active) { .qc-dot { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; } .qc-dot.is-lit { background: CanvasText; } }
 /* "For example": the sample problem on a soft desk note with a sunny edge */
-.qc-sample { border: 1px solid var(--rule); border-left: 4px solid var(--mark); padding: var(--space-2) var(--space-4) var(--space-3); background: var(--desk); border-radius: var(--radius-sm); }
+.qc-sample { border: 1px solid var(--rule); border-left: 4px solid var(--edge); padding: var(--space-2) var(--space-4) var(--space-3); background: var(--desk); border-radius: var(--radius-sm); }
 .qc-sample__label { margin: 0; font-size: var(--t-xs); color: var(--ink-2); font-weight: 700; }
 .qc-sample__problem { margin: var(--space-1) 0 0; overflow-wrap: anywhere; }
 .qc-choices, .qc-foot, .qc-done-acts, .qc-offer__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -1137,7 +1139,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .hud-stats strong { color: var(--ink); font-family: var(--font-heading); font-weight: 800; font-size: var(--t-lg); line-height: 1.2; }
 .hud-icon { display: inline-grid; flex: none; color: var(--go); margin-right: var(--space-1); }
 .hud-icon svg { width: 1.15rem; height: 1.15rem; }
-.hud-stats .icon--star, .hud-stats .icon--flame { color: var(--celebrate); }
+.hud-stats .icon--star, .hud-stats .icon--flame { color: var(--go); }
 .hud-xp-note { flex-basis: 100%; }
 .hud-ready__label { font-size: var(--t-md); }
 /* "Regents ready": a soft rounded track (its edge a control-strength line) and a green fill */
@@ -1154,18 +1156,18 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
    a built part is filled and has the thicker pen edge, and the words say how many are built */
 .rocket__part { fill: var(--neutral-soft); stroke: var(--rule-strong); stroke-width: 1; }
 .rocket__part.is-built { fill: var(--go-soft); stroke: var(--go); stroke-dasharray: none; stroke-width: 2; }
-.rocket__flame { fill: var(--mark); stroke: var(--celebrate); stroke-width: 1.5; }
+.rocket__flame { fill: var(--sun); stroke: var(--go); stroke-width: 1.5; }
 .rocket__up { fill: var(--sheet); stroke: var(--go); stroke-width: 1.5; }
 .rocket__up--porthole-ring { fill: none; }
-.rocket__trail { fill: var(--celebrate-soft); stroke: var(--celebrate); stroke-width: 1; }
+.rocket__trail { fill: var(--celebrate-soft); stroke: var(--go); stroke-width: 1; }
 .rocket__deco { fill: var(--go); font-family: var(--font-body); }
-.rocket__star { fill: var(--celebrate); }
+.rocket__star { fill: var(--sun); }
 .hud-rocket__next { font-size: var(--t-xs); color: var(--ink); }
 .rocket-map { width: 100%; max-width: 14rem; height: auto; overflow: visible; }
 .rocket-map__line { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-linecap: round; }
 .rocket-map__stop { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1.5; }
 .rocket-map__stop.is-passed { fill: var(--go); stroke: var(--go); }
-.rocket-map__stop.is-here { fill: var(--mark); stroke: var(--celebrate); stroke-width: 2; }
+.rocket-map__stop.is-here { fill: var(--here); stroke: var(--here-ink); stroke-width: 2; }
 .rocket-map__here { fill: var(--go); }
 .rocket--launch { animation: rocket-lift 1.4s ease-out 1; }
 @keyframes rocket-lift { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
@@ -1459,7 +1461,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .find-step { margin: .4rem 0 0; font-family: var(--font-heading); font-size: var(--t-md); text-wrap: balance; }
 .find-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
 .find-line { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: .1rem var(--space-3); width: 100%; min-height: 44px; padding: var(--space-2) var(--space-4); text-align: left;
-  border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); font-size: var(--t-md); font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; }
+  border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--sheet); font-size: var(--t-md); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 button.find-line { cursor: pointer; }
 button.find-line:hover:not([aria-disabled="true"]) { border-color: var(--ink-3); }
 button.find-line[aria-disabled="true"] { cursor: default; }
@@ -1501,7 +1503,7 @@ button.find-choice[aria-disabled="true"] { cursor: default; color: var(--ink-3);
 .find-done { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .find-done .art-slot svg { width: 5rem; }
 .find-side__title { font-size: var(--t-xs); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
-.find-side__line { font-size: var(--t-md); font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; }
+.find-side__line { font-size: var(--t-md); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .find-side__move, .find-side__what { font-size: var(--t-xs); color: var(--ink-2); }
 .find-picture { margin: 0; }
 /* step-asking, "What is it asking?" (src/app.js): the own-words box, the three choices and "Find: …" over the work. While
@@ -1779,12 +1781,12 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .rv-line__icon svg { width: 1.15rem; height: 1.15rem; }
 .rv-done-right .rv-line__icon { color: var(--ok); }
 .rv-xp { font-weight: 700; }
-.rv-yours__text { font-weight: 600; font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; }
+.rv-yours__text { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .rv-worked-label { font-size: var(--t-md); font-weight: 800; }
 .rv-worked { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .rv-worked__row { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); column-gap: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--desk); }
 .rv-worked__n { font-size: var(--t-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); align-self: center; }
-.rv-worked__line { font-size: var(--t-md); font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; }
+.rv-worked__line { font-size: var(--t-md); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .rv-worked__move { grid-column: 2; font-size: var(--t-xs); color: var(--ink-2); }
 .rv-refresh { border-left: 4px solid var(--mark); background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); }
 .rv-away { color: var(--ink-2); }
@@ -1901,7 +1903,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
   .rg-entry__count { flex-basis: 100%; }
   .rg-entry__count::before { content: none; }
 }
-.rg-entry__line { border-left: 4px solid var(--mark); background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); max-width: 36rem; }
+.rg-entry__line { border-left: 4px solid var(--go); background: var(--mark-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); max-width: 36rem; }
 /* "Mix in every topic": a switch with its words; on, the track is the pen and the words end with a check */
 .rg-switch { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 44px; cursor: pointer; position: relative; font-weight: 600; }
 .rg-switch__input { position: absolute; opacity: 0; width: 2.9rem; height: 1.6rem; margin: 0; cursor: pointer; }
@@ -1926,7 +1928,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .rg-note { border-left: 4px solid var(--go); padding: var(--space-1) 0 var(--space-1) var(--space-3); }
 .rg-note__icon { display: inline-grid; vertical-align: -.2em; margin-right: var(--space-1); color: var(--go); }
 .rg-note__icon svg { width: 1.1rem; height: 1.1rem; }
-.rg-note--teacher { border-left-color: var(--mark); }
+.rg-note--teacher { border-left-color: var(--rule-strong); }
 .rg-question { font-size: var(--t-md); line-height: 1.55; overflow-wrap: anywhere; }
 .rg-ask { font-weight: 600; }
 /* a choice: a rounded card you tap (its edge a control-strength line), the number, the answer in the math face */
@@ -1936,7 +1938,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .rg-choice:hover:not([aria-disabled="true"]) { border-color: var(--go); background: var(--go-soft); }
 .rg-choice:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .rg-choice__n { font-weight: 700; color: var(--ink-2); }
-.rg-choice__text { flex: 1 1 auto; min-width: 0; font-variant-numeric: tabular-nums slashed-zero; }
+.rg-choice__text { flex: 1 1 auto; min-width: 0; font-variant-numeric: tabular-nums; }
 .rg-choice__tag { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--t-xs); font-weight: 700; }
 .rg-choice__icon { display: inline-grid; flex: none; }
 .rg-choice__icon svg { width: 1.05rem; height: 1.05rem; }
@@ -1968,7 +1970,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .rg-ref__list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-2) var(--space-3); }
 .rg-ref__entry { display: flex; flex-direction: column; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--sheet); border: 1px solid var(--rule); min-width: 0; }
 .rg-ref__label { font-size: var(--t-xs); color: var(--ink-2); }
-.rg-ref__formula { font-size: var(--t-md); font-weight: 600; font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; }
+.rg-ref__formula { font-size: var(--t-md); font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .rg-ref__link { color: var(--go); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
 .tools-box .rg-sheet { margin-top: var(--space-1); }
 
@@ -2258,7 +2260,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 /* ---- the page: paper to the edges on a phone, one sheet on the desk on a wider screen */
 body:has(> .page--app) { background: var(--desk); }
-.page--app { gap: var(--space-5); padding-block: var(--space-3) var(--space-7); }
+.page--app { gap: var(--gap-3); padding-block: var(--space-3) var(--space-7); }
 .page--app h1, .page--app h2, .page--app h3, .page--app h4 { font-family: var(--font-heading); font-weight: 600; letter-spacing: 0; }
 .page--app :is(strong, b) { font-weight: 600; }
 
@@ -2283,7 +2285,7 @@ body:has(> .page--app) { background: var(--desk); }
 @media (forced-colors: active) { .page--app .view-tab[aria-selected="true"] { border-bottom-color: Highlight; } }
 
 /* ---- one surface: a section is paper, not a card; the numbered badges and the template's chips are gone */
-.page--app .panel:not(.te-panel) { --panel-pad: 0px; background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; gap: var(--space-4); }
+.page--app .panel:not(.te-panel) { --panel-pad: 0px; background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; gap: var(--gap-2); }
 .page--app .step-no { display: none; }
 .page--app .step-title { font-size: var(--t-lg); font-weight: 600; gap: var(--space-2); }
 /* every small tag ("Picture", "Example", "Question 1 of 3", "Word problem") is a quiet word in the margin's voice */
@@ -2687,7 +2689,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .qc-sample { border: 0; border-left: 1px solid var(--rule-strong); border-radius: 0; background: none; padding: var(--space-1) 0 var(--space-1) var(--space-4); }
 .page--app .qc-sample__label { font-family: var(--font-body); font-weight: 400; }
 .page--app .qc-sample__problem { font-size: var(--t-lg); }
-.page--app .qc-start-point { background: none; border-left: 3px solid var(--mark); border-radius: 0; padding: var(--space-1) 0 var(--space-1) var(--space-3); font-family: var(--font-heading); font-weight: 600; font-size: var(--t-lg); }
+.page--app .qc-start-point { background: none; border-left: 3px solid var(--here); border-radius: 0; padding: var(--space-1) 0 var(--space-1) var(--space-3); font-family: var(--font-heading); font-weight: 600; font-size: var(--t-lg); }
 .page--app .qc-offer { background: none; border: 0; border-block: 1px solid var(--rule); border-radius: 0; padding-inline: 0; }
 .page--app .qc-link { text-decoration-color: var(--rule-strong); }
 .page--app .diag-answer { border-radius: var(--radius); font-size: var(--t-lg); }
@@ -3006,23 +3008,8 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .ask__hint, .page--app .which-fb, .page--app .find-msg, .page--app .rg-note, .page--app .rg-end__lines, .page--app .own-reading { border-left: 0; background: none; padding-left: 0; border-radius: 0; }
 @media (forced-colors: active) { .page--app .ask__step { border-top-color: CanvasText; } }
 
-/* ================================================================ second pass, item 16: lamplight, not a stock dark theme
-   The paper sits two clear steps above the desk; the one filled button is a deep ink of the pen (its hue, mixed toward
-   the desk in OKLCH) with paper-coloured words, never a pastel fill with dark words. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .btn--primary { --btn-fill: color-mix(in oklch, var(--go) 38%, var(--desk)); background: var(--btn-fill); border-color: var(--btn-fill); color: var(--ink); }
-  :root:not([data-theme="light"]) .btn--primary:hover:not([disabled]) { --btn-fill: color-mix(in oklch, var(--go) 46%, var(--desk)); }
-}
-:root[data-theme="dark"] .btn--primary { --btn-fill: color-mix(in oklch, var(--go) 38%, var(--desk)); background: var(--btn-fill); border-color: var(--btn-fill); color: var(--ink); }
-:root[data-theme="dark"] .btn--primary:hover:not([disabled]) { --btn-fill: color-mix(in oklch, var(--go) 46%, var(--desk)); }
-@supports (color: oklch(from red l c h)) {
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .btn--primary { --btn-fill: oklch(from var(--go) .4 calc(c * 1.5) h); }
-    :root:not([data-theme="light"]) .btn--primary:hover:not([disabled]) { --btn-fill: oklch(from var(--go) .46 calc(c * 1.5) h); }
-  }
-  :root[data-theme="dark"] .btn--primary { --btn-fill: oklch(from var(--go) .4 calc(c * 1.5) h); }
-  :root[data-theme="dark"] .btn--primary:hover:not([disabled]) { --btn-fill: oklch(from var(--go) .46 calc(c * 1.5) h); }
-}
+/* ("Trail": the filled button in dark mode is the light go violet with dark words, as in light mode it is the
+   violet with white words; the older deep-ink fill for dark mode is gone.) */
 
 /* ================================================================ second pass, item 18: fewer stops around the flagged line
    "Delete step n" shows in its own row only (hover, or the focus in the row: it stays the stop right after the row's
@@ -3083,3 +3070,10 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .btn--quiet { color: var(--go-ink); font-weight: 700; }
 .page--app .btn--quiet:hover:not([disabled]), .page--app .btn--quiet:focus-visible { color: var(--go-ink); }
 a { color: var(--go-ink); }
+/* the teacher's side has one tinted surface, so a student sees at a glance that a box is for the teacher: the teacher
+   view, the card for the teacher, the tree's teacher notes */
+.page--app .teacher, .page--app .ho-card, .page--app .tree-tutor-summary { background: var(--teacher-soft); border-color: var(--edge); border-radius: var(--radius); }
+/* an action drawn as words (the optional check-up's link, "What's next?", "See an example") takes the go words, no fill */
+.page--app .ss-opt #ss-checkup, .page--app .check-row #btn-next, .page--app .check-row #btn-example { background: transparent; color: var(--go-ink); }
+.page--app .check-row #btn-next:hover:not([disabled]), .page--app .check-row #btn-example:hover:not([disabled]) { color: var(--go-ink); background: var(--go-soft); text-decoration: none; }
+.page--app .ss-opt #ss-checkup { text-decoration-color: currentColor; }

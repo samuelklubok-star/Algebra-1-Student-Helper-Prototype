@@ -80,7 +80,7 @@ ok(new Set(iconNames.map((n) => JSON.stringify(I.svg(n).paths))).size === iconNa
 const WANT_ART = ['stars', 'plane', 'notebook', 'burst', 'sparkle'];
 const artNames = A.names();
 ok(JSON.stringify(artNames.slice().sort()) === JSON.stringify(WANT_ART.slice().sort()), 'art pieces: ' + WANT_ART.join(', '));
-const COLORS = ['var(--celebrate)', 'var(--mark)', 'var(--pen)', 'var(--ink-3)', 'var(--sheet)'];
+const COLORS = ['var(--celebrate)', 'var(--sun)', 'var(--go)', 'var(--ink-3)', 'var(--sheet)'];
 const ALLOWED_TAGS = ['path', 'circle', 'rect', 'ellipse', 'line', 'polygon', 'polyline', 'g'];
 artNames.forEach((n) => {
   const sc = A.scene(n);

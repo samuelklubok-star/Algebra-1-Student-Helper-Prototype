@@ -190,32 +190,46 @@ const isHex = (v) => /^#[0-9a-fA-F]{6}$/.test(String(v || ''));
 // ------------------------------------------------------------------ what is checked
 // Roles: every token the doc lists, with its role (the doc's table is built from this list).
 const ROLES = [
-  ['desk', 'The desk behind the sheet on a wide screen (warm grey; warm charcoal in dark)'],
-  ['sheet', 'The paper: the sheet, and on a phone the whole page'],
-  ['grid', 'The ruling: graph-paper lines on the sheet (decorative)'],
-  ['margin-rule', 'The exercise book\'s margin line (decorative)'],
-  ['ink', 'Graphite: main text'],
-  ['ink-2', 'Softer text: ledes, notes, secondary labels'],
-  ['ink-3', 'Softest text: line numbers, small notes, tags (still 4.5:1)'],
-  ['pen', 'The student\'s own pen: their lines, the one filled button, selected things (the Display panel\'s pen colour)'],
-  ['pen-ink', 'Text on the filled pen button (changes with the pen)'],
-  ['pen-soft', 'Soft tint of the pen: hover, the line being written, the current problem (changes with the pen)'],
-  ['focus', 'Keyboard focus ring, 3 px (= the pen)'],
-  ['mark', 'The amber highlighter: the look-again mark in the margin'],
-  ['mark-soft', 'The highlighter band behind the line to look at again'],
-  ['on-mark', 'Graphite on the amber highlighter'],
-  ['celebrate', 'The "Done" stamp (the teacher\'s green): decoration, never a status by itself'],
+  ['desk', 'The desk behind the sheet (lavender; deep night blue in dark)'],
+  ['desk-2', 'A band on the desk (the session bar)'],
+  ['sheet', 'The sheet and every card'],
+  ['sheet-2', 'A quiet part of the sheet (a nested box)'],
+  ['ink', 'Reading text'],
+  ['ink-2', 'True secondary text: ledes, notes'],
+  ['ink-3', 'Labels, line numbers, "not checked yet", locked (still 4.5:1)'],
+  ['pen', 'The student\'s own pen: their lines and nothing else (the Display panel\'s pen colour)'],
+  ['pen-ink', 'Text on a fill of the pen (changes with the pen)'],
+  ['pen-soft', 'Soft tint of the pen: the line being written (changes with the pen)'],
+  ['go', 'The one filled action; the edge of an outlined one; selected things'],
+  ['on-go', 'Text on the filled action'],
+  ['go-ink', 'Words in the go colour: links, the words of an outlined or quiet action'],
+  ['go-soft', 'Soft tint of go: hover, the chosen one of a group'],
+  ['here', '"You are here": position only (the pin, the current skill and region)'],
+  ['here-ink', 'Words in the "you are here" pink'],
+  ['here-soft', 'Soft pink: behind a "you are here" chip'],
+  ['on-here', 'Text on the pink'],
+  ['focus', 'Keyboard focus ring, 3 px (= --here: the keyboard\'s place)'],
+  ['mark', '"Look again": the mark itself (the magnifier\'s disc, a band\'s edge)'],
+  ['mark-soft', 'The amber band behind the line to look at again'],
+  ['on-mark', 'Text and icons on the amber mark'],
+  ['celebrate', 'A finished thing\'s stamp (the green of "follows"): decoration, never a status by itself'],
   ['celebrate-soft', 'Soft green: behind a stamp'],
   ['on-celebrate', 'Text on the stamp\'s green'],
-  ['ok', 'The teacher\'s green: the tick on a line that checks out, the coach\'s notes'],
+  ['ok', 'Follows, done: the tick on a line that checks out, with its word'],
   ['ok-soft', 'Soft green: a solved problem\'s note'],
-  ['warn', 'Look again: the highlighter\'s amber ink (never red): the mark, its words'],
-  ['warn-soft', 'Soft amber: an unreadable line'],
-  ['neutral', 'Status "not checked yet": icon and words'],
-  ['neutral-soft', 'Soft paper grey: quiet fills'],
-  ['rule', 'Hairlines: rules between parts, the sheet\'s edge (decorative: never the only boundary of a control)'],
-  ['rule-strong', 'Borders that are the boundary of a control: outlined buttons, inputs (3:1)'],
-  ['swatch-teal', 'The Display panel\'s blue-black pen dot: that pen\'s ink (beside the word "Blue-black")'],
+  ['warn', '"Look again": its words (amber, never red)'],
+  ['warn-soft', 'Soft amber: the coach\'s box, an unreadable line'],
+  ['neutral', 'Status "not checked yet", locked: icon and words'],
+  ['neutral-soft', 'Soft grey-violet: quiet fills'],
+  ['rule', 'Dividers between parts (decorative: never the only boundary of a control)'],
+  ['edge', 'The edge of the sheet and of a card (decorative, with the shadow)'],
+  ['rule-strong', 'Borders that are the boundary of a control: outlined inputs (3:1)'],
+  ['night', 'The top bar'],
+  ['on-night', 'Words on the top bar'],
+  ['on-night-2', 'Quieter words and icons on the top bar'],
+  ['night-pill', 'A pressed or hovered thing on the top bar'],
+  ['teacher-soft', 'The one tinted surface of the teacher\'s side'],
+  ['swatch-teal', 'The Display panel\'s indigo pen dot: that pen\'s ink (beside the word "Indigo"; the accent id stays teal)'],
   ['swatch-coral', 'The Display panel\'s brown pen dot: that pen\'s ink (beside the word "Brown"; the accent id stays coral)'],
   ['swatch-violet', 'The Display panel\'s purple pen dot: that pen\'s ink (beside the word "Purple")'],
   ['swatch-blue', 'The Display panel\'s blue pen dot: that pen\'s ink (beside the word "Blue")'],
@@ -223,12 +237,18 @@ const ROLES = [
 ];
 // text pairs: [foreground, background, minimum]
 const TEXT_PAIRS = [];
-['ink', 'ink-2', 'ink-3'].forEach((fg) => ['desk', 'sheet', 'pen-soft', 'mark-soft', 'ok-soft', 'warn-soft', 'neutral-soft', 'celebrate-soft'].forEach((bg) => TEXT_PAIRS.push([fg, bg, 4.5])));
-[['sheet', 'ink'], ['pen-ink', 'pen'], ['on-mark', 'mark'], ['on-celebrate', 'celebrate'], ['ok', 'sheet'], ['ok', 'desk'], ['ok', 'ok-soft'],
+const SOFTS = ['desk', 'sheet', 'sheet-2', 'pen-soft', 'go-soft', 'mark-soft', 'ok-soft', 'warn-soft', 'neutral-soft', 'celebrate-soft', 'here-soft', 'teacher-soft'];
+['ink', 'ink-2', 'ink-3'].forEach((fg) => SOFTS.forEach((bg) => TEXT_PAIRS.push([fg, bg, 4.5])));
+[['ink', 'desk-2'], ['ink-2', 'desk-2'], ['sheet', 'ink'], ['pen-ink', 'pen'], ['on-go', 'go'], ['on-mark', 'mark'], ['on-celebrate', 'celebrate'], ['on-here', 'here'],
+  ['ok', 'sheet'], ['ok', 'sheet-2'], ['ok', 'desk'], ['ok', 'ok-soft'],
   ['warn', 'sheet'], ['warn', 'desk'], ['warn', 'warn-soft'], ['warn', 'mark-soft'], ['neutral', 'sheet'], ['neutral', 'neutral-soft'],
-  ['pen', 'sheet'], ['pen', 'desk'], ['pen', 'pen-soft']].forEach((p) => TEXT_PAIRS.push([p[0], p[1], 4.5]));
+  ['pen', 'sheet'], ['pen', 'sheet-2'], ['pen', 'desk'], ['pen', 'pen-soft'], ['pen', 'mark-soft'], ['pen', 'ok-soft'], ['pen', 'warn-soft'],
+  ['go', 'sheet'], ['go', 'desk'], ['go', 'go-soft'], ['go-ink', 'sheet'], ['go-ink', 'sheet-2'], ['go-ink', 'desk'], ['go-ink', 'desk-2'], ['go-ink', 'go-soft'], ['go-ink', 'warn-soft'],
+  ['here-ink', 'sheet'], ['here-ink', 'desk'], ['here-ink', 'here-soft'],
+  ['on-night', 'night'], ['on-night-2', 'night'], ['on-night', 'night-pill'], ['night', 'on-night']].forEach((p) => TEXT_PAIRS.push([p[0], p[1], 4.5]));
 // borders and icons (3:1)
-const UI_PAIRS = [['pen', 'sheet'], ['pen', 'desk'], ['focus', 'sheet'], ['focus', 'desk'], ['ok', 'sheet'], ['ok', 'desk'], ['warn', 'sheet'], ['warn', 'desk'],
+const UI_PAIRS = [['pen', 'sheet'], ['pen', 'desk'], ['go', 'sheet'], ['go', 'desk'], ['focus', 'sheet'], ['focus', 'desk'], ['focus', 'night'], ['focus', 'mark-soft'], ['focus', 'go-soft'],
+  ['here', 'sheet'], ['here', 'desk'], ['ok', 'sheet'], ['ok', 'desk'], ['warn', 'sheet'], ['warn', 'desk'], ['mark', 'sheet'], ['mark', 'desk'], ['mark', 'mark-soft'], ['mark', 'warn-soft'],
   ['neutral', 'sheet'], ['rule-strong', 'sheet'], ['rule-strong', 'desk'], ['celebrate', 'sheet'], ['celebrate', 'desk']].concat(ACCENTS.map((a) => ['swatch-' + a, 'sheet'])).map((p) => [p[0], p[1], 3]);
 // prefers-contrast: more
 const MORE_PAIRS = [['rule', 'sheet', 3], ['rule', 'desk', 3], ['ink-2', 'sheet', 7], ['ink-3', 'sheet', 7], ['ink-2', 'desk', 7], ['ink-3', 'desk', 7]];
@@ -360,16 +380,17 @@ function markdown(T) {
   const parts = [];
   parts.push('### Color tokens\n\nLight is the default; dark follows `prefers-color-scheme: dark` unless `data-theme="light"`, or ' +
     '`data-theme="dark"` on `<html>`. Contrast is each token against the background it sits on (WCAG 2 ratio).\n');
-  const bgOf = { ink: 'sheet', 'ink-2': 'sheet', 'ink-3': 'sheet', pen: 'sheet', 'pen-ink': 'pen', 'pen-soft': null, focus: 'sheet', mark: null, 'on-mark': 'mark',
-    celebrate: 'sheet', 'on-celebrate': 'celebrate', ok: 'sheet', warn: 'sheet', neutral: 'sheet', 'rule-strong': 'sheet', rule: 'sheet', desk: null, sheet: 'desk',
-    grid: 'sheet', 'margin-rule': 'sheet', 'swatch-teal': 'sheet', 'swatch-coral': 'sheet', 'swatch-violet': 'sheet', 'swatch-blue': 'sheet', 'swatch-green': 'sheet', 'mark-soft': null, 'ok-soft': null, 'warn-soft': null, 'neutral-soft': null, 'celebrate-soft': null };
+  const bgOf = { ink: 'sheet', 'ink-2': 'sheet', 'ink-3': 'sheet', pen: 'sheet', 'pen-ink': 'pen', go: 'sheet', 'on-go': 'go', 'go-ink': 'sheet', here: 'sheet', 'here-ink': 'sheet', 'on-here': 'here',
+    focus: 'sheet', mark: 'sheet', 'on-mark': 'mark', celebrate: 'sheet', 'on-celebrate': 'celebrate', ok: 'sheet', warn: 'sheet', neutral: 'sheet', 'rule-strong': 'sheet', rule: 'sheet', edge: 'sheet',
+    sheet: 'desk', 'sheet-2': 'sheet', 'desk-2': 'desk', 'on-night': 'night', 'on-night-2': 'night', 'night-pill': 'night',
+    'swatch-teal': 'sheet', 'swatch-coral': 'sheet', 'swatch-violet': 'sheet', 'swatch-blue': 'sheet', 'swatch-green': 'sheet' };
   parts.push(table(['Token', 'Role', 'Light', 'Dark', 'Contrast (light / dark)'], ROLES.map(([n, role]) => {
     const bg = bgOf[n];
     const c = bg ? f2(contrast(L[n], L[bg])) + ' / ' + f2(contrast(D[n], D[bg])) + ' on `--' + bg + '`' : 'a background';
     return ['`--' + n + '`', role, '`' + T.merged.light.map[n] + '`' + (isHex(L[n]) && L[n] !== T.merged.light.map[n] ? ' (' + L[n] + ')' : ''), '`' + D[n] + '`', c];
   })));
-  parts.push('\n### Accents\n\nAn accent (`data-accent` on `<html>`) changes only `--pen`, `--pen-ink`, `--pen-soft` and, through `--pen`, `--focus`. ' +
-    'Teal is the default (no attribute, or `data-accent="teal"`). Status, picture and region colors never change with the accent.\n');
+  parts.push('\n### Accents\n\nAn accent (`data-accent` on `<html>`) is the colour of the student\'s own pen and changes only `--pen`, `--pen-ink` and `--pen-soft`. ' +
+    'Indigo is the default (no attribute, or `data-accent="teal"`, the slot\'s old name). The go violet, status, position, picture and region colors never change with the accent.\n');
   const accRows = [];
   ACCENTS.forEach((a) => ['light', 'dark'].forEach((mode) => {
     const t = theme(T, mode, a);
@@ -402,8 +423,8 @@ function markdown(T) {
     'comes with its strong border, the region\'s name and its icon.\n');
   parts.push(table(['Theme', 'Set', 'Needs', 'Typical', 'Protanopia', 'Deuteranopia', 'Tritanopia'], dRows));
   const tk = (keys) => table(['Token', 'Value'], keys.map((k) => ['`--' + k + '`', '`' + L[k] + '`']));
-  parts.push('\n### Type, space, shape and motion tokens\n\n' + tk(['font-heading', 'font-body', 'font-math', 'step--1', 'step-0', 'step-1', 'step-2', 'step-3', 'step-4',
-    'space-1', 'space-2', 'space-3', 'space-4', 'space-5', 'space-6', 'space-7', 'space-8', 'radius-sm', 'radius', 'radius-pill', 'shadow-1', 'shadow-2', 'dur-quick', 'dur-solve', 'dur-skill', 'ease-out']) +
+  parts.push('\n### Type, space, shape and motion tokens\n\n' + tk(['font-heading', 'font-body', 'font-math', 't-xs', 't-sm', 't-md', 't-lg', 't-xl', 't-problem', 't-sup', 't-rel-sm', 't-rel-md', 't-rel-lg', 't-rel-xl', 't-display',
+    'space-1', 'space-2', 'space-3', 'space-4', 'space-5', 'space-6', 'space-7', 'space-8', 'gap-1', 'gap-2', 'gap-3', 'radius-sm', 'radius', 'radius-lg', 'radius-pill', 'shadow-1', 'shadow-2', 'dur-quick', 'dur-solve', 'dur-skill', 'ease-out']) +
     '\n\nDark shadows: `--shadow-1` `' + D['shadow-1'] + '`, `--shadow-2` `' + D['shadow-2'] + '`. Under `prefers-reduced-motion: reduce` every `--dur-*` is `0ms`.');
   return parts.join('\n');
 }
@@ -419,7 +440,7 @@ function docUpToDate() {
   return a >= 0 && b > a && doc.slice(a + START.length, b) === '\n' + markdown() + '\n';
 }
 
-module.exports = { rgb, lum, contrast, hslHue, oklch, hueDiff, lab, de2000, simulate, CVD, VISION, rules, blocksOf, load, theme, isHex,
+module.exports = { SOFTS, rgb, lum, contrast, hslHue, oklch, hueDiff, lab, de2000, simulate, CVD, VISION, rules, blocksOf, load, theme, isHex,
   ROLES, TEXT_PAIRS, UI_PAIRS, MORE_PAIRS, REGIONS, TILES, MIN_DE, ACCENTS, FILES, pairRows, regionRows, iconTextToken, tileRows, distinctness, closest, hues,
   strayLiterals, darkPairs, markdown, writeDoc, docUpToDate, DOC, START, END };
 

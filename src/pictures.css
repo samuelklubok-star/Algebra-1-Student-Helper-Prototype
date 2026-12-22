@@ -4,26 +4,27 @@
    and a minus sign, never by color alone: a negative tile has the same color as a positive one of its kind
    (owner decision 1), so −2x and 3x look like the same kind of thing. Dashed lines mean only one thing:
    a jump to the left on a number line. Colors are checked in test/pictures.js: edges, stripes and the minus
-   sign clear 3:1 against what is behind them, in light and dark mode. */
+   sign clear 3:1 against what is behind them, in light and dark mode. Since "Trail" the number tile is a yellow-green,
+   not amber: amber on this page means "look again" and nothing else (test/tokens.js keeps every tile 30 degrees of hue away). */
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
   --tile-x: #b6eed5; --tile-x-edge: #1f7e61;
-  --tile-1: #f7d391; --tile-1-edge: #775e0c;
+  --tile-1: #cddc74; --tile-1-edge: #535b06;
   --tile-other: #e7caff; --tile-other-edge: #806a8d;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --tile-x2: #004479; --tile-x2-edge: #ccd1fc;
     --tile-x: #2d362c; --tile-x-edge: #80b29f;
-    --tile-1: #5c3a01; --tile-1-edge: #e2ab42;
+    --tile-1: #515727; --tile-1-edge: #c9d871;
     --tile-other: #2f1f36; --tile-other-edge: #cd7ff5;
   }
 }
 :root[data-theme="dark"] {
   --tile-x2: #004479; --tile-x2-edge: #ccd1fc;
   --tile-x: #2d362c; --tile-x-edge: #80b29f;
-  --tile-1: #5c3a01; --tile-1-edge: #e2ab42;
+  --tile-1: #515727; --tile-1-edge: #c9d871;
   --tile-other: #2f1f36; --tile-other-edge: #cd7ff5;
 }
 
