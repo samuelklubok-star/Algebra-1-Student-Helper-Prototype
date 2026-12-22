@@ -2427,22 +2427,31 @@
   // One help tool at a time: "What's next?" or "See an example" opening (or moving on) closes the other panel and
   // folds the coach's hints under "Earlier help"; the coach's hints moving on close both panels (requestHint). All
   // three buttons stay; nothing here changes what counts as help.
+  // "Trail", step R4 (one ladder per moment): the coach's newest hint is never folded. "What's next?" and "See an
+  // example" open in their own panel under the check row (step R3), so they no longer take the hint's place; each
+  // still closes the other.
   function helpTakeOver(which) {
-    var H = state.hint;
-    if (H && H.items && H.items.length) { H.foldAll = true; H.earlierOpen = false; }
     if (which !== 'next') state.next = null;
     if (which !== 'example') state.example = null;
   }
   function helpUnfold() { if (state.hint) state.hint.foldAll = false; }
   // the fold: a native <details> (opens by keyboard, says whether it is open), closed unless the student opened it
-  function earlierFold(n, open, onToggle) {
-    var d = h('details', { class: 'help-earlier', 'data-fk': 'help-earlier' }, h('summary', { class: 'help-earlier__sum', 'data-fk': 'help-earlier-sum', text: t(n === 1 ? 'help-earlier-one' : 'help-earlier', { n: n }) }));
+  // (words: the fold's own name when its rungs are not 1 to n: the coach's ladder after "See an example" took it straight
+  // to the example rung, earlierWords)
+  function earlierFold(n, open, onToggle, words) {
+    var d = h('details', { class: 'help-earlier', 'data-fk': 'help-earlier' }, h('summary', { class: 'help-earlier__sum', 'data-fk': 'help-earlier-sum', text: words || t(n === 1 ? 'help-earlier-one' : 'help-earlier', { n: n }) }));
     if (open) d.open = true;
     d.addEventListener('toggle', function () { onToggle(d.open); });
     return d;
   }
-  function earlierFoldSet(d, n, open) {
-    var sum = d.querySelector('summary'), words = t(n === 1 ? 'help-earlier-one' : 'help-earlier', { n: n });
+  // the fold says which rungs are in it, by the one name every rung has: "Hint 1", "Hints 1-3", or "Hints 1, 3"
+  function earlierWords(levels) {
+    var run = levels.every(function (l, i) { return l === i + 1; });
+    if (levels.length === 1) return t('hint-' + levels[0]);
+    return run ? t('help-earlier', { n: levels.length }) : t('help-earlier-list', { list: levels.join(', ') });
+  }
+  function earlierFoldSet(d, n, open, words0) {
+    var sum = d.querySelector('summary'), words = words0 || t(n === 1 ? 'help-earlier-one' : 'help-earlier', { n: n });
     if (sum && sum.textContent !== words) sum.textContent = words;
     if (d.open !== open) d.open = open;
   }
@@ -2744,10 +2753,42 @@
     return text;
   }
   function exampleLog(skill) { var log = tree.exampleLog || (tree.exampleLog = {}); log[skill] = (log[skill] || 0) + 1; }
+  // step R4 (one ladder per moment): while the coach's ladder is on a flagged line, "See an example" is that ladder's
+  // example rung (hint 3: the same built-in example, exampleFor), not a second panel. A rung already shown is opened
+  // (when it is under "Hints 1-n") and takes the focus.
+  function ladderOnLine() {
+    var H = state.hint, r = state.result, body = $('feedback-body');
+    // (not a one-word classification, an association asked alone or a meaning question: their examples are a balanced set
+    // or the skill's own, under their own rule, and keep their own panel)
+    var Pk = r && r.ok && r.problem ? r.problem : null, own = !!Pk && (Pk.kind === 'classify' || Pk.kind === 'interpret' || (Pk.kind === 'data' && !!Pk.guessAs));
+    return !!(H && r && r.ok && r.state === 'wrong' && !state.stale && !own && !coreOn() && body && body.querySelector('.coach:not(.pm-confirm) .ladder') && !(state.warm && state.warm.open));
+  }
+  function exampleOnLadder() {
+    var H = state.hint, body = $('feedback-body');
+    if (H.loading) return true;
+    if (H.level < 3) { state.next = null; state.example = null; requestHint(3, { asked: true, noAI: true }); if (state.hint === H && H.loading) H.landNext = true; return true; }
+    var node = body.querySelector('.coach [data-fk="hint-3"]');
+    if (!node) return false;
+    if (node.parentNode && node.parentNode.tagName === 'DETAILS' && !node.parentNode.open) { H.earlierOpen = true; node.parentNode.open = true; }
+    if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex', '-1');
+    node.focus();
+    return true;
+  }
+  // step R4: while the coach's ladder is on a flagged line, "What's next?" is a quiet link (it is help for work that
+  // is fine so far); it is the outlined button again as soon as no line is flagged. Its place, words and job stay.
+  function nextQuiet() {
+    var b = $('btn-next');
+    if (!b) return;
+    var q = ladderOnLine();
+    if (q === b.classList.contains('btn--quiet')) return;
+    b.classList.toggle('btn--quiet', q);
+    b.classList.toggle('btn--ghost', !q);
+  }
   function examplePress() {
     var text = problemText();
     if (!text || helpOff('example')) return;
     nextIdleArm();
+    if (ladderOnLine() && exampleOnLadder()) return;
     var key = problemKey(), X = state.example;
     if (X && X.key === key) { liveQuiet(renderFeedback); pmLand('[data-fk="exm-top"]'); return; }
     var pk = exampleFor(exampleSkills()), tpl = null;
@@ -2782,6 +2823,13 @@
   function focusEl(el) { if (el && typeof el.focus === 'function') el.focus(); }
   // the card: the story, the problem, each step as the line with its move and its why; both the hand-written examples
   // (steps as { line, move, why }) and the template ones (steps as lines, one move and one why for the whole example)
+  // the width an example's picture is laid out for (step R4): the box the card goes into (the help panel, or the
+  // coach's card for the ladder's example rung), in the page's text size; the config's width when there is no box yet
+  function exPicWidth(opts) {
+    var where = opts && opts.where, host = where === 'hint' ? document.querySelector('#feedback-body .coach') : where === 'example' || where === 'next' ? helpHost() : null;
+    var w = host && host.clientWidth ? host.clientWidth - 32 : 0;
+    return w > 0 && PC ? Math.min(Math.max(PC.minWidth, picRoom(Math.floor(w))), (PC.visuals && PC.visuals.maxWidth) || 520) : PC && PC.width;
+  }
   function exampleCard(ex, opts) {
     opts = opts || {};
     var card = h('div', { class: 'example exm-card' });
@@ -2804,17 +2852,17 @@
         // plotting points: the example's own points on a grid, each reached by "right 2", "down 6" arrows
         var steps = ex.steps || [], lastSt = steps[steps.length - 1];
         if (Pq.ok && Pq.kind === 'graph' && lastSt && typeof lastSt === 'object' && lastSt.move === 'plot' && V.plotExample) {
-          var scp = V.plotExample({ line: String(lastSt.line), problem: ex.problem }, { width: PC && PC.width });
+          var scp = V.plotExample({ line: String(lastSt.line), problem: ex.problem }, { width: exPicWidth(opts) });
           if (scp.ok && safe(scp)) svg = V.draw(scp, document, t);
         }
         // the first of those pictures that draws the example's problem: a section-3 visual, or a V1 picture (tiles, term
         // groups, number line) through StepCheck.terms; both through the leak guard against the student's problems
         for (var mi = 0; mi < models.length && !svg; mi++) {
           if (V.models.indexOf(models[mi]) >= 0) {
-            var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: PC && PC.width, example: true });   // the example's own data: it shows its answer by design
+            var sc = V.scene({ model: models[mi], line: from, problem: Pq.ok ? Pq : null }, { width: exPicWidth(opts), example: true });   // the example's own data: it shows its answer by design
             if (sc.ok && safe(sc)) { svg = V.draw(sc, document, t); cardModel = models[mi]; }
           } else if (P && typeof P[models[mi]] === 'function') {
-            var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: PC && PC.width }) : null;
+            var T2 = S.terms(from), sc1 = T2 && T2.ok ? P[models[mi]](T2, { width: exPicWidth(opts) }) : null;
             if (sc1 && sc1.ok && safeWords(say(sc1.text))) { svg = P.draw(sc1, document, say); cardModel = models[mi]; }
           }
         }
@@ -3081,7 +3129,10 @@
         lostClose(panel, btn, true);
       } }, t('lost-helps')),
       h('button', { type: 'button', class: 'btn btn--ghost', 'data-fk': 'lost-still', onclick: function () { lostStill(ctx, key, panel); } }, t('lost-still')),
-      h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'lost-close', onclick: function () { lostClose(panel, btn, true); } }, t('nx-close')));
+      // step R4: one Close on screen. Inside "See an example" or "What's next?" (each has its own Close under the
+      // card) the panel has none: "That helps" or the line itself closes it. Elsewhere (a hint's example, the Learn
+      // step) the panel keeps its own.
+      btn.closest('#help-panel .next') ? null : h('button', { type: 'button', class: 'btn btn--quiet', 'data-fk': 'lost-close', onclick: function () { lostClose(panel, btn, true); } }, t('nx-close')));
     panel.appendChild(acts);
     return panel;
   }
@@ -3248,7 +3299,10 @@
       try { pl4 = NX ? NX.plan(r.problem, fromRaw, { word: !!wordProblem() }) : null; } catch (e4) { pl4 = null; }
       var mv4 = pl4 && pl4.ok ? moveById(pl4.move) : null;
       var from4 = lineLabel(line.prevIndex), note4 = t('guided-note', { n: r.firstWrong + 1 });
-      if (mv4) return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: pl4.desc ? t('move-desc-' + pl4.desc, { v: pl4.letter || r.problem.variable }) : lang === 'es' ? mv4.descriptionEs : mv4.description }), note: note4 };
+      if (mv4) {
+        var desc4 = pl4.desc ? t('move-desc-' + pl4.desc, { v: pl4.letter || r.problem.variable }) : lang === 'es' ? mv4.descriptionEs : mv4.description;
+        return { level: 4, kind: 'guided', source: 'built-in', text: t('guided', { from: from4, move: moveName(mv4.id), desc: desc4 }), parts: guidedParts(from4, moveName(mv4.id), desc4), note: note4 };
+      }
       return { level: 4, kind: 'guided', source: 'built-in', text: t('guided-none', { from: from4 }), note: note4 };
     }
     // 5: the full worked solution of a bank problem (built-in only), only after every other level; the engine checks
@@ -3551,7 +3605,7 @@
       // the AI coach's example is a worked problem too: the practice path never asks for it, or its answer, later
       if (item.example && state.topic === 'path' && state.path) pathSend({ type: 'avoid', text: item.example.problem });
       renderFeedback(); renderTeacher();
-      if (H.landNext) { H.landNext = false; pmLand('[data-fk="hint-' + H.items.length + '"]'); }
+      if (H.landNext) { H.landNext = false; pmLand('[data-fk="hint-' + (item.level || level) + '"]'); }
     }).then(null, function () {
       // a throw above (a reply or a render that went wrong): the thinking row and its Stop never stay (review 14a-9)
       if (state.hint !== H || !H.loading) return;
@@ -4096,12 +4150,34 @@
     return node;
   }
   function hintNode(item) { return hintSign(hintNodeRaw(item)); }
+  // Hint 4 (step R4): the move's name stands on its own bold line. The sentence is the same sentence, in the same order
+  // ("Use this move on line 2: Distribute. Multiply ..."): its three parts are spans, and the style sheet gives the
+  // name its line. A hint with no move named ('guided-none') is one plain paragraph, as before.
+  function guidedLine(item) {
+    var p = h('p', { class: 'hint-guided' }), g = item.parts;
+    if (!g || !g.move || item.text !== g.lead + g.move + g.join + g.desc) { p.appendChild(mathNodes(item.text, true)); return p; }
+    p.appendChild(h('span', { class: 'hint-guided__lead' }, mathNodes(g.lead, true)));
+    p.appendChild(h('strong', { class: 'hint-move', 'data-fk': 'guided-move' }, mathNodes(g.move, true)));
+    p.appendChild(h('span', { class: 'hint-guided__join', text: g.join }));
+    p.appendChild(h('span', { class: 'hint-guided__desc' }, mathNodes(g.desc, true)));
+    return p;
+  }
+  // the parts of t('guided') around the move's name, cut from the string itself (so English and Spanish need no second
+  // string and the sentence can never differ from it)
+  function guidedParts(from, move, desc) {
+    var A = '\u0001', B = '\u0002', raw = t('guided', { from: from, move: A, desc: B }), a = raw.indexOf(A), b = raw.indexOf(B);
+    if (a < 0 || b < a || raw.slice(b + 1)) return null;
+    return { lead: raw.slice(0, a), move: move, join: raw.slice(a + 1, b), desc: desc };
+  }
   function hintNodeRaw(item) {
-    var tag = item.kind === 'question' ? t('hint-1') : item.kind === 'nudge' ? t('hint-2') : item.kind === 'guided' ? t('hint-4') : item.kind === 'solution' ? t('hint-5') : t('hint-3');
-    var node = h('div', { class: 'hint' }, hintTag(tag));
+    var lvl = item.kind === 'question' ? 1 : item.kind === 'nudge' ? 2 : item.kind === 'guided' ? 4 : item.kind === 'solution' ? 5 : 3;
+    var tag = t('hint-' + lvl);
+    // step R4: every rung has one name ("Hint n") and says its kind in words under it ("A question", "The move to make")
+    // (the core page keeps its hints as they were: its one door names its rungs itself)
+    var node = h('div', { class: 'hint', 'data-level': String(lvl) }, hintTag(tag), coreOn() ? null : h('p', { class: 'hint-kind', 'data-fk-kind': String(lvl), text: t('hint-kind-' + lvl) }));
     // level 4: the move to make, named and explained, and the note to write only that one change
     if (item.kind === 'guided') {
-      node.appendChild(h('div', { class: 'hint-text' }, glMark(h('p', null, mathNodes(item.text, true)), glMainData()), item.note ? h('p', { class: 'field-note' }, item.note) : null));
+      node.appendChild(h('div', { class: 'hint-text' }, glMark(guidedLine(item), glMainData()), item.note ? h('p', { class: 'field-note' }, item.note) : null));
       if (AI.usable()) node.appendChild(h('span', { class: 'hint-src', text: t('src-builtin') }));   // K12: a source label only while the coach is on
       return node;
     }
@@ -4180,15 +4256,18 @@
     // into one closed "Earlier help (n)"; while a new hint is on its way, or "What's next?" or "See an example" took
     // over (H.foldAll), every hint shown so far folds. A hint moved into the closed fold is the same node and is not
     // read again (a closed <details> hides its content from a screen reader).
-    var nFold = H.foldAll || H.loading ? H.items.length : Math.max(0, H.items.length - 1);
+    // (step R4: the newest hint is never folded, not while the next one is on its way and not while a help panel is open)
+    var nFold = Math.max(0, H.items.length - 1);
     var fold = coach.querySelector('.help-earlier');
+    var fkOf = function (it, i) { return 'hint-' + (it.level || i + 1); };   // a rung is known by its level (the ladder can go straight to the example rung)
+    var foldWords = nFold > 0 ? earlierWords(H.items.slice(0, nFold).map(function (it, i) { return it.level || i + 1; })) : '';
     if (nFold > 0) {
-      if (!fold) { fold = earlierFold(nFold, !!H.earlierOpen, function (open) { H.earlierOpen = open; }); coach.appendChild(fold); }
-      else earlierFoldSet(fold, nFold, !!H.earlierOpen);
+      if (!fold) { fold = earlierFold(nFold, !!H.earlierOpen, function (open) { H.earlierOpen = open; }, foldWords); coach.appendChild(fold); }
+      else earlierFoldSet(fold, nFold, !!H.earlierOpen, foldWords);
     } else if (fold) { fold.parentNode.removeChild(fold); fold = null; }
     H.items.forEach(function (it, i) {
-      var n = coach.querySelector('[data-fk="hint-' + (i + 1) + '"]');
-      if (!n) { n = hintNode(it); n.setAttribute('data-fk', 'hint-' + (i + 1)); }
+      var n = coach.querySelector('[data-fk="' + fkOf(it, i) + '"]');
+      if (!n) { n = hintNode(it); n.setAttribute('data-fk', fkOf(it, i)); }
       var home = i < nFold ? fold : coach;
       if (n.parentNode !== home) home.appendChild(n);
     });
@@ -4246,9 +4325,26 @@
     var ladder = h('span', { class: 'ladder', role: 'img', 'aria-label': (H.picture || H.visual) ? (H.level === 0 ? t('pm-ladder-0') : t('pm-ladder', { n: Math.min(H.level, rungs), m: rungs })) :
       H.level === 0 ? t('fd-ladder-0') : t('ladder', { n: Math.min(Math.max(H.level, 1), rungs), m: rungs }) });
     for (var i = 1; i <= rungs; i++) ladder.appendChild(h('i', { class: i <= H.level ? 'on' : '' }));
-    actions.appendChild(ladder);
+    // step R4: the count in words for the eye too ("Hint 2 of 5", "No hint yet"), beside larger marks, on its own row
+    // over the buttons. The marks' own label says it to a screen reader (and says "Picture, then ..." with a card),
+    // so the visible words are not read a second time.
+    var meter = h('p', { class: 'ladder-row', 'data-fk': 'ladder-row' },
+      h('span', { class: 'ladder-words', 'aria-hidden': 'true', text: H.level === 0 ? t('fd-ladder-0') : t('ladder', { n: Math.min(Math.max(H.level, 1), rungs), m: rungs }) }), ladder);
+    coach.appendChild(meter);
+    // which help counts, said once: before the first hint of a problem that has no help yet (progress.done.help decides
+    // what counts; these words only say it: test/e2e.js checks them against the config)
+    if (!H.loading && H.level === 0 && helpCountsDue()) coach.appendChild(h('p', { class: 'field-note help-counts', id: 'help-counts', 'data-fk': 'help-counts', text: t(H.picture || H.visual ? 'help-counts-pic' : 'help-counts') }));
     coach.appendChild(actions);
+    if ($('help-counts')) { var askBtn = actions.querySelector('[data-fk="pm-hint"]'); if (askBtn) askBtn.setAttribute('aria-describedby', 'help-counts'); }
     fillKept(!!actions.querySelector('[data-fk="still-stuck"], [data-fk="show-example"], [data-fk="guide-step"], [data-fk="show-solution"], [data-fk="pm-hint"]'));
+  }
+  // "Which help counts" is worth saying only while it can still change something: the attempt has no help that counts
+  // yet (solveHelp, the tree's own notion), the tree is on, and the problem can count toward "on your own" at all
+  function helpCountsDue() {
+    if (!featureOn('tree') || !recReady() || coreOn()) return false;
+    var A = state.attempt;
+    if (!A || A.key !== problemKey()) return false;
+    try { return !!solveHelp(A).clean; } catch (e) { return false; }
   }
   // A hint request on the same flagged line (the ladder: "I'd like a hint", "I'm still stuck", the example) changes
   // only the coach box's tail: the verdict and the picture card stay the same nodes, so a screen reader hears the new
@@ -4533,6 +4629,7 @@
     dataPlotRender();   // a box plot or histogram that waits for the work to check out (Part 4, item 13)
     renderNextPanel(help);
     renderExamplePanel(help);
+    nextQuiet();
     renderStrip();
     hereRender();
     rgAfterRender();   // "Regents practice": "How this would earn credit", "Next question", "Stop for now"
@@ -4956,14 +5053,26 @@
     if (!sc) { try { sc = V.first(plain, fromLine, { problem: r.problem, width: PC && PC.width }); } catch (e2) { sc = null; } }
     if (sc && !vzSafe(sc, r.problem)) sc = null;
     if (!sc) { if (ctLast && ctAttach(r, H, line, fromLine, skill)) picSeenNote('contrast', 'coach'); return; }
-    H.visual = { scene: sc, model: sc.model, kind: sc.kind || null, lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill };
+    H.visual = { scene: sc, model: sc.model, kind: sc.kind || null, lineNo: line.prevIndex >= 0 ? line.prevIndex + 1 : 0, skill: skill, from: fromLine, problem: r.problem };
     picSeenNote(sc.model, 'coach');
     noteHelp('card', false);
+  }
+  // the same picture (model and kind) laid out again for a width; null when it can't be (the stored one stays)
+  function vzSceneAt(vz, width) {
+    if (!vz.from || !V || typeof V.first !== 'function') return null;
+    var sc = null;
+    try { sc = V.first([vz.model], vz.from, { problem: vz.problem, width: width }); } catch (e) { sc = null; }
+    if (!sc || !sc.ok || sc.model !== vz.model || (sc.kind || null) !== (vz.kind || null) || !vzSafe(sc, vz.problem)) return null;
+    return sc;
   }
   function vzFigure(parent, H) {
     var vz = H.visual, sc = vz.scene, svg = null;
     if (vz.model === 'contrast') return ctFigure(parent, H);   // the "same pan vs both pans" balance (Part 2, item 4)
     // the number cards (proposal 2.5) are buttons the student swaps, in place of their drawing
+    // step R4: laid out for the box it gets, in the page's text size (picRoom): at 320 px it uses the whole width, and
+    // Extra large text grows its units and labels instead of shrinking them to fit
+    var vw = vz.model === 'numberCards' ? 0 : pmWidth(parent, false);
+    if (vw) { sc = vzSceneAt(vz, vw) || sc; }
     try { svg = vz.model === 'numberCards' ? vzCards(vz) : V.draw(sc, document, t); } catch (e) { svg = null; }
     if (!svg) return null;
     var fig = h('figure', { class: 'hint vz', 'data-pic': vz.model, 'data-kind': vz.kind || '', 'data-lang': lang, 'data-skill': vz.skill || '' });
@@ -4973,6 +5082,7 @@
     // (second pass: "The problem as a picture." is the picture's words for a screen reader only; "Line n as a picture." shows)
     body.appendChild(h('p', { class: vz.lineNo ? 'pm-of' : 'pm-of sr-only', text: vz.lineNo ? t('vz-of-line', { n: vz.lineNo }) : t('vz-of-problem') }));
     pics.appendChild(svg);
+    if (vw) pics.__vz = { vz: vz, width: vw };
     body.appendChild(pics);
     body.appendChild(h('figcaption', { class: 'pm-caption', text: t(vz.kind === 'factor' ? 'vz-cap-area-factor' : V.captionKey(vz.model, sc)) }));
     body.appendChild(h('span', { class: 'hint-src', text: t('pm-src') }));
@@ -5115,6 +5225,19 @@
   }
   function pmRedraw() {
     pmResizeTimer = null;
+    // the visual hints of the coach's card (step R4): laid out again for the new width or text size, quietly
+    Array.prototype.slice.call(document.querySelectorAll('#feedback-body figure.vz .pm-pics')).forEach(function (pics) {
+      var d = pics.__vz, svg = pics.querySelector('svg'), coach = pics.closest('.coach');
+      if (!d || !svg || !coach || !V) return;
+      var width = pmWidth(coach, false);
+      if (width === d.width) return;
+      var sc = vzSceneAt(d.vz, width), fresh = null;
+      if (!sc) return;
+      try { fresh = V.draw(sc, document, t); } catch (e) { fresh = null; }
+      if (!fresh) return;
+      liveQuiet(function () { pics.replaceChild(fresh, svg); });
+      d.width = width;
+    });
     if (!pmReady()) return;
     Array.prototype.slice.call(document.querySelectorAll('#feedback-body figure.pm .pic-frame')).forEach(function (frame) {
       var d = frame.__pm, box = frame.parentNode, svg = frame.querySelector('svg'), width, T2, sc, fresh, ns;
@@ -6383,7 +6506,7 @@
     coach: function () {
       var c = raCoach(), hs = c ? c.querySelectorAll('[data-fk^="hint-"]') : [];
       if (!c) return '';
-      if (hs.length) return raRead([hs[hs.length - 1]], '.hint-tag, .hint-src, .lost-note, .lost-panel');
+      if (hs.length) return raRead([hs[hs.length - 1]], '.hint-tag, .hint-kind, .hint-src, .lost-note, .lost-panel');
       return raRead([$('feedback-body').querySelector('.verdict'), c.querySelector('figcaption')]);
     },
     example: function () { return raRead([helpHost().querySelector('.exm .exm-card')], '.lost-note, .lost-panel'); },
@@ -10960,7 +11083,7 @@
   }
   // the plan's steps as a row of stops (the names a student reads), and "n of 3 on your own" as pips
   function ssStops(lineIds) {
-    var ol = h('ol', { class: 'ss-stops', id: 'ss-stops' });
+    var ol = h('ol', { class: 'ss-stops', id: 'ss-stops', 'aria-label': t('ss-stops-aria') });
     (lineIds || []).forEach(function (x) { var key = SS.keys.steps[x.id || x]; if (key) ol.appendChild(h('li', { class: 'ss-stops__stop', 'data-step': x.id || x }, h('span', { class: 'ss-stops__dot', 'aria-hidden': 'true' }), h('span', { text: t(key) }))); });
     return ol.firstChild ? ol : null;
   }

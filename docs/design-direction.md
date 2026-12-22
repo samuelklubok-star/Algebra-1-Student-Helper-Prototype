@@ -156,6 +156,12 @@ coach's card level with its line and tied to it by an amber connector, or direct
 long help in its own panel under the check row. `docs/design-system.md`, "The opening Practice view" and "The
 practice sheet", has the rules, the rule for nine or more lines and for growing hints among them.
 
+Step R4 made the help one ladder per moment: with a line flagged the ladder is the coach's ("See an example" lands on
+its example rung and "What's next?" goes quiet); the newest hint is never folded; every rung is "Hint n" and says its
+kind in words; the meter says "Hint n of 5" beside larger marks; hint 4's move has its own bold line; the card says
+once which help counts; example lines look pressable at rest; pictures are laid out for their box in the page's text
+size. `docs/design-system.md`, "The help ladder", has the rules.
+
 ## What the mockup did not test, and each step must
 
 Spanish; Extra large text; forced colors; reduced motion; 320 px, 768 px and 400% zoom; the keyboard walk and the focus

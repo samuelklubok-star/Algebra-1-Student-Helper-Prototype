@@ -182,7 +182,16 @@ this one describes the layout at more length, file by file. If they disagree, th
   or neither (after the check row: finished work, a message, the opening on a narrow page). Long help ("What's next?",
   "See an example") is drawn into `#help-panel` (`helpHost()`; the core page keeps it in the feedback box). A press
   that changes what is above the pressed control holds that control's place itself (`ssFormSync`, `gdHold`), never
-  the browser's scroll anchoring. Two more things are measured, never guessed: `headPlace` puts "Read the problem
+  the browser's scroll anchoring. Step R4 made the help one ladder per moment
+  (`docs/design-system.md`, "The help ladder"): `ladderOnLine()` says the coach's ladder is on a flagged line; then
+  `examplePress` goes to the ladder's example rung (`exampleOnLadder`: `requestHint(3, { noAI })`, or the rung opened
+  and focused) and `nextQuiet` draws "What's next?" as a quiet link. A hint's node is known by its level
+  (`data-fk="hint-" + level`, `data-level`), says its kind (`.hint-kind`, the `hint-kind-` strings) and is never folded
+  while it is the newest (`coachTail`; `helpTakeOver` only closes the other panel); the fold names its rungs
+  (`earlierWords`). The meter is `.ladder-row` (words, then `.ladder`). Hint 4's sentence is cut around the move's name
+  from `t('guided')` itself (`guidedParts`, `guidedLine`). `helpCountsDue` shows `#help-counts` once; never change what
+  counts there (`progress.done.help`). The coach's visual hint and an example's picture are laid out for their box
+  (`vzSceneAt`, `exPicWidth`, `pmRedraw`). Two more things are measured, never guessed: `headPlace` puts "Read the problem
   aloud" at the end of the head's row or under the problem (`#work.speak-under`), and `pinSync` says whether the
   phone's pinned button is really stuck to the window's bottom (`#work.is-pinned`: only then is the strip behind it
   drawn). `lookMirrorFit()` draws the look-again copy of a line

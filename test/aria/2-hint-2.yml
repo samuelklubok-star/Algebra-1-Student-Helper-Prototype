@@ -21,12 +21,14 @@
     - text: Picture from the math checker
   - group: Hint 1
   - text: Hint 2
+  - paragraph: A nudge
   - paragraph:
     - text: In line 1, one side lost a
     - button "term"
     - text: ; the other did not. Put the
     - button "like terms"
     - text: on that side together instead.
+  - paragraph:
+    - img "Picture, then hint 2 of 4"
   - button "Show me a similar example"
-  - img "Picture, then hint 2 of 4"
   - status
