@@ -2028,10 +2028,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .help-earlier > summary { font-weight: 600; }
 .page--app .example { background: none; border-left: 1px solid var(--rule-strong); border-radius: 0; padding: var(--space-1) 0 var(--space-1) var(--space-3); }
 .page--app .coach-actions { gap: var(--space-2) var(--space-3); }
-.page--app .ladder i { width: 1rem; height: 2px; border-radius: 0; background: var(--rule-strong); box-shadow: none; }
-.page--app .ladder i.on { background: var(--ok); height: 3px; }
 @media (prefers-reduced-motion: no-preference) { .page--app .ladder i { transition: background-color var(--dur-quick) var(--ease-out); } }
-@media (forced-colors: active) { .page--app .ladder i { background: GrayText; } .page--app .ladder i.on { background: CanvasText; } }
 .page--app .pm-of { font-family: var(--font-body); }
 .page--app .pm-caption { font-family: var(--font-body); font-size: var(--t-md); }
 .page--app :is(.pm, .vz) > .hint-tag { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
@@ -2099,9 +2096,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app :is(.ex-move, .ex-why) { font-size: var(--t-xs); }
 .page--app .lost-note { font-family: var(--font-body); font-size: var(--t-xs); color: var(--ink-2); }
 .page--app .lost-note__icon { color: var(--ink-3); }
-.page--app .lost-line { background: transparent; border-color: var(--rule-strong); border-radius: var(--radius); color: var(--pen); }
-.page--app .lost-line:hover { background: var(--go-soft); }
-.page--app .lost-line[aria-expanded="true"] { background: transparent; border-color: var(--go); box-shadow: inset 0 -2px 0 var(--go); }
 .page--app .lost-panel { background: none; border: 0; border-inline-start: 2px solid var(--go); border-radius: 0; padding: var(--space-1) 0 var(--space-1) var(--space-3); }
 .page--app .lost-title { font-family: var(--font-heading); font-weight: 700; }
 .page--app .lost-mark { background: none; color: var(--ink); text-decoration-color: var(--go); }
@@ -2309,12 +2303,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .ss-idea__line::before { content: '\2013'; content: '\2013' / ''; position: absolute; left: calc(-1 * var(--space-4) - var(--space-3)); color: var(--ink-3); }
 .page--app :is(.ex-move, .ex-why, .lost-plain, .lost-row) > .ex-tag { font-family: var(--font-body); font-style: normal; font-weight: 600; color: var(--ink-2); }
 .page--app :is(.ex-move, .ex-why, .lost-plain, .lost-row) > .ex-tag::after { content: ':'; content: ':' / ''; }
-.page--app .lost-line { border-color: transparent; background: transparent; padding-inline: 0; }
-.page--app .lost-line .lost-line__icon { opacity: 0; }
-.page--app .lost-line:is(:hover, :focus-visible, [aria-expanded="true"]) .lost-line__icon { opacity: 1; }
-.page--app .lost-line:hover { background: transparent; text-decoration: underline dotted var(--rule-strong); text-underline-offset: .25em; }
-.page--app .lost-line[aria-expanded="true"] { border-color: transparent; box-shadow: inset 0 -2px 0 var(--go); }
-@media (forced-colors: active) { .page--app .lost-line { border-color: transparent; } .page--app .lost-line .lost-line__icon { opacity: 1; } }
 .page--app .ss-line { gap: 0 var(--space-1); font-family: var(--font-body); color: var(--ink-2); border-bottom: 1px solid var(--rule); padding-bottom: var(--space-1); }
 .page--app .ss-line__step { font-weight: 400; color: var(--ink-3); }
 .page--app .ss-line__step:not(:last-child)::after { content: '\00b7'; content: '\00b7' / ''; margin-left: var(--space-1); color: var(--ink-3); }
@@ -2669,6 +2657,26 @@ a { color: var(--go-ink); }
   #work.note-under > #feedback { padding: var(--space-3) var(--space-4) var(--space-4); }
   #work.is-solved > #feedback { margin-inline: var(--space-4); }
 }
+.page--app .ladder-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
+.page--app .ladder-words { font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.page--app .ladder { gap: .375rem; }
+.page--app .ladder i { width: 1.75rem; height: .375rem; border-radius: .1875rem; background: var(--rule-strong); box-shadow: none; }
+.page--app .ladder i.on { background: var(--mark); }
+.page--app #feedback:not(:has(.verdict--wrong)) .ladder i.on, .page--app #help-panel .ladder i.on { background: var(--go); }
+@media (prefers-reduced-motion: no-preference) { .page--app .ladder i { transition: background-color var(--dur-quick) var(--ease-out); } }
+@media (forced-colors: active) { .page--app .ladder i { forced-color-adjust: none; background: Canvas; box-shadow: inset 0 0 0 1px CanvasText; } .page--app .ladder i.on { background: CanvasText; box-shadow: none; } }
+.page--app .hint-kind { margin: .15rem 0 0; font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.page--app .hint-guided > .hint-move { display: block; margin-block: var(--space-1); font-family: var(--font-heading); font-size: var(--t-md); font-weight: 700; color: var(--ink); }
+.page--app .hint-guided > .hint-guided__join { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.page--app .help-counts { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .lost-line { background: transparent; border-color: transparent; border-radius: var(--radius); padding-inline: 0; color: var(--pen); text-decoration: underline dotted var(--rule-strong); text-decoration-thickness: 2px; text-underline-offset: .3em; }
+.page--app .lost-line:hover { background: transparent; text-decoration-color: var(--go); }
+.page--app .lost-line[aria-expanded="true"] { border-color: transparent; text-decoration: none; box-shadow: inset 0 -2px 0 var(--go); }
+.page--app .lost-line .lost-line__icon { opacity: 0; }
+.page--app .lost-line:is(:hover, :focus-visible, [aria-expanded="true"]) .lost-line__icon { opacity: 1; }
+@media (hover: none) { .page--app .lost-line .lost-line__icon { opacity: 1; } }
+@media (forced-colors: active) { .page--app .lost-line { border-color: transparent; text-decoration-color: LinkText; } .page--app .lost-line .lost-line__icon { opacity: 1; } .page--app .lost-line[aria-expanded="true"] { box-shadow: none; outline: 2px solid Highlight; outline-offset: 1px; } }
+.page--app .coach > figure.hint :is(.pm-pics, .pic, .pic-frame) { max-width: 100%; }
 
 :root {
   --tile-x2: #edf0fe; --tile-x2-edge: #335cbb;
@@ -17674,7 +17682,10 @@ html { scrollbar-gutter: stable; }
     'kh-part': 'In {n}, look at {part}. Check that part against the problem again.',
     'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
     'ex-none': 'There is no example for this one yet. Show your teacher {n}, or try a different problem.',
-    'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3', 'hint-4': 'Hint 4', 'hint-5': 'Solution',
+    'hint-1': 'Hint 1', 'hint-2': 'Hint 2', 'hint-3': 'Hint 3', 'hint-4': 'Hint 4', 'hint-5': 'Hint 5',
+    'hint-kind-1': 'A question', 'hint-kind-2': 'A nudge', 'hint-kind-3': 'A worked example', 'hint-kind-4': 'The move to make', 'hint-kind-5': 'The full solution',
+    'help-counts': 'A hint or an example counts as help, so this problem would not count as solved on your own. It is still good practice.',
+    'help-counts-pic': 'The picture does not count as help. A hint or an example does, so this problem would not count as solved on your own.',
     'ex-intro': 'A problem like yours, worked out:',
     'sign-coach': 'coach', 'sign-checker': 'checker', 'stamp-done': 'Done',
     'how-grades': 'There are no grades here: the check-up and the hints only find where to start and what to try next.',
@@ -18185,11 +18196,11 @@ html { scrollbar-gutter: stable; }
     'door-unknown-end-problem': 'I can’t name the first move for this problem yet.',
     'nx-swap': 'Now write it with {v} on the left.',
     'nx-offer': 'If you’re stuck, press “What’s next?” for one small step.',
-    'nx-level': 'Help {k} of {n}',
+    'nx-level': 'Hint {k} of {n}',
     'nx-more': 'More help',
     'nx-close': 'Close',
     // help that replaces, not piles up (feel review 4.3): the help already shown, folded under one closed line
-    'help-earlier': 'Hints 1–{n}', 'help-earlier-one': 'Hint 1',
+    'help-earlier': 'Hints 1–{n}', 'help-earlier-one': 'Hint 1', 'help-earlier-list': 'Hints {list}',
     'nx-move-tag': 'Move',
     'nx-why-tag': 'Why',
     'nx-step': 'Step {k}',
@@ -18517,7 +18528,7 @@ html { scrollbar-gutter: stable; }
     // on your own" with "How sure are you about this answer?" before Check, "Stop for now" / "Keep going", and the
     // closing screen (one sentence about the last question, with the word "today"; never a count of right answers).
     'ss-aria': 'Today’s session',
-    'ss-start': 'Start today’s session', 'ss-start-short': 'Start',
+    'ss-start': 'Start today’s session', 'ss-start-short': 'Start', 'ss-stops-aria': 'The steps of today’s session',
     'ss-intro': 'Today’s skill: {skill}. First an example, then some practice, then one more on your own.',
     'ss-intro-short': 'Today’s skill: {skill}. The steps are listed below.',
     'ss-not-today': 'Not today',
@@ -19423,7 +19434,10 @@ html { scrollbar-gutter: stable; }
     'kh-part': 'En {n}, mira {part}. Compara esa parte con el problema otra vez.',
     'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
     'ex-none': 'Todavía no hay un ejemplo para este. Muéstrale {n} a tu maestra o maestro, o elige otro.',
-    'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Solución',
+    'hint-1': 'Pista 1', 'hint-2': 'Pista 2', 'hint-3': 'Pista 3', 'hint-4': 'Pista 4', 'hint-5': 'Pista 5',
+    'hint-kind-1': 'Una pregunta', 'hint-kind-2': 'Un empujón', 'hint-kind-3': 'Un ejemplo resuelto', 'hint-kind-4': 'El movimiento que sigue', 'hint-kind-5': 'La solución completa',
+    'help-counts': 'Una pista o un ejemplo cuenta como ayuda, así que este problema no contaría como resuelto por tu cuenta. Igual es buena práctica.',
+    'help-counts-pic': 'El dibujo no cuenta como ayuda. Una pista o un ejemplo sí, así que este problema no contaría como resuelto por tu cuenta.',
     'ex-intro': 'Un problema parecido, resuelto:',
     'sign-coach': 'tutor', 'sign-checker': 'revisor', 'stamp-done': 'Hecho',
     'how-grades': 'Aquí no se califica nada: la revisión inicial y las pistas solo buscan dónde empezar y qué probar después.',
@@ -19914,10 +19928,10 @@ html { scrollbar-gutter: stable; }
     'door-unknown-end-problem': 'Todavía no puedo nombrar el primer movimiento para este problema.',
     'nx-swap': 'Ahora escríbelo con {v} a la izquierda.',
     'nx-offer': 'Si te atoras, toca “¿Qué sigue?” para un pasito.',
-    'nx-level': 'Ayuda {k} de {n}',
+    'nx-level': 'Pista {k} de {n}',
     'nx-more': 'Más ayuda',
     'nx-close': 'Cerrar',
-    'help-earlier': 'Pistas 1–{n}', 'help-earlier-one': 'Pista 1',
+    'help-earlier': 'Pistas 1–{n}', 'help-earlier-one': 'Pista 1', 'help-earlier-list': 'Pistas {list}',
     'nx-move-tag': 'Movimiento',
     'nx-why-tag': 'Por qué',
     'nx-step': 'Paso {k}',
@@ -20366,7 +20380,7 @@ html { scrollbar-gutter: stable; }
     'rv-close': 'Cerrar',
     // "Today's session" (six improvements, Part 2, item 5): the same keys as in English
     'ss-aria': 'Sesión de hoy',
-    'ss-start': 'Empezar la sesión de hoy', 'ss-start-short': 'Empezar',
+    'ss-start': 'Empezar la sesión de hoy', 'ss-start-short': 'Empezar', 'ss-stops-aria': 'Los pasos de la sesión de hoy',
     'ss-intro': 'La habilidad de hoy: {skill}. Primero un ejemplo, luego práctica y al final uno más por tu cuenta.',
     'ss-intro-short': 'La habilidad de hoy: {skill}. Los pasos están abajo.',
     'ss-not-today': 'Hoy no',

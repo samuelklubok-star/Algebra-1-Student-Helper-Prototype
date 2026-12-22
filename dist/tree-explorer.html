@@ -2028,10 +2028,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .help-earlier > summary { font-weight: 600; }
 .page--app .example { background: none; border-left: 1px solid var(--rule-strong); border-radius: 0; padding: var(--space-1) 0 var(--space-1) var(--space-3); }
 .page--app .coach-actions { gap: var(--space-2) var(--space-3); }
-.page--app .ladder i { width: 1rem; height: 2px; border-radius: 0; background: var(--rule-strong); box-shadow: none; }
-.page--app .ladder i.on { background: var(--ok); height: 3px; }
 @media (prefers-reduced-motion: no-preference) { .page--app .ladder i { transition: background-color var(--dur-quick) var(--ease-out); } }
-@media (forced-colors: active) { .page--app .ladder i { background: GrayText; } .page--app .ladder i.on { background: CanvasText; } }
 .page--app .pm-of { font-family: var(--font-body); }
 .page--app .pm-caption { font-family: var(--font-body); font-size: var(--t-md); }
 .page--app :is(.pm, .vz) > .hint-tag { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
@@ -2099,9 +2096,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app :is(.ex-move, .ex-why) { font-size: var(--t-xs); }
 .page--app .lost-note { font-family: var(--font-body); font-size: var(--t-xs); color: var(--ink-2); }
 .page--app .lost-note__icon { color: var(--ink-3); }
-.page--app .lost-line { background: transparent; border-color: var(--rule-strong); border-radius: var(--radius); color: var(--pen); }
-.page--app .lost-line:hover { background: var(--go-soft); }
-.page--app .lost-line[aria-expanded="true"] { background: transparent; border-color: var(--go); box-shadow: inset 0 -2px 0 var(--go); }
 .page--app .lost-panel { background: none; border: 0; border-inline-start: 2px solid var(--go); border-radius: 0; padding: var(--space-1) 0 var(--space-1) var(--space-3); }
 .page--app .lost-title { font-family: var(--font-heading); font-weight: 700; }
 .page--app .lost-mark { background: none; color: var(--ink); text-decoration-color: var(--go); }
@@ -2309,12 +2303,6 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .ss-idea__line::before { content: '\2013'; content: '\2013' / ''; position: absolute; left: calc(-1 * var(--space-4) - var(--space-3)); color: var(--ink-3); }
 .page--app :is(.ex-move, .ex-why, .lost-plain, .lost-row) > .ex-tag { font-family: var(--font-body); font-style: normal; font-weight: 600; color: var(--ink-2); }
 .page--app :is(.ex-move, .ex-why, .lost-plain, .lost-row) > .ex-tag::after { content: ':'; content: ':' / ''; }
-.page--app .lost-line { border-color: transparent; background: transparent; padding-inline: 0; }
-.page--app .lost-line .lost-line__icon { opacity: 0; }
-.page--app .lost-line:is(:hover, :focus-visible, [aria-expanded="true"]) .lost-line__icon { opacity: 1; }
-.page--app .lost-line:hover { background: transparent; text-decoration: underline dotted var(--rule-strong); text-underline-offset: .25em; }
-.page--app .lost-line[aria-expanded="true"] { border-color: transparent; box-shadow: inset 0 -2px 0 var(--go); }
-@media (forced-colors: active) { .page--app .lost-line { border-color: transparent; } .page--app .lost-line .lost-line__icon { opacity: 1; } }
 .page--app .ss-line { gap: 0 var(--space-1); font-family: var(--font-body); color: var(--ink-2); border-bottom: 1px solid var(--rule); padding-bottom: var(--space-1); }
 .page--app .ss-line__step { font-weight: 400; color: var(--ink-3); }
 .page--app .ss-line__step:not(:last-child)::after { content: '\00b7'; content: '\00b7' / ''; margin-left: var(--space-1); color: var(--ink-3); }
@@ -2669,6 +2657,26 @@ a { color: var(--go-ink); }
   #work.note-under > #feedback { padding: var(--space-3) var(--space-4) var(--space-4); }
   #work.is-solved > #feedback { margin-inline: var(--space-4); }
 }
+.page--app .ladder-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
+.page--app .ladder-words { font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.page--app .ladder { gap: .375rem; }
+.page--app .ladder i { width: 1.75rem; height: .375rem; border-radius: .1875rem; background: var(--rule-strong); box-shadow: none; }
+.page--app .ladder i.on { background: var(--mark); }
+.page--app #feedback:not(:has(.verdict--wrong)) .ladder i.on, .page--app #help-panel .ladder i.on { background: var(--go); }
+@media (prefers-reduced-motion: no-preference) { .page--app .ladder i { transition: background-color var(--dur-quick) var(--ease-out); } }
+@media (forced-colors: active) { .page--app .ladder i { forced-color-adjust: none; background: Canvas; box-shadow: inset 0 0 0 1px CanvasText; } .page--app .ladder i.on { background: CanvasText; box-shadow: none; } }
+.page--app .hint-kind { margin: .15rem 0 0; font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.page--app .hint-guided > .hint-move { display: block; margin-block: var(--space-1); font-family: var(--font-heading); font-size: var(--t-md); font-weight: 700; color: var(--ink); }
+.page--app .hint-guided > .hint-guided__join { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.page--app .help-counts { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .lost-line { background: transparent; border-color: transparent; border-radius: var(--radius); padding-inline: 0; color: var(--pen); text-decoration: underline dotted var(--rule-strong); text-decoration-thickness: 2px; text-underline-offset: .3em; }
+.page--app .lost-line:hover { background: transparent; text-decoration-color: var(--go); }
+.page--app .lost-line[aria-expanded="true"] { border-color: transparent; text-decoration: none; box-shadow: inset 0 -2px 0 var(--go); }
+.page--app .lost-line .lost-line__icon { opacity: 0; }
+.page--app .lost-line:is(:hover, :focus-visible, [aria-expanded="true"]) .lost-line__icon { opacity: 1; }
+@media (hover: none) { .page--app .lost-line .lost-line__icon { opacity: 1; } }
+@media (forced-colors: active) { .page--app .lost-line { border-color: transparent; text-decoration-color: LinkText; } .page--app .lost-line .lost-line__icon { opacity: 1; } .page--app .lost-line[aria-expanded="true"] { box-shadow: none; outline: 2px solid Highlight; outline-offset: 1px; } }
+.page--app .coach > figure.hint :is(.pm-pics, .pic, .pic-frame) { max-width: 100%; }
 
 :root {
   --te-sheet-shadow: 0 -8px 28px rgba(30, 26, 86, .28);

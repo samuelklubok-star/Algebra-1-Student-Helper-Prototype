@@ -3101,7 +3101,7 @@ async function speakChecks(browser) {
     from = sp.spoken.length;
     await page.click(btn('coach'));
     sp = await speech(page);
-    const hint1 = await seen(page, '[data-fk="hint-1"]');
+    const hint1 = await seen(page, '[data-fk="hint-1"] .hint-text');   // (step R4: the hint's own words; its name and its kind, "A question", are not read)
     ok('speak: "Read hint 1 aloud" reads the hint (not its tag or where it came from)', said(sp, from, 'en', hint1) && hint1 === 'A number multiplies a group in parentheses. Which terms inside does it multiply?', detail(sp, from, 'en', hint1));
     c0 = sp.cancels;
     await page.click('[data-fk="still-stuck"]');
@@ -3111,7 +3111,7 @@ async function speakChecks(browser) {
     from = sp.spoken.length;
     await page.click(btn('coach'));
     sp = await speech(page);
-    const hint2 = await seen(page, '[data-fk="hint-2"]');
+    const hint2 = await seen(page, '[data-fk="hint-2"] .hint-text');
     ok('speak: with two hints the box still has one button, "Read hint 2 aloud", and it reads the newest hint only', bs.filter((b) => b.card === 'coach').length === 1 && bs.find((b) => b.card === 'coach').words === 'Read hint 2 aloud' && said(sp, from, 'en', hint2) && !SP.say(hint2, 'en').includes(SP.say(hint1, 'en')), JSON.stringify(bs) + detail(sp, from, 'en', hint2));
     // Check runs
     c0 = sp.cancels;
@@ -3126,11 +3126,16 @@ async function speakChecks(browser) {
     ok('speak: switching to the Skill tree tab cancels the reading', sp.cancels > c0 && sp.events[sp.events.length - 1] === 'cancel' && (await buttons(page)).every((b) => !b.on), JSON.stringify(sp.events.slice(-3)));
     await page.click('#view-tab-practice');
 
-    // a worked example
+    // a worked example (changed on purpose in step R4: while a line is flagged "See an example" is the ladder's example
+    // rung, read by the coach's own button; the example's own panel, with its own button, opens when no line is flagged,
+    // so the first two lines are put right first)
+    await page.fill('#line-0', '2x + 6 = 14'); await page.fill('#line-1', '2x = 8'); await page.fill('#line-2', '');
+    await page.click('#btn-check');
+    await page.waitForFunction(() => !document.querySelector('#lines .row.is-wrong') && !!document.querySelector('#lines .row.is-ok'));
     await page.click('#btn-example');
     await page.waitForSelector(btn('example'));
     bs = await buttons(page);
-    ok('speak: the worked example has its own single button, "Read the example aloud"', bs.filter((b) => b.card === 'example').length === 1 && bs.find((b) => b.card === 'example').words === 'Read the example aloud' && cardsOf(bs) === 'coach,example,problem', JSON.stringify(bs));
+    ok('speak: the worked example has its own single button, "Read the example aloud"', bs.filter((b) => b.card === 'example').length === 1 && bs.find((b) => b.card === 'example').words === 'Read the example aloud' && cardsOf(bs) === 'example,problem', JSON.stringify(bs));
     from = (await speech(page)).spoken.length;
     await page.click(btn('example'));
     sp = await speech(page);
@@ -3324,7 +3329,7 @@ async function speakChecks(browser) {
       await page.evaluate(() => { const n = document.getElementById('speak-none'), p = document.getElementById('problem-line'); return n.checkVisibility() && n.closest('#work') === p.closest('#work') && !!(p.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING); }));
     await askHint(page);
     await page.click('#btn-example');
-    await page.waitForSelector('.exm');
+    await page.waitForSelector('[data-fk="hint-3"] .exm-card, [data-fk="hint-3"] .example, .exm');   // (step R4: with a line flagged the example is the ladder's example rung)
     await page.click('#view-tab-tree');
     await page.waitForSelector('#diag-start');
     await page.click('#diag-start');
@@ -9002,7 +9007,7 @@ async function fixes2026A11y(browser) {
         r.old.every((x) => x === 'kept') && r.card !== false && r.verdict && r.count === n, JSON.stringify({ old: r.old, card: r.card, verdict: r.verdict, count: r.count }));
       ok('a11y 10-1, ' + label + ': the only hint put into the live region is hint ' + n + ', once', hintsIn.join() === 'hint-' + n, JSON.stringify(hintsIn));
       ok('a11y 10-1, ' + label + ': no node put into the live region carries the words of an earlier hint', again.length === 0, JSON.stringify(again));
-      ok('a11y 10-1, ' + label + ': besides the new hint only the thinking row, the "Read aloud" slot, the buttons and the "Earlier help" fold\'s words were drawn again', kinds.every((k) => ['hint', 'thinking', 'actions', 'speak', 'fold'].includes(k)) &&
+      ok('a11y 10-1, ' + label + ': besides the new hint only the thinking row, the "Read aloud" slot, the meter row ("Hint n of 5", step R4), the buttons and the fold\'s words were drawn again', kinds.every((k) => ['hint', 'thinking', 'actions', 'speak', 'fold', 'p.ladder-row'].includes(k)) &&
         r.ins.filter((x) => x.kind === 'fold').every((x) => /^Hints? 1(–\d+)?$/.test(x.text)), JSON.stringify(kinds));
     };
     check('hint 2', await rung('still-stuck', 2), 2);
@@ -9104,7 +9109,12 @@ async function fixes2026A11y(browser) {
       ok('a11y 10-2: a move picked at level 2 is said by its note alone (taken by the focus), not by the whole panel again', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
     }
     // the example panel: "See an example", then another example
+    // (step R4: with a line flagged "See an example" is the ladder's example rung; the panel opens when no line is
+    // flagged, so the first two lines are put right first)
     await page.click('#help-panel [data-fk="nx-close"]');
+    await page.fill('#line-0', '2x + 6 = 14'); await page.fill('#line-1', '2x = 8'); await page.fill('#line-2', '');
+    await page.click('#btn-check');
+    await page.waitForFunction(() => !document.querySelector('#lines .row.is-wrong') && !!document.querySelector('#lines .row.is-ok'));
     await page.waitForFunction(() => document.getElementById('feedback-body').getAttribute('aria-live') === 'polite');
     let log = await press('#btn-example', '[data-fk="exm-top"]');
     ok('a11y 10-2: "See an example" is read by the focus on its top line, with the box quiet while it is drawn', log.length > 0 && log.every((x) => x.live === 'off'), JSON.stringify(log).slice(0, 400));
@@ -9590,9 +9600,10 @@ async function fixes2026Look(browser) {
     });
     const name = 'fix 11-3 (' + o.vp.width + 'x' + o.vp.height + (o.dark ? ', dark' : '') + (o.forced ? ', forced colors' : '') + ')';
     // ("Marked Work", December 2026: a hint's number hangs in the margin as a numeral beside its words at every width,
-    // taking a narrow column of its own; a hint with a word tag, the full solution, puts the word above and takes the box)
-    ok(name + ': every numbered hint hangs its numeral beside its words, which take the rest of the box; the full solution puts its word above its lines, which take the whole box', v.hints.length === 5 &&
-      v.hints.every((x) => x.num ? (x.cols === 2 && !x.below && x.words >= v.cw - 48) : (x.cols === 1 && x.below && x.words >= v.cw - 2)) && v.hints.filter((x) => x.num).length === 4 && !v.sideways, JSON.stringify(v));
+    // taking a narrow column of its own. Changed on purpose in step R4: the full solution is "Hint 5" now, one name for
+    // every rung, so all five hang a numeral; before, the solution had a word tag above its lines.)
+    ok(name + ': every hint, the full solution included, hangs its numeral beside its words, which take the rest of the box', v.hints.length === 5 &&
+      v.hints.every((x) => x.num && x.cols === 2 && x.words >= v.cw - 48) && v.hints.filter((x) => x.num).length === 5 && !v.sideways, JSON.stringify(v));
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -16744,18 +16755,19 @@ async function feel24Checks(browser) {
   const STR = require('../src/strings.js');
   const outside = (page, sent) => page.on('request', (r) => { const u = r.url(); if (!/^https:\/\/(artifact\.test|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)\//.test(u) && !/^(data|blob):/.test(u)) sent.push(r.method() + ' ' + u); });
   const stored = (page) => page.evaluate(() => Object.keys(localStorage).every((k) => k === 'stepcheck-teacher') && sessionStorage.length === 0 && document.cookie === '');
-  const exPic = (page) => page.evaluate(() => {
-    const card = document.querySelector('#help-panel .exm .exm-card'), svg = card && card.querySelector('.next-pic svg');
+  const exPic = (page, scope) => page.evaluate((sc) => {
+    // (step R4: with a line flagged the example is the ladder's example rung, hint 3, in the coach's card; else the panel's)
+    const card = sc ? document.querySelector(sc + ' .exm-card') : document.querySelector('#help-panel .exm .exm-card') || document.querySelector('#feedback-body [data-fk="hint-3"] .exm-card'), svg = card && card.querySelector('.next-pic svg');
     return { card: !!card, problem: card ? (card.querySelector('.ex-problem') || {}).textContent : null, model: svg ? svg.getAttribute('data-model') : null, role: svg ? svg.getAttribute('role') : null,
       label: svg ? svg.getAttribute('aria-label') : '', texts: svg ? Array.from(svg.querySelectorAll('text')).map((t) => t.textContent) : [],
       focus: document.activeElement ? document.activeElement.getAttribute('data-fk') : null, wide: document.scrollingElement.scrollWidth > window.innerWidth,
       fits: svg ? svg.getBoundingClientRect().right <= document.documentElement.clientWidth + 1 || !!svg.closest('.next-pic') : true };
-  });
+  }, scope || null);
   // the student presses "See an example" by keyboard: the focus on the button, Enter
   const pressExample = async (page) => {
     await page.focus('#btn-example');
     await page.keyboard.press('Enter');
-    await page.waitForSelector('#help-panel .exm [data-fk="exm-top"]');
+    await page.waitForSelector('#help-panel .exm [data-fk="exm-top"], #feedback-body [data-fk="hint-3"] .exm-card');
   };
   // A. a distributing slip, English, keyboard: the example's own k(a + b) as an area model
   {
@@ -16765,10 +16777,14 @@ async function feel24Checks(browser) {
     await page.fill('#line-0', '4x + 3 = 28');
     await page.click('#btn-check');
     await page.waitForSelector('#row-0.is-wrong, #row-0 .mark');
-    await pressExample(page);
-    const v = await exPic(page);
-    ok('feel-2-4: "See an example" on a distributing slip by keyboard: the focus on the example, its picture an area model of the example\'s own numbers (an <svg role="img"> with its words), not a balance',
-      v.card && v.focus === 'exm-top' && v.model === 'area' && v.role === 'img' && /^An area model\./.test(v.label) && v.texts.includes('?'), JSON.stringify(v));
+    // (changed on purpose in step R4: with the line flagged "See an example" is the ladder's example rung, hint 3, in the
+    // coach's card; the same example and the same picture, with the focus on the rung)
+    await page.focus('#btn-example');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute('data-fk') === 'hint-3' && !!document.activeElement.querySelector('.exm-card'));
+    const v = await exPic(page, '#feedback-body [data-fk="hint-3"]');
+    ok('feel-2-4: "See an example" on a distributing slip by keyboard: the focus on the ladder\'s example rung, its picture an area model of the example\'s own numbers (an <svg role="img"> with its words), not a balance',
+      v.card && v.focus === 'hint-3' && v.model === 'area' && v.role === 'img' && /^An area model\./.test(v.label) && v.texts.includes('?') && !(await page.$('#help-panel .exm')), JSON.stringify(v));
     const part = /\d\(([^)]*)\)/.exec(v.problem || '');
     ok('feel-2-4: the area model is the example\'s own k(a + b): its multiplier and terms label the sides', !!part && v.label.includes(part[0].replace(/\s+/g, ' ')) , JSON.stringify({ problem: v.problem, label: v.label }));
     ok('feel-2-4: the picture never shows the student\'s problem, line or answer (x = 4, 4x + 12)', !/\b4x\s*\+\s*12\b|x\s*=\s*4\b|4\(x \+ 3\)/.test(v.label + ' ' + v.texts.join(' ')), v.label);
@@ -16796,8 +16812,11 @@ async function feel24Checks(browser) {
     await page.fill('#line-0', '4x + 3 = 28');
     await page.click('#btn-check');
     await page.waitForSelector('#row-0.is-wrong, #row-0 .mark');
-    await pressExample(page);
-    const v = await exPic(page);
+    // (step R4: the flagged line's example is the ladder's example rung, in the coach's card)
+    await page.focus('#btn-example');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute('data-fk') === 'hint-3' && !!document.activeElement.querySelector('.exm-card'));
+    const v = await exPic(page, '#feedback-body [data-fk="hint-3"]');
     ok('feel-2-4 (es, 320 px): the area model with its Spanish words, and no sideways page scroll', v.model === 'area' && v.label.startsWith(STR.es['vz-area']) && !v.wide, JSON.stringify(v));
     await customProblem(page, 'Grafica el punto (4, 2).');
     await pressExample(page);
@@ -17964,6 +17983,13 @@ async function feel31Checks(browser) {
     await page.waitForSelector('#feedback-body [data-fk="hint-3"]');
     const en3 = await exOf(page, '#feedback-body [data-fk="hint-3"]');
     ok('feel-3-1: back in English: still the same example', en3 && en3.problem === 'Solve 4x + 5 − x = 17', JSON.stringify(en3 && en3.problem));
+    // (step R4, on purpose: while the line is flagged "See an example" is the ladder's own example rung, hint 3: the focus
+    // lands on it and no second panel opens. With no line flagged (the sheet cleared here) the example's own panel opens.)
+    await press(page, '#btn-example');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute('data-fk') === 'hint-3');
+    ok('feel-3-1: "See an example" with the line still flagged lands on hint 3, the ladder\'s example rung; no second example opens', !(await page.$('#help-panel .exm')));
+    await moreClick(page, '#btn-clear');
+    await page.waitForFunction(() => !document.querySelector('#lines .row.is-wrong') && !document.querySelector('#feedback-body .coach'));
     // (the skill's harder example has this problem's answer, so two fit: the typical one and the easy one)
     await press(page, '#btn-example');
     await page.waitForSelector('#help-panel .exm');
@@ -18742,12 +18768,13 @@ async function feelHelpChecks(browser) {
     const role = await page.evaluate(() => { const s = document.querySelector('.coach .help-earlier > summary'); return { tag: s.tagName, h: s.getBoundingClientRect().height, tab: s.tabIndex }; });
     ok('feel 4.3: "Earlier help" opens by keyboard (Enter on its summary) and shows hint 1 above hint 2; it is a native summary 44 px tall or more',
       v.fold.open && v.shown.join() === 'hint-1,hint-2' && role.tag === 'SUMMARY' && role.h >= 44 && role.tab === 0, JSON.stringify({ v, role }));
-    // "What's next?": the coach's hints all fold (closed again), the panel opens; the example panel is not there
+    // "What's next?" (changed on purpose in step R4: the coach's newest hint is never folded; the panel opens under the
+    // check row and the coach's card stays as it is: hint 2 in view, hint 1 under its fold)
     await page.focus('#btn-next'); await page.keyboard.press('Enter');
     await page.waitForSelector('#help-panel [data-fk="nx-level-1"]');
     v = await view(page);
-    ok('feel 4.3: "What’s next?" opening folds every coach hint under a closed "Earlier help (2)" and shows level 1 alone',
-      v.fold && v.fold.words === W('en', 2) && !v.fold.open && v.shown.length === 0 && v.all.join() === 'hint-1,hint-2' && v.next && !v.next.fold && v.next.shown.join() === 'nx-level-1' && !v.example, JSON.stringify(v));
+    ok('feel 4.3: "What’s next?" opening leaves the coach\'s card as it is (hint 2 in view, hint 1 under "' + W('en', 1) + '") and shows level 1 in its own panel',
+      v.fold && v.fold.words === W('en', 1) && v.fold.inside.join() === 'hint-1' && v.shown[v.shown.length - 1] === 'hint-2' && v.all.join() === 'hint-1,hint-2' && v.next && !v.next.fold && v.next.shown.join() === 'nx-level-1' && !v.example, JSON.stringify(v));
     await press(page, 'nx-more');
     await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute('data-fk') === 'nx-level-2');
     v = await view(page);
@@ -18758,24 +18785,18 @@ async function feelHelpChecks(browser) {
     v = await view(page);
     ok('feel 4.3: the coach’s hints moving on ("Show me a similar example") close "What’s next?"; hint 3 in view, hints 1 and 2 under "Earlier help (2)"',
       !v.next && v.fold && v.fold.words === W('en', 2) && !v.fold.open && v.fold.inside.join() === 'hint-1,hint-2' && v.shown.join() === 'hint-3' && v.buttons, JSON.stringify(v));
-    // "See an example": the coach's hints all fold
+    // "See an example" (changed on purpose in step R4: one ladder per moment. While a line is flagged it is the ladder's
+    // example rung, hint 3, which is on screen here: the focus lands on it and no second panel opens)
     await page.focus('#btn-example'); await page.keyboard.press('Enter');
-    await page.waitForSelector('#help-panel [data-fk="exm-top"]');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute('data-fk') === 'hint-3');
     v = await view(page);
-    ok('feel 4.3: "See an example" folds every coach hint under "Earlier help (3)" and opens alone', v.example && !v.next && v.fold && v.fold.words === W('en', 3) && v.shown.length === 0, JSON.stringify(v));
-    // its own Close gives the newest hint its place back, and the focus goes back to "See an example"
-    await press(page, 'exm-close');
-    await page.waitForFunction(() => !document.querySelector('#help-panel .exm'));
-    v = await view(page);
-    ok('feel 4.3: closing the example panel by its Close button shows hint 3 again (hints 1 and 2 stay under "Earlier help (2)"), focus back on "See an example"',
-      !v.example && v.fold.words === W('en', 2) && v.shown.join() === 'hint-3' && v.focus === 'btn-example', JSON.stringify(v));
-    await page.focus('#btn-example'); await page.keyboard.press('Enter');
-    await page.waitForSelector('#help-panel [data-fk="exm-top"]');
-    // and "What's next?" after it closes the example panel
+    ok('feel 4.3: "See an example" with a line flagged lands on the ladder\'s example rung (hint 3, the focus on it); no example panel opens and the card is as it was',
+      !v.example && !v.next && v.fold && v.fold.words === W('en', 2) && v.shown.join() === 'hint-3' && v.focus === 'hint-3', JSON.stringify(v));
+    // "What's next?" opens its panel; the coach's newest hint stays in view
     await page.focus('#btn-next'); await page.keyboard.press('Enter');
     await page.waitForSelector('#help-panel [data-fk="nx-level-1"]');
     v = await view(page);
-    ok('feel 4.3: "What’s next?" after "See an example" closes the example panel (one help panel at a time)', !v.example && v.next && v.next.shown.join() === 'nx-level-1', JSON.stringify(v));
+    ok('feel 4.3: "What’s next?" after it opens its own panel (one help panel at a time) and hint 3 stays in view', !v.example && v.next && v.next.shown.join() === 'nx-level-1' && v.shown.join() === 'hint-3', JSON.stringify(v));
     // the coach's next rung closes it again and shows hint 4 alone
     await press(page, 'guide-step'); await page.waitForSelector('[data-fk="hint-4"]');
     v = await view(page);
@@ -18786,11 +18807,16 @@ async function feelHelpChecks(browser) {
     await page.focus('#btn-next'); await page.keyboard.press('Enter');
     await page.waitForSelector('#help-panel [data-fk="nx-level-1"]');
     v = await view(page);
-    ok('feel 4.3: "What’s next?" after hint 4 folds all four hints', v.next && v.fold.words === W('en', 4) && v.shown.length === 0, JSON.stringify(v));
+    ok('feel 4.3: "What’s next?" after hint 4 leaves hint 4 in view (the newest hint is never folded), hints 1 to 3 under "' + W('en', 3) + '"', v.next && v.fold.words === W('en', 3) && v.shown.join() === 'hint-4', JSON.stringify(v));
+    // "See an example" now: the example rung is under the fold; the fold opens and the focus lands on hint 3
+    await page.focus('#btn-example'); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute('data-fk') === 'hint-3');
+    v = await view(page);
+    ok('feel 4.3: "See an example" after hint 4 opens "' + W('en', 3) + '" and lands on the example rung there; still no second example panel', !v.example && v.fold.open && v.fold.inside.join() === 'hint-1,hint-2,hint-3' && v.focus === 'hint-3', JSON.stringify(v));
     await page.focus('#btn-check'); await page.keyboard.press('Enter');
     await page.waitForFunction(() => !document.querySelector('#help-panel [data-fk="nx-level-1"]'));
     v = await view(page);
-    ok('feel 4.3: a Check closes "What’s next?" and shows hint 4 again, hints 1 to 3 under "Earlier help (3)"', !v.next && v.fold && v.fold.words === W('en', 3) && v.shown.join() === 'hint-4', JSON.stringify(v));
+    ok('feel 4.3: a Check closes "What’s next?"; hint 4 is still in view and hints 1 to 3 are still under "' + W('en', 3) + '" (open, as "See an example" left it)', !v.next && v.fold && v.fold.words === W('en', 3) && v.shown[v.shown.length - 1] === 'hint-4' && v.all.join() === 'hint-1,hint-2,hint-3,hint-4', JSON.stringify(v));
     ok('feel 4.3: nothing stored and nothing sent', (await stored(page)) && sent.length === 0, sent.join(' | '));
     ok('feel 4.3 (English): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -18806,8 +18832,9 @@ async function feelHelpChecks(browser) {
     await page.click('#btn-next'); await page.waitForSelector('#help-panel [data-fk="nx-level-1"]');
     await page.click('#help-panel [data-fk="nx-more"]'); await page.waitForSelector('#help-panel [data-fk="nx-level-2"]');
     v = await view(page);
-    ok('feel 4.3 (Spanish, 320 px): "¿Qué sigue?" folds level 1 under "Ayuda anterior (1)" and the coach under "Ayuda anterior (2)", no sideways scroll',
-      v.next && v.next.fold && v.next.fold.words === W('es', 1) && v.fold.words === W('es', 2) && !v.sideways, JSON.stringify(v));
+    // (step R4: the coach's newest hint stays in view, so its fold still holds hint 1 alone)
+    ok('feel 4.3 (Spanish, 320 px): "¿Qué sigue?" folds its level 1 under "' + W('es', 1) + '"; the coach\'s card keeps hint 2 in view and hint 1 under "' + W('es', 1) + '", no sideways scroll',
+      v.next && v.next.fold && v.next.fold.words === W('es', 1) && v.fold.words === W('es', 1) && v.shown.indexOf('hint-2') >= 0 && !v.sideways, JSON.stringify(v));
     ok('feel 4.3 (Spanish): nothing stored and nothing sent', (await stored(page)) && sent.length === 0, sent.join(' | '));
     ok('feel 4.3 (Spanish): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -23116,6 +23143,13 @@ let browser;
     let v = await exOf('#feedback-body [data-fk="hint-3"]');
     ok('s4, own skill: hint 3 is the multi-step example of the problem\'s skill (combine first), three steps, checked step by step', v && v.problem === 'Solve 4x + 5 − x = 17' && v.steps.join('|') === '3x + 5 = 17|3x = 12|x = 4' && v.src === 'Worked example, checked step by step by the math checker', JSON.stringify(v));
     ok('s4, own skill: not the one-step example, and nothing from the student\'s problem or its answer', v && !/Solve 3x = 21|x = 7\b|3x \+ 5x \+ 4|8x = 16|x = 2\b/.test(v.text), v && v.text);
+    // (step R4, on purpose: with the line flagged "See an example" is the ladder's own example rung; the example's own
+    // panel opens when no line is flagged, so the sheet is cleared first)
+    await page.click('#btn-example');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.getAttribute('data-fk') === 'hint-3');
+    ok('s4, own skill: with line 2 still flagged "See an example" lands on hint 3, the ladder\'s example rung, and opens no second example', !(await page.$('#help-panel .exm')));
+    await moreClick(page, '#btn-clear');
+    await page.waitForFunction(() => !document.querySelector('#lines .row.is-wrong') && !document.querySelector('#feedback-body .coach'));
     await page.click('#btn-example');
     await page.waitForSelector('#help-panel .exm');
     v = await exOf('#help-panel .exm');
@@ -27607,7 +27641,10 @@ async function lostChecks(browser) {
     }
     ok('lost: the move said another way: "' + moveOf(pp.move).plain + '"', v.plain === STR.en['lost-plain-tag'] + ' ' + moveOf(pp.move).plain && v.move === pp.move, v.plain);
     if (pp.same) ok('lost: the same move with other numbers, a short example the engine finishes (' + v.same + ')', !!v.same && v.sameLines.length === pp.same.steps.length && ENG.verifyExample(pp.same.problem, pp.same.steps).ok, JSON.stringify([v.same, v.sameLines]));
-    ok('lost: three buttons: "' + STR.en['lost-helps'] + '", "' + STR.en['lost-still'] + '", "' + STR.en['nx-close'] + '"', v.buttons.join('|') === [STR.en['lost-helps'], STR.en['lost-still'], STR.en['nx-close']].join('|'), v.buttons.join('|'));
+    // (changed on purpose in step R4: one Close on screen. Inside "See an example", which has its own Close under the
+    // card, the panel has two buttons; the line itself, pressed again, closes it)
+    const closes = await page.evaluate(() => Array.from(document.querySelectorAll('#help-panel button')).filter((b) => b.getClientRects().length && b.textContent.trim() === 'Close').map((b) => b.getAttribute('data-fk')));
+    ok('lost: two buttons, "' + STR.en['lost-helps'] + '" and "' + STR.en['lost-still'] + '"; the only "' + STR.en['nx-close'] + '" on screen is the example\'s own', v.buttons.join('|') === [STR.en['lost-helps'], STR.en['lost-still']].join('|') && closes.join() === 'exm-close', v.buttons.join('|') + ' / ' + closes.join());
     // nothing on the panel is the student's answer (lin-2: x = 8) or the student's problem's next line
     const mine = PDATA.problems.find((p) => p.id === 'lin-2'), mineP = ENG.analyzeProblem(mine.text);
     ok('lost: no word on the panel passes for the answer of the student\'s own problem (the leak guard, again here)', !ENG.leakCheck(v.text, mineP) && v.text.split('\n').every((ln) => !ENG.leakCheck(ln, mineP)), v.text.slice(0, 300));
@@ -27628,10 +27665,11 @@ async function lostChecks(browser) {
       const one = await page.evaluate(() => ({ panels: document.querySelectorAll('.exm .lost-panel').length, open: Array.from(document.querySelectorAll('.exm .lost-line')).filter((b) => b.getAttribute('aria-expanded') === 'true').map((b) => b.dataset.line) }));
       ok('lost (mouse): another line opens its panel and line 1\'s closes: one panel in the card', one.panels === 1 && one.open.join() === String(last), JSON.stringify(one));
     }
-    // Close: the focus back on the line
-    await page.click('.exm .lost-panel [data-fk="lost-close"]');
+    // the line pressed again closes its panel: the focus stays on the line (step R4: the panel has no Close of its own here)
+    await page.click('.exm [data-fk="lost-line-' + last + '"]');
+    await page.waitForFunction(() => !document.querySelector('.exm .lost-panel'));
     st = await page.evaluate(() => ({ panels: document.querySelectorAll('.exm .lost-panel').length, focus: document.activeElement.className, line: document.activeElement.dataset.line }));
-    ok('lost: Close takes the panel away and puts the focus back on its line', st.panels === 0 && st.focus === 'lost-line' && st.line === String(last), JSON.stringify(st));
+    ok('lost: the line pressed again takes its panel away, the focus still on the line', st.panels === 0 && st.focus === 'lost-line' && st.line === String(last), JSON.stringify(st));
     // "That helps": closes, the focus on the line
     await press(page, '.exm [data-fk="lost-line-1"]');
     await page.waitForSelector('.exm .lost-panel');
@@ -27764,7 +27802,8 @@ async function lostChecks(browser) {
     await page.waitForSelector('.exm .lost-next');
     const v = await panelOf(page, '.exm');
     const L = sz.lang;
-    ok('lost (' + sz.name + '): the note, the title and the buttons in the page\'s language', note === STR[L]['lost-note'] && v.title === fill(L, 'lost-title', { a: 1, b: 2 }) && v.buttons.join('|') === [STR[L]['lost-helps'], STR[L]['lost-still'], STR[L]['nx-close']].join('|') &&
+    ok('lost (' + sz.name + '): the note, the title and the buttons in the page\'s language', note === STR[L]['lost-note'] && v.title === fill(L, 'lost-title', { a: 1, b: 2 }) && v.buttons.join('|') === [STR[L]['lost-helps'], STR[L]['lost-still']].join('|') &&   // (step R4: inside "See an example" the panel has no Close of its own)
+     
       v.label.startsWith(fill(L, 'lost-tag-line', { n: 2 }) + ': ') && v.next && v.next.text === STR[L]['lost-next-easier'], JSON.stringify([note, v.title, v.buttons, v.label, v.next]));
     if (L === 'es') ok('lost (' + sz.name + '): the move said another way in Spanish', !!v.plain && v.plain.startsWith(STR.es['lost-plain-tag']) && MOVES.some((m) => v.plain.indexOf(m.plainEs) >= 0), v.plain);
     const wide = await page.evaluate(() => Array.from(document.querySelectorAll('body *')).filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5 && e.getClientRects().length).map((e) => e.tagName + '.' + e.className + ' ' + (e.textContent || '').slice(0, 30)).slice(0, 6));
