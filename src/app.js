@@ -14435,11 +14435,13 @@
   }
   function rgFocusTitle() {
     var sec = $('regents'), tt = $('rg-title');
+    checkLook();   // (which button is filled, before anything is measured: a filled one has a row of its own on a phone)
     stickSync();
     if (sec && window.scrollBy) window.scrollBy(0, Math.round(sec.getBoundingClientRect().top));   // (the set's row sticks inside the panel, so the panel's own top is the place)
     if (tt) tt.focus({ preventScroll: true });
     var end = sec && sec.getAttribute('data-phase') === 'end' ? $('rg-nav') : null;
     if (end && Math.abs(end.getBoundingClientRect().bottom - (window.innerHeight || 0)) < 2) landClean([tt], sec, end);   // (its row of actions is stuck to the window's bottom: nothing cut in two by it)
+    else if (rgItem('cr') && !$('work').hidden) landClean([tt, $('problem-line'), $('row-0')], [sec, $('work')]);   // (a question picked up again has its lines, a note and a grid: no button half behind the pinned Check)
     modeTurn();
   }
   // the lines typed for a question go with it when the sheet moves on to something else (resetWork calls this first),

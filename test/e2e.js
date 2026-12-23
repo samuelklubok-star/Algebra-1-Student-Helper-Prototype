@@ -10641,7 +10641,8 @@ async function fixes2026Look(browser) {
   for (const opt of [{ viewport: { width: 360, height: 800 } }, { viewport: { width: 360, height: 800 }, reduced: true }, { dark: true }]) {
     const { page, ctx } = await newPage(browser, opt);
     await page.evaluate(() => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'rg-choice'; b.id = 'probe-11-9'; b.textContent = '(1) probe';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'choice rg-choice'; b.id = 'probe-11-9';   // (step R8, on purpose: every list of choices has one look, the class "choice"; a Regents choice carries both)
+      b.textContent = '(1) probe';
       document.getElementById('btn-check').after(b);
     });
     const pressed = async (sel) => {
@@ -31086,6 +31087,14 @@ async function frameFixChecks(browser) {
     await tap(page, '#rg-next'); await still(page); await tap(page, '#rg-next'); await page.waitForSelector('#regents[data-phase="cr"]');
     for (const k of [2, 3]) {
       if (k === 3) await page.waitForSelector('#gd-board', { state: 'visible' });
+      // left with a slip on its first line: picked up again, no button stands half behind the pinned Check or the window's edge
+      await typed(page, ['5 = 6']); await page.waitForSelector('#row-0.is-wrong'); await still(page);
+      await tap(page, '#rg-stop'); await page.waitForSelector('#rg-keep'); await tap(page, '#rg-keep'); await page.waitForSelector('#regents[data-phase="cr"]'); await still(page);
+      const half = await page.evaluate(() => {
+        const c = document.getElementById('btn-check'), row = c.closest('.check-row'), pin = document.getElementById('work').classList.contains('is-pinned') ? c.getBoundingClientRect().top - 12 : innerHeight;
+        return Array.from(document.querySelectorAll('#regents button, #work button, #work .line-input')).filter((e) => { let r = e.getBoundingClientRect(); if (e.matches('.btn--quiet')) { const g = document.createRange(); g.selectNodeContents(e); r = g.getBoundingClientRect(); } return r.height > 1 && !row.contains(e) && e.checkVisibility() && !e.matches('.gl-term') && ((r.top < pin - 1 && r.bottom > pin + 1) || (r.top < -1 && r.bottom > 1)); }).map((e) => (e.id || e.className) + ' ' + Math.round(e.getBoundingClientRect().top) + ' to ' + Math.round(e.getBoundingClientRect().bottom) + ' of ' + Math.round(pin));
+      });
+      ok(N + '"' + S['rg-keep-going'] + '" on question ' + (k + 1) + ', left with a slip: no button is cut in two', half.length === 0, half.join(', '));
       await typed(page, set.items[k].solution); await page.waitForSelector('#feedback-body .solved-band');
       const h0 = await hidden(page, ['#rg-next']);
       ok(N + 'question ' + (k + 1) + ' solved: "' + S['rg-next'] + '" is in the window', h0.length === 0, h0.join(', '));

@@ -2731,7 +2731,7 @@ a { color: var(--go-ink); }
 .page--app :is(button, label).choice { cursor: pointer; }
 @media (hover: hover) { .page--app :is(button, label).choice:hover:not([aria-disabled="true"], .is-right, .is-tried, .is-still *) { border-color: var(--go); background: var(--go-soft); } }
 :root.is-turning :is(button, a[href], label, summary, select, input, textarea, #gd-board) { pointer-events: none; }
-.page--app .choice:active:not([aria-disabled="true"], li) { filter: brightness(.94); }
+.page--app .choice:active:not([aria-disabled="true"], li) { filter: brightness(.94); transform: none; }
 .page--app .choice:is(.is-right, .is-picked) { --edge-w: 2px; }
 .page--app .choice[aria-disabled="true"] { cursor: default; }
 .page--app .choice__main { display: flex; align-items: center; gap: var(--space-3); min-width: 0; max-width: 100%; }
@@ -50390,11 +50390,13 @@ StepCheckBoot.add("app.js", (function () {
   }
   function rgFocusTitle() {
     var sec = $('regents'), tt = $('rg-title');
+    checkLook();
     stickSync();
     if (sec && window.scrollBy) window.scrollBy(0, Math.round(sec.getBoundingClientRect().top));
     if (tt) tt.focus({ preventScroll: true });
     var end = sec && sec.getAttribute('data-phase') === 'end' ? $('rg-nav') : null;
     if (end && Math.abs(end.getBoundingClientRect().bottom - (window.innerHeight || 0)) < 2) landClean([tt], sec, end);
+    else if (rgItem('cr') && !$('work').hidden) landClean([tt, $('problem-line'), $('row-0')], [sec, $('work')]);
     modeTurn();
   }
   function rgKeepLines() {

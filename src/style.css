@@ -3528,7 +3528,7 @@ a { color: var(--go-ink); }
 @media (hover: hover) { .page--app :is(button, label).choice:hover:not([aria-disabled="true"], .is-right, .is-tried, .is-still *) { border-color: var(--go); background: var(--go-soft); } }
 /* one press answers one step (src/app.js modeTurn): for a moment no control of the page takes the pointer, the footer's too */
 :root.is-turning :is(button, a[href], label, summary, select, input, textarea, #gd-board) { pointer-events: none; }
-.page--app .choice:active:not([aria-disabled="true"], li) { filter: brightness(.94); }
+.page--app .choice:active:not([aria-disabled="true"], li) { filter: brightness(.94); transform: none; }   /* (a choice darkens and never moves) */
 .page--app .choice:is(.is-right, .is-picked) { --edge-w: 2px; }
 .page--app .choice[aria-disabled="true"] { cursor: default; }
 .page--app .choice__main { display: flex; align-items: center; gap: var(--space-3); min-width: 0; max-width: 100%; }
