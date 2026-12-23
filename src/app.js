@@ -2016,7 +2016,7 @@
       var l = Array.prototype.filter.call(range.getClientRects(), function (r) { return r.width > 1 && r.height > 1; });
       return l.length ? { top: Math.min.apply(null, l.map(function (r) { return r.top; })), bottom: Math.max.apply(null, l.map(function (r) { return r.bottom; })) + (e.matches('.find-line') ? 3 : 0), height: 9, width: 9 } : e.getBoundingClientRect();
     };
-    all('button:not(.gl-term):not(.row-del), input, textarea, summary, .row' + (card ? ', .find-line, .choice, .mode-note' : '')).forEach(function (e) {
+    all('button:not(.gl-term):not(.row-del), input, textarea, summary, .row' + (card ? ', .find-line, .choice, .mode-note, .path-stage' : '')).forEach(function (e) {
       if (skip(e)) return;
       var r = card && e.matches('.btn--quiet, .find-line') ? words(e) : e.getBoundingClientRect();   // (no frame of its own: only its words can be cut)
       if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e)]);
@@ -2044,7 +2044,7 @@
     (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
     var cuts = function (dy) {
       var n = 0;
-      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy, c = boxes[i][3]; if (((lo || card) && a < c - 1 && b > c + 1) || ((foot || card) && a < hi - .25 && b > hi + 1)) n += boxes[i][2]; }   // (a button's top edge alone, one pixel over the bar, is a cut too)
+      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy, c = boxes[i][3]; if (((lo || card) && a < c - 1 && b > c + (card ? .25 : 1)) || ((foot || card) && a < hi - .25 && b > hi + 1)) n += boxes[i][2]; }   // (a button's top edge alone, one pixel over the bar, is a cut too)
       return n;
     };
     var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + (card && !foot ? -6 : 1); }); };

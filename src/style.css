@@ -3601,6 +3601,8 @@ a { color: var(--go-ink); }
 .page--app .find-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--space-3); max-width: 40rem; }
 .page--app .find-side__col { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--space-3) var(--space-4); border: 2px solid var(--ok); border-radius: var(--radius); background: var(--ok-soft); }
 .page--app .find-side__col--slip { border-color: var(--mark); background: var(--warn-soft); }
+/* on a phone the box for a few words is two rows tall, so the line it asks about stays in the window with it */
+@media (max-width: 30rem) { .page--app #find-words { height: auto; min-height: calc(2lh + 2 * var(--space-2) + 2px); field-sizing: content; } }
 .page--app .find-side__col > p { margin: 0; overflow-wrap: break-word; }
 .page--app .find-side__title { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
 .page--app .find-side__line { font-family: var(--font-math); font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }

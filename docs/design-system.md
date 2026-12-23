@@ -879,7 +879,8 @@ the page moves only as far as it takes to show the feedback and the way on, by i
 the sheet (`sheetLand`), the problem, the empty line and Check my work are in the window. At a slip the line before stays
 over the flagged one. No landing cuts the top bar, a line of words or a control at the window's edge or under a pinned
 row (`landClean`): it may move the page up to 200 px further for that, never so far that the step or its button leaves
-the window. A thing with no frame of its own (a line of the work, a quiet button) is cut only when its words are.
+the window. A thing with no frame of its own (a line of the work, a quiet button) is cut only when its words are. On a
+phone the box for a few words is two rows tall and grows with them, which leaves room for the line it asks about.
 
 **A long line stays in its box.** A line of a student's work, on the sheet and in "As written" / "Fixed", breaks inside a
 run of math before it runs over the edge, also in projector view. The grey words of an empty line on a phone get smaller
@@ -896,7 +897,8 @@ after a solve, else in the coach's card. "Like the real day" puts "Hand in" in C
 and the projector view make the whole card larger by scaling the type tokens, so nothing in it keeps the old size.
 
 `test/e2e.js` `E2E_ONLY=frame` walks every way with no opt-out at 1366x768, 390x844, 768 px and 320 px (Spanish, letters 8%
-wider), and seven "Find the mistake" problems with long lines and choices to their end, and holds all of this.
+wider), eight "Find the mistake" problems with long lines and choices to their end, and the pictures of Like terms practice
+with Extra large text, and holds all of this.
 
 ### The skill tree tab (step R7)
 

@@ -30296,7 +30296,7 @@ async function frameChecks(browser) {
     const B = (e) => { if (!e.matches('.find-line, .btn--quiet')) return R(e); const r = document.createRange(); r.selectNodeContents(e); const l = Array.from(r.getClientRects()).filter((x) => x.width > 1 && x.height > 1); if (!l.length) return R(e); const t = Math.min.apply(null, l.map((x) => x.top)), b = Math.max.apply(null, l.map((x) => x.bottom)); return { top: t, bottom: b, height: b - t }; };
     // (a Regents question's row, once it is stuck, is the top edge for what comes after it)
     const qbar = $('#regents:not([hidden]) .rg-bar'), held = vis(qbar) && getComputedStyle(qbar).position === 'sticky' && R(qbar).top < .5 ? R(qbar).bottom : 0, topOf = (e) => (held && (e.compareDocumentPosition(qbar) & 2) && !qbar.contains(e) ? held : 0);
-    const sliced = Array.from(scope.querySelectorAll('.find-line, .choice, .mode-note, .mode__name, .mode__title, .mode__step, .mode__acts > *, legend.mode__problem, input:not([type=radio]), textarea')).concat([$('header.masthead')], Array.from(document.querySelectorAll('#ss-box button'))).filter((e) => vis(e) && !e.closest('.sr-only') && B(e).height < 170 && ((B(e).top < topOf(e) - 5 && B(e).bottom > topOf(e) + 5) || (B(e).top < H - 5 && B(e).bottom > H + 5))).map((e) => (e.id || e.className) + ' ' + Math.round(B(e).top) + ' to ' + Math.round(B(e).bottom));
+    const sliced = Array.from(scope.querySelectorAll('.find-line, .choice, .mode-note, .mode__name, .mode__title, .mode__step, .mode__acts > *, .path-stage, legend.mode__problem, input:not([type=radio]), textarea')).concat([$('header.masthead')], Array.from(document.querySelectorAll('#ss-box button'))).filter((e) => vis(e) && !e.closest('.sr-only') && B(e).height < 170 && ((B(e).top < topOf(e) - 5 && B(e).bottom > topOf(e) + 5) || (B(e).top < H - 5 && B(e).bottom > H + 5))).map((e) => (e.id || e.className) + ' ' + Math.round(B(e).top) + ' to ' + Math.round(B(e).bottom));
     // a row's controls share one middle line, whatever their heights ("+ Add a line" with "Math keys" and "More"; "Check my work" with its two helpers)
     const uneven = [];
     document.querySelectorAll('#view-practice :is(.sheet-tools, .check-row, .mode__acts, .which-nav)').forEach((row) => {
@@ -30501,31 +30501,63 @@ async function frameChecks(browser) {
     await ctx.close();
   }
 
+  // ---- Like terms practice, Watch, where the letters are big or the screen is narrow: every press of "Next step" lands
+  // with the button in the window and none of the three stages, a line or a control cut in two, not even by a hairline
+  for (const r of [{ vp: { width: 390, height: 844 }, lang: 'en', xl: true }, { vp: { width: 320, height: 720 }, lang: 'es' }, { vp: { width: 1366, height: 768 }, lang: 'en', xl: true }]) {
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: r.vp, touch: r.vp.width < 900, query: r.lang === 'es' ? '?lang=es' : '' }));
+    await page.waitForSelector('#qc-can'); await tap(page, '#qc-open-code'); await page.fill('#qc-open-input', CODE); await page.press('#qc-open-input', 'Enter'); await page.waitForSelector('#rg-start');
+    if (r.xl) await page.evaluate(() => { document.documentElement.setAttribute('data-text', 'xl'); window.dispatchEvent(new Event('resize')); });
+    await tap(page, '#view-tab-practice'); await page.waitForSelector('#row-0', { state: 'visible' });
+    if (!(await seen(page, '#mode-fold-sum'))) await tap(page, '#pick-fold-sum'); if (!(await seen(page, '#tab-path'))) await tap(page, '#mode-fold-sum');
+    await tap(page, '#tab-path'); await page.waitForSelector('#path-next-step');
+    const bad = []; let n = 0;
+    for (; n < 8 && (await page.$('#path-next-step')); n++) {
+      const had = await page.evaluate(() => document.querySelectorAll('.path-line').length);
+      await tap(page, '#path-next-step'); await page.waitForFunction((h) => document.querySelectorAll('.path-line').length > h || !document.getElementById('path-next-step'), had);
+      await settle(page); await settle(page);
+      const a = await look(page), hair = await page.evaluate(() => Array.from(document.querySelectorAll('.path-stage, #view-practice .mode__acts > *')).filter((e) => { const b = e.getBoundingClientRect(); return b.height > 1 && b.top < -1 && b.bottom > .5; }).map((e) => e.textContent.trim().slice(0, 24) + ' ' + e.getBoundingClientRect().bottom));
+      if (a.sliced.length || hair.length || a.filled.some((b) => !b.inWin)) bad.push(['step ' + (n + 1), a.sliced, hair, a.filled]);
+    }
+    ok('frame (Like terms, ' + r.lang + ', ' + r.vp.width + ' px' + (r.xl ? ', Extra large' : '') + '): every "Next step" lands with its button in the window and none of the stages, lines or controls cut', n >= 3 && bad.length === 0 && errors.length === 0, n + ' steps ' + JSON.stringify(bad) + errors.join('|'));
+    await ctx.close();
+  }
+
   // ---- one press answers one step: the end of a double press falls on nothing (it answered the question it had opened,
   // ---- problems whose lines and choices are long (two and three rows each on a phone), played to the end: wherever a
   // step lands, nothing is cut in two and the step's button is in the window
-  for (const r of [{ vp: { width: 390, height: 844 }, lang: 'en', touch: true }, { vp: { width: 320, height: 720 }, lang: 'es', touch: true }, { vp: { width: 1366, height: 768 }, lang: 'es' }]) {
+  for (const r of [{ vp: { width: 390, height: 844 }, lang: 'en', touch: true }, { vp: { width: 390, height: 844 }, lang: 'es', touch: true }, { vp: { width: 320, height: 720 }, lang: 'es', touch: true }, { vp: { width: 1366, height: 768 }, lang: 'es' }]) {
     const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: r.vp, touch: r.touch, query: r.lang === 'es' ? '?lang=es' : '' }));
     await page.waitForSelector('#qc-can'); await tap(page, '#qc-open-code'); await page.fill('#qc-open-input', CODE); await page.press('#qc-open-input', 'Enter');
     await page.waitForSelector('#rg-start'); await tap(page, '#view-tab-practice'); await page.waitForSelector('#row-0', { state: 'visible' });
     if (!(await seen(page, '#mode-fold-sum'))) await tap(page, '#pick-fold-sum'); if (!(await seen(page, '#tab-find'))) await tap(page, '#mode-fold-sum');
     await tap(page, '#tab-find');
-    const bad = [], IDS = ['lin-2', 'pool-num-accuracy-7', 'pool-sys-substitution-2', 'pool-lin-vars-both-sides-9', 'pool-sys-ineq-graph-8', 'pool-sys-ineq-graph-3', 'expr-15'];
-    let landed = 0;
+    const bad = [], IDS = ['lin-2', 'pool-lin-distribute-4', 'pool-num-accuracy-7', 'pool-sys-substitution-2', 'pool-lin-vars-both-sides-9', 'pool-sys-ineq-graph-8', 'pool-sys-ineq-graph-3', 'expr-15'];
+    let landed = 0, fitted = 0, box = null; const unseen = [];
     for (const id of IDS) {
       const it = FN.item(byId[id], {}), at = async (what) => { await settle(page); await settle(page); const a = await look(page); landed++; if (a.sliced.length || a.filled.some((b) => !b.inWin)) bad.push([id, what, a.sliced, a.filled]); };
+      // "What should line n have done?": line n is in the window with the question whenever there is room for everything
+      // from that line down to the card's last button (the choices come in another order each visit, so some draws are a
+      // few pixels too tall for a phone: then nothing is cut, and the line gives way)
+      const lineSeen = async (id, n) => { const g = await page.evaluate((n) => { const a = document.querySelector('#find-line-' + n + ' .find-line__text').getBoundingClientRect(), z = Array.from(document.querySelectorAll('#find .mode__acts > *')).filter((e) => e.getClientRects().length > 0).pop().getBoundingClientRect(); return { top: Math.round(a.top), end: Math.round(z.bottom), h: innerHeight }; }, n); if (g.end - g.top <= g.h - 8) { fitted++; if (g.top < -1) unseen.push([id, g]); } };
       await give(page, id);
       await page.waitForSelector('#find[data-ready="true"]'); await tap(page, '.find-skill'); await page.waitForSelector('#find[data-phase="spot"]'); await at('the lines');
       await tap(page, '#find-line-' + (it.slip === 0 ? 2 : 1)); await page.waitForSelector('#find .mode-note'); await at('another line');
       await tap(page, '#find-line-' + (it.slip + 1)); await page.waitForSelector('#find .choice'); await at('what happened');
       await tap(page, '#find button.choice:not([data-id="' + it.mistake + '"])'); await page.waitForSelector('#find .choice.is-tried'); await at('a choice tried');
-      await tap(page, '#find button.choice[data-id="' + it.mistake + '"]'); await page.waitForSelector('#find-words'); await at('in your words');
+      await tap(page, '#find button.choice[data-id="' + it.mistake + '"]'); await page.waitForSelector('#find-words'); await at('in your words'); await lineSeen(id, it.slip + 1);
+      // the box for a few words: two rows on a phone, and it grows with what is typed (no scrolling inside it)
+      if (!box) {
+        const tall = () => page.evaluate(() => { const e = document.getElementById('find-words'), c = getComputedStyle(e); return { h: Math.round(e.getBoundingClientRect().height), rows: Math.round((e.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)) / parseFloat(c.lineHeight) * 10) / 10, hides: e.scrollHeight - e.clientHeight }; });
+        box = [await tall()]; await page.fill('#find-words', 'both parts inside the parentheses are multiplied by the number in front, not only the first one, '.repeat(2)); await settle(page); box.push(await tall());
+      }
       await page.fill('#find-words', 'it changed'); await tap(page, '#find-say-go'); await page.waitForSelector('#find-fix'); await at('the fix');
       await tap(page, '#find-hint-go'); await page.waitForSelector('#find-hint'); await at('the hint');
       await page.fill('#find-fix', it.corrected); await tap(page, '#find-fix-go'); await page.waitForSelector('#find-back'); await at('fixed');
       await tap(page, '#find-back');
     }
     ok('frame (long lines and choices, ' + r.lang + ', ' + r.vp.width + ' px): over ' + IDS.length + ' problems of "Find the mistake" no landing cuts anything in two, and the filled button is whole in the window', landed === 8 * IDS.length && bad.length === 0 && errors.length === 0, landed + ' landings ' + JSON.stringify(bad) + errors.join('|'));
+    if (r.vp.width < 480) ok('frame (long lines and choices, ' + r.lang + ', ' + r.vp.width + ' px): the box for your own words is two rows tall and grows with them', box[0].rows >= 1.9 && box[0].rows <= 2.2 && box[1].h > box[0].h && box[1].hides <= 1, JSON.stringify(box));
+    ok('frame (long lines and choices, ' + r.lang + ', ' + r.vp.width + ' px): "What should line n have done?" is asked with line n in the window whenever there is room down to the last button (' + (r.vp.width > 320 ? 'most of the ' + IDS.length : 'if any') + ')', (r.vp.width <= 320 || fitted > IDS.length / 2) && unseen.length === 0, fitted + ' fit ' + JSON.stringify(unseen));
     // ... and a whole set of Regents questions: every choice that does not fit, then the right one
     await tap(page, '#view-tab-tree'); await tap(page, '#rg-start'); await page.waitForSelector('#rg-choices .choice');
     const cutQ = []; let picks = 0;
