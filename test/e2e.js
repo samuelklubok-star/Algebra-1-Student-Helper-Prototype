@@ -12585,7 +12585,16 @@ async function ariaChecks(browser) {
     const back = await described(page, '#line-0');
     ok('aria fix: a new Check gives the box its status again ("' + back + '")', back !== '' && back !== STR.en['sr-unchecked'], back);
     // step R5: the work finished (line 1 fixed, after two hints): the solved band and Next under it, as heard
-    await page.fill('#line-0', '8x + 4 = 20'); await page.fill('#line-1', '8x = 16'); await page.fill('#line-2', 'x = 2');
+    // step Q1, on the way there (step 2.7 of the checklist): lines 2 and 3 deleted, line 1 right and more to do. The new
+    // empty line has the focus, and the card over it (a live part of the page) says which line checks out
+    await page.fill('#line-0', '8x + 4 = 20');
+    await page.click('#row-2 .row-del'); await page.click('#row-1 .row-del');
+    await page.click('#btn-check');
+    await page.waitForSelector('#line-1');
+    await snap(page, '1-so-far', '#work', 'flow 1, one right line and more to do: "So far, so good" and the empty next line');
+    ok('aria, step 2.7 (Q1): the focus is in "' + STR.en['aria-step'].replace('{n}', '2') + '", and the live feedback says "' + STR.en['incomplete-next'].replace('{n}', '1').replace('{m}', '2') + '"', (await page.evaluate(() => document.activeElement.id)) === 'line-1' && (await text(page, '#feedback-body')).includes(STR.en['incomplete-next'].replace('{n}', '1').replace('{m}', '2')) &&
+      await page.evaluate(() => !!document.getElementById('feedback-body').closest('[aria-live="polite"]')), await text(page, '#feedback-body'));
+    await page.keyboard.type('8x = 16'); await page.keyboard.press('Enter'); await page.keyboard.type('x = 2');
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body > .solved-band');
     await snap(page, '1-solved', '#feedback', 'flow 1, the feedback for finished work: the solved band (solved with help) and Next under it');
@@ -12897,6 +12906,9 @@ async function ariaChecks(browser) {
       ok('aria, the checklist, the key tables: NVDA\'s typing row says to Tab to the box or press Enter first; the Mac\'s Tab row says what to do when Tab skips buttons',
         /\*\*Tab\*\* to the box/.test(nvda) && /press \*\*Enter\*\* when you are on it/.test(nvda) && /If you hear no click, press Enter first/.test(nvda) && /if Tab skips the buttons, use \*\*Option \+ Tab\*\*/.test(mac), nvda + ' / ' + mac);
     }
+    // step 2.7 (step Q1; driven on the page in flow 1) and the check-up question's focus (4.3, driven in "quick")
+    ok('aria, the checklist, steps 2.7 and 4.3: the next line after "' + STR.en['incomplete-t'] + '", and a question that opens in its answer box', inOrder(rowOf('2.7'), [STR.en['aria-step'].replace('{n}', '2'), STR.en['incomplete-t'], STR.en['incomplete-next'].replace('{n}', '1').replace('{m}', '2')]) &&
+      inOrder(rowOf('4.3'), [STR.en['qc-can'], STR.en['qc-turn'], STR.en['qc-answer-aria'], STR.en['qc-turn'], STR.en['qc-prompt']]), rowOf('2.7') + rowOf('4.3'));
     // the stale state the sheet now asks a person to listen for (step 2.6) is what the page says (checked on the page in flow 1)
     ok('aria, the checklist, step 2.6: an edited line is "' + STR.en['sr-unchecked'] + '" and the feedback says "' + STR.en['stale-t'] + '"', inOrder(rowOf('2.6'), [STR.en['sr-unchecked'], STR.en['stale-t'], STR.en['stale-b']]), rowOf('2.6'));
   }
