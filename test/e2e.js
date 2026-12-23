@@ -30411,7 +30411,8 @@ async function trailChecks(browser) {
     const a = await at();
     await page.click('#rg-next'); await settle(page);
     const b = await at();
-    await page.evaluate(() => window.scrollBy(0, 260)); await settle(page);
+    // the question is drawn at random, and a short one ends the page before the row can reach the top (1 draw in 24): the page gets room to scroll
+    await page.evaluate(() => { document.body.style.paddingBottom = '600px'; window.scrollBy(0, 260); }); await settle(page);
     const c = await at();
     ok(N + ': a stop for each question, the pin on the current one, the ones behind it walked; for the eye only, beside the words "' + b.title + '"', a.hidden === 'true' && a.text === '' && a.marks === ['now'].concat(Array(8).fill('todo')).join(' ') && b.marks === ['walked', 'now'].concat(Array(7).fill('todo')).join(' ') && b.title === fill('en', 'rg-progress', { n: 2, count: 9 }), JSON.stringify([a, b]));
     ok(N + ': it stays in view while the question scrolls, inside the page' + (vp.width < 640 ? '; the question starts 16 px from the edge' : ''), c.top >= 0 && c.top <= 80 && c.right <= c.iw && !c.side && (vp.width >= 640 || a.left === 16), JSON.stringify([a, c]));
