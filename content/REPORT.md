@@ -75,7 +75,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `exp-evaluate` | exponential | 30 | 0 | 7 |
 | `exp-write-context` | exponential | 20 | 5 | 5 |
 | `exp-solve-table-graph` | exponential | 20 | 1 | 6 |
-| `seq-identify-type` | sequences | 37 | 4 | 4 |
+| `seq-identify-type` | sequences | 37 | 7 | 3 |
 | `seq-arith-term` | sequences | 20 | 0 | 0 |
 | `seq-arith-write` | sequences | 20 | 0 | 1 |
 | `seq-arith-find-n` | sequences | 20 | 1 | 0 |
@@ -91,7 +91,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `quad-complete-square` | quadratics | 20 | 0 | 2 |
 | `quad-formula-rational` | quadratics | 20 | 1 | 10 |
 | `quad-formula-irrational` | quadratics | 20 | 0 | 3 |
-| `quad-discriminant` | quadratics | 37 | 0 | 1 |
+| `quad-discriminant` | quadratics | 37 | 0 | 2 |
 | `quad-axis-vertex` | quadratics | 37 | 1 | 2 |
 | `quad-create-equation` | quadratics | 20 | 0 | 5 |
 | `stat-mean-median` | statistics | 42 | 0 | 0 |
@@ -216,13 +216,13 @@ No new mistake id was added in part 2: every planted mistake is a catalog id fro
 - `setup-wrong-operation`: 13
 - `shaded-wrong-side`: 7
 - `shift-direction`: 8
-- `sign-slip`: 179
+- `sign-slip`: 178
 - `slope-flipped`: 12
 - `special-case-mixup`: 17
 - `square-binomial`: 6
 - `substituted-same-equation`: 2
 - `vertex-sign`: 11
-- `word-setup`: 80
+- `word-setup`: 81
 - `zero-product`: 21
 
 ## Step-checking coverage
@@ -1462,7 +1462,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - mean = 86, median = 91 (compute-statistic: Two numbers are in the middle, 73 and 109. The median is halfway between them. / Hay dos números en el medio, 73 y 109. La mediana está justo entre los dos.)
 - **stat-two-way-table**, easy: Simplify 170 − (31 + 47 + 53)
   - 170 − 131 (read-table: The four boxes add up to 170. The three we know add up to 131. / Las cuatro casillas suman 170. Las tres que conocemos suman 131.)
-  - 39 (simplify-number: What is left goes in the empty box. / Lo que falta va en la casilla vacía.)
+  - 39 (simplify-number: What is left is the last box. / Lo que falta es la última casilla.)
 - **stat-two-way-table**, typical: Simplify 34/(34 + 51 + 43 + 42)
   - 34/170 (read-table: "Of all the animals" means the whole table, so add the four boxes: 170. / "De todos los animales" es la tabla completa, así que suma las cuatro casillas: 170.)
   - 1/5 (compute-statistic: 34 goes into 170 five times. / 34 cabe cinco veces en 170.)

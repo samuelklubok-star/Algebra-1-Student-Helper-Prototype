@@ -2786,7 +2786,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "No Algebra I standard names horizontal and vertical lines, so this is tagged to the graphing standards. A vertical line is not a function. AI-F.IF.7a covers only horizontal lines (y = k is a function); vertical lines (x = k) are covered only by AI-A.REI.10. Part 2: a zero slope is checked as arithmetic through a story with a numeric target; an undefined slope and the graph cannot be checked."
+    "reviewNotes": "No Algebra I standard names horizontal and vertical lines, so this is tagged to the graphing standards. A vertical line is not a function. AI-F.IF.7a covers only horizontal lines (y = k is a function); vertical lines (x = k) are covered only by AI-A.REI.10. Step A2: practice draws x = 3 and y = −5 on the grid, asks which slope is zero or undefined, and finds a missing coordinate."
   },
   {
     "id": "linf-point-on-line",
@@ -2822,7 +2822,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Merges the drafted sys-verify-point skill (checking a point in a system or an inequality) into this one, since it is the same substitution check repeated. No single standard names this; it is tagged with the standards it supports, including AI-A.CED.3 for “is this combination possible?” questions in context. It sits in this unit because the graphing, systems and inequality-graphing skills build on it. Part 2: the substitution is checked as arithmetic (Evaluate … for x = …) through a story; the yes / no decision is the student's."
+    "reviewNotes": "Merges the drafted sys-verify-point skill (checking a point in a system or an inequality) into this one, since it is the same substitution check repeated. No single standard names this; it is tagged with the standards it supports, including AI-A.CED.3 for “is this combination possible?” questions in context. It sits in this unit because the graphing, systems and inequality-graphing skills build on it. Step A2: practice asks for a missing coordinate and, as a pick with its reason, whether a point is on the line or solves an inequality or a system."
   },
   {
     "id": "linf-graph-intercepts",
@@ -3308,7 +3308,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Merges the drafted skill on subscript notation and sequences as functions (AI-F.IF.3), and includes the answer 'neither'. NY note on AI-F.IF.3: arithmetic and geometric sequences are written explicitly and only in subscript notation, with a domain of positive integers. Same idea as exp-linear-or-exp-table (equal differences vs. equal factors), on a list instead of a table; left unlinked so the units can be taught in either order. Part 2: the common difference or ratio is checked as arithmetic through a story with a numeric target; the classification itself (arithmetic or geometric) lives in the story and the hints."
+    "reviewNotes": "Merges the drafted skill on subscript notation and sequences as functions (AI-F.IF.3), and includes the answer 'neither'. NY note on AI-F.IF.3: arithmetic and geometric sequences are written explicitly and only in subscript notation, with a domain of positive integers. Same idea as exp-linear-or-exp-table (equal differences vs. equal factors), on a list instead of a table; left unlinked so the units can be taught in either order. Step A2: practice asks for the word (arithmetic, geometric or neither), the next terms and the common difference or ratio."
   },
   {
     "id": "seq-arith-term",
@@ -4300,7 +4300,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "In NY, two-way tables moved from grade 8 (old 8.SP.4) into Algebra I, so students may not have seen them before. Could split 'complete the table' from 'joint and marginal relative frequencies'. Part 2: one relative frequency is checked as a fraction or decimal through a story with a numeric target; the table itself cannot be entered."
+    "reviewNotes": "In NY, two-way tables moved from grade 8 (old 8.SP.4) into Algebra I, so students may not have seen them before. Could split 'complete the table' from 'joint and marginal relative frequencies'. Step A2: each problem gives the table in words and asks for a missing cell, a total or a relative frequency; the table itself cannot be drawn or entered."
   },
   {
     "id": "stat-conditional-association",
@@ -4334,7 +4334,7 @@
       }
     ],
     "engineSupport": "partial",
-    "reviewNotes": "Covers the last sentence of AI-S.ID.5 ('Recognize possible associations and trends in the data'). Could split conditional frequencies from judging an association. Part 2: one conditional relative frequency is checked as a fraction or decimal through a story; the association judgment is in the story and the hints."
+    "reviewNotes": "Covers the last sentence of AI-S.ID.5 ('Recognize possible associations and trends in the data'). Could split conditional frequencies from judging an association. Step A2: each problem gives the table in words and asks for a conditional relative frequency, the difference between two, or the count to expect with no association; the word 'association' itself is not judged."
   },
   {
     "id": "stat-scatter-association",

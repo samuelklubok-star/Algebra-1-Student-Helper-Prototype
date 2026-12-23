@@ -2059,6 +2059,38 @@ async function quickChecks(browser) {
     await page.click('#qc-region-go');
     const rs = await qcScreen(page);
     ok('quick: "Check this region": the same cards along that region\'s chain, under its name', rs.kind === 'card' && QC_CFG.spine.number.includes(rs.skill) && (await text(page, '.qc-region')) === 'Quick check: Numbers and roots', JSON.stringify(rs));
+    // (step A2) a region whose first skill is asked in words: the card's example and the question are the sentence a student
+    // reads, in the page's language, and the arithmetic behind it is nowhere on the page, for a screen reader neither
+    for (const L of [{ q: '', word: 'story', vp: null }, { q: '?lang=es', word: 'storyEs', vp: { width: 320, height: 800 } }]) {
+      const W = await newPage(browser, { mode: 'quick', query: L.q, viewport: L.vp }), wp = W.page;
+      for (const [u, want] of [['sequences', 'seq-identify-type'], ['linear-functions', 'linf-slope-points']]) {
+        await treeOpen(wp, QC_CFG.spine[u][0]);
+        await wp.click('#qc-region-go');
+        let met = null;
+        for (let i = 0; i < 12 && !met; i++) {
+          const sc = await qcScreen(wp);
+          if (sc.kind === 'card') {
+            const k = await wp.evaluate(() => (document.getElementById('qc-sample') || { dataset: {} }).dataset.key || ''), it = QC_ITEMS[Number((/:(\d+)$/.exec(k) || [])[1])];
+            const sample = it && it.ask ? { said: (await text(wp, '#qc-sample')) === it[L.word], hidden: await wp.evaluate((t) => document.getElementById('tree-diag').innerHTML.indexOf(t) >= 0, it.text.replace(/^\w+ /, '')) } : null;
+            await wp.click(i === 0 || sc.skill === want ? '#qc-can' : '#qc-not-sure');   // (the first card is the easy one; not sure on another skill is a step down the chain)
+            const q = await qcScreen(wp);
+            if (q.kind !== 'question') continue;   // (the first card is the easy one: "I can do this" goes on to the next card)
+            const qi = QC_ITEMS[Number((/:(\d+)$/.exec(q.key || '') || [])[1])];
+            if (qi && qi.ask) met = { skill: q.skill, sample, said: (await text(wp, '#qc-problem')) === qi[L.word], hidden: await wp.evaluate((t) => document.getElementById('tree-diag').innerHTML.indexOf(t) >= 0, qi.text.replace(/^\w+ /, '')), words: qi[L.word], wide: await wp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth) };
+            await qcRight(wp);
+          } else if (sc.kind === 'question') await qcRight(wp);
+          else if (sc.kind === 'anyway') await wp.click('#qc-skip');
+          else if (sc.kind === 'end') await wp.click('#qc-next');
+          else break;
+        }
+        ok('quick' + (L.q ? ', Spanish at 320 px' : '') + ': the ' + u + ' region check asks ' + (met && met.skill) + ' in words ("' + (met && met.words) + '"), its example too, and never shows the arithmetic behind them',
+          !!met && met.said && !met.hidden && !met.wide && (!met.sample || (met.sample.said && !met.sample.hidden)), JSON.stringify(met));
+        if (await wp.$('#qc-stop')) await wp.click('#qc-stop');
+        if (await wp.$('#qc-close')) await wp.click('#qc-close');
+      }
+      ok('quick' + (L.q ? ', Spanish' : '') + ': no page errors (questions in words)', W.errors.length === 0, W.errors.join(' | '));
+      await W.ctx.close();
+    }
     await page.click('#qc-stop');
     await page.click('#qc-resume');
     const rk = await qcScreen(page);
@@ -4254,9 +4286,10 @@ async function usedChecks(browser) {
     await usOffer({ p: 'Solve 2x + y = 4 for y', lines: LIT_Y }, { p: 'Solve 2x + y = 4 for x', lines: LIT_X }, '"… for y" then "… for x"', true);
     await usOffer({ p: 'Factor 6x + 9', lines: ['3(2x + 3)'] }, { p: 'Simplify 6x + 9', lines: ['6x + 9'] }, '"Factor 6x + 9" then "Simplify 6x + 9"', true);
     // pool-exp-evaluate-2 is "Simplify 900(0.9)²" and the story pool-exp-evaluate-4 evaluates 900(0.9)^t for t = 2
-    // (review finding 2-15 regenerated exp-evaluate; the pair before was -5 and the story -1)
+    // (review finding 2-15 regenerated exp-evaluate; the pair before was -5 and the story -1). Since step A2 the first is a
+    // warm-up, on which naming the skills is not offered (the win checks), so the same problem is typed in here
     const EV2 = PDATA.problems.find((p) => p.id === 'pool-exp-evaluate-2').solution;
-    await usOffer({ bank: ['number', 'pool-exp-evaluate-2'], lines: EV2 }, { bank: ['word', 'pool-exp-evaluate-4'], lines: EV2 }, 'bank pool-exp-evaluate-2, then the story pool-exp-evaluate-4 with the same numbers', true);
+    await usOffer({ p: 'Simplify 900(0.9)²', lines: EV2 }, { bank: ['word', 'pool-exp-evaluate-4'], lines: EV2 }, '"Simplify 900(0.9)²", then the story pool-exp-evaluate-4 with the same numbers', true);
     const EV = ['60(1.5)³', '60(3.375)', '202.5'];
     await usOffer({ p: 'Evaluate 60(1.5)^x for x = 3', lines: EV }, { p: 'Evaluate 60(1.5)^t for t = 3', lines: EV }, 'evaluated for x, then for t', true);
     await usOffer({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '3*x + 5*x + 4 = 20', lines: OWN_LINES }, '"3*x + 5*x + 4 = 20" is the same problem', false);
@@ -8622,14 +8655,14 @@ async function fixes2026Words(browser) {
       if (!(await page.$('#unl-offer'))) continue;
       await page.click('#unl-offer');
       for (let n = 0; n < 8 && await page.$('#unl-answer'); n++) {
-        const q = await page.$eval('#unl-problem', (e) => e.textContent), ph = await page.$eval('#unl-answer', (e) => e.placeholder);
+        const q = await page.$eval('#unl-problem', (e) => e.textContent), k0 = await page.$eval('#unl-problem', (e) => e.dataset.key), ph = await page.$eval('#unl-answer', (e) => e.placeholder);
         await page.fill('#unl-answer', '%%%');
         await page.press('#unl-answer', 'Enter');
         const note = await text(page, '#unl-note');
         seen.push({ q, ph, note });
         await page.fill('#unl-answer', /^Solve/.test(q) ? 'x = 999' : '9999');
         await page.press('#unl-answer', 'Enter');
-        if (await page.$('#unl-answer') && (await page.$eval('#unl-problem', (e) => e.textContent)) === q) await page.click('#unl-skip').catch(() => {});
+        if (await page.$('#unl-answer') && (await page.$eval('#unl-problem', (e) => e.dataset.key)) === k0) await page.click('#unl-skip').catch(() => {});
       }
       if (await page.$('#unl-close')) await page.click('#unl-close');
     }
@@ -24645,7 +24678,7 @@ let browser;
       await page.click('#diag-start');
       ok('check-up: question 1, focus on the answer box, labelled, with the problem', await page.evaluate(() => document.activeElement.id === 'diag-answer' &&
         document.getElementById('diag-count').textContent === 'Question 1 of up to 17' && document.activeElement.getAttribute('aria-label') === 'Your final answer' &&
-        document.getElementById('diag-problem').textContent.length > 5));
+        (document.getElementById('diag-story') || document.getElementById('diag-problem')).textContent.length > 5));
       await page.fill('#diag-answer', '%%%');
       await page.press('#diag-answer', 'Enter');
       ok('check-up: an answer it can\'t read: a kind note, the same question', (await text(page, '#tree-diag')).includes('I can’t read that yet.') &&   // (review: the example fits the question's shape, so only the first sentence is fixed)
@@ -28251,6 +28284,36 @@ async function winChecks(browser) {
       v.chipXp === XP.solvedWithHelp && v.chipXp > 0 && v.xpLine === fill(lang, 'game-xp-help', { n: XP.solvedWithHelp }) && v.total === null && x1 - x0 === XP.solvedWithHelp + XP.attempt && !!v.next && v.next.after === 'band', JSON.stringify(v));
     ok('win (' + lang + '), with help: the pips never stand with a bare "0 of 3": their caption says why this solve does not count and that the next ones can: "' + (v.pips && v.pips.words) + '"',
       !!v.pips && v.pips.n === 0 && v.pips.on === 0 && v.pips.why === 'help' && v.pips.words === STR[lang]['band-why-help'] && !/\b0\b/.test(v.pips.words) && v.own <= 2 && errors.length === 0, JSON.stringify(v.pips) + errors.join('|'));
+    await ctx.close();
+  }
+  // ---- C1b. a warm-up (step A2, `warmOnly`): plain arithmetic a skill leans on, "Simplify 14 − 5" under "arithmetic or
+  // geometric". It is solved and earns its XP like any other, and the pips' caption says in one kind line that it does not
+  // count for the skill yet, and nothing else on the card says it again; the skill's own question, solved next, is the
+  // first that counts. EN on a laptop, ES on a phone
+  for (const c of [{ lang: 'en', vp: { width: 1366, height: 768 } }, { lang: 'es', vp: { width: 390, height: 844 }, touch: true }]) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: c.vp, query: c.lang === 'es' ? '?lang=es' : '', touch: !!c.touch });
+    const WARM = PDATA.problems.find((p) => p.warmOnly && !p.story && p.skills[0] === 'seq-identify-type'), OWN = PDATA.problems.find((p) => !p.warmOnly && p.story && p.pool && p.skills[0] === 'seq-identify-type' && !/geometric\?/.test(p.story));
+    const openPool = async (p) => {
+      await page.evaluate((t) => { for (let q = document.getElementById('tab-' + t); q; q = q.parentElement) if (q.tagName === 'DETAILS' && !q.open) q.open = true; }, p.story ? 'word' : p.topic);
+      await page.click('#tab-' + (p.story ? 'word' : p.topic));
+      if (!(await page.$('.problem-btn[data-id="' + p.id + '"]:visible'))) await page.click('#more-practice');
+      await page.click('.problem-btn[data-id="' + p.id + '"]');
+    };
+    const work = async (p) => { for (let i = 0; i < p.solution.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, p.solution[i]); } await page.click('#btn-check'); await page.waitForSelector('#feedback-body > .solved-band'); await settle(page); };
+    const says = STR[c.lang]['band-why-warm'], tag = 'win (' + c.lang + ', ' + c.vp.width + ' px), a warm-up: ';
+    const x0 = await hudXp(page);
+    await openPool(WARM); await work(WARM);
+    const v = await band(page);
+    ok(tag + '"' + WARM.text + '" solved alone: the caption beside the pips says why it does not count ("' + (v.pips && v.pips.words) + '"), none of the ' + (v.pips && v.pips.need) + ' pips is on',
+      !!v.pips && v.pips.why === 'warm' && v.pips.words === says && v.pips.n === 0 && v.pips.on === 0 && v.own <= 2 && v.block === null && !v.wide, JSON.stringify(v.pips));
+    const once = await page.evaluate((w) => ({ card: document.getElementById('feedback').innerText.split(w).length - 1, strip: (document.getElementById('tree-strip') || {}).innerText || '', naming: !!document.querySelector('#us-wait, [data-fk="nm-open"]') }), says);
+    ok(tag + 'the card says it once, "What you just practiced" has no count for it, and naming its skills is not offered', once.card === 1 && !/\b[0-9] (of|de) [0-9]\b/.test(once.strip) && !once.naming, JSON.stringify(once));
+    const x1 = await hudXp(page);
+    ok(tag + 'the solve earns what any solve does: +' + XP.solvedAlone + ' for it and +' + XP.attempt + ' for the first Check (' + x0 + ' to ' + x1 + ')', v.chipXp === XP.solvedAlone && x1 - x0 === XP.solvedAlone + XP.attempt, JSON.stringify([x0, x1, v.chipXp]));
+    await openPool(OWN); await work(OWN);
+    const w = await band(page);
+    ok(tag + 'then the skill\'s own question ("' + OWN.story.slice(0, 60) + '…"): it counts, and it is the first that does (' + (w.pips && w.pips.n) + ' of ' + (w.pips && w.pips.need) + ': "' + (w.pips && w.pips.words) + '")',
+      !!w.pips && w.pips.n === 1 && w.pips.on === 1 && w.pips.why === null && w.pips.words !== says && errors.length === 0, JSON.stringify(w.pips) + errors.join('|'));
     await ctx.close();
   }
   // ---- C2. "Today's session": line 1 done for her. The caption says so; ONE Next in the window (the band's; the

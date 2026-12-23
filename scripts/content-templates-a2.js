@@ -35,10 +35,11 @@ const both = (r, a, b) => (r() < 0.5 ? a : b);
 // ======================================================================= sequences: which kind is it?
 const LIST = (a, step, mult, k) => Array.from({ length: k }, (_, i) => (mult ? a * Math.pow(step, i) : a + i * step));
 const show = (L) => L.map((v) => dec(v)).join(', ');
-// a list of terms that adds or multiplies, whole numbers all the way (down: it gets smaller)
-function terms(r, k, down) {
-  if (r() < 0.5) {   // the same number added
-    const d = ri(r, 3, 12) * (down ? -1 : 1), a = down ? ri(r, 60, 95) : ri(r, 2, 20);
+// a list of terms that adds or multiplies (mult; either way when it is not given), whole numbers all the way (down: it
+// gets smaller). The word problems say which, so a skill's set holds every answer and no one word is right each time
+function terms(r, k, down, mult) {
+  if (mult == null ? r() < 0.5 : !mult) {   // the same number added
+    const d = ri(r, 3, 12) * (down ? -1 : 1), a = down ? ri(r, 60, 95) : ri(r, 8, 20);
     return { mult: false, step: d, L: LIST(a, d, false, k) };
   }
   if (down) { const q = pick(r, [2, 3]), last = ri(r, 1, 4); const L = LIST(last, q, true, k).reverse(); return { mult: true, step: 1 / q, div: q, L }; }
@@ -53,11 +54,11 @@ const pairs = (t, k) => Array.from({ length: k - 1 }, (_, i) => (t.mult ? `${dec
 const onward = (t, x) => (t.mult ? (t.div ? `${x}/${t.div}` : `${x} · ${t.step}`) : t.step < 0 ? `${x} ${M} ${-t.step}` : `${x} + ${t.step}`);
 T['seq-identify-type'] = [
   { name: 'arithmetic or geometric', level: 1, topic: 'exponential', own: true, practiceOnly: true, moves: ['compare', 'classify'], make(r) {
-    const t = terms(r, 4, false);
+    const t = terms(r, 4, false, true);
     return { text: seqText(t.L), solution: [kind(t)], sample: [otherKind(t)], mistake: 'add-vs-multiply' };
   } },
   { name: 'rows or views', level: 1, topic: 'word', word: true, own: true, practiceOnly: true, moves: ['compare', 'classify'], make(r) {
-    const t = terms(r, 4, false), [a, b, c, d] = t.L;
+    const t = terms(r, 4, false, r() < 0.2), [a, b, c, d] = t.L;
     const s = t.mult ? ['Views on a video', 'Las vistas de un video', `A video gets ${a} views in hour 1, ${b} in hour 2, ${c} in hour 3 and ${d} in hour 4. Is the sequence of views arithmetic or geometric?`,
       `Un video recibe ${a} vistas en la hora 1, ${b} en la hora 2, ${c} en la hora 3 y ${d} en la hora 4. ¿La sucesión de vistas es aritmética o geométrica?`]
       : ['Seats in a theater', 'Los asientos de un teatro', `In a theater, row 1 has ${a} seats, row 2 has ${b}, row 3 has ${c} and row 4 has ${d}. Is the sequence of seats arithmetic or geometric?`,
@@ -85,12 +86,9 @@ T['seq-identify-type'] = [
       `Simplify ${onward(t, last)}${uses(pairs(t, 4))}`, [onward(t, last), dec(t.L[4])], [last], 'word-setup');
   } },
   { name: 'arithmetic, geometric or neither', level: 3, topic: 'exponential', own: true, practiceOnly: true, moves: ['compare', 'classify'], make(r) {
-    if (r() < 0.5) {   // neither: the steps grow (1, 2, 3, …), or the terms are squares
-      const a = ri(r, 2, 9), g = ri(r, 2, 5), L = both(r, [a, a + g, a + 2 * g + 1, a + 3 * g + 3], [a * a, (a + 1) * (a + 1), (a + 2) * (a + 2), (a + 3) * (a + 3)]);
-      return { text: seqText(L, true), solution: ['neither'], sample: ['arithmetic'], mistake: 'add-vs-multiply' };
-    }
-    const t = terms(r, 4, r() < 0.5);
-    return { text: seqText(t.L, true), solution: [kind(t)], sample: [otherKind(t)], mistake: 'add-vs-multiply' };
+    // neither: the steps grow (1, 2, 3, …), or the terms are squares
+    const a = ri(r, 2, 9), g = ri(r, 2, 5), L = both(r, [a, a + g, a + 2 * g + 1, a + 3 * g + 3], [a * a, (a + 1) * (a + 1), (a + 2) * (a + 2), (a + 3) * (a + 3)]);
+    return { text: seqText(L, true), solution: ['neither'], sample: ['arithmetic'], mistake: 'add-vs-multiply' };
   } },
   { name: 'two terms past the list', level: 3, topic: 'word', word: true, own: true, moves: ['compare', 'simplify-number'], make(r) {
     const t = terms(r, 6, false), L = t.L.slice(0, 4), last = dec(L[3]), one = onward(t, last);
@@ -103,7 +101,7 @@ T['seq-identify-type'] = [
     if (mult) {
       const k = pick(r, [3, 4, 5, 6, 8, 10]), L = [k * 32, k * 16, k * 8, k * 4], one = `${k * 4}/2`;
       return ask('A bouncing ball', 'Una pelota que rebota', `A ball bounces ${L[0]} cm high, then ${L[1]} cm, then ${L[2]} cm, then ${L[3]} cm. If the pattern goes on, how high is bounce 6?`, `Una pelota rebota ${L[0]} cm de alto, luego ${L[1]} cm, luego ${L[2]} cm y luego ${L[3]} cm. Si el patrón sigue, ¿qué altura tiene el rebote 6?`,
-        `Simplify ${k * 4}/2/2${uses([`${L[1]}/${L[0]}`, `${L[2]}/${L[1]}`, `${L[3]}/${L[2]}`, `${L[0]}/${L[1]}`, `${L[1]}/${L[2]}`, `${L[2]}/${L[3]}`, one])}`, [`${k * 2}/2`, n(k)], [`${k * 4} ${M} ${k * 4}`, '0'], 'add-vs-multiply');
+        `Simplify ${k * 4}/2/2${uses([`${L[1]}/${L[0]}`, `${L[2]}/${L[1]}`, `${L[3]}/${L[2]}`, `${L[0]}/${L[1]}`, `${L[1]}/${L[2]}`, `${L[2]}/${L[3]}`, one])}`, [`${k * 4}/2/2`, `${k * 2}/2`, n(k)], [`${k * 4} ${M} ${k * 4}`, '0'], 'add-vs-multiply');
     }
     const d = ri(r, 2, 4), a = ri(r, 26, 40), L = LIST(a, -d, false, 4), one = `${L[3]} ${M} ${d}`;
     return ask('A burning candle', 'Una vela encendida', `A candle is ${L[0]} cm tall after 1 hour, ${L[1]} cm after 2 hours, ${L[2]} cm after 3 hours and ${L[3]} cm after 4 hours. If the pattern goes on, how tall is it after 6 hours?`, `Una vela mide ${L[0]} cm después de 1 hora, ${L[1]} cm después de 2 horas, ${L[2]} cm después de 3 horas y ${L[3]} cm después de 4 horas. Si el patrón sigue, ¿cuánto mide después de 6 horas?`,
@@ -214,10 +212,10 @@ T['stat-two-way-table'] = [
   } }
 ];
 T['stat-two-way-table'].examples = [
-  { level: 'easy', problem: 'Simplify 170 − (31 + 47 + 53)', story: 'A two-way table shows 170 songs. Rock: 31 old, 47 new. Jazz: 53 old, and the box for new is empty. What goes in it?', storyEs: 'Una tabla de doble entrada muestra 170 canciones. Rock: 31 viejas, 47 nuevas. Jazz: 53 viejas, y la casilla de nuevas está vacía. ¿Qué va en ella?', steps: [
+  { level: 'easy', problem: 'Simplify 170 − (31 + 47 + 53)', story: 'A two-way table of 170 songs shows 31 old rock songs, 47 new rock songs and 53 old jazz songs. How many are new jazz songs?', storyEs: 'Una tabla de doble entrada de 170 canciones muestra 31 de rock viejo, 47 de rock nuevo y 53 de jazz viejo. ¿Cuántas son de jazz nuevo?', steps: [
     { line: '170 − 131', move: 'read-table', why: 'The four boxes add up to 170. The three we know add up to 131.', whyEs: 'Las cuatro casillas suman 170. Las tres que conocemos suman 131.' },
-    { line: '39', move: 'simplify-number', why: 'What is left goes in the empty box.', whyEs: 'Lo que falta va en la casilla vacía.' }] },
-  { level: 'typical', problem: 'Simplify 34/(34 + 51 + 43 + 42)', story: 'At a shelter, 34 dogs are young and 51 are old. 43 cats are young and 42 are old. What fraction of all the animals are young dogs?', storyEs: 'En un refugio, 34 perros son jóvenes y 51 son viejos. 43 gatos son jóvenes y 42 son viejos. ¿Qué fracción de todos los animales son perros jóvenes?', steps: [
+    { line: '39', move: 'simplify-number', why: 'What is left is the last box.', whyEs: 'Lo que falta es la última casilla.' }] },
+  { level: 'typical', problem: 'Simplify 34/(34 + 51 + 43 + 42)', story: 'A shelter has 34 young dogs, 51 old dogs, 43 young cats and 42 old cats. What fraction of all the animals are young dogs?', storyEs: 'Un refugio tiene 34 perros jóvenes, 51 perros viejos, 43 gatos jóvenes y 42 gatos viejos. ¿Qué fracción de todos los animales son perros jóvenes?', steps: [
     { line: '34/170', move: 'read-table', why: '"Of all the animals" means the whole table, so add the four boxes: 170.', whyEs: '"De todos los animales" es la tabla completa, así que suma las cuatro casillas: 170.' },
     { line: '1/5', move: 'compute-statistic', why: '34 goes into 170 five times.', whyEs: '34 cabe cinco veces en 170.' }] },
   { level: 'harder', problem: 'Simplify (57 + 79)/(57 + 113 + 79 + 151)', story: 'A store sells 57 red hats, 113 blue hats, 79 red scarves and 151 blue scarves. What part of everything it sells is red, as a decimal?', storyEs: 'Una tienda vende 57 gorros rojos, 113 gorros azules, 79 bufandas rojas y 151 bufandas azules. ¿Qué parte de todo lo que vende es roja, como decimal?', steps: [
@@ -297,10 +295,10 @@ T['stat-conditional-association'] = [
   } }
 ];
 T['stat-conditional-association'].examples = [
-  { level: 'easy', problem: 'Simplify 34/(34 + 51)', story: 'At a shelter, 34 dogs are young and 51 are old. 43 cats are young and 42 are old. What fraction of the dogs are young?', storyEs: 'En un refugio, 34 perros son jóvenes y 51 son viejos. 43 gatos son jóvenes y 42 son viejos. ¿Qué fracción de los perros son jóvenes?', steps: [
+  { level: 'easy', problem: 'Simplify 34/(34 + 51)', story: 'A shelter has 34 young dogs, 51 old dogs, 43 young cats and 42 old cats. What fraction of the dogs are young?', storyEs: 'Un refugio tiene 34 perros jóvenes, 51 perros viejos, 43 gatos jóvenes y 42 gatos viejos. ¿Qué fracción de los perros es joven?', steps: [
     { line: '34/85', move: 'read-table', why: '"Of the dogs" means only the dogs count: 34 + 51 is 85.', whyEs: '"De los perros" quiere decir que solo cuentan los perros: 34 + 51 es 85.' },
     { line: '2/5', move: 'compute-statistic', why: '34 and 85 both divide by 17.', whyEs: '34 y 85 se dividen los dos entre 17.' }] },
-  { level: 'typical', problem: 'Simplify 57/(57 + 133)', story: 'A store sells 57 red hats and 19 blue hats. It sells 133 red scarves and 31 blue scarves. Of the red things, what part are hats, as a decimal?', storyEs: 'Una tienda vende 57 gorros rojos y 19 gorros azules. Vende 133 bufandas rojas y 31 bufandas azules. De las cosas rojas, ¿qué parte son gorros, como decimal?', steps: [
+  { level: 'typical', problem: 'Simplify 57/(57 + 133)', story: 'A store sells 57 red hats, 19 blue hats, 133 red scarves and 31 blue scarves. Of the red things, what part are hats, as a decimal?', storyEs: 'Una tienda vende 57 gorros rojos, 19 gorros azules, 133 bufandas rojas y 31 bufandas azules. De las cosas rojas, ¿qué parte son gorros, como decimal?', steps: [
     { line: '57/190', move: 'read-table', why: '"Of the red things" means only red counts: 57 + 133 is 190.', whyEs: '"De las cosas rojas" quiere decir que solo cuenta lo rojo: 57 + 133 es 190.' },
     { line: '0.3', move: 'compute-statistic', why: 'Divide the part by that total to get a decimal.', whyEs: 'Divide la parte entre ese total para tener un decimal.' }] },
   { level: 'harder', problem: 'Simplify 147/(147 + 63) − 171/(171 + 129)', story: '147 of 210 day trips and 171 of 300 night trips are on time. By how much is being on time more common in the day?', storyEs: '147 de 210 viajes de día y 171 de 300 viajes de noche llegan a tiempo. ¿Por cuánto es más común llegar a tiempo de día?', steps: [
@@ -441,7 +439,7 @@ T['linf-slope-points'] = [
   } },
   { name: 'a table, x by ones', level: 1, topic: 'word', word: true, own: true, moves: ['read-table', 'simplify-number'], make(r) {
     const x1 = ri(r, 2, 5), m = ri(r, 3, 9), y1 = ri(r, 1, 12), P = [0, 1, 2].map((i) => [x1 + i, y1 + m * i]), [xs, ys] = table(P);
-    return ask('A table of values', 'Una tabla de valores', `A line has these values. x: ${xs}. y: ${ys}. What is its slope?`, `Una recta tiene estos valores. x: ${xs}. y: ${ys}. ¿Cuál es su pendiente?`,
+    return ask('A table of values', 'Una tabla de valores', `The table of a line shows x: ${xs} and y: ${ys}. What is its slope?`, `La tabla de una recta muestra x: ${xs} e y: ${ys}. ¿Cuál es su pendiente?`,
       `Simplify ${slopeT(P[0][0], P[0][1], P[1][0], P[1][1])}${uses(rowUses(P))}`, slopeSteps(P[0][0], P[0][1], P[1][0], P[1][1]), [`${y1}/${x1}`], 'word-setup');
   } },
   { name: 'a falling line', level: 2, topic: 'word', word: true, own: true, moves: ['substitute', 'simplify-number'], make(r) {
@@ -451,7 +449,7 @@ T['linf-slope-points'] = [
   } },
   { name: 'a table, x by jumps', level: 2, topic: 'word', word: true, own: true, moves: ['read-table', 'simplify-number'], make(r) {
     const x1 = ri(r, 1, 4), dx = ri(r, 2, 5), m = ri(r, 2, 6), y1 = ri(r, 1, 12), P = [0, 1, 2].map((i) => [x1 + dx * i, y1 + m * dx * i]), [xs, ys] = table(P);
-    return ask('A table that skips', 'Una tabla que salta', `A line has these values. x: ${xs}. y: ${ys}. What is its slope?`, `Una recta tiene estos valores. x: ${xs}. y: ${ys}. ¿Cuál es su pendiente?`,
+    return ask('A table that skips', 'Una tabla que salta', `The table of a line shows x: ${xs} and y: ${ys}. What is its slope?`, `La tabla de una recta muestra x: ${xs} e y: ${ys}. ¿Cuál es su pendiente?`,
       `Simplify ${slopeT(P[0][0], P[0][1], P[1][0], P[1][1])}${uses(rowUses(P))}`, slopeSteps(P[0][0], P[0][1], P[1][0], P[1][1]), [rise(P[1][1], P[0][1]), n(m * dx)], 'word-setup', 1);
   } },
   { name: 'gigabytes and dollars', level: 2, topic: 'word', word: true, own: true, moves: ['read-table', 'unit-rate'], make(r) {
@@ -466,7 +464,7 @@ T['linf-slope-points'] = [
   } },
   { name: 'a table with uneven jumps', level: 3, topic: 'word', word: true, own: true, moves: ['read-table', 'simplify-number'], make(r) {
     const x1 = ri(r, 0, 3), g = [ri(r, 2, 3), ri(r, 4, 6)], m = pick(r, [-1, 1]) * ri(r, 2, 5), y1 = ri(r, 1, 30), P = [[x1, y1], [x1 + g[0], y1 + m * g[0]], [x1 + g[0] + g[1], y1 + m * (g[0] + g[1])]], [xs, ys] = table(P);
-    return ask('A table with uneven steps', 'Una tabla con pasos desiguales', `A line has these values. x: ${xs}. y: ${ys}. What is its slope?`, `Una recta tiene estos valores. x: ${xs}. y: ${ys}. ¿Cuál es su pendiente?`,
+    return ask('A table with uneven steps', 'Una tabla con pasos desiguales', `The table of a line shows x: ${xs} and y: ${ys}. What is its slope?`, `La tabla de una recta muestra x: ${xs} e y: ${ys}. ¿Cuál es su pendiente?`,
       `Simplify ${slopeT(P[0][0], P[0][1], P[1][0], P[1][1])}${uses(rowUses(P))}`, slopeSteps(P[0][0], P[0][1], P[1][0], P[1][1]), [rise(P[1][1], P[0][1]), n(m * g[0])], 'word-setup', 1);
   } },
   { name: 'the point still missing', level: 3, topic: 'word', word: true, own: true, moves: ['substitute', 'simplify-number'], make(r) {
@@ -479,7 +477,7 @@ T['linf-slope-points'].examples = [
   { level: 'easy', problem: 'Simplify (71 − 17)/(13 − 7)', story: 'A line passes through (7, 17) and (13, 71). What is its slope?', storyEs: 'Una recta pasa por (7, 17) y (13, 71). ¿Cuál es su pendiente?', steps: [
     { line: '54/6', move: 'substitute', why: 'From one point to the other, y goes up 54 while x goes up 6.', whyEs: 'De un punto al otro, y sube 54 mientras x sube 6.' },
     { line: '9', move: 'simplify-number', why: 'Slope is the change in y for each step of 1 in x.', whyEs: 'La pendiente es el cambio en y por cada paso de 1 en x.' }] },
-  { level: 'typical', problem: 'Simplify (43 − 85)/(18 − 12)', story: 'A line has these values. x: 12, 18, 24. y: 85, 43, 1. What is its slope?', storyEs: 'Una recta tiene estos valores. x: 12, 18, 24. y: 85, 43, 1. ¿Cuál es su pendiente?', steps: [
+  { level: 'typical', problem: 'Simplify (43 − 85)/(18 − 12)', story: 'The table of a line shows x: 12, 18, 24 and y: 85, 43, 1. What is its slope?', storyEs: 'La tabla de una recta muestra x: 12, 18, 24 e y: 85, 43, 1. ¿Cuál es su pendiente?', steps: [
     { line: '−42/6', move: 'read-table', why: 'Look at both rows: y drops by 42 each time x goes up by 6.', whyEs: 'Mira las dos filas: y baja 42 cada vez que x sube 6.' },
     { line: '−7', move: 'simplify-number', why: 'x moves by 6, not by 1, so divide by 6.', whyEs: 'x avanza 6, no 1, así que divide entre 6.' }] },
   { level: 'harder', problem: 'Simplify (17 − (−16))/(11 − (−13))', story: 'A line passes through (−13, −16) and (11, 17). What is its slope?', storyEs: 'Una recta pasa por (−13, −16) y (11, 17). ¿Cuál es su pendiente?', steps: [
@@ -601,7 +599,7 @@ T['linf-point-on-line'] = [
   } },
   { name: 'does it solve both', level: 3, topic: 'word', word: true, own: true, practiceOnly: true, moves: ['substitute', 'check-answer', 'interpret'], make(r) {
     const x = ri(r, 2, 7), y = ri(r, 1, 6), a = ri(r, 2, 4), s1 = x + y, s2 = a * x - y, which = ri(r, 0, 2), e1 = which === 1 ? s1 + pick(r, [2, 3]) : s1, e2 = which === 2 ? s2 + pick(r, [1, 2]) : s2; if (x === y || !s2 || y + x === y * 2) return null;
-    const o = [{ en: 'yes, because it makes both equations true', es: 'sí, porque hace ciertas las dos ecuaciones' }, { en: 'no, because only the second equation is true', es: 'no, porque solo la segunda ecuación es cierta' }, { en: 'no, because only the first equation is true', es: 'no, porque solo la primera ecuación es cierta' }, { en: 'no, because neither equation is true for it', es: 'no, porque ninguna de las ecuaciones es cierta' }];
+    const o = [{ en: 'yes, because it makes both equations true', es: 'sí, porque hace ciertas las dos ecuaciones' }, { en: `no, because only ${a}x ${M} y = ${n(e2)} is true for it`, es: `no, porque solo ${a}x ${M} y = ${n(e2)} es cierta` }, { en: `no, because only x + y = ${e1} is true for it`, es: `no, porque solo x + y = ${e1} es cierta` }, { en: 'no, because neither equation is true for it', es: 'no, porque ninguna de las ecuaciones es cierta' }];
     return mcStory(r, 'Does it solve both', 'Resuelve las dos', `Is ${pt(x, y)} the solution of the system x + y = ${e1} and ${a}x ${M} y = ${n(e2)}?`, `¿Es ${pt(x, y)} la solución del sistema x + y = ${e1} y ${a}x ${M} y = ${n(e2)}?`,
       { skill: 'linf-point-on-line', en: 'Is it the solution?', es: '¿Es la solución?', key: o[which], wrong: [Object.assign({ tag: 'word-setup' }, which ? o[0] : o[3])].concat(o.filter((q, i) => i !== which && i !== (which ? 0 : 3))),
         why: `x + y is ${s1}, and ${a}x ${M} y is ${n(s2)}. A solution has to fit every equation.`, whyEs: `x + y es ${s1}, y ${a}x ${M} y es ${n(s2)}. Una solución tiene que cumplir todas las ecuaciones.` });
@@ -741,8 +739,8 @@ function abc(r, aLo, aHi, cSign) {
   return { a, b, c, D: b * b - 4 * a * c };
 }
 const how = (r, q, title, titleEs) => {
-  const D2 = q.b * q.b + 4 * q.a * q.c, count = q.D > 0 ? 'two' : q.D < 0 ? 'none' : 'one', es = { two: 'dos', none: 'ninguna', one: 'una' }, say = (c, d) => ({ en: `${c}, because b² ${M} 4ac is ${n(d)}`, es: `${es[c]}, porque b² ${M} 4ac es ${n(d)}` });
-  const flip = D2 > 0 ? 'two' : D2 < 0 ? 'none' : 'one', others = ['two', 'one', 'none'].filter((x) => x !== count);
+  const D2 = q.b * q.b + 4 * q.a * q.c, count = q.D > 0 ? 2 : q.D < 0 ? 0 : 1, say = (c, d) => ({ en: `${c}, because b² ${M} 4ac is ${n(d)}`, es: `${c}, porque b² ${M} 4ac es ${n(d)}` });
+  const flip = D2 > 0 ? 2 : D2 < 0 ? 0 : 1, others = [2, 1, 0].filter((x) => x !== count);
   return mcStory(r, title, titleEs, `How many real solutions does ${quad(q.a, q.b, q.c)} have?`, `¿Cuántas soluciones reales tiene ${quad(q.a, q.b, q.c)}?`,
     { skill: 'quad-discriminant', en: 'How many real solutions?', es: '¿Cuántas soluciones reales?', key: say(count, q.D), wrong: [Object.assign({ tag: 'discriminant-sign' }, say(flip, D2)), say(others[0], q.D), say(others[1], q.D)],
       why: q.D > 0 ? `${n(q.D)} is more than 0, so it has two different square roots, and each gives a solution.` : q.D < 0 ? `${n(q.D)} is less than 0, and no real number squares to a negative.` : 'The discriminant is 0, so + and − give the same solution.',
@@ -755,7 +753,8 @@ T['quad-discriminant'] = [
       `Simplify ${discText(q.a, q.b, q.c)}`, [discText(q.a, q.b, q.c), discMid(q.a, q.b, q.c), n(q.D)], [discText(q.a, q.b, q.c), `${q.b * q.b} ${-4 * q.a * q.c >= 0 ? M + ' ' + -4 * q.a * q.c : '+ ' + 4 * q.a * q.c}`], 'sign-slip');
   } },
   { name: 'how many solutions', level: 1, topic: 'word', word: true, own: true, practiceOnly: true, moves: ['substitute', 'classify', 'interpret'], make(r) {
-    const q = abc(r, 1, 1, 1); return q.D ? how(r, q, 'How many real solutions', 'Cuántas soluciones reales') : null;
+    // (the three questions of this kind: two solutions here, none at level 2, one at level 3, so no one word is right each time)
+    const q = abc(r, 1, 1, 1); return q.D > 0 ? how(r, q, 'How many real solutions', 'Cuántas soluciones reales') : null;
   } },
   { name: 'a negative middle number', level: 1, topic: 'word', word: true, own: true, moves: ['substitute', 'power', 'simplify-number'], make(r) {
     const b = -ri(r, 3, 9), c = ri(r, 1, 8), D = b * b - 4 * c; if (!D) return null;
@@ -768,7 +767,7 @@ T['quad-discriminant'] = [
       `Simplify ${discText(q.a, q.b, q.c)}`, [discText(q.a, q.b, q.c), discMid(q.a, q.b, q.c), n(q.D)], [discText(q.a, q.b, q.c), `${q.b * q.b} ${M} ${-4 * q.a * q.c}`], 'sign-slip');
   } },
   { name: 'how many, with a number in front', level: 2, topic: 'word', word: true, own: true, practiceOnly: true, moves: ['substitute', 'classify', 'interpret'], make(r) {
-    const q = abc(r, 2, 4, 1); return q.D < 0 || q.D > 0 ? how(r, q, 'Count the real solutions', 'Cuenta las soluciones reales') : null;
+    const q = abc(r, 2, 4, 1); return q.D < 0 ? how(r, q, 'Count the real solutions', 'Cuenta las soluciones reales') : null;
   } },
   { name: 'below zero or not', level: 2, topic: 'word', word: true, own: true, moves: ['substitute', 'power', 'simplify-number'], make(r) {
     const q = abc(r, 2, 4, 1); if (q.D >= 0 || Math.abs(q.b) < 2) return null;
@@ -786,8 +785,8 @@ T['quad-discriminant'] = [
       `Solve (${b})² ${M} 4(${a})k = 0`, [`(${b})² ${M} 4(${a})k = 0`, `${b * b} ${M} ${4 * a}k = 0`, `${M}${4 * a}k = ${n(-b * b)}`, `k = ${k}`], [`(${b})² ${M} 4(${a})k = 0`, `${b * b} ${M} ${4 * a}k = 0`, `${M}${4 * a}k = ${b * b}`], 'move-term-sign');
   } },
   { name: 'how many, one is possible', level: 3, topic: 'word', word: true, own: true, practiceOnly: true, moves: ['substitute', 'classify', 'interpret'], make(r) {
-    const h = nz(r, -6, 6), one = r() < 0.6, c = h * h + (one ? 0 : pick(r, [-3, 2, 4])); if (c <= 0) return null;
-    return how(r, { a: 1, b: -2 * h, c, D: 4 * h * h - 4 * c }, 'Two, one or none', 'Dos, una o ninguna');
+    const h = nz(r, -8, 8), a = pick(r, [1, 1, 4]), k = a === 4 ? 2 : 1; if (Math.abs(h) < 2 || (a === 4 && h % 2 === 0)) return null;
+    return how(r, { a, b: -2 * h * k, c: h * h, D: 0 }, 'Two, one or none', 'Dos, una o ninguna');
   } }
 ];
 T['quad-discriminant'].examples = [

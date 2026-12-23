@@ -1804,8 +1804,8 @@
    {
     "level": "typical",
     "problem": "Simplify (43 − 85)/(18 − 12)",
-    "story": "A line has these values. x: 12, 18, 24. y: 85, 43, 1. What is its slope?",
-    "storyEs": "Una recta tiene estos valores. x: 12, 18, 24. y: 85, 43, 1. ¿Cuál es su pendiente?",
+    "story": "The table of a line shows x: 12, 18, 24 and y: 85, 43, 1. What is its slope?",
+    "storyEs": "La tabla de una recta muestra x: 12, 18, 24 e y: 85, 43, 1. ¿Cuál es su pendiente?",
     "steps": [
      {
       "line": "−42/6",
@@ -3892,8 +3892,8 @@
    {
     "level": "easy",
     "problem": "Simplify 170 − (31 + 47 + 53)",
-    "story": "A two-way table shows 170 songs. Rock: 31 old, 47 new. Jazz: 53 old, and the box for new is empty. What goes in it?",
-    "storyEs": "Una tabla de doble entrada muestra 170 canciones. Rock: 31 viejas, 47 nuevas. Jazz: 53 viejas, y la casilla de nuevas está vacía. ¿Qué va en ella?",
+    "story": "A two-way table of 170 songs shows 31 old rock songs, 47 new rock songs and 53 old jazz songs. How many are new jazz songs?",
+    "storyEs": "Una tabla de doble entrada de 170 canciones muestra 31 de rock viejo, 47 de rock nuevo y 53 de jazz viejo. ¿Cuántas son de jazz nuevo?",
     "steps": [
      {
       "line": "170 − 131",
@@ -3904,8 +3904,8 @@
      {
       "line": "39",
       "move": "simplify-number",
-      "why": "What is left goes in the empty box.",
-      "whyEs": "Lo que falta va en la casilla vacía."
+      "why": "What is left is the last box.",
+      "whyEs": "Lo que falta es la última casilla."
      }
     ],
     "pool": true
@@ -3913,8 +3913,8 @@
    {
     "level": "typical",
     "problem": "Simplify 34/(34 + 51 + 43 + 42)",
-    "story": "At a shelter, 34 dogs are young and 51 are old. 43 cats are young and 42 are old. What fraction of all the animals are young dogs?",
-    "storyEs": "En un refugio, 34 perros son jóvenes y 51 son viejos. 43 gatos son jóvenes y 42 son viejos. ¿Qué fracción de todos los animales son perros jóvenes?",
+    "story": "A shelter has 34 young dogs, 51 old dogs, 43 young cats and 42 old cats. What fraction of all the animals are young dogs?",
+    "storyEs": "Un refugio tiene 34 perros jóvenes, 51 perros viejos, 43 gatos jóvenes y 42 gatos viejos. ¿Qué fracción de todos los animales son perros jóvenes?",
     "steps": [
      {
       "line": "34/170",
@@ -3957,8 +3957,8 @@
    {
     "level": "easy",
     "problem": "Simplify 34/(34 + 51)",
-    "story": "At a shelter, 34 dogs are young and 51 are old. 43 cats are young and 42 are old. What fraction of the dogs are young?",
-    "storyEs": "En un refugio, 34 perros son jóvenes y 51 son viejos. 43 gatos son jóvenes y 42 son viejos. ¿Qué fracción de los perros son jóvenes?",
+    "story": "A shelter has 34 young dogs, 51 old dogs, 43 young cats and 42 old cats. What fraction of the dogs are young?",
+    "storyEs": "Un refugio tiene 34 perros jóvenes, 51 perros viejos, 43 gatos jóvenes y 42 gatos viejos. ¿Qué fracción de los perros es joven?",
     "steps": [
      {
       "line": "34/85",
@@ -3978,8 +3978,8 @@
    {
     "level": "typical",
     "problem": "Simplify 57/(57 + 133)",
-    "story": "A store sells 57 red hats and 19 blue hats. It sells 133 red scarves and 31 blue scarves. Of the red things, what part are hats, as a decimal?",
-    "storyEs": "Una tienda vende 57 gorros rojos y 19 gorros azules. Vende 133 bufandas rojas y 31 bufandas azules. De las cosas rojas, ¿qué parte son gorros, como decimal?",
+    "story": "A store sells 57 red hats, 19 blue hats, 133 red scarves and 31 blue scarves. Of the red things, what part are hats, as a decimal?",
+    "storyEs": "Una tienda vende 57 gorros rojos, 19 gorros azules, 133 bufandas rojas y 31 bufandas azules. De las cosas rojas, ¿qué parte son gorros, como decimal?",
     "steps": [
      {
       "line": "57/190",

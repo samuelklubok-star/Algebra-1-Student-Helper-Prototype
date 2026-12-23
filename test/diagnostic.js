@@ -41,14 +41,16 @@ const planI = G.plan(cat, D.problems, { items: ITEMS });   // the page's plan: t
 const byId = Object.fromEntries(D.problems.map((p) => [p.id, p]));
 
 // ------------------------------------------------------------------ 1. the plan
-ok(plan.ids.length === 111, `111 skills to ask about from the bank (${plan.ids.length}; 90 before Part 4's data lists and graphs, 95 before the guessable classify questions left, 52 before part 2, 37 before section 5's pool)`);
+// (111 before step A2: eight skills whose only plain problems are warm-ups, "Simplify 14 − 5", are asked from the item pool
+// alone; the page's plan, which has the items, asks the same 125 as before)
+ok(plan.ids.length === 103, `103 skills to ask about from the bank (${plan.ids.length}; 90 before Part 4's data lists and graphs, 95 before the guessable classify questions left, 52 before part 2, 37 before section 5's pool)`);
 ok(planI.ids.length === 125, `125 skills to ask about on the page, with the check-up items (${planI.ids.length}; 104 before Part 4's data lists and graphs, 110 before the guessable classify questions left)`);
 ok(plan.maxQuestions === CFG.diagnostic.maxQuestions && plan.maxQuestions * plan.secondsEach <= 10 * 60, 'about 10 minutes at most');
 const notAsked = cat.ids.filter((id) => cat.byId[id].canFinish && !plan.item[id]);
 // part 2's story-only skills (their every problem is a story with a hidden target) join the four from part 1, and the
 // Part 3 classify skills (every question is a choice between two words, so a guess could answer it) are never asked
 // (and since Part 4, item 14, the meaning-question skills: a choice among 3 or 4 options)
-ok(notAsked.sort().join() === 'exp-compare-growth,exp-linear-or-exp-context,exp-linear-or-exp-table,exp-solve-table-graph,exp-write-context,expr-interpret-context,found-classify-rational,func-domain-context,func-interpret-notation,func-is-function,lin-create-equation,lin-ineq-create,lin-interpret-solution,linf-graph-intercepts,linf-interpret,linf-model,num-classify-sum-product,quad-create-equation,quad-interpret-context,quad-zeros-factors,seq-arith-find-n,seq-arith-write,stat-compare-distributions,stat-correlation-causation,stat-interpret-slope-intercept,stat-scatter-association,stat-shape-center,sys-create,sys-create-ineq,sys-linquad-solve', `skills that can be finished but have no fair non-word problem (the page asks the story ones from the item pool): ${notAsked}`);
+ok(notAsked.sort().join() === 'exp-compare-growth,exp-interpret-params,exp-linear-or-exp-context,exp-linear-or-exp-table,exp-solve-table-graph,exp-write-context,expr-interpret-context,found-classify-rational,func-avg-rate,func-domain-context,func-interpret-notation,func-is-function,lin-create-equation,lin-ineq-create,lin-interpret-solution,linf-graph-intercepts,linf-interpret,linf-model,linf-point-on-line,linf-slope-points,num-classify-sum-product,quad-create-equation,quad-discriminant,quad-interpret-context,quad-zeros-factors,seq-arith-find-n,seq-arith-write,seq-identify-type,stat-compare-distributions,stat-conditional-association,stat-correlation-causation,stat-interpret-slope-intercept,stat-scatter-association,stat-shape-center,stat-two-way-table,sys-create,sys-create-ineq,sys-linquad-solve', `skills that can be finished but have no fair non-word problem (the page asks the story ones from the item pool): ${notAsked}`);
 const GUESS_ONLY = ['exp-compare-growth', 'exp-linear-or-exp-context', 'exp-linear-or-exp-table', 'expr-interpret-context', 'found-classify-rational', 'func-domain-context', 'func-interpret-notation', 'func-is-function', 'linf-interpret', 'num-classify-sum-product', 'quad-interpret-context', 'stat-compare-distributions', 'stat-correlation-causation', 'stat-interpret-slope-intercept', 'stat-scatter-association', 'stat-shape-center'];   // the classify skills (Part 3), an association question alone (Part 4, item 13) and the meaning-question skills (Part 4, item 14)
 ok(cat.ids.filter((id) => cat.byId[id].canFinish && !planI.item[id]).sort().join() === GUESS_ONLY.join(), `on the page, the skills not asked are the ones whose every question is a guess (${cat.ids.filter((id) => cat.byId[id].canFinish && !planI.item[id])})`);
 const usedProblems = plan.ids.map((id) => plan.item[id]);
@@ -100,6 +102,22 @@ ok(S.check(byId[plan.item['found-combine-like-terms']].text, ['x = 99']).state !
 }
   const planNoExpr = G.plan(cat, D.problems, { items: ITEMS, config: { guessKinds: ['classify', 'expr'] } });
   ok(planNoExpr.ids.every((id) => !['classify', 'expr'].includes(S.analyzeProblem(questionText(planNoExpr, id)).kind)) && planNoExpr.ids.length < planI.ids.length, `a kind added to guessKinds is never asked either (${planNoExpr.ids.length} skills)`);
+}
+
+// ------------------------------------------------------------------ 1c. never a warm-up, and the skill's own question (step A2)
+// A warm-up (`warmOnly` in data/problems-pool.json) is arithmetic a skill leans on: solving one shows nothing about the
+// skill, so neither plan asks one, also when every item is used and the plan falls back to practice problems
+{
+  const used = {}, flagless = D.problems.map((p) => (p.warmOnly ? Object.assign({}, p, { warmOnly: undefined }) : p));
+  ITEMS.forEach((it, k) => { used['item:' + it.skill + ':' + k] = true; });
+  const warmIn = (pl) => pl.ids.filter((id) => byId[pl.item[id]] && byId[pl.item[id]].warmOnly);
+  const quickWarm = (Q) => Object.keys(Q.items).filter((id) => Q.items[id].some((it) => byId[it.key] && byId[it.key].warmOnly));
+  const spent = G.plan(cat, D.problems, { items: ITEMS, used }), bankQ = G.quick.plan(cat, D.problems, { items: [] });
+  ok([plan, planI, spent].every((pl) => !warmIn(pl).length) && !quickWarm(bankQ).length, `no plan asks a warm-up (${warmIn(plan).concat(warmIn(spent), quickWarm(bankQ))})`);
+  ok(warmIn(G.plan(cat, flagless)).length > 0 && quickWarm(G.quick.plan(cat, flagless, { items: [] })).length > 0, 'and without the flag they would (the check can fail)');
+  // the twelve skills that used to be asked "Simplify 15 − 7": each is asked a question a student reads as the skill's own
+  const OWN12 = [...new Set(D.problems.filter((p) => p.warmOnly).map((p) => p.skills[0]))];
+  ok(OWN12.length === 12 && OWN12.every((id) => planI.items[id] && !/^Simplify\b[^A-Za-z]*$/.test(planI.items[id].story || planI.items[id].text)), `the check-up asks all twelve, none with arithmetic alone (${OWN12.filter((id) => !planI.items[id])})`);
 }
 
 // ------------------------------------------------------------------ 2. the walk
@@ -305,7 +323,8 @@ const QC = CFG.diagnostic.quick;
 const Qp = QK.plan(cat, D.problems, { items: ITEMS });
 {
   // the chains: each skill a prerequisite of the next, every region has one, the entries sit in their chains, and every
-  // chain skill has three fair items (no story, no guess) at one level: the card's sample, the question, the second try
+  // chain skill has three fair items (no guess; no story, but a question asked in a sentence or two is fine, step A2) at
+  // one level: the card's sample, the question, the second try
   Object.keys(QC.spine).forEach((b) => {
     const c = QC.spine[b];
     ok(c.every((id, i) => !i || cat.byId[id].prerequisites.includes(c[i - 1])), `spine ${b}: each skill needs the one before it (${c.join(' → ')})`);
@@ -315,7 +334,9 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
     Qp.chains[b].forEach((id) => {
       const its = Qp.items[id];
       ok(its.length >= 3 && its.every((it) => it.level === its[0].level), `${id}: at least three items at one level (${its.length})`);
-      ok(its.every((it) => !G.guessable(it.text) && !ITEMS.some((x) => x.text === it.text && x.story)), `${id}: no item is a guess or a story`);
+      ok(its.every((it) => !G.guessable(it.text) && !ITEMS.some((x) => x.text === it.text && x.story && !x.ask)), `${id}: no item is a guess or a story`);
+      // a question in words carries its words in both languages, short enough for a card, and never its hidden arithmetic
+      ok(its.every((it) => { const x = ITEMS.find((y) => y.text === it.text); return !x || !x.ask || (it.story === x.story && it.storyEs === x.storyEs && it.story.length <= 170 && it.story.indexOf(it.text.replace(/^Simplify /, '')) < 0); }), `${id}: a question in words is short and comes with its words (${its.map((it) => (it.story || '').length)})`);
     });
   });
   ok([CFG.roots].concat(CFG.branches).every((r) => (QC.spine[r] || []).length >= 2), 'every region has a chain (region checks)');

@@ -8000,7 +8000,7 @@
     // a plain question (a Simplify, an Evaluate, a Factor, one equation or inequality, no story) goes straight to the
     // answer box; its record stays, for the step proof and the teacher's row
     var plain = !!(ASKM.plainCheckup && ASKM.plainCheckup(P, ASKC, { story: s.story || null }));
-    ASK.qc = askFresh(s.key, ASKM.build({ text: s.text, where: 'checkup' }, ASKC), { where: 'checkup', id: s.key, skill: s.skill, lines: s.lines == null ? null : s.lines }, { plain: plain });
+    ASK.qc = askFresh(s.key, ASKM.build({ text: s.text, story: s.story || null, storyEs: s.storyEs || null, where: 'checkup' }, ASKC), { where: 'checkup', id: s.key, skill: s.skill, lines: s.lines == null ? null : s.lines }, { plain: plain });
     return ASK.qc;
   }
   // one row for the teacher (ids, the goal, outcomes; never the words): a word problem's when its work opens, a check-up

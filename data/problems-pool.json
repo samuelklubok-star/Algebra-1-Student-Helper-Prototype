@@ -12508,8 +12508,8 @@
    ],
    "title": "A table of values",
    "titleEs": "Una tabla de valores",
-   "story": "A line has these values. x: 5, 6, 7. y: 9, 16, 23. What is its slope?",
-   "storyEs": "Una recta tiene estos valores. x: 5, 6, 7. y: 9, 16, 23. ¿Cuál es su pendiente?",
+   "story": "The table of a line shows x: 5, 6, 7 and y: 9, 16, 23. What is its slope?",
+   "storyEs": "La tabla de una recta muestra x: 5, 6, 7 e y: 9, 16, 23. ¿Cuál es su pendiente?",
    "target": "Simplify (16 − 9)/(6 − 5) [uses 16 − 9; 6 − 5; 23 − 9; 7 − 5; 9 − 16; 5 − 6; 23 − 16; 7 − 6; 9 − 23; 5 − 7; 16 − 23; 6 − 7]",
    "sample": [
     "9/5"
@@ -12640,8 +12640,8 @@
    ],
    "title": "A table that skips",
    "titleEs": "Una tabla que salta",
-   "story": "A line has these values. x: 3, 6, 9. y: 9, 21, 33. What is its slope?",
-   "storyEs": "Una recta tiene estos valores. x: 3, 6, 9. y: 9, 21, 33. ¿Cuál es su pendiente?",
+   "story": "The table of a line shows x: 3, 6, 9 and y: 9, 21, 33. What is its slope?",
+   "storyEs": "La tabla de una recta muestra x: 3, 6, 9 e y: 9, 21, 33. ¿Cuál es su pendiente?",
    "target": "Simplify (21 − 9)/(6 − 3) [uses 21 − 9; 6 − 3; 33 − 9; 9 − 3; 9 − 21; 3 − 6; 33 − 21; 9 − 6; 9 − 33; 3 − 9; 21 − 33; 6 − 9]",
    "sample": [
     "21 − 9",
@@ -12787,8 +12787,8 @@
    ],
    "title": "A table with uneven steps",
    "titleEs": "Una tabla con pasos desiguales",
-   "story": "A line has these values. x: 0, 2, 7. y: 5, 13, 33. What is its slope?",
-   "storyEs": "Una recta tiene estos valores. x: 0, 2, 7. y: 5, 13, 33. ¿Cuál es su pendiente?",
+   "story": "The table of a line shows x: 0, 2, 7 and y: 5, 13, 33. What is its slope?",
+   "storyEs": "La tabla de una recta muestra x: 0, 2, 7 e y: 5, 13, 33. ¿Cuál es su pendiente?",
    "target": "Simplify (13 − 5)/(2 − 0) [uses 13 − 5; 2 − 0; 33 − 5; 7 − 0; 5 − 13; 0 − 2; 33 − 13; 7 − 2; 5 − 33; 0 − 7; 13 − 33; 2 − 7]",
    "sample": [
     "13 − 5",
@@ -13672,7 +13672,7 @@
    "titleEs": "Resuelve las dos",
    "story": "Is (4, 2) the solution of the system x + y = 6 and 2x − y = 7?",
    "storyEs": "¿Es (4, 2) la solución del sistema x + y = 6 y 2x − y = 7?",
-   "target": "Is it the solution? (A) yes, because it makes both equations true (B) no, because neither equation is true for it (C) no, because only the first equation is true (D) no, because only the second equation is true [es] ¿Es la solución? (A) sí, porque hace ciertas las dos ecuaciones (B) no, porque ninguna de las ecuaciones es cierta (C) no, porque solo la primera ecuación es cierta (D) no, porque solo la segunda ecuación es cierta [key C] [skill linf-point-on-line] [tag A word-setup]",
+   "target": "Is it the solution? (A) yes, because it makes both equations true (B) no, because neither equation is true for it (C) no, because only x + y = 6 is true for it (D) no, because only 2x − y = 7 is true for it [es] ¿Es la solución? (A) sí, porque hace ciertas las dos ecuaciones (B) no, porque ninguna de las ecuaciones es cierta (C) no, porque solo x + y = 6 es cierta (D) no, porque solo 2x − y = 7 es cierta [key C] [skill linf-point-on-line] [tag A word-setup]",
    "sample": [
     "A"
    ],
@@ -15671,12 +15671,12 @@
    "skills": [
     "seq-identify-type"
    ],
-   "text": "Is the sequence 13, 23, 33, 43, … arithmetic or geometric?",
+   "text": "Is the sequence 6, 12, 24, 48, … arithmetic or geometric?",
    "sample": [
-    "geometric"
+    "arithmetic"
    ],
    "solution": [
-    "arithmetic"
+    "geometric"
    ],
    "mistake": "add-vs-multiply",
    "plant": 0,
@@ -15692,9 +15692,9 @@
    ],
    "title": "Seats in a theater",
    "titleEs": "Los asientos de un teatro",
-   "story": "In a theater, row 1 has 2 seats, row 2 has 9, row 3 has 16 and row 4 has 23. Is the sequence of seats arithmetic or geometric?",
-   "storyEs": "En un teatro, la fila 1 tiene 2 asientos, la fila 2 tiene 9, la fila 3 tiene 16 y la fila 4 tiene 23. ¿La sucesión de asientos es aritmética o geométrica?",
-   "target": "Is the sequence 2, 9, 16, 23, … arithmetic or geometric?",
+   "story": "In a theater, row 1 has 14 seats, row 2 has 21, row 3 has 28 and row 4 has 35. Is the sequence of seats arithmetic or geometric?",
+   "storyEs": "En un teatro, la fila 1 tiene 14 asientos, la fila 2 tiene 21, la fila 3 tiene 28 y la fila 4 tiene 35. ¿La sucesión de asientos es aritmética o geométrica?",
+   "target": "Is the sequence 14, 21, 28, 35, … arithmetic or geometric?",
    "sample": [
     "geometric"
    ],
@@ -15715,15 +15715,15 @@
    ],
    "title": "What comes next",
    "titleEs": "Qué sigue",
-   "story": "A sequence starts 7, 28, 112, 448, … and keeps the same pattern. What is the next term?",
-   "storyEs": "Una sucesión empieza 7, 28, 112, 448, … y sigue el mismo patrón. ¿Cuál es el término que sigue?",
-   "target": "Simplify 448 · 4 [uses 28/7; 112/28; 448/112]",
+   "story": "A sequence starts 17, 29, 41, 53, … and keeps the same pattern. What is the next term?",
+   "storyEs": "Una sucesión empieza 17, 29, 41, 53, … y sigue el mismo patrón. ¿Cuál es el término que sigue?",
+   "target": "Simplify 53 + 12 [uses 29 − 17; 41 − 29; 53 − 41]",
    "sample": [
-    "448 + 336"
+    "53 · 2"
    ],
    "solution": [
-    "448 · 4",
-    "1792"
+    "53 + 12",
+    "65"
    ],
    "mistake": "add-vs-multiply",
    "plant": 0,
@@ -15805,20 +15805,19 @@
    ],
    "title": "Difference or ratio",
    "titleEs": "Diferencia o razón",
-   "story": "The sequence 12, 18, 24, 30, … has a common difference or a common ratio. What is that number?",
-   "storyEs": "La sucesión 12, 18, 24, 30, … tiene una diferencia común o una razón común. ¿Cuál es ese número?",
-   "target": "Simplify 18 − 12",
+   "story": "The sequence 7, 35, 175, 875, … has a common difference or a common ratio. What is that number?",
+   "storyEs": "La sucesión 7, 35, 175, 875, … tiene una diferencia común o una razón común. ¿Cuál es ese número?",
+   "target": "Simplify 35/7",
    "sample": [
-    "18 − 12",
-    "−6"
+    "35 − 7"
    ],
    "solution": [
-    "18 − 12",
-    "6"
+    "35/7",
+    "5"
    ],
-   "mistake": "sign-slip",
-   "plant": 1,
-   "named": "sign-slip"
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "word-setup"
   },
   {
    "id": "pool-seq-identify-type-14",
@@ -15828,7 +15827,7 @@
    "skills": [
     "seq-identify-type"
    ],
-   "text": "Is the sequence 108, 36, 12, 4, … arithmetic or geometric?",
+   "text": "Is the sequence 32, 16, 8, 4, … arithmetic or geometric?",
    "sample": [
     "arithmetic"
    ],
@@ -15849,15 +15848,15 @@
    ],
    "title": "A term by its name",
    "titleEs": "Un término por su nombre",
-   "story": "In the sequence 10, 21, 32, 43, … the first term is a₁ = 10. What is a₅?",
-   "storyEs": "En la sucesión 10, 21, 32, 43, … el primer término es a₁ = 10. ¿Cuánto vale a₅?",
-   "target": "Simplify 43 + 11 [uses 21 − 10; 32 − 21; 43 − 32]",
+   "story": "In the sequence 3, 15, 75, 375, … the first term is a₁ = 3. What is a₅?",
+   "storyEs": "En la sucesión 3, 15, 75, 375, … el primer término es a₁ = 3. ¿Cuánto vale a₅?",
+   "target": "Simplify 375 · 5 [uses 15/3; 75/15; 375/75]",
    "sample": [
-    "43"
+    "375"
    ],
    "solution": [
-    "43 + 11",
-    "54"
+    "375 · 5",
+    "1875"
    ],
    "mistake": "word-setup",
    "plant": 0,
@@ -15937,12 +15936,12 @@
    "skills": [
     "seq-identify-type"
    ],
-   "text": "Is the sequence 10, 19, 28, 37, … arithmetic, geometric, or neither?",
+   "text": "Is the sequence 7, 10, 14, 19, … arithmetic, geometric, or neither?",
    "sample": [
-    "geometric"
+    "arithmetic"
    ],
    "solution": [
-    "arithmetic"
+    "neither"
    ],
    "mistake": "add-vs-multiply",
    "plant": 0,
@@ -15958,17 +15957,17 @@
    ],
    "title": "Two terms past the list",
    "titleEs": "Dos términos después de la lista",
-   "story": "A sequence is 12, 20, 28, 36, … with first term a₁ = 12. What is a₆?",
-   "storyEs": "Una sucesión es 12, 20, 28, 36, … con primer término a₁ = 12. ¿Cuánto vale a₆?",
-   "target": "Simplify 36 + 8 + 8 [uses 20 − 12; 28 − 20; 36 − 28; 36 + 8]",
+   "story": "A sequence is 12, 16, 20, 24, … with first term a₁ = 12. What is a₆?",
+   "storyEs": "Una sucesión es 12, 16, 20, 24, … con primer término a₁ = 12. ¿Cuánto vale a₆?",
+   "target": "Simplify 24 + 4 + 4 [uses 16 − 12; 20 − 16; 24 − 20; 24 + 4]",
    "sample": [
-    "36 + 8",
-    "44"
+    "24 + 4",
+    "28"
    ],
    "solution": [
-    "36 + 8 + 8",
-    "44 + 8",
-    "52"
+    "24 + 4 + 4",
+    "28 + 4",
+    "32"
    ],
    "mistake": "word-setup",
    "plant": 1,
@@ -15982,21 +15981,22 @@
    "skills": [
     "seq-identify-type"
    ],
-   "title": "A bouncing ball",
-   "titleEs": "Una pelota que rebota",
-   "story": "A ball bounces 128 cm high, then 64 cm, then 32 cm, then 16 cm. If the pattern goes on, how high is bounce 6?",
-   "storyEs": "Una pelota rebota 128 cm de alto, luego 64 cm, luego 32 cm y luego 16 cm. Si el patrón sigue, ¿qué altura tiene el rebote 6?",
-   "target": "Simplify 16/2/2 [uses 64/128; 32/64; 16/32; 128/64; 64/32; 32/16; 16/2]",
+   "title": "A burning candle",
+   "titleEs": "Una vela encendida",
+   "story": "A candle is 39 cm tall after 1 hour, 36 cm after 2 hours, 33 cm after 3 hours and 30 cm after 4 hours. If the pattern goes on, how tall is it after 6 hours?",
+   "storyEs": "Una vela mide 39 cm después de 1 hora, 36 cm después de 2 horas, 33 cm después de 3 horas y 30 cm después de 4 horas. Si el patrón sigue, ¿cuánto mide después de 6 horas?",
+   "target": "Simplify 30 − 3 − 3 [uses 36 − 39; 33 − 36; 30 − 33; 39 − 36; 36 − 33; 33 − 30; 30 − 3]",
    "sample": [
-    "16 − 16",
-    "0"
+    "30 − 3",
+    "27"
    ],
    "solution": [
-    "8/2",
-    "4"
+    "30 − 3 − 3",
+    "27 − 3",
+    "24"
    ],
-   "mistake": "add-vs-multiply",
-   "plant": 0,
+   "mistake": "word-setup",
+   "plant": 1,
    "named": "word-setup"
   },
   {
@@ -19447,14 +19447,14 @@
    ],
    "title": "How many real solutions",
    "titleEs": "Cuántas soluciones reales",
-   "story": "How many real solutions does x² − x + 7 = 0 have?",
-   "storyEs": "¿Cuántas soluciones reales tiene x² − x + 7 = 0?",
-   "target": "How many real solutions? (A) none, because b² − 4ac is −27 (B) one, because b² − 4ac is −27 (C) two, because b² − 4ac is −27 (D) two, because b² − 4ac is 29 [es] ¿Cuántas soluciones reales? (A) ninguna, porque b² − 4ac es −27 (B) una, porque b² − 4ac es −27 (C) dos, porque b² − 4ac es −27 (D) dos, porque b² − 4ac es 29 [key A] [skill quad-discriminant] [tag D discriminant-sign]",
+   "story": "How many real solutions does x² + 9x + 6 = 0 have?",
+   "storyEs": "¿Cuántas soluciones reales tiene x² + 9x + 6 = 0?",
+   "target": "How many real solutions? (A) 1, because b² − 4ac is 57 (B) 2, because b² − 4ac is 105 (C) 2, because b² − 4ac is 57 (D) 0, because b² − 4ac is 57 [es] ¿Cuántas soluciones reales? (A) 1, porque b² − 4ac es 57 (B) 2, porque b² − 4ac es 105 (C) 2, porque b² − 4ac es 57 (D) 0, porque b² − 4ac es 57 [key C] [skill quad-discriminant] [tag B discriminant-sign]",
    "sample": [
-    "D"
+    "B"
    ],
    "solution": [
-    "A"
+    "C"
    ],
    "mistake": "discriminant-sign",
    "plant": 0,
@@ -19470,16 +19470,16 @@
    ],
    "title": "Watch the middle number",
    "titleEs": "Cuida el número del medio",
-   "story": "What is the discriminant of x² − 8x + 3 = 0?",
-   "storyEs": "¿Cuál es el discriminante de x² − 8x + 3 = 0?",
-   "target": "Simplify (−8)² − 4(1)(3)",
+   "story": "What is the discriminant of x² − 6x + 3 = 0?",
+   "storyEs": "¿Cuál es el discriminante de x² − 6x + 3 = 0?",
+   "target": "Simplify (−6)² − 4(1)(3)",
    "sample": [
-    "−64 − 12"
+    "−36 − 12"
    ],
    "solution": [
-    "(−8)² − 4(1)(3)",
-    "64 − 12",
-    "52"
+    "(−6)² − 4(1)(3)",
+    "36 − 12",
+    "24"
    ],
    "mistake": "negative-square",
    "plant": 0,
@@ -19595,7 +19595,7 @@
    "titleEs": "Cuenta las soluciones reales",
    "story": "How many real solutions does 3x² + 9x + 9 = 0 have?",
    "storyEs": "¿Cuántas soluciones reales tiene 3x² + 9x + 9 = 0?",
-   "target": "How many real solutions? (A) none, because b² − 4ac is −27 (B) two, because b² − 4ac is 189 (C) two, because b² − 4ac is −27 (D) one, because b² − 4ac is −27 [es] ¿Cuántas soluciones reales? (A) ninguna, porque b² − 4ac es −27 (B) dos, porque b² − 4ac es 189 (C) dos, porque b² − 4ac es −27 (D) una, porque b² − 4ac es −27 [key A] [skill quad-discriminant] [tag B discriminant-sign]",
+   "target": "How many real solutions? (A) 0, because b² − 4ac is −27 (B) 2, because b² − 4ac is 189 (C) 2, because b² − 4ac is −27 (D) 1, because b² − 4ac is −27 [es] ¿Cuántas soluciones reales? (A) 0, porque b² − 4ac es −27 (B) 2, porque b² − 4ac es 189 (C) 2, porque b² − 4ac es −27 (D) 1, porque b² − 4ac es −27 [key A] [skill quad-discriminant] [tag B discriminant-sign]",
    "sample": [
     "B"
    ],
@@ -19768,14 +19768,14 @@
    ],
    "title": "Two, one or none",
    "titleEs": "Dos, una o ninguna",
-   "story": "How many real solutions does x² + 2x + 3 = 0 have?",
-   "storyEs": "¿Cuántas soluciones reales tiene x² + 2x + 3 = 0?",
-   "target": "How many real solutions? (A) one, because b² − 4ac is −8 (B) two, because b² − 4ac is 16 (C) two, because b² − 4ac is −8 (D) none, because b² − 4ac is −8 [es] ¿Cuántas soluciones reales? (A) una, porque b² − 4ac es −8 (B) dos, porque b² − 4ac es 16 (C) dos, porque b² − 4ac es −8 (D) ninguna, porque b² − 4ac es −8 [key D] [skill quad-discriminant] [tag B discriminant-sign]",
+   "story": "How many real solutions does x² − 16x + 64 = 0 have?",
+   "storyEs": "¿Cuántas soluciones reales tiene x² − 16x + 64 = 0?",
+   "target": "How many real solutions? (A) 0, because b² − 4ac is 0 (B) 1, because b² − 4ac is 0 (C) 2, because b² − 4ac is 512 (D) 2, because b² − 4ac is 0 [es] ¿Cuántas soluciones reales? (A) 0, porque b² − 4ac es 0 (B) 1, porque b² − 4ac es 0 (C) 2, porque b² − 4ac es 512 (D) 2, porque b² − 4ac es 0 [key B] [skill quad-discriminant] [tag C discriminant-sign]",
    "sample": [
-    "B"
+    "C"
    ],
    "solution": [
-    "D"
+    "B"
    ],
    "mistake": "discriminant-sign",
    "plant": 0,

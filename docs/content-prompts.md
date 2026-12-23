@@ -8,7 +8,8 @@ and extended to every other unit (part 2). Everything below is run by `node scri
 `scripts/content-templates.js` (part 1) and `scripts/content-templates-part2.js`, `-part2-quad.js` and `-part2-rest.js`
 (part 2: number, expressions, quadratics; systems, exponential, sequences, linear functions, functions, statistics), and
 `scripts/content-templates-part3-ext*.js` and `scripts/content-templates-part4-ext*.js` (the 49 skills filled in Parts 3
-and 4: `FILL` in `scripts/content-gen.js`, each drawn last from its own random stream).
+and 4: `FILL` in `scripts/content-gen.js`, each drawn last from its own random stream), and
+`scripts/content-templates-a2.js` (step A2: the twelve skills' own questions, rule 11 below).
 
 ## What every skill gets
 
@@ -60,15 +61,36 @@ five branches have none yet.
    taken off (the check-up takes one typed final answer that must hold every value), and `test/content.js` checks that.
 9. **Stories with a numeric target (part 2).** For a skill whose reasoning the engine cannot read (a slope, an average
    rate, a mean, a term of a sequence, an intercept, a percent rate, a relative frequency, a prediction from a line), the
-   problem is a story that asks the question and names the arithmetic in words ("the change in y over the change in
-   x"), and its hidden target is that arithmetic (`Simplify (8 − 2)/(3 − 1)`, `Evaluate 20 + 5g for g = 6`). The
-   student writes the arithmetic as the first line; it must equal the target (a wrong choice is a setup slip there), and
-   every line after it is checked. The content report says which skills work this way: the engine judges the lines, the
-   story and the hints carry the choice. What the engine cannot read at all (a graph, a classification, an
+   problem is a story that asks the question, and its hidden target is the arithmetic that answers it
+   (`Simplify (8 − 2)/(3 − 1)`, `Evaluate 20 + 5g for g = 6`). The student writes that arithmetic as the first line; it
+   must equal the target (a wrong choice is a setup slip there), and every line after it is checked. A new story never
+   names the arithmetic ("the change in y over the change in x"): choosing it is the skill (rule 11). What the engine cannot read at all (a graph, a classification, an
    interpretation in words, a two-letter equation) is dropped and listed with the extension that would unblock it.
 10. **A sample never coincides with the answer.** A template guards the numbers for which its planted slip would give the
    right line anyway (2 + 2 = 2 · 2, a swapped pair of equal numbers): the generator drops such a candidate, and the
    dry run `node scripts/content-gen.js` prints any skill left short.
+
+11. **The skill's own question (step A2).** A problem that counts for a skill asks what the skill is named for. Read
+   only the words the student sees: would a teacher say "that is a question about *this* skill"? "Simplify 24/80" is not
+   a question about two-way tables, and neither is a story that hands over the procedure ("subtract the first term from
+   the second"). The checks are in `test/content.js`:
+   - A plain problem of numbers alone ("Simplify" and arithmetic) counts only for the skills on that file's short list,
+     where working out the number is the skill (whole-number operations, roots, powers, units, rounding). Any other
+     template that writes one is marked **`warmOnly: true`**: a warm-up. It is still practice, with one line that says it
+     does not count yet; it counts toward nothing, and no plan asks it (the check-up, the unlock check, the Quick review,
+     "Today's session", the teacher's warm-up link, the print pack). A `warmOnly` template writes no check-up item.
+     Mark the template, never a text pattern.
+   - Each skill that has warm-ups keeps at least three problems that count, one at each level or more, shown before the
+     warm-ups.
+   - Templates in `scripts/content-templates-a2.js` are drawn after every older one, each skill from its own random
+     stream, so adding one changes no number and no text of an older problem.
+   - A question a guess can answer (a pick from choices, "arithmetic or geometric?") is `practiceOnly: true`: it is
+     practice, never a check-up item. Every skill also needs forms with a typed answer for its check-up items.
+   - These skills' check-up questions asked in words carry `ask: true` (the generator writes it), so the quick check-up
+     may show them; it shows no other story. One that a quick check-up card can show stays within 170 characters
+     (`test/diagnostic.js`).
+   - When a student can fairly write a value the story gives or leads to on its own line, the target says so in markup
+     the page never shows: `[uses 18, 3]` after the target. Read `readUses` in `src/engine.js` first.
 
 ## Prompts for a writer (human or model)
 
@@ -105,7 +127,8 @@ A pool problem:
 ```
 
 A story problem adds `title`, `story`, `storyEs`, `titleEs` and `target` (the hidden equation; `text` is the target as a
-Solve problem). A diagnostic item: `{ "skill", "text", "answer" }`.
+Solve problem). A warm-up adds `"warmOnly": true` (rule 11). A diagnostic item: `{ "skill", "text", "answer" }`, with
+`story`, `storyEs` and `"ask": true` when it is asked in words.
 
 ## Running it
 

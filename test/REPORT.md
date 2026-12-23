@@ -13,9 +13,9 @@ Answer-leak guard: 615/615; picture facts (group, merged, picture) hold ids and 
 Example verifier: 60/60
 Answer lines in the other language (dataPhrase, graphPhrase): 18/18
 Classify reasons (extension 7): 86 classify cases, reasons right, deterministic, worded in both languages and never holding the answer word: all pass
-Problem bank: 1351/1351 problems valid; samples with a detected mistake type: 1238/1351; planted mistake listed by its skills: 1351/1351
+Problem bank: 1450/1450 problems valid; samples with a detected mistake type: 1332/1450; planted mistake listed by its skills: 1450/1450
 Written terms (StepCheck.terms): hand cases 150/150; generated expressions 2000/2000; shapes that must be refused 300/300
-  Practice and real-work lines: 7020/7020 pass (4452 read, 2568 refused with a known reason, 0 mismatches)
+  Practice and real-work lines: 7489/7489 pass (4809 read, 2680 refused with a known reason, 0 mismatches)
 Lines the pictures write (StepCheck.rewrite): hand cases 59/59; fuzz 192 lines, 5836 actions, 1456 lines written, 163 explore flows (672 lines): all pass
 ```
 
@@ -3195,14 +3195,22 @@ prime | yes | yes | pass |
 | pool-func-evaluate-7 | A squared input (story; equation Evaluate x² − 3x + 4 for x = −4) | func-evaluate | line 2 | negative-square | yes | pass |
 | pool-func-evaluate-8 | Evaluate 3x² + 5x for x = −3 | func-evaluate | line 2 | negative-square | yes | pass |
 | pool-func-evaluate-9 | Evaluate 2x² + 6x for x = −1 | func-evaluate | line 2 | negative-square | yes | pass |
+| pool-func-avg-rate-10 | Values of a function (story; equation Simplify (43 − 1)/(9 − 3) [uses 1 − 43; 3 − 9]) | func-avg-rate | line 2 | word-setup | yes | pass |
+| pool-func-avg-rate-11 | A hike (story; equation Simplify (5 − 1)/(4 − 2) [uses 1 − 5; 2 − 4]) | func-avg-rate | line 1 | word-setup | yes | pass |
+| pool-func-avg-rate-12 | A morning warming up (story; equation Simplify (79 − 54)/(12 − 7) [uses 54 − 79; 7 − 12]) | func-avg-rate | line 2 | word-setup | yes | pass |
 | pool-func-avg-rate-1 | Average rate of change (story; equation Simplify (12 − 2)/(5 − 0)) | func-avg-rate | line 2 | sign-slip | yes | pass |
 | pool-func-avg-rate-2 | Simplify (27 − 9)/(5 − 2) | func-avg-rate | line 1 | sign-slip | yes | pass |
 | pool-func-avg-rate-3 | Simplify (11 − 2)/(6 − 3) | func-avg-rate | line 1 | sign-slip | yes | pass |
+| pool-func-avg-rate-13 | From the rule (story; equation Simplify ((5² + 3) − (3² + 3))/(5 − 3)) | func-avg-rate | line 2 | word-setup | yes | pass |
+| pool-func-avg-rate-14 | Values going down (story; equation Simplify (5 − 29)/(7 − 3) [uses 29 − 5; 3 − 7]) | func-avg-rate | line 2 | sign-slip | yes | pass |
+| pool-func-avg-rate-15 | A phone battery (story; equation Simplify (29 − 65)/(5 − 2) [uses 65 − 29; 2 − 5]) | func-avg-rate | line 2 | sign-slip | yes | pass |
 | pool-func-avg-rate-4 | A falling average rate (story; equation Simplify (10 − 30)/(5 − 1)) | func-avg-rate | line 2 | sign-slip | yes | pass |
 | pool-func-avg-rate-5 | Simplify (22 − 34)/(4 − 1) | func-avg-rate | line 1 | sign-slip | yes | pass |
 | pool-func-avg-rate-6 | Simplify (14 − 29)/(5 − 2) | func-avg-rate | line 1 | sign-slip | yes | pass |
 | pool-func-avg-rate-7 | A rate that is a fraction (story; equation Simplify (6 − 3)/(6 − 2)) | func-avg-rate | line 2 | slope-flipped | yes | pass |
 | pool-func-avg-rate-8 | A rate that is a fraction (story; equation Simplify (10 − 8)/(3 − 0)) | func-avg-rate | line 2 | slope-flipped | yes | pass |
+| pool-func-avg-rate-16 | A rule that multiplies (story; equation Simplify (3(3)² − 3(3)⁰)/(2 − 0)) | func-avg-rate | line 2 | word-setup | yes | pass |
+| pool-func-avg-rate-17 | A ball in the air (story; equation Simplify ((−16(2)² + 80(2)) − (−16(1)² + 80(1)))/(2 − 1)) | func-avg-rate | line 1 | word-setup | yes | pass |
 | pool-func-avg-rate-9 | Average speed (story; equation Simplify (59 − 19)/(5 − 1)) | func-avg-rate | line 2 | arithmetic | yes | pass |
 | pool-func-piecewise-1 | A function in two pieces (story; equation Evaluate 5x − 2 for x = 9) | func-piecewise | line 1 | word-setup | yes | pass |
 | pool-func-piecewise-2 | A function in two pieces (story; equation Evaluate 5x − 1 for x = 7) | func-piecewise | line 1 | word-setup | yes | pass |
@@ -3215,30 +3223,57 @@ prime | yes | yes | pass |
 | pool-func-piecewise-7 | A parking fee (story; equation Simplify 2 + 2(7 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
 | pool-func-piecewise-8 | A parking fee (story; equation Simplify 5 + 2(5 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
 | pool-func-piecewise-9 | Shipping by weight (story; equation Simplify 4 + 3(4 − 1)) | func-piecewise | line 2 | arithmetic | yes | pass |
+| pool-linf-slope-points-10 | A line through two points (story; equation Simplify (16 − 1)/(5 − 2) [uses 1 − 16; 2 − 5]) | linf-slope-points | line 1 | slope-flipped | yes | pass |
+| pool-linf-slope-points-11 | A plant that grows (story; equation Simplify (34 − 19)/(6 − 3) [uses 19 − 34; 3 − 6]) | linf-slope-points | line 1 | word-setup | yes | pass |
+| pool-linf-slope-points-12 | A table of values (story; equation Simplify (16 − 9)/(6 − 5) [uses 16 − 9; 6 − 5; 23 − 9; 7 − 5; 9 − 16; 5 − 6; 23 − 16; 7 − 6; 9 − 23; 5 − 7; 16 − 23; 6 − 7]) | linf-slope-points | line 1 | word-setup | yes | pass |
 | pool-linf-slope-points-1 | Rate from a table (story; equation Simplify (16 − 4)/(6 − 3)) | linf-slope-points | line 2 | arithmetic | yes | pass |
 | pool-linf-slope-points-2 | Slope from two points (story; equation Simplify (14 − 2)/(5 − 2)) | linf-slope-points | line 2 | sign-slip | yes | pass |
 | pool-linf-slope-points-3 | Rate from a table (story; equation Simplify (27 − 9)/(6 − 3)) | linf-slope-points | line 2 | arithmetic | yes | pass |
+| pool-linf-slope-points-13 | A line with a negative x (story; equation Simplify (−2 − 4)/(0 − (−3)) [uses 4 − (−2); −3 − 0]) | linf-slope-points | line 1 | word-setup | yes | pass |
+| pool-linf-slope-points-14 | A table that skips (story; equation Simplify (21 − 9)/(6 − 3) [uses 21 − 9; 6 − 3; 33 − 9; 9 − 3; 9 − 21; 3 − 6; 33 − 21; 9 − 6; 9 − 33; 3 − 9; 21 − 33; 6 − 9]) | linf-slope-points | line 2 | word-setup | yes | pass |
+| pool-linf-slope-points-15 | Paying for data (story; equation Simplify (49 − 33)/(5 − 3) [uses 33 − 49; 3 − 5]) | linf-slope-points | line 1 | word-setup | yes | pass |
 | pool-linf-slope-points-4 | A falling line (story; equation Simplify (13 − 14)/(3 − 2)) | linf-slope-points | line 2 | sign-slip | yes | pass |
 | pool-linf-slope-points-5 | Simplify (18 − 3)/(3 − 0) | linf-slope-points | line 2 | sign-slip | yes | pass |
 | pool-linf-slope-points-6 | Simplify (15 − 0)/(5 − 2) | linf-slope-points | line 2 | sign-slip | yes | pass |
+| pool-linf-slope-points-16 | A slope that is a fraction (story; equation Simplify (−11 − (−4))/(5 − (−3)) [uses −4 − (−11); −3 − 5]) | linf-slope-points | line 1 | slope-flipped | yes | pass |
+| pool-linf-slope-points-17 | A table with uneven steps (story; equation Simplify (13 − 5)/(2 − 0) [uses 13 − 5; 2 − 0; 33 − 5; 7 − 0; 5 − 13; 0 − 2; 33 − 13; 7 − 2; 5 − 33; 0 − 7; 13 − 33; 2 − 7]) | linf-slope-points | line 2 | word-setup | yes | pass |
+| pool-linf-slope-points-18 | A point still missing (story; equation Simplify 6 + 3(4 − 2)) | linf-slope-points | line 1 | word-setup | yes | pass |
 | pool-linf-slope-points-7 | A slope that is a fraction (story; equation Simplify (0 − (−5))/(1 − (−3))) | linf-slope-points | line 2 | arithmetic | yes | pass |
 | pool-linf-slope-points-8 | A slope that is a fraction (story; equation Simplify (0 − (−3))/(3 − (−1))) | linf-slope-points | line 2 | arithmetic | yes | pass |
 | pool-linf-slope-points-9 | Cost per mile (story; equation Simplify (17 − 11)/(9 − 5)) | linf-slope-points | line 2 | arithmetic | yes | pass |
+| pool-linf-horizontal-vertical-10 | Graph x = −7. | linf-horizontal-vertical | line 1 | coordinates-swapped | yes | pass |
+| pool-linf-horizontal-vertical-11 | Graph y = −5. | linf-horizontal-vertical | line 1 | coordinates-swapped | yes | pass |
+| pool-linf-horizontal-vertical-12 | What kind of line (story; equation What is true about it? (A) it is vertical, and its slope is undefined (B) it is horizontal, and its slope is undefined (C) it is horizontal, and its slope is zero (D) it is vertical, and its slope is zero [es] ¿Qué es cierto sobre ella? (A) es vertical, y su pendiente no está definida (B) es horizontal, y su pendiente no está definida (C) es horizontal, y su pendiente es igual a cero (D) es vertical, y su pendiente es igual a cero [key A] [skill linf-horizontal-vertical] [tag D word-setup]) | linf-horizontal-vertical | line 1 | other | yes | pass |
 | pool-linf-horizontal-vertical-1 | A flat line (story; equation Simplify (−3 − (−3))/(5 − 0)) | linf-horizontal-vertical | line 2 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-2 | Simplify (−4 − (−4))/(1 − 0) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-3 | Simplify (−6 − (−6))/(8 − 4) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
+| pool-linf-horizontal-vertical-13 | A slope of zero (story; equation Simplify 8 + 0(3 − (−2))) | linf-horizontal-vertical | line 1 | word-setup | yes | pass |
+| pool-linf-horizontal-vertical-14 | A slope that is undefined (story; equation Simplify −5 + 0(8 − 4)) | linf-horizontal-vertical | line 1 | word-setup | yes | pass |
+| pool-linf-horizontal-vertical-15 | Which equation is the line (story; equation What is its equation? (A) y = 5 (B) x = 2 (C) y = 2 (D) x = 5 [es] ¿Cuál es su ecuación? (A) y = 5 (B) x = 2 (C) y = 2 (D) x = 5 [key C] [skill linf-horizontal-vertical] [tag B coordinates-swapped]) | linf-horizontal-vertical | line 1 | coordinates-swapped | yes | pass |
 | pool-linf-horizontal-vertical-4 | A horizontal line (story; equation Simplify (5 − 5)/(4 − (−2))) | linf-horizontal-vertical | line 2 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-5 | Simplify (−4 − (−4))/(3 − (−5)) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-6 | Simplify (−2 − (−2))/(3 − (−4)) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
+| pool-linf-horizontal-vertical-16 | Graph x − 1 = 0. | linf-horizontal-vertical | line 2 | coordinates-swapped | yes | pass |
+| pool-linf-horizontal-vertical-17 | Two lines that cross (story; equation Simplify 7 + 0(1 − (−4))) | linf-horizontal-vertical | line 1 | word-setup | yes | pass |
+| pool-linf-horizontal-vertical-18 | No slope at all (story; equation Which line has an undefined slope? (A) x = 5y (B) x = 5 (C) y = 5 (D) y = 5x [es] ¿Qué recta tiene una pendiente que no está definida? (A) x = 5y (B) x = 5 (C) y = 5 (D) y = 5x [key B] [skill linf-horizontal-vertical] [tag C word-setup]) | linf-horizontal-vertical | line 1 | other | yes | pass |
 | pool-linf-horizontal-vertical-7 | A steady reading (story; equation Simplify (35 − 35)/(5 − 2)) | linf-horizontal-vertical | line 2 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-8 | Simplify (75 − 75)/(8 − 3) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
 | pool-linf-horizontal-vertical-9 | Simplify (50 − 50)/(8 − 2) | linf-horizontal-vertical | line 1 | arithmetic | yes | pass |
+| pool-linf-point-on-line-10 | A point on the line (story; equation Evaluate 5x + 8 for x = 5) | linf-point-on-line | line 2 | sign-slip | yes | pass |
+| pool-linf-point-on-line-11 | Which point is on the line (story; equation Which point is on the path? (A) (3, 22) (B) (3, 2) (C) (2, 3) (D) (5, 20) [es] ¿Qué punto está en el camino? (A) (3, 22) (B) (3, 2) (C) (2, 3) (D) (5, 20) [key C] [skill linf-point-on-line] [tag A sign-slip] [tag B coordinates-swapped]) | linf-point-on-line | line 1 | coordinates-swapped | yes | pass |
+| pool-linf-point-on-line-12 | Is the point on the line (story; equation Is it on the line? (A) no, because the rule gives 3 at x = 3 (B) no, because the rule gives 15 at x = 3 (C) no, because the rule gives −3 at x = 1 (D) yes, because the rule gives 1 at x = 3 [es] ¿Está en la recta? (A) no, porque la regla da 3 en x = 3 (B) no, porque la regla da 15 en x = 3 (C) no, porque la regla da −3 en x = 1 (D) sí, porque la regla da 1 en x = 3 [key A] [skill linf-point-on-line] [tag C coordinates-swapped]) | linf-point-on-line | line 1 | coordinates-swapped | yes | pass |
 | pool-linf-point-on-line-1 | Is the point on the line (story; equation Evaluate 3x − 1 for x = 1) | linf-point-on-line | line 2 | sign-slip | yes | pass |
 | pool-linf-point-on-line-2 | Evaluate 5x − 5 for x = 1 | linf-point-on-line | line 2 | sign-slip | yes | pass |
 | pool-linf-point-on-line-3 | Evaluate 3x + 6 for x = 6 | linf-point-on-line | line 2 | sign-slip | yes | pass |
+| pool-linf-point-on-line-13 | The x of a point (story; equation Solve 4x + 2 = 14) | linf-point-on-line | line 1 | word-setup | yes | pass |
+| pool-linf-point-on-line-14 | A point on ax + by = c (story; equation Solve 3(3) + 6y = 57) | linf-point-on-line | line 1 | word-setup | yes | pass |
+| pool-linf-point-on-line-15 | On the edge (story; equation Is it a solution? (A) yes, because 6 ≥ 4 is true (B) no, because 4 ≥ 10 is not true (C) no, because 6 ≥ 6 is not true (D) yes, because 6 ≥ 6 is true [es] ¿Es una solución? (A) sí, porque 6 ≥ 4 es cierto (B) no, porque 4 ≥ 10 no es cierto (C) no, porque 6 ≥ 6 no es cierto (D) sí, porque 6 ≥ 6 es cierto [key D] [skill linf-point-on-line] [tag B coordinates-swapped] [tag C word-setup]) | linf-point-on-line | line 1 | coordinates-swapped | yes | pass |
 | pool-linf-point-on-line-4 | A point with a negative x (story; equation Evaluate 4x + 2 for x = −2) | linf-point-on-line | line 2 | sign-slip | yes | pass |
 | pool-linf-point-on-line-5 | Evaluate 3x + 1 for x = −2 | linf-point-on-line | line 2 | sign-slip | yes | pass |
 | pool-linf-point-on-line-6 | Evaluate 4x + 9 for x = −5 | linf-point-on-line | line 2 | sign-slip | yes | pass |
+| pool-linf-point-on-line-16 | The number that fits (story; equation Solve 5k − 3 = −13) | linf-point-on-line | line 1 | word-setup | yes | pass |
+| pool-linf-point-on-line-17 | A point left of the y-axis (story; equation Solve 2(−2) + 5y = 21) | linf-point-on-line | line 1 | word-setup | yes | pass |
+| pool-linf-point-on-line-18 | Does it solve both (story; equation Is it the solution? (A) yes, because it makes both equations true (B) no, because neither equation is true for it (C) no, because only x + y = 6 is true for it (D) no, because only 2x − y = 7 is true for it [es] ¿Es la solución? (A) sí, porque hace ciertas las dos ecuaciones (B) no, porque ninguna de las ecuaciones es cierta (C) no, porque solo x + y = 6 es cierta (D) no, porque solo 2x − y = 7 es cierta [key C] [skill linf-point-on-line] [tag A word-setup]) | linf-point-on-line | line 1 | other | yes | pass |
 | pool-linf-point-on-line-7 | Checking a point in standard form (story; equation Simplify 4(3) + 2(5)) | linf-point-on-line | line 2 | arithmetic | yes | pass |
 | pool-linf-point-on-line-8 | Simplify 4(3) + 2(1) | linf-point-on-line | line 1 | sign-slip | yes | pass |
 | pool-linf-point-on-line-9 | Simplify 4(2) + 2(1) | linf-point-on-line | line 1 | arithmetic | yes | pass |
@@ -3269,24 +3304,37 @@ prime | yes | yes | pass |
 | pool-linf-model-7 | Water draining (story; equation Evaluate 100 − 11t for t = 5) | linf-model | line 1 | word-setup | yes | pass |
 | pool-linf-model-8 | Water draining (story; equation Evaluate 100 − 5t for t = 4) | linf-model | line 1 | word-setup | yes | pass |
 | pool-linf-model-9 | Cooling at night (story; equation Evaluate 59 − 5h for h = 3) | linf-model | line 2 | arithmetic | yes | pass |
+| pool-exp-interpret-params-10 | The amount at the start (story; equation Evaluate 8700(1.08)^t for t = 0) | exp-interpret-params | line 1 | word-setup | yes | pass |
+| pool-exp-interpret-params-11 | What the factor means (story; equation What does 1.07 tell you? (A) the number grows by 1.07 each month (B) the number grows by 107% each month (C) the number at the start is 1.07 (D) the number grows by 7% each month [es] ¿Qué te dice 1.07? (A) el número crece 1.07 cada mes (B) el número crece un 107% cada mes (C) el número al principio es 1.07 (D) el número crece un 7% cada mes [key D] [skill exp-interpret-params] [tag B growth-factor-rate] [tag C rate-start-swap]) | exp-interpret-params | line 1 | growth-factor-rate | yes | pass |
+| pool-exp-interpret-params-12 | How fast it grows (story; equation Simplify 1.31 − 1) | exp-interpret-params | line 1 | word-setup | yes | pass |
 | pool-exp-interpret-params-1 | A growth rate (story; equation Simplify (1.15 − 1) · 100) | exp-interpret-params | line 2 | arithmetic | yes | pass |
 | pool-exp-interpret-params-2 | Simplify (1.11 − 1) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-3 | Simplify (1.04 − 1) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
+| pool-exp-interpret-params-13 | How fast it drops (story; equation Simplify 1 − 0.83) | exp-interpret-params | line 1 | word-setup | yes | pass |
+| pool-exp-interpret-params-14 | A factor less than 1 (story; equation What does 0.85 tell you? (A) its value drops by $0.85 each year (B) its value grows by 85% each year (C) its value drops by 85% each year (D) its value drops by 15% each year [es] ¿Qué te dice 0.85? (A) su valor baja $0.85 cada año (B) su valor sube un 85% cada año (C) su valor baja un 85% cada año (D) su valor baja un 15% cada año [key D] [skill exp-interpret-params] [tag C growth-factor-rate]) | exp-interpret-params | line 1 | growth-factor-rate | yes | pass |
+| pool-exp-interpret-params-15 | The factor b (story; equation Simplify 1 + 0.19) | exp-interpret-params | line 1 | word-setup | yes | pass |
 | pool-exp-interpret-params-4 | A decay rate (story; equation Simplify (1 − 0.96) · 100) | exp-interpret-params | line 2 | growth-factor-rate | yes | pass |
 | pool-exp-interpret-params-5 | Simplify (1 − 0.6) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-6 | Simplify (1 − 0.85) · 100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
+| pool-exp-interpret-params-16 | The factor for a drop (story; equation Simplify 1 − 0.44) | exp-interpret-params | line 1 | word-setup | yes | pass |
+| pool-exp-interpret-params-17 | Which model fits (story; equation Which model gives its members after t years? (A) y = 1.08(300)^t (B) y = 300(0.92)^t (C) y = 300(1.08)^t (D) y = 300(0.08)^t [es] ¿Qué modelo da sus miembros después de t años? (A) y = 1.08(300)^t (B) y = 300(0.92)^t (C) y = 300(1.08)^t (D) y = 300(0.08)^t [key C] [skill exp-interpret-params] [tag A rate-start-swap] [tag D growth-factor-rate]) | exp-interpret-params | line 1 | growth-factor-rate | yes | pass |
+| pool-exp-interpret-params-18 | The first year (story; equation Simplify 650(1 − 0.92) [uses 650 · 0.92; 650 − 598]) | exp-interpret-params | line 2 | growth-factor-rate | yes | pass |
 | pool-exp-interpret-params-7 | The starting amount (story; equation Simplify 600(1.1)^0) | exp-interpret-params | line 2 | arithmetic | yes | pass |
 | pool-exp-interpret-params-8 | Simplify 1 − 35/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-interpret-params-9 | Simplify 1 + 22/100 | exp-interpret-params | line 1 | arithmetic | yes | pass |
 | pool-exp-evaluate-1 | Savings after some years (story; equation Evaluate 250(1.1)^t for t = 2) | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-10 | Evaluate 160(1.5)^x for x = 2 | exp-evaluate | line 2 | order-of-operations | yes | pass |
+| pool-exp-evaluate-11 | Views on a video (story; equation Evaluate 510(4)^d for d = 2) | exp-evaluate | line 2 | order-of-operations | yes | pass |
 | pool-exp-evaluate-2 | Simplify 900(0.9)² | exp-evaluate | line 1 | order-of-operations | yes | pass |
 | pool-exp-evaluate-3 | Simplify 250(1.1)² | exp-evaluate | line 1 | order-of-operations | yes | pass |
 | pool-exp-evaluate-4 | A phone loses value (story; equation Evaluate 900(0.9)^t for t = 2) | exp-evaluate | line 2 | order-of-operations | yes | pass |
 | pool-exp-evaluate-5 | Evaluate 20(3)^x for x = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
 | pool-exp-evaluate-6 | Evaluate 640(0.5)^x for x = 3 | exp-evaluate | line 2 | arithmetic | yes | pass |
+| pool-exp-evaluate-12 | f(x) = 270(3)^x. Find f(3). | exp-evaluate | line 2 | order-of-operations | yes | pass |
 | pool-exp-evaluate-7 | Cells that multiply (story; equation Evaluate 100(2)^h for h = 5) | exp-evaluate | line 2 | arithmetic | yes | pass |
 | pool-exp-evaluate-8 | Evaluate 640(0.5)^t for t = 3 | exp-evaluate | line 2 | order-of-operations | yes | pass |
 | pool-exp-evaluate-9 | Evaluate 300(1.2)^t for t = 3 | exp-evaluate | line 2 | order-of-operations | yes | pass |
+| pool-exp-evaluate-13 | Evaluate 450(1.04)^t for t = 3. Round to the nearest hundredth. | exp-evaluate | line 2 | rounding-precision | yes | pass |
 | pool-exp-write-context-1 | Write the exponential equation (story; equation Solve 35(3)^d = 2835) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-write-context-2 | Write the exponential equation (story; equation Solve 3(4)^m = 192) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
 | pool-exp-write-context-3 | Tripling (story; equation Solve 2(3)^d = 54) | exp-write-context | line 1 | add-vs-multiply | yes | pass |
@@ -3305,12 +3353,21 @@ prime | yes | yes | pass |
 | pool-exp-solve-table-graph-7 | Down to a level (story; equation Solve 7200(0.9)^t = 5832) | exp-solve-table-graph | line 2 | other | yes | pass |
 | pool-exp-solve-table-graph-8 | A half-life (story; equation Solve 40(0.5)^h = 5) | exp-solve-table-graph | line 2 | other | yes | pass |
 | pool-exp-solve-table-graph-9 | Down to a level (story; equation Solve 4000(0.5)^h = 250) | exp-solve-table-graph | line 2 | other | yes | pass |
+| pool-seq-identify-type-10 | Is the sequence 6, 12, 24, 48, … arithmetic or geometric? | seq-identify-type | line 1 | add-vs-multiply | yes | pass |
+| pool-seq-identify-type-11 | Seats in a theater (story; equation Is the sequence 14, 21, 28, 35, … arithmetic or geometric?) | seq-identify-type | line 1 | add-vs-multiply | yes | pass |
+| pool-seq-identify-type-12 | What comes next (story; equation Simplify 53 + 12 [uses 29 − 17; 41 − 29; 53 − 41]) | seq-identify-type | line 1 | word-setup | yes | pass |
 | pool-seq-identify-type-1 | An arithmetic sequence (story; equation Simplify 4 − 1) | seq-identify-type | line 2 | sign-slip | yes | pass |
 | pool-seq-identify-type-2 | Simplify 14 − 5 | seq-identify-type | line 1 | sign-slip | yes | pass |
 | pool-seq-identify-type-3 | Simplify 16 − 9 | seq-identify-type | line 1 | sign-slip | yes | pass |
+| pool-seq-identify-type-13 | Difference or ratio (story; equation Simplify 35/7) | seq-identify-type | line 1 | word-setup | yes | pass |
+| pool-seq-identify-type-14 | Is the sequence 32, 16, 8, 4, … arithmetic or geometric? | seq-identify-type | line 1 | add-vs-multiply | yes | pass |
+| pool-seq-identify-type-15 | A term by its name (story; equation Simplify 375 · 5 [uses 15/3; 75/15; 375/75]) | seq-identify-type | line 1 | word-setup | yes | pass |
 | pool-seq-identify-type-4 | A geometric sequence (story; equation Simplify 8/2) | seq-identify-type | line 2 | arithmetic | yes | pass |
 | pool-seq-identify-type-5 | Simplify 30/6 | seq-identify-type | line 1 | arithmetic | yes | pass |
 | pool-seq-identify-type-6 | Simplify 15/3 | seq-identify-type | line 1 | arithmetic | yes | pass |
+| pool-seq-identify-type-16 | Is the sequence 7, 10, 14, 19, … arithmetic, geometric, or neither? | seq-identify-type | line 1 | add-vs-multiply | yes | pass |
+| pool-seq-identify-type-17 | Two terms past the list (story; equation Simplify 24 + 4 + 4 [uses 16 − 12; 20 − 16; 24 − 20; 24 + 4]) | seq-identify-type | line 2 | word-setup | yes | pass |
+| pool-seq-identify-type-18 | A burning candle (story; equation Simplify 30 − 3 − 3 [uses 36 − 39; 33 − 36; 30 − 33; 39 − 36; 36 − 33; 33 − 30; 30 − 3]) | seq-identify-type | line 2 | word-setup | yes | pass |
 | pool-seq-identify-type-7 | A sequence going down (story; equation Simplify 21 − 27) | seq-identify-type | line 2 | sign-slip | yes | pass |
 | pool-seq-identify-type-8 | Simplify 40/80 | seq-identify-type | line 1 | arithmetic | yes | pass |
 | pool-seq-identify-type-9 | Simplify 20/80 | seq-identify-type | line 1 | arithmetic | yes | pass |
@@ -3449,21 +3506,39 @@ prime | yes | yes | pass |
 | pool-quad-formula-irrational-7 | A doubled design (story; equation Solve 2x² − 12x + 14 = 0) | quad-formula-irrational | line 5 | divide-one-term | yes | pass |
 | pool-quad-formula-irrational-8 | Solve x² + 8x + 14 = 0 | quad-formula-irrational | line 4 | neg-b-dropped | yes | pass |
 | pool-quad-formula-irrational-9 | Solve 2x² − 12x + 12 = 0 | quad-formula-irrational | line 4 | divide-one-term | yes | pass |
+| pool-quad-discriminant-10 | A discriminant (story; equation Simplify (−5)² − 4(1)(−7)) | quad-discriminant | line 2 | sign-slip | yes | pass |
+| pool-quad-discriminant-11 | How many real solutions (story; equation How many real solutions? (A) 1, because b² − 4ac is 57 (B) 2, because b² − 4ac is 105 (C) 2, because b² − 4ac is 57 (D) 0, because b² − 4ac is 57 [es] ¿Cuántas soluciones reales? (A) 1, porque b² − 4ac es 57 (B) 2, porque b² − 4ac es 105 (C) 2, porque b² − 4ac es 57 (D) 0, porque b² − 4ac es 57 [key C] [skill quad-discriminant] [tag B discriminant-sign]) | quad-discriminant | line 1 | discriminant-sign | yes | pass |
+| pool-quad-discriminant-12 | Watch the middle number (story; equation Simplify (−6)² − 4(1)(3)) | quad-discriminant | line 1 | negative-square | yes | pass |
 | pool-quad-discriminant-1 | How many real solutions (story; equation Simplify (−1)² − 4(1)(4)) | quad-discriminant | line 2 | negative-square | yes | pass |
 | pool-quad-discriminant-2 | Simplify (−5)² − 4(3)(−1) | quad-discriminant | line 1 | negative-square | yes | pass |
 | pool-quad-discriminant-3 | Simplify (−2)² − 4(3)(−6) | quad-discriminant | line 1 | negative-square | yes | pass |
+| pool-quad-discriminant-13 | A number in front of x² (story; equation Simplify (5)² − 4(3)(−2)) | quad-discriminant | line 2 | sign-slip | yes | pass |
+| pool-quad-discriminant-14 | Count the real solutions (story; equation How many real solutions? (A) 0, because b² − 4ac is −27 (B) 2, because b² − 4ac is 189 (C) 2, because b² − 4ac is −27 (D) 1, because b² − 4ac is −27 [es] ¿Cuántas soluciones reales? (A) 0, porque b² − 4ac es −27 (B) 2, porque b² − 4ac es 189 (C) 2, porque b² − 4ac es −27 (D) 1, porque b² − 4ac es −27 [key A] [skill quad-discriminant] [tag B discriminant-sign]) | quad-discriminant | line 1 | discriminant-sign | yes | pass |
+| pool-quad-discriminant-15 | All positive numbers (story; equation Simplify (5)² − 4(4)(7)) | quad-discriminant | line 3 | sign-slip | yes | pass |
 | pool-quad-discriminant-4 | A discriminant with a minus (story; equation Simplify (7)² − 4(1)(−1)) | quad-discriminant | line 2 | sign-slip | yes | pass |
 | pool-quad-discriminant-5 | Simplify (−1)² − 4(4)(−1) | quad-discriminant | line 1 | sign-slip | yes | pass |
 | pool-quad-discriminant-6 | Simplify (2)² − 4(3)(−4) | quad-discriminant | line 1 | sign-slip | yes | pass |
+| pool-quad-discriminant-16 | Not equal to 0 yet (story; equation Simplify (−2)² − 4(3)(−8)) | quad-discriminant | line 1 | word-setup | yes | pass |
+| pool-quad-discriminant-17 | Exactly one solution (story; equation Solve (8)² − 4(1)k = 0) | quad-discriminant | line 3 | move-term-sign | yes | pass |
+| pool-quad-discriminant-18 | Two, one or none (story; equation How many real solutions? (A) 0, because b² − 4ac is 0 (B) 1, because b² − 4ac is 0 (C) 2, because b² − 4ac is 512 (D) 2, because b² − 4ac is 0 [es] ¿Cuántas soluciones reales? (A) 0, porque b² − 4ac es 0 (B) 1, porque b² − 4ac es 0 (C) 2, porque b² − 4ac es 512 (D) 2, porque b² − 4ac es 0 [key B] [skill quad-discriminant] [tag C discriminant-sign]) | quad-discriminant | line 1 | discriminant-sign | yes | pass |
 | pool-quad-discriminant-7 | Below zero (story; equation Simplify (−2)² − 4(1)(6)) | quad-discriminant | line 3 | sign-slip | yes | pass |
 | pool-quad-discriminant-8 | Simplify (3)² − 4(3)(5) | quad-discriminant | line 2 | sign-slip | yes | pass |
 | pool-quad-discriminant-9 | Simplify (4)² − 4(3)(4) | quad-discriminant | line 2 | sign-slip | yes | pass |
+| pool-quad-axis-vertex-10 | Find the vertex of y = x² − 6x | quad-axis-vertex | line 1 | sign-slip | yes | pass |
+| pool-quad-axis-vertex-11 | The axis of symmetry (story; equation Simplify −(10)/(2 · 1)) | quad-axis-vertex | line 2 | sign-slip | yes | pass |
+| pool-quad-axis-vertex-12 | Two points at one height (story; equation Simplify (2 + 6)/2 [uses 6 − 2; 2 + 2]) | quad-axis-vertex | line 1 | word-setup | yes | pass |
 | pool-quad-axis-vertex-1 | The axis of symmetry (story; equation Simplify −(−4)/(2 · 1)) | quad-axis-vertex | line 2 | sign-slip | yes | pass |
 | pool-quad-axis-vertex-2 | Simplify −(18)/(2 · 3) | quad-axis-vertex | line 1 | sign-slip | yes | pass |
 | pool-quad-axis-vertex-3 | Simplify −(6)/(2 · 1) | quad-axis-vertex | line 1 | sign-slip | yes | pass |
+| pool-quad-axis-vertex-13 | Find the vertex of y = 3x² + 12x | quad-axis-vertex | line 1 | sign-slip | yes | pass |
+| pool-quad-axis-vertex-14 | Folding a parabola (story; equation Simplify −(48)/(2 · 4)) | quad-axis-vertex | line 2 | arithmetic | yes | pass |
+| pool-quad-axis-vertex-15 | When is it highest (story; equation Simplify −(160)/(2(−16))) | quad-axis-vertex | line 1 | word-setup | yes | pass |
 | pool-quad-axis-vertex-4 | The axis with a coefficient (story; equation Simplify −(12)/(2 · 3)) | quad-axis-vertex | line 2 | arithmetic | yes | pass |
 | pool-quad-axis-vertex-5 | Simplify −(6)/(2 · 2) | quad-axis-vertex | line 1 | arithmetic | yes | pass |
 | pool-quad-axis-vertex-6 | Simplify −(−4)/(2 · 4) | quad-axis-vertex | line 1 | arithmetic | yes | pass |
+| pool-quad-axis-vertex-16 | The greatest height (story; equation Simplify −16(2)² + 64(2) + 17 [uses −(64)/(2(−16)); 64/32]) | quad-axis-vertex | line 2 | sign-slip | yes | pass |
+| pool-quad-axis-vertex-17 | Find the vertex of y = x² + 3x − 4 | quad-axis-vertex | line 1 | sign-slip | yes | pass |
+| pool-quad-axis-vertex-18 | The lowest cost (story; equation Simplify 2(9)² − 36(9) + 186 [uses −(−36)/(2 · 2); 36/4]) | quad-axis-vertex | line 1 | word-setup | yes | pass |
 | pool-quad-axis-vertex-7 | The vertex (story; equation Evaluate x² + 8x − 5 for x = −4) | quad-axis-vertex | line 2 | negative-square | yes | pass |
 | pool-quad-axis-vertex-8 | Evaluate x² + 4x − 1 for x = −2 | quad-axis-vertex | line 2 | negative-square | yes | pass |
 | pool-quad-axis-vertex-9 | Evaluate x² + 2x + 5 for x = −1 | quad-axis-vertex | line 2 | negative-square | yes | pass |
@@ -3478,34 +3553,58 @@ prime | yes | yes | pass |
 | pool-quad-create-equation-9 | A poster (story; equation Solve x(x + 5) = 36) | quad-create-equation | line 2 | distribute-partial | yes | pass |
 | pool-stat-mean-median-10 | Find the median of 20, 2, 5, 16, 13. | stat-mean-median | line 1 | median-unsorted | yes | pass |
 | pool-stat-mean-median-11 | The middle number (story; equation Find the median of 6, 3, 2, 4, 1.) | stat-mean-median | line 1 | median-unsorted | yes | pass |
+| pool-stat-mean-median-16 | Find the mean of 73, 64, 93, 74. | stat-mean-median | line 1 | arithmetic | yes | pass |
+| pool-stat-mean-median-17 | Books at a book fair (story; equation Find the mean of 13, 23, 20, 12.) | stat-mean-median | line 1 | mean-median-mixup | yes | pass |
 | pool-stat-mean-median-1 | A test average (story; equation Simplify (76 + 76 + 82 + 70)/4) | stat-mean-median | line 2 | arithmetic | yes | pass |
 | pool-stat-mean-median-2 | Simplify (61 + 85 + 91 + 71)/4 | stat-mean-median | line 1 | arithmetic | yes | pass |
 | pool-stat-mean-median-3 | Simplify (67 + 83 + 100 + 62)/4 | stat-mean-median | line 1 | arithmetic | yes | pass |
 | pool-stat-mean-median-12 | Find the median of 22, 46, 23, 50, 36, 42, 10. | stat-mean-median | line 1 | median-unsorted | yes | pass |
 | pool-stat-mean-median-13 | A week of practice (story; equation Find the median of 25, 34, 39, 58, 40, 36, 54.) | stat-mean-median | line 1 | median-unsorted | yes | pass |
 | pool-stat-mean-median-4 | Goals per game (story; equation Simplify (5 + 1 + 13 + 9 + 12)/5) | stat-mean-median | line 2 | arithmetic | yes | pass |
+| pool-stat-mean-median-18 | Find the mean of 11, 18, 25, 19, 37. | stat-mean-median | line 1 | mean-median-mixup | yes | pass |
+| pool-stat-mean-median-19 | Find the mean of 27, 14, 31, 54. | stat-mean-median | line 1 | arithmetic | yes | pass |
 | pool-stat-mean-median-5 | Simplify (7 + 19 + 15 + 13 + 1)/5 | stat-mean-median | line 1 | arithmetic | yes | pass |
 | pool-stat-mean-median-6 | Simplify (5 + 20 + 20 + 6 + 14)/5 | stat-mean-median | line 1 | arithmetic | yes | pass |
 | pool-stat-mean-median-14 | Find the median of 21, 22, 23, 35, 7, 24. | stat-mean-median | line 1 | median-unsorted | yes | pass |
 | pool-stat-mean-median-15 | Plant heights (story; equation Find the median of 62, 27, 30, 60, 57, 56.) | stat-mean-median | line 1 | median-unsorted | yes | pass |
 | pool-stat-mean-median-7 | Minutes of reading (story; equation Simplify (16 + 17 + 24 + 9)/4) | stat-mean-median | line 3 | arithmetic | yes | pass |
+| pool-stat-mean-median-20 | Find the mean and the median of 39, 29, 4, 35, 48. | stat-mean-median | line 2 | median-unsorted | yes | pass |
+| pool-stat-mean-median-21 | The score still needed (story; equation Simplify 4 · 82 − (79 + 96 + 75)) | stat-mean-median | line 1 | word-setup | yes | pass |
 | pool-stat-mean-median-8 | Simplify (23 + 40 + 32 + 37 + 13 + 35)/6 | stat-mean-median | line 1 | arithmetic | yes | pass |
 | pool-stat-mean-median-9 | Simplify (27 + 13 + 12 + 27 + 24 + 23)/6 | stat-mean-median | line 1 | arithmetic | yes | pass |
+| pool-stat-two-way-table-10 | The empty box (story; equation Simplify 120 − (17 + 19 + 26)) | stat-two-way-table | line 1 | word-setup | yes | pass |
+| pool-stat-two-way-table-11 | A total in the table (story; equation Simplify 12 + 47) | stat-two-way-table | line 1 | word-setup | yes | pass |
+| pool-stat-two-way-table-12 | A part of everyone (story; equation Simplify 12/50) | stat-two-way-table | line 1 | word-setup | yes | pass |
 | pool-stat-two-way-table-1 | A joint relative frequency (story; equation Simplify 24/40) | stat-two-way-table | line 2 | arithmetic | yes | pass |
 | pool-stat-two-way-table-2 | Simplify 24/80 | stat-two-way-table | line 1 | arithmetic | yes | pass |
 | pool-stat-two-way-table-3 | Simplify 15/100 | stat-two-way-table | line 1 | arithmetic | yes | pass |
+| pool-stat-two-way-table-13 | Out of the whole group (story; equation Simplify 20/(20 + 17 + 12 + 11)) | stat-two-way-table | line 1 | word-setup | yes | pass |
+| pool-stat-two-way-table-14 | A share of the total (story; equation Simplify (14 + 12)/50) | stat-two-way-table | line 1 | word-setup | yes | pass |
+| pool-stat-two-way-table-15 | A box from two totals (story; equation Simplify (60 − 22) − (21 − 12) [uses 22 − 12; 60 − 21; 39 − 10]) | stat-two-way-table | line 2 | word-setup | yes | pass |
 | pool-stat-two-way-table-4 | A marginal relative frequency (story; equation Simplify (17 + 8)/40) | stat-two-way-table | line 2 | arithmetic | yes | pass |
 | pool-stat-two-way-table-5 | Simplify (7 + 5)/80 | stat-two-way-table | line 1 | arithmetic | yes | pass |
 | pool-stat-two-way-table-6 | Simplify (17 + 6)/80 | stat-two-way-table | line 1 | arithmetic | yes | pass |
+| pool-stat-two-way-table-16 | A share as a decimal (story; equation Simplify (11 + 59)/(22 + 11 + 8 + 59)) | stat-two-way-table | line 1 | word-setup | yes | pass |
+| pool-stat-two-way-table-17 | Back to the count (story; equation Simplify 0.35 · 120) | stat-two-way-table | line 1 | word-setup | yes | pass |
+| pool-stat-two-way-table-18 | One box as a decimal (story; equation Simplify 16/(20 + 10 + 16 + 34)) | stat-two-way-table | line 1 | word-setup | yes | pass |
 | pool-stat-two-way-table-7 | A relative frequency as a decimal (story; equation Simplify 10/40) | stat-two-way-table | line 2 | arithmetic | yes | pass |
 | pool-stat-two-way-table-8 | Simplify 16/50 | stat-two-way-table | line 1 | arithmetic | yes | pass |
 | pool-stat-two-way-table-9 | Simplify 12/200 | stat-two-way-table | line 1 | arithmetic | yes | pass |
+| pool-stat-conditional-association-10 | A part of one group (story; equation Simplify 16/(16 + 34)) | stat-conditional-association | line 1 | word-setup | yes | pass |
+| pool-stat-conditional-association-11 | A part of one choice (story; equation Simplify 30/(38 + 30)) | stat-conditional-association | line 1 | word-setup | yes | pass |
+| pool-stat-conditional-association-12 | One group as a decimal (story; equation Simplify 15/(15 + 5)) | stat-conditional-association | line 1 | word-setup | yes | pass |
 | pool-stat-conditional-association-1 | A conditional relative frequency (story; equation Simplify 20/30) | stat-conditional-association | line 2 | arithmetic | yes | pass |
 | pool-stat-conditional-association-2 | Simplify 8/40 | stat-conditional-association | line 1 | arithmetic | yes | pass |
 | pool-stat-conditional-association-3 | Simplify 6/25 | stat-conditional-association | line 1 | arithmetic | yes | pass |
+| pool-stat-conditional-association-13 | More common in which group (story; equation Simplify 35/(35 + 15) − 14/(14 + 11)) | stat-conditional-association | line 1 | word-setup | yes | pass |
+| pool-stat-conditional-association-14 | Does the table show a link (story; equation What does this suggest? (A) an association: a bigger part of the adults choose comics (B) no association: the two groups have different sizes (C) no association: the same part of each group chooses comics (D) an association: a bigger part of the teens choose comics [es] ¿Qué sugiere esto? (A) hay asociación: una parte mayor de los adultos elige cómics (B) no hay asociación: los dos grupos tienen distinto tamaño (C) no hay asociación: la misma parte de cada grupo elige cómics (D) hay asociación: una parte mayor de los jóvenes elige cómics [key D] [skill stat-conditional-association] [tag A word-setup]) | stat-conditional-association | line 1 | other | yes | pass |
+| pool-stat-conditional-association-15 | One choice as a decimal (story; equation Simplify 13/(13 + 37)) | stat-conditional-association | line 1 | word-setup | yes | pass |
 | pool-stat-conditional-association-4 | Conditional on a column (story; equation Simplify 18/20) | stat-conditional-association | line 2 | arithmetic | yes | pass |
 | pool-stat-conditional-association-5 | Simplify 10/30 | stat-conditional-association | line 1 | arithmetic | yes | pass |
 | pool-stat-conditional-association-6 | Simplify 15/40 | stat-conditional-association | line 1 | arithmetic | yes | pass |
+| pool-stat-conditional-association-16 | If the groups were alike (story; equation Simplify (9/25) · 150) | stat-conditional-association | line 1 | word-setup | yes | pass |
+| pool-stat-conditional-association-17 | Look at the parts (story; equation What does this suggest? (A) an association: a bigger part of the advanced members play guitar (B) no association: the two groups have different sizes (C) no association: the same part of each group plays guitar (D) an association: a bigger part of the beginners play guitar [es] ¿Qué sugiere esto? (A) hay asociación: una parte mayor de los miembros avanzados toca guitarra (B) no hay asociación: los dos grupos tienen distinto tamaño (C) no hay asociación: la misma parte de cada grupo toca guitarra (D) hay asociación: una parte mayor de los principiantes toca guitarra [key C] [skill stat-conditional-association] [tag A word-setup]) | stat-conditional-association | line 1 | other | yes | pass |
+| pool-stat-conditional-association-18 | The counts can fool you (story; equation Simplify 24/(26 + 24) − 28/(52 + 28)) | stat-conditional-association | line 1 | word-setup | yes | pass |
 | pool-stat-conditional-association-7 | Is there an association (story; equation Simplify 3/100) | stat-conditional-association | line 2 | arithmetic | yes | pass |
 | pool-stat-conditional-association-8 | Simplify 24/25 | stat-conditional-association | line 1 | arithmetic | yes | pass |
 | pool-stat-conditional-association-9 | Simplify 4/32 | stat-conditional-association | line 1 | arithmetic | yes | pass |
@@ -3971,7 +4070,7 @@ prime | yes | yes | pass |
 
 ## Written terms (StepCheck.terms)
 
-The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 7020 lines from the practice problems and the real-work set (4452 read, 2568 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, power-of-group 74, product-of-groups 306, several-parts 397, two-letters-in-term 156, unreadable:operator 122, unreadable:symbol 496, unreadable:syntax 559, words 34; 0 problems).
+The visual models are drawn from this: each line split into its terms as written, never combined. A number after → is the term once its group is opened. Also checked: 2000 generated expressions (2000 pass), 300 shapes that must be refused (300 pass), and 7489 lines from the practice problems and the real-work set (4809 read, 2680 refused: exponent 120, function 203, letter-in-denominator 32, letter-times-group 69, nested-groups 16, power-of-group 74, product-of-groups 345, several-parts 397, two-letters-in-term 156, unreadable:operator 122, unreadable:symbol 519, unreadable:syntax 593, words 34; 0 problems).
 
 | ID | Group | Line | Read as | Result |
 | --- | --- | --- | --- | --- |
