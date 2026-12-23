@@ -1235,7 +1235,7 @@
       O.stage = 'confirm'; O.source = O.source && O.source !== 'typed' ? O.source : 'typed'; O.confirmed = O.text; O.error = false; O.note = '';
       renderTopicBody();
       var box = $('custom-problem');
-      if (box) { box.focus({ preventScroll: true }); modeLand(null, $('own-msg')); }
+      if (box) { box.focus({ preventScroll: true }); modeLand(document.querySelector('#view-practice > #topic-body .mode__head'), $('own-reading') || $('own-msg'), { lead: true }); }   // ("Is this your problem?" and what the checker reads, both in the window)
       return;
     }
     var keep = O.source === 'photo-work' ? state.lines.slice() : null;   // the lines read from the same photo stay

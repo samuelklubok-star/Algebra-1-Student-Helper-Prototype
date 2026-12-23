@@ -30367,6 +30367,8 @@ async function frameChecks(browser) {
     await stop('own: words it can\'t read', 1, S['tab-custom']);
     await page.fill('#custom-problem', S === STR.es ? 'Resuelve 3x + 5x + 4 = 20' : 'Solve 3x + 5x + 4 = 20'); await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-stage="confirm"]');
     const o2 = await stop('own: is this it?', 1, S['tab-custom']);
+    const ask = await page.evaluate(() => { const y = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }; return { title: y('#own-box .mode__title'), box: y('#custom-problem'), reads: y('#own-reading'), ih: innerHeight }; });
+    ok(N + ': the question "' + S['own-confirm'] + '", the box and what the checker reads are in the window together', ask.title[0] >= 0 && ask.reads[1] <= ask.ih, JSON.stringify(ask));
     await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-stage="enter"]');
     const o3 = await stop('own: in use', 1, S['tab-custom']);
     ok(N + ': "' + S['tab-custom'] + '": "' + S['custom-use'] + '" is the filled button while there is no problem and Check my work is away; with the problem in use Check leads', !c1 && o1.filled[0] && o1.filled[0].id === 'own-use' && o2.filled[0] && o2.filled[0].id === 'own-use' && o3.filled[0] && o3.filled[0].id === 'btn-check', JSON.stringify([c1, o1.filled, o2.filled, o3.filled]));
