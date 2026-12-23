@@ -19,18 +19,24 @@ to keep, you write down on paper while the page is open, or the student writes d
   class code** under **Make a new class**. Save the class code and the teacher key it shows (**Copy the code and key**
   or **Print**): you sign in with them under **Sign in to your class** next time, and the key can't be shown again.
   The private sign-in link is optional (one click to sign in; it carries the key, so keep it private). Give students
-  the link it shows. **Sign out**, top right, forgets the code and key on that computer. Students can use the app at
+  the link it shows, or the class code, which is large on that screen and at the top of your dashboard. **Sign out**, top right, forgets the code and key on that computer. Students can use the app at
   home with no code; in class they join with yours. The README's "Two apps: Student and Teacher" and "Teacher
   dashboard (class totals)" sections have the details.
 
 ## Sending a class to the same problems: a link
 
 In the Teacher app (`/teacher` on the class server; without a server, `dist/teacher.html` next to
-`dist/standalone.html`), **Make a link for my class** makes a link to the student page. Pick what it opens:
+`dist/standalone.html`), under **Links for students**, there are two link makers. **Make a link to one skill** is for
+one skill (see "Starting a class partway through a list" below). **Make a link to a standard, a worksheet or a unit**
+makes every other link to the student page. Pick what it opens:
 
-- **One skill** or **A standard** (NYS Algebra I): up to 10 problems of it from the app.
+- **A standard** (NYS Algebra I): up to 10 problems of it from the app.
 - **Problems from the app (ids or links)**: paste the links that "Copy a link to this problem" gives in the teacher
   view, one per line. Up to 12, in your order.
+- **A unit only**: no problems. The link sets the unit, so students' suggested practice follows it. (**Unit (optional)**
+  adds a unit to any of the other links.)
+- **One skill**: up to 10 problems of it, with a unit or another class's code. To tick the problems or choose where to
+  start, use the other link maker.
 - **My own worksheet**: type your problems one per line, as you would write them on the board ("Solve 3x + 5 = 20").
   Up to 12. Numbers in front ("1.", "2)") are fine, and a line with no verb gets "Solve" or "Simplify" in front, as
   students see every problem. The checker reads them right there, in your browser, and names each line it can't read
@@ -44,6 +50,24 @@ Practice, the first one ready, and after the last one a line says it was the las
 the link can't open, one short line tells the student how many. The link holds the problems only, never anything about
 a student, and nothing about who opened it is kept. The link maker is on the first screen and on your dashboard (not
 on the screen that shows a new class code, so the code and the key are the things to save there).
+
+**Starting a class partway through a list.** Beside it, **Make a link to one skill** lists one skill's problems with
+their numbers. Tick the ones you want (or none, for the whole list) and pick a number under **Start at problem**: the
+link then opens that problem and the ones after it, and one line under the box says which problems it holds. Use it
+the day after a class stopped at problem 4: the same ticks, **Start at problem** 5. You never need to change a link by
+hand for this.
+
+**Printing sheets on a skill.** The exit ticket and the "Find the mistake" sheet print from the student page's teacher
+view, not from the Teacher app. The steps are on the Teacher app too, in the closed **Print sheets for a skill** under
+the link makers:
+
+1. In **Make a link to one skill**, pick the skill and press **Open it as a student**. It opens in a new tab.
+2. In that tab, click at the end of the address, type `&teacher=1` and press Enter.
+3. At the bottom of that page, open "For teachers" and turn on the teacher view. The sheets are under **More to print**.
+
+Keep that tab to yourself and close it when you have printed; students get the plain link. The Teacher app has no button for this on purpose: it would put an address
+with `teacher=1` in it one press from a share, and the print sheets need the whole problem bank with its answers,
+which the Teacher app does not carry (anyone can open it).
 
 ## The first visit of a student
 
@@ -91,11 +115,12 @@ and on the check-up's last screen). The card is short, at most five lines:
 **Reading a card without walking over.** Under those lines the card shows one more: **Card code: 5D5S-02GG-80ZB-D**
 (about 13 to 19 letters and numbers for a typical card). The student can read it out, hold it up, write it down or copy
 it into the class chat. Type or paste it into **Read a card code** in the Teacher app (`/teacher`: on your class
-dashboard right under the totals, on the first screen under "Sign in to your class" and "Make a new class") or at the end of the teacher view, and
+dashboard right under the totals, on the first screen under the link makers) or at the end of the teacher view, and
 the same five lines appear on your screen. Capitals, spaces and dashes don't matter, a copied "Card code:" in front is
 fine, and O reads as 0, I and L as 1. If one character is mistyped or two are swapped, the box says so instead of showing
 a wrong card: ask the student to read it again, one letter at a time (letters like B, D, E and P sound alike). If it is
-the student's save code instead, the box says that too. For the next student, click back in the box: the last code is
+the student's save code instead, the box says that too. **Clear card**, beside the card's heading, puts the card away and
+empties the box, so no student's card stays on your screen. For the next student, click back in the box: the last code is
 selected, so you just type the new one. The code holds only what the five lines show (skill
 and mistake ids and counts: no name, problem, work, answer or date), so it carries no rows from Details. It is read in
 your browser and kept nowhere.
@@ -130,11 +155,27 @@ code is not a disaster: the check-up rebuilds most of it.
 ## After class
 
 - Read the cards you were shown, or the notes you copied. That is the whole record of the visit.
-- On the class dashboard (if you made a class code): problems finished, problems started but not finished, and the
-  mistake types that came up most, for the last 7 or 30 days. No names and no work, only counts. **Delete all class
-  data** removes everything at once.
-- **What to reteach tomorrow** (on the dashboard, in the **Last 7 days** view, above the mistakes table): the three
-  mistake types that came up most in the last 7 days. Each has its name, how many problems it came up in, one question
+- On the class dashboard (if you made a class code): at the top, one band with the class code and the students' link
+  in letters the class can read from the back of the room, **Copy link**, and the days to show (**Today**, **Last
+  practice day**, **Last 7 days**, **Last 30 days**). Put the band on the board while students join, then take the
+  page off it: it says "For your screen, not the board", because in a small group the numbers can point to one
+  student. Right under it, in one row: problems finished, problems started but not finished, and the share
+  finished. Then **Read a card code**, the tables for the days you picked (the mistakes that came up most, each
+  problem, and **How students finished**), and **Plan the next class**. On a laptop the tables are on the
+  left and the two tools on the right; on a phone they come one under another in that order, and each problem is a few
+  lines instead of a table row. No names and no work, only counts.
+- **How students finished** counts the finished problems the app could tell about: right the first time, a mistake
+  fixed alone, with help, after the full solution, or the answer with no steps. When it adds up to fewer than
+  "Problems finished", one line says how many it could not tell. **Delete all class data**, near the
+  bottom, removes everything at once. A class with nothing counted yet says so in the band, over the code and the
+  link to share.
+- **Plan the next class** is always on the dashboard, whatever days the tables show. It has two parts. **What to
+  reteach tomorrow** reads the last 7 days. **A warm-up for the next class** reads the last day with practice before
+  today: **Make a warm-up link** picks three fresh, easy problems on the mistake that came up most that day and gives you
+  a link with your class code (you can pick another skill). Each part says which days it reads, and says so in one
+  line when there is nothing to go on yet.
+- **What to reteach tomorrow** (in **Plan the next class**, from the last 7 days whatever days the tables show): the three
+  mistake types that came up most in the last 7 days. Each has its name, how many problems it came up in over those days, one question
   to ask the class (the same guiding question the app asks a student first, said without a line number) and, under
   **Warm-ups (3)**, three warm-up problems on that mistake, easiest first. **Print for the board** prints a sheet for
   the board or a document camera, titled "Warm-ups": each type in the words the app uses with students ("A minus sign
@@ -144,17 +185,19 @@ code is not a disaster: the check-up rebuilds most of it.
   prints, the page's title is "Warm-ups" and its address leaves out your private link's code and key, so the header and
   footer your browser adds show neither; both come back after printing. The sheet is in English only for now.
   To print the dashboard itself, press Ctrl+P (Command+P on a Mac): the page catches it, so the printout's header and
-  footer show "Teacher app" and the address without your code and key. Your browser's own Print menu still puts
+  footer show "Teacher app" and the address without your code and key. The sheet itself is headed "Class totals" with
+  the day, not the class code (write the class on it by hand if you keep it), and closed warm-ups are left out. Your browser's own Print menu still puts
   the full address in the footer, so use Ctrl+P, or turn off "Headers and footers" in the print dialog.
   "Other or unclear" is left out, since it is not one thing to reteach, and so is a type that came up in only one
-  problem. Until at least 5 slips of the other kinds came up in the last 7 days, the box says so in one line instead.
+  problem. Until at least 5 mistakes of the other kinds came up in the last 7 days, the box says so in one line instead.
   It uses the same counts as the table: nothing new is collected.
 
 ## What is kept, and where
 
 - **In the open page only (gone when it is closed):** the work on screen, the progress on the tree, the card for you,
-  the tutor view, and in the Teacher app the worksheet you typed into "Make a link for my class" and the class code
-  and teacher key you signed in with (**Sign out** forgets them; closing the tab does too).
+  the tutor view, and in the Teacher app the worksheet you typed into its link maker, a student's card
+  read from a card code (until you press **Clear card**), and the class code and teacher key you signed in with
+  (**Sign out** forgets the card, the code and the key; closing the tab does too).
 - **In a link you share:** the problems (skill or standard codes, problem ids, or your typed problems) and the class
   code if you add it. Nothing about a student.
 - **In the browser:** only whether the Teacher view switch is on.

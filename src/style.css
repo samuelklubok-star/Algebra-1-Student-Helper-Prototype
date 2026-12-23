@@ -3279,7 +3279,7 @@ a { color: var(--go-ink); }
   .page--app .qc-choice { min-height: 3.75rem; padding-block: var(--space-1); }
   /* large text: the same card, closer set, so the three answers come as near to one window as they can */
   :root:is([data-text="large"], [data-text="xl"]) .page--app .qc--run > .qc-open { gap: 0; margin-bottom: var(--space-2); }
-  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-open__why { font-size: 1rem; line-height: 1.35; letter-spacing: -.01em; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-open__why { font-size: var(--t-sm); line-height: 1.35; letter-spacing: -.01em; }
   :root:is([data-text="large"], [data-text="xl"]) .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { gap: var(--space-2); padding: var(--space-3); }
   :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-sample { gap: var(--space-1); padding: var(--space-2) var(--space-3); }
   :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice { min-height: 3.125rem; padding-block: 0; }

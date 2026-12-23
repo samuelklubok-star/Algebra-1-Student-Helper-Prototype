@@ -2558,7 +2558,7 @@ a { color: var(--go-ink); }
   .page--app .qc-card__r > .qc-choices:has(> .qc-choice) { gap: var(--space-2); }
   .page--app .qc-choice { min-height: 3.75rem; padding-block: var(--space-1); }
   :root:is([data-text="large"], [data-text="xl"]) .page--app .qc--run > .qc-open { gap: 0; margin-bottom: var(--space-2); }
-  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-open__why { font-size: 1rem; line-height: 1.35; letter-spacing: -.01em; }
+  :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-open__why { font-size: var(--t-sm); line-height: 1.35; letter-spacing: -.01em; }
   :root:is([data-text="large"], [data-text="xl"]) .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { gap: var(--space-2); padding: var(--space-3); }
   :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-sample { gap: var(--space-1); padding: var(--space-2) var(--space-3); }
   :root:is([data-text="large"], [data-text="xl"]) .page--app .qc-choice { min-height: 3.125rem; padding-block: 0; }
@@ -31655,17 +31655,19 @@ StepCheckBoot.add("visuals.js", (function () {
     var kx = Math.max(1, Math.ceil(C.labelGapX / (G.w / Math.max(1, x2 - x1)))), ky = Math.max(1, Math.ceil(C.labelGapY / (G.h / Math.max(1, y2 - y1))));
     if (even && win.xStep === win.yStep) kx = ky = Math.max(kx, ky);
     if (every) { kx = every.every; ky = every.everyY; }
-    var below = G.y0 + G.h - ay >= 16, left = ax - G.x0 >= 30, ticks = [], up = -9, down = 11, zero = true, nameY = -8;
+    var below = G.y0 + G.h - ay >= 16, left = ax - G.x0 >= 30, ticks = [], up = -9, down = 11, zero = true, nameY = -8, off;
     if (every) {
       down = 9; up = -8;
       if (below && G.cy < 17 && y1 < -1 && ay - G.y0 >= 14) { below = false; nameY = 10; }
+      if (!below && nameY < 0) nameY = up - 11;
       zero = G.cx >= 24 && G.cy >= 17;
     }
     for (k = x1; k <= x2; k++) if (k !== 0 && k % kx === 0 && !(every && (k === x1 || k === x2))) { xv = r6(k * win.xStep); shapes.push(text(G.X(xv), below ? ay + down : ay + up, fmt(xv), tc)); ticks.push(fmt(xv)); }
-    for (k = y1; k <= y2; k++) if (k !== 0 && k % ky === 0 && !(every && (k === y1 || k === y2))) { yv = r6(k * win.yStep); shapes.push(text(left ? ax - 4 : ax + 4, G.Y(yv), fmt(yv), tc, { anchor: left ? 'end' : 'start' })); ticks.push(fmt(yv)); }
+    for (k = y1; k <= y2; k++) if (k !== 0 && k % ky === 0 && !(every && (k === y1 || k === y2))) { yv = r6(k * win.yStep); off = every && every.dots.indexOf(yv) >= 0 ? 8 : 4; shapes.push(text(left ? ax - off : ax + off, G.Y(yv), fmt(yv), tc, { anchor: left ? 'end' : 'start' })); ticks.push(fmt(yv)); }
     if (zero && win.xmin <= 0 && win.xmax >= 0 && win.ymin <= 0 && win.ymax >= 0) shapes.push(text(left ? ax - 4 : ax + 4, below ? ay + down : ay + up, '0', tc, { anchor: left ? 'end' : 'start' }));
     shapes.push(text(G.x0 + G.w - 2, ay + nameY, 'x', nc, { anchor: 'end' }));
-    shapes.push(text(ax + 8, G.y0 + 8, 'y', nc, { anchor: 'start' }));
+    var yLeft = every && !left && ax - G.x0 >= 15, yLow = every && !below && ay - G.y0 < 30;
+    shapes.push(text(yLeft ? ax - 8 : ax + 8, yLow ? G.y0 + G.h - 8 : G.y0 + 8, 'y', nc, { anchor: yLeft ? 'end' : 'start' }));
     return ticks;
   }
   function clipPolyline(pts, box) {
@@ -31886,7 +31888,8 @@ StepCheckBoot.add("visuals.js", (function () {
     var w = cx * fx.cells, h = cy * fy.cells, x0 = GRID_MARGIN, y0 = GRID_MARGIN;
     var G = { x0: x0, y0: y0, w: w, h: h, cx: cx, cy: cy, width: Math.ceil(w + 2 * GRID_MARGIN), height: h + 2 * GRID_MARGIN,
       X: function (x) { return r2(x0 + (x - win.xmin) / (win.xmax - win.xmin) * w); }, Y: function (y) { return r2(y0 + h - (y - win.ymin) / (win.ymax - win.ymin) * h); } };
-    var axes = [], ticks = gridAxes(axes, G, win, C, false, { every: Math.max(1, Math.ceil(needX / cx - 1e-9)), everyY: Math.max(1, Math.ceil(C.given.labelY / cy - 1e-9)) });
+    var axes = [], ticks = gridAxes(axes, G, win, C, false, { every: Math.max(1, Math.ceil(needX / cx - 1e-9)), everyY: Math.max(1, Math.ceil(C.given.labelY / cy - 1e-9)),
+      dots: namedOf(fns).filter(function (p) { return p.x === 0; }).map(function (p) { return r6(p.y); }) });
     var isLabel = function (s) { return s.type === 'text'; };
     shapes = axes.filter(function (s) { return !isLabel(s); });
     fns.forEach(function (Fn) { shapes = shapes.concat(fnShapes(Fn, G, win, C, 'gd-given')); });
@@ -44424,7 +44427,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function qcFigs(text, textEs, el) {
     var w = el.clientWidth || (PC && PC.width) || 320, wide = w >= 700 * textScale(), ih = window.innerHeight || 768;
-    return gdGivenFigs(text, textEs, el, { width: Math.floor(wide ? w * 0.55 - 100 * textScale() : w - 68 * textScale()), maxHeight: Math.max(190, Math.round(ih * (wide ? 0.4 : 0.24))) });
+    return gdGivenFigs(text, textEs, el, { width: Math.floor(wide ? w * 0.55 - 100 * textScale() : w - 68 * textScale()), maxHeight: Math.max(190, Math.round(ih * (!wide ? 0.24 : textScale() > 1.2 ? 0.32 : 0.4))) });
   }
   function trailMark(state, small) {
     var m = h('span', { class: 'trail__mark is-' + state + (small ? ' trail__mark--s' : ''), 'aria-hidden': 'true' });

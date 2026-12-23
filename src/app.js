@@ -8473,10 +8473,10 @@
       glMark(h('p', { class: 'diag-problem qc-sample__problem' + qcLong(sample.text, sample.textEs), id: 'qc-sample', 'data-key': sample.key }, problemNodes(sample.text, sample.textEs)), glData(sample.text, [skill])), figs);
   }
   // the graph a check-up card tells of: laid out for the card's own column, never taller than about 40% of the window
-  // (about a quarter on a phone, where the answers come under it)
+  // (about a third with extra large text, whose words take more of it; a quarter on a phone, where the answers come under it)
   function qcFigs(text, textEs, el) {
     var w = el.clientWidth || (PC && PC.width) || 320, wide = w >= 700 * textScale(), ih = window.innerHeight || 768;
-    return gdGivenFigs(text, textEs, el, { width: Math.floor(wide ? w * 0.55 - 100 * textScale() : w - 68 * textScale()), maxHeight: Math.max(190, Math.round(ih * (wide ? 0.4 : 0.24))) });
+    return gdGivenFigs(text, textEs, el, { width: Math.floor(wide ? w * 0.55 - 100 * textScale() : w - 68 * textScale()), maxHeight: Math.max(190, Math.round(ih * (!wide ? 0.24 : textScale() > 1.2 ? 0.32 : 0.4))) });
   }
   // ---- "Trail", step R6: one progress component for a task with stops (a running session's bar, a Regents set): the
   // stops in a row, joined by a path that is solid where it was walked and dashed ahead. A walked stop is a green disc

@@ -1540,7 +1540,8 @@
   }
   // grid lines (every step), the axes, and the tick numbers (as many as fit; with `even`, when a square is the same
   // number across and up, both axes count by the same number of squares)
-  // (every, a given picture: { every, everyY } squares between two numbers, no number on the frame's own lines, halos)
+  // (every, a given picture: { every, everyY } squares between two numbers, no number on the frame's own lines, halos;
+  // dots: the y values with a dot on the y axis, whose numbers stand a little further from it)
   function gridAxes(shapes, G, win, C, even, every) {
     var xv, yv, k, tc = every ? 'gd-tick gd-tick--halo' : 'gd-tick', nc = every ? 'gd-axis-name gd-tick--halo' : 'gd-axis-name';
     shapes.push(rect(G.x0, G.y0, G.w, G.h, 'gd-plot'));
@@ -1553,19 +1554,23 @@
     var kx = Math.max(1, Math.ceil(C.labelGapX / (G.w / Math.max(1, x2 - x1)))), ky = Math.max(1, Math.ceil(C.labelGapY / (G.h / Math.max(1, y2 - y1))));
     if (even && win.xStep === win.yStep) kx = ky = Math.max(kx, ky);
     if (every) { kx = every.every; ky = every.everyY; }
-    var below = G.y0 + G.h - ay >= 16, left = ax - G.x0 >= 30, ticks = [], up = -9, down = 11, zero = true, nameY = -8;
+    var below = G.y0 + G.h - ay >= 16, left = ax - G.x0 >= 30, ticks = [], up = -9, down = 11, zero = true, nameY = -8, off;
     if (every) {
       // the numbers of the two axes never meet: with low squares the x axis's go over it when the y axis counts down right
       // under it, and 0 is left out when its neighbour is too near
       down = 9; up = -8;
       if (below && G.cy < 17 && y1 < -1 && ay - G.y0 >= 14) { below = false; nameY = 10; }
+      if (!below && nameY < 0) nameY = up - 11;
       zero = G.cx >= 24 && G.cy >= 17;
     }
     for (k = x1; k <= x2; k++) if (k !== 0 && k % kx === 0 && !(every && (k === x1 || k === x2))) { xv = r6(k * win.xStep); shapes.push(text(G.X(xv), below ? ay + down : ay + up, fmt(xv), tc)); ticks.push(fmt(xv)); }
-    for (k = y1; k <= y2; k++) if (k !== 0 && k % ky === 0 && !(every && (k === y1 || k === y2))) { yv = r6(k * win.yStep); shapes.push(text(left ? ax - 4 : ax + 4, G.Y(yv), fmt(yv), tc, { anchor: left ? 'end' : 'start' })); ticks.push(fmt(yv)); }
+    for (k = y1; k <= y2; k++) if (k !== 0 && k % ky === 0 && !(every && (k === y1 || k === y2))) { yv = r6(k * win.yStep); off = every && every.dots.indexOf(yv) >= 0 ? 8 : 4; shapes.push(text(left ? ax - off : ax + off, G.Y(yv), fmt(yv), tc, { anchor: left ? 'end' : 'start' })); ticks.push(fmt(yv)); }
     if (zero && win.xmin <= 0 && win.xmax >= 0 && win.ymin <= 0 && win.ymax >= 0) shapes.push(text(left ? ax - 4 : ax + 4, below ? ay + down : ay + up, '0', tc, { anchor: left ? 'end' : 'start' }));
     shapes.push(text(G.x0 + G.w - 2, ay + nameY, 'x', nc, { anchor: 'end' }));
-    shapes.push(text(ax + 8, G.y0 + 8, 'y', nc, { anchor: 'start' }));
+    // a given picture's axis names stand clear of its numbers: "y" on the side the y axis's numbers are not, and at the
+    // axis's other end when the x axis's numbers have its place
+    var yLeft = every && !left && ax - G.x0 >= 15, yLow = every && !below && ay - G.y0 < 30;
+    shapes.push(text(yLeft ? ax - 8 : ax + 8, yLow ? G.y0 + G.h - 8 : G.y0 + 8, 'y', nc, { anchor: yLeft ? 'end' : 'start' }));
     return ticks;
   }
   // a polyline cut to a box: the pieces inside it
@@ -1808,7 +1813,8 @@
     var G = { x0: x0, y0: y0, w: w, h: h, cx: cx, cy: cy, width: Math.ceil(w + 2 * GRID_MARGIN), height: h + 2 * GRID_MARGIN,
       X: function (x) { return r2(x0 + (x - win.xmin) / (win.xmax - win.xmin) * w); }, Y: function (y) { return r2(y0 + h - (y - win.ymin) / (win.ymax - win.ymin) * h); } };
     // the numbers go over the curves, each with a halo of the sheet (src/pictures.css), so no line runs through one
-    var axes = [], ticks = gridAxes(axes, G, win, C, false, { every: Math.max(1, Math.ceil(needX / cx - 1e-9)), everyY: Math.max(1, Math.ceil(C.given.labelY / cy - 1e-9)) });
+    var axes = [], ticks = gridAxes(axes, G, win, C, false, { every: Math.max(1, Math.ceil(needX / cx - 1e-9)), everyY: Math.max(1, Math.ceil(C.given.labelY / cy - 1e-9)),
+      dots: namedOf(fns).filter(function (p) { return p.x === 0; }).map(function (p) { return r6(p.y); }) });
     var isLabel = function (s) { return s.type === 'text'; };
     shapes = axes.filter(function (s) { return !isLabel(s); });
     fns.forEach(function (Fn) { shapes = shapes.concat(fnShapes(Fn, G, win, C, 'gd-given')); });

@@ -1,5 +1,5 @@
 'use strict';
-// The link maker's data (ideas step 2): what "Make a link for my class" on the teacher page (src/teacher.js) needs to
+// The link maker's data (ideas step 2): what "Make a link to a standard, a worksheet or a unit" on the teacher page (src/teacher.js) needs to
 // list and check, built once by build.js from the real files (read only) and inlined in dist/teacher.html as
 // window.StepCheckLinkMaker:
 //   units       [{ id, name }]: the skill map's branches in its order, with their English names (src/strings.js)

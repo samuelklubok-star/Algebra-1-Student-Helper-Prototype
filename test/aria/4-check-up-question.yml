@@ -1,4 +1,6 @@
 - region "Quick check-up":
+  - paragraph: Quick check-up
+  - paragraph: Take your time.
   - paragraph: Just getting started.
   - heading "Try this one" [level=3]
   - paragraph:
