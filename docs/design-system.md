@@ -832,7 +832,7 @@ question's one line, a change of pace) is at the top of the sheet (`#ss-notes`).
 phone pins the button, a wider screen the whole check row. After a slip the flagged line, its note with the hint button
 and Check are between the bar and the pinned Check (`noteBetween`), the line before still beside it when it fits, and
 the page holds the line's place itself while the note grows (`overflow-anchor: none`). No landing leaves a control, a
-line of work or a line of words cut by the bar or by the pinned Check (`landClean`: up to 90 px, the least that clears
+line of work or a line of words cut by the bar or by the pinned Check (`landClean`: up to 125 px, the least that clears
 both edges). A new step lands with its card
 right under the bar (`ssLand`). "Card for your teacher" waits for the closing screen.
 

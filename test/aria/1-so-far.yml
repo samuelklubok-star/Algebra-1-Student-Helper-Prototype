@@ -21,9 +21,8 @@
   - button "Check my work"
   - button "What’s next? One small step of help, never the next line.": What’s next?
   - button "See an example"
-  - text: Press Enter for a new line.
+  - text: Press Enter for a new line. Ctrl+Enter checks your work.
   - region "Feedback":
     - heading "Feedback" [level=2]
     - heading "So far, so good" [level=3]
     - paragraph: Line 1 checks out. Write your next step on line 2.
-    - status

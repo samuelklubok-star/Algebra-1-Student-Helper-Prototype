@@ -120,7 +120,7 @@ Snapshots: `1-type-a-problem.yml`, `1-sheet-flagged-line.yml`, `1-feedback.yml`.
 ### Flow 2: the hint ladder (2 minutes)
 
 Snapshots: `2-hint-1.yml`, `2-hint-2.yml`, for step 2.7 `1-so-far.yml`, and for the finished work at the end of this flow
-`1-solved.yml`.
+`1-solved.yml`, `1-solved-more.yml` (the box opened).
 
 | # | Do | You should hear | OK? | Notes |
 |---|---|---|---|---|

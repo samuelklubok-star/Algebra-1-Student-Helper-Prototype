@@ -4745,12 +4745,12 @@ async function usedChecks(browser) {
     await usPair({ p: 'Evaluate 3x + 2 for x = 4', lines: ['3(4) + 2', '12 + 2', '14'] }, { p: 'Evaluate 3x + 2 for x = +4', lines: ['3(4) + 2', '12 + 2', '14'] }, '"x = +4" for "x = 4"', false);
     await usPair({ p: 'x^2 - 5x + 6 = 0', lines: QL }, { p: 'x*x - 5x + 6 = 0', lines: QL }, '"x*x" for "x^2"', false);
     await usPair({ p: 'Subtract 2x + 1 from 5x + 3', lines: ['5x + 3 - 2x - 1', '3x + 2'] }, { p: '5x + 3 − (2x + 1)', lines: ['5x + 3 - 2x - 1', '3x + 2'] }, '"Subtract A from B", then B − (A)', false);
-    // collisions of the old text key: each one a different problem
+    // collisions of the old text key: each one a different problem (step Q2: two lines each, because a one-line solve offers no naming)
     const DOT = 'Make a dot plot of 3, 6, 7, 3, 3, 2, 3, 6. Find the ';
-    await usPair({ p: DOT + 'mode.', lines: ['mode = 3'] }, { p: DOT + 'mean.', lines: ['33/8', 'mean = 4.125'] }, 'the mode, then the mean of the same list', true);
+    await usPair({ p: DOT + 'mode.', lines: ['2, 3, 3, 3, 3, 6, 6, 7', 'mode = 3'] }, { p: DOT + 'mean.', lines: ['33/8', 'mean = 4.125'] }, 'the mode, then the mean of the same list', true);
     await usPair({ p: 'Evaluate x/2*(x + 4) for x = 2', lines: ['(2/2)(2 + 4)', '1(6)', '6'] }, { p: 'Evaluate x/2(x + 4) for x = 2', lines: ['2/(2(2 + 4))', '2/12', '1/6'] }, '"x/2*(x + 4)", then "x/2(x + 4)" (x over 2(x + 4)) for x = 2', true);
     const CMP = ' and g(x) = f(x) + 9. How does the graph of g compare to the graph of f?';
-    await usPair({ p: 'f(x) = x^2' + CMP, lines: ['up 9'] }, { p: 'f(x) = 2x' + CMP, lines: ['up 9'] }, 'another f with the same g', true);
+    await usPair({ p: 'f(x) = x^2' + CMP, lines: ['up 9', 'up 9'] }, { p: 'f(x) = 2x' + CMP, lines: ['up 9', 'up 9'] }, 'another f with the same g', true);
     await usPair({ p: OWN_PROBLEM, lines: OWN_LINES }, { p: '8x + 4 = 20', lines: ['8x = 16', 'x = 2'] }, '"8x + 4 = 20" (a step already done) after 3x + 5x + 4 = 20', true);
     // the page carries src/steps.js sameProblem, and the reveal keeps readings only (memory, nothing stored)
     {
@@ -4954,11 +4954,13 @@ async function usedChecks(browser) {
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 390, height: 844 } });
     await ownType(page);
     await ownSolve(page);
-    await usedShot(page, 'used-naming-offered-before-390-light');
-    await page.focus('#btn-check');
+    const from = await page.evaluate(() => document.activeElement.id);
+    await usedShot(page, 'used-naming-offered-before-390-light');   // (the picture opens the box: closed again before the walk)
+    await page.evaluate(() => { document.getElementById('more-fold').open = false; document.getElementById('next-win').focus(); });
     let seen = [];
     // (feel review 4.2: on the way, Tab reaches the fold and Enter opens it. Step Q2, on purpose: the fold is the one box
-    // "More for this problem", which holds the card)
+    // "More for this problem", which holds the card, and the walk starts on Next, where the solve left the focus: Check is away)
+    ok('used (keyboard): the walk starts on Next, where the solve left the focus', from === 'next-win', from);
     for (let i = 0; i < 60 && (await page.evaluate(() => document.activeElement.id)) !== 'us-show'; i++) {
       await tabKey(page);
       if (await page.evaluate(() => { const d = document.getElementById('more-fold'); return !!d && !d.open && document.activeElement === d.querySelector('summary'); })) { seen.push('fold'); await page.keyboard.press('Enter'); }
@@ -6078,7 +6080,9 @@ async function sessionChecks(browser) {
     const firstOffer = (o, lg) => o.practice === STR[lg]['qc-start'] && o.tree === STR[lg]['qc-start'] && o.practiceNote === fill(lg, 'qc-optional-note', { minutes: QK_MIN }) && o.treeNote === fill(lg, 'qc-optional-note', { minutes: QK_MIN }) &&
       o.title === STR[lg]['qc-title'] && !o.card.includes(STR[lg]['qc-again-text']) && !o.card.includes(STR[lg]['qc-again']) && /btn--ghost/.test(o.practiceCls) && /btn--ghost/.test(o.treeCls);
     // English: three problems of an open skill solved alone, one step explained in her own words, with two problems of
-    // another skill in between (the done rule wants one solve spaced and one varied): the skill is done
+    // another skill in between (the done rule wants one solve spaced and one varied): the skill is done. (step Q2, on purpose:
+    // the first problem is one line long, and a one-line solve offers no explaining, so the step is explained after the last
+    // one, where it is the only thing left and the page opens "More for this problem" by itself)
     {
       const { page, ctx, errors } = await newPage(browser, { mode: 'quick' });
       const SKILL = 'found-integer-add-sub', probs = PDATA.problems.filter((p) => (p.skills || [])[0] === SKILL && !p.story).slice(0, 3);
@@ -6087,7 +6091,7 @@ async function sessionChecks(browser) {
       for (let i = 0; i < order.length; i++) {
         await openBank(page, order[i].id);
         await solveOnPage(page, order[i]);
-        if (i === 0) { await page.waitForSelector('#explain-text'); await page.fill('#explain-text', 'I added the two numbers and kept the sign of the bigger one.'); await page.click('[data-fk="explain-done"]'); }
+        if (i === order.length - 1) { await page.waitForFunction(() => { const d = document.getElementById('more-fold'), e = document.getElementById('explain-text'); return !!d && d.open && !!e && e.checkVisibility(); }); await page.fill('#explain-text', 'I added the two numbers and kept the sign of the bigger one.'); await page.click('[data-fk="explain-done"]'); }
       }
       const stDone = await treeStatus(page, SKILL);
       const o = await offerBoth(page);
@@ -6450,8 +6454,15 @@ async function sessionChecks(browser) {
       v.band.buttons[0].words.includes(STR.en['ss-finish']) && v.band.buttons[0].primary && !v.skip && tall(v.band.buttons), JSON.stringify(v.band));
     // (second pass of the redesign: on finished work "What's next?" and "See an example" step aside for "Next problem"; the
     // session's hide list no longer holds them: they are not hidden by it, and come back with an edit)
-    const helpBack = await page.evaluate(() => ['btn-next', 'btn-example'].every((id) => !document.getElementById(id).hidden));
-    ok('session, last question: after the first Check the usual feedback and help are back (the marks, "You solved it", "See an example", "What’s next?", the sample work)', v.marks.every((x) => x === 'ok') && v.fb.includes(require('../src/strings.js').en['done-t']) && helpBack && v.help.sample && v.notes.length === 0, JSON.stringify(v.help) + JSON.stringify(v.marks));
+    // (step Q2, on purpose: the whole tool row is away on finished work, the sample work with it. So this takes the finished
+    // marks off the sheet for a moment: with nothing else changed, all three are there to press, the sample work in its menu)
+    const helpBack = await page.evaluate(() => {
+      const w = document.getElementById('work'), ids = ['btn-next', 'btn-example', 'btn-sample'], see = () => ids.map((id) => { const e = document.getElementById(id), m = e.closest('details'); return !e.hidden && !e.disabled && (m ? m.checkVisibility() : e.checkVisibility()); });
+      const was = w.classList.contains('is-finished') && see().every((x) => !x), cls = w.className;
+      w.classList.remove('is-finished', 'is-solved'); const free = see(); w.className = cls;
+      return was && free.every(Boolean);
+    });
+    ok('session, last question: after the first Check the usual feedback and help are back (the marks, "You solved it", "See an example", "What’s next?", the sample work)', v.marks.every((x) => x === 'ok') && v.fb.includes(require('../src/strings.js').en['done-t']) && helpBack && v.notes.length === 0, helpBack + JSON.stringify(v.help) + JSON.stringify(v.marks));
     await treeOpen(page, TARGET);
     ok('session, last question: ... and the skill\'s "Find the mistake" box is back on the tree', await page.evaluate(() => !!document.getElementById('tree-find')));
     await page.click('#view-tab-practice');
@@ -9295,7 +9306,7 @@ async function fixes2026Words(browser) {
       const xp = lang === 'en' ? 'Solved: +4 XP.' : 'Resuelto: +4 XP.';
       const st = lang === 'en' ? ': 0 of 3 solved on your own.' : ': 0 de 3 resueltos por tu cuenta.';
       const says = (fb + ' ' + strip).split(lang === 'en' ? /line 1/i : /l[ií]nea 1/i).length - 1;
-      ok('fix 9a-8 (' + lang + '): a Finish problem with line 1 done for the student says so once after the solve ("' + STR[lang]['band-why-given'] + '"), the XP line and the card give their numbers, never "with help"', lines.length > 1 && fb.includes(xp) && fb.includes(STR[lang]['band-why-given']) && strip.includes(st) && says === 1 && !/with help|con ayuda/.test(fb + strip), says + ' ' + fb.slice(0, 300) + ' | ' + strip);
+      ok('fix 9a-8 (' + lang + '): a Finish problem with line 1 done for the student says so once after the solve ("' + require('../src/strings.js')[lang]['band-why-given'] + '"), the XP line and the card give their numbers, never "with help"', lines.length > 1 && fb.includes(xp) && fb.includes(require('../src/strings.js')[lang]['band-why-given']) && strip.includes(st) && says === 1 && !/with help|con ayuda/.test(fb + strip), says + ' ' + fb.slice(0, 300) + ' | ' + strip);
       ok('fix 9a-8 (' + lang + '): no page errors', errors.length === 0, errors.join(' | '));
       await ctx.close();
     }
@@ -12879,6 +12890,9 @@ async function ariaChecks(browser) {
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body > .solved-band');
     await snap(page, '1-solved', '#feedback', 'flow 1, the feedback for finished work: the solved band (solved with help) and Next under it');
+    // step Q2: naming, explaining and what was practiced are in the closed box now: what is in it is recorded opened
+    await page.click('#more-fold-sum'); await page.waitForFunction(() => document.getElementById('more-fold').open);
+    await snap(page, '1-solved-more', '#more-fold', 'flow 1, "More for this problem" opened: naming the skills, explaining a step, what was practiced');
     ok('aria, flows 1 and 2: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -20824,7 +20838,7 @@ async function feel42Checks(browser) {
       check: document.getElementById('btn-check').getClientRects().length > 0,
       line: line ? { text: line.textContent, oneRow: !!go && Math.abs(go.getBoundingClientRect().top - lr.top) < lr.height, shown: shown(line) } : null,
       fold: fold ? { tag: fold.tagName, open: fold.open, summary: fold.querySelector('summary').textContent, sumH: fold.querySelector('summary').getBoundingClientRect().height,
-        mapShown: shown(fold.querySelector('svg')), mapIn: !!fold.querySelector('svg.tree-strip__map'), usShowIn: !document.getElementById('us-show') || fold.contains(document.getElementById('us-show')) } : null,
+        mapShown: shown(fold.querySelector('svg.tree-strip__map')), mapIn: !!fold.querySelector('svg.tree-strip__map'), usShowIn: !document.getElementById('us-show') || fold.contains(document.getElementById('us-show')) } : null,
       chipsShown: shown(chips), sessionChips: ses.querySelectorAll('.chip').length, sessionText: ses.textContent, hoShow: !!document.getElementById('ho-show'),
       pageW: document.documentElement.scrollWidth, winW: window.innerWidth, problem: document.getElementById('problem-line').textContent
     };

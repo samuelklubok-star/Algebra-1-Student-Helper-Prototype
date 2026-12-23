@@ -2127,15 +2127,16 @@
   }
 
   // A landing never leaves a control, a line of work or a line of words cut in two by what covers the window's top (the
-  // session's bar) or bottom (Check my work): the page moves the least it can, up to 90 px, so that both edges fall
+  // session's bar) or bottom (Check my work): the page moves the least it can, up to 125 px, so that both edges fall
   // between things (step R6's review). `must`: the elements in the window now that have to stay in it. A cut control
-  // weighs more than a cut line of words when no place is free of both.
+  // weighs more than a cut line of words when no place is free of both. (step Q2: 125, not 90: a line of work is up to 94 px
+  // tall on a phone, and a "not yet" on the last question stopped 5 px short of the only clean place)
   function landClean(must) {
     var work = $('work'), stage = $('ss-stage'), host = work && !work.hidden && work.getClientRects().length ? work : stage && !stage.hidden ? stage : null;
     if (!host || !window.scrollBy || !document.createRange) return;
     pinSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, foot = work && work.classList.contains('is-pinned') ? footCover() : 0, lo = topCover(), hi = ih - foot, boxes = [], keep = [], i;
-    var pinned = checkOrNext(), prow = pinned && foot ? pinned.closest('.check-row') || pinRow(pinned) || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
+    var ih = window.innerHeight || document.documentElement.clientHeight, foot = work && work.classList.contains('is-pinned') ? footCover() : 0, lo = topCover(), hi = ih - foot, boxes = [], keep = [], reach = 125, i;
+    var pinned = checkOrNext(), prow = pinned && foot ? pinned.closest('.check-row') || pinRow(pinned) || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - reach - 10 && r.top < hi + reach + 10; };
     var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || !!e.closest('.sr-only, svg'); };
     Array.prototype.forEach.call(host.querySelectorAll('button:not(.gl-term):not(.row-del), input, textarea, summary, .row'), function (e) {
       if (skip(e)) return;
@@ -2158,7 +2159,7 @@
     // (step Q2: a move down never takes what must be seen to the very edge: Next stood 1 px under a laptop's window)
     var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && (dy >= 0 || k[1] - dy <= hi - 6); }); };
     var best = 0, least = cuts(0), y = window.pageYOffset || 0, most = document.documentElement.scrollHeight - ih - y, d;
-    for (d = 1; least && d <= 90; d++) {
+    for (d = 1; least && d <= reach; d++) {
       [d, -d].forEach(function (dy) { if (dy <= most && dy >= -y && fits(dy)) { var c = cuts(dy); if (c < least) { least = c; best = dy; } } });
     }
     if (best) { window.scrollBy(0, best); pinSoon(); }
