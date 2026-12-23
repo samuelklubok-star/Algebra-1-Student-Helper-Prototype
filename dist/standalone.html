@@ -45680,7 +45680,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!card || !card.getClientRects().length || !window.scrollBy) return;
     checkLook();
     stickSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, lo = Math.max(topCover(), stuck('#regents:not([hidden]) .rg-bar')) + 8, hi = ih - footCover() - 12;
+    var ih = window.innerHeight || document.documentElement.clientHeight, lo = Math.max(topCover(), stuck('#regents:not([hidden]) .rg-bar')) + 8, hi = ih - (footCover() ? footCover() + 12 : 8);
     var a = card.getBoundingClientRect().top, z = end ? end.getBoundingClientRect().bottom : a, fits = z - a <= hi - lo, dy = 0;
     if (o.top || a < lo) dy = a - lo;
     if (z - dy > hi) dy = fits || !o.lead ? z - hi : a - lo;

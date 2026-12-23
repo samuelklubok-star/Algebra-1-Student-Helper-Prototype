@@ -11831,7 +11831,7 @@
     var el = $('here');
     if (!el) return;
     var box = $('ss-box'), card = !!box && !box.hidden && box.getAttribute('data-form') === 'card';
-    // a Regents set (step R8): where she is, what kind of questions these are and the calculator line, in the same card
+    // a Regents set (step R8): which question it is, what kind of questions these are and the calculator line, in the same card
     // (never the question's skill: naming it would say how to start)
     if (rgOn()) {
       if (el.getAttribute('data-sig') === 'rg|' + lang) return;
