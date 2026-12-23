@@ -6561,7 +6561,7 @@
     if (go) {   // the worked problem from its first words to its button ("Trail", step R8)
       go.focus({ preventScroll: true });
       var lines = document.querySelectorAll('.path-line');
-      modeLandFit([$('path-level'), document.querySelector('.path-stage-intro'), document.querySelector('.path-problem'), lines[lines.length - 2], lines[lines.length - 1]], [go.closest('.mode__acts')], { clean: true });
+      modeLandFit([$('path-level'), document.querySelector('.path-stage-intro'), document.querySelector('.path-problem'), lines[lines.length - 2], lines[lines.length - 1], document.querySelector('.path-pic'), document.querySelector('.path-pic .pm-caption')], [go.closest('.mode__acts')], { clean: true });
     }
     else if (target === 'sheet') {
       var i = state.lines.length - 1;
@@ -10566,7 +10566,12 @@
     var it = el.closest('.which-item'), title = $('which-title'), v = whichView();
     // the tenth equation is sorted and its reason said: the sort's end, with the way on, once
     if (v && v.ready && !WMS.ended && el.name.indexOf('wmr-') === 0) { WMS.ended = true; modeLandFit([title, $('which-ready')], [$('which-mixed').parentNode], { clean: true }); return; }
-    modeLandFit([title, it], [it, it.querySelector('.choices')]);   // the equation and all that is said about it
+    // a move picked: the equation and all that is said about it, at least down to the next question; a reason picked: down to
+    // the reasons, from as high up as the window has room for (a small phone holds no more than the question about it)
+    // (each end is one small thing, so that it stays in the window when the landing is set clear of what it would cut)
+    var eq = it.querySelector('.mode__problem'), ask = it.querySelector('.which-reason .mode__q'), fb = it.querySelector('.which-fb'), on = it.querySelector('input:checked'), all = it.querySelectorAll('.choice'), end = all[all.length - 1];
+    if (el.name.indexOf('wmr-') === 0) modeLandFit([title, eq, fb, on && on.closest('.choice'), ask], [end]);
+    else modeLandFit([title, eq], [end, ask]);
   }
   // a pick that is no first move, or the other reason, keeps its mark when another one is picked (as in every list of choices)
   function whichTried(item, value, clear) { var T = WMS.tried[item] || (WMS.tried[item] = {}); if (clear) { delete T.rewrite; delete T.takes; } if (value) T[value] = true; }

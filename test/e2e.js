@@ -30881,6 +30881,8 @@ async function frameFixChecks(browser) {
     const { page, ctx, errors } = made;
     open.push(ctx);
     await page.evaluate((a) => { const c = window.StepCheckTreeConfig.regents; c.seed = a.seed; Object.keys(a.set).forEach((k) => { c.set[k] = a.set[k]; }); if (a.guard) window.StepCheckTreeConfig.diagnostic.quick.pressGuardMs = a.guard; }, { seed, set: over, guard: o.guard || 0 });
+    // (every weight of the page's letters is there before the first press: letters that come late move what has landed)
+    await page.evaluate(() => Promise.race([Promise.all(Array.from(document.fonts).map((f) => f.load().catch(() => null))), new Promise((r) => setTimeout(r, 30000))]));
     await page.waitForSelector('#qc-can'); await tap(page, '#qc-open-code'); await page.fill('#qc-open-input', CODE); await page.press('#qc-open-input', 'Enter'); await page.waitForSelector('#rg-start');
     if (o.xl) await page.evaluate(() => { document.documentElement.setAttribute('data-text', 'xl'); window.dispatchEvent(new Event('resize')); });
     await tap(page, '#view-tab-practice'); await page.waitForSelector('#row-0', { state: 'visible' });
@@ -31037,6 +31039,33 @@ async function frameFixChecks(browser) {
       ok(N + '"' + S['next-win'] + '": the same for the problem it opens' + (watch ? ', one to watch' : ''), (watch || /^line-/.test(at2)) && h2.length === 0, at2 + ' ' + h2.join(', '));
       if (watch) break;
     }
+  });
+
+  // ---- the smallest phone with the longest words: what a press said, and the button it leads to, are never under the fold
+  for (const o of [{ vp: SMALL, lang: 'es' }, { vp: SMALL, lang: 'en' }]) await part('the smallest phone (' + o.lang + ')', async (open) => {
+    const N = 'after a press (' + o.lang + ', ' + wide(o.vp) + '): ', { page, pill, S, errors } = await start(open, o);
+    await openSort(page, pill);
+    for (const it of SORT.slice(0, 2)) {
+      const at = 'the sort, ' + it.text + ', ';
+      await tap(page, 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]'); await page.waitForSelector('#wm-fb-' + it.id);
+      const h1 = await hidden(page, ['#wm-item-' + it.id + ' .mode__problem', '#wm-fb-' + it.id, 'label[for="wm-' + it.id + '-' + it.bins.recommended + '"]', '#wm-rq-' + it.id]);
+      ok(N + at + 'a move picked: the equation, what is said about it, the pick and the next question are in the window', h1.length === 0, h1.join(', '));
+      for (const r of ['rewrite', 'takes']) {
+        await tap(page, 'label[for="wmr-' + it.id + '-' + r + '"]'); await page.waitForSelector('#wm-rfb-' + it.id);
+        const h2 = await hidden(page, ['#wm-rq-' + it.id, '#wm-rfb-' + it.id, 'label[for="wmr-' + it.id + '-rewrite"]', 'label[for="wmr-' + it.id + '-takes"]']);
+        ok(N + at + 'a reason picked (' + r + '): its question, what is said about it and both choices are in the window', h2.length === 0, h2.join(', '));
+      }
+      await tap(page, '#which-nav-next');
+    }
+    await pill('path'); await page.waitForSelector('#path-next-step');
+    const low = [];
+    for (let k = 1; await page.$('#path-next-step'); k++) {
+      await tap(page, '#path-next-step');
+      const h3 = await hidden(page, ['.path-pic .pm-caption', (await page.$('#path-next-step')) ? '#path-next-step' : '#path-my-turn']);
+      if (h3.length) low.push('step ' + k + ': ' + h3.join(', '));
+    }
+    ok(N + '"' + S['tab-path'] + '", every step watched: the words about it and the button that goes on are in the window', low.length === 0, low.join('; '));
+    ok(N + 'the smallest phone: no page errors', errors.length === 0, errors.join(' | '));
   });
 
   // ---- 6. Regents practice picked up again, and "Back to practice"
