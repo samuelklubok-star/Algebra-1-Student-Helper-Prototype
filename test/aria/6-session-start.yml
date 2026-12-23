@@ -1,6 +1,6 @@
 - region "Today’s session":
   - heading "Today’s session" [level=2]
-  - paragraph: "Today’s skill: Solve a two-step linear equation."
+  - paragraph: "Today’s skill: Two-step equations."
   - list "The steps of today’s session":
     - listitem: Learn
     - listitem: Practice
