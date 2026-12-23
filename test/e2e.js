@@ -15232,7 +15232,39 @@ async function printMoreChecks(browser) {
 
 // Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens Practice on a short set
 // under "From your teacher". Which problems is worked out in Node with the same rule, so a check knows the set.
+// step Q10: in a class, the page sends the class code along with a coach request, in a header, so each class has its own
+// share of the coach's limit (server/index.js coachKey; the limit itself is test/server.js). The code is nowhere else: not
+// in the request the coach reads, not in what goes to the model, not in the server's log. A page in no class sends none.
+async function coachClassChecks(browser) {
+  const os = require('os'), { createServer } = require('../server/index.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-coach-class-')), upstream = [], log = [];
+  const say = async (params) => { upstream.push(params); return { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"misconception":"distribute-partial","message":"In line 1, which terms inside the parentheses does the 2 multiply?"}' }] }; };
+  const server = createServer({ client: { messages: { create: say }, beta: { messages: { create: say } } }, log: (...a) => log.push(JSON.stringify(a)),
+    page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'), classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const made = await (await fetch(base + '/api/class', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
+  const ask = async (query) => {
+    const P = await serverPage(browser, base + '/' + query), asked = [];
+    P.page.on('request', (q) => { if (q.url().includes('/api/coach') && q.method() === 'POST') asked.push({ code: q.headers()['x-class-code'] || null, body: q.postData() || '' }); });
+    await P.page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await P.page.click('#btn-check');
+    await P.page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await P.page.waitForSelector('text=From the AI coach');
+    ok('coach in a class' + (query ? '' : ' (no class)') + ': no page errors', P.errors.length === 0, P.errors.join(' | '));
+    await P.ctx.close();
+    return asked;
+  };
+  const inClass = await ask('?class=' + made.code), alone = await ask('');
+  ok('coach in a class: the request carries the class code in its own header', inClass.length > 0 && inClass.every((q) => q.code === made.code), inClass.map((q) => q.code));
+  ok('coach in a class: the code is not in the request the coach reads, not in what goes to the model, not in the log',
+    !inClass.some((q) => q.body.includes(made.code)) && upstream.length > 0 && !JSON.stringify(upstream).includes(made.code) && log.length > 0 && !log.join('\n').includes(made.code));
+  ok('coach with no class: no such header', alone.length > 0 && alone.every((q) => q.code === null), alone.map((q) => q.code));
+  await new Promise((r) => server.close(r));
+}
+
 async function linksChecks(browser) {
+  await coachClassChecks(browser);
   const STR = require('../src/strings.js');
   const LKS = require('../src/links.js');
   const D = require('../src/problems.js');
