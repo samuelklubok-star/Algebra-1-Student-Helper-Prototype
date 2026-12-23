@@ -1130,10 +1130,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .save-note:focus { outline: none; }
 /* the game layer (T5): clean shapes, words beside every number, no sound */
 .hud { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--space-4) var(--space-5); background: var(--sheet); box-shadow: var(--shadow-1); }
-/* the rocket's column is wide enough for its sentences to read as two or three lines, not a narrow tower */
-.hud-main { display: grid; grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr); gap: var(--space-4) var(--space-5); align-items: center; }
-.hud-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.hud-side p { margin: 0; }
 /* XP, the streak and the freeze days: soft chips, each a number in the heading face, its words and its icon */
 .hud-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); font-size: var(--t-xs); color: var(--ink-2); }
 .hud-stats > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--desk); max-width: 100%; }
@@ -1210,7 +1206,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tree-node.just-opened { animation: node-open 1.2s ease-out 1; position: relative; z-index: 2; }
 @keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--go); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--go-soft); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--go); outline-offset: 2px; } }
-@media (max-width: 30rem) { .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) { .rocket__part, .rocket-map__line, .rocket-map__stop { stroke: GrayText; } .rocket__part.is-built { stroke: CanvasText; } .rocket__up, .rocket__trail { stroke: CanvasText; } .rocket__deco, .rocket-map__here { fill: CanvasText; } .rocket-map__stop.is-passed { fill: CanvasText; } .rocket-map__stop.is-here { stroke: Highlight; } .hud-ready__bar span { background: Highlight; } .tool.is-earned { border-color: Highlight; } }
 /* the friendly look's badges and chips on the tree tab keep an outline in forced colors (their fills drop out there) */
 @media (forced-colors: active) {
@@ -1832,7 +1827,6 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ss-btn { min-height: 44px; display: inline-flex; align-items: center; gap: var(--space-2); text-align: left; }
 /* a change of pace (the December 2026 review, proposal 3.4): a quiet offer under the step's buttons */
 .ss-pace { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--rule); min-width: 0; }
-.ss-go { min-height: 44px; }
 /* the optional quick check-up on Practice: one outlined button and its short note, under the session's box (never a card) */
 /* folded while a "Regents practice" set has the tab: the title and its one outlined button on one line */
 .ss[data-folded="true"] .ss-head { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
@@ -1878,7 +1872,7 @@ figure.ct:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
 @media (max-width: 30rem) { .ss .btn--primary, .ss-sure .btn--primary { width: auto; } }
 @media (forced-colors: active) {
   .ss, .ss-sure, .ss-practiced { border-color: CanvasText; }
-  .ss-btn, .ss-go { border: 1px solid ButtonText; }
+  .ss-btn { border: 1px solid ButtonText; }
   .ss-sure__btn.is-picked { border: 3px solid Highlight; }
   .ss-sure__verdict[data-ok="true"] > span:first-child, .ss-sure__verdict[data-ok="true"] .ss-sure__icon { color: CanvasText; }
   .ss-sure { border-left-color: Highlight; }
@@ -2627,7 +2621,6 @@ body:has(> .page--app) { background: var(--desk); }
 
 /* the Progress ledger: the rocket small, the numbers on one line (each still says its words) */
 .page--app .hud { background: none; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; padding: var(--space-4) 0 0; }
-.page--app .hud-main { grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr); align-items: start; }
 .page--app .hud-rocket { background: none; padding: 0; }
 .page--app .rocket { width: 4rem; }
 .page--app .hud-stats { gap: var(--space-1) var(--space-5); align-items: baseline; }
@@ -2759,7 +2752,6 @@ body:has(> .page--app) { background: var(--desk); }
   .page--app #tree-diag.diag { border-inline: 0; margin-inline: -16px; padding: var(--space-4) 16px var(--space-5); max-width: none; }
 }
 @media (forced-colors: active) { .page--app .pm-demo.is-on, .page--app .btn.pm-demo.is-on:hover:not([disabled]), .page--app .btn.pm-demo.is-on:active:not([disabled]) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; filter: none; } .page--app .pm-demo.is-on:focus-visible { outline-color: CanvasText; } }
-@media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 39.99rem) { #work > .gl-pop { width: auto; max-width: min(22rem, calc(100% - 32px)); } }
 /* no letter-spaced uppercase anywhere on the student page: a small label is a quiet word in the book's italic */
 .page--app :is(.eyebrow, .explore-label, .find-side__title, .own-or, .rv-worked__n, .rg-ref__group, .rg-tasks__h, .rg-credit__h) { text-transform: none; letter-spacing: 0; }
@@ -2826,11 +2818,9 @@ body:has(> .page--app) { background: var(--desk); }
    The ledger under the map is one line: next on the path, then each number once it is above zero (data-zero hides a
    zero), the rocket small beside it with one sentence. The XP rules are under "How it works"; today's quest is one
    line under today's session; a region's mission shows only when it can be flown; the save code is a quiet line. */
-.page--app .hud-main { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-5); align-items: center; }
 .page--app .hud-rocket { flex-direction: row; align-items: center; gap: var(--space-3); max-width: 22rem; }
 .page--app .hud-rocket svg:first-child { flex: none; }
 .page--app .hud-rocket .hud-rocket__next, .page--app .hud-rocket .rocket-map, .page--app .hud-rocket--empty .hud-rocket__words { display: none; }
-.page--app .hud-side { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-5); }
 .page--app .hud-next { order: 0; border-top: 0; padding-top: 0; }
 .page--app .hud-stats { flex: 0 1 auto; }
 .page--app .hud-stats strong { font-size: var(--t-lg); }
@@ -2838,15 +2828,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .hud-ready { flex: 1 1 100%; }
 .page--app .hud-ready--count { flex: 0 1 auto; }
 .page--app .hud-ready--count .hud-ready__note { display: none; }
-@media (max-width: 30rem) { .page--app .hud-main { grid-template-columns: minmax(0, 1fr); } .page--app .hud-side { flex-direction: column; } }
-.page--app .game-row--today { display: block; margin-top: calc(-1 * var(--space-3)); }
-.page--app .game-row--today .quest { border-top: 0; padding: 0 0 var(--space-3); flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
-.page--app .game-row--today .quest h3 { font-size: var(--t-md); font-weight: 700; }
-.page--app .game-row--today .quest h3::after { content: ':'; content: ':' / ''; }
-.page--app .game-row--today .quest-list { margin: 0; padding: 0; list-style: none; }
-.page--app .game-row--today .quest-list li { display: inline; }
-.page--app .game-row--today .quest .quest-mark, .page--app .quest-note--reward { display: none; }
-.page--app .game-row--today .quest-list li.is-done { color: var(--ok); }
+.page--app .quest-note--reward { display: none; }
 .te-student .te-card .te-mission--locked { display: none; }
 .page--app .save { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .page--app .save h3 { font-size: var(--t-md); }
@@ -2855,9 +2837,12 @@ body:has(> .page--app) { background: var(--desk); }
    cards and the questions are the sheet) */
 .page--app #tree-diag.diag:not(:has(.qc-head, .diag-answer)) { background: none; border: 0; border-top: 1px solid var(--rule); padding: var(--space-3) 0; margin: 0; max-width: none; }
 .page--app #tree-diag.diag:not(:has(.qc-head, .diag-answer)) h3 { font-size: var(--t-lg); border-left: 0; padding-left: 0; }
-.page--app .game-row--today .quest h3 { display: block; }
 .te-student .te-badge--quest { background: none; border: 0; padding: 0; font-weight: 600; color: var(--ink-2); }
 .te-student .te-badge--quest svg, .te-student .te-badge--quest .te-ico { display: none; }
+/* a message in the place of the whole page (math.js or the data did not come: src/boot.js, noMath in src/app.js; step Q10):
+   the reading column, and on a wide window the button at its own width */
+.page--app .boot-msg { width: 100%; max-width: 46rem; margin-inline: auto; }
+@media (min-width: 40rem) { .page--app .boot-msg .btn { align-self: flex-start; justify-self: start; } }
 /* after the sheet: the optional check-up, "Check work I already did" and "Have a save code?" (second pass, item 10) */
 .page--app .ss-opt, .page--app .pr-save { margin: 0; }
 /* the finished work (second pass, item 13): with every step checked out and nothing edited since, the Enter tip steps

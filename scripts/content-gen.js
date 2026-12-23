@@ -5,7 +5,8 @@
  * Writes data/problems-pool.json (practice problems with a planted mistake in each sample), data/diagnostic-items.json
  * (short final-answer questions for the check-up), data/examples-pool.json (three worked examples per skill the hand-
  * written data/examples.json does not cover, every step a line the engine finishes with its move and the move's why),
- * docs/content-report.md (what every skill got, what the engine checks, what was dropped and why, and the engine
+ * data/bank-kinds.json (the kind of each hand-written problem of src/problems.js, step Q10; the pool's problems and the
+ * check-up items carry theirs as `kind`), docs/content-report.md (what every skill got, what the engine checks, what was dropped and why, and the engine
  * extensions that would close the gaps) and content/REPORT.md (part 2: counts per skill of kept, dropped and
  * regenerated candidates, the unverifiable skills, the step-checking coverage table, a random sample of problems and
  * every hint and example text). Deterministic: one seed, the same output on every run until a template or the engine
@@ -23,6 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const S = require('../src/engine.js');
 const D = require('../src/problems.js');
+const DG = require('../src/diagnostic.js');
 const EX = require('../data/examples.json');
 const MOVES = require('../data/moves.json');
 const SKILLS = require('../data/skills.json');
@@ -596,7 +598,20 @@ Object.keys(examplesPool).forEach((id) => examplesPool[id].forEach((ex, k) => {
   tidyKept.examples++;
 }));
 
+// ---------------------------------------------------------------- the stored kinds (step Q10)
+// The page's opening check-up plans over every check-up item and must never ask one a guess can answer (the kinds in
+// diagnostic.guessKinds, src/tree-config.js). Asking the engine for 1,100 kinds took most of a second as the page
+// started, so each problem and item carries its kind, worked out here by the engine (src/diagnostic.js engineKind) from
+// the text as it is written now. Only this script writes them; test/content.js and test/build.js ask the engine again
+// for every one, so a kind that no longer fits its text or the engine fails `npm test`.
+const kindFor = (q) => { const k = DG.engineKind(q.target || q.text); if (!k) throw new Error('the engine gives no kind for: ' + (q.target || q.text)); return k; };
+pool.forEach((p) => { p.kind = kindFor(p); });
+items.forEach((it) => { it.kind = kindFor(it); });
+const bankKinds = { _about: 'The kind of each hand-written practice problem of src/problems.js, as the math engine reads it (step Q10): node scripts/content-gen.js writes this file, src/problems.js puts each kind on its problem, src/diagnostic.js reads it when the page opens. The generated problems and the check-up items carry their own `kind`. Checked against the engine by test/content.js. Do not edit by hand.',
+  kinds: Object.fromEntries(D.base.map((p) => [p.id, kindFor(p)])) };
+
 // ---------------------------------------------------------------- output
+fs.writeFileSync(path.join(ROOT, 'data', 'bank-kinds.json'), JSON.stringify(bankKinds, null, 1) + '\n');
 const poolOut = { _about: 'Generated practice problems (small steps, section 5) for every unit: node scripts/content-gen.js writes this file from scripts/content-templates*.js and verifies every problem with the engine (the solution finishes step by step; the sample is flagged exactly at its planted line, `plant`, with the mistake `mistake`; `named` is what the engine calls it). Original problems, not copied from any exam or book. Loaded by src/problems.js after the hand-written bank, each marked pool: true; the page keeps them behind "More practice". Checked by test/content.js. Do not edit by hand: change a template and rerun.', seed: SEED, problems: pool };
 fs.writeFileSync(path.join(ROOT, 'data', 'problems-pool.json'), JSON.stringify(poolOut, null, 1) + '\n');
 const itemsOut = { _about: 'Check-up items (section 5): short final-answer questions per skill, at least 8 where the engine can check the answer, so a retake gets new ones; `lines` is how many lines the worked solution has (the quick check-up asks for one step of the student\'s own before the answer unless it is 1). Generated and verified by scripts/content-gen.js; checked by test/content.js.', items };

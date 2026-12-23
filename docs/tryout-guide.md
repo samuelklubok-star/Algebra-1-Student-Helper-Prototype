@@ -37,7 +37,9 @@ now, so the hints come from the checker’s own list.**
 Open the Teacher app at `/teacher` and press **Make a class code** under **Make a new class**. Save the class code and
 the teacher key it shows right away (**Copy the code and key**, or **Print**): you sign in with them, and a lost key
 can't be recovered. The private sign-in link on that screen is optional (one click to sign in; it carries the key, so
-keep it private). The class code counts problems for the whole class. It never holds a name. Next time, open
+keep it private). The class code counts problems for the whole class. It never holds a name. One school network can make
+**5 class codes an hour** (they all count as one internet address). If the page says too many were made, wait an hour, or
+ask the person who runs the server to raise `CLASS_CREATE_LIMIT` for the day the codes are made. Next time, open
 `/teacher` and sign in under **Sign in to your class**; **Sign out** (top right) when you leave a shared computer.
 
 ### 3. Make the week's link

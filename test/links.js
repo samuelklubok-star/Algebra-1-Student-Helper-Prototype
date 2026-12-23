@@ -274,11 +274,23 @@ ok(!/"(?:text|story|solution|sample|target)"/.test(JSON.stringify(LMD)), 'maker 
   ok(LMD.units.every((u) => L.unitKey(u.name, units, config) === u.id), 'maker data: each name in the "Unit" picker reads back as its unit');
 }
 
+// ---- 7f. sound=off (step Q10): the teacher's link keeps the soft sounds off
+{
+  ok(['?sound=off', '?class=K7M2QX&sound=off', '?sound=off&set=lin-1', '?SOUND=OFF', '?set=lin-1&sound=off#skill-lin-1'].every((q) => L.soundOff(q.split('#')[0], q.split('#')[1] ? '#' + q.split('#')[1] : '') === true), 'sound: sound=off anywhere in the query');
+  ok(L.soundOff('', '#sound=off') && L.soundOff('?teacher=1', '#set=lin-1&sound=off'), 'sound: and after the # (a host that passes only the hash)');
+  ok(['', '?sound=on', '?sound=', '?sound', '?sound=offline', '?mysound=off', '?p=sound%3Doff', '?class=K7M2QX'].every((q) => L.soundOff(q, '') === false) && L.soundOff(null, undefined) === false, 'sound: any other value or key leaves the choice to the student');
+  ok(W({ kind: 'skill', values: ['lin-distribute'], cls: 'k7m2qx', unit: 'quadratics', sound: 'off' }) === 'class=K7M2QX&skill=lin-distribute&unit=quadratics&sound=off', 'write: sound=off last');
+  ok(W({ kind: 'skill', values: [], cls: 'K7M2QX', sound: 'off' }) === 'class=K7M2QX&sound=off', 'write: with a class code alone it is the class\'s join link');
+  ok(W({ kind: 'skill', values: [], sound: 'off' }) === '' && W({ kind: 'skill', values: ['lin-1'], sound: 'on' }) === 'skill=lin-1' && W({ kind: 'skill', values: ['lin-1'] }) === 'skill=lin-1', 'write: nothing to open is no link, and only "off" is written');
+  const q = '?' + W({ kind: 'set', values: ['lin-1', 'lin-2'], cls: 'K7M2QX', sound: 'off' });
+  ok(L.soundOff(q, '') && JSON.stringify(P(q).values) === '["lin-1","lin-2"]', 'write -> soundOff/parse round trip');
+}
+
 // ---- 8. the teacher's list is up to date
 const TL = require('../scripts/teacher-links.js');
 const md = TL.build();
 ok(fs.existsSync(TL.file) && fs.readFileSync(TL.file, 'utf8') === md, 'docs/teacher-links.md is up to date (run node scripts/teacher-links.js)');
-ok(md.includes('`?standard=A.REI.3`') && md.includes('`?skill=lin-distribute`') && md.includes('`?unit=quadratics`'), 'the list names the links (and the units)');
+ok(md.includes('`?standard=A.REI.3`') && md.includes('`?skill=lin-distribute`') && md.includes('`?unit=quadratics`') && md.includes('sound=off'), 'the list names the links (and the units, and sound=off)');
 
 // ---- 8b. the core page's reading (Classroom-ready version 1, K23 and K24; formerly src/link.js and test/link.js): where(),
 // items(), extras(), pSafe() and write()'s extras, with the real bank, the real engine and the page's skill order

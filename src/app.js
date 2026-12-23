@@ -54,7 +54,7 @@
     if (id === 'found') return !!(PCc.visuals && PCc.visuals.found && PCc.visuals.found.on === false);
     // (celebrate.on is the motion only, as on main: with it off, "You finished …!" and the save code's line still show, so it
     // does not turn skill-moment off; the merge with main, ideas step 7)
-    if (id === 'sound') return !!(L.sound && L.sound.on === false);
+    // (sound.on is how a visit starts, step Q10: with it off the Display panel's Sound group is still there to turn it on)
     if (id === 'copy-line') return !!(NC.sheet && NC.sheet.copyLine === false);
     return false;
   }
@@ -578,10 +578,13 @@
   // One request to the AI coach server. Resolves with the JSON object the prompt asked for, or
   // rejects with { code } using the same codes as the sample capability.
   function serverJson(prompt, opts) {
-    var image = opts.images ? fileToBase64(opts.images) : Promise.resolve(null);
+    var image = opts.images ? fileToBase64(opts.images) : Promise.resolve(null), head = { 'content-type': 'application/json' };
+    // in a class: the code goes along in a header, for the server's limit alone (each class of one school address has its own
+    // budget); it is not in the request the coach reads and is never logged (step Q10, docs/privacy/privacy-review.md)
+    if (Classes.code) head['x-class-code'] = Classes.code;
     return image.then(function (img) {
       return window.fetch('/api/coach', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
+        method: 'POST', headers: head,
         body: JSON.stringify({ task: opts.task, prompt: prompt, image: img || undefined }), signal: opts.signal
       }).then(function (res) {
         return res.json().then(null, function () { return {}; }).then(function (body) {
@@ -3926,7 +3929,7 @@
   // hidden; the Display panel's Sound group mutes it and the tutor view's switch turns it off for everyone on this device, both for
   // the visit only. Nothing is stored or sent.
   var LKC = window.StepCheckLookConfig || {}, SNDM = window.StepCheckSound;
-  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, saveLine: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, display: {}, dpOpen: false };
+  var LOOK = { seen: {}, skills: {}, cele: null, found: null, burst: null, saveLine: null, rocketFrom: null, rocketAt: null, watch: null, player: null, muted: false, classOff: false, linkSound: false, display: {}, dpOpen: false };
   function celeCfg() { return LKC.celebrate || {}; }
   function celeOn() { return celeCfg().on !== false; }
   function sndPlay(cue) { if (LOOK.player) LOOK.player.play(cue); }
@@ -4247,13 +4250,16 @@
   function sndInit() {
     if (!SNDM || !featureOn('sound')) return;   // K19: no player and no Sound group on the core page
     var S0 = LKC.sound || {};
+    LOOK.muted = S0.on === false;   // how a visit starts (off, step Q10); the Sound group changes it
     LOOK.player = SNDM.create({
       config: S0,
       AudioContext: window.AudioContext || window.webkitAudioContext,
-      gate: function () { return S0.on !== false; },
       isSpeaking: function () { var sy = raSynth(); return !!RA.cur || !!(sy && sy.speaking); },
       isHidden: function () { return document.hidden === true || document.visibilityState === 'hidden'; }
     });
+    LOOK.player.setMuted(LOOK.muted);
+    // a teacher's link with sound=off: off for this visit, as with the teacher's switch, and the Sound group says why
+    if (LK && LK.soundOff && LK.soundOff(window.location.search, window.location.hash)) { LOOK.linkSound = true; sndClassOff(true); }
     // the first real press on a control (browsers allow sound only after one): once
     var CONTROL = 'button, input, select, textarea, a[href], summary, label, [role="tab"], [role="button"], [tabindex]';
     var first = function (e) {
@@ -4272,6 +4278,7 @@
   }
   function sndClassOff(on) {
     LOOK.classOff = !!on;
+    if (!on) LOOK.linkSound = false;   // the teacher's switch goes over the link
     if (LOOK.player) LOOK.player.setClassOff(LOOK.classOff);
     sndRender();
   }
@@ -4396,7 +4403,7 @@
     var now = dpSoundNow(), why = fs.querySelector('.dp__why');
     Array.prototype.forEach.call(fs.querySelectorAll('input'), function (x) { x.checked = x.value === now; });
     fs.disabled = LOOK.classOff;
-    if (LOOK.classOff && !why) fs.appendChild(h('p', { class: 'dp__note dp__why', id: 'dp-sound-why', text: t('dp-sound-teacher') }));
+    if (LOOK.classOff && !why) fs.appendChild(h('p', { class: 'dp__note dp__why', id: 'dp-sound-why', text: t(LOOK.linkSound ? 'dp-sound-link' : 'dp-sound-teacher') }));
     else if (!LOOK.classOff && why) why.parentNode.removeChild(why);
     if (LOOK.classOff) fs.setAttribute('aria-describedby', 'dp-sound-why'); else fs.removeAttribute('aria-describedby');
   }
@@ -15185,6 +15192,7 @@
   // language, with one button that loads the page again. t() needs the engine, so the words come from T directly.
   function noMath() {
     var page = document.querySelector('.page'), words, kids, off, box, i;
+    bootShown();   // the message takes the place of the loading frame
     lang = startLang();
     words = (T && (T[lang] || T.en)) || {};
     document.documentElement.lang = T ? lang : 'en';
@@ -16205,7 +16213,7 @@
   // link is this page's address with ?set= or ?skill= (and the class code when the page has one); nothing is sent.
   function linkUrl(q) {
     var m = /[?&]class=([^&#]*)/.exec(window.location.search || ''), u = paceUnit();
-    return window.location.origin + window.location.pathname + '?' + (m ? 'class=' + m[1] + '&' : '') + q + (u ? '&unit=' + u : '');   // the class's unit stays (ideas step 5)
+    return window.location.origin + window.location.pathname + '?' + (m ? 'class=' + m[1] + '&' : '') + q + (u ? '&unit=' + u : '') + (LK && LK.soundOff && LK.soundOff(window.location.search, window.location.hash) ? '&sound=off' : '');   // the class's unit stays (ideas step 5), and its sound=off (step Q10)
   }
   // typed: a typed problem ("My own problem", or a teacher link's own), copied as ?p= with its words (one button)
   function linkCopyRow(problemId, skillId, typed) {
@@ -17278,8 +17286,14 @@
     if ($('speak-none')) $('speak-none').hidden = true;   // the no-voice line lives in How it works (#how-speak)
   }
 
+  // The loading frame (the title and one "Loading…" line, src/boot.js) goes as the first screen is drawn. The browser
+  // paints nothing until this whole task is over, so the frame is on screen until then; it is taken off first because
+  // the drawing below measures the page and moves the focus, which hidden parts would refuse.
+  function bootShown() { var B = window.StepCheckBoot; if (B && B.shown) B.shown(); }
+
   function boot() {
     if (!window.math || !S || !D || !T) { noMath(); return; }
+    bootShown();
     LINK_READ = linkReadNow(window.location.search, window.location.hash);   // K23: the teacher's link, read once
     // the frame's buttons wait off while the page loads (src/shell.html); from here they work
     Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });

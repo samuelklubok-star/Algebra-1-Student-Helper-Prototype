@@ -448,7 +448,7 @@ async function sizeChecks(browser) {
     const box = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
     const B = window.StepCheckBoot || {}, msg = document.getElementById('boot-msg');
     return { ready: B.ready, failed: B.failed, engine: typeof window.StepCheck, app: !!document.getElementById('row-0'), h1: vis('.masthead h1'), h1Text: document.querySelector('.masthead h1').textContent, h1Box: box('.masthead h1'),
-      check: vis('#btn-check'), work: vis('#work-title'), tabs: vis('#view-tab-practice'), lede: vis('.masthead .lede'), tools: vis('.masthead__tools') || vis('.masthead .eyebrow'), foot: vis('.foot'),
+      line: vis('#boot-line') ? document.getElementById('boot-line').textContent : '', check: vis('#btn-check'), work: vis('#work-title'), tabs: vis('#view-tab-practice'), lede: vis('.masthead .lede'), tools: vis('.masthead__tools') || vis('.masthead .eyebrow'), foot: vis('.foot'),
       msg: msg ? { text: msg.textContent, role: msg.getAttribute('role'), lang: msg.getAttribute('lang'), vis: vis('#boot-msg'), words: getComputedStyle(msg).color, back: getComputedStyle(msg).backgroundColor,
         size: parseFloat(getComputedStyle(msg.querySelector('p')).fontSize), paras: msg.querySelectorAll('p').length } : null,
       pageW: document.documentElement.scrollWidth, winW: window.innerWidth, bodyText: document.body.innerText.replace(/\s+/g, ' ').trim() };
@@ -508,21 +508,28 @@ async function sizeChecks(browser) {
     ok('size, Spanish: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
-  // --- the frame is on screen before the data is ready, and stays where it is when the app starts
+  // --- the title and "Loading…" are on screen before the data is ready, and the title stays where it is when the app starts
+  // (changed on purpose, step Q10: the whole Practice frame, tabs, empty sheet and Check, used to show here with its buttons
+  // off, and then became the check-up; now the page shows nothing it may not mean)
   for (const v of [{ name: 'desktop', viewport: { width: 1280, height: 900 } }, { name: 'phone', viewport: { width: 320, height: 640 } }]) {
     const { page, ctx, errors, sent } = await rawPage({ inits: [HOLD], viewport: v.viewport });
     await page.waitForFunction(() => window.__made > 0);
     await page.waitForTimeout(400);
     const before = await frame(page);
-    ok('size, ' + v.name + ': while the data unpacks the page shows its frame (title, tabs, the work panel and Check), not a blank page and not a message',
-      before.ready === false && before.failed === '' && !before.app && before.engine === 'undefined' && before.h1 && before.tabs && before.work && before.check && before.msg === null && before.bodyText.length > 200 && before.pageW <= before.winW, JSON.stringify(before).slice(0, 500));
+    ok('size, ' + v.name + ': while the data unpacks the page shows its title and "Loading…", and no tab, sheet, button or footer; not a blank page and not a message',
+      before.ready === false && before.failed === '' && !before.app && before.engine === 'undefined' && before.h1 && before.line === STR.en['boot-wait'] && !before.tabs && !before.work && !before.check && !before.tools && !before.foot && before.msg === null && before.bodyText === STR.en['boot-wait'] + ' ' + before.h1Text.trim() && before.pageW <= before.winW, JSON.stringify(before).slice(0, 500));
+    const mid = await page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById('boot-line')); const b = r.getBoundingClientRect(); return [(b.left + b.right) / 2 / innerWidth, (b.top + b.bottom) / 2 / innerHeight]; });
+    ok('size, ' + v.name + ': "Loading…" sits in the middle of the window', Math.abs(mid[0] - 0.5) < 0.02 && Math.abs(mid[1] - 0.5) < 0.02, JSON.stringify(mid));
     await page.evaluate(() => window.__release());
     await page.waitForSelector('#row-0');
     await page.waitForFunction(() => window.StepCheckBoot.ready);
     const after = await frame(page);
     ok('size, ' + v.name + ': when the data is ready the app starts in that frame: the title has not moved, no message ever showed', after.ready && after.app && after.h1Text === before.h1Text &&
       // (on a phone the row over the title, with the language button and the AI pill, can wrap when the pill's words change, as it always did: the title keeps its place across, its width and its height)
-      (v.name === 'phone' ? JSON.stringify([after.h1Box[0], after.h1Box[2], after.h1Box[3]]) === JSON.stringify([before.h1Box[0], before.h1Box[2], before.h1Box[3]]) : JSON.stringify(after.h1Box) === JSON.stringify(before.h1Box)) &&
+      // (changed on purpose, step Q10: the two tabs come with this first screen, and their pill makes the bar 8 px taller than the
+      // loading frame's, so here the title sinks by half of that; on the real first screen, the check-up, there are no tabs and
+      // the title does not move at all: startChecks measures that one)
+      JSON.stringify([after.h1Box[0], after.h1Box[2], after.h1Box[3]]) === JSON.stringify([before.h1Box[0], before.h1Box[2], before.h1Box[3]]) && (v.name === 'phone' || Math.abs(after.h1Box[1] - before.h1Box[1]) <= 4) &&
       !(await page.evaluate(() => window.__msgSeen)) && after.check && after.pageW <= after.winW, JSON.stringify([before.h1Box, after.h1Box, after.pageW, after.winW]));
     await page.click('#btn-check');
     ok('size, ' + v.name + ': Check answers after the late start', (await text(page, '#feedback-body')).trim().length > 0);
@@ -590,6 +597,141 @@ async function sizeChecks(browser) {
     ok('size, server: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
     await new Promise((r) => server.close(r));
+  }
+  await startChecks(browser);
+}
+
+// ------------------------------------------------ The start of the page as a new student meets it (step Q10): the opening
+// check-up and none of the test opt-outs. Frame by frame until the first screen: only the title and one "Loading…" line,
+// never the empty sheet, dead tabs or an empty page; the engine reads a handful of problems, not a thousand; the longest
+// task stays well under the time the engine needs for all the check-up items (measured in the same page, so a slow or
+// busy machine changes both); a font host or a math.js host that never answers. Part of E2E_ONLY=size.
+async function startChecks(browser) {
+  const STR = require('../src/strings.js'), LC = require('../src/look-config.js');
+  // each frame as it is about to be painted, and how often the page asks the engine to read a problem
+  const FRAMES = '(' + (function () {
+    const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+    const list = window.__frames = [];
+    window.__reads = 0; window.__longest = 0;
+    try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__longest = Math.max(window.__longest, e.duration); })).observe({ type: 'longtask', buffered: true }); } catch (e) { /* no long tasks here */ }
+    let engine;
+    Object.defineProperty(window, 'StepCheck', { configurable: true, enumerable: true, get: () => engine, set: (v) => {
+      engine = v; const real = v.analyzeProblem; v.analyzeProblem = function () { window.__reads++; return real.apply(this, arguments); };
+    } });
+    const tick = () => {
+      const q = (s) => document.querySelector(s), first = vis(q('#qc-can'));
+      if (q('.page') || q('#boot-line')) list.push({ line: vis(q('#boot-line')), title: vis(q('.masthead h1')), first: first, at: q('.masthead h1') ? Math.round(q('.masthead h1').getBoundingClientRect().top) : null,
+        dead: first ? [] : ['#view-tab-practice', '#lang-toggle', '#display-toggle', '#work-title', '#btn-check', '#btn-add', '.foot'].filter((s) => vis(q(s))) });
+      if (first) { window.__readsAtFirst = window.__reads; return; }
+      if (list.length < 6000) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }).toString() + ')();';
+  async function open(o) {
+    const ctx = await browser.newContext({ viewport: o.viewport || { width: 1366, height: 768 }, colorScheme: o.dark ? 'dark' : 'light', javaScriptEnabled: o.noJs !== true });
+    const page = await ctx.newPage(), errors = [], asked = [];
+    page.setDefaultTimeout(o.timeout || 20000);
+    page.on('pageerror', (e) => errors.push(e.message));
+    let go; const gate = new Promise((r) => { go = r; });
+    await page.route('https://artifact.test/**', (r) => { if (r.request().isNavigationRequest()) asked.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'text/html', body: o.html || page_html }); });
+    await page.route('https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js', async (r) => {
+      if (o.holdMath) await gate; else if (o.mathMs) await new Promise((x) => setTimeout(x, o.mathMs));
+      return r.fulfill({ status: 200, contentType: 'application/javascript', headers: CDN_HEADERS, body: fs.readFileSync(MATHJS) }).catch(() => {});
+    });
+    await page.route('https://fonts.googleapis.com/**', (r) => (o.noFonts ? undefined : r.fulfill({ status: 200, contentType: 'text/css', body: '' })));
+    if (!o.noJs) { await page.addInitScript(NO_SPEECH); await page.addInitScript(FRAMES); }
+    await page.goto('https://artifact.test/' + (o.query || ''), { waitUntil: 'commit' });
+    return { page, ctx, errors, asked, go };
+  }
+  const shown = (page, q) => page.waitForSelector(q, { state: 'visible' }).then(() => true, () => false);
+
+  // --- frame by frame, and what the engine reads
+  for (const v of [{ name: 'English, 1366 px', viewport: { width: 1366, height: 768 } }, { name: 'Spanish, 390 px, dark', query: '?lang=es', viewport: { width: 390, height: 844 }, dark: true }]) {
+    const { page, ctx, errors } = await open(Object.assign({ mathMs: 600 }, v));
+    const came = await shown(page, '#qc-can');
+    const r = await page.evaluate(() => ({ n: window.__frames.length, wait: window.__frames.filter((f) => !f.first), last: window.__frames[window.__frames.length - 1], reads: window.__readsAtFirst, line: !!document.getElementById('boot-line'), cls: document.documentElement.className }));
+    const dead = Array.from(new Set([].concat.apply([], r.wait.map((f) => f.dead)))), empty = r.wait.filter((f) => !f.line).length;
+    ok('start (' + v.name + '): the check-up\'s first card comes', came);
+    ok('start (' + v.name + '): until it comes no tab, sheet, button or footer shows (' + r.wait.length + ' frames)', r.wait.length > 5 && dead.length === 0, JSON.stringify(dead));
+    ok('start (' + v.name + '): and "Loading…" stays in every one of those frames, with the title once the page has it', empty === 0 && r.wait.some((f) => f.title), empty + ' of ' + r.wait.length + ' frames without it');
+    const tops = Array.from(new Set(r.wait.filter((f) => f.title).map((f) => f.at).concat(r.last.at)));
+    ok('start (' + v.name + '): the title stands still from its first frame to the check-up', tops.length === 1 && tops[0] >= 0, JSON.stringify(tops));
+    ok('start (' + v.name + '): then nothing of the loading frame is left', !r.line && !/is-booting/.test(r.cls), r.cls);
+    ok('start (' + v.name + '): the engine read few problems before the first card (' + r.reads + '; more than 1,100 before the kinds were stored)', r.reads > 0 && r.reads <= 60, String(r.reads));
+    ok('start (' + v.name + '): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // --- the longest task, the best of up to five loads (one is enough on a quiet machine), against the engine reading every check-up item once in the same page
+  {
+    const got = [];
+    for (let i = 0; i < 5 && !got.some((g) => g.longest / g.all < 0.7); i++) {
+      const { page, ctx } = await open({});
+      await shown(page, '#qc-can');
+      await page.waitForTimeout(200);
+      got.push(await page.evaluate(() => {
+        const longest = window.__longest, items = window.StepCheckDiagnosticItems.items, t0 = performance.now();
+        items.forEach((it) => window.StepCheck.analyzeProblem(it.target || it.text));
+        return { longest: Math.round(longest), all: Math.round(performance.now() - t0) };
+      }));
+      await ctx.close();
+    }
+    const best = Math.min.apply(null, got.map((g) => g.longest / g.all));
+    ok('start: the longest task until the first card is well under the time the engine needs to read every check-up item (' + got.map((g) => g.longest + ' of ' + g.all + ' ms').join(', ') + ')', got.every((g) => g.longest > 0) && best < 0.7, JSON.stringify(got));
+  }
+
+  // --- a font host that never answers: the page starts all the same
+  {
+    const { page, ctx, errors } = await open({ noFonts: true, timeout: 12000 });
+    ok('start, fonts that never come: the first card comes all the same', await shown(page, '#qc-can'));
+    ok('start, fonts that never come: no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+    const B = await open({});
+    await shown(B.page, '#qc-can');
+    ok('start, fonts that come: their rules are switched on for the screen', await B.page.waitForFunction(() => { const l = document.querySelector('link[rel="stylesheet"]'); return l && l.media === 'all'; }).then(() => true, () => false));
+    await B.ctx.close();
+  }
+
+  // --- math.js from a host that never answers: after the config's wait the page's own message, and a late math.js still starts it
+  {
+    const MARK = '"mathWaitMs":' + LC.boot.mathWaitMs;
+    ok('start, math.js that never comes: the built page waits as long as the config says', page_html.split(MARK).length === 2, MARK);
+    const quick = page_html.replace(MARK, '"mathWaitMs":900');
+    for (const v of [{ lang: 'en', viewport: { width: 1366, height: 768 } }, { lang: 'es', query: '?lang=es', viewport: { width: 320, height: 640 }, dark: true }]) {
+      const N = 'start, math.js that never comes (' + v.lang + ', ' + v.viewport.width + ' px)';
+      const { page, ctx, errors, asked, go } = await open(Object.assign({ html: quick, holdMath: true, timeout: 15000 }, v));
+      const came = await shown(page, '#no-math');
+      const m = came ? await page.evaluate(() => {
+        const b = document.getElementById('no-math'), btn = b.querySelector('button'), r = btn.getBoundingClientRect();
+        return { role: b.getAttribute('role'), lang: b.getAttribute('lang'), text: b.querySelector('p').textContent, btn: btn.textContent, h: r.height, on: !btn.disabled, words: document.body.innerText.replace(/\s+/g, ' ').trim(), wide: document.documentElement.scrollWidth > innerWidth, color: getComputedStyle(b).color, back: (() => { for (let e = b; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c)) return c; } return 'rgb(255, 255, 255)'; })() };
+      }) : {};
+      await page.screenshot({ path: path.join(SHOTS, 'start-no-math-' + v.lang + '.png') });
+      ok(N + ': the plain message as an alert, with its button', came && m.role === 'alert' && m.lang === v.lang && m.text === STR[v.lang]['no-math'] && m.btn === STR[v.lang]['no-math-reload'] && m.on && m.h >= 40, JSON.stringify(m));
+      ok(N + ': the title and the message, nothing else, no "Loading…" beside it, no page scroll sideways', came && m.words === 'Algebra Step Checker ' + m.text + ' ' + m.btn && !m.wide, m.words);
+      ok(N + ': the message is readable', came && contrast(m.color, m.back) >= 4.5, JSON.stringify([m.color, m.back]));
+      if (came) { await page.keyboard.press('Tab'); ok(N + ': Tab goes to its button first', await page.evaluate(() => { const a = document.activeElement; return !!a && !!a.closest('#no-math'); })); }
+      go();
+      const started = await shown(page, '#qc-can');
+      ok(N + ': math.js that comes after all starts the page, and the message goes', started && !(await page.$('#no-math')) && !(await page.$('#boot-line')));
+      ok(N + ': no page errors, and the page was asked for once', errors.length === 0 && asked.length === 1, errors.concat(asked).join(' | '));
+      await ctx.close();
+    }
+    const R = await open({ html: quick, holdMath: true, timeout: 15000 });
+    if (ok('start, math.js that never comes: the message (for its button)', await shown(R.page, '#no-math')) !== false && await R.page.$('#no-math button')) {
+      await R.page.click('#no-math button', { noWaitAfter: true });
+      await R.page.waitForTimeout(800);
+    }
+    ok('start, math.js that never comes: its button loads the page again', R.asked.length === 2, String(R.asked.length));
+    R.go();
+    await R.ctx.close();
+  }
+
+  // --- a browser with no JavaScript: the frame as it always was, no "Loading…" that would never end
+  {
+    const { page, ctx } = await open({ noJs: true });
+    await page.waitForTimeout(300);
+    ok('start, no JavaScript: the title and the page\'s frame show, "Loading…" does not', await page.locator('.masthead h1').isVisible() && await page.locator('#btn-check').isVisible() && !(await page.locator('#boot-line').isVisible()));
+    await ctx.close();
   }
 }
 
@@ -13533,11 +13675,54 @@ async function lookCelebrateChecks(browser) {
   });
   const soundPick = async (page, c) => { await page.click('#display-toggle'); await page.click('label.dp-opt[for="dp-sound-' + c + '"]', { force: c === 'on' }); await page.keyboard.press('Escape'); };
 
+  // ---- A0. sound starts off (step Q10; it started on before, so the parts below turn it on first): a solve with a real
+  // press is silent and makes no audio context; one press on "On" in the Display panel, and the next solve has its chime
+  {
+    const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK });
+    outside(page);
+    const b = await btnState(page);
+    ok('look-celebrate: sound starts off: the Display panel\'s Sound group says Off, with no reason under it, and is there to change', b.words === STR.en['dp-sound-off'] && b.st === 'off' && b.why === null && b.legend === STR.en['dp-sound'], JSON.stringify(b));
+    await solve(page, 'lin-8');
+    ok('look-celebrate, sound: a solve before the student turns it on is silent, and no audio context is made (the kind line shows)', (await cues(page)).length === 0 && (await page.evaluate(() => window.__audio.made)) === 0 && !!(await cele(page)));
+    await soundPick(page, 'on');
+    await solve(page, 'lin-2');
+    const q = await cues(page), b2 = await btnState(page);
+    ok('look-celebrate, sound: one press on "On" and the next solve plays its chime', q.join() === 'solve' && b2.st === 'on', q.join() + JSON.stringify(b2));
+    ok('look-celebrate (starts off): nothing stored, no page errors', errors.length === 0 && await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ''), errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- A1. a teacher's link with sound=off: the Sound group is off, says the link keeps it so, and can't be changed; the
+  // teacher's own switch (off, on, off) goes over the link. English at 1280 px, Spanish at 320 px
+  for (const v of [{ lang: 'en', query: '?set=lin-1&sound=off' }, { lang: 'es', query: '?lang=es&set=lin-1&sound=off', viewport: { width: 320, height: 720 } }]) {
+    const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK, query: v.query, viewport: v.viewport });
+    const S = STR[v.lang], N = 'look-celebrate, a link with sound=off (' + v.lang + ')';
+    await soundPick(page, 'on');   // (a disabled group: the press is forced, and does nothing)
+    if (await page.isVisible('#dp-close')) await page.click('#dp-close');
+    const b = await btnState(page);
+    ok(N + ': the Sound group stays Off and says why: "' + S['dp-sound-link'] + '"', b.words === S['dp-sound-off'] && b.st === 'teacher' && b.why === S['dp-sound-link'], JSON.stringify(b));
+    await solve(page, 'lin-8');
+    ok(N + ': a solve is silent', (await cues(page)).length === 0 && !!(await cele(page)));
+    ok(N + ': no page scroll sideways, no page errors', errors.length === 0 && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), errors.join(' | '));
+    if (v.lang === 'en') {
+      await page.click('#view-tab-tree');
+      await teacherSwitch(page, '#tree-tutor', true);
+      ok(N + ': the tutor view\'s switch shows it is off', await page.$eval('#tutor-sound-off', (e) => e.checked));
+      await page.uncheck('#tutor-sound-off');
+      const b2 = await btnState(page);
+      ok(N + ': the teacher\'s switch gives the choice back', b2.st !== 'teacher' && b2.why === null, JSON.stringify(b2));
+      await page.check('#tutor-sound-off');
+      ok(N + ': and off again it is the teacher who says why', (await btnState(page)).why === S['dp-sound-teacher']);
+    }
+    await ctx.close();
+  }
+
   // ---- A. the main page: sound only after a press, once per work, gentler with help, nothing for a flagged line, mute,
   // a hidden page, the teacher's switch
   {
     const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK });
     outside(page);
+    // (turned on from script, so there has been no real press yet)
+    await page.evaluate(() => { document.getElementById('display-toggle').click(); document.getElementById('dp-sound-on').click(); document.getElementById('dp-close').click(); });
     let b = await btnState(page);
     ok('look-celebrate: no sound button in the header; the Display panel\'s Sound group says On in words, 44 by 44 px or more',
       !b.headerBtn && b.w >= 44 && b.h >= 44 && b.legend === STR.en['dp-sound'] && b.words === STR.en['dp-sound-on'] && b.st === 'on', JSON.stringify(b));
@@ -13638,6 +13823,7 @@ async function lookCelebrateChecks(browser) {
     // a skill open at the start (no check-up yet), through "My own problem": its shape names the skill
     const SK = 'found-integer-add-sub', words = ENG.fillMessage(STR.en['tree-fb-done'], { skill: NAME(SK) });
     const own = async (problem, lines) => { await customProblem(page, problem); await typeLines(page, lines); };
+    await soundPick(page, 'on');
     await own('Simplify −5 + 7', ['2']);
     const done = () => page.evaluate(() => Array.from(document.querySelectorAll('#feedback-body .tree-note__done')).map((p) => ({ text: p.textContent, burst: !!p.querySelector('.cele__burst[aria-hidden="true"] svg.art--burst'), moving: p.classList.contains('is-moving'), live: !!p.closest('[aria-live]') })));
     let d = await done(), q = await cues(page);
@@ -13676,6 +13862,7 @@ async function lookCelebrateChecks(browser) {
   {
     const { page, ctx, errors } = await newPage(browser, { speech: true, init: AUDIO_MOCK + speakMock('mixed') });
     await page.waitForSelector('[data-speak="problem"] .speak-btn');
+    await soundPick(page, 'on');
     await page.click('[data-speak="problem"] .speak-btn');
     await page.evaluate(() => { window.speechSynthesis.cancel = function () { /* the device keeps speaking */ }; });
     await solve(page, 'lin-8');
@@ -13692,6 +13879,7 @@ async function lookCelebrateChecks(browser) {
   // ---- E. the check-up: a tick on a card answered, no celebration for its questions
   {
     const { page, ctx, errors } = await newPage(browser, { mode: 'quick', init: AUDIO_MOCK });
+    await soundPick(page, 'on');
     await qcOpen(page);
     await page.click('#qc-start');
     await page.waitForSelector('#qc-can');
@@ -13708,6 +13896,7 @@ async function lookCelebrateChecks(browser) {
   // ---- F. Spanish at 320 px: the button's words, the kind line, no sideways scroll
   {
     const { page, ctx, errors } = await newPage(browser, { init: AUDIO_MOCK, query: '?lang=es', viewport: { width: 320, height: 720 } });
+    await soundPick(page, 'on');
     const b = await btnState(page);
     ok('look-celebrate, Spanish: the Sound group says "' + STR.es['dp-sound-on'] + '" under "' + STR.es['dp-sound'] + '", 44 px', b.words === STR.es['dp-sound-on'] && b.legend === STR.es['dp-sound'] && b.h >= 44 && b.w >= 44 && !b.headerBtn, JSON.stringify(b));
     await solve(page, 'lin-8');
@@ -15147,7 +15336,39 @@ async function printMoreChecks(browser) {
 
 // Teacher links (build step 5, src/links.js): ?skill=, ?standard= or ?set= in the address opens Practice on a short set
 // under "From your teacher". Which problems is worked out in Node with the same rule, so a check knows the set.
+// step Q10: in a class, the page sends the class code along with a coach request, in a header, so each class has its own
+// share of the coach's limit (server/index.js coachKey; the limit itself is test/server.js). The code is nowhere else: not
+// in the request the coach reads, not in what goes to the model, not in the server's log. A page in no class sends none.
+async function coachClassChecks(browser) {
+  const os = require('os'), { createServer } = require('../server/index.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcheck-e2e-coach-class-')), upstream = [], log = [];
+  const say = async (params) => { upstream.push(params); return { stop_reason: 'end_turn', content: [{ type: 'text', text: '{"misconception":"distribute-partial","message":"In line 1, which terms inside the parentheses does the 2 multiply?"}' }] }; };
+  const server = createServer({ client: { messages: { create: say }, beta: { messages: { create: say } } }, log: (...a) => log.push(JSON.stringify(a)),
+    page: path.join(ROOT, 'dist', 'standalone.html'), teacherPage: path.join(ROOT, 'dist', 'teacher.html'), classes: { file: path.join(dir, 'classes.json'), max: 50, createLimit: { max: 20, windowMs: 3600000 }, eventLimit: { max: 500, windowMs: 300000 } } });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const made = await (await fetch(base + '/api/class', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
+  const ask = async (query) => {
+    const P = await serverPage(browser, base + '/' + query), asked = [];
+    P.page.on('request', (q) => { if (q.url().includes('/api/coach') && q.method() === 'POST') asked.push({ code: q.headers()['x-class-code'] || null, body: q.postData() || '' }); });
+    await P.page.waitForFunction(() => document.getElementById('ai-pill').dataset.state === 'on');
+    await P.page.click('#btn-check');
+    await P.page.click('[data-fk="pm-hint"], [data-fk="look-hint"]');
+    await P.page.waitForSelector('text=From the AI coach');
+    ok('coach in a class' + (query ? '' : ' (no class)') + ': no page errors', P.errors.length === 0, P.errors.join(' | '));
+    await P.ctx.close();
+    return asked;
+  };
+  const inClass = await ask('?class=' + made.code), alone = await ask('');
+  ok('coach in a class: the request carries the class code in its own header', inClass.length > 0 && inClass.every((q) => q.code === made.code), inClass.map((q) => q.code));
+  ok('coach in a class: the code is not in the request the coach reads, not in what goes to the model, not in the log',
+    !inClass.some((q) => q.body.includes(made.code)) && upstream.length > 0 && !JSON.stringify(upstream).includes(made.code) && log.length > 0 && !log.join('\n').includes(made.code));
+  ok('coach with no class: no such header', alone.length > 0 && alone.every((q) => q.code === null), alone.map((q) => q.code));
+  await new Promise((r) => server.close(r));
+}
+
 async function linksChecks(browser) {
+  await coachClassChecks(browser);
   const STR = require('../src/strings.js');
   const LKS = require('../src/links.js');
   const D = require('../src/problems.js');
@@ -15213,6 +15434,15 @@ async function linksChecks(browser) {
     ok('links: Copy gives the page\'s address with ?set= for the problem and ?skill= for its main skill', c1 === 'https://artifact.test/?set=lin-3' && c2 === 'https://artifact.test/?skill=' + byId['lin-3'].skills[0], JSON.stringify([c1, c2]));
     ok('links: teacher view, no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
+    // (step Q10) from a link that keeps the sound off, the copied link keeps it off too
+    const Q = await newPage(browser, { query: '?class=K7M2QX&set=lin-3&sound=off' });
+    await Q.page.waitForSelector('#tab-link');
+    await Q.ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://artifact.test' });
+    await teacherSwitch(Q.page, '#teacher-toggle', true);
+    await Q.page.click('#link-copy-problem');
+    await Q.page.waitForFunction(() => /Copied/.test(document.getElementById('link-copied').textContent));
+    ok('links: a link with sound=off opens its problems, and a link copied from it keeps sound=off', (await Q.page.evaluate(() => navigator.clipboard.readText())) === 'https://artifact.test/?class=K7M2QX&set=lin-3&sound=off' && Q.errors.length === 0, Q.errors.join(' | '));
+    await Q.ctx.close();
   }
   // a link the page can't use: one line, the page as usual
   for (const c of [{ lang: 'en', q: '?skill=nope' }, { lang: 'es', q: '?lang=es&standard=Z.ZZ.9' }]) {
@@ -15920,6 +16150,9 @@ async function teacherReviewChecks(browser) {
       ok('review 8: the second link maker is named for what only it does ("Make a link to a standard, a worksheet or a unit") and starts on "A standard"; "One skill" is still there, last and not picked (the first maker adds no unit and no other class\'s code)',
         m.t2 === 'Make a link to a standard, a worksheet or a unit' && /^Make a link to one skill/.test(m.t1) && m.on === 'lk-kind-standard' && m.kinds.join('|') === 'A standard|My own worksheet|Problems from the app (ids or links)|A unit only|One skill', JSON.stringify(m));
       ok('review 8 (1366 px): its fields are in two columns, and the two cards start level and end near each other (within 90 px; it was about 500)', Math.abs(m.mk.y - m.lk.y) <= 1 && m.lk.x > m.mk.r && Math.abs(m.mk.b - m.lk.b) <= 90 && m.cls.x > m.what.r + 100 && m.cls.y < m.what.b + 200, JSON.stringify(m));
+      // (step Q10: on GitHub's fonts the note under the box made this card end 97 px under its neighbour)
+      const qn = await p.evaluate(() => { const b = (e) => e.getBoundingClientRect(), n = b(document.getElementById('lk-quiet-note')), q = b(document.getElementById('lk-quiet')); return { note: [n.top, n.bottom], box: [q.top, q.bottom] }; });
+      ok('review 8 (1366 px): "Keep sound off" and its note take one line, not three', qn.note[0] < qn.box[1] && qn.note[1] > qn.box[0] && qn.note[1] - qn.note[0] < 30, JSON.stringify(qn));
       await p.click('#t-unit-linear-equations');
       const u1 = await p.evaluate(() => { const b = (id) => document.getElementById(id).getBoundingClientRect(); return { w: b('mk').width, main: b('t-main').width, under: b('lk').top >= b('mk').bottom, focus: document.activeElement.id }; });
       ok('review 8: with a topic picked the first maker takes the row, so its long lists leave no hole beside them; the focus stays on the topic', Math.abs(u1.w - u1.main) <= 1 && u1.under && u1.focus === 't-unit-linear-equations', JSON.stringify(u1));
@@ -17492,6 +17725,14 @@ async function linksPlusChecks(browser) {
     await tp.click('#lk-copy');
     await tp.waitForFunction(() => /Copied/.test(document.getElementById('lk-copy-msg').textContent));
     ok('maker: Copy link copies the link', (await tp.evaluate(() => navigator.clipboard.readText())) === base + '/?skill=lin-distribute');
+    // "Keep sound off" (step Q10): a box with its note; the link made before it goes, the new one ends in sound=off
+    await tp.focus('#lk-quiet');
+    await tp.keyboard.press('Space');
+    ok('maker: "Keep sound off" is a labeled box with its note, by keyboard, and the old link goes', await tp.$eval('#lk-quiet', (e) => e.checked && e.closest('p').querySelector('label').textContent === 'Keep sound off' && !!document.getElementById(e.getAttribute('aria-describedby')).textContent) && !(await tp.$('#lk-link')));
+    await tp.click('#lk-make');
+    await tp.waitForSelector('#lk-link');
+    ok('maker: with it the link ends in sound=off and the line over it says so', (await tp.inputValue('#lk-link')) === base + '/?skill=lin-distribute&sound=off' && / Sound stays off\.$/.test(await text(tp, '#lk-summary')), [await tp.inputValue('#lk-link'), await text(tp, '#lk-summary')]);
+    await tp.uncheck('#lk-quiet');
     // a standard, by keyboard: the arrow keys move between the kinds (from the last one round to the first)
     await tp.focus('#lk-kind-skill');
     await tp.keyboard.press('ArrowDown');
@@ -18984,9 +19225,9 @@ async function lookDisplayChecks(browser) {
       await isOpen(page) && v.title === STR.en['dp-title'] && v.close.trim() === STR.en['dp-close'] && v.note === STR.en['dp-note'] && v.groups.map((g) => g.g).join() === 'accent,theme,text,sound' &&
       v.groups.every((g) => g.legend === STR.en['dp-' + g.g] && g.opts.length >= 2 && g.opts.every((o) => o.type === 'radio' && o.name === 'dp-' + g.g && o.words === STR.en['dp-' + g.g + '-' + o.c] && o.h >= 44 && o.w >= 44)), JSON.stringify(v));
     const acc = v.groups[0];
-    ok('look-display: the five accents in the config\'s order, each a color dot (aria-hidden) and its name in words; teal, the device, default and sound on are checked',
+    ok('look-display: the five accents in the config\'s order, each a color dot (aria-hidden) and its name in words; teal, the device, default and sound off are checked (sound starts off since step Q10, on before)',
       acc.opts.map((o) => o.c).join() === DC.accent.choices.join() && acc.opts.every((o) => o.dot && o.dotHidden) && new Set(acc.opts.map((o) => o.dot)).size === 5 &&
-      v.groups.map((g) => g.opts.filter((o) => o.checked).map((o) => o.c).join()).join() === 'teal,device,default,on', JSON.stringify(v.groups.map((g) => g.opts.map((o) => o.c + (o.checked ? '*' : '')))));
+      v.groups.map((g) => g.opts.filter((o) => o.checked).map((o) => o.c).join()).join() === 'teal,device,default,off', JSON.stringify(v.groups.map((g) => g.opts.map((o) => o.c + (o.checked ? '*' : '')))));
     ok('look-display: the checked choice shows a check icon AND a 2 px edge and bold words; the others have neither (never color alone)',
       v.groups.every((g) => g.opts.every((o) => o.checked ? o.check && o.edge === 2 && o.bold : !o.check && o.edge === 1 && !o.bold)), JSON.stringify(v.groups.map((g) => g.opts.map((o) => [o.c, o.check, o.edge, o.bold]))));
     // each pen: the attribute and the colour of the student's own line. (Changed on purpose in step R1, "Trail": a pen

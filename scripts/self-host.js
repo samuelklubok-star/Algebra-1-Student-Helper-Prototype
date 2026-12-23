@@ -73,7 +73,9 @@ function fontCss(opts) {
 }
 function fontStyle(opts) { return '<style>\n' + fontCss(opts) + '</style>'; }
 
-const FONT_LINES = /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)">/;
+// (step Q10: the sheet of font rules is fetched as a print style and switched on when it has arrived, so a slow or blocked
+// font host never holds the page back; the words show in the device's faces until then)
+const FONT_LINES = /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link rel="stylesheet" media="print" onload="this\.media='all'" href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)">/;
 const MATHJS_LINE = /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/mathjs@([0-9.]+)\/lib\/browser\/math\.js"><\/script>/;
 const MATHJS_FILE = path.join(NM, 'mathjs', 'lib', 'browser', 'math.js');
 
