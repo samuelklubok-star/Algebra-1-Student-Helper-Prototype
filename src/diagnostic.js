@@ -644,6 +644,16 @@
     }
     return state;
   }
+  // How far along the check-up is, 0 to 1, for the pin on the trail (step Q9: it used to count the cards or the questions
+  // shown, whichever was ahead, so it stood still for up to five screens and stood near the flag with screens to come).
+  // Only what is answered counts: mostly the limit that is nearest (cards, questions, regions), and a little all the
+  // answers together, so it moves on nearly every answer. It never goes back except with "Go back". quick.along.
+  function quickAlong(Q, st) {
+    var k = st.screen && st.screen.kind, q = (st.questions || 0) - (k === 'question' ? 1 : 0), c = (st.cards || 0) - (k === 'card' ? 1 : 0);
+    if (k === 'done') return 1;
+    var most = Math.max(c / (Q.maxCards || 1), q / (Q.maxQuestions || 1), Math.max(0, st.bi) / (Q.order.length || 1)), all = (c + q) / ((Q.maxCards + Q.maxQuestions) || 1);
+    return Math.max(0, Math.min(1, 0.7 * most + 0.3 * all));
+  }
   function quickRoute(Q, id) {
     var seen = {}, list = [];
     (function down(k) { var c = Q.cat.byId[k]; (c ? c.prerequisites : []).forEach(function (p) { if (!seen[p]) { seen[p] = true; list.push(p); down(p); } }); }(id));
@@ -766,5 +776,5 @@
   }
 
   return { plan: plan, engineKind: engineKind, guessable: function (text, kinds) { return guessTest(kinds || CONFIG.diagnostic.guessKinds)(text); }, init: init, next: next, answer: answer, stop: stop, result: result,
-    quick: { plan: quickPlan, init: quickInit, act: quickAct, result: quickResult, minutes: quickMinutes, minutesFor: quickMinutesFor, route: quickRoute }, config: CONFIG.diagnostic };
+    quick: { plan: quickPlan, init: quickInit, act: quickAct, result: quickResult, minutes: quickMinutes, minutesFor: quickMinutesFor, route: quickRoute, along: quickAlong }, config: CONFIG.diagnostic };
 }));

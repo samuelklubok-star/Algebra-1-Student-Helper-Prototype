@@ -433,6 +433,34 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
   ok(sk.screen.kind === 'end', 'Skip: the region ends (the shared line)');
   const shSkip = QK.result(Qp, sk).startHere;
   ok(shSkip.length === 1 && shSkip[0].id === F[0] && shSkip[0].reason === 'not-sure', 'Skip at the bottom: Start here is that skill, "not sure"');
+  // the pin on the trail (step Q9, quick.along): only what is answered counts, it never goes back but with "Go back", and it
+  // is near the way really walked. Before, it counted the cards or questions shown, stood still for up to five screens and
+  // was near the flag with several screens to come.
+  {
+    const rndP = SIM.makeRng(616);
+    let err = 0, old = 0, n = 0, back = 0, stand = 0, early = 0;
+    for (let i = 0; i < 300; i++) {
+      const knows = SIM.student(Qp.P, rndP, false, false), seq = [], was = [];
+      let z = QK.init(Qp, {}), g = 0;
+      while (z.screen.kind !== 'done' && g++ < 90) {
+        const s0 = z.screen, k = knows.has(s0.skill);
+        if (s0.kind !== 'end') { seq.push(QK.along(Qp, z)); was.push(Math.min(1, Math.max(z.cards / Qp.maxCards, z.questions / Qp.maxQuestions))); }
+        z = act(z, s0.kind === 'card' ? { type: 'rate', value: k ? 'can' : i % 2 ? 'new' : 'not-sure' } : s0.kind === 'question' ? { type: 'answer', right: k } : s0.kind === 'anyway' ? { type: 'anyway', yes: false } : { type: 'next' });
+      }
+      let run = 1;
+      seq.forEach((v, j) => {
+        err += Math.abs(v - j / seq.length); old += Math.abs(was[j] - j / seq.length); n++;
+        if (j && v < seq[j - 1] - 1e-9) back++;
+        run = j && Math.abs(v - seq[j - 1]) < 1e-9 ? run + 1 : 1; stand = Math.max(stand, run);
+        if (seq.length - j >= 5) early = Math.max(early, v);
+      });
+      if (QK.along(Qp, z) !== 1) back++;
+    }
+    ok(QK.along(Qp, st) === 0, 'the pin starts at the start');
+    ok(back === 0 && stand <= 2, `it never goes back and moves at least every second screen (${back} back, ${stand} screens at one place)`);
+    ok(err / n < 0.07 && err < old, `it is ${(err / n).toFixed(3)} from the way really walked on average (the older rule: ${(old / n).toFixed(3)})`);
+    ok(early < 0.9, `with five or more screens to come it is never at the flag (${early.toFixed(2)})`);
+  }
   // after one Skip it is never asked again (quick.anyway 'until-skip'), however many regions end on "Not sure"
   const answerAll = (rate, yes) => {
     let z = QK.init(Qp, {}), n = 0, cards = 0, qs = 0, any = 0;

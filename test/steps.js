@@ -845,26 +845,36 @@ let likeQuestions = 0;
   const AL = CFG.answerLike, items = require('../data/diagnostic-items.json').items, qs = new Set(items.map((i) => i.text));
   D.problems.forEach((p) => { if (p.text) qs.add(p.text); if (p.target) qs.add(p.target); });
   ok(Object.keys(AL).every((k) => typeof AL[k] === 'string'), 'answerLike: one example per shape in src/steps-config.js');
-  const blind = (P) => {
+  // step Q9 (changed on purpose): a question of whole numbers alone ("Simplify −5 − 6") has a whole number as its example,
+  // not "2.75"; read here from the question's own words, never its answer
+  const whole = (q) => /^[A-Za-záéíóúñ]+ (?:[\d ()+·×÷²³−]|\^\d)+\.?$/.test(String(q).trim());
+  const blind = (P, q) => {
     if (!P || !P.ok) return null;
     const ans = String(P.answerText || '');
     const key = P.kind === 'statement' ? (P.topic === 'inequality' ? ((ans.match(/<=|>=|[<>≤≥]/g) || []).length > 1 ? 'compound' : 'ineq') : / or |,/.test(ans) ? 'two' : 'eq')
-      : P.kind === 'expr' ? (P.verb === 'factor' ? 'factor' : P.numeric ? 'num' : P.verb === 'simplify' ? 'expr' : null)
+      : P.kind === 'expr' ? (P.verb === 'factor' ? 'factor' : P.numeric ? (whole(q) ? 'int' : 'num') : P.verb === 'simplify' ? 'expr' : null)
       : P.kind === 'system' ? 'system' : (P.kind === 'vertex-point' || (P.kind === 'graph' && /^\(.*,.*\)$/.test(ans))) ? 'point' : null;
     const vs = P.variables || [];
     return key && AL[key] ? AL[key].split('{v}').join(P.variable || 'x').split('{v1}').join(vs[0] || 'x').split('{v2}').join(vs[1] || 'y') : null;
   };
-  const differs = [], answers = [], unread = [];
+  const differs = [], answers = [], unread = [], wholes = [], notWhole = [];
   qs.forEach((q) => {
     let P = null; try { P = S.analyzeProblem(q); } catch (e) { P = null; }
     const ex = ST.answerLike(q);
     likeQuestions++;
-    if (ex !== blind(P)) differs.push(q + ' -> ' + ex);
+    if (ex !== blind(P, q)) differs.push(q + ' -> ' + ex);
+    if (ex === AL.int) { wholes.push(q); if (!/^[-−]?\d+$/.test(String(P.answerText))) notWhole.push(q + ' = ' + P.answerText); }
     if (ex) { let r = null; try { r = S.check(q, [ex]); } catch (e) { r = null; } if (r && r.state === 'complete') answers.push(q + ' -> ' + ex); if (!r || (r.state !== 'wrong' && r.state !== 'incomplete')) unread.push(q + ' -> ' + ex + ' ' + (r && r.state)); }
   });
   ok(likeQuestions > 1000, `answerLike: the bank and the check-up items give enough questions (${likeQuestions})`);
   ok(differs.length === 0, `answerLike: every question's example is the one its shape alone gives (${differs.slice(0, 6).join('; ')})`);
   ok(answers.length === 0, `answerLike: no question has its example as its finished answer (${answers.slice(0, 6).join('; ')})`);
+  // step Q9 (finding first-run-11 / student-persona-5: "Like 2.75" under "Simplify −5 − 6")
+  ok(/^\d+$/.test(AL.int) && ST.answerLike('Simplify −5 − 6') === AL.int && ST.answerLike('Simplify −45 ÷ (−5)') === AL.int && ST.answerLike('Simplify 3/4 + 1/8') === AL.num && ST.answerLike('Simplify 2.5 + 1') === AL.num, `answerLike: whole numbers alone get a whole number (${ST.answerLike('Simplify −5 − 6')}), a fraction or a point keeps "${AL.num}"`);
+  ok(wholes.length > 100 && notWhole.length === 0, `answerLike: every question with a whole-number example has a whole-number answer (${wholes.length} questions; ${notWhole.slice(0, 5).join('; ')})`);
+  // the shape alone, for the check-up's first keys: an inequality question, one sign or two
+  ok(ST.answerKind('Solve 3 − 2x > 9') === 'ineq' && ST.answerKind('Solve 2 < 3x − 1 ≤ 20') === 'compound' && ST.answerKind('Solve 7x = 21') === 'eq' && ST.answerKind('no question') === null, 'answerKind: the shape of a question, null when it is not read');
+  ok(CFG.keyboard.checkupIneq.slice().sort().join() === ['<', '>', '≤', '≥'].sort().join() && !CFG.keyboard.checkupIneq.some((k) => CFG.keyboard.checkupFirst.includes(k)), 'the check-up adds all four signs to its first keys on an inequality question, so none points at the answer');
   // review finding S-2: a system in other letters gets its example in those letters, which the checker reads
   ok(ST.answerLike('Solve the system: a + c = 7 and 9a + 5c = 55') === 'a = 1.5, c = 2.5', 'answerLike: a system in a and c gets "a = 1.5, c = 2.5"');
   ok(unread.length === 0, `answerLike: the checker reads every example for its question (${unread.slice(0, 6).join('; ')})`);

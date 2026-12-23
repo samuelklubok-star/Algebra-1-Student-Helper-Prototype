@@ -8647,7 +8647,7 @@
     return svg;
   }
   function qcDots(Gq, atEnd, fig) {
-    var st = Gq.st, Q = Gq.Q, sc = st.screen || {}, f = Math.min(1, Math.max((st.cards || 0) / (Q.maxCards || 1), (st.questions || 0) / (Q.maxQuestions || 1)));
+    var st = Gq.st, sc = st.screen || {}, f = QK.along(Gq.Q, st);   // (step Q9: what is answered so far, src/diagnostic.js quickAlong)
     // the pin never stands on the start dot, and reaches the flag only on the done screen (whose heading says the rest)
     var along = atEnd ? 1 : 0.08 + 0.8 * f;
     return h('p', { class: 'diag-count qc-dots qc-scene', id: 'qc-count', 'data-at': String(Math.round(along * 100) / 100), 'data-card': String(sc.kind === 'card' ? sc.n : Math.max(1, st.cards || 0)) },
