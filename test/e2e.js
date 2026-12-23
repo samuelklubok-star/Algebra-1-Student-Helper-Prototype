@@ -30661,7 +30661,7 @@ async function helpInViewChecks(browser) {
     ok('in view, the picture: a picture card shows with the slip, open, no fold', p.fig && p.open && p.btn === null, JSON.stringify(p));
     await page.click('#btn-next'); await settle(page);
     p = await pic();
-    ok('in view, the picture: "What\'s next?" open: the picture is one line, a button (closed)', p.fig && !p.open && p.exp === 'false' && p.h <= 60 && p.btn === STR.en['pic-fold-problem'], JSON.stringify(p));
+    ok('in view, the picture: "What\'s next?" open: the picture is one line, a button (closed)', p.fig && !p.open && p.exp === 'false' && p.h <= 60 && p.btn === STR.en['fold-picture-problem'], JSON.stringify(p));
     await page.click('[data-fk="pic-fold"]'); await settle(page);
     p = await pic();
     ok('in view, the picture: ... which opens it again', p.open && p.exp === 'true', JSON.stringify(p));
