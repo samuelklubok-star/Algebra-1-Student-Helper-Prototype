@@ -10206,7 +10206,7 @@ async function fixes2026Look(browser) {
     const { page, ctx, errors } = await newPage(browser, { mock: true, viewport: vp });
     const seen = () => page.evaluate(() => {
       const v = document.querySelector('#feedback-body .verdict'), r = v ? v.getBoundingClientRect() : null;
-      return { top: r ? Math.round(r.top) : null, inView: !!r && r.top >= 0 && r.top + Math.min(r.height, 40) <= innerHeight, text: v ? v.textContent.slice(0, 40) : '', focus: document.activeElement.id, y: Math.round(scrollY), sideways: document.documentElement.scrollWidth > innerWidth };
+      return { top: r ? Math.round(r.top) : null, inView: !!r && r.top >= 0 && r.top + Math.min(r.height, 40) <= innerHeight, text: v ? v.textContent.slice(0, 40) : '', focus: document.activeElement.id || document.activeElement.getAttribute('data-fk'), y: Math.round(scrollY), sideways: document.documentElement.scrollWidth > innerWidth };
     });
     await moreClick(page, '#btn-clear');
     const L = ['2x + 6 = 14', '2x = 8', 'x = 4'];
@@ -10226,7 +10226,8 @@ async function fixes2026Look(browser) {
     await page.click('#btn-check');
     await page.waitForTimeout(50);
     const b = await seen();
-    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): Check on the sample\'s slip: the verdict is on screen, focus stays on Check', b.inView && b.focus === 'btn-check' && /line 1/i.test(b.text), JSON.stringify(b));
+    // (changed on purpose in step Q7, accessibility-5: after a flagged Check the focus is on "Line n" in the note's heading)
+    ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): Check on the sample\'s slip: the verdict is on screen, the focus on its "Line 1"', b.inView && b.focus === 'go-line' && /line 1/i.test(b.text), JSON.stringify(b));
     ok('fix 1a-3 (' + vp.width + 'x' + vp.height + '): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -12052,11 +12053,11 @@ async function feel413Checks(browser) {
       const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
       const coach = document.querySelector('#feedback-body .coach');
       return { verdict: box(document.querySelector('#feedback-body .verdict')), pic: box(coach && coach.querySelector('svg')), hint: box(document.getElementById('btn-pm-hint')), coach: box(coach),
-        hintText: (document.getElementById('btn-pm-hint') || {}).textContent, focus: document.activeElement.id, ih: innerHeight, sideways: document.documentElement.scrollWidth > innerWidth };
+        hintText: (document.getElementById('btn-pm-hint') || {}).textContent, focus: document.activeElement.id || document.activeElement.getAttribute('data-fk'), ih: innerHeight, sideways: document.documentElement.scrollWidth > innerWidth };
     });
     const span = v.coach && v.verdict ? v.coach.bottom - v.verdict.top : 0, inView = (b) => !!b && b.top >= -1 && b.bottom <= v.ih + 1;
-    ok(name + ': the slip\'s verdict, the coach\'s picture and "' + STR[o.lang || 'en']['pm-hint'] + '" are all on the screen after Check; focus stays on Check',
-      inView(v.verdict) && inView(v.pic) && inView(v.hint) && v.hintText === STR[o.lang || 'en']['pm-hint'] && v.focus === 'btn-check' && !v.sideways && span <= v.ih, JSON.stringify(v));
+    ok(name + ': the slip\'s verdict, the coach\'s picture and "' + STR[o.lang || 'en']['pm-hint'] + '" are all on the screen after Check; the focus is on "Line 1" in the verdict',   // (changed on purpose in step Q7, accessibility-5: after a flagged Check the focus is on "Line n" in the note's heading)
+      inView(v.verdict) && inView(v.pic) && inView(v.hint) && v.hintText === STR[o.lang || 'en']['pm-hint'] && v.focus === 'go-line' && !v.sideways && span <= v.ih, JSON.stringify(v));
     ok(name + ': nothing stored, nothing sent', await quiet(page) && sent.length === 0, sent.join(' | '));
     ok(name + ': no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -14550,8 +14551,10 @@ async function smallChecks(browser) {
     await page.waitForSelector('.row.is-wrong');
     if (on) {
       await page.waitForSelector('[data-fk="hint-1"]');
-      const v = await page.evaluate(() => ({ fb: document.getElementById('feedback-body').textContent, ask: !!document.querySelector('[data-fk="pm-hint"], [data-fk="look-hint"]'), active: document.activeElement && document.activeElement.id }));
-      ok('small: with autoFirst on, Check shows hint 1 at once, with no "I\'d like a hint" left and the focus where it was', v.fb.includes('Hint 1') && !v.ask && v.active === 'btn-check', JSON.stringify(v));
+      const v = await page.evaluate(() => ({ fb: document.getElementById('feedback-body').textContent, ask: !!document.querySelector('[data-fk="pm-hint"], [data-fk="look-hint"]'), active: document.activeElement && (document.activeElement.id || document.activeElement.getAttribute('data-fk')) }));
+      // (changed on purpose in step Q7: after a flagged Check the focus is on "Line 1" in the note's heading, as with autoFirst
+      // off; what this check holds is that the hint that comes by itself does not take it)
+      ok('small: with autoFirst on, Check shows hint 1 at once, with no "I\'d like a hint" left, and the focus is on "Line 1", not on the hint', v.fb.includes('Hint 1') && !v.ask && v.active === 'go-line', JSON.stringify(v));
       await page.click('#btn-check');
       await page.waitForSelector('.row.is-wrong');
       ok('small: the same line checked again adds no hint', (await page.$$('[data-fk="hint-2"]')).length === 0);
