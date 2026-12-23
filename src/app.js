@@ -2100,7 +2100,7 @@
   function marginRow() {
     var r = state.result;
     if (!r || !r.ok || state.stale) return null;
-    var k = r.state === 'wrong' ? r.firstWrong : r.state === 'unreadable' ? r.firstUnreadable : r.state === 'incomplete' ? lastWritten() : -1;   // (never the empty line under it, step Q1)
+    var k = r.state === 'wrong' ? r.firstWrong : r.state === 'unreadable' ? r.firstUnreadable : r.state === 'incomplete' ? (state.pageCheck ? state.lines.length - 1 : lastWritten()) : -1;   // (step Q1: the student's own last line, never the empty one under it; the page's own check of a line done for them keeps its card under the line to write)
     var row = k >= 0 ? $('row-' + k) : null;
     // (step R6's review: a line that is not on the page has no place. While "What is it asking?" or a warm-up holds the
     // sheet back, the card was drawn from a line at the window's corner, over the top bar)
@@ -5203,7 +5203,7 @@
   var KEEP_GOING = { 'fin-isolate': 1, 'fin-keep-going': 1, 'fin-literal-isolate': 1 };
   function nextLineWords(r) {
     var last = lastWritten(), ln = r.lines && r.lines[last], all = t('incomplete-default'), lead = all.slice(0, all.indexOf('. ') + 2), said;
-    if (coreOn() || !ln || ln.status !== 'ok' || last + 1 >= state.lines.length) return '';
+    if (coreOn() || state.pageCheck || !ln || ln.status !== 'ok' || last + 1 >= state.lines.length) return '';
     if (!r.messageKey || KEEP_GOING[r.messageKey]) return t('incomplete-next', { n: last + 1, m: last + 2 });
     said = engineText(r) || '';
     return said.indexOf(lead) === 0 ? t('incomplete-line', { n: last + 1 }) + ' ' + said.slice(lead.length) : '';
