@@ -1994,6 +1994,17 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .coach { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin-top: 0; gap: var(--space-3); }
 .page--app .coach::before { content: none; }
 .page--app .coach-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.page--app .coach.is-kept > .coach-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; font-family: var(--font-body); font-weight: 700; font-size: var(--t-sm); line-height: 1.4; color: var(--ink-2); }
+.pic-fold { margin: 0; }
+.pic-fold__btn { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; width: 100%; padding: var(--space-2) 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--go-ink); text-align: start; cursor: pointer; }
+.pic-fold__btn::before { content: ''; flex: none; width: 0; height: 0; border-inline-start: .4em solid currentColor; border-block: .28em solid transparent; }
+.pic-fold__btn[aria-expanded="true"]::before { transform: rotate(90deg); }
+.is-folded > .hint-tag { display: none; }
+@media (forced-colors: active) { .pic-fold__btn::before { border-inline-start-color: CanvasText; } }
+.hint-quote { grid-column: 2; display: flex; flex-direction: column; gap: var(--space-1); padding-inline-start: var(--space-3); border-inline-start: 3px solid var(--rule-strong); }
+.hint-quote p { margin: 0; }
+.ex-here { margin: 0; }
+.page--app .ex-here > .ex-tag { font-weight: 700; color: var(--ink); }
 .page--app .coach > .speak { justify-content: flex-end; margin-bottom: calc(-1 * var(--space-3)); }
 .page--app .hint { position: relative; grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-2); }
 .page--app .hint > * { grid-column: 1; }
@@ -2910,6 +2921,13 @@ a { color: var(--go-ink); }
   .page--app.is-session #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app.is-session #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5.5rem; }
 }
+@media (min-width: 40rem) and (min-height: 30rem) {
+  .page--app:not(.is-session) #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-opening) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0 0 calc(-1 * var(--space-3)); padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px); }
+  .page--app:not(.is-session) #work.is-pinned { --pin-edge: var(--rule-strong); }
+  .page--app:not(.is-session) #main #work.is-pinned > .check-row { border-radius: 0; }
+  :root:has(.page--app:not(.is-session) #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 6.75rem; }
+}
+@media (max-width: 39.99rem) { .check-hint__key { display: none; } }
 .page--app.is-session #work.is-quiet > #feedback { display: none; }
 @media (max-width: 39.99rem) {
   .page--app.is-session #main #view-practice #work.is-exit-open > .check-row > #btn-check { position: static; box-shadow: 0 3px 0 var(--go-edge); }
@@ -3351,7 +3369,7 @@ a { color: var(--go-ink); }
     keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
     guided: { nameOnly: ['add-signed', 'multiply-signed'], fromLine: true },
     slipMoves: { 'combine-numbers': ['combine-like-terms'] },
-    ai: { hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
+    ai: { waitMs: { hint: 10000, explain: 20000, example: 30000, transcribe: 30000 }, hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
     answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75',
       expr: '5{v} − 3', factor: '(2{v} + 1)({v} + 7)', point: '(1.5, −2.5)', system: '{v1} = 1.5, {v2} = 2.5' },
     celebrate: { on: true,

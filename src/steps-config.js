@@ -59,7 +59,8 @@
     // worked example for that slip (the hint ladder's rung 3) must show this move: a plain-numbers slip on a
     // distributing problem gets an example that puts like terms together, not one that only distributes and undoes.
     slipMoves: { 'combine-numbers': ['combine-like-terms'] },
-    ai: { hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
+    // Step Q7: `waitMs`: how long the page waits for each kind of request before it goes on without the coach
+    ai: { waitMs: { hint: 10000, explain: 20000, example: 30000, transcribe: 30000 }, hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
     // the example in the answer box of the check-up, the unlock check and the "Quick review" ("Like x = 2.5"), ONE per
     // question shape ({v} is the question's letter). It is chosen by the shape alone, never by the answer, so it can
     // never hint at the answer by changing; each is a value no question in the bank or the check-up items has as its

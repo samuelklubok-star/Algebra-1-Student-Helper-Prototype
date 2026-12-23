@@ -1994,6 +1994,17 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .coach { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin-top: 0; gap: var(--space-3); }
 .page--app .coach::before { content: none; }
 .page--app .coach-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.page--app .coach.is-kept > .coach-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; font-family: var(--font-body); font-weight: 700; font-size: var(--t-sm); line-height: 1.4; color: var(--ink-2); }
+.pic-fold { margin: 0; }
+.pic-fold__btn { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; width: 100%; padding: var(--space-2) 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--go-ink); text-align: start; cursor: pointer; }
+.pic-fold__btn::before { content: ''; flex: none; width: 0; height: 0; border-inline-start: .4em solid currentColor; border-block: .28em solid transparent; }
+.pic-fold__btn[aria-expanded="true"]::before { transform: rotate(90deg); }
+.is-folded > .hint-tag { display: none; }
+@media (forced-colors: active) { .pic-fold__btn::before { border-inline-start-color: CanvasText; } }
+.hint-quote { grid-column: 2; display: flex; flex-direction: column; gap: var(--space-1); padding-inline-start: var(--space-3); border-inline-start: 3px solid var(--rule-strong); }
+.hint-quote p { margin: 0; }
+.ex-here { margin: 0; }
+.page--app .ex-here > .ex-tag { font-weight: 700; color: var(--ink); }
 .page--app .coach > .speak { justify-content: flex-end; margin-bottom: calc(-1 * var(--space-3)); }
 .page--app .hint { position: relative; grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-2); }
 .page--app .hint > * { grid-column: 1; }
@@ -2910,6 +2921,13 @@ a { color: var(--go-ink); }
   .page--app.is-session #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app.is-session #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5.5rem; }
 }
+@media (min-width: 40rem) and (min-height: 30rem) {
+  .page--app:not(.is-session) #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-opening) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0 0 calc(-1 * var(--space-3)); padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px); }
+  .page--app:not(.is-session) #work.is-pinned { --pin-edge: var(--rule-strong); }
+  .page--app:not(.is-session) #main #work.is-pinned > .check-row { border-radius: 0; }
+  :root:has(.page--app:not(.is-session) #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 6.75rem; }
+}
+@media (max-width: 39.99rem) { .check-hint__key { display: none; } }
 .page--app.is-session #work.is-quiet > #feedback { display: none; }
 @media (max-width: 39.99rem) {
   .page--app.is-session #main #view-practice #work.is-exit-open > .check-row > #btn-check { position: static; box-shadow: 0 3px 0 var(--go-edge); }
@@ -17727,7 +17745,9 @@ html { scrollbar-gutter: stable; }
     'btn-sample-undo': 'Bring back my lines', 'sample-undo-note': 'The sample took the place of your lines.', 'btn-add': '+ Add a line',
     'photo-label': 'Take or upload a photo of your work', 'btn-read': 'Read my work', 'btn-stop': 'Stop', 'btn-undo': 'Undo',
     'photo-alt': 'Your photo', 'photo-privacy': 'Use practice work only. Leave names and personal details out of the photo.',
-    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.',
+    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',   // Step Q7
+    'how-keys': 'On a keyboard, Enter makes a new line and Ctrl+Enter checks your work. To take a line away, clear it, then press Backspace.',
+    'pic-fold': 'Picture of line {n}', 'pic-fold-problem': 'Picture of the problem', 'quote-problem': 'Problem', 'note-after': 'look here next', 'ex-here': 'Look at this step',
     'how-summary': 'How it works',
     'how-1a': 'The math checker decides what’s right.', 'how-1b': 'It compares every line with the problem by exact computation: equations and inequalities must keep the same solutions, and expressions must keep the same value for every x. It runs in your browser and doesn’t use AI.',
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
@@ -18336,7 +18356,7 @@ html { scrollbar-gutter: stable; }
     'photo-check-unclear': 'Check that each line matches your paper (some lines say “Hard to read in the photo”). Then press Check my work.',
     'photo-stopped': 'Stopped.', 'photo-back': 'Your typed lines are back.', 'photo-back-sample': 'The sample work is back.',
     'photo-cut': 'Only the first {n} lines of the photo fit on the sheet. Check that each one matches your paper, then add the rest.',
-    'no-math': 'The math checker didn’t load. Check your internet connection and reload the page.',
+    'no-math': 'The math checker didn’t load. Check your internet connection and reload the page, or tell your teacher: the school network may be blocking it.',
     'no-math-reload': 'Load the page again',
 
     // Visual models (src/pictures.js): the kinds of terms, terms in words, the words for each picture (also read
@@ -20090,6 +20110,9 @@ html { scrollbar-gutter: stable; }
     'next-problem': 'Probar otro problema', 'fb-partly': 'Casi. ', 'fb-not': 'Todavía no. ',
     'explain-offline': 'Escribe tu razón y compárala con tus apuntes de clase.', 'explain-empty': 'Primero escribe una oración.',
     'ready-t': 'Un paso por línea', 'ready-b': 'Luego presiona Revisar mi trabajo. Cada línea se lee en orden, desde la línea 1.',
+    'check-hint-key': 'Ctrl+Enter revisa tu trabajo.',
+    'how-keys': 'Con el teclado, Enter abre una línea nueva y Ctrl+Enter revisa tu trabajo. Para quitar una línea, bórrala y luego presiona Retroceso.',
+    'pic-fold': 'Dibujo de la línea {n}', 'pic-fold-problem': 'Dibujo del problema', 'quote-problem': 'Problema', 'note-after': 'mira aquí después', 'ex-here': 'Mira este paso',
     'help-from-last': 'Ayuda de tu última revisión', 'help-put-away': 'La solución completa se guarda mientras escribes.',
     'stale-t': 'Cambiaste tu trabajo', 'stale-b': 'Presiona Revisar mi trabajo cuando quieras.', 'problem-t': 'Revisa el problema',
     'lead': 'Tu trabajo hasta la línea {n} está bien. ',
@@ -20124,7 +20147,7 @@ html { scrollbar-gutter: stable; }
     'photo-check-unclear': 'Revisa que cada línea sea igual a tu hoja (algunas líneas dicen “Difícil de leer en la foto”). Luego presiona Revisar mi trabajo.',
     'photo-stopped': 'Detenido.', 'photo-back': 'Volvieron tus líneas escritas.', 'photo-back-sample': 'Volvió el trabajo de ejemplo.',
     'photo-cut': 'Solo las primeras {n} líneas de la foto caben en la hoja. Revisa que cada una sea igual a tu hoja y luego agrega las demás.',
-    'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página.',
+    'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página, o dile a tu maestra o maestro: la red de la escuela puede estar bloqueándolo.',
     'no-math-reload': 'Volver a cargar la página',
 
     'pic-kind-1': 'Términos numéricos', 'pic-kind-x': 'Términos con {letter}', 'pic-kind-x2': 'Términos con {letter} al cuadrado',
