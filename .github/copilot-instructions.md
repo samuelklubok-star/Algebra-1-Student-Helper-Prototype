@@ -30,10 +30,11 @@ This repo is **Algebra Step Checker**, a prototype for students who struggle wit
   not on the page until a line changes (`#work.is-opening`; never restyle Check). Step R4: one help ladder per moment
   (`docs/design-system.md`, "The help ladder"): with a line flagged "See an example" is the coach's ladder's example
   rung (`ladderOnLine`, `exampleOnLadder`) and "What's next?" is a quiet link; every rung is "Hint n" with its kind in
-  words; the newest hint is never folded; `#help-counts` says once which help counts (`progress.done.help` unchanged). Step R5: a solved problem is a band
-  (`solvedBand`, `.solved-band`, `.xp-chip`) with the one filled Next directly under it (`.band-next`), a finished
-  skill has its own block (`skillBlock`, `#ledger`); every XP number shown must be what `tree.meta.xp` grew by
-  (`E2E_ONLY=win`). Step R7: the Skill tree tab (`docs/design-system.md`, "The skill tree tab"): a "You are here"
+  words; the newest hint is never folded; `#help-counts` says once which help counts (`progress.done.help` unchanged). Steps R5 and R5b: a solved problem is a band
+  right under the lines (`solvedBand`, `.solved-band`, `.xp-chip`, `bandPips`) with the one filled Next directly under
+  it (`.band-next`); the line tools and the check row follow the card in the page while the work is solved
+  (`sheetOrder`); a finished skill has the bigger block between the band and Next (`skillBlock`, `#ledger`, the save
+  code's box `saveBoxEl`); every XP number shown must be what `tree.meta.xp` grew by (`E2E_ONLY=win`). Step R7: the Skill tree tab (`docs/design-system.md`, "The skill tree tab"): a "You are here"
   strip over the map (`#tree-you`: the rocket, `#you-skill`, chips, today's quest as a disclosure, the one filled
   button, the check-up's resting button through `youCheckupSlot`, "Next on your path" as `#you-next`); the world map
   as tier rows of cards at every width with no roads; a climb with "Row n" groups, the trail's rail, columns kept when

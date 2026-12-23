@@ -168,6 +168,11 @@ solve's XP as a chip, the skill's pips) with the one filled Next directly under 
 session's closing screen shows the skill's pips and keeps the save code in a card. `docs/design-system.md`, "Solved,
 finished and closing", has the rules.
 
+Step R5b, after a review of R5's screens: after a solve the band follows the work directly and Next is in the window
+(the line tools and the help doors move under the end note); a solve that did not count says why beside its pips; a
+finished skill's block is the bigger of the two cards, with Next under it; one Next in a session; one look for a save
+code; the closing screen's filled button first and inside the first window.
+
 Step R7 rebuilt the Skill tree tab (built beside the other steps, ahead of R6): a "You are here" strip over the map
 (the rocket with a near goal, XP, today's quest as a chip, one filled button, the check-up's small button, "Next on
 your path" as a button); the world map as labelled tier rows of real cards at every width, the start row first, with

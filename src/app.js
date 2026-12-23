@@ -2062,12 +2062,22 @@
     PIN.frame = 0;
     var work = $('work');
     if (!work || !window.getComputedStyle) return;
+    pinReach();
     var b = work.hidden ? null : checkOrNext(), on = false;
     if (b && b.getClientRects().length) {
       var cs = getComputedStyle(b);
       if (cs.position === 'sticky') { var r = b.getBoundingClientRect(), off = parseFloat(cs.bottom) || 0; on = Math.abs(r.bottom - ((window.innerHeight || document.documentElement.clientHeight) - off)) <= 1.5; }
     }
     if (on !== work.classList.contains('is-pinned')) work.classList.toggle('is-pinned', on);
+  }
+  // Finished work on a phone (step R5): Next is in the end note, under the band, and stays pinned to the window's
+  // bottom like Check while its own place is below the window. A pinned button cannot leave its holder, so the holder
+  // (.band-next) reaches up to the sheet's top by --pin-reach: an empty, see-through stretch that takes no clicks.
+  function pinReach() {
+    var work = $('work'), body = $('feedback-body'), nx = body && bandOn() ? body.querySelector(':scope > .band-next') : null;
+    if (!work || !nx || work.hidden) return;
+    var prev = nx.previousElementSibling, px = prev ? Math.max(0, Math.round(prev.getBoundingClientRect().bottom - work.getBoundingClientRect().top)) : 0;
+    marginSet(nx, '--pin-reach', px + 'px');
   }
   function pinSoon() {
     if (PIN.frame) return;
@@ -3814,7 +3824,7 @@
     var words = kindWords ? (C.answerOnly ? t('cele-answer-only') : t('cele-' + C.kind)) : coreCompetence(r);   // K04 part 2, K20: one answer-only key
     if (!words && !mw) return;
     var p = h('p', { class: 'cele cele--' + (soft ? 'soft' : 'solve'), 'data-cele': C.kind },
-      spark ? h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null) : null,
+      spark && !bandOn() ? h('span', { class: 'cele__badge', 'aria-hidden': 'true' }, window.StepCheckArt ? window.StepCheckArt.draw('sparkle', document) : null) : null,   // (step R5: in the solved band the tick is the mark; one rule on every solve)
       mw && words && !C.answerOnly ? h('span', { class: 'cele__text' }, h('span', { class: 'cele__words', text: words }), ' ', h('span', { class: 'cele__move', text: mw }))
         : h('span', { class: words ? 'cele__words' : 'cele__move', text: words || mw }));
     var dt = celeMoving(C.at, celeCfg().solveMs || 0);
@@ -3885,6 +3895,25 @@
       svg,
       h('figcaption', { class: 'found__cap', text: t(sc.caption) })));
   }
+  // "See what you found" laid out again for the box it really gets, in the page's text size (step R5, as step R4 did
+  // for the coach's pictures): it sits in one of the end note's two columns, and a scene made for the whole note was
+  // drawn at about two thirds of its size there (16 px tiles, smaller at Extra large). The words and the caption stay.
+  function foundRefit(body) {
+    var fig = body ? body.querySelector(':scope > figure.found') : null, F = LOOK.found, r = state.result;
+    if (!fig || !F || !F.scene || !V || typeof V.found !== 'function' || !r || F.result !== r) return;
+    var svg = fig.querySelector('svg'), w = fig.clientWidth;
+    if (!svg || !w) return;
+    var room = Math.floor(Math.min(picRoom(w), (PC.visuals && PC.visuals.maxWidth) || 520)) - 4;
+    if (fig.__room === room) return;
+    var line = r.lines[r.lastOkIndex >= 0 ? r.lastOkIndex : r.lines.length - 1], sc = null, fresh = null;
+    try { sc = V.found(r.problem, { done: true, line: line ? lineMath(line) : '', story: !!wordProblem(), width: Math.max(room, PC.minWidth || 160) }); } catch (e) { sc = null; }
+    if (!sc || !sc.ok || sc.found !== F.scene.found) return;
+    sc = foundOwnCommas(sc, line ? lineMath(line) : '');
+    try { fresh = V.draw(sc, document, t); } catch (e2) { fresh = null; }
+    if (!fresh) return;
+    fig.__room = room;
+    fig.replaceChild(fresh, svg);
+  }
   // "You finished …!" under the verdict: with the burst while it belongs to this work
   function celeSkillLine(id) {
     var B = LOOK.burst, words = t('tree-fb-done', { skill: skillName(id) });
@@ -3905,22 +3934,46 @@
   // with the feedback of the work that finished the skill (LOOK.saveLine, from celebrateSkills: once per skill per visit);
   // a later check drops it, as it drops the burst. Not a control and no focus move; no pop-up, no leave prompt. Nothing is
   // stored or sent.
-  function saveLineFor(ids) {
+  function saveLineFor(ids, box) {
     var L = LOOK.saveLine;
     if (!L || L.result !== state.result || state.stale || !saveReady()) return null;
-    return (ids || []).some(function (id) { return L.ids.indexOf(id) >= 0; }) ? saveLineEl(saveCode()) : null;
+    return (ids || []).some(function (id) { return L.ids.indexOf(id) >= 0; }) ? (box ? saveBoxEl(saveCode()) : saveLineEl(saveCode())) : null;
   }
   // a save code for a screen reader: each group's letters one by one, the groups apart ("0 H B 8, 0 0 E 0, …"): a hyphen
   // is not spoken at the usual punctuation level, and the comma makes the pause. The tree box's label reads the same.
   function spellCode(code) {
     return String(code).split('-').map(function (g) { return g.split('').join(' '); }).join(', ');
   }
-  function saveLineEl(code) {
-    var label = t('save-title') + ': ', groups = [];
-    code.split('-').forEach(function (g, i) {
+  // a code's groups: each group of 4 stays whole, and the code may break only after a dash
+  function codeGroups(code) {
+    var groups = [];
+    String(code).split('-').forEach(function (g, i) {
       if (i) groups.push('-', h('wbr'));
       groups.push(h('span', { class: 'save-line__g', text: g }));
     });
+    return groups;
+  }
+  // The save code's box (step R5, the one look of a save code on a student's page): its name, the code on a line of
+  // its own in a 1 px box with "Copy code" beside it, then what to do with it. In a finished skill's block it comes
+  // last. The code is aria-hidden and a screen reader gets the spelled copy, as in the line it replaces (saveLineEl,
+  // which the core page keeps). Copy is the box's one control; nothing moves the focus to it.
+  function saveBoxEl(code) {
+    var note = h('p', { class: 'field-note save-box__copied', id: 'sb-copy-note', role: 'status' });
+    return h('div', { class: 'save-line save-box', id: 'save-line' },
+      h('p', { class: 'save-box__label', 'aria-hidden': 'true', text: t('save-title') }),
+      h('span', { class: 'sr-only', text: t('save-title') + ': ' + spellCode(code) + '.' }), ' ',   // (read before "Copy code")
+      h('div', { class: 'save-box__row' },
+        h('code', { class: 'save-code save-line__code', id: 'save-line-code', 'aria-hidden': 'true' }, codeGroups(code)),
+        h('button', { type: 'button', class: 'btn btn--ghost', id: 'sb-copy', 'data-fk': 'sb-copy', onclick: function () {
+          saveSeen();   // a copied code is a code the student has
+          var done = function (ok) { note.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); };
+          try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+        } }, t('save-copy'))),
+      h('p', { class: 'save-line__keep', text: t('save-line') }),
+      note);
+  }
+  function saveLineEl(code) {
+    var label = t('save-title') + ': ', groups = codeGroups(code);
     return h('p', { class: 'save-line', id: 'save-line' },
       h('span', { 'aria-hidden': 'true' }, label, h('code', { class: 'save-line__code', id: 'save-line-code' }, groups), '.'), ' ',
       h('span', { class: 'sr-only', text: label + spellCode(code) + '.' }), ' ',
@@ -3933,7 +3986,7 @@
     var old = $('save-line'), el = $('save-line-code');
     if (!old || !el || !saveReady()) return;
     var code = saveCode();
-    if (el.textContent !== code) old.parentNode.replaceChild(saveLineEl(code), old);
+    if (el.textContent !== code) old.parentNode.replaceChild(old.classList.contains('save-box') ? saveBoxEl(code) : saveLineEl(code), old);
   }
   // the same on the Practice tab in view: the feedback box quiet for the swap (liveQuiet), so the line is not read again
   function saveLineResync() {
@@ -4574,19 +4627,38 @@
       iconAs('next', 'next-win__icon'), h('span', { text: linkOnSheet() ? linkNextWords() : t('next-win') }))));
   }
   function nextWinFocus(r) {
-    if (!r || !r.ok || r.state !== 'complete' || clWaits(r) || inWaits(r)) return;   // a reason or a meaning still to write comes first
-    var b = $('next-win');
-    if (!b) return;
-    // step R5: Next is under the solved band. The focus goes to it without the browser's own scroll; the page then
-    // shows the band's top and Next together when the window has room for both, else the band's top (the verdict
-    // is what must be on screen), by its own arithmetic, never the browser's scroll anchoring.
-    var band = bandOn() ? document.querySelector('#feedback-body > .solved-band') : null;
-    if (!band || !window.scrollBy) { b.focus(); return; }
-    try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); }
-    var ih = window.innerHeight || document.documentElement.clientHeight, pad = 8, top = band.getBoundingClientRect().top, bottom = b.getBoundingClientRect().bottom, dy = 0;
-    if (top < pad) dy = top - pad;
-    else if (bottom > ih - pad) dy = Math.min(bottom - ih + pad, top - pad);
-    if (dy) window.scrollBy(0, dy);
+    if (!r || !r.ok || r.state !== 'complete') return;
+    var waits = clWaits(r) || inWaits(r);   // a reason or a meaning still to write comes first
+    var body = $('feedback-body'), band = bandOn() && body ? body.querySelector(':scope > .solved-band') : null;
+    var b = waits ? null : $('next-win') || (band ? body.querySelector(':scope > .band-next #ss-next-fb') : null);
+    if (!band || !window.scrollBy) { if (b && b.id === 'next-win') b.focus(); return; }
+    // the focus goes to Next without the browser's own scroll (in a session: when the pressed Check went away with the solve)
+    var a = document.activeElement, lost = !a || a === document.body || !a.getClientRects().length;
+    if (b && (b.id === 'next-win' || lost)) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
+    solvedLanding(band, b);
+  }
+  // Where the page lands after the Check that solves (step R5), by its own arithmetic, never the browser's scroll
+  // anchoring: the band's top and the whole filled Next inside the window. With a finished skill's block between them:
+  // the band's top, the block's head (its heading and chip) and Next when all fit; else the band's top and the block's
+  // head; else the block's head. On a phone Next is pinned to the window's bottom when its own place is below it
+  // (pinSync), and what must be seen stays clear of it.
+  function solvedLanding(band, b) {
+    pinSync();
+    var ih = window.innerHeight || document.documentElement.clientHeight, pad = 8, body = band.parentNode;
+    var blk = body.querySelector(':scope > .skill-block'), head = blk ? blk.querySelector('.skill-block__head') : null;
+    if (!ih) return;
+    var top = band.getBoundingClientRect().top, must = (head || band).getBoundingClientRect().bottom;
+    var sticky = !!b && window.getComputedStyle && getComputedStyle(b).position === 'sticky', keep = sticky ? Math.ceil(b.getBoundingClientRect().height + (parseFloat(getComputedStyle(b).bottom) || 0) + 12) : 0;
+    var holder = b ? b.closest('.band-next') : null, prev = holder ? holder.previousElementSibling : null;
+    // Next's own place (a pinned button is not at it: its place is under what comes before it)
+    var nextBottom = b ? (sticky && prev ? prev.getBoundingClientRect().bottom + 12 + b.getBoundingClientRect().height : b.getBoundingClientRect().bottom) : must;
+    var fits = function (bottom, clear) { return bottom - top <= ih - 2 * pad - clear; }, dy = 0;
+    var aim = function (bottom, clear) { if (top < pad) return top - pad; var edge = ih - pad - clear; return bottom > edge ? Math.min(bottom - edge, top - pad) : 0; };
+    if (fits(Math.max(nextBottom, must), 0)) dy = aim(Math.max(nextBottom, must), 0);
+    else if (fits(must, keep)) dy = aim(must, keep);
+    else dy = (blk || band).getBoundingClientRect().top - pad;
+    if (dy) window.scrollBy(0, Math.round(dy));
+    pinSoon();
   }
   function nextProblem() {
     if (linkNextHook()) return;   // K23: a teacher's set walks its own order
@@ -4667,6 +4739,7 @@
     for (i = 0; i < old.length; i++) row.removeChild(old[i]);
     for (i = 0; i < body.children.length; i++) if (body.children[i].classList.contains('verdict--ok')) solved = true;
     work.classList.toggle('is-solved', solved);
+    if (bandOn()) sheetOrder(solved);
     if (!solved) return;
     // step R5 (the full page): the finished work is a band at the top of the end note, and the one filled Next sits
     // directly under it (solvedBand). The core page keeps Next where Check was, in the check row, as since step R2.
@@ -5244,6 +5317,7 @@
   }
   function pmRedraw() {
     pmResizeTimer = null;
+    liveQuiet(function () { foundRefit($('feedback-body')); });   // "See what you found", for its new width or text size
     // the visual hints of the coach's card (step R4): laid out again for the new width or text size, quietly
     Array.prototype.slice.call(document.querySelectorAll('#feedback-body figure.vz .pm-pics')).forEach(function (pics) {
       var d = pics.__vz, svg = pics.querySelector('svg'), coach = pics.closest('.coach');
@@ -7166,6 +7240,8 @@
     state.treeNote = { key: problemKey(), skill: main, view: v, done: changes.filter(function (c) { return c.now === 'done'; }).map(function (c) { return c.id; }),
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
     var guessed = guessIs(r) && !guessFirstRight();   // right on a later try: counts toward nothing (Part 4 review)
+    // step R5: why this solve does not count toward done, for the band's pips (null: it counts)
+    state.treeNote.whyNot = given ? 'given' : guessed ? 'guess' : !clean ? 'help' : null;
     A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed };
     state.strip = stripRecord(r, A.stripInfo);   // the "What you just practiced" card (Tree, part 1), with the skills the problem used
     ssProblemDone(progressKey(), clean, main);   // "Today's session" keeps alone / with help (it counts nothing itself)
@@ -7392,7 +7468,9 @@
   // the mini-map: the region's climb as dots (bottom row first), its lines, the skill lit and starred; a picture with
   // its words as its label. Used skills: the other skills the problem used in this region are diamonds (a shape, not
   // only a color), and the label lists every lit skill. unit: another region's small map (no main skill on it).
-  function practicedMap(id, named, used, unit) {
+  // role (step R5, the session's closing screen): the lit skill in the system's roles, 'done' (green, a tick) or
+  // 'here' (pink, the pin), in place of the dark star
+  function practicedMap(id, named, used, unit, role) {
     var M = treeModel(), own = !unit;
     unit = unit || (treeIndex()[id] && treeIndex()[id].unit);
     var mm = M && unit ? TE.miniMap(M, unit, own ? id : null) : null;
@@ -7414,9 +7492,9 @@
         svg.appendChild(svgNode('polygon', { points: [d.x, d.y - r, d.x + r, d.y, d.x, d.y + r, d.x - r, d.y].join(' '), 'class': 'te-mini__dot is-used' + (nmd ? ' is-named' : ''), 'data-id': d.id }));
         return;
       }
-      svg.appendChild(svgNode('circle', { cx: d.x, cy: d.y, r: d.lit ? 7 : nmd ? 6 : 4.5, 'class': 'te-mini__dot' + (d.lit ? ' is-lit' : nmd ? ' is-named' : ''), 'data-id': d.id }));
+      svg.appendChild(svgNode('circle', { cx: d.x, cy: d.y, r: d.lit ? (role ? 9 : 7) : nmd ? 6 : 4.5, 'class': 'te-mini__dot' + (d.lit ? ' is-lit' + (role ? ' is-' + role : '') : nmd ? ' is-named' : ''), 'data-id': d.id }));
     });
-    if (lit) svg.appendChild(svgShape('star', lit.x, lit.y, 9, 'te-mini__star'));
+    if (lit) svg.appendChild(svgShape(role === 'done' ? 'check' : role === 'here' ? 'pin' : 'star', lit.x, lit.y, role ? 11 : 9, 'te-mini__star' + (role ? ' te-mini__role' : '')));
     var R = M.regions[unit], st = {};
     st['--rc'] = 'var(' + R.token + ')'; st['--rc-soft'] = 'var(' + R.token + '-soft)';
     return { svg: svg, unit: unit, style: Object.keys(st).map(function (k) { return k + ':' + st[k]; }).join(';') };
@@ -7541,14 +7619,49 @@
     if (out.all && Gn.xp !== (Gn.why ? Gn.solveXp : 0)) out.total = Gn.pre ? t('game-xp-with-check', { n: out.all, a: Gn.pre }) : t('game-xp', { n: out.all });
     return out;
   }
-  // the sentence with its "+n XP" drawn as a chip (the sentence is the same sentence, in the same order)
+  // the sentence with its "+n XP" drawn as a chip (the same sentence, in the same order). The label's last word and the
+  // chip stay on one line (the chip never starts a line alone); the full stop after the chip is kept for a screen reader
+  // and a copy, and not drawn beside the pill; what the sentence says after it follows.
   function xpChipLine(words, n, cls) {
     var token = '+' + n + ' XP', i = words.indexOf(token), p = h('p', { class: cls });
     if (i < 0) { p.textContent = words; return p; }
-    if (i > 0) p.appendChild(h('span', { text: words.slice(0, i) }));
-    p.appendChild(h('span', { class: 'xp-chip', 'data-xp': String(n), text: token }));
-    if (words.slice(i + token.length)) p.appendChild(h('span', { text: words.slice(i + token.length) }));
+    var label = words.slice(0, i), cut = label.replace(/\s+$/, '').lastIndexOf(' ') + 1;
+    if (cut > 0) p.appendChild(h('span', { text: label.slice(0, cut) }));
+    p.appendChild(h('span', { class: 'band-xp__unit' }, label.slice(cut), h('span', { class: 'xp-chip', 'data-xp': String(n), text: token })));
+    var rest = words.slice(i + token.length), stop = /^[.!]/.exec(rest);
+    if (stop) { p.appendChild(h('span', { class: 'band-xp__stop', text: stop[0] })); rest = rest.slice(1); }   // (in the text, not drawn: see src/style.css)
+    if (rest) p.appendChild(h('span', { class: 'band-xp__more', text: rest }));
     return p;
+  }
+  // The skill's pips in the band, with a caption that never leaves the count bare. A solve that counted: "1 of 3 for
+  // this skill". A solve that did not count toward done (the done rule's help, src/tree-config.js progress.done.help:
+  // solveHelp; line 1 done for you; a problem a guess can answer, right on a later try): the reason in one kind
+  // sentence, and that the next ones can count.
+  function bandPips(N) {
+    var p = ownPips(N.skill, 'band-pips');
+    if (!p) return null;
+    var words = p.querySelector('.pips__words'), n = Number(p.getAttribute('data-n')), need = Number(p.getAttribute('data-need'));
+    var full = n >= need || (N.view && (N.view.status === 'done' || N.view.status === 'refresh'));
+    if (N.whyNot && !full) { p.setAttribute('data-why', N.whyNot); p.classList.add('band-pips--why'); words.textContent = t('band-why-' + N.whyNot); }
+    else words.textContent = t('band-own', { n: n, need: need });
+    return p;
+  }
+  // After a solve the page's order is: the lines, the band, Next, the rest of the end note, and only then the line
+  // tools and the two help doors (they are moved, never taken away). The coach's card keeps its place in the page and
+  // its live region; the tools and the check row are what moves, and they go back when the work is changed.
+  function sheetOrder(solved) {
+    var work = $('work'), fb = $('feedback'), offer = $('next-offer'), help = $('help-panel'), grid = $('grid-panel');
+    var tools = work ? work.querySelector(':scope > .sheet-tools') : null, row = work ? work.querySelector(':scope > .check-row') : null;
+    if (!work || !fb || !tools || !row || fb.parentNode !== work) return;
+    var isAfter = !!(fb.compareDocumentPosition(row) & 4);   // 4: the check row follows the card
+    if (!!solved === isAfter) return;
+    var a = document.activeElement, had = a && (tools.contains(a) || row.contains(a) || (help && help.contains(a))) ? a : null;
+    if (solved) [tools, row, offer, help].forEach(function (n) { if (n && n.parentNode === work) work.appendChild(n); });
+    else {
+      work.insertBefore(tools, grid && grid.parentNode === work ? grid : fb);
+      [row, offer, help].forEach(function (n) { if (n && n.parentNode === work) work.insertBefore(n, fb); });
+    }
+    if (had && document.activeElement !== had && had.focus) { try { had.focus({ preventScroll: true }); } catch (e) { /* as it is */ } }
   }
   function solvedBand(body) {
     var v = null, i;
@@ -7556,46 +7669,50 @@
     if (!v || !bandOn()) return;
     v.classList.add('solved-band');
     var col = v.querySelector(':scope > div') || v, N = state.treeNote, mine = progReady() && N && N.key === problemKey();
+    var blk = body.querySelector(':scope > .skill-block');
     if (mine && N.game) {
-      var XW = xpWords(N.game), ledger = N.done.length > 0;
-      if (XW.solve) col.appendChild(xpChipLine(XW.solve, N.game.solveXp, 'band-xp'));
+      var XW = xpWords(N.game), meta = h('div', { class: 'band-meta' });
+      if (XW.solve) meta.appendChild(xpChipLine(XW.solve, N.game.solveXp, 'band-xp'));
+      // the streak's line sits with the XP (it stood alone in a column under Next)
+      var st = N.game.streak;
+      if (st) meta.appendChild(h('p', { class: 'band-streak', id: 'band-streak' }, iconAs('flame', 'band-streak__icon'), h('span', { text: t(st.used ? 'game-streak-freeze' : st.days === 1 ? 'game-streak-one' : 'game-streak', { n: st.days, used: st.used }) })));
+      if (meta.firstChild) col.appendChild(meta);
       // the total, when more came with the solve; a finished skill's ledger says it instead, row by row
-      if (XW.total && !ledger) col.appendChild(h('p', { class: 'band-total', id: 'band-total', 'data-xp': String(XW.all), text: XW.total }));
+      if (XW.total && !blk) col.appendChild(h('p', { class: 'band-total', id: 'band-total', 'data-xp': String(XW.all), text: XW.total }));
     }
-    if (mine && N.skill && featureOn('tree')) add(col, ownPips(N.skill, 'band-pips'));
-    // the one filled Next directly under the band: the session's, or "Next problem" (not while a reason is still to pick)
+    if (mine && N.skill && featureOn('tree')) add(col, bandPips(N));
+    // the order under the band: a finished skill's block, then the one filled Next (the session's, or "Next problem"),
+    // or the words that stand in its place at the end of a list or a teacher's set. Not while a reason is still to pick.
     var nx = body.querySelector('.coach-actions.ss-fb') || body.querySelector('.coach-actions.next-win:not(.next-win--end)');
-    if (nx && !body.querySelector('.cl-why input[name="cl-why"]:not([disabled])') && v.nextSibling !== nx) body.insertBefore(nx, v.nextSibling);
+    var end = nx ? null : body.querySelector(':scope > .coach-actions.next-win--end'), waits = !!body.querySelector('.cl-why input[name="cl-why"]:not([disabled])');
+    var at = v;
+    if (blk) { if (at.nextSibling !== blk) body.insertBefore(blk, at.nextSibling); at = blk; }
+    var way = waits ? null : nx || end;
+    if (way && at.nextSibling !== way) body.insertBefore(way, at.nextSibling);
     if (nx) nx.classList.add('band-next');
-    // a finished skill's block comes right after them, before the picture of the answer and the other extras
-    // (after Next, or after the words that stand in its place at the end of a list or a teacher's set)
-    var blk = body.querySelector(':scope > .skill-block'), follow = v.nextElementSibling;
-    var after = follow && (follow.classList.contains('next-win') || follow.classList.contains('ss-fb')) ? follow : v;
-    if (blk && blk !== after && after.nextSibling !== blk) body.insertBefore(blk, after.nextSibling);
+    foundRefit(body);
   }
-  // A finished skill's own block: the Done stamp and "You finished …!" as its heading, each newly open skill as a
-  // button that shows it on the tree, a small ledger of the XP this problem added, and the save code with Copy.
+  // A finished skill's own block, the bigger of the two moments: a filled head with the Done stamp, "You finished …!"
+  // as its heading and the skill's XP as a chip; under it each newly open skill as a button that shows it on the tree,
+  // a small ledger of the XP this problem added (its last row the total), and last the save code in its box with Copy.
   // `lines`: the tree note's other lines; the block takes what is its own out of them.
   function skillBlock(N, lines) {
     var sec = h('section', { class: 'tree-note skill-block', id: 'skill-block', 'aria-labelledby': 'skill-block-title' });
     var first = celeSkillLine(N.done[0]), title = h('h4', { class: 'skill-block__title tree-note__done', id: 'skill-block-title' });
     if (typeof first === 'string') title.textContent = first;
     else { title.className = 'skill-block__title ' + first.className; while (first.firstChild) title.appendChild(first.firstChild); if (first.style.cssText) title.style.cssText = first.style.cssText; }
-    if (!title.querySelector('.cele__burst')) title.insertBefore(h('span', { class: 'skill-block__stamp', 'aria-hidden': 'true', text: t('stamp-done') }), title.firstChild);
-    sec.appendChild(title);
-    N.done.slice(1).forEach(function (id) { var l = celeSkillLine(id); sec.appendChild(typeof l === 'string' ? h('p', { class: 'skill-block__also tree-note__done', text: l }) : l); });
-    // the save code to write down (ideas step 7), right under "You finished …!"; Copy is the first button under it
-    var sl = saveLineFor(N.done), acts = h('div', { class: 'skill-block__actions' }), xpCol = h('div', { class: 'skill-block__xp' }), note = null;
-    if (sl) {
-      var code = saveCode();
-      note = h('p', { class: 'field-note skill-block__copied', id: 'sb-copy-note', role: 'status' });
-      sec.appendChild(sl);
-      acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', id: 'sb-copy', 'data-fk': 'sb-copy', onclick: function () {
-        saveSeen();
-        var done = function (ok) { note.textContent = t(ok ? 'save-copied' : 'save-copy-failed'); };
-        try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
-      } }, t('save-copy')));
+    var Gn = N.game, rows = [], skillXp = 0;
+    if (Gn) {
+      if (Gn.pre) rows.push({ k: 'check', xp: Gn.pre });
+      (Gn.parts || []).forEach(function (pt) { rows.push({ k: pt.k === 'solve' ? 'solve-' + (Gn.why || 'alone') : pt.k, xp: pt.xp }); if (pt.k === 'skill') skillXp += pt.xp; });
     }
+    var sum = rows.reduce(function (a, x) { return a + x.xp; }, 0), adds = !!Gn && rows.length > 0 && sum === Gn.xp + (Gn.pre || 0);
+    var head = h('div', { class: 'skill-block__head' }, h('span', { class: 'skill-block__stamp', 'aria-hidden': 'true', text: t('stamp-done') }), title,
+      adds && skillXp ? h('span', { class: 'xp-chip xp-chip--head', id: 'skill-xp', 'data-xp': String(skillXp), text: '+' + skillXp + ' XP' }) : null);
+    sec.appendChild(head);
+    var inner = h('div', { class: 'skill-block__body' });
+    N.done.slice(1).forEach(function (id) { var l = celeSkillLine(id); inner.appendChild(typeof l === 'string' ? h('p', { class: 'skill-block__also tree-note__done', text: l }) : l); });
+    var acts = h('div', { class: 'skill-block__actions' }), xpCol = h('div', { class: 'skill-block__xp' });
     if (N.opened.length) {
       N.opened.forEach(function (id) {
         acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost skill-block__open', 'data-id': id, 'data-fk': 'sb-open-' + id, onclick: function () { selectSkill(id, true); } },
@@ -7604,23 +7721,18 @@
       // (they are buttons here: the tree note's "New skill open" lines are not said a second time)
       N.opened.forEach(function (id) { var w = t('tree-fb-opened', { skill: skillName(id) }), k = lines.indexOf(w); if (k >= 0) lines.splice(k, 1); });
     }
-    if (note) acts.appendChild(note);
-    var Gn = N.game, rows = [];
-    if (Gn) {
-      if (Gn.pre) rows.push({ k: 'check', xp: Gn.pre });
-      (Gn.parts || []).forEach(function (pt) { rows.push({ k: pt.k === 'solve' ? 'solve-' + (Gn.why || 'alone') : pt.k, xp: pt.xp }); });
-    }
-    var sum = rows.reduce(function (a, x) { return a + x.xp; }, 0);
     // (shown only when its rows are the whole of what the problem added: never a ledger that does not add up)
-    if (Gn && rows.length && sum === Gn.xp + (Gn.pre || 0)) {
+    if (adds) {
       var dl = h('dl', { class: 'ledger', id: 'ledger', 'aria-label': t('lg-aria') });
       rows.forEach(function (x) { dl.appendChild(h('div', { class: 'ledger__row', 'data-k': x.k }, h('dt', { text: t('lg-' + x.k) }), h('dd', { 'data-xp': String(x.xp), text: '+' + x.xp + ' XP' }))); });
+      dl.appendChild(h('div', { class: 'ledger__row ledger__total', 'data-k': 'total' }, h('dt', { text: t('lg-total') }), h('dd', { id: 'ledger-total', 'data-xp': String(sum), text: '+' + sum + ' XP' })));
       xpCol.appendChild(dl);
-      // the total under the rows is step D2's own sentence ("+112 XP in all, with +2 for checking your work."), said once
-      var XWt = xpWords(Gn);
-      xpCol.appendChild(h('p', { class: 'band-total ledger__total', id: 'band-total', 'data-xp': String(sum), text: XWt.total || t('game-xp', { n: sum }) }));
     }
-    if (acts.firstChild || xpCol.firstChild) sec.appendChild(h('div', { class: 'skill-block__cols' }, acts.firstChild ? acts : null, xpCol.firstChild ? xpCol : null));
+    if (acts.firstChild || xpCol.firstChild) inner.appendChild(h('div', { class: 'skill-block__cols' }, acts.firstChild ? acts : null, xpCol.firstChild ? xpCol : null));
+    // the save code to write down (ideas step 7) comes last, in its box with Copy beside it
+    var sl = saveLineFor(N.done, true);
+    if (sl) inner.appendChild(sl);
+    if (inner.firstChild) sec.appendChild(inner);
     return sec;
   }
   function treeNoteBox(body) {
@@ -7648,7 +7760,8 @@
       if (Gn.bossRetry) lines.push(t(Gn.bossNew ? 'game-boss-retry-new' : 'game-boss-retry'));
       Gn.abilities.forEach(function (a) { lines.push(t('game-ability', { name: t('ab-' + a) })); });
       if (Gn.quest) lines.push(t(Gn.questSession ? 'game-quest-session' : 'game-quest'));
-      if (Gn.streak) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
+      // (step R5: on the full page the streak's line sits in the solved band with the XP, where it does not stand alone)
+      if (Gn.streak && !bandOn()) lines.push(t(Gn.streak.used ? 'game-streak-freeze' : Gn.streak.days === 1 ? 'game-streak-one' : 'game-streak', { n: Gn.streak.days, used: Gn.streak.used }));
       // the XP line says why (Part 2, item 5): the solve's own XP, on your own or with help; the total only when more
       // came with it (a skill done, the quest, a launch). Step R5: on the full page the solved band shows them (the
       // solve's XP as its chip), and a finished skill's block has the ledger; here only where there is no band.
@@ -8717,7 +8830,7 @@
   // says whether the browser copied it.
   function saveCodeRow(code, ids, done) {
     return h('div', { class: 'save-row' },
-      h('code', { class: 'save-code', id: ids.code, 'aria-label': t('save-code-aria', { code: spellCode(code) }), text: code }),
+      h('code', { class: 'save-code', id: ids.code, 'aria-label': t('save-code-aria', { code: spellCode(code) }) }, codeGroups(code)),
       h('button', { type: 'button', class: 'btn btn--ghost', id: ids.copy, onclick: function () {
         saveSeen();   // trial step 4: a copied code is a code the student has
         try { navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
@@ -11407,7 +11520,8 @@
     var ol = h('ol', { class: 'ss-line', id: 'ss-line', 'aria-label': t('ss-line-aria', { n: v.lineAt || v.lineOf, m: v.lineOf, step: v.lineStep && SS.keys.steps[v.lineStep] ? t(SS.keys.steps[v.lineStep]) : '' }) });
     v.line.forEach(function (x) {
       ol.appendChild(h('li', { class: 'ss-line__step is-' + x.state, 'data-step': x.id, 'data-state': x.state, 'aria-current': x.state === 'now' ? 'step' : null },
-        iconAs(x.state === 'done' ? 'check' : x.state === 'now' ? 'current' : 'pending', 'ss-line__mark'), h('span', { class: 'ss-line__name', text: t(x.key) }),
+        // (step R5: the last stop, "Done", gets its tick once the session is there)
+        iconAs(x.state === 'done' || (x.id === 'done' && x.state === 'now') ? 'check' : x.state === 'now' ? 'current' : 'pending', 'ss-line__mark'), h('span', { class: 'ss-line__name', text: t(x.key) }),
         h('span', { class: 'sr-only', text: ' (' + t('ss-line-' + x.state) + ')' })));
     });
     return ol;
@@ -11430,7 +11544,8 @@
     // for now" stay here, in view
     // one filled "Next" on the screen: while the feedback ends with its own (ssFeedbackNext), this one is outlined
     var fbNext = v.next === 'go-on' && v.step !== 'exit' && ssOnSheet();
-    if (v.canNext && isProblem && !ssSkipInMore(v)) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : fbNext ? 'btn--ghost' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
+    // (step R5: the band's Next is the one Next then; the bar's own came back as a second button in the same window)
+    if (v.canNext && isProblem && !ssSkipInMore(v) && !(fbNext && bandOn())) acts.appendChild(ssBtn('ss-next', v.next === 'leave' ? 'btn--quiet' : fbNext ? 'btn--ghost' : 'btn--primary', t(v.next === 'leave' ? 'ss-leave' : 'ss-next'), ssNext, v.next === 'leave' ? null : 'next'));
     // (on Learn, "Stop for now" goes after the lesson, beside its way on: the presentation review, it sat between the
     // heading and the lesson)
     if (v.canStop && v.step !== 'learn') acts.appendChild(ssBtn('ss-stop', 'btn--quiet', t('ss-stop'), ssStop, 'pause'));
@@ -11602,7 +11717,9 @@
     if (bandOn()) ssLines();
     if (c.practiced.length) {
       var wrap = h('div', { class: 'ss-practiced', id: 'ss-practiced' }, h('p', { class: 'eyebrow ss-practiced__title', text: t('tx-practiced') })), mm = null;
-      try { mm = practicedMap(c.practiced[0], [], c.practiced); } catch (e) { mm = null; }
+      // (step R5: on the small map the session's skill is green with a tick once it is done, pink "you are here" until then)
+      var ssRole = bandOn() ? (isDoneId(c.practiced[0]) ? 'done' : 'here') : null;
+      try { mm = practicedMap(c.practiced[0], [], c.practiced, null, ssRole); } catch (e) { mm = null; }
       if (mm) {
         wrap.setAttribute('style', mm.style);
         wrap.appendChild(h('div', { class: 'tree-strip__pic' }, mm.svg, h('p', { class: 'tree-strip__where' }, h('span', { class: 'tree-strip__icon', 'aria-hidden': 'true' }, icon('tree')), h('span', { text: branchName(mm.unit) }))));
@@ -11612,7 +11729,8 @@
         // (step R5: the session's skill carries its progress, "n of 3 on your own" as pips, right under its name)
         var pp = bandOn() && id === ssTarget && !ssPipsIn ? ownPips(id, 'ss-close__pips') : null;
         if (pp) { ssPipsIn = true; pp = h('div', { class: 'ss-close__progress', id: 'ss-close-progress' }, pp); }
-        ul.appendChild(h('li', null, h('button', { type: 'button', class: 'us-skill ss-skill' + (i ? '' : ' us-skill--main'), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: skillName(id) }), onclick: function () { selectSkill(id, true); } },
+        // (step R5: the secondary button look, as every other way to the tree; the 2 px ink edge was a look of its own)
+        ul.appendChild(h('li', null, h('button', { type: 'button', class: (bandOn() ? 'btn btn--ghost ss-skill' : 'us-skill ss-skill') + (i ? '' : ' us-skill--main'), 'data-id': id, 'aria-label': t('strip-go-aria', { skill: skillName(id) }), onclick: function () { selectSkill(id, true); } },
           iconAs(i ? 'tree' : 'star', 'us-skill__icon'), h('span', { text: skillName(id) })), pp));
       });
       wrap.appendChild(ul);
@@ -11628,7 +11746,8 @@
     // The box itself stays on the tree tab, under "Missions and tools". Nothing new is stored or sent.
     if (saveReady()) {
       var codeBox = h('div', { class: 'ss-code', id: 'ss-code' });
-      if (bandOn()) codeBox.appendChild(h('p', { class: 'eyebrow ss-code__title', text: t('save-title') }));   // step R5: a card of its own, named
+      // step R5: a card of its own, named for what is in it: "Save your progress" over the button, "Your save code" over the code
+      if (bandOn()) codeBox.appendChild(h('p', { class: 'eyebrow ss-code__title', text: t(SSN.saveShown ? 'save-title' : 'ss-save-title') }));
       if (!SSN.saveShown) codeBox.appendChild(ssBtn('ss-save', 'btn--ghost', t('ss-save-btn'), ssSaveShow));
       else {
         var code = saveCode(), cnote = h('p', { class: 'field-note', id: 'ss-code-note', role: 'status' });
@@ -11639,9 +11758,11 @@
       stage.appendChild(codeBox);
     }
     var acts = h('div', { class: 'ss-acts' });
+    // (step R5: the filled "Done for today" comes first, then the card for the teacher)
+    if (bandOn()) acts.appendChild(ssBtn('ss-close', 'btn--primary', t('ss-close-btn'), ssClose));
     if (hoReady()) acts.appendChild(h('button', { type: 'button', class: 'btn btn--ghost ho-show ss-btn', id: 'ss-teacher', 'aria-expanded': SSN.teacher ? 'true' : 'false', 'aria-controls': SSN.teacher ? 'ho-card-ss' : null,
       onclick: function () { ssTeacherToggle(!SSN.teacher); } }, t('ho-show')));
-    acts.appendChild(ssBtn('ss-close', 'btn--primary', t('ss-close-btn'), ssClose));
+    if (!bandOn()) acts.appendChild(ssBtn('ss-close', 'btn--primary', t('ss-close-btn'), ssClose));
     stage.appendChild(acts);
     // no Close of its own: "Show your teacher" (aria-expanded) puts it away, and a second "Close" beside the session's own
     // would leave the student guessing which one closes what (review 11-4)

@@ -15,7 +15,7 @@
     - listitem:
       - button "Open Solve a two-step linear equation on your tree": Solve a two-step linear equation
       - paragraph: 1 of 3 on your own
-  - paragraph: Your save code
+  - paragraph: Save your progress
   - button "Save my progress"
-  - button "Card for your teacher"
   - button "Done for today"
+  - button "Card for your teacher"

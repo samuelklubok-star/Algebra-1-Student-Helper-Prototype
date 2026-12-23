@@ -697,28 +697,47 @@ Rules of the coach's ladder:
 - Unchanged: every AI hint passes `leakCheck`, every example `verifyExample`, and the session's last question hides
   all of it until its first Check.
 
-### Solved, finished and closing (step R5)
+### Solved, finished and closing (steps R5 and R5b)
 
-- **A solved problem is one band** at the top of the end note (`solvedBand` in `src/app.js`; the full page): a
-  2.75rem green disc with the tick, the heading, the kind line, the solve's XP as a chip inside its own sentence
-  ("Solved on your own: +10 XP."), and the skill's "n of 3 on your own" as pips. **The one filled Next is directly
-  under it** (the existing button, moved: the session's Next in a session, "Next problem" in free practice); it
-  takes the focus. "What's next?" and "See an example" stay in the check row above. The core page keeps Next in the
-  check row and its XP words in the tree note.
+- **After a solve the page's order is: the lines, the band, Next, the rest of the end note, then the line tools and
+  the two help doors.** On screen and in the page (reading, Tab and screen-reader order). The coach's card keeps its
+  place and its live region; the tools and the check row are what moves (`sheetOrder` in `src/app.js`), and they go
+  back when the work is changed. Nothing is taken away.
+- **A solved problem is one band** right under the last line (`solvedBand`): a 2.75rem green disc with the tick, the
+  heading, the kind line, then one row with the solve's XP as a chip beside its label ("Solved on your own: +10 XP";
+  the label's last word and the chip never part, and no full stop is drawn after the pill) and the streak's line when
+  there is one, then the skill's pips. The tick is the band's one mark: it pops once with the solve; no sparkle in
+  the band.
+- **The pips never stand with a bare count.** A solve that counted: "1 of 3 for this skill". A solve that did not
+  count toward done says why in one kind sentence, true to `progress.done.help`: "Line 1 was done for you, so this
+  one is practice. The next ones can count." (also: help was used; a later try on a problem a guess can answer).
+  "On your own" is said at most twice in the band.
+- **The one filled Next is directly under the band** (the existing button, moved: the session's Next in a session,
+  "Next problem" in free practice). While it is on the page the session bar shows no Next of its own. On a phone it
+  stays pinned to the window's bottom while its own place is below the window, as Check does (`pinReach`).
+- **Where the page lands** after the Check that solves (`solvedLanding`), by the page's own arithmetic, never scroll
+  anchoring: the band's top and the whole Next inside the window; with a finished skill, the band's top and the
+  block's head. Checked at 1366x768 and 390x844, in a session too.
 - **Every XP number shown is what the tree's XP grew by.** The chip is the solve's own XP (10 on your own, 4 with
-  help, never zero). The total ("+n XP in all, with +2 for checking your work.") follows step D2's rule: it is said
-  only when more than the check came with the solve. A finished skill's ledger says it row by row instead. The rows
-  are recorded as each XP is earned (`gameSolved`'s `parts`), and the ledger shows only when they add up to what the
-  problem added. A browser check compares every number with the XP on the tree tab, in English and Spanish
-  (`E2E_ONLY=win`).
-- **A finished skill has its own block** under the band (`skillBlock`): the Done stamp and "You finished …!" as its
-  heading (an `h4`), the save code right under it with Copy, each newly open skill as a button that shows it on the
-  tree, and the ledger. No reward comes sooner than the done rule allows: a first visit sees pips, not this block.
-- **The session's closing screen**: a real heading with the larger tick beside it, the ONE closing sentence of
+  help, never zero). The total sentence ("+62 XP in all, with +2 for checking your work.") follows step D2's rule: it
+  is said only when more than the check came with the solve. A finished skill's ledger says it row by row, ending in
+  a "Total" row. The rows are recorded as each XP is earned (`gameSolved`'s `parts`), and the ledger shows only when
+  they add up to what the problem added. A browser check compares every number with the XP on the tree tab, in
+  English and Spanish (`E2E_ONLY=win`).
+- **A finished skill is the bigger moment** (`skillBlock`): between the band and Next, a block with a filled green
+  head (a large "Done" stamp, "You finished …!" as an `h4`, "+100 XP" as a chip), then each newly open skill as a
+  button that shows it on the tree, the ledger, and last the save code's box. On a narrow screen the stamp sits above
+  the heading. No reward comes sooner than the done rule allows: a first visit sees pips, not this block.
+- **The save code's box** is the one look of a save code: its name, the code on a line of its own in a 1 px box
+  (it breaks only after a dash, never inside a group) with "Copy code" beside it, then what to do with it.
+- **Under Next the end note's two columns balance** (no forced break), so no column holds one line over a blank.
+  "See what you found" is laid out for the column it gets, at the page's text size (chips 28 px tall, 15 px labels).
+- **The session's closing screen**: a real heading with the larger tick, the ONE closing sentence of
   `src/session.js` `closing()` right under it (unchanged), "What you just practiced" with the session's skill as a
-  button and its pips under its name (the region's small map is the screen's one picture), then the save code in a
-  card of its own, named "Your save code" ("Save my progress" shows the code, as before). Never an XP or streak
-  number there.
+  secondary button and its pips under its name, the save code in a card named for what is in it ("Save your
+  progress" over the button, "Your save code" over the code), then the filled "Done for today" first, inside the
+  first window. On the small map the skill is green with a tick once done, pink "you are here" until then; the last
+  stop, "Done", has its tick. Never an XP or streak number there.
 - **Heard as seen**: the band's XP sentence is one sentence with the chip inside it; the stamp and the tick are
   decoration (`aria-hidden`); the ledger is a description list named "XP from this problem"; `test/aria/1-solved.yml`
   and `6-session-closing.yml` record both screens.
