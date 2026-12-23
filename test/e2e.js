@@ -30593,7 +30593,8 @@ async function winChecks(browser) {
   // ---- C1e. what the coach asks fits the line (step A2, after step Q3's new question for a number with the other sign):
   // "does it come out above or below zero?" only when the number written IS the right one with the other sign, never for
   // −15 − 2 written as −13 (both are below zero), and never about a lone sign ("you wrote −": 4 + 5 written as −9 keeps
-  // the other question, because the whole line would show the digits of the answer). And on a question that is answered with a number, the slip in the setup is "the numbers the question needs": there is no equation to match
+  // the other question, because the whole line would show the digits of the answer). And on a question that is answered
+  // with a number, the slip in the setup is "the numbers the question needs": there is no equation to match
   for (const lang of ['en', 'es']) {
     const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: lang === 'es' ? '?lang=es' : '' });
     const L = STR[lang], CAT = lang === 'es' ? L.mistakes['sign-slip'][1] : PDATA.mistakeById('sign-slip').question;
