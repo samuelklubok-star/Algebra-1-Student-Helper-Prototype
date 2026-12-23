@@ -109,6 +109,8 @@
          (src/app.js, the "What is it asking?" section); while the first two show, #work.is-asking keeps the sheet away -->
     <div class="ask" id="ask" role="region" aria-label="What is it asking?" data-i18n-aria="ask-aria" hidden></div>
     <ol class="sheet" id="lines" aria-label="Your steps" data-i18n-aria="aria-steps"></ol>
+    <!-- step Q8: "Line n removed. Put it back" for a few seconds after a line is deleted (src/app.js lineGone; memory only) -->
+    <div class="line-back" id="line-back" role="status"></div>
     <div class="sheet-tools">
       <button type="button" class="btn btn--quiet" id="btn-add" disabled data-boot-wait data-i18n="btn-add">+ Add a line</button>
       <!-- "Math keys" (the December 2026 review, 4.7): on a laptop (a wide screen with a mouse) the keys start closed behind
@@ -259,7 +261,7 @@
            shows the switch above for this visit. autocomplete off: the browser keeps no list of what was typed. -->
       <form class="teacher-word" id="teacher-word" hidden novalidate>
         <label class="teacher-word__label" for="teacher-word-input" data-i18n="tw-label">Teacher word</label>
-        <span class="teacher-word__row"><input class="teacher-word__input" type="text" id="teacher-word-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="teacher-word-msg">
+        <span class="teacher-word__row"><input class="teacher-word__input" type="text" enterkeyhint="go" id="teacher-word-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="teacher-word-msg">
         <button type="submit" class="btn btn--ghost teacher-word__go" id="teacher-word-go" data-i18n="tw-go">Show the teacher tools</button></span>
         <span class="teacher-word__msg" id="teacher-word-msg" role="status"></span>
       </form>

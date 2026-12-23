@@ -2629,6 +2629,65 @@ a { color: var(--go-ink); }
   #work.note-under > #feedback { padding: var(--space-3) var(--space-4) var(--space-4); }
   #work.is-solved > #feedback { margin-inline: var(--space-4); }
 }
+.key-strip { position: fixed; inset-inline: 0; bottom: var(--kb, 0px); z-index: 7; box-sizing: border-box; padding: 0 calc(var(--space-3) + var(--strip-end, 0px)) max(0px, env(safe-area-inset-bottom, 0px) - var(--kb, 0px)) var(--space-1); background: var(--sheet); border-top: 1px solid var(--rule-strong); touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.key-strip[hidden] { display: none; }
+.key-strip__keys { display: flex; max-width: 34rem; margin-inline-start: auto; }
+.key-strip__key { flex: 1 1 0; min-width: 24px; height: 3.25rem; padding: 0 2px; border: 0; background: none; color: var(--ink); cursor: pointer; display: grid; align-items: center; -webkit-tap-highlight-color: transparent; }
+.key-strip__face { display: grid; place-items: center; height: 2.5rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--ink) 9%, var(--sheet)); font-family: var(--font-math); font-size: var(--t-md); line-height: 1; font-variant-numeric: tabular-nums; }
+.key-strip__key:active .key-strip__face { background: var(--go-soft); color: var(--go-ink); }
+@media (forced-colors: active) { .key-strip { border-top-color: CanvasText; } .key-strip__face { border: 1px solid ButtonText; } }
+:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check { position: fixed; inset-inline: auto var(--space-2); bottom: calc(max(var(--kb, 0px), env(safe-area-inset-bottom, 0px)) + .375rem); z-index: 8; width: auto; min-height: 2.5rem; height: 2.5rem; margin: 0; padding: 0 var(--space-3); gap: 0; box-shadow: none; font-size: 0; }
+:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check::after { content: attr(data-short); content: attr(data-short) / ''; font-size: var(--t-sm); }
+:root.is-strip:not(.is-strip-apart) #work .check-row::before { content: ''; flex: none; align-self: stretch; width: var(--check-w, 0px); height: var(--check-h, 0px); margin-top: var(--strip-gap, 0px); }
+:root.is-strip-bare #work .check-row::before { display: none !important; }
+@media (max-width: 39.99rem) and (min-height: 30rem) { :root { --strip-gap: var(--space-3); } }
+:root.is-strip .page--app #work > .check-row, :root.is-strip .page--app #work .btn--primary:not(#btn-check) { position: static !important; }
+:root.is-strip .page { padding-bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-3)); }
+:root.is-strip-apart .page--app #main #view-practice #work > .check-row > #btn-check { position: sticky; bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-2)); }
+.page--app .line-input, .page--app .look-line--mirror { font-size: calc(var(--t-lg) * var(--line-k, 1)); }
+.line-probe.line-input { position: fixed; top: 0; left: 0; visibility: hidden; pointer-events: none; width: auto; padding: 0; white-space: pre; }
+.page--app .line-input:is(.cut-start, .cut-end) { --cut-0: .5rem; --cut-1: calc(100% - var(--line-end, .5rem)); --cut-w: 1.75rem;
+  -webkit-mask-image: linear-gradient(to right, currentColor var(--cut-0), var(--cut-a, currentColor) var(--cut-0), currentColor calc(var(--cut-0) + var(--cut-w)), currentColor calc(var(--cut-1) - var(--cut-w)), var(--cut-z, currentColor) var(--cut-1), currentColor var(--cut-1));
+  mask-image: linear-gradient(to right, currentColor var(--cut-0), var(--cut-a, currentColor) var(--cut-0), currentColor calc(var(--cut-0) + var(--cut-w)), currentColor calc(var(--cut-1) - var(--cut-w)), var(--cut-z, currentColor) var(--cut-1), currentColor var(--cut-1)); }
+.page--app .line-input.cut-start { --cut-a: transparent; }
+.page--app .line-input.cut-end { --cut-z: transparent; }
+@media (max-width: 39.99rem) {
+  :root { --gutter: 3.125rem; }
+  .page--app .row { --gpad: .125rem; }
+  .page--app .gutter { gap: var(--space-1); padding-inline: var(--space-1) .125rem; }
+  #work > .sheet-tools > :is(#btn-add, .sheet-more) { align-self: flex-start; }
+}
+@media (hover: none) {
+  .page--app #lines .row:not(:focus-within) .row-del { opacity: 0; pointer-events: none; }
+  .page--app #lines .row:focus-within .row-del { opacity: 1; z-index: 2; }
+  .page--app #lines .row-del:hover { background: none; }
+}
+@media (hover: none) and (max-width: 39.99rem) {
+  .page--app .line-input, .page--app .look-line--mirror { grid-column: 2 / 5; }
+  .page--app .row:focus-within :is(.line-input, .look-line--mirror) { --line-end: 3rem; padding-inline-end: var(--line-end); }
+}
+#work > .line-back:not(:empty) { position: sticky; bottom: max(var(--pin-foot, 0px), calc(var(--kb, 0px) + var(--strip-h, 0px))); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-height: var(--row); box-sizing: border-box; margin-inline: 0 !important; padding: var(--space-1) var(--space-4) var(--space-1) calc(var(--gutter) + .5rem); background: var(--sheet); border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: min(var(--t-sm), 4.6vw); }
+.line-back .btn { padding-inline: var(--space-2); margin-inline: calc(-1 * var(--space-2)); font-size: inherit; }
+@media (max-width: 39.99rem) and (min-height: 30rem) { :root:not(.is-strip) #work > .line-back:not(:empty) { bottom: 4.75rem; } }
+@media (max-width: 30rem) {
+  :root:not(.is-core) .page--app .masthead { flex-wrap: wrap; row-gap: 0; --bar: min(var(--t-sm), 5vw); }
+  :root:not(.is-core) .page--app .masthead__tools { display: contents; }
+  :root:not(.is-core) .page--app .masthead h1 { order: 1; flex: 1 1 0; min-width: 0; font-size: min(var(--t-md), 5vw); line-height: 1.2; text-wrap: balance; }
+  :root:not(.is-core) .page--app .masthead .lang-btn { flex: none; font-size: var(--bar); white-space: nowrap; }
+  :root:not(.is-core) .page--app .masthead #lang-toggle { order: 2; }
+  :root:not(.is-core) .page--app .masthead #display-toggle { order: 3; margin-inline-end: calc(-1 * var(--space-2)); }
+  :root:not(.is-core) .page--app .masthead::before { content: ''; order: 4; flex: 0 0 100%; height: 0; }
+  :root:not(.is-core) .page--app .masthead .views { order: 5; flex: 1000 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) 0 0; }
+  :root:not(.is-core) .page--app .masthead .view-tab { font-size: var(--bar); padding-inline: min(var(--space-4), 3.4vw); line-height: 1.1; white-space: normal; hyphens: none; overflow-wrap: normal; word-break: normal; flex: 0 1 auto; }
+  :root:not(.is-core) .page--app .masthead #code-toggle { order: 6; flex: 1 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) calc(-1 * var(--space-2)) 0 auto; line-height: 1.1; white-space: normal; text-align: end; }
+  :root:not(.is-core) .page--app .masthead #code-toggle[hidden] { display: inline-flex; visibility: hidden; }
+  :root:not(.is-core) .page--app.is-opening .masthead #code-toggle { display: none; }
+  :root:not(.is-core) .page--app .masthead::after { content: ''; order: 7; flex: 0 0 100%; height: 0; }
+  :root:not(.is-core) .page--app .masthead #class-toggle { order: 8; margin-inline-start: calc(-1 * var(--space-2)); }
+  :root:not(.is-core) .page--app .masthead #ai-pill { order: 9; }
+  :root[data-text="xl"] .page--app .display-btn__icon { display: none; }
+}
+@media (max-width: 26.25rem) { :root:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; } }
 .page--app .ladder-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
 .page--app .ladder-words { font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .page--app .ladder { gap: .375rem; }
@@ -17750,7 +17809,8 @@ html { scrollbar-gutter: stable; }
     'btn-sample-undo': 'Bring back my lines', 'sample-undo-note': 'The sample took the place of your lines.', 'btn-add': '+ Add a line',
     'photo-label': 'Take or upload a photo of your work', 'btn-read': 'Read my work', 'btn-stop': 'Stop', 'btn-undo': 'Undo',
     'photo-alt': 'Your photo', 'photo-privacy': 'Use practice work only. Leave names and personal details out of the photo.',
-    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',   // Step Q7
+    'btn-check': 'Check my work', 'btn-check-short': 'Check', 'line-gone': 'Line {n} removed.', 'line-back': 'Put it back',   // Step Q8
+    'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',   // Step Q7
     'how-keys': 'On a keyboard, Enter makes a new line and Ctrl+Enter checks your work. To take a line away, clear it, then press Backspace.',
     'fold-picture': 'Picture of line {n}', 'fold-picture-problem': 'Picture of the problem', 'quote-problem': 'Problem', 'note-after': 'look here next', 'ex-here': 'Look at this step',
     'how-summary': 'How it works',
@@ -19591,7 +19651,8 @@ html { scrollbar-gutter: stable; }
     'btn-sample-undo': 'Recuperar mis líneas', 'sample-undo-note': 'El ejemplo tomó el lugar de tus líneas.', 'btn-add': '+ Agregar una línea',
     'photo-label': 'Toma o sube una foto de tu trabajo', 'btn-read': 'Leer mi trabajo', 'btn-stop': 'Parar', 'btn-undo': 'Deshacer',
     'photo-alt': 'Tu foto', 'photo-privacy': 'Usa solo trabajo de práctica. No pongas nombres ni datos personales en la foto.',
-    'btn-check': 'Revisar mi trabajo', 'check-hint': 'Presiona Enter para una línea nueva.',
+    'btn-check': 'Revisar mi trabajo', 'btn-check-short': 'Revisar', 'line-gone': 'Línea {n} borrada.', 'line-back': 'Recuperarla',   // Step Q8
+    'check-hint': 'Presiona Enter para una línea nueva.',
     'how-summary': 'Cómo funciona',
     'how-1a': 'El revisor de matemáticas decide qué está bien.', 'how-1b': 'Compara cada línea con el problema con cálculos exactos: las ecuaciones y desigualdades deben tener las mismas soluciones, y las expresiones deben tener el mismo valor para cada x. Funciona en tu navegador y no usa IA.',
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',

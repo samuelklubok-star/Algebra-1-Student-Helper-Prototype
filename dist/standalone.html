@@ -2643,6 +2643,65 @@ a { color: var(--go-ink); }
   #work.note-under > #feedback { padding: var(--space-3) var(--space-4) var(--space-4); }
   #work.is-solved > #feedback { margin-inline: var(--space-4); }
 }
+.key-strip { position: fixed; inset-inline: 0; bottom: var(--kb, 0px); z-index: 7; box-sizing: border-box; padding: 0 calc(var(--space-3) + var(--strip-end, 0px)) max(0px, env(safe-area-inset-bottom, 0px) - var(--kb, 0px)) var(--space-1); background: var(--sheet); border-top: 1px solid var(--rule-strong); touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.key-strip[hidden] { display: none; }
+.key-strip__keys { display: flex; max-width: 34rem; margin-inline-start: auto; }
+.key-strip__key { flex: 1 1 0; min-width: 24px; height: 3.25rem; padding: 0 2px; border: 0; background: none; color: var(--ink); cursor: pointer; display: grid; align-items: center; -webkit-tap-highlight-color: transparent; }
+.key-strip__face { display: grid; place-items: center; height: 2.5rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--ink) 9%, var(--sheet)); font-family: var(--font-math); font-size: var(--t-md); line-height: 1; font-variant-numeric: tabular-nums; }
+.key-strip__key:active .key-strip__face { background: var(--go-soft); color: var(--go-ink); }
+@media (forced-colors: active) { .key-strip { border-top-color: CanvasText; } .key-strip__face { border: 1px solid ButtonText; } }
+:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check { position: fixed; inset-inline: auto var(--space-2); bottom: calc(max(var(--kb, 0px), env(safe-area-inset-bottom, 0px)) + .375rem); z-index: 8; width: auto; min-height: 2.5rem; height: 2.5rem; margin: 0; padding: 0 var(--space-3); gap: 0; box-shadow: none; font-size: 0; }
+:root.is-strip:not(.is-strip-apart) .page--app #main #view-practice #work > .check-row > #btn-check::after { content: attr(data-short); content: attr(data-short) / ''; font-size: var(--t-sm); }
+:root.is-strip:not(.is-strip-apart) #work .check-row::before { content: ''; flex: none; align-self: stretch; width: var(--check-w, 0px); height: var(--check-h, 0px); margin-top: var(--strip-gap, 0px); }
+:root.is-strip-bare #work .check-row::before { display: none !important; }
+@media (max-width: 39.99rem) and (min-height: 30rem) { :root { --strip-gap: var(--space-3); } }
+:root.is-strip .page--app #work > .check-row, :root.is-strip .page--app #work .btn--primary:not(#btn-check) { position: static !important; }
+:root.is-strip .page { padding-bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-3)); }
+:root.is-strip-apart .page--app #main #view-practice #work > .check-row > #btn-check { position: sticky; bottom: calc(var(--kb, 0px) + var(--strip-h, 0px) + var(--space-2)); }
+.page--app .line-input, .page--app .look-line--mirror { font-size: calc(var(--t-lg) * var(--line-k, 1)); }
+.line-probe.line-input { position: fixed; top: 0; left: 0; visibility: hidden; pointer-events: none; width: auto; padding: 0; white-space: pre; }
+.page--app .line-input:is(.cut-start, .cut-end) { --cut-0: .5rem; --cut-1: calc(100% - var(--line-end, .5rem)); --cut-w: 1.75rem;
+  -webkit-mask-image: linear-gradient(to right, currentColor var(--cut-0), var(--cut-a, currentColor) var(--cut-0), currentColor calc(var(--cut-0) + var(--cut-w)), currentColor calc(var(--cut-1) - var(--cut-w)), var(--cut-z, currentColor) var(--cut-1), currentColor var(--cut-1));
+  mask-image: linear-gradient(to right, currentColor var(--cut-0), var(--cut-a, currentColor) var(--cut-0), currentColor calc(var(--cut-0) + var(--cut-w)), currentColor calc(var(--cut-1) - var(--cut-w)), var(--cut-z, currentColor) var(--cut-1), currentColor var(--cut-1)); }
+.page--app .line-input.cut-start { --cut-a: transparent; }
+.page--app .line-input.cut-end { --cut-z: transparent; }
+@media (max-width: 39.99rem) {
+  :root { --gutter: 3.125rem; }
+  .page--app .row { --gpad: .125rem; }
+  .page--app .gutter { gap: var(--space-1); padding-inline: var(--space-1) .125rem; }
+  #work > .sheet-tools > :is(#btn-add, .sheet-more) { align-self: flex-start; }
+}
+@media (hover: none) {
+  .page--app #lines .row:not(:focus-within) .row-del { opacity: 0; pointer-events: none; }
+  .page--app #lines .row:focus-within .row-del { opacity: 1; z-index: 2; }
+  .page--app #lines .row-del:hover { background: none; }
+}
+@media (hover: none) and (max-width: 39.99rem) {
+  .page--app .line-input, .page--app .look-line--mirror { grid-column: 2 / 5; }
+  .page--app .row:focus-within :is(.line-input, .look-line--mirror) { --line-end: 3rem; padding-inline-end: var(--line-end); }
+}
+#work > .line-back:not(:empty) { position: sticky; bottom: max(var(--pin-foot, 0px), calc(var(--kb, 0px) + var(--strip-h, 0px))); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); min-height: var(--row); box-sizing: border-box; margin-inline: 0 !important; padding: var(--space-1) var(--space-4) var(--space-1) calc(var(--gutter) + .5rem); background: var(--sheet); border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: min(var(--t-sm), 4.6vw); }
+.line-back .btn { padding-inline: var(--space-2); margin-inline: calc(-1 * var(--space-2)); font-size: inherit; }
+@media (max-width: 39.99rem) and (min-height: 30rem) { :root:not(.is-strip) #work > .line-back:not(:empty) { bottom: 4.75rem; } }
+@media (max-width: 30rem) {
+  :root:not(.is-core) .page--app .masthead { flex-wrap: wrap; row-gap: 0; --bar: min(var(--t-sm), 5vw); }
+  :root:not(.is-core) .page--app .masthead__tools { display: contents; }
+  :root:not(.is-core) .page--app .masthead h1 { order: 1; flex: 1 1 0; min-width: 0; font-size: min(var(--t-md), 5vw); line-height: 1.2; text-wrap: balance; }
+  :root:not(.is-core) .page--app .masthead .lang-btn { flex: none; font-size: var(--bar); white-space: nowrap; }
+  :root:not(.is-core) .page--app .masthead #lang-toggle { order: 2; }
+  :root:not(.is-core) .page--app .masthead #display-toggle { order: 3; margin-inline-end: calc(-1 * var(--space-2)); }
+  :root:not(.is-core) .page--app .masthead::before { content: ''; order: 4; flex: 0 0 100%; height: 0; }
+  :root:not(.is-core) .page--app .masthead .views { order: 5; flex: 1000 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) 0 0; }
+  :root:not(.is-core) .page--app .masthead .view-tab { font-size: var(--bar); padding-inline: min(var(--space-4), 3.4vw); line-height: 1.1; white-space: normal; hyphens: none; overflow-wrap: normal; word-break: normal; flex: 0 1 auto; }
+  :root:not(.is-core) .page--app .masthead #code-toggle { order: 6; flex: 1 1 0; min-width: min-content; max-width: max-content; margin: var(--space-1) calc(-1 * var(--space-2)) 0 auto; line-height: 1.1; white-space: normal; text-align: end; }
+  :root:not(.is-core) .page--app .masthead #code-toggle[hidden] { display: inline-flex; visibility: hidden; }
+  :root:not(.is-core) .page--app.is-opening .masthead #code-toggle { display: none; }
+  :root:not(.is-core) .page--app .masthead::after { content: ''; order: 7; flex: 0 0 100%; height: 0; }
+  :root:not(.is-core) .page--app .masthead #class-toggle { order: 8; margin-inline-start: calc(-1 * var(--space-2)); }
+  :root:not(.is-core) .page--app .masthead #ai-pill { order: 9; }
+  :root[data-text="xl"] .page--app .display-btn__icon { display: none; }
+}
+@media (max-width: 26.25rem) { :root:not(.is-core) .page--app .masthead .view-tab:lang(es) { width: min-content; } }
 .page--app .ladder-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
 .page--app .ladder-words { font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .page--app .ladder { gap: .375rem; }
@@ -4063,6 +4122,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
     <div class="which-pick" id="which-pick" role="group" aria-labelledby="which-pick-title" hidden></div>
     <div class="ask" id="ask" role="region" aria-label="What is it asking?" data-i18n-aria="ask-aria" hidden></div>
     <ol class="sheet" id="lines" aria-label="Your steps" data-i18n-aria="aria-steps"></ol>
+    <div class="line-back" id="line-back" role="status"></div>
     <div class="sheet-tools">
       <button type="button" class="btn btn--quiet" id="btn-add" disabled data-boot-wait data-i18n="btn-add">+ Add a line</button>
       <button type="button" class="btn btn--quiet keys-show" id="keys-show" aria-expanded="false" aria-controls="keys"><span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon--keys"><path d="M4.5 7h15a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-7A1.5 1.5 0 0 1 4.5 7z"/><path d="M6.6 10.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z" fill="currentColor"/><path d="M11.1 10.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z" fill="currentColor"/><path d="M15.6 10.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z" fill="currentColor"/><path d="M8.5 14h7"/></svg></span><span data-i18n="keys-show">Math keys</span></button>
@@ -4174,7 +4234,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
       <label class="teacher-toggle" id="teacher-toggle-row" hidden><input type="checkbox" id="teacher-toggle" disabled data-boot-wait> <span data-i18n="teacher-toggle">Teacher view (shows answers)</span></label>
       <form class="teacher-word" id="teacher-word" hidden novalidate>
         <label class="teacher-word__label" for="teacher-word-input" data-i18n="tw-label">Teacher word</label>
-        <span class="teacher-word__row"><input class="teacher-word__input" type="text" id="teacher-word-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="teacher-word-msg">
+        <span class="teacher-word__row"><input class="teacher-word__input" type="text" enterkeyhint="go" id="teacher-word-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="teacher-word-msg">
         <button type="submit" class="btn btn--ghost teacher-word__go" id="teacher-word-go" data-i18n="tw-go">Show the teacher tools</button></span>
         <span class="teacher-word__msg" id="teacher-word-msg" role="status"></span>
       </form>
@@ -17757,7 +17817,8 @@ StepCheckBoot.add("strings.js", (function () {
     'btn-sample-undo': 'Bring back my lines', 'sample-undo-note': 'The sample took the place of your lines.', 'btn-add': '+ Add a line',
     'photo-label': 'Take or upload a photo of your work', 'btn-read': 'Read my work', 'btn-stop': 'Stop', 'btn-undo': 'Undo',
     'photo-alt': 'Your photo', 'photo-privacy': 'Use practice work only. Leave names and personal details out of the photo.',
-    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',
+    'btn-check': 'Check my work', 'btn-check-short': 'Check', 'line-gone': 'Line {n} removed.', 'line-back': 'Put it back',
+    'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',
     'how-keys': 'On a keyboard, Enter makes a new line and Ctrl+Enter checks your work. To take a line away, clear it, then press Backspace.',
     'fold-picture': 'Picture of line {n}', 'fold-picture-problem': 'Picture of the problem', 'quote-problem': 'Problem', 'note-after': 'look here next', 'ex-here': 'Look at this step',
     'how-summary': 'How it works',
@@ -19452,7 +19513,8 @@ StepCheckBoot.add("strings.js", (function () {
     'btn-sample-undo': 'Recuperar mis líneas', 'sample-undo-note': 'El ejemplo tomó el lugar de tus líneas.', 'btn-add': '+ Agregar una línea',
     'photo-label': 'Toma o sube una foto de tu trabajo', 'btn-read': 'Leer mi trabajo', 'btn-stop': 'Parar', 'btn-undo': 'Deshacer',
     'photo-alt': 'Tu foto', 'photo-privacy': 'Usa solo trabajo de práctica. No pongas nombres ni datos personales en la foto.',
-    'btn-check': 'Revisar mi trabajo', 'check-hint': 'Presiona Enter para una línea nueva.',
+    'btn-check': 'Revisar mi trabajo', 'btn-check-short': 'Revisar', 'line-gone': 'Línea {n} borrada.', 'line-back': 'Recuperarla',
+    'check-hint': 'Presiona Enter para una línea nueva.',
     'how-summary': 'Cómo funciona',
     'how-1a': 'El revisor de matemáticas decide qué está bien.', 'how-1b': 'Compara cada línea con el problema con cálculos exactos: las ecuaciones y desigualdades deben tener las mismas soluciones, y las expresiones deben tener el mismo valor para cada x. Funciona en tu navegador y no usa IA.',
     'how-2a': 'La IA solo ayuda con palabras e imágenes.', 'how-2b': 'Cuando el tutor de IA está activo, Claude lee fotos de trabajo escrito a mano y escribe las preguntas de pista. Cada pista se revisa antes de que la veas, y se bloquea si da la respuesta. Los ejemplos escritos por la IA se revisan paso a paso.',
@@ -24996,7 +25058,7 @@ StepCheckBoot.add("tree-explorer.js", (function () {
       if (student) { els.bar.setAttribute('aria-label', W('tx-bar-aria')); els.panel.setAttribute('aria-label', W('tx-panel-aria')); }
       var searchBox = h('div', { 'class': 'te-search' });
       searchBox.appendChild(h('label', { 'for': 'te-search', text: student ? W('tx-search') : 'Find a skill' }));
-      els.search = h('input', { id: 'te-search', type: 'search', autocomplete: 'off', placeholder: student ? W('tx-search-try') : 'Try “slope” or “factor”', 'aria-describedby': 'te-search-help', 'aria-controls': 'te-search-list' });
+      els.search = h('input', { id: 'te-search', type: 'search', enterkeyhint: 'search', autocomplete: 'off', placeholder: student ? W('tx-search-try') : 'Try “slope” or “factor”', 'aria-describedby': 'te-search-help', 'aria-controls': 'te-search-list' });
       els.searchList = h('ul', { 'class': 'te-search__list', id: 'te-search-list', hidden: true, 'aria-label': student ? W('tx-search-list') : 'Matching skills' });
       searchBox.appendChild(els.search);
       searchBox.appendChild(h('span', { 'class': 'sr-only', id: 'te-search-help', text: student ? W('tx-search-help') : 'Type part of a skill name. Press Enter to go to the first match, or the down arrow to pick one.' }));
@@ -26172,12 +26234,12 @@ StepCheckBoot.add("steps-config.js", (function () {
     locate: { maxTerms: 40, maxChars: 400 },
     warm: { questions: 3 },
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
-    sheet: { copyLine: true },
+    sheet: { copyLine: true, putBackMs: 10000, lineScale: [1, 0.9, 0.8, 0.7], lineMinPx: 16 },
     help: { differentAfter: 2, keepAfterEdit: true },
     own: { storyWords: 5 },
     picker: { poolFirst: 4 },
     grid: { askAgainMs: 600 },
-    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
+    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '+', '(', ')', '/', '=', '≤', '≥'], checkupFirst: ['x', '−', '/'], strip: ['x', 'x²', '(', ')', '−', '+', '=', '/'] },
     guided: { nameOnly: ['add-signed', 'multiply-signed'], fromLine: true },
     slipMoves: { 'combine-numbers': ['combine-like-terms'] },
     ai: { waitMs: { hint: 10000, explain: 20000, example: 30000, transcribe: 30000 }, hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
@@ -39703,7 +39765,7 @@ StepCheckBoot.add("app.js", (function () {
       bar.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'class-leave', onclick: leaveClass }, t('class-leave')));
     } else if (Classes.form) {
       var input = h('input', {
-        type: 'text', id: 'class-code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '12',
+        type: 'text', enterkeyhint: 'go', id: 'class-code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '12',
         'aria-describedby': 'class-msg', 'aria-invalid': Classes.error ? 'true' : null
       });
       input.value = Classes.typed;
@@ -39734,8 +39796,10 @@ StepCheckBoot.add("app.js", (function () {
   }
   function initClasses() {
     if (window.claude) return;
+    var told = !!document.querySelector('meta[name="stepcheck-classes"][content="on"]');
+    if (told && !/[?&]class=/.test(window.location.search || '')) { Classes.available = true; renderClassBar(); }
     serverStatus().then(function (st) {
-      Classes.available = !!(st && st.classes);
+      Classes.available = st ? !!st.classes : told;
       if (!Classes.available) return;
       teacherAppLink();
       renderClassBar(); renderTeacher();
@@ -40042,6 +40106,7 @@ StepCheckBoot.add("app.js", (function () {
     state.strip = null;
     state.grid = null;
     state.went = null;
+    lineGoneShow(null);
     nextIdleArm();
     exploreClose(true);
     nmOnReset();
@@ -40212,7 +40277,7 @@ StepCheckBoot.add("app.js", (function () {
     var list = clear($('lines'));
     state.lines.forEach(function (text, i) {
       var input = h('input', {
-        class: 'line-input', id: 'line-' + i, type: 'text', autocomplete: 'off', autocapitalize: 'off',
+        class: 'line-input', id: 'line-' + i, type: 'text', enterkeyhint: 'next', autocomplete: 'off', autocapitalize: 'off',
         spellcheck: 'false', translate: 'no', dir: 'ltr', 'aria-label': t('aria-step', { n: i + 1 }),
         placeholder: i === 0 ? firstPlaceholder() : (i === state.lines.length - 1 ? t('placeholder-next') : '')
       });
@@ -40225,7 +40290,7 @@ StepCheckBoot.add("app.js", (function () {
       var row = h('li', { class: 'row', id: 'row-' + i },
         h('span', { class: 'gutter' }, h('span', { class: 'num', 'aria-hidden': 'true', text: String(i + 1) }), h('span', { class: 'mark', id: 'mark-' + i })),
         input,
-        h('button', { type: 'button', class: 'row-del', tabindex: '-1', title: t('del-title'), 'aria-label': t('aria-del', { n: i + 1 }), disabled: whichPickerUp() ? 'disabled' : null, onclick: function () { removeLine(i, true); } }, icon('close')));
+        h('button', { type: 'button', class: 'row-del', tabindex: '-1', title: t('del-title'), 'aria-label': t('aria-del', { n: i + 1 }), disabled: whichPickerUp() ? 'disabled' : null, onmousedown: function (e) { e.preventDefault(); }, onclick: function () { removeLine(i, true); } }, icon('close')));
       list.appendChild(row);
     });
     applyStatuses();
@@ -40319,6 +40384,7 @@ StepCheckBoot.add("app.js", (function () {
     marginPlace();
   }
   function lookMirrorFit() {
+    lineFit();
     var els = Array.prototype.slice.call(document.querySelectorAll('#lines .look-line'));
     var below = els.map(function (el) {
       var row = el.parentNode, input = row && row.querySelector('.line-input');
@@ -40328,6 +40394,39 @@ StepCheckBoot.add("app.js", (function () {
       if (el.classList.contains('look-line--below') !== below[i]) el.classList.toggle('look-line--below', below[i]);
       if (el.classList.contains('look-line--mirror') !== !below[i]) el.classList.toggle('look-line--mirror', !below[i]);
     });
+  }
+
+  function lineFit() {
+    var list = $('lines'), els = list ? Array.prototype.slice.call(list.querySelectorAll('.line-input')) : [], C = NXC.sheet || {}, ks = C.lineScale || [1];
+    if (!els.length || !window.getComputedStyle || !els[0].getClientRects().length) return;
+    var probe = $('line-probe'), base, room, wide;
+    if (!probe) { probe = h('span', { class: 'line-probe line-input', id: 'line-probe', 'aria-hidden': 'true', translate: 'no', dir: 'ltr' }); (document.querySelector('.page') || document.body).appendChild(probe); }
+    base = parseFloat(getComputedStyle(probe).fontSize) || 16;
+    room = els.map(function (el) {
+      var r = el.getBoundingClientRect(), d = el.parentNode.querySelector('.row-del'), dr = d ? d.getBoundingClientRect() : null, cs = getComputedStyle(el);
+      return (dr && dr.width ? Math.min(r.right, dr.left) : r.right) - r.left - parseFloat(cs.paddingLeft) - 8 - 2;
+    });
+    wide = els.map(function (el) { probe.textContent = el.value; return el.value ? probe.getBoundingClientRect().width : 0; });
+    probe.textContent = '';
+    els.forEach(function (el, i) {
+      var k = 1, j;
+      for (j = 0; j < ks.length && wide[i] * k > room[i]; j++) if (ks[j] * base >= (C.lineMinPx || 16) - 0.5) k = ks[j];
+      if (k === 1) el.parentNode.style.removeProperty('--line-k'); else if (el.parentNode.style.getPropertyValue('--line-k') !== String(k)) el.parentNode.style.setProperty('--line-k', String(k));
+    });
+    lineCut();
+  }
+  var CUT = { frame: 0 };
+  function lineCut() {
+    CUT.frame = 0;
+    Array.prototype.map.call(document.querySelectorAll('#lines .line-input'), function (el) {
+      var over = el.value ? el.scrollWidth - el.clientWidth : 0, x = el.scrollLeft;
+      return [el, over > 1 && x > 1, over > 1 && x < over - 1];
+    }).forEach(function (c) { c[0].classList.toggle('cut-start', c[1]); c[0].classList.toggle('cut-end', c[2]); });
+  }
+  function lineCutSoon() { if (!CUT.frame) CUT.frame = window.requestAnimationFrame ? window.requestAnimationFrame(lineCut) : setTimeout(lineCut, 16); }
+  function lineCutInit() {
+    var list = $('lines');
+    ['scroll', 'focusin', 'focusout', 'keyup', 'pointerup'].forEach(function (k) { list.addEventListener(k, lineCutSoon, true); });
   }
 
   function lineMath(line) { return line.tidy != null ? line.tidy : line.raw; }
@@ -40386,6 +40485,7 @@ StepCheckBoot.add("app.js", (function () {
       try { input.setSelectionRange(before.length, before.length); } catch (e) {  }
     }
     state.lines[i] = input.value;
+    lineFit();
     coreToolsSync();
     topWrote();
     state.edited = true;
@@ -40440,6 +40540,7 @@ StepCheckBoot.add("app.js", (function () {
     exploreSheetEdited();
   }
   function removeLine(i, fromButton) {
+    lineGone(i);
     topWrote();
     if (state.lines.length === 1) { state.lines[0] = ''; state.fromModel = {}; state.prefilled = {}; renderSheet(0); markStale(); helpKeptSync(); exploreSheetEdited(); return; }
     state.lines.splice(i, 1);
@@ -40450,7 +40551,53 @@ StepCheckBoot.add("app.js", (function () {
     renderFeedback();
     exploreSheetEdited();
   }
+  var GONE = { line: null, timer: 0 }, GONE_MARKS = ['unclear', 'fromModel', 'prefilled', 'copied'];
+  function lineGone(i) {
+    var text = String(state.lines[i] == null ? '' : state.lines[i]), L = null;
+    if (text.trim()) {
+      L = { at: i, text: text, only: state.lines.length === 1, note: state.noteAt === i, marks: {} };
+      GONE_MARKS.forEach(function (k) { if (state[k][i]) L.marks[k] = state[k][i]; });
+    }
+    lineGoneShow(L);
+  }
+  function lineGoneShow(L) {
+    var box = $('line-back');
+    if (GONE.timer) { clearTimeout(GONE.timer); GONE.timer = 0; }
+    GONE.line = L;
+    if (!box || (!L && !box.firstChild)) return;
+    clear(box);
+    if (!L) return;
+    box.appendChild(h('span', { class: 'line-back__words', text: t('line-gone', { n: L.at + 1 }) + ' ' }));
+    box.appendChild(h('button', { type: 'button', class: 'btn btn--quiet', id: 'btn-line-back', onmousedown: function (e) { e.preventDefault(); }, onclick: lineBack }, t('line-back')));
+    lineGoneWait();
+  }
+  function lineGoneWait() {
+    if (GONE.timer) clearTimeout(GONE.timer);
+    GONE.timer = setTimeout(function () {
+      GONE.timer = 0;
+      var box = $('line-back');
+      if (box && (box.contains(document.activeElement) || (box.matches && box.matches(':hover')))) { lineGoneWait(); return; }
+      lineGoneShow(null);
+    }, (NXC.sheet && NXC.sheet.putBackMs) || 10000);
+  }
+  function lineBack() {
+    var L = GONE.line, at;
+    if (!L) return;
+    lineGoneShow(null);
+    at = Math.min(L.at, state.lines.length);
+    if (L.only && state.lines.length === 1 && !String(state.lines[0] || '').trim()) { at = 0; state.lines[0] = L.text; }
+    else { state.lines.splice(at, 0, L.text); remapUnclear(at, 1); }
+    Object.keys(L.marks).forEach(function (k) { state[k][at] = L.marks[k]; });
+    if (L.note) state.noteAt = at;
+    state.edited = true;
+    markStale();
+    renderSheet(at);
+    renderFeedback();
+    helpKeptSync();
+    exploreSheetEdited();
+  }
   function remapUnclear(from, delta) {
+    if (GONE.line && GONE.line.at >= from) GONE.line.at += delta;
     var move = function (map) {
       var next = {};
       Object.keys(map).forEach(function (k) {
@@ -40535,7 +40682,7 @@ StepCheckBoot.add("app.js", (function () {
   function linesToCheck() { return state.lines.map(function (l, i) { return isCopy(i) ? '' : l; }); }
 
   var KEYS = [
-    ['x', 'x'], ['y', 'y'], ['x²', '^2'], ['xⁿ', '^'], ['(', '('], [')', ')'], ['−', '−'], ['×', '×'],
+    ['x', 'x'], ['y', 'y'], ['x²', '^2'], ['xⁿ', '^'], ['(', '('], [')', ')'], ['−', '−'], ['+', '+'], ['×', '×'],
     ['÷', '÷'], ['/', '/'], ['=', ' = '], ['<', ' < '], ['>', ' > '], ['≤', ' ≤ '], ['≥', ' ≥ '],
     ['±', '±'], ['√', '√('], ['key-or', ' or ']
   ];
@@ -40581,10 +40728,107 @@ StepCheckBoot.add("app.js", (function () {
     onLineInput(i, el);
   }
 
+  var STRIP = { on: false, kb: 0, frame: 0, el: null, lang: '' };
+  function stripTouch() { try { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } }
+  function stripLine() {
+    var a = document.activeElement;
+    return a && a.classList && a.classList.contains('line-input') && !a.disabled && a.getClientRects().length ? a : null;
+  }
+  function stripBuild() {
+    var box = STRIP.el, pick = NXC.keyboard.strip || [];
+    if (!box) {
+      box = STRIP.el = h('div', { class: 'key-strip', id: 'key-strip', role: 'group', hidden: true });
+      box.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      document.body.appendChild(box);
+    }
+    if (STRIP.lang === lang) return box;
+    STRIP.lang = lang;
+    clear(box).setAttribute('aria-label', t('aria-keys'));
+    var row = h('div', { class: 'key-strip__keys' });
+    pick.forEach(function (name) {
+      KEYS.forEach(function (k) {
+        if (k[0] === name) row.appendChild(h('button', { type: 'button', class: 'key-strip__key', tabindex: '-1', 'aria-label': t('key-insert', { k: name }), onclick: function () { insertAtCaret(keyText(k)); } }, h('span', { class: 'key-strip__face', text: name })));
+      });
+    });
+    box.appendChild(row);
+    return box;
+  }
+  function stripSoon() {
+    if (STRIP.frame) return;
+    STRIP.frame = window.requestAnimationFrame ? window.requestAnimationFrame(stripSync) : setTimeout(stripSync, 16);
+  }
+  function stripSync() {
+    STRIP.frame = 0;
+    var line = stripTouch() ? stripLine() : null, b = $('btn-check'), root = document.documentElement;
+    if (!line) { stripOff(); return; }
+    var box = stripBuild(), fresh = !STRIP.on;
+    if (fresh) {
+      var r0 = b && b.getClientRects().length ? b.getBoundingClientRect() : null;
+      root.style.setProperty('--check-w', (r0 ? Math.ceil(r0.width) : 0) + 'px'); root.style.setProperty('--check-h', (r0 ? Math.ceil(r0.height) : 0) + 'px');
+      STRIP.on = true; box.hidden = false; root.classList.add('is-strip');
+      if (b) b.setAttribute('data-short', t('btn-check-short'));
+    }
+    stripPlace();
+    if (fresh) { pinSync(); stripKeep(line); }
+  }
+  function stripOff() {
+    if (!STRIP.on) return;
+    var root = document.documentElement;
+    STRIP.on = false; STRIP.kb = 0;
+    STRIP.el.hidden = true;
+    root.classList.remove('is-strip', 'is-strip-apart', 'is-strip-bare');
+    ['--kb', '--strip-h', '--strip-end', '--check-w', '--check-h', 'scroll-padding-bottom'].forEach(function (k) { root.style.removeProperty(k); });
+    pinSoon();
+  }
+  function stripPlace() {
+    if (!STRIP.on) return;
+    var root = document.documentElement, box = STRIP.el, b = $('btn-check'), vv = window.visualViewport, r, kb = 0;
+    var has = !!b && b.getClientRects().length > 0;
+    root.classList.toggle('is-strip-bare', !has);
+    if (vv) {
+      if ((vv.scale || 1) > 1.01) { kb = root.clientHeight - vv.height * vv.scale; if (kb < 80) kb = 0; }
+      else kb = STRIP.kb + box.getBoundingClientRect().bottom - (vv.offsetTop + vv.height);
+      kb = Math.max(0, Math.round(kb));
+    }
+    if (kb !== STRIP.kb || !root.style.getPropertyValue('--kb')) { STRIP.kb = kb; root.style.setProperty('--kb', kb + 'px'); }
+    r = box.getBoundingClientRect();
+    root.style.setProperty('--strip-h', Math.round(r.height) + 'px');
+    if (has) {
+      var c = b.getBoundingClientRect(), apart = root.classList.contains('is-strip-apart') || c.top < r.top - 2 || c.bottom > r.bottom + 2;
+      root.classList.toggle('is-strip-apart', apart);
+      root.style.setProperty('--strip-end', apart ? '0px' : Math.ceil(c.width) + 'px');
+    } else root.style.removeProperty('--strip-end');
+    root.style.scrollPaddingBottom = (stripCover() + 8) + 'px';
+  }
+  function stripCover() {
+    if (!STRIP.on) return 0;
+    var top = STRIP.el.getBoundingClientRect().top, b = $('btn-check');
+    if (document.documentElement.classList.contains('is-strip-apart') && b && b.getClientRects().length) top -= b.getBoundingClientRect().height + 12;
+    return Math.max(0, Math.ceil((window.innerHeight || document.documentElement.clientHeight) - top));
+  }
+  function stripKeep(line) {
+    if (!STRIP.on || !line || !window.scrollBy) return;
+    var row = line.closest('.row') || line, r = row.getBoundingClientRect(), low = Math.min(r.bottom, line.getBoundingClientRect().bottom + 8);
+    var hi = (window.innerHeight || document.documentElement.clientHeight) - stripCover() - 4, lo = topCover() + 4;
+    var dy = low > hi ? low - hi : r.top < lo ? r.top - lo : 0;
+    if (dy) window.scrollBy(0, Math.round(dy));
+  }
+  function stripView() { if (STRIP.on) { stripPlace(); stripKeep(stripLine()); } }
+  function stripInit() {
+    var vv = window.visualViewport, b = $('btn-check');
+    document.addEventListener('focusin', function (e) { if (e.target && e.target.classList && e.target.classList.contains('line-input')) stripSync(); else stripSoon(); });
+    document.addEventListener('focusout', stripSoon);
+    if (vv && vv.addEventListener) { vv.addEventListener('resize', stripView); vv.addEventListener('scroll', stripPlace); }
+    window.addEventListener('resize', stripView);
+    b.addEventListener('mousedown', function (e) { if (STRIP.on) e.preventDefault(); });
+    b.addEventListener('click', function () { if (STRIP.on) { stripOff(); b.focus({ preventScroll: true }); } });
+  }
+
   function runCheck(opts) {
     opts = opts || {};
     raCancel();
     glClose(false);
+    lineGoneShow(null);
     if (!opts.auto && !opts.byModel && !opts.fromGrid && gdAsk()) return;
     if (!opts.auto && !opts.byModel && ssExitPending()) { ssExitPress(); return; }
     if (!opts.auto && !opts.byModel && rgDay() && rgItem('cr')) { rgDayHandIn(); return; }
@@ -40769,7 +41013,7 @@ StepCheckBoot.add("app.js", (function () {
   function noteFit(a, z) {
     var ih = window.innerHeight || document.documentElement.clientHeight, lo = topCover() + 4, cover = footCover(), hi = ih - cover - 6;
     var by = function (h) { return z - a > h - lo ? null : z > h ? z - h : a < lo ? a - lo : 0; }, dy;
-    if (ssHasTab() || !cover) return by(hi);
+    if (ssHasTab() || !cover || STRIP.on) return by(hi);
     var own = checkPlace();
     dy = by(ih - 6);
     if (dy === null || own - dy <= ih) return dy;
@@ -40812,7 +41056,7 @@ StepCheckBoot.add("app.js", (function () {
     var work = $('work'), stage = $('ss-stage'), host = work && !work.hidden && work.getClientRects().length ? work : stage && !stage.hidden ? stage : null;
     if (!host || !window.scrollBy || !document.createRange) return;
     pinSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, foot = work && work.classList.contains('is-pinned') ? footCover() : 0, lo = topCover(), hi = ih - foot, boxes = [], keep = [], i;
+    var ih = window.innerHeight || document.documentElement.clientHeight, foot = work && (STRIP.on || work.classList.contains('is-pinned')) ? footCover() : 0, lo = topCover(), hi = ih - foot, boxes = [], keep = [], i;
     var pinned = checkOrNext(), prow = pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
     var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || !!e.closest('.sr-only, svg'); };
     Array.prototype.forEach.call(host.querySelectorAll('button:not(.gl-term):not(.row-del), input, textarea, summary, .row'), function (e) {
@@ -40942,6 +41186,7 @@ StepCheckBoot.add("app.js", (function () {
     PIN.frame = 0;
     var work = $('work');
     if (!work || !window.getComputedStyle) return;
+    if (STRIP.on || stripLine()) stripSoon();
     pinReach();
     var b = work.hidden ? null : checkOrNext(), on = false, foot = '';
     if (b && b.getClientRects().length) {
@@ -41218,7 +41463,7 @@ StepCheckBoot.add("app.js", (function () {
     }
     var q = h('div', { class: 'warm-q' }, h('span', { class: 'hint-tag', text: t('warm-q', { i: Wm.at + 1, n: n }) }));
     q.appendChild(glMark(h('p', { class: 'warm-problem' }, item.story ? h('span', { class: 'story', text: lang === 'es' && item.storyEs ? item.storyEs : item.story }) : problemNodes(item.text, item.textEs)), glData(item.text)));
-    var input = h('input', { type: 'text', id: 'warm-input', class: 'warm-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'warm-input', class: 'warm-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('warm-input-aria', { i: Wm.at + 1 }), placeholder: t('warm-placeholder') });
     input.value = Wm.answer;
     input.addEventListener('input', function () { Wm.answer = input.value; });
@@ -44439,7 +44684,7 @@ StepCheckBoot.add("app.js", (function () {
     };
     if (g.numberLine) form.appendChild(h('div', { class: 'explore-field' }, h('span', { class: 'explore-label', 'aria-hidden': 'true', text: t('lab-nl-guess') }), exploreSlider(submit)));
     else {
-      var input = h('input', { type: 'text', id: 'explore-count', inputmode: 'numeric', autocomplete: 'off', maxlength: '3', 'data-fk': 'guess' });
+      var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'explore-count', inputmode: 'numeric', autocomplete: 'off', maxlength: '3', 'data-fk': 'guess' });
       input.value = X.ui.count;
       input.addEventListener('input', function () { X.ui.count = input.value; });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
@@ -44495,7 +44740,7 @@ StepCheckBoot.add("app.js", (function () {
       var key = q.id + '|' + JSON.stringify(q.params || {});
       if (X.ui.answerFor !== key) { X.ui.answerFor = key; X.ui.answer = ''; }
       var go = function () { exploreAct({ type: 'prereqAnswer', answer: X.ui.answer }); };
-      var input = h('input', { type: 'text', id: 'explore-answer', autocomplete: 'off', maxlength: '6', 'data-fk': 'prereq' });
+      var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'explore-answer', autocomplete: 'off', maxlength: '6', 'data-fk': 'prereq' });
       input.value = X.ui.answer;
       input.addEventListener('input', function () { X.ui.answer = input.value; });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
@@ -44795,7 +45040,7 @@ StepCheckBoot.add("app.js", (function () {
       return box;
     }
     if (it.input) {
-      var input = h('input', { type: 'text', id: 'path-check-answer', autocomplete: 'off', maxlength: '6' });
+      var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'path-check-answer', autocomplete: 'off', maxlength: '6' });
       input.value = Q.answer;
       input.addEventListener('input', function () { Q.answer = input.value; });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); pathPrereqAnswer({ value: Q.answer }); } });
@@ -46076,7 +46321,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!p.story) add(el, gdGivenFigs(p.text, p.textEs, el));
     el.appendChild(h('p', { class: 'field-note', text: t(p.story ? 'diag-story' : 'diag-prompt') }));
     add(el, raSlot('checkup', 'speak-question'));
-    var like = answerLike(p.text), input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    var like = answerLike(p.text), input = h('input', { type: 'text', enterkeyhint: 'done', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count ' + (p.story ? 'diag-story' : 'diag-problem') + (G.note ? ' diag-note' : ''), placeholder: like.ph });
     input.value = G.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); diagAnswer(false); } });
@@ -46138,7 +46383,7 @@ StepCheckBoot.add("app.js", (function () {
     var C = ASKC, B = A.built, ab = about ? about + ' ' : '';
     if (A.stage === 'words') {
       var msg = A.note === 'short' ? h('p', { class: 'field-note ask__msg', id: pre + 'words-msg', role: 'status', text: t('ask-words-short') }) : null;
-      var inp = h('input', { type: 'text', id: pre + 'words', class: 'ask__words', autocomplete: 'off', maxlength: String(C.ownWords.maxChars),
+      var inp = h('input', { type: 'text', enterkeyhint: 'next', id: pre + 'words', class: 'ask__words', autocomplete: 'off', maxlength: String(C.ownWords.maxChars),
         'aria-describedby': ab + pre + 'words-note' + (msg ? ' ' + pre + 'words-msg' : '') });
       inp.value = A.words || '';
       inp.addEventListener('input', function () { A.words = inp.value; if (A.note) { A.note = ''; var m = $(pre + 'words-msg'); if (m) m.remove(); inp.setAttribute('aria-describedby', ab + pre + 'words-note'); } });
@@ -46452,6 +46697,7 @@ StepCheckBoot.add("app.js", (function () {
     return el && el.getClientRects().length ? el : null;
   }
   function footCover() {
+    if (STRIP.on) return stripCover();
     var el = pinnedEl(), alone = !!el && !el.classList.contains('check-row');
     if (!el) return 0;
     var px = Math.ceil(el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).bottom) || 0));
@@ -46605,7 +46851,7 @@ StepCheckBoot.add("app.js", (function () {
       var like = answerLike(s.text), input = steps ?
         h('textarea', { id: 'qc-answer', class: 'diag-answer qc-answer--steps', rows: '3', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
           'aria-label': t('ask-proof-label'), 'aria-describedby': said, placeholder: t('ask-proof-label'), 'data-steps': 'yes' }) :
-        h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+        h('input', { type: 'text', enterkeyhint: 'done', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
           'aria-label': t('qc-answer-aria'), 'aria-describedby': said, placeholder: like.ph });
       input.value = Gq.typed || '';
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.repeat && (!steps || e.ctrlKey || e.metaKey)) { e.preventDefault(); qcAnswer(false); } });
@@ -46910,7 +47156,7 @@ StepCheckBoot.add("app.js", (function () {
     box.appendChild(glMark(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key, hidden: q.story ? '' : null }, q.story ? null : problemNodes(q.text, q.textEs)), gd));
     if (!q.story) add(box, gdGivenFigs(q.text, q.textEs, $('tree-diag')));
     box.appendChild(h('p', { class: 'field-note', text: t(q.story ? 'diag-story' : 'unl-prompt') }));
-    var like = answerLike(q.text), input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    var like = answerLike(q.text), input = h('input', { type: 'text', enterkeyhint: 'done', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on ' + (q.story ? 'unl-story' : 'unl-problem') + (U.note ? ' unl-note' : ''), placeholder: like.ph });
     input.value = U.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); unlockAnswer(); } });
@@ -46990,7 +47236,7 @@ StepCheckBoot.add("app.js", (function () {
     if (open || N) box.open = true;
     if (!N || N.bad) {
       var bad = !!(N && N.bad);
-      var input = h('input', { type: 'text', id: 'pr-save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+      var input = h('input', { type: 'text', enterkeyhint: 'go', id: 'pr-save-input', class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
         placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? 'pr-save-note' : null });
       input.value = tree.prSaveTyped || '';
       input.addEventListener('input', function () { tree.prSaveTyped = input.value; });
@@ -47087,7 +47333,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function saveLoadBox(o) {
     var ids = o.ids, N = o.note, bad = !!(N && N.bad);
-    var input = h('input', { type: 'text', id: ids.input, class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+    var input = h('input', { type: 'text', enterkeyhint: 'go', id: ids.input, class: 'save-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
       placeholder: t('save-placeholder'), 'aria-invalid': bad ? 'true' : null, 'aria-describedby': bad ? ids.note : null });
     input.value = o.typed || '';
     input.addEventListener('input', function () { o.onType(input.value); });
@@ -48371,7 +48617,7 @@ StepCheckBoot.add("app.js", (function () {
       var hintText = FMS.hint ? cap(fillLineLabels(mistakeText(FMS.hint.mistake, 'question'), lineLabel(FMS.hint.n - 1), lineLabel(FMS.hint.p - 1))) : '';
       if (hintText && !fmSafe(v, hintText)) hintText = '';
       if (hintText) box.appendChild(h('div', { class: 'hint find-hint', id: 'find-hint', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('find-hint-tag') }), glMark(h('p', { class: 'hint-text' }, mathNodes(hintText, true)), glData(X.text, p ? p.skills : null))));
-      var inp = h('input', { type: 'text', id: 'find-fix', class: 'warm-input find-fix', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });
+      var inp = h('input', { type: 'text', enterkeyhint: 'done', id: 'find-fix', class: 'warm-input find-fix', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });
       inp.value = FMS.fix == null ? pageLine(v.lines[n - 1].text, X.text) : FMS.fix;
       inp.addEventListener('input', function () { FMS.fix = inp.value; });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fmFix(); } });
@@ -48686,7 +48932,7 @@ StepCheckBoot.add("app.js", (function () {
     else box.appendChild(glMark(h('p', { class: 'rv-problem', id: 'rv-problem' }, problemNodes(q.text, q.textEs)), data));
     box.appendChild(h('p', { class: 'field-note', id: 'rv-how', text: t('rv-how') }));
     add(box, raSlot('review', 'speak-question'));
-    var input = h('input', { type: 'text', id: 'rv-answer', class: 'rv-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+    var input = h('input', { type: 'text', enterkeyhint: 'done', id: 'rv-answer', class: 'rv-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': t('rv-answer-label'), 'aria-describedby': 'rv-problem rv-how' + (run.note ? ' rv-note' : ''), placeholder: answerLike(q.check).ph });
     input.value = run.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); rvCheck(); } });
@@ -50310,7 +50556,7 @@ StepCheckBoot.add("app.js", (function () {
     box.appendChild(h('label', { class: 'own-label', id: 'own-label', for: 'custom-problem', text: confirming ? t('own-confirm') : t('own-label') }));
     var read = null;
     if (confirming && O.text) { try { read = S.analyzeProblem(O.text); } catch (e) { read = null; } }
-    var input = h('input', { type: 'text', id: 'custom-problem', autocomplete: 'off', spellcheck: 'false', placeholder: t('custom-placeholder'), 'aria-describedby': (read && read.ok ? 'own-reading ' : '') + 'own-msg' });
+    var input = h('input', { type: 'text', enterkeyhint: 'go', id: 'custom-problem', autocomplete: 'off', spellcheck: 'false', placeholder: t('custom-placeholder'), 'aria-describedby': (read && read.ok ? 'own-reading ' : '') + 'own-msg' });
     input.value = O.text != null ? O.text : state.custom;
     input.addEventListener('input', function () { O.text = input.value; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); useCustom(input.value); } });
@@ -51850,6 +52096,7 @@ StepCheckBoot.add("app.js", (function () {
   function setLang(next) {
     if (next === lang || !T[next]) return;
     lang = next;
+    lineGoneShow(null);
     raCancel(); raLook(false);
     glClose(false);
     if (state.hint && state.hint.ctl) state.hint.ctl.abort();
@@ -53690,6 +53937,8 @@ StepCheckBoot.add("app.js", (function () {
     Array.prototype.forEach.call(document.querySelectorAll('[data-boot-wait]'), function (el) { el.disabled = false; el.removeAttribute('data-boot-wait'); });
     teacherInit();
     schoolInit();
+    lineCutInit();
+    stripInit();
     $('btn-check').addEventListener('click', function () { runCheck(); });
     $('btn-next').addEventListener('click', nextPress);
     $('keys-show').addEventListener('mousedown', function (e) { e.preventDefault(); });

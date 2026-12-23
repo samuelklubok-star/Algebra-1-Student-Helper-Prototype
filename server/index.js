@@ -234,6 +234,8 @@ function createServer(options) {
   };
   // school mode (SCHOOL_MODE=on, build step 4): the page is sent with the school meta line, the coach answers nothing
   const schoolPage = (html) => Buffer.from(schoolHtml(html.toString('utf8')), 'utf8');
+  // class totals on (step Q8): the page's head says so, so "Join a class" is in its header from the start
+  const classesPage = (html) => { const text = html.toString('utf8'); return /<head[\s>]/i.test(text) ? Buffer.from(metaHtml(text, 'stepcheck-classes'), 'utf8') : html; };
   // No third party (trial step 1): each page is sent with its fonts and math.js from this server (/fonts/, /math.js,
   // read from dist/school/), so no outside host sees a student's address and a web filter can't block half the page.
   // o.selfHost false sends the page as built. With dist/school/fonts.css missing (no build yet) the page goes as built.
@@ -407,7 +409,7 @@ function createServer(options) {
       const site = String(req.headers['sec-fetch-site'] || '').toLowerCase();
       if (site === 'cross-site' || site === 'same-site') { send(res, 403, { error: 'forbidden' }); done(403); return; }
     }
-    if (url === '/' || url === '/index.html') { servePage(req, res, page, {}, done, (html) => { const out = selfHosted(html); return o.school ? schoolPage(out) : out; }); return; }
+    if (url === '/' || url === '/index.html') { servePage(req, res, page, {}, done, (html) => { const out = selfHosted(html), sent = o.school ? schoolPage(out) : out; return classes ? classesPage(sent) : sent; }); return; }
     if (url === '/math.js' || url.indexOf('/fonts/') === 0) { serveAsset(req, res, url, done); return; }
     if (url === '/teacher' && classes) {
       // frame-ancestors keeps other sites from framing the delete button
@@ -466,10 +468,13 @@ function createServer(options) {
 // once as it starts (src/app.js SCHOOL). Added right after <head> (or at the start when there is none); a page that has
 // it already is left as it is.
 const SCHOOL_META = '<meta name="stepcheck-school" content="on">';
-function schoolHtml(html) {
-  if (/<meta\s+name="stepcheck-school"/i.test(html)) return html;
-  const m = /<head[^>]*>/i.exec(html);
-  return m ? html.slice(0, m.index + m[0].length) + SCHOOL_META + html.slice(m.index + m[0].length) : SCHOOL_META + html;
+function schoolHtml(html) { return metaHtml(html, 'stepcheck-school'); }
+// The same for class totals (step Q8): <meta name="stepcheck-classes" content="on">, so "Join a class" is in the page's
+// header from the start and moves nothing when the status answer comes (src/app.js initClasses).
+function metaHtml(html, name) {
+  if (new RegExp('<meta\\s+name="' + name + '"', 'i').test(html)) return html;
+  const line = '<meta name="' + name + '" content="on">', m = /<head[^>]*>/i.exec(html);
+  return m ? html.slice(0, m.index + m[0].length) + line + html.slice(m.index + m[0].length) : line + html;
 }
 
 // The repo root's .env as plain values ({} when there is none): parsed, not loaded, so nothing global changes.
