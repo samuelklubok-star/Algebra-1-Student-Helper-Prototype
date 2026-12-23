@@ -294,6 +294,43 @@ let clProblems = 0, clPicked = 0;
   console.log(`  classify: ${clPicked} of ${clProblems} bank problems get a balanced set`);
 }
 
+// ---------------------------------------------------------------- a line whose answer is words, in Spanish (step A2)
+// The Spanish page shows a problem's own lines (the sample, a Quick review's worked lines, "Find the mistake", the full
+// solution, an example's step) through esLine: "median = 13" is "mediana = 13", "geometric" is "geométrica". The engine
+// reads the Spanish lines the same way, line by line, and no English answer word is left in one.
+{
+  const TS = require('../src/strings.js').es, WORDS = { none: TS['warm-ans-none'], all: TS['warm-ans-all'], noneReal: TS['sol-ans-none-real'] };
+  const EN = /\b(?:median|mean|mode|range|through|and|line|open|closed|arithmetic|geometric|neither|rational|irrational|linear|exponential|positive|negative|weak|strong|moderate|left|right|up|down|solid|dashed|function|not|yes|above|below|lower|upper|half|min|max|solutions?|all|numbers|domain|zeros|intercept|vertex|axis|dot|at|increasing|decreasing|maximum|minimum|asymptote|rise|run|test|shaded)\b/i;
+  const sig = (r) => JSON.stringify([r.ok, r.state, r.firstWrong, (r.lines || []).map((L) => [L.status, (L.tags || []).join()])]);
+  let read = 0, inWords = 0;
+  const left = [], differ = [];
+  D.problems.forEach((p) => {
+    const text = p.target || p.text, P = S.analyzeProblem(text), o = p.story ? { word: true } : undefined;
+    [p.sample, p.solution].forEach((lines) => {
+      if (!lines || !P.ok || P.kind === 'interpret') return;
+      read++;
+      const es = lines.map((l) => X.esLine(l, P, WORDS));
+      es.forEach((l) => { if (EN.test(l)) left.push(p.id + ': ' + l); });
+      if (es.join('\n') === lines.join('\n')) return;
+      inWords++;
+      if (sig(S.check(text, lines, o)) !== sig(S.check(text, es, o))) differ.push(p.id + ': ' + es.join(' / '));
+    });
+  });
+  ok(read > 2500 && inWords > 350, `esLine: ${read} samples and solutions read, ${inWords} with an answer in words`);
+  ok(!left.length, `esLine leaves no English answer word (${left.slice(0, 4).join('; ')})`);
+  ok(!differ.length, `the engine reads each Spanish line as it reads the English one (${differ.slice(0, 4).join('; ')})`);
+  const said = [['median = 13', 'Find the median of 20, 2, 5, 16, 13.', 'mediana = 13'], ['geometric', 'Is the sequence 6, 12, 24, 48, … arithmetic or geometric?', 'geométrica'], ['neither', 'Is the sequence 7, 10, 14, 19, … arithmetic, geometric, or neither?', 'ninguna de las dos'],
+    ['no solution', 'Solve 2x + 1 = 2x + 5', WORDS.none], ['2x = 4', 'Solve 2x + 1 = 5', '2x = 4']];
+  ok(said.every((x) => X.esLine(x[0], x[1], WORDS) === x[2]), `esLine by hand: ${said.map((x) => X.esLine(x[0], x[1], WORDS)).join(' | ')}`);
+  Object.keys(EX.skills).forEach((id) => EX.skills[id].forEach((ex, i) => ex.steps.forEach((st, j) => {
+    const P = S.analyzeProblem(ex.problem);
+    if (!P.ok || ex.check === 'second' || P.kind === 'interpret') return;
+    const l = st.lineEs || X.esLine(st.line, P, WORDS);
+    ok(!EN.test(l), `${id} ${i}: step ${j + 1} "${l}" has no English word on the Spanish page`);
+  })));
+  console.log(`  a line in words: ${inWords} samples and solutions read the same in Spanish`);
+}
+
 // a problem that is itself an example: the other two still fit; a typed problem with no skill example: null
 {
   const P = S.analyzeProblem('Solve 2x + 3 = 11'), pk = X.pick(['lin-two-step'], P, {});

@@ -423,7 +423,21 @@
     if (!/(^|[^A-Za-z])y(?![A-Za-z])/.test(s)) s = s.replace(/(\s)and(?=\s)/g, '$1y');
     return s;
   }
-  function mathLine(text) { return mathNodes(esWords(text)); }
+  // with its problem given, a line whose answer is words is in Spanish too: "median = 5" as "mediana = 5", "geometric" as
+  // "geométrica" (src/examples.js esLine: the words the engine reads the same way). A Quick review's worked lines, the
+  // sample's lines, "Find the mistake", the full solution and an example's step
+  function pageLine(text, problem) {
+    if (lang !== 'es' || !problem || !EXM || !EXM.esLine) return text;
+    try { return EXM.esLine(text, problem, { none: t('warm-ans-none'), all: t('warm-ans-all'), noneReal: t('sol-ans-none-real') }); } catch (e) { return text; }
+  }
+  function mathLine(text, problem) { return mathNodes(esWords(pageLine(text, problem))); }
+  // the sample's lines as the page puts them on the sheet, and whether a line is one of them (in either language: the
+  // page's language can change while the sample is on the sheet)
+  function sampleLines(p) { return p.sample.map(function (y) { return pageLine(y, p.target || p.text); }); }
+  function sampleHas(p, raw, i) {
+    var es = lang === 'es' ? sampleLines(p) : [];
+    return p.sample.some(function (y, k) { return (i == null || k === i) && (sameRaw(raw, y) || (es.length && sameRaw(raw, es[k]))); });
+  }
   function problemNodes(text, textEs, opts) {
     var inN = inProblemNodes(text, opts);   // a meaning question (Part 4, item 14): the question and its choices, no markup
     if (inN) return inN;
@@ -2898,7 +2912,7 @@
     (ex.steps || []).forEach(function (st, i) {
       var li = h('li', null);
       if (typeof st === 'string') { li.appendChild(lc ? lostLine(mathLine(st), st, lc, i, li) : mathLine(st)); ol.appendChild(li); return; }
-      var shown = lang === 'es' && st.lineEs ? st.lineEs : st.line;
+      var shown = lang === 'es' && st.lineEs ? st.lineEs : pageLine(st.line, ex.problem);
       li.appendChild(h('div', { class: 'exm-line' }, lc ? lostLine(mathLine(shown), shown, lc, i, li) : mathLine(shown)));
       li.appendChild(h('p', { class: 'ex-move' }, h('span', { class: 'ex-tag', text: t('nx-move-tag') }), ' ' + moveName(st.move)));
       li.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(lang === 'es' && st.whyEs ? st.whyEs : st.why, true)));
@@ -3418,21 +3432,8 @@
     } catch (e) { return null; }
     // a graph phrase (function notation, extension 12) in the page's language: "left 7" is "izquierda 7"
     var phrase = r.problem.kind === 'func' && r.problem.mode === 'compare' && S.funcPhrase;
-    // a graph answer line (Part 4, extension 6) in Spanish words on the Spanish page: "dashed line …" is "línea discontinua …"
-    var gphrase = r.problem.kind === 'graph' && lang === 'es' && S.graphPhrase;
-    // a data answer line (extension 13) the same way: "median = 5" is "mediana = 5", "IQR = 5" is "RIC = 5"
-    var dphrase = r.problem.kind === 'data' && lang === 'es' && S.dataPhrase;
-    // a word answer line ("no solution", a classification's word) in Spanish words on the Spanish page
-    var wordEs = function (st) {
-      if (lang !== 'es') return null;
-      var w = String(st).trim().toLowerCase();
-      if (w === 'no solution') return t('warm-ans-none');
-      if (w === 'all real numbers' || w === 'infinitely many solutions') return t('warm-ans-all');
-      if (w === 'no real solution') return t('sol-ans-none-real');
-      var cl = r.problem.kind === 'classify' && r.problem.classify;
-      return cl && w === String(cl.answer).toLowerCase() && cl.answerEs ? cl.answerEs : null;
-    };
-    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || (gphrase && S.graphPhrase(st, 'es')) || (dphrase && S.dataPhrase(st, 'es')) || wordEs(st) || st; }) };
+    // any other answer in words ("median = 5", "no solution", a classification's word) in Spanish on the Spanish page
+    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || pageLine(st, r.problem); }) };
   }
 
   function catalogText() { return D.mistakes.map(function (m) { return '- ' + m.id + ': ' + m.label; }).join('\n'); }
@@ -3757,7 +3758,7 @@
     var own = r.lines.filter(function (L, i) {
       var raw = String(L.raw || ''), n = String(S.normalize(raw)).replace(/\s+/g, '');
       if (!n || (given && i === 0) || n === body) return false;
-      if (A && A.sample && p.sample && p.sample.some(function (y) { return sameRaw(raw, y); })) return false;
+      if (A && A.sample && p.sample && sampleHas(p, raw)) return false;
       return true;
     });
     return own.length === 1;
@@ -3774,7 +3775,7 @@
     try {
       var lines = nmLines(r), skip = [], given = sh && sh.help.some(function (x) { return x.kind === 'partial'; });
       var p = A && A.sample && bankTopic() ? practice(state.problemId) : null;
-      if (p && p.sample) lines.forEach(function (x, i) { if (p.sample.some(function (y) { return sameRaw(x, y); })) skip.push(i); });
+      if (p && p.sample) lines.forEach(function (x, i) { if (sampleHas(p, x)) skip.push(i); });
       var d = NX.doneStep(r.problem, lines, { word: !!wordProblem(), from: given ? 2 : 1, skip: skip });
       // doneStep counts the math lines alone: its line number back to the line's number on screen (a note line before
       // it, "subtract 7 from both sides", is a line the student sees and counts)
@@ -10122,14 +10123,17 @@
     var text = inp.value;
     FMS.fix = text;
     if (!text.trim()) { inp.focus(); return; }
+    // a line of the work as the Spanish page shows it ("mediana = 5") is that line ("median = 5"): said again, it is not a fix
+    var said = text, shownAs = lang === 'es' ? v0.lines.filter(function (L) { return fmSameLine(text, pageLine(L.text, fmProblem(v0).text)); })[0] : null;
+    if (shownAs) said = shownAs.text;
     // the box starts with the line as written: checked unchanged, it is not a try
-    if (fmSameLine(text, v0.lines[v0.slip - 1].text)) {
+    if (fmSameLine(said, v0.lines[v0.slip - 1].text)) {
       FMS.note = { key: 'find-fix-change', params: { n: v0.slip } }; FMS.engine = '';
       fmRender('#find-fix');
       pathStatus(fmWords(FMS.note));
       return;
     }
-    var out = fmSend({ type: 'fix', text: text }), v = fmView();
+    var out = fmSend({ type: 'fix', text: said }), v = fmView();
     if (!v || !out.changed) return;
     if (out.fx.fixed) { FMS.typed = text; fmCountSolve(); }
     fmRender(v.phase === 'fix' ? '#find-fix' : '#find-step');
@@ -10271,9 +10275,9 @@
     var ol = h('ol', { class: 'find-lines', id: 'find-lines', 'aria-labelledby': 'find-intro' });
     v.lines.forEach(function (L) {
       var mark = L.mark === 'slip' ? t('find-mark-slip') : L.mark === 'checks-out' ? t('find-mark-ok') : L.mark === 'after' ? t('find-mark-after') : '';
-      var inner = [h('span', { class: 'find-line__no', 'aria-hidden': 'true', text: String(L.n) }), h('span', { class: 'find-line__text' }, mathLine(L.text)),
+      var inner = [h('span', { class: 'find-line__no', 'aria-hidden': 'true', text: String(L.n) }), h('span', { class: 'find-line__text' }, mathLine(L.text, X.text)),
         mark ? h('span', { class: 'find-line__mark' }, icon(L.mark === 'slip' ? 'look' : L.mark === 'checks-out' ? 'check' : 'pending'), h('span', { text: mark })) : null];
-      var label = t('find-line', { n: L.n, line: L.text }) + (mark ? ', ' + mark : '');
+      var label = t('find-line', { n: L.n, line: pageLine(L.text, X.text) }) + (mark ? ', ' + mark : '');
       if (v.phase === 'spot') {
         ol.appendChild(h('li', null, h('button', { type: 'button', class: 'find-line', id: 'find-line-' + L.n, 'data-line': String(L.n), 'data-mark': L.mark || '', 'aria-label': label,
           'aria-disabled': L.tappable ? null : 'true', onclick: L.tappable ? function () { fmTap(L.n - 1); } : null }, inner)));
@@ -10342,7 +10346,7 @@
       if (hintText && !fmSafe(v, hintText)) hintText = '';
       if (hintText) box.appendChild(h('div', { class: 'hint find-hint', id: 'find-hint', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('find-hint-tag') }), glMark(h('p', { class: 'hint-text' }, mathNodes(hintText, true)), glData(X.text, p ? p.skills : null))));
       var inp = h('input', { type: 'text', id: 'find-fix', class: 'warm-input find-fix', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });   // no description: the feedback is said once, by the status region (fmAnnounce)
-      inp.value = FMS.fix == null ? v.lines[n - 1].text : FMS.fix;   // it starts as the line was written: change the part that slipped
+      inp.value = FMS.fix == null ? pageLine(v.lines[n - 1].text, X.text) : FMS.fix;   // it starts as the line was written: change the part that slipped
       inp.addEventListener('input', function () { FMS.fix = inp.value; });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fmFix(); } });
       box.appendChild(inp);
@@ -10363,9 +10367,9 @@
     var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
     var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;   // fixed alone: the student's own line
     box.appendChild(h('div', { class: 'find-side', id: 'find-side', role: 'group', 'aria-labelledby': 'find-step', 'data-shown': side.shown ? 'true' : 'false' },
-      h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(side.slip.line)),
+      h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(side.slip.line, X.text)),
         mv ? h('p', { class: 'find-side__move', text: mv }) : null, h('p', { class: 'find-side__what', text: fmLabel(v, side.slip.mistake, true) })),
-      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine)),
+      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine, X.text)),
         mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
     fmPicture(box, v, X);
     if (pace) {   // a change of pace: one way on, back to the session
@@ -10755,7 +10759,7 @@
       (f.worked || []).forEach(function (w) {
         var mv = rvMoveName(w.move);
         ol.appendChild(h('li', { class: 'rv-worked__row', 'data-line': String(w.n), 'data-move': w.move || null },
-          h('span', { class: 'rv-worked__n', text: t('rv-worked-line', { n: w.n }) }), h('span', { class: 'rv-worked__line' }, mathLine(w.line)),
+          h('span', { class: 'rv-worked__n', text: t('rv-worked-line', { n: w.n }) }), h('span', { class: 'rv-worked__line' }, mathLine(w.line, p && (p.target || p.text))),
           mv ? h('span', { class: 'rv-worked__move', text: t('rv-worked-move', { move: mv }) }) : null));
       });
       box.appendChild(ol);
@@ -12144,8 +12148,8 @@
   function inSampleOnSheet() {
     var p = bankTopic() ? practice(state.problemId) : null;
     if (!p || !p.sample || !state.sampleShown) return false;
-    var a = state.lines.filter(function (x) { return String(x || '').trim(); }), b = p.sample;
-    return a.length === b.length && a.every(function (x, i) { return sameRaw(x, b[i]); });
+    var a = state.lines.filter(function (x) { return String(x || '').trim(); });
+    return a.length === p.sample.length && a.every(function (x, i) { return sampleHas(p, x, i); });
   }
   // a check of a meaning question: the pick it made (in order) and whether a pick before the key was not the key
   function inNoteCheck(r) {
@@ -12810,7 +12814,7 @@
     var ol = h('ol', { class: 'exm-steps' });
     (ex.steps || []).forEach(function (s) {
       if (typeof s === 'string') { ol.appendChild(h('li', null, mathLine(s))); return; }
-      ol.appendChild(h('li', null, h('span', { class: 'exm-line' }, mathLine(lang === 'es' && s.lineEs ? s.lineEs : s.line)), s.move ? h('span', { class: 'nm-mini__move' }, ' · ' + moveName(s.move)) : null));
+      ol.appendChild(h('li', null, h('span', { class: 'exm-line' }, mathLine(lang === 'es' && s.lineEs ? s.lineEs : s.line, ex.problem)), s.move ? h('span', { class: 'nm-mini__move' }, ' · ' + moveName(s.move)) : null));
     });
     card.appendChild(ol);
     return card;
@@ -15592,7 +15596,7 @@
       li.appendChild(h('p', { class: 'print-find-problem' }, it.word ? h('span', { text: problemWords(p).story }) : problemNodes(it.text, p.text === it.text ? p.textEs : null)));
       li.appendChild(h('p', { text: t('find-intro') }));
       var lines = h('ol', { class: 'print-find-lines' });
-      it.lines.forEach(function (text, k) { lines.appendChild(h('li', { 'data-line': String(k + 1) }, h('span', { class: 'print-find-no', text: t('pr-line', { n: k + 1 }) + ' ' }), mathLine(text))); });
+      it.lines.forEach(function (text, k) { lines.appendChild(h('li', { 'data-line': String(k + 1) }, h('span', { class: 'print-find-no', text: t('pr-line', { n: k + 1 }) + ' ' }), mathLine(text, it.text))); });
       li.appendChild(lines);
       li.appendChild(h('p', { class: 'print-find-q' }, h('span', { text: t('pr-find-which') + ' ' }), h('span', { class: 'print-blank' })));
       li.appendChild(h('p', { class: 'print-find-q', text: t('pr-find-what') }));
@@ -16419,9 +16423,10 @@
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
       if (!p || !bankTopic()) return;
-      var mine = state.lines.filter(function (x) { return String(x).trim(); }).length && state.lines.join('\n').trim() !== p.sample.join('\n').trim()
+      var work = sampleLines(p);
+      var mine = state.lines.filter(function (x) { return String(x).trim(); }).length && state.lines.join('\n').trim() !== work.join('\n').trim()
         ? { key: problemKey(), lines: state.lines.slice(), sample: !!(state.attempt && state.attempt.sample) } : null;
-      resetWork(p.sample, true);
+      resetWork(work, true);
       renderAll();
       if (mine) sampleUndoShow(mine);
     });

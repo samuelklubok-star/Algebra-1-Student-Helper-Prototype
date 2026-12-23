@@ -27,6 +27,7 @@
  *   choiceKey(text)     a pick-one-of-3-or-4 question as its question plus the set of its choices (a reordered copy is the
  *                       same key; fits() compares by it too), or null
  *   esProblem(text)     the problem's words in Spanish (the verb, "for x =" and a rounding phrase at the end)
+ *   esLine(line, P, words)  a work line whose answer is words ("median = 5", "geometric") in Spanish; any other as it is
  *                       (a meaning question, extension 9 of Part 4: its own Spanish part, markup kept, StepCheck.interpretText)
  *   esFunc(text)        a problem in function notation in Spanish (extension 12: "and", "Write g(x)", "Simplify g(x)
  *                       for", "If …, find k", the graph question), the rules and the math kept as written
@@ -260,6 +261,24 @@
       .replace(/\s+by completing the square\s*$/i, ' completando el cuadrado');
     return out + tail;
   }
+  // One line of a problem's own work (its solution, its sample, an example's step) in Spanish: an answer in words
+  // ("median = 5", "through (3, 0) and (3, 3)", "geometric", "left 7") in the Spanish words the engine reads the same
+  // way (test/examples.js checks every problem's lines); any other line as it is. problem: its text or its
+  // analyzeProblem; words: the page's own Spanish for the three answers of an equation ({ none, all, noneReal }).
+  var CLASS_ES = { rational: 'racional', irrational: 'irracional', linear: 'lineal', exponential: 'exponencial', arithmetic: 'aritmética', geometric: 'geométrica', neither: 'ninguna de las dos',
+    'function': 'función', 'a function': 'una función', 'not a function': 'no es función', yes: 'sí', no: 'no', mean: 'media', median: 'mediana', iqr: 'rango intercuartil', 'standard deviation': 'desviación estándar' };
+  function esLine(line, problem, words) {
+    var st = String(line), w = st.trim().toLowerCase(), P = problem, out = null;
+    if (typeof P === 'string') { try { P = S.analyzeProblem(P); } catch (e) { P = null; } }
+    if (!P || !P.ok) return st;
+    if (P.kind === 'graph') out = S.graphPhrase(st, 'es') || st.replace(/^rise =/i, 'subida =').replace(/^run =/i, 'avance =').replace(/^test (?=\()/i, 'prueba ');
+    else if (P.kind === 'vertex-point') out = st.replace(/, maximum$/i, ', máximo').replace(/, minimum$/i, ', mínimo');
+    else if (P.kind === 'data') out = S.dataPhrase(st, 'es');
+    else if (P.kind === 'func') out = P.mode === 'compare' ? S.funcPhrase(st, 'es') : null;
+    else if (P.kind === 'classify') out = CLASS_ES.hasOwnProperty(w) ? CLASS_ES[w] : null;
+    else if (words) out = w === 'no solution' ? words.none : w === 'all real numbers' || w === 'infinitely many solutions' ? words.all : w === 'no real solution' ? words.noneReal : null;
+    return out || st;
+  }
   // the problem as the example shows it in one language: an example that carries its Spanish words (problemEs, an
   // expression from words) shows them; any other gets its verb translated
   function problemIn(ex, lang) { return lang === 'es' ? (ex.problemEs || esProblem(ex.problem)) : ex.problem; }
@@ -277,7 +296,7 @@
     var shown = S && S.interpretShow ? S.interpretShow(ex.problem, lang) : null;
     var out = shown ? [shown.stem].concat(shown.options.map(function (o) { return o.text; })) : [problemIn(ex, lang)];
     if (ex.story) out.push(lang === 'es' && ex.storyEs ? ex.storyEs : ex.story);
-    (ex.steps || []).forEach(function (st) { out.push(lang === 'es' && st.lineEs ? st.lineEs : st.line); out.push(lang === 'es' && st.whyEs ? st.whyEs : st.why); });
+    (ex.steps || []).forEach(function (st) { out.push(lang === 'es' ? st.lineEs || esLine(st.line, ex.problem) : st.line); out.push(lang === 'es' && st.whyEs ? st.whyEs : st.why); });
     return out;
   }
   function norm(s) { try { return S.normalize(String(s || '')).replace(/\s+/g, ''); } catch (e) { return String(s || '').replace(/\s+/g, ''); } }
@@ -495,6 +514,7 @@
     dropped: dropped,
     lines: lines,
     esProblem: esProblem,
+    esLine: esLine,
     esFunc: esFunc,
     problemIn: problemIn,
     wordsOf: wordsOf,
