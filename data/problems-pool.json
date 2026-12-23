@@ -13050,15 +13050,15 @@
    ],
    "title": "A slope of zero",
    "titleEs": "Una pendiente de cero",
-   "story": "A line with slope 0 passes through (−2, 8) and (3, k). What is k?",
-   "storyEs": "Una recta de pendiente 0 pasa por (−2, 8) y (3, k). ¿Cuánto vale k?",
-   "target": "Simplify 8 + 0(3 − (−2))",
+   "story": "A line with slope 0 passes through (−2, 8) and (3, k + 4). What is k?",
+   "storyEs": "Una recta de pendiente 0 pasa por (−2, 8) y (3, k + 4). ¿Cuánto vale k?",
+   "target": "Solve k + 4 = 8",
    "sample": [
-    "−2"
+    "k + 4 = −2"
    ],
    "solution": [
-    "8 + 0",
-    "8"
+    "k + 4 = 8",
+    "k = 4"
    ],
    "mistake": "word-setup",
    "plant": 0,
@@ -13074,15 +13074,15 @@
    ],
    "title": "A slope that is undefined",
    "titleEs": "Una pendiente que no está definida",
-   "story": "The slope of the line through (−5, 4) and (k, 8) is undefined. What is k?",
-   "storyEs": "La pendiente de la recta que pasa por (−5, 4) y (k, 8) no está definida. ¿Cuánto vale k?",
-   "target": "Simplify −5 + 0(8 − 4)",
+   "story": "The slope of the line through (−5, 4) and (k − 7, 8) is undefined. What is k?",
+   "storyEs": "La pendiente de la recta que pasa por (−5, 4) y (k − 7, 8) no está definida. ¿Cuánto vale k?",
+   "target": "Solve k − 7 = −5",
    "sample": [
-    "8"
+    "k − 7 = 8"
    ],
    "solution": [
-    "−5 + 0",
-    "−5"
+    "k − 7 = −5",
+    "k = 2"
    ],
    "mistake": "word-setup",
    "plant": 0,
@@ -13211,15 +13211,16 @@
    ],
    "title": "Two lines that cross",
    "titleEs": "Dos rectas que se cruzan",
-   "story": "A vertical line and a horizontal line cross at (7, −4). The vertical line also passes through (k, 1). What is k?",
-   "storyEs": "Una recta vertical y una horizontal se cruzan en (7, −4). La recta vertical también pasa por (k, 1). ¿Cuánto vale k?",
-   "target": "Simplify 7 + 0(1 − (−4))",
+   "story": "A vertical line and a horizontal line cross at (7, −4). The vertical line also passes through (2k + 3, 1). What is k?",
+   "storyEs": "Una recta vertical y una horizontal se cruzan en (7, −4). La recta vertical también pasa por (2k + 3, 1). ¿Cuánto vale k?",
+   "target": "Solve 2k + 3 = 7",
    "sample": [
-    "−4"
+    "2k + 3 = −4"
    ],
    "solution": [
-    "7 + 0",
-    "7"
+    "2k + 3 = 7",
+    "2k = 4",
+    "k = 2"
    ],
    "mistake": "word-setup",
    "plant": 0,

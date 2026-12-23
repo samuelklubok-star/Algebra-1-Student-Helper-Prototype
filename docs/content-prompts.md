@@ -89,6 +89,10 @@ five branches have none yet.
    - These skills' check-up questions asked in words carry `ask: true` (the generator writes it), so the quick check-up
      may show them; it shows no other story. One that a quick check-up card can show stays within 170 characters
      (`test/diagnostic.js`).
+   - Every worked line says something. A question whose answer is read straight off it ("slope 0 through (−2, 8) and
+     (3, k)") has no work, and "8 + 0" is not a step: make the work real ("(3, k + 4)", so `k + 4 = 8` says both points
+     have the same y). `test/content.js` refuses a line that adds 0, multiplies by 0 or 1 with no reason in the question,
+     or says the line before again, in every problem and example.
    - When a student can fairly write a value the story gives or leads to on its own line, the target says so in markup
      the page never shows: `[uses 18, 3]` after the target. Read `readUses` in `src/engine.js` first.
 

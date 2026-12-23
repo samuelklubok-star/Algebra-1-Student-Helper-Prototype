@@ -1887,15 +1887,21 @@
    },
    {
     "level": "harder",
-    "problem": "Simplify −17 + 0(23 − 12)",
-    "story": "A line with slope 0 passes through (12, −17) and (23, k). What is k?",
-    "storyEs": "Una recta de pendiente 0 pasa por (12, −17) y (23, k). ¿Cuánto vale k?",
+    "problem": "Solve k + 6 = −17",
+    "story": "A line with slope 0 passes through (12, −17) and (23, k + 6). What is k?",
+    "storyEs": "Una recta de pendiente 0 pasa por (12, −17) y (23, k + 6). ¿Cuánto vale k?",
     "steps": [
      {
-      "line": "−17",
-      "move": "compare",
-      "why": "Slope 0 means the line is flat, so y is the same at every point.",
-      "whyEs": "Pendiente 0 quiere decir que la recta es plana, así que y es igual en todos los puntos."
+      "line": "k + 6 = −17",
+      "move": "write-equation",
+      "why": "Slope 0 means the line is flat, so both points have the same y.",
+      "whyEs": "Pendiente 0 quiere decir que la recta es plana, así que los dos puntos tienen la misma y."
+     },
+     {
+      "line": "k = −23",
+      "move": "undo-add-sub",
+      "why": "Take 6 away from both sides to get k alone.",
+      "whyEs": "Resta 6 de los dos lados para dejar k sola."
      }
     ],
     "pool": true

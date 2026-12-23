@@ -486,6 +486,20 @@ T['linf-slope-points'].examples = [
 ];
 
 const sideOf = (v, r, lo, hi) => { let k = ri(r, lo, hi); while (k === v) k = ri(r, lo, hi); return k; };
+// the missing coordinate is k + 5 or 2k + 1, never k alone: with k alone the answer is read off the question and the work
+// has nothing to say ("8 + 0"). Its number comes from the numbers already drawn (seed), so no later draw moves. v is what
+// the coordinate equals, o the number the planted slip takes in its place, and no the question's numbers: k is none of
+// them, and the slip is no other slip by chance (an operation turned round, the two numbers swapped, a product)
+function hidden(seed, v, o, no, ms) {
+  for (const top of [12, 22]) for (const m of ms || [1]) for (let i = 0; i < top; i++) {   // (small numbers first)
+    const j = (seed + i) % top, c = (j % 2 ? -1 : 1) * (2 + (j >> 1)), k = (v - c) / m, slip = (o - c) / m;
+    if (!Number.isInteger(k) || Math.abs(k) < 2 || Math.abs(k) > 18 || no.some((x) => Math.abs(x) === Math.abs(k)) || no.includes(c)) continue;
+    if (Math.abs(o - v) === 2 * Math.abs(c) || c * slip + m === v || m * c * slip === v || m * (slip + c) === v || slip === -k || Math.abs(slip) < 2) continue;
+    const e = `${m > 1 ? m : ''}k ${c > 0 ? '+' : M} ${Math.abs(c)}`;
+    return { e, solution: [`${e} = ${n(v)}`].concat(m > 1 ? [`${m}k = ${n(v - c)}`] : [], [`k = ${n(k)}`]) };
+  }
+  return null;
+}
 T['linf-horizontal-vertical'] = [
   { name: 'graph an x line', level: 1, topic: 'linear', own: true, moves: ['graph'], make(r) {
     const a = nz(r, -9, 9), k = ri(r, 2, 5);
@@ -504,15 +518,17 @@ T['linf-horizontal-vertical'] = [
         why: v ? 'x never changes, so the line goes straight up. The change in x is 0, and nothing can be divided by 0.' : 'y never changes, so the line is flat. A change of 0 in y gives a slope of 0.',
         whyEs: v ? 'x nunca cambia, así que la recta va hacia arriba. El cambio en x es 0, y no se puede dividir entre 0.' : 'y nunca cambia, así que la recta es plana. Un cambio de 0 en y da una pendiente de 0.' });
   } },
-  { name: 'slope zero, a point missing', level: 2, topic: 'word', word: true, own: true, moves: ['compare', 'simplify-number'], make(r) {
+  { name: 'slope zero, a point missing', level: 2, topic: 'word', word: true, own: true, moves: ['write-equation', 'undo-add-sub'], make(r) {
     const x1 = nz(r, -7, 7), x2 = x1 + ri(r, 2, 8), y = nz(r, -9, 9); if (Math.abs(x1) === Math.abs(y) || Math.abs(x2) === Math.abs(y) || !x2) return null;
-    return ask('A slope of zero', 'Una pendiente de cero', `A line with slope 0 passes through ${pt(x1, y)} and (${n(x2)}, k). What is k?`, `Una recta de pendiente 0 pasa por ${pt(x1, y)} y (${n(x2)}, k). ¿Cuánto vale k?`,
-      `Simplify ${n(y)} + 0(${rise(x2, x1)})`, [`${n(y)} + 0`, n(y)], [n(x1)], 'word-setup');
+    const h = hidden(3 * Math.abs(x1) + x2 + 20 + Math.abs(y), y, x1, [x1, x2, y]); if (!h) return null;   // (slope 0: both points have the same y)
+    return ask('A slope of zero', 'Una pendiente de cero', `A line with slope 0 passes through ${pt(x1, y)} and (${n(x2)}, ${h.e}). What is k?`, `Una recta de pendiente 0 pasa por ${pt(x1, y)} y (${n(x2)}, ${h.e}). ¿Cuánto vale k?`,
+      `Solve ${h.solution[0]}`, h.solution, [`${h.e} = ${n(x1)}`], 'word-setup');
   } },
-  { name: 'slope undefined, a point missing', level: 2, topic: 'word', word: true, own: true, moves: ['compare', 'simplify-number'], make(r) {
+  { name: 'slope undefined, a point missing', level: 2, topic: 'word', word: true, own: true, moves: ['write-equation', 'undo-add-sub'], make(r) {
     const y1 = nz(r, -7, 7), y2 = y1 + ri(r, 2, 8), x = nz(r, -9, 9); if (Math.abs(y1) === Math.abs(x) || Math.abs(y2) === Math.abs(x) || !y2) return null;
-    return ask('A slope that is undefined', 'Una pendiente que no está definida', `The slope of the line through ${pt(x, y1)} and (k, ${n(y2)}) is undefined. What is k?`, `La pendiente de la recta que pasa por ${pt(x, y1)} y (k, ${n(y2)}) no está definida. ¿Cuánto vale k?`,
-      `Simplify ${n(x)} + 0(${rise(y2, y1)})`, [`${n(x)} + 0`, n(x)], [n(y2)], 'word-setup');
+    const h = hidden(3 * Math.abs(y1) + y2 + 20 + Math.abs(x), x, y2, [y1, y2, x]); if (!h) return null;   // (undefined slope: both points have the same x)
+    return ask('A slope that is undefined', 'Una pendiente que no está definida', `The slope of the line through ${pt(x, y1)} and (${h.e}, ${n(y2)}) is undefined. What is k?`, `La pendiente de la recta que pasa por ${pt(x, y1)} y (${h.e}, ${n(y2)}) no está definida. ¿Cuánto vale k?`,
+      `Solve ${h.solution[0]}`, h.solution, [`${h.e} = ${n(y2)}`], 'word-setup');
   } },
   { name: 'which equation', level: 2, topic: 'word', word: true, own: true, practiceOnly: true, moves: ['compare', 'interpret'], make(r) {
     const v = r() < 0.5, a = nz(r, -9, 9), b = sideOf(a, r, 1, 9); if (Math.abs(a) === b) return null;
@@ -525,10 +541,11 @@ T['linf-horizontal-vertical'] = [
     const x = r() < 0.5, a = nz(r, -9, 9), k = ri(r, 2, 5), v = x ? 'x' : 'y';
     return { text: `Graph ${v} ${a > 0 ? M : '+'} ${Math.abs(a)} = 0.`, solution: [`${v} = ${n(a)}`, x ? `through ${pt(a, 0)} and ${pt(a, k)}` : `through ${pt(0, a)} and ${pt(k, a)}`], sample: [`${v} = ${n(a)}`, x ? `through ${pt(0, a)} and ${pt(k, a)}` : `through ${pt(a, 0)} and ${pt(a, k)}`], mistake: 'coordinates-swapped' };
   } },
-  { name: 'two lines that cross', level: 3, topic: 'word', word: true, own: true, moves: ['compare', 'simplify-number'], make(r) {
+  { name: 'two lines that cross', level: 3, topic: 'word', word: true, own: true, moves: ['write-equation', 'undo-add-sub', 'undo-mult-div'], make(r) {
     const a = nz(r, -9, 9), b = nz(r, -9, 9), o = nz(r, -9, 9), v = r() < 0.5; if (new Set([a, b, o].map(Math.abs)).size !== 3) return null;
-    return ask('Two lines that cross', 'Dos rectas que se cruzan', `A vertical line and a horizontal line cross at ${pt(a, b)}. The ${v ? 'vertical' : 'horizontal'} line also passes through ${v ? `(k, ${n(o)})` : `(${n(o)}, k)`}. What is k?`, `Una recta vertical y una horizontal se cruzan en ${pt(a, b)}. La recta ${v ? 'vertical' : 'horizontal'} también pasa por ${v ? `(k, ${n(o)})` : `(${n(o)}, k)`}. ¿Cuánto vale k?`,
-      `Simplify ${n(v ? a : b)} + 0(${rise(o, v ? b : a)})`, [`${n(v ? a : b)} + 0`, n(v ? a : b)], [n(v ? b : a)], 'word-setup');
+    const h = hidden(3 * Math.abs(a) + Math.abs(b) + Math.abs(o), v ? a : b, v ? b : a, [a, b, o], (a + b) % 2 ? [3, 2] : [2, 3]); if (!h) return null;
+    return ask('Two lines that cross', 'Dos rectas que se cruzan', `A vertical line and a horizontal line cross at ${pt(a, b)}. The ${v ? 'vertical' : 'horizontal'} line also passes through ${v ? `(${h.e}, ${n(o)})` : `(${n(o)}, ${h.e})`}. What is k?`, `Una recta vertical y una horizontal se cruzan en ${pt(a, b)}. La recta ${v ? 'vertical' : 'horizontal'} también pasa por ${v ? `(${h.e}, ${n(o)})` : `(${n(o)}, ${h.e})`}. ¿Cuánto vale k?`,
+      `Solve ${h.solution[0]}`, h.solution, [`${h.e} = ${n(v ? b : a)}`], 'word-setup');
   } },
   { name: 'which slope is undefined', level: 3, topic: 'word', word: true, own: true, practiceOnly: true, moves: ['compare', 'interpret'], make(r) {
     const c = ri(r, 2, 9), v = r() < 0.6, key = v ? `x = ${c}` : `y = ${c}`, near = v ? `y = ${c}` : `x = ${c}`;
@@ -544,8 +561,9 @@ T['linf-horizontal-vertical'].examples = [
   { level: 'typical', problem: 'Graph y = −14.', steps: [
     { line: '(0, −14)', move: 'graph', why: 'Every point on this line has y = −14. This one is on the y-axis.', whyEs: 'Todos los puntos de esta recta tienen y = −14. Este está en el eje y.' },
     { line: 'through (0, −14) and (11, −14)', lineEs: 'por (0, −14) y (11, −14)', move: 'graph', why: 'Keep y at −14 and change x. The line is flat, so its slope is 0.', whyEs: 'Deja y en −14 y cambia x. La recta es plana, así que su pendiente es 0.' }] },
-  { level: 'harder', problem: 'Simplify −17 + 0(23 − 12)', story: 'A line with slope 0 passes through (12, −17) and (23, k). What is k?', storyEs: 'Una recta de pendiente 0 pasa por (12, −17) y (23, k). ¿Cuánto vale k?', steps: [
-    { line: '−17', move: 'compare', why: 'Slope 0 means the line is flat, so y is the same at every point.', whyEs: 'Pendiente 0 quiere decir que la recta es plana, así que y es igual en todos los puntos.' }] }
+  { level: 'harder', problem: 'Solve k + 6 = −17', story: 'A line with slope 0 passes through (12, −17) and (23, k + 6). What is k?', storyEs: 'Una recta de pendiente 0 pasa por (12, −17) y (23, k + 6). ¿Cuánto vale k?', steps: [
+    { line: 'k + 6 = −17', move: 'write-equation', why: 'Slope 0 means the line is flat, so both points have the same y.', whyEs: 'Pendiente 0 quiere decir que la recta es plana, así que los dos puntos tienen la misma y.' },
+    { line: 'k = −23', move: 'undo-add-sub', why: 'Take 6 away from both sides to get k alone.', whyEs: 'Resta 6 de los dos lados para dejar k sola.' }] }
 ];
 
 const at = (m, b, x) => `${m === 1 ? '' : m === -1 ? M : n(m)}(${n(x)}) ${b >= 0 ? '+ ' + b : M + ' ' + -b}`;

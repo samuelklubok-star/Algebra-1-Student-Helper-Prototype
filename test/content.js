@@ -196,6 +196,42 @@ console.log(`  units: ${unitSkills.length} skills, ${complete} complete, ${[...d
   console.log(`  the skill's own question (problems that count + warm-ups): ${table.join(', ')}`);
 }
 
+// ---------------------------------------------------------------- every step says something (step A2)
+// A worked line a student reads (the full solution, "What's next?", an example) that only pads the work teaches nothing:
+// "8 + 0" and then "8" for "a line with slope 0 passes through (−2, 8) and (3, k)". Every practice problem, every worked
+// example and the hidden arithmetic of every check-up question in words: no line says the line before again, none adds,
+// takes away or multiplies by a 0 the question does not hold, and none multiplies by a 1 that comes from nowhere. A 1 has
+// a place when the question writes it, when it stands for x² (a = 1) or for a power of 0 (8700(1) is the model at t = 0),
+// or when the work has just found it (y = 1).
+{
+  const has = (d, s) => new RegExp('(^|[^\\d.,])' + d + '(?![\\d.,]*\\d)').test(s);
+  const padding = (lines, said) => {
+    const L = lines.map(String), N = L.map((l) => l.replace(/[\s*]/g, ''));
+    for (let i = 0; i < L.length; i++) {
+      const from1 = has(1, said) || /(^|[^\d)])[a-z]²/.test(said) || /\^\(?[a-z]/.test(said) || L.slice(0, i).some((l) => /=\s*1$/.test(l));
+      if (i && N[i] === N[i - 1]) return `"${L[i]}" says the line before again`;
+      if (!has(0, said) && /[+−-]\s*0(?![\d.])|(^|[=(\s])0\s*\+/.test(L[i])) return `"${L[i]}" adds or takes away 0`;
+      if (!has(0, said) && /(^|[^\d.)])0\s*(\(|[·*]\s*\d)|[·*]\s*0(?![\d.])/.test(L[i])) return `"${L[i]}" multiplies by 0`;
+      if (!from1 && /[·*]\s*1(?![\d.])|(^|[^\d.])1\s*[·*(]|[\d)]\s*\(1\)(?!\s*[\^²³])/.test(L[i])) return `"${L[i]}" multiplies by 1`;
+    }
+    return null;
+  };
+  // the check can fail: the steps it is here for, and the ones that are fine
+  ok(!!padding(['8 + 0', '8'], 'A line with slope 5 passes through (−2, 8) and (3, k). What is k?') && !!padding(['4 + 0(9 − 2)'], 'What is k?') && !!padding(['3 · 7', '3 · 7', '21'], 'What is k?') && !!padding(['1 · 42', '42'], 'What is k?') && !!padding(['x = 4', 'x = 4'], 'Solve x + 2 = 6'),
+    'padding: adding 0, multiplying by 0 or by 1, and a line said again are all found');
+  ok(!padding(['8700(1)', '8700'], 'A lake has y = 8700(1.08)^t fish. How many fish were there at the start?') && !padding(['(39 − 9)/(6 − 0)', '30/6', '5'], 'f(0) = 9 and f(6) = 39') && !padding(['(−5)² − 4(1)(−7)', '53'], 'the discriminant of x² − 5x − 7 = 0') && !padding(['80 · 1.2', '96'], '20% more than 80') && !padding(['x = 1', '4(1) + 4y = 8', 'y = 1'], 'Solve the system: 4x + 4y = 8 and 2x − 4y = −2'),
+    'padding: the model at 0, a point at x = 0, a = 1, a number that ends in 0 and a value just found are real steps');
+  // slope 0 is a 0 in words: on a horizontal or vertical line the question's own "slope 0" is no reason to add 0
+  const said = (p) => (p.story || p.text).replace(/slope (of )?0/g, 'slope zero');
+  let read = 0;
+  const bad = [], look = (where, lines, words) => { read++; const r = padding(lines, words); if (r) bad.push(where + ': ' + r); };
+  D.problems.forEach((p) => look(p.id, p.solution || [], said(p)));
+  Object.keys(EX.skills).forEach((id) => EX.skills[id].forEach((x) => look(`${id} example (${x.level})`, x.steps.map((st) => st.line), said({ story: x.story, text: x.problem }))));
+  ITEMS.items.filter((it) => it.story).forEach((it) => look(`${it.skill} check-up question "${it.story}"`, [it.text.replace(/^\w+ /, '').replace(/ \[uses .*$| for \w = .*$/, '')], said(it)));
+  ok(read > 2000 && !bad.length, `no worked line only pads the work (${read} read; ${bad.slice(0, 5).join('; ')}${bad.length > 5 ? ' and ' + (bad.length - 5) + ' more' : ''})`);
+  console.log(`  every step says something: ${read} worked solutions, examples and hidden targets read`);
+}
+
 // ---------------------------------------------------------------- the check-up planner with items
 {
   const cat = P.catalog(SKILLS, D.problems, D.typedSkillIds);

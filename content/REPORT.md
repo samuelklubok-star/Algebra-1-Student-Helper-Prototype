@@ -1154,8 +1154,9 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
 - **linf-horizontal-vertical**, typical: Graph y = −14.
   - (0, −14) (graph: Every point on this line has y = −14. This one is on the y-axis. / Todos los puntos de esta recta tienen y = −14. Este está en el eje y.)
   - through (0, −14) and (11, −14) (graph: Keep y at −14 and change x. The line is flat, so its slope is 0. / Deja y en −14 y cambia x. La recta es plana, así que su pendiente es 0.)
-- **linf-horizontal-vertical**, harder: Simplify −17 + 0(23 − 12)
-  - −17 (compare: Slope 0 means the line is flat, so y is the same at every point. / Pendiente 0 quiere decir que la recta es plana, así que y es igual en todos los puntos.)
+- **linf-horizontal-vertical**, harder: Solve k + 6 = −17
+  - k + 6 = −17 (write-equation: Slope 0 means the line is flat, so both points have the same y. / Pendiente 0 quiere decir que la recta es plana, así que los dos puntos tienen la misma y.)
+  - k = −23 (undo-add-sub: Take 6 away from both sides to get k alone. / Resta 6 de los dos lados para dejar k sola.)
 - **linf-point-on-line**, easy: Evaluate 11x − 17 for x = 12
   - 11(12) − 17 (substitute: A point is on the line when its x and y make the equation true. Put in x = 12. / Un punto está en la recta cuando su x y su y hacen cierta la ecuación. Pon x = 12.)
   - 132 − 17 (multiply-signed: 11 times 12 is 132. / 11 por 12 es 132.)

@@ -3519,22 +3519,22 @@
   },
   {
    "skill": "linf-horizontal-vertical",
-   "text": "Simplify 4 + 0(9 − 1)",
-   "answer": "4",
+   "text": "Solve k − 2 = 4",
+   "answer": "k = 6",
    "level": 2,
    "lines": 2,
-   "story": "A line with slope 0 passes through (1, 4) and (9, k). What is k?",
-   "storyEs": "Una recta de pendiente 0 pasa por (1, 4) y (9, k). ¿Cuánto vale k?",
+   "story": "A line with slope 0 passes through (1, 4) and (9, k − 2). What is k?",
+   "storyEs": "Una recta de pendiente 0 pasa por (1, 4) y (9, k − 2). ¿Cuánto vale k?",
    "ask": true
   },
   {
    "skill": "linf-horizontal-vertical",
-   "text": "Simplify −4 + 0(2 − (−5))",
-   "answer": "−4",
+   "text": "Solve k + 5 = −4",
+   "answer": "k = −9",
    "level": 2,
    "lines": 2,
-   "story": "The slope of the line through (−4, −5) and (k, 2) is undefined. What is k?",
-   "storyEs": "La pendiente de la recta que pasa por (−4, −5) y (k, 2) no está definida. ¿Cuánto vale k?",
+   "story": "The slope of the line through (−4, −5) and (k + 5, 2) is undefined. What is k?",
+   "storyEs": "La pendiente de la recta que pasa por (−4, −5) y (k + 5, 2) no está definida. ¿Cuánto vale k?",
    "ask": true
   },
   {
@@ -3546,12 +3546,12 @@
   },
   {
    "skill": "linf-horizontal-vertical",
-   "text": "Simplify −2 + 0(1 − 6)",
-   "answer": "−2",
+   "text": "Solve 2k − 12 = −2",
+   "answer": "k = 5",
    "level": 3,
-   "lines": 2,
-   "story": "A vertical line and a horizontal line cross at (6, −2). The horizontal line also passes through (1, k). What is k?",
-   "storyEs": "Una recta vertical y una horizontal se cruzan en (6, −2). La recta horizontal también pasa por (1, k). ¿Cuánto vale k?",
+   "lines": 3,
+   "story": "A vertical line and a horizontal line cross at (6, −2). The horizontal line also passes through (1, 2k − 12). What is k?",
+   "storyEs": "Una recta vertical y una horizontal se cruzan en (6, −2). La recta horizontal también pasa por (1, 2k − 12). ¿Cuánto vale k?",
    "ask": true
   },
   {
@@ -3563,12 +3563,12 @@
   },
   {
    "skill": "linf-horizontal-vertical",
-   "text": "Simplify 2 + 0(−1 − (−3))",
-   "answer": "2",
+   "text": "Solve k − 5 = 2",
+   "answer": "k = 7",
    "level": 2,
    "lines": 2,
-   "story": "A line with slope 0 passes through (−3, 2) and (−1, k). What is k?",
-   "storyEs": "Una recta de pendiente 0 pasa por (−3, 2) y (−1, k). ¿Cuánto vale k?",
+   "story": "A line with slope 0 passes through (−3, 2) and (−1, k − 5). What is k?",
+   "storyEs": "Una recta de pendiente 0 pasa por (−3, 2) y (−1, k − 5). ¿Cuánto vale k?",
    "ask": true
   },
   {
