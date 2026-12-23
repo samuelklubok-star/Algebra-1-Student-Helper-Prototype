@@ -787,7 +787,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   the first screens and step aside on a dashboard (`heads()`, `.is-dash`). ONE filled button on a screen: "Sign in",
   "Open my dashboard", and on a dashboard "Copy link" (so "Make the link" and "Print for the board" are outlined, and
   "Yes, delete everything" is filled in the reading ink, `.t-btn-danger`: Trail has no red and amber means "look
-  again"). The dashboard (`renderDashboard`): one compact band `#t-band` (`joinRow`: the class code large,
+  again"; Cancel comes first with the focus, and a click that is the second of a double click, `event.detail` above 1,
+  deletes nothing, because the question opens where the first button was). The dashboard (`renderDashboard`): one compact band `#t-band` (`joinRow`: the class code large,
   `#t-class-code`, the students' link `#student-link` with `#student-link-copy`; the host's caution; `periodRow`: the
   days as choices with a tick on the chosen one, Refresh, Pause, "Updated …"); with nothing counted for the days shown
   the band leads with `#t-lead` (`#empty-title` "No practice counted today yet" and one line) over the code and the

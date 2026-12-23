@@ -17933,10 +17933,13 @@ a { color: var(--go-ink); }
     var del = panel('delete-title', 'Delete all class data');
     del.classList.add('t-danger', 't-noprint');
     del.appendChild(h('p', { text: 'Deletes class ' + state.code + ' and every total now. Students using the code stop being counted. This can’t be undone.' }));
+    // (step R9: Cancel comes first and has the focus. The question appears where the first button was, so the second
+    // click of a double click could land on "Yes, delete everything": a click that is the second of a double click
+    // (its detail is 2 or more) deletes nothing. One click, or Enter or Space, does.)
     del.appendChild(state.confirm ?
       h('div', { class: 'check-row', role: 'group', 'aria-label': 'Delete class ' + state.code + '?' },
-        h('button', { type: 'button', class: 'btn t-btn-danger', id: 'btn-delete-yes', onclick: deleteAll }, 'Yes, delete everything'),
-        h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-delete-no', onclick: function () { state.confirm = false; render(); focus('btn-delete'); } }, 'Cancel')) :
+        h('button', { type: 'button', class: 'btn btn--ghost', id: 'btn-delete-no', onclick: function () { state.confirm = false; render(); focus('btn-delete'); } }, 'Cancel'),
+        h('button', { type: 'button', class: 'btn t-btn-danger', id: 'btn-delete-yes', onclick: function (e) { if (e && e.detail > 1) return; deleteAll(); } }, 'Yes, delete everything')) :
       h('div', { class: 'check-row' },
         h('button', { type: 'button', class: 'btn t-btn-outline', id: 'btn-delete', onclick: function () { state.confirm = true; state.deleteError = ''; render(); focus('btn-delete-no'); } }, 'Delete all class data')));
     if (state.deleteError) del.appendChild(h('p', { class: 'field-error', role: 'alert', text: state.deleteError }));

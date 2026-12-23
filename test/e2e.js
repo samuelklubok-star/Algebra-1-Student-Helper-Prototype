@@ -15592,8 +15592,23 @@ async function teacherLookChecks(browser) {
       const m = await makeClass();
       const T = await dash(m);
       const p = T.page;
-      await p.click('#btn-delete');
+      // a double click on "Delete all class data": the question opens where the button was, and the second click, which
+      // can land on "Yes, delete everything", deletes nothing
+      const deletes = [];
+      p.on('request', (q) => { if (q.method() === 'DELETE') deletes.push(q.url()); });
+      await p.dblclick('#btn-delete');
+      await p.waitForFunction(() => !!document.getElementById('btn-delete') || !!document.getElementById('btn-delete-yes'));
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const still = await fetch(base + '/api/class/' + m.code);
+      ok('teacher look, "Delete all class data": a double click does not delete the class (no delete is asked of the server; the class and its dashboard are still there)',
+        deletes.length === 0 && still.status === 200 && (await text(p, '#t-title')) === 'Class ' + m.code && !(await p.$('#deleted-title')), JSON.stringify({ deletes, status: still.status }));
+      // by keyboard, so the pointer is over neither button (Cancel first if the question is still open)
+      if (await p.$('#btn-delete-no')) { await p.focus('#btn-delete-no'); await p.keyboard.press('Enter'); await p.waitForSelector('#btn-delete'); }
+      await p.focus('#btn-delete');
+      await p.keyboard.press('Enter');
       await p.waitForSelector('#btn-delete-yes');
+      const row = await p.evaluate(() => { const no = document.getElementById('btn-delete-no').getBoundingClientRect(), yes = document.getElementById('btn-delete-yes').getBoundingClientRect(); return no.left < yes.left || no.bottom <= yes.top; });
+      ok('teacher look, "Delete all class data": the question shows Cancel first, then "Yes, delete everything"', row);
       const d = await p.evaluate(() => { const y = getComputedStyle(document.getElementById('btn-delete-yes')), root = getComputedStyle(document.documentElement);
         const hex = (c) => { const x = document.createElement('i'); x.style.color = c; document.body.appendChild(x); const v = getComputedStyle(x).color; x.remove(); return v; };
         return { bg: y.backgroundColor, ink: hex(root.getPropertyValue('--ink').trim()), go: hex(root.getPropertyValue('--go').trim()), warn: hex(root.getPropertyValue('--warn').trim()), focus: document.activeElement && document.activeElement.id }; });
