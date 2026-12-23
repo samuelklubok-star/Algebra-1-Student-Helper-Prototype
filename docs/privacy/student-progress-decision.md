@@ -13,8 +13,8 @@ record about one student. It also answers two questions the owner asked on Decem
 > checked against its source, it says **to be confirmed in legal review**. Part 6 lists what was read and what was
 > not.
 
-What the app does today was checked in the code on `main` on December 22, 2026. The file and the line are given, so
-a reader can look.
+What the app does today was checked in the code on `main` on December 22 and 23, 2026. The file and the line are
+given, so a reader can look.
 
 ## Summary
 
@@ -243,11 +243,11 @@ one must be reworded.
 | `server/classes.js` | 10 (header), 20 (`RETENTION_DAYS`), 143 to 148 (the deletion) |
 | `server/index.js` | 82 (comment), 327 and 419 (`retentionDays` in two replies), 475 (the start line: "deleted after 30 days") |
 | `test/server.js` | 379, 387, 395, 461, 464 |
-| `test/e2e.js` | 14627 (checks that the teacher page says "30 days") |
+| `test/e2e.js` | 14680 (checks that the teacher page says "30 days") |
 | `src/teacher.html`, and the built `dist/teacher.html` | 35 |
 | `src/teacher.js` | 1000, 1228 |
 | `README.md` | 293, 723, 802 |
-| `CLAUDE.md` | 29, 704 |
+| `CLAUDE.md` | 29, 723 |
 | `.github/copilot-instructions.md` | 10, 54 |
 | `docs/for-teachers.md` | 161 to 163 |
 | `docs/handoff.md` | 55 |
