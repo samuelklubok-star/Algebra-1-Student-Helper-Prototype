@@ -747,7 +747,7 @@ edge. In a session the sheet is laid out as on a tablet: the coach's card is dir
 are here" under the sheet. The Quick review by itself has the same column.
 
 **The trail** is the one progress component. Three forms, one language (what was walked is solid, the way ahead is
-dashed, a pink pin is where she is, a flag is the end), always for the eye only, always with words beside it:
+dashed, a pink pin is where the student is, a flag is the end), always for the eye only, always with words beside it:
 
 | Where | Drawn as | Words |
 |---|---|---|
@@ -766,7 +766,7 @@ time."), so the card never moves up or down. Left, the skill's sentence at readi
 and the example, large, in a quiet box that hugs it. Right, "Can you do this?" as the heading
 and three equal answers; on a phone, or with large text, the right side goes under the left. No answer is filled or
 tinted apart from the others, so none looks like the right one. A figure is laid out for its column, at most 40% of the
-window's height (about a quarter on a phone), never shrunk, so its numbers stay readable (`qcFigs`, `givenScenes`
+window's height (about a third with extra large text, a quarter on a phone), never shrunk, so its numbers stay readable (`qcFigs`, `givenScenes`
 `maxHeight`). A question is the same card with its answer under it, or beside its figure. "Want to try one anyway?" is
 the card just answered with two equal answers in the place of the three. The quiet line of "I can do this" is "You'll try
 one." only where a question follows; a warm-up card says "Good. Next card." The first card adds "No grades here. You just
