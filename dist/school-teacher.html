@@ -43309,19 +43309,19 @@ StepCheckBoot.add("app.js", (function () {
     var H = state.hint, fig = body.querySelector('.coach > figure.pm:not(.pm--fixed), .coach > figure.vz');
     if (!H || !fig || !bandOn()) return;
     var inner = fig.querySelector('.pm-body'), row = fig.querySelector('.pic-fold'), why = (state.example && state.example.key === H.key ? 'e' : '') + (state.next && state.next.key === H.key ? 'n' : '') + (H.level >= 3 ? H.level : '');
+    if (state.stale && !helpKeepOn()) why = '';
     if (H.visual && !H.picture && H.visual.wait) why = '';
     if (H.picWhy !== why) { H.picWhy = why; H.picOpen = false; }
     if (!why) { if (row) fig.removeChild(row); inner.hidden = false; fig.classList.remove('is-folded'); return; }
     if (!row) {
       row = h('p', { class: 'pic-fold', 'aria-live': 'off' }, h('button', { type: 'button', class: 'pic-fold__btn', 'data-fk': 'pic-fold', onclick: function () { H.picOpen = !H.picOpen; picFold(body); marginPlace(); } }));
-      fig.insertBefore(row, inner);
     }
-    var btn = row.firstChild, of = fig.querySelector('.pm-of'), n = H.picture ? H.picture.prevIndex : (H.visual.lineNo || 0) - 1, words = n >= 0 ? t('pic-fold', { n: n + 1 }) : t('pic-fold-problem');
+    var btn = row.firstChild, n = H.picture ? H.picture.prevIndex : (H.visual.lineNo || 0) - 1, words = n >= 0 ? t('pic-fold', { n: n + 1 }) : t('pic-fold-problem');
     if (btn.textContent !== words) btn.textContent = words;
     btn.setAttribute('aria-expanded', H.picOpen ? 'true' : 'false');
+    if (row.parentNode !== fig) fig.insertBefore(row, inner);
     inner.hidden = !H.picOpen;
     fig.classList.toggle('is-folded', !H.picOpen);
-    if (of && !of.textContent) of.hidden = true;
   }
   function pmFigure(parent, H, readOnly, before) {
     var card = H.picture, demo = H.demo && card.demo ? card.demo : null;
@@ -43367,7 +43367,7 @@ StepCheckBoot.add("app.js", (function () {
       if (sv) body.replaceChild(nv, sv);
       if (lab) lab.textContent = t('coach');
     } else if (fig.getAttribute('data-readonly') !== 'true') {
-      Array.prototype.slice.call(fig.querySelectorAll('button')).forEach(function (b) { b.parentNode.removeChild(b); });
+      Array.prototype.slice.call(fig.querySelectorAll('button:not(.pic-fold__btn)')).forEach(function (b) { b.parentNode.removeChild(b); });
       fig.setAttribute('data-readonly', 'true');
     }
     return true;
@@ -43414,7 +43414,7 @@ StepCheckBoot.add("app.js", (function () {
     if (fig && !keep.pic) { coach.removeChild(fig); fig = null; }
     else if (!fig && keep.pic) { if (H.picture) fig = pmFigure(coach, H, true, lab.nextSibling); else { fig = vzFigure(coach, H); if (fig) coach.insertBefore(fig, lab.nextSibling); } }
     if (fig && fig.classList.contains('pm') && fig.getAttribute('data-readonly') !== 'true') {
-      Array.prototype.slice.call(fig.querySelectorAll('button')).forEach(function (b) { b.parentNode.removeChild(b); });
+      Array.prototype.slice.call(fig.querySelectorAll('button:not(.pic-fold__btn)')).forEach(function (b) { b.parentNode.removeChild(b); });
       fig.setAttribute('data-readonly', 'true');
     }
     keep.items.forEach(function (it) { seen[hintFk(H, it)] = true; });

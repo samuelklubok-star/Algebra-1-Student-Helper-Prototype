@@ -9592,7 +9592,8 @@ async function fixes2026A11y(browser) {
         r.old.every((x) => x === 'kept') && r.card !== false && r.verdict && r.count === n, JSON.stringify({ old: r.old, card: r.card, verdict: r.verdict, count: r.count }));
       ok('a11y 10-1, ' + label + ': the only hint put into the live region is hint ' + n + ', once', hintsIn.join() === 'hint-' + n, JSON.stringify(hintsIn));
       ok('a11y 10-1, ' + label + ': no node put into the live region carries the words of an earlier hint', again.length === 0, JSON.stringify(again));
-      ok('a11y 10-1, ' + label + ': besides the new hint only the thinking row, the "Read aloud" slot, the meter row ("Hint n of 5", step R4), the buttons and the fold\'s words were drawn again', kinds.every((k) => ['hint', 'thinking', 'actions', 'speak', 'fold', 'p.ladder-row'].includes(k)) &&
+      // (changed on purpose in step Q7: from the example hint on the picture is one line, a button in a quiet node (aria-live off))
+      ok('a11y 10-1, ' + label + ': besides the new hint only the thinking row, the "Read aloud" slot, the meter row ("Hint n of 5", step R4), the buttons, the fold\'s words and the picture\'s one line (step Q7) were drawn again', kinds.every((k) => ['hint', 'thinking', 'actions', 'speak', 'fold', 'p.ladder-row', 'p.pic-fold'].includes(k)) &&
         r.ins.filter((x) => x.kind === 'fold').every((x) => /^Hints? 1(–\d+)?$/.test(x.text)), JSON.stringify(kinds));
     };
     check('hint 2', await rung('still-stuck', 2), 2);
@@ -9824,9 +9825,12 @@ async function fixes2026A11y(browser) {
     // the Practice tab is not changed by the rule: no extra room under the page there
     await page.click('#view-tab-practice');
     const pad = await page.evaluate(() => getComputedStyle(document.documentElement).scrollPaddingBottom);
-    // (step R2: on a phone the Practice tab has its own, 5rem, for the pinned "Check my work"; never the drawer's)
-    const padOk = pad === 'auto' || pad === '0px' || (vp.width < 640 && Math.abs(parseFloat(pad) - 5 * (await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize)))) < 0.5);
-    ok('a11y 10-14 (' + vp.width + ' px): on the Practice tab the page has no scroll padding from the drawer (on a phone only the 5rem of the pinned Check)', padOk, pad);
+    // (step R2: on a phone the Practice tab has its own, 5rem, for the pinned "Check my work"; never the drawer's. Changed on
+    // purpose in step Q7: the check row is pinned on a wide screen too, so the page keeps the row's height free there, 6.75rem or a
+    // little over the row itself)
+    const own = await page.evaluate(() => ({ rem: parseFloat(getComputedStyle(document.documentElement).fontSize), row: document.querySelector('.check-row').getBoundingClientRect().height }));
+    const padOk = pad === 'auto' || pad === '0px' || (vp.width < 640 ? Math.abs(parseFloat(pad) - 5 * own.rem) < 0.5 : parseFloat(pad) <= Math.max(6.75 * own.rem, own.row + 9) + 0.5);
+    ok('a11y 10-14 (' + vp.width + ' px): on the Practice tab the page has no scroll padding from the drawer (only the room of the pinned Check: 5rem on a phone, the check row on a wide screen)', padOk, pad + ' ' + JSON.stringify(own));
     ok('a11y 10-14 (' + vp.width + ' px): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -24534,12 +24538,13 @@ let browser;
     const esStale = v.text.startsWith('Cambiaste tu trabajo') && v.card && v.card.readOnly === 'true' && v.card.lang === 'es';
     await page.click('#lang-toggle');
     v = await pmv(page);
+    // (changed on purpose in step Q7: while the work is edited the label over the card is "Help from your last check", not "Coach")
     const enLabel = await page.evaluate(() => document.querySelector('#feedback-body .coach-label').textContent);
     ok('pm, es: switching the language while the flagged line is edited puts the kept verdict, the coach label and the card in the new language together',
-      esStale && v.text.startsWith('You changed your work') && enLabel === 'Coach' && v.card && v.card.lang === 'en' && v.card.readOnly === 'true' && /^(The problem as a picture\.|Here is a different group)/.test(v.card.of), JSON.stringify({ esStale, text: v.text.slice(0, 60), enLabel, card: v.card }));
+      esStale && v.text.startsWith('You changed your work') && enLabel === 'Help from your last check' && v.card && v.card.lang === 'en' && v.card.readOnly === 'true' && /^(The problem as a picture\.|Here is a different group)/.test(v.card.of), JSON.stringify({ esStale, text: v.text.slice(0, 60), enLabel, card: v.card }));
     await page.click('#lang-toggle');
     v = await pmv(page);
-    ok('pm, es: and back to Spanish', v.text.startsWith('Cambiaste tu trabajo') && (await page.evaluate(() => document.querySelector('#feedback-body .coach-label').textContent)) === 'Tutor' && v.card.lang === 'es', v.text.slice(0, 60));
+    ok('pm, es: and back to Spanish', v.text.startsWith('Cambiaste tu trabajo') && (await page.evaluate(() => document.querySelector('#feedback-body .coach-label').textContent)) === 'Ayuda de tu última revisión' && v.card.lang === 'es', v.text.slice(0, 60));
     ok('pm, es: the other three kinds draw in Spanish (screenshots pm-*-es.png)', (await pmShots(page, 'es')) === PM_ALL);
     ok('pm, es: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
@@ -30024,6 +30029,21 @@ async function helpInViewChecks(browser) {
     let b = await box(page);
     ok('in view, the picture: one key keeps it, read only, under "' + STR.en['help-from-last'] + '"', p.open && b.kept && b.buttons === 0, JSON.stringify([p, b.buttons]));
     await page.click('#btn-check'); await settle(page); await page.waitForSelector('#row-0.is-wrong, #row-0.is-unreadable');
+    // from the example hint on the picture is one line, and it stays one line, a button that works, while the work is edited
+    await work(page, null, ['7x − 3x − 4', '4x − 4']); await check(page);
+    for (let n = 1; n <= 3; n++) await rung(page, n);
+    p = await pic();
+    const l3 = p.btn !== null && !p.open;
+    await page.focus('#line-0'); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await settle(page);
+    p = await pic(); b = await box(page);
+    await page.click('[data-fk="pic-fold"]'); await settle(page);
+    const p2 = await pic();
+    ok('in view, the picture: with hint 3 it is one line; one key later it still is, and it opens', l3 && p.fig && !p.open && b.kept && p2.open && b.buttons === 0, JSON.stringify([l3, p, p2]));
+    await page.keyboard.press('Tab'); await page.focus('#line-0'); await page.keyboard.type('4'); await check(page);
+    await page.evaluate(() => { window.StepCheckStepsConfig.help.keepAfterEdit = false; });
+    await page.focus('#line-0'); await page.keyboard.press('End'); await page.keyboard.press('Backspace'); await settle(page);
+    p = await pic(); b = await box(page);
+    ok('in view, the picture: with help.keepAfterEdit off the picture alone stays, open, with no button, as before this step', p.fig && p.open && p.btn === null && !b.kept && !b.open.length && !b.folded.length, JSON.stringify([p, b.open, b.folded]));
     ok('in view, the picture: no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -30439,6 +30459,7 @@ async function marginChecks(browser) {
     await page.waitForSelector('#work.note-under');
     const top = (sel) => page.evaluate((q) => { const e = document.querySelector(q); return e ? Math.round(e.getBoundingClientRect().top) : null; }, sel), sy = () => page.evaluate(() => Math.round(window.scrollY));
     const room = () => page.evaluate(() => parseFloat(document.getElementById('work').style.getPropertyValue('--note-h')) || 0);
+    const check0 = async (p) => { await p.click('#btn-check'); await p.waitForFunction(() => !document.getElementById('lines').classList.contains('is-stale')); };
     const got = [];
     for (const [n, sel] of [[1, '[data-fk="pm-hint"], [data-fk="look-hint"]'], [2, '[data-fk="still-stuck"]']]) {
       await page.$eval(sel, (b) => b.scrollIntoView({ block: 'center' }));
@@ -30447,9 +30468,19 @@ async function marginChecks(browser) {
       await page.click(sel);
       await page.waitForSelector('[data-fk="hint-' + n + '"]');
       await noteSettled(page);
-      got.push({ hint: n, grew: (await room()) - r0, scrolled: (await sy()) - s0, top: await top('[data-fk="hint-' + n + '"]'), focus: await page.evaluate(() => document.activeElement.getAttribute('data-fk')) });
+      got.push({ hint: n, grew: (await room()) - r0, scrolled: (await sy()) - s0, top: await top('[data-fk="hint-' + n + '"]'), row: await top('#row-0'), focus: await page.evaluate(() => document.activeElement.getAttribute('data-fk')) });
     }
-    ok(N + ': hint 1 and hint 2 land with the page where it was (no scroll), each on screen with the focus', got.every((g) => g.grew !== 0 && g.scrolled === 0 && g.top >= 0 && g.top < c.h && g.focus === 'hint-' + g.hint), JSON.stringify(got));
+    // (changed on purpose in step Q7, help-4: the button is scrolled to the middle here, so line 1 is above the window. The
+    // page used to stay there, and the student read a hint about a line they could not see. Now it moves back as far as it
+    // takes for the line to be in the window with the hint, and never down.)
+    ok(N + ': hint 1 and hint 2 land on screen with the focus, and the page moves only to bring the line they are about back into the window', got.every((g) => g.grew !== 0 && g.scrolled <= 0 && g.top >= 0 && g.top < c.h && g.row >= -1 && g.row < g.top && g.focus === 'hint-' + g.hint), JSON.stringify(got));
+    // with the line in the window already, a hint moves nothing
+    await check0(page);
+    await page.waitForSelector('#work.note-under'); await noteSettled(page);
+    const still0 = await sy(), row0 = await top('#row-0');
+    await page.click('[data-fk="still-stuck"], [data-fk="pm-hint"], [data-fk="look-hint"], [data-fk="show-example"]'); await noteSettled(page);
+    const quote = await page.evaluate(() => { const q = document.querySelector('[data-fk="hint-3"] > .hint-quote'); return !!q && q.textContent.includes(document.getElementById('line-0').value); });
+    ok(N + ': with the line in the window already, hint 3 opens and the line is still in the window, or the hint starts with it', row0 >= -1 && (((await top('#row-0')) >= -1 && (await top('#row-0')) < c.h - 100) || quote), JSON.stringify([still0, await sy(), row0, await top('#row-0'), quote]));
     // the note above the window, a line under it at the top: the note grows (as a picture that arrives late would make it)
     await page.$eval('#line-2', (e) => e.scrollIntoView({ block: 'start' }));
     await noteSettled(page);
@@ -30460,7 +30491,19 @@ async function marginChecks(browser) {
     await page.evaluate(() => document.getElementById('zz-grow').remove());
     await noteSettled(page);
     ok(N + ': with the note above the window, the line read at the top stays there while the note grows by 200 px and shrinks again', n0 <= 0 && r2 - r1 >= 200 && Math.abs(l1 - l0) <= 1 && Math.abs((await top('#line-2')) - l0) <= 1, JSON.stringify([n0, r2 - r1, l0, l1, await top('#line-2')]));
-    // a line under the note, tapped and typed in: the note goes under the check row, the line stays under the finger
+    // a line under the note, tapped and typed in: the note stays under its line (step Q7: help from the last check), only
+    // shorter, and the line stays under the finger. Then the old way, with the switch off: the note goes under the check row
+    await page.$eval('#line-1', (e) => e.scrollIntoView({ block: 'center' }));
+    await page.click('#line-1');
+    await noteSettled(page);
+    const k0 = await top('#line-1');
+    await page.keyboard.press('End'); await page.keyboard.type('1');
+    await page.waitForSelector('#feedback-body .coach.is-kept');
+    await noteSettled(page);
+    ok(N + ': a line under the note stays where it is on screen (2 px) at the first letter typed in it, and the note stays under its line', Math.abs((await top('#line-1')) - k0) <= 2 && await page.evaluate(() => document.getElementById('work').classList.contains('note-under')), JSON.stringify([k0, await top('#line-1')]));
+    await check0(page);
+    await page.evaluate(() => { window.StepCheckStepsConfig.help.keepAfterEdit = false; });
+    await page.waitForSelector('#work.note-under');
     await page.$eval('#line-1', (e) => e.scrollIntoView({ block: 'center' }));
     await page.click('#line-1');
     await noteSettled(page);
@@ -30469,7 +30512,7 @@ async function marginChecks(browser) {
     await page.waitForFunction(() => !document.getElementById('work').classList.contains('note-under'));
     await noteSettled(page);
     const t1 = await top('#line-1'), s2 = await sy();
-    ok(N + ': a line under the note stays where it is on screen (2 px) at the first letter typed in it, though the note over it moves away', Math.abs(t1 - t0) <= 2 && s1 - s2 > 100, JSON.stringify([t0, t1, s1, s2]));
+    ok(N + ': with help.keepAfterEdit off, a line under the note stays where it is on screen (2 px) at the first letter typed in it, though the note over it moves away', Math.abs(t1 - t0) <= 2 && s1 - s2 > 100, JSON.stringify([t0, t1, s1, s2]));
     ok(N + ': no page error, no window error', errors.length === 0 && (await page.evaluate(() => window.__winErrors.length)) === 0, errors.join(' | '));
     await ctx.close();
   }
