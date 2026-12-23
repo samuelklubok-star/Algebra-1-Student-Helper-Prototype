@@ -465,6 +465,20 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`givenGraph`, the engine's `named` points and `graph.window.named`) numbers every line and marks only points the
   problem's words name; `numberLine`'s `lesson`. The session's and the check-up's walk is checked and photographed with NO
   opt-out: `E2E_ONLY=shipped` (part of `trail`), `checkup-…` / `session-…` of `scripts/design-shots.js`.
+- "Trail", step R8 (`docs/design-system.md`, "The other ways to practice"): Find the mistake, "Which move comes first?",
+  Regents practice, My own problem, Like terms practice and a word problem's asking steps share one frame, `src/app.js`'s
+  section "one frame for the other ways to practice". Build every screen of theirs from its parts and never from boxes of
+  its own: `modeHead` (the label naming the way, the one title), `modeChoice` (the one choice list: `is-tried` calm with
+  "Not this one", `is-right` green with its words, `is-picked` for "Like the real day"), `modeNote` (yes, again, hint,
+  note), `modeYours`, `modeActs` (one row, the filled button first). `modePlace()` puts the card in the practice sheet's
+  place (`#view-practice[data-way]`: `find`, `which`, `custom`, `path`, `regents`) and joins it to the sheet when the work
+  goes on there; every part starts at `--text-edge`. Landings go through `modeLand(from, to, { top, lead })` (never the
+  browser's scroll; `landClean` after it), and it calls `modeTurn()`: for `diagnostic.quick.pressGuardMs` after a step
+  changes, nothing in the view takes the pointer, so a double press never answers the step it opened. A new step that
+  does not land has to call `modeTurn()` itself. `rgWayPlace` moves a Regents question's credit and "Next question" (one
+  block) under the green band after a solve; `ownWaitSync` keeps Check my work away on My own problem until there is
+  something to check. A session's Start stays outlined while a way has the tab (`checkLook`). `E2E_ONLY=frame` walks every
+  way with no opt-out; `find-…`, `which-…`, `regents-…`, `own-…`, `path-…` and `ask-…` of `scripts/design-shots.js`.
 - `src/unlock.js` – the unlock check for a locked skill (small steps, part 2, section 6): `plan(cat, state, id, {items, used,
   problems})` (the target, then its prerequisites not done, nearest first; questions from the check-up item pool, the keys
   asked skipped on a retake), `next()`, `question()`, `answer()`, `stop()`, `result()` (passed when every target question
@@ -2107,7 +2121,7 @@ npm run check        # build + engine tests + browser tests
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, trail, used, win,
+                     # asking, cardcode, classes, explorer, find, frame, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, trail, used, win,
                      # usedcredit, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

@@ -20733,6 +20733,8 @@ let browser;
   if (process.env.E2E_ONLY === 'win') { await winChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'trail') { await trailChecks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'shipped') { await shippedChecks(browser); await finish(); return; }
+  // E2E_ONLY=frame runs the one frame of the other ways to practice alone ("Trail", step R8)
+  if (process.env.E2E_ONLY === 'frame') { await frameChecks(browser); await finish(); return; }
 
   // ------------------------------------------------ 1. No AI available
   {
@@ -26913,6 +26915,7 @@ let browser;
   await ladderChecks(browser);   // "Trail", step R4: one help ladder per moment
   await winChecks(browser);   // "Trail", step R5: the solved band, a finished skill's block, the numbers that add up
   await trailChecks(browser);   // "Trail", step R6: the check-up's trail and cards, the session's bar and its one column
+  await frameChecks(browser);   // "Trail", step R8: the one frame of the other ways to practice and the asking steps
   await feel49Checks(browser);   // feel review 4.9 (the tree tab's folds): ran only by name until step R5
   await feel415Checks(browser);   // feel review 4.15 (Spanish check-up words): ran only by name until step R5
   // four more sections that ran only by name (found in step R5; each passes alone)
@@ -28082,6 +28085,252 @@ async function ladderChecks(browser) {
       ok(N + ': with a long line put into the example rung\'s lines and the lost-line panel\'s rows (' + long.n + ' places), the page stays inside the window, also in a text face 8% wider', long.n >= 3 && long.plain.pageW <= long.plain.winW && long.wider.pageW <= long.wider.winW, JSON.stringify(long));
     }
     ok(N + ': no page error', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+// "Trail", step R8: one frame for the other ways to practice (Find the mistake, Which move comes first?, Regents practice,
+// My own problem, Like terms practice) and for a word problem's asking steps. The page as it ships, with no opt-out of any
+// kind, each way reached as a student reaches it (the opening card's save code, then the tabs and the pills), at 1366x768
+// and 390x844 in English, and at 768 px and at 320 px in Spanish with letters about 8% wider. At every stop: the card is
+// in the practice sheet's place, its label, title, problem, step, choices and first button start at one edge; one filled
+// button, whole in the window (none while there are equal answers to pick from); nothing over the top bar, a stuck row or
+// the pinned Check, and no control half covered; no scroll sideways. Then: one look for a choice that was tried and one
+// for the right one, in every way; a press never answers the step it opens; what Check my work and the session's Start do
+// meanwhile; the space in "Part I · Multiple choice". E2E_ONLY=frame runs these checks alone.
+async function frameChecks(browser) {
+  const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), ENG = require('../src/engine.js'), FN = require('../src/find.js'), RGN = require('../src/regents.js'), AS = require('../src/asking.js'), ITEMS = require('../data/regents-items.json').items;
+  const byId = Object.fromEntries(require('../src/problems.js').problems.map((p) => [p.id, p])), UNITS = ['foundations', 'number', 'expressions', 'linear-equations', 'linear-functions'];
+  const DONE = require('../data/skills.json').filter((s) => UNITS.indexOf(s.unit) >= 0).map((s) => s.id);
+  const today = (() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+  const CODE = SCODE.encode({ day: today, done: DONE, fresh: Object.fromEntries(DONE.map((id) => [id, today])), xp: 40, streak: 0, freezes: 0, abilities: [], solved: 3, quests: 0 });
+  const SHIPPED = { openCheckup: true, openOnly: true, asking: true, fold: true, calm: true, speech: true, mode: 'quick', teacher: false, init: speakMock('mixed') };
+  const WIDE = '* { letter-spacing: .045em; }';
+  // a short Regents set the check knows: two picks, one equation with shown work, one question on the grid
+  const over = { mc: 2, two: 2, four: 0, sixEvery: 0, minGrid: 1, minItems: 1 };
+  let seed = 0, set = null;
+  for (let s = 1; s < 4000 && !set; s++) {
+    const st = RGN.set({ items: ITEMS, seed: s, setNumber: 1, mixAll: false, statusOf: (id) => (DONE.indexOf(id) >= 0 ? 'done' : 'locked'), config: { set: over } }), it = st.items;
+    if (it.length === 4 && it[0].type === 'mc' && it[1].type === 'mc' && it[2].type === 'cr' && it[2].kind !== 'graph' && !it[2].word && !it[2].story && !(it[2].teacherChecks || []).length && !it[2].calculator && it[2].solution.length > 1 && it[3].kind === 'graph') { seed = s; set = st; }
+  }
+  const fillS = (words, n) => ENG.fillMessage(words, { n: n });
+  const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  // a step takes a press only once the press that opened it is over (diagnostic.quick.pressGuardMs)
+  const ready = (page) => page.waitForFunction(() => !document.querySelector('.is-turning, .is-fresh'));
+  const tap = async (page, sel) => { await ready(page); await page.click(sel); };
+  const seen = (page, sel) => page.evaluate((q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0 && e.checkVisibility(); }, sel);
+  // the page as it stands
+  const look = (page) => page.evaluate(() => {
+    const vis = (e) => !!e && e.getClientRects().length > 0 && e.checkVisibility({ visibilityProperty: true }) && !e.closest('[hidden]'), R = (e) => e.getBoundingClientRect(), $ = (q) => document.querySelector(q), H = innerHeight, W = innerWidth;
+    const work = $('#work'), body = $('#view-practice > #topic-body > .mode'), rg = $('#regents'), card = vis(body) ? body : vis(rg) ? rg : work;
+    const words = (e) => { const r = document.createRange(); r.selectNodeContents(e); const l = Array.from(r.getClientRects()).filter((x) => x.width > 1); return l.length ? Math.min.apply(null, l.map((x) => x.left)) : null; };
+    const edges = {}, put = (k, v) => { if (v !== null && v !== undefined) edges[k] = Math.round(v * 10) / 10; }, scope = vis(card) ? card : document.body;
+    [['name', '.mode__name'], ['title', '.mode__title'], ['lede', '.mode__lede'], ['problem', '.mode__problem'], ['step', '.mode__step']].forEach(([k, q]) => { const e = Array.from(scope.querySelectorAll(q)).find(vis); if (e) put(k, words(e)); });
+    ['.choice', '.mode-note', '.mode__area', '.mode__input'].forEach((q) => { const e = Array.from(scope.querySelectorAll(q)).find(vis); if (e) put(q, R(e).left); });
+    const act = Array.from(scope.querySelectorAll('.mode__acts')).filter(vis).map((a) => Array.from(a.children).find(vis)).filter((e) => e && e.matches('.btn--primary, .btn--ghost')).pop();
+    if (act) put('acts', R(act).left);
+    if (vis(work)) { const p = $('#problem-line'); if (vis(p)) put('sheet problem', words(p)); const c = $('#btn-check'); if (vis(c)) put('Check', R(c).left); const a = $('#btn-add'); if (vis(a)) put('+ Add a line', words(a)); }
+    // half covered: a control whose own box is on top at some of five points and not at the others
+    const cut = [];
+    document.querySelectorAll('.page button:not(.gl-term):not(.row-del), .page summary, .page input:not([type=hidden]):not([type=file]), .page textarea, .page select').forEach((e) => {
+      if (!vis(e) || e.closest('.sr-only, .which-items') || getComputedStyle(e).opacity === '0') return;
+      const r = R(e), mx = (r.left + r.right) / 2, my = (r.top + r.bottom) / 2, pts = [[r.left + 4, my], [r.right - 4, my], [mx, r.top + 4], [mx, r.bottom - 4], [mx, my]].filter((p) => p[1] > 0 && p[1] < H && p[0] > 0 && p[0] < W);
+      if (r.width < 2 || r.height < 2 || pts.length < 2) return;
+      const off = pts.map((p) => document.elementFromPoint(p[0], p[1])).filter((x) => !x || !(e.contains(x) || (e.matches('input') && !!x.closest('label'))));
+      if (off.length && off.length < pts.length) cut.push((e.id || e.className || e.tagName + ' "' + e.textContent.trim().slice(0, 30) + '"') + ' ' + (pts.length - off.length) + '/' + pts.length + ', y ' + Math.round(r.top) + ' to ' + Math.round(r.bottom) + ', under ' + off.map((x) => (x ? x.id || x.className || x.tagName : 'nothing')).join(' '));
+    });
+    const covered = [];
+    [['the top bar', $('header.masthead')], ['the question\'s row', $('#regents:not([hidden]) .rg-bar')], ['the row of actions', $('#regents[data-phase="end"] #rg-nav')]].forEach(([k, e]) => { if (!vis(e)) return; const r = R(e), y = (Math.max(0, r.top) + Math.min(H, r.bottom)) / 2; if (r.bottom <= 2 || r.top >= H - 2) return; for (let i = 1; i <= 5; i++) { const x = document.elementFromPoint(r.left + r.width * i / 6, y); if (!x || !e.contains(x)) covered.push(k + ' under ' + (x ? x.id || x.className || x.tagName : 'nothing')); } });
+    const start = $('#ss-start, #ss-keep-going');
+    return { way: $('#view-practice').getAttribute('data-way') || '', card: { l: R(card).left, w: R(card).width, t: R(card).top, b: R(card).bottom }, work: vis(work) ? { l: R(work).left, w: R(work).width, t: R(work).top } : null, joined: card !== work && vis(work), edges, cut, covered,
+      filled: Array.from(document.querySelectorAll('.view:not([hidden]) .btn--primary')).filter(vis).map((b) => ({ id: b.id, inWin: R(b).top >= 0 && R(b).bottom <= H })), start: vis(start) ? start.classList.contains('btn--primary') : null,
+      side: document.documentElement.scrollWidth - W, name: vis(scope.querySelector('.mode__name')) ? scope.querySelector('.mode__name').textContent.trim() : getComputedStyle($('#problem-line'), '::before').content.replace(/"/g, '').replace(/ \/ *$/, ''), kicker: $('#problem-line').getAttribute('data-kicker'), heads: Array.from(scope.querySelectorAll('.mode__title')).filter(vis).length };
+  });
+  // one choice as it is drawn: everything that makes the look, and its words
+  const drawn = (page, sel) => page.evaluate((q) => {
+    const e = Array.from(document.querySelectorAll(q)).find((x) => x.getClientRects().length); if (!e) return null;
+    const c = getComputedStyle(e), t = e.querySelector('.choice__tag'), i = e.querySelector('.choice__icon'), w = e.querySelector('.choice__words');
+    return { look: [c.borderTopStyle, c.borderTopWidth, c.borderTopColor, c.backgroundColor, c.borderTopLeftRadius, getComputedStyle(w).color, getComputedStyle(t).color, i ? i.innerHTML : 'no icon'].join(' | '), say: t.querySelector('.choice__say').textContent, h: Math.round(e.getBoundingClientRect().height) };
+  }, sel);
+
+  for (const run of [{ vp: { width: 1366, height: 768 }, lang: 'en' }, { vp: { width: 390, height: 844 }, lang: 'en', touch: true }, { vp: { width: 768, height: 1024 }, lang: 'en' }, { vp: { width: 320, height: 720 }, lang: 'es', wide: true }]) {
+    const { vp, lang } = run, N = 'frame (' + lang + ', ' + vp.width + 'x' + vp.height + (run.wide ? ', wide letters' : '') + ')', S = STR[lang];
+    const { page, ctx, errors } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: vp, touch: run.touch, query: lang === 'es' ? '?lang=es' : '' }));
+    if (run.wide) await page.addStyleTag({ content: WIDE });
+    await page.evaluate((o) => { const c = window.StepCheckTreeConfig.regents; c.seed = o.seed; Object.keys(o.set).forEach((k) => { c.set[k] = o.set[k]; }); }, { seed, set: over });
+    const stops = [], tried = {}, right = {};
+    // want: the filled buttons; way: whose card; name: its label
+    const stop = async (what, want, name) => { await settle(page); await settle(page); const a = await look(page); stops.push(Object.assign({ what, want, label: name }, a)); return a; };
+    const pill = async (id) => { if (!(await seen(page, '#tab-' + id))) { if (!(await seen(page, '#mode-fold-sum'))) await tap(page, '#pick-fold-sum'); if (!(await seen(page, '#tab-' + id))) await tap(page, '#mode-fold-sum'); } await tap(page, '#tab-' + id); };
+
+    await page.waitForSelector('#qc-can');
+    await tap(page, '#qc-open-code'); await page.fill('#qc-open-input', CODE); await page.press('#qc-open-input', 'Enter');
+    await page.waitForSelector('#rg-start');
+    await tap(page, '#view-tab-practice'); await page.waitForSelector('#row-0', { state: 'visible' });
+    await settle(page);
+    const ref = await page.evaluate(() => { const r = document.getElementById('work').getBoundingClientRect(); return { l: r.left, w: r.width }; });
+
+    // ---- Find the mistake
+    await pill('find'); await page.waitForSelector('#find[data-ready="true"]');
+    await stop('find: the list', 0, S['find-title']);
+    await tap(page, '.find-skill'); await page.waitForSelector('#find[data-phase="spot"]');
+    await stop('find: the lines', 0, S['find-title']);
+    const it = FN.item(byId[await page.getAttribute('#find', 'data-item')], {});
+    await tap(page, '#find-line-' + (it.slip === 0 ? 2 : 1)); await page.waitForSelector('#find .mode-note');
+    await stop('find: another line', 0, S['find-title']);
+    await tap(page, '#find-line-' + (it.slip + 1)); await page.waitForSelector('#find .choice');
+    await stop('find: what happened', 0, S['find-title']);
+    await tap(page, '#find button.choice:not([data-id="' + it.mistake + '"])'); await page.waitForSelector('#find .choice.is-tried');
+    await stop('find: a choice tried', 0, S['find-title']); tried.find = await drawn(page, '#find .choice.is-tried');
+    await tap(page, '#find button.choice[data-id="' + it.mistake + '"]'); await page.waitForSelector('#find-words');
+    await stop('find: in your words', 1, S['find-title']); right.find = await drawn(page, '#find .choice.is-right');
+    await page.fill('#find-words', 'it changed'); await tap(page, '#find-say-go'); await page.waitForSelector('#find-fix');
+    await stop('find: the fix', 1, S['find-title']);
+    await tap(page, '#find-hint-go'); await page.waitForSelector('#find-hint');
+    await stop('find: the hint', 1, S['find-title']);
+    await page.fill('#find-fix', it.corrected); await tap(page, '#find-fix-go'); await page.waitForSelector('#find-next, #find-next-note');
+    await stop('find: fixed', 1, S['find-title']);
+
+    // ---- Which move comes first?
+    await pill('which'); await page.waitForSelector('#view-practice[data-way="which"] .which');
+    if (await seen(page, '#which-start')) await tap(page, '#which-start');
+    await page.waitForSelector('#which-items');
+    await stop('which: the sort', 0, S['tab-which']);
+    await tap(page, 'label[for="wm-S1-distribute"]'); await page.waitForSelector('.which .choice.is-tried');
+    await stop('which: not a first move', 0, S['tab-which']); tried.which = await drawn(page, '.which .choice.is-tried');
+    await tap(page, 'label[for="wm-S1-combine"]'); await page.waitForSelector('.which .choice.is-right');
+    await stop('which: a first move', 0, S['tab-which']); right.which = await drawn(page, '.which .choice.is-right');
+
+    // ---- My own problem: Check waits until there is something to check, then it leads
+    await pill('custom'); await page.waitForSelector('#own-box');
+    const o1 = await stop('own: empty', 1, S['tab-custom']), c1 = await seen(page, '#btn-check');
+    await page.fill('#custom-problem', S === STR.es ? 'Resuelve 3x + 5x + 4 = 20' : 'Solve 3x + 5x + 4 = 20'); await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-stage="confirm"]');
+    const o2 = await stop('own: is this it?', 1, S['tab-custom']);
+    await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-stage="enter"]');
+    const o3 = await stop('own: in use', 1, S['tab-custom']);
+    ok(N + ': "' + S['tab-custom'] + '": "' + S['custom-use'] + '" is the filled button while there is no problem and Check my work is away; with the problem in use Check leads', !c1 && o1.filled[0] && o1.filled[0].id === 'own-use' && o2.filled[0] && o2.filled[0].id === 'own-use' && o3.filled[0] && o3.filled[0].id === 'btn-check', JSON.stringify([c1, o1.filled, o2.filled, o3.filled]));
+    await page.fill('#line-0', '2x + 4 = 20'); await tap(page, '#btn-check'); await page.waitForSelector('#row-0.is-wrong');
+    await stop('own: a slip', 1, S['tab-custom']);
+    const near = await page.evaluate(() => { const r = document.getElementById('row-0').getBoundingClientRect(), v = document.querySelector('#feedback-body .verdict__title, #feedback-body h3, #feedback-body .verdict').getBoundingClientRect(); return { row: [r.top, r.bottom], card: [v.top, v.bottom], ih: innerHeight }; });
+    ok(N + ': ... and at a slip the flagged line is whole in the window with the head of the coach\'s card', near.row[0] >= -1 && near.row[1] <= near.ih && near.card[0] >= -1 && near.card[1] <= near.ih, JSON.stringify(near));
+
+    // ---- Like terms practice
+    await pill('path'); await page.waitForSelector('#view-practice[data-way="path"] .path');
+    await stop('like terms: watch', 1, S['tab-path']);
+
+    // ---- a word problem's asking steps
+    if (!(await seen(page, '#tab-word'))) await tap(page, '#pick-fold-sum');
+    await tap(page, '#tab-word'); await page.waitForSelector('#topic-body .problem-btn');
+    // (one whose right choice the check knows, so that another one can be tried first)
+    const built = (id) => { const p = byId[id]; return p && p.story && p.target ? AS.build({ text: p.target, story: p.story, storyEs: STR.es.problems[id] ? STR.es.problems[id][1] : p.storyEs, where: 'word' }) : null; };
+    const wid = (await page.$$eval('#topic-body .problem-btn', (l) => l.filter((x) => x.getClientRects().length).map((x) => x.dataset.id))).find(built), B = built(wid), others = [0, 1, 2].filter((k) => k !== B.right);
+    await tap(page, '.problem-btn[data-id="' + wid + '"]'); await page.waitForSelector('#ask-words', { state: 'visible' });
+    await stop('asking: in your words', 1, S['story-verb']);
+    await page.fill('#ask-words', 'the number'); await tap(page, '#ask-words-go'); await page.waitForSelector('#ask-pick-title');
+    await stop('asking: what is it asking', 0, S['story-verb']);
+    await tap(page, '#ask-ch-' + others[0]); await page.waitForSelector('#ask .choice.is-tried');
+    await stop('asking: a choice tried', 0, S['story-verb']); tried.asking = await drawn(page, '#ask .choice.is-tried');
+    await tap(page, '#ask-ch-' + others[1]); await page.waitForSelector('#ask-pick-go');
+    await stop('asking: the answer shown', 1, S['story-verb']); right.asking = await drawn(page, '#ask .choice.is-right');
+    await tap(page, '#ask-pick-go');
+    await page.waitForSelector('#line-0', { state: 'visible' });
+    await stop('asking: the work', 1, S['story-verb']);
+
+    // ---- Regents practice, from the tree
+    const pos = (item, orig) => RGN.choiceOrder(item, seed).indexOf(orig), key = (item) => item.choices.findIndex((c) => c.mistake === null);
+    await tap(page, '#view-tab-tree'); await tap(page, '#rg-start'); await page.waitForSelector('#rg-choices');
+    const nameRg = await page.evaluate(() => document.querySelector('#regents .mode__name').textContent.trim());
+    await stop('regents: a question', 0, nameRg);
+    const part = await page.evaluate(() => { const p = document.getElementById('rg-part'); return [getComputedStyle(p, '::before').content, p.textContent]; });
+    ok(N + ': "Part I · Multiple choice": a space on each side of the dot', / · "( \/ "")?$/.test(part[0]) && part[1] === fillS(S['rg-part-mc'], 2), JSON.stringify(part));
+    const i1 = set.items[0], miss = i1.choices.findIndex((c) => c.mistake !== null);
+    await tap(page, '#rg-choices [data-choice="' + pos(i1, miss) + '"]'); await page.waitForSelector('#rg-choices .is-tried');
+    await stop('regents: a choice tried', 0, nameRg); tried.regents = await drawn(page, '#rg-choices .is-tried');
+    await tap(page, '#rg-choices [data-choice="' + pos(i1, key(i1)) + '"]'); await page.waitForSelector('#rg-choices .is-right');
+    await stop('regents: the right one', 1, nameRg); right.regents = await drawn(page, '#rg-choices .is-right');
+    await tap(page, '#rg-next'); await page.waitForFunction((n) => document.getElementById('rg-title').textContent.indexOf(n) >= 0, '2');
+    await stop('regents: question 2', 0, nameRg);
+    await tap(page, '#rg-next'); await page.waitForSelector('#regents[data-phase="cr"]');
+    await stop('regents: show your work', 1, nameRg);
+    const sol = set.items[2].solution;
+    for (let k = 0; k < sol.length; k++) { if (k) await page.click('#btn-add'); await page.fill('#line-' + k, sol[k]); }
+    await tap(page, '#btn-check'); await page.waitForSelector('#feedback-body .solved-band');
+    await stop('regents: solved', 1, nameRg);
+    const way = await page.evaluate(() => { const b = document.querySelector('.solved-band').getBoundingClientRect(), n = document.getElementById('rg-next').getBoundingClientRect(), c = document.getElementById('rg-credit').getBoundingClientRect(); return { order: b.bottom <= c.top + 1 && c.bottom <= n.top + 1, band: b.top, next: n.bottom, ih: innerHeight, focus: document.activeElement.id }; });
+    ok(N + ': solved: the credit is right under the green band and "' + S['rg-next'] + '", which has the focus, under it, in the window', way.order && way.next <= way.ih && way.focus === 'rg-next', JSON.stringify(way));
+    await tap(page, '#rg-next'); await page.waitForSelector('#gd-board', { state: 'visible' });
+    await stop('regents: the grid', 1, nameRg);
+    await tap(page, '#rg-next'); await page.waitForSelector('#regents[data-phase="end"]');
+    await stop('regents: the end', 1, nameRg);
+
+    // ---- what every stop has to be
+    const J = (l) => JSON.stringify(l), off = stops.filter((x) => Math.abs(x.card.l - ref.l) > 1 || Math.abs(x.card.w - ref.w) > 1 || (x.joined && (Math.abs(x.work.l - x.card.l) > 1 || Math.abs(x.work.w - x.card.w) > 1 || Math.abs(x.work.t - x.card.b) > 1.5)));
+    ok(N + ': at each of ' + stops.length + ' stops the card is in the practice sheet\'s place (' + Math.round(ref.l) + ' px, ' + Math.round(ref.w) + ' wide), and joined to the sheet when the work goes on there', stops.length === 30 && off.length === 0, J(off.map((x) => [x.what, x.card, x.work])));
+    const base = stops[0].edges.title, ragged = stops.filter((x) => Object.keys(x.edges).some((k) => Math.abs(x.edges[k] - base) > 1.5));
+    ok(N + ': the label, the title, the problem, the step, the choices, the notes and the first button of every way start at one edge (' + Math.round(base) + ' px)', ragged.length === 0, J(ragged.map((x) => [x.what, Object.keys(x.edges).filter((k) => Math.abs(x.edges[k] - base) > 1.5).map((k) => k + ' ' + x.edges[k])])));
+    const fill = stops.filter((x) => x.filled.length !== x.want || x.filled.some((b) => !b.inWin));
+    ok(N + ': one filled button, whole in the window, at every stop (none while there are equal answers to pick from)', fill.length === 0, J(fill.map((x) => [x.what, x.want, x.filled])));
+    const lies = stops.filter((x) => x.cut.length || x.covered.length);
+    ok(N + ': nothing lies over the top bar, a stuck row or the pinned Check, and none of them leaves half a control', lies.length === 0, J(lies.map((x) => [x.what, x.cut, x.covered])));
+    const side = stops.filter((x) => x.side > 0);
+    ok(N + ': no scroll sideways at any stop', side.length === 0, J(side.map((x) => [x.what, x.side])));
+    const named = stops.filter((x) => (x.name || x.kicker) !== x.label || (x.kicker === null && x.heads !== 1));
+    ok(N + ': a small label says which way it is at every stop, over one title', named.length === 0, J(named.map((x) => [x.what, x.name, x.label, x.heads])));
+    ok(N + ': the session\'s start button is outlined at every stop', stops.every((x) => x.start !== true), J(stops.filter((x) => x.start === true).map((x) => x.what)));
+    // ---- one look for a choice set aside, one for the right one
+    const T = Object.keys(tried), G = Object.keys(right), one = (o) => new Set(Object.keys(o).map((k) => o[k] && o[k].look)).size === 1;
+    ok(N + ': a choice that was tried looks the same in ' + T.join(', ') + ', and says "' + S['choice-tried'] + '"', T.length === 4 && one(tried) && T.every((k) => tried[k].say === S['choice-tried'] || k === 'which'), J(tried));
+    ok(N + ': so does the right one in ' + G.join(', ') + ', with its tick and its words', G.length === 4 && one(right) && G.every((k) => right[k].say.length > 1), J(right));
+    ok(N + ': no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- one press answers one step: the end of a double press falls on nothing (it answered the question it had opened,
+  // unread; in a Regents set the first pick is the one that counts), and a press a moment later is taken
+  for (const vp of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+    const N = 'frame (one press, ' + vp.width + ' px)', L = STR.en;
+    const { page, ctx } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: vp }));
+    await page.evaluate((o) => { const c = window.StepCheckTreeConfig.regents; c.seed = o.seed; Object.keys(o.set).forEach((k) => { c.set[k] = o.set[k]; }); }, { seed, set: over });
+    // two quick presses at the middle of a button, wherever the page goes after the first
+    const twice = async (sel) => { await ready(page); await page.evaluate((q) => { const e = document.querySelector(q), r = e.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) e.scrollIntoView({ block: 'center' }); }, sel); await settle(page); const at = await page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel); await page.mouse.dblclick(at[0], at[1]); await settle(page); };
+    const pill = async (id) => { if (!(await seen(page, '#tab-' + id))) { if (!(await seen(page, '#mode-fold-sum'))) await tap(page, '#pick-fold-sum'); if (!(await seen(page, '#tab-' + id))) await tap(page, '#mode-fold-sum'); } await tap(page, '#tab-' + id); };
+    await page.waitForSelector('#qc-can'); await tap(page, '#qc-open-code'); await page.fill('#qc-open-input', CODE); await page.press('#qc-open-input', 'Enter'); await page.waitForSelector('#rg-start');
+    await tap(page, '#view-tab-practice'); await pill('custom'); await page.waitForSelector('#own-box');
+    await page.fill('#custom-problem', 'Solve 3x + 5x + 4 = 20'); await twice('#own-use');
+    ok(N + ': "' + L['custom-use'] + '" pressed twice opens "' + L['own-confirm'] + '" and does not answer it', (await page.getAttribute('#own-box', 'data-stage')) === 'confirm', await page.getAttribute('#own-box', 'data-stage'));
+    await tap(page, '#own-use'); await page.waitForSelector('#own-box[data-stage="enter"]');
+    ok(N + ': ... a press a moment later is the yes', (await text(page, '#problem-line')).includes('3x + 5x + 4 = 20'));
+    await pill('find'); await page.waitForSelector('#find[data-ready="true"]'); await twice('.find-skill'); await page.waitForSelector('#find[data-phase="spot"]');
+    ok(N + ': a skill of "' + L['find-title'] + '" pressed twice opens the work and taps no line of it', (await page.$$('#find .find-line.is-tried, #find .mode-note')).length === 0);
+    await tap(page, '#view-tab-tree'); await twice('#rg-start'); await page.waitForSelector('#rg-choices');
+    const q = () => page.evaluate(() => ({ title: document.getElementById('rg-title').textContent, picked: document.querySelectorAll('#rg-choices .is-tried, #rg-choices .is-right, #rg-choices .is-picked').length }));
+    const q1 = await q();
+    ok(N + ': "' + L['rg-open'] + '" pressed twice opens question 1 with nothing picked', /1/.test(q1.title) && q1.picked === 0, JSON.stringify(q1));
+    const i1 = set.items[0], k1 = RGN.choiceOrder(i1, seed).indexOf(i1.choices.findIndex((c) => c.mistake === null));
+    await tap(page, '#rg-choices [data-choice="' + k1 + '"]'); await page.waitForSelector('#rg-choices .is-right');
+    await twice('#rg-next');
+    const q2 = await q();
+    ok(N + ': "' + L['rg-next'] + '" pressed twice goes on by one question and picks nothing there', / 2 /.test(q2.title) && q2.picked === 0, JSON.stringify(q2));
+    // where the pointer rests after its press no choice looks pointed at (.is-still); once it moves, the one under it does
+    ok(N + ': no choice looks pointed at where the pointer rests after its press', await page.evaluate(() => document.getElementById('view-practice').classList.contains('is-still') && new Set(Array.from(document.querySelectorAll('#rg-choices .choice')).map((b) => getComputedStyle(b).backgroundColor)).size === 1));
+    const rest = await page.evaluate(() => { const b = document.querySelector('#rg-choices .choice').getBoundingClientRect(); return [b.left + 40, b.top + b.height / 2]; });
+    const differs = () => { const l = document.querySelectorAll('#rg-choices .choice'); return !document.querySelector('.is-still') && getComputedStyle(l[0]).backgroundColor !== getComputedStyle(l[1]).backgroundColor; };
+    await page.mouse.move(rest[0], rest[1]); await page.mouse.move(rest[0] + 12, rest[1]);
+    ok(N + ': a choice under a pointer that moved shows it', await page.waitForFunction(differs, null, { timeout: 5000 }).then(() => true, () => false));
+    await ctx.close();
+  }
+
+  // ---- "Like the real day": the question on the grid has "Hand in" in Check's place, in the window as it opens
+  for (const vp of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+    const N = 'frame (like the real day, ' + vp.width + ' px)';
+    const { page, ctx } = await newPage(browser, Object.assign({}, SHIPPED, { viewport: vp }));
+    await page.evaluate((o) => { const c = window.StepCheckTreeConfig.regents; c.seed = o.seed; Object.keys(o.set).forEach((k) => { c.set[k] = o.set[k]; }); }, { seed, set: over });
+    await page.waitForSelector('#qc-can'); await tap(page, '#qc-open-code'); await page.fill('#qc-open-input', CODE); await page.press('#qc-open-input', 'Enter'); await page.waitForSelector('#rg-day');
+    await tap(page, 'label[for="rg-day"]'); await tap(page, '#rg-start'); await page.waitForSelector('#rg-choices');
+    for (let i = 0; i < 6 && !(await seen(page, '#gd-board')); i++) { await tap(page, (await seen(page, '#rg-hand-in')) ? '#rg-stop, #rg-hand-in' : '#rg-next'); await settle(page); if (i === 1) { await page.waitForSelector('#rg-hand-in'); await page.fill('#line-0', set.items[2].solution[0]); await tap(page, '#rg-hand-in'); await settle(page); } }
+    await page.waitForSelector('#gd-board', { state: 'visible' }); await settle(page);
+    const a = await look(page), hand = a.filled.find((b) => b.id === 'rg-hand-in');
+    ok(N + ': on the grid "' + STR.en['rg-day-hand-in-last'] + '" is the one filled button, whole in the window', a.filled.length === 1 && !!hand && hand.inWin && a.cut.length === 0 && a.side <= 0, JSON.stringify([a.filled, a.cut, a.side]));
     await ctx.close();
   }
 }
