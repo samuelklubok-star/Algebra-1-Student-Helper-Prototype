@@ -68,11 +68,21 @@
     // The student page's tree tab ("Trail", step R7; src/tree-explorer.js in student mode). A card shows ONE of each kind
     // of marker, the first in its list that applies; the others stay in the card's label and in the skill's drawer.
     student: {
-      // a region's card on the world map: one state chip
-      chips: ['lit', 'here', 'mission-ready', 'quest', 'mission-launched', 'done', 'locked'],
+      // a region's card on the world map: one state chip ...
+      chips: ['done', 'lit', 'here', 'quest', 'mission-ready', 'mission-launched', 'locked'],
+      // ... and, on a region that is done, one line under it (its mission; "You are here" while a session there is still on)
+      doneLine: ['here', 'mission-ready', 'mission-launched', 'quest'],
       // a skill's card: one flag on its top edge (while the tree is a picker or a skill is lit, the tag that says so
       // comes first; else where the student is) ...
       flags: ['used', 'role', 'start', 'here', 'next'],
+      // a skill's name: how many lines it may take on its card, and at a large text size (from `largePx`, the page's root
+      // size). A longer name is cut between two words, never inside one, and two cards of a region never read the same
+      // (src/tree-explorer.js fitNames)
+      nameLines: { normal: 3, large: 4, largePx: 20 },
+      // the drawer beside the climb: it is as tall as the window lets it be, `edge` rem clear of the window's edges, and
+      // after a pick at least `room` rem of it are inside the window (its title and its button, then the start of what it
+      // says; the page scrolls just enough for that, the picked card staying in view)
+      drawer: { room: 28, edge: .75 },
       // ... and one mark under its status (a thing that just happened comes before a standing fact)
       marks: ['justused', 'named', 'suggest', 'bonus'],
       // the page's own marks (opts.decorate adds them to the button): which class is which flag or mark
@@ -112,7 +122,7 @@
       // icon: the mark on the audit page; svg: the line icon of the friendly look (src/look-icons.js) on the student page
       done: { label: 'Done', icon: '✓', svg: 'check' },
       refresh: { label: 'Ready for a refresh', icon: '↻', svg: 'refresh' },
-      open: { label: 'Open', icon: '○', svg: 'unlock' },
+      open: { label: 'Open', icon: '○', svg: 'next' },   // (an arrow, "go": never a padlock, which is the locked skill's mark)
       working: { label: 'In progress', icon: '…', svg: 'practice' },
       locked: { label: 'Locked', icon: '🔒︎', svg: 'lock' },
       soon: { label: 'Coming soon', icon: '◌', svg: 'pending' }

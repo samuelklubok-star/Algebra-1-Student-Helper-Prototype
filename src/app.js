@@ -7198,6 +7198,7 @@
     guessNoteCheck(r, opts);   // a problem a guess can answer: was the first check that picked right? (Part 4 review)
     if (!recReady() || !A || A.key !== problemKey() || !skills.length) return;
     if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
+    if (!A.sample && !opts.byModel) youWorkedOn(skills[0]);   // "You are here" follows the work (youNow)
     if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills });   // a sample's planted slip is not the student's
     inNoteCheck(r);   // a meaning question: the pick made, and whether the first pick was the key (Part 4, item 14)
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; var xp0 = tree.meta.xp; gameXp('attempt'); A.xpTry = tree.meta.xp - xp0; }   // (kept, so the solve's line can name it)
@@ -7465,7 +7466,7 @@
     data.forEach(function (d) { g.appendChild(svgNode('path', { d: d })); });
     return g;
   }
-  // the mini-map: the region's climb as dots (bottom row first), its lines, the skill lit and starred; a picture with
+  // the mini-map: the region's climb as dots (the first row at the top, as the tree tab draws it), its lines, the skill lit and starred; a picture with
   // its words as its label. Used skills: the other skills the problem used in this region are diamonds (a shape, not
   // only a color), and the label lists every lit skill. unit: another region's small map (no main skill on it).
   // role (step R5, the session's closing screen): the lit skill in the system's roles, 'done' (green, a tick) or
@@ -7473,7 +7474,7 @@
   function practicedMap(id, named, used, unit, role) {
     var M = treeModel(), own = !unit;
     unit = unit || (treeIndex()[id] && treeIndex()[id].unit);
-    var mm = M && unit ? TE.miniMap(M, unit, own ? id : null) : null;
+    var mm = M && unit ? TE.miniMap(M, unit, own ? id : null, { down: true }) : null;
     if (!mm) return null;
     used = used || [];
     var here = mm.dots.filter(function (d) { return d.lit || used.indexOf(d.id) >= 0; }).map(function (d) { return d.id; });
@@ -8762,7 +8763,7 @@
     // from the opening check-up the line shows once, at the top of the map (OPEN.loaded), not again beside the tree's box
     tree.saveNote = opening ? null : loaded;
     if (opening) { qcOpenEnd('code'); OPEN.loaded = loaded; } else OPEN.loaded = null;
-    tree.startHere = []; tree.codeLoaded = true; saveSeen();   // trial step 4: the loaded code's skills are kept; step N: after a save code the path works as before, and no region check is offered
+    tree.startHere = []; tree.worked = []; tree.youOld = { key: problemKey(), found: qcFoundCount() }; tree.codeLoaded = true; saveSeen();   // trial step 4: the loaded code's skills are kept; step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
     if (ssReviewCard('tree', true)) reviewOnCode(sn);   // the "Quick review" card beside the just-loaded code, when it has skills old enough (Part 2, item 4)
@@ -8992,6 +8993,17 @@
     }
     return tree.quest;
   }
+  // the quest as the tree tab shows it (the strip's chip, its mark on the map): one not begun yet names the skill the
+  // student is on (youNow). Asked for before the map is drawn, so the mark is on that skill's region from the start (step
+  // R7, after review: after a save code was loaded it sat on the region of the quest before it). A solve counts toward
+  // the quest as it stood before the solve (gameSolved reads gameQuest), as before.
+  function questNow() {
+    var Q = gameQuest(), id = youNow().id;
+    if (Q.done || Q.solved || Q.skill === id) return Q;
+    // (nothing left to work on, a finished map: never "solve 2 problems" of a skill that is done; the refresh is the quest)
+    if (id) Q.skill = id; else if (Q.skill && isDoneId(Q.skill)) { Q.skill = null; if (!Q.refresh) Q.refresh = leastFresh(); }
+    return Q;
+  }
   // after progress changed: new abilities, and what the feedback line should say
   function gameAbilities() {
     var have = tree.meta.abilities, fresh = [];
@@ -9065,33 +9077,39 @@
     $('pick-title').scrollIntoView({ block: 'start' });
     focusLine(0);
   }
-  // The rocket (part 2, section 7): drawn in code from GM.rocket()'s state. A part for every skill done (dashed until it
-  // is built), a small upgrade every few problems solved, a flame on the trail for the streak, a decoration for each
-  // quest, and the journey map below with a stop for every launch. Shapes and words, never color alone; the words are
-  // the figure's label and the line under it. Reduced motion: no animation (src/style.css).
+  // The rocket (part 2, section 7): drawn in code from GM.rocket()'s state, on a small scene that fills its tile (step R7,
+  // after review: it was a thin grey wireframe). A part for every skill done, filled with solid color; the next part is a
+  // dashed outline; the rest is not drawn. A small upgrade every few problems solved (on its part; before that part is
+  // built it waits as a crate on the ground), a flame for the streak, a decoration for each quest, and the journey map
+  // with a stop for every launch. With nothing built yet: the pad's outline and a dotted way up to the moon. Shapes and
+  // words, never color alone; the words are the figure's label and the line beside it. Reduced motion: no animation
+  // (src/style.css). The colors are src/tree-explorer.css's. The figure is 100 x 100 units.
   var ROCKET_PARTS = {
-    pad: ['rect', { x: 18, y: 112, width: 64, height: 6, rx: 3 }],
-    engine: ['path', { d: 'M40 110 L36 120 L64 120 L60 110 Z' }],
-    'lower-body': ['rect', { x: 38, y: 82, width: 24, height: 28, rx: 3 }],
-    fins: ['path', { d: 'M38 90 L26 108 L38 106 Z M62 90 L74 108 L62 106 Z' }],
-    'middle-body': ['rect', { x: 38, y: 56, width: 24, height: 26, rx: 2 }],
-    window: ['circle', { cx: 50, cy: 66, r: 6 }],
-    'upper-body': ['rect', { x: 40, y: 38, width: 20, height: 18, rx: 2 }],
-    nose: ['path', { d: 'M40 38 Q50 12 60 38 Z' }],
-    'booster-left': ['rect', { x: 28, y: 84, width: 8, height: 22, rx: 2 }],
-    'booster-right': ['rect', { x: 64, y: 84, width: 8, height: 22, rx: 2 }],
-    antenna: ['path', { d: 'M50 12 L50 2' }],
-    flag: ['path', { d: 'M50 3 L58 6 L50 9 Z' }]
+    pad: ['path', { d: 'M20 85 H80 A2 2 0 0 1 82 87 V89 A2 2 0 0 1 80 91 H75 L78 97 H71 L68 91 H32 L29 97 H22 L25 91 H20 A2 2 0 0 1 18 89 V87 A2 2 0 0 1 20 85 Z' }],
+    engine: ['path', { d: 'M43 76 H57 L62 85 H38 Z' }],
+    'lower-body': ['path', { d: 'M36 58 H64 V74 Q64 77 61 77 H39 Q36 77 36 74 Z' }],
+    fins: ['path', { d: 'M36 62 L24 74 V83 L36 78 Z M64 62 L76 74 V83 L64 78 Z' }],
+    'middle-body': ['path', { d: 'M36 41 H64 V58 H36 Z' }],
+    window: ['circle', { cx: 50, cy: 49.5, r: 5.5 }],
+    'upper-body': ['path', { d: 'M36 41 Q36.5 32 40 25 H60 Q63.5 32 64 41 Z' }],
+    nose: ['path', { d: 'M40 25 Q44 15 50 9 Q56 15 60 25 Z' }],
+    'booster-left': ['path', { d: 'M26 76 V57 Q26 51 30 48 Q34 51 34 57 V76 Z' }],
+    'booster-right': ['path', { d: 'M66 76 V57 Q66 51 70 48 Q74 51 74 57 V76 Z' }],
+    antenna: ['path', { d: 'M50 9 V2' }],
+    flag: ['path', { d: 'M50 2 L60 5 L50 8 Z' }]
   };
+  // the order they are drawn in, the back first (they are built in the order of src/tree-config.js)
+  var ROCKET_BACK = ['pad', 'engine', 'fins', 'lower-body', 'middle-body', 'upper-body', 'nose', 'window', 'booster-left', 'booster-right', 'antenna', 'flag'];
+  // each upgrade: the part it sits on, then its shape
   var ROCKET_UPGRADES = {
-    'paint-stripe': ['rect', { x: 38, y: 76, width: 24, height: 4 }],
-    'fuel-gauge': ['rect', { x: 41, y: 96, width: 5, height: 10, rx: 1 }],
-    'porthole-ring': ['circle', { cx: 50, cy: 66, r: 8.5 }],
-    panels: ['path', { d: 'M20 58 H34 V70 H20 Z M66 58 H80 V70 H66 Z' }],
-    lights: ['path', { d: 'M40 118 a2 2 0 1 0 0.1 0 Z M58 118 a2 2 0 1 0 0.1 0 Z' }],
-    'fin-paint': ['path', { d: 'M38 98 L30 106 L38 105 Z M62 98 L70 106 L62 105 Z' }],
-    hatch: ['rect', { x: 44, y: 86, width: 12, height: 8, rx: 1 }],
-    'name-plate': ['rect', { x: 42, y: 44, width: 16, height: 5, rx: 1 }]
+    'paint-stripe': ['lower-body', 'path', { d: 'M36 70 H64 V73.5 H36 Z' }],
+    'fuel-gauge': ['lower-body', 'rect', { x: 57, y: 60.5, width: 4, height: 7.5, rx: 1 }],
+    'porthole-ring': ['window', 'circle', { cx: 50, cy: 49.5, r: 7.5 }],
+    panels: ['middle-body', 'path', { d: 'M14 40 H33 V47 H14 Z M67 40 H86 V47 H67 Z M33 43.5 H36 M64 43.5 H67 M20.3 40 V47 M26.6 40 V47 M73.3 40 V47 M79.6 40 V47' }],
+    lights: ['pad', 'path', { d: 'M23 88 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 Z M73 88 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 Z' }],
+    'fin-paint': ['fins', 'path', { d: 'M24 78 L36 72.5 V75 L24 80.5 Z M76 78 L64 72.5 V75 L76 80.5 Z' }],
+    hatch: ['lower-body', 'rect', { x: 40, y: 60.5, width: 9, height: 7.5, rx: 1.5 }],
+    'name-plate': ['upper-body', 'rect', { x: 42.5, y: 32, width: 15, height: 5, rx: 1 }]
   };
   // the decorations: small filled shapes on the icons' 24-unit grid (a moon, a pennant, a medal, a comet, a planet; the
   // star is the line set's), and a sparkle for any other; drawn, never a font's glyph
@@ -9099,8 +9117,8 @@
   var ROCKET_DECO = { star: 'star', 'moon-sticker': ['M14.5 3a9 9 0 1 0 6.5 15.2A7.5 7.5 0 0 1 14.5 3z'], ribbon: ['M4 5h16l-8 15z'],
     medal: ['M12 3a9 9 0 1 1-.01 0zM12 6a6 6 0 1 0 .01 0zM12 9a3 3 0 1 1-.01 0z'], comet: ['M17 3a4 4 0 1 1-.01 0zM14.2 9.8L3 21l8.4-13.6z'],
     'planet-sticker': ['M12 6a6 6 0 1 1-.01 0z', 'M1.5 16.5C4 19 20 13 22.5 7.5L21 7C18.5 11 6 16.5 3 15.5z'] };
-  var ROCKET_DECO_AT = [[10, 24], [90, 24], [10, 48], [90, 48], [10, 72], [90, 72]];
-  var ROCKET_STARS_DRAWN = 6;   // the stars along the pad that fit the drawing (13 px apart); more stars draw no more
+  var ROCKET_DECO_AT = [[11, 34], [89, 34], [11, 53], [89, 53], [11, 70], [89, 70]];
+  var ROCKET_STARS_DRAWN = 6;   // the stars over the ground that fit the drawing (13 units apart); more stars draw no more
   function svgEl(NS, name, attrs, cls) {
     var e = document.createElementNS(NS, name);
     Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
@@ -9110,26 +9128,48 @@
   // one of the rocket's counts in words, with its singular ("1 upgrade", "2 upgrades")
   function rkCount(key, n) { return t(n === 1 ? key + '-one' : key, { n: n }); }
   function rocketSvg(R, launches, missions) {
-    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 100 150'); svg.setAttribute('class', 'rocket' + (tree.justLaunched ? ' rocket--launch' : ''));
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), list = GM.config.rocket.parts, put = function (name, attrs, cls) { svg.appendChild(svgEl(NS, name, attrs, cls)); };
+    svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('class', 'rocket' + (tree.justLaunched ? ' rocket--launch' : ''));
     var grow = celeRocketNow();   // a part just earned grows in (celebrations)
     if (grow) svg.style.setProperty('--cele-at', '-' + grow + 'ms');
     svg.setAttribute('role', 'img'); svg.setAttribute('focusable', 'false');
-    // every count in words is the picture's label; the line under it says one short thing (the presentation review)
+    // every count in words is the picture's label; the line beside it says one short thing (the presentation review)
     svg.setAttribute('aria-label', t('rk-aria', { parts: R.parts, all: R.partsAll, upgrades: rkCount('rk-upgrades', R.upgrades), trail: rkCount('rk-flames', R.trail), decorations: rkCount('rk-decorations', R.decorations),
       launches: launches, missions: missions, stop: t('rk-stop-' + R.stopId) }));
-    GM.config.rocket.parts.forEach(function (id, i) {
-      var p = ROCKET_PARTS[id];
-      if (p) svg.appendChild(svgEl(NS, p[0], p[1], 'rocket__part' + (i < R.parts ? ' is-built' : '') + (grow != null && i >= LOOK.rocketFrom && i < R.parts ? ' is-new' : '')));
+    var built = function (id) { var i = list.indexOf(id); return i >= 0 && i < R.parts; };
+    // the scene: the moon, a few stars, the ground
+    put('circle', { cx: 80, cy: 17, r: 8 }, 'rocket__moon');
+    put('path', { d: 'M76.5 14.5 a1.8 1.8 0 1 0 .1 0 Z M83 19 a1.3 1.3 0 1 0 .1 0 Z' }, 'rocket__crater');
+    [[14, 15, 6], [31, 24, 4], [69, 32, 4], [90, 45, 4]].forEach(function (x) { svg.appendChild(svgShape(ROCKET_SPARKLE, x[0], x[1], x[2], 'rocket__twinkle')); });
+    put('path', { d: 'M0 101 V95 Q22 88 50 92 T100 91 V101 Z' }, 'rocket__ground');
+    if (!R.parts) put('path', { d: 'M50 80 C50 58 60 38 74 26' }, 'rocket__way');   // nothing built yet: the way up
+    // the streak's flames and a launch's, under the engine and over the pad (with no engine yet, on the ground beside it)
+    var fires = function () {
+      if (built('engine')) {
+        if (launches) put('path', { d: 'M39 85 Q43 100 50 101 Q57 100 61 85 Z' }, 'rocket__flame');
+        for (var f = 0; f < R.trail; f++) put('path', { d: 'M' + (45 - f) + ' 85 Q' + (47 - f / 2) + ' ' + (92 + 2 * f) + ' 50 ' + (94 + 2 * f) + ' Q' + (53 + f / 2) + ' ' + (92 + 2 * f) + ' ' + (55 + f) + ' 85 Z' }, 'rocket__trail');
+      } else for (var g = 0; g < R.trail; g++) put('path', { d: 'M' + (9 + 5 * g) + ' 96 q-3 -4 0 -9 q3 3 3 5.5 q0 2.5 -3 3.5 Z' }, 'rocket__trail');
+    };
+    ROCKET_BACK.forEach(function (id) {
+      var i = list.indexOf(id), p = ROCKET_PARTS[id];
+      if (i >= 0 && i <= R.parts) put(p[0], Object.assign({ 'data-part': id }, p[1]), 'rocket__part rocket__part--' + id + (i < R.parts ? ' is-built' : ' is-next') + (grow != null && i >= LOOK.rocketFrom && i < R.parts ? ' is-new' : ''));
+      if (id === 'pad') fires();
     });
-    R.upgradeIds.forEach(function (id) { var u = ROCKET_UPGRADES[id]; if (u) svg.appendChild(svgEl(NS, u[0], u[1], 'rocket__up rocket__up--' + id)); });
-    for (var f = 0; f < R.trail; f++) svg.appendChild(svgEl(NS, 'path', { d: 'M44 122 Q50 ' + (130 + 6 * f) + ' 56 122 Z' }, 'rocket__trail'));
-    if (launches) svg.appendChild(svgEl(NS, 'path', { d: 'M42 120 Q50 136 58 120 Z' }, 'rocket__flame'));
+    // the upgrades on the parts they belong to; one whose part is not built yet waits in a crate beside the pad
+    var waiting = 0;
+    R.upgradeIds.forEach(function (id) {
+      var u = ROCKET_UPGRADES[id];
+      if (!u) return;
+      if (built(u[0])) { put(u[1], u[2], 'rocket__up rocket__up--' + id); return; }
+      var x = 84 + (waiting % 2) * 7, y = 89 - Math.floor(waiting / 2) * 6.5;
+      put('path', { d: 'M' + x + ' ' + y + ' h6 v6 h-6 Z M' + x + ' ' + y + ' l6 6' }, 'rocket__up rocket__up--wait');
+      waiting++;
+    });
     R.decorationIds.forEach(function (id, i) {
-      var at = ROCKET_DECO_AT[i] || [50, 140];
-      svg.appendChild(svgShape(ROCKET_DECO[id] || ROCKET_SPARKLE, at[0], at[1] - 3, 9, 'rocket__deco rocket__deco--' + (ROCKET_DECO[id] ? id : 'other')));
+      var at = ROCKET_DECO_AT[i] || [50, 50];
+      svg.appendChild(svgShape(ROCKET_DECO[id] || ROCKET_SPARKLE, at[0], at[1], 10, 'rocket__deco rocket__deco--' + (ROCKET_DECO[id] ? id : 'other')));
     });
-    for (var s = 0; s < Math.min(R.stars, ROCKET_STARS_DRAWN); s++) svg.appendChild(svgShape(ROCKET_SPARKLE, 16 + 13 * s, 139, 8, 'rocket__deco rocket__star'));
+    for (var s = 0; s < Math.min(R.stars, ROCKET_STARS_DRAWN); s++) svg.appendChild(svgShape(ROCKET_SPARKLE, 17.5 + 13 * s, 96, 7, 'rocket__deco rocket__star'));
     return svg;
   }
   // the journey map: a line of stops, the ones passed filled, the rocket at the current one. No words under the stops:
@@ -9174,9 +9214,40 @@
     var y = $('tree-you');
     if (y) y.hidden = !['tree-hud', 'ss-tree', 'tree-you-act', 'tree-you-checkup', 'tree-you-path'].some(function (id) { var e = $(id); return !!e && !e.hidden; });
   }
-  // the skill "You are here" is on: the map's own (src/tree-explorer.js realStates: the check-up's starting point, the
-  // skill being worked on, else next on the path), so the strip and the pin on the map never name two skills
-  function youHere() { return progReady() ? TE.realStates(treeModel(), treeStateFns(null)).here || null : null; }
+  // Where the student is: the ONE answer (step R7, after review). The strip's heading, the pin on the map and its climb,
+  // the session's button (ssTarget), today's quest (questNow), "Next on your path" (nextNow) and Practice's card
+  // (hereRender) all read it, so the filled button always starts the skill the strip names.
+  //   id, from: the running (or stopped) session's skill ('session'); else the check-up's first starting point that is
+  //     not done ('start-here': practice follows the check-up); else the skill last worked on this visit, while it is
+  //     open and not done ('worked'); else the first on the path ('path'). A skill the guard marked stuck is not served,
+  //     and with a class unit steering the path only the skills it steers to are (paceStart), as before.
+  //   open: it can be practiced now; sure: something this visit shows it (a session, a check-up that found something, a
+  //     problem checked, a problem of that skill on the sheet). Not sure (a blank first visit, right after a save code):
+  //     the page says "Start here today" in the calm look, never the pink "You are here".
+  function youNow() {
+    var out = { id: null, from: null, open: false, sure: false }, T0 = window.StepCheckSession, run = SSN.st && SSN.st.plan ? SSN.st.plan.target : null;
+    if (!progReady()) return out;
+    var path = gameReady() ? gamePath() : [], o = run || !T0 ? null : { startHere: paceStart(qcStartHere()), worked: paceStart(youWorked()), path: path, statusOf: nodeStatus };
+    var got = run || (o && T0.target(o)) || null;
+    out.id = got || path[0] || null;
+    out.from = run ? 'session' : (got && T0.targetSource(o)) || (out.id ? 'path' : null);
+    out.open = !!got;
+    var old = tree.youOld || { key: null, found: 0 }, sheet = openingNow() ? null : hereSkill();
+    out.sure = out.from === 'session' || out.from === 'start-here' || (tree.worked || []).some(function (id) { return nodeStatus(id) !== 'locked'; }) || qcFoundCount() > old.found ||
+      (!!out.id && sheet === out.id && problemKey() !== old.key);
+    return out;
+  }
+  function youHere() { return youNow().id; }
+  // the skills worked on this visit (a problem checked: its main skill), the last one first; never a stuck one; memory only
+  function youWorked() { return (tree.worked || []).filter(function (id) { return !isStuckId(id); }); }
+  function youWorkedOn(id) { if (id) tree.worked = [id].concat((tree.worked || []).filter(function (x) { return x !== id; })); }
+  // how much the check-ups of this visit found (a check-up left at once found nothing)
+  function qcFoundCount() { var F = tree.qcFound; return (F ? F.right.length + F.credited.length + F.canThen.length + F.newTo.length : 0) + (tree.diagLast ? 1 : 0); }
+  // "Next on your path": what comes after the skill the student is on (src/game.js nextUp), never a skill of a region
+  // the work is not in, unless the line says "Also open"
+  function nextNow(id) {
+    return id && gameReady() ? GM.nextUp(id, { cat: tree.cat, statusOf: nodeStatus, path: gamePath(), steer: !!paceUnit() }) : null;
+  }
   // The check-up at rest, on the tree tab: a small outlined button in the strip, not a card of its own. renderQuick
   // draws the card's parts into the element this returns (its heading and intro are for the card and are not shown in
   // the strip: src/tree-explorer.css). `card` null empties the slot (a check-up screen is open, or is drawn again).
@@ -9202,11 +9273,12 @@
     gameAbilities();   // a skill done by the check-up or a loaded code earns its tool too
     var w = gameWeights(), ready = GM.regentsReady(w, isDoneId), doneCount = tree.cat.ids.filter(function (id) { return isDoneId(id) && tree.cat.byId[id].canFinish; }).length;
     var B = GM.bosses(tree.cat, unitOf, isDoneId, tree.meta), launches = B.filter(function (b) { return b.status === 'launched'; }).length;
-    var streak = GM.streakNow(tree.meta, today()), path = gamePath(), next = path[0], hereId = youHere() || next || null;
+    var streak = GM.streakNow(tree.meta, today()), Y = youNow(), hereId = Y.id;
     var R = GM.rocket(tree.meta, doneCount, launches, streak), parts = R.parts;
+    var allDone = !hereId && doneCount > 0 && tree.cat.ids.every(function (id) { return isDoneId(id) || !tree.cat.byId[id].canFinish; });   // a finished map: no skill is left for a star
+    if (allDone && R.next && R.next.kind === 'skill') R.next = R.nextTrip;
     // the day's quest ("Today's session" is the quest: one not begun yet names the session's skill)
-    var wayNow = ssWay(), way = wayNow.way, Q = gameQuest();
-    if (way === 'session' && wayNow.target && !Q.done && !Q.solved && Q.skill !== wayNow.target) Q.skill = wayNow.target;
+    var way = ssWay().way, Q = questNow();
     // ---- the strip's first part: the rocket in its tile, then where the student is, the chips and one near goal
     // (a number shows once it is above zero, data-zero hides it: the second pass of the redesign; XP always shows)
     var zero = function (n) { return n ? null : 'true'; };
@@ -9243,11 +9315,13 @@
     // line never repeats the first (review 3-16) and stays for a screen reader's ears only where it adds a trip
     var goals = h('div', { class: 'you__goals' },
       h('p', { class: 'hud-rocket__next', id: 'hud-rocket-next', text: rocketNextText(R, R.next) }),
-      rocketSecond(R) && h('p', { class: 'hud-rocket__next hud-rocket__next--more', id: 'hud-rocket-part', text: rocketNextText(R, rocketSecond(R)) }));
+      !allDone && rocketSecond(R) && h('p', { class: 'hud-rocket__next hud-rocket__next--more', id: 'hud-rocket-part', text: rocketNextText(R, rocketSecond(R)) }));
+    if ($('tree-you')) $('tree-you').setAttribute('data-calm', Y.sure ? 'false' : 'true');   // nothing this visit shows it yet: "Start here today", in the calm look
     hud.appendChild(h('div', { class: 'hud-rocket' + (parts ? '' : ' hud-rocket--empty') }, rocketSvg(R, launches, B.length), rocketMap(R)));
     hud.appendChild(h('div', { class: 'you__main' },
-      hereId ? h('div', { class: 'you__where' },
-        h('p', { class: 'you__kicker' }, iconAs('pin', 'you__pin'), h('span', { text: t('tx-here') })),
+      allDone ? h('div', { class: 'you__where' }, h('h3', { class: 'you__skill', id: 'you-all', text: t('you-all') })) :
+      hereId ? h('div', { class: 'you__where', 'data-from': Y.from },
+        h('p', { class: 'you__kicker' }, iconAs(Y.sure ? 'pin' : 'star', 'you__pin'), h('span', { text: t(Y.sure ? 'tx-here' : 'tx-today') })),
         h('h3', { class: 'you__skill', id: 'you-skill', 'data-skill': hereId, text: skillName(hereId) })) : null,
       stats, goals));
     tree.justLaunched = false;
@@ -9255,18 +9329,19 @@
     // ---- the strip's way forward. "Today's session" is the one way in: with a session to offer, its box (#ss-tree) has
     // the tab's one filled button, so the path gets no button of its own (review 4.9); with none, "Practice this skill"
     // on the path's next skill is the filled one
-    if (next && way !== 'session') {
+    if (hereId && way !== 'session') {
       var hp = paceLine('hud-unit');   // with no session box to say it (ideas step 5)
-      if (PG.status(tree.cat, tree.prog, next, today()) !== 'locked') act.appendChild(h('button', { type: 'button', class: way ? 'btn btn--ghost' : 'btn btn--primary', id: 'hud-practice', 'aria-describedby': 'you-skill', onclick: function () { practiceSkill(next); } }, t('tree-practice')));
-      else act.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { selectSkill(next, true); } }, t('hud-see')));
+      if (nodeStatus(hereId) !== 'locked') act.appendChild(h('button', { type: 'button', class: way ? 'btn btn--ghost' : 'btn btn--primary', id: 'hud-practice', 'aria-describedby': 'you-skill', onclick: function () { practiceSkill(hereId); } }, t('tree-practice')));
+      else act.appendChild(h('button', { type: 'button', class: 'btn btn--ghost', onclick: function () { selectSkill(hereId, true); } }, t('hud-see')));
       if (hp) act.appendChild(hp);
     }
     act.hidden = !act.firstChild;
     // "Next on your path" is a button that opens the skill on the map (finding skill-tree-3). The strip names each skill
-    // once: where the student is leads it, so this is the skill after that one on the path
-    var after = path.filter(function (id) { return id !== hereId; })[0] || null;
-    if (after) pathEl.appendChild(h('p', { class: 'you__next' }, h('span', { class: 'you__next-label', text: t('hud-next') + ' ' }),
-      h('button', { type: 'button', class: 'btn btn--quiet you__next-go', id: 'you-next', 'data-skill': after, onclick: function () { selectSkill(after); } }, h('span', { text: skillName(after) }))));
+    // once: where the student is leads it, so this is what comes after that one (nextNow); its label and the skill's name
+    // are one flow of text inside the one button
+    var after = nextNow(hereId);
+    if (after) pathEl.appendChild(h('button', { type: 'button', class: 'you__next', id: 'you-next', 'data-skill': after.id, 'data-kind': after.kind, onclick: function () { selectSkill(after.id); } },
+      h('span', { class: 'you__next-label', text: t(after.kind === 'also' ? 'hud-also' : 'hud-next') + ' ' }), h('span', { class: 'you__next-go', text: skillName(after.id) })));
     pathEl.hidden = !after;
     // ---- "Regents ready" on a card of its own, with the one way into Regents practice under the bar (rgEntry) and
     // its switches. It waits until it means something (December 2026 review, 1.5; display only): a count of the done
@@ -10999,7 +11074,7 @@
     if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
   }
   // ---- where to start
-  function ssTarget() { return ssReady() ? SS.target({ startHere: paceStart(qcStartHere()), path: gamePath(), statusOf: nodeStatus }) : null; }   // a class unit steers both lists (ideas step 5)
+  function ssTarget() { var Y = ssReady() ? youNow() : null; return Y && Y.open ? Y.id : null; }   // the skill the strip names (youNow: a class unit steers its lists, ideas step 5)
   function ssCheckup() {
     if (qcMode() === 'full' || !QK) return { finished: !!tree.diagLast && !(tree.diag && tree.diag.stopped), stopped: !!(tree.diag && tree.diag.finished && tree.diag.stopped), available: diagReady() };
     return { finished: !!tree.qcFound, stopped: !!(tree.qc && tree.qc.finished && tree.qc.stopped) || !!tree.qcPaused, available: qcReady() };
@@ -11101,8 +11176,7 @@
     SSN.given = {}; SSN.keep = null; SSN.note = null; SSN.verdict = null; SSN.learn = null; SSN.rv = null; SSN.questDone = false; SSN.teacher = false; SSN.saveShown = false;
     SSN.pace = null; SSN.slips = {}; SSN.paceKeep = null; SSN.paceFind = {};
     // the session is today's quest: a quest not begun yet names the session's skill
-    var Q = gameQuest();
-    if (!Q.done && !Q.solved && Q.skill !== tg) Q.skill = tg;
+    questNow();
     if (tree.view !== 'practice') showView('practice');
     ssLeaveRegents();
     ssSend({ type: 'start' });
@@ -11391,19 +11465,26 @@
   // The "You are here" card of an open problem (in #pick-panel, over "Pick another problem"): the problem's main skill
   // and "n of 3 on your own". Never XP, a streak or the rocket (they are on the tree tab). Away while the session's box
   // is the card (it says where she is), on a way to practice with a screen of its own, and for a problem with no skill.
+  // (the main skill of the problem on the sheet, null on a way to practice with a screen of its own)
+  function hereSkill() {
+    var sheet = $('work') && !$('work').hidden;
+    var skills = sheet && recReady() && featureOn('tree') && !pfIsMode(state.topic) && state.topic !== 'regents' ? attemptSkills() : [];
+    return skills && skills.length ? skills[0] : null;
+  }
   function hereRender() {
     var el = $('here');
     if (!el) return;
     var box = $('ss-box'), card = !!box && !box.hidden && box.getAttribute('data-form') === 'card';
-    var sheet = $('work') && !$('work').hidden;
-    var skills = sheet && recReady() && featureOn('tree') && !pfIsMode(state.topic) && state.topic !== 'regents' ? attemptSkills() : [], id = skills && skills.length ? skills[0] : null;
-    var sig = card || !id ? '' : id + '|' + lang + '|' + (function () { var v = progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null; return v ? Math.min(v.clean, v.need) + '/' + v.need : ''; }());
+    var id = hereSkill(), same = false;
+    if (!card && id) { var Y = youNow(); same = Y.id === id && Y.sure; }   // the problem's skill is where the student is; another problem says what it practices
+    var sig = card || !id ? '' : id + '|' + lang + '|' + same + '|' + (function () { var v = progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null; return v ? Math.min(v.clean, v.need) + '/' + v.need : ''; }());
     if (el.getAttribute('data-sig') === sig) return;   // as it is: nothing is drawn twice
     el.setAttribute('data-sig', sig);
     clear(el);
     el.hidden = !sig;
     if (!sig) return;
-    el.appendChild(h('p', { class: 'here__kicker' }, iconAs('pin', 'here__icon'), h('span', { text: t('tx-here') })));
+    el.setAttribute('data-here', same ? 'true' : 'false');
+    el.appendChild(h('p', { class: 'here__kicker' }, iconAs(same ? 'pin' : 'practice', 'here__icon'), h('span', { text: t(same ? 'tx-here' : 'here-other') })));
     el.appendChild(h('p', { class: 'here__skill', id: 'here-skill', text: skillName(id) }));
     add(el, ownPips(id, 'here__pips'));
   }
@@ -13434,6 +13515,7 @@
     // or the pick's mistake as a flagged check and a stumble on its home skill
     if (progReady()) {
       if (A && A.key === problemKey() && !A.attempted) { A.attempted = true; progSend({ type: 'attempt', key: item.id, skills: skills }); }
+      youWorkedOn(skills[0]);
       if (res.right) {
         var changes = progSend({ type: 'solved', key: item.id, skills: skills, help: [], guess: res.progress.guess });
         if (res.firstTry) {
@@ -13944,12 +14026,14 @@
     tree.marks = marks;
     return out;
   }
-  // what realStates reads: each skill's status (kept in rec when given), its progress view (with rec), next on the path
-  // and the first Start here, which "You are here" follows (step N)
+  // what realStates reads: each skill's status (kept in rec when given), its progress view (with rec), the skill the
+  // student is on and whether anything this visit shows it (youNow), and what comes after it (nextNow; "Also open" is no
+  // mark on the map)
   function treeStateFns(rec) {
+    var Y = youNow(), nx = nextNow(Y.id);
     return { status: function (id) { var s = nodeStatus(id) || 'open'; if (rec) rec[id] = s; return s; },
       view: rec ? function (id) { return progReady() ? PG.view(tree.cat, tree.prog, id, today()) : null; } : null,
-      next: gameReady() ? gamePath()[0] || null : null, start: progReady() && QK && qcMode() === 'quick' ? paceStart(qcShownIds())[0] || null : null };
+      here: Y.id, calm: !Y.sure, next: nx && nx.kind !== 'also' ? nx.id : null };
   }
   // a skill's button in a climb: the page's marks (the tutor view, the map review, a stuck skill's smaller steps, a skill
   // that just opened)
@@ -13994,7 +14078,7 @@
   // the missions and today's quest, as marks on their regions and climbs
   function treeMarkers() {
     if (!gameReady()) return { quest: [], missions: {} };
-    var Q = gameQuest(), quest = [], missions = {};
+    var Q = questNow(), quest = [], missions = {};
     if (!Q.done) { if (Q.skill && Q.solved < Q.need) quest.push(Q.skill); if (Q.refresh && !Q.refreshed) quest.push(Q.refresh); }
     GM.bosses(tree.cat, unitOf, isDoneId, tree.meta).forEach(function (b) {
       var state = b.status === 'launched' ? t('mission-launched') : b.status === 'ready' ? t('mission-ready') : t('tree-st-locked');
@@ -14133,34 +14217,41 @@
     // the markers the skill's card has no room for (one flag and one mark show there): each one said here, once
     var marks = h('ul', { class: 'tree-marks', id: 'tree-marks' }), mark = function (icon, words, key) { marks.appendChild(h('li', { class: 'tree-marks__item', 'data-mark': key }, iconAs(icon, 'tree-marks__icon'), h('span', { text: words }))); };
     var startHere = progReady() && QK && qcMode() === 'quick' && qcShownIds().indexOf(n.id) >= 0;
+    var Yn = youNow(), nxt = nextNow(Yn.id);
     if (startHere) mark('pin', t('qc-tag'), 'start');
-    else if (youHere() === n.id) mark('pin', t('tx-here'), 'here');
-    if (gameReady() && gamePath()[0] === n.id) mark('star', t('hud-next').replace(/[:：]\s*$/, ''), 'next');
+    else if (Yn.id === n.id) mark(Yn.sure ? 'pin' : 'star', t(Yn.sure ? 'tx-here' : 'tx-today'), Yn.sure ? 'here' : 'today');
+    if (nxt && nxt.kind !== 'also' && nxt.id === n.id) mark('star', t('hud-next').replace(/[:：]\s*$/, ''), 'next');
     if (gameReady() && treeMarkers().quest.indexOf(n.id) >= 0) mark('target', t('quest-aria'), 'quest');
     if (marks.firstChild) el.appendChild(marks);
     // a nickname is for a skill the student can work on (a locked one is not there yet)
     var nick = t('nick-' + n.id);
     if (nick !== 'nick-' + n.id && !locked) el.appendChild(h('p', { class: 'tree-details__nick' }, h('span', { text: t('tree-nickname') + ' ' }), h('strong', { text: nick })));
     if (v) {
-      // where the skill stands, in words as well as the box's look
+      // where the skill stands: the bar over the drawer says its status once, beside its icon, so this box starts with
+      // what is left to do (or, with no bar, with the status in words). A skill to practice: "To finish this skill:" and
+      // its short list
+      var todo = v.status === 'open' || v.status === 'working' || v.status === 'locked' && v.unlocked;
       var stBox = h('div', { class: 'tree-status tree-status--' + v.status },
-        h('p', { class: 'tree-status__title' }, h('strong', { text: t(ST_ICON[v.status]) + '. ' }),
+        h('p', { class: 'tree-status__title' }, head ? null : h('strong', { text: t(ST_ICON[v.status]) + '. ' }),
           // a locked skill the student has worked on says the work is kept (review of December 2026, proposal 1.1)
-          t(v.status === 'locked' && !v.unlocked && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : 'tree-note-' + v.status)));
+          t(todo ? 'tree-todo' : v.status === 'locked' && TE.startedOn && TE.startedOn(v) ? 'tree-note-locked-started' : 'tree-note-' + v.status)));
       if (v.unlocked && v.status !== 'done' && v.status !== 'refresh') stBox.appendChild(h('p', { text: t(v.unlockedBy === 'check' ? 'tree-unlocked-check' : 'tree-unlocked-note') }));
-      if (v.status === 'open' || v.status === 'working' || v.status === 'locked' && v.unlocked) {
-        // the owner's progress line (item 4a): on your own, mixed (varied), later in this visit (spaced), drawn as a short
-        // checklist: each part of the line on a row of its own with a tick once it is met (the words are the same line)
-        // a meaning-question skill (Part 4, item 14): first picks that were right, with the student's own words, and why
-        var tick = function (ok, words) { return h('span', { class: 'tree-check' + (ok ? ' is-done' : ''), 'data-done': ok ? 'true' : 'false' }, iconAs(ok ? 'check' : 'pending', 'tree-check__icon'), h('span', { text: words })); };
-        if (v.interpret) { stBox.appendChild(h('p', { class: 'tree-status__progress tree-checks', 'data-interpret': 'true' }, tick(v.clean >= v.need, t('tree-in-count', { n: Math.min(v.clean, v.need), need: v.need })))); stBox.appendChild(h('p', { class: 'tree-status__note', text: t('tree-in-rule') })); }
-        else {
-          var parts = t('tree-progress', { n: Math.min(v.clean, v.need), need: v.need, m: v.varied || 0, k: v.spaced || 0 }).split(' · ');
-          var met = [v.clean >= v.need, (v.varied || 0) >= (v.needVaried || 0), (v.spaced || 0) >= (v.needSpaced || 0)], line = h('p', { class: 'tree-status__progress tree-checks' });
-          parts.forEach(function (words, i) { if (i) line.appendChild(h('span', { class: 'tree-check__sep', text: ' · ' })); line.appendChild(tick(!!met[i], words)); });
-          stBox.appendChild(line);
-        }
-        if (v.needExplanation) stBox.appendChild(h('p', { class: 'tree-checks tree-checks--explain' }, tick(!!v.explained, v.explained ? t('tree-explained-yes') : t('tree-explained-no'))));
+      if (todo) {
+        // the done rule (src/progress.js, item 4a) as things to do, each with a tick once it is met: solves on your own,
+        // one a new way (varied), one later in this visit (spaced), one step explained. A meaning-question skill (Part 4,
+        // item 14) has its own rule: first picks that were right, with the student's own words, and why
+        var todoList = h('ul', { class: 'tree-status__progress tree-checks', 'data-interpret': v.interpret ? 'true' : null });
+        var item = function (key, ok, words) {
+          todoList.appendChild(h('li', { class: 'tree-check' + (ok ? ' is-done' : ''), 'data-todo': key, 'data-done': ok ? 'true' : 'false' }, iconAs(ok ? 'check' : 'pending', 'tree-check__icon'),
+            h('span', null, words, ok ? h('span', { class: 'sr-only', text: ' (' + t('tree-do-met') + ')' }) : null)));
+        };
+        var own = { n: Math.min(v.clean, v.need), need: v.need };
+        item('own', v.clean >= v.need, t(v.interpret ? 'tree-in-count' : 'tree-do-own', own));
+        if (v.needVaried) item('varied', (v.varied || 0) >= v.needVaried, t(v.needVaried === 1 ? 'tree-do-varied' : 'tree-do-varied-n', { n: v.needVaried }));
+        if (v.needSpaced) item('spaced', (v.spaced || 0) >= v.needSpaced, t(v.needSpaced === 1 ? 'tree-do-spaced' : 'tree-do-spaced-n', { n: v.needSpaced }));
+        if (v.needExplanation) item('explain', !!v.explained, t('tree-do-explain'));
+        stBox.appendChild(todoList);
+        if (v.interpret) stBox.appendChild(h('p', { class: 'tree-status__note', text: t('tree-in-rule') }));
         // the varied note names the mixed set only for the skills it draws from (steps-config which.mixedSkills)
         var mixedHere = !!(WMC && (WMC.mixedSkills || []).indexOf(n.id) >= 0);
         // what "a new way" and "later" mean, behind a toggle until the first count is met (the two notes below say it then)

@@ -483,6 +483,41 @@ add({ name: 'tree-regents', focus: '#tree-ready', screen: 'Skill tree tab', stat
 add({ name: 'tree-quest', screen: 'Skill tree tab', state: 'the strip with today\'s quest opened', how: 'NO_OPEN_CHECKUP; #view-tab-tree; #tree-quest-sum',
   run: async (page) => { await showTree(page); await page.click('#tree-quest-sum'); await page.evaluate(() => window.scrollTo(0, 0)); } });
 
+// ---- the states the design review of step R7 asked for: a card of the last rows just tapped (as it lands: no scripted
+// scroll), another skill picked, one slip, one solve, a finished region and map, right after a save code, a stopped session
+const SAVECODE = require(path.join(ROOT, 'src/savecode.js'));
+const ALL_SKILLS = require(path.join(ROOT, 'data/skills.json'));
+const codeOf = (done, o) => SAVECODE.encode(Object.assign({ day: '2026-11-10', done, fresh: Object.fromEntries(done.map((id) => [id, '2026-11-10'])), xp: 340, streak: 4, freezes: 1, abilities: [], solved: 14, quests: 2 }, o || {}));
+const unitIds = (u) => ALL_SKILLS.filter((s) => s.unit === u).map((s) => s.id);
+const tapSkill = async (page, id) => { await page.click('#tree-explorer .te-skill[data-id="' + id + '"]'); await page.waitForFunction((x) => document.getElementById('tree-explorer').getAttribute('data-shown') === '#skill-' + x, id); await page.waitForTimeout(400); };
+const practiceFrom = async (page, id, good) => {   // the drawer's own button, then the problem's worked lines or its planted slip
+  await showTree(page); await toHash(page, '#skill-' + id); await page.click('#te-panel .tree-practice'); await page.waitForSelector('#view-practice:not([hidden]) #line-0');
+  if (await page.$('#ask-skip')) await page.click('#ask-skip').catch(() => {});
+  const shown = await page.textContent('#problem-line'), hit = PROBLEMS.problems.filter((p) => shown.includes(p.story || p.text) || (!!p.storyEs && shown.includes(p.storyEs))).sort((a, b) => b.text.length - a.text.length)[0];
+  await typeLines(page, good ? hit.solution : hit.sample); await check(page);
+};
+const LAPTOP = [look(1366, 'light', 'en'), look(1366, 'dark', 'en'), look(1366, 'light', 'es'), look(768, 'light', 'en'), look(390, 'light', 'en')];
+add({ name: 'tree-tap-last-row', landed: true, focus: '#te-panel-title', screen: 'Skill tree tab', state: 'a card of the last row of Ground work just tapped, as it lands', how: 'NO_OPEN_CHECKUP; #view-tab-tree; the region\'s card; the last skill tapped', looks: LAPTOP,
+  run: async (page) => { await showTree(page); await page.click('#tree-explorer .te-card[data-unit="foundations"]'); await page.waitForSelector('.te-branch'); await tapSkill(page, 'found-percent-change'); } });
+add({ name: 'tree-pick-other', landed: true, focus: '#te-panel-title', screen: 'Skill tree tab', state: 'one slip on a greatest common factor problem, then another skill picked: "You are here" beside "Picked"', how: 'found-gcf practiced with its planted slip; #branch-foundations; found-integer-mult-div tapped', looks: LAPTOP, opts: { noAsking: true },
+  run: async (page) => { await practiceFrom(page, 'found-gcf', false); await showTree(page); await toHash(page, '#branch-foundations'); await tapSkill(page, 'found-integer-mult-div'); } });
+add({ name: 'tree-slip', screen: 'Skill tree tab', state: 'after one slip on a greatest common factor problem: the strip and the map', how: 'found-gcf practiced with its planted slip; #map', looks: LAPTOP, opts: { noAsking: true },
+  run: async (page) => { await practiceFrom(page, 'found-gcf', false); await showTree(page); await toHash(page, '#map'); await page.evaluate(() => window.scrollTo(0, 0)); } });
+add({ name: 'tree-solve', screen: 'Skill tree tab', state: 'after one solve on her own: the skill\'s card with its pips, "1 of 3 on your own"', how: 'found-integer-add-sub practiced with its worked lines; #branch-foundations', looks: LAPTOP, opts: { noAsking: true },
+  run: async (page) => { await practiceFrom(page, 'found-integer-add-sub', true); await showTree(page); await toHash(page, '#branch-foundations'); await page.evaluate(() => window.scrollTo(0, 0)); } });
+add({ name: 'tree-after-code', screen: 'Skill tree tab', state: 'right after a save code with two regions done: the strip says "Start here today"; done regions beside open and locked ones', how: 'NO_OPEN_CHECKUP; a code with Ground work, Numbers and roots and lin-two-step done; scrolled to the top', looks: LAPTOP,
+  run: async (page) => { await loadCode(page, codeOf(unitIds('foundations').concat(unitIds('number'), ['lin-two-step']))); await page.evaluate(() => window.scrollTo(0, 0)); } });
+add({ name: 'tree-region-done', screen: 'Skill tree tab', state: 'a finished region (Numbers and roots, 7 of 7)', how: 'the same code; #branch-number', looks: LAPTOP,
+  run: async (page) => { await loadCode(page, codeOf(unitIds('foundations').concat(unitIds('number'), ['lin-two-step']))); await toHash(page, '#branch-number'); await page.evaluate(() => window.scrollTo(0, 0)); } });
+add({ name: 'tree-map-done', screen: 'Skill tree tab', state: 'a finished map: every skill done, two missions flown', how: 'NO_OPEN_CHECKUP; a code with all 141 skills; scrolled to the top', looks: LAPTOP,
+  run: async (page) => { await loadCode(page, codeOf(ALL_SKILLS.map((s) => s.id), { xp: 2400, streak: 7, solved: 60, quests: 6, abilities: ['launch-foundations', 'launch-expressions'] })); await page.evaluate(() => window.scrollTo(0, 0)); } });
+add({ name: 'tree-session', screen: 'Skill tree tab', state: 'a session stopped for now: "Keep going", its note under the button', how: 'NO_OPEN_CHECKUP; #ss-start-tree; #ss-stop; #view-tab-tree', looks: LAPTOP,
+  run: async (page) => { await showTree(page); await page.click('#ss-start-tree'); await page.waitForSelector('#ss-stop'); await page.click('#ss-stop'); await showTree(page); await page.evaluate(() => window.scrollTo(0, 0)); } });
+for (const n of [3, 10]) add({ name: 'tree-rocket-' + n, screen: 'Skill tree tab', state: 'the rocket with ' + n + ' parts (' + n + ' skills done)', how: 'NO_OPEN_CHECKUP; a code with ' + n + ' done skills; #map', looks: [look(1366, 'light', 'en'), look(1366, 'dark', 'en')],
+  run: async (page) => { await loadCode(page, codeOf(unitIds('foundations').slice(0, n), { solved: 6 })); await page.evaluate(() => window.scrollTo(0, 0)); } });
+add({ name: 'tree-locked', screen: 'Skill tree tab', state: 'a region where nothing can be practiced yet: what opens it, with a way in', how: 'NO_OPEN_CHECKUP; #branch-quadratics', looks: LAPTOP,
+  run: async (page) => { await showTree(page); await toHash(page, '#branch-quadratics'); await page.evaluate(() => window.scrollTo(0, 0)); } });
+
 add({ name: 'session-learn', screen: 'Practice tab, "Today\'s session"', state: 'today\'s session started: its Learn step', how: 'NO_OPEN_CHECKUP; #ss-start',
   run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-line'); await page.waitForTimeout(300); } });
 add({ name: 'session-closing', focus: '#ss-close-title', screen: 'Practice tab, "Today\'s session"', state: 'today\'s session\'s closing screen', how: 'NO_OPEN_CHECKUP + NO_ASKING (its story problems go straight to the sheet); #ss-start; each step: #ss-learn-go / #ss-next / #ss-finish, or the bank solution typed + Check + #ss-next-fb, until #ss-close-title (90 s budget)',

@@ -337,8 +337,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .you { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-5); padding: var(--space-3) var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); min-width: 0; }
 .you[hidden], .you [hidden] { display: none; }
 .page--app .you .hud { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-3); min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
-.page--app .you .hud-rocket { display: grid; place-items: center; flex: none; width: 4rem; height: 4rem; max-width: none; padding: 0; gap: 0; border-radius: var(--radius); background: var(--sky); }
-.page--app .you .rocket { width: 2.3rem; height: auto; }
+.page--app .you .hud-rocket { display: block; flex: none; width: 4.5rem; height: 4.5rem; max-width: none; padding: 0; gap: 0; overflow: hidden; border-radius: var(--radius); background: var(--sky); }
+.page--app .you .rocket { display: block; width: 100%; height: 100%; }
 /* (a narrow page: the rocket beside where the student is; the chips and the near goal take the strip's whole width) */
 .you__main { display: contents; }
 .you .hud-stats, .you__goals { grid-column: 1 / -1; }
@@ -347,7 +347,11 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .you__kicker { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; margin: 0; padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--here); color: var(--on-here); font-size: var(--t-xs); font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .you__pin { display: inline-grid; }
 .you__pin svg { width: 1rem; height: 1rem; }
-.you__skill { flex: 1 1 12rem; min-width: 0; margin: 0; font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
+/* (a skill's name breaks between words; the last resort, for a word longer than the whole line, is below at 24rem) */
+.you__skill { flex: 1 1 12rem; min-width: 0; margin: 0; font-family: var(--font-heading); font-size: var(--t-lg); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; overflow-wrap: break-word; }
+/* nothing this visit shows where the student is (a blank first visit, right after a save code): "Start here today" in
+   the calm look, never the position pink */
+.you[data-calm="true"] .you__kicker { background: var(--go-soft); color: var(--go-ink); }
 /* the chips: XP always; the streak, freeze days and the rocket's parts once there is one (data-zero); today's quest */
 .page--app .you .hud-stats { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--t-xs); color: var(--ink); }
 .page--app .you .hud-chip { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: var(--space-1); min-height: 2rem; max-width: 100%; padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border: 1px solid var(--edge); border-radius: var(--radius-pill); background: var(--sheet-2); font-weight: 700; line-height: 1.2; }
@@ -367,6 +371,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .you-quest__sum::after { content: ''; flex: none; width: .4rem; height: .4rem; margin: -.2rem .1rem 0 .15rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
 .you-quest[open] > .you-quest__sum::after { margin-top: .2rem; transform: rotate(-135deg); }
 .you-quest__sum:hover::before, .you-quest[open] > .you-quest__sum::before { background: var(--go-soft); }
+.page--app .you-quest__sum:hover { background: none; }   /* (the pill alone takes the hover color, not the 44 px round it) */
 .you-quest__sum:focus-visible { outline: 0; }
 .you-quest__sum:focus-visible::before { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* (the quest's title is a heading, so it is on the heading scale; the chip is a button, and buttons read at --t-sm) */
@@ -383,7 +388,9 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .you__go { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2) var(--space-3); min-width: 0; }
 .page--app .you .ss--tree { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: 0; background: none; border: 0; }
 .page--app .you .ss--tree .ss-acts { margin: 0; }
-.page--app .you .ss--tree .ss-note, .you .unit-pace { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+/* (a note goes under its button and is never wider than a short line, so the filled button always leads: same place, same
+   height as the outlined one beside it) */
+.page--app .you .ss--tree .ss-note, .you .unit-pace { order: 2; margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
 .page--app .you :is(#ss-start-tree, #hud-practice) { width: 100%; min-height: 3rem; }
 .you__act { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .you__checkup { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -395,25 +402,73 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .you__checkup .qc-done-acts { gap: var(--space-2); }
 .page--app .you__checkup .btn { flex: 1 1 auto; align-self: stretch; }
 .you__path { min-width: 0; }
-.you__next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-1); margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
-.page--app .you .you__next-go { min-height: 44px; padding: 0 var(--space-1); font-size: var(--t-xs); text-align: start; justify-content: flex-start; }
+/* "Next on your path: <skill>": one button, its label and the skill's name one flow of text */
+.you__next { display: block; width: 100%; min-height: 44px; margin: 0; padding: var(--space-2) 0; border: 0; background: none; font: inherit; font-size: var(--t-xs); line-height: 1.4; text-align: start; color: var(--ink-2); cursor: pointer; }
+.you__next-go { font-weight: 700; color: var(--go-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.you__next:hover .you__next-go { text-decoration-thickness: 2px; }
+.you__next:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+/* the narrowest page (a small phone, or a phone at a large text size): the skill's name takes the strip's whole width */
+@container app (max-width: 24rem) {
+  .page--app .you .hud { grid-template-columns: auto minmax(0, 1fr); }
+  .you__where { display: contents; }
+  .you__kicker { justify-self: start; align-self: center; white-space: normal; }
+  .you__skill { grid-column: 1 / -1; font-size: var(--t-md); }
+}
 @container app (min-width: 62rem) {
-  .you { grid-template-columns: minmax(0, 1fr) minmax(0, auto); padding: var(--space-3) var(--space-5) var(--space-3) var(--space-3); }
+  .you { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: var(--space-3) var(--space-6); padding: var(--space-3) var(--space-5) var(--space-3) var(--space-3); }
   .page--app .you .hud { gap: var(--space-3) var(--space-4); }
-  .page--app .you .hud-rocket { width: 5.5rem; height: 5.5rem; }
-  .page--app .you .rocket { width: 3.2rem; }
+  .page--app .you .hud-rocket { width: 7rem; height: 7rem; }
   .you__main { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-  /* one row: the filled button, then the check-up's; "Next on your path" under them, all against the strip's end */
-  .you__go { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; max-width: 36rem; }
-  /* (the line under the buttons takes their width and never asks for more: the column is as wide as its buttons, so
-     the skill's name beside it keeps the rest of the strip) */
-  .you__go > .you__path { flex: 0 0 auto; width: 0; min-width: 100%; }
-  .you__go :is(.ss-note, .unit-pace, .you__checkup > p) { max-width: 20rem; text-align: end; }
-  .page--app .you :is(.ss--tree, .you__act, .you__checkup) { align-items: flex-end; }
+  /* the right side has one left edge: the filled button and the check-up's in one row from it, a note under its button,
+     "Next on your path" under them */
+  .you__go { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; }
+  .you__go > .you__path { flex: 1 1 100%; }
+  /* (a note runs on under the outlined button and asks for no width of its own, so the two buttons stay side by side;
+     with a line under the outlined one too, each keeps to its own button) */
+  .page--app .you .you__go :is(.ss-note:not(.sr-only), .unit-pace) { width: 25rem; margin-right: -25rem; }
+  .page--app .you .you__go:has(#qc-resume) :is(.ss-note:not(.sr-only), .unit-pace) { width: 0; min-width: 100%; margin-right: 0; }
+  .you__go .you__checkup:has(#qc-resume) > p:has(+ .qc-done-acts) { width: 0; min-width: 100%; }
+  .page--app .you :is(.ss--tree, .you__act, .you__checkup) { align-items: flex-start; }
   .page--app .you :is(#ss-start-tree, #hud-practice) { width: auto; }
   .page--app .you__checkup .btn { min-height: 3rem; }
-  .you__next { justify-content: flex-end; text-align: end; }
-  .page--app .you .you__next-go { text-align: end; justify-content: flex-end; }
+}
+
+/* ---- the rocket (src/app.js rocketSvg): a small scene that fills its tile. Built parts are solid, each kind in its own
+   color with a dark line round it; the next part is a dashed outline; nothing else is drawn */
+.rocket__moon { fill: var(--hill-3); }
+.rocket__crater { fill: var(--sky); }
+.page--app .rocket__twinkle { fill: var(--sun); stroke: none; }
+.rocket__ground { fill: var(--hill-2); }
+.rocket__way { fill: none; stroke: var(--go); stroke-width: 2; stroke-linecap: round; stroke-dasharray: .1 5; }
+.page--app .rocket__part { fill: none; stroke: var(--go-ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 3 2.6; }
+.page--app .rocket__part.is-built { fill: var(--on-night); stroke: var(--night); stroke-width: 1.8; stroke-dasharray: none; }
+.page--app .rocket__part--pad.is-built { fill: var(--rule-strong); }
+.page--app .rocket__part--engine.is-built { fill: var(--neutral); }
+.page--app .rocket__part:is(.rocket__part--lower-body, .rocket__part--upper-body).is-built { fill: var(--go); }
+.page--app .rocket__part:is(.rocket__part--fins, .rocket__part--nose, .rocket__part--flag).is-built { fill: var(--sun); }
+.page--app .rocket__part:is(.rocket__part--window).is-built { fill: var(--sky); }
+.page--app .rocket__part:is(.rocket__part--booster-left, .rocket__part--booster-right).is-built { fill: var(--hill-3); }
+.page--app .rocket__part--antenna.is-built { stroke: var(--ink); }
+.page--app .rocket__up { fill: var(--on-night); stroke: var(--night); stroke-width: 1; stroke-linejoin: round; }
+.page--app :is(.rocket__up--paint-stripe, .rocket__up--lights) { fill: var(--sun); }
+.page--app :is(.rocket__up--panels, .rocket__up--hatch) { fill: var(--hill-1); }
+.page--app .rocket__up--fin-paint { fill: var(--go); }
+.page--app .rocket__up--porthole-ring { fill: none; stroke: var(--sun); stroke-width: 2; }
+.page--app .rocket__up--wait { fill: var(--sun); }   /* a crate: an upgrade whose part is not built yet */
+.page--app :is(.rocket__trail, .rocket__flame) { fill: var(--sun); stroke: var(--night); stroke-width: 1; stroke-linejoin: round; }
+.page--app .rocket__deco { fill: var(--go); }
+.page--app .rocket__star { fill: var(--sun); }
+@media (forced-colors: active) {
+  .rocket__moon, .rocket__ground { fill: none; stroke: CanvasText; stroke-width: 1; }
+  .rocket__crater, .page--app .rocket__twinkle { fill: none; }
+  .rocket__way { stroke: CanvasText; }
+  .page--app .rocket__part { stroke: CanvasText; }
+  .page--app .rocket__part.is-built, .page--app :is(.rocket__part--pad, .rocket__part--engine, .rocket__part--lower-body, .rocket__part--upper-body, .rocket__part--fins, .rocket__part--nose, .rocket__part--flag, .rocket__part--window, .rocket__part--booster-left, .rocket__part--booster-right).is-built { fill: CanvasText; stroke: Canvas; }
+  .page--app .rocket__part--window.is-built { fill: Canvas; }
+  .page--app .rocket__part--antenna.is-built { fill: none; stroke: CanvasText; }
+  .page--app .rocket__up { fill: Canvas; stroke: CanvasText; }
+  .page--app :is(.rocket__trail, .rocket__flame) { fill: Canvas; stroke: CanvasText; }
+  .page--app .rocket__deco { fill: CanvasText; }
 }
 
 /* ---- the sheet: the world map, or one region's climb with the skill's drawer beside it */
@@ -452,6 +507,11 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-lightnote .btn { flex: none; }
 .te-student .te-map .te-lightnote { margin-bottom: var(--space-3); }
 
+/* nothing this visit shows where the student is ("Start here today"): the card, its chip and the rail in the go violet */
+.te-student :is(.te-map, .te-branch)[data-calm="true"] { --here: var(--go); --here-soft: var(--go-soft); --here-ink: var(--go-ink); --on-here: var(--on-go); }
+.te-student [data-calm="true"] :is(.te-badge--here, .te-tag--here) { background: var(--go-soft); color: var(--go-ink); }
+.te-student [data-calm="true"] .te-node.is-here .te-skill { background: var(--sheet); }
+
 /* ---- the trail: a rail beside the map's tiers and a climb's rows. A node per row: a tick on a row that is done, the
    pin's pink where the student is, a ring ahead; the piece that leads on from a row is solid green once the next one
    is walked too, solid pink into the row where the student is, dotted where the way is still ahead. Words on every
@@ -459,20 +519,27 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 /* (--te-rail: the gutter the rail runs in, left of the cards, on a page too narrow for labels beside the rows) */
 .te-student { --te-rail: 1.75rem; }
 .te-trail { position: relative; }
-/* (a tier's name is a heading, so it is on the heading scale: the heading face, 700, --t-sm; a climb's "Row n" matches it) */
+/* (a tier's name is a heading, so it is on the heading scale: the heading face, 700, --t-sm) */
 .page--app .te-trail__label { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-family: var(--font-heading); font-size: var(--t-sm); font-weight: 700; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
 .te-trail__node { position: relative; z-index: 1; flex: none; box-sizing: border-box; width: 1rem; height: 1rem; border: 2px solid var(--rule-strong); border-radius: 50%; background: var(--sheet); }
 .te-trail--walked > .te-trail__label .te-trail__node { border-color: var(--ok); background: var(--ok); }
 .te-trail--here > .te-trail__label .te-trail__node { border-color: var(--here); background: var(--here); box-shadow: 0 0 0 3px var(--here-soft); }
 .page--app .te-trail--walked > .te-trail__label, .page--app .te-trail--here > .te-trail__label { color: var(--ink); }
 .te-trail::before { content: ''; position: absolute; left: calc(.5rem - 1.5px); top: 1.75rem; bottom: -.25rem; border-left: 3px dotted var(--rule-strong); }
+/* a climb's row: its node beside the first card's disc, the rail from node to node (a row's number is for a screen reader) */
+.te-row.te-trail { --te-node-top: calc(var(--space-3) + 2px + (1.875rem - 1rem) / 2); }
+.te-student .te-row__label { width: 1px; padding: 0; }
+.te-row > .te-trail__node { position: absolute; left: 0; top: var(--te-node-top); }
+.te-row.te-trail::before { top: calc(var(--te-node-top) + 1rem + 4px); bottom: calc(4px - var(--te-node-top)); }
+.te-trail--walked > .te-trail__node { border-color: var(--ok); background: var(--ok); }
+.te-trail--here > .te-trail__node { border-color: var(--here); background: var(--here); box-shadow: 0 0 0 3px var(--here-soft); }
 .te-trail[data-lead="walked"]::before { border-left: 3px solid var(--ok); }
 .te-trail[data-lead="here"]::before { border-left: 3px solid var(--here); }
 .te-trail[data-lead="end"]::before { content: none; }
 @media (forced-colors: active) {
   .te-trail__node { border-color: CanvasText; background: Canvas; }
-  .te-trail--walked > .te-trail__label .te-trail__node { background: CanvasText; }
-  .te-trail--here > .te-trail__label .te-trail__node { forced-color-adjust: none; border-color: Highlight; background: Highlight; box-shadow: none; }
+  .te-trail--walked > .te-trail__label .te-trail__node, .te-trail--walked > .te-trail__node { background: CanvasText; }
+  .te-trail--here > .te-trail__label .te-trail__node, .te-trail--here > .te-trail__node { forced-color-adjust: none; border-color: Highlight; background: Highlight; box-shadow: none; }
   .te-trail::before { border-left-color: CanvasText; }
   .te-trail[data-lead="here"]::before { border-left-color: Highlight; }
 }
@@ -485,21 +552,22 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-tier__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2) var(--space-3); margin: 0; padding: 0; list-style: none; }
 .te-student .te-tier__list > li { display: flex; min-width: 0; }
 .te-student .te-tier__note { margin: 0; font-size: var(--t-xs); color: var(--ink-2); }
+/* (every card is white and the region's tint is on its glyph's tile, so the only green on the map is what is done) */
 /* a phone: the name's row, then the progress with the card's one chip at the right end of it; a chip that does not
    fit beside the progress takes the next line, still at the right edge. The bar never gets narrower than 2.5rem. */
-.te-student .te-card { position: relative; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center; gap: var(--space-1) var(--space-3); width: 100%; height: auto; min-height: 4.25rem; padding: var(--space-2) var(--space-3); overflow: visible; text-align: left; font-size: var(--t-xs); line-height: 1.3; color: var(--ink); background: var(--rc-soft); border: 1.5px solid var(--rc); border-radius: var(--radius); box-shadow: none; cursor: pointer; }
+.te-student .te-card { position: relative; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center; gap: var(--space-1) var(--space-3); width: 100%; height: auto; min-height: 4.25rem; padding: var(--space-2) var(--space-3); overflow: visible; text-align: left; font-size: var(--t-xs); line-height: 1.3; color: var(--ink); background: var(--sheet); border: 1.5px solid var(--rule-strong); border-radius: var(--radius); box-shadow: none; cursor: pointer; }
 .te-student .te-card::before { content: none; }
 .te-student .te-card:hover { border-color: var(--go); box-shadow: var(--shadow-1); text-decoration: none; }
 .te-student .te-card:active { filter: brightness(.96); }
 .te-student .te-card__head { grid-area: head; flex: 1 1 100%; display: flex; align-items: center; gap: var(--space-3); width: auto; margin: 0; min-width: 0; }
-.te-student .te-card .te-icon { display: inline-grid; width: 2.25rem; height: 2.25rem; border-width: 0; border-radius: var(--radius-sm); background: var(--sheet); color: var(--rc); }
+.te-student .te-card .te-icon { display: inline-grid; width: 2.25rem; height: 2.25rem; border-width: 0; border-radius: var(--radius-sm); background: var(--rc-soft); color: var(--rc); }
 /* (a region's name breaks between words; a word too long for the card breaks rather than push the card wider) */
 .te-student .te-card__name { min-width: 0; font-family: var(--font-heading); font-size: var(--t-sm); font-weight: 700; line-height: 1.2; overflow-wrap: break-word; hyphens: none; }
-.te-student .te-card__progress { grid-area: prog; flex: 1 1 8rem; display: flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--ink-2); }
-.te-card__bar { flex: 1 1 2.5rem; min-width: 2.5rem; max-width: 8rem; height: .5rem; overflow: hidden; border-radius: var(--radius-pill); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rc); }
+.te-student .te-card__progress { grid-area: prog; flex: 1 1 max-content; display: flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--ink-2); }
+.te-card__bar { flex: 1 1 2.5rem; min-width: 2.5rem; max-width: 8rem; height: .5rem; overflow: hidden; border-radius: var(--radius-pill); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule-strong); }
 .te-card__fill { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--ok); }
 .te-card__count { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.te-card__chips { grid-area: chips; flex: 0 1 auto; display: flex; justify-content: flex-end; min-width: 0; max-width: 100%; margin-left: auto; }
+.te-card__chips { grid-area: chips; flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-1) var(--space-2); min-width: 0; max-width: 100%; margin-left: auto; }
 .te-card__chips:not(:has(> :not([hidden]))) { display: none; }
 .te-student .te-badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-pill); background: var(--sheet); color: var(--ink); font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; line-height: 1.2; min-width: 0; max-width: 100%; text-align: left; overflow-wrap: break-word; }   /* (a chip is one line; one too long for its card, at a large text size or with letters spaced wide, takes a second line) */
 .te-student .te-badge[hidden] { display: none; }
@@ -511,14 +579,24 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-badge--here .te-rocket__window { fill: var(--here); stroke: var(--here); }
 .te-student .te-card--here { border: 2.5px solid var(--here); }
 .te-student .te-badge--quest, .te-student .te-mission--ready { background: var(--go-soft); color: var(--go-ink); }
-.te-student .te-badge--done, .te-student .te-mission--launched { background: var(--ok); color: var(--on-celebrate); }
+.te-student .te-mission--launched { background: var(--ok-soft); color: var(--ok); }
+/* a region that is done: the green card, the tick on its disc and "Done", as on a skill that is done; its mission is one
+   line more under it */
+.te-student .te-card--done { background: var(--ok-soft); border-color: var(--ok); }
+.te-student .te-badge--done { padding: 0; background: none; color: var(--ok); }
+.te-badge__disc { display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ok); color: var(--on-celebrate); }
+.te-student .te-badge__disc .te-ico { width: 1rem; height: 1rem; }
+/* (the line under it is plain words with their icon, not a second chip) */
+.te-student .te-card--done .te-card__chips { display: contents; }
+.te-student .te-card--done .te-badge--done { margin-left: auto; }
+.te-student .te-badge.is-under { flex: 1 1 100%; padding: 0; background: none; box-shadow: none; color: var(--go-ink); }
+.te-student .te-badge--here.is-under { color: var(--here-ink); }
+.te-student .te-mission--launched.is-under { color: var(--ok); }
 .te-student .te-badge--lit { box-shadow: inset 0 0 0 2px var(--go); color: var(--go-ink); }
 .te-student .te-badge--locked { padding-inline: 0; background: none; color: var(--neutral); font-weight: 600; }
-/* a region where nothing can be practiced yet: no tint, a dashed edge, softer words; its glyph keeps the region's color */
+/* a region where nothing can be practiced yet: a quieter ground, a dashed edge, softer words; its glyph keeps the region's color */
 .te-student .te-card--locked { background: var(--sheet-2); border: 1.5px dashed var(--rule-strong); }
 .te-student .te-card--locked .te-card__name { color: var(--ink-2); }
-.te-student .te-card--locked .te-icon { background: var(--rc-soft); }
-.te-student .te-card--locked .te-card__bar { box-shadow: inset 0 0 0 1px var(--rule-strong); }
 .te-student .te-card.is-lit { box-shadow: 0 0 0 3px var(--go); }
 .te-student .te-card.is-dim { opacity: 1; background: var(--sheet-2); border-color: var(--rule); }
 @container app (min-width: 36rem) {
@@ -526,7 +604,10 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   /* two columns or more: the name, the progress under the name, the chip under that, all at the name's edge */
   .te-student .te-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "prog" "chips"; align-content: start; min-height: 5.75rem; }
   .te-student .te-card__progress { padding-left: calc(2.25rem + var(--space-3)); }
-  .te-card__chips { justify-content: flex-start; margin-left: 0; padding-left: calc(2.25rem + var(--space-3)); }
+  .te-card__chips { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; margin-left: 0; padding-left: calc(2.25rem + var(--space-3)); }
+  .te-student .te-card--done .te-card__chips { display: flex; }
+  .te-student .te-card--done .te-badge--done { margin-left: 0; }
+  .te-student .te-badge.is-under { flex: 0 1 auto; }
 }
 /* four columns, a tier's name over its row */
 @container app (min-width: 62rem) {
@@ -542,31 +623,34 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .te-student .te-tier.te-trail::before { top: 2.125rem; }
 }
 
-/* ---- a region's climb: rows from the top down, the rail beside them; three columns that stay when the drawer opens */
+/* ---- a region's climb: its first row at the top, the rail beside the rows; its columns stay when the drawer opens */
 .te-student .te-climb { position: relative; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 .te-student .te-climb::before { content: none; }
 .te-student .te-rows { display: flex; flex-direction: column; gap: 0; }
-.te-student .te-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-items: start; padding: 0 0 var(--space-5) var(--te-rail); }
+/* (--te-band: the empty band between two lines of cards; a flag stands over a card's edge in it, and a picked skill's
+   links run through the rest of it: src/tree-explorer.js drawLinks) */
+.te-student .te-row { --te-band: var(--space-4); display: block; padding: 0 0 calc(var(--te-band) + var(--space-1)) var(--te-rail); }
 .te-student .te-row:last-child { padding-bottom: 0; }
-.te-student .te-row__label { width: auto; min-height: 1.5rem; margin-left: calc(-1 * var(--te-rail)); padding: 0; }
-.te-student .te-row__nodes { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: var(--space-4) var(--space-5); padding: 0; min-width: 0; }
+.te-student .te-row__nodes { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: var(--te-band) var(--space-5); padding: 0; min-width: 0; }
 .te-student .te-node { display: flex; flex-direction: column; gap: var(--space-1); width: auto; max-width: none; min-width: 0; }
-/* a skill's card: [the state's icon on a disc] [the name on two lines; one status in words]; a flag on its top edge */
+/* a skill's card: [the state's icon on a disc] [the name, up to three lines, four at a large text size, cut between words
+   by src/tree-explorer.js fitNames; one status in words]; a flag on its top edge */
 .te-student .te-skill { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-3); flex: 1 1 auto; width: 100%; min-height: 4.75rem; padding: var(--space-3); text-align: left; font-family: var(--font-body); font-size: var(--t-xs); line-height: 1.3; color: var(--ink); background: var(--sheet); border: 2px solid var(--edge); border-radius: var(--radius); cursor: pointer; }
 .te-student .te-skill:hover { border-color: var(--go); background: var(--sheet); text-decoration: none; }
 .te-skill__disc { display: grid; place-items: center; flex: none; width: 1.875rem; height: 1.875rem; border-radius: 50%; background: var(--neutral-soft); color: var(--neutral); }
 .te-student .te-skill__icon { display: block; width: 1.05rem; height: 1.05rem; color: inherit; }
 .te-skill__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; }
-.te-student .te-skill__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: var(--t-sm); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
-.te-skill__state { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: var(--t-xs); font-weight: 700; line-height: 1.3; color: var(--neutral); }
+.te-student .te-skill__name { display: block; max-width: 100%; font-size: var(--t-sm); font-weight: 700; line-height: 1.25; overflow-wrap: break-word; }
+.te-cut::after { content: '…'; content: '…' / ''; }
+.te-skill__state { display: flex; flex-wrap: wrap; align-items: center; gap: .125rem var(--space-2); font-size: var(--t-xs); font-weight: 700; line-height: 1.3; color: var(--neutral); }
 .te-student .te-skill__status, .te-student .te-skill__progress, .te-student .te-skill__near { font-size: inherit; color: inherit; }
-.te-student .te-skill__near::before, .te-student .te-skill__state > .te-skill__progress::before { content: '· '; content: '· ' / ''; }
-.te-student .te-skill__progress { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 700; }
+.te-student .te-skill__progress { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .125rem var(--space-2); font-weight: 700; color: var(--ink-2); }
 .te-student .te-skill__left { display: block; font-size: var(--t-xs); color: var(--ink-2); }
-/* a pip for each problem to solve on her own, filled for each one done (the words beside them say the count) */
-.te-student .te-dots { display: inline-flex; align-items: center; gap: var(--space-1); order: 2; letter-spacing: 0; color: inherit; }
-.te-dot { display: inline-block; box-sizing: border-box; width: .8rem; height: .45rem; border: 1.5px solid currentColor; border-radius: var(--radius-pill); }
-.te-dot.is-on { background: currentColor; }
+/* a pip for each problem to solve on her own, filled green for each one done, as on Practice's card (the words beside them
+   say the count) */
+.te-student .te-dots { display: inline-flex; align-items: center; gap: .2rem; letter-spacing: 0; color: inherit; }
+.te-dot { display: inline-block; box-sizing: border-box; width: .95rem; height: .5rem; border: 1.5px solid var(--rule-strong); border-radius: var(--radius-pill); }
+.te-dot.is-on { border-color: var(--ok); background: var(--ok); }
 /* the states: open stands out (the go violet), done is green with its tick, locked steps back behind a dashed edge;
    a locked skill that is close (every skill it still needs can be practiced now) says how close, in the go violet */
 .te-student .te-st-open .te-skill, .te-student .te-st-working .te-skill { border-color: var(--go); }
@@ -586,18 +670,24 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-node.is-near .te-skill { border-color: var(--go); }
 .te-student .te-node.is-near .te-skill__disc { background: var(--go-soft); color: var(--go-ink); }
 .te-student .te-node.is-near .te-skill__near { color: var(--go-ink); }
-/* where the student is: the pin's pink on the card ("You are here", "Your starting point") */
-.te-student .te-node.is-here .te-skill, .te-student .te-skill.tree-node--start { border: 3px solid var(--here); background: var(--here-soft); outline: 0; padding: calc(var(--space-3) - 1px); }
-.te-student .te-node.is-here .te-skill__disc, .te-student .tree-node--start .te-skill__disc { background: var(--here); color: var(--on-here); box-shadow: none; }
-.te-student .te-node.is-here .te-skill__state, .te-student .tree-node--start .te-skill__state { color: var(--here-ink); }
+/* where the student is: the pin's pink on the ONE card ("You are here"; "Your starting point" when the check-up said so).
+   The check-up's other starting points are open skills with a tag in the go violet */
+.te-student .te-skill.tree-node--start { outline: 0; }
+.te-student .te-node.is-here .te-skill { border: 3px solid var(--here); background: var(--here-soft); outline: 0; padding: calc(var(--space-3) - 1px); }
+.te-student .te-node.is-here .te-skill__disc { background: var(--here); color: var(--on-here); box-shadow: none; }
+.te-student .te-node.is-here .te-skill__state { color: var(--here-ink); }
+.te-student .te-node.is-here .te-skill:is(.tree-node--justused, .tree-node--named) { box-shadow: none; }   /* (its mark says so in words; one ring on a card) */
 /* the one flag on a card's top edge, and the one mark under its status */
 .te-skill__flags { position: absolute; top: -.8rem; right: var(--space-3); display: flex; max-width: calc(100% - 1.5rem); pointer-events: none; }
 .te-skill__marks { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .te-skill__flags > [hidden], .te-skill__marks > [hidden] { display: none; }
 .te-student .te-tag, .te-student .tree-node__start, .te-student .tree-node__suggest, .te-student .tree-node__named, .te-student .tree-node__justused { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-pill); font-family: var(--font-body); font-size: var(--t-xs); font-style: normal; font-weight: 700; line-height: 1.2; white-space: nowrap; }
 .te-student .te-tag :is(svg, .te-ico), .te-student :is(.tree-node__start, .tree-node__named, .tree-node__justused) :is(svg, .ico) { display: inline-grid; flex: none; width: 1rem; height: 1rem; }
-.te-student .te-tag--here, .te-student .tree-node__start { background: var(--here); color: var(--on-here); }
-.te-student .te-tag--next, .te-student .te-tag--selected, .te-student .te-tag--goal { background: var(--go); color: var(--on-go); }
+.te-student .te-tag--here, .te-student .te-node.is-here .tree-node__start { background: var(--here); color: var(--on-here); }
+.te-student .tree-node__start { background: var(--go-soft); color: var(--go-ink); box-shadow: inset 0 0 0 2px var(--go); }
+.te-student .te-node.is-here .tree-node__start { box-shadow: none; }
+.te-student .te-tag--selected, .te-student .te-tag--goal { background: var(--go); color: var(--on-go); }
+.te-student .te-tag--next { background: var(--go-soft); color: var(--go-ink); box-shadow: inset 0 0 0 2px var(--go); }
 .te-student .te-tag--need, .te-student .te-tag--route, .te-student .te-tag--opens { background: var(--sheet); color: var(--go-ink); box-shadow: inset 0 0 0 2px var(--go); }
 .te-student .te-tag--used { background: var(--ink); color: var(--sheet); }
 .te-student .te-tag--bonus, .te-student .te-tag--quiet { padding-inline: 0; background: none; color: var(--ink-2); font-weight: 600; }
@@ -605,44 +695,62 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .tree-node__justused { padding-inline: 0; background: none; color: var(--go-ink); }
 .te-student .tree-node__suggest { border: 1px solid var(--go); background: var(--go-soft); color: var(--go-ink); }
 .te-student .tree-node__meta { align-self: stretch; }
-/* a skill that is picked or lit: its ring; what it needs keeps a solid go edge, what it opens a dashed one */
+.te-student .te-node.is-next .te-skill { box-shadow: none; }
+/* a skill that is picked or lit: its ring; what it needs keeps a solid go edge, what it opens a dashed one. The others
+   step back, all but the card that says where the student is (its pink flag keeps its own words' color: it was grey on
+   pink, 1.4:1) */
 .te-student .te-node.is-selected .te-skill, .te-student .te-node.is-goal .te-skill, .te-student .te-skill[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--go); }
 .te-student .te-node.is-need .te-skill, .te-student .te-node.is-route .te-skill { border-color: var(--go); border-style: solid; }
 .te-student .te-node.is-opens .te-skill { border-color: var(--go); border-style: dashed; }
-.te-student .te-node.is-dim .te-skill { border-color: var(--rule); background: var(--sheet); color: var(--ink-2); }
-.te-student .te-node.is-dim .te-skill__disc { background: var(--neutral-soft); color: var(--neutral); box-shadow: none; }
-.te-student .te-node.is-dim .te-skill__state, .te-student .te-node.is-dim .te-tag { color: var(--neutral); }
+.te-student .te-node.is-dim:not(.is-here) .te-skill { border-color: var(--rule); background: var(--sheet); color: var(--ink-2); }
+.te-student .te-node.is-dim:not(.is-here) .te-skill__disc { background: var(--neutral-soft); color: var(--neutral); box-shadow: none; }
+.te-student .te-node.is-dim:not(.is-here) .te-skill__state { color: var(--neutral); }
+.te-student .te-node.is-dim.is-here .te-skill { color: var(--ink); }
+.te-student .te-node.is-dim .te-tag--here { color: var(--on-here); }
+.te-student [data-calm="true"] .te-node.is-dim .te-tag--here { color: var(--go-ink); }
+.te-student .te-node.is-dim .te-tag--next { color: var(--go-ink); }
 /* the picked skill's links, in the look of the path so far (src/tree-explorer.js linkState) */
 .te-student .te-lines { z-index: 0; }
-.te-student .te-line, .te-student .te-line.is-lit { stroke: var(--rule-strong); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 7; }
+.te-student .te-line, .te-student .te-line.is-lit { stroke: var(--go); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .1 7; }
 .te-student .te-line--walked.is-lit { stroke: var(--ok); stroke-dasharray: none; }
 .te-student .te-line--here.is-lit { stroke: var(--here); stroke-dasharray: none; }
-/* what a skill needs, in words under its card: on a one-column climb (no line can be drawn there), for a skill that
-   is not done yet; each on two lines at most (the drawer has the whole names) */
-.te-student .te-needs, .te-student .te-chips { display: none; margin: 0; padding: 0 var(--space-1) 0 calc(1.875rem + 2 * var(--space-3)); list-style: none; }
-.te-student .te-need, .te-student .te-chip, .te-student .te-chip--text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; max-width: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: var(--t-xs); font-weight: 400; line-height: 1.4; color: var(--ink-2); cursor: default; }
-.te-student .te-chip .te-icon { display: none; }
+/* what a skill needs, in words under its card: on a one-column climb (no line can be drawn there), for a skill that is
+   not done yet: "Needs:" once, then the skills one under the other */
+.te-student .te-needs { display: none; margin: 0; padding: 0 var(--space-1) 0 calc(1.875rem + 2 * var(--space-3)); font-size: var(--t-xs); line-height: 1.4; color: var(--ink-2); }
+.te-needs__t { flex: none; font-weight: 700; }
+.te-needs__list { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.te-student .te-need, .te-student .te-chip, .te-student .te-chip--text { display: block; max-width: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: var(--t-xs); font-weight: 400; line-height: 1.4; color: var(--ink-2); cursor: default; overflow-wrap: break-word; }
 .te-student .te-chip__where { color: var(--neutral); }
 .te-student .te-need.is-lit, .te-student .te-chip--text.is-lit { border: 0; box-shadow: none; font-weight: 700; color: var(--ink); }
 @container app (max-width: 35.99rem) {
-  .te-student .te-node:not(.te-st-done):not(.te-st-refresh) > :is(.te-needs, .te-chips) { display: block; }
+  .te-student .te-node:not(.te-st-done):not(.te-st-refresh) > .te-needs { display: flex; gap: 0 var(--space-2); }
   .te-student .te-lines { display: none; }
   /* a narrow page: the neighbours keep to "Before" and "Next" (their buttons still say the region); the line over the
      climb shows only while something is lit (the skill's drawer covers the climb there) */
   .te-student .te-branch__nav { justify-content: flex-start; }
   .te-pager__name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   .te-slot:has(> .te-hint) { display: none; }
+  .te-student .te-climb { margin-top: var(--space-4); }   /* (room for the flag of the first card) */
+}
+/* the narrowest page: "Needs:" over its list, and a flag is its words alone */
+@container app (max-width: 24rem) {
+  .te-student .te-node:not(.te-st-done):not(.te-st-refresh) > .te-needs { display: block; }
+  .te-skill__flags { right: var(--space-2); max-width: calc(100% - var(--space-3)); }
+  .te-student .te-skill__flags :is(svg, .te-ico, .ico) { display: none; }
 }
 @container app (min-width: 36rem) {
+  .te-student .te-row { --te-band: 1.75rem; --te-rail: 2.5rem; }
   .te-student .te-row__nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .te-student .te-skill__name { font-size: var(--t-xs); min-height: 2.5em; }
+  .te-student .te-skill__name { font-size: var(--t-xs); }
 }
-@container app (min-width: 62rem) {
-  .te-student .te-row { grid-template-columns: 5rem minmax(0, 1fr); padding: 0 0 var(--space-5); }
-  .te-student .te-row__label { align-self: start; min-height: 4.75rem; margin-left: 0; }
-  .te-student .te-row.te-trail::before { top: 3.125rem; bottom: calc(-1.875rem + 4px); }
+/* three columns only where they stay wide enough to read with the drawer beside them */
+@container app (min-width: 75rem) {
   .te-student .te-row__nodes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* the way into a region where nothing can be practiced yet */
+.te-way { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); margin: 0; font-size: var(--t-sm); font-weight: 700; color: var(--ink); }
+.te-way .te-ico { width: 1.25rem; height: 1.25rem; color: var(--go-ink); }
+.te-student .te-way__go { min-height: 44px; padding: 0; text-align: start; }
 /* the region's mission, at the top of its climb once it is within reach */
 .te-student .te-boss { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); max-width: none; margin: 0 0 var(--space-4); padding: var(--space-2) var(--space-4); border: 1px solid var(--edge); border-radius: var(--radius); background: var(--sheet-2); font-size: var(--t-xs); }
 .te-rocket { flex: none; width: 1.1rem; height: 1.1rem; vertical-align: -.2em; overflow: visible; }
@@ -654,6 +762,12 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 
 /* ---- the skill's drawer: a card beside the climb on a wide screen, a sheet from the bottom on a narrow one */
 .te-student .te-body { gap: var(--space-4); }
+/* beside the climb the drawer is as tall as the room there is (src/tree-explorer.js fitDrawer sets its max-height) and
+   scrolls inside; a short region keeps room for it, so its title and its button never leave the window's top */
+@media (min-width: 1000px) {
+  .te-student .te-body.has-panel { min-height: min(36rem, 100vh - 2 * var(--space-3)); }
+  .te-student .te-panel { top: var(--space-3); max-height: calc(100vh - 2 * var(--space-3)); }
+}
 .te-student .te-panel { padding: var(--space-4); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 @media (max-width: 999.98px) { .te-student .te-panel { border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom: 0; box-shadow: var(--te-sheet-shadow); } }
 .te-student .te-panel { --panel-pad: var(--space-4); }
@@ -667,7 +781,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .tree-marks { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; padding: 0; list-style: none; }
 .te-student .tree-details ul.tree-marks { flex-direction: row; }
 .tree-marks__item { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--go-soft); color: var(--ink); font-size: var(--t-xs); font-weight: 700; line-height: 1.2; }
-.tree-marks__item:is([data-mark="start"], [data-mark="here"]) { background: var(--here); color: var(--on-here); }
+.tree-marks__item[data-mark="here"] { background: var(--here); color: var(--on-here); }
 .tree-marks__icon { display: inline-grid; }
 .tree-marks__icon svg { width: 1rem; height: 1rem; }
 /* where the skill stands: a quiet box; its count as a short checklist with ticks, the fine print behind a toggle */
@@ -678,7 +792,6 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .tree-status ul { max-width: none; padding: 0; }
 .tree-checks { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; }
 .tree-check { display: flex; align-items: flex-start; gap: var(--space-2); }
-.tree-check__sep { display: none; }
 .tree-check__icon { display: inline-grid; flex: none; margin-top: .15em; color: var(--neutral); }
 .tree-check__icon svg { width: 1.1rem; height: 1.1rem; }
 .tree-check.is-done { font-weight: 700; }
@@ -750,6 +863,12 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
   .ready .rg-entry > :is(#rg-mix-note, #rg-day-note) { grid-row: 2; }
   .ready .rg-entry > .rg-entry__line { grid-column: 1 / -1; }
 }
+/* a plain note, not a warning (it was on the amber of "look again") */
+.page--app .ready .rg-entry__line { max-width: none; padding: 0; border: 0; border-radius: 0; background: none; font-size: var(--t-xs); color: var(--ink-2); }
+/* the "Quick review" beside a loaded save code is one more card of the tab */
+.page--app #view-tree .rv-slot { margin: 0; }
+/* (the id is said four times to win over the sheet's own padding in src/style.css, whose selector counts three) */
+.page--app #view-tree#view-tree#view-tree#view-tree .rv { margin-inline: 0; padding: var(--space-4) var(--space-5) var(--space-5); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app #tree-name.nm-bar { padding: var(--space-4) var(--space-5); border: 2px solid var(--go); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app #tree-more.tree-fold, .page--app #tree-save.save { padding: var(--space-2) var(--space-5); background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app #tree-more.tree-fold[open] { padding-bottom: var(--space-5); }

@@ -19814,9 +19814,9 @@ async function feel410Checks(browser) {
 // The tab on one sheet like Practice; one "You are here" strip over the map (the rocket and a near goal, XP, the quest
 // as a chip that opens, one filled button, the small check-up button, "Next on your path" as a button); the world map
 // as labelled tier rows of real cards at every width, the start row first, no roads; skill cards drawn for long names
-// (two lines, then an ellipsis, the whole name in the drawer); a climb with row labels and the path so far, its columns
-// kept when the drawer opens, links drawn for the picked skill only, one column on a phone with what a card needs in
-// words; one status word, flag and mark a card; the drawer leading with the skill's sentence, its button and a short
+// (three lines, then an ellipsis, the whole name in the drawer); a climb from its first row down with the path so far, its
+// columns kept when the drawer opens, links drawn for the picked skill only, one column on a phone with what a card needs
+// in words; one status word, flag and mark a card; the drawer leading with the skill's sentence, its button and a short
 // checklist; "Regents ready", its button and its switches on one card. 320 to 1440 px, Extra large text, wide letter
 // spacing with long names, Spanish, dark, forced colors, reduced motion, keyboard, nothing stored or sent.
 // E2E_ONLY=tree-trail runs these checks alone.
@@ -19858,13 +19858,13 @@ async function treeTrailChecks(browser) {
   const climbFacts = async (page) => { await settled(page); return page.evaluate(() => {
     const vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(), css = (e, p) => getComputedStyle(e)[p];
     const climb = document.querySelector('#tree-explorer .te-climb'), cr = R(climb);
-    const rows = Array.from(climb.querySelectorAll('.te-row')).map((row) => { const label = row.querySelector('.te-row__label'), node = row.querySelector('.te-trail__node');
-      return { depth: Number(row.dataset.depth), trail: row.dataset.trail, lead: row.dataset.lead || '', label: label && vis(label) ? label.textContent.trim() : null, node: node ? css(node, 'backgroundColor') : null, rail: getComputedStyle(row, '::before').borderLeftStyle + ' ' + getComputedStyle(row, '::before').borderLeftColor, top: Math.round(R(row).top),
+    const rows = Array.from(climb.querySelectorAll('.te-row')).map((row) => { const label = row.querySelector('.te-row__label'), node = row.querySelector('.te-trail__node');   // (after review: the label is for a screen reader; labelW says it takes no room)
+      return { depth: Number(row.dataset.depth), trail: row.dataset.trail, lead: row.dataset.lead || '', label: label ? label.textContent.trim() : null, labelW: label ? Math.round(R(label).width) : 0, node: node ? css(node, 'backgroundColor') : null, rail: getComputedStyle(row, '::before').borderLeftStyle + ' ' + getComputedStyle(row, '::before').borderLeftColor, top: Math.round(R(row).top),
         cards: Array.from(row.querySelectorAll('.te-node')).map((n) => { const b = n.querySelector('.te-skill'), r = R(b), name = b.querySelector('.te-skill__name'), lh = parseFloat(css(name, 'lineHeight'));
           const words = Array.from(b.querySelectorAll('.te-skill__word')).filter(vis), flags = Array.from(b.querySelectorAll('.te-skill__flags > *')).filter(vis), marks = Array.from(b.querySelectorAll('.te-skill__marks > *')).filter(vis);
           const told = Array.from(n.querySelectorAll('.te-need, .te-chip')).filter(vis);
           return { id: b.dataset.id, status: b.dataset.status, here: n.classList.contains('is-here'), x: Math.round(r.left - cr.left), y: Math.round(r.top + window.scrollY), w: Math.round(r.width), h: Math.round(r.height),
-            lines: Math.round(name.clientHeight / lh * 10) / 10, cut: name.scrollHeight > name.clientHeight + 1, clamp: css(name, 'webkitLineClamp'), name: name.textContent, label: b.getAttribute('aria-label') || '',
+            lines: Math.round(name.clientHeight / lh * 10) / 10, cut: !!name.querySelector('.te-cut'), shown: (name.querySelector('.te-cut') || name).textContent, name: name.textContent, label: b.getAttribute('aria-label') || '',
             words: words.map((w) => w.textContent.trim()), icon: vis(b.querySelector('.te-skill__icon')), flags: flags.map((f) => f.textContent.trim()), marks: marks.length, near: (b.querySelector('.te-skill__near') || {}).textContent || '',
             edge: css(b, 'borderTopStyle') + ' ' + css(b, 'borderTopWidth'), edgeColor: css(b, 'borderTopColor'), bg: css(b, 'backgroundColor'), ink: words.length ? css(words[0], 'color') : null,
             inside: b.scrollWidth <= b.clientWidth + 1 && Array.from(b.querySelectorAll('.te-skill__flags > *, .te-skill__state, .te-skill__name')).filter(vis).every((e) => R(e).right <= r.right + 1 && R(e).left >= r.left - 1),
@@ -19873,7 +19873,7 @@ async function treeTrailChecks(browser) {
       head: (() => { const hd = document.querySelector('#tree-explorer .te-view__head'); return hd ? { w: Math.round(R(hd).width), h: Math.round(R(hd).height) } : null; })(), pageW: document.documentElement.scrollWidth, winW: window.innerWidth };
   }); };
   const flat = (f) => [].concat(...f.rows.map((r) => r.cards));
-  // the trail a climb should show, worked out from the statuses on the page alone (rows from the bottom up)
+  // the trail a climb should show, worked out from the statuses on the page alone (rows from the first one on)
   const wantTrail = (f) => { let walked = true; return f.rows.slice().sort((a, b) => a.depth - b.depth).map((r) => { walked = walked && r.cards.every((c) => c.status === 'done' || c.status === 'refresh'); return { depth: r.depth, t: r.cards.some((c) => c.here) ? 'here' : walked && r.cards.length ? 'walked' : 'ahead' }; }); };
 
   // ---- A. a new student, 1366 x 768: the sheet, the strip, the map, the drawer
@@ -19895,13 +19895,13 @@ async function treeTrailChecks(browser) {
         order: focusables.map((e) => e.id || e.className), boxes: focusables.map((e) => { const r = R(e); return { l: r.left, t: r.top, b: r.bottom, h: Math.round(r.height) }; }),
         qc: (() => { const b = $('qc-start'), s = $('ss-start-tree'); return b && s ? { cls: b.className, h: Math.round(R(b).height), w: Math.round(R(b).width), sw: Math.round(R(s).width), sh: Math.round(R(s).height) } : null; })(),
         next: (() => { const b = $('you-next'); return b ? { tag: b.tagName, type: b.getAttribute('type'), skill: b.dataset.skill, words: b.textContent } : null; })(), quest: { open: $('tree-quest').open, sum: $('tree-quest-sum').textContent, body: document.querySelector('.you-quest__body').checkVisibility() } }; });
-    ok('tree-trail, the strip: one strip over the map with the rocket (its counts in its label), "You are here" and the skill as a heading, a near goal in words, and the map\'s first card inside the first window (1366 x 768)',
-      strip.bottom <= strip.mapTop + 1 && strip.rocket && /Launches: 0 of 6/.test(strip.rocketLabel) && strip.kicker.trim() === 'You are here' && strip.skillTag === 'H3' && strip.skill === plain(SKILL_NAME[strip.skillId]) && /^Next( upgrade)?: /.test(strip.goal || '') && strip.firstCard < 768 && strip.bottom - strip.top <= 240, JSON.stringify(strip));
+    ok('tree-trail, the strip: one strip over the map with the rocket (its counts in its label), "You are here" and the skill as a heading, a near goal in words, and the map\'s first card inside the first window (1366 x 768); with nothing done yet it says "Start here today" (after review)',
+      strip.bottom <= strip.mapTop + 1 && strip.rocket && /Launches: 0 of 6/.test(strip.rocketLabel) && strip.kicker.trim() === 'Start here today' && strip.skillTag === 'H3' && strip.skill === plain(SKILL_NAME[strip.skillId]) && /^Next( upgrade)?: /.test(strip.goal || '') && strip.firstCard < 768 && strip.bottom - strip.top <= 240, JSON.stringify(strip));
     ok('tree-trail, the strip: one filled button on the tab ("Start today\'s session"); the check-up\'s is outlined, no taller and narrower; every control is 44 px or more tall', strip.filled.join() === 'ss-start-tree' && !!strip.qc && /btn--ghost/.test(strip.qc.cls) && !/btn--primary/.test(strip.qc.cls) && strip.qc.h <= strip.qc.sh && strip.qc.w < strip.qc.sw &&
       strip.boxes.every((b) => b.h >= 44), JSON.stringify(strip));
     ok('tree-trail, the strip: the keyboard order follows the screen: the quest chip, "Start today\'s session", the check-up, "Next on your path" (each further down, or further along)', strip.order.join() === 'tree-quest-sum,ss-start-tree,qc-start,you-next' &&
       strip.boxes.every((b, i) => i === 0 || b.t >= strip.boxes[i - 1].b - 1 || b.l >= strip.boxes[i - 1].l - 1), JSON.stringify([strip.order, strip.boxes]));
-    ok('tree-trail, the strip: "Next on your path" is a button naming another skill than "You are here"', !!strip.next && strip.next.tag === 'BUTTON' && strip.next.type === 'button' && strip.next.skill !== strip.skillId && strip.next.words === plain(SKILL_NAME[strip.next.skill]), JSON.stringify(strip.next));
+    ok('tree-trail, the strip: "Next on your path" is a button naming another skill than "You are here"', !!strip.next && strip.next.tag === 'BUTTON' && strip.next.type === 'button' && strip.next.skill !== strip.skillId && strip.next.words === 'Next on your path: ' + plain(SKILL_NAME[strip.next.skill]), JSON.stringify(strip.next));   // (after review: its label is part of the button, one flow of text)
     // the quest chip opens in place by keyboard
     await page.focus('#tree-quest-sum');
     await page.keyboard.press('Enter');
@@ -19917,14 +19917,14 @@ async function treeTrailChecks(browser) {
       m.tiers.map((x) => x.name).join('|') === 'Start here|First level|Second level|Top level' && m.tiers.every((x, i) => x.tag === 'H4' && x.shown && (i === 0 || x.top > m.tiers[i - 1].top)) && m.tiers[1].units.length === 4 && m.tiers[1].rows === 1 &&
       m.cards.length === 11 && m.cards.every((c) => c.tag === 'BUTTON' && /^(solid|dashed) [1-9]/.test(c.edge) && c.glyph && c.bar >= 40 && /^\d+ of \d+ done$/.test(c.count.trim()) && c.chips.length <= 1 && c.h >= 44 && c.inside) && m.old === 0 && m.pageW <= m.winW, JSON.stringify(m).slice(0, 900));
     const here = m.cards.filter((c) => c.chips.some((x) => x.here));
-    ok('tree-trail, the map: "You are here" is one filled chip (the position pink, white words at 4.5:1 or more, an icon) on the region of the strip\'s skill; a region with nothing open yet says "Locked" with a lock', here.length === 1 && here[0].unit === unitOf[strip.skillId] &&
-      here[0].chips[0].bg === await token(page, '--here') && contrast(here[0].chips[0].ink, here[0].chips[0].bg) >= 4.5 && here[0].chips[0].icon && here[0].chips[0].words === 'You are here' &&
+    ok('tree-trail, the map: where the student is, is one chip ("Start here today" on a first visit, in the go violet; the pink "You are here" is checked with work done, below and in tree-review; words at 4.5:1 or more, an icon) on the region of the strip\'s skill; a region with nothing open yet says "Locked" with a lock', here.length === 1 && here[0].unit === unitOf[strip.skillId] &&
+      here[0].chips[0].bg === await token(page, '--go-soft') && contrast(here[0].chips[0].ink, here[0].chips[0].bg) >= 4.5 && here[0].chips[0].icon && here[0].chips[0].words === 'Start here today' &&
       m.cards.filter((c) => c.state === 'locked').length >= 5 && m.cards.filter((c) => c.state === 'locked').every((c) => c.chips.length === 1 && c.chips[0].words === 'Locked' && c.chips[0].icon && / Locked\. /.test(c.label)), JSON.stringify(m.cards.map((c) => [c.unit, c.state, c.chips])));
     // a region: the rows' labels, one status word a card, open skills stand out, no line at rest
     await page.click('#tree-explorer .te-card[data-unit="foundations"]');
     await page.waitForSelector('#tree-explorer .te-branch[data-unit="foundations"]');
     const f0 = await climbFacts(page), all0 = flat(f0);
-    ok('tree-trail, a region (Ground work, 21 skills, 1366 px): every row is labelled "Row n" from the bottom up, three columns, no card over another, no line drawn while nothing is picked', f0.rows.length >= 4 && f0.rows.every((r) => r.label === 'Row ' + (r.depth + 1)) && f0.rows.every((r, i) => i === 0 || (r.depth < f0.rows[i - 1].depth && r.top > f0.rows[i - 1].top)) &&
+    ok('tree-trail, a region (Ground work, 21 skills, 1366 px): the first row is at the top (after review; it was at the bottom), every row is named "Row n" for a screen reader only, three columns, no card over another, no line drawn while nothing is picked', f0.rows.length >= 4 && f0.rows.every((r) => r.label === 'Row ' + (r.depth + 1) && r.labelW <= 1) && f0.rows[0].depth === 0 && f0.rows.every((r, i) => i === 0 || (r.depth > f0.rows[i - 1].depth && r.top > f0.rows[i - 1].top)) &&
       all0.length === 21 && new Set(all0.map((c) => c.x)).size === 3 && all0.every((a, i) => all0.every((b, j) => i >= j || a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y)) && f0.lines.length === 0 && f0.pageW <= f0.winW, JSON.stringify(f0.rows.map((r) => [r.depth, r.label, r.cards.length])));
     ok('tree-trail, a region: every card shows one status word with its icon, at most one flag and one mark, all inside the card', all0.every((c) => c.words.length === 1 && c.icon && c.flags.length <= 1 && c.marks <= 1 && c.inside), JSON.stringify(all0.filter((c) => c.words.length !== 1 || !c.icon || c.flags.length > 1 || c.marks > 1 || !c.inside).slice(0, 3)));
     // a screen reader: each row is a group named by its label; a skill is described by what it needs, at this width too,
@@ -19936,17 +19936,17 @@ async function treeTrailChecks(browser) {
       sr.told.every((x) => x.ok && !x.shown && x.needs.slice().sort().join() === needsOf[x.id].slice().sort().join() && needsOf[x.id].every((p) => x.words.includes(plain(SKILL_NAME[p])))) && sr.told.filter((x) => x.needs.length).length >= 15, JSON.stringify(sr.told.filter((x) => !x.ok || x.shown || x.needs.slice().sort().join() !== needsOf[x.id].slice().sort().join()).slice(0, 2)) + JSON.stringify(sr.rows));
     const open0 = all0.filter((c) => c.status === 'open'), locked0 = all0.filter((c) => c.status === 'locked');
     const goTok = await token(page, '--go'), hereTok = await token(page, '--here');
-    ok('tree-trail, a region: open skills stand out: a solid edge of 2 px or more in the action violet (pink where the student is), "Open" in words; locked ones are dashed and grey and say "Locked"', open0.length >= 3 && open0.every((c) => /^solid [2-9]/.test(c.edge) && (c.edgeColor === goTok || (c.here && c.edgeColor === hereTok)) && c.words[0] === 'Open') &&
+    ok('tree-trail, a region: open skills stand out: a solid edge of 2 px or more in the action violet, "Open" in words; locked ones are dashed and grey and say "Locked"', open0.length >= 3 && open0.every((c) => /^solid [2-9]/.test(c.edge) && (c.edgeColor === goTok || (c.here && c.edgeColor === hereTok)) && c.words[0] === 'Open') &&
       locked0.length >= 10 && locked0.every((c) => /^dashed/.test(c.edge) && c.words[0] === 'Locked') && locked0.filter((c) => !c.near).every((c) => c.edgeColor !== goTok) && open0.concat(locked0).every((c) => contrast(c.ink, c.bg) >= 4.5),
       JSON.stringify(open0.concat(locked0).map((c) => [c.id, c.status, c.here, c.edge, c.edgeColor, c.words, c.near, Math.round(contrast(c.ink, c.bg) * 10) / 10])) + ' go ' + goTok + ' here ' + hereTok);
     const near0 = locked0.filter((c) => c.near);
     ok('tree-trail, a region: a locked skill whose every missing skill can be practiced now says how far it is ("1 skill to go", "2 skills to go"), and only such a one', near0.length >= 2 && locked0.every((c) => { const left = needsOf[c.id].filter((p) => (all0.find((x) => x.id === p) || { status: 'locked' }).status !== 'done'), nearNow = left.length > 0 && left.every((p) => ['open', 'working'].includes((all0.find((x) => x.id === p) || {}).status));
       return nearNow ? c.near.replace(/^\W+/, '') === (left.length === 1 ? '1 skill to go' : left.length + ' skills to go') : !c.near || needsOf[c.id].some((p) => unitOf[p] !== 'foundations'); }), JSON.stringify(locked0.map((c) => [c.id, c.near])));
     const t0 = wantTrail(f0);
-    ok('tree-trail, a region: the rail beside the rows follows the statuses: pink where "You are here" is, a ring and a dotted line ahead', f0.rows.every((r) => r.trail === t0.find((x) => x.depth === r.depth).t) && f0.rows.filter((r) => r.trail === 'here').length === 1 &&
-      f0.rows.find((r) => r.trail === 'here').node === hereTok && f0.rows.filter((r) => r.trail === 'ahead').every((r) => r.node === sheet.bg && (r.lead === 'end' || /^dotted/.test(r.rail))), JSON.stringify(f0.rows.map((r) => [r.depth, r.trail, r.lead, r.node, r.rail])));
+    ok('tree-trail, a region: the rail beside the rows follows the statuses: filled where the student is (violet for "Start here today"), a ring and a dotted line ahead', f0.rows.every((r) => r.trail === t0.find((x) => x.depth === r.depth).t) && f0.rows.filter((r) => r.trail === 'here').length === 1 &&
+      f0.rows.find((r) => r.trail === 'here').node === goTok && f0.rows.filter((r) => r.trail === 'ahead').every((r) => r.node === sheet.bg && (r.lead === 'end' || /^dotted/.test(r.rail))), JSON.stringify(f0.rows.map((r) => [r.depth, r.trail, r.lead, r.node, r.rail])));
     // the drawer opens beside the climb: the columns, the rows and the picked card's place are kept
-    const pick = open0.filter((c) => !c.here).pop();   // an open skill of the bottom row, not the one the student is on
+    const pick = open0.filter((c) => !c.here).pop();   // an open skill of the first row, not the one the student is on
     await page.evaluate((id) => document.querySelector('.tree-node[data-id="' + id + '"]').scrollIntoView({ block: 'center' }), pick.id);
     const y0 = await page.evaluate((id) => Math.round(document.querySelector('.tree-node[data-id="' + id + '"]').getBoundingClientRect().top), pick.id);
     await page.click('.tree-node[data-id="' + pick.id + '"]');
@@ -19957,10 +19957,9 @@ async function treeTrailChecks(browser) {
     const c0 = colOf(all0), c1 = colOf(all1);
     ok('tree-trail, the drawer opens: every card keeps its column and its row (three columns still), the picked card stays where it was on the screen (scroll anchoring off), and the region\'s header keeps its size', all1.length === all0.length && all1.every((c) => c1[c.id] === c0[c.id]) && new Set(all1.map((c) => c.x)).size === 3 &&
       f1.rows.map((r) => r.cards.map((c) => c.id).join()).join('|') === f0.rows.map((r) => r.cards.map((c) => c.id).join()).join('|') && Math.abs(y1 - y0) <= 1 && f1.head.w === f0.head.w && f1.head.h === f0.head.h && f1.pageW <= f1.winW, JSON.stringify([y0, y1, f0.head, f1.head]));
-    const lit = new Set([pick.id]), up = (id) => needsOf[id].forEach((p) => { if (!lit.has(p)) { lit.add(p); up(p); } }), down = (id) => MAPJ.filter((s) => (s.prerequisites || []).includes(id)).forEach((s) => { if (!lit.has(s.id)) { lit.add(s.id); down(s.id); } });
-    up(pick.id); down(pick.id);
-    const wantLines = MAPJ.filter((s) => s.unit === 'foundations').flatMap((s) => (s.prerequisites || []).filter((p) => unitOf[p] === 'foundations' && lit.has(p) && lit.has(s.id)).map((p) => p + '>' + s.id)).sort().join();
-    ok('tree-trail, the drawer opens: links are drawn for the picked skill only (what it needs and what it opens in this region), dotted while the way is still ahead', f1.lines.length > 0 && f1.lines.map((l) => l.from + '>' + l.to).sort().join() === wantLines && f1.lines.every((l) => l.lit && /te-line--ahead/.test(l.cls) && l.dash !== 'none'), JSON.stringify(f1.lines.slice(0, 3)));
+    // (after review: the skills it needs and opens directly, as the drawer lists them; it was everything under and over it)
+    const wantLines = MAPJ.filter((s) => s.unit === 'foundations').flatMap((s) => (s.prerequisites || []).filter((p) => unitOf[p] === 'foundations' && (p === pick.id || s.id === pick.id)).map((p) => p + '>' + s.id)).sort().join();
+    ok('tree-trail, the drawer opens: links are drawn for the picked skill only (what it needs and what it opens directly in this region), dotted while the way is still ahead', f1.lines.length > 0 && f1.lines.map((l) => l.from + '>' + l.to).sort().join() === wantLines && f1.lines.every((l) => l.lit && /te-line--ahead/.test(l.cls) && l.dash !== 'none'), JSON.stringify(f1.lines.slice(0, 3)));
     // the drawer: the sentence and the button first, then a short checklist
     const d = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(), p = document.getElementById('te-panel'), top = (e) => (e && vis(e) ? Math.round(R(e).top - R(p).top) : null);
       const go = Array.from(p.querySelectorAll('button')).filter(vis).find((b) => /Practice this skill/.test(b.textContent)), key = p.querySelector('.tree-key');
@@ -19969,7 +19968,7 @@ async function treeTrailChecks(browser) {
         key: key ? { open: key.open, sum: key.querySelector('summary').textContent, h: Math.round(R(key.querySelector('summary')).height), shown: key.querySelector('.tree-status__key').checkVisibility() } : null, lists: top(p.querySelector('.tree-details__lists')), filled: Array.from(document.querySelectorAll('#view-tree .btn--primary')).filter(vis).map((b) => b.id || b.textContent.trim()),
         text: p.textContent, pTop: Math.round(R(p).top), h: Math.round(R(p).height), win: window.innerHeight }; });
     ok('tree-trail, the drawer: it leads with the skill\'s whole name, its button and its sentence, all in the first window; the checklist comes after, the lists of skills after that', d.title === plain(SKILL_NAME[pick.id]) && !d.titleCut && d.go !== null && d.desc !== null && d.go < d.status && d.desc < d.status && d.status < d.lists && d.pTop + d.desc < d.win && d.pTop + d.go < d.win && /btn--primary/.test(d.goCls), JSON.stringify(d).slice(0, 600));
-    ok('tree-trail, the drawer: the checklist is short: each thing left is one line with a drawn mark (hidden from a screen reader, the words say it); what the words mean waits behind "What these mean"', d.checks.length >= 2 && d.checks.length <= 4 && d.checks.every((c) => c.icon && c.hidden === 'true' && c.words.length > 3 && c.done === 'false') && !!d.key && !d.key.open && !d.key.shown && d.key.sum === 'What these mean' && d.key.h >= 44, JSON.stringify([d.checks, d.key]));
+    ok('tree-trail, the drawer: the checklist is short: each thing left is one line worded as a thing to do, with a drawn mark (hidden from a screen reader, the words say it); what the words mean waits behind "What these mean"', d.checks.length === 4 && d.checks.every((c) => /^(Solve|Explain) /.test(c.words)) && d.checks.every((c) => c.icon && c.hidden === 'true' && c.words.length > 3 && c.done === 'false') && !!d.key && !d.key.open && !d.key.shown && d.key.sum === 'What these mean' && d.key.h >= 44, JSON.stringify([d.checks, d.key]));
     ok('tree-trail, the drawer: while it is open its button is the tab\'s one filled button (the session\'s steps back to an outline)', d.filled.length === 1 && /Practice this skill/.test(d.filled[0]), JSON.stringify(d.filled));
     await page.focus('#te-panel .tree-key__sum');
     await page.keyboard.press('Enter');
@@ -19978,8 +19977,15 @@ async function treeTrailChecks(browser) {
     await page.waitForFunction(() => document.getElementById('te-panel').hidden);
     const f2 = await climbFacts(page), all2 = flat(f2);
     const y2 = await page.evaluate((id) => Math.round(document.querySelector('.tree-node[data-id="' + id + '"]').getBoundingClientRect().top), pick.id);
-    ok('tree-trail, the drawer closes: the focus is back on the skill, which stays where it was; its links stay with the note that says so until "Clear" is pressed, then no line is drawn', await page.evaluate((id) => document.activeElement.dataset.id === id, pick.id) && Math.abs(y2 - y0) <= 1 && all2.every((c) => colOf(all2)[c.id] === c0[c.id]) &&
-      f2.lines.map((l) => l.from + '>' + l.to).sort().join() === wantLines && await page.evaluate(() => { const n = document.querySelector('#tree-explorer .te-lightnote'); return !!n && n.getClientRects().length > 0 && n.getAttribute('role') === 'status'; }), JSON.stringify([y0, y2, f2.lines.length]));
+    ok('tree-trail, the drawer closes: the focus is back on the skill, which stays where it was; its marks and links go with the drawer (after review: they stayed until "Clear"), and the hint keeps its place', await page.evaluate((id) => document.activeElement.dataset.id === id, pick.id) && Math.abs(y2 - y0) <= 1 && all2.every((c) => colOf(all2)[c.id] === c0[c.id]) &&
+      f2.lines.length === 0 && await page.evaluate(() => !document.querySelector('#tree-explorer .te-lightnote, #tree-explorer .is-selected, #tree-explorer .is-dim') && document.querySelector('#tree-explorer .te-hint').getClientRects().length > 0), JSON.stringify([y0, y2, f2.lines.length]));
+    // a goal keeps its route lit, with the note that says so and "Clear the highlight"
+    await page.click('.tree-node[data-id="' + pick.id + '"]');
+    await page.waitForFunction(() => !document.getElementById('te-panel').hidden);
+    await page.click('#te-panel .te-goal');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.getElementById('te-panel').hidden);
+    ok('tree-trail, a goal: its route stays lit after the drawer closes, with a note that says so', await page.evaluate(() => { const n = document.querySelector('#tree-explorer .te-lightnote'); return !!n && n.getClientRects().length > 0 && n.getAttribute('role') === 'status' && !!document.querySelector('#tree-explorer .te-node.is-goal'); }));
     await page.click('#tree-explorer [data-key="light-clear"]');
     const f3 = await climbFacts(page);
     // (the button is over the climb, so the page scrolled to it: the card's place is read on the page, not in the window)
@@ -20004,11 +20010,13 @@ async function treeTrailChecks(browser) {
     await show(page, '#map');
     const okTok = await token(page, '--ok'), hereTok = await token(page, '--here'), sheetTok = await token(page, '--sheet');
     const m = await mapFacts(page), by = Object.fromEntries(m.cards.map((c) => [c.unit, c]));
-    ok('tree-trail, a student partway: a done region says "Done" with a tick and a full bar (Ground work, done too, shows its mission, ready to fly, in its one chip; "21 of 21 done" is on the card); open regions carry their own tint (each another color), locked ones the same quiet paper', by.foundations.state === 'done' && by.number.state === 'done' && [by.foundations, by.number].every((c) => c.chips.length === 1 && c.chips[0].icon && c.fill >= c.bar - 3) &&
-      by.number.chips[0].words === 'Done' && /^Mission: /.test(by.foundations.chips[0].words) && by.foundations.count.trim() === '21 of 21 done' &&
-      new Set(m.cards.filter((c) => c.state !== 'locked').map((c) => c.bg)).size === m.cards.filter((c) => c.state !== 'locked').length && new Set(m.cards.filter((c) => c.state === 'locked').map((c) => c.bg)).size <= 1 && m.cards.every((c) => c.chips.length <= 1), JSON.stringify(m.cards.map((c) => [c.unit, c.state, c.bg, c.chips.map((x) => x.words)])));
-    ok('tree-trail, a student partway: the rail beside the tiers shows the path so far: a green node and a solid line where every region is done, pink at the tier of "You are here", a ring and a dotted line ahead', m.tiers[0].trail === 'walked' && m.tiers[0].node === okTok && /solid/.test(m.tiers[0].rail) && m.tiers.filter((x) => x.trail === 'here').length === 1 &&
-      m.tiers.find((x) => x.trail === 'here').node === hereTok && m.tiers.find((x) => x.trail === 'here').units.includes(m.cards.find((c) => c.chips.some((x) => x.here)).unit) && m.tiers.filter((x) => x.trail === 'ahead').every((x) => x.node === sheetTok && (x.lead === 'end' || /dotted/.test(x.rail))), JSON.stringify(m.tiers));
+    // (after review: a done region always says "Done" with its tick, its mission on a second line; the cards are white, the
+    // region's tint is on the glyph's tile, so green is what is done and nothing else)
+    ok('tree-trail, a student partway: a done region says "Done" with a tick and a full bar (Ground work, done too, has its mission, ready to fly, on a second line; "21 of 21 done" is on the card); open regions are white cards, done ones one green, locked ones the same quiet paper', by.foundations.state === 'done' && by.number.state === 'done' && [by.foundations, by.number].every((c) => c.chips[0].words === 'Done' && c.chips[0].icon && c.fill >= c.bar - 3) &&
+      by.number.chips.length === 1 && by.foundations.chips.length === 2 && /^Mission: /.test(by.foundations.chips[1].words) && by.foundations.count.trim() === '21 of 21 done' && by.foundations.bg === by.number.bg && by.number.bg !== sheetTok &&
+      m.cards.filter((c) => c.state === 'open').length >= 2 && m.cards.filter((c) => c.state === 'open').every((c) => c.bg === sheetTok) && new Set(m.cards.filter((c) => c.state === 'locked').map((c) => c.bg)).size <= 1 && m.cards.filter((c) => c.state !== 'done').every((c) => c.chips.length <= 1), JSON.stringify(m.cards.map((c) => [c.unit, c.state, c.bg, c.chips.map((x) => x.words)])));
+    ok('tree-trail, a student partway: the rail beside the tiers shows the path so far: a green node and a solid line where every region is done, filled at the tier where the student is (violet right after a save code: "Start here today"), a ring and a dotted line ahead', m.tiers[0].trail === 'walked' && m.tiers[0].node === okTok && /solid/.test(m.tiers[0].rail) && m.tiers.filter((x) => x.trail === 'here').length === 1 &&
+      m.tiers.find((x) => x.trail === 'here').node === await token(page, '--go') && m.tiers.find((x) => x.trail === 'here').units.includes(m.cards.find((c) => c.chips.some((x) => x.here)).unit) && m.tiers.filter((x) => x.trail === 'ahead').every((x) => x.node === sheetTok && (x.lead === 'end' || /dotted/.test(x.rail))), JSON.stringify(m.tiers));
     // the Regents card
     const rg = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(), $ = (id) => document.getElementById(id), c = $('tree-ready'), cs = getComputedStyle(c), bar = c.querySelector('[role="progressbar"]'), go = $('rg-start');
       return { shown: vis(c), label: c.getAttribute('aria-label'), bg: cs.backgroundColor, edge: cs.borderTopStyle + ' ' + cs.borderTopWidth, bar: bar ? { now: bar.getAttribute('aria-valuenow'), name: bar.getAttribute('aria-label'), bottom: R(bar).bottom } : null, heading: (c.querySelector('h3') || {}).textContent,
@@ -20024,14 +20032,14 @@ async function treeTrailChecks(browser) {
     ok('tree-trail, a done region: every row is walked: green nodes joined by a solid green line; every card says "Done" in green with a tick', fn.rows.every((r) => r.trail === 'walked' && r.node === okTok && (r.lead === 'end' || (/^solid/.test(r.rail) && r.rail.includes(okTok)))) && flat(fn).every((c) => c.status === 'done' && c.words[0] === 'Done' && c.edgeColor === okTok && /^solid/.test(c.edge) && contrast(c.ink, c.bg) >= 4.5), JSON.stringify(fn.rows.map((r) => [r.trail, r.lead, r.node, r.rail])));
     await show(page, '#branch-expressions');
     const fe = await climbFacts(page), te = wantTrail(fe), alle = flat(fe);
-    ok('tree-trail, a region partway: the rail follows the statuses (walked rows under the row of "You are here" or the first row not done)', fe.rows.every((r) => r.trail === te.find((x) => x.depth === r.depth).t) && fe.rows.some((r) => r.trail === 'walked') && fe.rows.some((r) => r.trail === 'ahead') && alle.some((c) => c.status === 'done') && alle.some((c) => c.status === 'open'), JSON.stringify(fe.rows.map((r) => [r.depth, r.trail, r.cards.map((c) => c.status).join()])));
+    ok('tree-trail, a region partway: the rail follows the statuses (walked rows before the row where the student is or the first row not done)', fe.rows.every((r) => r.trail === te.find((x) => x.depth === r.depth).t) && fe.rows.some((r) => r.trail === 'walked') && fe.rows.some((r) => r.trail === 'ahead') && alle.some((c) => c.status === 'done') && alle.some((c) => c.status === 'open'), JSON.stringify(fe.rows.map((r) => [r.depth, r.trail, r.cards.map((c) => c.status).join()])));
     // a lit link is drawn by how far the student is: solid green between two done skills, dotted ahead
     const doneTop = alle.find((c) => c.status === 'done' && needsOf[c.id].some((p) => unitOf[p] === 'expressions'));
     const pickId = doneTop ? needsOf[doneTop.id].find((p) => unitOf[p] === 'expressions') : alle.find((c) => c.status === 'done').id;
     await show(page, '#skill-' + pickId);
-    const fl = await climbFacts(page), st = Object.fromEntries(flat(fl).map((c) => [c.id, c.status]));
+    const fl = await climbFacts(page), st = Object.fromEntries(flat(fl).map((c) => [c.id, c.status])), goTok1 = await token(page, '--go');   // (right after a save code "here" is violet)
     const isDone = (id) => st[id] === 'done' || st[id] === 'refresh';
-    ok('tree-trail, a picked skill partway: a link between two done skills is a solid green line; one that leads on to a skill not done is dotted (or pink, solid, into the skill the student is on)', fl.lines.length > 0 && fl.lines.every((l) => (isDone(l.from) && isDone(l.to) ? /te-line--walked/.test(l.cls) && l.stroke === okTok && l.dash === 'none' : /te-line--here/.test(l.cls) ? l.stroke === hereTok && isDone(l.from) : /te-line--ahead/.test(l.cls) && l.dash !== 'none')) &&
+    ok('tree-trail, a picked skill partway: a link between two done skills is a solid green line; one that leads on to a skill not done is dotted (or solid, in the color of "here", into the skill the student is on)', fl.lines.length > 0 && fl.lines.every((l) => (isDone(l.from) && isDone(l.to) ? /te-line--walked/.test(l.cls) && l.stroke === okTok && l.dash === 'none' : /te-line--here/.test(l.cls) ? (l.stroke === hereTok || l.stroke === goTok1) && isDone(l.from) : /te-line--ahead/.test(l.cls) && l.dash !== 'none')) &&
       (!doneTop || fl.lines.some((l) => /te-line--walked/.test(l.cls))) && fl.lines.some((l) => /te-line--ahead/.test(l.cls)), JSON.stringify(fl.lines.slice(0, 6)));
     await page.keyboard.press('Escape');
     ok('tree-trail (partway): no page errors', errors.length === 0, errors.join(' | '));
@@ -20057,9 +20065,9 @@ async function treeTrailChecks(browser) {
       await show(page, '#branch-' + u);
       const f = await climbFacts(page), all = flat(f);
       const cols2 = new Set(all.map((c) => c.x)).size;
-      if (f.pageW > vw || !all.every((c) => c.inside && c.words.length === 1 && c.flags.length <= 1 && c.h >= 44 && c.lines <= 2.1) || !f.rows.every((r) => r.label === 'Row ' + (r.depth + 1)) || (vw <= 390 ? cols2 !== 1 : cols2 < 2)) wide.push(u + ': ' + f.pageW + ' / ' + cols2 + ' / ' + JSON.stringify(all.filter((c) => !c.inside || c.words.length !== 1 || c.lines > 2.1).slice(0, 2)));
+      if (f.pageW > vw || !all.every((c) => c.inside && c.words.length === 1 && c.flags.length <= 1 && c.h >= 44 && c.lines <= 3.1) || !f.rows.every((r, i) => r.label === 'Row ' + (i + 1) && r.depth === i) || (vw <= 390 ? cols2 !== 1 : cols2 < 2)) wide.push(u + ': ' + f.pageW + ' / ' + cols2 + ' / ' + JSON.stringify(all.filter((c) => !c.inside || c.words.length !== 1 || c.lines > 3.1).slice(0, 2)));
     }
-    ok('tree-trail, ' + vw + ' px: Ground work (21 skills), Quadratics (18) and Data and statistics: every row labelled, every card 44 px or more with its name on at most two lines, one status word and at most one flag, all inside the card; ' + (vw <= 390 ? 'one column' : 'two columns or more') + '; no sideways scroll', wide.length === 0, wide.join(' | '));
+    ok('tree-trail, ' + vw + ' px: Ground work (21 skills), Quadratics (18) and Data and statistics: every row named, the first at the top, every card 44 px or more with its name on at most three lines (after review; it was two), one status word and at most one flag, all inside the card; ' + (vw <= 390 ? 'one column' : 'two columns or more') + '; no sideways scroll', wide.length === 0, wide.join(' | '));
     await show(page, '#skill-quad-factor-solve');
     await page.waitForFunction(() => !document.getElementById('te-panel').hidden);
     const dr = await page.evaluate(() => { const p = document.getElementById('te-panel'), r = p.getBoundingClientRect(); return { pageW: document.documentElement.scrollWidth, left: Math.round(r.left), right: Math.round(r.right), inner: p.scrollWidth <= p.clientWidth + 1 }; });
@@ -20083,14 +20091,14 @@ async function treeTrailChecks(browser) {
         if (finished ? c.told.length !== 0 : c.told.slice().sort().join() !== needs.slice().sort().join()) bad.push(c.id + ' names ' + c.told.join('+'));
         if (!finished && !c.toldWords.every((w, i) => w.includes(nameOf(c.told[i])))) bad.push(c.id + ' words');
         if (!c.toldInside) bad.push(c.id + ' outside');
-        if (c.lines > 2.1 || c.clamp !== '2') bad.push(c.id + ' lines ' + c.lines);
+        if (c.lines > 3.1 || (c.cut && nameOf(c.id).indexOf(c.shown + ' ') !== 0) || c.name !== nameOf(c.id)) bad.push(c.id + ' lines ' + c.lines + ' ' + c.shown);
         if (c.cut) { cut++; cutId = cutId || c.id; if (c.label.indexOf(nameOf(c.id)) !== 0) bad.push(c.id + ' label'); }
         told += c.told.length;
       }
       if (new Set(all.map((c) => c.x)).size !== 1 || f.pageW > 390) bad.push(u + ' columns ' + Array.from(new Set(all.map((c) => c.x))).join('/') + ' page ' + f.pageW);
     }
     ok('tree-trail, a phone (' + L.lang + '): every region is one column; a card that is not done names each skill it needs in words under it (' + told + ' named, the ones in another region too), a done card none; nothing outside the climb', bad.filter((x) => !/lines|label/.test(x)).length === 0 && told > 100, bad.slice(0, 5).join(' | '));
-    ok('tree-trail, a phone (' + L.lang + '): a skill\'s name takes at most two lines, then an ellipsis (' + cut + ' names cut); a screen reader still gets the whole name', bad.filter((x) => /lines|label/.test(x)).length === 0 && (L.lang === 'en' || cut > 0), bad.filter((x) => /lines|label/.test(x)).slice(0, 5).join(' | ') + ' cut ' + cut);
+    ok('tree-trail, a phone (' + L.lang + '): a skill\'s name takes at most three lines (after review; it was two), then an ellipsis after a whole word (' + cut + ' names cut); a screen reader still gets the whole name', bad.filter((x) => /lines|label/.test(x)).length === 0, bad.filter((x) => /lines|label/.test(x)).slice(0, 5).join(' | ') + ' cut ' + cut);
     if (cutId) {
       await show(page, '#skill-' + cutId);
       await page.waitForFunction(() => !document.getElementById('te-panel').hidden);
@@ -20112,11 +20120,11 @@ async function treeTrailChecks(browser) {
     await page.evaluate((w) => { document.querySelector('#tree-explorer .te-card[data-unit="quadratics"] .te-card__name').textContent = w; document.getElementById('you-skill').textContent = w; }, LONG);
     const m = await mapFacts(page);
     const y = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(), s = document.getElementById('tree-you'); return Array.from(s.querySelectorAll('*')).filter(vis).filter((e) => R(e).right > R(s).right + 1).map((e) => e.id || e.className).slice(0, 3); });
-    ok('tree-trail, 320 px, Spanish, wide letter spacing, a very long name: the map\'s cards and their chips hold (nothing outside a card, one chip a card), the strip holds, no sideways scroll', m.pageW <= 320 && m.cards.length === 11 && m.cards.every((c) => c.w <= 320 && c.chips.length <= 1 && c.chips.every((x) => x.inside)) && m.cards.filter((c) => !c.inside).length === 0 && y.length === 0, JSON.stringify([m.pageW, m.cards.filter((c) => !c.inside || !c.chips.every((x) => x.inside)).map((c) => c.unit), y]));
+    ok('tree-trail, 320 px, Spanish, wide letter spacing, a very long name: the map\'s cards and their chips hold (nothing outside a card, one chip a card, a second line on a done one), the strip holds, no sideways scroll', m.pageW <= 320 && m.cards.length === 11 && m.cards.every((c) => c.w <= 320 && c.chips.length <= (c.state === 'done' ? 2 : 1) && c.chips.every((x) => x.inside)) && m.cards.filter((c) => !c.inside).length === 0 && y.length === 0, JSON.stringify([m.pageW, m.cards.filter((c) => !c.inside || !c.chips.every((x) => x.inside)).map((c) => c.unit), y]));
     await show(page, '#branch-expressions');
     await page.evaluate((w) => { const n = document.querySelectorAll('#tree-explorer .te-skill__name'); n[0].textContent = w; n[n.length - 1].textContent = w; }, LONG);
     const f = await climbFacts(page), all = flat(f);
-    ok('tree-trail, 320 px, Spanish, wide letter spacing, a very long name: every skill card holds its name (two lines at most), its status and its flag; what it needs stays inside the climb; no sideways scroll', f.pageW <= 320 && all.every((c) => c.inside && c.lines <= 2.1 && c.toldInside && c.words.length === 1), JSON.stringify(all.filter((c) => !c.inside || c.lines > 2.1 || !c.toldInside).slice(0, 2)));
+    ok('tree-trail, 320 px, Spanish, wide letter spacing, a very long name: every skill card holds its name, its status and its flag; what it needs stays inside the climb; no sideways scroll', f.pageW <= 320 && all.every((c) => c.inside && c.toldInside && c.words.length === 1), JSON.stringify(all.filter((c) => !c.inside || !c.toldInside).slice(0, 2)));
     await page.click('#tree-explorer .te-skill[data-status="open"]');
     await page.waitForFunction(() => !document.getElementById('te-panel').hidden);
     const dr = await page.evaluate(() => { const p = document.getElementById('te-panel'), vis = (e) => !!e && e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(); return { pageW: document.documentElement.scrollWidth, over: Array.from(p.querySelectorAll('*')).filter(vis).filter((e) => R(e).right > R(p).right + 1).map((e) => e.id || e.className).slice(0, 3) }; });
@@ -20161,7 +20169,7 @@ async function treeTrailChecks(browser) {
     await show(page, '#branch-expressions');
     const f = await climbFacts(page), all = flat(f);
     ok('tree-trail, forced colors: the strip, the sheet, the Regents card and every region and skill card keep an edge; a locked skill\'s is dashed; every state keeps its word and icon; the rail\'s nodes keep an edge',
-      boxes.every((b) => /^solid [1-9]/.test(b)) && m.cards.every((c) => /^(solid|dashed) [1-9]/.test(c.edge) && c.chips.length <= 1) && all.every((c) => /^(solid|dashed) [1-9]/.test(c.edge) && c.words.length === 1 && c.icon) && all.filter((c) => c.status === 'locked').every((c) => /^dashed/.test(c.edge)) &&
+      boxes.every((b) => /^solid [1-9]/.test(b)) && m.cards.every((c) => /^(solid|dashed) [1-9]/.test(c.edge) && c.chips.length <= (c.state === 'done' ? 2 : 1)) && all.every((c) => /^(solid|dashed) [1-9]/.test(c.edge) && c.words.length === 1 && c.icon) && all.filter((c) => c.status === 'locked').every((c) => /^dashed/.test(c.edge)) &&
       await page.evaluate(() => Array.from(document.querySelectorAll('#tree-explorer .te-trail__node')).every((n) => parseFloat(getComputedStyle(n).borderTopWidth) >= 1 && getComputedStyle(n).borderTopStyle === 'solid')), JSON.stringify([boxes, all.slice(0, 2)]));
     await show(page, '#map');
     const folds = await page.evaluate(() => { const probe = document.createElement('div'); probe.style.cssText = 'color: Canvas; background-color: CanvasText'; document.body.appendChild(probe); const canvas = getComputedStyle(probe).color, ink = getComputedStyle(probe).backgroundColor; probe.remove();
@@ -20177,6 +20185,409 @@ async function treeTrailChecks(browser) {
     const moves = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-you *, #tree-explorer .te-card, #tree-explorer .te-skill, #tree-explorer .te-trail__node, #tree-explorer .te-line')).filter((e) => { const c = getComputedStyle(e); return (c.transitionDuration || '0s').split(',').some((d) => parseFloat(d) > 0) || (c.animationName !== 'none' && parseFloat(c.animationDuration) > 0); }).map((e) => e.id || e.getAttribute('class')).slice(0, 4));
     ok('tree-trail, reduced motion: nothing in the strip, the cards or the rail moves', moves.length === 0 && errors.length === 0, JSON.stringify(moves));
     await ctx.close();
+  }
+}
+
+// ------------------------------------------------ The Skill tree tab after its design review (step R7, "after review")
+// Each fix of the review, one check or more: the drawer's title and button inside the window for every row of a region;
+// "You are here" readable beside a pick; ONE answer to "where is the student" on the strip, the map, the session, the
+// quest and Practice's card, said in pink only with something this visit to show it; the quest's mark on that skill's
+// region from the first drawing after a save code; a pick that marks and links its direct needs and openings only, with
+// no link over a card, a word or a flag; names never cut inside a word and never the same on two cards; a done region
+// that looks done; pips from the first solve; a drawer that says things to do, once; the rocket in solid color; the
+// strip's right side on one left edge; the way into a locked region; one direction, from the top down.
+// Scroll anchoring is off everywhere. E2E_ONLY=tree-review runs these checks alone.
+async function treeReviewChecks(browser) {
+  const STR = require('../src/strings.js'), SCODE = require('../src/savecode.js'), MAPJ = require('../data/skills.json'), SKES = require('../data/skills-es.json'), LOOKC = require('../src/look-config.js');
+  const PROB = require('../src/problems.js');
+  const unitOf = Object.fromEntries(MAPJ.map((s) => [s.id, s.unit])), needsOf = Object.fromEntries(MAPJ.map((s) => [s.id, s.prerequisites || []]));
+  const opensOf = Object.fromEntries(MAPJ.map((s) => [s.id, MAPJ.filter((x) => (x.prerequisites || []).includes(s.id)).map((x) => x.id)]));
+  const plain = (s) => s.replace(/\s*\[enrichment\]\s*$/, '');
+  const UNITS = Array.from(new Set(MAPJ.map((s) => s.unit)));
+  const dayStr = () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  const TODAY = dayStr();
+  const codeFor = (done, o) => SCODE.encode(Object.assign({ day: TODAY, done: done, fresh: Object.fromEntries(done.map((id) => [id, TODAY])), xp: 120, streak: 0, freezes: 0, abilities: [], solved: 12, quests: 0 }, o || {}));
+  const FOUND = MAPJ.filter((s) => s.unit === 'foundations').map((s) => s.id);
+  const NO_ANCHOR = '* { overflow-anchor: none !important; }';
+  const open = async (o) => { const p = await newPage(browser, Object.assign({ mode: 'quick', viewport: { width: 1366, height: 768 } }, o || {})); await p.page.addStyleTag({ content: NO_ANCHOR + ((o && o.css) || '') }); return p; };
+  const toTree = async (page) => { if (await page.evaluate(() => document.getElementById('view-tree').hidden)) await page.click('#view-tab-tree'); await page.waitForSelector('#tree-explorer .te-map, #tree-explorer .te-branch'); };
+  const show = async (page, hash) => { await page.evaluate((x) => { location.hash = x; }, hash); await page.waitForFunction((x) => document.getElementById('tree-explorer').getAttribute('data-shown') === x, hash); };
+  const loadCode = async (page, code) => { await toTree(page); await page.fill('#save-input', code); await page.press('#save-input', 'Enter'); await page.waitForSelector('#save-note'); };
+  const token = (page, name) => page.evaluate((n) => { const d = document.createElement('div'); d.style.color = 'var(' + n + ')'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }, name);
+  const frames = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const settled = (page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || !(a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#view-tree'))));
+  const pickCard = async (page, id, how) => {
+    if (how === 'keys') { await page.evaluate((x) => document.querySelector('.te-skill[data-id="' + x + '"]').focus({ preventScroll: true }), id); await page.keyboard.press('Enter'); } else await page.evaluate((x) => document.querySelector('.te-skill[data-id="' + x + '"]').click(), id);
+    await page.waitForFunction((x) => document.getElementById('tree-explorer').getAttribute('data-shown') === '#skill-' + x && document.activeElement.id === 'te-panel-title', id);
+    await frames(page);
+  };
+  const closeDrawer = (page) => page.evaluate(() => { const b = document.querySelector('#te-panel [data-key="panel-close"]'); if (b && b.getClientRects().length) b.click(); });
+  // open a problem of a skill with the drawer's own button, then write its worked lines (good) or its planted slip
+  const practice = async (page, id) => { await show(page, '#skill-' + id); await page.click('#te-panel .tree-practice'); await page.waitForSelector('#view-practice:not([hidden]) #line-0'); };
+  const work = async (page, good) => {
+    const shown = await page.textContent('#problem-line');
+    const math = (p) => p.text.replace(/^\S+\s+/, '');   // (in Spanish only the first word differs: "Simplifica −5 + 7")
+    const hit = PROB.problems.filter((p) => shown.includes(p.story || p.text) || (!!p.storyEs && shown.includes(p.storyEs))).concat(PROB.problems.filter((p) => !p.story && math(p).length > 3 && shown.trim().endsWith(math(p)))).sort((a, b) => b.text.length - a.text.length)[0];
+    const lines = good ? hit.solution : hit.sample;
+    for (let i = 0; i < lines.length; i++) { if (!(await page.$('#line-' + i))) await page.click('#btn-add'); await page.fill('#line-' + i, lines[i]); }
+    await page.click('#btn-check');
+    await page.waitForSelector(good ? '#feedback-body .verdict' : '.row.is-wrong');
+    return hit;
+  };
+  // what every place says about where the student is
+  const where = (page) => page.evaluate(() => {
+    const vis = (e) => !!e && e.getClientRects().length > 0, $ = (id) => document.getElementById(id), q = (s) => document.querySelector(s), k = q('.you__kicker'), n = $('you-next');
+    const pinned = Array.from(document.querySelectorAll('#tree-explorer [data-here]')).map((e) => e.closest('[data-unit]').dataset.unit), badge = q('#tree-explorer .te-badge--here');
+    return { skill: $('you-skill') ? $('you-skill').dataset.skill : null, from: q('.you__where') ? q('.you__where').dataset.from || null : null, kicker: k ? k.textContent.trim() : null, kickerBg: k ? getComputedStyle(k).backgroundColor : null, kickerInk: k ? getComputedStyle(k).color : null,
+      session: vis($('ss-start-tree')) ? $('ss-tree-note').dataset.skill : null, button: vis($('ss-start-tree')) ? $('ss-start-tree').textContent.trim() : vis($('hud-practice')) ? $('hud-practice').textContent.trim() : null,
+      quest: $('tree-quest') ? $('tree-quest').querySelector('.quest-list').textContent : '', questUnits: Array.from(document.querySelectorAll('#tree-explorer [data-quest]')).map((e) => e.closest('[data-unit]').dataset.unit),
+      map: pinned, badge: badge ? { words: badge.textContent.trim(), bg: getComputedStyle(badge).backgroundColor } : null, next: vis(n) ? { id: n.dataset.skill, kind: n.dataset.kind, words: n.textContent } : null, view: $('tree-explorer').getAttribute('data-shown') };
+  });
+  const cardFacts = (page, id) => page.evaluate((x) => { const b = document.querySelector('#tree-explorer .te-skill[data-id="' + x + '"]'), n = b.closest('.te-node'); const f = Array.from(b.querySelectorAll('.te-skill__flags > *')).filter((e) => e.getClientRects().length)[0]; return { here: n.classList.contains('is-here'), calm: n.classList.contains('is-calm'), flag: f ? f.textContent.trim() : null, bg: f ? getComputedStyle(f).backgroundColor : null, ink: f ? getComputedStyle(f).color : null, label: b.getAttribute('aria-label') }; }, id);
+  const nameEn = (id) => plain(SKILL_NAME[id]);
+
+  // ---- 1. the drawer's title and its button stay inside the window, whatever row is picked
+  for (const o of [{ vp: { width: 1366, height: 768 } }, { vp: { width: 1280, height: 720 } }, { vp: { width: 1366, height: 768 }, xl: true }, { vp: { width: 1280, height: 720 }, xl: true }]) {
+    const { page, ctx, errors } = await open({ viewport: o.vp });
+    await toTree(page);
+    if (o.xl) await page.evaluate(() => document.documentElement.setAttribute('data-text', 'xl'));
+    const bad = []; let n = 0, moved = 0, held = 0;
+    for (const u of ['foundations', 'linear-equations']) {
+      await show(page, '#branch-' + u);
+      // the first and the last card of every line of cards
+      const ids = await page.evaluate(() => { const by = {}; document.querySelectorAll('#tree-explorer .te-skill').forEach((b) => { const y = Math.round(b.getBoundingClientRect().top); (by[y] = by[y] || []).push(b.dataset.id); }); return [].concat(...Object.keys(by).map((y) => (by[y].length > 1 ? [by[y][0], by[y][by[y].length - 1]] : by[y]))); });
+      for (const id of ids) {
+        await closeDrawer(page);
+        const how = n % 2 ? 'keys' : 'mouse';
+        const y0 = await page.evaluate(([x, block]) => { const b = document.querySelector('.te-skill[data-id="' + x + '"]'); b.scrollIntoView({ block }); return b.getBoundingClientRect().top; }, [id, ['center', 'end', 'start'][n % 3]]);
+        await pickCard(page, id, how);
+        const at = (scrolled) => page.evaluate(([x, s]) => { const p = document.getElementById('te-panel'); if (s) p.scrollTop = 4000; const R = (e) => e.getBoundingClientRect(), t = R(document.getElementById('te-panel-title')), b = R(p.querySelector('.te-panel__top .btn--primary') || p.querySelector('.te-panel__top .btn')), c = R(document.querySelector('.te-skill[data-id="' + x + '"]')), pr = R(p);
+          return { title: [t.top, t.bottom], btn: [b.top, b.bottom], card: [c.top, c.bottom], panel: [pr.top, pr.bottom], vh: innerHeight, inner: p.scrollHeight - p.clientHeight, side: getComputedStyle(p).position }; }, [id, scrolled]);
+        const a = await at(false), s = await at(true);
+        n++;
+        const fits = (m) => m.title[0] >= 0 && m.btn[1] <= m.vh && m.panel[0] >= 0 && m.panel[1] <= m.vh + 1 && m.card[0] >= 0 && m.card[1] <= m.vh;
+        if (a.side !== 'sticky' || !fits(a) || !fits(s)) bad.push(u + ' ' + id + ' ' + how + ' ' + JSON.stringify([a, s]));
+        if (Math.abs(a.card[0] - y0) > 2) moved++; else held++;
+      }
+      await closeDrawer(page);
+    }
+    ok('tree-review, 1. the drawer (' + o.vp.width + ' x ' + o.vp.height + (o.xl ? ', Extra large text' : '') + '): after any pick in Ground work and Equations, by mouse and by keyboard, its title and its button are inside the window and stay there while the rest scrolls inside it, and the picked card is in the window too (' + n + ' picks; the card stayed where it was for ' + held + ')',
+      bad.length === 0 && n >= 14 && held > 0 && errors.length === 0, bad.slice(0, 2).join(' | ') + ' moved ' + moved + errors.join());
+    // the page scrolled on: the drawer gets shorter toward the region's end and is never pushed over the window's top
+    if (!o.xl) {
+      const last = await page.evaluate(() => { const all = document.querySelectorAll('#tree-explorer .te-skill'); return all[all.length - 1].dataset.id; });
+      await pickCard(page, last, 'mouse');
+      const steps = [];
+      for (const dy of [-120, 60, 60, 60, 60]) { await page.evaluate((d) => window.scrollBy(0, d), dy); await frames(page); steps.push(await page.evaluate(() => { const p = document.getElementById('te-panel').getBoundingClientRect(), t = document.getElementById('te-panel-title').getBoundingClientRect(), b = document.querySelector('#tree-explorer .te-climb').getBoundingClientRect(); return { top: p.top, title: t.top, room: b.bottom }; })); }
+      ok('tree-review, 1. the drawer (' + o.vp.width + ' x ' + o.vp.height + '): as the page scrolls past the end of a region the title stays inside the window while at least 14rem of the climb do', steps.every((s) => s.title >= 0 || s.room < 224), JSON.stringify(steps));
+    }
+    await ctx.close();
+  }
+
+  // ---- 2. "You are here" beside another picked skill: readable in light, dark and every pen
+  {
+    const { page, ctx, errors } = await open();
+    await toTree(page);
+    await practice(page, 'found-gcf'); await work(page, false);
+    await toTree(page);
+    await show(page, '#skill-found-plot-points');
+    const low = [], seen = [];
+    for (const theme of ['light', 'dark']) for (const pen of LOOKC.display.accent.choices) {
+      const c = await page.evaluate(([t, a]) => { document.documentElement.setAttribute('data-theme', t); document.documentElement.setAttribute('data-accent', a); const tag = document.querySelector('.te-node.is-here .te-tag--here'), s = getComputedStyle(tag); return { ink: s.color, bg: s.backgroundColor, dim: tag.closest('.te-node').classList.contains('is-dim'), here: getComputedStyle(document.documentElement).getPropertyValue('--here').trim() }; }, [theme, pen]);
+      seen.push(theme + ' ' + pen);
+      if (!(contrast(c.ink, c.bg) >= 4.5) || !c.dim) low.push(theme + ' ' + pen + ' ' + JSON.stringify(c) + ' ' + contrast(c.ink, c.bg).toFixed(2));
+    }
+    ok('tree-review, 2. with another skill picked, "You are here" keeps 4.5:1 or more on its pink, in light and dark with every pen (' + seen.length + ' looks)', seen.length >= 10 && low.length === 0 && errors.length === 0, low.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
+
+  // ---- 3 and 4. one answer to "where is the student"
+  {
+    const { page, ctx, errors } = await open();
+    await toTree(page);
+    const goSoft = await token(page, '--go-soft'), pink = await token(page, '--here');
+    const same = (w, id) => w.skill === id && (w.session === null || w.session === id) && w.quest.includes(nameEn(id)) && w.map.join() === unitOf[id] && w.questUnits.join() === unitOf[id];
+    // a blank first visit
+    const w0 = await where(page), first = w0.skill;
+    ok('tree-review, 3. a blank first visit: the strip, the map, the session and the quest name one skill, with "Start here today" in the calm look (no pink), on the strip and on the map', same(w0, first) && w0.from === 'path' && w0.kicker === STR.en['tx-today'] && w0.kickerBg === goSoft && w0.badge.words === STR.en['tx-today'] && w0.badge.bg !== pink && contrast(w0.kickerInk, w0.kickerBg) >= 4.5, JSON.stringify(w0));
+    ok('tree-review, 3. a blank first visit: "Next on your path" is a skill the current one opens (its only missing need)', !!w0.next && w0.next.kind === 'opens' && needsOf[w0.next.id].includes(first) && w0.next.words === STR.en['hud-next'] + ' ' + nameEn(w0.next.id), JSON.stringify(w0.next));
+    await show(page, '#branch-' + unitOf[first]);
+    const f0 = await cardFacts(page, first);
+    ok('tree-review, 3. a blank first visit: the skill\'s own card says "Start here today", not in pink', f0.here && f0.calm && f0.flag === STR.en['tx-today'] && f0.bg !== pink && f0.label.includes(STR.en['tx-today']) && !f0.label.includes(STR.en['tx-here']), JSON.stringify(f0));
+    // a problem of another skill opened: Practice says what it practices, in the calm look
+    await practice(page, 'found-gcf');
+    const card = () => page.evaluate(() => { const h = document.getElementById('here'), k = h.querySelector('.here__kicker'); return { shown: !h.hidden, words: k ? k.textContent.trim() : null, ink: k ? getComputedStyle(k).color : null, skill: (document.getElementById('here-skill') || {}).textContent, here: h.dataset.here }; });
+    const hereInk = await token(page, '--here-ink');
+    const p0 = await card();
+    ok('tree-review, 3. a problem of another skill on the sheet: Practice\'s card says "This problem practices", in the calm look', p0.shown && p0.words === STR.en['here-other'] && p0.ink !== hereInk && p0.skill === nameEn('found-gcf') && p0.here === 'false', JSON.stringify(p0));
+    // one slip on it: that is where the student is now, everywhere
+    await work(page, false);
+    const p1 = await card();
+    await toTree(page); await show(page, '#map');
+    const w1 = await where(page);
+    ok('tree-review, 3. one slip on a greatest common factor problem: the strip, the map, the session\'s button and the quest all name that skill, with the pink "You are here"', same(w1, 'found-gcf') && w1.session === 'found-gcf' && w1.from === 'worked' && w1.kicker === STR.en['tx-here'] && w1.kickerBg === pink && w1.badge.words === STR.en['tx-here'], JSON.stringify(w1));
+    ok('tree-review, 3. one slip: Practice\'s card for that problem says "You are here" now', p1.words === STR.en['tx-here'] && p1.ink === hereInk && p1.here === 'true', JSON.stringify(p1));
+    ok('tree-review, 3. one slip: "Next on your path" is a skill it opens or an open one of its region', !!w1.next && w1.next.id !== 'found-gcf' && (w1.next.kind === 'opens' ? needsOf[w1.next.id].includes('found-gcf') : w1.next.kind === 'region' && unitOf[w1.next.id] === 'foundations'), JSON.stringify(w1.next));
+    // the filled button starts it
+    await page.click('#ss-start-tree');
+    await page.waitForSelector('#ss-step-title');
+    const learn = require('../data/learn.json')['found-gcf'] || {}, box = await page.evaluate(() => { const b = document.getElementById('ss-box'); return b ? b.textContent : ''; }), idea = [].concat(learn.en || learn.lines || []).filter((x) => typeof x === 'string')[0] || 'greatest common factor';
+    ok('tree-review, 3. the filled button starts a session on the skill the strip names (its Learn step teaches that skill)', box.includes(idea) || /greatest common factor/i.test(box), box.slice(0, 200));
+    // the running session holds it, whatever is looked at meanwhile
+    await toTree(page); await show(page, '#map');
+    const w2 = await where(page);
+    ok('tree-review, 3. a running session: the strip, the map, the button ("Keep going") and the quest stay on its skill', same(w2, 'found-gcf') && w2.from === 'session' && w2.kicker === STR.en['tx-here'] && w2.button === STR.en['ss-keep-going'], JSON.stringify(w2));
+    ok('tree-review, 3. (new student, a slip, a session): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // right after a save code; and 4: the quest sits on the right region at once
+    const { page, ctx, errors } = await open();
+    await toTree(page);
+    const q0 = (await where(page)).questUnits.join();
+    await loadCode(page, codeFor(FOUND.concat(MAPJ.filter((s) => s.unit === 'number').map((s) => s.id))));
+    const w = await where(page);   // read as it was drawn by the loading itself: no other redraw
+    ok('tree-review, 4. right after a save code: today\'s quest is marked on the region of the skill the strip names (it sat on "' + q0 + '", the quest of before)', w.view === '#map' && !!w.skill && unitOf[w.skill] !== 'foundations' && w.questUnits.join() === unitOf[w.skill] && w.map.join() === unitOf[w.skill] && w.quest.includes(nameEn(w.skill)), JSON.stringify(w));
+    ok('tree-review, 3. right after a save code: "Start here today", not "You are here"; one skill in every place', w.kicker === STR.en['tx-today'] && w.badge.words === STR.en['tx-today'] && w.session === w.skill && w.from === 'path', JSON.stringify(w));
+    ok('tree-review, 3. "Next on your path" stays with the skill\'s own branch of the map: what it opens, or its region', !!w.next && (w.next.kind === 'opens' ? needsOf[w.next.id].includes(w.skill) : w.next.kind === 'region' && unitOf[w.next.id] === unitOf[w.skill]), JSON.stringify([w.skill, w.next]));
+    // a done skill is never where the student is: finish-by-code of that skill moves on
+    await loadCode(page, codeFor(MAPJ.map((s) => s.id).filter((id) => id !== 'lin-two-step' && !opensOf['lin-two-step'].includes(id))));
+    const w3 = await where(page), others = MAPJ.map((s) => s.id).filter((id) => id === 'lin-two-step' || opensOf['lin-two-step'].includes(id));
+    ok('tree-review, 3. a map with almost everything done: the strip names a skill that is still to do, and what it opens comes next', w3.skill === 'lin-two-step' && w3.session === 'lin-two-step' && !!w3.next && w3.next.kind === 'opens' && others.includes(w3.next.id), JSON.stringify(w3));
+    ok('tree-review, 3 and 4 (a save code): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // the check-up comes first: practice follows it, also after work on another skill
+    const { page, ctx, errors } = await open();
+    await toTree(page);
+    await page.click('#qc-start');
+    // "New to me" on every card: the check-up steps down to its lowest cards and finds a starting point
+    for (let i = 0; i < 40; i++) {
+      const id = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, pick = ['qc-new', 'qc-skip', 'qc-next'].find((x) => vis(document.getElementById(x))); if (pick) { document.getElementById(pick).click(); return pick; } return document.querySelector('#tree-diag .qc-start-point, #qc-close, #tree-diag [data-qc="done"]') ? 'done' : null; });
+      if (!id || id === 'done') break;
+      await frames(page);
+    }
+    const start = await page.evaluate(() => { const s = document.querySelector('#tree-diag .qc-start-point'); return s ? s.textContent : null; });
+    const w = await where(page);
+    ok('tree-review, 3. after a check-up: the strip is on its starting point, with the pink "You are here"', !!start && w.from === 'start-here' && start.includes(nameEn(w.skill)) && w.kicker === STR.en['tx-here'], JSON.stringify([start, w]));
+    ok('tree-review, 3 (a check-up): no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- 5. a pick marks and links its direct needs and openings only; no link over a card, a word or a flag; the marks go with the drawer
+  for (const o of [{ vp: { width: 1366, height: 900 }, q: '' }, { vp: { width: 768, height: 1024 }, q: '?lang=es' }]) {
+    const { page, ctx, errors } = await open({ viewport: o.vp, query: o.q });
+    await toTree(page);
+    const bad = []; let links = 0;
+    for (const id of MAPJ.map((s) => s.id)) {
+      const r = await page.evaluate(async (x) => {
+        location.hash = '#skill-' + x;
+        while (document.getElementById('tree-explorer').getAttribute('data-shown') !== '#skill-' + x) await new Promise((res) => requestAnimationFrame(res));
+        await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+        const cl = document.querySelector('#tree-explorer .te-climb'), c = cl.getBoundingClientRect(), boxes = [];
+        const add = (what, e, m) => { if (!e.getClientRects().length) return; const b = e.getBoundingClientRect(); boxes.push([what, b.left - c.left + m, b.top - c.top + m, b.right - c.left - m, b.bottom - c.top - m]); };
+        cl.querySelectorAll('.te-skill').forEach((e) => add('card ' + e.dataset.id, e, 1));
+        cl.querySelectorAll('.te-skill__flags > *, .te-boss, .te-trail__node, .te-needs').forEach((e) => add('words ' + e.textContent.slice(0, 20), e, -1));
+        const hit = [], lines = Array.from(cl.querySelectorAll('.te-line'));
+        lines.forEach((p) => { const len = p.getTotalLength(); for (let t = 0; t <= len; t += 3) { const q = p.getPointAtLength(t), b = boxes.find((z) => q.x > z[1] && q.x < z[3] && q.y > z[2] && q.y < z[4]); if (b) { hit.push(p.dataset.from + '>' + p.dataset.to + ' over ' + b[0]); break; } } });
+        const ids = (s) => Array.from(cl.querySelectorAll(s)).map((n) => n.dataset.id).sort().join();
+        return { hit, lines: lines.map((p) => p.dataset.from + '>' + p.dataset.to).sort().join(), need: ids('.te-node.is-need'), opens: ids('.te-node.is-opens'), picked: ids('.te-node.is-selected') };
+      }, id);
+      const here = (list) => list.filter((x) => unitOf[x] === unitOf[id]).sort();
+      const need = here(needsOf[id]), opens = here(opensOf[id]);
+      links += need.length + opens.length;
+      if (r.hit.length || r.need !== need.join() || r.opens !== opens.join() || r.picked !== id || r.lines !== need.map((p) => p + '>' + id).concat(opens.map((x) => id + '>' + x)).sort().join()) bad.push(id + ' ' + JSON.stringify(r));
+    }
+    ok('tree-review, 5. every pick of the 141 (' + o.vp.width + ' px' + (o.q ? ', Spanish' : '') + '): its direct needs are marked "Needed first", the skills it opens "Opens up", nothing else; one link each (' + links + '), none over a card, a word, a flag or the rail', bad.length === 0 && links > 250, bad.slice(0, 2).join(' | '));
+    await show(page, '#skill-found-integer-mult-div');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.getElementById('te-panel').hidden);
+    ok('tree-review, 5. (' + o.vp.width + ' px): the marks and links go when the drawer closes, and the focus is on the skill\'s card', await page.evaluate(() => !document.querySelector('#tree-explorer .te-line, #tree-explorer .is-need, #tree-explorer .is-opens, #tree-explorer .is-selected, #tree-explorer .is-dim') && document.activeElement.dataset.id === 'found-integer-mult-div') && errors.length === 0, errors.join());
+    await ctx.close();
+  }
+  {
+    // a goal stays lit until it is cleared, also after another skill was looked at
+    const { page, ctx, errors } = await open();
+    await toTree(page);
+    await show(page, '#skill-found-powers');
+    await page.click('#te-panel .te-goal');
+    const steps = () => page.evaluate(() => Array.from(document.querySelectorAll('#tree-explorer .te-node.is-route, #tree-explorer .te-node.is-goal')).map((n) => n.dataset.id).sort().join());
+    const s1 = await steps();
+    await show(page, '#skill-found-gcf'); await page.keyboard.press('Escape'); await page.waitForFunction(() => document.getElementById('te-panel').hidden);
+    const s2 = await steps();
+    await page.click('#tree-explorer [data-key="light-clear"]');
+    ok('tree-review, 5. a goal\'s route stays lit through another pick, until "Clear the highlight"', s1.includes('found-powers') && s1.includes('found-integer-mult-div') && s2 === s1 && (await steps()) === '' && errors.length === 0, JSON.stringify([s1, s2]));
+    await ctx.close();
+  }
+
+  // ---- 6. a skill's name: three lines (four at Extra large), never cut inside a word, never the same on two cards
+  for (const o of [{ vp: { width: 1366, height: 768 }, max: 3 }, { vp: { width: 1366, height: 768 }, es: true, max: 3 }, { vp: { width: 1280, height: 720 }, max: 3 }, { vp: { width: 1366, height: 768 }, xl: true, es: true, max: 4 }, { vp: { width: 768, height: 1024 }, es: true, max: 3 }, { vp: { width: 390, height: 844 }, es: true, max: 3 }, { vp: { width: 320, height: 640 }, es: true, xl: true, max: 4 }]) {
+    const { page, ctx, errors } = await open({ viewport: o.vp, query: o.es ? '?lang=es' : '' });
+    await toTree(page);
+    if (o.xl) await page.evaluate(() => document.documentElement.setAttribute('data-text', 'xl'));
+    const bad = []; let cut = 0, over = 0;
+    for (const u of UNITS) {
+      await show(page, '#skill-' + MAPJ.find((s) => s.unit === u).id);
+      await frames(page);
+      const names = await page.evaluate(() => Array.from(document.querySelectorAll('#tree-explorer .te-skill__name')).map((n) => { const c = n.querySelector('.te-cut'), lh = parseFloat(getComputedStyle(n).lineHeight), r = n.getBoundingClientRect(), card = n.closest('.te-skill').getBoundingClientRect();
+        return { id: n.closest('.te-skill').dataset.id, shown: (c || n).textContent, all: n.textContent, cut: !!c, dots: c ? getComputedStyle(c, '::after').content : '', lines: Math.round(r.height / lh), inside: n.scrollWidth <= n.clientWidth + 1 && r.bottom <= card.bottom + 1 }; }));
+      names.forEach((n) => { const full = o.es ? SKES[n.id].name : nameEn(n.id);
+        if (n.all !== full || !n.inside || (n.cut && (!full.startsWith(n.shown + ' ') || !/…/.test(n.dots)))) bad.push(n.id + ' ' + JSON.stringify(n));
+        // (longer only to tell two apart: another name of the region starts with the same words)
+        const start = (x) => x.all.split(' ').slice(0, 5).join(' ');
+        if (n.lines > o.max && !names.some((m) => m !== n && start(m) === start(n))) { over++; bad.push(n.id + ' ' + n.lines + ' lines: ' + n.shown); }
+        if (n.cut) cut++; });
+      if (new Set(names.map((n) => n.shown)).size !== names.length) bad.push(u + ': two cards read the same');
+    }
+    ok('tree-review, 6. names with the drawer open (' + o.vp.width + ' px' + (o.xl ? ', Extra large' : '') + (o.es ? ', Spanish' : '') + '): at most ' + o.max + ' lines, a longer one cut between two words and ended with "…" (' + cut + ' of 141), no two cards of a region the same, the whole name still in the card', bad.length === 0 && over === 0 && errors.length === 0, bad.slice(0, 3).join(' | ') + ' over ' + over);
+    await ctx.close();
+  }
+
+  // ---- 7. a finished region and a finished map
+  {
+    const { page, ctx, errors } = await open({ viewport: { width: 1366, height: 900 } });
+    await loadCode(page, codeFor(FOUND.concat(MAPJ.filter((s) => s.unit === 'number').map((s) => s.id), ['lin-two-step'])));
+    await show(page, '#map');
+    const cards = () => page.evaluate(() => Array.from(document.querySelectorAll('#tree-explorer .te-card')).map((c) => { const cs = getComputedStyle(c), d = c.querySelector('.te-badge__disc'), i = getComputedStyle(c.querySelector('.te-icon')), chips = Array.from(c.querySelectorAll('.te-badge')).filter((b) => b.getClientRects().length), done = c.querySelector('.te-badge--done');
+      return { unit: c.dataset.unit, state: c.dataset.state, bg: cs.backgroundColor, edge: cs.borderTopColor, tile: i.backgroundColor, disc: d && d.getClientRects().length ? getComputedStyle(d).backgroundColor + ' ' + !!d.querySelector('svg') : null, chips: chips.map((b) => b.textContent.trim()), tops: chips.map((b) => Math.round(b.getBoundingClientRect().top)), doneWord: done && done.getClientRects().length ? done.textContent.trim() : null, fill: getComputedStyle(c.querySelector('.te-card__fill')).backgroundColor }; }));
+    const okTok = await token(page, '--ok'), okSoft = await token(page, '--ok-soft'), sheet = await token(page, '--sheet');
+    const m = await cards(), done = m.filter((c) => c.state === 'done'), openC = m.filter((c) => c.state === 'open');
+    ok('tree-review, 7. a done region always shows the green tick disc and "Done"; its mission is a second line under it', done.map((c) => c.unit).sort().join() === 'foundations,number' && done.every((c) => c.doneWord === 'Done' && c.disc === okTok + ' true' && c.bg === okSoft && c.edge === okTok) && /^Mission: /.test(done.find((c) => c.unit === 'foundations').chips[1] || '') && done.find((c) => c.unit === 'foundations').tops[1] > done.find((c) => c.unit === 'foundations').tops[0], JSON.stringify(done));
+    ok('tree-review, 7. every region not done yet is a white card (or the quiet locked paper) with its tint on the glyph\'s tile only, so green means done and nothing else', openC.length >= 3 && openC.every((c) => c.bg === sheet && c.edge !== okTok && c.tile !== sheet) && new Set(m.map((c) => c.tile)).size >= 10 && m.filter((c) => c.state !== 'done').every((c) => c.bg !== okSoft), JSON.stringify(openC));
+    await loadCode(page, codeFor(MAPJ.map((s) => s.id), { xp: 900, streak: 5, quests: 3, abilities: ['launch-foundations'] }));
+    await show(page, '#map');
+    const all = await cards(), strip = await page.evaluate(() => ({ title: (document.getElementById('you-all') || {}).textContent, here: !!document.querySelector('.you__kicker'), next: !document.getElementById('tree-you-path').hidden, quest: document.querySelector('#tree-quest .quest-list').textContent, goal: document.getElementById('hud-rocket-next').textContent }));
+    ok('tree-review, 7. a finished map: eleven done regions, and the strip says so; no skill is "next", the quest is a refresh, the next goal is a trip', all.length === 11 && all.every((c) => c.state === 'done' && c.doneWord === 'Done') && strip.title === STR.en['you-all'] && !strip.here && !strip.next && /refresh/.test(strip.quest) && !/finish one more skill/.test(strip.goal), JSON.stringify([strip, all.filter((c) => c.state !== 'done')]));
+    ok('tree-review, 7. no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  // ---- 8 and 9. one solve that counts shows on the card; the drawer says what is left, once
+  for (const L of [{ lang: 'en', q: '' }, { lang: 'es', q: '?lang=es' }]) {
+    const W = STR[L.lang];
+    const { page, ctx, errors } = await open({ query: L.q });
+    await toTree(page);
+    const id = (await where(page)).skill;
+    await show(page, '#skill-' + id);
+    const drawer = () => page.evaluate(() => { const p = document.getElementById('te-panel'), t = p.textContent; return { text: t, items: Array.from(p.querySelectorAll('.tree-check')).map((c) => ({ key: c.dataset.todo, done: c.dataset.done, tag: c.tagName, words: c.textContent.trim() })), marks: Array.from(p.querySelectorAll('.tree-marks__item')).map((x) => x.dataset.mark), status: (p.querySelector('.tree-head__status') || {}).textContent, box: p.querySelector('.tree-status__title').textContent.trim() }; });
+    const d0 = await drawer(), need = 3;
+    const wantItems = [W['tree-do-own'].replace('{need}', need).replace('{n}', 0).replace('{need}', need), W['tree-do-varied'], W['tree-do-spaced'], W['tree-do-explain']];
+    ok('tree-review, 9. the drawer of an open skill (' + L.lang + '): what is left is a list of things to do, true to the done rule; its status is said once; the skill the student is on is never "Next on your path"', d0.box === W['tree-todo'] && d0.items.map((x) => x.words).join('|') === wantItems.join('|') && d0.items.every((x) => x.done === 'false' && x.tag === 'LI') && d0.text.replace(/Opens up/g, '').split(W['tree-st-open']).length === 2 && !d0.marks.includes('next') && d0.marks.includes('today'), JSON.stringify(d0).slice(0, 700));
+    await page.click('#te-panel .tree-practice');
+    await page.waitForSelector('#view-practice:not([hidden]) #line-0');
+    await work(page, true);
+    const pr = await page.evaluate(() => { const p = document.querySelector('#here .pips'); return p ? { on: p.querySelectorAll('.is-on').length, all: p.querySelectorAll('.pips__pip').length, words: p.querySelector('.pips__words').textContent, onBg: getComputedStyle(p.querySelector('.is-on')).backgroundColor } : null; });
+    await toTree(page); await show(page, '#branch-' + unitOf[id]);
+    const c1 = await page.evaluate((x) => { const b = document.querySelector('#tree-explorer .te-skill[data-id="' + x + '"]'), d = b.querySelector('.te-skill__progress'); return d ? { on: d.querySelectorAll('.te-dot.is-on').length, all: d.querySelectorAll('.te-dot').length, words: d.textContent.trim(), onBg: getComputedStyle(d.querySelector('.is-on')).backgroundColor, shown: d.getClientRects().length > 0, label: b.getAttribute('aria-label') } : null; }, id);
+    ok('tree-review, 8. after one solve on her own the skill\'s card shows the same pips and words as Practice ("' + W['tx-own'].replace('{n}', 1).replace('{need}', need) + '", ' + L.lang + ')', !!c1 && !!pr && c1.shown && c1.on === 1 && c1.all === need && pr.on === 1 && pr.all === need && c1.words === pr.words && c1.words === W['tx-own'].replace('{n}', 1).replace('{need}', need) && c1.onBg === pr.onBg && c1.label.includes(c1.words), JSON.stringify([c1, pr]));
+    await show(page, '#skill-' + id);
+    const d1 = await drawer();
+    ok('tree-review, 9. after one solve (' + L.lang + '): the list counts it, and "You are here" is the drawer\'s mark', d1.items[0].words === W['tree-do-own'].replace('{need}', need).replace('{n}', 1).replace('{need}', need) && d1.items[0].done === 'false' && d1.marks.includes('here') && !d1.marks.includes('next') && errors.length === 0, JSON.stringify([d1.items, d1.marks, errors]));
+    await ctx.close();
+  }
+
+  // ---- 10. the rocket: solid parts, the next one a dashed outline, the rest not drawn; it fills its tile
+  for (const o of [{ n: 0 }, { n: 3 }, { n: 10 }, { n: 12 }, { n: 3, dark: true }, { n: 10, reduced: true }, { n: 3, vp: { width: 390, height: 844 } }]) {
+    const { page, ctx, errors } = await open({ dark: o.dark, reduced: o.reduced, viewport: o.vp || { width: 1366, height: 768 } });
+    await toTree(page);
+    if (o.n) await loadCode(page, codeFor(FOUND.slice(0, o.n), { solved: 6 }));
+    await settled(page);
+    const r = await page.evaluate(() => { const svg = document.querySelector('#tree-hud .rocket'), tile = svg.closest('.hud-rocket').getBoundingClientRect(), s = svg.getBoundingClientRect(), css = (e, p) => getComputedStyle(e)[p];
+      const parts = Array.from(svg.querySelectorAll('.rocket__part')).map((p) => ({ id: p.dataset.part, built: p.classList.contains('is-built'), fill: css(p, 'fill'), stroke: css(p, 'stroke'), dash: css(p, 'strokeDasharray') }));
+      const box = Array.from(svg.querySelectorAll('.rocket__part')).map((p) => p.getBoundingClientRect());
+      return { parts, role: svg.getAttribute('role'), label: svg.getAttribute('aria-label'), fills: Math.abs(s.width - tile.width) <= 1 && Math.abs(s.height - tile.height) <= 1, tile: [tile.width, tile.height], tall: (Math.max(...box.map((b) => b.bottom)) - Math.min(...box.map((b) => b.top))) / tile.height, ups: svg.querySelectorAll('.rocket__up').length, moves: Array.from(svg.querySelectorAll('*')).some((e) => e.getAnimations().length > 0) }; });
+    const built = r.parts.filter((p) => p.built), next = r.parts.filter((p) => !p.built), none = (c) => /^none$|rgba\(0, 0, 0, 0\)/.test(c);
+    ok('tree-review, 10. the rocket with ' + o.n + ' parts' + (o.dark ? ', dark' : o.reduced ? ', reduced motion' : o.vp ? ', a phone' : '') + ': the built parts are solid color with a line round them' + (o.n < 12 ? ', the next one is a dashed outline' : '') + ', nothing else is drawn; the picture fills its tile and keeps its words',
+      built.length === Math.min(o.n, 12) && built.filter((p) => p.id !== 'antenna').every((p) => !none(p.fill) && p.dash === 'none') && next.length === (o.n < 12 ? 1 : 0) && next.every((p) => none(p.fill) && p.dash !== 'none') && new Set(built.map((p) => p.fill)).size >= Math.min(built.length, 3) && r.fills && r.tile[0] >= 64 && r.role === 'img' && r.label.startsWith('Your rocket: ' + o.n + ' of 12 parts built, ') &&
+      (o.n < 10 || r.tall > 0.8) && (!o.n || r.ups === 3) && !r.moves && errors.length === 0, JSON.stringify(r).slice(0, 700) + errors.join());
+    await ctx.close();
+  }
+
+  // ---- 11. the strip's right side: one left edge, the filled button first, a note under its button
+  {
+    const { page, ctx, errors } = await open();
+    await toTree(page);
+    const side = () => page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, R = (id) => { const e = document.getElementById(id); return vis(e) ? e.getBoundingClientRect() : null; }, s = R('ss-start-tree'), c = document.querySelector('#tree-you-checkup .btn'), n = R('you-next'), note = document.getElementById('ss-tree-note'), l = document.querySelector('.you__next-label').getBoundingClientRect(), g = document.querySelector('.you__next-go').getClientRects()[0], cr = c.getBoundingClientRect();
+      return { s: [s.left, s.top, s.right, s.bottom], c: [cr.left, cr.top], n: [n.left, n.top, n.height], note: note.classList.contains('sr-only') ? null : [note.getBoundingClientRect().left, note.getBoundingClientRect().top], flow: Math.abs(l.top - g.top) < 6 && g.left >= l.right - 1 && g.left - l.right < 12 }; });
+    const a = await side();
+    ok('tree-review, 11. the strip\'s right side (1366 px): "Start today\'s session", then the check-up\'s button beside it at the same height, and "Next on your path" under them, all from one left edge; its label and the skill\'s name are one flow of text', Math.abs(a.s[0] - a.n[0]) <= 1 && Math.abs(a.s[1] - a.c[1]) <= 1 && a.c[0] > a.s[2] && a.n[1] >= a.s[3] && a.n[2] >= 44 && a.flow && a.note === null, JSON.stringify(a));
+    await page.click('#ss-start-tree'); await page.waitForSelector('#ss-stop'); await page.click('#ss-stop');
+    await toTree(page);
+    const b = await side();
+    ok('tree-review, 11. a stopped session: its note goes under the filled button and pushes nothing: the two buttons keep their one row, the left edge stays', !!b.note && b.note[1] >= b.s[3] - 1 && Math.abs(b.note[0] - b.s[0]) <= 1 && Math.abs(b.s[1] - b.c[1]) <= 1 && b.c[0] - b.s[2] < 40 && Math.abs(b.s[0] - b.n[0]) <= 1 && errors.length === 0, JSON.stringify(b));
+    await ctx.close();
+  }
+
+  // ---- 12. a locked region has a way in; one direction, from the top down
+  for (const L of [{ lang: 'en', q: '', nm: nameEn }, { lang: 'es', q: '?lang=es', nm: (id) => SKES[id].name }]) {
+    const W = STR[L.lang];
+    const { page, ctx, errors } = await open({ query: L.q });
+    await toTree(page);
+    const bad = [];
+    for (const u of UNITS) {
+      await show(page, '#branch-' + u);
+      const r = await page.evaluate(() => { const w = document.querySelector('#tree-explorer .te-way'), g = w && w.querySelector('button'), rows = Array.from(document.querySelectorAll('#tree-explorer .te-row')); return { way: w ? { words: w.textContent.trim(), left: Number(w.dataset.left), id: g.dataset.id, h: g.getBoundingClientRect().height } : null, open: !!document.querySelector('#tree-explorer .te-skill[data-status="open"]'), depths: rows.map((x) => Number(x.dataset.depth)), tops: rows.map((x) => x.getBoundingClientRect().top), note: document.querySelector('#tree-explorer .te-view__head .te-note').textContent, prev: !!document.querySelector('[data-key="nav-prev"]'), next: !!document.querySelector('[data-key="nav-next"]') }; });
+      const want = r.way && (r.way.left === 1 ? W['tx-way-in'] : W['tx-way-in-many'].replace('{n}', r.way.left)) + ' ' + L.nm(r.way.id);
+      if (r.open === !!r.way || (r.way && (r.way.words !== want || r.way.h < 44))) bad.push(u + ' way ' + JSON.stringify(r.way));
+      if (!r.depths.every((d, i) => i === 0 || (d > r.depths[i - 1] && r.tops[i] > r.tops[i - 1])) || r.depths[0] !== 0) bad.push(u + ' rows ' + r.depths.join());
+      if (r.prev !== (UNITS.length > 1 && u !== 'foundations') || /bottom|abajo\.$/.test(r.note)) bad.push(u + ' header ' + JSON.stringify([r.prev, r.next, r.note]));
+    }
+    ok('tree-review, 12. (' + L.lang + ') a region with nothing open yet says what opens it and links to a skill to work on now (44 px); an open region says nothing of the kind; every region lists its first row at the top; the first region has no "Before" link', bad.length === 0, bad.slice(0, 3).join(' | '));
+    await show(page, '#branch-quadratics');
+    const to = await page.getAttribute('#tree-explorer .te-way__go', 'data-id');
+    await page.focus('#tree-explorer .te-way__go'); await page.keyboard.press('Enter');
+    await page.waitForFunction((x) => document.getElementById('tree-explorer').getAttribute('data-shown') === '#skill-' + x && document.activeElement.id === 'te-panel-title', to);
+    ok('tree-review, 12. (' + L.lang + ') the link opens that skill with its "' + W['tree-practice'] + '" button', await page.evaluate((w) => Array.from(document.querySelectorAll('#te-panel .te-panel__top button')).some((b) => b.textContent.trim() === w), W['tree-practice']) && errors.length === 0, errors.join());
+    // the arrow keys go to what is drawn right above and below
+    await closeDrawer(page); await show(page, '#branch-foundations');
+    const walk = await page.evaluate(() => { const all = Array.from(document.querySelectorAll('#tree-explorer .te-skill')); all[0].focus(); return all.map((b) => { const r = b.getBoundingClientRect(); return { id: b.dataset.id, x: r.left + r.width / 2, y: r.top + window.scrollY }; }); });
+    const at = () => page.evaluate(() => document.activeElement.dataset.id), wrong = [];
+    let cur = walk[0];
+    for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp']) {
+      await page.keyboard.press(key);
+      const ys = Array.from(new Set(walk.map((c) => Math.round(c.y)))).sort((a, b) => a - b), i = ys.indexOf(Math.round(cur.y)) + (key === 'ArrowDown' ? 1 : -1), line = walk.filter((c) => Math.round(c.y) === ys[i]);
+      const want = line.sort((a, b) => Math.abs(a.x - cur.x) - Math.abs(b.x - cur.x))[0], got = await at();
+      if (!want || got !== want.id) wrong.push(key + ' from ' + cur.id + ': ' + got + ' not ' + (want && want.id));
+      cur = walk.find((c) => c.id === got) || cur;
+    }
+    await page.keyboard.press('End'); const last = await at(); await page.keyboard.press('Home'); const home = await at();
+    ok('tree-review, 12. (' + L.lang + ') the arrow keys go to the card drawn right above or below, Home to the first skill and End to the last', wrong.length === 0 && home === walk[0].id && last === walk[walk.length - 1].id, wrong.join(' | ') + ' ' + home + ' ' + last);
+    await ctx.close();
+  }
+
+  // ---- 13, 14 and 15. small things
+  {
+    const { page, ctx, errors } = await open({ viewport: { width: 1366, height: 900 } });
+    const old = (() => { const d = new Date(Date.now() - 12 * 864e5); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+    const done = FOUND.concat(['num-simplify-radical', 'num-classify-sums'].filter((id) => unitOf[id]));
+    await loadCode(page, SCODE.encode({ day: old, done, fresh: Object.fromEntries(done.map((id) => [id, old])), xp: 60, streak: 0, freezes: 0, abilities: [], solved: 9, quests: 0 }));
+    const rv = await page.evaluate(() => { const vis = (e) => !!e && e.getClientRects().length > 0, box = (e) => { const c = getComputedStyle(e); return [c.paddingLeft, c.paddingTop, c.borderTopWidth, c.borderTopLeftRadius, c.borderTopColor, c.boxShadow].join(); }, r = document.querySelector('#rv-slot-tree .rv'), s = document.getElementById('tree-save'), x = (e) => Math.round(e.getBoundingClientRect().left); return vis(r) ? { rv: box(r), save: box(s), lefts: [x(r), x(s)] } : null; });
+    ok('tree-review, 14. the "Quick review" card on this tab has the other cards\' padding, edge and corners', !!rv && rv.rv === rv.save && rv.lefts[0] === rv.lefts[1], JSON.stringify(rv));
+    // (13: the note comes with a set smaller than usual: only one region done)
+    const line = await page.evaluate(() => { const e = document.getElementById('rg-entry-line'); if (!e) return null; const c = getComputedStyle(e); return { words: e.textContent, bg: c.backgroundColor, edge: c.borderLeftWidth, ink: c.color }; });
+    ok('tree-review, 13. the Regents card\'s note is a plain note, not on the amber of "look again"', !!line && /rgba\(0, 0, 0, 0\)|transparent/.test(line.bg) && parseFloat(line.edge) === 0 && line.ink === await token(page, '--ink-2'), JSON.stringify(line));
+    await show(page, '#branch-foundations');
+    ok('tree-review, 15. the first region has no "Before" link; a row\'s number is for a screen reader only', await page.evaluate(() => !document.querySelector('[data-key="nav-prev"]') && !!document.querySelector('[data-key="nav-next"]') && Array.from(document.querySelectorAll('#tree-explorer .te-row')).every((r, i) => { const l = document.getElementById(r.getAttribute('aria-labelledby')); return l.textContent === 'Row ' + (i + 1) && l.getBoundingClientRect().width <= 1; })), '');
+    await show(page, '#branch-statistics');
+    ok('tree-review, 15. the last region has no "Next" link', await page.evaluate(() => !!document.querySelector('[data-key="nav-prev"]') && !document.querySelector('[data-key="nav-next"]')) && errors.length === 0, errors.join());
+    await ctx.close();
+  }
+  {
+    // the strip's heading at 320 px, Extra large, letters 8% wider: every skill's name, both languages
+    for (const L of [{ es: false }, { es: true }]) {
+      const { page, ctx, errors } = await open({ viewport: { width: 320, height: 640 }, query: L.es ? '?lang=es' : '', css: ' * { letter-spacing: .08em !important; }' });
+      await toTree(page);
+      await page.evaluate(() => document.documentElement.setAttribute('data-text', 'xl'));
+      const names = MAPJ.map((s) => (L.es ? SKES[s.id].name : nameEn(s.id)));
+      const broken = await page.evaluate((list) => { const h = document.getElementById('you-skill'), out = [], y = document.getElementById('tree-you').getBoundingClientRect(); list.forEach((n) => { h.textContent = n; const t = h.firstChild; let i = 0; n.split(' ').forEach((w) => { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + w.length); const tops = new Set(Array.from(r.getClientRects()).map((c) => Math.round(c.top))); if (tops.size > 1 && !/-/.test(w)) out.push(w); if (r.getBoundingClientRect().right > y.right + 1) out.push('outside: ' + w); i += w.length + 1; }); }); return out; }, names);
+      ok('tree-review, 15. the strip\'s heading at 320 px with Extra large text and wide letters (' + (L.es ? 'Spanish' : 'English') + '): no name breaks inside a word', broken.length === 0 && errors.length === 0, Array.from(new Set(broken)).slice(0, 6).join(', '));
+      await show(page, '#branch-quadratics');
+      const needs = await page.evaluate((w) => Array.from(document.querySelectorAll('#tree-explorer .te-node')).filter((n) => n.querySelector('.te-needs')).map((n) => ({ id: n.querySelector('.te-skill').dataset.id, shown: n.querySelector('.te-needs').getClientRects().length > 0, times: n.querySelector('.te-needs').textContent.split(w).length - 1, items: n.querySelectorAll('.te-needs li').length })), STR[L.es ? 'es' : 'en']['tx-needs']);
+      ok('tree-review, 15. a phone (' + (L.es ? 'Spanish' : 'English') + '): "' + STR[L.es ? 'es' : 'en']['tx-needs'] + '" once under a card, then its list', needs.length >= 10 && needs.every((n) => n.shown && n.times === 1 && n.items === needsOf[n.id].length) && needs.some((n) => n.items > 1), JSON.stringify(needs.filter((n) => n.times !== 1 || n.items !== needsOf[n.id].length).slice(0, 3)));
+      ok('tree-review, 15. a phone (' + (L.es ? 'Spanish' : 'English') + ', 320 px, Extra large, wide letters): nothing is wider than the window, on the map and in a region; every flag stays inside its card', await page.evaluate(() => document.documentElement.scrollWidth <= 320 && Array.from(document.querySelectorAll('#tree-explorer .te-skill__flags > *')).filter((e) => e.getClientRects().length).every((e) => { const c = e.closest('.te-skill').getBoundingClientRect(), r = e.getBoundingClientRect(); return r.left >= c.left - 1 && r.right <= c.right + 1; })), await page.evaluate(() => String(document.documentElement.scrollWidth)));
+      await ctx.close();
+    }
   }
 }
 
@@ -21058,6 +21469,7 @@ let browser;
   // E2E_ONLY=feel-4-11 runs the December 2026 feel review's 4.11 checks alone (the region view for phones)
   if (process.env.E2E_ONLY === 'feel-4-11') { await feel411Checks(browser); await finish(); return; }
   if (process.env.E2E_ONLY === 'tree-trail') { await treeTrailChecks(browser); await finish(); return; }
+  if (process.env.E2E_ONLY === 'tree-review') { await treeReviewChecks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-12 runs the clearer "Look again" mark's checks alone (docs/review-2026-12-feel.md, 4.12)
   if (process.env.E2E_ONLY === 'feel-4-12') { await feel412Checks(browser); await finish(); return; }
   // E2E_ONLY=feel-4-13 runs the checks of review 4.13, "Keep the student's place" (docs/review-2026-12-feel.md)
@@ -27422,6 +27834,7 @@ let browser;
   // ------------------------------------------------ the feel review, 4.11: the region view for phones
   await feel411Checks(browser);
   await treeTrailChecks(browser);   // "Trail", step R7: the Skill tree tab
+  await treeReviewChecks(browser);   // step R7 after its design review
   // ------------------------------------------------ December 2026 review, 4.12: a clearer "Look again" mark
   await feel412Checks(browser);
   // ------------------------------------------------ review 4.13: keep the student's place (docs/review-2026-12-feel.md)

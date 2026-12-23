@@ -1,6 +1,6 @@
 - region "Your rocket and score":
   - 'img "Your rocket: 0 of 12 parts built, 0 upgrades, 0 flames on the trail, 0 decorations. Launches: 0 of 6, now at the launch pad."'
-  - paragraph: You are here
+  - paragraph: Start here today
   - heading "Add and subtract integers" [level=3]
   - list:
     - listitem:
@@ -19,6 +19,4 @@
 - group "Quick check-up":
   - button "Find where I start"
   - paragraph: A few quick cards.
-- paragraph:
-  - text: "Next on your path:"
-  - button "Plot and read points on a number line and the coordinate plane"
+- 'button "Next on your path: Multiply and divide integers"'
