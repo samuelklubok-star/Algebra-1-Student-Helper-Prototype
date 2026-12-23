@@ -133,10 +133,11 @@
   function mistakeName(id) { return TD.mistakes[id] || id; }
   var ORDER = Object.keys(TD.problems);
   function problemOrder(id) { var i = ORDER.indexOf(id); return i < 0 ? ORDER.length : i; }
-  // a skill's problems in the order a student meets them (the student page's skillOrder): easiest first, plain before a story
+  // a skill's problems in the order a student meets them (the student page's skillOrder): the ones that count
+  // before the practice-only ones (step A2), then easiest first, plain before a story
   function skillList(skill) {
     return ORDER.filter(function (id) { return TD.problems[id][2] === skill; }).map(function (id, i) { return { id: id, i: i }; }).sort(function (a, b) {
-      return TD.problems[a.id][3] - TD.problems[b.id][3] || TD.problems[a.id][4] - TD.problems[b.id][4] || a.i - b.i;
+      return (TD.problems[a.id][6] || 0) - (TD.problems[b.id][6] || 0) || TD.problems[a.id][3] - TD.problems[b.id][3] || TD.problems[a.id][4] - TD.problems[b.id][4] || a.i - b.i;
     }).map(function (x) { return x.id; });
   }
   function total(counts) { return Object.keys(counts || {}).reduce(function (a, k) { return a + counts[k]; }, 0); }

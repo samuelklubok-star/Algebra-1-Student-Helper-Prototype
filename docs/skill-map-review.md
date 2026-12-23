@@ -1100,7 +1100,7 @@ Each practice problem is tagged with the skill it exists to practice (main skill
 | Simplify −(6)/(2 · 2)<br><sub>`pool-quad-axis-vertex-5`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
 | Simplify −(−4)/(2 · 4)<br><sub>`pool-quad-axis-vertex-6`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
 | The greatest height (word problem)<br><sub>`pool-quad-axis-vertex-16`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
-| Find the vertex of y = x² + 3x − 4<br><sub>`pool-quad-axis-vertex-17`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
+| Find the vertex of y = x² − 3x + 12<br><sub>`pool-quad-axis-vertex-17`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
 | The lowest cost (word problem)<br><sub>`pool-quad-axis-vertex-18`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
 | The vertex (word problem)<br><sub>`pool-quad-axis-vertex-7`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |
 | Evaluate x² + 4x − 1 for x = −2<br><sub>`pool-quad-axis-vertex-8`</sub> | Find the axis of symmetry and the vertex from standard form <sub>`quad-axis-vertex`</sub> | — |  |

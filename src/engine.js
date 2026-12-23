@@ -6542,6 +6542,7 @@
       }
       if (A.kind === 'statement' && B.kind === 'statement') {
         if (A.special || B.special || A.vars.length > 1 || B.vars.length > 1) return null;
+        if (P && P.kind === 'vertex-point' && A.vars[0] !== B.vars[0]) return null;   // "x = 3", then "y = −9": the point's other number, not a next step (step A2)
         return sameSet(A, B);
       }
     } catch (e) { return null; }

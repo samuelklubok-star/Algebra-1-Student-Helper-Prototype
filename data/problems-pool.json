@@ -20054,16 +20054,16 @@
    ],
    "title": "When is it highest",
    "titleEs": "Cuándo está más alta",
-   "story": "A ball is thrown up. Its height is y = −16x² + 160x + 38 feet after x seconds. After how many seconds is it highest?",
-   "storyEs": "Se lanza una pelota hacia arriba. Su altura es y = −16x² + 160x + 38 pies después de x segundos. ¿Después de cuántos segundos está más alta?",
-   "target": "Simplify −(160)/(2(−16))",
+   "story": "A ball is thrown up. Its height is y = −16x² + 64x + 11 feet after x seconds. After how many seconds is it highest?",
+   "storyEs": "Se lanza una pelota hacia arriba. Su altura es y = −16x² + 64x + 11 pies después de x segundos. ¿Después de cuántos segundos está más alta?",
+   "target": "Simplify −(64)/(2(−16))",
    "sample": [
-    "160/(−32)"
+    "64/(−32)"
    ],
    "solution": [
-    "−(160)/(2(−16))",
-    "−160/(−32)",
-    "5"
+    "−(64)/(2(−16))",
+    "−64/(−32)",
+    "2"
    ],
    "mistake": "word-setup",
    "plant": 0,
@@ -20151,17 +20151,17 @@
    ],
    "title": "The greatest height",
    "titleEs": "La mayor altura",
-   "story": "A toy rocket's height is y = −16x² + 64x + 17 feet after x seconds. What is its greatest height, in feet?",
-   "storyEs": "La altura de un cohete de juguete es y = −16x² + 64x + 17 pies después de x segundos. ¿Cuál es su mayor altura, en pies?",
-   "target": "Simplify −16(2)² + 64(2) + 17 [uses −(64)/(2(−16)); 64/32]",
+   "story": "A toy rocket's height is y = −16x² + 64x + 10 feet after x seconds. What is its greatest height, in feet?",
+   "storyEs": "La altura de un cohete de juguete es y = −16x² + 64x + 10 pies después de x segundos. ¿Cuál es su mayor altura, en pies?",
+   "target": "Simplify −16(2)² + 64(2) + 10 [uses −(64)/(2(−16)); 64/32]",
    "sample": [
-    "−16(2)² + 64(2) + 17",
-    "64 + 128 + 17"
+    "−16(2)² + 64(2) + 10",
+    "64 + 128 + 10"
    ],
    "solution": [
-    "−16(2)² + 64(2) + 17",
-    "−64 + 128 + 17",
-    "81"
+    "−16(2)² + 64(2) + 10",
+    "−64 + 128 + 10",
+    "74"
    ],
    "mistake": "sign-slip",
    "plant": 1,
@@ -20175,14 +20175,14 @@
    "skills": [
     "quad-axis-vertex"
    ],
-   "text": "Find the vertex of y = x² + 3x − 4",
+   "text": "Find the vertex of y = x² − 3x + 12",
    "sample": [
-    "x = 3/2"
+    "x = −3/2"
    ],
    "solution": [
-    "x = −3/2",
-    "y = −25/4",
-    "(−3/2, −25/4)"
+    "x = 3/2",
+    "y = 39/4",
+    "(3/2, 39/4)"
    ],
    "mistake": "sign-slip",
    "plant": 0,
@@ -20198,16 +20198,16 @@
    ],
    "title": "The lowest cost",
    "titleEs": "El costo más bajo",
-   "story": "It costs y = 2x² − 36x + 186 dollars a day to run a shop with x workers. What is the lowest cost, in dollars?",
-   "storyEs": "Cuesta y = 2x² − 36x + 186 dólares al día tener una tienda con x trabajadores. ¿Cuál es el costo más bajo, en dólares?",
-   "target": "Simplify 2(9)² − 36(9) + 186 [uses −(−36)/(2 · 2); 36/4]",
+   "story": "It costs y = 2x² − 16x + 64 dollars a day to run a shop with x workers. What is the lowest cost, in dollars?",
+   "storyEs": "Cuesta y = 2x² − 16x + 64 dólares al día tener una tienda con x trabajadores. ¿Cuál es el costo más bajo, en dólares?",
+   "target": "Simplify 2(4)² − 16(4) + 64 [uses −(−16)/(2 · 2); 16/4]",
    "sample": [
-    "9"
+    "4"
    ],
    "solution": [
-    "2(9)² − 36(9) + 186",
-    "162 − 324 + 186",
-    "24"
+    "2(4)² − 16(4) + 64",
+    "32 − 64 + 64",
+    "32"
    ],
    "mistake": "word-setup",
    "plant": 0,

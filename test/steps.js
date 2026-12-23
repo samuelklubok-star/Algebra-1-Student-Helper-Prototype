@@ -915,7 +915,8 @@ let graphParts = 0, graphPlans = 0;
 // keys), words with no digit, so it never names a number of the problem.
 let shapeLeaks = 0;
 {
-  const shapes = { graph: (P) => P.kind === 'graph', data: (P) => P.kind === 'data', shift: (P) => P.kind === 'func' && P.mode === 'compare' };
+  const shapes = { graph: (P) => P.kind === 'graph', data: (P) => P.kind === 'data', shift: (P) => P.kind === 'func' && P.mode === 'compare',
+    seq: (P) => P.kind === 'classify' && P.classify.type === 'sequence' };   // step A2: "arithmetic or geometric?", where "check the arithmetic" would name an answer
   const mids = ['sign-slip', 'arithmetic', 'other'];
   const probs = D.problems.map((p) => ({ p, P: S.analyzeProblem(p.target || p.text) })).filter((x) => x.P.ok);
   Object.keys(shapes).forEach((sh) => {

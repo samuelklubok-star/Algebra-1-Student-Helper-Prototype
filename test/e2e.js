@@ -5249,7 +5249,8 @@ async function reviewChecks(browser) {
 
   // ---- H. one skill due: "1 question"; "Read the question aloud" reads only what the card shows; a math word's example is held back when it would give the question away
   {
-    const SP = require('../src/speak.js'), GLN = require('../src/glossary.js'), ONE = 'linf-slope-points';
+    // (a skill whose own question is a plain "Simplify" one; it was linf-slope-points until step A2, which asks for a slope in words)
+    const SP = require('../src/speak.js'), GLN = require('../src/glossary.js'), ONE = 'found-order-of-operations';
     const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('mixed') });
     await loadCode(page, codeFor(OLD, [ONE]));
     await page.waitForSelector('#rv-box');
@@ -28318,6 +28319,32 @@ async function winChecks(browser) {
     await teacherSwitch(page, '#teacher-toggle', true);
     const row = await page.evaluate(() => { const b = document.body.cloneNode(true); b.querySelectorAll('script').forEach((x) => x.remove()); const h = b.innerHTML; return { uses: /\[\s*uses/i.test(h), row: /Equation \(hidden from the student\)/.test(h) }; });
     ok(tag + 'the teacher view shows the story\'s hidden arithmetic without the checker\'s own note', /\[uses /.test(OWN.target) && row.row && !row.uses && errors.length === 0, JSON.stringify(row) + errors.join('|'));
+    await ctx.close();
+  }
+  // ---- C1c. "arithmetic or geometric?" with a slip on the way ("9 − 2 = 8", step A2): the coach never says "the arithmetic",
+  // which would name an answer (its leak guard refused the older words, so the student got no hint of her own)
+  for (const lang of ['en', 'es']) {
+    const { page, ctx, errors } = await newPage(browser, { viewport: { width: 1366, height: 768 }, query: lang === 'es' ? '?lang=es' : '' });
+    const q = lang === 'es' ? '¿La sucesión 2, 9, 16, 23, … es aritmética o geométrica?' : 'Is the sequence 2, 9, 16, 23, … arithmetic or geometric?';
+    await customProblem(page, q);
+    await page.fill('#line-0', '9 − 2 = 8');
+    await page.click('#btn-check');
+    await page.waitForSelector('#lines .row.is-wrong');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    const heard = () => page.evaluate(() => document.getElementById('feedback').innerText.replace(/\s+/g, ' ')), ANSWERS = /arithmetic|geometric|aritm[eé]tic|geom[eé]tric/i, line = lang === 'es' ? 'la línea 1' : 'line 1';
+    const said = await heard();
+    ok('win (' + lang + '), arithmetic or geometric, a slip in the work: the slip is "' + STR[lang]['mt-arithmetic-seq'] + '", hint 1 is there, and the coach names neither answer',
+      said.includes(STR[lang]['mt-arithmetic-seq']) && said.includes('?') && !ANSWERS.test(said) && errors.length === 0, said.slice(0, 400) + errors.join('|'));
+    await customProblem(page, q.replace('2, 9, 16, 23', '3, 10, 17, 24'));   // another list: a second try keeps the first slip's hints
+    await page.fill('#line-0', lang === 'es' ? 'ninguna' : 'neither');
+    await page.click('#btn-check');
+    await page.waitForSelector('#lines .row.is-wrong');
+    await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]');
+    const next = await heard(), want = STR[lang]['kh-seq-other-q'].replace('{n}', line);
+    ok('win (' + lang + '), arithmetic or geometric, "neither" when it is one of them: hint 1 asks about the list ("' + want + '")', next.includes(want), next.slice(0, 500));
+    await page.fill('#line-0', '10 − 3 = 7'); await page.click('#btn-add'); await page.fill('#line-1', lang === 'es' ? 'aritmética' : 'arithmetic');
+    await page.click('#btn-check'); await page.waitForSelector('#feedback-body > .solved-band');
+    ok('win (' + lang + '), arithmetic or geometric: the work, then the word, finishes it', errors.length === 0, errors.join('|'));
     await ctx.close();
   }
   // ---- C2. "Today's session": line 1 done for her. The caption says so; ONE Next in the window (the band's; the

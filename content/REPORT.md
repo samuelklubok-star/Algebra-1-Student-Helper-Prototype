@@ -92,7 +92,7 @@ Written by `node scripts/content-gen.js` (seed 20261027); the per-skill tables a
 | `quad-formula-rational` | quadratics | 20 | 1 | 10 |
 | `quad-formula-irrational` | quadratics | 20 | 0 | 3 |
 | `quad-discriminant` | quadratics | 37 | 0 | 2 |
-| `quad-axis-vertex` | quadratics | 37 | 1 | 2 |
+| `quad-axis-vertex` | quadratics | 37 | 1 | 1 |
 | `quad-create-equation` | quadratics | 20 | 0 | 5 |
 | `stat-mean-median` | statistics | 42 | 0 | 0 |
 | `stat-two-way-table` | statistics | 37 | 0 | 4 |
@@ -1462,7 +1462,7 @@ The built-in hints of every mistake id planted in the pool (question, nudge, exa
   - mean = 86, median = 91 (compute-statistic: Two numbers are in the middle, 73 and 109. The median is halfway between them. / Hay dos números en el medio, 73 y 109. La mediana está justo entre los dos.)
 - **stat-two-way-table**, easy: Simplify 170 − (31 + 47 + 53)
   - 170 − 131 (read-table: The four boxes add up to 170. The three we know add up to 131. / Las cuatro casillas suman 170. Las tres que conocemos suman 131.)
-  - 39 (simplify-number: What is left is the last box. / Lo que falta es la última casilla.)
+  - 39 (simplify-number: What is left is the new jazz songs. / Lo que falta son las canciones de jazz nuevo.)
 - **stat-two-way-table**, typical: Simplify 34/(34 + 51 + 43 + 42)
   - 34/170 (read-table: "Of all the animals" means the whole table, so add the four boxes: 170. / "De todos los animales" es la tabla completa, así que suma las cuatro casillas: 170.)
   - 1/5 (compute-statistic: 34 goes into 170 five times. / 34 cabe cinco veces en 170.)

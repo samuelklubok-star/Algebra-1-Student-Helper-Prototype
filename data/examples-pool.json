@@ -3904,8 +3904,8 @@
      {
       "line": "39",
       "move": "simplify-number",
-      "why": "What is left is the last box.",
-      "whyEs": "Lo que falta es la última casilla."
+      "why": "What is left is the new jazz songs.",
+      "whyEs": "Lo que falta son las canciones de jazz nuevo."
      }
     ],
     "pool": true

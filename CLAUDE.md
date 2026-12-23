@@ -1408,7 +1408,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   out), the closing data (one sentence, never a count), the teacher's data and words (the tutor-only line), the quest
   counts, scripted and random students, the `ss-` words in both languages, ES5. Prints the table of full, shortened
   and no sessions per kind of student.
-- `src/glossary.js`, `data/glossary.json` – "Math words you can tap" (six improvements, Part 1, item 2): 46 terms in
+- `src/glossary.js`, `data/glossary.json` – "Math words you can tap" (six improvements, Part 1, item 2): 48 terms in
   English and Spanish, each with the forms that match, a one-sentence meaning and a tiny example ("range" has two
   entries: the data meaning and the function meaning). `mark(text, lang, {data, seen})` cuts one block of text into
   pieces, `{text}` or `{text, term}`, that always join back to the text: whole words only, the longest term first, the

@@ -9649,6 +9649,7 @@ html { scrollbar-gutter: stable; }
       }
       if (A.kind === 'statement' && B.kind === 'statement') {
         if (A.special || B.special || A.vars.length > 1 || B.vars.length > 1) return null;
+        if (P && P.kind === 'vertex-point' && A.vars[0] !== B.vars[0]) return null;   // "x = 3", then "y = −9": the point's other number, not a next step (step A2)
         return sameSet(A, B);
       }
     } catch (e) { return null; }
@@ -17983,6 +17984,12 @@ html { scrollbar-gutter: stable; }
     'kh-shift-arithmetic-n': 'In {n}, try one input in both functions. How far did the point move?',
     'kh-shift-other-q': 'Compare {n} with the problem. Which way does the change move the graph, and how far?',
     'kh-shift-other-n': 'In {n}, try one input in both functions. Which way did the point move, and how far?',
+    'kh-seq-sign-slip-q': 'In {n}, is the list going up or down? Check the sign.',
+    'kh-seq-sign-slip-n': 'In {n}, take each number away from the next one. Keep that order.',
+    'kh-seq-arithmetic-q': 'Work out {n} again on scrap paper. What do you get this time?',
+    'kh-seq-arithmetic-n': 'In {n}, check each number with the list. Then do the calculation again.',
+    'kh-seq-other-q': 'Look at the list again, then at {n}. What happens from each number to the next?',
+    'kh-seq-other-n': 'In {n}, check every step of the list, not just one.',
     'kh-part': 'In {n}, look at {part}. Check that part against the problem again.',
     'ex-word': 'Read the story one sentence at a time and write what each number means, like “$25 at the start” or “$8 each week”. Then build {n} again from those parts.',
     'ex-none': 'There is no example for this one yet. Show your teacher {n}, or try a different problem.',
@@ -18433,7 +18440,7 @@ html { scrollbar-gutter: stable; }
     'look-tries': 'Change the line, then check again.',
     'mt-distribute-partial': 'the distributive property', 'mt-distribute-negative': 'a minus sign before parentheses',
     'mt-move-term-sign': 'moving a term over', 'mt-divide-one-term': 'dividing every term', 'mt-inverse-operation': 'the opposite operation',
-    'mt-sign-slip': 'the sign of a term', 'mt-arithmetic': 'the arithmetic', 'mt-combine-unlike': 'like terms', 'mt-inequality-flip': 'the inequality sign',
+    'mt-sign-slip': 'the sign of a term', 'mt-arithmetic': 'the arithmetic', 'mt-arithmetic-seq': 'the calculation', 'mt-combine-unlike': 'like terms', 'mt-inequality-flip': 'the inequality sign',
     'mt-inequality-endpoint': 'the boundary number (< or ≤)', 'mt-square-binomial': 'squaring a sum', 'mt-factoring': 'the factors',
     'mt-called-prime': 'a factoring pattern', 'mt-zero-product': 'setting each factor to 0', 'mt-lost-solution': 'keeping both solutions',
     'mt-extra-solution': 'checking the answer', 'mt-exponent-rules': 'an exponent rule', 'mt-power-skipped-coefficient': 'raising the number in front too', 'mt-zero-power-is-zero': 'what a zero power means', 'mt-like-terms-exponent': 'adding x and x',
@@ -19749,6 +19756,12 @@ html { scrollbar-gutter: stable; }
     'kh-shift-arithmetic-n': 'En {n}, usa la misma entrada en las dos funciones. ¿Cuánto se movió el punto?',
     'kh-shift-other-q': 'Compara {n} con el problema. ¿Hacia dónde mueve la gráfica el cambio, y cuánto?',
     'kh-shift-other-n': 'En {n}, usa la misma entrada en las dos funciones. ¿Hacia dónde se movió el punto y cuánto?',
+    'kh-seq-sign-slip-q': 'En {n}, ¿la lista sube o baja? Revisa el signo.',
+    'kh-seq-sign-slip-n': 'En {n}, réstale cada número al que sigue. Mantén ese orden.',
+    'kh-seq-arithmetic-q': 'Calcula {n} otra vez aparte, en tu hoja. ¿Qué te da esta vez?',
+    'kh-seq-arithmetic-n': 'En {n}, compara cada número con la lista. Luego haz la cuenta otra vez.',
+    'kh-seq-other-q': 'Mira la lista otra vez y luego {n}. ¿Qué pasa de cada número al siguiente?',
+    'kh-seq-other-n': 'En {n}, revisa cada paso de la lista. No mires solo el primero.',
     'kh-part': 'En {n}, mira {part}. Compara esa parte con el problema otra vez.',
     'ex-word': 'Lee la historia una oración a la vez y escribe qué significa cada número, como “$25 al principio” o “$8 cada semana”. Luego arma {n} otra vez con esas partes.',
     'ex-none': 'Todavía no hay un ejemplo para este. Muéstrale {n} a tu maestra o maestro, o elige otro.',
@@ -20181,7 +20194,7 @@ html { scrollbar-gutter: stable; }
     'look-tries': 'Cambia la línea y revisa otra vez.',
     'mt-distribute-partial': 'la propiedad distributiva', 'mt-distribute-negative': 'un signo menos delante de un paréntesis',
     'mt-move-term-sign': 'pasar un término al otro lado', 'mt-divide-one-term': 'dividir cada término', 'mt-inverse-operation': 'la operación opuesta',
-    'mt-sign-slip': 'el signo de un término', 'mt-arithmetic': 'la aritmética', 'mt-combine-unlike': 'los términos semejantes', 'mt-inequality-flip': 'el signo de la desigualdad',
+    'mt-sign-slip': 'el signo de un término', 'mt-arithmetic': 'la aritmética', 'mt-arithmetic-seq': 'la cuenta', 'mt-combine-unlike': 'los términos semejantes', 'mt-inequality-flip': 'el signo de la desigualdad',
     'mt-inequality-endpoint': 'el número del borde (< o ≤)', 'mt-square-binomial': 'elevar una suma al cuadrado', 'mt-factoring': 'los factores',
     'mt-called-prime': 'un patrón de factorización', 'mt-zero-product': 'igualar cada factor a 0', 'mt-lost-solution': 'las dos soluciones',
     'mt-extra-solution': 'comprobar la respuesta', 'mt-exponent-rules': 'una regla de exponentes', 'mt-power-skipped-coefficient': 'elevar también el número de adelante', 'mt-zero-power-is-zero': 'lo que significa una potencia cero', 'mt-like-terms-exponent': 'sumar x y x',

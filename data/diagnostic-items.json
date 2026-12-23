@@ -5208,71 +5208,74 @@
   },
   {
    "skill": "quad-axis-vertex",
-   "text": "Find the vertex of y = x² + 8x + 1",
-   "answer": "(−4, −15)",
+   "text": "Find the vertex of y = x² + 2x + 11",
+   "answer": "(−1, 10)",
    "level": 1,
    "lines": 3
   },
   {
    "skill": "quad-axis-vertex",
-   "text": "Simplify (6 + 12)/2 [uses 12 − 6; 6 + 3]",
-   "answer": "9",
+   "text": "Simplify (2 + 12)/2 [uses 12 − 2; 2 + 5]",
+   "answer": "7",
    "level": 1,
    "lines": 3,
-   "story": "A parabola passes through (6, 14) and (12, 14). What is the x of its vertex?",
-   "storyEs": "Una parábola pasa por (6, 14) y (12, 14). ¿Cuál es la x de su vértice?",
+   "story": "A parabola passes through (2, 20) and (12, 20). What is the x of its vertex?",
+   "storyEs": "Una parábola pasa por (2, 20) y (12, 20). ¿Cuál es la x de su vértice?",
    "ask": true
   },
   {
    "skill": "quad-axis-vertex",
-   "text": "Find the vertex of y = −x² + 2x + 12",
-   "answer": "(1, 13)",
+   "text": "Find the vertex of y = −2x² − 4x + 3",
+   "answer": "(−1, 5)",
    "level": 2,
    "lines": 3
   },
   {
    "skill": "quad-axis-vertex",
-   "text": "Simplify −(16)/(2 · 4)",
-   "answer": "−2",
+   "text": "Simplify −(40)/(2 · 5)",
+   "answer": "−4",
    "level": 2,
    "lines": 3,
-   "story": "You fold the graph of y = 4x² + 16x + 1 along x = k, and the two halves match. What is k?",
-   "storyEs": "Doblas la gráfica de y = 4x² + 16x + 1 por x = k, y las dos mitades coinciden. ¿Cuánto vale k?",
+   "story": "You fold the graph of y = 5x² + 40x + 3 along x = k, and the two halves match. What is k?",
+   "storyEs": "Doblas la gráfica de y = 5x² + 40x + 3 por x = k, y las dos mitades coinciden. ¿Cuánto vale k?",
    "ask": true
   },
   {
    "skill": "quad-axis-vertex",
-   "text": "Simplify −16(2)² + 64(2) + 41 [uses −(64)/(2(−16)); 64/32]",
-   "answer": "105",
+   "text": "Simplify −(128)/(2(−16))",
+   "answer": "4",
+   "level": 2,
+   "lines": 3,
+   "story": "A ball is thrown up. Its height is y = −16x² + 128x + 27 feet after x seconds. After how many seconds is it highest?",
+   "storyEs": "Se lanza una pelota hacia arriba. Su altura es y = −16x² + 128x + 27 pies después de x segundos. ¿Después de cuántos segundos está más alta?",
+   "ask": true
+  },
+  {
+   "skill": "quad-axis-vertex",
+   "text": "Simplify −16(2)² + 64(2) + 40 [uses −(64)/(2(−16)); 64/32]",
+   "answer": "104",
    "level": 3,
    "lines": 3,
-   "story": "A toy rocket's height is y = −16x² + 64x + 41 feet after x seconds. What is its greatest height, in feet?",
-   "storyEs": "La altura de un cohete de juguete es y = −16x² + 64x + 41 pies después de x segundos. ¿Cuál es su mayor altura, en pies?",
+   "story": "A toy rocket's height is y = −16x² + 64x + 40 feet after x seconds. What is its greatest height, in feet?",
+   "storyEs": "La altura de un cohete de juguete es y = −16x² + 64x + 40 pies después de x segundos. ¿Cuál es su mayor altura, en pies?",
    "ask": true
   },
   {
    "skill": "quad-axis-vertex",
-   "text": "Find the vertex of y = x² + 3x + 1",
-   "answer": "(−3/2, −5/4)",
+   "text": "Find the vertex of y = x² − 5x − 5",
+   "answer": "(5/2, −45/4)",
    "level": 3,
    "lines": 3
   },
   {
    "skill": "quad-axis-vertex",
-   "text": "Simplify 3(5)² − 30(5) + 84 [uses −(−30)/(2 · 3); 30/6]",
-   "answer": "9",
+   "text": "Simplify 3(8)² − 48(8) + 235 [uses −(−48)/(2 · 3); 48/6]",
+   "answer": "43",
    "level": 3,
    "lines": 3,
-   "story": "It costs y = 3x² − 30x + 84 dollars a day to run a shop with x workers. What is the lowest cost, in dollars?",
-   "storyEs": "Cuesta y = 3x² − 30x + 84 dólares al día tener una tienda con x trabajadores. ¿Cuál es el costo más bajo, en dólares?",
+   "story": "It costs y = 3x² − 48x + 235 dollars a day to run a shop with x workers. What is the lowest cost, in dollars?",
+   "storyEs": "Cuesta y = 3x² − 48x + 235 dólares al día tener una tienda con x trabajadores. ¿Cuál es el costo más bajo, en dólares?",
    "ask": true
-  },
-  {
-   "skill": "quad-axis-vertex",
-   "text": "Find the vertex of y = x² − 10x + 7",
-   "answer": "(5, −18)",
-   "level": 1,
-   "lines": 3
   },
   {
    "skill": "quad-create-equation",

@@ -214,7 +214,7 @@ T['stat-two-way-table'] = [
 T['stat-two-way-table'].examples = [
   { level: 'easy', problem: 'Simplify 170 − (31 + 47 + 53)', story: 'A two-way table of 170 songs shows 31 old rock songs, 47 new rock songs and 53 old jazz songs. How many are new jazz songs?', storyEs: 'Una tabla de doble entrada de 170 canciones muestra 31 de rock viejo, 47 de rock nuevo y 53 de jazz viejo. ¿Cuántas son de jazz nuevo?', steps: [
     { line: '170 − 131', move: 'read-table', why: 'The four boxes add up to 170. The three we know add up to 131.', whyEs: 'Las cuatro casillas suman 170. Las tres que conocemos suman 131.' },
-    { line: '39', move: 'simplify-number', why: 'What is left is the last box.', whyEs: 'Lo que falta es la última casilla.' }] },
+    { line: '39', move: 'simplify-number', why: 'What is left is the new jazz songs.', whyEs: 'Lo que falta son las canciones de jazz nuevo.' }] },
   { level: 'typical', problem: 'Simplify 34/(34 + 51 + 43 + 42)', story: 'A shelter has 34 young dogs, 51 old dogs, 43 young cats and 42 old cats. What fraction of all the animals are young dogs?', storyEs: 'Un refugio tiene 34 perros jóvenes, 51 perros viejos, 43 gatos jóvenes y 42 gatos viejos. ¿Qué fracción de todos los animales son perros jóvenes?', steps: [
     { line: '34/170', move: 'read-table', why: '"Of all the animals" means the whole table, so add the four boxes: 170.', whyEs: '"De todos los animales" es la tabla completa, así que suma las cuatro casillas: 170.' },
     { line: '1/5', move: 'compute-statistic', why: '34 goes into 170 five times.', whyEs: '34 cabe cinco veces en 170.' }] },
@@ -828,7 +828,7 @@ T['quad-axis-vertex'] = [
       `Simplify ${axisT(a, b)}`, [axisT(a, b), `${n(-b)}/${2 * a}`, n(h)], [axisT(a, b), `${n(-b)}/${a}`], 'arithmetic');
   } },
   { name: 'when is it highest', level: 2, topic: 'word', word: true, own: true, moves: ['substitute', 'simplify-number'], make(r) {
-    const t = pick(r, [1, 2, 3, 4, 5]), v = 32 * t, h0 = ri(r, 2, 40); if (t === 1 && r() < 0.5) return null;
+    const t = pick(r, [1, 2, 3, 4, 5]), v = 32 * t, h0 = ri(r, 2, 40); if (t === 5 || (t === 1 && r() < 0.5)) return null;   // (5 is a number a built-in hint shows)
     return ask('When is it highest', 'Cuándo está más alta', `A ball is thrown up. Its height is y = ${M}16x² + ${v}x + ${h0} feet after x seconds. After how many seconds is it highest?`, `Se lanza una pelota hacia arriba. Su altura es y = ${M}16x² + ${v}x + ${h0} pies después de x segundos. ¿Después de cuántos segundos está más alta?`,
       `Simplify ${M}(${v})/(2(${M}16))`, [`${M}(${v})/(2(${M}16))`, `${M}${v}/(${M}32)`, n(t)], [`${v}/(${M}32)`], 'word-setup');
   } },

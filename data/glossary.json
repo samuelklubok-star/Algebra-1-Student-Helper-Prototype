@@ -374,6 +374,14 @@
         "meaning": "La correlación dice qué tan juntos se mueven dos conjuntos de datos a lo largo de una recta.",
         "example": "La altura y la talla de zapato tienen una correlación: las personas más altas suelen tener pies más grandes." }
     },
+    { "id": "association",
+      "en": { "word": "association", "forms": ["associations"],
+        "meaning": "Two things have an association when knowing one helps you guess the other.",
+        "example": "People who sleep less tend to feel more tired: sleep and feeling tired have an association." },
+      "es": { "word": "asociación", "forms": ["asociaciones"],
+        "meaning": "Dos cosas tienen una asociación cuando saber una ayuda a adivinar la otra.",
+        "example": "Quienes duermen menos suelen sentirse más cansados: dormir y sentir cansancio tienen una asociación." }
+    },
     { "id": "sign", "basic": true, "last": true,
       "en": { "word": "sign", "forms": ["signs"],
         "avoid": { "before": ["equals", "equal", "inequality", "root", "radical", "than", "greater", "less", "multiplication", "division", "times", "dollar", "percent", "power"], "after": ["up", "in"] },

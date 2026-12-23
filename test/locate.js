@@ -234,6 +234,11 @@ ok(S.follows('2x + 6 = 14', '2x = 8') === true && S.follows('2x + 6 = 14', '2x =
 ok(S.follows('3x − 4 + 2x', '5x − 4') === true && S.follows('3x − 4 + 2x', '5x + 4') === false, 'follows: an expression step after an earlier slip, right and wrong');
 ok(S.follows('3x − 4 + 2x', '5x − 4 = 0') === null || S.follows('3x − 4 + 2x', '5x − 4 = 0') === false, 'follows: an expression and an equation are not compared as equal');
 ok(S.follows('no solution', 'x = 2') === null && S.follows('', 'x = 2') === null && S.follows('x = 2', 'banana') === null, 'follows: nothing to compare gives null');
+// step A2: in "Find the vertex" the y under the x is the point's other number, so it is not compared with it (a student who
+// goes on rightly from a slipped x is not marked twice); two lines about y still are
+{ const PV = S.analyzeProblem('Find the vertex of y = x² − 6x');
+  ok(PV.kind === 'vertex-point' && S.follows('x = 3', 'y = −9', PV) === null && S.follows('x = −3', 'y = 27', PV) === null, 'follows: the y of a vertex under its x is not compared');
+  ok(S.follows('y = 9 − 18', 'y = −9', PV) === true && S.follows('y = 9 − 18', 'y = 9', PV) === false, 'follows: two lines about the y of a vertex are compared'); }
 // Part 4 review fix: a meaning question's lines are each their own pick (like data lists and graphs), never "following"
 { const PI = S.analyzeProblem('A taxi ride costs 13m + 32 dollars for m miles. What does 32 mean? (A) the total cost after one mile (B) the charge paid once to start the ride (C) the number of miles of the ride (D) the cost for each mile of the ride [key B] [tag D rate-start-swap]');
   ok(PI.kind === 'interpret' && S.follows('A', 'D', PI) === null && S.follows('D', 'B', PI) === null && S.follows('B', 'B', PI) === null, 'follows: two picks of a meaning question are not compared'); }

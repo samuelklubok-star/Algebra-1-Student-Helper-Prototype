@@ -2730,8 +2730,11 @@
     if (P.kind === 'graph') return /[xy]/i.test(raw) && /[=<>≤≥]/.test(raw) && !/:/.test(raw) && !/[a-z]{2,}/i.test(raw.replace(/[xy]\s*\^?\s*\d*/gi, ' ')) ? null : 'graph';
     if (P.kind === 'data') return 'data';
     if (P.kind === 'func' && P.mode === 'compare') return 'shift';
+    if (P.kind === 'classify' && P.classify && P.classify.type === 'sequence') return 'seq';   // step A2: never "check the arithmetic" where "arithmetic" may be the answer
     return null;
   }
+  // the slip's name for "The slip: …" (mt- keys); on "arithmetic or geometric?" the calculation slip has a name of its own (step A2)
+  function slipName(mid, P) { return t(mid === 'arithmetic' && hintShape(P, null) === 'seq' ? 'mt-arithmetic-seq' : 'mt-' + mid); }
   // a catch-all slip's hint 1 ('q') or 2 ('n') in the problem's shape, through the leak guard; null: the catalog's words
   function shapeHint(r, mid, field) {
     var shape = hintShape(r.problem, r.lines[r.firstWrong]);
@@ -4492,7 +4495,7 @@
       var named0 = L && L.key === problemKey() && L.lineIndex === k && lookNamed(L);
       var mid0 = named0 ? (L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other') : 'other';
       return verdict('wrong', named0 ? t('look-t', { n: k + 1 }) : t('wrong-t', { n: k + 1 }),
-        mid0 !== 'other' ? t('look-named', { what: t('mt-' + mid0) }) + ' ' + t('look-under-named', { n: k + 1 }) : t('look-under', { n: k + 1 }), k);
+        mid0 !== 'other' ? t('look-named', { what: slipName(mid0, r.problem) }) + ' ' + t('look-under-named', { n: k + 1 }) : t('look-under', { n: k + 1 }), k);
     }
     if (L && L.key === problemKey() && L.lineIndex === k && lookNamed(L)) {
       // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
@@ -4505,7 +4508,7 @@
       // general "Line n doesn't follow from line m", it is not said a third time under the heading that names the line;
       // a reason that says more stays)
       var plainFollow = why === t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) }).replace(/\bde el\b/g, 'del');
-      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + (plainFollow ? '' : ' ' + why) : why + t('wrong-end'), k);
+      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: slipName(mid, r.problem) }) + (plainFollow ? '' : ' ' + why) : why + t('wrong-end'), k);
     }
     var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
     return verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end'), k);
@@ -15969,7 +15972,7 @@
       if (!r || !r.ok || r.firstWrong < 0) continue;
       var mid = D.pickMistake(r), k = r.firstWrong;
       if (!mid || mid === 'other') continue;
-      var named = t('look-named', { what: t('mt-' + mid) }), q = fillMistake(mistakeText(mid, 'question'), r);
+      var named = t('look-named', { what: slipName(mid, r.problem) }), q = fillMistake(mistakeText(mid, 'question'), r);
       try { if (open && S.leakCheck(named + ' ' + q, S.analyzeProblem(open), undefined)) continue; } catch (e) { /* the guard could not read the open problem */ }
       var ol = h('ol', { class: 'core-demo__lines' });
       p.sample.forEach(function (line, j) {
