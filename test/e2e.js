@@ -20939,14 +20939,16 @@ async function feel44Checks(browser) {
   // cut off ("Your first step, like 5x + 2", "Your equation for the sto…")
   for (const lang of ['en', 'es']) {
     const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '', viewport: { width: 390, height: 844 } });
-    const words = Object.keys(STR[lang]).filter((k) => /^placeholder-/.test(k) || k === 'in-placeholder').map((k) => [k, STR[lang][k].replace(/\{v\}/g, 'x').replace(/\{f\}/g, 'f(x)').replace(/\{sign\}/g, '≤').replace(/\{typed\}/g, '<=')]);
+    // (step Q1: a story's long form, placeholder-word, shows only on a sheet wider than a phone's; a phone gets
+    // placeholder-word-short, measured here. Section dead-ends reads the page itself at both widths)
+    const words = Object.keys(STR[lang]).filter((k) => (/^placeholder-/.test(k) && k !== 'placeholder-word') || k === 'in-placeholder').map((k) => [k, STR[lang][k].replace(/\{v\}/g, 'x').replace(/\{f\}/g, 'f(x)').replace(/\{sign\}/g, '≤').replace(/\{typed\}/g, '<=')]);
     const r = await page.$eval('#line-0', (el, words) => {
       const cs = getComputedStyle(el), ps = getComputedStyle(el, '::placeholder'), c = document.createElement('canvas').getContext('2d');
       c.font = ps.fontStyle + ' ' + ps.fontWeight + ' ' + ps.fontSize + ' ' + ps.fontFamily;
       const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       return { room, wide: words.map(([k, w]) => [k, Math.ceil(c.measureText(w).width)]).filter(([, px]) => px > room) };
     }, words);
-    ok('4.4 (' + lang + ', 390 px): every grey text of line 1 fits the line (' + words.length + ' texts in ' + Math.floor(r.room) + ' px)', words.length >= 18 && r.wide.length === 0, JSON.stringify(r.wide));
+    ok('4.4 (' + lang + ', 390 px): every grey text of line 1 fits the line (' + words.length + ' texts in ' + Math.floor(r.room) + ' px)', words.length >= 18 && words.some(([k]) => k === 'placeholder-word-short') && r.wide.length === 0, JSON.stringify(r.wide));
     ok('4.4 (' + lang + ', 390 px): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
