@@ -16328,6 +16328,9 @@ async function teacherLookChecks(browser) {
       await p.waitForSelector('#t-mistakes');
       const asked = [];
       p.on('request', (q) => { if (/\/api\/class\/[A-Z0-9]+\/totals$/.test(q.url())) asked.push(q.url()); });
+      // opening the dashboard says "Totals updated." a moment after the totals show: wait until that has been said, so
+      // that what is read below can only come from the page's own refresh
+      await p.waitForFunction(() => document.getElementById('t-status').textContent === 'Totals updated.');
       const before = await p.$$eval('.t-tile__value', (els) => els.map((e) => e.textContent));
       await p.fill('#cc-input', 'ABCD');                       // something half typed in "Read a card code"
       await p.evaluate(() => { document.querySelector('#rt details').open = true; document.getElementById('t-status').textContent = ''; window.__ccNode = document.getElementById('cc-panel'); window.__tiles = document.getElementById('t-tiles'); });
