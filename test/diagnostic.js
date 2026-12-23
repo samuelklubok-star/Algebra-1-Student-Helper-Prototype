@@ -579,6 +579,34 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
   ok(notNear === 0 && moved > 0, `300 noisy students: every Start here moved down is the nearest open skill under the skill it came from (${moved} moved, ${notNear} not)`);
 }
 {
+  // ---- step Q9, item 6 (the grading audit's B.6): the check-up shows the gaps it found. Two students who press "I can do
+  // this" on every card: A gets everything right but adding and subtracting integers (asked with no card, as a probe),
+  // B misses the two inequality skills as well. Before step Q9 the integer gap was in no list the page or the teacher sees.
+  const persona = (miss) => {
+    let z = QK.init(Qp, {}), g = 0;
+    while (z.screen.kind !== 'done' && g++ < 80) {
+      const s0 = z.screen;
+      z = QK.act(Qp, z, s0.kind === 'card' ? { type: 'rate', value: 'can' } : s0.kind === 'question' ? { type: 'answer', right: !miss.includes(s0.skill) } : s0.kind === 'anyway' ? { type: 'anyway', yes: true } : { type: 'next' });
+    }
+    return { z, r: QK.result(Qp, z) };
+  };
+  const cardOf = (r) => {
+    let prog = P.init();
+    r.known.forEach((id) => { prog = P.step(cat, prog, { type: 'mark-done', id, source: 'diagnostic', today: '2026-12-22' }); });
+    return P.handoff(cat, prog, { checkup: { right: r.right, credited: r.credited, startHere: r.startHere, missed: r.missed } }, { today: '2026-12-22' }).checkup;
+  };
+  const GAP = 'found-integer-add-sub';
+  const A = persona([GAP]), B = persona([GAP, 'lin-ineq-flip', 'lin-ineq-compound']);
+  ok(A.r.asked.includes(GAP) && !A.r.right.includes(GAP) && !A.r.notYet.includes(GAP) && !A.r.known.includes(GAP), 'persona A: integers were asked and missed, with no card, and are neither done nor "not yet"');
+  ok(JSON.stringify(A.r.missed) === JSON.stringify([GAP]), `persona A: the result lists the integer gap as missed (${JSON.stringify(A.r.missed)})`);
+  ok(!A.r.startHere.some((s0) => s0.id === GAP), 'persona A: a missed probe is still no starting point');
+  ok(cardOf(A.r) && JSON.stringify(cardOf(A.r).missed) === JSON.stringify([GAP]), `persona A: the teacher card's check-up row names it (${JSON.stringify(cardOf(A.r).missed)})`);
+  const startB = B.r.startHere.map((s0) => s0.id);
+  ok(startB.join() === 'lin-two-step', `persona B: starts on two-step equations (${startB})`);
+  ok(JSON.stringify(B.r.missed) === JSON.stringify([GAP, 'lin-ineq-flip', 'lin-ineq-compound']), `persona B: the gap and both inequality skills are listed as missed, the lowest first (${JSON.stringify(B.r.missed)})`);
+  ok(cardOf(B.r) && (cardOf(B.r).missed || []).join() === [GAP, 'lin-ineq-flip', 'lin-ineq-compound'].join(), 'persona B: the teacher card names all three');
+}
+{
   // game.path's fifth argument: Start here first within a rank, in its order; without it, as before
   const GM = require('../src/game.js');
   const w = GM.weights(skills), stF = (id) => (cat.byId[id].prerequisites.length ? 'locked' : 'open');
