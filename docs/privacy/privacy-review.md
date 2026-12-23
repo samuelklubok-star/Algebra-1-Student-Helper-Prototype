@@ -4,6 +4,8 @@
 
 This is a plain-language review, not legal advice. A district's data protection officer and attorney should check it.
 
+A proposal to keep a student's progress without a save code, and to keep records by class number, is in [`student-progress-decision.md`](student-progress-decision.md). It is a proposal only: nothing in it is built, and it changes nothing in this review.
+
 ## What the dashboard does
 
 1. A teacher opens the Teacher app (`/teacher` on the coach server) and presses **Make a class code**. They get a 6-character class code (like `K7M2QX`), a teacher key to sign in with, a link for students, and an optional private sign-in link (since December 2026, "The Teacher app" below).
