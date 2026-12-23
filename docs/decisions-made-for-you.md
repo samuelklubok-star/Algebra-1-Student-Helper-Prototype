@@ -168,3 +168,5 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **R9 review, "Sign out" also puts away a student's card that is on screen.** Before, it stayed on the sign-in screen until the next one was typed.
 - **R9 review, the narrow Problems table goes by the width of its own card, not of the window.** So a small laptop, a browser zoom and Extra large text get the readable lines too, not only a phone.
 - **R9 review, "For your screen, not the board." is back at the top of the dashboard,** beside "Updated …"; the full sentence stays at the foot. This changes the earlier line above, which had moved the whole note to the foot.
+- **Fix, two defects found while writing the privacy document are fixed in a small step of their own, not in the brief:** class totals lost their "how it was finished" counts when the server restarted, and one browser check of the math words failed about one run in five.
+- **Fix, a third small repair went into the same step:** the check of how the page starts (`test/build.js`) waited a fixed 30 milliseconds, so it failed on a busy machine. It now waits until the start has ended.
