@@ -102,7 +102,10 @@
       genericMoves: ['undo-add-sub', 'undo-mult-div', 'add-signed', 'multiply-signed', 'simplify-number'],
       notHome: ['found-term-meaning'] },
     which: { sortItems: 10, mixedItems: 4, passSort: 9, unlockAfter: ['lin-combine-first', 'lin-vars-both-sides'],
-      mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true },
+      mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true,
+      // the two-option reason question is asked only after a pick with one of these verdicts (step Q13: after the recommended
+      // move too it made 29 presses before any solving); [] never asks, ['recommended', 'legal', 'none'] asks every time
+      reasonAfter: ['legal', 'none'] },
     // Data lists (Part 4, item 13; the math engine reads this section, src/engine.js readData / checkData):
     //  - strength: how strong an association is, judged from r: |r| at least `strong` is strong, at least `weak` is
     //    moderate, at least `none` is weak, below `none` there is no association (direction is always judged; strength

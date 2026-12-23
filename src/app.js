@@ -1087,6 +1087,7 @@
     // the practice path's Watch stage has no sheet to type on and nothing to check yet (V4)
     // "Find the mistake" has its own screen in the topic's body: a student's work, not the student's own sheet
     // (and "Today's session" on a step with no sheet: its review, its worked example, its closing screen)
+    // (nor "My own problem" before a problem is in use: ownNoSheet)
     // core (resolved K21 §3): the worksheet level is the box alone until its problem is in (the read-back included)
     var coreOwn = coreOn() && state.topic === 'custom' && !state.custom;
     // data-wide: a way to practice with a screen of its own (My own problem, Find the mistake, Which move comes first?,
@@ -1095,8 +1096,8 @@
     if ($('pick-panel')) $('pick-panel').toggleAttribute('data-wide', pfIsMode(state.topic));
     modePlace();   // "Trail", step R8: its card is in the sheet's place, beside the picker, never inside the picker's card
     document.documentElement.classList.remove('is-projector');   // "Find the mistake" puts it back while its round is projected
-    $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
-    $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
+    $('work').hidden = pathWatching() || whichNoSheet() || ownNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
+    $('feedback').hidden = pathWatching() || whichNoSheet() || ownNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
     if (!renderingAll) ssRender();   // "Today's session": its box follows the topic (a topic opened outside it stops it for now); renderAll draws it once, in renderSession
     if (state.topic === 'regents') { rgTopicBody(); return; }   // "Regents practice": its own panel (rgRender); nothing to pick here
     if (state.topic === 'path') { renderPath(body); return; }
@@ -1165,7 +1166,6 @@
     // (the story's and the problem's math words can be tapped: glMark, "math words you can tap"; never a choice)
     if (wp) { el.appendChild(glMark(h('span', { class: 'story', text: problemWords(wp).story }), glMainData())); var inC = inStoryChoices(wp); if (inC) el.appendChild(inC); }   // a meaning question's choices (Part 4, item 14)
     else if (text) { var pr = practice(state.problemId); el.appendChild(glMark(problemNodes(text, pr && pr.text === text ? pr.textEs : null), glMainData(), coreOn() ? { skip: (NXC.glossary && NXC.glossary.problemSkip) || [] } : null)); }   // core (K19): "Solve" is not dotted in the problem line   // a practice problem's own Spanish words
-    else el.appendChild(h('span', { class: 'verb', text: t('type-own') }));
     if (!wp && text) mathBreaks(el);
     var note = $('example-note');
     note.hidden = !state.sampleShown;
@@ -1202,14 +1202,10 @@
   // outlined; the card stays a card, so nothing jumps while she types; (C) her first Check, Clear or another problem:
   // the card is the strip.
   function openingNow() { return !!(state.calm && state.opening && calmOn()); }
-  function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); ownWaitSync(); ssFormSync(); }
-  // "My own problem" with no problem in use and nothing on the sheet: there is nothing to check yet, so Check my work
-  // waits (as at the opening) and "Use this problem" is the one filled button. The first key in a line brings Check.
-  function ownWaiting() { return state.topic === 'custom' && !coreOn() && !problemText() && state.lines.every(function (l) { return !String(l || '').trim(); }); }
-  function ownWaitSync() {
-    var w = $('work'), wait = ownWaiting();
-    if (w && w.classList.contains('is-waiting') !== wait) { w.classList.toggle('is-waiting', wait); checkLook(); if (bandOn() && !state.result) renderFeedback(); }   // ("One step per line" comes with Check)
-  }
+  function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); ssFormSync(); }
+  // "My own problem" with no problem in use (step Q13): the box is the one place to type and "Use this problem" the one
+  // filled button. The sheet, with its lines and tools, comes with the problem. (Never while lines are on it.)
+  function ownNoSheet() { return state.topic === 'custom' && !coreOn() && !problemText() && state.lines.every(function (l) { return !String(l || '').trim(); }); }
 
   // opened: the page opened with this sample (the student didn't ask for it, so the skill tree doesn't count it as help)
   function resetWork(lines, sample, opened) {
@@ -1656,7 +1652,6 @@
       try { input.setSelectionRange(before.length, before.length); } catch (e) { /* ignore */ }
     }
     state.lines[i] = input.value;
-    ownWaitSync();
     coreToolsSync();   // K19: the sheet's tools show once line 1 has text
     topWrote();   // a shorter top once the student has written and checked (proposal 4.6)
     state.edited = true;
@@ -5357,8 +5352,7 @@
   // done. Nothing is drawn while they type either. (state.pageCheck: the only check so far is the page's own)
   function quietStart() { return bandOn() && ssOnSheet() && !!state.pageCheck && !!(SSN.given && SSN.given[state.problemId]); }
   // nor a rule of the sheet ("One step per line …") on the session's last question: its one line says what to do
-  // (nor on "My own problem" before there is one: it named a Check my work that is not there yet)
-  function quietReady() { return bandOn() && !state.result && (ssExitPending() || ownWaiting()); }
+  function quietReady() { return bandOn() && !state.result && ssExitPending(); }
   // the feedback box speaks politely, except while the picture helper is open or a redraw is kept quiet (liveQuiet)
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
   function renderFeedbackBox(body) {
@@ -11022,7 +11016,7 @@
   var WM = window.StepCheckWhich, WMC = NXC.which || null;
   // the record, the mixed problem on the sheet (the setProblem effect), its attempt; what was tried and set aside in the sort
   // (tried: an equation's id, then its bins and reasons); the equation Previous / Next is on its way to (aim); whether the
-  // sort's end was shown once (ended). Memory only
+  // sort's end was opened (ended: by "Finish the sort" on the last equation). Memory only
   var WMS = { st: null, cur: null, attempt: null, tried: {}, aim: null, ended: false };
   function whichReady() { return !!(featureOn('which') && WM && WMC && progReady()); }
   // open skills only (progress.practiceOpenOnly): the topic is offered once the skills of its rule are open on the tree,
@@ -11063,26 +11057,38 @@
     var el = focusId ? $(focusId) : null;
     if (!el) return;
     el.focus({ preventScroll: true });
-    var it = el.closest('.which-item'), title = $('which-title'), v = whichView();
-    // the tenth equation is sorted and its reason said: the sort's end, with the way on, once
-    if (v && v.ready && !WMS.ended && el.name.indexOf('wmr-') === 0) { WMS.ended = true; modeLandFit([title, $('which-ready')], [$('which-mixed').parentNode], { clean: true }); return; }
-    // a move picked: the equation and all that is said about it, at least down to the next question; a reason picked: down to
-    // the reasons, from as high up as the window has room for (a small phone holds no more than the question about it)
+    var it = el.closest('.which-item'), title = $('which-title'), go = it.querySelector('.which-go');
+    // a move picked: the equation, all that is said about it and the way on ("Next equation"), at least down to the next
+    // question; a reason picked: down to the way on, else to the reasons, from as high up as the window has room for (a small
+    // phone holds no more than the question about it)
     // (each end is one small thing, so that it stays in the window when the landing is set clear of what it would cut)
     var eq = it.querySelector('.mode__problem'), ask = it.querySelector('.which-reason .mode__q'), fb = it.querySelector('.which-fb'), on = it.querySelector('input:checked'), all = it.querySelectorAll('.choice'), end = all[all.length - 1];
-    if (el.name.indexOf('wmr-') === 0) modeLandFit([title, eq, fb, on && on.closest('.choice'), ask], [end]);
-    else modeLandFit([title, eq], [end, ask]);
+    if (el.name.indexOf('wmr-') === 0) modeLandFit([title, eq, fb, on && on.closest('.choice'), ask], [go, end]);
+    else modeLandFit([title, eq], [go, end, ask]);
   }
   // a pick that is no first move, or the other reason, keeps its mark when another one is picked (as in every list of choices)
   function whichTried(item, value, clear) { var T = WMS.tried[item] || (WMS.tried[item] = {}); if (clear) { delete T.rewrite; delete T.takes; } if (value) T[value] = true; }
   function whichRow(item) { return ((whichView() || {}).items || []).filter(function (x) { return x.id === item; })[0] || {}; }
   function whichPick(item, bin, focusId) { var out = whichSend({ type: 'pick', item: item, bin: bin }); whichTried(item, whichRow(item).verdict === 'none' ? bin : null, true); whichRender(focusId); pathStatus(whichSay(out.says)); }
   function whichReason(item, choice, focusId) {
-    var out = whichSend({ type: 'reason', item: item, choice: choice }), end = !WMS.ended && whichView().ready;
+    var out = whichSend({ type: 'reason', item: item, choice: choice });
     whichTried(item, whichRow(item).reasonRight ? null : choice);
     whichRender(focusId);
-    var v = whichView();
-    pathStatus(whichSay(out.says) + (end ? ' ' + t('wm-sorted', { k: v.total }) + '. ' + t('wm-ready', { n: v.works, k: v.total }) : ''));
+    pathStatus(whichSay(out.says));
+  }
+  // the way on, at the end of what is said about a pick (step Q13): the next equation not sorted yet, past the last one the
+  // first that was left out; with all of them sorted, the sort's end with the way to mixed practice
+  function whichOn(list, i) {
+    var v = whichView(), n = v.items.length, k;
+    if (v.ready) {
+      WMS.ended = true;
+      renderTopicBody();
+      $('which-title').focus({ preventScroll: true });
+      modeLandFit([$('which-title'), $('which-ready')], [$('which-mixed').parentNode], { clean: true });
+      pathStatus(t('wm-ready', { n: v.works, k: v.total }));   // (the title, which has the focus, says that all are sorted)
+      return;
+    }
+    for (k = 1; k < n; k++) if (!v.items[(i + k) % n].pick) { whichTo(list, (i + k) % n, true); return; }
   }
   // the problems solved this visit are never drawn: the finished keys of this visit and the record's solves of the three skills
   function whichAvoid() {
@@ -11207,7 +11213,8 @@
         onclick: function () { whichGo(list, dir === 'next' ? 1 : -1); } }, dir === 'prev' ? iconAs('back', 'which-nav__icon') : null, t('wm-nav-' + dir), dir === 'next' ? iconAs('next', 'which-nav__icon') : null);
     };
     var nav = h('div', { class: 'which-nav' }, navBtn('prev'), navBtn('next'));
-    if (v.ready) {   // the ten are sorted: the end first, with the way on; the equations stay under it to look at again
+    var ended = v.ready && WMS.ended;
+    if (ended) {   // the ten are sorted: the end first, with the way on; the equations stay under it to look at again
       box.appendChild(modeHead({ name: t('tab-which'), title: t('wm-sorted', { k: v.total }), id: 'which-title' }));
       box.appendChild(h('p', { class: 'mode__q', id: 'which-ready', text: t('wm-ready', { n: v.works, k: v.total }) }));
       if (v.belowPass) box.appendChild(h('p', { class: 'mode__lede', id: 'which-ready-look', text: t('wm-ready-look') }));
@@ -11224,8 +11231,8 @@
       if (it.pick) fs.appendChild(modeNote('p', it.verdict === 'none' ? 'again' : 'yes', { class: 'which-fb' + (it.verdict === 'none' ? ' is-not' : ''), id: 'wm-fb-' + it.id }, whichSay(it.say)));
       fs.appendChild(whichRadios('wm-' + it.id, 'wm-' + it.id, v.bins.map(function (b) { return { value: b, label: t('wm-bin-' + b) }; }), it.pick, it.verdict !== 'none', WMS.tried[it.id],
         function (bin, id) { whichPick(it.id, bin, id); }));
-      if (it.pick) {
-        fs.setAttribute('aria-describedby', 'wm-fb-' + it.id);
+      if (it.pick) fs.setAttribute('aria-describedby', 'wm-fb-' + it.id);
+      if (it.askReason) {   // (which.reasonAfter: after a pick that is not the one recommended)
         var reason = h('div', { class: 'which-reason', role: 'group', 'aria-labelledby': 'wm-rq-' + it.id },
           h('p', { class: 'mode__q', id: 'wm-rq-' + it.id, text: t('wm-reason-q') }),
           it.reason ? modeNote('p', it.reasonRight ? 'yes' : 'again', { class: 'which-fb' + (it.reasonRight ? '' : ' is-not'), id: 'wm-rfb-' + it.id }, whichSay(it.reasonSay)) : null,
@@ -11233,6 +11240,8 @@
             function (choice, id) { whichReason(it.id, choice, id); }));
         fs.appendChild(reason);
       }
+      // filled once the pick is a move that works; outlined while another pick is worth a try
+      if (it.pick && !ended) fs.appendChild(modeActs(h('button', { type: 'button', class: 'btn ' + (it.verdict === 'none' ? 'btn--ghost' : 'btn--primary') + ' which-go', id: 'wm-go-' + it.id, onclick: function () { whichOn(list, i); } }, t(v.ready ? 'wm-finish' : 'wm-next-eq'))));
       list.appendChild(fs);
     });
     box.appendChild(list);
@@ -11270,7 +11279,12 @@
   }
   function whichGo(list, d) {
     // (from the equation it is on its way to: a key pressed twice goes on by two; a double press by one, modeTurn)
-    var items = list.children, i = Math.max(0, Math.min(items.length - 1, (WMS.aim != null ? WMS.aim : whichAt(list)) + d));
+    whichTo(list, Math.max(0, Math.min(list.children.length - 1, (WMS.aim != null ? WMS.aim : whichAt(list)) + d)));
+  }
+  // the row moved to equation i; `focus`: its picked move, else its first one, takes the focus ("Next equation" went away with
+  // the equation it was under)
+  function whichTo(list, i, focus) {
+    var items = list.children;
     if (!items[i]) return;
     modeTurn();
     var smooth = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -11278,6 +11292,7 @@
     WMS.aim = smooth && Math.abs(list.scrollLeft - WMS.scrollX) >= 2 ? i : null;
     list.scrollTo({ left: WMS.scrollX, behavior: smooth ? 'smooth' : 'auto' });
     whichNavSync(list);
+    if (focus) (items[i].querySelector('input:checked') || items[i].querySelector('input')).focus({ preventScroll: true });
     modeLandFit([$('which-title'), $('which-nav-count'), items[i]], [items[i], items[i].querySelector('.choices')]);   // (a row of another height: the equation with all its choices)
   }
   function renderWhichMixed(box, v) {
@@ -11308,15 +11323,14 @@
     // the closed sheet's other controls too: the math keys and each row's ×, so no key writes into line 1 and Tab skips them
     Array.prototype.forEach.call(document.querySelectorAll('#keys button, #lines .row-del'), function (b) { b.disabled = waiting; });
     if (!m) return;
-    box.appendChild(h('h4', { class: 'mode__step', id: 'which-pick-title', text: t('wm-pick-title') }));
     if (waiting) {
-      box.appendChild(h('p', { class: 'field-note', text: t('wm-mixed-intro') }));
+      box.appendChild(h('h4', { class: 'mode__step', id: 'which-pick-title', text: t('wm-mixed-intro') }));   // one instruction (step Q13)
       var row = h('div', { class: 'choices' });
       v.bins.forEach(function (bin) { row.appendChild(modeChoice({ cls: 'which-choice', attrs: { 'data-bin': bin }, words: t('wm-bin-' + bin), onclick: function () { whichMove(bin); } })); });
       box.appendChild(row);
       return;
     }
-    box.appendChild(h('p', { class: 'which-picked', id: 'which-picked', text: t('wm-picked', { move: t('wm-bin-' + m.pick) }) }));
+    box.appendChild(h('p', { class: 'which-picked', id: 'which-picked' }, h('span', { id: 'which-pick-title', text: t('wm-picked', { move: t('wm-bin-' + m.pick) }) })));   // (the group's name is the pick now)
     box.appendChild(modeNote('p', m.verdict === 'none' ? 'again' : 'yes', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict }, whichSay(m.say) + ' ' + t('wm-sheet-open')));
   }
   // the small box on the three tree nodes: the way in, or the unlock rule while locked
@@ -11488,7 +11502,7 @@
   // on their button, with the line above the window). Once the round is over: the two lines side by side and the way on
   function fmLand(v, el) {
     var msg = $('find-msg'), step = $('find-step'), acts = document.querySelector('#find > .mode__acts'), top = [$('find-title'), $('find-problem')], n = v.slip;
-    if (v.phase === 'spot') { modeLandFit(top.concat([step, el]), [acts, msg || el]); return; }
+    if (v.phase === 'spot') { modeLandFit(top.concat([step, msg, el]), [acts, el]); return; }
     // the end of the round: from what is said about it to the way on; where that is too tall, from the two lines, or the fixed
     // one, down to the button
     if (v.phase === 'after' || v.phase === 'done') {
@@ -11556,6 +11570,13 @@
     if (!v || !out.changed) return;
     fmRender(v.phase === 'say' ? '#find-words' : '#find-step');
     fmAnnounce(out);
+  }
+  // "Skip this step" (step Q13): those words are never graded or sent, so a student with none goes on to the fix
+  function fmSkip() {
+    var out = fmSend({ type: 'skip' });
+    if (!out.changed) return;
+    FMS.words = '';
+    fmRender('#find-step');
   }
   function fmFix() {
     var inp = $('find-fix'), v0 = fmView();
@@ -11714,6 +11735,10 @@
   var FM_AGAIN = { 'find-pick-again': 1, 'find-fix-again': 1 };   // it asks her to look at a line again: the amber mark
   function renderFindRound(box, v) {
     var X = fmProblem(v), p = X.p, n = v.slip, over = v.phase === 'after' || v.phase === 'done';
+    // the latest feedback, in words, right under the step's heading in every step (step Q13: a line that is not the first slip was
+    // answered under the lines, below the window); praise for the step before stands over the next step's heading
+    var m = FMS.note || v.message, words = m ? fmWords(m) : '';
+    var msg = words && (over || fmSafe(v, words)) ? modeNote('p', FM_GOOD[m.key] ? 'yes' : FM_AGAIN[m.key] ? 'again' : 'note', { id: 'find-msg', 'data-key': m.key }, words) : null;
     box.setAttribute('data-phase', v.phase); box.setAttribute('data-item', v.item); box.setAttribute('data-skill', v.skill);
     box.appendChild(modeHead({ name: t('find-title'), title: h('span', { id: 'find-intro', text: t('find-intro') }), id: 'find-title', side: fmProjectorButton() }));
     // the problem as the student of the sample read it: a story by its words (its equation stays hidden)
@@ -11724,7 +11749,7 @@
     if (!v.word) mathBreaks(prob);
     box.appendChild(prob);
     add(box, raSlot('find', 'speak-find'));   // "Read the work aloud": the problem, the lines, the step's question, its choices and the open hint, as they are on screen
-    if (v.phase === 'spot') box.appendChild(findStepHead(1, t('find-step-1')));
+    if (v.phase === 'spot') { box.appendChild(findStepHead(1, t('find-step-1'))); add(box, msg); }
     // the sample's lines, numbered: buttons while the first slip is looked for, then the same lines with their marks
     var ol = h('ol', { class: 'find-lines', id: 'find-lines', 'aria-labelledby': 'find-intro' });
     var upTo = v.phase === 'say' || v.phase === 'fix' || over;
@@ -11748,17 +11773,10 @@
     });
     if (v.phase === 'spot') fmArrows(ol, 'button.find-line');
     box.appendChild(ol);
-    // the latest feedback, in words: under the lines while a line is looked for, then under the step's heading
-    var m = FMS.note || v.message, words = m ? fmWords(m) : '';
-    var msg = words && (over || fmSafe(v, words)) ? modeNote('p', FM_GOOD[m.key] ? 'yes' : FM_AGAIN[m.key] ? 'again' : 'note', { id: 'find-msg', 'data-key': m.key }, words) : null;
     var pace = fmPaceOn();
     var stop = pace ? h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', 'data-pace': 'true', onclick: function () { fmPaceBack(true); } }, t('ss-pace-back'))
       : h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', onclick: function () { fmBack(true); } }, t('find-stop-btn'));
-    if (v.phase === 'spot') {
-      if (msg) box.appendChild(msg);
-      box.appendChild(modeActs(stop));
-      return;
-    }
+    if (v.phase === 'spot') { box.appendChild(modeActs(stop)); return; }
     // what happened: three choices while it is asked, then the same three with the one that matches marked
     // proposal 4.14: praise for the step just done ("Yes, …", "You spotted it.") comes before the next step's heading, so
     // it is read first; a message about the step being asked ("Look at line n again.") stays under its heading
@@ -11790,7 +11808,8 @@
       ta.addEventListener('input', function () { FMS.words = ta.value; });
       box.appendChild(ta);
       box.appendChild(h('p', { class: 'field-note', id: 'find-say-note', text: t('find-say-note') }));
-      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-say-go', onclick: fmSay }, t('find-say-btn')), stop));
+      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-say-go', onclick: fmSay }, t('find-say-btn')),
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-say-skip', onclick: fmSkip }, t('find-say-skip')), stop));
       return;
     }
     if (FMS.words.trim()) box.appendChild(modeYours('find-said', t('find-said-label'), FMS.words.trim()));
@@ -11823,12 +11842,12 @@
     box.appendChild(plane ? h('div', { class: 'look-done' }, doneHead, plane) : doneHead);
     if (msg && !praise) box.appendChild(msg);
     var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
+    if (mv) box.appendChild(h('p', { class: 'mode__lede', id: 'find-move', text: mv }));   // the move both lines are about, once (step Q13)
     var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;   // fixed alone: the student's own line
     box.appendChild(h('div', { class: 'find-side', id: 'find-side', role: 'group', 'aria-labelledby': 'find-step', 'data-shown': side.shown ? 'true' : 'false' },
       h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(side.slip.line, X.text)),
-        mv ? h('p', { class: 'find-side__move', text: mv }) : null, h('p', { class: 'find-side__what', text: fmLabel(v, side.slip.mistake, true) })),
-      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine, X.text)),
-        mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
+        h('p', { class: 'find-side__what', text: fmLabel(v, side.slip.mistake, true) })),
+      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine, X.text)))));
     fmPicture(box, v, X);
     if (pace) {   // a change of pace: one way on, back to the session
       box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pace-back', onclick: function () { fmPaceBack(false); } }, t('ss-pace-back'))));
@@ -14263,7 +14282,7 @@
     input.value = O.text != null ? O.text : state.custom;
     input.addEventListener('input', function () { O.text = input.value; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); useCustom(input.value); } });
-    // (the button is filled while there is nothing to check yet: Check my work waits then, ownWaitSync)
+    // (the button is filled while no problem is in use: the sheet with its Check my work waits then, ownNoSheet)
     box.appendChild(h('div', { class: 'own-row' }, input,
       h('button', { type: 'button', class: confirming || !state.custom ? 'btn btn--primary' : 'btn btn--ghost', id: 'own-use', onclick: function () { useCustom(input.value); } }, confirming ? t('own-yes') : t('custom-use')),
       state.custom && !coreOn() ? h('button', { type: 'button', class: 'btn btn--quiet', id: 'own-keep', onclick: ownKeep }, t('own-keep')) : null));

@@ -2337,7 +2337,7 @@ a { color: var(--go-ink); }
   #work.is-solved #feedback-body > :is(.nm-offer, .explain, .ck-why, .cl-why) { border-top: 0; padding-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) { #work.note-side #feedback-body > :is(.verdict, .coach, .look-box) { animation: note-in var(--dur-quick) var(--ease-out) both; } }
-#work:is(.is-opening, .is-waiting) #btn-check { display: none; }
+#work.is-opening #btn-check { display: none; }
 @media (max-width: 39.99rem) {
   :root { --gutter: 3.75rem; }
   #work { --text-edge: var(--space-4); }
@@ -2846,7 +2846,7 @@ a { color: var(--go-ink); }
 .page--app .find-side__title { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
 .page--app .find-side__line { font-family: var(--font-math); font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
 .page--app :is(.find-line__text, .find-side__line) .math-run { display: inline-block; max-width: 100%; white-space: normal; }
-.page--app .find-side__move, .page--app .find-side__what { font-size: var(--t-xs); color: var(--ink-2); }
+.page--app .find-side__what { font-size: var(--t-xs); color: var(--ink-2); }
 .page--app .find-picture { margin: 0; max-width: 40rem; }
 .page--app .find-keys { max-width: 40rem; }
 .page--app .find-keys :is(.key, .keys-toggle) { height: 44px; }
@@ -2962,7 +2962,7 @@ a { color: var(--go-ink); }
 .page--app .path :is(.path-stage-intro, .path-msg, .path-watch__title) { margin: 0; }
 #work:not(.note-side, .note-under) > #feedback { margin-inline-start: var(--text-edge); }
 @media (min-width: 40rem) and (min-height: 30rem) {
-  .page--app #main #view-practice[data-way] > #work:not(.is-warm, .is-asking, .is-solved, .is-waiting) > .check-row { position: sticky; bottom: 0; z-index: 6; margin-inline: 0; padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid transparent; }
+  .page--app #main #view-practice[data-way] > #work:not(.is-warm, .is-asking, .is-solved) > .check-row { position: sticky; bottom: 0; z-index: 6; margin-inline: 0; padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid transparent; }
   .page--app #main #view-practice[data-way] > #work.is-pinned > .check-row { border-top-color: var(--rule); }
   #view-practice[data-way] > #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app #view-practice[data-way]:not([hidden]) > #work:not([hidden])) { scroll-padding-bottom: max(5.5rem, var(--pin-foot, 0px)); }
@@ -18189,7 +18189,7 @@ StepCheckBoot.add("strings.js", (function () {
     'branch-quadratics': 'Quadratics', 'branch-statistics': 'Data and statistics',
     'custom-placeholder': 'Like: Solve 3x − 7 = 11', 'custom-use': 'Use this problem',
     'custom-note': 'Start with Solve, Simplify, or Factor. One variable, like x, or a system like: Solve the system: y = 2x + 1 and x + y = 7.',
-    'story-verb': 'Word problem', 'type-own': 'Type your own problem above.',
+    'story-verb': 'Word problem',
     'sample-a': 'Sample work with one slip on purpose.',
     'verb-solve': 'Solve', 'verb-simplify': 'Simplify', 'verb-factor': 'Factor', 'verb-expand': 'Expand', 'verb-multiply': 'Multiply', 'verb-combine': 'Combine like terms', 'verb-combine-in': 'Combine like terms in',
     'verb-subtract': 'Subtract', 'subtract-from': ' from ',
@@ -18866,11 +18866,12 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-locked-lead': 'This opens after you solve one problem of each kind below.',
     'wm-locked-tree': 'It opens once “{skill}” is open on your skill tree too.',
     'wm-need-yes': 'Solved', 'wm-need-no': 'Not solved yet', 'wm-need-try': 'Try one', 'wm-need-try-aria': 'Try a problem: {name}',
-    'wm-intro': 'Before you solve, pick the first move for each equation. You can change your pick after you see the reason.',
+    'wm-intro': 'Pick the first move for each equation before you solve. You can change your pick.',
     'wm-bin-distribute': 'Distribute first',
     'wm-bin-combine': 'Combine like terms first, on one side',
     'wm-bin-both-sides': 'Same thing to both sides first',
     'wm-eq': 'Equation {n}', 'wm-nav-prev': 'Previous', 'wm-nav-next': 'Next', 'wm-nav-count': 'Equation {n} of {k}',
+    'wm-next-eq': 'Next equation', 'wm-finish': 'Finish the sort',
     'wm-fb-rec': 'Your pick works, and it leaves the fewest terms to carry.',
     'wm-fb-legal': 'That move is allowed, and it is not the one with the fewest terms.',
     'wm-nudge-combine': 'Look for two terms of the same kind on one side.',
@@ -18891,7 +18892,6 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-mixed-btn': 'Mixed practice',
     'wm-mixed-title': 'Mixed practice: equation {n} of {k}',
     'wm-mixed-intro': 'Pick the first move, then solve it on the sheet.',
-    'wm-pick-title': 'Which move comes first?',
     'wm-picked': 'Your pick: {move}.',
     'wm-sheet-open': 'Now write your first line.',
     'wm-closing': 'You picked a first move for every equation and solved them.',
@@ -18928,8 +18928,8 @@ StepCheckBoot.add("strings.js", (function () {
     'find-pick-again': 'Look at line {n} again. Which choice matches what changed?',
     'find-pick-shown': 'Here is what happened on line {n}. The choice that matches is marked.',
     'find-step-3': 'What should line {n} have done?',
-    'find-say-note': 'Say it in your own words. Your words stay on this page.',
-    'find-say-btn': 'Go on',
+    'find-say-note': 'A few words are enough. Nobody grades them, and they stay on this page.',
+    'find-say-btn': 'Go on', 'find-say-skip': 'Skip this step',
     'find-say-more': 'Write a few words about line {n} first.',
     'find-say-kept': 'Thanks. Now fix line {n}.',
     'find-said-label': 'Your words:',
@@ -18943,7 +18943,6 @@ StepCheckBoot.add("strings.js", (function () {
     'find-fix-same': 'That says the same as {p}. Write what line {n} should be.',
     'find-fix-side': 'That is side work. Write the whole line {n}.',
     'find-fix-unread': 'The checker can’t read that yet. Try writing line {n} another way.',
-    'find-fix-shown': 'Here are line {n} as written and line {n} fixed, side by side.',
     'find-step-5': 'Line {n}, side by side',
     'find-side-slip': 'Line {n} as written',
     'find-side-fixed': 'Line {n} fixed',
@@ -19884,7 +19883,7 @@ StepCheckBoot.add("strings.js", (function () {
     'branch-quadratics': 'Cuadráticas', 'branch-statistics': 'Datos y estadística',
     'custom-placeholder': 'Resuelve 3x − 7 = 11', 'custom-use': 'Usar este problema',
     'custom-note': 'Empieza con Resuelve, Simplifica o Factoriza. Una variable, como x, o un sistema como: Resuelve el sistema: y = 2x + 1, x + y = 7.',
-    'story-verb': 'Problema verbal', 'type-own': 'Escribe tu propio problema arriba.',
+    'story-verb': 'Problema verbal',
     'sample-a': 'Trabajo de muestra con un desliz a propósito.',
     'verb-solve': 'Resuelve', 'verb-simplify': 'Simplifica', 'verb-factor': 'Factoriza', 'verb-expand': 'Desarrolla', 'verb-multiply': 'Multiplica', 'verb-combine': 'Combina los términos semejantes', 'verb-combine-in': 'Combina los términos semejantes en',
     'verb-subtract': 'Resta', 'subtract-from': ' de ',
@@ -20704,11 +20703,12 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-locked-lead': 'Esto se abre cuando resuelvas un problema de cada tipo de abajo.',
     'wm-locked-tree': 'Se abre cuando «{skill}» también esté abierta en tu árbol.',
     'wm-need-yes': 'Resuelto', 'wm-need-no': 'Sin resolver todavía', 'wm-need-try': 'Probar uno', 'wm-need-try-aria': 'Probar un problema: {name}',
-    'wm-intro': 'Antes de resolver, elige el primer movimiento para cada ecuación. Puedes cambiar tu elección después de ver la razón.',
+    'wm-intro': 'Elige el primer movimiento de cada ecuación antes de resolver. Puedes cambiar tu elección.',
     'wm-bin-distribute': 'Distribuir primero',
     'wm-bin-combine': 'Juntar términos semejantes primero, en un lado',
     'wm-bin-both-sides': 'Lo mismo en los dos lados primero',
     'wm-eq': 'Ecuación {n}', 'wm-nav-prev': 'Anterior', 'wm-nav-next': 'Siguiente', 'wm-nav-count': 'Ecuación {n} de {k}',
+    'wm-next-eq': 'Siguiente ecuación', 'wm-finish': 'Terminar de ordenar',
     'wm-fb-rec': 'Tu elección funciona, y es la que deja menos términos.',
     'wm-fb-legal': 'Ese movimiento se permite, y no es el que deja menos términos.',
     'wm-nudge-combine': 'Busca dos términos del mismo tipo en un lado.',
@@ -20729,7 +20729,6 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-mixed-btn': 'Práctica mixta',
     'wm-mixed-title': 'Práctica mixta: ecuación {n} de {k}',
     'wm-mixed-intro': 'Elige el primer movimiento y luego resuélvela en la hoja.',
-    'wm-pick-title': '¿Qué movimiento va primero?',
     'wm-picked': 'Tu elección: {move}.',
     'wm-sheet-open': 'Ahora escribe tu primera línea.',
     'wm-closing': 'Elegiste un primer movimiento para cada ecuación y las resolviste.',
@@ -20766,8 +20765,8 @@ StepCheckBoot.add("strings.js", (function () {
     'find-pick-again': 'Mira la línea {n} otra vez. ¿Qué opción coincide con lo que cambió?',
     'find-pick-shown': 'Esto fue lo que pasó en la línea {n}. La opción que coincide está marcada.',
     'find-step-3': '¿Qué debió hacer la línea {n}?',
-    'find-say-note': 'Dilo con tus propias palabras. Tus palabras se quedan en esta página.',
-    'find-say-btn': 'Seguir',
+    'find-say-note': 'Bastan unas pocas palabras. Nadie las califica y se quedan en esta página.',
+    'find-say-btn': 'Seguir', 'find-say-skip': 'Saltar este paso',
     'find-say-more': 'Primero escribe unas palabras sobre la línea {n}.',
     'find-say-kept': 'Gracias. Ahora corrige la línea {n}.',
     'find-said-label': 'Tus palabras:',
@@ -20781,7 +20780,6 @@ StepCheckBoot.add("strings.js", (function () {
     'find-fix-same': 'Eso dice lo mismo que {p}. Escribe lo que debe decir la línea {n}.',
     'find-fix-side': 'Eso es un cálculo aparte. Escribe la línea {n} completa.',
     'find-fix-unread': 'El revisor todavía no puede leer eso. Intenta escribir la línea {n} de otra forma.',
-    'find-fix-shown': 'Aquí están la línea {n} como se escribió y la línea {n} corregida, lado a lado.',
     'find-step-5': 'La línea {n}, lado a lado',
     'find-side-slip': 'La línea {n} como se escribió',
     'find-side-fixed': 'La línea {n} corregida',
@@ -26217,7 +26215,8 @@ StepCheckBoot.add("steps-config.js", (function () {
       genericMoves: ['undo-add-sub', 'undo-mult-div', 'add-signed', 'multiply-signed', 'simplify-number'],
       notHome: ['found-term-meaning'] },
     which: { sortItems: 10, mixedItems: 4, passSort: 9, unlockAfter: ['lin-combine-first', 'lin-vars-both-sides'],
-      mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true },
+      mixedSkills: ['lin-combine-first', 'lin-vars-both-sides', 'lin-distribute'], askMoveBeforeLine1: true,
+      reasonAfter: ['legal', 'none'] },
     data: { strength: { strong: 0.8, weak: 0.5, none: 0.2 }, unroundedDecimals: 2, sdUnspecified: 'either', maxValues: 40 },
     rounding: { strictLast: true, exactFinishes: false },
     glossary: { problemSkip: ['solve', 'resuelve'], perBlock: 2, dataKinds: ['data'], dataUnits: ['statistics'], wordAnswerKinds: ['classify', 'interpret'],
@@ -36780,7 +36779,7 @@ StepCheckBoot.add("which.js", (function () {
       if (bin) picked++;
       if (v && v !== 'none') works++;
       var choice = state.reasons[it.id] || null;
-      return { id: it.id, text: it.text, pick: bin, verdict: v, say: bin ? feedbackSay(v, bin, it.recommended) : [], reason: choice,
+      return { id: it.id, text: it.text, pick: bin, verdict: v, askReason: !!v && has(isArray(cfg.reasonAfter) ? cfg.reasonAfter : ['legal', 'none'], v), say: bin ? feedbackSay(v, bin, it.recommended) : [], reason: choice,
         reasonRight: choice ? reasonRight(bin, choice) : null, reasonSay: choice ? [{ key: reasonRight(bin, choice) ? 'wm-reason-yes' : bin === 'both-sides' ? 'wm-reason-is-takes' : 'wm-reason-is-rewrite', params: {} }] : [] };
     });
     var cur = current(state), M = state.mixed, mixed = null;
@@ -37129,7 +37128,7 @@ StepCheckBoot.add("find.js", (function () {
       limits: { taps: R.tapsBeforeMark, picks: R.pickTries, fixes: R.fixTries, words: R.sayMinWords || 0 },
       again: !!opts.again, taps: [], others: 0, spotted: false, marked: false,
       choices: choices(it, seed, opts), picks: [], labelRight: false, labelFirst: false, labelShown: false,
-      said: false, words: 0,
+      said: false, words: 0, skipped: false,
       hint: false, fixTries: 0, fixed: false, shown: false,
       fresh: opts.fresh !== undefined ? (opts.fresh ? copy(opts.fresh) : null) : fresh(it, { seed: seed, exclude: opts.exclude, problems: opts.problems }),
       opened: false, stopped: false, last: null
@@ -37202,6 +37201,16 @@ StepCheckBoot.add("find.js", (function () {
       return out();
     }
 
+    if (ev.type === 'skip') {
+      if (s.phase !== 'say') return same;
+      s.words = 0;
+      s.said = false;
+      s.skipped = true;
+      s.phase = 'fix';
+      s.last = null;
+      return out();
+    }
+
     if (ev.type === 'hint') {
       if (s.phase !== 'fix') return same;
       s.hint = true;
@@ -37226,8 +37235,8 @@ StepCheckBoot.add("find.js", (function () {
       s.fixTries++;
       if (s.fixTries >= s.limits.fixes) {
         s.shown = true;
+        s.last = null;
         fx.push({ type: 'side-by-side' });
-        fx.push(say('find-fix-shown', { n: n }));
         toAfter();
         return out();
       }
@@ -37238,8 +37247,8 @@ StepCheckBoot.add("find.js", (function () {
     if (ev.type === 'show') {
       if (s.phase !== 'fix') return same;
       s.shown = true;
+      s.last = null;
       fx.push({ type: 'side-by-side' });
-      fx.push(say('find-fix-shown', { n: n }));
       toAfter();
       return out();
     }
@@ -37281,7 +37290,7 @@ StepCheckBoot.add("find.js", (function () {
       v.label = { open: state.phase === 'label', n: n, done: resolved, mistake: resolved ? it.mistake : null, first: state.labelFirst, shown: state.labelShown,
         triesLeft: state.phase === 'label' ? Math.max(0, state.limits.picks - state.picks.length) : 0 };
     }
-    if (state.phase === 'say' || state.phase === 'fix' || over) v.say = { open: state.phase === 'say', n: n, said: state.said, words: state.words };
+    if (state.phase === 'say' || state.phase === 'fix' || over) v.say = { open: state.phase === 'say', n: n, said: state.said, words: state.words, skipped: !!state.skipped };
     if (state.phase === 'fix' || over) {
       v.fix = { open: state.phase === 'fix', n: n, p: it.slip, tries: state.fixTries, triesLeft: state.phase === 'fix' ? Math.max(0, state.limits.fixes - state.fixTries) : 0,
         hint: { mistake: it.mistake, field: 'question', used: state.hint }, fixed: state.fixed, shown: state.shown };
@@ -37300,7 +37309,7 @@ StepCheckBoot.add("find.js", (function () {
     var it = state.item;
     return { item: it.id, skill: it.skill, mistake: it.mistake, phase: state.phase, again: !!state.again, spotted: !!state.spotted, found: state.taps.indexOf(it.slip) >= 0, marked: !!state.marked, otherTaps: state.others,
       label: state.labelRight ? (state.labelFirst ? 'first' : 'second') : state.labelShown ? 'shown' : 'none',
-      said: !!state.said, words: state.words, hint: !!state.hint, fixTries: state.fixTries,
+      said: !!state.said, words: state.words, skipped: !!state.skipped, hint: !!state.hint, fixTries: state.fixTries,
       fixed: state.fixed ? 'alone' : state.shown ? 'shown' : 'no', fresh: state.opened ? state.fresh.id : null, stopped: !!state.stopped };
   }
   function spottedBySkill(rows) {
@@ -37327,7 +37336,7 @@ StepCheckBoot.add("find.js", (function () {
       out.rows.push({ problem: r.item, skill: r.skill, mistake: r.mistake, mistakeLabel: D.mistakeById(r.mistake).label,
         spotted: r.again ? 'seen before this visit' : r.spotted ? 'yes, first tap' : r.found ? 'yes, after another tap' : r.marked ? 'no, the line was marked' : 'not reached',
         label: r.label === 'first' ? 'first pick' : r.label === 'second' ? 'second pick' : r.label === 'shown' ? 'shown' : 'not reached',
-        ownWords: r.said ? r.words + (r.words === 1 ? ' word' : ' words') : 'none',
+        ownWords: r.said ? r.words + (r.words === 1 ? ' word' : ' words') : r.skipped ? 'skipped' : 'none',
         fixed: r.fixed === 'alone' ? 'yes' + (r.fixTries ? ', after ' + r.fixTries + (r.fixTries === 1 ? ' try' : ' tries') : '') + (r.hint ? ', with the hint' : '') : r.fixed === 'shown' ? 'no, shown how' : 'no' });
     });
     out.mistakes = order.map(function (id) { return by[id]; });
@@ -39995,8 +40004,8 @@ StepCheckBoot.add("app.js", (function () {
     if ($('pick-panel')) $('pick-panel').toggleAttribute('data-wide', pfIsMode(state.topic));
     modePlace();
     document.documentElement.classList.remove('is-projector');
-    $('work').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
-    $('feedback').hidden = pathWatching() || whichNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
+    $('work').hidden = pathWatching() || whichNoSheet() || ownNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
+    $('feedback').hidden = pathWatching() || whichNoSheet() || ownNoSheet() || state.topic === 'find' || ssNoSheet() || coreOwn;
     if (!renderingAll) ssRender();
     if (state.topic === 'regents') { rgTopicBody(); return; }
     if (state.topic === 'path') { renderPath(body); return; }
@@ -40053,7 +40062,6 @@ StepCheckBoot.add("app.js", (function () {
     glClose(false);
     if (wp) { el.appendChild(glMark(h('span', { class: 'story', text: problemWords(wp).story }), glMainData())); var inC = inStoryChoices(wp); if (inC) el.appendChild(inC); }
     else if (text) { var pr = practice(state.problemId); el.appendChild(glMark(problemNodes(text, pr && pr.text === text ? pr.textEs : null), glMainData(), coreOn() ? { skip: (NXC.glossary && NXC.glossary.problemSkip) || [] } : null)); }
-    else el.appendChild(h('span', { class: 'verb', text: t('type-own') }));
     if (!wp && text) mathBreaks(el);
     var note = $('example-note');
     note.hidden = !state.sampleShown;
@@ -40076,12 +40084,8 @@ StepCheckBoot.add("app.js", (function () {
   function calmOn() { var c = window.StepCheckLookConfig; return !!(c && c.practice && c.practice.calmSample) && !coreOn(); }
   function calmNow() { return !!(state.sampleShown && state.calm && calmOn()); }
   function openingNow() { return !!(state.calm && state.opening && calmOn()); }
-  function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); ownWaitSync(); ssFormSync(); }
-  function ownWaiting() { return state.topic === 'custom' && !coreOn() && !problemText() && state.lines.every(function (l) { return !String(l || '').trim(); }); }
-  function ownWaitSync() {
-    var w = $('work'), wait = ownWaiting();
-    if (w && w.classList.contains('is-waiting') !== wait) { w.classList.toggle('is-waiting', wait); checkLook(); if (bandOn() && !state.result) renderFeedback(); }
-  }
+  function calmSync() { var w = $('work'); if (w) w.classList.toggle('is-calm', calmNow()); ssFormSync(); }
+  function ownNoSheet() { return state.topic === 'custom' && !coreOn() && !problemText() && state.lines.every(function (l) { return !String(l || '').trim(); }); }
 
   function resetWork(lines, sample, opened) {
     rgKeepLines();
@@ -40459,7 +40463,6 @@ StepCheckBoot.add("app.js", (function () {
       try { input.setSelectionRange(before.length, before.length); } catch (e) {  }
     }
     state.lines[i] = input.value;
-    ownWaitSync();
     coreToolsSync();
     topWrote();
     state.edited = true;
@@ -43409,7 +43412,7 @@ StepCheckBoot.add("app.js", (function () {
     return b && b.getClientRects().length ? b : nx || b;
   }
   function quietStart() { return bandOn() && ssOnSheet() && !!state.pageCheck && !!(SSN.given && SSN.given[state.problemId]); }
-  function quietReady() { return bandOn() && !state.result && (ssExitPending() || ownWaiting()); }
+  function quietReady() { return bandOn() && !state.result && ssExitPending(); }
   function feedbackLiveValue() { return state.liveQuiet || (exploreIsOpen() && !state.feedbackLive) ? 'off' : 'polite'; }
   function renderFeedbackBox(body) {
     var r = state.result;
@@ -48043,21 +48046,31 @@ StepCheckBoot.add("app.js", (function () {
     var el = focusId ? $(focusId) : null;
     if (!el) return;
     el.focus({ preventScroll: true });
-    var it = el.closest('.which-item'), title = $('which-title'), v = whichView();
-    if (v && v.ready && !WMS.ended && el.name.indexOf('wmr-') === 0) { WMS.ended = true; modeLandFit([title, $('which-ready')], [$('which-mixed').parentNode], { clean: true }); return; }
+    var it = el.closest('.which-item'), title = $('which-title'), go = it.querySelector('.which-go');
     var eq = it.querySelector('.mode__problem'), ask = it.querySelector('.which-reason .mode__q'), fb = it.querySelector('.which-fb'), on = it.querySelector('input:checked'), all = it.querySelectorAll('.choice'), end = all[all.length - 1];
-    if (el.name.indexOf('wmr-') === 0) modeLandFit([title, eq, fb, on && on.closest('.choice'), ask], [end]);
-    else modeLandFit([title, eq], [end, ask]);
+    if (el.name.indexOf('wmr-') === 0) modeLandFit([title, eq, fb, on && on.closest('.choice'), ask], [go, end]);
+    else modeLandFit([title, eq], [go, end, ask]);
   }
   function whichTried(item, value, clear) { var T = WMS.tried[item] || (WMS.tried[item] = {}); if (clear) { delete T.rewrite; delete T.takes; } if (value) T[value] = true; }
   function whichRow(item) { return ((whichView() || {}).items || []).filter(function (x) { return x.id === item; })[0] || {}; }
   function whichPick(item, bin, focusId) { var out = whichSend({ type: 'pick', item: item, bin: bin }); whichTried(item, whichRow(item).verdict === 'none' ? bin : null, true); whichRender(focusId); pathStatus(whichSay(out.says)); }
   function whichReason(item, choice, focusId) {
-    var out = whichSend({ type: 'reason', item: item, choice: choice }), end = !WMS.ended && whichView().ready;
+    var out = whichSend({ type: 'reason', item: item, choice: choice });
     whichTried(item, whichRow(item).reasonRight ? null : choice);
     whichRender(focusId);
-    var v = whichView();
-    pathStatus(whichSay(out.says) + (end ? ' ' + t('wm-sorted', { k: v.total }) + '. ' + t('wm-ready', { n: v.works, k: v.total }) : ''));
+    pathStatus(whichSay(out.says));
+  }
+  function whichOn(list, i) {
+    var v = whichView(), n = v.items.length, k;
+    if (v.ready) {
+      WMS.ended = true;
+      renderTopicBody();
+      $('which-title').focus({ preventScroll: true });
+      modeLandFit([$('which-title'), $('which-ready')], [$('which-mixed').parentNode], { clean: true });
+      pathStatus(t('wm-ready', { n: v.works, k: v.total }));
+      return;
+    }
+    for (k = 1; k < n; k++) if (!v.items[(i + k) % n].pick) { whichTo(list, (i + k) % n, true); return; }
   }
   function whichAvoid() {
     var ids = Object.keys(state.session.finished).filter(function (k) { return !!practice(k); });
@@ -48166,7 +48179,8 @@ StepCheckBoot.add("app.js", (function () {
         onclick: function () { whichGo(list, dir === 'next' ? 1 : -1); } }, dir === 'prev' ? iconAs('back', 'which-nav__icon') : null, t('wm-nav-' + dir), dir === 'next' ? iconAs('next', 'which-nav__icon') : null);
     };
     var nav = h('div', { class: 'which-nav' }, navBtn('prev'), navBtn('next'));
-    if (v.ready) {
+    var ended = v.ready && WMS.ended;
+    if (ended) {
       box.appendChild(modeHead({ name: t('tab-which'), title: t('wm-sorted', { k: v.total }), id: 'which-title' }));
       box.appendChild(h('p', { class: 'mode__q', id: 'which-ready', text: t('wm-ready', { n: v.works, k: v.total }) }));
       if (v.belowPass) box.appendChild(h('p', { class: 'mode__lede', id: 'which-ready-look', text: t('wm-ready-look') }));
@@ -48182,8 +48196,8 @@ StepCheckBoot.add("app.js", (function () {
       if (it.pick) fs.appendChild(modeNote('p', it.verdict === 'none' ? 'again' : 'yes', { class: 'which-fb' + (it.verdict === 'none' ? ' is-not' : ''), id: 'wm-fb-' + it.id }, whichSay(it.say)));
       fs.appendChild(whichRadios('wm-' + it.id, 'wm-' + it.id, v.bins.map(function (b) { return { value: b, label: t('wm-bin-' + b) }; }), it.pick, it.verdict !== 'none', WMS.tried[it.id],
         function (bin, id) { whichPick(it.id, bin, id); }));
-      if (it.pick) {
-        fs.setAttribute('aria-describedby', 'wm-fb-' + it.id);
+      if (it.pick) fs.setAttribute('aria-describedby', 'wm-fb-' + it.id);
+      if (it.askReason) {
         var reason = h('div', { class: 'which-reason', role: 'group', 'aria-labelledby': 'wm-rq-' + it.id },
           h('p', { class: 'mode__q', id: 'wm-rq-' + it.id, text: t('wm-reason-q') }),
           it.reason ? modeNote('p', it.reasonRight ? 'yes' : 'again', { class: 'which-fb' + (it.reasonRight ? '' : ' is-not'), id: 'wm-rfb-' + it.id }, whichSay(it.reasonSay)) : null,
@@ -48191,6 +48205,7 @@ StepCheckBoot.add("app.js", (function () {
             function (choice, id) { whichReason(it.id, choice, id); }));
         fs.appendChild(reason);
       }
+      if (it.pick && !ended) fs.appendChild(modeActs(h('button', { type: 'button', class: 'btn ' + (it.verdict === 'none' ? 'btn--ghost' : 'btn--primary') + ' which-go', id: 'wm-go-' + it.id, onclick: function () { whichOn(list, i); } }, t(v.ready ? 'wm-finish' : 'wm-next-eq'))));
       list.appendChild(fs);
     });
     box.appendChild(list);
@@ -48225,7 +48240,10 @@ StepCheckBoot.add("app.js", (function () {
     if (x) x.setAttribute('aria-disabled', i >= n - 1 ? 'true' : 'false');
   }
   function whichGo(list, d) {
-    var items = list.children, i = Math.max(0, Math.min(items.length - 1, (WMS.aim != null ? WMS.aim : whichAt(list)) + d));
+    whichTo(list, Math.max(0, Math.min(list.children.length - 1, (WMS.aim != null ? WMS.aim : whichAt(list)) + d)));
+  }
+  function whichTo(list, i, focus) {
+    var items = list.children;
     if (!items[i]) return;
     modeTurn();
     var smooth = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -48233,6 +48251,7 @@ StepCheckBoot.add("app.js", (function () {
     WMS.aim = smooth && Math.abs(list.scrollLeft - WMS.scrollX) >= 2 ? i : null;
     list.scrollTo({ left: WMS.scrollX, behavior: smooth ? 'smooth' : 'auto' });
     whichNavSync(list);
+    if (focus) (items[i].querySelector('input:checked') || items[i].querySelector('input')).focus({ preventScroll: true });
     modeLandFit([$('which-title'), $('which-nav-count'), items[i]], [items[i], items[i].querySelector('.choices')]);
   }
   function renderWhichMixed(box, v) {
@@ -48256,15 +48275,14 @@ StepCheckBoot.add("app.js", (function () {
     ['btn-check', 'btn-add', 'btn-next', 'btn-example'].forEach(function (id) { var b = $(id); if (b) b.disabled = waiting; });
     Array.prototype.forEach.call(document.querySelectorAll('#keys button, #lines .row-del'), function (b) { b.disabled = waiting; });
     if (!m) return;
-    box.appendChild(h('h4', { class: 'mode__step', id: 'which-pick-title', text: t('wm-pick-title') }));
     if (waiting) {
-      box.appendChild(h('p', { class: 'field-note', text: t('wm-mixed-intro') }));
+      box.appendChild(h('h4', { class: 'mode__step', id: 'which-pick-title', text: t('wm-mixed-intro') }));
       var row = h('div', { class: 'choices' });
       v.bins.forEach(function (bin) { row.appendChild(modeChoice({ cls: 'which-choice', attrs: { 'data-bin': bin }, words: t('wm-bin-' + bin), onclick: function () { whichMove(bin); } })); });
       box.appendChild(row);
       return;
     }
-    box.appendChild(h('p', { class: 'which-picked', id: 'which-picked', text: t('wm-picked', { move: t('wm-bin-' + m.pick) }) }));
+    box.appendChild(h('p', { class: 'which-picked', id: 'which-picked' }, h('span', { id: 'which-pick-title', text: t('wm-picked', { move: t('wm-bin-' + m.pick) }) })));
     box.appendChild(modeNote('p', m.verdict === 'none' ? 'again' : 'yes', { class: 'which-fb' + (m.verdict === 'none' ? ' is-not' : ''), id: 'which-pick-fb', 'data-verdict': m.verdict }, whichSay(m.say) + ' ' + t('wm-sheet-open')));
   }
   function whichTreeBox(el, id) {
@@ -48399,7 +48417,7 @@ StepCheckBoot.add("app.js", (function () {
   }
   function fmLand(v, el) {
     var msg = $('find-msg'), step = $('find-step'), acts = document.querySelector('#find > .mode__acts'), top = [$('find-title'), $('find-problem')], n = v.slip;
-    if (v.phase === 'spot') { modeLandFit(top.concat([step, el]), [acts, msg || el]); return; }
+    if (v.phase === 'spot') { modeLandFit(top.concat([step, msg, el]), [acts, el]); return; }
     if (v.phase === 'after' || v.phase === 'done') {
       var side = $('find-side');
       modeLandFit([msg && step && (msg.compareDocumentPosition(step) & 4) ? msg : step], [acts, modeMain()], { clean: true, next: [[[step], [acts, modeMain()]], [[side, side && side.lastElementChild, $('find-next-note')], [modeMain()]]] });
@@ -48457,6 +48475,12 @@ StepCheckBoot.add("app.js", (function () {
     if (!v || !out.changed) return;
     fmRender(v.phase === 'say' ? '#find-words' : '#find-step');
     fmAnnounce(out);
+  }
+  function fmSkip() {
+    var out = fmSend({ type: 'skip' });
+    if (!out.changed) return;
+    FMS.words = '';
+    fmRender('#find-step');
   }
   function fmFix() {
     var inp = $('find-fix'), v0 = fmView();
@@ -48598,6 +48622,8 @@ StepCheckBoot.add("app.js", (function () {
   var FM_AGAIN = { 'find-pick-again': 1, 'find-fix-again': 1 };
   function renderFindRound(box, v) {
     var X = fmProblem(v), p = X.p, n = v.slip, over = v.phase === 'after' || v.phase === 'done';
+    var m = FMS.note || v.message, words = m ? fmWords(m) : '';
+    var msg = words && (over || fmSafe(v, words)) ? modeNote('p', FM_GOOD[m.key] ? 'yes' : FM_AGAIN[m.key] ? 'again' : 'note', { id: 'find-msg', 'data-key': m.key }, words) : null;
     box.setAttribute('data-phase', v.phase); box.setAttribute('data-item', v.item); box.setAttribute('data-skill', v.skill);
     box.appendChild(modeHead({ name: t('find-title'), title: h('span', { id: 'find-intro', text: t('find-intro') }), id: 'find-title', side: fmProjectorButton() }));
     var prob = h('p', { class: 'problem-line mode__problem', id: 'find-problem' });
@@ -48607,7 +48633,7 @@ StepCheckBoot.add("app.js", (function () {
     if (!v.word) mathBreaks(prob);
     box.appendChild(prob);
     add(box, raSlot('find', 'speak-find'));
-    if (v.phase === 'spot') box.appendChild(findStepHead(1, t('find-step-1')));
+    if (v.phase === 'spot') { box.appendChild(findStepHead(1, t('find-step-1'))); add(box, msg); }
     var ol = h('ol', { class: 'find-lines', id: 'find-lines', 'aria-labelledby': 'find-intro' });
     var upTo = v.phase === 'say' || v.phase === 'fix' || over;
     v.lines.forEach(function (L) {
@@ -48628,16 +48654,10 @@ StepCheckBoot.add("app.js", (function () {
     });
     if (v.phase === 'spot') fmArrows(ol, 'button.find-line');
     box.appendChild(ol);
-    var m = FMS.note || v.message, words = m ? fmWords(m) : '';
-    var msg = words && (over || fmSafe(v, words)) ? modeNote('p', FM_GOOD[m.key] ? 'yes' : FM_AGAIN[m.key] ? 'again' : 'note', { id: 'find-msg', 'data-key': m.key }, words) : null;
     var pace = fmPaceOn();
     var stop = pace ? h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', 'data-pace': 'true', onclick: function () { fmPaceBack(true); } }, t('ss-pace-back'))
       : h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-stop', onclick: function () { fmBack(true); } }, t('find-stop-btn'));
-    if (v.phase === 'spot') {
-      if (msg) box.appendChild(msg);
-      box.appendChild(modeActs(stop));
-      return;
-    }
+    if (v.phase === 'spot') { box.appendChild(modeActs(stop)); return; }
     var praise = !!(msg && FM_GOOD[m.key]);
     var asking = v.phase === 'label';
     var xpLine = asking && FMS.xp && v.spotted && fmSafe(v, t('find-xp', { n: FMS.xp })) ? h('p', { class: 'find-xp', id: 'find-xp' }, icon('star'), h('span', { text: t('find-xp', { n: FMS.xp }) })) : null;
@@ -48665,7 +48685,8 @@ StepCheckBoot.add("app.js", (function () {
       ta.addEventListener('input', function () { FMS.words = ta.value; });
       box.appendChild(ta);
       box.appendChild(h('p', { class: 'field-note', id: 'find-say-note', text: t('find-say-note') }));
-      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-say-go', onclick: fmSay }, t('find-say-btn')), stop));
+      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-say-go', onclick: fmSay }, t('find-say-btn')),
+        h('button', { type: 'button', class: 'btn btn--quiet', id: 'find-say-skip', onclick: fmSkip }, t('find-say-skip')), stop));
       return;
     }
     if (FMS.words.trim()) box.appendChild(modeYours('find-said', t('find-said-label'), FMS.words.trim()));
@@ -48694,12 +48715,12 @@ StepCheckBoot.add("app.js", (function () {
     box.appendChild(plane ? h('div', { class: 'look-done' }, doneHead, plane) : doneHead);
     if (msg && !praise) box.appendChild(msg);
     var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
+    if (mv) box.appendChild(h('p', { class: 'mode__lede', id: 'find-move', text: mv }));
     var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;
     box.appendChild(h('div', { class: 'find-side', id: 'find-side', role: 'group', 'aria-labelledby': 'find-step', 'data-shown': side.shown ? 'true' : 'false' },
       h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(side.slip.line, X.text)),
-        mv ? h('p', { class: 'find-side__move', text: mv }) : null, h('p', { class: 'find-side__what', text: fmLabel(v, side.slip.mistake, true) })),
-      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine, X.text)),
-        mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
+        h('p', { class: 'find-side__what', text: fmLabel(v, side.slip.mistake, true) })),
+      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine, X.text)))));
     fmPicture(box, v, X);
     if (pace) {
       box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pace-back', onclick: function () { fmPaceBack(false); } }, t('ss-pace-back'))));

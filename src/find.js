@@ -57,8 +57,9 @@
  *   view(state) -> plain data for the page       record(state) -> one row for the teacher view (ids and counts only)
  *   teacherSummary(rows) -> the tutor view's rows and one English line;  spottedBySkill(rows) -> { skill: n }
  * Events: { type: 'tap', line } (0-based) | { type: 'pick', id } | { type: 'say', words: n } (the page counts the words;
- * the words themselves never reach this module) | { type: 'hint' } | { type: 'fix', text } | { type: 'show' } ("Show me
- * how") | { type: 'next' } | { type: 'stop' }. An event that does not fit the phase changes nothing.
+ * the words themselves never reach this module) | { type: 'skip' } ("Skip this step": past the own-words step with none
+ * said, step Q13) | { type: 'hint' } | { type: 'fix', text } | { type: 'show' } ("Show me how") | { type: 'next' } |
+ * { type: 'stop' }. An event that does not fit the phase changes nothing.
  * Phases: 'spot' -> 'label' -> 'say' -> 'fix' -> 'after' -> 'done'.
  * Effects: { type: 'say', key, params } (a find- key of src/strings.js) | { type: 'spotted', xp: true } (only when the
  * first tap is the slip line, on an item not seen before this visit) | { type: 'marked', line } | { type: 'label', right, shown } | { type: 'hint', mistake,
@@ -405,7 +406,7 @@
       // line now is not spotting it
       again: !!opts.again, taps: [], others: 0, spotted: false, marked: false,
       choices: choices(it, seed, opts), picks: [], labelRight: false, labelFirst: false, labelShown: false,
-      said: false, words: 0,
+      said: false, words: 0, skipped: false,
       hint: false, fixTries: 0, fixed: false, shown: false,
       // the page may hand over the fresh problem it chose (null: none); left out, it is worked out here
       fresh: opts.fresh !== undefined ? (opts.fresh ? copy(opts.fresh) : null) : fresh(it, { seed: seed, exclude: opts.exclude, problems: opts.problems }),
@@ -480,6 +481,18 @@
       return out();
     }
 
+    // "Skip this step" (step Q13): the words are never graded or sent, so a student who has none goes on. Nothing is said:
+    // the next step's heading says what to do
+    if (ev.type === 'skip') {
+      if (s.phase !== 'say') return same;
+      s.words = 0;
+      s.said = false;
+      s.skipped = true;
+      s.phase = 'fix';
+      s.last = null;
+      return out();
+    }
+
     if (ev.type === 'hint') {
       if (s.phase !== 'fix') return same;
       s.hint = true;
@@ -504,8 +517,8 @@
       s.fixTries++;
       if (s.fixTries >= s.limits.fixes) {
         s.shown = true;
+        s.last = null;   // (the end's heading, "Line n, side by side", says it)
         fx.push({ type: 'side-by-side' });
-        fx.push(say('find-fix-shown', { n: n }));
         toAfter();
         return out();
       }
@@ -516,8 +529,8 @@
     if (ev.type === 'show') {
       if (s.phase !== 'fix') return same;
       s.shown = true;
+      s.last = null;
       fx.push({ type: 'side-by-side' });
-      fx.push(say('find-fix-shown', { n: n }));
       toAfter();
       return out();
     }
@@ -562,7 +575,7 @@
       v.label = { open: state.phase === 'label', n: n, done: resolved, mistake: resolved ? it.mistake : null, first: state.labelFirst, shown: state.labelShown,
         triesLeft: state.phase === 'label' ? Math.max(0, state.limits.picks - state.picks.length) : 0 };
     }
-    if (state.phase === 'say' || state.phase === 'fix' || over) v.say = { open: state.phase === 'say', n: n, said: state.said, words: state.words };
+    if (state.phase === 'say' || state.phase === 'fix' || over) v.say = { open: state.phase === 'say', n: n, said: state.said, words: state.words, skipped: !!state.skipped };
     if (state.phase === 'fix' || over) {
       v.fix = { open: state.phase === 'fix', n: n, p: it.slip, tries: state.fixTries, triesLeft: state.phase === 'fix' ? Math.max(0, state.limits.fixes - state.fixTries) : 0,
         hint: { mistake: it.mistake, field: 'question', used: state.hint }, fixed: state.fixed, shown: state.shown };
@@ -583,7 +596,7 @@
     var it = state.item;
     return { item: it.id, skill: it.skill, mistake: it.mistake, phase: state.phase, again: !!state.again, spotted: !!state.spotted, found: state.taps.indexOf(it.slip) >= 0, marked: !!state.marked, otherTaps: state.others,
       label: state.labelRight ? (state.labelFirst ? 'first' : 'second') : state.labelShown ? 'shown' : 'none',
-      said: !!state.said, words: state.words, hint: !!state.hint, fixTries: state.fixTries,
+      said: !!state.said, words: state.words, skipped: !!state.skipped, hint: !!state.hint, fixTries: state.fixTries,
       fixed: state.fixed ? 'alone' : state.shown ? 'shown' : 'no', fresh: state.opened ? state.fresh.id : null, stopped: !!state.stopped };
   }
   function spottedBySkill(rows) {
@@ -612,7 +625,7 @@
       out.rows.push({ problem: r.item, skill: r.skill, mistake: r.mistake, mistakeLabel: D.mistakeById(r.mistake).label,
         spotted: r.again ? 'seen before this visit' : r.spotted ? 'yes, first tap' : r.found ? 'yes, after another tap' : r.marked ? 'no, the line was marked' : 'not reached',
         label: r.label === 'first' ? 'first pick' : r.label === 'second' ? 'second pick' : r.label === 'shown' ? 'shown' : 'not reached',
-        ownWords: r.said ? r.words + (r.words === 1 ? ' word' : ' words') : 'none',
+        ownWords: r.said ? r.words + (r.words === 1 ? ' word' : ' words') : r.skipped ? 'skipped' : 'none',
         fixed: r.fixed === 'alone' ? 'yes' + (r.fixTries ? ', after ' + r.fixTries + (r.fixTries === 1 ? ' try' : ' tries') : '') + (r.hint ? ', with the hint' : '') : r.fixed === 'shown' ? 'no, shown how' : 'no' });
     });
     out.mistakes = order.map(function (id) { return by[id]; });
