@@ -12364,8 +12364,10 @@
   }
   // the window a picture of the given points and functions needs (the `graph.window` config: room past the points,
   // the smallest width), as whole numbers
-  function grWindow(pts, cfg) {
-    var pad = cfg && cfg.window ? cfg.window.pad : 0, min = cfg && cfg.window ? cfg.window.min : 0;
+  // named (step R6's review): every graph of the picture is told by points the problem names ("the line through (1, −4) and
+  // (4, −13)"): the window holds those points with `named` squares to spare, and nothing worked out from them
+  function grWindow(pts, cfg, named) {
+    var pad = cfg && cfg.window ? (named && cfg.window.named != null ? cfg.window.named : cfg.window.pad) : 0, min = cfg && cfg.window ? cfg.window.min : 0;
     var xs = pts.map(function (p) { return p.x; }).filter(isFinite).concat([0]), ys = pts.map(function (p) { return p.y; }).filter(isFinite).concat([0]);
     var w = { xmin: Math.floor(Math.min.apply(null, xs)) - pad, xmax: Math.ceil(Math.max.apply(null, xs)) + pad, ymin: Math.floor(Math.min.apply(null, ys)) - pad, ymax: Math.ceil(Math.max.apply(null, ys)) + pad };
     if (w.xmax - w.xmin < min) { var gx = Math.ceil((min - (w.xmax - w.xmin)) / 2); w.xmin -= gx; w.xmax += gx; }
@@ -12380,11 +12382,17 @@
     else d.expr = F.rule;
     d.domain = F.dom.map(function (iv) { return { lo: iv.lo, hi: iv.hi, loIn: iv.loIn, hiIn: iv.hiIn }; });
     d.ends = grEnds(F).map(function (e) { return { x: e.x, y: e.y, closed: e.closed }; });
+    if (grNamed(F)) d.named = grNamed(F).map(function (p) { return { x: p.x, y: p.y }; });
     return d;
   }
-  // points a picture of F should take in: its given ends and points, its vertex, a few values near 0
+  // the points the problem's own words name for a graph ("the line through (0, 4) and (3, 8)", "the parabola with vertex
+  // (2, 5) through (3, 4)"), or null: the picture marks these and no other (never one the student has to find)
+  function grNamed(F) { return F.through || F.given || null; }
+  // points a picture of F should take in: the points the problem names for it; else its given ends and points, its
+  // vertex, a few values near 0
   function grSpan(F) {
     var pts = [];
+    if (grNamed(F)) return grNamed(F).slice();
     if (F.kind === 'points') return F.pts.slice();
     grEnds(F).forEach(function (e) { pts.push(e); });
     grTurns(F).forEach(function (x) { if (isFinite(F.f(x))) pts.push({ x: x, y: F.f(x) }); });
@@ -12635,7 +12643,8 @@
       (P.graph.draw.points || []).forEach(function (p) { pts.push(p); });
       if (P.graph.draw.table) P.graph.draw.table.xs.forEach(function (x, i) { P.graph.draw.table.names.forEach(function (n) { pts.push({ x: x, y: P.graph.draw.table.cols[n][i] }); }); });
       (P.graph.draw.optionsF || []).forEach(function (o) { o.fns.forEach(function (F) { pts = pts.concat(grSpan(F)); }); });
-      P.graph.draw.window = grWindow(pts, cfg);
+      var drawn = (P.graph.draw.fnsF || []).concat.apply(P.graph.draw.fnsF || [], (P.graph.draw.optionsF || []).map(function (o) { return o.fns; }));
+      P.graph.draw.window = grWindow(pts, cfg, drawn.length > 0 && !P.graph.draw.table && drawn.every(grNamed));
       P.graph.draw.fns = (P.graph.draw.fnsF || []).map(grDrawFn);
       if (P.graph.draw.optionsF) P.graph.draw.options = P.graph.draw.optionsF.map(function (o) { return { letter: o.letter, fns: o.fns.map(grDrawFn) }; });
       delete P.graph.draw.fnsF; delete P.graph.draw.optionsF;

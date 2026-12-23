@@ -338,12 +338,37 @@ async function checkupToDone(page) {
 }
 // "Today's session", worked to its closing screen: the Learn step's Next, each problem's bank solution, Next
 // `stopAt`: a selector to stop at as soon as it is on the page (a solved problem inside the session)
+// "In your own words" and "What is it asking?": the words skipped, then each answer until the sheet opens
+async function pastAsking(page) {
+  for (let i = 0; i < 14 && !(await vis(page, '#line-0')); i++) {
+    if (await vis(page, '#ask-words-skip')) await page.click('#ask-words-skip');
+    else if (await vis(page, '#ask-pick-go')) await page.click('#ask-pick-go');
+    else {
+      const id = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('[id^="ask-ch-"]')).find((e) => e.getClientRects().length && !e.disabled && e.getAttribute('aria-disabled') !== 'true'); return b ? b.id : null; });
+      if (id) await page.click('#' + id);
+    }
+    await page.waitForTimeout(150);
+  }
+}
+// the session as a student reaches it, with no opt-out: the opening check-up to its done screen, then its one button
+// (step R6's review: pictures of a session opened any other way missed what the asking steps showed)
+async function shippedSession(page) { await page.waitForSelector('#qc-can'); await checkupToDone(page); await page.click('#qc-go'); await page.waitForSelector('#ss-learn-go'); await page.waitForTimeout(300); }
+async function shippedPractice(page) { await shippedSession(page); await page.click('#ss-learn-go'); await page.waitForSelector('#ss-step-title[data-step="practice"]'); await page.waitForTimeout(300); }
+async function shippedSlip(page) { await shippedPractice(page); await pastAsking(page); await page.fill('#line-1', '99'); await page.click('#btn-check'); await page.waitForSelector('#row-1.is-wrong'); await page.waitForTimeout(500); }
+async function shippedExit(page) { await shippedSession(page); await sessionToEnd(page, 90000, '#ss-step-title[data-step="exit"]'); await pastAsking(page); await page.waitForTimeout(400); }
+async function shippedExitMiss(page) {
+  await shippedExit(page);
+  const sol = byId[await page.getAttribute('#ss-step-title', 'data-key')].solution;
+  await typeLines(page, sol.slice(0, -1).concat(['99'])); await page.click('.ss-sure__btn'); await page.click('#btn-check'); await page.waitForSelector('#ss-exit-verdict'); await page.waitForTimeout(500);
+  return sol;
+}
 async function sessionToEnd(page, budgetMs, stopAt) {
   const t0 = Date.now();
   for (let i = 0; i < 40; i++) {
     if (Date.now() - t0 > budgetMs) throw new Error('the session did not end within ' + Math.round(budgetMs / 1000) + ' s (step ' + i + ')');
     if (await vis(page, '#ss-close-title')) return;
     if (stopAt && await vis(page, stopAt)) return;
+    if (await vis(page, '#ask-words-skip') || await vis(page, '#ask-pick-title')) { await pastAsking(page); continue; }   // the asking steps of a story, as shipped
     if (await vis(page, '#ss-next-fb')) { await page.click('#ss-next-fb'); await page.waitForTimeout(250); continue; }
     if (await vis(page, '#ss-learn-go')) { await page.click('#ss-learn-go'); await page.waitForTimeout(250); continue; }
     if (await vis(page, '#ss-finish')) { await page.click('#ss-finish'); await page.waitForTimeout(250); continue; }
@@ -370,10 +395,10 @@ async function sessionToEnd(page, budgetMs, stopAt) {
 const S = [];
 const add = (s) => S.push(Object.assign({ looks: DEFAULT_LOOKS, opts: {} }, s));
 
-add({ name: 'checkup-first', screen: 'Skill tree tab, opening check-up', state: 'the opening quick check-up\'s first card (no tabs, no skip)',
+add({ name: 'checkup-first', landed: true, screen: 'Skill tree tab, opening check-up', state: 'the opening quick check-up\'s first card (no tabs, no skip)',
   how: 'page load (diagnostic.openOnLoad as built)', opts: { openCheckup: true },
   run: async (page) => { await page.waitForSelector('#qc-open-title'); } });
-add({ name: 'checkup-question', screen: 'Skill tree tab, opening check-up', state: 'the question after "I can do this" (with the asking steps, as built)',
+add({ name: 'checkup-question', landed: true, screen: 'Skill tree tab, opening check-up', state: 'the question after "I can do this" (with the asking steps, as built)',
   how: 'page load, #qc-can on each card until the question shows (the first card is a warm-up)', opts: { openCheckup: true },
   run: async (page) => {
     await page.waitForSelector('#qc-can');
@@ -381,7 +406,7 @@ add({ name: 'checkup-question', screen: 'Skill tree tab, opening check-up', stat
     for (let i = 0; i < 6 && await page.$('#qc-can'); i++) { await page.click('#qc-can'); await page.waitForTimeout(150); }
     await page.waitForSelector('#qc-answer, #qc-notsure-yet');
   } });
-add({ name: 'checkup-done', screen: 'Skill tree tab, opening check-up', state: 'the check-up\'s done screen ("Your starting point")',
+add({ name: 'checkup-done', landed: true, screen: 'Skill tree tab, opening check-up', state: 'the check-up\'s done screen ("Your starting point")',
   how: 'page load, then #qc-new on every card (#qc-notsure-yet / #qc-skip / #qc-next where those show) until #qc-done', opts: { openCheckup: true },
   run: async (page) => { await page.waitForSelector('#qc-can'); await checkupToDone(page); } });
 
@@ -518,15 +543,47 @@ for (const n of [3, 10]) add({ name: 'tree-rocket-' + n, screen: 'Skill tree tab
 add({ name: 'tree-locked', screen: 'Skill tree tab', state: 'a region where nothing can be practiced yet: what opens it, with a way in', how: 'NO_OPEN_CHECKUP; #branch-quadratics', looks: LAPTOP,
   run: async (page) => { await showTree(page); await toHash(page, '#branch-quadratics'); await page.evaluate(() => window.scrollTo(0, 0)); } });
 
-add({ name: 'session-learn', screen: 'Practice tab, "Today\'s session"', state: 'today\'s session started: its Learn step', how: 'NO_OPEN_CHECKUP; #ss-start',
-  run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-line'); await page.waitForTimeout(300); } });
-add({ name: 'session-closing', focus: '#ss-close-title', screen: 'Practice tab, "Today\'s session"', state: 'today\'s session\'s closing screen', how: 'NO_OPEN_CHECKUP + NO_ASKING (its story problems go straight to the sheet); #ss-start; each step: #ss-learn-go / #ss-next / #ss-finish, or the bank solution typed + Check + #ss-next-fb, until #ss-close-title (90 s budget)',
-  opts: { noAsking: true }, run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-line'); await sessionToEnd(page, 90000); } });
+// (the session's pictures are taken as a student gets there: no opt-out, the asking steps on)
+const AS_SHIPPED = 'the page as shipped: the opening check-up ("New to me" on every card), #qc-go';
+add({ name: 'session-learn', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'today\'s session started: its Learn step', how: AS_SHIPPED, opts: { openCheckup: true },
+  run: async (page) => { await shippedSession(page); } });
+add({ name: 'session-asking', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'a session\'s first practice problem as it opens: "In your own words" over the sheet that waits', how: AS_SHIPPED + ', #ss-learn-go', opts: { openCheckup: true },
+  run: async (page) => { await shippedPractice(page); } });
+add({ name: 'session-slip', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'the first practice problem after a slip on line 2', how: AS_SHIPPED + ', #ss-learn-go, past the asking steps, "99" in line 2, Check', opts: { openCheckup: true },
+  run: async (page) => { await shippedSlip(page); } });
+add({ name: 'session-hint', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'the same slip with hint 1', how: 'as session-slip, then [data-fk=pm-hint]', opts: { openCheckup: true },
+  run: async (page) => { await shippedSlip(page); await page.click('[data-fk="pm-hint"], [data-fk="look-hint"]'); await page.waitForSelector('[data-fk="hint-1"]'); await page.waitForTimeout(600); } });
+add({ name: 'session-exit-miss', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'the last question after a first Check that is not right yet', how: 'as session-exit, a last line of "99", a "how sure" pick, Check', opts: { openCheckup: true },
+  run: async (page) => { await shippedExitMiss(page); } });
+add({ name: 'session-exit-fixed', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'the last question, fixed: the band says so, "Finish today\'s session" right under it', how: 'as session-exit-miss, then the right last line, Check', opts: { openCheckup: true },
+  run: async (page) => { const sol = await shippedExitMiss(page); await page.fill('#line-' + (sol.length - 1), sol[sol.length - 1]); await page.click('#btn-check'); await page.waitForSelector('#feedback-body .solved-band'); await page.waitForTimeout(600); } });
+add({ name: 'session-closing', landed: true, focus: '#ss-close-title', screen: 'Practice tab, "Today\'s session"', state: 'today\'s session\'s closing screen', how: AS_SHIPPED + '; each step: #ss-learn-go / the asking steps / #ss-next / #ss-finish, or the bank solution typed + Check + #ss-next-fb, until #ss-close-title (90 s budget)',
+  opts: { openCheckup: true }, run: async (page) => { await shippedSession(page); await sessionToEnd(page, 90000); } });
+add({ name: 'checkup-anyway', landed: true, screen: 'Skill tree tab, opening check-up', state: '"Want to try one anyway?" after "New to me" on the first card', how: 'page load, #qc-new', opts: { openCheckup: true },
+  run: async (page) => { await page.waitForSelector('#qc-new'); await page.click('#qc-new'); await page.waitForSelector('#qc-skip'); await page.waitForTimeout(300); } });
 
+// step R6: the check-up's graph card and its question (the quick check-up started on the graphs chain, for the picture),
+// a session's practice problem under its bar, the last question, and a "Quick review" question
+const GRAPH_FIRST = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.diagnostic && v.diagnostic.quick) v.diagnostic.quick.branches = ["linear-functions", "functions"]; if (prev && prev.set) prev.set(v); else c = v; } }); })();';
+add({ name: 'checkup-graph', landed: true, screen: 'Skill tree tab, opening check-up', state: 'a check-up card with a graph (the first card when the check-up starts on the graphs chain)',
+  how: 'page load with diagnostic.quick.branches = ["linear-functions", "functions"] (for the picture)', opts: { openCheckup: true, init: GRAPH_FIRST },
+  run: async (page) => { await page.waitForSelector('#qc-can'); await page.waitForSelector('#tree-diag svg.vz--given', { timeout: 8000 }); await page.waitForTimeout(200); } });
+add({ name: 'checkup-graph-question', landed: true, screen: 'Skill tree tab, opening check-up', state: 'the graph card\'s question after "I can do this"',
+  how: 'as checkup-graph, then #qc-can', opts: { openCheckup: true, init: GRAPH_FIRST },
+  run: async (page) => { await page.waitForSelector('#qc-can'); await page.click('#qc-can'); await page.waitForSelector('#qc-notsure-yet, #qc-ask'); await page.waitForTimeout(300); } });
+add({ name: 'session-practice', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'the sheet of a session\'s first practice problem, line 1 done for the student (nothing checked yet)',
+  how: AS_SHIPPED + ', #ss-learn-go, past the asking steps', opts: { openCheckup: true },
+  run: async (page) => { await shippedPractice(page); await pastAsking(page); await page.waitForTimeout(400); } });
+add({ name: 'session-exit', landed: true, screen: 'Practice tab, "Today\'s session"', state: 'the session\'s last question, "One more on your own" (nothing checked yet)',
+  how: 'as session-closing, stopped when the step is "exit"', opts: { openCheckup: true },
+  run: async (page) => { await shippedExit(page); } });
+add({ name: 'review-question', landed: true, screen: 'Skill tree tab, "Quick review"', state: 'a "Quick review" question (a save code with 10 done skills loaded)',
+  how: 'NO_OPEN_CHECKUP; save code ' + CODE_10 + ' loaded on the tree tab; #rv-start',
+  run: async (page) => { await loadCode(page, CODE_10); await page.waitForSelector('#rv-start', { timeout: 8000 }); await page.click('#rv-start'); await page.waitForSelector('#rv-answer'); await page.waitForTimeout(300); } });
 // step R5: a problem solved inside the session (the band, the session's own Next under it)
 add({ name: 'session-solved', landed: true, focus: '#feedback-body .solved-band', screen: 'Practice tab, "Today\'s session"', state: 'a problem solved inside today\'s session: the solved band with the session\'s Next under it',
-  how: 'as session-closing, stopped at the first solved problem (.solved-band with #ss-next-fb)', opts: { noAsking: true },
-  run: async (page) => { await page.click('#ss-start'); await page.waitForSelector('#ss-line'); await sessionToEnd(page, 90000, '#feedback-body .solved-band'); await page.waitForTimeout(600); } });
+  how: 'as session-closing, stopped at the first solved problem (.solved-band with #ss-next-fb)', opts: { openCheckup: true },
+  run: async (page) => { await shippedSession(page); await sessionToEnd(page, 90000, '#feedback-body .solved-band'); await page.waitForTimeout(600); } });
 // step R5: a finished skill's own block. The picture uses a done rule of one solve (the real rule needs three, a mixed
 // one and a later one: no first visit ever sees this block), so one typed problem finishes its skill.
 const ONE_SOLVE_DONE = '(() => { const prev = Object.getOwnPropertyDescriptor(window, "StepCheckTreeConfig"); let c; Object.defineProperty(window, "StepCheckTreeConfig", { configurable: true, get() { return prev && prev.get ? prev.get() : c; }, set(v) { if (v && v.progress) { v.progress.done.problems = 1; v.progress.done.explanation.need = false; v.progress.done.varied.need = 0; v.progress.done.spaced.need = 0; } if (prev && prev.set) prev.set(v); else c = v; } }); })();';
@@ -561,7 +618,7 @@ add({ name: 'find-picked', focus: '#find-msg', screen: 'Practice tab, "Find the 
     await page.waitForTimeout(400);
   } });
 
-add({ name: 'regents', focus: '#rg-title', screen: 'Practice tab, Regents practice', state: 'a Regents practice question', how: 'NO_OPEN_CHECKUP; save code ' + CODE_10 + ' (10 done skills) loaded on the tree tab; #rg-start',
+add({ name: 'regents', landed: true, focus: '#rg-title', screen: 'Practice tab, Regents practice', state: 'a Regents practice question', how: 'NO_OPEN_CHECKUP; save code ' + CODE_10 + ' (10 done skills) loaded on the tree tab; #rg-start',
   run: async (page) => { await loadCode(page, CODE_10); await openDetails(page, 'tree-more'); await page.waitForSelector('#rg-start', { state: 'attached' }); await page.click('#rg-start'); await page.waitForSelector('#rg-title'); await page.waitForTimeout(300); } });
 add({ name: 'display', screen: 'header, Display panel', state: 'the Display panel open', how: 'NO_OPEN_CHECKUP; #display-toggle',
   run: async (page) => { await page.click('#display-toggle'); await page.waitForSelector('#dp-title'); } });
