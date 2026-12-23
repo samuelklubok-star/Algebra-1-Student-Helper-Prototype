@@ -133,4 +133,4 @@ Decided in the brief, for the steps still to come (each takes effect when its st
 - **R5b, on a phone the save code's box can sit below the first window when a skill finishes.** The block is taller than the window there; the page lands on the band, the block's heading and its chip, as the review asked, and the box is the block's last part.
 - **R5b, while the band's "Next" is on the page the session's box shows no "Next" of its own.** Two buttons with the same word stood in one window.
 - **R5b, "See what you found" is drawn at the picture's own size:** chips 28 px tall (26 px wide for a one-letter chip) with 15 px labels. Making the chip wider than its own size would change every balance picture in the app, so it was left.
-- **R5b, the page's size was not recorded again:** it is 12.8 KB over the size R5 recorded, inside the 50 KB allowed.
+- **R5b, the page's size was not recorded again:** it is about 15 KB over the size R5 recorded (with main's second rounding step merged in), inside the 50 KB allowed.
