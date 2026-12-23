@@ -1941,6 +1941,10 @@
     var ih = window.innerHeight || document.documentElement.clientHeight, top = start.getBoundingClientRect().top, bottom = end.getBoundingClientRect().bottom;
     var row = r && r.ok && r.firstWrong >= 0 ? $('row-' + r.firstWrong) : null;
     if (ih && row && ssHasTab() && bandOn()) { if (!noteBetween(row, end)) row.scrollIntoView({ block: 'start' }); return; }   // (a line and a note too tall for the window: the line first)
+    // another way to practice has the sheet ("Trail", step R8): its card is over the sheet, so the line can be far down the
+    // page. The coach's card is put level with its line (or under it) first, then the two come into the window together;
+    // the line leads when they do not fit
+    if (ih && row && $('view-practice').hasAttribute('data-way')) { marginPlace(); modeLand(row, end, { lead: true }); return; }
     if (!ih || (top >= 0 && bottom <= ih)) return;
     if (row && bottom - row.getBoundingClientRect().top <= ih) { row.scrollIntoView({ block: 'start' }); return; }
     if (bottom - top <= ih) end.scrollIntoView({ block: 'end' });
@@ -1965,12 +1969,14 @@
   // session's bar) or bottom (Check my work): the page moves the least it can, up to 90 px, so that both edges fall
   // between things (step R6's review). `must`: the elements in the window now that have to stay in it. A cut control
   // weighs more than a cut line of words when no place is free of both.
-  function landClean(must) {
-    var work = $('work'), stage = $('ss-stage'), host = work && !work.hidden && work.getClientRects().length ? work : stage && !stage.hidden ? stage : null;
+  // `card`, `bar`: another card than the sheet, whose words the window's own top must not cut either, and the row stuck at
+  // its foot (step R8: the other ways to practice, the end of a Regents set)
+  function landClean(must, card, bar) {
+    var work = $('work'), stage = $('ss-stage'), host = card || (work && !work.hidden && work.getClientRects().length ? work : stage && !stage.hidden ? stage : null);
     if (!host || !window.scrollBy || !document.createRange) return;
     pinSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, foot = work && work.classList.contains('is-pinned') ? footCover() : 0, lo = topCover(), hi = ih - foot, boxes = [], keep = [], i;
-    var pinned = checkOrNext(), prow = pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
+    var ih = window.innerHeight || document.documentElement.clientHeight, foot = bar ? Math.ceil(bar.getBoundingClientRect().height) : work && work.classList.contains('is-pinned') ? footCover() : 0, lo = card ? stuck('#regents:not([hidden]) .rg-bar') : topCover(), hi = ih - foot, boxes = [], keep = [], i;
+    var pinned = checkOrNext(), prow = bar ? bar : pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
     var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || !!e.closest('.sr-only, svg'); };
     Array.prototype.forEach.call(host.querySelectorAll('button:not(.gl-term):not(.row-del), input, textarea, summary, .row'), function (e) {
       if (skip(e)) return;
@@ -1987,7 +1993,7 @@
     (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
     var cuts = function (dy) {
       var n = 0;
-      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy; if ((lo && a < lo - 1 && b > lo + 1) || (foot && a < hi - 1 && b > hi + 1)) n += boxes[i][2]; }
+      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy; if (((lo || card) && a < lo - 1 && b > lo + 1) || (foot && a < hi - 1 && b > hi + 1)) n += boxes[i][2]; }
       return n;
     };
     var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + 1; }); };
@@ -10047,6 +10053,7 @@
     var card = from || modeCard(), end = to && to.getClientRects().length ? to : null, o = opts || {};
     modeTurn();
     if (!card || !card.getClientRects().length || !window.scrollBy) return;
+    checkLook();   // (which button is filled, before anything is measured: the session's strip over the card can change its height with it)
     stickSync();
     var ih = window.innerHeight || document.documentElement.clientHeight, lo = Math.max(topCover(), stuck('#regents:not([hidden]) .rg-bar')) + 8, hi = ih - footCover() - 12;
     var a = card.getBoundingClientRect().top, z = end ? end.getBoundingClientRect().bottom : a, fits = z - a <= hi - lo, dy = 0;
@@ -10054,6 +10061,7 @@
     if (z - dy > hi) dy = fits || !o.lead ? z - hi : a - lo;
     if (Math.abs(dy) > 1) window.scrollBy(0, Math.round(dy));
     if ($('work') && !$('work').hidden) landClean([from || null, end]);   // (nothing cut in two by the pinned Check)
+    else if (Math.abs(dy) > 1) landClean([end], modeCard());   // (nor by the window's top, or a question's pinned row there)
     pinSoon();
   }
   // One press answers one step (the check-up's rule, qcGuard, with its wait: diagnostic.quick.pressGuardMs). A press here
@@ -13140,7 +13148,7 @@
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); useCustom(input.value); } });
     // (the button is filled while there is nothing to check yet: Check my work waits then, ownWaitSync)
     box.appendChild(h('div', { class: 'own-row' }, input,
-      h('button', { type: 'button', class: 'btn btn--primary', id: 'own-use', onclick: function () { useCustom(input.value); } }, confirming ? t('own-yes') : t('custom-use'))));
+      h('button', { type: 'button', class: confirming || !state.custom ? 'btn btn--primary' : 'btn btn--ghost', id: 'own-use', onclick: function () { useCustom(input.value); } }, confirming ? t('own-yes') : t('custom-use'))));
     if (read && read.ok) box.appendChild(h('p', { class: 'own-reading', id: 'own-reading' }, h('span', { class: 'mode__yours-label', text: t('own-reading') + ' ' }), h('span', { class: 'own-reading__math' }, problemNodes(O.text.trim()))));
     var msg = h('div', { id: 'own-msg', class: 'own-msg' });
     if (O.error) {
@@ -13819,6 +13827,8 @@
     stickSync();
     if (sec && window.scrollBy) window.scrollBy(0, Math.round(sec.getBoundingClientRect().top));   // (the set's row sticks inside the panel, so the panel's own top is the place)
     if (tt) tt.focus({ preventScroll: true });
+    var end = sec && sec.getAttribute('data-phase') === 'end' ? $('rg-nav') : null;
+    if (end && Math.abs(end.getBoundingClientRect().bottom - (window.innerHeight || 0)) < 2) landClean([tt], sec, end);   // (its row of actions is stuck to the window's bottom: nothing cut in two by it)
     modeTurn();
   }
   // the lines typed for a question go with it when the sheet moves on to something else (resetWork calls this first),

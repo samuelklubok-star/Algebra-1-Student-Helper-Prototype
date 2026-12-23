@@ -2236,7 +2236,7 @@ a { color: var(--go-ink); }
 #work { --text-edge: calc(var(--gutter) + .5rem); }
 #work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-start: calc(var(--text-edge) - var(--box-in, 0px)); margin-inline-end: var(--space-5); }
 #work > .sheet-tools { --box-in: calc(var(--space-3) + 2px); }
-#work > .speak-area { --box-in: calc(var(--space-2) + 2px); }
+#work > .speak-area:has(button) { --box-in: calc(var(--space-2) + 2px); }
 #work > :is(.sample-undo, .boss-banner, .rg-tasks, .example-note, .which-pick, .ask, .sheet-tools, .gd, .explore-offer, .explore, .ss-sure, .check-row, .next-offer, .help-panel):not([hidden]) { margin-top: var(--space-3); }
 #work > .help-panel:empty { display: none; }
 #work > .help-panel { margin-inline: 0; padding: var(--space-4) var(--space-5) 0 var(--text-edge); border-top: 2px solid var(--rule); display: flex; flex-direction: column; gap: var(--space-4); }
@@ -2674,6 +2674,7 @@ a { color: var(--go-ink); }
   background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app .mode[hidden], #view-practice > #pick-panel[hidden] ~ #topic-body { display: none; }
 #view-practice > #topic-body { min-width: 0; }
+:root:has(#view-practice[data-way]:not([hidden])), :root:has(#view-practice[data-way]:not([hidden])) body { overflow-anchor: none; }
 @media (max-width: 39.99rem) {
   .page--app .mode { --text-edge: var(--space-4); --end-edge: var(--space-4); margin-inline: -16px; border-inline: 0; border-radius: 0; box-shadow: none; padding-bottom: var(--space-4); }
   .page--app .find-line__gut { gap: var(--space-2); padding-inline: var(--space-1); }
@@ -39079,6 +39080,7 @@ StepCheckBoot.add("app.js", (function () {
     var ih = window.innerHeight || document.documentElement.clientHeight, top = start.getBoundingClientRect().top, bottom = end.getBoundingClientRect().bottom;
     var row = r && r.ok && r.firstWrong >= 0 ? $('row-' + r.firstWrong) : null;
     if (ih && row && ssHasTab() && bandOn()) { if (!noteBetween(row, end)) row.scrollIntoView({ block: 'start' }); return; }
+    if (ih && row && $('view-practice').hasAttribute('data-way')) { marginPlace(); modeLand(row, end, { lead: true }); return; }
     if (!ih || (top >= 0 && bottom <= ih)) return;
     if (row && bottom - row.getBoundingClientRect().top <= ih) { row.scrollIntoView({ block: 'start' }); return; }
     if (bottom - top <= ih) end.scrollIntoView({ block: 'end' });
@@ -39096,12 +39098,12 @@ StepCheckBoot.add("app.js", (function () {
     return true;
   }
 
-  function landClean(must) {
-    var work = $('work'), stage = $('ss-stage'), host = work && !work.hidden && work.getClientRects().length ? work : stage && !stage.hidden ? stage : null;
+  function landClean(must, card, bar) {
+    var work = $('work'), stage = $('ss-stage'), host = card || (work && !work.hidden && work.getClientRects().length ? work : stage && !stage.hidden ? stage : null);
     if (!host || !window.scrollBy || !document.createRange) return;
     pinSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, foot = work && work.classList.contains('is-pinned') ? footCover() : 0, lo = topCover(), hi = ih - foot, boxes = [], keep = [], i;
-    var pinned = checkOrNext(), prow = pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
+    var ih = window.innerHeight || document.documentElement.clientHeight, foot = bar ? Math.ceil(bar.getBoundingClientRect().height) : work && work.classList.contains('is-pinned') ? footCover() : 0, lo = card ? stuck('#regents:not([hidden]) .rg-bar') : topCover(), hi = ih - foot, boxes = [], keep = [], i;
+    var pinned = checkOrNext(), prow = bar ? bar : pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - 100 && r.top < hi + 100; };
     var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || !!e.closest('.sr-only, svg'); };
     Array.prototype.forEach.call(host.querySelectorAll('button:not(.gl-term):not(.row-del), input, textarea, summary, .row'), function (e) {
       if (skip(e)) return;
@@ -39117,7 +39119,7 @@ StepCheckBoot.add("app.js", (function () {
     (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
     var cuts = function (dy) {
       var n = 0;
-      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy; if ((lo && a < lo - 1 && b > lo + 1) || (foot && a < hi - 1 && b > hi + 1)) n += boxes[i][2]; }
+      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy; if (((lo || card) && a < lo - 1 && b > lo + 1) || (foot && a < hi - 1 && b > hi + 1)) n += boxes[i][2]; }
       return n;
     };
     var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + 1; }); };
@@ -45682,6 +45684,7 @@ StepCheckBoot.add("app.js", (function () {
     var card = from || modeCard(), end = to && to.getClientRects().length ? to : null, o = opts || {};
     modeTurn();
     if (!card || !card.getClientRects().length || !window.scrollBy) return;
+    checkLook();
     stickSync();
     var ih = window.innerHeight || document.documentElement.clientHeight, lo = Math.max(topCover(), stuck('#regents:not([hidden]) .rg-bar')) + 8, hi = ih - footCover() - 12;
     var a = card.getBoundingClientRect().top, z = end ? end.getBoundingClientRect().bottom : a, fits = z - a <= hi - lo, dy = 0;
@@ -45689,6 +45692,7 @@ StepCheckBoot.add("app.js", (function () {
     if (z - dy > hi) dy = fits || !o.lead ? z - hi : a - lo;
     if (Math.abs(dy) > 1) window.scrollBy(0, Math.round(dy));
     if ($('work') && !$('work').hidden) landClean([from || null, end]);
+    else if (Math.abs(dy) > 1) landClean([end], modeCard());
     pinSoon();
   }
   var MTURN = { timer: 0, x: 0, y: 0, on: false };
@@ -48184,7 +48188,7 @@ StepCheckBoot.add("app.js", (function () {
     input.addEventListener('input', function () { O.text = input.value; });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); useCustom(input.value); } });
     box.appendChild(h('div', { class: 'own-row' }, input,
-      h('button', { type: 'button', class: 'btn btn--primary', id: 'own-use', onclick: function () { useCustom(input.value); } }, confirming ? t('own-yes') : t('custom-use'))));
+      h('button', { type: 'button', class: confirming || !state.custom ? 'btn btn--primary' : 'btn btn--ghost', id: 'own-use', onclick: function () { useCustom(input.value); } }, confirming ? t('own-yes') : t('custom-use'))));
     if (read && read.ok) box.appendChild(h('p', { class: 'own-reading', id: 'own-reading' }, h('span', { class: 'mode__yours-label', text: t('own-reading') + ' ' }), h('span', { class: 'own-reading__math' }, problemNodes(O.text.trim()))));
     var msg = h('div', { id: 'own-msg', class: 'own-msg' });
     if (O.error) {
@@ -48784,6 +48788,8 @@ StepCheckBoot.add("app.js", (function () {
     stickSync();
     if (sec && window.scrollBy) window.scrollBy(0, Math.round(sec.getBoundingClientRect().top));
     if (tt) tt.focus({ preventScroll: true });
+    var end = sec && sec.getAttribute('data-phase') === 'end' ? $('rg-nav') : null;
+    if (end && Math.abs(end.getBoundingClientRect().bottom - (window.innerHeight || 0)) < 2) landClean([tt], sec, end);
     modeTurn();
   }
   function rgKeepLines() {

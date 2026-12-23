@@ -2872,7 +2872,7 @@ a { color: var(--go-ink); }
 #work > :not(#lines):not(#feedback):not(.sheet-head) { margin-inline-start: calc(var(--text-edge) - var(--box-in, 0px)); margin-inline-end: var(--space-5); }
 /* a row that starts with a quiet button: its words are at the edge, not its box ("+ Add a line", "Read the problem aloud") */
 #work > .sheet-tools { --box-in: calc(var(--space-3) + 2px); }
-#work > .speak-area { --box-in: calc(var(--space-2) + 2px); }
+#work > .speak-area:has(button) { --box-in: calc(var(--space-2) + 2px); }
 #work > :is(.sample-undo, .boss-banner, .rg-tasks, .example-note, .which-pick, .ask, .sheet-tools, .gd, .explore-offer, .explore, .ss-sure, .check-row, .next-offer, .help-panel):not([hidden]) { margin-top: var(--space-3); }
 #work > .help-panel:empty { display: none; }
 #work > .help-panel { margin-inline: 0; padding: var(--space-4) var(--space-5) 0 var(--text-edge); border-top: 2px solid var(--rule); display: flex; flex-direction: column; gap: var(--space-4); }
@@ -3436,6 +3436,8 @@ a { color: var(--go-ink); }
   background: var(--sheet); border: 1px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app .mode[hidden], #view-practice > #pick-panel[hidden] ~ #topic-body { display: none; }   /* (a session has the tab: its card goes with the picker) */
 #view-practice > #topic-body { min-width: 0; }
+/* (the page keeps its own place when a card is drawn again: src/app.js modeLand, never the browser's scroll anchoring) */
+:root:has(#view-practice[data-way]:not([hidden])), :root:has(#view-practice[data-way]:not([hidden])) body { overflow-anchor: none; }
 @media (max-width: 39.99rem) {
   .page--app .mode { --text-edge: var(--space-4); --end-edge: var(--space-4); margin-inline: -16px; border-inline: 0; border-radius: 0; box-shadow: none; padding-bottom: var(--space-4); }
   .page--app .find-line__gut { gap: var(--space-2); padding-inline: var(--space-1); }
