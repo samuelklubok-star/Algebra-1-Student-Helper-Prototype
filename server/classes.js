@@ -36,7 +36,7 @@ const PATHS = ['clean', 'alone', 'help', 'shown', 'answer'];
 const DAY_KEYS = ['finished', 'unfinished', 'mistakes', 'slips', 'paths'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 // trial step 7: the most problem-and-mistake pairs one class keeps for one day (its slips). A real class meets a few
-// hundred; without a cap, anyone with the class code could post every pair (1,352 problems × 84 mistakes) every day and
+// hundred; without a cap, anyone with the class code could post every pair (1,352 problems × 85 mistakes) every day and
 // grow the file by megabytes, which the server writes out whole. Past the cap a day's mistake counts still grow.
 const SLIP_KEYS_MAX = 3000;
 

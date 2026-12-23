@@ -456,6 +456,7 @@
         'inverse-inside-side': 'balance-objects',
         'sign-slip': 'number-line',
         'arithmetic': 'number-line',
+        'combine-numbers': 'number-line',   // Step Q3: plain numbers added to another total (signs on a number line)
         'move-term-sign': 'balance-objects',
         'distribute-partial': 'area-model',
         'distribute-negative': 'area-model',

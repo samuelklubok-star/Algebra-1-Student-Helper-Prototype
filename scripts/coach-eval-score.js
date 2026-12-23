@@ -99,6 +99,7 @@ const KEYWORDS = {
   'factoring': { en: ['multiply back', 'multipl', 'factor', 'add to', 'sum', 'product', 'sign', 'middle term'], es: ['multiplic', 'factor', 'sum', 'producto', 'signo', 'termino del medio', 'comprueb', 'verific'] },
   'exponent-rules': { en: ['exponent', 'power', 'add', 'multipl', 'rule'], es: ['exponente', 'potencia', 'sum', 'multiplic', 'regla'] },
   'setup-reversed-order': { en: ['order', 'from', 'first', 'which one', 'start', 'subtract', 'reverse', 'switch'], es: ['orden', 'de cual', 'primero', 'empiez', 'rest', 'reves', 'cambi', 'invert'] },
+  'combine-numbers': { en: ['number', 'add', 'sign', 'total', 'sum', 'constant', 'together', 'combine'], es: ['numero', 'sum', 'signo', 'total', 'constante', 'junt', 'combin'] },
   'inverse-inside-side': { en: ['same side', 'like term', 'together', 'combine', 'x term', 'x-term', 'add them', 'both x', 'one side', 'how many x'], es: ['mismo lado', 'semejante', 'junt', 'combin', 'termino con x', 'terminos con x', 'cuantas x', 'un lado', 'sumar'] },
   'inequality-flip': { en: ['flip', 'negative', 'direction', 'symbol', 'sign', 'reverse', 'divid', 'turn'], es: ['voltea', 'negativ', 'direccion', 'simbolo', 'signo', 'invert', 'divid', 'cambi', 'gira'] },
   'inequality-endpoint': { en: ['symbol', 'equal', 'included', 'boundary', 'same', 'endpoint', 'changed'], es: ['simbolo', 'igual', 'incluid', 'limite', 'mismo', 'extremo', 'cambi'] },

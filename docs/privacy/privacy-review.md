@@ -850,6 +850,22 @@ without a key, carries none of it (only each problem's name and the answers show
 holds the problems from that one on (on the core page: the same list with `from=`). A link still holds problems and
 the class code only, never anything about a student. Nothing is stored in the browser, as before.
 
+## Slips named as what the student did (step Q3, December 2026)
+
+The checker names one more kind of slip (the plain numbers of one side put together to another total), the page says
+"Look at: …" where it said "The slip: …", some pictures and hints changed, and the AI coach's hints get one more check.
+
+**What stays in memory, for the visit only:** nothing new. The new name is one more id in the list of mistake types the
+page already keeps for the visit (the teacher view, the teacher's card). The check of an AI hint runs in the page: the
+hint's text is given to the math checker next to the student's own lines, and nothing of it is kept beyond the guard
+log the teacher view already had.
+
+**What is sent:** nothing new. With class totals on, the new mistake type can be one of the ids in the same message
+as every other type, with no new field. A hint the page refuses is not sent anywhere.
+
+**What it shows the teacher:** the new name in the same places as every other mistake type, and one more reason in the
+guard log ("it wrote out a line that works in place of line n").
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
