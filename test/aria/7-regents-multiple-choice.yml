@@ -7,7 +7,7 @@
   - group "Choices":
     - button "(1) −6"
     - button "(2) −18"
-    - button "(3) −1/6 You tried this one" [disabled]
+    - button "(3) −1/6 , Not this one" [disabled]
     - button "(4) 6"
   - paragraph: That choice comes from a slip with the top and bottom of slope.
   - paragraph: "For slope, which goes on top: change in x, or in y?"
@@ -15,5 +15,4 @@
   - button "Next question"
   - button "Stop for now"
   - button "Show the formula sheet"
-  - paragraph: You can use a graphing calculator, like on the Regents. If you don’t have one, ask your teacher.
   - status: "That choice comes from a slip with the top and bottom of slope. For slope, which goes on top: change in x, or in y? Look again and choose another answer."

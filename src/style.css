@@ -720,6 +720,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 }
 /* "Like the real day" (build step 8): the question, the sheet and the formula sheet a step bigger while a question is on */
 .is-rg-day #regents, .is-rg-day #work { font-size: var(--t-rel-md); }
+/* (every size in the card is a token in rem, so the step up is taken by the tokens themselves: words, choices and lines
+   alike) */
+.is-rg-day #regents, .is-rg-day #work { --t-xs: calc(.875rem * 1.15); --t-sm: calc(1rem * 1.15); --t-md: calc(1.125rem * 1.15); --t-lg: calc(1.375rem * 1.15); --t-problem: calc(1.625rem * 1.15); }
 .teacher { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
 .teacher h3 { font-size: var(--t-md); }
 /* the adult brief (build step 7): the few lines about the flagged line, set apart by a rule on the left (and its heading) */
@@ -1359,9 +1362,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .pr-save .save-load { margin-top: .5rem; }
 /* projector view of "Find the mistake" (build step 10): the round alone, in big text, for a class to read together */
 .is-projector .masthead, .is-projector #class-bar, .is-projector #view-tabs, .is-projector #ss-box, .is-projector #ss-opt,
-.is-projector #rv-slot-top, .is-projector #pick-title, .is-projector #pick-fold, .is-projector #here,
+.is-projector #rv-slot-top, .is-projector #pick-title, .is-projector #topic-tabs, .is-projector #pick-fold, .is-projector #here,
 .is-projector .foot, .is-projector #teacher, .is-projector #tree-strip { display: none !important; }
-.is-projector #find { font-size: var(--t-rel-xl); }
+.is-projector #find { font-size: var(--t-rel-xl); --t-xs: calc(.875rem * 1.6); --t-sm: calc(1rem * 1.6); --t-md: calc(1.125rem * 1.6); --t-lg: calc(1.375rem * 1.6); --t-xl: calc(1.875rem * 1.4); --t-problem: calc(1.625rem * 1.6); }
 .find-skill { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .3rem; }
 .find-skill__n { color: var(--ok); font-weight: 700; }
 /* --ink-2: the number is how a line is found (every message names "line n"), so it reads at 4.5:1 or better, on the
@@ -3426,6 +3429,8 @@ a { color: var(--go-ink); }
 .page--app .mode__problem > span > .verb:first-child { display: block; margin-bottom: var(--space-1); font-family: var(--font-body); font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .page--app .mode__problem .math-run { white-space: normal; }
 .page--app .mode__problem .math-seg { white-space: nowrap; }
+/* a short equation in a story stays in one piece where a line can always hold one (26 characters: src/app.js mathRuns) */
+@container app (min-width: 21rem) { .page--app :is(.mode__problem.story, .mode__problem .story, .problem-line .story) .math-run { white-space: nowrap; } }
 .page--app .mode__problem.story, .page--app .mode__problem .story { font-family: var(--font-body); font-size: var(--t-lg); font-weight: 400; line-height: 1.5; max-width: 38rem; text-wrap: pretty; }
 /* "Read ... aloud": the speaker starts at the words' own edge */
 .page--app .mode .speak { margin: calc(-1 * var(--space-1)) 0 calc(-1 * var(--space-1)) calc(-1 * var(--space-2) - 2px); }
@@ -3544,6 +3549,7 @@ a { color: var(--go-ink); }
 .page--app .find-keys :is(.key, .keys-toggle) { height: 44px; }
 .page--app .find-keys .key { min-width: 44px; }
 .is-projector #view-practice > * { margin-inline-end: 0; }
+.is-projector .mode :is(.choices, .mode-note, .mode__box, .find-side, .mode__q, .field-note) { max-width: none; }
 .is-projector #pick-panel { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; margin: 0; }
 @container app (max-width: 39.99rem) { .page--app .find-line__mark { grid-column: 2; justify-self: start; margin: 0 .5rem var(--space-2); } }
 @media (forced-colors: active) {

@@ -1,11 +1,12 @@
 - tabpanel "My own problem":
-  - text: Is this your problem?
+  - paragraph: My own problem
+  - heading "Is this your problem?" [level=3]
   - textbox "Is this your problem?":
     - /placeholder: "Like: Solve 3x − 7 = 11"
     - text: Solve 3x + 5x + 4 = 20
   - button "Yes, use this problem"
   - paragraph: "The checker reads: Solve 3x + 5x + 4 = 20"
+  - paragraph: Fix anything that doesn’t match your paper. Then press Yes, use this problem.
   - text: Your steps, one per line (if you already have them)
   - textbox "Your steps, one per line (if you already have them)"
   - paragraph: Paste or type them. They are checked when you use the problem.
-  - paragraph: Fix anything that doesn’t match your paper. Then press Yes, use this problem.

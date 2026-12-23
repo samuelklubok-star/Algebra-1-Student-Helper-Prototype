@@ -200,7 +200,7 @@ async function routes(page) {
     else r.fulfill({ status: 404, body: '' });
   });
 }
-// opts: { mock, openCheckup, allOpen, noAsking, init, server: 'student' | 'teacher', path, noFix }
+// opts: { mock, openCheckup, allOpen, noAsking, init, query (added to the address), server: 'student' | 'teacher', path, noFix }
 async function open(browser, lk, opts) {
   opts = opts || {};
   const ctx = await browser.newContext({ viewport: { width: lk.width, height: H[lk.width] || 900 }, colorScheme: lk.theme === 'dark' ? 'dark' : 'light', deviceScaleFactor: 1,
@@ -227,7 +227,7 @@ async function open(browser, lk, opts) {
   if (opts.allOpen) await page.addInitScript(NO_OPEN_ONLY);
   if (opts.noAsking) await page.addInitScript(NO_ASKING);
   if (opts.init) await page.addInitScript(opts.init);
-  const q = lk.lang === 'es' && opts.server !== 'teacher' ? '?lang=es' : '';
+  const qs = [lk.lang === 'es' && opts.server !== 'teacher' ? 'lang=es' : '', opts.query || ''].filter(Boolean).join('&'), q = qs ? '?' + qs : '';
   if (opts.server) {
     const S = await server();
     await page.goto(S.base + (opts.path || '/') + q, { waitUntil: 'domcontentloaded' });
@@ -532,6 +532,8 @@ add({ name: 'find-missed', landed: true, screen: FIND_SCREEN, state: 'a line tha
   run: async (page) => { await findStart(page); const it = await findItem(page); await page.click('#find-line-' + (it.slip === 0 ? 2 : 1)); await page.waitForSelector('#find-msg'); } });
 add({ name: 'find-tried', landed: true, screen: FIND_SCREEN, state: 'one of the three choices tried', how: 'as find-picked, then a choice that is not it', opts: FIND_OPTS,
   run: async (page) => { const it = await findSpotted(page); await page.click('button.choice:not([data-id="' + it.mistake + '"])'); await page.waitForTimeout(200); } });
+add({ name: 'find-projector', landed: true, screen: FIND_SCREEN, state: 'projector view (teacher view on)', how: 'as find-spot with ?teacher=1, the teacher switch, #find-proj', opts: { allOpen: true, query: 'teacher=1' }, looks: [look(1366, 'light', 'en')],
+  run: async (page) => { await findStart(page); await page.evaluate(() => { document.getElementById('for-teachers').open = true; }); await page.check('#teacher-toggle'); await page.click('#find-proj'); await page.waitForTimeout(300); } });
 add({ name: 'find-say', landed: true, screen: FIND_SCREEN, state: 'the right choice shown, the own-words step', how: 'as find-picked, then the right choice', opts: FIND_OPTS, run: findSay });
 add({ name: 'find-fix', landed: true, screen: FIND_SCREEN, state: 'the fix step', how: 'as find-say, words typed, #find-say-go', opts: FIND_OPTS, run: findFix });
 add({ name: 'find-fix-hint', landed: true, screen: FIND_SCREEN, state: 'the fix step with its hint open', how: 'as find-fix, #find-hint-go', opts: FIND_OPTS, run: async (page, lk) => { await findFix(page, lk); await page.click('#find-hint-go'); await page.waitForSelector('#find-hint'); } });

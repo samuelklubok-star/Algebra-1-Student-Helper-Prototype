@@ -1,6 +1,6 @@
 - tabpanel "Find the mistake":
-  - heading "Find the mistake" [level=3]
-  - paragraph: Here is a student’s work.
+  - paragraph: Find the mistake
+  - heading "Here is a student’s work." [level=3]
   - paragraph: A rectangle is w inches wide. It is 6 inches longer than it is wide. Its perimeter is 40 inches. Find w.
   - button "Read the work aloud"
   - list "Here is a student’s work.":
