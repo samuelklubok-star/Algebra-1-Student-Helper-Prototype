@@ -3146,6 +3146,7 @@ a { color: var(--go-ink); }
 .gd-label-row select { font: inherit; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); max-width: 100%; }
 .gd-status { min-height: 1.3em; margin: 4px 0 0; color: var(--ink-2); font-size: var(--t-xs); }
 .gd-status--ask { color: var(--ink); font-size: var(--t-sm); font-weight: 600; }
+[data-fk="gd-write"][aria-describedby]:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
 .gd-plot { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1; }
 .gd-gridline { stroke: var(--ink-3); stroke-width: .7; opacity: .45; }
 .gd-axis, .gd-tickmark { stroke: var(--ink); stroke-width: 1.6; }
@@ -25906,6 +25907,7 @@ StepCheckBoot.add("steps-config.js", (function () {
       targetStatuses: ['open', 'working'],
       levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
       finish: { minLines: 2 },
+      plainFirst: true,
       exit: { ask: 'once', unfinishedTries: 1, guessable: 'last',
         hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
         keep: ['glossary', 'read-aloud'] },
@@ -27833,7 +27835,7 @@ StepCheckBoot.add("session.js", (function () {
     for (i = 0; i < list.length; i++) {
       var p = list[i], sk = (p && p.skills) || [];
       if (!p || typeof p.id !== 'string' || !has(sk, skill) || solved[p.id] || p.warmOnly) continue;
-      out.push({ key: p.id, skills: sk.slice(), main: sk[0] === skill, level: levelOf(p), lines: (p.solution || []).length,
+      out.push({ key: p.id, skills: sk.slice(), main: sk[0] === skill, level: levelOf(p), lines: (p.solution || []).length, story: !!p.story,
         guess: typeof o.guessable === 'function' ? !!o.guessable(p.target || p.text || '') : false,
         finish: o.finish !== false && finishLine(p, o.check, opts).ok, seen: !!seen[p.id] });
     }
@@ -27909,7 +27911,7 @@ StepCheckBoot.add("session.js", (function () {
       keys[key] = true;
       var c = isObj(x) ? x : {};
       out.push({ key: key, skill: skill, skills: isArr(c.skills) ? c.skills.slice() : [skill], main: c.main !== false,
-        level: count(c.level, 2) || 2, guess: c.guess === true, finish: c.finish === true, seen: c.seen === true });
+        level: count(c.level, 2) || 2, guess: c.guess === true, finish: c.finish === true, seen: c.seen === true, story: c.story === true });
     }
     return out;
   }
@@ -27934,7 +27936,7 @@ StepCheckBoot.add("session.js", (function () {
     var isSeen = function (c) { return c.seen || !!seen[c.key]; };
     var notGuess = function (c) { return !c.guess; };
     var C = shuffled(norm(o.practiceProblems, tgt).filter(notSolved), rnd);
-    var L = R.levels || {}, wantPractice = count(R.practice, 0), firstSeen = !o.hasAttempts;
+    var L = R.levels || {}, wantPractice = count(R.practice, 0), firstSeen = !o.hasAttempts, plainFirst = R.plainFirst !== false;
 
     var exit = null;
     if (own(o, 'exitProblem') && o.exitProblem !== undefined) {
@@ -27962,7 +27964,7 @@ StepCheckBoot.add("session.js", (function () {
     if (firstSeen && n > 0) {
       var fin = C.filter(function (c) { return c.finish; });
       if (fin.length) {
-        var f = take(C, C.indexOf(fin[best(fin, slots[0])]));
+        var f = take(C, C.indexOf(fin[best(fin, slots[0], plainFirst ? function (c) { return c.main && !c.story; } : null)]));
         practice.push({ key: f.key, skill: tgt, level: f.level, finish: true });
         finish.given = true;
         slots.shift();
@@ -27970,7 +27972,7 @@ StepCheckBoot.add("session.js", (function () {
     } else if (firstSeen) finish.reason = 'no-practice';
     var rest = [];
     for (i = 0; i < slots.length; i++) rest.push(take(C, best(C, slots[i])));
-    rest = rest.map(function (c, idx) { return { c: c, idx: idx }; }).sort(function (a, b) { return a.c.level - b.c.level || a.idx - b.idx; }).map(function (x) { return x.c; });
+    rest = rest.map(function (c, idx) { return { c: c, idx: idx }; }).sort(function (a, b) { return (plainFirst ? (a.c.story ? 1 : 0) - (b.c.story ? 1 : 0) : 0) || a.c.level - b.c.level || a.idx - b.idx; }).map(function (x) { return x.c; });
     for (i = 0; i < rest.length; i++) practice.push({ key: rest[i].key, skill: tgt, level: rest[i].level, finish: false });
     for (i = 0; i < practice.length; i++) used[practice[i].key] = true;
     if (!practice.length) skipped.push({ step: 'practice', reason: wantPractice ? 'one-problem-left' : 'off' });

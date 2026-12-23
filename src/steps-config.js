@@ -310,6 +310,8 @@
     //  - finish: when the target skill has no attempts yet, practice problem 1 is a "Finish" problem, line 1 done for
     //    the student from the problem's own solution; only a problem whose solution has at least `minLines` lines
     //    (and whose line 1 the math engine calls right and not finished) can be one.
+    //  - plainFirst (step Q1): the practice problems without a story come before the ones with one, and a new skill's
+    //    "Finish" problem is a plain one when the skill has one (a story asks for its equation first). false: by level only.
     //  - exit, "One more on your own": the question is decided on its first Check.
     //      ask: 'once' = Check is never switched off; a first press with no "How sure are you?" pick asks once and
     //        checks nothing; the next press checks anyway. 'required' = no check until she picks; 'optional' = never asks.
@@ -418,6 +420,7 @@
       targetStatuses: ['open', 'working'],
       levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
       finish: { minLines: 2 },
+      plainFirst: true,
       exit: { ask: 'once', unfinishedTries: 1, guessable: 'last',
         hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
         keep: ['glossary', 'read-aloud'] },

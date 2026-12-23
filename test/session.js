@@ -121,6 +121,21 @@ const ids = (plan) => plan.steps.map((s) => s.id);
   for (let seed = 0; seed < 40; seed++) exits[SS.plan(Object.assign({}, FULL, { seed })).exit.key] = true;
   ok(same(Object.keys(exits).sort(), ['b1', 'b2', 'b3']), 'plan: the seed picks the exit question among the typical problems');
 
+  // step Q1: plain problems before stories, and a new skill's Finish problem is a plain one
+  {
+    const S9 = NINE.map((c) => Object.assign({}, c, { story: ['a1', 'a2', 'a3', 'b1'].includes(c.key) })), story = (k) => S9.find((c) => c.key === k).story;
+    for (let seed = 0; seed < 40; seed++) {
+      const old = SS.plan(Object.assign({}, FULL, { practiceProblems: S9, seed })), fresh = SS.plan(Object.assign({}, FULL, { practiceProblems: S9, hasAttempts: false, seed }));
+      const o = old.practice.map((x) => story(x.key));
+      ok(o.every((x, i) => i === 0 || o[i - 1] <= x), 'plan (plainFirst, seed ' + seed + '): no story before a plain problem');
+      ok(fresh.practice[0].finish && !story(fresh.practice[0].key), 'plan (plainFirst, seed ' + seed + '): a new skill starts on a plain Finish problem (a1, a story, is the one nearest in level)');
+    }
+    const off = SS.plan(Object.assign({}, FULL, { practiceProblems: S9 }), { config: { plainFirst: false } });
+    ok(same(off.practice.map((x) => x.level), [1, 2, 2, 3]), 'plan (plainFirst off): easy to harder over all of them, as before');
+    const only = SS.plan(Object.assign({}, FULL, { practiceProblems: NINE.map((c) => Object.assign({}, c, { story: true })), hasAttempts: false }));
+    ok(only.practice.length === 4 && only.practice[0].finish, 'plan (plainFirst): a skill with stories only still has its session');
+  }
+
   // (a) no review due
   [0, false, null, undefined, []].forEach((due) => {
     const q = SS.plan(Object.assign({}, FULL, { reviewDue: due }));
@@ -638,8 +653,12 @@ function checkPlan(id, input, plan, done, student, label) {
   });
   if (student.hasAttempts) ok(plan.practice.every((x) => !x.finish) && plan.firstSeen === false, w + ': no Finish problem once the skill has attempts');
   else if (plan.practice.length) ok(plan.practice[0].finish === plan.finish.given && (plan.finish.given || plan.finish.reason === 'no-line-1') && plan.firstSeen === true, w + ': no attempts -> a Finish problem first, or the reason there is none');
-  const levels = plan.practice.slice(plan.practice[0] && plan.practice[0].finish ? 1 : 0).map((x) => x.level);
-  ok(levels.every((l, i) => i === 0 || levels[i - 1] <= l), w + ': practice builds up, easy to harder');
+  // (changed on purpose in step Q1, session.plainFirst: the plain problems come before the stories, so the levels build up
+  // inside each of the two, no longer over both)
+  const after = plan.practice.slice(plan.practice[0] && plan.practice[0].finish ? 1 : 0), isStory = (x) => !!byProblem[x.key].story;
+  ok(after.every((x, i) => i === 0 || isStory(after[i - 1]) <= isStory(x)), w + ': the plain practice problems come before the stories');
+  ok([false, true].every((k) => { const l = after.filter((x) => isStory(x) === k).map((x) => x.level); return l.every((n, i) => i === 0 || l[i - 1] <= n); }), w + ': practice builds up, easy to harder (the plain ones, then the stories)');
+  if (plan.practice[0] && plan.practice[0].finish && isStory(plan.practice[0])) ok(!input.practiceProblems.some((c) => c.finish && c.main && !c.story && c.key !== (plan.exit && plan.exit.key)), w + ': a new skill\'s Finish problem is a story only when the skill has no plain one to finish');
   // the mixed problem: a done related skill, a prerequisite when one is done
   plan.mixed.forEach((m) => {
     const p = byProblem[m.key], pre = under(id);
