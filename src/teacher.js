@@ -472,7 +472,7 @@
       bar.style.width = 'calc((100% - 3rem) * ' + (r.n / most).toFixed(4) + ')';
       body.appendChild(h('tr', { title: r.label + ': ' + r.n + ' of ' + attempts + ' problems started (' + pct(r.n, attempts) + ')' },
         h('th', { scope: 'row', text: r.label }),
-        h('td', { class: 't-bar-cell' }, h('div', { class: 't-bar-track' }, bar, h('span', { class: 't-bar-value', text: String(r.n) })))));
+        h('td', { class: 't-bar-cell' }, h('div', { class: 't-bar-track' }, h('span', { class: 't-bar-value', text: String(r.n) }), bar))));   // the count first: the numbers line up in a column of their own (Step Q15)
     });
     return h('div', { class: 'table-wrap' }, h('table', { class: 't-table', id: 't-mistakes' },
       h('caption', { class: 'sr-only', text: 'Mistake types and the number of problems where each came up, ' + periodName(state.period) }),

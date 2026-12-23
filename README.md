@@ -649,11 +649,11 @@ link. Nothing about it is stored or sent.
 page's card (`dist/standalone.html`, the one `/` serves) makes no code, so the teacher page leaves out **Read a card
 code** while it links to the core page. The card behind **Show your teacher** on the full page ends with one line,
 "Card code: 5D5S-02GG-80ZB-D" (4 characters for an empty card, 13 to 19 for a typical one). Type it into **Read a card
-code** on the teacher page (`/teacher`) or in the teacher view, and the same five lines appear on your screen, drawn by
+code** on the teacher page (`/teacher`) or in the teacher view, and the same card (at most five items) appears on your screen, drawn by
 the same code the student page uses. Any case, spaces and dashes are fine, and so is a line copied with its "Card code:"
 label; one mistyped character or two swapped ones are caught, and a save code typed there by mistake is named as one (a
-card code typed into the student's save box is named too). On a class dashboard the box sits right under the totals. The code holds only what the five lines show (skill
-and mistake ids and counts: no name, problem, work, answer or date) and is read in your browser; nothing is stored or
+card code typed into the student's save box is named too). On a class dashboard the box sits right under the totals. The code holds only what those lines show (skill
+and mistake ids and counts, "Started, not finished: n" with its mistake among them: no name, problem, work, answer or date) and is read in your browser; nothing is stored or
 sent (`src/cardcode.js`, [`docs/for-teachers.md`](docs/for-teachers.md)).
 
 **Print pack: fresh problems on paper.** These buttons print a sheet with the browser's own print (or save it as a PDF):
@@ -667,9 +667,11 @@ sent (`src/cardcode.js`, [`docs/for-teachers.md`](docs/for-teachers.md)).
   each a student's work with a slip, its lines numbered, then "Which line has the slip? What happened? Write the line it
   should be." with three choices and room to write. Only problems the app offers in "Find the mistake" are used, with
   the same fair choices.
-- In the teacher view, the **Print** row: six fresh problems of the open problem's skill, with or without the answer
-  key; and the **More to print** row: the exit ticket and the "Find the mistake" sheet, with or without the key, and
-  under them the skills each sheet is on. A key is printed only from the teacher view, in English, on a page of its own:
+- In the teacher view, the **Print** row: six fresh problems of the open problem's skill; and the **More to print** row:
+  the exit ticket and the "Find the mistake" sheet, and under them the skills each sheet is on. Each sheet has three
+  buttons: print it, print the same sheet with its answer key, and **New problems**. The key is always for the sheet just
+  printed; only "New problems" (or a problem of the sheet opened on screen since) makes another sheet. A key is printed
+  only from the teacher view, in English, on a page of its own:
   first the skills the sheet covers, then the answers (for the worksheet: the slip's line, the letter with the words the
   sheet shows for it, and the line it should be). The link maker on `/teacher` says how to get there for one skill.
 
@@ -679,8 +681,8 @@ on a sheet in this visit comes back only when no other is left, so an exit ticke
 other share no problem while the skills have others. Graphs, meaning questions and sorting questions need the screen and are never printed, on
 any sheet (so 109 of the 141 skills can be printed; 108 have an exit ticket and 96 a "Find the mistake" sheet). The
 student sheets are in English or Spanish, like the page, and print dark ink on white paper even when the screen is
-dark. Nothing about the student is on a sheet (there is no name line: students write their name on it by hand if the
-teacher wants), and nothing is stored or sent.
+dark. Nothing about the student is on a sheet. Each copy of the exit ticket has a blank "Name ____  Date ____" to fill in
+by hand (on paper only: the app never asks for a name); the other sheets have none. Nothing is stored or sent.
 
 **Helping with a line: a brief for the adult.** With the teacher view on, a flagged line gets a short brief for the
 adult sitting next to the student (a tutor, a parent, the teacher): what happened, where to look in the student's own

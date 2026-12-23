@@ -253,8 +253,27 @@ ok(findSkills >= 60, 'many skills can have a Find the mistake sheet', findSkills
   ok(both.length === 0, 'avoid wins over later: a problem opened or shown this visit is never on a worksheet', both);
 }
 
+// ---- 10. a sheet printed again (Step Q15): the key is for the sheet just printed, "New problems" is the page's own button
+{
+  const last = { ids: ['a1', 'a2', 'b1'], asked: ['A', 'B'], on: ['A', 'B'], seen: {} };
+  const a = (now) => PR.again(last, Object.assign({ skills: ['A', 'B'], avoid: {}, key: false }, now));
+  ok(PR.again(null, { skills: ['A'] }) === false && PR.again(undefined, { skills: ['A'], key: true }) === false, 'nothing printed yet: a new sheet');
+  ok(a({ key: true }) === true && a({}) === true && a({ skills: ['B', 'A'] }) === true, 'the same skills: the same sheet, with the key and without it');
+  // the student works on one of its problems after it was printed: the paper is still the one in the class's hands
+  ok(a({ key: true, avoid: { a2: true } }) === true && a({ avoid: { a2: true } }) === false, 'a problem of the sheet opened since: the key still fits the paper, a plain sheet is drawn anew');
+  ok(PR.again(Object.assign({}, last, { seen: { a2: true } }), { skills: ['A', 'B'], avoid: { a2: true }, key: false }) === true, 'a problem already seen when the sheet was drawn does not make it old');
+  // the skills move on
+  ok(a({ key: true, skills: ['C', 'A', 'B'] }) === true && a({ skills: ['C', 'A', 'B'] }) === false, 'one more skill practiced: the key is still for the printed sheet, a plain press gives a sheet with the new skill');
+  ok(a({ key: true, skills: ['A'] }) === false && a({ key: true, skills: [] }) === false && a({ key: true, skills: ['C'] }) === false, 'a skill of the sheet no longer asked for: a new sheet with its own key');
+  // a "Find the mistake" item can be of a skill under the ones asked for
+  ok(PR.again({ ids: ['u1', 'u2', 'u3'], asked: ['A'], on: ['under', 'under2'], seen: {} }, { skills: ['A'], avoid: {}, key: true }) === true, 'items of the skills under the one asked for: the sheet is still that skill\'s');
+  ok(PR.again({ ids: ['a1'], asked: ['A', 'B', 'C'], on: ['A'], seen: {} }, { skills: ['A', 'D'], avoid: {}, key: true }) === true, 'a sheet of one of three skills: the key needs that one only');
+  const frozen = JSON.stringify(last); a({ key: true }); a({ avoid: { a1: true } });
+  ok(JSON.stringify(last) === frozen, 'again() changes nothing it is given');
+}
+
 // ---- 9. the new words: every pr- key in both languages
-['pr-exit-title', 'pr-find-note', 'pr-line', 'pr-find-which', 'pr-find-what', 'pr-find-write'].forEach((k) => {
+['pr-exit-title', 'pr-name', 'pr-date', 'pr-find-note', 'pr-line', 'pr-find-which', 'pr-find-what', 'pr-find-write'].forEach((k) => {
   ok(typeof T.en[k] === 'string' && T.en[k].length > 0 && typeof T.es[k] === 'string' && T.es[k].length > 0 && T.en[k] !== T.es[k], 'the words "' + k + '" in English and Spanish');
 });
 ok(T.en['pr-line'].indexOf('{n}') >= 0 && T.es['pr-line'].indexOf('{n}') >= 0, 'a line on paper is named by its number');

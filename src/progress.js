@@ -422,6 +422,9 @@
   //     recheck: [skillId]                                        skills to put on "Recheck on paper another day" whatever their
   //              record says ("Today's session": its target skill, first seen in the app today or not); ids in the
   //              catalog only, each once, in front of the skills done today
+  //     unfinished: [{ skill, mistakes: [ids] }]                  the problems checked this visit and not finished, in the order
+  //              the student came to them: the problem's main skill and the mistakes that came up on it, most often first
+  //              (Step Q15; shortCard below; a row counts the ones of its skill as `unfinished`, only when there is one)
   //   A row: { id, alone, helped, flagged, mistakes: [{ id, n, alone }], deepest (0..rungs: the deepest hint rung asked),
   //   fulls (full solutions shown), flags: [codes], suggest: code, and on a node named this visit (Part B) named: { match,
   //   close, different, notsure, score, pairs: [{ picked, move, seen }] } }. Flags: 'stuck' (the record's stuck mark, set by the
@@ -522,6 +525,9 @@
       // "answer only" (build step 2): of the problems finished alone, how many had only the answer line (only when some did)
       var aoN = r && r.answerOnly instanceof Array ? r.answerOnly.filter(function (key) { return has(r.clean, key); }).length : 0;
       if (aoN) rows[rows.length - 1].answerOnly = aoN;
+      // Step Q15: problems of this skill started and not finished (only when there is one)
+      var ufN = (X.unfinished instanceof Array ? X.unfinished : []).filter(function (u) { return u && u.skill === id; }).length;
+      if (ufN) rows[rows.length - 1].unfinished = ufN;
       // naming the skills (Part B): "Named it: matched / close / different / not sure", and each different pick as ids
       // (the skill picked, the move and skill the checker saw); only on a node named this visit
       if (r && r.named) rows[rows.length - 1].named = { match: r.named.match, close: r.named.close, different: r.named.different, notsure: r.named.notsure, score: namedScore(r.named), pairs: copy(r.named.pairs) };
@@ -538,13 +544,17 @@
     for (i = 0; i < rows.length; i++) if ((has(rows[i].flags, 'same-mistake') || has(rows[i].flags, 'unnamed-repeat')) && !has(asked, rows[i].id)) asked.push(rows[i].id);
     if (asked.length) recheck = asked.concat(recheck.filter(function (x) { return !has(asked, x); }));
     var checkup = checkupRow(cat, state, X.checkup, H, recheck);
-    return { rows: rows, recheck: recheck, totals: totals, checkup: checkup, short: shortCard(cat, H, rows, recheck, totals, checkup, X.exit) };
+    return { rows: rows, recheck: recheck, totals: totals, checkup: checkup, short: shortCard(cat, H, rows, recheck, totals, checkup, X.exit, X.unfinished) };
   }
   // The closed card (Reviewer 5, point B: "the hand-off card stays short"): the at most five items a teacher reads first,
   // as plain data. The page puts everything else (the rows, the full check-up row, the line to copy) under "Details".
-  //   short: { totals, exit, focus, repeats, repeatsMore, recheck, recheckMore, items }
+  //   short: { totals, unfinished, exit, focus, repeats, repeatsMore, recheck, recheckMore, items }
   //   1 totals   { alone, helped, answerOnly }: problems finished alone and with help (always shown); answerOnly: of
   //              the alone ones, those whose only line was the answer (build step 2)
+  //     unfinished  null, or { n, mistake }: how many problems were started and not finished (extra.unfinished), and the
+  //              mistake that came up on the most of them (null when none came up). It is the first line of item 1, over
+  //              the totals, so the card keeps to five items (Step Q15). On a tie, the one of the problem worked on last;
+  //              an id in short.unfinished.last ("other") only when no other mistake came up.
   //   2 exit     the exit question's result, or null. "Today's session" (src/session.js teacherSummary().exit) passes
   //              extra.exit = { id: the session's target skill, ok: true | false, as first checked } and it comes back
   //              here as { id, ok }; anything else (no id in the catalog, no true / false) is null.
@@ -555,7 +565,28 @@
   //              together, most often first, at most .show of them (repeatsMore counts the rest; an id in .skip never)
   //   5 recheck  the first short.recheck.show ids of `recheck` (recheckMore counts the rest; always shown, "none yet")
   //   items      how many of the five the closed card shows: totals and recheck always, the others when they hold something
-  function shortCard(cat, H, rows, recheck, totals, checkup, exit) {
+  function unfinishedOf(list, U) {
+    var on = {}, order = [], last = U.last instanceof Array ? U.last : [], best = null, n = 0, i;
+    if (U.show === false || !(list instanceof Array)) return null;
+    for (i = 0; i < list.length; i++) {
+      if (!list[i]) continue;
+      n++;
+      (list[i].mistakes instanceof Array ? list[i].mistakes : []).forEach(function (id, k) {
+        if (typeof id !== 'string') return;
+        if (!on[id]) { on[id] = { id: id, n: 0 }; order.push(id); }
+        on[id].n++; on[id].at = i; on[id].place = k;   // the last problem it came up on, and its place there (0: most often)
+      });
+    }
+    if (!n) return null;
+    order.forEach(function (id) {
+      var a = on[id];
+      if (!best) { best = a; return; }
+      var la = has(last, a.id), lb = has(last, best.id);
+      if (la !== lb ? lb : a.n !== best.n ? a.n > best.n : a.at !== best.at ? a.at > best.at : a.place < best.place) best = a;
+    });
+    return { n: n, mistake: best ? best.id : null };
+  }
+  function shortCard(cat, H, rows, recheck, totals, checkup, exit, unfinished) {
     var S = H.short || {}, RM = S.repeatMistake || {}, RC = S.recheck || {}, skip = RM.skip instanceof Array ? RM.skip : [];
     var cap = function (list, n) { return typeof n === 'number' && n >= 0 ? list.slice(0, n) : list.slice(); };
     var focus = null, byId = {}, order = [], repeats = [], i, j;
@@ -581,7 +612,7 @@
     repeats = repeats.sort(function (a, b) { return (b.item.n - a.item.n) || (a.idx - b.idx); }).map(function (x) { return x.item; });
     var shownRepeats = cap(repeats, RM.show), shownRecheck = cap(recheck, RC.show);
     var ex = exit && typeof exit.id === 'string' && cat.byId[exit.id] && typeof exit.ok === 'boolean' ? { id: exit.id, ok: exit.ok } : null;
-    return { totals: { alone: totals.alone, helped: totals.helped, answerOnly: totals.answerOnly || 0 }, exit: ex, focus: focus,
+    return { totals: { alone: totals.alone, helped: totals.helped, answerOnly: totals.answerOnly || 0 }, unfinished: unfinishedOf(unfinished, S.unfinished || {}), exit: ex, focus: focus,
       repeats: shownRepeats, repeatsMore: repeats.length - shownRepeats.length,
       recheck: shownRecheck, recheckMore: recheck.length - shownRecheck.length,
       items: 2 + (ex ? 1 : 0) + (focus ? 1 : 0) + (shownRepeats.length ? 1 : 0) };
