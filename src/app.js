@@ -2005,44 +2005,46 @@
     hosts = hosts.filter(function (e) { return !!e && e.getClientRects().length > 0; });
     if (!hosts.length || !window.scrollBy || !document.createRange) return;
     pinSync();
-    var ih = window.innerHeight || document.documentElement.clientHeight, foot = bar ? Math.ceil(bar.getBoundingClientRect().height) : work && work.classList.contains('is-pinned') ? footCover() : 0, lo = card ? Math.max(topCover(), stuck('#regents:not([hidden]) .rg-bar')) : topCover(), hi = ih - foot, boxes = [], keep = [], i;
+    var ih = window.innerHeight || document.documentElement.clientHeight, foot = bar ? Math.ceil(bar.getBoundingClientRect().height) : work && work.classList.contains('is-pinned') ? footCover() : 0, top = topCover(), qbar = card ? $('regents').querySelector('.rg-bar') : null, lo = card ? Math.max(top, stuck('#regents:not([hidden]) .rg-bar')) : top, hi = ih - foot, boxes = [], keep = [], i;
     var far = card ? 200 : 90, pinned = checkOrNext(), prow = bar ? bar : pinned && foot ? pinned.closest('.check-row') || pinned : null, near = function (r) { return r.height > 1 && r.width > 1 && r.bottom > lo - far - 10 && r.top < hi + far + 10; };
-    var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || !!e.closest('.sr-only, svg'); };
+    var skip = function (e) { return !e.getClientRects().length || (prow && (prow === e || prow.contains(e))) || (lo > top && qbar.contains(e)) || !!e.closest('.sr-only, svg'); };
+    // a Regents question's row covers only what comes after it: what stands over it is cut by the window's own edge
+    var edge = function (e) { return lo > top && (e.compareDocumentPosition(qbar) & 4) ? top : lo; };
     var all = function (sel) { return hosts.reduce(function (l, e) { return l.concat(Array.prototype.slice.call(e.querySelectorAll(sel))); }, []); };
     var range = document.createRange(), words = function (e) {
       range.selectNodeContents(e);
       var l = Array.prototype.filter.call(range.getClientRects(), function (r) { return r.width > 1 && r.height > 1; });
-      return l.length ? { top: Math.min.apply(null, l.map(function (r) { return r.top; })), bottom: Math.max.apply(null, l.map(function (r) { return r.bottom; })), height: 9, width: 9 } : e.getBoundingClientRect();
+      return l.length ? { top: Math.min.apply(null, l.map(function (r) { return r.top; })), bottom: Math.max.apply(null, l.map(function (r) { return r.bottom; })) + (e.matches('.find-line') ? 3 : 0), height: 9, width: 9 } : e.getBoundingClientRect();
     };
     all('button:not(.gl-term):not(.row-del), input, textarea, summary, .row' + (card ? ', .find-line, .choice, .mode-note' : '')).forEach(function (e) {
       if (skip(e)) return;
       var r = card && e.matches('.btn--quiet, .find-line') ? words(e) : e.getBoundingClientRect();   // (no frame of its own: only its words can be cut)
-      if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3]);
+      if (near(r) && r.height < 170) boxes.push([r.top, r.bottom, e.classList.contains('row') || e.tagName === 'DIV' ? 2 : 3, edge(e)]);
     });
-    if (card) all('.mode__title').forEach(function (e) { var r = e.getBoundingClientRect(); if (e.getClientRects().length && near(r)) boxes.push([r.top, r.bottom, 1]); });   // (a title of two lines is one thing)
-    // what stands over the card in its own column: the top bar, the session's strip, the picker on a phone
-    if (card) Array.prototype.forEach.call(document.querySelectorAll('.masthead, #ss-box button, #ss-box p, #pick-panel button, #pick-panel summary'), function (e) {
+    if (card) all('.mode__title').forEach(function (e) { var r = e.getBoundingClientRect(); if (!skip(e) && near(r)) boxes.push([r.top, r.bottom, 1, edge(e)]); });   // (a title of two lines is one thing)
+    // what stands over the card: the top bar, the session's strip (as wide as the page), the picker on a phone
+    if (card) Array.prototype.forEach.call(document.querySelectorAll('.masthead, #ss-box button, #ss-box p, #ss-box li, #pick-panel button, #pick-panel summary'), function (e) {
       if (!e.getClientRects().length) return;
       var r = e.getBoundingClientRect(), c = hosts[0].getBoundingClientRect();
-      if (r.bottom <= c.top + 1 && r.right > c.left && r.left < c.right && near(r)) boxes.push(e.tagName === 'HEADER' ? [r.top, r.bottom + 2, 5] : [r.top, r.bottom, e.tagName === 'P' ? 1 : 2]);   // (half a top bar is the worst of all, and a dark hairline of it is no better)
+      if (r.bottom <= c.top + 1 && ((r.right > c.left && r.left < c.right) || e.closest('#ss-box')) && near(r)) boxes.push(e.tagName === 'HEADER' ? [r.top, r.bottom + 2, 5, top] : [r.top, r.bottom, e.tagName === 'BUTTON' || e.tagName === 'SUMMARY' ? 2 : 1, edge(e)]);   // (half a top bar is the worst of all, and a dark hairline of it is no better)
     });
     // the words, line by line
     all('#problem-line, #story-line, p, h3, h4, li' + (card ? ', legend' : '')).forEach(function (e) {
       if (skip(e) || e.closest('button') || e.querySelector('p, li')) return;
       range.selectNodeContents(e);
-      Array.prototype.forEach.call(range.getClientRects(), function (r) { if (near(r) && r.height < 60) boxes.push([r.top + 2, r.bottom - (card ? 0 : 2), 1]); });   // (no tail of a letter at the window's top)
+      Array.prototype.forEach.call(range.getClientRects(), function (r) { if (near(r) && r.height < 60) boxes.push([r.top + 2, r.bottom - (card ? 0 : 2), 1, edge(e)]); });   // (no tail of a letter at the window's top)
     });
     // the small label over the problem ("Word problem", "Solve") is drawn by the style sheet, so it has no text to measure
     var pl = card ? $('problem-line') : null, tag = pl && pl.getClientRects().length && window.getComputedStyle ? getComputedStyle(pl, '::before') : null;
     if (tag && tag.content && tag.content !== 'none' && tag.content !== 'normal' && tag.display === 'block') {
       range.selectNodeContents(pl);
       var pt = pl.getBoundingClientRect().top + (parseFloat(getComputedStyle(pl).paddingTop) || 0), w1 = range.getClientRects()[0];
-      if (w1 && w1.top - pt > 8 && near({ height: 9, width: 9, top: pt, bottom: w1.top })) boxes.push([pt, w1.top - 2, 1]);
+      if (w1 && w1.top - pt > 8 && near({ height: 9, width: 9, top: pt, bottom: w1.top })) boxes.push([pt, w1.top - 2, 1, edge(pl)]);
     }
     (must || []).forEach(function (e) { if (e && e.getClientRects().length) { var r = e.getBoundingClientRect(); if (r.top >= lo - 1 && r.bottom <= hi + 1) keep.push([r.top, r.bottom]); } });
     var cuts = function (dy) {
       var n = 0;
-      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy; if (((lo || card) && a < lo - 1 && b > lo + 1) || ((foot || card) && a < hi - .25 && b > hi + 1)) n += boxes[i][2]; }   // (a button's top edge alone, one pixel over the bar, is a cut too)
+      for (i = 0; i < boxes.length; i++) { var a = boxes[i][0] - dy, b = boxes[i][1] - dy, c = boxes[i][3]; if (((lo || card) && a < c - 1 && b > c + 1) || ((foot || card) && a < hi - .25 && b > hi + 1)) n += boxes[i][2]; }   // (a button's top edge alone, one pixel over the bar, is a cut too)
       return n;
     };
     var fits = function (dy) { return keep.every(function (k) { return k[0] - dy >= lo - 1 && k[1] - dy <= hi + (card && !foot ? -6 : 1); }); };

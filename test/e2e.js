@@ -30294,7 +30294,9 @@ async function frameChecks(browser) {
     // cut in two by the window's own top or bottom (more than 5 px of it on each side): a line of work, a choice, a note, a control, a heading of the card
     // (what has no frame of its own, a line of the work or a quiet button, is cut only when its words are)
     const B = (e) => { if (!e.matches('.find-line, .btn--quiet')) return R(e); const r = document.createRange(); r.selectNodeContents(e); const l = Array.from(r.getClientRects()).filter((x) => x.width > 1 && x.height > 1); if (!l.length) return R(e); const t = Math.min.apply(null, l.map((x) => x.top)), b = Math.max.apply(null, l.map((x) => x.bottom)); return { top: t, bottom: b, height: b - t }; };
-    const sliced = Array.from(scope.querySelectorAll('.find-line, .choice, .mode-note, .mode__title, .mode__step, .mode__acts > *, legend.mode__problem, input:not([type=radio]), textarea')).concat([$('header.masthead')]).filter((e) => vis(e) && !e.closest('.sr-only') && B(e).height < 170 && ((B(e).top < -5 && B(e).bottom > 5) || (B(e).top < H - 5 && B(e).bottom > H + 5))).map((e) => (e.id || e.className) + ' ' + Math.round(B(e).top) + ' to ' + Math.round(B(e).bottom));
+    // (a Regents question's row, once it is stuck, is the top edge for what comes after it)
+    const qbar = $('#regents:not([hidden]) .rg-bar'), held = vis(qbar) && getComputedStyle(qbar).position === 'sticky' && R(qbar).top < .5 ? R(qbar).bottom : 0, topOf = (e) => (held && (e.compareDocumentPosition(qbar) & 2) && !qbar.contains(e) ? held : 0);
+    const sliced = Array.from(scope.querySelectorAll('.find-line, .choice, .mode-note, .mode__name, .mode__title, .mode__step, .mode__acts > *, legend.mode__problem, input:not([type=radio]), textarea')).concat([$('header.masthead')], Array.from(document.querySelectorAll('#ss-box button'))).filter((e) => vis(e) && !e.closest('.sr-only') && B(e).height < 170 && ((B(e).top < topOf(e) - 5 && B(e).bottom > topOf(e) + 5) || (B(e).top < H - 5 && B(e).bottom > H + 5))).map((e) => (e.id || e.className) + ' ' + Math.round(B(e).top) + ' to ' + Math.round(B(e).bottom));
     // a row's controls share one middle line, whatever their heights ("+ Add a line" with "Math keys" and "More"; "Check my work" with its two helpers)
     const uneven = [];
     document.querySelectorAll('#view-practice :is(.sheet-tools, .check-row, .mode__acts, .which-nav)').forEach((row) => {
@@ -30511,7 +30513,7 @@ async function frameChecks(browser) {
     const bad = [], IDS = ['lin-2', 'pool-num-accuracy-7', 'pool-sys-substitution-2', 'pool-lin-vars-both-sides-9', 'pool-sys-ineq-graph-8', 'pool-sys-ineq-graph-3', 'expr-15'];
     let landed = 0;
     for (const id of IDS) {
-      const it = FN.item(byId[id], {}), at = async (what) => { await settle(page); await settle(page); const a = await look(page); landed++; if (a.sliced.length || a.filled.some((b) => b.top < -1 || b.bottom > r.vp.height + 1)) bad.push([id, what, a.sliced, a.filled]); };
+      const it = FN.item(byId[id], {}), at = async (what) => { await settle(page); await settle(page); const a = await look(page); landed++; if (a.sliced.length || a.filled.some((b) => !b.inWin)) bad.push([id, what, a.sliced, a.filled]); };
       await give(page, id);
       await page.waitForSelector('#find[data-ready="true"]'); await tap(page, '.find-skill'); await page.waitForSelector('#find[data-phase="spot"]'); await at('the lines');
       await tap(page, '#find-line-' + (it.slip === 0 ? 2 : 1)); await page.waitForSelector('#find .mode-note'); await at('another line');
@@ -30524,6 +30526,17 @@ async function frameChecks(browser) {
       await tap(page, '#find-back');
     }
     ok('frame (long lines and choices, ' + r.lang + ', ' + r.vp.width + ' px): over ' + IDS.length + ' problems of "Find the mistake" no landing cuts anything in two, and the filled button is whole in the window', landed === 8 * IDS.length && bad.length === 0 && errors.length === 0, landed + ' landings ' + JSON.stringify(bad) + errors.join('|'));
+    // ... and a whole set of Regents questions: every choice that does not fit, then the right one
+    await tap(page, '#view-tab-tree'); await tap(page, '#rg-start'); await page.waitForSelector('#rg-choices .choice');
+    const cutQ = []; let picks = 0;
+    for (let q = 1; q <= 9 && (await page.getAttribute('#regents', 'data-phase')) === 'mc'; q++) {
+      for (let k = 0; k < 4 && !(await page.$('#rg-choices .choice.is-right')); k++) {
+        await tap(page, '#rg-choices .choice[data-choice="' + k + '"]'); await page.waitForSelector('#rg-choices .choice[data-choice="' + k + '"]:is(.is-tried, .is-right)'); await settle(page); await settle(page);
+        const a = await look(page); picks++; if (a.sliced.length || a.filled.some((b) => !b.inWin)) cutQ.push(['question ' + q, 'pick ' + (k + 1), a.sliced, a.filled]);
+      }
+      await tap(page, '#rg-next'); await settle(page);
+    }
+    ok('frame (long lines and choices, ' + r.lang + ', ' + r.vp.width + ' px): ... and after every pick of a Regents set, the strip and the label over the question too', picks >= 6 && cutQ.length === 0 && errors.length === 0, picks + ' picks ' + JSON.stringify(cutQ) + errors.join('|'));
     await ctx.close();
   }
 

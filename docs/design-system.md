@@ -368,6 +368,7 @@ The closest two colors of each set (CIEDE2000; about 2 is a just-noticeable diff
 | `--t-rel-md` | `1.15em` |
 | `--t-rel-lg` | `1.3em` |
 | `--t-rel-xl` | `1.6em` |
+| `--t-line-hint` | `clamp(.875rem, (100vw - 8.75rem) / 11.8, .85em)` |
 | `--t-display` | `clamp(2.2rem, 10vw, 3.2rem)` |
 | `--space-1` | `.25rem` |
 | `--space-2` | `.5rem` |
