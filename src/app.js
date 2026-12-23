@@ -12415,6 +12415,16 @@
   function ssNext() { var v = ssView(); if (v && v.canNext) { raCancel(); glClose(false); ssSend({ type: 'next' }); } }
   function ssClose() { ssSend({ type: 'close' }); }
   function ssPickSure(level) { ssSend({ type: 'confidence', level: level }); }
+  // Step Q8: Check can be pressed from the keys over a phone's keyboard, with "How sure are you …" still under the window (a
+  // long story): the note, the picks and Check itself come into the window together, moving the page as little as that takes
+  function sureIntoView() {
+    var box = $('ss-sure'), b = $('btn-check');
+    if (!box || box.hidden || !b || !$('work').classList.contains('is-exit-open') || !b.getClientRects().length) return;
+    stickSync();
+    var top = box.getBoundingClientRect().top, dy = noteFit(top, b.getBoundingClientRect().bottom);
+    if (dy === null) dy = top - topCover() - 4;   // (too tall for the window: the question first)
+    if (dy && window.scrollBy) window.scrollBy(0, Math.ceil(dy));
+  }
   function ssExitPress() { ssSend({ type: 'exit-press' }); }
   function ssExitSkip() { if (ssExitPending()) ssSend({ type: 'exit-skip' }); }
   // the Check that may decide "One more on your own": the engine reads the sheet; nothing is marked and nothing counts
@@ -12432,7 +12442,7 @@
     if (!fx.some(function (e) { return e.type === 'exit-decided'; })) {
       // step Q1: "This is not finished yet. Keep going …" has a line to go on with. The focus stays on that note, and
       // nothing is marked
-      if (verdict === 'unfinished' && nextLineFor(r) >= 0) { renderSheet(); landClean([$('ss-exit-note'), $('ss-sure')]); }
+      if (verdict === 'unfinished' && nextLineFor(r) >= 0) { renderSheet(); sureIntoView(); landClean([$('ss-exit-note'), $('ss-sure'), $('btn-check')]); }
       return;
     }
     runCheck();
@@ -12494,7 +12504,7 @@
     if (A.focus) {
       ssFocus(A.focus);
       // a Check that doesn't count yet: the note and the picks stay in view, and no line is left half under the bar
-      if (A.focus === 'ss-exit-note' || A.focus === 'ss-sure-ask') landClean([$(A.focus), $('ss-sure')]);
+      if (A.focus === 'ss-exit-note' || A.focus === 'ss-sure-ask') { sureIntoView(); landClean([$(A.focus), $('ss-sure'), $('btn-check')]); }
     }
     return r.effects;
   }

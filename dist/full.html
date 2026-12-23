@@ -49224,6 +49224,14 @@ StepCheckBoot.add("app.js", (function () {
   function ssNext() { var v = ssView(); if (v && v.canNext) { raCancel(); glClose(false); ssSend({ type: 'next' }); } }
   function ssClose() { ssSend({ type: 'close' }); }
   function ssPickSure(level) { ssSend({ type: 'confidence', level: level }); }
+  function sureIntoView() {
+    var box = $('ss-sure'), b = $('btn-check');
+    if (!box || box.hidden || !b || !$('work').classList.contains('is-exit-open') || !b.getClientRects().length) return;
+    stickSync();
+    var top = box.getBoundingClientRect().top, dy = noteFit(top, b.getBoundingClientRect().bottom);
+    if (dy === null) dy = top - topCover() - 4;
+    if (dy && window.scrollBy) window.scrollBy(0, Math.ceil(dy));
+  }
   function ssExitPress() { ssSend({ type: 'exit-press' }); }
   function ssExitSkip() { if (ssExitPending()) ssSend({ type: 'exit-skip' }); }
   function ssExitCheck() {
@@ -49234,7 +49242,7 @@ StepCheckBoot.add("app.js", (function () {
     SSN.engine = r && (r.state === 'need-equation' || r.messageKey === 'fin-side-work' || r.messageKey === 'fin-round') ? { message: r.message, messageKey: r.messageKey, messageParams: r.messageParams } : r && r.state === 'no-steps' ? { words: 'nosteps-b' } : null;
     var fx = ssSend({ type: 'exit-checked', ok: verdict === 'right', verdict: verdict });
     if (!fx.some(function (e) { return e.type === 'exit-decided'; })) {
-      if (verdict === 'unfinished' && nextLineFor(r) >= 0) { renderSheet(); landClean([$('ss-exit-note'), $('ss-sure')]); }
+      if (verdict === 'unfinished' && nextLineFor(r) >= 0) { renderSheet(); sureIntoView(); landClean([$('ss-exit-note'), $('ss-sure'), $('btn-check')]); }
       return;
     }
     runCheck();
@@ -49285,7 +49293,7 @@ StepCheckBoot.add("app.js", (function () {
     if (A.check) { ssExitCheck(); return r.effects; }
     if (A.focus) {
       ssFocus(A.focus);
-      if (A.focus === 'ss-exit-note' || A.focus === 'ss-sure-ask') landClean([$(A.focus), $('ss-sure')]);
+      if (A.focus === 'ss-exit-note' || A.focus === 'ss-sure-ask') { sureIntoView(); landClean([$(A.focus), $('ss-sure'), $('btn-check')]); }
     }
     return r.effects;
   }
