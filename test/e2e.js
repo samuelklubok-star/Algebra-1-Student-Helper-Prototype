@@ -25494,7 +25494,9 @@ let browser;
     await page.waitForSelector('text=Hint 2');
     await page.click('[data-fk="show-example"]');
     await page.waitForSelector('text=Hint 3');
-    const h3 = await page.$eval('#feedback-body [data-fk="hint-3"]', (e) => ({ text: e.textContent, moves: e.querySelectorAll('.ex-move').length, src: e.querySelector('.hint-src').textContent }));
+    // (changed on purpose in step Q7: the hint may start with a quote of the student's own two lines; the example itself is still
+    // never the student's problem)
+    const h3 = await page.$eval('#feedback-body [data-fk="hint-3"]', (e) => { const c = e.cloneNode(true), q = c.querySelector('.hint-quote'); if (q) q.remove(); return { text: c.textContent, moves: e.querySelectorAll('.ex-move').length, src: e.querySelector('.hint-src').textContent }; });
     ok('s4: the ladder\'s "Show me a similar example" is a worked example of the slip\'s skill with its moves and whys, marked as checked step by step', /A problem like yours, worked out:/.test(h3.text) && h3.moves >= 1 && /Move /.test(h3.text) && /Why /.test(h3.text) && h3.src === 'Worked example, checked step by step by the math checker' && !/2x \+ 3 = 11|x = 4\b/.test(h3.text), JSON.stringify(h3));
     // a quadratic: part 2's generated examples (data/examples-pool.json) for its skill, with levels, never the student's numbers
     await customProblem(page, 'Solve x² − 5x + 6 = 0');
