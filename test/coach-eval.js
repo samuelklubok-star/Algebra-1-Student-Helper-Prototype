@@ -20,6 +20,7 @@
  *     401, reached through ANTHROPIC_BASE_URL, so no call leaves this computer): exit 1, the report not written.
  */
 'use strict';
+const HANG = 15 * 60000;   // stops a run that hangs; it is no check of the speed (60 slips in a browser take 30 s alone, 4 minutes on a busy computer)
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -321,7 +322,7 @@ function childEnv(key, more) {
   return Object.assign(env, more || {});
 }
 function run(args, key) {
-  const r = spawnSync(process.execPath, [SCRIPT].concat(args), { cwd: ROOT, env: childEnv(key), encoding: 'utf8', timeout: 240000 });
+  const r = spawnSync(process.execPath, [SCRIPT].concat(args), { cwd: ROOT, env: childEnv(key), encoding: 'utf8', timeout: HANG });
   return { status: r.status, out: r.stdout || '', err: r.stderr || '' };
 }
 // On Linux: the processes started under `top` (the browser and its helpers) as /proc shows them right now, each with
@@ -355,7 +356,7 @@ function runAsync(args, key, opts) {
     child.stdout.on('data', (d) => { out += d; if (o.onOut) o.onOut(out, child); });
     child.stderr.on('data', (d) => { err += d; });
     const look = setInterval(() => under(child.pid).forEach((x) => { seen[x.pid] = seen[x.pid] && seen[x.pid].carries ? seen[x.pid] : x; }), 250);
-    const stop = setTimeout(() => child.kill('SIGKILL'), 240000);
+    const stop = setTimeout(() => child.kill('SIGKILL'), HANG);
     child.on('close', (status, signal) => {
       clearInterval(look); clearTimeout(stop);
       const procs = Object.keys(seen).map((k) => seen[k]);

@@ -8,7 +8,7 @@
     "test": "node test/all.js",
     "serve": "node server/index.js",
     "test:e2e": "node build.js && node test/e2e.js",
-    "check": "npm run build && npm test && node test/e2e.js"
+    "check": "npm run build && node test/check.js"
   },
   "engines": {
     "node": ">=18"

@@ -1545,6 +1545,12 @@ this one describes the layout at more length, file by file. If they disagree, th
   read without it only when it then checks out (`check()`), so a slip is never hidden ("x + 2 = x + 5", spaces around
   the sign, is math);
   `node test/messy.js --write` rewrites `docs/messy-work.md`, which `npm test` checks is up to date.
+- `test/check.js`, `test/e2e-part.js`, `test/check-selftest.js` – `npm run check` in parts (December 2026): every file of
+  `test/all.js` and every part of `test/e2e.js`, one less than the cores at a time (at most 4), the longest first. A browser
+  part is one section function the whole run calls on a line of its own (`await usedChecks(browser);`), read from the file,
+  so a new section is a part by itself; everything else is the part "main". A part that fails runs once more alone to help
+  find the cause and still counts as a failure. One after another they no longer fit in GitHub's 60 minutes. A new long
+  section can go in the `LONG` list, so it starts early. `test/check-selftest.js` proves the parts are the whole.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
   holds the rules every `StepCheck.terms()` result must keep; `cases.js` also holds the
   `rewrite` hand cases, and `run.js` fuzzes `StepCheck.rewrite`); writes `test/REPORT.md`. A case's
@@ -2306,7 +2312,8 @@ npm ci
 npm run build        # writes dist/
 npm test             # every Node test file through test/all.js (the engine, every module, the build, the server), about 15 minutes;
                      # it keeps going after a failure and lists the files that failed; `node test/all.js find steps` runs the matching files
-npm run check        # build + engine tests + browser tests
+npm run check        # build + every Node test file + every browser check, in parts, several at a time (test/check.js; CHECK_WORKERS=1:
+                     # one after another; --out <folder> after `node test/check.js` keeps every part's output)
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
