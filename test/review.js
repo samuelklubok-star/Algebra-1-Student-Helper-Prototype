@@ -63,9 +63,10 @@ ok(RV.config === CFG.review && R.xp > 0 && R.xp < CFG.game.xp.solvedWithHelp, 't
 
 // ---------------------------------------------------------------- 1. which problems can be picked (the test's own rule)
 // A bank or pool problem whose main skill is the skill, with a worked solution of minLines lines or more, not one a
-// guess can answer. Of those: plain problems before stories, then the level the config prefers.
+// guess can answer, and not a warm-up (`warmOnly`, step A2: arithmetic, not the skill's own question). Of those: plain
+// problems before stories, then the level the config prefers.
 const GUESS = CFG.diagnostic.guessKinds;
-const fair = (p) => Array.isArray(p.solution) && p.solution.length >= R.minLines && !!textOf(p) && !DG.guessable(textOf(p), GUESS);
+const fair = (p) => !p.warmOnly && Array.isArray(p.solution) && p.solution.length >= R.minLines && !!textOf(p) && !DG.guessable(textOf(p), GUESS);
 const pickable = {};
 cat.ids.forEach((id) => { pickable[id] = cat.byId[id].main.map((pid) => byProblem[pid]).filter(fair); });
 const levelRank = (p) => { const k = R.levels.indexOf(typeof p.level === 'number' ? p.level : R.levels[0]); return k < 0 ? R.levels.length : k; };
@@ -754,6 +755,20 @@ let fuzzRounds = 0, fuzzSteps = 0;
   ok(['minDays', 'count', 'xp', 'redo', 'laterDaySlots', 'minLines', 'preferLines', 'retries', 'levels', 'skipKinds'].every((k) => new RegExp('R\\.' + k + '\\b').test(src)), 'every number of the rules comes from the review section of src/tree-config.js');
   const cfg = fs.readFileSync(path.join(__dirname, '..', 'src', 'tree-config.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   ok(!/=>|\blet\b|\bconst\b|`/.test(cfg), 'tree-config.js stays plain ES5');
+}
+
+// ---------------------------------------------------------------- never a warm-up (step A2)
+{
+  const warmSkills = [...new Set(D.problems.filter((p) => p.warmOnly).map((p) => p.skills[0]))];
+  ok(warmSkills.length > 0 && warmSkills.every((id) => cat.byId[id].main.some((pid) => !byProblem[pid].warmOnly)), `${warmSkills.length} skills have warm-ups, each with problems that count too`);
+  let warmAsked = 0, asked = 0, without = 0;
+  const flagless = D.problems.map((p) => (p.warmOnly ? Object.assign({}, p, { warmOnly: undefined }) : p));
+  warmSkills.forEach((id) => { for (let seed = 1; seed <= 12; seed++) {
+    pick(record([[id, OLD]]), TODAY, { seed }).forEach((q) => { asked++; [q, q.alt].forEach((x) => { if (x && byProblem[x.id].warmOnly) warmAsked++; }); });
+    pick(record([[id, OLD]]), TODAY, { seed, problems: flagless }).forEach((q) => { if (byProblem[q.id].warmOnly) without++; });
+  } });
+  ok(asked > 0 && warmAsked === 0, `no review question and no redo is a warm-up (${asked} questions asked, ${warmAsked} warm-ups)`);
+  ok(without > 0, `and without the flag some would be (${without}: the check can fail)`);
 }
 
 // ---------------------------------------------------------------- the numbers

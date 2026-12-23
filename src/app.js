@@ -434,7 +434,21 @@
     if (!/(^|[^A-Za-z])y(?![A-Za-z])/.test(s)) s = s.replace(/(\s)and(?=\s)/g, '$1y');
     return s;
   }
-  function mathLine(text) { return mathNodes(esWords(text)); }
+  // with its problem given, a line whose answer is words is in Spanish too: "median = 5" as "mediana = 5", "geometric" as
+  // "geométrica" (src/examples.js esLine: the words the engine reads the same way). A Quick review's worked lines, the
+  // sample's lines, "Find the mistake", the full solution and an example's step
+  function pageLine(text, problem) {
+    if (lang !== 'es' || !problem || !EXM || !EXM.esLine) return text;
+    try { return EXM.esLine(text, problem, { none: t('warm-ans-none'), all: t('warm-ans-all'), noneReal: t('sol-ans-none-real') }); } catch (e) { return text; }
+  }
+  function mathLine(text, problem) { return mathNodes(esWords(pageLine(text, problem))); }
+  // the sample's lines as the page puts them on the sheet, and whether a line is one of them (in either language: the
+  // page's language can change while the sample is on the sheet)
+  function sampleLines(p) { return p.sample.map(function (y) { return pageLine(y, p.target || p.text); }); }
+  function sampleHas(p, raw, i) {
+    var es = lang === 'es' ? sampleLines(p) : [];
+    return p.sample.some(function (y, k) { return (i == null || k === i) && (sameRaw(raw, y) || (es.length && sameRaw(raw, es[k]))); });
+  }
   function problemNodes(text, textEs, opts) {
     var inN = inProblemNodes(text, opts);   // a meaning question (Part 4, item 14): the question and its choices, no markup
     if (inN) return inN;
@@ -893,6 +907,8 @@
   // Skill ids for the typed problem, from its shape; [] when not sure. Only the teacher view and the click record use them.
   function typedSkills() { return D.skillsFor ? D.skillsFor(problemText(), S, { prereqs: window.StepCheckSkillPrereqs || null }) : []; }
   function checkOpts() { if (state.topic === 'regents') return rgCheckOpts(); var wp = wordProblem(); return wp ? (wp.modelGiven ? { word: true, modelGiven: true } : { word: true }) : undefined; }   // a Regents question says itself whether its first line is the student's own equation
+  // a story's hidden target as math: without the note that names the student's fair side work (`[uses …]`, src/engine.js readUses)
+  function plainTarget(x) { return String(x || '').replace(/\s*\[uses [^\]]*\]\s*$/i, ''); }
   function leakOpts() { var w = wordProblem(); return w ? { model: w.target } : undefined; }
   // An AI hint is also checked for the answer said with another letter ("x = 2" on a problem in n): anyLetter.
   function aiLeakOpts() { var w = wordProblem(); return w ? { model: w.target, anyLetter: true } : { anyLetter: true }; }
@@ -1298,6 +1314,7 @@
       return t(gm === 'plot' && P.graph.dim === 1 ? 'placeholder-number-line' : 'placeholder-point');
     }
     if (P.kind === 'data') return t(P.data.asks.length === 1 && P.data.asks[0] === 'association' ? 'placeholder-data-word' : 'placeholder-data');
+    if (P.kind === 'classify') return t('placeholder-data-word');   // "arithmetic or geometric?" is answered with a word
     if (P.kind === 'func' && P.mode === 'compare') return t('placeholder-shift');
     if (P.kind === 'func' && P.mode === 'write') {
       var fm = /^\s*([a-z])\s*\(\s*([a-z])\s*\)\s*=/i.exec(String(P.answerText || ''));
@@ -2836,7 +2853,15 @@
     if (P.kind === 'graph') return /[xy]/i.test(raw) && /[=<>≤≥]/.test(raw) && !/:/.test(raw) && !/[a-z]{2,}/i.test(raw.replace(/[xy]\s*\^?\s*\d*/gi, ' ')) ? null : 'graph';
     if (P.kind === 'data') return 'data';
     if (P.kind === 'func' && P.mode === 'compare') return 'shift';
+    if (P.kind === 'classify' && P.classify && P.classify.type === 'sequence') return 'seq';   // step A2: never "check the arithmetic" where "arithmetic" may be the answer
     return null;
+  }
+  // the slip's name for "Look at: …" (mt- keys); step A2: on "arithmetic or geometric?" the calculation slip has a name of
+  // its own, and so has a story line on a question that is answered with a number (a two-way table, a slope from two
+  // points): there is no equation to match to the story there, only numbers to choose
+  function slipName(mid, P) {
+    if (mid === 'arithmetic' && hintShape(P, null) === 'seq') return t('mt-arithmetic-seq');
+    return t(mid === 'word-setup' && P && P.kind === 'expr' && P.numeric ? 'mt-word-setup-number' : 'mt-' + mid);
   }
   // a catch-all slip's hint 1 ('q') or 2 ('n') in the problem's shape, through the leak guard; null: the catalog's words
   function shapeHint(r, mid, field) {
@@ -2848,17 +2873,24 @@
   }
   // Step Q3 (student-persona-6): a sign slip on a number-only step (22 − 62 written as 40): hint 1 is built from the
   // number the student wrote. "Which signs changed between the problem and line 1?" fits nothing on the page: no sign
-  // was written to change. Only with the engine's tag 'sign' (the line's value is the right one with the other sign),
+  // was written to change. Only with the engine's tag 'sign' and a line whose value is the right one with the other sign
+  // (otherSign: that tag is also given when one term's sign changed, −15 − 2 as −13, and both come out below zero then),
   // on a line and a line before it with no letter; through the leak guard; else null (the catalog's question).
+  function otherSign(before, line) {
+    var last = function (x) { return S.normalize(String(x)).split('=').pop(); };   // (22 − 62 = 40: what the line comes to)
+    try { return !!S.sameExpr(S.parseLine('-(' + last(before) + ')'), S.parseLine(last(line))); } catch (e) { return false; }
+  }
   function numberQuestion(r, mid) {
     if (mid !== 'sign-slip') return null;
     var line = r.lines[r.firstWrong], tags = (line.diag && line.diag.tags) || [];
     if (tags.indexOf('sign') < 0 || r.problem.kind !== 'expr') return null;
     var letter = /[a-z]/i, prevOk = line.prevIndex >= 0 ? !letter.test(S.normalize(String(r.lines[line.prevIndex].raw))) : !!r.problem.numeric;
     if (!prevOk || letter.test(S.normalize(String(line.raw)))) return null;
+    if (!otherSign(line.prevIndex >= 0 ? r.lines[line.prevIndex].raw : r.problem.body || r.problem.raw, line.raw)) return null;
     var L = state.look, span = state.lookSpan, part = '';
     if (L && L.key === problemKey() && L.lineIndex === r.firstWrong && span && span.level !== 'line') part = lookPartText(line.raw, span);
     else part = String(line.raw);
+    if (/^\s*[-−‒–+]\s*$/.test(part)) part = String(line.raw);   // the mark on a lone sign: the whole line, never "you wrote −"
     part = part.replace(/^\s+|\s+$/g, '');
     if (!part || part.length > 24) return null;
     var text = fillMistake(t('kh-number-sign-q', { part: part }), r);
@@ -3055,7 +3087,7 @@
     (ex.steps || []).forEach(function (st, i) {
       var li = h('li', null);
       if (typeof st === 'string') { li.appendChild(lc ? lostLine(mathLine(st), st, lc, i, li) : mathLine(st)); ol.appendChild(li); return; }
-      var shown = lang === 'es' && st.lineEs ? st.lineEs : st.line;
+      var shown = lang === 'es' && st.lineEs ? st.lineEs : pageLine(st.line, ex.problem);
       li.appendChild(h('div', { class: 'exm-line' }, lc ? lostLine(mathLine(shown), shown, lc, i, li) : mathLine(shown)));
       li.appendChild(h('p', { class: 'ex-move' }, h('span', { class: 'ex-tag', text: t('nx-move-tag') }), ' ' + moveName(st.move)));
       li.appendChild(h('p', { class: 'ex-why' }, h('span', { class: 'ex-tag', text: t('nx-why-tag') }), ' ', mathNodes(lang === 'es' && st.whyEs ? st.whyEs : st.why, true)));
@@ -3589,21 +3621,8 @@
     } catch (e) { return null; }
     // a graph phrase (function notation, extension 12) in the page's language: "left 7" is "izquierda 7"
     var phrase = r.problem.kind === 'func' && r.problem.mode === 'compare' && S.funcPhrase;
-    // a graph answer line (Part 4, extension 6) in Spanish words on the Spanish page: "dashed line …" is "línea discontinua …"
-    var gphrase = r.problem.kind === 'graph' && lang === 'es' && S.graphPhrase;
-    // a data answer line (extension 13) the same way: "median = 5" is "mediana = 5", "IQR = 5" is "RIC = 5"
-    var dphrase = r.problem.kind === 'data' && lang === 'es' && S.dataPhrase;
-    // a word answer line ("no solution", a classification's word) in Spanish words on the Spanish page
-    var wordEs = function (st) {
-      if (lang !== 'es') return null;
-      var w = String(st).trim().toLowerCase();
-      if (w === 'no solution') return t('warm-ans-none');
-      if (w === 'all real numbers' || w === 'infinitely many solutions') return t('warm-ans-all');
-      if (w === 'no real solution') return t('sol-ans-none-real');
-      var cl = r.problem.kind === 'classify' && r.problem.classify;
-      return cl && w === String(cl.answer).toLowerCase() && cl.answerEs ? cl.answerEs : null;
-    };
-    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || (gphrase && S.graphPhrase(st, 'es')) || (dphrase && S.dataPhrase(st, 'es')) || wordEs(st) || st; }) };
+    // any other answer in words ("median = 5", "no solution", a classification's word) in Spanish on the Spanish page
+    return { problem: r.problem.raw, problemEs: pr.textEs || null, steps: pr.solution.map(function (st) { return (phrase && S.funcPhrase(st, lang)) || pageLine(st, r.problem); }) };
   }
 
   function catalogText() { return D.mistakes.map(function (m) { return '- ' + m.id + ': ' + m.label; }).join('\n'); }
@@ -3633,7 +3652,7 @@
     if (pre.length) notes.prefilled_lines = pre.join(', ') + ' (filled in by the app, not written by the student)';
     return {
       problem: P.kind === 'interpret' ? (wordProblem() ? wordProblem().story + ' ' : '') + inPlainText(P) : wordProblem() ? wordProblem().story : P.raw,   // a meaning question: its words and choices, never the markup
-      model_equation_SECRET: wordProblem() && P.kind !== 'interpret' ? wordProblem().target + ' (any equation with the same solutions is right; the student must write it themselves)' : undefined,
+      model_equation_SECRET: wordProblem() && P.kind !== 'interpret' ? plainTarget(wordProblem().target) + ' (any equation with the same solutions is right; the student must write it themselves)' : undefined,
       topic: P.topic,
       student_lines: r.lines.filter(function (l) { return l.status !== 'empty' && l.status !== 'unchecked'; })
         .map(function (l) { return 'line ' + (l.index + 1) + ': ' + l.raw; }),
@@ -3955,7 +3974,7 @@
     var own = r.lines.filter(function (L, i) {
       var raw = String(L.raw || ''), n = String(S.normalize(raw)).replace(/\s+/g, '');
       if (!n || (given && i === 0) || n === body) return false;
-      if (A && A.sample && p.sample && p.sample.some(function (y) { return sameRaw(raw, y); })) return false;
+      if (A && A.sample && p.sample && sampleHas(p, raw)) return false;
       return true;
     });
     return own.length === 1;
@@ -3972,7 +3991,7 @@
     try {
       var lines = nmLines(r), skip = [], given = sh && sh.help.some(function (x) { return x.kind === 'partial'; });
       var p = A && A.sample && bankTopic() ? practice(state.problemId) : null;
-      if (p && p.sample) lines.forEach(function (x, i) { if (p.sample.some(function (y) { return sameRaw(x, y); })) skip.push(i); });
+      if (p && p.sample) lines.forEach(function (x, i) { if (sampleHas(p, x)) skip.push(i); });
       var d = NX.doneStep(r.problem, lines, { word: !!wordProblem(), from: given ? 2 : 1, skip: skip });
       // doneStep counts the math lines alone: its line number back to the line's number on screen (a note line before
       // it, "subtract 7 from both sides", is a line the student sees and counts)
@@ -4694,7 +4713,7 @@
       var named0 = L && L.key === problemKey() && L.lineIndex === k && lookNamed(L);
       var mid0 = named0 ? (L.mistake && L.mistake !== 'other' ? L.mistake : (state.hint && state.hint.builtInMistake) || 'other') : 'other';
       return verdict('wrong', named0 ? t('look-t', { n: k + 1 }) : t('wrong-t', { n: k + 1 }),
-        mid0 !== 'other' ? t('look-named', { what: t('mt-' + mid0) }) + ' ' + t('look-under-named', { n: k + 1 }) : t('look-under', { n: k + 1 }), k);
+        mid0 !== 'other' ? t('look-named', { what: slipName(mid0, r.problem) }) + ' ' + t('look-under-named', { n: k + 1 }) : t('look-under', { n: k + 1 }), k);
     }
     if (L && L.key === problemKey() && L.lineIndex === k && lookNamed(L)) {
       // the engine's name for the slip, never the coach's: the verdict stays the same node through the hint ladder
@@ -4707,7 +4726,7 @@
       // general "Line n doesn't follow from line m", it is not said a third time under the heading that names the line;
       // a reason that says more stays)
       var plainFollow = why === t('why-follow', { n: k + 1, p: lineLabel(line.prevIndex) }).replace(/\bde el\b/g, 'del');
-      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: t('mt-' + mid) }) + (plainFollow ? '' : ' ' + why) : why + t('wrong-end'), k);
+      return verdict('wrong', t('look-t', { n: k + 1 }), mid !== 'other' ? t('look-named', { what: slipName(mid, r.problem) }) + (plainFollow ? '' : ' ' + why) : why + t('wrong-end'), k);
     }
     var lead = line.prevIndex >= 0 ? t('lead', { n: line.prevIndex + 1 }) : '';
     return verdict('wrong', t('wrong-t', { n: k + 1 }), lead + why + t('wrong-end'), k);
@@ -5176,7 +5195,7 @@
     var P = r && r.ok ? r.problem : S.analyzeProblem(problemText());
     if (wordProblem()) row('Story', wordProblem().story);
     if (inIsText(problemText())) row(wordProblem() ? 'Question (hidden from the student)' : 'Problem', inPlainText(S.analyzeProblem(problemText())));   // a meaning question: no markup
-    else row(wordProblem() ? 'Equation (hidden from the student)' : 'Problem', problemText() || '(none)');
+    else row(wordProblem() ? 'Equation (hidden from the student)' : 'Problem', plainTarget(problemText()) || '(none)');
     if (P && P.ok) {
       row('Topic', teacherTopicName(P.topic));
       row('Answer', mathNodes(P.answerText || 'n/a'));
@@ -7442,13 +7461,16 @@
     var list = state.aoTried && state.aoTried[problemKey()];
     return !!list && list.length >= NX.answerOnlyConfig().guessTries;
   }
+  // A warm-up problem (`warmOnly` in data/problems-pool.json, step A2): plain arithmetic a skill leans on, not the skill's
+  // own question. It is still practice, but its solve counts toward nothing (src/progress.js), and the band says why
+  function warmUpNow() { var p = practice(progressKey()); return !!(p && p.warmOnly); }
   function progressCheck(r, opts) {
-    var A = state.attempt, skills = attemptSkills();
+    var A = state.attempt, skills = attemptSkills(), warmUp = warmUpNow();
     guessNoteCheck(r, opts);   // a problem a guess can answer: was the first check that picked right? (Part 4 review)
     if (!recReady() || !A || A.key !== problemKey() || !skills.length) return;
-    if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills }); }   // the first check of the problem (item 4a: spacing, the guard)
+    if (!A.attempted && !A.sample) { A.attempted = true; progSend({ type: 'attempt', key: progressKey(), skills: skills, warmOnly: warmUp }); }   // the first check of the problem (item 4a: spacing, the guard)
     if (!A.sample && !opts.byModel) youWorkedOn(skills[0]);   // "You are here" follows the work (youNow)
-    if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills });   // a sample's planted slip is not the student's
+    if (r.firstWrong >= 0 && !opts.byModel && !A.sample) progSend({ type: 'flagged', key: progressKey(), skills: skills, warmOnly: warmUp });   // a sample's planted slip is not the student's
     inNoteCheck(r);   // a meaning question: the pick made, and whether the first pick was the key (Part 4, item 14)
     if (!opts.byModel && !A.xpAttempt) { A.xpAttempt = true; var xp0 = tree.meta.xp; gameXp('attempt'); A.xpTry = tree.meta.xp - xp0; }   // (kept, so the solve's line can name it)
     if (r.state !== 'complete') return;
@@ -7467,9 +7489,10 @@
     var solvedEv = { type: 'solved', key: progressKey(), skills: skills, help: help }, inF = inSolvedFields(r);
     if (inF) solvedEv.interpret = inF;   // a meaning question: first pick right, words saved (Part 4, item 14)
     if (guessIs(r)) solvedEv.guess = { firstTry: guessFirstRight() };   // a problem a guess can answer (Part 4 review)
+    if (warmUp) solvedEv.warmOnly = true;   // a warm-up: counts toward nothing, for its skill and for the skills of its steps (step A2)
     if (aoIs(r)) { solvedEv.answerOnly = true; A.answerOnly = true; }   // only the answer line on a problem with steps: "answer only" on the teacher card (build step 2)
     // credit 'used' (step K): the step skills of this work count too; while naming the skills is offered they wait
-    var stepIds = usStepSkills(r, skills), hold = stepIds.length > 0 && usHold(r);
+    var stepIds = warmUp ? [] : usStepSkills(r, skills), hold = stepIds.length > 0 && usHold(r);
     if (stepIds.length && !hold) solvedEv.used = stepIds;
     var sev = msSolvedEvent(whichSolvedEvent(solvedEv)), prevMove = tree.prog.lastMove || null;   // item 4a: the first move taken, when item 2 did not set it
     var changes = progSend(sev);
@@ -7483,7 +7506,7 @@
     var clean = sh.clean, given = sh.given, ao = !!solvedEv.answerOnly;
     // trial step 3: the answer alone on a problem with steps earns the with-help amount (never zero, nothing taken away)
     // and its own line; it still counts on the tree as before (the owner's choice: label it, keep counting)
-    var game = gameReady() ? gameSolved(skills, clean && !ao, changes) : null;
+    var game = gameReady() ? gameSolved(warmUp ? [] : skills, clean && !ao, changes) : null;   // (a warm-up is no step of today's quest, "Solve 2 problems: {skill}", as in the session's own count: step A2)
     if (game && given) game.why = 'given';
     else if (game && ao && clean) game.why = 'answer';
     var main = skills[0], v = PG.view(tree.cat, tree.prog, main, today());
@@ -7491,8 +7514,8 @@
       opened: changes.filter(function (c) { return c.was === 'locked' && (c.now === 'open' || c.now === 'working'); }).map(function (c) { return c.id; }), game: game };
     var guessed = guessIs(r) && !guessFirstRight();   // right on a later try: counts toward nothing (Part 4 review)
     // step R5: why this solve does not count toward done, for the band's pips (null: it counts)
-    state.treeNote.whyNot = given ? 'given' : guessed ? 'guess' : !clean ? 'help' : null;
-    A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed };
+    state.treeNote.whyNot = warmUp ? 'warm' : given ? 'given' : guessed ? 'guess' : !clean ? 'help' : null;
+    A.stripInfo = { skill: main, clean: clean, given: given, guess: guessed, warm: warmUp };
     state.strip = stripRecord(r, A.stripInfo);   // the "What you just practiced" card (Tree, part 1), with the skills the problem used
     ssProblemDone(progressKey(), clean, main);   // "Today's session" keeps alone / with help (it counts nothing itself)
   }
@@ -7524,7 +7547,7 @@
   // Its numbers live only in src/tree-config.js (usedSkills); without it, the display is on with no small maps.
   function usCfg() { var C = window.StepCheckTreeConfig && window.StepCheckTreeConfig.usedSkills; return C || {}; }
   function stripRecord(r, info) {
-    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, given: !!info.given, guess: info.guess, used: [info.skill], steps: [], nameable: false };
+    var out = { key: problemKey(), pkey: progressKey(), sig: nmSig(r), skill: info.skill, clean: info.clean, given: !!info.given, guess: info.guess, warm: !!info.warm, used: [info.skill], steps: [], nameable: false };
     var nm = tree.nmNamedSig && Object.prototype.hasOwnProperty.call(tree.nmNamedSig, out.sig) ? tree.nmNamedSig[out.sig] : null;
     if (nm && nm.length) out.named = nm.slice();
     if (usCfg().light === false) return out;   // the main skill alone, as before
@@ -7699,6 +7722,7 @@
     if (!Sp || Sp.key !== problemKey() || !progReady()) return '';
     var v = PG.view(tree.cat, tree.prog, Sp.skill, today()), name = skillName(Sp.skill);
     if (!v) return '';
+    if (Sp.warm) return t('strip-warm', { skill: name });   // a warm-up (step A2): whatever the help, it counts toward nothing
     if (!Sp.clean) return t(Sp.given ? 'strip-given' : 'strip-help', { skill: name });   // help first: a helped solve never reads as done
     if (Sp.guess) return t('strip-guess', { skill: name });   // a guessable problem right on a later try (Part 4 review)
     if (v.status === 'done') return t('strip-done', { skill: name });
@@ -7835,7 +7859,7 @@
     var words = String(text || '').trim().split(/\s+/).filter(Boolean).length, skills = attemptSkills();
     if (!skills.length) return false;
     // credit 'used': the step skills the solve counted for hear the explanation too; held ones keep it for usRelease
-    var A = state.attempt, ev = { type: 'explained', skills: skills, words: words }, H = usHeldFor(progressKey());
+    var A = state.attempt, ev = { type: 'explained', skills: skills, words: words, warmOnly: warmUpNow() }, H = usHeldFor(progressKey());
     if (H) H.words = Math.max(H.words, words);
     else if (A && A.key === problemKey() && A.usCredited && A.usCredited.length) ev.used = A.usCredited.slice();
     var changes, fin = celeCollect(function () { changes = progSend(ev); });
@@ -7885,7 +7909,7 @@
   }
   // The skill's pips in the band, with a caption that never leaves the count bare. A solve that counted: "1 of 3 for
   // this skill". A solve that did not count toward done (the done rule's help, src/tree-config.js progress.done.help:
-  // solveHelp; line 1 done for you; a problem a guess can answer, right on a later try): the reason in one kind
+  // solveHelp; line 1 done for you; a problem a guess can answer, right on a later try; a warm-up): the reason in one kind
   // sentence, and that the next ones can count.
   function bandPips(N) {
     var p = ownPips(N.skill, 'band-pips');
@@ -8033,9 +8057,10 @@
   // a problem's level (section 2: practice sets build up): its own `level`, else from its solution's length (one move,
   // two moves, a full problem)
   function problemLevel(p) { if (!p) return 3; if (p.level) return p.level; var n = (p.solution || []).length; return n <= 1 ? 1 : n === 2 ? 2 : 3; }
+  // the problems that count first, by level; the warm-ups (step A2) after them
   function gradedProblems(ids) {
-    return ids.map(function (pid, i) { return { pid: pid, i: i, level: problemLevel(practice(pid)) }; })
-      .sort(function (a, b) { return a.level - b.level || a.i - b.i; }).map(function (x) { return x.pid; });
+    return ids.map(function (pid, i) { var p = practice(pid); return { pid: pid, i: i, warm: p && p.warmOnly ? 1 : 0, level: problemLevel(p) }; })
+      .sort(function (a, b) { return a.warm - b.warm || a.level - b.level || a.i - b.i; }).map(function (x) { return x.pid; });
   }
   function practiceSkill(id, opts) {
     if (!skillOpenNow(id)) { selectSkill(id); return; }   // open skills only: a locked skill shows what it needs first, on the tree
@@ -8166,13 +8191,15 @@
     var p = diagQuestion(plan, G.current), n = G.state.asked.length + 1;
     el.appendChild(h('p', { class: 'diag-count', id: 'diag-count', text: t('diag-q', { n: n, max: plan.maxQuestions }) }));
     var gd = glData(p.text, [G.current]);   // math words you can tap: in the story and the problem, never in the buttons
+    // a question in words is its words alone: the arithmetic behind it is never on the page, for a screen reader neither
+    // (step A2: a hidden copy of it told a student who listens which numbers to use)
     if (p.story) el.appendChild(glMark(h('p', { class: 'diag-story story', id: 'diag-story', text: p.story }), gd));
-    el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id }, p.story ? h('span', { class: 'sr-only', text: p.text }) : problemNodes(p.text, p.textEs)), gd));
+    el.appendChild(glMark(h('p', { class: 'diag-problem', id: 'diag-problem', 'data-problem': p.id, hidden: p.story ? '' : null }, p.story ? null : problemNodes(p.text, p.textEs)), gd));
     if (!p.story) add(el, gdGivenFigs(p.text, p.textEs, el));   // the graph the question tells of
     el.appendChild(h('p', { class: 'field-note', text: t(p.story ? 'diag-story' : 'diag-prompt') }));
     add(el, raSlot('checkup', 'speak-question'));   // "Read the question aloud"
     var like = answerLike(p.text), input = h('input', { type: 'text', id: 'diag-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count diag-problem' + (G.note ? ' diag-note' : ''), placeholder: like.ph });
+      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'diag-count ' + (p.story ? 'diag-story' : 'diag-problem') + (G.note ? ' diag-note' : ''), placeholder: like.ph });
     input.value = G.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); diagAnswer(false); } });
     el.appendChild(input);
@@ -8242,7 +8269,7 @@
     // a plain question (a Simplify, an Evaluate, a Factor, one equation or inequality, no story) goes straight to the
     // answer box; its record stays, for the step proof and the teacher's row
     var plain = !!(ASKM.plainCheckup && ASKM.plainCheckup(P, ASKC, { story: s.story || null }));
-    ASK.qc = askFresh(s.key, ASKM.build({ text: s.text, where: 'checkup' }, ASKC), { where: 'checkup', id: s.key, skill: s.skill, lines: s.lines == null ? null : s.lines }, { plain: plain });
+    ASK.qc = askFresh(s.key, ASKM.build({ text: s.text, story: s.story || null, storyEs: s.storyEs || null, where: 'checkup' }, ASKC), { where: 'checkup', id: s.key, skill: s.skill, lines: s.lines == null ? null : s.lines }, { plain: plain });
     return ASK.qc;
   }
   // one row for the teacher (ids, the goal, outcomes; never the words): a word problem's when its work opens, a check-up
@@ -8582,11 +8609,11 @@
       iconAs(icon, 'qc-choice__i'), h('span', { class: 'qc-choice__t' }, h('b', { class: 'qc-choice__w', text: words }), ' ', h('small', { class: 'qc-choice__s', text: sub })), iconAs('chevron', 'qc-choice__go'));
   }
   // a problem's words on a check-up card: large when they are short ("Simplify 2 − (−6)"), at reading size when they are not
-  function qcLong(text, textEs) { return String((lang === 'es' && textEs) || text || '').length > 34 ? ' is-long' : ''; }
+  function qcLong(q) { return String(q.story ? (lang === 'es' && q.storyEs) || q.story : (lang === 'es' && q.textEs) || q.text || '').length > 34 ? ' is-long' : ''; }
   // a card's example, in its quiet box
   function qcSampleBox(sample, skill, figs) {
     return h('div', { class: 'qc-sample' }, h('p', { class: 'qc-sample__label eyebrow', text: t('qc-example') }),
-      glMark(h('p', { class: 'diag-problem qc-sample__problem' + qcLong(sample.text, sample.textEs), id: 'qc-sample', 'data-key': sample.key }, problemNodes(sample.text, sample.textEs)), glData(sample.text, [skill])), figs);
+      glMark(h('p', { class: 'diag-problem qc-sample__problem' + qcLong(sample), id: 'qc-sample', 'data-key': sample.key }, qcWords(sample)), glData(sample.text, [skill])), figs);
   }
   // the graph a check-up card tells of: laid out for the card's own column, never taller than about 40% of the window
   // (about a third with extra large text, whose words take more of it; a quarter on a phone, where the answers come under it)
@@ -8669,6 +8696,8 @@
     clearTimeout(QCG.timer);
     QCG.timer = setTimeout(function () { el.classList.remove('is-fresh'); }, qcGuardMs());
   }
+  // a card's example, or the question itself: its words when it is asked in words (`ask` items, step A2), else its math
+  function qcWords(q) { return q.story ? h('span', { class: 'story', text: lang === 'es' && q.storyEs ? q.storyEs : q.story }) : problemNodes(q.text, q.textEs); }
   function qcFoot(box) {
     var Gq = tree.qc, row = h('div', { class: 'qc-foot' });
     // "Go back" is a small text link (a button that looks like one: it acts on the card), so the card's own choices lead
@@ -8785,7 +8814,7 @@
       el.appendChild(qcDots(Gq, false, !!qFigs));
       el.appendChild(h('div', { class: 'qc-card qc-card--q' + (qFigs ? ' qc-card--two' : '') }, qL, qR));
       qL.appendChild(head);
-      qL.appendChild(glMark(h('p', { class: 'diag-problem' + qcLong(s.text, s.textEs), id: 'qc-problem', 'data-key': s.key }, problemNodes(s.text, s.textEs)), glData(s.text, [s.skill])));
+      qL.appendChild(glMark(h('p', { class: 'diag-problem' + qcLong(s), id: 'qc-problem', 'data-key': s.key }, qcWords(s)), glData(s.text, [s.skill])));
       add(qL, qFigs);   // the graph the question tells of
       add(qL, raSlot('checkup', 'speak-question'));   // "Read the question aloud", under what it reads
       el = qR;   // (what follows is the answer's side of the card; the foot goes back under the card)
@@ -9182,11 +9211,11 @@
     box.appendChild(h('p', { class: 'field-note', id: 'unl-on', text: t('unl-on', { skill: skillName(U.current) }) }));
     var gd = glData(q.text, [U.current]);   // math words you can tap: in the story and the problem
     if (q.story) box.appendChild(glMark(h('p', { class: 'diag-story story', id: 'unl-story', text: q.story }), gd));
-    box.appendChild(glMark(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key }, q.story ? h('span', { class: 'sr-only', text: q.text }) : problemNodes(q.text, q.textEs)), gd));
+    box.appendChild(glMark(h('p', { class: 'diag-problem', id: 'unl-problem', 'data-key': q.key, hidden: q.story ? '' : null }, q.story ? null : problemNodes(q.text, q.textEs)), gd));
     if (!q.story) add(box, gdGivenFigs(q.text, q.textEs, $('tree-diag')));   // the graph the question tells of
     box.appendChild(h('p', { class: 'field-note', text: t(q.story ? 'diag-story' : 'unl-prompt') }));
     var like = answerLike(q.text), input = h('input', { type: 'text', id: 'unl-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
-      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on unl-problem' + (U.note ? ' unl-note' : ''), placeholder: like.ph });
+      'aria-label': t('diag-answer-aria'), 'aria-describedby': 'unl-count unl-on ' + (q.story ? 'unl-story' : 'unl-problem') + (U.note ? ' unl-note' : ''), placeholder: like.ph });
     input.value = U.typed || '';
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); unlockAnswer(); } });
     box.appendChild(input);
@@ -10723,14 +10752,17 @@
     var text = inp.value;
     FMS.fix = text;
     if (!text.trim()) { inp.focus(); return; }
+    // a line of the work as the Spanish page shows it ("mediana = 5") is that line ("median = 5"): said again, it is not a fix
+    var said = text, shownAs = lang === 'es' ? v0.lines.filter(function (L) { return fmSameLine(text, pageLine(L.text, fmProblem(v0).text)); })[0] : null;
+    if (shownAs) said = shownAs.text;
     // the box starts with the line as written: checked unchanged, it is not a try
-    if (fmSameLine(text, v0.lines[v0.slip - 1].text)) {
+    if (fmSameLine(said, v0.lines[v0.slip - 1].text)) {
       FMS.note = { key: 'find-fix-change', params: { n: v0.slip } }; FMS.engine = '';
       fmRender('#find-fix');
       pathStatus(fmWords(FMS.note));
       return;
     }
-    var out = fmSend({ type: 'fix', text: text }), v = fmView();
+    var out = fmSend({ type: 'fix', text: said }), v = fmView();
     if (!v || !out.changed) return;
     if (out.fx.fixed) { FMS.typed = text; fmCountSolve(); }
     fmRender(v.phase === 'fix' ? '#find-fix' : '#find-step');
@@ -10872,9 +10904,9 @@
     var ol = h('ol', { class: 'find-lines', id: 'find-lines', 'aria-labelledby': 'find-intro' });
     v.lines.forEach(function (L) {
       var mark = L.mark === 'slip' ? t('find-mark-slip') : L.mark === 'checks-out' ? t('find-mark-ok') : L.mark === 'after' ? t('find-mark-after') : '';
-      var inner = [h('span', { class: 'find-line__no', 'aria-hidden': 'true', text: String(L.n) }), h('span', { class: 'find-line__text' }, mathLine(L.text)),
+      var inner = [h('span', { class: 'find-line__no', 'aria-hidden': 'true', text: String(L.n) }), h('span', { class: 'find-line__text' }, mathLine(L.text, X.text)),
         mark ? h('span', { class: 'find-line__mark' }, icon(L.mark === 'slip' ? 'look' : L.mark === 'checks-out' ? 'check' : 'pending'), h('span', { text: mark })) : null];
-      var label = t('find-line', { n: L.n, line: L.text }) + (mark ? ', ' + mark : '');
+      var label = t('find-line', { n: L.n, line: pageLine(L.text, X.text) }) + (mark ? ', ' + mark : '');
       if (v.phase === 'spot') {
         ol.appendChild(h('li', null, h('button', { type: 'button', class: 'find-line', id: 'find-line-' + L.n, 'data-line': String(L.n), 'data-mark': L.mark || '', 'aria-label': label,
           'aria-disabled': L.tappable ? null : 'true', onclick: L.tappable ? function () { fmTap(L.n - 1); } : null }, inner)));
@@ -10943,7 +10975,7 @@
       if (hintText && !fmSafe(v, hintText)) hintText = '';
       if (hintText) box.appendChild(h('div', { class: 'hint find-hint', id: 'find-hint', tabindex: '-1' }, h('span', { class: 'hint-tag', text: t('find-hint-tag') }), glMark(h('p', { class: 'hint-text' }, mathNodes(hintText, true)), glData(X.text, p ? p.skills : null))));
       var inp = h('input', { type: 'text', id: 'find-fix', class: 'warm-input find-fix', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-labelledby': 'find-step' });   // no description: the feedback is said once, by the status region (fmAnnounce)
-      inp.value = FMS.fix == null ? v.lines[n - 1].text : FMS.fix;   // it starts as the line was written: change the part that slipped
+      inp.value = FMS.fix == null ? pageLine(v.lines[n - 1].text, X.text) : FMS.fix;   // it starts as the line was written: change the part that slipped
       inp.addEventListener('input', function () { FMS.fix = inp.value; });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fmFix(); } });
       box.appendChild(inp);
@@ -10964,9 +10996,9 @@
     var side = v.side, mv = side.slip.move ? t('find-side-move', { move: moveName(side.slip.move) }) : '';
     var fixedLine = v.fix.fixed && FMS.typed ? FMS.typed : side.fixed.line;   // fixed alone: the student's own line
     box.appendChild(h('div', { class: 'find-side', id: 'find-side', role: 'group', 'aria-labelledby': 'find-step', 'data-shown': side.shown ? 'true' : 'false' },
-      h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(side.slip.line)),
+      h('div', { class: 'find-side__col find-side__col--slip' }, h('p', { class: 'find-side__title', text: t('find-side-slip', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(side.slip.line, X.text)),
         mv ? h('p', { class: 'find-side__move', text: mv }) : null, h('p', { class: 'find-side__what', text: fmLabel(v, side.slip.mistake, true) })),
-      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine)),
+      h('div', { class: 'find-side__col find-side__col--fixed' }, h('p', { class: 'find-side__title', text: t('find-side-fixed', { n: n }) }), h('p', { class: 'find-side__line' }, mathLine(fixedLine, X.text)),
         mv ? h('p', { class: 'find-side__move', text: mv }) : null)));
     fmPicture(box, v, X);
     if (pace) {   // a change of pace: one way on, back to the session
@@ -11362,7 +11394,7 @@
       (f.worked || []).forEach(function (w) {
         var mv = rvMoveName(w.move);
         ol.appendChild(h('li', { class: 'rv-worked__row', 'data-line': String(w.n), 'data-move': w.move || null },
-          h('span', { class: 'rv-worked__n', text: t('rv-worked-line', { n: w.n }) }), h('span', { class: 'rv-worked__line' }, mathLine(w.line)),
+          h('span', { class: 'rv-worked__n', text: t('rv-worked-line', { n: w.n }) }), h('span', { class: 'rv-worked__line' }, mathLine(w.line, p && (p.target || p.text))),
           mv ? h('span', { class: 'rv-worked__move', text: t('rv-worked-move', { move: mv }) }) : null));
       });
       box.appendChild(ol);
@@ -12881,8 +12913,8 @@
   function inSampleOnSheet() {
     var p = bankTopic() ? practice(state.problemId) : null;
     if (!p || !p.sample || !state.sampleShown) return false;
-    var a = state.lines.filter(function (x) { return String(x || '').trim(); }), b = p.sample;
-    return a.length === b.length && a.every(function (x, i) { return sameRaw(x, b[i]); });
+    var a = state.lines.filter(function (x) { return String(x || '').trim(); });
+    return a.length === p.sample.length && a.every(function (x, i) { return sampleHas(p, x, i); });
   }
   // a check of a meaning question: the pick it made (in order) and whether a pick before the key was not the key
   function inNoteCheck(r) {
@@ -13423,7 +13455,7 @@
     if (!nmReady() || !r || !r.ok || r.state !== 'complete' || state.topic === 'path' || state.topic === 'regents') return false;   // (nor inside a Regents practice set)
     if (nmShownNow()) return false;   // "Show the skills it used" ended the naming of this problem (also typed another way)
     var k = r.problem.kind;
-    if (k === 'interpret' || k === 'classify' || k === 'graph') return false;
+    if (k === 'interpret' || k === 'classify' || k === 'graph' || warmUpNow()) return false;   // (nor a warm-up: its skill is not in its own arithmetic)
     return r.lastOkIndex >= 0 && attemptSkills().length > 0;
   }
   // what the checker saw on the student's own lines (src/steps.js skillsUsed): the naming compares with it, and "What
@@ -13552,7 +13584,7 @@
     var ol = h('ol', { class: 'exm-steps' });
     (ex.steps || []).forEach(function (s) {
       if (typeof s === 'string') { ol.appendChild(h('li', null, mathLine(s))); return; }
-      ol.appendChild(h('li', null, h('span', { class: 'exm-line' }, mathLine(lang === 'es' && s.lineEs ? s.lineEs : s.line)), s.move ? h('span', { class: 'nm-mini__move' }, ' · ' + moveName(s.move)) : null));
+      ol.appendChild(h('li', null, h('span', { class: 'exm-line' }, mathLine(lang === 'es' && s.lineEs ? s.lineEs : s.line, ex.problem)), s.move ? h('span', { class: 'nm-mini__move' }, ' · ' + moveName(s.move)) : null));
     });
     card.appendChild(ol);
     return card;
@@ -16379,7 +16411,7 @@
       li.appendChild(h('p', { class: 'print-find-problem' }, it.word ? h('span', { text: problemWords(p).story }) : problemNodes(it.text, p.text === it.text ? p.textEs : null)));
       li.appendChild(h('p', { text: t('find-intro') }));
       var lines = h('ol', { class: 'print-find-lines' });
-      it.lines.forEach(function (text, k) { lines.appendChild(h('li', { 'data-line': String(k + 1) }, h('span', { class: 'print-find-no', text: t('pr-line', { n: k + 1 }) + ' ' }), mathLine(text))); });
+      it.lines.forEach(function (text, k) { lines.appendChild(h('li', { 'data-line': String(k + 1) }, h('span', { class: 'print-find-no', text: t('pr-line', { n: k + 1 }) + ' ' }), mathLine(text, it.text))); });
       li.appendChild(lines);
       li.appendChild(h('p', { class: 'print-find-q' }, h('span', { text: t('pr-find-which') + ' ' }), h('span', { class: 'print-blank' })));
       li.appendChild(h('p', { class: 'print-find-q', text: t('pr-find-what') }));
@@ -16759,7 +16791,7 @@
       if (!r || !r.ok || r.firstWrong < 0) continue;
       var mid = slipId(r), k = r.firstWrong;
       if (!mid || mid === 'other') continue;
-      var named = t('look-named', { what: t('mt-' + mid) }), q = fillMistake(mistakeText(mid, 'question'), r);
+      var named = t('look-named', { what: slipName(mid, r.problem) }), q = fillMistake(mistakeText(mid, 'question'), r);
       try { if (open && S.leakCheck(named + ' ' + q, S.analyzeProblem(open), undefined)) continue; } catch (e) { /* the guard could not read the open problem */ }
       var ol = h('ol', { class: 'core-demo__lines' });
       p.sample.forEach(function (line, j) {
@@ -17206,9 +17238,10 @@
     $('btn-sample').addEventListener('click', function () {
       var p = practice(state.problemId);
       if (!p || !bankTopic()) return;
-      var mine = state.lines.filter(function (x) { return String(x).trim(); }).length && state.lines.join('\n').trim() !== p.sample.join('\n').trim()
+      var work = sampleLines(p);
+      var mine = state.lines.filter(function (x) { return String(x).trim(); }).length && state.lines.join('\n').trim() !== work.join('\n').trim()
         ? { key: problemKey(), lines: state.lines.slice(), sample: !!(state.attempt && state.attempt.sample) } : null;
-      resetWork(p.sample, true);
+      resetWork(work, true);
       renderAll();
       if (mine) sampleUndoShow(mine);
     });

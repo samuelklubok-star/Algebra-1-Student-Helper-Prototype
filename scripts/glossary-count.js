@@ -62,7 +62,6 @@ const CANDIDATES = [
   c('rate-of-change', 'rate of change', ['rates of change'], 'tasa de cambio', ['razón de cambio']),
   c('percent', 'percent', ['percents', 'percentage'], 'por ciento', ['porcentaje', 'porcentajes']),
   c('whole-number', 'whole number', ['whole numbers', 'integer', 'integers'], 'número entero', ['números enteros', 'entero', 'enteros']),
-  c('association', 'association', ['associations'], 'asociación', ['asociaciones']),
   c('quartile', 'quartile', ['quartiles'], 'cuartil', ['cuartiles']),
   c('mode', 'mode', ['modes'], 'moda', ['modas']),
   c('spread', 'spread', ['spreads'], 'dispersión', ['dispersiones']),

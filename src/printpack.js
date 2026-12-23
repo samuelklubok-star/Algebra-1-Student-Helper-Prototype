@@ -58,7 +58,7 @@
 
   // a problem fits on paper: it has a worked solution and its kind needs nothing on screen (opts.kindOf reads the kind)
   function printable(p, opts, c) {
-    if (!p || !p.solution || !p.solution.length) return false;
+    if (!p || !p.solution || !p.solution.length || p.warmOnly) return false;   // (never a warm-up on paper, step A2: it is not the skill's own question)
     var kind = opts && opts.kindOf ? opts.kindOf(p) : null;
     return !kind || c.skipKinds.indexOf(kind) < 0;
   }

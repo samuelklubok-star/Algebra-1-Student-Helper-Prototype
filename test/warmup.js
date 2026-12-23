@@ -55,12 +55,20 @@ mids.forEach((id) => {
   if (R.picks.length >= 3) three++;
   R.picks.forEach((pid) => {
     const p = TD.problems[pid];
-    if (p[2] !== R.skill || p[3] > 2 || p[5]) bad.push([id, pid]);
+    if (p[2] !== R.skill || p[3] > 2 || p[5] || p[6]) bad.push([id, pid]);
   });
   if (R.skill && R.skill !== TD.mistakeSkills[id] && R.choices.indexOf(TD.mistakeSkills[id]) >= 0) bad.push([id, 'not the home skill']);
 });
 ok(homed > 60, `the catalog's mistakes carry a home skill on the teacher page (${homed})`);
 ok(!bad.length, 'every pick on the real data: the skill\'s own problem, level 1 or 2, never guessable', bad.slice(0, 5));
+// step A2: arithmetic that counts for no skill ("Simplify 14 − 5" under "arithmetic or geometric") is never picked, and its
+// name says it is practice only
+{
+  const only = realOrder.filter((id) => TD.problems[id][6] === 1), sk = 'seq-identify-type', mine = realOrder.filter((id) => TD.problems[id][2] === sk);
+  const R = W.pick({ skill: sk, day: [mine[0]], problems: TD.problems, order: realOrder, mistakeSkills: TD.mistakeSkills });
+  ok(only.length > 0 && only.every((id) => / \(practice only\)$/.test(TD.problems[id][0])) && realOrder.every((id) => TD.problems[id][6] === 1 || !/practice only/.test(TD.problems[id][0])), `the ${only.length} practice-only problems say so in their name`);
+  ok(R.skill === sk && R.picks.length === 3 && R.picks.every((id) => !TD.problems[id][6]) && mine.some((id) => TD.problems[id][6] && TD.problems[id][3] <= 2 && !TD.problems[id][5]), 'a warm-up on that skill asks its own questions, never the practice-only ones', R.picks);
+}
 ok(three / homed > 0.8, `most home skills give a full warm-up of 3 (${three} of ${homed})`);
 console.log(`Warm-up picks on the real data: ${three} of ${homed} mistakes' home skills give 3 problems at levels 1 and 2.`);
 

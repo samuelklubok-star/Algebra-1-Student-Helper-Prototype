@@ -58,7 +58,9 @@ const FAMILY = {
   // part 3, extension 8: a rounded answer to x² = k (num-accuracy) reads as the square-root shape it rounds
   'num-accuracy': ['quad-sqrt-solve'],
   // Part 4, extension 6: a story's walk (a line, then a flat part) is a piecewise graph by shape
-  'func-graph-story': ['func-piecewise-graph', 'linf-graph-slope-intercept']
+  'func-graph-story': ['func-piecewise-graph', 'linf-graph-slope-intercept'],
+  // step A2: "Graph x = 7" (one older problem of the slope-intercept skill) reads as the vertical line it is
+  'linf-graph-slope-intercept': ['linf-horizontal-vertical']
 };
 // part 2: a skill the engine reads only as arithmetic or a substitution (a slope, a mean, a term, a prediction, a
 // percent rate, a relative frequency, an intercept) is practiced through a foundations shape by design: the shape
@@ -189,6 +191,13 @@ const HAND = [
   ['Graph x ≥ −2 on a number line.', ['found-inequality-graph']],
   ['The graph of f is the line y = 2x + 1. Find f(3).', ['func-evaluate']],
   ['The graph of y = |x| moves to y = |x − 2| + 3. Describe the move.', ['func-transform-horizontal']],
+  // step A2: a vertical or a horizontal line, an exponential function at a number, arithmetic or geometric
+  ['Graph x = 4', ['linf-horizontal-vertical']],
+  ['Graph y = −2', ['linf-horizontal-vertical']],
+  ['Graph y = 2x + 1', ['linf-graph-slope-intercept']],
+  ['f(x) = 5(2)^x. Find f(3).', ['exp-evaluate']],
+  ['f(x) = x² + 1. Find f(3).', ['func-evaluate']],
+  ['Is the sequence 4, 9, 14, 19, … arithmetic or geometric?', ['seq-identify-type']],
   ['', []]
 ];
 HAND.forEach(([text, want]) => {

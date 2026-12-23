@@ -11743,6 +11743,83 @@
    "named": "negative-square"
   },
   {
+   "id": "pool-func-avg-rate-10",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-avg-rate"
+   ],
+   "title": "Values of a function",
+   "titleEs": "Valores de una función",
+   "story": "A function has f(3) = 1, f(6) = 16 and f(9) = 43. What is its average rate of change from x = 3 to x = 9?",
+   "storyEs": "Una función tiene f(3) = 1, f(6) = 16 y f(9) = 43. ¿Cuál es su tasa de cambio promedio de x = 3 a x = 9?",
+   "target": "Simplify (43 − 1)/(9 − 3) [uses 1 − 43; 3 − 9]",
+   "sample": [
+    "43 − 1",
+    "42"
+   ],
+   "solution": [
+    "(43 − 1)/(9 − 3)",
+    "42/6",
+    "7"
+   ],
+   "mistake": "word-setup",
+   "plant": 1,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-func-avg-rate-11",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-avg-rate"
+   ],
+   "title": "A hike",
+   "titleEs": "Una caminata",
+   "story": "A hiker is 1 mile from camp after 2 hours and 5 miles from camp after 4 hours. On average, how many miles per hour does the hiker go in between?",
+   "storyEs": "Una excursionista está a 1 milla del campamento después de 2 horas y a 5 millas después de 4 horas. En promedio, ¿cuántas millas por hora avanza entre esos dos momentos?",
+   "target": "Simplify (5 − 1)/(4 − 2) [uses 1 − 5; 2 − 4]",
+   "sample": [
+    "5/4"
+   ],
+   "solution": [
+    "(5 − 1)/(4 − 2)",
+    "4/2",
+    "2"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-func-avg-rate-12",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "func-avg-rate"
+   ],
+   "title": "A morning warming up",
+   "titleEs": "Una mañana que se calienta",
+   "story": "One morning it is 54°F at 7:00 and 79°F at 12:00. On average, by how many degrees does it warm up each hour?",
+   "storyEs": "Una mañana hace 54 °F a las 7:00 y 79 °F a las 12:00. En promedio, ¿cuántos grados sube la temperatura cada hora?",
+   "target": "Simplify (79 − 54)/(12 − 7) [uses 54 − 79; 7 − 12]",
+   "sample": [
+    "79 − 54",
+    "25"
+   ],
+   "solution": [
+    "(79 − 54)/(12 − 7)",
+    "25/5",
+    "5"
+   ],
+   "mistake": "word-setup",
+   "plant": 1,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-func-avg-rate-1",
    "topic": "word",
    "level": 1,
@@ -11750,6 +11827,7 @@
    "skills": [
     "func-avg-rate"
    ],
+   "warmOnly": true,
    "title": "Average rate of change",
    "titleEs": "Tasa de cambio promedio",
    "story": "A function has f(0) = 2 and f(5) = 12. Find the average rate of change from x = 0 to x = 5: the change in f over the change in x.",
@@ -11777,6 +11855,7 @@
    "skills": [
     "func-avg-rate"
    ],
+   "warmOnly": true,
    "text": "Simplify (27 − 9)/(5 − 2)",
    "sample": [
     "−18/3",
@@ -11798,6 +11877,7 @@
    "skills": [
     "func-avg-rate"
    ],
+   "warmOnly": true,
    "text": "Simplify (11 − 2)/(6 − 3)",
    "sample": [
     "−9/3",
@@ -11812,6 +11892,85 @@
    "named": "sign-slip"
   },
   {
+   "id": "pool-func-avg-rate-13",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-avg-rate"
+   ],
+   "title": "From the rule",
+   "titleEs": "A partir de la regla",
+   "story": "Let f(x) = x² + 3. What is the average rate of change of f from x = 3 to x = 5?",
+   "storyEs": "Sea f(x) = x² + 3. ¿Cuál es la tasa de cambio promedio de f de x = 3 a x = 5?",
+   "target": "Simplify ((5² + 3) − (3² + 3))/(5 − 3)",
+   "sample": [
+    "28 − 12",
+    "16"
+   ],
+   "solution": [
+    "((5² + 3) − (3² + 3))/(5 − 3)",
+    "(28 − 12)/2",
+    "16/2",
+    "8"
+   ],
+   "mistake": "word-setup",
+   "plant": 1,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-func-avg-rate-14",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-avg-rate"
+   ],
+   "title": "Values going down",
+   "titleEs": "Valores que bajan",
+   "story": "A function has g(3) = 29, g(5) = 23 and g(7) = 5. What is its average rate of change from x = 3 to x = 7?",
+   "storyEs": "Una función tiene g(3) = 29, g(5) = 23 y g(7) = 5. ¿Cuál es su tasa de cambio promedio de x = 3 a x = 7?",
+   "target": "Simplify (5 − 29)/(7 − 3) [uses 29 − 5; 3 − 7]",
+   "sample": [
+    "(5 − 29)/(7 − 3)",
+    "24/4"
+   ],
+   "solution": [
+    "(5 − 29)/(7 − 3)",
+    "−24/4",
+    "−6"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-func-avg-rate-15",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "func-avg-rate"
+   ],
+   "title": "A phone battery",
+   "titleEs": "La batería de un teléfono",
+   "story": "A phone is at 65% after 2 hours and at 29% after 5 hours. What is the average rate of change of its charge, in percent per hour?",
+   "storyEs": "Un teléfono está al 65% después de 2 horas y al 29% después de 5 horas. ¿Cuál es la tasa de cambio promedio de su carga, en porcentaje por hora?",
+   "target": "Simplify (29 − 65)/(5 − 2) [uses 65 − 29; 2 − 5]",
+   "sample": [
+    "(29 − 65)/(5 − 2)",
+    "36/3"
+   ],
+   "solution": [
+    "(29 − 65)/(5 − 2)",
+    "−36/3",
+    "−12"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
    "id": "pool-func-avg-rate-4",
    "topic": "word",
    "level": 2,
@@ -11819,6 +11978,7 @@
    "skills": [
     "func-avg-rate"
    ],
+   "warmOnly": true,
    "title": "A falling average rate",
    "titleEs": "Una tasa promedio que baja",
    "story": "A function has g(1) = 30 and g(5) = 10. Find the average rate of change from x = 1 to x = 5: the change in g over the change in x.",
@@ -11846,6 +12006,7 @@
    "skills": [
     "func-avg-rate"
    ],
+   "warmOnly": true,
    "text": "Simplify (22 − 34)/(4 − 1)",
    "sample": [
     "12/3",
@@ -11867,6 +12028,7 @@
    "skills": [
     "func-avg-rate"
    ],
+   "warmOnly": true,
    "text": "Simplify (14 − 29)/(5 − 2)",
    "sample": [
     "15/3",
@@ -11931,6 +12093,58 @@
    "named": "slope-flipped"
   },
   {
+   "id": "pool-func-avg-rate-16",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-avg-rate"
+   ],
+   "title": "A rule that multiplies",
+   "titleEs": "Una regla que multiplica",
+   "story": "Let f(x) = 3(3)^x. What is the average rate of change of f from x = 0 to x = 2?",
+   "storyEs": "Sea f(x) = 3(3)^x. ¿Cuál es la tasa de cambio promedio de f de x = 0 a x = 2?",
+   "target": "Simplify (3(3)² − 3(3)⁰)/(2 − 0)",
+   "sample": [
+    "27 − 3",
+    "24"
+   ],
+   "solution": [
+    "(3(3)² − 3(3)⁰)/(2 − 0)",
+    "(27 − 3)/2",
+    "24/2",
+    "12"
+   ],
+   "mistake": "word-setup",
+   "plant": 1,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-func-avg-rate-17",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "func-avg-rate"
+   ],
+   "title": "A ball in the air",
+   "titleEs": "Una pelota en el aire",
+   "story": "A ball's height is h(t) = −16t² + 80t feet, where t is the time in seconds. What is its average rate of change from t = 1 to t = 2, in feet per second?",
+   "storyEs": "La altura de una pelota es h(t) = −16t² + 80t pies, donde t es el tiempo en segundos. ¿Cuál es su tasa de cambio promedio de t = 1 a t = 2, en pies por segundo?",
+   "target": "Simplify ((−16(2)² + 80(2)) − (−16(1)² + 80(1)))/(2 − 1)",
+   "sample": [
+    "(96 − 64)/2"
+   ],
+   "solution": [
+    "((−16(2)² + 80(2)) − (−16(1)² + 80(1)))/(2 − 1)",
+    "(96 − 64)/1",
+    "32"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-func-avg-rate-9",
    "topic": "word",
    "level": 3,
@@ -11938,6 +12152,7 @@
    "skills": [
     "func-avg-rate"
    ],
+   "warmOnly": true,
    "title": "Average speed",
    "titleEs": "Velocidad promedio",
    "story": "A walker is 19 meters along a path at 1 minute and 59 meters at 5 minutes. Find the average rate: the change in meters over the change in minutes.",
@@ -12234,6 +12449,81 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-linf-slope-points-10",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-slope-points"
+   ],
+   "title": "A line through two points",
+   "titleEs": "Una recta por dos puntos",
+   "story": "A line passes through (2, 1) and (5, 16). What is its slope?",
+   "storyEs": "Una recta pasa por (2, 1) y (5, 16). ¿Cuál es su pendiente?",
+   "target": "Simplify (16 − 1)/(5 − 2) [uses 1 − 16; 2 − 5]",
+   "sample": [
+    "(5 − 2)/(16 − 1)"
+   ],
+   "solution": [
+    "(16 − 1)/(5 − 2)",
+    "15/3",
+    "5"
+   ],
+   "mistake": "slope-flipped",
+   "plant": 0,
+   "named": "slope-flipped"
+  },
+  {
+   "id": "pool-linf-slope-points-11",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-slope-points"
+   ],
+   "title": "A plant that grows",
+   "titleEs": "Una planta que crece",
+   "story": "A plant grows by the same amount every week. It is 19 cm tall in week 3 and 34 cm tall in week 6. How many centimeters does it grow each week?",
+   "storyEs": "Una planta crece la misma cantidad cada semana. Mide 19 cm en la semana 3 y 34 cm en la semana 6. ¿Cuántos centímetros crece cada semana?",
+   "target": "Simplify (34 − 19)/(6 − 3) [uses 19 − 34; 3 − 6]",
+   "sample": [
+    "34/6"
+   ],
+   "solution": [
+    "(34 − 19)/(6 − 3)",
+    "15/3",
+    "5"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-linf-slope-points-12",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-slope-points"
+   ],
+   "title": "A table of values",
+   "titleEs": "Una tabla de valores",
+   "story": "The table of a line shows x: 5, 6, 7 and y: 9, 16, 23. What is its slope?",
+   "storyEs": "La tabla de una recta muestra x: 5, 6, 7 e y: 9, 16, 23. ¿Cuál es su pendiente?",
+   "target": "Simplify (16 − 9)/(6 − 5) [uses 16 − 9; 6 − 5; 23 − 9; 7 − 5; 9 − 16; 5 − 6; 23 − 16; 7 − 6; 9 − 23; 5 − 7; 16 − 23; 6 − 7]",
+   "sample": [
+    "9/5"
+   ],
+   "solution": [
+    "(16 − 9)/(6 − 5)",
+    "7/1",
+    "7"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-linf-slope-points-1",
    "topic": "word",
    "level": 1,
@@ -12241,6 +12531,7 @@
    "skills": [
     "linf-slope-points"
    ],
+   "warmOnly": true,
    "title": "Rate from a table",
    "titleEs": "Tasa a partir de una tabla",
    "story": "A table shows x = 3, y = 4 and x = 6, y = 16. Find the rate of change: the change in y over the change in x.",
@@ -12267,6 +12558,7 @@
    "skills": [
     "linf-slope-points"
    ],
+   "warmOnly": true,
    "title": "Slope from two points",
    "titleEs": "Pendiente a partir de dos puntos",
    "story": "A line passes through (2, 2) and (5, 14). Find its slope: the change in y over the change in x.",
@@ -12294,6 +12586,7 @@
    "skills": [
     "linf-slope-points"
    ],
+   "warmOnly": true,
    "title": "Rate from a table",
    "titleEs": "Tasa a partir de una tabla",
    "story": "A table shows x = 3, y = 9 and x = 6, y = 27. Find the rate of change: the change in y over the change in x.",
@@ -12313,6 +12606,82 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-linf-slope-points-13",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-slope-points"
+   ],
+   "title": "A line with a negative x",
+   "titleEs": "Una recta con una x negativa",
+   "story": "A line passes through (−3, 4) and (0, −2). What is its slope?",
+   "storyEs": "Una recta pasa por (−3, 4) y (0, −2). ¿Cuál es su pendiente?",
+   "target": "Simplify (−2 − 4)/(0 − (−3)) [uses 4 − (−2); −3 − 0]",
+   "sample": [
+    "(−2 − 4)/(0 − 3)"
+   ],
+   "solution": [
+    "(−2 − 4)/(0 − (−3))",
+    "−6/3",
+    "−2"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-linf-slope-points-14",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-slope-points"
+   ],
+   "title": "A table that skips",
+   "titleEs": "Una tabla que salta",
+   "story": "The table of a line shows x: 3, 6, 9 and y: 9, 21, 33. What is its slope?",
+   "storyEs": "La tabla de una recta muestra x: 3, 6, 9 e y: 9, 21, 33. ¿Cuál es su pendiente?",
+   "target": "Simplify (21 − 9)/(6 − 3) [uses 21 − 9; 6 − 3; 33 − 9; 9 − 3; 9 − 21; 3 − 6; 33 − 21; 9 − 6; 9 − 33; 3 − 9; 21 − 33; 6 − 9]",
+   "sample": [
+    "21 − 9",
+    "12"
+   ],
+   "solution": [
+    "(21 − 9)/(6 − 3)",
+    "12/3",
+    "4"
+   ],
+   "mistake": "word-setup",
+   "plant": 1,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-linf-slope-points-15",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-slope-points"
+   ],
+   "title": "Paying for data",
+   "titleEs": "Pagar por los datos",
+   "story": "A phone plan has a fee and a price for each gigabyte. 3 gigabytes cost $33 in all and 5 gigabytes cost $49. What is the price of one more gigabyte?",
+   "storyEs": "Un plan de teléfono tiene una cuota y un precio por cada gigabyte. 3 gigabytes cuestan $33 en total y 5 gigabytes cuestan $49. ¿Cuál es el precio de un gigabyte más?",
+   "target": "Simplify (49 − 33)/(5 − 3) [uses 33 − 49; 3 − 5]",
+   "sample": [
+    "49/5"
+   ],
+   "solution": [
+    "(49 − 33)/(5 − 3)",
+    "16/2",
+    "8"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-linf-slope-points-4",
    "topic": "word",
    "level": 2,
@@ -12320,6 +12689,7 @@
    "skills": [
     "linf-slope-points"
    ],
+   "warmOnly": true,
    "title": "A falling line",
    "titleEs": "Una recta que baja",
    "story": "A line passes through (2, 14) and (3, 13). Find its slope: the change in y over the change in x.",
@@ -12347,6 +12717,7 @@
    "skills": [
     "linf-slope-points"
    ],
+   "warmOnly": true,
    "text": "Simplify (18 − 3)/(3 − 0)",
    "sample": [
     "15/3",
@@ -12368,6 +12739,7 @@
    "skills": [
     "linf-slope-points"
    ],
+   "warmOnly": true,
    "text": "Simplify (15 − 0)/(5 − 2)",
    "sample": [
     "15/3",
@@ -12382,6 +12754,81 @@
    "named": "sign-slip"
   },
   {
+   "id": "pool-linf-slope-points-16",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-slope-points"
+   ],
+   "title": "A slope that is a fraction",
+   "titleEs": "Una pendiente que es fracción",
+   "story": "A line passes through (−3, −4) and (5, −11). What is its slope?",
+   "storyEs": "Una recta pasa por (−3, −4) y (5, −11). ¿Cuál es su pendiente?",
+   "target": "Simplify (−11 − (−4))/(5 − (−3)) [uses −4 − (−11); −3 − 5]",
+   "sample": [
+    "(5 − (−3))/(−11 − (−4))"
+   ],
+   "solution": [
+    "(−11 − (−4))/(5 − (−3))",
+    "−7/8"
+   ],
+   "mistake": "slope-flipped",
+   "plant": 0,
+   "named": "slope-flipped"
+  },
+  {
+   "id": "pool-linf-slope-points-17",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-slope-points"
+   ],
+   "title": "A table with uneven steps",
+   "titleEs": "Una tabla con pasos desiguales",
+   "story": "The table of a line shows x: 0, 2, 7 and y: 5, 13, 33. What is its slope?",
+   "storyEs": "La tabla de una recta muestra x: 0, 2, 7 e y: 5, 13, 33. ¿Cuál es su pendiente?",
+   "target": "Simplify (13 − 5)/(2 − 0) [uses 13 − 5; 2 − 0; 33 − 5; 7 − 0; 5 − 13; 0 − 2; 33 − 13; 7 − 2; 5 − 33; 0 − 7; 13 − 33; 2 − 7]",
+   "sample": [
+    "13 − 5",
+    "8"
+   ],
+   "solution": [
+    "(13 − 5)/(2 − 0)",
+    "8/2",
+    "4"
+   ],
+   "mistake": "word-setup",
+   "plant": 1,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-linf-slope-points-18",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-slope-points"
+   ],
+   "title": "A point still missing",
+   "titleEs": "Un punto que falta",
+   "story": "A line with slope 3 passes through (2, 6) and (4, k). What is k?",
+   "storyEs": "Una recta de pendiente 3 pasa por (2, 6) y (4, k). ¿Cuánto vale k?",
+   "target": "Simplify 6 + 3(4 − 2)",
+   "sample": [
+    "6 + 3"
+   ],
+   "solution": [
+    "6 + 3(4 − 2)",
+    "6 + 6",
+    "12"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-linf-slope-points-7",
    "topic": "word",
    "level": 3,
@@ -12389,6 +12836,7 @@
    "skills": [
     "linf-slope-points"
    ],
+   "warmOnly": true,
    "title": "A slope that is a fraction",
    "titleEs": "Una pendiente que es una fracción",
    "story": "A line passes through (−3, −5) and (1, 0). Find its slope: the change in y over the change in x.",
@@ -12414,6 +12862,7 @@
    "skills": [
     "linf-slope-points"
    ],
+   "warmOnly": true,
    "title": "A slope that is a fraction",
    "titleEs": "Una pendiente que es una fracción",
    "story": "A line passes through (−1, −3) and (3, 0). Find its slope: the change in y over the change in x.",
@@ -12439,6 +12888,7 @@
    "skills": [
     "linf-slope-points"
    ],
+   "warmOnly": true,
    "title": "Cost per mile",
    "titleEs": "Costo por milla",
    "story": "A ride of 5 miles costs $11 and a ride of 9 miles costs $17. Find the cost per mile: the change in cost over the change in miles.",
@@ -12458,6 +12908,67 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-linf-horizontal-vertical-10",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-horizontal-vertical"
+   ],
+   "text": "Graph x = −7.",
+   "sample": [
+    "through (0, −7) and (3, −7)"
+   ],
+   "solution": [
+    "through (−7, 0) and (−7, 3)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 0,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-linf-horizontal-vertical-11",
+   "topic": "linear",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-horizontal-vertical"
+   ],
+   "text": "Graph y = −5.",
+   "sample": [
+    "through (−5, 0) and (−5, 4)"
+   ],
+   "solution": [
+    "through (0, −5) and (4, −5)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 0,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-linf-horizontal-vertical-12",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-horizontal-vertical"
+   ],
+   "title": "What kind of line",
+   "titleEs": "Qué tipo de recta",
+   "story": "A line passes through (3, 4) and (3, 10). What is true about it?",
+   "storyEs": "Una recta pasa por (3, 4) y (3, 10). ¿Qué es cierto sobre ella?",
+   "target": "What is true about it? (A) it is vertical, and its slope is undefined (B) it is horizontal, and its slope is undefined (C) it is horizontal, and its slope is zero (D) it is vertical, and its slope is zero [es] ¿Qué es cierto sobre ella? (A) es vertical, y su pendiente no está definida (B) es horizontal, y su pendiente no está definida (C) es horizontal, y su pendiente es igual a cero (D) es vertical, y su pendiente es igual a cero [key A] [skill linf-horizontal-vertical] [tag D word-setup]",
+   "sample": [
+    "D"
+   ],
+   "solution": [
+    "A"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "other"
+  },
+  {
    "id": "pool-linf-horizontal-vertical-1",
    "topic": "word",
    "level": 1,
@@ -12465,6 +12976,7 @@
    "skills": [
     "linf-horizontal-vertical"
    ],
+   "warmOnly": true,
    "title": "A flat line",
    "titleEs": "Una recta plana",
    "story": "A line passes through (0, −3) and (5, −3). Find its slope: the change in y over the change in x. What kind of line is it?",
@@ -12492,6 +13004,7 @@
    "skills": [
     "linf-horizontal-vertical"
    ],
+   "warmOnly": true,
    "text": "Simplify (−4 − (−4))/(1 − 0)",
    "sample": [
     "1/1",
@@ -12513,6 +13026,7 @@
    "skills": [
     "linf-horizontal-vertical"
    ],
+   "warmOnly": true,
    "text": "Simplify (−6 − (−6))/(8 − 4)",
    "sample": [
     "4/4",
@@ -12527,6 +13041,77 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-linf-horizontal-vertical-13",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-horizontal-vertical"
+   ],
+   "title": "A slope of zero",
+   "titleEs": "Una pendiente de cero",
+   "story": "A line with slope 0 passes through (−2, 8) and (3, k + 4). What is k?",
+   "storyEs": "Una recta de pendiente 0 pasa por (−2, 8) y (3, k + 4). ¿Cuánto vale k?",
+   "target": "Solve k + 4 = 8",
+   "sample": [
+    "k + 4 = −2"
+   ],
+   "solution": [
+    "k + 4 = 8",
+    "k = 4"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-linf-horizontal-vertical-14",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-horizontal-vertical"
+   ],
+   "title": "A slope that is undefined",
+   "titleEs": "Una pendiente que no está definida",
+   "story": "The slope of the line through (−5, 4) and (k − 7, 8) is undefined. What is k?",
+   "storyEs": "La pendiente de la recta que pasa por (−5, 4) y (k − 7, 8) no está definida. ¿Cuánto vale k?",
+   "target": "Solve k − 7 = −5",
+   "sample": [
+    "k − 7 = 8"
+   ],
+   "solution": [
+    "k − 7 = −5",
+    "k = 2"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-linf-horizontal-vertical-15",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-horizontal-vertical"
+   ],
+   "title": "Which equation is the line",
+   "titleEs": "Qué ecuación es la recta",
+   "story": "A horizontal line passes through (5, 2). What is its equation?",
+   "storyEs": "Una recta horizontal pasa por (5, 2). ¿Cuál es su ecuación?",
+   "target": "What is its equation? (A) y = 5 (B) x = 2 (C) y = 2 (D) x = 5 [es] ¿Cuál es su ecuación? (A) y = 5 (B) x = 2 (C) y = 2 (D) x = 5 [key C] [skill linf-horizontal-vertical] [tag B coordinates-swapped]",
+   "sample": [
+    "B"
+   ],
+   "solution": [
+    "C"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 0,
+   "named": "coordinates-swapped"
+  },
+  {
    "id": "pool-linf-horizontal-vertical-4",
    "topic": "word",
    "level": 2,
@@ -12534,6 +13119,7 @@
    "skills": [
     "linf-horizontal-vertical"
    ],
+   "warmOnly": true,
    "title": "A horizontal line",
    "titleEs": "Una recta horizontal",
    "story": "The points (−2, 5) and (4, 5) are on a line. Find its slope: the change in y over the change in x. Which equation, y = 5 or x = 5, is the line?",
@@ -12560,6 +13146,7 @@
    "skills": [
     "linf-horizontal-vertical"
    ],
+   "warmOnly": true,
    "text": "Simplify (−4 − (−4))/(3 − (−5))",
    "sample": [
     "−8/8"
@@ -12580,6 +13167,7 @@
    "skills": [
     "linf-horizontal-vertical"
    ],
+   "warmOnly": true,
    "text": "Simplify (−2 − (−2))/(3 − (−4))",
    "sample": [
     "−4/7"
@@ -12593,6 +13181,75 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-linf-horizontal-vertical-16",
+   "topic": "linear",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-horizontal-vertical"
+   ],
+   "text": "Graph x − 1 = 0.",
+   "sample": [
+    "x = 1",
+    "through (0, 1) and (5, 1)"
+   ],
+   "solution": [
+    "x = 1",
+    "through (1, 0) and (1, 5)"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 1,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-linf-horizontal-vertical-17",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-horizontal-vertical"
+   ],
+   "title": "Two lines that cross",
+   "titleEs": "Dos rectas que se cruzan",
+   "story": "A vertical line and a horizontal line cross at (7, −4). The vertical line also passes through (2k + 3, 1). What is k?",
+   "storyEs": "Una recta vertical y una horizontal se cruzan en (7, −4). La recta vertical también pasa por (2k + 3, 1). ¿Cuánto vale k?",
+   "target": "Solve 2k + 3 = 7",
+   "sample": [
+    "2k + 3 = −4"
+   ],
+   "solution": [
+    "2k + 3 = 7",
+    "2k = 4",
+    "k = 2"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-linf-horizontal-vertical-18",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-horizontal-vertical"
+   ],
+   "title": "No slope at all",
+   "titleEs": "Sin pendiente",
+   "story": "A wall goes straight up. Which line, like the wall, has an undefined slope?",
+   "storyEs": "Una pared va recta hacia arriba. ¿Qué recta, como la pared, tiene una pendiente que no está definida?",
+   "target": "Which line has an undefined slope? (A) x = 5y (B) x = 5 (C) y = 5 (D) y = 5x [es] ¿Qué recta tiene una pendiente que no está definida? (A) x = 5y (B) x = 5 (C) y = 5 (D) y = 5x [key B] [skill linf-horizontal-vertical] [tag C word-setup]",
+   "sample": [
+    "C"
+   ],
+   "solution": [
+    "B"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "other"
+  },
+  {
    "id": "pool-linf-horizontal-vertical-7",
    "topic": "word",
    "level": 3,
@@ -12600,6 +13257,7 @@
    "skills": [
     "linf-horizontal-vertical"
    ],
+   "warmOnly": true,
    "title": "A steady reading",
    "titleEs": "Una lectura constante",
    "story": "A gauge reads 35 at 2 minutes and 35 at 5 minutes. Find the rate of change: the change in the reading over the change in minutes.",
@@ -12626,6 +13284,7 @@
    "skills": [
     "linf-horizontal-vertical"
    ],
+   "warmOnly": true,
    "text": "Simplify (75 − 75)/(8 − 3)",
    "sample": [
     "75/5"
@@ -12646,6 +13305,7 @@
    "skills": [
     "linf-horizontal-vertical"
    ],
+   "warmOnly": true,
    "text": "Simplify (50 − 50)/(8 − 2)",
    "sample": [
     "50/6"
@@ -12659,6 +13319,78 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-linf-point-on-line-10",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-point-on-line"
+   ],
+   "title": "A point on the line",
+   "titleEs": "Un punto en la recta",
+   "story": "The point (5, k) is on the line y = 5x + 8. What is k?",
+   "storyEs": "El punto (5, k) está en la recta y = 5x + 8. ¿Cuánto vale k?",
+   "target": "Evaluate 5x + 8 for x = 5",
+   "sample": [
+    "5(5) + 8",
+    "17"
+   ],
+   "solution": [
+    "5(5) + 8",
+    "25 + 8",
+    "33"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-linf-point-on-line-11",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-point-on-line"
+   ],
+   "title": "Which point is on the line",
+   "titleEs": "Qué punto está en la recta",
+   "story": "A path on a map follows the line y = 5x − 7. Which point is on the path?",
+   "storyEs": "Un camino en un mapa sigue la recta y = 5x − 7. ¿Qué punto está en el camino?",
+   "target": "Which point is on the path? (A) (3, 22) (B) (3, 2) (C) (2, 3) (D) (5, 20) [es] ¿Qué punto está en el camino? (A) (3, 22) (B) (3, 2) (C) (2, 3) (D) (5, 20) [key C] [skill linf-point-on-line] [tag A sign-slip] [tag B coordinates-swapped]",
+   "sample": [
+    "B"
+   ],
+   "solution": [
+    "C"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 0,
+   "named": "coordinates-swapped"
+  },
+  {
+   "id": "pool-linf-point-on-line-12",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "linf-point-on-line"
+   ],
+   "title": "Is the point on the line",
+   "titleEs": "Está el punto en la recta",
+   "story": "Is the point (3, 1) on the line y = 3x − 6?",
+   "storyEs": "¿Está el punto (3, 1) en la recta y = 3x − 6?",
+   "target": "Is it on the line? (A) no, because the rule gives 3 at x = 3 (B) no, because the rule gives 15 at x = 3 (C) no, because the rule gives −3 at x = 1 (D) yes, because the rule gives 1 at x = 3 [es] ¿Está en la recta? (A) no, porque la regla da 3 en x = 3 (B) no, porque la regla da 15 en x = 3 (C) no, porque la regla da −3 en x = 1 (D) sí, porque la regla da 1 en x = 3 [key A] [skill linf-point-on-line] [tag C coordinates-swapped]",
+   "sample": [
+    "C"
+   ],
+   "solution": [
+    "A"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 0,
+   "named": "coordinates-swapped"
+  },
+  {
    "id": "pool-linf-point-on-line-1",
    "topic": "word",
    "level": 1,
@@ -12666,6 +13398,7 @@
    "skills": [
     "linf-point-on-line"
    ],
+   "warmOnly": true,
    "title": "Is the point on the line",
    "titleEs": "Está el punto en la recta",
    "story": "Is (1, 0) on the line y = 3x − 1? Find y when x = 1, then compare it with 0.",
@@ -12691,6 +13424,7 @@
    "skills": [
     "linf-point-on-line"
    ],
+   "warmOnly": true,
    "text": "Evaluate 5x − 5 for x = 1",
    "sample": [
     "5(1) − 5",
@@ -12712,6 +13446,7 @@
    "skills": [
     "linf-point-on-line"
    ],
+   "warmOnly": true,
    "text": "Evaluate 3x + 6 for x = 6",
    "sample": [
     "3(6) + 6",
@@ -12726,6 +13461,80 @@
    "named": "sign-slip"
   },
   {
+   "id": "pool-linf-point-on-line-13",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-point-on-line"
+   ],
+   "title": "The x of a point",
+   "titleEs": "La x de un punto",
+   "story": "The point (x, 14) is on the line y = 4x + 2. What is x?",
+   "storyEs": "El punto (x, 14) está en la recta y = 4x + 2. ¿Cuánto vale x?",
+   "target": "Solve 4x + 2 = 14",
+   "sample": [
+    "x = 4(14) + 2"
+   ],
+   "solution": [
+    "4x + 2 = 14",
+    "4x = 12",
+    "x = 3"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-linf-point-on-line-14",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-point-on-line"
+   ],
+   "title": "A point on ax + by = c",
+   "titleEs": "Un punto de ax + by = c",
+   "story": "The point (3, y) is on the line 3x + 6y = 57. What is y?",
+   "storyEs": "El punto (3, y) está en la recta 3x + 6y = 57. ¿Cuánto vale y?",
+   "target": "Solve 3(3) + 6y = 57",
+   "sample": [
+    "6(3) + 3y = 57"
+   ],
+   "solution": [
+    "3(3) + 6y = 57",
+    "9 + 6y = 57",
+    "6y = 48",
+    "y = 8"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-linf-point-on-line-15",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "linf-point-on-line"
+   ],
+   "title": "On the edge",
+   "titleEs": "En el borde",
+   "story": "Is (4, 6) a solution of y ≥ 2x − 2?",
+   "storyEs": "¿Es (4, 6) una solución de y ≥ 2x − 2?",
+   "target": "Is it a solution? (A) yes, because 6 ≥ 4 is true (B) no, because 4 ≥ 10 is not true (C) no, because 6 ≥ 6 is not true (D) yes, because 6 ≥ 6 is true [es] ¿Es una solución? (A) sí, porque 6 ≥ 4 es cierto (B) no, porque 4 ≥ 10 no es cierto (C) no, porque 6 ≥ 6 no es cierto (D) sí, porque 6 ≥ 6 es cierto [key D] [skill linf-point-on-line] [tag B coordinates-swapped] [tag C word-setup]",
+   "sample": [
+    "B"
+   ],
+   "solution": [
+    "D"
+   ],
+   "mistake": "coordinates-swapped",
+   "plant": 0,
+   "named": "coordinates-swapped"
+  },
+  {
    "id": "pool-linf-point-on-line-4",
    "topic": "word",
    "level": 2,
@@ -12733,6 +13542,7 @@
    "skills": [
     "linf-point-on-line"
    ],
+   "warmOnly": true,
    "title": "A point with a negative x",
    "titleEs": "Un punto con x negativa",
    "story": "Is (−2, −6) on the line y = 4x + 2? Find y when x = −2, then compare it with −6.",
@@ -12760,6 +13570,7 @@
    "skills": [
     "linf-point-on-line"
    ],
+   "warmOnly": true,
    "text": "Evaluate 3x + 1 for x = −2",
    "sample": [
     "3(−2) + 1",
@@ -12783,6 +13594,7 @@
    "skills": [
     "linf-point-on-line"
    ],
+   "warmOnly": true,
    "text": "Evaluate 4x + 9 for x = −5",
    "sample": [
     "4(−5) + 9",
@@ -12799,6 +13611,80 @@
    "named": "sign-slip"
   },
   {
+   "id": "pool-linf-point-on-line-16",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-point-on-line"
+   ],
+   "title": "The number that fits",
+   "titleEs": "El número que encaja",
+   "story": "The point (5, −13) is on the line y = kx − 3. What is k?",
+   "storyEs": "El punto (5, −13) está en la recta y = kx − 3. ¿Cuánto vale k?",
+   "target": "Solve 5k − 3 = −13",
+   "sample": [
+    "−13k − 3 = 5"
+   ],
+   "solution": [
+    "5k − 3 = −13",
+    "5k = −10",
+    "k = −2"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-linf-point-on-line-17",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-point-on-line"
+   ],
+   "title": "A point left of the y-axis",
+   "titleEs": "Un punto a la izquierda del eje y",
+   "story": "The point (−2, y) is on the line 2x + 5y = 21. What is y?",
+   "storyEs": "El punto (−2, y) está en la recta 2x + 5y = 21. ¿Cuánto vale y?",
+   "target": "Solve 2(−2) + 5y = 21",
+   "sample": [
+    "5(−2) + 2y = 21"
+   ],
+   "solution": [
+    "2(−2) + 5y = 21",
+    "−4 + 5y = 21",
+    "5y = 25",
+    "y = 5"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-linf-point-on-line-18",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "linf-point-on-line"
+   ],
+   "title": "Does it solve both",
+   "titleEs": "Resuelve las dos",
+   "story": "Is (4, 2) the solution of the system x + y = 6 and 2x − y = 7?",
+   "storyEs": "¿Es (4, 2) la solución del sistema x + y = 6 y 2x − y = 7?",
+   "target": "Is it the solution? (A) yes, because it makes both equations true (B) no, because neither equation is true for it (C) no, because only x + y = 6 is true for it (D) no, because only 2x − y = 7 is true for it [es] ¿Es la solución? (A) sí, porque hace ciertas las dos ecuaciones (B) no, porque ninguna de las ecuaciones es cierta (C) no, porque solo x + y = 6 es cierta (D) no, porque solo 2x − y = 7 es cierta [key C] [skill linf-point-on-line] [tag A word-setup]",
+   "sample": [
+    "A"
+   ],
+   "solution": [
+    "C"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "other"
+  },
+  {
    "id": "pool-linf-point-on-line-7",
    "topic": "word",
    "level": 3,
@@ -12806,6 +13692,7 @@
    "skills": [
     "linf-point-on-line"
    ],
+   "warmOnly": true,
    "title": "Checking a point in standard form",
    "titleEs": "Comprobar un punto en forma estándar",
    "story": "Is (3, 5) a solution of 4x + 2y = 22? Put x = 3 and y = 5 into the left side and compare it with 22.",
@@ -12833,6 +13720,7 @@
    "skills": [
     "linf-point-on-line"
    ],
+   "warmOnly": true,
    "text": "Simplify 4(3) + 2(1)",
    "sample": [
     "4 + 6",
@@ -12854,6 +13742,7 @@
    "skills": [
     "linf-point-on-line"
    ],
+   "warmOnly": true,
    "text": "Simplify 4(2) + 2(1)",
    "sample": [
     "4 + 4",
@@ -13579,6 +14468,78 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-exp-interpret-params-10",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-interpret-params"
+   ],
+   "title": "The amount at the start",
+   "titleEs": "La cantidad al principio",
+   "story": "A lake has y = 8700(1.08)^t fish, where t is the number of years after 2018. How many fish were there in 2018?",
+   "storyEs": "Un lago tiene y = 8700(1.08)^t peces, donde t es el número de años después de 2018. ¿Cuántos peces había en 2018?",
+   "target": "Evaluate 8700(1.08)^t for t = 0",
+   "sample": [
+    "8700(1.08)",
+    "9396"
+   ],
+   "solution": [
+    "8700(1)",
+    "8700"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-exp-interpret-params-11",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-interpret-params"
+   ],
+   "title": "What the factor means",
+   "titleEs": "Qué significa el factor",
+   "story": "A bee farm has y = 660(1.07)^t bees after t months. What does 1.07 tell you?",
+   "storyEs": "Una granja tiene y = 660(1.07)^t abejas después de t meses. ¿Qué te dice 1.07?",
+   "target": "What does 1.07 tell you? (A) the number grows by 1.07 each month (B) the number grows by 107% each month (C) the number at the start is 1.07 (D) the number grows by 7% each month [es] ¿Qué te dice 1.07? (A) el número crece 1.07 cada mes (B) el número crece un 107% cada mes (C) el número al principio es 1.07 (D) el número crece un 7% cada mes [key D] [skill exp-interpret-params] [tag B growth-factor-rate] [tag C rate-start-swap]",
+   "sample": [
+    "B"
+   ],
+   "solution": [
+    "D"
+   ],
+   "mistake": "growth-factor-rate",
+   "plant": 0,
+   "named": "growth-factor-rate"
+  },
+  {
+   "id": "pool-exp-interpret-params-12",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-interpret-params"
+   ],
+   "title": "How fast it grows",
+   "titleEs": "Qué tan rápido crece",
+   "story": "A website has y = 710(1.31)^t visitors after t weeks. What is the growth rate each week, as a decimal?",
+   "storyEs": "Un sitio web tiene y = 710(1.31)^t visitantes después de t semanas. ¿Cuál es la tasa de crecimiento cada semana, como decimal?",
+   "target": "Simplify 1.31 − 1",
+   "sample": [
+    "1.31"
+   ],
+   "solution": [
+    "1.31 − 1",
+    "0.31"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-exp-interpret-params-1",
    "topic": "word",
    "level": 1,
@@ -13586,6 +14547,7 @@
    "skills": [
     "exp-interpret-params"
    ],
+   "warmOnly": true,
    "title": "A growth rate",
    "titleEs": "Una tasa de crecimiento",
    "story": "A savings model is y = 500(1.15)^t. The factor 1.15 is 1 plus the rate. Find the percent growth rate: (1.15 − 1) · 100.",
@@ -13613,6 +14575,7 @@
    "skills": [
     "exp-interpret-params"
    ],
+   "warmOnly": true,
    "text": "Simplify (1.11 − 1) · 100",
    "sample": [
     "1.11 · 100",
@@ -13634,6 +14597,7 @@
    "skills": [
     "exp-interpret-params"
    ],
+   "warmOnly": true,
    "text": "Simplify (1.04 − 1) · 100",
    "sample": [
     "1.04 · 100",
@@ -13648,6 +14612,77 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-exp-interpret-params-13",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-interpret-params"
+   ],
+   "title": "How fast it drops",
+   "titleEs": "Qué tan rápido baja",
+   "story": "A car is worth y = 47700(0.83)^t dollars after t years. What part of its value does it lose each year, as a decimal?",
+   "storyEs": "Un auto vale y = 47700(0.83)^t dólares después de t años. ¿Qué parte de su valor pierde cada año, como decimal?",
+   "target": "Simplify 1 − 0.83",
+   "sample": [
+    "0.83"
+   ],
+   "solution": [
+    "1 − 0.83",
+    "0.17"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-exp-interpret-params-14",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-interpret-params"
+   ],
+   "title": "A factor less than 1",
+   "titleEs": "Un factor menor que 1",
+   "story": "A bike is worth y = 325(0.85)^t dollars after t years. What does 0.85 tell you?",
+   "storyEs": "Una bicicleta vale y = 325(0.85)^t dólares después de t años. ¿Qué te dice 0.85?",
+   "target": "What does 0.85 tell you? (A) its value drops by $0.85 each year (B) its value grows by 85% each year (C) its value drops by 85% each year (D) its value drops by 15% each year [es] ¿Qué te dice 0.85? (A) su valor baja $0.85 cada año (B) su valor sube un 85% cada año (C) su valor baja un 85% cada año (D) su valor baja un 15% cada año [key D] [skill exp-interpret-params] [tag C growth-factor-rate]",
+   "sample": [
+    "C"
+   ],
+   "solution": [
+    "D"
+   ],
+   "mistake": "growth-factor-rate",
+   "plant": 0,
+   "named": "growth-factor-rate"
+  },
+  {
+   "id": "pool-exp-interpret-params-15",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-interpret-params"
+   ],
+   "title": "The factor b",
+   "titleEs": "El factor b",
+   "story": "A town has 660 people and grows by 19% each year, so y = 660(b)^t after t years. What is b?",
+   "storyEs": "Un pueblo tiene 660 personas y crece un 19% cada año, así que y = 660(b)^t después de t años. ¿Cuánto vale b?",
+   "target": "Simplify 1 + 0.19",
+   "sample": [
+    "0.19"
+   ],
+   "solution": [
+    "1 + 0.19",
+    "1.19"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-exp-interpret-params-4",
    "topic": "word",
    "level": 2,
@@ -13655,6 +14690,7 @@
    "skills": [
     "exp-interpret-params"
    ],
+   "warmOnly": true,
    "title": "A decay rate",
    "titleEs": "Una tasa de decrecimiento",
    "story": "A car's value is y = 800(0.96)^t. The factor 0.96 is 1 minus the rate. Find the percent decay rate: (1 − 0.96) · 100.",
@@ -13682,6 +14718,7 @@
    "skills": [
     "exp-interpret-params"
    ],
+   "warmOnly": true,
    "text": "Simplify (1 − 0.6) · 100",
    "sample": [
     "0.6 · 100",
@@ -13703,6 +14740,7 @@
    "skills": [
     "exp-interpret-params"
    ],
+   "warmOnly": true,
    "text": "Simplify (1 − 0.85) · 100",
    "sample": [
     "0.85 · 100",
@@ -13717,6 +14755,79 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-exp-interpret-params-16",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-interpret-params"
+   ],
+   "title": "The factor for a drop",
+   "titleEs": "El factor de una baja",
+   "story": "A car is worth $43700 new and loses 44% of its value each year, so y = 43700(b)^t after t years. What is b?",
+   "storyEs": "Un auto vale $43700 cuando es nuevo y pierde un 44% de su valor cada año, así que y = 43700(b)^t después de t años. ¿Cuánto vale b?",
+   "target": "Simplify 1 − 0.44",
+   "sample": [
+    "0.44"
+   ],
+   "solution": [
+    "1 − 0.44",
+    "0.56"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-exp-interpret-params-17",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-interpret-params"
+   ],
+   "title": "Which model fits",
+   "titleEs": "Qué modelo encaja",
+   "story": "A club has 300 members and grows by 8% each year. Which model gives its members after t years?",
+   "storyEs": "Un club tiene 300 miembros y crece un 8% cada año. ¿Qué modelo da sus miembros después de t años?",
+   "target": "Which model gives its members after t years? (A) y = 1.08(300)^t (B) y = 300(0.92)^t (C) y = 300(1.08)^t (D) y = 300(0.08)^t [es] ¿Qué modelo da sus miembros después de t años? (A) y = 1.08(300)^t (B) y = 300(0.92)^t (C) y = 300(1.08)^t (D) y = 300(0.08)^t [key C] [skill exp-interpret-params] [tag A rate-start-swap] [tag D growth-factor-rate]",
+   "sample": [
+    "D"
+   ],
+   "solution": [
+    "C"
+   ],
+   "mistake": "growth-factor-rate",
+   "plant": 0,
+   "named": "growth-factor-rate"
+  },
+  {
+   "id": "pool-exp-interpret-params-18",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-interpret-params"
+   ],
+   "title": "The first year",
+   "titleEs": "El primer año",
+   "story": "A laptop is worth y = 650(0.92)^t dollars after t years. How many dollars does it lose in the first year?",
+   "storyEs": "Una computadora vale y = 650(0.92)^t dólares después de t años. ¿Cuántos dólares pierde en el primer año?",
+   "target": "Simplify 650(1 − 0.92) [uses 650 · 0.92; 650 − 598]",
+   "sample": [
+    "650 · 0.92",
+    "598"
+   ],
+   "solution": [
+    "650(1 − 0.92)",
+    "650(0.08)",
+    "52"
+   ],
+   "mistake": "word-setup",
+   "plant": 1,
+   "named": "growth-factor-rate"
+  },
+  {
    "id": "pool-exp-interpret-params-7",
    "topic": "word",
    "level": 3,
@@ -13724,6 +14835,7 @@
    "skills": [
     "exp-interpret-params"
    ],
+   "warmOnly": true,
    "title": "The starting amount",
    "titleEs": "La cantidad inicial",
    "story": "A model is y = 600(1.1)^t. Find y when t = 0 to see what the number 600 means.",
@@ -13751,6 +14863,7 @@
    "skills": [
     "exp-interpret-params"
    ],
+   "warmOnly": true,
    "text": "Simplify 1 − 35/100",
    "sample": [
     "−0.35"
@@ -13771,6 +14884,7 @@
    "skills": [
     "exp-interpret-params"
    ],
+   "warmOnly": true,
    "text": "Simplify 1 + 22/100",
    "sample": [
     "0.22"
@@ -13811,6 +14925,56 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-exp-evaluate-10",
+   "topic": "exponential",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-evaluate"
+   ],
+   "text": "Evaluate 160(1.5)^x for x = 2",
+   "sample": [
+    "160(1.5)²",
+    "240²",
+    "57600"
+   ],
+   "solution": [
+    "160(1.5)²",
+    "160(2.25)",
+    "360"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 1,
+   "named": "order-of-operations"
+  },
+  {
+   "id": "pool-exp-evaluate-11",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "exp-evaluate"
+   ],
+   "title": "Views on a video",
+   "titleEs": "Vistas de un video",
+   "story": "A video has y = 510(4)^d views d days after it is posted. How many views does it have after 2 days?",
+   "storyEs": "Un video tiene y = 510(4)^d vistas d días después de publicarse. ¿Cuántas vistas tiene después de 2 días?",
+   "target": "Evaluate 510(4)^d for d = 2",
+   "sample": [
+    "510(4)²",
+    "2040²",
+    "4161600"
+   ],
+   "solution": [
+    "510(4)²",
+    "510(16)",
+    "8160"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 1,
+   "named": "order-of-operations"
+  },
+  {
    "id": "pool-exp-evaluate-2",
    "topic": "number",
    "level": 1,
@@ -13818,6 +14982,7 @@
    "skills": [
     "exp-evaluate"
    ],
+   "warmOnly": true,
    "text": "Simplify 900(0.9)²",
    "sample": [
     "810²",
@@ -13839,6 +15004,7 @@
    "skills": [
     "exp-evaluate"
    ],
+   "warmOnly": true,
    "text": "Simplify 250(1.1)²",
    "sample": [
     "275²",
@@ -13926,6 +15092,29 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-exp-evaluate-12",
+   "topic": "exponential",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "exp-evaluate"
+   ],
+   "text": "f(x) = 270(3)^x. Find f(3).",
+   "sample": [
+    "270(3)³",
+    "810³",
+    "531441000"
+   ],
+   "solution": [
+    "270(3)³",
+    "270(27)",
+    "7290"
+   ],
+   "mistake": "order-of-operations",
+   "plant": 1,
+   "named": "order-of-operations"
+  },
+  {
    "id": "pool-exp-evaluate-7",
    "topic": "word",
    "level": 3,
@@ -13997,6 +15186,27 @@
    "mistake": "order-of-operations",
    "plant": 1,
    "named": "order-of-operations"
+  },
+  {
+   "id": "pool-exp-evaluate-13",
+   "topic": "exponential",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "exp-evaluate"
+   ],
+   "text": "Evaluate 450(1.04)^t for t = 3. Round to the nearest hundredth.",
+   "sample": [
+    "450(1.04)³",
+    "506.2"
+   ],
+   "solution": [
+    "450(1.04)³",
+    "506.19"
+   ],
+   "mistake": "rounding-precision",
+   "plant": 1,
+   "named": "rounding-precision"
   },
   {
    "id": "pool-exp-write-context-1",
@@ -14455,6 +15665,72 @@
    "named": "other"
   },
   {
+   "id": "pool-seq-identify-type-10",
+   "topic": "exponential",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "seq-identify-type"
+   ],
+   "text": "Is the sequence 6, 12, 24, 48, … arithmetic or geometric?",
+   "sample": [
+    "arithmetic"
+   ],
+   "solution": [
+    "geometric"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-seq-identify-type-11",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "seq-identify-type"
+   ],
+   "title": "Seats in a theater",
+   "titleEs": "Los asientos de un teatro",
+   "story": "In a theater, row 1 has 14 seats, row 2 has 21, row 3 has 28 and row 4 has 35. Is the sequence of seats arithmetic or geometric?",
+   "storyEs": "En un teatro, la fila 1 tiene 14 asientos, la fila 2 tiene 21, la fila 3 tiene 28 y la fila 4 tiene 35. ¿La sucesión de asientos es aritmética o geométrica?",
+   "target": "Is the sequence 14, 21, 28, 35, … arithmetic or geometric?",
+   "sample": [
+    "geometric"
+   ],
+   "solution": [
+    "arithmetic"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-seq-identify-type-12",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "seq-identify-type"
+   ],
+   "title": "What comes next",
+   "titleEs": "Qué sigue",
+   "story": "A sequence starts 17, 29, 41, 53, … and keeps the same pattern. What is the next term?",
+   "storyEs": "Una sucesión empieza 17, 29, 41, 53, … y sigue el mismo patrón. ¿Cuál es el término que sigue?",
+   "target": "Simplify 53 + 12 [uses 29 − 17; 41 − 29; 53 − 41]",
+   "sample": [
+    "53 · 2"
+   ],
+   "solution": [
+    "53 + 12",
+    "65"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-seq-identify-type-1",
    "topic": "word",
    "level": 1,
@@ -14462,6 +15738,7 @@
    "skills": [
     "seq-identify-type"
    ],
+   "warmOnly": true,
    "title": "An arithmetic sequence",
    "titleEs": "Una sucesión aritmética",
    "story": "A sequence is 1, 4, 7, 10, … Each term adds the same number. Find the common difference, the second term minus the first.",
@@ -14487,6 +15764,7 @@
    "skills": [
     "seq-identify-type"
    ],
+   "warmOnly": true,
    "text": "Simplify 14 − 5",
    "sample": [
     "−9"
@@ -14506,6 +15784,7 @@
    "skills": [
     "seq-identify-type"
    ],
+   "warmOnly": true,
    "text": "Simplify 16 − 9",
    "sample": [
     "−7"
@@ -14518,6 +15797,73 @@
    "named": "sign-slip"
   },
   {
+   "id": "pool-seq-identify-type-13",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "seq-identify-type"
+   ],
+   "title": "Difference or ratio",
+   "titleEs": "Diferencia o razón",
+   "story": "The sequence 7, 35, 175, 875, … has a common difference or a common ratio. What is that number?",
+   "storyEs": "La sucesión 7, 35, 175, 875, … tiene una diferencia común o una razón común. ¿Cuál es ese número?",
+   "target": "Simplify 35/7",
+   "sample": [
+    "35 − 7"
+   ],
+   "solution": [
+    "35/7",
+    "5"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-seq-identify-type-14",
+   "topic": "exponential",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "seq-identify-type"
+   ],
+   "text": "Is the sequence 32, 16, 8, 4, … arithmetic or geometric?",
+   "sample": [
+    "arithmetic"
+   ],
+   "solution": [
+    "geometric"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-seq-identify-type-15",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "seq-identify-type"
+   ],
+   "title": "A term by its name",
+   "titleEs": "Un término por su nombre",
+   "story": "In the sequence 3, 15, 75, 375, … the first term is a₁ = 3. What is a₅?",
+   "storyEs": "En la sucesión 3, 15, 75, 375, … el primer término es a₁ = 3. ¿Cuánto vale a₅?",
+   "target": "Simplify 375 · 5 [uses 15/3; 75/15; 375/75]",
+   "sample": [
+    "375"
+   ],
+   "solution": [
+    "375 · 5",
+    "1875"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-seq-identify-type-4",
    "topic": "word",
    "level": 2,
@@ -14525,6 +15871,7 @@
    "skills": [
     "seq-identify-type"
    ],
+   "warmOnly": true,
    "title": "A geometric sequence",
    "titleEs": "Una sucesión geométrica",
    "story": "A sequence is 2, 8, 32, 128, … Each term is multiplied by the same number. Find the common ratio, the second term divided by the first.",
@@ -14550,6 +15897,7 @@
    "skills": [
     "seq-identify-type"
    ],
+   "warmOnly": true,
    "text": "Simplify 30/6",
    "sample": [
     "24"
@@ -14569,6 +15917,7 @@
    "skills": [
     "seq-identify-type"
    ],
+   "warmOnly": true,
    "text": "Simplify 15/3",
    "sample": [
     "12"
@@ -14581,6 +15930,77 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-seq-identify-type-16",
+   "topic": "exponential",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "seq-identify-type"
+   ],
+   "text": "Is the sequence 7, 10, 14, 19, … arithmetic, geometric, or neither?",
+   "sample": [
+    "arithmetic"
+   ],
+   "solution": [
+    "neither"
+   ],
+   "mistake": "add-vs-multiply",
+   "plant": 0,
+   "named": "add-vs-multiply"
+  },
+  {
+   "id": "pool-seq-identify-type-17",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "seq-identify-type"
+   ],
+   "title": "Two terms past the list",
+   "titleEs": "Dos términos después de la lista",
+   "story": "A sequence is 12, 16, 20, 24, … with first term a₁ = 12. What is a₆?",
+   "storyEs": "Una sucesión es 12, 16, 20, 24, … con primer término a₁ = 12. ¿Cuánto vale a₆?",
+   "target": "Simplify 24 + 4 + 4 [uses 16 − 12; 20 − 16; 24 − 20; 24 + 4]",
+   "sample": [
+    "24 + 4",
+    "28"
+   ],
+   "solution": [
+    "24 + 4 + 4",
+    "28 + 4",
+    "32"
+   ],
+   "mistake": "word-setup",
+   "plant": 1,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-seq-identify-type-18",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "seq-identify-type"
+   ],
+   "title": "A burning candle",
+   "titleEs": "Una vela encendida",
+   "story": "A candle is 39 cm tall after 1 hour, 36 cm after 2 hours, 33 cm after 3 hours and 30 cm after 4 hours. If the pattern goes on, how tall is it after 6 hours?",
+   "storyEs": "Una vela mide 39 cm después de 1 hora, 36 cm después de 2 horas, 33 cm después de 3 horas y 30 cm después de 4 horas. Si el patrón sigue, ¿cuánto mide después de 6 horas?",
+   "target": "Simplify 30 − 3 − 3 [uses 36 − 39; 33 − 36; 30 − 33; 39 − 36; 36 − 33; 33 − 30; 30 − 3]",
+   "sample": [
+    "30 − 3",
+    "27"
+   ],
+   "solution": [
+    "30 − 3 − 3",
+    "27 − 3",
+    "24"
+   ],
+   "mistake": "word-setup",
+   "plant": 1,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-seq-identify-type-7",
    "topic": "word",
    "level": 3,
@@ -14588,6 +16008,7 @@
    "skills": [
     "seq-identify-type"
    ],
+   "warmOnly": true,
    "title": "A sequence going down",
    "titleEs": "Una sucesión que baja",
    "story": "A sequence is 27, 21, 15, 9, … Is it arithmetic or geometric? Find the common difference, the second term minus the first.",
@@ -14613,6 +16034,7 @@
    "skills": [
     "seq-identify-type"
    ],
+   "warmOnly": true,
    "text": "Simplify 40/80",
    "sample": [
     "−40"
@@ -14632,6 +16054,7 @@
    "skills": [
     "seq-identify-type"
    ],
+   "warmOnly": true,
    "text": "Simplify 20/80",
    "sample": [
     "−60"
@@ -17990,6 +19413,80 @@
    "named": "divide-one-term"
   },
   {
+   "id": "pool-quad-discriminant-10",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "title": "A discriminant",
+   "titleEs": "Un discriminante",
+   "story": "What is the discriminant of x² − 5x − 7 = 0?",
+   "storyEs": "¿Cuál es el discriminante de x² − 5x − 7 = 0?",
+   "target": "Simplify (−5)² − 4(1)(−7)",
+   "sample": [
+    "(−5)² − 4(1)(−7)",
+    "25 − 28"
+   ],
+   "solution": [
+    "(−5)² − 4(1)(−7)",
+    "25 + 28",
+    "53"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-discriminant-11",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "title": "How many real solutions",
+   "titleEs": "Cuántas soluciones reales",
+   "story": "How many real solutions does x² + 9x + 6 = 0 have?",
+   "storyEs": "¿Cuántas soluciones reales tiene x² + 9x + 6 = 0?",
+   "target": "How many real solutions? (A) 1, because b² − 4ac is 57 (B) 2, because b² − 4ac is 105 (C) 2, because b² − 4ac is 57 (D) 0, because b² − 4ac is 57 [es] ¿Cuántas soluciones reales? (A) 1, porque b² − 4ac es 57 (B) 2, porque b² − 4ac es 105 (C) 2, porque b² − 4ac es 57 (D) 0, porque b² − 4ac es 57 [key C] [skill quad-discriminant] [tag B discriminant-sign]",
+   "sample": [
+    "B"
+   ],
+   "solution": [
+    "C"
+   ],
+   "mistake": "discriminant-sign",
+   "plant": 0,
+   "named": "discriminant-sign"
+  },
+  {
+   "id": "pool-quad-discriminant-12",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "title": "Watch the middle number",
+   "titleEs": "Cuida el número del medio",
+   "story": "What is the discriminant of x² − 6x + 3 = 0?",
+   "storyEs": "¿Cuál es el discriminante de x² − 6x + 3 = 0?",
+   "target": "Simplify (−6)² − 4(1)(3)",
+   "sample": [
+    "−36 − 12"
+   ],
+   "solution": [
+    "(−6)² − 4(1)(3)",
+    "36 − 12",
+    "24"
+   ],
+   "mistake": "negative-square",
+   "plant": 0,
+   "named": "negative-square"
+  },
+  {
    "id": "pool-quad-discriminant-1",
    "topic": "word",
    "level": 1,
@@ -17997,6 +19494,7 @@
    "skills": [
     "quad-discriminant"
    ],
+   "warmOnly": true,
    "title": "How many real solutions",
    "titleEs": "Cuántas soluciones reales",
    "story": "For x² − x + 4 = 0, find the discriminant b² − 4ac. Its sign tells how many real solutions there are.",
@@ -18024,6 +19522,7 @@
    "skills": [
     "quad-discriminant"
    ],
+   "warmOnly": true,
    "text": "Simplify (−5)² − 4(3)(−1)",
    "sample": [
     "−25 + 12",
@@ -18045,6 +19544,7 @@
    "skills": [
     "quad-discriminant"
    ],
+   "warmOnly": true,
    "text": "Simplify (−2)² − 4(3)(−6)",
    "sample": [
     "−4 + 72",
@@ -18059,6 +19559,82 @@
    "named": "negative-square"
   },
   {
+   "id": "pool-quad-discriminant-13",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "title": "A number in front of x²",
+   "titleEs": "Un número delante de x²",
+   "story": "What is the discriminant of 3x² + 5x − 2 = 0?",
+   "storyEs": "¿Cuál es el discriminante de 3x² + 5x − 2 = 0?",
+   "target": "Simplify (5)² − 4(3)(−2)",
+   "sample": [
+    "(5)² − 4(3)(−2)",
+    "25 − 24"
+   ],
+   "solution": [
+    "(5)² − 4(3)(−2)",
+    "25 + 24",
+    "49"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-discriminant-14",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "title": "Count the real solutions",
+   "titleEs": "Cuenta las soluciones reales",
+   "story": "How many real solutions does 3x² + 9x + 9 = 0 have?",
+   "storyEs": "¿Cuántas soluciones reales tiene 3x² + 9x + 9 = 0?",
+   "target": "How many real solutions? (A) 0, because b² − 4ac is −27 (B) 2, because b² − 4ac is 189 (C) 2, because b² − 4ac is −27 (D) 1, because b² − 4ac is −27 [es] ¿Cuántas soluciones reales? (A) 0, porque b² − 4ac es −27 (B) 2, porque b² − 4ac es 189 (C) 2, porque b² − 4ac es −27 (D) 1, porque b² − 4ac es −27 [key A] [skill quad-discriminant] [tag B discriminant-sign]",
+   "sample": [
+    "B"
+   ],
+   "solution": [
+    "A"
+   ],
+   "mistake": "discriminant-sign",
+   "plant": 0,
+   "named": "discriminant-sign"
+  },
+  {
+   "id": "pool-quad-discriminant-15",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "title": "All positive numbers",
+   "titleEs": "Números positivos",
+   "story": "What is the discriminant of 4x² + 5x + 7 = 0?",
+   "storyEs": "¿Cuál es el discriminante de 4x² + 5x + 7 = 0?",
+   "target": "Simplify (5)² − 4(4)(7)",
+   "sample": [
+    "(5)² − 4(4)(7)",
+    "25 − 112",
+    "87"
+   ],
+   "solution": [
+    "(5)² − 4(4)(7)",
+    "25 − 112",
+    "−87"
+   ],
+   "mistake": "sign-slip",
+   "plant": 2,
+   "named": "sign-slip"
+  },
+  {
    "id": "pool-quad-discriminant-4",
    "topic": "word",
    "level": 2,
@@ -18066,6 +19642,7 @@
    "skills": [
     "quad-discriminant"
    ],
+   "warmOnly": true,
    "title": "A discriminant with a minus",
    "titleEs": "Un discriminante con un menos",
    "story": "For x² + 7x − 1 = 0, find the discriminant b² − 4ac. Then say how many real solutions the equation has.",
@@ -18093,6 +19670,7 @@
    "skills": [
     "quad-discriminant"
    ],
+   "warmOnly": true,
    "text": "Simplify (−1)² − 4(4)(−1)",
    "sample": [
     "1 − 16",
@@ -18114,6 +19692,7 @@
    "skills": [
     "quad-discriminant"
    ],
+   "warmOnly": true,
    "text": "Simplify (2)² − 4(3)(−4)",
    "sample": [
     "4 − 48",
@@ -18128,6 +19707,82 @@
    "named": "sign-slip"
   },
   {
+   "id": "pool-quad-discriminant-16",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "title": "Not equal to 0 yet",
+   "titleEs": "Todavía no es igual a 0",
+   "story": "What is the discriminant of 3x² − 2x = 8?",
+   "storyEs": "¿Cuál es el discriminante de 3x² − 2x = 8?",
+   "target": "Simplify (−2)² − 4(3)(−8)",
+   "sample": [
+    "(−2)² − 4(3)(8)"
+   ],
+   "solution": [
+    "(−2)² − 4(3)(−8)",
+    "4 + 96",
+    "100"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-quad-discriminant-17",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "title": "Exactly one solution",
+   "titleEs": "Exactamente una solución",
+   "story": "The equation x² + 8x + k = 0 has exactly one real solution. What is k?",
+   "storyEs": "La ecuación x² + 8x + k = 0 tiene exactamente una solución real. ¿Cuánto vale k?",
+   "target": "Solve (8)² − 4(1)k = 0",
+   "sample": [
+    "(8)² − 4(1)k = 0",
+    "64 − 4k = 0",
+    "−4k = 64"
+   ],
+   "solution": [
+    "(8)² − 4(1)k = 0",
+    "64 − 4k = 0",
+    "−4k = −64",
+    "k = 16"
+   ],
+   "mistake": "move-term-sign",
+   "plant": 2,
+   "named": "move-term-sign"
+  },
+  {
+   "id": "pool-quad-discriminant-18",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-discriminant"
+   ],
+   "title": "Two, one or none",
+   "titleEs": "Dos, una o ninguna",
+   "story": "How many real solutions does x² − 16x + 64 = 0 have?",
+   "storyEs": "¿Cuántas soluciones reales tiene x² − 16x + 64 = 0?",
+   "target": "How many real solutions? (A) 0, because b² − 4ac is 0 (B) 1, because b² − 4ac is 0 (C) 2, because b² − 4ac is 512 (D) 2, because b² − 4ac is 0 [es] ¿Cuántas soluciones reales? (A) 0, porque b² − 4ac es 0 (B) 1, porque b² − 4ac es 0 (C) 2, porque b² − 4ac es 512 (D) 2, porque b² − 4ac es 0 [key B] [skill quad-discriminant] [tag C discriminant-sign]",
+   "sample": [
+    "C"
+   ],
+   "solution": [
+    "B"
+   ],
+   "mistake": "discriminant-sign",
+   "plant": 0,
+   "named": "discriminant-sign"
+  },
+  {
    "id": "pool-quad-discriminant-7",
    "topic": "word",
    "level": 3,
@@ -18135,6 +19790,7 @@
    "skills": [
     "quad-discriminant"
    ],
+   "warmOnly": true,
    "title": "Below zero",
    "titleEs": "Por debajo de cero",
    "story": "For x² − 2x + 6 = 0, find the discriminant b² − 4ac. What does its sign tell you about the real solutions?",
@@ -18162,6 +19818,7 @@
    "skills": [
     "quad-discriminant"
    ],
+   "warmOnly": true,
    "text": "Simplify (3)² − 4(3)(5)",
    "sample": [
     "9 − 60",
@@ -18183,6 +19840,7 @@
    "skills": [
     "quad-discriminant"
    ],
+   "warmOnly": true,
    "text": "Simplify (4)² − 4(3)(4)",
    "sample": [
     "16 − 48",
@@ -18197,6 +19855,78 @@
    "named": "sign-slip"
   },
   {
+   "id": "pool-quad-axis-vertex-10",
+   "topic": "quadratic",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "text": "Find the vertex of y = x² − 6x",
+   "sample": [
+    "x = −3"
+   ],
+   "solution": [
+    "x = 3",
+    "y = −9",
+    "(3, −9)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-axis-vertex-11",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "title": "The axis of symmetry",
+   "titleEs": "El eje de simetría",
+   "story": "The graph of y = x² + 10x − 9 is symmetric about the line x = k. What is k?",
+   "storyEs": "La gráfica de y = x² + 10x − 9 es simétrica respecto a la recta x = k. ¿Cuánto vale k?",
+   "target": "Simplify −(10)/(2 · 1)",
+   "sample": [
+    "−(10)/(2 · 1)",
+    "10/2"
+   ],
+   "solution": [
+    "−(10)/(2 · 1)",
+    "−10/2",
+    "−5"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-axis-vertex-12",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "title": "Two points at one height",
+   "titleEs": "Dos puntos a la misma altura",
+   "story": "A parabola passes through (2, 13) and (6, 13). What is the x of its vertex?",
+   "storyEs": "Una parábola pasa por (2, 13) y (6, 13). ¿Cuál es la x de su vértice?",
+   "target": "Simplify (2 + 6)/2 [uses 6 − 2; 2 + 2]",
+   "sample": [
+    "(6 − 2)/2"
+   ],
+   "solution": [
+    "(2 + 6)/2",
+    "8/2",
+    "4"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-quad-axis-vertex-1",
    "topic": "word",
    "level": 1,
@@ -18204,6 +19934,7 @@
    "skills": [
     "quad-axis-vertex"
    ],
+   "warmOnly": true,
    "title": "The axis of symmetry",
    "titleEs": "El eje de simetría",
    "story": "For y = x² − 4x + 5, find the axis of symmetry: the x value −b/(2a).",
@@ -18231,6 +19962,7 @@
    "skills": [
     "quad-axis-vertex"
    ],
+   "warmOnly": true,
    "text": "Simplify −(18)/(2 · 3)",
    "sample": [
     "18/6",
@@ -18252,6 +19984,7 @@
    "skills": [
     "quad-axis-vertex"
    ],
+   "warmOnly": true,
    "text": "Simplify −(6)/(2 · 1)",
    "sample": [
     "6/2",
@@ -18266,6 +19999,78 @@
    "named": "sign-slip"
   },
   {
+   "id": "pool-quad-axis-vertex-13",
+   "topic": "quadratic",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "text": "Find the vertex of y = 3x² + 12x",
+   "sample": [
+    "x = 2"
+   ],
+   "solution": [
+    "x = −2",
+    "y = −12",
+    "(−2, −12)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-axis-vertex-14",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "title": "Folding a parabola",
+   "titleEs": "Doblar una parábola",
+   "story": "You fold the graph of y = 4x² + 48x − 7 along x = k, and the two halves match. What is k?",
+   "storyEs": "Doblas la gráfica de y = 4x² + 48x − 7 por x = k, y las dos mitades coinciden. ¿Cuánto vale k?",
+   "target": "Simplify −(48)/(2 · 4)",
+   "sample": [
+    "−(48)/(2 · 4)",
+    "−48/4"
+   ],
+   "solution": [
+    "−(48)/(2 · 4)",
+    "−48/8",
+    "−6"
+   ],
+   "mistake": "arithmetic",
+   "plant": 1,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-quad-axis-vertex-15",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "title": "When is it highest",
+   "titleEs": "Cuándo está más alta",
+   "story": "A ball is thrown up. Its height is y = −16x² + 64x + 11 feet after x seconds. After how many seconds is it highest?",
+   "storyEs": "Se lanza una pelota hacia arriba. Su altura es y = −16x² + 64x + 11 pies después de x segundos. ¿Después de cuántos segundos está más alta?",
+   "target": "Simplify −(64)/(2(−16))",
+   "sample": [
+    "64/(−32)"
+   ],
+   "solution": [
+    "−(64)/(2(−16))",
+    "−64/(−32)",
+    "2"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-quad-axis-vertex-4",
    "topic": "word",
    "level": 2,
@@ -18273,6 +20078,7 @@
    "skills": [
     "quad-axis-vertex"
    ],
+   "warmOnly": true,
    "title": "The axis with a coefficient",
    "titleEs": "El eje con un coeficiente",
    "story": "For y = 3x² + 12x, find the axis of symmetry: the x value −b/(2a).",
@@ -18300,6 +20106,7 @@
    "skills": [
     "quad-axis-vertex"
    ],
+   "warmOnly": true,
    "text": "Simplify −(6)/(2 · 2)",
    "sample": [
     "−6/2",
@@ -18321,6 +20128,7 @@
    "skills": [
     "quad-axis-vertex"
    ],
+   "warmOnly": true,
    "text": "Simplify −(−4)/(2 · 4)",
    "sample": [
     "4/4",
@@ -18335,6 +20143,78 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-quad-axis-vertex-16",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "title": "The greatest height",
+   "titleEs": "La mayor altura",
+   "story": "A toy rocket's height is y = −16x² + 64x + 10 feet after x seconds. What is its greatest height, in feet?",
+   "storyEs": "La altura de un cohete de juguete es y = −16x² + 64x + 10 pies después de x segundos. ¿Cuál es su mayor altura, en pies?",
+   "target": "Simplify −16(2)² + 64(2) + 10 [uses −(64)/(2(−16)); 64/32]",
+   "sample": [
+    "−16(2)² + 64(2) + 10",
+    "64 + 128 + 10"
+   ],
+   "solution": [
+    "−16(2)² + 64(2) + 10",
+    "−64 + 128 + 10",
+    "74"
+   ],
+   "mistake": "sign-slip",
+   "plant": 1,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-axis-vertex-17",
+   "topic": "quadratic",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "text": "Find the vertex of y = x² − 3x + 12",
+   "sample": [
+    "x = −3/2"
+   ],
+   "solution": [
+    "x = 3/2",
+    "y = 39/4",
+    "(3/2, 39/4)"
+   ],
+   "mistake": "sign-slip",
+   "plant": 0,
+   "named": "sign-slip"
+  },
+  {
+   "id": "pool-quad-axis-vertex-18",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "quad-axis-vertex"
+   ],
+   "title": "The lowest cost",
+   "titleEs": "El costo más bajo",
+   "story": "It costs y = 2x² − 16x + 64 dollars a day to run a shop with x workers. What is the lowest cost, in dollars?",
+   "storyEs": "Cuesta y = 2x² − 16x + 64 dólares al día tener una tienda con x trabajadores. ¿Cuál es el costo más bajo, en dólares?",
+   "target": "Simplify 2(4)² − 16(4) + 64 [uses −(−16)/(2 · 2); 16/4]",
+   "sample": [
+    "4"
+   ],
+   "solution": [
+    "2(4)² − 16(4) + 64",
+    "32 − 64 + 64",
+    "32"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-quad-axis-vertex-7",
    "topic": "word",
    "level": 3,
@@ -18342,6 +20222,7 @@
    "skills": [
     "quad-axis-vertex"
    ],
+   "warmOnly": true,
    "title": "The vertex",
    "titleEs": "El vértice",
    "story": "The axis of y = x² + 8x − 5 is x = −4. Find the y value of the vertex by putting x = −4 into the function.",
@@ -18369,6 +20250,7 @@
    "skills": [
     "quad-axis-vertex"
    ],
+   "warmOnly": true,
    "text": "Evaluate x² + 4x − 1 for x = −2",
    "sample": [
     "(−2)² + 4(−2) − 1",
@@ -18392,6 +20274,7 @@
    "skills": [
     "quad-axis-vertex"
    ],
+   "warmOnly": true,
    "text": "Evaluate x² + 2x + 5 for x = −1",
    "sample": [
     "(−1)² + 2(−1) + 5",
@@ -18694,6 +20577,50 @@
    "named": "median-unsorted"
   },
   {
+   "id": "pool-stat-mean-median-16",
+   "topic": "number",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "stat-mean-median"
+   ],
+   "text": "Find the mean of 73, 64, 93, 74.",
+   "sample": [
+    "mean = 304/3"
+   ],
+   "solution": [
+    "73 + 64 + 93 + 74 = 304",
+    "mean = 304/4 = 76"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
+   "id": "pool-stat-mean-median-17",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "stat-mean-median"
+   ],
+   "title": "Books at a book fair",
+   "titleEs": "Libros en una feria",
+   "story": "Four classes bought 13, 23, 20, 12 books at a book fair. What is the mean number of books?",
+   "storyEs": "Cuatro clases compraron 13, 23, 20, 12 libros en una feria. ¿Cuál es la media del número de libros?",
+   "target": "Find the mean of 13, 23, 20, 12.",
+   "sample": [
+    "mean = 16.5"
+   ],
+   "solution": [
+    "13 + 23 + 20 + 12 = 68",
+    "mean = 68/4 = 17"
+   ],
+   "mistake": "mean-median-mixup",
+   "plant": 0,
+   "named": "mean-median-mixup"
+  },
+  {
    "id": "pool-stat-mean-median-1",
    "topic": "word",
    "level": 1,
@@ -18701,6 +20628,7 @@
    "skills": [
     "stat-mean-median"
    ],
+   "warmOnly": true,
    "title": "A test average",
    "titleEs": "Un promedio de pruebas",
    "story": "Lee's test scores are 76, 76, 82, 70. Find the mean: add them and divide by how many there are.",
@@ -18727,6 +20655,7 @@
    "skills": [
     "stat-mean-median"
    ],
+   "warmOnly": true,
    "text": "Simplify (61 + 85 + 91 + 71)/4",
    "sample": [
     "308/3"
@@ -18747,6 +20676,7 @@
    "skills": [
     "stat-mean-median"
    ],
+   "warmOnly": true,
    "text": "Simplify (67 + 83 + 100 + 62)/4",
    "sample": [
     "312/3"
@@ -18830,6 +20760,46 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-stat-mean-median-18",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "stat-mean-median"
+   ],
+   "text": "Find the mean of 11, 18, 25, 19, 37.",
+   "sample": [
+    "mean = 19"
+   ],
+   "solution": [
+    "11 + 18 + 25 + 19 + 37 = 110",
+    "mean = 110/5 = 22"
+   ],
+   "mistake": "mean-median-mixup",
+   "plant": 0,
+   "named": "mean-median-mixup"
+  },
+  {
+   "id": "pool-stat-mean-median-19",
+   "topic": "number",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "stat-mean-median"
+   ],
+   "text": "Find the mean of 27, 14, 31, 54.",
+   "sample": [
+    "mean = 126/3"
+   ],
+   "solution": [
+    "27 + 14 + 31 + 54 = 126",
+    "mean = 126/4 = 31.5"
+   ],
+   "mistake": "arithmetic",
+   "plant": 0,
+   "named": "arithmetic"
+  },
+  {
    "id": "pool-stat-mean-median-5",
    "topic": "number",
    "level": 2,
@@ -18837,6 +20807,7 @@
    "skills": [
     "stat-mean-median"
    ],
+   "warmOnly": true,
    "text": "Simplify (7 + 19 + 15 + 13 + 1)/5",
    "sample": [
     "55/4"
@@ -18857,6 +20828,7 @@
    "skills": [
     "stat-mean-median"
    ],
+   "warmOnly": true,
    "text": "Simplify (5 + 20 + 20 + 6 + 14)/5",
    "sample": [
     "65/4"
@@ -18941,6 +20913,53 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-stat-mean-median-20",
+   "topic": "number",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "stat-mean-median"
+   ],
+   "text": "Find the mean and the median of 39, 29, 4, 35, 48.",
+   "sample": [
+    "mean = 155/5 = 31",
+    "median = 4"
+   ],
+   "solution": [
+    "mean = 155/5 = 31",
+    "4, 29, 35, 39, 48",
+    "mean = 31, median = 35"
+   ],
+   "mistake": "median-unsorted",
+   "plant": 1,
+   "named": "median-unsorted"
+  },
+  {
+   "id": "pool-stat-mean-median-21",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "stat-mean-median"
+   ],
+   "title": "The score still needed",
+   "titleEs": "La nota que falta",
+   "story": "Mia wants a mean of 82 on four quizzes. Her first three scores are 79, 96, 75. What score does she need on the fourth quiz?",
+   "storyEs": "Mia quiere una media de 82 en cuatro pruebas. Sus tres primeras notas son 79, 96, 75. ¿Qué nota necesita en la cuarta prueba?",
+   "target": "Simplify 4 · 82 − (79 + 96 + 75)",
+   "sample": [
+    "3 · 82 − (79 + 96 + 75)"
+   ],
+   "solution": [
+    "4 · 82 − (79 + 96 + 75)",
+    "328 − 250",
+    "78"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-stat-mean-median-8",
    "topic": "number",
    "level": 3,
@@ -18948,6 +20967,7 @@
    "skills": [
     "stat-mean-median"
    ],
+   "warmOnly": true,
    "text": "Simplify (23 + 40 + 32 + 37 + 13 + 35)/6",
    "sample": [
     "180/5"
@@ -18968,6 +20988,7 @@
    "skills": [
     "stat-mean-median"
    ],
+   "warmOnly": true,
    "text": "Simplify (27 + 13 + 12 + 27 + 24 + 23)/6",
    "sample": [
     "126/5"
@@ -18981,6 +21002,79 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-stat-two-way-table-10",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "stat-two-way-table"
+   ],
+   "title": "The empty box",
+   "titleEs": "La casilla vacía",
+   "story": "A two-way table shows 120 readers. Teens: 17 choose comics and 19 choose novels. Adults: 26 choose comics, and the box for choosing novels is empty. What number goes in the empty box?",
+   "storyEs": "Una tabla de doble entrada muestra 120 lectores. Jóvenes: 17 eligen cómics y 19 eligen novelas. Adultos: 26 eligen cómics, y la casilla de elegir novelas está vacía. ¿Qué número va en la casilla vacía?",
+   "target": "Simplify 120 − (17 + 19 + 26)",
+   "sample": [
+    "120 − (17 + 19)"
+   ],
+   "solution": [
+    "120 − (17 + 19 + 26)",
+    "120 − 62",
+    "58"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-stat-two-way-table-11",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "stat-two-way-table"
+   ],
+   "title": "A total in the table",
+   "titleEs": "Un total de la tabla",
+   "story": "A survey asks how students get to school. Ninth grade: 11 walk and 12 ride the bus. Tenth grade: 10 walk and 47 ride the bus. How many students ride the bus in all?",
+   "storyEs": "Una encuesta pregunta cómo llegan los estudiantes a la escuela. Noveno grado: 11 caminan y 12 van en autobús. Décimo grado: 10 caminan y 47 van en autobús. ¿Cuántos estudiantes van en autobús en total?",
+   "target": "Simplify 12 + 47",
+   "sample": [
+    "11 + 12"
+   ],
+   "solution": [
+    "12 + 47",
+    "59"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-stat-two-way-table-12",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "stat-two-way-table"
+   ],
+   "title": "A part of everyone",
+   "titleEs": "Una parte de todos",
+   "story": "A two-way table shows 50 readers. Teens: 10 choose comics and 13 choose novels. Adults: 12 choose comics and 15 choose novels. What fraction of all the readers, in lowest terms, are adults who choose comics?",
+   "storyEs": "Una tabla de doble entrada muestra 50 lectores. Jóvenes: 10 eligen cómics y 13 eligen novelas. Adultos: 12 eligen cómics y 15 eligen novelas. ¿Qué fracción de todos los lectores, en su forma más simple, son adultos que eligen cómics?",
+   "target": "Simplify 12/50",
+   "sample": [
+    "12/27"
+   ],
+   "solution": [
+    "12/50",
+    "6/25"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-stat-two-way-table-1",
    "topic": "word",
    "level": 1,
@@ -18988,6 +21082,7 @@
    "skills": [
     "stat-two-way-table"
    ],
+   "warmOnly": true,
    "title": "A joint relative frequency",
    "titleEs": "Una frecuencia relativa conjunta",
    "story": "In a survey of 40 students, 24 are ninth graders who chose pizza. Find that joint relative frequency: 24 out of 40, in lowest terms.",
@@ -19013,6 +21108,7 @@
    "skills": [
     "stat-two-way-table"
    ],
+   "warmOnly": true,
    "text": "Simplify 24/80",
    "sample": [
     "3/7"
@@ -19032,6 +21128,7 @@
    "skills": [
     "stat-two-way-table"
    ],
+   "warmOnly": true,
    "text": "Simplify 15/100",
    "sample": [
     "3/17"
@@ -19044,6 +21141,82 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-stat-two-way-table-13",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "stat-two-way-table"
+   ],
+   "title": "Out of the whole group",
+   "titleEs": "Del grupo completo",
+   "story": "A survey asks how students get to school. Ninth grade: 20 walk and 17 ride the bus. Tenth grade: 12 walk and 11 ride the bus. What fraction of all the students, in lowest terms, are ninth graders who walk?",
+   "storyEs": "Una encuesta pregunta cómo llegan los estudiantes a la escuela. Noveno grado: 20 caminan y 17 van en autobús. Décimo grado: 12 caminan y 11 van en autobús. ¿Qué fracción de todos los estudiantes, en su forma más simple, son estudiantes de noveno que caminan?",
+   "target": "Simplify 20/(20 + 17 + 12 + 11)",
+   "sample": [
+    "20/37"
+   ],
+   "solution": [
+    "20/(20 + 17 + 12 + 11)",
+    "20/60",
+    "1/3"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-stat-two-way-table-14",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "stat-two-way-table"
+   ],
+   "title": "A share of the total",
+   "titleEs": "Una parte del total",
+   "story": "A two-way table shows 50 members. New members: 14 come in the morning and 16 come at night. Long-time members: 12 come in the morning and 8 come at night. What fraction of all the members, in lowest terms, come in the morning?",
+   "storyEs": "Una tabla de doble entrada muestra 50 miembros. Miembros nuevos: 14 vienen por la mañana y 16 vienen por la noche. Miembros antiguos: 12 vienen por la mañana y 8 vienen por la noche. ¿Qué fracción de todos los miembros, en su forma más simple, viene por la mañana?",
+   "target": "Simplify (14 + 12)/50",
+   "sample": [
+    "14/50"
+   ],
+   "solution": [
+    "(14 + 12)/50",
+    "26/50",
+    "13/25"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-stat-two-way-table-15",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "stat-two-way-table"
+   ],
+   "title": "A box from two totals",
+   "titleEs": "Una casilla a partir de dos totales",
+   "story": "A two-way table shows 60 members. Each one plays guitar or plays drums, not both. 22 are beginners, and 21 of all the members play guitar. If 12 beginners play guitar, how many advanced members play drums?",
+   "storyEs": "Una tabla de doble entrada muestra 60 miembros. Cada uno toca guitarra o toca batería, no las dos cosas. 22 son principiantes, y 21 de todos los miembros tocan guitarra. Si 12 principiantes tocan guitarra, ¿cuántos miembros avanzados tocan batería?",
+   "target": "Simplify (60 − 22) − (21 − 12) [uses 22 − 12; 60 − 21; 39 − 10]",
+   "sample": [
+    "60 − 22",
+    "38"
+   ],
+   "solution": [
+    "(60 − 22) − (21 − 12)",
+    "38 − 9",
+    "29"
+   ],
+   "mistake": "word-setup",
+   "plant": 1,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-stat-two-way-table-4",
    "topic": "word",
    "level": 2,
@@ -19051,6 +21224,7 @@
    "skills": [
     "stat-two-way-table"
    ],
+   "warmOnly": true,
    "title": "A marginal relative frequency",
    "titleEs": "Una frecuencia relativa marginal",
    "story": "A table shows 40 students. In the pizza column are 17 ninth graders and 8 tenth graders. Find the marginal relative frequency of pizza: the column total out of 40, in lowest terms.",
@@ -19077,6 +21251,7 @@
    "skills": [
     "stat-two-way-table"
    ],
+   "warmOnly": true,
    "text": "Simplify (7 + 5)/80",
    "sample": [
     "7/80"
@@ -19097,6 +21272,7 @@
    "skills": [
     "stat-two-way-table"
    ],
+   "warmOnly": true,
    "text": "Simplify (17 + 6)/80",
    "sample": [
     "17/80"
@@ -19109,6 +21285,80 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-stat-two-way-table-16",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "stat-two-way-table"
+   ],
+   "title": "A share as a decimal",
+   "titleEs": "Una parte como decimal",
+   "story": "A survey asks students about lunch. Seventh grade: 22 bring lunch and 11 buy lunch. Eighth grade: 8 bring lunch and 59 buy lunch. What part of all the students, as a decimal, buy lunch?",
+   "storyEs": "Una encuesta pregunta a los estudiantes por el almuerzo. Séptimo grado: 22 traen almuerzo y 11 compran almuerzo. Octavo grado: 8 traen almuerzo y 59 compran almuerzo. ¿Qué parte de todos los estudiantes, como decimal, compra almuerzo?",
+   "target": "Simplify (11 + 59)/(22 + 11 + 8 + 59)",
+   "sample": [
+    "11/33"
+   ],
+   "solution": [
+    "(11 + 59)/(22 + 11 + 8 + 59)",
+    "70/100",
+    "0.7"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-stat-two-way-table-17",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "stat-two-way-table"
+   ],
+   "title": "Back to the count",
+   "titleEs": "De vuelta a la cantidad",
+   "story": "In a table of 120 students, the ninth graders who walk are 0.35 of the whole group. How many students is that?",
+   "storyEs": "En una tabla de 120 estudiantes, los estudiantes de noveno que caminan son 0.35 del grupo completo. ¿Cuántos estudiantes son?",
+   "target": "Simplify 0.35 · 120",
+   "sample": [
+    "120/0.35"
+   ],
+   "solution": [
+    "0.35 · 120",
+    "42"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-stat-two-way-table-18",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "stat-two-way-table"
+   ],
+   "title": "One box as a decimal",
+   "titleEs": "Una casilla como decimal",
+   "story": "A gym asks its members when they come. New members: 20 come in the morning and 10 come at night. Long-time members: 16 come in the morning and 34 come at night. What part of the whole group, as a decimal, are long-time members who come in the morning?",
+   "storyEs": "Un gimnasio pregunta a sus miembros cuándo vienen. Miembros nuevos: 20 vienen por la mañana y 10 vienen por la noche. Miembros antiguos: 16 vienen por la mañana y 34 vienen por la noche. ¿Qué parte del grupo completo, como decimal, son miembros antiguos que vienen por la mañana?",
+   "target": "Simplify 16/(20 + 10 + 16 + 34)",
+   "sample": [
+    "16/36"
+   ],
+   "solution": [
+    "16/(20 + 10 + 16 + 34)",
+    "16/80",
+    "0.2"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-stat-two-way-table-7",
    "topic": "word",
    "level": 3,
@@ -19116,6 +21366,7 @@
    "skills": [
     "stat-two-way-table"
    ],
+   "warmOnly": true,
    "title": "A relative frequency as a decimal",
    "titleEs": "Una frecuencia relativa como decimal",
    "story": "In a survey of 40 people, 10 are adults who prefer tea. Write that joint relative frequency, 10 out of 40, as a decimal.",
@@ -19141,6 +21392,7 @@
    "skills": [
     "stat-two-way-table"
    ],
+   "warmOnly": true,
    "text": "Simplify 16/50",
    "sample": [
     "3.125"
@@ -19160,6 +21412,7 @@
    "skills": [
     "stat-two-way-table"
    ],
+   "warmOnly": true,
    "text": "Simplify 12/200",
    "sample": [
     "16.666667"
@@ -19172,6 +21425,81 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-stat-conditional-association-10",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "stat-conditional-association"
+   ],
+   "title": "A part of one group",
+   "titleEs": "Una parte de un grupo",
+   "story": "A survey asks students about lunch. Seventh grade: 16 bring lunch and 34 buy lunch. Eighth grade: 8 bring lunch and 32 buy lunch. What fraction of the seventh graders, in lowest terms, bring lunch?",
+   "storyEs": "Una encuesta pregunta a los estudiantes por el almuerzo. Séptimo grado: 16 traen almuerzo y 34 compran almuerzo. Octavo grado: 8 traen almuerzo y 32 compran almuerzo. ¿Qué fracción de los estudiantes de séptimo, en su forma más simple, trae almuerzo?",
+   "target": "Simplify 16/(16 + 34)",
+   "sample": [
+    "16/90"
+   ],
+   "solution": [
+    "16/(16 + 34)",
+    "16/50",
+    "8/25"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-stat-conditional-association-11",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "stat-conditional-association"
+   ],
+   "title": "A part of one choice",
+   "titleEs": "Una parte de una opción",
+   "story": "A gym asks its members when they come. New members: 38 come in the morning and 35 come at night. Long-time members: 30 come in the morning and 17 come at night. Of the members who come in the morning, what fraction, in lowest terms, are long-time members?",
+   "storyEs": "Un gimnasio pregunta a sus miembros cuándo vienen. Miembros nuevos: 38 vienen por la mañana y 35 vienen por la noche. Miembros antiguos: 30 vienen por la mañana y 17 vienen por la noche. De los miembros que vienen por la mañana, ¿qué fracción, en su forma más simple, son miembros antiguos?",
+   "target": "Simplify 30/(38 + 30)",
+   "sample": [
+    "30/47"
+   ],
+   "solution": [
+    "30/(38 + 30)",
+    "30/68",
+    "15/34"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-stat-conditional-association-12",
+   "topic": "word",
+   "level": 1,
+   "pool": true,
+   "skills": [
+    "stat-conditional-association"
+   ],
+   "title": "One group as a decimal",
+   "titleEs": "Un grupo como decimal",
+   "story": "A survey asks students about lunch. Seventh grade: 16 bring lunch and 24 buy lunch. Eighth grade: 15 bring lunch and 5 buy lunch. What part of the eighth graders, as a decimal, bring lunch?",
+   "storyEs": "Una encuesta pregunta a los estudiantes por el almuerzo. Séptimo grado: 16 traen almuerzo y 24 compran almuerzo. Octavo grado: 15 traen almuerzo y 5 compran almuerzo. ¿Qué parte de los estudiantes de octavo, como decimal, trae almuerzo?",
+   "target": "Simplify 15/(15 + 5)",
+   "sample": [
+    "15/31"
+   ],
+   "solution": [
+    "15/(15 + 5)",
+    "15/20",
+    "0.75"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-stat-conditional-association-1",
    "topic": "word",
    "level": 1,
@@ -19179,6 +21507,7 @@
    "skills": [
     "stat-conditional-association"
    ],
+   "warmOnly": true,
    "title": "A conditional relative frequency",
    "titleEs": "Una frecuencia relativa condicional",
    "story": "Of the 30 ninth graders in a survey of 70 students, 20 chose pizza. What fraction of ninth graders chose pizza? Use the row total, in lowest terms.",
@@ -19204,6 +21533,7 @@
    "skills": [
     "stat-conditional-association"
    ],
+   "warmOnly": true,
    "text": "Simplify 8/40",
    "sample": [
     "1/10"
@@ -19223,6 +21553,7 @@
    "skills": [
     "stat-conditional-association"
    ],
+   "warmOnly": true,
    "text": "Simplify 6/25",
    "sample": [
     "6/55"
@@ -19235,6 +21566,79 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-stat-conditional-association-13",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "stat-conditional-association"
+   ],
+   "title": "More common in which group",
+   "titleEs": "En qué grupo es más común",
+   "story": "A library asks its readers what they like to read. Teens: 35 choose comics and 15 choose novels. Adults: 14 choose comics and 11 choose novels. By how much, as a decimal, is choosing comics more common for teens than for adults?",
+   "storyEs": "Una biblioteca pregunta a sus lectores qué les gusta leer. Jóvenes: 35 eligen cómics y 15 eligen novelas. Adultos: 14 eligen cómics y 11 eligen novelas. Como decimal, ¿cuánto más común es elegir cómics entre los jóvenes que entre los adultos?",
+   "target": "Simplify 35/(35 + 15) − 14/(14 + 11)",
+   "sample": [
+    "35 − 14"
+   ],
+   "solution": [
+    "35/50 − 14/25",
+    "0.7 − 0.56",
+    "0.14"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-stat-conditional-association-14",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "stat-conditional-association"
+   ],
+   "title": "Does the table show a link",
+   "titleEs": "La tabla muestra una relación",
+   "story": "40 of 50 teens choose comics. 100 of 200 adults choose comics. What does this suggest?",
+   "storyEs": "40 de 50 jóvenes eligen cómics. 100 de 200 adultos eligen cómics. ¿Qué sugiere esto?",
+   "target": "What does this suggest? (A) an association: a bigger part of the adults choose comics (B) no association: the two groups have different sizes (C) no association: the same part of each group chooses comics (D) an association: a bigger part of the teens choose comics [es] ¿Qué sugiere esto? (A) hay asociación: una parte mayor de los adultos elige cómics (B) no hay asociación: los dos grupos tienen distinto tamaño (C) no hay asociación: la misma parte de cada grupo elige cómics (D) hay asociación: una parte mayor de los jóvenes elige cómics [key D] [skill stat-conditional-association] [tag A word-setup]",
+   "sample": [
+    "A"
+   ],
+   "solution": [
+    "D"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-stat-conditional-association-15",
+   "topic": "word",
+   "level": 2,
+   "pool": true,
+   "skills": [
+    "stat-conditional-association"
+   ],
+   "title": "One choice as a decimal",
+   "titleEs": "Una opción como decimal",
+   "story": "A gym asks its members when they come. New members: 15 come in the morning and 13 come at night. Long-time members: 12 come in the morning and 37 come at night. Of the members who come at night, what part, as a decimal, are new members?",
+   "storyEs": "Un gimnasio pregunta a sus miembros cuándo vienen. Miembros nuevos: 15 vienen por la mañana y 13 vienen por la noche. Miembros antiguos: 12 vienen por la mañana y 37 vienen por la noche. De los miembros que vienen por la noche, ¿qué parte, como decimal, son miembros nuevos?",
+   "target": "Simplify 13/(13 + 37)",
+   "sample": [
+    "13/28"
+   ],
+   "solution": [
+    "13/(13 + 37)",
+    "13/50",
+    "0.26"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-stat-conditional-association-4",
    "topic": "word",
    "level": 2,
@@ -19242,6 +21646,7 @@
    "skills": [
     "stat-conditional-association"
    ],
+   "warmOnly": true,
    "title": "Conditional on a column",
    "titleEs": "Condicional a una columna",
    "story": "Of the 20 students who chose pizza in a survey of 60, 18 are tenth graders. What fraction of the pizza choosers are tenth graders? Use the column total, in lowest terms.",
@@ -19267,6 +21672,7 @@
    "skills": [
     "stat-conditional-association"
    ],
+   "warmOnly": true,
    "text": "Simplify 10/30",
    "sample": [
     "1/5"
@@ -19286,6 +21692,7 @@
    "skills": [
     "stat-conditional-association"
    ],
+   "warmOnly": true,
    "text": "Simplify 15/40",
    "sample": [
     "3/16"
@@ -19298,6 +21705,79 @@
    "named": "arithmetic"
   },
   {
+   "id": "pool-stat-conditional-association-16",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "stat-conditional-association"
+   ],
+   "title": "If the groups were alike",
+   "titleEs": "Si los grupos fueran iguales",
+   "story": "9 of 25 teens choose comics. There are 150 adults. If there is no association, how many adults would you expect to choose comics?",
+   "storyEs": "9 de 25 jóvenes eligen cómics. Hay 150 adultos. Si no hay asociación, ¿cuántos adultos elegirían cómics?",
+   "target": "Simplify (9/25) · 150",
+   "sample": [
+    "9"
+   ],
+   "solution": [
+    "(9/25) · 150",
+    "0.36 · 150",
+    "54"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
+   "id": "pool-stat-conditional-association-17",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "stat-conditional-association"
+   ],
+   "title": "Look at the parts",
+   "titleEs": "Mira las partes",
+   "story": "30 of 40 beginners play guitar. 75 of 100 advanced members play guitar. What does this suggest?",
+   "storyEs": "30 de 40 principiantes tocan guitarra. 75 de 100 miembros avanzados tocan guitarra. ¿Qué sugiere esto?",
+   "target": "What does this suggest? (A) an association: a bigger part of the advanced members play guitar (B) no association: the two groups have different sizes (C) no association: the same part of each group plays guitar (D) an association: a bigger part of the beginners play guitar [es] ¿Qué sugiere esto? (A) hay asociación: una parte mayor de los miembros avanzados toca guitarra (B) no hay asociación: los dos grupos tienen distinto tamaño (C) no hay asociación: la misma parte de cada grupo toca guitarra (D) hay asociación: una parte mayor de los principiantes toca guitarra [key C] [skill stat-conditional-association] [tag A word-setup]",
+   "sample": [
+    "A"
+   ],
+   "solution": [
+    "C"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "other"
+  },
+  {
+   "id": "pool-stat-conditional-association-18",
+   "topic": "word",
+   "level": 3,
+   "pool": true,
+   "skills": [
+    "stat-conditional-association"
+   ],
+   "title": "The counts can fool you",
+   "titleEs": "Las cantidades pueden engañar",
+   "story": "A library asks its readers what they like to read. Teens: 52 choose comics and 28 choose novels. Adults: 26 choose comics and 24 choose novels. By how much, as a decimal, is choosing novels more common for adults than for teens?",
+   "storyEs": "Una biblioteca pregunta a sus lectores qué les gusta leer. Jóvenes: 52 eligen cómics y 28 eligen novelas. Adultos: 26 eligen cómics y 24 eligen novelas. Como decimal, ¿cuánto más común es elegir novelas entre los adultos que entre los jóvenes?",
+   "target": "Simplify 24/(26 + 24) − 28/(52 + 28)",
+   "sample": [
+    "28 − 24"
+   ],
+   "solution": [
+    "24/50 − 28/80",
+    "0.48 − 0.35",
+    "0.13"
+   ],
+   "mistake": "word-setup",
+   "plant": 0,
+   "named": "word-setup"
+  },
+  {
    "id": "pool-stat-conditional-association-7",
    "topic": "word",
    "level": 3,
@@ -19305,6 +21785,7 @@
    "skills": [
     "stat-conditional-association"
    ],
+   "warmOnly": true,
    "title": "Is there an association",
    "titleEs": "Hay una asociación",
    "story": "3 of 100 ninth graders chose pizza, and half of the tenth graders did. Write the ninth graders' fraction as a decimal to compare it with 0.5.",
@@ -19330,6 +21811,7 @@
    "skills": [
     "stat-conditional-association"
    ],
+   "warmOnly": true,
    "text": "Simplify 24/25",
    "sample": [
     "1.041667"
@@ -19349,6 +21831,7 @@
    "skills": [
     "stat-conditional-association"
    ],
+   "warmOnly": true,
    "text": "Simplify 4/32",
    "sample": [
     "8"

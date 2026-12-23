@@ -9,7 +9,8 @@
  *     input.day          that day's problem ids (the bank ids counted that day)
  *     input.used         { id: true } for every problem counted in the last 7 days (never picked again)
  *     input.set          the set the dashboard link carries (never picked)
- *     input.problems     { id: [name, topic, main skill, level, story 0/1, guessable 0/1] } (the teacher page's data)
+ *     input.problems     { id: [name, topic, main skill, level, story 0/1, guessable 0/1, 1 when it is arithmetic only and
+ *                        counts for no skill (`warmOnly`, step A2)] } (the teacher page's data)
  *     input.order        every problem id in the bank's order
  *     input.mistakeSkills { mistakeId: home skill }
  *     input.skill        the skill the teacher picked in "Warm up on" (else the top slip's home skill)
@@ -19,7 +20,8 @@
  *   choices: their home skills, then the main skills of that day's bank problems (each once, only skills with problems);
  *   why: 'slip' (the top slip's home skill), 'picked' (the teacher's pick) or 'none' (no slip reached min, nothing picked);
  *   picks: up to count problems of the skill, easiest first (level, plain before a story, the bank's order), at levels
- *   1 to maxLevel, not counted in the last 7 days, not in the set, never one a guess can answer; left: how many there were.
+ *   1 to maxLevel, not counted in the last 7 days, not in the set, never one a guess can answer, never one
+ *   that counts for no skill (practice only); left: how many there were.
  * Ids and counts only. Nothing about a student.
  */
 (function (root, factory) {
@@ -60,7 +62,7 @@
     }
     var fresh = skill ? skillList(problems, order, skill).filter(function (id) {
       var p = problems[id];
-      return p[3] <= maxLevel && !p[5] && !used[id] && !inSet[id];
+      return p[3] <= maxLevel && !p[5] && !p[6] && !used[id] && !inSet[id];
     }) : [];
     return { slips: slips, choices: choices, skill: skill, why: why, picks: fresh.slice(0, count), left: fresh.length, min: min, count: count, maxLevel: maxLevel };
   }

@@ -3,6 +3,9 @@
  * steps, part 2, section 5). See scripts/content-templates-part2.js for the shape. Most of these skills are stories
  * with a hidden numeric target: the engine checks the arithmetic (a slope, a term, a mean, an intercept) line by line,
  * and the reasoning that chooses it lives in the story, the hints and the examples. Original problems only.
+ * `warmOnly: true` (step A2): the problem is arithmetic a skill leans on, or its story hands over the procedure, so it is
+ * a warm-up that counts toward nothing and writes no check-up item; the skill's own questions are
+ * scripts/content-templates-a2.js.
  */
 'use strict';
 const H = require('./content-templates.js').helpers;
@@ -204,27 +207,27 @@ T['sys-linquad-solve'] = [
 
 // ======================================================================= exponential
 T['exp-interpret-params'] = [
-  { name: 'growth rate', level: 1, topic: 'word', word: true, moves: ['interpret', 'percent-decimal'], make(r) {
+  { name: 'growth rate', level: 1, warmOnly: true, topic: 'word', word: true, moves: ['interpret', 'percent-decimal'], make(r) {
     const A = pick(r, [200, 500, 1000, 2500]), p = pick(r, [3, 5, 8, 12, 15]), b = dec(1 + p / 100);
     return numStory('A growth rate', 'Una tasa de crecimiento', `A savings model is y = ${A}(${b})^t. The factor ${b} is 1 plus the rate. Find the percent growth rate: (${b} ${M} 1) · 100.`, `Un modelo de ahorro es y = ${A}(${b})^t. El factor ${b} es 1 más la tasa. Halla la tasa de crecimiento en porcentaje: (${b} ${M} 1) · 100.`, `Simplify (${b} ${M} 1) · 100`, [`${dec(p / 100)} · 100`, n(p)], [`${b} · 100`, n(100 + p)], 'growth-factor-rate');
   } },
-  { name: 'decay rate', level: 2, topic: 'word', word: true, moves: ['interpret', 'percent-decimal'], make(r) {
+  { name: 'decay rate', level: 2, warmOnly: true, topic: 'word', word: true, moves: ['interpret', 'percent-decimal'], make(r) {
     const A = pick(r, [400, 800, 1200, 5000]), p = pick(r, [4, 6, 10, 15, 20, 25]), b = dec(1 - p / 100);
     return numStory('A decay rate', 'Una tasa de decrecimiento', `A car's value is y = ${A}(${b})^t. The factor ${b} is 1 minus the rate. Find the percent decay rate: (1 ${M} ${b}) · 100.`, `El valor de un auto es y = ${A}(${b})^t. El factor ${b} es 1 menos la tasa. Halla la tasa de decrecimiento en porcentaje: (1 ${M} ${b}) · 100.`, `Simplify (1 ${M} ${b}) · 100`, [`${dec(p / 100)} · 100`, n(p)], [`${b} · 100`, n(100 - p)], 'growth-factor-rate');
   } },
-  { name: 'starting amount check', level: 3, topic: 'word', word: true, moves: ['interpret', 'substitute', 'power'], make(r) {
+  { name: 'starting amount check', level: 3, warmOnly: true, topic: 'word', word: true, moves: ['interpret', 'substitute', 'power'], make(r) {
     const A = pick(r, [150, 300, 600, 900]), p = pick(r, [5, 10, 20]), b = dec(1 + p / 100);
     return numStory('The starting amount', 'La cantidad inicial', `A model is y = ${A}(${b})^t. Find y when t = 0 to see what the number ${A} means.`, `Un modelo es y = ${A}(${b})^t. Halla y cuando t = 0 para ver qué significa el número ${A}.`, `Simplify ${A}(${b})^0`, [`${A}(1)`, n(A)], [`${A}(0)`, '0'], 'arithmetic');
   } },
-  { name: 'rate from factor', level: 1, topic: 'number', moves: ['percent-decimal'], make(r) {
+  { name: 'rate from factor', level: 1, warmOnly: true, topic: 'number', moves: ['percent-decimal'], make(r) {
     const p = pick(r, [2, 4, 7, 9, 11, 13, 18, 25]), b = dec(1 + p / 100);
     return { text: `Simplify (${b} ${M} 1) · 100`, solution: [`${dec(p / 100)} · 100`, n(p)], sample: [`${b} · 100`, n(100 + p)], mistake: 'growth-factor-rate' };
   } },
-  { name: 'rate from decay factor', level: 2, topic: 'number', moves: ['percent-decimal'], make(r) {
+  { name: 'rate from decay factor', level: 2, warmOnly: true, topic: 'number', moves: ['percent-decimal'], make(r) {
     const p = pick(r, [3, 8, 12, 15, 30, 35, 40]), b = dec(1 - p / 100);
     return { text: `Simplify (1 ${M} ${b}) · 100`, solution: [`${dec(p / 100)} · 100`, n(p)], sample: [`${b} · 100`, n(100 - p)], mistake: 'growth-factor-rate' };
   } },
-  { name: 'factor from rate', level: 3, topic: 'number', moves: ['percent-decimal'], make(r) {
+  { name: 'factor from rate', level: 3, warmOnly: true, topic: 'number', moves: ['percent-decimal'], make(r) {
     const p = pick(r, [3, 6, 9, 14, 22, 35]), sign = pick(r, [1, -1]);
     return { text: `Simplify 1 ${sign > 0 ? '+' : M} ${p}/100`, solution: [`1 ${sign > 0 ? '+' : M} ${dec(p / 100)}`, dec(1 + sign * p / 100)], sample: [dec(sign * p / 100)], mistake: 'growth-factor-rate' };
   } }
@@ -245,7 +248,7 @@ T['exp-evaluate'] = [
     return { text: `Evaluate ${A}(${dec(b)})^x for x = ${t}`, solution: [powText(A, b, t)].concat(expLines(A, b, t)), sample: [powText(A, b, t), `${A}(${dec(b * t)})`, dec(A * b * t)], mistake: 'add-vs-multiply' };
   } },
   // level 1: a square only (review finding 2-15: it was level 3)
-  { name: 'number only', level: 1, topic: 'number', moves: ['power', 'multiply-signed'], make(r) {
+  { name: 'number only', level: 1, warmOnly: true, topic: 'number', moves: ['power', 'multiply-signed'], make(r) {
     const [A, b, t] = pick(r, EXPS.filter((e) => e[2] === 2));
     return { text: `Simplify ${powText(A, b, t)}`, solution: expLines(A, b, t), sample: [`${dec(A * b)}${{ 2: '²', 3: '³', 4: '⁴', 5: '⁵' }[t]}`, dec(Math.pow(A * b, t))], mistake: 'order-of-operations' };
   } },
@@ -339,27 +342,27 @@ T['exp-solve-table-graph'] = [
 const seqList = (a, d, k) => Array.from({ length: k }, (_, i) => n(a + i * d)).join(', ');
 const geoList = (a, q, k) => Array.from({ length: k }, (_, i) => n(a * Math.pow(q, i))).join(', ');
 T['seq-identify-type'] = [
-  { name: 'common difference', level: 1, topic: 'word', word: true, moves: ['classify', 'add-signed'], make(r) {
+  { name: 'common difference', level: 1, warmOnly: true, topic: 'word', word: true, moves: ['classify', 'add-signed'], make(r) {
     const a = ri(r, 1, 9), d = ri(r, 2, 9);
     return numStory('An arithmetic sequence', 'Una sucesión aritmética', `A sequence is ${seqList(a, d, 4)}, … Each term adds the same number. Find the common difference, the second term minus the first.`, `Una sucesión es ${seqList(a, d, 4)}, … Cada término suma el mismo número. Halla la diferencia común, el segundo término menos el primero.`, `Simplify ${a + d} ${M} ${a}`, [n(d)], [n(-d)], 'sign-slip');
   } },
-  { name: 'common ratio', level: 2, topic: 'word', word: true, moves: ['classify', 'simplify-number'], make(r) {
+  { name: 'common ratio', level: 2, warmOnly: true, topic: 'word', word: true, moves: ['classify', 'simplify-number'], make(r) {
     const a = ri(r, 1, 6), q = pick(r, [2, 3, 4, 5]); if (a * q - a === q) return null;
     return numStory('A geometric sequence', 'Una sucesión geométrica', `A sequence is ${geoList(a, q, 4)}, … Each term is multiplied by the same number. Find the common ratio, the second term divided by the first.`, `Una sucesión es ${geoList(a, q, 4)}, … Cada término se multiplica por el mismo número. Halla la razón común, el segundo término entre el primero.`, `Simplify ${a * q}/${a}`, [n(q)], [n(a * q - a)], 'add-vs-multiply');
   } },
-  { name: 'negative difference', level: 3, topic: 'word', word: true, moves: ['classify', 'add-signed'], make(r) {
+  { name: 'negative difference', level: 3, warmOnly: true, topic: 'word', word: true, moves: ['classify', 'add-signed'], make(r) {
     const a = ri(r, 20, 50), d = -ri(r, 2, 9);
     return numStory('A sequence going down', 'Una sucesión que baja', `A sequence is ${seqList(a, d, 4)}, … Is it arithmetic or geometric? Find the common difference, the second term minus the first.`, `Una sucesión es ${seqList(a, d, 4)}, … ¿Es aritmética o geométrica? Halla la diferencia común, el segundo término menos el primero.`, `Simplify ${a + d} ${M} ${a}`, [n(d)], [n(-d)], 'sign-slip');
   } },
-  { name: 'difference plain', level: 1, topic: 'number', moves: ['add-signed'], make(r) {
+  { name: 'difference plain', level: 1, warmOnly: true, topic: 'number', moves: ['add-signed'], make(r) {
     const a = ri(r, 1, 9), d = ri(r, 2, 9);
     return { text: `Simplify ${a + d} ${M} ${a}`, solution: [n(d)], sample: [n(-d)], mistake: 'sign-slip' };
   } },
-  { name: 'ratio plain', level: 2, topic: 'number', moves: ['simplify-number'], make(r) {
+  { name: 'ratio plain', level: 2, warmOnly: true, topic: 'number', moves: ['simplify-number'], make(r) {
     const a = ri(r, 2, 6), q = pick(r, [2, 3, 4, 5]); if (a * q - a === q) return null;
     return { text: `Simplify ${a * q}/${a}`, solution: [n(q)], sample: [n(a * q - a)], mistake: 'add-vs-multiply' };
   } },
-  { name: 'fraction ratio', level: 3, topic: 'number', moves: ['simplify-number'], make(r) {
+  { name: 'fraction ratio', level: 3, warmOnly: true, topic: 'number', moves: ['simplify-number'], make(r) {
     const a = pick(r, [16, 32, 48, 64, 80]), q = pick(r, [2, 4]);
     return { text: `Simplify ${a / q}/${a}`, solution: [`1/${q}`], sample: [n(a / q - a)], mistake: 'add-vs-multiply' };
   } }
@@ -489,81 +492,81 @@ T['seq-geom-term'] = [
 const slopeT = (x1, y1, x2, y2) => `Simplify (${n(y2)} ${M} ${y1 < 0 ? '(' + n(y1) + ')' : y1})/(${n(x2)} ${M} ${x1 < 0 ? '(' + n(x1) + ')' : x1})`;
 const pt = (x, y) => `(${n(x)}, ${n(y)})`;
 T['linf-slope-points'] = [
-  { name: 'two points', level: 1, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'two points', level: 1, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const x1 = ri(r, 0, 4), dx = ri(r, 1, 4), m = ri(r, 1, 5), y1 = ri(r, 0, 6), x2 = x1 + dx, y2 = y1 + m * dx;
     return numStory('Slope from two points', 'Pendiente a partir de dos puntos', `A line passes through ${pt(x1, y1)} and ${pt(x2, y2)}. Find its slope: the change in y over the change in x.`, `Una recta pasa por ${pt(x1, y1)} y ${pt(x2, y2)}. Halla su pendiente: el cambio en y entre el cambio en x.`, slopeT(x1, y1, x2, y2), [`${y2 - y1}/${dx}`, n(m)], [`${y2 - y1}/${n(-dx)}`, n(-m)], 'sign-slip');
   } },
-  { name: 'negative slope', level: 2, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'negative slope', level: 2, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const x1 = ri(r, 0, 3), dx = ri(r, 1, 4), m = -ri(r, 1, 4), y1 = ri(r, 8, 15), x2 = x1 + dx, y2 = y1 + m * dx;
     return numStory('A falling line', 'Una recta que baja', `A line passes through ${pt(x1, y1)} and ${pt(x2, y2)}. Find its slope: the change in y over the change in x.`, `Una recta pasa por ${pt(x1, y1)} y ${pt(x2, y2)}. Halla su pendiente: el cambio en y entre el cambio en x.`, slopeT(x1, y1, x2, y2), [`${n(y2 - y1)}/${dx}`, n(m)], [`${-(y2 - y1)}/${dx}`, n(-m)], 'sign-slip');
   } },
-  { name: 'fraction slope with negatives', level: 3, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'fraction slope with negatives', level: 3, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const x1 = -ri(r, 1, 4), dx = pick(r, [2, 3, 4]), dy = pick(r, [1, 3, 5].filter((v) => v % dx)), y1 = -ri(r, 1, 5), x2 = x1 + dx, y2 = y1 + dy;
     return numStory('A slope that is a fraction', 'Una pendiente que es una fracción', `A line passes through ${pt(x1, y1)} and ${pt(x2, y2)}. Find its slope: the change in y over the change in x.`, `Una recta pasa por ${pt(x1, y1)} y ${pt(x2, y2)}. Halla su pendiente: el cambio en y entre el cambio en x.`, slopeT(x1, y1, x2, y2), [`${dy}/${dx}`], [`${dy - 2 * y1}/${dx}`], 'sign-slip');
   } },
-  { name: 'from a table', level: 1, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'from a table', level: 1, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const x1 = ri(r, 1, 3), dx = ri(r, 1, 3), m = ri(r, 2, 6), y1 = ri(r, 1, 9), x2 = x1 + dx, y2 = y1 + m * dx;
     return numStory('Rate from a table', 'Tasa a partir de una tabla', `A table shows x = ${x1}, y = ${y1} and x = ${x2}, y = ${y2}. Find the rate of change: the change in y over the change in x.`, `Una tabla muestra x = ${x1}, y = ${y1} y x = ${x2}, y = ${y2}. Halla la tasa de cambio: el cambio en y entre el cambio en x.`, slopeT(x1, y1, x2, y2), [`${y2 - y1}/${dx}`, n(m)], [`${y2 - y1}/${x2}`], 'arithmetic');
   } },
-  { name: 'slope plain', level: 2, topic: 'number', moves: ['simplify-number'], make(r) {
+  { name: 'slope plain', level: 2, warmOnly: true, topic: 'number', moves: ['simplify-number'], make(r) {
     const x1 = ri(r, 0, 4), dx = ri(r, 1, 4), m = nz(r, -5, 5), y1 = ri(r, 0, 9), x2 = x1 + dx, y2 = y1 + m * dx;
     return { text: slopeT(x1, y1, x2, y2).replace(/^Simplify /, 'Simplify '), solution: [`${n(y2 - y1)}/${dx}`, n(m)], sample: [`${n(y2 - y1)}/${dx}`, n(-m)], mistake: 'sign-slip' };
   } },
-  { name: 'cost per mile', level: 3, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'cost per mile', level: 3, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const x1 = ri(r, 2, 5), dx = pick(r, [2, 4, 5]), m = pick(r, [1.5, 2.5, 0.5]), y1 = ri(r, 5, 12), x2 = x1 + dx, y2 = y1 + m * dx;
     return numStory('Cost per mile', 'Costo por milla', `A ride of ${x1} miles costs $${cash(y1)} and a ride of ${x2} miles costs $${cash(y2)}. Find the cost per mile: the change in cost over the change in miles.`, `Un viaje de ${x1} millas cuesta $${cash(y1)} y uno de ${x2} millas cuesta $${cash(y2)}. Halla el costo por milla: el cambio en costo entre el cambio en millas.`, `Simplify (${dec(y2)} ${M} ${dec(y1)})/(${x2} ${M} ${x1})`, [`${dec(y2 - y1)}/${dx}`, dec(m)], [`${dec(y2 - y1)}/${x2}`], 'arithmetic');
   } }
 ];
 
 T['linf-horizontal-vertical'] = [
-  { name: 'zero slope', level: 1, topic: 'word', word: true, moves: ['substitute', 'simplify-number', 'classify'], make(r) {
+  { name: 'zero slope', level: 1, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'simplify-number', 'classify'], make(r) {
     const x1 = ri(r, 0, 4), x2 = x1 + ri(r, 1, 6), y = nz(r, -6, 6);
     return numStory('A flat line', 'Una recta plana', `A line passes through ${pt(x1, y)} and ${pt(x2, y)}. Find its slope: the change in y over the change in x. What kind of line is it?`, `Una recta pasa por ${pt(x1, y)} y ${pt(x2, y)}. Halla su pendiente: el cambio en y entre el cambio en x. ¿Qué tipo de recta es?`, slopeT(x1, y, x2, y), [`0/${x2 - x1}`, '0'], [`${x2 - x1}/${x2 - x1}`, '1'], 'arithmetic');
   } },
-  { name: 'horizontal line value', level: 2, topic: 'word', word: true, moves: ['substitute', 'simplify-number', 'classify'], make(r) {
+  { name: 'horizontal line value', level: 2, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'simplify-number', 'classify'], make(r) {
     const x1 = -ri(r, 1, 5), x2 = ri(r, 1, 5), y = nz(r, -8, 8);
     return numStory('A horizontal line', 'Una recta horizontal', `The points ${pt(x1, y)} and ${pt(x2, y)} are on a line. Find its slope: the change in y over the change in x. Which equation, y = ${n(y)} or x = ${n(y)}, is the line?`, `Los puntos ${pt(x1, y)} y ${pt(x2, y)} están en una recta. Halla su pendiente: el cambio en y entre el cambio en x. ¿Qué ecuación, y = ${n(y)} o x = ${n(y)}, es la recta?`, slopeT(x1, y, x2, y), [`0/${x2 - x1}`, '0'], [`${n(2 * y)}/${x2 - x1}`], 'sign-slip');
   } },
-  { name: 'steady value', level: 3, topic: 'word', word: true, moves: ['substitute', 'simplify-number', 'classify'], make(r) {
+  { name: 'steady value', level: 3, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'simplify-number', 'classify'], make(r) {
     const x1 = ri(r, 1, 3), x2 = x1 + ri(r, 2, 6), y = pick(r, [20, 35, 50, 75]);
     return numStory('A steady reading', 'Una lectura constante', `A gauge reads ${y} at ${x1} minutes and ${y} at ${x2} minutes. Find the rate of change: the change in the reading over the change in minutes.`, `Un medidor marca ${y} a los ${x1} minutos y ${y} a los ${x2} minutos. Halla la tasa de cambio: el cambio en la lectura entre el cambio en minutos.`, slopeT(x1, y, x2, y), [`0/${x2 - x1}`, '0'], [`${y}/${x2 - x1}`], 'arithmetic');
   } },
-  { name: 'zero slope plain', level: 1, topic: 'number', moves: ['simplify-number'], make(r) {
+  { name: 'zero slope plain', level: 1, warmOnly: true, topic: 'number', moves: ['simplify-number'], make(r) {
     const x1 = ri(r, 0, 4), x2 = x1 + ri(r, 1, 6), y = nz(r, -6, 6);
     return { text: slopeT(x1, y, x2, y), solution: [`0/${x2 - x1}`, '0'], sample: [`${x2 - x1}/${x2 - x1}`, '1'], mistake: 'arithmetic' };
   } },
-  { name: 'zero slope plain, negatives', level: 2, topic: 'number', moves: ['simplify-number'], make(r) {
+  { name: 'zero slope plain, negatives', level: 2, warmOnly: true, topic: 'number', moves: ['simplify-number'], make(r) {
     const x1 = -ri(r, 1, 5), x2 = ri(r, 1, 5), y = -ri(r, 1, 8);
     return { text: slopeT(x1, y, x2, y), solution: [`0/${x2 - x1}`, '0'], sample: [`${n(2 * y)}/${x2 - x1}`], mistake: 'sign-slip' };
   } },
-  { name: 'zero slope plain 3', level: 3, topic: 'number', moves: ['simplify-number'], make(r) {
+  { name: 'zero slope plain 3', level: 3, warmOnly: true, topic: 'number', moves: ['simplify-number'], make(r) {
     const x1 = ri(r, 1, 3), x2 = x1 + ri(r, 2, 6), y = pick(r, [20, 35, 50, 75]);
     return { text: slopeT(x1, y, x2, y), solution: [`0/${x2 - x1}`, '0'], sample: [`${y}/${x2 - x1}`], mistake: 'arithmetic' };
   } }
 ];
 
 T['linf-point-on-line'] = [
-  { name: 'is the point on the line', level: 1, topic: 'word', word: true, moves: ['substitute', 'check-answer'], make(r) {
+  { name: 'is the point on the line', level: 1, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'check-answer'], make(r) {
     const m = ri(r, 1, 5), b = nz(r, -6, 6), p = ri(r, 1, 6), q = m * p + b + pick(r, [0, 0, 1, -2]); if ([m, b, p, -p, m * p, -m * p].includes(m * p + b)) return null;
     return numStory('Is the point on the line', 'Está el punto en la recta', `Is ${pt(p, q)} on the line y = ${lin(m, b, 'x')}? Find y when x = ${p}, then compare it with ${n(q)}.`, `¿Está ${pt(p, q)} en la recta y = ${lin(m, b, 'x')}? Halla y cuando x = ${p} y luego compáralo con ${n(q)}.`, `Evaluate ${lin(m, b, 'x')} for x = ${p}`, [`${m}(${p}) ${b > 0 ? '+ ' + b : M + ' ' + (-b)}`, n(m * p + b)], [`${m}(${p}) ${b > 0 ? '+ ' + b : M + ' ' + (-b)}`, n(m * p - b)], 'sign-slip');
   } },
-  { name: 'negative x', level: 2, topic: 'word', word: true, moves: ['substitute', 'check-answer'], make(r) {
+  { name: 'negative x', level: 2, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'check-answer'], make(r) {
     const m = ri(r, 2, 5), b = ri(r, 1, 9), p = -ri(r, 1, 5), q = m * p + b + pick(r, [0, 0, 3]); if ([m, b, p, -p, m * p, -m * p].includes(m * p + b)) return null;
     return numStory('A point with a negative x', 'Un punto con x negativa', `Is ${pt(p, q)} on the line y = ${lin(m, b, 'x')}? Find y when x = ${n(p)}, then compare it with ${n(q)}.`, `¿Está ${pt(p, q)} en la recta y = ${lin(m, b, 'x')}? Halla y cuando x = ${n(p)} y luego compáralo con ${n(q)}.`, `Evaluate ${lin(m, b, 'x')} for x = ${n(p)}`, [`${m}(${n(p)}) + ${b}`, `${n(m * p)} + ${b}`, n(m * p + b)], [`${m}(${n(p)}) + ${b}`, `${-m * p} + ${b}`, n(-m * p + b)], 'sign-slip');
   } },
-  { name: 'standard form check', level: 3, topic: 'word', word: true, moves: ['substitute', 'check-answer'], make(r) {
+  { name: 'standard form check', level: 3, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'check-answer'], make(r) {
     const a = ri(r, 2, 4), b = ri(r, 2, 4), p = ri(r, 1, 6), q = ri(r, 1, 6), c = a * p + b * q; if (a === b || p === q) return null;
     return numStory('Checking a point in standard form', 'Comprobar un punto en forma estándar', `Is ${pt(p, q)} a solution of ${a}x + ${b}y = ${c}? Put x = ${p} and y = ${q} into the left side and compare it with ${c}.`, `¿Es ${pt(p, q)} una solución de ${a}x + ${b}y = ${c}? Pon x = ${p} y y = ${q} en el lado izquierdo y compáralo con ${c}.`, `Simplify ${a}(${p}) + ${b}(${q})`, [`${a * p} + ${b * q}`, n(c)], [`${a * q} + ${b * p}`, n(a * q + b * p)], 'arithmetic');
   } },
-  { name: 'evaluate plain', level: 1, topic: 'expression', moves: ['substitute'], make(r) {
+  { name: 'evaluate plain', level: 1, warmOnly: true, topic: 'expression', moves: ['substitute'], make(r) {
     const m = ri(r, 1, 5), b = nz(r, -6, 6), p = ri(r, 1, 6); if ([m, b, p, -p, m * p, -m * p].includes(m * p + b)) return null;
     return { text: `Evaluate ${lin(m, b, 'x')} for x = ${p}`, solution: [`${m}(${p}) ${b > 0 ? '+ ' + b : M + ' ' + (-b)}`, n(m * p + b)], sample: [`${m}(${p}) ${b > 0 ? '+ ' + b : M + ' ' + (-b)}`, n(m * p - b)], mistake: 'sign-slip' };
   } },
-  { name: 'evaluate plain, negative', level: 2, topic: 'expression', moves: ['substitute'], make(r) {
+  { name: 'evaluate plain, negative', level: 2, warmOnly: true, topic: 'expression', moves: ['substitute'], make(r) {
     const m = ri(r, 2, 5), b = ri(r, 1, 9), p = -ri(r, 1, 5); if ([m, b, p, -p, m * p, -m * p].includes(m * p + b)) return null;
     return { text: `Evaluate ${lin(m, b, 'x')} for x = ${n(p)}`, solution: [`${m}(${n(p)}) + ${b}`, `${n(m * p)} + ${b}`, n(m * p + b)], sample: [`${m}(${n(p)}) + ${b}`, `${-m * p} + ${b}`, n(-m * p + b)], mistake: 'sign-slip' };
   } },
-  { name: 'both values plain', level: 3, topic: 'number', moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'both values plain', level: 3, warmOnly: true, topic: 'number', moves: ['substitute', 'simplify-number'], make(r) {
     const a = ri(r, 2, 4), b = ri(r, 2, 4), p = ri(r, 1, 6), q = ri(r, 1, 6), c = a * p + b * q; if (p === q || a === b) return null;
     return { text: `Simplify ${a}(${p}) + ${b}(${q})`, solution: [`${a * p} + ${b * q}`, n(c)], sample: [`${a * q} + ${b * p}`, n(a * q + b * p)], mistake: 'arithmetic' };
   } }
@@ -692,11 +695,11 @@ T['func-evaluate'] = [
 ];
 
 T['func-avg-rate'] = [
-  { name: 'from two outputs', level: 1, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'from two outputs', level: 1, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const a = ri(r, 0, 3), b = a + ri(r, 2, 5), fa = ri(r, 1, 10), rate = ri(r, 2, 6), fb = fa + rate * (b - a);
     return numStory('Average rate of change', 'Tasa de cambio promedio', `A function has f(${a}) = ${fa} and f(${b}) = ${fb}. Find the average rate of change from x = ${a} to x = ${b}: the change in f over the change in x.`, `Una función tiene f(${a}) = ${fa} y f(${b}) = ${fb}. Halla la tasa de cambio promedio de x = ${a} a x = ${b}: el cambio en f entre el cambio en x.`, `Simplify (${fb} ${M} ${fa})/(${b} ${M} ${a})`, [`${fb - fa}/${b - a}`, n(rate)], [`${n(fa - fb)}/${b - a}`, n(-rate)], 'sign-slip');
   } },
-  { name: 'falling values', level: 2, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'falling values', level: 2, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const a = ri(r, 1, 3), b = a + ri(r, 2, 4), fa = ri(r, 20, 40), rate = -ri(r, 2, 5), fb = fa + rate * (b - a);
     return numStory('A falling average rate', 'Una tasa promedio que baja', `A function has g(${a}) = ${fa} and g(${b}) = ${fb}. Find the average rate of change from x = ${a} to x = ${b}: the change in g over the change in x.`, `Una función tiene g(${a}) = ${fa} y g(${b}) = ${fb}. Halla la tasa de cambio promedio de x = ${a} a x = ${b}: el cambio en g entre el cambio en x.`, `Simplify (${fb} ${M} ${fa})/(${b} ${M} ${a})`, [`${n(fb - fa)}/${b - a}`, n(rate)], [`${fa - fb}/${b - a}`, n(-rate)], 'sign-slip');
   } },
@@ -704,15 +707,15 @@ T['func-avg-rate'] = [
     const a = ri(r, 0, 2), dx = pick(r, [3, 4, 6]), dy = pick(r, [2, 3, 9].filter((v) => v % dx)), b = a + dx, fa = ri(r, 1, 8), fb = fa + dy;
     return numStory('A rate that is a fraction', 'Una tasa que es una fracción', `A function has f(${a}) = ${fa} and f(${b}) = ${fb}. Find the average rate of change from x = ${a} to x = ${b}, in lowest terms.`, `Una función tiene f(${a}) = ${fa} y f(${b}) = ${fb}. Halla la tasa de cambio promedio de x = ${a} a x = ${b}, en su forma más simple.`, `Simplify (${fb} ${M} ${fa})/(${b} ${M} ${a})`, seq([`${dy}/${dx}`, fr(dy, dx)]), seq([`${dx}/${dy}`, fr(dx, dy)]), 'arithmetic');
   } },
-  { name: 'rate plain', level: 1, topic: 'number', moves: ['simplify-number'], make(r) {
+  { name: 'rate plain', level: 1, warmOnly: true, topic: 'number', moves: ['simplify-number'], make(r) {
     const a = ri(r, 0, 3), b = a + ri(r, 2, 5), fa = ri(r, 1, 10), rate = ri(r, 2, 6), fb = fa + rate * (b - a);
     return { text: `Simplify (${fb} ${M} ${fa})/(${b} ${M} ${a})`, solution: [`${fb - fa}/${b - a}`, n(rate)], sample: [`${n(fa - fb)}/${b - a}`, n(-rate)], mistake: 'sign-slip' };
   } },
-  { name: 'rate plain, negative', level: 2, topic: 'number', moves: ['simplify-number'], make(r) {
+  { name: 'rate plain, negative', level: 2, warmOnly: true, topic: 'number', moves: ['simplify-number'], make(r) {
     const a = ri(r, 1, 3), b = a + ri(r, 2, 4), fa = ri(r, 20, 40), rate = -ri(r, 2, 5), fb = fa + rate * (b - a);
     return { text: `Simplify (${fb} ${M} ${fa})/(${b} ${M} ${a})`, solution: [`${n(fb - fa)}/${b - a}`, n(rate)], sample: [`${fa - fb}/${b - a}`, n(-rate)], mistake: 'sign-slip' };
   } },
-  { name: 'distance over time', level: 3, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
+  { name: 'distance over time', level: 3, warmOnly: true, topic: 'word', word: true, moves: ['substitute', 'simplify-number'], make(r) {
     const a = ri(r, 1, 3), b = a + ri(r, 2, 4), da = ri(r, 10, 40), rate = ri(r, 5, 15), db = da + rate * (b - a);
     return numStory('Average speed', 'Velocidad promedio', `A walker is ${da} meters along a path ${atMinutes(a)} and ${db} meters ${atMinutes(b)}. Find the average rate: the change in meters over the change in minutes.`, `Una persona va ${da} metros por un camino ${atMinutesEs(a)} y ${db} metros ${atMinutesEs(b)}. Halla la tasa promedio: el cambio en metros entre el cambio en minutos.`, `Simplify (${db} ${M} ${da})/(${b} ${M} ${a})`, [`${db - da}/${b - a}`, n(rate)], [`${db - da}/${b}`], 'arithmetic');
   } }
@@ -775,7 +778,7 @@ function medianList(r, k, lo, hi) {
 }
 const meanList = (r, k, lo, hi, want) => { for (let t = 0; t < 50; t++) { const L = Array.from({ length: k }, () => ri(r, lo, hi)); const s = L.reduce((a, b) => a + b, 0); if (!want || s % k === 0) return L; } return null; };
 T['stat-mean-median'] = [
-  { name: 'mean of four', level: 1, topic: 'word', word: true, moves: ['compute-statistic', 'simplify-number'], make(r) {
+  { name: 'mean of four', level: 1, warmOnly: true, topic: 'word', word: true, moves: ['compute-statistic', 'simplify-number'], make(r) {
     const L = meanList(r, 4, 60, 100, true); if (!L) return null; const s = L.reduce((a, b) => a + b, 0);
     return numStory('A test average', 'Un promedio de pruebas', `Lee's test scores are ${L.join(', ')}. Find the mean: add them and divide by how many there are.`, `Las calificaciones de Lee son ${L.join(', ')}. Halla la media: súmalas y divide entre cuántas hay.`, `Simplify (${L.join(' + ')})/4`, [`${s}/4`, n(s / 4)], [`${s}/3`], 'arithmetic');
   } },
@@ -791,19 +794,19 @@ T['stat-mean-median'] = [
     const L = meanList(r, 6, 10, 40, true); if (!L) return null; const s = L.reduce((a, b) => a + b, 0);
     return numStory('Six days of steps', 'Seis días de pasos', `Jo walked ${L.join(', ')} hundred steps on six days. Find the mean number of hundreds of steps.`, `Jo caminó ${L.join(', ')} cientos de pasos en seis días. Halla la media de cientos de pasos.`, `Simplify (${L.join(' + ')})/6`, [`${s}/6`, n(s / 6)], [`${s}/5`], 'arithmetic');
   } },
-  { name: 'mean plain', level: 1, topic: 'number', moves: ['compute-statistic', 'simplify-number'], make(r) {
+  { name: 'mean plain', level: 1, warmOnly: true, topic: 'number', moves: ['compute-statistic', 'simplify-number'], make(r) {
     const L = meanList(r, 4, 60, 100, true); if (!L) return null; const s = L.reduce((a, b) => a + b, 0);
     return { text: `Simplify (${L.join(' + ')})/4`, solution: [`${s}/4`, n(s / 4)], sample: [`${s}/3`], mistake: 'arithmetic' };
   } },
-  { name: 'mean plain, five', level: 2, topic: 'number', moves: ['compute-statistic', 'simplify-number'], make(r) {
+  { name: 'mean plain, five', level: 2, warmOnly: true, topic: 'number', moves: ['compute-statistic', 'simplify-number'], make(r) {
     const L = meanList(r, 5, 1, 20, true); if (!L) return null; const s = L.reduce((a, b) => a + b, 0);
     return { text: `Simplify (${L.join(' + ')})/5`, solution: [`${s}/5`, n(s / 5)], sample: [`${s}/4`], mistake: 'arithmetic' };
   } },
-  { name: 'mean plain, six', level: 3, topic: 'number', moves: ['compute-statistic', 'simplify-number'], make(r) {
+  { name: 'mean plain, six', level: 3, warmOnly: true, topic: 'number', moves: ['compute-statistic', 'simplify-number'], make(r) {
     const L = meanList(r, 6, 10, 40, true); if (!L) return null; const s = L.reduce((a, b) => a + b, 0);
     return { text: `Simplify (${L.join(' + ')})/6`, solution: [`${s}/6`, n(s / 6)], sample: [`${s}/5`], mistake: 'arithmetic' };
   } },
-  { name: 'mean plain, decimal', level: 3, topic: 'number', moves: ['compute-statistic', 'simplify-number'], make(r) {
+  { name: 'mean plain, decimal', level: 3, warmOnly: true, topic: 'number', moves: ['compute-statistic', 'simplify-number'], make(r) {
     const L = meanList(r, 4, 5, 30, false); if (!L) return null; const s = L.reduce((a, b) => a + b, 0); if (s % 4 === 0 || s % 2) return null;
     return { text: `Simplify (${L.join(' + ')})/4`, solution: [`${s}/4`, dec(s / 4)], sample: [`${s}/4`, dec(s / 2)], mistake: 'arithmetic' };
   } },
@@ -840,54 +843,54 @@ T['stat-mean-median'] = [
 ];
 
 T['stat-two-way-table'] = [
-  { name: 'joint relative frequency', level: 1, topic: 'word', word: true, moves: ['read-table', 'compute-statistic'], make(r) {
+  { name: 'joint relative frequency', level: 1, warmOnly: true, topic: 'word', word: true, moves: ['read-table', 'compute-statistic'], make(r) {
     const N = pick(r, [40, 50, 60, 80, 100]), k = pick(r, [5, 10, 12, 15, 20, 24, 25, 30].filter((v) => v < N));
     return numStory('A joint relative frequency', 'Una frecuencia relativa conjunta', `In a survey of ${N} students, ${k} are ninth graders who chose pizza. Find that joint relative frequency: ${k} out of ${N}, in lowest terms.`, `En una encuesta de ${N} estudiantes, ${k} son de noveno grado y eligieron pizza. Halla esa frecuencia relativa conjunta: ${k} de ${N}, en su forma más simple.`, `Simplify ${k}/${N}`, [fr(k, N)], [fr(k, N - k)], 'arithmetic');
   } },
-  { name: 'marginal relative frequency', level: 2, topic: 'word', word: true, moves: ['read-table', 'compute-statistic'], make(r) {
+  { name: 'marginal relative frequency', level: 2, warmOnly: true, topic: 'word', word: true, moves: ['read-table', 'compute-statistic'], make(r) {
     const N = pick(r, [40, 50, 60, 80]), a = ri(r, 5, 20), b = ri(r, 5, 20), k = a + b; if (k >= N) return null;
     return numStory('A marginal relative frequency', 'Una frecuencia relativa marginal', `A table shows ${N} students. In the pizza column are ${a} ninth graders and ${b} tenth graders. Find the marginal relative frequency of pizza: the column total out of ${N}, in lowest terms.`, `En una tabla de ${N} estudiantes, la columna de pizza tiene ${a} de noveno y ${b} de décimo. Halla la frecuencia relativa marginal de pizza: el total de la columna de ${N}, en su forma más simple.`, `Simplify (${a} + ${b})/${N}`, seq([`${k}/${N}`, fr(k, N)]), [fr(a, N)], 'arithmetic');
   } },
-  { name: 'as a decimal', level: 3, topic: 'word', word: true, moves: ['read-table', 'compute-statistic', 'percent-decimal'], make(r) {
+  { name: 'as a decimal', level: 3, warmOnly: true, topic: 'word', word: true, moves: ['read-table', 'compute-statistic', 'percent-decimal'], make(r) {
     const N = pick(r, [40, 50, 80, 200]), k = pick(r, [4, 10, 12, 16, 20, 30, 50].filter((v) => v < N && (v * 1000 / N) % 1 === 0));
     return numStory('A relative frequency as a decimal', 'Una frecuencia relativa como decimal', `In a survey of ${N} people, ${k} are adults who prefer tea. Write that joint relative frequency, ${k} out of ${N}, as a decimal.`, `En una encuesta de ${N} personas, ${k} son adultos que prefieren té. Escribe esa frecuencia relativa conjunta, ${k} de ${N}, como decimal.`, `Simplify ${k}/${N}`, [dec(k / N)], [dec(N / k)], 'arithmetic');
   } },
-  { name: 'fraction plain', level: 1, topic: 'number', moves: ['compute-statistic'], make(r) {
+  { name: 'fraction plain', level: 1, warmOnly: true, topic: 'number', moves: ['compute-statistic'], make(r) {
     const N = pick(r, [40, 50, 60, 80, 100]), k = pick(r, [5, 10, 12, 15, 20, 24, 25, 30].filter((v) => v < N));
     return { text: `Simplify ${k}/${N}`, solution: [fr(k, N)], sample: [fr(k, N - k)], mistake: 'arithmetic' };
   } },
-  { name: 'sum then fraction plain', level: 2, topic: 'number', moves: ['compute-statistic'], make(r) {
+  { name: 'sum then fraction plain', level: 2, warmOnly: true, topic: 'number', moves: ['compute-statistic'], make(r) {
     const N = pick(r, [40, 50, 60, 80]), a = ri(r, 5, 20), b = ri(r, 5, 20), k = a + b; if (k >= N) return null;
     return { text: `Simplify (${a} + ${b})/${N}`, solution: seq([`${k}/${N}`, fr(k, N)]), sample: [fr(a, N)], mistake: 'arithmetic' };
   } },
-  { name: 'decimal plain', level: 3, topic: 'number', moves: ['compute-statistic', 'percent-decimal'], make(r) {
+  { name: 'decimal plain', level: 3, warmOnly: true, topic: 'number', moves: ['compute-statistic', 'percent-decimal'], make(r) {
     const N = pick(r, [40, 50, 80, 200]), k = pick(r, [4, 10, 12, 16, 20, 30, 50].filter((v) => v < N && (v * 1000 / N) % 1 === 0));
     return { text: `Simplify ${k}/${N}`, solution: [dec(k / N)], sample: [dec(N / k)], mistake: 'arithmetic' };
   } }
 ];
 
 T['stat-conditional-association'] = [
-  { name: 'conditional on a row', level: 1, topic: 'word', word: true, moves: ['read-table', 'compute-statistic'], make(r) {
+  { name: 'conditional on a row', level: 1, warmOnly: true, topic: 'word', word: true, moves: ['read-table', 'compute-statistic'], make(r) {
     const row = pick(r, [20, 25, 30, 40, 50]), k = pick(r, [5, 6, 8, 10, 12, 15, 20].filter((v) => v < row)), total = row + pick(r, [20, 30, 40]);
     return numStory('A conditional relative frequency', 'Una frecuencia relativa condicional', `Of the ${row} ninth graders in a survey of ${total} students, ${k} chose pizza. What fraction of ninth graders chose pizza? Use the row total, in lowest terms.`, `De los ${row} estudiantes de noveno en una encuesta de ${total}, ${k} eligieron pizza. ¿Qué fracción de los de noveno eligió pizza? Usa el total de la fila, en su forma más simple.`, `Simplify ${k}/${row}`, [fr(k, row)], [fr(k, total)], 'arithmetic');
   } },
-  { name: 'conditional on a column', level: 2, topic: 'word', word: true, moves: ['read-table', 'compute-statistic'], make(r) {
+  { name: 'conditional on a column', level: 2, warmOnly: true, topic: 'word', word: true, moves: ['read-table', 'compute-statistic'], make(r) {
     const col = pick(r, [20, 24, 30, 36, 40]), k = pick(r, [4, 6, 8, 9, 10, 12, 15, 18].filter((v) => v < col)), total = col + pick(r, [20, 30, 40]);
     return numStory('Conditional on a column', 'Condicional a una columna', `Of the ${col} students who chose pizza in a survey of ${total}, ${k} are tenth graders. What fraction of the pizza choosers are tenth graders? Use the column total, in lowest terms.`, `De los ${col} estudiantes que eligieron pizza en una encuesta de ${total}, ${k} son de décimo. ¿Qué fracción de los que eligieron pizza es de décimo? Usa el total de la columna, en su forma más simple.`, `Simplify ${k}/${col}`, [fr(k, col)], [fr(k, total)], 'arithmetic');
   } },
-  { name: 'compare two rows', level: 3, topic: 'word', word: true, moves: ['read-table', 'compute-statistic', 'compare'], make(r) {
+  { name: 'compare two rows', level: 3, warmOnly: true, topic: 'word', word: true, moves: ['read-table', 'compute-statistic', 'compare'], make(r) {
     const r1 = pick(r, [20, 25, 50, 100, 20, 25, 50]), k1 = pick(r, [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 30].filter((v) => v < r1 && v * 2 !== r1));
     return numStory('Is there an association', 'Hay una asociación', `${k1} of ${r1} ninth graders chose pizza, and half of the tenth graders did. Write the ninth graders' fraction as a decimal to compare it with 0.5.`, `${k1} de ${r1} estudiantes de noveno eligieron pizza, y la mitad de los de décimo también. Escribe la fracción de noveno como decimal para compararla con 0.5.`, `Simplify ${k1}/${r1}`, [dec(k1 / r1)], [dec(r1 / k1)], 'arithmetic');
   } },
-  { name: 'row fraction plain', level: 1, topic: 'number', moves: ['compute-statistic'], make(r) {
+  { name: 'row fraction plain', level: 1, warmOnly: true, topic: 'number', moves: ['compute-statistic'], make(r) {
     const row = pick(r, [20, 25, 30, 40, 50]), k = pick(r, [5, 6, 8, 10, 12, 15, 20].filter((v) => v < row)), total = row + pick(r, [20, 30, 40]);
     return { text: `Simplify ${k}/${row}`, solution: [fr(k, row)], sample: [fr(k, total)], mistake: 'arithmetic' };
   } },
-  { name: 'column fraction plain', level: 2, topic: 'number', moves: ['compute-statistic'], make(r) {
+  { name: 'column fraction plain', level: 2, warmOnly: true, topic: 'number', moves: ['compute-statistic'], make(r) {
     const col = pick(r, [20, 24, 30, 36, 40]), k = pick(r, [4, 6, 8, 9, 10, 12, 15, 18].filter((v) => v < col)), total = col + pick(r, [20, 30, 40]);
     return { text: `Simplify ${k}/${col}`, solution: [fr(k, col)], sample: [fr(k, total)], mistake: 'arithmetic' };
   } },
-  { name: 'decimal plain', level: 3, topic: 'number', moves: ['compute-statistic', 'percent-decimal'], make(r) {
+  { name: 'decimal plain', level: 3, warmOnly: true, topic: 'number', moves: ['compute-statistic', 'percent-decimal'], make(r) {
     const r1 = pick(r, [16, 20, 25, 32, 40, 50, 80]), k1 = pick(r, [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 30].filter((v) => v < r1 && v * 2 !== r1));
     return { text: `Simplify ${k1}/${r1}`, solution: [dec(k1 / r1)], sample: [dec(r1 / k1)], mistake: 'arithmetic' };
   } }

@@ -891,6 +891,21 @@ comes next, which are finished) and from the app's own worked examples. Nothing 
 clears it. "Card for your teacher" shows the same rows as before; it is shown at the end of a session, or once the
 session is stopped, instead of during it.
 
+## Twelve skills that ask their own question (step A2, December 2026)
+
+99 new practice problems and new check-up questions for twelve skills, and a mark on the older problems of bare
+arithmetic: a warm-up is practice that does not count toward finishing a skill.
+
+**What stays in memory, for the visit only:** nothing new. The record of a try on a warm-up says that it was one, so the
+tree does not count it. The stories are made up; no name in them is a student's.
+
+**What is sent:** nothing new. The new problems have ids like the older ones (`pool-stat-two-way-table-12`), and with
+class totals on such an id goes in the same message with the same six fields. A warm-up is counted there like any other
+problem: finished or not finished yet. Nothing says that it was a warm-up.
+
+**What it shows the teacher:** the new problems in the same lists and counts. In the teacher's own problem list a
+warm-up's name ends in "(practice only)".
+
 ## Risks and what was done about them
 
 | Risk | What the prototype does | What is left |
