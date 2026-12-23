@@ -15,6 +15,10 @@ Add one of these to the page's address (after `?`, or after `&` when the address
   student how many were left out. A meaning question goes by its id (`set=`): typed into a link, its answer would
   be in the address. Your problems count as "custom" in class totals, like a problem a student types.
 
+- `find=<id>`: "Find the mistake" on that skill: the page opens on a student's work with a slip in it, also when the skill
+  is still locked for the student (up to 3 skills: the first opens, the others lead the list). The last column of "By
+  skill" says which skills have one. A round never counts toward finishing a skill.
+
 The easiest way to make any of these is on the teacher page (`/teacher`), under **Links for students**: **Make a link to
 one skill**, or **Make a link to a standard, a worksheet or a unit**: pick a standard, paste problem ids or links, or
 type a worksheet one problem per line (it says which lines the checker can't read before you share the link), add
@@ -22,7 +26,7 @@ your class code if you have one, and copy the link.
 
 For example `/?standard=A.REI.3`, or `/?class=K7M2QX&skill=lin-distribute` with a class code. The set shows on
 Practice as "From your teacher" and the first problem opens on the sheet. When a link has more than one of these,
-the first in the order `set`, `p`, `skill`, `standard` is used. A link the page cannot use opens the page as usual
+the first in the order `set`, `p`, `skill`, `standard`, `find` is used. A link the page cannot use opens the page as usual
 with one line saying so.
 
 **Class pacing.** Add `unit=<unit>` to any of these, or use it alone (`/?unit=quadratics`, or
@@ -147,196 +151,196 @@ is `linear-equations`, `?unit=Lines%20and%20graphs` is `linear-functions`).
 
 ### foundations
 
-| Skill | Link | Problems |
-| --- | --- | --- |
-| Add and subtract integers | `?skill=found-integer-add-sub` | 9 |
-| Multiply and divide integers | `?skill=found-integer-mult-div` | 9 |
-| Plot and read points on a number line and the coordinate plane | `?skill=found-plot-points` | 9 |
-| Use inequality symbols and graph a simple inequality on a number line | `?skill=found-inequality-graph` | 9 |
-| Find the greatest common factor and use it to simplify a fraction | `?skill=found-gcf` | 9 |
-| Add and subtract fractions with unlike denominators | `?skill=found-fraction-add-sub` | 10 |
-| Multiply and divide fractions | `?skill=found-fraction-mult-div` | 9 |
-| Evaluate whole-number powers, including negative bases | `?skill=found-powers` | 9 |
-| Find square roots of perfect squares | `?skill=found-perfect-square-roots` | 9 |
-| Classify a number as rational or irrational | `?skill=found-classify-rational` | 10 |
-| Use the order of operations on a numerical expression | `?skill=found-order-of-operations` | 9 |
-| Evaluate an algebraic expression for given values | `?skill=found-evaluate-expression` | 9 |
-| Translate a verbal phrase into an algebraic expression | `?skill=found-write-expression` | 9 |
-| Read a term: 3x means 3 copies of x | `?skill=found-term-meaning` | 9 |
-| Combine like terms in a linear expression | `?skill=found-combine-like-terms` | 10 |
-| Distribute a positive number over a sum or difference | `?skill=found-distribute` | 10 |
-| Distribute a negative number over a sum or difference | `?skill=found-distribute-negative` | 10 |
-| Solve a one-step linear equation | `?skill=found-one-step-equation` | 10 |
-| Find a unit rate from a ratio or a table | `?skill=found-unit-rate` | 9 |
-| Find a percent of a number or the whole from a part | `?skill=found-percent-of` | 9 |
-| Apply a percent increase or decrease with a multiplier | `?skill=found-percent-change` | 9 |
+| Skill | Link | Problems | Find the mistake |
+| --- | --- | --- | --- |
+| Add and subtract integers | `?skill=found-integer-add-sub` | 9 |  |
+| Multiply and divide integers | `?skill=found-integer-mult-div` | 9 |  |
+| Plot and read points on a number line and the coordinate plane | `?skill=found-plot-points` | 9 |  |
+| Use inequality symbols and graph a simple inequality on a number line | `?skill=found-inequality-graph` | 9 | `?find=found-inequality-graph` |
+| Find the greatest common factor and use it to simplify a fraction | `?skill=found-gcf` | 9 |  |
+| Add and subtract fractions with unlike denominators | `?skill=found-fraction-add-sub` | 10 |  |
+| Multiply and divide fractions | `?skill=found-fraction-mult-div` | 9 |  |
+| Evaluate whole-number powers, including negative bases | `?skill=found-powers` | 9 |  |
+| Find square roots of perfect squares | `?skill=found-perfect-square-roots` | 9 |  |
+| Classify a number as rational or irrational | `?skill=found-classify-rational` | 10 |  |
+| Use the order of operations on a numerical expression | `?skill=found-order-of-operations` | 9 | `?find=found-order-of-operations` |
+| Evaluate an algebraic expression for given values | `?skill=found-evaluate-expression` | 9 | `?find=found-evaluate-expression` |
+| Translate a verbal phrase into an algebraic expression | `?skill=found-write-expression` | 9 | `?find=found-write-expression` |
+| Read a term: 3x means 3 copies of x | `?skill=found-term-meaning` | 9 | `?find=found-term-meaning` |
+| Combine like terms in a linear expression | `?skill=found-combine-like-terms` | 10 | `?find=found-combine-like-terms` |
+| Distribute a positive number over a sum or difference | `?skill=found-distribute` | 10 |  |
+| Distribute a negative number over a sum or difference | `?skill=found-distribute-negative` | 10 |  |
+| Solve a one-step linear equation | `?skill=found-one-step-equation` | 10 |  |
+| Find a unit rate from a ratio or a table | `?skill=found-unit-rate` | 9 |  |
+| Find a percent of a number or the whole from a part | `?skill=found-percent-of` | 9 |  |
+| Apply a percent increase or decrease with a multiplier | `?skill=found-percent-change` | 9 |  |
 
 ### number
 
-| Skill | Link | Problems |
-| --- | --- | --- |
-| Convert units using conversion factors | `?skill=num-unit-conversion` | 9 |
-| Choose a sensible level of accuracy when reporting an answer | `?skill=num-accuracy` | 9 |
-| Simplify the square root of a whole number | `?skill=num-simplify-sqrt` | 9 |
-| Add and subtract square roots | `?skill=num-add-sub-radicals` | 9 |
-| Multiply and divide square roots | `?skill=num-mult-div-radicals` | 9 |
-| Rationalize a denominator of the form a/√b | `?skill=num-rationalize` | 9 |
-| Classify a sum or product of rational and irrational numbers | `?skill=num-classify-sum-product` | 10 |
+| Skill | Link | Problems | Find the mistake |
+| --- | --- | --- | --- |
+| Convert units using conversion factors | `?skill=num-unit-conversion` | 9 |  |
+| Choose a sensible level of accuracy when reporting an answer | `?skill=num-accuracy` | 9 | `?find=num-accuracy` |
+| Simplify the square root of a whole number | `?skill=num-simplify-sqrt` | 9 |  |
+| Add and subtract square roots | `?skill=num-add-sub-radicals` | 9 | `?find=num-add-sub-radicals` |
+| Multiply and divide square roots | `?skill=num-mult-div-radicals` | 9 |  |
+| Rationalize a denominator of the form a/√b | `?skill=num-rationalize` | 9 |  |
+| Classify a sum or product of rational and irrational numbers | `?skill=num-classify-sum-product` | 10 |  |
 
 ### expressions
 
-| Skill | Link | Problems |
-| --- | --- | --- |
-| Write a polynomial in standard form and name its parts | `?skill=expr-poly-standard-form` | 10 |
-| Interpret the parts of an expression in a real-world context | `?skill=expr-interpret-context` | 9 |
-| Add and subtract polynomials | `?skill=expr-add-sub-poly` | 10 |
-| Multiply monomials using the product rule | `?skill=expr-mult-monomials` | 10 |
-| Raise a monomial to a power | `?skill=expr-power-monomial` | 10 |
-| Divide monomials and use the zero exponent | `?skill=expr-divide-monomials` | 10 |
-| Multiply a polynomial by a monomial | `?skill=expr-mono-times-poly` | 10 |
-| Multiply two binomials | `?skill=expr-binomial-product` | 10 |
-| Square a binomial | `?skill=expr-square-binomial` | 10 |
-| Multiply a binomial by a trinomial | `?skill=expr-poly-product` | 10 |
-| Factor out the greatest common factor | `?skill=expr-factor-gcf` | 9 |
-| Factor a trinomial x² + bx + c | `?skill=expr-factor-trinomial` | 10 |
-| Factor a difference of two squares | `?skill=expr-factor-dos` | 10 |
-| Factor completely: take out the GCF, then factor what is left | `?skill=expr-factor-completely` | 9 |
-| Factor by treating x² (or another expression) as one quantity | `?skill=expr-factor-structure` | 9 |
-| Rewrite an exponential expression using exponent rules | `?skill=expr-exp-rewrite` | 9 |
+| Skill | Link | Problems | Find the mistake |
+| --- | --- | --- | --- |
+| Write a polynomial in standard form and name its parts | `?skill=expr-poly-standard-form` | 10 | `?find=expr-poly-standard-form` |
+| Interpret the parts of an expression in a real-world context | `?skill=expr-interpret-context` | 9 |  |
+| Add and subtract polynomials | `?skill=expr-add-sub-poly` | 10 | `?find=expr-add-sub-poly` |
+| Multiply monomials using the product rule | `?skill=expr-mult-monomials` | 10 | `?find=expr-mult-monomials` |
+| Raise a monomial to a power | `?skill=expr-power-monomial` | 10 | `?find=expr-power-monomial` |
+| Divide monomials and use the zero exponent | `?skill=expr-divide-monomials` | 10 | `?find=expr-divide-monomials` |
+| Multiply a polynomial by a monomial | `?skill=expr-mono-times-poly` | 10 | `?find=expr-mono-times-poly` |
+| Multiply two binomials | `?skill=expr-binomial-product` | 10 | `?find=expr-binomial-product` |
+| Square a binomial | `?skill=expr-square-binomial` | 10 | `?find=expr-square-binomial` |
+| Multiply a binomial by a trinomial | `?skill=expr-poly-product` | 10 | `?find=expr-poly-product` |
+| Factor out the greatest common factor | `?skill=expr-factor-gcf` | 9 | `?find=expr-factor-gcf` |
+| Factor a trinomial x² + bx + c | `?skill=expr-factor-trinomial` | 10 |  |
+| Factor a difference of two squares | `?skill=expr-factor-dos` | 10 | `?find=expr-factor-dos` |
+| Factor completely: take out the GCF, then factor what is left | `?skill=expr-factor-completely` | 9 |  |
+| Factor by treating x² (or another expression) as one quantity | `?skill=expr-factor-structure` | 9 |  |
+| Rewrite an exponential expression using exponent rules | `?skill=expr-exp-rewrite` | 9 |  |
 
 ### linear-equations
 
-| Skill | Link | Problems |
-| --- | --- | --- |
-| Solve a two-step linear equation | `?skill=lin-two-step` | 10 |
-| Solve a linear equation that needs like terms combined first | `?skill=lin-combine-first` | 10 |
-| Solve a linear equation that needs the distributive property | `?skill=lin-distribute` | 10 |
-| Solve a linear equation with variables on both sides | `?skill=lin-vars-both-sides` | 10 |
-| Solve a linear equation with fraction or decimal coefficients | `?skill=lin-fractions-decimals` | 10 |
-| Recognize a linear equation with no solution or infinitely many solutions | `?skill=lin-special-cases` | 10 |
-| Justify each step of solving an equation with a property | `?skill=lin-justify-steps` | 9 |
-| Write a one-variable linear equation for a real-world situation | `?skill=lin-create-equation` | 10 |
-| Solve a two-step linear inequality | `?skill=lin-ineq-two-step` | 10 |
-| Solve a linear inequality that requires reversing the sign | `?skill=lin-ineq-flip` | 10 |
-| Write a one-variable linear inequality for a real-world situation | `?skill=lin-ineq-create` | 10 |
-| Interpret the solution of an equation or inequality in context | `?skill=lin-interpret-solution` | 9 |
-| Rewrite a formula or a two-variable equation to solve for a given variable | `?skill=lin-formula-rearrange` | 9 |
-| Solve a linear equation whose coefficients are letters | `?skill=lin-literal-coef` | 9 |
-| Solve a compound inequality (and / or) [enrichment] | `?skill=lin-ineq-compound` | 10 |
+| Skill | Link | Problems | Find the mistake |
+| --- | --- | --- | --- |
+| Solve a two-step linear equation | `?skill=lin-two-step` | 10 | `?find=lin-two-step` |
+| Solve a linear equation that needs like terms combined first | `?skill=lin-combine-first` | 10 | `?find=lin-combine-first` |
+| Solve a linear equation that needs the distributive property | `?skill=lin-distribute` | 10 | `?find=lin-distribute` |
+| Solve a linear equation with variables on both sides | `?skill=lin-vars-both-sides` | 10 | `?find=lin-vars-both-sides` |
+| Solve a linear equation with fraction or decimal coefficients | `?skill=lin-fractions-decimals` | 10 | `?find=lin-fractions-decimals` |
+| Recognize a linear equation with no solution or infinitely many solutions | `?skill=lin-special-cases` | 10 | `?find=lin-special-cases` |
+| Justify each step of solving an equation with a property | `?skill=lin-justify-steps` | 9 | `?find=lin-justify-steps` |
+| Write a one-variable linear equation for a real-world situation | `?skill=lin-create-equation` | 10 | `?find=lin-create-equation` |
+| Solve a two-step linear inequality | `?skill=lin-ineq-two-step` | 10 | `?find=lin-ineq-two-step` |
+| Solve a linear inequality that requires reversing the sign | `?skill=lin-ineq-flip` | 10 | `?find=lin-ineq-flip` |
+| Write a one-variable linear inequality for a real-world situation | `?skill=lin-ineq-create` | 10 | `?find=lin-ineq-create` |
+| Interpret the solution of an equation or inequality in context | `?skill=lin-interpret-solution` | 9 | `?find=lin-interpret-solution` |
+| Rewrite a formula or a two-variable equation to solve for a given variable | `?skill=lin-formula-rearrange` | 9 | `?find=lin-formula-rearrange` |
+| Solve a linear equation whose coefficients are letters | `?skill=lin-literal-coef` | 9 | `?find=lin-literal-coef` |
+| Solve a compound inequality (and / or) [enrichment] | `?skill=lin-ineq-compound` | 10 | `?find=lin-ineq-compound` |
 
 ### systems
 
-| Skill | Link | Problems |
-| --- | --- | --- |
-| Solve a system of two linear equations by graphing | `?skill=sys-graph-solve` | 9 |
-| Solve a system of linear equations by substitution | `?skill=sys-substitution` | 10 |
-| Solve a system of linear equations by elimination | `?skill=sys-elimination` | 10 |
-| Determine whether a linear system has one, no, or infinitely many solutions | `?skill=sys-number-of-solutions` | 10 |
-| Write a system of linear equations for a real-world situation | `?skill=sys-create` | 9 |
-| Write a linear inequality or a system of linear inequalities in two variables for a real-world situation | `?skill=sys-create-ineq` | 9 |
-| Graph a linear inequality in two variables | `?skill=sys-ineq-graph` | 9 |
-| Graph a system of linear inequalities and identify its solution region | `?skill=sys-ineq-system-graph` | 9 |
-| Solve f(x) = g(x) using the intersection of two graphs or a table | `?skill=sys-intersect-solve` | 9 |
-| Solve a linear-quadratic system algebraically | `?skill=sys-linquad-solve` | 9 |
+| Skill | Link | Problems | Find the mistake |
+| --- | --- | --- | --- |
+| Solve a system of two linear equations by graphing | `?skill=sys-graph-solve` | 9 | `?find=sys-graph-solve` |
+| Solve a system of linear equations by substitution | `?skill=sys-substitution` | 10 | `?find=sys-substitution` |
+| Solve a system of linear equations by elimination | `?skill=sys-elimination` | 10 | `?find=sys-elimination` |
+| Determine whether a linear system has one, no, or infinitely many solutions | `?skill=sys-number-of-solutions` | 10 | `?find=sys-number-of-solutions` |
+| Write a system of linear equations for a real-world situation | `?skill=sys-create` | 9 |  |
+| Write a linear inequality or a system of linear inequalities in two variables for a real-world situation | `?skill=sys-create-ineq` | 9 |  |
+| Graph a linear inequality in two variables | `?skill=sys-ineq-graph` | 9 | `?find=sys-ineq-graph` |
+| Graph a system of linear inequalities and identify its solution region | `?skill=sys-ineq-system-graph` | 9 | `?find=sys-ineq-system-graph` |
+| Solve f(x) = g(x) using the intersection of two graphs or a table | `?skill=sys-intersect-solve` | 9 | `?find=sys-intersect-solve` |
+| Solve a linear-quadratic system algebraically | `?skill=sys-linquad-solve` | 9 | `?find=sys-linquad-solve` |
 
 ### functions
 
-| Skill | Link | Problems |
-| --- | --- | --- |
-| Decide whether a relation is a function | `?skill=func-is-function` | 9 |
-| Evaluate a function at a given input from a rule, table, or graph | `?skill=func-evaluate` | 9 |
-| Interpret a function notation statement in context | `?skill=func-interpret-notation` | 9 |
-| State the domain and range from points, a table, or a graph | `?skill=func-domain-range` | 9 |
-| Choose an appropriate domain for a function in context | `?skill=func-domain-context` | 9 |
-| Identify intercepts and where a function is positive or negative | `?skill=func-intercepts-sign` | 9 |
-| Identify where a function increases or decreases and its maximum or minimum | `?skill=func-increase-decrease` | 9 |
-| Sketch or choose a graph that matches a description of a situation | `?skill=func-graph-story` | 9 |
-| Calculate and interpret average rate of change over an interval | `?skill=func-avg-rate` | 10 |
-| Compare properties of two functions shown in different ways | `?skill=func-compare` | 9 |
-| Graph absolute value and square root functions and show key features | `?skill=func-graph-abs-sqrt` | 9 |
-| Evaluate a piecewise function, including a step function | `?skill=func-piecewise` | 10 |
-| Graph a piecewise function, including a step function | `?skill=func-piecewise-graph` | 9 |
-| Describe the effect of f(x) + k on a graph and find k | `?skill=func-transform-vertical` | 10 |
-| Describe the effect of f(x + k) on a graph | `?skill=func-transform-horizontal` | 10 |
-| Describe the effect of k·f(x) on a graph | `?skill=func-transform-stretch` | 10 |
+| Skill | Link | Problems | Find the mistake |
+| --- | --- | --- | --- |
+| Decide whether a relation is a function | `?skill=func-is-function` | 9 |  |
+| Evaluate a function at a given input from a rule, table, or graph | `?skill=func-evaluate` | 9 | `?find=func-evaluate` |
+| Interpret a function notation statement in context | `?skill=func-interpret-notation` | 9 |  |
+| State the domain and range from points, a table, or a graph | `?skill=func-domain-range` | 9 | `?find=func-domain-range` |
+| Choose an appropriate domain for a function in context | `?skill=func-domain-context` | 9 |  |
+| Identify intercepts and where a function is positive or negative | `?skill=func-intercepts-sign` | 9 | `?find=func-intercepts-sign` |
+| Identify where a function increases or decreases and its maximum or minimum | `?skill=func-increase-decrease` | 9 | `?find=func-increase-decrease` |
+| Sketch or choose a graph that matches a description of a situation | `?skill=func-graph-story` | 9 |  |
+| Calculate and interpret average rate of change over an interval | `?skill=func-avg-rate` | 10 | `?find=func-avg-rate` |
+| Compare properties of two functions shown in different ways | `?skill=func-compare` | 9 |  |
+| Graph absolute value and square root functions and show key features | `?skill=func-graph-abs-sqrt` | 9 | `?find=func-graph-abs-sqrt` |
+| Evaluate a piecewise function, including a step function | `?skill=func-piecewise` | 10 | `?find=func-piecewise` |
+| Graph a piecewise function, including a step function | `?skill=func-piecewise-graph` | 9 | `?find=func-piecewise-graph` |
+| Describe the effect of f(x) + k on a graph and find k | `?skill=func-transform-vertical` | 10 |  |
+| Describe the effect of f(x + k) on a graph | `?skill=func-transform-horizontal` | 10 | `?find=func-transform-horizontal` |
+| Describe the effect of k·f(x) on a graph | `?skill=func-transform-stretch` | 10 | `?find=func-transform-stretch` |
 
 ### linear-functions
 
-| Skill | Link | Problems |
-| --- | --- | --- |
-| Find the slope of a line from its graph | `?skill=linf-slope-graph` | 9 |
-| Find the slope (rate of change) from two points or a table | `?skill=linf-slope-points` | 9 |
-| Graph a line from slope-intercept form | `?skill=linf-graph-slope-intercept` | 9 |
-| Recognize zero and undefined slope and graph horizontal and vertical lines | `?skill=linf-horizontal-vertical` | 9 |
-| Check whether an ordered pair is a solution of an equation, an inequality, or a system | `?skill=linf-point-on-line` | 9 |
-| Find the intercepts of a line and use them to graph it | `?skill=linf-graph-intercepts` | 9 |
-| Write the equation of a line from its slope and a point, or from two points | `?skill=linf-write-equation` | 9 |
-| Interpret the slope and y-intercept of a linear function in context | `?skill=linf-interpret` | 9 |
-| Write and use a linear function to model a situation | `?skill=linf-model` | 9 |
+| Skill | Link | Problems | Find the mistake |
+| --- | --- | --- | --- |
+| Find the slope of a line from its graph | `?skill=linf-slope-graph` | 9 |  |
+| Find the slope (rate of change) from two points or a table | `?skill=linf-slope-points` | 9 | `?find=linf-slope-points` |
+| Graph a line from slope-intercept form | `?skill=linf-graph-slope-intercept` | 9 | `?find=linf-graph-slope-intercept` |
+| Recognize zero and undefined slope and graph horizontal and vertical lines | `?skill=linf-horizontal-vertical` | 9 | `?find=linf-horizontal-vertical` |
+| Check whether an ordered pair is a solution of an equation, an inequality, or a system | `?skill=linf-point-on-line` | 9 | `?find=linf-point-on-line` |
+| Find the intercepts of a line and use them to graph it | `?skill=linf-graph-intercepts` | 9 | `?find=linf-graph-intercepts` |
+| Write the equation of a line from its slope and a point, or from two points | `?skill=linf-write-equation` | 9 | `?find=linf-write-equation` |
+| Interpret the slope and y-intercept of a linear function in context | `?skill=linf-interpret` | 9 |  |
+| Write and use a linear function to model a situation | `?skill=linf-model` | 9 |  |
 
 ### exponential
 
-| Skill | Link | Problems |
-| --- | --- | --- |
-| Decide whether a table shows a linear or an exponential function | `?skill=exp-linear-or-exp-table` | 9 |
-| Decide whether a situation is linear or exponential from its description | `?skill=exp-linear-or-exp-context` | 9 |
-| Identify the starting amount, growth or decay factor, and percent rate in a(b)^x | `?skill=exp-interpret-params` | 9 |
-| Evaluate an exponential function or model for a given input | `?skill=exp-evaluate` | 10 |
-| Write an exponential function from a description | `?skill=exp-write-context` | 10 |
-| Graph an exponential function and identify its key features | `?skill=exp-graph` | 9 |
-| Write an exponential function from a table, a graph, or two points | `?skill=exp-write-points` | 10 |
-| Solve an exponential equation in context using a table or graph | `?skill=exp-solve-table-graph` | 9 |
-| Show that exponential growth eventually exceeds linear and quadratic growth | `?skill=exp-compare-growth` | 9 |
+| Skill | Link | Problems | Find the mistake |
+| --- | --- | --- | --- |
+| Decide whether a table shows a linear or an exponential function | `?skill=exp-linear-or-exp-table` | 9 |  |
+| Decide whether a situation is linear or exponential from its description | `?skill=exp-linear-or-exp-context` | 9 |  |
+| Identify the starting amount, growth or decay factor, and percent rate in a(b)^x | `?skill=exp-interpret-params` | 9 | `?find=exp-interpret-params` |
+| Evaluate an exponential function or model for a given input | `?skill=exp-evaluate` | 10 | `?find=exp-evaluate` |
+| Write an exponential function from a description | `?skill=exp-write-context` | 10 | `?find=exp-write-context` |
+| Graph an exponential function and identify its key features | `?skill=exp-graph` | 9 | `?find=exp-graph` |
+| Write an exponential function from a table, a graph, or two points | `?skill=exp-write-points` | 10 | `?find=exp-write-points` |
+| Solve an exponential equation in context using a table or graph | `?skill=exp-solve-table-graph` | 9 |  |
+| Show that exponential growth eventually exceeds linear and quadratic growth | `?skill=exp-compare-growth` | 9 |  |
 
 ### sequences
 
-| Skill | Link | Problems |
-| --- | --- | --- |
-| Read subscript notation and identify an arithmetic or geometric sequence | `?skill=seq-identify-type` | 9 |
-| Find a term of an arithmetic sequence from its explicit formula | `?skill=seq-arith-term` | 9 |
-| Write an explicit formula for an arithmetic sequence | `?skill=seq-arith-write` | 9 |
-| Find the term number of a given value in an arithmetic sequence | `?skill=seq-arith-find-n` | 9 |
-| Find a term of a geometric sequence from its explicit formula | `?skill=seq-geom-term` | 9 |
-| Write an explicit formula for a geometric sequence | `?skill=seq-geom-write` | 9 |
+| Skill | Link | Problems | Find the mistake |
+| --- | --- | --- | --- |
+| Read subscript notation and identify an arithmetic or geometric sequence | `?skill=seq-identify-type` | 9 | `?find=seq-identify-type` |
+| Find a term of an arithmetic sequence from its explicit formula | `?skill=seq-arith-term` | 9 | `?find=seq-arith-term` |
+| Write an explicit formula for an arithmetic sequence | `?skill=seq-arith-write` | 9 | `?find=seq-arith-write` |
+| Find the term number of a given value in an arithmetic sequence | `?skill=seq-arith-find-n` | 9 | `?find=seq-arith-find-n` |
+| Find a term of a geometric sequence from its explicit formula | `?skill=seq-geom-term` | 9 | `?find=seq-geom-term` |
+| Write an explicit formula for a geometric sequence | `?skill=seq-geom-write` | 9 | `?find=seq-geom-write` |
 
 ### quadratics
 
-| Skill | Link | Problems |
-| --- | --- | --- |
-| Solve a factored quadratic equation using the zero product property | `?skill=quad-zero-product` | 10 |
-| Solve x² + bx + c = 0 by factoring | `?skill=quad-factor-solve` | 10 |
-| Solve a quadratic by factoring after moving all terms to one side | `?skill=quad-factor-rearrange` | 10 |
-| Solve a quadratic by factoring out a common factor first | `?skill=quad-factor-gcf` | 10 |
-| Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] | `?skill=quad-factor-a-not-1` | 10 |
-| Connect zeros, factors, and x-intercepts of a quadratic function | `?skill=quad-zeros-factors` | 9 |
-| Solve x² = k by taking square roots (±) | `?skill=quad-sqrt-solve` | 10 |
-| Solve (x − p)² = q by taking square roots | `?skill=quad-sqrt-binomial` | 10 |
-| Solve a quadratic equation by completing the square | `?skill=quad-complete-square` | 10 |
-| Identify a, b, and c and solve with the quadratic formula when the answers are rational | `?skill=quad-formula-rational` | 10 |
-| Solve with the quadratic formula when the answers are irrational | `?skill=quad-formula-irrational` | 10 |
-| Use the discriminant to find the number of real solutions | `?skill=quad-discriminant` | 9 |
-| Find the axis of symmetry and the vertex from standard form | `?skill=quad-axis-vertex` | 9 |
-| Read the vertex and whether it is a maximum or minimum from vertex form | `?skill=quad-vertex-form-read` | 9 |
-| Rewrite a quadratic function in vertex form by completing the square | `?skill=quad-vertex-form-convert` | 9 |
-| Graph a quadratic function and label its key features | `?skill=quad-graph-features` | 9 |
-| Interpret the vertex, zeros and y-intercept of a quadratic model in context | `?skill=quad-interpret-context` | 9 |
-| Write a quadratic equation or function for a real-world situation | `?skill=quad-create-equation` | 9 |
+| Skill | Link | Problems | Find the mistake |
+| --- | --- | --- | --- |
+| Solve a factored quadratic equation using the zero product property | `?skill=quad-zero-product` | 10 | `?find=quad-zero-product` |
+| Solve x² + bx + c = 0 by factoring | `?skill=quad-factor-solve` | 10 | `?find=quad-factor-solve` |
+| Solve a quadratic by factoring after moving all terms to one side | `?skill=quad-factor-rearrange` | 10 | `?find=quad-factor-rearrange` |
+| Solve a quadratic by factoring out a common factor first | `?skill=quad-factor-gcf` | 10 | `?find=quad-factor-gcf` |
+| Factor and solve ax² + bx + c = 0 when a is not 1 and there is no common factor [enrichment] | `?skill=quad-factor-a-not-1` | 10 | `?find=quad-factor-a-not-1` |
+| Connect zeros, factors, and x-intercepts of a quadratic function | `?skill=quad-zeros-factors` | 9 | `?find=quad-zeros-factors` |
+| Solve x² = k by taking square roots (±) | `?skill=quad-sqrt-solve` | 10 | `?find=quad-sqrt-solve` |
+| Solve (x − p)² = q by taking square roots | `?skill=quad-sqrt-binomial` | 10 | `?find=quad-sqrt-binomial` |
+| Solve a quadratic equation by completing the square | `?skill=quad-complete-square` | 10 | `?find=quad-complete-square` |
+| Identify a, b, and c and solve with the quadratic formula when the answers are rational | `?skill=quad-formula-rational` | 10 | `?find=quad-formula-rational` |
+| Solve with the quadratic formula when the answers are irrational | `?skill=quad-formula-irrational` | 10 | `?find=quad-formula-irrational` |
+| Use the discriminant to find the number of real solutions | `?skill=quad-discriminant` | 9 | `?find=quad-discriminant` |
+| Find the axis of symmetry and the vertex from standard form | `?skill=quad-axis-vertex` | 9 | `?find=quad-axis-vertex` |
+| Read the vertex and whether it is a maximum or minimum from vertex form | `?skill=quad-vertex-form-read` | 9 |  |
+| Rewrite a quadratic function in vertex form by completing the square | `?skill=quad-vertex-form-convert` | 9 | `?find=quad-vertex-form-convert` |
+| Graph a quadratic function and label its key features | `?skill=quad-graph-features` | 9 | `?find=quad-graph-features` |
+| Interpret the vertex, zeros and y-intercept of a quadratic model in context | `?skill=quad-interpret-context` | 9 |  |
+| Write a quadratic equation or function for a real-world situation | `?skill=quad-create-equation` | 9 | `?find=quad-create-equation` |
 
 ### statistics
 
-| Skill | Link | Problems |
-| --- | --- | --- |
-| Make and read a dot plot or histogram | `?skill=stat-dot-plot-histogram` | 9 |
-| Find the mean and median of a data set | `?skill=stat-mean-median` | 10 |
-| Find the five-number summary and interquartile range | `?skill=stat-five-number-iqr` | 9 |
-| Make and read a box plot | `?skill=stat-box-plot` | 9 |
-| Find and interpret sample standard deviation with technology | `?skill=stat-std-dev` | 9 |
-| Choose center and spread based on shape and outliers | `?skill=stat-shape-center` | 9 |
-| Compare two data distributions in context | `?skill=stat-compare-distributions` | 9 |
-| Complete a two-way table and find joint and marginal relative frequencies | `?skill=stat-two-way-table` | 9 |
-| Find conditional relative frequencies and identify an association | `?skill=stat-conditional-association` | 9 |
-| Make a scatter plot and describe the association | `?skill=stat-scatter-association` | 9 |
-| Find a linear regression line with technology and use it to predict | `?skill=stat-regression-line` | 9 |
-| Interpret the slope and intercept of a linear model in context | `?skill=stat-interpret-slope-intercept` | 9 |
-| Find and interpret the correlation coefficient | `?skill=stat-correlation-r` | 9 |
-| Distinguish correlation from causation | `?skill=stat-correlation-causation` | 9 |
+| Skill | Link | Problems | Find the mistake |
+| --- | --- | --- | --- |
+| Make and read a dot plot or histogram | `?skill=stat-dot-plot-histogram` | 9 | `?find=stat-dot-plot-histogram` |
+| Find the mean and median of a data set | `?skill=stat-mean-median` | 10 | `?find=stat-mean-median` |
+| Find the five-number summary and interquartile range | `?skill=stat-five-number-iqr` | 9 | `?find=stat-five-number-iqr` |
+| Make and read a box plot | `?skill=stat-box-plot` | 9 | `?find=stat-box-plot` |
+| Find and interpret sample standard deviation with technology | `?skill=stat-std-dev` | 9 | `?find=stat-std-dev` |
+| Choose center and spread based on shape and outliers | `?skill=stat-shape-center` | 9 |  |
+| Compare two data distributions in context | `?skill=stat-compare-distributions` | 9 |  |
+| Complete a two-way table and find joint and marginal relative frequencies | `?skill=stat-two-way-table` | 9 |  |
+| Find conditional relative frequencies and identify an association | `?skill=stat-conditional-association` | 9 |  |
+| Make a scatter plot and describe the association | `?skill=stat-scatter-association` | 9 |  |
+| Find a linear regression line with technology and use it to predict | `?skill=stat-regression-line` | 9 |  |
+| Interpret the slope and intercept of a linear model in context | `?skill=stat-interpret-slope-intercept` | 9 |  |
+| Find and interpret the correlation coefficient | `?skill=stat-correlation-r` | 9 |  |
+| Distinguish correlation from causation | `?skill=stat-correlation-causation` | 9 |  |

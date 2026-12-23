@@ -48,7 +48,11 @@
  *   fresh(item, opts) -> { id, sameMove: true } : a bank problem of the same main skill whose worked solution uses the
  *     item's move (never the same problem, never one in opts.exclude), in a seeded order, or null when there is none.
  *   offered(status, solvesThisVisit, opts) -> true only for a skill that is working or done (or ready for a refresh), or
- *     that has at least one solve this visit (find.offer).
+ *     that has at least one solve this visit (find.offer); opts.given: a teacher's link names the skill, or the teacher view
+ *     is on (step Q13): offered whatever its status, a locked one too.
+ *   order(ids, { given, recent, statusOf, freshOf }) -> the same ids, the good ones first: the ones a teacher's link names, the
+ *     ones practiced this visit (the latest first), the ones being worked on, ready for a refresh, done (the freshest
+ *     first), then the rest in the order they came in.
  *
  * The flow is a pure state machine (the record given is never changed):
  *   init(item, { seed, fresh, exclude, config, again }) -> state (again: the page showed this item earlier in the visit;
@@ -390,8 +394,21 @@
   }
 
   function offered(status, solves, opts) {
+    if (opts && opts.given) return true;
     var O = config(opts).offer || {};
     return has(O.statuses, status) || (typeof O.solves === 'number' && (solves || 0) >= O.solves);
+  }
+
+  function order(ids, o) {
+    o = o || {};
+    var given = o.given || [], recent = o.recent || [], place = { working: 2, refresh: 3, done: 4 };
+    var rows = ids.map(function (id, i) {
+      var st = o.statusOf ? o.statusOf(id) : '', at = has(given, id) ? 0 : has(recent, id) ? 1 : place[st] || 5;
+      return { id: id, i: i, at: at, in_: at === 0 ? given.indexOf(id) : at === 1 ? recent.indexOf(id) : 0, on: at === 4 && o.freshOf ? String(o.freshOf(id) || '') : '' };
+    });
+    // (done on the same day: the skill further along the map first)
+    rows.sort(function (a, b) { return a.at - b.at || a.in_ - b.in_ || (a.on < b.on ? 1 : a.on > b.on ? -1 : 0) || (a.at === 4 ? b.i - a.i : a.i - b.i); });
+    return rows.map(function (r) { return r.id; });
   }
 
   // ------------------------------------------------------------------ the flow
@@ -640,6 +657,6 @@
 
   return { config: config, candidate: function (p, opts) { return candidate(p, config(opts)); }, item: item, catalog: catalog, candidates: candidates,
     forSkill: forSkill, has: hasItem, pick: pick, choices: choices, checkFix: checkFix, fresh: fresh, movesOf: movesOf, offered: offered,
-    confusable: confusable, init: init, step: step, view: view, record: record, spottedBySkill: spottedBySkill, teacherSummary: teacherSummary,
+    confusable: confusable, order: order, init: init, step: step, view: view, record: record, spottedBySkill: spottedBySkill, teacherSummary: teacherSummary,
     phases: PHASES.slice(), unnamed: UNNAMED.slice() };
 }));

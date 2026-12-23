@@ -133,7 +133,7 @@
   // the core page reads its link) never turns the teacher view on, so a teacher who copies her own address after opening
   // the set never hands the class the answers. With core off (dist/full.html) a teacher link keeps the teacher view, as
   // main's printables need it ("open its link with &teacher=1 added").
-  if (coreOn() && /(^|[?&#])(set|skill|standard|p)=/.test((window.location.search || '') + '&' + (window.location.hash || ''))) TEACHER_LINK = false;
+  if (coreOn() && /(^|[?&#])(set|skill|standard|p|find)=/.test((window.location.search || '') + '&' + (window.location.hash || ''))) TEACHER_LINK = false;
   // School mode (build step 4): set by whoever hosts the page, never by a link. The page carries
   // <meta name="stepcheck-school" content="on"> (server/index.js adds it with SCHOOL_MODE=on; scripts/school-page.js writes a
   // copy with it). Read once as the page starts: the AI coach, the photo reader and the teacher view are off, and one line
@@ -156,6 +156,7 @@
     return TLINK;
   }
   function linkOn() { return linkSet().ids.length > 0; }
+  function linkFindOn() { return linkSet().kind === 'find' && linkSet().skills.length > 0; }   // ?find=: "Find the mistake" on these skills (step Q13)
   // a typed problem of the link: its words, else null (a bank id, or no link)
   function linkTypedText(id) { var ty = linkSet().typed; return ty && Object.prototype.hasOwnProperty.call(ty, id) ? ty[id] : null; }
   // the problem on the sheet is one of the teacher's typed problems (under "From your teacher")
@@ -5554,8 +5555,13 @@
   function renderTeacher() {
     var el = $('teacher');
     if (state.teacher && teacherViewKey !== null && teacherViewKey !== teacherViewNow()) {
-      state.teacher = false;
-      if ($('teacher-toggle')) $('teacher-toggle').checked = false;
+      // (step Q13: "Find the mistake" has no problem of the student's and shows no answer here, so opening it keeps the
+      // view on: its list then has every skill, and a round its projector view. The next problem turns the view off.)
+      if (state.topic === 'find') teacherViewKey = teacherViewNow();
+      else {
+        state.teacher = false;
+        if ($('teacher-toggle')) $('teacher-toggle').checked = false;
+      }
     }
     el.hidden = !state.teacher;
     if (!state.teacher) { clear(el); return; }
@@ -9619,7 +9625,7 @@
   // save code" (the save box's own logic, saveLoadBox and loadCode: a code that loads ends the check-up and shows the
   // world map with the line that says so; one that does not read gets the box's own kind line). Its done screen is the
   // usual one ("Your starting point: …", "Start today's session"). Not opened: a teacher's link that chooses problems
-  // (diagnostic.openSkip in src/tree-config.js: ?set=, ?p=, ?skill=, ?standard=), openOnLoad false, the full check-up's
+  // (diagnostic.openSkip in src/tree-config.js: ?set=, ?p=, ?skill=, ?standard=, ?find=), openOnLoad false, the full check-up's
   // mode, or no tree on the page. OPEN.state: null (not opened), 'open', 'code' or 'finished'; memory only, so the
   // check-up never opens again this visit and a reload opens it again. Nothing is stored or sent.
   // code: the save box is open; typed: what is typed in it; note: its kind line; loaded: the loaded line on the map
@@ -11381,7 +11387,7 @@
   // it runs no check of the sheet, so it sends nothing to the class totals. Teacher rows: FMS.rows (ids, counts and
   // true / false only, memory only).
   var FM = featureOn('find') ? window.StepCheckFind : null, FMC = NXC.find || null;   // K16
-  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false, projector: false };
+  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false, projector: false, listOpen: false, typed: '' };
   function findReady() { return !!(FM && FMC && NX && progReady()); }
   // the Spanish labels and hints go through the module's leak guard too, whatever the page's language is now
   function fmOpts(extra) {
@@ -11395,8 +11401,10 @@
     return FMS.has[id];
   }
   function fmSolves(id) { var r = progReady() ? tree.prog.skills[id] : null; return r ? (r.clean || []).length + (r.helped || []).length : 0; }
-  // (open skills only: never a locked skill's round, even after a solve of one of its problems this visit)
-  function fmOffered(id) { return findReady() && skillOpenNow(id) && FM.offered(nodeStatus(id), fmSolves(id)); }
+  // (step Q13) the teacher's ways in: a skill a teacher's link names (its problems open too), and every skill while the
+  // teacher view is on. Nothing else opens a locked skill's rounds, not even a solve of one of its problems.
+  function fmGiven(id) { return !!state.teacher || linkSet().skills.indexOf(id) >= 0; }
+  function fmOffered(id) { var given = fmGiven(id); return findReady() && (given || skillOpenNow(id)) && FM.offered(nodeStatus(id), fmSolves(id), { given: given }); }
   function fmSpotted(id) { return FM.spottedBySkill(FMS.rows)[id] || 0; }
   function fmView() { return findReady() && FMS.st ? FM.view(FMS.st) : null; }
   // the round's bank problem: its words for the screen, and its hidden text read by the engine for the leak guard and
@@ -11533,8 +11541,19 @@
   // the topic is picked: a round under way is as it was; else the list of skills
   function findEnter() {
     if (!findReady()) return;
+    FMS.listOpen = false; FMS.typed = '';
     resetWork(['']);
     renderAll();
+  }
+  // ?find=<skill> (step Q13): the page opens on a round of the first skill of the link that has one, at its top
+  function fmLinkOpen() {
+    var id = findReady() ? linkSet().skills.filter(fmHas)[0] : null;
+    if (!id) return false;
+    state.topic = 'find';
+    resetWork(['']);
+    if (!findStart(id)) { state.topic = D.topics[0].id; return false; }
+    renderAll();
+    return true;
   }
   // a skill's button (the topic's list, or the box in the tree's drawer): the Practice tab, this topic, a new round
   function findGo(skill, pace) {
@@ -11698,30 +11717,114 @@
     FMS.projector = !!on;
     fmRender('#find-proj');
   }
-  // The list: one button per skill that is offered now and has an item. Whether a skill has one takes the engine, so
-  // the skills not asked yet this visit are worked out a few per turn (find.listBatch), each button added as it is found.
+  // The list (step Q13): a few good ones first (find.listFirst, in the order of src/find.js order: the teacher's link,
+  // practiced this visit, worked on, done), the rest behind "More skills", by region, with the tree's skill search over all
+  // of them. Whether a skill has a round takes the engine, so the skills not asked yet this visit are worked out a few
+  // per turn (find.listBatch), each button added as it is found; the rest only once the student opens it.
+  // fmSeek: `each` hears every skill with a round (return false to stop there), `done` whether the end was reached
+  function fmSeek(ids, each, done) {
+    var token = FMS.fill, i = 0, batch = Math.max(1, FMC.listBatch || 1);
+    function turn() {
+      if (token !== FMS.fill) return;   // the list was drawn again: that drawing goes on
+      var asked = 0;
+      while (i < ids.length && asked < batch) {
+        var id = ids[i++], known = Object.prototype.hasOwnProperty.call(FMS.has, id);
+        if (fmHas(id) && each(id) === false) { done(false); return; }
+        if (!known) asked++;
+      }
+      if (i < ids.length) { setTimeout(turn, 0); return; }
+      done(true);
+    }
+    turn();
+  }
+  function fmListIds() {
+    var recent = [], prog = tree.prog || {};
+    (prog.recent || []).slice().reverse().forEach(function (x) { (x.skills || []).forEach(function (id) { if (recent.indexOf(id) < 0) recent.push(id); }); });
+    return FM.order(MAP.map(function (sk) { return sk.id; }).filter(fmOffered), { given: linkSet().skills, recent: recent, statusOf: nodeStatus,
+      freshOf: function (id) { var r = (prog.skills || {})[id]; return r ? r.freshOn || r.doneOn : ''; } });
+  }
   function renderFindList(box) {
     box.setAttribute('data-phase', 'list');
     box.appendChild(modeHead({ name: t('find-title'), title: t('find-lede'), id: 'find-list-title' }));
     var note = h('p', { class: 'mode__lede', id: 'find-list-note', text: t('find-looking') }), list = h('div', { class: 'problems find-skills', id: 'find-skills', role: 'group', 'aria-labelledby': 'find-list-note' });
     box.appendChild(note);
     box.appendChild(list);
-    var ids = MAP.map(function (sk) { return sk.id; }).filter(fmOffered), token = ++FMS.fill, i = 0, shown = 0, batch = Math.max(1, FMC.listBatch || 1);
-    function turn() {
-      if (token !== FMS.fill) return;   // the list was drawn again: that drawing goes on
-      var asked = 0;
-      while (i < ids.length && asked < batch) {
-        var id = ids[i++], known = Object.prototype.hasOwnProperty.call(FMS.has, id);
-        if (fmHas(id)) { list.appendChild(findSkillButton(id)); shown++; }
-        if (!known) asked++;
-      }
-      if (i < ids.length) { setTimeout(turn, 0); return; }
-      note.textContent = t(shown ? 'find-pick-skill' : 'find-none-yet');
-      list.hidden = !shown;
-      if (!shown) box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pick-problem', onclick: fmPickProblem }, t('find-pick-btn'))));
+    var ids = fmListIds(), first = [], few = Math.max(1, FMC.listFirst || 1), more = false;
+    FMS.fill++;
+    fmSeek(ids, function (id) {
+      if (first.length >= few) { more = true; return false; }
+      first.push(id); list.appendChild(findSkillButton(id));
+    }, function () {
+      list.hidden = !first.length;
+      if (!first.length) { fmListEmpty(box, note); return; }
+      note.textContent = t(ids.some(fmGiven) ? 'find-pick-any' : 'find-pick-skill');
+      if (more) fmListMore(box, ids, first);
       box.setAttribute('data-ready', 'true');
+    });
+  }
+  // "More skills": the rest by region, and the search over the whole list when it is long
+  function fmListMore(box, ids, first) {
+    var rest = h('div', { class: 'find-rest', id: 'find-rest', hidden: !FMS.listOpen }), filled = false;
+    var btn = h('button', { type: 'button', class: 'btn btn--quiet find-more', id: 'find-more', 'aria-controls': 'find-rest' });
+    var show = function () {
+      btn.setAttribute('aria-expanded', FMS.listOpen ? 'true' : 'false');
+      btn.textContent = t(FMS.listOpen ? 'find-less' : 'find-more');
+      rest.hidden = !FMS.listOpen;
+      if (FMS.listOpen && !filled) { filled = true; fmRestFill(rest, ids, first); }
+    };
+    btn.addEventListener('click', function () {
+      FMS.listOpen = !FMS.listOpen;
+      if (!FMS.listOpen) FMS.typed = '';
+      show();
+      if (FMS.listOpen) modeLandFit([btn], [rest.firstChild]); else { filled = false; clear(rest); }
+    });
+    box.appendChild(modeActs(btn));
+    box.appendChild(rest);
+    show();
+  }
+  function fmRestFill(rest, ids, first) {
+    var M = TE ? treeModel() : null, groups = h('div', { class: 'find-groups', id: 'find-groups', 'data-ready': 'false' }), at = {}, lone = ids.filter(function (id) { return first.indexOf(id) < 0; });
+    if (M && ids.length >= (FMC.searchFrom || 0)) {
+      var out = h('div', { class: 'find-results', id: 'find-results', hidden: true }), said = h('p', { class: 'field-note', id: 'find-search-note', role: 'status' });
+      var inp = h('input', { type: 'search', id: 'find-search', class: 'mode__box', autocomplete: 'off', spellcheck: 'false', maxlength: '60', placeholder: t('tx-search-try'), value: FMS.typed });
+      var look = function () {
+        var typed = FMS.typed = inp.value, on = /\S/.test(typed), f = on ? TE.find(M, typed, M.ids.length) : null, hits = [];
+        if (f) f.ids.forEach(function (id) { if (hits.length < 2 * FMC.listFirst && ids.indexOf(id) >= 0 && fmHas(id)) hits.push(id); });
+        clear(out); groups.hidden = on; out.hidden = !on || !hits.length;
+        said.textContent = !on ? '' : !hits.length ? t('find-search-none') : f.near ? t('tx-search-near') : t('tx-search-count', { n: hits.length });
+        if (hits.length) out.appendChild(h('div', { class: 'problems find-skills', role: 'group', 'aria-label': t('tx-search-list') }, hits.map(findSkillButton)));
+      };
+      inp.addEventListener('input', look);
+      inp.addEventListener('keydown', function (e) {
+        var b = out.querySelector('button');
+        if ((e.key === 'Enter' || e.key === 'ArrowDown') && b) { e.preventDefault(); b.focus(); }
+      });
+      rest.appendChild(h('div', { class: 'find-search' }, h('label', { for: 'find-search', text: t('tx-search') }), inp));
+      rest.appendChild(said);
+      rest.appendChild(out);
+      look();
     }
-    turn();
+    rest.appendChild(groups);
+    // (in the map's order, so a region's skills stand together)
+    fmSeek(MAP.map(function (sk) { return sk.id; }).filter(function (id) { return lone.indexOf(id) >= 0; }), function (id) {
+      var u = treeIndex()[id].unit;
+      if (!at[u]) groups.appendChild(h('div', { class: 'find-group', 'data-unit': u }, h('h4', { class: 'find-group__name', id: 'find-group-' + u, text: branchName(u) }), at[u] = h('div', { class: 'problems find-skills', role: 'group', 'aria-labelledby': 'find-group-' + u })));
+      at[u].appendChild(findSkillButton(id));
+    }, function () { groups.setAttribute('data-ready', 'true'); });
+  }
+  // before anything is practiced: one open skill to start with (its problem is one press away), and the next skills that
+  // have a student's work to look at, by name
+  function fmListEmpty(box, note) {
+    var all = MAP.map(function (sk) { return sk.id; }), open = all.filter(skillOpenNow), start = null, next = [];
+    fmSeek(open.concat(all.filter(function (id) { return open.indexOf(id) < 0; })), function (id) {
+      if (!start && open.indexOf(id) >= 0) start = id; else next.push(id);
+      return next.length < (FMC.nameNext || 0);
+    }, function () {
+      note.textContent = start ? t('find-none-yet', { skill: skillName(start) }) : t('find-none-any');
+      if (next.length) box.appendChild(h('p', { class: 'field-note', id: 'find-none-more', text: t('find-none-more', { skills: next.map(function (id) { return skillName(id); }).join('; ') }) }));
+      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pick-problem', 'data-skill': start || '', onclick: start ? function () { practiceSkill(start); } : fmPickProblem }, t(start ? 'tree-practice' : 'find-pick-btn'))));
+      box.setAttribute('data-ready', 'true');
+    });
   }
   function findSkillButton(id) {
     var n = fmSpotted(id);
@@ -12821,7 +12924,8 @@
   // While a teacher link's set is the open topic (and no session runs), its problems are the one way in on Practice: the
   // session's card and the check-up's quiet buttons wait until the student opens another topic (ideas step 2 review).
   // The tree tab still offers the session.
-  function ssLinkQuiet(on) { return !on && state.topic === 'link' && linkOn(); }
+  // (and while "Find the mistake" is open on a ?find= link)
+  function ssLinkQuiet(on) { return !on && (state.topic === 'link' ? linkOn() : state.topic === 'find' && linkFindOn()); }
   // "Trail", step R3: the session's box has two forms. At the opening (the page's sample on the sheet, untouched: the
   // calm sample) it is the "You are here" card that leads the view: the skill, the plan's steps, "n of 3 on your own" and
   // the one filled Start. Once a problem is open (a line changed or checked, a problem picked, "Not today", a session
@@ -17192,7 +17296,7 @@
       state.teacher = $('teacher-toggle').checked;
       teacherViewKey = state.teacher ? teacherViewNow() : null;
       renderTeacher();
-      if (state.topic === 'find' && fmView()) fmRender(null);   // a round's projector button comes and goes with the teacher view (build step 10)
+      if (state.topic === 'find') fmRender(null);   // a round's projector button comes and goes with the teacher view (build step 10), and so do the list's skills (step Q13)
     });
   }
   // school mode's one line, under the header (build step 4)
@@ -17216,7 +17320,8 @@
     }
     return h('span', null,
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-problem', onclick: function () { copy('set=' + encodeURIComponent(problemId)); } }, 'Copy a link to this problem'), ' ',
-      h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-skill', onclick: function () { copy('skill=' + encodeURIComponent(skillId)); } }, 'Copy a link to this skill'),
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-skill', onclick: function () { copy('skill=' + encodeURIComponent(skillId)); } }, 'Copy a link to this skill'), ' ',
+      findReady() && fmHas(skillId) ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-find', onclick: function () { copy('find=' + encodeURIComponent(skillId)); } }, 'Copy a link to its “Find the mistake”') : null,   // (step Q13)
       said);
   }
   // a typed problem a link can carry (the reader's own rule, src/links.js typedCheck)
@@ -18366,6 +18471,7 @@
       resetWork(['']);
       renderAll();
     }
+    else if (linkFindOn() && fmLinkOpen()) { /* ?find=: the round is open */ }
     else if (coreOn() && !featureOn('sample-on-load') && skillOrderOf(openSkill).length) liveQuiet(function () { openSkillAt(openSkill, 0, { noFocus: true }); });   // the ready line is read in page order, not announced
     else {
       resetWork(first.sample, true, true);

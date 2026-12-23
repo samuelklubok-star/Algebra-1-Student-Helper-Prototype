@@ -192,6 +192,10 @@
       minLines: 2, tapsBeforeMark: 2, choices: 3, pickTries: 2, sayMinWords: 1, fixTries: 2,
       // the page fills the topic's list of skills a few at a time (each needs the engine): this many skills per turn
       listBatch: 8,
+      // (step Q13) the list opens with the first `listFirst` skills (src/find.js order), the rest behind "More skills", with
+      // the tree's skill search over them when there are at least `searchFrom`; before anything is practiced the page names
+      // one open skill to start with and up to `nameNext` more that have a student's work to look at
+      listFirst: 6, searchFrom: 6, nameNext: 3,
       offer: { statuses: ['working', 'done', 'refresh'], solves: 1 },
       skipKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       // (Step Q3: combine-numbers, "Got a different total for the plain numbers on one side", is a wide label too: it

@@ -15,6 +15,7 @@ const CFG = require('../src/steps-config.js');
 const SK = require('../data/skills.json');
 const NYS = require('../data/nys-algebra1-standards.json');
 const STR = require('../src/strings.js');
+const FIND = require('../src/find.js');
 
 function build() {
   const skills = Array.isArray(SK) ? SK : SK.skills;
@@ -40,6 +41,10 @@ function build() {
   lines.push('  student how many were left out. A meaning question goes by its id (`set=`): typed into a link, its answer would');
   lines.push('  be in the address. Your problems count as "custom" in class totals, like a problem a student types.');
   lines.push('');
+  lines.push('- `find=<id>`: "Find the mistake" on that skill: the page opens on a student\'s work with a slip in it, also when the skill');
+  lines.push('  is still locked for the student (up to ' + config.maxSkills + ' skills: the first opens, the others lead the list). The last column of "By');
+  lines.push('  skill" says which skills have one. A round never counts toward finishing a skill.');
+  lines.push('');
   lines.push('The easiest way to make any of these is on the teacher page (`/teacher`), under **Links for students**: **Make a link to');
   lines.push('one skill**, or **Make a link to a standard, a worksheet or a unit**: pick a standard, paste problem ids or links, or');
   lines.push('type a worksheet one problem per line (it says which lines the checker can\'t read before you share the link), add');
@@ -47,7 +52,7 @@ function build() {
   lines.push('');
   lines.push('For example `/?standard=A.REI.3`, or `/?class=K7M2QX&skill=lin-distribute` with a class code. The set shows on');
   lines.push('Practice as "From your teacher" and the first problem opens on the sheet. When a link has more than one of these,');
-  lines.push('the first in the order `set`, `p`, `skill`, `standard` is used. A link the page cannot use opens the page as usual');
+  lines.push('the first in the order `set`, `p`, `skill`, `standard`, `find` is used. A link the page cannot use opens the page as usual');
   lines.push('with one line saying so.');
   lines.push('');
   // class pacing (ideas step 5): ?unit=
@@ -129,11 +134,11 @@ function build() {
     lines.push('');
     lines.push('### ' + u);
     lines.push('');
-    lines.push('| Skill | Link | Problems |');
-    lines.push('| --- | --- | --- |');
+    lines.push('| Skill | Link | Problems | Find the mistake |');
+    lines.push('| --- | --- | --- | --- |');
     skills.filter((s) => s.unit === u).forEach((s) => {
       const r = L.resolve({ kind: 'skill', values: [s.id] }, data, config);
-      lines.push('| ' + s.name.replace(/\|/g, '\\|') + ' | `?skill=' + s.id + '` | ' + r.ids.length + ' |');
+      lines.push('| ' + s.name.replace(/\|/g, '\\|') + ' | `?skill=' + s.id + '` | ' + r.ids.length + ' | ' + (FIND.has(s.id, { es: STR.es.mistakes || null }) ? '`?find=' + s.id + '`' : '') + ' |');
     });
   });
   lines.push('');

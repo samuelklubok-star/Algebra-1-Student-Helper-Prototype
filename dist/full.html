@@ -1120,10 +1120,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .pr-save { margin: .5rem 0; }
 .pr-save__sum { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); }
 .pr-save .save-load { margin-top: .5rem; }
-.is-projector .masthead, .is-projector #class-bar, .is-projector #view-tabs, .is-projector #ss-box, .is-projector #ss-opt,
-.is-projector #rv-slot-top, .is-projector #pick-title, .is-projector #topic-tabs, .is-projector #pick-fold, .is-projector #here,
-.is-projector .foot, .is-projector #teacher, .is-projector #tree-strip { display: none !important; }
-.is-projector #find { font-size: var(--t-rel-xl); --t-xs: calc(.875rem * 1.6); --t-sm: calc(1rem * 1.6); --t-md: calc(1.125rem * 1.6); --t-lg: calc(1.375rem * 1.6); --t-xl: calc(1.875rem * 1.4); --t-problem: calc(1.625rem * 1.6); }
+.is-projector :is(.masthead, .foot), .is-projector #main > :not(#view-practice), .is-projector #view-practice > :not(#topic-body) { display: none !important; }
+.is-projector #find { --pj: max(2rem, min(2.6vw, 4.6vh)); --t-xs: calc(var(--pj) * .65); --t-sm: calc(var(--pj) * .7); --t-md: var(--pj); --t-lg: calc(var(--pj) * 1.1); --t-problem: calc(var(--pj) * 1.25);
+  --gutter: calc(var(--pj) * 2.4); --row: calc(var(--pj) * 1.75); font-size: var(--pj); }
 .find-skill { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .3rem; }
 .find-skill__n { color: var(--ok); font-weight: 700; }
 .find-keys .key { min-width: 44px; height: 44px; }
@@ -2825,6 +2824,7 @@ a { color: var(--go-ink); }
 .page--app .find-line__gut { display: grid; grid-template-columns: minmax(0, 1fr) 1.625rem; align-items: center; justify-items: end; gap: var(--space-3); padding-inline: var(--space-2); }
 .page--app .find-line__no { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .page--app .find-line__node { display: grid; place-items: center; box-sizing: border-box; width: 1.625rem; height: 1.625rem; border-radius: 50%; }
+.page--app .find-line__node .ico { display: grid; }
 .page--app .find-line__node svg { width: 1rem; height: 1rem; stroke-width: 3; }
 .page--app button.find-line .find-line__node { border: 2px solid var(--rule-strong); background: var(--sheet); }
 .page--app .find-line[data-mark="checks-out"] .find-line__node { border: 0; background: var(--ok); color: var(--on-celebrate); }
@@ -2845,6 +2845,13 @@ a { color: var(--go-ink); }
 .page--app .find-xp { margin: calc(-1 * var(--space-1)) 0 0; display: flex; align-items: center; gap: var(--space-1); font-size: var(--t-sm); font-weight: 700; color: var(--ok); }
 .page--app .find-xp svg { width: 1.125rem; height: 1.125rem; }
 .page--app .find-skills { max-width: 40rem; }
+.page--app .find-rest:not([hidden]), .page--app .find-groups:not([hidden]) { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.page--app .find-rest > .field-note:empty { display: none; }
+.page--app .find-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.page--app .find-group__name { margin: 0; font-family: var(--font-body); font-size: var(--t-sm); font-weight: 700; line-height: 1.3; letter-spacing: 0; color: var(--ink-2); }
+.page--app .find-search { display: flex; flex-direction: column; gap: var(--space-1); max-width: 40rem; }
+.page--app .find-search label { font-size: var(--t-sm); font-weight: 700; }
+.page--app .find-search input { width: 100%; box-sizing: border-box; min-height: 44px; }
 .page--app .find-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--space-3); max-width: 40rem; }
 .page--app .find-side__col { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--space-3) var(--space-4); border: 2px solid var(--ok); border-radius: var(--radius); background: var(--ok-soft); }
 .page--app .find-side__col--slip { border-color: var(--mark); background: var(--warn-soft); }
@@ -2859,8 +2866,20 @@ a { color: var(--go-ink); }
 .page--app .find-keys :is(.key, .keys-toggle) { height: 44px; }
 .page--app .find-keys .key { min-width: 44px; }
 .is-projector #view-practice > * { margin-inline-end: 0; }
-.is-projector .mode :is(.choices, .mode-note, .mode__box, .find-side, .mode__q, .field-note) { max-width: none; }
-.is-projector #pick-panel { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; margin: 0; }
+.is-projector .page--app { max-width: none; --page-col: 100vw; }
+.is-projector .page--app #find :is(.choices, .mode-note, .mode__box, .find-side, .find-picture, .find-keys, .mode__lede, .mode__q, .field-note, .story) { max-width: none; }
+.is-projector .page--app #find :is(.mode__name, .speak, .find-xp) { display: none; }
+.is-projector .page--app #find .mode__title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.is-projector .page--app #find { position: relative; }
+.is-projector .page--app #find > .mode__head { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-3); }
+.is-projector .page--app #find > .mode__problem { padding-inline-end: 17rem; }
+.is-projector .page--app #find :is(.find-proj, .mode__acts > .btn--quiet) { font-size: 1rem; }
+.is-projector .page--app #find .find-line__gut { grid-template-columns: minmax(0, 1fr) calc(var(--pj) * .85); }
+.is-projector .page--app #find :is(.find-line__node, .mode-note__icon) { width: calc(var(--pj) * .85); height: calc(var(--pj) * .85); }
+.is-projector .page--app #find :is(.find-line__node, .mode-note__icon, .choice__icon) svg { width: calc(var(--pj) * .55); height: calc(var(--pj) * .55); }
+.is-projector .page--app #find .mode-note { align-items: center; }
+.is-projector .page--app #find .find-picture svg { zoom: 1.7; }
+@media (max-width: 47.99rem) { .is-projector .page--app #find > .mode__head { position: static; } .is-projector .page--app #find > .mode__problem { padding-inline-end: 0; } }
 @container app (max-width: 39.99rem) { .page--app .find-line__mark { grid-column: 2; justify-self: start; margin: 0 .5rem var(--space-2); } }
 @media (forced-colors: active) {
   .page--app .find-line__node { border: 2px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; }
@@ -18915,8 +18934,13 @@ StepCheckBoot.add("strings.js", (function () {
     'find-btn': 'Find the mistake',
     'find-lede': 'Look at a student’s work and find the first slip.',
     'find-pick-skill': 'Pick a skill you have practiced.',
-    'find-looking': 'Looking for the skills you have practiced…',
-    'find-none-yet': 'Find the mistake opens after you practice a skill. Solve one problem first, then come back.',
+    'find-pick-any': 'Pick a skill.',
+    'find-looking': 'Getting the list ready…',
+    'find-none-yet': 'Find the mistake opens after you practice a skill. A good one to start with: {skill}.',
+    'find-none-more': 'Practice these and they open here too: {skills}.',
+    'find-none-any': 'Find the mistake opens after you practice a skill. Solve one problem first, then come back.',
+    'find-more': 'More skills', 'find-less': 'Fewer skills',
+    'find-search-none': 'No skill here matches that. Try a shorter word.',
     'find-tree-wait': 'Solve one problem of this skill first. Then you can find the slip in a student’s work.',
     'find-intro': 'Here is a student’s work.',
     'find-line': 'Line {n}: {line}',
@@ -20715,7 +20739,7 @@ StepCheckBoot.add("strings.js", (function () {
     'wm-bin-combine': 'Juntar términos semejantes primero, en un lado',
     'wm-bin-both-sides': 'Lo mismo en los dos lados primero',
     'wm-eq': 'Ecuación {n}', 'wm-nav-prev': 'Anterior', 'wm-nav-next': 'Siguiente', 'wm-nav-count': 'Ecuación {n} de {k}',
-    'wm-next-eq': 'Siguiente ecuación', 'wm-finish': 'Terminar de ordenar',
+    'wm-next-eq': 'Siguiente ecuación', 'wm-finish': 'Terminar la clasificación',
     'wm-fb-rec': 'Tu elección funciona, y es la que deja menos términos.',
     'wm-fb-legal': 'Ese movimiento se permite, y no es el que deja menos términos.',
     'wm-nudge-combine': 'Busca dos términos del mismo tipo en un lado.',
@@ -20752,8 +20776,13 @@ StepCheckBoot.add("strings.js", (function () {
     'find-btn': 'Encuentra el desliz',
     'find-lede': 'Mira el trabajo de un estudiante y encuentra el primer desliz.',
     'find-pick-skill': 'Elige una habilidad que ya practicaste.',
-    'find-looking': 'Buscando las habilidades que ya practicaste…',
-    'find-none-yet': 'Encuentra el desliz se abre después de practicar una habilidad. Resuelve un problema primero y luego vuelve.',
+    'find-pick-any': 'Elige una habilidad.',
+    'find-looking': 'Preparando la lista…',
+    'find-none-yet': 'Encuentra el desliz se abre después de practicar una habilidad. Una buena para empezar: {skill}.',
+    'find-none-more': 'Practica estas y también se abren aquí: {skills}.',
+    'find-none-any': 'Encuentra el desliz se abre después de practicar una habilidad. Resuelve un problema primero y luego vuelve.',
+    'find-more': 'Más habilidades', 'find-less': 'Menos habilidades',
+    'find-search-none': 'Ninguna habilidad de aquí coincide. Intenta una palabra más corta.',
     'find-tree-wait': 'Primero resuelve un problema de esta habilidad. Después podrás encontrar el desliz en el trabajo de un estudiante.',
     'find-intro': 'Este es el trabajo de un estudiante.',
     'find-line': 'Línea {n}: {line}',
@@ -21668,7 +21697,7 @@ StepCheckBoot.add("tree-config.js", (function () {
       }
     },
 
-    diagnostic: { mode: 'quick', openOnLoad: true, openSkip: ['set', 'p', 'skill', 'standard', 'regents'], maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
+    diagnostic: { mode: 'quick', openOnLoad: true, openSkip: ['set', 'p', 'skill', 'standard', 'find', 'regents'], maxQuestions: 17, secondsEach: 35, credit: { levels: 1, confirm: true, probeUnit: 'foundations' }, guessKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       quick: {
         branches: ['foundations', 'linear-equations', 'expressions', 'linear-functions', 'functions'],
         spine: {
@@ -26245,6 +26274,7 @@ StepCheckBoot.add("steps-config.js", (function () {
     find: {
       minLines: 2, tapsBeforeMark: 2, choices: 3, pickTries: 2, sayMinWords: 1, fixTries: 2,
       listBatch: 8,
+      listFirst: 6, searchFrom: 6, nameNext: 3,
       offer: { statuses: ['working', 'done', 'refresh'], solves: 1 },
       skipKinds: ['classify', 'data-association', 'interpret', 'graph-choose', 'graph-compare'],
       notChoices: ['other', 'arithmetic', 'one-side-only', 'word-setup', 'extra-solution', 'non-viable-answer', 'combine-numbers'],
@@ -28735,7 +28765,7 @@ StepCheckBoot.add("links.js", (function () {
   'use strict';
 
   var DEFAULTS = { maxProblems: 10, maxSet: 12, maxSkills: 3, maxChars: 400, maxTyped: 12, maxTypedChars: 200 };
-  var KINDS = ['set', 'p', 'skill', 'standard'];
+  var KINDS = ['set', 'p', 'skill', 'standard', 'find'];
   var TYPED = 'link:';
   var BY_ID_ONLY = { interpret: true };
   var BY_ID_STRICT = { interpret: true, classify: true };
@@ -28925,8 +28955,9 @@ StepCheckBoot.add("links.js", (function () {
       out.ids.forEach(function (id) { var s = byId[id].skills && byId[id].skills[0]; if (s && out.skills.indexOf(s) < 0) out.skills.push(s); });
       return out;
     }
-    if (link.kind === 'skill') {
+    if (link.kind === 'skill' || link.kind === 'find') {
       link.values.forEach(function (v) { if (skillIds[v]) out.skills.push(v); else out.unknown.push(v); });
+      if (link.kind === 'find') return out;
     } else if (link.kind === 'standard') {
       link.values.forEach(function (v) {
         var key = standardKey(v), found = false;
@@ -29027,7 +29058,7 @@ StepCheckBoot.add("links.js", (function () {
     (o.values || []).forEach(function (v) { v = tidy(v); if (v && seen.indexOf(v) < 0) seen.push(v); });
     if (o.kind === 'p') seen = seen.slice(0, c.maxTyped);
     else if (o.kind === 'set') seen = seen.slice(0, c.maxSet);
-    else if (o.kind === 'skill' || o.kind === 'standard') seen = seen.slice(0, c.maxSkills);
+    else if (o.kind === 'skill' || o.kind === 'standard' || o.kind === 'find') seen = seen.slice(0, c.maxSkills);
     else seen = [];
     if (o.kind === 'set' && o.p instanceof Array) o.p.forEach(function (v) { v = tidy(v); if (v && typed.indexOf(v) < 0 && typed.length < c.maxTyped) typed.push(v); });
     var un = typeof o.unit === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(o.unit) ? o.unit : '';
@@ -37122,8 +37153,20 @@ StepCheckBoot.add("find.js", (function () {
   }
 
   function offered(status, solves, opts) {
+    if (opts && opts.given) return true;
     var O = config(opts).offer || {};
     return has(O.statuses, status) || (typeof O.solves === 'number' && (solves || 0) >= O.solves);
+  }
+
+  function order(ids, o) {
+    o = o || {};
+    var given = o.given || [], recent = o.recent || [], place = { working: 2, refresh: 3, done: 4 };
+    var rows = ids.map(function (id, i) {
+      var st = o.statusOf ? o.statusOf(id) : '', at = has(given, id) ? 0 : has(recent, id) ? 1 : place[st] || 5;
+      return { id: id, i: i, at: at, in_: at === 0 ? given.indexOf(id) : at === 1 ? recent.indexOf(id) : 0, on: at === 4 && o.freshOf ? String(o.freshOf(id) || '') : '' };
+    });
+    rows.sort(function (a, b) { return a.at - b.at || a.in_ - b.in_ || (a.on < b.on ? 1 : a.on > b.on ? -1 : 0) || (a.at === 4 ? b.i - a.i : a.i - b.i); });
+    return rows.map(function (r) { return r.id; });
   }
 
   function init(it, opts) {
@@ -37358,7 +37401,7 @@ StepCheckBoot.add("find.js", (function () {
 
   return { config: config, candidate: function (p, opts) { return candidate(p, config(opts)); }, item: item, catalog: catalog, candidates: candidates,
     forSkill: forSkill, has: hasItem, pick: pick, choices: choices, checkFix: checkFix, fresh: fresh, movesOf: movesOf, offered: offered,
-    confusable: confusable, init: init, step: step, view: view, record: record, spottedBySkill: spottedBySkill, teacherSummary: teacherSummary,
+    confusable: confusable, order: order, init: init, step: step, view: view, record: record, spottedBySkill: spottedBySkill, teacherSummary: teacherSummary,
     phases: PHASES.slice(), unnamed: UNNAMED.slice() };
 }));
 
@@ -39246,7 +39289,7 @@ StepCheckBoot.add("app.js", (function () {
   var TEACHER_LINK = /[?&]teacher=1(&|$)/.test(window.location.search || '');
   var REGENTS_LINK = /[?&]regents=1(&|$)/.test(window.location.search || '');
   var REGENTS_DAY = /[?&]day=1(&|$)/.test(window.location.search || '');
-  if (coreOn() && /(^|[?&#])(set|skill|standard|p)=/.test((window.location.search || '') + '&' + (window.location.hash || ''))) TEACHER_LINK = false;
+  if (coreOn() && /(^|[?&#])(set|skill|standard|p|find)=/.test((window.location.search || '') + '&' + (window.location.hash || ''))) TEACHER_LINK = false;
   var TLINK = null;
   function linkSet() {
     if (TLINK) return TLINK;
@@ -39257,6 +39300,7 @@ StepCheckBoot.add("app.js", (function () {
     return TLINK;
   }
   function linkOn() { return linkSet().ids.length > 0; }
+  function linkFindOn() { return linkSet().kind === 'find' && linkSet().skills.length > 0; }
   function linkTypedText(id) { var ty = linkSet().typed; return ty && Object.prototype.hasOwnProperty.call(ty, id) ? ty[id] : null; }
   function linkTypedNow() { return state.topic === 'link' && linkTypedText(state.problemId) != null; }
   function ownTopic() { return state.topic === 'custom' || linkTypedNow(); }
@@ -43583,8 +43627,11 @@ StepCheckBoot.add("app.js", (function () {
   function renderTeacher() {
     var el = $('teacher');
     if (state.teacher && teacherViewKey !== null && teacherViewKey !== teacherViewNow()) {
-      state.teacher = false;
-      if ($('teacher-toggle')) $('teacher-toggle').checked = false;
+      if (state.topic === 'find') teacherViewKey = teacherViewNow();
+      else {
+        state.teacher = false;
+        if ($('teacher-toggle')) $('teacher-toggle').checked = false;
+      }
     }
     el.hidden = !state.teacher;
     if (!state.teacher) { clear(el); return; }
@@ -48325,7 +48372,7 @@ StepCheckBoot.add("app.js", (function () {
   }
 
   var FM = featureOn('find') ? window.StepCheckFind : null, FMC = NXC.find || null;
-  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false, projector: false };
+  var FMS = { st: null, seed: 0, n: 0, rows: [], row: -1, seen: {}, played: {}, has: {}, words: '', fix: null, typed: '', hint: null, xp: 0, note: null, engine: '', keysOpen: false, fill: 0, P: null, pace: false, projector: false, listOpen: false, typed: '' };
   function findReady() { return !!(FM && FMC && NX && progReady()); }
   function fmOpts(extra) {
     var o = { es: (T.es && T.es.mistakes) || null };
@@ -48337,7 +48384,8 @@ StepCheckBoot.add("app.js", (function () {
     return FMS.has[id];
   }
   function fmSolves(id) { var r = progReady() ? tree.prog.skills[id] : null; return r ? (r.clean || []).length + (r.helped || []).length : 0; }
-  function fmOffered(id) { return findReady() && skillOpenNow(id) && FM.offered(nodeStatus(id), fmSolves(id)); }
+  function fmGiven(id) { return !!state.teacher || linkSet().skills.indexOf(id) >= 0; }
+  function fmOffered(id) { var given = fmGiven(id); return findReady() && (given || skillOpenNow(id)) && FM.offered(nodeStatus(id), fmSolves(id), { given: given }); }
   function fmSpotted(id) { return FM.spottedBySkill(FMS.rows)[id] || 0; }
   function fmView() { return findReady() && FMS.st ? FM.view(FMS.st) : null; }
   function fmProblem(v) {
@@ -48448,8 +48496,18 @@ StepCheckBoot.add("app.js", (function () {
   }
   function findEnter() {
     if (!findReady()) return;
+    FMS.listOpen = false; FMS.typed = '';
     resetWork(['']);
     renderAll();
+  }
+  function fmLinkOpen() {
+    var id = findReady() ? linkSet().skills.filter(fmHas)[0] : null;
+    if (!id) return false;
+    state.topic = 'find';
+    resetWork(['']);
+    if (!findStart(id)) { state.topic = D.topics[0].id; return false; }
+    renderAll();
+    return true;
   }
   function findGo(skill, pace) {
     if (!findReady() || helpOff('find')) return;
@@ -48596,28 +48654,105 @@ StepCheckBoot.add("app.js", (function () {
     FMS.projector = !!on;
     fmRender('#find-proj');
   }
+  function fmSeek(ids, each, done) {
+    var token = FMS.fill, i = 0, batch = Math.max(1, FMC.listBatch || 1);
+    function turn() {
+      if (token !== FMS.fill) return;
+      var asked = 0;
+      while (i < ids.length && asked < batch) {
+        var id = ids[i++], known = Object.prototype.hasOwnProperty.call(FMS.has, id);
+        if (fmHas(id) && each(id) === false) { done(false); return; }
+        if (!known) asked++;
+      }
+      if (i < ids.length) { setTimeout(turn, 0); return; }
+      done(true);
+    }
+    turn();
+  }
+  function fmListIds() {
+    var recent = [], prog = tree.prog || {};
+    (prog.recent || []).slice().reverse().forEach(function (x) { (x.skills || []).forEach(function (id) { if (recent.indexOf(id) < 0) recent.push(id); }); });
+    return FM.order(MAP.map(function (sk) { return sk.id; }).filter(fmOffered), { given: linkSet().skills, recent: recent, statusOf: nodeStatus,
+      freshOf: function (id) { var r = (prog.skills || {})[id]; return r ? r.freshOn || r.doneOn : ''; } });
+  }
   function renderFindList(box) {
     box.setAttribute('data-phase', 'list');
     box.appendChild(modeHead({ name: t('find-title'), title: t('find-lede'), id: 'find-list-title' }));
     var note = h('p', { class: 'mode__lede', id: 'find-list-note', text: t('find-looking') }), list = h('div', { class: 'problems find-skills', id: 'find-skills', role: 'group', 'aria-labelledby': 'find-list-note' });
     box.appendChild(note);
     box.appendChild(list);
-    var ids = MAP.map(function (sk) { return sk.id; }).filter(fmOffered), token = ++FMS.fill, i = 0, shown = 0, batch = Math.max(1, FMC.listBatch || 1);
-    function turn() {
-      if (token !== FMS.fill) return;
-      var asked = 0;
-      while (i < ids.length && asked < batch) {
-        var id = ids[i++], known = Object.prototype.hasOwnProperty.call(FMS.has, id);
-        if (fmHas(id)) { list.appendChild(findSkillButton(id)); shown++; }
-        if (!known) asked++;
-      }
-      if (i < ids.length) { setTimeout(turn, 0); return; }
-      note.textContent = t(shown ? 'find-pick-skill' : 'find-none-yet');
-      list.hidden = !shown;
-      if (!shown) box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pick-problem', onclick: fmPickProblem }, t('find-pick-btn'))));
+    var ids = fmListIds(), first = [], few = Math.max(1, FMC.listFirst || 1), more = false;
+    FMS.fill++;
+    fmSeek(ids, function (id) {
+      if (first.length >= few) { more = true; return false; }
+      first.push(id); list.appendChild(findSkillButton(id));
+    }, function () {
+      list.hidden = !first.length;
+      if (!first.length) { fmListEmpty(box, note); return; }
+      note.textContent = t(ids.some(fmGiven) ? 'find-pick-any' : 'find-pick-skill');
+      if (more) fmListMore(box, ids, first);
       box.setAttribute('data-ready', 'true');
+    });
+  }
+  function fmListMore(box, ids, first) {
+    var rest = h('div', { class: 'find-rest', id: 'find-rest', hidden: !FMS.listOpen }), filled = false;
+    var btn = h('button', { type: 'button', class: 'btn btn--quiet find-more', id: 'find-more', 'aria-controls': 'find-rest' });
+    var show = function () {
+      btn.setAttribute('aria-expanded', FMS.listOpen ? 'true' : 'false');
+      btn.textContent = t(FMS.listOpen ? 'find-less' : 'find-more');
+      rest.hidden = !FMS.listOpen;
+      if (FMS.listOpen && !filled) { filled = true; fmRestFill(rest, ids, first); }
+    };
+    btn.addEventListener('click', function () {
+      FMS.listOpen = !FMS.listOpen;
+      if (!FMS.listOpen) FMS.typed = '';
+      show();
+      if (FMS.listOpen) modeLandFit([btn], [rest.firstChild]); else { filled = false; clear(rest); }
+    });
+    box.appendChild(modeActs(btn));
+    box.appendChild(rest);
+    show();
+  }
+  function fmRestFill(rest, ids, first) {
+    var M = TE ? treeModel() : null, groups = h('div', { class: 'find-groups', id: 'find-groups', 'data-ready': 'false' }), at = {}, lone = ids.filter(function (id) { return first.indexOf(id) < 0; });
+    if (M && ids.length >= (FMC.searchFrom || 0)) {
+      var out = h('div', { class: 'find-results', id: 'find-results', hidden: true }), said = h('p', { class: 'field-note', id: 'find-search-note', role: 'status' });
+      var inp = h('input', { type: 'search', id: 'find-search', class: 'mode__box', autocomplete: 'off', spellcheck: 'false', maxlength: '60', placeholder: t('tx-search-try'), value: FMS.typed });
+      var look = function () {
+        var typed = FMS.typed = inp.value, on = /\S/.test(typed), f = on ? TE.find(M, typed, M.ids.length) : null, hits = [];
+        if (f) f.ids.forEach(function (id) { if (hits.length < 2 * FMC.listFirst && ids.indexOf(id) >= 0 && fmHas(id)) hits.push(id); });
+        clear(out); groups.hidden = on; out.hidden = !on || !hits.length;
+        said.textContent = !on ? '' : !hits.length ? t('find-search-none') : f.near ? t('tx-search-near') : t('tx-search-count', { n: hits.length });
+        if (hits.length) out.appendChild(h('div', { class: 'problems find-skills', role: 'group', 'aria-label': t('tx-search-list') }, hits.map(findSkillButton)));
+      };
+      inp.addEventListener('input', look);
+      inp.addEventListener('keydown', function (e) {
+        var b = out.querySelector('button');
+        if ((e.key === 'Enter' || e.key === 'ArrowDown') && b) { e.preventDefault(); b.focus(); }
+      });
+      rest.appendChild(h('div', { class: 'find-search' }, h('label', { for: 'find-search', text: t('tx-search') }), inp));
+      rest.appendChild(said);
+      rest.appendChild(out);
+      look();
     }
-    turn();
+    rest.appendChild(groups);
+    fmSeek(MAP.map(function (sk) { return sk.id; }).filter(function (id) { return lone.indexOf(id) >= 0; }), function (id) {
+      var u = treeIndex()[id].unit;
+      if (!at[u]) groups.appendChild(h('div', { class: 'find-group', 'data-unit': u }, h('h4', { class: 'find-group__name', id: 'find-group-' + u, text: branchName(u) }), at[u] = h('div', { class: 'problems find-skills', role: 'group', 'aria-labelledby': 'find-group-' + u })));
+      at[u].appendChild(findSkillButton(id));
+    }, function () { groups.setAttribute('data-ready', 'true'); });
+  }
+  function fmListEmpty(box, note) {
+    var all = MAP.map(function (sk) { return sk.id; }), open = all.filter(skillOpenNow), start = null, next = [];
+    fmSeek(open.concat(all.filter(function (id) { return open.indexOf(id) < 0; })), function (id) {
+      if (!start && open.indexOf(id) >= 0) start = id; else next.push(id);
+      return next.length < (FMC.nameNext || 0);
+    }, function () {
+      note.textContent = start ? t('find-none-yet', { skill: skillName(start) }) : t('find-none-any');
+      if (next.length) box.appendChild(h('p', { class: 'field-note', id: 'find-none-more', text: t('find-none-more', { skills: next.map(function (id) { return skillName(id); }).join('; ') }) }));
+      box.appendChild(modeActs(h('button', { type: 'button', class: 'btn btn--primary', id: 'find-pick-problem', 'data-skill': start || '', onclick: start ? function () { practiceSkill(start); } : fmPickProblem }, t(start ? 'tree-practice' : 'find-pick-btn'))));
+      box.setAttribute('data-ready', 'true');
+    });
   }
   function findSkillButton(id) {
     var n = fmSpotted(id);
@@ -49490,7 +49625,7 @@ StepCheckBoot.add("app.js", (function () {
     stickSync();
     if (keep && $(keep) && document.activeElement !== $(keep)) $(keep).focus({ preventScroll: true });
   }
-  function ssLinkQuiet(on) { return !on && state.topic === 'link' && linkOn(); }
+  function ssLinkQuiet(on) { return !on && (state.topic === 'link' ? linkOn() : state.topic === 'find' && linkFindOn()); }
   function ssForm() {
     var box = $('ss-box'), v = ssView();
     if (!box || box.getAttribute('data-mode') !== 'session' || (v && v.paused) || SSN.declined || rgOn()) return 'strip';
@@ -53167,7 +53302,7 @@ StepCheckBoot.add("app.js", (function () {
       state.teacher = $('teacher-toggle').checked;
       teacherViewKey = state.teacher ? teacherViewNow() : null;
       renderTeacher();
-      if (state.topic === 'find' && fmView()) fmRender(null);
+      if (state.topic === 'find') fmRender(null);
     });
   }
   function linkUrl(q) {
@@ -53187,7 +53322,8 @@ StepCheckBoot.add("app.js", (function () {
     }
     return h('span', null,
       h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-problem', onclick: function () { copy('set=' + encodeURIComponent(problemId)); } }, 'Copy a link to this problem'), ' ',
-      h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-skill', onclick: function () { copy('skill=' + encodeURIComponent(skillId)); } }, 'Copy a link to this skill'),
+      h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-skill', onclick: function () { copy('skill=' + encodeURIComponent(skillId)); } }, 'Copy a link to this skill'), ' ',
+      findReady() && fmHas(skillId) ? h('button', { type: 'button', class: 'btn btn--ghost', id: 'link-copy-find', onclick: function () { copy('find=' + encodeURIComponent(skillId)); } }, 'Copy a link to its “Find the mistake”') : null,
       said);
   }
   function linkTypedOk(text) {
@@ -54169,6 +54305,7 @@ StepCheckBoot.add("app.js", (function () {
       resetWork(['']);
       renderAll();
     }
+    else if (linkFindOn() && fmLinkOpen()) {  }
     else if (coreOn() && !featureOn('sample-on-load') && skillOrderOf(openSkill).length) liveQuiet(function () { openSkillAt(openSkill, 0, { noFocus: true }); });
     else {
       resetWork(first.sample, true, true);

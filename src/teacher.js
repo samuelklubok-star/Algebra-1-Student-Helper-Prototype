@@ -62,7 +62,7 @@
   // what the student page at / does (build.js, from src/look-config.js): on the core page there is no card code and no
   // ?unit=, so "Read a card code" and the maker's Unit stay away and its words say what is true there. No value: the
   // full page (every tool, its words as before).
-  var SP = window.StepCheckStudentPage || { core: false, cardcode: true, pacing: true };
+  var SP = window.StepCheckStudentPage || { core: false, cardcode: true, pacing: true, find: true };
   // the link keys only the core page reads (docs/teacher-links.md): from= (start at problem n), text=large and example=1.
   // On the full page "Start at problem" leaves the earlier problems out of the link instead, and the two options the
   // page would not act on ("Large text", "A worked example first") are not offered.
@@ -855,7 +855,8 @@
     { id: 'p', label: 'My own worksheet' },
     { id: 'set', label: 'Problems from the app (ids or links)' },
     SP.pacing ? { id: 'unit', label: 'A unit only' } : null,
-    { id: 'skill', label: 'One skill' }
+    { id: 'skill', label: 'One skill' },
+    SP.find ? { id: 'find', label: 'Find the mistake, on one skill' } : null   // (step Q13)
   ].filter(Boolean);
   var lk = { node: null, kind: 'standard', skill: '', standard: '', ids: '', sheet: '', unit: '', quiet: false, cls: '', clsTouched: false, pageCode: '', made: null, error: '', notes: [], tip: false, pendingMake: false };
   var lkIds = null;
@@ -917,6 +918,16 @@
       sel.addEventListener('change', function () { lk.skill = sel.value; lkStale(); });
       sel.setAttribute('aria-describedby', 'lk-skill-note');
       box.appendChild(lkField('lk-skill', 'Skill', sel, 'To tick its problems or choose where to start, use “Make a link to one skill”. Use this one ' + (SP.pacing ? 'to add a unit or another class’s code.' : 'for another class’s code.')));
+    } else if (lk.kind === 'find') {
+      var sf = h('select', { id: 'lk-find', class: 'lk-select', 'aria-describedby': 'lk-find-note' }, h('option', { value: '', text: 'Pick a skill' }));
+      LM.units.forEach(function (u) {
+        var g = h('optgroup', { label: u.name });
+        LM.skills.forEach(function (sk) { if (sk.unit === u.id && sk.find) g.appendChild(h('option', { value: sk.id, text: sk.name })); });
+        if (g.firstChild) sf.appendChild(g);
+      });
+      sf.value = lkSkill(lk.skill) && lkSkill(lk.skill).find ? lk.skill : '';
+      sf.addEventListener('change', function () { lk.skill = sf.value; lkStale(); });
+      box.appendChild(lkField('lk-find', 'Skill', sf, 'Students look at a student’s work and find the first slip. The link opens it even when the skill is still locked for them.'));
     } else if (lk.kind === 'unit') {
       box.appendChild(lkUnitField('Unit', 'Pick a unit'));
     } else if (lk.kind === 'standard') {
@@ -1017,6 +1028,10 @@
       var sk = lkSkill(lk.skill);
       if (!sk) error = error || 'Pick a skill first.';
       else { o.values = [sk.id]; summary = 'This link opens ' + plural(sk.n, 'problem', 'problems') + ' of the skill “' + sk.name + '”.'; }
+    } else if (lk.kind === 'find') {
+      var fk = lkSkill(lk.skill);
+      if (!fk || !fk.find) error = error || 'Pick a skill first.';
+      else { o.values = [fk.id]; summary = 'This link opens “Find the mistake” on the skill “' + fk.name + '”.'; }
     } else if (lk.kind === 'standard') {
       var st = lkStandard(lk.standard);
       if (!st) error = error || 'Pick a standard first.';
