@@ -16226,6 +16226,9 @@ async function teacherReviewChecks(browser) {
       ok('review 8: the second link maker is named for what only it does ("Make a link to a standard, a worksheet or a unit") and starts on "A standard"; "One skill" is still there, last and not picked (the first maker adds no unit and no other class\'s code)',
         m.t2 === 'Make a link to a standard, a worksheet or a unit' && /^Make a link to one skill/.test(m.t1) && m.on === 'lk-kind-standard' && m.kinds.join('|') === 'A standard|My own worksheet|Problems from the app (ids or links)|A unit only|One skill', JSON.stringify(m));
       ok('review 8 (1366 px): its fields are in two columns, and the two cards start level and end near each other (within 90 px; it was about 500)', Math.abs(m.mk.y - m.lk.y) <= 1 && m.lk.x > m.mk.r && Math.abs(m.mk.b - m.lk.b) <= 90 && m.cls.x > m.what.r + 100 && m.cls.y < m.what.b + 200, JSON.stringify(m));
+      // (step Q10: on GitHub's fonts the note under the box made this card end 97 px under its neighbour)
+      const qn = await p.evaluate(() => { const b = (e) => e.getBoundingClientRect(), n = b(document.getElementById('lk-quiet-note')), q = b(document.getElementById('lk-quiet')); return { note: [n.top, n.bottom], box: [q.top, q.bottom] }; });
+      ok('review 8 (1366 px): "Keep sound off" and its note take one line, not three', qn.note[0] < qn.box[1] && qn.note[1] > qn.box[0] && qn.note[1] - qn.note[0] < 30, JSON.stringify(qn));
       await p.click('#t-unit-linear-equations');
       const u1 = await p.evaluate(() => { const b = (id) => document.getElementById(id).getBoundingClientRect(); return { w: b('mk').width, main: b('t-main').width, under: b('lk').top >= b('mk').bottom, focus: document.activeElement.id }; });
       ok('review 8: with a topic picked the first maker takes the row, so its long lists leave no hole beside them; the focus stays on the topic', Math.abs(u1.w - u1.main) <= 1 && u1.under && u1.focus === 't-unit-linear-equations', JSON.stringify(u1));
@@ -20944,14 +20947,16 @@ async function feel44Checks(browser) {
   // cut off ("Your first step, like 5x + 2", "Your equation for the sto…")
   for (const lang of ['en', 'es']) {
     const { page, ctx, errors } = await newPage(browser, { query: lang === 'es' ? '?lang=es' : '', viewport: { width: 390, height: 844 } });
-    const words = Object.keys(STR[lang]).filter((k) => /^placeholder-/.test(k) || k === 'in-placeholder').map((k) => [k, STR[lang][k].replace(/\{v\}/g, 'x').replace(/\{f\}/g, 'f(x)').replace(/\{sign\}/g, '≤').replace(/\{typed\}/g, '<=')]);
+    // (step Q1: a story's long form, placeholder-word, shows only on a sheet wider than a phone's; a phone gets
+    // placeholder-word-short, measured here. Section dead-ends reads the page itself at both widths)
+    const words = Object.keys(STR[lang]).filter((k) => (/^placeholder-/.test(k) && k !== 'placeholder-word') || k === 'in-placeholder').map((k) => [k, STR[lang][k].replace(/\{v\}/g, 'x').replace(/\{f\}/g, 'f(x)').replace(/\{sign\}/g, '≤').replace(/\{typed\}/g, '<=')]);
     const r = await page.$eval('#line-0', (el, words) => {
       const cs = getComputedStyle(el), ps = getComputedStyle(el, '::placeholder'), c = document.createElement('canvas').getContext('2d');
       c.font = ps.fontStyle + ' ' + ps.fontWeight + ' ' + ps.fontSize + ' ' + ps.fontFamily;
       const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       return { room, wide: words.map(([k, w]) => [k, Math.ceil(c.measureText(w).width)]).filter(([, px]) => px > room) };
     }, words);
-    ok('4.4 (' + lang + ', 390 px): every grey text of line 1 fits the line (' + words.length + ' texts in ' + Math.floor(r.room) + ' px)', words.length >= 18 && r.wide.length === 0, JSON.stringify(r.wide));
+    ok('4.4 (' + lang + ', 390 px): every grey text of line 1 fits the line (' + words.length + ' texts in ' + Math.floor(r.room) + ' px)', words.length >= 18 && words.some(([k]) => k === 'placeholder-word-short') && r.wide.length === 0, JSON.stringify(r.wide));
     ok('4.4 (' + lang + ', 390 px): no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
