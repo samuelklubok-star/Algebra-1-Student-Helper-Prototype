@@ -334,6 +334,7 @@ typed lines ──────────────────────�
 | `scripts/spanish-terms.js`, `docs/spanish-terms.md` | The classroom math terms the Spanish words of the app spell two or more ways ("intercepto con el eje y" and "intercepto en y", "punto abierto" and "círculo abierto", …), each spelling with how often and where, and a blank "Teacher's pick" column. Run `node scripts/spanish-terms.js` after a Spanish wording change; not part of `npm test`. |
 | `docs/coach-eval.md` | The AI coach quality check's report. **Not in the repo yet:** only the owner's real run of `scripts/coach-eval.js` writes it. |
 | `docs/privacy/` | Privacy review of the teacher dashboard and of each newer feature, and a data-privacy agreement template for schools. |
+| `docs/privacy/student-progress-decision.md` | A decision document for the owner and the school (Step E): four ways to keep a student's progress without a save code, records by class number (Steps F and G), where a server would run, and the AI coach on the owner's API credits. **A proposal only:** nothing in it is built, and nothing starts without written approval. |
 | `docs/starter-issues.md` | Ready-to-paste GitHub issues for the next features. |
 | `docs/handoff.md` | Plain-language project handoff: what is built, what is in progress, the owner's decisions and what comes next. |
 
