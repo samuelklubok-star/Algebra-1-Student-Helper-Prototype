@@ -8304,15 +8304,12 @@
     askLog(AQ, proof);
     qcAct({ type: 'answer', right: right });
   }
-  // how far along the check-up is, never as a count (the owner's rule of December 20, 2026: not like a standardized
-  // test): a few soft dots for the eye (aria-hidden) and one quiet line for a screen reader. The share is the larger of the
-  // cards and the typed questions over their caps, so the dots never run back; the check-up can end before they fill.
-  // (data-card: the card's place, for the page's own checks; never shown or read)
-  // ---- "Trail", step R6: the check-up's progress is a pin walking along a trail toward a flag, with no numbers
-  // (docs/design-mockups/c/checkup.html). The scene is a drawing for the eye (aria-hidden); the words a screen reader
-  // gets are the three it had ("Just getting started." / "You're partway through." / "Almost done."). `f` is how far
-  // along (0 to 1): the larger of the cards' and the questions' share, as before. Two drawings of the same trail, one
-  // for a wide card and one for a phone (src/style.css shows one).
+  // How far along the check-up is, never as a count (the owner's rule of December 20, 2026: not like a standardized
+  // test). "Trail", step R6: a pin walks along a trail toward a flag (docs/design-mockups/c/checkup.html), a drawing for
+  // the eye (aria-hidden) with no word or number in it, and one quiet line for a screen reader. The share walked is the
+  // larger of the cards and the typed questions over their caps, so the pin never walks back; the check-up can end
+  // before the caps, and the done screen has the pin at the flag. Two drawings of the same trail, one for a wide card and
+  // one for a phone (src/style.css shows one). (data-card: the card's place, for the page's own checks; never shown or read)
   var QC_TRAIL = {
     lg: { w: 1000, h: 132, sun: [858, 32, 19], flag: [946, 58, 36, 27], pin: 1, dash: '1 12', sw: 5,
       path: [[40, 112], [110, 108, 150, 90, 220, 94], [290, 98, 320, 118, 400, 112], [480, 106, 510, 82, 590, 84], [670, 86, 700, 106, 770, 96], [840, 86, 860, 62, 920, 56]],
@@ -8359,14 +8356,11 @@
     return svg;
   }
   function qcDots(Gq, atEnd) {
-    var st = Gq.st, Q = Gq.Q, N = 5, sc = st.screen || {};
-    var f = atEnd ? 1 : Math.min(1, Math.max((st.cards || 0) / (Q.maxCards || 1), (st.questions || 0) / (Q.maxQuestions || 1)));
-    var lit = Math.max(1, Math.min(N, Math.ceil(f * N - 1e-9)));
-    // the pin never stands on the start dot, and reaches the flag only on the done screen
+    var st = Gq.st, Q = Gq.Q, sc = st.screen || {}, f = Math.min(1, Math.max((st.cards || 0) / (Q.maxCards || 1), (st.questions || 0) / (Q.maxQuestions || 1)));
+    // the pin never stands on the start dot, and reaches the flag only on the done screen (whose heading says the rest)
     var along = atEnd ? 1 : 0.08 + 0.8 * f;
-    return h('p', { class: 'diag-count qc-dots qc-scene', id: 'qc-count', 'data-lit': String(lit), 'data-at': String(Math.round(along * 100) / 100), 'data-card': String(sc.kind === 'card' ? sc.n : Math.max(1, st.cards || 0)) },
-      qcTrailSvg('lg', along), qcTrailSvg('ph', along),
-      h('span', { class: 'sr-only', text: t(atEnd || f >= 0.7 ? 'qc-dots-end' : f < 0.34 ? 'qc-dots-start' : 'qc-dots-mid') }));
+    return h('p', { class: 'diag-count qc-dots qc-scene', id: 'qc-count', 'data-at': String(Math.round(along * 100) / 100), 'data-card': String(sc.kind === 'card' ? sc.n : Math.max(1, st.cards || 0)) },
+      qcTrailSvg('lg', along), qcTrailSvg('ph', along), atEnd ? null : h('span', { class: 'sr-only', text: t(f < 0.34 ? 'qc-dots-start' : f < 0.7 ? 'qc-dots-mid' : 'qc-dots-end') }));
   }
   // one of the card's three equal answers (none filled, one tint for all three: no answer looks like the right one): its
   // mark on a disc, the words, a quiet line under them
