@@ -44,6 +44,11 @@ A practice tool for high school students who struggle with Algebra 1 (NY Algebra
   - **Presentation build, republished November 7, 2026 from `main` e841b87 (after PRs #49 and #50):** https://claude.ai/artifact/RiRuQSqBTRwnj1rTx6m75A. It has the skill tree world map, all 141 skills with practice, "My own problem", naming the skills and used-skill credit, and keeps the AI coach (the `sample` capability). Private: only the owner can open it until it is shared from its Share menu.
   - **Skill tree audit view, published November 7, 2026:** https://claude.ai/artifact/Vuvh2RvjWXUt7iQZJDDJVH (`dist/tree-explorer.html` from the same build): every skill open, with its problems, standards, audit flags and note boxes, for the teachers' audit of the tree. Private until shared.
   - **Live app (anyone with the link can open it; shared with one teacher):** https://claude.ai/artifact/7GJXisDNG3FU33XXviSfCo. Republished December 9, 2026 (version 8) from the build of `owner-z-docs` (the feel review and the owner's decisions; merged into `main` the same day), at the owner's request; before that it ran the November 7 build (`main` e841b87). The AI coach (`sample`) is kept. The teacher view there needs the teacher word (decision 1).
+- **How the live page is published (December 2026):** the publishing tool serves a file exactly as it is given, and our build leaves out the outer HTML. Published bare, the page has no doctype and no viewport line, so a phone shows it tiny. So the wrapper goes on first:
+  1. Take `main`, freshly pulled. `dist/` is committed, so `dist/algebra-step-checker.html` is the page to publish; there is nothing to build.
+  2. `node scripts/live-page.js <a file outside the repository>` writes the page with the wrapper around it. The wrapper is the doctype, the character set, the viewport line (with the safe areas of a phone with rounded corners) and a few base styles: the page's own height and margins, a plain font until ours loads, pictures no wider than the page, and hidden things hidden. It changes nothing inside the page, and it stops when the file already has its outer HTML.
+  3. Open **that exact file** in a browser at 390 px wide, in English and with `?lang=es`. The check-up opens, no part of the page slides sideways, and the first card's answers are in the window.
+  4. Publish it to the **same link** as a new version (never a new page: teachers have the old link), and keep the AI coach switched on (the `sample` capability). Then open the link once on a phone.
 - **No-account version:** `dist/standalone.html`. It opens in any browser and uses built-in hints only, with no AI coach and no photo reading.
 - **Project rules:** `CLAUDE.md` in the repo (the full version, with every file of the layout) and `.github/copilot-instructions.md` (the version GitHub Copilot reads; it wins if they disagree). Planned work is in `docs/starter-issues.md`.
 
@@ -1202,7 +1207,7 @@ rule or save code changed (save code v1 loads as before), no dependency, no math
   opens the side drawer (a bottom sheet below 1000 px) with the page's own skill panel (status, "Practice this skill", the
   unlock check, needs and opens with "go to" buttons, came up this visit, which move comes first, the balance picture,
   the tutor view, the map review) and then "Set as goal" with the route listed and numbered on the climbs; what it needs
-  and opens is lit. "Find a skill" searches names in either language. Coming soon stays hidden behind "Show coming soon"
+  and opens is lit. "Find a skill" searches names in either language (since step Q11: also descriptions, regions and other words for a topic, word by word). Coming soon stays hidden behind "Show coming soon"
   (none on the real map today). On a phone the map is a list from Ground work ("Start here") up. Below the tree: the
   rocket bar, the quest and the missions lists, the save code and the toolbox, then the tutor view and map review switches.
 - **Hash links:** `#map`, `#branch-<region>`, `#skill-<id>` (the explorer's own format). A tap or a link draws at once and

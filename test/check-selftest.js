@@ -15,10 +15,15 @@ const text = fs.readFileSync(path.join(__dirname, 'e2e.js'), 'utf8'), P = E.read
 const tail = text.slice(text.lastIndexOf("process.env.E2E_ONLY === '")), body = tail.slice(tail.indexOf('\n'), tail.search(/\n\}\)\(\)/));
 const called = (body.match(/await (\w+)\(browser\)/g) || []).map((s) => /await (\w+)/.exec(s)[1]).filter((f) => new RegExp('^(async )?function ' + f + '\\(', 'm').test(text));
 ok(called.length >= 80, 'test/e2e.js calls ' + called.length + ' sections (at least 80 when this was written)');
-ok(JSON.stringify(called.slice().sort()) === JSON.stringify(P.names.slice().sort()), 'every section the whole run calls is a part, once: missing ' + called.filter((f) => P.names.indexOf(f) < 0).join(', ') + '; extra ' + P.names.filter((f) => called.indexOf(f) < 0).join(', '));
+ok(JSON.stringify(called.slice().sort()) === JSON.stringify(P.calls.map((c) => c.name).sort()), 'every section the whole run calls is found, once: missing ' + called.filter((f) => !P.calls.some((c) => c.name === f)).join(', '));
+// a group (a section that only calls sections) is replaced by its own ones; counted a second way: the names in its body
+const bodyOf = (f) => { const at = text.search(new RegExp('^(async )?function ' + f + '\\(', 'm')); return text.slice(at, text.indexOf('\n}\n', at)); };
+const groups = called.filter((f) => P.names.indexOf(f) < 0), inGroups = [].concat.apply([], groups.map((f) => (bodyOf(f).match(/await (\w+)\(browser\);/g) || []).map((s) => /await (\w+)/.exec(s)[1])));
+ok(groups.indexOf('fixes2026Checks') >= 0 && groups.every((f) => /\{(\s*(await \w+\(browser\);|\/\/[^\n]*))+\s*$/.test(bodyOf(f))), 'a group holds nothing but calls: ' + groups.join(', '));
+ok(JSON.stringify(called.filter((f) => groups.indexOf(f) < 0).concat(inGroups).sort()) === JSON.stringify(P.names.slice().sort()), 'every section, and every section of a group, is a part, once');
 const mainText = E.textOf(P, 'main'), mainTail = mainText.slice(mainText.lastIndexOf("process.env.E2E_ONLY === '"));
-ok(P.names.every((f) => !new RegExp('^\\s*await ' + f + '\\(browser\\);', 'm').test(mainTail.slice(mainTail.indexOf('\n')))), '"main" runs no section that is a part of its own');
-ok(mainText.split('\n').length === P.lines.length && mainText.split('\n').filter((l, i) => l !== P.lines[i]).length === P.names.length, '"main" differs from the file only in those ' + P.names.length + ' lines');
+ok(called.every((f) => !new RegExp('^\\s*await ' + f + '\\(browser\\);', 'm').test(mainTail.slice(mainTail.indexOf('\n')))), '"main" runs no section that is a part of its own');
+ok(mainText.split('\n').length === P.lines.length && mainText.split('\n').filter((l, i) => l !== P.lines[i]).length === called.length, '"main" differs from the file only in those ' + called.length + ' lines');
 [P.names[0], P.names[P.names.length - 1]].forEach((f) => { const a = E.textOf(P, f).split('\n'); ok(a.filter((l, i) => l !== P.lines[i]).length === 1 && a[P.start].indexOf('await ' + f + '(browser); await finish(); return;') > 0, f + ': one line differs, the one that runs it and ends'); });
 ['main', P.names[0]].forEach((f) => { let e = null; try { new vm.Script(vmWrap(E.textOf(P, f)), { filename: f }); } catch (x) { e = x; } ok(!e, 'the text of "' + f + '" is a program: ' + e); });
 function vmWrap(t) { return '(function (exports, require, module, __filename, __dirname) {' + t.replace(/^#!.*/, '') + '\n})'; }
@@ -32,6 +37,9 @@ let threw = ''; try { E.read(toy(['  await aChecks(browser);', '  await aChecks(
 ok(/twice: aChecks/.test(threw), 'a section called twice stops the run');
 threw = ''; try { E.textOf(kept, 'nope'); } catch (e) { threw = e.message; }
 ok(/no part called nope/.test(threw), 'a name that is no part stops the run');
+
+const grp = E.read(['async function gChecks(browser) {', '  await aChecks(browser);', '  // a note', '  await cChecks(browser);', '}', 'async function hChecks(browser) {', '  await cChecks(browser);', '  ok(1);', '}', 'async function cChecks(b) {}', toy(['  await gChecks(browser);', '  await bChecks(browser);', '  await hChecks(browser);'])].join('\n'));
+ok(JSON.stringify(grp.names) === '["aChecks","cChecks","bChecks","hChecks"]', 'a group gives its own sections; a section that calls one and does more stays whole: ' + JSON.stringify(grp.names));
 
 // ---- the list test/check.js runs
 const U = C.units(), names = U.map((u) => u.kind + ' ' + u.name);

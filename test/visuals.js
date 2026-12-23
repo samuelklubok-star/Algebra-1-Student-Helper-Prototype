@@ -1015,6 +1015,31 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
   })();
   ok(!V.gridFrame(S.analyzeProblem('The graph of y = |x| moves to y = |x − 2| + 3. Describe the move.')).ok, 'a graph that moves is described in words: no grid');
   ok(PC.grid && PC.grid.maxCells > 0 && PC.grid.steps.length && PC.grid.tools.ineq === 'ineq', 'the grid\'s limits are in src/pictures-config.js');
+  // step Q1: a table a problem gives in its words, read as it is written and drawn as a table
+  {
+    const t = (x) => { const T = V.tableIn(x); return T ? T.heads.map((n, i) => n + ':' + T.rows[i].join(',')).join(';') : null; };
+    ok(t('Plot the points in the table x: 1, −1, −3; y: 4, 4, −2.') === 'x:1,−1,−3;y:4,4,−2', 'a table in words: names and numbers as written');
+    ok(t('The table of a line shows x: 5, 6, 7 and y: 8, 17, 26. What is its slope?') === 'x:5,6,7;y:8,17,26', 'a table in words: "and" between the rows');
+    ok(t('A table shows x = 3, y = 4 and x = 6, y = 16. What is the slope?') === 'x:3,6;y:4,16', 'a table in words: pairs');
+    ok(t('The table shows f and g. x: 0, 1, 2; f(x): −4, −1, 2; g(x): 8, 7, 6. For what x is f(x) = g(x)?') === 'x:0,1,2;f(x):−4,−1,2;g(x):8,7,6', 'a table in words: two functions');
+    ok(t('Classify the table x: 1, 2, 3; y: 1/2, 0.5, - 3') === 'x:1,2,3;y:1/2,0.5,−3', 'a table in words: a fraction, a decimal and a minus sign as written');
+    ok(['Solve 2x + 3 = 7', 'x: 1, 2; y: 3, 4', 'A two-way table shows 120 members. New members: 18 come in the morning and 40 come at night.', 'The table x: 1, 2, 3; y: 4, 5', 'Each chair weighs 5 pounds and each table weighs 15 pounds.', '', null].every((x) => t(x) === null), 'no table: other words, no word "table", rows of different lengths, a table told in sentences');
+    // every table in the bank and among the check-up items: only numbers the problem writes, one row length, and the picture
+    // holds nothing else (no answer, no number worked out)
+    let nT = 0;
+    D.problems.concat(require('../data/diagnostic-items.json').items).forEach((p) => {
+      const words = p.story || p.text, T = V.tableIn(words);
+      if (!T) return;
+      nT++;
+      const sc = V.textTable(T, { width: 340 }), flat = String(words).replace(/\s+/g, '');
+      ok(sc.ok && sc.width <= 340 && T.rows.every((r) => r.length === T.rows[0].length) && T.rows.every((r, i) => flat.includes(T.heads[i] + ':' + r.join(',')) || r.every((v) => flat.includes(T.heads[i] + '=' + v))), (p.id || words.slice(0, 60)) + ': the table is the problem\'s own, number for number');
+      const cells = sc.shapes.filter((x) => x.type === 'text').map((x) => x.text);
+      ok(JSON.stringify(cells) === JSON.stringify([].concat(...T.rows.map((r, i) => [T.heads[i]].concat(r)))), (p.id || words.slice(0, 60)) + ': the picture holds the names and the numbers, nothing else');
+      if (p.storyEs || p.textEs) { const es = String(p.storyEs || p.textEs).replace(/\s+/g, ''); ok([].concat(...T.rows).every((v) => es.includes(v)), (p.id || '') + ': the Spanish words have the same numbers'); }
+    });
+    ok(nT >= 20, 'tables in words found in the bank and the check-up items: ' + nT);
+    ok(!V.textTable(null).ok && !V.textTable({ heads: ['x'], rows: [['1', '2']] }).ok, 'no table: refused, never a throw');
+  }
   // the points the student typed (review December 2026, proposal 2.2): drawn as theirs, numbers only as written
   {
     const xy = (r) => JSON.stringify(r && r.pts.map((p) => ({ x: p.x, y: p.y })));

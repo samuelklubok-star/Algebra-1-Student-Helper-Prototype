@@ -95,6 +95,77 @@
     problemsPage: 40,
     // Search: results shown under the box
     searchResults: 8,
+    // The student's "Find a skill" (src/tree-explorer.js find, step Q11). It reads each skill's names, its description
+    // and its region's name, word by word: `skip` words never have to match, and `synonyms` are the words students and
+    // worksheets use that none of those texts say. Keep that list short: test/tree-explorer.js fails when an entry is not
+    // needed (the search finds its first skill without it).
+    find: {
+      near: 5,           // how many skills "These are the closest" shows when nothing matches exactly
+      regions: 2,        // how many regions a search may show, over the skills
+      startFrom: 3,      // the start of a word counts as the word from this many letters (the word being typed: from one)
+      typoFrom: 4,       // a word this long may have one letter off, missing, extra or swapped
+      looseFrom: 7,      // ... and, only for "These are the closest", two letters off
+      // how much a match counts: where the word is, and how it matches
+      where: { say: 1.1, name: 1, english: .9, desc: .5, region: .35 },
+      how: { same: 1, stem: .95, start: .8, kin: .65, typo: .55, loose: .3 },
+      softly: .1,        // ... and a `skip` word, a lone letter or a number, which never has to match
+      whole: .2,         // extra for a name that holds the words as typed (twice that when the name starts with them)
+      skip: {
+        en: 'a an the of to in on at for from with and or is are be it its this that my me i you we do does did dont doesnt cant im get understand how what when where why which can need want get help find finding calculate make use using work learn study practice problem problems question questions law laws method methods way math algebra homework worksheet example examples',
+        es: 'el la los las lo un una unos unas de del al a en con por para y o u e que se su mi me yo tu como cuando donde cual es son hacer hago hace hallar calcular encontrar encuentro entiendo sacar saco usar quiero necesito ayuda aprender practicar problema problemas ejercicio ejercicios ley leyes metodo metodos tarea matematicas algebra ejemplo ejemplos'
+      },
+      // a sign typed alone, or math that no description has: the words for it (the first one found)
+      signs: [['√', 'square root'], ['%', 'percent'], ['<', 'inequality'], ['>', 'inequality'], ['≤', 'inequality'], ['≥', 'inequality'], ['=', 'equation'], ['^', 'exponent'], ['/', 'fraction']],
+      // say: words or phrases, in any form ("slopes" for "slope"), without accents; skills: ids, the best first, or
+      // '#' and a region's id. One list for both languages: a student on the Spanish page may type a worksheet's English.
+      synonyms: [
+        { say: 'steepness | steep | gradient | inclinacion | inclinada', skills: 'linf-slope-graph linf-slope-points' },
+        { say: 'slope formula | formula de la pendiente', skills: 'linf-slope-points linf-slope-graph' },
+        { say: 'linear equation | ecuacion lineal', skills: '#linear-equations found-one-step-equation lin-two-step lin-vars-both-sides' },
+        { say: 'point slope | punto pendiente', skills: 'linf-write-equation linf-slope-points' },
+        { say: 'multi step', skills: 'lin-combine-first lin-distribute lin-vars-both-sides' },
+        { say: 'foil', skills: 'expr-binomial-product expr-square-binomial' },
+        { say: 'producto notable', skills: 'expr-square-binomial expr-binomial-product expr-factor-dos' },
+        { say: 'expand | bracket', skills: 'found-distribute expr-mono-times-poly expr-binomial-product' },
+        { say: 'simplify expression | simplificar expresion', skills: 'found-combine-like-terms found-order-of-operations' },
+        { say: 'mean | average | promedio | mode | moda', skills: 'stat-mean-median' },
+        { say: 'factoring | factorizacion', skills: 'expr-factor-gcf expr-factor-trinomial expr-factor-dos expr-factor-completely quad-factor-solve' },
+        { say: 'percent off | discount | sale | tax | descuento | rebaja | impuesto', skills: 'found-percent-change found-percent-of' },
+        { say: 'por ciento', skills: 'found-percent-of found-percent-change' },
+        { say: 'solve for x | find x | isolate | despejar x | hallar x | encontrar x', skills: 'found-one-step-equation lin-two-step lin-vars-both-sides lin-combine-first lin-distribute' },
+        { say: 'two sides | dos lados', skills: 'lin-vars-both-sides' },
+        { say: 'plug in | sustituir valores', skills: 'found-evaluate-expression func-evaluate' },
+        { say: 'negatives | negative numbers | numeros negativos | negativos', skills: 'found-integer-add-sub found-integer-mult-div' },
+        { say: 'ley de signos | ley de los signos | leyes de los signos', skills: 'found-integer-mult-div' },
+        { say: 'word problem | story problem | problema de palabras | problema con palabras | problema verbal', skills: 'lin-create-equation found-write-expression linf-model sys-create lin-ineq-create quad-create-equation exp-write-context' },
+        { say: 'parabola', skills: 'quad-graph-features quad-axis-vertex quad-interpret-context' },
+        { say: 'x squared | x^2 | second degree | segundo grado | ecuacion de segundo grado | x al cuadrado', skills: '#quadratics quad-sqrt-solve quad-factor-solve' },
+        { say: 'pemdas | gemdas | jerarquia', skills: 'found-order-of-operations' },
+        { say: 'whisker | bigotes', skills: 'stat-box-plot' },
+        { say: 'compound interest | interes compuesto', skills: 'exp-write-context exp-interpret-params exp-evaluate' },
+        { say: 'literal equation | ecuacion literal', skills: 'lin-formula-rearrange lin-literal-coef' },
+        { say: 'radical', skills: 'num-simplify-sqrt num-add-sub-radicals num-mult-div-radicals num-rationalize' },
+        { say: 'gcf | mcd | maximo comun divisor', skills: 'found-gcf expr-factor-gcf' },
+        { say: 'proportion | proporcion | regla de tres', skills: 'found-unit-rate' },
+        { say: 'addition', skills: 'found-integer-add-sub found-fraction-add-sub' },
+        { say: '2 step | 2 pasos', skills: 'lin-two-step lin-ineq-two-step' },
+        { say: 'f(x)', skills: 'func-evaluate func-interpret-notation' },
+        { say: 'is it a function | function or not', skills: 'func-is-function' },
+        { say: 'transformation | shift | mover grafica', skills: 'func-transform-vertical func-transform-horizontal func-transform-stretch' },
+        { say: 'intersecting | intersection', skills: 'sys-graph-solve sys-intersect-solve' },
+        { say: 'greater than | less than | mayor que | menor que', skills: 'found-inequality-graph lin-ineq-create lin-ineq-two-step' },
+        { say: 'raices de una ecuacion | roots of an equation', skills: 'quad-zeros-factors quad-factor-solve quad-sqrt-solve' },
+        { say: 'quartile | cuartil', skills: 'stat-five-number-iqr stat-box-plot' },
+        { say: 'nth term | termino n', skills: 'seq-arith-term seq-geom-term seq-arith-write seq-geom-write' },
+        { say: 'inecuacion', skills: '#linear-equations found-inequality-graph lin-ineq-two-step lin-ineq-flip' },
+        { say: 'cartesiano', skills: 'found-plot-points' },
+        { say: 'ordenada al origen', skills: 'linf-graph-slope-intercept linf-interpret' },
+        { say: 'formula general', skills: 'quad-formula-rational quad-formula-irrational' },
+        { say: 'reduccion', skills: 'sys-elimination' },
+        { say: 'igualacion', skills: 'sys-substitution' },
+        { say: 'secuencia | progresion', skills: '#sequences seq-identify-type seq-arith-term seq-geom-term' }
+      ]
+    },
 
     // "See it as a student": labeled example progress (not real data), built by sending real events through
     // src/progress.js with the rules of src/tree-config.js. `day` is the date the examples are read on (no clock).

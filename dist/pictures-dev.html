@@ -414,6 +414,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .lost-note__icon { width: 1rem; height: 1rem; flex: none; }
 .lost-line { font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: .1rem .5rem; margin: 0;
   display: inline-flex; align-items: center; gap: .45rem; max-width: 100%; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.go-line, .lost-line { position: relative; }
+.go-line::before, .lost-line::before { content: ''; position: absolute; inset-inline: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+.exm-steps > li:has(> .lost-line) { min-height: 44px; }
 .lost-line:hover { background: var(--go-soft); }
 .lost-line[aria-expanded="true"] { background: var(--go-soft); border-color: var(--go); box-shadow: inset 0 0 0 1px var(--go); }
 .lost-line__icon { width: 1rem; height: 1rem; flex: none; color: var(--ink-3); }
@@ -979,7 +982,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .tool.is-earned .tool__icon { background: var(--sheet); color: var(--ok); }
 .tool__icon svg { width: 1.1rem; height: 1.1rem; }
 .tool__icon--sign { font-family: var(--font-math); font-size: var(--t-md); line-height: 1; }
-.tree-details__nick { color: var(--ink-2); font-size: var(--t-xs); }
+.tree-details__nick, .tree-details__full { color: var(--ink-2); font-size: var(--t-xs); }
 .tree-node.just-opened { animation: node-open 1.2s ease-out 1; position: relative; z-index: 2; }
 @keyframes node-open { 0% { transform: scale(.85); box-shadow: 0 0 0 0 var(--go); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--go-soft); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rocket--launch, .tree-node.just-opened { animation: none; } .tree-node.just-opened { outline: 3px solid var(--go); outline-offset: 2px; } }
@@ -996,12 +999,16 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .te-st-refresh .te-skill { outline: 3px dashed Highlight; outline-offset: 3px; box-shadow: none; }
   .tree-legend__icon, .tree-strip { border-color: CanvasText; }
 }
+@media (max-width: 21rem) {
+  .row .line-input::placeholder { font-size: var(--t-sup); }
+}
 @media (max-width: 30rem) {
   :root { --gutter: 3rem; }
   .panel { --panel-pad: 1rem; }
   .problem-line { font-size: var(--t-lg); }
   .line-input { font-size: var(--t-md); padding-inline: .6rem; }
   .line-input::placeholder { font-size: var(--t-rel-sm); }
+  .line-input:placeholder-shown { text-overflow: ellipsis; }
   .btn--primary { width: 100%; }
   .explore { padding: .75rem; }
   .explore .btn--primary { width: auto; }
@@ -1883,7 +1890,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .view-tab[aria-selected="true"] { background: none; border-color: var(--go); color: var(--ink); box-shadow: none; }
 .page--app .view-tab:hover:not([aria-selected="true"]) { background: none; color: var(--ink); border-color: var(--rule-strong); }
 .page--app .view-tab__icon { display: none; }
-@media (forced-colors: active) { .page--app .view-tab[aria-selected="true"] { border-bottom-color: Highlight; } }
+@media (forced-colors: active) { .page--app .view-tab { border-bottom-color: Canvas; font-weight: 500; } .page--app .view-tab[aria-selected="true"] { border-bottom-color: Highlight; font-weight: 700; } }
 .page--app .panel:not(.te-panel) { --panel-pad: 0px; background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; gap: var(--gap-2); }
 .page--app .step-no { display: none; }
 .page--app .step-title { font-size: var(--t-lg); font-weight: 700; gap: var(--space-2); }
@@ -2003,6 +2010,17 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app .coach { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin-top: 0; gap: var(--space-3); }
 .page--app .coach::before { content: none; }
 .page--app .coach-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.page--app .coach.is-kept > .coach-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; font-family: var(--font-body); font-weight: 700; font-size: var(--t-sm); line-height: 1.4; color: var(--ink-2); }
+.pic-fold { margin: 0; }
+.pic-fold__btn { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; width: 100%; padding: var(--space-2) 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--go-ink); text-align: start; cursor: pointer; }
+.pic-fold__btn::before { content: ''; flex: none; width: 0; height: 0; border-inline-start: .4em solid currentColor; border-block: .28em solid transparent; }
+.pic-fold__btn[aria-expanded="true"]::before { transform: rotate(90deg); }
+.is-folded > .hint-tag { display: none; }
+@media (forced-colors: active) { .pic-fold__btn::before { border-inline-start-color: CanvasText; } }
+.hint-quote { grid-column: 2; display: flex; flex-direction: column; gap: var(--space-1); padding-inline-start: var(--space-3); border-inline-start: 3px solid var(--rule-strong); }
+.hint-quote p { margin: 0; }
+.ex-here { margin: 0; }
+.page--app .ex-here > .ex-tag { font-weight: 700; color: var(--ink); }
 .page--app .coach > .speak { justify-content: flex-end; margin-bottom: calc(-1 * var(--space-3)); }
 .page--app .hint { position: relative; grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-2); }
 .page--app .hint > * { grid-column: 1; }
@@ -2428,7 +2446,7 @@ a { color: var(--go-ink); }
 .page--app .masthead .view-tab[aria-selected="true"] { background: var(--on-night); color: var(--night); border: 0; }
 .page--app .masthead .view-tab:hover:not([aria-selected="true"]) { background: color-mix(in srgb, var(--on-night) 14%, transparent); color: var(--on-night); border: 0; }
 .page--app .masthead .view-tab:focus-visible { outline-offset: 2px; }
-@media (forced-colors: active) { .page--app .masthead .views { border: 1px solid CanvasText; } .page--app .masthead .view-tab[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+@media (forced-colors: active) { .page--app .masthead .views { border: 1px solid CanvasText; } .page--app .masthead .view-tab { font-weight: 500; } .page--app .masthead .view-tab[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; font-weight: 700; } }
 @media (max-width: 39.99rem) {
   .page--app .masthead .views { order: 3; margin-left: 0; }
   .page--app .masthead__tools { order: -1; }
@@ -2773,7 +2791,7 @@ a { color: var(--go-ink); }
 .page--app .qc-scene__pole { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
 .page--app .qc-scene__pin-body { fill: var(--here); stroke: var(--sheet); stroke-width: 3; }
 .page--app .qc-scene__pin-dot { fill: var(--sheet); }
-@media (min-height: 40rem) { .page--app .qc--run > .qc-scene { position: sticky; top: 0; z-index: 3; } }
+@media (min-height: 40rem) { .page--app .qc--run:not(:has(> .qc-card--done)) > .qc-scene { position: sticky; top: 0; z-index: 3; } }
 .page--app .qc-card { background: var(--sheet); border: 1px solid var(--edge); border-radius: 0 0 var(--radius-lg) var(--radius-lg); box-shadow: var(--shadow-1); }
 .page--app .qc-card--two { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
 .page--app :is(.qc-card__l, .qc-card__r, .qc-card--one) { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); min-width: 0; padding: var(--space-5) var(--space-6); }
@@ -2908,6 +2926,12 @@ a { color: var(--go-ink); }
   .page--app.is-session #work > .check-row > .check-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   :root:has(.page--app.is-session #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: 5.5rem; }
 }
+@media (min-width: 40rem) and (min-height: 30rem) {
+  .page--app:not(.is-session) #main #view-practice #work:not(.is-warm):not(.is-asking):not(.is-solved):not(.is-opening) > .check-row { position: sticky; bottom: 0; z-index: 6; margin: 0 0 calc(-1 * var(--space-3)); padding: var(--space-3) var(--space-5) var(--space-3) var(--text-edge); background: var(--sheet); border-top: 1px solid var(--pin-edge, transparent); border-end-start-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); border-end-end-radius: var(--pin-corner, calc(var(--radius-lg) - 1px)); }
+  .page--app:not(.is-session) #work.is-pinned { --pin-edge: var(--rule-strong); --pin-corner: 0px; }
+  :root:has(.page--app:not(.is-session) #view-practice:not([hidden]) #work:not([hidden])) { scroll-padding-bottom: max(6.75rem, var(--pin-foot, 0px)); }
+}
+@media (max-width: 39.99rem) { .check-hint__key { display: none; } }
 .page--app.is-session #work.is-quiet > #feedback { display: none; }
 @media (max-width: 39.99rem) {
   .page--app.is-session #main #view-practice #work.is-exit-open > .check-row > #btn-check { position: static; box-shadow: 0 3px 0 var(--go-edge); }
@@ -3146,6 +3170,8 @@ a { color: var(--go-ink); }
 .gd-label-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .gd-label-row select { font: inherit; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); max-width: 100%; }
 .gd-status { min-height: 1.3em; margin: 4px 0 0; color: var(--ink-2); font-size: var(--t-xs); }
+.gd-status--ask { color: var(--ink); font-size: var(--t-sm); font-weight: 600; }
+[data-fk="gd-write"][aria-describedby]:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
 .gd-plot { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1; }
 .gd-gridline { stroke: var(--ink-3); stroke-width: .7; opacity: .45; }
 .gd-axis, .gd-tickmark { stroke: var(--ink); stroke-width: 1.6; }
@@ -17725,7 +17751,9 @@ html { scrollbar-gutter: stable; }
     'btn-sample-undo': 'Bring back my lines', 'sample-undo-note': 'The sample took the place of your lines.', 'btn-add': '+ Add a line',
     'photo-label': 'Take or upload a photo of your work', 'btn-read': 'Read my work', 'btn-stop': 'Stop', 'btn-undo': 'Undo',
     'photo-alt': 'Your photo', 'photo-privacy': 'Use practice work only. Leave names and personal details out of the photo.',
-    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.',
+    'btn-check': 'Check my work', 'check-hint': 'Press Enter for a new line.', 'check-hint-key': 'Ctrl+Enter checks your work.',   // Step Q7
+    'how-keys': 'On a keyboard, Enter makes a new line and Ctrl+Enter checks your work. To take a line away, clear it, then press Backspace.',
+    'fold-picture': 'Picture of line {n}', 'fold-picture-problem': 'Picture of the problem', 'quote-problem': 'Problem', 'note-after': 'look here next', 'ex-here': 'Look at this step',
     'how-summary': 'How it works',
     'how-1a': 'The math checker decides what’s right.', 'how-1b': 'It compares every line with the problem by exact computation: equations and inequalities must keep the same solutions, and expressions must keep the same value for every x. It runs in your browser and doesn’t use AI.',
     'how-2a': 'AI only helps with words and pictures.', 'how-2b': 'When the AI coach is on, Claude reads photos of handwritten work and writes the hint questions. Every hint is checked before you see it, and a hint that gives away the answer is blocked. AI-written examples are checked step by step by the math checker.',
@@ -17769,6 +17797,9 @@ html { scrollbar-gutter: stable; }
     // practice follows the skill tree (December 20, 2026): problems of skills not open yet are left out of the lists
     'pk-waiting': 'More problems here open as you finish skills on your skill tree.',
     'pk-waiting-none': 'These problems open as you finish skills on your skill tree.',
+    // step Q1: "Next problem" left a kind of problem that is not open yet for the skill the path has next: one line under the
+    // problem says so; pk-went-on: the same after the last problem of a skill
+    'pk-went': 'Problems like that one open later on your path. Next up: {skill}.', 'pk-went-on': 'Next up: {skill}.',
     // the Practice / Skill tree tabs and the skill tree (T1); skill names and descriptions stay English until T6
     'aria-views': 'Sections', 'view-practice': 'Practice', 'view-tree': 'Skill tree',
     'tree-title': 'Your skill tree',
@@ -17817,7 +17848,7 @@ html { scrollbar-gutter: stable; }
     'strip-warm': '{skill}: a good warm-up. This one does not count for the skill yet.',
     'strip-guess': '{skill}: right on a later try, and that’s good practice. Only a right first try counts toward done here.',
     'strip-done': '{skill}: done.', 'strip-soon': '{skill}: solved on your own.',
-    'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open {skill} on your tree',
+    'strip-go': 'Open it on your tree', 'strip-go-aria': 'Open “{skill}” on your tree',
     'strip-more': 'More about this problem', 'next-win': 'Next problem',
     'tree-came-up': 'Came up this visit', 'tree-came-row': '{label}: {times}, {fixed}.',
     'tree-came-once': 'once', 'tree-came-n': '{n} times',
@@ -18128,6 +18159,7 @@ html { scrollbar-gutter: stable; }
     'mission-banner': 'Mission: {branch}. Solve it with no hints to launch.',
     'mission-banner-hint': 'A hint ends this try, and then you can try the launch again.',
     'mission-banner-hint-new': 'A hint ends this try, and the next try is a new problem.',
+    'tree-full-name': 'Full name:',   // step Q16: the skill's long name, under its short one in the drawer
     'tree-nickname': 'Nickname:',
     'nick-found-combine-like-terms': 'Sorting Bay',
     'nick-found-distribute': 'Fuel Splitter',
@@ -18173,11 +18205,12 @@ html { scrollbar-gutter: stable; }
     'tree-needs': 'Needs first', 'tree-opens': 'Opens up',
     'tree-needs-above': 'The skills still to do are listed above.',
     'tree-needs-none': 'Nothing. This is a starting skill.', 'tree-opens-none': 'Nothing more. This is a top skill.',
-    'tree-go-aria': 'Go to {name} in the tree',
+    'tree-go-aria': 'Go to “{name}” in the tree',
     // the tree tab as a world map and a climb per region (src/tree-explorer.js student mode, Algebra 1 plan Part A)
     'tx-bar-aria': 'Find a skill', 'tx-panel-aria': 'About this skill',
     'tx-search': 'Find a skill', 'tx-search-try': 'Try “slope” or “factor”', 'tx-search-list': 'Skills that match', 'tx-search-none': 'No skill matches that. Try a shorter word.',
-    'tx-search-help': 'Type part of a skill name. Press Enter to go to the first one, or the down arrow to pick one.',
+    'tx-search-near': 'Nothing matches that exactly. These are the closest:', 'tx-search-region': 'the whole region', 'tx-search-count': 'Results: {n}.',
+    'tx-search-help': 'Type a topic in your own words. Press Enter to go to the first one, or the down arrow to pick one.',
     'tx-show-soon': 'Show coming soon',
     'tx-map': 'World map',
     'tx-card-done': '{n} of {total} done', 'tx-here': 'You are here', 'tx-today': 'Start here today', 'you-all': 'Every skill on your map is done.', 'here-other': 'This problem practices', 'tx-lit': '{n} lit', 'tx-open-region': 'Open this region.', 'tx-ground': 'Everything starts here.',
@@ -18201,7 +18234,7 @@ html { scrollbar-gutter: stable; }
     'tx-goal-set': 'Set as goal', 'tx-goal-clear': 'Goal set: clear it', 'tx-goal-said': 'Goal set. Its route is lit and listed below.', 'tx-goal-cleared': 'Goal cleared.',
     'tx-route': 'Route to this goal: {n} steps, in order',
     'tx-route-one': 'Route to this goal: 1 step',
-    'tx-practiced': 'What you just practiced', 'tx-mini-aria': 'Map of {branch}. {skill} is lit.',
+    'tx-practiced': 'What you just practiced', 'tx-mini-aria': 'Map of {branch}. “{skill}” is lit.',
     'branch-foundations': 'Ground work (grades 6–8)', 'branch-number': 'Numbers and roots', 'branch-expressions': 'Expressions and polynomials',
     'branch-linear-equations': 'Equations and inequalities', 'branch-systems': 'Systems', 'branch-functions': 'Functions',
     'branch-linear-functions': 'Lines and graphs', 'branch-exponential': 'Growth and decay', 'branch-sequences': 'Patterns and sequences',
@@ -18215,7 +18248,7 @@ html { scrollbar-gutter: stable; }
     'method-complete-square': 'by completing the square', 'system-label': 'the system:', 'system-and': ' and ',
     'sr-ok': 'This step checks out', 'sr-side': 'Side work, set apart from your steps', 'sr-wrong': 'This step needs another look',
     'sr-unreadable': 'This line could not be read', 'sr-unchecked': 'Not checked yet',
-    'placeholder-first': 'First step, like 7x = 28', 'placeholder-word': 'An equation with {v}', 'placeholder-next': 'Next step',
+    'placeholder-first': 'First step, like 7x = 28', 'placeholder-word': 'The story as math, with {v}', 'placeholder-word-short': 'Story as math, with {v}', 'placeholder-next': 'Next step',
     'placeholder-ineq': 'First step, like 4x < 24', 'placeholder-expr': 'First step, like 4x + 3', 'placeholder-num': 'First step, like 8 − 3', 'placeholder-factor': 'First step, like 3(x + 2)',
     'placeholder-word-num': 'Math for the story', 'placeholder-word-expr': 'An expression with {v}',
     // line 1's grey text on a problem whose lines are not equations (the December 2026 review, 4.4): words only
@@ -18304,6 +18337,7 @@ html { scrollbar-gutter: stable; }
     'next-problem': 'Try another problem', 'fb-partly': 'Almost there. ', 'fb-not': 'Not quite yet. ',
     'explain-offline': 'Write your reason, then compare it with your class notes.', 'explain-empty': 'Write a sentence first.',
     'ready-t': 'One step per line', 'ready-b': 'Then press Check my work. Each line is read in order, from line 1.',
+    'help-from-last': 'Help from your last check', 'help-put-away': 'The full solution is put away while you write.',   // Step Q7: the help that stays while the work is edited
     'stale-t': 'You changed your work', 'stale-b': 'Press Check my work when you’re ready.', 'problem-t': 'Check the problem',
     'lead': 'Your work through line {n} checks out. ',
     'why-false': 'Line {n} isn’t a true statement.', 'why-dead': 'Line {n} is true, but it can’t help you find a value.',
@@ -18311,6 +18345,7 @@ html { scrollbar-gutter: stable; }
     'why-follow': 'Line {n} doesn’t follow from {p}.', 'why-excluded': 'Line {n} includes a number that doesn’t work in the original problem.', 'why-undefined': 'Line {n} has a side that doesn’t work out to a number, like a division by 0.', 'wrong-t': 'Line {n} needs another look', 'wrong-end': ' Fix that line, then check again.',
     'unread-t': 'I can’t read line {n} yet', 'unread-default': 'Check for a typo.', 'unread-end': ' Then check again.',
     'incomplete-t': 'So far, so good', 'incomplete-default': 'Every step is correct so far. Keep going.',
+    'incomplete-line': 'Line {n} checks out.', 'incomplete-next': 'Line {n} checks out. Write your next step on line {m}.',   // step Q1: the page has put the empty line {m} there
     'done-t': 'Every step checks out', 'done-sys-one': 'You found both {a} and {b}, so you solved it.',
     'done-sys-special': 'You named the system’s kind of answer, so you solved it.',
     'done-factor': 'It’s factored, and that finishes it.', 'done-simplify': 'It’s fully simplified, and that finishes it.',
@@ -18337,7 +18372,7 @@ html { scrollbar-gutter: stable; }
     'photo-check-unclear': 'Check that each line matches your paper (some lines say “Hard to read in the photo”). Then press Check my work.',
     'photo-stopped': 'Stopped.', 'photo-back': 'Your typed lines are back.', 'photo-back-sample': 'The sample work is back.',
     'photo-cut': 'Only the first {n} lines of the photo fit on the sheet. Check that each one matches your paper, then add the rest.',
-    'no-math': 'The math checker didn’t load. Check your internet connection and reload the page.',
+    'no-math': 'The math checker didn’t load. Check your internet connection and reload the page, or tell your teacher: the school network may be blocking it.',
     'no-math-reload': 'Load the page again',
 
     // Visual models (src/pictures.js): the kinds of terms, terms in words, the words for each picture (also read
@@ -19285,7 +19320,7 @@ html { scrollbar-gutter: stable; }
     'nm-picks': 'Your picks for line {n}:',
     'nm-picks-whole': 'Your list for the whole problem:',
     'nm-none-yet': 'No skill picked yet.',
-    'nm-remove-aria': 'Take {skill} off the list',
+    'nm-remove-aria': 'Take “{skill}” off the list',
     'nm-add': 'Add another',
     'nm-add-note': 'Tap one more skill on the tree. Use this when a line does two things at once.',
     'nm-next': 'Next step',
@@ -19293,7 +19328,7 @@ html { scrollbar-gutter: stable; }
     'nm-back-step': 'Back a step',
     'nm-used-again': 'Used again',
     'nm-used-row': 'Used on this problem:',
-    'nm-used-aria': 'Use {skill} again for line {n}',
+    'nm-used-aria': 'Use “{skill}” again for line {n}',
     'nm-whole-note': 'Add a skill you used in your head: tap it on the tree. Take off any that don’t fit.',
     'nm-check': 'Check my skills',
     'nm-back-work': 'Back to my work',
@@ -19344,6 +19379,9 @@ html { scrollbar-gutter: stable; }
     'own-ex-2': 'Simplify 2(x + 4) − x',
     'own-ex-3': 'Factor x^2 + 5x + 6',
     'own-ex-use': 'Use this form',
+    // step Q1: under the three forms, for a story typed in and for "find x: …" / "what is …" (src/app.js ownNote)
+    'own-note-story': 'That looks like a word problem. Write the equation from the story, then type it here.',
+    'own-note-verb': 'Start with Solve, Simplify or Factor.',
     'own-or': 'or',
     'own-photo': 'Take or upload a photo of your problem',
     'own-photo-read': 'Read my problem',
@@ -19497,6 +19535,9 @@ html { scrollbar-gutter: stable; }
     'gd-lab-endpoint': 'Endpoint', 'gd-lab-open': 'Open dot', 'gd-lab-closed': 'Closed dot', 'gd-lab-axis': 'Axis of symmetry', 'gd-lab-asymptote': 'Asymptote',
     'gd-wrote': 'Line {n} written: {line}.', 'gd-need-empty': 'Place a point on the grid first.', 'gd-need-two': 'Place two points for the line first.',
     'gd-cleared': 'The grid is clear.', 'gd-cleared-line': 'The number line is clear.', 'gd-need-empty-line': 'Place a point on the number line first.',
+    // step Q1: Check pressed with points on the grid that no line has yet ({btn}: the button's own words)
+    'gd-unwritten': 'You put {n} points on the grid. Press {btn} to add them.', 'gd-unwritten-1': 'You put 1 point on the grid. Press {btn} to add it.',
+    'gd-unwritten-line': 'You put {n} points on the number line. Press {btn} to add them.', 'gd-unwritten-line-1': 'You put 1 point on the number line. Press {btn} to add it.',
     'gd-grid': 'A grid with x from {xmin} to {xmax} and y from {ymin} to {ymax}.', 'gd-grid-step': 'One square is {xs} across and {ys} up.',
     'gd-numline': 'A number line from {xmin} to {xmax}.', 'gd-numline-step': 'One mark is {xs}.',
     'gd-grid-plain': 'A grid for your graph.', 'gd-numline-plain': 'A number line for your graph.',
@@ -19594,6 +19635,7 @@ html { scrollbar-gutter: stable; }
     'pk-note': 'Ecuaciones, problemas verbales, gráficas y más, o un problema tuyo.',
     'pk-waiting': 'Más problemas de aquí se abren cuando terminas habilidades en tu árbol.',
     'pk-waiting-none': 'Estos problemas se abren cuando terminas habilidades en tu árbol.',
+    'pk-went': 'Los problemas como ese se abren más adelante en tu camino. Ahora sigue: {skill}.', 'pk-went-on': 'Ahora sigue: {skill}.',
     'aria-views': 'Secciones', 'view-practice': 'Práctica', 'view-tree': 'Árbol de habilidades',
     'tree-title': 'Tu árbol de habilidades',
     'tree-intro': 'Cada región del mapa es una parte de Álgebra 1. Abre una región y avanza habilidad por habilidad, de arriba hacia abajo.',
@@ -19637,7 +19679,7 @@ html { scrollbar-gutter: stable; }
     'strip-warm': '{skill}: un buen calentamiento. Este todavía no cuenta para la habilidad.',
     'strip-guess': '{skill}: bien en otro intento, y eso es buena práctica. Aquí solo cuenta para «hecha» si sale bien al primer intento.',
     'strip-done': '{skill}: hecha.', 'strip-soon': '{skill}: resuelto por tu cuenta.',
-    'strip-go': 'Ábrela en tu árbol', 'strip-go-aria': 'Abrir {skill} en tu árbol',
+    'strip-go': 'Ábrela en tu árbol', 'strip-go-aria': 'Abrir «{skill}» en tu árbol',
     'strip-more': 'Más sobre este problema', 'next-win': 'Siguiente problema',
     'tree-came-up': 'Salió en esta visita', 'tree-came-row': '{label}: {times}, {fixed}.',
     'tree-came-once': 'una vez', 'tree-came-n': '{n} veces',
@@ -19927,6 +19969,7 @@ html { scrollbar-gutter: stable; }
     'mission-banner': 'Misión: {branch}. Resuélvelo sin pistas para despegar.',
     'mission-banner-hint': 'Una pista termina este intento, y luego puedes intentar el lanzamiento otra vez.',
     'mission-banner-hint-new': 'Una pista termina este intento, y el próximo intento es un problema nuevo.',
+    'tree-full-name': 'Nombre completo:',
     'tree-nickname': 'Apodo:',
     'nick-found-combine-like-terms': 'Bahía de orden',
     'nick-found-distribute': 'Repartidor de combustible',
@@ -19972,10 +20015,11 @@ html { scrollbar-gutter: stable; }
     'tree-needs': 'Necesita antes', 'tree-opens': 'Abre',
     'tree-needs-above': 'Las habilidades que faltan están arriba.',
     'tree-needs-none': 'Nada. Es una habilidad de inicio.', 'tree-opens-none': 'Nada más. Ninguna habilidad sigue a esta.',
-    'tree-go-aria': 'Ir a {name} en el árbol',
+    'tree-go-aria': 'Ir a «{name}» en el árbol',
     'tx-bar-aria': 'Busca una habilidad', 'tx-panel-aria': 'Sobre esta habilidad',
     'tx-search': 'Busca una habilidad', 'tx-search-try': 'Intenta «pendiente» o «factorizar»', 'tx-search-list': 'Habilidades que coinciden', 'tx-search-none': 'Ninguna habilidad coincide. Intenta con una palabra más corta.',
-    'tx-search-help': 'Escribe parte del nombre de una habilidad. Presiona Enter para ir a la primera, o la flecha hacia abajo para elegir una.',
+    'tx-search-near': 'Nada coincide exactamente. Estas son las más parecidas:', 'tx-search-region': 'toda la región', 'tx-search-count': 'Resultados: {n}.',
+    'tx-search-help': 'Escribe un tema con tus palabras. Presiona Enter para ir a la primera, o la flecha hacia abajo para elegir una.',
     'tx-show-soon': 'Mostrar las que llegan pronto',
     'tx-map': 'Mapa del mundo',
     'tx-card-done': '{n} de {total} hechas', 'tx-here': 'Estás aquí', 'tx-today': 'Empieza aquí hoy', 'you-all': 'Terminaste todas las habilidades de tu mapa.', 'here-other': 'Con este problema practicas', 'tx-lit': '{n} iluminadas', 'tx-open-region': 'Abre esta región.', 'tx-ground': 'Todo empieza aquí.',
@@ -19998,7 +20042,7 @@ html { scrollbar-gutter: stable; }
     'tx-goal-set': 'Elegir como meta', 'tx-goal-clear': 'Meta elegida: quitarla', 'tx-goal-said': 'Meta elegida. Su camino está iluminado y en la lista de abajo.', 'tx-goal-cleared': 'Meta quitada.',
     'tx-route': 'Camino a esta meta: {n} pasos, en orden',
     'tx-route-one': 'Camino a esta meta: 1 paso',
-    'tx-practiced': 'Lo que acabas de practicar', 'tx-mini-aria': 'Mapa de {branch}. {skill} está iluminada.',
+    'tx-practiced': 'Lo que acabas de practicar', 'tx-mini-aria': 'Mapa de {branch}. «{skill}» está iluminada.',
     'branch-foundations': 'Bases (grados 6–8)', 'branch-number': 'Números y raíces', 'branch-expressions': 'Expresiones y polinomios',
     'branch-linear-equations': 'Ecuaciones y desigualdades', 'branch-systems': 'Sistemas', 'branch-functions': 'Funciones',
     'branch-linear-functions': 'Rectas y gráficas', 'branch-exponential': 'Crecimiento y decaimiento', 'branch-sequences': 'Patrones y sucesiones',
@@ -20012,7 +20056,7 @@ html { scrollbar-gutter: stable; }
     'method-complete-square': 'completando el cuadrado', 'system-label': 'el sistema:', 'system-and': ', ',
     'sr-ok': 'Este paso está bien', 'sr-side': 'Cálculo aparte, separado de tus pasos', 'sr-wrong': 'Este paso necesita otra mirada',
     'sr-unreadable': 'No se pudo leer esta línea', 'sr-unchecked': 'Todavía sin revisar',
-    'placeholder-first': 'Primero, como 7x = 28', 'placeholder-word': 'Una ecuación con {v}', 'placeholder-next': 'Siguiente paso',
+    'placeholder-first': 'Primero, como 7x = 28', 'placeholder-word': 'La historia en matemáticas, con {v}', 'placeholder-word-short': 'En matemáticas, con {v}', 'placeholder-next': 'Siguiente paso',
     'placeholder-ineq': 'Primero, como 4x < 24', 'placeholder-expr': 'Primero, como 4x + 3', 'placeholder-num': 'Primero, como 8 − 3', 'placeholder-factor': 'Primero, como 3(x + 2)',
     'placeholder-word-num': 'Cálculo de la historia', 'placeholder-word-expr': 'Una expresión con {v}',
     'placeholder-point': 'Un punto, como (x, y)', 'placeholder-number-line': 'Un número a marcar',
@@ -20093,6 +20137,10 @@ html { scrollbar-gutter: stable; }
     'next-problem': 'Probar otro problema', 'fb-partly': 'Casi. ', 'fb-not': 'Todavía no. ',
     'explain-offline': 'Escribe tu razón y compárala con tus apuntes de clase.', 'explain-empty': 'Primero escribe una oración.',
     'ready-t': 'Un paso por línea', 'ready-b': 'Luego presiona Revisar mi trabajo. Cada línea se lee en orden, desde la línea 1.',
+    'check-hint-key': 'Ctrl+Enter revisa tu trabajo.',
+    'how-keys': 'Con el teclado, Enter abre una línea nueva y Ctrl+Enter revisa tu trabajo. Para quitar una línea, bórrala y luego presiona Retroceso.',
+    'fold-picture': 'Dibujo de la línea {n}', 'fold-picture-problem': 'Dibujo del problema', 'quote-problem': 'Problema', 'note-after': 'mira aquí después', 'ex-here': 'Mira este paso',
+    'help-from-last': 'Ayuda de tu última revisión', 'help-put-away': 'La solución completa se guarda mientras escribes.',
     'stale-t': 'Cambiaste tu trabajo', 'stale-b': 'Presiona Revisar mi trabajo cuando quieras.', 'problem-t': 'Revisa el problema',
     'lead': 'Tu trabajo hasta la línea {n} está bien. ',
     'why-false': 'La línea {n} no es una afirmación verdadera.', 'why-dead': 'La línea {n} es verdadera, pero no te ayuda a encontrar un valor.',
@@ -20100,6 +20148,7 @@ html { scrollbar-gutter: stable; }
     'why-follow': 'La línea {n} no sale de {p}.', 'why-excluded': 'La línea {n} incluye un número que no funciona en el problema original.', 'why-undefined': 'La línea {n} tiene un lado que no da un número, como una división entre 0.', 'wrong-t': 'La línea {n} necesita otra mirada', 'wrong-end': ' Arregla esa línea y revisa otra vez.',
     'unread-t': 'Todavía no puedo leer la línea {n}', 'unread-default': 'Busca un error al escribir.', 'unread-end': ' Luego revisa otra vez.',
     'incomplete-t': 'Hasta ahora, todo bien', 'incomplete-default': 'Todos los pasos están bien hasta ahora. Sigue adelante.',
+    'incomplete-line': 'La línea {n} está bien.', 'incomplete-next': 'La línea {n} está bien. Escribe tu siguiente paso en la línea {m}.',
     'done-t': 'Todos los pasos están bien', 'done-sys-one': 'Encontraste {a} y {b}, así que lo resolviste.',
     'done-sys-special': 'Dijiste qué tipo de respuesta tiene el sistema, así que lo resolviste.',
     'done-factor': 'Está factorizado, y con eso terminaste.', 'done-simplify': 'Está simplificado del todo, y con eso terminaste.',
@@ -20126,7 +20175,7 @@ html { scrollbar-gutter: stable; }
     'photo-check-unclear': 'Revisa que cada línea sea igual a tu hoja (algunas líneas dicen “Difícil de leer en la foto”). Luego presiona Revisar mi trabajo.',
     'photo-stopped': 'Detenido.', 'photo-back': 'Volvieron tus líneas escritas.', 'photo-back-sample': 'Volvió el trabajo de ejemplo.',
     'photo-cut': 'Solo las primeras {n} líneas de la foto caben en la hoja. Revisa que cada una sea igual a tu hoja y luego agrega las demás.',
-    'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página.',
+    'no-math': 'El revisor de matemáticas no cargó. Revisa tu conexión a internet y vuelve a cargar la página, o dile a tu maestra o maestro: la red de la escuela puede estar bloqueándolo.',
     'no-math-reload': 'Volver a cargar la página',
 
     'pic-kind-1': 'Términos numéricos', 'pic-kind-x': 'Términos con {letter}', 'pic-kind-x2': 'Términos con {letter} al cuadrado',
@@ -21152,7 +21201,7 @@ html { scrollbar-gutter: stable; }
     'nm-picks': 'Tus elecciones para la línea {n}:',
     'nm-picks-whole': 'Tu lista para todo el problema:',
     'nm-none-yet': 'Todavía no elegiste una habilidad.',
-    'nm-remove-aria': 'Quitar {skill} de la lista',
+    'nm-remove-aria': 'Quitar «{skill}» de la lista',
     'nm-add': 'Agregar otra',
     'nm-add-note': 'Toca una habilidad más en el árbol. Úsalo cuando una línea hace dos cosas a la vez.',
     'nm-next': 'Siguiente paso',
@@ -21160,7 +21209,7 @@ html { scrollbar-gutter: stable; }
     'nm-back-step': 'Volver un paso',
     'nm-used-again': 'Usada otra vez',
     'nm-used-row': 'Usadas en este problema:',
-    'nm-used-aria': 'Usar {skill} otra vez para la línea {n}',
+    'nm-used-aria': 'Usar «{skill}» otra vez para la línea {n}',
     'nm-whole-note': 'Agrega una habilidad que usaste en tu cabeza: tócala en el árbol. Quita las que no encajen.',
     'nm-check': 'Revisar mis habilidades',
     'nm-back-work': 'Volver a mi trabajo',
@@ -21207,6 +21256,8 @@ html { scrollbar-gutter: stable; }
     'own-ex-2': 'Simplifica 2(x + 4) − x',
     'own-ex-3': 'Factoriza x^2 + 5x + 6',
     'own-ex-use': 'Usar esta forma',
+    'own-note-story': 'Eso parece un problema verbal. Escribe la ecuación de la historia y ponla aquí.',
+    'own-note-verb': 'Empieza con Resuelve, Simplifica o Factoriza.',
     'own-or': 'o',
     'own-photo': 'Toma o sube una foto de tu problema',
     'own-photo-read': 'Leer mi problema',
@@ -21468,6 +21519,8 @@ html { scrollbar-gutter: stable; }
     'gd-lab-endpoint': 'Extremo', 'gd-lab-open': 'Punto abierto', 'gd-lab-closed': 'Punto cerrado', 'gd-lab-axis': 'Eje de simetría', 'gd-lab-asymptote': 'Asíntota',
     'gd-wrote': 'Línea {n} escrita: {line}.', 'gd-need-empty': 'Primero pon un punto en la cuadrícula.', 'gd-need-two': 'Primero pon dos puntos para la línea.',
     'gd-cleared': 'La cuadrícula está vacía.', 'gd-cleared-line': 'La recta numérica está vacía.', 'gd-need-empty-line': 'Primero pon un punto en la recta numérica.',
+    'gd-unwritten': 'Pusiste {n} puntos en la cuadrícula. Presiona {btn} para agregarlos.', 'gd-unwritten-1': 'Pusiste 1 punto en la cuadrícula. Presiona {btn} para agregarlo.',
+    'gd-unwritten-line': 'Pusiste {n} puntos en la recta numérica. Presiona {btn} para agregarlos.', 'gd-unwritten-line-1': 'Pusiste 1 punto en la recta numérica. Presiona {btn} para agregarlo.',
     'gd-grid': 'Una cuadrícula con x de {xmin} a {xmax} e y de {ymin} a {ymax}.', 'gd-grid-step': 'Un cuadro mide {xs} de ancho y {ys} de alto.',
     'gd-numline': 'Una recta numérica de {xmin} a {xmax}.', 'gd-numline-step': 'Cada marca vale {xs}.',
     'gd-grid-plain': 'Una cuadrícula para tu gráfica.', 'gd-numline-plain': 'Una recta numérica para tu gráfica.',
@@ -21680,7 +21733,7 @@ html { scrollbar-gutter: stable; }
       'rg-end-practice-h': 'Skills to practice',
       'rg-end-practice-none': 'Nothing to practice from this set.',
       'rg-end-practice-none-yet': 'No questions answered yet, so nothing to practice.',
-      'rg-end-go': 'Open {skill} on your tree',
+      'rg-end-go': 'Open “{skill}” on your tree',
       'rg-end-credits': 'You earned {earned} of {of} credits. On recent Regents, about {one} in {outOf} credits was enough to pass.',
       'rg-end-partial': 'Partial work earns credits too. Write what you can on every part.',
       'rg-end-teacher-one': 'Your teacher checks 1 more credit.',
@@ -21780,7 +21833,7 @@ html { scrollbar-gutter: stable; }
       'rg-end-practice-h': 'Habilidades para practicar',
       'rg-end-practice-none': 'Nada que practicar de esta serie.',
       'rg-end-practice-none-yet': 'Todavía no respondiste ninguna pregunta, así que no hay nada que practicar.',
-      'rg-end-go': 'Abrir {skill} en tu árbol',
+      'rg-end-go': 'Abrir «{skill}» en tu árbol',
       'rg-end-credits': 'Ganaste {earned} de {of} créditos. En los Regents recientes, cerca de {one} de cada {outOf} créditos alcanzó para aprobar.',
       'rg-end-partial': 'El trabajo parcial también gana créditos. Escribe lo que puedas en cada parte.',
       'rg-end-teacher-one': 'Tu maestra o maestro revisa 1 crédito más.',

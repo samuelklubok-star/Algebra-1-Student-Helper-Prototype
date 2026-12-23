@@ -37,7 +37,17 @@
     // student was last in (into the empty line under it, or into a new line), fully selected; false takes the item away.
     sheet: { copyLine: true },
     // K18: "Try a different problem" shows after this many flagged Checks on the same spot (and at every ladder's end)
-    help: { differentAfter: 2 },
+    // Step Q7: `keepAfterEdit`: the hints and the picture on screen stay, read only, while the work is edited after a
+    // Check, under "Help from your last check", until the next Check (the verdict and every line's mark still go at the
+    // first key); so do the panels of "What's next?" and "See an example". false: the first key clears them all, as before
+    help: { differentAfter: 2, keepAfterEdit: true },
+    // step Q1. `own.storyWords`: a problem typed under "My own problem" that the checker can't read, with at least this many
+    // words and no math in it, is told to be a word problem (src/app.js ownShape). `grid.askAgainMs`: after Check has said
+    // that points on the grid are not on a line yet, a second press this soon is the same press (a double click).
+    // `picker.poolFirst`: a kind of problem with only generated problems open shows this many of them at once.
+    own: { storyWords: 5 },
+    picker: { poolFirst: 4 },
+    grid: { askAgainMs: 600 },
     // the math keyboard: the keys a phone shows first (the rest behind "More keys"); wider than `phoneMaxPx`, every key shows
     // `checkupFirst`: the fewer keys the check-up's final-answer box shows first at every width (the rest behind "More keys");
     // `checkupIneq` (step Q9): the ones it adds on an inequality question, all four signs, so none points at the answer
@@ -57,7 +67,8 @@
     // worked example for that slip (the hint ladder's rung 3) must show this move: a plain-numbers slip on a
     // distributing problem gets an example that puts like terms together, not one that only distributes and undoes.
     slipMoves: { 'combine-numbers': ['combine-like-terms'] },
-    ai: { hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
+    // Step Q7: `waitMs`: how long the page waits for each kind of request before it goes on without the coach
+    ai: { waitMs: { hint: 10000, explain: 20000, example: 30000, transcribe: 30000 }, hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
     // the example in the answer box of the check-up, the unlock check and the "Quick review" ("Like x = 2.5"), ONE per
     // question shape ({v} is the question's letter). It is chosen by the shape alone, never by the answer, so it can
     // never hint at the answer by changing; each is a value no question in the bank or the check-up items has as its
@@ -305,6 +316,8 @@
     //  - finish: when the target skill has no attempts yet, practice problem 1 is a "Finish" problem, line 1 done for
     //    the student from the problem's own solution; only a problem whose solution has at least `minLines` lines
     //    (and whose line 1 the math engine calls right and not finished) can be one.
+    //  - plainFirst (step Q1): the practice problems without a story come before the ones with one, and a new skill's
+    //    "Finish" problem is a plain one when the skill has one (a story asks for its equation first). false: by level only.
     //  - exit, "One more on your own": the question is decided on its first Check.
     //      ask: 'once' = Check is never switched off; a first press with no "How sure are you?" pick asks once and
     //        checks nothing; the next press checks anyway. 'required' = no check until she picks; 'optional' = never asks.
@@ -413,6 +426,7 @@
       targetStatuses: ['open', 'working'],
       levels: { practice: [1, 2, 2, 3], exit: 2, mixed: 2 },
       finish: { minLines: 2 },
+      plainFirst: true,
       exit: { ask: 'once', unfinishedTries: 1, guessable: 'last',
         hide: ['hint', 'example', 'whats-next', 'whats-next-idle', 'explore', 'picture-cards', 'coach', 'find'],
         keep: ['glossary', 'read-aloud'] },

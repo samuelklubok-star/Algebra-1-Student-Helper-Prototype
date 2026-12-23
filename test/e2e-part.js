@@ -2,7 +2,8 @@
  * Runs ONE part of test/e2e.js, exactly as the whole run would: "main" is the body with no section of its own, any other
  * name is one section function the whole run calls (`await usedChecks(browser);`). The parts come from reading the file
  * itself, so a new section is a part by itself and nothing has to be listed twice; a call this file does not recognise
- * stays in "main", so no check can fall between two parts. test/e2e.js is read and compiled in memory under its own path;
+ * stays in "main", so no check can fall between two parts. A section that only calls other sections (`fixes2026Checks`) is
+ * a group: each of its sections is a part. test/e2e.js is read and compiled in memory under its own path;
  * nothing is written.
  *
  *   node test/e2e-part.js --list          the parts, as JSON
@@ -15,7 +16,21 @@ const fs = require('fs'), path = require('path'), Module = require('module');
 const FILE = path.join(__dirname, 'e2e.js');
 const CALL = /^\s*await (\w+)\(browser\);\s*(\/\/.*)?$/;   // a section's call on a line of its own
 
-/** The parts of a browser test file: { lines, start (the last `E2E_ONLY ===` line), calls: [{ line, name }], names }. */
+// a section whose body is nothing but calls of other sections, one a line: their names; else null
+function group(lines, defined, name) {
+  const at = lines.findIndex((l) => new RegExp('^(async )?function ' + name + '\\(').test(l)), names = [];
+  if (at < 0 || !/\{\s*$/.test(lines[at])) return null;
+  for (let i = at + 1; i < lines.length; i++) {
+    if (lines[i] === '}') return names.length ? names : null;
+    const m = CALL.exec(lines[i]);
+    if (m && defined.has(m[1])) names.push(m[1]);
+    else if (!/^\s*(\/\/.*)?$/.test(lines[i])) return null;
+  }
+  return null;
+}
+
+/** The parts of a browser test file: { lines, start (the last `E2E_ONLY ===` line), calls: [{ line, name }] (what the whole
+ *  run calls), names (the parts: a group's own sections in its place) }. */
 function read(text) {
   const lines = text.split('\n');
   let start = -1;
@@ -27,7 +42,7 @@ function read(text) {
     const m = CALL.exec(lines[i]);
     if (m && defined.has(m[1]) && inMain(lines, start, i)) calls.push({ line: i, name: m[1] });
   }
-  const names = calls.map((c) => c.name), twice = names.filter((n, k) => names.indexOf(n) !== k);
+  const names = [].concat.apply([], calls.map((c) => group(lines, defined, c.name) || [c.name])), twice = names.filter((n, k) => names.indexOf(n) !== k);
   if (twice.length) throw new Error('test/e2e.js calls a section twice: ' + twice.join(', '));
   return { lines, start, calls, names };
 }

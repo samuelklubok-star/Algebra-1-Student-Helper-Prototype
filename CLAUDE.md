@@ -271,6 +271,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   never remembers students between visits). Thresholds: the `clicked` section. UMD (`window.StepCheckClicked`), plain
   ES5. Tested by `test/clicked.js`.
 - `src/tree-config.js` – the one config file for the skill tree tab (T1, the page's second tab, "Practice" / "Skill tree"):
+  the switch for the short student names (`tree.shortNames`, step Q16),
   the branch order (the explorer's regions follow it), the progress rules (T2), the check-up, the unlock check, the game
   layer. UMD (`window.StepCheckTreeConfig`), plain ES5. Part A: the tab is the explorer's student mode (below); the old
   canvas `src/tree.js` and `test/tree.js` were removed (nothing used them; their checks live on in `test/tree-explorer.js`
@@ -291,7 +292,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   ties by the branch order; none from Ground work) laid out with a lane wherever a road passes a tier, so no road crosses
   another or runs under a card), `light()` (a skill's needs and opens, a goal's `route()`, a problem's skills and the
   route under them, a standard's skills), the audit flags (`off-branch`, `mistake-not-listed`, the note
-  `mistake-from-below`, `no-main-problem`), standards coverage, `filter()`, `search()`, `miniMap()` ("What you just
+  `mistake-from-below`, `no-main-problem`), standards coverage, `filter()`, `search()` / `find()` (the student's
+  "Find a skill", step Q11, below) and `searchNames()` (the audit page's own search, by names and ids), `miniMap()` ("What you just
   practiced"), `studentStates()` (labeled example progress through the real `src/progress.js` rules and `src/game.js`
   `path()`), `notesText()`, `parseHash()` (#map, #branch-…, #skill-…, #problem-…, #standard-…), and `mount(doc, data)`,
   the only DOM code. Notes live in memory and are copied only on request; nothing is stored or sent; no clock. Every number,
@@ -315,6 +317,19 @@ this one describes the layout at more length, file by file. If they disagree, th
   tools: the page's `tools()` node, then the search), `.te-zone` (a region's head, its note, the light note's slot)
   and `.te-body` (`.te-stage`, the drawer `#te-panel`)); `renderView` holds the section's height while it is drawn
   again, so the page never gets shorter for a moment (never rely on scroll anchoring: the browser checks turn it off).
+  Step Q11: `find(M, text, max)` reads what a student types word by word → `{ ids, regions, near }`: each word against the
+  names (long and short, both languages), the description, the region's name and the list of other words
+  (`find.synonyms` in `src/tree-explorer-config.js`: `say` / `skills`, real ids or `#region`, one list for both languages), by the
+  word itself, another form of it (a small stemmer for each language), its start, a longer relative or one letter off;
+  math by its shape ("2x+3=11"). `near: true` means no skill has every word, and the ids are only the closest ones: the
+  box says so (`tx-search-near`), and Enter then goes to the first of them and opens nothing. `search()` is `find().ids`,
+  empty when only near. Every weight and limit is in `find`. `test/tree-explorer.js` holds the table of real searches (115
+  English, 112 Spanish: each must show its skill among the first three) and fails for a line of the list that is not needed:
+  add a search to the table before adding a word to the list. Under 600 px tall and 1000 px wide the student's drawer
+  covers the window (`src/tree-explorer.css`: only the Close row sticks) and is a dialog while it does (`coversAll`,
+  `drawerRole`, `drawerTab` in `mount`: Tab goes round inside it). "Line 1" in the note and the lines of a worked example take a
+  44 px tap through a see-through `::before` (`.go-line`, `.lost-line` in `src/style.css`). Tested by `test/e2e.js`
+  (`E2E_ONLY=access`).
   The world map is tier rows of cards at every width (`studentMap`, `studentCard`: `.te-tier.te-trail` with an `h4`,
   `button.te-card[data-unit][data-state]`, its bar, count and chips; no roads and no second list for phones), a
   skill is `studentNode` (`.te-node` > `button.te-skill.tree-node` with `.te-skill__disc`, `__name`, `__state`,
@@ -496,9 +511,9 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`src/steps-config.js` `asking.where: ['word']`, `asking.proof.on: false`; word problems keep theirs).
   (3) `progress.practiceOpenOnly` (true; false brings back the older picker): on the full page practice comes only from
   skills open on the tree (`skillOpenNow`: open, working, done, refresh; `problemOpen` by the main skill): `topicList`
-  (non-link) filters, `openTopics` drops a kind with none open (the one on screen keeps its pill), `#pk-waiting`
-  (`pk-waiting`, `pk-waiting-none`) says more open later, `walkList` never walks a locked skill and `nextProblem` falls
-  back to the picker, `practiceSkill` on a locked skill selects it on the tree, `fmOffered`, `whichOffered` /
+  (non-link) filters, `openTopics` drops a kind with none open (the picker then opens on another kind, step Q1 below),
+  `#pk-waiting` (`pk-waiting`, `pk-waiting-none`) says more open later, `walkList` never walks a locked skill and
+  `nextProblem` goes to the path (step Q1), `practiceSkill` on a locked skill selects it on the tree, `fmOffered`, `whichOffered` /
   `whichUnlocked` (`whichClosedSkill`, `wm-locked-tree`), `pathOffered` / `pathLevelsOpen` (the path's levels when it
   starts), `exploreEligible` and the Regents set's items (`rgPreview`, so "Mix in every topic" never pulls a locked skill)
   follow it; `pickerFresh` draws the picker again when the open skills change (Practice's tab, a skill finished). A
@@ -536,6 +551,38 @@ this one describes the layout at more length, file by file. If they disagree, th
   (`givenGraph`, the engine's `named` points and `graph.window.named`) numbers every line and marks only points the
   problem's words name; `numberLine`'s `lesson`. The session's and the check-up's walk is checked and photographed with NO
   opt-out: `E2E_ONLY=shipped` (part of `trail`), `checkup-…` / `session-…` of `scripts/design-shots.js`.
+- Step Q1, no dead ends in the first ten minutes (`docs/quality-audit.md` states-feedback-1, first-run-3, first-run-10,
+  states-feedback-6, other-modes-3, other-modes-9, student-persona-12; all in `src/app.js` unless said). Rules: Next
+  always goes somewhere, Check never writes a line for the student, and the focus is where the next key press belongs.
+  (1) Next: with no open problem of its kind left (the opening sample), or every problem of the skill done,
+  `nextProblem` calls `pathOpen(key)`: `pathNext1()` (the skill `youNow()` names, then `gamePath()`, then any open one;
+  its problem from `skillProblem(id, {plain, skip})`, which `practiceSkill` uses too: a plain problem before a story
+  while the skill has no solve yet), opened by `coreOpen(id, { went })`. `state.went` is the one line `#went-note` under
+  the problem (`pk-went`, `pk-went-on`), part of line 1's description, gone with the next new work. `pickTopic()` is the
+  kind of problem the PICKER shows, never the one on the sheet (`state.topic`): use it for anything drawn in the picker;
+  `selectProblem(id, topic)` moves the sheet. A kind with only pool problems open shows its first `picker.poolFirst`.
+  (2) The grid: `gdAsk()` runs before anything else in `runCheck`: points no line has yet get `gd-unwritten…` in the
+  grid's status, as the description of "Write this line", which takes the focus; nothing is checked and no try is counted.
+  With lines on the sheet it is said once for the same points (`grid.askAgainMs` guards the double click). A table told in
+  words is drawn: `tableIn(text)` and `textTable(T, opts)` in `src/visuals.js` (the numbers as the problem writes them),
+  `gdTable` on Practice, `gdGivenFigs` in the check-up.
+  (3) A check-up question's focus is in `#qc-answer`, whose description is the whole screen in order (`qc-end-note`,
+  `qc-head`, `qc-problem`, `qc-prompt`): put a new line of that screen in it too. Cards keep the focus on their heading.
+  (4) After the student's own Check with every line right and more to do, `nextLineFor(r)` puts the empty next line there
+  (not on the core page, and not while the picture helper is open), `nextLineFocus(i)` gives it the focus with the card in
+  the same window, and `nextLineWords(r)` says `incomplete-next`, or `incomplete-line` and what the engine says is missing. An empty line is no change to the work:
+  `lastWritten()` is the line everything else goes by (`marginRow`). The page's own check of a line done for the student
+  (`state.pageCheck`: Like terms practice, a Finish problem) keeps its card under the line to write and the engine's
+  words. On a session's last question `ssExitCheck` adds the
+  line too when the work is right and not finished; the focus stays on the note that says so and nothing is marked.
+  (5) `ownNote(P, text)`: `ownShape` tells a story (`own.storyWords` words, no math) and "find x: …" from a slip in the
+  math; only the first two get the fixed notes `own-note-story` / `own-note-verb`. (6) `placeholder-word` says "The story
+  as math, with {v}"; on a phone (`narrowSheet`) `placeholder-word-short`, so the letter is never cut off.
+  (7) `session.plainFirst` (`src/steps-config.js`): `src/session.js` `plan()` asks a skill's plain problems before its stories, the Finish problem too when a plain one is long enough. Tested by `test/session.js`,
+  `test/visuals.js` and `test/e2e.js` (`E2E_ONLY=dead-ends`, `open-only`, `quick`, `own`, and the walk with no opt-out in `trail`).
+- `scripts/live-page.js` – the page to publish at the live link: `dist/algebra-step-checker.html` with the outer HTML around
+  it (`wrap()`), written to a file outside the repository. Node only; it publishes nothing. The steps are in
+  `docs/handoff.md`, "How the live page is published". Tested by `test/build.js`.
 - `src/unlock.js` – the unlock check for a locked skill (small steps, part 2, section 6): `plan(cat, state, id, {items, used,
   problems})` (the target, then its prerequisites not done, nearest first; questions from the check-up item pool, the keys
   asked skipped on a retake), `next()`, `question()`, `answer()`, `stop()`, `result()` (passed when every target question
@@ -639,6 +686,37 @@ this one describes the layout at more length, file by file. If they disagree, th
   `es.mistakes` and an `mt-` phrase in both languages, and `find.notChoices` when its label is wide. Tested by
   `test/run.js`, `test/visuals.js`, `test/examples.js`, `test/steps.js`, `test/brief.js`, `test/slip-families.js`
   (two more families) and `E2E_ONLY=fixes-slips` (the "Step Q3" block).
+- Step Q7, help opens where the student can see it and survives an edit (`docs/quality-audit.md` practice-laptop-2,
+  help-4, practice-phone-4, accessibility-2, accessibility-5, practice-laptop-8, help-9, robustness-7,
+  states-feedback-11). The full page only; the core page (`coreOn()`) keeps what it did.
+  (1) Kept help (`help.keepAfterEdit` in `src/steps-config.js`, default true; false is the clearing of before): the first
+  edit after a check withdraws the verdict and every line mark, as it always did, and what the coach had shown stays,
+  read only, under "Help from your last check" (`help-from-last`) until the next Check. `helpStays()` says what may
+  stay, `helpKeepWhileEditing` arranges the box without making the hints again (so nothing is read twice), and
+  `helpKeptSync` asks again at every edit. No ladder, no hint button, no flip, no thinking row in it. A hint stays only
+  while its words are still no line's answer: `src/brief.js` `fixEdited(S, text, r, lines, opts)` is `fixIn` for the
+  sheet as it is now, at the first line that changed (a hint that quoted line 1 goes once line 1 is changed or taken
+  away, and comes back with it). `onSheet` in `tellsFix` reads a quote as math of its own ("8x + 4 = 20" is not in
+  "18x + 4 = 20"). Hint 5 is put away at the first key (`help-put-away`) and is back with the next Check; a picture
+  stays while the line it was drawn from is as it was (`pictureStays`). A kept hint records nothing: no help event, no
+  class message, no new `hints_already_given`. The session's hide list (`ssHides`) wins over it. `state.noteAt` is the
+  line the note stays beside.
+  (2) In view: `exampleLand` / `panelInView` put a help panel's top at 16 px when it does not fit; `picFold` makes the
+  coach's picture one line (`.pic-fold`, a button) while an example or "What's next?" is open or an example rung is in
+  the ladder; `pmLand` runs `hintBesideLines` after every hint, and hints 3 and 4 start with `hintQuote` (the line before
+  and the flagged line) when the two lines cannot share the window with the hint; `noteFit` / `checkPlace` do the sums
+  with the pinned Check in them. An `is-after` row says `note-after` ("look here next"). "See an example" and "What's
+  next?" open on edited work too ("What's next?" goes when the line it starts from is changed: `nextStays`).
+  (3) Keyboard: Ctrl+Enter or Cmd+Enter in a line is Check (`onLineKey`; the tip `check-hint-key` shows from 40rem up);
+  after a Check of the student's own that flags a line the focus is on the "Line n" button in the note's heading
+  (`slipFocus`); `.row-del` has `tabindex="-1"` and keeps its name, and the keyboard way to take a line away is
+  Backspace in an empty line, said once in `#how-keys`. The check row is sticky from 40rem up while the sheet is taller
+  than the window (not in a session, which has its own rule).
+  (4) The AI example is drawn by `exampleCard`, like every other one; `slipStep` marks the step whose move is the slip's
+  ("Look at this step", `ex-here`) and the picture, if any, is of the line that step starts from.
+  (5) `AI.json` gives every coach request a time limit of the page's own (`ai.waitMs`, by task; `aiTimed`); past it the
+  caller gets `{ code: 'timeout' }`, the fallback that was there. Stop still answers at once.
+  Tested by `E2E_ONLY=inview`, `test/brief.js` (the "Q7" checks) and `test/examples.js`.
 - Keeping progress (trial step 4, `src/app.js` near the save code): "Have a save code?" on the Practice tab (`#pr-save`,
   `prSaveRender`, `prSaveLoad` through the tree box's `loadCode`; a closed `details` above "Pick a problem", until a code
   is loaded (it stays through the visit, so a Check moves nothing above line 1); the `prs-sum` key and the save box's words) and the
@@ -1579,7 +1657,8 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `test/check.js`, `test/e2e-part.js`, `test/check-selftest.js` – `npm run check` in parts (December 2026): every file of
   `test/all.js` and every part of `test/e2e.js`, one less than the cores at a time (at most 4), the longest first. A browser
   part is one section function the whole run calls on a line of its own (`await usedChecks(browser);`), read from the file,
-  so a new section is a part by itself; everything else is the part "main". A part that fails runs once more alone to help
+  so a new section is a part by itself (a section that only calls other sections, like `fixes2026Checks`, gives each of
+  them); everything else is the part "main". A part that fails runs once more alone to help
   find the cause and still counts as a failure. One after another they no longer fit in GitHub's 60 minutes. A new long
   section can go in the `LONG` list, so it starts early. `test/check-selftest.js` proves the parts are the whole.
 - `test/cases.js`, `test/run.js`, `test/terms-check.js` – engine tests (terms-check.js
@@ -1955,7 +2034,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   the same solves inside and outside a session giving the same save code, XP, teacher rows and five-field class
   messages, Spanish, 320 px, dark, forced colors, nothing stored or sent).
 - `test/aria/`, screen readers (six improvements, Part 4, item 7b; `test/e2e.js` section 4ac, `E2E_ONLY=aria`, about 15
-  seconds): 27 YAML files (step R5 added `1-solved`, the solved band, and `6-session-closing`; step R6 the notes at the top of a session's sheet, `6-session-practice-note` and `6-session-one-more-notes`; step R7 added `3-you-are-here`, the strip over the map, and recorded flow 3 again), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
+  seconds): 28 YAML files (step Q1 added `1-so-far`, the empty next line after "So far, so good"; step R5 added `1-solved`, the solved band, and `6-session-closing`; step R6 the notes at the top of a session's sheet, `6-session-practice-note` and `6-session-one-more-notes`; step R7 added `3-you-are-here`, the strip over the map, and recorded flow 3 again), one per snapshot, named for its flow (1 type a problem and check it, 2 the hint ladder, 3 the
   tree's world map and one region, 4 a quick check-up card and its question, 5 "Find the mistake", 6 "Today's
   session", 7 a Regents-format question, 8 the teacher's card). Each is `locator.ariaSnapshot()` of the smallest region
   that holds the flow (plain Playwright; no `@playwright/test`), on a page with a fixed run of random numbers and a
@@ -1999,7 +2078,21 @@ this one describes the layout at more length, file by file. If they disagree, th
 - `test/real/` – real-work test set: anonymized student work in `work/*.json`
   (format and privacy rules in its `README.md`); `run.js` writes `REPORT.md`.
   No names or personal details in these files, ever.
-- `data/skills-es.json` – every skill's name and student description in Spanish (T6), shown in the skill tree tab
+- Short student names (step Q16): each skill of `data/skills.json` has a `shortName` beside its `name` (Spanish: `shortName`
+  in `data/skills-es.json`), and `tree.shortNames` in `src/tree-config.js` (default true) shows it to students. In
+  `src/app.js`, `skillName(id)` is the name a student reads (every card, button, list and sentence), `skillLong(id)` the
+  long one in the page's language (the drawer's "Full name" line, `skillLongLine`, none when both names are equal; the
+  picker of "Make a link for my class") and `skillNameEn(id)` the long English one, for everything a teacher reads (the
+  teacher's card, the tutor view, the teacher view, print keys). `src/tree-explorer.js` `model()` gives `plain` (what the card
+  says) and `name` (long, the audit page's); its search reads both names. The Teacher app keeps the long names; only its pick
+  path ("Pick what to practice → …") quotes the short ones (`pickNames`, `scripts/teacher-data.js`). The rules a short name
+  keeps are `checkShortNames` in `scripts/check-skills.js` (at most 34 characters in English and 40 in Spanish, no
+  punctuation, no teacher words, one of a kind in the whole map, never a near-twin in its region, the same math in both
+  languages); `test/skills-selftest.js` also checks that every word is one the app already uses with students and that no
+  name gives away an answer of its own problems, `test/wording.js` and `test/strings-selftest.js` the wording, and
+  `test/e2e.js` `shortNamesChecks` (`E2E_ONLY=short-names`) the page. A sentence with a skill's name in the middle puts it
+  in quotes. All pairs are the first table of `docs/skill-map-review.md`, not yet read by a teacher.
+- `data/skills-es.json` – every skill's names and student description in Spanish (T6), shown in the skill tree tab
   when the page is in Spanish (`window.StepCheckSkillMapEs`, from `build.js`); `test/strings-selftest.js` checks every
   skill is there, the math matches the English, and no banned words. The tutor view and map review stay English.
 - Small steps, part 1, section 1 (show where, then what, then practice): `StepCheck.locate(P, prevText, lineText, {fromPrev})`
@@ -2175,7 +2268,7 @@ this one describes the layout at more length, file by file. If they disagree, th
   Explanations and mastery estimates must carry skill ids when they are built (not
   yet). `data/skill-engine-notes.json` holds what the engine does with each skill.
 - `scripts/check-skills.js` validates the map and the problem tags (in `npm test`);
-  `scripts/skill-map-review.js` regenerates `docs/skill-map-review.md` (teacher review)
+  `scripts/skill-map-review.js` regenerates `docs/skill-map-review.md` (the short names, then the teacher review)
   and `docs/skill-map-engine-notes.md`. Run it after editing either data file or
   `src/problems.js`: `npm test` fails while those docs are out of date.
 - The December 2026 feel review (`docs/review-2026-12-feel.md`; 29 stacked branches `feel-1-1-…` to `feel-4-15-…`, one
@@ -2318,6 +2411,8 @@ this one describes the layout at more length, file by file. If they disagree, th
   then only skills the solution uses that aren't already prerequisites of the main
   skill. If the engine names the planted mistake, it must be a `commonMistakes` id
   of those skills or the skills under them. Then run `node scripts/skill-map-review.js`.
+- New or changed skill: give it a `shortName` in both data files (see "Short student names"), then run
+  `node scripts/skill-map-review.js` and `node scripts/tree-audit.js`.
 - New Regents practice question: add or edit a template in `scripts/regents-templates*.js` (never the JSON), in
   English and Spanish, original (never a released exam's wording, numbers, names or context). A multiple-choice
   template lists each other choice with the catalog mistake it comes from; shown work carries its `solution`, its
@@ -2348,7 +2443,7 @@ npm run check        # build + every Node test file + every browser check, in pa
                      # (first: npx playwright install --with-deps chromium)
 npm run test:e2e                               # build + browser tests only (about 15 minutes)
 E2E_ONLY=find node test/e2e.js                 # one browser section alone, after a build. The names: aria, both,
-                     # asking, cardcode, es-lines, classes, explorer, find, lost, gloss, handoff, natural, own, pacing, quick, regents, review, school, links, links-plus, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
+                     # asking, cardcode, es-lines, classes, explorer, find, lost, gloss, handoff, inview, natural, own, pacing, quick, regents, review, school, links, links-plus, dead-ends, access, print, print-more, reteach, brief, regents-day, save-line, learn, small, selfhost, guess, keep, regents-link, measure, session, shipped, size, speak, teacher-app, teacher-look, trail, used, win,
                      # usedcredit, tree-trail, tree-review, fixes and fixes-…, look-…, feel-1-1 to feel-1-5, feel-2-1 to feel-2-5, feel-3-1
                      # to feel-3-4, feel-4-1 to feel-4-15, dec-1, dec-3, dec-6, dec-7, dec-9 (the E2E_ONLY === lines near the end of
                      # test/e2e.js are the list)

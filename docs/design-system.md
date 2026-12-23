@@ -504,7 +504,9 @@ are named for their job: `--gap-1` (8 px) inside a group, `--gap-2` (16 px) betw
 sections; the page, its views and its panels use them, and each rebuilt screen moves its own gaps onto them. A written
 line is `--row` (3rem). Related things sit close, unrelated things far apart. The page keeps a 16 px side gutter and
 never scrolls sideways at 320 px with default and large text, or at 360 px with extra large text. Touch targets are at
-least 44 by 44 px.
+least 44 by 44 px. Two controls that look as small as the words they are ("Line 1" in the note, a line of a worked
+example) get that room from a see-through `::before` 44 px tall; it may lie over plain words, never over another control's
+letters, and the lines of an example keep 44 px each and a gap (step Q11, `E2E_ONLY=access`).
 
 ## Shape
 
@@ -646,6 +648,8 @@ The frame of `docs/design-mockups/c/practice.html`. The left rail of problems is
   with `--pen-soft` and its number takes the pen's color. "look again" is a pill on the amber band.
 - **Long help** ("What's next?", "See an example") opens in `#help-panel`, across the sheet under the check row. The
   coach's card holds only the verdict, the picture and the newest hint (earlier hints fold under "Earlier help").
+  A panel that does not fit under the check row opens with its top 16 px under the window's top (step Q7), and the
+  coach's picture is one line, a button with its name ("Picture of line 1", `.pic-fold`), while a panel is open.
 
 **Where the coach's card is drawn** (`marginPlace` in `src/app.js`; the card, `#feedback`, is the last part of the
 sheet in the page and no script moves it):
@@ -667,7 +671,12 @@ sheet in the page and no script moves it):
   student's own has run. At the opening on a laptop the note sits under the "You are here" card and the connector
   runs down the gap to it.
 - At 640 px and narrower the check row is pinned to the bottom of the window (`position: sticky`, so the order in the
-  page and for Tab stays), with Check as the filled button.
+  page and for Tab stays), with Check as the filled button. On a wider screen the whole row is pinned while the sheet is
+  taller than the window (step Q7): square corners and a line on top while it is pinned, the sheet's own round corners
+  when it is at its place. Focus and jumps leave room for it (`scroll-padding-bottom`).
+- *Work changed after a check* (step Q7): the card stays where it was. Its heading is "You changed your work", and
+  under the label "Help from your last check" the hints and the picture stay to be read, with no button of the ladder.
+  The marks, the notes and the underline on the lines are gone at the first key.
 
 ### The help ladder (step R4)
 
@@ -693,6 +702,10 @@ Rules of the coach's ladder:
 - **The newest hint is never folded**: not while the next one is on its way, not while a help panel is open, not
   when the same slip is checked again. Earlier hints fold under their names.
 - **Hint 4** puts the move's name on its own bold line; the sentence is the same sentence.
+- **A hint shares the window with its two lines** when they fit together; hints 3 and 4 start with a quote of the two
+  lines (`.hint-quote`: the line's name and the line as written) when they do not (step Q7).
+- **The step to look at** in an example for a slip carries the words "Look at this step" (`.ex-here`), and the picture is
+  of the line that step starts from, right under it.
 - **Which help counts** is said once, before the first hint of a problem that has no help yet: a hint or an example
   counts, the picture alone does not. The words follow `progress.done.help` in `src/tree-config.js`, which this step
   does not change; a browser check compares the two.
@@ -792,6 +805,9 @@ the card just answered with two equal answers in the place of the three. The qui
 one." only where a question follows; a warm-up card says "Good. Next card." The first card adds "No grades here. You just
 find your first skill." by the answers, and "Been here before?" with "I have a save code" under the card.
 
+**A question's focus is in its answer box** (step Q1), so what a student types lands there; a card's focus is on its
+heading. On a phone the box may bring up the on-screen keyboard: the problem and the box are at the top of the screen, above it.
+
 **One press answers one card.** The answers are at one place from card to card (on a phone the card is as tall as the
 window leaves, `qcHold`, with the answers at its bottom), so a double click would answer the next card too: for
 `diagnostic.quick.pressGuardMs` (400 ms) after a screen changes its buttons take no pointer (`.is-fresh`) and a key held
@@ -817,6 +833,12 @@ the page holds the line's place itself while the note grows (`overflow-anchor: n
 line of work or a line of words cut by the bar or by the pinned Check (`landClean`: up to 90 px, the least that clears
 both edges). A new step lands with its card
 right under the bar (`ssLand`). "Card for your teacher" waits for the closing screen.
+
+**"So far, so good" and the next line** (step Q1). After a Check with every line right and more to do, the empty next line
+is there with the focus in it, and the card beside the last checked line says both numbers ("Line 1 checks out. Write your
+next step on line 2."). The two are in one window (`nextLineFocus`). Points on the grid that no line has yet are asked
+about the same way: the grid's own status line says how many, and "Write this line" has the focus ring, after a mouse
+press too. A table the problem tells in words is drawn over the sheet as a table.
 
 **What the coach does not say yet.** A problem whose line 1 is done for the student has no card ("So far, so good") until
 a Check of their own (`quietStart`): the note at the top and the line's "Done for you" are enough. A card has a place only
