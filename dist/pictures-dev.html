@@ -439,7 +439,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .keys-show::after { content: '\25B8'; content: '\25B8' / ''; font-size: var(--t-rel-sm); }
 .keys-show[aria-expanded="true"]::after { content: '\25BE'; content: '\25BE' / ''; }
 @media (min-width: 40.01rem) and (hover: hover) and (pointer: fine) {
-  .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
+  .sheet-tools > .keys-show { display: inline-flex; align-self: center; }
   .sheet-tools:not(.keys-shown) > #keys { display: none; }
 }
 @media (max-width: 40rem) {
@@ -2045,7 +2045,7 @@ body:has(> .page--app) { background: var(--desk); }
 .page--app #lines .row:is(:hover, :focus-within) .row-del { opacity: 1; }
 @media (hover: none) { .page--app #lines .row .row-del { opacity: .55; } }
 @media (forced-colors: active) { .page--app #lines .row .row-del { opacity: 1; } }
-:root:not(.is-core) .page--app .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
+:root:not(.is-core) .page--app .sheet-tools > .keys-show { display: inline-flex; }
 :root:not(.is-core) .page--app .sheet-tools:not(.keys-shown) > #keys { display: none; }
 .page--app #view-tree .field-note, .page--app .hint-src { font-size: var(--t-xs); }
 .page--app .masthead { background: var(--night); color: var(--on-night); border-image: linear-gradient(var(--night), var(--night)) fill 0 / 0 / 0 100vmax; margin-top: calc(-1 * var(--space-3)); padding-block: var(--space-2); }
@@ -2288,7 +2288,9 @@ a { color: var(--go-ink); }
   .page--app .row-status__words::first-letter { text-transform: none; }
 }
 .page--app .sheet-tools > .sheet-more { position: relative; }
+.sheet-more:not([open]) { gap: 0; }
 .page--app .check-row { gap: var(--space-2) var(--space-3); padding-top: 0; align-items: center; }
+.page--app .check-row > .btn, .page--app .check-row__next > .btn { align-self: center; }
 .page--app #btn-check, .page--app .check-row__next .btn--primary { min-height: 3.25rem; padding-inline: var(--space-6); font-size: var(--t-md); }
 #feedback { gap: var(--space-3); margin: var(--space-4) var(--space-5) 0; padding: 0; }
 #work > #feedback:has(#feedback-body:empty):not(:has(.rg-after:not([hidden]), .tree-strip:not(:empty))) { display: none; }

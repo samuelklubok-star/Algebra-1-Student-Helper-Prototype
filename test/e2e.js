@@ -30293,7 +30293,14 @@ async function frameChecks(browser) {
     const start = $('#ss-start, #ss-keep-going');
     // cut in two by the window's own top or bottom (more than 5 px of it on each side): a line of work, a choice, a note, a control, a heading of the card
     const sliced = Array.from(scope.querySelectorAll('.find-line, .choice, .mode-note, .mode__title, .mode__step, .mode__acts > *, legend.mode__problem, input:not([type=radio]), textarea')).concat([$('header.masthead')]).filter((e) => vis(e) && !e.closest('.sr-only') && R(e).height < 170 && ((R(e).top < -5 && R(e).bottom > 5) || (R(e).top < H - 5 && R(e).bottom > H + 5))).map((e) => (e.id || e.className) + ' ' + Math.round(R(e).top) + ' to ' + Math.round(R(e).bottom));
-    return { sliced, way: $('#view-practice').getAttribute('data-way') || '', card: { l: R(card).left, w: R(card).width, t: R(card).top, b: R(card).bottom }, work: vis(work) ? { l: R(work).left, w: R(work).width, t: R(work).top } : null, joined: card !== work && vis(work), edges, cut, covered,
+    // a row's controls share one middle line, whatever their heights ("+ Add a line" with "Math keys" and "More"; "Check my work" with its two helpers)
+    const uneven = [];
+    document.querySelectorAll('#view-practice :is(.sheet-tools, .check-row, .mode__acts, .which-nav)').forEach((row) => {
+      if (!vis(row)) return;
+      const c = Array.from(row.querySelectorAll('.btn, summary, .ss-stop, .link')).filter((e) => vis(e) && !e.closest('.keys, .sheet-more__list') && e.closest('.sheet-tools, .check-row, .mode__acts, .which-nav') === row).map((e) => ({ n: e.id || e.textContent.trim().slice(0, 20), t: R(e).top, b: R(e).bottom, m: (R(e).top + R(e).bottom) / 2 }));
+      c.forEach((a, i) => c.slice(i + 1).forEach((b) => { if (Math.min(a.b, b.b) - Math.max(a.t, b.t) > 20 && Math.abs(a.m - b.m) > 1) uneven.push(a.n + ' and ' + b.n + ', ' + (Math.round((b.m - a.m) * 10) / 10) + ' px'); }));
+    });
+    return { sliced, uneven, way: $('#view-practice').getAttribute('data-way') || '', card: { l: R(card).left, w: R(card).width, t: R(card).top, b: R(card).bottom }, work: vis(work) ? { l: R(work).left, w: R(work).width, t: R(work).top } : null, joined: card !== work && vis(work), edges, cut, covered,
       filled: Array.from(document.querySelectorAll('.view:not([hidden]) .btn--primary')).filter(vis).map((b) => ({ id: b.id, inWin: R(b).top >= 0 && R(b).bottom <= H })), start: vis(start) ? start.classList.contains('btn--primary') : null,
       side: document.documentElement.scrollWidth - W, name: vis(scope.querySelector('.mode__name')) ? scope.querySelector('.mode__name').textContent.trim() : getComputedStyle($('#problem-line'), '::before').content.replace(/"/g, '').replace(/ \/ *$/, ''), kicker: $('#problem-line').getAttribute('data-kicker'), heads: Array.from(scope.querySelectorAll('.mode__title')).filter(vis).length };
   });
@@ -30435,6 +30442,8 @@ async function frameChecks(browser) {
     ok(N + ': nothing lies over the top bar, a stuck row or the pinned Check, and none of them leaves half a control', lies.length === 0, J(lies.map((x) => [x.what, x.cut, x.covered])));
     const sliced = stops.filter((x) => x.sliced.length);
     ok(N + ': no landing cuts the top bar, or a line, a choice, a note or a control of the card, in two at the window\'s top or bottom', sliced.length === 0, J(sliced.map((x) => [x.what, x.sliced])));
+    const steps = stops.filter((x) => x.uneven.length);
+    ok(N + ': the controls of one row share one middle line, on the sheet too ("+ Add a line" with "Math keys" and "More", "Check my work" with "What\'s next?" and "See an example")', steps.length === 0, J(steps.map((x) => [x.what, x.uneven])));
     const side = stops.filter((x) => x.side > 0);
     ok(N + ': no scroll sideways at any stop', side.length === 0, J(side.map((x) => [x.what, x.side])));
     const named = stops.filter((x) => (x.name || x.kicker) !== x.label || (x.kicker === null && x.heads !== 1));

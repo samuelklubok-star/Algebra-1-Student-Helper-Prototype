@@ -557,6 +557,8 @@ every control on the main screens and fails on one that does not, and holds the 
   session", a helper's own action, the "Quick review" card's start) is drawn outlined, with the same words, place and
   job, and is filled again when Check goes (`checkLook` in `src/app.js` outlines the others; it never touches Check).
   At the opening (below) Check is not on the page yet, so the "You are here" card's Start is the filled button.
+- **One middle line.** The controls of one row share one middle line, whatever their heights: "+ Add a line" with
+  "Math keys" and "More", Check my work with "What's next?" and "See an example" (outlined or underlined).
 - **After a solve, Next takes Check's place.** While the work is solved (the verdict is "checks out" and no line has
   changed since), Check is away (`#work.is-solved`: there is nothing to check) and the filled "Next problem" (in a
   session, its "Next") is the first button of the check row, where Check was, with the focus (`checkRowNext`). The

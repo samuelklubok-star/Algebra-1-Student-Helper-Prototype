@@ -552,7 +552,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .keys-show::after { content: '\25B8'; content: '\25B8' / ''; font-size: var(--t-rel-sm); }
 .keys-show[aria-expanded="true"]::after { content: '\25BE'; content: '\25BE' / ''; }
 @media (min-width: 40.01rem) and (hover: hover) and (pointer: fine) {
-  .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
+  .sheet-tools > .keys-show { display: inline-flex; align-self: center; }
   .sheet-tools:not(.keys-shown) > #keys { display: none; }
 }
 @media (max-width: 40rem) {
@@ -2602,7 +2602,7 @@ body:has(> .page--app) { background: var(--desk); }
 @media (hover: none) { .page--app #lines .row .row-del { opacity: .55; } }
 @media (forced-colors: active) { .page--app #lines .row .row-del { opacity: 1; } }
 /* (the core page keeps its own: its keys tuck away and come back when a line takes the focus) */
-:root:not(.is-core) .page--app .sheet-tools > .keys-show { display: inline-flex; align-self: flex-start; }
+:root:not(.is-core) .page--app .sheet-tools > .keys-show { display: inline-flex; }
 :root:not(.is-core) .page--app .sheet-tools:not(.keys-shown) > #keys { display: none; }
 
 /* ================================================================ second pass, item 19: no half-empty sheet
@@ -2951,7 +2951,10 @@ a { color: var(--go-ink); }
   .page--app .row-status__words::first-letter { text-transform: none; }
 }
 .page--app .sheet-tools > .sheet-more { position: relative; }
+.sheet-more:not([open]) { gap: 0; }   /* (closed, its empty list left a gap under the word, and the row was not on one line) */
 .page--app .check-row { gap: var(--space-2) var(--space-3); padding-top: 0; align-items: center; }
+/* (a row's controls share one middle line, whatever their heights; one under another on a phone, the rule there places them) */
+.page--app .check-row > .btn, .page--app .check-row__next > .btn { align-self: center; }
 .page--app #btn-check, .page--app .check-row__next .btn--primary { min-height: 3.25rem; padding-inline: var(--space-6); font-size: var(--t-md); }
 
 /* ---- the coach's card (#feedback): amber for a line to look at again, plain for any other note */
