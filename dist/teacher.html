@@ -856,6 +856,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .diag-count { font-weight: 700; color: var(--ink-2); font-size: var(--t-xs); letter-spacing: .02em; }
 .diag-problem { font-size: var(--t-lg); overflow-wrap: anywhere; }
 .diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-size: var(--t-md); min-height: 44px; }
+.diag-answer[aria-invalid="true"] { border-color: var(--warn); border-width: 2px; }
 .diag-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .diag-actions button { min-height: 44px; }
 .qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
@@ -3348,11 +3349,11 @@ a { color: var(--go-ink); }
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
     sheet: { copyLine: true },
     help: { differentAfter: 2 },
-    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
+    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'], checkupIneq: ['<', '>', '≤', '≥'] },
     guided: { nameOnly: ['add-signed', 'multiply-signed'], fromLine: true },
     slipMoves: { 'combine-numbers': ['combine-like-terms'] },
     ai: { hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
-    answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75',
+    answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75', int: '40',
       expr: '5{v} − 3', factor: '(2{v} + 1)({v} + 7)', point: '(1.5, −2.5)', system: '{v1} = 1.5, {v2} = 2.5' },
     celebrate: { on: true,
       moves: ['flip-inequality', 'zero-product', 'complete-square', 'quadratic-formula', 'add-equations', 'substitute', 'factor',

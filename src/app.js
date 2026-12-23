@@ -8147,6 +8147,7 @@
     try { ex = NX && NX.answerLike ? NX.answerLike(text) : null; } catch (e) { ex = null; }
     return ex ? { ph: t('diag-placeholder', { e: ex }), un: t('diag-unreadable', { e: ex }) } : { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
   }
+  function isIneq(text) { var k = null; try { k = NX && NX.answerKind ? NX.answerKind(text) : null; } catch (e) { k = null; } return k === 'ineq' || k === 'compound'; }
   function likeNote(note, like) { return note && note.text ? note.text : note === 'diag-unreadable' ? like.un : t(note); }
   // the expression alone on a "solve for x" question (state no-steps, review 4b-3): say to start with the letter
   function noStepsNote(text) { var P = null; try { P = S.analyzeProblem(text); } catch (e) { P = null; } return t('diag-no-letter', { v: (P && P.variable) || 'x' }); }
@@ -8456,19 +8457,33 @@
     if (action.type === 'answer' || action.type === 'rate') sndPlay('tick');   // a card answered: one soft tick, the same for every answer
     Gq.st = QK.act(Gq.Q, Gq.st, action);
     Gq.note = ''; Gq.typed = ''; Gq.again = false; Gq.endNote = false;
+    // what the line over the next card says (qcLine): the student just answered (a card or a question), or went back
+    Gq.said = action.type === 'answer' ? 'answer' : action.type === 'rate' || action.type === 'anyway' ? 'rate' : '';
     // "Back" never stops on a region's end line (it is said on the card after it, not on a screen of its own)
     if (action.type === 'back') while (Gq.st.screen.kind === 'end' && Gq.st.hist && Gq.st.hist.length) Gq.st = QK.act(Gq.Q, Gq.st, { type: 'back' });
     else qcSkipEnds(Gq);
     if (Gq.st.screen.kind === 'done') { qcFinish(); return; }
     renderQuick(true);
   }
-  // A region's end ("Thanks. On to the next one.") is no screen of its own (second pass of the redesign): the line is
-  // said on the next card (Gq.endNote), so the student presses nothing for it. The module's state goes on as before.
+  // A region's end is no screen of its own (second pass of the redesign): the next card is on a new topic, and the lines
+  // over it say so (Gq.endNote; qcLine), so the student presses nothing for it. The module's state goes on as before.
   function qcSkipEnds(Gq) {
     var ended = false;
     while (Gq.st.screen.kind === 'end') { Gq.st = QK.act(Gq.Q, Gq.st, { type: 'next' }); ended = true; }
     if (ended) Gq.endNote = true;
     return ended;
+  }
+  // The line over a card or a question, one key of src/strings.js and always one short line (step Q9), or null for "Take
+  // your time.": after a region's end the next card is on another topic, and it says why ("We try a little of each
+  // topic."; the topic's name stands over it), so a harder card after "Not sure" makes sense; a question with no card of
+  // its own (a gate or a probe) says what it is for; after a typed answer "Got it. Next one.", the same words whatever the
+  // answer was. No verdict in any of them. A note under the box ("I can't read that yet") puts the calm line back.
+  function qcLine(Gq) {
+    var s = Gq.st.screen;
+    if (Gq.note || !(s.kind === 'card' || s.kind === 'question' || s.kind === 'anyway')) return null;
+    if (s.kind === 'question' && (s.gate || s.probe) && !s.retry && Gq.said) return 'qc-helps';
+    if (Gq.endNote) return 'qc-end';
+    return Gq.said === 'answer' ? 'qc-got-it' : null;
   }
   // the Start here list: the skills from every check-up of this visit, lowest first, done ones dropped
   function qcStartHere() {
@@ -8480,6 +8495,16 @@
     return qcStartHere().filter(function (s) { var st = nodeStatus(s.id); return st === 'open' || st === 'working'; }).slice(0, qcCfg().maxStartHere);
   }
   function qcShownIds() { return qcShown().map(function (s) { return s.id; }); }
+  // the gaps the check-ups of this visit found (step Q9): skills asked and missed that are not done and not a starting
+  // point, lowest first (memory only: ids). Every one goes on the teacher card; the tree marks the ones that can be worked
+  // on now (qcGapOpen), and the done screen names at most quick.maxMissed of those, from the quick.missedUnit region only
+  function qcGaps() {
+    if (!tree.qcMissed || !progReady()) return [];
+    var starts = qcStartHere().map(function (s) { return s.id; });
+    return tree.qcMissed.filter(function (id) { return tree.cat.byId[id] && !qcIsDone(id) && starts.indexOf(id) < 0; });
+  }
+  function qcGapOpen() { return qcMode() === 'quick' ? qcGaps().filter(function (id) { var st = nodeStatus(id); return st === 'open' || st === 'working'; }) : []; }
+  function qcGapNamed() { var C = qcCfg(); return qcGapOpen().filter(function (id) { return unitOf(id) === C.missedUnit; }).slice(0, C.maxMissed || 0); }
   function qcFinish() {
     var Gq = tree.qc, Q = Gq.Q, st = Gq.st, M = treeModel();
     var res = QK.result(Q, st, { route: M ? function (x) { return TE.route(M, x); } : null });
@@ -8498,20 +8523,32 @@
     res.canThenStart.forEach(function (id) { if (F.canThen.indexOf(id) < 0) F.canThen.push(id); });
     res.ratings['new'].forEach(function (id) { if (F.newTo.indexOf(id) < 0) F.newTo.push(id); });
     var list = (tree.startHere || []).slice();
-    res.startHere.forEach(function (s) { if (!list.some(function (x) { return x.id === s.id; })) list.push({ id: s.id, reason: s.reason, from: s.from }); });
+    res.startHere.forEach(function (s) { if (!list.some(function (x) { return x.id === s.id && x.reason !== 'above'; })) { list = list.filter(function (x) { return x.id !== s.id; }); list.push({ id: s.id, reason: s.reason, from: s.from }); } });
     var TC = window.StepCheckTreeConfig || {}, order = [TC.roots || 'foundations'].concat(TC.branches || []);
-    list.sort(function (a, b) { return (Q.gdepth[a.id] || 0) - (Q.gdepth[b.id] || 0) || order.indexOf(unitOf(a.id)) - order.indexOf(unitOf(b.id)) || (a.id < b.id ? -1 : 1); });
+    // nothing "not yet" (step Q9): the starting point is one step up from the highest skill answered right (reason
+    // 'above'). It stands only while the visit's check-ups have found no real starting point, and a later check never
+    // moves it to an easier skill. It marks nothing done.
+    var isUp = function (x) { return x.reason === 'above'; }, up0 = list.filter(function (x) { return isUp(x) && !qcIsDone(x.id); })[0] || null, up = res.above;
+    var gap0 = list.some(function (x) { return !isUp(x) && !qcIsDone(x.id); });
+    list = list.filter(function (x) { return !isUp(x); });
+    if (!gap0) { if (up && !(up0 && (Q.gdepth[up0.id] || 0) > (Q.gdepth[up.id] || 0))) list.push({ id: up.id, reason: 'above', from: up.from }); else if (up0) list.push(up0); }
+    var low = function (a, b) { return (Q.gdepth[a] || 0) - (Q.gdepth[b] || 0) || order.indexOf(unitOf(a)) - order.indexOf(unitOf(b)) || (a < b ? -1 : 1); };
+    list.sort(function (a, b) { return low(a.id, b.id); });
+    var gaps = (tree.qcMissed || []).slice();
+    res.missed.forEach(function (id) { if (gaps.indexOf(id) < 0) gaps.push(id); });
+    tree.qcMissed = gaps.sort(low);
     tree.startHere = list;
     renderTree();
     renderSession();   // an open teacher card on the Practice tab follows the record (Part 2, item 1)
     renderQuick(true);
   }
-  // the answer box's phone keys ("More keys"), as on the Practice tab: the first keys, the rest behind the toggle
-  function qcKeys() {
+  // the answer box's phone keys ("More keys"), as on the Practice tab: the first keys, the rest behind the toggle. An
+  // inequality question has all four of its signs among the first (step Q9), so none of them points at the answer
+  function qcKeys(text) {
     var box = h('div', { class: 'keys qc-keys', id: 'qc-keys', role: 'group', 'aria-label': t('aria-keys') });
     // a final answer needs few keys: the check-up's own short list first (steps-config keyboard.checkupFirst), then "More keys"
     return mathKeys(box, {
-      first: NXC.keyboard.checkupFirst, more: 'qc-keys-more', open: !!tree.qcKeysOpen,
+      first: NXC.keyboard.checkupFirst.concat(isIneq(text) ? NXC.keyboard.checkupIneq || [] : []), more: 'qc-keys-more', open: !!tree.qcKeysOpen,
       insert: function (text) { var el = $('qc-answer'); if (el) writeAtCaret(el, text); },
       toggle: function () {
         tree.qcKeysOpen = !tree.qcKeysOpen;
@@ -8522,6 +8559,8 @@
       }
     });
   }
+  // the notes that mean "this can't be read as an answer yet" (a step on the way is no such thing: its note stays quiet)
+  function qcBadNote(note) { return !!note && (note === 'diag-empty' || note === 'diag-unreadable' || (typeof note === 'object' && !!note.text)); }
   function qcAnswer(notSure) {
     var Gq = tree.qc, s = Gq && Gq.st.screen, input = $('qc-answer'), AQ = ASK.qc && s && ASK.qc.key === s.key ? ASK.qc : null;
     if (!s || s.kind !== 'question') return;
@@ -8785,13 +8824,16 @@
     if (Gq.st.screen.kind === 'end' && qcSkipEnds(Gq) && Gq.st.screen.kind === 'done') { qcFinish(); return; }
     var s = Gq.st.screen, open1 = qcOpenFirst();
     // The two lines over the card are there on every screen, so the card and its answers stay in one place from card to
-    // card (step R6's review): the check-up's name (or the region's), and under it the first card's welcome (qcOpenHead),
-    // the end of a region ("Thanks. On to the next one.", the card's heading names it as its description), or "Take your time."
-    var endNote = null;
+    // card (step R6's review): the check-up's name (or the region's; on the first card of a new topic, the topic's name),
+    // and under it the first card's welcome (qcOpenHead), the line this card needs (qcLine: the card's heading names both
+    // as its description), or "Take your time."
+    var endNote = null, noteIds = null;
     if (!(open1 && s.kind === 'card')) {
-      endNote = Gq.endNote && (s.kind === 'card' || s.kind === 'question' || s.kind === 'anyway') ? h('p', { class: 'qc-open__why qc-end-note', id: 'qc-end-note', text: t('qc-end') }) : null;
+      var lineKey = qcLine(Gq), topic = lineKey === 'qc-end' && !Gq.region && s.branch ? paceName(s.branch) : null;
+      endNote = lineKey ? h('p', { class: 'qc-open__why qc-end-note', id: 'qc-end-note', 'data-line': lineKey, text: t(lineKey) }) : null;
+      noteIds = endNote ? (topic ? 'qc-topic ' : '') + 'qc-end-note' : null;
       el.appendChild(h('div', { class: 'qc-open qc-open--on' },
-        h('p', { class: 'qc-open__name eyebrow' + (Gq.region ? ' qc-region' : ''), text: Gq.region ? t('qc-region-title', { region: branchName(Gq.region) }) : t('qc-title') }),
+        h('p', { class: 'qc-open__name eyebrow' + (Gq.region ? ' qc-region' : ''), id: topic ? 'qc-topic' : null, 'data-topic': topic ? s.branch : null, text: topic || (Gq.region ? t('qc-region-title', { region: branchName(Gq.region) }) : t('qc-title')) }),
         endNote || h('p', { class: 'qc-open__why qc-open__calm', text: t('qc-calm') })));
     }
     if (s.kind === 'card') {
@@ -8844,7 +8886,7 @@
       if (AQ && AQ.stage !== 'work') {
         qcFoot(qRoot);
         qcGuard(qRoot, ['question', s.skill, (Gq.st.hist || []).length].join('|'));
-        if (endNote && head) head.setAttribute('aria-describedby', 'qc-end-note');
+        if (noteIds && head) head.setAttribute('aria-describedby', noteIds);
         if (focus && head) { head.focus({ preventScroll: true }); qcLand(); }
         return;
       }
@@ -8858,11 +8900,17 @@
         h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
           'aria-label': t('qc-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: like.ph });
       input.value = Gq.typed || '';
+      // an empty box, or an answer the checker can't read (step Q9): the box says so (aria-invalid, an amber edge) and the
+      // note under it is in the page's field-error style; typing takes the mark off the box, the note stays as help
+      if (qcBadNote(Gq.note)) {
+        input.setAttribute('aria-invalid', 'true');
+        input.addEventListener('input', function () { input.removeAttribute('aria-invalid'); });
+      }
       // the box of a few lines: Enter starts a new line, Ctrl+Enter (or the button) sends it
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (!steps || e.ctrlKey || e.metaKey)) { e.preventDefault(); qcAnswer(false); } });
       el.appendChild(input);
-      el.appendChild(qcKeys());
-      if (Gq.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'qc-note', role: 'status', text: likeNote(Gq.note, like) }));
+      el.appendChild(qcKeys(s.text));
+      if (Gq.note) el.appendChild(h('p', { class: qcBadNote(Gq.note) ? 'field-error diag-note' : 'field-note diag-note', id: 'qc-note', role: 'status', text: likeNote(Gq.note, like) }));
       el.appendChild(h('div', { class: 'qc-choices' },
         qcBtn('qc-submit', 'btn--primary', 'next', t('diag-submit'), function () { qcAnswer(false); }),
         qcBtn('qc-notsure-yet', 'btn--ghost', 'question', t('diag-skip'), function () { qcAnswer(true); })));
@@ -8895,7 +8943,7 @@
       eCard.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', 'next', t('qc-next'), function () { qcAct({ type: 'next' }); })));
       qcFoot(el);
     }
-    if (endNote && head) head.setAttribute('aria-describedby', 'qc-end-note');
+    if (noteIds && head) head.setAttribute('aria-describedby', noteIds);
     qcGuard(el, [s.kind, s.skill || s.branch, (Gq.st.hist || []).length].join('|'));
     Gq.scale = textScale();
     qcHold();
@@ -8968,13 +9016,19 @@
     var ssGoal = ssPrimaryNow() === 'session' ? ssTarget() : null;
     // one sentence on why the starting point is this skill (no verdict on any answer): from the check-up's starting
     // points, or else the next skill on the path. A starting point moved down under a skill of the check-up (its `from`,
-    // the owner's decision 7 of December 2026) names the skill it leads to, so a start in another region makes sense
-    var sp0 = qcStartHere().filter(function (s0) { return s0.id === (ssGoal || first); })[0];
-    var up0 = sp0 && sp0.from && sp0.from !== sp0.id && tree.cat.byId[sp0.from] && !qcIsDone(sp0.from) ? sp0.from : null;
-    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', 'data-from': up0 || null,
-      text: up0 ? t('qc-why-under', { skill: skillName(up0) }) : t(sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
+    // the owner's decision 7 of December 2026) says which region it leads to, so a start in another region makes sense
+    // (step Q9: the region, a few words, not the other skill's long name); one step up from right answers says that
+    var sp0 = qcStartHere().filter(function (s0) { return s0.id === (ssGoal || first); })[0], isUp0 = !!sp0 && sp0.reason === 'above';
+    var up0 = sp0 && !isUp0 && sp0.from && sp0.from !== sp0.id && tree.cat.byId[sp0.from] && !qcIsDone(sp0.from) ? sp0.from : null;
+    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', 'data-from': up0 || (isUp0 ? sp0.from : null), 'data-why': up0 ? 'under' : isUp0 ? 'above' : sp0 ? 'answers' : 'path',
+      text: up0 ? t('qc-why-under', { region: paceName(unitOf(up0)) }) : t(isUp0 ? 'qc-why-above' : sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
+    // the gaps found under Ground work, at most two (step Q9), beside the starting point
+    var gapIds = qcGapNamed().filter(function (id) { return id !== (ssGoal || first); });
+    var also = gapIds.length ? h('p', { class: 'field-note qc-also', id: 'qc-also', 'data-skills': gapIds.join(' '),
+      text: t('qc-also', { skills: gapIds.length > 1 ? gapIds.map(function (id) { return t('qc-quote', { skill: skillName(id) }); }).join(t('nm-and')) : skillName(gapIds[0]) }) }) : null;
     if (ssGoal) {
       el.appendChild(why);
+      if (also) el.appendChild(also);
       acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('ss-start'), function () { tree.qc.closed = true; renderQuick(false); ssStart(); }));
     } else if (first) {
       acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
@@ -8984,6 +9038,7 @@
     if (Gq.stopped) acts.appendChild(qcBtn('qc-resume', 'btn--ghost', 'next', t('qc-keep-going'), function () { qcResume(Gq); }));
     el.appendChild(acts);
     if (why && !ssGoal) el.appendChild(why);   // under the button that names the skill
+    if (also && !ssGoal) el.appendChild(also);
     if (shown.filter(function (sh) { return sh.id !== (ssGoal || first); }).length) {
       var det = h('details', { class: 'qc-others', id: 'qc-others' }, h('summary', { text: t('qc-others') }));
       if (Gq.otherOpen) det.setAttribute('open', '');
@@ -9292,7 +9347,7 @@
     // from the opening check-up the line shows once, at the top of the map (OPEN.loaded), not again beside the tree's box
     tree.saveNote = opening ? null : loaded;
     if (opening) { qcOpenEnd('code'); OPEN.loaded = loaded; } else OPEN.loaded = null;
-    tree.startHere = []; tree.worked = []; tree.youOld = { key: problemKey(), found: qcFoundCount() }; tree.codeLoaded = true; saveSeen();   // trial step 4: the loaded code's skills are kept; step N: after a save code the path works as before, and no region check is offered
+    tree.startHere = []; tree.qcMissed = []; tree.worked = []; tree.youOld = { key: problemKey(), found: qcFoundCount() }; tree.codeLoaded = true; saveSeen();   // trial step 4: the loaded code's skills are kept; step N: after a save code the path works as before, and no region check is offered
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
     if (ssReviewCard('tree', true)) reviewOnCode(sn);   // the "Quick review" card beside the just-loaded code, when it has skills old enough (Part 2, item 4)
@@ -9992,7 +10047,7 @@
     MAP.forEach(function (s) { units[s.id] = s.unit; });
     var X = { cameUp: cameUp, warmups: warm, rapid: tree.rapid || {}, units: units, guessing: tree.aoNudged || {} };
     // step N: the check-up row (what the quick check-ups found this visit, and the Start here skills)
-    if (tree.qcFound || (tree.startHere && tree.startHere.length)) { var F0 = tree.qcFound || { right: [], credited: [] }; X.checkup = { right: F0.right.slice(), credited: F0.credited.slice(), startHere: qcStartHere() }; }
+    if (tree.qcFound || (tree.startHere && tree.startHere.length)) { var F0 = tree.qcFound || { right: [], credited: [] }; X.checkup = { right: F0.right.slice(), credited: F0.credited.slice(), startHere: qcStartHere(), missed: qcGaps() }; }
     // "Today's session": the exit question's result as first checked (the closed card's item 2) and its target skill on
     // "Recheck on paper another day". Never the tutor-only part of the summary.
     var sx = ssTeacherExtra();
@@ -10078,7 +10133,11 @@
   var hoDetailsOpen = {};   // which short cards have "Details" open (by card id), so a redraw keeps it; memory only
   // a missed starting point: the check-up stepped down to it from the skill whose question was missed (review finding
   // 12-16: "missed on X" next to an easier skill read as a mistake on that skill)
-  function hoWhy(x) { return CC.why(x, skillNameEn); }
+  // (a starting point one step up from right answers, step Q9, is never the closed card's focus, so src/cardcode.js has no word for it)
+  function hoWhy(x) { return x.reason === 'above' ? '(one step up from ' + (x.from ? skillNameEn(x.from) : 'what they answered right') + ')' : CC.why(x, skillNameEn); }
+  // the check-up's gaps (step Q9): every skill asked and missed that is not where the student starts, as a line and for the line to copy
+  function hoMissedLine(C) { return C.missed && C.missed.length ? h('p', { class: 'ho-missed', 'data-skills': C.missed.join(' '), text: 'Asked and missed: ' + C.missed.map(skillNameEn).join('; ') + '.' }) : null; }
+  function hoMissedCopy(C) { return C.missed && C.missed.length ? '; asked and missed: ' + C.missed.map(skillNameEn).join(', ') : ''; }
   // a skill the quick check-up credited from a right answer above it was never asked: say so wherever it is listed for a
   // recheck (review finding 12-4), so the teacher can tell the skills the student answered from the ones inferred
   function hoRecheckName(d) {
@@ -10184,8 +10243,9 @@
       C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + hoWhy(x) + ' — try: ' + hoMoveWords(x.move) })); });
       cu.appendChild(h('p', { text: 'Starting at:' + (C.starting.length ? '' : ' no place yet.') }));
       if (C.starting.length) cu.appendChild(su);
+      add(cu, hoMissedLine(C));
       var line = C.starting.length ? 'Starting point: ' + skillNameEn(C.starting[0].id) + ' ' + hoWhy(C.starting[0]) : 'Starting point: none yet';
-      line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
+      line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none') + hoMissedCopy(C);
       // the recheck list in two parts: the skills the student answered right, and the ones credited without a question
       var rcAns = C.recheck.filter(function (id) { return C.checked.indexOf(id) >= 0; }), rcCred = C.recheck.filter(function (id) { return C.checked.indexOf(id) < 0; });
       line += '; answered right, recheck another day: ' + (rcAns.length ? rcAns.map(skillNameEn).join(', ') : 'none');
@@ -14752,6 +14812,13 @@
       btn.appendChild(h('span', { class: 'tree-node__start' }, iconAs('pin', 'tree-node__mark'), t('qc-tag')));
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('qc-tag') + '. ' + t('qc-tag-aria'));
     }
+    // a gap the check-up found that is not the starting point (step Q9): every one that can be worked on now, in words
+    if (qcGapOpen().indexOf(id) >= 0) {
+      btn.classList.add('tree-node--gap');
+      btn.setAttribute('data-gap', 'true');
+      btn.appendChild(h('span', { class: 'tree-node__gap' }, iconAs('sprout', 'tree-node__tag-icon'), ' ', t('qc-gap-tag')));
+      btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('qc-gap-tag') + '.');
+    }
     if (tree.review || tree.tutor) {
       var bits = [];
       if (tree.review) { var p = skillProblems()[id], count = p ? p.main.length + p.also.length : 0; bits.push(id + ' · ' + count + (count === 1 ? ' problem' : ' problems')); }
@@ -14904,6 +14971,7 @@
     var Yn = youNow(), nxt = nextNow(Yn.id);
     if (startHere) mark('pin', t('qc-tag'), 'start');
     else if (Yn.id === n.id) mark(Yn.sure ? 'pin' : 'star', t(Yn.sure ? 'tx-here' : 'tx-today'), Yn.sure ? 'here' : 'today');
+    if (qcGapOpen().indexOf(n.id) >= 0) mark('sprout', t('qc-gap-tag'), 'gap');   // (step Q9: missed in the check-up)
     if (nxt && nxt.kind !== 'also' && nxt.id === n.id) mark('star', t('hud-next').replace(/[:：]\s*$/, ''), 'next');
     if (gameReady() && treeMarkers().quest.indexOf(n.id) >= 0) mark('target', t('quest-aria'), 'quest');
     if (marks.firstChild) el.appendChild(marks);
@@ -15584,8 +15652,9 @@
     C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + hoWhy(x) + ' — try: ' + hoMoveWords(x.move) })); });
     cu.appendChild(h('p', { text: 'Starting at:' + (C.starting.length ? '' : ' no place yet.') }));
     if (C.starting.length) cu.appendChild(su);
+    add(cu, hoMissedLine(C));
     var line = C.starting.length ? 'Starting point: ' + skillNameEn(C.starting[0].id) + ' ' + hoWhy(C.starting[0]) : 'Starting point: none yet';
-    line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
+    line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none') + hoMissedCopy(C);
     var rcAns = C.recheck.filter(function (id) { return C.checked.indexOf(id) >= 0; }), rcCred = C.recheck.filter(function (id) { return C.checked.indexOf(id) < 0; });
     line += '; answered right, recheck another day: ' + (rcAns.length ? rcAns.map(skillNameEn).join(', ') : 'none');
     if (rcCred.length) line += '; credited, not asked: ' + rcCred.map(skillNameEn).join(', ');

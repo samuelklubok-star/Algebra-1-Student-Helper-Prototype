@@ -251,9 +251,13 @@
   //    entry (about the middle). "I can do this" opens the question; right credits it by the credit rule above (one
   //    level down, and the probe), then the next card up. A first miss asks a second question on the same skill (another
   //    item at the same level); a second miss marks only that skill "not yet" and steps down once, to the nearest skill
-  //    below it in the chain that isn't decided. "Not sure" or "New to me" steps down one card instead; at the bottom,
-  //    "Want to try one anyway?" (Yes: the question; Skip: the region ends there). A self-rating never credits anything.
-  //    A region ends when its climb stops, a step down has nowhere to go, or `perBranch` skills were asked in it.
+  //    below it in the chain that isn't decided. "Not sure" or "New to me" steps down one card instead. At the bottom of
+  //    the chain (step Q9) "New to me" ends the region with no second question; "Not sure" asks "Want to try one anyway?"
+  //    (Yes: the question; Skip: the region ends there, and it is not asked again: `quick.anyway`). A self-rating never
+  //    credits anything. A region ends when its climb stops, a step down has nowhere to go, or `perBranch` skills were
+  //    asked in it. The check-up ends early when a skill that every region left needs is "New to me" and the cards after
+  //    it are too (`quick.endAfterNew` in a row): the starting point is that skill whatever comes next. One tap never ends
+  //    it, and neither does "Not sure" or Skip.
   //    Probes (no card) come after the last region, while questions are left: right credits as the credit rule says;
   //    missed decides nothing. `maxQuestions` counts every question (second tries and probes too), `maxCards` every card.
   //  - quickResult(Q, st, { isDone, route }) -> what to mark done (`known`), the skills asked and answered right
@@ -265,6 +269,12 @@
   //    owner's decision 7 of December 2026; start.rule 'low' brings back the older move, to the lowest such skill on its
   //    route, the page's light().route order). So a Start here skill is never locked; `from` names the skill it came
   //    from. The list is lowest first (global depth, then branch order).
+  //    `above` (step Q9): with no starting point found (nothing "not yet") and something answered right, the one skill to
+  //    start on, reason 'above': one step up from the highest skill answered right in the chain the student got furthest in
+  //    (qAbove; `from` names that skill); else null. It is not in `startHere`, whose skills are gaps the check-up found. It
+  //    moves the starting point only: nothing is marked done for it.
+  //    `missed` (step Q9): every skill asked and missed, second tries, gate questions and probes included, that was not
+  //    answered right later, is not done and is not a starting point; the lowest first.
   //    `unproven`: the skills where a right answer came twice with no step of the student's own (step-asking: the page
   //    sends { type: 'answer', right: false, unproven: true }, a miss like any other; src/asking.js proof).
   //  - quickMinutes(Q): maxQuestions × secondsEach + maxCards × secondsPerCard, in minutes. quickMinutesFor(region, opts)
@@ -320,7 +330,8 @@
     return { P: P, cat: cat, region: region, order: order, chains: chains, entry: entry, perBranch: per, items: items, gdepth: gdepth,
       branchOrder: branchOrder, maxQuestions: L.maxQuestions, maxCards: L.maxCards,
       secondsEach: L.secondsEach, secondsPerCard: L.secondsPerCard, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere,
-      start: merge({ rule: 'low', sameBranch: true }, Qc.start || {}) };
+      anyway: Qc.anyway === undefined ? 'always' : Qc.anyway, endAfterNew: Number(Qc.endAfterNew) || 0,
+      start: merge({ rule: 'low', sameBranch: true, above: false }, Qc.start || {}) };
   }
   // the limits of a quick start (region null) or a region check, from the config alone (quickPlan's own numbers)
   function quickLimits(region, opts) {
@@ -452,13 +463,16 @@
   }
   // The quick-mode credit rule (step N, the owner's decision): a right answer credits the skill asked; the skills
   // `credit.levels` below it are held, and credited only when a second right answer confirms them: a right answer higher
-  // in the same chain, or a right gate question or probe in that region. Full mode keeps its own rule.
+  // in the same chain, or a right gate question or probe in that region. Full mode keeps its own rule. A skill the
+  // student was asked and missed is never credited from another answer (step Q9, qInfer): integers rated "New to me" and
+  // missed twice came out as done after one right answer on common factors.
+  function qInfer(st, x) { if (!own(st.decided, x) && st.knows[x] !== false) st.decided[x] = true; }
   function qConfirm(Q, st, b, test) {
     for (var i = 0; i < st.holds.length; i++) {
       var hd = st.holds[i];
       if (hd.done || hd.branch !== b || !test(hd)) continue;
       hd.done = true;
-      for (var j = 0; j < hd.skills.length; j++) if (!own(st.decided, hd.skills[j])) st.decided[hd.skills[j]] = true;
+      for (var j = 0; j < hd.skills.length; j++) qInfer(st, hd.skills[j]);
     }
   }
   function qCredit(Q, st, id, b) {
@@ -493,13 +507,32 @@
     }
     return qEnd(Q, st);
   }
+  // the bottom of a chain, rated "Not sure" or "New to me" (step Q9): "Want to try one anyway?" only after "Not sure", and
+  // only until the student has said Skip to it once ('until-skip'); else the region ends with no question
+  function qBottom(Q, st, id) {
+    if (st.ratings[id] === 'not-sure' && (Q.anyway === 'always' || (Q.anyway === 'until-skip' && !st.saidNo))) {
+      st.screen = { kind: 'anyway', skill: id, branch: st.b.id };
+      return st;
+    }
+    st.skipped[id] = true;
+    return qNothingLeft(Q, st) ? qDone(st) : qEnd(Q, st);
+  }
+  // Is there nothing left to find? A skill rated "New to me" sits under the first card of every region left, and the last
+  // `endAfterNew` cards in a row were all "New to me": the starting point is that skill, whatever those regions would show.
+  function qNothingLeft(Q, st) {
+    if (!Q.endAfterNew || (st.newRun || 0) < Q.endAfterNew) return false;
+    var rest = Q.order.slice(st.bi + 1).map(function (b) { return qChain(Q, b).filter(function (x) { return !own(st.decided, x); })[0]; }).filter(function (x) { return !!x; });
+    if (!rest.length) return false;
+    for (var id in st.ratings) if (own(st.ratings, id) && st.ratings[id] === 'new' && !own(st.decided, id) && rest.every(function (x) { return has(Q.P.all[x] || [], id); })) return true;
+    return false;
+  }
   // one step down to a chain skill: its question at once when its card already said "I can do this" (the warm-up)
   function qStepDown(Q, st, id) {
     if (qCapped(Q, st) && !has(st.b.asked, id)) return qEnd(Q, st);
     return st.ratings[id] === 'can' ? qQuestion(Q, st, id) : qCard(Q, st, id, false);
   }
   function quickInit(Q, opts) {
-    var st = { decided: {}, pre: [], knows: {}, asked: [], right: [], misses: {}, ratings: {}, skipped: {}, answered: {}, gated: {}, confirm: [], pending: {},
+    var st = { decided: {}, pre: [], knows: {}, asked: [], right: [], misses: {}, ratings: {}, skipped: {}, answered: {}, gated: {}, confirm: [], pending: {}, newRun: 0, saidNo: false,
       holds: [], questions: 0, cards: 0, bi: -1, b: null, seen: [], screen: null, stopped: false, used: copy((opts && opts.used) || {}), hist: [] };
     var done = (opts && opts.done) || {};
     for (var id in done) if (own(done, id) && done[id]) { st.decided[id] = true; st.pre.push(id); }
@@ -546,22 +579,22 @@
     if (a.type === 'next' && s.kind === 'end') return qBranch(Q, st);
     if (a.type === 'rate' && s.kind === 'card') {
       if (a.value === 'can') {
-        st.ratings[id] = 'can';
+        st.ratings[id] = 'can'; st.newRun = 0;
         return s.warm ? (st.decided[st.b.entry] === undefined ? qCard(Q, st, st.b.entry, false) : qEnd(Q, st)) : qQuestion(Q, st, id);
       }
       if (!RATED[a.value]) return state;
       st.ratings[id] = a.value;
+      st.newRun = a.value === 'new' ? (st.newRun || 0) + 1 : 0;
       var low = qLower(Q, st, st.b.id, id);
-      if (!low.length) { st.screen = { kind: 'anyway', skill: id, branch: st.b.id }; return st; }
-      return qStepDown(Q, st, low[0]);
+      return low.length ? qStepDown(Q, st, low[0]) : qBottom(Q, st, id);
     }
     if (a.type === 'anyway' && s.kind === 'anyway') {
       if (a.yes) return qQuestion(Q, st, id);
-      st.skipped[id] = true;
+      st.skipped[id] = true; st.saidNo = true;
       return qEnd(Q, st);
     }
     if (a.type === 'answer' && s.kind === 'question') {
-      st.asked.push(id);
+      st.asked.push(id); st.newRun = 0;
       // step-asking: a right answer with no step of the student's own, twice (src/asking.js proof; the page asks once for a
       // step before it sends this): `right` is false, so it is a miss like any other; the skill is kept for the record
       if (a.unproven && !a.right) st.unproven = (st.unproven || []).concat([id]);
@@ -574,8 +607,8 @@
           st.right.push(id);
           var all = Q.P.under[s.root].concat([s.root]);
           for (var i = 0; i < all.length; i++) {
-            if (!own(st.decided, all[i])) st.decided[all[i]] = true;
-            (Q.P.bridge[all[i]] || []).forEach(function (x) { if (!own(st.decided, x)) st.decided[x] = true; });
+            if (all[i] === id) st.decided[id] = true; else qInfer(st, all[i]);
+            (Q.P.bridge[all[i]] || []).forEach(function (x) { qInfer(st, x); });
           }
           var pb = null;
           st.holds.forEach(function (hd) { if (hd.root === s.root) pb = hd.branch; });
@@ -641,6 +674,30 @@
     });
     return fits[0];
   }
+  // Nothing "not yet" (step Q9): where a student starts who answered right, "one step above the highest skill answered right
+  // in the chain they got furthest in". The highest skill answered right of each chain, the deepest on the map first; the
+  // first of them with an open skill right over it on the map gives that skill (its chain's next one first, then its own
+  // branch, then the lowest). When every skill right over them is still locked, the way up from the deepest one: the skill
+  // over it with the fewest skills left before it opens, and the nearest open skill under that, as for any other start.
+  function qAbove(Q, st, isDone, open, covered) {
+    var tops = [], i, x;
+    Q.order.forEach(function (b, n) {
+      var c = qChain(Q, b), k = c.length - 1;
+      while (k >= 0 && !(has(st.right, c[k]) && isDone(c[k]))) k--;
+      if (k >= 0) tops.push({ id: c[k], next: c[k + 1] || null, unit: b, n: n });
+    });
+    tops.sort(function (a, b) { return Q.gdepth[b.id] - Q.gdepth[a.id] || b.n - a.n; });
+    function left(y) { return (Q.P.all[y] || []).filter(function (z) { return !isDone(z) && Q.cat.byId[z] && Q.cat.byId[z].canFinish; }).length; }
+    function over(T) {
+      return Q.cat.ids.filter(function (y) { var c = Q.cat.byId[y]; return c.canFinish && !isDone(y) && has(c.prerequisites, T.id); }).sort(function (a, b) {
+        return left(a) - left(b) || (a === T.next ? 0 : 1) - (b === T.next ? 0 : 1) || (Q.cat.byId[a].unit === T.unit ? 0 : 1) - (Q.cat.byId[b].unit === T.unit ? 0 : 1) ||
+          Q.gdepth[a] - Q.gdepth[b] || qUnit(Q, a) - qUnit(Q, b) || (a < b ? -1 : 1);
+      });
+    }
+    for (i = 0; i < tops.length; i++) if ((x = over(tops[i]).filter(open)[0])) return { id: x, reason: 'above', branch: tops[i].unit, from: tops[i].id };
+    for (i = 0; i < tops.length; i++) if ((x = over(tops[i])[0]) && (x = qNearest(Q, x, tops[i].id, isDone, open, covered))) return { id: x, reason: 'above', branch: tops[i].unit, from: tops[i].id };
+    return null;
+  }
   function quickResult(Q, st, opts) {
     var P = Q.P, known = {}, notYet = [], id, i;
     for (id in st.decided) {
@@ -679,10 +736,14 @@
       if (!start.some(function (s) { return s.id === at; })) start.push({ id: at, reason: why, branch: b, from: x });
     });
     start.sort(function (a, b) { return Q.gdepth[a.id] - Q.gdepth[b.id] || qUnit(Q, a.id) - qUnit(Q, b.id) || (a.id < b.id ? -1 : 1); });
+    var above = !start.length && Q.start.above ? qAbove(Q, st, isDone, open, covered) : null;
+    // the gaps found: asked, never answered right, not done, and not where the student starts (the lowest first)
+    var missed = st.asked.filter(function (x, n) { return st.asked.indexOf(x) === n && !has(right, x) && !isDone(x) && !(above && above.id === x) && !start.some(function (s) { return s.id === x; }); });
+    missed.sort(function (a, b) { return Q.gdepth[a] - Q.gdepth[b] || qUnit(Q, a) - qUnit(Q, b) || (a < b ? -1 : 1); });
     var ratings = { can: [], 'not-sure': [], 'new': [] };
     for (id in st.ratings) if (own(st.ratings, id) && ratings[st.ratings[id]]) ratings[st.ratings[id]].push(id);
     return { known: knownIds, right: right, credited: knownIds.filter(function (x) { return !has(right, x); }), notYet: notYet.sort(),
-      asked: st.asked.slice(), questions: st.questions, cards: st.cards, reached: st.seen.slice(), ratings: ratings, startHere: start,
+      asked: st.asked.slice(), questions: st.questions, cards: st.cards, reached: st.seen.slice(), ratings: ratings, startHere: start, above: above, missed: missed,
       canThenStart: start.filter(function (s) { return st.ratings[s.from] === 'can' || st.ratings[s.id] === 'can'; }).map(function (s) { return s.id; }),
       over: !!(st.screen && st.screen.kind === 'done' && !st.stopped), unproven: (st.unproven || []).slice() };
   }

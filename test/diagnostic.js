@@ -419,14 +419,46 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
   ok(m2.screen.kind === downKind && m2.screen.skill === down, `then one step down, to ${down}: its ${downKind} (${m2.screen.kind})`);
   const m1r = act(m1, { type: 'answer', right: true });
   ok(m1r.decided[entry] === true, 'right on the second try: the skill counts as right');
-  // "Not sure" / "New to me": one card down; at the bottom, "Want to try one anyway?"
+  // "Not sure" / "New to me": one card down. At the bottom (step Q9, changed on purpose: "New to me" used to ask "Want to
+  // try one anyway?" too, which asked a student who just said "new" the same thing again): "New to me" ends the region
+  // with nothing asked, and only "Not sure" gets "Want to try one anyway?".
   const n1 = act(st, { type: 'rate', value: 'new' });
-  ok(n1.screen.kind === 'anyway' && n1.screen.skill === F[0] && Object.keys(n1.decided).length === 0, '"New to me" at the bottom: "Want to try one anyway?", nothing decided');
-  const sk = act(n1, { type: 'anyway', yes: false });
+  ok(n1.screen.kind === 'end' && Object.keys(n1.decided).length === 0 && n1.questions === 0, `"New to me" at the bottom: the region ends, no second question about it, nothing decided (${n1.screen.kind})`);
+  const shNew = QK.result(Qp, n1).startHere;
+  ok(shNew.length === 1 && shNew[0].id === F[0] && shNew[0].reason === 'new', '"New to me" at the bottom: Start here is that skill, "new"');
+  const nsb = act(st, { type: 'rate', value: 'not-sure' });
+  ok(nsb.screen.kind === 'anyway' && nsb.screen.skill === F[0] && Object.keys(nsb.decided).length === 0, '"Not sure" at the bottom: "Want to try one anyway?", nothing decided');
+  ok(act(nsb, { type: 'anyway', yes: true }).screen.kind === 'question', 'Yes: the question');
+  const sk = act(nsb, { type: 'anyway', yes: false });
   ok(sk.screen.kind === 'end', 'Skip: the region ends (the shared line)');
   const shSkip = QK.result(Qp, sk).startHere;
-  ok(shSkip.length === 1 && shSkip[0].id === F[0] && shSkip[0].reason === 'new', 'Skip at the bottom: Start here is that skill, "new"');
-  ok(act(n1, { type: 'anyway', yes: true }).screen.kind === 'question', 'Yes: the question');
+  ok(shSkip.length === 1 && shSkip[0].id === F[0] && shSkip[0].reason === 'not-sure', 'Skip at the bottom: Start here is that skill, "not sure"');
+  // after one Skip it is never asked again (quick.anyway 'until-skip'), however many regions end on "Not sure"
+  const answerAll = (rate, yes) => {
+    let z = QK.init(Qp, {}), n = 0, cards = 0, qs = 0, any = 0;
+    while (z.screen.kind !== 'done' && n++ < 80) {
+      const k = z.screen.kind;
+      if (k === 'card') cards++; if (k === 'anyway') any++; if (k === 'question') qs++;
+      z = act(z, k === 'card' ? { type: 'rate', value: typeof rate === 'function' ? rate(cards, z.screen) : rate } : k === 'anyway' ? { type: 'anyway', yes } : k === 'question' ? { type: 'answer', right: false } : { type: 'next' });
+    }
+    return { z, cards, qs, any, r: QK.result(Qp, z) };
+  };
+  const allNs = answerAll('not-sure', false);
+  ok(allNs.any === 1 && allNs.cards === Qp.order.length && allNs.r.startHere.length === 1, `"Not sure" everywhere: "Want to try one anyway?" once, no more after Skip, and every region still gets its card (${allNs.any} asked, ${allNs.cards} cards)`);
+  // the check-up ends early once a skill every region left needs is "New to me" and the next card is too: never on one
+  // tap, never on "Not sure", never on a Skip (step Q9's decision: it may end only after an answer, it is no skip button)
+  ok(QC.endAfterNew === 2 && n1.screen.kind !== 'done', 'one "New to me" never ends the check-up');
+  const allNew = answerAll('new', false);
+  ok(allNew.cards === 2 && allNew.any === 0 && allNew.qs === 0 && allNew.z.screen.kind === 'done' && !allNew.z.screen.stopped, `"New to me" on the easiest skill and on the next card: done after 2 cards, no question (${allNew.cards} cards, ${allNew.any} + ${allNew.qs})`);
+  ok(allNew.r.startHere.length === 1 && allNew.r.startHere[0].id === F[0] && allNew.r.known.length === 0 && allNew.r.missed.length === 0, 'that student starts on the easiest skill, nothing is marked done and nothing is listed as missed');
+  const longWay = QK.plan(cat, D.problems, { items: ITEMS, config: { quick: { endAfterNew: 0 } } });
+  let lw = QK.init(longWay, {}), lwn = 0, lwc = 0;
+  while (lw.screen.kind !== 'done' && lwn++ < 80) { if (lw.screen.kind === 'card') lwc++; lw = QK.act(longWay, lw, lw.screen.kind === 'card' ? { type: 'rate', value: 'new' } : lw.screen.kind === 'question' ? { type: 'answer', right: false } : { type: 'next' }); }
+  ok(lwc > 2 && JSON.stringify(QK.result(longWay, lw).startHere) === JSON.stringify(allNew.r.startHere), `with endAfterNew 0 the same student sees ${lwc} cards and ends on the same starting point: nothing is lost by ending early`);
+  const mixNew = answerAll((n) => (n === 1 ? 'new' : n === 2 ? 'not-sure' : 'new'), false);
+  ok(mixNew.cards > 2 || mixNew.any > 0, `"New to me", then "Not sure": the check-up goes on (${mixNew.cards} cards)`);
+  const canFirst = answerAll((n) => (n === 1 ? 'can' : 'new'), false);
+  ok(canFirst.cards > 3, `"I can do this" on the easiest skill, then "New to me": it goes on through the regions (${canFirst.cards} cards)`);
   const ns = act(s1, { type: 'rate', value: 'not-sure' });
   ok(ns.screen.kind === downKind && ns.screen.skill === down && Object.keys(ns.decided).length === 0, `"Not sure" on the entry: one step down, to ${down}, nothing decided`);
   // Go back: undoes the last answer and its credit; the item answered is never asked again
@@ -469,7 +501,7 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
     honestStop = act(honestStop, k === 'card' ? { type: 'rate', value: 'new' } : k === 'anyway' ? { type: 'anyway', yes: false } : k === 'question' ? { type: 'answer', right: false } : { type: 'next' });
   }
   const rn = QK.result(Qp, honestStop);
-  ok(rn.known.length === 0 && gateQs < 100 && honestStop.questions <= QC.maxQuestions && rn.startHere.length >= 1, `"New to me" and Skip everywhere: nothing credited, no chain question (${gateQs} gate questions, missed), Start here ${rn.startHere.map((x) => x.id)}`);
+  ok(rn.known.length === 0 && gateQs < 100 && honestStop.questions <= QC.maxQuestions && rn.startHere.length >= 1, `"New to me" everywhere: nothing credited, no chain question (${gateQs} gate questions, missed), Start here ${rn.startHere.map((x) => x.id)}`);
   ok(rn.startHere.every((x) => cat.byId[x.id].prerequisites.every((p) => rn.known.includes(p))), 'every Start here is open (its prerequisites done)');
   // the done set: a skill done before is skipped
   const pre = QK.init(Qp, { done: { [F[0]]: true } });
@@ -489,7 +521,7 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
     // a student who taps "New to me" everywhere gets no gate question: the Start here under it comes first anyway
     let z = QK.init(Qp, {}), zq = 0, guard3 = 0;
     while (z.screen.kind !== 'done' && guard3++ < 80) { if (z.screen.kind === 'question') zq++; z = act(z, z.screen.kind === 'card' ? { type: 'rate', value: 'new' } : z.screen.kind === 'anyway' ? { type: 'anyway', yes: false } : z.screen.kind === 'question' ? { type: 'answer', right: false } : { type: 'next' }); }
-    ok(zq === 0 && QK.result(Qp, z).startHere.length === 1, `"New to me" and Skip on every card: no question at all, one Start here (${zq} questions)`);
+    ok(zq === 0 && QK.result(Qp, z).startHere.length === 1, `"New to me" on every card: no question at all, one Start here (${zq} questions)`);
   }
 }
 {
@@ -605,6 +637,53 @@ const Qp = QK.plan(cat, D.problems, { items: ITEMS });
   ok(startB.join() === 'lin-two-step', `persona B: starts on two-step equations (${startB})`);
   ok(JSON.stringify(B.r.missed) === JSON.stringify([GAP, 'lin-ineq-flip', 'lin-ineq-compound']), `persona B: the gap and both inequality skills are listed as missed, the lowest first (${JSON.stringify(B.r.missed)})`);
   ok(cardOf(B.r) && (cardOf(B.r).missed || []).join() === [GAP, 'lin-ineq-flip', 'lin-ineq-compound'].join(), 'persona B: the teacher card names all three');
+  // step Q9, item 5: everything right, so nothing is "not yet". The starting point is one step up from the highest skill
+  // answered right in the chain the student got furthest in, with its reason; before, it fell back to the next skill on
+  // the path (rounding, after factoring trinomials). It moves the starting point only: never a skill marked done.
+  const C = persona([]), up = C.r.above, isDoneC = (x) => C.r.known.includes(x);
+  ok(C.r.notYet.length === 0 && C.r.startHere.length === 0 && !!up && up.reason === 'above', `everything right: a starting point one step up (${JSON.stringify(up)})`);
+  ok(!!up && C.r.right.includes(up.from) && cat.byId[up.id].prerequisites.every(isDoneC) && cat.byId[up.id].canFinish, 'it is open, and follows a skill the student answered right');
+  // on the way up from that skill: right over it on the map, or the next open skill under one that is
+  const overC = (x) => cat.ids.filter((y) => cat.byId[y].prerequisites.includes(x));
+  ok(!!up && (overC(up.from).includes(up.id) || overC(up.from).some((y) => Qp.P.all[y].includes(up.id))), `it is on the way up from ${up && up.from}`);
+  ok(!!up && !isDoneC(up.id) && !C.r.right.includes(up.id) && !C.r.credited.includes(up.id), 'it is not marked done and not credited: only the starting point moves');
+  // the chain the student got furthest in: the highest skill answered right of each chain, of those with something over them
+  const highest = Math.max(...Qp.order.map((b) => Math.max(-1, ...Qp.chains[b].filter((x) => C.r.right.includes(x) && overC(x).some((y) => !isDoneC(y))).map((x) => Qp.gdepth[x]))));
+  ok(!!up && Qp.gdepth[up.from] === highest, `it follows the highest skill answered right of all chains (${up && up.from}, ${up && Qp.gdepth[up.from]} of ${highest})`);
+  ok(cat.byId[up.id].unit !== 'foundations', `a student who gets everything right does not start in Ground work (${up && up.id})`);
+  ok(!!A.r.above && A.r.above.id !== GAP && B.r.above === null, 'persona A (one gap found by a probe) starts one step up too; persona B, with a real starting point, does not');
+  const cardUp = P.handoff(cat, C.r.known.reduce((p, id) => P.step(cat, p, { type: 'mark-done', id, source: 'diagnostic', today: '2026-12-22' }), P.init()), { checkup: { right: C.r.right, credited: C.r.credited, startHere: [up], missed: C.r.missed } }, { today: '2026-12-22' });
+  ok(cardUp.checkup.starting[0].reason === 'above' && cardUp.checkup.starting[0].from === up.from && cardUp.checkup.starting[0].move === 'watch-one-problem' && cardUp.checkup.missed.length === 0, 'the teacher card says where they start and from what, with a move that repairs nothing');
+  ok(cardUp.short.focus === null, 'and the short card names no skill that "needs the teacher" for a student with no gap');
+  const plain = QK.plan(cat, D.problems, { items: ITEMS, config: { quick: { start: { above: false } } } });
+  ok(QK.result(plain, C.z).above === null, 'start.above false brings back the older rule');
+  // a skill asked and missed is never marked done from another answer (step Q9): "New to me" on integers, missed twice as
+  // a gate or probe question, then a right answer on common factors used to credit integers and mark them done
+  {
+    let z = QK.init(Qp, {}), g = 0, asked = 0;
+    while (z.screen.kind !== 'done' && g++ < 80) {
+      const s0 = z.screen;
+      if (s0.kind === 'question' && s0.skill === GAP) asked++;
+      z = QK.act(Qp, z, s0.kind === 'card' ? { type: 'rate', value: s0.skill === GAP ? 'new' : 'can' } : s0.kind === 'question' ? { type: 'answer', right: s0.skill !== GAP } : { type: 'next' });
+    }
+    const r = QK.result(Qp, z);
+    ok(asked > 0 && !r.known.includes(GAP) && r.missed.concat(r.startHere.map((x) => x.id)).includes(GAP), `integers rated "New to me" and missed ${asked} times are not marked done by a right answer above them (known: ${r.known.includes(GAP)}, missed: ${r.missed})`);
+  }
+  // 400 students of every kind: `missed` holds only skills asked and never answered right, not done, no starting point; a
+  // step up shows only when no gap was found, always on an open skill over one answered right, never marked done
+  let badMissed = 0, badUp = 0, withMissed = 0, ups = 0, lastBad = '';
+  const rndG = SIM.makeRng(4242);
+  for (let i = 0; i < 400; i++) {
+    const noise = i % 2 === 1, knows = SIM.student(Qp.P, rndG, noise, false), z = SIM.walk(Qp, knows, ['honest', 'over', 'under'][i % 3], noise, rndG, {}, null), r = QK.result(Qp, z);
+    const done = (x) => r.known.includes(x), st0 = r.startHere.map((x) => x.id).concat(r.above ? [r.above.id] : []);
+    if (r.missed.length) withMissed++;
+    if (r.asked.some((x) => !r.right.includes(x) && done(x))) { badMissed++; lastBad = 'done though missed'; }
+    const want = r.asked.filter((x, n) => r.asked.indexOf(x) === n && !r.right.includes(x) && !done(x) && !st0.includes(x)).sort();
+    if (JSON.stringify(r.missed.slice().sort()) !== JSON.stringify(want)) { badMissed++; lastBad = JSON.stringify([r.missed, want]); }
+    if (r.above) { ups++; if (r.startHere.length || done(r.above.id) || !cat.byId[r.above.id].prerequisites.every(done) || !r.right.includes(r.above.from)) { badUp++; lastBad = JSON.stringify(r.above); } }
+  }
+  ok(badMissed === 0 && withMissed > 50, `400 students: every skill asked and missed is a starting point or on the list, and nothing else is (${withMissed} with a list, ${badMissed} not) ${lastBad}`);
+  ok(badUp === 0 && ups > 20, `400 students: a step up only with no gap found, on an open skill, nothing marked done (${ups} of them, ${badUp} not) ${lastBad}`);
 }
 {
   // game.path's fifth argument: Start here first within a rank, in its order; without it, as before

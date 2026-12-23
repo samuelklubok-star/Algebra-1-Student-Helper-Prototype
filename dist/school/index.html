@@ -879,6 +879,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 .diag-count { font-weight: 700; color: var(--ink-2); font-size: var(--t-xs); letter-spacing: .02em; }
 .diag-problem { font-size: var(--t-lg); overflow-wrap: anywhere; }
 .diag-answer { max-width: 22rem; width: 100%; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); background: var(--sheet); color: var(--ink); font-size: var(--t-md); min-height: 44px; }
+.diag-answer[aria-invalid="true"] { border-color: var(--warn); border-width: 2px; }
 .diag-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .diag-actions button { min-height: 44px; }
 .qc-open-load { border-top: 1px dashed var(--rule); padding-top: var(--space-3); }
@@ -3800,8 +3801,8 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-skill__flags { position: absolute; top: -.8rem; right: var(--space-3); display: flex; max-width: calc(100% - 1.5rem); pointer-events: none; }
 .te-skill__marks { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .te-skill__flags > [hidden], .te-skill__marks > [hidden] { display: none; }
-.te-student .te-tag, .te-student .tree-node__start, .te-student .tree-node__suggest, .te-student .tree-node__named, .te-student .tree-node__justused { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-pill); font-family: var(--font-body); font-size: var(--t-xs); font-style: normal; font-weight: 700; line-height: 1.2; white-space: nowrap; }
-.te-student .te-tag :is(svg, .te-ico), .te-student :is(.tree-node__start, .tree-node__named, .tree-node__justused) :is(svg, .ico) { display: inline-grid; flex: none; width: 1rem; height: 1rem; }
+.te-student .te-tag, .te-student .tree-node__start, .te-student .tree-node__suggest, .te-student .tree-node__named, .te-student .tree-node__justused, .te-student .tree-node__gap { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-pill); font-family: var(--font-body); font-size: var(--t-xs); font-style: normal; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.te-student .te-tag :is(svg, .te-ico), .te-student :is(.tree-node__start, .tree-node__named, .tree-node__justused, .tree-node__gap) :is(svg, .ico) { display: inline-grid; flex: none; width: 1rem; height: 1rem; }
 .te-student .te-tag--here, .te-student .te-node.is-here .tree-node__start { background: var(--here); color: var(--on-here); }
 .te-student .tree-node__start { background: var(--go-soft); color: var(--go-ink); box-shadow: inset 0 0 0 2px var(--go); }
 .te-student .te-node.is-here .tree-node__start { box-shadow: none; }
@@ -3812,6 +3813,7 @@ svg.te-boss__crown { width: 1.6rem; height: 1.6rem; flex: none; color: var(--ink
 .te-student .te-tag--bonus, .te-student .te-tag--quiet { padding-inline: 0; background: none; color: var(--ink-2); font-weight: 600; }
 .te-student .tree-node__named { padding-inline: 0; background: none; color: var(--ok); }
 .te-student .tree-node__justused { padding-inline: 0; background: none; color: var(--go-ink); }
+.te-student .tree-node__gap { padding-inline: 0; background: none; color: var(--ink-2); }
 .te-student .tree-node__suggest { border: 1px solid var(--go); background: var(--go-soft); color: var(--go-ink); }
 .te-student .tree-node__meta { align-self: stretch; }
 .te-student .te-node.is-next .te-skill { box-shadow: none; }
@@ -17866,7 +17868,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-turn-again': 'One more like this',
     'qc-anyway': 'Want to try one anyway?',
     'qc-yes': 'Yes', 'qc-skip': 'Skip',
-    'qc-end': 'Thanks. On to the next one.',
+    'qc-end': 'Got it. We try a little of each topic.', 'qc-helps': 'Got it. This one helps find your start.', 'qc-got-it': 'Got it. Next one.',
     'qc-next': 'Next',
     'qc-done-some': 'You already know {n} skills. They’re marked done, so you can skip them.',
     'qc-done-one': 'You already know 1 skill. It’s marked done, so you can skip it.',
@@ -17876,7 +17878,9 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-start-here': 'Your starting point: {skill}',
     'qc-why-answers': 'From your answers today.',
     'qc-why-path': 'It is the next skill on your path.',
-    'qc-why-under': 'You need it for “{skill}”, so you start here.',
+    'qc-why-under': 'You need it for the next skills in {region}, so you start here.',
+    'qc-why-above': 'It’s one step up from what you already know.',
+    'qc-also': 'Also worth practicing: {skills}.', 'qc-quote': '“{skill}”', 'qc-gap-tag': 'Worth practicing',
     'qc-others': 'Other starting points',
     'qc-tag': 'Your starting point', 'qc-tag-aria': 'A good place to start.',
     'qc-node-checked': 'Checked once in the check-up.',
@@ -19550,7 +19554,7 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-turn-again': 'Una más como esta',
     'qc-anyway': '¿Quieres probar una?',
     'qc-yes': 'Sí', 'qc-skip': 'Saltar',
-    'qc-end': 'Gracias. Vamos a la siguiente.',
+    'qc-end': 'Listo. Vemos un poco de cada tema.', 'qc-helps': 'Listo. Esta ayuda a ver dónde empiezas.', 'qc-got-it': 'Listo. La siguiente.',
     'qc-next': 'Siguiente',
     'qc-done-some': 'Ya sabes {n} habilidades. Están marcadas como hechas, así que puedes saltarlas.',
     'qc-done-one': 'Ya sabes 1 habilidad. Está marcada como hecha, así que puedes saltarla.',
@@ -19560,7 +19564,9 @@ StepCheckBoot.add("strings.js", (function () {
     'qc-start-here': 'Tu punto de partida: {skill}',
     'qc-why-answers': 'Según tus respuestas de hoy.',
     'qc-why-path': 'Es la siguiente habilidad de tu camino.',
-    'qc-why-under': 'La necesitas para «{skill}», así que empiezas aquí.',
+    'qc-why-under': 'La necesitas para lo que sigue en {region}, así que empiezas aquí.',
+    'qc-why-above': 'Es un paso más de lo que ya sabes.',
+    'qc-also': 'También vale la pena practicar: {skills}.', 'qc-quote': '«{skill}»', 'qc-gap-tag': 'Vale la pena practicarla',
     'qc-others': 'Otros puntos de partida',
     'qc-tag': 'Tu punto de partida', 'qc-tag-aria': 'Un buen lugar para empezar.',
     'qc-node-checked': 'Vista una vez en el chequeo rápido.',
@@ -21654,7 +21660,8 @@ StepCheckBoot.add("tree-config.js", (function () {
         perBranch: { foundations: 2, 'linear-equations': 2, expressions: 1, 'linear-functions': 1, functions: 1 },
         maxQuestions: 6, maxCards: 10, secondsPerCard: 8, level: 2, minItems: 3, probes: 'branch', gates: 'now', maxStartHere: 3,
         pressGuardMs: 400,
-        start: { rule: 'near', sameBranch: true }
+        anyway: 'until-skip', endAfterNew: 2, maxMissed: 2, missedUnit: 'foundations',
+        start: { rule: 'near', sameBranch: true, above: true }
       },
       region: { maxQuestions: 4, maxCards: 5, spine: { 'linear-equations': ['lin-two-step', 'lin-combine-first', 'lin-distribute', 'lin-fractions-decimals'] },
         entry: { functions: 'func-increase-decrease', 'linear-equations': 'lin-distribute' } } },
@@ -21778,6 +21785,7 @@ StepCheckBoot.add("tree-config.js", (function () {
         default: 'watch-one-problem',
         'checkup-new': 'first-teach',
         'checkup-not-sure': 'watch-one-problem',
+        'checkup-above': 'watch-one-problem',
         'checkup-missed': 'ask-on-paper',
         'checkup-missed-under': 'prerequisite-first'
       }
@@ -22208,8 +22216,8 @@ StepCheckBoot.add("progress.js", (function () {
     for (i = 0; i < rows.length && !focus; i++) if (rows[i].resolved && rows[i].resolved.length) focus = { id: rows[i].id, source: 'cleared', flags: rows[i].resolved.slice(), move: null };
     var anyWork = false;
     for (i = 0; i < rows.length; i++) if (rows[i].worked) anyWork = true;
-    if (!focus && checkup && checkup.starting.length && !(S.checkupFocus === 'before-work' && anyWork)) {
-      var st = checkup.starting[0];
+    var st = checkup ? checkup.starting.filter(function (x) { return x.reason !== 'above'; })[0] : null;
+    if (!focus && st && !(S.checkupFocus === 'before-work' && anyWork)) {
       focus = { id: st.id, source: 'checkup', reason: st.reason, from: st.from, move: st.move };
     }
     for (i = 0; i < rows.length; i++) for (j = 0; j < rows[i].mistakes.length; j++) {
@@ -22229,7 +22237,7 @@ StepCheckBoot.add("progress.js", (function () {
       items: 2 + (ex ? 1 : 0) + (focus ? 1 : 0) + (shownRepeats.length ? 1 : 0) };
   }
   function checkupRow(cat, state, C, H, recheck) {
-    if (!C || !(C.right || C.credited || C.startHere)) return null;
+    if (!C || !(C.right || C.credited || C.startHere || C.missed)) return null;
     var M = H.moves || {}, done = function (id) { var r = state.skills[id]; return !!(r && r.done); };
     var starts = (C.startHere || []).filter(function (s) { return s && cat.byId[s.id] && !done(s.id); });
     var startIds = starts.map(function (s) { return s.id; });
@@ -22239,9 +22247,10 @@ StepCheckBoot.add("progress.js", (function () {
       return out;
     }
     var checked = (C.right || []).filter(done), credited = (C.credited || []).filter(function (id) { return done(id) && !has(checked, id); });
-    return { checked: checked, credited: credited,
+    var missed = (C.missed || []).filter(function (id, i, a) { return cat.byId[id] && a.indexOf(id) === i && !done(id) && !has(startIds, id); });
+    return { checked: checked, credited: credited, missed: missed,
       starting: starts.map(function (s) {
-        var code = s.reason === 'new' ? 'checkup-new' : s.reason === 'not-sure' ? 'checkup-not-sure' : 'checkup-missed';
+        var code = s.reason === 'new' ? 'checkup-new' : s.reason === 'not-sure' ? 'checkup-not-sure' : s.reason === 'above' ? 'checkup-above' : 'checkup-missed';
         if (s.reason === 'missed' && under(s.id).some(function (u) { var c = cat.byId[u]; return has(startIds, u) || (c && c.canFinish && !done(u)); })) code = 'checkup-missed-under';
         return { id: s.id, reason: s.reason, from: s.from && s.from !== s.id ? s.from : null, move: M[code] || M['default'] || null };
       }),
@@ -22564,7 +22573,8 @@ StepCheckBoot.add("diagnostic.js", (function () {
     return { P: P, cat: cat, region: region, order: order, chains: chains, entry: entry, perBranch: per, items: items, gdepth: gdepth,
       branchOrder: branchOrder, maxQuestions: L.maxQuestions, maxCards: L.maxCards,
       secondsEach: L.secondsEach, secondsPerCard: L.secondsPerCard, probes: Qc.probes || 'end', gates: Qc.gates === undefined ? 'end' : Qc.gates, maxStartHere: Qc.maxStartHere,
-      start: merge({ rule: 'low', sameBranch: true }, Qc.start || {}) };
+      anyway: Qc.anyway === undefined ? 'always' : Qc.anyway, endAfterNew: Number(Qc.endAfterNew) || 0,
+      start: merge({ rule: 'low', sameBranch: true, above: false }, Qc.start || {}) };
   }
   function quickLimits(region, opts) {
     var R = merge(CONFIG.diagnostic, (opts && opts.config) || {}), Qc = R.quick || {}, Rg = R.region || {};
@@ -22677,12 +22687,13 @@ StepCheckBoot.add("diagnostic.js", (function () {
     }
     return qDone(st);
   }
+  function qInfer(st, x) { if (!own(st.decided, x) && st.knows[x] !== false) st.decided[x] = true; }
   function qConfirm(Q, st, b, test) {
     for (var i = 0; i < st.holds.length; i++) {
       var hd = st.holds[i];
       if (hd.done || hd.branch !== b || !test(hd)) continue;
       hd.done = true;
-      for (var j = 0; j < hd.skills.length; j++) if (!own(st.decided, hd.skills[j])) st.decided[hd.skills[j]] = true;
+      for (var j = 0; j < hd.skills.length; j++) qInfer(st, hd.skills[j]);
     }
   }
   function qCredit(Q, st, id, b) {
@@ -22715,12 +22726,27 @@ StepCheckBoot.add("diagnostic.js", (function () {
     }
     return qEnd(Q, st);
   }
+  function qBottom(Q, st, id) {
+    if (st.ratings[id] === 'not-sure' && (Q.anyway === 'always' || (Q.anyway === 'until-skip' && !st.saidNo))) {
+      st.screen = { kind: 'anyway', skill: id, branch: st.b.id };
+      return st;
+    }
+    st.skipped[id] = true;
+    return qNothingLeft(Q, st) ? qDone(st) : qEnd(Q, st);
+  }
+  function qNothingLeft(Q, st) {
+    if (!Q.endAfterNew || (st.newRun || 0) < Q.endAfterNew) return false;
+    var rest = Q.order.slice(st.bi + 1).map(function (b) { return qChain(Q, b).filter(function (x) { return !own(st.decided, x); })[0]; }).filter(function (x) { return !!x; });
+    if (!rest.length) return false;
+    for (var id in st.ratings) if (own(st.ratings, id) && st.ratings[id] === 'new' && !own(st.decided, id) && rest.every(function (x) { return has(Q.P.all[x] || [], id); })) return true;
+    return false;
+  }
   function qStepDown(Q, st, id) {
     if (qCapped(Q, st) && !has(st.b.asked, id)) return qEnd(Q, st);
     return st.ratings[id] === 'can' ? qQuestion(Q, st, id) : qCard(Q, st, id, false);
   }
   function quickInit(Q, opts) {
-    var st = { decided: {}, pre: [], knows: {}, asked: [], right: [], misses: {}, ratings: {}, skipped: {}, answered: {}, gated: {}, confirm: [], pending: {},
+    var st = { decided: {}, pre: [], knows: {}, asked: [], right: [], misses: {}, ratings: {}, skipped: {}, answered: {}, gated: {}, confirm: [], pending: {}, newRun: 0, saidNo: false,
       holds: [], questions: 0, cards: 0, bi: -1, b: null, seen: [], screen: null, stopped: false, used: copy((opts && opts.used) || {}), hist: [] };
     var done = (opts && opts.done) || {};
     for (var id in done) if (own(done, id) && done[id]) { st.decided[id] = true; st.pre.push(id); }
@@ -22762,22 +22788,22 @@ StepCheckBoot.add("diagnostic.js", (function () {
     if (a.type === 'next' && s.kind === 'end') return qBranch(Q, st);
     if (a.type === 'rate' && s.kind === 'card') {
       if (a.value === 'can') {
-        st.ratings[id] = 'can';
+        st.ratings[id] = 'can'; st.newRun = 0;
         return s.warm ? (st.decided[st.b.entry] === undefined ? qCard(Q, st, st.b.entry, false) : qEnd(Q, st)) : qQuestion(Q, st, id);
       }
       if (!RATED[a.value]) return state;
       st.ratings[id] = a.value;
+      st.newRun = a.value === 'new' ? (st.newRun || 0) + 1 : 0;
       var low = qLower(Q, st, st.b.id, id);
-      if (!low.length) { st.screen = { kind: 'anyway', skill: id, branch: st.b.id }; return st; }
-      return qStepDown(Q, st, low[0]);
+      return low.length ? qStepDown(Q, st, low[0]) : qBottom(Q, st, id);
     }
     if (a.type === 'anyway' && s.kind === 'anyway') {
       if (a.yes) return qQuestion(Q, st, id);
-      st.skipped[id] = true;
+      st.skipped[id] = true; st.saidNo = true;
       return qEnd(Q, st);
     }
     if (a.type === 'answer' && s.kind === 'question') {
-      st.asked.push(id);
+      st.asked.push(id); st.newRun = 0;
       if (a.unproven && !a.right) st.unproven = (st.unproven || []).concat([id]);
       st.answeredKeys = st.answeredKeys || {};
       st.answeredKeys[s.key] = true;
@@ -22787,8 +22813,8 @@ StepCheckBoot.add("diagnostic.js", (function () {
           st.right.push(id);
           var all = Q.P.under[s.root].concat([s.root]);
           for (var i = 0; i < all.length; i++) {
-            if (!own(st.decided, all[i])) st.decided[all[i]] = true;
-            (Q.P.bridge[all[i]] || []).forEach(function (x) { if (!own(st.decided, x)) st.decided[x] = true; });
+            if (all[i] === id) st.decided[id] = true; else qInfer(st, all[i]);
+            (Q.P.bridge[all[i]] || []).forEach(function (x) { qInfer(st, x); });
           }
           var pb = null;
           st.holds.forEach(function (hd) { if (hd.root === s.root) pb = hd.branch; });
@@ -22848,6 +22874,25 @@ StepCheckBoot.add("diagnostic.js", (function () {
     });
     return fits[0];
   }
+  function qAbove(Q, st, isDone, open, covered) {
+    var tops = [], i, x;
+    Q.order.forEach(function (b, n) {
+      var c = qChain(Q, b), k = c.length - 1;
+      while (k >= 0 && !(has(st.right, c[k]) && isDone(c[k]))) k--;
+      if (k >= 0) tops.push({ id: c[k], next: c[k + 1] || null, unit: b, n: n });
+    });
+    tops.sort(function (a, b) { return Q.gdepth[b.id] - Q.gdepth[a.id] || b.n - a.n; });
+    function left(y) { return (Q.P.all[y] || []).filter(function (z) { return !isDone(z) && Q.cat.byId[z] && Q.cat.byId[z].canFinish; }).length; }
+    function over(T) {
+      return Q.cat.ids.filter(function (y) { var c = Q.cat.byId[y]; return c.canFinish && !isDone(y) && has(c.prerequisites, T.id); }).sort(function (a, b) {
+        return left(a) - left(b) || (a === T.next ? 0 : 1) - (b === T.next ? 0 : 1) || (Q.cat.byId[a].unit === T.unit ? 0 : 1) - (Q.cat.byId[b].unit === T.unit ? 0 : 1) ||
+          Q.gdepth[a] - Q.gdepth[b] || qUnit(Q, a) - qUnit(Q, b) || (a < b ? -1 : 1);
+      });
+    }
+    for (i = 0; i < tops.length; i++) if ((x = over(tops[i]).filter(open)[0])) return { id: x, reason: 'above', branch: tops[i].unit, from: tops[i].id };
+    for (i = 0; i < tops.length; i++) if ((x = over(tops[i])[0]) && (x = qNearest(Q, x, tops[i].id, isDone, open, covered))) return { id: x, reason: 'above', branch: tops[i].unit, from: tops[i].id };
+    return null;
+  }
   function quickResult(Q, st, opts) {
     var P = Q.P, known = {}, notYet = [], id, i;
     for (id in st.decided) {
@@ -22883,10 +22928,13 @@ StepCheckBoot.add("diagnostic.js", (function () {
       if (!start.some(function (s) { return s.id === at; })) start.push({ id: at, reason: why, branch: b, from: x });
     });
     start.sort(function (a, b) { return Q.gdepth[a.id] - Q.gdepth[b.id] || qUnit(Q, a.id) - qUnit(Q, b.id) || (a.id < b.id ? -1 : 1); });
+    var above = !start.length && Q.start.above ? qAbove(Q, st, isDone, open, covered) : null;
+    var missed = st.asked.filter(function (x, n) { return st.asked.indexOf(x) === n && !has(right, x) && !isDone(x) && !(above && above.id === x) && !start.some(function (s) { return s.id === x; }); });
+    missed.sort(function (a, b) { return Q.gdepth[a] - Q.gdepth[b] || qUnit(Q, a) - qUnit(Q, b) || (a < b ? -1 : 1); });
     var ratings = { can: [], 'not-sure': [], 'new': [] };
     for (id in st.ratings) if (own(st.ratings, id) && ratings[st.ratings[id]]) ratings[st.ratings[id]].push(id);
     return { known: knownIds, right: right, credited: knownIds.filter(function (x) { return !has(right, x); }), notYet: notYet.sort(),
-      asked: st.asked.slice(), questions: st.questions, cards: st.cards, reached: st.seen.slice(), ratings: ratings, startHere: start,
+      asked: st.asked.slice(), questions: st.questions, cards: st.cards, reached: st.seen.slice(), ratings: ratings, startHere: start, above: above, missed: missed,
       canThenStart: start.filter(function (s) { return st.ratings[s.from] === 'can' || st.ratings[s.id] === 'can'; }).map(function (s) { return s.id; }),
       over: !!(st.screen && st.screen.kind === 'done' && !st.stopped), unproven: (st.unproven || []).slice() };
   }
@@ -23894,9 +23942,9 @@ StepCheckBoot.add("tree-explorer-config.js", (function () {
       flags: ['used', 'role', 'start', 'here', 'next'],
       nameLines: { normal: 3, large: 4, largePx: 20 },
       drawer: { room: 28, edge: .75 },
-      marks: ['justused', 'named', 'suggest', 'bonus'],
+      marks: ['justused', 'named', 'suggest', 'gap', 'bonus'],
       pageFlags: { 'tree-node__start': 'start' },
-      pageMarks: { 'tree-node__justused': 'justused', 'tree-node__named': 'named', 'tree-node__suggest': 'suggest' }
+      pageMarks: { 'tree-node__justused': 'justused', 'tree-node__named': 'named', 'tree-node__suggest': 'suggest', 'tree-node__gap': 'gap' }
     },
 
     problemsPage: 40,
@@ -25872,11 +25920,11 @@ StepCheckBoot.add("steps-config.js", (function () {
     next: { levels: 4, menuSize: 4, idleSeconds: 45 },
     sheet: { copyLine: true },
     help: { differentAfter: 2 },
-    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'] },
+    keyboard: { phoneMaxPx: 640, first: ['x', 'x²', '−', '(', ')', '/', '≤', '≥'], checkupFirst: ['x', '−', '/'], checkupIneq: ['<', '>', '≤', '≥'] },
     guided: { nameOnly: ['add-signed', 'multiply-signed'], fromLine: true },
     slipMoves: { 'combine-numbers': ['combine-like-terms'] },
     ai: { hintMaxChars: 600, exampleMaxSteps: 6, ownWordsMaxChars: 300, feedbackMaxChars: 400, photoProblemMaxChars: 300, photoMaxLines: 30 },
-    answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75',
+    answerLike: { eq: '{v} = 2.5', two: '{v} = 0.5, {v} = −1.5', ineq: '{v} > 1.5', compound: '−0.5 < {v} ≤ 2.5', num: '2.75', int: '40',
       expr: '5{v} − 3', factor: '(2{v} + 1)({v} + 7)', point: '(1.5, −2.5)', system: '{v1} = 1.5, {v2} = 2.5' },
     celebrate: { on: true,
       moves: ['flip-inequality', 'zero-product', 'complete-square', 'quadratic-formula', 'add-equations', 'substitute', 'factor',
@@ -27380,19 +27428,28 @@ StepCheckBoot.add("steps.js", (function () {
     }
   }
 
-  function answerShape(P) {
+  function wholeQuestion(text) {
+    var m = /^\s*[a-záéíóúñ]+\s+([\s\S]*?)\s*\.?\s*$/i.exec(String(text || ''));
+    return !!m && /^(?:[\d\s+\-−·*×÷()²³]|\^\s*\d)+$/.test(m[1]);
+  }
+  function answerShape(P, text) {
     var ans = String(P.answerText || '');
     if (P.kind === 'statement') return P.topic === 'inequality' ? ((ans.match(/<=|>=|[<>≤≥]/g) || []).length > 1 ? 'compound' : 'ineq') : / or |,/.test(ans) ? 'two' : 'eq';
-    if (P.kind === 'expr') return P.verb === 'factor' ? 'factor' : P.numeric ? 'num' : P.verb === 'simplify' ? 'expr' : null;
+    if (P.kind === 'expr') return P.verb === 'factor' ? 'factor' : P.numeric ? (wholeQuestion(text) ? 'int' : 'num') : P.verb === 'simplify' ? 'expr' : null;
     if (P.kind === 'system') return 'system';
     if (P.kind === 'vertex-point' || (P.kind === 'graph' && /^\(.*,.*\)$/.test(ans))) return 'point';
     return null;
+  }
+  function answerKind(text) {
+    var P = null;
+    try { P = S.analyzeProblem(text); } catch (e) { P = null; }
+    return P && P.ok ? answerShape(P, text) : null;
   }
   function answerLike(text) {
     var P = null, AL = (getConfig() || {}).answerLike || {}, key, ex;
     try { P = S.analyzeProblem(text); } catch (e) { P = null; }
     if (!P || !P.ok) return null;
-    key = answerShape(P);
+    key = answerShape(P, text);
     if (!key || typeof AL[key] !== 'string') return null;
     var vs = P.variables || [];
     ex = AL[key].split('{v}').join(P.variable || 'x').split('{v1}').join(vs[0] || 'x').split('{v2}').join(vs[1] || 'y');
@@ -27479,7 +27536,7 @@ StepCheckBoot.add("steps.js", (function () {
 
   return { plan: plan, menu: menu, visual: visual, example: example, hasExample: hasExample, warmLeak: warmLeak, numberStep: numberStep,
     moveTaken: moveTaken, skillForMove: skillForMove, skillsUsed: skillsUsed, compareSkills: compareSkills,
-    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, doneStep: doneStep, judgeAnswer: judgeAnswer,
+    readProblem: readProblem, sameProblem: sameProblem, answerLike: answerLike, answerKind: answerKind, doneStep: doneStep, judgeAnswer: judgeAnswer,
     ownLines: ownLines, answerOnly: answerOnly, guessTried: guessTried, answerOnlyConfig: aoConfig };
 }));
 
@@ -45364,6 +45421,7 @@ StepCheckBoot.add("app.js", (function () {
     try { ex = NX && NX.answerLike ? NX.answerLike(text) : null; } catch (e) { ex = null; }
     return ex ? { ph: t('diag-placeholder', { e: ex }), un: t('diag-unreadable', { e: ex }) } : { ph: t('diag-placeholder-any'), un: t('diag-unreadable-any') };
   }
+  function isIneq(text) { var k = null; try { k = NX && NX.answerKind ? NX.answerKind(text) : null; } catch (e) { k = null; } return k === 'ineq' || k === 'compound'; }
   function likeNote(note, like) { return note && note.text ? note.text : note === 'diag-unreadable' ? like.un : t(note); }
   function noStepsNote(text) { var P = null; try { P = S.analyzeProblem(text); } catch (e) { P = null; } return t('diag-no-letter', { v: (P && P.variable) || 'x' }); }
   function diagAnswer(skip) {
@@ -45620,6 +45678,7 @@ StepCheckBoot.add("app.js", (function () {
     if (action.type === 'answer' || action.type === 'rate') sndPlay('tick');
     Gq.st = QK.act(Gq.Q, Gq.st, action);
     Gq.note = ''; Gq.typed = ''; Gq.again = false; Gq.endNote = false;
+    Gq.said = action.type === 'answer' ? 'answer' : action.type === 'rate' || action.type === 'anyway' ? 'rate' : '';
     if (action.type === 'back') while (Gq.st.screen.kind === 'end' && Gq.st.hist && Gq.st.hist.length) Gq.st = QK.act(Gq.Q, Gq.st, { type: 'back' });
     else qcSkipEnds(Gq);
     if (Gq.st.screen.kind === 'done') { qcFinish(); return; }
@@ -45631,6 +45690,13 @@ StepCheckBoot.add("app.js", (function () {
     if (ended) Gq.endNote = true;
     return ended;
   }
+  function qcLine(Gq) {
+    var s = Gq.st.screen;
+    if (Gq.note || !(s.kind === 'card' || s.kind === 'question' || s.kind === 'anyway')) return null;
+    if (s.kind === 'question' && (s.gate || s.probe) && !s.retry && Gq.said) return 'qc-helps';
+    if (Gq.endNote) return 'qc-end';
+    return Gq.said === 'answer' ? 'qc-got-it' : null;
+  }
   function qcStartHere() {
     if (!tree.startHere || !progReady()) return [];
     return tree.startHere.filter(function (s) { return !qcIsDone(s.id); });
@@ -45639,6 +45705,13 @@ StepCheckBoot.add("app.js", (function () {
     return qcStartHere().filter(function (s) { var st = nodeStatus(s.id); return st === 'open' || st === 'working'; }).slice(0, qcCfg().maxStartHere);
   }
   function qcShownIds() { return qcShown().map(function (s) { return s.id; }); }
+  function qcGaps() {
+    if (!tree.qcMissed || !progReady()) return [];
+    var starts = qcStartHere().map(function (s) { return s.id; });
+    return tree.qcMissed.filter(function (id) { return tree.cat.byId[id] && !qcIsDone(id) && starts.indexOf(id) < 0; });
+  }
+  function qcGapOpen() { return qcMode() === 'quick' ? qcGaps().filter(function (id) { var st = nodeStatus(id); return st === 'open' || st === 'working'; }) : []; }
+  function qcGapNamed() { var C = qcCfg(); return qcGapOpen().filter(function (id) { return unitOf(id) === C.missedUnit; }).slice(0, C.maxMissed || 0); }
   function qcFinish() {
     var Gq = tree.qc, Q = Gq.Q, st = Gq.st, M = treeModel();
     var res = QK.result(Q, st, { route: M ? function (x) { return TE.route(M, x); } : null });
@@ -45655,18 +45728,26 @@ StepCheckBoot.add("app.js", (function () {
     res.canThenStart.forEach(function (id) { if (F.canThen.indexOf(id) < 0) F.canThen.push(id); });
     res.ratings['new'].forEach(function (id) { if (F.newTo.indexOf(id) < 0) F.newTo.push(id); });
     var list = (tree.startHere || []).slice();
-    res.startHere.forEach(function (s) { if (!list.some(function (x) { return x.id === s.id; })) list.push({ id: s.id, reason: s.reason, from: s.from }); });
+    res.startHere.forEach(function (s) { if (!list.some(function (x) { return x.id === s.id && x.reason !== 'above'; })) { list = list.filter(function (x) { return x.id !== s.id; }); list.push({ id: s.id, reason: s.reason, from: s.from }); } });
     var TC = window.StepCheckTreeConfig || {}, order = [TC.roots || 'foundations'].concat(TC.branches || []);
-    list.sort(function (a, b) { return (Q.gdepth[a.id] || 0) - (Q.gdepth[b.id] || 0) || order.indexOf(unitOf(a.id)) - order.indexOf(unitOf(b.id)) || (a.id < b.id ? -1 : 1); });
+    var isUp = function (x) { return x.reason === 'above'; }, up0 = list.filter(function (x) { return isUp(x) && !qcIsDone(x.id); })[0] || null, up = res.above;
+    var gap0 = list.some(function (x) { return !isUp(x) && !qcIsDone(x.id); });
+    list = list.filter(function (x) { return !isUp(x); });
+    if (!gap0) { if (up && !(up0 && (Q.gdepth[up0.id] || 0) > (Q.gdepth[up.id] || 0))) list.push({ id: up.id, reason: 'above', from: up.from }); else if (up0) list.push(up0); }
+    var low = function (a, b) { return (Q.gdepth[a] || 0) - (Q.gdepth[b] || 0) || order.indexOf(unitOf(a)) - order.indexOf(unitOf(b)) || (a < b ? -1 : 1); };
+    list.sort(function (a, b) { return low(a.id, b.id); });
+    var gaps = (tree.qcMissed || []).slice();
+    res.missed.forEach(function (id) { if (gaps.indexOf(id) < 0) gaps.push(id); });
+    tree.qcMissed = gaps.sort(low);
     tree.startHere = list;
     renderTree();
     renderSession();
     renderQuick(true);
   }
-  function qcKeys() {
+  function qcKeys(text) {
     var box = h('div', { class: 'keys qc-keys', id: 'qc-keys', role: 'group', 'aria-label': t('aria-keys') });
     return mathKeys(box, {
-      first: NXC.keyboard.checkupFirst, more: 'qc-keys-more', open: !!tree.qcKeysOpen,
+      first: NXC.keyboard.checkupFirst.concat(isIneq(text) ? NXC.keyboard.checkupIneq || [] : []), more: 'qc-keys-more', open: !!tree.qcKeysOpen,
       insert: function (text) { var el = $('qc-answer'); if (el) writeAtCaret(el, text); },
       toggle: function () {
         tree.qcKeysOpen = !tree.qcKeysOpen;
@@ -45677,6 +45758,7 @@ StepCheckBoot.add("app.js", (function () {
       }
     });
   }
+  function qcBadNote(note) { return !!note && (note === 'diag-empty' || note === 'diag-unreadable' || (typeof note === 'object' && !!note.text)); }
   function qcAnswer(notSure) {
     var Gq = tree.qc, s = Gq && Gq.st.screen, input = $('qc-answer'), AQ = ASK.qc && s && ASK.qc.key === s.key ? ASK.qc : null;
     if (!s || s.kind !== 'question') return;
@@ -45889,11 +45971,13 @@ StepCheckBoot.add("app.js", (function () {
     }
     if (Gq.st.screen.kind === 'end' && qcSkipEnds(Gq) && Gq.st.screen.kind === 'done') { qcFinish(); return; }
     var s = Gq.st.screen, open1 = qcOpenFirst();
-    var endNote = null;
+    var endNote = null, noteIds = null;
     if (!(open1 && s.kind === 'card')) {
-      endNote = Gq.endNote && (s.kind === 'card' || s.kind === 'question' || s.kind === 'anyway') ? h('p', { class: 'qc-open__why qc-end-note', id: 'qc-end-note', text: t('qc-end') }) : null;
+      var lineKey = qcLine(Gq), topic = lineKey === 'qc-end' && !Gq.region && s.branch ? paceName(s.branch) : null;
+      endNote = lineKey ? h('p', { class: 'qc-open__why qc-end-note', id: 'qc-end-note', 'data-line': lineKey, text: t(lineKey) }) : null;
+      noteIds = endNote ? (topic ? 'qc-topic ' : '') + 'qc-end-note' : null;
       el.appendChild(h('div', { class: 'qc-open qc-open--on' },
-        h('p', { class: 'qc-open__name eyebrow' + (Gq.region ? ' qc-region' : ''), text: Gq.region ? t('qc-region-title', { region: branchName(Gq.region) }) : t('qc-title') }),
+        h('p', { class: 'qc-open__name eyebrow' + (Gq.region ? ' qc-region' : ''), id: topic ? 'qc-topic' : null, 'data-topic': topic ? s.branch : null, text: topic || (Gq.region ? t('qc-region-title', { region: branchName(Gq.region) }) : t('qc-title')) }),
         endNote || h('p', { class: 'qc-open__why qc-open__calm', text: t('qc-calm') })));
     }
     if (s.kind === 'card') {
@@ -45936,7 +46020,7 @@ StepCheckBoot.add("app.js", (function () {
       if (AQ && AQ.stage !== 'work') {
         qcFoot(qRoot);
         qcGuard(qRoot, ['question', s.skill, (Gq.st.hist || []).length].join('|'));
-        if (endNote && head) head.setAttribute('aria-describedby', 'qc-end-note');
+        if (noteIds && head) head.setAttribute('aria-describedby', noteIds);
         if (focus && head) { head.focus({ preventScroll: true }); qcLand(); }
         return;
       }
@@ -45948,10 +46032,14 @@ StepCheckBoot.add("app.js", (function () {
         h('input', { type: 'text', id: 'qc-answer', class: 'diag-answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
           'aria-label': t('qc-answer-aria'), 'aria-describedby': 'qc-problem qc-prompt' + (Gq.note ? ' qc-note' : ''), placeholder: like.ph });
       input.value = Gq.typed || '';
+      if (qcBadNote(Gq.note)) {
+        input.setAttribute('aria-invalid', 'true');
+        input.addEventListener('input', function () { input.removeAttribute('aria-invalid'); });
+      }
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (!steps || e.ctrlKey || e.metaKey)) { e.preventDefault(); qcAnswer(false); } });
       el.appendChild(input);
-      el.appendChild(qcKeys());
-      if (Gq.note) el.appendChild(h('p', { class: 'field-note diag-note', id: 'qc-note', role: 'status', text: likeNote(Gq.note, like) }));
+      el.appendChild(qcKeys(s.text));
+      if (Gq.note) el.appendChild(h('p', { class: qcBadNote(Gq.note) ? 'field-error diag-note' : 'field-note diag-note', id: 'qc-note', role: 'status', text: likeNote(Gq.note, like) }));
       el.appendChild(h('div', { class: 'qc-choices' },
         qcBtn('qc-submit', 'btn--primary', 'next', t('diag-submit'), function () { qcAnswer(false); }),
         qcBtn('qc-notsure-yet', 'btn--ghost', 'question', t('diag-skip'), function () { qcAnswer(true); })));
@@ -45981,7 +46069,7 @@ StepCheckBoot.add("app.js", (function () {
       eCard.appendChild(h('div', { class: 'qc-choices' }, qcBtn('qc-next', 'btn--primary', 'next', t('qc-next'), function () { qcAct({ type: 'next' }); })));
       qcFoot(el);
     }
-    if (endNote && head) head.setAttribute('aria-describedby', 'qc-end-note');
+    if (noteIds && head) head.setAttribute('aria-describedby', noteIds);
     qcGuard(el, [s.kind, s.skill || s.branch, (Gq.st.hist || []).length].join('|'));
     Gq.scale = textScale();
     qcHold();
@@ -46034,12 +46122,16 @@ StepCheckBoot.add("app.js", (function () {
     var acts = h('div', { class: 'qc-done-acts' });
     var first = shown[0] ? shown[0].id : (gameReady() ? gamePath() : tree.cat.ids).filter(function (id) { var st = nodeStatus(id); return st === 'open' || st === 'working'; })[0];
     var ssGoal = ssPrimaryNow() === 'session' ? ssTarget() : null;
-    var sp0 = qcStartHere().filter(function (s0) { return s0.id === (ssGoal || first); })[0];
-    var up0 = sp0 && sp0.from && sp0.from !== sp0.id && tree.cat.byId[sp0.from] && !qcIsDone(sp0.from) ? sp0.from : null;
-    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', 'data-from': up0 || null,
-      text: up0 ? t('qc-why-under', { skill: skillName(up0) }) : t(sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
+    var sp0 = qcStartHere().filter(function (s0) { return s0.id === (ssGoal || first); })[0], isUp0 = !!sp0 && sp0.reason === 'above';
+    var up0 = sp0 && !isUp0 && sp0.from && sp0.from !== sp0.id && tree.cat.byId[sp0.from] && !qcIsDone(sp0.from) ? sp0.from : null;
+    var why = (ssGoal || first) ? h('p', { class: 'field-note qc-why', id: 'qc-why', 'data-from': up0 || (isUp0 ? sp0.from : null), 'data-why': up0 ? 'under' : isUp0 ? 'above' : sp0 ? 'answers' : 'path',
+      text: up0 ? t('qc-why-under', { region: paceName(unitOf(up0)) }) : t(isUp0 ? 'qc-why-above' : sp0 ? 'qc-why-answers' : 'qc-why-path') }) : null;
+    var gapIds = qcGapNamed().filter(function (id) { return id !== (ssGoal || first); });
+    var also = gapIds.length ? h('p', { class: 'field-note qc-also', id: 'qc-also', 'data-skills': gapIds.join(' '),
+      text: t('qc-also', { skills: gapIds.length > 1 ? gapIds.map(function (id) { return t('qc-quote', { skill: skillName(id) }); }).join(t('nm-and')) : skillName(gapIds[0]) }) }) : null;
     if (ssGoal) {
       el.appendChild(why);
+      if (also) el.appendChild(also);
       acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('ss-start'), function () { tree.qc.closed = true; renderQuick(false); ssStart(); }));
     } else if (first) {
       acts.appendChild(qcBtn('qc-go', 'btn--primary qc-go', 'next', t('qc-start-here', { skill: skillName(first) }), function () { tree.qc.closed = true; renderQuick(false); practiceSkill(first); }));
@@ -46049,6 +46141,7 @@ StepCheckBoot.add("app.js", (function () {
     if (Gq.stopped) acts.appendChild(qcBtn('qc-resume', 'btn--ghost', 'next', t('qc-keep-going'), function () { qcResume(Gq); }));
     el.appendChild(acts);
     if (why && !ssGoal) el.appendChild(why);
+    if (also && !ssGoal) el.appendChild(also);
     if (shown.filter(function (sh) { return sh.id !== (ssGoal || first); }).length) {
       var det = h('details', { class: 'qc-others', id: 'qc-others' }, h('summary', { text: t('qc-others') }));
       if (Gq.otherOpen) det.setAttribute('open', '');
@@ -46303,7 +46396,7 @@ StepCheckBoot.add("app.js", (function () {
     var loaded = { key: V.xp > 0 ? 'save-loaded-kept' : sn.done.length === 1 ? 'save-loaded-one' : sn.done.length ? 'save-loaded' : 'save-loaded-none', n: sn.done.length };
     tree.saveNote = opening ? null : loaded;
     if (opening) { qcOpenEnd('code'); OPEN.loaded = loaded; } else OPEN.loaded = null;
-    tree.startHere = []; tree.worked = []; tree.youOld = { key: problemKey(), found: qcFoundCount() }; tree.codeLoaded = true; saveSeen();
+    tree.startHere = []; tree.qcMissed = []; tree.worked = []; tree.youOld = { key: problemKey(), found: qcFoundCount() }; tree.codeLoaded = true; saveSeen();
     tree.saveTyped = '';
     if (tree.onLoaded) tree.onLoaded(sn);
     if (ssReviewCard('tree', true)) reviewOnCode(sn);
@@ -46864,7 +46957,7 @@ StepCheckBoot.add("app.js", (function () {
     (tree.mistakes || []).forEach(function (m) { if (m.practiced && m.skill) warm.push({ skill: m.skill, mistake: m.type, cleared: !!m.cleared }); });
     MAP.forEach(function (s) { units[s.id] = s.unit; });
     var X = { cameUp: cameUp, warmups: warm, rapid: tree.rapid || {}, units: units, guessing: tree.aoNudged || {} };
-    if (tree.qcFound || (tree.startHere && tree.startHere.length)) { var F0 = tree.qcFound || { right: [], credited: [] }; X.checkup = { right: F0.right.slice(), credited: F0.credited.slice(), startHere: qcStartHere() }; }
+    if (tree.qcFound || (tree.startHere && tree.startHere.length)) { var F0 = tree.qcFound || { right: [], credited: [] }; X.checkup = { right: F0.right.slice(), credited: F0.credited.slice(), startHere: qcStartHere(), missed: qcGaps() }; }
     var sx = ssTeacherExtra();
     if (sx.exit) X.exit = sx.exit;
     if (sx.recheck.length) X.recheck = sx.recheck;
@@ -46929,7 +47022,9 @@ StepCheckBoot.add("app.js", (function () {
     return el;
   }
   var hoDetailsOpen = {};
-  function hoWhy(x) { return CC.why(x, skillNameEn); }
+  function hoWhy(x) { return x.reason === 'above' ? '(one step up from ' + (x.from ? skillNameEn(x.from) : 'what they answered right') + ')' : CC.why(x, skillNameEn); }
+  function hoMissedLine(C) { return C.missed && C.missed.length ? h('p', { class: 'ho-missed', 'data-skills': C.missed.join(' '), text: 'Asked and missed: ' + C.missed.map(skillNameEn).join('; ') + '.' }) : null; }
+  function hoMissedCopy(C) { return C.missed && C.missed.length ? '; asked and missed: ' + C.missed.map(skillNameEn).join(', ') : ''; }
   function hoRecheckName(d) {
     var cr = (d && d.checkup && d.checkup.credited) || [];
     return function (id) { return skillNameEn(id) + (cr.indexOf(id) >= 0 ? ' (credited, not asked)' : ''); };
@@ -47002,8 +47097,9 @@ StepCheckBoot.add("app.js", (function () {
       C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + hoWhy(x) + ' — try: ' + hoMoveWords(x.move) })); });
       cu.appendChild(h('p', { text: 'Starting at:' + (C.starting.length ? '' : ' no place yet.') }));
       if (C.starting.length) cu.appendChild(su);
+      add(cu, hoMissedLine(C));
       var line = C.starting.length ? 'Starting point: ' + skillNameEn(C.starting[0].id) + ' ' + hoWhy(C.starting[0]) : 'Starting point: none yet';
-      line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
+      line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none') + hoMissedCopy(C);
       var rcAns = C.recheck.filter(function (id) { return C.checked.indexOf(id) >= 0; }), rcCred = C.recheck.filter(function (id) { return C.checked.indexOf(id) < 0; });
       line += '; answered right, recheck another day: ' + (rcAns.length ? rcAns.map(skillNameEn).join(', ') : 'none');
       if (rcCred.length) line += '; credited, not asked: ' + rcCred.map(skillNameEn).join(', ');
@@ -50802,6 +50898,12 @@ StepCheckBoot.add("app.js", (function () {
       btn.appendChild(h('span', { class: 'tree-node__start' }, iconAs('pin', 'tree-node__mark'), t('qc-tag')));
       btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('qc-tag') + '. ' + t('qc-tag-aria'));
     }
+    if (qcGapOpen().indexOf(id) >= 0) {
+      btn.classList.add('tree-node--gap');
+      btn.setAttribute('data-gap', 'true');
+      btn.appendChild(h('span', { class: 'tree-node__gap' }, iconAs('sprout', 'tree-node__tag-icon'), ' ', t('qc-gap-tag')));
+      btn.setAttribute('aria-label', (btn.getAttribute('aria-label') || '') + ' ' + t('qc-gap-tag') + '.');
+    }
     if (tree.review || tree.tutor) {
       var bits = [];
       if (tree.review) { var p = skillProblems()[id], count = p ? p.main.length + p.also.length : 0; bits.push(id + ' · ' + count + (count === 1 ? ' problem' : ' problems')); }
@@ -50927,6 +51029,7 @@ StepCheckBoot.add("app.js", (function () {
     var Yn = youNow(), nxt = nextNow(Yn.id);
     if (startHere) mark('pin', t('qc-tag'), 'start');
     else if (Yn.id === n.id) mark(Yn.sure ? 'pin' : 'star', t(Yn.sure ? 'tx-here' : 'tx-today'), Yn.sure ? 'here' : 'today');
+    if (qcGapOpen().indexOf(n.id) >= 0) mark('sprout', t('qc-gap-tag'), 'gap');
     if (nxt && nxt.kind !== 'also' && nxt.id === n.id) mark('star', t('hud-next').replace(/[:：]\s*$/, ''), 'next');
     if (gameReady() && treeMarkers().quest.indexOf(n.id) >= 0) mark('target', t('quest-aria'), 'quest');
     if (marks.firstChild) el.appendChild(marks);
@@ -51499,8 +51602,9 @@ StepCheckBoot.add("app.js", (function () {
     C.starting.forEach(function (x) { su.appendChild(h('li', { 'data-skill': x.id, 'data-reason': x.reason, text: skillNameEn(x.id) + ' ' + hoWhy(x) + ' — try: ' + hoMoveWords(x.move) })); });
     cu.appendChild(h('p', { text: 'Starting at:' + (C.starting.length ? '' : ' no place yet.') }));
     if (C.starting.length) cu.appendChild(su);
+    add(cu, hoMissedLine(C));
     var line = C.starting.length ? 'Starting point: ' + skillNameEn(C.starting[0].id) + ' ' + hoWhy(C.starting[0]) : 'Starting point: none yet';
-    line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none');
+    line += '; also: ' + (C.starting.length > 1 ? C.starting.slice(1).map(function (x) { return skillNameEn(x.id); }).join(', ') : 'none') + hoMissedCopy(C);
     var rcAns = C.recheck.filter(function (id) { return C.checked.indexOf(id) >= 0; }), rcCred = C.recheck.filter(function (id) { return C.checked.indexOf(id) < 0; });
     line += '; answered right, recheck another day: ' + (rcAns.length ? rcAns.map(skillNameEn).join(', ') : 'none');
     if (rcCred.length) line += '; credited, not asked: ' + rcCred.map(skillNameEn).join(', ');
