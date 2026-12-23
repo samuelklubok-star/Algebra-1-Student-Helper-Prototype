@@ -922,6 +922,14 @@ const grid = { problems: 0, frames: 0, scripted: 0, finished: 0, finishedEs: 0, 
           ok(sc.ticks.join(' ').replace(/,/g, '') === want, `${x.id}: every line of the given picture has its number but the frame's (${sc.ticks.join(' ')}; expected ${want})`);
           ok(sc.cell.h >= 12.9 && sc.cell.w >= 15.9, `${x.id}: each number of the given picture has room (${sc.cell.w} x ${sc.cell.h})`);
           ok(all.every((p) => p.x - W0.xmin >= W0.xStep - 1e-9 && W0.xmax - p.x >= W0.xStep - 1e-9 && p.y - W0.ymin >= W0.yStep - 1e-9 && W0.ymax - p.y >= W0.yStep - 1e-9), `${x.id}: the points the problem names are in the picture with a square to spare`);
+          // the axis names stand clear of the numbers ("y" beside the 1 read as "y1" with large text), here and in the low room
+          // a phone's check-up card has
+          const boxOf = (q) => { const w = 7 * q.text.length, l = q.anchor === 'start' ? q.x : q.anchor === 'end' ? q.x - w : q.x - w / 2; return { l, r: l + w, y: q.y }; };
+          const crowded = (pic) => pic.shapes.filter((q) => q.type === 'text' && /gd-axis-name/.test(q.cls)).filter((n) => { const a = boxOf(n); return pic.shapes.some((q) => q.type === 'text' && /gd-tick( |$)/.test(q.cls) && Math.abs(q.y - n.y) < 11 && boxOf(q).l < a.r + 8 && boxOf(q).r > a.l - 8); }).map((n) => n.text);
+          const low = V.givenScenes(P, { width: 260, maxHeight: 165, words, skipFns: F.ok }).filter((q) => q.model === 'given' && q.letter === sc.letter);
+          ok(low.length === 1 && !crowded(sc).length && !crowded(low[0]).length, `${x.id}: the axis names of the given picture stand clear of its numbers (${crowded(sc)} / ${low.map(crowded)})`);
+          // a dot on the y axis never covers its own number (the dot is 4.5 wide each way, with a halo)
+          ok(sc.shapes.filter((q) => /gd-given-named/.test(q.cls || '')).every((c) => !sc.shapes.some((q) => q.type === 'text' && /gd-tick( |$)/.test(q.cls) && Math.abs(q.y - c.y) < 1 && boxOf(q).l < c.x + 6.5 && boxOf(q).r > c.x - 6.5)), `${x.id}: a marked point of the given picture leaves its axis number clear`);
           const words0 = String(x.text).replace(/−/g, '-').replace(/\s+/g, ''), marks = sc.shapes.filter((q) => /gd-given-named/.test(q.cls || ''));
           ok(marks.length === sc.named.length && sc.named.every((p) => words0.includes('(' + p.x + ',' + p.y + ')')), `${x.id}: only a point the problem's own words give is marked (${JSON.stringify(sc.named)})`);
           grid.named = (grid.named || 0) + marks.length;
