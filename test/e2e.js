@@ -32622,7 +32622,7 @@ async function accessChecks(browser) {
     await page.click('#btn-check');
     await page.waitForSelector('#feedback-body .verdict--wrong');
     let r = await room(page, '#feedback-body .go-line');
-    // (the Spanish heading had no button at all before this step: it says "Línea 1", and the page looked for "la línea 1")
+    // (the Spanish heading had no button at all until step Q7's repair: it says "Línea 1", and the page looked for "la línea 1")
     ok(N + ': the note\'s heading has its one "' + say(lang, 'line', { n: 1 }).split(' ').slice(-2).join(' ') + '" button', r.length === 1 && r[0].t.toLowerCase() === say(lang, 'line', { n: 1 }).split(' ').slice(-2).join(' ').toLowerCase(), JSON.stringify(r));
     ok(N + ': it takes a tap 44 px tall and wide, and takes none from what is near it', r.length === 1 && r[0].tall >= 44 && r[0].wide >= 44 && !r[0].taken.length, JSON.stringify(r));
     await page.click('#feedback-body .go-line');

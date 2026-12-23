@@ -3960,8 +3960,9 @@
   // words as shown, so the heading reads the same; "Goes to that line" is its description, from a node outside the
   // heading. The piece is found as this language's own "line n" (t('line')), never the English word.
   function verdictTitle(title, k) {
-    // (its last two words: Spanish has "la línea 1" in a sentence and "Línea 1: ..." at the start of the heading, step Q11)
-    var h3 = h('h3'), piece = t('line', { n: k + 1 }).split(' ').slice(-2).join(' '), at = String(title).toLowerCase().indexOf(piece.toLowerCase());
+    var h3 = h('h3'), piece = t('line', { n: k + 1 }), at = String(title).toLowerCase().indexOf(piece.toLowerCase());
+    // Step Q7: "Línea 9: vuelve a mirar." says the line without its article ("la línea 9"), so Spanish had no button at all
+    if (at < 0) { piece = piece.replace(/^\S+\s+(?=\S+\s+\S+$)/, ''); at = String(title).toLowerCase().indexOf(piece.toLowerCase()); }
     if (at < 0 || calmNow()) { h3.textContent = title; return h3; }   // (the calm sample: the heading names the line in words)
     var shown = String(title).slice(at, at + piece.length);
     h3.appendChild(document.createTextNode(String(title).slice(0, at)));

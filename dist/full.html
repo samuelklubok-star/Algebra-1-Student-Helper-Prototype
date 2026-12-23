@@ -42235,7 +42235,8 @@ StepCheckBoot.add("app.js", (function () {
         lineAt != null && lineAt >= 0 ? h('span', { id: 'go-line-desc', hidden: true, text: t('sr-go-line') }) : null));
   }
   function verdictTitle(title, k) {
-    var h3 = h('h3'), piece = t('line', { n: k + 1 }).split(' ').slice(-2).join(' '), at = String(title).toLowerCase().indexOf(piece.toLowerCase());
+    var h3 = h('h3'), piece = t('line', { n: k + 1 }), at = String(title).toLowerCase().indexOf(piece.toLowerCase());
+    if (at < 0) { piece = piece.replace(/^\S+\s+(?=\S+\s+\S+$)/, ''); at = String(title).toLowerCase().indexOf(piece.toLowerCase()); }
     if (at < 0 || calmNow()) { h3.textContent = title; return h3; }
     var shown = String(title).slice(at, at + piece.length);
     h3.appendChild(document.createTextNode(String(title).slice(0, at)));
