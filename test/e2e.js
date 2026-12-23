@@ -214,7 +214,10 @@ async function newPage(browser, opts) {
   if (opts.init) await page.addInitScript(opts.init);   // a script that runs before the page's own (a config override)
   if (opts.mode !== 'quick') await page.addInitScript(FULL_MODE);   // step N: the checks written for the full check-up run it (4h, 4o, the plan)
   if (opts.before) { await page.route('https://other.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p id="other">another page</p>' })); await page.goto('https://other.test/'); }   // a page before the app in the history
-  if (opts.clock) await page.clock.install({ time: new Date('2026-10-01T09:00:00Z') });   // timers move only when the test says
+  // the fake clock: it runs with real time too, and runFor() adds to it. 'still': it stands still from before the page
+  // starts, so timers move only when the test says, however long a busy machine takes to load the page
+  if (opts.clock) await page.clock.install({ time: new Date('2026-10-01T09:00:00Z') });
+  if (opts.clock === 'still') await page.clock.pauseAt(new Date('2026-10-01T09:00:01Z'));
   dbg('goto');
   await page.goto('https://artifact.test/' + (opts.teacher === false ? (opts.query || '') : teacherQuery(opts.query)), { waitUntil: 'domcontentloaded' });
   dbg('loaded');
@@ -3347,7 +3350,7 @@ async function speakChecks(browser) {
 
   // ---- D. voices that arrive late, and voices that change before a press (the timers move only when the check says)
   {
-    const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('late'), clock: true });
+    const { page, ctx, errors } = await newPage(browser, { speech: true, init: speakMock('late'), clock: 'still' });
     ok('speak, no voices yet: no button and no line while the page waits for the list', (await page.$$('.speak-btn')).length === 0 && await page.$eval('#speak-none', (e) => e.hidden));
     await page.clock.runFor(CFG.voiceWaitMs + 100);
     ok('speak: after speech.voiceWaitMs with no voice on the device, the line shows', await page.$eval('#speak-none', (e) => !e.hidden) && (await text(page, '#speak-none')) === STR.en['speak-no-voice'] && (await page.$$('.speak-btn')).length === 0);
